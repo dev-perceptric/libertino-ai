@@ -7,6 +7,65 @@ import type { Authenticator } from '../src/auth.js';
 import type { PlanStore, UsageStore, SafetyStore, UsageDelta } from '../src/db.js';
 import type { Plan, SafetyCategory } from '@libertino/contracts';
 import type { QuotaGate, QuotaResult } from '../src/quota.js';
+import { GuardUnavailableError, type Guard, type GuardVerdict } from '../src/guard.js';
+import { ProviderFailedError, type ModelRouter, type RouterChunk, type RouterRequest } from '../src/router.js';
+
+const ALLOW: GuardVerdict = { action: 'allow', categories: [] };
+
+// inputVerdict answers the first check; outputVerdicts answer later checks in order, then allow.
+export const fakeGuard = (opts: { inputVerdict?: GuardVerdict | 'unavailable'; outputVerdicts?: GuardVerdict[] } = {}) => {
+  const checks: { roles: string[]; lastContent: string }[] = [];
+  const outputs = [...(opts.outputVerdicts ?? [])];
+  const guard: Guard & { checks: typeof checks } = {
+    checks,
+    async check(conversation) {
+      checks.push({ roles: conversation.map((m) => m.role), lastContent: conversation.at(-1)?.content ?? '' });
+      if (checks.length === 1) {
+        if (opts.inputVerdict === 'unavailable') throw new GuardUnavailableError();
+        return opts.inputVerdict ?? ALLOW;
+      }
+      return outputs.shift() ?? ALLOW;
+    },
+  };
+  return guard;
+};
+
+export type RouterScript = {
+  texts?: string[];
+  usage?: { inputTokens: number; outputTokens: number };
+  failBeforeFirstToken?: boolean;
+  failAfterTexts?: boolean;
+  waitForAbortAfterTexts?: boolean;
+};
+
+export const fakeRouter = (script: RouterScript = {}) => {
+  const state: { calls: number; lastReq?: RouterRequest } = { calls: 0 };
+  const router: ModelRouter & { state: typeof state; readonly lastReq: RouterRequest; readonly calls: number } = {
+    state,
+    get lastReq() { return state.lastReq!; },
+    get calls() { return state.calls; },
+    async *stream(request): AsyncGenerator<RouterChunk> {
+      state.calls += 1;
+      state.lastReq = request;
+      if (script.failBeforeFirstToken) throw new ProviderFailedError(false);
+      for (const text of script.texts ?? []) {
+        if (request.signal.aborted) throw request.signal.reason;
+        yield { type: 'text', text };
+        await new Promise((r) => setImmediate(r));
+      }
+      if (script.failAfterTexts) throw new ProviderFailedError(true);
+      if (script.waitForAbortAfterTexts) {
+        await new Promise<void>((_resolve, reject) => {
+          if (request.signal.aborted) return reject(request.signal.reason);
+          request.signal.addEventListener('abort', () => reject(request.signal.reason), { once: true });
+        });
+      }
+      if (request.signal.aborted) throw request.signal.reason;
+      yield { type: 'usage', ...(script.usage ?? { inputTokens: 5, outputTokens: 7 }) };
+    },
+  };
+  return router;
+};
 
 export const fakeQuota = (result: QuotaResult = { ok: true, remainingToday: 24 }) => {
   const state = { consumed: 0, released: 0, remainingToday: result.ok ? result.remainingToday : 0 };
@@ -67,7 +126,79 @@ export const makeDeps = (overrides: Partial<AppDeps> = {}): AppDeps => ({
   usage: fakeUsage(),
   safety: fakeSafety(),
   quota: fakeQuota(),
+  guard: fakeGuard(),
+  router: fakeRouter(),
   ...overrides,
 });
 
 export const makeTestApp = (overrides: Partial<AppDeps> = {}): Hono => createApp(makeDeps(overrides));
+
+// ---- fetch fakes for router and guard tests ----
+
+export type RecordedCall = { url: string; headers: Record<string, string>; body: any; signal: AbortSignal | undefined };
+type Responder = (signal: AbortSignal | undefined) => Response | Promise<Response>;
+
+export const fakeFetch = (responses: Responder[]) => {
+  const calls: RecordedCall[] = [];
+  let next = 0;
+  const fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => {
+    const headers: Record<string, string> = {};
+    new Headers(init.headers).forEach((value, key) => { headers[key] = value; });
+    calls.push({ url: String(input), headers, body: init.body ? JSON.parse(String(init.body)) : undefined, signal: init.signal ?? undefined });
+    const responder = responses[next++];
+    if (!responder) throw new Error('fakeFetch: no response scripted');
+    return responder(init.signal ?? undefined);
+  }) as typeof globalThis.fetch;
+  return { fetch, calls };
+};
+
+const encoder = new TextEncoder();
+const chunkLine = (data: unknown) => `data: ${JSON.stringify(data)}\n\n`;
+
+export const sse = (texts: string[], usage?: { prompt_tokens: number; completion_tokens: number }): Responder => () => {
+  const parts = texts.map((t) => chunkLine({ choices: [{ index: 0, delta: { content: t } }] }));
+  if (usage) parts.push(chunkLine({ choices: [], usage }));
+  parts.push('data: [DONE]\n\n');
+  return new Response(new ReadableStream({
+    start(controller) {
+      for (const p of parts) controller.enqueue(encoder.encode(p));
+      controller.close();
+    },
+  }), { status: 200, headers: { 'content-type': 'text/event-stream' } });
+};
+
+// Sends the texts, then the connection drops on the next read.
+export const sseThenBreak = (texts: string[]): Responder => () => {
+  const parts = texts.map((t) => encoder.encode(chunkLine({ choices: [{ index: 0, delta: { content: t } }] })));
+  return new Response(new ReadableStream({
+    pull(controller) {
+      const next = parts.shift();
+      if (next) controller.enqueue(next);
+      else controller.error(new Error('connection reset'));
+    },
+  }), { status: 200 });
+};
+
+export const status = (code: number): Responder => () => new Response('{"error":"x"}', { status: code });
+
+export const json = (data: unknown): Responder => () =>
+  new Response(JSON.stringify(data), { status: 200, headers: { 'content-type': 'application/json' } });
+
+export const guardReply = (text: string): Responder => json({ choices: [{ index: 0, message: { role: 'assistant', content: text } }] });
+
+export const hang = (): Responder => (signal) => new Promise<Response>((_resolve, reject) => {
+  signal?.addEventListener('abort', () => reject(signal.reason ?? new Error('aborted')));
+});
+
+export const collect = async <T>(iterable: AsyncIterable<T>): Promise<T[]> => {
+  const out: T[] = [];
+  for await (const item of iterable) out.push(item);
+  return out;
+};
+
+export const req = (model: 'fast' | 'smart', signal: AbortSignal = new AbortController().signal) => ({
+  model,
+  messages: [{ role: 'user' as const, content: 'hi' }],
+  maxTokens: 1500,
+  signal,
+});

@@ -6,6 +6,8 @@ import { createAuthenticator } from './auth.js';
 import { createStores } from './db.js';
 import { Redis } from 'ioredis';
 import { createQuotaGate } from './quota.js';
+import { createGuard } from './guard.js';
+import { createModelRouter } from './router.js';
 
 const config = loadConfig(process.env);
 const logger = createLogger();
@@ -21,6 +23,8 @@ const app = createApp({
   usage: stores.usage,
   safety: stores.safety,
   quota: createQuotaGate(redis, now),
+  guard: createGuard(config),
+  router: createModelRouter(config),
 });
 
 serve({ fetch: app.fetch, port: config.port });
