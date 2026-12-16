@@ -13,7 +13,7 @@ import { ProviderFailedError, type ModelRouter, type RouterChunk, type RouterReq
 const ALLOW: GuardVerdict = { action: 'allow', categories: [] };
 
 // inputVerdict answers the first check; outputVerdicts answer later checks in order, then allow.
-export const fakeGuard = (opts: { inputVerdict?: GuardVerdict | 'unavailable'; outputVerdicts?: GuardVerdict[] } = {}) => {
+export const fakeGuard = (opts: { inputVerdict?: GuardVerdict | 'unavailable'; outputVerdicts?: (GuardVerdict | 'unavailable')[] } = {}) => {
   const checks: { roles: string[]; lastContent: string }[] = [];
   const outputs = [...(opts.outputVerdicts ?? [])];
   const guard: Guard & { checks: typeof checks } = {
@@ -24,7 +24,9 @@ export const fakeGuard = (opts: { inputVerdict?: GuardVerdict | 'unavailable'; o
         if (opts.inputVerdict === 'unavailable') throw new GuardUnavailableError();
         return opts.inputVerdict ?? ALLOW;
       }
-      return outputs.shift() ?? ALLOW;
+      const next = outputs.shift() ?? ALLOW;
+      if (next === 'unavailable') throw new GuardUnavailableError();
+      return next;
     },
   };
   return guard;

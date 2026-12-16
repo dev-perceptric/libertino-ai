@@ -82,3 +82,35 @@ it('wipe removes chats and key; listChats sorts newest first', async () => {
   expect(await rawKey('t5')).toBeUndefined();
   expect(await rawRecord('t5', 'new')).toBeUndefined();
 });
+
+const putRaw = async (name: string, rec: Record<string, unknown>) => {
+  const db = rawDb(name);
+  await db.table('chats').put(rec);
+  db.close();
+};
+
+it('skips a record it cannot decrypt instead of failing the whole list', async () => {
+  const v = await openVault('t6');
+  await v.saveChat(chat('good', 'fine', 2000));
+  await putRaw('t6', { id: 'bad', updatedAt: 3000, iv: new Uint8Array(12), data: new Uint8Array([1, 2, 3]).buffer });
+  expect((await v.listChats()).map((c) => c.id)).toEqual(['good']);
+  expect(await v.getChat('bad')).toBeNull();
+});
+
+it('two tabs saving at the same moment on first use share one key', async () => {
+  const [a, b] = await Promise.all([openVault('t7'), openVault('t7')]);
+  await Promise.all([a.saveChat(chat('from-a', 'x', 1000)), b.saveChat(chat('from-b', 'y', 2000))]);
+  const fresh = await openVault('t7');
+  expect((await fresh.listChats()).map((c) => c.id)).toEqual(['from-b', 'from-a']);
+});
+
+it('after a wipe in another tab, this tab saves with the new key', async () => {
+  const a = await openVault('t8');
+  const b = await openVault('t8');
+  await a.saveChat(chat('c1', 'x'));
+  expect(await b.getChat('c1')).not.toBeNull();
+  await a.wipe();
+  await b.saveChat(chat('c2', 'y'));
+  const fresh = await openVault('t8');
+  expect(await fresh.getChat('c2')).toEqual(chat('c2', 'y'));
+});

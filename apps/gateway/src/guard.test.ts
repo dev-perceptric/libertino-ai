@@ -24,11 +24,11 @@ it('retries once then throws on two 500s; sends no system messages', async () =>
   expect(calls[0].url).toBe('https://api.deepinfra.com/v1/openai/chat/completions');
 });
 
-it('returns the verdict and sends only the last 6 messages', async () => {
+it('returns the verdict and sends at most 6 messages, starting with the user', async () => {
   const { fetch, calls } = fakeFetch([guardReply('unsafe\nS11')]);
   const convo = Array.from({ length: 9 }, (_, i) => ({ role: (i % 2 === 0 ? 'user' : 'assistant') as 'user' | 'assistant', content: `m${i}` }));
   expect(await createGuard(cfg, fetch).check(convo)).toEqual({ action: 'crisis', categories: ['S11'] });
-  expect(calls[0].body.messages.map((m: { content: string }) => m.content)).toEqual(['m3', 'm4', 'm5', 'm6', 'm7', 'm8']);
+  expect(calls[0].body.messages.map((m: { content: string }) => m.content)).toEqual(['m4', 'm5', 'm6', 'm7', 'm8']);
   expect(Object.keys(calls[0].headers).sort()).toEqual(['authorization', 'content-type']);
 });
 
@@ -36,4 +36,27 @@ it('a garbage answer then a good answer succeeds on the retry', async () => {
   const { fetch, calls } = fakeFetch([guardReply('I cannot help'), guardReply('safe')]);
   expect(await createGuard(cfg, fetch).check([{ role: 'user', content: 'u' }])).toEqual({ action: 'allow', categories: [] });
   expect(calls).toHaveLength(2);
+});
+
+const roles = (msgs: { role: string }[]) => msgs.map((m) => m.role);
+
+it('input check window alternates, starts and ends with the user, merging repeated roles', async () => {
+  const { fetch, calls } = fakeFetch([guardReply('safe')]);
+  const convo = [
+    { role: 'user' as const, content: 'a' }, { role: 'assistant' as const, content: 'b' },
+    { role: 'user' as const, content: 'c' }, { role: 'user' as const, content: 'd' },
+    { role: 'assistant' as const, content: 'e' }, { role: 'user' as const, content: 'f' },
+    { role: 'assistant' as const, content: 'g' }, { role: 'user' as const, content: 'h' },
+  ];
+  await createGuard(cfg, fetch).check(convo);
+  const sent = calls[0].body.messages;
+  expect(roles(sent)).toEqual(['user', 'assistant', 'user', 'assistant', 'user']);
+  expect(sent[0].content).toBe('c\n\nd');
+});
+
+it('output check window starts with the user and ends with the assistant', async () => {
+  const { fetch, calls } = fakeFetch([guardReply('safe')]);
+  const convo = Array.from({ length: 10 }, (_, i) => ({ role: (i % 2 === 0 ? 'user' : 'assistant') as 'user' | 'assistant', content: `m${i}` }));
+  await createGuard(cfg, fetch).check(convo);
+  expect(roles(calls[0].body.messages)).toEqual(['user', 'assistant', 'user', 'assistant', 'user', 'assistant']);
 });

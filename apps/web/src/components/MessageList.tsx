@@ -1,15 +1,6 @@
-import type { HotlineLine } from '@libertino/contracts';
+import type { UiMessage } from '@/lib/chatSession';
 import { AbortNotice } from './AbortNotice';
 import { CrisisCard } from './CrisisCard';
-
-export type UiMessage = {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  status: 'done' | 'streaming' | 'cut_off' | 'removed';
-  abortReason?: 'policy' | 'self_harm';
-  crisis?: HotlineLine[];
-};
 
 export function MessageList({ messages }: { messages: UiMessage[] }) {
   return (

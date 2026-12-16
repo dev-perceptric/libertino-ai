@@ -19,14 +19,15 @@ type Ev = Record<string, unknown> & { type: string };
 const wire = (events: Ev[]) => events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('');
 const done: Ev = { type: 'done', inputTokens: 4, outputTokens: 6, remainingToday: 23 };
 
-const setup = async (page: Page, events: Ev[], opts: { ageOk?: boolean } = {}) => {
+const setup = async (page: Page, events: Ev[], opts: { ageOk?: boolean; hold?: Promise<void> } = {}) => {
   await page.addInitScript(([s, ageOk]) => {
-    localStorage.setItem('libertino.auth', s as string);
+    if (!localStorage.getItem('libertino.auth')) localStorage.setItem('libertino.auth', s as string);
     if (ageOk) localStorage.setItem('libertino.age_ok', '1');
   }, [JSON.stringify(session), opts.ageOk ?? true] as const);
   await page.route('http://localhost:54321/**', (route) => route.fulfill({ status: 200, headers: CORS, body: '{}' }));
-  await page.route('**/v1/chat', (route) => {
+  await page.route('**/v1/chat', async (route) => {
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    await opts.hold;
     return route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'text/event-stream' }, body: wire(events) });
   });
 };
@@ -96,4 +97,38 @@ test('legal pages render with the review banner removed from view', async ({ pag
   await expect(page.getByRole('heading', { name: 'Class-action waiver' })).toBeVisible();
   await page.goto('/rules');
   await expect(page.getByRole('heading', { name: 'Never' })).toBeVisible();
+});
+
+test('safety check down mid-reply removes the partial and puts the message back', async ({ page }) => {
+  await setup(page, [{ type: 'delta', text: 'unchecked words' }, { type: 'error', code: 'safety_unavailable' }, done]);
+  await page.goto('/');
+  await send(page, 'my question');
+  await expect(page.getByText('The safety check went down mid-reply, so this reply was removed. Try again in a minute.')).toBeVisible();
+  await expect(page.getByText('unchecked words')).toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue('my question');
+});
+
+test('new chat and delete all are disabled while a reply is coming', async ({ page }) => {
+  let release = () => {};
+  const hold = new Promise<void>((r) => { release = r; });
+  await setup(page, [{ type: 'delta', text: 'late reply' }, done], { hold });
+  await page.goto('/');
+  await send(page, 'wait');
+  await expect(page.getByRole('button', { name: 'New chat' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Delete all chats on this device' })).toBeDisabled();
+  release();
+  await expect(page.getByText('late reply')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'New chat' })).toBeEnabled();
+});
+
+test('another account on this browser does not see the first account chats', async ({ page }) => {
+  await setup(page, [{ type: 'delta', text: 'secret answer' }, done]);
+  await page.goto('/');
+  await send(page, 'first account chat');
+  await expect(page.getByText('secret answer')).toBeVisible();
+  const other = { ...session, user: { ...session.user, id: '22222222-2222-2222-2222-222222222222', email: 'other@example.com' } };
+  await page.evaluate((s) => localStorage.setItem('libertino.auth', s), JSON.stringify(other));
+  await page.reload();
+  await expect(page.getByRole('textbox', { name: 'Message' })).toBeEnabled();
+  await expect(page.getByRole('navigation', { name: 'Chats' }).getByRole('button', { name: 'first account chat' })).toHaveCount(0);
 });

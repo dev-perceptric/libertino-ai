@@ -24,43 +24,56 @@ class VaultDb extends Dexie {
   }
 }
 
+const KEY_BITS = 256;
+const IV_BYTES = 12;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
 export const openVault = async (dbName = 'libertino'): Promise<Vault> => {
   const db = new VaultDb(dbName);
   await db.open();
-  let cachedKey: CryptoKey | null = null;
-
   // The key is non-extractable: the browser keeps it, our code can only use it.
+  // It is read from the database every time (no cache), so a wipe in another tab is seen at once.
+  // `add` refuses a second key, so two tabs racing on first use end up sharing the first one.
   const deviceKey = async (): Promise<CryptoKey> => {
-    if (cachedKey) return cachedKey;
     const stored = await db.keys.get('device');
-    if (stored) return (cachedKey = stored.key);
-    const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-    await db.keys.put({ id: 'device', key });
-    return (cachedKey = key);
+    if (stored) return stored.key;
+    const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: KEY_BITS }, false, ['encrypt', 'decrypt']);
+    try {
+      await db.keys.add({ id: 'device', key });
+      return key;
+    } catch {
+      const winner = await db.keys.get('device');
+      if (!winner) throw new Error('vault key unavailable');
+      return winner.key;
+    }
   };
 
-  const open = async (rec: ChatRecord): Promise<StoredChat> => {
-    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: rec.iv as BufferSource }, await deviceKey(), rec.data);
-    const body = JSON.parse(decoder.decode(plain)) as SealedBody;
-    return { id: rec.id, title: body.title, createdAt: body.createdAt, updatedAt: rec.updatedAt, messages: body.messages };
+  // A record that can't be read (other key, damaged data) is treated as missing, never as a crash.
+  const open = async (rec: ChatRecord, key: CryptoKey): Promise<StoredChat | null> => {
+    try {
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: rec.iv as BufferSource }, key, rec.data);
+      const body = JSON.parse(decoder.decode(plain)) as SealedBody;
+      return { id: rec.id, title: body.title, createdAt: body.createdAt, updatedAt: rec.updatedAt, messages: body.messages };
+    } catch {
+      return null;
+    }
   };
 
   return {
     async listChats() {
       const records = await db.chats.orderBy('updatedAt').reverse().toArray();
-      const chats = await Promise.all(records.map(open));
-      return chats.map(({ id, title, updatedAt }) => ({ id, title, updatedAt }));
+      const key = await deviceKey();
+      const chats = await Promise.all(records.map((rec) => open(rec, key)));
+      return chats.filter((c): c is StoredChat => c !== null).map(({ id, title, updatedAt }) => ({ id, title, updatedAt }));
     },
     async getChat(id) {
       const rec = await db.chats.get(id);
-      return rec ? open(rec) : null;
+      return rec ? open(rec, await deviceKey()) : null;
     },
     async saveChat(chat) {
       const body: SealedBody = { title: chat.title, createdAt: chat.createdAt, messages: chat.messages };
-      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
       const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await deviceKey(), encoder.encode(JSON.stringify(body)));
       await db.chats.put({ id: chat.id, updatedAt: chat.updatedAt, iv, data });
     },
@@ -72,7 +85,6 @@ export const openVault = async (dbName = 'libertino'): Promise<Vault> => {
         await db.chats.clear();
         await db.keys.clear();
       });
-      cachedKey = null;
     },
   };
 };

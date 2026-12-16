@@ -13,7 +13,8 @@ type SetupOpts = {
   plan?: Plan;
   quota?: QuotaResult;
   inputVerdict?: GuardVerdict | 'unavailable';
-  outputVerdicts?: GuardVerdict[];
+  outputVerdicts?: (GuardVerdict | 'unavailable')[];
+  safety?: ReturnType<typeof fakeSafety>;
   routerTexts?: string[];
   router?: RouterScript;
 };
@@ -23,7 +24,7 @@ const setup = (opts: SetupOpts = {}) => {
     router: fakeRouter({ texts: opts.routerTexts, ...opts.router }),
     guard: fakeGuard({ inputVerdict: opts.inputVerdict, outputVerdicts: opts.outputVerdicts }),
     usage: fakeUsage(),
-    safety: fakeSafety(),
+    safety: opts.safety ?? fakeSafety(),
     quota: fakeQuota(opts.quota),
   };
   const out = new PassThrough();
@@ -203,4 +204,46 @@ it('no log line ever contains message text', async () => {
   await readSse(await post(app, { messages: [u('CANARY-PROMPT-4410')] }));
   expect(logText()).toContain('/v1/chat');
   expect(logText()).not.toMatch(/CANARY-(PROMPT|REPLY)-4410/);
+});
+
+it('a database error while counting a flagged reply still removes it, shows hotlines, and does not crash', async () => {
+  const safety = fakeSafety();
+  safety.increment = async (_day, category) => {
+    if (category === 'S11' || category === 'crisis_shown') throw new Error('connection terminated');
+    safety.increments.push(category);
+  };
+  const unhandled: unknown[] = [];
+  const onUnhandled = (e: unknown) => unhandled.push(e);
+  process.on('unhandledRejection', onUnhandled);
+  try {
+    const { app, fakes } = setup({ safety, routerTexts: ['a'.repeat(700), 'more'], outputVerdicts: [{ action: 'crisis', categories: ['S11'] }] });
+    const ev = await readSse(await post(app, { messages: [u('story')] }));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(ev).toContainEqual({ type: 'abort', reason: 'self_harm' });
+    expect(ev.map((e) => e.type)).toContain('crisis');
+    expect(ev.filter((e) => e.type === 'delta').map((e) => (e as { text: string }).text)).toEqual(['a'.repeat(700)]);
+    expect(ev.at(-1)?.type).toBe('done');
+    expect(fakes.router.lastReq.signal.aborted).toBe(true);
+    expect(unhandled).toEqual([]);
+  } finally {
+    process.off('unhandledRejection', onUnhandled);
+  }
+});
+
+it('guard down during an output check: stops upstream, error safety_unavailable, usage recorded', async () => {
+  const { app, fakes } = setup({ routerTexts: ['a'.repeat(700), 'more'], outputVerdicts: ['unavailable'] });
+  const ev = await readSse(await post(app, { messages: [u('story')] }));
+  expect(ev.map((e) => e.type)).toEqual(['delta', 'error', 'done']);
+  expect(ev[1]).toEqual({ type: 'error', code: 'safety_unavailable' });
+  expect(fakes.router.lastReq.signal.aborted).toBe(true);
+  expect(fakes.quota.state.released).toBe(0);
+  expect(fakes.usage.records).toHaveLength(1);
+});
+
+it('a database error while recording usage still ends the stream with done', async () => {
+  const usage = fakeUsage();
+  usage.record = async () => { throw new Error('connection terminated'); };
+  const app = makeTestApp({ usage, router: fakeRouter({ texts: ['hi'] }) });
+  const ev = await readSse(await post(app, { messages: [u('x')] }));
+  expect(ev.at(-1)).toMatchObject({ type: 'done', remainingToday: 24 });
 });

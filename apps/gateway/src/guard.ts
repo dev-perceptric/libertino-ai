@@ -28,9 +28,24 @@ export const parseGuardOutput = (text: string): GuardVerdict => {
   return { action: strongestAction(categories), categories };
 };
 
+// Llama Guard reads whose turn to judge from the order of turns, so the window must alternate
+// and start with the user: odd length when the user spoke last (input), even after a reply (output).
+export const guardWindow = (conversation: ProviderMessage[]): ProviderMessage[] => {
+  const merged: ProviderMessage[] = [];
+  for (const m of conversation) {
+    if (m.role === 'system') continue;
+    const last = merged.at(-1);
+    if (last && last.role === m.role) last.content = `${last.content}\n\n${m.content}`;
+    else merged.push({ role: m.role, content: m.content });
+  }
+  let window = merged.slice(-GUARD_WINDOW);
+  while (window.length > 0 && window[0].role !== 'user') window = window.slice(1);
+  return window;
+};
+
 export const createGuard = (config: Config, fetchImpl: typeof fetch = fetch): Guard => ({
   async check(conversation) {
-    const messages = conversation.filter((m) => m.role !== 'system').slice(-GUARD_WINDOW);
+    const messages = guardWindow(conversation);
     let lastError: unknown;
     for (let attempt = 0; attempt < GUARD_ATTEMPTS; attempt++) {
       try {

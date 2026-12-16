@@ -60,14 +60,14 @@ jobs:
         run: |
           scp -i ~/.ssh/id_deploy infra/docker-compose.yml infra/Caddyfile "$OVH_USER@$OVH_HOST:/opt/libertino/"
           ssh -i ~/.ssh/id_deploy "$OVH_USER@$OVH_HOST" 'mkdir -p /opt/libertino/scripts'
-          scp -i ~/.ssh/id_deploy infra/scripts/backup.sh "$OVH_USER@$OVH_HOST:/opt/libertino/scripts/backup.sh"
+          scp -i ~/.ssh/id_deploy infra/scripts/backup.sh infra/scripts/deploy.sh "$OVH_USER@$OVH_HOST:/opt/libertino/scripts/"
       - name: Pull and start
         env:
           OVH_HOST: ${{ secrets.OVH_HOST }}
           OVH_USER: ${{ secrets.OVH_USER }}
           TAG: ${{ github.ref_name }}
         run: |
-          ssh -i ~/.ssh/id_deploy "$OVH_USER@$OVH_HOST" "cd /opt/libertino && TAG=$TAG docker compose pull && TAG=$TAG docker compose up -d && docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile"
+          ssh -i ~/.ssh/id_deploy "$OVH_USER@$OVH_HOST" "bash /opt/libertino/scripts/deploy.sh '$TAG'"
       - name: Health check
         run: |
           for i in $(seq 1 12); do

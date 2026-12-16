@@ -27,5 +27,8 @@ const app = createApp({
   router: createModelRouter(config),
 });
 
+// Last line of defence: log a code only (never the error text, which could hold request data) and keep serving.
+process.on('unhandledRejection', () => logger.error({ msg: 'unhandled rejection', code: 'unhandled_rejection' }));
+
 serve({ fetch: app.fetch, port: config.port });
 logger.info({ msg: 'gateway listening' });

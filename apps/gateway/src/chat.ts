@@ -52,18 +52,30 @@ export const createChatRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) =>
     stream.onAbort(stopUpstream);
 
     let crisisSent = false;
+    // Counters are best-effort: a database blip must never stop a block or hide the hotlines.
+    const count = async (category: Parameters<AppDeps['safety']['increment']>[1]) => {
+      try {
+        await deps.safety.increment(day, category);
+      } catch {
+        deps.logger.error({ msg: 'safety counter', code: 'count_failed' });
+      }
+    };
     const countVerdict = async (verdict: GuardVerdict) => {
-      for (const category of verdict.categories) await deps.safety.increment(day, category);
+      for (const category of verdict.categories) await count(category);
     };
     const showCrisis = async () => {
       if (crisisSent) return;
       crisisSent = true;
-      await deps.safety.increment(day, 'crisis_shown');
       await send(stream, { type: 'crisis', country, lines: hotlinesFor(country) });
+      await count('crisis_shown');
     };
     const finish = async (inputTokens: number, outputTokens: number) => {
-      await deps.usage.record(userId, day, { messages: 1, inputTokens, outputTokens });
-      const remainingToday = await deps.quota.remaining(userId, plan);
+      try {
+        await deps.usage.record(userId, day, { messages: 1, inputTokens, outputTokens });
+      } catch {
+        deps.logger.error({ msg: 'usage', code: 'usage_failed' });
+      }
+      const remainingToday = await deps.quota.remaining(userId, plan).catch(() => gate.remainingToday);
       await send(stream, { type: 'done', inputTokens, outputTokens, remainingToday });
     };
     const failClosed = async () => {
@@ -97,7 +109,8 @@ export const createChatRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) =>
     // Output checks: one in flight at a time, every outputCheckChars new characters.
     let reply = '';
     let stopped = false; // a check flagged the reply or the guard failed
-    let inFlight: Promise<void> | null = null;
+    let lastCheck: Promise<void> = Promise.resolve();
+    let checking = false;
     let checkedUpTo = 0;
     const handleOutputVerdict = async (verdict: GuardVerdict) => {
       if (stopped) return;
@@ -108,15 +121,15 @@ export const createChatRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) =>
       await send(stream, { type: 'abort', reason: verdict.action === 'crisis' ? 'self_harm' : 'policy' });
       if (verdict.action === 'crisis') await showCrisis();
     };
-    const runOutputCheck = async (soFar: string) => {
+    // Never throws: any failure (guard down, database error) stops the reply and fails closed.
+    const runOutputCheck = async (soFar: string): Promise<void> => {
       try {
         await handleOutputVerdict(await deps.guard.check([...trimmed, { role: 'assistant', content: soFar }]));
-      } catch (err) {
+      } catch {
         if (stopped) return;
         stopped = true;
         upstream.abort();
-        if (err instanceof GuardUnavailableError) await failClosed();
-        else throw err;
+        await failClosed();
       }
     };
 
@@ -130,9 +143,10 @@ export const createChatRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) =>
         }
         reply += chunk.text;
         await send(stream, { type: 'delta', text: chunk.text });
-        if (!inFlight && reply.length - checkedUpTo >= deps.config.outputCheckChars) {
+        if (!checking && reply.length - checkedUpTo >= deps.config.outputCheckChars) {
           checkedUpTo = reply.length;
-          inFlight = runOutputCheck(reply).finally(() => { inFlight = null; });
+          checking = true;
+          lastCheck = runOutputCheck(reply).then(() => { checking = false; });
         }
       }
     } catch (err) {
@@ -149,7 +163,7 @@ export const createChatRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) =>
       }
     }
 
-    if (inFlight) await inFlight;
+    await lastCheck;
     if (!stopped && !upstream.signal.aborted && reply.length > 0) await runOutputCheck(reply);
 
     const inputTokens = providerUsage?.inputTokens ?? providerMessages.reduce((n, m) => n + estimateTokens(m.content), 0);

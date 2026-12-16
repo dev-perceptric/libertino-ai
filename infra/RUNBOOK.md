@@ -95,7 +95,7 @@ git tag v0.1.0 && git push origin v0.1.0
 
 **Check:** the "Deploy" workflow is green, and `curl -fsS https://api.libertino.chat/healthz` prints `{"ok":true}`.
 
-Rollback: on the server, `cd /opt/libertino && TAG=<previous tag> docker compose up -d`.
+Rollback: on the server, `bash /opt/libertino/scripts/deploy.sh <previous tag>`.
 
 ## 7. Backups
 

@@ -2,27 +2,17 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import type { ChatMessage, ErrorCode, ModelTier, SseEvent } from '@libertino/contracts';
+import type { ModelTier, SseEvent } from '@libertino/contracts';
 import { streamChat } from '@/lib/chatClient';
+import { applyEvent, fromStored, requestMessages, settle, startTurn, toStored, type UiMessage } from '@/lib/chatSession';
 import { getSupabase } from '@/lib/supabase';
 import { openVault, type ChatSummary, type Vault } from '@/lib/vault';
 import { AgeGate } from './AgeGate';
 import { Composer } from './Composer';
-import { MessageList, type UiMessage } from './MessageList';
+import { MessageList } from './MessageList';
 import { QuotaBanner, type QuotaState } from './QuotaBanner';
 
-const ERROR_COPY: Partial<Record<ErrorCode, string>> = {
-  plan_required: 'Smart is part of Pro. Switch to Fast to keep chatting.',
-  safety_unavailable: "Libertino's safety check is down for a moment. Your message wasn't counted. Try again in a minute.",
-  provider_failed: "The AI didn't answer. Your message wasn't counted. Try again.",
-  invalid_request: "That message couldn't be sent. Try shortening it.",
-};
-
 const titleFor = (text: string) => (text.length > 48 ? `${text.slice(0, 47)}…` : text);
-const toStored = (messages: UiMessage[]): ChatMessage[] =>
-  messages.filter((m) => m.status !== 'removed' && m.content).map(({ role, content }) => ({ role, content }));
-const fromStored = (messages: ChatMessage[]): UiMessage[] =>
-  messages.map((m) => ({ id: crypto.randomUUID(), role: m.role, content: m.content, status: 'done' }));
 
 export function ChatView() {
   const router = useRouter();
@@ -38,20 +28,44 @@ export function ChatView() {
   const [quota, setQuota] = useState<QuotaState>({});
   const [model, setModel] = useState<ModelTier>('fast');
   const controller = useRef<AbortController | null>(null);
+  // Bumped whenever the visible chat changes, so a reply that finishes late can't land in the wrong chat.
+  const generation = useRef(0);
   const threadEnd = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const supabase = getSupabase();
+    let account: string | null = null;
+    let live = true;
+    // Each account gets its own vault, so two people on one browser never see each other's chats.
+    const switchAccount = (id: string | null) => {
+      if (id === account) return;
+      account = id;
+      generation.current += 1;
+      setVault(null);
+      setChats([]);
+      setChatId(null);
+      setMessages([]);
+      if (!id) return;
+      openVault(`libertino:${id}`).then(async (v) => {
+        if (!live || account !== id) return;
+        setVault(v);
+        const list = await v.listChats();
+        if (live && account === id) setChats(list);
+      });
+    };
     supabase.auth.getSession().then(({ data }) => {
-      if (!data.session) router.replace('/login');
-      else setToken(data.session.access_token);
+      if (!data.session) return router.replace('/login');
+      setToken(data.session.access_token);
+      switchAccount(data.session.user.id);
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => setToken(session?.access_token ?? null));
-    openVault().then(async (v) => {
-      setVault(v);
-      setChats(await v.listChats());
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      setToken(session?.access_token ?? null);
+      switchAccount(session?.user.id ?? null);
     });
-    return () => sub.subscription.unsubscribe();
+    return () => {
+      live = false;
+      sub.subscription.unsubscribe();
+    };
   }, [router]);
 
   useEffect(() => {
@@ -59,7 +73,8 @@ export function ChatView() {
   }, [messages]);
 
   const newChat = () => {
-    controller.current?.abort();
+    if (busy) return;
+    generation.current += 1;
     setChatId(null);
     setMessages([]);
     setError(null);
@@ -67,8 +82,9 @@ export function ChatView() {
 
   const openChat = async (id: string) => {
     if (!vault || busy) return;
+    const gen = ++generation.current;
     const chat = await vault.getChat(id);
-    if (!chat) return;
+    if (!chat || gen !== generation.current) return;
     setChatId(chat.id);
     setCreatedAt(chat.createdAt);
     setMessages(fromStored(chat.messages));
@@ -76,7 +92,7 @@ export function ChatView() {
   };
 
   const wipeAll = async () => {
-    if (!vault || !window.confirm('Delete every chat on this device? This cannot be undone.')) return;
+    if (!vault || busy || !window.confirm('Delete every chat on this device? This cannot be undone.')) return;
     await vault.wipe();
     setChats([]);
     newChat();
@@ -89,63 +105,55 @@ export function ChatView() {
 
   const send = async (text: string) => {
     if (!token || !vault || busy) return;
+    const gen = generation.current;
     setBusy(true);
     setError(null);
     setDraft('');
     const id = chatId ?? crypto.randomUUID();
     const started = chatId ? createdAt : Date.now();
     const user: UiMessage = { id: crypto.randomUUID(), role: 'user', content: text, status: 'done' };
-    const reply: UiMessage = { id: crypto.randomUUID(), role: 'assistant', content: '', status: 'streaming' };
     const before = messages;
-    const show = () => setMessages([...before, user, { ...reply }]);
-    show();
-
-    let finished = false;
-    let failure: { code: ErrorCode; resetAt?: string } | null = null;
+    let turn = startTurn();
     const onEvent = (e: SseEvent) => {
-      if (e.type === 'delta' && reply.status === 'streaming') reply.content += e.text;
-      else if (e.type === 'crisis') reply.crisis = e.lines;
-      else if (e.type === 'abort') Object.assign(reply, { content: '', status: 'removed', abortReason: e.reason });
-      else if (e.type === 'error') {
-        failure = { code: e.code, resetAt: e.resetAt };
-        if (e.code === 'provider_failed' && reply.content) reply.status = 'cut_off';
-      } else if (e.type === 'done') {
-        finished = true;
-        if (reply.status === 'streaming') reply.status = 'done';
-        setQuota({ remainingToday: e.remainingToday });
-      }
-      show();
+      turn = applyEvent(turn, e);
+      if (gen === generation.current) setMessages([...before, user, turn.reply]);
     };
+    setMessages([...before, user, turn.reply]);
 
-    controller.current = new AbortController();
+    const abort = new AbortController();
+    controller.current = abort;
+    let dropped = false;
     try {
-      await streamChat({ messages: [...toStored(before), { role: 'user', content: text }], model }, token, onEvent, controller.current.signal);
+      await streamChat({ messages: requestMessages(toStored(before), text), model }, token, onEvent, abort.signal);
+      dropped = !turn.finished && !turn.failure;
     } catch {
-      if (!controller.current.signal.aborted) failure = failure ?? { code: 'provider_failed' };
+      dropped = true;
     }
 
-    const keptPartial = reply.status === 'cut_off';
-    if (finished || keptPartial) {
-      if (reply.status === 'streaming') reply.status = reply.content ? 'cut_off' : 'done';
-      const final = [...before, user, { ...reply }];
-      setMessages(final);
-      await vault.saveChat({ id, title: titleFor(toStored(final)[0]?.content ?? text), createdAt: started, updatedAt: Date.now(), messages: toStored(final) });
-      setChatId(id);
-      setCreatedAt(started);
-      setChats(await vault.listChats());
-    } else {
-      // Nothing usable came back: put the message back in the box so it can be retried.
-      setMessages(before);
-      setDraft(text);
+    try {
+      const out = settle(turn, { dropped, stopped: abort.signal.aborted });
+      if (turn.remainingToday !== undefined) setQuota({ remainingToday: turn.remainingToday });
+      if (out.limited) {
+        const limited = out.limited;
+        setQuota((q) => ({ ...q, limited }));
+      }
+      if (gen !== generation.current) return;
+      const shown = out.show ? [...before, { ...user, local: !out.save }, out.reply] : before;
+      setMessages(shown);
+      if (out.restoreDraft) setDraft(text);
+      if (out.notice) setError(out.notice);
+      if (out.save) {
+        const stored = toStored(shown);
+        await vault.saveChat({ id, title: titleFor(stored[0]?.content ?? text), createdAt: started, updatedAt: Date.now(), messages: stored });
+        setChatId(id);
+        setCreatedAt(started);
+        setChats(await vault.listChats());
+      }
+    } catch {
+      setError("This chat couldn't be saved on this device.");
+    } finally {
+      setBusy(false);
     }
-
-    const f = failure as { code: ErrorCode; resetAt?: string } | null;
-    if (f && (f.code === 'quota_exceeded' || f.code === 'rate_limited') && f.resetAt) {
-      setQuota((q) => ({ ...q, limited: { code: f.code as 'quota_exceeded' | 'rate_limited', resetAt: f.resetAt! } }));
-    } else if (f && !(f.code === 'provider_failed' && keptPartial)) {
-      setError(ERROR_COPY[f.code] ?? ERROR_COPY.provider_failed!);
-    }
-    setBusy(false);
   };
 
   return (
@@ -153,7 +161,7 @@ export function ChatView() {
       <AgeGate />
       <aside className="sidebar">
         <Link href="/" className="lb-wordmark">Libertino</Link>
-        <button className="btn" onClick={newChat}>New chat</button>
+        <button className="btn" onClick={newChat} disabled={busy}>New chat</button>
         <nav aria-label="Chats">
           {chats.map((c) => (
             <button key={c.id} className="chat-link" aria-current={c.id === chatId} onClick={() => openChat(c.id)}>
@@ -163,7 +171,7 @@ export function ChatView() {
         </nav>
         <div className="side-foot">
           <p style={{ margin: 0 }}>Chats are saved only on this device, encrypted.</p>
-          <button className="link-btn" onClick={wipeAll}>Delete all chats on this device</button>
+          <button className="link-btn" onClick={wipeAll} disabled={busy}>Delete all chats on this device</button>
           <button className="link-btn" onClick={signOut}>Sign out</button>
           <div className="links">
             <Link href="/privacy">Privacy</Link>
