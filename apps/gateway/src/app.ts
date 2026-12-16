@@ -2,11 +2,17 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import type { Config } from './config.js';
 import type { Logger } from './logger.js';
+import { requireAuth, type Authenticator } from './auth.js';
+import type { PlanStore, UsageStore, SafetyStore } from './db.js';
 
 export type AppDeps = {
   config: Config;
   logger: Logger;
   now: () => Date;
+  auth: Authenticator;
+  plans: PlanStore;
+  usage: UsageStore;
+  safety: SafetyStore;
 };
 
 export const createApp = (deps: AppDeps): Hono => {
@@ -35,6 +41,8 @@ export const createApp = (deps: AppDeps): Hono => {
   );
 
   app.get('/healthz', (c) => c.json({ ok: true }));
+
+  app.use('/v1/*', requireAuth(deps.auth));
 
   return app;
 };
