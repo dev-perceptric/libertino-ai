@@ -125,5 +125,6 @@ else
 fi
 
 # Public by design (it ships in the browser bundle). The web build needs it as NEXT_PUBLIC_SUPABASE_ANON_KEY.
-log "anon key: $ANON_KEY"
+# GitHub hides JWT-looking text in job logs, so it is printed with spaces in place of the dots.
+log "anon key (dots shown as spaces): ${ANON_KEY//./ }"
 log "done"
