@@ -1,11 +1,11 @@
 name: Deploy
 
-# A tag like v0.1.0 builds the images and ships them. A push to the deploy/server branch only runs the server
-# setup (database, auth, secrets), which is how the very first setup runs before any image exists.
+# A tag like v0.1.0, or a push to the deploy/release branch, builds the images and ships them. A push to the
+# deploy/server branch only runs the server setup (database, auth, secrets), with no new images.
 on:
   push:
     tags: ['v*']
-    branches: ['deploy/server']
+    branches: ['deploy/server', 'deploy/release']
 
 permissions:
   contents: read
@@ -26,7 +26,7 @@ env:
 
 jobs:
   images:
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/deploy/release'
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -48,7 +48,7 @@ jobs:
           file: apps/${{ matrix.app }}/Dockerfile
           push: true
           tags: |
-            ghcr.io/dev-perceptric/libertino-${{ matrix.app }}:${{ github.ref_name }}
+            ghcr.io/dev-perceptric/libertino-${{ matrix.app }}:${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('sha-{0}', github.sha) }}
             ghcr.io/dev-perceptric/libertino-${{ matrix.app }}:latest
           build-args: |
             NEXT_PUBLIC_GATEWAY_URL=https://api.libertino.chat
@@ -110,7 +110,7 @@ jobs:
           tar -czf - -C "$R" . | ssh -i ~/.ssh/id_ed25519 "$SERVER_USER@$SERVER"
           rm -rf "$R"
       - name: Health check
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/deploy/release'
         run: |
           for i in $(seq 1 24); do
             if curl -fsS https://api.libertino.chat/healthz && curl -fsS -o /dev/null https://libertino.chat; then exit 0; fi

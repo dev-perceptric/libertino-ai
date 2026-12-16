@@ -27,7 +27,7 @@ Secrets (Settings → Secrets and variables → Actions):
 
 ## How a change goes live
 
-1. Push a tag: `git tag v0.1.1 && git push origin v0.1.1`.
+1. Push a tag (`git tag v0.1.1 && git push origin v0.1.1`) or push to the `deploy/release` branch.
 2. `.github/workflows/deploy.yml` builds `libertino-web` and `libertino-gateway`, tagged with the version and `latest`.
 3. Its `deploy` job sends `infra/server/` and the migrations to the server and runs `apply.sh`.
 4. It waits until `https://api.libertino.chat/healthz` and `https://libertino.chat` answer.
