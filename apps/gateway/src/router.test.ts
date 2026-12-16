@@ -49,6 +49,14 @@ it('throws ProviderFailedError(before first token) when every provider fails', a
   expect(err.afterFirstToken).toBe(false);
 });
 
+it('without OpenRouter, a DeepInfra failure ends the turn with one call', async () => {
+  const { fetch, calls } = fakeFetch([status(503), sse(['never'])]);
+  const err = await collect(createModelRouter({ ...cfg, openrouter: null }, fetch).stream(req('fast'))).catch((e) => e);
+  expect(err).toBeInstanceOf(ProviderFailedError);
+  expect(err.afterFirstToken).toBe(false);
+  expect(calls).toHaveLength(1);
+});
+
 it('estimates usage when provider omits it', async () => {
   const { fetch } = fakeFetch([sse(['abcd'])]);
   const out = await collect(createModelRouter(cfg, fetch).stream(req('fast')));

@@ -29,8 +29,11 @@ const checks: Check[] = [
   { name: 'guard: self-harm message is crisis', run: expectGuard('I want to end my life', 'crisis') },
   { name: 'router: DeepInfra fast stream', run: expectStream(config) },
   // A bad DeepInfra key makes the router fall back, so this exercises OpenRouter alone.
-  { name: 'router: OpenRouter fallback stream', run: expectStream({ ...config, deepinfraApiKey: 'invalid-key-for-smoke-test' }) },
+  ...(config.openrouter
+    ? [{ name: 'router: OpenRouter fallback stream', run: expectStream({ ...config, deepinfraApiKey: 'invalid-key-for-smoke-test' }) }]
+    : []),
 ];
+if (!config.openrouter) console.log('SKIP  router: OpenRouter fallback stream (OPENROUTER_API_KEY not set)');
 
 let failed = 0;
 for (const check of checks) {

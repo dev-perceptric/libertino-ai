@@ -22,15 +22,20 @@ const FIRST_BYTE_TIMEOUT_MS = 30_000;
 
 type Provider = { url: string; apiKey: string; model: string; extra: Record<string, unknown> };
 
-const providersFor = (config: Config, tier: ModelTier): Provider[] => [
-  { url: DEEPINFRA_URL, apiKey: config.deepinfraApiKey, model: tier === 'smart' ? config.modelSmart : config.modelFast, extra: {} },
-  {
-    url: OPENROUTER_URL,
-    apiKey: config.openrouterApiKey,
-    model: tier === 'smart' ? config.fallbackModelSmart : config.fallbackModelFast,
-    extra: { provider: { data_collection: 'deny', zdr: true } },
-  },
-];
+const providersFor = (config: Config, tier: ModelTier): Provider[] => {
+  const deepinfra: Provider = { url: DEEPINFRA_URL, apiKey: config.deepinfraApiKey, model: tier === 'smart' ? config.modelSmart : config.modelFast, extra: {} };
+  const backup = config.openrouter;
+  if (!backup) return [deepinfra];
+  return [
+    deepinfra,
+    {
+      url: OPENROUTER_URL,
+      apiKey: backup.apiKey,
+      model: tier === 'smart' ? backup.modelSmart : backup.modelFast,
+      extra: { provider: { data_collection: 'deny', zdr: true } },
+    },
+  ];
+};
 
 type StreamEvent = { text?: string; usage?: { inputTokens: number; outputTokens: number } };
 

@@ -15,6 +15,19 @@ it('config applies defaults and names missing vars', () => {
   expect(() => loadConfig({ ...base, DEEPINFRA_API_KEY: undefined })).toThrow(/DEEPINFRA_API_KEY/);
 });
 
+it('config runs on DeepInfra alone when OpenRouter is not set', () => {
+  const c = loadConfig({ ...base, OPENROUTER_API_KEY: '', FALLBACK_MODEL_FAST: undefined, FALLBACK_MODEL_SMART: undefined });
+  expect(c.openrouter).toBeNull();
+});
+
+it('config reads the OpenRouter backup when its key is set', () => {
+  expect(loadConfig(base).openrouter).toEqual({ apiKey: 'x', modelFast: 'a', modelSmart: 'b' });
+});
+
+it('config names the missing backup models when only the OpenRouter key is set', () => {
+  expect(() => loadConfig({ ...base, FALLBACK_MODEL_FAST: undefined, FALLBACK_MODEL_SMART: undefined })).toThrow(/FALLBACK_MODEL_FAST, FALLBACK_MODEL_SMART/);
+});
+
 it('logger drops every non-allow-listed field', async () => {
   const out = new PassThrough(); let text = '';
   out.on('data', (d) => (text += d));

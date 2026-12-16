@@ -6,11 +6,10 @@ export type Config = {
   redisUrl: string;
   supabaseJwtSecret: string;
   deepinfraApiKey: string;
-  openrouterApiKey: string;
   modelFast: string;
   modelSmart: string;
-  fallbackModelFast: string;
-  fallbackModelSmart: string;
+  // The OpenRouter backup. Null means DeepInfra runs alone.
+  openrouter: { apiKey: string; modelFast: string; modelSmart: string } | null;
   guardModel: string;
   outputCheckChars: number;
   allowedOrigin: string;
@@ -24,14 +23,19 @@ const EnvSchema = z.object({
   REDIS_URL: required,
   SUPABASE_JWT_SECRET: required,
   DEEPINFRA_API_KEY: required,
-  OPENROUTER_API_KEY: required,
+  OPENROUTER_API_KEY: required.optional(),
   MODEL_FAST: required.default('deepseek-ai/DeepSeek-V4-Flash-0731'),
   MODEL_SMART: required.default('deepseek-ai/DeepSeek-V4-Pro'),
-  FALLBACK_MODEL_FAST: required,
-  FALLBACK_MODEL_SMART: required,
+  FALLBACK_MODEL_FAST: required.optional(),
+  FALLBACK_MODEL_SMART: required.optional(),
   GUARD_MODEL: required.default('meta-llama/Llama-Guard-4-12B'),
   OUTPUT_CHECK_CHARS: z.coerce.number().int().positive().default(600),
   ALLOWED_ORIGIN: required.default('https://libertino.chat'),
+}).superRefine((env, ctx) => {
+  if (!env.OPENROUTER_API_KEY) return;
+  for (const name of ['FALLBACK_MODEL_FAST', 'FALLBACK_MODEL_SMART'] as const) {
+    if (!env[name]) ctx.addIssue({ code: 'custom', path: [name], message: 'needed when OPENROUTER_API_KEY is set' });
+  }
 });
 
 const withoutEmpty = (env: Record<string, string | undefined>) =>
@@ -50,11 +54,11 @@ export const loadConfig = (env: Record<string, string | undefined>): Config => {
     redisUrl: e.REDIS_URL,
     supabaseJwtSecret: e.SUPABASE_JWT_SECRET,
     deepinfraApiKey: e.DEEPINFRA_API_KEY,
-    openrouterApiKey: e.OPENROUTER_API_KEY,
     modelFast: e.MODEL_FAST,
     modelSmart: e.MODEL_SMART,
-    fallbackModelFast: e.FALLBACK_MODEL_FAST,
-    fallbackModelSmart: e.FALLBACK_MODEL_SMART,
+    openrouter: e.OPENROUTER_API_KEY && e.FALLBACK_MODEL_FAST && e.FALLBACK_MODEL_SMART
+      ? { apiKey: e.OPENROUTER_API_KEY, modelFast: e.FALLBACK_MODEL_FAST, modelSmart: e.FALLBACK_MODEL_SMART }
+      : null,
     guardModel: e.GUARD_MODEL,
     outputCheckChars: e.OUTPUT_CHECK_CHARS,
     allowedOrigin: e.ALLOWED_ORIGIN,
