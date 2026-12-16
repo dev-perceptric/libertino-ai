@@ -1,6 +1,6 @@
 /* Libertino design system
    Load fonts first:
-   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+   <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 */
 
 :root {
@@ -20,7 +20,7 @@
   --lb-line-on-bleu: rgba(201, 211, 227, 0.35);
 
   /* Type */
-  --lb-serif: "Bodoni Moda", Georgia, "Times New Roman", serif;
+  --lb-serif: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif; /* headings: same family, heavier */
   --lb-sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --lb-text-xs: 14px;
   --lb-text-sm: 15px;
@@ -65,10 +65,10 @@ a:hover { color: var(--lb-bleu); }
 /* Type */
 .lb-display, .lb-h1, .lb-h2, .lb-h3, .lb-price {
   font-family: var(--lb-serif);
-  font-weight: 400;
+  font-weight: 600;
   margin: 0;
 }
-.lb-h1 { font-size: var(--lb-h1); line-height: 0.94; letter-spacing: -0.035em; text-wrap: balance; }
+.lb-h1 { font-size: var(--lb-h1); line-height: 0.98; letter-spacing: -0.045em; text-wrap: balance; }
 .lb-h2 { font-size: var(--lb-h2); line-height: 1; letter-spacing: -0.03em; max-width: 15ch; text-wrap: balance; }
 .lb-h2--sm { font-size: var(--lb-h2-sm); line-height: 1.02; max-width: none; }
 .lb-h3 { font-size: var(--lb-h3); line-height: 1.15; letter-spacing: -0.01em; }
@@ -76,9 +76,10 @@ a:hover { color: var(--lb-bleu); }
 .lb-caption { margin-top: 12px; font-size: var(--lb-text-xs); color: var(--lb-ink-muted); }
 .lb-wordmark {
   font-family: var(--lb-serif);
-  font-size: 32px;
+  font-weight: 700;
+  font-size: 26px;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
   text-decoration: none;
   color: var(--lb-ink);
 }
@@ -155,7 +156,7 @@ a:hover { color: var(--lb-bleu); }
 .lb-band .lb-container { padding-block: clamp(64px, 8vw, 112px); }
 .lb-claims { display: flex; flex-wrap: wrap; gap: 36px 56px; margin-top: clamp(40px, 5vw, 64px); }
 .lb-claim { flex: 1 1 440px; min-width: 0; padding-top: 20px; border-top: 1px solid var(--lb-line-on-bleu); }
-.lb-claim h3 { margin: 0 0 8px; font: 400 26px/1.2 var(--lb-serif); }
+.lb-claim h3 { margin: 0 0 8px; font: 600 22px/1.25 var(--lb-serif); }
 .lb-claim p { margin: 0; max-width: 46ch; color: var(--lb-bleu-mist); }
 
 /* Tricolor pixels: the brand mark taken from the hero */
