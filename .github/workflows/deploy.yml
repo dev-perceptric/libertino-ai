@@ -1,8 +1,11 @@
 name: Deploy
 
+# A tag like v0.1.0 builds the images and ships them. A push to the deploy/server branch only runs the server
+# setup (database, auth, secrets), which is how the very first setup runs before any image exists.
 on:
   push:
     tags: ['v*']
+    branches: ['deploy/server']
 
 permissions:
   contents: read
@@ -12,14 +15,27 @@ concurrency:
   group: deploy
   cancel-in-progress: false
 
+env:
+  SERVER: 149.56.19.140
+  SERVER_USER: ubuntu
+  # The server's SSH host key, so the job only ever talks to that machine.
+  SERVER_HOST_KEY: ''
+  # Public values baked into the browser bundle. The anon key is made on the server by the first setup.
+  NEXT_PUBLIC_SUPABASE_URL: https://db.libertino.chat
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: ''
+
 jobs:
   images:
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     strategy:
       matrix:
         app: [web, gateway]
     steps:
       - uses: actions/checkout@v4
+      - name: Check the anon key is set
+        if: matrix.app == 'web'
+        run: test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY" || { echo "Set NEXT_PUBLIC_SUPABASE_ANON_KEY in this file after the first server setup." >&2; exit 1; }
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
@@ -31,48 +47,60 @@ jobs:
           context: .
           file: apps/${{ matrix.app }}/Dockerfile
           push: true
-          tags: ghcr.io/dev-perceptric/libertino-${{ matrix.app }}:${{ github.ref_name }}
+          tags: |
+            ghcr.io/dev-perceptric/libertino-${{ matrix.app }}:${{ github.ref_name }}
+            ghcr.io/dev-perceptric/libertino-${{ matrix.app }}:latest
           build-args: |
             NEXT_PUBLIC_GATEWAY_URL=https://api.libertino.chat
-            NEXT_PUBLIC_SUPABASE_URL=${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-            NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+            NEXT_PUBLIC_SUPABASE_URL=${{ env.NEXT_PUBLIC_SUPABASE_URL }}
+            NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ env.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
   deploy:
     needs: images
+    if: always() && (needs.images.result == 'success' || needs.images.result == 'skipped')
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Set up SSH
         env:
-          OVH_SSH_KEY: ${{ secrets.OVH_SSH_KEY }}
-          OVH_KNOWN_HOSTS: ${{ secrets.OVH_KNOWN_HOSTS }}
+          DEPLOY_KEY: ${{ secrets.LIBERTINO_DEPLOY_KEY }}
         run: |
+          test -n "$DEPLOY_KEY" || { echo "The LIBERTINO_DEPLOY_KEY secret is missing." >&2; exit 1; }
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$OVH_SSH_KEY" > ~/.ssh/id_deploy
-          chmod 600 ~/.ssh/id_deploy
-          printf '%s\n' "$OVH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-      - name: Copy stack files
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          if [ -n "$SERVER_HOST_KEY" ]; then
+            printf '%s %s\n' "$SERVER" "$SERVER_HOST_KEY" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -t ed25519 "$SERVER" > ~/.ssh/known_hosts
+          fi
+      - name: Send the release to the server
         env:
-          OVH_HOST: ${{ secrets.OVH_HOST }}
-          OVH_USER: ${{ secrets.OVH_USER }}
+          DEEPINFRA_API_KEY: ${{ secrets.DEEPINFRA_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          FALLBACK_MODEL_FAST: ${{ vars.FALLBACK_MODEL_FAST }}
+          FALLBACK_MODEL_SMART: ${{ vars.FALLBACK_MODEL_SMART }}
         run: |
-          scp -i ~/.ssh/id_deploy infra/docker-compose.yml infra/Caddyfile "$OVH_USER@$OVH_HOST:/opt/libertino/"
-          ssh -i ~/.ssh/id_deploy "$OVH_USER@$OVH_HOST" 'mkdir -p /opt/libertino/scripts'
-          scp -i ~/.ssh/id_deploy infra/scripts/backup.sh infra/scripts/deploy.sh "$OVH_USER@$OVH_HOST:/opt/libertino/scripts/"
-      - name: Pull and start
-        env:
-          OVH_HOST: ${{ secrets.OVH_HOST }}
-          OVH_USER: ${{ secrets.OVH_USER }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          ssh -i ~/.ssh/id_deploy "$OVH_USER@$OVH_HOST" "bash /opt/libertino/scripts/deploy.sh '$TAG'"
+          R=$(mktemp -d)
+          cp -r infra/server/apply.sh infra/server/sb-libertino infra/server/libertino "$R/"
+          mkdir "$R/migrations"
+          cp infra/supabase/migrations/*.sql "$R/migrations/"
+          ( umask 077
+            for name in DEEPINFRA_API_KEY RESEND_API_KEY OPENROUTER_API_KEY FALLBACK_MODEL_FAST FALLBACK_MODEL_SMART; do
+              printf '%s=%q\n' "$name" "${!name}"
+            done > "$R/secrets.env" )
+          tar -czf - -C "$R" . | ssh -i ~/.ssh/id_ed25519 "$SERVER_USER@$SERVER"
+          rm -rf "$R"
       - name: Health check
+        if: startsWith(github.ref, 'refs/tags/')
         run: |
-          for i in $(seq 1 12); do
-            if curl -fsS https://api.libertino.chat/healthz; then exit 0; fi
+          for i in $(seq 1 24); do
+            if curl -fsS https://api.libertino.chat/healthz && curl -fsS -o /dev/null https://libertino.chat; then exit 0; fi
             sleep 5
           done
-          echo "healthz did not pass after 60 seconds" >&2
+          echo "libertino.chat or api.libertino.chat did not answer after 2 minutes" >&2
           exit 1
