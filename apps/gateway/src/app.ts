@@ -7,6 +7,7 @@ import type { PlanStore, UsageStore, SafetyStore } from './db.js';
 import type { QuotaGate } from './quota.js';
 import type { Guard } from './guard.js';
 import type { ModelRouter } from './router.js';
+import { createChatRoute } from './chat.js';
 
 export type AppDeps = {
   config: Config;
@@ -49,6 +50,7 @@ export const createApp = (deps: AppDeps): Hono => {
   app.get('/healthz', (c) => c.json({ ok: true }));
 
   app.use('/v1/*', requireAuth(deps.auth));
+  app.post('/v1/chat', createChatRoute(deps));
 
   return app;
 };
