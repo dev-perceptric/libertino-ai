@@ -1,0 +1,52 @@
+import { describe, it, expect } from 'vitest';
+import { PassThrough } from 'node:stream';
+import { loadConfig } from './config.js';
+import { createLogger } from './logger.js';
+import { countryFrom } from './country.js';
+import { makeTestApp } from '../test/fakes.js';
+
+const base = { DATABASE_URL: 'x', REDIS_URL: 'x', SUPABASE_JWT_SECRET: 'x', DEEPINFRA_API_KEY: 'x', OPENROUTER_API_KEY: 'x', FALLBACK_MODEL_FAST: 'a', FALLBACK_MODEL_SMART: 'b' };
+
+it('config applies defaults and names missing vars', () => {
+  const c = loadConfig(base);
+  expect(c.modelFast).toBe('deepseek-ai/DeepSeek-V4-Flash-0731');
+  expect(c.guardModel).toBe('meta-llama/Llama-Guard-4-12B');
+  expect(c.outputCheckChars).toBe(600);
+  expect(() => loadConfig({ ...base, DEEPINFRA_API_KEY: undefined })).toThrow(/DEEPINFRA_API_KEY/);
+});
+
+it('logger drops every non-allow-listed field', async () => {
+  const out = new PassThrough(); let text = '';
+  out.on('data', (d) => (text += d));
+  const log = createLogger(out);
+  log.info({ msg: 'req', path: '/v1/chat', ...({ body: 'CANARY-7781', headers: { authorization: 'Bearer CANARY-7781' } } as object) } as never);
+  await new Promise((r) => setImmediate(r));
+  expect(text).toContain('/v1/chat');
+  expect(text).not.toContain('CANARY-7781');
+});
+
+it('healthz returns ok', async () => {
+  const res = await makeTestApp().request('/healthz');
+  expect(res.status).toBe(200);
+  expect(await res.json()).toEqual({ ok: true });
+});
+
+it('countryFrom treats XX/T1/missing as null', () => {
+  expect(countryFrom('US')).toBe('US');
+  expect(countryFrom('XX')).toBeNull();
+  expect(countryFrom('T1')).toBeNull();
+  expect(countryFrom(undefined)).toBeNull();
+});
+
+describe('request log', () => {
+  it('logs method, path, status and ms only', async () => {
+    const out = new PassThrough(); let text = '';
+    out.on('data', (d) => (text += d));
+    await makeTestApp({ logger: createLogger(out) }).request('/healthz?token=CANARY-QS-1', { headers: { 'x-forwarded-for': '203.0.113.9' } });
+    await new Promise((r) => setImmediate(r));
+    const line = JSON.parse(text.trim().split('\n').at(-1)!);
+    expect(line).toMatchObject({ method: 'GET', path: '/healthz', status: 200 });
+    expect(text).not.toContain('CANARY-QS-1');
+    expect(text).not.toContain('203.0.113.9');
+  });
+});
