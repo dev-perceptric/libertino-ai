@@ -22,7 +22,7 @@ env:
   SERVER_HOST_KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIODmK0V3l6Cf5nre1/pmr7q6Nxglxwvqcq78VG6H44Fa
   # Clerk's publishable key (Clerk dashboard, API keys). It is public: it ships in the browser bundle.
   # The gateway's CLERK_ISSUER is read from it.
-  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ''
+  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_ZHJpdmVuLW1hbmF0ZWUtMzg1Ni5jbGVyay5hY2NvdW50cy5kZXYk
 
 jobs:
   images:
