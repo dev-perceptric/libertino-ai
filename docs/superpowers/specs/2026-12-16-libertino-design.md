@@ -26,9 +26,9 @@ Claims that are **not allowed** until a later stage: "end-to-end encrypted," "no
 
 ## 3. Scope
 
-**In (this spec):** email login, streaming chat, Free and Pro plans (Pro set by hand in the database), quotas and rate limits, safety guard and crisis layer, encrypted chat history on the device, privacy/terms/rules pages, deployment on the existing OVH server with the existing self-hosted Supabase.
+**In (this spec):** Clerk login (Google and email), streaming chat with six models, voice input, picture and file uploads, Free and Pro plans (Pro set by hand in the database), quotas and rate limits, safety guard and crisis layer, encrypted chat history on the device, privacy/terms/rules pages, deployment on the existing OVH server with a self-hosted Postgres.
 
-**Out (later specs):** payments with Stripe and crypto (Plan 2), image generation (Plan 3), encrypted multi-device sync (Plan 4), file upload (Plan 5), own GPUs and TEE enclave mode (later).
+**Out (later):** see `docs/superpowers/plans/2026-12-16-libertino-build-plan.md` for payments, image generation, Minds, multi-device sync, voice conversation and Studio.
 
 ## 4. Architecture
 
@@ -52,12 +52,20 @@ OVH server ── Caddy ──┬── web      (Next.js, libertino.chat)
 
 Verified on DeepInfra's model list on 2026-12-16:
 
-| Use | Provider | Model ID | Price per 1M tokens (in / out) |
-|---|---|---|---|
-| Fast (Free and Pro) | DeepInfra | `deepseek-ai/DeepSeek-V4-Flash-0731` | $0.06 / $0.18 |
-| Smart (Pro only) | DeepInfra | `deepseek-ai/DeepSeek-V4-Pro` | $1.30 / $2.60 |
-| Safety guard | DeepInfra | `meta-llama/Llama-Guard-4-12B` | — |
-| Backup for Fast and Smart | OpenRouter | Set from OpenRouter's model list at deploy time | — |
+| Use | Plan | Model ID on DeepInfra |
+|---|---|---|
+| DeepSeek V4 Flash (`fast`, default) | Free and Pro | `deepseek-ai/DeepSeek-V4-Flash-0731` ($0.06 / $0.18 per 1M tokens in / out) |
+| GLM 5.3 Flash (`glm-flash`) | Free and Pro | `zai-org/GLM-5.3-Flash` |
+| GPT-OSS 120B (`gpt-oss`) | Free and Pro | `openai/gpt-oss-120b` |
+| DeepSeek V4 Pro (`smart`) | Pro | `deepseek-ai/DeepSeek-V4-Pro` ($1.30 / $2.60 per 1M tokens in / out) |
+| GLM 5.3 (`glm`) | Pro | `zai-org/GLM-5.3` |
+| Kimi K3.1 Pro (`kimi`) | Pro | `moonshotai/Kimi-K3.1-Pro` |
+| Messages with pictures | Free and Pro | `Qwen/Qwen3-VL-235B-A22B-Instruct` |
+| Voice to text | Free and Pro | `openai/whisper-large-v3-turbo` |
+| Safety guard (text and pictures) | all | `meta-llama/Llama-Guard-4-12B` |
+| Backup for Fast and Smart | — | OpenRouter, set from its model list at deploy time |
+
+A model that answers 429 ("busy") is tried once more after 0.8 seconds.
 
 OpenRouter requests always carry `provider: { data_collection: "deny", zdr: true }`.
 
@@ -69,7 +77,9 @@ OpenRouter requests always carry `provider: { data_collection: "deny", zdr: true
 | Messages per minute | 10 | 10 |
 | Max context sent to the model | 8,000 tokens | 32,000 tokens |
 | Max reply length | 1,500 tokens | 4,000 tokens |
-| Models | Fast | Fast, Smart |
+| Models | DeepSeek V4 Flash, GLM 5.3 Flash, GPT-OSS 120B | All six |
+| Voice notes per minute | 10 | 10 |
+| Pictures per message / per request | 4 / 8 | 4 / 8 |
 
 Token estimate where a count is needed before the call: `ceil(characters / 4)`.
 
@@ -137,9 +147,9 @@ The country comes only from Cloudflare's `CF-IPCountry` header. The IP address i
 
 `POST https://api.libertino.chat/v1/chat`
 
-- **Header:** `Authorization: Bearer <Supabase access token>`
-- **Body:** `{ "messages": [{ "role": "user" | "assistant", "content": string }], "model": "fast" | "smart" }`
-  - 1 to 200 messages; each content 1 to 32,000 characters; the last message has role `user`; `model` defaults to `fast`.
+- **Header:** `Authorization: Bearer <Clerk session token>`
+- **Body:** `{ "messages": [{ "role": "user" | "assistant", "content": string, "images"?: [data URL] }], "model": "fast" | "glm-flash" | "gpt-oss" | "smart" | "glm" | "kimi" }`
+  - 1 to 200 messages; each content up to 120,000 characters (files are sent as text in the content); a message has text or pictures; only user messages carry pictures (PNG, JPEG, WebP or GIF data URLs); the last message has role `user`; `model` defaults to `fast`. Body limit 30 MB.
 - **Errors before streaming (JSON `{ "error": code, "resetAt"?: ISO string }`):**
   - 401 `unauthorized`
   - 422 `invalid_request`
@@ -152,11 +162,17 @@ The country comes only from Cloudflare's `CF-IPCountry` header. The IP address i
   - `done` `{ inputTokens, outputTokens, remainingToday }`
   - `error` `{ code: "safety_unavailable" | "provider_failed" }`
 
+`POST https://api.libertino.chat/v1/transcribe`
+
+- **Header:** `Authorization: Bearer <Clerk session token>`, `Content-Type: audio/*`
+- **Body:** the raw recording, up to 10 MB. Returns `{ "text": string }`. Audio is not stored and the words are not logged.
+- **Errors:** 401 `unauthorized`, 413 or 415 `invalid_request`, 429 `rate_limited`, 502 `provider_failed`.
+
 `GET /healthz` returns `{ "ok": true }`.
 
 ## 9. Data (Supabase Postgres, schema `public`)
 
-- `profiles(user_id uuid primary key → auth.users, plan text 'free'|'pro' default 'free', created_at timestamptz)`, created by a trigger when a user signs up.
+- `profiles(user_id text primary key (Clerk user id), plan text 'free'|'pro' default 'free', created_at timestamptz)`, added only for Pro users. A user with no row is on the free plan. The gateway can read plans but not write them.
 - `usage_daily(user_id, day date, messages int, input_tokens bigint, output_tokens bigint, primary key(user_id, day))`
 - `safety_counters(day date, category text, count int, primary key(day, category))`
 - Row-level security is on for all three. Users can read their own `profiles` and `usage_daily` rows. The gateway connects as role `libertino_gateway`, with only the grants it needs.
@@ -169,12 +185,12 @@ Nothing in the system may log message text, reply text, request bodies, `Authori
 
 ## 11. Hosting
 
-- Existing OVH server, Docker Compose, Caddy with a Cloudflare Origin certificate.
+- Existing OVH server, Docker Compose, the shared Traefik with Let's Encrypt certificates.
 - The firewall allows ports 80 and 443 from Cloudflare IP ranges only. SSH uses keys only.
 - Valkey runs inside the private Docker network with no persistence. A restart only resets quota counters.
-- Existing self-hosted Supabase: Auth emails go through Resend SMTP. Supabase request-body logging stays off.
-- Nightly backup of the `public` schema to OVH Object Storage, keeping 7 daily and 4 weekly copies.
-- Uptime Kuma checks `https://api.libertino.chat/healthz` every 60 seconds.
+- Self-hosted Supabase Postgres only. Logins are handled by Clerk.
+- Nightly backup of the `public` schema on the server, keeping 7 daily and 4 weekly copies, each checked by a test restore. Copies go to OVH Object Storage once its keys are set.
+- A GitHub Actions check hits `https://api.libertino.chat/healthz` and `https://libertino.chat/login` every 5 minutes and emails on failure.
 
 ## 12. Legal and launch gates (not code)
 

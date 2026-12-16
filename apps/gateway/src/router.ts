@@ -25,8 +25,20 @@ export class ProviderFailedError extends Error {
 const DEEPINFRA_URL = 'https://api.deepinfra.com/v1/openai/chat/completions';
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const FIRST_BYTE_TIMEOUT_MS = 30_000;
+// DeepInfra answers 429 "Model busy" for a moment when a model is full. One short wait usually clears it.
+const BUSY = 429;
+const BUSY_RETRY_MS = 800;
 
-type Provider = { url: string; apiKey: string; model: string; extra: Record<string, unknown> };
+const pause = (ms: number, signal: AbortSignal): Promise<void> =>
+  new Promise((resolve, reject) => {
+    const timer = setTimeout(resolve, ms);
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    }, { once: true });
+  });
+
+type Provider = { url: string; apiKey: string; model: string; extra: Record<string, unknown>; retried?: boolean };
 
 const providersFor = (config: Config, tier: ModelTier, vision: boolean): Provider[] => {
   if (vision) return [{ url: DEEPINFRA_URL, apiKey: config.deepinfraApiKey, model: config.visionModel, extra: {} }];
@@ -83,7 +95,9 @@ export const createModelRouter = (config: Config, fetchImpl: typeof fetch = fetc
   async *stream({ model, vision = false, messages, maxTokens, signal }) {
     let lastError: unknown;
 
-    for (const provider of providersFor(config, model, vision)) {
+    const queue = providersFor(config, model, vision);
+    for (let i = 0; i < queue.length; i += 1) {
+      const provider = queue[i];
       if (signal.aborted) throw signal.reason;
 
       const attempt = new AbortController();
@@ -119,6 +133,10 @@ export const createModelRouter = (config: Config, fetchImpl: typeof fetch = fetc
         if (!response.ok || !response.body) {
           await response.body?.cancel().catch(() => {});
           lastError = new Error(`provider answered ${response.status}`);
+          if (response.status === BUSY && !provider.retried) {
+            queue.splice(i + 1, 0, { ...provider, retried: true });
+            await pause(BUSY_RETRY_MS, signal);
+          }
           continue;
         }
 

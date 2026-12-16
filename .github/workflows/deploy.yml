@@ -1,7 +1,7 @@
 name: Deploy
 
 # A tag like v0.1.0, or a push to the deploy/release branch, builds the images and ships them. A push to the
-# deploy/server branch only runs the server setup (database, auth, secrets), with no new images.
+# deploy/server branch only runs the server setup (database, backups, secrets), with no new images.
 on:
   push:
     tags: ['v*']
@@ -97,6 +97,11 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           FALLBACK_MODEL_FAST: ${{ vars.FALLBACK_MODEL_FAST }}
           FALLBACK_MODEL_SMART: ${{ vars.FALLBACK_MODEL_SMART }}
+          BACKUP_S3_ENDPOINT: ${{ vars.BACKUP_S3_ENDPOINT }}
+          BACKUP_S3_REGION: ${{ vars.BACKUP_S3_REGION }}
+          BACKUP_S3_BUCKET: ${{ vars.BACKUP_S3_BUCKET }}
+          BACKUP_S3_ACCESS_KEY: ${{ secrets.BACKUP_S3_ACCESS_KEY }}
+          BACKUP_S3_SECRET_KEY: ${{ secrets.BACKUP_S3_SECRET_KEY }}
         run: |
           # The publishable key is pk_test_ or pk_live_ plus base64 of "<Clerk frontend host>$".
           b64=${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY#pk_*_}
@@ -104,11 +109,12 @@ jobs:
           CLERK_ISSUER="https://$(printf '%s' "$b64" | base64 -d | tr -d '$')"
           echo "Clerk issuer: $CLERK_ISSUER"
           R=$(mktemp -d)
-          cp -r infra/server/apply.sh infra/server/sb-libertino infra/server/libertino "$R/"
+          cp -r infra/server/apply.sh infra/server/backup.sh infra/server/sb-libertino infra/server/libertino "$R/"
           mkdir "$R/migrations"
           cp infra/supabase/migrations/*.sql "$R/migrations/"
           ( umask 077
-            for name in CLERK_ISSUER DEEPINFRA_API_KEY RESEND_API_KEY OPENROUTER_API_KEY FALLBACK_MODEL_FAST FALLBACK_MODEL_SMART; do
+            for name in CLERK_ISSUER DEEPINFRA_API_KEY RESEND_API_KEY OPENROUTER_API_KEY FALLBACK_MODEL_FAST FALLBACK_MODEL_SMART \
+                BACKUP_S3_ENDPOINT BACKUP_S3_REGION BACKUP_S3_BUCKET BACKUP_S3_ACCESS_KEY BACKUP_S3_SECRET_KEY; do
               printf '%s=%q\n' "$name" "${!name}"
             done > "$R/secrets.env" )
           tar -czf - -C "$R" . | ssh -i ~/.ssh/id_ed25519 "$SERVER_USER@$SERVER"

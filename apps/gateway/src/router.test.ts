@@ -57,6 +57,20 @@ it('without OpenRouter, a DeepInfra failure ends the turn with one call', async 
   expect(calls).toHaveLength(1);
 });
 
+it('a busy model (429) is tried once more before giving up', async () => {
+  const { fetch, calls } = fakeFetch([status(429), sse(['ok'])]);
+  const out = await collect(createModelRouter({ ...cfg, openrouter: null }, fetch).stream(req('kimi')));
+  expect(out[0]).toEqual({ type: 'text', text: 'ok' });
+  expect(calls.map((c) => c.body.model)).toEqual(['moonshotai/Kimi-K3.1-Pro', 'moonshotai/Kimi-K3.1-Pro']);
+});
+
+it('a model still busy after the retry ends the turn', async () => {
+  const { fetch, calls } = fakeFetch([status(429), status(429), sse(['never'])]);
+  const err = await collect(createModelRouter({ ...cfg, openrouter: null }, fetch).stream(req('fast'))).catch((e) => e);
+  expect(err).toBeInstanceOf(ProviderFailedError);
+  expect(calls).toHaveLength(2);
+});
+
 it('estimates usage when provider omits it', async () => {
   const { fetch } = fakeFetch([sse(['abcd'])]);
   const out = await collect(createModelRouter(cfg, fetch).stream(req('fast')));

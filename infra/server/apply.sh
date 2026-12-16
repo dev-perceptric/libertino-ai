@@ -4,8 +4,9 @@
 # Safe to run again: database secrets are made once and kept; API keys are replaced with what GitHub sends;
 # each migration runs once.
 #
-#   /docker/sb-libertino  Postgres + auth (login emails), db.libertino.chat/auth/v1
+#   /docker/sb-libertino  Postgres (plans, usage counts, safety counters)
 #   /docker/libertino     web (libertino.chat), gateway (api.libertino.chat), valkey
+#   libertino-backup      nightly database backup with a restore test (systemd timer)
 #
 # Logins go through Clerk; the gateway checks Clerk tokens against CLERK_ISSUER.
 #
@@ -21,7 +22,6 @@ log() { echo "apply: $*"; }
 # shellcheck disable=SC1091
 . "$SRC/secrets.env"
 : "${DEEPINFRA_API_KEY:?DEEPINFRA_API_KEY is empty}"
-: "${RESEND_API_KEY:?RESEND_API_KEY is empty}"
 : "${CLERK_ISSUER:?CLERK_ISSUER is empty}"
 
 # Writes NAME=value into an env file, replacing an old line for NAME. Values here are hex or API keys: no newlines.
@@ -65,22 +65,64 @@ if [ ! -f "$SB/.env" ]; then
   install -m 600 "$SB/.env.new" "$SB/.env"
   rm -f "$SB/.env.new"
 fi
-set_env "$SB/.env" RESEND_API_KEY "$RESEND_API_KEY"
 # shellcheck disable=SC1091
 . "$SB/.env"
 
-# 3. Supabase up, and wait for auth: it creates the auth schema the migrations need.
+# 3. Postgres up. Logins moved to Clerk, so the old auth container is removed as an orphan here.
 log "starting sb-libertino"
 docker compose --project-directory "$SB" -f "$SB/docker-compose.yml" up -d --remove-orphans
 for _ in $(seq 1 60); do
-  state=$(docker inspect -f '{{.State.Health.Status}}' sb-libertino-auth-1 2>/dev/null || echo missing)
+  state=$(docker inspect -f '{{.State.Health.Status}}' sb-libertino-db-1 2>/dev/null || echo missing)
   [ "$state" = healthy ] && break
   sleep 5
 done
-[ "$state" = healthy ] || { log "auth is not healthy after 5 minutes ($state)" >&2; docker logs --tail 30 sb-libertino-auth-1 2>&1 | grep -viE 'password|secret|key' >&2 || true; exit 1; }
-log "auth is healthy"
+[ "$state" = healthy ] || { log "database is not healthy after 5 minutes ($state)" >&2; exit 1; }
+log "database is healthy"
 
 psql_db() { docker exec -i sb-libertino-db-1 psql -X -q -v ON_ERROR_STOP=1 -h localhost -U supabase_admin -d postgres "$@"; }
+
+# 3b. Nightly backups: script, timer, and object storage keys when GitHub sends them.
+install -m 755 "$SRC/backup.sh" /usr/local/sbin/libertino-backup
+cat > /etc/systemd/system/libertino-backup.service <<'UNIT'
+[Unit]
+Description=Libertino database backup with a restore test
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/libertino-backup
+UNIT
+cat > /etc/systemd/system/libertino-backup.timer <<'UNIT'
+[Unit]
+Description=Nightly Libertino database backup
+
+[Timer]
+OnCalendar=*-*-* 03:17:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now libertino-backup.timer >/dev/null
+log "backup timer: $(systemctl show -p NextElapseUSecRealtime --value libertino-backup.timer)"
+if [ -n "${BACKUP_S3_BUCKET:-}" ] && [ -n "${BACKUP_S3_ACCESS_KEY:-}" ]; then
+  ( umask 077
+    for name in BACKUP_S3_ENDPOINT BACKUP_S3_REGION BACKUP_S3_BUCKET BACKUP_S3_ACCESS_KEY BACKUP_S3_SECRET_KEY; do
+      printf '%s=%q\n' "$name" "${!name:-}"
+    done > /etc/libertino-backup.env )
+  log "object storage for backups: set"
+else
+  log "object storage for backups: not set yet"
+fi
+
+# A backup before any change, once the database has Libertino's tables. A failed backup does not stop the deploy.
+has_tables=$(docker exec sb-libertino-db-1 psql -X -tA -h localhost -U supabase_admin -d postgres \
+  -c "select count(*) from information_schema.tables where table_schema = 'libertino_meta'" 2>/dev/null || echo 0)
+if [ "$has_tables" != 0 ]; then
+  /usr/local/sbin/libertino-backup 2>&1 | sed 's/^/apply: /' || log "WARNING: backup failed, see above"
+fi
 
 # 4. Migrations, each once, in name order.
 psql_db <<'SQL'

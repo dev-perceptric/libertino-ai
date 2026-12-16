@@ -4,7 +4,7 @@ Libertino runs on the OVH server (149.56.19.140) next to the other apps, the sam
 
 | Project | Containers | Address |
 |---|---|---|
-| `/docker/sb-libertino` | `db` (Supabase Postgres 17), `auth` (old Supabase auth, unused since the move to Clerk) | `db.libertino.chat/auth/v1` |
+| `/docker/sb-libertino` | `db` (Supabase Postgres 17) | private network only |
 | `/docker/libertino` | `web` (Next.js), `gateway` (Hono), `valkey` (quota counters, no persistence) | `libertino.chat`, `api.libertino.chat` |
 
 `www.libertino.chat` redirects to `libertino.chat`. The gateway reaches Postgres as `db:5432` on the `sb-libertino` network, as the `libertino_gateway` role, which can only read plans and write counts. The `autodeploy` container pulls `:latest` images every 5 minutes and restarts what changed.
@@ -12,6 +12,7 @@ Libertino runs on the OVH server (149.56.19.140) next to the other apps, the sam
 All of the server setup is in `infra/server/`:
 
 - `apply.sh` sets up or updates both projects. It makes the database secrets once (in `/docker/sb-libertino/.env`, mode 600), writes `/docker/libertino/.env` from them and the API keys GitHub sends, runs each migration in `infra/supabase/migrations/` once, and starts everything. Running it again is safe.
+- `backup.sh` is installed as `/usr/local/sbin/libertino-backup` and runs nightly (see Backups).
 - `deploy.sh` is the only thing Libertino's GitHub key may run on the server (forced command). It reads the release files on stdin and runs `apply.sh` as root.
 
 ## GitHub settings
@@ -24,6 +25,10 @@ Secrets (Settings → Secrets and variables → Actions):
 | `DEEPINFRA_API_KEY` | DeepInfra key with the `inference` scope only |
 | `RESEND_API_KEY` | Resend key with sending access for `libertino.chat` |
 | `OPENROUTER_API_KEY` | Optional backup. Empty means DeepInfra runs alone. When set, also set the variables `FALLBACK_MODEL_FAST` and `FALLBACK_MODEL_SMART` |
+| `BACKUP_S3_ACCESS_KEY`, `BACKUP_S3_SECRET_KEY` | Optional. OVH Object Storage S3 keys for off-server backup copies |
+| `ALERT_EMAIL` | Optional. Where the uptime check emails when the site is down |
+
+Variables (same page, Variables tab), only with the backup keys: `BACKUP_S3_ENDPOINT` (for example `https://s3.bhs.io.cloud.ovh.net`), `BACKUP_S3_REGION` (for example `bhs`), `BACKUP_S3_BUCKET`.
 
 Logins go through Clerk. The publishable key sits at the top of `deploy.yml` as `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (public by design). The deploy job reads the Clerk issuer from it and the gateway checks every token against that issuer.
 
@@ -58,15 +63,33 @@ cd /docker/libertino && docker compose logs -f --tail 200 gateway web
 docker exec -it sb-libertino-db-1 psql -h localhost -U supabase_admin -d postgres
 ```
 
-Live provider check (guard and DeepInfra), with the production keys:
+Live provider check: push to the `deploy/check` branch. `.github/workflows/check-providers.yml` tests every chat model, the safety check (text and picture), the vision model, voice-to-text and the image models with test inputs, and prints pass or fail for each.
 
-```bash
-docker compose -f /docker/libertino/docker-compose.yml exec gateway node_modules/.bin/tsx scripts/smoke.ts
-```
+## Uptime
+
+`.github/workflows/uptime.yml` checks `api.libertino.chat/healthz` and `libertino.chat/login` every 5 minutes, three tries 20 seconds apart. A failed run makes GitHub email the repo's watchers; with `ALERT_EMAIL` set, Resend also emails that address from `alerts@libertino.chat`.
 
 ## Backups
 
-Not set up yet. The database holds only accounts, plans and daily counts, never chats. Next step: a nightly `pg_dump` like `magpie-backup`, with an ntfy alert on failure.
+The database holds only plans, daily counts and safety counters, never chats.
+
+- The `libertino-backup` systemd timer runs at 03:17 UTC. Each deploy also takes a backup before migrations.
+- Dumps go to `/var/backups/libertino/daily` (7 kept) and `weekly` (Sunday copy, 4 kept), mode 600.
+- Every backup is restored into a throwaway Postgres and each table's row count is compared with the live one. `last-ok` holds the time of the last good run.
+- With the `BACKUP_S3_*` settings, the folder is copied to OVH Object Storage after each run.
+
+Run one by hand, or see the last runs:
+
+```bash
+sudo /usr/local/sbin/libertino-backup
+journalctl -u libertino-backup --since -3d
+```
+
+Restore a dump into the live database (stop the gateway first):
+
+```bash
+gunzip -c /var/backups/libertino/daily/<file>.sql.gz | docker exec -i sb-libertino-db-1 psql -h localhost -U supabase_admin -d postgres
+```
 
 ## Launch gates (spec §12)
 

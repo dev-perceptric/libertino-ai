@@ -1,5 +1,5 @@
-# Libertino's own Supabase on the OVH server, at /docker/sb-libertino. Only the parts Libertino uses:
-# Postgres and auth (email login links). Same images and init files as sb-magpiereply.
+# Libertino's own Postgres on the OVH server, at /docker/sb-libertino. Same image and init files as sb-magpiereply.
+# Logins are handled by Clerk, so the Supabase auth service is gone.
 # Secrets come from /docker/sb-libertino/.env, written by infra/server/apply.sh. Never edit them in this file.
 name: sb-libertino
 
@@ -36,64 +36,6 @@ services:
       - /opt/sb/files/db/webhooks.sql:/docker-entrypoint-initdb.d/init-scripts/98-webhooks.sql:ro
       - /opt/sb/files/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
       - /opt/sb/files/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
-    logging: *log
-
-  auth:
-    image: supabase/gotrue:v2.197.0
-    restart: unless-stopped
-    mem_limit: 128m
-    depends_on: {db: {condition: service_healthy}}
-    healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9999/health"]
-      interval: 168h
-      timeout: 5s
-      retries: 5
-      start_period: 300s
-      start_interval: 5s
-    environment:
-      GOTRUE_API_HOST: 0.0.0.0
-      GOTRUE_API_PORT: 9999
-      API_EXTERNAL_URL: https://db.libertino.chat
-      GOTRUE_DB_DRIVER: postgres
-      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
-      GOTRUE_SITE_URL: https://libertino.chat
-      GOTRUE_URI_ALLOW_LIST: https://libertino.chat/**,https://www.libertino.chat/**,http://localhost:3000/**
-      GOTRUE_DISABLE_SIGNUP: "false"
-      GOTRUE_JWT_ADMIN_ROLES: service_role
-      GOTRUE_JWT_AUD: authenticated
-      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
-      GOTRUE_JWT_EXP: 3600
-      GOTRUE_JWT_SECRET: ${JWT_SECRET}
-      GOTRUE_JWT_ISSUER: https://db.libertino.chat/auth/v1
-      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
-      GOTRUE_MAILER_AUTOCONFIRM: "false"
-      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
-      GOTRUE_MAILER_URLPATHS_INVITE: /auth/v1/verify
-      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
-      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
-      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/v1/verify
-      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: Your Libertino login link
-      GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: Your Libertino login link
-      # Login emails go out through Resend, from the verified libertino.chat domain.
-      GOTRUE_SMTP_HOST: smtp.resend.com
-      GOTRUE_SMTP_PORT: 465
-      GOTRUE_SMTP_USER: resend
-      GOTRUE_SMTP_PASS: ${RESEND_API_KEY}
-      GOTRUE_SMTP_ADMIN_EMAIL: login@libertino.chat
-      GOTRUE_SMTP_SENDER_NAME: Libertino
-      GOTRUE_RATE_LIMIT_EMAIL_SENT: 60
-      # The browser's Supabase client sends an apikey header; there is no API gateway here to strip it.
-      GOTRUE_CORS_ALLOWED_HEADERS: apikey
-    labels:
-      # Traefik (host network, Let's Encrypt) sends https://db.libertino.chat/auth/v1/* here.
-      traefik.enable: "true"
-      traefik.http.routers.libertino-auth.rule: Host(`db.libertino.chat`) && PathPrefix(`/auth/v1`)
-      traefik.http.routers.libertino-auth.entrypoints: websecure
-      traefik.http.routers.libertino-auth.tls: "true"
-      traefik.http.routers.libertino-auth.tls.certresolver: letsencrypt
-      traefik.http.routers.libertino-auth.middlewares: libertino-auth-strip
-      traefik.http.middlewares.libertino-auth-strip.stripprefix.prefixes: /auth/v1
-      traefik.http.services.libertino-auth.loadbalancer.server.port: "9999"
     logging: *log
 
 networks:
