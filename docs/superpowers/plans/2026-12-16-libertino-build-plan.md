@@ -57,7 +57,14 @@ Done when: a test card buys Pro, Pro models answer, and cancelling drops the pla
 
 Goal: people can make pictures from a prompt inside a chat.
 
-- fal.ai for generation (already connected on this server).
+- DeepInfra for generation, with the same key and account as chat. Prices from DeepInfra's model list on 16 Dec 2026, per image unit:
+
+  | Plan | Model | Price |
+  |---|---|---|
+  | Free | `black-forest-labs/FLUX-1-schnell` | 0.05 cents |
+  | Pro | `black-forest-labs/FLUX-2-pro` | 1.5 cents |
+  | Pro, cheaper option | `black-forest-labs/FLUX-2-dev` | 1 cent |
+
 - A "Create image" mode in the message box, with size choices.
 - Every prompt goes through the same safety check as chat before generation. Every result goes through a picture safety check before it is shown.
 - Images are returned to the browser and stored only in the encrypted chat history.
@@ -65,7 +72,7 @@ Goal: people can make pictures from a prompt inside a chat.
 
 Content rules: the spec and the Rules page ban sexual content on every plan, and Stripe's rules ban AI-made sexual content. Paid plans get more images and larger sizes.
 
-Decisions needed: images per day for Free and Pro, and which fal model to use.
+Decision needed: images per day for Free and Pro.
 
 Done when: a Free and a Pro user each make images up to their limit, and a blocked prompt shows a clear reason.
 
@@ -76,7 +83,7 @@ Goal: a library of characters and helpers people can chat with.
 - A `Mind` record: name, short bio, avatar, opening line, persona prompt, tags.
 - 100 Minds at launch across groups such as writers, tutors, coaches, game masters, historical voices and debate partners. Each one passes a review against the content rules.
 - A Minds page with search and tags; starting a chat with a Mind adds its persona prompt after the base prompt. The base prompt and crisis layer always come first.
-- Avatars made once with Phase 3 tools and served as static files.
+- Avatars made once with the Phase 3 image models and served as static files.
 - Later: people make their own private Minds, stored in their encrypted vault.
 
 Decision needed: the first 10 groups of Minds.
