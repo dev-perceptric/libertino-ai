@@ -1,4 +1,6 @@
-export type QuotaState = { remainingToday?: number; limited?: { code: 'quota_exceeded' | 'rate_limited'; resetAt: string } };
+import type { Limited } from '@/lib/chatSession';
+
+export type QuotaState = { remainingToday?: number; limited?: Limited };
 
 const localTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 

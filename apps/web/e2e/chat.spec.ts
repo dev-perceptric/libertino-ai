@@ -19,7 +19,7 @@ type Ev = Record<string, unknown> & { type: string };
 const wire = (events: Ev[]) => events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('');
 const done: Ev = { type: 'done', inputTokens: 4, outputTokens: 6, remainingToday: 23 };
 
-const setup = async (page: Page, events: Ev[], opts: { ageOk?: boolean; hold?: Promise<void> } = {}) => {
+const setup = async (page: Page, events: Ev[] | (() => Ev[]), opts: { ageOk?: boolean; hold?: Promise<void> } = {}) => {
   await page.addInitScript(([s, ageOk]) => {
     if (!localStorage.getItem('libertino.auth')) localStorage.setItem('libertino.auth', s as string);
     if (ageOk) localStorage.setItem('libertino.age_ok', '1');
@@ -28,7 +28,7 @@ const setup = async (page: Page, events: Ev[], opts: { ageOk?: boolean; hold?: P
   await page.route('**/v1/chat', async (route) => {
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
     await opts.hold;
-    return route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'text/event-stream' }, body: wire(events) });
+    return route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'text/event-stream' }, body: wire(typeof events === 'function' ? events() : events) });
   });
 };
 
@@ -44,7 +44,7 @@ test('reply streams and survives reload', async ({ page }) => {
   await expect(page.getByText('Hello from Libertino')).toBeVisible();
   await expect(page.getByText('23 messages left today')).toBeVisible();
   await page.reload();
-  await page.getByRole('navigation', { name: 'Chats' }).getByRole('button', { name: 'hi' }).click();
+  await page.getByRole('navigation', { name: 'Chats' }).getByRole('button', { name: 'hi', exact: true }).click();
   await expect(page.getByText('Hello from Libertino')).toBeVisible();
 });
 
@@ -74,7 +74,7 @@ test('provider failure keeps the partial reply, tagged cut off', async ({ page }
   await page.goto('/');
   await send(page, 'x');
   await expect(page.getByText('half an answer')).toBeVisible();
-  await expect(page.getByText('Reply cut off — try again.')).toBeVisible();
+  await expect(page.getByText('Reply cut off.')).toBeVisible();
 });
 
 test('age gate appears once', async ({ page }) => {
@@ -115,7 +115,9 @@ test('new chat and delete all are disabled while a reply is coming', async ({ pa
   await page.goto('/');
   await send(page, 'wait');
   await expect(page.getByRole('button', { name: 'New chat' })).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Delete all chats on this device' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Delete all chats on this device' })).toBeDisabled();
+  await page.keyboard.press('Escape');
   release();
   await expect(page.getByText('late reply')).toBeVisible();
   await expect(page.getByRole('button', { name: 'New chat' })).toBeEnabled();
@@ -131,4 +133,80 @@ test('another account on this browser does not see the first account chats', asy
   await page.reload();
   await expect(page.getByRole('textbox', { name: 'Message' })).toBeEnabled();
   await expect(page.getByRole('navigation', { name: 'Chats' }).getByRole('button', { name: 'first account chat' })).toHaveCount(0);
+});
+
+const chatList = (page: Page) => page.getByRole('navigation', { name: 'Chats' });
+
+test('stop before any text puts the message back', async ({ page }) => {
+  await setup(page, [done], { hold: new Promise<void>(() => {}) });
+  await page.goto('/');
+  await send(page, 'never mind');
+  await page.getByRole('button', { name: 'Stop' }).click();
+  await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue('never mind');
+  await expect(page.getByRole('button', { name: 'Send' })).toBeVisible();
+  await expect(page.locator('.bubble', { hasText: 'never mind' })).toHaveCount(0);
+});
+
+test('regenerate replaces the last reply', async ({ page }) => {
+  let n = 0;
+  await setup(page, () => [{ type: 'delta', text: `answer ${++n}` }, done]);
+  await page.goto('/');
+  await send(page, 'q');
+  await expect(page.getByText('answer 1')).toBeVisible();
+  await page.getByRole('button', { name: 'Regenerate reply' }).click();
+  await expect(page.getByText('answer 2')).toBeVisible();
+  await expect(page.getByText('answer 1')).toHaveCount(0);
+  await page.reload();
+  await chatList(page).getByRole('button', { name: 'q', exact: true }).click();
+  await expect(page.getByText('answer 2')).toBeVisible();
+});
+
+test('search filters the chat list, and a chat can be renamed', async ({ page }) => {
+  await setup(page, [{ type: 'delta', text: 'ok' }, done]);
+  await page.goto('/');
+  await send(page, 'heist story');
+  await expect(page.getByText('ok')).toBeVisible();
+  await page.getByRole('button', { name: 'New chat' }).click();
+  await send(page, 'lease question');
+  await expect(chatList(page).getByRole('button', { name: 'lease question', exact: true })).toBeVisible();
+  await page.getByRole('searchbox', { name: 'Search chats' }).fill('HEIST');
+  await expect(chatList(page).getByRole('button', { name: 'heist story', exact: true })).toBeVisible();
+  await expect(chatList(page).getByRole('button', { name: 'lease question', exact: true })).toHaveCount(0);
+  await page.getByRole('searchbox', { name: 'Search chats' }).fill('');
+  await page.getByRole('button', { name: 'Options for heist story' }).click();
+  await page.getByRole('menuitem', { name: 'Rename' }).click();
+  await page.getByRole('textbox', { name: 'Chat name' }).fill('Vault chapter');
+  await page.keyboard.press('Enter');
+  await expect(chatList(page).getByRole('button', { name: 'Vault chapter', exact: true })).toBeVisible();
+});
+
+test('export, delete all, then import brings the chats back', async ({ page }) => {
+  await setup(page, [{ type: 'delta', text: 'kept answer' }, done]);
+  await page.goto('/');
+  await send(page, 'keep me');
+  await expect(page.getByText('kept answer')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('menuitem', { name: 'Export chats to a file' }).click();
+  const file = await (await downloading).path();
+
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  await page.getByRole('menuitem', { name: 'Delete all chats on this device' }).click();
+  await expect(chatList(page).getByRole('button', { name: 'keep me', exact: true })).toHaveCount(0);
+
+  await page.locator('input[type="file"]').setInputFiles(file);
+  await expect(page.getByText('Imported 1 chat.')).toBeVisible();
+  await chatList(page).getByRole('button', { name: 'keep me', exact: true }).click();
+  await expect(page.getByText('kept answer')).toBeVisible();
+});
+
+test('replies render markdown with a copyable code block', async ({ page }) => {
+  await setup(page, [{ type: 'delta', text: 'Use **this**:\n\n```js\nconsole.log(1)\n```' }, done]);
+  await page.goto('/');
+  await send(page, 'code please');
+  await expect(page.locator('.reply strong')).toHaveText('this');
+  await expect(page.getByRole('button', { name: 'Copy code' })).toBeVisible();
+  await expect(page.locator('.code-block pre')).toContainText('console.log(1)');
 });

@@ -111,3 +111,20 @@ export const settle = (turn: Turn, ending: Ending): Outcome => {
   if (turn.finished) return keep(reply, 'done');
   return hasText ? keep(reply, 'cut_off', DROPPED_CUT_OFF) : discard(reply, DROPPED_EMPTY);
 };
+
+// Message actions. Each returns the history a resend starts from, so the thread
+// always alternates user, assistant, user, assistant.
+
+export const retryPoint = (messages: UiMessage[], replyIndex: number): { before: UiMessage[]; text: string } | null => {
+  const prompt = messages[replyIndex - 1];
+  if (!prompt || prompt.role !== 'user') return null;
+  return { before: messages.slice(0, replyIndex - 1), text: prompt.content };
+};
+
+export const editPoint = (messages: UiMessage[], userIndex: number): UiMessage[] => messages.slice(0, userIndex);
+
+export const deleteExchange = (messages: UiMessage[], replyIndex: number): UiMessage[] => {
+  const hasPrompt = messages[replyIndex - 1]?.role === 'user';
+  const start = hasPrompt ? replyIndex - 1 : replyIndex;
+  return [...messages.slice(0, start), ...messages.slice(replyIndex + 1)];
+};

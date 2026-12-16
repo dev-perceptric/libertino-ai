@@ -4,6 +4,7 @@ import '@fontsource/hanken-grotesk/500.css';
 import '@fontsource/hanken-grotesk/600.css';
 import '@fontsource/hanken-grotesk/700.css';
 import './globals.css';
+import './app.css';
 
 export const metadata: Metadata = {
   title: 'Libertino',

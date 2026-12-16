@@ -8,6 +8,8 @@ export type Vault = {
   getChat(id: string): Promise<StoredChat | null>;
   saveChat(chat: StoredChat): Promise<void>;
   deleteChat(id: string): Promise<void>;
+  renameChat(id: string, title: string): Promise<void>;
+  exportAll(): Promise<StoredChat[]>;
   wipe(): Promise<void>;
 };
 
@@ -60,12 +62,9 @@ export const openVault = async (dbName = 'libertino'): Promise<Vault> => {
     }
   };
 
-  return {
+  const vault: Vault = {
     async listChats() {
-      const records = await db.chats.orderBy('updatedAt').reverse().toArray();
-      const key = await deviceKey();
-      const chats = await Promise.all(records.map((rec) => open(rec, key)));
-      return chats.filter((c): c is StoredChat => c !== null).map(({ id, title, updatedAt }) => ({ id, title, updatedAt }));
+      return (await vault.exportAll()).map(({ id, title, updatedAt }) => ({ id, title, updatedAt }));
     },
     async getChat(id) {
       const rec = await db.chats.get(id);
@@ -80,6 +79,16 @@ export const openVault = async (dbName = 'libertino'): Promise<Vault> => {
     async deleteChat(id) {
       await db.chats.delete(id);
     },
+    async renameChat(id, title) {
+      const current = await vault.getChat(id);
+      if (current) await vault.saveChat({ ...current, title });
+    },
+    async exportAll() {
+      const records = await db.chats.orderBy('updatedAt').reverse().toArray();
+      const key = await deviceKey();
+      const chats = await Promise.all(records.map((rec) => open(rec, key)));
+      return chats.filter((c): c is StoredChat => c !== null);
+    },
     async wipe() {
       await db.transaction('rw', db.chats, db.keys, async () => {
         await db.chats.clear();
@@ -87,4 +96,5 @@ export const openVault = async (dbName = 'libertino'): Promise<Vault> => {
       });
     },
   };
+  return vault;
 };

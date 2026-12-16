@@ -1,36 +1,81 @@
 'use client';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
 import type { ModelTier, SseEvent } from '@libertino/contracts';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { planImport, readBackupFile, toBackupFile } from '@/lib/backup';
 import { streamChat } from '@/lib/chatClient';
-import { applyEvent, fromStored, requestMessages, settle, startTurn, toStored, type UiMessage } from '@/lib/chatSession';
+import {
+  applyEvent,
+  deleteExchange,
+  editPoint,
+  fromStored,
+  requestMessages,
+  retryPoint,
+  settle,
+  startTurn,
+  toStored,
+  type UiMessage,
+} from '@/lib/chatSession';
 import { getSupabase } from '@/lib/supabase';
 import { openVault, type ChatSummary, type Vault } from '@/lib/vault';
 import { AgeGate } from './AgeGate';
 import { Composer } from './Composer';
+import { Starters } from './EmptyState';
 import { MessageList } from './MessageList';
-import { QuotaBanner, type QuotaState } from './QuotaBanner';
+import { ProDialog } from './ProDialog';
+import type { QuotaState } from './QuotaBanner';
+import { Sidebar } from './Sidebar';
+import { TopBar } from './TopBar';
 
-const titleFor = (text: string) => (text.length > 48 ? `${text.slice(0, 47)}…` : text);
+type Notice = { text: string; tone: 'error' | 'info' };
+
+const TITLE_MAX = 48;
+const NEAR_BOTTOM_PX = 120;
+const DATE_CHARS = 10;
+const SIDEBAR_KEY = 'libertino.sidebar';
+const SAVE_FAILED = "This chat couldn't be saved on this device.";
+
+const titleFor = (text: string) => (text.length > TITLE_MAX ? `${text.slice(0, TITLE_MAX - 1)}…` : text);
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+const download = (name: string, text: string) => {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+};
 
 export function ChatView() {
   const router = useRouter();
   const [token, setToken] = useState<string | null>(null);
+  const [email, setEmail] = useState('');
   const [vault, setVault] = useState<Vault | null>(null);
   const [chats, setChats] = useState<ChatSummary[]>([]);
+  // The time the chat list was last loaded, used for the Today / Yesterday labels.
+  const [listedAt, setListedAt] = useState(Date.now);
   const [chatId, setChatId] = useState<string | null>(null);
   const [createdAt, setCreatedAt] = useState(0);
   const [messages, setMessages] = useState<UiMessage[]>([]);
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
   const [quota, setQuota] = useState<QuotaState>({});
   const [model, setModel] = useState<ModelTier>('fast');
+  const [sidebarOpen, setSidebarOpen] = useState(() => localStorage.getItem(SIDEBAR_KEY) !== 'closed');
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [proOpen, setProOpen] = useState(false);
   const controller = useRef<AbortController | null>(null);
   // Bumped whenever the visible chat changes, so a reply that finishes late can't land in the wrong chat.
   const generation = useRef(0);
-  const threadEnd = useRef<HTMLDivElement>(null);
+  const thread = useRef<HTMLDivElement>(null);
+  const stickToBottom = useRef(true);
+
+  const showList = (list: ChatSummary[]) => {
+    setChats(list);
+    setListedAt(Date.now());
+  };
 
   useEffect(() => {
     const supabase = getSupabase();
@@ -46,20 +91,27 @@ export function ChatView() {
       setChatId(null);
       setMessages([]);
       if (!id) return;
-      openVault(`libertino:${id}`).then(async (v) => {
+      void (async () => {
+        const v = await openVault(`libertino:${id}`);
         if (!live || account !== id) return;
         setVault(v);
         const list = await v.listChats();
-        if (live && account === id) setChats(list);
-      });
+        if (live && account === id) {
+          setChats(list);
+          setListedAt(Date.now());
+        }
+      })();
     };
-    supabase.auth.getSession().then(({ data }) => {
+    void (async () => {
+      const { data } = await supabase.auth.getSession();
       if (!data.session) return router.replace('/login');
       setToken(data.session.access_token);
+      setEmail(data.session.user.email ?? '');
       switchAccount(data.session.user.id);
-    });
+    })();
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       setToken(session?.access_token ?? null);
+      setEmail(session?.user.email ?? '');
       switchAccount(session?.user.id ?? null);
     });
     return () => {
@@ -69,15 +121,38 @@ export function ChatView() {
   }, [router]);
 
   useEffect(() => {
-    threadEnd.current?.scrollIntoView({ block: 'end' });
+    const el = thread.current;
+    if (el && stickToBottom.current) el.scrollTop = el.scrollHeight;
   }, [messages]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDrawerOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [drawerOpen]);
+
+  const onThreadScroll = () => {
+    const el = thread.current;
+    if (el) stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX;
+  };
+
+  const refreshList = async (v: Vault) => showList(await v.listChats());
+
+  const showSidebar = (open: boolean) => {
+    setSidebarOpen(open);
+    localStorage.setItem(SIDEBAR_KEY, open ? 'open' : 'closed');
+  };
 
   const newChat = () => {
     if (busy) return;
     generation.current += 1;
     setChatId(null);
     setMessages([]);
-    setError(null);
+    setNotice(null);
+    setDrawerOpen(false);
   };
 
   const openChat = async (id: string) => {
@@ -85,46 +160,36 @@ export function ChatView() {
     const gen = ++generation.current;
     const chat = await vault.getChat(id);
     if (!chat || gen !== generation.current) return;
+    stickToBottom.current = true;
     setChatId(chat.id);
     setCreatedAt(chat.createdAt);
     setMessages(fromStored(chat.messages));
-    setError(null);
+    setNotice(null);
+    setDrawerOpen(false);
   };
 
-  const wipeAll = async () => {
-    if (!vault || busy || !window.confirm('Delete every chat on this device? This cannot be undone.')) return;
-    await vault.wipe();
-    setChats([]);
-    newChat();
-  };
-
-  const signOut = async () => {
-    await getSupabase().auth.signOut();
-    router.replace('/login');
-  };
-
-  const send = async (text: string) => {
+  const send = async (text: string, base: UiMessage[] = messages) => {
     if (!token || !vault || busy) return;
     const gen = generation.current;
     setBusy(true);
-    setError(null);
+    setNotice(null);
     setDraft('');
+    stickToBottom.current = true;
     const id = chatId ?? crypto.randomUUID();
     const started = chatId ? createdAt : Date.now();
     const user: UiMessage = { id: crypto.randomUUID(), role: 'user', content: text, status: 'done' };
-    const before = messages;
     let turn = startTurn();
     const onEvent = (e: SseEvent) => {
       turn = applyEvent(turn, e);
-      if (gen === generation.current) setMessages([...before, user, turn.reply]);
+      if (gen === generation.current) setMessages([...base, user, turn.reply]);
     };
-    setMessages([...before, user, turn.reply]);
+    setMessages([...base, user, turn.reply]);
 
     const abort = new AbortController();
     controller.current = abort;
     let dropped = false;
     try {
-      await streamChat({ messages: requestMessages(toStored(before), text), model }, token, onEvent, abort.signal);
+      await streamChat({ messages: requestMessages(toStored(base), text), model }, token, onEvent, abort.signal);
       dropped = !turn.finished && !turn.failure;
     } catch {
       dropped = true;
@@ -138,72 +203,158 @@ export function ChatView() {
         setQuota((q) => ({ ...q, limited }));
       }
       if (gen !== generation.current) return;
-      const shown = out.show ? [...before, { ...user, local: !out.save }, out.reply] : before;
+      const shown = out.show ? [...base, { ...user, local: !out.save }, out.reply] : base;
       setMessages(shown);
       if (out.restoreDraft) setDraft(text);
-      if (out.notice) setError(out.notice);
+      if (out.notice) setNotice({ text: out.notice, tone: 'error' });
       if (out.save) {
         const stored = toStored(shown);
-        await vault.saveChat({ id, title: titleFor(stored[0]?.content ?? text), createdAt: started, updatedAt: Date.now(), messages: stored });
+        const title = chats.find((c) => c.id === id)?.title ?? titleFor(stored[0]?.content ?? text);
+        await vault.saveChat({ id, title, createdAt: started, updatedAt: Date.now(), messages: stored });
         setChatId(id);
         setCreatedAt(started);
-        setChats(await vault.listChats());
+        await refreshList(vault);
       }
     } catch {
-      setError("This chat couldn't be saved on this device.");
+      setNotice({ text: SAVE_FAILED, tone: 'error' });
     } finally {
+      controller.current = null;
       setBusy(false);
     }
   };
 
+  const regenerate = (index: number) => {
+    const point = retryPoint(messages, index);
+    if (point) void send(point.text, point.before);
+  };
+
+  const editMessage = (index: number, text: string) => void send(text, editPoint(messages, index));
+
+  const deleteReply = async (index: number) => {
+    if (!vault || busy || !chatId) return;
+    const next = deleteExchange(messages, index);
+    const stored = toStored(next);
+    try {
+      if (stored.length === 0) {
+        await vault.deleteChat(chatId);
+        newChat();
+      } else {
+        const title = chats.find((c) => c.id === chatId)?.title ?? titleFor(stored[0].content);
+        await vault.saveChat({ id: chatId, title, createdAt, updatedAt: Date.now(), messages: stored });
+        setMessages(next);
+      }
+      await refreshList(vault);
+    } catch {
+      setNotice({ text: SAVE_FAILED, tone: 'error' });
+    }
+  };
+
+  const renameChat = async (id: string, title: string) => {
+    if (!vault) return;
+    await vault.renameChat(id, title);
+    await refreshList(vault);
+  };
+
+  const deleteChat = async (id: string) => {
+    if (!vault || busy || !window.confirm('Delete this chat? This cannot be undone.')) return;
+    await vault.deleteChat(id);
+    if (id === chatId) newChat();
+    await refreshList(vault);
+  };
+
+  const wipeAll = async () => {
+    if (!vault || busy || !window.confirm('Delete every chat on this device? This cannot be undone.')) return;
+    await vault.wipe();
+    showList([]);
+    newChat();
+  };
+
+  const exportChats = async () => {
+    if (!vault) return;
+    const all = await vault.exportAll();
+    if (all.length === 0) return setNotice({ text: 'There are no chats to export yet.', tone: 'info' });
+    download(`libertino-chats-${new Date().toISOString().slice(0, DATE_CHARS)}.json`, toBackupFile(all));
+    setNotice({ text: `Exported ${plural(all.length, 'chat')}. The file isn't encrypted, so keep it somewhere safe.`, tone: 'info' });
+  };
+
+  const importChats = async (file: File) => {
+    if (!vault || busy) return;
+    try {
+      const incoming = readBackupFile(await file.text());
+      const toSave = planImport(incoming, chats);
+      await Promise.all(toSave.map((chat) => vault.saveChat(chat)));
+      await refreshList(vault);
+      setNotice({ text: toSave.length ? `Imported ${plural(toSave.length, 'chat')}.` : 'Those chats are already on this device.', tone: 'info' });
+    } catch (e) {
+      setNotice({ text: e instanceof Error ? e.message : 'That file could not be imported.', tone: 'error' });
+    }
+  };
+
+  const signOut = async () => {
+    await getSupabase().auth.signOut();
+    router.replace('/login');
+  };
+
+  const closePro = useCallback(() => setProOpen(false), []);
+  const stop = () => controller.current?.abort();
+  const title = chats.find((c) => c.id === chatId)?.title ?? 'New chat';
+  const isEmpty = messages.length === 0;
+
   return (
-    <div className="app">
+    <div className="app" data-sidebar={sidebarOpen ? 'open' : 'closed'} data-drawer={drawerOpen ? 'open' : 'closed'}>
       <AgeGate />
-      <aside className="sidebar">
-        <Link href="/" className="lb-wordmark">Libertino</Link>
-        <button className="btn" onClick={newChat} disabled={busy}>New chat</button>
-        <nav aria-label="Chats">
-          {chats.map((c) => (
-            <button key={c.id} className="chat-link" aria-current={c.id === chatId} onClick={() => openChat(c.id)}>
-              {c.title}
-            </button>
-          ))}
-        </nav>
-        <div className="side-foot">
-          <p style={{ margin: 0 }}>Chats are saved only on this device, encrypted.</p>
-          <button className="link-btn" onClick={wipeAll} disabled={busy}>Delete all chats on this device</button>
-          <button className="link-btn" onClick={signOut}>Sign out</button>
-          <div className="links">
-            <Link href="/privacy">Privacy</Link>
-            <Link href="/terms">Terms</Link>
-            <Link href="/rules">Rules</Link>
+      <Sidebar
+        chats={chats}
+        now={listedAt}
+        activeId={chatId}
+        onNew={newChat}
+        onOpen={openChat}
+        onRename={renameChat}
+        onDelete={deleteChat}
+        onHide={() => (drawerOpen ? setDrawerOpen(false) : showSidebar(false))}
+        account={{ email, busy, onPro: () => setProOpen(true), onExport: exportChats, onImport: importChats, onWipe: wipeAll, onSignOut: signOut }}
+      />
+      <button type="button" className="scrim" aria-label="Close chats" tabIndex={-1} onClick={() => setDrawerOpen(false)} />
+      <main className="panel">
+        <TopBar
+          title={title}
+          quota={quota}
+          busy={busy}
+          onShowSidebar={() => showSidebar(true)}
+          onOpenDrawer={() => setDrawerOpen(true)}
+          onNew={newChat}
+          onPro={() => setProOpen(true)}
+        />
+        <div className="thread" ref={thread} onScroll={onThreadScroll} data-empty={isEmpty}>
+          {isEmpty ? (
+            <h1 className="empty-title">What&apos;s on your mind?</h1>
+          ) : (
+            <MessageList messages={messages} busy={busy} onRegenerate={regenerate} onDelete={deleteReply} onEdit={editMessage} />
+          )}
+        </div>
+        <div className="composer-area">
+          <div className="composer-inner">
+            {notice ? (
+              <p className={notice.tone === 'error' ? 'error' : 'notice-line'} role={notice.tone === 'error' ? 'alert' : 'status'}>
+                {notice.text}
+              </p>
+            ) : null}
+            <Composer
+              ready={Boolean(token && vault)}
+              busy={busy}
+              draft={draft}
+              onDraft={setDraft}
+              onSend={(text) => void send(text)}
+              onStop={stop}
+              model={model}
+              onModel={setModel}
+            />
+            {isEmpty ? <Starters onPick={setDraft} /> : null}
+            <p className="composer-foot">Libertino can be wrong. Your chats stay on this device.</p>
           </div>
         </div>
-      </aside>
-      <main className="main">
-        <div className="topbar">
-          <select aria-label="Model" value={model} onChange={(e) => setModel(e.target.value as ModelTier)}>
-            <option value="fast">Fast</option>
-            <option value="smart">Smart (Pro)</option>
-          </select>
-          <QuotaBanner quota={quota} />
-        </div>
-        <div className="thread">
-          {messages.length === 0 ? (
-            <div className="empty">
-              <h1>Ask anything.</h1>
-              <p>Your chats stay on this device.</p>
-            </div>
-          ) : (
-            <MessageList messages={messages} />
-          )}
-          <div ref={threadEnd} />
-        </div>
-        <div className="composer-wrap">
-          {error ? <p className="error" role="alert">{error}</p> : null}
-          <Composer disabled={busy || !token || !vault} onSend={send} draft={draft} onDraft={setDraft} />
-        </div>
       </main>
+      {proOpen ? <ProDialog onClose={closePro} /> : null}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ChatMessage, HotlineLine, SseEvent } from '@libertino/contracts';
-import { applyEvent, MAX_SENT_MESSAGES, requestMessages, settle, startTurn, type Turn } from './chatSession';
+import { applyEvent, deleteExchange, editPoint, MAX_SENT_MESSAGES, requestMessages, retryPoint, settle, startTurn, type Turn, type UiMessage } from './chatSession';
 
 const LONG_HISTORY = 300;
 const LEFT = 3;
@@ -93,5 +93,23 @@ describe('settle', () => {
   it('stopping before text puts the draft back without a notice', () => {
     const out = settle(run([]), { dropped: true, stopped: true });
     expect(out).toMatchObject({ show: false, restoreDraft: true, notice: null });
+  });
+});
+
+describe('message actions', () => {
+  const msg = (role: 'user' | 'assistant', content: string): UiMessage => ({ id: content, role, content, status: 'done' });
+  const thread = [msg('user', 'q1'), msg('assistant', 'a1'), msg('user', 'q2'), msg('assistant', 'a2')];
+
+  it('regenerating a reply resends its prompt with the history before it', () => {
+    expect(retryPoint(thread, 3)).toEqual({ before: thread.slice(0, 2), text: 'q2' });
+    expect(retryPoint(thread, 0)).toBeNull();
+  });
+
+  it('editing a message keeps only what came before it', () => {
+    expect(editPoint(thread, 2)).toEqual(thread.slice(0, 2));
+  });
+
+  it('deleting a reply removes it and its prompt', () => {
+    expect(deleteExchange(thread, 1).map((m) => m.content)).toEqual(['q2', 'a2']);
   });
 });

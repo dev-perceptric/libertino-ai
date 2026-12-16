@@ -16,9 +16,13 @@
     "@libertino/contracts": "workspace:*",
     "@supabase/supabase-js": "^2.120.1",
     "dexie": "^4.4.7",
+    "lucide-react": "^1.93.0",
     "next": "16.5.2",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

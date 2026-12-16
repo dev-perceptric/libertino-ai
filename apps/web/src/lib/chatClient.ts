@@ -13,18 +13,28 @@ const readError = async (res: Response): Promise<{ code: ErrorCode; resetAt?: st
   }
 };
 
+// Rejects as soon as the signal aborts, whether or not the underlying request notices.
+const untilAborted = (signal: AbortSignal): Promise<never> =>
+  new Promise((_, reject) => {
+    const fail = () => reject(signal.reason ?? new DOMException('Aborted', 'AbortError'));
+    if (signal.aborted) fail();
+    else signal.addEventListener('abort', fail, { once: true });
+  });
+
 export const streamChat = async (
   req: ChatRequest,
   accessToken: string,
   onEvent: (e: SseEvent) => void,
   signal: AbortSignal,
 ): Promise<void> => {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_GATEWAY_URL}/v1/chat`, {
+  const aborted = untilAborted(signal);
+  aborted.catch(() => {});
+  const res = await Promise.race([aborted, fetch(`${process.env.NEXT_PUBLIC_GATEWAY_URL}/v1/chat`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(req),
     signal,
-  });
+  })]);
 
   if (res.status === 401) {
     await getSupabase().auth.signOut();
@@ -40,8 +50,9 @@ export const streamChat = async (
 
   const parser = createSseParser(onEvent);
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  signal.addEventListener('abort', () => void reader.cancel().catch(() => {}), { once: true });
   for (;;) {
-    const { value, done } = await reader.read();
+    const { value, done } = await Promise.race([aborted, reader.read()]);
     if (done) break;
     parser.push(value);
   }

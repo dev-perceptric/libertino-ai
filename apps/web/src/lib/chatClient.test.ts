@@ -62,3 +62,21 @@ it('streams SSE events in order, even when split across chunks', async () => {
   expect(new Headers(init.headers).get('authorization')).toBe('Bearer tok-1');
   expect(JSON.parse(String(init.body))).toEqual({ messages: [{ role: 'user', content: 'hi' }], model: 'fast' });
 });
+
+it('stops waiting the moment the signal aborts, even if the request hangs', async () => {
+  vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
+  const controller = new AbortController();
+  const pending = streamChat({ messages: [{ role: 'user', content: 'hi' }], model: 'fast' }, 'tok-1', () => {}, controller.signal);
+  controller.abort();
+  await expect(pending).rejects.toThrow();
+});
+
+it('stops waiting the moment the signal aborts, even if the stream hangs', async () => {
+  const body = new ReadableStream<Uint8Array>({ start: () => {} });
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(body, { status: 200 })));
+  const controller = new AbortController();
+  const pending = streamChat({ messages: [{ role: 'user', content: 'hi' }], model: 'fast' }, 'tok-1', () => {}, controller.signal);
+  await new Promise((r) => setTimeout(r, 0));
+  controller.abort();
+  await expect(pending).rejects.toThrow();
+});

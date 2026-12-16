@@ -114,3 +114,22 @@ it('after a wipe in another tab, this tab saves with the new key', async () => {
   const fresh = await openVault('t8');
   expect(await fresh.getChat('c2')).toEqual(chat('c2', 'y'));
 });
+
+it('exports every chat with its messages, newest first', async () => {
+  const vault = await openVault('t-export');
+  await vault.saveChat(chat('old', 'one', 1000));
+  await vault.saveChat(chat('new', 'two', 2000));
+  const all = await vault.exportAll();
+  expect(all.map((c) => c.id)).toEqual(['new', 'old']);
+  expect(all[0]?.messages[0]?.content).toBe('two');
+});
+
+it('renames a chat and keeps its messages', async () => {
+  const vault = await openVault('t-rename');
+  await vault.saveChat(chat('a', 'hello'));
+  await vault.renameChat('a', 'Better name');
+  const got = await vault.getChat('a');
+  expect(got?.title).toBe('Better name');
+  expect(got?.messages[0]?.content).toBe('hello');
+  expect((await vault.listChats())[0]?.title).toBe('Better name');
+});
