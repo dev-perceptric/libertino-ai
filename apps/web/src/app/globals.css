@@ -70,14 +70,27 @@ button { font: inherit; cursor: pointer; }
 
 
 /* Sign-in */
-.auth { min-height: 100dvh; display: flex; flex-direction: column; background: var(--lb-page); }
-.auth-top { padding: 24px 28px; }
-.auth-main {
-  flex: 1; width: 100%; max-width: 400px; margin: 0 auto; padding: 8vh 24px 40px;
-  display: flex; flex-direction: column; align-items: center; text-align: center;
+.auth { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--lb-paper); }
+.auth-brand {
+  position: relative; overflow: hidden; background: var(--lb-bleu); color: var(--lb-paper);
+  display: flex; align-items: flex-end; padding: 40px;
 }
-.auth-title { margin: 0; font-size: 34px; line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; }
-.auth-lede { margin: 12px 0 32px; color: var(--lb-ink-muted); font-size: 16px; text-wrap: balance; }
-.auth-form { width: 100%; text-align: left; }
-.auth-foot { padding: 24px; text-align: center; font-size: 14px; color: var(--lb-ink-muted); }
-.auth-foot a { color: var(--lb-ink-soft); }
+.auth-brand-mark {
+  font-weight: 700; font-size: clamp(64px, 9vw, 152px); line-height: 0.85; letter-spacing: -0.05em;
+  margin-left: -0.04em; margin-bottom: -0.12em;
+}
+.auth-side { display: flex; flex-direction: column; min-width: 0; }
+.auth-top { padding: 28px 32px; visibility: hidden; }
+.auth-main { flex: 1; width: 100%; max-width: 380px; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; justify-content: center; }
+.auth-title { margin: 0 0 28px; font-size: 40px; line-height: 1; font-weight: 600; letter-spacing: -0.035em; }
+.auth-form { width: 100%; }
+.auth-foot { display: flex; justify-content: center; gap: 20px; padding: 28px; font-size: 14px; }
+.auth-foot a { color: var(--lb-ink-muted); text-decoration: none; }
+.auth-foot a:hover { color: var(--lb-bleu); }
+@media (max-width: 860px) {
+  .auth { grid-template-columns: 1fr; }
+  .auth-brand { display: none; }
+  .auth-top { visibility: visible; padding: 24px; }
+  .auth-main { justify-content: flex-start; padding-top: 10vh; }
+  .auth-title { font-size: 34px; }
+}
