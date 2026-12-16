@@ -19,7 +19,7 @@ env:
   SERVER: 149.56.19.140
   SERVER_USER: ubuntu
   # The server's SSH host key, so the job only ever talks to that machine.
-  SERVER_HOST_KEY: ''
+  SERVER_HOST_KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIODmK0V3l6Cf5nre1/pmr7q6Nxglxwvqcq78VG6H44Fa
   # Public values baked into the browser bundle. The anon key is made on the server by the first setup.
   NEXT_PUBLIC_SUPABASE_URL: https://db.libertino.chat
   NEXT_PUBLIC_SUPABASE_ANON_KEY: ''
