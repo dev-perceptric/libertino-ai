@@ -4,6 +4,7 @@ import type { Config } from './config.js';
 import type { Logger } from './logger.js';
 import { requireAuth, type Authenticator } from './auth.js';
 import type { PlanStore, UsageStore, SafetyStore } from './db.js';
+import type { QuotaGate } from './quota.js';
 
 export type AppDeps = {
   config: Config;
@@ -13,6 +14,7 @@ export type AppDeps = {
   plans: PlanStore;
   usage: UsageStore;
   safety: SafetyStore;
+  quota: QuotaGate;
 };
 
 export const createApp = (deps: AppDeps): Hono => {

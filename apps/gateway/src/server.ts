@@ -4,18 +4,23 @@ import { createLogger } from './logger.js';
 import { createApp } from './app.js';
 import { createAuthenticator } from './auth.js';
 import { createStores } from './db.js';
+import { Redis } from 'ioredis';
+import { createQuotaGate } from './quota.js';
 
 const config = loadConfig(process.env);
 const logger = createLogger();
 const stores = createStores(config.databaseUrl);
+const redis = new Redis(config.redisUrl);
+const now = () => new Date();
 const app = createApp({
   config,
   logger,
-  now: () => new Date(),
+  now,
   auth: createAuthenticator(config.supabaseJwtSecret),
   plans: stores.plans,
   usage: stores.usage,
   safety: stores.safety,
+  quota: createQuotaGate(redis, now),
 });
 
 serve({ fetch: app.fetch, port: config.port });
