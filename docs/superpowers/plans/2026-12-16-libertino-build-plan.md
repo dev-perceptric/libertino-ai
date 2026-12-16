@@ -49,7 +49,9 @@ Goal: people can buy Pro and the plan changes by itself.
 - Stripe customer portal link in the account menu to cancel or change cards.
 - The Get Pro dialog opens Checkout; the model list unlocks Pro models after payment.
 
-Decisions needed: Pro price per month and per year, and whether to offer a free trial.
+Pro price, matched to Venice AI's Pro plan: **$18 a month or $180 a year.**
+
+Decision needed: whether to offer a free trial.
 
 Done when: a test card buys Pro, Pro models answer, and cancelling drops the plan at the period end.
 
@@ -59,20 +61,30 @@ Goal: people can make pictures from a prompt inside a chat.
 
 - DeepInfra for generation, with the same key and account as chat. Prices from DeepInfra's model list on 16 Dec 2026, per image unit:
 
-  | Plan | Model | Price |
+  | Model | Who gets it | Price |
   |---|---|---|
-  | Free | `black-forest-labs/FLUX-1-schnell` | 0.05 cents |
-  | Pro | `black-forest-labs/FLUX-2-pro` | 1.5 cents |
-  | Pro, cheaper option | `black-forest-labs/FLUX-2-dev` | 1 cent |
+  | `black-forest-labs/FLUX-1-schnell` | Free and Pro | 0.05 cents |
+  | `black-forest-labs/FLUX-2-dev` | Pro | 1 cent |
+  | `black-forest-labs/FLUX-2-pro` | Pro, premium | 1.5 cents |
+
+- Daily limits, set the way Venice AI sets theirs (Free 15 image prompts a day, Pro 1,000 a day, top models paid with credits on every plan, reset daily at UTC midnight):
+
+  | | Free | Pro |
+  |---|---|---|
+  | Image prompts per day | 15 | 1,000 |
+  | Models | FLUX-1-schnell | FLUX-1-schnell, FLUX-2-dev |
+  | Premium model (FLUX-2-pro) | No | With credits, once credits ship |
+  | Reset | UTC midnight | UTC midnight |
+
+  Most it can cost per day: a Free user 0.75 cents; a Pro user $10 at the 1,000 cap on FLUX-2-dev, or 50 cents on FLUX-1-schnell.
 
 - A "Create image" mode in the message box, with size choices.
 - Every prompt goes through the same safety check as chat before generation. Every result goes through a picture safety check before it is shown.
 - Images are returned to the browser and stored only in the encrypted chat history.
-- Daily image quota by plan, counted in the existing quota store.
+- Daily image quota by plan, counted in the existing quota store, separate from the message quota.
+- Later: Pro extras Venice offers, such as upscale, background removal and variants.
 
 Content rules: the spec and the Rules page ban sexual content on every plan, and Stripe's rules ban AI-made sexual content. Paid plans get more images and larger sizes.
-
-Decision needed: images per day for Free and Pro.
 
 Done when: a Free and a Pro user each make images up to their limit, and a blocked prompt shows a clear reason.
 
