@@ -1,0 +1,130 @@
+# Libertino Build Plan
+
+The order of work from today to a paid public launch and beyond. Each phase becomes its own detailed plan in this folder before work starts.
+
+**Spec:** `docs/superpowers/specs/2026-12-16-libertino-design.md`
+
+## Rules every phase keeps
+
+- No server table, cache or log holds message text, reply text, prompts, pictures or audio.
+- Provider requests carry no user ID, email, IP or `user` field.
+- The crisis layer stays on for every plan and setting.
+- The content rules in spec section 1 apply to chat, images and personas alike.
+- Each phase ships with unit tests, browser tests, and a live check after release.
+
+## Live now (16 Dec 2026)
+
+| Area | What works |
+|---|---|
+| Sign-in | Clerk on libertino.chat, Google and email |
+| Chat | Streaming replies, regenerate, edit, delete, markdown, stop |
+| Models | 3 free (DeepSeek V4 Flash, GLM 5.3 Flash, GPT-OSS 120B), 3 Pro (DeepSeek V4 Pro, GLM 5.3, Kimi K3.1 Pro) |
+| Voice input | Mic records, Whisper turns it into text in the message box |
+| Uploads | Pictures to a vision model, PDFs and text files read in the browser |
+| History | Encrypted in the browser, search, rename, export and import |
+| Safety | Input and output checks, crisis card with hotlines |
+| Limits | Daily quota and per-minute limits by plan |
+| Hosting | OVH server, Traefik, deploy by pushing `deploy/release` |
+
+## Phase 1: Launch blockers
+
+Goal: the free product is safe to open to the public.
+
+1. **Picture safety check.** Send a real picture on the live site. If the safety model refuses picture input, check the picture with a separate vision safety step before it reaches the chat model.
+2. **Backups.** Nightly `pg_dump` of the `public` schema to OVH Object Storage, 7 daily and 4 weekly copies, with one test restore.
+3. **Uptime alerts.** Uptime Kuma checks `api.libertino.chat/healthz` every 60 seconds and emails on failure through Resend.
+4. **Spec update.** Bring spec sections 3, 5 and 6 in line with the six models, voice input and uploads.
+5. **Cleanup.** Remove the unused `sb-libertino` auth container and the old `riselocale-app` branches.
+6. **Legal.** File the Libertino DBA, then have a lawyer review the Terms, Privacy page, Rules page and crisis plan.
+
+Done when: a picture gets a real reply, a backup restores, and the lawyer signs off.
+
+## Phase 2: Payments
+
+Goal: people can buy Pro and the plan changes by itself.
+
+- Stripe Checkout for monthly and yearly Pro, under Perceptric LLC.
+- NOWPayments for crypto, with the same plan result.
+- Webhook route in the gateway that sets `profiles.plan` and the renewal date. Signed, replay-safe, logs no card or email data.
+- Stripe customer portal link in the account menu to cancel or change cards.
+- The Get Pro dialog opens Checkout; the model list unlocks Pro models after payment.
+
+Decisions needed: Pro price per month and per year, and whether to offer a free trial.
+
+Done when: a test card buys Pro, Pro models answer, and cancelling drops the plan at the period end.
+
+## Phase 3: Image generation
+
+Goal: people can make pictures from a prompt inside a chat.
+
+- fal.ai for generation (already connected on this server).
+- A "Create image" mode in the message box, with size choices.
+- Every prompt goes through the same safety check as chat before generation. Every result goes through a picture safety check before it is shown.
+- Images are returned to the browser and stored only in the encrypted chat history.
+- Daily image quota by plan, counted in the existing quota store.
+
+Content rules: the spec and the Rules page ban sexual content on every plan, and Stripe's rules ban AI-made sexual content. Paid plans get more images and larger sizes.
+
+Decisions needed: images per day for Free and Pro, and which fal model to use.
+
+Done when: a Free and a Pro user each make images up to their limit, and a blocked prompt shows a clear reason.
+
+## Phase 4: Minds (AI personas)
+
+Goal: a library of characters and helpers people can chat with.
+
+- A `Mind` record: name, short bio, avatar, opening line, persona prompt, tags.
+- 100 Minds at launch across groups such as writers, tutors, coaches, game masters, historical voices and debate partners. Each one passes a review against the content rules.
+- A Minds page with search and tags; starting a chat with a Mind adds its persona prompt after the base prompt. The base prompt and crisis layer always come first.
+- Avatars made once with Phase 3 tools and served as static files.
+- Later: people make their own private Minds, stored in their encrypted vault.
+
+Decision needed: the first 10 groups of Minds.
+
+Done when: 100 Minds are live, each opens a chat in its own voice, and safety tests pass for every persona prompt.
+
+## Phase 5: Multi-device sync
+
+Goal: the same chats on phone and laptop without the server reading them.
+
+- A key made from a passphrase the person chooses, never sent to the server.
+- Chats encrypted in the browser and stored as ciphertext in object storage.
+- Optional passphrase lock on the app.
+
+Done when: a chat started on one device opens on another after the passphrase, and the server copy is unreadable.
+
+## Phase 6: Voice conversation
+
+Goal: talk and hear replies, hands free.
+
+- Text-to-speech for replies with a play button on each reply.
+- A voice mode that records, sends, and reads the reply aloud in a loop.
+- Voice choice per Mind once Phase 4 is live.
+
+Done when: a full spoken back-and-forth works on phone and desktop.
+
+## Phase 7: Studio
+
+Goal: a workspace for longer creative projects.
+
+- Projects that group chats, files and images.
+- A media library of everything made in Libertino, stored encrypted on the device.
+- Later: video and music generation, depending on provider rules and cost.
+
+## Ongoing
+
+- OpenRouter backup with zero-data-retention routing once an OpenRouter key is added.
+- Monthly check of DeepInfra model IDs and prices.
+- Cost watch: provider spend per active user against Pro revenue.
+
+## Order and size
+
+| Phase | Depends on | Rough size |
+|---|---|---|
+| 1 Launch blockers | none | 2 to 3 days plus lawyer time |
+| 2 Payments | 1 | 3 to 4 days |
+| 3 Images | 1, 2 for paid limits | 3 days |
+| 4 Minds | 1, 3 for avatars | 4 to 5 days |
+| 5 Sync | 1 | 4 days |
+| 6 Voice conversation | 1 | 2 to 3 days |
+| 7 Studio | 3, 5 | 1 to 2 weeks |
