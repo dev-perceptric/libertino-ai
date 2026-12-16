@@ -5,21 +5,22 @@ import { loadConfig } from '../src/config.js';
 import { createLogger } from '../src/logger.js';
 import type { Authenticator } from '../src/auth.js';
 import type { PlanStore, UsageStore, SafetyStore, UsageDelta } from '../src/db.js';
-import type { Plan, SafetyCategory } from '@libertino/contracts';
+import type { ModelTier, Plan, SafetyCategory } from '@libertino/contracts';
 import type { QuotaGate, QuotaResult } from '../src/quota.js';
 import { GuardUnavailableError, type Guard, type GuardVerdict } from '../src/guard.js';
-import { ProviderFailedError, type ModelRouter, type RouterChunk, type RouterRequest } from '../src/router.js';
+import { ProviderFailedError, textOf, type ModelRouter, type ProviderMessage, type RouterChunk, type RouterRequest } from '../src/router.js';
 
 const ALLOW: GuardVerdict = { action: 'allow', categories: [] };
 
 // inputVerdict answers the first check; outputVerdicts answer later checks in order, then allow.
 export const fakeGuard = (opts: { inputVerdict?: GuardVerdict | 'unavailable'; outputVerdicts?: (GuardVerdict | 'unavailable')[] } = {}) => {
-  const checks: { roles: string[]; lastContent: string }[] = [];
+  const checks: { roles: string[]; lastContent: string; last: ProviderMessage['content'] | undefined }[] = [];
   const outputs = [...(opts.outputVerdicts ?? [])];
   const guard: Guard & { checks: typeof checks } = {
     checks,
     async check(conversation) {
-      checks.push({ roles: conversation.map((m) => m.role), lastContent: conversation.at(-1)?.content ?? '' });
+      const last = conversation.at(-1)?.content;
+      checks.push({ roles: conversation.map((m) => m.role), lastContent: last === undefined ? '' : textOf(last), last });
       if (checks.length === 1) {
         if (opts.inputVerdict === 'unavailable') throw new GuardUnavailableError();
         return opts.inputVerdict ?? ALLOW;
@@ -130,6 +131,8 @@ export const makeDeps = (overrides: Partial<AppDeps> = {}): AppDeps => ({
   quota: fakeQuota(),
   guard: fakeGuard(),
   router: fakeRouter(),
+  transcriber: { transcribe: async () => '' },
+  voiceLimit: { take: async () => true },
   ...overrides,
 });
 
@@ -198,7 +201,7 @@ export const collect = async <T>(iterable: AsyncIterable<T>): Promise<T[]> => {
   return out;
 };
 
-export const req = (model: 'fast' | 'smart', signal: AbortSignal = new AbortController().signal) => ({
+export const req = (model: ModelTier, signal: AbortSignal = new AbortController().signal) => ({
   model,
   messages: [{ role: 'user' as const, content: 'hi' }],
   maxTokens: 1500,

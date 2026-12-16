@@ -85,3 +85,20 @@ it('caller abort cancels the upstream fetch and does not fall back', async () =>
   expect(calls).toHaveLength(1);
   expect(calls[0].signal?.aborted).toBe(true);
 });
+
+it('each picked model goes to its own DeepInfra model; the backup gets the fast fallback', async () => {
+  const { fetch, calls } = fakeFetch([status(503), sse(['ok'])]);
+  await collect(createModelRouter(cfg, fetch).stream(req('glm')));
+  expect(calls[0].body.model).toBe('zai-org/GLM-5.3');
+  expect(calls[1].body.model).toBe('openrouter/fast');
+});
+
+it('a request with images goes only to the vision model, with the image parts as sent', async () => {
+  const { fetch, calls } = fakeFetch([status(503)]);
+  const parts = [{ type: 'text' as const, text: 'what is this' }, { type: 'image_url' as const, image_url: { url: 'data:image/png;base64,AAAA' } }];
+  const err = await collect(createModelRouter(cfg, fetch).stream({ ...req('fast'), vision: true, messages: [{ role: 'user', content: parts }] })).catch((e) => e);
+  expect(err).toBeInstanceOf(ProviderFailedError);
+  expect(calls).toHaveLength(1);
+  expect(calls[0].body.model).toBe('Qwen/Qwen3-VL-235B-A22B-Instruct');
+  expect(calls[0].body.messages[0].content).toEqual(parts);
+});

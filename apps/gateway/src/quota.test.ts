@@ -1,5 +1,5 @@
 import { beforeEach, afterAll, it, expect } from 'vitest';
-import { createQuotaGate, type QuotaResult } from './quota.js';
+import { createQuotaGate, createVoiceLimiter, type QuotaResult } from './quota.js';
 import { connectTestRedis } from '../test/valkey.js';
 
 const redis = connectTestRedis();
@@ -45,4 +45,12 @@ it('release never goes below zero', async () => {
   await q.release('u');
   expect(await redis.get('q:d:u:2026-12-16')).toBeNull();
   expect(await q.remaining('u', 'free')).toBe(25);
+});
+
+it('voice notes: 10 per minute per person, then refused until the next minute', async () => {
+  const v = createVoiceLimiter(redis, fixed);
+  for (let i = 0; i < 10; i++) expect(await v.take('u')).toBe(true);
+  expect(await v.take('u')).toBe(false);
+  expect(await v.take('someone-else')).toBe(true);
+  expect(await createVoiceLimiter(redis, () => new Date('2026-12-16T10:01:05Z')).take('u')).toBe(true);
 });

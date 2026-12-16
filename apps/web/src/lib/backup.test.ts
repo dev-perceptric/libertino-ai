@@ -18,6 +18,18 @@ describe('backup file', () => {
     expect(readBackupFile(toBackupFile(chats))).toEqual(chats);
   });
 
+  it('keeps pictures and files, including messages with no words', () => {
+    const withAttachments: StoredChat = {
+      ...chat('c'),
+      messages: [
+        { role: 'user', content: '', images: ['data:image/jpeg;base64,AAAA'] },
+        { role: 'assistant', content: 'a cat' },
+        { role: 'user', content: '', files: [{ name: 'notes.txt', text: 'line one' }] },
+      ],
+    };
+    expect(readBackupFile(toBackupFile([withAttachments]))).toEqual([withAttachments]);
+  });
+
   it('rejects a file that is not a Libertino export', () => {
     expect(() => readBackupFile('{"hello":"world"}')).toThrow(BAD_FILE);
     expect(() => readBackupFile('not json')).toThrow(BAD_FILE);

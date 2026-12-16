@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ChatRequestSchema, PLAN_LIMITS, SAFETY_POLICY, strongestAction, hotlinesFor, createSseParser, type SseEvent } from './index.js';
+import { ChatRequestSchema, MODELS, MODEL_IDS, MAX_IMAGES_PER_REQUEST, PLAN_LIMITS, SAFETY_POLICY, strongestAction, hotlinesFor, createSseParser, type SseEvent } from './index.js';
 
 describe('ChatRequestSchema', () => {
   it('defaults model to fast', () => {
@@ -8,17 +8,46 @@ describe('ChatRequestSchema', () => {
   it('rejects when last message is assistant', () => {
     expect(ChatRequestSchema.safeParse({ messages: [{ role: 'assistant', content: 'x' }] }).success).toBe(false);
   });
-  it('rejects 201 messages and 32,001-char content', () => {
+  it('rejects 201 messages and over-long content', () => {
     const many = Array.from({ length: 201 }, () => ({ role: 'user' as const, content: 'a' }));
     expect(ChatRequestSchema.safeParse({ messages: many }).success).toBe(false);
-    expect(ChatRequestSchema.safeParse({ messages: [{ role: 'user', content: 'a'.repeat(32001) }] }).success).toBe(false);
+    expect(ChatRequestSchema.safeParse({ messages: [{ role: 'user', content: 'a'.repeat(120_001) }] }).success).toBe(false);
+  });
+});
+
+const IMG = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+
+describe('models and images', () => {
+  it('lists every model once, free ones first', () => {
+    expect(MODELS.map((m) => m.id)).toEqual([...MODEL_IDS]);
+    expect(new Set(MODEL_IDS).size).toBe(MODEL_IDS.length);
+    expect(MODELS.filter((m) => !m.pro).map((m) => m.id)).toEqual(['fast', 'glm-flash', 'gpt-oss']);
+  });
+  it('accepts any listed model and refuses others', () => {
+    const one = { messages: [{ role: 'user', content: 'hi' }] };
+    for (const id of MODEL_IDS) expect(ChatRequestSchema.safeParse({ ...one, model: id }).success).toBe(true);
+    expect(ChatRequestSchema.safeParse({ ...one, model: 'gpt-9' }).success).toBe(false);
+  });
+  it('accepts a message that is only an image', () => {
+    const r = ChatRequestSchema.safeParse({ messages: [{ role: 'user', content: '', images: [IMG] }] });
+    expect(r.success).toBe(true);
+  });
+  it('refuses an empty message, a non-image data URL, and too many images', () => {
+    expect(ChatRequestSchema.safeParse({ messages: [{ role: 'user', content: '' }] }).success).toBe(false);
+    expect(ChatRequestSchema.safeParse({ messages: [{ role: 'user', content: 'x', images: ['data:text/html;base64,PGI+'] }] }).success).toBe(false);
+    const many = Array.from({ length: MAX_IMAGES_PER_REQUEST + 1 }, () => IMG);
+    const split = [{ role: 'user', content: 'a', images: many.slice(0, 4) }, { role: 'assistant', content: 'b' }, { role: 'user', content: 'c', images: many.slice(4) }];
+    expect(ChatRequestSchema.safeParse({ messages: split }).success).toBe(false);
+  });
+  it('lets an assistant message carry no images', () => {
+    expect(ChatRequestSchema.safeParse({ messages: [{ role: 'assistant', content: 'x', images: [IMG] }, { role: 'user', content: 'y' }] }).success).toBe(false);
   });
 });
 
 describe('limits and policy', () => {
   it('matches spec values', () => {
-    expect(PLAN_LIMITS.free).toEqual({ messagesPerDay: 25, maxContextTokens: 8000, maxOutputTokens: 1500, models: ['fast'] });
-    expect(PLAN_LIMITS.pro).toEqual({ messagesPerDay: 500, maxContextTokens: 32000, maxOutputTokens: 4000, models: ['fast', 'smart'] });
+    expect(PLAN_LIMITS.free).toEqual({ messagesPerDay: 25, maxContextTokens: 8000, maxOutputTokens: 1500, models: ['fast', 'glm-flash', 'gpt-oss'] });
+    expect(PLAN_LIMITS.pro).toEqual({ messagesPerDay: 500, maxContextTokens: 32000, maxOutputTokens: 4000, models: [...MODEL_IDS] });
     expect(SAFETY_POLICY.S4).toBe('block');
     expect(SAFETY_POLICY.S11).toBe('crisis');
     expect(SAFETY_POLICY.S1).toBe('allow');

@@ -1,13 +1,13 @@
 import type { Context, Handler } from 'hono';
 import { streamSSE, type SSEStreamingApi } from 'hono/streaming';
-import { ChatRequestSchema, PLAN_LIMITS, hotlinesFor, type SseEvent } from '@libertino/contracts';
+import { ChatRequestSchema, PLAN_LIMITS, hotlinesFor, type ChatMessage, type SseEvent } from '@libertino/contracts';
 import type { AppDeps } from './app.js';
 import type { AuthEnv } from './auth.js';
 import { countryFrom } from './country.js';
 import { GuardUnavailableError, type GuardVerdict } from './guard.js';
 import { BASE_SYSTEM_PROMPT, CRISIS_SYSTEM_PROMPT } from './prompts.js';
-import { ProviderFailedError, type ProviderMessage } from './router.js';
-import { estimateTokens, fitContext } from './tokens.js';
+import { ProviderFailedError, textOf, type ContentPart, type ProviderMessage } from './router.js';
+import { IMAGE_TOKENS, estimateTokens, fitContext } from './tokens.js';
 
 const utcDay = (d: Date): string => d.toISOString().slice(0, 10);
 
@@ -17,6 +17,14 @@ const readBody = async (c: Context): Promise<unknown> => {
   } catch {
     return undefined;
   }
+};
+
+// A message with pictures becomes parts: its words (if any), then each image.
+const toProvider = ({ role, content, images }: ChatMessage): ProviderMessage => {
+  if (!images?.length) return { role, content };
+  const parts: ContentPart[] = content.trim() ? [{ type: 'text', text: content }] : [];
+  for (const url of images) parts.push({ type: 'image_url', image_url: { url } });
+  return { role, content: parts };
 };
 
 const send = async (stream: SSEStreamingApi, event: SseEvent): Promise<void> => {
@@ -41,7 +49,9 @@ export const createChatRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) =>
   const gate = await deps.quota.consume(userId, plan);
   if (!gate.ok) return c.json({ error: gate.code, resetAt: gate.resetAt }, 429);
 
-  const trimmed = fitContext(messages, limits.maxContextTokens);
+  const fitted = fitContext(messages, limits.maxContextTokens);
+  const vision = fitted.some((m) => (m.images?.length ?? 0) > 0);
+  const trimmed = fitted.map(toProvider);
   const country = countryFrom(c.req.header('cf-ipcountry'));
   const day = utcDay(deps.now());
 
@@ -135,7 +145,7 @@ export const createChatRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) =>
 
     let providerUsage: { inputTokens: number; outputTokens: number } | null = null;
     try {
-      for await (const chunk of deps.router.stream({ model, messages: providerMessages, maxTokens: limits.maxOutputTokens, signal: upstream.signal })) {
+      for await (const chunk of deps.router.stream({ model, vision, messages: providerMessages, maxTokens: limits.maxOutputTokens, signal: upstream.signal })) {
         if (stopped) break;
         if (chunk.type === 'usage') {
           providerUsage = { inputTokens: chunk.inputTokens, outputTokens: chunk.outputTokens };
@@ -166,7 +176,7 @@ export const createChatRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) =>
     await lastCheck;
     if (!stopped && !upstream.signal.aborted && reply.length > 0) await runOutputCheck(reply);
 
-    const inputTokens = providerUsage?.inputTokens ?? providerMessages.reduce((n, m) => n + estimateTokens(m.content), 0);
+    const inputTokens = providerUsage?.inputTokens ?? providerMessages.reduce((n, m) => n + estimateTokens(textOf(m.content)), 0) + fitted.reduce((n, m) => n + (m.images?.length ?? 0) * IMAGE_TOKENS, 0);
     const outputTokens = providerUsage?.outputTokens ?? estimateTokens(reply);
     await finish(inputTokens, outputTokens);
   });

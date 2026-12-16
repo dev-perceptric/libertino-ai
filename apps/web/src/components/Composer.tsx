@@ -1,53 +1,69 @@
 'use client';
-import type { ModelTier } from '@libertino/contracts';
-import { ArrowUp, ChevronDown, Square } from 'lucide-react';
-import { useState, type FormEvent, type KeyboardEvent } from 'react';
+import { MAX_IMAGES_PER_MESSAGE, MAX_MESSAGE_CHARS, MODELS, type ModelTier } from '@libertino/contracts';
+import { ArrowUp, Check, ChevronDown, FileText, LoaderCircle, Mic, Paperclip, Square, X } from 'lucide-react';
+import { useEffect, useRef, useState, type ChangeEvent, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { usePopover } from '@/hooks/usePopover';
+import { ACCEPT, type Attachments, hasAttachments, MAX_FILES_PER_MESSAGE, withFiles } from '@/lib/attachments';
+import { readAttachment } from '@/lib/readAttachment';
+import { canRecord, startRecording, type Recording } from '@/lib/voiceRecorder';
 
 const MAX_CHARS = 32_000;
-
-const MODELS: { tier: ModelTier; name: string; hint: string; pro: boolean }[] = [
-  { tier: 'fast', name: 'Fast', hint: 'Quick, sharp answers', pro: false },
-  { tier: 'smart', name: 'Smart', hint: 'Deeper thinking, longer replies', pro: true },
-];
+const SECOND_MS = 1000;
+const SECONDS_PER_MINUTE = 60;
+const CLOCK_DIGITS = 2;
+const TICK_MS = 250;
+const TOO_MANY_PICTURES = `You can add up to ${MAX_IMAGES_PER_MESSAGE} pictures to one message.`;
+const TOO_MANY_FILES = `You can add up to ${MAX_FILES_PER_MESSAGE} files to one message.`;
+const TOO_LONG = 'That is more text than one message can hold. Remove a file or shorten it.';
 
 type Props = {
   ready: boolean;
   busy: boolean;
   draft: string;
   onDraft: (text: string) => void;
+  attach: Attachments;
+  onAttach: (attach: Attachments) => void;
+  onTranscribe: (audio: Blob) => Promise<string>;
   onSend: (text: string) => void;
   onStop: () => void;
   model: ModelTier;
   onModel: (model: ModelTier) => void;
 };
 
+const FREE_MODELS = MODELS.filter((m) => !m.pro);
+const PRO_MODELS = MODELS.filter((m) => m.pro);
+
 function ModelPicker({ model, onModel }: Pick<Props, 'model' | 'onModel'>) {
   const { open: menuOpen, setOpen: setMenuOpen, toggle: toggleMenu, ref: menuRef } = usePopover<HTMLDivElement>();
-  const current = MODELS.find((m) => m.tier === model) ?? MODELS[0];
+  const current = MODELS.find((m) => m.id === model) ?? MODELS[0];
+  const option = (m: (typeof MODELS)[number]) => (
+    <button
+      key={m.id}
+      type="button"
+      role="menuitemradio"
+      aria-checked={m.id === model}
+      className="menu-item model-option"
+      onClick={() => {
+        onModel(m.id);
+        setMenuOpen(false);
+      }}
+    >
+      <span className="model-option-name">
+        {m.name}
+        {m.pro ? <span className="pro-badge">Pro</span> : null}
+        {m.id === model ? <Check size={16} className="model-check" aria-hidden /> : null}
+      </span>
+      <span className="model-option-hint">{m.hint}</span>
+    </button>
+  );
   return (
     <div ref={menuRef} style={{ position: 'relative' }}>
       {menuOpen ? (
         <div className="menu model-menu" role="menu" aria-label="Model">
-          {MODELS.map((m) => (
-            <button
-              key={m.tier}
-              type="button"
-              role="menuitemradio"
-              aria-checked={m.tier === model}
-              className="menu-item model-option"
-              onClick={() => {
-                onModel(m.tier);
-                setMenuOpen(false);
-              }}
-            >
-              <span className="model-option-name">
-                {m.name}
-                {m.pro ? <span className="pro-badge">Pro</span> : null}
-              </span>
-              <span className="model-option-hint">{m.hint}</span>
-            </button>
-          ))}
+          <p className="model-group">Free</p>
+          {FREE_MODELS.map(option)}
+          <p className="model-group">Pro</p>
+          {PRO_MODELS.map(option)}
         </div>
       ) : null}
       <button type="button" className="model-pill" aria-haspopup="menu" aria-expanded={menuOpen} aria-label={`Model: ${current.name}`} onClick={toggleMenu}>
@@ -58,42 +74,271 @@ function ModelPicker({ model, onModel }: Pick<Props, 'model' | 'onModel'>) {
   );
 }
 
-export function Composer({ ready, busy, draft, onDraft, onSend, onStop, model, onModel }: Props) {
+function AttachmentTray({ attach, onAttach }: Pick<Props, 'attach' | 'onAttach'>) {
+  if (!hasAttachments(attach)) return null;
+  return (
+    <ul className="attach-tray" aria-label="Attached">
+      {attach.images.map((url, i) => (
+        <li key={`img-${i}`} className="attach-thumb">
+          {/* eslint-disable-next-line @next/next/no-img-element -- a local data URL, nothing to optimize */}
+          <img src={url} alt={`Picture ${i + 1}`} />
+          <button
+            type="button"
+            className="attach-remove"
+            aria-label={`Remove picture ${i + 1}`}
+            onClick={() => onAttach({ ...attach, images: attach.images.filter((_, j) => j !== i) })}
+          >
+            <X size={14} aria-hidden />
+          </button>
+        </li>
+      ))}
+      {attach.files.map((file, i) => (
+        <li key={`file-${i}`} className="attach-file">
+          <FileText size={16} aria-hidden />
+          <span className="attach-name">{file.name}</span>
+          <button
+            type="button"
+            className="attach-remove"
+            aria-label={`Remove ${file.name}`}
+            onClick={() => onAttach({ ...attach, files: attach.files.filter((_, j) => j !== i) })}
+          >
+            <X size={14} aria-hidden />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+type Voice = { state: 'idle' } | { state: 'recording'; since: number } | { state: 'working' };
+
+const clock = (ms: number) => {
+  const total = Math.floor(ms / SECOND_MS);
+  return `${Math.floor(total / SECONDS_PER_MINUTE)}:${String(total % SECONDS_PER_MINUTE).padStart(CLOCK_DIGITS, '0')}`;
+};
+
+function useVoice(onText: (text: string) => void, onError: (message: string) => void, onTranscribe: Props['onTranscribe']) {
+  const [voice, setVoice] = useState<Voice>({ state: 'idle' });
+  const [now, setNow] = useState(0);
+  const recording = useRef<Recording | null>(null);
+
+  useEffect(() => {
+    if (voice.state !== 'recording') return;
+    const timer = window.setInterval(() => setNow(Date.now()), TICK_MS);
+    return () => window.clearInterval(timer);
+  }, [voice.state]);
+
+  useEffect(() => () => recording.current?.cancel(), []);
+
+  const finish = async () => {
+    const current = recording.current;
+    if (!current) return;
+    recording.current = null;
+    setVoice({ state: 'working' });
+    try {
+      const audio = await current.stop();
+      const text = await onTranscribe(audio);
+      if (text) onText(text);
+      else onError("Didn't catch any words. Try again.");
+    } catch (error) {
+      onError(error instanceof Error ? error.message : "Couldn't turn that recording into text.");
+    } finally {
+      setVoice({ state: 'idle' });
+    }
+  };
+
+  const start = async () => {
+    try {
+      recording.current = await startRecording(() => void finish());
+      const since = Date.now();
+      setNow(since);
+      setVoice({ state: 'recording', since });
+    } catch (error) {
+      onError(error instanceof Error ? error.message : "Couldn't start recording.");
+    }
+  };
+
+  const cancel = () => {
+    recording.current?.cancel();
+    recording.current = null;
+    setVoice({ state: 'idle' });
+  };
+
+  return { voice, elapsed: voice.state === 'recording' ? now - voice.since : 0, start, finish, cancel };
+}
+
+type VoiceProps = {
+  voice: Voice;
+  elapsed: number;
+  micReady: boolean;
+  ready: boolean;
+  onStart: () => Promise<void>;
+  onFinish: () => Promise<void>;
+  onCancel: () => void;
+};
+
+function VoiceControls({ voice, elapsed, micReady, ready, onStart, onFinish, onCancel }: VoiceProps) {
+  if (voice.state === 'recording') {
+    return (
+      <>
+        <span className="rec-time" aria-live="polite">
+          <span className="rec-dot" aria-hidden />
+          {clock(elapsed)}
+        </span>
+        <button type="button" className="tool-btn" aria-label="Cancel recording" onClick={onCancel}>
+          <X size={18} aria-hidden />
+        </button>
+        <button type="button" className="tool-btn rec-stop" aria-label="Stop and use recording" onClick={() => void onFinish()}>
+          <Check size={18} aria-hidden />
+        </button>
+      </>
+    );
+  }
+  if (!micReady) return null;
+  const working = voice.state === 'working';
+  return (
+    <button
+      type="button"
+      className="tool-btn"
+      aria-label={working ? 'Turning speech into text' : 'Talk instead of typing'}
+      title="Talk instead of typing"
+      disabled={!ready || working}
+      onClick={() => void onStart()}
+    >
+      {working ? <LoaderCircle size={18} className="spin" aria-hidden /> : <Mic size={18} aria-hidden />}
+    </button>
+  );
+}
+
+export function Composer({ ready, busy, draft, onDraft, attach, onAttach, onTranscribe, onSend, onStop, model, onModel }: Props) {
   const [composing, setComposing] = useState(false);
-  const canSend = ready && !busy && draft.trim().length > 0;
+  const [problem, setProblem] = useState<string | null>(null);
+  const [reading, setReading] = useState(false);
+  // The chat page renders only in the browser, so this can be read right away.
+  const [micReady] = useState(canRecord);
+  const picker = useRef<HTMLInputElement>(null);
+
+  const appendText = (text: string) => onDraft(draft.trim() ? `${draft.trimEnd()} ${text}` : text);
+  const { voice, elapsed, start, finish, cancel } = useVoice(appendText, setProblem, onTranscribe);
+
+  const tooLong = withFiles(draft.trim(), attach.files).length > MAX_MESSAGE_CHARS;
+  const hasContent = draft.trim().length > 0 || hasAttachments(attach);
+  const canSend = ready && !busy && !reading && voice.state === 'idle' && hasContent && !tooLong;
+
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
-    if (canSend) onSend(draft.trim());
+    if (canSend) {
+      setProblem(null);
+      onSend(draft.trim());
+    }
   };
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey && !composing) submit(e);
   };
+
+  // Adds one file, or says why it can't, and returns what is attached afterwards.
+  const addOne = async (current: Attachments, file: File): Promise<Attachments> => {
+    try {
+      const picked = await readAttachment(file);
+      if (picked.kind === 'image') {
+        if (current.images.length < MAX_IMAGES_PER_MESSAGE) return { ...current, images: [...current.images, picked.url] };
+        setProblem(TOO_MANY_PICTURES);
+        return current;
+      }
+      if (current.files.length >= MAX_FILES_PER_MESSAGE) {
+        setProblem(TOO_MANY_FILES);
+        return current;
+      }
+      const next = { ...current, files: [...current.files, picked.file] };
+      if (withFiles(draft.trim(), next.files).length <= MAX_MESSAGE_CHARS) return next;
+      setProblem(TOO_LONG);
+      return current;
+    } catch (error) {
+      setProblem(`${file.name}: ${error instanceof Error ? error.message : "Couldn't read that file."}`);
+      return current;
+    }
+  };
+
+  // One file at a time, each building on the last, so nothing picked together is lost.
+  const addFiles = async (files: File[]) => {
+    if (files.length === 0) return;
+    setProblem(null);
+    setReading(true);
+    try {
+      await files.reduce(async (before: Promise<Attachments>, file) => {
+        const current = await before;
+        const next = await addOne(current, file);
+        if (next !== current) onAttach(next);
+        return next;
+      }, Promise.resolve(attach));
+    } finally {
+      setReading(false);
+    }
+  };
+
+  const onPick = (e: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (picker.current) picker.current.value = '';
+    void addFiles(files);
+  };
+
+  const onPaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
+    const files = Array.from(e.clipboardData.files);
+    if (files.length === 0) return;
+    e.preventDefault();
+    void addFiles(files);
+  };
+
+  const recordingNow = voice.state === 'recording';
   return (
     <form className="composer" onSubmit={submit}>
+      <AttachmentTray attach={attach} onAttach={onAttach} />
       <textarea
         aria-label="Message"
-        placeholder="Ask anything privately…"
+        placeholder={recordingNow ? 'Listening…' : 'Ask anything privately…'}
         rows={2}
         value={draft}
         maxLength={MAX_CHARS}
         disabled={!ready}
         onChange={(e) => onDraft(e.target.value)}
         onKeyDown={onKeyDown}
+        onPaste={onPaste}
         onCompositionStart={() => setComposing(true)}
         onCompositionEnd={() => setComposing(false)}
       />
+      {problem || tooLong ? (
+        <p className="composer-problem" role="alert">
+          {problem ?? TOO_LONG}
+        </p>
+      ) : null}
       <div className="composer-bar">
-        <ModelPicker model={model} onModel={onModel} />
-        {/* Separate keys: reusing one DOM button would turn Stop into a submit mid-click and resend. */}
-        {busy ? (
-          <button key="stop" type="button" className="send-btn" aria-label="Stop" onClick={onStop}>
-            <Square size={16} fill="currentColor" aria-hidden />
+        <div className="composer-tools">
+          <input ref={picker} type="file" multiple accept={ACCEPT} hidden onChange={onPick} data-testid="attach-input" />
+          <button
+            type="button"
+            className="tool-btn"
+            aria-label="Attach pictures or files"
+            title="Attach pictures or files"
+            disabled={!ready || reading}
+            onClick={() => picker.current?.click()}
+          >
+            {reading ? <LoaderCircle size={18} className="spin" aria-hidden /> : <Paperclip size={18} aria-hidden />}
           </button>
-        ) : (
-          <button key="send" type="submit" className="send-btn" aria-label="Send" disabled={!canSend}>
-            <ArrowUp size={20} strokeWidth={2.2} aria-hidden />
-          </button>
-        )}
+          <ModelPicker model={model} onModel={onModel} />
+        </div>
+        <div className="composer-tools">
+          <VoiceControls voice={voice} elapsed={elapsed} micReady={micReady} ready={ready} onStart={start} onFinish={finish} onCancel={cancel} />
+          {/* Separate keys: reusing one DOM button would turn Stop into a submit mid-click and resend. */}
+          {busy ? (
+            <button key="stop" type="button" className="send-btn" aria-label="Stop" onClick={onStop}>
+              <Square size={16} fill="currentColor" aria-hidden />
+            </button>
+          ) : (
+            <button key="send" type="submit" className="send-btn" aria-label="Send" disabled={!canSend}>
+              <ArrowUp size={20} strokeWidth={2.2} aria-hidden />
+            </button>
+          )}
+        </div>
       </div>
     </form>
   );

@@ -3,7 +3,8 @@ import type { ModelTier, SseEvent } from '@libertino/contracts';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { planImport, readBackupFile, toBackupFile } from '@/lib/backup';
-import { streamChat } from '@/lib/chatClient';
+import { type Attachments, type StoredMessage, NO_ATTACHMENTS } from '@/lib/attachments';
+import { streamChat, transcribe } from '@/lib/chatClient';
 import {
   applyEvent,
   deleteExchange,
@@ -35,7 +36,9 @@ const DATE_CHARS = 10;
 const SIDEBAR_KEY = 'libertino.sidebar';
 const SAVE_FAILED = "This chat couldn't be saved on this device.";
 
-const titleFor = (text: string) => (text.length > TITLE_MAX ? `${text.slice(0, TITLE_MAX - 1)}…` : text);
+const clipTitle = (text: string) => (text.length > TITLE_MAX ? `${text.slice(0, TITLE_MAX - 1)}…` : text);
+const titleFor = (m: StoredMessage | undefined) =>
+  clipTitle(m?.content || m?.files?.[0]?.name || (m?.images?.length ? 'Picture' : 'New chat'));
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 const download = (name: string, text: string) => {
@@ -72,6 +75,7 @@ function ChatScreen({ account }: { account: SignedIn }) {
   const [messages, setMessages] = useState<UiMessage[]>([]);
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState('');
+  const [attach, setAttach] = useState<Attachments>(NO_ATTACHMENTS);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [quota, setQuota] = useState<QuotaState>({});
   const [model, setModel] = useState<ModelTier>('fast');
@@ -154,16 +158,24 @@ function ChatScreen({ account }: { account: SignedIn }) {
     setDrawerOpen(false);
   };
 
-  const send = async (text: string, base: UiMessage[] = messages) => {
+  const send = async (text: string, base: UiMessage[] = messages, sent: Attachments = attach) => {
     if (!vault || busy) return;
     const gen = generation.current;
     setBusy(true);
     setNotice(null);
     setDraft('');
+    setAttach(NO_ATTACHMENTS);
     stickToBottom.current = true;
     const id = chatId ?? crypto.randomUUID();
     const started = chatId ? createdAt : Date.now();
-    const user: UiMessage = { id: crypto.randomUUID(), role: 'user', content: text, status: 'done' };
+    const user: UiMessage = {
+      id: crypto.randomUUID(),
+      role: 'user',
+      content: text,
+      status: 'done',
+      ...(sent.images.length ? { images: sent.images } : {}),
+      ...(sent.files.length ? { files: sent.files } : {}),
+    };
     let turn = startTurn();
     const onEvent = (e: SseEvent) => {
       turn = applyEvent(turn, e);
@@ -178,7 +190,7 @@ function ChatScreen({ account }: { account: SignedIn }) {
       // Clerk tokens are short-lived, so get a fresh one for every message.
       const token = await account.getToken();
       if (!token) throw new Error('signed out');
-      await streamChat({ messages: requestMessages(toStored(base), text), model }, token, onEvent, abort.signal, account.signOut);
+      await streamChat({ messages: requestMessages(toStored(base), text, sent), model }, token, onEvent, abort.signal, account.signOut);
       dropped = !turn.finished && !turn.failure;
     } catch {
       dropped = true;
@@ -194,11 +206,14 @@ function ChatScreen({ account }: { account: SignedIn }) {
       if (gen !== generation.current) return;
       const shown = out.show ? [...base, { ...user, local: !out.save }, out.reply] : base;
       setMessages(shown);
-      if (out.restoreDraft) setDraft(text);
+      if (out.restoreDraft) {
+        setDraft(text);
+        setAttach(sent);
+      }
       if (out.notice) setNotice({ text: out.notice, tone: 'error' });
       if (out.save) {
         const stored = toStored(shown);
-        const title = chats.find((c) => c.id === id)?.title ?? titleFor(stored[0]?.content ?? text);
+        const title = chats.find((c) => c.id === id)?.title ?? titleFor(stored[0]);
         await vault.saveChat({ id, title, createdAt: started, updatedAt: Date.now(), messages: stored });
         setChatId(id);
         setCreatedAt(started);
@@ -214,10 +229,20 @@ function ChatScreen({ account }: { account: SignedIn }) {
 
   const regenerate = (index: number) => {
     const point = retryPoint(messages, index);
-    if (point) void send(point.text, point.before);
+    if (point) void send(point.text, point.before, point.attach);
   };
 
-  const editMessage = (index: number, text: string) => void send(text, editPoint(messages, index));
+  // An edit changes the words; any pictures or files on that message go with it again.
+  const editMessage = (index: number, text: string) => {
+    const old = messages[index];
+    void send(text, editPoint(messages, index), { images: old?.images ?? [], files: old?.files ?? [] });
+  };
+
+  const voiceToText = async (audio: Blob): Promise<string> => {
+    const token = await account.getToken();
+    if (!token) throw new Error('signed out');
+    return transcribe(audio, token, account.signOut);
+  };
 
   const deleteReply = async (index: number) => {
     if (!vault || busy || !chatId) return;
@@ -228,7 +253,7 @@ function ChatScreen({ account }: { account: SignedIn }) {
         await vault.deleteChat(chatId);
         newChat();
       } else {
-        const title = chats.find((c) => c.id === chatId)?.title ?? titleFor(stored[0].content);
+        const title = chats.find((c) => c.id === chatId)?.title ?? titleFor(stored[0]);
         await vault.saveChat({ id: chatId, title, createdAt, updatedAt: Date.now(), messages: stored });
         setMessages(next);
       }
@@ -330,6 +355,9 @@ function ChatScreen({ account }: { account: SignedIn }) {
               busy={busy}
               draft={draft}
               onDraft={setDraft}
+              attach={attach}
+              onAttach={setAttach}
+              onTranscribe={voiceToText}
               onSend={(text) => void send(text)}
               onStop={stop}
               model={model}

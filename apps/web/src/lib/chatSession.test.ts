@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ChatMessage, HotlineLine, SseEvent } from '@libertino/contracts';
-import { applyEvent, deleteExchange, editPoint, MAX_SENT_MESSAGES, requestMessages, retryPoint, settle, startTurn, type Turn, type UiMessage } from './chatSession';
+import { MAX_IMAGES_PER_REQUEST } from '@libertino/contracts';
+import { applyEvent, deleteExchange, editPoint, fromStored, MAX_SENT_MESSAGES, requestMessages, retryPoint, settle, startTurn, toStored, type Turn, type UiMessage } from './chatSession';
 
 const LONG_HISTORY = 300;
 const LEFT = 3;
@@ -101,7 +102,7 @@ describe('message actions', () => {
   const thread = [msg('user', 'q1'), msg('assistant', 'a1'), msg('user', 'q2'), msg('assistant', 'a2')];
 
   it('regenerating a reply resends its prompt with the history before it', () => {
-    expect(retryPoint(thread, 3)).toEqual({ before: thread.slice(0, 2), text: 'q2' });
+    expect(retryPoint(thread, 3)).toEqual({ before: thread.slice(0, 2), text: 'q2', attach: { images: [], files: [] } });
     expect(retryPoint(thread, 0)).toBeNull();
   });
 
@@ -111,5 +112,39 @@ describe('message actions', () => {
 
   it('deleting a reply removes it and its prompt', () => {
     expect(deleteExchange(thread, 1).map((m) => m.content)).toEqual(['q2', 'a2']);
+  });
+});
+
+const IMG = 'data:image/jpeg;base64,AAAA';
+const notes = { name: 'notes.txt', text: 'line one' };
+const msg = (over: Partial<UiMessage>): UiMessage => ({ id: crypto.randomUUID(), role: 'user', content: '', status: 'done', ...over });
+
+describe('pictures and files', () => {
+  it('a message with only a picture or only a file is still saved, with what it carries', () => {
+    const stored = toStored([msg({ images: [IMG] }), msg({ role: 'assistant', content: 'a cat' }), msg({ files: [notes] })]);
+    expect(stored).toEqual([{ role: 'user', content: '', images: [IMG] }, { role: 'assistant', content: 'a cat' }, { role: 'user', content: '', files: [notes] }]);
+    expect(fromStored(stored)[0]).toMatchObject({ role: 'user', content: '', images: [IMG] });
+  });
+
+  it('files are sent as text after the words; pictures ride along', () => {
+    const out = requestMessages([], 'sum this up', { images: [IMG], files: [notes] });
+    expect(out).toEqual([{ role: 'user', content: 'sum this up\n\nFile: notes.txt\n```\nline one\n```', images: [IMG] }]);
+  });
+
+  it('earlier files stay in the conversation', () => {
+    const out = requestMessages([{ role: 'user', content: 'read', files: [notes] }, { role: 'assistant', content: 'ok' }], 'and?');
+    expect(out[0].content).toContain('line one');
+  });
+
+  it('only the newest pictures are sent, and an old picture-only message says so', () => {
+    const old = [{ role: 'user' as const, content: '', images: [IMG, IMG] }, { role: 'assistant' as const, content: 'nice' }];
+    const out = requestMessages(old, 'and these', { images: Array.from({ length: MAX_IMAGES_PER_REQUEST }, () => IMG), files: [] });
+    expect(out[0]).toEqual({ role: 'user', content: '[2 pictures not shown again]' });
+    expect(out.at(-1)?.images).toHaveLength(MAX_IMAGES_PER_REQUEST);
+  });
+
+  it('regenerating resends the prompt with its pictures and files', () => {
+    const thread = [msg({ content: 'q', images: [IMG], files: [notes] }), msg({ role: 'assistant', content: 'a' })];
+    expect(retryPoint(thread, 1)).toEqual({ before: [], text: 'q', attach: { images: [IMG], files: [notes] } });
   });
 });

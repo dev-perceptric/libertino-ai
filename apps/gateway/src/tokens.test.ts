@@ -23,3 +23,9 @@ it('fitContext keeps everything when it fits', () => {
   const msgs = [m('user', 'a'), m('assistant', 'b'), m('user', 'c')];
   expect(fitContext(msgs, 8000)).toEqual(msgs);
 });
+it('fitContext counts each image as 1,000 tokens', () => {
+  const img = 'data:image/png;base64,AAAA';
+  const msgs: ChatMessage[] = [{ role: 'user', content: 'a', images: [img, img] }, m('assistant', 'b'), m('user', 'c')];
+  expect(fitContext(msgs, 1500)).toHaveLength(2);
+  expect(fitContext(msgs, 2100)).toHaveLength(3);
+});

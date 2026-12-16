@@ -1,4 +1,5 @@
-import type { ChatMessage, ErrorCode, HotlineLine, SseEvent } from '@libertino/contracts';
+import { MAX_IMAGES_PER_REQUEST, type ChatMessage, type ErrorCode, type HotlineLine, type SseEvent } from '@libertino/contracts';
+import { type AttachedFile, type Attachments, type StoredMessage, NO_ATTACHMENTS, withFiles } from './attachments';
 
 // The pure rules for one send: what the request carries, how events change the reply,
 // and what the screen, the vault and the composer get once the stream ends.
@@ -9,6 +10,8 @@ export type UiMessage = {
   id: string;
   role: 'user' | 'assistant';
   content: string;
+  images?: string[];
+  files?: AttachedFile[];
   status: 'done' | 'streaming' | 'cut_off' | 'removed';
   abortReason?: 'policy' | 'self_harm';
   crisis?: HotlineLine[];
@@ -30,7 +33,7 @@ export type Outcome = {
 };
 
 export const ERROR_COPY: Partial<Record<ErrorCode, string>> = {
-  plan_required: 'Smart is part of Pro. Switch to Fast to keep chatting.',
+  plan_required: 'That model is part of Pro. Pick a free model to keep chatting.',
   safety_unavailable: "Libertino's safety check is down for a moment. Your message wasn't counted. Try again in a minute.",
   provider_failed: "The AI didn't answer. Your message wasn't counted. Try again.",
   invalid_request: "That message couldn't be sent. Try shortening it.",
@@ -41,16 +44,52 @@ export const SAFETY_MID_REPLY = 'The safety check went down mid-reply, so this r
 export const DROPPED_CUT_OFF = 'The connection dropped, so the reply was cut off.';
 export const DROPPED_EMPTY = 'The connection dropped. Try again.';
 
-export const toStored = (messages: UiMessage[]): ChatMessage[] =>
-  messages.filter((m) => !m.local && m.status !== 'removed' && m.content).map(({ role, content }) => ({ role, content }));
+const carries = (m: { content: string; images?: string[]; files?: AttachedFile[] }): boolean =>
+  m.content.length > 0 || Boolean(m.images?.length) || Boolean(m.files?.length);
 
-export const fromStored = (messages: ChatMessage[]): UiMessage[] =>
-  messages.map((m) => ({ id: crypto.randomUUID(), role: m.role, content: m.content, status: 'done' }));
+const toStoredOne = ({ role, content, images, files }: UiMessage): StoredMessage => ({
+  role,
+  content,
+  ...(images?.length ? { images } : {}),
+  ...(files?.length ? { files } : {}),
+});
 
-export const requestMessages = (history: ChatMessage[], text: string): ChatMessage[] => {
-  const recent = [...history, { role: 'user' as const, content: text }].slice(-MAX_SENT_MESSAGES);
-  const firstUser = recent.findIndex((m) => m.role === 'user');
-  return recent.slice(firstUser);
+export const toStored = (messages: UiMessage[]): StoredMessage[] =>
+  messages.filter((m) => !m.local && m.status !== 'removed' && carries(m)).map(toStoredOne);
+
+export const fromStored = (messages: StoredMessage[]): UiMessage[] =>
+  messages.map((m) => ({ id: crypto.randomUUID(), ...m, status: 'done' }));
+
+const droppedNote = (count: number): string =>
+  count === 1 ? '[1 picture not shown again]' : `[${count} pictures not shown again]`;
+
+// Files become text. Pictures cost the most, so only the newest ones are sent; an old
+// message that was only pictures keeps a short note so the turn order still makes sense.
+const toRequest = (m: StoredMessage, imageRoom: number): { message: ChatMessage; used: number } => {
+  const content = withFiles(m.content, m.files);
+  const all = m.images ?? [];
+  const kept = imageRoom >= all.length ? all : all.slice(all.length - imageRoom);
+  const body = content || (kept.length === 0 && all.length > 0 ? droppedNote(all.length) : content);
+  return { message: { role: m.role, content: body, ...(kept.length ? { images: kept } : {}) }, used: kept.length };
+};
+
+export const requestMessages = (history: StoredMessage[], text: string, attach: Attachments = NO_ATTACHMENTS): ChatMessage[] => {
+  const latest: StoredMessage = {
+    role: 'user',
+    content: text,
+    ...(attach.images.length ? { images: attach.images } : {}),
+    ...(attach.files.length ? { files: attach.files } : {}),
+  };
+  const recent = [...history, latest].slice(-MAX_SENT_MESSAGES);
+  const recentUsers = recent.slice(recent.findIndex((m) => m.role === 'user'));
+  let room = MAX_IMAGES_PER_REQUEST;
+  const out: ChatMessage[] = [];
+  for (let i = recentUsers.length - 1; i >= 0; i -= 1) {
+    const { message, used } = toRequest(recentUsers[i], room);
+    room -= used;
+    out.unshift(message);
+  }
+  return out;
 };
 
 export const startTurn = (): Turn => ({
@@ -115,10 +154,16 @@ export const settle = (turn: Turn, ending: Ending): Outcome => {
 // Message actions. Each returns the history a resend starts from, so the thread
 // always alternates user, assistant, user, assistant.
 
-export const retryPoint = (messages: UiMessage[], replyIndex: number): { before: UiMessage[]; text: string } | null => {
+export type ResendPoint = { before: UiMessage[]; text: string; attach: Attachments };
+
+export const retryPoint = (messages: UiMessage[], replyIndex: number): ResendPoint | null => {
   const prompt = messages[replyIndex - 1];
   if (!prompt || prompt.role !== 'user') return null;
-  return { before: messages.slice(0, replyIndex - 1), text: prompt.content };
+  return {
+    before: messages.slice(0, replyIndex - 1),
+    text: prompt.content,
+    attach: { images: prompt.images ?? [], files: prompt.files ?? [] },
+  };
 };
 
 export const editPoint = (messages: UiMessage[], userIndex: number): UiMessage[] => messages.slice(0, userIndex);

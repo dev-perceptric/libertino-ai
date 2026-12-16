@@ -139,7 +139,7 @@ it('output flagged mid-stream: abort self_harm + crisis, upstream signal aborted
 it('output check runs on the reply so far with the conversation', async () => {
   const { app, fakes } = setup({ routerTexts: ['a'.repeat(650)] });
   await readSse(await post(app, { messages: [u('story')] }));
-  expect(fakes.guard.checks[1]).toEqual({ roles: ['user', 'assistant'], lastContent: 'a'.repeat(650) });
+  expect(fakes.guard.checks[1]).toMatchObject({ roles: ['user', 'assistant'], lastContent: 'a'.repeat(650) });
 });
 
 it('final full-reply check catches a short flagged reply', async () => {
@@ -246,4 +246,36 @@ it('a database error while recording usage still ends the stream with done', asy
   const app = makeTestApp({ usage, router: fakeRouter({ texts: ['hi'] }) });
   const ev = await readSse(await post(app, { messages: [u('x')] }));
   expect(ev.at(-1)).toMatchObject({ type: 'done', remainingToday: 24 });
+});
+
+const IMG = 'data:image/jpeg;base64,/9j/4AAQ';
+
+it('a free user can pick GLM 5.3 Flash but not Kimi', async () => {
+  const ok = setup({ plan: 'free' });
+  await readSse(await post(ok.app, { messages: [u('hi')], model: 'glm-flash' }));
+  expect(ok.fakes.router.lastReq.model).toBe('glm-flash');
+  const no = setup({ plan: 'free' });
+  expect((await post(no.app, { messages: [u('hi')], model: 'kimi' })).status).toBe(403);
+});
+
+it('images go to the vision model as parts, and the safety check sees them first', async () => {
+  const { app, fakes } = setup({ routerTexts: ['A cat.'] });
+  await readSse(await post(app, { messages: [{ role: 'user', content: 'what is this', images: [IMG] }] }));
+  const parts = [{ type: 'text', text: 'what is this' }, { type: 'image_url', image_url: { url: IMG } }];
+  expect(fakes.router.lastReq.vision).toBe(true);
+  expect(fakes.router.lastReq.messages.at(-1)).toEqual({ role: 'user', content: parts });
+  expect(fakes.guard.checks[0].last).toEqual(parts);
+});
+
+it('a picture with no words still goes through', async () => {
+  const { app, fakes } = setup({ routerTexts: ['A dog.'] });
+  await readSse(await post(app, { messages: [{ role: 'user', content: '', images: [IMG] }] }));
+  expect(fakes.router.lastReq.messages.at(-1)).toEqual({ role: 'user', content: [{ type: 'image_url', image_url: { url: IMG } }] });
+});
+
+it('text-only chats do not use the vision model', async () => {
+  const { app, fakes } = setup({ routerTexts: ['ok'] });
+  await readSse(await post(app, { messages: [u('hi')] }));
+  expect(fakes.router.lastReq.vision).toBe(false);
+  expect(fakes.router.lastReq.messages.at(-1)).toEqual({ role: 'user', content: 'hi' });
 });

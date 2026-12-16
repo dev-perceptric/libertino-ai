@@ -173,7 +173,11 @@
   border-radius: var(--lb-radius-pill); padding: 7px 12px 7px 14px; font-size: 14px; font-weight: 500; color: var(--lb-ink);
 }
 .model-pill:hover { border-color: var(--lb-ink); }
-.model-menu { left: 10px; bottom: calc(100% + 8px); width: 270px; }
+.model-menu { left: 0; bottom: calc(100% + 8px); width: 290px; max-height: min(460px, 70vh); overflow-y: auto; }
+.model-group { margin: 8px 12px 2px; font-size: 13px; font-weight: 600; color: var(--lb-ink-muted); }
+.model-group:first-child { margin-top: 4px; }
+.model-check { margin-left: auto; color: var(--lb-bleu); }
+.model-option-name { width: 100%; }
 .model-option { flex-direction: column; align-items: flex-start; gap: 0; }
 .model-option[aria-checked="true"] { background: var(--lb-bubble); }
 .model-option-name { font-weight: 600; display: flex; align-items: center; gap: 6px; }
@@ -185,6 +189,43 @@
 }
 .send-btn:hover { background: var(--lb-bleu); }
 .send-btn:disabled { background: var(--lb-hover); color: var(--lb-ink-muted); cursor: default; }
+.composer-tools { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tool-btn {
+  width: 38px; height: 38px; flex: none; border: 0; border-radius: 50%; background: transparent;
+  color: var(--lb-ink-soft); display: grid; place-items: center;
+}
+.tool-btn:hover:not(:disabled) { background: var(--lb-bubble); color: var(--lb-ink); }
+.tool-btn:disabled { color: var(--lb-ink-muted); cursor: default; }
+.tool-btn:focus-visible, .send-btn:focus-visible, .model-pill:focus-visible, .attach-remove:focus-visible { outline: 2px solid var(--lb-bleu); outline-offset: 2px; }
+.rec-stop { background: var(--lb-ink); color: var(--lb-paper-raised); }
+.rec-stop:hover:not(:disabled) { background: var(--lb-bleu); color: var(--lb-paper-raised); }
+.rec-time { display: flex; align-items: center; gap: 8px; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--lb-ink); padding: 0 4px; }
+.rec-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--lb-rouge); animation: rec-pulse 1.2s ease-in-out infinite; }
+@keyframes rec-pulse { 50% { opacity: 0.3; } }
+.spin { animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.composer-problem { margin: 0; font-size: 14px; color: var(--lb-rouge); }
+
+/* Pictures and files waiting to be sent, and the ones already sent. */
+.attach-tray, .sent-attachments { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.sent-attachments { justify-content: flex-end; }
+.attach-thumb, .sent-thumb { position: relative; border-radius: 14px; overflow: hidden; background: var(--lb-bubble); }
+.attach-thumb { width: 64px; height: 64px; }
+.attach-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sent-thumb img { display: block; max-width: min(240px, 60vw); max-height: 240px; object-fit: contain; }
+.attach-file {
+  display: flex; align-items: center; gap: 8px; max-width: 240px; height: 40px; padding: 0 8px 0 12px;
+  border-radius: 12px; background: var(--lb-bubble); color: var(--lb-ink-soft); font-size: 14px;
+}
+.sent-attachments .attach-file { padding-right: 12px; }
+.attach-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--lb-ink); }
+.attach-remove {
+  width: 22px; height: 22px; flex: none; border: 0; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(34, 37, 43, 0.72); color: var(--lb-paper-raised);
+}
+.attach-thumb .attach-remove { position: absolute; top: 4px; right: 4px; }
+.attach-file .attach-remove { background: transparent; color: var(--lb-ink-muted); }
+.attach-file .attach-remove:hover { background: var(--lb-hover); color: var(--lb-ink); }
 .starters { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
 .chip { border: 1px solid var(--lb-line); background: transparent; border-radius: var(--lb-radius-pill); padding: 9px 16px; font-size: 15px; color: var(--lb-ink); }
 .chip:hover { border-color: var(--lb-ink); }
@@ -219,6 +260,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sidebar { transition: none; }
+  .rec-dot, .spin { animation: none; }
 }
 
 /* Which top-bar buttons show: the sidebar's own buttons cover them while it is open. */
@@ -230,5 +272,4 @@
   .app[data-sidebar="open"] .topbar-nav.icon-btn-round { display: grid; }
   .topbar .quota[data-out="true"] { display: block; }
 }
-.composer-area .notice-line { margin: 0 0 10px; font-size: 15px; color: var(--lb-ink-soft); }
 .composer-area .notice-line { margin: 0 0 10px; font-size: 15px; color: var(--lb-ink-soft); }

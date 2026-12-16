@@ -1,3 +1,4 @@
+import type { ModelTier } from '@libertino/contracts';
 import { z } from 'zod';
 
 export type Config = {
@@ -9,6 +10,12 @@ export type Config = {
   deepinfraApiKey: string;
   modelFast: string;
   modelSmart: string;
+  // The DeepInfra model behind each choice in the model picker.
+  models: Record<ModelTier, string>;
+  // Used whenever a request carries images.
+  visionModel: string;
+  // Turns voice notes into text.
+  transcribeModel: string;
   // The OpenRouter backup. Null means DeepInfra runs alone.
   openrouter: { apiKey: string; modelFast: string; modelSmart: string } | null;
   guardModel: string;
@@ -29,6 +36,8 @@ const EnvSchema = z.object({
   MODEL_SMART: required.default('deepseek-ai/DeepSeek-V4-Pro'),
   FALLBACK_MODEL_FAST: required.optional(),
   FALLBACK_MODEL_SMART: required.optional(),
+  VISION_MODEL: required.default('Qwen/Qwen3-VL-235B-A22B-Instruct'),
+  TRANSCRIBE_MODEL: required.default('openai/whisper-large-v3-turbo'),
   GUARD_MODEL: required.default('meta-llama/Llama-Guard-4-12B'),
   OUTPUT_CHECK_CHARS: z.coerce.number().int().positive().default(600),
   ALLOWED_ORIGIN: required.default('https://libertino.chat'),
@@ -57,6 +66,16 @@ export const loadConfig = (env: Record<string, string | undefined>): Config => {
     deepinfraApiKey: e.DEEPINFRA_API_KEY,
     modelFast: e.MODEL_FAST,
     modelSmart: e.MODEL_SMART,
+    models: {
+      fast: e.MODEL_FAST,
+      'glm-flash': 'zai-org/GLM-5.3-Flash',
+      'gpt-oss': 'openai/gpt-oss-120b',
+      smart: e.MODEL_SMART,
+      glm: 'zai-org/GLM-5.3',
+      kimi: 'moonshotai/Kimi-K3.1-Pro',
+    },
+    visionModel: e.VISION_MODEL,
+    transcribeModel: e.TRANSCRIBE_MODEL,
     openrouter: e.OPENROUTER_API_KEY && e.FALLBACK_MODEL_FAST && e.FALLBACK_MODEL_SMART
       ? { apiKey: e.OPENROUTER_API_KEY, modelFast: e.FALLBACK_MODEL_FAST, modelSmart: e.FALLBACK_MODEL_SMART }
       : null,

@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { ChatMessageSchema } from '@libertino/contracts';
+import { MAX_MESSAGE_CHARS } from '@libertino/contracts';
+import { MAX_FILE_CHARS } from './attachments';
 import type { ChatSummary, StoredChat } from './vault';
 
 // A chat export is a plain JSON file the person keeps. It is not encrypted:
@@ -10,12 +11,21 @@ const APP = 'libertino';
 const VERSION = 1;
 const INDENT = 2;
 
+// Saved messages may hold only a picture or only a file, so this is looser than what
+// the gateway accepts for a single send.
+const StoredMessageSchema = z.object({
+  role: z.enum(['user', 'assistant']),
+  content: z.string().max(MAX_MESSAGE_CHARS),
+  images: z.array(z.string().startsWith('data:image/')).optional(),
+  files: z.array(z.object({ name: z.string(), text: z.string().max(MAX_FILE_CHARS) })).optional(),
+});
+
 const ChatSchema = z.object({
   id: z.string().min(1),
   title: z.string(),
   createdAt: z.number(),
   updatedAt: z.number(),
-  messages: z.array(ChatMessageSchema),
+  messages: z.array(StoredMessageSchema),
 });
 const FileSchema = z.object({ app: z.literal(APP), version: z.literal(VERSION), chats: z.array(ChatSchema) });
 

@@ -82,3 +82,14 @@ export const createQuotaGate = (redis: Redis, now: () => Date): QuotaGate => {
     },
   };
 };
+
+export const VOICE_NOTES_PER_MINUTE = 10;
+
+export const createVoiceLimiter = (redis: Redis, now: () => Date) => ({
+  async take(userId: string): Promise<boolean> {
+    const key = `v:m:${userId}:${minuteStamp(now())}`;
+    const count = await redis.incr(key);
+    if (count === 1) await redis.expire(key, MINUTE_TTL_SECONDS);
+    return count <= VOICE_NOTES_PER_MINUTE;
+  },
+});

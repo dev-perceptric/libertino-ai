@@ -2,9 +2,15 @@ import type { ModelTier } from '@libertino/contracts';
 import type { Config } from './config.js';
 import { estimateTokens } from './tokens.js';
 
-export type ProviderMessage = { role: 'system' | 'user' | 'assistant'; content: string };
+export type ContentPart = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
+export type ProviderMessage = { role: 'system' | 'user' | 'assistant'; content: string | ContentPart[] };
 export type RouterChunk = { type: 'text'; text: string } | { type: 'usage'; inputTokens: number; outputTokens: number };
-export type RouterRequest = { model: ModelTier; messages: ProviderMessage[]; maxTokens: number; signal: AbortSignal };
+// vision: the messages carry images, so only the vision model can answer.
+export type RouterRequest = { model: ModelTier; vision?: boolean; messages: ProviderMessage[]; maxTokens: number; signal: AbortSignal };
+
+// The words of a message, without its images.
+export const textOf = (content: ProviderMessage['content']): string =>
+  typeof content === 'string' ? content : content.flatMap((p) => (p.type === 'text' ? [p.text] : [])).join('\n');
 export type ModelRouter = { stream(req: RouterRequest): AsyncIterable<RouterChunk> };
 
 export class ProviderFailedError extends Error {
@@ -22,8 +28,9 @@ const FIRST_BYTE_TIMEOUT_MS = 30_000;
 
 type Provider = { url: string; apiKey: string; model: string; extra: Record<string, unknown> };
 
-const providersFor = (config: Config, tier: ModelTier): Provider[] => {
-  const deepinfra: Provider = { url: DEEPINFRA_URL, apiKey: config.deepinfraApiKey, model: tier === 'smart' ? config.modelSmart : config.modelFast, extra: {} };
+const providersFor = (config: Config, tier: ModelTier, vision: boolean): Provider[] => {
+  if (vision) return [{ url: DEEPINFRA_URL, apiKey: config.deepinfraApiKey, model: config.visionModel, extra: {} }];
+  const deepinfra: Provider = { url: DEEPINFRA_URL, apiKey: config.deepinfraApiKey, model: config.models[tier], extra: {} };
   const backup = config.openrouter;
   if (!backup) return [deepinfra];
   return [
@@ -73,10 +80,10 @@ async function* readOpenAiStream(body: ReadableStream<Uint8Array>): AsyncGenerat
 }
 
 export const createModelRouter = (config: Config, fetchImpl: typeof fetch = fetch): ModelRouter => ({
-  async *stream({ model, messages, maxTokens, signal }) {
+  async *stream({ model, vision = false, messages, maxTokens, signal }) {
     let lastError: unknown;
 
-    for (const provider of providersFor(config, model)) {
+    for (const provider of providersFor(config, model, vision)) {
       if (signal.aborted) throw signal.reason;
 
       const attempt = new AbortController();
@@ -137,7 +144,7 @@ export const createModelRouter = (config: Config, fetchImpl: typeof fetch = fetc
           ? { type: 'usage', ...usage }
           : {
               type: 'usage',
-              inputTokens: messages.reduce((sum, m) => sum + estimateTokens(m.content), 0),
+              inputTokens: messages.reduce((sum, m) => sum + estimateTokens(textOf(m.content)), 0),
               outputTokens: estimateTokens(output),
             };
         return;

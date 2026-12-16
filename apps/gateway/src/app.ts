@@ -1,4 +1,6 @@
 import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
+import { MAX_AUDIO_BYTES } from '@libertino/contracts';
 import { cors } from 'hono/cors';
 import type { Config } from './config.js';
 import type { Logger } from './logger.js';
@@ -8,6 +10,10 @@ import type { QuotaGate } from './quota.js';
 import type { Guard } from './guard.js';
 import type { ModelRouter } from './router.js';
 import { createChatRoute } from './chat.js';
+import { createTranscribeRoute, type Transcriber, type VoiceLimiter } from './transcribe.js';
+
+// Up to 8 photos of about 3 MB each, plus the words.
+const CHAT_BODY_LIMIT = 30 * 1024 * 1024;
 
 export type AppDeps = {
   config: Config;
@@ -20,6 +26,8 @@ export type AppDeps = {
   quota: QuotaGate;
   guard: Guard;
   router: ModelRouter;
+  transcriber: Transcriber;
+  voiceLimit: VoiceLimiter;
 };
 
 export const createApp = (deps: AppDeps): Hono => {
@@ -50,7 +58,8 @@ export const createApp = (deps: AppDeps): Hono => {
   app.get('/healthz', (c) => c.json({ ok: true }));
 
   app.use('/v1/*', requireAuth(deps.auth));
-  app.post('/v1/chat', createChatRoute(deps));
+  app.post('/v1/chat', bodyLimit({ maxSize: CHAT_BODY_LIMIT, onError: (c) => c.json({ error: 'invalid_request' }, 413) }), createChatRoute(deps));
+  app.post('/v1/transcribe', bodyLimit({ maxSize: MAX_AUDIO_BYTES, onError: (c) => c.json({ error: 'invalid_request' }, 413) }), createTranscribeRoute(deps));
 
   return app;
 };

@@ -1,5 +1,5 @@
 'use client';
-import { Check, Copy, Pencil, RefreshCw, Trash2 } from 'lucide-react';
+import { Check, Copy, FileText, Pencil, RefreshCw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { UiMessage } from '@/lib/chatSession';
 import { useCopy } from '@/hooks/useCopy';
@@ -23,13 +23,34 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   );
 }
 
+function SentAttachments({ m }: { m: UiMessage }) {
+  if (!m.images?.length && !m.files?.length) return null;
+  return (
+    <ul className="sent-attachments">
+      {(m.images ?? []).map((url, i) => (
+        <li key={`img-${i}`} className="sent-thumb">
+          {/* eslint-disable-next-line @next/next/no-img-element -- a local data URL, nothing to optimize */}
+          <img src={url} alt={`Picture ${i + 1} you sent`} />
+        </li>
+      ))}
+      {(m.files ?? []).map((file, i) => (
+        <li key={`file-${i}`} className="attach-file">
+          <FileText size={16} aria-hidden />
+          <span className="attach-name">{file.name}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function UserMessage({ m, index, busy, onEdit }: { m: UiMessage; index: number } & Pick<Actions, 'busy' | 'onEdit'>) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(m.content);
+  const carriesMore = Boolean(m.images?.length || m.files?.length);
   if (editing) {
     const save = () => {
       const next = text.trim();
-      if (!next) return;
+      if (!next && !carriesMore) return;
       setEditing(false);
       onEdit(index, next);
     };
@@ -39,16 +60,17 @@ function UserMessage({ m, index, busy, onEdit }: { m: UiMessage; index: number }
         <textarea id={`edit-${m.id}`} value={text} onChange={(e) => setText(e.target.value)} autoFocus />
         <div className="msg-edit-actions">
           <button type="button" className="btn btn-sm" onClick={() => setEditing(false)}>Cancel</button>
-          <button type="button" className="btn btn-dark btn-sm" onClick={save} disabled={busy || !text.trim()}>Send</button>
+          <button type="button" className="btn btn-dark btn-sm" onClick={save} disabled={busy || (!text.trim() && !carriesMore)}>Send</button>
         </div>
       </div>
     );
   }
   return (
     <div className="msg-user">
-      <div className="bubble">{m.content}</div>
+      <SentAttachments m={m} />
+      {m.content ? <div className="bubble">{m.content}</div> : null}
       <div className="msg-actions">
-        <CopyButton text={m.content} label="Copy message" />
+        {m.content ? <CopyButton text={m.content} label="Copy message" /> : null}
         {m.local ? null : (
           <button
             type="button"

@@ -60,3 +60,13 @@ it('output check window starts with the user and ends with the assistant', async
   await createGuard(cfg, fetch).check(convo);
   expect(roles(calls[0].body.messages)).toEqual(['user', 'assistant', 'user', 'assistant', 'user', 'assistant']);
 });
+
+it('images reach the safety check as image parts, merged with the words around them', async () => {
+  const { fetch, calls } = fakeFetch([guardReply('safe')]);
+  const img = { type: 'image_url' as const, image_url: { url: 'data:image/png;base64,AAAA' } };
+  await createGuard(cfg, fetch).check([
+    { role: 'user', content: 'first' },
+    { role: 'user', content: [{ type: 'text', text: 'look' }, img] },
+  ]);
+  expect(calls[0].body.messages).toEqual([{ role: 'user', content: [{ type: 'text', text: 'first' }, { type: 'text', text: 'look' }, img] }]);
+});

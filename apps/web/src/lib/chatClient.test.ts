@@ -11,7 +11,7 @@ beforeEach(() => {
   assign.mockClear();
 });
 
-const { streamChat } = await import('./chatClient');
+const { streamChat, transcribe, VOICE_FAILED } = await import('./chatClient');
 
 const run = async (response: Response) => {
   const fetchMock = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () => response);
@@ -78,4 +78,29 @@ it('stops waiting the moment the signal aborts, even if the stream hangs', async
   await new Promise((r) => setTimeout(r, 0));
   controller.abort();
   await expect(pending).rejects.toThrow();
+});
+
+const voice = new Blob(['abc'], { type: 'audio/webm;codecs=opus' });
+
+it('sends a voice note as raw audio and returns the words', async () => {
+  const fetchMock = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () => new Response(JSON.stringify({ text: 'hello there' }), { status: 200 }));
+  vi.stubGlobal('fetch', fetchMock);
+  await expect(transcribe(voice, 'tok-1', signOut)).resolves.toBe('hello there');
+  const [url, init] = fetchMock.mock.calls[0];
+  expect(url).toBe('https://api.test/v1/transcribe');
+  expect(init.method).toBe('POST');
+  expect(init.headers).toEqual({ Authorization: 'Bearer tok-1', 'Content-Type': 'audio/webm' });
+  expect(init.body).toBe(voice);
+});
+
+it('a failed voice note throws a plain message', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ error: 'provider_failed' }), { status: 502 })));
+  await expect(transcribe(voice, 'tok-1', signOut)).rejects.toThrow(VOICE_FAILED);
+});
+
+it('a voice note refused for login signs the user out', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401 })));
+  await expect(transcribe(voice, 'tok-1', signOut)).rejects.toThrow();
+  expect(signOut).toHaveBeenCalledOnce();
+  expect(assign).toHaveBeenCalledWith('/login');
 });

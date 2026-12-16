@@ -188,7 +188,7 @@ test('export, delete all, then import brings the chats back', async ({ page }) =
   await page.getByRole('menuitem', { name: 'Delete all chats on this device' }).click();
   await expect(chatList(page).getByRole('button', { name: 'keep me', exact: true })).toHaveCount(0);
 
-  await page.locator('input[type="file"]').setInputFiles(file);
+  await page.locator('input[type="file"][accept="application/json,.json"]').setInputFiles(file);
   await expect(page.getByText('Imported 1 chat.')).toBeVisible();
   await chatList(page).getByRole('button', { name: 'keep me', exact: true }).click();
   await expect(page.getByText('kept answer')).toBeVisible();
@@ -208,4 +208,88 @@ test('the home page opens the chat at /chat/agent', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveURL(/\/chat\/agent$/);
   await expect(page.getByRole('textbox', { name: 'Message' })).toBeVisible();
+});
+
+// Records what the page sends to the gateway, so a test can check it.
+const captureChat = async (page: Page) => {
+  const bodies: { model: string; messages: { content: string; images?: string[] }[] }[] = [];
+  await page.route('**/v1/chat', async (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    bodies.push(route.request().postDataJSON());
+    return route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'text/event-stream' }, body: wire([{ type: 'delta', text: 'Got it.' }, done]) });
+  });
+  return bodies;
+};
+
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+
+test('a model can be picked from the list and is sent with the message', async ({ page }) => {
+  await setup(page, [done]);
+  const bodies = await captureChat(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Model: DeepSeek V4 Flash' }).click();
+  const menu = page.getByRole('menu', { name: 'Model' });
+  await expect(menu.getByRole('menuitemradio')).toHaveCount(6);
+  await menu.getByRole('menuitemradio', { name: /Kimi K3.1 Pro/ }).click();
+  await expect(page.getByRole('button', { name: 'Model: Kimi K3.1 Pro' })).toBeVisible();
+  await send(page, 'hi');
+  await expect(page.getByText('Got it.')).toBeVisible();
+  expect(bodies[0].model).toBe('kimi');
+});
+
+test('a picture and a text file go with the message and stay after reload', async ({ page }) => {
+  await setup(page, [done]);
+  const bodies = await captureChat(page);
+  await page.goto('/');
+  await page.getByTestId('attach-input').setInputFiles([
+    { name: 'dot.png', mimeType: 'image/png', buffer: PNG },
+    { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('line one') },
+  ]);
+  await expect(page.getByRole('img', { name: 'Picture 1' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove notes.txt' })).toBeVisible();
+  await send(page, 'what is this');
+  await expect(page.getByText('Got it.')).toBeVisible();
+  const sent = bodies[0].messages.at(-1);
+  expect(sent?.content).toBe('what is this\n\nFile: notes.txt\n```\nline one\n```');
+  expect(sent?.images?.[0]).toMatch(/^data:image\/jpeg;base64,/);
+  await expect(page.getByRole('img', { name: 'Picture 1 you sent' })).toBeVisible();
+  await page.reload();
+  await page.getByRole('navigation', { name: 'Chats' }).getByRole('button', { name: 'what is this', exact: true }).click();
+  await expect(page.getByRole('img', { name: 'Picture 1 you sent' })).toBeVisible();
+  await expect(page.getByText('notes.txt')).toBeVisible();
+});
+
+test('a file Libertino cannot read is refused with a reason', async ({ page }) => {
+  await setup(page, [done]);
+  await page.goto('/');
+  await page.getByTestId('attach-input').setInputFiles([{ name: 'clip.mp4', mimeType: 'video/mp4', buffer: Buffer.from('x') }]);
+  await expect(page.getByText('clip.mp4: Libertino can read pictures')).toBeVisible();
+});
+
+test('a voice note becomes text in the message box', async ({ page }) => {
+  // A silent fake microphone, so the real recorder runs without a device.
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const ctx = new AudioContext();
+      const tone = ctx.createOscillator();
+      const out = ctx.createMediaStreamDestination();
+      tone.connect(out);
+      tone.start();
+      return out.stream;
+    };
+  });
+  await setup(page, [done]);
+  let audioType = '';
+  await page.route('**/v1/transcribe', async (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    audioType = route.request().headers()['content-type'] ?? '';
+    return route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify({ text: 'hello from my voice' }) });
+  });
+  await page.goto('/');
+  await page.getByRole('textbox', { name: 'Message' }).fill('note:');
+  await page.getByRole('button', { name: 'Talk instead of typing' }).click();
+  await expect(page.getByText('0:0')).toBeVisible();
+  await page.getByRole('button', { name: 'Stop and use recording' }).click();
+  await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue('note: hello from my voice');
+  expect(audioType).toMatch(/^audio\//);
 });

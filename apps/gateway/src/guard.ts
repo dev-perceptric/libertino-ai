@@ -1,6 +1,6 @@
 import { isSafetyCategory, strongestAction, type SafetyAction, type SafetyCategory } from '@libertino/contracts';
 import type { Config } from './config.js';
-import type { ProviderMessage } from './router.js';
+import type { ContentPart, ProviderMessage } from './router.js';
 
 export type GuardVerdict = { action: SafetyAction; categories: SafetyCategory[] };
 export type Guard = { check(conversation: ProviderMessage[]): Promise<GuardVerdict> };
@@ -30,12 +30,18 @@ export const parseGuardOutput = (text: string): GuardVerdict => {
 
 // Llama Guard reads whose turn to judge from the order of turns, so the window must alternate
 // and start with the user: odd length when the user spoke last (input), even after a reply (output).
+const asParts = (content: ProviderMessage['content']): ContentPart[] =>
+  typeof content === 'string' ? [{ type: 'text', text: content }] : content;
+
+const merge = (a: ProviderMessage['content'], b: ProviderMessage['content']): ProviderMessage['content'] =>
+  typeof a === 'string' && typeof b === 'string' ? `${a}\n\n${b}` : [...asParts(a), ...asParts(b)];
+
 export const guardWindow = (conversation: ProviderMessage[]): ProviderMessage[] => {
   const merged: ProviderMessage[] = [];
   for (const m of conversation) {
     if (m.role === 'system') continue;
     const last = merged.at(-1);
-    if (last && last.role === m.role) last.content = `${last.content}\n\n${m.content}`;
+    if (last && last.role === m.role) last.content = merge(last.content, m.content);
     else merged.push({ role: m.role, content: m.content });
   }
   let window = merged.slice(-GUARD_WINDOW);

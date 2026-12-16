@@ -6,7 +6,8 @@ import { createRemoteJWKSet } from 'jose';
 import { createAuthenticator } from './auth.js';
 import { createStores } from './db.js';
 import { Redis } from 'ioredis';
-import { createQuotaGate } from './quota.js';
+import { createQuotaGate, createVoiceLimiter } from './quota.js';
+import { createTranscriber } from './transcribe.js';
 import { createGuard } from './guard.js';
 import { createModelRouter } from './router.js';
 
@@ -30,6 +31,8 @@ const app = createApp({
   quota: createQuotaGate(redis, now),
   guard: createGuard(config),
   router: createModelRouter(config),
+  transcriber: createTranscriber(config),
+  voiceLimit: createVoiceLimiter(redis, now),
 });
 
 // Last line of defence: log a code only (never the error text, which could hold request data) and keep serving.

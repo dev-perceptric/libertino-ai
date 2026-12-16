@@ -69,3 +69,18 @@ describe('request log', () => {
     expect(text).not.toContain('203.0.113.9');
   });
 });
+
+it('config maps every model choice to a DeepInfra model, and has vision and voice models', () => {
+  const c = loadConfig(base);
+  expect(c.models).toEqual({
+    fast: 'deepseek-ai/DeepSeek-V4-Flash-0731',
+    'glm-flash': 'zai-org/GLM-5.3-Flash',
+    'gpt-oss': 'openai/gpt-oss-120b',
+    smart: 'deepseek-ai/DeepSeek-V4-Pro',
+    glm: 'zai-org/GLM-5.3',
+    kimi: 'moonshotai/Kimi-K3.1-Pro',
+  });
+  expect(c.visionModel).toBe('Qwen/Qwen3-VL-235B-A22B-Instruct');
+  expect(c.transcribeModel).toBe('openai/whisper-large-v3-turbo');
+  expect(loadConfig({ ...base, MODEL_FAST: 'my/fast' }).models.fast).toBe('my/fast');
+});

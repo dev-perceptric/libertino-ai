@@ -1,7 +1,7 @@
 import Dexie, { type Table } from 'dexie';
-import type { ChatMessage } from '@libertino/contracts';
+import type { StoredMessage } from './attachments';
 
-export type StoredChat = { id: string; title: string; createdAt: number; updatedAt: number; messages: ChatMessage[] };
+export type StoredChat = { id: string; title: string; createdAt: number; updatedAt: number; messages: StoredMessage[] };
 export type ChatSummary = { id: string; title: string; updatedAt: number };
 export type Vault = {
   listChats(): Promise<ChatSummary[]>;
