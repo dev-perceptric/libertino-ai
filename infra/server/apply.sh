@@ -7,7 +7,9 @@
 #   /docker/sb-libertino  Postgres + auth (login emails), db.libertino.chat/auth/v1
 #   /docker/libertino     web (libertino.chat), gateway (api.libertino.chat), valkey
 #
-# Prints only names and statuses, plus the public anon key. Never a secret value.
+# Logins go through Clerk; the gateway checks Clerk tokens against CLERK_ISSUER.
+#
+# Prints only names and statuses. Never a secret value.
 set -euo pipefail
 
 SRC=${1:?usage: apply.sh <folder with the release files>}
@@ -20,6 +22,7 @@ log() { echo "apply: $*"; }
 . "$SRC/secrets.env"
 : "${DEEPINFRA_API_KEY:?DEEPINFRA_API_KEY is empty}"
 : "${RESEND_API_KEY:?RESEND_API_KEY is empty}"
+: "${CLERK_ISSUER:?CLERK_ISSUER is empty}"
 
 # Writes NAME=value into an env file, replacing an old line for NAME. Values here are hex or API keys: no newlines.
 set_env() {
@@ -103,7 +106,7 @@ SQL
 # 5. The app's .env, rewritten every time from the database secrets and GitHub's API keys.
 {
   printf 'DATABASE_URL=postgres://libertino_gateway:%s@db:5432/postgres\n' "$GATEWAY_DB_PASSWORD"
-  printf 'SUPABASE_JWT_SECRET=%s\n' "$JWT_SECRET"
+  printf 'CLERK_ISSUER=%s\n' "$CLERK_ISSUER"
   printf 'DEEPINFRA_API_KEY=%s\n' "$DEEPINFRA_API_KEY"
   printf 'ALLOWED_ORIGIN=https://libertino.chat\n'
   if [ -n "${OPENROUTER_API_KEY:-}" ]; then
@@ -124,7 +127,4 @@ else
   log "no Libertino images to pull yet; the app starts after the first release"
 fi
 
-# Public by design (it ships in the browser bundle). The web build needs it as NEXT_PUBLIC_SUPABASE_ANON_KEY.
-# GitHub hides JWT-looking text in job logs, so it is printed with spaces in place of the dots.
-log "anon key (dots shown as spaces): ${ANON_KEY//./ }"
 log "done"

@@ -1,8 +1,7 @@
 import { it, expect, vi, beforeEach } from 'vitest';
 import type { SseEvent } from '@libertino/contracts';
 
-const signOut = vi.fn(async () => ({ error: null }));
-vi.mock('./supabase', () => ({ getSupabase: () => ({ auth: { signOut } }) }));
+const signOut = vi.fn(async () => {});
 
 const assign = vi.fn();
 beforeEach(() => {
@@ -18,7 +17,7 @@ const run = async (response: Response) => {
   const fetchMock = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () => response);
   vi.stubGlobal('fetch', fetchMock);
   const events: SseEvent[] = [];
-  await streamChat({ messages: [{ role: 'user', content: 'hi' }], model: 'fast' }, 'tok-1', (e) => events.push(e), new AbortController().signal);
+  await streamChat({ messages: [{ role: 'user', content: 'hi' }], model: 'fast' }, 'tok-1', (e) => events.push(e), new AbortController().signal, signOut);
   return { events, fetchMock };
 };
 

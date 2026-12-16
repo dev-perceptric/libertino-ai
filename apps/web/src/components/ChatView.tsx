@@ -16,7 +16,7 @@ import {
   toStored,
   type UiMessage,
 } from '@/lib/chatSession';
-import { getSupabase } from '@/lib/supabase';
+import { useAccount } from '@/lib/account';
 import { openVault, type ChatSummary, type Vault } from '@/lib/vault';
 import { AgeGate } from './AgeGate';
 import { Composer } from './Composer';
@@ -47,10 +47,22 @@ const download = (name: string, text: string) => {
   URL.revokeObjectURL(url);
 };
 
+type SignedIn = Extract<ReturnType<typeof useAccount>, { status: 'signed-in' }>;
+
 export function ChatView() {
   const router = useRouter();
-  const [token, setToken] = useState<string | null>(null);
-  const [email, setEmail] = useState('');
+  const account = useAccount();
+
+  useEffect(() => {
+    if (account.status === 'signed-out') router.replace('/login');
+  }, [account.status, router]);
+
+  if (account.status !== 'signed-in') return null;
+  // Each account gets its own screen and its own vault, so two people on one browser never see each other's chats.
+  return <ChatScreen key={account.userId} account={account} />;
+}
+
+function ChatScreen({ account }: { account: SignedIn }) {
   const [vault, setVault] = useState<Vault | null>(null);
   const [chats, setChats] = useState<ChatSummary[]>([]);
   // The time the chat list was last loaded, used for the Today / Yesterday labels.
@@ -77,48 +89,22 @@ export function ChatView() {
     setListedAt(Date.now());
   };
 
+  const { userId } = account;
   useEffect(() => {
-    const supabase = getSupabase();
-    let account: string | null = null;
     let live = true;
-    // Each account gets its own vault, so two people on one browser never see each other's chats.
-    const switchAccount = (id: string | null) => {
-      if (id === account) return;
-      account = id;
-      generation.current += 1;
-      setVault(null);
-      setChats([]);
-      setChatId(null);
-      setMessages([]);
-      if (!id) return;
-      void (async () => {
-        const v = await openVault(`libertino:${id}`);
-        if (!live || account !== id) return;
-        setVault(v);
-        const list = await v.listChats();
-        if (live && account === id) {
-          setChats(list);
-          setListedAt(Date.now());
-        }
-      })();
-    };
     void (async () => {
-      const { data } = await supabase.auth.getSession();
-      if (!data.session) return router.replace('/login');
-      setToken(data.session.access_token);
-      setEmail(data.session.user.email ?? '');
-      switchAccount(data.session.user.id);
+      const v = await openVault(`libertino:${userId}`);
+      if (!live) return;
+      setVault(v);
+      const list = await v.listChats();
+      if (!live) return;
+      setChats(list);
+      setListedAt(Date.now());
     })();
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      setToken(session?.access_token ?? null);
-      setEmail(session?.user.email ?? '');
-      switchAccount(session?.user.id ?? null);
-    });
     return () => {
       live = false;
-      sub.subscription.unsubscribe();
     };
-  }, [router]);
+  }, [userId]);
 
   useEffect(() => {
     const el = thread.current;
@@ -169,7 +155,7 @@ export function ChatView() {
   };
 
   const send = async (text: string, base: UiMessage[] = messages) => {
-    if (!token || !vault || busy) return;
+    if (!vault || busy) return;
     const gen = generation.current;
     setBusy(true);
     setNotice(null);
@@ -189,7 +175,10 @@ export function ChatView() {
     controller.current = abort;
     let dropped = false;
     try {
-      await streamChat({ messages: requestMessages(toStored(base), text), model }, token, onEvent, abort.signal);
+      // Clerk tokens are short-lived, so get a fresh one for every message.
+      const token = await account.getToken();
+      if (!token) throw new Error('signed out');
+      await streamChat({ messages: requestMessages(toStored(base), text), model }, token, onEvent, abort.signal, account.signOut);
       dropped = !turn.finished && !turn.failure;
     } catch {
       dropped = true;
@@ -290,10 +279,7 @@ export function ChatView() {
     }
   };
 
-  const signOut = async () => {
-    await getSupabase().auth.signOut();
-    router.replace('/login');
-  };
+  const signOut = () => account.signOut();
 
   const closePro = useCallback(() => setProOpen(false), []);
   const stop = () => controller.current?.abort();
@@ -312,7 +298,7 @@ export function ChatView() {
         onRename={renameChat}
         onDelete={deleteChat}
         onHide={() => (drawerOpen ? setDrawerOpen(false) : showSidebar(false))}
-        account={{ email, busy, onPro: () => setProOpen(true), onExport: exportChats, onImport: importChats, onWipe: wipeAll, onSignOut: signOut }}
+        account={{ email: account.email, busy, onPro: () => setProOpen(true), onExport: exportChats, onImport: importChats, onWipe: wipeAll, onSignOut: signOut }}
       />
       <button type="button" className="scrim" aria-label="Close chats" tabIndex={-1} onClick={() => setDrawerOpen(false)} />
       <main className="panel">
@@ -340,7 +326,7 @@ export function ChatView() {
               </p>
             ) : null}
             <Composer
-              ready={Boolean(token && vault)}
+              ready={Boolean(vault)}
               busy={busy}
               draft={draft}
               onDraft={setDraft}

@@ -1,5 +1,4 @@
 import { createSseParser, type ChatRequest, type ErrorCode, type SseEvent } from '@libertino/contracts';
-import { getSupabase } from './supabase';
 
 const KNOWN_CODES: ErrorCode[] = ['unauthorized', 'invalid_request', 'plan_required', 'quota_exceeded', 'rate_limited', 'safety_unavailable', 'provider_failed'];
 
@@ -26,6 +25,8 @@ export const streamChat = async (
   accessToken: string,
   onEvent: (e: SseEvent) => void,
   signal: AbortSignal,
+  // Called when the gateway refuses the login, before the page goes to /login.
+  signOut: () => Promise<void> = async () => {},
 ): Promise<void> => {
   const aborted = untilAborted(signal);
   aborted.catch(() => {});
@@ -37,7 +38,7 @@ export const streamChat = async (
   })]);
 
   if (res.status === 401) {
-    await getSupabase().auth.signOut();
+    await signOut();
     // A full page load drops all in-memory chat state after sign-out, on purpose.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     location.assign('/login');

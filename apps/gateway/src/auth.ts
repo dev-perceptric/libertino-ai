@@ -1,4 +1,4 @@
-import { jwtVerify } from 'jose';
+import { jwtVerify, type JWTVerifyGetKey } from 'jose';
 import { createMiddleware } from 'hono/factory';
 import type { MiddlewareHandler } from 'hono';
 
@@ -6,20 +6,27 @@ export type Authenticator = { verify(token: string): Promise<{ userId: string } 
 
 export type AuthEnv = { Variables: { userId: string } };
 
-export const createAuthenticator = (secret: string): Authenticator => {
-  const key = new TextEncoder().encode(secret);
-  return {
-    async verify(token) {
-      try {
-        const { payload } = await jwtVerify(token, key, { algorithms: ['HS256'], audience: 'authenticated' });
-        if (typeof payload.sub !== 'string' || payload.sub === '' || payload.role !== 'authenticated') return null;
-        return { userId: payload.sub };
-      } catch {
-        return null;
-      }
-    },
-  };
+export type ClerkAuthOptions = {
+  // Clerk's public signing keys (createRemoteJWKSet on <issuer>/.well-known/jwks.json in production).
+  keys: JWTVerifyGetKey;
+  issuer: string;
+  // Sites allowed to use a token. Clerk puts the requesting page's origin in the azp claim.
+  authorizedParties: string[];
 };
+
+// Checks a Clerk session token: RS256 signature from Clerk's keys, issuer, expiry, and the site it was made for.
+export const createAuthenticator = ({ keys, issuer, authorizedParties }: ClerkAuthOptions): Authenticator => ({
+  async verify(token) {
+    try {
+      const { payload } = await jwtVerify(token, keys, { algorithms: ['RS256'], issuer });
+      if (typeof payload.sub !== 'string' || payload.sub === '') return null;
+      if (typeof payload.azp === 'string' && !authorizedParties.includes(payload.azp)) return null;
+      return { userId: payload.sub };
+    } catch {
+      return null;
+    }
+  },
+});
 
 export const requireAuth = (auth: Authenticator): MiddlewareHandler<AuthEnv> =>
   createMiddleware<AuthEnv>(async (c, next) => {

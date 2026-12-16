@@ -4,7 +4,8 @@ export type Config = {
   port: number;
   databaseUrl: string;
   redisUrl: string;
-  supabaseJwtSecret: string;
+  // Clerk's Frontend API URL, e.g. https://example.clerk.accounts.dev. Session tokens are checked against its keys.
+  clerkIssuer: string;
   deepinfraApiKey: string;
   modelFast: string;
   modelSmart: string;
@@ -21,7 +22,7 @@ const EnvSchema = z.object({
   PORT: z.coerce.number().int().positive().default(8080),
   DATABASE_URL: required,
   REDIS_URL: required,
-  SUPABASE_JWT_SECRET: required,
+  CLERK_ISSUER: z.string().url(),
   DEEPINFRA_API_KEY: required,
   OPENROUTER_API_KEY: required.optional(),
   MODEL_FAST: required.default('deepseek-ai/DeepSeek-V4-Flash-0731'),
@@ -52,7 +53,7 @@ export const loadConfig = (env: Record<string, string | undefined>): Config => {
     port: e.PORT,
     databaseUrl: e.DATABASE_URL,
     redisUrl: e.REDIS_URL,
-    supabaseJwtSecret: e.SUPABASE_JWT_SECRET,
+    clerkIssuer: e.CLERK_ISSUER.replace(/\/+$/, ''),
     deepinfraApiKey: e.DEEPINFRA_API_KEY,
     modelFast: e.MODEL_FAST,
     modelSmart: e.MODEL_SMART,

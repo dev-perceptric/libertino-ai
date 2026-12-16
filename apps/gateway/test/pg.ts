@@ -1,8 +1,8 @@
 import postgres, { type Sql } from 'postgres';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
 
-const MIGRATION = new URL('../../../infra/supabase/migrations/20261216000001_libertino_core.sql', import.meta.url);
+const MIGRATIONS = new URL('../../../infra/supabase/migrations/', import.meta.url);
 
 export const testDatabaseUrl = (): string => {
   const url = process.env.TEST_DATABASE_URL;
@@ -40,7 +40,9 @@ export const setupTestDb = async (): Promise<{ url: string; sql: Sql; teardown()
       if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
     end $$;
   `);
-  await sql.unsafe(await readFile(MIGRATION, 'utf8'));
+  // Every migration, in name order, as apply.sh runs them on the server.
+  const files = (await readdir(MIGRATIONS)).filter((f) => f.endsWith('.sql')).sort();
+  for (const file of files) await sql.unsafe(await readFile(new URL(file, MIGRATIONS), 'utf8'));
 
   return {
     url,

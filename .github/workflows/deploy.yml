@@ -20,9 +20,9 @@ env:
   SERVER_USER: ubuntu
   # The server's SSH host key, so the job only ever talks to that machine.
   SERVER_HOST_KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIODmK0V3l6Cf5nre1/pmr7q6Nxglxwvqcq78VG6H44Fa
-  # Public values baked into the browser bundle. The anon key is made on the server by the first setup.
-  NEXT_PUBLIC_SUPABASE_URL: https://db.libertino.chat
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3NDI2MjY4LCJleHAiOjIxMTI3ODYyNjh9.cgojDcA_4mziL23wMht23k9rXRBquoal-IMUux7RFeM
+  # Clerk's publishable key (Clerk dashboard, API keys). It is public: it ships in the browser bundle.
+  # The gateway's CLERK_ISSUER is read from it.
+  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ''
 
 jobs:
   images:
@@ -33,9 +33,9 @@ jobs:
         app: [web, gateway]
     steps:
       - uses: actions/checkout@v4
-      - name: Check the anon key is set
+      - name: Check the Clerk key is set
         if: matrix.app == 'web'
-        run: test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY" || { echo "Set NEXT_PUBLIC_SUPABASE_ANON_KEY in this file after the first server setup." >&2; exit 1; }
+        run: test -n "$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY" || { echo "Set NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY in this file." >&2; exit 1; }
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
@@ -52,8 +52,7 @@ jobs:
             ghcr.io/dev-perceptric/libertino-${{ matrix.app }}:latest
           build-args: |
             NEXT_PUBLIC_GATEWAY_URL=https://api.libertino.chat
-            NEXT_PUBLIC_SUPABASE_URL=${{ env.NEXT_PUBLIC_SUPABASE_URL }}
-            NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ env.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+            NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=${{ env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
@@ -99,12 +98,17 @@ jobs:
           FALLBACK_MODEL_FAST: ${{ vars.FALLBACK_MODEL_FAST }}
           FALLBACK_MODEL_SMART: ${{ vars.FALLBACK_MODEL_SMART }}
         run: |
+          # The publishable key is pk_test_ or pk_live_ plus base64 of "<Clerk frontend host>$".
+          b64=${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY#pk_*_}
+          while [ $(( ${#b64} % 4 )) -ne 0 ]; do b64="$b64="; done
+          CLERK_ISSUER="https://$(printf '%s' "$b64" | base64 -d | tr -d '$')"
+          echo "Clerk issuer: $CLERK_ISSUER"
           R=$(mktemp -d)
           cp -r infra/server/apply.sh infra/server/sb-libertino infra/server/libertino "$R/"
           mkdir "$R/migrations"
           cp infra/supabase/migrations/*.sql "$R/migrations/"
           ( umask 077
-            for name in DEEPINFRA_API_KEY RESEND_API_KEY OPENROUTER_API_KEY FALLBACK_MODEL_FAST FALLBACK_MODEL_SMART; do
+            for name in CLERK_ISSUER DEEPINFRA_API_KEY RESEND_API_KEY OPENROUTER_API_KEY FALLBACK_MODEL_FAST FALLBACK_MODEL_SMART; do
               printf '%s=%q\n' "$name" "${!name}"
             done > "$R/secrets.env" )
           tar -czf - -C "$R" . | ssh -i ~/.ssh/id_ed25519 "$SERVER_USER@$SERVER"

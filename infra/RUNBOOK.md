@@ -4,7 +4,7 @@ Libertino runs on the OVH server (149.56.19.140) next to the other apps, the sam
 
 | Project | Containers | Address |
 |---|---|---|
-| `/docker/sb-libertino` | `db` (Supabase Postgres 17), `auth` (Supabase auth, login emails through Resend) | `db.libertino.chat/auth/v1` |
+| `/docker/sb-libertino` | `db` (Supabase Postgres 17), `auth` (old Supabase auth, unused since the move to Clerk) | `db.libertino.chat/auth/v1` |
 | `/docker/libertino` | `web` (Next.js), `gateway` (Hono), `valkey` (quota counters, no persistence) | `libertino.chat`, `api.libertino.chat` |
 
 `www.libertino.chat` redirects to `libertino.chat`. The gateway reaches Postgres as `db:5432` on the `sb-libertino` network, as the `libertino_gateway` role, which can only read plans and write counts. The `autodeploy` container pulls `:latest` images every 5 minutes and restarts what changed.
@@ -25,6 +25,8 @@ Secrets (Settings → Secrets and variables → Actions):
 | `RESEND_API_KEY` | Resend key with sending access for `libertino.chat` |
 | `OPENROUTER_API_KEY` | Optional backup. Empty means DeepInfra runs alone. When set, also set the variables `FALLBACK_MODEL_FAST` and `FALLBACK_MODEL_SMART` |
 
+Logins go through Clerk. The publishable key sits at the top of `deploy.yml` as `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (public by design). The deploy job reads the Clerk issuer from it and the gateway checks every token against that issuer.
+
 ## How a change goes live
 
 1. Push a tag (`git tag v0.1.1 && git push origin v0.1.1`) or push to the `deploy/release` branch.
@@ -41,8 +43,8 @@ Rollback: on the server, set an older tag in `/docker/libertino/docker-compose.y
 1. Cloudflare: `libertino.chat`, `www`, `api` and `db` are A records to 149.56.19.140, set to DNS only (grey cloud), so Traefik can get Let's Encrypt certificates. SSL/TLS mode Full (strict).
 2. Resend: `libertino.chat` verified. Add a DMARC record (`_dmarc` TXT `v=DMARC1; p=none;`).
 3. Server: the `Libertino bootstrap` job in `perceptric/riselocale-app` (branch `claude/libertino-bootstrap`) installed `deploy.sh` and the key.
-4. Push the `deploy/server` branch. The job log prints `apply: anon key: ...`. Put that value in `NEXT_PUBLIC_SUPABASE_ANON_KEY` at the top of `deploy.yml`. It is public by design.
-5. Push the first tag.
+4. Clerk: copy the publishable key (Developer → API keys) into `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` at the top of `deploy.yml`.
+5. Push the `deploy/release` branch.
 
 ## Everyday commands
 

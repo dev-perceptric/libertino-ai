@@ -5,7 +5,7 @@ import { createLogger } from './logger.js';
 import { countryFrom } from './country.js';
 import { makeTestApp } from '../test/fakes.js';
 
-const base = { DATABASE_URL: 'x', REDIS_URL: 'x', SUPABASE_JWT_SECRET: 'x', DEEPINFRA_API_KEY: 'x', OPENROUTER_API_KEY: 'x', FALLBACK_MODEL_FAST: 'a', FALLBACK_MODEL_SMART: 'b' };
+const base = { DATABASE_URL: 'x', REDIS_URL: 'x', CLERK_ISSUER: 'https://clerk.test', DEEPINFRA_API_KEY: 'x', OPENROUTER_API_KEY: 'x', FALLBACK_MODEL_FAST: 'a', FALLBACK_MODEL_SMART: 'b' };
 
 it('config applies defaults and names missing vars', () => {
   const c = loadConfig(base);
@@ -13,6 +13,12 @@ it('config applies defaults and names missing vars', () => {
   expect(c.guardModel).toBe('meta-llama/Llama-Guard-4-12B');
   expect(c.outputCheckChars).toBe(600);
   expect(() => loadConfig({ ...base, DEEPINFRA_API_KEY: undefined })).toThrow(/DEEPINFRA_API_KEY/);
+});
+
+it('config reads the Clerk issuer and names it when missing', () => {
+  expect(loadConfig(base).clerkIssuer).toBe('https://clerk.test');
+  expect(() => loadConfig({ ...base, CLERK_ISSUER: undefined })).toThrow(/CLERK_ISSUER/);
+  expect(() => loadConfig({ ...base, CLERK_ISSUER: 'not a url' })).toThrow(/CLERK_ISSUER/);
 });
 
 it('config runs on DeepInfra alone when OpenRouter is not set', () => {

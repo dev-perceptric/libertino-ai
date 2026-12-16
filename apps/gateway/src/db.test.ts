@@ -1,5 +1,4 @@
 import { beforeAll, afterAll, it, expect } from 'vitest';
-import { randomUUID } from 'node:crypto';
 import postgres, { type Sql } from 'postgres';
 import { createStores } from './db.js';
 import { setupTestDb, withUser } from '../test/pg.js';
@@ -8,7 +7,9 @@ let sql: Sql;
 let teardown: () => Promise<void>;
 let stores: ReturnType<typeof createStores>;
 let gatewayUrl: string;
-const uid = randomUUID();
+// Clerk user ids, as the gateway gets them from session tokens.
+const uid = 'user_2abcFree';
+const pro = 'user_2abcPro';
 
 beforeAll(async () => {
   const db = await setupTestDb();
@@ -18,7 +19,6 @@ beforeAll(async () => {
   await sql.unsafe(`alter role libertino_gateway login password 'gateway-test'`);
   gatewayUrl = withUser(db.url, 'libertino_gateway', 'gateway-test');
   stores = createStores(gatewayUrl);
-  await sql`insert into auth.users (id) values (${uid})`;
 });
 
 afterAll(async () => {
@@ -26,16 +26,12 @@ afterAll(async () => {
   await teardown();
 });
 
-it('new signup gets free plan; unknown user is free', async () => {
-  expect((await sql`select plan from profiles where user_id = ${uid}`)[0]?.plan).toBe('free');
+it('a Clerk user with no profile row is on the free plan', async () => {
   expect(await stores.plans.getPlan(uid)).toBe('free');
-  expect(await stores.plans.getPlan(randomUUID())).toBe('free');
 });
 
-it('pro row returns pro', async () => {
-  const pro = randomUUID();
-  await sql`insert into auth.users (id) values (${pro})`;
-  await sql`update profiles set plan = 'pro' where user_id = ${pro}`;
+it('a profile row with pro returns pro', async () => {
+  await sql`insert into profiles (user_id, plan) values (${pro}, 'pro')`;
   expect(await stores.plans.getPlan(pro)).toBe('pro');
 });
 
@@ -55,11 +51,13 @@ it('safety.increment counts without any user column', async () => {
 
 it('gateway role cannot change plans', async () => {
   const gw = postgres(gatewayUrl, { max: 1 });
-  await expect(gw`update profiles set plan = 'pro' where user_id = ${uid}`).rejects.toThrow(/permission denied/);
+  await expect(gw`update profiles set plan = 'free' where user_id = ${pro}`).rejects.toThrow(/permission denied/);
+  await expect(gw`insert into profiles (user_id, plan) values (${uid}, 'pro')`).rejects.toThrow(/permission denied/);
   await gw.end();
 });
 
 it('no table in public has a text column that could hold messages', async () => {
   const cols = await sql`select table_name, column_name from information_schema.columns where table_schema='public' and data_type='text'`;
-  expect(cols.map(c => `${c.table_name}.${c.column_name}`).sort()).toEqual(['profiles.plan', 'safety_counters.category']);
+  expect(cols.map(c => `${c.table_name}.${c.column_name}`).sort())
+    .toEqual(['profiles.plan', 'profiles.user_id', 'safety_counters.category', 'usage_daily.user_id']);
 });

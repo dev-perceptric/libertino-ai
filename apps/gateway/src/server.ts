@@ -2,6 +2,7 @@ import { serve } from '@hono/node-server';
 import { loadConfig } from './config.js';
 import { createLogger } from './logger.js';
 import { createApp } from './app.js';
+import { createRemoteJWKSet } from 'jose';
 import { createAuthenticator } from './auth.js';
 import { createStores } from './db.js';
 import { Redis } from 'ioredis';
@@ -18,7 +19,11 @@ const app = createApp({
   config,
   logger,
   now,
-  auth: createAuthenticator(config.supabaseJwtSecret),
+  auth: createAuthenticator({
+    keys: createRemoteJWKSet(new URL(`${config.clerkIssuer}/.well-known/jwks.json`)),
+    issuer: config.clerkIssuer,
+    authorizedParties: [config.allowedOrigin],
+  }),
   plans: stores.plans,
   usage: stores.usage,
   safety: stores.safety,

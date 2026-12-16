@@ -6,14 +6,7 @@ const CORS = {
   'access-control-allow-methods': 'POST, OPTIONS',
 };
 
-const session = {
-  access_token: 'e2e-access-token',
-  refresh_token: 'e2e-refresh-token',
-  token_type: 'bearer',
-  expires_in: 3600,
-  expires_at: 4102444800, // 2100-01-01
-  user: { id: '11111111-1111-1111-1111-111111111111', aud: 'authenticated', role: 'authenticated', email: 'e2e@example.com', app_metadata: {}, user_metadata: {}, created_at: '2026-12-16T00:00:00Z' },
-};
+const account = { userId: 'user_e2e', email: 'e2e@example.com', token: 'e2e-token' };
 
 type Ev = Record<string, unknown> & { type: string };
 const wire = (events: Ev[]) => events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('');
@@ -21,10 +14,9 @@ const done: Ev = { type: 'done', inputTokens: 4, outputTokens: 6, remainingToday
 
 const setup = async (page: Page, events: Ev[] | (() => Ev[]), opts: { ageOk?: boolean; hold?: Promise<void> } = {}) => {
   await page.addInitScript(([s, ageOk]) => {
-    if (!localStorage.getItem('libertino.auth')) localStorage.setItem('libertino.auth', s as string);
+    if (!localStorage.getItem('libertino.e2e-account')) localStorage.setItem('libertino.e2e-account', s as string);
     if (ageOk) localStorage.setItem('libertino.age_ok', '1');
-  }, [JSON.stringify(session), opts.ageOk ?? true] as const);
-  await page.route('http://localhost:54321/**', (route) => route.fulfill({ status: 200, headers: CORS, body: '{}' }));
+  }, [JSON.stringify(account), opts.ageOk ?? true] as const);
   await page.route('**/v1/chat', async (route) => {
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
     await opts.hold;
@@ -128,8 +120,8 @@ test('another account on this browser does not see the first account chats', asy
   await page.goto('/');
   await send(page, 'first account chat');
   await expect(page.getByText('secret answer')).toBeVisible();
-  const other = { ...session, user: { ...session.user, id: '22222222-2222-2222-2222-222222222222', email: 'other@example.com' } };
-  await page.evaluate((s) => localStorage.setItem('libertino.auth', s), JSON.stringify(other));
+  const other = { ...account, userId: 'user_other', email: 'other@example.com' };
+  await page.evaluate((s) => localStorage.setItem('libertino.e2e-account', s), JSON.stringify(other));
   await page.reload();
   await expect(page.getByRole('textbox', { name: 'Message' })).toBeEnabled();
   await expect(page.getByRole('navigation', { name: 'Chats' }).getByRole('button', { name: 'first account chat' })).toHaveCount(0);

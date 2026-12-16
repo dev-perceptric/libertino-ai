@@ -110,7 +110,7 @@ export const fakeSafety = () => {
 export const testConfig = loadConfig({
   DATABASE_URL: 'postgres://unused',
   REDIS_URL: 'redis://unused',
-  SUPABASE_JWT_SECRET: 'test-secret-at-least-32-characters-long!!',
+  CLERK_ISSUER: 'https://clerk.test',
   DEEPINFRA_API_KEY: 'test-deepinfra-key',
   OPENROUTER_API_KEY: 'test-openrouter-key',
   FALLBACK_MODEL_FAST: 'openrouter/fast',
