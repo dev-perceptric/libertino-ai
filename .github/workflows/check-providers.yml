@@ -1,0 +1,22 @@
+name: Check providers
+
+# Push to deploy/check to test every AI model Libertino uses with the real DeepInfra key.
+# Uses test inputs only. Prints model names and pass or fail, never the key.
+on:
+  push:
+    branches: ['deploy/check']
+
+permissions:
+  contents: read
+
+jobs:
+  providers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node infra/checks/providers.mjs
+        env:
+          DEEPINFRA_API_KEY: ${{ secrets.DEEPINFRA_API_KEY }}
