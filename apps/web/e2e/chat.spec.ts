@@ -202,3 +202,10 @@ test('replies render markdown with a copyable code block', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Copy code' })).toBeVisible();
   await expect(page.locator('.code-block pre')).toContainText('console.log(1)');
 });
+
+test('the home page opens the chat at /chat/agent', async ({ page }) => {
+  await setup(page, [done]);
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/chat\/agent$/);
+  await expect(page.getByRole('textbox', { name: 'Message' })).toBeVisible();
+});

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { FAKE_AUTH, useAccount } from '@/lib/account';
 
+const CHAT_PATH = '/chat/agent';
 const SEMIBOLD = 600;
 const PILL = '999px';
 const EDGE = '0 0 0 1px rgba(34, 37, 43, 0.2)';
@@ -45,7 +46,7 @@ export default function LoginPage() {
   const account = useAccount();
 
   useEffect(() => {
-    if (account.status === 'signed-in') router.replace('/');
+    if (account.status === 'signed-in') router.replace(CHAT_PATH);
   }, [account.status, router]);
 
   return (
@@ -60,7 +61,7 @@ export default function LoginPage() {
         <main className="auth-main">
           <h1 className="auth-title">Sign in</h1>
           <div className="auth-form">
-            {FAKE_AUTH ? <p>Test sign-in is on.</p> : <SignIn routing="hash" fallbackRedirectUrl="/" signUpFallbackRedirectUrl="/" appearance={clerkLook} />}
+            {FAKE_AUTH ? <p>Test sign-in is on.</p> : <SignIn routing="hash" fallbackRedirectUrl={CHAT_PATH} signUpFallbackRedirectUrl={CHAT_PATH} appearance={clerkLook} />}
           </div>
         </main>
         <footer className="auth-foot">
