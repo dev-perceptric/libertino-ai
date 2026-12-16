@@ -1,4 +1,4 @@
-import type { HotlineLine } from './hotlines.js';
+import type { HotlineLine } from './hotlines.ts';
 
 export type ErrorCode =
   | 'unauthorized'
@@ -14,7 +14,7 @@ export type SseEvent =
   | { type: 'crisis'; country: string | null; lines: HotlineLine[] }
   | { type: 'abort'; reason: 'policy' | 'self_harm' }
   | { type: 'done'; inputTokens: number; outputTokens: number; remainingToday: number }
-  | { type: 'error'; code: ErrorCode };
+  | { type: 'error'; code: ErrorCode; resetAt?: string };
 
 type SseParser = { push(chunk: string): void };
 

@@ -1,4 +1,4 @@
-import type { ModelTier } from './chat.js';
+import type { ModelTier } from './chat.ts';
 
 export type Plan = 'free' | 'pro';
 

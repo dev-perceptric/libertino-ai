@@ -1,0 +1,48 @@
+import { createSseParser, type ChatRequest, type ErrorCode, type SseEvent } from '@libertino/contracts';
+import { getSupabase } from './supabase';
+
+const KNOWN_CODES: ErrorCode[] = ['unauthorized', 'invalid_request', 'plan_required', 'quota_exceeded', 'rate_limited', 'safety_unavailable', 'provider_failed'];
+
+const readError = async (res: Response): Promise<{ code: ErrorCode; resetAt?: string }> => {
+  try {
+    const body = (await res.json()) as { error?: string; resetAt?: string };
+    const code = KNOWN_CODES.find((c) => c === body.error) ?? 'provider_failed';
+    return body.resetAt ? { code, resetAt: body.resetAt } : { code };
+  } catch {
+    return { code: 'provider_failed' };
+  }
+};
+
+export const streamChat = async (
+  req: ChatRequest,
+  accessToken: string,
+  onEvent: (e: SseEvent) => void,
+  signal: AbortSignal,
+): Promise<void> => {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_GATEWAY_URL}/v1/chat`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+    signal,
+  });
+
+  if (res.status === 401) {
+    await getSupabase().auth.signOut();
+    // A full page load drops all in-memory chat state after sign-out, on purpose.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    location.assign('/login');
+    return;
+  }
+  if (res.status !== 200 || !res.body) {
+    onEvent({ type: 'error', ...(await readError(res)) });
+    return;
+  }
+
+  const parser = createSseParser(onEvent);
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    parser.push(value);
+  }
+};

@@ -35,3 +35,5 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+      - run: pnpm --filter @libertino/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @libertino/web e2e
