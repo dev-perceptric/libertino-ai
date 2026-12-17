@@ -133,6 +133,18 @@ export const makeDeps = (overrides: Partial<AppDeps> = {}): AppDeps => ({
   router: fakeRouter(),
   transcriber: { transcribe: async () => '' },
   voiceLimit: { take: async () => true },
+  billing: {
+    createCheckout: async () => '00000000-0000-0000-0000-000000000000',
+    checkout: async () => null,
+    customerFor: async () => null,
+    userForCustomer: async () => null,
+    saveCustomer: async () => {},
+    firstSeen: async () => true,
+    saveSubscription: async () => {},
+    addPrepaid: async () => new Date(0),
+    status: async () => ({ plan: 'free' }),
+  },
+  billingFetch: async () => { throw new Error('no payment calls in this test'); },
   ...overrides,
 });
 

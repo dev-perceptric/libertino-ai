@@ -21,6 +21,14 @@ export type Config = {
   guardModel: string;
   outputCheckChars: number;
   allowedOrigin: string;
+  // Payments. Each provider is null until its keys are set; its routes then answer 503.
+  billing: {
+    stripe: { secretKey: string; webhookSecret: string } | null;
+    nowpayments: { apiKey: string; ipnSecret: string } | null;
+    // Where people land after paying, and the public address of this gateway for webhooks.
+    siteUrl: string;
+    apiUrl: string;
+  };
 };
 
 const required = z.string().min(1);
@@ -41,6 +49,11 @@ const EnvSchema = z.object({
   GUARD_MODEL: required.default('meta-llama/Llama-Guard-4-12B'),
   OUTPUT_CHECK_CHARS: z.coerce.number().int().positive().default(600),
   ALLOWED_ORIGIN: required.default('https://libertino.chat'),
+  PUBLIC_API_URL: required.default('https://api.libertino.chat'),
+  STRIPE_SECRET_KEY: required.optional(),
+  STRIPE_WEBHOOK_SECRET: required.optional(),
+  NOWPAYMENTS_API_KEY: required.optional(),
+  NOWPAYMENTS_IPN_SECRET: required.optional(),
 }).superRefine((env, ctx) => {
   if (!env.OPENROUTER_API_KEY) return;
   for (const name of ['FALLBACK_MODEL_FAST', 'FALLBACK_MODEL_SMART'] as const) {
@@ -82,5 +95,15 @@ export const loadConfig = (env: Record<string, string | undefined>): Config => {
     guardModel: e.GUARD_MODEL,
     outputCheckChars: e.OUTPUT_CHECK_CHARS,
     allowedOrigin: e.ALLOWED_ORIGIN,
+    billing: {
+      stripe: e.STRIPE_SECRET_KEY && e.STRIPE_WEBHOOK_SECRET
+        ? { secretKey: e.STRIPE_SECRET_KEY, webhookSecret: e.STRIPE_WEBHOOK_SECRET }
+        : null,
+      nowpayments: e.NOWPAYMENTS_API_KEY && e.NOWPAYMENTS_IPN_SECRET
+        ? { apiKey: e.NOWPAYMENTS_API_KEY, ipnSecret: e.NOWPAYMENTS_IPN_SECRET }
+        : null,
+      siteUrl: e.ALLOWED_ORIGIN.replace(/\/+$/, ''),
+      apiUrl: e.PUBLIC_API_URL.replace(/\/+$/, ''),
+    },
   };
 };

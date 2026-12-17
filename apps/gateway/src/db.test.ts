@@ -59,5 +59,72 @@ it('gateway role cannot change plans', async () => {
 it('no table in public has a text column that could hold messages', async () => {
   const cols = await sql`select table_name, column_name from information_schema.columns where table_schema='public' and data_type='text'`;
   expect(cols.map(c => `${c.table_name}.${c.column_name}`).sort())
-    .toEqual(['profiles.plan', 'profiles.user_id', 'safety_counters.category', 'usage_daily.user_id']);
+    .toEqual([
+      'billing_events.event_id', 'billing_events.provider',
+      'checkouts.period', 'checkouts.provider', 'checkouts.user_id',
+      'profiles.plan', 'profiles.user_id', 'safety_counters.category',
+      'stripe_customers.customer_id', 'stripe_customers.user_id',
+      'subscriptions.external_id', 'subscriptions.provider', 'subscriptions.status', 'subscriptions.user_id',
+      'usage_daily.user_id',
+    ]);
+});
+
+const DAY_MS = 86_400_000;
+const at = (ms: number) => new Date(ms);
+
+it('a checkout gets its own id, and the id leads back to the user and period', async () => {
+  const id = await stores.billing.createCheckout('user_buyer', 'stripe', 'year');
+  expect(id).toMatch(/^[0-9a-f-]{36}$/);
+  expect(await stores.billing.checkout(id)).toEqual({ userId: 'user_buyer', provider: 'stripe', period: 'year' });
+  expect(await stores.billing.checkout('00000000-0000-0000-0000-000000000000')).toBeNull();
+  expect(await stores.billing.checkout('not-a-uuid')).toBeNull();
+});
+
+it('a Stripe customer is saved once per user', async () => {
+  expect(await stores.billing.customerFor('user_cust')).toBeNull();
+  await stores.billing.saveCustomer('user_cust', 'cus_1');
+  await stores.billing.saveCustomer('user_cust', 'cus_1');
+  expect(await stores.billing.customerFor('user_cust')).toBe('cus_1');
+  expect(await stores.billing.userForCustomer('cus_1')).toBe('user_cust');
+});
+
+it('a webhook event is handled only the first time', async () => {
+  expect(await stores.billing.firstSeen('stripe', 'evt_1')).toBe(true);
+  expect(await stores.billing.firstSeen('stripe', 'evt_1')).toBe(false);
+  expect(await stores.billing.firstSeen('nowpayments', 'evt_1')).toBe(true);
+});
+
+it('an active card subscription gives Pro until its period ends; an older event never wins', async () => {
+  const user = 'user_card';
+  const end = new Date(Date.now() + 30 * DAY_MS);
+  await stores.billing.saveSubscription({ provider: 'stripe', externalId: 'sub_1', userId: user, status: 'active', periodEnd: end, cancelAtPeriodEnd: false, eventAt: at(2000) });
+  expect(await stores.plans.getPlan(user)).toBe('pro');
+  await stores.billing.saveSubscription({ provider: 'stripe', externalId: 'sub_1', userId: user, status: 'canceled', periodEnd: end, cancelAtPeriodEnd: false, eventAt: at(1000) });
+  expect(await stores.plans.getPlan(user)).toBe('pro');
+  expect(await stores.billing.status(user)).toEqual({ plan: 'pro', source: 'stripe', periodEnd: end.toISOString(), renews: true });
+  await stores.billing.saveSubscription({ provider: 'stripe', externalId: 'sub_1', userId: user, status: 'active', periodEnd: end, cancelAtPeriodEnd: true, eventAt: at(3000) });
+  expect(await stores.billing.status(user)).toMatchObject({ plan: 'pro', renews: false });
+  await stores.billing.saveSubscription({ provider: 'stripe', externalId: 'sub_1', userId: user, status: 'canceled', periodEnd: end, cancelAtPeriodEnd: false, eventAt: at(4000) });
+  expect(await stores.plans.getPlan(user)).toBe('free');
+  expect(await stores.billing.status(user)).toEqual({ plan: 'free' });
+});
+
+it('a subscription whose period has passed is free', async () => {
+  await stores.billing.saveSubscription({ provider: 'stripe', externalId: 'sub_old', userId: 'user_lapsed', status: 'active', periodEnd: new Date(Date.now() - DAY_MS), cancelAtPeriodEnd: false, eventAt: at(1) });
+  expect(await stores.plans.getPlan('user_lapsed')).toBe('free');
+});
+
+it('crypto payments stack: a second payment starts where the first ends, and a resent payment adds nothing', async () => {
+  const user = 'user_crypto';
+  const first = await stores.billing.addPrepaid(user, 'pay_1', 31);
+  const second = await stores.billing.addPrepaid(user, 'pay_2', 31);
+  const again = await stores.billing.addPrepaid(user, 'pay_2', 31);
+  expect(second.getTime() - first.getTime()).toBe(31 * DAY_MS);
+  expect(again.getTime()).toBe(second.getTime());
+  expect(await stores.plans.getPlan(user)).toBe('pro');
+  expect(await stores.billing.status(user)).toEqual({ plan: 'pro', source: 'nowpayments', periodEnd: second.toISOString(), renews: false });
+});
+
+it('a hand-set Pro row shows as manual', async () => {
+  expect(await stores.billing.status(pro)).toEqual({ plan: 'pro', source: 'manual', renews: false });
 });

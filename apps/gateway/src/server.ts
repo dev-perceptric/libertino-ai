@@ -33,6 +33,8 @@ const app = createApp({
   router: createModelRouter(config),
   transcriber: createTranscriber(config),
   voiceLimit: createVoiceLimiter(redis, now),
+  billing: stores.billing,
+  billingFetch: fetch,
 });
 
 // Last line of defence: log a code only (never the error text, which could hold request data) and keep serving.
