@@ -11,7 +11,7 @@ Libertino is for adults 18 and over. By using it you confirm you are at least 18
 
 ## Content rules
 
-You agree to follow the [content rules](/rules). In short, Libertino is open to dark fiction, hard questions and frank answers, and it never produces sexual content, weapons capable of mass casualties, suicide or self-harm methods, working malware aimed at real systems, invented crimes or sexual claims about real named people, or help tracking or exposing private people. We may block replies, limit or close accounts that break these rules.
+You agree to follow the [content rules](/rules). In short, Libertino is open to adult sexual writing, dark fiction, hard questions and frank answers, and it never produces sexual content involving minors, sexual content without consent or about real named people, sexual pictures, weapons capable of mass casualties, suicide or self-harm methods, working malware aimed at real systems, invented crimes or sexual claims about real named people, or help tracking or exposing private people. We may block replies, limit or close accounts that break these rules.
 
 ## Your chats and AI answers
 

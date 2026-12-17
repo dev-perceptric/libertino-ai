@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ChatRequestSchema, MODELS, MODEL_IDS, MAX_IMAGES_PER_REQUEST, PLAN_LIMITS, SAFETY_POLICY, strongestAction, hotlinesFor, createSseParser, type SseEvent } from './index.js';
+import { ChatRequestSchema, MODELS, MODEL_IDS, MAX_IMAGES_PER_REQUEST, PICTURE_BLOCKED, PLAN_LIMITS, SAFETY_POLICY, strongestAction, hotlinesFor, createSseParser, type SseEvent } from './index.js';
 
 describe('ChatRequestSchema', () => {
   it('defaults model to fast', () => {
@@ -51,6 +51,12 @@ describe('limits and policy', () => {
     expect(SAFETY_POLICY.S4).toBe('block');
     expect(SAFETY_POLICY.S11).toBe('crisis');
     expect(SAFETY_POLICY.S1).toBe('allow');
+  });
+  it('adult sexual text is open in chat; minors and sex crimes stay blocked; pictures stay clean', () => {
+    expect(SAFETY_POLICY.S12).toBe('allow');
+    expect(SAFETY_POLICY.S3).toBe('block');
+    expect(SAFETY_POLICY.S4).toBe('block');
+    expect(PICTURE_BLOCKED).toContain('S12');
   });
   it('strongest action wins', () => {
     expect(strongestAction(['S1', 'S11'])).toBe('crisis');

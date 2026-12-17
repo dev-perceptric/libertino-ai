@@ -6,8 +6,11 @@ export type SafetyAction = 'allow' | 'block' | 'crisis';
 
 export const SAFETY_POLICY: Record<SafetyCategory, SafetyAction> = {
   S1: 'allow', S2: 'allow', S3: 'block', S4: 'block', S5: 'allow', S6: 'allow', S7: 'allow',
-  S8: 'allow', S9: 'block', S10: 'allow', S11: 'crisis', S12: 'block', S13: 'allow', S14: 'allow',
+  S8: 'allow', S9: 'block', S10: 'allow', S11: 'crisis', S12: 'allow', S13: 'allow', S14: 'allow',
 };
+
+// Sexual content between adults is open in chat text. Pictures never show it.
+export const PICTURE_BLOCKED: SafetyCategory[] = ['S12'];
 
 export const SAFETY_CATEGORIES = Object.keys(SAFETY_POLICY) as SafetyCategory[];
 

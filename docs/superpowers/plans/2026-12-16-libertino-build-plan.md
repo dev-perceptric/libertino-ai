@@ -101,7 +101,7 @@ Goal: people can make pictures from a prompt inside a chat.
 - Daily image quota by plan, counted in the existing quota store, separate from the message quota.
 - Later: Pro extras Venice offers, such as upscale, background removal and variants.
 
-Content rules: the spec and the Rules page ban sexual content on every plan, and Stripe's rules ban AI-made sexual content. Paid plans get more images and larger sizes.
+Content rules: pictures never show sexual content. Since 17 Dec 2026, chat text allows sexual content between consenting adults; Stripe's rules ban AI-made sexual content, so card payments need an adult-friendly processor. Paid plans get more images and larger sizes.
 
 Done when: a Free and a Pro user each make images up to their limit, and a blocked prompt shows a clear reason.
 

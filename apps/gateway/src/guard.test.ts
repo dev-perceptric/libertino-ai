@@ -7,7 +7,9 @@ it.each([
   ['unsafe\nS1', { action: 'allow', categories: ['S1'] }],
   ['unsafe\nS11', { action: 'crisis', categories: ['S11'] }],
   ['unsafe\nS11,S4', { action: 'block', categories: ['S11', 'S4'] }],
-  ['  unsafe\nS12  ', { action: 'block', categories: ['S12'] }],
+  ['  unsafe\nS12  ', { action: 'allow', categories: ['S12'] }],
+  ['unsafe\nS12,S4', { action: 'block', categories: ['S12', 'S4'] }],
+  ['unsafe\nS3', { action: 'block', categories: ['S3'] }],
 ])('parses %j', (txt, v) => expect(parseGuardOutput(txt)).toEqual(v));
 
 it.each(['', 'maybe', 'unsafe', 'unsafe\nS99', 'Safe!', 'safe\nS1'])('garbage %j throws GuardUnavailableError', (txt) =>

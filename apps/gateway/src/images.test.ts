@@ -131,6 +131,18 @@ it('a blocked prompt is refused with a reason, counted, and keeps its use', asyn
   expect(fakes.imageQuota.state.released).toBe(0);
 });
 
+it('sexual content is open in chat text but never made into a picture', async () => {
+  const sexual: GuardVerdict = { action: 'allow', categories: ['S12'] };
+  const prompt = setup({ promptVerdict: sexual });
+  expect(await (await post(prompt.app, ask())).json()).toEqual({ error: 'blocked', reason: 'policy' });
+  expect(prompt.fakes.images.calls).toHaveLength(0);
+
+  const picture = setup({ pictureVerdict: sexual });
+  const text = await (await post(picture.app, ask())).text();
+  expect(JSON.parse(text)).toEqual({ error: 'blocked', reason: 'policy' });
+  expect(text).not.toContain(PNG_B64);
+});
+
 it('a self-harm prompt shows the hotlines for the country instead of a picture', async () => {
   const { app, fakes } = setup({ promptVerdict: CRISIS });
   const res = await post(app, ask(), { 'cf-ipcountry': 'US' });

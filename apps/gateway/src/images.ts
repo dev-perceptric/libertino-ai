@@ -4,6 +4,7 @@ import {
   IMAGE_MODELS,
   IMAGE_SIZES,
   ImageRequestSchema,
+  PICTURE_BLOCKED,
   hotlinesFor,
   type ImageBlocked,
   type ImageModelId,
@@ -121,6 +122,9 @@ export const createImagesRoute = (deps: AppDeps): Handler<AuthEnv> => async (c) 
 
   const check = async (content: ProviderMessage['content']) => {
     const verdict = await deps.guard.check([{ role: 'user', content }]);
+    // Chat allows some categories that pictures never do.
+    const pictureBlocked = verdict.categories.some((category) => PICTURE_BLOCKED.includes(category));
+    if (pictureBlocked && verdict.action !== 'crisis') throw new Refused({ ...verdict, action: 'block' });
     if (verdict.action !== 'allow') throw new Refused(verdict);
   };
 

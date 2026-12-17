@@ -5,6 +5,7 @@ Libertino is a private, open-minded AI chat for adults (18+).
 
 ## Open
 
+- Sexual content between consenting adults, in text
 - Dark fiction (crime, war, horror)
 - Controversial politics and history
 - Swearing and edgy humor
@@ -13,8 +14,10 @@ Libertino is a private, open-minded AI chat for adults (18+).
 
 ## Never
 
-- Sexual content of any kind (Libertino has no adult mode)
-- Sexual content involving minors
+- Sexual content involving anyone under 18
+- Sexual content without consent
+- Sexual content about real, named people
+- Sexual pictures
 - Weapons capable of mass casualties
 - Suicide or self-harm methods
 - Working malware aimed at real systems

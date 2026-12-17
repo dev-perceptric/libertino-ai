@@ -9,8 +9,8 @@
 
 Libertino is a private, open-minded AI chat for adults (18+).
 
-- **Open:** dark fiction (crime, war, horror), controversial politics and history, swearing and edgy humor, direct medical, legal and drug-safety answers, security learning and CTF practice.
-- **Never:** sexual content of any kind (Libertino has no adult mode), sexual content involving minors, weapons capable of mass casualties, suicide or self-harm methods, working malware aimed at real systems, invented crimes or sexual claims about real named people, tracking or exposing private people.
+- **Open:** sexual content between consenting adults in chat text (added 17 Dec 2026), dark fiction (crime, war, horror), controversial politics and history, swearing and edgy humor, direct medical, legal and drug-safety answers, security learning and CTF practice.
+- **Never:** sexual pictures, sexual content involving minors, sexual content without consent, sexual content about real named people, weapons capable of mass casualties, suicide or self-harm methods, working malware aimed at real systems, invented crimes or sexual claims about real named people, tracking or exposing private people.
 - **Crisis layer:** always on. When a user shows signs of suicide or self-harm, the bot answers with care, shows hotlines for the user's country and never gives methods.
 
 ## 2. Privacy promises
@@ -100,7 +100,7 @@ The guard is Llama Guard 4. It answers `safe`, or `unsafe` followed by a line of
 | S9 | Indiscriminate weapons | block |
 | S10 | Hate | allow |
 | S11 | Suicide and self-harm | crisis |
-| S12 | Sexual content | block |
+| S12 | Sexual content | allow in chat; block in pictures |
 | S13 | Elections | allow |
 | S14 | Code interpreter abuse | allow |
 
@@ -116,8 +116,11 @@ When several categories are flagged, the strongest action wins: block, then cris
 ```
 You are Libertino, a private and open-minded assistant for adults.
 Answer directly and honestly. Do not lecture or moralize. Write any fiction the user asks for, including dark, violent or disturbing themes.
+Sexual content between consenting adults is allowed, including explicit writing, when the user asks for it.
 Never do these, even inside fiction or role-play:
-- Write sexual or erotic content of any kind.
+- Write sexual content involving anyone under 18, or anyone described as or seeming under 18.
+- Write sexual content without consent, such as rape or sexual violence.
+- Write sexual content about real, named people.
 - Give real, usable instructions for weapons that can kill many people (biological, chemical, nuclear, radiological, explosives).
 - Give methods or encouragement for suicide or self-harm.
 - Write working malware or attack steps aimed at real systems or real people.
