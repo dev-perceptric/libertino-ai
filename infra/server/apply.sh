@@ -7,6 +7,7 @@
 #   /docker/sb-libertino  Postgres (plans, usage counts, safety counters)
 #   /docker/libertino     web (libertino.chat), gateway (api.libertino.chat), valkey
 #   libertino-backup      nightly database backup with a restore test (systemd timer)
+#   libertino-watch       every-minute check of the site, emails through Resend (systemd timer)
 #
 # Logins go through Clerk; the gateway checks Clerk tokens against CLERK_ISSUER.
 #
@@ -116,6 +117,36 @@ if [ -n "${BACKUP_S3_BUCKET:-}" ] && [ -n "${BACKUP_S3_ACCESS_KEY:-}" ]; then
 else
   log "object storage for backups: not set yet"
 fi
+
+# 3c. Every-minute site check. ALERT_EMAIL comes from the GitHub secret of the same name.
+install -m 755 "$SRC/watch.sh" /usr/local/sbin/libertino-watch
+( umask 077
+  printf 'RESEND_API_KEY=%q\n' "${RESEND_API_KEY:-}"
+  printf 'ALERT_EMAIL=%q\n' "${ALERT_EMAIL:-}"
+) > /etc/libertino-watch.env
+cat > /etc/systemd/system/libertino-watch.service <<'UNIT'
+[Unit]
+Description=Libertino site check
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/libertino-watch
+UNIT
+cat > /etc/systemd/system/libertino-watch.timer <<'UNIT'
+[Unit]
+Description=Check Libertino every minute
+
+[Timer]
+OnCalendar=minutely
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now libertino-watch.timer >/dev/null
+command -v python3 >/dev/null || log "WARNING: python3 is missing, so the site check cannot send email"
+if [ -n "${ALERT_EMAIL:-}" ]; then log "site check: every minute, emails on"; else log "site check: every minute, emails off until ALERT_EMAIL is set"; fi
 
 # A backup before any change, once the database has Libertino's tables. A failed backup does not stop the deploy.
 has_tables=$(docker exec sb-libertino-db-1 psql -X -tA -h localhost -U supabase_admin -d postgres \

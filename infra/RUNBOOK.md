@@ -26,7 +26,7 @@ Secrets (Settings → Secrets and variables → Actions):
 | `RESEND_API_KEY` | Resend key with sending access for `libertino.chat` |
 | `OPENROUTER_API_KEY` | Optional backup. Empty means DeepInfra runs alone. When set, also set the variables `FALLBACK_MODEL_FAST` and `FALLBACK_MODEL_SMART` |
 | `BACKUP_S3_ACCESS_KEY`, `BACKUP_S3_SECRET_KEY` | Optional. OVH Object Storage S3 keys for off-server backup copies |
-| `ALERT_EMAIL` | Optional. Where the uptime check emails when the site is down |
+| `ALERT_EMAIL` | Where alerts go: site down, back up, backup late. Without it the checks run and only log |
 
 Variables (same page, Variables tab), only with the backup keys: `BACKUP_S3_ENDPOINT` (for example `https://s3.bhs.io.cloud.ovh.net`), `BACKUP_S3_REGION` (for example `bhs`), `BACKUP_S3_BUCKET`.
 
@@ -67,7 +67,13 @@ Live provider check: push to the `deploy/check` branch. `.github/workflows/check
 
 ## Uptime
 
-`.github/workflows/uptime.yml` checks `api.libertino.chat/healthz` and `libertino.chat/login` every 5 minutes, three tries 20 seconds apart. A failed run makes GitHub email the repo's watchers; with `ALERT_EMAIL` set, Resend also emails that address from `alerts@libertino.chat`.
+On the server, the `libertino-watch` timer runs every minute. It checks `api.libertino.chat/healthz` and `libertino.chat/login` (three tries, 10 seconds apart) and emails `ALERT_EMAIL` through Resend when the site goes down, every hour while it stays down, and when it is back. It also emails once a day if the last good backup is more than 26 hours old. Its tests: `bash infra/server/watch.test.sh`.
+
+```bash
+journalctl -u libertino-watch --since -1h
+```
+
+As an outside check for a full server outage, `.github/workflows/uptime.yml` checks `api.libertino.chat/healthz` and `libertino.chat/login` every 5 minutes, three tries 20 seconds apart. A failed run makes GitHub email the repo's watchers; with `ALERT_EMAIL` set, Resend also emails that address from `alerts@libertino.chat`.
 
 ## Backups
 

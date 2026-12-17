@@ -36,7 +36,7 @@ Status on 16 Dec 2026:
 |---|---|
 | 1. Picture safety check | Done. Llama Guard 4 accepts pictures and the vision model reads them (`deploy/check` run: 13 of 13 models pass). A busy model is retried once. |
 | 2. Backups | Done on the server: nightly at 03:17 UTC, 7 daily and 4 weekly, each restore-tested. Off-server copies wait on OVH Object Storage keys. |
-| 3. Uptime alerts | Done: GitHub Actions every 5 minutes, GitHub emails on failure. Optional `ALERT_EMAIL` secret for a Resend email. |
+| 3. Uptime alerts | Done: a server check every minute emails down, still down (hourly), back up, and late backups. GitHub Actions is the outside check for a full outage. Emails start once the `ALERT_EMAIL` GitHub secret is set. |
 | 4. Spec update | Done: models, voice, uploads, Clerk, hosting. |
 | 5. Cleanup | Auth container removed. The two old `riselocale-app` branches (`claude/libertino-bootstrap`, `claude/server-inspect`) need deleting by hand on GitHub. |
 | 6. Legal | Owner: file the DBA, then the lawyer review. |

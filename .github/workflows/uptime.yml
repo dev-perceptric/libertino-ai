@@ -1,6 +1,8 @@
 name: Uptime
 
-# Every 5 minutes, checks that libertino.chat and api.libertino.chat answer. Three tries, 20 seconds apart, so a
+# The outside check, for when the whole server is down (the server's own libertino-watch covers the rest).
+# Asks GitHub for every 5 minutes; GitHub often runs scheduled jobs much less often. Checks that libertino.chat and
+# api.libertino.chat answer. Three tries, 20 seconds apart, so a
 # single slow answer does not raise an alarm. A failed run makes GitHub email the repo's watchers. If the
 # ALERT_EMAIL secret is set, an email also goes there through Resend.
 on:
