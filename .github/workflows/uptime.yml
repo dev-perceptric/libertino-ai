@@ -40,7 +40,7 @@ jobs:
         if: failure()
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL || vars.ALERT_EMAIL }}
         run: |
           [ -n "$ALERT_EMAIL" ] || { echo "ALERT_EMAIL is not set; GitHub's own failure email is the alert"; exit 0; }
           body=$(jq -n --arg to "$ALERT_EMAIL" --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \

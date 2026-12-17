@@ -26,7 +26,7 @@ Secrets (Settings → Secrets and variables → Actions):
 | `RESEND_API_KEY` | Resend key with sending access for `libertino.chat` |
 | `OPENROUTER_API_KEY` | Optional backup. Empty means DeepInfra runs alone. When set, also set the variables `FALLBACK_MODEL_FAST` and `FALLBACK_MODEL_SMART` |
 | `BACKUP_S3_ACCESS_KEY`, `BACKUP_S3_SECRET_KEY` | Optional. OVH Object Storage S3 keys for off-server backup copies |
-| `ALERT_EMAIL` | Where alerts go: site down, back up, backup late. Without it the checks run and only log |
+| `ALERT_EMAIL` | Secret or Variable. Where alerts go: site down, back up, backup late. Without it the checks run and only log |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Card payments. Use a restricted key (see Payments). Card payments stay off until both are set |
 | `NOWPAYMENTS_API_KEY`, `NOWPAYMENTS_IPN_SECRET` | Crypto payments. Crypto stays off until both are set |
 
