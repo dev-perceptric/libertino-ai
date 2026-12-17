@@ -21,7 +21,7 @@ describe('models and images', () => {
   it('lists every model once, free ones first', () => {
     expect(MODELS.map((m) => m.id)).toEqual([...MODEL_IDS]);
     expect(new Set(MODEL_IDS).size).toBe(MODEL_IDS.length);
-    expect(MODELS.filter((m) => !m.pro).map((m) => m.id)).toEqual(['fast', 'glm-flash', 'gpt-oss']);
+    expect(MODELS.filter((m) => !m.pro).map((m) => m.id)).toEqual(['open', 'fast', 'glm-flash', 'gpt-oss']);
   });
   it('accepts any listed model and refuses others', () => {
     const one = { messages: [{ role: 'user', content: 'hi' }] };
@@ -46,7 +46,7 @@ describe('models and images', () => {
 
 describe('limits and policy', () => {
   it('matches spec values', () => {
-    expect(PLAN_LIMITS.free).toEqual({ messagesPerDay: 25, maxContextTokens: 8000, maxOutputTokens: 1500, models: ['fast', 'glm-flash', 'gpt-oss'] });
+    expect(PLAN_LIMITS.free).toEqual({ messagesPerDay: 25, maxContextTokens: 8000, maxOutputTokens: 1500, models: ['open', 'fast', 'glm-flash', 'gpt-oss'] });
     expect(PLAN_LIMITS.pro).toEqual({ messagesPerDay: 500, maxContextTokens: 32000, maxOutputTokens: 4000, models: [...MODEL_IDS] });
     expect(SAFETY_POLICY.S4).toBe('block');
     expect(SAFETY_POLICY.S11).toBe('crisis');

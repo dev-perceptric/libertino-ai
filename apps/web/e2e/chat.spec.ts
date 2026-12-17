@@ -239,9 +239,9 @@ test('a model can be picked from the list and is sent with the message', async (
   await billingStatus(page, () => PRO_BILLING);
   const bodies = await captureChat(page);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Model: DeepSeek V4 Flash' }).click();
+  await page.getByRole('button', { name: 'Model: Mistral Small 3.2' }).click();
   const menu = page.getByRole('menu', { name: 'Model' });
-  await expect(menu.getByRole('menuitemradio')).toHaveCount(6);
+  await expect(menu.getByRole('menuitemradio')).toHaveCount(7);
   await menu.getByRole('menuitemradio', { name: /Kimi K3.1 Pro/ }).click();
   await expect(page.getByRole('button', { name: 'Model: Kimi K3.1 Pro' })).toBeVisible();
   await send(page, 'hi');
@@ -310,12 +310,12 @@ test('a free account that picks a Pro model sees the Pro offer and keeps its mod
   await setup(page, [done]);
   await billingStatus(page, () => FREE_BILLING);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Model: DeepSeek V4 Flash' }).click();
+  await page.getByRole('button', { name: 'Model: Mistral Small 3.2' }).click();
   await page.getByRole('menu', { name: 'Model' }).getByRole('menuitemradio', { name: /Kimi K3.1 Pro/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Libertino Pro' });
   await expect(dialog.getByRole('radio', { name: /\$18 a month/ })).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Model: DeepSeek V4 Flash' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Model: Mistral Small 3.2' })).toBeVisible();
 });
 
 test('Pay with card sends the chosen period and opens the payment page', async ({ page }) => {
@@ -432,4 +432,16 @@ test('a Pro account can make a wide picture with the detail model', async ({ pag
   await page.getByRole('button', { name: 'Make picture' }).click();
   await expect(page.getByRole('img', { name: 'a city at night' })).toBeVisible();
   expect(sent).toEqual([{ prompt: 'a city at night', model: 'flux-dev', size: 'wide' }]);
+});
+
+test('new chats start on the model with the fewest refusals', async ({ page }) => {
+  let body: Record<string, unknown> = {};
+  await setup(page, [done]);
+  page.on('request', (r) => {
+    if (r.url().endsWith('/v1/chat') && r.method() === 'POST') body = r.postDataJSON() as Record<string, unknown>;
+  });
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Model: Mistral Small 3.2' })).toBeVisible();
+  await send(page, 'hi');
+  await expect.poll(() => body.model).toBe('open');
 });

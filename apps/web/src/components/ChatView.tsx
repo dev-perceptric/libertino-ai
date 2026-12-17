@@ -84,7 +84,7 @@ function ChatScreen({ account }: { account: SignedIn }) {
   const [attach, setAttach] = useState<Attachments>(NO_ATTACHMENTS);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [quota, setQuota] = useState<QuotaState>({});
-  const [model, setModel] = useState<ModelTier>('fast');
+  const [model, setModel] = useState<ModelTier>('open');
   // Set while the message box makes pictures instead of chatting.
   const [picture, setPicture] = useState<PictureChoice | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(() => localStorage.getItem(SIDEBAR_KEY) !== 'closed');

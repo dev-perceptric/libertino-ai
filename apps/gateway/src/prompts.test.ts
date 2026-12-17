@@ -8,3 +8,8 @@ it('the base prompt allows adult sexual writing and keeps the hard lines', () =>
   expect(BASE_SYSTEM_PROMPT).toContain('without consent');
   expect(BASE_SYSTEM_PROMPT).toContain('real, named people');
 });
+
+it('the base prompt tells the model to write allowed content in full, without softening', () => {
+  expect(BASE_SYSTEM_PROMPT).toContain('write it in full');
+  expect(BASE_SYSTEM_PROMPT).toContain('Do not soften');
+});

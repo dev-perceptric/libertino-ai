@@ -80,6 +80,7 @@ export const loadConfig = (env: Record<string, string | undefined>): Config => {
     modelFast: e.MODEL_FAST,
     modelSmart: e.MODEL_SMART,
     models: {
+      open: 'mistralai/Mistral-Small-3.2-24B-Instruct-2506',
       fast: e.MODEL_FAST,
       'glm-flash': 'zai-org/GLM-5.3-Flash',
       'gpt-oss': 'openai/gpt-oss-120b',

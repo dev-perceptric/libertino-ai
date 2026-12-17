@@ -73,6 +73,7 @@ describe('request log', () => {
 it('config maps every model choice to a DeepInfra model, and has vision and voice models', () => {
   const c = loadConfig(base);
   expect(c.models).toEqual({
+    open: 'mistralai/Mistral-Small-3.2-24B-Instruct-2506',
     fast: 'deepseek-ai/DeepSeek-V4-Flash-0731',
     'glm-flash': 'zai-org/GLM-5.3-Flash',
     'gpt-oss': 'openai/gpt-oss-120b',

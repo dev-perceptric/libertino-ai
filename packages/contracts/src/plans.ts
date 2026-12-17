@@ -10,7 +10,7 @@ export type PlanLimits = {
 };
 
 export const PLAN_LIMITS: Record<Plan, PlanLimits> = {
-  free: { messagesPerDay: 25, maxContextTokens: 8000, maxOutputTokens: 1500, models: ['fast', 'glm-flash', 'gpt-oss'] },
+  free: { messagesPerDay: 25, maxContextTokens: 8000, maxOutputTokens: 1500, models: ['open', 'fast', 'glm-flash', 'gpt-oss'] },
   pro: { messagesPerDay: 500, maxContextTokens: 32000, maxOutputTokens: 4000, models: [...MODEL_IDS] },
 };
 
