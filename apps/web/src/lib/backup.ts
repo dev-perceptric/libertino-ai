@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MAX_MESSAGE_CHARS } from '@libertino/contracts';
+import { IMAGE_MODEL_IDS, IMAGE_SIZE_IDS, MAX_IMAGE_PROMPT_CHARS, MAX_MESSAGE_CHARS } from '@libertino/contracts';
 import { MAX_FILE_CHARS } from './attachments';
 import type { ChatSummary, StoredChat } from './vault';
 
@@ -18,6 +18,14 @@ const StoredMessageSchema = z.object({
   content: z.string().max(MAX_MESSAGE_CHARS),
   images: z.array(z.string().startsWith('data:image/')).optional(),
   files: z.array(z.object({ name: z.string(), text: z.string().max(MAX_FILE_CHARS) })).optional(),
+  made: z
+    .object({
+      url: z.string().startsWith('data:image/'),
+      prompt: z.string().max(MAX_IMAGE_PROMPT_CHARS),
+      model: z.enum(IMAGE_MODEL_IDS),
+      size: z.enum(IMAGE_SIZE_IDS),
+    })
+    .optional(),
 });
 
 const ChatSchema = z.object({

@@ -351,3 +351,85 @@ test('coming back from a payment turns Pro on and hides Get Pro', async ({ page 
   await expect(dialog.getByText('Renews on January 16, 2027.')).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Manage subscription' })).toBeVisible();
 });
+
+// ---- pictures ----
+
+// A 1x1 PNG, enough for the browser to draw.
+const TINY_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+const images = async (page: Page, answer: (body: Record<string, unknown>) => { status: number; body: unknown }) => {
+  const sent: Record<string, unknown>[] = [];
+  await page.route('**/v1/images', async (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    sent.push(body);
+    const out = answer(body);
+    return route.fulfill({ status: out.status, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(out.body) });
+  });
+  return sent;
+};
+
+const describe = async (page: Page, text: string) => {
+  await page.getByRole('button', { name: 'Create image' }).click();
+  await page.getByRole('textbox', { name: 'Picture description' }).fill(text);
+  await page.getByRole('button', { name: 'Make picture' }).click();
+};
+
+test('Create image makes a picture that stays after reload and can be downloaded', async ({ page }) => {
+  await setup(page, [done]);
+  const sent = await images(page, () => ({ status: 200, body: { image: TINY_PNG, remainingToday: 14 } }));
+  await page.goto('/');
+  await describe(page, 'a lighthouse at dusk');
+  await expect(page.getByRole('img', { name: 'a lighthouse at dusk' })).toBeVisible();
+  expect(sent).toEqual([{ prompt: 'a lighthouse at dusk', model: 'flux-schnell', size: 'square' }]);
+  await expect(page.getByRole('link', { name: 'Download picture' })).toHaveAttribute('download', 'libertino-picture.png');
+  await page.reload();
+  await page.getByRole('navigation', { name: 'Chats' }).getByRole('button', { name: 'a lighthouse at dusk', exact: true }).click();
+  await expect(page.getByRole('img', { name: 'a lighthouse at dusk' })).toBeVisible();
+});
+
+test('a blocked picture request shows a clear reason and nothing is drawn', async ({ page }) => {
+  await setup(page, [done]);
+  await images(page, () => ({ status: 422, body: { error: 'blocked', reason: 'policy' } }));
+  await page.goto('/');
+  await describe(page, 'something not allowed');
+  await expect(page.getByText("This picture wasn't made because the request breaks Libertino's content rules.")).toBeVisible();
+  await expect(page.locator('.made-picture img')).toHaveCount(0);
+});
+
+test('out of pictures today: the description goes back to the box and the banner says so', async ({ page }) => {
+  await setup(page, [done]);
+  await images(page, () => ({ status: 429, body: { error: 'quota_exceeded', resetAt: '2026-12-18T00:00:00.000Z' } }));
+  await page.goto('/');
+  await describe(page, 'one more fox');
+  await expect(page.getByText(/You've used today's pictures/)).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Picture description' })).toHaveValue('one more fox');
+});
+
+test('a free account that picks a Pro picture size sees the Pro offer and keeps its size', async ({ page }) => {
+  await setup(page, [done]);
+  await billingStatus(page, () => FREE_BILLING);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Create image' }).click();
+  await page.getByRole('button', { name: 'Picture size: Square' }).click();
+  await page.getByRole('menuitemradio', { name: /Wide/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Libertino Pro' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Picture size: Square' })).toBeVisible();
+});
+
+test('a Pro account can make a wide picture with the detail model', async ({ page }) => {
+  await setup(page, [done]);
+  await billingStatus(page, () => PRO_BILLING);
+  const sent = await images(page, () => ({ status: 200, body: { image: TINY_PNG, remainingToday: 999 } }));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Create image' }).click();
+  await page.getByRole('button', { name: 'Picture model: Flux Fast' }).click();
+  await page.getByRole('menuitemradio', { name: /Flux Detail/ }).click();
+  await page.getByRole('button', { name: 'Picture size: Square' }).click();
+  await page.getByRole('menuitemradio', { name: /Wide/ }).click();
+  await page.getByRole('textbox', { name: 'Picture description' }).fill('a city at night');
+  await page.getByRole('button', { name: 'Make picture' }).click();
+  await expect(page.getByRole('img', { name: 'a city at night' })).toBeVisible();
+  expect(sent).toEqual([{ prompt: 'a city at night', model: 'flux-dev', size: 'wide' }]);
+});

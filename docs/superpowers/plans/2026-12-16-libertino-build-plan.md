@@ -105,6 +105,20 @@ Content rules: the spec and the Rules page ban sexual content on every plan, and
 
 Done when: a Free and a Pro user each make images up to their limit, and a blocked prompt shows a clear reason.
 
+Status on 17 Dec 2026: built and tested; not released yet.
+
+| Part | Status |
+|---|---|
+| Gateway `/v1/images`: prompt check, FLUX on DeepInfra, picture check, own daily and per-minute counters | Done |
+| Plans: Free 15 a day (Flux Fast, three sizes); Pro 1,000 a day (adds Flux Detail, Tall and Wide) | Done |
+| `usage_daily.images` column, counts only | Done |
+| Create image mode in the message box, model and size menus, picture in the chat, download, remake | Done |
+| Pictures saved only in the encrypted chat history and in chat exports | Done |
+| Unit and browser tests | Done |
+| Live check after release | Waiting |
+
+Note: DeepInfra says FLUX-1-schnell will be retired on 31 Jan 2027. Swap Flux Fast to another model before then.
+
 ## Phase 4: Minds (AI personas)
 
 Goal: a library of characters and helpers people can chat with.

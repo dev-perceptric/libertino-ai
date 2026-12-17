@@ -30,6 +30,12 @@ describe('backup file', () => {
     expect(readBackupFile(toBackupFile([withAttachments]))).toEqual([withAttachments]);
   });
 
+  it('keeps pictures Libertino made', () => {
+    const made = { url: 'data:image/png;base64,iVBOR', prompt: 'a red fox', model: 'flux-dev', size: 'wide' } as const;
+    const withPicture: StoredChat = { ...chat('d'), messages: [{ role: 'user', content: 'a red fox' }, { role: 'assistant', content: '', made }] };
+    expect(readBackupFile(toBackupFile([withPicture]))).toEqual([withPicture]);
+  });
+
   it('rejects a file that is not a Libertino export', () => {
     expect(() => readBackupFile('{"hello":"world"}')).toThrow(BAD_FILE);
     expect(() => readBackupFile('not json')).toThrow(BAD_FILE);

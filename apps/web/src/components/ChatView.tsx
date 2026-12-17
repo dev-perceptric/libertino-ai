@@ -12,11 +12,15 @@ import {
   fromStored,
   requestMessages,
   retryPoint,
+  discard,
   settle,
   startTurn,
   toStored,
+  type Outcome,
+  type PictureChoice,
   type UiMessage,
 } from '@/lib/chatSession';
+import { createPicture, settlePicture } from '@/lib/pictures';
 import { useBilling } from '@/hooks/useBilling';
 import { useAccount } from '@/lib/account';
 import { openVault, type ChatSummary, type Vault } from '@/lib/vault';
@@ -36,6 +40,7 @@ const NEAR_BOTTOM_PX = 120;
 const DATE_CHARS = 10;
 const SIDEBAR_KEY = 'libertino.sidebar';
 const SAVE_FAILED = "This chat couldn't be saved on this device.";
+const ERROR_COPY_PICTURE = "The picture couldn't be made. Try again.";
 
 const clipTitle = (text: string) => (text.length > TITLE_MAX ? `${text.slice(0, TITLE_MAX - 1)}…` : text);
 const titleFor = (m: StoredMessage | undefined) =>
@@ -80,6 +85,8 @@ function ChatScreen({ account }: { account: SignedIn }) {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [quota, setQuota] = useState<QuotaState>({});
   const [model, setModel] = useState<ModelTier>('fast');
+  // Set while the message box makes pictures instead of chatting.
+  const [picture, setPicture] = useState<PictureChoice | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(() => localStorage.getItem(SIDEBAR_KEY) !== 'closed');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [proOpen, setProOpen] = useState(false);
@@ -161,16 +168,12 @@ function ChatScreen({ account }: { account: SignedIn }) {
     setDrawerOpen(false);
   };
 
-  const send = async (text: string, base: UiMessage[] = messages, sent: Attachments = attach) => {
-    if (!vault || busy) return;
-    const gen = generation.current;
+  // Puts the person's message and an empty reply on screen; returns what the rest of the turn needs.
+  const begin = (text: string, base: UiMessage[], sent: Attachments, reply: UiMessage) => {
     setBusy(true);
     setNotice(null);
     setDraft('');
-    setAttach(NO_ATTACHMENTS);
     stickToBottom.current = true;
-    const id = chatId ?? crypto.randomUUID();
-    const started = chatId ? createdAt : Date.now();
     const user: UiMessage = {
       id: crypto.randomUUID(),
       role: 'user',
@@ -179,47 +182,37 @@ function ChatScreen({ account }: { account: SignedIn }) {
       ...(sent.images.length ? { images: sent.images } : {}),
       ...(sent.files.length ? { files: sent.files } : {}),
     };
-    let turn = startTurn();
-    const onEvent = (e: SseEvent) => {
-      turn = applyEvent(turn, e);
-      if (gen === generation.current) setMessages([...base, user, turn.reply]);
-    };
-    setMessages([...base, user, turn.reply]);
-
+    setMessages([...base, user, reply]);
     const abort = new AbortController();
     controller.current = abort;
-    let dropped = false;
-    try {
-      // Clerk tokens are short-lived, so get a fresh one for every message.
-      const token = await account.getToken();
-      if (!token) throw new Error('signed out');
-      await streamChat({ messages: requestMessages(toStored(base), text, sent), model }, token, onEvent, abort.signal, account.signOut);
-      dropped = !turn.finished && !turn.failure;
-    } catch {
-      dropped = true;
-    }
+    return { gen: generation.current, id: chatId ?? crypto.randomUUID(), started: chatId ? createdAt : Date.now(), user, abort };
+  };
 
+  type Begun = ReturnType<typeof begin>;
+
+  // Shows the outcome, puts the draft back if nothing came of it, and saves the chat.
+  // `sent` is null for a picture turn: the attachments never left the box.
+  const finish = async (out: Outcome, turn: Begun, base: UiMessage[], text: string, sent: Attachments | null) => {
+    if (!vault) return;
     try {
-      const out = settle(turn, { dropped, stopped: abort.signal.aborted });
-      if (turn.remainingToday !== undefined) setQuota({ remainingToday: turn.remainingToday });
       if (out.limited) {
         const limited = out.limited;
         setQuota((q) => ({ ...q, limited }));
       }
-      if (gen !== generation.current) return;
-      const shown = out.show ? [...base, { ...user, local: !out.save }, out.reply] : base;
+      if (turn.gen !== generation.current) return;
+      const shown = out.show ? [...base, { ...turn.user, local: !out.save }, out.reply] : base;
       setMessages(shown);
       if (out.restoreDraft) {
         setDraft(text);
-        setAttach(sent);
+        if (sent) setAttach(sent);
       }
       if (out.notice) setNotice({ text: out.notice, tone: 'error' });
       if (out.save) {
         const stored = toStored(shown);
-        const title = chats.find((c) => c.id === id)?.title ?? titleFor(stored[0]);
-        await vault.saveChat({ id, title, createdAt: started, updatedAt: Date.now(), messages: stored });
-        setChatId(id);
-        setCreatedAt(started);
+        const title = chats.find((c) => c.id === turn.id)?.title ?? titleFor(stored[0]);
+        await vault.saveChat({ id: turn.id, title, createdAt: turn.started, updatedAt: Date.now(), messages: stored });
+        setChatId(turn.id);
+        setCreatedAt(turn.started);
         await refreshList(vault);
       }
     } catch {
@@ -230,15 +223,64 @@ function ChatScreen({ account }: { account: SignedIn }) {
     }
   };
 
-  const regenerate = (index: number) => {
-    const point = retryPoint(messages, index);
-    if (point) void send(point.text, point.before, point.attach);
+  const send = async (text: string, base: UiMessage[] = messages, sent: Attachments = attach) => {
+    if (!vault || busy) return;
+    setAttach(NO_ATTACHMENTS);
+    let turn = startTurn();
+    const begun = begin(text, base, sent, turn.reply);
+    const onEvent = (e: SseEvent) => {
+      turn = applyEvent(turn, e);
+      if (begun.gen === generation.current) setMessages([...base, begun.user, turn.reply]);
+    };
+
+    let dropped = false;
+    try {
+      // Clerk tokens are short-lived, so get a fresh one for every message.
+      const token = await account.getToken();
+      if (!token) throw new Error('signed out');
+      await streamChat({ messages: requestMessages(toStored(base), text, sent), model }, token, onEvent, begun.abort.signal, account.signOut);
+      dropped = !turn.finished && !turn.failure;
+    } catch {
+      dropped = true;
+    }
+    const out = settle(turn, { dropped, stopped: begun.abort.signal.aborted });
+    if (turn.remainingToday !== undefined) setQuota({ remainingToday: turn.remainingToday });
+    await finish(out, begun, base, text, sent);
   };
 
-  // An edit changes the words; any pictures or files on that message go with it again.
+  // A picture turn: the description goes out alone, and attachments wait in the box for the next message.
+  const makePicture = async (text: string, choice: PictureChoice, base: UiMessage[] = messages) => {
+    if (!vault || busy) return;
+    const reply: UiMessage = { id: crypto.randomUUID(), role: 'assistant', content: '', status: 'streaming', kind: 'picture' };
+    const begun = begin(text, base, NO_ATTACHMENTS, reply);
+    const job = { prompt: text, ...choice };
+    let out: Outcome;
+    try {
+      const token = await account.getToken();
+      if (!token) throw new Error('signed out');
+      out = settlePicture(reply, await createPicture(job, token, account.signOut, begun.abort.signal), job);
+    } catch {
+      out = discard(reply, begun.abort.signal.aborted ? null : ERROR_COPY_PICTURE);
+    }
+    await finish(out, begun, base, text, null);
+  };
+
+  const submit = (text: string) => void (picture ? makePicture(text, picture) : send(text));
+
+  const regenerate = (index: number) => {
+    const point = retryPoint(messages, index);
+    if (!point) return;
+    if (point.picture) void makePicture(point.text, point.picture, point.before);
+    else void send(point.text, point.before, point.attach);
+  };
+
+  // An edit changes the words; any pictures or files on that message go with it again,
+  // and a description that made a picture makes a new one.
   const editMessage = (index: number, text: string) => {
     const old = messages[index];
-    void send(text, editPoint(messages, index), { images: old?.images ?? [], files: old?.files ?? [] });
+    const made = messages[index + 1]?.made;
+    if (made) void makePicture(text, { model: made.model, size: made.size }, editPoint(messages, index));
+    else void send(text, editPoint(messages, index), { images: old?.images ?? [], files: old?.files ?? [] });
   };
 
   const voiceToText = async (audio: Blob): Promise<string> => {
@@ -362,12 +404,14 @@ function ChatScreen({ account }: { account: SignedIn }) {
               attach={attach}
               onAttach={setAttach}
               onTranscribe={voiceToText}
-              onSend={(text) => void send(text)}
+              onSend={submit}
               onStop={stop}
               model={model}
               onModel={setModel}
               isPro={isPro}
               onPro={() => setProOpen(true)}
+              picture={picture}
+              onPicture={setPicture}
             />
             {isEmpty ? <Starters onPick={setDraft} /> : null}
             <p className="composer-foot">Libertino can be wrong. Your chats stay on this device.</p>

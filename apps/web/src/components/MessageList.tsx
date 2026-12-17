@@ -1,6 +1,8 @@
 'use client';
-import { Check, Copy, FileText, Pencil, RefreshCw, Trash2 } from 'lucide-react';
+import { IMAGE_MODELS, IMAGE_SIZES } from '@libertino/contracts';
+import { Check, Copy, Download, FileText, Pencil, RefreshCw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import type { MadePicture } from '@/lib/attachments';
 import type { UiMessage } from '@/lib/chatSession';
 import { useCopy } from '@/hooks/useCopy';
 import { AbortNotice } from './AbortNotice';
@@ -40,6 +42,28 @@ function SentAttachments({ m }: { m: UiMessage }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+const EXTENSION: Record<string, string> = { 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+const fileNameFor = (url: string) => `libertino-picture.${EXTENSION[url.slice('data:'.length, url.indexOf(';'))] ?? 'png'}`;
+
+function PictureFrame({ made }: { made: MadePicture }) {
+  const { width, height } = IMAGE_SIZES[made.size];
+  return (
+    <figure className="made-picture" style={{ aspectRatio: `${width} / ${height}` }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a local data URL, nothing to optimize */}
+      <img src={made.url} alt={made.prompt} width={width} height={height} />
+      <figcaption className="made-picture-caption">Made with {IMAGE_MODELS[made.model].label}</figcaption>
+    </figure>
+  );
+}
+
+function PictureWaiting() {
+  return (
+    <div className="made-picture made-picture-waiting" role="status">
+      <span className="typing">Making your picture…</span>
+    </div>
   );
 }
 
@@ -93,18 +117,27 @@ function UserMessage({ m, index, busy, onEdit }: { m: UiMessage; index: number }
 function AssistantMessage({ m, index, isLast, busy, onRegenerate, onDelete }: { m: UiMessage; index: number; isLast: boolean } & Omit<Actions, 'onEdit'>) {
   const settled = m.status !== 'streaming';
   const removed = m.status === 'removed';
+  const picture = m.kind === 'picture';
+  const waiting = m.status === 'streaming' && !m.content;
   return (
     <div className="msg-assistant">
       {m.crisis ? <CrisisCard lines={m.crisis} /> : null}
-      {removed && m.abortReason ? <AbortNotice reason={m.abortReason} /> : null}
+      {removed && m.abortReason ? <AbortNotice reason={m.abortReason} picture={picture} /> : null}
       {!removed && m.content ? <Reply text={m.content} /> : null}
-      {m.status === 'streaming' && !m.content ? <p className="typing">Thinking…</p> : null}
+      {m.made ? <PictureFrame made={m.made} /> : null}
+      {waiting && picture ? <PictureWaiting /> : null}
+      {waiting && !picture ? <p className="typing">Thinking…</p> : null}
       {m.status === 'cut_off' ? <p className="msg-tag">Reply cut off.</p> : null}
       {settled && !m.local ? (
         <div className="msg-actions">
           {m.content && !removed ? <CopyButton text={m.content} label="Copy reply" /> : null}
+          {m.made ? (
+            <a className="icon-btn" href={m.made.url} download={fileNameFor(m.made.url)} aria-label="Download picture">
+              <Download size={17} aria-hidden />
+            </a>
+          ) : null}
           {isLast ? (
-            <button type="button" className="icon-btn" aria-label="Regenerate reply" disabled={busy} onClick={() => onRegenerate(index)}>
+            <button type="button" className="icon-btn" aria-label={picture ? 'Make another picture' : 'Regenerate reply'} disabled={busy} onClick={() => onRegenerate(index)}>
               <RefreshCw size={17} aria-hidden />
             </button>
           ) : null}

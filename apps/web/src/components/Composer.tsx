@@ -1,11 +1,13 @@
 'use client';
-import { MAX_IMAGES_PER_MESSAGE, MAX_MESSAGE_CHARS, MODELS, type ModelTier } from '@libertino/contracts';
-import { ArrowUp, Check, ChevronDown, FileText, LoaderCircle, Mic, Paperclip, Square, X } from 'lucide-react';
+import { MAX_IMAGE_PROMPT_CHARS, MAX_IMAGES_PER_MESSAGE, MAX_MESSAGE_CHARS, MODELS, type ModelTier } from '@libertino/contracts';
+import { ArrowUp, Check, ChevronDown, FileText, ImageIcon, LoaderCircle, Mic, Paperclip, Square, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ChangeEvent, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { usePopover } from '@/hooks/usePopover';
 import { ACCEPT, type Attachments, hasAttachments, MAX_FILES_PER_MESSAGE, withFiles } from '@/lib/attachments';
 import { readAttachment } from '@/lib/readAttachment';
+import type { PictureChoice } from '@/lib/chatSession';
 import { canRecord, startRecording, type Recording } from '@/lib/voiceRecorder';
+import { PictureControls } from './PictureControls';
 
 const MAX_CHARS = 32_000;
 const SECOND_MS = 1000;
@@ -15,6 +17,7 @@ const TICK_MS = 250;
 const TOO_MANY_PICTURES = `You can add up to ${MAX_IMAGES_PER_MESSAGE} pictures to one message.`;
 const TOO_MANY_FILES = `You can add up to ${MAX_FILES_PER_MESSAGE} files to one message.`;
 const TOO_LONG = 'That is more text than one message can hold. Remove a file or shorten it.';
+const PROMPT_TOO_LONG = `A picture description can be up to ${MAX_IMAGE_PROMPT_CHARS.toLocaleString('en-US')} characters.`;
 
 type Props = {
   ready: boolean;
@@ -31,7 +34,12 @@ type Props = {
   isPro: boolean;
   // Opens the Pro dialog, for a free account that picks a Pro model.
   onPro: () => void;
+  // Set while the box makes pictures instead of chatting.
+  picture: PictureChoice | null;
+  onPicture: (choice: PictureChoice | null) => void;
 };
+
+const FIRST_PICTURE: PictureChoice = { model: 'flux-schnell', size: 'square' };
 
 const FREE_MODELS = MODELS.filter((m) => !m.pro);
 const PRO_MODELS = MODELS.filter((m) => m.pro);
@@ -214,7 +222,7 @@ function VoiceControls({ voice, elapsed, micReady, ready, onStart, onFinish, onC
   );
 }
 
-export function Composer({ ready, busy, draft, onDraft, attach, onAttach, onTranscribe, onSend, onStop, model, onModel, isPro, onPro }: Props) {
+export function Composer({ ready, busy, draft, onDraft, attach, onAttach, onTranscribe, onSend, onStop, model, onModel, isPro, onPro, picture, onPicture }: Props) {
   const [composing, setComposing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
@@ -225,8 +233,8 @@ export function Composer({ ready, busy, draft, onDraft, attach, onAttach, onTran
   const appendText = (text: string) => onDraft(draft.trim() ? `${draft.trimEnd()} ${text}` : text);
   const { voice, elapsed, start, finish, cancel } = useVoice(appendText, setProblem, onTranscribe);
 
-  const tooLong = withFiles(draft.trim(), attach.files).length > MAX_MESSAGE_CHARS;
-  const hasContent = draft.trim().length > 0 || hasAttachments(attach);
+  const tooLong = picture ? draft.trim().length > MAX_IMAGE_PROMPT_CHARS : withFiles(draft.trim(), attach.files).length > MAX_MESSAGE_CHARS;
+  const hasContent = draft.trim().length > 0 || (!picture && hasAttachments(attach));
   const canSend = ready && !busy && !reading && voice.state === 'idle' && hasContent && !tooLong;
 
   const submit = (e?: FormEvent) => {
@@ -294,12 +302,13 @@ export function Composer({ ready, busy, draft, onDraft, attach, onAttach, onTran
   };
 
   const recordingNow = voice.state === 'recording';
+  const idlePlaceholder = picture ? 'Describe the picture you want…' : 'Ask anything privately…';
   return (
-    <form className="composer" onSubmit={submit}>
-      <AttachmentTray attach={attach} onAttach={onAttach} />
+    <form className="composer" onSubmit={submit} data-mode={picture ? 'picture' : 'chat'}>
+      {picture ? null : <AttachmentTray attach={attach} onAttach={onAttach} />}
       <textarea
-        aria-label="Message"
-        placeholder={recordingNow ? 'Listening…' : 'Ask anything privately…'}
+        aria-label={picture ? 'Picture description' : 'Message'}
+        placeholder={recordingNow ? 'Listening…' : idlePlaceholder}
         rows={2}
         value={draft}
         maxLength={MAX_CHARS}
@@ -312,23 +321,41 @@ export function Composer({ ready, busy, draft, onDraft, attach, onAttach, onTran
       />
       {problem || tooLong ? (
         <p className="composer-problem" role="alert">
-          {problem ?? TOO_LONG}
+          {problem ?? (picture ? PROMPT_TOO_LONG : TOO_LONG)}
         </p>
       ) : null}
       <div className="composer-bar">
         <div className="composer-tools">
           <input ref={picker} type="file" multiple accept={ACCEPT} hidden onChange={onPick} data-testid="attach-input" />
+          {picture ? null : (
+            <button
+              type="button"
+              className="tool-btn"
+              aria-label="Attach pictures or files"
+              title="Attach pictures or files"
+              disabled={!ready || reading}
+              onClick={() => picker.current?.click()}
+            >
+              {reading ? <LoaderCircle size={18} className="spin" aria-hidden /> : <Paperclip size={18} aria-hidden />}
+            </button>
+          )}
           <button
             type="button"
-            className="tool-btn"
-            aria-label="Attach pictures or files"
-            title="Attach pictures or files"
-            disabled={!ready || reading}
-            onClick={() => picker.current?.click()}
+            className="tool-btn picture-toggle"
+            aria-pressed={picture !== null}
+            aria-label="Create image"
+            title={picture ? 'Back to chat' : 'Create image'}
+            disabled={!ready || busy}
+            onClick={() => onPicture(picture ? null : FIRST_PICTURE)}
           >
-            {reading ? <LoaderCircle size={18} className="spin" aria-hidden /> : <Paperclip size={18} aria-hidden />}
+            <ImageIcon size={18} aria-hidden />
+            {picture ? <span className="picture-toggle-label">Create image</span> : null}
           </button>
-          <ModelPicker model={model} onModel={onModel} isPro={isPro} onPro={onPro} />
+          {picture ? (
+            <PictureControls choice={picture} onChoice={onPicture} isPro={isPro} onPro={onPro} />
+          ) : (
+            <ModelPicker model={model} onModel={onModel} isPro={isPro} onPro={onPro} />
+          )}
         </div>
         <div className="composer-tools">
           <VoiceControls voice={voice} elapsed={elapsed} micReady={micReady} ready={ready} onStart={start} onFinish={finish} onCancel={cancel} />
@@ -338,7 +365,7 @@ export function Composer({ ready, busy, draft, onDraft, attach, onAttach, onTran
               <Square size={16} fill="currentColor" aria-hidden />
             </button>
           ) : (
-            <button key="send" type="submit" className="send-btn" aria-label="Send" disabled={!canSend}>
+            <button key="send" type="submit" className="send-btn" aria-label={picture ? 'Make picture' : 'Send'} disabled={!canSend}>
               <ArrowUp size={20} strokeWidth={2.2} aria-hidden />
             </button>
           )}

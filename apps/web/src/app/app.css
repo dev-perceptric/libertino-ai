@@ -122,6 +122,18 @@
 .msg-actions .icon-btn { width: 34px; height: 34px; border-radius: 9px; color: inherit; }
 .msg-tag { font-family: var(--lb-mono); font-size: 12px; color: var(--lb-ink-muted); margin: 0; }
 .typing { color: var(--lb-ink-muted); margin: 0; }
+.made-picture {
+  position: relative; margin: 0; width: min(100%, 480px); max-height: 640px; border-radius: var(--lb-radius-lg);
+  overflow: hidden; background: var(--lb-paper-sunk); border: 1px solid var(--lb-line-soft);
+}
+.made-picture img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.made-picture-caption {
+  position: absolute; left: 10px; bottom: 10px; padding: 3px 8px; border-radius: var(--lb-radius-pill);
+  background: rgba(48, 34, 28, 0.72); color: var(--lb-on-accent); font-family: var(--lb-mono); font-size: 11px;
+}
+.made-picture-waiting { aspect-ratio: 1 / 1; width: min(100%, 360px); display: grid; place-items: center; animation: picture-wait 1.6s ease-in-out infinite; }
+@keyframes picture-wait { 50% { background: var(--lb-bubble); } }
+@media (prefers-reduced-motion: reduce) { .made-picture-waiting { animation: none; } }
 .reply { font-size: 16px; line-height: 1.7; overflow-wrap: anywhere; }
 .reply > :first-child { margin-top: 0; }
 .reply > :last-child { margin-bottom: 0; }
@@ -174,6 +186,7 @@
 .model-pill {
   display: flex; align-items: center; gap: 6px; border: 1px solid var(--lb-line); background: transparent;
   border-radius: var(--lb-radius-pill); padding: 7px 10px 7px 12px; font-family: var(--lb-mono); font-size: 12px; font-weight: 500; color: var(--lb-ink);
+  white-space: nowrap;
 }
 .model-pill:hover { border-color: var(--lb-line-strong); background: var(--lb-hover); }
 .model-menu { left: 0; bottom: calc(100% + 8px); width: 290px; max-height: min(460px, 70vh); overflow-y: auto; }
@@ -200,6 +213,15 @@
 .tool-btn:hover:not(:disabled) { background: var(--lb-bubble); color: var(--lb-ink); }
 .tool-btn:disabled { color: var(--lb-ink-muted); cursor: default; }
 .tool-btn:focus-visible, .send-btn:focus-visible, .model-pill:focus-visible, .attach-remove:focus-visible { outline: 2px solid var(--lb-bleu); outline-offset: 2px; }
+.picture-toggle { width: auto; min-width: 38px; padding: 0 10px; display: flex; align-items: center; gap: 6px; }
+.picture-toggle[aria-pressed="true"] { background: var(--lb-pink-soft); color: var(--lb-ink); box-shadow: inset 0 0 0 1px var(--lb-pink); }
+.picture-toggle[aria-pressed="true"]:hover:not(:disabled) { background: var(--lb-pink-soft); }
+.picture-toggle-label { font-size: 14px; font-weight: 550; white-space: nowrap; }
+@media (max-width: 760px) {
+  .picture-toggle-label { display: none; }
+  .composer[data-mode="picture"] .model-pill { padding: 7px 6px 7px 8px; gap: 2px; }
+}
+.composer[data-mode="picture"] { border-color: var(--lb-pink); }
 .rec-stop { background: var(--lb-ink); color: var(--lb-paper); }
 .rec-stop:hover:not(:disabled) { background: #4A372E; }
 .rec-time { display: flex; align-items: center; gap: 8px; font-family: var(--lb-mono); font-size: 13px; font-variant-numeric: tabular-nums; color: var(--lb-ink); padding: 0 4px; }

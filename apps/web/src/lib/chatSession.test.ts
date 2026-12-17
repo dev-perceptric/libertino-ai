@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ChatMessage, HotlineLine, SseEvent } from '@libertino/contracts';
 import { MAX_IMAGES_PER_REQUEST } from '@libertino/contracts';
-import { applyEvent, deleteExchange, editPoint, fromStored, MAX_SENT_MESSAGES, requestMessages, retryPoint, settle, startTurn, toStored, type Turn, type UiMessage } from './chatSession';
+import { applyEvent, deleteExchange, editPoint, fromStored, MAX_SENT_MESSAGES, PICTURE_NOTE, requestMessages, retryPoint, settle, startTurn, toStored, type Turn, type UiMessage } from './chatSession';
 
 const LONG_HISTORY = 300;
 const LEFT = 3;
@@ -146,5 +146,32 @@ describe('pictures and files', () => {
   it('regenerating resends the prompt with its pictures and files', () => {
     const thread = [msg({ content: 'q', images: [IMG], files: [notes] }), msg({ role: 'assistant', content: 'a' })];
     expect(retryPoint(thread, 1)).toEqual({ before: [], text: 'q', attach: { images: [IMG], files: [notes] } });
+  });
+});
+
+describe('picture turns', () => {
+  const made = { url: 'data:image/png;base64,iVBOR', prompt: 'a red fox', model: 'flux-schnell', size: 'square' } as const;
+  const prompt: UiMessage = { id: 'u', role: 'user', content: 'a red fox', status: 'done' };
+  const picture: UiMessage = { id: 'p', role: 'assistant', content: '', status: 'done', kind: 'picture', made };
+
+  it('a made picture is saved even with no words, and comes back as a picture turn', () => {
+    const stored = toStored([prompt, picture]);
+    expect(stored).toEqual([{ role: 'user', content: 'a red fox' }, { role: 'assistant', content: '', made }]);
+    expect(fromStored(stored)[1]).toMatchObject({ kind: 'picture', made, status: 'done' });
+  });
+
+  it('the AI reads a short note in place of the picture', () => {
+    const sent = requestMessages(toStored([prompt, picture]), 'make it blue');
+    expect(sent[1]).toEqual({ role: 'assistant', content: PICTURE_NOTE });
+    expect(sent[1]).not.toHaveProperty('images');
+  });
+
+  it('regenerating a picture asks for the same picture again', () => {
+    expect(retryPoint([prompt, picture], 1)).toEqual({
+      before: [],
+      text: 'a red fox',
+      attach: { images: [], files: [] },
+      picture: { model: 'flux-schnell', size: 'square' },
+    });
   });
 });

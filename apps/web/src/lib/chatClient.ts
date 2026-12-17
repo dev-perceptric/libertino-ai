@@ -2,7 +2,7 @@ import { createSseParser, type ChatRequest, type ErrorCode, type SseEvent, type 
 
 const KNOWN_CODES: ErrorCode[] = ['unauthorized', 'invalid_request', 'plan_required', 'quota_exceeded', 'rate_limited', 'safety_unavailable', 'provider_failed'];
 
-const readError = async (res: Response): Promise<{ code: ErrorCode; resetAt?: string }> => {
+export const readError = async (res: Response): Promise<{ code: ErrorCode; resetAt?: string }> => {
   try {
     const body = (await res.json()) as { error?: string; resetAt?: string };
     const code = KNOWN_CODES.find((c) => c === body.error) ?? 'provider_failed';
@@ -20,7 +20,7 @@ const untilAborted = (signal: AbortSignal): Promise<never> =>
     else signal.addEventListener('abort', fail, { once: true });
   });
 
-const toLogin = async (signOut: () => Promise<void>): Promise<void> => {
+export const toLogin = async (signOut: () => Promise<void>): Promise<void> => {
   await signOut();
   // A full page load drops all in-memory chat state after sign-out, on purpose.
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination

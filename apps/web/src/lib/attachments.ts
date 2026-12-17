@@ -1,11 +1,13 @@
-import type { ChatMessage } from '@libertino/contracts';
+import type { ChatMessage, ImageModelId, ImageSizeId } from '@libertino/contracts';
 
 // What a person can add to a message besides words. Pictures go to the AI as pictures;
 // files are read in the browser and sent as text, so nothing is stored on a server.
 
 export type AttachedFile = { name: string; text: string };
 export type Attachments = { images: string[]; files: AttachedFile[] };
-export type StoredMessage = ChatMessage & { files?: AttachedFile[] };
+// A picture Libertino made, kept only in the encrypted chat history on this device.
+export type MadePicture = { url: string; prompt: string; model: ImageModelId; size: ImageSizeId };
+export type StoredMessage = ChatMessage & { files?: AttachedFile[]; made?: MadePicture };
 
 export const NO_ATTACHMENTS: Attachments = { images: [], files: [] };
 export const MAX_FILE_CHARS = 100_000;
