@@ -53,7 +53,10 @@ a:hover { color: var(--lb-ink-soft); }
 ::selection { background: var(--lb-pink-soft); }
 button { font: inherit; cursor: pointer; }
 
-.lb-wordmark { font-weight: 700; font-size: 23px; letter-spacing: -0.045em; text-decoration: none; }
+.lb-logo { display: inline-flex; align-items: center; gap: 8px; color: var(--lb-ink); }
+.lb-logo-mark { flex: none; }
+.lb-wordmark { font-weight: 650; font-size: 23px; line-height: 1; letter-spacing: -0.045em; }
+.lb-home { display: inline-flex; text-decoration: none; }
 
 /* Age gate */
 .overlay { position: fixed; inset: 0; background: rgba(48, 34, 28, 0.38); backdrop-filter: blur(3px); display: grid; place-items: center; padding: 20px; z-index: 10; }
@@ -95,12 +98,13 @@ button { font: inherit; cursor: pointer; }
 /* Sign-in */
 .auth { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--lb-paper); }
 .auth-brand {
-  position: relative; overflow: hidden; background: var(--lb-orange); color: var(--lb-ink);
-  display: flex; align-items: flex-end; padding: 40px;
-  background-image: radial-gradient(rgba(48, 34, 28, 0.2) 1px, transparent 1px); background-size: 22px 22px;
+  position: relative; overflow: hidden; background: var(--lb-ink); color: var(--lb-on-accent);
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 40px;
+  background-image: radial-gradient(rgba(253, 251, 247, 0.12) 1px, transparent 1px); background-size: 22px 22px;
 }
+.auth-brand-spark { margin: -6px 0 0 -6px; }
 .auth-brand-mark {
-  font-weight: 700; font-size: clamp(64px, 9vw, 152px); line-height: 0.85; letter-spacing: -0.06em;
+  font-weight: 650; font-size: clamp(64px, 9vw, 152px); line-height: 0.85; letter-spacing: -0.06em;
   margin-left: -0.04em; margin-bottom: -0.12em;
 }
 .auth-side { display: flex; flex-direction: column; min-width: 0; }

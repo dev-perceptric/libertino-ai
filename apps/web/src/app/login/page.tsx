@@ -3,6 +3,7 @@ import { SignIn } from '@clerk/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { Logo, SparkMark } from '@/components/Logo';
 import { FAKE_AUTH, useAccount } from '@/lib/account';
 
 const CHAT_PATH = '/chat/agent';
@@ -52,11 +53,12 @@ export default function LoginPage() {
   return (
     <div className="auth">
       <aside className="auth-brand" aria-hidden>
-        <span className="auth-brand-mark">Libertino</span>
+        <SparkMark className="auth-brand-spark" size={96} />
+        <span className="auth-brand-mark">libertino</span>
       </aside>
       <div className="auth-side">
         <header className="auth-top">
-          <Link href="/" className="lb-wordmark">Libertino</Link>
+          <Link href="/" className="lb-home"><Logo /></Link>
         </header>
         <main className="auth-main">
           <h1 className="auth-title">Sign in</h1>

@@ -23,6 +23,7 @@
 }
 .side-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px 14px 10px; }
 .side-head .lb-wordmark { font-size: 24px; }
+.side-head .lb-logo-mark { width: 30px; height: 30px; }
 .side-row {
   display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: transparent;
   padding: 10px; border-radius: 8px; color: var(--lb-ink); font-size: 15px; text-align: left;

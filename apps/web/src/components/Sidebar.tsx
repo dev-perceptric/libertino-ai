@@ -5,6 +5,7 @@ import { groupChats } from '@/lib/chatGroups';
 import type { ChatSummary } from '@/lib/vault';
 import { AccountMenu, type AccountActions } from './AccountMenu';
 import { ChatRow } from './ChatRow';
+import { Logo } from './Logo';
 
 type Props = {
   chats: ChatSummary[];
@@ -25,7 +26,7 @@ export function Sidebar({ chats, now, activeId, onNew, onOpen, onRename, onDelet
   return (
     <aside className="sidebar" aria-label="Sidebar">
       <div className="side-head">
-        <span className="lb-wordmark">Libertino</span>
+        <Logo />
         <button type="button" className="icon-btn" aria-label="Hide sidebar" onClick={onHide}>
           <PanelLeft size={20} aria-hidden />
         </button>
