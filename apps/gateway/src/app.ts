@@ -7,6 +7,7 @@ import type { Logger } from './logger.js';
 import { requireAuth, type Authenticator } from './auth.js';
 import type { BillingStore, PlanStore, UsageStore, SafetyStore } from './db.js';
 import type { QuotaGate } from './quota.js';
+import { createImagesRoute, type ImageGenerator } from './images.js';
 import type { Guard } from './guard.js';
 import type { ModelRouter } from './router.js';
 import { createChatRoute } from './chat.js';
@@ -23,6 +24,7 @@ import {
 // Up to 8 photos of about 3 MB each, plus the words.
 const CHAT_BODY_LIMIT = 30 * 1024 * 1024;
 const WEBHOOK_BODY_LIMIT = 1024 * 1024;
+const IMAGES_BODY_LIMIT = 16 * 1024;
 
 export type AppDeps = {
   config: Config;
@@ -33,6 +35,9 @@ export type AppDeps = {
   usage: UsageStore;
   safety: SafetyStore;
   quota: QuotaGate;
+  // Pictures have their own daily and per-minute counters.
+  imageQuota: QuotaGate;
+  images: ImageGenerator;
   guard: Guard;
   router: ModelRouter;
   transcriber: Transcriber;
@@ -80,6 +85,7 @@ export const createApp = (deps: AppDeps): Hono => {
   app.post('/v1/billing/checkout', createCheckoutRoute(deps));
   app.post('/v1/billing/crypto', createCryptoRoute(deps));
   app.post('/v1/billing/portal', createPortalRoute(deps));
+  app.post('/v1/images', bodyLimit({ maxSize: IMAGES_BODY_LIMIT, onError: (c) => c.json({ error: 'invalid_request' }, 413) }), createImagesRoute(deps));
   app.post('/v1/transcribe', bodyLimit({ maxSize: MAX_AUDIO_BYTES, onError: (c) => c.json({ error: 'invalid_request' }, 413) }), createTranscribeRoute(deps));
 
   return app;

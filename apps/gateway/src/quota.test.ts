@@ -1,5 +1,5 @@
 import { beforeEach, afterAll, it, expect } from 'vitest';
-import { createQuotaGate, createVoiceLimiter, type QuotaResult } from './quota.js';
+import { createImageQuota, createQuotaGate, createVoiceLimiter, type QuotaResult } from './quota.js';
 import { connectTestRedis } from '../test/valkey.js';
 
 const redis = connectTestRedis();
@@ -53,4 +53,22 @@ it('voice notes: 10 per minute per person, then refused until the next minute', 
   expect(await v.take('u')).toBe(false);
   expect(await v.take('someone-else')).toBe(true);
   expect(await createVoiceLimiter(redis, () => new Date('2026-12-16T10:01:05Z')).take('u')).toBe(true);
+});
+
+it('images: own counters, 15 a day on Free and 1,000 on Pro, separate from messages', async () => {
+  await redis.set('i:d:u:2026-12-16', '14');
+  const images = createImageQuota(redis, fixed);
+  expect(await images.consume('u', 'free')).toEqual({ ok: true, remainingToday: 0 });
+  expect(await images.consume('u', 'free')).toEqual({ ok: false, code: 'quota_exceeded', resetAt: '2026-12-17T00:00:00.000Z' });
+  expect(await redis.get('q:d:u:2026-12-16')).toBeNull();
+  expect(await createQuotaGate(redis, fixed).remaining('u', 'free')).toBe(25);
+  expect(await images.remaining('p', 'pro')).toBe(1000);
+  await images.release('u');
+  expect(await images.remaining('u', 'free')).toBe(1);
+});
+
+it('images: 6 a minute, then rate_limited', async () => {
+  const images = createImageQuota(redis, fixed);
+  for (let i = 0; i < 6; i++) expect((await images.consume('p', 'pro')).ok).toBe(true);
+  expect(await images.consume('p', 'pro')).toEqual({ ok: false, code: 'rate_limited', resetAt: '2026-12-16T10:01:00.000Z' });
 });

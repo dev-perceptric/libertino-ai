@@ -129,6 +129,8 @@ export const makeDeps = (overrides: Partial<AppDeps> = {}): AppDeps => ({
   usage: fakeUsage(),
   safety: fakeSafety(),
   quota: fakeQuota(),
+  imageQuota: fakeQuota({ ok: true, remainingToday: 14 }),
+  images: { generate: async () => 'data:image/png;base64,AAAA' },
   guard: fakeGuard(),
   router: fakeRouter(),
   transcriber: { transcribe: async () => '' },

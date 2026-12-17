@@ -42,6 +42,13 @@ it('usage.record adds up within a day', async () => {
     .toEqual([{ messages: 2, input_tokens: '15', output_tokens: '25' }]);
 });
 
+it('usage.record counts images apart from messages', async () => {
+  await stores.usage.record(uid, '2026-12-17', { messages: 0, inputTokens: 0, outputTokens: 0, images: 1 });
+  await stores.usage.record(uid, '2026-12-17', { messages: 1, inputTokens: 3, outputTokens: 4 });
+  expect(await sql`select messages, images from usage_daily where user_id=${uid} and day='2026-12-17'`)
+    .toEqual([{ messages: 1, images: 1 }]);
+});
+
 it('safety.increment counts without any user column', async () => {
   await stores.safety.increment('2026-12-16', 'S11'); await stores.safety.increment('2026-12-16', 'S11');
   expect((await sql`select count from safety_counters where category='S11'`)[0].count).toBe(2);

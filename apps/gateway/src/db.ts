@@ -3,7 +3,7 @@ import type { BillingPeriod, BillingStatus, Plan, SafetyCategory } from '@libert
 
 export type PlanStore = { getPlan(userId: string): Promise<Plan> };
 
-export type UsageDelta = { messages: number; inputTokens: number; outputTokens: number };
+export type UsageDelta = { messages: number; inputTokens: number; outputTokens: number; images?: number };
 export type UsageStore = { record(userId: string, day: string, delta: UsageDelta): Promise<void> };
 
 export type SafetyStore = { increment(day: string, category: SafetyCategory | 'crisis_shown'): Promise<void> };
@@ -55,12 +55,13 @@ export const createStores = (databaseUrl: string) => {
   const usage: UsageStore = {
     async record(userId, day, delta) {
       await sql`
-        insert into public.usage_daily (user_id, day, messages, input_tokens, output_tokens)
-        values (${userId}, ${day}, ${delta.messages}, ${delta.inputTokens}, ${delta.outputTokens})
+        insert into public.usage_daily (user_id, day, messages, input_tokens, output_tokens, images)
+        values (${userId}, ${day}, ${delta.messages}, ${delta.inputTokens}, ${delta.outputTokens}, ${delta.images ?? 0})
         on conflict (user_id, day) do update set
           messages = usage_daily.messages + excluded.messages,
           input_tokens = usage_daily.input_tokens + excluded.input_tokens,
-          output_tokens = usage_daily.output_tokens + excluded.output_tokens`;
+          output_tokens = usage_daily.output_tokens + excluded.output_tokens,
+          images = usage_daily.images + excluded.images`;
     },
   };
 

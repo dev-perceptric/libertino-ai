@@ -1,5 +1,5 @@
 import type { Redis } from 'ioredis';
-import { PLAN_LIMITS, BURST_LIMIT_PER_MINUTE, type Plan } from '@libertino/contracts';
+import { PLAN_LIMITS, BURST_LIMIT_PER_MINUTE, IMAGE_BURST_PER_MINUTE, IMAGE_LIMITS, type Plan } from '@libertino/contracts';
 
 export type QuotaResult =
   | { ok: true; remainingToday: number }
@@ -47,7 +47,13 @@ const minuteStamp = (d: Date) => `${dayStamp(d).replaceAll('-', '')}${pad(d.getU
 const nextUtcMidnight = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1)).toISOString();
 const nextMinute = (d: Date) => new Date(Math.floor(d.getTime() / 60_000) * 60_000 + 60_000).toISOString();
 
-export const createQuotaGate = (redis: Redis, now: () => Date): QuotaGate => {
+// What one gate counts: its key prefix, its daily limit by plan and its per-minute limit.
+export type QuotaKind = { prefix: string; perDay(plan: Plan): number; perMinute: number };
+
+const MESSAGES: QuotaKind = { prefix: 'q', perDay: (plan) => PLAN_LIMITS[plan].messagesPerDay, perMinute: BURST_LIMIT_PER_MINUTE };
+const IMAGES: QuotaKind = { prefix: 'i', perDay: (plan) => IMAGE_LIMITS[plan].perDay, perMinute: IMAGE_BURST_PER_MINUTE };
+
+export const createQuotaGate = (redis: Redis, now: () => Date, kind: QuotaKind = MESSAGES): QuotaGate => {
   if (!('libertinoConsume' in redis)) {
     redis.defineCommand('libertinoConsume', { numberOfKeys: 2, lua: CONSUME_SCRIPT });
     redis.defineCommand('libertinoRelease', { numberOfKeys: 2, lua: RELEASE_SCRIPT });
@@ -55,16 +61,16 @@ export const createQuotaGate = (redis: Redis, now: () => Date): QuotaGate => {
   const r = redis as QuotaRedis;
 
   const keys = (userId: string, at: Date) => ({
-    day: `q:d:${userId}:${dayStamp(at)}`,
-    minute: `q:m:${userId}:${minuteStamp(at)}`,
+    day: `${kind.prefix}:d:${userId}:${dayStamp(at)}`,
+    minute: `${kind.prefix}:m:${userId}:${minuteStamp(at)}`,
   });
 
   return {
     async consume(userId, plan) {
       const at = now();
       const { day, minute } = keys(userId, at);
-      const limit = PLAN_LIMITS[plan].messagesPerDay;
-      const [ok, code, count] = await r.libertinoConsume(day, minute, limit, BURST_LIMIT_PER_MINUTE, DAY_TTL_SECONDS, MINUTE_TTL_SECONDS);
+      const limit = kind.perDay(plan);
+      const [ok, code, count] = await r.libertinoConsume(day, minute, limit, kind.perMinute, DAY_TTL_SECONDS, MINUTE_TTL_SECONDS);
       if (ok === 1) return { ok: true, remainingToday: Math.max(0, limit - count) };
       return code === 'quota_exceeded'
         ? { ok: false, code: 'quota_exceeded', resetAt: nextUtcMidnight(at) }
@@ -78,10 +84,13 @@ export const createQuotaGate = (redis: Redis, now: () => Date): QuotaGate => {
 
     async remaining(userId, plan) {
       const used = Number((await redis.get(keys(userId, now()).day)) ?? 0);
-      return Math.max(0, PLAN_LIMITS[plan].messagesPerDay - used);
+      return Math.max(0, kind.perDay(plan) - used);
     },
   };
 };
+
+// Image prompts have their own daily and per-minute counters, apart from messages.
+export const createImageQuota = (redis: Redis, now: () => Date): QuotaGate => createQuotaGate(redis, now, IMAGES);
 
 export const VOICE_NOTES_PER_MINUTE = 10;
 

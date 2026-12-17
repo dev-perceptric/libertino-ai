@@ -6,7 +6,8 @@ import { createRemoteJWKSet } from 'jose';
 import { createAuthenticator } from './auth.js';
 import { createStores } from './db.js';
 import { Redis } from 'ioredis';
-import { createQuotaGate, createVoiceLimiter } from './quota.js';
+import { createImageQuota, createQuotaGate, createVoiceLimiter } from './quota.js';
+import { createImageGenerator } from './images.js';
 import { createTranscriber } from './transcribe.js';
 import { createGuard } from './guard.js';
 import { createModelRouter } from './router.js';
@@ -29,6 +30,8 @@ const app = createApp({
   usage: stores.usage,
   safety: stores.safety,
   quota: createQuotaGate(redis, now),
+  imageQuota: createImageQuota(redis, now),
+  images: createImageGenerator(config),
   guard: createGuard(config),
   router: createModelRouter(config),
   transcriber: createTranscriber(config),
