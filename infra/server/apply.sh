@@ -187,8 +187,19 @@ SQL
     printf 'FALLBACK_MODEL_FAST=%s\n' "${FALLBACK_MODEL_FAST:-}"
     printf 'FALLBACK_MODEL_SMART=%s\n' "${FALLBACK_MODEL_SMART:-}"
   fi
+  # Each way to pay turns on only when both of its keys are set.
+  if [ -n "${STRIPE_SECRET_KEY:-}" ] && [ -n "${STRIPE_WEBHOOK_SECRET:-}" ]; then
+    printf 'STRIPE_SECRET_KEY=%s\n' "$STRIPE_SECRET_KEY"
+    printf 'STRIPE_WEBHOOK_SECRET=%s\n' "$STRIPE_WEBHOOK_SECRET"
+  fi
+  if [ -n "${NOWPAYMENTS_API_KEY:-}" ] && [ -n "${NOWPAYMENTS_IPN_SECRET:-}" ]; then
+    printf 'NOWPAYMENTS_API_KEY=%s\n' "$NOWPAYMENTS_API_KEY"
+    printf 'NOWPAYMENTS_IPN_SECRET=%s\n' "$NOWPAYMENTS_IPN_SECRET"
+  fi
 } > "$APP/.env.new"
 install -m 600 "$APP/.env.new" "$APP/.env"
+if grep -q '^STRIPE_SECRET_KEY=' "$APP/.env"; then log "card payments: on"; else log "card payments: off until both Stripe keys are set"; fi
+if grep -q '^NOWPAYMENTS_API_KEY=' "$APP/.env"; then log "crypto payments: on"; else log "crypto payments: off until both NOWPayments keys are set"; fi
 rm -f "$APP/.env.new"
 
 # 6. The app. Before the first release there are no images yet; the database part is still done.

@@ -59,6 +59,19 @@ Decision needed: whether to offer a free trial.
 
 Done when: a test card buys Pro, Pro models answer, and cancelling drops the plan at the period end.
 
+Status on 17 Dec 2026: built and tested; waiting on keys.
+
+| Part | Status |
+|---|---|
+| Tables for checkouts, Stripe customers, subscriptions and webhook events | Done |
+| Gateway routes: plan status, card checkout, portal, crypto invoice | Done |
+| Signed Stripe and NOWPayments webhooks, safe to receive twice | Done |
+| Pro dialog: monthly or yearly, card or crypto, plan and renewal date, manage subscription | Done |
+| Welcome back after paying; free accounts that pick a Pro model see the offer | Done |
+| Terms and Privacy cover renewals, crypto, refunds and both payment companies | Done, needs the lawyer's review |
+| Stripe and NOWPayments keys in GitHub, webhook endpoint, portal saved once | Waiting on you (steps in `infra/RUNBOOK.md`, Payments) |
+| Live test with a real card and a real crypto payment | After the keys |
+
 ## Phase 3: Image generation
 
 Goal: people can make pictures from a prompt inside a chat.

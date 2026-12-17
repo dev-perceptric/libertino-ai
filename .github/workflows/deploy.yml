@@ -103,6 +103,10 @@ jobs:
           BACKUP_S3_ACCESS_KEY: ${{ secrets.BACKUP_S3_ACCESS_KEY }}
           BACKUP_S3_SECRET_KEY: ${{ secrets.BACKUP_S3_SECRET_KEY }}
           ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          NOWPAYMENTS_API_KEY: ${{ secrets.NOWPAYMENTS_API_KEY }}
+          NOWPAYMENTS_IPN_SECRET: ${{ secrets.NOWPAYMENTS_IPN_SECRET }}
         run: |
           # The publishable key is pk_test_ or pk_live_ plus base64 of "<Clerk frontend host>$".
           b64=${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY#pk_*_}
@@ -115,7 +119,8 @@ jobs:
           cp infra/supabase/migrations/*.sql "$R/migrations/"
           ( umask 077
             for name in CLERK_ISSUER DEEPINFRA_API_KEY RESEND_API_KEY OPENROUTER_API_KEY FALLBACK_MODEL_FAST FALLBACK_MODEL_SMART \
-                BACKUP_S3_ENDPOINT BACKUP_S3_REGION BACKUP_S3_BUCKET BACKUP_S3_ACCESS_KEY BACKUP_S3_SECRET_KEY ALERT_EMAIL; do
+                BACKUP_S3_ENDPOINT BACKUP_S3_REGION BACKUP_S3_BUCKET BACKUP_S3_ACCESS_KEY BACKUP_S3_SECRET_KEY ALERT_EMAIL \
+                STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET NOWPAYMENTS_API_KEY NOWPAYMENTS_IPN_SECRET; do
               printf '%s=%q\n' "$name" "${!name}"
             done > "$R/secrets.env" )
           tar -czf - -C "$R" . | ssh -i ~/.ssh/id_ed25519 "$SERVER_USER@$SERVER"

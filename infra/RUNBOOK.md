@@ -27,6 +27,8 @@ Secrets (Settings → Secrets and variables → Actions):
 | `OPENROUTER_API_KEY` | Optional backup. Empty means DeepInfra runs alone. When set, also set the variables `FALLBACK_MODEL_FAST` and `FALLBACK_MODEL_SMART` |
 | `BACKUP_S3_ACCESS_KEY`, `BACKUP_S3_SECRET_KEY` | Optional. OVH Object Storage S3 keys for off-server backup copies |
 | `ALERT_EMAIL` | Where alerts go: site down, back up, backup late. Without it the checks run and only log |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Card payments. Use a restricted key (see Payments). Card payments stay off until both are set |
+| `NOWPAYMENTS_API_KEY`, `NOWPAYMENTS_IPN_SECRET` | Crypto payments. Crypto stays off until both are set |
 
 Variables (same page, Variables tab), only with the backup keys: `BACKUP_S3_ENDPOINT` (for example `https://s3.bhs.io.cloud.ovh.net`), `BACKUP_S3_REGION` (for example `bhs`), `BACKUP_S3_BUCKET`.
 
@@ -97,12 +99,36 @@ Restore a dump into the live database (stop the gateway first):
 gunzip -c /var/backups/libertino/daily/<file>.sql.gz | docker exec -i sb-libertino-db-1 psql -h localhost -U supabase_admin -d postgres
 ```
 
+## Payments
+
+Pro is $18 a month or $180 a year. Card payments are Stripe subscriptions; crypto payments are one-off NOWPayments invoices for 31 or 366 days. Stripe and NOWPayments only ever see a random checkout ID. The prices live in `packages/contracts/src/billing.ts`; there are no price IDs to set up in Stripe.
+
+Stripe, once:
+
+1. Developers → API keys → Create restricted key. Give it Write on Checkout Sessions, Customer portal and Customers, and Read on Subscriptions. Save it as the `STRIPE_SECRET_KEY` secret.
+2. Developers → Webhooks → Add endpoint: `https://api.libertino.chat/billing/stripe`, with the events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`. Save its signing secret (`whsec_…`) as `STRIPE_WEBHOOK_SECRET`.
+3. Settings → Billing → Customer portal: allow canceling, and save the page once. The "Manage subscription" button fails until it has been saved.
+
+NOWPayments, once:
+
+1. Store settings → API keys → create a key. Save it as `NOWPAYMENTS_API_KEY`.
+2. Store settings → Instant payment notifications → generate the IPN secret. Save it as `NOWPAYMENTS_IPN_SECRET`. The callback URL is sent with each invoice (`https://api.libertino.chat/billing/nowpayments`), so nothing else is needed there.
+
+Then push `deploy/server`. The deploy log prints `card payments: on` and `crypto payments: on`.
+
+Give someone Pro by hand (a refund dispute, a friend):
+
+```bash
+docker exec -i sb-libertino-db-1 psql -h localhost -U supabase_admin -d postgres -c "insert into public.profiles (user_id, plan) values ('<clerk user id>', 'pro') on conflict (user_id) do update set plan = 'pro'"
+```
+
 ## Launch gates (spec §12)
 
 - [ ] "Libertino" DBA filed for Perceptric LLC.
 - [ ] Terms state 18+, arbitration, class-action waiver, liability cap of fees paid in the last 12 months, and the content rules.
 - [ ] A lawyer has reviewed the terms, privacy page and crisis plan. Remove the `LEGAL REVIEW REQUIRED` line from each file in `apps/web/content/legal/` only after that.
 - [ ] Smoke test passes with production keys.
+- [ ] One real card payment and one real crypto payment turn Pro on, and canceling in the portal keeps Pro until the period ends.
 
 ## Logging rule
 
