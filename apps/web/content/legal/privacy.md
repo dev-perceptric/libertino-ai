@@ -1,7 +1,7 @@
 <!-- LEGAL REVIEW REQUIRED BEFORE PUBLIC LAUNCH -->
 # Privacy
 
-Last updated: December 16, 2026
+Last updated: December 17, 2026
 
 Libertino is run by Perceptric LLC, doing business as Libertino. This page says what we keep, what we don't, and who sees what.
 
@@ -18,7 +18,7 @@ Libertino is run by Perceptric LLC, doing business as Libertino. This page says 
 - **Your account.** Clerk keeps your email so you can sign in. We keep your Clerk account ID, your plan (Free or Pro), and how many messages and tokens you used each day.
 - **Safety counters.** When our safety check flags a message, we add one to a daily count for that category. These counts are not linked to you.
 - **Your country.** Our network provider, Cloudflare, tells us which country a request comes from. We use it only to show crisis hotlines for your country. We don't read or store your IP address.
-- **Payments.** If you buy Pro, the payment company handles your card. We never see your card number.
+- **Payments.** Stripe handles card payments and NOWPayments handles crypto payments. They collect what they need to take the payment, under their own privacy policies. We never see your card number or your wallet. From us they get only a random checkout number, never your Libertino email or account ID. Their payment page may ask for an email for your receipt. We keep that number, which account it belongs to, the plan you bought, and when it renews or ends.
 
 ## AI providers
 

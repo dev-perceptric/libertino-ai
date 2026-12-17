@@ -1,7 +1,7 @@
 <!-- LEGAL REVIEW REQUIRED BEFORE PUBLIC LAUNCH -->
 # Terms of service
 
-Last updated: December 16, 2026
+Last updated: December 17, 2026
 
 These terms are an agreement between you and Perceptric LLC, doing business as Libertino. By using Libertino you agree to them.
 
@@ -19,7 +19,14 @@ AI answers can be wrong. Don't rely on them for medical, legal, financial or saf
 
 ## Plans and payment
 
-Free accounts get 25 messages a day. Pro accounts get 500 messages a day and the Smart model. Pro renews each month until you cancel. Limits reset at midnight UTC.
+Free accounts get 25 messages a day on the free models. Pro accounts get 500 messages a day and every model. Limits reset at midnight UTC.
+
+Pro costs $18 a month or $180 a year, in US dollars. Prices may change; we will tell you before a change reaches your plan.
+
+- **Card.** A card payment starts a subscription that renews at the end of each month or year until you cancel. Cancel any time from "Your Pro plan" in the account menu. Pro stays on until the end of the period you paid for. Stripe processes card payments.
+- **Crypto.** A crypto payment buys one month (31 days) or one year (366 days) of Pro up front. It never renews and nothing is charged again. A second payment adds time after the first. NOWPayments processes crypto payments.
+- **Refunds.** Payments are not refundable, except where the law requires it. If you were charged by mistake, email support@libertino.chat within 14 days and we will make it right.
+- **Taxes.** Prices may not include taxes that apply where you live.
 
 ## Arbitration
 

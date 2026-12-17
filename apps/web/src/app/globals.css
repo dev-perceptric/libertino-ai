@@ -55,6 +55,20 @@ button { font: inherit; cursor: pointer; }
 .dialog h2 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
 .dialog p { margin: 0; color: var(--lb-ink-soft); }
 
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid transparent; border-radius: var(--lb-radius-pill); padding: 11px 20px;
+  font-weight: 600; font-size: 16px; line-height: 1.2;
+}
+.btn:disabled { opacity: 0.55; cursor: default; }
+.btn-dark { background: var(--lb-ink); color: var(--lb-paper-raised); }
+.btn-dark:hover:not(:disabled) { background: var(--lb-bleu); }
+.btn-line { background: transparent; color: var(--lb-ink); border-color: var(--lb-line-strong); }
+.btn-line:hover:not(:disabled) { border-color: var(--lb-ink); }
+.btn-plain { background: transparent; color: var(--lb-ink-soft); }
+.btn-plain:hover { color: var(--lb-ink); background: var(--lb-hover); }
+
 /* Login and legal */
 .page { max-width: 680px; margin: 0 auto; padding: 48px 24px 80px; }
 .page h1 { font-size: 44px; line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; margin: 24px 0 16px; }

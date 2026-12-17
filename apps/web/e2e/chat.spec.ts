@@ -3,7 +3,7 @@ import { test, expect, type Page } from '@playwright/test';
 const CORS = {
   'access-control-allow-origin': '*',
   'access-control-allow-headers': 'authorization, content-type',
-  'access-control-allow-methods': 'POST, OPTIONS',
+  'access-control-allow-methods': 'GET, POST, OPTIONS',
 };
 
 const account = { userId: 'user_e2e', email: 'e2e@example.com', token: 'e2e-token' };
@@ -21,6 +21,17 @@ const setup = async (page: Page, events: Ev[] | (() => Ev[]), opts: { ageOk?: bo
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
     await opts.hold;
     return route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'text/event-stream' }, body: wire(typeof events === 'function' ? events() : events) });
+  });
+};
+
+const FREE_BILLING = { plan: 'free', card: true, crypto: true };
+const PRO_BILLING = { plan: 'pro', source: 'stripe', periodEnd: '2027-01-16T00:00:00.000Z', renews: true, card: true, crypto: true };
+
+// Answers the plan check. `next` can change the answer, to act out a payment landing.
+const billingStatus = async (page: Page, answer: () => Record<string, unknown>) => {
+  await page.route('**/v1/billing/status', async (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    return route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(answer()) });
   });
 };
 
@@ -225,6 +236,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 
 test('a model can be picked from the list and is sent with the message', async ({ page }) => {
   await setup(page, [done]);
+  await billingStatus(page, () => PRO_BILLING);
   const bodies = await captureChat(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Model: DeepSeek V4 Flash' }).click();
@@ -292,4 +304,50 @@ test('a voice note becomes text in the message box', async ({ page }) => {
   await page.getByRole('button', { name: 'Stop and use recording' }).click();
   await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue('note: hello from my voice');
   expect(audioType).toMatch(/^audio\//);
+});
+
+test('a free account that picks a Pro model sees the Pro offer and keeps its model', async ({ page }) => {
+  await setup(page, [done]);
+  await billingStatus(page, () => FREE_BILLING);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Model: DeepSeek V4 Flash' }).click();
+  await page.getByRole('menu', { name: 'Model' }).getByRole('menuitemradio', { name: /Kimi K3.1 Pro/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Libertino Pro' });
+  await expect(dialog.getByRole('radio', { name: /\$18 a month/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Model: DeepSeek V4 Flash' })).toBeVisible();
+});
+
+test('Pay with card sends the chosen period and opens the payment page', async ({ page }) => {
+  await setup(page, [done]);
+  await billingStatus(page, () => FREE_BILLING);
+  let sent: unknown = null;
+  await page.route('**/v1/billing/checkout', async (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    sent = route.request().postDataJSON();
+    return route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify({ url: 'https://pay.example.test/checkout' }) });
+  });
+  await page.route('https://pay.example.test/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<h1>Payment page</h1>' }));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Get Pro' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Libertino Pro' });
+  await dialog.getByRole('radio', { name: /Yearly/ }).click();
+  await dialog.getByRole('button', { name: 'Pay with card' }).click();
+  await expect(page.getByRole('heading', { name: 'Payment page' })).toBeVisible();
+  expect(sent).toEqual({ period: 'year' });
+});
+
+test('coming back from a payment turns Pro on and hides Get Pro', async ({ page }) => {
+  await setup(page, [done]);
+  let checks = 0;
+  await billingStatus(page, () => (++checks < 2 ? FREE_BILLING : PRO_BILLING));
+  await page.goto('/chat/agent?pro=welcome');
+  await expect(page.getByText('Pro is on. Every model is open to you now.')).toBeVisible();
+  await expect(page).toHaveURL(/\/chat\/agent$/);
+  await expect(page.getByRole('button', { name: 'Get Pro' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  await page.getByRole('menuitem', { name: 'Your Pro plan' }).click();
+  const dialog = page.getByRole('dialog', { name: 'You have Pro' });
+  await expect(dialog.getByText('Renews on January 16, 2027.')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Manage subscription' })).toBeVisible();
 });

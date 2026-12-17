@@ -28,12 +28,15 @@ type Props = {
   onStop: () => void;
   model: ModelTier;
   onModel: (model: ModelTier) => void;
+  isPro: boolean;
+  // Opens the Pro dialog, for a free account that picks a Pro model.
+  onPro: () => void;
 };
 
 const FREE_MODELS = MODELS.filter((m) => !m.pro);
 const PRO_MODELS = MODELS.filter((m) => m.pro);
 
-function ModelPicker({ model, onModel }: Pick<Props, 'model' | 'onModel'>) {
+function ModelPicker({ model, onModel, isPro, onPro }: Pick<Props, 'model' | 'onModel' | 'isPro' | 'onPro'>) {
   const { open: menuOpen, setOpen: setMenuOpen, toggle: toggleMenu, ref: menuRef } = usePopover<HTMLDivElement>();
   const current = MODELS.find((m) => m.id === model) ?? MODELS[0];
   const option = (m: (typeof MODELS)[number]) => (
@@ -44,8 +47,9 @@ function ModelPicker({ model, onModel }: Pick<Props, 'model' | 'onModel'>) {
       aria-checked={m.id === model}
       className="menu-item model-option"
       onClick={() => {
-        onModel(m.id);
         setMenuOpen(false);
+        if (m.pro && !isPro) onPro();
+        else onModel(m.id);
       }}
     >
       <span className="model-option-name">
@@ -210,7 +214,7 @@ function VoiceControls({ voice, elapsed, micReady, ready, onStart, onFinish, onC
   );
 }
 
-export function Composer({ ready, busy, draft, onDraft, attach, onAttach, onTranscribe, onSend, onStop, model, onModel }: Props) {
+export function Composer({ ready, busy, draft, onDraft, attach, onAttach, onTranscribe, onSend, onStop, model, onModel, isPro, onPro }: Props) {
   const [composing, setComposing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
@@ -324,7 +328,7 @@ export function Composer({ ready, busy, draft, onDraft, attach, onAttach, onTran
           >
             {reading ? <LoaderCircle size={18} className="spin" aria-hidden /> : <Paperclip size={18} aria-hidden />}
           </button>
-          <ModelPicker model={model} onModel={onModel} />
+          <ModelPicker model={model} onModel={onModel} isPro={isPro} onPro={onPro} />
         </div>
         <div className="composer-tools">
           <VoiceControls voice={voice} elapsed={elapsed} micReady={micReady} ready={ready} onStart={start} onFinish={finish} onCancel={cancel} />

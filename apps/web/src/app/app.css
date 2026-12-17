@@ -234,7 +234,21 @@
 .composer-foot { margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--lb-ink-muted); }
 
 .btn-sm { padding: 7px 14px; font-size: 14px; }
-.pro-list { margin: 0; padding-left: 20px; color: var(--lb-ink-soft); }
+.pro-list { margin: 0; padding-left: 20px; color: var(--lb-ink-soft); list-style: disc; }
+.pro-dialog { width: 100%; }
+.period-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.period-option {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
+  border: 1px solid var(--lb-line-strong); background: transparent; border-radius: var(--lb-radius-md); padding: 12px 14px; color: var(--lb-ink);
+}
+.period-option:hover { border-color: var(--lb-ink); }
+.period-option[aria-checked="true"] { border: 2px solid var(--lb-bleu); background: var(--lb-pro-tint); padding: 11px 13px; }
+.period-label { font-size: 14px; color: var(--lb-ink-muted); }
+.period-price { font-weight: 600; font-size: 17px; }
+.period-note { font-size: 13px; color: var(--lb-ink-muted); }
+.pay-buttons { display: grid; gap: 8px; }
+.dialog .pay-note { font-size: 13px; color: var(--lb-ink-muted); }
+.dialog .error { color: var(--lb-rouge); font-size: 15px; }
 .scrim { display: none; }
 
 /* Phones: the sidebar becomes a drawer over the chat. */

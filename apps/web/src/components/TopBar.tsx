@@ -9,10 +9,11 @@ type Props = {
   onShowSidebar: () => void;
   onOpenDrawer: () => void;
   onNew: () => void;
+  isPro: boolean;
   onPro: () => void;
 };
 
-export function TopBar({ title, quota, busy, onShowSidebar, onOpenDrawer, onNew, onPro }: Props) {
+export function TopBar({ title, quota, busy, onShowSidebar, onOpenDrawer, onNew, isPro, onPro }: Props) {
   return (
     <header className="topbar">
       <div className="topbar-start">
@@ -26,10 +27,12 @@ export function TopBar({ title, quota, busy, onShowSidebar, onOpenDrawer, onNew,
       </div>
       <div className="topbar-end">
         <QuotaBanner quota={quota} />
-        <button type="button" className="btn-pro" onClick={onPro}>
-          <Sparkles size={16} aria-hidden />
-          Get Pro
-        </button>
+        {isPro ? null : (
+          <button type="button" className="btn-pro" onClick={onPro}>
+            <Sparkles size={16} aria-hidden />
+            Get Pro
+          </button>
+        )}
         <button type="button" className="icon-btn icon-btn-round topbar-nav" aria-label="New chat" onClick={onNew} disabled={busy}>
           <SquarePen size={18} aria-hidden />
         </button>

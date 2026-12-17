@@ -17,6 +17,7 @@ import {
   toStored,
   type UiMessage,
 } from '@/lib/chatSession';
+import { useBilling } from '@/hooks/useBilling';
 import { useAccount } from '@/lib/account';
 import { openVault, type ChatSummary, type Vault } from '@/lib/vault';
 import { AgeGate } from './AgeGate';
@@ -82,6 +83,8 @@ function ChatScreen({ account }: { account: SignedIn }) {
   const [sidebarOpen, setSidebarOpen] = useState(() => localStorage.getItem(SIDEBAR_KEY) !== 'closed');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [proOpen, setProOpen] = useState(false);
+  const billing = useBilling(account.userId, account.getToken, (text) => setNotice({ text, tone: 'info' }));
+  const isPro = billing?.plan === 'pro';
   const controller = useRef<AbortController | null>(null);
   // Bumped whenever the visible chat changes, so a reply that finishes late can't land in the wrong chat.
   const generation = useRef(0);
@@ -323,7 +326,7 @@ function ChatScreen({ account }: { account: SignedIn }) {
         onRename={renameChat}
         onDelete={deleteChat}
         onHide={() => (drawerOpen ? setDrawerOpen(false) : showSidebar(false))}
-        account={{ email: account.email, busy, onPro: () => setProOpen(true), onExport: exportChats, onImport: importChats, onWipe: wipeAll, onSignOut: signOut }}
+        account={{ email: account.email, isPro, busy, onPro: () => setProOpen(true), onExport: exportChats, onImport: importChats, onWipe: wipeAll, onSignOut: signOut }}
       />
       <button type="button" className="scrim" aria-label="Close chats" tabIndex={-1} onClick={() => setDrawerOpen(false)} />
       <main className="panel">
@@ -334,6 +337,7 @@ function ChatScreen({ account }: { account: SignedIn }) {
           onShowSidebar={() => showSidebar(true)}
           onOpenDrawer={() => setDrawerOpen(true)}
           onNew={newChat}
+          isPro={isPro}
           onPro={() => setProOpen(true)}
         />
         <div className="thread" ref={thread} onScroll={onThreadScroll} data-empty={isEmpty}>
@@ -362,13 +366,15 @@ function ChatScreen({ account }: { account: SignedIn }) {
               onStop={stop}
               model={model}
               onModel={setModel}
+              isPro={isPro}
+              onPro={() => setProOpen(true)}
             />
             {isEmpty ? <Starters onPick={setDraft} /> : null}
             <p className="composer-foot">Libertino can be wrong. Your chats stay on this device.</p>
           </div>
         </div>
       </main>
-      {proOpen ? <ProDialog onClose={closePro} /> : null}
+      {proOpen ? <ProDialog billing={billing} getToken={account.getToken} onClose={closePro} /> : null}
     </div>
   );
 }

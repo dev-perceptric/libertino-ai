@@ -6,6 +6,7 @@ import { usePopover } from '@/hooks/usePopover';
 
 export type AccountActions = {
   email: string;
+  isPro: boolean;
   busy: boolean;
   onPro: () => void;
   onExport: () => void;
@@ -14,7 +15,7 @@ export type AccountActions = {
   onSignOut: () => void;
 };
 
-export function AccountMenu({ email, busy, onPro, onExport, onImport, onWipe, onSignOut }: AccountActions) {
+export function AccountMenu({ email, isPro, busy, onPro, onExport, onImport, onWipe, onSignOut }: AccountActions) {
   const { open: menuOpen, setOpen: setMenuOpen, toggle: toggleMenu, ref: menuRef } = usePopover<HTMLDivElement>();
   const fileInput = useRef<HTMLInputElement>(null);
   const run = (action: () => void) => () => {
@@ -44,7 +45,7 @@ export function AccountMenu({ email, busy, onPro, onExport, onImport, onWipe, on
         <div className="menu account-menu" role="menu" aria-label="Account">
           <button type="button" role="menuitem" className="menu-item" data-tone="pro" onClick={run(onPro)}>
             <Sparkles size={18} aria-hidden />
-            Get Pro
+            {isPro ? 'Your Pro plan' : 'Get Pro'}
           </button>
           <button type="button" role="menuitem" className="menu-item" onClick={run(onExport)}>
             <Download size={18} aria-hidden />
@@ -74,7 +75,7 @@ export function AccountMenu({ email, busy, onPro, onExport, onImport, onWipe, on
         <span className="avatar" aria-hidden>{(email[0] ?? '?').toUpperCase()}</span>
         <span className="account-text">
           <span className="account-email">{email}</span>
-          <span className="account-sub">Account and chats</span>
+          <span className="account-sub">{isPro ? 'Pro plan' : 'Free plan'}</span>
         </span>
         <Ellipsis size={18} aria-hidden />
       </button>
