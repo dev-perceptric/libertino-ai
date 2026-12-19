@@ -148,6 +148,8 @@ export const makeDeps = (overrides: Partial<AppDeps> = {}): AppDeps => ({
   },
   billingFetch: async () => { throw new Error('no payment calls in this test'); },
   scribeAuth: null,
+  segmentLimit: { take: async () => true },
+  noteCounts: { count: async () => 0, add: async () => 1 },
   ...overrides,
 });
 

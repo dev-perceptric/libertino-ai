@@ -10,6 +10,12 @@ export type SafetyStore = { increment(day: string, category: SafetyCategory | 'c
 
 export type PaymentProvider = 'stripe' | 'nowpayments';
 
+// Scribe notes written per account per calendar month (UTC), as "2026-12".
+export type NoteCountStore = {
+  count(userId: string, month: string): Promise<number>;
+  add(userId: string, month: string): Promise<number>;
+};
+
 export type SubscriptionUpdate = {
   provider: PaymentProvider;
   externalId: string;
@@ -149,5 +155,20 @@ export const createStores = (databaseUrl: string) => {
     },
   };
 
-  return { plans, usage, safety, billing, close: () => sql.end({ timeout: 5 }) };
+  const noteCounts: NoteCountStore = {
+    async count(userId, month) {
+      const rows = await sql<{ notes: number }[]>`
+        select notes from scribe.note_counts where user_id = ${userId} and month = ${month}`;
+      return rows[0]?.notes ?? 0;
+    },
+    async add(userId, month) {
+      const rows = await sql<{ notes: number }[]>`
+        insert into scribe.note_counts (user_id, month, notes) values (${userId}, ${month}, 1)
+        on conflict (user_id, month) do update set notes = note_counts.notes + 1
+        returning notes`;
+      return rows[0]?.notes ?? 0;
+    },
+  };
+
+  return { plans, usage, safety, billing, noteCounts, close: () => sql.end({ timeout: 5 }) };
 };

@@ -102,3 +102,20 @@ export const createVoiceLimiter = (redis: Redis, now: () => Date) => ({
     return count <= VOICE_NOTES_PER_MINUTE;
   },
 });
+
+// Recorded parts of a scribe visit. One part is about 30 seconds, so this allows two at once with room to retry,
+// and six hours of recording a day.
+export const SEGMENTS_PER_MINUTE = 8;
+export const SEGMENTS_PER_DAY = 720;
+const SEGMENT_DAY_TTL_SECONDS = DAY_TTL_SECONDS;
+
+export const createSegmentLimiter = (redis: Redis, now: () => Date) => ({
+  async take(userId: string): Promise<boolean> {
+    const at = now();
+    const minuteKey = `sv:m:${userId}:${minuteStamp(at)}`;
+    const dayKey = `sv:d:${userId}:${dayStamp(at)}`;
+    const [minuteCount, dayCount] = await Promise.all([redis.incr(minuteKey), redis.incr(dayKey)]);
+    await Promise.all([redis.expire(minuteKey, MINUTE_TTL_SECONDS), redis.expire(dayKey, SEGMENT_DAY_TTL_SECONDS)]);
+    return minuteCount <= SEGMENTS_PER_MINUTE && dayCount <= SEGMENTS_PER_DAY;
+  },
+});
