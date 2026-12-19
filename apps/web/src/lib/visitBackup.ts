@@ -28,6 +28,11 @@ const VisitSchema = z.object({
   documents: z
     .array(z.object({ id: z.string(), kind: z.enum(kinds), title: z.string(), body: z.string(), createdAt: z.number() }))
     .optional(),
+  patient: z.string().optional(),
+  previsit: z.string().optional(),
+  firstDraft: z.array(z.object({ title: z.string(), body: z.string() })).optional(),
+  em: z.object({ code: z.string(), description: z.string(), why: z.string().optional() }).nullable().optional(),
+  emPatient: z.enum(['new', 'established']).optional(),
 });
 
 const BackupSchema = z.object({

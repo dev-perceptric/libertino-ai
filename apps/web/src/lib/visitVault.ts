@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { DocumentKind, IcdCode, NoteStyle, Specialty } from '@libertino/contracts';
+import type { DocumentKind, EmLevel, IcdCode, NoteStyle, Specialty } from '@libertino/contracts';
 
 // Scribe visits, kept only in this browser and sealed with a key the browser won't hand out (AES-GCM, like the
 // chat vault). The server never stores a transcript or a note.
@@ -22,12 +22,21 @@ export type Visit = {
   templateName?: string;
   codes?: IcdCode[];
   documents?: SavedDocument[];
+  // Initials or a chart number, so a returning patient's visits can be found. Never a full name.
+  patient?: string;
+  // The summary of this patient's earlier visits, written before this one.
+  previsit?: string;
+  // The note as the scribe first wrote it, so the clinician's edits can be learned from.
+  firstDraft?: NoteSection[];
+  // The office visit level and the kind of patient it was picked for.
+  em?: EmLevel | null;
+  emPatient?: 'new' | 'established';
 };
 
 // A letter written from the visit, as the clinician last edited it.
 export type SavedDocument = { id: string; kind: DocumentKind; title: string; body: string; createdAt: number };
 
-export type VisitSummary = Pick<Visit, 'id' | 'title' | 'createdAt' | 'durationMs' | 'noteStyle' | 'templateName'> & {
+export type VisitSummary = Pick<Visit, 'id' | 'title' | 'createdAt' | 'durationMs' | 'noteStyle' | 'templateName' | 'patient'> & {
   hasNote: boolean;
   codeCount: number;
   letterCount: number;
@@ -95,9 +104,10 @@ export const openVisitVault = async (dbName = 'libertino-scribe'): Promise<Visit
 
   return {
     async list() {
-      return (await all()).map(({ id, title, createdAt, durationMs, noteStyle, templateName, sections, codes, documents }) => ({
+      return (await all()).map(({ id, title, createdAt, durationMs, noteStyle, templateName, sections, codes, documents, patient }) => ({
         id,
         title,
+        patient,
         createdAt,
         durationMs,
         noteStyle,

@@ -92,6 +92,10 @@ export type NoteRequest = {
   clinicianNotes?: string;
   // When set, the note follows these sections instead of the note style's.
   template?: { name: string; sections: TemplateSection[] };
+  // The clinician's standing preferences for every note ("Write the plan as a numbered list").
+  preferences?: string[];
+  // A summary of this patient's earlier visits, for context only.
+  background?: string;
 };
 
 // ICD-10-CM codes. Every code the gateway returns is on the CMS list of billable codes for this year.
@@ -201,3 +205,50 @@ export type ScribeBilling = {
 
 export type TeamMember = { email: string; joined: boolean };
 export type TeamInfo = { seats: number; members: TeamMember[] };
+
+// ---- Freed-style helpers: preferences, edits, pre-visit summaries and visit levels ----
+
+// Standing preferences, saved in the browser and sent with every note.
+export const MAX_PREFERENCES = 20;
+export const MAX_PREFERENCE_CHARS = 200;
+// A pre-visit summary sent along with a note.
+export const MAX_BACKGROUND_CHARS = 4_000;
+
+// "Edit with AI": a change asked for in plain words. The whole note comes back with the same sections.
+export const MAX_EDIT_REQUEST_CHARS = 500;
+export type NoteEditRequest = { note: string; sections: string[]; request: string; specialty: Specialty };
+
+// "Learn from my edits": the note as written and as the clinician changed it. Up to 3 preferences come back.
+export const MAX_LEARNED_PREFERENCES = 3;
+export type LearnRequest = { before: string; after: string; specialty: Specialty };
+export type LearnResponse = { preferences: string[] };
+
+// Pre-visit summary: up to 3 earlier notes for the same patient, newest first.
+export const MAX_PRIOR_NOTES = 3;
+export type PriorNote = { date: string; note: string };
+export type PrevisitRequest = { notes: PriorNote[]; specialty: Specialty; reason?: string };
+
+// Office visit level (E/M). Short descriptions are Libertino's own wording.
+export const EM_CODES = [
+  { code: '99202', patient: 'new', level: 'Straightforward' },
+  { code: '99203', patient: 'new', level: 'Low' },
+  { code: '99204', patient: 'new', level: 'Moderate' },
+  { code: '99205', patient: 'new', level: 'High' },
+  { code: '99211', patient: 'established', level: 'Minimal' },
+  { code: '99212', patient: 'established', level: 'Straightforward' },
+  { code: '99213', patient: 'established', level: 'Low' },
+  { code: '99214', patient: 'established', level: 'Moderate' },
+  { code: '99215', patient: 'established', level: 'High' },
+] as const;
+export type EmCode = (typeof EM_CODES)[number]['code'];
+export const isEmCode = (value: unknown): value is EmCode => EM_CODES.some((item) => item.code === value);
+// "Established patient, moderate complexity"
+export const emDescription = (code: EmCode): string => {
+  const item = EM_CODES.find((entry) => entry.code === code);
+  if (!item) return '';
+  const who = item.patient === 'new' ? 'New patient' : 'Established patient';
+  return item.code === '99211' ? `${who}, minimal visit` : `${who}, ${item.level.toLowerCase()} complexity`;
+};
+export type EmLevel = { code: EmCode; description: string; why?: string };
+export type EmRequest = { note: string; specialty: Specialty; patient: 'new' | 'established' };
+export type EmResponse = { em: EmLevel | null };

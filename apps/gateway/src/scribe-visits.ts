@@ -3,7 +3,10 @@ import { createMiddleware } from 'hono/factory';
 import { streamSSE, type SSEStreamingApi } from 'hono/streaming';
 import { z } from 'zod';
 import {
+  MAX_BACKGROUND_CHARS,
   MAX_CLINICIAN_NOTES_CHARS,
+  MAX_PREFERENCE_CHARS,
+  MAX_PREFERENCES,
   MAX_SECTION_HINT,
   MAX_SECTION_TITLE,
   MAX_TEMPLATE_NAME,
@@ -102,6 +105,8 @@ const NoteRequestSchema = z.object({
   specialty: z.string().refine(isSpecialty),
   clinicianNotes: z.string().max(MAX_CLINICIAN_NOTES_CHARS).optional(),
   template: TemplateSchema.optional(),
+  preferences: z.array(oneLine(MAX_PREFERENCE_CHARS)).max(MAX_PREFERENCES).optional(),
+  background: z.string().max(MAX_BACKGROUND_CHARS).optional(),
 });
 
 const send = async (stream: SSEStreamingApi, event: NoteEvent) => {
@@ -132,7 +137,7 @@ export const readJson = async (read: () => Promise<unknown>) => {
 export const createNoteRoute = (deps: AppDeps): Handler<ScribeEnv> => async (c) => {
   const parsed = NoteRequestSchema.safeParse(await readJson(() => c.req.json()));
   if (!parsed.success) return c.json({ error: 'invalid_request' }, HTTP_INVALID);
-  const { transcript, noteStyle, specialty, clinicianNotes = '', template } = parsed.data;
+  const { transcript, noteStyle, specialty, clinicianNotes = '', template, preferences = [], background = '' } = parsed.data;
   if (!isNoteStyle(noteStyle) || !isSpecialty(specialty)) return c.json({ error: 'invalid_request' }, HTTP_INVALID);
 
   const userId = c.get('scribeUserId');
@@ -151,8 +156,8 @@ export const createNoteRoute = (deps: AppDeps): Handler<ScribeEnv> => async (c) 
       const chunks = deps.router.stream({
         model: 'smart',
         messages: [
-          { role: 'system', content: noteSystemPrompt(noteStyle, specialty, template) },
-          { role: 'user', content: noteUserPrompt(transcript, clinicianNotes) },
+          { role: 'system', content: noteSystemPrompt(noteStyle, specialty, template, preferences.filter(Boolean)) },
+          { role: 'user', content: noteUserPrompt(transcript, clinicianNotes, background) },
         ],
         maxTokens: NOTE_MAX_TOKENS,
         signal: upstream.signal,

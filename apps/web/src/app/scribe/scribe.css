@@ -1873,3 +1873,125 @@ textarea.sc-input {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Edit with AI, learning from edits, visit level and pre-visit summary */
+.sc-ai-edit {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--sh-input);
+}
+.sc-ai-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sc-ai-row > svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--act);
+}
+.sc-ai-row .sc-input {
+  flex: 1;
+  min-width: 200px;
+  border: 0;
+  box-shadow: none;
+}
+.sc-check.small {
+  font-size: 12px;
+  color: var(--mute);
+}
+.sc-learn {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--act-soft);
+}
+.sc-learn-head,
+.sc-previsit-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sc-learn-head > svg,
+.sc-previsit-head > svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--act);
+}
+.sc-learn-head .grow,
+.sc-previsit-head .grow {
+  flex: 1;
+  min-width: 0;
+}
+.sc-learn-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sc-learn-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 4px 4px 12px;
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--sh-chip);
+}
+.sc-learn-list li .grow {
+  flex: 1;
+  min-width: 0;
+}
+.sc-em {
+  margin-bottom: 16px;
+}
+.sc-em .sc-card-head {
+  flex-wrap: wrap;
+}
+.sc-em .sc-card-head .grow {
+  flex: 1;
+}
+.sc-em-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.sc-em-row .grow {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.sc-em-why {
+  color: var(--mute);
+}
+.sc-previsit {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--act-soft);
+}
+.sc-previsit h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+.sc-inline-icon {
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  vertical-align: -2px;
+}

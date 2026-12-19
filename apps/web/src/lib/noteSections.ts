@@ -20,3 +20,12 @@ export const noteAsText = (sections: NoteSection[]): string =>
   sections.map((section) => `${section.title.toUpperCase()}\n${section.body}`).join('\n\n');
 
 export const sectionAsText = (section: NoteSection): string => section.body;
+
+// The note with "## " headings, the way the scribe writes it, for sending back to be edited.
+export const noteAsMarkdown = (sections: NoteSection[]): string =>
+  sections.map((section) => `${HEADING_MARK}${section.title}\n${section.body}`).join('\n\n');
+
+// True when the clinician changed any section of the note the scribe first wrote.
+export const noteChanged = (before: readonly NoteSection[] | undefined, after: readonly NoteSection[]): boolean =>
+  Boolean(before?.length) &&
+  (before?.length !== after.length || after.some((section, index) => section.title !== before[index]?.title || section.body.trim() !== before[index]?.body.trim()));
