@@ -1,4 +1,4 @@
-import type { NoteEvent, NoteRequest, ScribeBilling, ScribeCheckoutRequest, ScribeUsage, TeamInfo } from '@libertino/contracts';
+import type { CodesRequest, CodesResponse, IcdCode, NoteEvent, NoteRequest, ScribeBilling, ScribeCheckoutRequest, ScribeUsage, TeamInfo } from '@libertino/contracts';
 
 // Calls to the gateway's scribe routes. The scribe session cookie rides along with every call.
 
@@ -67,6 +67,11 @@ const postJson = async <T>(path: string, body: unknown): Promise<T> => {
   if (!res.ok) throw await failure(res);
   return (await res.json()) as T;
 };
+
+// ICD-10-CM codes for a finished note, each checked against the CMS list by the gateway.
+export const suggestCodes = async (request: CodesRequest): Promise<IcdCode[]> => (await postJson<CodesResponse>('/scribe/codes', request)).codes;
+export const searchCodes = async (query: string): Promise<IcdCode[]> =>
+  (await getJson<CodesResponse>(`/scribe/codes/search?q=${encodeURIComponent(query)}`)).codes;
 
 export const getBilling = () => getJson<ScribeBilling>('/scribe/billing');
 

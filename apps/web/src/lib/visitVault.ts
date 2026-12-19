@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { NoteStyle, Specialty } from '@libertino/contracts';
+import type { IcdCode, NoteStyle, Specialty } from '@libertino/contracts';
 
 // Scribe visits, kept only in this browser and sealed with a key the browser won't hand out (AES-GCM, like the
 // chat vault). The server never stores a transcript or a note.
@@ -17,6 +17,10 @@ export type Visit = {
   transcript: string;
   clinicianNotes: string;
   sections: NoteSection[];
+  // The clinician's template the note was written with, if any (else noteStyle was used).
+  templateId?: string;
+  templateName?: string;
+  codes?: IcdCode[];
 };
 
 export type VisitSummary = Pick<Visit, 'id' | 'title' | 'createdAt' | 'durationMs' | 'noteStyle'> & { hasNote: boolean };

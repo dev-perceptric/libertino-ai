@@ -239,9 +239,14 @@ export function Dashboard() {
                   <dd>{style?.name}</dd>
                 </div>
               </dl>
-              <Link className="sc-btn" href="/scribe/welcome">
-                Change
-              </Link>
+              <div className="sc-plan-actions">
+                <Link className="sc-btn" href="/scribe/welcome">
+                  Change
+                </Link>
+                <Link className="sc-btn" href="/scribe/templates">
+                  Templates
+                </Link>
+              </div>
             </section>
             <PlanCard billing={billing} usage={usage} />
           </div>

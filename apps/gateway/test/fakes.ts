@@ -1,3 +1,4 @@
+import { createIcd10 } from '../src/icd10.js';
 import type { Hono } from 'hono';
 import { Writable } from 'node:stream';
 import { createApp, type AppDeps } from '../src/app.js';
@@ -164,6 +165,7 @@ export const makeDeps = (overrides: Partial<AppDeps> = {}): AppDeps => ({
     removeMember: async () => {},
   },
   scribeMailer: { send: async () => {} },
+  icd10: createIcd10(['J029    Acute pharyngitis, unspecified', 'J020    Streptococcal pharyngitis', 'I10     Essential (primary) hypertension']),
   ...overrides,
 });
 

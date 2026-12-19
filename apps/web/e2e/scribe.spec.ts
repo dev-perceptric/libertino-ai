@@ -257,3 +257,77 @@ test('a Team owner adds and removes people, and opens billing', async ({ page })
   await page.getByRole('button', { name: 'Change seats or billing' }).click();
   await expect(page).toHaveURL('https://billing.stripe.test/p/session');
 });
+
+test('a template made on the templates page shapes the note, and codes come back with it', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await fakeGateway(page, { user: onboarded() });
+  const sent: Record<string, unknown>[] = [];
+  const json = (route: Route, body: unknown) => route.fulfill({ status: OK, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const NOTE = '## Story\nSore throat x3 days.\n\n## Exam\nTonsils red.\n\n## Plan\n- Fluids';
+  await page.route('**/scribe/**', async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin === SITE) return route.fallback();
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: NO_CONTENT, headers: CORS });
+    if (request.method() === 'POST') sent.push({ path: url.pathname, ...JSON.parse(request.postData() ?? '{}') });
+    if (url.pathname === '/scribe/usage') return json(route, { used: 0, limit: null, resetsAt: '2027-01-01T00:00:00.000Z' });
+    if (url.pathname === '/scribe/codes') {
+      return json(route, {
+        codes: [
+          { code: 'J02.9', description: 'Acute pharyngitis, unspecified', why: 'sore throat, red tonsils' },
+          { code: 'R50.9', description: 'Fever, unspecified' },
+        ],
+      });
+    }
+    if (url.pathname === '/scribe/codes/search') return json(route, { codes: [{ code: 'J02.0', description: 'Streptococcal pharyngitis' }] });
+    if (url.pathname === '/scribe/note') {
+      const done = { type: 'done', used: 1, limit: null };
+      const body = `event: text\ndata: ${JSON.stringify({ type: 'text', text: NOTE })}\n\nevent: done\ndata: ${JSON.stringify(done)}\n\n`;
+      return route.fulfill({ status: OK, headers: { ...CORS, 'content-type': 'text/event-stream' }, body });
+    }
+    return json(route, {});
+  });
+
+  // Make a template from SOAP: rename it, reshape its sections and add a writing tip.
+  await page.goto('/scribe');
+  await page.getByRole('link', { name: 'Templates' }).click();
+  await page.getByRole('button', { name: 'New template' }).click();
+  await page.getByLabel('Template name').fill('Peds sick visit');
+  await page.getByLabel('Section 1 name').fill('Story');
+  await page.getByLabel('How to write section 1').fill('Short bullets.');
+  await page.getByLabel('Section 2 name').fill('Exam');
+  await page.getByRole('button', { name: 'Remove section 3' }).click();
+  await page.getByRole('button', { name: 'Save template' }).click();
+  await expect(page.getByText('Saved "Peds sick visit".')).toBeVisible();
+  await expect(page.locator('.sc-template-list')).toContainText('Story · Exam · Plan');
+
+  // Use it on a typed visit.
+  await page.goto('/scribe/visit');
+  await page.getByRole('button', { name: 'Type or paste the visit instead' }).click();
+  await page.getByLabel('Transcript').fill('Sore throat for three days.');
+  await page.getByLabel('Note format').selectOption({ label: 'Peds sick visit' });
+  await page.getByRole('button', { name: 'Write note', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Peds sick visit' })).toBeVisible();
+  expect(sent[0]).toMatchObject({
+    path: '/scribe/note',
+    noteStyle: 'soap',
+    template: { name: 'Peds sick visit', sections: [{ title: 'Story', hint: 'Short bullets.' }, { title: 'Exam', hint: '' }, { title: 'Plan', hint: '' }] },
+  });
+
+  // Codes are suggested from the finished note.
+  await expect(page.locator('.sc-code-list')).toContainText('J02.9');
+  expect(sent[1]).toMatchObject({ path: '/scribe/codes', specialty: 'Pediatrics' });
+  expect(String(sent[1].note)).toContain('STORY\nSore throat x3 days.');
+  await page.getByRole('button', { name: 'Remove R50.9' }).click();
+  await page.getByLabel('Find a code').fill('strep');
+  await page.getByRole('button', { name: 'Search' }).click();
+  await page.getByRole('button', { name: 'J02.0 Streptococcal pharyngitis' }).click();
+  await page.getByRole('button', { name: 'Copy codes' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('J02.9 Acute pharyngitis, unspecified\nJ02.0 Streptococcal pharyngitis');
+
+  // The template choice and the codes stay with the visit.
+  await page.reload();
+  await expect(page.locator('.sc-code-list')).toContainText('J02.0');
+  await expect(page.locator('.sc-code-list')).not.toContainText('R50.9');
+  await expect(page.getByLabel('Note format')).toHaveValue(/^template:/);
+});
