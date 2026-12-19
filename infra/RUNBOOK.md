@@ -32,7 +32,9 @@ Secrets (Settings → Secrets and variables → Actions):
 
 Variables (same page, Variables tab), only with the backup keys: `BACKUP_S3_ENDPOINT` (for example `https://s3.bhs.io.cloud.ovh.net`), `BACKUP_S3_REGION` (for example `bhs`), `BACKUP_S3_BUCKET`.
 
-Logins go through Clerk. The publishable key sits at the top of `deploy.yml` as `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (public by design). The deploy job reads the Clerk issuer from it and the gateway checks every token against that issuer.
+Scribe accounts (the doctor sign-up at `/scribe/signup`) go through Better Auth inside the gateway, at `api.libertino.chat/api/auth`. Accounts live in the `scribe` schema. `apply.sh` makes `BETTER_AUTH_SECRET` once and keeps it in `/docker/sb-libertino/.env`. Changing it signs every scribe user out. Confirm-email and reset-password emails go out through Resend from `hello@libertino.chat`, using the `RESEND_API_KEY` secret. Without it, nobody can confirm an address.
+
+Chat logins go through Clerk. The publishable key sits at the top of `deploy.yml` as `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (public by design). The deploy job reads the Clerk issuer from it and the gateway checks every token against that issuer.
 
 ## How a change goes live
 

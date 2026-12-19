@@ -85,3 +85,11 @@ it('config maps every model choice to a DeepInfra model, and has vision and voic
   expect(c.transcribeModel).toBe('openai/whisper-large-v3-turbo');
   expect(loadConfig({ ...base, MODEL_FAST: 'my/fast' }).models.fast).toBe('my/fast');
 });
+
+it('scribe logins stay off until BETTER_AUTH_SECRET is set, and need a long secret', () => {
+  expect(loadConfig(base).scribe).toBeNull();
+  const longSecret = 'a'.repeat(64);
+  expect(loadConfig({ ...base, BETTER_AUTH_SECRET: longSecret }).scribe).toEqual({ authSecret: longSecret, resendApiKey: null });
+  expect(loadConfig({ ...base, BETTER_AUTH_SECRET: longSecret, RESEND_API_KEY: 're_x' }).scribe?.resendApiKey).toBe('re_x');
+  expect(() => loadConfig({ ...base, BETTER_AUTH_SECRET: 'short' })).toThrow(/BETTER_AUTH_SECRET/);
+});

@@ -9,7 +9,8 @@
 #   libertino-backup      nightly database backup with a restore test (systemd timer)
 #   libertino-watch       every-minute check of the site, emails through Resend (systemd timer)
 #
-# Logins go through Clerk; the gateway checks Clerk tokens against CLERK_ISSUER.
+# Chat logins go through Clerk; the gateway checks Clerk tokens against CLERK_ISSUER. Scribe logins go through
+# Better Auth inside the gateway, with accounts in the `scribe` schema.
 #
 # Prints only names and statuses. Never a secret value.
 set -euo pipefail
@@ -65,6 +66,11 @@ if [ ! -f "$SB/.env" ]; then
   } > "$SB/.env.new"
   install -m 600 "$SB/.env.new" "$SB/.env"
   rm -f "$SB/.env.new"
+fi
+# Scribe logins (Better Auth) sign their cookies with this. Made once and kept, or everyone would be signed out.
+if ! grep -q '^BETTER_AUTH_SECRET=' "$SB/.env"; then
+  log "making the scribe login secret"
+  set_env "$SB/.env" BETTER_AUTH_SECRET "$(openssl rand -hex 32)"
 fi
 # shellcheck disable=SC1091
 . "$SB/.env"
@@ -182,6 +188,9 @@ SQL
   printf 'CLERK_ISSUER=%s\n' "$CLERK_ISSUER"
   printf 'DEEPINFRA_API_KEY=%s\n' "$DEEPINFRA_API_KEY"
   printf 'ALLOWED_ORIGIN=https://libertino.chat\n'
+  printf 'BETTER_AUTH_SECRET=%s\n' "$BETTER_AUTH_SECRET"
+  # Scribe account emails (confirm address, reset password) go out through Resend.
+  if [ -n "${RESEND_API_KEY:-}" ]; then printf 'RESEND_API_KEY=%s\n' "$RESEND_API_KEY"; fi
   if [ -n "${OPENROUTER_API_KEY:-}" ]; then
     printf 'OPENROUTER_API_KEY=%s\n' "$OPENROUTER_API_KEY"
     printf 'FALLBACK_MODEL_FAST=%s\n' "${FALLBACK_MODEL_FAST:-}"
