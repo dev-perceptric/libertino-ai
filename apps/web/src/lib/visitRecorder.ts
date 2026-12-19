@@ -3,6 +3,7 @@
 
 export const SEGMENT_MS = 30_000;
 export const NO_MIC = "Libertino can't use your microphone. Allow it in your browser settings, then try again.";
+export const NO_SHARED_SOUND = 'No sound came with the shared screen. Share the tab or window of your video call and turn on "Share audio", then try again.';
 
 const TYPES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
 const LEVEL_FFT_SIZE = 512;
@@ -12,6 +13,22 @@ const LEVEL_GAIN = 4;
 
 export const canRecordVisits = (): boolean =>
   typeof window !== 'undefined' && typeof MediaRecorder !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia);
+
+// Telehealth: the patient's voice comes from the video call, so the call's sound is recorded with the microphone.
+export const canRecordComputerSound = (): boolean => canRecordVisits() && Boolean(navigator.mediaDevices?.getDisplayMedia);
+
+// The video call's tab or window, with its sound. Only the sound is kept.
+const shareComputerSound = async (): Promise<MediaStream> => {
+  let shared: MediaStream;
+  try {
+    shared = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+  } catch {
+    throw new Error(NO_SHARED_SOUND);
+  }
+  shared.getVideoTracks().forEach((track) => track.stop());
+  if (!shared.getAudioTracks().length) throw new Error(NO_SHARED_SOUND);
+  return shared;
+};
 
 export type VisitRecorder = {
   pause(): void;
@@ -23,20 +40,38 @@ export type VisitRecorder = {
 export const startVisitRecorder = async (handlers: {
   onSegment: (audio: Blob) => void;
   onLevel: (level: number) => void;
+  // Also record the computer's sound, for a telehealth visit.
+  computerSound?: boolean;
 }): Promise<VisitRecorder> => {
-  let stream: MediaStream;
+  let mic: MediaStream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
   } catch {
     throw new Error(NO_MIC);
   }
+  let shared: MediaStream | null = null;
+  if (handlers.computerSound) {
+    try {
+      shared = await shareComputerSound();
+    } catch (error) {
+      mic.getTracks().forEach((track) => track.stop());
+      throw error;
+    }
+  }
   const mimeType = TYPES.find((type) => MediaRecorder.isTypeSupported(type));
 
-  // A level meter, so the clinician can see the microphone hears the room.
+  // The microphone and the call's sound go into one track. A level meter on it shows the clinician it hears both.
   const audioContext = new AudioContext();
   const analyser = audioContext.createAnalyser();
   analyser.fftSize = LEVEL_FFT_SIZE;
-  audioContext.createMediaStreamSource(stream).connect(analyser);
+  const mixed = audioContext.createMediaStreamDestination();
+  [mic, shared].forEach((source) => {
+    if (!source) return;
+    const node = audioContext.createMediaStreamSource(source);
+    node.connect(analyser);
+    node.connect(mixed);
+  });
+  const stream = shared ? mixed.stream : mic;
   const samples = new Uint8Array(analyser.fftSize);
   let frame = 0;
   const measure = () => {
@@ -96,7 +131,7 @@ export const startVisitRecorder = async (handlers: {
       endPart();
       await lastPart;
       cancelAnimationFrame(frame);
-      stream.getTracks().forEach((track) => track.stop());
+      [mic, shared, stream].forEach((source) => source?.getTracks().forEach((track) => track.stop()));
       await audioContext.close();
     },
   };

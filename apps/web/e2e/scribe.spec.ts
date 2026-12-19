@@ -518,3 +518,101 @@ test('notes copy in the EHR format from Settings, one section at a time, and exp
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Visits' }).click();
   await expect(page.locator('.sc-visits tbody tr')).toHaveCount(1);
 });
+
+test('notes follow saved preferences, can be edited with AI, learn from edits, and get a visit level and a pre-visit summary', async ({ page }) => {
+  await fakeGateway(page, { user: onboarded() });
+  const json = (route: Route, body: unknown) => route.fulfill({ status: OK, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const stream = (route: Route, text: string, done: Record<string, unknown> = { type: 'done' }) =>
+    route.fulfill({
+      status: OK,
+      headers: { ...CORS, 'content-type': 'text/event-stream' },
+      body: `event: text\ndata: ${JSON.stringify({ type: 'text', text })}\n\nevent: done\ndata: ${JSON.stringify(done)}\n\n`,
+    });
+  const posts: { path: string; body: Record<string, unknown> }[] = [];
+  const NOTE = '## Subjective\nSore throat x3 days.\n\n## Plan\n- Fluids';
+  await page.route('**/scribe/**', async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin === SITE) return route.fallback();
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: NO_CONTENT, headers: CORS });
+    const body = request.postData() ? JSON.parse(request.postData() ?? '{}') : {};
+    if (request.method() === 'POST') posts.push({ path: url.pathname, body });
+    if (url.pathname === '/scribe/usage') return json(route, { used: 0, limit: null, resetsAt: '2027-01-01T00:00:00.000Z' });
+    if (url.pathname === '/scribe/codes') return json(route, { codes: [] });
+    if (url.pathname === '/scribe/em') {
+      const code = body.patient === 'new' ? '99203' : '99213';
+      const description = body.patient === 'new' ? 'New patient, low complexity' : 'Established patient, low complexity';
+      return json(route, { em: { code, description, why: 'One acute illness, over-the-counter care.' } });
+    }
+    if (url.pathname === '/scribe/note') return stream(route, NOTE, { type: 'done', used: 1, limit: null });
+    if (url.pathname === '/scribe/edit') return stream(route, '## Subjective\nSore throat x3 days.\n\n## Plan\n1. Fluids');
+    if (url.pathname === '/scribe/learn') return json(route, { preferences: ['Spell out abbreviations.'] });
+    if (url.pathname === '/scribe/previsit') return stream(route, 'Last visit\n- Dec 2026: sore throat, fluids.');
+    return json(route, {});
+  });
+  const posted = (path: string) => posts.filter((post) => post.path === path);
+
+  // A standing preference from Settings rides along with every note.
+  await page.goto('/scribe/settings');
+  await page.getByLabel('New preference').fill('Keep the subjective to two lines');
+  await page.getByRole('button', { name: 'Add' }).click();
+  await expect(page.getByRole('list', { name: 'Your note preferences' })).toContainText('Keep the subjective to two lines');
+
+  // A new patient's first visit.
+  await page.goto('/scribe/visit');
+  await page.getByLabel('Patient (optional)').fill('JD 1042');
+  await expect(page.getByText(/earlier visit/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Type or paste the visit instead' }).click();
+  await page.getByRole('textbox', { name: 'Transcript' }).fill('Sore throat for three days.');
+  await page.getByRole('button', { name: 'Write note', exact: true }).click();
+  await expect(page.getByLabel('Plan', { exact: true })).toHaveValue('- Fluids');
+  expect(posted('/scribe/note')[0].body.preferences).toEqual(['Keep the subjective to two lines']);
+  expect(posted('/scribe/note')[0].body.background).toBeUndefined();
+
+  // The visit level is picked for a new patient.
+  await page.getByRole('tab', { name: 'Codes' }).click();
+  await expect(page.locator('.sc-em')).toContainText('99203');
+  await expect(page.locator('.sc-em')).toContainText('New patient, low complexity');
+  expect(posted('/scribe/em')[0].body.patient).toBe('new');
+  await page.getByRole('radio', { name: 'Established' }).click();
+  await expect(page.locator('.sc-em')).toContainText('99213');
+
+  // Edit with AI, kept for every note, and undone.
+  await page.getByRole('tab', { name: 'Note' }).click();
+  await page.getByLabel('Change to make').fill('Make the plan a numbered list');
+  await page.getByLabel('Do this for every note').check();
+  await page.getByRole('button', { name: 'Edit note' }).click();
+  await expect(page.getByLabel('Plan', { exact: true })).toHaveValue('1. Fluids');
+  expect(posted('/scribe/edit')[0].body).toMatchObject({ sections: ['Subjective', 'Plan'], request: 'Make the plan a numbered list' });
+  await page.getByRole('button', { name: 'Undo the last edit' }).click();
+  await expect(page.getByLabel('Plan', { exact: true })).toHaveValue('- Fluids');
+
+  // A hand edit, then learning from it.
+  await page.getByLabel('Subjective', { exact: true }).fill('Sore throat for 3 days.');
+  await page.getByRole('button', { name: 'Learn from my edits' }).click();
+  await page.getByRole('button', { name: 'Keep: Spell out abbreviations.' }).click();
+  await expect(page.locator('.sc-learn')).toContainText('Saved');
+  expect(posted('/scribe/learn')[0].body).toMatchObject({ before: expect.stringContaining('x3 days'), after: expect.stringContaining('for 3 days') });
+
+  // The same patient comes back: their earlier note is summed up first and sent along as background.
+  await page.goto('/scribe/visit');
+  await page.getByLabel('Patient (optional)').fill('jd 1042');
+  await expect(page.getByText(/^1 earlier visit, last on/)).toBeVisible();
+  await page.getByRole('button', { name: 'Prepare a pre-visit summary' }).click();
+  await expect(page.getByLabel('Before the visit')).toHaveValue('Last visit\n- Dec 2026: sore throat, fluids.');
+  expect(String((posted('/scribe/previsit')[0].body.notes as { note: string }[])[0].note)).toContain('Sore throat for 3 days.');
+  await page.getByRole('button', { name: 'Type or paste the visit instead' }).click();
+  await page.getByRole('textbox', { name: 'Transcript' }).fill('Back for a check.');
+  await page.getByRole('button', { name: 'Write note', exact: true }).click();
+  await expect(page.getByLabel('Plan', { exact: true })).toHaveValue('- Fluids');
+  const second = posted('/scribe/note')[1].body;
+  expect(second.background).toBe('Last visit\n- Dec 2026: sore throat, fluids.');
+  expect(second.preferences).toEqual(['Keep the subjective to two lines', 'Make the plan a numbered list', 'Spell out abbreviations.']);
+  await page.getByRole('tab', { name: 'Codes' }).click();
+  await expect(page.locator('.sc-em')).toContainText('99213');
+
+  // Both visits show the patient on the list.
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Visits' }).click();
+  await expect(page.locator('.sc-visits').getByRole('cell', { name: 'jd 1042', exact: true })).toHaveCount(1);
+  await expect(page.locator('.sc-visits').getByRole('cell', { name: 'JD 1042', exact: true })).toHaveCount(1);
+});

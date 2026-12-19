@@ -3,6 +3,13 @@ import type {
   CodesResponse,
   DocumentEvent,
   DocumentRequest,
+  EmLevel,
+  EmRequest,
+  EmResponse,
+  LearnRequest,
+  LearnResponse,
+  NoteEditRequest,
+  PrevisitRequest,
   FormFillRequest,
   FormFillResponse,
   IcdCode,
@@ -150,3 +157,19 @@ export const writeNote = async (
   const done = await streamText<NoteEvent>('/scribe/note', request, onText, signal);
   return done.type === 'done' ? { used: done.used, limit: done.limit } : { used: 0, limit: null };
 };
+
+// Streams the whole note back with the asked-for change made.
+export const editNote = async (request: NoteEditRequest, onText: (text: string) => void, signal?: AbortSignal): Promise<void> => {
+  await streamText<DocumentEvent>('/scribe/edit', request, onText, signal);
+};
+
+// Short preferences learned from the clinician's edits to a note.
+export const learnFromEdits = async (request: LearnRequest): Promise<string[]> => (await postJson<LearnResponse>('/scribe/learn', request)).preferences;
+
+// Streams a summary of a returning patient's earlier visits.
+export const writePrevisit = async (request: PrevisitRequest, onText: (text: string) => void, signal?: AbortSignal): Promise<void> => {
+  await streamText<DocumentEvent>('/scribe/previsit', request, onText, signal);
+};
+
+// The visit's E/M level, checked against the codes for its kind of patient.
+export const suggestEm = async (request: EmRequest): Promise<EmLevel | null> => (await postJson<EmResponse>('/scribe/em', request)).em;

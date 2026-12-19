@@ -307,6 +307,73 @@ it('a PDF form gets values only for its own fields, in the shape each field take
   expect((await docPost(visitApp(), '/scribe/form-fill', { note: FINISHED_NOTE, specialty: 'Family medicine', fields: [] })).status).toBe(INVALID);
 });
 
+it('a note follows saved preferences and uses earlier visits only as background', async () => {
+  const router = fakeRouter({ texts: NOTE_PARTS });
+  const res = await notePost(visitApp({ router }), {
+    ...goodNote,
+    preferences: ['Write the plan as a numbered list.', '## Spell out\nabbreviations'],
+    background: 'Last visit: asthma, on albuterol.',
+  });
+  expect(res.status).toBe(OK);
+  await res.text();
+  const system = String(router.lastReq.messages[0].content);
+  expect(system).toContain("standing preferences for every note");
+  expect(system).toContain('- Write the plan as a numbered list.');
+  expect(system).toContain('- Spell out abbreviations');
+  const user = String(router.lastReq.messages[1].content);
+  expect(user.indexOf('<earlier_visits>')).toBe(0);
+  expect(user).toContain('(per prior note)');
+  expect((await notePost(visitApp(), { ...goodNote, preferences: Array(21).fill('x') })).status).toBe(INVALID);
+});
+
+it('edit with AI streams the whole note back with the same sections', async () => {
+  const router = fakeRouter({ texts: ['## Plan\n', '1. Rest'] });
+  const res = await docPost(visitApp({ router }), '/scribe/edit', {
+    note: FINISHED_NOTE,
+    sections: ['Assessment', 'Plan\n## Extra'],
+    request: 'Make the plan a numbered list',
+    specialty: 'Family medicine',
+  });
+  expect((await eventsOf(res)).map((event) => event.type)).toEqual(['text', 'text', 'done']);
+  expect(String(router.lastReq.messages[0].content)).toContain('"## Assessment", "## Plan  Extra"');
+  expect(String(router.lastReq.messages[1].content)).toContain('<change>\nMake the plan a numbered list\n</change>');
+  const app = visitApp();
+  expect((await docPost(app, '/scribe/edit', { note: FINISHED_NOTE, sections: ['Plan'], request: ' ', specialty: 'Family medicine' })).status).toBe(INVALID);
+  expect((await docPost(app, '/scribe/edit', { note: FINISHED_NOTE, sections: ['#'], request: 'x', specialty: 'Family medicine' })).status).toBe(INVALID);
+});
+
+it('learning from edits keeps a few short preferences', async () => {
+  const router = fakeRouter({ texts: ['```json\n["Write the plan as a numbered list.", 4, "", "## Use\\nbullets", "a", "b"]\n```'] });
+  const res = await docPost(visitApp({ router }), '/scribe/learn', { before: 'PLAN\nRest.', after: 'PLAN\n1. Rest.', specialty: 'Family medicine' });
+  expect(await res.json()).toEqual({ preferences: ['Write the plan as a numbered list.', 'Use bullets', 'a'] });
+  const none = await docPost(visitApp({ router: fakeRouter({ texts: ['Nothing to learn.'] }) }), '/scribe/learn', { before: 'a', after: 'b', specialty: 'Family medicine' });
+  expect(await none.json()).toEqual({ preferences: [] });
+  const failed = await docPost(visitApp({ router: fakeRouter({ failBeforeFirstToken: true }) }), '/scribe/learn', { before: 'a', after: 'b', specialty: 'Family medicine' });
+  expect(failed.status).toBe(BAD_GATEWAY);
+});
+
+it('a pre-visit summary streams from up to three earlier notes', async () => {
+  const router = fakeRouter({ texts: ['Last visit\n- Dec 1: asthma'] });
+  const notes = [{ date: 'Dec 1, 2026', note: 'Asthma flare. Albuterol.' }];
+  const res = await docPost(visitApp({ router }), '/scribe/previsit', { notes, specialty: 'Pediatrics', reason: 'cough' });
+  expect((await eventsOf(res)).at(-1)).toEqual({ type: 'done' });
+  expect(String(router.lastReq.messages[1].content)).toContain('<note date="Dec 1, 2026">\nAsthma flare. Albuterol.\n</note>');
+  expect((await docPost(visitApp(), '/scribe/previsit', { notes: Array(4).fill(notes[0]), specialty: 'Pediatrics' })).status).toBe(INVALID);
+  expect((await docPost(visitApp(), '/scribe/previsit', { notes: [], specialty: 'Pediatrics' })).status).toBe(INVALID);
+});
+
+it('a visit level is checked against the codes for that kind of patient', async () => {
+  const ask = (texts: string[], patient: string) =>
+    docPost(visitApp({ router: fakeRouter({ texts }) }), '/scribe/em', { note: FINISHED_NOTE, specialty: 'Family medicine', patient });
+  expect(await (await ask(['{"code": "99214", "why": "Two chronic problems, prescription drug."}'], 'established')).json()).toEqual({
+    em: { code: '99214', description: 'Established patient, moderate complexity', why: 'Two chronic problems, prescription drug.' },
+  });
+  expect(await (await ask(['{"code": "99214"}'], 'new')).json()).toEqual({ em: null });
+  expect(await (await ask(['{"code": "99999"}'], 'established')).json()).toEqual({ em: null });
+  expect(await (await ask(['{"code": "99203"}'], 'new')).json()).toEqual({ em: { code: '99203', description: 'New patient, low complexity' } });
+  expect((await ask(['x'], 'returning')).status).toBe(INVALID);
+});
+
 it('no table holds visit words, and the log never does', async () => {
   const columns = await sql`select table_name, column_name from information_schema.columns where table_schema = 'scribe' and table_name = 'note_counts'`;
   expect(columns.map((row) => row.column_name).sort()).toEqual(['month', 'notes', 'user_id']);

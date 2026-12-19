@@ -1,7 +1,8 @@
 'use client';
 import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { AlignLeft, AtSign, Check, DatabaseBackup, Download, FileText, Hash, Heading, List, MonitorCheck, Stethoscope, Type, Upload, UserRound, Settings } from 'lucide-react';
-import { NOTE_STYLES, SPECIALTIES } from '@libertino/contracts';
+import { AlignLeft, AtSign, Check, DatabaseBackup, GraduationCap, Plus, X, Download, FileText, Hash, Heading, List, MonitorCheck, Stethoscope, Type, Upload, UserRound, Settings } from 'lucide-react';
+import { MAX_PREFERENCE_CHARS, MAX_PREFERENCES, NOTE_STYLES, SPECIALTIES } from '@libertino/contracts';
+import { cleanPreference, savePreferences, usePreferences, withPreferences } from '@/lib/notePreferences';
 import { errorMessage, scribeAuth, type ScribeUser } from '@/lib/scribeAuth';
 import { EHR_PRESETS, downloadFile, formatNote, isEhrPreset, presetFormat, type Bullet, type EhrFormat, type HeadingStyle, type Spacing } from '@/lib/ehrExport';
 import { saveEhrSettings, useEhrSettings } from '@/lib/ehrSettings';
@@ -10,7 +11,7 @@ import { openVisitVault } from '@/lib/visitVault';
 import { AppShell, PageBody, ShellLoading } from './AppShell';
 import { FormError } from './AuthShell';
 import { useScribeUser } from './useScribeUser';
-import { CardHead, Prop, Props } from './ui';
+import { CardHead, IconButton, Prop, Props } from './ui';
 
 export function SettingsScreen() {
   const { user, refetch } = useScribeUser({ needsOnboarding: true });
@@ -94,6 +95,7 @@ function SettingsForm({ user, onSaved }: { user: ScribeUser; onSaved: () => void
             </button>
           </div>
         </form>
+        <PreferencesCard />
         <EhrCard />
         <BackupCard />
       </PageBody>
@@ -187,6 +189,55 @@ const restoreLine = (restored: number, skipped: number) => {
 };
 
 // A backup file of every visit on this device, and restoring one. Visits live only in this browser.
+// The clinician's standing preferences, sent with every note. Edit with AI and Learn from my edits add to it too.
+function PreferencesCard() {
+  const preferences = usePreferences();
+  const [text, setText] = useState('');
+  const full = preferences.length >= MAX_PREFERENCES;
+
+  const add = (event: FormEvent) => {
+    event.preventDefault();
+    if (!cleanPreference(text) || full) return;
+    savePreferences(withPreferences(preferences, [text]));
+    setText('');
+  };
+
+  return (
+    <section className="sc-card sc-form" aria-labelledby="prefs-title">
+      <CardHead icon={GraduationCap} title="Note preferences" id="prefs-title" />
+      <p className="sc-fine">How you like every note written. Libertino follows these each time.</p>
+      {preferences.length ? (
+        <ul className="sc-learn-list" aria-label="Your note preferences">
+          {preferences.map((item) => (
+            <li key={item}>
+              <span className="grow">{item}</span>
+              <IconButton label={`Remove: ${item}`} icon={X} tone="danger" onClick={() => savePreferences(preferences.filter((have) => have !== item))} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <form className="sc-inline-form" onSubmit={add}>
+        <label className="sr-only" htmlFor="new-preference">
+          New preference
+        </label>
+        <input
+          id="new-preference"
+          className="sc-input"
+          type="text"
+          maxLength={MAX_PREFERENCE_CHARS}
+          placeholder="Write the plan as a numbered list"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          disabled={full}
+        />
+        <button className="sc-btn" type="submit" disabled={full || !text.trim()}>
+          <Plus aria-hidden="true" /> Add
+        </button>
+      </form>
+    </section>
+  );
+}
+
 function BackupCard() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<RestoreResult>(null);

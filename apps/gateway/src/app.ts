@@ -34,6 +34,7 @@ import type { Mailer } from './mail.js';
 import type { Icd10 } from './icd10.js';
 import { createCodeSearchRoute, createCodesRoute } from './scribe-codes.js';
 import { createDocumentRoute, createFormFillRoute } from './scribe-documents.js';
+import { createEditRoute, createEmRoute, createLearnRoute, createPrevisitRoute } from './scribe-assist.js';
 
 // Up to 8 photos of about 3 MB each, plus the words.
 const CHAT_BODY_LIMIT = 30 * 1024 * 1024;
@@ -133,6 +134,10 @@ export const createApp = (deps: AppDeps): Hono => {
   app.get('/scribe/codes/search', createCodeSearchRoute(deps));
   app.post('/scribe/document', tooLarge(NOTE_BODY_LIMIT), createDocumentRoute(deps));
   app.post('/scribe/form-fill', tooLarge(NOTE_BODY_LIMIT), createFormFillRoute(deps));
+  app.post('/scribe/edit', tooLarge(NOTE_BODY_LIMIT), createEditRoute(deps));
+  app.post('/scribe/learn', tooLarge(NOTE_BODY_LIMIT), createLearnRoute(deps));
+  app.post('/scribe/previsit', tooLarge(NOTE_BODY_LIMIT), createPrevisitRoute(deps));
+  app.post('/scribe/em', tooLarge(NOTE_BODY_LIMIT), createEmRoute(deps));
   const smallBody = tooLarge(AUTH_BODY_LIMIT);
   app.get('/scribe/billing', createScribeBillingRoute(deps));
   app.post('/scribe/billing/checkout', smallBody, createScribeCheckoutRoute(deps));

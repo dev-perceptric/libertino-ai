@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { CalendarDays, CircleDot, FileDown, FileText, Hash, Info, LayoutTemplate, ListChecks, Mail, Mic, Search, Timer, X } from 'lucide-react';
+import { CalendarDays, CircleDot, FileDown, FileText, Hash, Info, LayoutTemplate, ListChecks, Mail, Mic, Search, Timer, UserRound, X } from 'lucide-react';
 import { NOTE_STYLES, type ScribeBilling, type ScribeUsage } from '@libertino/contracts';
 import { getBilling, getUsage } from '@/lib/scribeApi';
 import { openVisitVault, type Visit, type VisitSummary } from '@/lib/visitVault';
@@ -88,6 +88,7 @@ function VisitsTable({ visits, selection }: { visits: VisitSummary[]; selection:
               />
             </th>
             <Th icon={FileText}>Visit</Th>
+            <Th icon={UserRound}>Patient</Th>
             <Th icon={CalendarDays}>Date</Th>
             <Th icon={Timer} className="num">
               Length
@@ -124,6 +125,7 @@ function VisitsTable({ visits, selection }: { visits: VisitSummary[]; selection:
                     {visit.title}
                   </Link>
                 </td>
+                <td>{visit.patient ?? ''}</td>
                 <td className="muted">{when(visit.createdAt)}</td>
                 <td className="num muted">{visit.durationMs ? `${minutes(visit.durationMs)} min` : ''}</td>
                 <td>
@@ -192,7 +194,7 @@ export function Dashboard() {
 
   const turningOn = Boolean(upgraded) && billing?.plan === 'free';
   const needle = query.trim().toLowerCase();
-  const shown = visits?.filter((visit) => !needle || visit.title.toLowerCase().includes(needle)) ?? [];
+  const shown = visits?.filter((visit) => !needle || `${visit.title} ${visit.patient ?? ''}`.toLowerCase().includes(needle)) ?? [];
   const newVisit = (
     <a className="sc-btn act" href="/scribe/visit">
       <Mic aria-hidden="true" />
@@ -221,7 +223,7 @@ export function Dashboard() {
               <label className="sc-search">
                 <Search aria-hidden="true" />
                 <span className="sr-only">Find a visit</span>
-                <input className="sc-input" type="search" placeholder="Find a visit" value={query} onChange={(event) => setQuery(event.target.value)} />
+                <input className="sc-input" type="search" placeholder="Find a visit or patient" value={query} onChange={(event) => setQuery(event.target.value)} />
               </label>
               <span className="grow" />
               <span className="sc-count">

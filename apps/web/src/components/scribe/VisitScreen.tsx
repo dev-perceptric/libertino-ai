@@ -11,7 +11,9 @@ import {
   MonitorCheck,
   FileInput,
   FileText,
+  Gauge,
   Hash,
+  History,
   Keyboard,
   LayoutTemplate,
   ListChecks,
@@ -26,15 +28,19 @@ import {
   Stethoscope,
   Timer,
   Trash2,
+  UserRound,
+  Video,
 } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  MAX_BACKGROUND_CHARS,
   MAX_CLINICIAN_NOTES_CHARS,
   MAX_TRANSCRIPT_CHARS,
   NOTE_STYLES,
   isNoteStyle,
   isSpecialty,
+  type EmLevel,
   type IcdCode,
   type NoteStyle,
   type ScribeUsage,
@@ -44,17 +50,22 @@ import { FormError } from './AuthShell';
 import { CodesPanel, codesAsText, type CodesStatus } from './CodesPanel';
 import { DocumentsPanel } from './DocumentsPanel';
 import { PdfFormPanel } from './PdfFormPanel';
+import { EditWithAi, LearnFromEdits } from './NoteAssist';
+import { PrevisitPanel } from './PrevisitPanel';
+import { VisitLevel, emAsText, type EmPatient, type EmStatus } from './VisitLevel';
 import { AppShell, PageBody, ShellLoading } from './AppShell';
 import { Badge, Empty, IconButton, Prop, Props, TabPanel, Tabs, type TabItem } from './ui';
 import { useScribeUser } from './useScribeUser';
-import { noteAsText, parseNote } from '@/lib/noteSections';
+import { noteAsText, noteChanged, parseNote } from '@/lib/noteSections';
+import { usePreferences } from '@/lib/notePreferences';
+import { earlierVisits, knownPatients } from '@/lib/patientHistory';
 import { EHR_PRESETS, copyRich, downloadFile, exportFileName, formatNote, formatSection, noteHtml, visitsText, type ExportVisit } from '@/lib/ehrExport';
 import { useEhrSettings } from '@/lib/ehrSettings';
-import { ScribeApiError, getUsage, suggestCodes, transcribeSegment, writeNote } from '@/lib/scribeApi';
+import { ScribeApiError, getUsage, suggestCodes, suggestEm, transcribeSegment, writeNote } from '@/lib/scribeApi';
 import { formatFrom, formatValue, useTemplates, type NoteFormat } from '@/lib/noteTemplates';
 import { SCRIBE_HOME, type ScribeUser } from '@/lib/scribeAuth';
-import { canRecordVisits, startVisitRecorder, type VisitRecorder } from '@/lib/visitRecorder';
-import { openVisitVault, type NoteSection, type SavedDocument, type Visit, type VisitVault } from '@/lib/visitVault';
+import { canRecordComputerSound, canRecordVisits, startVisitRecorder, type VisitRecorder } from '@/lib/visitRecorder';
+import { openVisitVault, type NoteSection, type SavedDocument, type Visit, type VisitSummary, type VisitVault } from '@/lib/visitVault';
 
 type VisitTab = 'note' | 'codes' | 'letters' | 'forms' | 'transcript';
 
@@ -71,6 +82,7 @@ const CLOCK_DIGITS = 2;
 // The clock redraws four times a second so it never looks stuck.
 const CLOCK_TICK_MS = 250;
 const MIN_SECTION_ROWS = 2;
+const MAX_PATIENT_CHARS = 40;
 
 const RECORDING_LABEL: Record<'recording' | 'paused' | 'finishing', string> = {
   recording: 'Recording',
@@ -146,6 +158,16 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
   const [copied, setCopied] = useState('');
   const [loaded, setLoaded] = useState(!openId);
   const [tab, setTab] = useState<VisitTab>(openId ? 'note' : 'transcript');
+  const [patient, setPatient] = useState('');
+  const [previsit, setPrevisit] = useState('');
+  const [summaries, setSummaries] = useState<VisitSummary[]>([]);
+  const [computerSound, setComputerSound] = useState(false);
+  const [em, setEm] = useState<EmLevel | null | undefined>(undefined);
+  const [emPatient, setEmPatient] = useState<EmPatient>('established');
+  const [emStatus, setEmStatus] = useState<EmStatus>('idle');
+  // An Edit with AI change streaming in.
+  const [editing, setEditing] = useState(false);
+  const preferences = usePreferences();
 
   const vaultRef = useRef<VisitVault | null>(null);
   const recorderRef = useRef<VisitRecorder | null>(null);
@@ -185,6 +207,10 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
       setFormat(found.templateId ? { kind: 'template', id: found.templateId } : { kind: 'style', style: found.noteStyle });
       setSections(found.sections);
       setCodes(found.codes ?? []);
+      setPatient(found.patient ?? '');
+      setPrevisit(found.previsit ?? '');
+      setEm(found.em);
+      setEmPatient(found.emPatient ?? 'established');
       setElapsed(found.durationMs);
       setStage(found.sections.length ? 'done' : 'review');
       setTab(found.sections.length ? 'note' : 'transcript');
@@ -195,6 +221,19 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
       cancelled = true;
     };
   }, [openId, router, vault]);
+
+  // Earlier visits on this device, to find a returning patient's notes.
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      const list = await (await vault()).list();
+      if (!cancelled) setSummaries(list);
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [vault]);
 
   useEffect(() => {
     const load = async () => {
@@ -235,6 +274,8 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
         transcript,
         clinicianNotes,
         sections,
+        patient: patient.trim() || undefined,
+        previsit: previsit.trim() || undefined,
       };
       const next = { ...base, ...changes, updatedAt: Date.now() };
       openVisitRef.current = next.id;
@@ -244,7 +285,7 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
       if (!openId) router.replace(`/scribe/visit?id=${next.id}`, { scroll: false });
       return next;
     },
-    [visit, title, elapsed, specialty, noteStyle, transcript, clinicianNotes, sections, vault, openId, router],
+    [visit, title, elapsed, specialty, noteStyle, transcript, clinicianNotes, sections, patient, previsit, vault, openId, router],
   );
 
   // Sends one part, trying a few times. Parts go one after another so the words stay in order.
@@ -286,6 +327,7 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
           sendPart(blobsRef.current.length - 1);
         },
         onLevel: setLevel,
+        computerSound,
       });
       setStage('recording');
     } catch (caught) {
@@ -356,6 +398,23 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
     }
   };
 
+  const suggestLevel = async (from: Visit, kind: EmPatient) => {
+    setEmStatus('loading');
+    try {
+      const found = await suggestEm({ note: noteAsText(from.sections), specialty, patient: kind });
+      setEm(found);
+      setEmStatus('idle');
+      await persist({ ...(latestRef.current ?? from), em: found, emPatient: kind });
+    } catch {
+      setEmStatus('failed');
+    }
+  };
+
+  const changeEmPatient = (kind: EmPatient) => {
+    setEmPatient(kind);
+    if (latestRef.current) void suggestLevel(latestRef.current, kind);
+  };
+
   const changeDocuments = (next: SavedDocument[]) => {
     if (latestRef.current) void persist({ ...latestRef.current, documents: next });
   };
@@ -372,7 +431,8 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
       return;
     }
     const templateFields = { templateId: template?.id, templateName: template?.name };
-    const saved = await save({ transcript, clinicianNotes, noteStyle, ...templateFields });
+    const visitFields = { patient: patient.trim() || undefined, previsit: previsit.trim() || undefined };
+    const saved = await save({ transcript, clinicianNotes, noteStyle, ...templateFields, ...visitFields });
     setDraft('');
     setStage('writing');
     setTab('note');
@@ -385,6 +445,8 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
           specialty,
           clinicianNotes,
           ...(template ? { template: { name: template.name, sections: template.sections } } : {}),
+          ...(preferences.length ? { preferences: [...preferences] } : {}),
+          ...(previsit.trim() ? { background: previsit.trim().slice(0, MAX_BACKGROUND_CHARS) } : {}),
         },
         (piece) => {
           text += piece;
@@ -394,11 +456,17 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
       const finished = parseNote(text);
       setSections(finished);
       setCodes([]);
-      const written = await persist({ ...saved, sections: finished, noteStyle, ...templateFields, codes: [] });
+      setEm(undefined);
+      const written = await persist({ ...saved, sections: finished, firstDraft: finished, noteStyle, ...templateFields, codes: [], em: undefined });
       setUsage((current) => (current ? { ...current, used: result.used } : current));
       setStage('done');
-      // A new note gets fresh code suggestions.
+      // A new note gets fresh code and visit level suggestions.
       void suggest(written);
+      // A patient seen here before is established; a named patient with no earlier notes is new.
+      const returning = earlierVisits(summaries, patient, written.id).length > 0;
+      const kind: EmPatient = returning || !patient.trim() ? emPatient : 'new';
+      setEmPatient(kind);
+      void suggestLevel(written, kind);
     } catch (caught) {
       setError(messageFor(caught));
       setStage(sections.length ? 'done' : 'review');
@@ -409,6 +477,12 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
     await navigator.clipboard.writeText(text);
     setCopied(label);
     window.setTimeout(() => setCopied(''), COPIED_MS);
+  };
+
+  const editedWithAi = (next: NoteSection[]) => {
+    setSections(next);
+    setDraft('');
+    if (latestRef.current) void persist({ ...latestRef.current, sections: next });
   };
 
   const editSection = (index: number, body: string) => {
@@ -467,6 +541,8 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
   const ehrName = EHR_PRESETS.find((preset) => preset.id === ehr.preset)?.name ?? 'Any EHR';
   const styleName = template?.name ?? `${NOTE_STYLES.find((style) => style.id === noteStyle)?.name ?? 'SOAP'} note`;
   const crumbs = [{ href: SCRIBE_HOME, label: 'Visits', icon: ListChecks }];
+  const earlier = earlierVisits(summaries, patient, visit?.id);
+  const showEdits = hasNote && !editing && noteChanged(visit?.firstDraft, sections);
   const shell = { user, usage, crumbs };
 
   if (stage === 'ready') {
@@ -494,6 +570,38 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
               <input id="visit-title" type="text" maxLength={80} placeholder="Room 4, follow-up" value={title} onChange={(e) => setTitle(e.target.value)} />
               <p className="sc-hint">Use a room or initials. Leave out full names.</p>
             </div>
+            <div className="sc-field">
+              <label htmlFor="visit-patient">Patient (optional)</label>
+              <input
+                id="visit-patient"
+                type="text"
+                maxLength={MAX_PATIENT_CHARS}
+                placeholder="Initials or chart number"
+                list="known-patients"
+                value={patient}
+                onChange={(e) => {
+                  setPatient(e.target.value);
+                  setPrevisit('');
+                }}
+              />
+              <datalist id="known-patients">
+                {knownPatients(summaries).map((item) => (
+                  <option key={item} value={item} />
+                ))}
+              </datalist>
+              <p className="sc-hint">Links this visit to the patient&apos;s earlier notes on this device.</p>
+            </div>
+            {earlier.length ? (
+              <PrevisitPanel earlier={earlier} specialty={specialty} reason={title} summary={previsit} openVault={vault} onSummary={setPrevisit} />
+            ) : null}
+            {canRecordComputerSound() ? (
+              <label className="sc-check">
+                <input type="checkbox" checked={computerSound} onChange={(e) => setComputerSound(e.target.checked)} />
+                <span>
+                  <Video aria-hidden="true" className="sc-inline-icon" /> Telehealth visit: also record the sound of my video call
+                </span>
+              </label>
+            ) : null}
             <label className="sc-check">
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
               <span>Everyone in the room knows this visit is being recorded.</span>
@@ -640,7 +748,25 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
                       </button>
                     </div>
                   ) : null}
-                  {sections.map((section, index) => (
+                  {step === null ? (
+                    <EditWithAi
+                      sections={sections}
+                      specialty={specialty}
+                      onDraft={setDraft}
+                      onDone={editedWithAi}
+                      onFail={() => setDraft('')}
+                      onBusy={setEditing}
+                    />
+                  ) : null}
+                  {editing
+                    ? streaming.map((section, index) => (
+                        <div className="sc-sec" key={`${section.title}-${index}`} aria-live="polite" aria-busy="true">
+                          <span className="sc-sec-title">{section.title}</span>
+                          <p className="sc-stream">{section.body}</p>
+                        </div>
+                      ))
+                    : null}
+                  {editing ? null : sections.map((section, index) => (
                     <div className={`sc-sec${step === index ? ' on' : ''}`} key={`${section.title}-${index}`}>
                       <label className="sc-sec-title" htmlFor={`sec-${index}`}>
                         {section.title}
@@ -660,6 +786,7 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
                       />
                     </div>
                   ))}
+                  {showEdits && visit?.firstDraft ? <LearnFromEdits before={visit.firstDraft} after={sections} specialty={specialty} /> : null}
                 </div>
               ) : null}
               {stage === 'writing' ? (
@@ -683,13 +810,14 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
 
           {openTab === 'codes' && visit ? (
             <TabPanel id="codes">
+              <VisitLevel em={em} patient={emPatient} status={emStatus} onPatient={changeEmPatient} onSuggest={() => void suggestLevel(visit, emPatient)} />
               <CodesPanel
                 codes={codes}
                 status={codesStatus}
                 copied={copied === 'codes'}
                 onSuggest={() => void suggest(visit)}
                 onChange={changeCodes}
-                onCopy={() => copy('codes', codesAsText(codes))}
+                onCopy={() => copy('codes', [emAsText(em), codesAsText(codes)].filter(Boolean).join('\n'))}
               />
             </TabPanel>
           ) : null}
@@ -722,6 +850,20 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
                     disabled={stage === 'writing'}
                   />
                 </div>
+                {previsit ? (
+                  <div className="sc-field">
+                    <label htmlFor="previsit-note">Before the visit</label>
+                    <textarea
+                      id="previsit-note"
+                      rows={6}
+                      value={previsit}
+                      maxLength={MAX_BACKGROUND_CHARS}
+                      onChange={(e) => setPrevisit(e.target.value)}
+                      onBlur={() => visit && void save({ previsit: previsit.trim() || undefined })}
+                      disabled={stage === 'writing'}
+                    />
+                  </div>
+                ) : null}
                 <div className="sc-field">
                   <label htmlFor="clinician-notes">Your notes (optional)</label>
                   <textarea
@@ -748,6 +890,16 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
             <Prop icon={Timer} label="Recorded">
               {elapsed ? clock(elapsed) : 'Typed'}
             </Prop>
+            <Prop icon={UserRound} label="Patient">
+              {patient || <span className="sc-fine">Not set</span>}
+            </Prop>
+            {previsit ? (
+              <Prop icon={History} label="Earlier visits">
+                <button className="sc-link-plain" type="button" onClick={() => setTab('transcript')}>
+                  Summary ready
+                </button>
+              </Prop>
+            ) : null}
             <Prop icon={Stethoscope} label="Specialty">
               {specialty}
             </Prop>
@@ -782,6 +934,9 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
             </Prop>
             <Prop icon={CircleDot} label="Status">
               {sections.length ? <Badge tone="green">Note ready</Badge> : <Badge>No note yet</Badge>}
+            </Prop>
+            <Prop icon={Gauge} label="Visit level">
+              {em ? <span className="sc-code">{em.code}</span> : <span className="sc-fine">None</span>}
             </Prop>
             <Prop icon={Hash} label="Codes">
               {codes.length || <span className="sc-fine">None</span>}
