@@ -27,7 +27,11 @@ export type Visit = {
 // A letter written from the visit, as the clinician last edited it.
 export type SavedDocument = { id: string; kind: DocumentKind; title: string; body: string; createdAt: number };
 
-export type VisitSummary = Pick<Visit, 'id' | 'title' | 'createdAt' | 'durationMs' | 'noteStyle'> & { hasNote: boolean };
+export type VisitSummary = Pick<Visit, 'id' | 'title' | 'createdAt' | 'durationMs' | 'noteStyle' | 'templateName'> & {
+  hasNote: boolean;
+  codeCount: number;
+  letterCount: number;
+};
 
 export type VisitVault = {
   list(): Promise<VisitSummary[]>;
@@ -91,13 +95,16 @@ export const openVisitVault = async (dbName = 'libertino-scribe'): Promise<Visit
 
   return {
     async list() {
-      return (await all()).map(({ id, title, createdAt, durationMs, noteStyle, sections }) => ({
+      return (await all()).map(({ id, title, createdAt, durationMs, noteStyle, templateName, sections, codes, documents }) => ({
         id,
         title,
         createdAt,
         durationMs,
         noteStyle,
+        templateName,
         hasNote: sections.length > 0,
+        codeCount: codes?.length ?? 0,
+        letterCount: documents?.length ?? 0,
       }));
     },
     async get(id) {

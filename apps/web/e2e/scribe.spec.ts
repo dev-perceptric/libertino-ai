@@ -80,7 +80,9 @@ test('a new account picks a specialty and note style, then lands on the dashboar
   await page.getByText('Progress note', { exact: true }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page).toHaveURL(`${SITE}/scribe`);
-  await expect(page.locator('dd', { hasText: 'Family medicine' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Visits' })).toBeVisible();
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await expect(page.getByLabel('Specialty')).toHaveValue('Family medicine');
   expect(gateway.calls.find((call) => call.path === '/update-user')?.body).toEqual({ specialty: 'Family medicine', noteStyle: 'progress' });
 });
 
@@ -100,7 +102,7 @@ test('log-in shows a clear error for a wrong password, then lets the person in',
   await page.getByLabel('Password').fill('the right password');
   await page.getByRole('button', { name: 'Log in' }).click();
   await expect(page).toHaveURL(`${SITE}/scribe`);
-  await expect(page.locator('dd', { hasText: 'Pediatrics' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Visits' })).toBeVisible();
   await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page).toHaveURL(`${SITE}/scribe/login`);
 });
@@ -132,19 +134,19 @@ test('a typed visit becomes a note in sections that can be copied and is saved o
   await expect(page.getByText('Preview.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Start recording' })).toBeDisabled();
   await page.getByRole('button', { name: 'Type or paste the visit instead' }).click();
-  await page.getByLabel('Transcript').fill('Sore throat for three days, no fever.');
+  await page.getByRole('textbox', { name: 'Transcript' }).fill('Sore throat for three days, no fever.');
   await page.getByLabel('Your notes (optional)').fill('Temp 98.6');
   await page.getByRole('button', { name: 'Write note', exact: true }).click();
 
   await expect(page.getByRole('button', { name: 'Copy note' })).toBeVisible();
   expect(noteRequests[0]).toEqual({ transcript: 'Sore throat for three days, no fever.', noteStyle: 'soap', specialty: 'Pediatrics', clinicianNotes: 'Temp 98.6' });
-  await expect(page.getByLabel('Plan')).toHaveValue('- Fluids');
+  await expect(page.getByLabel('Plan', { exact: true })).toHaveValue('- Fluids');
   await page.getByRole('button', { name: 'Copy note' }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('SUBJECTIVE\nSore throat x3 days.\n\nOBJECTIVE\nNot discussed.\n\nASSESSMENT\nLikely viral.\n\nPLAN\n- Fluids');
 
   await page.goto('/scribe');
-  await expect(page.locator('.sc-visits li')).toHaveCount(1);
-  await expect(page.locator('.sc-visits li')).toContainText('Note ready');
+  await expect(page.locator('.sc-visits tbody tr')).toHaveCount(1);
+  await expect(page.locator('.sc-visits tbody tr')).toContainText('Note ready');
 });
 
 type FakeBilling = { plan: 'free' | 'pro' | 'team'; role?: 'owner' | 'member'; seats?: number; periodEnd?: string; renews?: boolean; trialOpen: boolean; card: boolean };
@@ -189,11 +191,11 @@ test('a Free account starts a Pro free week from the dashboard', async ({ page }
   await page.goto('/scribe');
   await expect(page.getByText('3 of 20 notes used this month.')).toBeVisible();
   await page.getByRole('link', { name: 'Try Pro free for 7 days' }).click();
-  await expect(page.getByRole('heading', { name: 'Pick your plan' })).toBeVisible();
-  await expect(page.locator('#plan-pro').locator('..')).toContainText('$47/mo');
-  await expect(page.locator('#plan-pro').locator('..')).toContainText('Billed $564 a year');
+  await expect(page.getByRole('heading', { name: 'Plan' })).toBeVisible();
+  await expect(page.locator('.sc-plan-table')).toContainText('$47/mo');
+  await expect(page.locator('.sc-plan-table')).toContainText('Billed $564 a year');
   await page.getByRole('radio', { name: 'Monthly' }).click();
-  await expect(page.locator('#plan-pro').locator('..')).toContainText('$59/mo');
+  await expect(page.locator('.sc-plan-table')).toContainText('$59/mo');
   await page.getByRole('button', { name: 'Start 7 free days' }).click();
   await expect(page).toHaveURL('https://checkout.stripe.test/c/pay');
   expect(api.posts).toEqual([{ path: '/scribe/billing/checkout', body: { plan: 'pro', period: 'month' } }]);
@@ -205,7 +207,7 @@ test('Team checkout sends the seat count', async ({ page }) => {
   await page.goto('/scribe/plans?plan=team');
   await expect(page.getByRole('button', { name: 'Get Pro' })).toBeVisible();
   await page.getByLabel('Seats').fill('4');
-  await expect(page.locator('#plan-team').locator('..')).toContainText('Billed $2,640 a year for 4 seats');
+  await expect(page.locator('.sc-plan-table')).toContainText('Billed $2,640 a year for 4 seats');
   await page.getByRole('button', { name: 'Get Team' }).click();
   await expect(page).toHaveURL('https://checkout.stripe.test/c/pay');
   expect(api.posts[0]).toEqual({ path: '/scribe/billing/checkout', body: { plan: 'team', period: 'year', seats: 4 } });
@@ -246,14 +248,14 @@ test('a Team owner adds and removes people, and opens billing', async ({ page })
   await page.goto('/scribe?upgraded=team');
   await expect(page.getByText('Thanks! Your Team plan is on.')).toBeVisible();
   await expect(page.getByText('unlimited notes for 3 seats')).toBeVisible();
-  await page.getByRole('link', { name: 'Manage team' }).click();
+  await page.getByRole('link', { name: 'Team', exact: true }).click();
   await expect(page.getByText('2 of 3 seats used.')).toBeVisible();
   await page.getByLabel('Their work email').fill('Lee@Example.com');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.getByText('Added Lee@Example.com. We sent them an email.')).toBeVisible();
   await expect(page.locator('.sc-members')).toContainText('lee@example.com');
   await expect(page.getByText('Every seat is taken.').first()).toBeVisible();
-  await page.locator('.sc-members li', { hasText: 'sam@example.com' }).getByRole('button', { name: 'Remove' }).click();
+  await page.getByRole('button', { name: 'Remove sam@example.com' }).click();
   await expect(page.getByText('2 of 3 seats used.')).toBeVisible();
   expect(api.posts.map((post) => post.path)).toEqual(['/scribe/team/members', '/scribe/team/members/remove']);
   await page.getByRole('button', { name: 'Change seats or billing' }).click();
@@ -301,12 +303,12 @@ test('a template made on the templates page shapes the note, and codes come back
   await page.getByRole('button', { name: 'Remove section 3' }).click();
   await page.getByRole('button', { name: 'Save template' }).click();
   await expect(page.getByText('Saved "Peds sick visit".')).toBeVisible();
-  await expect(page.locator('.sc-template-list')).toContainText('Story · Exam · Plan');
+  await expect(page.locator('.sc-template-list tbody tr')).toContainText('StoryExamPlan');
 
   // Use it on a typed visit.
   await page.goto('/scribe/visit');
   await page.getByRole('button', { name: 'Type or paste the visit instead' }).click();
-  await page.getByLabel('Transcript').fill('Sore throat for three days.');
+  await page.getByRole('textbox', { name: 'Transcript' }).fill('Sore throat for three days.');
   await page.getByLabel('Note format').selectOption({ label: 'Peds sick visit' });
   await page.getByRole('button', { name: 'Write note', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Peds sick visit' })).toBeVisible();
@@ -318,18 +320,20 @@ test('a template made on the templates page shapes the note, and codes come back
   });
 
   // Codes are suggested from the finished note.
+  await page.getByRole('tab', { name: 'Codes' }).click();
   await expect(page.locator('.sc-code-list')).toContainText('J02.9');
   expect(sent[1]).toMatchObject({ path: '/scribe/codes', specialty: 'Pediatrics' });
   expect(String(sent[1].note)).toContain('STORY\nSore throat x3 days.');
   await page.getByRole('button', { name: 'Remove R50.9' }).click();
   await page.getByLabel('Find a code').fill('strep');
-  await page.getByRole('button', { name: 'Search' }).click();
+  await page.getByLabel('Find a code').press('Enter');
   await page.getByRole('button', { name: 'J02.0 Streptococcal pharyngitis' }).click();
   await page.getByRole('button', { name: 'Copy codes' }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('J02.9 Acute pharyngitis, unspecified\nJ02.0 Streptococcal pharyngitis');
 
   // The template choice and the codes stay with the visit.
   await page.reload();
+  await page.getByRole('tab', { name: 'Codes' }).click();
   await expect(page.locator('.sc-code-list')).toContainText('J02.0');
   await expect(page.locator('.sc-code-list')).not.toContainText('R50.9');
   await expect(page.getByLabel('Note format')).toHaveValue(/^template:/);
@@ -377,9 +381,10 @@ test('letters and a PDF form are made from the finished note and kept with the v
 
   await page.goto('/scribe/visit');
   await page.getByRole('button', { name: 'Type or paste the visit instead' }).click();
-  await page.getByLabel('Transcript').fill('Sore throat. Back to work Monday.');
+  await page.getByRole('textbox', { name: 'Transcript' }).fill('Sore throat. Back to work Monday.');
   await page.getByRole('button', { name: 'Write note', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Letters' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Letters' }).click();
+  await expect(page.getByRole('heading', { name: 'New letter' })).toBeVisible();
 
   // A work note.
   await page.getByLabel('Anything to add (optional)').fill('Off through Friday.');
@@ -389,7 +394,7 @@ test('letters and a PDF form are made from the finished note and kept with the v
   expect(letterRequest).toMatchObject({ kind: 'work_note', specialty: 'Pediatrics', instructions: 'Off through Friday.' });
   expect(String(letterRequest?.note)).toContain('ASSESSMENT\nViral pharyngitis.');
   expect(letterRequest).not.toHaveProperty('language');
-  await page.locator('.sc-doc-open').getByRole('button', { name: 'Copy' }).click();
+  await page.getByRole('button', { name: 'Copy letter' }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(LETTER);
   await page.locator('#doc-body').fill(LETTER.replace('[Patient name]', 'The patient'));
   await page.locator('#doc-body').blur();
@@ -404,6 +409,7 @@ test('letters and a PDF form are made from the finished note and kept with the v
   // A fillable PDF: only field names go out, and the download has the answers in it.
   const pdfPath = info.outputPath('intake.pdf');
   await makeFormPdf(pdfPath);
+  await page.getByRole('tab', { name: 'PDF forms' }).click();
   await page.locator('.sc-pdf input[type=file]').setInputFiles(pdfPath);
   await expect(page.getByText('4 fields')).toBeVisible();
   await page.getByRole('button', { name: 'Fill from this visit' }).click();
@@ -426,6 +432,7 @@ test('letters and a PDF form are made from the finished note and kept with the v
 
   // The letters stay with the visit, with the edit.
   await page.reload();
+  await page.getByRole('tab', { name: 'Letters' }).click();
   await expect(page.locator('.sc-doc-list li')).toHaveCount(2);
   await page.locator('.sc-doc-pick', { hasText: 'Work note' }).click();
   await expect(page.locator('#doc-body')).toHaveValue(LETTER.replace('[Patient name]', 'The patient'));

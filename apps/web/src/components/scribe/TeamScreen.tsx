@@ -3,8 +3,9 @@ import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import type { TeamInfo } from '@libertino/contracts';
 import { ScribeApiError, addTeamMember, getTeam, openBillingPortal, removeTeamMember } from '@/lib/scribeApi';
-import { SCRIBE_HOME } from '@/lib/scribeAuth';
-import { ScribeLogo } from './ScribeLogo';
+import { Armchair, Check, CircleDot, CreditCard, Mail, UserMinus, UserPlus, Users } from 'lucide-react';
+import { AppShell, PageBody, ShellLoading } from './AppShell';
+import { Badge, Empty, IconButton, Th } from './ui';
 import { useScribeUser } from './useScribeUser';
 
 const ERRORS: Partial<Record<ScribeApiError['code'], string>> = {
@@ -44,7 +45,7 @@ export function TeamScreen() {
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
 
-  if (!user || team === null) return <div className="sc-loading">Loading…</div>;
+  if (!user || team === null) return <ShellLoading />;
 
   const run = async (action: () => Promise<TeamInfo>, done: string) => {
     setError('');
@@ -78,88 +79,129 @@ export function TeamScreen() {
     }
   };
 
-  const header = (
-    <header className="sc-dash-top">
-      <ScribeLogo href={SCRIBE_HOME} />
-      <div className="sc-who">
-        <Link className="sc-btn" href={SCRIBE_HOME}>
-          All visits
-        </Link>
-      </div>
-    </header>
-  );
-
   if (team === 'none') {
     return (
-      <>
-        {header}
-        <main className="sc-dash">
-          <h1>Your team</h1>
-          <p className="sc-lead">Team settings are for the person who pays for a Team plan.</p>
-          <Link className="sc-btn act" href="/scribe/plans?plan=team">
-            See the Team plan
-          </Link>
-        </main>
-      </>
+      <AppShell user={user} title="Team" icon={Users}>
+        <PageBody>
+          <Empty
+            icon={Users}
+            title="Bring your practice"
+            line="Team settings are for the person who pays for a Team plan."
+            action={
+              <Link className="sc-btn act" href="/scribe/plans?plan=team">
+                See the Team plan
+              </Link>
+            }
+          />
+        </PageBody>
+      </AppShell>
     );
   }
 
   const used = team.members.length + 1;
   const full = used >= team.seats;
 
+  const actions = (
+    <button className="sc-btn" type="button" onClick={changeSeats} disabled={busy}>
+      <CreditCard aria-hidden="true" />
+      Change seats or billing
+    </button>
+  );
+
   return (
-    <>
-      {header}
-      <main className="sc-dash sc-team">
-        <h1>Your team</h1>
-        <p className="sc-lead">
-          {used} of {team.seats} seats used. You take one seat. Everyone else gets unlimited notes once they log in with the email you add.
-        </p>
-        <section className="sc-card" aria-labelledby="add-title">
-          <h3 id="add-title">Add someone</h3>
-          <form className="sc-team-add" onSubmit={add}>
+    <AppShell user={user} title="Team" icon={Users} actions={actions}>
+      <PageBody>
+        <div className="sc-toolbar">
+          <Badge tone="teal" icon={Armchair}>
+            {used} of {team.seats} seats used.
+          </Badge>
+          <span className="grow" />
+          <form className="sc-inline-form" onSubmit={add}>
             <label className="sr-only" htmlFor="member-email">
               Their work email
             </label>
-            <input
-              id="member-email"
-              type="email"
-              required
-              placeholder="Their work email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              disabled={busy || full}
-            />
+            <span className="sc-search">
+              <Mail aria-hidden="true" />
+              <input
+                id="member-email"
+                className="sc-input"
+                type="email"
+                required
+                placeholder="Their work email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                disabled={busy || full}
+              />
+            </span>
             <button className="sc-btn act" type="submit" disabled={busy || full}>
+              <UserPlus aria-hidden="true" />
               Add
             </button>
           </form>
-          {full ? <p className="sc-fine">Every seat is taken. Add seats to invite more people.</p> : null}
-          {error ? <p className="sc-error" role="alert">{error}</p> : null}
-          {note ? <p className="sc-fine" role="status">{note}</p> : null}
-        </section>
-        <section className="sc-card" aria-labelledby="members-title">
-          <h3 id="members-title">People</h3>
-          <ul className="sc-members">
-            <li>
-              <span>{user.email}</span>
-              <em>You</em>
-            </li>
-            {team.members.map((member) => (
-              <li key={member.email}>
-                <span>{member.email}</span>
-                <em>{member.joined ? 'Joined' : 'Invited'}</em>
-                <button className="sc-btn" type="button" disabled={busy} onClick={() => run(() => removeTeamMember(member.email), `Removed ${member.email}.`)}>
-                  Remove
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <button className="sc-btn" type="button" onClick={changeSeats} disabled={busy}>
-          Change seats or billing
-        </button>
-      </main>
-    </>
+        </div>
+        {full ? <p className="sc-fine">Every seat is taken. Add seats to invite more people.</p> : null}
+        {error ? (
+          <p className="sc-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        {note ? (
+          <p className="sc-note" role="status">
+            <Check aria-hidden="true" />
+            {note}
+          </p>
+        ) : null}
+        <div className="sc-table-wrap">
+          <table className="sc-table sc-members">
+            <thead>
+              <tr>
+                <Th icon={Mail}>Email</Th>
+                <Th icon={CircleDot}>Status</Th>
+                <Th />
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <span className="sc-name">
+                    <span className="sc-face" aria-hidden="true">
+                      {user.email[0]?.toUpperCase()}
+                    </span>
+                    {user.email}
+                  </span>
+                </td>
+                <td>
+                  <Badge tone="teal">You</Badge>
+                </td>
+                <td className="act" />
+              </tr>
+              {team.members.map((member) => (
+                <tr key={member.email}>
+                  <td>
+                    <span className="sc-name">
+                      <span className="sc-face" aria-hidden="true">
+                        {member.email[0]?.toUpperCase()}
+                      </span>
+                      {member.email}
+                    </span>
+                  </td>
+                  <td>{member.joined ? <Badge tone="green">Joined</Badge> : <Badge tone="orange">Invited</Badge>}</td>
+                  <td className="act">
+                    <IconButton
+                      label={`Remove ${member.email}`}
+                      icon={UserMinus}
+                      tone="danger"
+                      disabled={busy}
+                      onClick={() => void run(() => removeTeamMember(member.email), `Removed ${member.email}.`)}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="sc-fine">You take one seat. Everyone else gets unlimited notes once they log in with the email you add.</p>
+      </PageBody>
+    </AppShell>
   );
 }

@@ -1,7 +1,9 @@
 'use client';
 import { useState, type ChangeEvent } from 'react';
 import { MAX_FORM_FIELDS, MAX_FORM_PDF_BYTES, type FormField, type Specialty } from '@libertino/contracts';
+import { Download, FileCheck2, FileInput, FileText, PenLine, Shapes, Sparkles, TextCursorInput, Upload } from 'lucide-react';
 import { fillForm } from '@/lib/scribeApi';
+import { Badge, Empty, Th } from './ui';
 import { filledName, fillPdf, readFormFields, type FormValues } from '@/lib/pdfForm';
 
 type Loaded = { name: string; bytes: ArrayBuffer; fields: FormField[] };
@@ -74,88 +76,125 @@ export function PdfFormPanel({ note, specialty }: { note: string; specialty: Spe
 
   const filledCount = Object.values(values).filter((value) => value !== '').length;
 
+  const picker = (
+    <label className="sc-btn sc-file">
+      <Upload aria-hidden="true" />
+      {form ? 'Choose another PDF' : 'Choose a PDF form'}
+      <input type="file" accept="application/pdf,.pdf" onChange={choose} />
+    </label>
+  );
+
   return (
-    <section className="sc-codes sc-pdf" aria-labelledby="pdf-title">
-      <div className="sc-note-bar">
-        <h2 id="pdf-title">PDF forms</h2>
-      </div>
-      <p className="sc-fine">Add a fillable PDF form. Libertino fills what this visit answers. The PDF stays on this device.</p>
-      <label className="sc-btn sc-file">
-        {form ? 'Choose another PDF' : 'Choose a PDF form'}
-        <input type="file" accept="application/pdf,.pdf" onChange={choose} />
-      </label>
-      {status === 'reading' ? <p className="sc-fine">Reading the form…</p> : null}
+    <section className="sc-form sc-pdf" aria-labelledby="pdf-title">
+      <h2 id="pdf-title" className="sr-only">
+        PDF forms
+      </h2>
+      {status === 'reading' ? <p className="sc-fine">Reading the form</p> : null}
       {error ? (
         <p className="sc-error" role="alert">
           {error}
         </p>
       ) : null}
-
       {form ? (
         <>
-          <p className="sc-pdf-name">
-            <b>{form.name}</b> · {form.fields.length} fields{status === 'filled' ? ` · ${filledCount} filled from the visit` : ''}
-          </p>
-          <button className="sc-btn act" type="button" onClick={fill} disabled={status === 'filling'}>
-            {status === 'filling' ? 'Filling…' : 'Fill from this visit'}
-          </button>
-          {status === 'filled' ? (
-            <>
-              <ul className="sc-pdf-fields">
+          <div className="sc-toolbar">
+            <span className="sc-name">
+              <span className="sc-kind-icon" aria-hidden="true">
+                <FileText />
+              </span>
+              <b>{form.name}</b>
+            </span>
+            <Badge>{form.fields.length} fields</Badge>
+            {status === 'filled' ? <Badge tone="green">{filledCount} filled from the visit</Badge> : null}
+            <span className="grow" />
+            {picker}
+            <button className={`sc-btn${status === 'filled' ? '' : ' act'}`} type="button" onClick={fill} disabled={status === 'filling'}>
+              <Sparkles aria-hidden="true" />
+              {status === 'filling' ? 'Filling' : 'Fill from this visit'}
+            </button>
+          </div>
+          <div className="sc-table-wrap">
+            <table className="sc-table sc-pdf-fields">
+              <thead>
+                <tr>
+                  <Th icon={TextCursorInput}>Field</Th>
+                  <Th icon={Shapes}>Type</Th>
+                  <Th icon={PenLine}>Value</Th>
+                </tr>
+              </thead>
+              <tbody>
                 {form.fields.map((field) => (
-                  <li key={field.name}>
-                    <FieldInput field={field} value={values[field.name]} onChange={(value) => set(field.name, value)} />
-                  </li>
+                  <tr key={field.name}>
+                    <td>
+                      <label className="sc-field-name" htmlFor={`pdf-${field.name}`}>
+                        {field.name}
+                      </label>
+                    </td>
+                    <td>
+                      <Badge tone="kind">{FIELD_TYPE[field.type]}</Badge>
+                    </td>
+                    <td>
+                      <FieldInput field={field} value={values[field.name]} onChange={(value) => set(field.name, value)} disabled={status !== 'filled'} />
+                    </td>
+                  </tr>
                 ))}
-              </ul>
-              <div className="sc-plan-actions">
-                <button className="sc-btn act" type="button" onClick={save}>
-                  Make the filled PDF
-                </button>
-                {download ? (
-                  <a className="sc-btn" href={download.url} download={download.name}>
-                    Download {download.name}
-                  </a>
-                ) : null}
-              </div>
-              <p className="sc-fine">Check every field. Names, dates of birth and IDs are left for you to fill.</p>
-            </>
+              </tbody>
+            </table>
+          </div>
+          {status === 'filled' ? (
+            <div className="sc-toolbar">
+              <p className="sc-fine grow">Check every field. Names, dates of birth and IDs are left for you to fill.</p>
+              {download ? (
+                <a className="sc-btn" href={download.url} download={download.name}>
+                  <Download aria-hidden="true" />
+                  Download {download.name}
+                </a>
+              ) : null}
+              <button className="sc-btn act" type="button" onClick={save}>
+                <FileCheck2 aria-hidden="true" />
+                Make the filled PDF
+              </button>
+            </div>
           ) : null}
         </>
-      ) : null}
+      ) : (
+        <div className="sc-card">
+          <Empty icon={FileInput} title="Fill a PDF form" line="Add a fillable PDF. Libertino fills what this visit answers. The PDF stays on this device." compact action={picker} />
+        </div>
+      )}
     </section>
   );
 }
 
-function FieldInput({ field, value, onChange }: { field: FormField; value: string | boolean | undefined; onChange: (value: string | boolean) => void }) {
+const FIELD_TYPE: Record<FormField['type'], string> = { text: 'Text', checkbox: 'Checkbox', choice: 'Choice' };
+
+type FieldProps = { field: FormField; value: string | boolean | undefined; onChange: (value: string | boolean) => void; disabled: boolean };
+
+function FieldInput({ field, value, onChange, disabled }: FieldProps) {
   const id = `pdf-${field.name}`;
   if (field.type === 'checkbox') {
-    return (
-      <label className="sc-check">
-        <input type="checkbox" checked={value === true} onChange={(event) => onChange(event.target.checked)} />
-        <span>{field.name}</span>
-      </label>
-    );
+    return <input id={id} type="checkbox" checked={value === true} onChange={(event) => onChange(event.target.checked)} disabled={disabled} />;
   }
   if (field.type === 'choice') {
     return (
-      <>
-        <label htmlFor={id}>{field.name}</label>
-        <select id={id} value={typeof value === 'string' ? value : ''} onChange={(event) => onChange(event.target.value)}>
-          <option value="">—</option>
-          {(field.options ?? []).map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
-      </>
+      <select id={id} className="sc-cell-input" value={typeof value === 'string' ? value : ''} onChange={(event) => onChange(event.target.value)} disabled={disabled}>
+        <option value="">None</option>
+        {(field.options ?? []).map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
     );
   }
   return (
-    <>
-      <label htmlFor={id}>{field.name}</label>
-      <input id={id} type="text" className={value ? 'filled' : ''} value={typeof value === 'string' ? value : ''} onChange={(event) => onChange(event.target.value)} />
-    </>
+    <input
+      id={id}
+      type="text"
+      className={`sc-cell-input${value ? ' filled' : ''}`}
+      value={typeof value === 'string' ? value : ''}
+      onChange={(event) => onChange(event.target.value)}
+      disabled={disabled}
+    />
   );
 }

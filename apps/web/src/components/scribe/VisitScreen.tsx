@@ -1,5 +1,28 @@
 'use client';
 import Link from 'next/link';
+import {
+  CalendarDays,
+  Check,
+  CircleDot,
+  Copy,
+  FileInput,
+  FileText,
+  Hash,
+  Keyboard,
+  LayoutTemplate,
+  ListChecks,
+  Mail,
+  MessageSquareText,
+  Mic,
+  Pause,
+  Play,
+  ShieldAlert,
+  Sparkles,
+  Square,
+  Stethoscope,
+  Timer,
+  Trash2,
+} from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -17,7 +40,8 @@ import { FormError } from './AuthShell';
 import { CodesPanel, codesAsText, type CodesStatus } from './CodesPanel';
 import { DocumentsPanel } from './DocumentsPanel';
 import { PdfFormPanel } from './PdfFormPanel';
-import { ScribeLogo } from './ScribeLogo';
+import { AppShell, PageBody, ShellLoading } from './AppShell';
+import { Badge, Empty, IconButton, Prop, Props, TabPanel, Tabs, type TabItem } from './ui';
 import { useScribeUser } from './useScribeUser';
 import { noteAsText, parseNote, sectionAsText } from '@/lib/noteSections';
 import { ScribeApiError, getUsage, suggestCodes, transcribeSegment, writeNote } from '@/lib/scribeApi';
@@ -25,6 +49,8 @@ import { formatFrom, formatValue, useTemplates, type NoteFormat } from '@/lib/no
 import { SCRIBE_HOME, type ScribeUser } from '@/lib/scribeAuth';
 import { canRecordVisits, startVisitRecorder, type VisitRecorder } from '@/lib/visitRecorder';
 import { openVisitVault, type NoteSection, type SavedDocument, type Visit, type VisitVault } from '@/lib/visitVault';
+
+type VisitTab = 'note' | 'codes' | 'letters' | 'forms' | 'transcript';
 
 type Stage = 'ready' | 'recording' | 'paused' | 'finishing' | 'review' | 'writing' | 'done';
 
@@ -43,7 +69,7 @@ const MIN_SECTION_ROWS = 2;
 const RECORDING_LABEL: Record<'recording' | 'paused' | 'finishing', string> = {
   recording: 'Recording',
   paused: 'Paused',
-  finishing: 'Finishing up…',
+  finishing: 'Finishing up',
 };
 
 const ERROR_COPY: Record<ScribeApiError['code'], string> = {
@@ -75,7 +101,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function VisitScreen() {
   const { user } = useScribeUser({ needsOnboarding: true });
-  if (!user) return <div className="sc-loading">Loading…</div>;
+  if (!user) return <ShellLoading />;
   return <VisitWorkspace user={user} />;
 }
 
@@ -110,6 +136,7 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
   const [usage, setUsage] = useState<ScribeUsage | null>(null);
   const [copied, setCopied] = useState('');
   const [loaded, setLoaded] = useState(!openId);
+  const [tab, setTab] = useState<VisitTab>(openId ? 'note' : 'transcript');
 
   const vaultRef = useRef<VisitVault | null>(null);
   const recorderRef = useRef<VisitRecorder | null>(null);
@@ -151,6 +178,7 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
       setCodes(found.codes ?? []);
       setElapsed(found.durationMs);
       setStage(found.sections.length ? 'done' : 'review');
+      setTab(found.sections.length ? 'note' : 'transcript');
       setLoaded(true);
     };
     void load();
@@ -338,6 +366,7 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
     const saved = await save({ transcript, clinicianNotes, noteStyle, ...templateFields });
     setDraft('');
     setStage('writing');
+    setTab('note');
     let text = '';
     try {
       const result = await writeNote(
@@ -377,6 +406,12 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
     setSections((current) => current.map((section, at) => (at === index ? { ...section, body } : section)));
   };
 
+  const typeInstead = () => {
+    startedRef.current = Date.now();
+    setTab('transcript');
+    setStage('review');
+  };
+
   const remove = async () => {
     if (!visit) return;
     if (!window.confirm('Delete this visit and its note from this device? This cannot be undone.')) return;
@@ -384,63 +419,68 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
     router.replace(SCRIBE_HOME);
   };
 
-  if (!loaded) return <div className="sc-loading">Loading…</div>;
+  if (!loaded) return <ShellLoading />;
 
   // Null on a paid plan, where notes have no limit.
   const left = usage && usage.limit !== null ? Math.max(0, usage.limit - usage.used) : null;
   const liveWords = parts.filter(Boolean).join(' ');
   const streaming = parseNote(draft);
+  const hasNote = stage === 'done' && sections.length > 0;
   const idleWriteLabel = sections.length ? 'Write the note again' : 'Write note';
-  const writeLabel = stage === 'writing' ? 'Writing…' : idleWriteLabel;
+  const writeLabel = stage === 'writing' ? 'Writing' : idleWriteLabel;
   const styleName = template?.name ?? `${NOTE_STYLES.find((style) => style.id === noteStyle)?.name ?? 'SOAP'} note`;
+  const crumbs = [{ href: SCRIBE_HOME, label: 'Visits', icon: ListChecks }];
+  const shell = { user, usage, crumbs };
 
-  return (
-    <>
-      <header className="sc-dash-top">
-        <ScribeLogo href={SCRIBE_HOME} />
-        <div className="sc-who">
-          {left !== null ? <span>{left} free notes left this month</span> : null}
-          <Link className="sc-btn" href={SCRIBE_HOME}>
-            All visits
-          </Link>
-        </div>
-      </header>
-
-      <main className="sc-visit-page">
-        {stage === 'ready' ? (
+  if (stage === 'ready') {
+    return (
+      <AppShell {...shell} title="New visit">
+        <PageBody>
           <section className="sc-start">
-            <h1>New visit</h1>
-            <p className="sc-lead">Start recording when the visit starts. Libertino writes your {styleName} when you end it.</p>
-            <p className="sc-preview" role="note">
-              <b>Preview.</b> Libertino doesn&apos;t have HIPAA business associate agreements with its AI providers yet.
-              Use practice visits or role-plays, and don&apos;t record real patient information.
+            <span className="sc-start-icon" aria-hidden="true">
+              <Mic />
+            </span>
+            <div>
+              <h2 className="sr-only">Start a visit</h2>
+              <p className="sc-lead">Start recording when the visit starts. Libertino writes your {styleName} when you end it.</p>
+            </div>
+            <p className="sc-info" role="note">
+              <ShieldAlert aria-hidden="true" />
+              <span>
+                <b>Preview.</b> Libertino doesn&apos;t have HIPAA business associate agreements with its AI providers yet. Use practice
+                visits or role-plays, and don&apos;t record real patient information.
+              </span>
             </p>
             {!canRecordVisits() ? <FormError message="This browser can't record audio. Try Chrome, Edge, Firefox or Safari." /> : null}
-            <div className="sc-form">
-              <div className="sc-field">
-                <label htmlFor="visit-title">Visit label (optional)</label>
-                <input id="visit-title" type="text" maxLength={80} placeholder="Room 4, follow-up" value={title} onChange={(e) => setTitle(e.target.value)} />
-                <p className="sc-hint">Use a room or initials. Leave out full names.</p>
-              </div>
-              <label className="sc-check">
-                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-                <span>Everyone in the room knows this visit is being recorded.</span>
-              </label>
-              <FormError message={error} />
-              <div className="sc-actions">
-                <button className="sc-btn act sc-big" type="button" onClick={start} disabled={!consent || !canRecordVisits()}>
-                  <MicIcon /> Start recording
-                </button>
-                <button className="sc-link" type="button" onClick={() => { startedRef.current = Date.now(); setStage('review'); }}>
-                  Type or paste the visit instead
-                </button>
-              </div>
+            <div className="sc-field">
+              <label htmlFor="visit-title">Visit label (optional)</label>
+              <input id="visit-title" type="text" maxLength={80} placeholder="Room 4, follow-up" value={title} onChange={(e) => setTitle(e.target.value)} />
+              <p className="sc-hint">Use a room or initials. Leave out full names.</p>
+            </div>
+            <label className="sc-check">
+              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+              <span>Everyone in the room knows this visit is being recorded.</span>
+            </label>
+            <FormError message={error} />
+            <div className="sc-actions">
+              <button className="sc-btn act sc-big" type="button" onClick={start} disabled={!consent || !canRecordVisits()}>
+                <Mic aria-hidden="true" /> Start recording
+              </button>
+              <button className="sc-btn plain" type="button" onClick={typeInstead}>
+                <Keyboard aria-hidden="true" /> Type or paste the visit instead
+              </button>
             </div>
           </section>
-        ) : null}
+        </PageBody>
+      </AppShell>
+    );
+  }
 
-        {stage === 'recording' || stage === 'paused' || stage === 'finishing' ? (
-          <section className="sc-rec" aria-live="polite">
+  if (stage === 'recording' || stage === 'paused' || stage === 'finishing') {
+    return (
+      <AppShell {...shell} title={title || 'New visit'}>
+        <PageBody>
+          <section className="sc-start sc-rec" aria-live="polite">
             <div className="sc-rec-head">
               <span className={`sc-dot ${stage === 'recording' ? 'on' : ''}`} aria-hidden="true" />
               <span>{RECORDING_LABEL[stage]}</span>
@@ -454,132 +494,153 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
             <div className="sc-actions center">
               {stage === 'recording' ? (
                 <button className="sc-btn" type="button" onClick={pause}>
-                  Pause
+                  <Pause aria-hidden="true" /> Pause
                 </button>
               ) : null}
               {stage === 'paused' ? (
                 <button className="sc-btn" type="button" onClick={resume}>
-                  Resume
+                  <Play aria-hidden="true" /> Resume
                 </button>
               ) : null}
               <button className="sc-btn act" type="button" onClick={finish} disabled={stage === 'finishing'}>
-                End visit
+                <Square aria-hidden="true" /> End visit
               </button>
             </div>
             <div className="sc-live">
               <h3>Transcript</h3>
               <p>{liveWords || 'Words show up here about every 30 seconds.'}</p>
-              {pendingParts > 0 ? <p className="sc-fine">Transcribing…</p> : null}
+              {pendingParts > 0 ? <p className="sc-fine">Transcribing</p> : null}
               {failedParts.length ? <p className="sc-fine">{failedParts.length} part(s) didn&apos;t go through yet. They&apos;ll retry after the visit.</p> : null}
             </div>
           </section>
-        ) : null}
+        </PageBody>
+      </AppShell>
+    );
+  }
 
-        {stage === 'review' || stage === 'writing' || stage === 'done' ? (
-          <section className="sc-review">
-            <div className="sc-review-head">
-              <div>
-                <h1>{visit?.title || title || 'Visit'}</h1>
-                <p className="sc-fine">
-                  {visit ? new Date(visit.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Not saved yet'}
-                  {elapsed ? ` · ${clock(elapsed)} recorded` : ''}
-                </p>
-              </div>
-              {visit ? (
-                <button className="sc-link danger" type="button" onClick={remove}>
-                  Delete visit
-                </button>
+  const tabs: TabItem<VisitTab>[] = [
+    { id: 'note', label: 'Note', icon: FileText },
+    { id: 'codes', label: 'Codes', icon: Hash, count: codes.length, disabled: !hasNote },
+    { id: 'letters', label: 'Letters', icon: Mail, count: visit?.documents?.length ?? 0, disabled: !hasNote },
+    { id: 'forms', label: 'PDF forms', icon: FileInput, disabled: !hasNote },
+    { id: 'transcript', label: 'Transcript', icon: MessageSquareText },
+  ];
+  // A tab that needs a note falls back to the note while there's none.
+  const openTab = !hasNote && tab !== 'transcript' ? 'note' : tab;
+  const writeButton = (
+    <button className={`sc-btn wide${sections.length ? '' : ' act'}`} type="button" onClick={write} disabled={stage === 'writing' || pendingParts > 0 || left === 0}>
+      <Sparkles aria-hidden="true" /> {writeLabel}
+    </button>
+  );
+
+  const actions = (
+    <>
+      {hasNote ? (
+        <button className="sc-btn act" type="button" onClick={() => copy('all', noteAsText(sections))}>
+          {copied === 'all' ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+          {copied === 'all' ? 'Copied' : 'Copy note'}
+        </button>
+      ) : null}
+      {visit ? <IconButton label="Delete visit" icon={Trash2} tone="danger" onClick={remove} /> : null}
+    </>
+  );
+
+  return (
+    <AppShell {...shell} title={visit?.title || title || 'Visit'} actions={actions}>
+      <div className="sc-record">
+        <main className="sc-record-main">
+          <Tabs label="Visit" tabs={tabs} value={openTab} onChange={setTab} />
+          <FormError message={error} />
+          {failedParts.length ? (
+            <p className="sc-error" role="alert">
+              {failedParts.length} part(s) of the recording couldn&apos;t be transcribed.{' '}
+              <button className="sc-link" type="button" onClick={retryFailed}>
+                Try again
+              </button>
+            </p>
+          ) : null}
+
+          {openTab === 'note' ? (
+            <TabPanel id="note">
+              {hasNote ? (
+                <div className="sc-note-doc">
+                  <div className="sc-note-head">
+                    <h2>{styleName}</h2>
+                  </div>
+                  {sections.map((section, index) => (
+                    <div className="sc-sec" key={`${section.title}-${index}`}>
+                      <label className="sc-sec-title" htmlFor={`sec-${index}`}>
+                        {section.title}
+                      </label>
+                      <textarea
+                        id={`sec-${index}`}
+                        value={section.body}
+                        rows={Math.max(MIN_SECTION_ROWS, section.body.split('\n').length)}
+                        onChange={(e) => editSection(index, e.target.value)}
+                        onBlur={() => void save({ sections })}
+                      />
+                      <IconButton
+                        label={`Copy ${section.title}`}
+                        icon={copied === `s${index}` ? Check : Copy}
+                        tone={copied === `s${index}` ? 'done' : undefined}
+                        onClick={() => copy(`s${index}`, sectionAsText(section))}
+                      />
+                    </div>
+                  ))}
+                </div>
               ) : null}
-            </div>
-            <FormError message={error} />
-            {failedParts.length ? (
-              <p className="sc-error" role="alert">
-                {failedParts.length} part(s) of the recording couldn&apos;t be transcribed.{' '}
-                <button className="sc-link" type="button" onClick={retryFailed}>
-                  Try again
-                </button>
-              </p>
-            ) : null}
-
-            <div className="sc-review-grid">
-              <div className="sc-note-col">
-                {stage === 'done' && sections.length ? (
-                  <div className="sc-note">
-                    <div className="sc-note-bar">
-                      <h2>{styleName}</h2>
-                      <button className="sc-btn act" type="button" onClick={() => copy('all', noteAsText(sections))}>
-                        {copied === 'all' ? 'Copied' : 'Copy note'}
-                      </button>
+              {stage === 'writing' ? (
+                <div className="sc-note-doc sc-writing" aria-live="polite" aria-busy="true">
+                  <div className="sc-note-head">
+                    <h2>Writing your {styleName}</h2>
+                  </div>
+                  {streaming.map((section, index) => (
+                    <div className="sc-sec" key={`${section.title}-${index}`}>
+                      <span className="sc-sec-title">{section.title}</span>
+                      <p className="sc-stream">{section.body}</p>
                     </div>
-                    {sections.map((section, index) => (
-                      <div className="sc-sec" key={`${section.title}-${index}`}>
-                        <div className="sc-sec-head">
-                          <label htmlFor={`sec-${index}`}>{section.title}</label>
-                          <button className="sc-link" type="button" onClick={() => copy(`s${index}`, sectionAsText(section))}>
-                            {copied === `s${index}` ? 'Copied' : 'Copy'}
-                          </button>
-                        </div>
-                        <textarea
-                          id={`sec-${index}`}
-                          value={section.body}
-                          rows={Math.max(MIN_SECTION_ROWS, section.body.split('\n').length + 1)}
-                          onChange={(e) => editSection(index, e.target.value)}
-                          onBlur={() => void save({ sections })}
-                        />
-                      </div>
-                    ))}
-                    <p className="sc-fine">Check every section before it goes into the chart. Edits save on this device.</p>
-                  </div>
-                ) : null}
+                  ))}
+                </div>
+              ) : null}
+              {stage === 'review' ? (
+                <Empty icon={FileText} title="No note yet" line="Check the transcript and add anything not said out loud, then write the note." />
+              ) : null}
+            </TabPanel>
+          ) : null}
 
-                {stage === 'done' && sections.length && visit ? (
-                  <CodesPanel
-                    codes={codes}
-                    status={codesStatus}
-                    copied={copied === 'codes'}
-                    onSuggest={() => void suggest(visit)}
-                    onChange={changeCodes}
-                    onCopy={() => copy('codes', codesAsText(codes))}
-                  />
-                ) : null}
+          {openTab === 'codes' && visit ? (
+            <TabPanel id="codes">
+              <CodesPanel
+                codes={codes}
+                status={codesStatus}
+                copied={copied === 'codes'}
+                onSuggest={() => void suggest(visit)}
+                onChange={changeCodes}
+                onCopy={() => copy('codes', codesAsText(codes))}
+              />
+            </TabPanel>
+          ) : null}
 
-                {stage === 'done' && sections.length && visit ? (
-                  <>
-                    <DocumentsPanel note={noteAsText(sections)} specialty={specialty} documents={visit.documents ?? []} onChange={changeDocuments} />
-                    <PdfFormPanel note={noteAsText(sections)} specialty={specialty} />
-                  </>
-                ) : null}
+          {openTab === 'letters' && visit ? (
+            <TabPanel id="letters">
+              <DocumentsPanel note={noteAsText(sections)} specialty={specialty} documents={visit.documents ?? []} onChange={changeDocuments} />
+            </TabPanel>
+          ) : null}
 
-                {stage === 'writing' ? (
-                  <div className="sc-note writing" aria-live="polite" aria-busy="true">
-                    <div className="sc-note-bar">
-                      <h2>Writing your {styleName}…</h2>
-                    </div>
-                    {streaming.map((section, index) => (
-                      <div className="sc-sec" key={`${section.title}-${index}`}>
-                        <div className="sc-sec-head">
-                          <span>{section.title}</span>
-                        </div>
-                        <p className="sc-stream">{section.body}</p>
-                      </div>
-                    ))}
-                  </div>
-                ) : null}
+          {openTab === 'forms' ? (
+            <TabPanel id="forms">
+              <PdfFormPanel note={noteAsText(sections)} specialty={specialty} />
+            </TabPanel>
+          ) : null}
 
-                {stage === 'review' ? (
-                  <div className="sc-note empty">
-                    <h2>Ready to write the note</h2>
-                    <p className="sc-fine">Check the transcript, add anything that wasn&apos;t said out loud, then write the note.</p>
-                  </div>
-                ) : null}
-              </div>
-
-              <aside className="sc-inputs">
+          {openTab === 'transcript' ? (
+            <TabPanel id="transcript">
+              <div className="sc-form">
                 <div className="sc-field">
                   <label htmlFor="transcript">Transcript</label>
                   <textarea
                     id="transcript"
-                    className="sc-transcript"
+                    rows={14}
                     value={transcript}
                     maxLength={MAX_TRANSCRIPT_CHARS}
                     placeholder="Type or paste what was said in the visit."
@@ -601,58 +662,75 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
                     disabled={stage === 'writing'}
                   />
                 </div>
-                <div className="sc-field">
-                  <label htmlFor="note-style">Note format</label>
-                  <select
-                    id="note-style"
-                    value={formatValue(template ? format : { kind: 'style', style: noteStyle })}
-                    onChange={(e) => setFormat(formatFrom(e.target.value, defaultStyle))}
-                    disabled={stage === 'writing'}
-                  >
-                    <optgroup label="Built-in styles">
-                      {NOTE_STYLES.map((style) => (
-                        <option key={style.id} value={formatValue({ kind: 'style', style: style.id })}>
-                          {style.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                    {templates.length ? (
-                      <optgroup label="Your templates">
-                        {templates.map((item) => (
-                          <option key={item.id} value={formatValue({ kind: 'template', id: item.id })}>
-                            {item.name}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ) : null}
-                  </select>
-                  <Link className="sc-hint" href="/scribe/templates">
-                    Make or edit templates
-                  </Link>
-                </div>
-                <button className="sc-btn act wide" type="button" onClick={write} disabled={stage === 'writing' || pendingParts > 0 || left === 0}>
-                  {writeLabel}
-                </button>
-                {left === 0 ? (
-                  <p className="sc-fine">
-                    You&apos;ve used this month&apos;s {usage?.limit} free notes. <Link href="/scribe/plans">Get unlimited notes with Pro</Link>.
-                  </p>
-                ) : null}
-                {pendingParts > 0 ? <p className="sc-fine">Waiting for the last part of the recording…</p> : null}
-              </aside>
-            </div>
-          </section>
-        ) : null}
-      </main>
-    </>
-  );
-}
+              </div>
+            </TabPanel>
+          ) : null}
+        </main>
 
-function MicIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <rect x="9" y="3" width="6" height="11" rx="3" />
-      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-    </svg>
+        <aside className="sc-rail" aria-label="Visit details">
+          <Props>
+            <Prop icon={CalendarDays} label="Date">
+              {visit ? new Date(visit.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Not saved yet'}
+            </Prop>
+            <Prop icon={Timer} label="Recorded">
+              {elapsed ? clock(elapsed) : 'Typed'}
+            </Prop>
+            <Prop icon={Stethoscope} label="Specialty">
+              {specialty}
+            </Prop>
+            <Prop icon={LayoutTemplate} label="Note format" htmlFor="note-style">
+              <select
+                id="note-style"
+                className="sc-input"
+                value={formatValue(template ? format : { kind: 'style', style: noteStyle })}
+                onChange={(e) => setFormat(formatFrom(e.target.value, defaultStyle))}
+                disabled={stage === 'writing'}
+              >
+                <optgroup label="Built-in styles">
+                  {NOTE_STYLES.map((style) => (
+                    <option key={style.id} value={formatValue({ kind: 'style', style: style.id })}>
+                      {style.name}
+                    </option>
+                  ))}
+                </optgroup>
+                {templates.length ? (
+                  <optgroup label="Your templates">
+                    {templates.map((item) => (
+                      <option key={item.id} value={formatValue({ kind: 'template', id: item.id })}>
+                        {item.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : null}
+              </select>
+            </Prop>
+            <Prop icon={CircleDot} label="Status">
+              {sections.length ? <Badge tone="green">Note ready</Badge> : <Badge>No note yet</Badge>}
+            </Prop>
+            <Prop icon={Hash} label="Codes">
+              {codes.length || <span className="sc-fine">None</span>}
+            </Prop>
+            <Prop icon={Mail} label="Letters">
+              {visit?.documents?.length || <span className="sc-fine">None</span>}
+            </Prop>
+          </Props>
+          <div className="sc-rail-section">
+            {writeButton}
+            {left === 0 ? (
+              <p className="sc-fine">
+                You&apos;ve used this month&apos;s {usage?.limit} free notes. <Link href="/scribe/plans">Get unlimited notes with Pro</Link>.
+              </p>
+            ) : null}
+            {pendingParts > 0 ? <p className="sc-fine">Waiting for the last part of the recording</p> : null}
+            <Link className="sc-hint" href="/scribe/templates">
+              Make or edit templates
+            </Link>
+          </div>
+          {hasNote ? (
+            <p className="sc-fine">Check every section before it goes into the chart. Edits save on this device.</p>
+          ) : null}
+        </aside>
+      </div>
+    </AppShell>
   );
 }
