@@ -31,6 +31,8 @@ import {
   createTeamRoute,
 } from './scribe-billing.js';
 import type { Mailer } from './mail.js';
+import type { Icd10 } from './icd10.js';
+import { createCodeSearchRoute, createCodesRoute } from './scribe-codes.js';
 
 // Up to 8 photos of about 3 MB each, plus the words.
 const CHAT_BODY_LIMIT = 30 * 1024 * 1024;
@@ -72,6 +74,8 @@ export type AppDeps = {
   // Scribe visits: recorded parts per minute and day, and notes per month.
   segmentLimit: VoiceLimiter;
   noteCounts: NoteCountStore;
+  // The CMS list of billable ICD-10-CM codes.
+  icd10: Icd10;
   // Scribe Pro and Team plans, and Team seats.
   scribeBilling: ScribeBillingStore;
   // Team invites. Account emails go through Better Auth's own mailer.
@@ -124,6 +128,8 @@ export const createApp = (deps: AppDeps): Hono => {
   app.post('/scribe/transcribe', tooLarge(MAX_SEGMENT_BYTES), createSegmentRoute(deps));
   app.post('/scribe/note', tooLarge(NOTE_BODY_LIMIT), createNoteRoute(deps));
   app.get('/scribe/usage', createUsageRoute(deps));
+  app.post('/scribe/codes', tooLarge(NOTE_BODY_LIMIT), createCodesRoute(deps));
+  app.get('/scribe/codes/search', createCodeSearchRoute(deps));
   const smallBody = tooLarge(AUTH_BODY_LIMIT);
   app.get('/scribe/billing', createScribeBillingRoute(deps));
   app.post('/scribe/billing/checkout', smallBody, createScribeCheckoutRoute(deps));

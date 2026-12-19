@@ -24,6 +24,7 @@ const NOTE_PARTS = ['## Subjective\n', 'Sore throat x3 days, no fever.\n', '## O
 const SECRET_WORDS = 'sore throat';
 // A few bytes standing in for a recorded part.
 const SOME_AUDIO = new Uint8Array([1, 2, 3]);
+const TOO_MANY_SECTIONS = 21;
 
 let sql: Sql;
 let teardown: () => Promise<void>;
@@ -158,6 +159,82 @@ it('the Free plan stops at its monthly limit', async () => {
   expect(await res.json()).toEqual({ error: 'quota_exceeded', resetAt: '2027-01-01T00:00:00.000Z' });
 });
 
+it('a note can follow the clinician\'s own template, cleaned of stray headings', async () => {
+  const router = fakeRouter({ texts: ['## Story\nSore throat.\n'] });
+  const template = {
+    name: 'Peds sick visit',
+    sections: [
+      { title: 'Story', hint: 'Short bullets.' },
+      { title: '## Exam\nfindings', hint: '' },
+    ],
+  };
+  const res = await notePost(visitApp({ router }), { ...goodNote, template });
+  expect(res.status).toBe(OK);
+  await res.text();
+  const system = String(router.lastReq.messages[0].content);
+  expect(system).toContain('"## Story", "## Exam findings"');
+  expect(system).toContain('- "Story": Short bullets.');
+  expect(system).not.toContain('Subjective');
+});
+
+it('a template with no sections, too many sections or an empty title is turned away', async () => {
+  const app = visitApp({ router: fakeRouter({ texts: NOTE_PARTS }) });
+  const section = { title: 'A', hint: '' };
+  expect((await notePost(app, { ...goodNote, template: { name: 'x', sections: [] } })).status).toBe(INVALID);
+  expect((await notePost(app, { ...goodNote, template: { name: 'x', sections: Array(TOO_MANY_SECTIONS).fill(section) } })).status).toBe(INVALID);
+  expect((await notePost(app, { ...goodNote, template: { name: 'x', sections: [{ title: ' # ', hint: '' }] } })).status).toBe(INVALID);
+});
+
+const codesPost = (app: ReturnType<typeof visitApp>, body: unknown) =>
+  app.request(`${API}/scribe/codes`, {
+    method: 'POST',
+    headers: { Origin: SITE, 'Content-Type': 'application/json', Cookie: cookie },
+    body: JSON.stringify(body),
+  });
+
+it('suggested codes are checked against the CMS list and get its wording', async () => {
+  const answer = [
+    'Here you go:\n```json\n[',
+    '{"code": "j02.9", "why": "sore throat x3 days"},',
+    '{"code": "J02", "why": "not billable"},',
+    '{"code": "Z99.999", "why": "made up"},',
+    '{"code": "J029", "why": "again"},',
+    '{"code": "I10"}',
+    ']\n```',
+  ];
+  const router = fakeRouter({ texts: answer });
+  const res = await codesPost(visitApp({ router }), { note: '## Assessment\nViral pharyngitis. HTN.', specialty: 'Family medicine' });
+  expect(res.status).toBe(OK);
+  expect(await res.json()).toEqual({
+    codes: [
+      { code: 'J02.9', description: 'Acute pharyngitis, unspecified', why: 'sore throat x3 days' },
+      { code: 'I10', description: 'Essential (primary) hypertension' },
+    ],
+  });
+  expect(String(router.lastReq.messages[1].content)).toContain('Viral pharyngitis');
+});
+
+it('an answer with no codes, a bad request or a failed model is handled', async () => {
+  const none = await codesPost(visitApp({ router: fakeRouter({ texts: ['No codes apply.'] }) }), { note: 'Well visit.', specialty: 'Family medicine' });
+  expect(await none.json()).toEqual({ codes: [] });
+  expect((await codesPost(visitApp(), { note: ' ', specialty: 'Family medicine' })).status).toBe(INVALID);
+  expect((await codesPost(visitApp(), { note: 'x', specialty: 'Wizardry' })).status).toBe(INVALID);
+  const failed = await codesPost(visitApp({ router: fakeRouter({ failBeforeFirstToken: true }) }), { note: 'x', specialty: 'Family medicine' });
+  expect(failed.status).toBe(BAD_GATEWAY);
+  const limited = await codesPost(visitApp({ segmentLimit: { take: async () => false } }), { note: 'x', specialty: 'Family medicine' });
+  expect(limited.status).toBe(TOO_MANY);
+});
+
+it('codes can be looked up by code or by words', async () => {
+  const search = async (q: string) =>
+    (await (await visitApp().request(`${API}/scribe/codes/search?q=${encodeURIComponent(q)}`, { headers: { Origin: SITE, Cookie: cookie } })).json()) as {
+      codes: { code: string }[];
+    };
+  expect((await search('j02')).codes.map((code) => code.code)).toEqual(['J02.9', 'J02.0']);
+  expect((await search('Strep pharyngitis')).codes.map((code) => code.code)).toEqual(['J02.0']);
+  expect((await search('')).codes).toEqual([]);
+});
+
 it('no table holds visit words, and the log never does', async () => {
   const columns = await sql`select table_name, column_name from information_schema.columns where table_schema = 'scribe' and table_name = 'note_counts'`;
   expect(columns.map((row) => row.column_name).sort()).toEqual(['month', 'notes', 'user_id']);
@@ -165,4 +242,5 @@ it('no table holds visit words, and the log never does', async () => {
   expect(log).not.toContain(SECRET_WORDS);
   expect(log).not.toContain('BP 120/80');
   expect(log).not.toContain('Hello there');
+  expect(log).not.toContain('pharyngitis');
 });

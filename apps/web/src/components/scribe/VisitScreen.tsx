@@ -8,15 +8,18 @@ import {
   NOTE_STYLES,
   isNoteStyle,
   isSpecialty,
+  type IcdCode,
   type NoteStyle,
   type ScribeUsage,
   type Specialty,
 } from '@libertino/contracts';
 import { FormError } from './AuthShell';
+import { CodesPanel, codesAsText, type CodesStatus } from './CodesPanel';
 import { ScribeLogo } from './ScribeLogo';
 import { useScribeUser } from './useScribeUser';
 import { noteAsText, parseNote, sectionAsText } from '@/lib/noteSections';
-import { ScribeApiError, getUsage, transcribeSegment, writeNote } from '@/lib/scribeApi';
+import { ScribeApiError, getUsage, suggestCodes, transcribeSegment, writeNote } from '@/lib/scribeApi';
+import { formatFrom, formatValue, useTemplates, type NoteFormat } from '@/lib/noteTemplates';
 import { SCRIBE_HOME, type ScribeUser } from '@/lib/scribeAuth';
 import { canRecordVisits, startVisitRecorder, type VisitRecorder } from '@/lib/visitRecorder';
 import { openVisitVault, type NoteSection, type Visit, type VisitVault } from '@/lib/visitVault';
@@ -92,7 +95,13 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
   const [failedParts, setFailedParts] = useState<number[]>([]);
   const [transcript, setTranscript] = useState('');
   const [clinicianNotes, setClinicianNotes] = useState('');
-  const [noteStyle, setNoteStyle] = useState<NoteStyle>(defaultStyle);
+  const [format, setFormat] = useState<NoteFormat>({ kind: 'style', style: defaultStyle });
+  const [codes, setCodes] = useState<IcdCode[]>([]);
+  const [codesStatus, setCodesStatus] = useState<CodesStatus>('idle');
+  const templates = useTemplates();
+  // A template deleted since this visit was written falls back to the default style.
+  const template = format.kind === 'template' ? templates.find((item) => item.id === format.id) : undefined;
+  const noteStyle: NoteStyle = format.kind === 'style' ? format.style : defaultStyle;
   const [draft, setDraft] = useState('');
   const [sections, setSections] = useState<NoteSection[]>([]);
   const [error, setError] = useState('');
@@ -108,6 +117,8 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
   const runningSinceRef = useRef(0);
   const banked = useRef(0);
   const partsRef = useRef<string[]>([]);
+  // The visit already open on this page. Saving a new visit puts its id in the URL, which needn't load it again.
+  const openVisitRef = useRef<string | null>(null);
 
   const vault = useCallback(async () => {
     vaultRef.current ??= await openVisitVault();
@@ -116,7 +127,7 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
 
   // An earlier visit, opened from the dashboard.
   useEffect(() => {
-    if (!openId) return;
+    if (!openId || openVisitRef.current === openId) return;
     let cancelled = false;
     const load = async () => {
       const found = await (await vault()).get(openId);
@@ -125,12 +136,14 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
         router.replace(SCRIBE_HOME);
         return;
       }
+      openVisitRef.current = found.id;
       setVisit(found);
       setTitle(found.title);
       setTranscript(found.transcript);
       setClinicianNotes(found.clinicianNotes);
-      setNoteStyle(found.noteStyle);
+      setFormat(found.templateId ? { kind: 'template', id: found.templateId } : { kind: 'style', style: found.noteStyle });
       setSections(found.sections);
+      setCodes(found.codes ?? []);
       setElapsed(found.durationMs);
       setStage(found.sections.length ? 'done' : 'review');
       setLoaded(true);
@@ -182,6 +195,7 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
         sections,
       };
       const next = { ...base, ...changes, updatedAt: Date.now() };
+      openVisitRef.current = next.id;
       setVisit(next);
       await (await vault()).save(next);
       if (!openId) router.replace(`/scribe/visit?id=${next.id}`, { scroll: false });
@@ -278,19 +292,51 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
     await save({ transcript: words });
   };
 
+  // Keeps a visit that's newer than the one the save() closure knows about.
+  const persist = async (next: Visit) => {
+    const stamped = { ...next, updatedAt: Date.now() };
+    setVisit(stamped);
+    await (await vault()).save(stamped);
+    return stamped;
+  };
+
+  const suggest = async (from: Visit) => {
+    setCodesStatus('loading');
+    try {
+      const found = await suggestCodes({ note: noteAsText(from.sections), specialty });
+      setCodes(found);
+      setCodesStatus('idle');
+      await persist({ ...from, codes: found });
+    } catch {
+      setCodesStatus('failed');
+    }
+  };
+
+  const changeCodes = (next: IcdCode[]) => {
+    setCodes(next);
+    if (visit) void persist({ ...visit, codes: next });
+  };
+
   const write = async () => {
     setError('');
     if (!transcript.trim()) {
       setError('The transcript is empty. Record the visit or type what happened, then write the note.');
       return;
     }
-    const saved = await save({ transcript, clinicianNotes, noteStyle });
+    const templateFields = { templateId: template?.id, templateName: template?.name };
+    const saved = await save({ transcript, clinicianNotes, noteStyle, ...templateFields });
     setDraft('');
     setStage('writing');
     let text = '';
     try {
       const result = await writeNote(
-        { transcript: transcript.slice(-MAX_TRANSCRIPT_CHARS), noteStyle, specialty, clinicianNotes },
+        {
+          transcript: transcript.slice(-MAX_TRANSCRIPT_CHARS),
+          noteStyle,
+          specialty,
+          clinicianNotes,
+          ...(template ? { template: { name: template.name, sections: template.sections } } : {}),
+        },
         (piece) => {
           text += piece;
           setDraft(text);
@@ -298,9 +344,12 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
       );
       const finished = parseNote(text);
       setSections(finished);
-      await save({ ...saved, sections: finished, noteStyle });
+      setCodes([]);
+      const written = await persist({ ...saved, sections: finished, noteStyle, ...templateFields, codes: [] });
       setUsage((current) => (current ? { ...current, used: result.used } : current));
       setStage('done');
+      // A new note gets fresh code suggestions.
+      void suggest(written);
     } catch (caught) {
       setError(messageFor(caught));
       setStage(sections.length ? 'done' : 'review');
@@ -332,7 +381,7 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
   const streaming = parseNote(draft);
   const idleWriteLabel = sections.length ? 'Write the note again' : 'Write note';
   const writeLabel = stage === 'writing' ? 'Writing…' : idleWriteLabel;
-  const styleName = NOTE_STYLES.find((style) => style.id === noteStyle)?.name ?? 'SOAP';
+  const styleName = template?.name ?? `${NOTE_STYLES.find((style) => style.id === noteStyle)?.name ?? 'SOAP'} note`;
 
   return (
     <>
@@ -350,7 +399,7 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
         {stage === 'ready' ? (
           <section className="sc-start">
             <h1>New visit</h1>
-            <p className="sc-lead">Start recording when the visit starts. Libertino writes a {styleName} note when you end it.</p>
+            <p className="sc-lead">Start recording when the visit starts. Libertino writes your {styleName} when you end it.</p>
             <p className="sc-preview" role="note">
               <b>Preview.</b> Libertino doesn&apos;t have HIPAA business associate agreements with its AI providers yet.
               Use practice visits or role-plays, and don&apos;t record real patient information.
@@ -446,7 +495,7 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
                 {stage === 'done' && sections.length ? (
                   <div className="sc-note">
                     <div className="sc-note-bar">
-                      <h2>{styleName} note</h2>
+                      <h2>{styleName}</h2>
                       <button className="sc-btn act" type="button" onClick={() => copy('all', noteAsText(sections))}>
                         {copied === 'all' ? 'Copied' : 'Copy note'}
                       </button>
@@ -472,10 +521,21 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
                   </div>
                 ) : null}
 
+                {stage === 'done' && sections.length && visit ? (
+                  <CodesPanel
+                    codes={codes}
+                    status={codesStatus}
+                    copied={copied === 'codes'}
+                    onSuggest={() => void suggest(visit)}
+                    onChange={changeCodes}
+                    onCopy={() => copy('codes', codesAsText(codes))}
+                  />
+                ) : null}
+
                 {stage === 'writing' ? (
                   <div className="sc-note writing" aria-live="polite" aria-busy="true">
                     <div className="sc-note-bar">
-                      <h2>Writing your {styleName} note…</h2>
+                      <h2>Writing your {styleName}…</h2>
                     </div>
                     {streaming.map((section, index) => (
                       <div className="sc-sec" key={`${section.title}-${index}`}>
@@ -524,14 +584,33 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
                   />
                 </div>
                 <div className="sc-field">
-                  <label htmlFor="note-style">Note style</label>
-                  <select id="note-style" value={noteStyle} onChange={(e) => setNoteStyle(e.target.value as NoteStyle)} disabled={stage === 'writing'}>
-                    {NOTE_STYLES.map((style) => (
-                      <option key={style.id} value={style.id}>
-                        {style.name}
-                      </option>
-                    ))}
+                  <label htmlFor="note-style">Note format</label>
+                  <select
+                    id="note-style"
+                    value={formatValue(template ? format : { kind: 'style', style: noteStyle })}
+                    onChange={(e) => setFormat(formatFrom(e.target.value, defaultStyle))}
+                    disabled={stage === 'writing'}
+                  >
+                    <optgroup label="Built-in styles">
+                      {NOTE_STYLES.map((style) => (
+                        <option key={style.id} value={formatValue({ kind: 'style', style: style.id })}>
+                          {style.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                    {templates.length ? (
+                      <optgroup label="Your templates">
+                        {templates.map((item) => (
+                          <option key={item.id} value={formatValue({ kind: 'template', id: item.id })}>
+                            {item.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ) : null}
                   </select>
+                  <Link className="sc-hint" href="/scribe/templates">
+                    Make or edit templates
+                  </Link>
                 </div>
                 <button className="sc-btn act wide" type="button" onClick={write} disabled={stage === 'writing' || pendingParts > 0 || left === 0}>
                   {writeLabel}

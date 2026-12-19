@@ -4,6 +4,10 @@ import { streamSSE, type SSEStreamingApi } from 'hono/streaming';
 import { z } from 'zod';
 import {
   MAX_CLINICIAN_NOTES_CHARS,
+  MAX_SECTION_HINT,
+  MAX_SECTION_TITLE,
+  MAX_TEMPLATE_NAME,
+  MAX_TEMPLATE_SECTIONS,
   MAX_SEGMENT_BYTES,
   MAX_TRANSCRIPT_CHARS,
   SCRIBE_FREE_NOTES_PER_MONTH,
@@ -77,11 +81,27 @@ export const createUsageRoute = (deps: AppDeps): Handler<ScribeEnv> => async (c)
   return c.json({ used, limit, resetsAt: nextMonth(at) });
 };
 
+// One line of plain text: no line breaks, and no "#" that could start a heading of its own.
+const oneLine = (max: number) =>
+  z
+    .string()
+    .max(max)
+    .transform((text) => text.replaceAll('\n', ' ').replaceAll('\r', ' ').replaceAll('#', '').trim());
+
+const TemplateSchema = z.object({
+  name: oneLine(MAX_TEMPLATE_NAME),
+  sections: z
+    .array(z.object({ title: oneLine(MAX_SECTION_TITLE).refine((title) => title.length > 0), hint: oneLine(MAX_SECTION_HINT) }))
+    .min(1)
+    .max(MAX_TEMPLATE_SECTIONS),
+});
+
 const NoteRequestSchema = z.object({
   transcript: z.string().trim().min(1).max(MAX_TRANSCRIPT_CHARS),
   noteStyle: z.string().refine(isNoteStyle),
   specialty: z.string().refine(isSpecialty),
   clinicianNotes: z.string().max(MAX_CLINICIAN_NOTES_CHARS).optional(),
+  template: TemplateSchema.optional(),
 });
 
 const send = async (stream: SSEStreamingApi, event: NoteEvent) => {
@@ -94,14 +114,14 @@ const send = async (stream: SSEStreamingApi, event: NoteEvent) => {
 };
 
 // Hands each item of a stream to `each`, one at a time, in order.
-const drain = async <T>(items: AsyncIterator<T>, each: (item: T) => Promise<void>): Promise<void> => {
+export const drain = async <T>(items: AsyncIterator<T>, each: (item: T) => Promise<void>): Promise<void> => {
   const next = await items.next();
   if (next.done) return;
   await each(next.value);
   return drain(items, each);
 };
 
-const readJson = async (read: () => Promise<unknown>) => {
+export const readJson = async (read: () => Promise<unknown>) => {
   try {
     return await read();
   } catch {
@@ -112,7 +132,7 @@ const readJson = async (read: () => Promise<unknown>) => {
 export const createNoteRoute = (deps: AppDeps): Handler<ScribeEnv> => async (c) => {
   const parsed = NoteRequestSchema.safeParse(await readJson(() => c.req.json()));
   if (!parsed.success) return c.json({ error: 'invalid_request' }, HTTP_INVALID);
-  const { transcript, noteStyle, specialty, clinicianNotes = '' } = parsed.data;
+  const { transcript, noteStyle, specialty, clinicianNotes = '', template } = parsed.data;
   if (!isNoteStyle(noteStyle) || !isSpecialty(specialty)) return c.json({ error: 'invalid_request' }, HTTP_INVALID);
 
   const userId = c.get('scribeUserId');
@@ -131,7 +151,7 @@ export const createNoteRoute = (deps: AppDeps): Handler<ScribeEnv> => async (c) 
       const chunks = deps.router.stream({
         model: 'smart',
         messages: [
-          { role: 'system', content: noteSystemPrompt(noteStyle, specialty) },
+          { role: 'system', content: noteSystemPrompt(noteStyle, specialty, template) },
           { role: 'user', content: noteUserPrompt(transcript, clinicianNotes) },
         ],
         maxTokens: NOTE_MAX_TOKENS,

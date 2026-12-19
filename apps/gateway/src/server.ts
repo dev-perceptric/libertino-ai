@@ -13,6 +13,7 @@ import { createGuard } from './guard.js';
 import { createModelRouter } from './router.js';
 import { createScribeAuth } from './scribe-auth.js';
 import { createResendMailer, type Mailer } from './mail.js';
+import { loadIcd10 } from './icd10.js';
 
 const config = loadConfig(process.env);
 const logger = createLogger();
@@ -57,6 +58,8 @@ const app = createApp({
   segmentLimit: createSegmentLimiter(redis, now),
   noteCounts: stores.noteCounts,
   scribeBilling: stores.scribeBilling,
+  // CMS billable codes for fiscal year 2026. See data/README.md for the yearly swap.
+  icd10: loadIcd10(new URL('../data/icd10cm-codes-2026.txt.gz', import.meta.url)),
   scribeMailer,
 });
 

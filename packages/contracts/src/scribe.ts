@@ -54,12 +54,56 @@ export const MAX_TRANSCRIPT_CHARS = 120_000;
 // Anything the clinician types to add to the note (exam findings, vitals).
 export const MAX_CLINICIAN_NOTES_CHARS = 8_000;
 
+// The sections each built-in note style is written in, in order. The web app splits the note on these headings.
+export const NOTE_SECTIONS: Record<NoteStyle, readonly string[]> = {
+  soap: ['Subjective', 'Objective', 'Assessment', 'Plan'],
+  hp: [
+    'Chief complaint',
+    'History of present illness',
+    'Past medical history',
+    'Medications',
+    'Allergies',
+    'Social history',
+    'Family history',
+    'Review of systems',
+    'Physical exam',
+    'Assessment',
+    'Plan',
+  ],
+  progress: ['Interval history', 'Exam', 'Assessment', 'Plan'],
+  dap: ['Data', 'Assessment', 'Plan'],
+  summary: ['Summary'],
+};
+
+// Templates: the clinician's own note layout. Saved in their browser, sent along with each note request.
+export const MAX_TEMPLATE_NAME = 60;
+export const MAX_TEMPLATE_SECTIONS = 20;
+export const MAX_SECTION_TITLE = 60;
+export const MAX_SECTION_HINT = 300;
+
+// hint: how this section should be written, in the clinician's words ("bullets", "include ROS negatives").
+export type TemplateSection = { title: string; hint: string };
+export type NoteTemplate = { id: string; name: string; sections: TemplateSection[] };
+
 export type NoteRequest = {
   transcript: string;
   noteStyle: NoteStyle;
   specialty: Specialty;
   clinicianNotes?: string;
+  // When set, the note follows these sections instead of the note style's.
+  template?: { name: string; sections: TemplateSection[] };
 };
+
+// ICD-10-CM codes. Every code the gateway returns is on the CMS list of billable codes for this year.
+export const MAX_SUGGESTED_CODES = 8;
+export const MAX_CODE_SEARCH_RESULTS = 20;
+// The note text sent to /scribe/codes. A long H&P is well under this.
+export const MAX_CODES_NOTE_CHARS = 40_000;
+
+// code is written with its dot, like "J02.9". why: the part of the note that supports it (suggestions only).
+export type IcdCode = { code: string; description: string; why?: string };
+export type CodesRequest = { note: string; specialty: Specialty };
+export type CodesResponse = { codes: IcdCode[] };
 
 export type NoteEvent =
   | { type: 'text'; text: string }
