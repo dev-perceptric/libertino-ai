@@ -144,3 +144,116 @@ test('a typed visit becomes a note in sections that can be copied and is saved o
   await expect(page.locator('.sc-visits li')).toHaveCount(1);
   await expect(page.locator('.sc-visits li')).toContainText('Note ready');
 });
+
+type FakeBilling = { plan: 'free' | 'pro' | 'team'; role?: 'owner' | 'member'; seats?: number; periodEnd?: string; renews?: boolean; trialOpen: boolean; card: boolean };
+
+// The gateway's plan, checkout and team routes, acted out in the test.
+const fakeBillingApi = async (page: Page, start: { billing: FakeBilling; members?: { email: string; joined: boolean }[] }) => {
+  const state = { billing: start.billing, members: start.members ?? [], posts: [] as { path: string; body: Record<string, unknown> }[] };
+  const reply = (route: Route, body: unknown, status = OK) =>
+    route.fulfill({ status, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const team = () => ({ seats: state.billing.seats ?? 2, members: state.members });
+  await page.route('**/scribe/**', async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin === SITE) return route.fallback();
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: NO_CONTENT, headers: CORS });
+    const body = request.postData() ? JSON.parse(request.postData() ?? '{}') : {};
+    if (request.method() === 'POST') state.posts.push({ path: url.pathname, body });
+    if (url.pathname === '/scribe/usage') return reply(route, { used: 3, limit: state.billing.plan === 'free' ? 20 : null, resetsAt: '2027-01-01T00:00:00.000Z' });
+    if (url.pathname === '/scribe/billing') return reply(route, state.billing);
+    if (url.pathname === '/scribe/billing/checkout') return reply(route, { url: 'https://checkout.stripe.test/c/pay' });
+    if (url.pathname === '/scribe/billing/portal') return reply(route, { url: 'https://billing.stripe.test/p/session' });
+    if (url.pathname === '/scribe/team') return reply(route, team());
+    if (url.pathname === '/scribe/team/members') {
+      state.members = [...state.members, { email: String(body.email).toLowerCase(), joined: false }];
+      return reply(route, team());
+    }
+    if (url.pathname === '/scribe/team/members/remove') {
+      state.members = state.members.filter((member) => member.email !== body.email);
+      return reply(route, team());
+    }
+    return reply(route, {});
+  });
+  await page.route('https://*.stripe.test/**', (route) => route.fulfill({ status: OK, contentType: 'text/html', body: '<h1>Stripe</h1>' }));
+  return state;
+};
+
+const onboarded = () => ({ ...dana(), specialty: 'Pediatrics', noteStyle: 'soap' });
+
+test('a Free account starts a Pro free week from the dashboard', async ({ page }) => {
+  await fakeGateway(page, { user: onboarded() });
+  const api = await fakeBillingApi(page, { billing: { plan: 'free', trialOpen: true, card: true } });
+  await page.goto('/scribe');
+  await expect(page.getByText('3 of 20 notes used this month.')).toBeVisible();
+  await page.getByRole('link', { name: 'Try Pro free for 7 days' }).click();
+  await expect(page.getByRole('heading', { name: 'Pick your plan' })).toBeVisible();
+  await expect(page.locator('#plan-pro').locator('..')).toContainText('$47/mo');
+  await expect(page.locator('#plan-pro').locator('..')).toContainText('Billed $564 a year');
+  await page.getByRole('radio', { name: 'Monthly' }).click();
+  await expect(page.locator('#plan-pro').locator('..')).toContainText('$59/mo');
+  await page.getByRole('button', { name: 'Start 7 free days' }).click();
+  await expect(page).toHaveURL('https://checkout.stripe.test/c/pay');
+  expect(api.posts).toEqual([{ path: '/scribe/billing/checkout', body: { plan: 'pro', period: 'month' } }]);
+});
+
+test('Team checkout sends the seat count', async ({ page }) => {
+  await fakeGateway(page, { user: onboarded() });
+  const api = await fakeBillingApi(page, { billing: { plan: 'free', trialOpen: false, card: true } });
+  await page.goto('/scribe/plans?plan=team');
+  await expect(page.getByRole('button', { name: 'Get Pro' })).toBeVisible();
+  await page.getByLabel('Seats').fill('4');
+  await expect(page.locator('#plan-team').locator('..')).toContainText('Billed $2,640 a year for 4 seats');
+  await page.getByRole('button', { name: 'Get Team' }).click();
+  await expect(page).toHaveURL('https://checkout.stripe.test/c/pay');
+  expect(api.posts[0]).toEqual({ path: '/scribe/billing/checkout', body: { plan: 'team', period: 'year', seats: 4 } });
+});
+
+test('while paid plans are closed, the plans page says so and checkout stays off', async ({ page }) => {
+  await fakeGateway(page, { user: onboarded() });
+  await fakeBillingApi(page, { billing: { plan: 'free', trialOpen: true, card: false } });
+  await page.goto('/scribe/plans');
+  await expect(page.getByText("Paid plans aren't open yet.")).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start 7 free days' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Get Team' })).toBeDisabled();
+});
+
+test('someone who picked Pro on the homepage goes to the plans page after onboarding', async ({ page }) => {
+  await fakeGateway(page, { user: dana() });
+  await fakeBillingApi(page, { billing: { plan: 'free', trialOpen: true, card: true } });
+  // Sign-up keeps the plan picked on the homepage here (the sign-up test checks that part).
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('seeded')) localStorage.setItem('scribe.pickedPlan', 'pro');
+    sessionStorage.setItem('seeded', '1');
+  });
+  await page.goto('/scribe/welcome');
+  await page.getByText('Family medicine', { exact: true }).click();
+  await page.getByText('SOAP', { exact: true }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page).toHaveURL(`${SITE}/scribe/plans?plan=pro`);
+  // The pick is used once: the next onboarding change goes home.
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('scribe.pickedPlan'))).toBeNull();
+});
+
+test('a Team owner adds and removes people, and opens billing', async ({ page }) => {
+  await fakeGateway(page, { user: onboarded() });
+  const api = await fakeBillingApi(page, {
+    billing: { plan: 'team', role: 'owner', seats: 3, periodEnd: '2027-12-19T00:00:00.000Z', renews: true, trialOpen: false, card: true },
+    members: [{ email: 'sam@example.com', joined: true }],
+  });
+  await page.goto('/scribe?upgraded=team');
+  await expect(page.getByText('Thanks! Your Team plan is on.')).toBeVisible();
+  await expect(page.getByText('unlimited notes for 3 seats')).toBeVisible();
+  await page.getByRole('link', { name: 'Manage team' }).click();
+  await expect(page.getByText('2 of 3 seats used.')).toBeVisible();
+  await page.getByLabel('Their work email').fill('Lee@Example.com');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByText('Added Lee@Example.com. We sent them an email.')).toBeVisible();
+  await expect(page.locator('.sc-members')).toContainText('lee@example.com');
+  await expect(page.getByText('Every seat is taken.').first()).toBeVisible();
+  await page.locator('.sc-members li', { hasText: 'sam@example.com' }).getByRole('button', { name: 'Remove' }).click();
+  await expect(page.getByText('2 of 3 seats used.')).toBeVisible();
+  expect(api.posts.map((post) => post.path)).toEqual(['/scribe/team/members', '/scribe/team/members/remove']);
+  await page.getByRole('button', { name: 'Change seats or billing' }).click();
+  await expect(page).toHaveURL('https://billing.stripe.test/p/session');
+});

@@ -150,6 +150,20 @@ export const makeDeps = (overrides: Partial<AppDeps> = {}): AppDeps => ({
   scribeAuth: null,
   segmentLimit: { take: async () => true },
   noteCounts: { count: async () => 0, add: async () => 1 },
+  scribeBilling: {
+    createCheckout: async () => '7c0e1d2a-1111-4222-8333-444455556666',
+    checkout: async () => null,
+    customerFor: async () => null,
+    userForCustomer: async () => null,
+    saveCustomer: async () => {},
+    saveSubscription: async () => {},
+    hadSubscription: async () => false,
+    plan: async () => ({ plan: 'free' }),
+    members: async () => [],
+    addMember: async () => {},
+    removeMember: async () => {},
+  },
+  scribeMailer: { send: async () => {} },
   ...overrides,
 });
 

@@ -1,4 +1,4 @@
-import type { NoteEvent, NoteRequest, ScribeUsage } from '@libertino/contracts';
+import type { NoteEvent, NoteRequest, ScribeBilling, ScribeCheckoutRequest, ScribeUsage, TeamInfo } from '@libertino/contracts';
 
 // Calls to the gateway's scribe routes. The scribe session cookie rides along with every call.
 
@@ -7,7 +7,17 @@ const TOO_MANY = 429;
 
 export class ScribeApiError extends Error {
   constructor(
-    readonly code: 'unauthorized' | 'quota_exceeded' | 'rate_limited' | 'provider_failed' | 'network' | 'invalid_request',
+    readonly code:
+      | 'unauthorized'
+      | 'quota_exceeded'
+      | 'rate_limited'
+      | 'provider_failed'
+      | 'network'
+      | 'invalid_request'
+      | 'billing_unavailable'
+      | 'already_subscribed'
+      | 'no_seats'
+      | 'not_team_owner',
     readonly resetAt?: string,
   ) {
     super(code);
@@ -19,7 +29,9 @@ const failure = async (res: Response): Promise<ScribeApiError> => {
   const body = (await res.json().catch(() => ({}))) as { error?: string; resetAt?: string };
   if (res.status === TOO_MANY) return new ScribeApiError(body.error === 'quota_exceeded' ? 'quota_exceeded' : 'rate_limited', body.resetAt);
   if (body.error === 'unauthorized') return new ScribeApiError('unauthorized');
-  if (body.error === 'invalid_request') return new ScribeApiError('invalid_request');
+  const known = ['invalid_request', 'billing_unavailable', 'already_subscribed', 'no_seats', 'not_team_owner'] as const;
+  const match = known.find((code) => code === body.error);
+  if (match) return new ScribeApiError(match);
   return new ScribeApiError('provider_failed');
 };
 
@@ -44,6 +56,28 @@ export const getUsage = async (): Promise<ScribeUsage> => {
   return (await res.json()) as ScribeUsage;
 };
 
+const getJson = async <T>(path: string): Promise<T> => {
+  const res = await call(path);
+  if (!res.ok) throw await failure(res);
+  return (await res.json()) as T;
+};
+
+const postJson = async <T>(path: string, body: unknown): Promise<T> => {
+  const res = await call(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!res.ok) throw await failure(res);
+  return (await res.json()) as T;
+};
+
+export const getBilling = () => getJson<ScribeBilling>('/scribe/billing');
+
+// Each returns a Stripe page to send the browser to.
+export const startCheckout = async (request: ScribeCheckoutRequest) => (await postJson<{ url: string }>('/scribe/billing/checkout', request)).url;
+export const openBillingPortal = async () => (await postJson<{ url: string }>('/scribe/billing/portal', {})).url;
+
+export const getTeam = () => getJson<TeamInfo>('/scribe/team');
+export const addTeamMember = (email: string) => postJson<TeamInfo>('/scribe/team/members', { email });
+export const removeTeamMember = (email: string) => postJson<TeamInfo>('/scribe/team/members/remove', { email });
+
 // Turns server-sent event text into events. Returns the events and whatever partial text is left over.
 export const readEvents = (buffer: string): { events: NoteEvent[]; rest: string } => {
   const blocks = buffer.split('\n\n');
@@ -60,7 +94,7 @@ export const writeNote = async (
   request: NoteRequest,
   onText: (text: string) => void,
   signal?: AbortSignal,
-): Promise<{ used: number; limit: number }> => {
+): Promise<{ used: number; limit: number | null }> => {
   const res = await call('/scribe/note', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -70,7 +104,7 @@ export const writeNote = async (
   if (!res.ok || !res.body) throw await failure(res);
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = '';
-  const pump = async (): Promise<{ used: number; limit: number }> => {
+  const pump = async (): Promise<{ used: number; limit: number | null }> => {
     const { value, done } = await reader.read();
     if (done) throw new ScribeApiError('network');
     const { events, rest } = readEvents(buffer + value);

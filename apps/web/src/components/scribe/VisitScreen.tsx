@@ -43,11 +43,15 @@ const RECORDING_LABEL: Record<'recording' | 'paused' | 'finishing', string> = {
 
 const ERROR_COPY: Record<ScribeApiError['code'], string> = {
   unauthorized: 'Your session ended. Log in again to keep going.',
-  quota_exceeded: "You've used this month's free notes. Your transcript is saved; you can write the note next month.",
+  quota_exceeded: "You've used this month's free notes. Your transcript is saved. Upgrade to Pro for unlimited notes, or write it next month.",
   rate_limited: 'Too many requests at once. Wait a minute, then try again.',
   provider_failed: "The note writer didn't answer. Your transcript is saved. Try again in a moment.",
   network: 'The connection dropped. Check your internet, then try again.',
   invalid_request: 'Something in this visit could not be sent. Check the transcript isn\'t empty, then try again.',
+  billing_unavailable: 'Something went wrong. Try again.',
+  already_subscribed: 'Something went wrong. Try again.',
+  no_seats: 'Something went wrong. Try again.',
+  not_team_owner: 'Something went wrong. Try again.',
 };
 
 const messageFor = (error: unknown) => (error instanceof ScribeApiError ? ERROR_COPY[error.code] : ERROR_COPY.network);
@@ -322,7 +326,8 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
 
   if (!loaded) return <div className="sc-loading">Loading…</div>;
 
-  const left = usage ? Math.max(0, usage.limit - usage.used) : null;
+  // Null on a paid plan, where notes have no limit.
+  const left = usage && usage.limit !== null ? Math.max(0, usage.limit - usage.used) : null;
   const liveWords = parts.filter(Boolean).join(' ');
   const streaming = parseNote(draft);
   const idleWriteLabel = sections.length ? 'Write the note again' : 'Write note';
@@ -531,7 +536,11 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
                 <button className="sc-btn act wide" type="button" onClick={write} disabled={stage === 'writing' || pendingParts > 0 || left === 0}>
                   {writeLabel}
                 </button>
-                {left === 0 ? <p className="sc-fine">You&apos;ve used this month&apos;s {usage?.limit} free notes.</p> : null}
+                {left === 0 ? (
+                  <p className="sc-fine">
+                    You&apos;ve used this month&apos;s {usage?.limit} free notes. <Link href="/scribe/plans">Get unlimited notes with Pro</Link>.
+                  </p>
+                ) : null}
                 {pendingParts > 0 ? <p className="sc-fine">Waiting for the last part of the recording…</p> : null}
               </aside>
             </div>

@@ -118,6 +118,12 @@ NOWPayments, once:
 
 Then push `deploy/server`. The deploy log prints `card payments: on` and `crypto payments: on`.
 
+### Scribe plans
+
+Scribe Pro is $59 a month or $564 a year, with a 7-day free trial once per account. Scribe Team is $69 a seat a month or $660 a seat a year, from 2 to 50 seats. The person who buys Team takes one seat and adds the others by email at `/scribe/team`. Prices live in `packages/contracts/src/scribe.ts`. Scribe plans use the same Stripe account, keys and webhook as chat Pro: the webhook tells them apart by `metadata.product = scribe`. Card only; no crypto.
+
+In Settings → Billing → Customer portal, also allow customers to change quantity, so Team owners can add or remove seats. Scribe plans are kept in `scribe.subscriptions`, and Team seats in `scribe.team_members`.
+
 Give someone Pro by hand (a refund dispute, a friend):
 
 ```bash

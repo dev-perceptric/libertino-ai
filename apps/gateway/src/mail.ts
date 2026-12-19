@@ -69,3 +69,19 @@ export const resetPasswordEmail = (to: string, name: string, url: string): Email
     html: layout(lines, { label: 'Pick a new password', url }, footer),
   };
 };
+
+export const teamInviteEmail = (to: string, ownerName: string, url: string): Email => {
+  const who = ownerName || 'A colleague';
+  const lines = [
+    'Hi,',
+    `${who} added you to their Libertino Team plan. That gives you unlimited visit notes.`,
+    'Sign up or log in with this email address to start.',
+  ];
+  const footer = "If you weren't expecting this, you can ignore this email.";
+  return {
+    to,
+    subject: `${who} added you to Libertino`,
+    text: `${lines.join('\n\n')}\n\n${url}\n\n${footer}`,
+    html: layout(lines, { label: 'Open Libertino', url }, footer),
+  };
+};

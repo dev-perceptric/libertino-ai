@@ -21,13 +21,14 @@ const redis = new Redis(config.redisUrl);
 const now = () => new Date();
 // Without a Resend key, sign-up still answers but no email goes out, so nobody can confirm an address.
 const noMail: Mailer = { send: async () => { throw new Error('email_off'); } };
+const scribeMailer = config.scribe?.resendApiKey ? createResendMailer(config.scribe.resendApiKey, logger) : noMail;
 const scribe = config.scribe
   ? createScribeAuth({
       databaseUrl: config.databaseUrl,
       secret: config.scribe.authSecret,
       apiUrl: config.billing.apiUrl,
       siteUrl: config.billing.siteUrl,
-      mailer: config.scribe.resendApiKey ? createResendMailer(config.scribe.resendApiKey, logger) : noMail,
+      mailer: scribeMailer,
       logger,
     })
   : null;
@@ -55,6 +56,8 @@ const app = createApp({
   scribeAuth: scribe?.auth ?? null,
   segmentLimit: createSegmentLimiter(redis, now),
   noteCounts: stores.noteCounts,
+  scribeBilling: stores.scribeBilling,
+  scribeMailer,
 });
 
 // Last line of defence: log a code only (never the error text, which could hold request data) and keep serving.
