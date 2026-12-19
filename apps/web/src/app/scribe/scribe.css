@@ -1806,3 +1806,70 @@ textarea.sc-input {
   background-position: right 8px center;
   cursor: pointer;
 }
+
+/* EHR copy */
+.sc-note-head .sc-badge.kind {
+  text-decoration: none;
+  color: var(--ink);
+}
+.sc-note-head .sc-badge.kind svg {
+  color: var(--faint);
+}
+.sc-step-bar,
+.sc-bulk {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 12px;
+  background: var(--act-soft);
+}
+.sc-step-bar .grow,
+.sc-bulk .grow {
+  flex: 1;
+}
+.sc-sec.on {
+  margin-inline: -8px;
+  padding-inline: 8px;
+  border-radius: 8px;
+  background: var(--act-soft);
+}
+.sc-table .sc-pick {
+  width: 36px;
+  padding-inline: 10px;
+  text-align: center;
+}
+.sc-pick input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--act);
+  cursor: pointer;
+}
+.sc-switch-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  cursor: pointer;
+}
+.sc-switch-row input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--act);
+}
+.sc-preview-box {
+  max-height: 260px;
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border-radius: 8px;
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: 12px/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

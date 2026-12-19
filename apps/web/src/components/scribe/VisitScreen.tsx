@@ -4,7 +4,11 @@ import {
   CalendarDays,
   Check,
   CircleDot,
+  ClipboardType,
   Copy,
+  FileDown,
+  ListOrdered,
+  MonitorCheck,
   FileInput,
   FileText,
   Hash,
@@ -43,7 +47,9 @@ import { PdfFormPanel } from './PdfFormPanel';
 import { AppShell, PageBody, ShellLoading } from './AppShell';
 import { Badge, Empty, IconButton, Prop, Props, TabPanel, Tabs, type TabItem } from './ui';
 import { useScribeUser } from './useScribeUser';
-import { noteAsText, parseNote, sectionAsText } from '@/lib/noteSections';
+import { noteAsText, parseNote } from '@/lib/noteSections';
+import { EHR_PRESETS, copyRich, downloadFile, exportFileName, formatNote, formatSection, noteHtml, visitsText, type ExportVisit } from '@/lib/ehrExport';
+import { useEhrSettings } from '@/lib/ehrSettings';
 import { ScribeApiError, getUsage, suggestCodes, transcribeSegment, writeNote } from '@/lib/scribeApi';
 import { formatFrom, formatValue, useTemplates, type NoteFormat } from '@/lib/noteTemplates';
 import { SCRIBE_HOME, type ScribeUser } from '@/lib/scribeAuth';
@@ -127,6 +133,9 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
   const [codes, setCodes] = useState<IcdCode[]>([]);
   const [codesStatus, setCodesStatus] = useState<CodesStatus>('idle');
   const templates = useTemplates();
+  const ehr = useEhrSettings();
+  // Which section is next when copying one section at a time, or null when not doing that.
+  const [step, setStep] = useState<number | null>(null);
   // A template deleted since this visit was written falls back to the default style.
   const template = format.kind === 'template' ? templates.find((item) => item.id === format.id) : undefined;
   const noteStyle: NoteStyle = format.kind === 'style' ? format.style : defaultStyle;
@@ -406,6 +415,33 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
     setSections((current) => current.map((section, at) => (at === index ? { ...section, body } : section)));
   };
 
+  const exportVisit = (): ExportVisit | null =>
+    visit ? { title: visit.title, createdAt: visit.createdAt, specialty, sections, codes, noteName: styleName } : null;
+
+  const copyStep = async () => {
+    if (step === null || !sections[step]) return;
+    await navigator.clipboard.writeText(formatSection(sections[step], ehr.format));
+    setStep(step + 1);
+  };
+
+  const copyFormatted = async () => {
+    await copyRich(noteHtml(sections, codes, ehr.format), formatNote(sections, codes, ehr.format));
+    setCopied('rich');
+    window.setTimeout(() => setCopied(''), COPIED_MS);
+  };
+
+  const downloadPdf = async () => {
+    const item = exportVisit();
+    if (!item) return;
+    const { notesPdf } = await import('@/lib/notePdf');
+    downloadFile(exportFileName(item.title, item.createdAt, 'pdf'), (await notesPdf([item], user.name, ehr.format)) as BlobPart, 'application/pdf');
+  };
+
+  const downloadText = () => {
+    const item = exportVisit();
+    if (item) downloadFile(exportFileName(item.title, item.createdAt, 'txt'), visitsText([item], user.name, ehr.format), 'text/plain');
+  };
+
   const typeInstead = () => {
     startedRef.current = Date.now();
     setTab('transcript');
@@ -428,6 +464,7 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
   const hasNote = stage === 'done' && sections.length > 0;
   const idleWriteLabel = sections.length ? 'Write the note again' : 'Write note';
   const writeLabel = stage === 'writing' ? 'Writing' : idleWriteLabel;
+  const ehrName = EHR_PRESETS.find((preset) => preset.id === ehr.preset)?.name ?? 'Any EHR';
   const styleName = template?.name ?? `${NOTE_STYLES.find((style) => style.id === noteStyle)?.name ?? 'SOAP'} note`;
   const crumbs = [{ href: SCRIBE_HOME, label: 'Visits', icon: ListChecks }];
   const shell = { user, usage, crumbs };
@@ -536,7 +573,7 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
   const actions = (
     <>
       {hasNote ? (
-        <button className="sc-btn act" type="button" onClick={() => copy('all', noteAsText(sections))}>
+        <button className="sc-btn act" type="button" onClick={() => copy('all', formatNote(sections, codes, ehr.format))}>
           {copied === 'all' ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
           {copied === 'all' ? 'Copied' : 'Copy note'}
         </button>
@@ -566,9 +603,45 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
                 <div className="sc-note-doc">
                   <div className="sc-note-head">
                     <h2>{styleName}</h2>
+                    <Link className="sc-badge kind" href="/scribe/settings" title="Change how notes are copied">
+                      <MonitorCheck aria-hidden="true" />
+                      {ehrName}
+                    </Link>
+                    <IconButton label="Copy one section at a time" icon={ListOrdered} onClick={() => setStep(0)} />
+                    <IconButton
+                      label={copied === 'rich' ? 'Copied' : 'Copy with formatting'}
+                      icon={copied === 'rich' ? Check : ClipboardType}
+                      tone={copied === 'rich' ? 'done' : undefined}
+                      onClick={() => void copyFormatted()}
+                    />
+                    <IconButton label="Download PDF" icon={FileDown} onClick={() => void downloadPdf()} />
+                    <IconButton label="Download text file" icon={FileText} onClick={downloadText} />
                   </div>
+                  {step !== null ? (
+                    <div className="sc-step-bar" role="status">
+                      {step < sections.length ? (
+                        <>
+                          <span className="grow">
+                            <b>
+                              Section {step + 1} of {sections.length}: {sections[step].title}.
+                            </b>{' '}
+                            Copy it, then paste it into its box in your EHR.
+                          </span>
+                          <button className="sc-btn act" type="button" onClick={() => void copyStep()}>
+                            <Copy aria-hidden="true" />
+                            Copy section
+                          </button>
+                        </>
+                      ) : (
+                        <span className="grow">All {sections.length} sections copied.</span>
+                      )}
+                      <button className="sc-btn plain" type="button" onClick={() => setStep(null)}>
+                        {step < sections.length ? 'Stop' : 'Done'}
+                      </button>
+                    </div>
+                  ) : null}
                   {sections.map((section, index) => (
-                    <div className="sc-sec" key={`${section.title}-${index}`}>
+                    <div className={`sc-sec${step === index ? ' on' : ''}`} key={`${section.title}-${index}`}>
                       <label className="sc-sec-title" htmlFor={`sec-${index}`}>
                         {section.title}
                       </label>
@@ -583,7 +656,7 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
                         label={`Copy ${section.title}`}
                         icon={copied === `s${index}` ? Check : Copy}
                         tone={copied === `s${index}` ? 'done' : undefined}
-                        onClick={() => copy(`s${index}`, sectionAsText(section))}
+                        onClick={() => copy(`s${index}`, formatSection(section, ehr.format))}
                       />
                     </div>
                   ))}
@@ -703,6 +776,9 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
                   </optgroup>
                 ) : null}
               </select>
+            </Prop>
+            <Prop icon={MonitorCheck} label="EHR format">
+              <Link href="/scribe/settings">{ehrName}</Link>
             </Prop>
             <Prop icon={CircleDot} label="Status">
               {sections.length ? <Badge tone="green">Note ready</Badge> : <Badge>No note yet</Badge>}

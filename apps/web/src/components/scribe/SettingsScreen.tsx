@@ -1,8 +1,12 @@
 'use client';
-import { useState, type FormEvent } from 'react';
-import { AtSign, Check, FileText, Stethoscope, UserRound, Settings } from 'lucide-react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { AlignLeft, AtSign, Check, DatabaseBackup, Download, FileText, Hash, Heading, List, MonitorCheck, Stethoscope, Type, Upload, UserRound, Settings } from 'lucide-react';
 import { NOTE_STYLES, SPECIALTIES } from '@libertino/contracts';
 import { errorMessage, scribeAuth, type ScribeUser } from '@/lib/scribeAuth';
+import { EHR_PRESETS, downloadFile, formatNote, isEhrPreset, presetFormat, type Bullet, type EhrFormat, type HeadingStyle, type Spacing } from '@/lib/ehrExport';
+import { saveEhrSettings, useEhrSettings } from '@/lib/ehrSettings';
+import { allVisits, makeBackup, readBackup, restoreVisits } from '@/lib/visitBackup';
+import { openVisitVault } from '@/lib/visitVault';
 import { AppShell, PageBody, ShellLoading } from './AppShell';
 import { FormError } from './AuthShell';
 import { useScribeUser } from './useScribeUser';
@@ -90,7 +94,157 @@ function SettingsForm({ user, onSaved }: { user: ScribeUser; onSaved: () => void
             </button>
           </div>
         </form>
+        <EhrCard />
+        <BackupCard />
       </PageBody>
     </AppShell>
+  );
+}
+
+const SAMPLE = [
+  { title: 'Subjective', body: '4-year-old with a sore throat for 3 days \u2014 worse at night.' },
+  { title: 'Plan', body: '- Fluids and rest\n- Recheck if fever lasts past 3 days' },
+];
+const SAMPLE_CODES = [{ code: 'J02.9', description: 'Acute pharyngitis, unspecified' }];
+
+const HEADING_NAMES: Record<HeadingStyle, string> = { caps: 'CAPITALS', colon: 'Title with a colon', plain: 'Title' };
+const SPACING_NAMES: Record<Spacing, string> = { blank: 'Blank line between sections', tight: 'No blank line' };
+
+// How notes are copied and exported: an EHR preset, its options and a preview. Saves as soon as it changes.
+function EhrCard() {
+  const ehr = useEhrSettings();
+  const setFormat = (changes: Partial<EhrFormat>) => saveEhrSettings({ ...ehr, format: { ...ehr.format, ...changes } });
+  const setPreset = (value: string) => {
+    if (isEhrPreset(value)) saveEhrSettings({ preset: value, format: presetFormat(value) });
+  };
+
+  return (
+    <section className="sc-card sc-form" aria-labelledby="ehr-title">
+      <CardHead icon={MonitorCheck} title="EHR copy and export" id="ehr-title" />
+      <Props>
+        <Prop icon={MonitorCheck} label="Your EHR" htmlFor="ehr-preset">
+          <select id="ehr-preset" className="sc-input" value={ehr.preset} onChange={(event) => setPreset(event.target.value)}>
+            {EHR_PRESETS.map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                {preset.name}
+              </option>
+            ))}
+          </select>
+        </Prop>
+        <Prop icon={Heading} label="Headings" htmlFor="ehr-heading">
+          <select id="ehr-heading" className="sc-input" value={ehr.format.heading} onChange={(event) => setFormat({ heading: event.target.value as HeadingStyle })}>
+            {(Object.keys(HEADING_NAMES) as HeadingStyle[]).map((key) => (
+              <option key={key} value={key}>
+                {HEADING_NAMES[key]}
+              </option>
+            ))}
+          </select>
+        </Prop>
+        <Prop icon={AlignLeft} label="Spacing" htmlFor="ehr-spacing">
+          <select id="ehr-spacing" className="sc-input" value={ehr.format.spacing} onChange={(event) => setFormat({ spacing: event.target.value as Spacing })}>
+            {(Object.keys(SPACING_NAMES) as Spacing[]).map((key) => (
+              <option key={key} value={key}>
+                {SPACING_NAMES[key]}
+              </option>
+            ))}
+          </select>
+        </Prop>
+        <Prop icon={List} label="Bullets" htmlFor="ehr-bullet">
+          <select id="ehr-bullet" className="sc-input" value={ehr.format.bullet} onChange={(event) => setFormat({ bullet: event.target.value as Bullet })}>
+            <option value="-">- Dash</option>
+            <option value="*">* Star</option>
+          </select>
+        </Prop>
+        <Prop icon={Type} label="Characters">
+          <label className="sc-switch-row">
+            <input type="checkbox" checked={ehr.format.plain} onChange={(event) => setFormat({ plain: event.target.checked })} />
+            Plain characters only
+          </label>
+        </Prop>
+        <Prop icon={Hash} label="Codes">
+          <label className="sc-switch-row">
+            <input type="checkbox" checked={ehr.format.includeCodes} onChange={(event) => setFormat({ includeCodes: event.target.checked })} />
+            Add ICD-10 codes after the note
+          </label>
+        </Prop>
+      </Props>
+      <div className="sc-field">
+        <span className="sc-rail-label">Preview</span>
+        <pre className="sc-preview-box" aria-label="Preview">
+          {formatNote(SAMPLE, SAMPLE_CODES, ehr.format)}
+        </pre>
+      </div>
+    </section>
+  );
+}
+
+type RestoreResult = { kind: 'done'; restored: number; skipped: number } | { kind: 'error'; message: string } | null;
+
+const restoreLine = (restored: number, skipped: number) => {
+  const visits = restored === 1 ? 'visit' : 'visits';
+  const skippedLine = skipped ? ` ${skipped} couldn't be read and were skipped.` : '';
+  return `Restored ${restored} ${visits}.${skippedLine}`;
+};
+
+// A backup file of every visit on this device, and restoring one. Visits live only in this browser.
+function BackupCard() {
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<RestoreResult>(null);
+
+  const backUp = async () => {
+    setBusy(true);
+    try {
+      const visits = await allVisits(await openVisitVault());
+      downloadFile(`libertino-visits-${new Date().toISOString().slice(0, 'yyyy-mm-dd'.length)}.json`, makeBackup(visits), 'application/json');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const restore = async (event: ChangeEvent<HTMLInputElement>) => {
+    const picker = event.currentTarget;
+    const file = picker.files?.[0];
+    picker.value = '';
+    if (!file) return;
+    setBusy(true);
+    setResult(null);
+    try {
+      const read = readBackup(await file.text());
+      if ('error' in read) {
+        setResult({ kind: 'error', message: "That file isn't a Libertino visit backup." });
+        return;
+      }
+      const restored = await restoreVisits(await openVisitVault(), read.visits);
+      setResult({ kind: 'done', restored, skipped: read.skipped });
+    } catch {
+      setResult({ kind: 'error', message: "Couldn't restore that backup. Try again." });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="sc-card sc-form" aria-labelledby="backup-title">
+      <CardHead icon={DatabaseBackup} title="Visits on this device" id="backup-title" />
+      <p className="sc-fine">Visits are kept only in this browser. A backup file holds every visit and its note, so store it somewhere safe.</p>
+      <div className="sc-actions">
+        <button className="sc-btn" type="button" onClick={() => void backUp()} disabled={busy}>
+          <Download aria-hidden="true" />
+          Download a backup
+        </button>
+        <label className="sc-btn sc-file">
+          <Upload aria-hidden="true" />
+          Restore from a backup
+          <input type="file" accept="application/json,.json" onChange={(event) => void restore(event)} disabled={busy} />
+        </label>
+      </div>
+      {result?.kind === 'error' ? <FormError message={result.message} /> : null}
+      {result?.kind === 'done' ? (
+        <p className="sc-note" role="status">
+          <Check aria-hidden="true" />
+          {restoreLine(result.restored, result.skipped)}
+        </p>
+      ) : null}
+    </section>
   );
 }

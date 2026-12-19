@@ -437,3 +437,84 @@ test('letters and a PDF form are made from the finished note and kept with the v
   await page.locator('.sc-doc-pick', { hasText: 'Work note' }).click();
   await expect(page.locator('#doc-body')).toHaveValue(LETTER.replace('[Patient name]', 'The patient'));
 });
+
+test('notes copy in the EHR format from Settings, one section at a time, and export as PDF, text and a backup', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await fakeGateway(page, { user: onboarded() });
+  const json = (route: Route, body: unknown) => route.fulfill({ status: OK, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const NOTE = '## Subjective\nSore throat \u2014 3 days.\n\n## Plan\n\u2022 Fluids\n\u2022 Rest';
+  await page.route('**/scribe/**', async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin === SITE) return route.fallback();
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: NO_CONTENT, headers: CORS });
+    if (url.pathname === '/scribe/usage') return json(route, { used: 0, limit: null, resetsAt: '2027-01-01T00:00:00.000Z' });
+    if (url.pathname === '/scribe/codes') return json(route, { codes: [{ code: 'J02.9', description: 'Acute pharyngitis, unspecified' }] });
+    if (url.pathname === '/scribe/note') {
+      const body = `event: text\ndata: ${JSON.stringify({ type: 'text', text: NOTE })}\n\nevent: done\ndata: ${JSON.stringify({ type: 'done', used: 1, limit: null })}\n\n`;
+      return route.fulfill({ status: OK, headers: { ...CORS, 'content-type': 'text/event-stream' }, body });
+    }
+    return json(route, {});
+  });
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+
+  // Pick athenahealth and add codes after the note; the preview follows.
+  await page.goto('/scribe/settings');
+  await page.getByLabel('Your EHR').selectOption({ label: 'athenahealth' });
+  await page.getByLabel('Add ICD-10 codes after the note').check();
+  await expect(page.getByLabel('Preview')).toContainText('Subjective:\n4-year-old with a sore throat for 3 days - worse at night.');
+  await expect(page.getByLabel('Preview')).toContainText('Diagnoses (ICD-10):\nJ02.9 Acute pharyngitis, unspecified');
+
+  // Write a note, then copy it the athenahealth way.
+  await page.goto('/scribe/visit');
+  await page.getByRole('button', { name: 'Type or paste the visit instead' }).click();
+  await page.getByRole('textbox', { name: 'Transcript' }).fill('Sore throat for three days.');
+  await page.getByRole('button', { name: 'Write note', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'Codes 1' })).toBeVisible();
+  await page.getByRole('button', { name: 'Copy note' }).click();
+  expect(await clipboard()).toBe('Subjective:\nSore throat - 3 days.\n\nPlan:\n- Fluids\n- Rest\n\nDiagnoses (ICD-10):\nJ02.9 Acute pharyngitis, unspecified');
+
+  // One section at a time, for EHRs with a box per section.
+  await page.getByRole('button', { name: 'Copy one section at a time' }).click();
+  await expect(page.getByText('Section 1 of 2: Subjective.')).toBeVisible();
+  await page.getByRole('button', { name: 'Copy section' }).click();
+  expect(await clipboard()).toBe('Sore throat - 3 days.');
+  await expect(page.getByText('Section 2 of 2: Plan.')).toBeVisible();
+  await page.getByRole('button', { name: 'Copy section' }).click();
+  expect(await clipboard()).toBe('- Fluids\n- Rest');
+  await expect(page.getByText('All 2 sections copied.')).toBeVisible();
+  await page.getByRole('button', { name: 'Done' }).click();
+
+  await page.getByRole('button', { name: 'Copy with formatting' }).click();
+  // Headless Chrome can't read back a formatted copy; its contents are checked in the unit tests.
+  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
+
+  const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download PDF' }).click()]);
+  expect(pdf.suggestedFilename()).toMatch(/^visit-at-.*\.pdf$/);
+  expect((await PDFDocument.load(await readFile(await pdf.path()))).getPageCount()).toBe(1);
+
+  // Several visits at once from the list.
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Visits' }).click();
+  await page.getByRole('checkbox', { name: 'Pick every visit with a note' }).check();
+  await expect(page.getByText('1 picked')).toBeVisible();
+  const [text] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download text file' }).click()]);
+  const exported = await readFile(await text.path(), 'utf8');
+  expect(exported).toContain('SOAP note, written for Dana Rivera');
+  expect(exported).toContain('Plan:\n- Fluids\n- Rest');
+
+  // A backup brings a deleted visit back.
+  await page.getByRole('link', { name: 'Settings' }).click();
+  const [backup] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download a backup' }).click()]);
+  const backupPath = await backup.path();
+  expect(JSON.parse(await readFile(backupPath, 'utf8')).visits).toHaveLength(1);
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Visits' }).click();
+  await page.locator('.sc-visits tbody tr a').click();
+  page.once('dialog', (dialog) => void dialog.accept());
+  await page.getByRole('button', { name: 'Delete visit' }).click();
+  await expect(page.getByText('Record your first visit')).toBeVisible();
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.locator('input[type=file][accept*=json]').setInputFiles(backupPath);
+  await expect(page.getByText('Restored 1 visit.')).toBeVisible();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Visits' }).click();
+  await expect(page.locator('.sc-visits tbody tr')).toHaveCount(1);
+});
