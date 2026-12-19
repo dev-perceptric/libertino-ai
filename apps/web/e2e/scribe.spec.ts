@@ -310,6 +310,7 @@ test('a template made on the templates page shapes the note, and codes come back
   await page.getByLabel('Note format').selectOption({ label: 'Peds sick visit' });
   await page.getByRole('button', { name: 'Write note', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Peds sick visit' })).toBeVisible();
+  await expect.poll(() => sent.length).toBeGreaterThan(0);
   expect(sent[0]).toMatchObject({
     path: '/scribe/note',
     noteStyle: 'soap',
