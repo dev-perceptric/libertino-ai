@@ -1,5 +1,4 @@
 'use client';
-import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import {
   MAX_SECTION_HINT,
@@ -11,8 +10,9 @@ import {
   type NoteTemplate,
 } from '@libertino/contracts';
 import { deleteTemplate, newTemplate, saveTemplate, useTemplates } from '@/lib/noteTemplates';
-import { SCRIBE_HOME } from '@/lib/scribeAuth';
-import { ScribeLogo } from './ScribeLogo';
+import { ArrowDown, ArrowUp, Check, Hash, LayoutTemplate, ListOrdered, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { AppShell, PageBody, ShellLoading } from './AppShell';
+import { Badge, Empty, IconButton, Th } from './ui';
 import { useScribeUser } from './useScribeUser';
 
 export function TemplatesScreen() {
@@ -22,27 +22,41 @@ export function TemplatesScreen() {
   const [startFrom, setStartFrom] = useState<NoteStyle | 'blank'>('soap');
   const [saved, setSaved] = useState('');
 
-  if (!user) return <div className="sc-loading">Loading…</div>;
+  if (!user) return <ShellLoading />;
 
   const remove = (template: NoteTemplate) => {
     if (!window.confirm(`Delete the template "${template.name}"? Visits already written with it keep their notes.`)) return;
     deleteTemplate(template.id);
   };
 
-  return (
-    <>
-      <header className="sc-dash-top">
-        <ScribeLogo href={SCRIBE_HOME} />
-        <div className="sc-who">
-          <Link className="sc-btn" href={SCRIBE_HOME}>
-            All visits
-          </Link>
-        </div>
-      </header>
-      <main className="sc-dash sc-templates">
-        <h1>Templates</h1>
-        <p className="sc-lead">Set the sections your notes use, in your order, with tips on how to write each one. Pick a template when you write a note.</p>
+  const crumbs = editing ? [{ href: '/scribe/templates', label: 'Templates', icon: LayoutTemplate }] : [];
+  const isNew = editing ? !templates.some((item) => item.id === editing.id) : false;
+  const editTitle = isNew ? 'New template' : 'Edit template';
+  const title = editing ? editTitle : 'Templates';
 
+  const actions = editing ? null : (
+    <>
+      <label className="sr-only" htmlFor="start-from">
+        Start from
+      </label>
+      <select id="start-from" className="sc-input" value={startFrom} onChange={(event) => setStartFrom(event.target.value as NoteStyle | 'blank')}>
+        {NOTE_STYLES.map((style) => (
+          <option key={style.id} value={style.id}>
+            Start from {style.name}
+          </option>
+        ))}
+        <option value="blank">Start blank</option>
+      </select>
+      <button className="sc-btn act" type="button" onClick={() => setEditing(newTemplate(startFrom))}>
+        <Plus aria-hidden="true" />
+        New template
+      </button>
+    </>
+  );
+
+  return (
+    <AppShell user={user} title={title} icon={editing ? undefined : LayoutTemplate} crumbs={crumbs} actions={actions}>
+      <PageBody narrow={Boolean(editing)}>
         {editing ? (
           <TemplateEditor
             key={editing.id}
@@ -57,51 +71,66 @@ export function TemplatesScreen() {
         ) : (
           <>
             {saved ? (
-              <p className="sc-info" role="status">
+              <p className="sc-note" role="status">
+                <Check aria-hidden="true" />
                 {saved}
               </p>
             ) : null}
-            <section className="sc-card" aria-labelledby="new-title">
-              <h3 id="new-title">New template</h3>
-              <div className="sc-template-new">
-                <label htmlFor="start-from">Start from</label>
-                <select id="start-from" value={startFrom} onChange={(event) => setStartFrom(event.target.value as NoteStyle | 'blank')}>
-                  {NOTE_STYLES.map((style) => (
-                    <option key={style.id} value={style.id}>
-                      {style.name}
-                    </option>
-                  ))}
-                  <option value="blank">Blank</option>
-                </select>
-                <button className="sc-btn act" type="button" onClick={() => setEditing(newTemplate(startFrom))}>
-                  New template
-                </button>
+            {templates.length === 0 ? (
+              <Empty
+                icon={LayoutTemplate}
+                title="Make your first template"
+                line="Set the sections your notes use, in your order, with tips on how to write each one."
+              />
+            ) : (
+              <div className="sc-table-wrap">
+                <table className="sc-table sc-template-list">
+                  <thead>
+                    <tr>
+                      <Th icon={LayoutTemplate}>Template</Th>
+                      <Th icon={ListOrdered}>Sections</Th>
+                      <Th icon={Hash} className="num">
+                        Count
+                      </Th>
+                      <Th />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {templates.map((template) => (
+                      <tr key={template.id}>
+                        <td>
+                          <button className="sc-name sc-link-plain" type="button" onClick={() => setEditing(template)}>
+                            <span className="sc-kind-icon" aria-hidden="true">
+                              <LayoutTemplate />
+                            </span>
+                            {template.name}
+                          </button>
+                        </td>
+                        <td>
+                          <span className="sc-badges">
+                            {template.sections.map((section, index) => (
+                              <Badge key={`${section.title}-${index}`} tone="kind">
+                                {section.title}
+                              </Badge>
+                            ))}
+                          </span>
+                        </td>
+                        <td className="num muted">{template.sections.length}</td>
+                        <td className="act">
+                          <IconButton label={`Edit ${template.name}`} icon={Pencil} onClick={() => setEditing(template)} />
+                          <IconButton label={`Delete ${template.name}`} icon={Trash2} tone="danger" onClick={() => remove(template)} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            </section>
-            <section className="sc-card" aria-labelledby="yours-title">
-              <h3 id="yours-title">Your templates</h3>
-              {templates.length === 0 ? <p className="sc-fine">No templates yet. They&apos;re saved on this device.</p> : null}
-              <ul className="sc-template-list">
-                {templates.map((template) => (
-                  <li key={template.id}>
-                    <div>
-                      <b>{template.name}</b>
-                      <span>{template.sections.map((section) => section.title).join(' · ')}</span>
-                    </div>
-                    <button className="sc-btn" type="button" onClick={() => setEditing(template)}>
-                      Edit
-                    </button>
-                    <button className="sc-link danger" type="button" onClick={() => remove(template)}>
-                      Delete
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            )}
+            <p className="sc-fine">Templates are saved on this device. Pick one in a visit&apos;s Note format.</p>
           </>
         )}
-      </main>
-    </>
+      </PageBody>
+    </AppShell>
   );
 }
 
@@ -135,7 +164,7 @@ function TemplateEditor({ start, onSave, onCancel }: { start: NoteTemplate; onSa
   };
 
   return (
-    <form className="sc-card sc-template-edit" onSubmit={submit}>
+    <form className="sc-card sc-form sc-template-edit" onSubmit={submit}>
       <div className="sc-field">
         <label htmlFor="template-name">Template name</label>
         <input
@@ -150,7 +179,10 @@ function TemplateEditor({ start, onSave, onCancel }: { start: NoteTemplate; onSa
       <ol className="sc-template-sections">
         {sections.map((section, index) => (
           <li key={index}>
-            <div className="sc-template-row">
+            <span className="sc-step" aria-hidden="true">
+              {index + 1}
+            </span>
+            <div className="sc-step-fields sc-field">
               <label className="sr-only" htmlFor={`section-${index}`}>
                 Section {index + 1} name
               </label>
@@ -162,60 +194,54 @@ function TemplateEditor({ start, onSave, onCancel }: { start: NoteTemplate; onSa
                 value={section.title}
                 onChange={(event) => edit(index, 'title', event.target.value)}
               />
-              <button className="sc-btn" type="button" aria-label={`Move section ${index + 1} up`} onClick={() => move(index, -1)} disabled={index === 0}>
-                ↑
-              </button>
-              <button
-                className="sc-btn"
-                type="button"
-                aria-label={`Move section ${index + 1} down`}
-                onClick={() => move(index, 1)}
-                disabled={index === sections.length - 1}
-              >
-                ↓
-              </button>
-              <button
-                className="sc-btn"
-                type="button"
-                aria-label={`Remove section ${index + 1}`}
+              <label className="sr-only" htmlFor={`hint-${index}`}>
+                How to write section {index + 1}
+              </label>
+              <textarea
+                id={`hint-${index}`}
+                rows={2}
+                maxLength={MAX_SECTION_HINT}
+                placeholder="How to write it (optional): bullets, include pertinent negatives, one line"
+                value={section.hint}
+                onChange={(event) => edit(index, 'hint', event.target.value)}
+              />
+            </div>
+            <div className="sc-step-tools">
+              <IconButton label={`Move section ${index + 1} up`} icon={ArrowUp} onClick={() => move(index, -1)} disabled={index === 0} />
+              <IconButton label={`Move section ${index + 1} down`} icon={ArrowDown} onClick={() => move(index, 1)} disabled={index === sections.length - 1} />
+              <IconButton
+                label={`Remove section ${index + 1}`}
+                icon={X}
+                tone="danger"
                 onClick={() => setSections(sections.filter((_, at) => at !== index))}
                 disabled={sections.length === 1}
-              >
-                ✕
-              </button>
+              />
             </div>
-            <label className="sr-only" htmlFor={`hint-${index}`}>
-              How to write section {index + 1}
-            </label>
-            <textarea
-              id={`hint-${index}`}
-              rows={2}
-              maxLength={MAX_SECTION_HINT}
-              placeholder="How to write it (optional): bullets, include pertinent negatives, one line…"
-              value={section.hint}
-              onChange={(event) => edit(index, 'hint', event.target.value)}
-            />
           </li>
         ))}
       </ol>
-      <button
-        className="sc-btn"
-        type="button"
-        onClick={() => setSections([...sections, { title: '', hint: '' }])}
-        disabled={sections.length >= MAX_TEMPLATE_SECTIONS}
-      >
-        Add section
-      </button>
+      <div>
+        <button
+          className="sc-btn"
+          type="button"
+          onClick={() => setSections([...sections, { title: '', hint: '' }])}
+          disabled={sections.length >= MAX_TEMPLATE_SECTIONS}
+        >
+          <Plus aria-hidden="true" />
+          Add section
+        </button>
+      </div>
       {error ? (
         <p className="sc-error" role="alert">
           {error}
         </p>
       ) : null}
-      <div className="sc-plan-actions">
+      <div className="sc-actions">
         <button className="sc-btn act" type="submit">
+          <Check aria-hidden="true" />
           Save template
         </button>
-        <button className="sc-btn" type="button" onClick={onCancel}>
+        <button className="sc-btn plain" type="button" onClick={onCancel}>
           Cancel
         </button>
       </div>
