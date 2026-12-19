@@ -1195,3 +1195,136 @@
   display: inline-block;
   margin-top: 6px;
 }
+
+/* letters */
+.sc-doc-form {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.sc-doc-form select,
+.sc-doc-form input,
+.sc-doc-form textarea,
+.sc-pdf-fields input:not([type="checkbox"]),
+.sc-pdf-fields select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+.sc-doc-form > .sc-btn {
+  justify-self: start;
+}
+.sc-doc-open {
+  margin-top: 16px;
+}
+.sc-doc-open textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.6 var(--sans);
+  resize: vertical;
+}
+.sc-doc-actions {
+  display: flex;
+  gap: 14px;
+}
+.sc-doc-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+.sc-doc-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+}
+.sc-doc-pick {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sc-doc-list li.on b {
+  color: var(--act);
+}
+.sc-doc-pick span {
+  font-size: 13px;
+  color: var(--mute);
+}
+.sc-print {
+  display: none;
+}
+
+/* PDF forms */
+.sc-file {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.sc-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.sc-pdf-name {
+  margin: 4px 0 10px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.sc-pdf-fields {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  max-height: 420px;
+  overflow-y: auto;
+  margin: 14px 0;
+  padding: 0 4px 0 0;
+}
+.sc-pdf-fields label:not(.sc-check) {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
+.sc-pdf-fields input.filled {
+  border-color: var(--act);
+  background: var(--act-soft);
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .sc-print,
+  .sc-print * {
+    visibility: visible;
+  }
+  .sc-print {
+    display: block;
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    padding: 0.5in;
+    color: #000;
+    background: #fff;
+    font: 12pt/1.5 Georgia, serif;
+    white-space: pre-wrap;
+  }
+}

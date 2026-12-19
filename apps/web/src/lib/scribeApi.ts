@@ -1,4 +1,12 @@
-import type { CodesRequest, CodesResponse, IcdCode, NoteEvent, NoteRequest, ScribeBilling, ScribeCheckoutRequest, ScribeUsage, TeamInfo } from '@libertino/contracts';
+import type {
+  CodesRequest,
+  CodesResponse,
+  DocumentEvent,
+  DocumentRequest,
+  FormFillRequest,
+  FormFillResponse,
+  IcdCode,
+  NoteEvent, NoteRequest, ScribeBilling, ScribeCheckoutRequest, ScribeUsage, TeamInfo } from '@libertino/contracts';
 
 // Calls to the gateway's scribe routes. The scribe session cookie rides along with every call.
 
@@ -84,42 +92,36 @@ export const addTeamMember = (email: string) => postJson<TeamInfo>('/scribe/team
 export const removeTeamMember = (email: string) => postJson<TeamInfo>('/scribe/team/members/remove', { email });
 
 // Turns server-sent event text into events. Returns the events and whatever partial text is left over.
-export const readEvents = (buffer: string): { events: NoteEvent[]; rest: string } => {
+export const readEvents = <E = NoteEvent>(buffer: string): { events: E[]; rest: string } => {
   const blocks = buffer.split('\n\n');
   const rest = blocks.pop() ?? '';
   const events = blocks
     .map((block) => block.split('\n').find((line) => line.startsWith('data: ')))
     .filter((line): line is string => Boolean(line))
-    .map((line) => JSON.parse(line.slice('data: '.length)) as NoteEvent);
+    .map((line) => JSON.parse(line.slice('data: '.length)) as E);
   return { events, rest };
 };
 
-// Streams the note. Calls onText with each new piece and resolves with the month's count when it's done.
-export const writeNote = async (
-  request: NoteRequest,
-  onText: (text: string) => void,
-  signal?: AbortSignal,
-): Promise<{ used: number; limit: number | null }> => {
-  const res = await call('/scribe/note', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(request),
-    signal,
-  });
+type StreamEvent = { type: 'text'; text: string } | { type: 'done' } | { type: 'error' };
+
+// Posts a request and reads its event stream: hands each piece of text to onText and resolves with the final
+// "done" event.
+const streamText = async <E extends StreamEvent>(path: string, body: unknown, onText: (text: string) => void, signal?: AbortSignal): Promise<E> => {
+  const res = await call(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal });
   if (!res.ok || !res.body) throw await failure(res);
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = '';
-  const pump = async (): Promise<{ used: number; limit: number | null }> => {
+  const pump = async (): Promise<E> => {
     const { value, done } = await reader.read();
     if (done) throw new ScribeApiError('network');
-    const { events, rest } = readEvents(buffer + value);
+    const { events, rest } = readEvents<E>(buffer + value);
     buffer = rest;
-    const end = events.reduce<NoteEvent | null>((found, event) => {
+    const end = events.reduce<E | null>((found, event) => {
       if (found) return found;
       if (event.type === 'text') onText(event.text);
       return event.type === 'text' ? null : event;
     }, null);
-    if (end?.type === 'done') return { used: end.used, limit: end.limit };
+    if (end?.type === 'done') return end;
     if (end?.type === 'error') throw new ScribeApiError('provider_failed');
     return pump();
   };
@@ -129,4 +131,22 @@ export const writeNote = async (
     if (error instanceof ScribeApiError) throw error;
     throw new ScribeApiError('network');
   }
+};
+
+// Streams a letter written from the visit note.
+export const writeDocument = async (request: DocumentRequest, onText: (text: string) => void, signal?: AbortSignal): Promise<void> => {
+  await streamText<DocumentEvent>('/scribe/document', request, onText, signal);
+};
+
+// Values for a PDF form's fields. Only the field names go to the server; the PDF stays here.
+export const fillForm = async (request: FormFillRequest) => (await postJson<FormFillResponse>('/scribe/form-fill', request)).values;
+
+// Streams the note. Calls onText with each new piece and resolves with the month's count when it's done.
+export const writeNote = async (
+  request: NoteRequest,
+  onText: (text: string) => void,
+  signal?: AbortSignal,
+): Promise<{ used: number; limit: number | null }> => {
+  const done = await streamText<NoteEvent>('/scribe/note', request, onText, signal);
+  return done.type === 'done' ? { used: done.used, limit: done.limit } : { used: 0, limit: null };
 };

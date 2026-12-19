@@ -15,6 +15,8 @@ import {
 } from '@libertino/contracts';
 import { FormError } from './AuthShell';
 import { CodesPanel, codesAsText, type CodesStatus } from './CodesPanel';
+import { DocumentsPanel } from './DocumentsPanel';
+import { PdfFormPanel } from './PdfFormPanel';
 import { ScribeLogo } from './ScribeLogo';
 import { useScribeUser } from './useScribeUser';
 import { noteAsText, parseNote, sectionAsText } from '@/lib/noteSections';
@@ -22,7 +24,7 @@ import { ScribeApiError, getUsage, suggestCodes, transcribeSegment, writeNote } 
 import { formatFrom, formatValue, useTemplates, type NoteFormat } from '@/lib/noteTemplates';
 import { SCRIBE_HOME, type ScribeUser } from '@/lib/scribeAuth';
 import { canRecordVisits, startVisitRecorder, type VisitRecorder } from '@/lib/visitRecorder';
-import { openVisitVault, type NoteSection, type Visit, type VisitVault } from '@/lib/visitVault';
+import { openVisitVault, type NoteSection, type SavedDocument, type Visit, type VisitVault } from '@/lib/visitVault';
 
 type Stage = 'ready' | 'recording' | 'paused' | 'finishing' | 'review' | 'writing' | 'done';
 
@@ -119,6 +121,8 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
   const partsRef = useRef<string[]>([]);
   // The visit already open on this page. Saving a new visit puts its id in the URL, which needn't load it again.
   const openVisitRef = useRef<string | null>(null);
+  // The newest saved visit, so changes made while something else is saving build on it.
+  const latestRef = useRef<Visit | null>(null);
 
   const vault = useCallback(async () => {
     vaultRef.current ??= await openVisitVault();
@@ -137,6 +141,7 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
         return;
       }
       openVisitRef.current = found.id;
+      latestRef.current = found;
       setVisit(found);
       setTitle(found.title);
       setTranscript(found.transcript);
@@ -182,7 +187,7 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
 
   const save = useCallback(
     async (changes: Partial<Visit>) => {
-      const base: Visit = visit ?? {
+      const base: Visit = latestRef.current ?? visit ?? {
         id: crypto.randomUUID(),
         title: title.trim() || `Visit at ${timeLabel(startedRef.current || Date.now())}`,
         createdAt: startedRef.current || Date.now(),
@@ -196,6 +201,7 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
       };
       const next = { ...base, ...changes, updatedAt: Date.now() };
       openVisitRef.current = next.id;
+      latestRef.current = next;
       setVisit(next);
       await (await vault()).save(next);
       if (!openId) router.replace(`/scribe/visit?id=${next.id}`, { scroll: false });
@@ -295,6 +301,7 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
   // Keeps a visit that's newer than the one the save() closure knows about.
   const persist = async (next: Visit) => {
     const stamped = { ...next, updatedAt: Date.now() };
+    latestRef.current = stamped;
     setVisit(stamped);
     await (await vault()).save(stamped);
     return stamped;
@@ -306,15 +313,19 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
       const found = await suggestCodes({ note: noteAsText(from.sections), specialty });
       setCodes(found);
       setCodesStatus('idle');
-      await persist({ ...from, codes: found });
+      await persist({ ...(latestRef.current ?? from), codes: found });
     } catch {
       setCodesStatus('failed');
     }
   };
 
+  const changeDocuments = (next: SavedDocument[]) => {
+    if (latestRef.current) void persist({ ...latestRef.current, documents: next });
+  };
+
   const changeCodes = (next: IcdCode[]) => {
     setCodes(next);
-    if (visit) void persist({ ...visit, codes: next });
+    if (latestRef.current) void persist({ ...latestRef.current, codes: next });
   };
 
   const write = async () => {
@@ -530,6 +541,13 @@ function VisitWorkspace({ user }: { user: ScribeUser }) {
                     onChange={changeCodes}
                     onCopy={() => copy('codes', codesAsText(codes))}
                   />
+                ) : null}
+
+                {stage === 'done' && sections.length && visit ? (
+                  <>
+                    <DocumentsPanel note={noteAsText(sections)} specialty={specialty} documents={visit.documents ?? []} onChange={changeDocuments} />
+                    <PdfFormPanel note={noteAsText(sections)} specialty={specialty} />
+                  </>
                 ) : null}
 
                 {stage === 'writing' ? (

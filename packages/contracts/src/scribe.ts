@@ -105,6 +105,64 @@ export type IcdCode = { code: string; description: string; why?: string };
 export type CodesRequest = { note: string; specialty: Specialty };
 export type CodesResponse = { codes: IcdCode[] };
 
+// ---- Letters and forms ----
+
+export const DOCUMENT_KINDS = [
+  { id: 'work_note', name: 'Work note', hint: 'Time off work or limits on duties' },
+  { id: 'school_note', name: 'School note', hint: 'Time off school, sports or gym' },
+  { id: 'referral', name: 'Referral letter', hint: 'To a specialist or another clinic' },
+  { id: 'instructions', name: 'Patient instructions', hint: 'After-visit summary in plain words' },
+  { id: 'necessity', name: 'Letter of medical necessity', hint: 'For an insurer or an employer' },
+  { id: 'custom', name: 'Other letter', hint: 'Describe what you need' },
+] as const;
+export type DocumentKind = (typeof DOCUMENT_KINDS)[number]['id'];
+export const isDocumentKind = (value: unknown): value is DocumentKind => DOCUMENT_KINDS.some((kind) => kind.id === value);
+
+// Patient instructions can be written in the patient's language.
+export const HANDOUT_LANGUAGES = [
+  'English',
+  'Spanish',
+  'Chinese (Simplified)',
+  'Vietnamese',
+  'Tagalog',
+  'Arabic',
+  'French',
+  'Korean',
+  'Russian',
+  'Portuguese',
+  'Haitian Creole',
+  'Hindi',
+] as const;
+export type HandoutLanguage = (typeof HANDOUT_LANGUAGES)[number];
+export const isHandoutLanguage = (value: unknown): value is HandoutLanguage => HANDOUT_LANGUAGES.some((language) => language === value);
+
+export const MAX_DOCUMENT_INSTRUCTIONS = 1_000;
+export const MAX_RECIPIENT_CHARS = 120;
+
+export type DocumentRequest = {
+  kind: DocumentKind;
+  // The visit's note, as plain text.
+  note: string;
+  specialty: Specialty;
+  recipient?: string;
+  instructions?: string;
+  language?: HandoutLanguage;
+};
+
+export type DocumentEvent = { type: 'text'; text: string } | { type: 'done' } | { type: 'error'; code: 'provider_failed' };
+
+// Fillable PDF forms: the PDF stays in the browser. Only the names, types and choices of its fields are sent, and
+// the gateway answers with a value for the fields the visit can fill.
+export const MAX_FORM_FIELDS = 200;
+export const MAX_FIELD_NAME_CHARS = 120;
+export const MAX_FIELD_OPTIONS = 50;
+export const MAX_FIELD_VALUE_CHARS = 2_000;
+export const MAX_FORM_PDF_BYTES = 10 * 1024 * 1024;
+
+export type FormField = { name: string; type: 'text' | 'checkbox' | 'choice'; options?: string[] };
+export type FormFillRequest = { note: string; specialty: Specialty; fields: FormField[] };
+export type FormFillResponse = { values: Record<string, string | boolean> };
+
 export type NoteEvent =
   | { type: 'text'; text: string }
   // limit is null on a paid plan: notes are unlimited.
