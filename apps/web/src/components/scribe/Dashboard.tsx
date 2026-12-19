@@ -2,10 +2,12 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { CalendarDays, CircleDot, FileText, Hash, Info, LayoutTemplate, ListChecks, Mail, Mic, Search, Timer } from 'lucide-react';
+import { CalendarDays, CircleDot, FileDown, FileText, Hash, Info, LayoutTemplate, ListChecks, Mail, Mic, Search, Timer, X } from 'lucide-react';
 import { NOTE_STYLES, type ScribeBilling, type ScribeUsage } from '@libertino/contracts';
 import { getBilling, getUsage } from '@/lib/scribeApi';
-import { openVisitVault, type VisitSummary } from '@/lib/visitVault';
+import { openVisitVault, type Visit, type VisitSummary } from '@/lib/visitVault';
+import { downloadFile, exportFileName, visitsText, type ExportVisit } from '@/lib/ehrExport';
+import { useEhrSettings } from '@/lib/ehrSettings';
 import { AppShell, PageBody, ShellLoading } from './AppShell';
 import { useScribeUser } from './useScribeUser';
 import { Badge, Empty, Th } from './ui';
@@ -61,17 +63,30 @@ const useDashboardData = (ready: boolean, justPaid: boolean) => {
   return { visits, usage, billing };
 };
 
-const formatName = (visit: VisitSummary) => visit.templateName ?? NOTE_STYLES.find((style) => style.id === visit.noteStyle)?.name ?? 'SOAP';
+const formatName = (visit: Pick<VisitSummary, 'templateName' | 'noteStyle'>) => visit.templateName ?? NOTE_STYLES.find((style) => style.id === visit.noteStyle)?.name ?? 'SOAP';
 
 const when = (at: number) => new Date(at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
 
-function VisitsTable({ visits }: { visits: VisitSummary[] }) {
+type Selection = { picked: ReadonlySet<string>; toggle: (id: string) => void; setAll: (ids: string[]) => void };
+
+function VisitsTable({ visits, selection }: { visits: VisitSummary[]; selection: Selection }) {
   const router = useRouter();
+  const withNotes = visits.filter((visit) => visit.hasNote).map((visit) => visit.id);
+  const allPicked = withNotes.length > 0 && withNotes.every((id) => selection.picked.has(id));
   return (
     <div className="sc-table-wrap">
       <table className="sc-table sc-visits">
         <thead>
           <tr>
+            <th scope="col" className="sc-pick">
+              <input
+                type="checkbox"
+                aria-label="Pick every visit with a note"
+                checked={allPicked}
+                onChange={() => selection.setAll(allPicked ? [] : withNotes)}
+                disabled={withNotes.length === 0}
+              />
+            </th>
             <Th icon={FileText}>Visit</Th>
             <Th icon={CalendarDays}>Date</Th>
             <Th icon={Timer} className="num">
@@ -91,7 +106,16 @@ function VisitsTable({ visits }: { visits: VisitSummary[] }) {
           {visits.map((visit) => {
             const href = `/scribe/visit?id=${visit.id}`;
             return (
-              <tr key={visit.id} className="sc-row-link" onClick={() => router.push(href)}>
+              <tr key={visit.id} className={`sc-row-link${selection.picked.has(visit.id) ? ' on' : ''}`} onClick={() => router.push(href)}>
+                <td className="sc-pick" onClick={(event) => event.stopPropagation()}>
+                  <input
+                    type="checkbox"
+                    aria-label={`Pick ${visit.title}`}
+                    checked={selection.picked.has(visit.id)}
+                    onChange={() => selection.toggle(visit.id)}
+                    disabled={!visit.hasNote}
+                  />
+                </td>
                 <td>
                   <Link className="sc-name" href={href} onClick={(event) => event.stopPropagation()}>
                     <span className="sc-kind-icon" aria-hidden="true">
@@ -122,7 +146,49 @@ export function Dashboard() {
   const { user } = useScribeUser({ needsOnboarding: true });
   const { visits, usage, billing } = useDashboardData(Boolean(user), Boolean(upgraded));
   const [query, setQuery] = useState('');
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const [exporting, setExporting] = useState(false);
+  const ehr = useEhrSettings();
   if (!user) return <ShellLoading />;
+
+  const selection: Selection = {
+    picked,
+    toggle: (id) =>
+      setPicked((current) => {
+        const next = new Set(current);
+        if (next.has(id)) next.delete(id);
+        else next.add(id);
+        return next;
+      }),
+    setAll: (ids) => setPicked(new Set(ids)),
+  };
+
+  // The picked visits in full, oldest first, ready to export.
+  const pickedVisits = async (): Promise<ExportVisit[]> => {
+    const vault = await openVisitVault();
+    const found = await Promise.all([...picked].map((id) => vault.get(id)));
+    return found
+      .filter((visit): visit is Visit => visit !== null && visit.sections.length > 0)
+      .sort((a, b) => a.createdAt - b.createdAt)
+      .map((visit) => ({ ...visit, noteName: `${formatName(visit)}${visit.templateName ? '' : ' note'}` }));
+  };
+
+  const exportPicked = async (kind: 'pdf' | 'txt') => {
+    setExporting(true);
+    try {
+      const items = await pickedVisits();
+      if (!items.length) return;
+      const name = exportFileName(items.length === 1 ? items[0].title : `${items.length} visits`, Date.now(), kind);
+      if (kind === 'txt') {
+        downloadFile(name, visitsText(items, user.name, ehr.format), 'text/plain');
+        return;
+      }
+      const { notesPdf } = await import('@/lib/notePdf');
+      downloadFile(name, (await notesPdf(items, user.name, ehr.format)) as BlobPart, 'application/pdf');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const turningOn = Boolean(upgraded) && billing?.plan === 'free';
   const needle = query.trim().toLowerCase();
@@ -162,7 +228,25 @@ export function Dashboard() {
                 {visits.length} {visits.length === 1 ? 'visit' : 'visits'} on this device
               </span>
             </div>
-            {shown.length ? <VisitsTable visits={shown} /> : <Empty icon={Search} title="No matches" line="Try another word from the visit label." compact />}
+            {picked.size ? (
+              <div className="sc-bulk" role="region" aria-label="Picked visits">
+                <b>{picked.size} picked</b>
+                <span className="grow" />
+                <button className="sc-btn" type="button" onClick={() => void exportPicked('txt')} disabled={exporting}>
+                  <FileText aria-hidden="true" />
+                  Download text file
+                </button>
+                <button className="sc-btn act" type="button" onClick={() => void exportPicked('pdf')} disabled={exporting}>
+                  <FileDown aria-hidden="true" />
+                  Download PDF
+                </button>
+                <button className="sc-btn plain" type="button" onClick={() => setPicked(new Set())}>
+                  <X aria-hidden="true" />
+                  Clear
+                </button>
+              </div>
+            ) : null}
+            {shown.length ? <VisitsTable visits={shown} selection={selection} /> : <Empty icon={Search} title="No matches" line="Try another word from the visit label." compact />}
           </>
         ) : null}
         {visits?.length === 0 ? (
