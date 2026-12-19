@@ -1,3 +1,5 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { PDFDocument } from 'pdf-lib';
 import { test, expect, type Page, type Route } from '@playwright/test';
 
 // The gateway's Better Auth routes, acted out in the test. Calls carry a cookie, so CORS must name the site.
@@ -330,4 +332,100 @@ test('a template made on the templates page shapes the note, and codes come back
   await expect(page.locator('.sc-code-list')).toContainText('J02.0');
   await expect(page.locator('.sc-code-list')).not.toContainText('R50.9');
   await expect(page.getByLabel('Note format')).toHaveValue(/^template:/);
+});
+
+// A small fillable PDF, made the way clinic forms are: a few named boxes.
+const makeFormPdf = async (path: string) => {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([612, 792]);
+  const form = doc.getForm();
+  form.createTextField('Patient name').addToPage(page, { x: 50, y: 700 });
+  form.createTextField('Diagnosis').addToPage(page, { x: 50, y: 650 });
+  form.createCheckBox('Return to work').addToPage(page, { x: 50, y: 600 });
+  const visitType = form.createDropdown('Visit type');
+  visitType.addOptions(['In person', 'Telehealth']);
+  visitType.addToPage(page, { x: 50, y: 550 });
+  await writeFile(path, await doc.save());
+};
+
+test('letters and a PDF form are made from the finished note and kept with the visit', async ({ page, context }, info) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await fakeGateway(page, { user: onboarded() });
+  const sent: Record<string, unknown>[] = [];
+  const json = (route: Route, body: unknown) => route.fulfill({ status: OK, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const stream = (route: Route, events: unknown[]) =>
+    route.fulfill({
+      status: OK,
+      headers: { ...CORS, 'content-type': 'text/event-stream' },
+      body: events.map((event) => `event: ${(event as { type: string }).type}\ndata: ${JSON.stringify(event)}\n\n`).join(''),
+    });
+  const LETTER = 'December 19, 2026\n\nTo whom it may concern,\n\n[Patient name] was seen today and may return to work on Monday.\n\nSam Rivera';
+  await page.route('**/scribe/**', async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin === SITE) return route.fallback();
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: NO_CONTENT, headers: CORS });
+    if (request.method() === 'POST') sent.push({ path: url.pathname, ...JSON.parse(request.postData() ?? '{}') });
+    if (url.pathname === '/scribe/usage') return json(route, { used: 0, limit: null, resetsAt: '2027-01-01T00:00:00.000Z' });
+    if (url.pathname === '/scribe/codes') return json(route, { codes: [] });
+    if (url.pathname === '/scribe/note') return stream(route, [{ type: 'text', text: '## Assessment\nViral pharyngitis.\n\n## Plan\nRest, back to work Monday.' }, { type: 'done', used: 1, limit: null }]);
+    if (url.pathname === '/scribe/document') return stream(route, [{ type: 'text', text: LETTER.slice(0, 20) }, { type: 'text', text: LETTER.slice(20) }, { type: 'done' }]);
+    if (url.pathname === '/scribe/form-fill') return json(route, { values: { Diagnosis: 'Viral pharyngitis', 'Return to work': true, 'Visit type': 'In person' } });
+    return json(route, {});
+  });
+
+  await page.goto('/scribe/visit');
+  await page.getByRole('button', { name: 'Type or paste the visit instead' }).click();
+  await page.getByLabel('Transcript').fill('Sore throat. Back to work Monday.');
+  await page.getByRole('button', { name: 'Write note', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Letters' })).toBeVisible();
+
+  // A work note.
+  await page.getByLabel('Anything to add (optional)').fill('Off through Friday.');
+  await page.getByRole('button', { name: 'Write work note' }).click();
+  await expect(page.locator('#doc-body')).toHaveValue(LETTER);
+  const letterRequest = sent.find((item) => item.path === '/scribe/document');
+  expect(letterRequest).toMatchObject({ kind: 'work_note', specialty: 'Pediatrics', instructions: 'Off through Friday.' });
+  expect(String(letterRequest?.note)).toContain('ASSESSMENT\nViral pharyngitis.');
+  expect(letterRequest).not.toHaveProperty('language');
+  await page.locator('.sc-doc-open').getByRole('button', { name: 'Copy' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(LETTER);
+  await page.locator('#doc-body').fill(LETTER.replace('[Patient name]', 'The patient'));
+  await page.locator('#doc-body').blur();
+
+  // Patient instructions offer a language.
+  await page.getByLabel('Letter', { exact: true }).selectOption({ label: 'Patient instructions' });
+  await page.getByLabel('Language').selectOption('Spanish');
+  await page.getByRole('button', { name: 'Write patient instructions' }).click();
+  await expect(page.locator('.sc-doc-list li')).toHaveCount(2);
+  expect(sent.filter((item) => item.path === '/scribe/document').at(-1)).toMatchObject({ kind: 'instructions', language: 'Spanish' });
+
+  // A fillable PDF: only field names go out, and the download has the answers in it.
+  const pdfPath = info.outputPath('intake.pdf');
+  await makeFormPdf(pdfPath);
+  await page.locator('.sc-pdf input[type=file]').setInputFiles(pdfPath);
+  await expect(page.getByText('4 fields')).toBeVisible();
+  await page.getByRole('button', { name: 'Fill from this visit' }).click();
+  await expect(page.getByLabel('Diagnosis')).toHaveValue('Viral pharyngitis');
+  const formRequest = sent.find((item) => item.path === '/scribe/form-fill');
+  expect(formRequest?.fields).toEqual([
+    { name: 'Patient name', type: 'text' },
+    { name: 'Diagnosis', type: 'text' },
+    { name: 'Return to work', type: 'checkbox' },
+    { name: 'Visit type', type: 'choice', options: ['In person', 'Telehealth'] },
+  ]);
+  await page.getByLabel('Patient name').fill('Jamie Doe');
+  await page.getByRole('button', { name: 'Make the filled PDF' }).click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download intake-filled.pdf' }).click()]);
+  const filled = (await PDFDocument.load(await readFile(await download.path()))).getForm();
+  expect(filled.getTextField('Patient name').getText()).toBe('Jamie Doe');
+  expect(filled.getTextField('Diagnosis').getText()).toBe('Viral pharyngitis');
+  expect(filled.getCheckBox('Return to work').isChecked()).toBe(true);
+  expect(filled.getDropdown('Visit type').getSelected()).toEqual(['In person']);
+
+  // The letters stay with the visit, with the edit.
+  await page.reload();
+  await expect(page.locator('.sc-doc-list li')).toHaveCount(2);
+  await page.locator('.sc-doc-pick', { hasText: 'Work note' }).click();
+  await expect(page.locator('#doc-body')).toHaveValue(LETTER.replace('[Patient name]', 'The patient'));
 });
