@@ -1,5 +1,5 @@
 import postgres from 'postgres';
-import type { BillingPeriod, BillingStatus, Plan, SafetyCategory } from '@libertino/contracts';
+import type { BillingPeriod, BillingStatus, PaidScribePlan, Plan, SafetyCategory, ScribeBilling, TeamMember } from '@libertino/contracts';
 
 export type PlanStore = { getPlan(userId: string): Promise<Plan> };
 
@@ -14,6 +14,38 @@ export type PaymentProvider = 'stripe' | 'nowpayments';
 export type NoteCountStore = {
   count(userId: string, month: string): Promise<number>;
   add(userId: string, month: string): Promise<number>;
+};
+
+export type ScribeSubscriptionUpdate = {
+  externalId: string;
+  userId: string;
+  plan: PaidScribePlan;
+  seats: number;
+  status: string;
+  periodEnd: Date;
+  cancelAtPeriodEnd: boolean;
+  eventAt: Date;
+};
+
+export type ScribeCheckout = { userId: string; plan: PaidScribePlan; period: BillingPeriod; seats: number };
+
+// What an account's plan is right now, before the card and trial flags are added.
+export type ScribePlanState = Omit<ScribeBilling, 'card' | 'trialOpen'>;
+
+export type ScribeBillingStore = {
+  createCheckout(checkout: ScribeCheckout): Promise<string>;
+  checkout(id: string): Promise<ScribeCheckout | null>;
+  customerFor(userId: string): Promise<string | null>;
+  userForCustomer(customerId: string): Promise<string | null>;
+  saveCustomer(userId: string, customerId: string): Promise<void>;
+  saveSubscription(update: ScribeSubscriptionUpdate): Promise<void>;
+  // True once the account has had any subscription, so it gets no second free week.
+  hadSubscription(userId: string): Promise<boolean>;
+  // The account's own paid plan, or a seat on a Team plan someone else pays for.
+  plan(userId: string, email: string): Promise<ScribePlanState>;
+  members(ownerId: string): Promise<TeamMember[]>;
+  addMember(ownerId: string, email: string): Promise<void>;
+  removeMember(ownerId: string, email: string): Promise<void>;
 };
 
 export type SubscriptionUpdate = {
@@ -170,5 +202,90 @@ export const createStores = (databaseUrl: string) => {
     },
   };
 
-  return { plans, usage, safety, billing, noteCounts, close: () => sql.end({ timeout: 5 }) };
+  const scribeBilling: ScribeBillingStore = {
+    async createCheckout(c) {
+      const rows = await sql<{ id: string }[]>`
+        insert into scribe.checkouts (user_id, plan, period, seats) values (${c.userId}, ${c.plan}, ${c.period}, ${c.seats})
+        returning id`;
+      return rows[0].id;
+    },
+    async checkout(id) {
+      if (!UUID.test(id)) return null;
+      const rows = await sql<{ user_id: string; plan: PaidScribePlan; period: BillingPeriod; seats: number }[]>`
+        select user_id, plan, period, seats from scribe.checkouts where id = ${id}`;
+      const row = rows[0];
+      return row ? { userId: row.user_id, plan: row.plan, period: row.period, seats: row.seats } : null;
+    },
+    async customerFor(userId) {
+      const rows = await sql<{ customer_id: string }[]>`select customer_id from scribe.stripe_customers where user_id = ${userId}`;
+      return rows[0]?.customer_id ?? null;
+    },
+    async userForCustomer(customerId) {
+      const rows = await sql<{ user_id: string }[]>`select user_id from scribe.stripe_customers where customer_id = ${customerId}`;
+      return rows[0]?.user_id ?? null;
+    },
+    async saveCustomer(userId, customerId) {
+      await sql`
+        insert into scribe.stripe_customers (user_id, customer_id) values (${userId}, ${customerId})
+        on conflict (user_id) do update set customer_id = excluded.customer_id`;
+    },
+    async saveSubscription(u) {
+      await sql`
+        insert into scribe.subscriptions (external_id, user_id, plan, seats, status, current_period_end, cancel_at_period_end, event_at)
+        values (${u.externalId}, ${u.userId}, ${u.plan}, ${u.seats}, ${u.status}, ${u.periodEnd}, ${u.cancelAtPeriodEnd}, ${u.eventAt})
+        on conflict (external_id) do update set
+          plan = excluded.plan,
+          seats = excluded.seats,
+          status = excluded.status,
+          current_period_end = excluded.current_period_end,
+          cancel_at_period_end = excluded.cancel_at_period_end,
+          event_at = excluded.event_at
+        where subscriptions.event_at <= excluded.event_at`;
+    },
+    async hadSubscription(userId) {
+      const rows = await sql`select 1 from scribe.subscriptions where user_id = ${userId} limit 1`;
+      return rows.length > 0;
+    },
+    async plan(userId, email) {
+      const own = await sql<{ plan: PaidScribePlan; seats: number; status: string; current_period_end: Date; cancel_at_period_end: boolean }[]>`
+        select plan, seats, status, current_period_end, cancel_at_period_end from scribe.subscriptions
+        where user_id = ${userId} and status = any(${PRO_STATUSES}) and current_period_end > now()
+        order by (plan = 'team') desc, current_period_end desc limit 1`;
+      const sub = own[0];
+      if (sub) {
+        return {
+          plan: sub.plan,
+          role: 'owner',
+          periodEnd: sub.current_period_end.toISOString(),
+          renews: !sub.cancel_at_period_end,
+          trialing: sub.status === 'trialing',
+          seats: sub.seats,
+        };
+      }
+      // A seat counts only while it fits the owner's seat count (the owner takes one), oldest seats first.
+      const seat = await sql`
+        select 1 from scribe.team_members m
+        join scribe.subscriptions s on s.user_id = m.owner_id and s.plan = 'team'
+          and s.status = any(${PRO_STATUSES}) and s.current_period_end > now()
+        where m.email = ${email.toLowerCase()}
+          and (select count(*) from scribe.team_members o
+               where o.owner_id = m.owner_id and o.added_at <= m.added_at) < s.seats
+        limit 1`;
+      return seat.length > 0 ? { plan: 'team', role: 'member' } : { plan: 'free' };
+    },
+    async members(ownerId) {
+      const rows = await sql<{ email: string; joined: boolean }[]>`
+        select m.email, exists (select 1 from scribe."user" u where lower(u.email) = m.email and u."emailVerified") as joined
+        from scribe.team_members m where m.owner_id = ${ownerId} order by m.added_at`;
+      return rows.map((row) => ({ email: row.email, joined: row.joined }));
+    },
+    async addMember(ownerId, email) {
+      await sql`insert into scribe.team_members (owner_id, email) values (${ownerId}, ${email.toLowerCase()}) on conflict do nothing`;
+    },
+    async removeMember(ownerId, email) {
+      await sql`delete from scribe.team_members where owner_id = ${ownerId} and email = ${email.toLowerCase()}`;
+    },
+  };
+
+  return { plans, usage, safety, billing, noteCounts, scribeBilling, close: () => sql.end({ timeout: 5 }) };
 };

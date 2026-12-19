@@ -1,13 +1,13 @@
 'use client';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { NOTE_STYLES, type ScribePlan, type ScribeUsage } from '@libertino/contracts';
-import { getUsage } from '@/lib/scribeApi';
+import { NOTE_STYLES, type ScribeBilling, type ScribeUsage } from '@libertino/contracts';
+import { getBilling, getUsage, openBillingPortal } from '@/lib/scribeApi';
 import { openVisitVault, type VisitSummary } from '@/lib/visitVault';
 import { ScribeLogo } from './ScribeLogo';
 import { useScribeUser } from './useScribeUser';
-import { pickedPlan, scribeAuth, SCRIBE_HOME } from '@/lib/scribeAuth';
+import { scribeAuth, SCRIBE_HOME } from '@/lib/scribeAuth';
 
 const MORNING_ENDS = 12;
 const AFTERNOON_ENDS = 18;
@@ -22,38 +22,139 @@ const SECOND_MS = 1000;
 const SECONDS_PER_MINUTE = 60;
 const minutes = (ms: number) => Math.max(1, Math.round(ms / SECOND_MS / SECONDS_PER_MINUTE));
 
-// Visits saved in this browser, newest first, and this month's note count.
-const useVisitsAndUsage = (ready: boolean) => {
+// Right after checkout, Stripe's message that turns the plan on can take a few seconds to arrive.
+const PLAN_CHECKS = 6;
+const PLAN_CHECK_MS = 2000;
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Asks for the plan until it is a paid one, or the checks run out.
+const billingAfterCheckout = async (checksLeft: number, cancelled: () => boolean): Promise<ScribeBilling> => {
+  const info = await getBilling();
+  if (info.plan !== 'free' || checksLeft <= 1 || cancelled()) return info;
+  await wait(PLAN_CHECK_MS);
+  return billingAfterCheckout(checksLeft - 1, cancelled);
+};
+
+const listVisits = async () => (await openVisitVault()).list();
+
+const usageOrNull = async () => {
+  try {
+    return await getUsage();
+  } catch {
+    return null;
+  }
+};
+
+// Visits saved in this browser, newest first, this month's note count and the plan.
+const useDashboardData = (ready: boolean, justPaid: boolean) => {
   const [visits, setVisits] = useState<VisitSummary[] | null>(null);
   const [usage, setUsage] = useState<ScribeUsage | null>(null);
+  const [billing, setBilling] = useState<ScribeBilling | null>(null);
   useEffect(() => {
     if (!ready) return;
     let cancelled = false;
     const load = async () => {
-      const [list, count] = await Promise.allSettled([(await openVisitVault()).list(), getUsage()]);
+      const [list, info] = await Promise.allSettled([listVisits(), billingAfterCheckout(justPaid ? PLAN_CHECKS : 1, () => cancelled)]);
+      const count = await usageOrNull();
       if (cancelled) return;
       setVisits(list.status === 'fulfilled' ? list.value : []);
-      setUsage(count.status === 'fulfilled' ? count.value : null);
+      setBilling(info.status === 'fulfilled' ? info.value : null);
+      setUsage(count);
     };
     void load();
     return () => {
       cancelled = true;
     };
-  }, [ready]);
-  return { visits, usage };
+  }, [ready, justPaid]);
+  return { visits, usage, billing };
 };
 
-const PLAN_NAMES: Record<ScribePlan, string> = { free: 'Free', pro: 'Pro', team: 'Team' };
+const dateOf = (iso?: string) => (iso ? new Date(iso).toLocaleDateString([], { dateStyle: 'medium' }) : '');
+
+// One line on how the paid plan renews or ends.
+const renewLine = (billing: ScribeBilling) => {
+  if (billing.trialing) return `Free week ends ${dateOf(billing.periodEnd)}.`;
+  if (billing.renews) return `Renews ${dateOf(billing.periodEnd)}.`;
+  return `Ends ${dateOf(billing.periodEnd)}.`;
+};
+
+function PlanCard({ billing, usage }: { billing: ScribeBilling | null; usage: ScribeUsage | null }) {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const manage = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      window.location.assign(await openBillingPortal());
+    } catch {
+      setFailed(true);
+      setBusy(false);
+    }
+  };
+  const manageButton = (
+    <button className="sc-btn" type="button" onClick={manage} disabled={busy}>
+      {busy ? 'Opening…' : 'Manage billing'}
+    </button>
+  );
+  const usedLine = usage ? `${usage.used} notes written this month.` : '';
+
+  if (billing?.plan === 'pro' || (billing?.plan === 'team' && billing.role === 'owner')) {
+    const team = billing.plan === 'team';
+    return (
+      <section className="sc-card" aria-labelledby="plan-title">
+        <h3 id="plan-title">Plan</h3>
+        <p>
+          <b>{team ? 'Team' : 'Pro'}</b>: unlimited notes{team ? ` for ${billing.seats} seats` : ''}.
+        </p>
+        <p className="sc-fine">
+          {renewLine(billing)} {usedLine}
+        </p>
+        <div className="sc-plan-actions">
+          {team ? (
+            <Link className="sc-btn" href="/scribe/team">
+              Manage team
+            </Link>
+          ) : null}
+          {manageButton}
+        </div>
+        {failed ? <p className="sc-error">Couldn&apos;t open billing. Try again in a minute.</p> : null}
+      </section>
+    );
+  }
+  if (billing?.plan === 'team') {
+    return (
+      <section className="sc-card" aria-labelledby="plan-title">
+        <h3 id="plan-title">Plan</h3>
+        <p>
+          <b>Team</b>: unlimited notes. Your practice pays for your seat.
+        </p>
+        <p className="sc-fine">{usedLine}</p>
+      </section>
+    );
+  }
+  return (
+    <section className="sc-card" aria-labelledby="plan-title">
+      <h3 id="plan-title">Plan</h3>
+      <p>
+        <b>Free</b>: {usage && usage.limit !== null ? `${usage.used} of ${usage.limit} notes used this month.` : '20 notes a month.'}
+      </p>
+      <Link className="sc-btn act sc-plan-cta" href="/scribe/plans">
+        {billing?.trialOpen ? 'Try Pro free for 7 days' : 'Upgrade to Pro'}
+      </Link>
+    </section>
+  );
+}
 
 export function Dashboard() {
   const router = useRouter();
+  const upgraded = useSearchParams().get('upgraded');
   const { user } = useScribeUser({ needsOnboarding: true });
-  const { visits, usage } = useVisitsAndUsage(Boolean(user));
+  const { visits, usage, billing } = useDashboardData(Boolean(user), Boolean(upgraded));
   if (!user) return <div className="sc-loading">Loading…</div>;
 
   // The session only exists in the browser, so from here on this runs on the client.
   const hello = greeting(new Date().getHours());
-  const plan = pickedPlan();
+  const turningOn = Boolean(upgraded) && billing?.plan === 'free';
 
   const style = NOTE_STYLES.find((item) => item.id === user.noteStyle);
 
@@ -78,6 +179,16 @@ export function Dashboard() {
           {hello}, {user.name.split(' ')[0]}.
         </h1>
         <p className="sc-lead">Your account is ready.</p>
+        {upgraded && billing && !turningOn ? (
+          <p className="sc-info sc-banner" role="status">
+            Thanks! Your {billing.plan === 'team' ? 'Team' : 'Pro'} plan is on. Notes have no limit now.
+          </p>
+        ) : null}
+        {turningOn ? (
+          <p className="sc-info sc-banner" role="status">
+            Payment received. Your plan can take a minute to turn on. Reload this page if it still says Free.
+          </p>
+        ) : null}
         <div className="sc-dash-grid">
           <div className="sc-main-col">
             <section className="sc-card sc-visit" aria-labelledby="visit-title">
@@ -132,17 +243,7 @@ export function Dashboard() {
                 Change
               </Link>
             </section>
-            <section className="sc-card" aria-labelledby="plan-title">
-              <h3 id="plan-title">Plan</h3>
-              <p>
-                <b>Free</b>: {usage ? `${usage.used} of ${usage.limit} notes used this month.` : '20 notes a month.'}
-              </p>
-              {plan !== 'free' ? (
-                <p className="sc-fine" style={{ marginTop: 8 }}>
-                  You picked {PLAN_NAMES[plan]}. Paid plans open soon, and you&apos;ll be able to upgrade here.
-                </p>
-              ) : null}
-            </section>
+            <PlanCard billing={billing} usage={usage} />
           </div>
         </div>
       </main>

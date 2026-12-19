@@ -19,7 +19,7 @@ import { noteSystemPrompt, noteUserPrompt } from './scribe-prompts.js';
 // the whole transcript to /scribe/note and gets the note back as a stream. Nothing from a visit is stored or
 // logged here: the only thing written down is how many notes an account wrote this month.
 
-export type ScribeEnv = { Variables: { scribeUserId: string } };
+export type ScribeEnv = { Variables: { scribeUserId: string; scribeEmail: string; scribeName: string } };
 
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_TOO_LARGE = 413;
@@ -38,6 +38,8 @@ export const requireScribeUser = (deps: Pick<AppDeps, 'scribeAuth'>): Middleware
     const found = await deps.scribeAuth.api.getSession({ headers: c.req.raw.headers });
     if (!found?.user.emailVerified) return c.json({ error: 'unauthorized' }, HTTP_UNAUTHORIZED);
     c.set('scribeUserId', found.user.id);
+    c.set('scribeEmail', found.user.email);
+    c.set('scribeName', found.user.name);
     await next();
   });
 
@@ -62,10 +64,17 @@ export const createSegmentRoute = (deps: AppDeps): Handler<ScribeEnv> => async (
   }
 };
 
+// The month's note limit: a number on Free, null (no limit) on Pro or a Team seat.
+const noteLimit = async (deps: AppDeps, userId: string, email: string): Promise<number | null> => {
+  const { plan } = await deps.scribeBilling.plan(userId, email);
+  return plan === 'free' ? SCRIBE_FREE_NOTES_PER_MONTH : null;
+};
+
 export const createUsageRoute = (deps: AppDeps): Handler<ScribeEnv> => async (c) => {
   const at = deps.now();
-  const used = await deps.noteCounts.count(c.get('scribeUserId'), monthOf(at));
-  return c.json({ used, limit: SCRIBE_FREE_NOTES_PER_MONTH, resetsAt: nextMonth(at) });
+  const userId = c.get('scribeUserId');
+  const [used, limit] = await Promise.all([deps.noteCounts.count(userId, monthOf(at)), noteLimit(deps, userId, c.get('scribeEmail'))]);
+  return c.json({ used, limit, resetsAt: nextMonth(at) });
 };
 
 const NoteRequestSchema = z.object({
@@ -109,7 +118,8 @@ export const createNoteRoute = (deps: AppDeps): Handler<ScribeEnv> => async (c) 
   const userId = c.get('scribeUserId');
   const at = deps.now();
   const month = monthOf(at);
-  if ((await deps.noteCounts.count(userId, month)) >= SCRIBE_FREE_NOTES_PER_MONTH) {
+  const limit = await noteLimit(deps, userId, c.get('scribeEmail'));
+  if (limit !== null && (await deps.noteCounts.count(userId, month)) >= limit) {
     return c.json({ error: 'quota_exceeded', resetAt: nextMonth(at) }, HTTP_TOO_MANY);
   }
 
@@ -135,7 +145,7 @@ export const createNoteRoute = (deps: AppDeps): Handler<ScribeEnv> => async (c) 
       if (!wrote) throw new ProviderFailedError(false);
       // Only a finished note counts toward the month.
       const used = await deps.noteCounts.add(userId, month);
-      await send(stream, { type: 'done', used, limit: SCRIBE_FREE_NOTES_PER_MONTH });
+      await send(stream, { type: 'done', used, limit });
     } catch {
       if (upstream.signal.aborted) return;
       deps.logger.error({ msg: 'scribe note', code: 'provider_failed' });

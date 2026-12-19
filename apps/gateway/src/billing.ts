@@ -4,6 +4,7 @@ import { BILLING_PERIODS, PREPAID_DAYS, PRO_PRICE_CENTS, type BillingInfo, type 
 import { z } from 'zod';
 import type { AppDeps } from './app.js';
 import type { AuthEnv } from './auth.js';
+import { handleScribeStripeEvent, isScribeObject } from './scribe-billing.js';
 
 // Pro payments. Card payments are Stripe subscriptions; crypto payments are one-off NOWPayments invoices that each
 // buy a fixed stretch of Pro. Payment providers only ever see a checkout id, never a user id or email.
@@ -35,7 +36,7 @@ const readPeriod = async (c: Context): Promise<BillingPeriod | null> => {
   return parsed.success ? parsed.data.period : null;
 };
 
-const stripeCall = async (deps: AppDeps, path: string, form?: Record<string, string>, idempotencyKey?: string) => {
+export const stripeCall = async (deps: AppDeps, path: string, form?: Record<string, string>, idempotencyKey?: string) => {
   const stripe = deps.config.billing.stripe;
   if (!stripe) throw new ProviderError('stripe is off');
   const response = await deps.billingFetch(`${STRIPE_API}${path}`, {
@@ -52,7 +53,7 @@ const stripeCall = async (deps: AppDeps, path: string, form?: Record<string, str
   return response.json() as Promise<Record<string, unknown>>;
 };
 
-const redirectOrFail = async (c: Context, deps: AppDeps, make: () => Promise<string>) => {
+export const redirectOrFail = async (c: Context, deps: AppDeps, make: () => Promise<string>) => {
   try {
     return c.json({ url: await make() });
   } catch {
@@ -148,20 +149,20 @@ export const stripeSignatureOk = (raw: string, header: string, secret: string, n
   return signatures.some((signature) => sameHex(signature, expected));
 };
 
-type StripeSubscription = {
+export type StripeSubscription = {
   id: string;
   customer: string;
   status: string;
   cancel_at_period_end?: boolean;
   current_period_end?: number;
-  metadata?: { checkout_id?: string };
-  items?: { data?: { current_period_end?: number }[] };
+  metadata?: { checkout_id?: string; product?: string; plan?: string };
+  items?: { data?: { current_period_end?: number; quantity?: number }[] };
 };
 
 type StripeEvent = { id: string; type: string; created: number; data: { object: Record<string, unknown> } };
 
 // Newer Stripe API versions keep the period end on the subscription's items.
-const periodEndOf = (sub: StripeSubscription): Date =>
+export const periodEndOf = (sub: StripeSubscription): Date =>
   new Date((sub.current_period_end ?? sub.items?.data?.[0]?.current_period_end ?? 0) * MS_PER_SECOND);
 
 const userForSubscription = async (deps: AppDeps, sub: StripeSubscription): Promise<string | null> => {
@@ -214,8 +215,11 @@ export const createStripeWebhook = (deps: AppDeps): Handler => async (c) => {
   }
   const event = JSON.parse(raw) as StripeEvent;
   const handler = STRIPE_HANDLERS[event.type];
+  const eventAt = new Date(event.created * MS_PER_SECOND);
   try {
-    if (handler) await handler(deps, event.data.object, new Date(event.created * MS_PER_SECOND));
+    // Scribe plans share the Stripe account and this webhook. Their objects carry metadata.product = "scribe".
+    if (isScribeObject(event.data.object)) await handleScribeStripeEvent(deps, event.type, event.data.object, eventAt);
+    else if (handler) await handler(deps, event.data.object, eventAt);
     await deps.billing.firstSeen('stripe', event.id);
   } catch {
     // A 500 makes Stripe send the event again later. Every step above is safe to repeat.

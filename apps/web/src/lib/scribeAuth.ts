@@ -39,7 +39,7 @@ export const isOnboarded = (user: Pick<ScribeUser, 'specialty' | 'noteStyle'>) =
 
 // The address a person just signed up with, kept for the "check your email" page. Never put in a URL.
 const PENDING_EMAIL_KEY = 'scribe.pendingEmail';
-// The paid plan picked on the homepage, remembered until paid plans open.
+// The paid plan picked on the homepage, remembered until the plans page opens after onboarding.
 const PICKED_PLAN_KEY = 'scribe.pickedPlan';
 
 export const rememberPendingEmail = (email: string) => sessionStorage.setItem(PENDING_EMAIL_KEY, email);
@@ -54,6 +54,7 @@ export const pickedPlan = (): ScribePlan => {
   const value = localStorage.getItem(PICKED_PLAN_KEY);
   return isPlan(value) ? value : 'free';
 };
+export const clearPickedPlan = () => localStorage.removeItem(PICKED_PLAN_KEY);
 
 // Better Auth error codes, in words a person can act on.
 const MESSAGES: Record<string, string> = {

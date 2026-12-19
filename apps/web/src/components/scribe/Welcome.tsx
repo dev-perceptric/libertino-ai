@@ -5,7 +5,7 @@ import { NOTE_STYLES, SPECIALTIES } from '@libertino/contracts';
 import { FormError } from './AuthShell';
 import { ScribeLogo } from './ScribeLogo';
 import { useScribeUser } from './useScribeUser';
-import { errorMessage, scribeAuth, SCRIBE_HOME, type ScribeUser } from '@/lib/scribeAuth';
+import { errorMessage, pickedPlan, scribeAuth, SCRIBE_HOME, type ScribeUser } from '@/lib/scribeAuth';
 
 export function Welcome() {
   const { user } = useScribeUser({ needsOnboarding: false });
@@ -37,7 +37,9 @@ function WelcomeForm({ user }: { user: ScribeUser }) {
       setError(errorMessage(failed));
       return;
     }
-    router.push(SCRIBE_HOME);
+    // Someone who picked a paid plan on the homepage goes on to pay for it.
+    const plan = pickedPlan();
+    router.push(plan === 'free' ? SCRIBE_HOME : `/scribe/plans?plan=${plan}`);
   };
 
   return (

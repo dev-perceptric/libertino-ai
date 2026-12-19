@@ -7,7 +7,7 @@ import type { Logger } from './logger.js';
 import { SCRIBE_AUTH_PATH, type ScribeAuth } from './scribe-auth.js';
 import { createNoteRoute, createSegmentRoute, createUsageRoute, requireScribeUser } from './scribe-visits.js';
 import { requireAuth, type Authenticator } from './auth.js';
-import type { BillingStore, NoteCountStore, PlanStore, UsageStore, SafetyStore } from './db.js';
+import type { BillingStore, NoteCountStore, ScribeBillingStore, PlanStore, UsageStore, SafetyStore } from './db.js';
 import type { QuotaGate } from './quota.js';
 import { createImagesRoute, type ImageGenerator } from './images.js';
 import type { Guard } from './guard.js';
@@ -22,6 +22,15 @@ import {
   createStatusRoute,
   createStripeWebhook,
 } from './billing.js';
+import {
+  createAddMemberRoute,
+  createRemoveMemberRoute,
+  createScribeBillingRoute,
+  createScribeCheckoutRoute,
+  createScribePortalRoute,
+  createTeamRoute,
+} from './scribe-billing.js';
+import type { Mailer } from './mail.js';
 
 // Up to 8 photos of about 3 MB each, plus the words.
 const CHAT_BODY_LIMIT = 30 * 1024 * 1024;
@@ -63,6 +72,10 @@ export type AppDeps = {
   // Scribe visits: recorded parts per minute and day, and notes per month.
   segmentLimit: VoiceLimiter;
   noteCounts: NoteCountStore;
+  // Scribe Pro and Team plans, and Team seats.
+  scribeBilling: ScribeBillingStore;
+  // Team invites. Account emails go through Better Auth's own mailer.
+  scribeMailer: Mailer;
 };
 
 export const createApp = (deps: AppDeps): Hono => {
@@ -111,6 +124,13 @@ export const createApp = (deps: AppDeps): Hono => {
   app.post('/scribe/transcribe', tooLarge(MAX_SEGMENT_BYTES), createSegmentRoute(deps));
   app.post('/scribe/note', tooLarge(NOTE_BODY_LIMIT), createNoteRoute(deps));
   app.get('/scribe/usage', createUsageRoute(deps));
+  const smallBody = tooLarge(AUTH_BODY_LIMIT);
+  app.get('/scribe/billing', createScribeBillingRoute(deps));
+  app.post('/scribe/billing/checkout', smallBody, createScribeCheckoutRoute(deps));
+  app.post('/scribe/billing/portal', smallBody, createScribePortalRoute(deps));
+  app.get('/scribe/team', createTeamRoute(deps));
+  app.post('/scribe/team/members', smallBody, createAddMemberRoute(deps));
+  app.post('/scribe/team/members/remove', smallBody, createRemoveMemberRoute(deps));
 
   app.use('/v1/*', requireAuth(deps.auth));
   app.post('/v1/chat', bodyLimit({ maxSize: CHAT_BODY_LIMIT, onError: (c) => c.json({ error: 'invalid_request' }, 413) }), createChatRoute(deps));

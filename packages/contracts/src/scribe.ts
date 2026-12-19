@@ -1,3 +1,4 @@
+import type { BillingPeriod } from './billing.ts';
 // The scribe's account settings, shared by the gateway (which checks them) and the web app (which asks for them).
 
 export const SPECIALTIES = [
@@ -62,7 +63,39 @@ export type NoteRequest = {
 
 export type NoteEvent =
   | { type: 'text'; text: string }
-  | { type: 'done'; used: number; limit: number }
+  // limit is null on a paid plan: notes are unlimited.
+  | { type: 'done'; used: number; limit: number | null }
   | { type: 'error'; code: 'provider_failed' };
 
-export type ScribeUsage = { used: number; limit: number; resetsAt: string };
+export type ScribeUsage = { used: number; limit: number | null; resetsAt: string };
+
+// Paid plans. Prices match the homepage. Team is priced per seat, and the person who buys it takes one seat.
+export type PaidScribePlan = Exclude<ScribePlan, 'free'>;
+export const PAID_SCRIBE_PLANS = ['pro', 'team'] as const satisfies readonly PaidScribePlan[];
+export const SCRIBE_PRICE_CENTS: Record<PaidScribePlan, Record<BillingPeriod, number>> = {
+  pro: { month: 5900, year: 56400 },
+  team: { month: 6900, year: 66000 },
+};
+// Pro starts with a free week, once per account.
+export const SCRIBE_TRIAL_DAYS = 7;
+export const MIN_TEAM_SEATS = 2;
+export const MAX_TEAM_SEATS = 50;
+
+export type ScribeCheckoutRequest = { plan: PaidScribePlan; period: BillingPeriod; seats?: number };
+
+export type ScribeBilling = {
+  plan: ScribePlan;
+  // owner: pays for the plan. member: has a seat on someone else's Team plan.
+  role?: 'owner' | 'member';
+  periodEnd?: string;
+  renews?: boolean;
+  trialing?: boolean;
+  seats?: number;
+  // A free week is still open to this account.
+  trialOpen: boolean;
+  // Card checkout is switched on.
+  card: boolean;
+};
+
+export type TeamMember = { email: string; joined: boolean };
+export type TeamInfo = { seats: number; members: TeamMember[] };
