@@ -1,0 +1,552 @@
+'use client';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  MAX_CLINICIAN_NOTES_CHARS,
+  MAX_TRANSCRIPT_CHARS,
+  NOTE_STYLES,
+  isNoteStyle,
+  isSpecialty,
+  type NoteStyle,
+  type ScribeUsage,
+  type Specialty,
+} from '@libertino/contracts';
+import { FormError } from './AuthShell';
+import { ScribeLogo } from './ScribeLogo';
+import { useScribeUser } from './useScribeUser';
+import { noteAsText, parseNote, sectionAsText } from '@/lib/noteSections';
+import { ScribeApiError, getUsage, transcribeSegment, writeNote } from '@/lib/scribeApi';
+import { SCRIBE_HOME, type ScribeUser } from '@/lib/scribeAuth';
+import { canRecordVisits, startVisitRecorder, type VisitRecorder } from '@/lib/visitRecorder';
+import { openVisitVault, type NoteSection, type Visit, type VisitVault } from '@/lib/visitVault';
+
+type Stage = 'ready' | 'recording' | 'paused' | 'finishing' | 'review' | 'writing' | 'done';
+
+// A part is tried this many times before it's set aside for a manual retry.
+const UPLOAD_TRIES = 3;
+const RETRY_WAIT_MS = 1500;
+const SECOND_MS = 1000;
+const SECONDS_PER_MINUTE = 60;
+const COPIED_MS = 1800;
+const LEVEL_BARS = 18;
+const CLOCK_DIGITS = 2;
+// The clock redraws four times a second so it never looks stuck.
+const CLOCK_TICK_MS = 250;
+const MIN_SECTION_ROWS = 2;
+
+const RECORDING_LABEL: Record<'recording' | 'paused' | 'finishing', string> = {
+  recording: 'Recording',
+  paused: 'Paused',
+  finishing: 'Finishing up…',
+};
+
+const ERROR_COPY: Record<ScribeApiError['code'], string> = {
+  unauthorized: 'Your session ended. Log in again to keep going.',
+  quota_exceeded: "You've used this month's free notes. Your transcript is saved; you can write the note next month.",
+  rate_limited: 'Too many requests at once. Wait a minute, then try again.',
+  provider_failed: "The note writer didn't answer. Your transcript is saved. Try again in a moment.",
+  network: 'The connection dropped. Check your internet, then try again.',
+  invalid_request: 'Something in this visit could not be sent. Check the transcript isn\'t empty, then try again.',
+};
+
+const messageFor = (error: unknown) => (error instanceof ScribeApiError ? ERROR_COPY[error.code] : ERROR_COPY.network);
+
+const clock = (ms: number) => {
+  const total = Math.floor(ms / SECOND_MS);
+  const minutes = Math.floor(total / SECONDS_PER_MINUTE);
+  return `${minutes}:${String(total % SECONDS_PER_MINUTE).padStart(CLOCK_DIGITS, '0')}`;
+};
+
+const timeLabel = (at: number) => new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+const elapsedSince = (since: number) => Date.now() - since;
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export function VisitScreen() {
+  const { user } = useScribeUser({ needsOnboarding: true });
+  if (!user) return <div className="sc-loading">Loading…</div>;
+  return <VisitWorkspace user={user} />;
+}
+
+function VisitWorkspace({ user }: { user: ScribeUser }) {
+  const router = useRouter();
+  const params = useSearchParams();
+  const openId = params.get('id');
+  const specialty: Specialty = isSpecialty(user.specialty) ? user.specialty : 'Other';
+  const defaultStyle: NoteStyle = isNoteStyle(user.noteStyle) ? user.noteStyle : 'soap';
+
+  const [stage, setStage] = useState<Stage>(openId ? 'done' : 'ready');
+  const [visit, setVisit] = useState<Visit | null>(null);
+  const [consent, setConsent] = useState(false);
+  const [title, setTitle] = useState('');
+  const [elapsed, setElapsed] = useState(0);
+  const [level, setLevel] = useState(0);
+  const [parts, setParts] = useState<string[]>([]);
+  const [pendingParts, setPendingParts] = useState(0);
+  const [failedParts, setFailedParts] = useState<number[]>([]);
+  const [transcript, setTranscript] = useState('');
+  const [clinicianNotes, setClinicianNotes] = useState('');
+  const [noteStyle, setNoteStyle] = useState<NoteStyle>(defaultStyle);
+  const [draft, setDraft] = useState('');
+  const [sections, setSections] = useState<NoteSection[]>([]);
+  const [error, setError] = useState('');
+  const [usage, setUsage] = useState<ScribeUsage | null>(null);
+  const [copied, setCopied] = useState('');
+  const [loaded, setLoaded] = useState(!openId);
+
+  const vaultRef = useRef<VisitVault | null>(null);
+  const recorderRef = useRef<VisitRecorder | null>(null);
+  const blobsRef = useRef<Blob[]>([]);
+  const queueRef = useRef<Promise<void>>(Promise.resolve());
+  const startedRef = useRef(0);
+  const runningSinceRef = useRef(0);
+  const banked = useRef(0);
+  const partsRef = useRef<string[]>([]);
+
+  const vault = useCallback(async () => {
+    vaultRef.current ??= await openVisitVault();
+    return vaultRef.current;
+  }, []);
+
+  // An earlier visit, opened from the dashboard.
+  useEffect(() => {
+    if (!openId) return;
+    let cancelled = false;
+    const load = async () => {
+      const found = await (await vault()).get(openId);
+      if (cancelled) return;
+      if (!found) {
+        router.replace(SCRIBE_HOME);
+        return;
+      }
+      setVisit(found);
+      setTitle(found.title);
+      setTranscript(found.transcript);
+      setClinicianNotes(found.clinicianNotes);
+      setNoteStyle(found.noteStyle);
+      setSections(found.sections);
+      setElapsed(found.durationMs);
+      setStage(found.sections.length ? 'done' : 'review');
+      setLoaded(true);
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [openId, router, vault]);
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        setUsage(await getUsage());
+      } catch {
+        setUsage(null);
+      }
+    };
+    void load();
+  }, []);
+
+  // The clock while recording.
+  useEffect(() => {
+    if (stage !== 'recording') return;
+    const tick = window.setInterval(() => setElapsed(banked.current + elapsedSince(runningSinceRef.current)), CLOCK_TICK_MS);
+    return () => window.clearInterval(tick);
+  }, [stage]);
+
+  // Leaving mid-visit loses what hasn't been transcribed yet, so the browser asks first.
+  useEffect(() => {
+    if (stage !== 'recording' && stage !== 'paused' && stage !== 'finishing' && stage !== 'writing') return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [stage]);
+
+  const save = useCallback(
+    async (changes: Partial<Visit>) => {
+      const base: Visit = visit ?? {
+        id: crypto.randomUUID(),
+        title: title.trim() || `Visit at ${timeLabel(startedRef.current || Date.now())}`,
+        createdAt: startedRef.current || Date.now(),
+        updatedAt: Date.now(),
+        durationMs: elapsed,
+        specialty,
+        noteStyle,
+        transcript,
+        clinicianNotes,
+        sections,
+      };
+      const next = { ...base, ...changes, updatedAt: Date.now() };
+      setVisit(next);
+      await (await vault()).save(next);
+      if (!openId) router.replace(`/scribe/visit?id=${next.id}`, { scroll: false });
+      return next;
+    },
+    [visit, title, elapsed, specialty, noteStyle, transcript, clinicianNotes, sections, vault, openId, router],
+  );
+
+  // Sends one part, trying a few times. Parts go one after another so the words stay in order.
+  const sendPart = useCallback((index: number) => {
+    setPendingParts((count) => count + 1);
+    const previous = queueRef.current;
+    queueRef.current = (async () => {
+      await previous;
+      const tryOnce = async (attempt: number): Promise<string | null> => {
+        try {
+          return await transcribeSegment(blobsRef.current[index]);
+        } catch {
+          if (attempt + 1 >= UPLOAD_TRIES) return null;
+          await wait(RETRY_WAIT_MS * (attempt + 1));
+          return tryOnce(attempt + 1);
+        }
+      };
+      const text = await tryOnce(0);
+      setPendingParts((count) => count - 1);
+      if (text === null) {
+        setFailedParts((failed) => [...failed, index]);
+        return;
+      }
+      setFailedParts((failed) => failed.filter((item) => item !== index));
+      partsRef.current[index] = text;
+      setParts([...partsRef.current]);
+    })();
+  }, []);
+
+  const start = async () => {
+    setError('');
+    try {
+      startedRef.current = Date.now();
+      runningSinceRef.current = Date.now();
+      banked.current = 0;
+      recorderRef.current = await startVisitRecorder({
+        onSegment: (audio) => {
+          blobsRef.current.push(audio);
+          sendPart(blobsRef.current.length - 1);
+        },
+        onLevel: setLevel,
+      });
+      setStage('recording');
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'The microphone could not start.');
+    }
+  };
+
+  const pause = () => {
+    recorderRef.current?.pause();
+    banked.current += elapsedSince(runningSinceRef.current);
+    setElapsed(banked.current);
+    setLevel(0);
+    setStage('paused');
+  };
+
+  const resume = () => {
+    runningSinceRef.current = Date.now();
+    recorderRef.current?.resume();
+    setStage('recording');
+  };
+
+  const finish = async () => {
+    if (stage === 'recording') banked.current += elapsedSince(runningSinceRef.current);
+    const duration = banked.current;
+    setElapsed(duration);
+    setStage('finishing');
+    await recorderRef.current?.stop();
+    recorderRef.current = null;
+    setLevel(0);
+    await queueRef.current;
+    const words = joinedParts();
+    setTranscript(words);
+    await save({ transcript: words, durationMs: duration });
+    setStage('review');
+  };
+
+  // The transcript so far, from every part that came back, in recording order.
+  const joinedParts = () => partsRef.current.filter(Boolean).join(' ').trim();
+
+  const retryFailed = async () => {
+    const failed = failedParts;
+    setFailedParts([]);
+    failed.forEach((index) => sendPart(index));
+    await queueRef.current;
+    const words = joinedParts();
+    setTranscript(words);
+    await save({ transcript: words });
+  };
+
+  const write = async () => {
+    setError('');
+    if (!transcript.trim()) {
+      setError('The transcript is empty. Record the visit or type what happened, then write the note.');
+      return;
+    }
+    const saved = await save({ transcript, clinicianNotes, noteStyle });
+    setDraft('');
+    setStage('writing');
+    let text = '';
+    try {
+      const result = await writeNote(
+        { transcript: transcript.slice(-MAX_TRANSCRIPT_CHARS), noteStyle, specialty, clinicianNotes },
+        (piece) => {
+          text += piece;
+          setDraft(text);
+        },
+      );
+      const finished = parseNote(text);
+      setSections(finished);
+      await save({ ...saved, sections: finished, noteStyle });
+      setUsage((current) => (current ? { ...current, used: result.used } : current));
+      setStage('done');
+    } catch (caught) {
+      setError(messageFor(caught));
+      setStage(sections.length ? 'done' : 'review');
+    }
+  };
+
+  const copy = async (label: string, text: string) => {
+    await navigator.clipboard.writeText(text);
+    setCopied(label);
+    window.setTimeout(() => setCopied(''), COPIED_MS);
+  };
+
+  const editSection = (index: number, body: string) => {
+    setSections((current) => current.map((section, at) => (at === index ? { ...section, body } : section)));
+  };
+
+  const remove = async () => {
+    if (!visit) return;
+    if (!window.confirm('Delete this visit and its note from this device? This cannot be undone.')) return;
+    await (await vault()).remove(visit.id);
+    router.replace(SCRIBE_HOME);
+  };
+
+  if (!loaded) return <div className="sc-loading">Loading…</div>;
+
+  const left = usage ? Math.max(0, usage.limit - usage.used) : null;
+  const liveWords = parts.filter(Boolean).join(' ');
+  const streaming = parseNote(draft);
+  const idleWriteLabel = sections.length ? 'Write the note again' : 'Write note';
+  const writeLabel = stage === 'writing' ? 'Writing…' : idleWriteLabel;
+  const styleName = NOTE_STYLES.find((style) => style.id === noteStyle)?.name ?? 'SOAP';
+
+  return (
+    <>
+      <header className="sc-dash-top">
+        <ScribeLogo href={SCRIBE_HOME} />
+        <div className="sc-who">
+          {left !== null ? <span>{left} free notes left this month</span> : null}
+          <Link className="sc-btn" href={SCRIBE_HOME}>
+            All visits
+          </Link>
+        </div>
+      </header>
+
+      <main className="sc-visit-page">
+        {stage === 'ready' ? (
+          <section className="sc-start">
+            <h1>New visit</h1>
+            <p className="sc-lead">Start recording when the visit starts. Libertino writes a {styleName} note when you end it.</p>
+            <p className="sc-preview" role="note">
+              <b>Preview.</b> Libertino doesn&apos;t have HIPAA business associate agreements with its AI providers yet.
+              Use practice visits or role-plays, and don&apos;t record real patient information.
+            </p>
+            {!canRecordVisits() ? <FormError message="This browser can't record audio. Try Chrome, Edge, Firefox or Safari." /> : null}
+            <div className="sc-form">
+              <div className="sc-field">
+                <label htmlFor="visit-title">Visit label (optional)</label>
+                <input id="visit-title" type="text" maxLength={80} placeholder="Room 4, follow-up" value={title} onChange={(e) => setTitle(e.target.value)} />
+                <p className="sc-hint">Use a room or initials. Leave out full names.</p>
+              </div>
+              <label className="sc-check">
+                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+                <span>Everyone in the room knows this visit is being recorded.</span>
+              </label>
+              <FormError message={error} />
+              <div className="sc-actions">
+                <button className="sc-btn act sc-big" type="button" onClick={start} disabled={!consent || !canRecordVisits()}>
+                  <MicIcon /> Start recording
+                </button>
+                <button className="sc-link" type="button" onClick={() => { startedRef.current = Date.now(); setStage('review'); }}>
+                  Type or paste the visit instead
+                </button>
+              </div>
+            </div>
+          </section>
+        ) : null}
+
+        {stage === 'recording' || stage === 'paused' || stage === 'finishing' ? (
+          <section className="sc-rec" aria-live="polite">
+            <div className="sc-rec-head">
+              <span className={`sc-dot ${stage === 'recording' ? 'on' : ''}`} aria-hidden="true" />
+              <span>{RECORDING_LABEL[stage]}</span>
+            </div>
+            <p className="sc-clock">{clock(elapsed)}</p>
+            <div className="sc-meter" aria-hidden="true">
+              {Array.from({ length: LEVEL_BARS }, (_, bar) => (
+                <i key={bar} className={bar < Math.round(level * LEVEL_BARS) ? 'on' : ''} />
+              ))}
+            </div>
+            <div className="sc-actions center">
+              {stage === 'recording' ? (
+                <button className="sc-btn" type="button" onClick={pause}>
+                  Pause
+                </button>
+              ) : null}
+              {stage === 'paused' ? (
+                <button className="sc-btn" type="button" onClick={resume}>
+                  Resume
+                </button>
+              ) : null}
+              <button className="sc-btn act" type="button" onClick={finish} disabled={stage === 'finishing'}>
+                End visit
+              </button>
+            </div>
+            <div className="sc-live">
+              <h3>Transcript</h3>
+              <p>{liveWords || 'Words show up here about every 30 seconds.'}</p>
+              {pendingParts > 0 ? <p className="sc-fine">Transcribing…</p> : null}
+              {failedParts.length ? <p className="sc-fine">{failedParts.length} part(s) didn&apos;t go through yet. They&apos;ll retry after the visit.</p> : null}
+            </div>
+          </section>
+        ) : null}
+
+        {stage === 'review' || stage === 'writing' || stage === 'done' ? (
+          <section className="sc-review">
+            <div className="sc-review-head">
+              <div>
+                <h1>{visit?.title || title || 'Visit'}</h1>
+                <p className="sc-fine">
+                  {visit ? new Date(visit.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Not saved yet'}
+                  {elapsed ? ` · ${clock(elapsed)} recorded` : ''}
+                </p>
+              </div>
+              {visit ? (
+                <button className="sc-link danger" type="button" onClick={remove}>
+                  Delete visit
+                </button>
+              ) : null}
+            </div>
+            <FormError message={error} />
+            {failedParts.length ? (
+              <p className="sc-error" role="alert">
+                {failedParts.length} part(s) of the recording couldn&apos;t be transcribed.{' '}
+                <button className="sc-link" type="button" onClick={retryFailed}>
+                  Try again
+                </button>
+              </p>
+            ) : null}
+
+            <div className="sc-review-grid">
+              <div className="sc-note-col">
+                {stage === 'done' && sections.length ? (
+                  <div className="sc-note">
+                    <div className="sc-note-bar">
+                      <h2>{styleName} note</h2>
+                      <button className="sc-btn act" type="button" onClick={() => copy('all', noteAsText(sections))}>
+                        {copied === 'all' ? 'Copied' : 'Copy note'}
+                      </button>
+                    </div>
+                    {sections.map((section, index) => (
+                      <div className="sc-sec" key={`${section.title}-${index}`}>
+                        <div className="sc-sec-head">
+                          <label htmlFor={`sec-${index}`}>{section.title}</label>
+                          <button className="sc-link" type="button" onClick={() => copy(`s${index}`, sectionAsText(section))}>
+                            {copied === `s${index}` ? 'Copied' : 'Copy'}
+                          </button>
+                        </div>
+                        <textarea
+                          id={`sec-${index}`}
+                          value={section.body}
+                          rows={Math.max(MIN_SECTION_ROWS, section.body.split('\n').length + 1)}
+                          onChange={(e) => editSection(index, e.target.value)}
+                          onBlur={() => void save({ sections })}
+                        />
+                      </div>
+                    ))}
+                    <p className="sc-fine">Check every section before it goes into the chart. Edits save on this device.</p>
+                  </div>
+                ) : null}
+
+                {stage === 'writing' ? (
+                  <div className="sc-note writing" aria-live="polite" aria-busy="true">
+                    <div className="sc-note-bar">
+                      <h2>Writing your {styleName} note…</h2>
+                    </div>
+                    {streaming.map((section, index) => (
+                      <div className="sc-sec" key={`${section.title}-${index}`}>
+                        <div className="sc-sec-head">
+                          <span>{section.title}</span>
+                        </div>
+                        <p className="sc-stream">{section.body}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+
+                {stage === 'review' ? (
+                  <div className="sc-note empty">
+                    <h2>Ready to write the note</h2>
+                    <p className="sc-fine">Check the transcript, add anything that wasn&apos;t said out loud, then write the note.</p>
+                  </div>
+                ) : null}
+              </div>
+
+              <aside className="sc-inputs">
+                <div className="sc-field">
+                  <label htmlFor="transcript">Transcript</label>
+                  <textarea
+                    id="transcript"
+                    className="sc-transcript"
+                    value={transcript}
+                    maxLength={MAX_TRANSCRIPT_CHARS}
+                    placeholder="Type or paste what was said in the visit."
+                    onChange={(e) => setTranscript(e.target.value)}
+                    onBlur={() => visit && void save({ transcript })}
+                    disabled={stage === 'writing'}
+                  />
+                </div>
+                <div className="sc-field">
+                  <label htmlFor="clinician-notes">Your notes (optional)</label>
+                  <textarea
+                    id="clinician-notes"
+                    value={clinicianNotes}
+                    maxLength={MAX_CLINICIAN_NOTES_CHARS}
+                    rows={4}
+                    placeholder="Vitals, exam findings, anything not said out loud."
+                    onChange={(e) => setClinicianNotes(e.target.value)}
+                    onBlur={() => visit && void save({ clinicianNotes })}
+                    disabled={stage === 'writing'}
+                  />
+                </div>
+                <div className="sc-field">
+                  <label htmlFor="note-style">Note style</label>
+                  <select id="note-style" value={noteStyle} onChange={(e) => setNoteStyle(e.target.value as NoteStyle)} disabled={stage === 'writing'}>
+                    {NOTE_STYLES.map((style) => (
+                      <option key={style.id} value={style.id}>
+                        {style.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <button className="sc-btn act wide" type="button" onClick={write} disabled={stage === 'writing' || pendingParts > 0 || left === 0}>
+                  {writeLabel}
+                </button>
+                {left === 0 ? <p className="sc-fine">You&apos;ve used this month&apos;s {usage?.limit} free notes.</p> : null}
+                {pendingParts > 0 ? <p className="sc-fine">Waiting for the last part of the recording…</p> : null}
+              </aside>
+            </div>
+          </section>
+        ) : null}
+      </main>
+    </>
+  );
+}
+
+function MicIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+    </svg>
+  );
+}

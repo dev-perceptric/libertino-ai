@@ -6,7 +6,7 @@ import { createRemoteJWKSet } from 'jose';
 import { createAuthenticator } from './auth.js';
 import { createStores } from './db.js';
 import { Redis } from 'ioredis';
-import { createImageQuota, createQuotaGate, createVoiceLimiter } from './quota.js';
+import { createImageQuota, createQuotaGate, createSegmentLimiter, createVoiceLimiter } from './quota.js';
 import { createImageGenerator } from './images.js';
 import { createTranscriber } from './transcribe.js';
 import { createGuard } from './guard.js';
@@ -53,6 +53,8 @@ const app = createApp({
   billing: stores.billing,
   billingFetch: fetch,
   scribeAuth: scribe?.auth ?? null,
+  segmentLimit: createSegmentLimiter(redis, now),
+  noteCounts: stores.noteCounts,
 });
 
 // Last line of defence: log a code only (never the error text, which could hold request data) and keep serving.

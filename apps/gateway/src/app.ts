@@ -1,12 +1,13 @@
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
-import { MAX_AUDIO_BYTES } from '@libertino/contracts';
+import { MAX_AUDIO_BYTES, MAX_SEGMENT_BYTES } from '@libertino/contracts';
 import { cors } from 'hono/cors';
 import type { Config } from './config.js';
 import type { Logger } from './logger.js';
 import { SCRIBE_AUTH_PATH, type ScribeAuth } from './scribe-auth.js';
+import { createNoteRoute, createSegmentRoute, createUsageRoute, requireScribeUser } from './scribe-visits.js';
 import { requireAuth, type Authenticator } from './auth.js';
-import type { BillingStore, PlanStore, UsageStore, SafetyStore } from './db.js';
+import type { BillingStore, NoteCountStore, PlanStore, UsageStore, SafetyStore } from './db.js';
 import type { QuotaGate } from './quota.js';
 import { createImagesRoute, type ImageGenerator } from './images.js';
 import type { Guard } from './guard.js';
@@ -27,6 +28,8 @@ const CHAT_BODY_LIMIT = 30 * 1024 * 1024;
 const WEBHOOK_BODY_LIMIT = 1024 * 1024;
 const IMAGES_BODY_LIMIT = 16 * 1024;
 const AUTH_BODY_LIMIT = 16 * 1024;
+// The transcript and the clinician's own notes, with room for JSON escapes.
+const NOTE_BODY_LIMIT = 512 * 1024;
 
 // Matches a password reset link's path, whose last part is a secret token:
 // "/api/auth/reset-password/abc123" matches; "/api/auth/sign-in/email" does not.
@@ -57,6 +60,9 @@ export type AppDeps = {
   billingFetch: typeof fetch;
   // Scribe accounts. Null when BETTER_AUTH_SECRET is not set.
   scribeAuth: ScribeAuth | null;
+  // Scribe visits: recorded parts per minute and day, and notes per month.
+  segmentLimit: VoiceLimiter;
+  noteCounts: NoteCountStore;
 };
 
 export const createApp = (deps: AppDeps): Hono => {
@@ -98,6 +104,13 @@ export const createApp = (deps: AppDeps): Hono => {
     if (!deps.scribeAuth) return c.json({ error: 'unavailable' }, 503);
     return deps.scribeAuth.handler(c.req.raw);
   });
+
+  // Scribe visits, behind the scribe session cookie.
+  const tooLarge = (maxSize: number) => bodyLimit({ maxSize, onError: (c) => c.json({ error: 'invalid_request' }, 413) });
+  app.use('/scribe/*', requireScribeUser(deps));
+  app.post('/scribe/transcribe', tooLarge(MAX_SEGMENT_BYTES), createSegmentRoute(deps));
+  app.post('/scribe/note', tooLarge(NOTE_BODY_LIMIT), createNoteRoute(deps));
+  app.get('/scribe/usage', createUsageRoute(deps));
 
   app.use('/v1/*', requireAuth(deps.auth));
   app.post('/v1/chat', bodyLimit({ maxSize: CHAT_BODY_LIMIT, onError: (c) => c.json({ error: 'invalid_request' }, 413) }), createChatRoute(deps));

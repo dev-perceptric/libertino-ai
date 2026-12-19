@@ -41,3 +41,28 @@ export type ScribePlan = (typeof SCRIBE_PLANS)[number];
 
 export const MIN_PASSWORD_LENGTH = 10;
 export const MAX_NAME_LENGTH = 80;
+
+// Visits: the browser records in short parts, the gateway turns each part into text, then writes the note.
+// Audio, transcripts and notes are never stored on the server.
+
+export const SCRIBE_FREE_NOTES_PER_MONTH = 20;
+// One recorded part. About 30 seconds of speech is well under this.
+export const MAX_SEGMENT_BYTES = 5 * 1024 * 1024;
+// About three hours of talk. Longer visits are cut from the start.
+export const MAX_TRANSCRIPT_CHARS = 120_000;
+// Anything the clinician types to add to the note (exam findings, vitals).
+export const MAX_CLINICIAN_NOTES_CHARS = 8_000;
+
+export type NoteRequest = {
+  transcript: string;
+  noteStyle: NoteStyle;
+  specialty: Specialty;
+  clinicianNotes?: string;
+};
+
+export type NoteEvent =
+  | { type: 'text'; text: string }
+  | { type: 'done'; used: number; limit: number }
+  | { type: 'error'; code: 'provider_failed' };
+
+export type ScribeUsage = { used: number; limit: number; resetsAt: string };

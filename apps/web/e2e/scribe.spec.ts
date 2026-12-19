@@ -109,3 +109,38 @@ test('an expired reset link offers a new one', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'This link has expired' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Send a new link' })).toHaveAttribute('href', '/scribe/forgot');
 });
+
+test('a typed visit becomes a note in sections that can be copied and is saved on the device', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await fakeGateway(page, { user: { ...dana(), specialty: 'Pediatrics', noteStyle: 'soap' } });
+  const NOTE = '## Subjective\nSore throat x3 days.\n\n## Objective\nNot discussed.\n\n## Assessment\nLikely viral.\n\n## Plan\n- Fluids';
+  const noteRequests: unknown[] = [];
+  await page.route('**/scribe/usage', (route) =>
+    route.fulfill({ status: OK, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify({ used: 2, limit: 20, resetsAt: '2027-01-01T00:00:00.000Z' }) }));
+  await page.route('**/scribe/note', async (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: NO_CONTENT, headers: CORS });
+    noteRequests.push(JSON.parse(route.request().postData() ?? '{}'));
+    const events = [...NOTE.match(/[\s\S]{1,10}/g) ?? []].map((text) => ({ type: 'text', text }));
+    events.push({ type: 'done', used: 3, limit: 20 } as never);
+    const body = events.map((event) => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`).join('');
+    return route.fulfill({ status: OK, headers: { ...CORS, 'content-type': 'text/event-stream' }, body });
+  });
+
+  await page.goto('/scribe/visit');
+  await expect(page.getByText('Preview.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start recording' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Type or paste the visit instead' }).click();
+  await page.getByLabel('Transcript').fill('Sore throat for three days, no fever.');
+  await page.getByLabel('Your notes (optional)').fill('Temp 98.6');
+  await page.getByRole('button', { name: 'Write note', exact: true }).click();
+
+  await expect(page.getByRole('button', { name: 'Copy note' })).toBeVisible();
+  expect(noteRequests[0]).toEqual({ transcript: 'Sore throat for three days, no fever.', noteStyle: 'soap', specialty: 'Pediatrics', clinicianNotes: 'Temp 98.6' });
+  await expect(page.getByLabel('Plan')).toHaveValue('- Fluids');
+  await page.getByRole('button', { name: 'Copy note' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('SUBJECTIVE\nSore throat x3 days.\n\nOBJECTIVE\nNot discussed.\n\nASSESSMENT\nLikely viral.\n\nPLAN\n- Fluids');
+
+  await page.goto('/scribe');
+  await expect(page.locator('.sc-visits li')).toHaveCount(1);
+  await expect(page.locator('.sc-visits li')).toContainText('Note ready');
+});
