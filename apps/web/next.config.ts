@@ -8,8 +8,8 @@ const nextConfig: NextConfig = {
   // The dev badge sits over the account button in the sidebar's bottom-left corner.
   devIndicators: false,
   transpilePackages: ['@libertino/contracts'],
-  // The chat lives at /chat/agent; the bare domain sends people there.
-  redirects: async () => [{ source: '/', destination: '/chat/agent', permanent: false }],
+  // The bare domain shows the static homepage in public/home.html. The chat lives at /chat/agent.
+  rewrites: async () => ({ beforeFiles: [{ source: '/', destination: '/home.html' }], afterFiles: [], fallback: [] }),
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
