@@ -29,9 +29,13 @@ export type Config = {
     siteUrl: string;
     apiUrl: string;
   };
+  // Scribe accounts (Better Auth). Null until BETTER_AUTH_SECRET is set; the /api/auth routes then answer 503.
+  scribe: { authSecret: string; resendApiKey: string | null } | null;
 };
 
 const required = z.string().min(1);
+// Better Auth signs cookies with this secret. apply.sh makes a 64-character one.
+const MIN_AUTH_SECRET_LENGTH = 32;
 
 const EnvSchema = z.object({
   PORT: z.coerce.number().int().positive().default(8080),
@@ -54,6 +58,8 @@ const EnvSchema = z.object({
   STRIPE_WEBHOOK_SECRET: required.optional(),
   NOWPAYMENTS_API_KEY: required.optional(),
   NOWPAYMENTS_IPN_SECRET: required.optional(),
+  BETTER_AUTH_SECRET: z.string().min(MIN_AUTH_SECRET_LENGTH).optional(),
+  RESEND_API_KEY: required.optional(),
 }).superRefine((env, ctx) => {
   if (!env.OPENROUTER_API_KEY) return;
   for (const name of ['FALLBACK_MODEL_FAST', 'FALLBACK_MODEL_SMART'] as const) {
@@ -106,5 +112,6 @@ export const loadConfig = (env: Record<string, string | undefined>): Config => {
       siteUrl: e.ALLOWED_ORIGIN.replace(/\/+$/, ''),
       apiUrl: e.PUBLIC_API_URL.replace(/\/+$/, ''),
     },
+    scribe: e.BETTER_AUTH_SECRET ? { authSecret: e.BETTER_AUTH_SECRET, resendApiKey: e.RESEND_API_KEY ?? null } : null,
   };
 };

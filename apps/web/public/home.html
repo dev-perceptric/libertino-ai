@@ -329,13 +329,13 @@ footer{padding:64px 0 40px}
         <li><a href="#pricing">Pricing</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
-      <a class="login" href="/login">Log in</a>
-      <a class="btn act" href="#pricing">Try for free <svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6.5 4 4 4-4 4"/></svg></a>
+      <a class="login" href="/scribe/login">Log in</a>
+      <a class="btn act" href="/scribe/signup">Try for free <svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6.5 4 4 4-4 4"/></svg></a>
       <button class="menu" id="menu" type="button" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
     </nav>
   </div>
   <div class="drawer" id="drawer">
-    <a href="#product">Product</a><a href="#visit">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="/login">Log in</a>
+    <a href="#product">Product</a><a href="#visit">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="/scribe/login">Log in</a>
   </div>
 </header>
 
@@ -351,7 +351,7 @@ footer{padding:64px 0 40px}
     <h1>Clinical notes that write themselves.</h1>
     <p class="sub">Libertino listens to the visit and drafts the note, letters, forms, and codes in your own template. It works next to any EHR.</p>
     <div class="cta">
-      <a class="btn white" href="#pricing">Try for free <svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6.5 4 4 4-4 4"/></svg></a>
+      <a class="btn white" href="/scribe/signup">Try for free <svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6.5 4 4 4-4 4"/></svg></a>
       <a class="btn glass" href="#product">See the product <svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6.5 4 4 4-4 4"/></svg></a>
     </div>
     <p class="fine">Free plan with 20 notes a month. No credit card.</p>
@@ -386,7 +386,7 @@ footer{padding:64px 0 40px}
         <h4 id="tabTitle">The note is ready before your next patient sits down.</h4>
         <div class="pills" id="tabPills"></div>
       </div>
-      <a class="btn act" href="#pricing">Try for free <svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6.5 4 4 4-4 4"/></svg></a>
+      <a class="btn act" href="/scribe/signup">Try for free <svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6.5 4 4 4-4 4"/></svg></a>
     </div>
     <div class="stage">
       <div class="win">
@@ -619,7 +619,7 @@ footer{padding:64px 0 40px}
     <h2>Look up from the screen. The note is handled.</h2>
     <p>Spend the visit with your patient. Libertino writes it all down.</p>
     <div class="cta">
-      <a class="btn act" href="#pricing">Try for free <svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6.5 4 4 4-4 4"/></svg></a>
+      <a class="btn act" href="/scribe/signup">Try for free <svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6.5 4 4 4-4 4"/></svg></a>
       <a class="btn glass" href="#faq">Book a demo <svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6.5 4 4 4-4 4"/></svg></a>
     </div>
   </div>
@@ -714,7 +714,7 @@ const drawPlans = () => {
       <p class="who">${p.who}</p>
       <h5>Includes:</h5>
       <ul>${p.f.map(x=>`<li>${tick}${x}</li>`).join('')}</ul>
-      <a class="btn ${p.c}" href="#pricing">${p.b} ${chev}</a>
+      <a class="btn ${p.c}" href="/scribe/signup?plan=${p.n.toLowerCase()}">${p.b} ${chev}</a>
     </div>`;
   }).join('');
 };

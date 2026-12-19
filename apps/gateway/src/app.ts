@@ -4,6 +4,7 @@ import { MAX_AUDIO_BYTES } from '@libertino/contracts';
 import { cors } from 'hono/cors';
 import type { Config } from './config.js';
 import type { Logger } from './logger.js';
+import { SCRIBE_AUTH_PATH, type ScribeAuth } from './scribe-auth.js';
 import { requireAuth, type Authenticator } from './auth.js';
 import type { BillingStore, PlanStore, UsageStore, SafetyStore } from './db.js';
 import type { QuotaGate } from './quota.js';
@@ -25,6 +26,15 @@ import {
 const CHAT_BODY_LIMIT = 30 * 1024 * 1024;
 const WEBHOOK_BODY_LIMIT = 1024 * 1024;
 const IMAGES_BODY_LIMIT = 16 * 1024;
+const AUTH_BODY_LIMIT = 16 * 1024;
+
+// Matches a password reset link's path, whose last part is a secret token:
+// "/api/auth/reset-password/abc123" matches; "/api/auth/sign-in/email" does not.
+// Try it: https://regex101.com/?regex=%5E(%5C%2Fapi%5C%2Fauth%5C%2Freset-password%5C%2F).%2B%24&testString=%2Fapi%2Fauth%2Freset-password%2Fabc123
+const RESET_TOKEN_PATH = /^(\/api\/auth\/reset-password\/).+$/;
+
+// The path as it goes into the log, with any secret token taken out.
+const loggedPath = (path: string) => path.replace(RESET_TOKEN_PATH, '$1:token');
 
 export type AppDeps = {
   config: Config;
@@ -45,6 +55,8 @@ export type AppDeps = {
   billing: BillingStore;
   // Calls to Stripe and NOWPayments.
   billingFetch: typeof fetch;
+  // Scribe accounts. Null when BETTER_AUTH_SECRET is not set.
+  scribeAuth: ScribeAuth | null;
 };
 
 export const createApp = (deps: AppDeps): Hono => {
@@ -56,7 +68,7 @@ export const createApp = (deps: AppDeps): Hono => {
     deps.logger.info({
       msg: 'request',
       method: c.req.method,
-      path: c.req.path,
+      path: loggedPath(c.req.path),
       status: c.res.status,
       ms: Math.round(performance.now() - started),
     });
@@ -68,6 +80,8 @@ export const createApp = (deps: AppDeps): Hono => {
       origin: deps.config.allowedOrigin,
       allowMethods: ['GET', 'POST', 'OPTIONS'],
       allowHeaders: ['Authorization', 'Content-Type'],
+      // Scribe logins ride on a cookie for api.libertino.chat, so the site's calls send credentials.
+      credentials: true,
       maxAge: 600,
     }),
   );
@@ -78,6 +92,12 @@ export const createApp = (deps: AppDeps): Hono => {
   const webhookLimit = bodyLimit({ maxSize: WEBHOOK_BODY_LIMIT, onError: (c) => c.json({ error: 'invalid_request' }, 413) });
   app.post('/billing/stripe', webhookLimit, createStripeWebhook(deps));
   app.post('/billing/nowpayments', webhookLimit, createNowPaymentsWebhook(deps));
+
+  // Scribe sign-up, sign-in, email checks and password resets.
+  app.on(['GET', 'POST'], `${SCRIBE_AUTH_PATH}/*`, bodyLimit({ maxSize: AUTH_BODY_LIMIT, onError: (c) => c.json({ error: 'invalid_request' }, 413) }), (c) => {
+    if (!deps.scribeAuth) return c.json({ error: 'unavailable' }, 503);
+    return deps.scribeAuth.handler(c.req.raw);
+  });
 
   app.use('/v1/*', requireAuth(deps.auth));
   app.post('/v1/chat', bodyLimit({ maxSize: CHAT_BODY_LIMIT, onError: (c) => c.json({ error: 'invalid_request' }, 413) }), createChatRoute(deps));

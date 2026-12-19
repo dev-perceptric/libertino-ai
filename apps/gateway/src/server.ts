@@ -11,12 +11,26 @@ import { createImageGenerator } from './images.js';
 import { createTranscriber } from './transcribe.js';
 import { createGuard } from './guard.js';
 import { createModelRouter } from './router.js';
+import { createScribeAuth } from './scribe-auth.js';
+import { createResendMailer, type Mailer } from './mail.js';
 
 const config = loadConfig(process.env);
 const logger = createLogger();
 const stores = createStores(config.databaseUrl);
 const redis = new Redis(config.redisUrl);
 const now = () => new Date();
+// Without a Resend key, sign-up still answers but no email goes out, so nobody can confirm an address.
+const noMail: Mailer = { send: async () => { throw new Error('email_off'); } };
+const scribe = config.scribe
+  ? createScribeAuth({
+      databaseUrl: config.databaseUrl,
+      secret: config.scribe.authSecret,
+      apiUrl: config.billing.apiUrl,
+      siteUrl: config.billing.siteUrl,
+      mailer: config.scribe.resendApiKey ? createResendMailer(config.scribe.resendApiKey, logger) : noMail,
+      logger,
+    })
+  : null;
 const app = createApp({
   config,
   logger,
@@ -38,6 +52,7 @@ const app = createApp({
   voiceLimit: createVoiceLimiter(redis, now),
   billing: stores.billing,
   billingFetch: fetch,
+  scribeAuth: scribe?.auth ?? null,
 });
 
 // Last line of defence: log a code only (never the error text, which could hold request data) and keep serving.
