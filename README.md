@@ -1,3 +1,5 @@
+> **Libertino** is a fork of [Plane](https://github.com/makeplane/plane), the open-source project management tool by Plane Software, Inc. It is licensed under the AGPL-3.0, the same license as Plane. See [LICENSE.txt](./LICENSE.txt). Plane's name and logo belong to Plane Software, Inc. and are not used in Libertino.
+
 <br /><br />
 
 <p align="center">
