@@ -56,7 +56,7 @@ export const IssueDetailMetaRow = observer(function IssueDetailMetaRow(props: Pr
 
   return (
     <div className="-ml-3">
-      <div className="flex w-full flex-wrap items-center gap-y-2 rounded-lg py-0.5 [&>*:not([data-divider])]:min-w-24 [&>*:not([data-divider])]:flex-1">
+      <div className="flex w-full flex-wrap items-center gap-y-2 rounded-lg py-0.5 [&>*:not([data-divider])]:w-auto [&>*:not([data-divider])]:min-w-24 [&>*:not([data-divider])]:flex-auto">
         <div className="flex w-full items-center px-1">
           <StateSelect
             testId="work-item-state-select"
