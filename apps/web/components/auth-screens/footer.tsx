@@ -33,7 +33,7 @@ export function AuthFooter() {
   return (
     <div className="flex flex-col items-center gap-6">
       <span className="text-body-xs-regular whitespace-nowrap text-tertiary">
-        Project planning that Claude helps you run.
+        Project management your team will actually use.
       </span>
       <div className="flex w-full flex-wrap items-center justify-center gap-x-10 gap-y-4">
         {BRAND_LOGOS.map((brand) => (

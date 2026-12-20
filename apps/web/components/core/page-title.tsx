@@ -16,7 +16,7 @@ export function PageHead(props: PageHeadTitleProps) {
 
   useEffect(() => {
     if (title) {
-      document.title = title ?? "Libertino | Project planning that Claude helps you run.";
+      document.title = title ?? "Libertino | Project management your team will actually use.";
     }
   }, [title]);
 
