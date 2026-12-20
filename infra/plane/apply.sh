@@ -104,6 +104,8 @@ else:
 	if echo "$out" | grep -q ADMIN_CREATED; then
 		printf 'email=admin@libertino.chat\npassword=%s\n' "$pw" > admin-login.txt
 	fi
+	# The API caches /api/instances/, so clear it or the app keeps saying setup isn't done.
+	"${COMPOSE[@]}" exec -T api python manage.py clear_cache >/dev/null
 fi
 
 # 6. Nightly database backup, 14 days kept.
