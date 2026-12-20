@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libertino.chat: project planning that Claude helps you run</title>
+<meta name="description" content="Libertino brings projects, docs and clients into one calm workspace, with one flat price for your whole team and Claude built in.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf9f5; --ink:#2b2a28; --muted:#6a675f; --line:#e4e0d4;
+  --blue:#1f4fe0; --blue-soft:#e8eefc; --card:#ffffff; --peach:#f6c9a8;
+  --serif:"Newsreader","Tiempos",Georgia,serif; --sans:"Inter","Diatype",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:center}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.015em;line-height:1.12}
+h2{font-size:clamp(30px,4vw,44px);text-align:center;margin:10px auto 0;max-width:760px}
+.lede{text-align:center;color:var(--muted);max-width:620px;margin:16px auto 0;font-size:18px}
+section{padding:96px 0;scroll-margin-top:72px}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:10px 18px;font-weight:500;font-size:14px;border:1px solid var(--line);background:#fff;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.pill:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(31,79,224,.12)}
+.pill.solid{background:var(--blue);border-color:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:8px}
+
+/* nav */
+header{position:sticky;top:0;z-index:20;background:rgba(250,249,245,.86);backdrop-filter:blur(10px)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:72px}
+.logo{font-family:var(--serif);font-size:26px;display:flex;align-items:center;gap:8px}
+.logo i{width:20px;height:20px;border:3px solid var(--ink);border-radius:6px;display:inline-block;transform:rotate(45deg)}
+.links{display:flex;gap:30px;font-size:14px;font-weight:500}
+.links a:hover{color:var(--blue)}
+.cta{display:flex;gap:10px}
+
+/* hero */
+.hero{position:relative;padding:72px 0 0;text-align:center;overflow:hidden}
+.hero h1{font-size:clamp(40px,6.4vw,76px);max-width:900px;margin:0 auto;position:relative;z-index:2}
+.hero p.sub{max-width:600px;margin:22px auto 0;color:var(--muted);font-size:19px;position:relative;z-index:2}
+.try{position:relative;z-index:2;display:inline-flex;align-items:center;gap:14px;background:#fff;border-radius:999px;padding:14px 26px 14px 16px;margin-top:40px;box-shadow:0 10px 40px rgba(31,79,224,.14);text-align:left}
+.try .dot{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#7aa2ff,#1f4fe0)}
+.try b{display:block;color:var(--blue);font-weight:600;font-size:16px}
+.try span{font-size:13px;color:var(--muted)}
+.tour{display:block;margin-top:18px;color:var(--blue);font-weight:500;font-size:15px;position:relative;z-index:2}
+.scene{position:relative;height:380px;margin-top:-170px}
+.scene .sky{position:absolute;inset:0;background:
+  radial-gradient(60% 55% at 50% 30%,#a9c3f7 0%,rgba(169,195,247,.0) 70%),
+  radial-gradient(50% 40% at 25% 70%,#f5d3bb 0%,rgba(245,211,187,0) 70%),
+  radial-gradient(45% 40% at 78% 72%,#f6c9a8 0%,rgba(246,201,168,0) 70%)}
+.scene svg{position:absolute;bottom:0;left:0;width:100%;height:60%}
+.hero .glow{position:absolute;left:50%;top:150px;width:min(1100px,96vw);height:420px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(139,174,243,.55),rgba(139,174,243,0));filter:blur(10px);z-index:1}
+
+/* facts grid */
+.facts-title{text-align:center;color:var(--muted);margin-bottom:28px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px dashed var(--line);border-left:1px dashed var(--line)}
+.grid>div{border-right:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:34px 22px;text-align:center}
+.grid b{display:block;font-family:var(--serif);font-size:26px;font-weight:400}
+.grid span{font-size:14px;color:var(--muted)}
+
+/* examples */
+.stories{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:48px}
+.story{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.story .art{height:230px;background:linear-gradient(135deg,#dbe6fb,#f6d9c4);display:flex;align-items:center;justify-content:center;padding:24px}
+.chip{background:#fff;border-radius:12px;padding:12px 14px;font-size:13px;box-shadow:0 8px 24px rgba(43,42,40,.08);display:flex;gap:10px;align-items:center;margin:6px 0}
+.chip em{font-style:normal;background:var(--blue-soft);color:var(--blue);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600}
+.story div.t{padding:24px}
+.story h3{font-size:24px}
+.story p{color:var(--muted);margin-top:8px;font-size:15px}
+.tag{display:inline-block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+
+/* how it works */
+.how{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;margin-top:56px;align-items:stretch}
+.tabs{display:flex;flex-direction:column;gap:10px}
+.tabbtn{text-align:left;border:1px solid transparent;background:transparent;border-radius:16px;padding:18px 20px;cursor:pointer;font:inherit;color:var(--muted);transition:all .2s}
+.tabbtn strong{display:block;font-family:var(--serif);font-size:24px;font-weight:400;color:var(--ink)}
+.tabbtn span{display:none;margin-top:6px;font-size:15px}
+.tabbtn[aria-selected="true"]{background:#fff;border-color:var(--line);box-shadow:0 8px 30px rgba(43,42,40,.06)}
+.tabbtn[aria-selected="true"] span{display:block}
+.panel{background:linear-gradient(160deg,#dfe8fb,#f7dcc9);border-radius:24px;padding:34px;min-height:420px;display:flex;flex-direction:column;justify-content:center}
+.window{background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(43,42,40,.12);padding:18px;font-size:14px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid #f0ede4}
+.row:last-child{border:0}
+.row .st{width:14px;height:14px;border-radius:50%;border:2px solid #b9b5a8;flex:none}
+.row .st.done{background:#2f9e6b;border-color:#2f9e6b}
+.row .st.prog{border-color:var(--blue);background:conic-gradient(var(--blue) 50%,#fff 0)}
+.row small{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+.wh{font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between}
+.wh small{font-weight:400;color:var(--muted)}
+.guest{display:inline-block;background:#fff4e8;color:#a05a1a;border-radius:999px;padding:1px 9px;font-size:11px;font-weight:600;margin-left:8px}
+
+/* claude */
+.claude{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.claude h2{text-align:left;margin:10px 0 0}
+.claude .eyebrow{text-align:left}
+.claude p.l{color:var(--muted);margin:18px 0 28px;font-size:18px;max-width:480px}
+.chat{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 20px 60px rgba(43,42,40,.08)}
+.msg{max-width:86%;padding:12px 16px;border-radius:16px;margin:10px 0;font-size:15px}
+.msg.me{background:var(--blue);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.msg.ai{background:#f3f1ea;border-bottom-left-radius:4px}
+.msg ul{margin:8px 0 0 18px}
+
+/* use cases */
+.uc{margin-top:48px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:12px}
+.uctabs{display:flex;gap:8px;justify-content:center;padding:8px}
+.uctabs button{border:0;background:transparent;border-radius:999px;padding:10px 20px;font:inherit;font-weight:500;color:var(--muted);cursor:pointer}
+.uctabs button[aria-selected="true"]{background:var(--blue-soft);color:var(--blue)}
+.ucbody{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:36px;align-items:center}
+.ucbody h3{font-size:32px}
+.ucbody ul{margin:18px 0 0 0;list-style:none}
+.ucbody li{padding:10px 0;border-bottom:1px dashed var(--line);color:var(--muted)}
+.ucbody li:before{content:"✓";color:var(--blue);margin-right:10px;font-weight:700}
+.ucbody .vis{background:linear-gradient(135deg,#dfe8fb,#f7dcc9);border-radius:18px;height:280px;display:flex;align-items:center;justify-content:center;padding:20px}
+
+/* pricing */
+.price{max-width:520px;margin:48px auto 0;background:#fff;border:1px solid var(--line);border-radius:24px;padding:36px;text-align:center;box-shadow:0 20px 60px rgba(43,42,40,.07)}
+.price .n{font-family:var(--serif);font-size:64px;line-height:1}
+.price .n small{font-size:18px;font-family:var(--sans);color:var(--muted)}
+.price ul{list-style:none;text-align:left;margin:24px 0;color:var(--muted)}
+.price li{padding:8px 0;border-bottom:1px dashed var(--line)}
+.price li:before{content:"✓";color:var(--blue);margin-right:10px;font-weight:700}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+
+/* trust + faq */
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
+.trust>div{background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px}
+.trust h3{font-size:22px}
+.trust p{color:var(--muted);margin-top:8px;font-size:15px}
+details{border-bottom:1px dashed var(--line);padding:20px 4px;max-width:760px;margin:0 auto}
+summary{cursor:pointer;font-family:var(--serif);font-size:22px;list-style:none;display:flex;justify-content:space-between}
+summary::after{content:"+";color:var(--blue)}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin-top:10px}
+.final{text-align:center;background:linear-gradient(180deg,var(--bg),#e7eefc 60%,#f8dcc8);border-radius:32px;padding:80px 24px;margin:0 24px}
+.final h2{max-width:680px}
+footer{padding:64px 0 40px;color:var(--muted);font-size:14px}
+.fcols{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:32px}
+.fcols b{display:block;color:var(--ink);margin-bottom:10px;font-weight:600}
+.fcols a{display:block;padding:3px 0}
+.fcols a:hover{color:var(--blue)}
+.legal{margin-top:40px;border-top:1px dashed var(--line);padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+@media (max-width:900px){
+  .links{display:none}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .stories,.how,.claude,.ucbody,.trust{grid-template-columns:1fr}
+  .fcols{grid-template-columns:1fr 1fr}
+  section{padding:64px 0}
+  .scene{margin-top:-120px;height:300px}
+  .cta .pill:not(.solid){display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#"><i></i>libertino</a>
+    <nav class="links" aria-label="Main">
+      <a href="#how">Product</a>
+      <a href="#teams">Solutions</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#trust">Open source</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="cta">
+      <a class="pill" href="#">Try for free</a>
+      <a class="pill solid" href="#">See a demo</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="wrap">
+    <h1>Project planning that Claude helps you run.</h1>
+    <p class="sub">Libertino brings your projects, docs and clients into one calm workspace, so your team and your AI assistant can plan the work, do it and stay on the same page.</p>
+    <a class="try" href="#">
+      <span class="dot" aria-hidden="true"></span>
+      <span><b>Start a project with Claude</b><span>Free to try, no card needed</span></span>
+    </a>
+    <a class="tour" href="#how">Or take a short tour →</a>
+  </div>
+  <div class="scene" aria-hidden="true">
+    <div class="sky"></div>
+    <svg viewBox="0 0 1440 240" preserveAspectRatio="none">
+      <path d="M0,150 C240,60 420,110 640,120 C860,130 1040,50 1440,110 L1440,240 L0,240Z" fill="#c9d7f4" opacity=".7"/>
+      <path d="M0,190 C260,120 520,170 760,160 C1000,150 1200,120 1440,170 L1440,240 L0,240Z" fill="#f1b78f" opacity=".85"/>
+      <path d="M0,220 C300,180 600,215 900,200 C1150,188 1300,196 1440,205 L1440,240 L0,240Z" fill="#e89a62"/>
+    </svg>
+  </div>
+</div>
+
+<section style="padding-top:40px">
+  <div class="wrap">
+    <p class="facts-title">What you get on day one</p>
+    <div class="grid">
+      <div><b>Unlimited seats</b><span>Add your whole team for one price</span></div>
+      <div><b>Free guests</b><span>Clients can comment and approve</span></div>
+      <div><b>Claude inside</b><span>Plan and update by chatting</span></div>
+      <div><b>Open source</b><span>Read the code, host it yourself</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Examples</p>
+    <h2>See how a small team could run a client project</h2>
+    <div class="stories">
+      <article class="story">
+        <div class="art" aria-hidden="true"><div style="width:100%">
+          <div class="chip"><em>Kickoff</em> Brand questionnaire sent</div>
+          <div class="chip"><em>Design</em> Homepage layouts ready for review</div>
+          <div class="chip"><em>Client</em> Approved by Maya <span class="guest">Guest</span></div>
+        </div></div>
+        <div class="t"><span class="tag">Example · Agencies</span><h3>A website launch in three weeks</h3><p>The client sees only what they need, approves work in one click, and doesn't take up a paid seat.</p></div>
+      </article>
+      <article class="story">
+        <div class="art" aria-hidden="true"><div style="width:100%">
+          <div class="chip"><em>Mon</em> Draft the content calendar</div>
+          <div class="chip"><em>Wed</em> Shoot product photos</div>
+          <div class="chip"><em>Fri</em> Schedule the launch posts</div>
+        </div></div>
+        <div class="t"><span class="tag">Example · Studios</span><h3>A launch plan that updates itself</h3><p>When a date slips, Claude suggests new dates and tells the people who are affected.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="background:#fff;border-block:1px solid var(--line)">
+  <div class="wrap">
+    <p class="eyebrow">How Libertino works</p>
+    <h2>One workspace for the plan, the people and the proof</h2>
+    <p class="lede">Everything lives together, so you stop hunting through chats and spreadsheets to find out where things stand.</p>
+    <div class="how">
+      <div class="tabs" role="tablist" aria-label="How Libertino works">
+        <button class="tabbtn" role="tab" aria-selected="true" data-p="plan"><strong>Plan</strong><span>Turn a goal into projects, tasks and dates. Write the brief in the same place, so the plan always has its context.</span></button>
+        <button class="tabbtn" role="tab" aria-selected="false" data-p="share"><strong>Share</strong><span>Invite clients as guests. They see their own projects, leave comments and approve work, and they never cost you a seat.</span></button>
+        <button class="tabbtn" role="tab" aria-selected="false" data-p="run"><strong>Run</strong><span>Keep work moving with clear owners, due dates and a simple board. Nothing here needs a training session.</span></button>
+        <button class="tabbtn" role="tab" aria-selected="false" data-p="improve"><strong>Stay on track</strong><span>Ask Claude what's late, what's blocked and what changed this week, and get an answer in plain words.</span></button>
+      </div>
+      <div class="panel" id="panel" role="tabpanel"></div>
+    </div>
+  </div>
+</section>
+
+<section id="claude">
+  <div class="wrap claude">
+    <div>
+      <p class="eyebrow">Meet Claude in Libertino</p>
+      <h2>Plan, update and check in by talking</h2>
+      <p class="l">Tell Claude what you want to finish and by when. It drafts the projects and tasks, and you stay in charge of every change, so the plan matches how your team really works.</p>
+      <a class="pill solid" href="#">Watch a demo</a>
+    </div>
+    <div class="chat" aria-label="Example conversation">
+      <div class="msg me">Plan a website launch for Northside Bakery. Go live on March 14.</div>
+      <div class="msg ai">Here's a draft you can edit:
+        <ul>
+          <li>Week 1: brand questionnaire and sitemap</li>
+          <li>Week 2: design review with the client</li>
+          <li>Week 3: build, test and launch checklist</li>
+        </ul>
+        Want me to invite Maya as a guest?</div>
+      <div class="msg me">Yes, and move design review to Tuesday.</div>
+      <div class="msg ai">Done. Maya can now see the project and approve designs.</div>
+    </div>
+  </div>
+</section>
+
+<section id="teams" style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow">Who it's for</p>
+    <h2>Made for teams who work with other people's projects</h2>
+    <div class="uc">
+      <div class="uctabs" role="tablist" aria-label="Teams">
+        <button role="tab" aria-selected="true" data-u="0">Agencies</button>
+        <button role="tab" aria-selected="false" data-u="1">Studios</button>
+        <button role="tab" aria-selected="false" data-u="2">Freelancers</button>
+      </div>
+      <div class="ucbody" id="ucbody"></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" style="background:#fff;border-block:1px solid var(--line)">
+  <div class="wrap">
+    <p class="eyebrow">Pricing</p>
+    <h2>One flat price, however big your team gets</h2>
+    <p class="lede">Per-seat pricing makes growing a team feel expensive. Here, you add people and clients freely, so the bill stays the same.</p>
+    <div class="price">
+      <div class="n">$29 <small>/ month</small></div>
+      <ul>
+        <li>Unlimited team members</li>
+        <li>Unlimited free guests for your clients</li>
+        <li>Claude planning and check-ins</li>
+        <li>Projects, docs and a simple board</li>
+      </ul>
+      <a class="pill solid" href="#">Start free</a>
+      <p class="note">Example price. Final plans will be announced at launch.</p>
+    </div>
+  </div>
+</section>
+
+<section id="trust">
+  <div class="wrap">
+    <p class="eyebrow">We value your trust</p>
+    <h2>Open code, and your work stays yours</h2>
+    <div class="trust">
+      <div><h3>Open source</h3><p>Libertino is built on Plane and published under the AGPL license, so anyone can read the code and check how it works.</p></div>
+      <div><h3>Self-host if you like</h3><p>Run it on your own server when you need full control, or let us host it so you have nothing to maintain.</p></div>
+      <div><h3>You decide what Claude sees</h3><p>Claude only works with the projects you connect, and you review its changes before they go live.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow">Questions</p>
+    <h2>Good things to know first</h2>
+    <div style="margin-top:36px">
+      <details open><summary>Do guests really cost nothing?</summary><p>Yes. Guests can view and comment on the projects you share with them. Only the people who plan and manage the work are on your team.</p></details>
+      <details><summary>Is Libertino a fork of Plane?</summary><p>Yes. We started from Plane's open-source code and are adding flat pricing, guest sharing and Claude. We're grateful to the Plane team for building such a solid base.</p></details>
+      <details><summary>Can I move my projects from another tool?</summary><p>Importing from common tools is on the way. If you tell us what you use, it helps us decide which to build first.</p></details>
+      <details><summary>Does Claude change things without asking?</summary><p>It suggests changes and you approve them, so you always know what's different.</p></details>
+    </div>
+  </div>
+</section>
+
+<div class="final">
+  <p class="eyebrow">Get started</p>
+  <h2>Try Libertino with your next project</h2>
+  <p class="lede">Set up a project in a few minutes and invite one client to see how it feels. If it helps, you can bring the rest of the team along.</p>
+  <p style="margin-top:28px"><a class="pill solid" href="#">Start free</a></p>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fcols">
+      <div><a class="logo" href="#"><i></i>libertino</a><p style="margin-top:12px;max-width:260px">Project planning for teams who work with clients.</p></div>
+      <div><b>Product</b><a href="#how">How it works</a><a href="#claude">Claude</a><a href="#pricing">Pricing</a></div>
+      <div><b>Solutions</b><a href="#teams">Agencies</a><a href="#teams">Studios</a><a href="#teams">Freelancers</a></div>
+      <div><b>Resources</b><a href="#faq">FAQ</a><a href="#trust">Open source</a></div>
+      <div><b>Company</b><a href="#">About</a><a href="#">Contact</a><a href="#">Privacy</a></div>
+    </div>
+    <div class="legal"><span>© 2026 Libertino</span><span>Built on open-source Plane (AGPL-3.0)</span></div>
+  </div>
+</footer>
+
+<script>
+const panels={
+  plan:`<div class="window"><div class="wh">Website launch <small>Due Mar 14</small></div>
+    <div class="row"><span class="st done"></span>Brand questionnaire<small>Done</small></div>
+    <div class="row"><span class="st prog"></span>Sitemap and wireframes<small>Mar 3</small></div>
+    <div class="row"><span class="st"></span>Homepage design<small>Mar 7</small></div>
+    <div class="row"><span class="st"></span>Build and test<small>Mar 12</small></div></div>`,
+  share:`<div class="window"><div class="wh">Client view <small>Northside Bakery</small></div>
+    <div class="row"><span class="st done"></span>Homepage design <span class="guest">Needs your approval</span></div>
+    <div class="row"><span class="st"></span>Menu page copy<small>Comment</small></div>
+    <div class="row"><span class="st"></span>Photos<small>Mar 9</small></div></div>`,
+  run:`<div class="window"><div class="wh">Board <small>This week</small></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;font-size:13px">
+      <div><b>To do</b><div class="chip">Menu page</div><div class="chip">Photos</div></div>
+      <div><b>In progress</b><div class="chip">Wireframes</div></div>
+      <div><b>Done</b><div class="chip">Questionnaire</div></div></div></div>`,
+  improve:`<div class="window"><div class="msg me" style="margin-top:0">What's running late?</div>
+    <div class="msg ai">One thing. Photos are due Friday and nobody has picked them up. Want me to ask Jo?</div></div>`
+};
+const panel=document.getElementById('panel');
+function setPanel(k){panel.innerHTML=panels[k]}
+setPanel('plan');
+document.querySelectorAll('.tabbtn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tabbtn').forEach(x=>x.setAttribute('aria-selected','false'));
+  b.setAttribute('aria-selected','true'); setPanel(b.dataset.p);
+}));
+const ucs=[
+ {h:'Keep every client project in one place',l:['Give each client their own guest view','Approve work without long email threads','See which projects are on track at a glance']},
+ {h:'Plan the creative work and share the proof',l:['Turn a brief into a schedule in minutes','Collect feedback on drafts in one thread','Reuse a plan from your last project']},
+ {h:'Look organized even when you work alone',l:['Share progress with clients without a long update','Let Claude chase down the small details','Pay one flat price as you grow']}
+];
+const ub=document.getElementById('ucbody');
+function setUc(i){const u=ucs[i];ub.innerHTML=`<div><h3>${u.h}</h3><ul>${u.l.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="vis" aria-hidden="true"><div class="window" style="width:100%">${panels.plan.replace('<div class="window">','').replace(/<\/div>$/,'')}</div></div>`}
+setUc(0);
+document.querySelectorAll('.uctabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.uctabs button').forEach(x=>x.setAttribute('aria-selected','false'));
+  b.setAttribute('aria-selected','true'); setUc(+b.dataset.u);
+}));
+</script>
+</body>
+</html>
