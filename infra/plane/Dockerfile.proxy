@@ -1,0 +1,6 @@
+# The front door for libertino.chat: Traefik on the server sends every request here.
+# It serves the marketing homepage (site/) to signed-out visitors at "/" and passes everything else to Plane.
+FROM caddy:2.10-alpine
+COPY infra/plane/Caddyfile /etc/caddy/Caddyfile
+COPY site/ /srv/site/
+EXPOSE 80

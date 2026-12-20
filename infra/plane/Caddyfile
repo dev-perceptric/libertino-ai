@@ -1,0 +1,66 @@
+# Libertino's proxy. Traefik terminates HTTPS and forwards plain HTTP here.
+{
+	admin off
+	auto_https off
+	servers {
+		trusted_proxies static private_ranges
+		client_ip_headers X-Forwarded-For X-Real-IP
+	}
+}
+
+:80 {
+	request_body {
+		max_size 10MB
+	}
+	encode zstd gzip
+
+	route {
+		# The homepage: "/" with no query string, for visitors without a Plane session.
+		# Signed-in people (session-id cookie) and auth redirects (they carry a query string) go to the app.
+		@home {
+			path /
+			not header_regexp Cookie (^|;\s*)session-id=
+			expression {http.request.uri.query} == ""
+		}
+		handle @home {
+			root * /srv/site
+			rewrite * /index.html
+			header Cache-Control "no-cache"
+			file_server
+		}
+		handle /welcome* {
+			root * /srv/site
+			uri strip_prefix /welcome
+			try_files {path} /index.html
+			header Cache-Control "no-cache"
+			file_server
+		}
+
+		redir /spaces /spaces/ permanent
+		redir /god-mode /god-mode/ permanent
+		handle /spaces/* {
+			reverse_proxy space:3000
+		}
+		handle /god-mode/* {
+			reverse_proxy admin:3000
+		}
+		handle /live/* {
+			reverse_proxy live:3000
+		}
+		handle /api/* {
+			reverse_proxy api:8000
+		}
+		handle /auth/* {
+			reverse_proxy api:8000
+		}
+		handle /static/* {
+			reverse_proxy api:8000
+		}
+		handle /uploads* {
+			reverse_proxy plane-minio:9000
+		}
+		handle {
+			reverse_proxy web:3000
+		}
+	}
+}
