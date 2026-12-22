@@ -272,7 +272,7 @@ export function LinesTable(props: Props) {
                 {renderHandle(setHandle)}
                 {canChange ? (
                   <TextCell
-                    label={t("budgets.line.name")}
+                    label={`${line.name}: ${t("budgets.line.name")}`}
                     cellId={`${line.id}:name`}
                     shown={line.name}
                     typed={line.name}

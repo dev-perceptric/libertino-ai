@@ -189,7 +189,7 @@ export function NewLine(props: Props) {
           />
         )}
       </div>
-      <p className="px-3 text-caption-md-regular text-tertiary">{t("budgets.line.add_hint")}</p>
+      <p className="px-3 text-caption-md-regular text-tertiary max-sm:hidden">{t("budgets.line.add_hint")}</p>
     </div>
   );
 }

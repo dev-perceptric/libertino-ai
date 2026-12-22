@@ -172,7 +172,7 @@ function CardTable(props: { workspaceSlug: string; card: TRateCard; onChanged: (
               <TableRow key={line.id}>
                 <TableCell pinned="none" padding="trigger">
                   <TextCell
-                    label={t("budgets.line.name")}
+                    label={`${line.name}: ${t("budgets.line.name")}`}
                     shown={line.name}
                     typed={line.name}
                     isStrong

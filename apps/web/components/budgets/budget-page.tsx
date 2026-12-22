@@ -72,6 +72,7 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
     budget.client_name,
     budget.project_name ?? t("budgets.list.no_project"),
     (budget.starts_on || budget.ends_on) && days.join(" – "),
+    budget.po_number && `${t("budgets.edit.po_number")}: ${budget.po_number}`,
     budget.owner_name,
   ];
 
@@ -118,14 +119,17 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
               {budget?.can_edit && (
                 <>
                   {isActive ? (
-                    <Button
-                      variant="secondary"
-                      size="md"
-                      stretch="auto"
-                      icon={<Icon icon={EditOutline} />}
-                      label={t("budgets.edit.action")}
-                      onClick={() => setOpen("edit")}
-                    />
+                    // On a phone it's in the menu
+                    <span className="max-sm:hidden">
+                      <Button
+                        variant="secondary"
+                        size="md"
+                        stretch="auto"
+                        icon={<Icon icon={EditOutline} />}
+                        label={t("budgets.edit.action")}
+                        onClick={() => setOpen("edit")}
+                      />
+                    </span>
                   ) : (
                     <Button
                       variant="secondary"
@@ -149,11 +153,20 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                     />
                     <MenuContent side="bottom" align="end">
                       {isActive && (
-                        <MenuItem
-                          icon={<Icon icon={TickOutline} />}
-                          label={t("budgets.finish.action")}
-                          onClick={() => setOpen("finish")}
-                        />
+                        <>
+                          <div className="sm:hidden">
+                            <MenuItem
+                              icon={<Icon icon={EditOutline} />}
+                              label={t("budgets.edit.action")}
+                              onClick={() => setOpen("edit")}
+                            />
+                          </div>
+                          <MenuItem
+                            icon={<Icon icon={TickOutline} />}
+                            label={t("budgets.finish.action")}
+                            onClick={() => setOpen("finish")}
+                          />
+                        </>
                       )}
                       <MenuItem
                         variant="danger"

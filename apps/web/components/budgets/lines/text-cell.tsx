@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 // plane imports
 import { cn } from "@plane/utils";
@@ -39,6 +39,15 @@ export function TextCell(props: Props) {
   const [isInvalid, setIsInvalid] = useState(false);
   // refs
   const isLeaving = useRef(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const isStarting = useRef(false);
+
+  // Before the next key, so a fast typist replaces the old number instead of adding to it
+  useLayoutEffect(() => {
+    if (!isStarting.current) return;
+    isStarting.current = false;
+    inputRef.current?.select();
+  });
 
   const save = async () => {
     if (isLeaving.current) return;
@@ -70,6 +79,7 @@ export function TextCell(props: Props) {
 
   return (
     <input
+      ref={inputRef}
       aria-label={label}
       aria-invalid={isInvalid}
       data-cell={cellId}
@@ -83,7 +93,11 @@ export function TextCell(props: Props) {
         setDraft((current) => current ?? typed);
         if (isNumber) {
           const input = e.currentTarget;
-          requestAnimationFrame(() => input.select());
+          isStarting.current = true;
+          // A click puts the cursor somewhere after this, so select once more unless someone typed already
+          requestAnimationFrame(() => {
+            if (input.value === typed && document.activeElement === input) input.select();
+          });
         }
       }}
       onChange={(e) => {

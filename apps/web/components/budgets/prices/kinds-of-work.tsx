@@ -92,9 +92,9 @@ export function KindsOfWork(props: { workspaceSlug: string; currency: string }) 
                 {data.kinds.map((kind) => (
                   <TableRow key={kind.id}>
                     <TableCell pinned="none" padding="trigger">
-                      <span className="flex items-center gap-2">
+                      <span className="flex min-w-40 items-center gap-2">
                         <TextCell
-                          label={t("budgets.line.name")}
+                          label={`${kind.name}: ${t("budgets.line.name")}`}
                           shown={kind.name}
                           typed={kind.name}
                           isStrong
