@@ -7,6 +7,7 @@
 import { useForm } from "react-hook-form";
 import { ThoughtsOutline } from "@makeplane/propel/icons";
 import { Button } from "@makeplane/propel/components/button";
+import { SUPPORT_EMAIL } from "@plane/constants";
 import type { IFormattedInstanceConfiguration, TInstanceAIConfigurationKeys } from "@plane/types";
 // components
 import type { TControllerInputFormField } from "@/components/common/controller-input";
@@ -136,7 +137,7 @@ export function InstanceAIForm(props: IInstanceAIForm) {
           <ThoughtsOutline className="size-4" />
           <div>
             If you have a preferred AI models vendor, please get in{" "}
-            <a className="font-medium underline" href="https://plane.so/contact">
+            <a className="font-medium underline" href={`mailto:${SUPPORT_EMAIL}`}>
               touch with us.
             </a>
           </div>

@@ -5,7 +5,7 @@
  */
 
 import { observer } from "mobx-react";
-import { WEB_BASE_URL } from "@plane/constants";
+import { REPOSITORY_URL, WEB_BASE_URL } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // plane internal packages
 import { Button } from "@makeplane/propel/components/button";
@@ -13,14 +13,7 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuFooter, MenuLinkItem, MenuTrigger } from "@makeplane/propel/components/menu";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
-import {
-  ArrowNarrowLeftOutline,
-  ChatOutline,
-  Github,
-  HelpOutline,
-  NewTabOutline,
-  PagesOutline,
-} from "@makeplane/propel/icons";
+import { ArrowNarrowLeftOutline, Github, HelpOutline, NewTabOutline } from "@makeplane/propel/icons";
 import { cn } from "@plane/utils";
 import { ensureTrailingSlash } from "@/app/compat/next/helper";
 // hooks
@@ -29,18 +22,8 @@ import { useInstance, useTheme } from "@/hooks/store";
 
 const helpOptions = [
   {
-    name: "Documentation",
-    href: "https://docs.plane.so/",
-    Icon: PagesOutline,
-  },
-  {
-    name: "Join our Forum",
-    href: "https://forum.plane.so",
-    Icon: ChatOutline,
-  },
-  {
     name: "Report a bug",
-    href: "https://github.com/makeplane/plane/issues/new/choose",
+    href: `${REPOSITORY_URL}/issues/new/choose`,
     Icon: Github,
   },
 ];

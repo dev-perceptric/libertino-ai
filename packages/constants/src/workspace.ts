@@ -75,6 +75,8 @@ export const RESTRICTED_URLS: string[] = [
   "licenses",
   "instances",
   "instance",
+  "terms",
+  "privacy",
 ];
 
 export const ROLE = {

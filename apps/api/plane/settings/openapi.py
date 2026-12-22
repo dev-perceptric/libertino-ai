@@ -13,20 +13,16 @@ SPECTACULAR_SETTINGS = {
     # Basic API Information
     # ========================================================================
     "TITLE": "The Libertino REST API",
-    "DESCRIPTION": (
-        "The Libertino REST API\n\n"
-        "Visit our quick start guide and full API documentation at "
-        "[developers.plane.so](https://developers.plane.so/api-reference/introduction)."
-    ),
+    "DESCRIPTION": ("The Libertino REST API"),
     "CONTACT": {
         "name": "Libertino",
-        "url": "https://plane.so",
-        "email": "support@plane.so",
+        "url": "https://libertino.chat",
+        "email": "hello@libertino.chat",
     },
     "VERSION": "0.0.1",
     "LICENSE": {
         "name": "GNU AGPLv3",
-        "url": "https://github.com/makeplane/plane/blob/preview/LICENSE.txt",
+        "url": "https://github.com/dev-perceptric/libertino-ai/blob/deploy/plane/LICENSE.txt",
     },
     # ========================================================================
     # Schema Generation Settings
