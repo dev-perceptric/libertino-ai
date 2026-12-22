@@ -1,0 +1,213 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+# Python imports
+import secrets
+
+# Django imports
+from django.conf import settings
+from django.db import models
+from django.db.models import Q
+
+# Module imports
+from .base import BaseModel
+from .project import ProjectBaseModel
+
+
+def get_contact_token():
+    return secrets.token_urlsafe(32)
+
+
+class PortalSettings(BaseModel):
+    """How the client portal of a workspace looks. The logo is the workspace logo."""
+
+    workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="portal_settings")
+    name = models.CharField(max_length=80, blank=True)
+    accent_color = models.CharField(max_length=7, blank=True)
+    welcome_message = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["workspace"],
+                condition=Q(deleted_at__isnull=True),
+                name="portal_settings_unique_workspace_when_deleted_at_null",
+            )
+        ]
+        verbose_name = "Portal Settings"
+        verbose_name_plural = "Portal Settings"
+        db_table = "portal_settings"
+        ordering = ("-created_at",)
+
+
+class ClientCompany(BaseModel):
+    workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="client_companies")
+    name = models.CharField(max_length=80)
+    # Where this company's requests go, unless the request type names a project
+    request_project = models.ForeignKey(
+        "db.Project", on_delete=models.SET_NULL, related_name="request_client_companies", null=True, blank=True
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["workspace", "name"],
+                condition=Q(deleted_at__isnull=True),
+                name="client_company_unique_name_when_deleted_at_null",
+            )
+        ]
+        verbose_name = "Client Company"
+        verbose_name_plural = "Client Companies"
+        db_table = "client_companies"
+        ordering = ("name",)
+
+    def __str__(self):
+        return self.name
+
+
+class ClientCompanyProject(ProjectBaseModel):
+    company = models.ForeignKey(ClientCompany, on_delete=models.CASCADE, related_name="company_projects")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["company", "project"],
+                condition=Q(deleted_at__isnull=True),
+                name="client_company_project_unique_when_deleted_at_null",
+            )
+        ]
+        verbose_name = "Client Company Project"
+        verbose_name_plural = "Client Company Projects"
+        db_table = "client_company_projects"
+        ordering = ("created_at",)
+
+
+class ClientContact(BaseModel):
+    """A person at a client company. Without a ``user`` the invitation is still open.
+
+    A contact is never a workspace or project member: that is what keeps every other
+    endpoint closed to clients.
+    """
+
+    company = models.ForeignKey(ClientCompany, on_delete=models.CASCADE, related_name="contacts")
+    name = models.CharField(max_length=255, blank=True)
+    email = models.CharField(max_length=255)
+    token = models.CharField(max_length=255, default=get_contact_token, unique=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="client_contacts", null=True, blank=True
+    )
+    joined_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["company", "email"],
+                condition=Q(deleted_at__isnull=True),
+                name="client_contact_unique_email_company_when_deleted_at_null",
+            )
+        ]
+        indexes = [models.Index(fields=["email"], name="client_contact_email_idx")]
+        verbose_name = "Client Contact"
+        verbose_name_plural = "Client Contacts"
+        db_table = "client_contacts"
+        ordering = ("created_at",)
+
+
+class RequestType(BaseModel):
+    """A kind of request clients can send, with the questions its form asks."""
+
+    workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="request_types")
+    name = models.CharField(max_length=80)
+    description = models.CharField(max_length=255, blank=True)
+    # Empty: the request goes to the client's own project
+    project = models.ForeignKey(
+        "db.Project", on_delete=models.CASCADE, related_name="request_types", null=True, blank=True
+    )
+    # [{id, label, type, required, options}]
+    questions = models.JSONField(default=list)
+
+    class Meta:
+        verbose_name = "Request Type"
+        verbose_name_plural = "Request Types"
+        db_table = "request_types"
+        ordering = ("created_at",)
+
+
+class ClientWorkItem(ProjectBaseModel):
+    """Links a work item to the client company it is for."""
+
+    issue = models.ForeignKey("db.Issue", on_delete=models.CASCADE, related_name="client_items")
+    company = models.ForeignKey(ClientCompany, on_delete=models.CASCADE, related_name="client_items")
+    is_shared = models.BooleanField(default=True)
+    # Set when a client sent the request, empty for work the team created
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, related_name="client_requests", null=True, blank=True
+    )
+    is_request = models.BooleanField(default=False)
+    request_type_name = models.CharField(max_length=80, blank=True)
+    # The questions as they were asked, with the answers: [{id, label, type, required, options, value}]
+    answers = models.JSONField(default=list)
+    # Ids of the files the client added
+    client_files = models.JSONField(default=list)
+    decline_reason = models.TextField(blank=True)
+    # The last progress the client was emailed about: accepted, done or closed
+    last_notified = models.CharField(max_length=20, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["issue"],
+                condition=Q(deleted_at__isnull=True),
+                name="client_work_item_unique_issue_when_deleted_at_null",
+            )
+        ]
+        verbose_name = "Client Work Item"
+        verbose_name_plural = "Client Work Items"
+        db_table = "client_work_items"
+        ordering = ("-created_at",)
+
+
+class ReviewDecision(models.TextChoices):
+    APPROVED = "approved"
+    CHANGES = "changes"
+
+
+class ReviewRound(ProjectBaseModel):
+    """One version of the work, sent to the client to approve."""
+
+    client_item = models.ForeignKey(ClientWorkItem, on_delete=models.CASCADE, related_name="rounds")
+    version = models.PositiveIntegerField(default=1)
+    note = models.TextField(blank=True)
+    # Ids of attachments of the work item
+    files = models.JSONField(default=list)
+    # [{title, url}]
+    links = models.JSONField(default=list)
+    sent_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, related_name="sent_review_rounds", null=True
+    )
+    # Empty until a client decides. Written once.
+    decision = models.CharField(max_length=20, choices=ReviewDecision.choices, blank=True)
+    comment = models.TextField(blank=True)
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, related_name="decided_review_rounds", null=True
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["client_item", "version"],
+                condition=Q(deleted_at__isnull=True),
+                name="review_round_unique_version_when_deleted_at_null",
+            ),
+            models.UniqueConstraint(
+                fields=["client_item"],
+                condition=Q(deleted_at__isnull=True, decision=""),
+                name="review_round_one_open_when_deleted_at_null",
+            ),
+        ]
+        verbose_name = "Review Round"
+        verbose_name_plural = "Review Rounds"
+        db_table = "review_rounds"
+        ordering = ("version",)

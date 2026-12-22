@@ -62,12 +62,22 @@ class WorkSpaceMemberViewSet(BaseViewSet):
             .select_related("member", "member__avatar_asset")
         )
 
+    def visible_members(self, workspace_member):
+        """Everyone for the team. A guest, usually a client, only sees the people in their own projects."""
+        if workspace_member.role > ROLE.GUEST.value:
+            return self.get_queryset()
+        own_projects = ProjectMember.objects.filter(
+            member=workspace_member.member_id, workspace=workspace_member.workspace_id, is_active=True
+        ).values("project_id")
+        project_people = ProjectMember.objects.filter(project_id__in=own_projects, is_active=True).values("member_id")
+        return self.get_queryset().filter(Q(member_id__in=project_people) | Q(pk=workspace_member.pk))
+
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def list(self, request, slug):
         workspace_member = WorkspaceMember.objects.get(member=request.user, workspace__slug=slug, is_active=True)
 
         # Get all active workspace members
-        workspace_members = self.get_queryset()
+        workspace_members = self.visible_members(workspace_member)
         if workspace_member.role > 5:
             serializer = WorkspaceMemberAdminSerializer(workspace_members, fields=NON_GUEST_FIELDS, many=True)
         else:
@@ -80,7 +90,7 @@ class WorkSpaceMemberViewSet(BaseViewSet):
 
         try:
             # Get the specific workspace member by pk
-            member = self.get_queryset().get(pk=pk)
+            member = self.visible_members(workspace_member).get(pk=pk)
         except WorkspaceMember.DoesNotExist:
             return Response(
                 {"error": "Workspace member not found"},

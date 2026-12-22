@@ -90,3 +90,14 @@ from .device import Device, DeviceSession
 from .sticky import Sticky
 
 from .description import Description, DescriptionVersion
+
+from .portal import (
+    ClientCompany,
+    ClientCompanyProject,
+    ClientContact,
+    ClientWorkItem,
+    PortalSettings,
+    RequestType,
+    ReviewDecision,
+    ReviewRound,
+)

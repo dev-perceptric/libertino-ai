@@ -58,6 +58,7 @@ RESTRICTED_WORKSPACE_SLUGS = [
     "real-time",
     "one",
     "pages",
+    "portal",
     "business",
     "pro",
     "settings",

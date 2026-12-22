@@ -6,6 +6,7 @@
 from rest_framework import serializers
 
 # Module import
+from plane.authentication.utils.redirection_path import get_portal_slug
 from plane.db.models import Account, FileAsset, Profile, User, Workspace, WorkspaceMemberInvite
 from plane.utils.url import contains_url
 
@@ -149,6 +150,7 @@ class UserMeSettingsSerializer(BaseSerializer):
                 "fallback_workspace_id": (fallback_workspace.id if fallback_workspace is not None else None),
                 "fallback_workspace_slug": (fallback_workspace.slug if fallback_workspace is not None else None),
                 "invites": workspace_invites,
+                "portal_slug": get_portal_slug(obj) if fallback_workspace is None else None,
             }
 
 

@@ -1,0 +1,540 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+"""The team's side of the client portal: clients, request types, portal look, sharing and reviews."""
+
+# Django imports
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from django.db import IntegrityError, transaction
+from django.db.models import Max
+from django.utils import timezone
+
+# Third party imports
+from rest_framework import serializers, status
+from rest_framework.response import Response
+
+# Module imports
+from plane.app.permissions import ROLE, allow_permission
+from plane.app.views.base import BaseAPIView
+from plane.app.views.portal.client import default_intake
+from plane.bgtasks.client_portal_task import client_invitation_email, client_review_email, progress_of
+from plane.db.models import (
+    ClientCompany,
+    ClientCompanyProject,
+    ClientContact,
+    ClientWorkItem,
+    FileAsset,
+    Issue,
+    IssueSubscriber,
+    PortalSettings,
+    Project,
+    ProjectMember,
+    RequestType,
+    ReviewRound,
+    Workspace,
+    WorkspaceMember,
+)
+from plane.db.models.portal import get_contact_token
+from plane.utils.client_portal import (
+    MAX_FILES,
+    PortalError,
+    clean_links,
+    clean_questions,
+    client_items,
+    client_status,
+    companies_for_project,
+    is_waiting,
+    person_name,
+    portal_settings_data,
+)
+
+TEAM = [ROLE.ADMIN, ROLE.MEMBER]
+
+
+def bad_request(message, **extra):
+    return Response({"error": message, **extra}, status=status.HTTP_400_BAD_REQUEST)
+
+
+def visible_project_ids(user, slug):
+    return set(
+        ProjectMember.objects.filter(member=user, workspace__slug=slug, is_active=True).values_list(
+            "project_id", flat=True
+        )
+    )
+
+
+def contact_data(contact, with_token=False):
+    return {
+        "id": str(contact.id),
+        "name": person_name(contact.user) if contact.user else contact.name,
+        "email": contact.email,
+        "avatar_url": contact.user.avatar_url if contact.user else None,
+        "joined_at": contact.joined_at,
+        "invited_at": contact.created_at,
+        # Lets an admin share the invitation by hand when email isn't set up
+        **({"token": contact.token} if with_token and contact.user_id is None else {}),
+    }
+
+
+def company_data(company, is_admin=False):
+    return {
+        "id": str(company.id),
+        "name": company.name,
+        "request_project_id": str(company.request_project_id) if company.request_project_id else None,
+        "project_ids": [str(row.project_id) for row in company.company_projects.all()],
+        "contacts": [contact_data(contact, with_token=is_admin) for contact in company.contacts.all()],
+        "created_at": company.created_at,
+    }
+
+
+class CompanySerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=80)
+    project_ids = serializers.ListField(child=serializers.UUIDField(), max_length=100)
+    request_project_id = serializers.UUIDField(required=False, allow_null=True)
+
+
+class RequestTypeSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=80)
+    description = serializers.CharField(max_length=255, allow_blank=True, required=False)
+    project_id = serializers.UUIDField(required=False, allow_null=True)
+    questions = serializers.JSONField(required=False)
+
+    def validate_questions(self, value):
+        try:
+            return clean_questions(value)
+        except PortalError as e:
+            raise serializers.ValidationError(str(e))
+
+
+class PortalSettingsSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=80, allow_blank=True, required=False)
+    accent_color = serializers.RegexField(r"^(#[0-9a-fA-F]{6})?$", allow_blank=True, required=False)
+    welcome_message = serializers.CharField(max_length=500, allow_blank=True, required=False)
+
+
+class ClientsBaseView(BaseAPIView):
+    def companies(self, slug):
+        return ClientCompany.objects.filter(workspace__slug=slug).prefetch_related("company_projects", "contacts__user")
+
+    def is_workspace_admin(self, slug):
+        return WorkspaceMember.objects.filter(
+            workspace__slug=slug, member=self.request.user, role=ROLE.ADMIN.value, is_active=True
+        ).exists()
+
+    def company_response(self, slug, company_id, status_code=status.HTTP_200_OK):
+        return Response(company_data(self.companies(slug).get(pk=company_id), is_admin=True), status=status_code)
+
+    def save_company(self, slug, company, data):
+        """Create or update a company and the projects its work lives in."""
+        workspace = Workspace.objects.get(slug=slug)
+        project_ids = data.get("project_ids")
+        with transaction.atomic():
+            company.workspace = workspace
+            company.name = data.get("name", company.name)
+            if project_ids is not None:
+                # An admin can only open projects they work in to a client
+                allowed = visible_project_ids(self.request.user, slug)
+                linked = set(company.company_projects.values_list("project_id", flat=True)) if company.pk else set()
+                projects = {
+                    project.id: project
+                    for project in Project.objects.filter(
+                        id__in=project_ids, workspace=workspace, archived_at__isnull=True
+                    )
+                    if project.id in allowed or project.id in linked
+                }
+                requested = data.get("request_project_id", company.request_project_id)
+                kept = [project_id for project_id in project_ids if project_id in projects]
+                company.request_project = projects.get(requested) or (projects[kept[0]] if kept else None)
+                company.save()
+                ClientCompanyProject.objects.filter(company=company).exclude(project_id__in=kept).delete()
+                for project_id in kept:
+                    if project_id not in linked:
+                        ClientCompanyProject.objects.create(company=company, project=projects[project_id])
+                # Requests arrive in Intake
+                if company.request_project:
+                    default_intake(company.request_project)
+            else:
+                company.save()
+        return company
+
+
+class ClientsEndpoint(ClientsBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def get(self, request, slug):
+        is_admin = self.is_workspace_admin(slug)
+        return Response([company_data(company, is_admin) for company in self.companies(slug)])
+
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def post(self, request, slug):
+        serializer = CompanySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            company = self.save_company(slug, ClientCompany(), serializer.validated_data)
+        except IntegrityError:
+            return bad_request("You already have a client with this name.", field="name")
+        return self.company_response(slug, company.id, status.HTTP_201_CREATED)
+
+
+class ClientEndpoint(ClientsBaseView):
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def patch(self, request, slug, company_id):
+        serializer = CompanySerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        company = ClientCompany.objects.get(pk=company_id, workspace__slug=slug)
+        try:
+            self.save_company(slug, company, serializer.validated_data)
+        except IntegrityError:
+            return bad_request("You already have a client with this name.", field="name")
+        return self.company_response(slug, company_id)
+
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def delete(self, request, slug, company_id):
+        """Close the client's access. The work items stay with the team."""
+        company = ClientCompany.objects.get(pk=company_id, workspace__slug=slug)
+        with transaction.atomic():
+            company.contacts.all().delete()
+            company.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ClientContactsEndpoint(ClientsBaseView):
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def post(self, request, slug, company_id):
+        company = ClientCompany.objects.get(pk=company_id, workspace__slug=slug)
+        email = str(request.data.get("email") or "").strip().lower()
+        name = str(request.data.get("name") or "").strip()[:255]
+        try:
+            validate_email(email)
+        except ValidationError:
+            return bad_request("Enter a valid email address.", field="email")
+        if len(email) > 255:
+            return bad_request("Enter a valid email address.", field="email")
+        if WorkspaceMember.objects.filter(workspace__slug=slug, member__email=email, is_active=True).exists():
+            return bad_request(
+                "This person is already in your workspace, so they'd see more than a client should. "
+                "Remove them from Members first.",
+                field="email",
+            )
+        try:
+            with transaction.atomic():
+                contact = ClientContact.objects.create(company=company, email=email, name=name)
+        except IntegrityError:
+            return bad_request("You already invited this person.", field="email")
+        client_invitation_email.delay(str(contact.id), str(request.user.id))
+        return self.company_response(slug, company_id, status.HTTP_201_CREATED)
+
+
+class ClientContactEndpoint(ClientsBaseView):
+    def get_contact(self, slug, company_id, contact_id):
+        return ClientContact.objects.get(pk=contact_id, company_id=company_id, company__workspace__slug=slug)
+
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def post(self, request, slug, company_id, contact_id):
+        """Send the invitation again, with a new link."""
+        contact = self.get_contact(slug, company_id, contact_id)
+        if contact.user_id:
+            return bad_request("This person already joined.")
+        contact.token = get_contact_token()
+        contact.save(update_fields=["token"])
+        client_invitation_email.delay(str(contact.id), str(request.user.id))
+        return self.company_response(slug, company_id)
+
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def delete(self, request, slug, company_id, contact_id):
+        self.get_contact(slug, company_id, contact_id).delete()
+        return self.company_response(slug, company_id)
+
+
+def team_item_data(item):
+    return {
+        "id": str(item.id),
+        "issue_id": str(item.issue_id),
+        "project_id": str(item.project_id),
+        "key": f"{item.issue.project.identifier}-{item.issue.sequence_id}",
+        "name": item.issue.name,
+        "status": client_status(item),
+        "company_id": str(item.company_id),
+        "company_name": item.company.name,
+        "is_request": item.is_request,
+        "created_at": item.created_at,
+    }
+
+
+class ClientItemsEndpoint(BaseAPIView):
+    """What a client sees, for the client's page. Only from projects the caller works in."""
+
+    @allow_permission(TEAM, level="WORKSPACE")
+    def get(self, request, slug, company_id):
+        items = client_items().filter(
+            workspace__slug=slug,
+            company_id=company_id,
+            is_shared=True,
+            project_id__in=visible_project_ids(request.user, slug),
+        )
+        return Response([team_item_data(item) for item in items])
+
+
+class ProjectClientItemsEndpoint(BaseAPIView):
+    """The client behind each work item of a project, for Intake."""
+
+    @allow_permission(TEAM)
+    def get(self, request, slug, project_id):
+        items = client_items().filter(workspace__slug=slug, project_id=project_id, is_shared=True)
+        return Response([team_item_data(item) for item in items])
+
+
+def request_type_data(request_type):
+    return {
+        "id": str(request_type.id),
+        "name": request_type.name,
+        "description": request_type.description,
+        "project_id": str(request_type.project_id) if request_type.project_id else None,
+        "questions": request_type.questions,
+    }
+
+
+class RequestTypesEndpoint(BaseAPIView):
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def get(self, request, slug):
+        return Response([request_type_data(row) for row in RequestType.objects.filter(workspace__slug=slug)])
+
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def post(self, request, slug):
+        return save_request_type(request, slug, RequestType(workspace=Workspace.objects.get(slug=slug)))
+
+
+class RequestTypeEndpoint(BaseAPIView):
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def patch(self, request, slug, type_id):
+        return save_request_type(request, slug, RequestType.objects.get(pk=type_id, workspace__slug=slug))
+
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def delete(self, request, slug, type_id):
+        # Requests keep a copy of their questions, so old ones still read well
+        RequestType.objects.get(pk=type_id, workspace__slug=slug).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def save_request_type(request, slug, request_type):
+    is_new = request_type._state.adding
+    serializer = RequestTypeSerializer(data=request.data, partial=not is_new)
+    if not serializer.is_valid():
+        field, errors = next(iter(serializer.errors.items()))
+        return bad_request(str(errors[0]), field=field)
+    data = serializer.validated_data
+    project_id = data.get("project_id")
+    if project_id and project_id not in visible_project_ids(request.user, slug):
+        return bad_request("Pick a project you work in.", field="project_id")
+    for key, value in data.items():
+        setattr(request_type, key, value)
+    request_type.save()
+    if project_id:
+        default_intake(Project.objects.get(pk=project_id))
+    return Response(request_type_data(request_type), status=status.HTTP_201_CREATED if is_new else status.HTTP_200_OK)
+
+
+class PortalSettingsEndpoint(BaseAPIView):
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def get(self, request, slug):
+        return Response(portal_settings_data(Workspace.objects.get(slug=slug)))
+
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def patch(self, request, slug):
+        serializer = PortalSettingsSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        workspace = Workspace.objects.get(slug=slug)
+        PortalSettings.objects.update_or_create(workspace=workspace, defaults=serializer.validated_data)
+        return Response(portal_settings_data(workspace))
+
+
+class WorkItemClientEndpoint(BaseAPIView):
+    """The "Client" section of a work item."""
+
+    def get_item(self, slug, project_id, issue_id):
+        return client_items().filter(issue_id=issue_id, project_id=project_id, workspace__slug=slug).first()
+
+    def respond(self, slug, project_id, issue_id, status_code=status.HTTP_200_OK):
+        item = self.get_item(slug, project_id, issue_id)
+        companies = companies_for_project(project_id)
+        data = {
+            "companies": [{"id": str(company.id), "name": company.name} for company in companies],
+            "is_shared": False,
+            "item": None,
+        }
+        if item is None:
+            return Response(data, status=status_code)
+        data["is_shared"] = item.is_shared
+        data["item"] = {
+            **team_item_data(item),
+            "request_type": item.request_type_name,
+            "requested_by": person_name(item.requested_by),
+            "answers": [
+                {**answer, "value": self.files_data(answer["value"]) if answer["type"] == "file" else answer["value"]}
+                for answer in item.answers
+            ],
+            "decline_reason": item.decline_reason,
+            "is_waiting": is_waiting(item),
+            "rounds": [
+                {
+                    "id": str(review.id),
+                    "version": review.version,
+                    "note": review.note,
+                    "files": self.files_data(review.files),
+                    "links": review.links,
+                    "sent_by": person_name(review.sent_by),
+                    "sent_at": review.created_at,
+                    "decision": review.decision,
+                    "comment": review.comment,
+                    "decided_by": person_name(review.decided_by),
+                    "decided_at": review.decided_at,
+                }
+                for review in item.rounds.all()
+            ],
+        }
+        return Response(data, status=status_code)
+
+    @staticmethod
+    def subscribe(issue, user):
+        """Whoever shares the work or sends a version hears what the client says about it."""
+        IssueSubscriber.objects.get_or_create(issue=issue, project_id=issue.project_id, subscriber=user)
+
+    @staticmethod
+    def files_data(asset_ids):
+        assets = {
+            str(asset.id): asset
+            for asset in FileAsset.objects.filter(
+                id__in=asset_ids or [], is_uploaded=True, is_deleted=False
+            ).select_related("workspace")
+        }
+        return [
+            {
+                "id": asset_id,
+                "name": assets[asset_id].attributes.get("name"),
+                "size": assets[asset_id].size,
+                "url": assets[asset_id].asset_url,
+            }
+            for asset_id in asset_ids or []
+            if asset_id in assets
+        ]
+
+    @allow_permission(TEAM)
+    def get(self, request, slug, project_id, issue_id):
+        Issue.objects.get(pk=issue_id, project_id=project_id, workspace__slug=slug)
+        return self.respond(slug, project_id, issue_id)
+
+    @allow_permission(TEAM)
+    def patch(self, request, slug, project_id, issue_id):
+        """Share the work item with a client, or stop sharing it. Save why a request was declined."""
+        issue = Issue.objects.get(pk=issue_id, project_id=project_id, workspace__slug=slug)
+        item = self.get_item(slug, project_id, issue_id)
+        if "decline_reason" in request.data:
+            if item is None:
+                return bad_request("This work item isn't shared with a client.")
+            item.decline_reason = str(request.data["decline_reason"] or "").strip()[:2000]
+            item.save(update_fields=["decline_reason"])
+            return self.respond(slug, project_id, issue_id)
+
+        is_shared = bool(request.data.get("is_shared"))
+        if item and item.is_request and not is_shared:
+            return bad_request("The client sent this request, so they always see it.")
+        if not is_shared:
+            if item:
+                ReviewRound.objects.filter(client_item_id=item.id, decision="").delete()
+                ClientWorkItem.objects.filter(pk=item.pk).update(is_shared=False)
+            return self.respond(slug, project_id, issue_id)
+
+        companies = {str(company.id): company for company in companies_for_project(project_id)}
+        company = companies.get(str(request.data.get("company_id")))
+        if company is None and item and str(item.company_id) in companies:
+            company = item.company
+        if company is None and len(companies) == 1:
+            company = next(iter(companies.values()))
+        if company is None:
+            return bad_request("Pick the client to share this with.")
+        if item is None:
+            if issue.is_draft or issue.archived_at:
+                return bad_request("Drafts and archived work items can't be shared.")
+            try:
+                with transaction.atomic():
+                    ClientWorkItem.objects.create(project_id=project_id, issue=issue, company=company)
+            except IntegrityError:
+                # Someone else shared it a moment ago
+                return self.respond(slug, project_id, issue_id)
+        elif item.company_id != company.id and item.rounds.all():
+            return bad_request("This client already reviewed the work, so it can't move to another client.")
+        else:
+            ClientWorkItem.objects.filter(pk=item.pk).update(is_shared=True, company=company)
+        self.subscribe(issue, request.user)
+        # Only what happens from now on is news to the client
+        item = self.get_item(slug, project_id, issue_id)
+        ClientWorkItem.objects.filter(pk=item.pk).update(last_notified=progress_of(item))
+        return self.respond(slug, project_id, issue_id)
+
+
+class WorkItemReviewsEndpoint(WorkItemClientEndpoint):
+    http_method_names = ["post", "options"]
+
+    @allow_permission(TEAM)
+    def post(self, request, slug, project_id, issue_id):
+        """Send a version of the work to the client."""
+        item = self.get_item(slug, project_id, issue_id)
+        if item is None or not item.is_shared:
+            return bad_request("Share this work item with a client first.")
+        if is_waiting(item):
+            return bad_request("Accept this request first, then send your work for review.")
+        note = str(request.data.get("note") or "").strip()
+        if len(note) > 10000:
+            return bad_request("This note is too long.", field="note")
+        file_ids = request.data.get("file_ids") or []
+        if not isinstance(file_ids, list) or len(file_ids) > MAX_FILES:
+            return bad_request(f"Add up to {MAX_FILES} files.")
+        files = {
+            str(asset_id)
+            for asset_id in FileAsset.objects.filter(
+                id__in=file_ids,
+                issue_id=issue_id,
+                is_uploaded=True,
+                is_deleted=False,
+                entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT,
+            ).values_list("id", flat=True)
+        }
+        try:
+            links = clean_links(request.data.get("links") or [])
+        except PortalError as e:
+            return Response(e.payload, status=status.HTTP_400_BAD_REQUEST)
+        if not (files or links or note):
+            return bad_request("Add a file, a link or a note, so your client knows what to look at.")
+        try:
+            with transaction.atomic():
+                last = ReviewRound.objects.filter(client_item_id=item.id).aggregate(last=Max("version"))["last"]
+                review = ReviewRound.objects.create(
+                    project_id=project_id,
+                    client_item_id=item.id,
+                    version=(last or 0) + 1,
+                    note=note,
+                    files=[value for value in dict.fromkeys(map(str, file_ids)) if value in files],
+                    links=links,
+                    sent_by=request.user,
+                )
+        except IntegrityError:
+            return bad_request("A version is already waiting for your client's answer.")
+        self.subscribe(item.issue, request.user)
+        client_review_email.delay(str(review.id))
+        return self.respond(slug, project_id, issue_id, status.HTTP_201_CREATED)
+
+
+class WorkItemReviewEndpoint(WorkItemClientEndpoint):
+    http_method_names = ["delete", "options"]
+
+    @allow_permission(TEAM)
+    def delete(self, request, slug, project_id, issue_id, round_id):
+        """Take back a version the client hasn't answered yet."""
+        item = self.get_item(slug, project_id, issue_id)
+        taken_back = ReviewRound.objects.filter(
+            pk=round_id, client_item_id=item.id if item else None, decision=""
+        ).update(deleted_at=timezone.now())
+        if not taken_back:
+            return bad_request("Your client already answered this version.")
+        return self.respond(slug, project_id, issue_id)

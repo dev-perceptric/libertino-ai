@@ -1,0 +1,75 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+from django.urls import path
+
+from plane.app.views.portal.client import (
+    PortalCommentEndpoint,
+    PortalEndpoint,
+    PortalFileEndpoint,
+    PortalFilesEndpoint,
+    PortalItemEndpoint,
+    PortalItemsEndpoint,
+    PortalJoinEndpoint,
+    PortalListEndpoint,
+    PortalReviewEndpoint,
+)
+from plane.app.views.portal.team import (
+    ClientContactEndpoint,
+    ClientContactsEndpoint,
+    ClientEndpoint,
+    ClientItemsEndpoint,
+    ClientsEndpoint,
+    PortalSettingsEndpoint,
+    ProjectClientItemsEndpoint,
+    RequestTypeEndpoint,
+    RequestTypesEndpoint,
+    WorkItemClientEndpoint,
+    WorkItemReviewEndpoint,
+    WorkItemReviewsEndpoint,
+)
+
+WORK_ITEM = "workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:issue_id>/client/"
+
+urlpatterns = [
+    # For clients
+    path("portal/", PortalListEndpoint.as_view(), name="portals"),
+    path("portal/<str:slug>/", PortalEndpoint.as_view(), name="portal"),
+    path("portal/<str:slug>/join/", PortalJoinEndpoint.as_view(), name="portal-join"),
+    path("portal/<str:slug>/items/", PortalItemsEndpoint.as_view(), name="portal-items"),
+    path("portal/<str:slug>/items/<uuid:item_id>/", PortalItemEndpoint.as_view(), name="portal-item"),
+    path("portal/<str:slug>/items/<uuid:item_id>/comments/", PortalCommentEndpoint.as_view(), name="portal-comments"),
+    path(
+        "portal/<str:slug>/items/<uuid:item_id>/reviews/<uuid:round_id>/",
+        PortalReviewEndpoint.as_view(),
+        name="portal-review",
+    ),
+    path("portal/<str:slug>/files/", PortalFilesEndpoint.as_view(), name="portal-files"),
+    path("portal/<str:slug>/files/<uuid:asset_id>/", PortalFileEndpoint.as_view(), name="portal-file"),
+    # For the team
+    path("workspaces/<str:slug>/clients/", ClientsEndpoint.as_view(), name="clients"),
+    path("workspaces/<str:slug>/clients/<uuid:company_id>/", ClientEndpoint.as_view(), name="client"),
+    path("workspaces/<str:slug>/clients/<uuid:company_id>/items/", ClientItemsEndpoint.as_view(), name="client-items"),
+    path(
+        "workspaces/<str:slug>/clients/<uuid:company_id>/contacts/",
+        ClientContactsEndpoint.as_view(),
+        name="client-contacts",
+    ),
+    path(
+        "workspaces/<str:slug>/clients/<uuid:company_id>/contacts/<uuid:contact_id>/",
+        ClientContactEndpoint.as_view(),
+        name="client-contact",
+    ),
+    path("workspaces/<str:slug>/request-types/", RequestTypesEndpoint.as_view(), name="request-types"),
+    path("workspaces/<str:slug>/request-types/<uuid:type_id>/", RequestTypeEndpoint.as_view(), name="request-type"),
+    path("workspaces/<str:slug>/portal-settings/", PortalSettingsEndpoint.as_view(), name="portal-settings"),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/client-items/",
+        ProjectClientItemsEndpoint.as_view(),
+        name="project-client-items",
+    ),
+    path(WORK_ITEM, WorkItemClientEndpoint.as_view(), name="work-item-client"),
+    path(f"{WORK_ITEM}reviews/", WorkItemReviewsEndpoint.as_view(), name="work-item-reviews"),
+    path(f"{WORK_ITEM}reviews/<uuid:round_id>/", WorkItemReviewEndpoint.as_view(), name="work-item-review"),
+]

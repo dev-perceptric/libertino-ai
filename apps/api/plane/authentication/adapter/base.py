@@ -20,7 +20,7 @@ from django.utils import timezone
 from plane.bgtasks.user_activation_email_task import user_activation_email
 
 # Module imports
-from plane.db.models import FileAsset, Profile, User, WorkspaceMemberInvite
+from plane.db.models import ClientContact, FileAsset, Profile, User, WorkspaceMemberInvite
 from plane.license.models import InstanceAdmin
 from plane.license.utils.instance_value import get_configuration_value
 from plane.settings.storage import S3Storage
@@ -103,9 +103,9 @@ class Adapter:
         """Check if sign up is enabled or not and raise exception if not enabled"""
 
         # Get configuration value
-        (ENABLE_SIGNUP,) = get_configuration_value([
-            {"key": "ENABLE_SIGNUP", "default": os.environ.get("ENABLE_SIGNUP", "1")}
-        ])
+        (ENABLE_SIGNUP,) = get_configuration_value(
+            [{"key": "ENABLE_SIGNUP", "default": os.environ.get("ENABLE_SIGNUP", "1")}]
+        )
 
         # With sign up disabled only an invitee can sign up, and only by proving the address is theirs
         if ENABLE_SIGNUP == "0" and not self.__is_proven_invitee(email):
@@ -126,11 +126,12 @@ class Adapter:
         invite link's token, which reaches the form as next_path.
         """
         invites = WorkspaceMemberInvite.objects.filter(email=email)
+        client_invites = ClientContact.objects.filter(email=email, user__isnull=True, company__deleted_at__isnull=True)
         if self.user_data.get("user", {}).get("is_password_autoset"):
-            return invites.exists()
+            return invites.exists() or client_invites.exists()
         next_path = self.request.POST.get("next_path") or ""
         token = parse_qs(urlparse(next_path).query).get("token", [""])[0]
-        return bool(token) and invites.filter(token=token).exists()
+        return bool(token) and (invites.filter(token=token).exists() or client_invites.filter(token=token).exists())
 
     def get_avatar_download_headers(self):
         return {}

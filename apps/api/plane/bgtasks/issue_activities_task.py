@@ -17,7 +17,9 @@ from django.utils import timezone
 # Module imports
 from plane.app.serializers import IssueActivitySerializer
 from plane.bgtasks.notification_task import notifications
+from plane.bgtasks.client_portal_task import client_work_item_changed
 from plane.db.models import (
+    ClientWorkItem,
     CommentReaction,
     Cycle,
     Issue,
@@ -1646,6 +1648,9 @@ def issue_activity(
                 requested_data=requested_data,
                 current_instance=current_instance,
             )
+
+        if issue_id is not None and ClientWorkItem.objects.filter(issue_id=issue_id, is_shared=True).exists():
+            client_work_item_changed.delay(type, str(issue_id), str(actor_id), requested_data, current_instance)
 
         return
     except Exception as e:
