@@ -114,7 +114,12 @@ header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdro
 .money .fg{width:220px;margin:0 0 -10px auto;--hairline-plate:var(--canvas)}
 
 /* teams */
-.teams{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.teams{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.shots .ph{aspect-ratio:4/5}
+.shots .ph[src*="design-hands"]{object-position:74% 50%}
+.shots figcaption{margin-top:12px;color:var(--muted);font-size:15px}
+.shots b{display:block;color:var(--ink);font-size:18px}
 .team{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
 .team .ph{aspect-ratio:8/5;border-radius:0}
 .team div{padding:20px}
@@ -168,6 +173,7 @@ footer{padding:56px 0 36px;font-size:14px;color:var(--muted)}
   .pics{display:flex;justify-content:center;gap:14px;margin-top:36px;padding:0 16px}
 }
 @media(max-width:900px){
+  .shots{grid-template-columns:1fr 1fr}
   .duo{grid-template-columns:1fr}
   .steps{grid-template-columns:1fr}
   .links{display:none}
