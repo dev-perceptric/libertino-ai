@@ -1,0 +1,229 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import { useState } from "react";
+import { observer } from "mobx-react";
+import Link from "next/link";
+import { useSWRConfig } from "swr";
+// plane imports
+import type { TWizardStep } from "@plane/blocks/wizard";
+import { useWizardRun, Wizard, WizardChoices, WizardInput } from "@plane/blocks/wizard";
+import { useTranslation } from "@plane/i18n";
+import type { TBudgetDetail, TBudgetLinePayload } from "@plane/types";
+// hooks
+import { useProject } from "@/hooks/store/use-project";
+import { useWorkspace } from "@/hooks/store/use-workspace";
+import { useAppRouter } from "@/hooks/use-app-router";
+import { useBudgetReader } from "@/hooks/use-budgets";
+import { useClients } from "@/hooks/use-clients";
+// services
+import { BudgetService } from "@/services/budget.service";
+// local imports
+import { useNumbers } from "./helper";
+
+const budgetService = new BudgetService();
+
+const NO_PROJECT = "none";
+
+type TStart = "fixed" | "open";
+
+type Props = { workspaceSlug: string; isOpen: boolean; onClose: () => void };
+
+const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onRestart: () => void }) {
+  const { workspaceSlug, isOpen, onClose, onRestart } = props;
+  // states
+  const [clientId, setClientId] = useState<string | undefined>();
+  const [projectId, setProjectId] = useState<string | undefined>();
+  const [start, setStart] = useState<TStart | undefined>();
+  const [price, setPrice] = useState("");
+  const [hours, setHours] = useState("");
+  const [rate, setRate] = useState<string | undefined>();
+  const [budget, setBudget] = useState<TBudgetDetail | undefined>();
+  // router
+  const router = useAppRouter();
+  // store hooks
+  const { getProjectById } = useProject();
+  const { currentWorkspace } = useWorkspace();
+  // hooks
+  const { data: clients } = useClients(workspaceSlug);
+  const reader = useBudgetReader();
+  const { mutate } = useSWRConfig();
+  const { read, edit } = useNumbers();
+  const { t } = useTranslation();
+  // derived values
+  const client = clients?.find(({ id }) => id === clientId);
+  const projects = (client?.project_ids ?? []).flatMap((id) => getProjectById(id) ?? []);
+  const currency = client?.currency ?? currentWorkspace?.currency ?? "USD";
+  // Starts with what this client usually pays
+  const hourlyRate = rate ?? edit(client?.hourly_rate ? String(client.hourly_rate) : "");
+
+  const steps: TWizardStep[] = [
+    {
+      id: "client_id",
+      title: t("budgets.wizard.client_question"),
+      description: clients?.length ? t("budgets.wizard.client_description") : undefined,
+      shortcut: "mod-enter",
+      validate: () => (client ? undefined : t("budgets.wizard.no_clients")),
+      isBusy: !clients,
+      content: clients?.length ? (
+        <WizardChoices
+          options={clients.map(({ id, name }) => ({ value: id, label: name }))}
+          value={clientId}
+          onChange={(id) => {
+            setClientId(id);
+            setProjectId(undefined);
+            setRate(undefined);
+          }}
+        />
+      ) : (
+        <Link
+          href={`/${workspaceSlug}/clients/`}
+          className="text-body-md-medium text-accent-primary hover:underline"
+          onClick={onClose}
+        >
+          {t("budgets.wizard.go_to_clients")}
+        </Link>
+      ),
+    },
+    {
+      id: "project_id",
+      title: t("budgets.wizard.project_question"),
+      description: t("budgets.wizard.project_description"),
+      shortcut: "mod-enter",
+      content: (
+        <WizardChoices
+          options={[
+            ...projects.map(({ id, name }) => ({ value: id, label: name })),
+            {
+              value: NO_PROJECT,
+              label: t("budgets.wizard.no_project"),
+              description: t("budgets.wizard.no_project_description"),
+            },
+          ]}
+          value={projectId ?? projects[0]?.id ?? NO_PROJECT}
+          onChange={setProjectId}
+        />
+      ),
+    },
+    {
+      id: "start",
+      title: t("budgets.wizard.start_question"),
+      description: t("budgets.wizard.start_description"),
+      shortcut: "mod-enter",
+      content: (
+        <WizardChoices
+          options={(["fixed", "open"] as const).map((value) => ({
+            value,
+            label: t(`budgets.wizard.${value}`),
+            description: t(`budgets.wizard.${value}_description`),
+          }))}
+          value={start ?? "fixed"}
+          onChange={(value) => setStart(value as TStart)}
+        />
+      ),
+    },
+    ...(start === "open"
+      ? [
+          {
+            id: "rate",
+            title: t("budgets.wizard.rate_question"),
+            description: t("budgets.wizard.rate_description", { currency }),
+            shortcut: "enter" as const,
+            validate: () => (Number(read(hourlyRate)) > 0 ? undefined : t("budgets.wizard.rate_required")),
+            content: (
+              <WizardInput name="rate" inputMode="decimal" placeholder="90" value={hourlyRate} onChange={setRate} />
+            ),
+          },
+        ]
+      : [
+          {
+            id: "price",
+            title: t("budgets.wizard.price_question"),
+            description: t("budgets.wizard.price_description", { currency }),
+            shortcut: "enter" as const,
+            validate: () => (Number(read(price)) > 0 ? undefined : t("budgets.wizard.price_required")),
+            content: (
+              <WizardInput name="price" inputMode="decimal" placeholder="5000" value={price} onChange={setPrice} />
+            ),
+          },
+          {
+            id: "hours",
+            title: t("budgets.wizard.hours_question"),
+            description: t("budgets.wizard.hours_description"),
+            shortcut: "enter" as const,
+            canSkip: !hours.trim(),
+            validate: () =>
+              !hours.trim() || Number(read(hours)) > 0 ? undefined : t("budgets.wizard.hours_required"),
+            content: (
+              <WizardInput name="hours" inputMode="decimal" placeholder="40" value={hours} onChange={setHours} />
+            ),
+          },
+        ]),
+  ];
+
+  const handleSubmit = async () => {
+    if (!client) return { message: t("budgets.wizard.no_clients"), stepId: "client_id" };
+    const pickedId = projectId ?? projects[0]?.id ?? NO_PROJECT;
+    const project = projects.find(({ id }) => id === pickedId);
+    const name = (project?.name ?? client.name).slice(0, 120);
+    const plannedHours = read(hours);
+    const line: TBudgetLinePayload =
+      start === "open"
+        ? { name, billing: "hours", unit: "hour", quantity: null, price: read(hourlyRate) }
+        : {
+            name,
+            billing: "fixed",
+            unit: "piece",
+            quantity: "1",
+            price: read(price),
+            planned_minutes: plannedHours ? Math.round(Number(plannedHours) * 60) : null,
+          };
+    try {
+      const data = { name, client_id: client.id, project_id: project?.id ?? null, lines: [line] };
+      setBudget(await budgetService.createBudget(workspaceSlug, data, reader));
+      void mutate((key) => typeof key === "string" && key.startsWith("TIME_TRACKING"));
+      return undefined;
+    } catch (error) {
+      const { error: message, field } = (error ?? {}) as { error?: string; field?: string };
+      return {
+        message: message ?? t("client_portal.common.try_again"),
+        stepId: field === "price" && start === "open" ? "rate" : field,
+      };
+    }
+  };
+
+  return (
+    <Wizard
+      isOpen={isOpen}
+      title={t("budgets.new")}
+      steps={steps}
+      submitLabel={t("budgets.wizard.create")}
+      onSubmit={handleSubmit}
+      onClose={onClose}
+      onClosed={onRestart}
+      hasChanges={Boolean(clientId || price || hours)}
+      done={{
+        title: t("budgets.wizard.done_title"),
+        description: budget?.project_id ? t("budgets.wizard.done_description") : undefined,
+        primaryAction: {
+          label: t("budgets.wizard.open_budget"),
+          onClick: () => {
+            onClose();
+            if (budget) router.push(`/${workspaceSlug}/budgets/${budget.id}/`);
+          },
+        },
+        secondaryAction: { label: t("budgets.wizard.another"), onClick: onRestart },
+      }}
+    />
+  );
+});
+
+/** Asks who a budget is for and what was agreed. It's ready after one or two numbers. */
+export function NewBudgetWizard(props: Props) {
+  const { run, restart } = useWizardRun();
+
+  return <NewBudgetSteps key={run} {...props} onRestart={restart} />;
+}
