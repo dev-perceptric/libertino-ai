@@ -1,0 +1,70 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+# Python imports
+from datetime import timedelta
+
+# Django imports
+from django.conf import settings
+from django.db import models
+from django.db.models import Q
+from django.utils import timezone
+
+# Module imports
+from .project import ProjectBaseModel
+
+
+class TimeEntry(ProjectBaseModel):
+    """Time someone spent on a work item.
+
+    The hours outlive the work item, because a client may still have to pay for them.
+    ``work_item`` keeps its key and name for that case.
+    """
+
+    issue = models.ForeignKey("db.Issue", on_delete=models.SET_NULL, related_name="time_entries", null=True, blank=True)
+    work_item = models.CharField(max_length=300)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="time_entries")
+    date = models.DateField()
+    minutes = models.PositiveIntegerField()
+    note = models.CharField(max_length=500, blank=True)
+    # Only counts while the work is for a client
+    is_billable = models.BooleanField(default=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["workspace", "date"], name="time_entry_workspace_date_idx"),
+        ]
+        verbose_name = "Time Entry"
+        verbose_name_plural = "Time Entries"
+        db_table = "time_entries"
+        ordering = ("-date", "-created_at")
+
+
+class Timer(ProjectBaseModel):
+    """The one running or paused timer of a person in a workspace. Saving it makes a ``TimeEntry``."""
+
+    issue = models.ForeignKey("db.Issue", on_delete=models.CASCADE, related_name="timers")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="timers")
+    # Time from before the last pause
+    seconds = models.PositiveIntegerField(default=0)
+    # Empty while paused
+    running_since = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["workspace", "user"],
+                condition=Q(deleted_at__isnull=True),
+                name="timer_unique_user_workspace_when_deleted_at_null",
+            )
+        ]
+        verbose_name = "Timer"
+        verbose_name_plural = "Timers"
+        db_table = "timers"
+        ordering = ("-created_at",)
+
+    @property
+    def total_seconds(self):
+        running = timezone.now() - self.running_since if self.running_since else timedelta()
+        return self.seconds + max(0, int(running.total_seconds()))

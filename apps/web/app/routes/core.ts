@@ -106,6 +106,7 @@ export const coreRoutes: RouteConfigEntry[] = [
         ]),
 
         // Clients
+        route(":workspaceSlug/time", "./(all)/[workspaceSlug]/(projects)/time/page.tsx"),
         route(":workspaceSlug/clients", "./(all)/[workspaceSlug]/(projects)/clients/page.tsx"),
         route(":workspaceSlug/clients/:clientId", "./(all)/[workspaceSlug]/(projects)/clients/[clientId]/page.tsx"),
 

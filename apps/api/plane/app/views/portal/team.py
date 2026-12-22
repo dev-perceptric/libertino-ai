@@ -98,6 +98,11 @@ def company_data(company, is_admin=False, new_requests=None):
         "request_project_id": str(company.request_project_id) if company.request_project_id else None,
         "project_ids": [str(row.project_id) for row in company.company_projects.all()],
         "shares_new_work": company.shares_new_work,
+        "monthly_hours": company.monthly_hours,
+        # Money is for admins only
+        **(
+            {"hourly_rate": float(company.hourly_rate) if company.hourly_rate is not None else None} if is_admin else {}
+        ),
         "new_requests": (new_requests or {}).get(company.id, 0),
         "contacts": [contact_data(contact, with_token=is_admin) for contact in company.contacts.all()],
         "created_at": company.created_at,
@@ -109,6 +114,10 @@ class CompanySerializer(serializers.Serializer):
     project_ids = serializers.ListField(child=serializers.UUIDField(), max_length=100)
     request_project_id = serializers.UUIDField(required=False, allow_null=True)
     shares_new_work = serializers.BooleanField(required=False)
+    hourly_rate = serializers.DecimalField(
+        max_digits=9, decimal_places=2, min_value=0, required=False, allow_null=True, coerce_to_string=False
+    )
+    monthly_hours = serializers.IntegerField(min_value=1, max_value=10000, required=False, allow_null=True)
 
 
 class NewClientSerializer(serializers.Serializer):
@@ -241,6 +250,8 @@ class ClientsBaseView(BaseAPIView):
             company.workspace = workspace
             company.name = data.get("name", company.name)
             company.shares_new_work = data.get("shares_new_work", company.shares_new_work)
+            company.hourly_rate = data.get("hourly_rate", company.hourly_rate)
+            company.monthly_hours = data.get("monthly_hours", company.monthly_hours)
             if project_ids is not None:
                 # An admin can only open projects they work in to a client
                 allowed = visible_project_ids(self.request.user, slug)

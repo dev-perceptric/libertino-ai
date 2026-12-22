@@ -1,0 +1,91 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import { useCallback, useEffect, useState } from "react";
+import useSWR, { useSWRConfig } from "swr";
+// plane imports
+import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import type { TTimer, TTimeReportParams } from "@plane/types";
+// hooks
+import { useUserPermissions } from "@/hooks/store/user";
+// services
+import { TimeTrackingService } from "@/services/time-tracking.service";
+
+const timeTrackingService = new TimeTrackingService();
+
+const TEAM = [EUserPermissions.ADMIN, EUserPermissions.MEMBER];
+// Everything that lists time shares this start, so saving time can refresh all of it
+const TIME_KEY = "TIME_TRACKING";
+
+type TReceivedTimer = TTimer & { receivedAt: number };
+
+const received = (timer: TTimer | null): TReceivedTimer | null => timer && { ...timer, receivedAt: Date.now() };
+
+/** The signed-in person's timer. Guests don't have one. */
+export const useTimer = (workspaceSlug: string) => {
+  const { allowPermissions } = useUserPermissions();
+  const canTrack = allowPermissions(TEAM, EUserPermissionsLevel.WORKSPACE, workspaceSlug);
+  const { data, mutate } = useSWR(
+    canTrack ? `TIMER_${workspaceSlug}` : null,
+    async () => received(await timeTrackingService.timer(workspaceSlug)),
+    // It may have been stopped in another tab or on another computer
+    { revalidateOnFocus: true }
+  );
+  const setTimer = useCallback((timer: TTimer | null) => mutate(received(timer), { revalidate: false }), [mutate]);
+  return { timer: data ?? null, setTimer, reloadTimer: () => mutate() };
+};
+
+export const getTimerSeconds = (timer: TReceivedTimer) =>
+  timer.seconds + (timer.is_running ? Math.max(0, Math.floor((Date.now() - timer.receivedAt) / 1000)) : 0);
+
+/** The timer's seconds, counting along while it runs. */
+export const useTimerSeconds = (timer: TReceivedTimer) => {
+  const [seconds, setSeconds] = useState(() => getTimerSeconds(timer));
+
+  useEffect(() => {
+    const update = () => setSeconds(getTimerSeconds(timer));
+    update();
+    if (!timer.is_running) return;
+    const interval = setInterval(update, 1000);
+    return () => clearInterval(interval);
+  }, [timer]);
+
+  return seconds;
+};
+
+/** The time on a work item. Guests never load it. */
+export const useWorkItemTime = (workspaceSlug: string, projectId: string, issueId: string) => {
+  const { allowPermissions } = useUserPermissions();
+  const canView = allowPermissions(TEAM, EUserPermissionsLevel.PROJECT, workspaceSlug, projectId);
+  return useSWR(canView ? `${TIME_KEY}_ITEM_${issueId}` : null, () =>
+    timeTrackingService.workItemTime(workspaceSlug, projectId, issueId)
+  );
+};
+
+export const useTimeReport = (workspaceSlug: string | undefined, params: TTimeReportParams) =>
+  useSWR(
+    workspaceSlug ? `${TIME_KEY}_REPORT_${workspaceSlug}_${params.start}_${params.end}` : null,
+    () => timeTrackingService.report(workspaceSlug ?? "", params),
+    { keepPreviousData: true }
+  );
+
+export const useTimeEntries = (
+  workspaceSlug: string | undefined,
+  params: TTimeReportParams & { client?: string; limit: number }
+) =>
+  useSWR(
+    workspaceSlug
+      ? `${TIME_KEY}_ENTRIES_${workspaceSlug}_${params.start}_${params.end}_${params.client ?? ""}_${params.limit}`
+      : null,
+    () => timeTrackingService.entries(workspaceSlug ?? "", params),
+    { keepPreviousData: true }
+  );
+
+/** Reload every list and total after time was saved, changed or deleted. */
+export const useReloadTime = () => {
+  const { mutate } = useSWRConfig();
+  return useCallback(() => mutate((key) => typeof key === "string" && key.startsWith(TIME_KEY)), [mutate]);
+};

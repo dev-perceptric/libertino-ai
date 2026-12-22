@@ -10,6 +10,7 @@ import { useParams, usePathname } from "next/navigation";
 import Link from "next/link";
 import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
+import { TimerPill } from "@/components/time-tracking/timer-pill";
 import { TopNavPowerK } from "@/components/navigation";
 import { HelpMenuRoot } from "@/components/workspace/sidebar/help-section/root";
 import { UserMenuRoot } from "@/components/workspace/sidebar/user-menu-root";
@@ -50,7 +51,7 @@ export const TopNavigationRoot = observer(function TopNavigationRoot() {
   return (
     <div
       className={cn(
-        "desktop-header z-27 flex min-h-10 w-full items-center gap-2 bg-canvas px-3.5 transition-all duration-300 md:gap-0",
+        "desktop-header z-27 flex min-h-10 w-full items-center gap-2 bg-canvas px-3.5 transition-all duration-300",
         {
           "px-2": !showLabel,
         }
@@ -68,6 +69,7 @@ export const TopNavigationRoot = observer(function TopNavigationRoot() {
       </div>
       {/* Additional Actions */}
       <div className="desktop-header-actions flex shrink-0 items-center justify-end gap-1 md:flex-1">
+        {workspaceSlug && <TimerPill workspaceSlug={workspaceSlug.toString()} />}
         <Tooltip label={t("sidebar.inbox")} side="bottom">
           <IconButton
             variant="ghost"

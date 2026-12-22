@@ -166,6 +166,10 @@ export type TClientCompany = {
   project_ids: string[];
   /** Work the team adds to a project shows up for the client, when they're the project's only client. */
   shares_new_work: boolean;
+  /** The hours this client pays for each month. */
+  monthly_hours: number | null;
+  /** Only for admins. */
+  hourly_rate?: number | null;
   /** Requests nobody answered yet, in projects the reader works in. */
   new_requests: number;
   contacts: TClientContact[];
@@ -177,6 +181,8 @@ export type TClientCompanyPayload = {
   project_ids: string[];
   request_project_id: string | null;
   shares_new_work: boolean;
+  hourly_rate: number | null;
+  monthly_hours: number | null;
 };
 
 export type TNewClientPayload = {

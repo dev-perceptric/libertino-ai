@@ -23,6 +23,7 @@ import { Select, SelectContent, SelectItem, SelectList, SelectTrigger } from "@m
 import { cn, copyUrlToClipboard, getFileURL, validateWorkspaceName } from "@plane/utils";
 // components
 import { WorkspaceImageUploadModal } from "@/components/core/modals/workspace-image-upload-modal";
+import { CurrencySelect } from "@/components/global/currency-select";
 import { TimezoneSelect } from "@/components/global/timezone-select";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
@@ -36,6 +37,7 @@ const defaultValues: Partial<IWorkspace> = {
   organization_size: "2-10",
   logo_url: null,
   timezone: "UTC",
+  currency: "USD",
 };
 
 export const WorkspaceDetails = observer(function WorkspaceDetails() {
@@ -69,6 +71,7 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
       name: formData.name,
       organization_size: formData.organization_size,
       timezone: formData.timezone,
+      currency: formData.currency,
     };
 
     try {
@@ -284,6 +287,15 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
                       label={t("workspace_settings.settings.general.workspace_timezone")}
                     />
                   </>
+                )}
+              />
+            </div>
+            <div className="col-span-1 flex flex-col gap-1.5">
+              <Controller
+                name="currency"
+                control={control}
+                render={({ field: { value, onChange } }) => (
+                  <CurrencySelect label={t("time.currency")} value={value} onChange={onChange} disabled={!isAdmin} />
                 )}
               />
             </div>

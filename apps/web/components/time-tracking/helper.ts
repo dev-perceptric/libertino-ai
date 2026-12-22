@@ -1,0 +1,52 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import { useCallback } from "react";
+// plane imports
+import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
+import { getDate, renderFormattedPayloadDate } from "@plane/utils";
+
+export const MAX_MINUTES = 24 * 60;
+
+/** Intl knows Ukrainian as "uk"; the app stores it as "ua" */
+export const getIntlLocale = (locale: string) => (locale === "ua" ? "uk" : locale);
+
+export const toPayloadDate = (date: Date) => renderFormattedPayloadDate(date) ?? "";
+
+/** The day in the reader's own timezone, for a moment the server sent. */
+export const dayOf = (moment: string) => toPayloadDate(new Date(moment));
+
+export const today = () => toPayloadDate(new Date());
+
+export const parseDay = (day: string) => getDate(day) ?? new Date();
+
+/** Hours and minutes in the reader's language, such as "2h 30m". */
+export const useDuration = () => {
+  const { t } = useTranslation();
+  return useCallback(
+    (total: number) => {
+      const hours = Math.floor(total / 60);
+      const minutes = Math.round(total % 60);
+      if (hours === 0) return t("time.duration.minutes", { minutes });
+      if (minutes === 0) return t("time.duration.hours", { hours });
+      return t("time.duration.both", { hours, minutes });
+    },
+    [t]
+  );
+};
+
+/** 00:42:17 */
+export const formatClock = (seconds: number) =>
+  [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+    .map((part) => String(part).padStart(2, "0"))
+    .join(":");
+
+/** At least a minute, because that's the shortest time that can be saved. */
+export const toMinutes = (seconds: number) => Math.max(1, Math.round(seconds / 60));
+
+export const showTimeError = (title: string, error: unknown, fallback: string) =>
+  setToast({ type: "error", title, message: (error as { error?: string } | undefined)?.error ?? fallback });

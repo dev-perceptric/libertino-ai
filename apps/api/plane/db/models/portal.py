@@ -50,6 +50,10 @@ class ClientCompany(BaseModel):
     )
     # Whether the client sees the work the team adds to their projects from now on
     shares_new_work = models.BooleanField(default=False)
+    # What an hour costs this client, in the workspace's currency. Only admins ever see it.
+    hourly_rate = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True)
+    # The hours this client pays for each month
+    monthly_hours = models.PositiveIntegerField(null=True, blank=True)
 
     class Meta:
         constraints = [

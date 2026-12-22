@@ -34,6 +34,8 @@ export interface IWorkspace {
   total_projects?: number;
   role: number;
   timezone: string;
+  /** ISO code, for what the team's hours are worth. */
+  currency: string;
 }
 
 export interface IWorkspaceLite {

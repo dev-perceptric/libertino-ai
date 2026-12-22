@@ -4,4 +4,5 @@
  * See the LICENSE file for details.
  */
 
+export * from "./currency-select";
 export * from "./timezone-select";

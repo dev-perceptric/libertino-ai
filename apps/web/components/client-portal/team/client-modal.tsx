@@ -28,6 +28,7 @@ import type { TClientCompany } from "@plane/types";
 import { ProjectSelect } from "@/components/dropdowns/project/project-select";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
+import { useWorkspace } from "@/hooks/store/use-workspace";
 // services
 import { ClientsService } from "@/services/client-portal";
 // local imports
@@ -49,10 +50,15 @@ const ClientForm = observer(function ClientForm(props: Props) {
   const [projectIds, setProjectIds] = useState<string[]>(client.project_ids);
   const [requestProjectId, setRequestProjectId] = useState<string | null>(client.request_project_id);
   const [sharesNewWork, setSharesNewWork] = useState(client.shares_new_work);
+  const [hourlyRate, setHourlyRate] = useState(String(client.hourly_rate ?? ""));
+  const [monthlyHours, setMonthlyHours] = useState(String(client.monthly_hours ?? ""));
+  const [rateError, setRateError] = useState<string | undefined>();
+  const [hoursError, setHoursError] = useState<string | undefined>();
   const [nameError, setNameError] = useState<string | undefined>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   // store hooks
   const { getProjectById } = useProject();
+  const { currentWorkspace } = useWorkspace();
   // plane hooks
   const { t } = useTranslation();
   // New requests land in the first project until someone picks another one
@@ -65,6 +71,14 @@ const ClientForm = observer(function ClientForm(props: Props) {
       setNameError(t("client_portal.clients.name_required"));
       return;
     }
+    // People type "85.50" and "85,50"
+    const rate = hourlyRate.trim() ? Number(hourlyRate.trim().replace(",", ".")) : null;
+    const hours = monthlyHours.trim() ? Number(monthlyHours.trim()) : null;
+    const isRateValid = rate === null || (rate >= 0 && rate < 10_000_000);
+    const isHoursValid = hours === null || (Number.isInteger(hours) && hours >= 1 && hours <= 10_000);
+    setRateError(isRateValid ? undefined : t("time.client.invalid_rate"));
+    setHoursError(isHoursValid ? undefined : t("time.client.invalid_hours"));
+    if (!isRateValid || !isHoursValid) return;
     setIsSubmitting(true);
     try {
       onSaved(
@@ -73,6 +87,8 @@ const ClientForm = observer(function ClientForm(props: Props) {
           project_ids: projectIds,
           request_project_id: requestProject,
           shares_new_work: sharesNewWork,
+          hourly_rate: rate && Math.round(rate * 100) / 100,
+          monthly_hours: hours,
         })
       );
     } catch (error) {
@@ -140,6 +156,38 @@ const ClientForm = observer(function ClientForm(props: Props) {
               description={t("client_portal.clients.auto_share_description")}
               checked={sharesNewWork}
               onCheckedChange={setSharesNewWork}
+            />
+            <InputField
+              size="lg"
+              orientation="vertical"
+              name="hourly_rate"
+              inputMode="decimal"
+              autoComplete="off"
+              label={t("time.client.hourly_rate", { currency: currentWorkspace?.currency ?? "" })}
+              description={t("time.client.hourly_rate_description")}
+              placeholder="90"
+              value={hourlyRate}
+              onChange={(e) => {
+                setHourlyRate(e.target.value);
+                setRateError(undefined);
+              }}
+              error={rateError}
+            />
+            <InputField
+              size="lg"
+              orientation="vertical"
+              name="monthly_hours"
+              inputMode="numeric"
+              autoComplete="off"
+              label={t("time.client.monthly_hours")}
+              description={t("time.client.monthly_hours_description")}
+              placeholder="20"
+              value={monthlyHours}
+              onChange={(e) => {
+                setMonthlyHours(e.target.value);
+                setHoursError(undefined);
+              }}
+              error={hoursError}
             />
           </div>
         </DialogBody>

@@ -24,6 +24,7 @@ import { WorkItemClientSection } from "@/components/client-portal/team/work-item
 import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/property-list-item";
 import { EstimateSelect } from "@/components/dropdowns/estimate/estimate-select";
 import { IssueParentSelectRoot } from "@/components/issues/parent-select-root";
+import { WorkItemTimeSection } from "@/components/time-tracking/work-item-section";
 // hooks
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
@@ -182,6 +183,12 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
             </IssueDetailSidebarGroup>
           </>
         )}
+        <WorkItemTimeSection
+          workspaceSlug={workspaceSlug}
+          projectId={projectId}
+          issueId={issueId}
+          disabled={disabled}
+        />
         <WorkItemClientSection
           workspaceSlug={workspaceSlug}
           projectId={projectId}

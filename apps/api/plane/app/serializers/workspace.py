@@ -72,6 +72,11 @@ class WorkSpaceSerializer(DynamicBaseSerializer):
             )
         return value
 
+    def validate_currency(self, value):
+        if not re.match(r"^[A-Z]{3}$", value):
+            raise serializers.ValidationError("Use a currency code such as USD.")
+        return value
+
     def validate_logo_asset(self, value):
         # Only this workspace's own logo asset (or null) can be linked
         if value is not None and (
