@@ -1,0 +1,87 @@
+{
+  "dashboards": {
+    "title": "Dasbor",
+    "ready_made": "Ringkasan agensi",
+    "new": "Dasbor baru",
+    "edit": "Edit",
+    "done": "Selesai",
+    "add_chart": "Tambah grafik",
+    "saved": "Dasbor disimpan",
+    "save_failed": "Dasbor Anda belum disimpan",
+    "waiting_work": "Item kerja yang menunggu",
+    "title_split": "{measure} {split}",
+    "measure": {
+      "open": "Item kerja terbuka",
+      "waiting": "Menunggu klien",
+      "late": "Item kerja terlambat",
+      "done": "Selesai bulan ini",
+      "hours": "Jam bulan ini",
+      "worth": "Nilai waktu yang ditagihkan bulan ini"
+    },
+    "by": {
+      "client": "per klien",
+      "person": "per orang",
+      "project": "per proyek",
+      "status": "per status"
+    },
+    "by_week": {
+      "done": "Item kerja selesai per minggu",
+      "hours": "Jam per minggu",
+      "worth": "Nilai waktu yang ditagihkan per minggu"
+    },
+    "split": {
+      "none": "Satu angka",
+      "client": "Klien",
+      "person": "Orang",
+      "project": "Proyek",
+      "status": "Status",
+      "week": "Minggu"
+    },
+    "kind": {
+      "bars": "Batang",
+      "donut": "Donat",
+      "line": "Garis"
+    },
+    "settings": {
+      "title": "Pengaturan grafik",
+      "close": "Tutup pengaturan grafik",
+      "name": "Nama",
+      "name_required": "Beri nama dasbor Anda agar tim mudah menemukannya.",
+      "measure": "Hitung",
+      "split": "Bagi menurut",
+      "kind": "Tampilkan sebagai",
+      "change": "Ubah dasbor Anda",
+      "change_description": "Klik pensil pada grafik untuk mengubahnya. Anda juga bisa menyeret grafik untuk memindahkannya, atau menarik tepi kanannya untuk mengubah lebar."
+    },
+    "actions": {
+      "move_back": "Pindahkan {name} ke depan",
+      "change": "Ubah {name}",
+      "full_width": "Jadikan {name} selebar halaman",
+      "smaller": "Perkecil {name}",
+      "remove": "Hapus {name}"
+    },
+    "empty": {
+      "title": "Belum ada grafik di sini",
+      "editing": "Tambahkan grafik pertama Anda. Pilih apa yang dihitung, dan grafik siap.",
+      "description": "Grafik muncul di sini setelah seseorang menambahkannya."
+    },
+    "discard": {
+      "title": "Keluar tanpa menyimpan?",
+      "description": "Perubahan pada dasbor ini akan hilang.",
+      "action": "Buang perubahan",
+      "keep": "Lanjut mengedit",
+      "leave": "Tinggalkan halaman ini? Perubahan pada dasbor Anda belum disimpan."
+    },
+    "delete": {
+      "action": "Hapus dasbor",
+      "title": "Hapus {name}?",
+      "description": "Dasbor ini akan hilang bagi seluruh tim Anda. Tindakan ini tidak dapat dibatalkan.",
+      "last": "Dasbor ini akan hilang bagi seluruh tim Anda. Karena ini dasbor terakhir, dasbor siap pakai akan kembali.",
+      "failed": "Dasbor belum dihapus"
+    },
+    "nobody": "Belum ditugaskan",
+    "others": "{count, plural, other {# lainnya}}",
+    "nothing": "Belum ada yang bisa ditampilkan saat ini.",
+    "admins_only": "Hanya admin yang dapat melihat ini."
+  }
+}

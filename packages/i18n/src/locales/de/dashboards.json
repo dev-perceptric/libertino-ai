@@ -1,0 +1,87 @@
+{
+  "dashboards": {
+    "title": "Dashboards",
+    "ready_made": "Agentur-Überblick",
+    "new": "Neues Dashboard",
+    "edit": "Bearbeiten",
+    "done": "Fertig",
+    "add_chart": "Diagramm hinzufügen",
+    "saved": "Dashboard gespeichert",
+    "save_failed": "Ihr Dashboard wurde nicht gespeichert",
+    "waiting_work": "Wartende Arbeitselemente",
+    "title_split": "{measure} {split}",
+    "measure": {
+      "open": "Offene Arbeitselemente",
+      "waiting": "Wartet auf Kunden",
+      "late": "Verspätete Arbeitselemente",
+      "done": "In diesem Monat erledigt",
+      "hours": "Stunden in diesem Monat",
+      "worth": "Wert der abrechenbaren Zeit in diesem Monat"
+    },
+    "by": {
+      "client": "nach Kunde",
+      "person": "nach Person",
+      "project": "nach Projekt",
+      "status": "nach Status"
+    },
+    "by_week": {
+      "done": "Erledigte Arbeitselemente nach Woche",
+      "hours": "Stunden nach Woche",
+      "worth": "Wert der abrechenbaren Zeit nach Woche"
+    },
+    "split": {
+      "none": "Eine Zahl",
+      "client": "Kunde",
+      "person": "Person",
+      "project": "Projekt",
+      "status": "Status",
+      "week": "Woche"
+    },
+    "kind": {
+      "bars": "Balken",
+      "donut": "Ring",
+      "line": "Linie"
+    },
+    "settings": {
+      "title": "Diagramm-Einstellungen",
+      "close": "Diagramm-Einstellungen schließen",
+      "name": "Name",
+      "name_required": "Geben Sie Ihrem Dashboard einen Namen, damit Ihr Team es findet.",
+      "measure": "Zählen",
+      "split": "Aufteilen nach",
+      "kind": "Anzeigen als",
+      "change": "Dashboard anpassen",
+      "change_description": "Klicken Sie bei einem Diagramm auf den Stift, um es zu ändern. Sie können Diagramme auch verschieben oder am rechten Rand ziehen, um die Breite zu ändern."
+    },
+    "actions": {
+      "move_back": "{name} nach vorne verschieben",
+      "change": "{name} ändern",
+      "full_width": "{name} auf volle Breite setzen",
+      "smaller": "{name} verkleinern",
+      "remove": "{name} entfernen"
+    },
+    "empty": {
+      "title": "Hier gibt es noch keine Diagramme",
+      "editing": "Fügen Sie Ihr erstes Diagramm hinzu. Sie wählen, was gezählt wird, und schon ist es fertig.",
+      "description": "Hier erscheinen Diagramme, sobald jemand welche hinzufügt."
+    },
+    "discard": {
+      "title": "Ohne Speichern verlassen?",
+      "description": "Ihre Änderungen an diesem Dashboard gehen verloren.",
+      "action": "Änderungen verwerfen",
+      "keep": "Weiter bearbeiten",
+      "leave": "Diese Seite verlassen? Ihre Änderungen am Dashboard sind noch nicht gespeichert."
+    },
+    "delete": {
+      "action": "Dashboard löschen",
+      "title": "{name} löschen?",
+      "description": "Es verschwindet für Ihr ganzes Team. Das lässt sich nicht rückgängig machen.",
+      "last": "Es verschwindet für Ihr ganzes Team. Da es Ihr letztes Dashboard ist, bekommen Sie das vorgefertigte zurück.",
+      "failed": "Das Dashboard wurde nicht gelöscht"
+    },
+    "nobody": "Nicht zugewiesen",
+    "others": "{count, plural, one {# weiteres} other {# weitere}}",
+    "nothing": "Im Moment gibt es hier nichts zu sehen.",
+    "admins_only": "Nur Admins können das sehen."
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "dashboards": {
+    "title": "Dashboarduri",
+    "ready_made": "Privire de ansamblu a agenției",
+    "new": "Dashboard nou",
+    "edit": "Editați",
+    "done": "Gata",
+    "add_chart": "Adăugați un grafic",
+    "saved": "Dashboard salvat",
+    "save_failed": "Dashboardul dvs. nu a fost salvat",
+    "waiting_work": "Activități în așteptare",
+    "title_split": "{measure} {split}",
+    "measure": {
+      "open": "Activități deschise",
+      "waiting": "Se așteaptă clientul",
+      "late": "Activități întârziate",
+      "done": "Finalizate luna aceasta",
+      "hours": "Ore luna aceasta",
+      "worth": "Valoarea timpului facturabil luna aceasta"
+    },
+    "by": {
+      "client": "pe client",
+      "person": "pe persoană",
+      "project": "pe proiect",
+      "status": "pe stare"
+    },
+    "by_week": {
+      "done": "Activități finalizate pe săptămână",
+      "hours": "Ore pe săptămână",
+      "worth": "Valoarea timpului facturabil pe săptămână"
+    },
+    "split": {
+      "none": "Un singur număr",
+      "client": "Client",
+      "person": "Persoană",
+      "project": "Proiect",
+      "status": "Stare",
+      "week": "Săptămână"
+    },
+    "kind": {
+      "bars": "Bare",
+      "donut": "Inel",
+      "line": "Linie"
+    },
+    "settings": {
+      "title": "Setările graficului",
+      "close": "Închideți setările graficului",
+      "name": "Nume",
+      "name_required": "Dați un nume dashboardului, ca echipa să îl găsească.",
+      "measure": "Ce se numără",
+      "split": "Împărțit pe",
+      "kind": "Afișat ca",
+      "change": "Modificați dashboardul",
+      "change_description": "Apăsați creionul de pe un grafic pentru a-l modifica. Puteți și să trageți un grafic pentru a-l muta sau să trageți de marginea dreaptă pentru a-i schimba lățimea."
+    },
+    "actions": {
+      "move_back": "Mutați {name} mai în față",
+      "change": "Modificați {name}",
+      "full_width": "Afișați {name} pe toată lățimea",
+      "smaller": "Micșorați {name}",
+      "remove": "Eliminați {name}"
+    },
+    "empty": {
+      "title": "Încă nu există grafice aici",
+      "editing": "Adăugați primul grafic. Alegeți ce să numere și e gata.",
+      "description": "Graficele apar aici după ce le adaugă cineva."
+    },
+    "discard": {
+      "title": "Ieșiți fără să salvați?",
+      "description": "Modificările aduse acestui dashboard se vor pierde.",
+      "action": "Renunțați la modificări",
+      "keep": "Continuați editarea",
+      "leave": "Părăsiți pagina? Modificările dashboardului nu sunt încă salvate."
+    },
+    "delete": {
+      "action": "Ștergeți dashboardul",
+      "title": "Ștergeți {name}?",
+      "description": "Va dispărea pentru toată echipa. Această acțiune nu poate fi anulată.",
+      "last": "Va dispărea pentru toată echipa. Este ultimul dashboard, așa că îl veți primi înapoi pe cel gata făcut.",
+      "failed": "Dashboardul nu a fost șters"
+    },
+    "nobody": "Neatribuit",
+    "others": "{count, plural, one {încă #} few {alte #} other {alte #}}",
+    "nothing": "Nu este nimic de afișat acum.",
+    "admins_only": "Doar administratorii pot vedea acest lucru."
+  }
+}

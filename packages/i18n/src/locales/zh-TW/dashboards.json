@@ -1,0 +1,87 @@
+{
+  "dashboards": {
+    "title": "儀表板",
+    "ready_made": "代理商總覽",
+    "new": "新增儀表板",
+    "edit": "編輯",
+    "done": "完成",
+    "add_chart": "新增圖表",
+    "saved": "儀表板已儲存",
+    "save_failed": "無法儲存儀表板",
+    "waiting_work": "等待回覆的工作事項",
+    "title_split": "{split}{measure}",
+    "measure": {
+      "open": "未完成的工作事項",
+      "waiting": "等待客戶回覆",
+      "late": "逾期的工作事項",
+      "done": "本月完成數",
+      "hours": "本月工時",
+      "worth": "本月計費工時金額"
+    },
+    "by": {
+      "client": "依客戶統計的",
+      "person": "依成員統計的",
+      "project": "依專案統計的",
+      "status": "依狀態統計的"
+    },
+    "by_week": {
+      "done": "每週完成的工作事項",
+      "hours": "每週工時",
+      "worth": "每週計費工時金額"
+    },
+    "split": {
+      "none": "單一數字",
+      "client": "客戶",
+      "person": "成員",
+      "project": "專案",
+      "status": "狀態",
+      "week": "週"
+    },
+    "kind": {
+      "bars": "長條",
+      "donut": "環形",
+      "line": "折線"
+    },
+    "settings": {
+      "title": "圖表設定",
+      "close": "關閉圖表設定",
+      "name": "名稱",
+      "name_required": "請為儀表板命名，方便團隊尋找。",
+      "measure": "統計內容",
+      "split": "分組方式",
+      "kind": "顯示為",
+      "change": "變更儀表板",
+      "change_description": "點選圖表上的鉛筆即可變更。您也可以拖曳圖表來移動，或拉動右側邊緣來調整寬度。"
+    },
+    "actions": {
+      "move_back": "將{name}往前移",
+      "change": "變更{name}",
+      "full_width": "將{name}設為全寬",
+      "smaller": "縮小{name}",
+      "remove": "移除{name}"
+    },
+    "empty": {
+      "title": "這裡還沒有圖表",
+      "editing": "新增您的第一個圖表。選好要統計的內容就完成了。",
+      "description": "有人新增圖表後，會顯示在這裡。"
+    },
+    "discard": {
+      "title": "不儲存就離開嗎？",
+      "description": "您對這個儀表板所做的變更將會遺失。",
+      "action": "捨棄變更",
+      "keep": "繼續編輯",
+      "leave": "要離開這個頁面嗎？您對儀表板的變更尚未儲存。"
+    },
+    "delete": {
+      "action": "刪除儀表板",
+      "title": "刪除{name}？",
+      "description": "整個團隊都會看不到它。這項操作無法復原。",
+      "last": "整個團隊都會看不到它。這是您最後一個儀表板，因此預設的儀表板會重新出現。",
+      "failed": "無法刪除儀表板"
+    },
+    "nobody": "未指派",
+    "others": "{count, plural, other {其他 # 項}}",
+    "nothing": "目前沒有可顯示的內容。",
+    "admins_only": "只有管理員可以查看。"
+  }
+}

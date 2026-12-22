@@ -1,0 +1,87 @@
+{
+  "dashboards": {
+    "title": "대시보드",
+    "ready_made": "에이전시 개요",
+    "new": "새 대시보드",
+    "edit": "편집",
+    "done": "완료",
+    "add_chart": "차트 추가",
+    "saved": "대시보드를 저장했습니다",
+    "save_failed": "대시보드를 저장하지 못했습니다",
+    "waiting_work": "확인 대기 중인 작업 항목",
+    "title_split": "{split} {measure}",
+    "measure": {
+      "open": "미완료 작업 항목",
+      "waiting": "고객사 확인 대기 중",
+      "late": "늦어진 작업 항목",
+      "done": "이번 달 완료",
+      "hours": "이번 달 시간",
+      "worth": "이번 달 청구 대상 시간의 금액"
+    },
+    "by": {
+      "client": "고객사별",
+      "person": "멤버별",
+      "project": "프로젝트별",
+      "status": "상태별"
+    },
+    "by_week": {
+      "done": "주별 완료한 작업 항목",
+      "hours": "주별 시간",
+      "worth": "주별 청구 대상 시간의 금액"
+    },
+    "split": {
+      "none": "숫자 하나",
+      "client": "고객사",
+      "person": "멤버",
+      "project": "프로젝트",
+      "status": "상태",
+      "week": "주"
+    },
+    "kind": {
+      "bars": "막대",
+      "donut": "도넛",
+      "line": "선"
+    },
+    "settings": {
+      "title": "차트 설정",
+      "close": "차트 설정 닫기",
+      "name": "이름",
+      "name_required": "팀이 쉽게 찾을 수 있도록 대시보드 이름을 입력하세요.",
+      "measure": "집계 항목",
+      "split": "나누는 기준",
+      "kind": "표시 형식",
+      "change": "대시보드 변경",
+      "change_description": "차트의 연필을 클릭하면 변경할 수 있습니다. 차트를 끌어서 옮기거나 오른쪽 가장자리를 당겨 너비를 바꿀 수도 있습니다."
+    },
+    "actions": {
+      "move_back": "{name} 앞으로 옮기기",
+      "change": "{name} 변경",
+      "full_width": "{name} 전체 너비로 보기",
+      "smaller": "{name} 작게 보기",
+      "remove": "{name} 제거"
+    },
+    "empty": {
+      "title": "아직 차트가 없습니다",
+      "editing": "첫 차트를 추가해 보세요. 집계할 항목만 고르면 바로 완성됩니다.",
+      "description": "누군가 차트를 추가하면 여기에 표시됩니다."
+    },
+    "discard": {
+      "title": "저장하지 않고 나갈까요?",
+      "description": "이 대시보드에서 변경한 내용이 사라집니다.",
+      "action": "변경 사항 버리기",
+      "keep": "계속 편집",
+      "leave": "이 페이지를 나갈까요? 대시보드 변경 사항이 아직 저장되지 않았습니다."
+    },
+    "delete": {
+      "action": "대시보드 삭제",
+      "title": "{name}을(를) 삭제할까요?",
+      "description": "팀 전체에서 더 이상 보이지 않습니다. 이 작업은 되돌릴 수 없습니다.",
+      "last": "팀 전체에서 더 이상 보이지 않습니다. 마지막 대시보드이므로 기본 제공 대시보드가 다시 나타납니다.",
+      "failed": "대시보드를 삭제하지 못했습니다"
+    },
+    "nobody": "담당자 없음",
+    "others": "{count, plural, other {외 #개}}",
+    "nothing": "지금은 표시할 내용이 없습니다.",
+    "admins_only": "관리자만 볼 수 있습니다."
+  }
+}

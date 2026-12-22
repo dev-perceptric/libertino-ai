@@ -1,0 +1,87 @@
+{
+  "dashboards": {
+    "title": "Tableaux de bord",
+    "ready_made": "Vue d’ensemble de l’agence",
+    "new": "Nouveau tableau de bord",
+    "edit": "Modifier",
+    "done": "Terminé",
+    "add_chart": "Ajouter un graphique",
+    "saved": "Tableau de bord enregistré",
+    "save_failed": "Votre tableau de bord n’a pas été enregistré",
+    "waiting_work": "Éléments de travail en attente",
+    "title_split": "{measure} {split}",
+    "measure": {
+      "open": "Éléments de travail ouverts",
+      "waiting": "En attente du client",
+      "late": "Éléments de travail en retard",
+      "done": "Terminés ce mois-ci",
+      "hours": "Heures ce mois-ci",
+      "worth": "Valeur du temps facturable ce mois-ci"
+    },
+    "by": {
+      "client": "par client",
+      "person": "par personne",
+      "project": "par projet",
+      "status": "par statut"
+    },
+    "by_week": {
+      "done": "Éléments de travail terminés par semaine",
+      "hours": "Heures par semaine",
+      "worth": "Valeur du temps facturable par semaine"
+    },
+    "split": {
+      "none": "Un seul chiffre",
+      "client": "Client",
+      "person": "Personne",
+      "project": "Projet",
+      "status": "Statut",
+      "week": "Semaine"
+    },
+    "kind": {
+      "bars": "Barres",
+      "donut": "Anneau",
+      "line": "Courbe"
+    },
+    "settings": {
+      "title": "Réglages du graphique",
+      "close": "Fermer les réglages du graphique",
+      "name": "Nom",
+      "name_required": "Donnez un nom à votre tableau de bord pour que votre équipe le retrouve.",
+      "measure": "Compter",
+      "split": "Répartir par",
+      "kind": "Afficher en",
+      "change": "Modifier votre tableau de bord",
+      "change_description": "Cliquez sur le crayon d’un graphique pour le modifier. Vous pouvez aussi faire glisser un graphique pour le déplacer, ou tirer son bord droit pour changer sa largeur."
+    },
+    "actions": {
+      "move_back": "Déplacer {name} vers l’avant",
+      "change": "Modifier {name}",
+      "full_width": "Mettre {name} en pleine largeur",
+      "smaller": "Réduire {name}",
+      "remove": "Retirer {name}"
+    },
+    "empty": {
+      "title": "Pas encore de graphique ici",
+      "editing": "Ajoutez votre premier graphique. Choisissez ce qu’il compte, et il est prêt.",
+      "description": "Les graphiques s’afficheront ici dès que quelqu’un en ajoutera."
+    },
+    "discard": {
+      "title": "Quitter sans enregistrer ?",
+      "description": "Les modifications apportées à ce tableau de bord seront perdues.",
+      "action": "Abandonner les modifications",
+      "keep": "Continuer",
+      "leave": "Quitter cette page ? Les modifications de votre tableau de bord ne sont pas encore enregistrées."
+    },
+    "delete": {
+      "action": "Supprimer le tableau de bord",
+      "title": "Supprimer {name} ?",
+      "description": "Il disparaîtra pour toute votre équipe. Vous ne pourrez pas revenir en arrière.",
+      "last": "Il disparaîtra pour toute votre équipe. Comme c’est votre dernier tableau de bord, vous retrouverez celui fourni au départ.",
+      "failed": "Le tableau de bord n’a pas été supprimé"
+    },
+    "nobody": "Non attribué",
+    "others": "{count, plural, one {# autre} many {# autres} other {# autres}}",
+    "nothing": "Rien à afficher pour le moment.",
+    "admins_only": "Seuls les admins peuvent voir cela."
+  }
+}

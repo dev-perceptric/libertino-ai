@@ -1,0 +1,87 @@
+{
+  "dashboards": {
+    "title": "Dashboards",
+    "ready_made": "Agency overview",
+    "new": "New dashboard",
+    "edit": "Edit",
+    "done": "Done",
+    "add_chart": "Add chart",
+    "saved": "Dashboard saved",
+    "save_failed": "Your dashboard wasn't saved",
+    "waiting_work": "Waiting work items",
+    "title_split": "{measure} {split}",
+    "measure": {
+      "open": "Open work items",
+      "waiting": "Waiting for client",
+      "late": "Late work items",
+      "done": "Finished this month",
+      "hours": "Hours this month",
+      "worth": "Worth of billable time this month"
+    },
+    "by": {
+      "client": "by client",
+      "person": "by person",
+      "project": "by project",
+      "status": "by status"
+    },
+    "by_week": {
+      "done": "Finished work items by week",
+      "hours": "Hours by week",
+      "worth": "Worth of billable time by week"
+    },
+    "split": {
+      "none": "One number",
+      "client": "Client",
+      "person": "Person",
+      "project": "Project",
+      "status": "Status",
+      "week": "Week"
+    },
+    "kind": {
+      "bars": "Bars",
+      "donut": "Donut",
+      "line": "Line"
+    },
+    "settings": {
+      "title": "Chart settings",
+      "close": "Close chart settings",
+      "name": "Name",
+      "name_required": "Give your dashboard a name, so your team can find it.",
+      "measure": "Count",
+      "split": "Split by",
+      "kind": "Show as",
+      "change": "Change your dashboard",
+      "change_description": "Pick the pencil on a chart to change it. You can also drag a chart to move it, or pull its right edge to change its width."
+    },
+    "actions": {
+      "move_back": "Move {name} back",
+      "change": "Change {name}",
+      "full_width": "Make {name} full width",
+      "smaller": "Make {name} smaller",
+      "remove": "Remove {name}"
+    },
+    "empty": {
+      "title": "No charts here yet",
+      "editing": "Add your first chart. You pick what to count, and it's ready.",
+      "description": "Charts show up here once someone adds them."
+    },
+    "discard": {
+      "title": "Leave without saving?",
+      "description": "The changes you made to this dashboard will be gone.",
+      "action": "Discard changes",
+      "keep": "Keep editing",
+      "leave": "Leave this page? The changes you made to your dashboard aren't saved yet."
+    },
+    "delete": {
+      "action": "Delete dashboard",
+      "title": "Delete {name}?",
+      "description": "It'll be gone for your whole team. You can't undo this.",
+      "last": "It'll be gone for your whole team. This is your last dashboard, so you'll get the ready-made one back.",
+      "failed": "The dashboard wasn't deleted"
+    },
+    "nobody": "Not assigned",
+    "others": "{count, plural, one {# other} other {# others}}",
+    "nothing": "Nothing to show right now.",
+    "admins_only": "Only admins can see this."
+  }
+}

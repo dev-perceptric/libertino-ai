@@ -1,0 +1,87 @@
+{
+  "dashboards": {
+    "title": "Daszbord",
+    "ready_made": "Przegląd agencji",
+    "new": "Nowy daszbord",
+    "edit": "Edytuj",
+    "done": "Gotowe",
+    "add_chart": "Dodaj wykres",
+    "saved": "Daszbord zapisany",
+    "save_failed": "Nie udało się zapisać daszbordu",
+    "waiting_work": "Oczekujące elementy pracy",
+    "title_split": "{measure} {split}",
+    "measure": {
+      "open": "Otwarte elementy pracy",
+      "waiting": "Czeka na klienta",
+      "late": "Spóźnione elementy pracy",
+      "done": "Ukończone w tym miesiącu",
+      "hours": "Godziny w tym miesiącu",
+      "worth": "Wartość płatnego czasu w tym miesiącu"
+    },
+    "by": {
+      "client": "według klienta",
+      "person": "według osoby",
+      "project": "według projektu",
+      "status": "według statusu"
+    },
+    "by_week": {
+      "done": "Ukończone elementy pracy według tygodnia",
+      "hours": "Godziny według tygodnia",
+      "worth": "Wartość płatnego czasu według tygodnia"
+    },
+    "split": {
+      "none": "Jedna liczba",
+      "client": "Klient",
+      "person": "Osoba",
+      "project": "Projekt",
+      "status": "Status",
+      "week": "Tydzień"
+    },
+    "kind": {
+      "bars": "Słupki",
+      "donut": "Pierścień",
+      "line": "Linia"
+    },
+    "settings": {
+      "title": "Ustawienia wykresu",
+      "close": "Zamknij ustawienia wykresu",
+      "name": "Nazwa",
+      "name_required": "Nadaj daszbordowi nazwę, żeby zespół mógł go znaleźć.",
+      "measure": "Co liczyć",
+      "split": "Podział według",
+      "kind": "Pokaż jako",
+      "change": "Zmień swój daszbord",
+      "change_description": "Kliknij ołówek na wykresie, żeby go zmienić. Możesz też przeciągnąć wykres w inne miejsce albo pociągnąć za prawą krawędź, żeby zmienić szerokość."
+    },
+    "actions": {
+      "move_back": "Przesuń {name} do przodu",
+      "change": "Zmień {name}",
+      "full_width": "Pokaż {name} na całą szerokość",
+      "smaller": "Zmniejsz {name}",
+      "remove": "Usuń {name}"
+    },
+    "empty": {
+      "title": "Nie ma tu jeszcze wykresów",
+      "editing": "Dodaj pierwszy wykres. Wybierz, co ma liczyć, i gotowe.",
+      "description": "Wykresy pojawią się tutaj, gdy ktoś je doda."
+    },
+    "discard": {
+      "title": "Wyjść bez zapisywania?",
+      "description": "Zmiany w tym daszbordzie przepadną.",
+      "action": "Odrzuć zmiany",
+      "keep": "Edytuj dalej",
+      "leave": "Opuścić tę stronę? Zmiany w daszbordzie nie są jeszcze zapisane."
+    },
+    "delete": {
+      "action": "Usuń daszbord",
+      "title": "Usunąć {name}?",
+      "description": "Zniknie u całego zespołu. Tego nie można cofnąć.",
+      "last": "Zniknie u całego zespołu. To Twój ostatni daszbord, więc wróci ten gotowy.",
+      "failed": "Daszbord nie został usunięty"
+    },
+    "nobody": "Nieprzypisane",
+    "others": "{count, plural, one {# inny} few {# inne} many {# innych} other {# innego}}",
+    "nothing": "Na razie nie ma tu nic do pokazania.",
+    "admins_only": "Widzą to tylko administratorzy."
+  }
+}

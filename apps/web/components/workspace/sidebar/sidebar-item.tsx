@@ -55,6 +55,7 @@ export const SidebarItemBase = observer(function SidebarItemBase({
     "pi_chat",
     "projects",
     "clients",
+    "dashboards",
     "time",
     "your_work",
     "stickies",

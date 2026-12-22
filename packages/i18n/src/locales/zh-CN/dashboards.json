@@ -1,0 +1,87 @@
+{
+  "dashboards": {
+    "title": "仪表板",
+    "ready_made": "代理商概览",
+    "new": "新建仪表板",
+    "edit": "编辑",
+    "done": "完成",
+    "add_chart": "添加图表",
+    "saved": "仪表板已保存",
+    "save_failed": "仪表板未能保存",
+    "waiting_work": "等待回复的工作项",
+    "title_split": "{split}{measure}",
+    "measure": {
+      "open": "未完成的工作项",
+      "waiting": "等待客户回复",
+      "late": "逾期的工作项",
+      "done": "本月完成数",
+      "hours": "本月工时",
+      "worth": "本月计费工时金额"
+    },
+    "by": {
+      "client": "按客户统计的",
+      "person": "按成员统计的",
+      "project": "按项目统计的",
+      "status": "按状态统计的"
+    },
+    "by_week": {
+      "done": "每周完成的工作项",
+      "hours": "每周工时",
+      "worth": "每周计费工时金额"
+    },
+    "split": {
+      "none": "单个数字",
+      "client": "客户",
+      "person": "成员",
+      "project": "项目",
+      "status": "状态",
+      "week": "周"
+    },
+    "kind": {
+      "bars": "条形",
+      "donut": "环形",
+      "line": "折线"
+    },
+    "settings": {
+      "title": "图表设置",
+      "close": "关闭图表设置",
+      "name": "名称",
+      "name_required": "请为仪表板命名，方便团队查找。",
+      "measure": "统计内容",
+      "split": "拆分方式",
+      "kind": "显示为",
+      "change": "更改仪表板",
+      "change_description": "点击图表上的铅笔即可更改。您也可以拖动图表来移动，或拉动右侧边缘来调整宽度。"
+    },
+    "actions": {
+      "move_back": "将{name}前移",
+      "change": "更改{name}",
+      "full_width": "将{name}设为全宽",
+      "smaller": "缩小{name}",
+      "remove": "移除{name}"
+    },
+    "empty": {
+      "title": "这里还没有图表",
+      "editing": "添加您的第一个图表。选好要统计的内容就可以了。",
+      "description": "有人添加图表后，会显示在这里。"
+    },
+    "discard": {
+      "title": "不保存就离开吗？",
+      "description": "您对此仪表板所做的更改将会丢失。",
+      "action": "放弃更改",
+      "keep": "继续编辑",
+      "leave": "要离开此页面吗？您对仪表板的更改尚未保存。"
+    },
+    "delete": {
+      "action": "删除仪表板",
+      "title": "删除{name}？",
+      "description": "整个团队都将无法再看到它。此操作无法撤销。",
+      "last": "整个团队都将无法再看到它。这是您最后一个仪表板，因此预设的仪表板会重新出现。",
+      "failed": "仪表板未能删除"
+    },
+    "nobody": "未分配",
+    "others": "{count, plural, other {其他 # 项}}",
+    "nothing": "目前没有可显示的内容。",
+    "admins_only": "只有管理员可以查看。"
+  }
+}

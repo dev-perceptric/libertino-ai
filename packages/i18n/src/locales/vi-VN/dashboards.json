@@ -1,0 +1,87 @@
+{
+  "dashboards": {
+    "title": "Bảng điều khiển",
+    "ready_made": "Tổng quan agency",
+    "new": "Bảng điều khiển mới",
+    "edit": "Chỉnh sửa",
+    "done": "Xong",
+    "add_chart": "Thêm biểu đồ",
+    "saved": "Đã lưu bảng điều khiển",
+    "save_failed": "Chưa lưu được bảng điều khiển",
+    "waiting_work": "Mục công việc đang chờ",
+    "title_split": "{measure} {split}",
+    "measure": {
+      "open": "Mục công việc đang mở",
+      "waiting": "Chờ khách hàng phản hồi",
+      "late": "Mục công việc trễ hạn",
+      "done": "Hoàn thành tháng này",
+      "hours": "Số giờ tháng này",
+      "worth": "Giá trị thời gian tính phí tháng này"
+    },
+    "by": {
+      "client": "theo khách hàng",
+      "person": "theo thành viên",
+      "project": "theo dự án",
+      "status": "theo trạng thái"
+    },
+    "by_week": {
+      "done": "Mục công việc hoàn thành theo tuần",
+      "hours": "Số giờ theo tuần",
+      "worth": "Giá trị thời gian tính phí theo tuần"
+    },
+    "split": {
+      "none": "Một con số",
+      "client": "Khách hàng",
+      "person": "Thành viên",
+      "project": "Dự án",
+      "status": "Trạng thái",
+      "week": "Tuần"
+    },
+    "kind": {
+      "bars": "Thanh",
+      "donut": "Vòng",
+      "line": "Đường"
+    },
+    "settings": {
+      "title": "Cài đặt biểu đồ",
+      "close": "Đóng cài đặt biểu đồ",
+      "name": "Tên",
+      "name_required": "Hãy đặt tên cho bảng điều khiển để nhóm của bạn dễ tìm.",
+      "measure": "Đếm",
+      "split": "Chia theo",
+      "kind": "Hiển thị dạng",
+      "change": "Thay đổi bảng điều khiển",
+      "change_description": "Nhấp vào bút chì trên biểu đồ để thay đổi. Bạn cũng có thể kéo biểu đồ để di chuyển, hoặc kéo cạnh phải để đổi chiều rộng."
+    },
+    "actions": {
+      "move_back": "Chuyển {name} lên trước",
+      "change": "Thay đổi {name}",
+      "full_width": "Đặt {name} rộng toàn trang",
+      "smaller": "Thu nhỏ {name}",
+      "remove": "Gỡ {name}"
+    },
+    "empty": {
+      "title": "Chưa có biểu đồ nào ở đây",
+      "editing": "Hãy thêm biểu đồ đầu tiên. Bạn chọn nội dung cần đếm là xong.",
+      "description": "Biểu đồ sẽ hiện ở đây khi có người thêm."
+    },
+    "discard": {
+      "title": "Rời đi mà không lưu?",
+      "description": "Những thay đổi trên bảng điều khiển này sẽ mất.",
+      "action": "Bỏ thay đổi",
+      "keep": "Tiếp tục chỉnh sửa",
+      "leave": "Rời khỏi trang này? Những thay đổi trên bảng điều khiển chưa được lưu."
+    },
+    "delete": {
+      "action": "Xóa bảng điều khiển",
+      "title": "Xóa {name}?",
+      "description": "Cả nhóm của bạn sẽ không còn thấy bảng này. Bạn không thể hoàn tác thao tác này.",
+      "last": "Cả nhóm của bạn sẽ không còn thấy bảng này. Đây là bảng cuối cùng, nên bảng có sẵn sẽ trở lại.",
+      "failed": "Chưa xóa được bảng điều khiển"
+    },
+    "nobody": "Chưa giao",
+    "others": "{count, plural, other {# mục khác}}",
+    "nothing": "Hiện chưa có gì để hiển thị.",
+    "admins_only": "Chỉ quản trị viên mới xem được."
+  }
+}

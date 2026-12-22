@@ -1,0 +1,87 @@
+{
+  "dashboards": {
+    "title": "Dashboards",
+    "ready_made": "Overzicht van je bureau",
+    "new": "Nieuw dashboard",
+    "edit": "Bewerken",
+    "done": "Klaar",
+    "add_chart": "Grafiek toevoegen",
+    "saved": "Dashboard opgeslagen",
+    "save_failed": "Je dashboard is niet opgeslagen",
+    "waiting_work": "Wachtende werkitems",
+    "title_split": "{measure} {split}",
+    "measure": {
+      "open": "Open werkitems",
+      "waiting": "Wacht op klant",
+      "late": "Werkitems die te laat zijn",
+      "done": "Deze maand afgerond",
+      "hours": "Uren deze maand",
+      "worth": "Waarde van declarabele tijd deze maand"
+    },
+    "by": {
+      "client": "per klant",
+      "person": "per persoon",
+      "project": "per project",
+      "status": "per status"
+    },
+    "by_week": {
+      "done": "Afgeronde werkitems per week",
+      "hours": "Uren per week",
+      "worth": "Waarde van declarabele tijd per week"
+    },
+    "split": {
+      "none": "Eén getal",
+      "client": "Klant",
+      "person": "Persoon",
+      "project": "Project",
+      "status": "Status",
+      "week": "Week"
+    },
+    "kind": {
+      "bars": "Balken",
+      "donut": "Ring",
+      "line": "Lijn"
+    },
+    "settings": {
+      "title": "Grafiekinstellingen",
+      "close": "Grafiekinstellingen sluiten",
+      "name": "Naam",
+      "name_required": "Geef je dashboard een naam, zodat je team het kan vinden.",
+      "measure": "Tellen",
+      "split": "Verdelen per",
+      "kind": "Tonen als",
+      "change": "Je dashboard aanpassen",
+      "change_description": "Klik op het potlood bij een grafiek om die te wijzigen. Je kunt een grafiek ook verslepen, of aan de rechterrand trekken om de breedte te wijzigen."
+    },
+    "actions": {
+      "move_back": "{name} naar voren verplaatsen",
+      "change": "{name} wijzigen",
+      "full_width": "{name} over de volle breedte tonen",
+      "smaller": "{name} kleiner maken",
+      "remove": "{name} verwijderen"
+    },
+    "empty": {
+      "title": "Hier staan nog geen grafieken",
+      "editing": "Voeg je eerste grafiek toe. Je kiest wat je wilt tellen en hij is klaar.",
+      "description": "Grafieken verschijnen hier zodra iemand ze toevoegt."
+    },
+    "discard": {
+      "title": "Weggaan zonder op te slaan?",
+      "description": "Je wijzigingen in dit dashboard gaan verloren.",
+      "action": "Wijzigingen weggooien",
+      "keep": "Verder bewerken",
+      "leave": "Deze pagina verlaten? Je wijzigingen in het dashboard zijn nog niet opgeslagen."
+    },
+    "delete": {
+      "action": "Dashboard verwijderen",
+      "title": "{name} verwijderen?",
+      "description": "Het verdwijnt voor je hele team. Je kunt dit niet ongedaan maken.",
+      "last": "Het verdwijnt voor je hele team. Dit is je laatste dashboard, dus je krijgt het kant-en-klare dashboard terug.",
+      "failed": "Het dashboard is niet verwijderd"
+    },
+    "nobody": "Niet toegewezen",
+    "others": "{count, plural, one {# andere} other {# andere}}",
+    "nothing": "Er is nu niets om te tonen.",
+    "admins_only": "Alleen beheerders kunnen dit zien."
+  }
+}

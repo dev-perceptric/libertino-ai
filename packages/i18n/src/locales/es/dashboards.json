@@ -1,0 +1,87 @@
+{
+  "dashboards": {
+    "title": "Tableros",
+    "ready_made": "Resumen de la agencia",
+    "new": "Nuevo tablero",
+    "edit": "Editar",
+    "done": "Listo",
+    "add_chart": "Añadir gráfico",
+    "saved": "Tablero guardado",
+    "save_failed": "Su tablero no se guardó",
+    "waiting_work": "Elementos de trabajo en espera",
+    "title_split": "{measure} {split}",
+    "measure": {
+      "open": "Elementos de trabajo abiertos",
+      "waiting": "Esperando al cliente",
+      "late": "Elementos de trabajo atrasados",
+      "done": "Terminados este mes",
+      "hours": "Horas este mes",
+      "worth": "Valor del tiempo facturable este mes"
+    },
+    "by": {
+      "client": "por cliente",
+      "person": "por persona",
+      "project": "por proyecto",
+      "status": "por estado"
+    },
+    "by_week": {
+      "done": "Elementos de trabajo terminados por semana",
+      "hours": "Horas por semana",
+      "worth": "Valor del tiempo facturable por semana"
+    },
+    "split": {
+      "none": "Un solo número",
+      "client": "Cliente",
+      "person": "Persona",
+      "project": "Proyecto",
+      "status": "Estado",
+      "week": "Semana"
+    },
+    "kind": {
+      "bars": "Barras",
+      "donut": "Anillo",
+      "line": "Línea"
+    },
+    "settings": {
+      "title": "Ajustes del gráfico",
+      "close": "Cerrar los ajustes del gráfico",
+      "name": "Nombre",
+      "name_required": "Ponga un nombre a su tablero para que su equipo lo encuentre.",
+      "measure": "Contar",
+      "split": "Dividir por",
+      "kind": "Mostrar como",
+      "change": "Cambie su tablero",
+      "change_description": "Pulse el lápiz de un gráfico para cambiarlo. También puede arrastrar un gráfico para moverlo o tirar de su borde derecho para cambiar el ancho."
+    },
+    "actions": {
+      "move_back": "Mover {name} hacia delante",
+      "change": "Cambiar {name}",
+      "full_width": "Poner {name} a todo el ancho",
+      "smaller": "Reducir {name}",
+      "remove": "Quitar {name}"
+    },
+    "empty": {
+      "title": "Aún no hay gráficos aquí",
+      "editing": "Añada su primer gráfico. Elija qué contar y ya está listo.",
+      "description": "Los gráficos aparecerán aquí cuando alguien los añada."
+    },
+    "discard": {
+      "title": "¿Salir sin guardar?",
+      "description": "Se perderán los cambios que hizo en este tablero.",
+      "action": "Descartar cambios",
+      "keep": "Seguir editando",
+      "leave": "¿Salir de esta página? Los cambios en su tablero aún no se han guardado."
+    },
+    "delete": {
+      "action": "Eliminar tablero",
+      "title": "¿Eliminar {name}?",
+      "description": "Desaparecerá para todo su equipo. No podrá deshacerlo.",
+      "last": "Desaparecerá para todo su equipo. Como es su último tablero, volverá a tener el que viene preparado.",
+      "failed": "El tablero no se eliminó"
+    },
+    "nobody": "Sin asignar",
+    "others": "{count, plural, one {# más} many {# más} other {# más}}",
+    "nothing": "No hay nada que mostrar por ahora.",
+    "admins_only": "Solo los administradores pueden ver esto."
+  }
+}

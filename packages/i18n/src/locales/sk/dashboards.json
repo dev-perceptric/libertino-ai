@@ -1,0 +1,87 @@
+{
+  "dashboards": {
+    "title": "Dešbordy",
+    "ready_made": "Prehľad agentúry",
+    "new": "Nový dešbord",
+    "edit": "Upraviť",
+    "done": "Hotovo",
+    "add_chart": "Pridať graf",
+    "saved": "Dešbord uložený",
+    "save_failed": "Dešbord sa nepodarilo uložiť",
+    "waiting_work": "Čakajúce pracovné položky",
+    "title_split": "{measure} {split}",
+    "measure": {
+      "open": "Otvorené pracovné položky",
+      "waiting": "Čaká na klienta",
+      "late": "Oneskorené pracovné položky",
+      "done": "Dokončené tento mesiac",
+      "hours": "Hodiny tento mesiac",
+      "worth": "Hodnota účtovaného času tento mesiac"
+    },
+    "by": {
+      "client": "podľa klienta",
+      "person": "podľa osoby",
+      "project": "podľa projektu",
+      "status": "podľa stavu"
+    },
+    "by_week": {
+      "done": "Dokončené pracovné položky podľa týždňa",
+      "hours": "Hodiny podľa týždňa",
+      "worth": "Hodnota účtovaného času podľa týždňa"
+    },
+    "split": {
+      "none": "Jedno číslo",
+      "client": "Klient",
+      "person": "Osoba",
+      "project": "Projekt",
+      "status": "Stav",
+      "week": "Týždeň"
+    },
+    "kind": {
+      "bars": "Stĺpce",
+      "donut": "Prstenec",
+      "line": "Čiara"
+    },
+    "settings": {
+      "title": "Nastavenia grafu",
+      "close": "Zavrieť nastavenia grafu",
+      "name": "Názov",
+      "name_required": "Dajte dešbordu názov, aby ho váš tím našiel.",
+      "measure": "Čo počítať",
+      "split": "Rozdeliť podľa",
+      "kind": "Zobraziť ako",
+      "change": "Upravte svoj dešbord",
+      "change_description": "Kliknite na ceruzku pri grafe a zmeňte ho. Graf môžete aj presunúť potiahnutím alebo potiahnuť za pravý okraj a zmeniť jeho šírku."
+    },
+    "actions": {
+      "move_back": "Posunúť {name} dopredu",
+      "change": "Zmeniť {name}",
+      "full_width": "Zobraziť {name} na celú šírku",
+      "smaller": "Zmenšiť {name}",
+      "remove": "Odstrániť {name}"
+    },
+    "empty": {
+      "title": "Zatiaľ tu nie sú žiadne grafy",
+      "editing": "Pridajte prvý graf. Vyberiete, čo má počítať, a je hotovo.",
+      "description": "Grafy sa tu zobrazia, keď ich niekto pridá."
+    },
+    "discard": {
+      "title": "Odísť bez uloženia?",
+      "description": "Zmeny v tomto dešborde sa stratia.",
+      "action": "Zahodiť zmeny",
+      "keep": "Pokračovať v úpravách",
+      "leave": "Opustiť túto stránku? Zmeny v dešborde ešte nie sú uložené."
+    },
+    "delete": {
+      "action": "Odstrániť dešbord",
+      "title": "Odstrániť {name}?",
+      "description": "Zmizne celému tímu. Nedá sa to vrátiť späť.",
+      "last": "Zmizne celému tímu. Je to váš posledný dešbord, takže sa vráti ten pripravený.",
+      "failed": "Dešbord sa nepodarilo odstrániť"
+    },
+    "nobody": "Nepriradené",
+    "others": "{count, plural, one {# ďalší} few {# ďalšie} many {# ďalšieho} other {# ďalších}}",
+    "nothing": "Momentálne tu nie je čo zobraziť.",
+    "admins_only": "Toto vidia iba správcovia."
+  }
+}

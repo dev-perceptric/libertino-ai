@@ -1,0 +1,87 @@
+{
+  "dashboards": {
+    "title": "Dashbordlar",
+    "ready_made": "Ajansa genel bakış",
+    "new": "Yeni dashbord",
+    "edit": "Düzenle",
+    "done": "Bitti",
+    "add_chart": "Grafik ekle",
+    "saved": "Dashbord kaydedildi",
+    "save_failed": "Dashbordunuz kaydedilemedi",
+    "waiting_work": "Bekleyen iş öğeleri",
+    "title_split": "{measure} ({split})",
+    "measure": {
+      "open": "Açık iş öğeleri",
+      "waiting": "Müşteri bekleniyor",
+      "late": "Geciken iş öğeleri",
+      "done": "Bu ay tamamlananlar",
+      "hours": "Bu ayki saatler",
+      "worth": "Bu ayki faturalandırılır sürenin tutarı"
+    },
+    "by": {
+      "client": "müşteriye göre",
+      "person": "kişiye göre",
+      "project": "projeye göre",
+      "status": "duruma göre"
+    },
+    "by_week": {
+      "done": "Haftaya göre tamamlanan iş öğeleri",
+      "hours": "Haftaya göre saatler",
+      "worth": "Haftaya göre faturalandırılır sürenin tutarı"
+    },
+    "split": {
+      "none": "Tek sayı",
+      "client": "Müşteri",
+      "person": "Kişi",
+      "project": "Proje",
+      "status": "Durum",
+      "week": "Hafta"
+    },
+    "kind": {
+      "bars": "Çubuklar",
+      "donut": "Halka",
+      "line": "Çizgi"
+    },
+    "settings": {
+      "title": "Grafik ayarları",
+      "close": "Grafik ayarlarını kapat",
+      "name": "Ad",
+      "name_required": "Ekibinizin bulabilmesi için dashborda bir ad verin.",
+      "measure": "Sayılacak",
+      "split": "Şuna göre ayır",
+      "kind": "Görünüm",
+      "change": "Dashbordunuzu değiştirin",
+      "change_description": "Bir grafiği değiştirmek için üzerindeki kaleme tıklayın. Grafiği sürükleyerek taşıyabilir veya sağ kenarından çekerek genişliğini değiştirebilirsiniz."
+    },
+    "actions": {
+      "move_back": "Öne taşı: {name}",
+      "change": "Değiştir: {name}",
+      "full_width": "Tam genişlik yap: {name}",
+      "smaller": "Küçült: {name}",
+      "remove": "Kaldır: {name}"
+    },
+    "empty": {
+      "title": "Burada henüz grafik yok",
+      "editing": "İlk grafiğinizi ekleyin. Ne sayılacağını seçin, hemen hazır olur.",
+      "description": "Biri grafik eklediğinde burada görünür."
+    },
+    "discard": {
+      "title": "Kaydetmeden çıkılsın mı?",
+      "description": "Bu dashbordda yaptığınız değişiklikler kaybolur.",
+      "action": "Değişiklikleri sil",
+      "keep": "Düzenlemeye devam et",
+      "leave": "Bu sayfadan çıkılsın mı? Dashborddaki değişiklikleriniz henüz kaydedilmedi."
+    },
+    "delete": {
+      "action": "Dashbordu sil",
+      "title": "{name} silinsin mi?",
+      "description": "Tüm ekibiniz için kaybolur. Bu işlem geri alınamaz.",
+      "last": "Tüm ekibiniz için kaybolur. Bu son dashbordunuz olduğundan hazır olan geri gelir.",
+      "failed": "Dashbord silinemedi"
+    },
+    "nobody": "Atanmamış",
+    "others": "{count, plural, one {# diğer} other {# diğer}}",
+    "nothing": "Şu anda gösterilecek bir şey yok.",
+    "admins_only": "Bunu yalnızca yöneticiler görebilir."
+  }
+}

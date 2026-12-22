@@ -1,0 +1,211 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+"""What the charts on a dashboard count."""
+
+# Python imports
+from collections import defaultdict
+from datetime import datetime, time, timedelta
+
+# Django imports
+from django.db import models
+from django.db.models import Count, OuterRef, Subquery, Sum
+from django.utils import timezone
+
+# Module imports
+from plane.db.models import ClientWorkItem, Issue, IssueAssignee, Project, User
+from plane.utils.client_portal import ClientStatus, client_items, client_status, person_name
+from plane.utils.time_tracking import ProjectClients, entries_with_client, is_workspace_admin, team_project_ids
+
+# How far back a chart by week goes, this week included
+WEEKS = 5
+
+
+class Measure(models.TextChoices):
+    OPEN = "open"
+    DONE = "done"
+    WAITING = "waiting"
+    LATE = "late"
+    HOURS = "hours"
+    WORTH = "worth"
+
+
+class Split(models.TextChoices):
+    CLIENT = "client"
+    PERSON = "person"
+    PROJECT = "project"
+    STATUS = "status"
+    WEEK = "week"
+
+
+TIME_MEASURES = {Measure.HOURS, Measure.WORTH}
+
+
+def can_split(measure, split):
+    if split == Split.STATUS:
+        return measure == Measure.OPEN
+    if split == Split.WEEK:
+        return measure in {Measure.DONE, *TIME_MEASURES}
+    return True
+
+
+def ready_made_charts():
+    """What an agency wants to know every day. It's there from the start, so nobody begins with an empty page."""
+    charts = [
+        (Measure.OPEN, "", "number", 1),
+        (Measure.WAITING, "", "number", 1),
+        (Measure.LATE, "", "number", 1),
+        (Measure.HOURS, "", "number", 1),
+        (Measure.HOURS, Split.CLIENT, "bars", 2),
+        (Measure.OPEN, Split.PERSON, "bars", 2),
+        (Measure.DONE, Split.WEEK, "line", 2),
+        (Measure.OPEN, Split.STATUS, "donut", 2),
+    ]
+    return [
+        {
+            "id": str(number),
+            "name": "",
+            "measure": str(measure),
+            "split": str(split),
+            "kind": kind,
+            "width": width,
+        }
+        for number, (measure, split, kind, width) in enumerate(charts, start=1)
+    ]
+
+
+class ChartData:
+    """The numbers for one chart, from the projects this person works in.
+
+    ``today`` is the reader's own day and ``week_start`` the first day of their week, where Sunday is 0.
+    """
+
+    def __init__(self, user, slug, today, week_start):
+        self.user = user
+        self.slug = slug
+        self.today = today
+        first_day = today - timedelta(days=(today.isoweekday() - week_start) % 7)
+        self.weeks = [first_day - timedelta(weeks=back) for back in reversed(range(WEEKS))]
+
+    def get(self, measure, split):
+        """The total, and a row for each part. A row without a key has no client, or nobody assigned."""
+        count = self.count_time if measure in TIME_MEASURES else self.count_work
+        total, parts = count(measure, split)
+        return {"total": total, "rows": self.rows(split, parts) if split else []}
+
+    def rows(self, split, parts):
+        if split == Split.WEEK:
+            return [{"key": day.isoformat(), "name": None, "value": parts.get(day, 0)} for day in self.weeks]
+        if split == Split.STATUS:
+            return [{"key": key, "name": None, "value": parts[key]} for key in ("todo", "started", "waiting")]
+        names = self.names(split, [key for key in parts if key])
+        rows = [
+            {"key": str(key) if key else None, "name": names.get(key), "value": value}
+            for key, value in parts.items()
+            if value
+        ]
+        return sorted(rows, key=lambda row: (-row["value"], row["name"] or ""))
+
+    def names(self, split, ids):
+        if split == Split.CLIENT:
+            return {company.id: company.name for company in self.clients.companies.values()}
+        if split == Split.PERSON:
+            return {user.id: person_name(user) for user in User.objects.filter(id__in=ids)}
+        return dict(Project.objects.filter(id__in=ids).values_list("id", "name"))
+
+    @property
+    def clients(self):
+        if not hasattr(self, "_clients"):
+            self._clients = ProjectClients(self.slug)
+        return self._clients
+
+    def first_day(self, split):
+        return self.weeks[0] if split == Split.WEEK else self.today.replace(day=1)
+
+    def week_of(self, day):
+        return max(week for week in self.weeks if week <= day)
+
+    # Work items
+
+    def waiting_ids(self, projects):
+        """Work a client still has to look at."""
+        items = client_items().filter(
+            workspace__slug=self.slug, project_id__in=projects, is_shared=True, has_open_round=True
+        )
+        return {item.issue_id for item in items if client_status(item) == ClientStatus.NEEDS_REVIEW}
+
+    def work(self, measure, split, projects):
+        issues = Issue.issue_objects.filter(workspace__slug=self.slug, project_id__in=projects)
+        if measure == Measure.WAITING:
+            return issues.filter(id__in=self.waiting_ids(projects))
+        if measure == Measure.DONE:
+            # The day follows the reader's timezone, which the view turned on
+            start, end = (
+                timezone.make_aware(datetime.combine(day, time.min))
+                for day in (self.first_day(split), self.today + timedelta(days=1))
+            )
+            return issues.filter(state__group="completed", completed_at__gte=start, completed_at__lt=end)
+        issues = issues.exclude(state__group__in=["completed", "cancelled"])
+        return issues.filter(target_date__lt=self.today) if measure == Measure.LATE else issues
+
+    def count_work(self, measure, split):
+        projects = team_project_ids(self.user, self.slug)
+        issues = self.work(measure, split, projects).order_by()
+        total = issues.count()
+        parts = defaultdict(int)
+        if split == Split.CLIENT:
+            item_client = ClientWorkItem.objects.filter(issue_id=OuterRef("pk"), company__deleted_at__isnull=True)
+            rows = (
+                issues.annotate(item_client_id=Subquery(item_client.values("company_id")[:1]))
+                .values("item_client_id", "project_id")
+                .annotate(count=Count("id"))
+            )
+            for row in rows:
+                parts[self.clients.client_id(row["item_client_id"], row["project_id"])] += row["count"]
+        elif split == Split.PERSON:
+            # Work that two people share counts for both
+            assigned = IssueAssignee.objects.filter(issue__in=issues.values("id")).order_by()
+            for row in assigned.values("assignee_id").annotate(count=Count("issue_id", distinct=True)):
+                parts[row["assignee_id"]] = row["count"]
+            parts[None] = total - assigned.values("issue_id").distinct().count()
+        elif split == Split.PROJECT:
+            for row in issues.values("project_id").annotate(count=Count("id")):
+                parts[row["project_id"]] = row["count"]
+        elif split == Split.STATUS:
+            waiting = self.waiting_ids(projects)
+            parts["waiting"] = issues.filter(id__in=waiting).count()
+            parts["started"] = issues.filter(state__group="started").exclude(id__in=waiting).count()
+            parts["todo"] = total - parts["waiting"] - parts["started"]
+        elif split == Split.WEEK:
+            for completed_at in issues.values_list("completed_at", flat=True):
+                parts[self.week_of(timezone.localtime(completed_at).date())] += 1
+        return total, parts
+
+    # Time
+
+    def count_time(self, measure, split):
+        """Minutes, or what they're worth. Admins see everyone's time here, as they do on the Time page."""
+        entries = entries_with_client(self.slug).filter(date__gte=self.first_day(split), date__lte=self.today)
+        if not is_workspace_admin(self.user, self.slug):
+            entries = entries.filter(project_id__in=team_project_ids(self.user, self.slug))
+        if measure == Measure.WORTH:
+            entries = entries.filter(is_billable=True)
+        fields = ["item_client_id", "project_id", "user_id", *(["date"] if split == Split.WEEK else [])]
+        parts = defaultdict(int)
+        total = 0
+        for row in entries.order_by().values(*fields).annotate(minutes=Sum("minutes")):
+            client_id = self.clients.client_id(row["item_client_id"], row["project_id"])
+            value = row["minutes"]
+            if measure == Measure.WORTH:
+                rate = self.clients.companies[client_id].hourly_rate if client_id else None
+                value = float(value * (rate or 0) / 60)
+            key = {
+                Split.CLIENT: client_id,
+                Split.PERSON: row["user_id"],
+                Split.PROJECT: row["project_id"],
+                Split.WEEK: self.week_of(row["date"]) if split == Split.WEEK else None,
+            }.get(split)
+            parts[key] += value
+            total += value
+        return total, parts

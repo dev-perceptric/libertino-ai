@@ -1,0 +1,87 @@
+{
+  "dashboards": {
+    "title": "Dashboards",
+    "ready_made": "Visão geral da agência",
+    "new": "Novo dashboard",
+    "edit": "Editar",
+    "done": "Concluir",
+    "add_chart": "Adicionar gráfico",
+    "saved": "Dashboard salvo",
+    "save_failed": "Seu dashboard não foi salvo",
+    "waiting_work": "Itens de trabalho em espera",
+    "title_split": "{measure} {split}",
+    "measure": {
+      "open": "Itens de trabalho abertos",
+      "waiting": "Aguardando o cliente",
+      "late": "Itens de trabalho atrasados",
+      "done": "Concluídos neste mês",
+      "hours": "Horas neste mês",
+      "worth": "Valor do tempo faturável neste mês"
+    },
+    "by": {
+      "client": "por cliente",
+      "person": "por pessoa",
+      "project": "por projeto",
+      "status": "por status"
+    },
+    "by_week": {
+      "done": "Itens de trabalho concluídos por semana",
+      "hours": "Horas por semana",
+      "worth": "Valor do tempo faturável por semana"
+    },
+    "split": {
+      "none": "Um número só",
+      "client": "Cliente",
+      "person": "Pessoa",
+      "project": "Projeto",
+      "status": "Status",
+      "week": "Semana"
+    },
+    "kind": {
+      "bars": "Barras",
+      "donut": "Rosca",
+      "line": "Linha"
+    },
+    "settings": {
+      "title": "Configurações do gráfico",
+      "close": "Fechar as configurações do gráfico",
+      "name": "Nome",
+      "name_required": "Dê um nome ao dashboard para sua equipe encontrá-lo.",
+      "measure": "Contar",
+      "split": "Dividir por",
+      "kind": "Mostrar como",
+      "change": "Mude seu dashboard",
+      "change_description": "Clique no lápis de um gráfico para mudá-lo. Você também pode arrastar um gráfico para movê-lo ou puxar a borda direita para mudar a largura."
+    },
+    "actions": {
+      "move_back": "Mover {name} para a frente",
+      "change": "Mudar {name}",
+      "full_width": "Colocar {name} na largura total",
+      "smaller": "Diminuir {name}",
+      "remove": "Remover {name}"
+    },
+    "empty": {
+      "title": "Ainda não há gráficos aqui",
+      "editing": "Adicione seu primeiro gráfico. Escolha o que contar e pronto.",
+      "description": "Os gráficos aparecem aqui quando alguém os adiciona."
+    },
+    "discard": {
+      "title": "Sair sem salvar?",
+      "description": "As mudanças que você fez neste dashboard serão perdidas.",
+      "action": "Descartar mudanças",
+      "keep": "Continuar editando",
+      "leave": "Sair desta página? As mudanças no seu dashboard ainda não foram salvas."
+    },
+    "delete": {
+      "action": "Excluir dashboard",
+      "title": "Excluir {name}?",
+      "description": "Ele some para toda a sua equipe. Não é possível desfazer.",
+      "last": "Ele some para toda a sua equipe. Como é seu último dashboard, o que já vem pronto volta.",
+      "failed": "O dashboard não foi excluído"
+    },
+    "nobody": "Sem responsável",
+    "others": "{count, plural, one {Mais #} many {Mais #} other {Mais #}}",
+    "nothing": "Nada para mostrar no momento.",
+    "admins_only": "Só administradores podem ver isto."
+  }
+}

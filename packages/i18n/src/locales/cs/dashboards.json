@@ -1,0 +1,87 @@
+{
+  "dashboards": {
+    "title": "Dashboards",
+    "ready_made": "Přehled agentury",
+    "new": "Nový dashboard",
+    "edit": "Upravit",
+    "done": "Hotovo",
+    "add_chart": "Přidat graf",
+    "saved": "Dashboard uložen",
+    "save_failed": "Dashboard se nepodařilo uložit",
+    "waiting_work": "Čekající pracovní položky",
+    "title_split": "{measure} {split}",
+    "measure": {
+      "open": "Otevřené pracovní položky",
+      "waiting": "Čeká na klienta",
+      "late": "Zpožděné pracovní položky",
+      "done": "Dokončeno tento měsíc",
+      "hours": "Hodiny tento měsíc",
+      "worth": "Hodnota účtovaného času tento měsíc"
+    },
+    "by": {
+      "client": "podle klienta",
+      "person": "podle osoby",
+      "project": "podle projektu",
+      "status": "podle stavu"
+    },
+    "by_week": {
+      "done": "Dokončené pracovní položky podle týdne",
+      "hours": "Hodiny podle týdne",
+      "worth": "Hodnota účtovaného času podle týdne"
+    },
+    "split": {
+      "none": "Jedno číslo",
+      "client": "Klient",
+      "person": "Osoba",
+      "project": "Projekt",
+      "status": "Stav",
+      "week": "Týden"
+    },
+    "kind": {
+      "bars": "Sloupce",
+      "donut": "Prstenec",
+      "line": "Čára"
+    },
+    "settings": {
+      "title": "Nastavení grafu",
+      "close": "Zavřít nastavení grafu",
+      "name": "Název",
+      "name_required": "Dejte dashboardu název, aby ho váš tým našel.",
+      "measure": "Co počítat",
+      "split": "Rozdělit podle",
+      "kind": "Zobrazit jako",
+      "change": "Upravte svůj dashboard",
+      "change_description": "Klikněte na tužku u grafu a změňte ho. Graf můžete také přetáhnout jinam nebo zatáhnout za pravý okraj a změnit jeho šířku."
+    },
+    "actions": {
+      "move_back": "Posunout {name} dopředu",
+      "change": "Změnit {name}",
+      "full_width": "Zobrazit {name} na celou šířku",
+      "smaller": "Zmenšit {name}",
+      "remove": "Odebrat {name}"
+    },
+    "empty": {
+      "title": "Zatím tu nejsou žádné grafy",
+      "editing": "Přidejte první graf. Vyberete, co má počítat, a je hotovo.",
+      "description": "Grafy se tu zobrazí, jakmile je někdo přidá."
+    },
+    "discard": {
+      "title": "Odejít bez uložení?",
+      "description": "Změny v tomto dashboardu se ztratí.",
+      "action": "Zahodit změny",
+      "keep": "Pokračovat v úpravách",
+      "leave": "Opustit tuto stránku? Změny v dashboardu zatím nejsou uložené."
+    },
+    "delete": {
+      "action": "Smazat dashboard",
+      "title": "Smazat {name}?",
+      "description": "Zmizí celému týmu. Nejde to vrátit zpět.",
+      "last": "Zmizí celému týmu. Je to váš poslední dashboard, takže se vrátí ten připravený.",
+      "failed": "Dashboard se nepodařilo smazat"
+    },
+    "nobody": "Nepřiřazeno",
+    "others": "{count, plural, one {# další} few {# další} many {# dalšího} other {# dalších}}",
+    "nothing": "Teď tu není co zobrazit.",
+    "admins_only": "Tohle vidí jen správci."
+  }
+}
