@@ -10,6 +10,7 @@ from plane.app.views.time_tracking import (
     TimeEntryEndpoint,
     TimeReportEndpoint,
     TimerEndpoint,
+    WorkItemLineEndpoint,
     WorkItemTimeEndpoint,
 )
 
@@ -23,5 +24,10 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:issue_id>/time/",
         WorkItemTimeEndpoint.as_view(),
         name="work-item-time",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:issue_id>/line/",
+        WorkItemLineEndpoint.as_view(),
+        name="work-item-line",
     ),
 ]

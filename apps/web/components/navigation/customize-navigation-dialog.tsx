@@ -7,10 +7,8 @@
 import { useCallback, useId, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { observer } from "mobx-react";
-import { useParams } from "next/navigation";
 import { CloseOutline, DragDropOutline } from "@makeplane/propel/icons";
 // plane imports
-import { WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Checkbox } from "@makeplane/propel/components/checkbox";
 import { CheckboxField } from "@makeplane/propel/components/checkbox-field";
@@ -40,7 +38,7 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Sortable } from "@plane/blocks/common";
 // hooks
-import { useUserPermissions } from "@/hooks/store/user";
+import { useNavigationGroups } from "@/hooks/use-navigation-groups";
 import {
   usePersonalNavigationPreferences,
   useProjectNavigationPreferences,
@@ -52,13 +50,6 @@ import type { TPersonalNavigationItemKey } from "@plane/types";
 type TCustomizeNavigationDialogProps = {
   isOpen: boolean;
   onClose: () => void;
-};
-
-type TWorkspaceNavigationItem = {
-  key: string;
-  labelTranslationKey: string;
-  isPinned: boolean;
-  sortOrder: number;
 };
 
 const PERSONAL_ITEMS: Array<{ key: TPersonalNavigationItemKey; labelTranslationKey: string }> = [
@@ -111,11 +102,7 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
   const { t } = useTranslation();
   const projectCountId = useId();
 
-  // router
-  const { workspaceSlug } = useParams();
-
   // store hooks
-  const { allowPermissions } = useUserPermissions();
   const {
     preferences: personalPreferences,
     togglePersonalItem,
@@ -127,45 +114,14 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
     updateShowLimitedProjects,
     updateLimitedProjectsCount,
   } = useProjectNavigationPreferences();
-  const {
-    preferences: workspacePreferences,
-    toggleWorkspaceItem,
-    updateWorkspaceItemOrder,
-  } = useWorkspaceNavigationPreferences();
+  const { toggleWorkspaceItem, updateWorkspaceItemOrder } = useWorkspaceNavigationPreferences();
+  const groups = useNavigationGroups().filter(({ movable }) => movable.length > 0);
 
   // local state for limited projects count input
   const [projectCountInput, setProjectCountInput] = useState(projectPreferences.limitedProjectsCount.toString());
 
   // Filter personal items by feature flags
   const filteredPersonalItems = PERSONAL_ITEMS;
-
-  // Filter workspace items by permissions and feature flags, then get pinned/unpinned items
-  const workspaceItems = useMemo(() => {
-    const items = WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS.filter((item) => {
-      // Permission check
-      const hasPermission = allowPermissions(
-        item.access,
-        EUserPermissionsLevel.WORKSPACE,
-        workspaceSlug?.toString() || ""
-      );
-      return hasPermission;
-    }).map((item) => {
-      // Get pinned status and sort order from localStorage
-      const preference = workspacePreferences.items[item.key];
-      const isPinned = preference?.is_pinned ?? false;
-      const sortOrder = preference?.sort_order ?? 0;
-
-      return {
-        key: item.key,
-        labelTranslationKey: item.labelTranslationKey,
-        isPinned,
-        sortOrder,
-      };
-    });
-
-    // oxlint-disable-next-line unicorn/no-array-sort
-    return items.sort((a, b) => a.sortOrder - b.sortOrder);
-  }, [workspaceSlug, allowPermissions, workspacePreferences]);
 
   // Handle checkbox toggle
   const handleWorkspaceItemToggle = useCallback(
@@ -175,9 +131,9 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
     [toggleWorkspaceItem]
   );
 
-  // Handle reorder of pinned workspace items
+  // The order counts inside a group
   const handleReorder = useCallback(
-    (newData: TWorkspaceNavigationItem[]) => {
+    (newData: { key: string }[]) => {
       const itemsWithOrder = newData.map((item, index) => ({
         key: item.key,
         sortOrder: index,
@@ -295,26 +251,27 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
                 </div>
               </NavigationSection>
 
-              {/* Workspace Section */}
-              <NavigationSection title={t("common.workspace")}>
-                <div className="flex flex-col gap-1 rounded-lg border border-subtle bg-layer-1 px-3 py-2">
-                  {/* Pinned Items - Draggable */}
-                  <Sortable
-                    data={workspaceItems}
-                    onChange={handleReorder}
-                    keyExtractor={(item) => item.key}
-                    id="workspace-pinned-items"
-                    render={(item) => (
-                      <SortableCheckboxRow
-                        checked={!!workspacePreferences.items[item.key]?.is_pinned}
-                        onCheckedChange={(checked) => handleWorkspaceItemToggle(item.key, checked)}
-                      >
-                        {t(item.labelTranslationKey)}
-                      </SortableCheckboxRow>
-                    )}
-                  />
-                </div>
-              </NavigationSection>
+              {/* The pages of each group that can be hidden */}
+              {groups.map(({ key, labelTranslationKey, movable }) => (
+                <NavigationSection key={key} title={t(labelTranslationKey)}>
+                  <div className="flex flex-col gap-1 rounded-lg border border-subtle bg-layer-1 px-3 py-2">
+                    <Sortable
+                      data={movable}
+                      onChange={handleReorder}
+                      keyExtractor={(item) => item.key}
+                      id={`${key}-items`}
+                      render={(item) => (
+                        <SortableCheckboxRow
+                          checked={item.isPinned}
+                          onCheckedChange={(checked) => handleWorkspaceItemToggle(item.key, checked)}
+                        >
+                          {t(item.labelTranslationKey)}
+                        </SortableCheckboxRow>
+                      )}
+                    />
+                  </div>
+                </NavigationSection>
+              ))}
 
               {/* Projects Section */}
               <NavigationSection title={t("projects")}>

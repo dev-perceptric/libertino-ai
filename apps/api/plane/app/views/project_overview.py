@@ -19,9 +19,12 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
+from plane.app.views.budget.base import budget_data
 from plane.app.views.portal.team import REMINDER_PAUSE
-from plane.db.models import ClientContact, Issue, Project, ProjectHealth, ProjectMember, ProjectUpdate
+from plane.db.models import BudgetState, ClientContact, Issue, Project, ProjectHealth, ProjectMember, ProjectUpdate
+from plane.utils.budget import budget_sums
 from plane.utils.client_portal import ClientStatus, client_items, client_status, companies_for_project, person_name
+from plane.utils.money import Money
 from plane.utils.time_tracking import ProjectClients, entries_with_client, is_workspace_admin, team_project_ids
 
 TEAM = [ROLE.ADMIN, ROLE.MEMBER]
@@ -114,6 +117,7 @@ class ProjectOverviewEndpoint(BaseAPIView):
                 "attention": attention[:MAX_ATTENTION],
                 "attention_count": len(attention),
                 "time": self.time(slug, project_id, today),
+                "budgets": self.budgets(slug, project_id, today),
                 "updates": updates_data(
                     project_id,
                     {company.id for company in companies},
@@ -184,6 +188,17 @@ class ProjectOverviewEndpoint(BaseAPIView):
             "waiting": groups["waiting"],
             "done": groups["completed"],
         }
+
+    def budgets(self, slug, project_id, today):
+        """What's left on the active budgets of this project, the same numbers as on the budget page."""
+        money = Money(self.request.user, slug)
+        budgets = list(
+            money.budgets()
+            .filter(project_id=project_id, state=BudgetState.ACTIVE)
+            .select_related("workspace", "client__workspace", "project", "owner")
+        )
+        sums = budget_sums(budgets, today)
+        return [budget_data(budget, sums[budget.id], money.sees(budget)) for budget in budgets]
 
     def time(self, slug, project_id, today):
         """This month's hours, next to what the client pays for when it's the project's only one."""

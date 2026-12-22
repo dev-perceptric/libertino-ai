@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+import type { TAmount } from "./time-tracking";
+
 export type TChartMeasure = "open" | "done" | "waiting" | "late" | "hours" | "worth";
 
 /** Empty: one number. */
@@ -45,4 +47,6 @@ export type TDashboardChartData = {
   /** Can be less than its rows together, because work that two people share counts for both. */
   total: number;
   rows: TChartRow[];
+  /** What the work is worth in other currencies than the workspace's, which aren't in the total. */
+  others?: TAmount[];
 };

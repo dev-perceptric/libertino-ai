@@ -50,7 +50,9 @@ class ClientCompany(BaseModel):
     )
     # Whether the client sees the work the team adds to their projects from now on
     shares_new_work = models.BooleanField(default=False)
-    # What an hour costs this client, in the workspace's currency. Only admins ever see it.
+    # What this client pays in. Empty: the workspace's currency
+    currency = models.CharField(max_length=3, blank=True)
+    # What an hour costs this client. Only for people who may see money
     hourly_rate = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True)
     # The hours this client pays for each month
     monthly_hours = models.PositiveIntegerField(null=True, blank=True)
@@ -70,6 +72,10 @@ class ClientCompany(BaseModel):
 
     def __str__(self):
         return self.name
+
+    @property
+    def pays_in(self):
+        return self.currency or self.workspace.currency
 
 
 class ClientCompanyProject(ProjectBaseModel):

@@ -7,6 +7,7 @@
 # Python imports
 from collections import defaultdict
 from datetime import datetime, time, timedelta
+from decimal import Decimal
 
 # Django imports
 from django.db import models
@@ -14,7 +15,8 @@ from django.db.models import Count, OuterRef, Subquery, Sum
 from django.utils import timezone
 
 # Module imports
-from plane.db.models import ClientWorkItem, Issue, IssueAssignee, Project, User
+from plane.db.models import ClientWorkItem, Issue, IssueAssignee, Project, User, Workspace
+from plane.utils.budget import entry_worths
 from plane.utils.client_portal import ClientStatus, client_items, client_status, person_name
 from plane.utils.time_tracking import ProjectClients, entries_with_client, is_workspace_admin, team_project_ids
 
@@ -90,7 +92,9 @@ class ChartData:
 
     def get(self, measure, split):
         """The total, and a row for each part. A row without a key has no client, or nobody assigned."""
-        count = self.count_time if measure in TIME_MEASURES else self.count_work
+        if measure == Measure.WORTH:
+            return self.count_worth(split)
+        count = self.count_time if measure == Measure.HOURS else self.count_work
         total, parts = count(measure, split)
         return {"total": total, "rows": self.rows(split, parts) if split else []}
 
@@ -185,27 +189,44 @@ class ChartData:
     # Time
 
     def count_time(self, measure, split):
-        """Minutes, or what they're worth. Admins see everyone's time here, as they do on the Time page."""
-        entries = entries_with_client(self.slug).filter(date__gte=self.first_day(split), date__lte=self.today)
-        if not is_workspace_admin(self.user, self.slug):
-            entries = entries.filter(project_id__in=team_project_ids(self.user, self.slug))
-        if measure == Measure.WORTH:
-            entries = entries.filter(is_billable=True)
         fields = ["item_client_id", "project_id", "user_id", *(["date"] if split == Split.WEEK else [])]
         parts = defaultdict(int)
         total = 0
-        for row in entries.order_by().values(*fields).annotate(minutes=Sum("minutes")):
-            client_id = self.clients.client_id(row["item_client_id"], row["project_id"])
-            value = row["minutes"]
-            if measure == Measure.WORTH:
-                rate = self.clients.companies[client_id].hourly_rate if client_id else None
-                value = float(value * (rate or 0) / 60)
-            key = {
-                Split.CLIENT: client_id,
-                Split.PERSON: row["user_id"],
-                Split.PROJECT: row["project_id"],
-                Split.WEEK: self.week_of(row["date"]) if split == Split.WEEK else None,
-            }.get(split)
-            parts[key] += value
-            total += value
+        for row in self.time(split).order_by().values(*fields).annotate(minutes=Sum("minutes")):
+            parts[self.time_key(split, row)] += row["minutes"]
+            total += row["minutes"]
         return total, parts
+
+    def time(self, split):
+        """Admins see everyone's time here, as they do on the Time page."""
+        entries = entries_with_client(self.slug).filter(date__gte=self.first_day(split), date__lte=self.today)
+        if not is_workspace_admin(self.user, self.slug):
+            entries = entries.filter(project_id__in=team_project_ids(self.user, self.slug))
+        return entries
+
+    def time_key(self, split, row):
+        if split == Split.CLIENT:
+            return self.clients.client_id(row["item_client_id"], row["project_id"])
+        if split == Split.WEEK:
+            return self.week_of(row["date"])
+        return {Split.PERSON: row["user_id"], Split.PROJECT: row["project_id"]}.get(split)
+
+    def count_worth(self, split):
+        """What time is worth, in the workspace's currency. Other currencies are never added to it."""
+        currency = Workspace.objects.values_list("currency", flat=True).get(slug=self.slug)
+        entries = self.time(split)
+        worths = entry_worths(entries, self.clients, self.today)
+        totals = defaultdict(Decimal)
+        parts = defaultdict(Decimal)
+        for row in entries.values("id", "item_client_id", "project_id", "user_id", "date"):
+            paid_in, amount = worths.get(row["id"], (currency, 0))
+            totals[paid_in] += amount
+            if paid_in == currency:
+                parts[self.time_key(split, row)] += amount
+        return {
+            "total": float(totals.pop(currency, 0)),
+            "rows": self.rows(split, {key: float(value) for key, value in parts.items()}) if split else [],
+            "others": [
+                {"currency": paid_in, "amount": str(amount)} for paid_in, amount in sorted(totals.items()) if amount
+            ],
+        }

@@ -17,6 +17,7 @@ from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.db.models import Dashboard, Workspace
 from plane.utils.dashboard import ChartData, Measure, Split, can_split, ready_made_charts
+from plane.utils.money import Money
 from plane.utils.time_tracking import is_workspace_admin
 
 TEAM = [ROLE.ADMIN, ROLE.MEMBER]
@@ -128,7 +129,7 @@ class ChartDataEndpoint(BaseAPIView):
         serializer = ChartDataSerializer(data=request.query_params)
         serializer.is_valid(raise_exception=True)
         query = serializer.validated_data
-        if query["measure"] == Measure.WORTH and not is_workspace_admin(request.user, slug):
-            raise PermissionDenied("Only admins can see what time is worth.")
+        if query["measure"] == Measure.WORTH and not Money(request.user, slug).sees_all:
+            raise PermissionDenied("Ask an admin if you need to see what time is worth.")
         data = ChartData(request.user, slug, query["today"], query["week_start"])
         return Response(data.get(query["measure"], query["split"]))

@@ -295,18 +295,60 @@ export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS: Record<string, IWorkspac
     access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
     highlight: (pathname: string, url: string) => pathname.includes(url),
   },
+  budgets: {
+    key: "budgets",
+    labelTranslationKey: "budgets.title",
+    href: `/budgets/`,
+    access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
+    highlight: (pathname: string, url: string) => pathname.includes(url),
+  },
 };
 
 export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS_LINKS: IWorkspaceSidebarNavigationItem[] = [
   WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["home"],
 ];
 
-export const WORKSPACE_SIDEBAR_STATIC_PINNED_NAVIGATION_ITEMS_LINKS: IWorkspaceSidebarNavigationItem[] = [
-  WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["projects"],
-  WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["clients"],
-  WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["dashboards"],
-  WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["time"],
+export type TWorkspaceNavigationGroup = {
+  key: string;
+  labelTranslationKey: string;
+  /** In the order they start in. Pages people can hide also follow their own order. */
+  items: IWorkspaceSidebarNavigationItem[];
+};
+
+/** The menu, by the part of the business a page belongs to. A group without pages for the reader isn't shown. */
+export const WORKSPACE_NAVIGATION_GROUPS: TWorkspaceNavigationGroup[] = [
+  {
+    key: "clients",
+    labelTranslationKey: "sidebar.groups.clients",
+    items: [WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["clients"]],
+  },
+  {
+    key: "work",
+    labelTranslationKey: "sidebar.groups.work",
+    items: [
+      WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["projects"],
+      WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["time"],
+      WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS["views"],
+      WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS["archives"],
+    ],
+  },
+  {
+    key: "money",
+    labelTranslationKey: "sidebar.groups.money",
+    items: [WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["budgets"]],
+  },
+  {
+    key: "insights",
+    labelTranslationKey: "sidebar.groups.insights",
+    items: [
+      WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["dashboards"],
+      WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS["analytics"],
+    ],
+  },
 ];
+
+/** Pages people can hide from their menu, pin again and move around. The others always stay. */
+export const canHideNavigationItem = (key: string) => key in WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS;
 
 export const IS_FAVORITE_MENU_OPEN = "is_favorite_menu_open";
 export const WORKSPACE_DEFAULT_SEARCH_RESULT: IWorkspaceSearchResults = {

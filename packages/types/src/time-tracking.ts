@@ -4,6 +4,12 @@
  * See the LICENSE file for details.
  */
 
+/** An amount as text, with the cents of its currency. */
+export type TAmount = {
+  currency: string;
+  amount: string;
+};
+
 export type TTimer = {
   issue_id: string;
   project_id: string;
@@ -23,10 +29,17 @@ export type TTimeEntryPayload = {
   date: string;
   note: string;
   is_billable: boolean;
+  /** Left out: the same as the hours worked. Changing it takes access to money or an admin of the project. */
+  billable_minutes?: number;
+  /** The line of a budget. Left out: Libertino picks one. Empty: none. */
+  service_id?: string | null;
 };
 
-export type TTimeEntry = TTimeEntryPayload & {
+export type TTimeEntry = Required<TTimeEntryPayload> & {
   id: string;
+  line_name: string | null;
+  budget_id: string | null;
+  budget_name: string | null;
   /** Empty when the work item was deleted. Its time stays. */
   issue_id: string | null;
   project_id: string;
@@ -37,8 +50,10 @@ export type TTimeEntry = TTimeEntryPayload & {
   user_name: string;
   user_avatar: string | null;
   can_edit: boolean;
-  /** Only for admins. */
-  worth?: number;
+  /** This person can bill other hours than were worked. */
+  can_bill: boolean;
+  /** Only for people who see amounts. Empty when nobody pays for it. */
+  worth?: TAmount | null;
 };
 
 export type TWorkItemTime = {
@@ -53,14 +68,14 @@ export type TTimeReportRow = {
   user_id: string;
   minutes: number;
   billable_minutes: number;
-  /** Only for admins. */
-  worth?: number;
+  /** Only for people who see amounts, one for each currency. */
+  worth?: TAmount[];
 };
 
 export type TTimeReport = {
   rows: TTimeReportRow[];
   /** `monthly_hours` is empty for someone who can't see all of the client's work. */
-  clients: { id: string; name: string; monthly_hours: number | null }[];
+  clients: { id: string; name: string; monthly_hours: number | null; currency: string }[];
   people: { id: string; name: string; avatar_url: string | null }[];
   projects: { id: string; name: string }[];
 };
