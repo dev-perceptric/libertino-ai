@@ -44,11 +44,23 @@ class TestGuestMemberFields:
 
     def test_workspace_member_retrieve(self, guest_client, workspace):
         member = WorkspaceMember.objects.filter(workspace=workspace, role=20).first()
+        ProjectMember.objects.create(
+            workspace=workspace, project=guest_client.project, member=member.member, role=20, is_active=True
+        )
 
         response = guest_client.get(f"/api/workspaces/{workspace.slug}/members/{member.id}/")
 
         assert response.status_code == 200
         assert set(response.data) == ALLOWED
+
+    def test_people_outside_the_guests_projects_stay_hidden(self, guest_client, workspace):
+        member = WorkspaceMember.objects.filter(workspace=workspace, role=20).first()
+
+        response = guest_client.get(f"/api/workspaces/{workspace.slug}/members/{member.id}/")
+        listed = guest_client.get(f"/api/workspaces/{workspace.slug}/members/")
+
+        assert response.status_code == 404
+        assert str(member.id) not in {str(row["id"]) for row in listed.data}
 
     def test_project_member_list(self, guest_client, workspace):
         response = guest_client.get(f"/api/workspaces/{workspace.slug}/projects/{guest_client.project.id}/members/")

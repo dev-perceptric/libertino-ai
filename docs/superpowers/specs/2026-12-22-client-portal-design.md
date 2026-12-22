@@ -56,6 +56,7 @@ the description, so a client's edit never overwrites what the team wrote.
 - Client: `/portal/<slug>` with Home, Requests, Files, request detail, new request, and the join page.
 - Team: "Clients" in the workspace sidebar, "Client portal" in workspace settings, and a "Client" section on work items
   (share switch, reviews). Declining a client's request asks for a reason.
+- Clients never see the app's settings, so their account menu holds the language choice.
 - All of it uses the existing shell, propel components, tokens and icons. The portal shows the workspace logo and one
   accent color picked in settings.
 

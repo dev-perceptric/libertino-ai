@@ -255,7 +255,7 @@ class TestInvitations:
         dana = UserFactory(email="dana@acme.test", first_name="", last_name="")
         assert _client(dana).post(join, {"token": contact.token}, format="json").status_code == 200
         dana.refresh_from_db()
-        assert (dana.first_name, dana.last_name) == ("Dana", "Lee")
+        assert (dana.first_name, dana.last_name, dana.display_name) == ("Dana", "Lee", "Dana Lee")
         assert _client(dana).get("/api/portal/northside/").status_code == 200
         # A new account goes to the portal, never to workspace onboarding
         assert get_redirection_path(dana) == "portal/northside"

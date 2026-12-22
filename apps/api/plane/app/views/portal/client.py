@@ -246,7 +246,9 @@ class PortalJoinEndpoint(BaseAPIView):
         # A new account has no name yet, the team typed one with the invitation
         if contact.name and not request.user.first_name:
             request.user.first_name, _, request.user.last_name = contact.name.partition(" ")
-            request.user.save(update_fields=["first_name", "last_name"])
+            # Shown to the team on comments, where the start of an email address says very little
+            request.user.display_name = contact.name
+            request.user.save(update_fields=["first_name", "last_name", "display_name"])
         return Response({"slug": slug})
 
 
