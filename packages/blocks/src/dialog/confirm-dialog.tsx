@@ -33,6 +33,8 @@ export type TConfirmDialogVariant = "danger" | "primary" | "warning";
 type ConfirmDialogBaseProps = {
   /** Supporting copy under the title. Rendered inside the dialog's `<p>` description. */
   content: React.ReactNode | string;
+  /** Extra fields under the description, such as a reason. `content` can't hold them, it's inside a `<p>`. */
+  children?: React.ReactNode;
   /** Called whenever the dialog asks to close — the cancel button or `Esc`. */
   handleClose: () => void;
   /** Called when the confirm button is pressed. */
@@ -99,6 +101,7 @@ const BUTTON_VARIANTS: Record<TConfirmDialogVariant, ButtonVariant> = {
  */
 export function ConfirmDialog(props: ConfirmDialogProps) {
   const {
+    children,
     content,
     handleClose,
     handleSubmit,
@@ -142,6 +145,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
               <AlertDialogDescription>{content}</AlertDialogDescription>
             </AlertDialogIntro>
           </AlertDialogHeader>
+          {children}
         </AlertDialogBody>
         <AlertDialogActions>
           <Button

@@ -99,6 +99,8 @@ export interface IUserSettings {
     fallback_workspace_id: string | undefined;
     fallback_workspace_slug: string | undefined;
     invites: number | undefined;
+    /** The client portal to open, for someone who is a client and in no workspace. */
+    portal_slug?: string | null;
   };
 }
 

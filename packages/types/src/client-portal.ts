@@ -1,0 +1,214 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+/** Where work stands, in the words a client sees. */
+export type TClientStatus = "received" | "in_progress" | "needs_review" | "done" | "closed";
+
+export type TRequestQuestionType = "short_text" | "long_text" | "choice" | "date" | "file";
+
+export type TRequestQuestion = {
+  id: string;
+  label: string;
+  type: TRequestQuestionType;
+  required: boolean;
+  options: string[];
+};
+
+/** Text for most questions, file ids for a file question. */
+export type TRequestAnswerValue = string | string[];
+
+export type TClientFile = {
+  id: string;
+  name: string;
+  size: number | null;
+  url: string;
+};
+
+export type TClientLink = {
+  title: string;
+  url: string;
+};
+
+export type TRequestAnswer = TRequestQuestion & {
+  value: string | TClientFile[];
+};
+
+export type TReviewDecision = "approved" | "changes";
+
+export type TReviewRound = {
+  id: string;
+  version: number;
+  note: string;
+  files: TClientFile[];
+  links: TClientLink[];
+  sent_by: string;
+  sent_at: string;
+  /** Empty while the client hasn't answered. */
+  decision: TReviewDecision | "";
+  comment: string;
+  decided_by: string;
+  decided_at: string | null;
+};
+
+// ---------------------------------------------------------------------------
+// The client's side
+// ---------------------------------------------------------------------------
+
+export type TPortalLook = {
+  name: string;
+  accent_color: string;
+  welcome_message: string;
+};
+
+export type TPortalSummary = TPortalLook & {
+  logo_url: string | null;
+  workspace_name: string;
+  workspace_slug: string;
+};
+
+export type TPortalRequestType = {
+  id: string;
+  name: string;
+  description: string;
+  questions: TRequestQuestion[];
+};
+
+export type TPortalCompany = {
+  id: string;
+  name: string;
+  request_types: TPortalRequestType[];
+};
+
+export type TPortal = TPortalSummary & {
+  is_preview: boolean;
+  user: { name: string; email: string; avatar_url: string | null };
+  companies: TPortalCompany[];
+  file_size_limit: number;
+};
+
+export type TPortalInvitation = {
+  portal: TPortalSummary;
+  company_name: string;
+  email: string;
+};
+
+export type TPortalItem = {
+  id: string;
+  key: string;
+  name: string;
+  status: TClientStatus;
+  due_date: string | null;
+  request_type: string;
+  company_id: string;
+  company_name: string;
+  requested_by: string;
+  created_at: string;
+  decline_reason: string;
+  can_edit: boolean;
+};
+
+export type TPortalComment = {
+  id: string;
+  html: string;
+  author: string;
+  avatar_url: string | null;
+  is_team: boolean;
+  created_at: string;
+};
+
+export type TPortalItemDetail = TPortalItem & {
+  answers: TRequestAnswer[];
+  files: TClientFile[];
+  rounds: TReviewRound[];
+  comments: TPortalComment[];
+};
+
+export type TPortalFileRow = TClientFile & {
+  item_id: string;
+  item_name: string;
+  company_name: string;
+  from_team: boolean;
+  version: number | null;
+  approved: boolean;
+  added_at: string;
+};
+
+export type TPortalRequestPayload = {
+  company_id: string;
+  request_type_id: string;
+  name: string;
+  answers: Record<string, TRequestAnswerValue>;
+};
+
+// ---------------------------------------------------------------------------
+// The team's side
+// ---------------------------------------------------------------------------
+
+export type TClientContact = {
+  id: string;
+  name: string;
+  email: string;
+  avatar_url: string | null;
+  joined_at: string | null;
+  invited_at: string;
+  /** Only for admins, and only until the person joins. */
+  token?: string;
+};
+
+export type TClientCompany = {
+  id: string;
+  name: string;
+  request_project_id: string | null;
+  project_ids: string[];
+  contacts: TClientContact[];
+  created_at: string;
+};
+
+export type TClientCompanyPayload = {
+  name: string;
+  project_ids: string[];
+  request_project_id: string | null;
+};
+
+export type TClientWorkItem = {
+  id: string;
+  issue_id: string;
+  project_id: string;
+  key: string;
+  name: string;
+  status: TClientStatus;
+  company_id: string;
+  company_name: string;
+  is_request: boolean;
+  created_at: string;
+};
+
+export type TRequestType = TPortalRequestType & {
+  /** Set when only this project's clients can use it. */
+  project_id: string | null;
+};
+
+export type TWorkItemClient = {
+  /** The clients of the work item's project. */
+  companies: { id: string; name: string }[];
+  is_shared: boolean;
+  item:
+    | (TClientWorkItem & {
+        request_type: string;
+        requested_by: string;
+        answers: TRequestAnswer[];
+        decline_reason: string;
+        is_waiting: boolean;
+        rounds: TReviewRound[];
+      })
+    | null;
+};
+
+export type TReviewPayload = {
+  note: string;
+  file_ids: string[];
+  links: TClientLink[];
+};

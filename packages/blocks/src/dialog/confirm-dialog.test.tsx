@@ -57,6 +57,15 @@ describe("ConfirmDialog open state", () => {
     expect(dialog.hasAttribute("data-prevent-outside-click")).toBe(true);
   });
 
+  it("keeps extra fields next to the description, so they aren't part of it", async () => {
+    renderDialog({ children: <input aria-label="Reason" /> });
+    const dialog = await screen.findByRole("alertdialog", { name: "Delete cycle" });
+    const field = screen.getByRole("textbox", { name: "Reason" });
+    const description = document.getElementById(dialog.getAttribute("aria-describedby") ?? "");
+    expect(dialog.contains(field)).toBe(true);
+    expect(description?.contains(field)).toBe(false);
+  });
+
   it("opens and closes with isOpen", async () => {
     const { rerender, props } = renderDialog({ isOpen: false });
     rerender(<ConfirmDialog {...props} isOpen />);
