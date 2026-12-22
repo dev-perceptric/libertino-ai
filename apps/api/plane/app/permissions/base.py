@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from django.db.models import Prefetch, Q
+from django.db.models import Exists, OuterRef, Prefetch, Q
 
-from plane.db.models import Issue, IssueRelation, WorkspaceMember, ProjectMember
+from plane.db.models import Issue, IssueComment, IssueRelation, WorkspaceMember, ProjectMember
 from functools import wraps
 from rest_framework.response import Response
 from rest_framework import status
@@ -173,6 +173,28 @@ def visible_issue_q(user):
             created_by=user,
         )
     )
+
+
+def visible_comment_q(user_id):
+    """Comment filter for the comments `user_id` may read, across projects.
+
+    The team (any project role above GUEST, or a workspace admin in the project)
+    reads every comment. A guest, usually a client, reads only public (EXTERNAL)
+    comments and the ones they wrote. This comes on top of the issue-level rule
+    (``issue_hidden_from_guest``), which decides whether they see the issue at all."""
+    is_workspace_admin = WorkspaceMember.objects.filter(
+        member_id=user_id, workspace_id=OuterRef("workspace_id"), role=ROLE.ADMIN.value, is_active=True
+    )
+    team_projects = ProjectMember.objects.filter(
+        Q(role__gt=ROLE.GUEST.value) | Exists(is_workspace_admin), member_id=user_id, is_active=True
+    ).values("project_id")
+    return Q(access="EXTERNAL") | Q(actor_id=user_id) | Q(project_id__in=team_projects)
+
+
+def comment_hidden_from_user(user_id, comment_id):
+    """Return True when `user_id` must not see the comment, by ``visible_comment_q``.
+    Deleted comments follow the same rule, for notifications about their removal."""
+    return not IssueComment.all_objects.filter(visible_comment_q(user_id), pk=comment_id).exists()
 
 
 def visible_relation_prefetches(user, expand=("issue_relation", "issue_related")):

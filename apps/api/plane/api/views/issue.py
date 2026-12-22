@@ -65,6 +65,7 @@ from plane.app.permissions import (
     ProjectEntityPermission,
     ProjectLitePermission,
     ProjectMemberPermission,
+    visible_comment_q,
     visible_issue_q,
 )
 from plane.bgtasks.issue_activities_task import issue_activity
@@ -1474,7 +1475,7 @@ class IssueCommentListCreateAPIEndpoint(BaseAPIView):
         if guest_cannot_view_issue(self.request.user.id, issue, slug):
             raise Issue.DoesNotExist()
         return (
-            IssueComment.objects.filter(workspace__slug=slug)
+            IssueComment.objects.filter(visible_comment_q(self.request.user.id), workspace__slug=slug)
             .filter(project_id=self.kwargs.get("project_id"))
             .filter(issue_id=self.kwargs.get("issue_id"))
             .filter(
@@ -1640,7 +1641,7 @@ class IssueCommentDetailAPIEndpoint(BaseAPIView):
         if guest_cannot_view_issue(self.request.user.id, issue, slug):
             raise Issue.DoesNotExist()
         return (
-            IssueComment.objects.filter(workspace__slug=slug)
+            IssueComment.objects.filter(visible_comment_q(self.request.user.id), workspace__slug=slug)
             .filter(project_id=self.kwargs.get("project_id"))
             .filter(issue_id=self.kwargs.get("issue_id"))
             .filter(

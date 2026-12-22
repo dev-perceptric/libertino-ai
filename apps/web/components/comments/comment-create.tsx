@@ -27,6 +27,7 @@ type TCommentCreate = {
   workspaceSlug: string;
   activityOperations: TCommentsOperations;
   projectId?: string;
+  showAccessSpecifier?: boolean;
   onSubmitCallback?: (elementId: string) => void;
 };
 
@@ -34,7 +35,14 @@ type TCommentCreate = {
 const fileService = new FileService();
 
 export const CommentCreate = observer(function CommentCreate(props: TCommentCreate) {
-  const { workspaceSlug, entityId, activityOperations, projectId, onSubmitCallback } = props;
+  const {
+    workspaceSlug,
+    entityId,
+    activityOperations,
+    projectId,
+    showAccessSpecifier = false,
+    onSubmitCallback,
+  } = props;
   // translation
   const { t } = useTranslation();
   // states
@@ -91,6 +99,7 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
 
   return (
     <div
+      role="presentation"
       className="sticky bottom-0 z-[4] bg-surface-1 sm:static"
       onKeyDown={(e) => {
         if (
@@ -133,7 +142,7 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
                     handleSubmit={(e) => void handleSubmit(onSubmit)(e)}
                     isCommentEmpty={isEmpty}
                     isSubmitting={isSubmitting}
-                    showAccessSpecifier={false}
+                    showAccessSpecifier={showAccessSpecifier}
                     showSubmitButton={false}
                     editorRef={isEditorReady ? editorRef.current : null}
                   />

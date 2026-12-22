@@ -46,19 +46,19 @@ type Props = {
 type TCommentAccessType = {
   icon: IconGlyph | React.FC<ISvgIcons>;
   key: EIssueCommentAccessSpecifier;
-  label: "Private" | "Public";
+  i18n_label: string;
 };
 
 const COMMENT_ACCESS_SPECIFIERS: TCommentAccessType[] = [
   {
     icon: LockOutline,
     key: EIssueCommentAccessSpecifier.INTERNAL,
-    label: "Private",
+    i18n_label: "issue.comments.access.private",
   },
   {
     icon: GlobeOutline,
     key: EIssueCommentAccessSpecifier.EXTERNAL,
-    label: "Public",
+    i18n_label: "issue.comments.access.public",
   },
 ];
 
@@ -129,9 +129,9 @@ export function IssueCommentToolbar(props: Props) {
               <>
                 <ToolbarGroup>
                   {COMMENT_ACCESS_SPECIFIERS.map((access) => (
-                    <Tooltip key={access.key} label={access.label}>
+                    <Tooltip key={access.key} label={t(access.i18n_label)}>
                       <ToolbarToggle
-                        aria-label={access.label}
+                        aria-label={t(access.i18n_label)}
                         render={<button className="data-pressed:text-icon-secondary!" />}
                         icon={<Icon icon={<access.icon />} />}
                         pressed={accessSpecifier === access.key}

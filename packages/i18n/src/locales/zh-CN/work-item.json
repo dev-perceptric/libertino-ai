@@ -93,6 +93,10 @@
     },
     "comments": {
       "placeholder": "添加评论",
+      "access": {
+        "private": "私密：仅您的团队可见",
+        "public": "公开：访客可见；如果项目已发布，浏览者也可见"
+      },
       "switch": {
         "private": "切换为私密评论",
         "public": "切换为公开评论"

@@ -582,8 +582,11 @@ class TestWorkItemCommentDetailGuestScope:
         self, guest_client, workspace, project, foreign_issue, foreign_comment
     ):
         _enable_guest_view_all(project)
-        response = guest_client.get(_comment_detail_url(workspace, project, foreign_issue, foreign_comment))
-        assert response.status_code == status.HTTP_200_OK
+        # Internal comments stay hidden from guests; public ones are readable
+        url = _comment_detail_url(workspace, project, foreign_issue, foreign_comment)
+        assert guest_client.get(url).status_code == status.HTTP_404_NOT_FOUND
+        IssueComment.objects.filter(pk=foreign_comment.pk).update(access="EXTERNAL")
+        assert guest_client.get(url).status_code == status.HTTP_200_OK
 
     @pytest.mark.django_db
     def test_admin_allowed_comment_detail_on_foreign_issue(

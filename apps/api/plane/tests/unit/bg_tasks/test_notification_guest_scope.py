@@ -3,7 +3,8 @@
 # See the LICENSE file for details.
 
 """notifications: project guests on a project with guest_view_all_features off only get
-notifications, email logs and mention subscriptions for work items they created."""
+notifications, email logs and mention subscriptions for work items they created, and no guest
+is notified about an internal comment."""
 
 import json
 from unittest.mock import patch
@@ -92,9 +93,9 @@ def _run(issue, actor, type, activity, requested_data, current_instance=None):
     )
 
 
-def _comment(issue, actor, html):
+def _comment(issue, actor, html, access="INTERNAL"):
     comment = IssueComment.objects.create(
-        issue=issue, project=issue.project, workspace=issue.workspace, actor=actor, comment_html=html
+        issue=issue, project=issue.project, workspace=issue.workspace, actor=actor, comment_html=html, access=access
     )
     activity = IssueActivity.objects.create(
         issue=issue,
@@ -199,7 +200,7 @@ def test_guest_notified_on_own_work_item(project, make_member, create_user):
     guest = make_member(GUEST)
     issue = _make_issue(project, guest)
 
-    _comment(issue, create_user, f"<p>{_mention(guest)}</p>")
+    _comment(issue, create_user, f"<p>{_mention(guest)}</p>", access="EXTERNAL")
 
     assert Notification.objects.filter(receiver=guest, entity_identifier=issue.id).exists()
     assert EmailNotificationLog.objects.filter(receiver=guest, entity_identifier=issue.id).exists()
@@ -220,6 +221,19 @@ def test_guest_notified_when_guest_view_all_features_on(project, make_member):
     author, commenter, guest = make_member(MEMBER), make_member(MEMBER), make_member(GUEST)
     issue = _make_issue(project, author)
 
-    _comment(issue, commenter, f"<p>{_mention(guest)}</p>")
+    _comment(issue, commenter, f"<p>{_mention(guest)}</p>", access="EXTERNAL")
 
     assert _notified(guest, issue) == EVERYTHING
+
+
+@pytest.mark.parametrize("mentioned", [True, False])
+def test_guest_not_notified_about_internal_comment(project, make_member, create_user, mentioned):
+    guest, member = make_member(GUEST), make_member(MEMBER)
+    issue = _make_issue(project, guest)
+    for user in (guest, member):
+        IssueSubscriber.objects.create(issue=issue, project=project, workspace=project.workspace, subscriber=user)
+
+    _comment(issue, create_user, f"<p>Team only {_mention(guest, member) if mentioned else ''}</p>")
+
+    assert _notified(guest, issue) == {"notification": False, "email": False, "subscribed": True}
+    assert _notified(member, issue) == EVERYTHING

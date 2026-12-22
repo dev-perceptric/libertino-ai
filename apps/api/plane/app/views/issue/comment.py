@@ -18,7 +18,13 @@ from rest_framework import status
 # Module imports
 from .. import BaseViewSet
 from plane.app.serializers import IssueCommentSerializer, CommentReactionSerializer
-from plane.app.permissions import allow_permission, issue_hidden_from_guest, ROLE
+from plane.app.permissions import (
+    allow_permission,
+    comment_hidden_from_user,
+    issue_hidden_from_guest,
+    visible_comment_q,
+    ROLE,
+)
 from plane.db.models import IssueComment, ProjectMember, CommentReaction, Project, Issue
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.utils.host import base_host
@@ -44,6 +50,7 @@ class IssueCommentViewSet(BaseViewSet):
             .filter(workspace__slug=self.kwargs.get("slug"))
             .filter(project_id=self.kwargs.get("project_id"))
             .filter(issue_id=self.kwargs.get("issue_id"), issue__project_id=self.kwargs.get("project_id"))
+            .filter(visible_comment_q(self.request.user.id))
             .filter(
                 project__project_projectmember__member=self.request.user,
                 project__project_projectmember__is_active=True,
@@ -235,14 +242,18 @@ class CommentReactionViewSet(BaseViewSet):
 
     def _comment_issue_hidden_from_guest(self, request, slug, project_id, comment_id):
         # A restricted guest may only see or react to comments on issues they
-        # created, mirroring the issue-detail visibility rule. Comment reactions
-        # are keyed by comment_id, so resolve the parent issue first.
+        # created, mirroring the issue-detail visibility rule, and no guest may
+        # reach the team's internal comments. Comment reactions are keyed by
+        # comment_id, so resolve the parent issue first.
         issue_id = (
             IssueComment.objects.filter(pk=comment_id, workspace__slug=slug, project_id=project_id)
             .values_list("issue_id", flat=True)
             .first()
         )
-        return bool(issue_id) and issue_hidden_from_guest(request, slug, project_id, issue_id)
+        return bool(issue_id) and (
+            issue_hidden_from_guest(request, slug, project_id, issue_id)
+            or comment_hidden_from_user(request.user.id, comment_id)
+        )
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
     def list(self, request, slug, project_id, comment_id):

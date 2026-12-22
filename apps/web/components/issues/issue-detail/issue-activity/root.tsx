@@ -9,7 +9,13 @@ import uniq from "lodash-es/uniq";
 import { observer } from "mobx-react";
 // plane package imports
 import type { TActivityFilters } from "@plane/constants";
-import { E_SORT_ORDER, EActivityFilterType, defaultActivityFilters } from "@plane/constants";
+import {
+  E_SORT_ORDER,
+  EActivityFilterType,
+  EUserPermissions,
+  EUserPermissionsLevel,
+  defaultActivityFilters,
+} from "@plane/constants";
 import { useLocalStorage } from "@plane/hooks";
 // i18n
 import { useTranslation } from "@plane/i18n";
@@ -19,6 +25,7 @@ import type { TFileSignedURLResponse, TIssueComment } from "@plane/types";
 import { CommentCreate } from "@/components/comments/comment-create";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
+import { useUserPermissions } from "@/hooks/store/user";
 // local imports
 import { IssueActivityCommentRoot } from "./activity-comment-root";
 import type { TActivityTab } from "./activity-tabs";
@@ -68,6 +75,7 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
   const { setValue: setSortOrder, storedValue: sortOrder } = useLocalStorage("activity_sort_order", E_SORT_ORDER.ASC);
 
   const { getProjectById } = useProject();
+  const { allowPermissions } = useUserPermissions();
 
   const { setValue: setActiveTabKey, storedValue: storedActiveTabKey } = useLocalStorage<string>(
     "issue_activity_active_tab",
@@ -107,6 +115,13 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
   const activityOperations = useWorkItemCommentOperations(workspaceSlug, projectId, issueId);
 
   const project = getProjectById(projectId);
+  // Guests never see private comments, so only the team gets to choose who a comment is for
+  const canSetCommentAccess = allowPermissions(
+    [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
+    EUserPermissionsLevel.PROJECT,
+    workspaceSlug,
+    projectId
+  );
   const renderCommentCreationBox = useMemo(
     () => (
       <CommentCreate
@@ -114,9 +129,10 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
         entityId={issueId}
         activityOperations={activityOperations}
         projectId={projectId}
+        showAccessSpecifier={canSetCommentAccess}
       />
     ),
-    [workspaceSlug, issueId, activityOperations, projectId]
+    [workspaceSlug, issueId, activityOperations, projectId, canSetCommentAccess]
   );
   if (!project) return <></>;
 
@@ -164,7 +180,7 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
               issueId={issueId}
               selectedFilters={effectiveFilters}
               activityOperations={activityOperations}
-              showAccessSpecifier={!!project.anchor}
+              showAccessSpecifier={canSetCommentAccess}
               disabled={disabled}
               sortOrder={sortOrder || E_SORT_ORDER.ASC}
             />

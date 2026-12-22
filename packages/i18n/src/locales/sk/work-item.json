@@ -93,6 +93,10 @@
     },
     "comments": {
       "placeholder": "Pridať komentár",
+      "access": {
+        "private": "Súkromné: uvidí len váš tím",
+        "public": "Verejné: uvidia aj hostia a návštevníci, ak je projekt publikovaný"
+      },
       "switch": {
         "private": "Prepnúť na súkromný komentár",
         "public": "Prepnúť na verejný komentár"

@@ -93,6 +93,10 @@
     },
     "comments": {
       "placeholder": "Tambah komentar",
+      "access": {
+        "private": "Pribadi: hanya tim Anda yang dapat melihat ini",
+        "public": "Publik: tamu juga dapat melihat ini, begitu pula pengunjung jika proyek dipublikasikan"
+      },
       "switch": {
         "private": "Beralih ke komentar pribadi",
         "public": "Beralih ke komentar publik"

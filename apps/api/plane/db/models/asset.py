@@ -114,6 +114,7 @@ class FileAsset(BaseModel):
         ``guest_view_all_features`` off) only reaches the assets of issues they created,
         together with those issues' comments, and the project cover: the rule
         ``issue_hidden_from_guest`` applies to the issue sub-resource endpoints.
+        No guest reaches the files of a comment they may not read (``visible_comment_q``).
         Draft assets are only reachable by the user who created them.
 
         Callers still check workspace access (the endpoint's permission class or
@@ -169,7 +170,15 @@ class FileAsset(BaseModel):
         )
         if membership is None:
             return False
-        if membership["role"] != ROLE.GUEST.value or membership["project__guest_view_all_features"]:
+        if membership["role"] != ROLE.GUEST.value:
+            return True
+        # Files in the team's internal comments stay with the team, like the comments themselves
+        if self.comment_id:
+            from plane.app.permissions.base import comment_hidden_from_user
+
+            if comment_hidden_from_user(user.id, self.comment_id):
+                return False
+        if membership["project__guest_view_all_features"]:
             return True
 
         if self.issue_id:

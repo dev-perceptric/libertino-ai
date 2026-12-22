@@ -15,7 +15,7 @@ import {
   MoreHorizontalOutline,
 } from "@makeplane/propel/icons";
 // plane imports
-import { EIssueCommentAccessSpecifier } from "@plane/constants";
+import { EIssueCommentAccessSpecifier, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -24,7 +24,7 @@ import type { TIssueComment, TCommentsOperations } from "@plane/types";
 import type { TContextMenuItem } from "@plane/blocks/context-menu";
 import { resolveItemVariant } from "@plane/blocks/context-menu";
 // hooks
-import { useUser } from "@/hooks/store/user";
+import { useUser, useUserPermissions } from "@/hooks/store/user";
 
 type TCommentCard = {
   activityOperations: TCommentsOperations;
@@ -38,10 +38,14 @@ export const CommentQuickActions = observer(function CommentQuickActions(props: 
   const { activityOperations, comment, setEditMode, showAccessSpecifier, showCopyLinkOption } = props;
   // store hooks
   const { data: currentUser } = useUser();
+  const { allowPermissions } = useUserPermissions();
   // derived values
   const isAuthor = currentUser?.id === comment.actor;
   const canEdit = isAuthor;
   const canDelete = isAuthor;
+  // The API lets only the author and project admins change a comment
+  const canChangeAccess =
+    showAccessSpecifier && (isAuthor || allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT));
   // translation
   const { t } = useTranslation();
 
@@ -76,7 +80,7 @@ export const CommentQuickActions = observer(function CommentQuickActions(props: 
               ? t("issue.comments.switch.public")
               : t("issue.comments.switch.private"),
           icon: comment.access === EIssueCommentAccessSpecifier.INTERNAL ? GlobeOutline : LockOutline,
-          shouldRender: showAccessSpecifier,
+          shouldRender: canChangeAccess,
         },
         {
           key: "delete",
@@ -87,7 +91,7 @@ export const CommentQuickActions = observer(function CommentQuickActions(props: 
         },
       ].filter((item) => item.shouldRender !== false);
     },
-    [t, setEditMode, canEdit, showCopyLinkOption, activityOperations, comment, showAccessSpecifier, canDelete]
+    [t, setEditMode, canEdit, showCopyLinkOption, activityOperations, comment, canChangeAccess, canDelete]
   );
 
   if (MENU_ITEMS.length === 0) return null;

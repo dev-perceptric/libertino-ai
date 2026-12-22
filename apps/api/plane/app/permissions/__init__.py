@@ -22,7 +22,9 @@ from .project import (
 from .base import (
     allow_permission,
     issue_hidden_from_guest,
+    comment_hidden_from_user,
     issue_hidden_from_guest_user,
+    visible_comment_q,
     visible_issue_q,
     visible_relation_prefetches,
     ROLE,

@@ -93,6 +93,10 @@
     },
     "comments": {
       "placeholder": "Add comment",
+      "access": {
+        "private": "Private: only your team can see this",
+        "public": "Public: guests can see this, and so can visitors if the project is published"
+      },
       "switch": {
         "private": "Switch to private comment",
         "public": "Switch to public comment"

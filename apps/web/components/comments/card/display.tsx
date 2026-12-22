@@ -13,6 +13,7 @@ import { Avatar } from "@makeplane/propel/components/avatar";
 import { ActivityCommentCard, ActivityCommentHeader, ActivityTimelineTimestamp } from "@plane/blocks/activity";
 import type { EditorRefApi } from "@plane/editor";
 import { useHashScroll } from "@plane/hooks";
+import { useTranslation } from "@plane/i18n";
 import { GlobeOutline, LockOutline } from "@makeplane/propel/icons";
 import { EIssueCommentAccessSpecifier } from "@plane/types";
 import type { TCommentsOperations, TIssueComment } from "@plane/types";
@@ -75,6 +76,7 @@ export const CommentCardDisplay = observer(function CommentCardDisplay(props: TC
   const userReactions = activityOperations.userReactions(comment.id);
 
   // navigation
+  const { t } = useTranslation();
   const pathname = usePathname();
   // derived values
   const commentBlockId = `comment-${comment?.id}`;
@@ -128,9 +130,9 @@ export const CommentCardDisplay = observer(function CommentCardDisplay(props: TC
           visibilityIcon={
             showAccessSpecifier ? (
               comment.access === EIssueCommentAccessSpecifier.INTERNAL ? (
-                <LockOutline className="size-3" />
+                <LockOutline className="size-3" role="img" aria-label={t("issue.comments.access.private")} />
               ) : (
-                <GlobeOutline className="size-3" />
+                <GlobeOutline className="size-3" role="img" aria-label={t("issue.comments.access.public")} />
               )
             ) : undefined
           }

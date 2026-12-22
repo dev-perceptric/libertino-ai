@@ -93,6 +93,10 @@
     },
     "comments": {
       "placeholder": "Yorum ekle",
+      "access": {
+        "private": "Özel: yalnızca ekibiniz görebilir",
+        "public": "Genel: misafirler ve proje yayınlandıysa ziyaretçiler de görebilir"
+      },
       "switch": {
         "private": "Özel yoruma geç",
         "public": "Genel yoruma geç"

@@ -19,7 +19,7 @@ from django.utils import timezone
 from django.db.models import Prefetch, Q
 
 # Module imports
-from plane.app.permissions import ROLE, visible_relation_prefetches
+from plane.app.permissions import ROLE, visible_comment_q, visible_relation_prefetches
 from plane.db.models import ExporterHistory, Issue, IssueAssignee, IssueComment, IssueSubscriber
 from plane.utils.exception_logger import log_exception
 from plane.utils.porters.exporter import DataExporter
@@ -183,7 +183,9 @@ def issue_export_task(
                 ),
                 Prefetch(
                     "issue_comments",
-                    queryset=IssueComment.objects.select_related("actor").order_by("created_at"),
+                    queryset=IssueComment.objects.filter(visible_comment_q(exporter_instance.initiated_by_id))
+                    .select_related("actor")
+                    .order_by("created_at"),
                 ),
                 *visible_relation_prefetches(exporter_instance.initiated_by_id),
                 Prefetch(

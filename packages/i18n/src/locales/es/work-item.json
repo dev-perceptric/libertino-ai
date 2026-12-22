@@ -93,6 +93,10 @@
     },
     "comments": {
       "placeholder": "Agregar comentario",
+      "access": {
+        "private": "Privado: solo lo ve tu equipo",
+        "public": "Público: también lo ven los invitados y los visitantes si el proyecto está publicado"
+      },
       "switch": {
         "private": "Cambiar a comentario privado",
         "public": "Cambiar a comentario público"

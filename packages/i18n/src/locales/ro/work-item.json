@@ -93,6 +93,10 @@
     },
     "comments": {
       "placeholder": "Adaugă comentariu",
+      "access": {
+        "private": "Privat: doar echipa ta poate vedea",
+        "public": "Public: pot vedea și invitații, precum și vizitatorii dacă proiectul este publicat"
+      },
       "switch": {
         "private": "Comută pe comentariu privat",
         "public": "Comută pe comentariu public"

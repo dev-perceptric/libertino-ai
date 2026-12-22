@@ -93,6 +93,10 @@
     },
     "comments": {
       "placeholder": "Reactie toevoegen",
+      "access": {
+        "private": "Privé: alleen je team kan dit zien",
+        "public": "Openbaar: gasten kunnen dit ook zien, net als bezoekers als het project is gepubliceerd"
+      },
       "switch": {
         "private": "Naar privéreactie schakelen",
         "public": "Naar openbare reactie schakelen"

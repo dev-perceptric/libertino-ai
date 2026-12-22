@@ -93,6 +93,10 @@
     },
     "comments": {
       "placeholder": "Thêm bình luận",
+      "access": {
+        "private": "Riêng tư: chỉ nhóm của bạn xem được",
+        "public": "Công khai: khách cũng xem được, và cả người truy cập nếu dự án đã được xuất bản"
+      },
       "switch": {
         "private": "Chuyển sang bình luận riêng tư",
         "public": "Chuyển sang bình luận công khai"

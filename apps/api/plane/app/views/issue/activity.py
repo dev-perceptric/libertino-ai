@@ -18,7 +18,13 @@ from rest_framework import status
 from .. import BaseAPIView
 from .relation import issue_in_project
 from plane.app.serializers import IssueActivitySerializer, IssueCommentSerializer
-from plane.app.permissions import ProjectEntityPermission, allow_permission, issue_hidden_from_guest, ROLE
+from plane.app.permissions import (
+    ProjectEntityPermission,
+    allow_permission,
+    issue_hidden_from_guest,
+    visible_comment_q,
+    ROLE,
+)
 from plane.db.models import IssueActivity, IssueComment, CommentReaction, IntakeIssue
 
 
@@ -61,6 +67,7 @@ class IssueActivityEndpoint(BaseAPIView):
         issue_comments = (
             IssueComment.objects.filter(issue_id=issue_id)
             .filter(
+                visible_comment_q(self.request.user.id),
                 project__project_projectmember__member=self.request.user,
                 project__project_projectmember__is_active=True,
                 project__archived_at__isnull=True,

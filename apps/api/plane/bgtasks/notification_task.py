@@ -9,7 +9,7 @@ from uuid import UUID
 
 
 # Module imports
-from plane.app.permissions import issue_hidden_from_guest_user
+from plane.app.permissions import comment_hidden_from_user, issue_hidden_from_guest_user
 from plane.utils.exception_logger import log_exception
 from plane.db.models import (
     IssueMention,
@@ -80,6 +80,12 @@ def get_removed_mentions(requested_instance, current_instance):
     removed_mentions = [mention for mention in mentions_older if mention not in mentions_newer]
 
     return removed_mentions
+
+
+def activity_comment_hidden_from_user(user_id, issue_activity):
+    """Whether the activity is about a comment that `user_id` (a guest) may not read."""
+    comment_id = issue_activity.get("issue_comment")
+    return bool(comment_id) and comment_hidden_from_user(user_id, comment_id)
 
 
 # Adds mentions as subscribers
@@ -334,6 +340,10 @@ def notifications(
                     if issue_activity.get("field") == "description":
                         continue
 
+                    # The notification quotes the comment, so guests only get it for comments they can read
+                    if activity_comment_hidden_from_user(subscriber, issue_activity):
+                        continue
+
                     # Check if the value should be sent or not
                     send_email = False
                     if issue_activity.get("field") == "state" and preference.state_change:
@@ -473,6 +483,8 @@ def notifications(
                 if mention_id != actor_id and not issue_hidden_from_guest_user(mention_id, project_id, issue_id):
                     preference = UserNotificationPreference.objects.get(user_id=mention_id)
                     for issue_activity in issue_activities_created:
+                        if activity_comment_hidden_from_user(mention_id, issue_activity):
+                            continue
                         notification = create_mention_notification(
                             project=project,
                             issue=issue,

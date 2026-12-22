@@ -346,9 +346,11 @@ class TestGuestIssueSubresourceScope:
     def test_unrestricted_guest_reads_foreign_issue_comments(
         self, guest_client, workspace, project, foreign_issue, foreign_issue_comment
     ):
-        """When guest_view_all_features is enabled, the guest sees all comments."""
+        """When guest_view_all_features is enabled, the guest sees the issue's public
+        comments (internal ones: test_guest_internal_comments_app.py)."""
         project.guest_view_all_features = True
         project.save(update_fields=["guest_view_all_features"])
+        IssueComment.objects.filter(pk=foreign_issue_comment.pk).update(access="EXTERNAL")
 
         response = guest_client.get(
             COMMENT_LIST_URL.format(slug=workspace.slug, project_id=project.id, issue_id=foreign_issue.id)

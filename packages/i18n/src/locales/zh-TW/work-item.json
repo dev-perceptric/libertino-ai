@@ -93,6 +93,10 @@
     },
     "comments": {
       "placeholder": "新增留言",
+      "access": {
+        "private": "私人：僅您的團隊可見",
+        "public": "公開：訪客可見；如果專案已發佈，瀏覽者也可見"
+      },
       "switch": {
         "private": "切換為私人留言",
         "public": "切換為公開留言"
