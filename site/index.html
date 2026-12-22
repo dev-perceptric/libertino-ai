@@ -3,556 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Libertino: project management your whole team will actually use</title>
-<meta name="description" content="Libertino keeps your tasks, sprints, docs and roadmaps in one calm workspace. It's open source, free to use right now, and easy to learn on day one.">
-<meta property="og:title" content="Libertino: project management your whole team will actually use">
-<meta property="og:description" content="Tasks, sprints, docs and roadmaps in one calm, open source workspace.">
+<title>Libertino: project management and client portal for agencies</title>
+<meta name="description" content="Plan your team's projects and let clients send requests and approve work in their own portal. Open source and free to use right now.">
+<meta property="og:title" content="Libertino: project management and client portal for agencies">
+<meta property="og:description" content="Plan your team's projects and let clients send requests and approve work in their own portal. Open source and free to use right now.">
 <meta property="og:url" content="https://libertino.chat/">
-<meta name="theme-color" content="#faf9f5">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='7' y='7' width='18' height='18' rx='5' transform='rotate(45 16 16)' fill='none' stroke='%231f4fe0' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#faf9f5; --ink:#24231f; --muted:#67645b; --line:#e4e0d4; --soft:#f3f1ea;
-  --blue:#1f4fe0; --blue-soft:#e8eefc; --card:#fff; --peach:#f6c9a8;
-  --green:#2f9e6b; --amber:#d98a1f; --red:#d4513b; --violet:#7a5af0;
-  --serif:"Newsreader",Georgia,serif; --sans:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
-  --shadow:0 24px 70px rgba(36,35,31,.12);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-html,body{overflow-x:clip}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-img,svg{display:block}
-.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
-.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:center}
-h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.015em;line-height:1.1}
-h2{font-size:clamp(32px,4.2vw,50px);text-align:center;margin:12px auto 0;max-width:820px}
-.lede{text-align:center;color:var(--muted);max-width:640px;margin:18px auto 0;font-size:18px}
-section{padding:104px 0;scroll-margin-top:72px}
-.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:11px 20px;font-weight:500;font-size:15px;border:1px solid var(--line);background:#fff;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
-.pill:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(31,79,224,.14)}
-.pill.solid{background:var(--blue);border-color:var(--blue);color:#fff}
-.pill.solid:hover{background:#1a43c4}
-.pill.big{padding:15px 28px;font-size:16px}
-:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:8px}
-
-/* nav */
-header{position:sticky;top:0;z-index:30;background:rgba(250,249,245,.85);backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
-header.scrolled{border-bottom-color:var(--line)}
-.nav{display:flex;align-items:center;justify-content:space-between;height:72px;gap:20px}
-.logo{font-family:var(--serif);font-size:27px;display:flex;align-items:center;gap:10px}
-.logo i{width:18px;height:18px;border:3.5px solid var(--blue);border-radius:6px;display:inline-block;transform:rotate(45deg)}
-.links{display:flex;gap:30px;font-size:14px;font-weight:500;color:var(--muted)}
-.links a:hover{color:var(--ink)}
-.cta{display:flex;gap:10px;align-items:center}
-.cta .signin{font-size:15px;font-weight:500;padding:10px 12px}
-.cta .signin:hover{color:var(--blue)}
-
-/* hero */
-.hero{position:relative;padding:84px 0 0;text-align:center;overflow:hidden}
-.hero .glow{position:absolute;left:50%;top:260px;width:min(1300px,110vw);height:700px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(139,174,243,.55),rgba(246,201,168,.35) 60%,rgba(250,249,245,0));filter:blur(8px);z-index:0}
-.badge{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px 6px 6px;font-size:13px;color:var(--muted);position:relative;z-index:2}
-.badge b{background:var(--blue-soft);color:var(--blue);border-radius:999px;padding:2px 10px;font-weight:600}
-.hero h1{font-size:clamp(44px,7vw,86px);max-width:980px;margin:22px auto 0;position:relative;z-index:2}
-.hero h1 em{font-style:italic;color:var(--blue)}
-.hero p.sub{max-width:640px;margin:24px auto 0;color:var(--muted);font-size:20px;position:relative;z-index:2}
-.hero .actions{display:flex;gap:12px;justify-content:center;margin-top:36px;position:relative;z-index:2;flex-wrap:wrap}
-.hero .small{margin-top:14px;font-size:13px;color:var(--muted);position:relative;z-index:2}
-
-/* app mockup */
-.app{position:relative;z-index:2;margin:64px auto 0;max-width:1080px;background:#fff;border:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:var(--shadow);text-align:left;overflow:hidden;font-size:13px}
-.app .bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:#fcfbf8}
-.app .bar i{width:11px;height:11px;border-radius:50%;background:#e6e2d6}
-.app .bar .url{margin-left:14px;background:var(--soft);border-radius:8px;padding:4px 14px;color:var(--muted);font-size:12px}
-.app .body{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:430px}
-.side{border-right:1px solid var(--line);padding:16px 12px;background:#fcfbf8;color:var(--muted)}
-.side .ws{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600;margin-bottom:16px}
-.side .ws span{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#7aa2ff,#1f4fe0);display:inline-block}
-.side p{padding:6px 8px;border-radius:7px;display:flex;align-items:center;gap:8px}
-.side p.on{background:var(--blue-soft);color:var(--blue);font-weight:600}
-.side small{display:block;margin:14px 8px 6px;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
-.side .dot{width:8px;height:8px;border-radius:3px;display:inline-block}
-.main{padding:16px 18px;overflow:hidden}
-.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
-.mh b{font-size:15px}
-.views{display:flex;gap:4px;background:var(--soft);border-radius:8px;padding:3px}
-.views span{padding:3px 10px;border-radius:6px;color:var(--muted);font-size:12px}
-.views span.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.board{display:grid;grid-template-columns:repeat(4,minmax(170px,1fr));gap:12px}
-.col{background:var(--soft);border-radius:12px;padding:10px;min-height:340px}
-.col h4{font-family:var(--sans);font-size:12px;font-weight:600;display:flex;align-items:center;gap:7px;margin:2px 4px 10px;color:var(--ink)}
-.col h4 em{font-style:normal;color:var(--muted);font-weight:500}
-.st{width:12px;height:12px;border-radius:50%;border:2px solid #b9b5a8;flex:none;display:inline-block}
-.st.todo{border-color:#8f8b80}
-.st.prog{border-color:var(--amber);background:conic-gradient(var(--amber) 50%,#fff 0)}
-.st.rev{border-color:var(--violet);background:conic-gradient(var(--violet) 75%,#fff 0)}
-.st.done{background:var(--green);border-color:var(--green)}
-.card{background:#fff;border:1px solid #ebe7dc;border-radius:10px;padding:10px 11px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
-.card .id{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
-.card p{margin:3px 0 8px;font-size:13px;line-height:1.35;color:var(--ink)}
-.meta{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
-.lab{font-size:10.5px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--muted);display:inline-flex;align-items:center;gap:4px}
-.lab:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c,#999)}
-.pri{font-size:10.5px;border-radius:5px;padding:1px 6px;font-weight:600}
-.pri.u{background:#fde8e4;color:var(--red)}
-.pri.h{background:#fdf0dd;color:#a5620b}
-.pri.m{background:var(--blue-soft);color:var(--blue)}
-.av{width:20px;height:20px;border-radius:50%;margin-left:auto;font-size:9.5px;font-weight:600;color:#fff;display:inline-flex;align-items:center;justify-content:center}
-.card.moving{animation:hop 9s ease-in-out infinite}
-@keyframes hop{0%,30%{transform:translate(0,0);box-shadow:0 1px 2px rgba(0,0,0,.03)}38%{transform:translate(0,-6px) rotate(-1.5deg);box-shadow:0 14px 30px rgba(36,35,31,.16)}50%,80%{transform:translate(calc(100% + 34px),-6px) rotate(1deg);box-shadow:0 14px 30px rgba(36,35,31,.16);opacity:1}88%{transform:translate(calc(100% + 34px),0);opacity:0}100%{transform:translate(0,0);opacity:0}}
-
-/* logos/facts */
-.facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px dashed var(--line);border-left:1px dashed var(--line);margin-top:8px}
-.facts>div{border-right:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:34px 22px;text-align:center}
-.facts b{display:block;font-family:var(--serif);font-size:28px;font-weight:400;line-height:1.2;margin-bottom:6px}
-.facts span{font-size:14px;color:var(--muted)}
-
-/* feature tabs */
-.ftabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:44px}
-.ftabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 18px;font:inherit;font-weight:500;font-size:15px;color:var(--muted);cursor:pointer;transition:all .15s}
-.ftabs button:hover{color:var(--ink)}
-.ftabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-.fpanel{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center;margin-top:40px;background:#fff;border:1px solid var(--line);border-radius:28px;padding:44px}
-.fpanel h3{font-size:36px}
-.fpanel p.l{color:var(--muted);margin-top:14px;font-size:17px}
-.fpanel ul{list-style:none;margin-top:22px}
-.fpanel li{padding:10px 0;border-bottom:1px dashed var(--line);color:var(--muted);display:flex;gap:12px}
-.fpanel li:before{content:"✓";color:var(--blue);font-weight:700}
-.fvis{background:linear-gradient(150deg,#dfe8fb,#f7dcc9);border-radius:20px;padding:26px;min-height:360px;display:flex;align-items:center;justify-content:center}
-.win{background:#fff;border-radius:14px;box-shadow:0 20px 50px rgba(36,35,31,.13);padding:16px;width:100%;font-size:13px}
-.win .wh{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:10px}
-.win .wh small{font-weight:400;color:var(--muted)}
-.li{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #f0ede4}
-.li:last-child{border:0}
-.li .id{color:var(--muted);font-size:11px;width:52px;flex:none}
-.li .grow{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.prog{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
-.prog i{display:block;height:100%;background:var(--blue);border-radius:99px}
-.doc h5{font-family:var(--serif);font-size:22px;font-weight:400;margin-bottom:6px}
-.doc p{color:var(--muted);margin:6px 0}
-.doc .embed{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:center;margin:10px 0}
-.cursor{display:inline-block;background:var(--violet);color:#fff;font-size:10px;border-radius:4px;padding:0 5px;margin-left:2px;vertical-align:2px}
-.cursor.b{background:var(--green)}
-.tl{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;align-items:center}
-.tl .bar2{height:18px;border-radius:6px;font-size:10.5px;color:#fff;padding:0 8px;display:flex;align-items:center;white-space:nowrap}
-.chart{display:flex;align-items:flex-end;gap:10px;height:150px;padding:10px 4px 0;border-bottom:1px solid var(--line)}
-.chart i{flex:1;border-radius:6px 6px 0 0;background:var(--blue-soft);position:relative}
-.chart i.d{background:var(--blue)}
-.legend{display:flex;gap:16px;color:var(--muted);font-size:12px;margin-top:10px}
-.legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;background:var(--blue)}
-.legend span.o:before{background:var(--blue-soft)}
-
-/* split rows */
-.split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
-.split h2,.split .eyebrow{text-align:left;margin-left:0}
-.split p.l{color:var(--muted);margin:18px 0 0;font-size:18px;max-width:520px}
-.steps{margin-top:26px;display:grid;gap:14px}
-.step{display:flex;gap:14px;align-items:flex-start}
-.step b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:14px}
-.step p{color:var(--muted)}
-.step strong{color:var(--ink);font-weight:600}
-
-/* cycle card */
-.cycle{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:var(--shadow)}
-.cycle .top{display:flex;justify-content:space-between;align-items:center}
-.cycle .top b{font-family:var(--serif);font-size:24px;font-weight:400}
-.chip{font-size:12px;border-radius:999px;padding:3px 10px;background:#e6f5ee;color:var(--green);font-weight:600}
-.burn{margin-top:18px;height:170px;position:relative}
-.burn svg{width:100%;height:100%}
-.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
-.nums div{background:var(--soft);border-radius:12px;padding:10px 12px}
-.nums b{display:block;font-size:20px}
-.nums span{font-size:12px;color:var(--muted)}
-
-/* teams */
-.teams{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:52px}
-.team{background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px;transition:transform .2s,box-shadow .2s}
-.team:hover{transform:translateY(-3px);box-shadow:0 18px 44px rgba(36,35,31,.09)}
-.team .ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px}
-.team h3{font-size:25px}
-.team p{color:var(--muted);margin-top:8px;font-size:15px}
-
-/* open source */
-.oss{background:var(--ink);color:#f4f2ec;border-radius:32px;padding:64px;margin:0 24px;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
-.oss .eyebrow{color:#b9b5a8;text-align:left}
-.oss h2{text-align:left;margin-left:0;color:#fff}
-.oss p.l{color:#cfcabd;margin-top:18px;font-size:18px}
-.oss .pill{background:transparent;color:#fff;border-color:#5a574f;margin-top:28px}
-.oss .pill:hover{background:#34332e}
-.code{background:#191814;border:1px solid #3a3832;border-radius:16px;padding:22px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#cfcabd;line-height:1.8}
-.code .c{color:#7d796e}
-.code .k{color:#8fb0ff}
-.code .s{color:#f6c9a8}
-
-/* faq */
-details{border-bottom:1px dashed var(--line);padding:22px 4px;max-width:780px;margin:0 auto}
-details:first-of-type{border-top:1px dashed var(--line);margin-top:44px}
-summary{cursor:pointer;font-family:var(--serif);font-size:23px;list-style:none;display:flex;justify-content:space-between;gap:20px}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";color:var(--blue);font-family:var(--sans)}
-details[open] summary::after{content:"–"}
-details p{color:var(--muted);margin-top:10px;max-width:680px}
-
-.final{text-align:center;background:linear-gradient(180deg,var(--bg),#e7eefc 55%,#f8dcc8);border-radius:32px;padding:96px 24px;margin:0 24px}
-.final h2{max-width:720px}
-.final .actions{display:flex;gap:12px;justify-content:center;margin-top:32px;flex-wrap:wrap}
-
-footer{padding:64px 0 40px;color:var(--muted);font-size:14px}
-.fcols{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:32px}
-.fcols b{display:block;color:var(--ink);margin-bottom:10px;font-weight:600}
-.fcols a{display:block;padding:3px 0}
-.fcols a:hover{color:var(--blue)}
-.legal{margin-top:40px;border-top:1px dashed var(--line);padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
-.reveal.in{opacity:1;transform:none}
-
-@media (max-width:980px){
-  .links{display:none}
-  .facts{grid-template-columns:repeat(2,1fr)}
-  .facts>div{padding:24px 14px}
-  .facts b{font-size:23px}
-  .fpanel,.split,.oss,.teams{grid-template-columns:1fr}
-  .fpanel{padding:26px}
-  .oss{padding:40px 26px}
-  .fcols{grid-template-columns:1fr 1fr}
-  section{padding:72px 0}
-  .app .body{grid-template-columns:minmax(0,1fr)}
-  .main{overflow-x:auto}
-  .views span:nth-child(n+4){display:none}
-  .mh{flex-wrap:wrap}
-  .side{display:none}
-  .board{grid-template-columns:repeat(4,200px)}
-}
-@media (max-width:560px){
-  .cta .signin{display:none}
-  .nums{grid-template-columns:repeat(2,1fr)}
-}
-@media (prefers-reduced-motion:reduce){
-  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
-  .reveal{opacity:1;transform:none}
-}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/welcome/styles.css">
 </head>
 <body>
-<header id="top">
-  <div class="wrap nav">
-    <a class="logo" href="/" aria-label="Libertino home"><i aria-hidden="true"></i>libertino</a>
-    <nav class="links" aria-label="Main">
-      <a href="#features">Features</a>
-      <a href="#cycles">Sprints</a>
-      <a href="#teams">Teams</a>
-      <a href="#open-source">Open source</a>
-      <a href="#faq">FAQ</a>
-    </nav>
-    <div class="cta">
-      <a class="signin" href="/?signin=1">Sign in</a>
-      <a class="pill solid" href="/sign-up">Start free</a>
-    </div>
-  </div>
-</header>
-
+<header><div class="wrap nav">
+  <a class="logo" href="/" aria-label="Libertino home"><i aria-hidden="true"></i>libertino</a>
+  <nav class="links" aria-label="Main"><a href="#projects">Projects</a><a href="#portal">Client portal</a><a href="#finance">Finance</a><a href="#teams">Teams</a><a href="#faq">FAQ</a></nav>
+  <div class="cta"><a class="signin" href="/?signin=1">Sign in</a><a class="btn blue sm" href="/sign-up">Start free</a></div>
+</div></header>
 <main>
 <div class="hero">
-  <div class="glow" aria-hidden="true"></div>
+  <div class="fg l" data-hairline="chairs" aria-hidden="true"></div><div class="fg r" data-hairline="layers" aria-hidden="true"></div>
   <div class="wrap">
-    <span class="badge"><b>New</b> Libertino is open for sign-ups</span>
-    <h1>Project management your team will <em>actually</em> use.</h1>
-    <p class="sub">Libertino keeps your tasks, sprints, docs and roadmaps in one calm workspace, so everyone can see what's happening without chasing updates.</p>
-    <div class="actions">
-      <a class="pill solid big" href="/sign-up">Start free</a>
-      <a class="pill big" href="#features">See how it works</a>
-    </div>
+    <h1>One place for your agency's <span class="rot"><mark id="word">projects</mark></span></h1>
+    <p class="lede">Libertino is project management with a client portal built in. Your team plans the work, and your clients send requests and approve it.</p>
+    <div class="act"><a class="btn blue" href="/sign-up">Start free</a><a class="btn" href="#portal">See the client portal</a></div>
     <p class="small">Free to use right now. No card needed.</p>
-
-    <div class="app" aria-label="A Libertino project board" role="img">
-      <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span class="url">libertino.chat/northside/projects/website</span></div>
-      <div class="body" aria-hidden="true">
-        <aside class="side">
-          <div class="ws"><span></span>Northside Studio</div>
-          <p>Home</p><p>Your work</p><p>Inbox</p>
-          <small>Projects</small>
-          <p class="on"><span class="dot" style="background:var(--blue)"></span>Website relaunch</p>
-          <p><span class="dot" style="background:var(--green)"></span>Mobile app</p>
-          <p><span class="dot" style="background:var(--amber)"></span>Brand refresh</p>
-          <small>Inside the project</small>
-          <p>Work items</p><p>Cycles</p><p>Modules</p><p>Pages</p><p>Views</p>
-        </aside>
-        <div class="main">
-          <div class="mh">
-            <b>Website relaunch · Work items</b>
-            <div class="views"><span>List</span><span class="on">Board</span><span>Calendar</span><span>Spreadsheet</span><span>Timeline</span></div>
-          </div>
-          <div class="board">
-            <div class="col">
-              <h4><span class="st todo"></span>Todo <em>4</em></h4>
-              <div class="card"><div class="id">WEB-41</div><p>Write copy for the pricing page</p><div class="meta"><span class="pri m">Medium</span><span class="lab" style="--c:var(--violet)">Content</span><span class="av" style="background:#c0702b">MA</span></div></div>
-              <div class="card"><div class="id">WEB-44</div><p>Pick final photos for the team page</p><div class="meta"><span class="lab" style="--c:var(--amber)">Design</span><span class="av" style="background:#2f9e6b">JO</span></div></div>
-              <div class="card"><div class="id">WEB-47</div><p>Set up redirects from the old site</p><div class="meta"><span class="pri h">High</span><span class="av" style="background:#1f4fe0">SK</span></div></div>
-            </div>
-            <div class="col">
-              <h4><span class="st prog"></span>In progress <em>3</em></h4>
-              <div class="card moving"><div class="id">WEB-38</div><p>Build the new homepage hero</p><div class="meta"><span class="pri u">Urgent</span><span class="lab" style="--c:var(--blue)">Frontend</span><span class="av" style="background:#1f4fe0">SK</span></div></div>
-              <div class="card"><div class="id">WEB-36</div><p>Contact form sends to the shared inbox</p><div class="meta"><span class="lab" style="--c:var(--blue)">Frontend</span><span class="av" style="background:#7a5af0">LI</span></div></div>
-            </div>
-            <div class="col">
-              <h4><span class="st rev"></span>In review <em>2</em></h4>
-              <div class="card"><div class="id">WEB-33</div><p>Navigation for small screens</p><div class="meta"><span class="pri h">High</span><span class="lab" style="--c:var(--amber)">Design</span><span class="av" style="background:#c0702b">MA</span></div></div>
-              <div class="card"><div class="id">WEB-31</div><p>Speed check on the blog pages</p><div class="meta"><span class="lab" style="--c:var(--green)">Ops</span><span class="av" style="background:#2f9e6b">JO</span></div></div>
-            </div>
-            <div class="col">
-              <h4><span class="st done"></span>Done <em>12</em></h4>
-              <div class="card"><div class="id">WEB-29</div><p>Sitemap signed off by the client</p><div class="meta"><span class="lab" style="--c:var(--violet)">Content</span><span class="av" style="background:#7a5af0">LI</span></div></div>
-              <div class="card"><div class="id">WEB-27</div><p>Colors and type scale</p><div class="meta"><span class="lab" style="--c:var(--amber)">Design</span><span class="av" style="background:#c0702b">MA</span></div></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
+  <div class="pics"><img class="ph side l" src="/welcome/img/heroL.webp" alt="A woman smiling as she works on her laptop" fetchpriority="high">
+  <img class="ph side r" src="/welcome/img/heroR.webp" alt="A smiling man talking with a colleague in an office" fetchpriority="high"></div>
 </div>
 
-<section style="padding:72px 0">
-  <div class="wrap">
-    <div class="facts reveal">
-      <div><b>No seat limits</b><span>Invite your whole team and the people you work with</span></div>
-      <div><b>5 ways to look</b><span>List, board, calendar, spreadsheet and timeline</span></div>
-      <div><b>Docs built in</b><span>Write specs right next to the work they describe</span></div>
-      <div><b>Open source</b><span>Read every line of the code on GitHub</span></div>
-    </div>
-  </div>
-</section>
+<div class="logos">
+  <p>For the client work you already deliver</p>
+  <div class="marquee"><div class="track"><ul><li><img src="/welcome/logos/figma.svg" alt="" width="26" height="26" loading="lazy">Figma</li><li><img src="/welcome/logos/webflow.svg" alt="" width="26" height="26" loading="lazy">Webflow</li><li><img src="/welcome/logos/wordpress.svg" alt="" width="26" height="26" loading="lazy">WordPress</li><li><img src="/welcome/logos/shopify.svg" alt="" width="26" height="26" loading="lazy">Shopify</li><li><img src="/welcome/logos/hubspot.svg" alt="" width="26" height="26" loading="lazy">HubSpot</li><li><img src="/welcome/logos/googleads.svg" alt="" width="26" height="26" loading="lazy">Google Ads</li><li><img src="/welcome/logos/ga.svg" alt="" width="26" height="26" loading="lazy">Google Analytics</li><li><img src="/welcome/logos/klaviyo.webp" alt="" width="26" height="26" loading="lazy">Klaviyo</li><li><img src="/welcome/logos/canva.webp" alt="" width="26" height="26" loading="lazy">Canva</li><li><img src="/welcome/logos/salesforce.svg" alt="" width="26" height="26" loading="lazy">Salesforce</li><li><img src="/welcome/logos/github.svg" alt="" width="26" height="26" loading="lazy">GitHub</li><li><img src="/welcome/logos/slack.svg" alt="" width="26" height="26" loading="lazy">Slack</li></ul><ul aria-hidden="true"><li><img src="/welcome/logos/figma.svg" alt="" width="26" height="26" loading="lazy">Figma</li><li><img src="/welcome/logos/webflow.svg" alt="" width="26" height="26" loading="lazy">Webflow</li><li><img src="/welcome/logos/wordpress.svg" alt="" width="26" height="26" loading="lazy">WordPress</li><li><img src="/welcome/logos/shopify.svg" alt="" width="26" height="26" loading="lazy">Shopify</li><li><img src="/welcome/logos/hubspot.svg" alt="" width="26" height="26" loading="lazy">HubSpot</li><li><img src="/welcome/logos/googleads.svg" alt="" width="26" height="26" loading="lazy">Google Ads</li><li><img src="/welcome/logos/ga.svg" alt="" width="26" height="26" loading="lazy">Google Analytics</li><li><img src="/welcome/logos/klaviyo.webp" alt="" width="26" height="26" loading="lazy">Klaviyo</li><li><img src="/welcome/logos/canva.webp" alt="" width="26" height="26" loading="lazy">Canva</li><li><img src="/welcome/logos/salesforce.svg" alt="" width="26" height="26" loading="lazy">Salesforce</li><li><img src="/welcome/logos/github.svg" alt="" width="26" height="26" loading="lazy">GitHub</li><li><img src="/welcome/logos/slack.svg" alt="" width="26" height="26" loading="lazy">Slack</li></ul></div></div>
+  <p class="note wrap">Examples of tools agencies work in. These aren't integrations, partners or customers of Libertino.</p>
+</div>
 
-<section id="features" style="padding-top:24px">
-  <div class="wrap">
-    <p class="eyebrow">Everything in one place</p>
-    <h2>From the first idea to the last checkbox</h2>
-    <p class="lede">Most teams juggle a task tool, a docs tool and a spreadsheet for the roadmap. Libertino puts them together, so the plan and the context behind it never drift apart.</p>
-    <div class="ftabs" role="tablist" aria-label="Features">
-      <button role="tab" aria-selected="true" aria-controls="fpanel" data-f="0">Work items</button>
-      <button role="tab" aria-selected="false" aria-controls="fpanel" data-f="1">Pages</button>
-      <button role="tab" aria-selected="false" aria-controls="fpanel" data-f="2">Modules</button>
-      <button role="tab" aria-selected="false" aria-controls="fpanel" data-f="3">Views</button>
-      <button role="tab" aria-selected="false" aria-controls="fpanel" data-f="4">Intake</button>
-      <button role="tab" aria-selected="false" aria-controls="fpanel" data-f="5">Analytics</button>
-    </div>
-    <div class="fpanel reveal" id="fpanel" role="tabpanel" aria-live="polite"></div>
-  </div>
-</section>
+<section id="projects"><div class="wrap">
+  <div class="head"><h2>Project management your team can learn in a day</h2><p>Plan the work, run it and write it down in one workspace.</p></div>
+  <div class="tabs" role="tablist" aria-label="Project features"><button role="tab" id="t-tasks" aria-controls="p-tasks" aria-selected="true">Work items</button><button role="tab" id="t-views" aria-controls="p-views" aria-selected="false" tabindex="-1">Views</button><button role="tab" id="t-cycles" aria-controls="p-cycles" aria-selected="false" tabindex="-1">Cycles</button><button role="tab" id="t-pages" aria-controls="p-pages" aria-selected="false" tabindex="-1">Pages</button><button role="tab" id="t-intake" aria-controls="p-intake" aria-selected="false" tabindex="-1">Intake</button></div>
+  <div class="stage" role="tabpanel" id="p-tasks" aria-labelledby="t-tasks"><div><h3>Know who does what, and by when</h3><p>Every task has an owner, a priority and a due date. Break a big job into sub-items so the next step is clear.</p><ul class="checks"><li>Labels, priorities, estimates and due dates</li><li>Blockers and relations between items</li><li>Comments and history on every item</li></ul></div><div class="win"><div class="wh">Website relaunch <small>Work items</small></div><div class="row"><span>Homepage layout</span><span class="tag b">In progress</span></div><div class="row"><span>Pricing page copy</span><span class="tag ">Todo</span></div><div class="row"><span>Redirects from the old site</span><span class="tag a">High</span></div><div class="row"><span>Sitemap</span><span class="tag g">Done</span></div></div></div><div class="stage" role="tabpanel" id="p-views" aria-labelledby="t-views" hidden><div><h3>One project, seen the way you like</h3><p>Switch between list, board, calendar, spreadsheet and timeline. The work stays the same underneath.</p><ul class="checks"><li>Five layouts</li><li>Filters you can save as a view</li><li>Each person picks what suits them</li></ul></div><div class="win"><div class="wh">Website relaunch <small>Board</small></div><div class="board"><div><b>Todo</b><div class="card">Pricing page copy</div><div class="card">Team photos</div></div><div><b>In progress</b><div class="card">Homepage layout</div><div class="card">Contact form</div></div><div><b>Done</b><div class="card">Sitemap</div><div class="card">Color palette</div></div></div></div></div><div class="stage" role="tabpanel" id="p-cycles" aria-labelledby="t-cycles" hidden><div><h3>Plan a week or two at a time</h3><p>A cycle is a short stretch of work with a set list. Agree on it before you start, then watch the burndown.</p><ul class="checks"><li>Burndown chart for each cycle</li><li>Move unfinished work to the next one</li><li>Modules group work by launch or feature</li></ul></div><div class="win"><div class="wh">Cycle 14 <small>Work left, by day</small></div><div class="bars" aria-hidden="true"><i style="height:96%"></i><i style="height:88%"></i><i style="height:82%"></i><i style="height:66%"></i><i style="height:61%"></i><i style="height:45%"></i><i style="height:33%"></i><i style="height:20%"></i></div></div></div><div class="stage" role="tabpanel" id="p-pages" aria-labelledby="t-pages" hidden><div><h3>Keep the brief next to the work</h3><p>Write specs, meeting notes and launch plans inside the project. Several people can edit at the same time.</p><ul class="checks"><li>Real-time editing</li><li>Checklists, tables, images and code</li><li>Private drafts and shared pages</li></ul></div><div class="win"><div class="wh">Kickoff notes <small>Page</small></div><div class="row"><span>Goal: explain the offer on one screen</span><span class="tag g">Agreed</span></div><div class="row"><span>Confirm the headline with the client</span><span class="tag a">Open</span></div><div class="row"><span>Shoot new team photos</span><span class="tag a">Open</span></div></div></div><div class="stage" role="tabpanel" id="p-intake" aria-labelledby="t-intake" hidden><div><h3>Sort requests before they become work</h3><p>New requests wait in one queue. Accept, snooze, decline or mark them as duplicates.</p><ul class="checks"><li>One queue for each project</li><li>Client portal requests land here</li><li>Declining a client's request asks for a reason</li></ul></div><div class="win"><div class="wh">Intake <small>3 waiting</small></div><div class="row"><span>New landing page for spring</span><span class="tag b">Accept</span></div><div class="row"><span>Change the office address</span><span class="tag b">Accept</span></div><div class="row"><span>Old links show an error</span><span class="tag ">Duplicate</span></div></div></div>
+</div></section>
 
-<section id="cycles" style="background:#fff;border-block:1px solid var(--line)">
-  <div class="wrap split">
-    <div class="reveal">
-      <p class="eyebrow">Cycles</p>
-      <h2>Sprints that keep a steady rhythm</h2>
-      <p class="l">A cycle is a short stretch of time, usually one or two weeks, with a set list of work. It helps you agree on what's realistic before you start, so the end of the sprint feels calm.</p>
-      <div class="steps">
-        <div class="step"><b>1</b><p><strong>Plan the cycle.</strong> Drag work items in and set the dates. You'll see right away if the list looks too long for the time you have.</p></div>
-        <div class="step"><b>2</b><p><strong>Watch progress as it happens.</strong> The burndown chart shows whether you're on pace, so you can adjust early, while there's still time.</p></div>
-        <div class="step"><b>3</b><p><strong>Carry over what's left.</strong> When the cycle ends, move the unfinished work to the next one in a click, so nothing gets lost.</p></div>
-      </div>
-    </div>
-    <div class="cycle reveal" aria-label="An example cycle with a burndown chart" role="img">
-      <div class="top"><b>Sprint 14 · Website relaunch</b><span class="chip">On track</span></div>
-      <div style="color:var(--muted);font-size:13px;margin-top:4px">Mar 3 to Mar 14 · 6 days left</div>
-      <div class="burn" aria-hidden="true">
-        <svg viewBox="0 0 400 170" preserveAspectRatio="none">
-          <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1f4fe0" stop-opacity=".18"/><stop offset="1" stop-color="#1f4fe0" stop-opacity="0"/></linearGradient></defs>
-          <g stroke="#eeeae0"><line x1="0" y1="40" x2="400" y2="40"/><line x1="0" y1="85" x2="400" y2="85"/><line x1="0" y1="130" x2="400" y2="130"/></g>
-          <line x1="0" y1="12" x2="400" y2="165" stroke="#b9b5a8" stroke-dasharray="5 6" stroke-width="2"/>
-          <path d="M0,12 L45,22 L90,40 L135,46 L180,70 L225,86 L225,170 L0,170Z" fill="url(#g)"/>
-          <path d="M0,12 L45,22 L90,40 L135,46 L180,70 L225,86" fill="none" stroke="#1f4fe0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="225" cy="86" r="6" fill="#fff" stroke="#1f4fe0" stroke-width="3"/>
-        </svg>
-      </div>
-      <div class="nums">
-        <div><b>24</b><span>Work items</span></div>
-        <div><b>11</b><span>Done</span></div>
-        <div><b>6</b><span>In progress</span></div>
-        <div><b>7</b><span>To do</span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="teams">
-  <div class="wrap">
-    <p class="eyebrow">Who it's for</p>
-    <h2>Made for small teams with big to-do lists</h2>
-    <p class="lede">Libertino stays simple enough for a team of three and grows with you when the projects pile up.</p>
-    <div class="teams">
-      <article class="team reveal">
-        <div class="ic" style="background:var(--blue-soft)" aria-hidden="true">⌘</div>
-        <h3>Product and engineering</h3>
-        <p>Run sprints, track bugs and keep specs next to the work. It helps to tag bugs with a label from day one, so you can filter them out of the roadmap later.</p>
-      </article>
-      <article class="team reveal">
-        <div class="ic" style="background:#fdf0dd" aria-hidden="true">✦</div>
-        <h3>Agencies and studios</h3>
-        <p>Give each client its own project and share a public board when they want to follow along. That way they get updates without a weekly status email.</p>
-      </article>
-      <article class="team reveal">
-        <div class="ic" style="background:#e6f5ee" aria-hidden="true">◎</div>
-        <h3>Operations and marketing</h3>
-        <p>Plan launches, campaigns and hiring on a calendar or a timeline. You'll usually want one module per launch, so its progress shows up in one place.</p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section id="open-source" style="padding-top:0">
-  <div class="oss reveal">
+<section id="portal" class="alt"><div class="wrap">
+  <div class="split">
     <div>
-      <p class="eyebrow">Open source</p>
-      <h2>Built in the open, on Plane</h2>
-      <p class="l">Libertino is built on Plane, the open source project tool made by Plane Software and its community. They've done careful work on the core of the app, and we're grateful for it. Our version is open source too, under the same AGPL-3.0 license, so you can read the code, suggest changes or run your own copy.</p>
-      <a class="pill" href="https://github.com/dev-perceptric/libertino-ai">View the code on GitHub →</a>
+      <h2>A portal your clients will understand</h2>
+      <p class="lede">Each client gets a page with their requests, files and reviews. They approve work or ask for changes, and you see the answer on the work item.</p>
+      <ul class="checks">
+        <li>Invite a client with a company name, email and project</li>
+        <li>Request forms with your own questions</li>
+        <li>One decision on each review round, with a note for changes</li>
+        <li>Your logo and accent color</li>
+        <li>View as client, so you can check what they see</li>
+      </ul>
     </div>
-    <div class="code" aria-label="How to run your own copy" role="img">
-      <div class="c"># Want to run Libertino on your own server?</div>
-      <div><span class="k">git clone</span> <span class="s">github.com/dev-perceptric/libertino-ai</span></div>
-      <div><span class="k">cd</span> libertino-ai</div>
-      <div><span class="k">./setup.sh</span></div>
-      <div class="c"># The README walks you through the rest.</div>
-    </div>
-  </div>
-</section>
-
-<section id="faq">
-  <div class="wrap">
-    <p class="eyebrow">Questions</p>
-    <h2>Good things to know before you start</h2>
-    <details>
-      <summary>How much does Libertino cost?</summary>
-      <p>It's free to use right now. If we add paid plans later, we'll tell you well ahead of time, and the open source code stays free for anyone to run.</p>
-    </details>
-    <details>
-      <summary>How long does it take to get set up?</summary>
-      <p>Most people make their first project in a few minutes. Try starting with one real project instead of moving everything at once, so your team can learn the basics on work they already know.</p>
-    </details>
-    <details>
-      <summary>What's a cycle, and what's a module?</summary>
-      <p>A cycle is a slice of time, like a two-week sprint. A module is a slice of the work, like "Checkout page" or "Spring launch". You can use either one or both, depending on how your team likes to plan.</p>
-    </details>
-    <details>
-      <summary>Can people outside my team see a project?</summary>
-      <p>Yes. You can publish a project as a read-only public board and share the link. It's a handy way to keep clients or a community up to date, since they don't need an account to look.</p>
-    </details>
-    <details>
-      <summary>What's the difference between Libertino and Plane?</summary>
-      <p>Libertino is our hosted version of Plane, with our own name and look. Plane also offers its own cloud and paid editions with extra features, and they're a great choice if you need those. Libertino is for teams who want the open source core, ready to use.</p>
-    </details>
-    <details>
-      <summary>Can I take my data with me?</summary>
-      <p>Yes. You can export your work items from a project at any time. And because the code is open source, you can always run your own copy if you'd like full control.</p>
-    </details>
-  </div>
-</section>
-
-<div class="final reveal">
-  <h2>Give your next project a calmer home</h2>
-  <p class="lede">Make a workspace, invite your team and add your first work items. It takes a few minutes, and it's free.</p>
-  <div class="actions">
-    <a class="pill solid big" href="/sign-up">Start free</a>
-    <a class="pill big" href="/?signin=1">Sign in</a>
-  </div>
-</div>
-</main>
-
-<footer>
-  <div class="wrap">
-    <div class="fcols">
-      <div>
-        <a class="logo" href="/"><i aria-hidden="true"></i>libertino</a>
-        <p style="margin-top:12px;max-width:300px">Project management for teams who'd rather do the work than manage the tool.</p>
+    <div class="media">
+      <img class="ph " src="/welcome/img/recruit.webp" alt="A woman with a clipboard listening to a colleague" loading="lazy">
+      <div class="win">
+        <div class="wh">Homepage design <span class="tag a" id="review-state">Needs your review</span></div>
+        <div class="row"><span>homepage-v2.pdf</span><span class="tag">Example</span></div>
+        <div class="review"><button class="btn blue sm" type="button" data-review="approve">Approve</button><button class="btn sm" type="button" data-review="changes">Request changes</button></div>
+        <p class="status" id="review-note" aria-live="polite">Try it. This is what your client gets.</p>
       </div>
-      <div><b>Product</b><a href="#features">Features</a><a href="#cycles">Cycles</a><a href="#teams">Teams</a><a href="#faq">FAQ</a></div>
-      <div><b>Account</b><a href="/sign-up">Start free</a><a href="/?signin=1">Sign in</a><a href="/accounts/forgot-password">Reset password</a></div>
-      <div><b>Open source</b><a href="https://github.com/dev-perceptric/libertino-ai">Libertino on GitHub</a><a href="https://github.com/makeplane/plane">Plane on GitHub</a><a href="https://github.com/dev-perceptric/libertino-ai/blob/claude/libertino-mvp-plan/LICENSE.txt">AGPL-3.0 license</a></div>
-    </div>
-    <div class="legal">
-      <span>© 2026 Libertino. Built on Plane, open source under AGPL-3.0.</span>
-      <span>Plane is a trademark of Plane Software, Inc.</span>
     </div>
   </div>
-</footer>
+  <div class="three">
+    <div class="box"><div class="fg " data-hairline="doors" aria-hidden="true"></div><h3>Each client sees their own</h3><p>Clients aren't members of your workspace. The portal shows only what belongs to their company and is shared.</p></div>
+    <div class="box"><div class="fg " data-hairline="bubbles" aria-hidden="true"></div><h3>Replies stay with the work</h3><p>Public comments reach the client. Private notes stay with your team.</p></div>
+    <div class="box"><div class="fg " data-hairline="bell" aria-hidden="true"></div><h3>Email when it matters</h3><p>Clients hear about reviews, replies and progress on what they asked for.</p></div>
+  </div>
+</div></section>
 
-<script>
-const F = [
-  {t:"Work items that stay easy to follow", p:"Every task, bug and idea is a work item with an owner, a priority and a due date. Sub-items break big jobs into small ones, so you always know the next step.",
-   b:["States you can rename to match how your team works","Labels, priorities, estimates and due dates","Sub-items, relations and blockers between items","Comments and a full history on every item"],
-   v:`<div class="win"><div class="wh">Your work <small>Today</small></div>
-     <div class="li"><span class="st prog"></span><span class="id">WEB-38</span><span class="grow">Build the new homepage hero</span><span class="pri u">Urgent</span></div>
-     <div class="li"><span class="st rev"></span><span class="id">WEB-33</span><span class="grow">Navigation for small screens</span><span class="pri h">High</span></div>
-     <div class="li"><span class="st todo"></span><span class="id">APP-12</span><span class="grow">Push notifications for replies</span><span class="pri m">Medium</span></div>
-     <div class="li"><span class="st todo"></span><span class="id">BRD-7</span><span class="grow">Send the logo options to the client</span><span class="lab" style="--c:var(--amber)">Design</span></div>
-     <div class="li"><span class="st done"></span><span class="id">WEB-29</span><span class="grow" style="color:var(--muted);text-decoration:line-through">Sitemap signed off</span></div></div>`},
-  {t:"Pages: docs that live with the work", p:"Write specs, meeting notes and launch plans in Pages, inside the same project as the work. Several people can edit at once, so the doc is always the latest version.",
-   b:["Real-time editing with your team","Headings, checklists, tables, images and code blocks","Private pages for drafts, shared ones for the team","Lock or archive pages when they're finished"],
-   v:`<div class="win doc"><h5>Homepage relaunch: plan</h5>
-     <p>Goal: a faster homepage that explains what we do in one screen.<span class="cursor">Maya</span></p>
-     <div class="embed"><span class="st done"></span>Agree on the headline with the client</div>
-     <div class="embed"><span class="st todo"></span>Shoot new team photos</div>
-     <p>Open question: do we keep the old blog URLs?<span class="cursor b">Jo</span></p></div>`},
-  {t:"Modules for the big pieces", p:"A module groups the work for one feature or launch, with its own lead, dates and progress bar. It's the easiest way to answer \"how far along is the checkout page?\" in one glance.",
-   b:["A lead, a start date and a target date","Progress that fills in as items get done","A timeline view across all your modules","Links to the docs and designs that go with it"],
-   v:`<div class="win"><div class="wh">Modules <small>Website relaunch</small></div>
-     <div class="tl">
-       <span>Homepage</span><div class="prog"><i style="width:72%"></i></div>
-       <span>Pricing page</span><div class="prog"><i style="width:40%;background:var(--violet)"></i></div>
-       <span>Blog move</span><div class="prog"><i style="width:88%;background:var(--green)"></i></div>
-       <span>Redirects</span><div class="prog"><i style="width:15%;background:var(--amber)"></i></div>
-     </div>
-     <div class="tl" style="margin-top:18px">
-       <span style="color:var(--muted);font-size:12px">Mar</span><div class="bar2" style="background:var(--blue);width:70%">Homepage · Mar 3 to 21</div>
-       <span></span><div class="bar2" style="background:var(--violet);width:45%;margin-left:30%">Pricing page</div>
-       <span></span><div class="bar2" style="background:var(--green);width:35%;margin-left:5%">Blog move</div></div></div>`},
-  {t:"Views that show just what you need", p:"Save a filter once and come back to it any time. Try a view for \"my urgent items this week\", so your Monday starts with the right list.",
-   b:["Filter by owner, label, state, date and more","Group and sort the way you like","Personal views or shared ones for the team","Switch between list, board, calendar, spreadsheet and timeline"],
-   v:`<div class="win"><div class="wh">Urgent this week <small>Saved view · 3 items</small></div>
-     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="lab" style="--c:var(--red)">Priority is Urgent</span><span class="lab" style="--c:var(--blue)">Due this week</span><span class="lab" style="--c:var(--green)">Not done</span></div>
-     <div class="li"><span class="st prog"></span><span class="id">WEB-38</span><span class="grow">Build the new homepage hero</span><span class="av" style="background:#1f4fe0">SK</span></div>
-     <div class="li"><span class="st todo"></span><span class="id">APP-15</span><span class="grow">Crash when uploading large photos</span><span class="av" style="background:#7a5af0">LI</span></div>
-     <div class="li"><span class="st todo"></span><span class="id">BRD-9</span><span class="grow">Print files for the trade show</span><span class="av" style="background:#c0702b">MA</span></div></div>`},
-  {t:"Intake: a calm front door for requests", p:"Requests and bug reports land in Intake first, where someone on the team can accept, snooze or decline them. It keeps the main board tidy, because only the work you've agreed to shows up there.",
-   b:["One place for new requests to arrive","Accept, snooze, decline or mark as duplicate","Keep the person who asked in the loop","Accepted requests become work items right away"],
-   v:`<div class="win"><div class="wh">Intake <small>4 waiting</small></div>
-     <div class="li"><span class="st" style="border-color:var(--amber)"></span><span class="grow">Can we add a dark mode to the app?</span><span class="pill" style="padding:3px 10px;font-size:12px">Accept</span></div>
-     <div class="li"><span class="st" style="border-color:var(--amber)"></span><span class="grow">Footer link goes to an old page</span><span class="pill" style="padding:3px 10px;font-size:12px">Accept</span></div>
-     <div class="li"><span class="st" style="border-color:var(--amber)"></span><span class="grow">Add the new office address</span><span class="pill" style="padding:3px 10px;font-size:12px">Snooze</span></div>
-     <div class="li"><span class="st" style="border-color:#b9b5a8"></span><span class="grow" style="color:var(--muted)">Same as WEB-47: old URLs 404</span><span class="lab" style="--c:#999">Duplicate</span></div></div>`},
-  {t:"Analytics without a spreadsheet", p:"See how much work is open, who's carrying the most, and how fast things get done. It helps to check once a week, so you spot a bottleneck before it turns into a missed date.",
-   b:["Open and finished work over time","Workload for each person on the team","Breakdowns by state, label and priority","Charts for every project and the whole workspace"],
-   v:`<div class="win"><div class="wh">Work finished per week <small>Last 6 weeks</small></div>
-     <div class="chart" aria-hidden="true"><i style="height:45%"></i><i class="d" style="height:38%"></i><i style="height:60%"></i><i class="d" style="height:55%"></i><i style="height:72%"></i><i class="d" style="height:68%"></i><i style="height:80%"></i><i class="d" style="height:77%"></i><i style="height:66%"></i><i class="d" style="height:70%"></i><i style="height:90%"></i><i class="d" style="height:84%"></i></div>
-     <div class="legend"><span class="o">Created</span><span>Finished</span></div></div>`}
-];
-const panel = document.getElementById("fpanel");
-const tabs = [...document.querySelectorAll(".ftabs button")];
-function show(i){
-  const f = F[i];
-  tabs.forEach((b,j)=>{b.setAttribute("aria-selected", j===i); b.tabIndex = j===i ? 0 : -1;});
-  panel.innerHTML = `<div><h3>${f.t}</h3><p class="l">${f.p}</p><ul>${f.b.map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="fvis">${f.v}</div>`;
-}
-tabs.forEach((b,i)=>{
-  b.addEventListener("click",()=>show(i));
-  b.addEventListener("keydown",e=>{
-    if(e.key==="ArrowRight"||e.key==="ArrowLeft"){
-      const n=(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length; tabs[n].focus(); show(n);
-    }
-  });
-});
-show(0);
+<section id="finance"><div class="wrap split money">
+  <div>
+    <span class="soon">Coming next</span>
+    <h2>Finance, next to the work it pays for</h2>
+    <p class="lede">We want quotes and invoices to sit beside each client's projects. It isn't built yet, so there's nothing to set up or pay for today.</p>
+    <ul class="checks"><li>Quotes a client can accept</li><li>Invoices tied to a client and project</li><li>A view of what's paid and what's waiting</li></ul>
+  </div>
+  <div><div class="fg " data-hairline="tokens" aria-hidden="true"></div><div class="win"><div class="wh">Northside Bakery <small>Preview of a plan</small></div><div class="row"><span>Quote: website relaunch</span><span class="tag g">Accepted</span></div><div class="row"><span>Invoice: design stage</span><span class="tag a">Waiting</span></div><div class="row"><span>Invoice: build stage</span><span class="tag ">Draft</span></div></div></div>
+</div></section>
 
-const head = document.getElementById("top");
-addEventListener("scroll",()=>head.classList.toggle("scrolled", scrollY>8),{passive:true});
+<section id="teams" class="alt"><div class="wrap">
+  <div class="head"><h2>Made for teams who do client work</h2><p>And for any small team with a long to-do list.</p></div>
+  <div class="teams"><article class="team"><img class="ph " src="/welcome/img/agency.webp" alt="A woman leading a meeting while her team claps" loading="lazy"><div><h3>Marketing agencies</h3><p>Run each campaign as a project and send the creative for approval.</p></div></article><article class="team"><img class="ph " src="/welcome/img/design.webp" alt="A designer working at a screen" loading="lazy"><div><h3>Design studios</h3><p>Share a version, collect the decision and keep the files with the work.</p></div></article><article class="team"><img class="ph " src="/welcome/img/engineering.webp" alt="A developer working at two screens" loading="lazy"><div><h3>Web and dev shops</h3><p>Plan builds in cycles and take client bug reports through intake.</p></div></article><article class="team"><img class="ph " src="/welcome/img/consult.webp" alt="A woman explaining a plan on a whiteboard" loading="lazy"><div><h3>Consultants</h3><p>Show each client what's in progress and what you need from them.</p></div></article><article class="team"><img class="ph " src="/welcome/img/marketing.webp" alt="A man talking through design samples with colleagues" loading="lazy"><div><h3>In-house marketing</h3><p>Keep launches on a calendar, with the brief beside the tasks.</p></div></article><article class="team"><img class="ph " src="/welcome/img/pair.webp" alt="Two women looking over work on a laptop together" loading="lazy"><div><h3>Small teams</h3><p>Start with one project and add the rest when you're ready.</p></div></article></div>
+</div></section>
 
-const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} }),{threshold:.12});
-document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
-</script>
+<section id="open-source"><div class="wrap"><div class="open">
+  <div><h2>Open source, built on Plane</h2><p>Read the code, suggest changes or run your own copy. We're grateful to the Plane team and community for the base we build on.</p><a class="btn" style="color:var(--ink)" href="https://github.com/dev-perceptric/libertino-ai">View the code on GitHub</a></div>
+  <pre><code># Run Libertino on your own server
+git clone https://github.com/dev-perceptric/libertino-ai
+cd libertino-ai
+./setup.sh</code></pre>
+</div></div></section>
+
+<section id="faq" style="padding-top:0"><div class="wrap">
+  <div class="head"><h2>Good things to know first</h2></div>
+  <div class="faq"><img class="ph " src="/welcome/img/faq.webp" alt="A woman laughing at her desk with a laptop" loading="lazy"><div><details open><summary>How much does Libertino cost?</summary><p>It's free to use right now. If we add paid plans, we'll tell you well ahead of time.</p></details><details><summary>What can my clients see?</summary><p>Only the work shared with their company: titles, status, due dates, their own answers, files sent for review and public comments. Priorities, estimates, assignees, private comments and other clients stay with your team.</p></details><details><summary>Do clients need a password?</summary><p>No. They're invited by email and sign in with a code sent to that address.</p></details><details><summary>Can I send invoices from Libertino?</summary><p>Not yet. Finance is the part we're building next, so keep using your current billing tool for now.</p></details><details><summary>Is this the same as Plane?</summary><p>Libertino is built on Plane, the open source project tool, with our own name, look and client portal. Plane also offers its own cloud and paid editions, and they're a good choice if you need those.</p></details><details><summary>Can I run it on my own server?</summary><p>Yes. The code is open source under AGPL-3.0, and the README explains the setup.</p></details></div></div>
+</div></section>
+
+<div class="wrap"><div class="closing">
+  <img class="ph " src="/welcome/img/ctaL.webp" alt="A woman with glasses laughing" loading="lazy">
+  <div><h2>Start with one client project</h2><p>Make a workspace, add the work and invite your client when you're ready.</p><div class="act"><a class="btn blue" href="/sign-up">Start free</a><a class="btn" style="color:var(--ink)" href="/?signin=1">Sign in</a></div></div>
+  <img class="ph " src="/welcome/img/ctaR.webp" alt="A smiling man in a denim shirt" loading="lazy">
+</div></div>
+</main>
+<footer><div class="wrap">
+  <div class="cols">
+    <div><a class="logo" href="/"><i aria-hidden="true"></i>libertino</a><p style="margin-top:10px;max-width:280px">Project management and a client portal for teams who do client work.</p></div>
+    <div><b>Product</b><a href="#projects">Projects</a><a href="#portal">Client portal</a><a href="#finance">Finance</a></div>
+    <div><b>Account</b><a href="/sign-up">Start free</a><a href="/?signin=1">Sign in</a><a href="/accounts/forgot-password">Reset password</a></div>
+    <div><b>Open source</b><a href="https://github.com/dev-perceptric/libertino-ai">Libertino on GitHub</a><a href="https://github.com/makeplane/plane">Plane on GitHub</a><a href="https://github.com/dev-perceptric/libertino-ai/blob/deploy/plane/LICENSE.txt">AGPL-3.0 license</a></div>
+  </div>
+  <div class="legal"><span>© 2026 Libertino. Built on Plane, open source under AGPL-3.0. Plane is a trademark of Plane Software, Inc. Other names and logos belong to their owners.</span><button class="motion" id="motion" type="button">Pause animations</button></div>
+</div></footer>
+<script type="module" src="/welcome/main.js"></script>
 </body>
 </html>
