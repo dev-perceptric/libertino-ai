@@ -31,6 +31,12 @@
     "epics": "Epics",
     "upgrade_plan": "Tingkatkan paket",
     "plane_pro": "Libertino Pro",
-    "business": "Bisnis"
+    "business": "Bisnis",
+    "groups": {
+      "clients": "Klien",
+      "work": "Pekerjaan",
+      "money": "Uang",
+      "insights": "Wawasan"
+    }
   }
 }

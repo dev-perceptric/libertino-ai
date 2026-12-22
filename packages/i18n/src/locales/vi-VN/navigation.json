@@ -31,6 +31,12 @@
     "epics": "Epics",
     "upgrade_plan": "Nâng cấp gói",
     "plane_pro": "Libertino Pro",
-    "business": "Doanh nghiệp"
+    "business": "Doanh nghiệp",
+    "groups": {
+      "clients": "Khách hàng",
+      "work": "Công việc",
+      "money": "Tiền",
+      "insights": "Phân tích"
+    }
   }
 }

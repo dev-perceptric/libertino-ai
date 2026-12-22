@@ -162,7 +162,14 @@ const ClientForm = observer(function ClientForm(props: Props) {
               checked={sharesNewWork}
               onCheckedChange={setSharesNewWork}
             />
-            {seesAll && <CurrencySelect label={t("budgets.client_currency")} value={currency} onChange={setCurrency} />}
+            {seesAll && (
+              <CurrencySelect
+                label={t("budgets.client_currency")}
+                hint={t("budgets.client_currency_description")}
+                value={currency}
+                onChange={setCurrency}
+              />
+            )}
             {seesAll && (
               <InputField
                 size="lg"

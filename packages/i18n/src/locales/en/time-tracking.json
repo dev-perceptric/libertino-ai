@@ -67,7 +67,6 @@
       "no_client": "Without a client",
       "hours": "Hours",
       "worth": "Worth",
-      "worth_description": "At each client's current rate",
       "worth_no_rate": "Add an hourly rate to your clients to see this",
       "over": "Over their hours",
       "over_none": "Nobody",

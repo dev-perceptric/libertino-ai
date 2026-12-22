@@ -67,7 +67,6 @@
       "no_client": "Bez klienta",
       "hours": "Hodiny",
       "worth": "Hodnota",
-      "worth_description": "Podľa aktuálnej sadzby každého klienta",
       "worth_no_rate": "Hodnotu uvidíte, keď klientom pridáte hodinovú sadzbu",
       "over": "Nad limit hodín",
       "over_none": "Nikto",

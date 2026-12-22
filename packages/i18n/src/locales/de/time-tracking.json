@@ -67,7 +67,6 @@
       "no_client": "Ohne Kunden",
       "hours": "Stunden",
       "worth": "Wert",
-      "worth_description": "Zum aktuellen Stundensatz des jeweiligen Kunden",
       "worth_no_rate": "Hinterlegen Sie bei Ihren Kunden einen Stundensatz, um den Wert zu sehen",
       "over": "Stunden überschritten",
       "over_none": "Niemand",

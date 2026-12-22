@@ -67,7 +67,6 @@
       "no_client": "Sans client",
       "hours": "Heures",
       "worth": "Valeur",
-      "worth_description": "Au taux horaire actuel de chaque client",
       "worth_no_rate": "Ajoutez un taux horaire à vos clients pour voir ce montant",
       "over": "Heures dépassées",
       "over_none": "Aucun client",

@@ -67,7 +67,6 @@
       "no_client": "Müşterisi olmayan",
       "hours": "Saat",
       "worth": "Tutar",
-      "worth_description": "Her müşterinin güncel ücretiyle",
       "worth_no_rate": "Bunu görmek için müşterilerinize saatlik ücret ekleyin",
       "over": "Saatlerini aşanlar",
       "over_none": "Kimse yok",

@@ -67,7 +67,6 @@
       "no_client": "クライアントなし",
       "hours": "時間",
       "worth": "金額",
-      "worth_description": "各クライアントの現在の時間単価で計算",
       "worth_no_rate": "クライアントに時間単価を設定すると表示されます",
       "over": "時間超過のクライアント",
       "over_none": "なし",

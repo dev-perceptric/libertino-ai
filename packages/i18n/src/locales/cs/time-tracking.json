@@ -67,7 +67,6 @@
       "no_client": "Bez klienta",
       "hours": "Hodiny",
       "worth": "Hodnota",
-      "worth_description": "Podle aktuální sazby každého klienta",
       "worth_no_rate": "Hodnotu uvidíte, až klientům přidáte hodinovou sazbu",
       "over": "Nad limit hodin",
       "over_none": "Nikdo",

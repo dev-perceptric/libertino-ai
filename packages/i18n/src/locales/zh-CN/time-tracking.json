@@ -67,7 +67,6 @@
       "no_client": "无客户",
       "hours": "工时",
       "worth": "金额",
-      "worth_description": "按每位客户当前的小时费率计算",
       "worth_no_rate": "为客户添加小时费率后即可查看",
       "over": "超出工时的客户",
       "over_none": "没有",

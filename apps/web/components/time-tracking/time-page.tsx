@@ -225,7 +225,7 @@ export const TimePage = observer(function TimePage(props: { workspaceSlug: strin
                 </StatTile>
                 {showsWorth && (
                   <StatTile label={t("time.report.worth")} value={worth || "–"}>
-                    {t(billable && !worth ? "time.report.worth_no_rate" : "time.report.worth_description")}
+                    {t(billable && !worth ? "time.report.worth_no_rate" : "budgets.entry.worth_description")}
                   </StatTile>
                 )}
                 {isMonth && withMonthlyHours.length > 0 && (

@@ -5,11 +5,14 @@
  */
 
 import { useCallback } from "react";
+import { sortBy } from "lodash-es";
 // plane imports
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { TAmount } from "@plane/types";
 import { getDate, renderFormattedPayloadDate } from "@plane/utils";
+// hooks
+import { useWorkspace } from "@/hooks/store/use-workspace";
 
 export const MAX_MINUTES = 24 * 60;
 
@@ -60,17 +63,19 @@ export const sumAmounts = (amounts: (TAmount | null | undefined)[]): TAmount[] =
   return [...totals].map(([currency, total]) => ({ currency, amount: total.toFixed(2) }));
 };
 
-/** "$1,200.00 + €300.00" in the reader's language. Nothing without an amount. */
+/** "€300.00 + $1,200.00" in the reader's language, with the workspace's own currency first. Nothing without an amount. */
 export const useAmounts = () => {
   const { currentLocale } = useTranslation();
+  const { currentWorkspace } = useWorkspace();
+  const own = currentWorkspace?.currency;
   return useCallback(
     (amounts: TAmount[]) =>
-      amounts
+      sortBy(amounts, ({ currency }) => currency !== own, "currency")
         .filter(({ amount }) => Number(amount))
         .map(({ currency, amount }) =>
           new Intl.NumberFormat(getIntlLocale(currentLocale), { style: "currency", currency }).format(Number(amount))
         )
         .join(" + "),
-    [currentLocale]
+    [currentLocale, own]
   );
 };

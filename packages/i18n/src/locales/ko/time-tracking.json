@@ -67,7 +67,6 @@
       "no_client": "고객사 없음",
       "hours": "시간",
       "worth": "금액",
-      "worth_description": "각 고객사의 현재 시간당 요금 기준",
       "worth_no_rate": "고객사에 시간당 요금을 추가하면 표시됩니다",
       "over": "월 시간을 초과한 고객사",
       "over_none": "없음",

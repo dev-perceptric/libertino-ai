@@ -67,7 +67,6 @@
       "no_client": "Không có khách hàng",
       "hours": "Số giờ",
       "worth": "Giá trị",
-      "worth_description": "Theo mức phí hiện tại của từng khách hàng",
       "worth_no_rate": "Thêm mức phí theo giờ cho khách hàng để xem mục này",
       "over": "Khách hàng vượt số giờ",
       "over_none": "Không có",

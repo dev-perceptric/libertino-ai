@@ -19,11 +19,12 @@ const getLabel = (option: TCurrencyOption) => option.label;
 /** Every currency the browser knows, named in the reader's language. */
 export function CurrencySelect(props: {
   label: string;
+  hint?: string;
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
 }) {
-  const { label, value, onChange, disabled } = props;
+  const { label, hint, value, onChange, disabled } = props;
   // hooks
   const { t, currentLocale } = useTranslation();
   const options = useMemo(() => {
@@ -35,6 +36,7 @@ export function CurrencySelect(props: {
     <ComboboxField<string, TCurrencyOption>
       size="lg"
       label={label}
+      hint={hint}
       items={options}
       value={value}
       onValueChange={(code) => {

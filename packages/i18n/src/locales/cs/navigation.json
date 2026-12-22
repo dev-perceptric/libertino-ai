@@ -31,6 +31,12 @@
     "epics": "Epiky",
     "upgrade_plan": "Plán upgradu",
     "plane_pro": "Libertino Pro",
-    "business": "Byznys"
+    "business": "Byznys",
+    "groups": {
+      "clients": "Klienti",
+      "work": "Práce",
+      "money": "Peníze",
+      "insights": "Přehledy"
+    }
   }
 }

@@ -4,7 +4,6 @@
     "new": "New budget",
     "download": "Download",
     "failed": "That wasn't saved",
-    "saved": "Saved",
     "save": "Save",
     "cancel": "Cancel",
     "price_currency": "Price ({currency})",
@@ -118,7 +117,6 @@
       "price": "Price",
       "discount": "Discount %",
       "planned": "Planned hours",
-      "used": "Used",
       "total": "Total",
       "open_quantity": "Open",
       "add": "Add a line",
@@ -181,7 +179,6 @@
       "no_day": "Not set",
       "owner": "Owner",
       "no_owner": "Nobody",
-      "currency_description": "You can change this until there are lines.",
       "po_number": "Order number",
       "note": "Note for the team"
     },
@@ -206,7 +203,8 @@
       "option_over": "{budget}, {hours} over",
       "billed_hours": "Billed hours",
       "billed_hours_description": "Leave this empty to bill all of it.",
-      "billed_of": "{billed} billed"
+      "billed_of": "{billed} billed",
+      "worth_description": "From budget lines and client rates"
     },
     "work_item": {
       "automatic": "Picked for you",
@@ -217,7 +215,6 @@
       "none": "None",
       "own": "Their budgets",
       "all": "Everything",
-      "description": "{name} can see: {value}",
       "failed": "That didn't change"
     },
     "prices": {
@@ -234,7 +231,6 @@
       "hour": "Hour",
       "day": "Day",
       "piece": "Piece",
-      "no_prices": "No prices yet.",
       "delete": "Delete {name}",
       "kinds": "Kinds of work",
       "kinds_description": "Name what you do, such as design or writing, and give it a usual price.",

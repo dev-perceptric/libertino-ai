@@ -67,7 +67,6 @@
       "no_client": "Bez klienta",
       "hours": "Godziny",
       "worth": "Wartość",
-      "worth_description": "Według aktualnej stawki każdego klienta",
       "worth_no_rate": "Wartość pojawi się po dodaniu stawek godzinowych klientów",
       "over": "Ponad limit godzin",
       "over_none": "Nikt",
