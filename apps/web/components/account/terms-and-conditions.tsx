@@ -32,7 +32,12 @@ function LegalLink({ href, children }: { href: string; children: React.ReactNode
   );
 }
 
+// The terms and privacy pages aren't published yet. Turn this on in the release that adds them.
+const ARE_LEGAL_PAGES_LIVE: boolean = false;
+
 export function TermsAndConditions({ authType = EAuthModes.SIGN_IN }: TermsAndConditionsProps) {
+  if (!ARE_LEGAL_PAGES_LIVE) return null;
+
   return (
     <div className="flex items-center justify-center">
       <p className="text-center text-body-xs-regular whitespace-pre-line text-tertiary">

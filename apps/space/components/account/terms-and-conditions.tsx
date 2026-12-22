@@ -8,8 +8,13 @@ type Props = {
   isSignUp?: boolean;
 };
 
+// The terms and privacy pages aren't published yet. Turn this on in the release that adds them.
+const ARE_LEGAL_PAGES_LIVE: boolean = false;
+
 export function TermsAndConditions(props: Props) {
   const { isSignUp = false } = props;
+
+  if (!ARE_LEGAL_PAGES_LIVE) return null;
   return (
     <span className="flex items-center justify-center py-6">
       <p className="text-center text-body-xs-regular whitespace-pre-line text-secondary">

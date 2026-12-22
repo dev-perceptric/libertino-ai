@@ -28,15 +28,6 @@
 			header Cache-Control "no-cache"
 			file_server
 		}
-		# The terms and privacy pages, for everyone, signed in or not.
-		@legal path /terms /terms/ /privacy /privacy/
-		handle @legal {
-			root * /srv/site
-			uri strip_suffix /
-			try_files {path}.html
-			header Cache-Control "no-cache"
-			file_server
-		}
 		handle /welcome* {
 			root * /srv/site
 			uri strip_prefix /welcome
