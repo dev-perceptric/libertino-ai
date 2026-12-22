@@ -64,5 +64,5 @@ document.querySelectorAll("[data-review]").forEach((b) => b.addEventListener("cl
   const ok = b.dataset.review === "approve";
   state.textContent = ok ? "Done" : "In progress";
   state.className = ok ? "tag g" : "tag b";
-  note.textContent = ok ? "Approved. The team's work item moves to completed." : "In the real portal the client adds a note, and the work goes back to the team.";
+  note.textContent = ok ? "Approved. The work item is completed, and the first answer is final." : "In the real portal the client adds a note, and the work goes back to the team.";
 }));
