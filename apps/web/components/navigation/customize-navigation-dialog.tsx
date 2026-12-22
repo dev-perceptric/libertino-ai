@@ -257,7 +257,7 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
                   <div className="flex flex-col gap-1 rounded-lg border border-subtle bg-layer-1 px-3 py-2">
                     <Sortable
                       data={movable}
-                      onChange={handleReorder}
+                      onChange={(items) => handleReorder(items)}
                       keyExtractor={(item) => item.key}
                       id={`${key}-items`}
                       render={(item) => (

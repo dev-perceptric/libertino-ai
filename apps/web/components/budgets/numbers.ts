@@ -8,7 +8,7 @@ type TSeparators = { decimal: string; group: string };
 
 /** How people write numbers in this language, such as "1.200,50" or "1,200.50". */
 export const getSeparators = (locale: string): TSeparators => {
-  const parts = new Intl.NumberFormat(locale, { useGrouping: "always" }).formatToParts(12345.6);
+  const parts = new Intl.NumberFormat(locale, { useGrouping: true }).formatToParts(12345.6);
   const find = (type: string, fallback: string) => parts.find((part) => part.type === type)?.value ?? fallback;
   return { decimal: find("decimal", "."), group: find("group", ",") };
 };
@@ -53,7 +53,9 @@ export const readPastedLines = (text: string, separators: TSeparators): TPastedL
       .slice(position + 1)
       .map((cell) => readNumber(cell, separators))
       .filter((number) => number !== undefined);
-    return [{ name: cells[position].slice(0, 200), numbers, isOnlyText: !numbers.length && cells.filter(Boolean).length > 1 }];
+    return [
+      { name: cells[position].slice(0, 200), numbers, isOnlyText: !numbers.length && cells.filter(Boolean).length > 1 },
+    ];
   });
   const hasTitles = lines[0]?.isOnlyText && lines.some(({ numbers }) => numbers.length > 0);
   return lines.slice(hasTitles ? 1 : 0).map(({ name, numbers }) => ({

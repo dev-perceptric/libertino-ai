@@ -162,26 +162,24 @@ const ClientForm = observer(function ClientForm(props: Props) {
               checked={sharesNewWork}
               onCheckedChange={setSharesNewWork}
             />
+            {seesAll && <CurrencySelect label={t("budgets.client_currency")} value={currency} onChange={setCurrency} />}
             {seesAll && (
-              <CurrencySelect label={t("budgets.client_currency")} value={currency} onChange={setCurrency} />
-            )}
-            {seesAll && (
-            <InputField
-              size="lg"
-              orientation="vertical"
-              name="hourly_rate"
-              inputMode="decimal"
-              autoComplete="off"
-              label={t("time.client.hourly_rate", { currency })}
-              description={t("budgets.client_rate_description")}
-              placeholder="90"
-              value={hourlyRate}
-              onChange={(e) => {
-                setHourlyRate(e.target.value);
-                setRateError(undefined);
-              }}
-              error={rateError}
-            />
+              <InputField
+                size="lg"
+                orientation="vertical"
+                name="hourly_rate"
+                inputMode="decimal"
+                autoComplete="off"
+                label={t("time.client.hourly_rate", { currency })}
+                description={t("budgets.client_rate_description")}
+                placeholder="90"
+                value={hourlyRate}
+                onChange={(e) => {
+                  setHourlyRate(e.target.value);
+                  setRateError(undefined);
+                }}
+                error={rateError}
+              />
             )}
             <InputField
               size="lg"

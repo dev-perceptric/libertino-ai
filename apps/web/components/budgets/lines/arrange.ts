@@ -37,7 +37,7 @@ export const moveRow = (rows: TLineRow[], key: string, targetKey: string, edge: 
   let place = edge === "top" ? target : target + 1;
   if (takesLines) {
     // Between two sections, so it never splits one
-    const head = rest.findLastIndex((row, index) => index <= target && isSection(row));
+    const head = rest.slice(0, target + 1).reduce((found, row, index) => (isSection(row) ? index : found), -1);
     const first = rest.findIndex(isSection);
     if (head < 0) place = first < 0 ? rest.length : first;
     else place = edge === "top" && head === target ? head : endOfSection(rest, head);

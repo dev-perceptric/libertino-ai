@@ -93,7 +93,7 @@ export function TextCell(props: Props) {
       onBlur={() => void save()}
       onKeyDown={handleKeyDown}
       className={cn(
-        "h-10 w-full min-w-0 rounded-sm bg-transparent px-3 text-body-xs-regular text-primary outline-none -outline-offset-2 placeholder:text-placeholder hover:bg-layer-transparent-hover focus:bg-transparent focus:outline-2 focus:outline-accent-strong",
+        "h-10 w-full min-w-0 rounded-sm bg-transparent px-3 text-body-xs-regular text-primary -outline-offset-2 outline-none placeholder:text-placeholder hover:bg-layer-transparent-hover focus:bg-transparent focus:outline-2 focus:outline-accent-strong",
         isNumber && "text-end tabular-nums",
         isStrong && "text-body-xs-medium",
         isInvalid && "outline-2 outline-danger-strong focus:outline-danger-strong"

@@ -13,11 +13,25 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@makeplane/propel/components/menu";
 import { SelectField } from "@makeplane/propel/components/select-field";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@makeplane/propel/components/table";
-import { ChevronDownOutline, ChevronUpOutline, DeleteOutline, EditOutline, LockOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
+import {
+  ChevronDownOutline,
+  ChevronUpOutline,
+  DeleteOutline,
+  EditOutline,
+  LockOutline,
+  MoreHorizontalOutline,
+} from "@makeplane/propel/icons";
 import { DragHandle } from "@plane/blocks/common";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
-import type { TBilling, TBudgetDetail, TBudgetLine, TBudgetLinePayload, TBudgetSection, TPriceUnit } from "@plane/types";
+import type {
+  TBilling,
+  TBudgetDetail,
+  TBudgetLine,
+  TBudgetLinePayload,
+  TBudgetSection,
+  TPriceUnit,
+} from "@plane/types";
 // components
 import { useDuration } from "@/components/time-tracking/helper";
 // services
@@ -36,6 +50,14 @@ import { TextCell } from "./text-cell";
 const budgetService = new BudgetService();
 
 type TNumberField = "quantity" | "price" | "discount" | "planned_minutes";
+
+/** The number in a cell as plain text, and nothing when there is none. */
+const getNumber = (line: TBudgetLine, field: TNumberField) => {
+  if (field === "planned_minutes") return line.planned_minutes === null ? "" : (line.planned_minutes / 60).toFixed(2);
+  // No discount looks calmer than a column of zeros
+  if (field === "discount") return Number(line.discount) ? (line.discount ?? "") : "";
+  return line[field] ?? "";
+};
 
 type Props = { workspaceSlug: string; budget: TBudgetDetail; changes: TBudgetChanges };
 
@@ -68,6 +90,8 @@ export function LinesTable(props: Props) {
     const cell = focusId && tableRef.current?.querySelector<HTMLElement>(`[data-cell="${focusId}"]`);
     if (!cell) return;
     cell.focus();
+    // Typing replaces what's there, such as the name a new section starts with
+    if (cell instanceof HTMLInputElement) cell.select();
     setFocusId(undefined);
   }, [focusId, budget]);
 
@@ -85,16 +109,12 @@ export function LinesTable(props: Props) {
     return "failed";
   };
 
-  const getNumber = (line: TBudgetLine, field: TNumberField) => {
-    if (field === "planned_minutes") return line.planned_minutes === null ? "" : (line.planned_minutes / 60).toFixed(2);
-    // No discount looks calmer than a column of zeros
-    if (field === "discount") return Number(line.discount) ? (line.discount ?? "") : "";
-    return line[field] ?? "";
-  };
-
   const saveNumber = async (line: TBudgetLine, field: TNumberField, text: string): Promise<TSaveResult> => {
     const value = text ? read(text) : null;
-    if (value === undefined || (value === null && field === "quantity" && line.billing !== "hours" && line.billing !== "not_billed")) {
+    if (
+      value === undefined ||
+      (value === null && field === "quantity" && line.billing !== "hours" && line.billing !== "not_billed")
+    ) {
       return refuse(t("budgets.line.invalid_number"));
     }
     const change: Partial<TBudgetLinePayload> =
@@ -209,6 +229,7 @@ export function LinesTable(props: Props) {
                     );
                     return saved ? "saved" : "failed";
                   }}
+                  onDone={() => newLineRef.current?.focus()}
                 />
               ) : (
                 <span className="px-3 py-2 text-body-xs-medium text-primary">{section.name}</span>

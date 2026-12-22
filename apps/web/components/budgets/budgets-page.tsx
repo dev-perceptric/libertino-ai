@@ -5,7 +5,7 @@
  */
 
 import { useState } from "react";
-import { uniqBy } from "lodash-es";
+import { sortBy, uniqBy } from "lodash-es";
 import { observer } from "mobx-react";
 import Link from "next/link";
 // plane imports
@@ -49,7 +49,7 @@ const toHours = (minutes: number | null) => (minutes === null ? "" : Number((min
 export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug: string }) {
   const { workspaceSlug } = props;
   // states
-  const [state, setState] = useState<string>("active");
+  const [state, setState] = useState<TBudgetState | typeof ALL>("active");
   const [client, setClient] = useState(ALL);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   // store hooks
@@ -66,19 +66,13 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
   // derived values
   const budgets = data?.budgets ?? [];
   const canCreate = Boolean(data?.can_create);
-  const clients = uniqBy(budgets, "client_id").toSorted((a, b) => a.client_name.localeCompare(b.client_name));
+  const clients = sortBy(uniqBy(budgets, "client_id"), ({ client_name }) => client_name.toLowerCase());
   const rows = budgets.filter(
     (budget) => (state === ALL || budget.state === state) && (client === ALL || budget.client_id === client)
   );
   const showsMoney = rows.some(({ used }) => used !== undefined);
   const newBudget = canCreate && (
-    <Button
-      variant="primary"
-      size="md"
-      stretch="auto"
-      label={t("budgets.new")}
-      onClick={() => setIsWizardOpen(true)}
-    />
+    <Button variant="primary" size="md" stretch="auto" label={t("budgets.new")} onClick={() => setIsWizardOpen(true)} />
   );
 
   const columns: DataTableColumn<TBudget>[] = [

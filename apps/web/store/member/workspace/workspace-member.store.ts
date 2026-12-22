@@ -272,7 +272,8 @@ export class WorkspaceMemberStore implements IWorkspaceMemberStore {
     const originalProjectMemberData = { ...this.workspaceMemberMap?.[workspaceSlug]?.[userId] };
     try {
       runInAction(() => {
-        for (const [key, value] of Object.entries(data)) set(this.workspaceMemberMap, [workspaceSlug, userId, key], value);
+        for (const [key, value] of Object.entries(data))
+          set(this.workspaceMemberMap, [workspaceSlug, userId, key], value);
         // Guests never see amounts, and it doesn't come back with the old role
         if ("role" in data && data.role === EUserPermissions.GUEST)
           set(this.workspaceMemberMap, [workspaceSlug, userId, "money_access"], "none");

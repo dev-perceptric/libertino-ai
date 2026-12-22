@@ -16,7 +16,6 @@ export const useMoneyAccess = (workspaceSlug: string) => {
   const role = Number(member?.role ?? 0);
   return {
     /** Every amount in the workspace */
-    seesAll:
-      role === EUserPermissions.ADMIN || (role === EUserPermissions.MEMBER && member?.money_access === "all"),
+    seesAll: role === EUserPermissions.ADMIN || (role === EUserPermissions.MEMBER && member?.money_access === "all"),
   };
 };

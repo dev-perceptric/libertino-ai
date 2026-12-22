@@ -196,7 +196,7 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
           </div>
         </div>
         <div className="flex flex-col gap-7">
-          <div className="grid-col grid w-full grid-cols-1 items-center justify-between gap-8 xl:grid-cols-2">
+          <div className="grid-col grid w-full grid-cols-1 items-start justify-between gap-8 xl:grid-cols-2">
             <div className="col-span-1 flex flex-col gap-1.5">
               <Controller
                 control={control}

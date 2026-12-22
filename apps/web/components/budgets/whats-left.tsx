@@ -48,7 +48,9 @@ export function WhatsLeft(props: Props) {
       <EmptyStateCompact
         assetKey="estimate"
         title={t("budgets.left.no_lines")}
-        actions={canChange ? [{ label: t("budgets.left.add_lines"), variant: "primary", onClick: onAddLines }] : undefined}
+        actions={
+          canChange ? [{ label: t("budgets.left.add_lines"), variant: "primary", onClick: onAddLines }] : undefined
+        }
         rootClassName="py-10"
       />
     );
@@ -158,7 +160,8 @@ export function WhatsLeft(props: Props) {
                     used: formatMoney(used, currency),
                     total: formatMoney(total, currency),
                   }),
-                budget.earned !== undefined && t("budgets.left.earned", { amount: formatMoney(budget.earned, currency) }),
+                budget.earned !== undefined &&
+                  t("budgets.left.earned", { amount: formatMoney(budget.earned, currency) }),
               ]
                 .filter(Boolean)
                 .join(" · ")}

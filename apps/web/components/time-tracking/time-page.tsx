@@ -110,7 +110,10 @@ export const TimePage = observer(function TimePage(props: { workspaceSlug: strin
         { label: t("budgets.entry.line"), value: (entry) => entry.line_name ?? "" },
         ...(showsWorth
           ? [
-              { label: t("time.report.worth"), value: ({ worth: item }: TTimeEntry) => (item ? Number(item.amount) : 0) },
+              {
+                label: t("time.report.worth"),
+                value: ({ worth: item }: TTimeEntry) => (item ? Number(item.amount) : 0),
+              },
               { label: t("budgets.list.currency"), value: ({ worth: item }: TTimeEntry) => item?.currency ?? "" },
             ]
           : []),

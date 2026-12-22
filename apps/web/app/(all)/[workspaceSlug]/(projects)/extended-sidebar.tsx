@@ -5,6 +5,7 @@
  */
 
 import { useCallback, useRef } from "react";
+import { sortBy } from "lodash-es";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
@@ -29,9 +30,10 @@ export const ExtendedAppSidebar = observer(function ExtendedAppSidebar() {
 
   // Group by group, the way the menu shows them. Inside a group the pinned ones come first
   const sortedNavigationItems = groups.flatMap(({ key: group, movable }) =>
-    movable
-      .map((item) => ({ ...item, group, sort_order: item.sortOrder }))
-      .toSorted((a, b) => Number(b.isPinned) - Number(a.isPinned) || a.sort_order - b.sort_order)
+    sortBy(
+      movable.map((item) => ({ ...item, group, sort_order: item.sortOrder })),
+      [(item) => !item.isPinned, "sort_order"]
+    )
   );
 
   const sortedNavigationItemsKeys = sortedNavigationItems.map((item) => item.key);

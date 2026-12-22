@@ -91,7 +91,11 @@ export const useBudgetChanges = (
           if (saved) steps.set(`${seen.id}:${version}`, saved.version);
           return budget;
         });
-      const ask = (details: Omit<Extract<TLineQuestion, { kind: "changed" }>, "answer"> | Omit<Extract<TLineQuestion, { kind: "price_change" }>, "answer">) =>
+      const ask = (
+        details:
+          | Omit<Extract<TLineQuestion, { kind: "changed" }>, "answer">
+          | Omit<Extract<TLineQuestion, { kind: "price_change" }>, "answer">
+      ) =>
         new Promise<boolean>((resolve) => {
           setQuestion({
             ...details,
@@ -118,7 +122,8 @@ export const useBudgetChanges = (
             // They changed something else on this line, so both can stay
             const isSame = theirs === getText(base);
             const yours = getText({ ...latest, ...change } as TBudgetLine);
-            if (!isSame && !(await ask({ kind: "changed", name: conflict.changed_by, yours, theirs }))) return "dropped";
+            if (!isSame && !(await ask({ kind: "changed", name: conflict.changed_by, yours, theirs })))
+              return "dropped";
             base = latest;
             isConfirmed = false;
           } else if (conflict?.code === "price_change") {

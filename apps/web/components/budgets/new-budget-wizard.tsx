@@ -155,8 +155,7 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
             description: t("budgets.wizard.hours_description"),
             shortcut: "enter" as const,
             canSkip: !hours.trim(),
-            validate: () =>
-              !hours.trim() || Number(read(hours)) > 0 ? undefined : t("budgets.wizard.hours_required"),
+            validate: () => (!hours.trim() || Number(read(hours)) > 0 ? undefined : t("budgets.wizard.hours_required")),
             content: (
               <WizardInput name="hours" inputMode="decimal" placeholder="40" value={hours} onChange={setHours} />
             ),

@@ -114,7 +114,11 @@ function CardTable(props: { workspaceSlug: string; card: TRateCard; onChanged: (
     setIsAdding(false);
   };
 
-  const savePrice = async (text: string, send: (amount: string | null) => Promise<TRateCard[]>, isRequired: boolean) => {
+  const savePrice = async (
+    text: string,
+    send: (amount: string | null) => Promise<TRateCard[]>,
+    isRequired: boolean
+  ) => {
     if (!text && !isRequired) return save(send(null));
     const amount = readPrice(text);
     return amount === undefined ? "failed" : save(send(amount));

@@ -44,6 +44,7 @@ export function NewLine(props: Props) {
   // states
   const [name, setName] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   // refs
   const highlighted = useRef<TLineSuggestion | undefined>(undefined);
   // hooks
@@ -56,6 +57,7 @@ export function NewLine(props: Props) {
     const section_id = budget.sections.at(-1)?.id ?? null;
     const before = new Set(budget.lines.map(({ id }) => id));
     setIsSaving(true);
+    setIsOpen(false);
     const saved = await changes.run((params) =>
       budgetService.addLines(
         workspaceSlug,
@@ -116,7 +118,13 @@ export function NewLine(props: Props) {
         const price = pasted === undefined ? undefined : Number(pasted).toFixed(digits);
         if (quantity === undefined && price !== undefined)
           return { name: rowName, billing: "fixed", unit: "piece", quantity: "1", price };
-        return { name: rowName, billing: "hours", unit: "hour", quantity: quantity ?? null, ...(price ? { price } : {}) };
+        return {
+          name: rowName,
+          billing: "hours",
+          unit: "hour",
+          quantity: quantity ?? null,
+          ...(price ? { price } : {}),
+        };
       })
     );
     if (added) setToast({ type: "success", title: t("budgets.line.pasted", { count: added.length }) });
@@ -127,6 +135,8 @@ export function NewLine(props: Props) {
       <div className="flex items-center gap-2 pe-2">
         <Autocomplete<TLineSuggestion>
           items={suggestions ?? []}
+          open={isOpen}
+          onOpenChange={(open) => setIsOpen(open)}
           value={name}
           onValueChange={(value) => setName(value)}
           onItemHighlighted={(item) => {
@@ -142,7 +152,7 @@ export function NewLine(props: Props) {
             maxLength={200}
             onKeyDown={handleKeyDown}
             onPaste={(e) => void handlePaste(e)}
-            className="h-10 w-full max-w-md min-w-0 rounded-sm bg-transparent px-3 text-body-xs-regular text-primary outline-none -outline-offset-2 placeholder:text-placeholder focus:outline-2 focus:outline-accent-strong"
+            className="h-10 w-full max-w-md min-w-0 rounded-sm bg-transparent px-3 text-body-xs-regular text-primary -outline-offset-2 outline-none placeholder:text-placeholder focus:outline-2 focus:outline-accent-strong"
           />
           {Boolean(suggestions?.length) && (
             <AutocompleteContent>

@@ -5,6 +5,7 @@
  */
 
 import { useMemo } from "react";
+import { sortBy } from "lodash-es";
 import { useParams } from "next/navigation";
 // plane imports
 import { canHideNavigationItem, EUserPermissionsLevel, WORKSPACE_NAVIGATION_GROUPS } from "@plane/constants";
@@ -27,19 +28,18 @@ export const useNavigationGroups = () => {
     () =>
       WORKSPACE_NAVIGATION_GROUPS.map(({ key, labelTranslationKey, items }) => {
         const allowed = items.filter(({ access }) => allowPermissions(access, EUserPermissionsLevel.WORKSPACE, slug));
-        const order = (item: { key: string }) => preferences.items[item.key]?.sort_order ?? 0;
+        const movable = allowed
+          .filter((item) => canHideNavigationItem(item.key))
+          .map((item) => ({
+            ...item,
+            isPinned: preferences.items[item.key]?.is_pinned ?? false,
+            sortOrder: preferences.items[item.key]?.sort_order ?? 0,
+          }));
         return {
           key,
           labelTranslationKey,
           fixed: allowed.filter((item) => !canHideNavigationItem(item.key)),
-          movable: allowed
-            .filter((item) => canHideNavigationItem(item.key))
-            .map((item) => ({
-              ...item,
-              isPinned: preferences.items[item.key]?.is_pinned ?? false,
-              sortOrder: order(item),
-            }))
-            .toSorted((a, b) => a.sortOrder - b.sortOrder),
+          movable: sortBy(movable, "sortOrder"),
         };
       }),
     [allowPermissions, preferences, slug]

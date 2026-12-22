@@ -193,11 +193,7 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                 </TabsList>
                 <TabsPanel value="left">
                   <div className="pt-6">
-                    <WhatsLeft
-                      budget={budget}
-                      onAddLines={() => setTab("lines")}
-                      onPlaceTime={() => setTab("time")}
-                    />
+                    <WhatsLeft budget={budget} onAddLines={() => setTab("lines")} onPlaceTime={() => setTab("time")} />
                   </div>
                 </TabsPanel>
                 <TabsPanel value="lines">
