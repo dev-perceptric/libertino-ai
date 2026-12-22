@@ -8,12 +8,13 @@
 import re
 import unicodedata
 from collections import Counter
+from datetime import timedelta
 
 # Django imports
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
-from django.db.models import Max
+from django.db.models import Max, Q
 from django.utils import timezone
 
 # Third party imports
@@ -26,7 +27,7 @@ from plane.app.serializers import ProjectSerializer
 from plane.app.views.base import BaseAPIView
 from plane.app.views.portal.client import default_intake
 from plane.app.views.project.base import set_up_project
-from plane.bgtasks.client_portal_task import client_invitation_email, client_review_email
+from plane.bgtasks.client_portal_task import client_invitation_email, client_review_email, client_review_reminder_email
 from plane.bgtasks.webhook_task import model_activity
 from plane.db.models import (
     ClientCompany,
@@ -64,6 +65,8 @@ from plane.utils.host import base_host
 TEAM = [ROLE.ADMIN, ROLE.MEMBER]
 # Older work the client can't see is listed so it can be shown, but a project can hold thousands
 MAX_HIDDEN_ITEMS = 50
+# A client hears about the same review once a day at most
+REMINDER_PAUSE = timedelta(days=1)
 
 
 def bad_request(message, **extra):
@@ -748,3 +751,28 @@ class WorkItemReviewEndpoint(WorkItemClientEndpoint):
         if not taken_back:
             return bad_request("Your client already answered this version.")
         return self.respond(slug, project_id, issue_id)
+
+
+class WorkItemReviewReminderEndpoint(WorkItemClientEndpoint):
+    http_method_names = ["post", "options"]
+
+    @allow_permission(TEAM)
+    def post(self, request, slug, project_id, issue_id, round_id):
+        """Email the client about a version they haven't answered yet."""
+        item = self.get_item(slug, project_id, issue_id)
+        if item is None or not item.is_shared:
+            return bad_request("Share this work item with a client first.")
+        if not ClientContact.objects.filter(company=item.company, user__isnull=False).exists():
+            return bad_request(f"Nobody from {item.company.name} has joined the portal yet.")
+        now = timezone.now()
+        # Of two people who remind at once, one gets to update the row and send
+        reminded = (
+            ReviewRound.objects.filter(pk=round_id, client_item_id=item.id, decision="")
+            .filter(created_at__lte=now - REMINDER_PAUSE)
+            .filter(Q(reminded_at__isnull=True) | Q(reminded_at__lte=now - REMINDER_PAUSE))
+            .update(reminded_at=now)
+        )
+        if not reminded:
+            return bad_request("Your client already answered, or they heard about this less than a day ago.")
+        client_review_reminder_email.delay(str(round_id))
+        return Response(status=status.HTTP_204_NO_CONTENT)

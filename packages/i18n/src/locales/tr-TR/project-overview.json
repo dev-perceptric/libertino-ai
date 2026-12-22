@@ -1,0 +1,95 @@
+{
+  "project_overview": {
+    "title": "Genel bakış",
+    "no_description": "Proje ayarlarında kısa bir açıklama ekleyin, böylece herkes projenin ne hakkında olduğunu bilir.",
+    "health": {
+      "label": "Gidişat",
+      "on_track": "Yolunda",
+      "at_risk": "Riskli",
+      "off_track": "Yolunda değil",
+      "none": "Henüz durum notu yok",
+      "none_description": "İşlerin nasıl gittiğini anlatan bir not paylaşın."
+    },
+    "progress": {
+      "label": "İlerleme",
+      "done_of_total": "{done, number} / {total, number} tamamlandı",
+      "todo": "Yapılacak",
+      "started": "Devam ediyor",
+      "waiting": "Müşteri bekleniyor",
+      "done": "Tamamlandı",
+      "empty": "Projeye iş öğeleri eklendiğinde ilerlemeniz burada görünür."
+    },
+    "deadline": {
+      "label": "Son tarih",
+      "none": "Belirlenmedi",
+      "today": "Bugün",
+      "days_left": "{count, plural, one {# gün kaldı} other {# gün kaldı}}",
+      "days_late": "{count, plural, one {# gün gecikti} other {# gün gecikti}}"
+    },
+    "waiting": {
+      "label": "Müşteri bekleniyor",
+      "none": "Yok",
+      "since": "{count, plural, =0 {bugünden beri} one {# gündür} other {# gündür}}"
+    },
+    "time": {
+      "label": "Bu ayki süre",
+      "of_client": "Bu müşteri için {used} / {total}"
+    },
+    "attention": {
+      "title": "İlgilenmeniz gerekenler",
+      "empty": "Her şey yolunda",
+      "empty_description": "Geciken işler, son tarihi yaklaşan işler ve müşterinizi bekleyen incelemeler burada görünür.",
+      "waiting": "{count, plural, =0 {Müşteri bekleniyor} one {# gündür müşteri bekleniyor} other {# gündür müşteri bekleniyor}}",
+      "due_today": "Son tarih bugün",
+      "due_on": "Son tarih: {day}",
+      "more": "{count, plural, one {# tane daha göster} other {# tane daha göster}}",
+      "remind": "Müşteriye hatırlat",
+      "reminded": "Hatırlatıldı",
+      "reminder_sent": "Hatırlatma gönderildi",
+      "reminder_sent_message": "Müşteriniz, inceleme bağlantısını içeren bir e-posta alır.",
+      "reminder_failed": "Hatırlatma gönderilemedi"
+    },
+    "details": {
+      "title": "Ayrıntılar",
+      "client": "Müşteri",
+      "lead": "Lider",
+      "team": "Ekip",
+      "start": "Başlangıç",
+      "none": "Belirlenmedi",
+      "add_date": "Tarih ekle",
+      "clear_date": "Tarihi temizle",
+      "not_saved": "Tarih kaydedilemedi"
+    },
+    "updates": {
+      "title": "Durum notları",
+      "empty": "Bir şey değiştiğinde durum notu paylaşın, böylece kimsenin işlerin nasıl gittiğini sorması gerekmez.",
+      "client_sees": "{client} bunu görebilir",
+      "team_only": "Yalnızca ekip",
+      "show_all": "Tümünü göster",
+      "edit": "Durum notunu düzenle",
+      "delete": "Durum notunu sil",
+      "delete_title": "Bu durum notu silinsin mi?",
+      "delete_description": "Paylaştığınız kişiler de artık bu notu göremez. Bu işlem geri alınamaz.",
+      "delete_failed": "Durum notu silinemedi"
+    },
+    "form": {
+      "post": "Durum notu paylaş",
+      "save": "Durum notunu kaydet",
+      "title": "{project} nasıl gidiyor?",
+      "text": "Yeni ne var?",
+      "text_placeholder": "Neler tamamlandı, sırada ne var",
+      "text_required": "Lütfen kısa bir not yazın, böylece herkes neyin değiştiğini bilir.",
+      "show_client": "Bunu müşteriye göster: {client}",
+      "show_client_description": "Müşteri bunu portalının üst kısmında görür.",
+      "who": "Bunu kimler görebilir?",
+      "posted": "Durum notu paylaşıldı",
+      "posted_team": "Ekibiniz bunu burada görebilir.",
+      "posted_client": "{client} bunu kendi portalında görebilir.",
+      "saved": "Durum notu kaydedildi",
+      "failed": "Durum notu kaydedilemedi"
+    },
+    "portal": {
+      "title": "İşler nasıl gidiyor"
+    }
+  }
+}

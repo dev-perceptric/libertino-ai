@@ -1,0 +1,95 @@
+{
+  "project_overview": {
+    "title": "Prezentare generală",
+    "no_description": "Adăugați o scurtă descriere în setările proiectului, ca toată lumea să știe despre ce este vorba.",
+    "health": {
+      "label": "Situație",
+      "on_track": "Pe drumul cel bun",
+      "at_risk": "Cu riscuri",
+      "off_track": "Cu probleme",
+      "none": "Încă nicio actualizare",
+      "none_description": "Publicați una ca să spuneți cum merge."
+    },
+    "progress": {
+      "label": "Progres",
+      "done_of_total": "{done, number} din {total, number} gata",
+      "todo": "De făcut",
+      "started": "În desfășurare",
+      "waiting": "Se așteaptă clientul",
+      "done": "Gata",
+      "empty": "Progresul apare aici după ce proiectul are activități."
+    },
+    "deadline": {
+      "label": "Termen limită",
+      "none": "Nestabilit",
+      "today": "Astăzi",
+      "days_left": "{count, plural, one {# zi rămasă} few {# zile rămase} other {# de zile rămase}}",
+      "days_late": "{count, plural, one {# zi întârziere} few {# zile întârziere} other {# de zile întârziere}}"
+    },
+    "waiting": {
+      "label": "Se așteaptă clientul",
+      "none": "Nimic",
+      "since": "{count, plural, =0 {de astăzi} one {de # zi} few {de # zile} other {de # de zile}}"
+    },
+    "time": {
+      "label": "Timp în această lună",
+      "of_client": "{used} din {total} pentru acest client"
+    },
+    "attention": {
+      "title": "Necesită atenție",
+      "empty": "Totul e în regulă",
+      "empty_description": "Aici apar lucrările întârziate, cele cu termen apropiat și verificările care îl așteaptă pe client.",
+      "waiting": "{count, plural, =0 {Se așteaptă clientul} one {Se așteaptă clientul de # zi} few {Se așteaptă clientul de # zile} other {Se așteaptă clientul de # de zile}}",
+      "due_today": "Termen: astăzi",
+      "due_on": "Termen: {day}",
+      "more": "{count, plural, one {Vezi încă #} few {Vezi încă #} other {Vezi încă #}}",
+      "remind": "Trimite un memento",
+      "reminded": "Trimis",
+      "reminder_sent": "Memento trimis",
+      "reminder_sent_message": "Clientul primește un e-mail cu un link către verificare.",
+      "reminder_failed": "Mementoul nu a fost trimis"
+    },
+    "details": {
+      "title": "Detalii",
+      "client": "Client",
+      "lead": "Responsabil",
+      "team": "Echipă",
+      "start": "Început",
+      "none": "Nestabilit",
+      "add_date": "Adaugă data",
+      "clear_date": "Șterge data",
+      "not_saved": "Data nu a fost salvată"
+    },
+    "updates": {
+      "title": "Actualizări",
+      "empty": "Publicați o actualizare când se schimbă ceva, ca nimeni să nu fie nevoit să întrebe cum merge.",
+      "client_sees": "Vizibilă pentru {client}",
+      "team_only": "Doar echipa",
+      "show_all": "Arată tot",
+      "edit": "Editează actualizarea",
+      "delete": "Șterge actualizarea",
+      "delete_title": "Ștergeți această actualizare?",
+      "delete_description": "Va dispărea și pentru cei cu care ați partajat-o. Această acțiune nu poate fi anulată.",
+      "delete_failed": "Actualizarea nu a fost ștearsă"
+    },
+    "form": {
+      "post": "Publică actualizarea",
+      "save": "Salvează actualizarea",
+      "title": "Cum merge {project}?",
+      "text": "Ce este nou?",
+      "text_placeholder": "Ce s-a făcut și ce urmează",
+      "text_required": "Vă rugăm să scrieți o notă scurtă, ca toți să știe ce s-a schimbat.",
+      "show_client": "Arată pentru {client}",
+      "show_client_description": "Va apărea în partea de sus a portalului clientului.",
+      "who": "Cine poate vedea asta?",
+      "posted": "Actualizare publicată",
+      "posted_team": "Echipa dvs. o poate vedea aici.",
+      "posted_client": "{client} o poate vedea în portal.",
+      "saved": "Actualizare salvată",
+      "failed": "Actualizarea nu a fost salvată"
+    },
+    "portal": {
+      "title": "Cum merge"
+    }
+  }
+}

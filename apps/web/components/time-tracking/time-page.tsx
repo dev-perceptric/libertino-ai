@@ -5,7 +5,6 @@
  */
 
 import { useState } from "react";
-import type { ReactNode } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
@@ -18,11 +17,11 @@ import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { Header } from "@plane/blocks/layout";
 import { useTranslation } from "@plane/i18n";
 import type { TTimeEntry } from "@plane/types";
-import { cn } from "@plane/utils";
 // components
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
+import { StatTile, StatTiles } from "@/components/common/stat-tiles";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
@@ -44,19 +43,6 @@ const PAGE = 50;
 const ALL_CLIENTS = "all";
 const NO_CLIENT = "none";
 const GROUPS: TTimeGroup[] = ["client", "person", "project"];
-
-function Tile(props: { label: string; value: string; children?: ReactNode; isAlert?: boolean }) {
-  const { label, value, children, isAlert } = props;
-  return (
-    <div className="-mr-px -mb-px flex min-w-0 flex-col gap-0.5 border-r border-b border-subtle px-4 py-3.5">
-      <dt className="text-caption-md-regular text-tertiary">{label}</dt>
-      <dd className="text-h5-semibold text-primary tabular-nums">{value}</dd>
-      {children && (
-        <dd className={cn("text-caption-md-regular", isAlert ? "text-danger-primary" : "text-tertiary")}>{children}</dd>
-      )}
-    </div>
-  );
-}
 
 /** Where the team's hours go: per client, person or project, with what they're worth for admins. */
 export const TimePage = observer(function TimePage(props: { workspaceSlug: string }) {
@@ -226,31 +212,31 @@ export const TimePage = observer(function TimePage(props: { workspaceSlug: strin
             />
           ) : (
             <>
-              <dl className="grid grid-cols-2 overflow-hidden rounded-lg border border-subtle md:auto-cols-fr md:grid-flow-col md:grid-cols-none">
-                <Tile label={t("time.report.hours")} value={formatDuration(minutes)} />
-                <Tile
+              <StatTiles>
+                <StatTile label={t("time.report.hours")} value={formatDuration(minutes)} />
+                <StatTile
                   label={t("time.billable")}
                   value={new Intl.NumberFormat(intlLocale, { style: "percent" }).format(
                     minutes ? billable / minutes : 0
                   )}
                 >
                   {formatDuration(billable)}
-                </Tile>
+                </StatTile>
                 {isAdmin && (
-                  <Tile label={t("time.report.worth")} value={formatMoney(worth)}>
+                  <StatTile label={t("time.report.worth")} value={formatMoney(worth)}>
                     {t(billable && !worth ? "time.report.worth_no_rate" : "time.report.worth_description")}
-                  </Tile>
+                  </StatTile>
                 )}
                 {isMonth && withMonthlyHours.length > 0 && (
-                  <Tile
+                  <StatTile
                     label={t("time.report.over")}
                     value={over.length ? String(over.length) : t("time.report.over_none")}
                     isAlert
                   >
                     {over.map(({ name }) => name).join(", ")}
-                  </Tile>
+                  </StatTile>
                 )}
-              </dl>
+              </StatTiles>
               <section className="flex flex-col gap-3">
                 <Tabs
                   variant="contained"

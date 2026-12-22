@@ -8,9 +8,7 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
-import { Icon } from "@makeplane/propel/components/icon";
-import { PlayOutline, StopOutline, TimeTrackingOutline } from "@makeplane/propel/icons";
-import { ConfirmDialog } from "@plane/blocks/dialog";
+import { TimeTrackingOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import { renderFormattedDate } from "@plane/utils";
 // components
@@ -19,14 +17,14 @@ import { IssueDetailSidebarGroup } from "@/components/issues/issue-detail/sideba
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
-import { getTimerSeconds, useReloadTime, useTimer, useWorkItemTime } from "@/hooks/use-time-tracking";
+import { useReloadTime, useWorkItemTime } from "@/hooks/use-time-tracking";
 // services
 import { TimeTrackingService } from "@/services/time-tracking.service";
 // local imports
 import { EntryActions } from "./entry-actions";
-import { showTimeError, today, toMinutes, useDuration } from "./helper";
-import { StopTimerDialog } from "./stop-timer-dialog";
+import { today, useDuration } from "./helper";
 import { TimeFormDialog } from "./time-form-dialog";
+import { TimerButton } from "./timer-button";
 
 const timeTrackingService = new TimeTrackingService();
 
@@ -41,8 +39,7 @@ type Props = {
 export const WorkItemTimeSection = observer(function WorkItemTimeSection(props: Props) {
   const { workspaceSlug, projectId, issueId, disabled } = props;
   // states
-  const [open, setOpen] = useState<"log" | "stop" | "switch" | undefined>();
-  const [isStarting, setIsStarting] = useState(false);
+  const [isLogOpen, setIsLogOpen] = useState(false);
   // store hooks
   const { getProjectIdentifierById } = useProject();
   const {
@@ -50,7 +47,6 @@ export const WorkItemTimeSection = observer(function WorkItemTimeSection(props: 
   } = useIssueDetail();
   // hooks
   const { data } = useWorkItemTime(workspaceSlug, projectId, issueId);
-  const { timer, setTimer, reloadTimer } = useTimer(workspaceSlug);
   const reloadTime = useReloadTime();
   const { t } = useTranslation();
   const formatDuration = useDuration();
@@ -60,30 +56,6 @@ export const WorkItemTimeSection = observer(function WorkItemTimeSection(props: 
   const { client_name: clientName, entries, minutes } = data;
   const issue = getIssueById(issueId);
   const workItem = issue ? `${getProjectIdentifierById(projectId)}-${issue.sequence_id} ${issue.name}` : undefined;
-  const isTimerHere = timer?.issue_id === issueId;
-  const close = () => setOpen(undefined);
-
-  const start = async (saveCurrent = false) => {
-    setIsStarting(true);
-    try {
-      await setTimer(
-        await timeTrackingService.startTimer(workspaceSlug, {
-          project_id: projectId,
-          issue_id: issueId,
-          save_current: saveCurrent,
-          date: today(),
-        })
-      );
-      if (saveCurrent) void reloadTime();
-    } catch (error) {
-      showTimeError(t("time.timer.failed"), error, t("client_portal.common.try_again"));
-      // Another tab may have started one
-      void reloadTimer();
-    } finally {
-      setIsStarting(false);
-      close();
-    }
-  };
 
   return (
     <>
@@ -95,32 +67,13 @@ export const WorkItemTimeSection = observer(function WorkItemTimeSection(props: 
         </SidebarPropertyListItem>
         {!disabled && (
           <div className="flex flex-wrap gap-2">
-            {isTimerHere ? (
-              <Button
-                variant="secondary"
-                size="md"
-                stretch="auto"
-                icon={<Icon icon={StopOutline} />}
-                label={t("time.timer.stop")}
-                onClick={() => setOpen("stop")}
-              />
-            ) : (
-              <Button
-                variant="secondary"
-                size="md"
-                stretch="auto"
-                icon={<Icon icon={PlayOutline} />}
-                label={t("time.timer.start")}
-                loading={isStarting && !timer}
-                onClick={() => (timer ? setOpen("switch") : void start())}
-              />
-            )}
+            <TimerButton workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} />
             <Button
               variant="ghost"
               size="md"
               stretch="auto"
               label={t("time.form.log")}
-              onClick={() => setOpen("log")}
+              onClick={() => setIsLogOpen(true)}
             />
           </div>
         )}
@@ -152,36 +105,16 @@ export const WorkItemTimeSection = observer(function WorkItemTimeSection(props: 
         )}
       </IssueDetailSidebarGroup>
       <TimeFormDialog
-        isOpen={open === "log"}
+        isOpen={isLogOpen}
         title={t("time.form.log")}
         workItem={workItem}
         clientName={clientName}
         initial={{ minutes: 0, date: today(), note: "", is_billable: true }}
-        onClose={close}
+        onClose={() => setIsLogOpen(false)}
         onSave={async (payload) => {
           await timeTrackingService.logTime(workspaceSlug, projectId, issueId, payload);
           void reloadTime();
         }}
-      />
-      <StopTimerDialog
-        workspaceSlug={workspaceSlug}
-        timer={isTimerHere ? timer : null}
-        isOpen={open === "stop"}
-        onClose={close}
-      />
-      <ConfirmDialog
-        isOpen={open === "switch"}
-        variant="primary"
-        title={t("time.timer.switch")}
-        content={t("time.timer.switch_description", {
-          duration: formatDuration(timer ? toMinutes(getTimerSeconds(timer)) : 0),
-          current: timer ? `${timer.key} ${timer.name}` : "",
-        })}
-        primaryButtonText={{ loading: t("time.timer.switch_action"), default: t("time.timer.switch_action") }}
-        secondaryButtonText={t("time.form.cancel")}
-        isSubmitting={isStarting}
-        handleClose={close}
-        handleSubmit={() => start(true)}
       />
     </>
   );

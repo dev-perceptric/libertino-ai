@@ -14,6 +14,7 @@ from plane.app.views.portal.client import (
     PortalJoinEndpoint,
     PortalListEndpoint,
     PortalReviewEndpoint,
+    PortalUpdatesEndpoint,
 )
 from plane.app.views.portal.team import (
     ClientContactEndpoint,
@@ -28,6 +29,7 @@ from plane.app.views.portal.team import (
     RequestTypesEndpoint,
     WorkItemClientEndpoint,
     WorkItemReviewEndpoint,
+    WorkItemReviewReminderEndpoint,
     WorkItemReviewsEndpoint,
 )
 
@@ -46,6 +48,7 @@ urlpatterns = [
         PortalReviewEndpoint.as_view(),
         name="portal-review",
     ),
+    path("portal/<str:slug>/updates/", PortalUpdatesEndpoint.as_view(), name="portal-updates"),
     path("portal/<str:slug>/files/", PortalFilesEndpoint.as_view(), name="portal-files"),
     path("portal/<str:slug>/files/<uuid:asset_id>/", PortalFileEndpoint.as_view(), name="portal-file"),
     # For the team
@@ -74,4 +77,9 @@ urlpatterns = [
     path(WORK_ITEM, WorkItemClientEndpoint.as_view(), name="work-item-client"),
     path(f"{WORK_ITEM}reviews/", WorkItemReviewsEndpoint.as_view(), name="work-item-reviews"),
     path(f"{WORK_ITEM}reviews/<uuid:round_id>/", WorkItemReviewEndpoint.as_view(), name="work-item-review"),
+    path(
+        f"{WORK_ITEM}reviews/<uuid:round_id>/remind/",
+        WorkItemReviewReminderEndpoint.as_view(),
+        name="work-item-review-remind",
+    ),
 ]

@@ -25,12 +25,14 @@ from django.utils import timezone
 # Module imports
 from plane.db.models import (
     ClientCompany,
+    ClientCompanyProject,
     ClientContact,
     ClientWorkItem,
     FileAsset,
     IntakeIssue,
     IssueComment,
     PortalSettings,
+    ProjectUpdate,
     ReviewDecision,
     ReviewRound,
     User,
@@ -89,6 +91,16 @@ def client_items():
 def visible_client_items(company_ids):
     """The work items clients of these companies may see."""
     return client_items().filter(company_id__in=company_ids, is_shared=True)
+
+
+def visible_updates(company_ids):
+    """The project updates clients of these companies may read, while the project is still theirs."""
+    return ProjectUpdate.objects.filter(
+        Exists(ClientCompanyProject.objects.filter(company=OuterRef("company"), project=OuterRef("project"))),
+        company_id__in=company_ids,
+        project__archived_at__isnull=True,
+        project__deleted_at__isnull=True,
+    )
 
 
 def is_waiting(item):

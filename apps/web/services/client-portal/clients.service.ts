@@ -213,4 +213,15 @@ export class ClientsService extends APIService {
         throw error?.response?.data;
       });
   }
+
+  /** Email the client about a version they haven't answered. */
+  async remindReview(workspaceSlug: string, projectId: string, issueId: string, roundId: string): Promise<void> {
+    return this.post(
+      `/api/workspaces/${workspaceSlug}/projects/${projectId}/issues/${issueId}/client/reviews/${roundId}/remind/`
+    )
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
 }

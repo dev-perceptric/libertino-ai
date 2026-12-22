@@ -17,6 +17,7 @@ import type {
   TPortalItem,
   TPortalItemDetail,
   TPortalRequestPayload,
+  TPortalUpdate,
   TReviewDecision,
 } from "@plane/types";
 // services
@@ -54,6 +55,15 @@ export class PortalService extends APIService {
 
   async portal(slug: string, preview?: string): Promise<TPortal> {
     return this.get(`/api/portal/${slug}/`, this.params(preview))
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /** The latest update of each project. */
+  async updates(slug: string, preview?: string): Promise<TPortalUpdate[]> {
+    return this.get(`/api/portal/${slug}/updates/`, this.params(preview))
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;

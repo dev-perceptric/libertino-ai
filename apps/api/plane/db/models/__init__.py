@@ -102,4 +102,5 @@ from .portal import (
     ReviewRound,
 )
 
+from .project_update import ProjectHealth, ProjectUpdate
 from .time_tracking import TimeEntry, Timer

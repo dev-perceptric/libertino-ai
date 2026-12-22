@@ -19,6 +19,7 @@ import { PortalHeader } from "./header";
 import { PortalItemList } from "./item-list";
 import { PortalListLoader, PortalLoadError } from "./load-states";
 import { NewRequestButton } from "./new-request-button";
+import { PortalUpdates } from "./updates";
 
 const RECENT_COUNT = 5;
 
@@ -78,6 +79,7 @@ export function PortalHome() {
               {portal.welcome_message || t("client_portal.home.default_message", { portal: portal.name })}
             </p>
           </div>
+          <PortalUpdates />
           {items ? (
             items.length > 0 ? (
               <>

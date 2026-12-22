@@ -40,6 +40,7 @@ export * from "./page";
 export * from "./payment";
 export * from "./pragmatic";
 export * from "./project";
+export * from "./project-overview";
 export * from "./publish";
 export * from "./reaction";
 export * from "./intake";

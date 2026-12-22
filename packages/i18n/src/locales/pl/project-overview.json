@@ -1,0 +1,95 @@
+{
+  "project_overview": {
+    "title": "Przegląd",
+    "no_description": "Warto dodać krótki opis w ustawieniach projektu, aby wszyscy wiedzieli, czego dotyczy.",
+    "health": {
+      "label": "Stan",
+      "on_track": "Zgodnie z planem",
+      "at_risk": "Zagrożony",
+      "off_track": "Niezgodnie z planem",
+      "none": "Jeszcze brak wpisów",
+      "none_description": "Dodaj wpis, aby dać znać, jak idzie praca."
+    },
+    "progress": {
+      "label": "Postęp",
+      "done_of_total": "Gotowe: {done, number} z {total, number}",
+      "todo": "Do zrobienia",
+      "started": "W trakcie",
+      "waiting": "Czeka na klienta",
+      "done": "Gotowe",
+      "empty": "Postęp pojawi się tutaj, gdy w projekcie będą elementy pracy."
+    },
+    "deadline": {
+      "label": "Termin",
+      "none": "Nie ustalono",
+      "today": "Dziś",
+      "days_left": "{count, plural, one {Został # dzień} few {Zostały # dni} many {Zostało # dni} other {Zostało # dnia}}",
+      "days_late": "{count, plural, one {# dzień po terminie} few {# dni po terminie} many {# dni po terminie} other {# dnia po terminie}}"
+    },
+    "waiting": {
+      "label": "Czeka na klienta",
+      "none": "Nic",
+      "since": "{count, plural, =0 {od dziś} one {od # dnia} few {od # dni} many {od # dni} other {od # dnia}}"
+    },
+    "time": {
+      "label": "Czas w tym miesiącu",
+      "of_client": "{used} z {total} dla tego klienta"
+    },
+    "attention": {
+      "title": "Wymaga uwagi",
+      "empty": "Wszystko w porządku",
+      "empty_description": "Tu pojawiają się opóźnione prace, zbliżające się terminy i materiały, które klient ma sprawdzić.",
+      "waiting": "{count, plural, =0 {Czeka na klienta} one {Czeka na klienta od # dnia} few {Czeka na klienta od # dni} many {Czeka na klienta od # dni} other {Czeka na klienta od # dnia}}",
+      "due_today": "Termin: dziś",
+      "due_on": "Termin: {day}",
+      "more": "{count, plural, one {Pokaż jeszcze #} few {Pokaż jeszcze #} many {Pokaż jeszcze #} other {Pokaż jeszcze #}}",
+      "remind": "Przypomnij klientowi",
+      "reminded": "Przypomniano",
+      "reminder_sent": "Przypomnienie wysłane",
+      "reminder_sent_message": "Klient dostanie e-mail z linkiem do sprawdzenia.",
+      "reminder_failed": "Nie udało się wysłać przypomnienia"
+    },
+    "details": {
+      "title": "Szczegóły",
+      "client": "Klient",
+      "lead": "Lead",
+      "team": "Zespół",
+      "start": "Początek",
+      "none": "Brak",
+      "add_date": "Dodaj datę",
+      "clear_date": "Wyczyść datę",
+      "not_saved": "Nie udało się zapisać daty"
+    },
+    "updates": {
+      "title": "Aktualności",
+      "empty": "Dodaj wpis, gdy coś się zmieni, a nikt nie będzie musiał pytać, jak idzie praca.",
+      "client_sees": "{client} to widzi",
+      "team_only": "Tylko dla zespołu",
+      "show_all": "Pokaż wszystko",
+      "edit": "Edytuj wpis",
+      "delete": "Usuń wpis",
+      "delete_title": "Usunąć ten wpis?",
+      "delete_description": "Zniknie też u wszystkich, którym został udostępniony. Tego nie można cofnąć.",
+      "delete_failed": "Nie udało się usunąć wpisu"
+    },
+    "form": {
+      "post": "Opublikuj wpis",
+      "save": "Zapisz wpis",
+      "title": "Jak idzie projekt „{project}”?",
+      "text": "Co nowego?",
+      "text_placeholder": "Co już gotowe i co będzie dalej",
+      "text_required": "Proszę napisać krótką notatkę, aby było wiadomo, co się zmieniło.",
+      "show_client": "Pokaż firmie {client}",
+      "show_client_description": "Klient zobaczy ten wpis na górze swojego portalu.",
+      "who": "Kto może to zobaczyć?",
+      "posted": "Wpis opublikowany",
+      "posted_team": "Zespół zobaczy go tutaj.",
+      "posted_client": "{client} zobaczy go w swoim portalu.",
+      "saved": "Wpis zapisany",
+      "failed": "Nie udało się zapisać wpisu"
+    },
+    "portal": {
+      "title": "Jak idzie praca"
+    }
+  }
+}

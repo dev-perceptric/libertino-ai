@@ -113,6 +113,9 @@ class Project(ChangeTrackerMixin, BaseModel):
     close_in = models.IntegerField(default=0, validators=[MinValueValidator(0), MaxValueValidator(12)])
     logo_props = models.JSONField(default=dict)
     default_state = models.ForeignKey("db.State", on_delete=models.SET_NULL, null=True, related_name="default_state")
+    start_date = models.DateField(null=True, blank=True)
+    # The deadline
+    target_date = models.DateField(null=True, blank=True)
     archived_at = models.DateTimeField(null=True)
     # timezone
     TIMEZONE_CHOICES = tuple(zip(pytz.common_timezones, pytz.common_timezones))

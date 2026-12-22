@@ -1,0 +1,95 @@
+{
+  "project_overview": {
+    "title": "Panoramica",
+    "no_description": "Aggiunga una breve descrizione nelle impostazioni del progetto, così tutti sanno di cosa si tratta.",
+    "health": {
+      "label": "Andamento",
+      "on_track": "Procede bene",
+      "at_risk": "A rischio",
+      "off_track": "In difficoltà",
+      "none": "Ancora nessun aggiornamento",
+      "none_description": "Ne pubblichi uno per dire come sta andando."
+    },
+    "progress": {
+      "label": "Progresso",
+      "done_of_total": "{done, number} di {total, number} completati",
+      "todo": "Da fare",
+      "started": "In corso",
+      "waiting": "In attesa del cliente",
+      "done": "Fatto",
+      "empty": "I progressi compaiono qui quando il progetto ha degli elementi di lavoro."
+    },
+    "deadline": {
+      "label": "Scadenza",
+      "none": "Non definita",
+      "today": "Oggi",
+      "days_left": "{count, plural, one {Manca # giorno} many {Mancano # giorni} other {Mancano # giorni}}",
+      "days_late": "{count, plural, one {# giorno di ritardo} many {# giorni di ritardo} other {# giorni di ritardo}}"
+    },
+    "waiting": {
+      "label": "In attesa del cliente",
+      "none": "Niente",
+      "since": "{count, plural, =0 {da oggi} one {da # giorno} many {da # giorni} other {da # giorni}}"
+    },
+    "time": {
+      "label": "Tempo questo mese",
+      "of_client": "{used} di {total} per questo cliente"
+    },
+    "attention": {
+      "title": "Richiede attenzione",
+      "empty": "Tutto a posto",
+      "empty_description": "Qui compaiono i lavori in ritardo, quelli in scadenza e le revisioni in attesa del Suo cliente.",
+      "waiting": "{count, plural, =0 {In attesa del cliente} one {In attesa del cliente da # giorno} many {In attesa del cliente da # giorni} other {In attesa del cliente da # giorni}}",
+      "due_today": "Scade oggi",
+      "due_on": "Scade {day}",
+      "more": "{count, plural, one {Mostra # altro} many {Mostra altri #} other {Mostra altri #}}",
+      "remind": "Invia promemoria",
+      "reminded": "Inviato",
+      "reminder_sent": "Promemoria inviato",
+      "reminder_sent_message": "Il Suo cliente riceve un'email con un link alla revisione.",
+      "reminder_failed": "Il promemoria non è stato inviato"
+    },
+    "details": {
+      "title": "Dettagli",
+      "client": "Cliente",
+      "lead": "Responsabile",
+      "team": "Team",
+      "start": "Inizio",
+      "none": "Non definito",
+      "add_date": "Aggiungi data",
+      "clear_date": "Rimuovi data",
+      "not_saved": "La data non è stata salvata"
+    },
+    "updates": {
+      "title": "Aggiornamenti",
+      "empty": "Pubblichi un aggiornamento quando cambia qualcosa, così nessuno deve chiedere come sta andando.",
+      "client_sees": "Visibile a {client}",
+      "team_only": "Solo il team",
+      "show_all": "Mostra tutti",
+      "edit": "Modifica aggiornamento",
+      "delete": "Elimina aggiornamento",
+      "delete_title": "Eliminare questo aggiornamento?",
+      "delete_description": "Sparirà anche per le persone con cui l'ha condiviso. Non potrà tornare indietro.",
+      "delete_failed": "L'aggiornamento non è stato eliminato"
+    },
+    "form": {
+      "post": "Pubblica aggiornamento",
+      "save": "Salva aggiornamento",
+      "title": "Come sta andando {project}?",
+      "text": "Cosa c'è di nuovo?",
+      "text_placeholder": "Cosa è stato fatto e cosa viene dopo",
+      "text_required": "Scriva una breve nota, così si sa cosa è cambiato.",
+      "show_client": "Mostra a {client}",
+      "show_client_description": "Comparirà in cima al portale del cliente.",
+      "who": "Chi può vederlo?",
+      "posted": "Aggiornamento pubblicato",
+      "posted_team": "Il Suo team può vederlo qui.",
+      "posted_client": "{client} può vederlo nel portale.",
+      "saved": "Aggiornamento salvato",
+      "failed": "L'aggiornamento non è stato salvato"
+    },
+    "portal": {
+      "title": "Come sta andando"
+    }
+  }
+}

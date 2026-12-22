@@ -219,6 +219,8 @@ class ReviewRound(ProjectBaseModel):
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, related_name="decided_review_rounds", null=True
     )
     decided_at = models.DateTimeField(null=True, blank=True)
+    # When the client was last asked to answer
+    reminded_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints = [

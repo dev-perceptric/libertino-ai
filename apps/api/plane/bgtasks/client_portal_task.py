@@ -206,6 +206,25 @@ def client_review_email(round_id):
         log_exception(e)
 
 
+@shared_task
+def client_review_reminder_email(round_id):
+    try:
+        review = ReviewRound.objects.get(pk=round_id, decision="")
+        item = client_items().get(pk=review.client_item_id, is_shared=True)
+        _send(
+            _contact_emails(item, everyone=True),
+            item.issue.workspace,
+            path=_item_path(item),
+            subject=f"Reminder: {item.issue.name} is waiting for your review",
+            heading=f"{item.issue.name} is still waiting for you",
+            body="The team can go on once you've had a look. Approve it, or ask for changes.",
+            quote=review.note,
+            button="Review it",
+        )
+    except Exception as e:
+        log_exception(e)
+
+
 PROGRESS_EMAILS = {
     "accepted": ("Accepted: {name}", "Your request is accepted", "The team has added it to their list of work."),
     "done": ("Finished: {name}", "{name} is finished", "You'll find the details and the files in the portal."),

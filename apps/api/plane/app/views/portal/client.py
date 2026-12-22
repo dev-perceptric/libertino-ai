@@ -72,6 +72,7 @@ from plane.utils.client_portal import (
     person_name,
     portal_settings_data,
     visible_client_items,
+    visible_updates,
 )
 from plane.utils.host import base_host
 from plane.utils.path_validator import sanitize_filename
@@ -508,6 +509,26 @@ class PortalReviewEndpoint(PortalBaseView):
         issue.state = state
         issue.save()
         return old, str(state.id)
+
+
+class PortalUpdatesEndpoint(PortalBaseView):
+    def get(self, request, slug):
+        """The latest update of each project, newest first."""
+        updates = visible_updates([company.id for company in self.companies]).select_related("project", "author")
+        latest = updates.order_by("project_id", "-created_at").distinct("project_id")
+        return Response(
+            [
+                {
+                    "id": str(update.id),
+                    "project_name": update.project.name,
+                    "health": update.health,
+                    "text": update.text,
+                    "author": person_name(update.author),
+                    "created_at": update.created_at,
+                }
+                for update in sorted(latest, key=lambda update: update.created_at, reverse=True)
+            ]
+        )
 
 
 class PortalFilesEndpoint(PortalBaseView):

@@ -53,6 +53,9 @@ export interface IProject extends IPartialProject {
   default_assignee?: IUser | string | null;
   default_state?: string | null;
   description?: string;
+  start_date?: string | null;
+  /** The deadline */
+  target_date?: string | null;
   estimate?: string | null;
   anchor?: string | null;
   is_favorite?: boolean;
