@@ -19,6 +19,7 @@ import type { TClientFile, TPortalItemDetail, TPortalRequestType, TRequestAnswer
 import { cn, getDate, renderFormattedPayloadDate } from "@plane/utils";
 // local imports
 import { ClientFilePicker } from "../common/file-picker";
+import { useQuestionLabel } from "../common/use-question-label";
 import { portalService, usePortal } from "./context";
 
 type TPickedFile = Pick<TClientFile, "id" | "name" | "size">;
@@ -48,6 +49,7 @@ export function PortalRequestForm(props: Props) {
   // hooks
   const { slug, portal } = usePortal();
   const { t } = useTranslation();
+  const getLabel = useQuestionLabel();
 
   const setAnswer = (id: string, value: TDraftAnswer) => {
     setAnswers((current) => ({ ...current, [id]: value }));
@@ -113,7 +115,8 @@ export function PortalRequestForm(props: Props) {
         />
       </div>
       {requestType.questions.map((question) => {
-        const { id, label, type, required, options } = question;
+        const { id, type, required, options } = question;
+        const label = getLabel(question);
         const value = answers[id];
         const text = typeof value === "string" ? value : "";
         const error = errors[id] || undefined;

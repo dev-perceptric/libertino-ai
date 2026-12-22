@@ -128,6 +128,7 @@ export type TPortalItemDetail = TPortalItem & {
 
 export type TPortalFileRow = TClientFile & {
   item_id: string;
+  item_key: string;
   item_name: string;
   company_name: string;
   from_team: boolean;
@@ -163,6 +164,10 @@ export type TClientCompany = {
   name: string;
   request_project_id: string | null;
   project_ids: string[];
+  /** Work the team adds to a project shows up for the client, when they're the project's only client. */
+  shares_new_work: boolean;
+  /** Requests nobody answered yet, in projects the reader works in. */
+  new_requests: number;
   contacts: TClientContact[];
   created_at: string;
 };
@@ -171,6 +176,15 @@ export type TClientCompanyPayload = {
   name: string;
   project_ids: string[];
   request_project_id: string | null;
+  shares_new_work: boolean;
+};
+
+export type TNewClientPayload = {
+  name: string;
+  email: string;
+  /** Empty: Libertino makes a project for the client. */
+  project_id: string | null;
+  share_existing: boolean;
 };
 
 export type TClientWorkItem = {
@@ -186,6 +200,23 @@ export type TClientWorkItem = {
   created_at: string;
 };
 
+export type TClientRequest = TClientWorkItem & {
+  request_type: string;
+  requested_by: string;
+  answers: TRequestAnswer[];
+  is_waiting: boolean;
+};
+
+export type TClientItems = {
+  /** Requests waiting for an answer. */
+  requests: (TClientRequest & { can_answer: boolean })[];
+  /** What the client sees. */
+  shared: TClientWorkItem[];
+  /** The latest work they don't see. */
+  hidden: TClientWorkItem[];
+  hidden_count: number;
+};
+
 export type TRequestType = TPortalRequestType & {
   /** Set when only this project's clients can use it. */
   project_id: string | null;
@@ -196,12 +227,8 @@ export type TWorkItemClient = {
   companies: { id: string; name: string }[];
   is_shared: boolean;
   item:
-    | (TClientWorkItem & {
-        request_type: string;
-        requested_by: string;
-        answers: TRequestAnswer[];
+    | (TClientRequest & {
         decline_reason: string;
-        is_waiting: boolean;
         rounds: TReviewRound[];
       })
     | null;

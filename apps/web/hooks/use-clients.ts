@@ -23,6 +23,13 @@ export const useClients = (workspaceSlug: string) => {
   return useSWR(canView ? `CLIENTS_${workspaceSlug}` : null, () => clientsService.clients(workspaceSlug));
 };
 
+/** The client who sees what the team adds to this project. With two clients in it, nobody does. */
+export const useProjectAudience = (workspaceSlug: string, projectId: string | null | undefined) => {
+  const { data: clients } = useClients(workspaceSlug);
+  const projectClients = clients?.filter((client) => projectId && client.project_ids.includes(projectId)) ?? [];
+  return projectClients.length === 1 && projectClients[0]?.shares_new_work ? projectClients[0] : undefined;
+};
+
 /** The client a work item is shared with, and what they said about it. Guests never load it. */
 export const useWorkItemClient = (workspaceSlug: string, projectId: string, issueId: string | undefined) => {
   const { allowPermissions } = useUserPermissions();

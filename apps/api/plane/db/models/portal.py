@@ -48,6 +48,8 @@ class ClientCompany(BaseModel):
     request_project = models.ForeignKey(
         "db.Project", on_delete=models.SET_NULL, related_name="request_client_companies", null=True, blank=True
     )
+    # Whether the client sees the work the team adds to their projects from now on
+    shares_new_work = models.BooleanField(default=False)
 
     class Meta:
         constraints = [
@@ -166,6 +168,26 @@ class ClientWorkItem(ProjectBaseModel):
         verbose_name_plural = "Client Work Items"
         db_table = "client_work_items"
         ordering = ("-created_at",)
+
+
+def share_new_work(issue):
+    """Show a work item that just joined a project to the project's client, if they see all new work.
+
+    Only in a project with a single client. With two, one could see work meant for the other.
+    A sub-item follows its parent, so hiding a work item also hides what the team adds under it.
+    """
+    companies = ClientCompany.objects.filter(
+        company_projects__project_id=issue.project_id, company_projects__deleted_at__isnull=True
+    )[:2]
+    if len(companies) != 1 or not companies[0].shares_new_work:
+        return
+    company = companies[0]
+    if (
+        issue.parent_id
+        and not ClientWorkItem.objects.filter(issue_id=issue.parent_id, company=company, is_shared=True).exists()
+    ):
+        return
+    ClientWorkItem.objects.get_or_create(issue=issue, defaults={"project_id": issue.project_id, "company": company})
 
 
 class ReviewDecision(models.TextChoices):

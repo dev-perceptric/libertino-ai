@@ -17,6 +17,7 @@ from plane.authentication.utils.user_auth_workflow import post_user_auth_workflo
 from plane.celery import app as celery_app
 from plane.db.models import (
     ClientCompany,
+    ClientCompanyProject,
     ClientContact,
     ClientWorkItem,
     FileAsset,
@@ -26,12 +27,14 @@ from plane.db.models import (
     IssueSubscriber,
     Notification,
     Profile,
+    Project,
     ProjectMember,
     RequestType,
     ReviewRound,
     State,
     WorkspaceMember,
 )
+from plane.utils.client_portal import visible_client_items
 from plane.tests.factories import (
     ProjectFactory,
     ProjectMemberFactory,
@@ -109,11 +112,11 @@ def team(owner):
 
 
 @pytest.fixture
-def acme(team, ws, project):
-    data = {"name": "Acme", "project_ids": [str(project.id)]}
-    response = team.post("/api/workspaces/northside/clients/", data, format="json")
-    assert response.status_code == 201, response.data
-    return ClientCompany.objects.get(pk=response.data["id"])
+def acme(ws, project):
+    """A client who only sees what the team shares, like every client from before sharing by default."""
+    company = ClientCompany.objects.create(workspace=ws, name="Acme", request_project=project)
+    ClientCompanyProject.objects.create(company=company, project=project)
+    return company
 
 
 @pytest.fixture
@@ -171,6 +174,11 @@ def _accept(issue):
     issue.save()
 
 
+def _invite(team, **data):
+    data = {"name": "Riverside & Sons", "email": "cleo@riverside.test", **data}
+    return team.post("/api/workspaces/northside/clients/", data, format="json")
+
+
 def _open(client, asset, query=""):
     with mock.patch(STORAGE) as storage:
         storage.return_value.generate_presigned_url.return_value = "https://files.test/x"
@@ -203,6 +211,7 @@ class TestWhoGetsIn:
             f"{base}/members/",
             f"{base}/clients/",
             f"{base}/clients/{acme.id}/items/",
+            f"{base}/clients/{acme.id}/files/",
             f"{base}/request-types/",
             f"{base}/portal-settings/",
             f"{base}/projects/{project.id}/issues/",
@@ -408,6 +417,22 @@ class TestRequests:
         assert [row["name"] for row in types] == ["Landing page"]
         assert _send_request(portal, other).status_code == 400
 
+    def test_the_general_form_is_there_until_the_agency_makes_one(self, portal, acme, ws):
+        def forms():
+            return portal.get("/api/portal/northside/").json()["companies"][0]["request_types"]
+
+        (general,) = forms()
+        assert [question["type"] for question in general["questions"]] == ["long_text", "date", "file"]
+        data = {"request_type_id": general["id"], "name": "New logo", "answers": {"general_details": "Blue"}}
+        sent = portal.post("/api/portal/northside/items/", data, format="json")
+        assert sent.status_code == 201 and sent.data["answers"][0]["value"] == "Blue"
+        RequestType.objects.create(workspace=ws, name="Logo", questions=[])
+        assert [form["name"] for form in forms()] == ["Logo"]
+        assert portal.post("/api/portal/northside/items/", data, format="json").status_code == 400
+        RequestType.objects.all().delete()
+        acme.company_projects.all().delete()
+        assert forms() == []
+
     def test_files(self, portal, request_type, acme, owner, ws):
         url = "/api/portal/northside/files/"
         with mock.patch(STORAGE) as storage:
@@ -546,6 +571,139 @@ class TestReviews:
         ]  # fmt: skip
 
 
+class TestSharingByDefault:
+    """A client sees all new work of their project, and nothing that wasn't meant for them."""
+
+    def _names(self, company_id):
+        return set(visible_client_items([company_id]).values_list("issue__name", flat=True))
+
+    def test_one_form_makes_everything(self, team, ws, owner, eager):
+        made = _invite(team)
+        assert made.status_code == 201, made.data
+        assert made.data["shares_new_work"] is True and len(made.data["project_ids"]) == 1
+        project = Project.objects.get(pk=made.data["request_project_id"])
+        assert (project.name, project.identifier, project.intake_view) == ("Riverside and Sons", "RIVER", True)
+        assert ProjectMember.objects.get(project=project).member == owner
+        assert State.objects.filter(project=project, default=True).count() == 1
+        assert mail.outbox[-1].to == ["cleo@riverside.test"]
+
+        # The names are taken now, so the next one gets a number
+        again = _invite(team, name="Riverside, Sons", email="b@riverside.test")
+        names = Project.objects.filter(workspace=ws).values_list("name", "identifier")
+        assert again.status_code == 201 and ("Riverside Sons", "RIVER2") in names
+
+    def test_nothing_is_left_behind_when_the_form_is_refused(self, team, ws, owner, project):
+        for data, field in (
+            ({"email": "nope"}, "email"),
+            ({"email": owner.email}, "email"),
+            ({"project_id": str(uuid4())}, "project_id"),
+        ):
+            refused = _invite(team, **data)
+            assert (refused.status_code, refused.data["field"]) == (400, field)
+        assert _invite(team).status_code == 201
+        assert _invite(team).data["field"] == "name"
+        assert ClientCompany.objects.filter(workspace=ws).count() == 1
+        assert Project.objects.filter(workspace=ws).count() == 2
+
+    @pytest.mark.parametrize("share_existing, expected", [(False, {"New"}), (True, {"Old", "New"})])
+    def test_an_existing_project(self, team, owner, project, share_existing, expected):
+        _work_item(project, owner, name="Old")
+        made = _invite(team, project_id=str(project.id), share_existing=share_existing)
+        _work_item(project, owner, name="New")
+        assert self._names(made.data["id"]) == expected
+        page = team.get(f"/api/workspaces/northside/clients/{made.data['id']}/items/").data
+        assert {row["name"] for row in page["shared"]} == expected
+        assert {row["name"] for row in page["hidden"]} == {"Old", "New"} - expected
+        assert page["hidden_count"] == 2 - len(expected)
+
+    def test_hiding_also_hides_what_comes_under_it(self, team, owner, project):
+        made = _invite(team, project_id=str(project.id))
+        parent = _work_item(project, owner, name="Prices")
+        _work_item(project, owner, name="Seen", parent=parent)
+        hidden = team.patch(_client_url(parent), {"is_shared": False}, format="json")
+        assert hidden.status_code == 200 and hidden.data["is_shared"] is False
+        _work_item(project, owner, name="Margins", parent=parent)
+        parent.name = "Our prices"
+        parent.save()
+        assert self._names(made.data["id"]) == {"Seen"}
+
+    def test_two_clients_in_a_project_never_get_each_others_work(self, team, owner, project):
+        first = _invite(team, project_id=str(project.id)).data
+        _work_item(project, owner, name="For the first")
+        both = _invite(team, name="Beta", email="b@beta.test", project_id=str(project.id), share_existing=True)
+        assert both.status_code == 400
+        second = _invite(team, name="Beta", email="b@beta.test", project_id=str(project.id)).data
+        assert second["shares_new_work"] is False
+        _work_item(project, owner, name="For one of them")
+        assert self._names(first["id"]) == {"For the first"} and self._names(second["id"]) == set()
+        page = team.get(f"/api/workspaces/northside/clients/{second['id']}/items/").data
+        assert page["hidden"] == [] and page["hidden_count"] == 0
+
+    def test_work_in_intake_stays_with_the_team_until_accepted(self, team, project):
+        made = _invite(team, project_id=str(project.id))
+        url = f"/api/workspaces/northside/projects/{project.id}/intake-issues/"
+        kept, declined = (
+            team.post(url, {"issue": {"name": name}}, format="json").data["issue"]["id"] for name in ("Kept", "No")
+        )
+        assert self._names(made.data["id"]) == set()
+        assert team.patch(f"{url}{kept}/", {"status": 1}, format="json").status_code == 200
+        assert team.patch(f"{url}{declined}/", {"status": -1}, format="json").status_code == 200
+        assert self._names(made.data["id"]) == {"Kept"}
+
+    def test_the_switch(self, team, owner, project, acme):
+        _work_item(project, owner, name="Before")
+        url = f"/api/workspaces/northside/clients/{acme.id}/"
+        assert team.patch(url, {"shares_new_work": True}, format="json").data["shares_new_work"] is True
+        _work_item(project, owner, name="After")
+        # Changing something else leaves it on
+        assert team.patch(url, {"name": "Acme Inc"}, format="json").data["shares_new_work"] is True
+        assert self._names(acme.id) == {"After"}
+
+    def test_work_the_client_did_not_ask_for_sends_no_progress_emails(self, team, owner, project, eager):
+        made = _invite(team, project_id=str(project.id))
+        _person(ClientCompany.objects.get(pk=made.data["id"]))
+        issue = _work_item(project, owner)
+        mail.outbox.clear()
+        done = State.objects.get(project=project, group="completed")
+        url = f"/api/workspaces/northside/projects/{project.id}/issues/{issue.id}/"
+        assert team.patch(url, {"state_id": str(done.id)}, format="json").status_code == 204
+        assert mail.outbox == []
+
+
+class TestClientPage:
+    def test_requests_and_files(self, team, portal, request_type, acme, ws, project, owner):
+        _send_request(portal, request_type)
+        url = f"/api/workspaces/northside/clients/{acme.id}"
+        page = team.get(f"{url}/items/").data
+        assert [(row["name"], row["requested_by"], row["can_answer"]) for row in page["requests"]] == [
+            ("Spring page", "Cleo Park", True)
+        ]
+        assert page["requests"][0]["answers"][0]["value"] == "Sell shoes" and page["shared"] == []
+        assert team.get("/api/workspaces/northside/clients/").data[0]["new_requests"] == 1
+        _accept(ClientWorkItem.objects.get().issue)
+        page = team.get(f"{url}/items/").data
+        assert page["requests"] == [] and [row["name"] for row in page["shared"]] == ["Spring page"]
+        assert team.get("/api/workspaces/northside/clients/").data[0]["new_requests"] == 0
+
+        asset = _attachment(ClientWorkItem.objects.get().issue, owner)
+        team.post(f"{_client_url(ClientWorkItem.objects.get().issue)}reviews/", {"file_ids": [str(asset.id)]}, "json")
+        files = team.get(f"{url}/files/").data
+        assert [(row["name"], row["version"]) for row in files] == [("design.png", 1)]
+        assert "/api/portal/" not in files[0]["url"]
+
+    def test_members_only_see_work_from_their_projects(self, ws, portal, request_type, acme, project, owner):
+        _send_request(portal, request_type)
+        _work_item(project, owner)
+        member = UserFactory()
+        WorkspaceMemberFactory(workspace=ws, member=member, role=15)
+        url = f"/api/workspaces/northside/clients/{acme.id}"
+        page = _client(member).get(f"{url}/items/").data
+        assert page == {"requests": [], "shared": [], "hidden": [], "hidden_count": 0}
+        ProjectMemberFactory(project=project, workspace=ws, member=member, role=15)
+        page = _client(member).get(f"{url}/items/").data
+        assert page["requests"][0]["can_answer"] is False and page["hidden_count"] == 1
+
+
 class TestTeamSetup:
     def test_client_requests_stay_shared(self, team, portal, request_type):
         item = ClientWorkItem.objects.get(pk=_send_request(portal, request_type).data["id"])
@@ -557,9 +715,7 @@ class TestTeamSetup:
         State.objects.create(name="Todo", group="unstarted", project=lonely, workspace=ws)
         assert _share(team, _work_item(lonely, owner), company_id=str(acme.id)).status_code == 400
 
-        beta = team.post(
-            "/api/workspaces/northside/clients/", {"name": "Beta", "project_ids": [str(project.id)]}, format="json"
-        )
+        beta = _invite(team, name="Beta", project_id=str(project.id))
         issue = _work_item(project, owner)
         assert _share(team, issue).status_code == 400  # two clients, so it has to be picked
         shared = _share(team, issue, company_id=beta.data["id"])
@@ -570,8 +726,7 @@ class TestTeamSetup:
         url = f"/api/workspaces/northside/clients/{acme.id}/"
         saved = team.patch(url, {"project_ids": [str(project.id), str(hidden.id)]}, format="json")
         assert saved.data["project_ids"] == [str(project.id)]
-        same_name = team.post("/api/workspaces/northside/clients/", {"name": "Acme", "project_ids": []}, format="json")
-        assert same_name.status_code == 400
+        assert _invite(team, name="Beta", project_id=str(hidden.id)).data["field"] == "project_id"
 
     def test_request_types_and_look(self, team, ws):
         url = "/api/workspaces/northside/request-types/"

@@ -45,6 +45,26 @@ from plane.utils.host import base_host
 from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_order_by
 
 
+def set_up_project(project, user):
+    """Give a new project its first admin and the default states."""
+    ProjectMember.objects.create(project=project, member=user, role=ROLE.ADMIN.value)
+    State.objects.bulk_create(
+        [
+            State(
+                name=state["name"],
+                color=state["color"],
+                project=project,
+                sequence=state["sequence"],
+                workspace_id=project.workspace_id,
+                group=state["group"],
+                default=state.get("default", False),
+                created_by=user,
+            )
+            for state in DEFAULT_STATES
+        ]
+    )
+
+
 class ProjectViewSet(BaseViewSet):
     serializer_class = ProjectListSerializer
     model = Project
@@ -263,12 +283,7 @@ class ProjectViewSet(BaseViewSet):
         if serializer.is_valid():
             serializer.save()
 
-            # Add the user as Administrator to the project
-            _ = ProjectMember.objects.create(
-                project_id=serializer.data["id"],
-                member=request.user,
-                role=ROLE.ADMIN.value,
-            )
+            set_up_project(serializer.instance, request.user)
 
             if serializer.data["project_lead"] is not None and str(serializer.data["project_lead"]) != str(
                 request.user.id
@@ -288,22 +303,6 @@ class ProjectViewSet(BaseViewSet):
                         else ROLE.ADMIN.value
                     ),
                 )
-
-            State.objects.bulk_create(
-                [
-                    State(
-                        name=state["name"],
-                        color=state["color"],
-                        project=serializer.instance,
-                        sequence=state["sequence"],
-                        workspace=serializer.instance.workspace,
-                        group=state["group"],
-                        default=state.get("default", False),
-                        created_by=request.user,
-                    )
-                    for state in DEFAULT_STATES
-                ]
-            )
 
             project = self.get_queryset().filter(pk=serializer.data["id"]).first()
 

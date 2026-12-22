@@ -176,10 +176,10 @@ def client_request_received(item_id, member_ids):
         _send(
             list(emails),
             issue.workspace,
-            path=f"/{issue.workspace.slug}/projects/{item.project_id}/intake/?currentTab=open&inboxIssueId={issue.id}",
+            path=f"/{issue.workspace.slug}/clients/{item.company_id}/",
             subject=f"New request from {item.company.name}: {issue.name}",
             heading=f"{client_name} from {item.company.name} sent a request",
-            body=f"{issue.name} is waiting in Intake. Accept it to add it to your work, or decline it with a reason.",
+            body=f"{issue.name} is waiting for your answer. Accept it to add it to your work, or decline it.",
             button="Open the request",
         )
     except Exception as e:
@@ -220,12 +220,16 @@ def progress_of(item):
         return "closed"
     if status == ClientStatus.DONE:
         return "done"
-    if item.is_request and item.intake_status == IntakeIssueStatus.ACCEPTED:
+    if item.intake_status == IntakeIssueStatus.ACCEPTED:
         return "accepted"
     return ""
 
 
 def _email_progress(item, actor_id):
+    # Clients can see all the team's work. An email about each step of it would be too much, so only
+    # what they asked for sends one. Reviews and replies always do.
+    if not item.is_request:
+        return
     progress, last = progress_of(item), item.last_notified
     if progress == last:
         return

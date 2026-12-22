@@ -10,6 +10,7 @@ import type { TRequestAnswer } from "@plane/types";
 import { renderFormattedDate } from "@plane/utils";
 // local imports
 import { ClientFileRow } from "./file-row";
+import { useQuestionLabel } from "./use-question-label";
 
 type Props = {
   answers: TRequestAnswer[];
@@ -21,6 +22,7 @@ export function RequestAnswers(props: Props) {
   const { answers, getFileUrl } = props;
   // plane hooks
   const { t } = useTranslation();
+  const getLabel = useQuestionLabel();
 
   if (answers.length === 0) return null;
 
@@ -28,7 +30,7 @@ export function RequestAnswers(props: Props) {
     <dl className="flex flex-col gap-4">
       {answers.map((answer) => (
         <div key={answer.id} className="flex flex-col gap-1">
-          <dt className="text-caption-md-medium text-tertiary">{answer.label}</dt>
+          <dt className="text-caption-md-medium text-tertiary">{getLabel(answer)}</dt>
           <dd className="text-body-xs-regular text-primary">
             {answer.value.length === 0 ? (
               <span className="text-placeholder">{t("client_portal.request.no_answer")}</span>

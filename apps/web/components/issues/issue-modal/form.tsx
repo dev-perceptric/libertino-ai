@@ -36,6 +36,7 @@ import {
   getTabIndex,
 } from "@plane/utils";
 // components
+import { ClientSeesNote } from "@/components/client-portal/team/client-sees-note";
 import {
   IssueDefaultProperties,
   IssueDescriptionEditor,
@@ -430,6 +431,13 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                 setSelectedParentIssue={setSelectedParentIssue}
               />
             </div>
+            {!data?.id && !isDraft && (
+              <ClientSeesNote
+                workspaceSlug={workspaceSlug?.toString() ?? ""}
+                projectId={projectId}
+                parentId={watch("parent_id")}
+              />
+            )}
           </DialogMain>
           {showActionButtons && (
             <DialogActions>

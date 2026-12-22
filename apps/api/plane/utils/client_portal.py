@@ -31,6 +31,7 @@ from plane.db.models import (
     IntakeIssue,
     IssueComment,
     PortalSettings,
+    ReviewDecision,
     ReviewRound,
     User,
 )
@@ -40,6 +41,14 @@ DEFAULT_ACCENT_COLOR = "#006399"
 QUESTION_TYPES = ("short_text", "long_text", "choice", "date", "file")
 MAX_FILES = 10
 TEXT_LIMITS = {"short_text": 255, "long_text": 10000}
+
+# The form clients get until the agency makes its own. It has no name: the web app translates its texts by id.
+GENERAL_REQUEST_ID = UUID(int=0)
+GENERAL_QUESTIONS = [
+    {"id": "general_details", "label": "Tell us a bit more", "type": "long_text", "required": False, "options": []},
+    {"id": "general_date", "label": "When do you need it?", "type": "date", "required": False, "options": []},
+    {"id": "general_files", "label": "Files", "type": "file", "required": False, "options": []},
+]
 
 # Comments that repeat a review decision for the team. Clients see the decision itself.
 REVIEW_COMMENT_SOURCE = "client_review"
@@ -264,6 +273,36 @@ def client_comment_html(html, slug):
         attributes={"a": {"href", "target"}, "img": {"src", "alt"}},
         url_schemes={"http", "https", "mailto"},
     )
+
+
+def file_rows(items, files_of):
+    """Every file and link shared between the team and a client, newest work first."""
+    rows = []
+    for item in items.order_by("-created_at"):
+        source = {
+            "item_id": str(item.id),
+            "item_key": f"{item.issue.project.identifier}-{item.issue.sequence_id}",
+            "item_name": item.issue.name,
+            "company_name": item.company.name,
+        }
+        for review in reversed(item.rounds.all()):
+            common = {
+                **source,
+                "from_team": True,
+                "version": review.version,
+                "approved": review.decision == ReviewDecision.APPROVED,
+                "added_at": review.created_at,
+            }
+            rows += [{**common, **file} for file in files_of(review.files)]
+            rows += [
+                {**common, "id": link["url"], "name": link["title"], "size": None, "url": link["url"]}
+                for link in review.links
+            ]
+        rows += [
+            {**source, "from_team": False, "version": None, "approved": False, "added_at": item.created_at, **file}
+            for file in files_of(item.client_files)
+        ]
+    return rows
 
 
 def shared_file_ids(item):

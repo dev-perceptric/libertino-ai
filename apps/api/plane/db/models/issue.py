@@ -23,7 +23,7 @@ from plane.utils.exception_logger import log_exception
 from .project import ProjectBaseModel
 from plane.utils.uuid import convert_uuid_to_integer
 from .description import Description
-from .state import StateGroup
+from .state import State, StateGroup
 
 
 def get_default_properties():
@@ -180,6 +180,7 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
     def save(self, *args, **kwargs):
         self._ensure_default_state()
         kwargs = self._sync_completed_at(kwargs)
+        joins_project = self._joins_project()
 
         if self._state.adding:
             with transaction.atomic():
@@ -221,9 +222,24 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
             )
             super(Issue, self).save(*args, **kwargs)
 
+        if joins_project:
+            from .portal import share_new_work
+
+            share_new_work(self)
+
     def __str__(self):
         """Return name of the issue"""
         return f"{self.name} <{self.project.name}>"
+
+    def _joins_project(self):
+        """Whether this save adds the work item to the project's work: it's new, or it leaves triage."""
+        if self.is_draft or self.state is None or self.state.group == StateGroup.TRIAGE.value:
+            return False
+        if self._state.adding:
+            return True
+        if not self.has_changed("state_id"):
+            return False
+        return State.triage_objects.filter(pk=self._original_values["state_id"]).exists()
 
     def _ensure_default_state(self):
         """Assign a default state when none is set."""

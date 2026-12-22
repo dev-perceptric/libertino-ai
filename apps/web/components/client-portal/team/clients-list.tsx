@@ -8,6 +8,7 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 // plane imports
+import { Badge } from "@makeplane/propel/components/badge";
 import { Button } from "@makeplane/propel/components/button";
 import { BuildingOutline } from "@makeplane/propel/icons";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
@@ -34,7 +35,7 @@ import { useAppRouter } from "@/hooks/use-app-router";
 import { useClients } from "@/hooks/use-clients";
 // local imports
 import { PortalListLoader, PortalLoadError } from "../portal/load-states";
-import { ClientModal } from "./client-modal";
+import { NewClientModal } from "./new-client-modal";
 
 export const ClientsList = observer(function ClientsList(props: { workspaceSlug: string }) {
   const { workspaceSlug } = props;
@@ -66,6 +67,13 @@ export const ClientsList = observer(function ClientsList(props: { workspaceSlug:
         >
           <WorkspaceLogo logo={undefined} name={client.name} classNames="size-5 text-caption-md-medium" />
           <span className="max-w-72 truncate">{client.name}</span>
+          {client.new_requests > 0 && (
+            <Badge
+              variant="warning"
+              size="sm"
+              label={t("client_portal.clients.new_requests", { count: client.new_requests })}
+            />
+          )}
         </Link>
       ),
     },
@@ -110,8 +118,9 @@ export const ClientsList = observer(function ClientsList(props: { workspaceSlug:
       <PageHead
         title={currentWorkspace?.name ? `${currentWorkspace.name} - ${t("client_portal.clients.title")}` : undefined}
       />
-      <ClientModal
+      <NewClientModal
         workspaceSlug={workspaceSlug}
+        clients={clients ?? []}
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSaved={(client) => {
@@ -142,7 +151,7 @@ export const ClientsList = observer(function ClientsList(props: { workspaceSlug:
                   variant="primary"
                   size="md"
                   stretch="auto"
-                  label={t("client_portal.clients.add")}
+                  label={t("client_portal.clients.invite")}
                   onClick={() => setIsModalOpen(true)}
                 />
               )}
@@ -161,7 +170,7 @@ export const ClientsList = observer(function ClientsList(props: { workspaceSlug:
               isAdmin
                 ? [
                     {
-                      label: t("client_portal.clients.add"),
+                      label: t("client_portal.clients.invite"),
                       variant: "primary",
                       onClick: () => setIsModalOpen(true),
                     },

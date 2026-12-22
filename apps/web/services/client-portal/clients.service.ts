@@ -9,7 +9,10 @@ import { API_BASE_URL } from "@plane/constants";
 import type {
   TClientCompany,
   TClientCompanyPayload,
+  TClientItems,
   TClientWorkItem,
+  TNewClientPayload,
+  TPortalFileRow,
   TPortalLook,
   TPortalSummary,
   TRequestType,
@@ -33,7 +36,8 @@ export class ClientsService extends APIService {
       });
   }
 
-  async createClient(workspaceSlug: string, data: TClientCompanyPayload): Promise<TClientCompany> {
+  /** Makes the client with their project, and sends the invitation. */
+  async createClient(workspaceSlug: string, data: TNewClientPayload): Promise<TClientCompany> {
     return this.post(`/api/workspaces/${workspaceSlug}/clients/`, data)
       .then((response) => response?.data)
       .catch((error) => {
@@ -61,7 +65,15 @@ export class ClientsService extends APIService {
       });
   }
 
-  async clientItems(workspaceSlug: string, companyId: string): Promise<TClientWorkItem[]> {
+  async clientFiles(workspaceSlug: string, companyId: string): Promise<TPortalFileRow[]> {
+    return this.get(`/api/workspaces/${workspaceSlug}/clients/${companyId}/files/`)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  async clientItems(workspaceSlug: string, companyId: string): Promise<TClientItems> {
     return this.get(`/api/workspaces/${workspaceSlug}/clients/${companyId}/items/`)
       .then((response) => response?.data)
       .catch((error) => {

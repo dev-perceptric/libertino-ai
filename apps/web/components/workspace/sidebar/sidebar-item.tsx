@@ -20,6 +20,8 @@ import { ListItemLink } from "@makeplane/propel/elements/list";
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { useWorkspaceNavigationPreferences } from "@/hooks/use-navigation-preferences";
+// components
+import { NewRequestsCount } from "@/components/client-portal/team/new-requests-count";
 // plane web imports
 import { getSidebarNavigationItemIcon } from "@/components/workspace/sidebar/helper";
 
@@ -79,6 +81,7 @@ export const SidebarItemBase = observer(function SidebarItemBase({
       >
         {icon}
         <ListItemLabel>{t(item.labelTranslationKey)}</ListItemLabel>
+        {item.key === "clients" && <NewRequestsCount workspaceSlug={slug} />}
         {additionalRender?.(item.key, slug)}
       </ListItemLink>
     </ListItem>

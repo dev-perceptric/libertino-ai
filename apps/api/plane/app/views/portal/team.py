@@ -4,6 +4,11 @@
 
 """The team's side of the client portal: clients, request types, portal look, sharing and reviews."""
 
+# Python imports
+import re
+import unicodedata
+from collections import Counter
+
 # Django imports
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
@@ -17,9 +22,12 @@ from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
+from plane.app.serializers import ProjectSerializer
 from plane.app.views.base import BaseAPIView
 from plane.app.views.portal.client import default_intake
-from plane.bgtasks.client_portal_task import client_invitation_email, client_review_email, progress_of
+from plane.app.views.project.base import set_up_project
+from plane.bgtasks.client_portal_task import client_invitation_email, client_review_email
+from plane.bgtasks.webhook_task import model_activity
 from plane.db.models import (
     ClientCompany,
     ClientCompanyProject,
@@ -36,6 +44,7 @@ from plane.db.models import (
     Workspace,
     WorkspaceMember,
 )
+from plane.db.models.intake import IntakeIssueStatus
 from plane.db.models.portal import get_contact_token
 from plane.utils.client_portal import (
     MAX_FILES,
@@ -45,12 +54,16 @@ from plane.utils.client_portal import (
     client_items,
     client_status,
     companies_for_project,
+    file_rows,
     is_waiting,
     person_name,
     portal_settings_data,
 )
+from plane.utils.host import base_host
 
 TEAM = [ROLE.ADMIN, ROLE.MEMBER]
+# Older work the client can't see is listed so it can be shown, but a project can hold thousands
+MAX_HIDDEN_ITEMS = 50
 
 
 def bad_request(message, **extra):
@@ -78,12 +91,14 @@ def contact_data(contact, with_token=False):
     }
 
 
-def company_data(company, is_admin=False):
+def company_data(company, is_admin=False, new_requests=None):
     return {
         "id": str(company.id),
         "name": company.name,
         "request_project_id": str(company.request_project_id) if company.request_project_id else None,
         "project_ids": [str(row.project_id) for row in company.company_projects.all()],
+        "shares_new_work": company.shares_new_work,
+        "new_requests": (new_requests or {}).get(company.id, 0),
         "contacts": [contact_data(contact, with_token=is_admin) for contact in company.contacts.all()],
         "created_at": company.created_at,
     }
@@ -93,6 +108,16 @@ class CompanySerializer(serializers.Serializer):
     name = serializers.CharField(max_length=80)
     project_ids = serializers.ListField(child=serializers.UUIDField(), max_length=100)
     request_project_id = serializers.UUIDField(required=False, allow_null=True)
+    shares_new_work = serializers.BooleanField(required=False)
+
+
+class NewClientSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=80)
+    email = serializers.CharField(allow_blank=True)
+    # Empty: Libertino makes a project for the client
+    project_id = serializers.UUIDField(required=False, allow_null=True)
+    # Show the client the work that is already in the project too
+    share_existing = serializers.BooleanField(required=False, default=False)
 
 
 class RequestTypeSerializer(serializers.Serializer):
@@ -114,6 +139,77 @@ class PortalSettingsSerializer(serializers.Serializer):
     welcome_message = serializers.CharField(max_length=500, allow_blank=True, required=False)
 
 
+def clean_contact_email(slug, email):
+    email = str(email or "").strip().lower()
+    try:
+        validate_email(email)
+    except ValidationError:
+        raise PortalError("Enter a valid email address.", field="email")
+    if len(email) > 255:
+        raise PortalError("Enter a valid email address.", field="email")
+    if WorkspaceMember.objects.filter(workspace__slug=slug, member__email=email, is_active=True).exists():
+        raise PortalError(
+            "This person is already in your workspace, so they'd see more than a client should. "
+            "Remove them from Members first.",
+            field="email",
+        )
+    return email
+
+
+def create_client_project(user, slug, company_name):
+    """A project named after the client, with the first free name and key."""
+    workspace = Workspace.objects.get(slug=slug)
+    # Project names allow fewer characters than company names, such as "Smith & Sons Ltd."
+    name = re.sub(r"[^\w\s]", " ", company_name.replace("&", " and "))
+    name = " ".join(name.split()) or "Client"
+    latin = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    key = re.sub(r"[\W_]", "", latin).upper()[:5] or "CLNT"
+    projects = Project.objects.filter(workspace=workspace)
+    names = set(projects.filter(name__startswith=name).values_list("name", flat=True))
+    keys = set(projects.filter(identifier__startswith=key).values_list("identifier", flat=True))
+    serializer = ProjectSerializer(
+        data={
+            "name": first_free(name, names, " "),
+            "identifier": first_free(key, keys),
+            "intake_view": True,
+            "logo_props": {"in_use": "icon", "icon": {"name": "storefront", "color": "#6d7b8a"}},
+        },
+        context={"workspace_id": workspace.id},
+    )
+    serializer.is_valid(raise_exception=True)
+    project = serializer.save()
+    set_up_project(project, user)
+    return project
+
+
+def first_free(value, taken, separator=""):
+    number, candidate = 2, value
+    while candidate in taken:
+        candidate = f"{value}{separator}{number}"
+        number += 1
+    return candidate
+
+
+def share_existing_work(company, project):
+    known = ClientWorkItem.objects.filter(project=project).values("issue_id")
+    ClientWorkItem.objects.bulk_create(
+        [
+            ClientWorkItem(
+                issue_id=issue_id,
+                project=project,
+                workspace_id=project.workspace_id,
+                company=company,
+                created_by_id=company.created_by_id,
+            )
+            for issue_id in Issue.issue_objects.filter(project=project)
+            .exclude(id__in=known)
+            .values_list("id", flat=True)
+        ],
+        batch_size=500,
+        ignore_conflicts=True,
+    )
+
+
 class ClientsBaseView(BaseAPIView):
     def companies(self, slug):
         return ClientCompany.objects.filter(workspace__slug=slug).prefetch_related("company_projects", "contacts__user")
@@ -123,8 +219,19 @@ class ClientsBaseView(BaseAPIView):
             workspace__slug=slug, member=self.request.user, role=ROLE.ADMIN.value, is_active=True
         ).exists()
 
+    def new_requests(self, slug):
+        """How many requests of each client still wait for an answer, in projects the caller works in."""
+        waiting = client_items().filter(
+            workspace__slug=slug,
+            is_request=True,
+            intake_status=IntakeIssueStatus.PENDING,
+            project_id__in=visible_project_ids(self.request.user, slug),
+        )
+        return Counter(waiting.values_list("company_id", flat=True))
+
     def company_response(self, slug, company_id, status_code=status.HTTP_200_OK):
-        return Response(company_data(self.companies(slug).get(pk=company_id), is_admin=True), status=status_code)
+        company = self.companies(slug).get(pk=company_id)
+        return Response(company_data(company, is_admin=True, new_requests=self.new_requests(slug)), status=status_code)
 
     def save_company(self, slug, company, data):
         """Create or update a company and the projects its work lives in."""
@@ -133,6 +240,7 @@ class ClientsBaseView(BaseAPIView):
         with transaction.atomic():
             company.workspace = workspace
             company.name = data.get("name", company.name)
+            company.shares_new_work = data.get("shares_new_work", company.shares_new_work)
             if project_ids is not None:
                 # An admin can only open projects they work in to a client
                 allowed = visible_project_ids(self.request.user, slug)
@@ -164,16 +272,60 @@ class ClientsEndpoint(ClientsBaseView):
     @allow_permission(TEAM, level="WORKSPACE")
     def get(self, request, slug):
         is_admin = self.is_workspace_admin(slug)
-        return Response([company_data(company, is_admin) for company in self.companies(slug)])
+        new_requests = self.new_requests(slug)
+        return Response([company_data(company, is_admin, new_requests) for company in self.companies(slug)])
 
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def post(self, request, slug):
-        serializer = CompanySerializer(data=request.data)
+        """Everything a new client needs in one go: a project, access to it and the invitation."""
+        serializer = NewClientSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        project_id, share_existing = data.get("project_id"), data["share_existing"]
+        if ClientCompany.objects.filter(workspace__slug=slug, name=data["name"]).exists():
+            return bad_request("You already have a client with this name.", field="name")
         try:
-            company = self.save_company(slug, ClientCompany(), serializer.validated_data)
+            email = clean_contact_email(slug, data["email"])
+        except PortalError as e:
+            return Response(e.payload, status=status.HTTP_400_BAD_REQUEST)
+        if project_id:
+            project = Project.objects.filter(
+                id__in=visible_project_ids(request.user, slug) & {project_id}, archived_at__isnull=True
+            ).first()
+            if project is None:
+                return bad_request("Pick a project you work in.", field="project_id")
+        else:
+            project = None
+        # With two clients in a project, the team shares each work item with the right one
+        is_only_client = project is None or not companies_for_project(project.id).exists()
+        if share_existing and not is_only_client:
+            return bad_request("Another client uses this project, so share each work item yourself.")
+
+        try:
+            with transaction.atomic():
+                new_project = None if project else create_client_project(request.user, slug, data["name"])
+                project = project or new_project
+                company = self.save_company(
+                    slug,
+                    ClientCompany(),
+                    {"name": data["name"], "project_ids": [project.id], "shares_new_work": is_only_client},
+                )
+                if share_existing:
+                    share_existing_work(company, project)
+                contact = ClientContact.objects.create(company=company, email=email)
         except IntegrityError:
             return bad_request("You already have a client with this name.", field="name")
+        if new_project:
+            model_activity.delay(
+                model_name="project",
+                model_id=str(new_project.id),
+                requested_data={"name": new_project.name, "identifier": new_project.identifier},
+                current_instance=None,
+                actor_id=request.user.id,
+                slug=slug,
+                origin=base_host(request=request, is_app=True),
+            )
+        client_invitation_email.delay(str(contact.id), str(request.user.id))
         return self.company_response(slug, company.id, status.HTTP_201_CREATED)
 
 
@@ -203,20 +355,11 @@ class ClientContactsEndpoint(ClientsBaseView):
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def post(self, request, slug, company_id):
         company = ClientCompany.objects.get(pk=company_id, workspace__slug=slug)
-        email = str(request.data.get("email") or "").strip().lower()
         name = str(request.data.get("name") or "").strip()[:255]
         try:
-            validate_email(email)
-        except ValidationError:
-            return bad_request("Enter a valid email address.", field="email")
-        if len(email) > 255:
-            return bad_request("Enter a valid email address.", field="email")
-        if WorkspaceMember.objects.filter(workspace__slug=slug, member__email=email, is_active=True).exists():
-            return bad_request(
-                "This person is already in your workspace, so they'd see more than a client should. "
-                "Remove them from Members first.",
-                field="email",
-            )
+            email = clean_contact_email(slug, request.data.get("email"))
+        except PortalError as e:
+            return Response(e.payload, status=status.HTTP_400_BAD_REQUEST)
         try:
             with transaction.atomic():
                 contact = ClientContact.objects.create(company=company, email=email, name=name)
@@ -262,18 +405,102 @@ def team_item_data(item):
     }
 
 
-class ClientItemsEndpoint(BaseAPIView):
-    """What a client sees, for the client's page. Only from projects the caller works in."""
+def team_files_data(asset_ids):
+    assets = {
+        str(asset.id): asset
+        for asset in FileAsset.objects.filter(
+            id__in=asset_ids or [], is_uploaded=True, is_deleted=False
+        ).select_related("workspace")
+    }
+    return [
+        {
+            "id": asset_id,
+            "name": assets[asset_id].attributes.get("name"),
+            "size": assets[asset_id].size,
+            "url": assets[asset_id].asset_url,
+        }
+        for asset_id in asset_ids or []
+        if asset_id in assets
+    ]
 
-    @allow_permission(TEAM, level="WORKSPACE")
-    def get(self, request, slug, company_id):
-        items = client_items().filter(
+
+def team_request_data(item):
+    return {
+        "request_type": item.request_type_name,
+        "requested_by": person_name(item.requested_by),
+        "answers": [
+            {**answer, "value": team_files_data(answer["value"]) if answer["type"] == "file" else answer["value"]}
+            for answer in item.answers
+        ],
+        "is_waiting": is_waiting(item),
+    }
+
+
+class ClientPageBaseView(BaseAPIView):
+    """The client's page only shows work from projects the caller works in."""
+
+    def shared_items(self, slug, company_id):
+        return client_items().filter(
             workspace__slug=slug,
             company_id=company_id,
             is_shared=True,
-            project_id__in=visible_project_ids(request.user, slug),
+            project_id__in=visible_project_ids(self.request.user, slug),
         )
-        return Response([team_item_data(item) for item in items])
+
+
+class ClientItemsEndpoint(ClientPageBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def get(self, request, slug, company_id):
+        """The client's new requests, the work they see, and the latest work they don't see."""
+        company = ClientCompany.objects.get(pk=company_id, workspace__slug=slug)
+        items = list(self.shared_items(slug, company_id))
+        hidden = self.hidden_issues(slug, company)
+        return Response(
+            {
+                "requests": [
+                    {**team_item_data(item), **team_request_data(item), "can_answer": self.can_answer(slug, item)}
+                    for item in items
+                    if item.is_request and is_waiting(item)
+                ],
+                "shared": [team_item_data(item) for item in items if not (item.is_request and is_waiting(item))],
+                "hidden": [
+                    self.hidden_item_data(issue, company)
+                    for issue in hidden.select_related("state", "project").order_by("-created_at")[:MAX_HIDDEN_ITEMS]
+                ],
+                "hidden_count": hidden.count(),
+            }
+        )
+
+    def can_answer(self, slug, item):
+        """Accepting or declining takes an admin, as it does in Intake."""
+        if not hasattr(self, "admin_project_ids"):
+            admin = {"member": self.request.user, "workspace__slug": slug, "role": ROLE.ADMIN.value, "is_active": True}
+            self.is_workspace_admin = WorkspaceMember.objects.filter(**admin).exists()
+            self.admin_project_ids = set(ProjectMember.objects.filter(**admin).values_list("project_id", flat=True))
+        return self.is_workspace_admin or item.project_id in self.admin_project_ids
+
+    def hidden_issues(self, slug, company):
+        # Work in a project with more clients may be about one of the others
+        project_ids = [
+            project_id
+            for project_id in company.company_projects.values_list("project_id", flat=True)
+            if companies_for_project(project_id).count() == 1
+        ]
+        return Issue.issue_objects.filter(
+            project_id__in=visible_project_ids(self.request.user, slug) & set(project_ids)
+        ).exclude(id__in=ClientWorkItem.objects.filter(project_id__in=project_ids, is_shared=True).values("issue_id"))
+
+    @staticmethod
+    def hidden_item_data(issue, company):
+        item = ClientWorkItem(id=issue.id, issue=issue, project=issue.project, company=company)
+        item.intake_status, item.has_open_round, item.created_at = None, False, issue.created_at
+        return team_item_data(item)
+
+
+class ClientFilesEndpoint(ClientPageBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def get(self, request, slug, company_id):
+        return Response(file_rows(self.shared_items(slug, company_id), team_files_data))
 
 
 class ProjectClientItemsEndpoint(BaseAPIView):
@@ -368,20 +595,14 @@ class WorkItemClientEndpoint(BaseAPIView):
         data["is_shared"] = item.is_shared
         data["item"] = {
             **team_item_data(item),
-            "request_type": item.request_type_name,
-            "requested_by": person_name(item.requested_by),
-            "answers": [
-                {**answer, "value": self.files_data(answer["value"]) if answer["type"] == "file" else answer["value"]}
-                for answer in item.answers
-            ],
+            **team_request_data(item),
             "decline_reason": item.decline_reason,
-            "is_waiting": is_waiting(item),
             "rounds": [
                 {
                     "id": str(review.id),
                     "version": review.version,
                     "note": review.note,
-                    "files": self.files_data(review.files),
+                    "files": team_files_data(review.files),
                     "links": review.links,
                     "sent_by": person_name(review.sent_by),
                     "sent_at": review.created_at,
@@ -399,25 +620,6 @@ class WorkItemClientEndpoint(BaseAPIView):
     def subscribe(issue, user):
         """Whoever shares the work or sends a version hears what the client says about it."""
         IssueSubscriber.objects.get_or_create(issue=issue, project_id=issue.project_id, subscriber=user)
-
-    @staticmethod
-    def files_data(asset_ids):
-        assets = {
-            str(asset.id): asset
-            for asset in FileAsset.objects.filter(
-                id__in=asset_ids or [], is_uploaded=True, is_deleted=False
-            ).select_related("workspace")
-        }
-        return [
-            {
-                "id": asset_id,
-                "name": assets[asset_id].attributes.get("name"),
-                "size": assets[asset_id].size,
-                "url": assets[asset_id].asset_url,
-            }
-            for asset_id in asset_ids or []
-            if asset_id in assets
-        ]
 
     @allow_permission(TEAM)
     def get(self, request, slug, project_id, issue_id):
@@ -467,9 +669,6 @@ class WorkItemClientEndpoint(BaseAPIView):
         else:
             ClientWorkItem.objects.filter(pk=item.pk).update(is_shared=True, company=company)
         self.subscribe(issue, request.user)
-        # Only what happens from now on is news to the client
-        item = self.get_item(slug, project_id, issue_id)
-        ClientWorkItem.objects.filter(pk=item.pk).update(last_notified=progress_of(item))
         return self.respond(slug, project_id, issue_id)
 
 

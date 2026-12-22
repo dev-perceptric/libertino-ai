@@ -4,17 +4,16 @@
  * See the LICENSE file for details.
  */
 
-import { useRef, useState } from "react";
-import type { ReactNode } from "react";
+import { useState } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 // plane imports
-import { Badge } from "@makeplane/propel/components/badge";
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@makeplane/propel/components/menu";
+import { Tab, Tabs, TabsList, TabsPanel } from "@makeplane/propel/components/tabs";
 import {
   BuildingOutline,
   DeleteOutline,
@@ -28,82 +27,73 @@ import { ConfirmDialog } from "@plane/blocks/dialog";
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { Header } from "@plane/blocks/layout";
 import { useTranslation } from "@plane/i18n";
-import type { TClientWorkItem } from "@plane/types";
+import { getFileURL } from "@plane/utils";
 // components
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
-import { ListItem } from "@/components/core/list";
 import { PageHead } from "@/components/core/page-title";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
+import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useClients } from "@/hooks/use-clients";
 // services
 import { ClientsService } from "@/services/client-portal";
 // local imports
-import { ClientStatusBadge } from "../common/status-badge";
+import { ClientFilesTable } from "../common/files-table";
 import { PortalListLoader, PortalLoadError } from "../portal/load-states";
 import { ClientModal } from "./client-modal";
 import { ClientPeople } from "./client-people";
+import { ClientWork } from "./client-work";
 import { showErrorToast } from "./helper";
 import { InviteClientModal } from "./invite-modal";
 
 const clientsService = new ClientsService();
 
-function ClientSection(props: { title: string; description: string; control?: ReactNode; children: ReactNode }) {
-  const { title, description, control, children } = props;
+type TClientTab = "requests" | "files" | "people";
 
-  return (
-    <section className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-col gap-0.5">
-          <h2 className="text-h5-medium text-primary">{title}</h2>
-          <p className="text-body-xs-regular text-tertiary">{description}</p>
-        </div>
-        {control}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-function ClientWorkItemRow(props: { workspaceSlug: string; item: TClientWorkItem }) {
-  const { workspaceSlug, item } = props;
-  // refs
-  const rowRef = useRef<HTMLDivElement>(null);
-  // plane hooks
+const ClientFiles = observer(function ClientFiles(props: { workspaceSlug: string; clientId: string }) {
+  const { workspaceSlug, clientId } = props;
+  // store hooks
+  const { currentWorkspace } = useWorkspace();
+  // hooks
+  const {
+    data: files,
+    error,
+    mutate,
+  } = useSWR(`CLIENT_FILES_${clientId}`, () => clientsService.clientFiles(workspaceSlug, clientId));
   const { t } = useTranslation();
 
+  if (!files) return error ? <PortalLoadError onRetry={() => void mutate()} /> : <PortalListLoader />;
+  if (files.length === 0)
+    return (
+      <EmptyStateCompact
+        assetKey="project"
+        title={t("client_portal.files.empty_title")}
+        description={t("client_portal.clients.files_empty_description")}
+        rootClassName="rounded-lg border border-subtle py-8"
+      />
+    );
+
   return (
-    <ListItem
-      parentRef={rowRef}
-      title={item.name}
-      itemLink={`/${workspaceSlug}/browse/${item.key}/`}
-      prependTitleElement={<span className="text-caption-md-regular whitespace-nowrap text-tertiary">{item.key}</span>}
-      className="!min-h-11 !flex-row !gap-3 !px-3 !py-0"
-      actionItemContainerClassName="!w-auto !flex-nowrap"
-      actionableItems={
-        <>
-          {item.is_request && (
-            <span className="hidden sm:flex">
-              <Badge variant="neutral" size="sm" label={t("client_portal.item.request")} />
-            </span>
-          )}
-          <ClientStatusBadge status={item.status} audience="team" />
-        </>
-      }
+    <ClientFilesTable
+      files={files}
+      teamName={currentWorkspace?.name ?? ""}
+      getFileUrl={(url) => getFileURL(url) ?? ""}
+      getItemHref={(file) => `/${workspaceSlug}/browse/${file.item_key}/`}
     />
   );
-}
+});
 
 export const ClientDetail = observer(function ClientDetail(props: { workspaceSlug: string; clientId: string }) {
   const { workspaceSlug, clientId } = props;
   // states
   const [openModal, setOpenModal] = useState<"edit" | "invite" | "delete" | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [tab, setTab] = useState<TClientTab>("requests");
   // router
   const router = useAppRouter();
   // store hooks
@@ -111,23 +101,21 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   const { workspaceUserInfo, allowPermissions } = useUserPermissions();
   // hooks
   const { data: clients, error, mutate } = useClients(workspaceSlug);
+  const { mutate: mutateKey } = useSWRConfig();
   const client = clients?.find((row) => row.id === clientId);
-  const {
-    data: items,
-    error: itemsError,
-    mutate: mutateItems,
-  } = useSWR(client ? `CLIENT_ITEMS_${clientId}` : null, () => clientsService.clientItems(workspaceSlug, clientId));
   const { t } = useTranslation();
   // derived values
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
   const canView = isAdmin || allowPermissions([EUserPermissions.MEMBER], EUserPermissionsLevel.WORKSPACE);
+
+  const projectNames = client?.project_ids.map((id) => getProjectById(id)?.name).filter(Boolean) ?? [];
 
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
 
   const closeModal = () => setOpenModal(null);
   const handleSaved = () => {
     void mutate();
-    void mutateItems();
+    void mutateKey(`CLIENT_ITEMS_${clientId}`);
     closeModal();
   };
 
@@ -196,15 +184,27 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
             <Header.RightItem>
               {client && isAdmin && (
                 <>
-                  <Button
-                    variant="secondary"
-                    size="md"
-                    stretch="auto"
-                    nativeButton={false}
-                    icon={<Icon icon={ShowOutline} />}
-                    label={t("client_portal.preview.open")}
-                    render={<Link href={`/portal/${workspaceSlug}/?preview=${client.id}`} />}
-                  />
+                  <span className="hidden sm:block">
+                    <Button
+                      variant="secondary"
+                      size="md"
+                      stretch="auto"
+                      nativeButton={false}
+                      icon={<Icon icon={ShowOutline} />}
+                      label={t("client_portal.preview.open")}
+                      render={<Link href={`/portal/${workspaceSlug}/?preview=${client.id}`} />}
+                    />
+                  </span>
+                  <span className="sm:hidden">
+                    <IconButton
+                      variant="secondary"
+                      size="md"
+                      nativeButton={false}
+                      aria-label={t("client_portal.preview.open")}
+                      icon={<Icon icon={ShowOutline} />}
+                      render={<Link href={`/portal/${workspaceSlug}/?preview=${client.id}`} />}
+                    />
+                  </span>
                   <Menu>
                     <MenuTrigger
                       render={
@@ -238,101 +238,65 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
         }
       />
       <ContentWrapper>
-        <div className="mx-auto flex w-full max-w-[900px] flex-col gap-10 px-page-x py-8">
+        <div className="mx-auto flex w-full max-w-[900px] flex-col gap-5 px-page-x py-8">
           {client ? (
             <>
-              <ClientSection
-                title={t("client_portal.people.title")}
-                description={t("client_portal.people.description")}
-                control={
-                  isAdmin && (
-                    <Button
-                      variant="primary"
-                      size="md"
-                      stretch="auto"
-                      label={t("client_portal.people.invite")}
-                      onClick={() => setOpenModal("invite")}
-                    />
-                  )
-                }
-              >
-                {client.contacts.length > 0 ? (
-                  <ClientPeople
-                    workspaceSlug={workspaceSlug}
-                    client={client}
-                    isAdmin={isAdmin}
-                    onChange={() => void mutate()}
-                  />
-                ) : (
-                  <EmptyStateCompact
-                    assetKey="members"
-                    title={t("client_portal.people.empty_title")}
-                    description={t("client_portal.people.empty_description")}
-                    rootClassName="rounded-lg border border-subtle py-8"
-                  />
-                )}
-              </ClientSection>
-              <ClientSection
-                title={t("client_portal.clients.projects")}
-                description={t("client_portal.clients.projects_description")}
-                control={
-                  isAdmin && (
-                    <Button
-                      variant="secondary"
-                      size="md"
-                      stretch="auto"
-                      label={t("client_portal.clients.change_projects")}
-                      onClick={() => setOpenModal("edit")}
-                    />
-                  )
-                }
-              >
-                <div className="flex flex-wrap gap-2">
-                  {client.project_ids.length > 0 ? (
-                    client.project_ids.map((id) => (
-                      <Badge
-                        key={id}
-                        variant="neutral"
-                        size="md"
-                        label={
-                          id === client.request_project_id
-                            ? t("client_portal.clients.gets_requests", { project: getProjectById(id)?.name ?? "…" })
-                            : (getProjectById(id)?.name ?? "…")
-                        }
-                      />
-                    ))
-                  ) : (
-                    <span className="text-body-xs-regular text-tertiary">
-                      {t("client_portal.clients.no_projects_description")}
-                    </span>
-                  )}
-                </div>
-              </ClientSection>
-              <ClientSection
-                title={t("client_portal.clients.work")}
-                description={t("client_portal.clients.work_description")}
-              >
-                {items ? (
-                  items.length > 0 ? (
-                    <div className="overflow-hidden rounded-lg border border-subtle [&>div:last-child>div]:border-b-0">
-                      {items.map((item) => (
-                        <ClientWorkItemRow key={item.id} workspaceSlug={workspaceSlug} item={item} />
-                      ))}
+              <div className="flex flex-col gap-1">
+                <h2 className="text-h4-semibold break-words text-primary">{client.name}</h2>
+                <p className="text-body-xs-regular text-tertiary">
+                  {projectNames.length > 0
+                    ? `${t("client_portal.clients.projects")}: ${projectNames.join(", ")}`
+                    : t("client_portal.clients.no_projects_description")}
+                </p>
+              </div>
+              <Tabs variant="underline" value={tab} onValueChange={(value) => setTab(value as TClientTab)}>
+                <TabsList aria-label={client.name}>
+                  <Tab value="requests" label={t("client_portal.requests.title")} />
+                  <Tab value="files" label={t("client_portal.files.title")} />
+                  <Tab value="people" label={t("client_portal.people.title")} />
+                </TabsList>
+                <TabsPanel value="requests">
+                  <div className="pt-5">
+                    <ClientWork workspaceSlug={workspaceSlug} client={client} />
+                  </div>
+                </TabsPanel>
+                <TabsPanel value="files">
+                  <div className="pt-5">
+                    <ClientFiles workspaceSlug={workspaceSlug} clientId={clientId} />
+                  </div>
+                </TabsPanel>
+                <TabsPanel value="people">
+                  <div className="flex flex-col gap-4 pt-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <p className="text-body-xs-regular text-tertiary">{t("client_portal.people.description")}</p>
+                      {isAdmin && (
+                        <Button
+                          variant="primary"
+                          size="md"
+                          stretch="auto"
+                          label={t("client_portal.people.invite")}
+                          onClick={() => setOpenModal("invite")}
+                        />
+                      )}
                     </div>
-                  ) : (
-                    <EmptyStateCompact
-                      assetKey="work-item"
-                      title={t("client_portal.clients.work_empty_title")}
-                      description={t("client_portal.clients.work_empty_description")}
-                      rootClassName="rounded-lg border border-subtle py-8"
-                    />
-                  )
-                ) : itemsError ? (
-                  <PortalLoadError onRetry={() => void mutateItems()} />
-                ) : (
-                  <PortalListLoader />
-                )}
-              </ClientSection>
+                    {client.contacts.length > 0 ? (
+                      <ClientPeople
+                        workspaceSlug={workspaceSlug}
+                        client={client}
+                        isAdmin={isAdmin}
+                        onChange={() => void mutate()}
+                      />
+                    ) : (
+                      <EmptyStateCompact
+                        assetKey="members"
+                        title={t("client_portal.people.empty_title")}
+                        description={t("client_portal.people.empty_description")}
+                        rootClassName="rounded-lg border border-subtle py-8"
+                      />
+                    )}
+                  </div>
+                </TabsPanel>
+              </Tabs>
             </>
           ) : clients ? (
             <EmptyStateCompact

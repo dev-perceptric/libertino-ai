@@ -69,3 +69,25 @@ their own. Links open the exact page after a code sign-in.
 ## Left to the builder
 
 Copy, component layout, and the order of screens inside a stage.
+
+## The simpler version
+
+The first version felt complicated: three setup steps before a client could do anything, and a share switch on every work
+item. The owner approved a clickable demo of this version and asked for it on a branch.
+
+- **One form.** Company name, email, project. By default Libertino makes a project for the client, opens it to them and
+  sends the invitation. An existing project works too, with a choice between new work items only and all of them.
+- **Work is shared by default.** What the team adds to a client's project shows up in the portal, and each work item can
+  be hidden. `ClientCompany.shares_new_work` holds the choice, and `share_new_work()` runs from `Issue.save`. Clients from
+  before this version keep sharing by hand until someone turns the switch on.
+- **Never by default when it could reach the wrong client.** With two clients in a project nothing is shared by itself,
+  and the client page doesn't list that project's hidden work.
+- A sub-item follows its parent, so hiding a work item also hides what the team adds under it later.
+- Work in Intake joins once it's accepted. Drafts never do.
+- **A general request form** (title, details, date, files) is there until the agency adds its own request types.
+- **One client page** with Requests, Files and People. New requests are accepted or declined right there, and a count
+  shows next to "Clients" in the sidebar. The create form says when a client will see the new work item.
+- Progress emails only go out for what the client asked for. Reviews and replies always send one.
+
+Approaches: sharing whole projects instead of work items would drop the per-item table, but one private item would then
+need its own project. Keeping the item table and filling it by default gives the same ease and keeps the hide button.

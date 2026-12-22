@@ -64,7 +64,7 @@ export function PortalNewRequest() {
             <>
               <div className="flex flex-col gap-1">
                 <h1 className="text-h4-semibold text-primary">
-                  {requestType ? requestType.name : t("client_portal.request.pick_type")}
+                  {requestType?.name || t("client_portal.request.pick_type")}
                 </h1>
                 <p className="text-body-sm-regular whitespace-pre-wrap text-tertiary">
                   {requestType

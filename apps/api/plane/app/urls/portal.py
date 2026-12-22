@@ -19,6 +19,7 @@ from plane.app.views.portal.team import (
     ClientContactEndpoint,
     ClientContactsEndpoint,
     ClientEndpoint,
+    ClientFilesEndpoint,
     ClientItemsEndpoint,
     ClientsEndpoint,
     PortalSettingsEndpoint,
@@ -51,6 +52,7 @@ urlpatterns = [
     path("workspaces/<str:slug>/clients/", ClientsEndpoint.as_view(), name="clients"),
     path("workspaces/<str:slug>/clients/<uuid:company_id>/", ClientEndpoint.as_view(), name="client"),
     path("workspaces/<str:slug>/clients/<uuid:company_id>/items/", ClientItemsEndpoint.as_view(), name="client-items"),
+    path("workspaces/<str:slug>/clients/<uuid:company_id>/files/", ClientFilesEndpoint.as_view(), name="client-files"),
     path(
         "workspaces/<str:slug>/clients/<uuid:company_id>/contacts/",
         ClientContactsEndpoint.as_view(),

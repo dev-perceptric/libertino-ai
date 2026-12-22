@@ -21,6 +21,7 @@ import {
 } from "@makeplane/propel/components/dialog";
 import { InputField } from "@makeplane/propel/components/input-field";
 import { SelectField } from "@makeplane/propel/components/select-field";
+import { SwitchField } from "@makeplane/propel/components/switch-field";
 import { useTranslation } from "@plane/i18n";
 import type { TClientCompany } from "@plane/types";
 // components
@@ -36,8 +37,7 @@ const clientsService = new ClientsService();
 
 type Props = {
   workspaceSlug: string;
-  /** Set when changing an existing client. */
-  client?: TClientCompany;
+  client: TClientCompany;
   onClose: () => void;
   onSaved: (client: TClientCompany) => void;
 };
@@ -45,9 +45,10 @@ type Props = {
 const ClientForm = observer(function ClientForm(props: Props) {
   const { workspaceSlug, client, onClose, onSaved } = props;
   // states
-  const [name, setName] = useState(client?.name ?? "");
-  const [projectIds, setProjectIds] = useState<string[]>(client?.project_ids ?? []);
-  const [requestProjectId, setRequestProjectId] = useState<string | null>(client?.request_project_id ?? null);
+  const [name, setName] = useState(client.name);
+  const [projectIds, setProjectIds] = useState<string[]>(client.project_ids);
+  const [requestProjectId, setRequestProjectId] = useState<string | null>(client.request_project_id);
+  const [sharesNewWork, setSharesNewWork] = useState(client.shares_new_work);
   const [nameError, setNameError] = useState<string | undefined>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   // store hooks
@@ -65,12 +66,14 @@ const ClientForm = observer(function ClientForm(props: Props) {
       return;
     }
     setIsSubmitting(true);
-    const data = { name: name.trim(), project_ids: projectIds, request_project_id: requestProject };
     try {
       onSaved(
-        client
-          ? await clientsService.updateClient(workspaceSlug, client.id, data)
-          : await clientsService.createClient(workspaceSlug, data)
+        await clientsService.updateClient(workspaceSlug, client.id, {
+          name: name.trim(),
+          project_ids: projectIds,
+          request_project_id: requestProject,
+          shares_new_work: sharesNewWork,
+        })
       );
     } catch (error) {
       if ((error as { field?: string } | undefined)?.field === "name")
@@ -85,7 +88,7 @@ const ClientForm = observer(function ClientForm(props: Props) {
       <DialogMain>
         <DialogHeader>
           <DialogHeading>
-            <DialogTitle>{client ? t("client_portal.clients.edit") : t("client_portal.clients.add")}</DialogTitle>
+            <DialogTitle>{t("client_portal.clients.edit")}</DialogTitle>
           </DialogHeading>
         </DialogHeader>
         <DialogBody tabIndex={0}>
@@ -129,6 +132,15 @@ const ClientForm = observer(function ClientForm(props: Props) {
                 onValueChange={setRequestProjectId}
               />
             )}
+            <SwitchField
+              size="lg"
+              switchSize="sm"
+              name="shares_new_work"
+              label={t("client_portal.clients.auto_share")}
+              description={t("client_portal.clients.auto_share_description")}
+              checked={sharesNewWork}
+              onCheckedChange={setSharesNewWork}
+            />
           </div>
         </DialogBody>
       </DialogMain>
@@ -145,7 +157,7 @@ const ClientForm = observer(function ClientForm(props: Props) {
           variant="primary"
           size="md"
           stretch="auto"
-          label={client ? t("client_portal.common.save") : t("client_portal.clients.add")}
+          label={t("client_portal.common.save")}
           loading={isSubmitting}
         />
       </DialogActions>

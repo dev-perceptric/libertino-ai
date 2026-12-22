@@ -56,12 +56,15 @@ from plane.db.models import (
 from plane.db.models.intake import SourceType
 from plane.settings.storage import S3Storage
 from plane.utils.client_portal import (
+    GENERAL_QUESTIONS,
+    GENERAL_REQUEST_ID,
     REVIEW_COMMENT_SOURCE,
     PortalError,
     active_contacts,
     can_open_file,
     clean_answers,
     comment_data,
+    file_rows,
     files_data,
     is_waiting,
     item_data,
@@ -194,6 +197,17 @@ def request_types_for(company):
     return types.filter(project_id__in=project_ids)
 
 
+def request_forms_for(company):
+    """The forms a company can fill in: the agency's own, or a general one until it has made any."""
+    forms = list(request_types_for(company))
+    if forms:
+        return forms
+    has_project = company.company_projects.filter(
+        project_id=company.request_project_id, project__archived_at__isnull=True
+    ).exists()
+    return [RequestType(id=GENERAL_REQUEST_ID, questions=GENERAL_QUESTIONS)] if has_project else []
+
+
 class PortalListEndpoint(BaseAPIView):
     """The portals the signed-in person can open."""
 
@@ -276,7 +290,7 @@ class PortalEndpoint(PortalBaseView):
                                 "description": request_type.description,
                                 "questions": request_type.questions,
                             }
-                            for request_type in request_types_for(company)
+                            for request_type in request_forms_for(company)
                         ],
                     }
                     for company in self.companies
@@ -296,7 +310,8 @@ class PortalItemsEndpoint(PortalBaseView):
             company = self.companies[0]
         if company is None:
             return Response({"error": "Pick the company this is for."}, status=status.HTTP_400_BAD_REQUEST)
-        request_type = request_types_for(company).filter(pk=request.data.get("request_type_id")).first()
+        wanted = str(request.data.get("request_type_id"))
+        request_type = next((form for form in request_forms_for(company) if str(form.id) == wanted), None)
         if request_type is None:
             return Response({"error": "Pick what you need."}, status=status.HTTP_400_BAD_REQUEST)
         name = str(request.data.get("name") or "").strip()
@@ -497,28 +512,7 @@ class PortalReviewEndpoint(PortalBaseView):
 
 class PortalFilesEndpoint(PortalBaseView):
     def get(self, request, slug):
-        """Every file and link the client was sent or added, newest work first."""
-        rows = []
-        for item in self.items.order_by("-created_at"):
-            source = {"item_id": str(item.id), "item_name": item.issue.name, "company_name": item.company.name}
-            for review in reversed(item.rounds.all()):
-                common = {
-                    **source,
-                    "from_team": True,
-                    "version": review.version,
-                    "approved": review.decision == ReviewDecision.APPROVED,
-                    "added_at": review.created_at,
-                }
-                rows += [{**common, **file} for file in files_data(review.files, slug)]
-                rows += [
-                    {**common, "id": link["url"], "name": link["title"], "size": None, "url": link["url"]}
-                    for link in review.links
-                ]
-            rows += [
-                {**source, "from_team": False, "version": None, "approved": False, "added_at": item.created_at, **file}
-                for file in files_data(item.client_files, slug)
-            ]
-        return Response(rows)
+        return Response(file_rows(self.items, lambda ids: files_data(ids, slug)))
 
     def post(self, request, slug):
         """Start an upload. With ``item_id`` the file goes to that work item, else to a request being written."""
