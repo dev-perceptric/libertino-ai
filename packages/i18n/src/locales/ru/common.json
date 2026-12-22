@@ -906,5 +906,18 @@
     "properties": {
       "subscriber": "Подписчик"
     }
+  },
+  "wizard": {
+    "continue": "Продолжить",
+    "skip": "Пропустить",
+    "done": "Готово",
+    "or_press": "или нажмите {keys}",
+    "step": "Шаг {current, number} из {total, number}",
+    "previous": "Предыдущий вопрос",
+    "next": "Следующий вопрос",
+    "leave_title": "Выйти, не закончив?",
+    "leave_description": "Ваши ответы не сохранятся.",
+    "leave": "Выйти",
+    "stay": "Остаться"
   }
 }

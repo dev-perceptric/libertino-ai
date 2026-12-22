@@ -27,7 +27,7 @@ import { ClientsService } from "@/services/client-portal";
 import { ReviewVersionAnswer, ReviewVersionContent } from "../common/review-version";
 import { ClientStatusBadge } from "../common/status-badge";
 import { showErrorToast } from "./helper";
-import { SendReviewModal } from "./send-review-modal";
+import { SendReviewWizard } from "./send-review-wizard";
 
 const clientsService = new ClientsService();
 
@@ -44,7 +44,7 @@ type Props = {
 export const WorkItemClientSection = observer(function WorkItemClientSection(props: Props) {
   const { workspaceSlug, projectId, issueId, disabled } = props;
   // states
-  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [isReviewWizardOpen, setIsReviewWizardOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [pickedCompanyId, setPickedCompanyId] = useState<string | undefined>();
   // hooks
@@ -169,7 +169,7 @@ export const WorkItemClientSection = observer(function WorkItemClientSection(pro
                     size="md"
                     stretch="auto"
                     label={t("client_portal.review.send")}
-                    onClick={() => setIsReviewModalOpen(true)}
+                    onClick={() => setIsReviewWizardOpen(true)}
                   />
                 </div>
               )
@@ -181,18 +181,15 @@ export const WorkItemClientSection = observer(function WorkItemClientSection(pro
         )}
       </IssueDetailSidebarGroup>
       {item && (
-        <SendReviewModal
+        <SendReviewWizard
           workspaceSlug={workspaceSlug}
           projectId={projectId}
           issueId={issueId}
           companyName={item.company_name}
           version={(rounds.at(-1)?.version ?? 0) + 1}
-          isOpen={isReviewModalOpen}
-          onClose={() => setIsReviewModalOpen(false)}
-          onSent={(updated) => {
-            update(updated);
-            setIsReviewModalOpen(false);
-          }}
+          isOpen={isReviewWizardOpen}
+          onClose={() => setIsReviewWizardOpen(false)}
+          onSent={update}
         />
       )}
     </>

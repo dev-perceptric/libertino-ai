@@ -906,5 +906,18 @@
     "properties": {
       "subscriber": "Підписник"
     }
+  },
+  "wizard": {
+    "continue": "Продовжити",
+    "skip": "Пропустити",
+    "done": "Готово",
+    "or_press": "або натисніть {keys}",
+    "step": "Крок {current, number} з {total, number}",
+    "previous": "Попереднє запитання",
+    "next": "Наступне запитання",
+    "leave_title": "Вийти, не завершивши?",
+    "leave_description": "Ваші відповіді не збережуться.",
+    "leave": "Вийти",
+    "stay": "Залишитися"
   }
 }

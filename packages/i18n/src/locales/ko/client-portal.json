@@ -44,7 +44,6 @@
       "pick_type_description": "가장 가까운 항목을 선택하면 그에 맞는 질문이 표시됩니다.",
       "general_details": "조금 더 자세히 알려 주세요",
       "general_date": "언제까지 필요하신가요?",
-      "form_description": "자세히 알려 주실수록 팀이 더 빨리 시작할 수 있습니다.",
       "company": "회사",
       "title_label": "제목",
       "title_description": "어떤 요청인지 짧게 적어 주세요.",
@@ -60,7 +59,11 @@
       "saved": "변경 사항을 저장했습니다",
       "unavailable_title": "아직 여기에서 요청을 보낼 수 없습니다",
       "unavailable_description": "{portal}에서 아직 요청 양식을 준비하지 않았습니다. 지금은 직접 연락해 주세요.",
-      "preview_description": "고객사에 보이는 포털 화면입니다. 요청은 고객사만 보낼 수 있습니다."
+      "preview_description": "고객사에 보이는 포털 화면입니다. 요청은 고객사만 보낼 수 있습니다.",
+      "company_question": "어느 회사의 요청인가요?",
+      "title_question": "요청의 이름을 무엇으로 할까요?",
+      "open": "요청 보기",
+      "files_question": "추가할 파일이 있나요?"
     },
     "item": {
       "details": "세부 정보",
@@ -101,7 +104,6 @@
       "send_title": "{company}에 버전 {version, number} 보내기",
       "send_description": "고객사가 이메일을 받고 이 버전을 승인하거나 수정을 요청할 수 있습니다. 승인하면 작업 항목이 완료됩니다.",
       "note": "메모",
-      "note_placeholder": "고객사가 살펴볼 내용을 알려 주세요",
       "files": "파일",
       "links": "링크",
       "link_url": "링크 주소",
@@ -112,7 +114,12 @@
       "sent_toast": "버전 {version, number} 전송 완료",
       "sent_toast_message": "{company}에 이메일로 알렸습니다. 답변이 오면 바로 알려 드립니다.",
       "waiting": "{name}님이 보냄({time}). 고객사가 아직 답변하지 않았습니다.",
-      "take_back": "회수"
+      "take_back": "회수",
+      "note_question": "{company}에서 무엇을 살펴봐야 하나요?",
+      "files_question": "어떤 파일을 보여 줄까요?",
+      "links_question": "추가할 링크가 있나요?",
+      "links_question_description": "예를 들면 미리보기 페이지나 디자인 파일입니다.",
+      "empty": "고객사가 살펴볼 수 있도록 메모, 파일 또는 링크를 추가해 주세요."
     },
     "comments": {
       "title": "댓글",
@@ -215,7 +222,13 @@
       "delete_description": "고객사 담당자는 즉시 포털에 접근할 수 없게 됩니다. 작업 항목은 프로젝트에 그대로 남습니다.",
       "not_deleted": "고객사를 삭제하지 못했습니다",
       "not_found_title": "고객사를 찾을 수 없습니다",
-      "not_found_description": "팀의 누군가가 삭제했을 수 있습니다."
+      "not_found_description": "팀의 누군가가 삭제했을 수 있습니다.",
+      "name_question": "고객사의 회사 이름은 무엇인가요?",
+      "name_question_description": "고객사의 포털에도 이 이름이 표시됩니다.",
+      "project_question": "{company} 작업은 어디에서 진행하나요?",
+      "project_question_description": "나중에 프로젝트를 더 추가할 수 있습니다.",
+      "open_page": "고객사 페이지 열기",
+      "invite_another": "다른 고객사 초대"
     },
     "people": {
       "title": "담당자",
@@ -243,7 +256,9 @@
       "remove_description": "즉시 포털에 접근할 수 없게 됩니다. 요청과 댓글은 그대로 남습니다.",
       "not_removed": "담당자를 제거하지 못했습니다",
       "empty_title": "아직 접근할 수 있는 사람이 없습니다",
-      "empty_description": "첫 담당자를 초대하면 바로 요청을 보낼 수 있습니다."
+      "empty_description": "첫 담당자를 초대하면 바로 요청을 보낼 수 있습니다.",
+      "email_question": "누구에게 초대를 보낼까요?",
+      "name_question": "이분의 이름은 무엇인가요?"
     },
     "settings": {
       "title": "고객 포털",

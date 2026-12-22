@@ -906,5 +906,18 @@
     "properties": {
       "subscriber": "Người đăng ký"
     }
+  },
+  "wizard": {
+    "continue": "Tiếp tục",
+    "skip": "Bỏ qua",
+    "done": "Xong",
+    "or_press": "hoặc nhấn {keys}",
+    "step": "Bước {current, number} trên {total, number}",
+    "previous": "Câu hỏi trước",
+    "next": "Câu hỏi tiếp theo",
+    "leave_title": "Thoát trước khi hoàn tất?",
+    "leave_description": "Câu trả lời của bạn sẽ không được lưu.",
+    "leave": "Thoát",
+    "stay": "Ở lại"
   }
 }

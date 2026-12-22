@@ -906,5 +906,18 @@
     "properties": {
       "subscriber": "구독자"
     }
+  },
+  "wizard": {
+    "continue": "계속",
+    "skip": "건너뛰기",
+    "done": "완료",
+    "or_press": "또는 {keys} 누르기",
+    "step": "{total, number}단계 중 {current, number}단계",
+    "previous": "이전 질문",
+    "next": "다음 질문",
+    "leave_title": "끝내기 전에 나가시겠습니까?",
+    "leave_description": "입력한 답변이 저장되지 않습니다.",
+    "leave": "나가기",
+    "stay": "계속 작성"
   }
 }

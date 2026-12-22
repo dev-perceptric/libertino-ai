@@ -906,5 +906,18 @@
     "properties": {
       "subscriber": "Subscriber"
     }
+  },
+  "wizard": {
+    "continue": "Continue",
+    "skip": "Skip",
+    "done": "Done",
+    "or_press": "or press {keys}",
+    "step": "Step {current, number} of {total, number}",
+    "previous": "Previous question",
+    "next": "Next question",
+    "leave_title": "Leave before you're done?",
+    "leave_description": "Your answers won't be saved.",
+    "leave": "Leave",
+    "stay": "Keep going"
   }
 }

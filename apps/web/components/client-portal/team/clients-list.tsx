@@ -31,18 +31,15 @@ import { WorkspaceLogo } from "@/components/workspace/logo";
 import { useProject } from "@/hooks/store/use-project";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
-import { useAppRouter } from "@/hooks/use-app-router";
 import { useClients } from "@/hooks/use-clients";
 // local imports
 import { PortalListLoader, PortalLoadError } from "../portal/load-states";
-import { NewClientModal } from "./new-client-modal";
+import { NewClientWizard } from "./new-client-wizard";
 
 export const ClientsList = observer(function ClientsList(props: { workspaceSlug: string }) {
   const { workspaceSlug } = props;
   // states
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  // router
-  const router = useAppRouter();
+  const [isWizardOpen, setIsWizardOpen] = useState(false);
   // store hooks
   const { currentWorkspace } = useWorkspace();
   const { getProjectById } = useProject();
@@ -118,16 +115,12 @@ export const ClientsList = observer(function ClientsList(props: { workspaceSlug:
       <PageHead
         title={currentWorkspace?.name ? `${currentWorkspace.name} - ${t("client_portal.clients.title")}` : undefined}
       />
-      <NewClientModal
+      <NewClientWizard
         workspaceSlug={workspaceSlug}
         clients={clients ?? []}
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSaved={(client) => {
-          void mutate();
-          setIsModalOpen(false);
-          router.push(`/${workspaceSlug}/clients/${client.id}/`);
-        }}
+        isOpen={isWizardOpen}
+        onClose={() => setIsWizardOpen(false)}
+        onSaved={() => void mutate()}
       />
       <AppHeader
         header={
@@ -152,7 +145,7 @@ export const ClientsList = observer(function ClientsList(props: { workspaceSlug:
                   size="md"
                   stretch="auto"
                   label={t("client_portal.clients.invite")}
-                  onClick={() => setIsModalOpen(true)}
+                  onClick={() => setIsWizardOpen(true)}
                 />
               )}
             </Header.RightItem>
@@ -172,7 +165,7 @@ export const ClientsList = observer(function ClientsList(props: { workspaceSlug:
                     {
                       label: t("client_portal.clients.invite"),
                       variant: "primary",
-                      onClick: () => setIsModalOpen(true),
+                      onClick: () => setIsWizardOpen(true),
                     },
                   ]
                 : undefined

@@ -906,5 +906,18 @@
     "properties": {
       "subscriber": "訂閱者"
     }
+  },
+  "wizard": {
+    "continue": "繼續",
+    "skip": "略過",
+    "done": "完成",
+    "or_press": "或按 {keys}",
+    "step": "第 {current, number} 步，共 {total, number} 步",
+    "previous": "上一個問題",
+    "next": "下一個問題",
+    "leave_title": "尚未完成，確定要離開嗎？",
+    "leave_description": "您的回答不會儲存。",
+    "leave": "離開",
+    "stay": "繼續填寫"
   }
 }

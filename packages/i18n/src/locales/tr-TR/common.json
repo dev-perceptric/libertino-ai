@@ -906,5 +906,18 @@
     "properties": {
       "subscriber": "Abone"
     }
+  },
+  "wizard": {
+    "continue": "Devam et",
+    "skip": "Atla",
+    "done": "Bitti",
+    "or_press": "veya {keys} tuşuna basın",
+    "step": "Adım {current, number} / {total, number}",
+    "previous": "Önceki soru",
+    "next": "Sonraki soru",
+    "leave_title": "Bitirmeden çıkılsın mı?",
+    "leave_description": "Yanıtlarınız kaydedilmeyecek.",
+    "leave": "Çık",
+    "stay": "Burada kal"
   }
 }

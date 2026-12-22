@@ -44,7 +44,6 @@
       "pick_type_description": "Pick the closest match, so the right questions come next.",
       "general_details": "Tell us a bit more",
       "general_date": "When do you need it?",
-      "form_description": "The more you share now, the sooner the team can start.",
       "company": "Company",
       "title_label": "Title",
       "title_description": "A few words that say what this is about.",
@@ -60,7 +59,11 @@
       "saved": "Your changes are saved",
       "unavailable_title": "You can't send a request here yet",
       "unavailable_description": "{portal} hasn't set up any request forms for you. Please get in touch with them directly for now.",
-      "preview_description": "You're looking at the portal as your client. Only they can send requests."
+      "preview_description": "You're looking at the portal as your client. Only they can send requests.",
+      "company_question": "Which company is this for?",
+      "title_question": "What would you like to call your request?",
+      "open": "See your request",
+      "files_question": "Any files to add?"
     },
     "item": {
       "details": "Details",
@@ -101,7 +104,6 @@
       "send_title": "Send version {version, number} to {company}",
       "send_description": "Your client gets an email and can approve this version or ask for changes. Approving it finishes the work item.",
       "note": "Note",
-      "note_placeholder": "Tell your client what to look at",
       "files": "Files",
       "links": "Links",
       "link_url": "Link address",
@@ -112,7 +114,12 @@
       "sent_toast": "Version {version, number} sent",
       "sent_toast_message": "{company} got an email about it. You'll hear as soon as they answer.",
       "waiting": "Sent by {name} {time}. Your client hasn't answered yet.",
-      "take_back": "Take back"
+      "take_back": "Take back",
+      "note_question": "What should {company} look at?",
+      "files_question": "Which files should they see?",
+      "links_question": "Any links to add?",
+      "links_question_description": "For example, a preview page or a design file.",
+      "empty": "Please add a note, a file or a link, so your client has something to look at."
     },
     "comments": {
       "title": "Comments",
@@ -215,7 +222,13 @@
       "delete_description": "Their people lose access to the portal right away. The work items stay in your projects.",
       "not_deleted": "The client wasn't deleted",
       "not_found_title": "We couldn't find this client",
-      "not_found_description": "It may have been deleted by someone on your team."
+      "not_found_description": "It may have been deleted by someone on your team.",
+      "name_question": "What's your client's company name?",
+      "name_question_description": "They'll see this name in their portal too.",
+      "project_question": "Where will you do the work for {company}?",
+      "project_question_description": "You can add more projects later.",
+      "open_page": "Open client page",
+      "invite_another": "Invite another client"
     },
     "people": {
       "title": "People",
@@ -243,7 +256,9 @@
       "remove_description": "They lose access to the portal right away. Their requests and comments stay.",
       "not_removed": "This person wasn't removed",
       "empty_title": "Nobody has access yet",
-      "empty_description": "Invite the first person, and they can start sending requests."
+      "empty_description": "Invite the first person, and they can start sending requests.",
+      "email_question": "Who should get the invitation?",
+      "name_question": "What's their name?"
     },
     "settings": {
       "title": "Client portal",

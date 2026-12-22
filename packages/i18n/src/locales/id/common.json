@@ -906,5 +906,18 @@
     "properties": {
       "subscriber": "Pelanggan"
     }
+  },
+  "wizard": {
+    "continue": "Lanjutkan",
+    "skip": "Lewati",
+    "done": "Selesai",
+    "or_press": "atau tekan {keys}",
+    "step": "Langkah {current, number} dari {total, number}",
+    "previous": "Pertanyaan sebelumnya",
+    "next": "Pertanyaan berikutnya",
+    "leave_title": "Keluar sebelum selesai?",
+    "leave_description": "Jawaban Anda tidak akan disimpan.",
+    "leave": "Keluar",
+    "stay": "Tetap di sini"
   }
 }

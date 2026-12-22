@@ -44,7 +44,6 @@
       "pick_type_description": "请选择最接近的一项，以便接下来显示合适的问题。",
       "general_details": "请再多说一点",
       "general_date": "您什么时候需要？",
-      "form_description": "您现在提供的信息越详细，团队就能越快开始。",
       "company": "公司",
       "title_label": "标题",
       "title_description": "用几个字说明这项请求的内容。",
@@ -60,7 +59,11 @@
       "saved": "您的更改已保存",
       "unavailable_title": "您暂时无法在这里提交请求",
       "unavailable_description": "{portal} 还没有为您设置请求表单。请先直接与对方联系。",
-      "preview_description": "您正在以客户的视角查看门户。只有客户才能提交请求。"
+      "preview_description": "您正在以客户的视角查看门户。只有客户才能提交请求。",
+      "company_question": "这是哪家公司的请求？",
+      "title_question": "您想如何命名此请求？",
+      "open": "查看您的请求",
+      "files_question": "需要添加文件吗？"
     },
     "item": {
       "details": "详情",
@@ -101,7 +104,6 @@
       "send_title": "将版本 {version, number} 发送给 {company}",
       "send_description": "您的客户会收到邮件，并可以批准此版本或要求修改。客户批准后，工作项即完成。",
       "note": "备注",
-      "note_placeholder": "告诉客户需要看哪些内容",
       "files": "文件",
       "links": "链接",
       "link_url": "链接地址",
@@ -112,7 +114,12 @@
       "sent_toast": "版本 {version, number} 已发送",
       "sent_toast_message": "{company} 已收到邮件通知。对方一有回复，您就会收到消息。",
       "waiting": "由 {name} 发送（{time}）。客户尚未回复。",
-      "take_back": "撤回"
+      "take_back": "撤回",
+      "note_question": "希望 {company} 查看哪些内容？",
+      "files_question": "客户应该看到哪些文件？",
+      "links_question": "需要添加链接吗？",
+      "links_question_description": "例如预览页面或设计文件。",
+      "empty": "请添加备注、文件或链接，以便客户有内容可看。"
     },
     "comments": {
       "title": "评论",
@@ -215,7 +222,13 @@
       "delete_description": "该客户的联系人会立即失去门户的访问权限。工作项会保留在您的项目中。",
       "not_deleted": "客户未能删除",
       "not_found_title": "找不到此客户",
-      "not_found_description": "它可能已被您团队中的某位成员删除。"
+      "not_found_description": "它可能已被您团队中的某位成员删除。",
+      "name_question": "您客户的公司名称是什么？",
+      "name_question_description": "客户在其门户中也会看到此名称。",
+      "project_question": "您将在哪里处理 {company} 的工作？",
+      "project_question_description": "您可以稍后添加更多项目。",
+      "open_page": "打开客户页面",
+      "invite_another": "邀请其他客户"
     },
     "people": {
       "title": "联系人",
@@ -243,7 +256,9 @@
       "remove_description": "对方会立即失去门户的访问权限。其请求和评论会保留。",
       "not_removed": "未能移除此联系人",
       "empty_title": "还没有人拥有访问权限",
-      "empty_description": "邀请第一位联系人后，对方就可以开始提交请求。"
+      "empty_description": "邀请第一位联系人后，对方就可以开始提交请求。",
+      "email_question": "邀请发给谁？",
+      "name_question": "对方的姓名是什么？"
     },
     "settings": {
       "title": "客户门户",

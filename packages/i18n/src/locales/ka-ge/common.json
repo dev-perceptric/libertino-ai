@@ -906,5 +906,18 @@
     "properties": {
       "subscriber": "გამომწერი"
     }
+  },
+  "wizard": {
+    "continue": "გაგრძელება",
+    "skip": "გამოტოვება",
+    "done": "მზადაა",
+    "or_press": "ან დააჭირეთ {keys}",
+    "step": "ნაბიჯი {current, number} / {total, number}",
+    "previous": "წინა კითხვა",
+    "next": "შემდეგი კითხვა",
+    "leave_title": "გსურთ დასრულებამდე გასვლა?",
+    "leave_description": "თქვენი პასუხები არ შეინახება.",
+    "leave": "გასვლა",
+    "stay": "დარჩენა"
   }
 }

@@ -44,7 +44,6 @@
       "pick_type_description": "Hãy chọn mục gần đúng nhất để thấy những câu hỏi phù hợp ở bước tiếp theo.",
       "general_details": "Hãy cho chúng tôi biết thêm một chút",
       "general_date": "Khi nào bạn cần?",
-      "form_description": "Bạn chia sẻ càng nhiều thông tin, đội ngũ càng sớm bắt đầu được.",
       "company": "Công ty",
       "title_label": "Tiêu đề",
       "title_description": "Vài từ cho biết yêu cầu này về việc gì.",
@@ -60,7 +59,11 @@
       "saved": "Đã lưu các thay đổi của bạn",
       "unavailable_title": "Bạn chưa thể gửi yêu cầu tại đây",
       "unavailable_description": "{portal} chưa thiết lập biểu mẫu yêu cầu nào cho bạn. Tạm thời, vui lòng liên hệ trực tiếp với họ.",
-      "preview_description": "Bạn đang xem cổng dưới góc nhìn của khách hàng. Chỉ khách hàng mới gửi được yêu cầu."
+      "preview_description": "Bạn đang xem cổng dưới góc nhìn của khách hàng. Chỉ khách hàng mới gửi được yêu cầu.",
+      "company_question": "Yêu cầu này dành cho công ty nào?",
+      "title_question": "Bạn muốn đặt tên yêu cầu là gì?",
+      "open": "Xem yêu cầu của bạn",
+      "files_question": "Bạn có muốn thêm tệp không?"
     },
     "item": {
       "details": "Chi tiết",
@@ -101,7 +104,6 @@
       "send_title": "Gửi phiên bản {version, number} cho {company}",
       "send_description": "Khách hàng sẽ nhận được email và có thể phê duyệt phiên bản này hoặc yêu cầu chỉnh sửa. Khi được phê duyệt, mục công việc sẽ hoàn tất.",
       "note": "Ghi chú",
-      "note_placeholder": "Cho khách hàng biết cần xem những gì",
       "files": "Tệp",
       "links": "Liên kết",
       "link_url": "Địa chỉ liên kết",
@@ -112,7 +114,12 @@
       "sent_toast": "Đã gửi phiên bản {version, number}",
       "sent_toast_message": "{company} đã nhận được email thông báo. Bạn sẽ được báo ngay khi họ trả lời.",
       "waiting": "{name} đã gửi ({time}). Khách hàng của bạn chưa trả lời.",
-      "take_back": "Thu hồi"
+      "take_back": "Thu hồi",
+      "note_question": "{company} nên xem những gì?",
+      "files_question": "Họ nên xem những tệp nào?",
+      "links_question": "Bạn có muốn thêm liên kết không?",
+      "links_question_description": "Ví dụ: trang xem trước hoặc tệp thiết kế.",
+      "empty": "Vui lòng thêm ghi chú, tệp hoặc liên kết để khách hàng có nội dung để xem."
     },
     "comments": {
       "title": "Bình luận",
@@ -215,7 +222,13 @@
       "delete_description": "Những người thuộc công ty này sẽ mất quyền truy cập vào cổng ngay lập tức. Các mục công việc vẫn nằm trong dự án của bạn.",
       "not_deleted": "Chưa xóa được khách hàng",
       "not_found_title": "Không tìm thấy khách hàng này",
-      "not_found_description": "Có thể ai đó trong đội ngũ của bạn đã xóa khách hàng này."
+      "not_found_description": "Có thể ai đó trong đội ngũ của bạn đã xóa khách hàng này.",
+      "name_question": "Công ty của khách hàng tên là gì?",
+      "name_question_description": "Khách hàng cũng sẽ thấy tên này trong cổng của họ.",
+      "project_question": "Bạn sẽ thực hiện công việc cho {company} ở đâu?",
+      "project_question_description": "Bạn có thể thêm dự án khác sau.",
+      "open_page": "Mở trang khách hàng",
+      "invite_another": "Mời khách hàng khác"
     },
     "people": {
       "title": "Người liên hệ",
@@ -243,7 +256,9 @@
       "remove_description": "Người này sẽ mất quyền truy cập vào cổng ngay lập tức. Các yêu cầu và bình luận của họ vẫn được giữ lại.",
       "not_removed": "Chưa xóa được người này",
       "empty_title": "Chưa có ai được truy cập",
-      "empty_description": "Hãy mời người đầu tiên để họ có thể bắt đầu gửi yêu cầu."
+      "empty_description": "Hãy mời người đầu tiên để họ có thể bắt đầu gửi yêu cầu.",
+      "email_question": "Ai sẽ nhận lời mời?",
+      "name_question": "Người này tên là gì?"
     },
     "settings": {
       "title": "Cổng khách hàng",

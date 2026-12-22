@@ -44,7 +44,6 @@
       "pick_type_description": "Choisissez ce qui s’en rapproche le plus, pour que les bonnes questions suivent.",
       "general_details": "Dites-nous-en un peu plus",
       "general_date": "Pour quand en avez-vous besoin ?",
-      "form_description": "Plus vous donnez de détails maintenant, plus vite l’équipe pourra commencer.",
       "company": "Entreprise",
       "title_label": "Titre",
       "title_description": "Quelques mots pour dire de quoi il s’agit.",
@@ -60,7 +59,11 @@
       "saved": "Vos modifications sont enregistrées",
       "unavailable_title": "Vous ne pouvez pas encore envoyer de demande ici",
       "unavailable_description": "{portal} n’a pas encore préparé de formulaire de demande pour vous. En attendant, veuillez contacter l’équipe directement.",
-      "preview_description": "Vous voyez le portail tel que votre client le voit. Lui seul peut envoyer des demandes."
+      "preview_description": "Vous voyez le portail tel que votre client le voit. Lui seul peut envoyer des demandes.",
+      "company_question": "Pour quelle entreprise est-ce ?",
+      "title_question": "Comment souhaitez-vous appeler votre demande ?",
+      "open": "Voir votre demande",
+      "files_question": "Avez-vous des fichiers à ajouter ?"
     },
     "item": {
       "details": "Détails",
@@ -101,7 +104,6 @@
       "send_title": "Envoyer la version {version, number} à {company}",
       "send_description": "Votre client reçoit un e-mail et peut approuver cette version ou demander des modifications. Son approbation termine l’élément de travail.",
       "note": "Note",
-      "note_placeholder": "Dites à votre client ce qu’il doit regarder",
       "files": "Fichiers",
       "links": "Liens",
       "link_url": "Adresse du lien",
@@ -112,7 +114,12 @@
       "sent_toast": "Version {version, number} envoyée",
       "sent_toast_message": "{company} a reçu un e-mail à ce sujet. Vous serez prévenu dès qu’une réponse arrivera.",
       "waiting": "Envoyé par {name} {time}. Votre client n’a pas encore répondu.",
-      "take_back": "Retirer"
+      "take_back": "Retirer",
+      "note_question": "Que doit regarder {company} ?",
+      "files_question": "Quels fichiers votre client doit-il voir ?",
+      "links_question": "Avez-vous des liens à ajouter ?",
+      "links_question_description": "Par exemple, une page d’aperçu ou un fichier de design.",
+      "empty": "Veuillez ajouter une note, un fichier ou un lien, pour que votre client ait quelque chose à regarder."
     },
     "comments": {
       "title": "Commentaires",
@@ -215,7 +222,13 @@
       "delete_description": "Les personnes de cette entreprise perdent immédiatement l’accès au portail. Les éléments de travail restent dans vos projets.",
       "not_deleted": "Le client n’a pas été supprimé",
       "not_found_title": "Nous n’avons pas trouvé ce client",
-      "not_found_description": "Une personne de votre équipe l’a peut-être supprimé."
+      "not_found_description": "Une personne de votre équipe l’a peut-être supprimé.",
+      "name_question": "Comment s’appelle l’entreprise de votre client ?",
+      "name_question_description": "Votre client verra aussi ce nom dans son portail.",
+      "project_question": "Où réaliserez-vous le travail pour {company} ?",
+      "project_question_description": "Vous pourrez ajouter d’autres projets plus tard.",
+      "open_page": "Ouvrir la page du client",
+      "invite_another": "Inviter un autre client"
     },
     "people": {
       "title": "Personnes",
@@ -243,7 +256,9 @@
       "remove_description": "Cette personne perd immédiatement l’accès au portail. Ses demandes et commentaires sont conservés.",
       "not_removed": "Cette personne n’a pas été supprimée",
       "empty_title": "Personne n’a encore accès",
-      "empty_description": "Invitez une première personne, et elle pourra commencer à envoyer des demandes."
+      "empty_description": "Invitez une première personne, et elle pourra commencer à envoyer des demandes.",
+      "email_question": "Qui doit recevoir l’invitation ?",
+      "name_question": "Comment s’appelle cette personne ?"
     },
     "settings": {
       "title": "Portail client",

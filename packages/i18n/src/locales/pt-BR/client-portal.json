@@ -44,7 +44,6 @@
       "pick_type_description": "Escolha a opção mais próxima para ver as perguntas certas em seguida.",
       "general_details": "Conte um pouco mais",
       "general_date": "Para quando você precisa?",
-      "form_description": "Quanto mais você contar agora, mais cedo a equipe poderá começar.",
       "company": "Empresa",
       "title_label": "Título",
       "title_description": "Algumas palavras que digam do que se trata.",
@@ -60,7 +59,11 @@
       "saved": "Suas alterações foram salvas",
       "unavailable_title": "Você ainda não pode enviar solicitações aqui",
       "unavailable_description": "{portal} ainda não preparou formulários de solicitação para você. Por enquanto, fale diretamente com a equipe.",
-      "preview_description": "Você está vendo o portal como o seu cliente vê. Só os clientes podem enviar solicitações."
+      "preview_description": "Você está vendo o portal como o seu cliente vê. Só os clientes podem enviar solicitações.",
+      "company_question": "Para qual empresa é isto?",
+      "title_question": "Como você gostaria de chamar sua solicitação?",
+      "open": "Ver sua solicitação",
+      "files_question": "Quer adicionar algum arquivo?"
     },
     "item": {
       "details": "Detalhes",
@@ -101,7 +104,6 @@
       "send_title": "Enviar a versão {version, number} para {company}",
       "send_description": "Seu cliente recebe um e-mail e pode aprovar esta versão ou pedir ajustes. A aprovação conclui o item de trabalho.",
       "note": "Observação",
-      "note_placeholder": "Diga ao seu cliente o que observar",
       "files": "Arquivos",
       "links": "Links",
       "link_url": "Endereço do link",
@@ -112,7 +114,12 @@
       "sent_toast": "Versão {version, number} enviada",
       "sent_toast_message": "Avisamos {company} por e-mail. Você vai saber assim que responderem.",
       "waiting": "Enviada por {name} {time}. Seu cliente ainda não respondeu.",
-      "take_back": "Retirar"
+      "take_back": "Retirar",
+      "note_question": "O que {company} deve observar?",
+      "files_question": "Quais arquivos o cliente deve ver?",
+      "links_question": "Quer adicionar algum link?",
+      "links_question_description": "Por exemplo, uma página de prévia ou um arquivo de design.",
+      "empty": "Adicione uma nota, um arquivo ou um link, para que seu cliente tenha algo para ver."
     },
     "comments": {
       "title": "Comentários",
@@ -215,7 +222,13 @@
       "delete_description": "As pessoas dessa empresa perdem o acesso ao portal imediatamente. Os itens de trabalho continuam nos seus projetos.",
       "not_deleted": "O cliente não foi excluído",
       "not_found_title": "Não encontramos este cliente",
-      "not_found_description": "Alguém da sua equipe pode tê-lo excluído."
+      "not_found_description": "Alguém da sua equipe pode tê-lo excluído.",
+      "name_question": "Qual é o nome da empresa do seu cliente?",
+      "name_question_description": "O cliente também verá esse nome no portal.",
+      "project_question": "Onde você fará o trabalho para {company}?",
+      "project_question_description": "Você pode adicionar mais projetos depois.",
+      "open_page": "Abrir página do cliente",
+      "invite_another": "Convidar outro cliente"
     },
     "people": {
       "title": "Pessoas",
@@ -243,7 +256,9 @@
       "remove_description": "A pessoa perde o acesso ao portal imediatamente. As solicitações e os comentários dela são mantidos.",
       "not_removed": "Esta pessoa não foi removida",
       "empty_title": "Ninguém tem acesso ainda",
-      "empty_description": "Convide a primeira pessoa e ela já poderá enviar solicitações."
+      "empty_description": "Convide a primeira pessoa e ela já poderá enviar solicitações.",
+      "email_question": "Quem deve receber o convite?",
+      "name_question": "Qual é o nome dessa pessoa?"
     },
     "settings": {
       "title": "Portal do cliente",

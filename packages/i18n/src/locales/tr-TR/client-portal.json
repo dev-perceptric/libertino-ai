@@ -44,7 +44,6 @@
       "pick_type_description": "En yakın seçeneği belirleyin, size doğru soruları soralım.",
       "general_details": "Biraz daha bilgi verin",
       "general_date": "Ne zamana ihtiyacınız var?",
-      "form_description": "Şimdi ne kadar çok bilgi verirseniz ekip o kadar çabuk başlayabilir.",
       "company": "Şirket",
       "title_label": "Başlık",
       "title_description": "Talebinizin konusunu birkaç kelimeyle yazın.",
@@ -60,7 +59,11 @@
       "saved": "Değişiklikleriniz kaydedildi",
       "unavailable_title": "Buradan henüz talep gönderemezsiniz",
       "unavailable_description": "{portal} ekibi sizin için henüz bir talep formu hazırlamadı. Şimdilik lütfen onlarla doğrudan iletişime geçin.",
-      "preview_description": "Portala müşterinizin gözünden bakıyorsunuz. Yalnızca müşteriler talep gönderebilir."
+      "preview_description": "Portala müşterinizin gözünden bakıyorsunuz. Yalnızca müşteriler talep gönderebilir.",
+      "company_question": "Bu hangi şirket için?",
+      "title_question": "Talebinize ne ad vermek istersiniz?",
+      "open": "Talebinizi görün",
+      "files_question": "Eklemek istediğiniz dosya var mı?"
     },
     "item": {
       "details": "Ayrıntılar",
@@ -101,7 +104,6 @@
       "send_title": "{company} şirketine {version, number}. sürümü gönderin",
       "send_description": "Müşteriniz bir e-posta alır; bu sürümü onaylayabilir veya değişiklik isteyebilir. Onayladığında iş öğesi tamamlanır.",
       "note": "Not",
-      "note_placeholder": "Müşterinize neye bakması gerektiğini yazın",
       "files": "Dosyalar",
       "links": "Bağlantılar",
       "link_url": "Bağlantı adresi",
@@ -112,7 +114,12 @@
       "sent_toast": "Sürüm {version, number} gönderildi",
       "sent_toast_message": "{company} bu konuda bir e-posta aldı. Yanıt verdiklerinde size hemen haber vereceğiz.",
       "waiting": "{name} tarafından {time} gönderildi. Müşteriniz henüz yanıt vermedi.",
-      "take_back": "Geri çek"
+      "take_back": "Geri çek",
+      "note_question": "{company} neye bakmalı?",
+      "files_question": "Hangi dosyaları görmeli?",
+      "links_question": "Eklemek istediğiniz bağlantı var mı?",
+      "links_question_description": "Örneğin bir önizleme sayfası veya tasarım dosyası.",
+      "empty": "Müşterinizin bakabileceği bir şey olması için lütfen bir not, dosya veya bağlantı ekleyin."
     },
     "comments": {
       "title": "Yorumlar",
@@ -215,7 +222,13 @@
       "delete_description": "Bu şirketteki kişiler portala erişimini hemen kaybeder. İş öğeleri projelerinizde kalır.",
       "not_deleted": "Müşteri silinemedi",
       "not_found_title": "Bu müşteriyi bulamadık",
-      "not_found_description": "Ekibinizden biri silmiş olabilir."
+      "not_found_description": "Ekibinizden biri silmiş olabilir.",
+      "name_question": "Müşterinizin şirket adı nedir?",
+      "name_question_description": "Müşteriniz bu adı kendi portalında da görür.",
+      "project_question": "{company} için işleri nerede yapacaksınız?",
+      "project_question_description": "Daha sonra başka projeler ekleyebilirsiniz.",
+      "open_page": "Müşteri sayfasını aç",
+      "invite_another": "Başka bir müşteri davet et"
     },
     "people": {
       "title": "Kişiler",
@@ -243,7 +256,9 @@
       "remove_description": "Bu kişi portala erişimini hemen kaybeder. Talepleri ve yorumları kalır.",
       "not_removed": "Bu kişi kaldırılamadı",
       "empty_title": "Henüz kimsenin erişimi yok",
-      "empty_description": "İlk kişiyi davet edin, hemen talep göndermeye başlayabilsin."
+      "empty_description": "İlk kişiyi davet edin, hemen talep göndermeye başlayabilsin.",
+      "email_question": "Davet kime gönderilsin?",
+      "name_question": "Bu kişinin adı nedir?"
     },
     "settings": {
       "title": "Müşteri portalı",

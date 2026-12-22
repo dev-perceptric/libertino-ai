@@ -44,7 +44,6 @@
       "pick_type_description": "Alegeți varianta cea mai apropiată, ca să primiți întrebările potrivite.",
       "general_details": "Spuneți-ne puțin mai mult",
       "general_date": "Pentru când aveți nevoie?",
-      "form_description": "Cu cât ne spuneți mai multe acum, cu atât echipa poate începe mai repede.",
       "company": "Companie",
       "title_label": "Titlu",
       "title_description": "Câteva cuvinte care spun despre ce este vorba.",
@@ -60,7 +59,11 @@
       "saved": "Modificările au fost salvate",
       "unavailable_title": "Încă nu puteți trimite cereri aici",
       "unavailable_description": "{portal} nu a pregătit încă formulare de cerere pentru dumneavoastră. Deocamdată, vă rugăm să contactați direct echipa.",
-      "preview_description": "Vedeți portalul așa cum îl vede clientul. Doar clienții pot trimite cereri."
+      "preview_description": "Vedeți portalul așa cum îl vede clientul. Doar clienții pot trimite cereri.",
+      "company_question": "Pentru ce companie este?",
+      "title_question": "Cum doriți să numiți cererea?",
+      "open": "Vedeți cererea",
+      "files_question": "Doriți să adăugați fișiere?"
     },
     "item": {
       "details": "Detalii",
@@ -101,7 +104,6 @@
       "send_title": "Trimiteți versiunea {version, number} către {company}",
       "send_description": "Clientul primește un e-mail și poate aproba această versiune sau poate cere modificări. Odată aprobată versiunea, activitatea este finalizată.",
       "note": "Notă",
-      "note_placeholder": "Spuneți-i clientului la ce să se uite",
       "files": "Fișiere",
       "links": "Linkuri",
       "link_url": "Adresa linkului",
@@ -112,7 +114,12 @@
       "sent_toast": "Versiunea {version, number} a fost trimisă",
       "sent_toast_message": "{company} a primit un e-mail. Vă anunțăm imediat ce vine un răspuns.",
       "waiting": "Trimisă de {name} {time}. Clientul nu a răspuns încă.",
-      "take_back": "Retrage"
+      "take_back": "Retrage",
+      "note_question": "La ce ar trebui să se uite {company}?",
+      "files_question": "Ce fișiere ar trebui să vadă clientul?",
+      "links_question": "Doriți să adăugați linkuri?",
+      "links_question_description": "De exemplu, o pagină de previzualizare sau un fișier de design.",
+      "empty": "Vă rugăm să adăugați o notă, un fișier sau un link, pentru ca clientul să aibă la ce să se uite."
     },
     "comments": {
       "title": "Comentarii",
@@ -215,7 +222,13 @@
       "delete_description": "Persoanele din această companie pierd imediat accesul la portal. Activitățile rămân în proiectele dvs.",
       "not_deleted": "Clientul nu a fost șters",
       "not_found_title": "Nu am găsit acest client",
-      "not_found_description": "Este posibil să fi fost șters de cineva din echipa dvs."
+      "not_found_description": "Este posibil să fi fost șters de cineva din echipa dvs.",
+      "name_question": "Cum se numește compania clientului?",
+      "name_question_description": "Clientul va vedea acest nume și în portalul său.",
+      "project_question": "Unde veți lucra pentru {company}?",
+      "project_question_description": "Puteți adăuga alte proiecte mai târziu.",
+      "open_page": "Deschideți pagina clientului",
+      "invite_another": "Invitați alt client"
     },
     "people": {
       "title": "Persoane",
@@ -243,7 +256,9 @@
       "remove_description": "Persoana pierde imediat accesul la portal. Cererile și comentariile ei rămân.",
       "not_removed": "Această persoană nu a fost eliminată",
       "empty_title": "Nimeni nu are acces încă",
-      "empty_description": "Invitați prima persoană, iar ea va putea începe să trimită cereri."
+      "empty_description": "Invitați prima persoană, iar ea va putea începe să trimită cereri.",
+      "email_question": "Cine trebuie să primească invitația?",
+      "name_question": "Cum se numește această persoană?"
     },
     "settings": {
       "title": "Portal pentru clienți",

@@ -91,3 +91,16 @@ item. The owner approved a clickable demo of this version and asked for it on a 
 
 Approaches: sharing whole projects instead of work items would drop the per-item table, but one private item would then
 need its own project. Keeping the item table and filling it by default gives the same ease and keeps the hide button.
+
+## Wizards instead of popups
+
+The owner found the popups old-fashioned and asked for a guided setup with movement, in the style of Typeform.
+
+- **`Wizard` in `@plane/blocks/wizard`** fills the screen and asks one question at a time. It shows progress, takes the
+  keyboard (Enter, Ctrl or ⌘ + Enter, letters for choices) and asks before throwing answers away.
+- **Used where someone starts something:** inviting a client, inviting a person, sending a version for review, and a
+  client's own request. Editing something that's already there stays a short form, because people change one field there.
+- A picked answer moves on by itself, except on the last question, so nothing is sent by accident.
+- Errors from the server take people back to the question they belong to.
+- Movement is plain CSS (`@starting-style`), so there's no animation library. Older browsers show each question without
+  it, and so does the "reduce motion" setting.

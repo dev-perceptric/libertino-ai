@@ -44,7 +44,6 @@
       "pick_type_description": "一番近いものを選ぶと、内容に合った質問が表示されます。",
       "general_details": "もう少し詳しく教えてください",
       "general_date": "いつまでに必要ですか？",
-      "form_description": "詳しく書いていただくほど、チームが早く取りかかれます。",
       "company": "会社",
       "title_label": "タイトル",
       "title_description": "何についての依頼か、短く書いてください。",
@@ -60,7 +59,11 @@
       "saved": "変更を保存しました",
       "unavailable_title": "まだここからリクエストを送信できません",
       "unavailable_description": "{portal}のリクエストフォームがまだ用意されていません。今のところは、直接ご連絡ください。",
-      "preview_description": "クライアントの画面でポータルを表示しています。リクエストを送信できるのはクライアントだけです。"
+      "preview_description": "クライアントの画面でポータルを表示しています。リクエストを送信できるのはクライアントだけです。",
+      "company_question": "どの会社のご依頼ですか？",
+      "title_question": "リクエストに何という名前を付けますか？",
+      "open": "リクエストを見る",
+      "files_question": "追加するファイルはありますか？"
     },
     "item": {
       "details": "詳細",
@@ -101,7 +104,6 @@
       "send_title": "バージョン{version, number}を{company}に送信",
       "send_description": "クライアントにメールが届き、このバージョンを承認するか、修正を依頼できます。承認されると、作業項目は完了になります。",
       "note": "メモ",
-      "note_placeholder": "クライアントに見てほしい点を書いてください",
       "files": "ファイル",
       "links": "リンク",
       "link_url": "リンクのURL",
@@ -112,7 +114,12 @@
       "sent_toast": "バージョン{version, number}を送信しました",
       "sent_toast_message": "{company}にメールでお知らせしました。回答が届いたらすぐにお伝えします。",
       "waiting": "{name}さんが送信（{time}）。クライアントからの回答はまだありません。",
-      "take_back": "取り下げる"
+      "take_back": "取り下げる",
+      "note_question": "{company}に何を見てもらいますか？",
+      "files_question": "どのファイルを見てもらいますか？",
+      "links_question": "追加するリンクはありますか？",
+      "links_question_description": "たとえば、プレビューページやデザインファイルなどです。",
+      "empty": "クライアントが確認できるように、メモ、ファイル、リンクのいずれかを追加してください。"
     },
     "comments": {
       "title": "コメント",
@@ -215,7 +222,13 @@
       "delete_description": "このクライアントの担当者は、すぐにポータルにアクセスできなくなります。作業項目はプロジェクトに残ります。",
       "not_deleted": "クライアントを削除できませんでした",
       "not_found_title": "クライアントが見つかりませんでした",
-      "not_found_description": "チームの誰かが削除した可能性があります。"
+      "not_found_description": "チームの誰かが削除した可能性があります。",
+      "name_question": "クライアントの会社名は何ですか？",
+      "name_question_description": "この名前はクライアントのポータルにも表示されます。",
+      "project_question": "{company}の作業はどこで行いますか？",
+      "project_question_description": "プロジェクトは後から追加できます。",
+      "open_page": "クライアントのページを開く",
+      "invite_another": "別のクライアントを招待"
     },
     "people": {
       "title": "担当者",
@@ -243,7 +256,9 @@
       "remove_description": "すぐにポータルにアクセスできなくなります。リクエストとコメントは残ります。",
       "not_removed": "担当者を削除できませんでした",
       "empty_title": "アクセスできる人はまだいません",
-      "empty_description": "最初の1人を招待すると、リクエストを送信してもらえるようになります。"
+      "empty_description": "最初の1人を招待すると、リクエストを送信してもらえるようになります。",
+      "email_question": "誰に招待を送りますか？",
+      "name_question": "この方のお名前は何ですか？"
     },
     "settings": {
       "title": "クライアントポータル",

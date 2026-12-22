@@ -44,7 +44,6 @@
       "pick_type_description": "Kies wat het best past, dan krijg je daarna de juiste vragen.",
       "general_details": "Vertel ons wat meer",
       "general_date": "Wanneer heb je het nodig?",
-      "form_description": "Hoe meer je nu deelt, hoe sneller het team kan beginnen.",
       "company": "Bedrijf",
       "title_label": "Titel",
       "title_description": "Een paar woorden die zeggen waar het over gaat.",
@@ -60,7 +59,11 @@
       "saved": "Je wijzigingen zijn opgeslagen",
       "unavailable_title": "Je kunt hier nog geen verzoek versturen",
       "unavailable_description": "{portal} heeft nog geen verzoekformulieren voor je klaargezet. Neem voorlopig rechtstreeks contact met ze op.",
-      "preview_description": "Je bekijkt het portaal als je klant. Alleen de klant kan verzoeken versturen."
+      "preview_description": "Je bekijkt het portaal als je klant. Alleen de klant kan verzoeken versturen.",
+      "company_question": "Voor welk bedrijf is dit?",
+      "title_question": "Hoe wil je je verzoek noemen?",
+      "open": "Je verzoek bekijken",
+      "files_question": "Wil je nog bestanden toevoegen?"
     },
     "item": {
       "details": "Details",
@@ -101,7 +104,6 @@
       "send_title": "Versie {version, number} naar {company} versturen",
       "send_description": "Je klant krijgt een e-mail en kan deze versie goedkeuren of om aanpassingen vragen. Met de goedkeuring is het werkitem afgerond.",
       "note": "Notitie",
-      "note_placeholder": "Vertel je klant waar die op moet letten",
       "files": "Bestanden",
       "links": "Links",
       "link_url": "Adres van de link",
@@ -112,7 +114,12 @@
       "sent_toast": "Versie {version, number} verstuurd",
       "sent_toast_message": "{company} heeft er een e-mail over gekregen. Je hoort het zodra er antwoord is.",
       "waiting": "Verstuurd door {name} {time}. Je klant heeft nog niet geantwoord.",
-      "take_back": "Intrekken"
+      "take_back": "Intrekken",
+      "note_question": "Waar moet {company} naar kijken?",
+      "files_question": "Welke bestanden mag je klant zien?",
+      "links_question": "Wil je nog links toevoegen?",
+      "links_question_description": "Bijvoorbeeld een voorbeeldpagina of een ontwerpbestand.",
+      "empty": "Voeg een notitie, bestand of link toe, zodat je klant iets heeft om te bekijken."
     },
     "comments": {
       "title": "Reacties",
@@ -215,7 +222,13 @@
       "delete_description": "De mensen van deze klant verliezen meteen de toegang tot het portaal. De werkitems blijven in je projecten staan.",
       "not_deleted": "De klant is niet verwijderd",
       "not_found_title": "We konden deze klant niet vinden",
-      "not_found_description": "Misschien heeft iemand van je team de klant verwijderd."
+      "not_found_description": "Misschien heeft iemand van je team de klant verwijderd.",
+      "name_question": "Hoe heet het bedrijf van je klant?",
+      "name_question_description": "Je klant ziet deze naam ook in het portaal.",
+      "project_question": "Waar doe je het werk voor {company}?",
+      "project_question_description": "Je kunt later meer projecten toevoegen.",
+      "open_page": "Klantpagina openen",
+      "invite_another": "Nog een klant uitnodigen"
     },
     "people": {
       "title": "Personen",
@@ -243,7 +256,9 @@
       "remove_description": "Deze persoon verliest meteen de toegang tot het portaal. De verzoeken en reacties blijven bewaard.",
       "not_removed": "Deze persoon is niet verwijderd",
       "empty_title": "Nog niemand heeft toegang",
-      "empty_description": "Nodig de eerste persoon uit, dan kan die meteen verzoeken versturen."
+      "empty_description": "Nodig de eerste persoon uit, dan kan die meteen verzoeken versturen.",
+      "email_question": "Wie krijgt de uitnodiging?",
+      "name_question": "Hoe heet deze persoon?"
     },
     "settings": {
       "title": "Klantenportaal",

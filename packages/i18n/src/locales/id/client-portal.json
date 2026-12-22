@@ -44,7 +44,6 @@
       "pick_type_description": "Pilih yang paling mendekati, agar pertanyaan berikutnya sesuai.",
       "general_details": "Ceritakan sedikit lebih banyak",
       "general_date": "Kapan Anda membutuhkannya?",
-      "form_description": "Makin lengkap informasi Anda sekarang, makin cepat tim bisa mulai.",
       "company": "Perusahaan",
       "title_label": "Judul",
       "title_description": "Beberapa kata yang menjelaskan isi permintaan ini.",
@@ -60,7 +59,11 @@
       "saved": "Perubahan Anda sudah disimpan",
       "unavailable_title": "Anda belum bisa mengirim permintaan di sini",
       "unavailable_description": "{portal} belum menyiapkan formulir permintaan untuk Anda. Untuk sementara, silakan hubungi tim mereka langsung.",
-      "preview_description": "Anda sedang melihat portal seperti yang dilihat klien. Hanya klien yang bisa mengirim permintaan."
+      "preview_description": "Anda sedang melihat portal seperti yang dilihat klien. Hanya klien yang bisa mengirim permintaan.",
+      "company_question": "Ini untuk perusahaan yang mana?",
+      "title_question": "Apa nama yang Anda inginkan untuk permintaan ini?",
+      "open": "Lihat permintaan Anda",
+      "files_question": "Ada file yang ingin ditambahkan?"
     },
     "item": {
       "details": "Detail",
@@ -101,7 +104,6 @@
       "send_title": "Kirim versi {version, number} ke {company}",
       "send_description": "Klien Anda akan mendapat email dan bisa menyetujui versi ini atau meminta perubahan. Jika disetujui, item kerja ini selesai.",
       "note": "Catatan",
-      "note_placeholder": "Beri tahu klien apa yang perlu dilihat",
       "files": "File",
       "links": "Tautan",
       "link_url": "Alamat tautan",
@@ -112,7 +114,12 @@
       "sent_toast": "Versi {version, number} terkirim",
       "sent_toast_message": "{company} sudah mendapat email. Anda akan diberi tahu begitu mereka menjawab.",
       "waiting": "Dikirim oleh {name} {time}. Klien Anda belum menjawab.",
-      "take_back": "Tarik kembali"
+      "take_back": "Tarik kembali",
+      "note_question": "Apa yang perlu dilihat {company}?",
+      "files_question": "File mana yang perlu mereka lihat?",
+      "links_question": "Ada tautan yang ingin ditambahkan?",
+      "links_question_description": "Misalnya, halaman pratinjau atau file desain.",
+      "empty": "Silakan tambahkan catatan, file, atau tautan agar ada yang bisa dilihat klien Anda."
     },
     "comments": {
       "title": "Komentar",
@@ -215,7 +222,13 @@
       "delete_description": "Orang-orang dari perusahaan ini langsung kehilangan akses ke portal. Item kerja tetap ada di proyek Anda.",
       "not_deleted": "Klien belum dihapus",
       "not_found_title": "Klien ini tidak ditemukan",
-      "not_found_description": "Mungkin sudah dihapus oleh seseorang di tim Anda."
+      "not_found_description": "Mungkin sudah dihapus oleh seseorang di tim Anda.",
+      "name_question": "Apa nama perusahaan klien Anda?",
+      "name_question_description": "Klien juga akan melihat nama ini di portal mereka.",
+      "project_question": "Di mana Anda akan mengerjakan pekerjaan untuk {company}?",
+      "project_question_description": "Anda dapat menambahkan proyek lain nanti.",
+      "open_page": "Buka halaman klien",
+      "invite_another": "Undang klien lain"
     },
     "people": {
       "title": "Orang",
@@ -243,7 +256,9 @@
       "remove_description": "Orang ini langsung kehilangan akses ke portal. Permintaan dan komentarnya tetap tersimpan.",
       "not_removed": "Orang ini belum dihapus",
       "empty_title": "Belum ada yang memiliki akses",
-      "empty_description": "Undang orang pertama, dan mereka bisa mulai mengirim permintaan."
+      "empty_description": "Undang orang pertama, dan mereka bisa mulai mengirim permintaan.",
+      "email_question": "Siapa yang akan menerima undangan?",
+      "name_question": "Siapa nama orang ini?"
     },
     "settings": {
       "title": "Portal klien",

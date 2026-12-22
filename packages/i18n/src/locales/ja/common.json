@@ -906,5 +906,18 @@
     "properties": {
       "subscriber": "購読者"
     }
+  },
+  "wizard": {
+    "continue": "次へ",
+    "skip": "スキップ",
+    "done": "完了",
+    "or_press": "または {keys} を押す",
+    "step": "ステップ {current, number} / {total, number}",
+    "previous": "前の質問",
+    "next": "次の質問",
+    "leave_title": "途中で終了しますか？",
+    "leave_description": "回答は保存されません。",
+    "leave": "終了する",
+    "stay": "続ける"
   }
 }

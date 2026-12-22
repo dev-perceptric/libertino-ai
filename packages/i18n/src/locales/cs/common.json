@@ -906,5 +906,18 @@
     "properties": {
       "subscriber": "Odběratel"
     }
+  },
+  "wizard": {
+    "continue": "Pokračovat",
+    "skip": "Přeskočit",
+    "done": "Hotovo",
+    "or_press": "nebo stiskněte {keys}",
+    "step": "Krok {current, number} z {total, number}",
+    "previous": "Předchozí otázka",
+    "next": "Další otázka",
+    "leave_title": "Odejít před dokončením?",
+    "leave_description": "Vaše odpovědi se neuloží.",
+    "leave": "Odejít",
+    "stay": "Pokračovat ve vyplňování"
   }
 }

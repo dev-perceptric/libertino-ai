@@ -906,5 +906,18 @@
     "properties": {
       "subscriber": "Abonat"
     }
+  },
+  "wizard": {
+    "continue": "Continuați",
+    "skip": "Omiteți",
+    "done": "Gata",
+    "or_press": "sau apăsați {keys}",
+    "step": "Pasul {current, number} din {total, number}",
+    "previous": "Întrebarea anterioară",
+    "next": "Întrebarea următoare",
+    "leave_title": "Ieșiți înainte de a termina?",
+    "leave_description": "Răspunsurile dumneavoastră nu vor fi salvate.",
+    "leave": "Ieșiți",
+    "stay": "Rămâneți aici"
   }
 }

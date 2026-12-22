@@ -906,5 +906,18 @@
     "properties": {
       "subscriber": "Абонат"
     }
+  },
+  "wizard": {
+    "continue": "Продължи",
+    "skip": "Пропусни",
+    "done": "Готово",
+    "or_press": "или натиснете {keys}",
+    "step": "Стъпка {current, number} от {total, number}",
+    "previous": "Предишен въпрос",
+    "next": "Следващ въпрос",
+    "leave_title": "Излизане преди края?",
+    "leave_description": "Отговорите ви няма да бъдат запазени.",
+    "leave": "Излез",
+    "stay": "Остани"
   }
 }

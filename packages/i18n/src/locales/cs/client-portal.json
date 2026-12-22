@@ -44,7 +44,6 @@
       "pick_type_description": "Vyberte, co je nejblíž, a zobrazí se vám ty správné otázky.",
       "general_details": "Napište nám trochu víc",
       "general_date": "Kdy to potřebujete?",
-      "form_description": "Čím víc nám teď napíšete, tím dřív může tým začít.",
       "company": "Firma",
       "title_label": "Název",
       "title_description": "Pár slov o tom, čeho se požadavek týká.",
@@ -60,7 +59,11 @@
       "saved": "Změny jsou uložené",
       "unavailable_title": "Zatím tu nejde odeslat požadavek",
       "unavailable_description": "Tým {portal} pro vás ještě nepřipravil žádné formuláře. Prozatím se mu prosím ozvěte přímo.",
-      "preview_description": "Díváte se na portál očima klienta. Požadavky mohou odesílat jen klienti."
+      "preview_description": "Díváte se na portál očima klienta. Požadavky mohou odesílat jen klienti.",
+      "company_question": "Pro kterou firmu to je?",
+      "title_question": "Jak chcete svůj požadavek nazvat?",
+      "open": "Zobrazit požadavek",
+      "files_question": "Chcete přidat nějaké soubory?"
     },
     "item": {
       "details": "Podrobnosti",
@@ -101,7 +104,6 @@
       "send_title": "Odeslat verzi {version, number} firmě {company}",
       "send_description": "Klient dostane e-mail a může tuto verzi schválit, nebo požádat o změny. Schválením se pracovní položka dokončí.",
       "note": "Poznámka",
-      "note_placeholder": "Napište klientovi, na co se má podívat",
       "files": "Soubory",
       "links": "Odkazy",
       "link_url": "Adresa odkazu",
@@ -112,7 +114,12 @@
       "sent_toast": "Verze {version, number} odeslána",
       "sent_toast_message": "Firma {company} o tom dostala e-mail. Jakmile odpoví, dáme vám vědět.",
       "waiting": "Odesláno {time}, odesílatel: {name}. Klient zatím neodpověděl.",
-      "take_back": "Vzít zpět"
+      "take_back": "Vzít zpět",
+      "note_question": "Na co se má {company} podívat?",
+      "files_question": "Které soubory mají vidět?",
+      "links_question": "Chcete přidat nějaké odkazy?",
+      "links_question_description": "Například stránku s náhledem nebo soubor s návrhem.",
+      "empty": "Přidejte prosím poznámku, soubor nebo odkaz, aby se klient měl na co podívat."
     },
     "comments": {
       "title": "Komentáře",
@@ -215,7 +222,13 @@
       "delete_description": "Lidé z této firmy okamžitě ztratí přístup k portálu. Pracovní položky zůstanou ve vašich projektech.",
       "not_deleted": "Klienta se nepodařilo smazat",
       "not_found_title": "Tohoto klienta jsme nenašli",
-      "not_found_description": "Možná ho smazal někdo z vašeho týmu."
+      "not_found_description": "Možná ho smazal někdo z vašeho týmu.",
+      "name_question": "Jak se jmenuje firma vašeho klienta?",
+      "name_question_description": "Klient tento název uvidí i ve svém portálu.",
+      "project_question": "Kde budete pracovat pro {company}?",
+      "project_question_description": "Další projekty můžete přidat později.",
+      "open_page": "Otevřít stránku klienta",
+      "invite_another": "Pozvat dalšího klienta"
     },
     "people": {
       "title": "Lidé",
@@ -243,7 +256,9 @@
       "remove_description": "Okamžitě ztratí přístup k portálu. Její požadavky a komentáře zůstanou.",
       "not_removed": "Tuto osobu se nepodařilo odebrat",
       "empty_title": "Zatím nikdo nemá přístup",
-      "empty_description": "Pozvěte prvního člověka a může hned začít odesílat požadavky."
+      "empty_description": "Pozvěte prvního člověka a může hned začít odesílat požadavky.",
+      "email_question": "Kdo má pozvánku dostat?",
+      "name_question": "Jak se tato osoba jmenuje?"
     },
     "settings": {
       "title": "Klientský portál",

@@ -906,5 +906,18 @@
     "properties": {
       "subscriber": "Abonnee"
     }
+  },
+  "wizard": {
+    "continue": "Doorgaan",
+    "skip": "Overslaan",
+    "done": "Klaar",
+    "or_press": "of druk op {keys}",
+    "step": "Stap {current, number} van {total, number}",
+    "previous": "Vorige vraag",
+    "next": "Volgende vraag",
+    "leave_title": "Weggaan voordat je klaar bent?",
+    "leave_description": "Je antwoorden worden niet opgeslagen.",
+    "leave": "Weggaan",
+    "stay": "Verder invullen"
   }
 }

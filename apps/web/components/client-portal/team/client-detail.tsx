@@ -49,7 +49,7 @@ import { ClientModal } from "./client-modal";
 import { ClientPeople } from "./client-people";
 import { ClientWork } from "./client-work";
 import { showErrorToast } from "./helper";
-import { InviteClientModal } from "./invite-modal";
+import { InviteWizard } from "./invite-wizard";
 
 const clientsService = new ClientsService();
 
@@ -113,9 +113,13 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
 
   const closeModal = () => setOpenModal(null);
-  const handleSaved = () => {
+  const refresh = () => {
     void mutate();
     void mutateKey(`CLIENT_ITEMS_${clientId}`);
+  };
+
+  const handleSaved = () => {
+    refresh();
     closeModal();
   };
 
@@ -143,12 +147,12 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
             onClose={closeModal}
             onSaved={handleSaved}
           />
-          <InviteClientModal
+          <InviteWizard
             workspaceSlug={workspaceSlug}
             client={client}
             isOpen={openModal === "invite"}
             onClose={closeModal}
-            onSaved={handleSaved}
+            onSaved={refresh}
           />
           <ConfirmDialog
             isOpen={openModal === "delete"}

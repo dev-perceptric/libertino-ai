@@ -906,5 +906,18 @@
     "properties": {
       "subscriber": "Abonné"
     }
+  },
+  "wizard": {
+    "continue": "Continuer",
+    "skip": "Passer",
+    "done": "Terminé",
+    "or_press": "ou appuyez sur {keys}",
+    "step": "Étape {current, number} sur {total, number}",
+    "previous": "Question précédente",
+    "next": "Question suivante",
+    "leave_title": "Quitter avant la fin ?",
+    "leave_description": "Vos réponses ne seront pas enregistrées.",
+    "leave": "Quitter",
+    "stay": "Continuer ici"
   }
 }

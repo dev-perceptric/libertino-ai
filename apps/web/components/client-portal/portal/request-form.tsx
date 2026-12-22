@@ -15,7 +15,13 @@ import { CalendarOutline } from "@makeplane/propel/icons";
 import { DateSelect } from "@plane/blocks/property-select";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
-import type { TClientFile, TPortalItemDetail, TPortalRequestType, TRequestAnswerValue } from "@plane/types";
+import type {
+  TClientFile,
+  TPortalItemDetail,
+  TPortalRequestType,
+  TRequestAnswerValue,
+  TRequestQuestion,
+} from "@plane/types";
 import { cn, getDate, renderFormattedPayloadDate } from "@plane/utils";
 // local imports
 import { ClientFilePicker } from "../common/file-picker";
@@ -23,7 +29,7 @@ import { useQuestionLabel } from "../common/use-question-label";
 import { portalService, usePortal } from "./context";
 
 type TPickedFile = Pick<TClientFile, "id" | "name" | "size">;
-type TDraftAnswer = string | TPickedFile[];
+export type TDraftAnswer = string | TPickedFile[];
 
 type Props = {
   requestType: Pick<TPortalRequestType, "questions">;
@@ -37,7 +43,22 @@ type Props = {
 export const getDraftAnswers = (item: TPortalItemDetail): Record<string, TDraftAnswer> =>
   Object.fromEntries(item.answers.map((answer) => [answer.id, answer.value]));
 
-/** The title and the agency's own questions. Also used to change a request nobody picked up yet. */
+export const isBlankAnswer = (answer: TDraftAnswer | undefined) =>
+  typeof answer === "string" ? !answer.trim() : !answer?.length;
+
+/** The answers the way the API takes them, with files by id. */
+export const getAnswerValues = (
+  questions: Pick<TRequestQuestion, "id">[],
+  answers: Record<string, TDraftAnswer>
+): Record<string, TRequestAnswerValue> =>
+  Object.fromEntries(
+    questions.map(({ id }) => {
+      const value = answers[id] ?? "";
+      return [id, typeof value === "string" ? value : value.map((file) => file.id)];
+    })
+  );
+
+/** The title and the agency's own questions on one page, to change a request nobody picked up yet. */
 export function PortalRequestForm(props: Props) {
   const { requestType, initialName = "", initialAnswers = {}, submitLabel, onSubmit, onCancel } = props;
   // states
@@ -61,9 +82,8 @@ export function PortalRequestForm(props: Props) {
     const newErrors: Record<string, string> = {};
     if (!name.trim()) newErrors.name = t("client_portal.request.title_required");
     for (const question of requestType.questions) {
-      const value = answers[question.id] ?? "";
-      const isEmpty = typeof value === "string" ? !value.trim() : value.length === 0;
-      if (question.required && isEmpty) newErrors[question.id] = t("client_portal.request.answer_required");
+      if (question.required && isBlankAnswer(answers[question.id]))
+        newErrors[question.id] = t("client_portal.request.answer_required");
     }
     setErrors(newErrors);
     const firstError = Object.keys(newErrors)[0];
@@ -76,12 +96,7 @@ export function PortalRequestForm(props: Props) {
     try {
       await onSubmit({
         name: name.trim(),
-        answers: Object.fromEntries(
-          requestType.questions.map(({ id }) => {
-            const value = answers[id] ?? "";
-            return [id, typeof value === "string" ? value : value.map((file) => file.id)];
-          })
-        ),
+        answers: getAnswerValues(requestType.questions, answers),
       });
     } catch (error) {
       const { error: message, field } = (error ?? {}) as { error?: string; field?: string };

@@ -44,7 +44,6 @@
       "pick_type_description": "請選擇最接近的項目，接下來就會顯示適合的問題。",
       "general_details": "請再多說一點",
       "general_date": "您什麼時候需要？",
-      "form_description": "您現在提供的資訊越詳細，團隊就能越快開始。",
       "company": "公司",
       "title_label": "標題",
       "title_description": "用幾個字說明這項請求的內容。",
@@ -60,7 +59,11 @@
       "saved": "您的變更已儲存",
       "unavailable_title": "您目前還無法在這裡送出請求",
       "unavailable_description": "{portal} 尚未為您設定請求表單。請先直接與對方聯絡。",
-      "preview_description": "您正在以客戶的角度檢視入口網站。只有客戶才能送出請求。"
+      "preview_description": "您正在以客戶的角度檢視入口網站。只有客戶才能送出請求。",
+      "company_question": "這是哪家公司的請求？",
+      "title_question": "您想如何命名這個請求？",
+      "open": "查看您的請求",
+      "files_question": "需要新增檔案嗎？"
     },
     "item": {
       "details": "詳情",
@@ -101,7 +104,6 @@
       "send_title": "將版本 {version, number} 傳送給 {company}",
       "send_description": "您的客戶會收到電子郵件，並可以核准這個版本或要求修改。客戶核准後，工作事項就會完成。",
       "note": "備註",
-      "note_placeholder": "告訴客戶要看哪些地方",
       "files": "檔案",
       "links": "連結",
       "link_url": "連結網址",
@@ -112,7 +114,12 @@
       "sent_toast": "版本 {version, number} 已傳送",
       "sent_toast_message": "{company} 已收到電子郵件通知。對方一回覆，您就會收到消息。",
       "waiting": "由 {name} 傳送（{time}）。客戶尚未回覆。",
-      "take_back": "收回"
+      "take_back": "收回",
+      "note_question": "希望 {company} 查看哪些內容？",
+      "files_question": "客戶應該看到哪些檔案？",
+      "links_question": "需要新增連結嗎？",
+      "links_question_description": "例如預覽頁面或設計檔案。",
+      "empty": "請新增備註、檔案或連結，讓客戶有內容可以查看。"
     },
     "comments": {
       "title": "留言",
@@ -215,7 +222,13 @@
       "delete_description": "這位客戶的聯絡人會立即失去入口網站的存取權。工作事項會保留在您的專案中。",
       "not_deleted": "無法刪除客戶",
       "not_found_title": "找不到這位客戶",
-      "not_found_description": "可能已被您團隊中的成員刪除。"
+      "not_found_description": "可能已被您團隊中的成員刪除。",
+      "name_question": "您客戶的公司名稱是什麼？",
+      "name_question_description": "客戶在他們的入口網站也會看到這個名稱。",
+      "project_question": "您會在哪裡處理 {company} 的工作？",
+      "project_question_description": "您之後可以新增更多專案。",
+      "open_page": "開啟客戶頁面",
+      "invite_another": "邀請其他客戶"
     },
     "people": {
       "title": "聯絡人",
@@ -243,7 +256,9 @@
       "remove_description": "對方會立即失去入口網站的存取權。他們的請求和留言會保留下來。",
       "not_removed": "無法移除這位聯絡人",
       "empty_title": "還沒有人擁有存取權",
-      "empty_description": "邀請第一位聯絡人後，對方就能開始送出請求。"
+      "empty_description": "邀請第一位聯絡人後，對方就能開始送出請求。",
+      "email_question": "邀請要寄給誰？",
+      "name_question": "對方的姓名是什麼？"
     },
     "settings": {
       "title": "客戶入口網站",

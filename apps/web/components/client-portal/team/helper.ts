@@ -11,3 +11,6 @@ export const getErrorMessage = (error: unknown, fallback: string) =>
 
 export const showErrorToast = (title: string, error: unknown, fallback: string) =>
   setToast({ type: "error", title, message: getErrorMessage(error, fallback) });
+
+/** Catches typing slips early. The server has the final word. */
+export const looksLikeEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());

@@ -44,7 +44,6 @@
       "pick_type_description": "Proszę wybrać najbliższą opcję, a dalej pojawią się odpowiednie pytania.",
       "general_details": "Prosimy o kilka szczegółów",
       "general_date": "Na kiedy to potrzebne?",
-      "form_description": "Im więcej szczegółów teraz, tym szybciej zespół zacznie pracę.",
       "company": "Firma",
       "title_label": "Tytuł",
       "title_description": "Kilka słów o tym, czego dotyczy zgłoszenie.",
@@ -60,7 +59,11 @@
       "saved": "Zmiany zostały zapisane",
       "unavailable_title": "Nie można tu jeszcze wysłać zgłoszenia",
       "unavailable_description": "Zespół {portal} nie przygotował jeszcze dla Państwa formularzy zgłoszeń. Na razie prosimy o bezpośredni kontakt z zespołem.",
-      "preview_description": "To podgląd portalu oczami klienta. Zgłoszenia mogą wysyłać tylko klienci."
+      "preview_description": "To podgląd portalu oczami klienta. Zgłoszenia mogą wysyłać tylko klienci.",
+      "company_question": "Której firmy to dotyczy?",
+      "title_question": "Jak nazwać to zgłoszenie?",
+      "open": "Zobacz zgłoszenie",
+      "files_question": "Czy chcesz dodać pliki?"
     },
     "item": {
       "details": "Szczegóły",
@@ -101,7 +104,6 @@
       "send_title": "Wyślij wersję {version, number} do firmy {company}",
       "send_description": "Klient dostanie e-mail i będzie mógł zatwierdzić tę wersję albo poprosić o zmiany. Zatwierdzenie kończy ten element pracy.",
       "note": "Notatka",
-      "note_placeholder": "Na co klient ma zwrócić uwagę?",
       "files": "Pliki",
       "links": "Linki",
       "link_url": "Adres linku",
@@ -112,7 +114,12 @@
       "sent_toast": "Wersja {version, number} wysłana",
       "sent_toast_message": "Firma {company} dostała e-mail w tej sprawie. Damy znać, gdy tylko odpowie.",
       "waiting": "Wysłano {time}, nadawca: {name}. Klient jeszcze nie odpowiedział.",
-      "take_back": "Wycofaj"
+      "take_back": "Wycofaj",
+      "note_question": "Co {company} ma obejrzeć?",
+      "files_question": "Które pliki ma zobaczyć klient?",
+      "links_question": "Czy chcesz dodać linki?",
+      "links_question_description": "Na przykład stronę podglądu lub plik z projektem.",
+      "empty": "Proszę dodać notatkę, plik lub link, aby klient miał co obejrzeć."
     },
     "comments": {
       "title": "Komentarze",
@@ -215,7 +222,13 @@
       "delete_description": "Osoby z tej firmy od razu stracą dostęp do portalu. Elementy pracy pozostaną w projektach.",
       "not_deleted": "Nie udało się usunąć klienta",
       "not_found_title": "Nie znaleźliśmy tego klienta",
-      "not_found_description": "Być może usunął go ktoś z zespołu."
+      "not_found_description": "Być może usunął go ktoś z zespołu.",
+      "name_question": "Jak nazywa się firma klienta?",
+      "name_question_description": "Klient zobaczy tę nazwę także w swoim portalu.",
+      "project_question": "Gdzie będzie prowadzona praca dla {company}?",
+      "project_question_description": "Kolejne projekty można dodać później.",
+      "open_page": "Otwórz stronę klienta",
+      "invite_another": "Zaproś kolejnego klienta"
     },
     "people": {
       "title": "Osoby",
@@ -243,7 +256,9 @@
       "remove_description": "Od razu straci dostęp do portalu. Jej zgłoszenia i komentarze pozostaną.",
       "not_removed": "Nie udało się usunąć tej osoby",
       "empty_title": "Nikt nie ma jeszcze dostępu",
-      "empty_description": "Pierwsza zaproszona osoba będzie mogła od razu wysyłać zgłoszenia."
+      "empty_description": "Pierwsza zaproszona osoba będzie mogła od razu wysyłać zgłoszenia.",
+      "email_question": "Kto ma otrzymać zaproszenie?",
+      "name_question": "Jak nazywa się ta osoba?"
     },
     "settings": {
       "title": "Portal klienta",
