@@ -21,6 +21,7 @@ import { ButtonAvatars } from "@/components/dropdowns/member/avatar";
 import { useLabel } from "@/hooks/store/use-label";
 import { useMember } from "@/hooks/store/use-member";
 import { useProjectInbox } from "@/hooks/store/use-project-inbox";
+import { useProjectClientItems } from "@/hooks/use-clients";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // local imports
 import { InboxIssueStatus } from "../inbox-issue-status";
@@ -47,6 +48,8 @@ export const InboxIssueListItem = observer(function InboxIssueListItem(props: In
   const { getUserDetails } = useMember();
   const inboxIssue = getIssueInboxByIssueId(inboxIssueId);
   const issue = inboxIssue?.issue;
+  const { data: clientItems } = useProjectClientItems(workspaceSlug, projectId);
+  const clientName = clientItems?.find((item) => item.issue_id === issue?.id)?.company_name;
 
   const handleIssueRedirection = (event: MouseEvent, currentIssueId: string | undefined) => {
     if (selectedInboxIssueId === currentIssueId) event.preventDefault();
@@ -91,6 +94,10 @@ export const InboxIssueListItem = observer(function InboxIssueListItem(props: In
               </Tooltip>
 
               <div className="rounded-full border-2 border-strong-1" />
+
+              {clientName && (
+                <span className="max-w-32 truncate text-caption-sm-medium text-secondary">{clientName}</span>
+              )}
 
               {issue.priority && (
                 <Tooltip

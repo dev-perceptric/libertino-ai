@@ -20,12 +20,14 @@ import {
 import { useTranslation } from "@plane/i18n";
 import { calculateTimeAgo, cn, renderFormattedDate } from "@plane/utils";
 // components
+import { WorkItemClientSection } from "@/components/client-portal/team/work-item-section";
 import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/property-list-item";
 import { EstimateSelect } from "@/components/dropdowns/estimate/estimate-select";
 import { IssueParentSelectRoot } from "@/components/issues/parent-select-root";
 // hooks
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import { useClientRequesterName } from "@/hooks/use-clients";
 import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
 // local imports
@@ -64,13 +66,16 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
     issue: { getIssueById },
   } = useIssueDetail();
   const { getUserDetails } = useMember();
+  const requesterName = useClientRequesterName(workspaceSlug, projectId, issueId);
   // derived values
   const issue = getIssueById(issueId);
   if (!issue) return null;
 
   const projectDetails = getProjectById(issue.project_id);
   const createdByDetails = getUserDetails(issue.created_by);
-  const createdByName = createdByDetails?.display_name?.includes("-intake") ? "Libertino" : createdByDetails?.display_name;
+  const createdByName = createdByDetails?.display_name?.includes("-intake")
+    ? "Libertino"
+    : (createdByDetails?.display_name ?? requesterName);
   const hasProjectStructureProperties = !!projectDetails?.cycle_view || !!projectDetails?.module_view;
 
   const auditRows = [
@@ -177,6 +182,12 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
             </IssueDetailSidebarGroup>
           </>
         )}
+        <WorkItemClientSection
+          workspaceSlug={workspaceSlug}
+          projectId={projectId}
+          issueId={issueId}
+          disabled={disabled}
+        />
       </div>
 
       {auditRows.length > 0 && (

@@ -65,8 +65,13 @@ export const AuthenticationWrapper = observer(function AuthenticationWrapper(pro
       currentUserProfile?.onboarding_step?.workspace_join) ||
     false;
 
+  // A client of an agency has a portal and no workspace. The portal is their home, so they
+  // never go through onboarding or get asked to create a workspace.
+  const portalSlug = currentUserSettings?.workspace?.portal_slug;
+  const portalUrl = portalSlug && Object.keys(workspaces || {}).length === 0 ? `/portal/${portalSlug}` : undefined;
+
   const getWorkspaceRedirectionUrl = (): string => {
-    let redirectionRoute = "/create-workspace";
+    let redirectionRoute = portalUrl ?? "/create-workspace";
 
     // validating the nextPath from the router query
     if (nextPath && isValidURL(nextPath.toString())) {
@@ -108,7 +113,7 @@ export const AuthenticationWrapper = observer(function AuthenticationWrapper(pro
         // A new account still follows next_path: an invite link is a public
         // page, and accepting the invite there is what gives the user a
         // workspace before onboarding. Private pages send them on to /onboarding.
-        router.push(nextPath && isValidURL(nextPath) ? nextPath : "/onboarding");
+        router.push(nextPath && isValidURL(nextPath) ? nextPath : (portalUrl ?? "/onboarding"));
         return <></>;
       }
     }
@@ -119,7 +124,7 @@ export const AuthenticationWrapper = observer(function AuthenticationWrapper(pro
       router.push(`/${pathname ? `?next_path=${pathname}` : ``}`);
       return <></>;
     } else {
-      if (currentUser && currentUserProfile?.id && isUserOnboard) {
+      if (currentUser && currentUserProfile?.id && (isUserOnboard || portalUrl)) {
         const currentRedirectRoute = getWorkspaceRedirectionUrl();
         router.replace(currentRedirectRoute);
         return <></>;
@@ -134,7 +139,9 @@ export const AuthenticationWrapper = observer(function AuthenticationWrapper(pro
     } else {
       // a user who already has a password has nothing to set: the store skips the request, so the form would fake a success
       if (!currentUser.is_password_autoset) {
-        router.push(currentUserProfile?.id && isUserOnboard ? getWorkspaceRedirectionUrl() : "/onboarding");
+        router.push(
+          currentUserProfile?.id && isUserOnboard ? getWorkspaceRedirectionUrl() : (portalUrl ?? "/onboarding")
+        );
         return <></>;
       } else return <>{children}</>;
     }
@@ -144,7 +151,7 @@ export const AuthenticationWrapper = observer(function AuthenticationWrapper(pro
     if (currentUser?.id) {
       if (currentUserProfile && currentUserProfile?.id && isUserOnboard) return <>{children}</>;
       else {
-        router.push(`/onboarding`);
+        router.push(portalUrl ?? `/onboarding`);
         return <></>;
       }
     } else {

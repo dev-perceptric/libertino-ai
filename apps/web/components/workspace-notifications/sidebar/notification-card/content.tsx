@@ -83,6 +83,11 @@ export const BASE_NOTIFICATION_CONTENT_MAP: TNotificationContentMap = {
     value: null,
     showConnector: true,
   }),
+  client_request: ({ newValue }) => ({
+    action: "sent a request from",
+    value: newValue,
+    showConnector: false,
+  }),
   comment: ({ newValue }, renderCommentBox?: boolean) => ({
     action: "commented",
     value: renderCommentBox ? null : sanitizeCommentForNotification(newValue),

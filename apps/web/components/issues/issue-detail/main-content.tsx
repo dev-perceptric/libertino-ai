@@ -15,6 +15,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TNameDescriptionLoader } from "@plane/types";
 import { EFileAssetType, EIssueServiceType } from "@plane/types";
 // components
+import { ClientRequestAnswersCard } from "@/components/client-portal/team/request-answers-card";
 import { DescriptionVersionsRoot } from "@/components/core/description-versions";
 import { DescriptionInput } from "@/components/editor/rich-text/description-input";
 import { IssueTypeSwitcher } from "@/components/issues/issue-type-switcher";
@@ -22,6 +23,7 @@ import { IssueTypeSwitcher } from "@/components/issues/issue-type-switcher";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useMember } from "@/hooks/store/use-member";
 import { useUser } from "@/hooks/store/user";
+import { useClientRequesterName } from "@/hooks/use-clients";
 import useReloadConfirmations from "@/hooks/use-reload-confirmation";
 import useSize from "@/hooks/use-window-size";
 // services
@@ -61,6 +63,7 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
   const windowSize = useSize();
   const { data: currentUser } = useUser();
   const { getUserDetails } = useMember();
+  const requesterName = useClientRequesterName(workspaceSlug, projectId, issueId);
   const {
     issue: { getIssueById, getIsFetchingIssueDetails },
     peekIssue,
@@ -148,6 +151,8 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
           disabled={isArchived || !isEditable}
         />
 
+        <ClientRequestAnswersCard workspaceSlug={workspaceSlug} projectId={issue.project_id} issueId={issue.id} />
+
         {descriptionState === "loading" ? (
           <Loader className="space-y-2">
             <Loader.Item width="100%" height="14px" />
@@ -205,7 +210,7 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
               className="shrink-0"
               entityInformation={{
                 createdAt: issue.created_at ? new Date(issue.created_at) : new Date(),
-                createdByDisplayName: getUserDetails(issue.created_by ?? "")?.display_name ?? "",
+                createdByDisplayName: getUserDetails(issue.created_by ?? "")?.display_name ?? requesterName ?? "",
                 id: issueId,
                 isRestoreDisabled: !isEditable || isArchived,
               }}

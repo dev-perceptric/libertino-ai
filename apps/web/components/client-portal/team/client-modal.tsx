@@ -1,0 +1,171 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import { useState } from "react";
+import type { FormEvent } from "react";
+import { observer } from "mobx-react";
+// plane imports
+import { Button } from "@makeplane/propel/components/button";
+import {
+  Dialog,
+  DialogActions,
+  DialogBody,
+  DialogContent,
+  DialogHeader,
+  DialogHeading,
+  DialogMain,
+  DialogTitle,
+} from "@makeplane/propel/components/dialog";
+import { InputField } from "@makeplane/propel/components/input-field";
+import { SelectField } from "@makeplane/propel/components/select-field";
+import { useTranslation } from "@plane/i18n";
+import type { TClientCompany } from "@plane/types";
+// components
+import { ProjectSelect } from "@/components/dropdowns/project/project-select";
+// hooks
+import { useProject } from "@/hooks/store/use-project";
+// services
+import { ClientsService } from "@/services/client-portal";
+// local imports
+import { getErrorMessage, showErrorToast } from "./helper";
+
+const clientsService = new ClientsService();
+
+type Props = {
+  workspaceSlug: string;
+  /** Set when changing an existing client. */
+  client?: TClientCompany;
+  onClose: () => void;
+  onSaved: (client: TClientCompany) => void;
+};
+
+const ClientForm = observer(function ClientForm(props: Props) {
+  const { workspaceSlug, client, onClose, onSaved } = props;
+  // states
+  const [name, setName] = useState(client?.name ?? "");
+  const [projectIds, setProjectIds] = useState<string[]>(client?.project_ids ?? []);
+  const [requestProjectId, setRequestProjectId] = useState<string | null>(client?.request_project_id ?? null);
+  const [nameError, setNameError] = useState<string | undefined>();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  // store hooks
+  const { getProjectById } = useProject();
+  // plane hooks
+  const { t } = useTranslation();
+  // New requests land in the first project until someone picks another one
+  const requestProject =
+    requestProjectId && projectIds.includes(requestProjectId) ? requestProjectId : (projectIds[0] ?? null);
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) {
+      setNameError(t("client_portal.clients.name_required"));
+      return;
+    }
+    setIsSubmitting(true);
+    const data = { name: name.trim(), project_ids: projectIds, request_project_id: requestProject };
+    try {
+      onSaved(
+        client
+          ? await clientsService.updateClient(workspaceSlug, client.id, data)
+          : await clientsService.createClient(workspaceSlug, data)
+      );
+    } catch (error) {
+      if ((error as { field?: string } | undefined)?.field === "name")
+        setNameError(getErrorMessage(error, t("client_portal.common.try_again")));
+      else showErrorToast(t("client_portal.clients.not_saved"), error, t("client_portal.common.try_again"));
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <form onSubmit={(e) => void handleSubmit(e)} noValidate className="flex min-h-0 flex-1 flex-col">
+      <DialogMain>
+        <DialogHeader>
+          <DialogHeading>
+            <DialogTitle>{client ? t("client_portal.clients.edit") : t("client_portal.clients.add")}</DialogTitle>
+          </DialogHeading>
+        </DialogHeader>
+        <DialogBody tabIndex={0}>
+          <div className="flex flex-col gap-5">
+            <InputField
+              size="lg"
+              orientation="vertical"
+              name="name"
+              label={t("client_portal.clients.name")}
+              placeholder={t("client_portal.clients.name_placeholder")}
+              required
+              maxLength={80}
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                setNameError(undefined);
+              }}
+              error={nameError}
+            />
+            <div className="flex flex-col gap-1.5">
+              <span className="text-body-sm-medium text-primary">{t("client_portal.clients.projects")}</span>
+              <span className="text-caption-md-regular text-tertiary">
+                {t("client_portal.clients.projects_description")}
+              </span>
+              <ProjectSelect
+                multiple
+                variant="select-md"
+                className="w-full max-w-none"
+                value={projectIds}
+                onChange={setProjectIds}
+                placeholder={t("client_portal.clients.pick_projects")}
+              />
+            </div>
+            {projectIds.length > 1 && (
+              <SelectField
+                size="lg"
+                label={t("client_portal.clients.request_project")}
+                description={t("client_portal.clients.request_project_description", { intake: t("sidebar.intake") })}
+                options={projectIds.map((id) => ({ value: id, label: getProjectById(id)?.name ?? "" }))}
+                value={requestProject}
+                onValueChange={setRequestProjectId}
+              />
+            )}
+          </div>
+        </DialogBody>
+      </DialogMain>
+      <DialogActions>
+        <Button
+          variant="secondary"
+          size="md"
+          stretch="auto"
+          label={t("client_portal.common.cancel")}
+          onClick={onClose}
+        />
+        <Button
+          type="submit"
+          variant="primary"
+          size="md"
+          stretch="auto"
+          label={client ? t("client_portal.common.save") : t("client_portal.clients.add")}
+          loading={isSubmitting}
+        />
+      </DialogActions>
+    </form>
+  );
+});
+
+export function ClientModal(props: Props & { isOpen: boolean }) {
+  const { isOpen, ...formProps } = props;
+
+  return (
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) formProps.onClose();
+      }}
+    >
+      <DialogContent size="md">
+        <ClientForm {...formProps} />
+      </DialogContent>
+    </Dialog>
+  );
+}

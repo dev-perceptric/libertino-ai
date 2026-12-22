@@ -43,6 +43,16 @@ export const coreRoutes: RouteConfigEntry[] = [
     route("workspace-invitations", "./(all)/workspace-invitations/page.tsx"),
   ]),
 
+  // Client Portal - for an agency's clients, who are in no workspace
+  route("portal/:workspaceSlug/join", "./(all)/portal/join/page.tsx"),
+  layout("./(all)/portal/[workspaceSlug]/layout.tsx", [
+    route("portal/:workspaceSlug", "./(all)/portal/[workspaceSlug]/page.tsx"),
+    route("portal/:workspaceSlug/requests", "./(all)/portal/[workspaceSlug]/requests/page.tsx"),
+    route("portal/:workspaceSlug/requests/new", "./(all)/portal/[workspaceSlug]/requests/new/page.tsx"),
+    route("portal/:workspaceSlug/requests/:itemId", "./(all)/portal/[workspaceSlug]/requests/[itemId]/page.tsx"),
+    route("portal/:workspaceSlug/files", "./(all)/portal/[workspaceSlug]/files/page.tsx"),
+  ]),
+
   // ========================================================================
   // ALL APP ROUTES
   // ========================================================================
@@ -94,6 +104,10 @@ export const coreRoutes: RouteConfigEntry[] = [
             "./(all)/[workspaceSlug]/(projects)/profile/[userId]/activity/page.tsx"
           ),
         ]),
+
+        // Clients
+        route(":workspaceSlug/clients", "./(all)/[workspaceSlug]/(projects)/clients/page.tsx"),
+        route(":workspaceSlug/clients/:clientId", "./(all)/[workspaceSlug]/(projects)/clients/[clientId]/page.tsx"),
 
         // Stickies
         layout("./(all)/[workspaceSlug]/(projects)/stickies/layout.tsx", [
@@ -264,6 +278,10 @@ export const coreRoutes: RouteConfigEntry[] = [
           route(
             ":workspaceSlug/settings/exports",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/exports/page.tsx"
+          ),
+          route(
+            ":workspaceSlug/settings/client-portal",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/client-portal/page.tsx"
           ),
           route(
             ":workspaceSlug/settings/webhooks",

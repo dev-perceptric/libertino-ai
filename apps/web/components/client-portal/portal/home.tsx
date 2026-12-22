@@ -1,0 +1,109 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import Link from "next/link";
+// plane imports
+import { AnchorButton } from "@makeplane/propel/components/anchor-button";
+import { HomeOutline } from "@makeplane/propel/icons";
+import { EmptyStateCompact } from "@plane/blocks/empty-state";
+import { useTranslation } from "@plane/i18n";
+import type { TPortalItem } from "@plane/types";
+// components
+import { PageHead } from "@/components/core/page-title";
+// local imports
+import { usePortal, usePortalItems } from "./context";
+import { PortalHeader } from "./header";
+import { PortalItemList } from "./item-list";
+import { PortalListLoader, PortalLoadError } from "./load-states";
+import { NewRequestButton } from "./new-request-button";
+
+const RECENT_COUNT = 5;
+
+function HomeSection(props: { title: string; items: TPortalItem[]; showAll?: boolean }) {
+  const { title, items, showAll } = props;
+  // hooks
+  const { getPath } = usePortal();
+  const { t } = useTranslation();
+
+  if (items.length === 0) return null;
+
+  return (
+    <section className="flex flex-col gap-2">
+      <div className="flex min-h-7 items-center justify-between gap-2">
+        <h2 className="text-body-sm-semibold text-tertiary">{title}</h2>
+        {showAll && (
+          <AnchorButton
+            variant="secondary"
+            size="sm"
+            label={t("client_portal.home.see_all")}
+            render={<Link href={getPath("requests")} />}
+          />
+        )}
+      </div>
+      <PortalItemList items={items} />
+    </section>
+  );
+}
+
+export function PortalHome() {
+  // hooks
+  const { portal, preview } = usePortal();
+  const { data: items, error, mutate } = usePortalItems();
+  const { t } = useTranslation();
+  // derived values
+  const firstName = portal.user.name.split(" ")[0];
+  const waiting = items?.filter((item) => item.status === "needs_review") ?? [];
+  const others = items?.filter((item) => item.status !== "needs_review") ?? [];
+
+  return (
+    <>
+      <PageHead title={portal.name} />
+      <PortalHeader
+        icon={<HomeOutline className="size-4 text-tertiary" />}
+        label={t("client_portal.home.title")}
+        action={<NewRequestButton />}
+      />
+      <div className="min-h-0 flex-1 overflow-y-auto px-page-x py-8">
+        <div className="mx-auto flex w-full max-w-[750px] flex-col gap-8">
+          <div className="flex flex-col gap-1">
+            <h1 className="text-h4-semibold text-primary">
+              {preview || !firstName
+                ? t("client_portal.home.greeting_plain")
+                : t("client_portal.home.greeting", { name: firstName })}
+            </h1>
+            <p className="text-body-sm-regular whitespace-pre-wrap text-tertiary">
+              {portal.welcome_message || t("client_portal.home.default_message", { portal: portal.name })}
+            </p>
+          </div>
+          {items ? (
+            items.length > 0 ? (
+              <>
+                <HomeSection title={t("client_portal.home.waiting_for_you")} items={waiting} />
+                <HomeSection
+                  title={t("client_portal.home.recent")}
+                  items={others.slice(0, RECENT_COUNT)}
+                  showAll={others.length > RECENT_COUNT}
+                />
+              </>
+            ) : (
+              <EmptyStateCompact
+                assetKey="work-item"
+                title={t("client_portal.requests.empty_title")}
+                description={t("client_portal.requests.empty_description")}
+                customButton={<NewRequestButton />}
+                rootClassName="rounded-lg border border-subtle py-10"
+              />
+            )
+          ) : error ? (
+            <PortalLoadError onRetry={() => void mutate()} />
+          ) : (
+            <PortalListLoader />
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

@@ -13,6 +13,7 @@ import { setToast } from "@plane/blocks/toast";
 import type { TIssue, TNameDescriptionLoader } from "@plane/types";
 import { EFileAssetType, EInboxIssueSource, EInboxIssueStatus } from "@plane/types";
 // components
+import { ClientRequestAnswersCard } from "@/components/client-portal/team/request-answers-card";
 import { DescriptionVersionsRoot } from "@/components/core/description-versions";
 import { DescriptionInput } from "@/components/editor/rich-text/description-input";
 import { DescriptionInputLoader } from "@/components/editor/rich-text/description-input/loader";
@@ -26,6 +27,7 @@ import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useMember } from "@/hooks/store/use-member";
 import { useProjectInbox } from "@/hooks/store/use-project-inbox";
 import { useUser } from "@/hooks/store/user";
+import { useClientRequesterName } from "@/hooks/use-clients";
 import useReloadConfirmations from "@/hooks/use-reload-confirmation";
 // services
 import { IntakeWorkItemVersionService } from "@/services/inbox";
@@ -52,6 +54,7 @@ export const InboxIssueMainContent = observer(function InboxIssueMainContent(pro
   // store hooks
   const { data: currentUser } = useUser();
   const { getUserDetails } = useMember();
+  const requesterName = useClientRequesterName(workspaceSlug, projectId, inboxIssue.issue.id);
   const { loader } = useProjectInbox();
   const { removeIssue, archiveIssue } = useIssueDetail();
   // reload confirmation
@@ -139,6 +142,8 @@ export const InboxIssueMainContent = observer(function InboxIssueMainContent(pro
           readOnlyClassName="text-h3-semibold"
         />
 
+        <ClientRequestAnswersCard workspaceSlug={workspaceSlug} projectId={issue.project_id} issueId={issue.id} />
+
         {loader === "issue-loading" || issue.description_html === undefined ? (
           <DescriptionInputLoader />
         ) : (
@@ -181,7 +186,7 @@ export const InboxIssueMainContent = observer(function InboxIssueMainContent(pro
                 createdByDisplayName:
                   inboxIssue.source === EInboxIssueSource.FORMS
                     ? "Intake Form user"
-                    : (getUserDetails(issue.created_by ?? "")?.display_name ?? ""),
+                    : (getUserDetails(issue.created_by ?? "")?.display_name ?? requesterName ?? ""),
                 id: issue.id,
                 isRestoreDisabled: !isEditable,
               }}

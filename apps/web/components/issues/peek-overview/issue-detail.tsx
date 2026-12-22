@@ -12,12 +12,14 @@ import type { EditorRefApi } from "@plane/editor";
 import { EFileAssetType } from "@plane/types";
 import type { TNameDescriptionLoader } from "@plane/types";
 // components
+import { ClientRequestAnswersCard } from "@/components/client-portal/team/request-answers-card";
 import { DescriptionVersionsRoot } from "@/components/core/description-versions";
 import { DescriptionInput } from "@/components/editor/rich-text/description-input";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useMember } from "@/hooks/store/use-member";
 import { useUser } from "@/hooks/store/user";
+import { useClientRequesterName } from "@/hooks/use-clients";
 import useReloadConfirmations from "@/hooks/use-reload-confirmation";
 // plane web components
 import { IssueTypeSwitcher } from "@/components/issues/issue-type-switcher";
@@ -47,8 +49,17 @@ type Props = {
 };
 
 export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetails(props: Props) {
-  const { editorRef, workspaceSlug, issueId, issueOperations, disabled, isArchived, isSubmitting, setIsSubmitting } =
-    props;
+  const {
+    editorRef,
+    workspaceSlug,
+    projectId,
+    issueId,
+    issueOperations,
+    disabled,
+    isArchived,
+    isSubmitting,
+    setIsSubmitting,
+  } = props;
   // store hooks
   const { data: currentUser } = useUser();
   const {
@@ -56,6 +67,7 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
   } = useIssueDetail();
 
   const { getUserDetails } = useMember();
+  const requesterName = useClientRequesterName(workspaceSlug, projectId, issueId);
   // reload confirmation
   const { setShowAlert } = useReloadConfirmations(isSubmitting === "submitting");
 
@@ -124,6 +136,8 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
         disabled={disabled || isArchived}
       />
 
+      <ClientRequestAnswersCard workspaceSlug={workspaceSlug} projectId={issue.project_id} issueId={issue.id} />
+
       <DescriptionOverflow>
         <DescriptionInput
           issueSequenceId={issue.sequence_id}
@@ -163,7 +177,7 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
             className="shrink-0"
             entityInformation={{
               createdAt: issue.created_at ? new Date(issue.created_at) : new Date(),
-              createdByDisplayName: getUserDetails(issue.created_by ?? "")?.display_name ?? "",
+              createdByDisplayName: getUserDetails(issue.created_by ?? "")?.display_name ?? requesterName ?? "",
               id: issueId,
               isRestoreDisabled: disabled || isArchived,
             }}
