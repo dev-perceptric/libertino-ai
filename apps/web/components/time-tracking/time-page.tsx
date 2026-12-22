@@ -32,7 +32,7 @@ import { useTimeEntries, useTimeReport } from "@/hooks/use-time-tracking";
 // local imports
 import { TimeEntriesTable } from "./entries-table";
 import { exportTime } from "./export-time";
-import { getIntlLocale, showTimeError, useDuration } from "./helper";
+import { getIntlLocale, showTimeError, sumAmounts, useAmounts, useDuration } from "./helper";
 import { LogTimeDialog } from "./log-time-dialog";
 import type { TTimeGroup } from "./report-table";
 import { sumMinutes, TimeReportTable } from "./report-table";
@@ -44,7 +44,7 @@ const ALL_CLIENTS = "all";
 const NO_CLIENT = "none";
 const GROUPS: TTimeGroup[] = ["client", "person", "project"];
 
-/** Where the team's hours go: per client, person or project, with what they're worth for admins. */
+/** Where the team's hours go: per client, person or project, with what they're worth for people who see amounts. */
 export const TimePage = observer(function TimePage(props: { workspaceSlug: string }) {
   const { workspaceSlug } = props;
   // states
@@ -58,8 +58,7 @@ export const TimePage = observer(function TimePage(props: { workspaceSlug: strin
   const { currentWorkspace } = useWorkspace();
   const { workspaceUserInfo, allowPermissions } = useUserPermissions();
   // derived values
-  const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
-  const canView = isAdmin || allowPermissions([EUserPermissions.MEMBER], EUserPermissionsLevel.WORKSPACE);
+  const canView = allowPermissions([EUserPermissions.ADMIN, EUserPermissions.MEMBER], EUserPermissionsLevel.WORKSPACE);
   // hooks
   const { start, end, isMonth } = usePeriodDays(period);
   const filters = { start, end, ...(client === ALL_CLIENTS ? {} : { client }) };
@@ -71,16 +70,14 @@ export const TimePage = observer(function TimePage(props: { workspaceSlug: strin
   const { t, currentLocale } = useTranslation();
   const intlLocale = getIntlLocale(currentLocale);
   const formatDuration = useDuration();
+  const formatAmounts = useAmounts();
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
 
-  const formatMoney = (amount: number) =>
-    new Intl.NumberFormat(intlLocale, { style: "currency", currency: currentWorkspace?.currency ?? "USD" }).format(
-      amount
-    );
   const rows = (report?.rows ?? []).filter((row) => client === ALL_CLIENTS || (row.client_id ?? NO_CLIENT) === client);
   const minutes = sumMinutes(rows);
   const billable = rows.reduce((sum, row) => sum + row.billable_minutes, 0);
-  const worth = rows.reduce((sum, row) => sum + (row.worth ?? 0), 0);
+  const showsWorth = rows.some((row) => row.worth !== undefined);
+  const worth = formatAmounts(sumAmounts(rows.flatMap((row) => row.worth ?? [])));
   const withMonthlyHours = (report?.clients ?? []).filter(
     ({ id, monthly_hours }) => monthly_hours && (client === ALL_CLIENTS || client === id)
   );
@@ -108,12 +105,13 @@ export const TimePage = observer(function TimePage(props: { workspaceSlug: strin
           label: t("time.billable"),
           value: (entry) => t(entry.client_id && entry.is_billable ? "time.report.yes" : "time.report.no"),
         },
-        ...(isAdmin
+        { label: t("budgets.entry.billed_hours"), value: (entry) => Number((entry.billable_minutes / 60).toFixed(2)) },
+        { label: t("budgets.list.name"), value: (entry) => entry.budget_name ?? "" },
+        { label: t("budgets.entry.line"), value: (entry) => entry.line_name ?? "" },
+        ...(showsWorth
           ? [
-              {
-                label: `${t("time.report.worth")} (${currentWorkspace?.currency})`,
-                value: (entry: TTimeEntry) => entry.worth ?? 0,
-              },
+              { label: t("time.report.worth"), value: ({ worth: item }: TTimeEntry) => (item ? Number(item.amount) : 0) },
+              { label: t("budgets.list.currency"), value: ({ worth: item }: TTimeEntry) => item?.currency ?? "" },
             ]
           : []),
       ]);
@@ -222,8 +220,8 @@ export const TimePage = observer(function TimePage(props: { workspaceSlug: strin
                 >
                   {formatDuration(billable)}
                 </StatTile>
-                {isAdmin && (
-                  <StatTile label={t("time.report.worth")} value={formatMoney(worth)}>
+                {showsWorth && (
+                  <StatTile label={t("time.report.worth")} value={worth || "–"}>
                     {t(billable && !worth ? "time.report.worth_no_rate" : "time.report.worth_description")}
                   </StatTile>
                 )}
@@ -255,7 +253,7 @@ export const TimePage = observer(function TimePage(props: { workspaceSlug: strin
                   rows={rows}
                   groupBy={groupBy}
                   isMonth={isMonth}
-                  formatMoney={isAdmin ? formatMoney : undefined}
+                  showsWorth={showsWorth}
                 />
               </section>
               {list && list.entries.length > 0 && (

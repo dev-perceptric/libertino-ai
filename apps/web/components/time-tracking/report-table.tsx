@@ -9,13 +9,13 @@ import { sortBy } from "lodash-es";
 // plane imports
 import { LinearProgress } from "@makeplane/propel/components/linear-progress";
 import { useTranslation } from "@plane/i18n";
-import type { TTimeReport, TTimeReportRow } from "@plane/types";
+import type { TAmount, TTimeReport, TTimeReportRow } from "@plane/types";
 import { cn } from "@plane/utils";
 // components
 import type { DataTableColumn } from "@/components/common/data-table";
 import { DataTable } from "@/components/common/data-table";
 // local imports
-import { useDuration } from "./helper";
+import { sumAmounts, useAmounts, useDuration } from "./helper";
 
 export type TTimeGroup = "client" | "person" | "project";
 
@@ -24,7 +24,7 @@ type TGroupRow = {
   name: string;
   minutes: number;
   billable: number;
-  worth: number;
+  worth: TAmount[];
   /** Minutes the client pays for each month */
   included: number | null;
 };
@@ -49,15 +49,16 @@ type Props = {
   groupBy: TTimeGroup;
   /** Monthly hours only make sense for a month. */
   isMonth: boolean;
-  /** Leaves the money out when it's missing, which it is for everyone but admins. */
-  formatMoney?: (amount: number) => string;
+  /** For people who see amounts */
+  showsWorth: boolean;
 };
 
 export function TimeReportTable(props: Props) {
-  const { report, rows, groupBy, isMonth, formatMoney } = props;
+  const { report, rows, groupBy, isMonth, showsWorth } = props;
   // hooks
   const { t } = useTranslation();
   const formatDuration = useDuration();
+  const formatAmounts = useAmounts();
 
   const names = { client: report.clients, person: report.people, project: report.projects }[groupBy];
   const groups = new Map<string, TGroupRow>();
@@ -69,12 +70,12 @@ export function TimeReportTable(props: Props) {
       name: names.find((item) => item.id === id)?.name || t("time.report.no_client"),
       minutes: 0,
       billable: 0,
-      worth: 0,
+      worth: [],
       included: client?.monthly_hours ? client.monthly_hours * 60 : null,
     };
     group.minutes += row.minutes;
     group.billable += row.billable_minutes;
-    group.worth += row.worth ?? 0;
+    group.worth = sumAmounts([...group.worth, ...(row.worth ?? [])]);
     groups.set(id, group);
   }
 
@@ -132,8 +133,8 @@ export function TimeReportTable(props: Props) {
           },
         ]
       : []),
-    ...(formatMoney
-      ? [numberColumn<TGroupRow>("worth", t("time.report.worth"), (row) => (row.worth ? formatMoney(row.worth) : "–"))]
+    ...(showsWorth
+      ? [numberColumn<TGroupRow>("worth", t("time.report.worth"), (row) => formatAmounts(row.worth) || "–")]
       : []),
   ];
 

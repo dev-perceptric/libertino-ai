@@ -91,7 +91,6 @@
     },
     "client": {
       "hourly_rate": "Hodinová sadzba ({currency})",
-      "hourly_rate_description": "Vidia to iba správcovia. Menu môžete zmeniť v nastaveniach pracovného priestoru.",
       "monthly_hours": "Hodiny za mesiac",
       "monthly_hours_description": "Ak klient platí za pevný počet hodín, uvidíte, koľko ich zostáva.",
       "invalid_rate": "Zadajte sumu, napríklad 90.",

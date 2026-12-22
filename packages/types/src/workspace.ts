@@ -114,6 +114,8 @@ export interface IWorkspaceMemberMe {
   view_props: IWorkspaceViewProps;
   workspace: string;
   draft_issue_count: number;
+  /** Whose amounts this person sees */
+  money_access: TMoneyAccess;
 }
 
 export interface ILastActiveWorkspaceDetails {

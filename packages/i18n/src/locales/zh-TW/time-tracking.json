@@ -91,7 +91,6 @@
     },
     "client": {
       "hourly_rate": "每小時費率（{currency}）",
-      "hourly_rate_description": "只有管理員看得到這項資訊。您可以在工作區設定中變更貨幣。",
       "monthly_hours": "每月時數",
       "monthly_hours_description": "如果客戶依固定時數付費，您可以看到還剩多少小時。",
       "invalid_rate": "請輸入金額，例如 90。",

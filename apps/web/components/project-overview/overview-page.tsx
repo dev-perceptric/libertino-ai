@@ -6,6 +6,7 @@
 
 import { useState } from "react";
 import { observer } from "mobx-react";
+import Link from "next/link";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -17,6 +18,7 @@ import { useTranslation } from "@plane/i18n";
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
 import { CommonProjectBreadcrumbs } from "@/components/breadcrumbs/common";
 import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb-props";
+import { useHoursLabel } from "@/components/budgets/helper";
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { StatTile, StatTiles } from "@/components/common/stat-tiles";
@@ -55,6 +57,7 @@ export const ProjectOverviewPage = observer(function ProjectOverviewPage(props: 
   const { t, currentLocale } = useTranslation();
   const { formatAgo, formatDate } = useDates();
   const formatDuration = useDuration();
+  const getHoursLabel = useHoursLabel();
   // derived values
   const project = getProjectById(projectId);
 
@@ -65,7 +68,7 @@ export const ProjectOverviewPage = observer(function ProjectOverviewPage(props: 
 
   const renderTiles = () => {
     if (!overview) return null;
-    const { counts, clients, time, updates, waiting } = overview;
+    const { budgets, counts, clients, time, updates, waiting } = overview;
     const latest = updates[0];
     const open = counts.todo + counts.started + counts.waiting;
     const total = open + counts.done;
@@ -120,6 +123,18 @@ export const ProjectOverviewPage = observer(function ProjectOverviewPage(props: 
               total: formatDuration(time.client.monthly_hours * 60),
             })}
         </StatTile>
+        {budgets.length > 0 && (
+          <StatTile
+            label={t("budgets.overview.label")}
+            value={getHoursLabel(budgets[0])}
+            isAlert={budgets[0].attention === "over"}
+          >
+            <Link href={`/${workspaceSlug}/budgets/${budgets[0].id}/`} className="hover:underline">
+              {budgets[0].name}
+            </Link>
+            {budgets.length > 1 && ` ${t("budgets.overview.more", { count: budgets.length - 1 })}`}
+          </StatTile>
+        )}
       </StatTiles>
     );
   };

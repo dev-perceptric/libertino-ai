@@ -24,6 +24,7 @@ import { TimeTrackingService } from "@/services/time-tracking.service";
 import { EntryActions } from "./entry-actions";
 import { today, useDuration } from "./helper";
 import { TimeFormDialog } from "./time-form-dialog";
+import { WorkItemLine } from "./work-item-line";
 import { TimerButton } from "./timer-button";
 
 const timeTrackingService = new TimeTrackingService();
@@ -65,6 +66,7 @@ export const WorkItemTimeSection = observer(function WorkItemTimeSection(props: 
             {minutes ? formatDuration(minutes) : t("time.none")}
           </span>
         </SidebarPropertyListItem>
+        <WorkItemLine workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} disabled={disabled} />
         {!disabled && (
           <div className="flex flex-wrap gap-2">
             <TimerButton workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} />
@@ -110,6 +112,7 @@ export const WorkItemTimeSection = observer(function WorkItemTimeSection(props: 
         workItem={workItem}
         clientName={clientName}
         initial={{ minutes: 0, date: today(), note: "", is_billable: true }}
+        place={{ workspaceSlug, projectId, issueId }}
         onClose={() => setIsLogOpen(false)}
         onSave={async (payload) => {
           await timeTrackingService.logTime(workspaceSlug, projectId, issueId, payload);

@@ -91,7 +91,6 @@
     },
     "client": {
       "hourly_rate": "Uurtarief ({currency})",
-      "hourly_rate_description": "Alleen beheerders zien dit. Je kunt de valuta wijzigen in de instellingen van je werkruimte.",
       "monthly_hours": "Uren per maand",
       "monthly_hours_description": "Betaalt de klant voor een vast aantal uren, dan zie je hoeveel er nog over zijn.",
       "invalid_rate": "Vul een bedrag in, bijvoorbeeld 90.",

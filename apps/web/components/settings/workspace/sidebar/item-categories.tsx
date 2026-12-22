@@ -22,6 +22,7 @@ import { SettingsSidebarItem } from "@/components/settings/sidebar/item";
 import { SettingsSidebarSectionHeading } from "@/components/settings/sidebar/section-heading";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
+import { useMoneyAccess } from "@/hooks/use-money-access";
 // local imports
 import { WORKSPACE_SETTINGS_ICONS } from "./item-icon";
 
@@ -31,6 +32,7 @@ export const WorkspaceSettingsSidebarItemCategories = observer(function Workspac
   const pathname = usePathname();
   // store hooks
   const { allowPermissions } = useUserPermissions();
+  const { seesAll } = useMoneyAccess(workspaceSlug ?? "");
   // translation
   const { t } = useTranslation();
 
@@ -38,8 +40,10 @@ export const WorkspaceSettingsSidebarItemCategories = observer(function Workspac
     <div className="mt-1.5 flex flex-col divide-y divide-subtle px-3 pb-2">
       {WORKSPACE_SETTINGS_CATEGORIES.map((category) => {
         const categoryItems = GROUPED_WORKSPACE_SETTINGS[category];
-        const accessibleItems = categoryItems.filter((item) =>
-          allowPermissions(item.access, EUserPermissionsLevel.WORKSPACE, workspaceSlug)
+        const accessibleItems = categoryItems.filter(
+          (item) =>
+            allowPermissions(item.access, EUserPermissionsLevel.WORKSPACE, workspaceSlug) &&
+            (item.key !== "prices" || seesAll)
         );
 
         if (accessibleItems.length === 0) return null;

@@ -91,7 +91,6 @@
     },
     "client": {
       "hourly_rate": "Tarif orar ({currency})",
-      "hourly_rate_description": "Doar administratorii văd acest tarif. Puteți schimba moneda în setările spațiului de lucru.",
       "monthly_hours": "Ore pe lună",
       "monthly_hours_description": "Dacă plătește pentru un număr fix de ore, veți vedea câte au mai rămas.",
       "invalid_rate": "Introduceți o sumă, de exemplu 90.",

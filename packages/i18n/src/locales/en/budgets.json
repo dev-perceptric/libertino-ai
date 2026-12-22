@@ -257,6 +257,8 @@
     "overview": {
       "label": "Budget",
       "more": "{count, plural, one {and # more} other {and # more}}"
-    }
+    },
+    "client_rate_description": "Only people who see all amounts can see this.",
+    "no_amounts": "You can't see amounts yet. An admin can change that on the Members page."
   }
 }

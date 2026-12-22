@@ -81,7 +81,6 @@
     },
     "nobody": "Nieprzypisane",
     "others": "{count, plural, one {# inny} few {# inne} many {# innych} other {# innego}}",
-    "nothing": "Na razie nie ma tu nic do pokazania.",
-    "admins_only": "Widzą to tylko administratorzy."
+    "nothing": "Na razie nie ma tu nic do pokazania."
   }
 }

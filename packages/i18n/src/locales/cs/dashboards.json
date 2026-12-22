@@ -81,7 +81,6 @@
     },
     "nobody": "Nepřiřazeno",
     "others": "{count, plural, one {# další} few {# další} many {# dalšího} other {# dalších}}",
-    "nothing": "Teď tu není co zobrazit.",
-    "admins_only": "Tohle vidí jen správci."
+    "nothing": "Teď tu není co zobrazit."
   }
 }

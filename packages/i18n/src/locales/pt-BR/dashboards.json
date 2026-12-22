@@ -81,7 +81,6 @@
     },
     "nobody": "Sem responsável",
     "others": "{count, plural, one {Mais #} many {Mais #} other {Mais #}}",
-    "nothing": "Nada para mostrar no momento.",
-    "admins_only": "Só administradores podem ver isto."
+    "nothing": "Nada para mostrar no momento."
   }
 }

@@ -81,7 +81,6 @@
     },
     "nobody": "担当者なし",
     "others": "{count, plural, other {他#件}}",
-    "nothing": "今は表示するものがありません。",
-    "admins_only": "管理者だけが見られます。"
+    "nothing": "今は表示するものがありません。"
   }
 }

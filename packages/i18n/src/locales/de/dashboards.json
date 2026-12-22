@@ -81,7 +81,6 @@
     },
     "nobody": "Nicht zugewiesen",
     "others": "{count, plural, one {# weiteres} other {# weitere}}",
-    "nothing": "Im Moment gibt es hier nichts zu sehen.",
-    "admins_only": "Nur Admins können das sehen."
+    "nothing": "Im Moment gibt es hier nichts zu sehen."
   }
 }

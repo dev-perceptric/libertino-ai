@@ -17,11 +17,14 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
 import { setToast } from "@plane/blocks/toast";
-import type { IUser, IWorkspaceMember } from "@plane/types";
+import type { IUser, IWorkspaceMember, TMoneyAccess } from "@plane/types";
 // plane ui
 import { Select } from "@plane/blocks/select";
+import { SelectField } from "@makeplane/propel/components/select-field";
 // helpers
 import { getFileURL } from "@plane/utils";
+// components
+import { showTimeError } from "@/components/time-tracking/helper";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
@@ -30,6 +33,8 @@ export interface RowData {
   member: IWorkspaceMember;
   role: EUserPermissions;
   is_active: boolean;
+  /** Only admins get this */
+  money_access?: TMoneyAccess;
 }
 
 type NameProps = {
@@ -173,5 +178,49 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
         />
       )}
     </>
+  );
+});
+
+const MONEY_ACCESS: TMoneyAccess[] = ["none", "own", "all"];
+
+/** Whose amounts someone sees. Admins always see everything, and guests never see any. */
+export const MoneyColumn = observer(function MoneyColumn(props: AccountTypeProps) {
+  const { rowData, workspaceSlug } = props;
+  // store hooks
+  const {
+    workspace: { updateMember },
+  } = useMember();
+  // plane hooks
+  const { t } = useTranslation();
+  // derived values
+  const { id, display_name } = rowData.member;
+
+  if (rowData.is_active === false) return null;
+  if (rowData.role !== EUserPermissions.MEMBER)
+    return (
+      <span className="block w-36 text-tertiary">
+        {t(rowData.role === EUserPermissions.ADMIN ? "budgets.money_access.all" : "budgets.money_access.none")}
+      </span>
+    );
+
+  const handleChange = async (money_access: TMoneyAccess | null) => {
+    if (!money_access || money_access === rowData.money_access) return;
+    try {
+      await updateMember(workspaceSlug, id, { money_access });
+    } catch (error) {
+      showTimeError(t("budgets.money_access.failed"), error, t("client_portal.common.try_again"));
+    }
+  };
+
+  return (
+    <SelectField<TMoneyAccess>
+      variant="ghost"
+      size="md"
+      width="fit"
+      aria-label={`${display_name}: ${t("budgets.money_access.label")}`}
+      options={MONEY_ACCESS.map((value) => ({ value, label: t(`budgets.money_access.${value}`) }))}
+      value={rowData.money_access ?? "none"}
+      onValueChange={(value) => void handleChange(value)}
+    />
   );
 });

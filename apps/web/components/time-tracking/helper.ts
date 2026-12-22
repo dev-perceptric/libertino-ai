@@ -8,6 +8,7 @@ import { useCallback } from "react";
 // plane imports
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
+import type { TAmount } from "@plane/types";
 import { getDate, renderFormattedPayloadDate } from "@plane/utils";
 
 export const MAX_MINUTES = 24 * 60;
@@ -50,3 +51,26 @@ export const toMinutes = (seconds: number) => Math.max(1, Math.round(seconds / 6
 
 export const showTimeError = (title: string, error: unknown, fallback: string) =>
   setToast({ type: "error", title, message: (error as { error?: string } | undefined)?.error ?? fallback });
+
+/** One amount per currency. Different currencies are never added up. */
+export const sumAmounts = (amounts: (TAmount | null | undefined)[]): TAmount[] => {
+  const totals = new Map<string, number>();
+  for (const item of amounts)
+    if (item) totals.set(item.currency, (totals.get(item.currency) ?? 0) + Number(item.amount));
+  return [...totals].map(([currency, total]) => ({ currency, amount: total.toFixed(2) }));
+};
+
+/** "$1,200.00 + €300.00" in the reader's language. Nothing without an amount. */
+export const useAmounts = () => {
+  const { currentLocale } = useTranslation();
+  return useCallback(
+    (amounts: TAmount[]) =>
+      amounts
+        .filter(({ amount }) => Number(amount))
+        .map(({ currency, amount }) =>
+          new Intl.NumberFormat(getIntlLocale(currentLocale), { style: "currency", currency }).format(Number(amount))
+        )
+        .join(" + "),
+    [currentLocale]
+  );
+};

@@ -81,7 +81,6 @@
     },
     "nobody": "Not assigned",
     "others": "{count, plural, one {# other} other {# others}}",
-    "nothing": "Nothing to show right now.",
-    "admins_only": "Only admins can see this."
+    "nothing": "Nothing to show right now."
   }
 }

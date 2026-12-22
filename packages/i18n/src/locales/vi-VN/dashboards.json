@@ -81,7 +81,6 @@
     },
     "nobody": "Chưa giao",
     "others": "{count, plural, other {# mục khác}}",
-    "nothing": "Hiện chưa có gì để hiển thị.",
-    "admins_only": "Chỉ quản trị viên mới xem được."
+    "nothing": "Hiện chưa có gì để hiển thị."
   }
 }

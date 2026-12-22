@@ -12,6 +12,7 @@ import type { TChartMeasure, TChartSplit } from "@plane/types";
 import { today } from "@/components/time-tracking/helper";
 // hooks
 import { useUserPermissions, useUserProfile } from "@/hooks/store/user";
+import { useMoneyAccess } from "@/hooks/use-money-access";
 // services
 import { TeamDashboardService } from "@/services/team-dashboard.service";
 
@@ -22,19 +23,20 @@ const MONDAY = 1;
 /** The dashboards of a workspace. Guests never load them. */
 export const useDashboards = (workspaceSlug: string) => {
   const { allowPermissions } = useUserPermissions();
-  const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
-  const canView =
-    isAdmin || allowPermissions([EUserPermissions.MEMBER], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
+  const canView = allowPermissions(
+    [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
+    EUserPermissionsLevel.WORKSPACE,
+    workspaceSlug
+  );
   const dashboards = useSWR(canView ? `DASHBOARDS_${workspaceSlug}` : null, () => dashboardService.list(workspaceSlug));
-  return { ...dashboards, isAdmin, canView };
+  return { ...dashboards, canView };
 };
 
-/** The numbers for a chart. Only admins load what time is worth. */
+/** The numbers for a chart. Only people who see every amount load what time is worth. */
 export const useChartData = (workspaceSlug: string, measure: TChartMeasure, split: TChartSplit) => {
-  const { allowPermissions } = useUserPermissions();
+  const { seesAll } = useMoneyAccess(workspaceSlug);
   const { data: userProfile } = useUserProfile();
-  const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
-  const isHidden = measure === "worth" && !isAdmin;
+  const isHidden = measure === "worth" && !seesAll;
   const day = today();
   const weekStart = userProfile?.start_of_the_week ?? MONDAY;
   const chart = useSWR(

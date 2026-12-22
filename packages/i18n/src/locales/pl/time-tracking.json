@@ -91,7 +91,6 @@
     },
     "client": {
       "hourly_rate": "Stawka godzinowa ({currency})",
-      "hourly_rate_description": "Widzą to tylko administratorzy. Walutę można zmienić w ustawieniach przestrzeni roboczej.",
       "monthly_hours": "Godziny miesięcznie",
       "monthly_hours_description": "Jeśli klient płaci za stałą liczbę godzin, będzie tu widać, ile ich zostało.",
       "invalid_rate": "Proszę podać kwotę, na przykład 90.",

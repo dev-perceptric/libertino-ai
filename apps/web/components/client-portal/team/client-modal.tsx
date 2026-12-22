@@ -26,9 +26,10 @@ import { useTranslation } from "@plane/i18n";
 import type { TClientCompany } from "@plane/types";
 // components
 import { ProjectSelect } from "@/components/dropdowns/project/project-select";
+import { CurrencySelect } from "@/components/global/currency-select";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
-import { useWorkspace } from "@/hooks/store/use-workspace";
+import { useMoneyAccess } from "@/hooks/use-money-access";
 // services
 import { ClientsService } from "@/services/client-portal";
 // local imports
@@ -51,6 +52,7 @@ const ClientForm = observer(function ClientForm(props: Props) {
   const [requestProjectId, setRequestProjectId] = useState<string | null>(client.request_project_id);
   const [sharesNewWork, setSharesNewWork] = useState(client.shares_new_work);
   const [hourlyRate, setHourlyRate] = useState(String(client.hourly_rate ?? ""));
+  const [currency, setCurrency] = useState(client.currency);
   const [monthlyHours, setMonthlyHours] = useState(String(client.monthly_hours ?? ""));
   const [rateError, setRateError] = useState<string | undefined>();
   const [hoursError, setHoursError] = useState<string | undefined>();
@@ -58,7 +60,7 @@ const ClientForm = observer(function ClientForm(props: Props) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   // store hooks
   const { getProjectById } = useProject();
-  const { currentWorkspace } = useWorkspace();
+  const { seesAll } = useMoneyAccess(workspaceSlug);
   // plane hooks
   const { t } = useTranslation();
   // New requests land in the first project until someone picks another one
@@ -87,7 +89,10 @@ const ClientForm = observer(function ClientForm(props: Props) {
           project_ids: projectIds,
           request_project_id: requestProject,
           shares_new_work: sharesNewWork,
-          hourly_rate: rate && Math.round(rate * 100) / 100,
+          // Left alone when this person can't see it
+          ...(seesAll && { hourly_rate: rate && Math.round(rate * 100) / 100 }),
+          // Without a choice of its own, a client follows the workspace
+          ...(currency !== client.currency && { currency }),
           monthly_hours: hours,
         })
       );
@@ -157,14 +162,18 @@ const ClientForm = observer(function ClientForm(props: Props) {
               checked={sharesNewWork}
               onCheckedChange={setSharesNewWork}
             />
+            {seesAll && (
+              <CurrencySelect label={t("budgets.client_currency")} value={currency} onChange={setCurrency} />
+            )}
+            {seesAll && (
             <InputField
               size="lg"
               orientation="vertical"
               name="hourly_rate"
               inputMode="decimal"
               autoComplete="off"
-              label={t("time.client.hourly_rate", { currency: currentWorkspace?.currency ?? "" })}
-              description={t("time.client.hourly_rate_description")}
+              label={t("time.client.hourly_rate", { currency })}
+              description={t("budgets.client_rate_description")}
               placeholder="90"
               value={hourlyRate}
               onChange={(e) => {
@@ -173,6 +182,7 @@ const ClientForm = observer(function ClientForm(props: Props) {
               }}
               error={rateError}
             />
+            )}
             <InputField
               size="lg"
               orientation="vertical"

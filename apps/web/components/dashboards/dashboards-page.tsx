@@ -33,6 +33,7 @@ import { showTimeError } from "@/components/time-tracking/helper";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 import { useDashboards } from "@/hooks/use-dashboards";
+import { useMoneyAccess } from "@/hooks/use-money-access";
 import useReloadConfirmations from "@/hooks/use-reload-confirmation";
 // services
 import { TeamDashboardService } from "@/services/team-dashboard.service";
@@ -68,7 +69,8 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
   const router = useRouter();
   const { t } = useTranslation();
   const { workspaceUserInfo } = useUserPermissions();
-  const { data: dashboards, error, mutate, isAdmin, canView } = useDashboards(workspaceSlug);
+  const { data: dashboards, error, mutate, canView } = useDashboards(workspaceSlug);
+  const { seesAll } = useMoneyAccess(workspaceSlug);
   const { setShowAlert } = useReloadConfirmations(true, t("dashboards.discard.leave"));
   // derived values
   const saved = dashboards?.find(({ id }) => id === dashboardId) ?? dashboards?.[0];
@@ -339,7 +341,7 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
                 <ChartSettings
                   key={selected.id}
                   chart={selected}
-                  isAdmin={isAdmin}
+                  seesWorth={seesAll}
                   onChange={(change) =>
                     updateDraft({
                       charts: draft.charts.map((chart) =>

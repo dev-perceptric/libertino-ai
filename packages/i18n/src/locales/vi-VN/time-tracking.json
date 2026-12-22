@@ -91,7 +91,6 @@
     },
     "client": {
       "hourly_rate": "Mức phí theo giờ ({currency})",
-      "hourly_rate_description": "Chỉ quản trị viên thấy mục này. Bạn có thể đổi loại tiền tệ trong phần cài đặt không gian làm việc.",
       "monthly_hours": "Số giờ mỗi tháng",
       "monthly_hours_description": "Nếu khách hàng trả phí cho một số giờ cố định, bạn sẽ thấy còn lại bao nhiêu giờ.",
       "invalid_rate": "Vui lòng nhập số tiền, ví dụ 90.",

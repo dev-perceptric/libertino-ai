@@ -81,7 +81,6 @@
     },
     "nobody": "Sin asignar",
     "others": "{count, plural, one {# más} many {# más} other {# más}}",
-    "nothing": "No hay nada que mostrar por ahora.",
-    "admins_only": "Solo los administradores pueden ver esto."
+    "nothing": "No hay nada que mostrar por ahora."
   }
 }

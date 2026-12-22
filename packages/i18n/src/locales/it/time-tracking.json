@@ -91,7 +91,6 @@
     },
     "client": {
       "hourly_rate": "Tariffa oraria ({currency})",
-      "hourly_rate_description": "Solo gli amministratori la vedono. Può cambiare la valuta nelle impostazioni del Suo spazio di lavoro.",
       "monthly_hours": "Ore al mese",
       "monthly_hours_description": "Se il cliente paga per un numero fisso di ore, vedrà quante ne restano.",
       "invalid_rate": "Inserisca un importo, ad esempio 90.",

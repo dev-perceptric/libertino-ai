@@ -21,21 +21,22 @@ const NO_SPLIT = "none";
 
 type Props = {
   chart: TDashboardChart;
-  isAdmin: boolean;
+  /** Whether this person sees what time is worth */
+  seesWorth: boolean;
   onChange: (change: Partial<TDashboardChart>) => void;
   onClose: () => void;
 };
 
 /** What a chart counts, what it's split by and how it looks. */
 export function ChartSettings(props: Props) {
-  const { chart, isAdmin, onChange, onClose } = props;
+  const { chart, seesWorth, onChange, onClose } = props;
   // hooks
   const { t } = useTranslation();
   const getTitle = useChartTitle();
   // derived values
   const kinds = getKinds(chart.split);
-  // Members can't pick worth, but an admin may have added it to their dashboard
-  const measures = MEASURES.filter((measure) => measure !== "worth" || isAdmin || chart.measure === "worth");
+  // Someone else may have added worth to a dashboard they share
+  const measures = MEASURES.filter((measure) => measure !== "worth" || seesWorth || chart.measure === "worth");
 
   return (
     <div className="flex flex-col gap-5">

@@ -81,7 +81,6 @@
     },
     "nobody": "未分配",
     "others": "{count, plural, other {其他 # 项}}",
-    "nothing": "目前没有可显示的内容。",
-    "admins_only": "只有管理员可以查看。"
+    "nothing": "目前没有可显示的内容。"
   }
 }

@@ -91,7 +91,6 @@
     },
     "client": {
       "hourly_rate": "Hodinová sazba ({currency})",
-      "hourly_rate_description": "Vidí to jen správci. Měnu můžete změnit v nastavení pracovního prostoru.",
       "monthly_hours": "Hodiny za měsíc",
       "monthly_hours_description": "Pokud klient platí za pevný počet hodin, uvidíte, kolik jich zbývá.",
       "invalid_rate": "Zadejte částku, například 90.",

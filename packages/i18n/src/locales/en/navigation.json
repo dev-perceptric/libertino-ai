@@ -31,6 +31,12 @@
     "epics": "Epics",
     "upgrade_plan": "Upgrade plan",
     "plane_pro": "Libertino Pro",
-    "business": "Business"
+    "business": "Business",
+    "groups": {
+      "clients": "Clients",
+      "work": "Work",
+      "money": "Money",
+      "insights": "Insights"
+    }
   }
 }

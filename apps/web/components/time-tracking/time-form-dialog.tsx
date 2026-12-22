@@ -22,13 +22,15 @@ import {
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
 import { InputField } from "@makeplane/propel/components/input-field";
+import { SelectField } from "@makeplane/propel/components/select-field";
 import { CalendarOutline } from "@makeplane/propel/icons";
 import { DateSelect } from "@plane/blocks/property-select";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
-import type { TTimeEntryPayload } from "@plane/types";
+import type { TTimeEntry, TTimeEntryPayload } from "@plane/types";
 // hooks
 import { useUserProfile } from "@/hooks/store/user";
+import { useWorkItemLine } from "@/hooks/use-budgets";
 // local imports
 import { MAX_MINUTES, parseDay, showTimeError, toPayloadDate, useDuration } from "./helper";
 
@@ -38,7 +40,9 @@ type Props = {
   workItem?: string;
   /** Without a client there is nobody to bill. */
   clientName: string | null;
-  initial: TTimeEntryPayload;
+  initial: TTimeEntryPayload & Partial<Pick<TTimeEntry, "line_name" | "budget_name">>;
+  /** Where the work item is, for the budget lines its time can go on */
+  place?: { workspaceSlug: string; projectId: string; issueId: string };
   hideDay?: boolean;
   cancelLabel?: string;
   onClose: () => void;
@@ -50,16 +54,28 @@ type Props = {
 };
 
 /** People type "1.5" and "1,5". Empty counts as nothing. */
+const NO_LINE = "none";
+
 const toNumber = (value: string) => (value.trim() ? Number(value.trim().replace(",", ".")) : 0);
 
 const TimeForm = observer(function TimeForm(props: Props) {
-  const { title, workItem, clientName, initial, hideDay, cancelLabel, onClose, onThrowAway, onSave, children } = props;
+  const { title, workItem, clientName, initial, place, hideDay, cancelLabel, onClose, onThrowAway, onSave, children } =
+    props;
   // states
   const [hours, setHours] = useState(String(Math.floor(initial.minutes / 60) || ""));
   const [minutes, setMinutes] = useState(String(initial.minutes % 60 || ""));
   const [date, setDate] = useState(initial.date);
   const [note, setNote] = useState(initial.note);
   const [isBillable, setIsBillable] = useState(initial.is_billable);
+  // Only what someone picks here is sent. Otherwise Libertino finds the line
+  const [picked, setPicked] = useState<{ issueId: string; lineId: string | null } | undefined>();
+  const [initialBilled] = useState(() =>
+    initial.is_billable && initial.billable_minutes !== undefined && initial.billable_minutes !== initial.minutes
+      ? String(Number((initial.billable_minutes / 60).toFixed(2)))
+      : ""
+  );
+  const [billed, setBilled] = useState(initialBilled);
+  const [billedError, setBilledError] = useState<string | undefined>();
   const [error, setError] = useState<string | undefined>();
   const [busy, setBusy] = useState<"save" | "throw_away" | undefined>();
   // store hooks
@@ -67,6 +83,37 @@ const TimeForm = observer(function TimeForm(props: Props) {
   // hooks
   const { t } = useTranslation();
   const formatDuration = useDuration();
+  const { data: lineData } = useWorkItemLine(
+    place?.workspaceSlug ?? "",
+    place?.projectId ?? "",
+    place?.issueId ?? "",
+    date
+  );
+  // derived values
+  const choices = place && lineData;
+  const lines = choices?.lines ?? [];
+  // A choice for one work item says nothing about the next one
+  const lineId = picked && picked.issueId === place?.issueId ? picked.lineId : undefined;
+  const currentLineId = initial.service_id === undefined ? choices?.picked_id : initial.service_id;
+  const lineOptions = [
+    { value: NO_LINE, label: t("budgets.entry.none") },
+    ...lines.map(({ id, name, budget_name, left_minutes }) => ({
+      value: id,
+      label: name,
+      description:
+        left_minutes === null
+          ? budget_name
+          : t(left_minutes < 0 ? "budgets.entry.option_over" : "budgets.entry.option", {
+              budget: budget_name,
+              hours: formatDuration(Math.abs(left_minutes)),
+            }),
+    })),
+    // It's on a line that takes no new time, such as one of a finished budget
+    ...(initial.service_id && initial.line_name && !lines.some(({ id }) => id === initial.service_id)
+      ? [{ value: initial.service_id, label: initial.line_name, description: initial.budget_name ?? "" }]
+      : []),
+  ];
+  const showsBilled = Boolean(clientName && isBillable && choices?.can_bill);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -77,9 +124,23 @@ const TimeForm = observer(function TimeForm(props: Props) {
       setError(t("time.form.between"));
       return;
     }
+    const billedMinutes = billed.trim() ? Math.round(toNumber(billed) * 60) : total;
+    if (showsBilled && !(billedMinutes >= 0 && billedMinutes <= MAX_MINUTES)) {
+      setBilledError(t("budgets.line.invalid_number"));
+      return;
+    }
+    const data: TTimeEntryPayload = {
+      minutes: total,
+      date,
+      note: note.trim(),
+      is_billable: isBillable && !(showsBilled && billedMinutes === 0),
+      // Left alone, it follows the hours worked
+      ...(showsBilled && billed.trim() !== initialBilled && { billable_minutes: billedMinutes }),
+      ...(lineId !== undefined && { service_id: lineId }),
+    };
     setBusy("save");
     try {
-      if ((await onSave({ minutes: total, date, note: note.trim(), is_billable: isBillable })) === false) {
+      if ((await onSave(data)) === false) {
         setBusy(undefined);
         return;
       }
@@ -186,6 +247,17 @@ const TimeForm = observer(function TimeForm(props: Props) {
               value={note}
               onChange={(e) => setNote(e.target.value)}
             />
+            {place && lineOptions.length > 1 && (
+              <SelectField
+                size="lg"
+                label={t("budgets.entry.line")}
+                options={lineOptions}
+                value={(lineId === undefined ? currentLineId : lineId) ?? NO_LINE}
+                onValueChange={(value) =>
+                  setPicked({ issueId: place.issueId, lineId: !value || value === NO_LINE ? null : value })
+                }
+              />
+            )}
             {clientName && (
               <CheckboxField
                 size="lg"
@@ -194,6 +266,23 @@ const TimeForm = observer(function TimeForm(props: Props) {
                 description={t("time.form.billable_description", { client: clientName })}
                 checked={isBillable}
                 onCheckedChange={setIsBillable}
+              />
+            )}
+            {showsBilled && (
+              <InputField
+                size="lg"
+                orientation="vertical"
+                name="billed"
+                inputMode="decimal"
+                autoComplete="off"
+                label={t("budgets.entry.billed_hours")}
+                hint={t("budgets.entry.billed_hours_description")}
+                error={billedError}
+                value={billed}
+                onChange={(e) => {
+                  setBilled(e.target.value);
+                  setBilledError(undefined);
+                }}
               />
             )}
           </div>

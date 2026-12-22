@@ -91,7 +91,6 @@
     },
     "client": {
       "hourly_rate": "Hourly rate ({currency})",
-      "hourly_rate_description": "Only admins see this. You can change the currency in your workspace settings.",
       "monthly_hours": "Hours per month",
       "monthly_hours_description": "If they pay for a set number of hours, you'll see how many are left.",
       "invalid_rate": "Enter an amount, such as 90.",

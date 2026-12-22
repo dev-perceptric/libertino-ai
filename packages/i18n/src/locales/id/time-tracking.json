@@ -91,7 +91,6 @@
     },
     "client": {
       "hourly_rate": "Tarif per jam ({currency})",
-      "hourly_rate_description": "Hanya admin yang melihat ini. Anda bisa mengubah mata uang di pengaturan ruang kerja.",
       "monthly_hours": "Jam per bulan",
       "monthly_hours_description": "Jika mereka membayar untuk jumlah jam tertentu, Anda akan melihat berapa yang tersisa.",
       "invalid_rate": "Masukkan jumlah, misalnya 90.",

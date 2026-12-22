@@ -91,7 +91,6 @@
     },
     "client": {
       "hourly_rate": "Valor por hora ({currency})",
-      "hourly_rate_description": "Só administradores veem isto. Você pode mudar a moeda nas configurações do seu espaço de trabalho.",
       "monthly_hours": "Horas por mês",
       "monthly_hours_description": "Se o cliente paga por um número fixo de horas, você verá quantas ainda restam.",
       "invalid_rate": "Informe um valor, por exemplo, 90.",

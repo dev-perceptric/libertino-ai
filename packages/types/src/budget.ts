@@ -97,6 +97,8 @@ export type TBudgetDetail = TBudget & {
   runs_out_on: string | null;
   /** Time in the project that isn't on a budget */
   unplaced_minutes: number;
+  /** Give it to someone else */
+  can_set_owner: boolean;
 };
 
 export type TBudgetPayload = {
@@ -173,5 +175,7 @@ export type TWorkItemLine = {
   line: { id: string; name: string; budget_name: string; is_inherited: boolean } | null;
   /** The line new time would land on */
   picked_id: string | null;
+  /** Bill other hours than the ones that were worked */
+  can_bill: boolean;
   lines: { id: string; name: string; budget_id: string; budget_name: string; left_minutes: number | null }[];
 };

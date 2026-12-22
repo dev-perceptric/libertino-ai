@@ -91,7 +91,6 @@
     },
     "client": {
       "hourly_rate": "時間単価（{currency}）",
-      "hourly_rate_description": "管理者にのみ表示されます。通貨はワークスペースの設定で変更できます。",
       "monthly_hours": "1か月あたりの時間",
       "monthly_hours_description": "毎月決まった時間分の料金を受け取っている場合、残り時間を確認できます。",
       "invalid_rate": "90 のように金額を入力してください。",

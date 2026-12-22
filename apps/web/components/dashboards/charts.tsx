@@ -8,6 +8,8 @@
 import { useTranslation } from "@plane/i18n";
 import type { TDashboardChartData, TDashboardChart } from "@plane/types";
 import { cn } from "@plane/utils";
+// components
+import { useAmounts } from "@/components/time-tracking/helper";
 // local imports
 import { useChartValue, useRowLabel, useShortChartValue } from "./helper";
 
@@ -63,10 +65,22 @@ const useParts = (chart: TDashboardChart, data: TDashboardChartData, max: number
 
 type Props = { chart: TDashboardChart; data: TDashboardChartData };
 
+/** What clients pay in other currencies. It's never added to the total, so it has its own line. */
+export function OtherCurrencies(props: { data: TDashboardChartData }) {
+  const formatAmounts = useAmounts();
+  const others = formatAmounts(props.data.others ?? []);
+  return others ? <p className="text-body-xs-regular text-tertiary tabular-nums">+ {others}</p> : null;
+}
+
 export function NumberChart(props: Props) {
   const { chart, data } = props;
   const formatValue = useChartValue(chart.measure);
-  return <p className="text-h2-semibold break-words text-primary tabular-nums">{formatValue(data.total)}</p>;
+  return (
+    <div className="flex flex-col gap-0.5">
+      <p className="text-h2-semibold break-words text-primary tabular-nums">{formatValue(data.total)}</p>
+      <OtherCurrencies data={data} />
+    </div>
+  );
 }
 
 export function BarsChart(props: Props) {

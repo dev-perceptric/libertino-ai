@@ -1,0 +1,469 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import { useEffect, useRef, useState } from "react";
+// plane imports
+import { Badge } from "@makeplane/propel/components/badge";
+import { Button } from "@makeplane/propel/components/button";
+import { Icon } from "@makeplane/propel/components/icon";
+import { IconButton } from "@makeplane/propel/components/icon-button";
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@makeplane/propel/components/menu";
+import { SelectField } from "@makeplane/propel/components/select-field";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@makeplane/propel/components/table";
+import { ChevronDownOutline, ChevronUpOutline, DeleteOutline, EditOutline, LockOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
+import { DragHandle } from "@plane/blocks/common";
+import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
+import type { TBilling, TBudgetDetail, TBudgetLine, TBudgetLinePayload, TBudgetSection, TPriceUnit } from "@plane/types";
+// components
+import { useDuration } from "@/components/time-tracking/helper";
+// services
+import { BudgetService } from "@/services/budget.service";
+// local imports
+import { getDigits, useMoney, useNumbers } from "../helper";
+import type { TBudgetChanges, TSaveResult } from "../use-budget-changes";
+import type { TLineRow } from "./arrange";
+import { moveRow, stepRow, toOrder, toRows } from "./arrange";
+import { BILLINGS, changeBilling, UNITS } from "./billing-change";
+import { LineDetailsDialog } from "./line-details-dialog";
+import { LineRow } from "./line-row";
+import { NewLine } from "./new-line";
+import { TextCell } from "./text-cell";
+
+const budgetService = new BudgetService();
+
+type TNumberField = "quantity" | "price" | "discount" | "planned_minutes";
+
+type Props = { workspaceSlug: string; budget: TBudgetDetail; changes: TBudgetChanges };
+
+/** What was agreed, line by line. Everything in the table can be typed over. */
+export function LinesTable(props: Props) {
+  const { workspaceSlug, budget, changes } = props;
+  const { run, saveLine } = changes;
+  // states
+  const [detailsOf, setDetailsOf] = useState<string | undefined>();
+  const [focusId, setFocusId] = useState<string | undefined>();
+  // refs
+  const tableRef = useRef<HTMLDivElement>(null);
+  const newLineRef = useRef<HTMLInputElement>(null);
+  // Each line as someone saw it when they started typing in it
+  const seen = useRef(new Map<string, TBudgetLine>());
+  // hooks
+  const { t } = useTranslation();
+  const { read, write, edit } = useNumbers();
+  const formatDuration = useDuration();
+  const formatMoney = useMoney();
+  // derived values
+  const canChange = budget.can_edit && budget.state === "active";
+  const showsMoney = budget.used !== undefined;
+  const rows = toRows(budget);
+  const digits = getDigits(budget.currency);
+  const columnCount = (showsMoney ? 8 : 5) + (canChange ? 1 : 0);
+
+  // Move on to a line that was just made
+  useEffect(() => {
+    const cell = focusId && tableRef.current?.querySelector<HTMLElement>(`[data-cell="${focusId}"]`);
+    if (!cell) return;
+    cell.focus();
+    setFocusId(undefined);
+  }, [focusId, budget]);
+
+  const arrange = (next: TLineRow[] | undefined) => {
+    if (!next || next === rows) return;
+    void run((params) => budgetService.saveOrder(workspaceSlug, budget.id, toOrder(next), params));
+  };
+
+  const save = (line: TBudgetLine, change: Partial<TBudgetLinePayload>, getText: (row: TBudgetLine) => string) =>
+    saveLine(seen.current.get(line.id) ?? line, change, getText);
+
+  /** Something typed that can't be saved. The cell stays marked until it's fixed. */
+  const refuse = (message: string): TSaveResult => {
+    setToast({ type: "error", title: t("budgets.failed"), message });
+    return "failed";
+  };
+
+  const getNumber = (line: TBudgetLine, field: TNumberField) => {
+    if (field === "planned_minutes") return line.planned_minutes === null ? "" : (line.planned_minutes / 60).toFixed(2);
+    // No discount looks calmer than a column of zeros
+    if (field === "discount") return Number(line.discount) ? (line.discount ?? "") : "";
+    return line[field] ?? "";
+  };
+
+  const saveNumber = async (line: TBudgetLine, field: TNumberField, text: string): Promise<TSaveResult> => {
+    const value = text ? read(text) : null;
+    if (value === undefined || (value === null && field === "quantity" && line.billing !== "hours" && line.billing !== "not_billed")) {
+      return refuse(t("budgets.line.invalid_number"));
+    }
+    const change: Partial<TBudgetLinePayload> =
+      field === "planned_minutes"
+        ? { planned_minutes: value === null ? null : Math.round(Number(value) * 60) }
+        : field === "discount"
+          ? { discount: value ?? "0" }
+          : { [field]: value };
+    return save(line, change, (row) => write(getNumber(row, field)));
+  };
+
+  const saveName = async (line: TBudgetLine, name: string): Promise<TSaveResult> => {
+    if (!name) return refuse(t("budgets.line.name_required"));
+    return save(line, { name }, (row) => row.name);
+  };
+
+  const renderNumber = (line: TBudgetLine, field: TNumberField, label: string, isFixed = false) => {
+    const value = getNumber(line, field);
+    const isOpen = field === "quantity" && line.quantity === null;
+    const shown = isOpen ? t("budgets.line.open_quantity") : write(value, field === "price" ? digits : undefined);
+    if (!canChange || isFixed)
+      return (
+        <span className="block px-3 text-end text-body-xs-regular text-tertiary tabular-nums">{shown || "–"}</span>
+      );
+    return (
+      <TextCell
+        label={`${line.name}: ${label}`}
+        cellId={`${line.id}:${field}`}
+        shown={shown}
+        typed={edit(value)}
+        placeholder={isOpen ? t("budgets.line.open_quantity") : "–"}
+        isNumber
+        onStart={() => seen.current.set(line.id, line)}
+        onSave={(text) => saveNumber(line, field, text)}
+        onDone={() => newLineRef.current?.focus()}
+      />
+    );
+  };
+
+  const renderMoves = (key: string) => (
+    <>
+      <MenuItem
+        icon={<Icon icon={ChevronUpOutline} />}
+        label={t("budgets.line.move_up")}
+        disabled={!stepRow(rows, key, -1)}
+        onClick={() => arrange(stepRow(rows, key, -1))}
+      />
+      <MenuItem
+        icon={<Icon icon={ChevronDownOutline} />}
+        label={t("budgets.line.move_down")}
+        disabled={!stepRow(rows, key, 1)}
+        onClick={() => arrange(stepRow(rows, key, 1))}
+      />
+      <MenuSeparator />
+    </>
+  );
+
+  const renderMenu = (name: string, items: React.ReactNode) => (
+    <TableCell pinned="none" padding="cell">
+      <span className="flex justify-end">
+        <Menu>
+          <MenuTrigger
+            render={
+              <IconButton
+                variant="ghost"
+                size="sm"
+                aria-label={t("budgets.line.more", { name })}
+                icon={<Icon icon={MoreHorizontalOutline} />}
+              />
+            }
+          />
+          <MenuContent side="bottom" align="end">
+            {items}
+          </MenuContent>
+        </Menu>
+      </span>
+    </TableCell>
+  );
+
+  const renderHandle = (setHandle: (element: HTMLElement | null) => void) =>
+    canChange && (
+      <span className="ps-1 pointer-coarse:hidden">
+        <DragHandle ref={setHandle} className="bg-transparent" />
+      </span>
+    );
+
+  const renderSection = (section: TBudgetSection) => (
+    <LineRow
+      key={section.id}
+      rowKey={section.id}
+      isTitle
+      canMove={canChange}
+      onDrop={(key, target, edge) => arrange(moveRow(rows, key, target, edge))}
+    >
+      {(setHandle) => (
+        <>
+          <TableCell pinned="none" padding="trigger" colSpan={columnCount - (canChange ? 1 : 0)}>
+            <span className="flex items-center">
+              {renderHandle(setHandle)}
+              {canChange ? (
+                <TextCell
+                  label={t("budgets.line.section_name")}
+                  cellId={`${section.id}:name`}
+                  shown={section.name}
+                  typed={section.name}
+                  isStrong
+                  maxLength={120}
+                  onSave={async (name) => {
+                    if (!name) return "dropped";
+                    const saved = await run((params) =>
+                      budgetService.updateSection(workspaceSlug, budget.id, section.id, { name }, params)
+                    );
+                    return saved ? "saved" : "failed";
+                  }}
+                />
+              ) : (
+                <span className="px-3 py-2 text-body-xs-medium text-primary">{section.name}</span>
+              )}
+            </span>
+          </TableCell>
+          {canChange &&
+            renderMenu(
+              section.name,
+              <>
+                {renderMoves(section.id)}
+                <MenuItem
+                  icon={<Icon icon={DeleteOutline} />}
+                  label={t("budgets.line.delete_section")}
+                  onClick={() =>
+                    void run((params) => budgetService.deleteSection(workspaceSlug, budget.id, section.id, params))
+                  }
+                />
+              </>
+            )}
+        </>
+      )}
+    </LineRow>
+  );
+
+  const renderLine = (line: TBudgetLine) => {
+    const isWork = line.billing === "hours" || line.billing === "not_billed";
+    return (
+      <LineRow
+        key={line.id}
+        rowKey={line.id}
+        isDimmed={line.is_closed}
+        canMove={canChange}
+        onDrop={(key, target, edge) => arrange(moveRow(rows, key, target, edge))}
+      >
+        {(setHandle) => (
+          <>
+            <TableCell pinned="none" padding="trigger">
+              <span className="flex min-w-56 items-center">
+                {renderHandle(setHandle)}
+                {canChange ? (
+                  <TextCell
+                    label={t("budgets.line.name")}
+                    cellId={`${line.id}:name`}
+                    shown={line.name}
+                    typed={line.name}
+                    isStrong
+                    maxLength={200}
+                    onStart={() => seen.current.set(line.id, line)}
+                    onSave={(name) => saveName(line, name)}
+                    onDone={() => newLineRef.current?.focus()}
+                  />
+                ) : (
+                  <span className="flex-1 truncate px-3 py-2 text-body-xs-medium text-primary">{line.name}</span>
+                )}
+                {(line.is_closed || line.has_ceiling) && (
+                  <span className="shrink-0 pe-2">
+                    <Badge
+                      variant="neutral"
+                      size="sm"
+                      label={t(line.is_closed ? "budgets.left.closed" : "budgets.line.has_ceiling")}
+                    />
+                  </span>
+                )}
+              </span>
+            </TableCell>
+            <TableCell pinned="none" padding="trigger">
+              {canChange && showsMoney ? (
+                <SelectField<TBilling>
+                  variant="ghost"
+                  size="md"
+                  width="fit"
+                  aria-label={`${line.name}: ${t("budgets.billing.label")}`}
+                  options={BILLINGS.map((value) => ({ value, label: t(`budgets.billing.${value}`) }))}
+                  value={line.billing}
+                  onValueChange={(billing) => {
+                    if (billing && billing !== line.billing)
+                      void saveLine(line, changeBilling(line, billing), (row) => t(`budgets.billing.${row.billing}`));
+                  }}
+                />
+              ) : (
+                <span className="px-3 text-body-xs-regular whitespace-nowrap text-secondary">
+                  {t(`budgets.billing.${line.billing}`)}
+                </span>
+              )}
+            </TableCell>
+            <TableCell pinned="none" padding="trigger">
+              {renderNumber(line, "quantity", t("budgets.line.quantity"))}
+            </TableCell>
+            <TableCell pinned="none" padding="trigger">
+              {canChange && UNITS[line.billing].length > 1 ? (
+                <SelectField<TPriceUnit>
+                  variant="ghost"
+                  size="md"
+                  width="fit"
+                  aria-label={`${line.name}: ${t("budgets.unit.label")}`}
+                  options={UNITS[line.billing].map((value) => ({ value, label: t(`budgets.unit.${value}`) }))}
+                  value={line.unit}
+                  onValueChange={(unit) => {
+                    if (unit && unit !== line.unit)
+                      void saveLine(line, { unit }, (row) => t(`budgets.unit.${row.unit}`));
+                  }}
+                />
+              ) : (
+                <span className="px-3 text-body-xs-regular text-secondary">{t(`budgets.unit.${line.unit}`)}</span>
+              )}
+            </TableCell>
+            {showsMoney && (
+              <>
+                <TableCell pinned="none" padding="trigger">
+                  {renderNumber(line, "price", t("budgets.line.price"), line.billing === "not_billed")}
+                </TableCell>
+                <TableCell pinned="none" padding="trigger">
+                  {renderNumber(line, "discount", t("budgets.line.discount"), line.billing === "not_billed")}
+                </TableCell>
+              </>
+            )}
+            <TableCell pinned="none" padding="trigger">
+              {renderNumber(
+                line,
+                "planned_minutes",
+                t("budgets.line.planned"),
+                isWork || line.unit !== "piece" || line.billing === "cost"
+              )}
+            </TableCell>
+            {showsMoney && (
+              <TableCell pinned="none" padding="cell" align="end">
+                <span className="text-body-xs-medium text-primary tabular-nums">
+                  {line.total ? formatMoney(line.total, budget.currency) : "–"}
+                </span>
+              </TableCell>
+            )}
+            {canChange &&
+              renderMenu(
+                line.name,
+                <>
+                  <MenuItem
+                    icon={<Icon icon={EditOutline} />}
+                    label={t("budgets.line.details")}
+                    onClick={() => setDetailsOf(line.id)}
+                  />
+                  {renderMoves(line.id)}
+                  <MenuItem
+                    icon={<Icon icon={LockOutline} />}
+                    label={t(line.is_closed ? "budgets.line.reopen" : "budgets.line.close")}
+                    onClick={() =>
+                      void saveLine(line, { is_closed: !line.is_closed }, (row) =>
+                        row.is_closed ? t("budgets.left.closed") : ""
+                      )
+                    }
+                  />
+                  <MenuItem
+                    variant="danger"
+                    icon={<Icon icon={DeleteOutline} />}
+                    label={t("budgets.line.delete")}
+                    onClick={() =>
+                      void run((params) => budgetService.deleteLine(workspaceSlug, budget.id, line.id, params))
+                    }
+                  />
+                </>
+              )}
+          </>
+        )}
+      </LineRow>
+    );
+  };
+
+  const handleAddSection = async () => {
+    const before = new Set(budget.sections.map(({ id }) => id));
+    const saved = await run((params) =>
+      budgetService.createSection(workspaceSlug, budget.id, { name: t("budgets.line.new_section") }, params)
+    );
+    const added = saved?.sections.find(({ id }) => !before.has(id));
+    if (added) setFocusId(`${added.id}:name`);
+  };
+
+  return (
+    <div ref={tableRef} className="flex flex-col gap-3">
+      <Table variant="table">
+        <TableHeader>
+          <TableRow>
+            <TableHead pinned="none" label={t("budgets.line.name")} />
+            <TableHead pinned="none" label={t("budgets.billing.label")} />
+            <TableHead pinned="none" align="end" label={t("budgets.line.quantity")} />
+            <TableHead pinned="none" label={t("budgets.unit.label")} />
+            {showsMoney && (
+              <>
+                <TableHead
+                  pinned="none"
+                  align="end"
+                  label={t("budgets.price_currency", { currency: budget.currency })}
+                />
+                <TableHead pinned="none" align="end" label={t("budgets.line.discount")} />
+              </>
+            )}
+            <TableHead pinned="none" align="end" label={t("budgets.line.planned")} />
+            {showsMoney && <TableHead pinned="none" align="end" label={t("budgets.line.total")} />}
+            {canChange && <TableHead pinned="none" label="" />}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row) => ("section" in row ? renderSection(row.section) : renderLine(row.line)))}
+          {canChange && (
+            <TableRow>
+              <TableCell pinned="none" padding="trigger" colSpan={columnCount}>
+                <NewLine
+                  workspaceSlug={workspaceSlug}
+                  budget={budget}
+                  changes={changes}
+                  inputRef={newLineRef}
+                  onContinue={(lineId) => setFocusId(`${lineId}:quantity`)}
+                />
+              </TableCell>
+            </TableRow>
+          )}
+          {budget.lines.length > 1 && (
+            <TableRow section>
+              <TableCell pinned="none" padding="cell" colSpan={showsMoney ? 6 : 4}>
+                <span className="text-body-xs-medium text-secondary">{t("budgets.line.totals")}</span>
+              </TableCell>
+              <TableCell pinned="none" padding="cell" align="end">
+                <span className="text-body-xs-medium text-primary tabular-nums">
+                  {budget.planned_minutes === null ? "–" : formatDuration(budget.planned_minutes)}
+                </span>
+              </TableCell>
+              {showsMoney && (
+                <TableCell pinned="none" padding="cell" align="end">
+                  <span className="text-body-xs-semibold text-primary tabular-nums">
+                    {budget.total ? formatMoney(budget.total, budget.currency) : "–"}
+                  </span>
+                </TableCell>
+              )}
+              {canChange && <TableCell pinned="none" padding="cell" />}
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
+      {canChange && (
+        <span className="self-start">
+          <Button
+            variant="secondary"
+            size="sm"
+            stretch="auto"
+            label={t("budgets.line.add_section")}
+            onClick={() => void handleAddSection()}
+          />
+        </span>
+      )}
+      <LineDetailsDialog
+        workspaceSlug={workspaceSlug}
+        budget={budget}
+        line={budget.lines.find(({ id }) => id === detailsOf)}
+        changes={changes}
+        onClose={() => setDetailsOf(undefined)}
+      />
+    </div>
+  );
+}

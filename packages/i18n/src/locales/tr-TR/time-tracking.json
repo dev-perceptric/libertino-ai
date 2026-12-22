@@ -91,7 +91,6 @@
     },
     "client": {
       "hourly_rate": "Saatlik ücret ({currency})",
-      "hourly_rate_description": "Bunu yalnızca yöneticiler görür. Para birimini çalışma alanı ayarlarından değiştirebilirsiniz.",
       "monthly_hours": "Aylık saat",
       "monthly_hours_description": "Müşteri belirli bir saat için ödeme yapıyorsa kaç saat kaldığını görürsünüz.",
       "invalid_rate": "Bir tutar girin, örneğin 90.",
