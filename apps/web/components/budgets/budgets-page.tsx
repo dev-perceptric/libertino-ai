@@ -108,7 +108,9 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
       content: t("budgets.list.hours"),
       tdRender: (budget) => (
         <span className="flex w-44 flex-col gap-1.5 py-1">
-          <span className="text-body-xs-regular text-secondary tabular-nums">{getHoursLabel(budget)}</span>
+          <span className="text-body-xs-regular whitespace-normal text-secondary tabular-nums">
+            {getHoursLabel(budget)}
+          </span>
           {budget.planned_minutes !== null && (
             <BudgetBar
               used={budget.used_of_planned_minutes}
@@ -143,7 +145,7 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
                   </span>
                 );
               return (
-                <span className="flex min-w-36 flex-col tabular-nums">
+                <span className="flex min-w-36 flex-col whitespace-normal tabular-nums">
                   <span className="text-body-xs-regular text-secondary">
                     {getMoneyLabel({ used, left: left ?? null }, currency)}
                   </span>

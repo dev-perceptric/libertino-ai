@@ -155,7 +155,7 @@
     "stop": {
       "action": "Beenden",
       "title": "Diesen Retainer beenden?",
-      "question": "{every, select, week {Welche Woche ist der letzte Zeitraum?} month {Welcher Monat ist der letzte Zeitraum?} quarter {Welches Quartal ist der letzte Zeitraum?} other {Welches Jahr ist der letzte Zeitraum?}}",
+      "question": "{every, select, week {Welche Woche ist die letzte?} month {Welcher Monat ist der letzte?} quarter {Welches Quartal ist das letzte?} other {Welches Jahr ist das letzte?}}",
       "description": "Alles bisherige bleibt, wie es ist.",
       "confirm": "Beenden",
       "keep_going": "Weiterlaufen lassen"
