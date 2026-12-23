@@ -84,10 +84,12 @@ type TFormProps = {
   label: string;
   onSend: (text: string) => Promise<unknown>;
   onSent: () => void;
+  /** Whoever writes may not be allowed to anymore, so what's on screen needs a fresh look. */
+  onRefused: () => void;
 };
 
 export function PageCommentForm(props: TFormProps) {
-  const { label, onSend, onSent } = props;
+  const { label, onSend, onSent, onRefused } = props;
   // states
   const [text, setText] = useState("");
   const [isSending, setIsSending] = useState(false);
@@ -103,6 +105,7 @@ export function PageCommentForm(props: TFormProps) {
       onSent();
     } catch (error) {
       showTimeError(t("shared_pages.comments.not_sent"), error, t("client_portal.common.try_again"));
+      onRefused();
     } finally {
       setIsSending(false);
     }

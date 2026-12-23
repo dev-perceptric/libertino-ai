@@ -99,6 +99,7 @@ function ShareComments(props: TShareCommentsProps) {
             showLast();
             void onChanged();
           }}
+          onRefused={() => void onChanged()}
         />
       ) : (
         <div className="flex flex-col items-start gap-3">

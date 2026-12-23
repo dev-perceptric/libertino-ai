@@ -5,7 +5,7 @@
  */
 
 import { isEqual } from "lodash-es";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { observer } from "mobx-react";
 // plane imports
@@ -233,6 +233,10 @@ function LinkedWork(props: {
 const MilestoneForm = observer(function MilestoneForm(props: Props) {
   const { workspaceSlug, projectId, clients, milestone, onClose, onSaved } = props;
   const onlyClient = clients.length === 1 ? clients[0] : undefined;
+  const dateErrorId = useId();
+  // refs
+  const nameRef = useRef<HTMLInputElement>(null);
+  const dateRef = useRef<HTMLFieldSetElement>(null);
   // states
   const [name, setName] = useState(milestone?.name ?? "");
   const [date, setDate] = useState(milestone?.date ?? "");
@@ -297,6 +301,8 @@ const MilestoneForm = observer(function MilestoneForm(props: Props) {
       date: date ? undefined : t("project_milestones.date_required"),
     };
     setErrors(missing);
+    if (missing.name) nameRef.current?.focus();
+    else if (missing.date) dateRef.current?.querySelector("button")?.focus();
     if (missing.name || missing.date) return;
     if (clientToTell) {
       setIsMoving(true);
@@ -332,6 +338,7 @@ const MilestoneForm = observer(function MilestoneForm(props: Props) {
         <DialogBody tabIndex={0}>
           <div className="flex flex-col gap-5">
             <InputField
+              ref={nameRef}
               size="lg"
               orientation="vertical"
               name="name"
@@ -346,7 +353,11 @@ const MilestoneForm = observer(function MilestoneForm(props: Props) {
                 setErrors({ ...errors, name: undefined });
               }}
             />
-            <fieldset className="flex flex-col">
+            <fieldset
+              ref={dateRef}
+              aria-describedby={errors.date ? dateErrorId : undefined}
+              className="flex flex-col"
+            >
               <legend className="mb-1.5 text-body-sm-medium text-primary">{t("project_milestones.date")}</legend>
               <DateSelect
                 variant="select-md"
@@ -362,7 +373,7 @@ const MilestoneForm = observer(function MilestoneForm(props: Props) {
                 icon={<CalendarOutline />}
               />
               {errors.date && (
-                <p role="alert" className="mt-1.5 text-caption-md-regular text-danger-primary">
+                <p id={dateErrorId} role="alert" className="mt-1.5 text-caption-md-regular text-danger-primary">
                   {errors.date}
                 </p>
               )}

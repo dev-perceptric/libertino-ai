@@ -61,6 +61,7 @@ export function PortalDocumentComments(props: Props) {
             showLast();
             onChanged();
           }}
+          onRefused={onChanged}
         />
       )}
     </section>

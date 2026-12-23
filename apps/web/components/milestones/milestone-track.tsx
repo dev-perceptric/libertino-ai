@@ -94,7 +94,7 @@ export function MilestoneTrack(props: { label: string; points: TMilestonePoint[]
         aria-label={label}
         // Without this, a line that scrolls is out of reach for the keyboard
         tabIndex={isScrollable ? 0 : undefined}
-        className="relative flex flex-col rounded-md outline-none focus-visible:outline-2 focus-visible:outline-accent-strong focus-visible:outline-solid @lg:flex-row @lg:overflow-x-auto @lg:p-1"
+        className="relative flex flex-col rounded-md outline-none focus-visible:outline-2 focus-visible:outline-accent-strong focus-visible:outline-solid @lg:snap-x @lg:snap-mandatory @lg:flex-row @lg:overflow-x-auto @lg:scroll-px-1 @lg:-mx-1 @lg:p-1"
       >
         {points.map((point, index) => {
           const status = getStatus(point);
@@ -102,7 +102,7 @@ export function MilestoneTrack(props: { label: string; points: TMilestonePoint[]
             <li
               key={point.id}
               data-current={point.id === currentId || undefined}
-              className="relative flex gap-3 pb-5 last:pb-0 @lg:min-w-48 @lg:flex-1 @lg:flex-col @lg:gap-2 @lg:pr-4 @lg:pb-0"
+              className="relative flex gap-3 pb-5 last:pb-0 @lg:min-w-48 @lg:flex-1 @lg:snap-start @lg:flex-col @lg:gap-2 @lg:pr-4 @lg:pb-0"
             >
               {index < points.length - 1 && (
                 <span
