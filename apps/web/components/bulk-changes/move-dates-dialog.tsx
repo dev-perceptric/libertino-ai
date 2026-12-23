@@ -5,10 +5,11 @@
  */
 
 import type { ReactNode } from "react";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { InputField } from "@makeplane/propel/components/input-field";
+import { RadioGroupField, RadioGroupFieldOption } from "@makeplane/propel/components/radio-group-field";
 import { Tab, Tabs, TabsList } from "@makeplane/propel/components/tabs";
 import { useTranslation } from "@plane/i18n";
 import type { TBulkChangeInput, TMovedDates, TMoveDatesPart } from "@plane/types";
@@ -35,22 +36,18 @@ type TChoiceProps<T extends string> = {
   options: readonly T[];
   value: T;
   onChange: (value: T) => void;
-  hideLabel?: boolean;
 };
 
+/** Two short words next to each other. */
 function Choice<T extends string>(props: TChoiceProps<T>) {
-  const { label, options, value, onChange, hideLabel = false } = props;
-  const labelId = useId();
+  const { label, options, value, onChange } = props;
   // plane hooks
   const { t } = useTranslation();
 
   return (
-    <div className="flex max-w-full flex-col items-start gap-1.5">
-      <span id={labelId} className={hideLabel ? "sr-only" : "text-body-sm-medium text-primary"}>
-        {label}
-      </span>
+    <div className="w-fit max-w-full">
       <Tabs variant="contained" stretch="auto" value={value} onValueChange={(picked) => onChange(picked as T)}>
-        <TabsList aria-labelledby={labelId}>
+        <TabsList aria-label={label}>
           {options.map((option) => (
             <Tab key={option} value={option} label={t(`bulk_changes.dates.${option}`)} />
           ))}
@@ -204,19 +201,12 @@ const MoveDatesForm = observer(function MoveDatesForm(props: TBulkDialogProps) {
               onChange={(e) => pick(setNumber)(e.target.value)}
             />
           </div>
-          <Choice
-            label={t("bulk_changes.dates.unit")}
-            options={UNITS}
-            value={unit}
-            onChange={pick(setUnit)}
-            hideLabel
-          />
+          <Choice label={t("bulk_changes.dates.unit")} options={UNITS} value={unit} onChange={pick(setUnit)} />
           <Choice
             label={t("bulk_changes.dates.direction")}
             options={DIRECTIONS}
             value={direction}
             onChange={pick(setDirection)}
-            hideLabel
           />
         </div>
         {!isValid(number) && (
@@ -225,7 +215,18 @@ const MoveDatesForm = observer(function MoveDatesForm(props: TBulkDialogProps) {
           </p>
         )}
       </fieldset>
-      <Choice label={t("bulk_changes.dates.which")} options={PARTS} value={part} onChange={pick(setPart)} />
+      <RadioGroupField<TMoveDatesPart>
+        size="md"
+        density="comfortable"
+        name="part"
+        label={t("bulk_changes.dates.which")}
+        value={part}
+        onValueChange={pick(setPart)}
+      >
+        {PARTS.map((option) => (
+          <RadioGroupFieldOption key={option} value={option} label={t(`bulk_changes.dates.${option}`)} />
+        ))}
+      </RadioGroupField>
       {isValid(number) && (
         <section
           aria-label={t("bulk_changes.dates.preview")}
