@@ -41,23 +41,35 @@ export const useMonth = () => {
   );
 };
 
+const UNITS: ReadonlySet<string> = new Set(["hour", "day", "minute"]);
+
 type TWorked = { quantity: string | null; unit: TPriceUnit | ""; minutes: number };
 
-/** "38 hr", "2 days" or "3". A line without one price for all of it still says how many hours are on it. */
+/**
+ * "11 hr 5 min", "2 days" or "3". Decimals of an hour would be rounded, and then the amount doesn't add up.
+ * A line without one price for all of it still says how many hours are on it.
+ */
 export const useQuantity = () => {
   const { currentLocale } = useTranslation();
   return useMemo(() => {
     const locale = getIntlLocale(currentLocale);
-    const format = (quantity: number, unit: TPriceUnit | "") =>
+    const format = (quantity: number, unit: TPriceUnit | "minute" | "") =>
       new Intl.NumberFormat(locale, {
         maximumFractionDigits: 2,
-        ...(unit === "hour" || unit === "day" ? { style: "unit", unit, unitDisplay: "short" } : {}),
+        ...(UNITS.has(unit) ? { style: "unit", unit, unitDisplay: "short" } : {}),
       }).format(quantity);
+    const formatHours = (minutes: number): string => {
+      const [hours, rest] = [Math.floor(minutes / MINUTES_IN_HOUR), minutes % MINUTES_IN_HOUR];
+      return [hours || !rest ? format(hours, "hour") : "", rest ? format(rest, "minute") : ""]
+        .filter(Boolean)
+        .join(" ");
+    };
     return {
-      formatHours: (minutes: number) => format(minutes / MINUTES_IN_HOUR, "hour"),
-      formatQuantity: ({ quantity, unit, minutes }: TWorked) => {
-        if (quantity !== null) return format(Number(quantity), unit);
-        return minutes ? format(minutes / MINUTES_IN_HOUR, "hour") : "";
+      formatHours,
+      formatQuantity: ({ quantity, unit, minutes }: TWorked): string => {
+        // Hours someone typed have no minutes behind them
+        if (minutes && (quantity === null || unit === "hour")) return formatHours(minutes);
+        return quantity === null ? "" : format(Number(quantity), unit);
       },
     };
   }, [currentLocale]);

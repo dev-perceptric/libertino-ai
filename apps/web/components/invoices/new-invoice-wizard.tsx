@@ -16,8 +16,9 @@ import { useWizardRun, Wizard, WizardChoices } from "@plane/blocks/wizard";
 import { useTranslation } from "@plane/i18n";
 import type { TInvoice, TInvoiceGroup, TInvoiceProblem, TNewInvoice } from "@plane/types";
 // components
+import { useMoney } from "@/components/budgets/helper";
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
-import { parseDay, today, toPayloadDate } from "@/components/time-tracking/helper";
+import { parseDay, today, toPayloadDate, useDuration } from "@/components/time-tracking/helper";
 // hooks
 import { useUserProfile } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
@@ -43,7 +44,8 @@ function NewInvoiceSteps(props: Props & { onRestart: () => void }) {
   const { workspaceSlug, from, isOpen, onClose, onRestart } = props;
   // states
   const [clientId, setClientId] = useState(from?.client);
-  const [budgetIds, setBudgetIds] = useState<string[]>(from?.budget ? [from.budget] : []);
+  // Nothing until someone picks for themselves
+  const [chosenIds, setChosenIds] = useState<string[] | undefined>(from?.budget ? [from.budget] : undefined);
   const [until, setUntil] = useState(today);
   const [picks, setPicks] = useState<Record<string, TBudgetPick>>({});
   const [groupBy, setGroupBy] = useState<TInvoiceGroup>("line");
@@ -65,12 +67,16 @@ function NewInvoiceSteps(props: Props & { onRestart: () => void }) {
   const { mutate: mutateAll } = useSWRConfig();
   const { ask, dialog } = useOverAgreed();
   const readPart = useReadPart();
+  const formatDuration = useDuration();
+  const formatMoney = useMoney();
   const { t } = useTranslation();
   // derived values
   // While another client loads, the answer is still about the one before
   const choices = loaded && (!clientId || loaded.client_id === clientId) ? loaded : undefined;
   const active = clients?.filter(({ archived_at }) => !archived_at) ?? [];
   const budgets = choices?.budgets ?? [];
+  // With one budget there's little to choose
+  const budgetIds = chosenIds ?? (budgets.length === 1 ? [budgets[0].id] : []);
   const picked = budgets.filter(({ id }) => budgetIds.includes(id));
   const currency = picked[0]?.currency ?? choices?.currency ?? "USD";
   const pickOf = (id: string) => {
@@ -112,7 +118,7 @@ function NewInvoiceSteps(props: Props & { onRestart: () => void }) {
                 value={clientId}
                 onChange={(id) => {
                   setClientId(id);
-                  setBudgetIds([]);
+                  setChosenIds(undefined);
                   setPicks({});
                 }}
               />
@@ -151,6 +157,7 @@ function NewInvoiceSteps(props: Props & { onRestart: () => void }) {
             content: choices ? (
               <div className="flex flex-col gap-3">
                 {budgets.map((budget) => {
+                  const hours = budget.choices.find(({ key }) => key === "hours");
                   const isOther = picked.length > 0 && budget.currency !== currency;
                   return (
                     <CheckboxField
@@ -160,16 +167,23 @@ function NewInvoiceSteps(props: Props & { onRestart: () => void }) {
                       description={
                         isOther
                           ? t("invoices.wizard.other_currency", { currency: budget.currency })
-                          : [budget.number, budget.is_finished && t("budgets.list.finished")]
+                          : [
+                              budget.number,
+                              budget.is_finished && t("budgets.list.finished"),
+                              hours?.key === "hours" &&
+                                hours.minutes > 0 &&
+                                t("invoices.wizard.hours_worth", {
+                                  hours: formatDuration(hours.minutes),
+                                  amount: formatMoney(hours.amount, budget.currency),
+                                }),
+                            ]
                               .filter(Boolean)
                               .join(" · ")
                       }
                       checked={budgetIds.includes(budget.id)}
                       disabled={isOther}
                       onCheckedChange={(checked) =>
-                        setBudgetIds((current) =>
-                          checked ? [...current, budget.id] : current.filter((id) => id !== budget.id)
-                        )
+                        setChosenIds(checked ? [...budgetIds, budget.id] : budgetIds.filter((id) => id !== budget.id))
                       }
                     />
                   );

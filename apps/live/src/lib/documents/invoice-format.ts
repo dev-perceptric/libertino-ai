@@ -8,6 +8,8 @@ import { documentLanguage, LANGUAGES } from "./format";
 
 export type TUnit = "hour" | "day" | "piece";
 
+const MINUTES_IN_HOUR = 60;
+
 type TAddress = Partial<Record<"line1" | "line2" | "postal_code" | "city" | "region" | "country", string>>;
 
 // Where the postal code goes behind the city and its region
@@ -25,6 +27,15 @@ export const formatPercent = (percent: string, language: string): string =>
       Number(percent) / 100
     )
   );
+
+/** "38 hr", "11 hr 5 min" or "45 min". Decimals of an hour would be rounded, and then the amount doesn't add up. */
+export const formatHours = (minutes: number, language: string): string => {
+  const write = (value: number, unit: "hour" | "minute"): string =>
+    new Intl.NumberFormat(localeOf(language), { style: "unit", unit, unitDisplay: "short" }).format(value);
+  const [hours, rest] = [Math.floor(minutes / MINUTES_IN_HOUR), minutes % MINUTES_IN_HOUR];
+  const parts = [hours || !rest ? write(hours, "hour") : "", rest ? write(rest, "minute") : ""];
+  return clean(parts.filter(Boolean).join(" "));
+};
 
 /** "38 hr", "2 days" or "3", in the words of the language. */
 export const formatQuantity = (quantity: string | number, unit: TUnit, language: string): string =>

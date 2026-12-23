@@ -7,7 +7,7 @@
 /* oxlint-disable react/no-array-index-key -- a document is drawn once, nothing moves */
 import { StyleSheet, Text, View } from "@react-pdf/renderer";
 import { z } from "zod";
-import { addressLines, formatPercent, formatQuantity } from "./invoice-format";
+import { addressLines, formatHours, formatPercent, formatQuantity } from "./invoice-format";
 import { DocumentHeading, DocumentPage, INK, LineTable, Note, Totals } from "./parts";
 import type { TColumn } from "./parts";
 import { INVOICE_TEXTS } from "./texts/invoice";
@@ -15,7 +15,6 @@ import type { TInvoiceTexts } from "./texts/invoice";
 import { currencySchema, daySchema, decimalSchema } from "./types";
 import type { TBodyProps, TDocumentTemplate } from "./types";
 
-const MINUTES_IN_HOUR = 60;
 // Each page lays out everything that comes after it again. In parts, a year of hours takes seconds instead of minutes
 const HOURS_PER_PART = 150;
 
@@ -180,8 +179,9 @@ type TLine = TInvoiceData["lines"][number];
 
 /** A line without one price for all of it still says how many hours are on it. */
 const quantityOf = ({ quantity, unit, minutes }: TLine, language: string): string => {
-  if (quantity !== null) return formatQuantity(quantity, unit || "piece", language);
-  return minutes ? formatQuantity(minutes / MINUTES_IN_HOUR, "hour", language) : "";
+  // Hours someone typed have no minutes behind them
+  if (minutes && (quantity === null || unit === "hour")) return formatHours(minutes, language);
+  return quantity === null ? "" : formatQuantity(quantity, unit || "piece", language);
 };
 
 const Lines = ({ data, style, language, format, text }: TPart & Pick<TBody, "style">) => {
@@ -265,7 +265,7 @@ const Hours = ({ data, rows, isFirst, style, language, format, text }: THoursPro
           format.date(row.date),
           [row.text, row.note].filter(Boolean).join("\n"),
           ...(hasPeople ? [row.person ?? ""] : []),
-          formatQuantity(row.minutes / MINUTES_IN_HOUR, "hour", language),
+          formatHours(row.minutes, language),
         ])}
       />
     </View>
