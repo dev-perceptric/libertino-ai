@@ -31,6 +31,7 @@ import { PageHead } from "@/components/core/page-title";
 import { today } from "@/components/time-tracking/helper";
 // hooks
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
+import { useProject } from "@/hooks/store/use-project";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import useLocalStorage from "@/hooks/use-local-storage";
@@ -93,6 +94,7 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
   const { data: reader } = useUser();
   const { allowPermissions } = useUserPermissions();
   const { toggleCreateProjectModal } = useCommandPalette();
+  const { workspaceProjectIds } = useProject();
   // hooks
   const { t } = useTranslation();
   const [width = 0] = useSize();
@@ -112,9 +114,16 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
   const shownView = useMemo(() => (isPhone ? { ...view, by: "person" as const } : view), [isPhone, view]);
   const rows = usePlanRows(plan, shownView);
   const foldedProjects = useMemo(() => new Set(folded ?? NOTHING_FOLDED), [folded]);
+  const needsProject = Boolean(isAdmin && plan && !plan.projects.some((project) => project.is_open));
+  const projectCount = workspaceProjectIds?.length;
   const undoable = plan?.undo;
   // While a dialog is open, undo would change what's behind it
   const undoId = open || isAsking ? undefined : undoable?.id;
+
+  // The first project was made a moment ago, and the plan doesn't know it yet
+  useEffect(() => {
+    if (needsProject && projectCount) void changes.reload();
+  }, [needsProject, projectCount, changes]);
 
   useEffect(() => {
     if (!undoId) return;
@@ -343,7 +352,6 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
   const staying = plan?.people.filter((person) => !person.has_left) ?? [];
   const isFiltered = countFilters(view) > 0;
   const isEmpty = Boolean(rows && !(rows.groups ?? rows.rows).length);
-  const needsProject = Boolean(isAdmin && plan && !plan.projects.some((project) => project.is_open));
 
   const renderHint = () => {
     if (!plan) return null;

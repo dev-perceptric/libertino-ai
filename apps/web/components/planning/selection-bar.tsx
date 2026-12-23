@@ -31,7 +31,7 @@ export function SelectionBar(props: Props) {
   return (
     <div
       className={cn(
-        "absolute bottom-4 left-4 z-30 flex flex-wrap items-center gap-2 rounded-lg border border-subtle bg-surface-1 p-2 pl-4 shadow-raised-200",
+        "absolute bottom-4 left-4 z-30 flex flex-wrap items-center gap-2 rounded-lg border border-subtle bg-surface-1 p-2 pl-4 shadow-raised-200 max-md:right-4",
         // On a phone the timer floats in the corner below
         timer && "max-md:bottom-18"
       )}
