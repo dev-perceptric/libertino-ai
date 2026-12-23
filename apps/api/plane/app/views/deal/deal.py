@@ -120,6 +120,8 @@ class FilterSerializer(serializers.Serializer):
 
 class ListSerializer(FilterSerializer):
     sort = serializers.ChoiceField(choices=[*SORTS, *(f"-{sort}" for sort in SORTS)], required=False)
+    # Whose main contact this person is. The page of a contact asks for it, and no saved view does
+    contact = serializers.UUIDField(required=False)
 
 
 class BoardSerializer(FilterSerializer):
@@ -170,6 +172,8 @@ class DealsEndpoint(DealBaseView):
         state = filters.get("state", StageKind.OPEN)
         if state != "all":
             found = found.filter(stage__kind=state)
+        if "contact" in filters:
+            found = found.filter(main_contact_id=filters["contact"])
         found = found.order_by("-created_at", "-id")
         total, sort = found.count(), filters.get("sort")
         found = list(found if sort else found[page])

@@ -4,11 +4,9 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
-import { InputField } from "@makeplane/propel/components/input-field";
 import { SelectField } from "@makeplane/propel/components/select-field";
 import { Toggle } from "@makeplane/propel/components/toggle";
 import { useTranslation } from "@plane/i18n";
@@ -19,10 +17,10 @@ import { useDealStages } from "@/hooks/use-deals";
 import { useTeam } from "@/hooks/use-team";
 // local imports
 import { isOpenStage, useDealNames } from "./helper";
+import { SearchField } from "./search-field";
 import { cleanFilters, DEAL_CLOSES, DEAL_STATES } from "./use-deals-address";
 
 const ANY = "any";
-const SEARCH_DELAY = 300;
 
 type Props = {
   workspaceSlug: string;
@@ -35,32 +33,12 @@ type Props = {
 /** What narrows down the board and the list. */
 export const DealFilterBar = observer(function DealFilterBar(props: Props) {
   const { workspaceSlug, filters, isBoard, onChange } = props;
-  // states
-  const [search, setSearch] = useState(filters.search ?? "");
-  const [sent, setSent] = useState(filters.search ?? "");
   // hooks
   const team = useTeam();
   const { data: clients } = useClients(workspaceSlug);
   const { data: stages } = useDealStages(workspaceSlug);
   const names = useDealNames();
   const { t } = useTranslation();
-
-  // A saved view or the button that clears everything changes it from outside
-  const current = filters.search ?? "";
-  if (current !== sent) {
-    setSent(current);
-    setSearch(current);
-  }
-
-  useEffect(() => {
-    const wanted = search.trim();
-    if (wanted === sent) return;
-    const timer = setTimeout(() => {
-      setSent(wanted);
-      onChange({ ...filters, search: wanted });
-    }, SEARCH_DELAY);
-    return () => clearTimeout(timer);
-  }, [search, sent, filters, onChange]);
 
   const change = (data: TDealFilters): void => onChange({ ...filters, ...data });
   const pick =
@@ -70,19 +48,11 @@ export const DealFilterBar = observer(function DealFilterBar(props: Props) {
 
   return (
     <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("deals.filters.label")}>
-      <div className="w-full sm:w-56">
-        <InputField
-          size="lg"
-          orientation="vertical"
-          type="search"
-          name="search"
-          autoComplete="off"
-          aria-label={t("deals.filters.search")}
-          placeholder={t("deals.filters.search")}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
+      <SearchField
+        label={t("deals.filters.search")}
+        value={filters.search ?? ""}
+        onChange={(search) => change({ search })}
+      />
       {!isBoard && (
         <>
           <SelectField

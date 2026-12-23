@@ -48,15 +48,6 @@ export class ClientsService extends APIService {
       });
   }
 
-  /** A client to be, without a project or an invitation. */
-  async createLead(workspaceSlug: string, name: string): Promise<TClientCompany> {
-    return this.post(`/api/workspaces/${workspaceSlug}/clients/leads/`, { name })
-      .then((response) => response?.data)
-      .catch((error) => {
-        throw error?.response?.data;
-      });
-  }
-
   /** The numbers on top of a client's page. */
   async clientSummary(workspaceSlug: string, companyId: string): Promise<TClientSummary> {
     return this.get(`/api/workspaces/${workspaceSlug}/clients/${companyId}/summary/`)

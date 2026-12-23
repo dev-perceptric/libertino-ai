@@ -7,7 +7,7 @@
 import { useCallback } from "react";
 import useSWR, { useSWRConfig } from "swr";
 // plane imports
-import type { TDealDetail, TDealFilters, TDealSort, TDealStartChoices } from "@plane/types";
+import type { TDealDetail, TDealFilters, TDealQuery, TDealSort, TDealStartChoices } from "@plane/types";
 // helpers
 import { loadRows } from "@/helpers/load-rows.helper";
 // hooks
@@ -53,7 +53,7 @@ export const useReloadDeals = () => {
 /** The first `count` deals that match. */
 export const useDeals = (
   workspaceSlug: string,
-  filters: TDealFilters,
+  filters: TDealQuery,
   sort: TDealSort | undefined,
   count: number,
   isNeeded = true

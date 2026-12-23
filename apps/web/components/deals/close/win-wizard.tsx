@@ -133,23 +133,22 @@ const WinSteps = observer(function WinSteps(props: Props) {
     const failure = await run({
       name: project?.name ?? projectName.trim(),
       start: async () => {
+        const start = getStart();
         try {
-          const start = getStart();
           return toBuild(
             await (deal.isWon
               ? dealService.start(workspaceSlug, deal.id, start)
               : dealService.win(workspaceSlug, deal.id, start))
           );
         } catch (startError) {
-          refusal = (startError as TAnswerError).error;
+          refusal =
+            (startError as TAnswerError).error ?? t(deal.isWon ? "deals.win.not_started" : "deals.win.failed");
           throw startError;
         }
       },
     });
     void reload();
-    if (!failure) return undefined;
-    const fallback = t(deal.isWon ? "deals.win.not_started" : "deals.win.failed");
-    return { stepId: failure.stepId, message: refusal ?? (failure.stepId ? failure.message : fallback) };
+    return failure && { stepId: failure.stepId, message: refusal ?? failure.message };
   };
 
   const loadingStep: TWizardStep = {

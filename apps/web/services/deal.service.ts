@@ -13,6 +13,7 @@ import type {
   TDealFilters,
   TDealKindPayload,
   TDealPayload,
+  TDealQuery,
   TDealSort,
   TDealStagePayload,
   TDealStages,
@@ -29,7 +30,7 @@ import type {
 // services
 import { AnswersService } from "@/services/answers.service";
 
-export type TDealPage = TDealFilters & { sort?: TDealSort; limit: number; offset: number };
+export type TDealPage = TDealQuery & { sort?: TDealSort; limit: number; offset: number };
 
 /** Deals, their stages and what happens to them. Every change of a deal answers with the whole deal. */
 export class DealService extends AnswersService {

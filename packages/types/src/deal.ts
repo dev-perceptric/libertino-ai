@@ -171,6 +171,9 @@ export type TDealFilters = {
   search?: string;
 };
 
+/** Only the page of a contact asks for the deals they're the main contact of. */
+export type TDealQuery = TDealFilters & { contact?: string };
+
 export type TDealLayout = "board" | "list";
 
 export type TDealViewPayload = {
