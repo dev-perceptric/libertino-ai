@@ -79,6 +79,7 @@ from plane.utils.client_portal import (
 )
 from plane.utils.host import base_host
 from plane.utils.path_validator import sanitize_filename
+from plane.utils.portal_budget import client_planned_data
 from plane.utils.registry import PORTAL_SECTIONS, load
 
 DOWNLOAD_LINK_SECONDS = 300
@@ -174,6 +175,7 @@ class PortalBaseView(BaseAPIView):
         return Response(
             {
                 **item_detail_data(item, self.workspace.slug),
+                **client_planned_data(item, self.workspace.slug),
                 "can_answer": self.can_answer(item),
                 "approvers": approver_names(item.company_id),
             },

@@ -535,9 +535,10 @@ class TestOnlyNamedFieldsLeave:
         extra = {"money"} if with_money else set()
         listed, page, time = _pages(contact(bakery, handles_invoices=True), plan)
         assert set(listed) == {"results", "total"}
+        own = {"periods", "receipts"} if with_money else {"periods"}
         for budget in (listed["results"][0], page):
             top = BUDGET | ({"currency", "money"} if with_money else set())
-            assert set(budget) == top | ({"periods"} if budget is page else set())
+            assert set(budget) == top | (own if budget is page else set())
             assert (set(budget["period"]), set(budget["hours"])) == (PERIOD, HOURS)
             # Its order changed too, so the fee is first now
             assert [set(line) for line in budget["lines"]] == [LINE | extra, LINE | LINE_HOURS | extra]
@@ -551,6 +552,24 @@ class TestOnlyNamedFieldsLeave:
         assert {frozenset(row) for row in time["results"]} == {frozenset(ROW)}
         text = json.dumps([listed, page, time], default=str)
         assert not {name: value for name, value in secrets.items() if value in text}
+
+
+@pytest.mark.parametrize(("billed", "extra"), [(600, "0.00"), (900, "100.00")])
+def test_what_was_bought_reads_as_what_it_costs_the_client(admin, web, bakery, contact, spent, billed, extra):
+    photos = {"name": "Photos", "billing": "cost", "price": "800"}
+    budget = admin.make_budget([photos], project_id=str(web.id), client_sees="money")
+    spent(budget, "511.37", budget["lines"][0]["id"], billed=billed, vendor="Pixel Shop", markup="17.33")
+    client = contact(bakery, handles_invoices=True)
+    page = client.ok("get", f"budgets/{budget['id']}/")
+    assert page["lines"][0]["money"] == {"agreed": "800.00", "used": f"{billed}.00"}
+    assert page["money"] == {"agreed": "800.00", "extra": extra, "total": f"{max(800, billed)}.00"}
+    # On none of the lines
+    spent(budget, "41.77", billed=50)
+    page = client.ok("get", f"budgets/{budget['id']}/")
+    assert float(page["money"]["total"]) == max(800, billed) + 50
+    for secret in ("511.37", "41.77", "Pixel Shop", "17.33"):
+        assert secret not in json.dumps(_pages(client, budget), default=str)
+    assert "money" not in contact(bakery, name="Sam").ok("get", f"budgets/{budget['id']}/")
 
 
 def test_ten_budgets_take_as_many_queries_as_one(admin, web, bakery, item, contact, july):

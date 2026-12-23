@@ -10,6 +10,7 @@ from rest_framework.exceptions import NotFound
 from rest_framework.response import Response
 
 # Module imports
+from plane.app.views.budget.receipt import open_receipt
 from plane.app.views.plain_errors import PlainErrors
 from plane.app.views.portal.client import PortalBaseView
 from plane.db.models import BudgetKind, TimeEntry
@@ -22,6 +23,8 @@ from plane.utils.portal_budget import (
     client_chart,
     client_entries,
     client_periods,
+    client_receipt_data,
+    client_receipts,
     client_time_data,
     handles_money,
     newest_change,
@@ -82,7 +85,22 @@ class PortalBudgetEndpoint(PortalBudgetsBaseView):
         budget, months, sums = self.get_budget(budget_id)
         entries = client_entries([sums])[budget.id]
         chart = client_chart(sums, months) if budget.kind == BudgetKind.RETAINER else []
-        return Response({**self.data(budget, sums, months, entries), "periods": chart})
+        data = {**self.data(budget, sums, months, entries), "periods": chart}
+        if handles_money(budget, self.contacts, self.is_preview):
+            data["receipts"] = [client_receipt_data(expense) for expense in client_receipts(budget, [sums])]
+        return Response(data)
+
+
+class PortalReceiptEndpoint(PortalBudgetsBaseView):
+    def get(self, request, slug, budget_id, expense_id):
+        """The file, under the same conditions as the list. Every month they can look at counts."""
+        budget, months, _ = self.get_budget(budget_id)
+        expense = None
+        if handles_money(budget, self.contacts, self.is_preview):
+            expense = client_receipts(budget, months).select_related("receipt").filter(pk=expense_id).first()
+        if expense is None:
+            raise NotFound("This receipt isn't shared with you anymore.")
+        return open_receipt(request, expense.receipt)
 
 
 class PortalBudgetTimeEndpoint(PortalBudgetsBaseView):

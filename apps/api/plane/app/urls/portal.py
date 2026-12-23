@@ -8,6 +8,7 @@ from plane.app.views.portal.budget import (
     PortalBudgetEndpoint,
     PortalBudgetsEndpoint,
     PortalBudgetTimeEndpoint,
+    PortalReceiptEndpoint,
 )
 from plane.app.views.portal.client import (
     PortalCommentEndpoint,
@@ -62,6 +63,11 @@ urlpatterns = [
         "portal/<str:slug>/budgets/<uuid:budget_id>/time/",
         PortalBudgetTimeEndpoint.as_view(),
         name="portal-budget-time",
+    ),
+    path(
+        "portal/<str:slug>/budgets/<uuid:budget_id>/receipts/<uuid:expense_id>/",
+        PortalReceiptEndpoint.as_view(),
+        name="portal-receipt",
     ),
     # For the team
     path("workspaces/<str:slug>/clients/", ClientsEndpoint.as_view(), name="clients"),
