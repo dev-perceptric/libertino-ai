@@ -417,6 +417,7 @@ CELERY_IMPORTS = (
     "plane.bgtasks.webhook_task",
     "plane.bgtasks.client_portal_task",
     "plane.bgtasks.project_template_task",
+    "plane.bgtasks.repeating_work_task",
 )
 
 FILE_SIZE_LIMIT = int(os.environ.get("FILE_SIZE_LIMIT", 5242880))

@@ -189,7 +189,10 @@ class TestChanging:
             ({"kind": "secret"}, "Something in this template isn't right. Check it and try again."),
             ({"moves_weekends": "maybe"}, "Something in this template isn't right. Check it and try again."),
             ({"roles": [{"id": "r1", "name": ""}]}, "Give every role a name."),
-            ({"roles": [{"id": "r9", "name": "Boss"}]}, "This role isn't in the template anymore. Load the page again."),
+            (
+                {"roles": [{"id": "r9", "name": "Boss"}]},
+                "This role isn't in the template anymore. Load the page again.",
+            ),
             ({"roles": "r1"}, "Something in this template isn't right. Check it and try again."),
         ],
     )
@@ -414,6 +417,8 @@ class TestSaving:
         old = set(images.values_list("id", flat=True))
         response = save(template_id=str(template.id), name="Newer", parts=["work_items"])
         assert response.data["id"] == str(template.id) and response.data["name"] == "Newer"
+        # A fresh query, the one above keeps its rows
+        images = images.all()
         assert images.count() == 1 and not old & set(images.values_list("id", flat=True))
 
     def test_replacing_a_starter(self, admin, save):
@@ -427,7 +432,9 @@ class TestSaving:
     def test_deleting_the_source_project_keeps_the_template_usable(self, admin, template, riverside, finish):
         riverside.project.delete()
         body = {"name": "Lakeside", "start_date": "2035-01-01"}
-        assert Issue.objects.filter(project=finish(admin.post(_url(template, "use/"), body, format="json"))).count() == 4
+        assert (
+            Issue.objects.filter(project=finish(admin.post(_url(template, "use/"), body, format="json"))).count() == 4
+        )
 
 
 class TestCopying:
