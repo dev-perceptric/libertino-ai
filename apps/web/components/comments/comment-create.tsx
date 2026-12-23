@@ -15,10 +15,13 @@ import { useTranslation } from "@plane/i18n";
 import type { TIssueComment, TCommentsOperations } from "@plane/types";
 import { isCommentEmpty } from "@plane/utils";
 // components
+import { hasWords, markAsTaken } from "@/components/ai/text";
+import { WriteButton } from "@/components/ai/write-button";
 import { LiteTextEditor } from "@/components/editor/lite-text";
 import { IssueCommentToolbar } from "@/components/editor/lite-text/toolbar";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
+import { useWorkItemClient } from "@/hooks/use-clients";
 // services
 import { FileService } from "@/services/file.service";
 
@@ -50,10 +53,15 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
   const [isEditorReady, setIsEditorReady] = useState(false);
   // refs
   const editorRef = useRef<EditorRefApi>(null);
+  // The text AI helped with, until the comment is saved or the box is empty again
+  const aiActionId = useRef<string>(undefined);
   // store hooks
   const workspaceStore = useWorkspace();
   // derived values
   const workspaceId = workspaceStore.getWorkspaceBySlug(workspaceSlug)?.id as string;
+  const { data: sharedWith } = useWorkItemClient(workspaceSlug, projectId ?? "", projectId ? entityId : undefined);
+  // A public comment on work that's shared with a client is one the client reads
+  const clientName = sharedWith?.is_shared ? sharedWith.item?.company_name : undefined;
   // form info
   const {
     handleSubmit,
@@ -69,7 +77,10 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
 
   const onSubmit = async (formData: Partial<TIssueComment>) => {
     try {
+      const actionId = aiActionId.current;
+      aiActionId.current = undefined;
       const comment = await activityOperations.createComment(formData);
+      if (comment?.id && actionId) void markAsTaken(workspaceSlug, actionId, "comment", comment.id);
       if (comment?.id) onSubmitCallback?.(comment.id);
       if (uploadedAssetIds.length > 0) {
         if (projectId) {
@@ -104,6 +115,8 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
       onKeyDown={(e) => {
         if (
           e.key === "Enter" &&
+          // Enter in a menu or dialog that opened from here isn't meant for the comment
+          e.currentTarget.contains(e.target as Node) &&
           !e.shiftKey &&
           !e.ctrlKey &&
           !e.metaKey &&
@@ -145,6 +158,22 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
                     showAccessSpecifier={showAccessSpecifier}
                     showSubmitButton={false}
                     editorRef={isEditorReady ? editorRef.current : null}
+                    extra={
+                      projectId && (
+                        <WriteButton
+                          workspaceSlug={workspaceSlug}
+                          projectId={projectId}
+                          place="comment"
+                          workItemId={entityId}
+                          clientName={accessValue === EIssueCommentAccessSpecifier.EXTERNAL ? clientName : undefined}
+                          getHtml={() => commentHTML ?? ""}
+                          onTake={(html, actionId) => {
+                            aiActionId.current = actionId;
+                            editorRef.current?.setEditorValue(html, true);
+                          }}
+                        />
+                      )
+                    }
                   />
                 }
                 editor={
@@ -164,7 +193,10 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
                     handleEditorReady={setIsEditorReady}
                     initialValue={value ?? "<p></p>"}
                     containerClassName="min-h-min max-h-[200px] overflow-y-auto overscroll-contain"
-                    onChange={(comment_json, comment_html) => onChange(comment_html)}
+                    onChange={(comment_json, comment_html) => {
+                      if (!hasWords(comment_html)) aiActionId.current = undefined;
+                      onChange(comment_html);
+                    }}
                     isSubmitting={isSubmitting}
                     uploadFile={async (blockId, file) => {
                       const { asset_id } = await activityOperations.uploadCommentAsset(blockId, file);

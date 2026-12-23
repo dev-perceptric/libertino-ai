@@ -11,6 +11,8 @@ import { useParams } from "next/navigation";
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { useTranslation } from "@plane/i18n";
 import { calculateTimeAgoShort, getFileURL, renderFormattedDate } from "@plane/utils";
+// components
+import { PageAIMark } from "@/components/ai/ai-mark";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 // store
@@ -49,6 +51,7 @@ export const PageNavigationPaneInfoTabActorsInfo = observer(function PageNavigat
           </Link>
           <span className="flex-shrink-0 text-tertiary">{calculateTimeAgoShort(page.updated_at ?? "")} ago</span>
         </div>
+        {workspaceSlug && page.id && <PageAIMark workspaceSlug={workspaceSlug.toString()} pageId={page.id} />}
       </div>
       <div>
         <p className="text-body-xs-medium text-tertiary">
