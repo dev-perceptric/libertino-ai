@@ -142,7 +142,7 @@ function Legend({ rows }: { rows: TTimeOffAway[] }) {
   const waiting = rows.find(({ state }) => state === "waiting");
   const entries = uniqBy(
     rows.map((row) => ({ row: { ...row, state: undefined }, label: getLabel(row) })),
-    ({ row, label }) => row.kind?.id ?? label
+    "label"
   );
 
   return (
@@ -151,7 +151,7 @@ function Legend({ rows }: { rows: TTimeOffAway[] }) {
       className="flex flex-wrap gap-x-4 gap-y-2 text-caption-md-regular text-secondary"
     >
       {sortByName(entries, ({ label }) => label, currentLocale).map(({ row, label }) => (
-        <li key={row.kind?.id ?? label} className="flex items-center gap-1.5">
+        <li key={label} className="flex items-center gap-1.5">
           <Mark row={row} className="size-5 justify-center" />
           {label}
         </li>
@@ -180,7 +180,7 @@ function MonthTable(props: TViewProps & { caption: string }) {
 
   return (
     // Scrolls by itself, so the days stay on top of a long team
-    <div className="max-h-[calc(100dvh-8rem)] scroll-pt-14 overflow-auto rounded-lg border border-subtle">
+    <div className="max-h-[max(24rem,calc(100dvh-17rem))] scroll-pt-14 overflow-auto rounded-lg border border-subtle">
       <table className="w-full min-w-200 table-fixed border-collapse">
         <caption className="sr-only">{caption}</caption>
         <thead className="sticky top-0 z-10 bg-surface-1">
