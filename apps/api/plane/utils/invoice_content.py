@@ -11,6 +11,7 @@ Of a draft it's made on each read. When it's sent, it's kept on the invoice for 
 from plane.db.models import BillingSettings
 from plane.utils.billing import billing_settings, full_address
 from plane.utils.budget import round_money
+from plane.utils.invoice_files import file_refs
 from plane.utils.invoices import LiveDraft
 
 
@@ -93,6 +94,7 @@ def _content(invoice, live, number, date, due_date, settings) -> dict:
             for tax in live.taxes
         ],
         "total": amount(live.total),
+        "files": file_refs(invoice),
     }
 
 

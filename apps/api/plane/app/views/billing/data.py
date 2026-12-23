@@ -105,6 +105,7 @@ def invoice_data(invoice, money, today) -> dict:
         "budgets": _budgets_data(invoice, live),
         "missing": missing,
         "date_warning": warning,
+        "files": content.get("files", []),
         "recipients": [contact_ref(contact) for contact in invoice_contacts(invoice.client)],
     }
 
