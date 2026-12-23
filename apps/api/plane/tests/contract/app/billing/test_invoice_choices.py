@@ -124,8 +124,10 @@ class TestFixedPrices:
         assert set(choices(admin, books)) == {"part", "rest"}
         assert all(minutes == 0 for _, _, minutes in claims(books, key="rest"))
 
-    def test_an_amount_over_two_fixed_lines(self, books, admin):
-        budget = admin.make_budget([{**FIXED, "name": "A", "price": "4000"}, {**FIXED, "name": "B", "price": "2000"}])
+    def test_an_amount_over_two_fixed_lines(self, books, admin, bakery):
+        budget = admin.make_budget(
+            [{**FIXED, "name": "A", "price": "4000"}, {**FIXED, "name": "B", "price": "2000"}], client_id=str(bakery.id)
+        )
         books.line = Budget.objects.get(pk=budget["id"]).services.first()
         assert claims(books, key="part", amount=1000) == [("A", "666.66", 0), ("B", "333.34", 0)]
 
