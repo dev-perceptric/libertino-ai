@@ -93,8 +93,10 @@ export function UsedUpActions(props: {
   full: TFullLine;
   busy: boolean;
   onSave: (data: TTimeEntryPayload, isSplit: boolean) => void;
+  cancelLabel: string;
+  onCancel: () => void;
 }) {
-  const { full, busy, onSave } = props;
+  const { full, busy, onSave, cancelLabel, onCancel } = props;
   const { conflict, data } = full;
   // hooks
   const { t } = useTranslation();
@@ -136,6 +138,7 @@ export function UsedUpActions(props: {
         disabled={!isOnly && busy}
         onClick={() => save("without")}
       />
+      <Button variant="ghost" size="md" stretch="full" label={cancelLabel} onClick={onCancel} />
     </div>
   );
 }

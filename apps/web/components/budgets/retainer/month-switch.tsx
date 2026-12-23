@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useRef } from "react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -30,6 +31,8 @@ type Props = {
 /** One month back, one month on, and back to this one. */
 export function MonthSwitch(props: Props) {
   const { period, every, periods, onShow } = props;
+  // refs
+  const headingRef = useRef<HTMLHeadingElement>(null);
   // hooks
   const { t } = useTranslation();
   const getPeriodName = usePeriodName();
@@ -54,7 +57,8 @@ export function MonthSwitch(props: Props) {
             <Icon icon={icon} />
           </span>
         }
-        disabled={!id}
+        // It stays where it is with the focus on it, also when there's nothing more to go to
+        aria-disabled={!id || undefined}
         onClick={() => id && onShow(id)}
       />
     );
@@ -67,7 +71,12 @@ export function MonthSwitch(props: Props) {
       className="-ms-1.5 flex min-h-8 flex-wrap items-center gap-1"
     >
       {renderStep(steps.previous)}
-      <h2 aria-live="polite" className="min-w-28 text-center text-body-md-semibold text-primary">
+      <h2
+        ref={headingRef}
+        tabIndex={-1}
+        aria-live="polite"
+        className="min-w-28 rounded-sm text-center text-body-md-semibold text-primary outline-none focus-visible:outline-2 focus-visible:outline-accent-strong focus-visible:outline-solid"
+      >
         {getPeriodName(period, every)}
       </h2>
       {renderStep(steps.next)}
@@ -78,7 +87,11 @@ export function MonthSwitch(props: Props) {
             size="sm"
             stretch="auto"
             label={t("retainers.switch.current", { every })}
-            onClick={() => onShow()}
+            onClick={() => {
+              onShow();
+              // The button goes away once this month is there
+              headingRef.current?.focus();
+            }}
           />
         </span>
       )}

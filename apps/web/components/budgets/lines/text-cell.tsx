@@ -24,6 +24,8 @@ type Props = {
   placeholder?: string;
   isNumber?: boolean;
   isStrong?: boolean;
+  /** Something else is planned for later, so typing today's value again changes that. */
+  isPlanned?: boolean;
   maxLength?: number;
   /** When someone starts, so a change by somebody else in the meantime is noticed */
   onStart?: () => void;
@@ -36,7 +38,7 @@ type Props = {
 
 /** Text or a number that's changed right in a table. It saves when you leave it, and Escape puts the old one back. */
 export function TextCell(props: Props) {
-  const { label, cellId, shown, typed, placeholder, isNumber, isStrong, maxLength } = props;
+  const { label, cellId, shown, typed, placeholder, isNumber, isStrong, isPlanned, maxLength } = props;
   const { onStart, check, onSave, onDone } = props;
   // states
   const [draft, setDraft] = useState<string | undefined>();
@@ -44,6 +46,8 @@ export function TextCell(props: Props) {
   // refs
   const inputRef = useRef<HTMLInputElement>(null);
   const isStarting = useRef(false);
+  // Walking through a cell isn't typing in it
+  const hasTyped = useRef(false);
   // On its way to the server, so leaving the cell after Enter doesn't send it twice
   const saving = useRef<string | undefined>(undefined);
   // hooks
@@ -60,7 +64,7 @@ export function TextCell(props: Props) {
   /** Answers with whether it's fine to move on. What the server says comes later. */
   const save = (isEnter = false): boolean => {
     const text = draft?.trim();
-    if (text === undefined || text === typed) {
+    if (text === undefined || (text === typed && !(isPlanned && hasTyped.current))) {
       setDraft(undefined);
       setError(undefined);
       return true;
@@ -78,6 +82,7 @@ export function TextCell(props: Props) {
     const result = await onSave(text);
     saving.current = undefined;
     if (result !== "failed") {
+      hasTyped.current = false;
       // Something typed since then stays
       setDraft((current) => (current === draft ? undefined : current));
       return;
@@ -97,6 +102,7 @@ export function TextCell(props: Props) {
     e.preventDefault();
     if (e.key === "Escape") {
       isStarting.current = draft !== typed;
+      hasTyped.current = false;
       setDraft(typed);
       setError(undefined);
     } else if (save(true)) onDone?.();
@@ -132,6 +138,7 @@ export function TextCell(props: Props) {
           }
         }}
         onChange={(e) => {
+          hasTyped.current = true;
           setDraft(e.target.value);
           setError(undefined);
         }}

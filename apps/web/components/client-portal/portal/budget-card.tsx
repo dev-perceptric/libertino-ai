@@ -15,6 +15,7 @@ import type { TPortalBudget } from "@plane/types";
 import { BudgetBar } from "@/components/budgets/budget-bar";
 import { useDay } from "@/components/budgets/helper";
 import { usePeriodName } from "@/components/budgets/retainer/helper";
+import { addDays, getPeriodOf } from "@/components/budgets/retainer/period-name";
 import { LoadErrorRow } from "@/components/common/load-error-row";
 import { today, useDuration } from "@/components/time-tracking/helper";
 // local imports
@@ -22,23 +23,32 @@ import { usePortal, usePortalBudgets } from "./context";
 
 const CARDS = 3;
 
-/** The one line a client looks for: "12h left in July", "14h so far", or when it starts. */
+/** In a pause, what's left of the last month can't be used anymore. The months before it still say how they ended. */
+const isLastMonth = (period: TPortalBudget["period"]) => !period?.next_id;
+
+/** The one line a client looks for: "12h left in July", "14h so far", when it starts, or that it's paused. */
 export const useBudgetAnswer = () => {
   const { t } = useTranslation();
   const formatDay = useDay();
   const formatDuration = useDuration();
   const getPeriodName = usePeriodName();
   return useCallback(
-    ({ starts_on, period, every, hours, is_finished }: TPortalBudget) => {
+    ({ starts_on, period, every, hours, is_finished, is_paused, paused_until }: TPortalBudget) => {
+      if (is_paused && isLastMonth(period)) {
+        if (!paused_until || !every) return t("retainers.badge.paused");
+        const next = getPeriodOf(addDays(paused_until, 1), every);
+        return t("retainers.badge.paused_until", { period: getPeriodName(next, every, true) });
+      }
       if (starts_on && starts_on > today() && !is_finished)
         return t("portal_budget.starts", { date: formatDay(starts_on) });
+      if (every && !period && !is_finished) return t("portal_budget.not_started");
       if (!hours) return undefined;
       const values = { period: period ? getPeriodName(period, every, true) : "" };
-      const { left_minutes: left, used_minutes } = hours;
+      const { left_minutes: left, used_open_minutes } = hours;
       if (left === null)
         return t(period ? "portal_budget.so_far_in" : "portal_budget.so_far", {
           ...values,
-          hours: formatDuration(used_minutes),
+          hours: formatDuration(used_open_minutes),
         });
       if (left <= 0) return t(period ? "portal_budget.used_up_in" : "portal_budget.used_up", values);
       return t(period ? "portal_budget.left_in" : "portal_budget.left", { ...values, hours: formatDuration(left) });
@@ -70,7 +80,7 @@ export function PortalBudgetRow(props: { budget: TPortalBudget }) {
           <span className="min-w-0 text-body-sm-medium break-words text-primary">{name}</span>
           {answer && <span className="text-body-sm-regular text-secondary tabular-nums">{answer}</span>}
         </span>
-        {hours?.available_minutes != null && (
+        {hours?.available_minutes != null && !budget.is_paused && (
           <BudgetBar used={hours.used_minutes} total={hours.available_minutes} label={`${name}: ${answer ?? ""}`} />
         )}
         {hasDetails && (

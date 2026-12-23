@@ -12,12 +12,14 @@ were given away aren't in any of it, and nothing says that they're there.
 from collections import defaultdict
 
 # Django imports
+from django.db import transaction
 from django.db.models import Q
+from django.utils import timezone
 
 # Module imports
 from plane.db.models import Billing, Budget, BudgetKind, BudgetState, ClientSees, ExtraHours, TimeEntry
 from plane.utils.budget import ZERO, BudgetSums, add_up, approved_time, budget_sums, live_time, round_money
-from plane.utils.budget_periods import MonthSums, retainer_periods, shown_period
+from plane.utils.budget_periods import MonthSums, is_paused, retainer_periods, shown_period, today_in
 from plane.utils.client_portal import closings, person_name
 from plane.utils.modules import module_on
 
@@ -88,6 +90,7 @@ class ClientLine:
         [self.used] = shown_minutes([line.used_minutes], self.limit)
         self.left = None if self.available is None else max(0, self.available - self.used)
         self.extra_minutes = 0 if self.available is None else max(0, self.used - self.available)
+        self.used_inside = self.used - self.extra_minutes
         # In a one-off budget every hour is billed
         self.extra = (line.line.extra if line.budget.every else ExtraHours.BILLED) if self.extra_minutes else None
 
@@ -97,6 +100,8 @@ def hours_lines(sums) -> list[ClientLine]:
 
 
 def client_hours(sums) -> dict | None:
+    """Used and left make up what's available. Extra hours of one line never take from another, so they're apart, and
+    so is what's used on lines without a number of hours."""
     lines = hours_lines(sums)
     if not lines:
         return None
@@ -105,7 +110,8 @@ def client_hours(sums) -> dict | None:
         "agreed_minutes": add_up(line.line.own_minutes if sums.period else line.available for line in lines),
         "rolled_minutes": sum(line.line.rolled_minutes for line in lines) if sums.period else 0,
         "available_minutes": add_up(line.available for line in lines),
-        "used_minutes": sum(line.used for line in lines),
+        "used_minutes": sum(line.used_inside for line in lines if line.available is not None),
+        "used_open_minutes": sum(line.used for line in lines if line.available is None),
         "left_minutes": add_up(line.left for line in lines),
         "extra_minutes": sum(line.extra_minutes for line in lines),
         # Empty with extra hours: not every line does the same with them
@@ -149,7 +155,14 @@ def client_budget_data(budget, sums, with_money, months=(), updated_at=None) -> 
     """One budget. ``sums`` are of the month that's shown, which is one of ``months``. ``updated_at`` is that of the
     newest entry in it."""
     lines = [line for line in sums.lines if line.line.billing != Billing.NOT_BILLED]
-    changes = [budget.updated_at, updated_at, *(service_of(line).updated_at for line in lines)]
+    rows = [row for line in lines if (row := getattr(line, "row", None))]
+    changes = [
+        *(budget.updated_at, updated_at),
+        *(service_of(line).updated_at for line in lines),
+        # Its terms and its corrections for this month
+        *(row.updated_at for row in rows),
+    ]
+    paused = budget.state == BudgetState.ACTIVE and is_paused(budget, sums.today)
     return {
         "id": str(budget.id),
         "name": budget.name,
@@ -159,6 +172,9 @@ def client_budget_data(budget, sums, with_money, months=(), updated_at=None) -> 
         "starts_on": budget.starts_on,
         "ends_on": budget.ends_on,
         "is_finished": budget.state == BudgetState.FINISHED,
+        # Today. A pause that's still to come stays with the team
+        "is_paused": paused,
+        "paused_until": budget.paused_until if paused else None,
         "updated_at": max(change for change in changes if change),
         "period": client_period_data(sums, months),
         "hours": client_hours(sums),
@@ -211,7 +227,8 @@ def client_chart(sums, months) -> list[dict]:
                 "starts_on": month.period.starts_on,
                 "ends_on": month.period.ends_on,
                 "available_minutes": hours.get("available_minutes", 0),
-                "used_minutes": hours.get("used_minutes", 0),
+                # All of it, so a month that went over shows
+                "used_minutes": sum(line.used for line in hours_lines(month)),
             }
         )
     return rows
@@ -254,7 +271,11 @@ def client_time_data(entry: TimeEntry, minutes, budget, shared_items) -> dict:
     """One entry. ``shared_items`` are the client's own work items by work item id. The label that's saved on the
     entry is never read, because it also names work that isn't shared."""
     item = shared_items.get(entry.issue_id)
-    is_shared_note = budget.notes_shared_since and entry.created_at >= budget.notes_shared_since
+    is_shared_note = (
+        budget.notes_shared_since
+        and entry.created_at >= budget.notes_shared_since
+        and entry.note_shared_with_id == budget.client_id
+    )
     return {
         "id": str(entry.id),
         "date": entry.date,
@@ -264,9 +285,31 @@ def client_time_data(entry: TimeEntry, minutes, budget, shared_items) -> dict:
         "work_item": item.issue.name if item else None,
         "item_id": str(item.id) if item else None,
         **({"person": person_name(entry.user)} if budget.client_sees_names else {}),
-        # Notes from before they were shared were written for the team
+        # Only one whose writer knew that this client reads it
         **({"note": entry.note if is_shared_note else ""} if budget.notes_shared_since else {}),
     }
+
+
+def time_taken_off(line, day) -> None:
+    """Move "last updated" of the client's page along once time on this line and day is gone or no longer billed.
+
+    What's still there says itself when it changed. Past the hours a client reads nothing changed for them, so
+    then it stays as it was.
+    """
+    if line is not None:
+        transaction.on_commit(lambda: _touch_if_seen(line, day), robust=True)
+
+
+def _touch_if_seen(line, day):
+    budget = Budget.objects.select_related("workspace", "client__workspace").filter(pk=line.budget_id).first()
+    if budget is None or budget.client_sees == ClientSees.NOTHING:
+        return
+    for sums in client_periods([budget], today_in(budget.workspace))[budget.id]:
+        if sums.period and not sums.period.starts_on <= day <= sums.period.ends_on:
+            continue
+        own = next((own for own in hours_lines(sums) if own.line.line.id == line.id), None)
+        if own and (own.limit is None or own.used < own.limit):
+            Budget.objects.filter(pk=budget.pk).update(updated_at=timezone.now())
 
 
 def budget_section(companies, contacts):

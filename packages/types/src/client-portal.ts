@@ -168,8 +168,12 @@ export type TPortalHours = {
   /** From earlier months */
   rolled_minutes: number;
   available_minutes: number | null;
+  /** Of what was available. With what's left it adds up to that */
   used_minutes: number;
   left_minutes: number | null;
+  /** On lines without a number of hours */
+  used_open_minutes: number;
+  /** On top of what was available */
   extra_minutes: number;
   /** What happens with the extra hours */
   extra: TExtraHours | null;
@@ -194,6 +198,9 @@ export type TPortalBudget = {
   starts_on: string | null;
   ends_on: string | null;
   is_finished: boolean;
+  /** Today. Without `paused_until` it stays that way until the team resumes it */
+  is_paused: boolean;
+  paused_until: string | null;
   updated_at: string;
   /** The month these numbers are for */
   period: Pick<TBudgetPeriod, "id" | "starts_on" | "ends_on" | "previous_id" | "next_id"> | null;

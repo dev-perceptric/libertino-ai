@@ -105,12 +105,12 @@ export class PortalService extends APIService {
       });
   }
 
-  /** Budgets the team shares, the ones that are going on first. */
+  /** Budgets the team shares, the ones that are going on first. The error is never empty, also without a connection. */
   async budgets(slug: string, offset: number, limit: number, preview?: string): Promise<TPortalBudgets> {
     return this.get(`/api/portal/${slug}/budgets/`, { params: { offset, limit, preview } })
       .then((response) => response?.data)
       .catch((error) => {
-        throw error?.response?.data;
+        throw { ...error?.response?.data, status: error?.response?.status };
       });
   }
 
@@ -132,7 +132,7 @@ export class PortalService extends APIService {
     return this.get(`/api/portal/${slug}/budgets/${budgetId}/time/`, { params })
       .then((response) => response?.data)
       .catch((error) => {
-        throw error?.response?.data;
+        throw { ...error?.response?.data, status: error?.response?.status };
       });
   }
 

@@ -5,6 +5,7 @@
 """Budgets: make one, look at what's left, and put time on it that landed nowhere."""
 
 # Python imports
+from collections import defaultdict
 from datetime import timedelta
 
 # Django imports
@@ -30,6 +31,7 @@ from plane.db.models import (
     BudgetState,
     ClientCompany,
     ClientSees,
+    ClientWorkItem,
     PeriodLength,
     PeriodState,
     Project,
@@ -140,12 +142,15 @@ class BudgetSaver:
         is_finishing = data.get("state") == BudgetState.FINISHED and budget.state != BudgetState.FINISHED
         is_reopening = data.get("state") == BudgetState.ACTIVE and budget.state == BudgetState.FINISHED
         old = {field: getattr(budget, field) for field in MONTH_FIELDS}
+        old_client_id = budget.client_id
         changed = [field for field in FIELDS if field in data]
         if self.set_kind(budget, data):
             changed += ["kind", "every"]
         if is_new or {"client_id", "project_id", "currency"} & set(data):
             self.set_client(budget, data)
             changed += ["client", "project", "currency"]
+            if not is_new and budget.client_id != old_client_id:
+                changed += self.stop_sharing(budget)
         for field in FIELDS:
             setattr(budget, field, data.get(field, getattr(budget, field)))
         if budget.starts_on and budget.ends_on and budget.ends_on < budget.starts_on:
@@ -201,6 +206,13 @@ class BudgetSaver:
             line.version += 1
             line.save(update_fields=["price", "version", "updated_at", "updated_by"])
 
+    @staticmethod
+    def stop_sharing(budget):
+        """What the first client could see says nothing about the next one. Answers what was set."""
+        budget.client_sees, budget.client_sees_names = ClientSees.NOTHING, False
+        budget.notes_shared_since, budget.tells_client = None, False
+        return ["client_sees", "client_sees_names", "notes_shared_since", "tells_client"]
+
     def set_client(self, budget, data):
         project_id = data.get("project_id", budget.project_id)
         if project_id and project_id != budget.project_id:
@@ -214,6 +226,8 @@ class BudgetSaver:
             refuse("Pick a client.", field="client_id")
         if client.id != budget.client_id:
             self.check_client(client)
+            if not budget._state.adding:
+                self.check_time_of_others(budget, client)
         has_lines = not budget._state.adding and budget.services.exists()
         # A client's currency is copied. Prices that were agreed stay in the currency they're in
         usual = client.pays_in if client.id != budget.client_id and not has_lines else budget.currency
@@ -244,6 +258,31 @@ class BudgetSaver:
         slug = client.workspace.slug
         if not ProjectClients(slug).projects_of[client.id] & team_project_ids(self.user, slug):
             refuse("Pick a client you work for.", field="client_id")
+
+    @staticmethod
+    def check_time_of_others(budget, client):
+        """Work for one client never lands on a budget of another, so it can't go along to one either.
+
+        In a project with two clients nobody may have said who some work is for. That time does move.
+        """
+        clients = ProjectClients(budget.workspace.slug)
+        given = dict(
+            ClientWorkItem.objects.filter(
+                issue__time_entries__service__budget=budget, company__deleted_at__isnull=True
+            ).values_list("issue_id", "company_id")
+        )
+        minutes = defaultdict(int)
+        entries = live_time().filter(service__budget=budget).order_by("date", "created_at")
+        for issue_id, project_id, worked in entries.values_list("issue_id", "project_id", "minutes"):
+            owner_id = clients.client_id(given.get(issue_id), project_id)
+            if owner_id in clients.companies and owner_id != client.id:
+                minutes[clients.companies[owner_id].name] += worked
+        if minutes:
+            refuse(
+                f"This budget has {duration(sum(minutes.values()))} of work for {' and '.join(minutes)}. "
+                f"Make a new budget for {client.name}, or take that time off first.",
+                field="client_id",
+            )
 
     def client_of_project(self, budget, project_id, client_id, is_given):
         """The client of the project. With more than one, somebody has to say which."""
@@ -479,7 +518,9 @@ class BudgetUnplacedEndpoint(BudgetTimeBaseView):
                 # A line that was added in July has no June
                 entries = entries.filter(in_a_month(line, OuterRef("date"), with_closed=self.money.is_admin))
             entries = list(entries.values_list("id", "date", "minutes", "billable_minutes"))
-            TimeEntry.objects.filter(id__in=[entry_id for entry_id, *_ in entries]).update(service=line)
+            TimeEntry.objects.filter(id__in=[entry_id for entry_id, *_ in entries]).update(
+                service=line, updated_at=timezone.now()
+            )
             line.budget = budget
             if refusal := room_to_place(line, [counts for _, *counts in entries]):
                 # Undoes it too

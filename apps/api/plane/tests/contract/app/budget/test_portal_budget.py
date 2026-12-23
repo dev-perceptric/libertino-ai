@@ -34,12 +34,12 @@ HOSTING = {"name": "Hosting", "billing": "fixed", "price": "200"}
 
 BUDGET = {
     *("id", "name", "company_name", "kind", "every", "starts_on", "ends_on", "is_finished", "updated_at"),
-    *("period", "hours", "lines"),
+    *("period", "hours", "lines", "is_paused", "paused_until"),
 }
 PERIOD = {"id", "starts_on", "ends_on", "previous_id", "next_id"}
 HOURS = {
     *("agreed_minutes", "rolled_minutes", "available_minutes", "used_minutes", "left_minutes"),
-    *("extra_minutes", "extra"),
+    *("used_open_minutes", "extra_minutes", "extra"),
 }
 LINE = {"name", "billing"}
 LINE_HOURS = {"available_minutes", "used_minutes", "left_minutes"}
@@ -135,7 +135,8 @@ class TestTheNumbers:
         assert listed == {key: value for key, value in page.items() if key != "periods"}
         hours = page["hours"]
         assert (hours["agreed_minutes"], hours["rolled_minutes"], hours["available_minutes"]) == (2400, 600, 3000)
-        assert (hours["used_minutes"], hours["left_minutes"]) == (used * HOUR, 0)
+        # Hours on top are apart, so what's used and left makes what's available
+        assert (hours["used_minutes"], hours["left_minutes"]) == (50 * HOUR, 0)
         assert (hours["extra_minutes"], hours["extra"]) == says
         assert [row["minutes"] // HOUR for row in time["results"]] == rows
         assert (time["total"], time["total_minutes"]) == (3, used * HOUR)
@@ -152,6 +153,102 @@ class TestTheNumbers:
         assert page["lines"][0]["money"] == {"agreed": "4000.00", "used": "4000.00", "left": "0.00"}
         assert page["money"] == {"agreed": "4000.00", "extra": "0.00"}
         assert (page["period"], page["periods"], page["every"]) == (None, [], "")
+
+    def test_a_line_without_an_end(self, admin, web, bakery, item, contact):
+        lines = [{"name": "Design", "quantity": "40", "price": "100"}, {"name": "Support", "price": "90"}]
+        budget = admin.make_budget(lines, project_id=str(web.id), client_sees="hours")
+        _log(admin, item, budget["lines"][0]["id"], ("2026-12-01", 10))
+        _log(admin, item, budget["lines"][1]["id"], ("2026-12-02", 35))
+        _, page, time = _pages(contact(bakery), budget)
+        hours = page["hours"]
+        assert (hours["available_minutes"], hours["used_minutes"], hours["left_minutes"]) == (
+            *(40 * HOUR, 10 * HOUR, 30 * HOUR),
+        )
+        assert (hours["used_open_minutes"], hours["extra_minutes"]) == (35 * HOUR, 0)
+        assert time["total_minutes"] == 45 * HOUR
+
+    def test_the_team_and_the_client_read_the_same(self, admin, web, bakery, item, contact, clock):
+        clock("2026-06-10")
+        lines = [
+            {"name": "Design", "quantity": "40", "price": "100"},
+            {"name": "Consulting", "quantity": "4", "price": "120", "extra": "billed"},
+            {"name": "Calls", "quantity": "3", "billing": "not_billed"},
+        ]
+        plan = admin.make_retainer(lines, project_id=str(web.id), client_sees="hours")
+        _log(admin, item, plan["lines"][0]["id"], ("2026-06-01", 10))
+        _log(admin, item, plan["lines"][1]["id"], ("2026-06-02", 5))
+        _log(admin, item, plan["lines"][2]["id"], ("2026-06-03", 1))
+        _, page, _ = _pages(contact(bakery), plan)
+        hours, team = page["hours"], admin.budget(plan)
+        expected = (44 * HOUR, 14 * HOUR, 30 * HOUR, 1 * HOUR)
+        assert tuple(hours[f"{name}_minutes"] for name in ("available", "used", "left", "extra")) == expected
+        names = ("planned_minutes", "used_of_planned_minutes", "left_minutes")
+        assert tuple(team[name] for name in names) == expected[:3]
+        assert (team["over_minutes"], team["included_minutes"], team["included_left_minutes"]) == (
+            *(1 * HOUR, 3 * HOUR, 2 * HOUR),
+        )
+        assert team["used_minutes"] == 16 * HOUR
+
+    def test_a_pause(self, admin, web, bakery, contact, clock):
+        clock("2026-10-10")
+        plan = admin.make_retainer(project_id=str(web.id), starts_on="2026-10-01", client_sees="hours")
+        cleo, path = contact(bakery), f"budgets/{plan['id']}/"
+
+        def pause():
+            page = cleo.ok("get", path)
+            return page["is_paused"], page["paused_until"] and str(page["paused_until"])
+
+        admin.ok("patch", path, {"paused_from": "2026-11-01"})
+        # Only once it's there
+        assert pause() == (False, None)
+        clock("2026-12-23")
+        assert pause() == (True, None)
+        admin.ok("patch", path, {"paused_until": "2027-01-31"})
+        assert pause() == (True, "2027-01-31")
+
+    def test_last_updated_moves_with_the_numbers(
+        self, admin, web, bakery, item, contact, clock, django_capture_on_commit_callbacks
+    ):
+        clock("2026-06-10")
+        plan = admin.make_retainer([DESIGN], project_id=str(web.id), client_sees="hours")
+        first, second = (admin.logged(item, minutes=60, date="2026-06-10") for _ in range(2))
+        cleo, path = contact(bakery), f"budgets/{plan['id']}/"
+        correction = f"{path}periods/{plan['period']['id']}/lines/{plan['lines'][0]['id']}/correction/"
+
+        def updated():
+            [listed], page = cleo.ok("get", "budgets/")["results"], cleo.ok("get", path)
+            assert listed["updated_at"] == page["updated_at"]
+            return str(page["updated_at"])[:10]
+
+        assert updated() == "2026-06-10"
+        clock("2026-06-12")
+        with django_capture_on_commit_callbacks(execute=True):
+            admin.ok("delete", f"time/entries/{first['id']}/")
+        assert updated() == "2026-06-12"
+        clock("2026-06-14")
+        admin.ok("put", correction, {"minutes": 240, "note": "Agreed"})
+        assert updated() == "2026-06-14"
+        clock("2026-06-16")
+        with django_capture_on_commit_callbacks(execute=True):
+            admin.ok("patch", f"time/entries/{second['id']}/", {"service_id": None})
+        assert updated() == "2026-06-16"
+
+    def test_hours_nobody_pays_for_go_without_a_trace(
+        self, admin, web, bakery, item, contact, clock, django_capture_on_commit_callbacks
+    ):
+        clock("2026-06-10")
+        plan = admin.make_retainer([DESIGN], project_id=str(web.id), client_sees="hours")
+        entries = [admin.logged(item, minutes=20 * HOUR, date=f"2026-06-0{day}") for day in (1, 2, 3)]
+        cleo, path = contact(bakery), f"budgets/{plan['id']}/"
+        assert cleo.ok("get", path)["hours"]["left_minutes"] == 0
+        clock("2026-06-12")
+        with django_capture_on_commit_callbacks(execute=True):
+            admin.ok("delete", f"time/entries/{entries[2]['id']}/")
+        assert str(cleo.ok("get", path)["updated_at"])[:10] == "2026-06-10"
+        clock("2026-06-14")
+        with django_capture_on_commit_callbacks(execute=True):
+            admin.ok("delete", f"time/entries/{entries[1]['id']}/")
+        assert str(cleo.ok("get", path)["updated_at"])[:10] == "2026-06-14"
 
     def test_given_away_hours_leave_no_trace(self, july, bakery, item, admin, contact):
         plan = july("given_away")
@@ -505,7 +602,7 @@ class TestNotes:
     def test_on_a_line_that_bills_hours_later(self, admin, item, shared, bakery, contact):
         hosting = shared["lines"][1]
         admin.logged(item, note="They never read this", service_id=hosting["id"])
-        change = {"version": 1, "billing": "hours", "unit": "hour", "quantity": "10"}
+        change = {"version": 1, "billing": "hours", "unit": "hour", "quantity": "10", "is_confirmed": True}
         admin.ok("patch", f"budgets/{shared['id']}/lines/{hosting['id']}/", change)
         assert self._notes(contact(bakery), shared) == {""}
 
@@ -528,7 +625,7 @@ class TestAnotherClient:
         path = f"budgets/{budget['id']}/"
         error, field = admin.refused("patch", path, {"client_id": str(lumen.id)})
         assert (error, field) == (
-            "This budget has 1h 30m on work items of Bakery. Make a new budget for Lumen, or take that time off first.",
+            "This budget has 1h 30m of work for Bakery. Make a new budget for Lumen, or take that time off first.",
             "client_id",
         )
         assert contact(lumen).ok("get", "budgets/")["total"] == 0

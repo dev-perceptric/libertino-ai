@@ -102,7 +102,7 @@ function LineDetails(props: Props) {
         .join(", ")
     );
     setIsSaving(false);
-    if (result !== "failed") onClose();
+    if (result === "saved" || result === "dropped") onClose();
   };
 
   return (

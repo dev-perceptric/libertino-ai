@@ -93,13 +93,13 @@ export function MonthsChart(props: Props) {
                     />
                     {isEarly && period.available_minutes !== null && (
                       <span
-                        className="absolute inset-x-0.5 bottom-0 rounded-t-sm border border-b-0 border-strong"
+                        className="absolute inset-x-0.5 bottom-0 rounded-t-sm border border-b-0 border-current text-primary"
                         style={{ height: getShare(period.available_minutes) }}
                       />
                     )}
                     {!isEarly && period.available_minutes !== null && (
                       <span
-                        className="absolute inset-x-0 border-t-2 border-strong"
+                        className="absolute inset-x-0 border-t-2 border-current text-primary"
                         style={{ bottom: getShare(period.available_minutes) }}
                       />
                     )}
@@ -119,13 +119,13 @@ export function MonthsChart(props: Props) {
         </div>
         {hasMarks && (
           <p className="flex items-center gap-2 text-caption-md-regular text-secondary">
-            <span aria-hidden className="w-4 shrink-0 border-t-2 border-strong" />
+            <span aria-hidden className="w-4 shrink-0 border-t-2 border-current text-primary" />
             {t("retainers.chart.available")}
           </p>
         )}
         {hasEarly && (
           <p className="flex items-center gap-2 text-caption-md-regular text-secondary">
-            <span aria-hidden className="h-3 w-4 shrink-0 rounded-t-sm border border-b-0 border-strong" />
+            <span aria-hidden className="h-3 w-4 shrink-0 rounded-t-sm border border-b-0 border-current text-primary" />
             {t("retainers.chart.early")}
           </p>
         )}

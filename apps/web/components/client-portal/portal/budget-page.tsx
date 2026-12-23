@@ -23,6 +23,7 @@ import { useMoney } from "@/components/budgets/helper";
 import { usePeriodName } from "@/components/budgets/retainer/helper";
 import { MonthSwitch } from "@/components/budgets/retainer/month-switch";
 import { MonthsChart } from "@/components/budgets/retainer/months-chart";
+import { hasHours } from "@/components/budgets/retainer/terms";
 import { addDays, getPeriodOf } from "@/components/budgets/retainer/period-name";
 import { LoadErrorRow } from "@/components/common/load-error-row";
 import { PageHead } from "@/components/core/page-title";
@@ -96,6 +97,8 @@ function BudgetAnswer(props: { budget: TPortalBudget }) {
               }),
               getOwn(),
               getExtra(),
+              hours.used_open_minutes > 0 &&
+                t("portal_budget.used_open", { hours: formatDuration(hours.used_open_minutes) }),
             ]
       }
     >
@@ -245,7 +248,7 @@ export function PortalBudgetPage(props: { budgetId: string; isOnly?: boolean }) 
               )}
               <BudgetAnswer budget={budget} />
             </div>
-            {every && period && periods && periods.length > 1 && (
+            {every && period && periods && periods.length > 1 && budget.hours && hasHours(periods) && (
               <MonthsChart
                 title={t("portal_budget.months")}
                 periods={periods}

@@ -43,7 +43,9 @@ export class BudgetService extends APIService {
     try {
       return (await request).data;
     } catch (error) {
-      throw (error as { response?: { data: unknown } }).response?.data;
+      const { response } = error as { response?: { data?: object; status: number } };
+      // Without a connection there's no answer, and an empty error looks as if it's still loading
+      throw { ...response?.data, status: response?.status };
     }
   }
 

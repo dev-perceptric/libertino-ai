@@ -17,13 +17,13 @@ import { useDuration } from "@/components/time-tracking/helper";
 // local imports
 import { Answer } from "./answer";
 import { BudgetBar } from "./budget-bar";
-import { useDay, useHoursLabel, useMoney, useMoneyLabel } from "./helper";
+import { getBarMinutes, useDay, useHoursLabel, useIncludedLabel, useMoney, useMoneyLabel } from "./helper";
 import { usePeriodName } from "./retainer/helper";
 import { LineMonthNote } from "./retainer/line-month-note";
 import { MonthAnswer } from "./retainer/month-answer";
 import { MonthsChart } from "./retainer/months-chart";
 import type { TRetainerState } from "./retainer/terms";
-import { getRetainerState } from "./retainer/terms";
+import { getRetainerState, hasHours } from "./retainer/terms";
 import { useExtraHours, useWhereFrom } from "./retainer/where-from";
 import { WeeksChart } from "./weeks-chart";
 
@@ -55,6 +55,7 @@ export function WhatsLeft(props: Props) {
   const getPeriodName = usePeriodName();
   const getWhereFrom = useWhereFrom();
   const getExtra = useExtraHours();
+  const getIncluded = useIncludedLabel();
   // derived values
   const { every, period } = budget;
   const { currency, lines, used, used_minutes, planned_minutes, left_minutes, used_open_minutes } = budget;
@@ -62,6 +63,10 @@ export function WhatsLeft(props: Props) {
   const canChange = budget.can_edit && isActive;
   const total = budget.total ?? null;
   const left = budget.left ?? null;
+  // Hours that are over on one line while others have some left
+  const isPartlyOver = budget.over_minutes > 0 && (left_minutes ?? 0) >= 0;
+  const hasMonths = Boolean(every && period) && hasHours(budget.periods);
+  const hasWeeks = !every && used_minutes > 0 && budget.weeks.length > 0;
   const isOpen = lines.some((line) => line.billing === "hours" && line.quantity === null);
 
   const getStateText = (state: TRetainerState, length: TEvery) => {
@@ -112,11 +117,17 @@ export function WhatsLeft(props: Props) {
 
   const getMoney = (line: TBudgetLine, amount: string) => {
     // The fee is the same however much is used of it
-    if (every && period && line.total)
-      return t("retainers.answer.fee", {
-        amount: formatMoney(line.total, currency),
-        period: getPeriodName(period, every, true),
-      });
+    if (every && period && line.month?.fee)
+      return [
+        t("retainers.answer.fee", {
+          amount: formatMoney(line.month.fee, currency),
+          period: getPeriodName(period, every, true),
+        }),
+        Number(line.month.extra) > 0 &&
+          t("retainers.answer.extra", { amount: formatMoney(line.month.extra ?? 0, currency) }),
+      ]
+        .filter(Boolean)
+        .join(" ");
     if (!line.total) return t("budgets.left.money_used", { amount: formatMoney(amount, currency) });
     return t("budgets.left.money_used_of", {
       used: formatMoney(amount, currency),
@@ -128,7 +139,7 @@ export function WhatsLeft(props: Props) {
     <li key={line.id} className="flex flex-col gap-2 px-4 py-3.5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
         <span className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-body-sm-medium text-primary">{line.name}</span>
+          <span className="min-w-0 text-body-sm-medium break-words text-primary">{line.name}</span>
           {line.is_closed && <Badge variant="neutral" size="sm" label={t("budgets.left.closed")} />}
         </span>
         <span
@@ -214,15 +225,17 @@ export function WhatsLeft(props: Props) {
                       }),
                       used_open_minutes > 0 &&
                         t("budgets.left.hours_open", { hours: formatDuration(used_open_minutes) }),
+                      isPartlyOver && t("budgets.left.over_lines", { hours: formatDuration(budget.over_minutes) }),
                     ]
                       .filter(Boolean)
                       .join(" · "),
+                getIncluded(budget),
               ]}
             >
               {planned_minutes !== null && (
                 <BudgetBar
                   size="md"
-                  used={budget.used_of_planned_minutes}
+                  used={getBarMinutes(budget)}
                   total={planned_minutes}
                   nearly={budget.warn_first}
                   label={getHoursLabel(budget)}
@@ -269,14 +282,19 @@ export function WhatsLeft(props: Props) {
           </p>
         )}
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div
+        className={cn(
+          "grid grid-cols-[minmax(0,1fr)] items-start gap-8",
+          (hasMonths || hasWeeks) && "xl:grid-cols-[minmax(0,1fr)_22rem]"
+        )}
+      >
         <section className="flex flex-col gap-3">
           <h2 className="text-body-md-semibold text-primary">{t("budgets.left.by_line")}</h2>
           <ul className="flex flex-col divide-y divide-subtle rounded-lg border border-subtle">
             {lines.map(renderLine)}
           </ul>
         </section>
-        {every && period && budget.periods.length > 0 && (
+        {every && period && hasMonths && (
           <MonthsChart
             title={t("retainers.chart.title")}
             periods={budget.periods}
@@ -285,9 +303,7 @@ export function WhatsLeft(props: Props) {
             onShow={onShow}
           />
         )}
-        {!every && used_minutes > 0 && budget.weeks.length > 0 && (
-          <WeeksChart weeks={budget.weeks} paceMinutes={budget.pace_minutes} />
-        )}
+        {hasWeeks && <WeeksChart weeks={budget.weeks} paceMinutes={budget.pace_minutes} />}
       </div>
     </div>
   );

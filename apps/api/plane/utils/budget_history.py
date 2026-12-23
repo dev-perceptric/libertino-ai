@@ -78,6 +78,13 @@ def line_facts(line) -> dict:
     }
 
 
+def term_facts(terms: dict) -> dict:
+    """Terms of one period, written the way ``line_facts`` does."""
+    return {
+        name: _number(value) if name in ("quantity", "price", "discount") else value for name, value in terms.items()
+    }
+
+
 def about_line(line, month=None) -> dict:
     return {**_named(line), **({"month": month} if month else {})}
 
@@ -121,6 +128,15 @@ def record_new_lines(budget, lines, *, actor, month=None) -> None:
 
 def record_line(line, before: dict, *, actor, month=None) -> None:
     record_changes(line.budget, line_changes(line, before, month), actor=actor)
+
+
+def record_moved_lines(budget, moved, *, actor) -> None:
+    """``moved`` has each line that went to another section, with the old and the new one."""
+    changes = [
+        Change("line_section", *({**about_line(line), "value": _named(section)} for section in sections))
+        for line, *sections in moved
+    ]
+    record_changes(budget, changes, actor=actor)
 
 
 def record_deleted_line(line, *, actor) -> None:

@@ -43,6 +43,7 @@ from plane.utils.budget_periods import at_the_start, open_for, period_name, reta
 from plane.utils.client_portal import person_name
 from plane.utils.modules import NeedsModule, module_on
 from plane.utils.money import Money
+from plane.utils.portal_budget import time_taken_off
 from plane.utils.time_tracking import (
     IS_BILLED,
     MAX_MINUTES,
@@ -174,6 +175,10 @@ class EntrySaver:
             if not is_new and self.what_counts(entry) != before:
                 check_can_change(old_line, old_date, self.money.user)
             line = entry.service
+            if is_new or "note" in data:
+                # The form says so next to the note. A line it gets some other way never opens it up
+                is_shared = self.has_lines and line and is_note_shared(line)
+                entry.note_shared_with_id = line.budget.client_id if is_shared else None
             rest = check_room(entry, before, data) if self.has_lines else None
             entry.save()
             if rest:
@@ -182,6 +187,9 @@ class EntrySaver:
                 time_logged(new, self.money.user)
             if self.has_lines:
                 budget_changed(*(one.budget_id for one in (old_line, line) if one))
+                is_moved_off = (old_date, before[3]) != (entry.date, entry.service_id)
+                if before[1] and (is_moved_off or not entry.billable_minutes):
+                    time_taken_off(old_line, old_date)
         without_line = entry.minutes if line and entry.service is None else 0
         if rest:
             without_line = rest.minutes
@@ -244,8 +252,12 @@ def check_can_change(line, day, user):
         refuse(f"{name} is closed, so its hours stay as they are. Ask an admin to change them.")
 
 
-def shares_notes(budget):
-    return budget.client_sees != ClientSees.NOTHING and budget.notes_shared_since is not None
+def is_note_shared(line):
+    """Whether the client can read a note that's written on this line now."""
+    budget = line.budget
+    return bool(
+        line.billing == Billing.HOURS and budget.client_sees != ClientSees.NOTHING and budget.notes_shared_since
+    )
 
 
 def billed_minutes(entry, client):
@@ -400,7 +412,7 @@ class WorkItemLineEndpoint(NeedsModule, BaseAPIView):
                         "period": months.get(line.budget_id),
                         "when_used_up": line.when_used_up,
                         # The client can read the note
-                        "shares_notes": line.billing == Billing.HOURS and shares_notes(line.budget),
+                        "shares_notes": is_note_shared(line),
                     }
                     for line in lines
                 ],
@@ -467,6 +479,7 @@ class TimeEntryEndpoint(NeedsModule, BaseAPIView):
         with transaction.atomic():
             entry.delete()
             budget_changed(entry.service and entry.service.budget_id)
+            time_taken_off(entry.service, entry.date)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -641,9 +654,7 @@ class TimerEndpoint(NeedsModule, BaseAPIView):
                         )
                     day = data.get("date") or timezone.now().date()
                     # Someone who starts the next timer isn't asked about the last one. What doesn't fit has no line
-                    without_line, full_line = save_timer(
-                        current, slug, minutes=minutes, date=day, split=True
-                    )
+                    without_line, full_line = save_timer(current, slug, minutes=minutes, date=day, split=True)
                 # A timer can be left behind by a deleted work item
                 Timer.objects.filter(workspace__slug=slug, user=request.user).delete()
                 timer = Timer.objects.create(

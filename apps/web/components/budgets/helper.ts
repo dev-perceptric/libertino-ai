@@ -7,7 +7,7 @@
 import { useCallback, useMemo } from "react";
 // plane imports
 import { useTranslation } from "@plane/i18n";
-import type { TBudgetHours } from "@plane/types";
+import type { TBudget, TBudgetHours } from "@plane/types";
 // components
 import { getIntlLocale, parseDay, useDuration } from "@/components/time-tracking/helper";
 // helpers
@@ -49,6 +49,9 @@ export const useNumbers = () => {
   }, [currentLocale]);
 };
 
+type TIncluded = Pick<TBudget, "included_minutes" | "included_left_minutes">;
+type TBarMinutes = Pick<TBudget, "used_of_planned_minutes" | "over_minutes" | "left_minutes">;
+
 type TNamedLine = { name: string; budget_id: string; budget_name: string; budget_number: string };
 
 /** The name of a line's budget, with its number when another one looks just the same: "Website #12". */
@@ -88,6 +91,23 @@ export const useHoursLabel = () => {
     [t, formatDuration]
   );
 };
+
+/** "Not billed: 1h of 3h used". Nothing without such work, or when it's all there is. */
+export const useIncludedLabel = () => {
+  const { t } = useTranslation();
+  const formatDuration = useDuration();
+  return useCallback(
+    ({ included_minutes: planned, included_left_minutes: left }: TIncluded) =>
+      planned === null
+        ? undefined
+        : t("budgets.left.included", { used: formatDuration(planned - (left ?? 0)), total: formatDuration(planned) }),
+    [t, formatDuration]
+  );
+};
+
+/** What fills the bar. Hours that are over only show in it once nothing is left on any line. */
+export const getBarMinutes = ({ used_of_planned_minutes, over_minutes, left_minutes }: TBarMinutes) =>
+  used_of_planned_minutes + ((left_minutes ?? 0) < 0 ? over_minutes : 0);
 
 /** The same for money. */
 export const useMoneyLabel = () => {

@@ -57,6 +57,10 @@ class TimeEntry(ProjectBaseModel):
     service = models.ForeignKey(
         "db.Service", on_delete=models.SET_NULL, related_name="time_entries", null=True, blank=True
     )
+    # The client whoever wrote the note knew would read it. Empty: it was written for the team
+    note_shared_with = models.ForeignKey(
+        "db.ClientCompany", on_delete=models.SET_NULL, related_name="shared_time_notes", null=True, blank=True
+    )
 
     class Meta:
         indexes = [

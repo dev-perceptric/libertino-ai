@@ -47,6 +47,7 @@ import { usePeriodName } from "../retainer/helper";
 import { LineMonthNote } from "../retainer/line-month-note";
 import { isMonthOver } from "../retainer/terms";
 import type { TBudgetChanges, TSaveResult } from "../use-budget-changes";
+import { withUpcoming } from "../use-budget-changes";
 import type { TLineRow } from "./arrange";
 import { moveRow, stepRow, toOrder, toRows } from "./arrange";
 import { BILLINGS, changeBilling, UNITS } from "./billing-change";
@@ -179,6 +180,7 @@ export function LinesTable(props: Props) {
         typed={edit(value)}
         placeholder={isOpen ? t("budgets.line.open_quantity") : usual || "–"}
         isNumber
+        isPlanned={Boolean(line.upcoming) && getNumber(withUpcoming(line), field) !== value}
         onStart={() => seen.current.set(line.id, line)}
         check={(text) => checkNumber(line, field, text)}
         onSave={(text) => saveNumber(line, field, text)}
@@ -186,6 +188,18 @@ export function LinesTable(props: Props) {
       />
     );
   };
+
+  /** In a retainer the fee, with what the client pays for extra hours under it. */
+  const renderTotal = (total: string | null | undefined, extra: string | undefined, isStrong = false) => (
+    <span className="flex flex-col items-end text-body-xs-medium text-primary tabular-nums">
+      <span className={cn(isStrong && "text-body-xs-semibold")}>{total ? formatMoney(total, budget.currency) : "–"}</span>
+      {Number(extra ?? 0) > 0 && (
+        <span className="text-caption-md-regular text-tertiary">
+          {t("retainers.answer.extra", { amount: formatMoney(extra ?? 0, budget.currency) })}
+        </span>
+      )}
+    </span>
+  );
 
   const renderMoves = (key: string) => (
     <>
@@ -419,9 +433,7 @@ export function LinesTable(props: Props) {
             </TableCell>
             {showsMoney && (
               <TableCell pinned="none" padding="cell" align="end">
-                <span className="text-body-xs-medium text-primary tabular-nums">
-                  {line.total ? formatMoney(line.total, budget.currency) : "–"}
-                </span>
+                {renderTotal(line.month?.fee ?? line.total, line.month?.extra)}
               </TableCell>
             )}
             {!canChange &&
@@ -534,9 +546,7 @@ export function LinesTable(props: Props) {
               </TableCell>
               {showsMoney && (
                 <TableCell pinned="none" padding="cell" align="end">
-                  <span className="text-body-xs-semibold text-primary tabular-nums">
-                    {budget.total ? formatMoney(budget.total, budget.currency) : "–"}
-                  </span>
+                  {renderTotal(budget.period?.fee ?? budget.total, budget.period?.extra, true)}
                 </TableCell>
               )}
               {hasMenu && <TableCell pinned="none" padding="cell" />}

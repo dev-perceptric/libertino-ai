@@ -7,13 +7,13 @@
 // plane imports
 import { Badge } from "@makeplane/propel/components/badge";
 import { useTranslation } from "@plane/i18n";
-import type { TBudgetDetail } from "@plane/types";
+import type { TBudget } from "@plane/types";
 // local imports
 import { usePeriodName } from "./helper";
 import { addDays, getPeriodOf } from "./period-name";
 
 /** That a retainer is paused, will be, or has a last month. */
-export function RetainerBadges(props: { budget: TBudgetDetail; today: string }) {
+export function RetainerBadges(props: { budget: Pick<TBudget, "every" | "state" | "ends_on" | "paused_from" | "paused_until">; today: string }) {
   const { budget, today } = props;
   const { every, state, ends_on, paused_from, paused_until } = budget;
   // hooks
