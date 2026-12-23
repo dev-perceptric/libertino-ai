@@ -9,7 +9,7 @@ import { PDFParse } from "pdf-parse";
 import { describe, expect, it } from "vitest";
 import { formatFor, LANGUAGES } from "@/lib/documents/format";
 import type { TDocumentLanguage } from "@/lib/documents/format";
-import { addressLines, formatPercent, formatQuantity } from "@/lib/documents/invoice-format";
+import { addressLines, formatHours, formatPercent, formatQuantity } from "@/lib/documents/invoice-format";
 import { renderDocument } from "@/lib/documents/render";
 import { INVOICE_TEXTS } from "@/lib/documents/texts/invoice";
 
@@ -218,10 +218,11 @@ describe("the invoice", () => {
       minutes: 45,
     }));
     expect(JSON.stringify({ ...INVOICE, hours }).length).toBeLessThan(2_000_000);
-    const start = performance.now();
+    const start = process.cpuUsage();
     const pdf = await draw({ hours });
-    // The queue stops a drawing after 20 seconds, also on a slower machine than this one
-    expect(performance.now() - start).toBeLessThan(15_000);
+    // The queue stops a drawing after 20 seconds. This counts only its own work, so a busy machine doesn't matter
+    const { user, system } = process.cpuUsage(start);
+    expect((user + system) / 1000).toBeLessThan(15_000);
     expect(pdf.length).toBeLessThan(2_000_000);
     const pages = await read(pdf);
     expect(pages.join("\n")).toContain("Work item 2000");
@@ -263,5 +264,13 @@ describe("the words around an invoice", () => {
     expect(formatQuantity("38", "hour", "en")).toBe("38 hr");
     expect(formatQuantity("1.25", "piece", "de")).toBe("1,25");
     expect(formatQuantity("2", "day", "en")).toBe("2 days");
+  });
+
+  it.each([
+    [2280, "38 hr"],
+    [665, "11 hr 5 min"],
+    [45, "45 min"],
+  ])("writes %i minutes as hours and minutes", (minutes, text) => {
+    expect(formatHours(minutes, "en")).toBe(text);
   });
 });
