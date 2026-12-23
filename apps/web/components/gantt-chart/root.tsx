@@ -35,6 +35,8 @@ type GanttChartRootProps = {
   showAllBlocks?: boolean;
   showToday?: boolean;
   isEpic?: boolean;
+  /** Drawn over the chart, such as the lines of milestones */
+  marks?: React.ReactNode;
 };
 
 export const GanttChartRoot = observer(function GanttChartRoot(props: GanttChartRootProps) {
@@ -61,6 +63,7 @@ export const GanttChartRoot = observer(function GanttChartRoot(props: GanttChart
     quickAdd,
     updateBlockDates,
     isEpic = false,
+    marks,
   } = props;
 
   const { setBlockIds } = useTimeLineChartStore();
@@ -94,6 +97,7 @@ export const GanttChartRoot = observer(function GanttChartRoot(props: GanttChart
       showToday={showToday}
       updateBlockDates={updateBlockDates}
       isEpic={isEpic}
+      marks={marks}
     />
   );
 });

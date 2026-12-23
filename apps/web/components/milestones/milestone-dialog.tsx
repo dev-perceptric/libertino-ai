@@ -97,7 +97,7 @@ function MoveStep(props: TMoveStepProps) {
       <DialogMain>
         <DialogHeader>
           <DialogHeading>
-            <DialogTitle ref={titleRef} tabIndex={-1} className="outline-none">
+            <DialogTitle ref={titleRef} tabIndex={-1}>
               {t("project_milestones.move.title", { client: client.name })}
             </DialogTitle>
           </DialogHeading>

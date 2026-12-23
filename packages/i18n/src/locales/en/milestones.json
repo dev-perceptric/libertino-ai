@@ -52,7 +52,6 @@
       "text_team": "It disappears from the overview. The linked work stays."
     },
     "load_error": "Milestones didn't load.",
-    "retry": "Try again",
     "save_error": "The milestone wasn't saved",
     "delete_error": "The milestone wasn't deleted"
   }

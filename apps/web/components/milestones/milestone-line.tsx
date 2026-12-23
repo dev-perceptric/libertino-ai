@@ -15,6 +15,7 @@ import { Loader } from "@plane/blocks/skeleton";
 import { useTranslation } from "@plane/i18n";
 import type { TMilestone, TMilestoneChange } from "@plane/types";
 // components
+import { LoadErrorRow } from "@/components/common/load-error-row";
 import { showTimeError, today } from "@/components/time-tracking/helper";
 // hooks
 import { milestonesService, useMilestones } from "@/hooks/use-milestones";
@@ -25,7 +26,7 @@ import { MilestoneDialog } from "./milestone-dialog";
 import { MilestoneMenu } from "./milestone-menu";
 import { MilestoneTrack } from "./milestone-track";
 
-type Props = { workspaceSlug: string; projectId: string; isArchived: boolean };
+type Props = { workspaceSlug: string; projectId: string };
 
 function LineLoader() {
   return (
@@ -43,7 +44,7 @@ function LineLoader() {
 
 /** The dates of a project that matter, on top of its overview. */
 export const MilestoneLine = observer(function MilestoneLine(props: Props) {
-  const { workspaceSlug, projectId, isArchived } = props;
+  const { workspaceSlug, projectId } = props;
   // refs
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -52,12 +53,11 @@ export const MilestoneLine = observer(function MilestoneLine(props: Props) {
   const [removal, setRemoval] = useState<{ isOpen: boolean; milestone?: TMilestone }>({ isOpen: false });
   const [isDeleting, setIsDeleting] = useState(false);
   // hooks
-  const { data, error, isLoading, mutate } = useMilestones(workspaceSlug, projectId);
+  const { data, error, canView, canEdit, mutate } = useMilestones(workspaceSlug, projectId);
   const { t } = useTranslation();
 
-  if (!data && !error && !isLoading) return null;
+  if (!canView) return null;
 
-  const canEdit = Boolean(data?.can_edit) && !isArchived;
   const milestones = data?.milestones ?? [];
   const tones = getMilestoneTones(milestones, today());
   const questions = canEdit ? milestones.filter(({ asks_done }) => asks_done) : [];
@@ -108,20 +108,7 @@ export const MilestoneLine = observer(function MilestoneLine(props: Props) {
 
   const renderLine = () => {
     if (!data && error)
-      return (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-subtle px-4 py-3">
-          <p role="alert" className="text-body-xs-regular text-secondary">
-            {t("project_milestones.load_error")}
-          </p>
-          <Button
-            variant="secondary"
-            size="sm"
-            stretch="auto"
-            label={t("project_milestones.retry")}
-            onClick={() => void mutate()}
-          />
-        </div>
-      );
+      return <LoadErrorRow title={t("project_milestones.load_error")} onRetry={() => void mutate()} />;
     if (!data) return <LineLoader />;
     if (!milestones.length)
       return (

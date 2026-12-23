@@ -51,7 +51,6 @@
       "not_shared": "This document isn't shared with you anymore.",
       "see_all": "See all documents"
     },
-    "retry": "Try again",
     "notifications": {
       "commented": "{name} commented on {page}"
     }

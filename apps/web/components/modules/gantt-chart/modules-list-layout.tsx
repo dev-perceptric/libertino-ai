@@ -12,6 +12,7 @@ import type { IBlockUpdateData, IBlockUpdateDependencyData, IModule } from "@pla
 // components
 import { GanttChartRoot, ModuleGanttSidebar } from "@/components/gantt-chart";
 import { TimeLineTypeContext } from "@/components/gantt-chart/contexts";
+import { GanttMilestoneMarks } from "@/components/milestones/gantt-marks";
 import { ModuleGanttBlock } from "@/components/modules";
 // hooks
 import { useModule } from "@/hooks/store/use-module";
@@ -71,6 +72,7 @@ export const ModulesListGanttChartView = observer(function ModulesListGanttChart
         enableAddBlock={isAllowed}
         updateBlockDates={updateBlockDates}
         showAllBlocks
+        marks={<GanttMilestoneMarks workspaceSlug={workspaceSlug?.toString()} projectId={projectId?.toString()} />}
       />
     </TimeLineTypeContext.Provider>
   );

@@ -171,7 +171,7 @@ export const ProjectOverviewPage = observer(function ProjectOverviewPage(props: 
                 {project.description || t("project_overview.no_description")}
               </p>
             </div>
-            <MilestoneLine workspaceSlug={workspaceSlug} projectId={projectId} isArchived={Boolean(project.archived_at)} />
+            <MilestoneLine workspaceSlug={workspaceSlug} projectId={projectId} />
             {overview ? (
               <>
                 {renderTiles()}

@@ -8,6 +8,8 @@ import { observer } from "mobx-react";
 // plane imports
 import type { TGroupedIssues, TIssue, TIssueMap, TPaginationData, ICalendarDate, ICalendarWeek } from "@plane/types";
 import { cn, getOrderedDays, renderFormattedPayloadDate } from "@plane/utils";
+// components
+import type { TCalendarMilestones } from "@/components/milestones/calendar-marks";
 // hooks
 import { useUserProfile } from "@/hooks/store/user";
 // types
@@ -42,6 +44,7 @@ type Props = {
   setSelectedDate: (date: Date) => void;
   canEditProperties: (projectId: string | undefined) => boolean;
   isEpic?: boolean;
+  milestones: TCalendarMilestones;
 };
 
 export const CalendarWeekDays = observer(function CalendarWeekDays(props: Props) {
@@ -64,6 +67,7 @@ export const CalendarWeekDays = observer(function CalendarWeekDays(props: Props)
     setSelectedDate,
     canEditProperties,
     isEpic = false,
+    milestones,
   } = props;
   // hooks
   const { data } = useUserProfile();
@@ -114,6 +118,7 @@ export const CalendarWeekDays = observer(function CalendarWeekDays(props: Props)
             handleDragAndDrop={handleDragAndDrop}
             canEditProperties={canEditProperties}
             isEpic={isEpic}
+            milestones={milestones}
           />
         );
       })}

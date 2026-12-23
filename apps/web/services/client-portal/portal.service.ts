@@ -10,12 +10,17 @@ import { generateFileUploadPayload, getFileMetaDataForUpload } from "@plane/serv
 import type {
   TClientFile,
   TFileSignedURLResponse,
+  TPageShareComment,
+  TPageShareComments,
   TPortal,
   TPortalComment,
+  TPortalDocumentDetail,
+  TPortalDocuments,
   TPortalFileRow,
   TPortalInvitation,
   TPortalItem,
   TPortalItemDetail,
+  TPortalMilestones,
   TPortalRequestPayload,
   TPortalUpdate,
   TReviewDecision,
@@ -64,6 +69,56 @@ export class PortalService extends APIService {
   /** The latest update of each project. */
   async updates(slug: string, preview?: string): Promise<TPortalUpdate[]> {
     return this.get(`/api/portal/${slug}/updates/`, this.params(preview))
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /** Per project, by date. */
+  async milestones(slug: string, preview?: string): Promise<TPortalMilestones[]> {
+    return this.get(`/api/portal/${slug}/milestones/`, this.params(preview))
+      .then((response) => response?.data?.projects)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /** Pages the team shares, the newest change first. */
+  async documents(slug: string, offset: number, limit: number, preview?: string): Promise<TPortalDocuments> {
+    return this.get(`/api/portal/${slug}/documents/`, { params: { offset, limit, preview } })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /** The error keeps its status: 404 means that it isn't shared anymore. */
+  async document(slug: string, documentId: string, preview?: string): Promise<TPortalDocumentDetail> {
+    return this.get(`/api/portal/${slug}/documents/${documentId}/`, this.params(preview))
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw { ...error?.response?.data, status: error?.response?.status };
+      });
+  }
+
+  /** Oldest first. */
+  async documentComments(
+    slug: string,
+    documentId: string,
+    offset: number,
+    limit: number,
+    preview?: string
+  ): Promise<TPageShareComments> {
+    return this.get(`/api/portal/${slug}/documents/${documentId}/comments/`, { params: { offset, limit, preview } })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  async commentOnDocument(slug: string, documentId: string, text: string): Promise<TPageShareComment> {
+    return this.post(`/api/portal/${slug}/documents/${documentId}/comments/`, { text })
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;

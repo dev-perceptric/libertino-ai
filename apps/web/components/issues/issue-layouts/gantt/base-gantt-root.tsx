@@ -18,6 +18,7 @@ import { renderFormattedPayloadDate } from "@plane/utils";
 import { TimeLineTypeContext } from "@/components/gantt-chart/contexts";
 import { GanttChartRoot } from "@/components/gantt-chart/root";
 import { IssueGanttSidebar } from "@/components/gantt-chart/sidebar/issues/sidebar";
+import { GanttMilestoneMarks } from "@/components/milestones/gantt-marks";
 // hooks
 import { useIssues } from "@/hooks/store/use-issues";
 import { useUserPermissions } from "@/hooks/store/user";
@@ -148,6 +149,7 @@ export const BaseGanttRoot = observer(function BaseGanttRoot(props: IBaseGanttRo
             showAllBlocks
             enableDependency
             isEpic={isEpic}
+            marks={<GanttMilestoneMarks workspaceSlug={workspaceSlug?.toString()} projectId={projectId?.toString()} />}
           />
         </div>
       </TimeLineTypeContext.Provider>
