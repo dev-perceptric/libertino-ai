@@ -277,7 +277,9 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                 <TabsPanel value="people">
                   <div className="flex flex-col gap-4 pt-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p className="text-body-xs-regular text-tertiary">{t("documents.people.description")}</p>
+                      <p className="min-w-0 flex-1 basis-64 text-body-xs-regular text-tertiary">
+                        {t("documents.people.description")}
+                      </p>
                       {isAdmin && (
                         <Button
                           variant="primary"
