@@ -326,7 +326,11 @@ class TestReasons:
         for user in (marco, ivo):
             sick = time_off(user, january(11), january(12), preset="sick", note="CANARY-NOTE")
             assert upload(user, sick.id).status_code == 200
-            for address in (f"{REQUESTS}{sick.id}/", f"{REQUESTS}{sick.id}/file/", f"{BASE}/activity/time_off/{sick.id}/"):
+            for address in (
+                f"{REQUESTS}{sick.id}/",
+                f"{REQUESTS}{sick.id}/file/",
+                f"{BASE}/activity/time_off/{sick.id}/",
+            ):
                 assert client.get(address).status_code == 404
         team = client.get(f"{REQUESTS}?scope=team").data
         assert (team["is_decider"], [row["id"] for row in team["results"]]) == (True, [str(asked.id)])

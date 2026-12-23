@@ -66,16 +66,28 @@ export const STATE_BADGES: Record<TTimeOffState, NonNullable<BadgeProps["variant
   cancelled: "neutral",
 };
 
+/** People by name as the reader's language orders them, so Émile stands with the E. */
+export const sortByName = <T>(items: T[], getName: (item: T) => string, locale: string): T[] => {
+  const { compare } = new Intl.Collator(getIntlLocale(locale));
+  const sorted = [...items];
+  sorted.sort((a, b) => compare(getName(a), getName(b)));
+  return sorted;
+};
+
 /** The day some days later, or earlier with a minus. */
 export const addDays = (day: string, count: number): string => {
   const date = parseDay(day);
   return toPayloadDate(new Date(date.getFullYear(), date.getMonth(), date.getDate() + count));
 };
 
+const isNotOver = ({ last_day }: TTimeOffRequest) => last_day === null || last_day >= today();
+
 /** Whether it still lies ahead or runs, and counts. */
 export const isComingUp = (request: TTimeOffRequest): boolean =>
-  (request.state === "waiting" || request.state === "approved") &&
-  (request.last_day === null || request.last_day >= today());
+  (request.state === "waiting" || request.state === "approved") && isNotOver(request);
+
+/** Whether it came back and the person can still do something about those days. */
+export const isSentBack = (request: TTimeOffRequest): boolean => request.state === "sent_back" && isNotOver(request);
 
 /** "Holiday", or what the admins called it. */
 export const useKindName = () => {

@@ -17,7 +17,7 @@ import { PortalListLoader, PortalLoadError } from "@/components/client-portal/po
 import { useMySums, useTimeOffRequests } from "@/hooks/use-time-off";
 // local imports
 import { DownloadButton } from "./download-button";
-import { isComingUp } from "./helper";
+import { isComingUp, isSentBack } from "./helper";
 import { RequestRow } from "./request-row";
 import { SentBackActions } from "./sent-back-actions";
 import { SickButton } from "./sick-button";
@@ -50,10 +50,10 @@ export function MyTimeOff(props: Props) {
 
   // derived values
   const { results, total } = data;
-  const sentBack = results.filter(({ state }) => state === "sent_back");
+  const sentBack = results.filter(isSentBack);
   // What comes next is on top
   const comingUp = sortBy(results.filter(isComingUp), "first_day");
-  const earlier = results.filter((request) => request.state !== "sent_back" && !isComingUp(request));
+  const earlier = results.filter((request) => !isSentBack(request) && !isComingUp(request));
 
   const renderList = (title: string, requests: TTimeOffRequest[]) =>
     requests.length > 0 && (
@@ -62,7 +62,7 @@ export function MyTimeOff(props: Props) {
         <ul className="flex flex-col divide-y divide-subtle overflow-hidden rounded-lg border border-subtle">
           {requests.map((request) => (
             <RequestRow key={request.id} request={request} href={address.getAddress({ request: request.id })}>
-              {request.state === "sent_back" && <SentBackActions workspaceSlug={workspaceSlug} request={request} />}
+              {isSentBack(request) && <SentBackActions workspaceSlug={workspaceSlug} request={request} />}
             </RequestRow>
           ))}
         </ul>

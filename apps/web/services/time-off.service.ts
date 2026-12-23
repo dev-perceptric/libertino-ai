@@ -88,10 +88,10 @@ export class TimeOffService extends APIService {
     return read(this.patch(this.url(workspaceSlug, "allowances"), data));
   }
 
-  /** What someone gets this year when they start on that day. */
-  async share(workspaceSlug: string, kind_id: string, starts_on: string): Promise<number> {
+  /** What someone gets this year when they start on that day, of their own number or else of everyone's. */
+  async share(workspaceSlug: string, kind_id: string, starts_on: string, per_year?: number): Promise<number> {
     const { amount } = await read<{ amount: number }>(
-      this.get(this.url(workspaceSlug, "allowances/share"), { params: { kind_id, starts_on } })
+      this.get(this.url(workspaceSlug, "allowances/share"), { params: { kind_id, starts_on, per_year } })
     );
     return amount;
   }
@@ -147,7 +147,7 @@ export class TimeOffService extends APIService {
     return read(this.post(this.url(workspaceSlug, `requests/${id}/cancel`), all ? { all } : {}));
   }
 
-  /** The address of the file. It works for the person, their approver and admins. */
+  /** The address of the file. It works for the person, their manager and admins. */
   getFileUrl(workspaceSlug: string, id: string): string {
     return `${this.baseURL}${this.url(workspaceSlug, `requests/${id}/file`)}`;
   }

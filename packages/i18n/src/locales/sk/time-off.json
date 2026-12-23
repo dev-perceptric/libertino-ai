@@ -89,6 +89,7 @@
       "counting": "Počítame dni…",
       "failed": "Dni sa nepodarilo spočítať. Žiadosť aj tak môžete odoslať.",
       "pick": "Vyberte dni a uvidíte, koľko to zaberie.",
+      "pick_hours": "Vyplňte hodiny a uvidíte, koľko to zaberie.",
       "takes": "Zaberie: {amount}.",
       "left": "Potom vám zostane: {amount}.",
       "left_person": "{name}, potom zostane: {amount}.",
@@ -114,6 +115,8 @@
       "planned": "V pláne",
       "waiting": "Čaká na schválenie",
       "next_year": "Nové dni od {day}",
+      "next_booked": "Naplánované alebo vyžiadané",
+      "next_left": "Potom zostane",
       "over": "Navyše: {amount}",
       "left": "Zostáva: {amount}",
       "changed_by": "Zmena ({name}): {note}"
@@ -202,10 +205,11 @@
       "away": "Neprítomnosť",
       "this_week": "Tento týždeň chýbajú",
       "caption": "Kto chýba: {month}",
+      "legend": "Čo znamenajú značky",
       "previous": "Predchádzajúci mesiac",
       "next": "Ďalší mesiac",
       "empty_title": "Tento mesiac nikto nechýba",
-      "empty_description": "Keď niekto požiada o voľno, objaví sa to tu."
+      "empty_description": "Tu sa objaví schválené voľno."
     },
     "download": {
       "person": "Osoba",
@@ -344,7 +348,9 @@
       "no_need": "{span, select, day {{name} nebude v práci {first_day}} other {{name} nebude v práci od {first_day} do {last_day}}}",
       "elsewhere": "{span, select, day {{name} pracuje z iného miesta {first_day}} other {{name} pracuje z iného miesta od {first_day} do {last_day}}}",
       "sick": "{name} je dnes na PN",
+      "sick_undone": "{name} nakoniec nie je na PN",
       "away_today": "{name} dnes nie je v práci",
+      "away_undone": "{name} nakoniec nebude chýbať",
       "work_due": "{span, select, day {{name} nebude v práci {first_day}.} other {{name} nebude v práci od {first_day} do {last_day}.}} {count, plural, one {Termín má vtedy # pracovná položka.} few {Termín majú vtedy # pracovné položky.} many {Termín má vtedy # pracovnej položky.} other {Termín má vtedy # pracovných položiek.}}"
     }
   }

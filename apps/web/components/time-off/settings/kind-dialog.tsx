@@ -90,15 +90,21 @@ function KindForm(props: Props) {
 
   const change = (changes: Partial<typeof rules>) => setRules((current) => ({ ...current, ...changes }));
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const { elements } = e.currentTarget;
     const found: TErrors = {
       name: name.trim() || kind?.preset ? undefined : t("time_off.kinds.name_required"),
       perYear: hasLimit && days === undefined ? t("time_off.kinds.number_required") : undefined,
       carry: hasLimit && carried === undefined ? t("time_off.kinds.number_required") : undefined,
     };
     setErrors(found);
-    if (found.name || found.perYear || found.carry) return;
+    const wrong = (found.name && "name") || (found.perYear && "per_year") || (found.carry && "carry_limit");
+    if (wrong) {
+      const field = elements.namedItem(wrong);
+      if (field instanceof HTMLElement) field.focus();
+      return;
+    }
     setIsSaving(true);
     try {
       const data: TTimeOffKindPayload = {

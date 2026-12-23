@@ -89,6 +89,7 @@
       "counting": "Günleriniz sayılıyor…",
       "failed": "Günler sayılamadı. İsteği yine de gönderebilirsiniz.",
       "pick": "Ne kadar kullanılacağını görmek için günlerinizi seçin.",
+      "pick_hours": "Ne kadar kullanılacağını görmek için saatleri girin.",
       "takes": "Kullanılacak: {amount}.",
       "left": "Size kalan: {amount}.",
       "left_person": "{name} için kalan: {amount}.",
@@ -114,6 +115,8 @@
       "planned": "Planlanan",
       "waiting": "Onay bekleyen",
       "next_year": "Yeni günler: {day}",
+      "next_booked": "Planlanan veya istenen",
+      "next_left": "Sonrasında kalan",
       "over": "{amount} fazla",
       "left": "{amount} kaldı",
       "changed_by": "{name} değiştirdi: {note}"
@@ -202,10 +205,11 @@
       "away": "İzinli",
       "this_week": "Bu hafta izinli",
       "caption": "Kimler izinli: {month}",
+      "legend": "İşaretlerin anlamı",
       "previous": "Önceki ay",
       "next": "Sonraki ay",
       "empty_title": "Bu ay kimse izinli değil",
-      "empty_description": "Biri izin istediğinde burada görünür."
+      "empty_description": "Onaylanan izinler burada görünür."
     },
     "download": {
       "person": "Kişi",
@@ -344,7 +348,9 @@
       "no_need": "{span, select, day {{name} izinli: {first_day}} other {{name} izinli: {first_day} – {last_day}}}",
       "elsewhere": "{span, select, day {{name} başka yerden çalışıyor: {first_day}} other {{name} başka yerden çalışıyor: {first_day} – {last_day}}}",
       "sick": "{name} bugün hastalık izninde",
+      "sick_undone": "{name} hastalık izninde değil, yanlışlık olmuş",
       "away_today": "{name} bugün izinli",
+      "away_undone": "{name} izinli değil, yanlışlık olmuş",
       "work_due": "{span, select, day {{name} izinli: {first_day}.} other {{name} izinli: {first_day} – {last_day}.}} {count, plural, one {O sırada son tarihi olan # iş öğesi var.} other {O sırada son tarihi olan # iş öğesi var.}}"
     }
   }

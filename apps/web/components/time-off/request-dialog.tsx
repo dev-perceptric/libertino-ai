@@ -4,7 +4,8 @@
  * See the LICENSE file for details.
  */
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { FormEvent } from "react";
 import { observer } from "mobx-react";
 // plane imports
@@ -40,7 +41,7 @@ import { TimeOffService } from "@/services/time-off.service";
 import { DayFields } from "./day-fields";
 import { FileField } from "./file-field";
 import { KindPicker } from "./kind-picker";
-import { PreviewLines } from "./preview-lines";
+import { PreviewLines, Warning } from "./preview-lines";
 import { useTimeOffForm } from "./use-form";
 import { useReloadAll } from "./use-reload";
 import { useTeam } from "./use-team";
@@ -88,6 +89,8 @@ const RequestForm = observer(function RequestForm(props: Props & { kinds: TTimeO
   const reload = useReloadAll(workspaceSlug);
   const uploadFile = useUploadFile(workspaceSlug);
   const moreId = useId();
+  const problemId = useId();
+  const noteRef = useRef<HTMLTextAreaElement>(null);
   // derived values
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
   const others = team.filter(({ id }) => id !== currentUser?.id);
@@ -110,6 +113,12 @@ const RequestForm = observer(function RequestForm(props: Props & { kinds: TTimeO
     return asks.length > 0 && saved.approved_as === "no_need"
       ? t("time_off.form.saved_told", { names: asks.join(", ") })
       : t("time_off.form.saved");
+  };
+
+  const handleMore = () => {
+    // The button goes away, so the keyboard moves on to the note
+    flushSync(() => setShowsMore(true));
+    noteRef.current?.focus();
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -183,6 +192,7 @@ const RequestForm = observer(function RequestForm(props: Props & { kinds: TTimeO
             {showsMore ? (
               <div id={moreId} className="flex flex-col gap-3">
                 <TextAreaField
+                  ref={noteRef}
                   size="lg"
                   name="note"
                   autoResize
@@ -212,7 +222,7 @@ const RequestForm = observer(function RequestForm(props: Props & { kinds: TTimeO
                   stretch="auto"
                   icon={<Icon icon={AddOutline} />}
                   label={t("time_off.form.more")}
-                  onClick={() => setShowsMore(true)}
+                  onClick={handleMore}
                 />
               </span>
             )}
@@ -221,6 +231,7 @@ const RequestForm = observer(function RequestForm(props: Props & { kinds: TTimeO
               preview={preview}
               isWaiting={isWaiting}
               hasFailed={Boolean(previewError)}
+              needsHours={Boolean(form.firstDay && !days)}
               personName={person?.name}
             />
             {error && (
@@ -231,6 +242,10 @@ const RequestForm = observer(function RequestForm(props: Props & { kinds: TTimeO
           </div>
         </DialogBody>
       </DialogMain>
+      {/* Outside the part that scrolls, so it's never out of sight while the button is off */}
+      <div id={problemId} aria-live="polite" className="px-5 pb-1 empty:hidden">
+        {preview?.problem && <Warning text={preview.problem} />}
+      </div>
       <DialogActions>
         <Button
           variant="secondary"
@@ -241,6 +256,7 @@ const RequestForm = observer(function RequestForm(props: Props & { kinds: TTimeO
         />
         <Button
           type="submit"
+          aria-describedby={preview?.problem ? problemId : undefined}
           variant="primary"
           size="lg"
           stretch="auto"

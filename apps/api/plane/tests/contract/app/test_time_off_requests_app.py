@@ -12,6 +12,7 @@ import pytest
 from plane.db.models import Issue, IssueAssignee, Notification, RecordActivity, State, TimeOff
 from plane.tests.team import client_for, while_open
 from plane.tests.time_off import NO_FRIDAYS, TODAY, URL, january
+from plane.utils.approvals import decide
 from plane.utils.time_off.kinds import set_up
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -455,10 +456,7 @@ class TestChanging:
         assert (response.status_code, response.data["error"]) == (409, "Marco Ruiz took it back.")
         assert send(marco, 4, 8).status_code == 201
 
-
     def test_what_came_back_can_be_withdrawn(self, ws, marco, lena, send):
-        from plane.utils.approvals import decide
-
         row_id = send(marco, 4, 8).data["id"]
         decide("time_off", row_id, by=lena, state="sent_back", note="Can you take Monday instead?")
         assert client_for(marco).get(f"{REQUESTS}{row_id}/").data["can"]["withdraw"] is True

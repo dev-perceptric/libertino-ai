@@ -89,6 +89,7 @@
       "counting": "Đang đếm số ngày của bạn…",
       "failed": "Không đếm được số ngày. Bạn vẫn có thể gửi yêu cầu.",
       "pick": "Chọn ngày để xem cần dùng bao nhiêu.",
+      "pick_hours": "Nhập số giờ để xem cần dùng bao nhiêu.",
       "takes": "Dùng {amount}.",
       "left": "Sau đó bạn còn {amount}.",
       "left_person": "Sau đó {name} còn {amount}.",
@@ -114,6 +115,8 @@
       "planned": "Đã lên lịch",
       "waiting": "Đang chờ duyệt",
       "next_year": "Ngày mới vào {day}",
+      "next_booked": "Đã lên lịch hoặc đã xin",
+      "next_left": "Còn lại sau đó",
       "over": "Vượt {amount}",
       "left": "Còn {amount}",
       "changed_by": "{name} đã thay đổi: {note}"
@@ -202,10 +205,11 @@
       "away": "Đang nghỉ",
       "this_week": "Nghỉ trong tuần này",
       "caption": "Ai nghỉ trong {month}",
+      "legend": "Ý nghĩa của các dấu",
       "previous": "Tháng trước",
       "next": "Tháng sau",
       "empty_title": "Tháng này không ai nghỉ",
-      "empty_description": "Ngày nghỉ sẽ hiện ở đây ngay khi có người xin."
+      "empty_description": "Ngày nghỉ đã duyệt sẽ hiện ở đây."
     },
     "download": {
       "person": "Người",
@@ -344,7 +348,9 @@
       "no_need": "{span, select, day {{name} nghỉ ngày {first_day}} other {{name} nghỉ từ {first_day} đến {last_day}}}",
       "elsewhere": "{span, select, day {{name} làm việc ở nơi khác ngày {first_day}} other {{name} làm việc ở nơi khác từ {first_day} đến {last_day}}}",
       "sick": "{name} nghỉ ốm hôm nay",
+      "sick_undone": "{name} không nghỉ ốm nữa, đó là nhầm lẫn",
       "away_today": "{name} nghỉ hôm nay",
+      "away_undone": "{name} không nghỉ nữa, đó là nhầm lẫn",
       "work_due": "{span, select, day {{name} nghỉ ngày {first_day}.} other {{name} nghỉ từ {first_day} đến {last_day}.}} {count, plural, one {# mục công việc đến hạn vào lúc đó.} other {# mục công việc đến hạn vào lúc đó.}}"
     }
   }

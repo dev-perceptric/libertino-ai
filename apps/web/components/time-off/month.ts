@@ -4,11 +4,13 @@
  * See the LICENSE file for details.
  */
 
-import { chunk, groupBy, range, sortBy } from "lodash-es";
+import { chunk, groupBy, isEqual, orderBy, range } from "lodash-es";
 // plane imports
 import type { TTimeOffAway } from "@plane/types";
 // components
 import { parseDay, toPayloadDate } from "@/components/time-tracking/helper";
+// local imports
+import { sortByName } from "./helper";
 
 export type TMonthDay = { day: string; isWeekend: boolean };
 
@@ -39,29 +41,47 @@ export const getWeeks = (days: TMonthDay[], weekStartsOn: number): string[][] =>
   return [names.slice(0, firstWeek), ...chunk(names.slice(firstWeek), DAYS_A_WEEK)];
 };
 
-export type TMonthCell = { days: TMonthDay[]; row?: TTimeOffAway };
+export type TMonthCell = { days: TMonthDay[]; rows: TTimeOffAway[] };
+
+const isHalfOn = (row: TTimeOffAway, day: string) =>
+  (row.first_is_half && row.first_day === day) || (row.last_is_half && row.last_day === day);
 
 /**
- * A person's month from left to right: free days one by one, and each time off as one piece.
+ * What to show on a day. Time off comes before working somewhere else, and what began last before the sick days
+ * around it. Half a day off leaves room for the next one.
+ */
+const getRowsOn = (day: string, ordered: TTimeOffAway[], now: string): TTimeOffAway[] => {
+  const onDay = ordered.filter(({ first_day, last_day }) => first_day <= day && (last_day ?? now) >= day);
+  const whole = onDay.findIndex((row) => !isHalfOn(row, day));
+  return whole === -1 ? onDay : onDay.slice(0, whole + 1);
+};
+
+/**
+ * A person's month from left to right: free days one by one, and days with the same time off as one piece.
  * One without an end goes on until today.
  */
 export const getCells = (days: TMonthDay[], rows: TTimeOffAway[], now: string): TMonthCell[] => {
-  const found = days.map(({ day }) =>
-    rows.find(({ first_day, last_day }) => first_day <= day && (last_day ?? now) >= day)
-  );
+  const ordered = orderBy(rows, ["away", "first_day"], ["desc", "desc"]);
+  const found = days.map(({ day }) => getRowsOn(day, ordered, now));
+  const isSame = (index: number) => isEqual(found[index], found[index - 1]);
   return days.flatMap((day, index) => {
-    const row = found[index];
-    if (!row) return [{ days: [day] }];
-    if (row === found[index - 1]) return [];
-    return [{ days: days.slice(index, found.lastIndexOf(row) + 1), row }];
+    const onDay = found[index] ?? [];
+    if (onDay.length === 0) return [{ days: [day], rows: [] }];
+    if (isSame(index)) return [];
+    const length = range(index + 1, days.length + 1).find((next) => !isSame(next)) ?? days.length;
+    return [{ days: days.slice(index, length), rows: onDay }];
   });
 };
 
 /** The rows of `people`, a list per person, by name. */
-export const groupByPerson = (people: TTimeOffAway[]): { person: TTimeOffAway["person"]; rows: TTimeOffAway[] }[] => {
+export const groupByPerson = (
+  people: TTimeOffAway[],
+  locale: string
+): { person: TTimeOffAway["person"]; rows: TTimeOffAway[] }[] => {
   const groups = Object.values(groupBy(people, ({ person }) => person.id));
-  return sortBy(
+  return sortByName(
     groups.flatMap((rows) => (rows[0] ? [{ person: rows[0].person, rows }] : [])),
-    ({ person }) => person.name.toLocaleLowerCase()
+    ({ person }) => person.name,
+    locale
   );
 };

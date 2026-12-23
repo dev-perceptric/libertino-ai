@@ -89,6 +89,7 @@
       "counting": "Contando sus días…",
       "failed": "No se pudieron contar los días. Aun así, puede enviar la solicitud.",
       "pick": "Elija sus días para ver cuánto descuentan.",
+      "pick_hours": "Indique las horas para ver cuánto descuentan.",
       "takes": "Se descuenta: {amount}.",
       "left": "Después le quedarán: {amount}.",
       "left_person": "Después le quedarán a {name}: {amount}.",
@@ -114,6 +115,8 @@
       "planned": "Previsto",
       "waiting": "En espera de aprobación",
       "next_year": "Días nuevos el {day}",
+      "next_booked": "Previstos o solicitados",
+      "next_left": "Quedan después",
       "over": "{amount} de más",
       "left": "Quedan: {amount}",
       "changed_by": "Cambiado por {name}: {note}"
@@ -202,10 +205,11 @@
       "away": "De ausencia",
       "this_week": "Ausentes esta semana",
       "caption": "Quién no está en {month}",
+      "legend": "Qué significan las marcas",
       "previous": "Mes anterior",
       "next": "Mes siguiente",
       "empty_title": "Este mes no falta nadie",
-      "empty_description": "Las ausencias aparecen aquí en cuanto alguien las solicita."
+      "empty_description": "Las ausencias aprobadas aparecen aquí."
     },
     "download": {
       "person": "Persona",
@@ -344,7 +348,9 @@
       "no_need": "{span, select, day {{name} no estará el {first_day}} other {{name} no estará del {first_day} al {last_day}}}",
       "elsewhere": "{span, select, day {{name} trabaja en otro lugar el {first_day}} other {{name} trabaja en otro lugar del {first_day} al {last_day}}}",
       "sick": "{name} está de baja por enfermedad hoy",
+      "sick_undone": "{name} no está de baja al final",
       "away_today": "{name} no está hoy",
+      "away_undone": "{name} sí está hoy al final",
       "work_due": "{span, select, day {{name} no estará el {first_day}.} other {{name} no estará del {first_day} al {last_day}.}} {count, plural, one {# elemento de trabajo vence entonces.} many {# elementos de trabajo vencen entonces.} other {# elementos de trabajo vencen entonces.}}"
     }
   }

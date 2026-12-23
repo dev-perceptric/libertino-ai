@@ -189,7 +189,7 @@ class TestAnswer:
         answer(lena, waiting_id(row_id), "sent_back", "Could you start on Wednesday?")
         row = client_for(marco).get(f"{REQUESTS}{row_id}/").data
         assert (row["state"], row["answer"]["note"]) == ("sent_back", "Could you start on Wednesday?")
-        assert (row["can"]["change"], row["can"]["withdraw"]) == (True, False)
+        assert (row["can"]["change"], row["can"]["withdraw"]) == (True, True)
         response = client_for(marco).patch(f"{REQUESTS}{row_id}/", {"first_day": "2027-01-06"}, format="json")
         assert (response.data["state"], response.data["answer"]) == ("waiting", None)
         assert len(inbox(lena)) == 1

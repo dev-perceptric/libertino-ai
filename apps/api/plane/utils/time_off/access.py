@@ -64,9 +64,7 @@ class Reader:
 
     def knows_all_of(self, person_id: UUID) -> bool:
         """Whether they may read everything of this person, with the files."""
-        return self._role is not None and (
-            self.is_admin or person_id == self.user.id or person_id in self._managed
-        )
+        return self._role is not None and (self.is_admin or person_id == self.user.id or person_id in self._managed)
 
     @property
     def is_decider(self) -> bool:

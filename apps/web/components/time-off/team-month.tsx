@@ -5,6 +5,8 @@
  */
 
 import { useState } from "react";
+import type { ReactNode } from "react";
+import { uniqBy } from "lodash-es";
 import { observer } from "mobx-react";
 import Link from "next/link";
 // plane imports
@@ -12,7 +14,8 @@ import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { InputField } from "@makeplane/propel/components/input-field";
-import { ChevronLeftOutline, ChevronRightOutline } from "@makeplane/propel/icons";
+import { Tooltip } from "@makeplane/propel/components/tooltip";
+import { ChevronLeftOutline, ChevronRightOutline, UserMinusOutline } from "@makeplane/propel/icons";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { useTranslation } from "@plane/i18n";
 import type { TTimeOffAway } from "@plane/types";
@@ -25,7 +28,7 @@ import { getIntlLocale, parseDay, today } from "@/components/time-tracking/helpe
 import { useUserProfile } from "@/hooks/store/user";
 import { useAway } from "@/hooks/use-time-off";
 // local imports
-import { KIND_COLORS, useDays } from "./helper";
+import { KIND_COLORS, KIND_ICONS, sortByName, useDays } from "./helper";
 import { getCells, getMonth, getMonthDays, getWeeks, groupByPerson } from "./month";
 import type { TMonthDay } from "./month";
 import type { useTimeOffAddress } from "./use-address";
@@ -35,13 +38,50 @@ const SEARCH_FROM = 10;
 
 type TAddress = ReturnType<typeof useTimeOffAddress>;
 
-/** Dashed for what still waits, an outline for people who work somewhere else. */
-const getBarClassName = (row: TTimeOffAway) => {
-  const color = row.kind ? KIND_COLORS[row.kind.color] : "bg-label-grey-bg text-label-grey-text";
-  if (row.state === "waiting") return "border border-dashed border-strong bg-transparent text-secondary";
-  if (!row.away) return cn(color, "border border-current/40 bg-transparent");
-  return color;
+/** Colleagues only see that someone's away, and where from. */
+const getLook = ({ kind, away }: TTimeOffAway) => ({
+  color: kind ? KIND_COLORS[kind.color] : KIND_COLORS.gray,
+  MarkIcon: kind ? KIND_ICONS[kind.icon] : away ? UserMinusOutline : KIND_ICONS.home,
+});
+
+const WAITING = "border-dashed bg-transparent text-secondary";
+
+type TMarkProps = {
+  row: TTimeOffAway;
+  className?: string;
+  /** How much of each end stays empty, such as "50%". */
+  startGap?: string;
+  endGap?: string;
+  children?: ReactNode;
 };
+
+/** Filled for time off, dashed for what still waits, an outline for people who work somewhere else. */
+function Mark(props: TMarkProps) {
+  const { row, className, startGap, endGap, children } = props;
+  const { color, MarkIcon } = getLook(row);
+  const isWaiting = row.state === "waiting";
+
+  return (
+    <span
+      className={cn(
+        "relative flex items-center gap-1 overflow-hidden rounded-md border border-current",
+        color,
+        "bg-transparent",
+        isWaiting && WAITING,
+        className
+      )}
+    >
+      {row.away && (
+        <span
+          className={cn("absolute inset-0", isWaiting ? "bg-layer-1" : color)}
+          style={{ insetInlineStart: startGap, insetInlineEnd: endGap }}
+        />
+      )}
+      <MarkIcon className="relative size-3.5 shrink-0" />
+      {children}
+    </span>
+  );
+}
 
 function Bar(props: { row: TTimeOffAway; days: TMonthDay[]; address: TAddress }) {
   const { row, days, address } = props;
@@ -50,37 +90,79 @@ function Bar(props: { row: TTimeOffAway; days: TMonthDay[]; address: TAddress })
   const getLabel = useAwayLabel();
   const { formatDays } = useDays();
   // derived values
-  const label = [getLabel(row), ...(row.state === "waiting" ? [t("time_off.states.waiting")] : [])].join(", ");
-  const startsHalf = row.first_is_half && row.first_day === days[0]?.day;
-  const endsHalf = row.last_is_half && row.last_day === days.at(-1)?.day;
+  const label = getLabel(row);
+  const isHalfDay = row.first_day === row.last_day && row.first_is_half;
+  const text = [
+    label,
+    formatDays(row),
+    ...(isHalfDay ? [t("time_off.form.half_day")] : []),
+    ...(row.state === "waiting" ? [t("time_off.states.waiting")] : []),
+  ].join(", ");
+  const isShort = days.length <= 2;
   const half = `${50 / days.length}%`;
-  const className = cn("flex h-7 min-w-0 items-center rounded-md px-1.5 text-caption-md-medium", getBarClassName(row));
-  const style = { marginInlineStart: startsHalf ? half : undefined, marginInlineEnd: endsHalf ? half : undefined };
-  const content = (
-    <>
-      {/* A day or two is too narrow for a word */}
-      <span aria-hidden="true" className="truncate">
-        {days.length > 2 ? label : ""}
-      </span>
-      <span className="sr-only">{`${label}, ${formatDays(row)}`}</span>
-    </>
+  const mark = (
+    <Mark
+      row={row}
+      className={cn("h-7 text-caption-md-medium", isShort ? "justify-center" : "px-1.5")}
+      startGap={row.first_is_half && row.first_day === days[0]?.day ? half : undefined}
+      endGap={row.last_is_half && row.last_day === days.at(-1)?.day ? half : undefined}
+    >
+      {!isShort && <span className="relative truncate">{label}</span>}
+    </Mark>
   );
 
   if (!row.request_id)
     return (
-      <span title={`${label}, ${formatDays(row)}`} style={style} className={className}>
-        {content}
-      </span>
+      <Tooltip label={text}>
+        <span className="block">
+          <span aria-hidden="true">{mark}</span>
+          <span className="sr-only">{text}</span>
+        </span>
+      </Tooltip>
     );
   return (
-    <Link
-      href={address.getAddress({ request: row.request_id })}
-      title={`${label}, ${formatDays(row)}`}
-      style={style}
-      className={cn(className, "outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong")}
+    <Tooltip label={text}>
+      <Link
+        href={address.getAddress({ request: row.request_id })}
+        aria-label={text}
+        className="block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+      >
+        {mark}
+      </Link>
+    </Tooltip>
+  );
+}
+
+/** What the bars of this month stand for. */
+function Legend({ rows }: { rows: TTimeOffAway[] }) {
+  // hooks
+  const { t, currentLocale } = useTranslation();
+  const getLabel = useAwayLabel();
+  // derived values
+  const waiting = rows.find(({ state }) => state === "waiting");
+  const entries = uniqBy(
+    rows.map((row) => ({ row: { ...row, state: undefined }, label: getLabel(row) })),
+    ({ row, label }) => row.kind?.id ?? label
+  );
+
+  return (
+    <ul
+      aria-label={t("time_off.team.legend")}
+      className="flex flex-wrap gap-x-4 gap-y-2 text-caption-md-regular text-secondary"
     >
-      {content}
-    </Link>
+      {sortByName(entries, ({ label }) => label, currentLocale).map(({ row, label }) => (
+        <li key={row.kind?.id ?? label} className="flex items-center gap-1.5">
+          <Mark row={row} className="size-5 justify-center" />
+          {label}
+        </li>
+      ))}
+      {waiting && (
+        <li className="flex items-center gap-1.5">
+          <span className="size-5 rounded-md border border-dashed border-current" />
+          {t("time_off.states.waiting")}
+        </li>
+      )}
+    </ul>
   );
 }
 
@@ -97,11 +179,12 @@ function MonthTable(props: TViewProps & { caption: string }) {
   const full = new Intl.DateTimeFormat(getIntlLocale(currentLocale), { dateStyle: "full" });
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-subtle">
-      <table className="w-full min-w-180 table-fixed border-collapse">
+    // Scrolls by itself, so the days stay on top of a long team
+    <div className="max-h-[calc(100dvh-8rem)] scroll-pt-14 overflow-auto rounded-lg border border-subtle">
+      <table className="w-full min-w-200 table-fixed border-collapse">
         <caption className="sr-only">{caption}</caption>
-        <thead>
-          <tr className="border-b border-subtle">
+        <thead className="sticky top-0 z-10 bg-surface-1">
+          <tr className="shadow-[0_1px_0_var(--border-subtle)]">
             <td className="w-44" />
             {days.map(({ day, isWeekend }) => (
               <th
@@ -139,9 +222,18 @@ function MonthTable(props: TViewProps & { caption: string }) {
                 <td
                   key={cell.days[0]?.day}
                   colSpan={cell.days.length}
-                  className={cn("px-0.5", { "bg-layer-1": !cell.row && cell.days[0]?.isWeekend })}
+                  className={cn("px-0.5", { "bg-layer-1": cell.rows.length === 0 && cell.days[0]?.isWeekend })}
                 >
-                  {cell.row && <Bar row={cell.row} days={cell.days} address={address} />}
+                  <div className="flex flex-col gap-0.5 empty:hidden">
+                    {cell.rows.map((row) => (
+                      <Bar
+                        key={row.request_id ?? `${row.first_day}-${row.away}`}
+                        row={row}
+                        days={cell.days}
+                        address={address}
+                      />
+                    ))}
+                  </div>
                 </td>
               ))}
             </tr>
@@ -219,10 +311,10 @@ export const TeamMonth = observer(function TeamMonth(props: { workspaceSlug: str
   const days = getMonthDays(first);
   const { data, error, isValidating, mutate } = useAway(workspaceSlug, first, days.at(-1)?.day);
   const { formatMonth } = useDays();
-  const { t } = useTranslation();
+  const { t, currentLocale } = useTranslation();
   // derived values
   const month = formatMonth(first);
-  const everyone = groupByPerson(data?.people ?? []);
+  const everyone = groupByPerson(data?.people ?? [], currentLocale);
   const wanted = query.trim().toLocaleLowerCase();
   const people = everyone.filter(({ person }) => person.name.toLocaleLowerCase().includes(wanted));
 
@@ -241,7 +333,8 @@ export const TeamMonth = observer(function TeamMonth(props: { workspaceSlug: str
       return <p className="py-4 text-body-xs-regular text-tertiary">{t("common.search.no_matches_found")}</p>;
     return (
       <>
-        <div className="hidden md:block">
+        <div className="hidden flex-col gap-3 md:flex">
+          <Legend rows={people.flatMap(({ rows }) => rows)} />
           <MonthTable people={people} days={days} address={address} caption={t("time_off.team.caption", { month })} />
         </div>
         <div className="md:hidden">

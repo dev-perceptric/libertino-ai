@@ -27,7 +27,12 @@ type Props = {
   children: ReactNode;
 };
 
-/** Put this around the pages of a module. While it's off, they say so, also for someone with an old link. */
+const TEAM = [EUserPermissions.ADMIN, EUserPermissions.MEMBER];
+
+/**
+ * Put this around the pages of a module. While it's off, they say so, also for someone with an old link. Guests can't
+ * know what's on, so for them the page itself says that it isn't theirs.
+ */
 export const ModuleGate = observer(function ModuleGate(props: Props) {
   const { workspaceSlug, module, children } = props;
   // hooks
@@ -42,7 +47,7 @@ export const ModuleGate = observer(function ModuleGate(props: Props) {
         <PortalListLoader />
       </div>
     );
-  if (isOn(module)) return children;
+  if (isOn(module) || !allowPermissions(TEAM, EUserPermissionsLevel.WORKSPACE, workspaceSlug)) return children;
 
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
   const title = t("module_switches.off.title", { module: getNames([module]) });

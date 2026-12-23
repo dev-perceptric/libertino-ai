@@ -89,6 +89,7 @@
       "counting": "Menghitung hari Anda…",
       "failed": "Hari tidak bisa dihitung. Anda tetap bisa mengirim permintaan.",
       "pick": "Pilih hari Anda untuk melihat berapa yang terpakai.",
+      "pick_hours": "Isi jumlah jam untuk melihat berapa yang terpakai.",
       "takes": "Terpakai {amount}.",
       "left": "Setelah ini sisa Anda {amount}.",
       "left_person": "Setelah ini sisa {name} {amount}.",
@@ -114,6 +115,8 @@
       "planned": "Direncanakan",
       "waiting": "Menunggu persetujuan",
       "next_year": "Hari baru pada {day}",
+      "next_booked": "Direncanakan atau diajukan",
+      "next_left": "Sisa setelah itu",
       "over": "Lebih {amount}",
       "left": "Sisa {amount}",
       "changed_by": "Diubah oleh {name}: {note}"
@@ -202,10 +205,11 @@
       "away": "Cuti",
       "this_week": "Cuti minggu ini",
       "caption": "Siapa yang cuti pada {month}",
+      "legend": "Arti tanda",
       "previous": "Bulan sebelumnya",
       "next": "Bulan berikutnya",
       "empty_title": "Tidak ada yang cuti bulan ini",
-      "empty_description": "Cuti muncul di sini begitu ada yang mengajukan."
+      "empty_description": "Cuti yang disetujui muncul di sini."
     },
     "download": {
       "person": "Orang",
@@ -344,7 +348,9 @@
       "no_need": "{span, select, day {{name} cuti pada {first_day}} other {{name} cuti dari {first_day} sampai {last_day}}}",
       "elsewhere": "{span, select, day {{name} bekerja dari tempat lain pada {first_day}} other {{name} bekerja dari tempat lain dari {first_day} sampai {last_day}}}",
       "sick": "{name} sakit hari ini",
+      "sick_undone": "{name} ternyata tidak sakit",
       "away_today": "{name} tidak masuk hari ini",
+      "away_undone": "{name} ternyata masuk",
       "work_due": "{span, select, day {{name} cuti pada {first_day}.} other {{name} cuti dari {first_day} sampai {last_day}.}} {count, plural, one {# item kerja bertenggat saat itu.} other {# item kerja bertenggat saat itu.}}"
     }
   }

@@ -76,7 +76,7 @@ describe("MemberSelect suspended members", () => {
     expect(onChange).toHaveBeenCalledWith("cy");
   });
 
-  it("shows a hint and stays pickable", async () => {
+  it("puts the hint under the name, where it can't push the name out", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     const withHint = () => Promise.resolve({ results: [ADA, { ...CY, hint: "Away today" }], next_page_results: false });
@@ -84,7 +84,9 @@ describe("MemberSelect suspended members", () => {
 
     await openMembers(user, "Lead");
     const row = popup().getByRole("option", { name: /Cy/ });
-    expect(within(row).getByText("Away today")).toBeDefined();
+    // Its own line in the same block as the name, and no badge at the end of the row
+    const hint = within(row).getByText("Away today");
+    expect(hint.parentElement).toBe(within(row).getByText("Cy").parentElement);
     expect(within(popup().getByRole("option", { name: /Ada/ })).queryByText("Away today")).toBeNull();
 
     await user.click(row);

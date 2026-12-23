@@ -89,6 +89,7 @@
       "counting": "일수를 계산하는 중…",
       "failed": "일수를 계산하지 못했습니다. 그래도 신청을 보낼 수 있습니다.",
       "pick": "날짜를 선택하면 사용할 일수가 표시됩니다.",
+      "pick_hours": "시간을 입력하면 사용할 양이 표시됩니다.",
       "takes": "사용: {amount}.",
       "left": "이후 남는 휴가: {amount}.",
       "left_person": "{name}의 이후 남는 휴가: {amount}.",
@@ -114,6 +115,8 @@
       "planned": "예정",
       "waiting": "승인 대기 중",
       "next_year": "{day}에 새 휴가 지급",
+      "next_booked": "예정 또는 신청됨",
+      "next_left": "이후 남는 휴가",
       "over": "{amount} 초과",
       "left": "{amount} 남음",
       "changed_by": "{name} 님이 변경: {note}"
@@ -202,10 +205,11 @@
       "away": "휴가 중",
       "this_week": "이번 주 휴가",
       "caption": "{month} 휴가 현황",
+      "legend": "표시의 의미",
       "previous": "이전 달",
       "next": "다음 달",
       "empty_title": "이번 달에는 휴가인 사람이 없습니다",
-      "empty_description": "누군가 휴가를 신청하면 여기에 표시됩니다."
+      "empty_description": "승인된 휴가가 여기에 표시됩니다."
     },
     "download": {
       "person": "이름",
@@ -344,7 +348,9 @@
       "no_need": "{span, select, day {{name} 님이 {first_day}에 쉽니다} other {{name} 님이 {first_day}부터 {last_day}까지 쉽니다}}",
       "elsewhere": "{span, select, day {{name} 님이 {first_day}에 다른 곳에서 근무합니다} other {{name} 님이 {first_day}부터 {last_day}까지 다른 곳에서 근무합니다}}",
       "sick": "{name} 님은 오늘 병가입니다",
+      "sick_undone": "{name} 님의 병가가 취소되었습니다",
       "away_today": "{name} 님은 오늘 휴가입니다",
+      "away_undone": "{name} 님의 휴가가 취소되었습니다",
       "work_due": "{span, select, day {{name} 님이 {first_day}에 쉽니다.} other {{name} 님이 {first_day}부터 {last_day}까지 쉽니다.}} {count, plural, one {그때 마감되는 작업 항목이 #개 있습니다.} other {그때 마감되는 작업 항목이 #개 있습니다.}}"
     }
   }

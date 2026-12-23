@@ -89,6 +89,7 @@
       "counting": "Counting your days…",
       "failed": "We couldn't count the days. You can still send it.",
       "pick": "Pick your days to see what they take.",
+      "pick_hours": "Fill in the hours to see what they take.",
       "takes": "Takes {amount}.",
       "left": "You'll have {amount} left.",
       "left_person": "{name} will have {amount} left.",
@@ -114,6 +115,8 @@
       "planned": "Coming up",
       "waiting": "Waiting for a yes",
       "next_year": "New days on {day}",
+      "next_booked": "Booked or asked for",
+      "next_left": "Left after that",
       "over": "{amount} over",
       "left": "{amount} left",
       "changed_by": "Changed by {name}: {note}"
@@ -202,10 +205,11 @@
       "away": "Away",
       "this_week": "Away this week",
       "caption": "Who's away in {month}",
+      "legend": "What the marks mean",
       "previous": "Previous month",
       "next": "Next month",
       "empty_title": "Nobody's away this month",
-      "empty_description": "Time off shows up here as soon as someone asks for it."
+      "empty_description": "Approved time off shows up here."
     },
     "download": {
       "person": "Person",
@@ -344,7 +348,9 @@
       "no_need": "{span, select, day {{name} is away on {first_day}} other {{name} is away from {first_day} until {last_day}}}",
       "elsewhere": "{span, select, day {{name} works elsewhere on {first_day}} other {{name} works elsewhere from {first_day} until {last_day}}}",
       "sick": "{name} is sick today",
+      "sick_undone": "{name} isn't sick after all",
       "away_today": "{name} is away today",
+      "away_undone": "{name} isn't away after all",
       "work_due": "{span, select, day {{name} is away on {first_day}.} other {{name} is away from {first_day} until {last_day}.}} {count, plural, one {# work item is due then.} other {# work items are due then.}}"
     }
   }

@@ -89,6 +89,7 @@
       "counting": "ვითვლით დღეებს…",
       "failed": "დღეების დათვლა ვერ მოხერხდა. მოთხოვნის გაგზავნა მაინც შეგიძლიათ.",
       "pick": "აირჩიეთ დღეები და ნახავთ, რამდენი დაიხარჯება.",
+      "pick_hours": "შეიყვანეთ საათები და ნახავთ, რამდენი დაიხარჯება.",
       "takes": "დაიხარჯება: {amount}.",
       "left": "შემდეგ დაგრჩებათ: {amount}.",
       "left_person": "{name}, შემდეგ დარჩება: {amount}.",
@@ -114,6 +115,8 @@
       "planned": "დაგეგმილი",
       "waiting": "დამტკიცებას ელოდება",
       "next_year": "ახალი დღეები: {day}",
+      "next_booked": "დაგეგმილი ან მოთხოვნილი",
+      "next_left": "შემდეგ დარჩება",
       "over": "ლიმიტს ზემოთ: {amount}",
       "left": "დარჩა: {amount}",
       "changed_by": "შეცვალა {name}: {note}"
@@ -202,10 +205,11 @@
       "away": "შვებულებაშია",
       "this_week": "ამ კვირაში არ არიან",
       "caption": "ვინ არ არის: {month}",
+      "legend": "ნიშნების მნიშვნელობა",
       "previous": "წინა თვე",
       "next": "შემდეგი თვე",
       "empty_title": "ამ თვეში ყველა ადგილზეა",
-      "empty_description": "შვებულებები აქ გამოჩნდება, როცა ვინმე მოითხოვს."
+      "empty_description": "დამტკიცებული შვებულებები აქ გამოჩნდება."
     },
     "download": {
       "person": "ადამიანი",
@@ -344,7 +348,9 @@
       "no_need": "{span, select, day {{name}: შვებულება {first_day}} other {{name}: შვებულება {first_day} – {last_day}}}",
       "elsewhere": "{span, select, day {{name}: სხვა ადგილიდან მუშაობა {first_day}} other {{name}: სხვა ადგილიდან მუშაობა {first_day} – {last_day}}}",
       "sick": "{name} დღეს ავადაა",
+      "sick_undone": "{name} ავად არ არის, ეს შეცდომა იყო",
       "away_today": "{name} დღეს არ მუშაობს",
+      "away_undone": "{name} დღეს მუშაობს, ეს შეცდომა იყო",
       "work_due": "{span, select, day {{name}: შვებულება {first_day}.} other {{name}: შვებულება {first_day} – {last_day}.}} {count, plural, one {მაშინ ვადა აქვს # სამუშაო ელემენტს.} other {მაშინ ვადა აქვს # სამუშაო ელემენტს.}}"
     }
   }

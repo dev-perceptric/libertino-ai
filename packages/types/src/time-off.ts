@@ -208,7 +208,16 @@ export type TTimeOffSum = {
   /** Why an admin changed the number. */
   note: string;
   changed_by: string | null;
-  next_year: { first_day: string; given: number; carried_over: number };
+  next_year: {
+    first_day: string;
+    given: number;
+    carried_over: number;
+    /** Of that year, what's booked or asked for already. */
+    planned: number;
+    waiting: number;
+    left: number;
+    over: number;
+  };
 };
 
 type TTimeOffYearDays = { first_day: string; last_day: string };
