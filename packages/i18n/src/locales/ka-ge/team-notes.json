@@ -31,7 +31,10 @@
       "moved": "{name}: გარიგება გადავიდა, {from} → {to}",
       "step_done": "{name}: შესრულდა ნაბიჯი, {step}",
       "step_reopened": "{name}: ხელახლა გაიხსნა ნაბიჯი, {step}",
-      "changed": "{name}: შეიცვალა {field}, {title}"
+      "changed": "{name}: შეიცვალა {field}, {title}",
+      "line_added": "{name}: დაემატა {line}, {title}",
+      "line_removed": "{name}: წაიშალა {line}, {title}",
+      "line_changed": "{name}: შეიცვალა {line}, {title}"
     },
     "fields": {
       "name": "სახელი",

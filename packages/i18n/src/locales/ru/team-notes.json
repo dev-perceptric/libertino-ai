@@ -31,7 +31,10 @@
       "moved": "{name} перемещает сделку: {from} → {to}",
       "step_done": "{name} выполняет шаг: {step}",
       "step_reopened": "{name} снова открывает шаг: {step}",
-      "changed": "{name} изменяет {field}: {title}"
+      "changed": "{name} изменяет {field}: {title}",
+      "line_added": "{name} добавляет {line}: {title}",
+      "line_removed": "{name} удаляет {line}: {title}",
+      "line_changed": "{name} изменяет {line}: {title}"
     },
     "fields": {
       "name": "название",

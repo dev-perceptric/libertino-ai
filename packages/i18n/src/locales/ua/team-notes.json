@@ -31,7 +31,10 @@
       "moved": "{name} переміщує угоду: {from} → {to}",
       "step_done": "{name} виконує крок: {step}",
       "step_reopened": "{name} знову відкриває крок: {step}",
-      "changed": "{name} змінює {field}: {title}"
+      "changed": "{name} змінює {field}: {title}",
+      "line_added": "{name} додає {line}: {title}",
+      "line_removed": "{name} видаляє {line}: {title}",
+      "line_changed": "{name} змінює {line}: {title}"
     },
     "fields": {
       "name": "назву",

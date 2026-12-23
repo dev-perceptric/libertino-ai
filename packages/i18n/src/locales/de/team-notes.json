@@ -31,7 +31,10 @@
       "moved": "{name} hat die Verkaufschance von {from} nach {to} verschoben",
       "step_done": "{name} hat das erledigt: {step}",
       "step_reopened": "{name} hat diesen Schritt wieder geöffnet: {step}",
-      "changed": "{name} hat {field} von {title} geändert"
+      "changed": "{name} hat {field} von {title} geändert",
+      "line_added": "{name} hat {line} zu {title} hinzugefügt",
+      "line_removed": "{name} hat {line} aus {title} entfernt",
+      "line_changed": "{name} hat {line} in {title} geändert"
     },
     "fields": {
       "name": "den Namen",

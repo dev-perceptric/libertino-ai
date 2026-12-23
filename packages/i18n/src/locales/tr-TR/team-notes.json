@@ -31,7 +31,10 @@
       "moved": "{name}, fırsatı {from} aşamasından {to} aşamasına taşıdı",
       "step_done": "{name} bunu yaptı: {step}",
       "step_reopened": "{name} bu adımı yeniden açtı: {step}",
-      "changed": "{name} şunu değiştirdi: {title}, {field}"
+      "changed": "{name} şunu değiştirdi: {title}, {field}",
+      "line_added": "{name} şunu ekledi: {line}, {title}",
+      "line_removed": "{name} şunu sildi: {line}, {title}",
+      "line_changed": "{name} şunu değiştirdi: {line}, {title}"
     },
     "fields": {
       "name": "ad",

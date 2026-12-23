@@ -31,7 +31,10 @@
       "moved": "{name} 将商机从 {from} 移动到 {to}",
       "step_done": "{name} 完成了：{step}",
       "step_reopened": "{name} 重新打开了此步骤：{step}",
-      "changed": "{name} 更改了 {title} 的{field}"
+      "changed": "{name} 更改了 {title} 的{field}",
+      "line_added": "{name} 在 {title} 中添加了 {line}",
+      "line_removed": "{name} 从 {title} 中删除了 {line}",
+      "line_changed": "{name} 更改了 {title} 的 {line}"
     },
     "fields": {
       "name": "名称",

@@ -49,7 +49,7 @@ export const ClientDeals = observer(function ClientDeals(props: Props) {
   const renderDeal = (deal: TDeal) => {
     const stage = stages?.stages.find(({ id }) => id === deal.stage_id);
     return (
-      <li key={deal.id} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 py-3 sm:grid-cols-[1fr_14rem_auto]">
+      <li key={deal.id} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 py-3 sm:grid-cols-[1fr_14rem_8rem]">
         <span className="flex min-w-0 flex-col">
           <Link
             href={`/${workspaceSlug}/deals/${deal.id}/`}

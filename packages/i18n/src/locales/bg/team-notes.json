@@ -31,7 +31,10 @@
       "moved": "{name} премести сделката от {from} в {to}",
       "step_done": "{name} свърши това: {step}",
       "step_reopened": "{name} отвори отново тази стъпка: {step}",
-      "changed": "{name} промени {field} на {title}"
+      "changed": "{name} промени {field} на {title}",
+      "line_added": "{name} добави {line} към {title}",
+      "line_removed": "{name} премахна {line} от {title}",
+      "line_changed": "{name} промени {line} в {title}"
     },
     "fields": {
       "name": "името",
