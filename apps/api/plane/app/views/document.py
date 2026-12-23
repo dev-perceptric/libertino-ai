@@ -73,9 +73,6 @@ class DocumentPreviewEndpoint(BaseAPIView):
         if not serializer.is_valid():
             return style_error(serializer)
         workspace = Workspace.objects.get(slug=slug)
-        style = {**document_style(workspace), **serializer.validated_data}
-        # Without a color of its own a document takes the portal's
-        style["accent_color"] = style["accent_color"] or style_data(workspace)["portal_accent_color"]
         language = request.data.get("language")
         if not isinstance(language, str) or not 0 < len(language) <= 10:
             language = "en"
@@ -85,7 +82,7 @@ class DocumentPreviewEndpoint(BaseAPIView):
                 "sample",
                 {"date": timezone.localdate(), "currency": "USD"},
                 language=language,
-                style=style,
+                style=document_style(workspace, serializer.validated_data),
             )
         except DocumentError as e:
             return Response({"error": str(e)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)

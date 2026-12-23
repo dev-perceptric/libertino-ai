@@ -63,9 +63,11 @@ def saved_style(workspace):
     return DocumentStyle.objects.filter(workspace=workspace).first() or DocumentStyle()
 
 
-def document_style(workspace):
-    """The look of the workspace's documents, starting from the client portal."""
+def document_style(workspace, changes=None):
+    """The look of the workspace's documents, starting from the client portal. ``changes`` are unsaved values."""
     row, portal, logo = saved_style(workspace), portal_settings_data(workspace), logo_asset(workspace)
+    for field, value in (changes or {}).items():
+        setattr(row, field, value)
     return {
         "name": portal["name"],
         "logo_url": logo.asset_url if logo else None,
