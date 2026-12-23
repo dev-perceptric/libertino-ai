@@ -12,13 +12,17 @@ from uuid import UUID, uuid4
 from celery import shared_task
 
 # Django imports
+from django.conf import settings
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db.models import Q
 from django.utils import timezone
 
 # Module imports
-from plane.db.models import Issue
+from plane.bgtasks.webhook_task import webhook_send_task
+from plane.db.models import Issue, User, Webhook
 from plane.utils import registry
 from plane.utils.exception_logger import log_exception
+from plane.utils.record_types import record_model
 
 
 SOURCES = ("app", "api", "bulk", "import", "template", "rule")
@@ -121,6 +125,55 @@ def work_item_events(type, rows, issue_id, actor_id, project, requested_data) ->
     ]
 
 
+def _webhook_data(event) -> dict:
+    """The record as webhooks get it. Only its id once it's deleted."""
+    model = record_model(event["record_type"])
+    record = None
+    if model and event["verb"] != "deleted":
+        record = model.objects.filter(pk=event["record_id"]).first()
+    data = record.webhook_data() if hasattr(record, "webhook_data") else {}
+    return {"id": event["record_id"], **data}
+
+
+def send_to_webhooks(event: dict) -> None:
+    """Send a change to the webhooks that asked for this kind of record. Money changes never leave."""
+    record_type, verb = event["record_type"], event["verb"]
+    if record_type == "work_item" or (record_type == "project" and verb in ("created", "updated", "deleted")):
+        # These go out through webhook_activity already
+        return
+    changes = [
+        {key: change[key] for key in ("field", "old", "new")} for change in event["changes"] if not change["is_money"]
+    ]
+    if verb == "updated" and not changes:
+        return
+    wanted = (
+        Q(project=True) if record_type == "project" else Q(records__contains=[record_type]) | Q(records__contains=["*"])
+    )
+    webhooks = list(
+        Webhook.objects.filter(wanted, workspace_id=event["workspace_id"], is_active=True).values_list("id", flat=True)
+    )
+    if not webhooks:
+        return
+    actor = User.objects.filter(pk=event["actor_id"]).first() if event["actor_id"] else None
+    message = as_json(
+        {
+            "slug": event["slug"],
+            "event": record_type,
+            "event_data": _webhook_data(event),
+            "action": verb,
+            "current_site": settings.WEB_URL,
+            "activity": {
+                "changes": changes,
+                "actor": {"id": actor.id, "display_name": actor.display_name} if actor else None,
+                "at": event["at"],
+                "source": event["source"],
+            },
+        }
+    )
+    for webhook_id in webhooks:
+        webhook_send_task.delay(webhook_id=str(webhook_id), **message)
+
+
 @shared_task
 def publish_event(event: dict) -> None:
     """Runs once for every change, after it's saved. A listener that fails doesn't stop the next."""
@@ -130,3 +183,7 @@ def publish_event(event: dict) -> None:
             listener(event)
         except Exception as e:
             log_exception(e)
+    try:
+        send_to_webhooks(event)
+    except Exception as e:
+        log_exception(e)
