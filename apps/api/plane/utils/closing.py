@@ -76,8 +76,11 @@ class CloseCheck:
     blocks_delete = False
     # Listed when someone closes a project
     asks_on_close = True
-    # ``resolve`` can take care of it while closing
-    can_resolve = False
+
+    @property
+    def can_resolve(self):
+        """Whether closing can take care of it: a check that can has its own ``resolve``."""
+        return type(self).resolve is not CloseCheck.resolve
 
     @property
     def text_key(self):
@@ -89,16 +92,15 @@ class CloseCheck:
     def url(self, record):
         return f"/{record.workspace.slug}/projects/{record.id}/overview/"
 
-    def resolve(self, record, closing, actor):
-        """Take care of it. What ``reopen`` needs goes in ``closing.kept[self.key]``."""
+    def resolve(self, record, actor):
+        """Take care of it. Whatever this returns is saved as JSON and given to ``reopen``."""
 
-    def reopen(self, record, closing, actor):
-        """Put back what ``resolve`` changed."""
+    def reopen(self, record, kept, actor):
+        """Put back what ``resolve`` changed. Only called when it ran."""
 
 
 class OpenWork(CloseCheck):
     key = "work_items"
-    can_resolve = True
 
     def items(self, project):
         # Not ``issue_objects``: that leaves out everything in an archived project
@@ -114,11 +116,11 @@ class OpenWork(CloseCheck):
     def url(self, record):
         return f"/{record.workspace.slug}/projects/{record.id}/issues/"
 
-    def resolve(self, record, closing, actor):
+    def resolve(self, record, actor):
         """Mark the open work as done, through a bulk change that opening the project again undoes."""
         issues = list(self.items(record).select_related("project"))
         if not issues:
-            return
+            return None
         state = State.objects.filter(project=record, group=StateGroup.COMPLETED.value).order_by("sequence").first()
         if state is None:
             raise ClosingError("This project has no state for finished work. Add one, then close it.")
@@ -132,10 +134,10 @@ class OpenWork(CloseCheck):
         )
         if change.state == BulkChangeState.FAILED:
             raise ClosingError("We couldn't mark the open work as done. Try again.")
-        closing.kept[self.key] = str(change.id)
+        return str(change.id)
 
-    def reopen(self, record, closing, actor):
-        change = BulkChange.objects.filter(pk=closing.kept.get(self.key)).first()
+    def reopen(self, record, kept, actor):
+        change = BulkChange.objects.filter(pk=kept).first()
         if change is None:
             return
         try:
@@ -148,7 +150,6 @@ class OpenReviews(CloseCheck):
     """Versions a client hasn't answered yet."""
 
     key = "reviews"
-    can_resolve = True
 
     def rounds(self, project):
         return ReviewRound.objects.filter(
@@ -161,14 +162,14 @@ class OpenReviews(CloseCheck):
     def count(self, record, reader):
         return self.rounds(record).count()
 
-    def resolve(self, record, closing, actor):
+    def resolve(self, record, actor):
         # Locked, so an answer that comes in right now is either counted or waits for this
         ids = list(self.rounds(record).select_for_update(of=("self",)).values_list("id", flat=True))
         ReviewRound.objects.filter(id__in=ids, decision="").update(deleted_at=timezone.now())
-        closing.kept[self.key] = [str(review_id) for review_id in ids]
+        return [str(review_id) for review_id in ids]
 
-    def reopen(self, record, closing, actor):
-        bring_back_rounds(closing.kept.get(self.key, []))
+    def reopen(self, record, kept, actor):
+        bring_back_rounds(kept)
 
 
 class WaitingRequests(CloseCheck):
@@ -288,7 +289,7 @@ def close_project(project, *, actor, client_keeps_access=True, resolve=()):
             project=project, closed_by=actor, client_keeps_access=client_keeps_access
         )
         for key in dict.fromkeys(resolve):
-            checks[key].resolve(project, closing, actor)
+            closing.kept[key] = checks[key].resolve(project, actor)
         closing.save(update_fields=["kept"])
         archive(project)
         record_activity(project, "closed", actor=actor)
@@ -313,7 +314,8 @@ def reopen_project(project, *, actor):
         project.save()
         if closing:
             for check in close_checks():
-                check.reopen(project, closing, actor)
+                if check.key in closing.kept:
+                    check.reopen(project, closing.kept[check.key], actor)
         record_activity(project, "reopened", actor=actor)
     return closing
 
