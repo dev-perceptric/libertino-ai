@@ -124,6 +124,19 @@ class LinePicker:
             issue = Issue.objects.filter(pk=issue.parent_id).first() if issue.parent_id else None
         return None, None
 
+    def pick_again(self, entry):
+        """The line for hours that just got another project or work item. They stay on the one they have while it can
+        take them, unless the work item has a line of its own."""
+        issue, project_id, day = entry.issue, entry.project_id, entry.date
+        lines = self.lines_for(issue, day) if issue else self.lines_without_item(project_id, day)
+        open_ids = set(lines.values_list("id", flat=True))
+        own, _ = self.set_line(issue)
+        if own and own.id in open_ids:
+            return own
+        if entry.service_id in open_ids:
+            return entry.service
+        return self.pick(issue, entry.user, day, project_id)
+
     def pick(self, issue, user, day, project_id=None):
         """The line for time on this work item: its own, the only one there is, the last one this person used.
 

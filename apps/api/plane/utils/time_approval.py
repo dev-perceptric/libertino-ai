@@ -37,7 +37,7 @@ from plane.utils.client_portal import person_name
 from plane.utils.time_errors import Conflict, refuse
 from plane.utils.time_locks import HOURS, approval_is_on
 from plane.utils.time_summary import Summaries
-from plane.utils.time_tracking import latest_date, work_item_label
+from plane.utils.time_tracking import latest_date, team_project_ids, work_item_label
 from plane.utils.time_weeks import days_of, item_of, settings_of, state_of, week_entries, week_of
 
 # The key in ApprovalSetting, and the module
@@ -123,9 +123,26 @@ class TimeWeekKind(ApprovalKind):
             TimeWeek.objects.filter(
                 workspace=workspace, state=WeekState.OPEN, first_day__lt=settings.approval_from
             ).update(state=WeekState.APPROVED, updated_at=timezone.now())
+            send_late_time(workspace, settings.approval_from, by)
         # What's left is what counts differently from now on
         rest = TimeEntry.objects.filter(workspace=workspace).exclude(approval=EntryApproval.APPROVED)
         budget_changed(*budget_ids(rest))
+
+
+def send_late_time(workspace, since, by) -> None:
+    """Hours that were added while nothing needed a yes, to a week that was sent before that. They wait too."""
+    late = TimeEntry.objects.filter(
+        workspace=workspace, approval=EntryApproval.OPEN, date__gte=since, project__deleted_at__isnull=True
+    )
+    days = set(late.order_by().values_list("user_id", "date").distinct())
+    sent = TimeWeek.objects.filter(workspace=workspace, first_day__gte=since).exclude(state=WeekState.OPEN)
+    starts = {(week.user_id, week.first_day) for week in sent}
+    weeks = lock_weeks(workspace, {key for key in starts if any((key[0], day) in days for day in days_of(key[1]))})
+    for week in weeks.values():
+        entries_of(week).filter(approval=EntryApproval.OPEN).update(
+            approval=EntryApproval.WAITING, updated_at=timezone.now()
+        )
+    settle_all(weeks.values(), by)
 
 
 # Weeks and their locks
@@ -297,8 +314,18 @@ def name_of(entry) -> str:
 
 
 def notes_text(notes: dict) -> str:
-    """What has to change, one line per entry."""
-    lines = [f"{name_of(entry) or entry.note or entry.project.name}: {note}" for entry, note in notes.items()]
+    """What has to change, one line per entry. For the person whose hours they are."""
+    projects = {
+        entry.user_id: team_project_ids(entry.user, entry.workspace.slug)
+        for entry in {entry.user_id: entry for entry in notes}.values()
+    }
+
+    def name(entry):
+        # Work in a project they left is called what it was back then
+        known = name_of(entry) if entry.project_id in projects[entry.user_id] else entry.work_item
+        return known or entry.note or entry.project.name
+
+    lines = [f"{name(entry)}: {note}" for entry, note in notes.items()]
     more = len(lines) - NAMED
     return "\n".join([*lines[:NAMED], *([f"and {more} more"] if more > 0 else [])])
 

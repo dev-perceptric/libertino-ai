@@ -77,7 +77,7 @@ class TestTheGrid:
         assert (on(answer, DAY)["minutes"], on(answer, "2026-12-23")["minutes"]) == (195, 60)
         assert sum(day["minutes"] for day in answer["days"]) == answer["total_minutes"]
 
-    def test_a_finished_budget_says_why(self, admin, web, bakery):
+    def test_a_finished_budget_says_why(self, admin, person, web, bakery):
         budget = admin.make_budget([{"name": "Design"}], project_id=str(web.id))
         entry = added(admin, web, date=DAY)
         admin.ok("patch", f"budgets/{budget['id']}/", {"state": "finished"})
@@ -86,10 +86,16 @@ class TestTheGrid:
             "reason": "finished",
             "text": "This budget is finished, so its hours stay as they are.",
             "opens": "Reopen the budget to change them.",
+            "text_key": "time_weeks.lock.finished",
+            "opens_key": "time_weeks.lock.reopen_budget",
+            "params": {},
         }
         assert row["cells"][DAY]["entries"][0]["locked"] == locked
         rows = admin.ok("get", "time/entries/?start=2026-12-01&end=2026-12-31")["entries"]
         assert [one["locked"] for one in rows if one["id"] == entry["id"]] == [locked]
+        # Someone who can't reopen it hears who can
+        rows = person(projects=[web]).ok("get", "time/entries/?start=2026-12-01&end=2026-12-31")["entries"]
+        assert rows[0]["locked"]["opens_key"] == "time_weeks.lock.ask_to_reopen_budget"
 
     def test_no_lines_while_budgets_are_off(self, ws, admin, web, bakery):
         admin.make_budget([{"name": "Design"}], project_id=str(web.id))

@@ -204,7 +204,7 @@ class Grid:
         editable = None if self.is_admin else admin_project_ids(self.reader, self.workspace.slug)
         rows = {}
         for entry in entries:
-            row = self.row(entry)
+            row = self.row(entry, knows_name=not self.is_own or reachable is None or entry.project_id in reachable)
             row = rows.setdefault(row["key"], {**row, "minutes": 0, "cells": {}})
             # An approver also reads hours in projects they aren't in, and can't open those
             row["can_open"] = reachable is None or entry.project_id in reachable
@@ -233,10 +233,11 @@ class Grid:
                 cell["approval"] = next(state.value for state in BY_ATTENTION if state in states)
         return sorted(rows.values(), key=in_order)
 
-    def row(self, entry) -> dict:
-        """What a row is about: a project, a work item and a line."""
+    def row(self, entry, knows_name=True) -> dict:
+        """What a row is about: a project, a work item and a line. Someone who left the project reads what the work
+        was called when they logged their time."""
         item, line = item_of(entry), entry.service if self.has_lines else None
-        label = work_item_label(item) if item else entry.work_item
+        label = work_item_label(item) if item and knows_name else entry.work_item
         return {
             "key": f"{entry.project_id}:{item.id if item else label}:{line.id if line else ''}",
             "project_id": str(entry.project_id),

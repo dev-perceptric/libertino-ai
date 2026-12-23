@@ -69,6 +69,11 @@ def all_triggers():
     return [trigger for part in _parts() for trigger in part.triggers]
 
 
+def private_abouts():
+    """Records without a project that not everyone can open, also those of modules that are off."""
+    return [about for part in _parts() for about in part.abouts if about.is_private]
+
+
 def listening(record_type, verb):
     """The triggers that wait for this kind of event."""
     return [trigger for trigger in all_triggers() if (record_type, verb) in trigger.listens]

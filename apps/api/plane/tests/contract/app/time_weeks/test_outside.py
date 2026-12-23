@@ -106,7 +106,7 @@ class TestRunsAboutAWeek:
 
         def names(who):
             runs = who.ok("get", f"automations/{rule.id}/runs/")["results"]
-            [row] = [row for row in who.ok("get", "automations/")["results"] if row["id"] == str(rule.id)]
+            [row] = [row for row in who.ok("get", "automations/")["automations"] if row["id"] == str(rule.id)]
             assert bool(row["last_run"]) == bool(runs)
             return [run["record_name"] for run in runs]
 

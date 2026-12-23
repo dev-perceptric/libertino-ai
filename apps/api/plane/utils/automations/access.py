@@ -64,6 +64,8 @@ class Editor:
     def __init__(self, user, slug):
         self.user, self.slug = user, slug
         self.is_admin = is_workspace_admin(user, slug)
+        # The private records they can open, by kind. See ``answers.visible_runs``
+        self.private_rows = {}
 
     @cached_property
     def open_ids(self):

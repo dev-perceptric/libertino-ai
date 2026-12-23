@@ -18,15 +18,20 @@ from plane.utils.modules import module_is_off, module_on
 from plane.utils.time_tracking import is_workspace_admin
 
 
-def activity_data(row):
+# In place of a value someone can't read
+HIDDEN = {"id": None, "name": "", "is_hidden": True}
+
+
+def activity_data(row, hides=None):
+    old, new = (HIDDEN if hides and hides(row.field, value) else value for value in (row.old_value, row.new_value))
     return {
         "id": str(row.id),
         # Rows of one change share this
         "event_id": str(row.event_id),
         "verb": row.verb,
         "field": row.field,
-        "old": row.old_value,
-        "new": row.new_value,
+        "old": old,
+        "new": new,
         "actor": person_data(row.actor),
         "at": row.created_at,
         "source": row.source,
@@ -54,8 +59,9 @@ class RecordActivityEndpoint(BaseAPIView):
         rows = RecordActivity.objects.filter(workspace__slug=slug, record_type=record_type, record_id=record_id)
         if not shows_money(record, request.user, slug):
             rows = rows.filter(is_money=False)
+        hides = record.hides_from(request.user, slug) if hasattr(record, "hides_from") else None
         page = rows.select_related("actor__avatar_asset").order_by("-created_at", "id")[asked_page(request)]
-        return Response({"total": rows.count(), "results": [activity_data(row) for row in page]})
+        return Response({"total": rows.count(), "results": [activity_data(row, hides) for row in page]})
 
     @staticmethod
     def not_found():

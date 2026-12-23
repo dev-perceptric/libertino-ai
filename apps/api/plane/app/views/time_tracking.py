@@ -47,7 +47,15 @@ from plane.utils.client_portal import person_name
 from plane.utils.modules import NeedsModule, module_on
 from plane.utils.money import Money
 from plane.utils.time_approval import Held
-from plane.utils.time_entries import CLOSED_PROJECT, billed_after, entry_values, place, record_entry, tell_person
+from plane.utils.time_entries import (
+    CLOSED_PROJECT,
+    billed_after,
+    entry_values,
+    place,
+    record_entry,
+    tell_person,
+    told_values,
+)
 from plane.utils.time_errors import Conflict, refuse
 from plane.utils.time_locks import all_locks, approval_is_on, check_locks, check_unlocked, lock_data, locks_for
 from plane.utils.time_tracking import (
@@ -188,7 +196,8 @@ class EntrySaver:
             before, old_line = self.what_counts(entry), entry.service
             old_locks, old_fields = [] if is_new else self.locks_on(entry), self.lockable(entry)
             old_values, old_user = None if is_new else entry_values(entry), entry.user
-            old_minutes = entry.minutes
+            # For whoever loses these hours: where they go from here isn't always theirs to know
+            was = told_values(entry)
             is_elsewhere = self.place(entry, data)
             for field in ("minutes", "date", "note"):
                 setattr(entry, field, data.get(field, getattr(entry, field)))
@@ -201,7 +210,9 @@ class EntrySaver:
                     open_for(self.picker.slug, entry.project_id, paying_id, entry.date)
                 if "service_id" in data:
                     entry.service = self.chosen_line(entry, data["service_id"], client_id, is_moved, is_elsewhere)
-                elif is_new or is_elsewhere or (entry.service and not takes(entry.service, entry.date)):
+                elif is_elsewhere and not is_new:
+                    entry.service = self.picker.pick_again(entry)
+                elif is_new or (entry.service and not takes(entry.service, entry.date)):
                     entry.service = self.picker.pick(entry.issue, entry.user, entry.date, entry.project_id)
             elif is_elsewhere and entry.service and not self.is_for_them(entry):
                 entry.service = None
@@ -217,7 +228,7 @@ class EntrySaver:
             if rest:
                 self.write(rest, is_new=True)
                 record_entry(rest, None, actor=self.money.user)
-            self.tell(entry, old_user, old_minutes, is_new, is_other)
+            self.tell(entry, old_user, was, is_new, is_other)
             held.settle()
             if self.has_lines:
                 budget_changed(*(one.budget_id for one in (old_line, line) if one))
@@ -262,13 +273,13 @@ class EntrySaver:
         else:
             entry.save()
 
-    def tell(self, entry, old_user, old_minutes, is_new, is_other):
+    def tell(self, entry, old_user, was, is_new, is_other):
         """One message for each thing that happened, to the person whose time it is or was."""
         actor = self.money.user
         if is_new or entry.user != old_user:
             tell_person(entry, "added", actor=actor)
             if not is_new:
-                tell_person(entry, "removed", actor=actor, person=old_user, minutes=old_minutes)
+                tell_person(entry, "removed", actor=actor, person=old_user, values=was)
         elif is_other:
             tell_person(entry, "changed", actor=actor)
 
@@ -329,15 +340,16 @@ def shares_notes(budget):
     return budget.client_sees != ClientSees.NOTHING and budget.notes_shared_since is not None
 
 
-def entry_data(entry, client, can_edit, can_bill, worth, is_hidden=False, has_lines=True, lock=None):
-    """``is_hidden`` leaves out what the work was, for someone who isn't in its project."""
+def entry_data(entry, client, can_edit, can_bill, worth, is_hidden=False, has_lines=True, lock=None, knows_name=True):
+    """``is_hidden`` leaves out what the work was, for someone who isn't in its project. Without ``knows_name`` it's
+    called what it was when the time was logged."""
     line = entry.service if has_lines else None
     is_open = entry.issue is not None and entry.issue.deleted_at is None
     data = {
         "id": str(entry.id),
         "issue_id": str(entry.issue_id) if is_open else None,
         "project_id": str(entry.project_id),
-        "work_item": work_item_label(entry.issue) if is_open else entry.work_item,
+        "work_item": work_item_label(entry.issue) if is_open and knows_name else entry.work_item,
         "client_id": str(client.id) if client else None,
         "user_id": str(entry.user_id),
         "user_name": person_name(entry.user),

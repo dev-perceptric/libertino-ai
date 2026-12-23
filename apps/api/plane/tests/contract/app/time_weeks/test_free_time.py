@@ -324,15 +324,18 @@ class TestWhatFollows:
         admin.ok("patch", f"time/entries/{entry['id']}/", changes)
 
         def fields(who):
-            return {row["field"]: (row["old"], row["new"]) for row in who.ok("get", path)["results"] if row["field"]}
+            """The old and new values, the oldest first."""
+            rows = [row for row in who.ok("get", path)["results"] if row["field"]]
+            return [
+                (row["field"], *(row[key] and row[key]["name"] for key in ("old", "new"))) for row in reversed(rows)
+            ]
 
-        hidden = {"is_hidden": True}
         shown = fields(lena)
-        assert shown["project"][0] == shown["work_item"][0] == hidden
-        assert (shown["project"][1]["name"], shown["work_item"][1]) == ("Project WEB", None)
+        assert ("work_item", "", "") in shown and ("work_item", "", None) in shown
+        assert ("project", "", "Project WEB") in shown
         text = str(lena.ok("get", path))
         assert not [word for word in ("SEC", str(secret.id), str(item.id)) if word in text]
-        assert fields(admin)["project"][0]["name"] == "Project SEC"
+        assert ("project", "Project SEC", "Project WEB") in fields(admin)
         # Someone who runs WEB reads as much
         boss = person(projects=[web], project_role=20, name="Boss")
         assert fields(boss) == shown

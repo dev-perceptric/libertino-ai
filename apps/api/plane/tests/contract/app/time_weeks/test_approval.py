@@ -367,12 +367,41 @@ class TestLater:
     def test_approved_hours_stay_as_they_are(self, admin, marco, web):
         entry = added(marco, web, date=DAY)
         decide(admin, send(marco))
-        text = "Tess Hill approved this on December 22. Reopen it to change the hours."
+        text = "Tess Hill approved this on December 22. "
+        texts = {
+            marco: f"{text}Ask Tess Hill to reopen it if the hours are wrong.",
+            admin: f"{text}Reopen it to change the hours.",
+        }
         for fields in ({"minutes": 30}, {"date": "2026-12-16"}, {"note": "Other"}, {"is_billable": False}):
             for who in (marco, admin):
-                assert who.refused("patch", f"time/entries/{entry['id']}/", fields)[0] == text
-        assert marco.refused("delete", f"time/entries/{entry['id']}/")[0] == text
+                assert who.refused("patch", f"time/entries/{entry['id']}/", fields)[0] == texts[who]
+        assert marco.refused("delete", f"time/entries/{entry['id']}/")[0] == texts[marco]
         assert approvals() == ["approved"]
+
+    def test_the_app_writes_the_lock_in_its_own_language(self, admin, marco, nora, person, web):
+        """It gets a key, and what the reader can do themselves."""
+        added(marco, web, date=DAY)
+        decide(nora, send(marco))
+
+        def lock(who):
+            [row] = who.ok("get", f"time/week/?day={DAY}&user_id={marco.user.id}")["rows"]
+            return row["cells"][DAY]["entries"][0]["locked"]
+
+        assert lock(marco) == {
+            "reason": "approved",
+            "text": "Nora Diaz approved this on December 22.",
+            "opens": "Ask Nora Diaz to reopen it if the hours are wrong.",
+            "text_key": "time_weeks.lock.approved",
+            "opens_key": "time_weeks.lock.ask_to_reopen",
+            "params": {"name": "Nora Diaz", "date": "2026-12-22"},
+        }
+        assert {lock(who)["opens_key"] for who in (admin, nora)} == {"time_weeks.lock.reopen"}
+        TimeEntry.objects.update(approved_by=None)
+        assert (lock(marco)["text_key"], lock(marco)["opens_key"], lock(marco)["params"]) == (
+            "time_weeks.lock.approved_before",
+            "time_weeks.lock.ask_admin_to_reopen",
+            {},
+        )
 
     def test_moving_an_entry_from_a_sent_week_to_an_open_one(self, admin, marco, web):
         moves, _ = added(marco, web, date=DAY), added(marco, web, date=DAY)
