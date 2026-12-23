@@ -110,3 +110,19 @@ class WorkingHours(BaseModel):
         verbose_name_plural = "Working Hours"
         db_table = "working_hours"
         ordering = ("-starts_on",)
+
+    RECORD_TYPE = "working_hours"
+    # The rows themselves are the history
+    PUBLISHES_EVENTS = False
+
+    @classmethod
+    def readable_by(cls, user, slug):
+        """Admins read everyone's, members their own."""
+        me = Q(
+            workspace__workspace_member__member=user,
+            workspace__workspace_member__is_active=True,
+        )
+        return cls.objects.filter(
+            me & (Q(workspace__workspace_member__role=20) | Q(workspace__workspace_member__role=15, user=user)),
+            workspace__slug=slug,
+        )
