@@ -26,6 +26,9 @@ logger = logging.getLogger("plane.api")
 
 MAX_ANSWER_TOKENS = 16000
 MODELS_TIMEOUT = 20
+# For a question that wasn't answered in time. It may have been billed, so count rather too much than too little
+BYTES_A_TOKEN = 3
+TOKENS_A_SECOND = 100
 
 # How the server's own settings name the providers
 SERVER_PROVIDERS = {"anthropic": AIProvider.CLAUDE, "openai": AIProvider.OPENAI, "gemini": AIProvider.GOOGLE}
@@ -36,29 +39,38 @@ ERRORS = {
     "off": (404, "AI help is off in this workspace."),
     "feature_off": (403, "An admin has turned this kind of help off."),
     "left_out": (403, "This project is left out of AI help, so nothing from it is sent."),
+    "left_out_client": (403, "This client is left out of AI help, so nothing about them is sent."),
     "too_fast": (429, "That was a lot of questions at once. Wait a minute, and try again."),
     "limit_reached": (403, "This month's AI budget is used up. An admin can raise it in Settings > AI."),
     "empty": (400, "There's no text to work on yet. Write something first."),
+    "only_kept": (400, "Checklists, tables, images, code and bank details can't be changed here. Add some text first."),
+    "not_shared": (400, "This work item isn't shared with a client."),
+    "nothing_to_write": (400, "There's nothing to write about yet. Finish or plan some work first."),
     "too_long": (400, "That's too long to do at once. Pick a shorter part and try again."),
     "bad_key": (503, "{provider} didn't accept the key. An admin can check it in Settings > AI."),
+    "no_key": (503, "There's no key that works. An admin can add one in Settings > AI."),
     "no_model": (503, "This key can't use the chosen model. An admin can pick another one in Settings > AI."),
     "no_credit": (503, "The account at {provider} has no credit left. An admin can add some there."),
     "busy": (503, "{provider} is busy right now. Please try again in a minute."),
     "unreachable": (503, "We couldn't reach {provider}. Please try again."),
+    "too_slow": (503, "{provider} took too long to answer. Try again, or use a shorter text."),
     "refused": (422, "{provider} didn't want to answer this one. Try a different text."),
     "unusable": (503, "The answer wasn't usable. Please try again."),
 }
 
 
 class AIError(Exception):
-    """Something a person can read and act on. ``usage`` holds the tokens of an answer that was billed anyway."""
+    """Something a person can read and act on. ``usage`` holds the tokens of an answer that was billed anyway.
 
-    def __init__(self, code, *, provider="", message="", usage=(0, 0)):
+    The web app translates by ``code``. The English text is for everyone else who uses the API.
+    """
+
+    def __init__(self, code, *, provider="", usage=(0, 0)):
         self.code = code
         self.status, text = ERRORS[code]
         self.usage = usage
         name = AIProvider(provider).label if provider else "The provider"
-        self.payload = {"error": message or text.format(provider=name), "code": code}
+        self.payload = {"error": text.format(provider=name), "code": code, **({"provider": name} if provider else {})}
         super().__init__(code)
 
 
@@ -101,7 +113,8 @@ def list_models(provider, key):
 def ask(provider, key, model, *, system, data, schema, seconds):
     _need(key, provider)
     question = json.dumps(data, ensure_ascii=False, default=str)
-    with _readable_errors(provider):
+    tokens_sent = len(f"{system}{question}{schema}".encode()) // BYTES_A_TOKEN
+    with _readable_errors(provider, (tokens_sent, min(seconds * TOKENS_A_SECOND, MAX_ANSWER_TOKENS))):
         text, problem, usage = _ASK[provider](key, model, system, question, schema, seconds)
     if problem:
         raise AIError(problem, provider=provider, usage=usage)
@@ -121,12 +134,13 @@ def _need(key, provider):
 
 
 # Each _ask_* returns the text, the code of what went wrong with it, and the tokens in and out.
+# No package tries again by itself: a question that was too slow may be billed, and nobody would know of the second.
 
 
 def _claude(key, seconds):
     from anthropic import Anthropic
 
-    return Anthropic(api_key=key, timeout=seconds, max_retries=1)
+    return Anthropic(api_key=key, timeout=seconds, max_retries=0)
 
 
 def _ask_claude(key, model, system, question, schema, seconds):
@@ -162,7 +176,7 @@ def _claude_models(key):
 def _openai(key, seconds):
     from openai import OpenAI
 
-    return OpenAI(api_key=key, timeout=seconds, max_retries=1)
+    return OpenAI(api_key=key, timeout=seconds, max_retries=0)
 
 
 def _ask_openai(key, model, system, question, schema, seconds):
@@ -194,7 +208,7 @@ def _google(key, seconds):
     from google import genai
     from google.genai import types
 
-    options = types.HttpOptions(timeout=int(seconds * 1000), retry_options=types.HttpRetryOptions(attempts=2))
+    options = types.HttpOptions(timeout=int(seconds * 1000), retry_options=types.HttpRetryOptions(attempts=1))
     return genai.Client(api_key=key, enterprise=False, http_options=options)
 
 
@@ -244,20 +258,29 @@ _LIST_MODELS = {AIProvider.CLAUDE: _claude_models, AIProvider.OPENAI: _openai_mo
 
 
 @contextmanager
-def _readable_errors(provider):
+def _readable_errors(provider, usage_when_slow=(0, 0)):
     """Turn a package's error into an ``AIError``, without its message."""
+    usage = (0, 0)
     try:
         yield
     except Exception as error:
         status = getattr(error, "status_code", None) or getattr(error, "code", None)
         if isinstance(status, int):
             code = _code_of(status, _details_of(error))
+        elif _is_too_slow(error):
+            code, usage = "too_slow", usage_when_slow
         elif _is_from_package(error):
             code = "unreachable"
         else:
             raise
         logger.warning("AI provider error", extra={"provider": str(provider), "kind": type(error).__name__})
-        raise AIError(code, provider=provider) from None
+        raise AIError(code, provider=provider, usage=usage) from None
+
+
+def _is_too_slow(error):
+    """Whether the question arrived, and only the answer took too long."""
+    kinds = {cls.__name__ for cause in (error, error.__cause__) if cause for cls in type(cause).__mro__}
+    return bool(kinds & {"TimeoutException", "APITimeoutError"}) and not kinds & {"ConnectTimeout", "PoolTimeout"}
 
 
 def _is_from_package(error):

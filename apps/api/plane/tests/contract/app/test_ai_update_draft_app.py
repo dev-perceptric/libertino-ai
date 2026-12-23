@@ -78,6 +78,26 @@ class TestTheText:
         model.says = writes(bad, "{done_count} done.")
         assert draft()["text"] == "3 done."
 
+    @pytest.mark.parametrize(
+        "language, bad, fine",
+        [
+            ("en", "Twelve pages are finished and five are late.", "The new pages look good."),
+            ("de", "Zwölf Seiten sind fertig.", "Eine neue Seite ist fertig."),
+            ("de", "Dreiundzwanzig Seiten sind fertig.", "Wir achten auf die Bilder."),
+            ("fr", "Cinq pages sont en retard.", "Une page est prête."),
+            ("pl", "Pięć stron jest gotowych.", "Ten projekt idzie dobrze."),
+            ("ja", "五件が完了しました。", "一部は完了しました。"),
+        ],
+    )
+    def test_a_number_in_words_is_dropped(self, ai_on, busy, model, draft, language, bad, fine):
+        def answer(data):
+            late = item_id(data, "Homepage v2")
+            return writes(bad, fine, reasons=[{"text": bad, "item": late}], language=language)
+
+        model.says = answer
+        data = draft()
+        assert data["text"] == fine and data["reasons"] == []
+
     @pytest.mark.parametrize("answer", [{}, writes("80% done."), writes("Fine.", health="great"), writes(5)])
     def test_nothing_left(self, ai_on, busy, model, draft, answer):
         model.says = answer
@@ -188,7 +208,7 @@ class TestForAClient:
 class TestWhoAndWhen:
     def test_an_empty_project_costs_nothing(self, ai_on, web, model, draft):
         data = draft(400)
-        assert data["code"] == "empty"
+        assert data["code"] == "nothing_to_write"
         assert data["error"] == "There's nothing to write about yet. Finish or plan some work first."
         assert model.calls == []
 

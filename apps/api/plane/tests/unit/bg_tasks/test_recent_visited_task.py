@@ -17,7 +17,7 @@ import pytest
 from django.utils import timezone
 
 from plane.bgtasks.recent_visited_task import recent_visited_task
-from plane.db.models import UserRecentVisit
+from plane.db.models import LastVisit, UserRecentVisit
 
 
 @pytest.mark.unit
@@ -35,15 +35,17 @@ def test_new_visit_sets_audit_fields_without_second_save(workspace, create_user)
 @pytest.mark.unit
 @pytest.mark.django_db
 class TestTheVisitBefore:
-    """What someone missed starts at the visit before this one, which opening the page used to overwrite."""
+    """What someone missed starts at the visit before this one."""
+
+    def _visit(self, workspace, user, record_id, name="issue"):
+        recent_visited_task(name, record_id, user.id, None, workspace.slug)
 
     def _visit_again(self, workspace, user, **earlier):
         issue_id = uuid4()
-        recent_visited_task("issue", issue_id, user.id, None, workspace.slug)
-        # visited_at is auto_now
-        UserRecentVisit.objects.filter(entity_identifier=issue_id).update(**earlier)
-        recent_visited_task("issue", issue_id, user.id, None, workspace.slug)
-        return UserRecentVisit.objects.get(entity_identifier=issue_id)
+        self._visit(workspace, user, issue_id)
+        LastVisit.objects.filter(record_id=issue_id).update(**earlier)
+        self._visit(workspace, user, issue_id)
+        return LastVisit.objects.get(record_id=issue_id)
 
     def test_a_new_visit_keeps_the_one_before(self, workspace, create_user):
         two_days_ago = timezone.now() - timedelta(days=2)
@@ -60,5 +62,20 @@ class TestTheVisitBefore:
         assert visit.previous_visited_at == two_days_ago
 
     def test_a_first_visit_has_none_before(self, workspace, create_user):
-        recent_visited_task("issue", uuid4(), create_user.id, None, workspace.slug)
-        assert UserRecentVisit.objects.get().previous_visited_at is None
+        self._visit(workspace, create_user, uuid4())
+        visit = LastVisit.objects.get()
+        assert visit.previous_visited_at is None and visit.record_type == "work_item"
+
+    def test_many_other_visits_dont_push_it_out(self, workspace, create_user):
+        """The list of recent pages keeps 20. This one keeps them all."""
+        first, project_id = uuid4(), uuid4()
+        self._visit(workspace, create_user, first)
+        self._visit(workspace, create_user, project_id, "project")
+        for _ in range(25):
+            self._visit(workspace, create_user, uuid4())
+        assert UserRecentVisit.objects.count() == 20
+        assert LastVisit.objects.filter(record_id__in=(first, project_id)).count() == 2
+
+    def test_pages_and_views_arent_kept(self, workspace, create_user):
+        self._visit(workspace, create_user, uuid4(), "page")
+        assert not LastVisit.objects.exists()

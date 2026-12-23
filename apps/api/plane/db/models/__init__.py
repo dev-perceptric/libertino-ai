@@ -105,4 +105,4 @@ from .portal import (
 
 from .project_update import ProjectHealth, ProjectUpdate
 from .time_tracking import TimeEntry, Timer
-from .ai import AI_FEATURES, AIAction, AIProvider, AISettings, AIUsage
+from .ai import AI_FEATURES, AIAction, AIProvider, AISettings, AIUsage, LastVisit

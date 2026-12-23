@@ -5,6 +5,7 @@
 """The one door every question goes through: switches, left-out projects, the monthly limit, and use."""
 
 # Python imports
+import json
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
@@ -16,7 +17,15 @@ from django.utils import timezone
 
 # Module imports
 from plane.app.permissions import ROLE
-from plane.db.models import AISettings, AIUsage, ClientCompany, ClientCompanyProject, User
+from plane.db.models import (
+    AISettings,
+    AIUsage,
+    ClientCompany,
+    ClientCompanyProject,
+    ClientWorkItem,
+    ProjectUpdate,
+    User,
+)
 from plane.license.utils.encryption import decrypt_data
 from plane.utils.ai import providers
 from plane.utils.ai.providers import AIError
@@ -33,6 +42,8 @@ RULES = (
 
 QUICK_SECONDS = 30
 STRONG_SECONDS = 90
+# A long text takes the quick model longer: one more second for this many characters
+CHARACTERS_A_SECOND = 250
 WARN_AT = Decimal("0.8")
 MILLION = Decimal(1_000_000)
 
@@ -47,22 +58,37 @@ def key_of(settings):
         found = providers.server_key()
         # Another provider doesn't know the picked models
         if not found or found[0] != settings.provider:
-            message = "This server's AI key was changed or removed. An admin can set it up again in Settings > AI."
-            raise AIError("bad_key", message=message)
+            raise AIError("no_key")
         return found
-    if not settings.api_key:
-        raise AIError("bad_key", message="There's no key yet. An admin can add one in Settings > AI.")
-    key = decrypt_data(settings.api_key)
+    key = decrypt_data(settings.api_key) if settings.api_key else ""
     if not key:
-        message = "The saved key can't be read anymore. An admin can add it again in Settings > AI."
-        raise AIError("bad_key", message=message)
+        raise AIError("no_key")
     return settings.provider, key
+
+
+def _projects_with(companies):
+    """Projects that are linked to these clients, or that hold work or updates of theirs from before."""
+    links, items, updates = (
+        model.objects.filter(company__in=companies).order_by().values_list("project_id", flat=True)
+        for model in (ClientCompanyProject, ClientWorkItem, ProjectUpdate)
+    )
+    return set(links.union(items, updates))
 
 
 def client_project_ids(settings):
     """Every project of the clients that are left out, also when another client is in it."""
-    links = ClientCompanyProject.objects.filter(company__in=settings.left_out_clients.all())
-    return set(links.values_list("project_id", flat=True))
+    return _projects_with(settings.left_out_clients.all())
+
+
+def keep_left_out(company, project_ids=None):
+    """Call it before a client leaves these projects, or all of them because they're deleted.
+
+    What they wrote stays there. So the projects of a left-out client go on the list of left-out projects, where an
+    admin sees them and can take them off again.
+    """
+    settings = AISettings.objects.filter(workspace_id=company.workspace_id, left_out_clients=company).first()
+    if settings:
+        settings.left_out_projects.add(*(_projects_with([company]) if project_ids is None else project_ids))
 
 
 def left_out_project_ids(settings):
@@ -89,8 +115,7 @@ def check(user, slug, feature, *, project_id=None, company_id=None):
         if not ClientCompany.objects.filter(pk=company_id, workspace__slug=slug).exists():
             raise Http404
         if settings.left_out_clients.filter(pk=company_id).exists():
-            message = "This client is left out of AI help, so nothing about them is sent."
-            raise AIError("left_out", message=message)
+            raise AIError("left_out_client")
     return settings
 
 
@@ -109,6 +134,8 @@ def run(settings, user, feature, *, system, data, schema, strong):
     if spent(settings.workspace, month_of(settings.workspace)) >= settings.monthly_limit:
         raise AIError("limit_reached")
     provider, key = key_of(settings)
+    length = len(json.dumps(data, ensure_ascii=False, default=str))
+    seconds = STRONG_SECONDS if strong else min(QUICK_SECONDS + length // CHARACTERS_A_SECOND, STRONG_SECONDS)
     try:
         answer = providers.ask(
             provider,
@@ -117,7 +144,7 @@ def run(settings, user, feature, *, system, data, schema, strong):
             system=f"{RULES}\n\n{system}",
             data=data,
             schema=schema,
-            seconds=STRONG_SECONDS if strong else QUICK_SECONDS,
+            seconds=seconds,
         )
     except AIError as error:
         if any(error.usage):

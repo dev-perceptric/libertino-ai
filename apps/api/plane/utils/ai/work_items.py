@@ -17,11 +17,12 @@ from django.utils import timezone
 # Module imports
 from plane.app.serializers import IssueCreateSerializer
 from plane.db.models import AIAction, ClientWorkItem, Issue, ProjectMember, User
+from plane.db.models.intake import IntakeIssueStatus
 from plane.utils.ai import gate
 from plane.utils.ai.history import add_to_history, save_action
 from plane.utils.ai.providers import AIError, shape
 from plane.utils.ai.sources import CLOSED, UNREAD, answers_of
-from plane.utils.ai.text import digits, links, mask, paragraphs
+from plane.utils.ai.text import digits, find_name, links, mask, paragraphs
 from plane.utils.client_portal import companies_for_project, person_name
 
 MAX_NOTES = 30_000
@@ -31,6 +32,8 @@ MAX_NAME = 255
 MAX_ITEM_TEXT = 10_000
 # How alike two names have to be to point one out
 NEARLY_EQUAL = 0.85
+# How long finished work is still pointed out. After that it's likely to be done again
+RECENTLY = timedelta(days=90)
 PAST, FUTURE = timedelta(days=365), timedelta(days=5 * 366)
 
 RULES = (
@@ -45,15 +48,17 @@ RULES = (
 
 
 class AddError(ValueError):
-    """Why nothing was added. ``index`` is the place of the work item it's about."""
+    """Why nothing was added. ``more`` goes along, such as the ``index`` of the work item it's about."""
 
-    def __init__(self, message, index=None):
+    status = 409
+
+    def __init__(self, code, message, **more):
         super().__init__(message)
-        self.index = index
+        self.payload = {"error": message, "code": code, **more}
 
 
-class AlreadyAdded(AddError):
-    pass
+class PersonGone(AddError):
+    status = 400
 
 
 def request_text(item):
@@ -80,15 +85,9 @@ def suggest(settings, user, project, notes, request_issue_id=None):
         raise AIError("too_long")
     notes = mask(notes)
     today = timezone.now().astimezone(ZoneInfo(settings.workspace.timezone)).date()
-    known = (
-        Issue.issue_objects.filter(project=project)
-        .exclude(state__group__in=CLOSED)
-        .exclude(pk=request_issue_id)
-        .select_related("project")
-        .defer(*UNREAD)
-        .order_by("-created_at")[:MAX_KNOWN]
-    )
-    known = {f"w{number}": issue for number, issue in enumerate(known, start=1)}
+    slug = settings.workspace.slug
+    open_work = _known(Issue.issue_objects.exclude(state__group__in=CLOSED), project, request_issue_id)
+    known = {f"w{number}": issue for number, issue in enumerate(open_work.order_by("-created_at")[:MAX_KNOWN], start=1)}
     text = {"type": "string"}
     row = shape(name=text, text=text, person_words=text, date=text, date_words=text, same_as=text)
     answer = gate.run(
@@ -109,7 +108,8 @@ def suggest(settings, user, project, notes, request_issue_id=None):
     if not isinstance(rows, list):
         raise AIError("unusable")
     team = list(_team(project.id))
-    items = [_checked(row, notes, team, known, today, settings.workspace.slug) for row in rows if _has_name(row)]
+    others = _done_or_waiting(project, request_issue_id)
+    items = [_checked(row, notes, team, known, others, today, slug) for row in rows if _has_name(row)]
     if rows and not items:
         raise AIError("unusable")
     client = _client_who_sees_new_work(project.id)
@@ -121,6 +121,41 @@ def suggest(settings, user, project, notes, request_issue_id=None):
     return {"id": str(action.id), **suggestion}
 
 
+def _known(issues, project, request_issue_id):
+    return issues.filter(project=project).exclude(pk=request_issue_id).select_related("project").defer(*UNREAD)
+
+
+def _done_or_waiting(project, request_issue_id):
+    """What was finished not long ago, and requests nobody accepted yet. Only the server compares these."""
+    done = _known(Issue.issue_objects.all(), project, request_issue_id).filter(
+        state__group="completed", completed_at__gte=timezone.now() - RECENTLY
+    )
+    waiting = _known(Issue.objects.all(), project, request_issue_id).filter(
+        issue_intake__status__in=(IntakeIssueStatus.PENDING, IntakeIssueStatus.SNOOZED),
+        issue_intake__deleted_at__isnull=True,
+    )
+    return {
+        "waiting": list(waiting.order_by("-created_at").distinct()[:MAX_KNOWN]),
+        "done": list(done.order_by("-completed_at")[:MAX_KNOWN]),
+    }
+
+
+def _same(row, known, others, slug):
+    """Work that's already here and looks like this, and how far it is."""
+    is_now = "open"
+    found = known.get(row.get("same_as")) or _nearly_equal(row["name"], known.values())
+    for state, issues in others.items():
+        if found is None:
+            is_now, found = state, _nearly_equal(row["name"], issues)
+    if found is None:
+        return None
+    key = f"{found.project.identifier}-{found.sequence_id}"
+    url = f"/{slug}/browse/{key}/"
+    if is_now == "waiting":
+        url = f"/{slug}/projects/{found.project_id}/intake/?currentTab=open&inboxIssueId={found.id}"
+    return {"key": key, "name": found.name, "url": url, "is": is_now}
+
+
 def _client_who_sees_new_work(project_id):
     companies = list(companies_for_project(project_id)[:2])
     return companies[0] if len(companies) == 1 and companies[0].shares_new_work else None
@@ -130,14 +165,12 @@ def _has_name(row):
     return isinstance(row, dict) and isinstance(row.get("name"), str) and bool(row["name"].strip())
 
 
-def _checked(row, notes, team, known, today, slug):
+def _checked(row, notes, team, known, others, today, slug):
     """A suggestion with only what the notes say. The words behind a person or date go along, to compare."""
     row = {key: value.strip() if isinstance(value, str) else "" for key, value in row.items()}
     name = row["name"][:MAX_NAME]
     person = _person(row.get("person_words", ""), notes, team)
     day = _day(row.get("date", ""), row.get("date_words", ""), notes, today)
-    same = known.get(row.get("same_as")) or _nearly_equal(name, known.values())
-    key = f"{same.project.identifier}-{same.sequence_id}" if same else ""
     return {
         "name": name,
         "text": _only_from(row.get("text", ""), notes)[:MAX_ITEM_TEXT],
@@ -145,7 +178,7 @@ def _checked(row, notes, team, known, today, slug):
         "person_words": row["person_words"] if person else "",
         "target_date": day.isoformat() if day else None,
         "date_words": row["date_words"] if day else "",
-        "same_as": {"key": key, "name": same.name, "url": f"/{slug}/browse/{key}/"} if same else None,
+        "same_as": _same(row, known, others, slug),
     }
 
 
@@ -171,9 +204,30 @@ def _person(words, notes, team):
         person
         for person in team
         if person not in named
-        and any(len(name) > 1 and _is_in(name, rest) for name in (person.first_name, person.display_name))
+        and any(
+            len(name) > 1 and _is_in(name, rest) and not _has_other_last_name(person, name, words, notes)
+            for name in (person.first_name, person.display_name)
+        )
     ]
     return named[0] if len(named) == 1 else None
+
+
+def _has_other_last_name(person, name, words, notes):
+    """Whether the notes go on with a last name that isn't theirs: "Ana Bell" isn't Ana Ruiz.
+
+    The model may have copied "Ana" only, so this looks at the notes, at each place where its words are.
+    """
+    notes, words = " ".join(notes.split()), " ".join(words.split())
+    for place in re.finditer(re.escape(words), notes, re.IGNORECASE):
+        found = find_name(name, place.group())
+        rest = notes[place.start() + found.end() :] if found else ""
+        after = re.match(r" ([^\W\d_][\w'\u2019-]*)", rest)
+        if after and after.group(1)[0].isupper():
+            last_name, own = _even(after.group(1)), _even(person.last_name)
+            is_theirs = last_name in own.split() or own.startswith(last_name)
+            if not is_theirs:
+                return True
+    return False
 
 
 def _day(day, words, notes, today):
@@ -212,7 +266,9 @@ def add(action, user, items, show_client):
         # A second press waits here, and then sees that the first one did it
         action = AIAction.objects.select_for_update(of=("self",)).get(pk=action.pk)
         if action.accepted_at:
-            raise AlreadyAdded("These work items are already in the project.")
+            raise AddError("already_added", "These work items are already in the project.")
+        if show_client:
+            _check_client(project.id, action.suggestion)
         _check_people(project.id, items)
         made = [_make(project, user, item) for item in items]
         if not show_client:
@@ -226,6 +282,17 @@ def add(action, user, items, show_client):
     return made
 
 
+def _check_client(project_id, suggestion):
+    """The person said yes to showing this to one client. Another one may be in the project by now."""
+    client = _client_who_sees_new_work(project_id)
+    named = (suggestion or {}).get("client") or {}
+    if client and str(client.id) != named.get("id"):
+        raise AddError(
+            "client_changed",
+            "Someone changed which client sees new work in this project. Close this, and look for work items again.",
+        )
+
+
 def _check_people(project_id, items):
     team = set(_team(project_id).values_list("id", flat=True))
     for index, item in enumerate(items):
@@ -236,7 +303,8 @@ def _check_people(project_id, items):
         was_here = ProjectMember.all_objects.filter(project_id=project_id, member_id=person_id).select_related("member")
         member = was_here.first()
         name = person_name(member.member) if member else "This person"
-        raise AddError(f"{name} isn't in this project anymore. Pick someone else.", index)
+        message = f"{name} isn't in this project anymore. Pick someone else."
+        raise PersonGone("person_gone", message, person=person_name(member.member) if member else "", index=index)
 
 
 def _make(project, user, item):

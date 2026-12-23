@@ -93,7 +93,7 @@ class TestSettings:
         change(**READY)
         list_models.side_effect = AIError("bad_key", provider="claude")
         data = change(400, api_key="sk-typo")
-        assert (data["code"], data["field"]) == ("bad_key", "api_key")
+        assert (data["code"], data["field"]) == ("key_refused", "api_key")
         assert decrypt_data(AISettings.objects.get(workspace=ws).api_key) == KEY
 
     def test_a_key_that_cant_be_stored(self, change, ws):
@@ -122,7 +122,7 @@ class TestSettings:
     )  # fmt: skip
     def test_turning_on_needs_a_key_models_prices_and_a_limit(self, change, ws, field, empty):
         data = change(400, **{**READY, field: empty})
-        assert data["field"] == field and data["error"].endswith(".")
+        assert data["field"] == field and data["error"].endswith(".") and data["code"]
         assert AISettings.objects.get(workspace=ws).is_on is False
         # And it can't be taken away while it's on
         change(**READY)
@@ -140,7 +140,7 @@ class TestSettings:
         change(**READY)
         model.says = AIError("no_model", provider="claude")
         data = change(400, strong_model="gone-1")
-        assert (data["code"], data["field"]) == ("no_model", "strong_model")
+        assert (data["code"], data["field"]) == ("model_refused", "strong_model")
         assert AISettings.objects.get(workspace=ws).strong_model == "strong-1"
 
     def test_an_unreadable_key_says_so(self, change, admin, ws, list_models):
@@ -150,14 +150,14 @@ class TestSettings:
         response = admin.get(f"{AI}/models/")
         assert response.status_code == 503
         assert response.json() == {
-            "error": "The saved key can't be read anymore. An admin can add it again in Settings > AI.",
-            "code": "bad_key",
+            "error": "There's no key that works. An admin can add one in Settings > AI.",
+            "code": "no_key",
         }
         assert not list_models.called
         assert change(400, is_on=True)["field"] == "api_key"
 
     def test_models_come_from_the_provider(self, change, admin):
-        assert admin.get(f"{AI}/models/").json()["code"] == "bad_key"
+        assert admin.get(f"{AI}/models/").json()["code"] == "no_key"
         change(provider="claude", api_key=KEY)
         assert admin.get(f"{AI}/models/").json()["models"][0] == {"id": "quick-1", "name": "Quick 1"}
 
@@ -184,7 +184,7 @@ class TestSettings:
     def test_when_the_server_gets_another_provider(self, change, admin, ws):
         turn_on(ws)
         AISettings.objects.update(uses_server_key=True, api_key="")
-        assert admin.get(f"{AI}/models/").json()["code"] == "bad_key"
+        assert admin.get(f"{AI}/models/").json()["code"] == "no_key"
 
     def test_members_only_see_whats_on(self, change, ws, make_project, make_client, add_person):
         mine, other, hers = make_project("ONE"), make_project("TWO"), make_project("SUN")
@@ -246,7 +246,8 @@ class TestSettings:
             return {"ok": True}
 
         model.says = someone_else
-        assert "someone else" in change(409, quick_model="quick-2")["error"].lower()
+        data = change(409, quick_model="quick-2")
+        assert "someone else" in data["error"].lower() and data["code"] == "settings_changed"
         assert AISettings.objects.get(workspace=ws).quick_model == ""
 
 
@@ -297,6 +298,14 @@ class TestUse:
             _ask(ai_on, ws.owner)
         data = usage()
         assert (data["questions"], data["cost"]) == (1, "0.002000")
+
+    def test_a_long_text_gets_more_time(self, ai_on, ws, model):
+        for words in (1, 2_000, 20_000):
+            gate.run(
+                ai_on, ws.owner, "writing", system="", data={"text": "word " * words}, schema=shape(ok={}), strong=False
+            )
+        seconds = [call["seconds"] for call in model.calls]
+        assert seconds[0] == 30 and 60 <= seconds[1] < 90 and seconds[2] == 90
 
     def test_it_stops_at_the_limit(self, ai_on, ws, model):
         AIUsage.objects.create(workspace=ws, month=gate.month_of(ws), person=ws.owner, feature="writing", cost=50)
@@ -415,7 +424,7 @@ class TestWhatsLeftOut:
         ai_on.left_out_clients.add(bakery)
         assert gate.left_out_project_ids(ai_on) == {web.id, shared.id}
         assert gate.open_project_ids(ws.owner, "northside", ai_on) == {free.id}
-        assert self._code(ws.owner, "northside", "summary", company_id=bakery.id) == "left_out"
+        assert self._code(ws.owner, "northside", "summary", company_id=bakery.id) == "left_out_client"
         assert gate.check(ws.owner, "northside", "summary", company_id=dental.id)
 
     def test_ids_they_cant_open(self, ai_on, web, make_workspace, make_project, make_client, add_person):

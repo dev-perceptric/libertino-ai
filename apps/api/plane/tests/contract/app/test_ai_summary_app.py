@@ -9,15 +9,16 @@ from datetime import date, datetime, timedelta, timezone as tz
 import pytest
 from django.utils import timezone
 
+from plane.bgtasks.recent_visited_task import remember_visit_task
 from plane.db.models import (
     AIAction,
     AIUsage,
     IssueActivity,
     IssueComment,
+    LastVisit,
     ProjectUpdate,
     ReviewRound,
     TimeEntry,
-    UserRecentVisit,
 )
 from plane.tests.contract.app.ai_fixtures import AI, client_of, comment, make_issue, share
 from plane.utils.ai.gate import RULES
@@ -54,6 +55,17 @@ def says(text, section="happened"):
 def ago(record, **delta):
     type(record).objects.filter(pk=record.pk).update(created_at=timezone.now() - timedelta(**delta))
     return record
+
+
+def visited(workspace, user, record_type, record, **kwargs):
+    return LastVisit.objects.create(
+        workspace=workspace,
+        user=user,
+        record_type=record_type,
+        record_id=record.id,
+        visited_at=timezone.now(),
+        **kwargs,
+    )
 
 
 def texts(model):
@@ -100,6 +112,75 @@ class TestSources:
         model.says = answer
         rows = catch_up("work_item", issue)["sections"]["deadline"]
         assert [row["text"] for row in rows] == ["It moved to 5 March.", "It's due on 8 January 2027."]
+
+    @pytest.mark.parametrize(
+        "line, is_kept",
+        [
+            ("Tess worked 23 hours on the header.", False),
+            ("The header costs 2026 euros.", False),
+            ("Work is at 7 percent.", False),
+            ("It started on December 23, 2026.", True),
+            ("Am 23. Dezember 2026 ging es los.", True),
+            ("23 grudnia 2026 ruszyły prace.", True),
+            ("2026年12月23日に始まりました。", True),
+            ("It started on 2026-12-23.", True),
+            ("It started on 23.12.", True),
+            ("It started on 23 March.", False),
+            ("It started on 24 December.", False),
+        ],
+    )
+    def test_the_day_and_the_key_prove_no_other_number(self, ai_on, ws, web, model, catch_up, line, is_kept):
+        issue = make_issue(web, "Header")
+        type(issue).objects.filter(pk=issue.pk).update(sequence_id=7)
+        note = comment(issue, ws.owner, "Started on the header")
+        type(note).objects.filter(pk=note.pk).update(created_at=datetime(2026, 12, 23, 12, tzinfo=tz.utc))
+
+        def answer(data):
+            ids = [row["id"] for row in data["sources"] if "Started on" in row["text"]]
+            return {**EMPTY, "happened": [{"text": text, "sources": ids} for text in (line, "It started.")]}
+
+        model.says = answer
+        rows = catch_up("work_item", issue, period="90")["sections"]["happened"]
+        assert [row["text"] for row in rows] == ([line, "It started."] if is_kept else ["It started."])
+
+    @pytest.mark.parametrize(
+        "language, line, is_kept",
+        [
+            ("en", "It is twelve days late.", False),
+            ("de", "Es ist zwölf Tage zu spät.", False),
+            ("en", "Three pages are ready.", True),
+            ("en", "One of the pages is ready.", True),
+        ],
+    )
+    def test_a_made_up_number_in_words(self, ai_on, ws, web, model, catch_up, language, line, is_kept):
+        issue = make_issue(web)
+        comment(issue, ws.owner, "The first three pages are ready")
+
+        def answer(data):
+            ids = [row["id"] for row in data["sources"]]
+            lines = [{"text": text, "sources": ids} for text in (line, "Pages are ready.")]
+            return {**EMPTY, "happened": lines, "language": language}
+
+        model.says = answer
+        rows = catch_up("work_item", issue)["sections"]["happened"]
+        assert [row["text"] for row in rows] == ([line] if is_kept else []) + ["Pages are ready."]
+
+    def test_the_deadline_of_the_project(self, ai_on, ws, web, model, catch_up, make_client):
+        bakery, _ = make_client("Bakery", web)
+        web.target_date = date(2027, 3, 14)
+        web.save()
+        comment(make_issue(web), ws.owner, "Started")
+        model.says = says("2027-03-14", "deadline")
+        for record_type, record in (("project", web), ("client", bakery)):
+            data = catch_up(record_type, record)
+            (row,) = data["sections"]["deadline"]
+            url = f"/northside/projects/{web.id}/overview/"
+            assert data["sources"][row["sources"][0]] == {"label": web.name, "url": url}
+            assert "late" not in next(text for text in texts(model) if "2027-03-14" in text)
+        web.target_date = date(2026, 1, 5)
+        web.save()
+        model.says = says("2026-01-05, so it is late", "deadline")
+        assert catch_up("project", web)["sections"]["deadline"]
 
     def test_nothing_about_the_deadline(self, ai_on, ws, web, model, catch_up):
         issue = make_issue(web)
@@ -182,19 +263,14 @@ class TestPeriods:
         ago(comment(issue, ws.owner, "Before you looked"), days=5)
         comment(issue, ws.owner, "After you looked")
         looked = timezone.now() - timedelta(days=3)
-        UserRecentVisit.objects.create(
-            workspace=ws, user=ws.owner, entity_name="issue", entity_identifier=issue.id, previous_visited_at=looked
-        )
+        visited(ws, ws.owner, "work_item", issue, previous_visited_at=looked)
         model.says = says("After you looked")
         data = catch_up("work_item", issue, period="last_visit")
         assert data["since_is"] == "last_visit" and datetime.fromisoformat(data["since"]) == looked
         assert "Before you looked" not in model.sent
 
     def test_someone_elses_visit(self, ai_on, ws, web, model, catch_up, add_person):
-        UserRecentVisit.objects.create(
-            workspace=ws, user=add_person("Omar", web), entity_name="project", entity_identifier=web.id,
-            previous_visited_at=timezone.now(),
-        )  # fmt: skip
+        visited(ws, add_person("Omar", web), "project", web, previous_visited_at=timezone.now())
         assert catch_up("project", web, period="last_visit")["since_is"] == "30"
 
     def test_a_fixed_period(self, ai_on, ws, web, model, catch_up):
@@ -220,12 +296,49 @@ class TestPeriods:
         model.says = says("News")
         first = catch_up("client", bakery, period="last_visit")
         assert first["since_is"] == "30"
+        ago(AIAction.objects.get(), hours=2)
         second = catch_up("client", bakery, period="last_visit")
         assert second["since_is"] == "last_visit" and second["since"] > first["since"]
 
-    def test_nothing_happened_costs_nothing(self, ai_on, web, model, catch_up):
-        issue = make_issue(web, "Quiet", target_date=date(2026, 1, 5))
-        ago(issue, days=60)
+    def test_opening_it_again_doesnt_lose_the_summary(self, ai_on, ws, web, model, catch_up, make_client):
+        bakery, _ = make_client("Bakery", web)
+        issue = make_issue(web)
+        comment(issue, ws.owner, "News")
+        model.says = says("News")
+        for record_type, record in (("client", bakery), ("project", web), ("work_item", issue)):
+            for _ in range(3):
+                data = catch_up(record_type, record, period="last_visit")
+                assert data["since_is"] == "30" and data["sections"]["happened"][0]["text"] == "News"
+
+    def test_a_visit_to_a_client_counts(self, ai_on, ws, web, admin, model, catch_up, make_client, monkeypatch):
+        monkeypatch.setattr("plane.app.views.portal.team.remember_visit_task.delay", remember_visit_task)
+        bakery, _ = make_client("Bakery", web)
+        comment(make_issue(web), ws.owner, "News")
+        model.says = says("News")
+        url = f"/api/workspaces/northside/clients/{bakery.id}/items/"
+        assert admin.get(url).status_code == 200
+        looked = timezone.now() - timedelta(days=3)
+        LastVisit.objects.filter(user=ws.owner, record_type="client", record_id=bakery.id).update(visited_at=looked)
+        assert admin.get(url).status_code == 200
+        data = catch_up("client", bakery, period="last_visit")
+        assert data["since_is"] == "last_visit" and datetime.fromisoformat(data["since"]) == looked
+
+    def test_late_work_and_a_client_who_hasnt_answered_when_nothing_is_new(
+        self, ai_on, ws, web, model, catch_up, make_client
+    ):
+        bakery, _ = make_client("Bakery", web)
+        issue = ago(make_issue(web, "Old and late", "started", target_date=date(2026, 1, 5)), days=60)
+        ago(ReviewRound.objects.create(project=web, client_item=share(issue, bakery), sent_by=ws.owner), days=40)
+        model.says = says("so it is late", "open")
+        for record_type, record in (("project", web), ("client", bakery), ("work_item", issue)):
+            data = catch_up(record_type, record)
+            assert data["sections"]["open"] and data["sections"]["happened"] == []
+            assert "hasn't answered yet" in model.sent and "2026-01-05" in model.sent
+
+    def test_nothing_happened_and_nothing_open_costs_nothing(self, ai_on, web, model, catch_up):
+        web.target_date = date(2027, 3, 14)
+        web.save()
+        issue = ago(make_issue(web, "Quiet", "completed", target_date=date(2026, 1, 5)), days=60)
         for record_type, record in (("work_item", issue), ("project", web)):
             data = catch_up(record_type, record)
             assert (data["sections"], data["sources"], data["is_partial"]) == (EMPTY, {}, False)
@@ -328,8 +441,86 @@ class TestWhoReadsWhat:
         issue = make_issue(web)
         ai_on.left_out_clients.add(bakery)
         for record_type, record in (("work_item", issue), ("project", web), ("client", bakery)):
-            assert catch_up(record_type, record, status=403)["code"] == "left_out"
+            code = "left_out_client" if record_type == "client" else "left_out"
+            assert catch_up(record_type, record, status=403)["code"] == code
         assert model.calls == []
+
+    def test_a_left_out_client_stays_out_when_the_project_isnt_theirs_anymore(
+        self, ai_on, ws, web, admin, model, catch_up, make_client
+    ):
+        bakery, cleo = make_client("Bakery", web)
+        issue = make_issue(web)
+        comment(issue, cleo, "Our secret recipe", access="EXTERNAL")
+        ai_on.left_out_clients.add(bakery)
+        url = f"/api/workspaces/northside/clients/{bakery.id}/"
+
+        def nothing_is_sent():
+            for record_type, record in (("work_item", issue), ("project", web)):
+                assert catch_up(record_type, record, status=403)["code"] == "left_out"
+
+        response = admin.patch(url, {"project_ids": []}, format="json")
+        assert response.status_code == 200, response.data
+        nothing_is_sent()
+        # The admin sees which project it is, and can take it off the list
+        settings = admin.get(f"{AI}/settings/").json()
+        assert settings["left_out_project_ids"] == [str(web.id)]
+        assert admin.delete(url).status_code == 204
+        nothing_is_sent()
+        assert model.calls == []
+
+    def test_deleting_a_left_out_client(self, ai_on, ws, web, admin, model, catch_up, make_project, make_client):
+        old = make_project("OLD")
+        bakery, _ = make_client("Bakery", web)
+        # Given to them when that project was theirs
+        given = make_issue(old)
+        share(given, bakery)
+        ai_on.left_out_clients.add(bakery)
+        assert catch_up("work_item", given, status=403)["code"] == "left_out"
+        assert admin.delete(f"/api/workspaces/northside/clients/{bakery.id}/").status_code == 204
+        for record in (web, old):
+            assert catch_up("project", record, status=403)["code"] == "left_out"
+        assert model.calls == []
+
+    def test_an_update_for_a_left_out_client(self, ai_on, ws, web, model, catch_up, make_client):
+        bakery, _ = make_client("Bakery")
+        ProjectUpdate.objects.create(project=web, author=ws.owner, health="on_track", text="x", company=bakery)
+        ai_on.left_out_clients.add(bakery)
+        assert catch_up("project", web, status=403)["code"] == "left_out"
+
+    def test_other_clients_lose_no_projects(self, ai_on, web, admin, make_client):
+        bakery, _ = make_client("Bakery", web)
+        url = f"/api/workspaces/northside/clients/{bakery.id}/"
+        assert admin.patch(url, {"project_ids": []}, format="json").status_code == 200
+        assert admin.delete(url).status_code == 204
+        assert not ai_on.left_out_projects.exists()
+
+    def test_a_client_who_was_here_before_you(self, ai_on, ws, web, admin, model, catch_up, make_client):
+        (acme, anna), (bakery, _) = make_client("Acme", web), make_client("Bakery", web)
+        for company in (acme, bakery):
+            issue = make_issue(web, f"Page of {company.name}")
+            share(issue, company)
+            comment(issue, ws.owner, f"News of {company.name}")
+        comment(make_issue(web, "Loose work"), ws.owner, "Loose end")
+        model.says = says("News of Bakery")
+        url = f"/api/workspaces/northside/clients/{acme.id}/"
+        assert admin.patch(url, {"project_ids": []}, format="json").status_code == 200
+        catch_up("client", bakery)
+        assert "Acme" not in model.sent and "Loose end" in model.sent
+        assert admin.delete(url).status_code == 204
+        catch_up("client", bakery)
+        assert "Acme" not in model.sent and "Loose end" in model.sent
+
+    def test_someone_from_another_workspace_isnt_named(self, ai_on, ws, web, model, catch_up, make_workspace):
+        stranger = make_workspace("Elsewhere").owner
+        type(stranger).objects.filter(pk=stranger.pk).update(first_name="Zora", last_name="Stranger")
+        issue = make_issue(web)
+        mention = (
+            f'<mention-component entity_identifier="{stranger.id}" entity_name="user_mention"></mention-component>'
+        )
+        comment(issue, ws.owner, f"Ask {mention} about it")
+        model.says = says("about it")
+        catch_up("work_item", issue)
+        assert "Zora" not in model.sent
 
     def test_the_number_of_queries_stays_the_same(
         self, ai_on, ws, web, model, catch_up, django_assert_max_num_queries, make_client

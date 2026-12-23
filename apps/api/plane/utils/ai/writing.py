@@ -8,27 +8,29 @@
 import json
 
 # Module imports
-from plane.db.models import User
+from plane.db.models import ClientContact, Project, User
 from plane.utils.ai import gate
 from plane.utils.ai.history import save_action
+from plane.utils.ai.number_words import number_words
 from plane.utils.ai.providers import AIError, shape
-from plane.utils.ai.sources import client_view
+from plane.utils.ai.sources import client_view, names_of
 from plane.utils.ai.text import (
     MARK,
     MAX_CHANGES,
     Protected,
     changes,
     digits,
+    find_name,
     has_text,
     links,
     mask,
-    mentioned_ids,
+    names_in,
     paragraphs,
     plain,
     protect,
     restore,
 )
-from plane.utils.client_portal import person_name
+from plane.utils.client_portal import companies_for_project, person_name
 
 MAX_TEXT = 20_000
 # Formatting comes on top of the words
@@ -57,8 +59,9 @@ ANSWER_RULES = (
     "Write a reply to a client, for the person at the agency to check and send. `points` is what they want to say, "
     "and may be empty. The rest is the work item as the client sees it. If `points` is empty, answer the client's "
     "last message with what's known. If something isn't known, say that you'll check. Never promise a date, a price "
-    "or a result that isn't in the JSON. Write in the language of the client's last message. Plain text in `text`, "
-    "with an empty line between paragraphs. No subject line and no name at the end."
+    "or a result that isn't in the JSON. Write in the language of the client's last message, and give its code "
+    "in `language`. Plain text in `text`, with an empty line between paragraphs. No subject line and no name at the "
+    "end."
 )
 
 # The languages of the app, as the models know them
@@ -79,7 +82,7 @@ def _check_length(protected):
 def rewrite(settings, user, action, html, language, project_id):
     protected = protect(html)
     if not has_text(protected):
-        raise AIError("empty")
+        raise AIError("only_kept" if protected.parts else "empty")
     _check_length(protected)
     answer = gate.run(
         settings,
@@ -98,7 +101,8 @@ def rewrite(settings, user, action, html, language, project_id):
     names = [name for name in names if isinstance(name, str)] if isinstance(names, list) else []
     # Marks hold numbers of their own, which aren't part of the text
     before, after = (MARK.sub("", plain(text)) for text in (protected.html, new_html))
-    changed = changes(before, after, names) + _with_names(lost, html)
+    names += [*names_in(before), *_known_names(settings.workspace, project_id, before)]
+    changed = changes(before, after, names) + _with_names(lost, names_of([html], settings.workspace))
     lost_kinds = {row["kind"] for row in lost}
     return _save(
         settings,
@@ -113,10 +117,23 @@ def rewrite(settings, user, action, html, language, project_id):
     )
 
 
-def _with_names(lost, html):
+def _known_names(workspace, project_id, text):
+    """People, clients and the project itself, if the text names them. The model may have missed one."""
+    companies = companies_for_project(project_id)
+    contacts = ClientContact.objects.filter(company__in=companies).select_related("user")
+    team = User.objects.filter(member_project__project_id=project_id, member_project__deleted_at__isnull=True)
+    people = {*team, *(contact.user for contact in contacts if contact.user)}
+    whole = [*(company.name for company in companies), *(person_name(person) for person in people)]
+    whole += [project.name for project in Project.objects.filter(pk=project_id, workspace=workspace)]
+    # "Will" is a name and "will" isn't, so part of a name has to look exactly like it
+    parts = {part for person in people for part in (person.first_name, person.last_name) if len(part) > 1}
+    return whole + [part for part in parts if find_name(part, text, 0)]
+
+
+def _with_names(lost, people):
     """What was lost, with the name of a person instead of their id."""
-    people = {str(user.id): person_name(user) for user in User.objects.filter(pk__in=mentioned_ids(html))}
-    return [{"kind": "name", "text": people.get(row["text"], "")} if row["kind"] == "mention" else row for row in lost]
+    rows = [{"kind": "name", "text": people.get(row["text"], "")} if row["kind"] == "mention" else row for row in lost]
+    return [{**row, "is_new": False} for row in rows]
 
 
 def answer_client(settings, user, item, html):
@@ -126,15 +143,24 @@ def answer_client(settings, user, item, html):
     data = {"points": mask(plain(html)), **client_view(item, settings.workspace.slug)}
     data["conversation"] = data["conversation"][-MAX_CONVERSATION:]
     answer = gate.run(
-        settings, user, "writing", system=ANSWER_RULES, data=data, schema=shape(text={"type": "string"}), strong=True
+        settings,
+        user,
+        "writing",
+        system=ANSWER_RULES,
+        data=data,
+        schema=shape(text={"type": "string"}, language={"type": "string", "enum": list(LANGUAGES)}),
+        strong=True,
     )
     text = answer.get("text")
     if not isinstance(text, str) or not text.strip():
         raise AIError("unusable")
     known = json.dumps(data, ensure_ascii=False)
     known_digits, known_links = digits(known), links(known)
-    changed = [{"kind": "number", "text": number} for number in digits(text) if number not in known_digits]
-    changed += [{"kind": "link", "text": link} for link in links(text) if link not in known_links]
+    language = answer.get("language")
+    numbers = [number for number in digits(text) if number not in known_digits]
+    numbers += sorted(number_words(text, language) - number_words(known, language))
+    changed = [{"kind": "number", "text": number, "is_new": True} for number in numbers]
+    changed += [{"kind": "link", "text": link, "is_new": True} for link in links(text) if link not in known_links]
     return _save(
         settings,
         user,
