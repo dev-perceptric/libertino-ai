@@ -234,7 +234,7 @@ def work_item_events(kind, rows, issue_id, actor_id, project, requested_data):
 def silent_history():
     """Keep the real history from publishing the same events too, where it's joined already."""
     if find_spec("plane.bgtasks.event_task"):
-        return mock.patch("plane.bgtasks.event_task.publish_event")
+        return mock.patch("plane.bgtasks.issue_activities_task.publish_event")
     return nullcontext()
 
 

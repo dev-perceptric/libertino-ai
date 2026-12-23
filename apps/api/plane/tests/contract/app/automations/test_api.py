@@ -396,13 +396,14 @@ class TestDoors:
         assert api(tess).get(f"{RULES}{uuid4()}/").status_code == 404
 
     def test_no_answer_holds_money(self, rule, tess, web, acme):
-        type(acme).objects.filter(pk=acme.pk).update(hourly_rate=95)
+        type(acme).objects.filter(pk=acme.pk).update(hourly_rate=7391.25)
         patch(tess, rule, version=1, conditions=only(when("client", "is", [str(acme.id)])))
         for method, path, _ in self.paths(rule):
             if method == "get":
                 text = str(api(tess).get(path).data).lower()
-                for word in ("rate", "worth", "amount", "hourly", "cost", "95"):
+                for word in ("rate", "worth", "amount", "hourly", "cost"):
                     assert f"'{word}" not in text and f"{word}'" not in text, (path, word)
+                assert "7391.25" not in text, path
 
 
 def test_a_state_that_is_used_can_be_picked(tess, web, ws):

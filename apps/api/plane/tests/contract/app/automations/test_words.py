@@ -8,6 +8,7 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 import pytest
+from django.utils import timezone
 
 from plane.db.models import (
     IssueComment,
@@ -18,7 +19,7 @@ from plane.db.models import (
     WorkspaceMember,
 )
 from plane.utils.automations import parts, people
-from plane.utils.automations.dates import day_after, last_slot
+from plane.utils.automations.dates import add_working_days, day_after, last_slot
 from plane.utils.automations.parts.base import Ctx, Word
 from plane.utils.automations.words import fill
 
@@ -228,3 +229,40 @@ class TestSlots:
                 for step in (datetime(2000, 1, 1, hour) - datetime(2000, 1, 1) for hour in range(1, 23))
             }
             assert max(slots).day == day and len(slots) == 2
+
+
+class TestWorkingDaysOfTheOwner:
+    """With hours and holidays of their own. Only the days that were asked for can be read."""
+
+    @pytest.fixture
+    def works(self, monkeypatch, tess, ws):
+        def use(works_on):
+            class Calendar:
+                def __init__(self, workspace, user_ids, first, last):
+                    self.first, self.last = first, last
+
+                def working(self, user_id, day):
+                    if not self.first <= day <= self.last:
+                        raise AssertionError(f"{day} was never loaded")
+                    return 480 if works_on(day) else 0
+
+            monkeypatch.setattr("plane.utils.automations.dates.WorkCalendar", Calendar)
+            return Ctx(workspace=ws, owner=tess, now=timezone.now())
+
+        return use
+
+    def test_a_week_off_is_skipped(self, works):
+        ctx = works(lambda day: day.weekday() < 5 and not date(2026, 12, 24) <= day <= date(2027, 1, 3))
+        assert add_working_days(date(2026, 12, 23), 1, ctx) == date(2027, 1, 4)
+
+    def test_counting_back(self, works):
+        ctx = works(lambda day: day.weekday() == 0)
+        assert add_working_days(date(2026, 12, 23), -2, ctx) == date(2026, 12, 14)
+
+    def test_someone_who_stops_working(self, works):
+        """Their own days run out, so Monday to Friday counts. It never looks for a day that doesn't come."""
+        ctx = works(lambda day: day <= date(2026, 12, 25))
+        assert add_working_days(date(2026, 12, 23), 5, ctx) == date(2026, 12, 30)
+
+    def test_today(self, works):
+        assert add_working_days(date(2026, 12, 26), 0, works(lambda day: True)) == date(2026, 12, 26)

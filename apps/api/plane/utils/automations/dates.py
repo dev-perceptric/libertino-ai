@@ -22,17 +22,15 @@ def short_date(day):
 
 def add_working_days(day, count, ctx):
     """The day that is ``count`` of the owner's working days away, before ``day`` when ``count`` is negative."""
+    if not count:
+        return day
+    # Enough for someone who works one day every two weeks. After that Monday to Friday counts, so it always ends
     step = ONE_DAY if count > 0 else -ONE_DAY
-    # Enough for someone who works one day a week
-    ends = sorted((day, day + step * (abs(count) * 7 + 30)))
-    calendar = WorkCalendar(ctx.workspace, [ctx.owner.id], *ends)
-    works = any(calendar.working(ctx.owner.id, day + ONE_DAY * offset) for offset in range(7))
-    left = abs(count)
-    while left:
-        day += step
-        # Without working days of their own, Monday to Friday counts
-        left -= bool(calendar.working(ctx.owner.id, day)) if works else day.weekday() < 5
-    return day
+    days = [day + step * distance for distance in range(1, abs(count) * 14 + 31)]
+    calendar = WorkCalendar(ctx.workspace, [ctx.owner.id], min(days), max(days))
+    own = [one for one in days if calendar.working(ctx.owner.id, one) > 0]
+    weekdays = [one for one in days if one.weekday() < 5]
+    return (own if len(own) >= abs(count) else weekdays)[abs(count) - 1]
 
 
 def day_after(rule, due_date, ctx):

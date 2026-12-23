@@ -12,6 +12,7 @@ from rest_framework.exceptions import PermissionDenied
 
 # Module imports
 from plane.db.models import Automation, AutomationState, AutomationVersion
+from plane.utils.activity import Change, record_activity
 from plane.utils.automations.access import Editor
 from plane.utils.automations.content import CONTENT_FIELDS, clean_content, content_of, missing_parts, problems
 from plane.utils.automations.errors import RuleError
@@ -30,15 +31,23 @@ NAMES = {
 }
 
 
-def write_version(automation, changed, user):
-    """Keep what the rule says now. Without a user the rule did it itself."""
-    return AutomationVersion.objects.create(
+def write_version(automation, changed, user, *, was=None):
+    """Keep what the rule says now. ``was`` is its state before, None for a new one. Without a user it paused itself."""
+    AutomationVersion.objects.create(
         automation=automation,
         number=automation.version,
         content=content_of(automation),
         changed=changed,
         made_by=user,
     )
+    if was is None:
+        record_activity(automation, "created", actor=user)
+        return
+    # Only what changed. What a rule says can name people and projects that others can't open
+    changes = [Change(name, None, None) for name in changed if name not in ("on", "off")]
+    if was != automation.state:
+        changes.append(Change("state", was, str(automation.state)))
+    record_activity(automation, "updated", actor=user, changes=changes)
 
 
 def locked(automation):
@@ -116,7 +125,8 @@ def change(automation, data, user):
     if (take_over or set(changed) - {"name"}) and automation.owner_id != user.id:
         automation.owner = user
         changed.append("owner")
-    was_on = automation.state == AutomationState.ON
+    was = automation.state
+    was_on = was == AutomationState.ON
     if state == AutomationState.OFF and automation.state != AutomationState.OFF:
         automation.state, automation.pause_reason, automation.pause_detail = AutomationState.OFF, "", {}
         changed.append("off")
@@ -130,7 +140,7 @@ def change(automation, data, user):
     if changed:
         automation.version += 1
         automation.save()
-        write_version(automation, changed, user)
+        write_version(automation, changed, user, was=was)
     if is_on and {"on", "where", "when", "owner"} & set(changed):
         automation.left_alone = seed(automation)
     return automation
@@ -152,8 +162,10 @@ def _change_content(automation, sent, version, user):
     return list(dict.fromkeys(NAMES[field] for field in CONTENT_FIELDS if content[field] != before[field]))
 
 
+@transaction.atomic
 def delete(automation, user):
     if not Editor(user, automation.workspace.slug).can_edit(automation):
         raise PermissionDenied({"error": "You can't delete this rule."})
     # Its runs and versions stay, and leave with the clean up. Deleting them one by one would take long
     Automation.objects.filter(pk=automation.pk).delete()
+    record_activity(automation, "deleted", actor=user)

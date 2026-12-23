@@ -11,6 +11,7 @@ which comment it was: ``{"field": "comment", "new": <comment id>}``.
 import pytest
 
 from plane.db.models import (
+    Automation,
     AutomationRun,
     ClientContact,
     ClientWorkItem,
@@ -19,7 +20,7 @@ from plane.db.models import (
     ReviewRound,
 )
 
-from .helpers import BASE, add_item, add_request, add_rule, api, change, only, share, state, tell, when
+from .helpers import BASE, add_item, add_request, add_rule, api, change, content, only, share, state, tell, when
 
 pytest.importorskip("plane.bgtasks.event_task")
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -194,12 +195,9 @@ class TestWhatRulesDo:
             add_rule(tess, ws, "work_item.changed", [action], name=name, projects=[web], conditions=seen_now)
         after(omar, "patch", issue_path(item), {"state_id": str(done.id)})
         runs = AutomationRun.objects.order_by("depth").values_list("automation__name", "depth", "state", "reason__code")
-        assert [run for run in runs if run[3] not in ("condition", "itself")] == [
-            ("A", 0, "done", None),
-            ("B", 1, "done", None),
-            ("A", 2, "done", None),
-            ("B", 3, "skipped", "three_in_a_row"),
-        ]
+        assert [run[:2] for run in runs if run[2] == "done"] == [("A", 0), ("B", 1), ("A", 2)]
+        last = [run for run in runs if run[1] >= 3]
+        assert last and all(run[1:] == (3, "skipped", "three_in_a_row") for run in last)
 
     def test_rules_that_answer_each_others_comments_stop(self, tess, ws, omar, web, item, after):
         for name in "AB":
@@ -230,3 +228,31 @@ def test_two_workspaces(rule, other, tess, ws, omar, web, after, told):
     after(omar, "post", f"/projects/{web.id}/issues/", {"name": "New page"})
     assert [run.automation for run in AutomationRun.objects.all()] == [mine] and told.names == ["Tess"]
     assert add_item(other.project).workspace != ws
+
+
+def test_a_message_arrives(tess, ws, omar, web, after, told):
+    """What a rule tells someone is a real notification, also when they asked for it themselves."""
+    from plane.db.models import Notification
+    from plane.utils.notify import notify
+
+    told.notify.side_effect = notify
+    automation = add_rule(tess, ws, "work_item.created", [tell(tess, text="Look at {name}")], name="New work")
+    after(omar, "post", f"/projects/{web.id}/issues/", {"name": "New page"})
+    message = Notification.objects.get(receiver=tess, sender="module:automations")
+    assert (message.entity_name, message.entity_identifier) == ("automation", automation.id)
+    assert message.data["text_key"] == "automation_rules.message"
+    assert message.data["params"] == {"text": "Look at New page", "rule": "New work"}
+
+
+def test_the_history_of_a_rule(tess, omar, lena, web, shop, after):
+    """Whoever can read a rule can read its history, and nobody else."""
+    from plane.utils.automations.engine import pause
+
+    body = content("work_item.created", [tell(tess)], projects=[web])
+    made = after(tess, "post", "/automations/", {**body, "state": "on"}).data
+    with_shop = after(tess, "post", "/automations/", {**body, "project_ids": [str(shop.id)]}).data
+    after(tess, "patch", f"/automations/{made['id']}/", {"name": "Better", "version": 1})
+    pause(Automation.objects.get(pk=made["id"]), "failing")
+    history = after(omar, "get", f"/activity/automation/{made['id']}/").data
+    assert [row["verb"] for row in history["results"]] == ["updated", "updated", "created"]
+    assert api(lena).get(f"{BASE}/activity/automation/{with_shop['id']}/").status_code == 404

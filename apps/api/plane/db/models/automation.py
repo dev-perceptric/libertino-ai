@@ -30,6 +30,7 @@ class Automation(BaseModel):
     """A rule: when this happens, if this is true, do this. It acts as its owner and never does more than they can."""
 
     RECORD_TYPE = "automation"
+    RECORD_MODULE = "automations"
 
     workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="automations")
     name = models.CharField(max_length=120)
@@ -72,6 +73,9 @@ class Automation(BaseModel):
         from plane.utils.automations.access import visible_automations
 
         return visible_automations(user, slug)
+
+    def webhook_data(self):
+        return {"name": self.name, "state": self.state}
 
 
 class AutomationVersion(BaseModel):
