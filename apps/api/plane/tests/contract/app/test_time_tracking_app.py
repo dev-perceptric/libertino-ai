@@ -129,7 +129,8 @@ class TestTimer:
         saved = admin.post(f"{BASE}/timer/stop/", {**ENTRY, "minutes": 15, "note": "Hero"}, format="json")
         assert saved.status_code == 204
         entry = TimeEntry.objects.get()
-        assert (entry.minutes, entry.note, entry.user_id, entry.work_item) == (15, "Hero", ws.owner_id, "WEB-1 Homepage")
+        assert (entry.minutes, entry.note, entry.user_id) == (15, "Hero", ws.owner_id)
+        assert entry.work_item == "WEB-1 Homepage"
         assert admin.get(f"{BASE}/timer/").data == {"timer": None}
 
     def test_one_timer_per_person(self, admin, item, web, ws, person):
