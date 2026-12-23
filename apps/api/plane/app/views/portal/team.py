@@ -56,6 +56,7 @@ from plane.utils.client_portal import (
     client_status,
     companies_for_project,
     file_rows,
+    is_closed,
     is_waiting,
     person_name,
     portal_settings_data,
@@ -110,6 +111,7 @@ def company_data(company, is_admin=False, new_requests=None):
         "new_requests": (new_requests or {}).get(company.id, 0),
         "contacts": [contact_data(contact, with_token=is_admin) for contact in company.contacts.all()],
         "created_at": company.created_at,
+        "archived_at": company.archived_at,
     }
 
 
@@ -312,7 +314,7 @@ class ClientsEndpoint(ClientsBaseView):
         else:
             project = None
         # With two clients in a project, the team shares each work item with the right one
-        is_only_client = project is None or not companies_for_project(project.id).exists()
+        is_only_client = project is None or not companies_for_project(project.id, with_archived=True).exists()
         if share_existing and not is_only_client:
             return bad_request("Another client uses this project, so share each work item yourself.")
 
@@ -500,7 +502,7 @@ class ClientItemsEndpoint(ClientPageBaseView):
         project_ids = [
             project_id
             for project_id in company.company_projects.values_list("project_id", flat=True)
-            if companies_for_project(project_id).count() == 1
+            if companies_for_project(project_id, with_archived=True).count() == 1
         ]
         return Issue.issue_objects.filter(
             project_id__in=visible_project_ids(self.request.user, slug) & set(project_ids)
@@ -688,6 +690,15 @@ class WorkItemClientEndpoint(BaseAPIView):
         return self.respond(slug, project_id, issue_id)
 
 
+def cant_send(item):
+    """Why the client can't be asked for an answer: they, or the project, are done for now."""
+    if item.company.archived_at:
+        return f"{item.company.name} is archived. Bring them back to send them something."
+    if is_closed(item):
+        return "This project is closed. Open it again to send your client something."
+    return None
+
+
 class WorkItemReviewsEndpoint(WorkItemClientEndpoint):
     http_method_names = ["post", "options"]
 
@@ -697,6 +708,8 @@ class WorkItemReviewsEndpoint(WorkItemClientEndpoint):
         item = self.get_item(slug, project_id, issue_id)
         if item is None or not item.is_shared:
             return bad_request("Share this work item with a client first.")
+        if refusal := cant_send(item):
+            return bad_request(refusal)
         if is_waiting(item):
             return bad_request("Accept this request first, then send your work for review.")
         note = str(request.data.get("note") or "").strip()
@@ -764,6 +777,8 @@ class WorkItemReviewReminderEndpoint(WorkItemClientEndpoint):
         item = self.get_item(slug, project_id, issue_id)
         if item is None or not item.is_shared:
             return bad_request("Share this work item with a client first.")
+        if refusal := cant_send(item):
+            return bad_request(refusal)
         if not ClientContact.objects.filter(company=item.company, user__isnull=False).exists():
             return bad_request(f"Nobody from {item.company.name} has joined the portal yet.")
         now = timezone.now()

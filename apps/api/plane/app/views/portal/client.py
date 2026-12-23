@@ -71,6 +71,7 @@ from plane.utils.client_portal import (
     item_detail_data,
     person_name,
     portal_settings_data,
+    refuse_if_closed,
     visible_client_items,
     visible_updates,
 )
@@ -228,7 +229,10 @@ class PortalJoinEndpoint(BaseAPIView):
     def get_contact(self, slug, token):
         contact = (
             ClientContact.objects.filter(
-                token=str(token or ""), company__workspace__slug=slug, company__deleted_at__isnull=True
+                token=str(token or ""),
+                company__workspace__slug=slug,
+                company__deleted_at__isnull=True,
+                company__archived_at__isnull=True,
             )
             .select_related("company__workspace")
             .first()
@@ -407,6 +411,7 @@ class PortalItemEndpoint(PortalBaseView):
     def patch(self, request, slug, item_id):
         """Clients can fix their request until the team accepts it."""
         item = self.get_item(item_id)
+        refuse_if_closed(item)
         if not (item.is_request and is_waiting(item)):
             return Response(
                 {"error": "The team has already picked this up. Leave a comment to change something."},
@@ -439,6 +444,7 @@ class PortalItemEndpoint(PortalBaseView):
 class PortalCommentEndpoint(PortalBaseView):
     def post(self, request, slug, item_id):
         item = self.get_item(item_id)
+        refuse_if_closed(item)
         text = str(request.data.get("text") or "").strip()
         if not text or len(text) > 10000:
             return Response(
@@ -452,6 +458,7 @@ class PortalReviewEndpoint(PortalBaseView):
     def post(self, request, slug, item_id, round_id):
         """Approve a version or ask for changes. The first answer counts and can't be changed."""
         item = self.get_item(item_id)
+        refuse_if_closed(item)
         decision = request.data.get("decision")
         comment = str(request.data.get("comment") or "").strip()
         if decision not in ReviewDecision.values or len(comment) > 10000:
@@ -525,6 +532,7 @@ class PortalUpdatesEndpoint(PortalBaseView):
                     "text": update.text,
                     "author": person_name(update.author),
                     "created_at": update.created_at,
+                    "is_closed": update.project.archived_at is not None,
                 }
                 for update in sorted(latest, key=lambda update: update.created_at, reverse=True)
             ]
@@ -538,6 +546,8 @@ class PortalFilesEndpoint(PortalBaseView):
     def post(self, request, slug):
         """Start an upload. With ``item_id`` the file goes to that work item, else to a request being written."""
         item = self.get_item(request.data["item_id"]) if request.data.get("item_id") else None
+        if item:
+            refuse_if_closed(item)
         name = sanitize_filename(request.data.get("name")) or "unnamed"
         file_type = request.data.get("type")
         try:
@@ -585,6 +595,7 @@ class PortalFileEndpoint(PortalBaseView):
             item = self.items.filter(issue_id=asset.issue_id).first()
             if item is None:
                 raise NotFound("File not found")
+            refuse_if_closed(item)
         asset.is_uploaded = True
         asset.save(update_fields=["is_uploaded"])
         get_asset_object_metadata.delay(asset_id=str(asset.id))

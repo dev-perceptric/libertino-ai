@@ -7,10 +7,11 @@
 
 """A project or client that has hours can be closed or archived. It can't be deleted."""
 
+from threading import Event
 from unittest import mock
 
 import pytest
-from django.db import connection
+from django.db import connection, transaction
 from django.utils import timezone
 
 from plane.bgtasks.deletion_task import soft_delete_related_objects
@@ -43,6 +44,7 @@ from plane.tests.northside import (
     web,
     ws,
 )
+from plane.utils.closing import delete_record
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -152,10 +154,6 @@ class TestClients:
 class TestAtTheSameMoment:
     def test_hours_that_are_just_being_saved_are_seen(self, admin, web, item):
         """The delete waits for the hours, then finds them."""
-        from threading import Event
-
-        from django.db import transaction
-
         logged, answer = Event(), {}
 
         def log():
@@ -173,3 +171,21 @@ class TestAtTheSameMoment:
         assert at_once(log, delete) == [None, None]
         assert answer["status"] == 400
         assert Project.objects.filter(pk=web.id).exists()
+
+    def test_hours_for_a_project_that_is_being_deleted_are_refused(self, web, item):
+        """Hours that come a moment too late aren't lost without a word."""
+        deleting = Event()
+
+        def delete():
+            with transaction.atomic():
+                delete_record(web)
+                deleting.set()
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT pg_sleep(1)")
+
+        def log():
+            deleting.wait(10)
+            log_hours(item)
+
+        assert isinstance(at_once(delete, log)[1], Project.DoesNotExist)
+        assert not TimeEntry.objects.exists()

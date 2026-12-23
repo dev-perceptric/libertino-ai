@@ -1,0 +1,236 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+# The imported fixtures are used by name
+# ruff: noqa: F401, F811
+
+"""Closing a project shows what is still open, archives it, and opening it again brings things back."""
+
+import pytest
+from django.utils import timezone
+
+from plane.db.models import (
+    Intake,
+    IntakeIssue,
+    IssueComment,
+    FileAsset,
+    Project,
+    ProjectClosing,
+    ReviewRound,
+    TimeEntry,
+    Timer,
+    UserFavorite,
+)
+from plane.tests.northside import (
+    BASE,
+    add_comment,
+    add_file,
+    add_item,
+    admin,
+    at_once,
+    bakery,
+    brand,
+    cleo,
+    client_for,
+    item,
+    log_hours,
+    lumen,
+    make_company,
+    make_project,
+    other_ws,
+    person,
+    send_review,
+    share,
+    web,
+    ws,
+)
+
+pytestmark = [pytest.mark.contract, pytest.mark.django_db]
+
+
+def _url(project, base=BASE):
+    return f"{base}/projects/{project.id}/close/"
+
+
+def _close(client, project, **data):
+    return client.post(_url(project), data, format="json")
+
+
+def _add_request(project, company, person, status=-2):
+    intake = Intake.objects.get_or_create(project=project, defaults={"name": "Intake", "is_default": True})[0]
+    issue = add_item(project, "New menu")
+    IntakeIssue.objects.create(intake=intake, project=project, issue=issue, status=status)
+    return share(issue, company, is_request=True, requested_by=person)
+
+
+@pytest.fixture
+def busy(web, bakery, cleo, item, ws):
+    """Two open work items, one finished, one review, one request, and hours."""
+    add_item(web, "Finished", "completed")
+    add_item(web, "Dropped", "cancelled")
+    review = send_review(share(add_item(web, "Menu", "started"), bakery), sent_by=ws.owner)
+    # A request that waits in Intake is no open work yet
+    request = _add_request(web, bakery, cleo)
+    request.issue.state.__class__.all_state_objects.create(
+        name="Triage", group="triage", project=web, workspace=ws, color="#000"
+    )
+    request.issue.__class__.objects.filter(pk=request.issue_id).update(
+        state=request.issue.state.__class__.triage_objects.get(project=web)
+    )
+    log_hours(item)
+    return review
+
+
+class TestWhatIsOpen:
+    def test_lists_what_is_open(self, admin, web, busy, bakery):
+        data = admin.get(_url(web)).data
+        assert {row["key"]: row["count"] for row in data["open"]} == {"work_items": 2, "reviews": 1, "requests": 1}
+        assert data["can_delete"] is False
+        assert (data["is_closed"], data["closed_at"], data["closed_by"], data["client_keeps_access"]) == (
+            False,
+            None,
+            "",
+            None,
+        )
+        assert data["clients"] == [{"id": str(bakery.id), "name": "Bakery"}]
+        row = data["open"][-1]
+        assert row == {
+            "key": "requests",
+            "text_key": "project_closing.open.requests",
+            "count": 1,
+            "url": f"/northside/projects/{web.id}/intake/",
+            "can_resolve": False,
+        }
+
+    def test_nothing_open(self, admin, web):
+        data = admin.get(_url(web)).data
+        assert data["open"] == [] and data["can_delete"] is True
+
+    def test_only_counts_this_project(self, admin, busy, brand):
+        assert admin.get(_url(brand)).data["open"] == []
+
+
+class TestClosing:
+    def test_closing_archives_and_keeps_everything(self, admin, ws, web, busy, item):
+        add_comment(item, ws.owner)
+        add_file(item, ws.owner)
+        UserFavorite.objects.create(
+            user=ws.owner, workspace=ws, project=web, entity_type="project", entity_identifier=web.id
+        )
+        states = set(web.project_issue.values_list("id", "state_id"))
+        response = _close(admin, web, client_keeps_access=False)
+        assert response.status_code == 200, response.data
+        data = response.data
+        assert (data["is_closed"], data["closed_by"], data["client_keeps_access"]) == (True, "Tess Hill", False)
+        web.refresh_from_db()
+        assert web.archived_at is not None
+        assert TimeEntry.objects.count() == 1 and IssueComment.objects.count() == 1 and FileAsset.objects.count() == 1
+        assert set(web.project_issue.values_list("id", "state_id")) == states
+        assert ReviewRound.objects.filter(decision="").count() == 1
+        # As with archiving
+        assert not UserFavorite.objects.exists()
+
+    def test_the_client_keeps_access_unless_told_otherwise(self, admin, web):
+        assert _close(admin, web).data["client_keeps_access"] is True
+
+    def test_a_running_timer_can_still_be_saved(self, admin, ws, web, item):
+        Timer.objects.create(issue=item, project=web, user=ws.owner, seconds=600)
+        _close(admin, web)
+        saved = admin.post(f"{BASE}/timer/stop/", {"minutes": 10, "date": "2026-12-10"}, format="json")
+        assert saved.status_code == 204, saved.data
+        assert TimeEntry.objects.get().project_id == web.id
+
+    def test_taking_reviews_back_and_reopening(self, admin, web, busy):
+        _close(admin, web, resolve=["reviews"])
+        assert not ReviewRound.objects.exists()
+        reopened = admin.delete(_url(web))
+        assert (reopened.status_code, reopened.data["is_closed"]) == (200, False)
+        assert ReviewRound.objects.get(decision="").id == busy.id
+        web.refresh_from_db()
+        assert web.archived_at is None
+        assert ProjectClosing.objects.get().reopened_at is not None
+
+    def test_a_newer_version_stays_when_reopening(self, admin, web, busy):
+        """The team sent version 2 while the project was closed, so version 1 stays taken back."""
+        _close(admin, web, resolve=["reviews"])
+        newer = send_review(busy.client_item, version=2)
+        assert admin.delete(_url(web)).status_code == 200
+        assert [review.id for review in ReviewRound.objects.all()] == [newer.id]
+
+    @pytest.mark.parametrize("resolve", [["reviews", "nonsense"], ["hours"], ["requests"], "reviews", [{}]])
+    def test_nothing_changes_when_closing_fails(self, admin, web, busy, resolve):
+        response = _close(admin, web, resolve=resolve)
+        assert response.status_code == 400
+        web.refresh_from_db()
+        assert web.archived_at is None
+        assert ReviewRound.objects.filter(decision="").count() == 1 and not ProjectClosing.objects.exists()
+
+    def test_a_second_close_is_refused(self, admin, web):
+        _close(admin, web)
+        again = _close(admin, web, client_keeps_access=False)
+        assert (again.status_code, again.data["error"]) == (409, "Tess Hill already closed this project.")
+        assert ProjectClosing.objects.get().client_keeps_access is True
+
+    def test_opening_an_open_project_is_refused(self, admin, web):
+        response = admin.delete(_url(web))
+        assert (response.status_code, response.data["error"]) == (409, "This project is already open.")
+
+    def test_a_project_archived_the_old_way_can_be_closed(self, admin, web):
+        archived_at = timezone.now()
+        Project.objects.filter(pk=web.id).update(archived_at=archived_at)
+        data = admin.get(_url(web)).data
+        assert (data["is_closed"], data["closed_at"], data["client_keeps_access"]) == (True, archived_at, None)
+        assert _close(admin, web, client_keeps_access=False).data["client_keeps_access"] is False
+        assert admin.delete(_url(web)).status_code == 200
+
+    def test_close_open_close(self, admin, web):
+        for _ in range(2):
+            assert _close(admin, web).status_code == 200
+            assert admin.delete(_url(web)).status_code == 200
+        assert ProjectClosing.objects.count() == 2
+
+
+class TestAccess:
+    @pytest.mark.parametrize(
+        "role, project_role, expected",
+        [(20, None, 200), (15, 20, 200), (15, 15, 403), (15, None, 403), (5, 5, 403), (5, None, 404)],
+    )
+    def test_who_can(self, web, person, role, project_role, expected):
+        client = client_for(person(role=role, projects=[web] if project_role else [], project_role=project_role))
+        assert client.get(_url(web)).status_code == expected
+        assert _close(client, web).status_code == expected
+        assert Project.objects.filter(pk=web.id, archived_at__isnull=False).exists() is (expected == 200)
+
+    def test_a_secret_project_is_not_given_away(self, web, person):
+        Project.objects.filter(pk=web.id).update(network=0)
+        assert client_for(person()).get(_url(web)).status_code == 404
+
+    def test_members_get_a_reason(self, web, person):
+        response = _close(client_for(person(projects=[web])), web)
+        assert response.data["error"] == "Only project admins can close a project."
+
+    def test_clients_and_other_workspaces(self, admin, web, cleo, other_ws):
+        assert client_for(cleo).get(_url(web)).status_code == 403
+        assert admin.get(_url(other_ws.project)).status_code == 404
+        assert _close(admin, other_ws.project).status_code == 404
+        assert admin.post(_url(other_ws.project, "/api/workspaces/southside")).status_code == 403
+        other_ws.project.refresh_from_db()
+        assert other_ws.project.archived_at is None
+
+
+@pytest.mark.django_db(transaction=True)
+class TestAtTheSameMoment:
+    def test_two_people_close(self, admin, ws, web):
+        answers = at_once(
+            lambda: _close(admin, web, client_keeps_access=True),
+            lambda: _close(client_for(ws.owner), web, client_keeps_access=False),
+        )
+        assert sorted(answer.status_code for answer in answers) == [200, 409]
+        winner = next(answer for answer in answers if answer.status_code == 200)
+        assert ProjectClosing.objects.get().client_keeps_access is winner.data["client_keeps_access"]
+
+    def test_two_people_open(self, admin, ws, web):
+        _close(admin, web)
+        answers = at_once(lambda: admin.delete(_url(web)), lambda: client_for(ws.owner).delete(_url(web)))
+        assert sorted(answer.status_code for answer in answers) == [200, 409]

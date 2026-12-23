@@ -7,12 +7,24 @@ from datetime import timedelta
 
 # Django imports
 from django.conf import settings
-from django.db import models
+from django.db import connection, models, transaction
 from django.db.models import Q
 from django.utils import timezone
 
 # Module imports
-from .project import ProjectBaseModel
+from .project import Project, ProjectBaseModel
+
+
+def hold_project(project_id):
+    """Keep a project from being deleted until the transaction ends. Raises when it's gone already.
+
+    A plain foreign key is only checked at the end of the transaction, which is too late to be seen by a
+    delete that counts the hours. Others can hold the same project at the same time.
+    """
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT 1 FROM projects WHERE id = %s AND deleted_at IS NULL FOR KEY SHARE", [str(project_id)])
+        if cursor.fetchone() is None:
+            raise Project.DoesNotExist("This project was deleted.")
 
 
 class TimeEntry(ProjectBaseModel):
@@ -39,6 +51,13 @@ class TimeEntry(ProjectBaseModel):
         verbose_name_plural = "Time Entries"
         db_table = "time_entries"
         ordering = ("-date", "-created_at")
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            return super().save(*args, **kwargs)
+        with transaction.atomic():
+            hold_project(self.project_id)
+            super().save(*args, **kwargs)
 
 
 class Timer(ProjectBaseModel):
