@@ -5,6 +5,7 @@
  */
 
 import { useEffect, useState } from "react";
+import { reverse } from "lodash-es";
 
 /**
  * Keeps the keyboard in place when a row goes away. Give it ids, the best one first. After the next render the first
@@ -28,5 +29,5 @@ export const useFocusNext = () => {
 /** The ids of the rows that are nearest to one: itself, what follows, and what comes before. */
 export const getNearest = (ids: readonly string[], id: string) => {
   const place = Math.max(ids.indexOf(id), 0);
-  return [...ids.slice(place), ...ids.slice(0, place).reverse()];
+  return [...ids.slice(place), ...reverse(ids.slice(0, place))];
 };
