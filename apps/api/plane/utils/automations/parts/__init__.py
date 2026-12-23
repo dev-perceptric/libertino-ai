@@ -4,10 +4,16 @@
 
 """Everything rules can be about. Each module describes its own records in one file."""
 
+# Python imports
+from importlib import import_module
+
+# Django imports
+from django.utils.module_loading import import_string
+
 # Module imports
 from plane.utils.modules import modules_on
-from plane.utils.registry import load
 
+# A module with ``abouts``, ``triggers`` and ``recipes``
 PARTS = [
     "plane.utils.automations.parts.work_items",
     "plane.utils.automations.parts.requests",
@@ -15,44 +21,48 @@ PARTS = [
     "plane.utils.automations.parts.clients",
     "plane.utils.automations.parts.time",
 ]
+# The trigger that isn't about a record: a day and a time
+CLOCK = "clock"
 
 
-def _load():
-    return [import_part(path) for path in PARTS]
+def _load(path):
+    return import_module(path) if path.rpartition(".")[2].islower() else import_string(path)
 
 
-def import_part(path):
-    module, _, name = path.rpartition(".")
-    if name[:1].isupper():
-        return load([path])[0]
-    return __import__(path, fromlist=[name])
+def _parts():
+    return [_load(path) for path in PARTS]
 
 
-def all_abouts():
-    """Every kind of record, also of modules that are off."""
-    return {about.key: about for part in _load() for about in part.abouts}
+class Offer:
+    """What rules can use in one workspace: only the records of modules that are on."""
 
+    def __init__(self, slug):
+        modules = modules_on(slug)
+        self.abouts = {about.key: about for part in _parts() for about in part.abouts if about.module in modules}
+        self.triggers = {
+            trigger.key: trigger for part in _parts() for trigger in part.triggers if trigger.about in self.abouts
+        }
 
-def all_triggers():
-    return {trigger.key: trigger for part in _load() for trigger in part.triggers}
+    def about(self, trigger):
+        """The kind of record a rule with this trigger is about. None for a clock on its own."""
+        if trigger.get("key") == CLOCK:
+            return self.abouts.get((trigger.get("each") or {}).get("about"))
+        known = self.triggers.get(trigger.get("key"))
+        return self.abouts[known.about] if known else None
 
 
 def abouts(slug):
-    """The kinds of records of the modules this workspace uses."""
-    modules = modules_on(slug)
-    return {key: about for key, about in all_abouts().items() if about.module in modules}
+    return Offer(slug).abouts
 
 
 def triggers(slug):
-    offered = abouts(slug)
-    return {key: trigger for key, trigger in all_triggers().items() if trigger.about in offered}
+    return Offer(slug).triggers
 
 
-def listening(record_type, verb, slug=None):
-    """The triggers that wait for this kind of event."""
-    known = triggers(slug) if slug else all_triggers()
-    return [trigger for trigger in known.values() if (record_type, verb) in trigger.listens]
+def listening(record_type, verb):
+    """The triggers that wait for this kind of event, also of modules that are off."""
+    return [trigger for part in _parts() for trigger in part.triggers if (record_type, verb) in trigger.listens]
 
 
 def recipes():
-    return [recipe for part in _load() for recipe in part.recipes]
+    return [recipe for part in _parts() for recipe in part.recipes]

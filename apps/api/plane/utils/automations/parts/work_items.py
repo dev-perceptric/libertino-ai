@@ -37,6 +37,7 @@ from plane.utils.client_portal import person_name
 from plane.utils.time_tracking import work_item_label
 
 COMMENTED = ("work_item.commented",)
+WATCHED = ("name", "state", "person", "priority", "label", "module", "start_date", "due_date")
 
 
 def is_late(ctx):
@@ -186,7 +187,7 @@ work_items = WorkItemAbout()
 abouts = [work_items]
 triggers = [
     Trigger("work_item.created", "work_item", listens=(("work_item", "created"),)),
-    Trigger("work_item.changed", "work_item", listens=(("work_item", "updated"),), takes_field=True),
+    Trigger("work_item.changed", "work_item", listens=(("work_item", "updated"),), watches=WATCHED),
     Trigger("work_item.commented", "work_item", listens=(("work_item", "commented"),)),
     Trigger("work_item.late", "work_item", over=late_by, needs=("days",), from_hour=8),
 ]
