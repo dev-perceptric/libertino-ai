@@ -17,6 +17,7 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
+from plane.bgtasks.bulk_change_task import tell_clients_about_bulk_change
 from plane.db.models import (
     BulkChange,
     ClientCompanyProject,
@@ -38,6 +39,7 @@ from plane.db.models import (
 from plane.tests.northside import (
     BASE,
     add_comment,
+    add_contact,
     add_item,
     add_project,
     admin,
@@ -439,8 +441,7 @@ class TestTellingOthers:
     def test_no_client_email_from_each_item(self, admin, set_values, web, bakery, cleo, items, eager):
         for issue in items:
             share(issue, bakery, is_request=True, requested_by=cleo)
-        with mock.patch("plane.utils.bulk_changes.tell_clients_later", create=True):
-            set_values(admin, items, state_id=str(state_of(web, "completed").id))
+        set_values(admin, items, state_id=str(state_of(web, "completed").id))
         assert mail.outbox == []
 
     def test_people_hear_how_much_they_got(self, admin, ws, set_values, web, items, person):
@@ -819,3 +820,126 @@ class TestUndoInTheBackground:
             run_undo(change["id"])
         # The first 50 were done already
         assert sum(len(call.args[1]) for call in put_back.call_args_list) == 80
+
+
+class TestTellingClients:
+    @pytest.fixture
+    def finish(self, admin, set_values, eager):
+        """Finish work items, and let the time to undo it pass."""
+
+        def send(items, group="completed", seconds=36):
+            change_id = None
+            for project in {item.project for item in items}:
+                mine = [item for item in items if item.project == project]
+                response = set_values(admin, mine, state_id=str(state_of(project, group).id))
+                change_id = response.data["change"]["id"]
+                BulkChange.objects.filter(pk=change_id).update(finished_at=timezone.now() - timedelta(seconds=seconds))
+            return change_id
+
+        return send
+
+    def _requests(self, project, company, asked_by, *names):
+        items = [add_item(project, name) for name in names]
+        for issue in items:
+            share(issue, company, is_request=True, requested_by=asked_by, last_notified="accepted")
+        return items
+
+    def test_one_email_per_client(self, web, ws, bakery, cleo, lumen, finish):
+        ClientCompanyProject.objects.create(company=lumen, project=web)
+        dana = add_contact(lumen, "Dana Lee")
+        names = [f"Bread {number:02}" for number in range(12)]
+        items = [
+            *self._requests(web, bakery, cleo, *names),
+            *self._requests(web, lumen, dana, "Lamp", "Shade", "Bulb"),
+        ]
+        change_id = finish(items)
+        assert mail.outbox == []
+        tell_clients_about_bulk_change(change_id)
+        sent = {message.to[0]: message for message in mail.outbox}
+        assert len(mail.outbox) == 2 and set(sent) == {cleo.email, dana.email}
+        assert sent[cleo.email].subject == "Finished: 12 of your requests"
+        assert "12 of your requests are finished" in sent[cleo.email].body
+        assert "Bread 09 and 2 more." in sent[cleo.email].body and "Bread 10" not in sent[cleo.email].body
+        assert "Lamp" not in sent[cleo.email].body and "Bread" not in sent[dana.email].body
+        assert "Bulb, Lamp and Shade." in sent[dana.email].body
+        assert "/portal/northside/requests/" in sent[dana.email].body
+
+    def test_one_request_reads_like_always(self, web, bakery, cleo, finish):
+        tell_clients_about_bulk_change(finish(self._requests(web, bakery, cleo, "Menu")))
+        assert [message.subject for message in mail.outbox] == ["Finished: Menu"]
+
+    def test_the_same_person_at_two_clients(self, web, bakery, lumen, cleo, finish):
+        add_contact(lumen, user=cleo)
+        ClientCompanyProject.objects.create(company=lumen, project=web)
+        items = [*self._requests(web, bakery, cleo, "Menu"), *self._requests(web, lumen, cleo, "Lamp")]
+        tell_clients_about_bulk_change(finish(items))
+        assert [message.subject for message in mail.outbox] == ["Finished: 2 of your requests"]
+
+    def test_closed_and_mixed(self, web, bakery, cleo, finish):
+        tell_clients_about_bulk_change(finish(self._requests(web, bakery, cleo, "Menu", "Sign"), "cancelled"))
+        assert mail.outbox[0].subject == "Closed: 2 of your requests"
+        assert "The team won't be working on these." in mail.outbox[0].body
+        mail.outbox.clear()
+        finished, closed = self._requests(web, bakery, cleo, "Door", "Bell")
+        change_id = finish([finished, closed])
+        # Someone closed one of them right after
+        Issue.objects.filter(pk=closed.pk).update(state=state_of(web, "cancelled"))
+        tell_clients_about_bulk_change(change_id)
+        assert mail.outbox[0].subject == "News on 2 of your requests"
+        assert "Finished: Door. Closed: Bell." in mail.outbox[0].body
+
+    def test_undone_or_not_yet_final_sends_nothing(self, admin, run, web, bakery, cleo, finish):
+        items = self._requests(web, bakery, cleo, "Menu", "Sign")
+        change_id = finish(items, seconds=10)
+        tell_clients_about_bulk_change(change_id)
+        run(admin, {}, f"{URL}{change_id}/undo/")
+        BulkChange.objects.filter(pk=change_id).update(finished_at=timezone.now() - timedelta(minutes=2))
+        tell_clients_about_bulk_change(change_id)
+        assert mail.outbox == []
+
+    def test_running_twice_sends_once(self, web, bakery, cleo, finish):
+        change_id = finish(self._requests(web, bakery, cleo, "Menu", "Sign"))
+        tell_clients_about_bulk_change(change_id)
+        tell_clients_about_bulk_change(change_id)
+        assert len(mail.outbox) == 1
+        assert set(ClientWorkItem.objects.values_list("last_notified", flat=True)) == {"done"}
+
+    def test_only_what_they_asked_for(self, web, bakery, cleo, finish):
+        items = [add_item(web, "Team work")]
+        share(items[0], bakery)
+        tell_clients_about_bulk_change(finish(items))
+        assert mail.outbox == []
+
+    @pytest.mark.parametrize("why", ["closed", "archived", "unshared"])
+    def test_clients_without_access(self, admin, web, bakery, cleo, finish, why):
+        change_id = finish(self._requests(web, bakery, cleo, "Menu", "Sign"))
+        if why == "closed":
+            admin.post(f"{BASE}/projects/{web.id}/close/", {"client_keeps_access": False}, format="json")
+        elif why == "archived":
+            admin.post(f"{BASE}/clients/{bakery.id}/archive/")
+        else:
+            ClientWorkItem.objects.update(is_shared=False)
+        tell_clients_about_bulk_change(change_id)
+        assert mail.outbox == []
+
+    def test_names_are_safe(self, web, bakery, cleo, finish):
+        tell_clients_about_bulk_change(finish(self._requests(web, bakery, cleo, "<b>Menu</b>\nBcc: x@y.test", "Sign")))
+        html = mail.outbox[0].alternatives[0][0]
+        assert "<b>Menu" not in html and "&lt;b&gt;Menu" in html
+        assert "\n" not in mail.outbox[0].subject and mail.outbox[0].bcc == []
+
+    def test_one_address_that_fails_does_not_stop_the_others(self, web, bakery, lumen, cleo, finish):
+        ClientCompanyProject.objects.create(company=lumen, project=web)
+        dana = add_contact(lumen, "Dana Lee")
+        items = [*self._requests(web, bakery, cleo, "Menu"), *self._requests(web, lumen, dana, "Lamp")]
+        change_id = finish(items)
+        with mock.patch("plane.bgtasks.bulk_change_task._send", side_effect=[OSError("No mail"), None]) as send:
+            tell_clients_about_bulk_change(change_id)
+        assert send.call_count == 2
+
+    def test_it_waits_until_the_undo_time_is_over(self, admin, set_values, web, items):
+        with mock.patch("plane.bgtasks.bulk_change_task.tell_clients_about_bulk_change.apply_async") as later:
+            set_values(admin, items, priority="high")
+            assert not later.called
+            change = set_values(admin, items, state_id=str(state_of(web, "completed").id)).data["change"]
+        later.assert_called_once_with(args=[change["id"]], countdown=35)

@@ -650,6 +650,17 @@ def run_bulk_change(change_id):
         BulkChange.objects.filter(pk=change_id, state=BulkChangeState.RUNNING).update(
             state=BulkChangeState.FAILED, error=STOPPED, finished_at=timezone.now(), updated_at=timezone.now()
         )
+    if any("state_id" in result["fields"] for result in change.results):
+        tell_clients_later(change)
+
+
+def tell_clients_later(change):
+    """Clients hear about it when it can't be undone anymore."""
+    from plane.bgtasks.bulk_change_task import tell_clients_about_bulk_change
+
+    transaction.on_commit(
+        lambda: tell_clients_about_bulk_change.apply_async(args=[str(change.id)], countdown=UNDO_SECONDS + 5)
+    )
 
 
 def run_chunk(change, handler, ids):
