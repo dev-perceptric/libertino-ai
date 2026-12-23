@@ -4,24 +4,37 @@
 
 """Project templates: saving, using, copying, and who may do what."""
 
+import json
 from datetime import date
+from unittest import mock
 
 import pytest
 from django.db import IntegrityError, transaction
 
 from plane.app.views.asset.v2 import can_modify_asset
-from plane.db.models import FileAsset, ProjectTemplate, RepeatedWorkItem, RepeatRule
-from plane.tests.factories import ProjectFactory, UserFactory, WorkspaceFactory, WorkspaceMemberFactory
+from plane.db.models import (
+    FileAsset,
+    Issue,
+    IssueView,
+    ProjectTemplate,
+    RepeatedWorkItem,
+    RepeatRule,
+    State,
+)
+from plane.tests.contract.app.project_template_fixtures import (
+    START,
+    client_for,
+    make_person,
+    make_project,
+    other_ws,
+    riverside,
+    ws,
+)
+from plane.tests.factories import ProjectFactory
+from plane.utils import project_templates
+from plane.utils.project_templates import PARTS, Roles, TemplateError, TemplatePart, collect_content, describe_project
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
-
-
-@pytest.fixture
-def ws(db):
-    owner = UserFactory(first_name="Tess", last_name="Hill")
-    workspace = WorkspaceFactory(name="Northside", slug="northside", owner=owner)
-    WorkspaceMemberFactory(workspace=workspace, member=owner, role=20)
-    return workspace
 
 
 class TestRecords:
@@ -50,3 +63,163 @@ class TestRecords:
         )
         assert asset.is_project_accessible_to(ws.owner) is False
         assert can_modify_asset(ws.owner, asset) is False
+
+
+class NotesPart(TemplatePart):
+    key = "notes"
+
+    def collect(self, project, start):
+        return [{"day": (date(2027, 1, 7) - start).days}]
+
+
+def _by_name(rows):
+    return {row["name"]: row for row in rows}
+
+
+class TestCollecting:
+    @pytest.fixture
+    def collect(self, riverside):
+        def collect(parts=PARTS, roles=None, **kwargs):
+            roles = roles or Roles({riverside.maya.id: "Designer"})
+            return collect_content(riverside.project, parts=parts, start=START, roles=roles, **kwargs)
+
+        return collect
+
+    def test_dates_become_days(self, collect):
+        content = collect()
+        items = _by_name(content["work_items"])
+        assert (items["Homepage"]["start"], items["Homepage"]["due"]) == (0, 10)
+        assert (items["Header"]["start"], items["Header"]["due"]) == (None, 5)
+        modules = _by_name(content["modules"])
+        assert (modules["Build"]["start"], modules["Build"]["due"]) == (0, 16)
+        assert content["settings"]["deadline"] == 30
+        assert content["repeating_work"][0]["first"] == 27 and content["repeating_work"][0]["lasts"] is None
+
+    def test_people_become_roles(self, collect):
+        content = collect()
+        homepage = _by_name(content["work_items"])["Homepage"]
+        assert homepage["roles"] == ["r1"] and content["roles"] == [{"id": "r1", "name": "Designer"}]
+        assert homepage["text"] == "<p>Ask @Designer</p>"
+        design = _by_name(content["modules"])["Design"]
+        assert design["lead"] == "r1" and design["members"] == ["r1"]
+        assert content["lead"] is None
+
+    def test_someone_without_a_role_is_only_a_name_in_a_text(self, collect, ws):
+        content = collect(roles=Roles({ws.owner.id: "Project lead"}))
+        assert content["roles"] == [{"id": "r1", "name": "Project lead"}] and content["lead"] == "r1"
+        homepage = _by_name(content["work_items"])["Homepage"]
+        assert homepage["roles"] == [] and homepage["text"] == "<p>Ask @Maya Cole</p>"
+
+    def test_a_mention_of_someone_elsewhere_gives_no_name(self, collect, riverside, other_ws):
+        text = f'<p>Ask <mention-component entity_name="user_mention" entity_identifier="{other_ws.owner.id}"/></p>'
+        Issue.objects.filter(pk=riverside.homepage.id).update(description_html=text)
+        assert _by_name(collect()["work_items"])["Homepage"]["text"] == "<p>Ask </p>"
+
+    def test_finished_work_starts_again(self, collect):
+        content = collect()
+        items, states = _by_name(content["work_items"]), {row["id"]: row for row in content["states"]}
+        assert states[items["Launch"]["state"]]["name"] == "Todo"
+        assert states[items["Orphan"]["state"]]["name"] == "Todo"
+        assert [row["name"] for row in content["states"] if row["default"]] == ["Todo"]
+        assert "Triage" not in _by_name(content["states"])
+
+    def test_work_hangs_together(self, collect, riverside):
+        content = collect()
+        items, ids = _by_name(content["work_items"]), {row["id"] for row in content["work_items"]}
+        assert items["Header"]["parent"] == items["Homepage"]["id"]
+        assert content["work_items"].index(items["Homepage"]) < content["work_items"].index(items["Header"])
+        # Its parent is archived
+        assert items["Orphan"]["parent"] is None
+        assert content["relations"] == [
+            {"item": items["Launch"]["id"], "other": items["Homepage"]["id"], "type": "blocked_by"}
+        ]
+        assert content["repeating_work"][0]["item"] in ids
+        labels = _by_name(content["labels"])
+        assert items["Homepage"]["labels"] == [labels["Copy"]["id"]]
+        assert labels["Copy"]["parent"] == labels["Web"]["id"]
+        assert items["Homepage"]["links"] == [{"title": "Board", "url": "https://example.com/board"}]
+        assert items["Homepage"]["estimate"] == content["settings"]["estimate"]["points"][0]["id"]
+
+    def test_private_things_stay_behind(self, collect, riverside):
+        content = collect()
+        assert set(_by_name(content["work_items"])) == {"Homepage", "Header", "Launch", "Orphan"}
+        text = json.dumps(content)
+        person = riverside.maya
+        for secret in (
+            "Internal comment", "Hour note", "Lumen", "private", str(person.id), person.email, "Maya",
+            "Archived item", "Request in triage", "brief.pdf", str(riverside.project.id), "guest_view",
+        ):  # fmt: skip
+            assert secret not in text, secret
+
+    def test_views_lose_people(self, collect, riverside):
+        todo, done = (str(State.objects.get(project=riverside.project, name=name).id) for name in ("Todo", "Done"))
+        (view,) = collect()["views"]
+        assert view["name"] == "Open design"
+        assert view["rich_filters"] == {
+            "and": [
+                {"state_id__in": f"{todo},{done}"},
+                {"label_id__in": [str(riverside.labels["copy"].id)]},
+                {"priority__in": "high"},
+            ]
+        }
+
+    def test_only_picked_parts_go_in(self, collect):
+        content = collect(parts=("work_items",))
+        items = _by_name(content["work_items"])
+        assert set(items) == {"Homepage", "Launch", "Orphan"}
+        homepage = items["Homepage"]
+        assert homepage["modules"] == homepage["labels"] == [] and homepage["state"] is homepage["estimate"] is None
+        for part in ("states", "labels", "modules", "relations", "pages", "views", "settings", "repeating_work"):
+            assert not content[part], part
+
+    def test_sub_items_need_work_items(self, collect):
+        with pytest.raises(TemplateError) as error:
+            collect(parts=("states", "sub_items"))
+        assert str(error.value) == ("Sub-items, relations and repeating work need the work items. Add those too.")
+
+    def test_too_many(self, collect):
+        with mock.patch.object(project_templates, "MAX_ITEMS", 3), pytest.raises(TemplateError) as error:
+            collect()
+        assert str(error.value) == (
+            "This project has more than 3 work items. Archive the finished ones or leave work items out."
+        )
+        with mock.patch.object(project_templates, "MAX_ITEMS", 3):
+            assert collect(parts=("states",))["work_items"] == []
+
+    def test_registered_parts_are_asked(self, collect):
+        with mock.patch.object(project_templates, "registered_parts", lambda: [NotesPart()]):
+            assert collect(parts=(*PARTS, "notes"))["parts"] == {"notes": [{"day": 3}]}
+            assert collect()["parts"] == {}
+
+    def test_the_number_of_queries_stays_the_same(self, collect, riverside, django_assert_max_num_queries):
+        for number in range(30):
+            Issue.objects.create(project=riverside.project, name=f"Item {number}", parent=riverside.homepage)
+        with django_assert_max_num_queries(20):
+            collect()
+
+
+class TestDescribing:
+    def test_what_there_is(self, riverside, django_assert_max_num_queries):
+        with django_assert_max_num_queries(20):
+            data = describe_project(riverside.project)
+        assert (data["name"], data["start_date"]) == ("Riverside website", START)
+        assert {part["key"]: part["count"] for part in data["parts"]} == {
+            "states": 5, "labels": 3, "modules": 2, "work_items": 3, "sub_items": 1, "relations": 1,
+            "pages": 1, "views": 1, "settings": 1, "repeating_work": 1,
+        }  # fmt: skip
+        assert [(row["name"], row["role"], row["work_items"]) for row in data["people"]] == [
+            ("Maya Cole", "Designer", 2), ("Tess Hill", "", 0),
+        ]  # fmt: skip
+
+    def test_the_first_day(self, riverside, make_project):
+        project = riverside.project
+        project.start_date = None
+        project.save()
+        Issue.objects.filter(pk=riverside.header.id).update(target_date=date(2027, 1, 2))
+        assert describe_project(project)["start_date"] == date(2027, 1, 2)
+        empty = make_project("Empty", "EMP")
+        assert describe_project(empty)["start_date"] == empty.created_at.date()
+
+    def test_registered_parts_are_counted(self, riverside):
+        with mock.patch.object(project_templates, "registered_parts", lambda: [NotesPart()]):
+            assert {"key": "notes", "count": 1} in describe_project(riverside.project)["parts"]
