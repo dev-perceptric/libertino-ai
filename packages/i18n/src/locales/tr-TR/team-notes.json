@@ -16,8 +16,8 @@
       "title": "{names} bu fırsatı açamıyor",
       "can_add": "Notunuzu okuyabilmeleri için ekleyin. Tutarlar dahil tüm fırsatı görürler.",
       "no_amounts": "Bir yönetici, Üyeler sayfasında tutarlara erişim verebilir: {names}.",
-      "add": "{names} ekle ve kaydet",
-      "save_without": "{names} haberdar edilmeden kaydet"
+      "add": "Ekle ve kaydet",
+      "save_without": "Haber vermeden kaydet"
     },
     "events": {
       "created": "{name}, {title} ekledi",

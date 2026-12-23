@@ -351,6 +351,17 @@ class TestTimeline:
         rows = mia.ok("get", f"deals/{deal['id']}/timeline/")["results"]
         about_deal = [row for row in rows if row["kind"] == "move" or row["record_type"] == "deal"]
         assert [(row["kind"], row.get("to", {}).get("key")) for row in about_deal] == [("move", "won"), ("event", None)]
+        # Its budget is agreed or offered again along with it, and the moves say so already
+        mia.ok("post", f"deals/{deal['id']}/reopen/", {})
+        rows = mia.ok("get", f"deals/{deal['id']}/timeline/")
+        assert [row["kind"] for row in rows["results"]] == ["move", "move", "event"]
+        assert rows["total"] == 3
+
+    def test_a_budget_that_is_finished_is_in_it(self, mia, deal):
+        mia.ok("post", f"deals/{deal['id']}/win/", {"start": None})
+        mia.ok("patch", f"budgets/{deal['budget_id']}/", {"state": "finished"})
+        newest = mia.ok("get", f"deals/{deal['id']}/timeline/")["results"][0]
+        assert newest["changes"] == [{"field": "state", "old": "active", "new": "finished"}]
 
     def test_the_client_shows_only_deals_i_can_open(self, admin, mia, noor, bakery, make_deal):
         hidden = make_deal(admin, bakery, name="Secret pitch")

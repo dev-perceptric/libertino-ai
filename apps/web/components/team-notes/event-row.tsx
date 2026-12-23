@@ -61,6 +61,7 @@ const LINE_FIELD = `${LINE}_`;
 /** The values of these are keys the app has words for. */
 const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   kind: { one_off: "deals.export.one_off", retainer: "deals.export.retainer" },
+  state: { active: "budgets.list.active", finished: "budgets.list.finished" },
   stage: { lead: "contacts.stages.lead", client: "contacts.stages.client", past: "contacts.stages.past" },
 };
 

@@ -263,6 +263,7 @@
       "lead_keeps": "Lăsați gol pentru a păstra responsabilul proiectului.",
       "same_lead": "Lăsați așa cum este",
       "start_question": "Când începe?",
+      "first_day_fixed": "A început pe {date}. Există deja timp înregistrat, așa că prima zi rămâne.",
       "first_month": "Prima lună este scurtă. Cum o facturați?",
       "first_month_days": "Are {days} din {all} zile.",
       "first_month_full": "Integral, {amount}",

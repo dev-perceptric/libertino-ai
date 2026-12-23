@@ -263,6 +263,7 @@
       "lead_keeps": "留空则保留项目当前的负责人。",
       "same_lead": "保持不变",
       "start_question": "什么时候开始？",
+      "first_day_fixed": "已于 {date} 开始。上面已有工时记录，因此首日保持不变。",
       "first_month": "第一个月不足整月，如何收费？",
       "first_month_days": "共 {all} 天中的 {days} 天。",
       "first_month_full": "全额，{amount}",

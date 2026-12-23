@@ -263,6 +263,7 @@
       "lead_keeps": "비워 두면 지금의 프로젝트 리더가 유지됩니다.",
       "same_lead": "그대로 두기",
       "start_question": "언제 시작하나요?",
+      "first_day_fixed": "{date}에 시작했습니다. 이미 기록된 시간이 있어서 첫날은 그대로 유지됩니다.",
       "first_month": "첫 달이 짧습니다. 어떻게 청구할까요?",
       "first_month_days": "{all}일 중 {days}일입니다.",
       "first_month_full": "전액, {amount}",

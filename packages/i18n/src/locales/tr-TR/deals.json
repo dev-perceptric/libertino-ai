@@ -263,6 +263,7 @@
       "lead_keeps": "Proje yöneticisi aynı kalsın istiyorsanız boş bırakın.",
       "same_lead": "Olduğu gibi bırak",
       "start_question": "Ne zaman başlıyor?",
+      "first_day_fixed": "{date} tarihinde başladı. Üzerinde kayıtlı süre olduğu için ilk gün aynı kalır.",
       "first_month": "İlk ay kısa. Nasıl ücretlendirilsin?",
       "first_month_days": "{all} günün {days} günü var.",
       "first_month_full": "Tam, {amount}",

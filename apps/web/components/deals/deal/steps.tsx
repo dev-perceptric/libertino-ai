@@ -40,7 +40,8 @@ export const DealSteps = observer(function DealSteps(props: Props) {
   const { workspaceSlug, deal, canChange, changes } = props;
   // states
   const [editing, setEditing] = useState<string>();
-  const [asksNext, setAsksNext] = useState(false);
+  // Nothing: it wasn't asked yet
+  const [asksNext, setAsksNext] = useState<boolean>();
   const [showsDone, setShowsDone] = useState(false);
   // store hooks
   const { data: userProfile } = useUserProfile();
@@ -196,7 +197,8 @@ export const DealSteps = observer(function DealSteps(props: Props) {
             deal={deal}
             submitLabel={t("deals.steps.add")}
             cancelLabel={asksNext ? t("deals.steps.nothing") : undefined}
-            hasFocus={asksNext}
+            // The form that comes after the question keeps the focus where the other one was
+            hasFocus={asksNext !== undefined}
             onSubmit={async (data) => {
               const isSaved = await changes.run(() => dealService.addStep(workspaceSlug, deal.id, data));
               if (isSaved) setAsksNext(false);

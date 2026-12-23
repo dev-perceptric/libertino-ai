@@ -188,6 +188,10 @@ export type TDealStartChoices = {
   project_id: string | null;
   lead_id: string | null;
   starts_on: string;
+  /** There's time on the retainer already, so its first day and month stay as they are */
+  is_first_day_fixed: boolean;
+  /** What was picked on the budget, if the first month is short */
+  is_first_by_day: boolean;
   client_sees_new_work: boolean;
   has_services: boolean;
   contacts: { id: string; name: string; email: string; is_main: boolean }[];

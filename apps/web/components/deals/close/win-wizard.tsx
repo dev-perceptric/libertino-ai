@@ -96,7 +96,8 @@ const WinSteps = observer(function WinSteps(props: Props) {
   const leadId = answers.leadId === undefined && !project ? choices?.lead_id : answers.leadId;
   // While another day loads, the amounts are still those of the last one
   const firstMonth = choices?.first_month?.starts_on === startsOn ? choices.first_month : null;
-  const contactIds = answers.contactIds ?? [];
+  const isFirstByDay = answers.isFirstByDay ?? choices?.is_first_by_day ?? false;
+  const contactIds = answers.contactIds ?? choices?.contacts.filter(({ is_main }) => is_main).map(({ id }) => id) ?? [];
   const clientName = detail?.client.name ?? "";
   const currency = detail?.currency ?? "USD";
 
@@ -123,7 +124,7 @@ const WinSteps = observer(function WinSteps(props: Props) {
       ? { project_id: project.id }
       : { project_name: projectName.trim(), ...(template ? { template_id: template.id, roles: answers.roles } : {}) }),
     ...(leadId ? { lead_id: leadId } : {}),
-    is_first_by_day: Boolean(firstMonth && answers.isFirstByDay),
+    is_first_by_day: Boolean(firstMonth && isFirstByDay),
     contact_ids: [...contactIds],
   });
 
@@ -275,7 +276,11 @@ const WinSteps = observer(function WinSteps(props: Props) {
       {
         id: "starts_on",
         title: t("deals.win.start_question"),
-        content: (
+        content: choices.is_first_day_fixed ? (
+          <p className="text-body-md-regular text-secondary">
+            {t("deals.win.first_day_fixed", { date: formatDay(startsOn) })}
+          </p>
+        ) : (
           <div className="flex flex-col gap-6">
             <StartDateField value={startsOn} onChange={(day) => change({ startsOn: day })} />
             {firstMonth && (
@@ -285,7 +290,7 @@ const WinSteps = observer(function WinSteps(props: Props) {
                 name="first_month"
                 label={t("deals.win.first_month")}
                 description={t("deals.win.first_month_days", { days: firstMonth.days, all: firstMonth.of_days })}
-                value={answers.isFirstByDay ? "by_day" : "full"}
+                value={isFirstByDay ? "by_day" : "full"}
                 onValueChange={(value) => change({ isFirstByDay: value === "by_day" })}
               >
                 <RadioGroupFieldOption

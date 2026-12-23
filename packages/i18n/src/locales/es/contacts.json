@@ -24,6 +24,7 @@
       "no_email_sent": "Esta persona no recibe ningún correo sobre esto.",
       "email_invalid": "Escriba una dirección de correo, como nombre@empresa.com.",
       "signs_in": "Inicia sesión con esta dirección.",
+      "own_name": "Es el nombre de su cuenta, así que solo esa persona puede cambiarlo.",
       "note_hint": "Solo su equipo ve esto."
     },
     "portal": {

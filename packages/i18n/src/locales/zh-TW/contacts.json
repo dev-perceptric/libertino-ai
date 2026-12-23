@@ -24,6 +24,7 @@
       "no_email_sent": "此人不會收到相關電子郵件。",
       "email_invalid": "請輸入電子郵件地址，例如 name@company.com。",
       "signs_in": "此人使用該地址登入。",
+      "own_name": "這是此人帳戶中的姓名，只有本人可以變更。",
       "note_hint": "只有您的團隊能看到。"
     },
     "portal": {

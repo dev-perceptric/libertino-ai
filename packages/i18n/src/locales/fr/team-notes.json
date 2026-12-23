@@ -16,8 +16,8 @@
       "title": "Pas d’accès à cette affaire : {names}",
       "can_add": "Ajoutez ces personnes pour qu’elles puissent lire votre note. Elles verront toute l’affaire, montants compris.",
       "no_amounts": "Un administrateur peut donner accès aux montants sur la page Membres : {names}.",
-      "add": "Ajouter {names} et enregistrer",
-      "save_without": "Enregistrer sans prévenir {names}"
+      "add": "Ajouter et enregistrer",
+      "save_without": "Enregistrer sans prévenir"
     },
     "events": {
       "created": "{name} a ajouté {title}",

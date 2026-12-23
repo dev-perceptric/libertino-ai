@@ -263,6 +263,7 @@
       "lead_keeps": "Pozostaw puste, aby zachować prowadzącego projekt.",
       "same_lead": "Pozostaw bez zmian",
       "start_question": "Kiedy się zaczyna?",
+      "first_day_fixed": "Praca zaczęła się {date}. Jest już na niej zapisany czas, więc pierwszy dzień zostaje.",
       "first_month": "Pierwszy miesiąc jest krótki. Jak go rozliczyć?",
       "first_month_days": "Ma {days} z {all} dni.",
       "first_month_full": "W całości, {amount}",

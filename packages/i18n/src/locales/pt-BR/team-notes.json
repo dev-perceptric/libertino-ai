@@ -16,8 +16,8 @@
       "title": "Sem acesso a esta negociação: {names}",
       "can_add": "Adicione estas pessoas para que possam ler sua nota. Elas verão a negociação inteira, inclusive os valores.",
       "no_amounts": "Um administrador pode dar acesso aos valores na página Membros: {names}.",
-      "add": "Adicionar {names} e salvar",
-      "save_without": "Salvar sem avisar {names}"
+      "add": "Adicionar e salvar",
+      "save_without": "Salvar sem avisar"
     },
     "events": {
       "created": "{name} adicionou {title}",

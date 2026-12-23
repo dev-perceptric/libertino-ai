@@ -7,11 +7,12 @@
 import Link from "next/link";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
+import { useTranslation } from "@plane/i18n";
 import type { TDeal, TDealStage } from "@plane/types";
 import { cn, getFileURL } from "@plane/utils";
 // local imports
-import { NextStepText } from "./deal-facts";
-import { useValueTexts } from "./helper";
+import { LateText, NextStepText } from "./deal-facts";
+import { useShortDay, useValueTexts } from "./helper";
 import { MoveMenu } from "./move-menu";
 
 type Props = {
@@ -29,6 +30,8 @@ export function DealCard(props: Props) {
   const { workspaceSlug, deal, stages, onMove } = props;
   // hooks
   const valueTexts = useValueTexts();
+  const formatDay = useShortDay();
+  const { t } = useTranslation();
   // derived values
   const value = valueTexts.short(deal);
 
@@ -59,6 +62,12 @@ export function DealCard(props: Props) {
         )}
       </div>
       {value && <p className="text-body-xs-medium text-secondary tabular-nums">{value}</p>}
+      {deal.is_late && deal.expected_close && (
+        <p className="flex flex-wrap gap-x-1.5 text-body-xs-regular text-tertiary">
+          {t("deals.closes")}
+          <LateText isLate>{formatDay(deal.expected_close)}</LateText>
+        </p>
+      )}
       <div className="flex items-end justify-between gap-2 text-body-xs-regular text-secondary">
         <NextStepText step={deal.next_step} />
         {deal.owner && (

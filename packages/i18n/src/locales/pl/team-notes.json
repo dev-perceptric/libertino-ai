@@ -16,8 +16,8 @@
       "title": "Brak dostępu do tej szansy: {names}",
       "can_add": "Dodaj te osoby, aby mogły przeczytać notatkę. Zobaczą całą szansę sprzedaży, także kwoty.",
       "no_amounts": "Administrator może dać dostęp do kwot na stronie Członkowie: {names}.",
-      "add": "Dodaj {names} i zapisz",
-      "save_without": "Zapisz bez powiadamiania: {names}"
+      "add": "Dodaj i zapisz",
+      "save_without": "Zapisz bez powiadamiania"
     },
     "events": {
       "created": "{name} dodaje {title}",

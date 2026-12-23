@@ -16,8 +16,8 @@
       "title": "{names} はこの商談を開けません",
       "can_add": "メモを読めるように、商談に追加してください。金額を含む商談全体が見えるようになります。",
       "no_amounts": "管理者は、メンバーのページで {names} に金額へのアクセスを許可できます。",
-      "add": "{names} を追加して保存",
-      "save_without": "{names} に知らせずに保存"
+      "add": "追加して保存",
+      "save_without": "知らせずに保存"
     },
     "events": {
       "created": "{name} が {title} を追加しました",

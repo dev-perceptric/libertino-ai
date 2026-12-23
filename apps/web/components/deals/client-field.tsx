@@ -47,12 +47,11 @@ type Props = {
   value: TPickedClient;
   onChange: (value: TPickedClient) => void;
   error?: string;
-  hasFocus?: boolean;
 };
 
 /** Search for a client, or type the name of a new one. Enter takes what's highlighted. */
 export function ClientField(props: Props) {
-  const { clients, value, onChange, error, hasFocus } = props;
+  const { clients, value, onChange, error } = props;
   // refs
   const inputRef = useRef<HTMLInputElement>(null);
   // hooks
@@ -66,9 +65,6 @@ export function ClientField(props: Props) {
     ...(wanted && !isTaken ? [{ id: NEW_ID, name: value.typed.trim(), isNew: true }] : []),
   ];
 
-  useEffect(() => {
-    if (hasFocus) inputRef.current?.focus();
-  }, [hasFocus]);
   useEffect(() => {
     if (error) inputRef.current?.focus();
   }, [error]);

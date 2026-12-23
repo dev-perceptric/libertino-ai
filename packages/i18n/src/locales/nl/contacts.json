@@ -24,6 +24,7 @@
       "no_email_sent": "Zij krijgen hier geen e-mail over.",
       "email_invalid": "Typ een e-mailadres, zoals naam@bedrijf.nl.",
       "signs_in": "Met dit adres loggen ze in.",
+      "own_name": "Dit is de naam van hun account, dus alleen zij kunnen die wijzigen.",
       "note_hint": "Alleen je team ziet dit."
     },
     "portal": {

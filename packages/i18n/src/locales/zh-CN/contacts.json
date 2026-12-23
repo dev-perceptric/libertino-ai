@@ -24,6 +24,7 @@
       "no_email_sent": "此人不会收到相关邮件。",
       "email_invalid": "请输入邮箱地址，例如 name@company.com。",
       "signs_in": "此人使用该地址登录。",
+      "own_name": "这是此人账户中的姓名，只有本人可以更改。",
       "note_hint": "只有您的团队能看到。"
     },
     "portal": {

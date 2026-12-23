@@ -16,8 +16,8 @@
       "title": "Fără acces la această oportunitate: {names}",
       "can_add": "Adăugați aceste persoane ca să vă poată citi nota. Vor vedea întreaga oportunitate, inclusiv sumele.",
       "no_amounts": "Un administrator poate da acces la sume în pagina Membri: {names}.",
-      "add": "Adăugați {names} și salvați",
-      "save_without": "Salvați fără a anunța: {names}"
+      "add": "Adăugați și salvați",
+      "save_without": "Salvați fără a anunța"
     },
     "events": {
       "created": "{name} a adăugat {title}",

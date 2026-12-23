@@ -16,8 +16,8 @@
       "title": "Senza accesso a questa trattativa: {names}",
       "can_add": "Aggiunga queste persone così possono leggere la Sua nota. Vedranno tutta la trattativa, importi compresi.",
       "no_amounts": "Un amministratore può dare accesso agli importi nella pagina Membri: {names}.",
-      "add": "Aggiungi {names} e salva",
-      "save_without": "Salva senza avvisare {names}"
+      "add": "Aggiungi e salva",
+      "save_without": "Salva senza avvisare"
     },
     "events": {
       "created": "{name} ha aggiunto {title}",

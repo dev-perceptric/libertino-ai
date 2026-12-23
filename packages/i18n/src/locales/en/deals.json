@@ -263,6 +263,7 @@
       "lead_keeps": "Leave it empty to keep the project's lead.",
       "same_lead": "Keep it as it is",
       "start_question": "When does it start?",
+      "first_day_fixed": "It started on {date}. There's already time on it, so the first day stays.",
       "first_month": "The first month is short. How should it be charged?",
       "first_month_days": "It has {days} of {all} days.",
       "first_month_full": "In full, {amount}",

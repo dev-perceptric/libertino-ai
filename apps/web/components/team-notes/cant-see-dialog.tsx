@@ -71,24 +71,27 @@ export function CantSeeDialog(props: Props) {
           </DialogBody>
         </DialogMain>
         <DialogActions>
-          <Button
-            variant="secondary"
-            size="md"
-            stretch="auto"
-            label={t("team_notes.cant_see.save_without", { names: getNames(last) })}
-            disabled={isSaving}
-            onClick={() => onAnswer([])}
-          />
-          {addable.length > 0 && (
+          {/* On a phone the two don't fit next to each other in every language */}
+          <div className="flex min-w-0 flex-wrap justify-end gap-3">
             <Button
-              variant="primary"
+              variant="secondary"
               size="md"
               stretch="auto"
-              label={t("team_notes.cant_see.add", { names: getNames(addable) })}
-              loading={isSaving}
-              onClick={() => onAnswer(addable.map(({ id }) => id))}
+              label={t("team_notes.cant_see.save_without")}
+              disabled={isSaving}
+              onClick={() => onAnswer([])}
             />
-          )}
+            {addable.length > 0 && (
+              <Button
+                variant="primary"
+                size="md"
+                stretch="auto"
+                label={t("team_notes.cant_see.add")}
+                loading={isSaving}
+                onClick={() => onAnswer(addable.map(({ id }) => id))}
+              />
+            )}
+          </div>
         </DialogActions>
       </DialogContent>
     </Dialog>

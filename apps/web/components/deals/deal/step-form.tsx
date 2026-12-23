@@ -118,15 +118,17 @@ export const StepForm = observer(function StepForm(props: Props) {
               onValueChange={setPersonId}
             />
           )}
-          <DateSelect
-            variant="select-md"
-            value={dueOn ? parseDay(dueOn) : null}
-            onChange={(date) => setDueOn(date ? (toPayloadDate(date) ?? null) : null)}
-            placeholder={t("deals.steps.by_when")}
-            icon={<CalendarOutline />}
-            clearable
-            weekStartsOn={userProfile?.start_of_the_week}
-          />
+          <div className="w-40 shrink-0 max-sm:w-full">
+            <DateSelect
+              variant="select-md"
+              value={dueOn ? parseDay(dueOn) : null}
+              onChange={(date) => setDueOn(date ? (toPayloadDate(date) ?? null) : null)}
+              placeholder={t("deals.steps.by_when")}
+              icon={<CalendarOutline />}
+              clearable
+              weekStartsOn={userProfile?.start_of_the_week}
+            />
+          </div>
           <Button type="submit" variant="primary" size="md" stretch="auto" label={submitLabel} loading={isSaving} />
           {onCancel && cancelLabel && (
             <Button variant="ghost" size="md" stretch="auto" label={cancelLabel} onClick={onCancel} />

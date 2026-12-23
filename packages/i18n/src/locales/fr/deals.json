@@ -263,6 +263,7 @@
       "lead_keeps": "Laissez ce champ vide pour garder le responsable du projet.",
       "same_lead": "Ne rien changer",
       "start_question": "Quand commence-t-il ?",
+      "first_day_fixed": "Le travail a commencé le {date}. Du temps y est déjà saisi, le premier jour reste donc le même.",
       "first_month": "Le premier mois est incomplet. Comment le facturer ?",
       "first_month_days": "Il compte {days} jours sur {all}.",
       "first_month_full": "En entier, {amount}",

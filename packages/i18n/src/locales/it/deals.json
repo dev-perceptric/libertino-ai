@@ -263,6 +263,7 @@
       "lead_keeps": "Lasci vuoto per mantenere il responsabile del progetto.",
       "same_lead": "Lascia com'è",
       "start_question": "Quando inizia?",
+      "first_day_fixed": "È iniziato il {date}. C'è già del tempo registrato, quindi il primo giorno resta.",
       "first_month": "Il primo mese è corto. Come va addebitato?",
       "first_month_days": "Ha {days} giorni su {all}.",
       "first_month_full": "Per intero, {amount}",

@@ -263,6 +263,7 @@
       "lead_keeps": "Nechajte prázdne, ak má vedúci projektu zostať.",
       "same_lead": "Nechať bez zmeny",
       "start_question": "Kedy začína?",
+      "first_day_fixed": "Začalo sa to {date}. Už je na tom vykázaný čas, takže prvý deň zostáva.",
       "first_month": "Prvý mesiac je krátky. Ako ho účtovať?",
       "first_month_days": "Má {days} z {all} dní.",
       "first_month_full": "Celý, {amount}",

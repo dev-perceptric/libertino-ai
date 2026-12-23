@@ -16,8 +16,8 @@
       "title": "Bez prístupu k tomuto prípadu: {names}",
       "can_add": "Pridajte ich, aby si mohli poznámku prečítať. Uvidia celý obchodný prípad vrátane súm.",
       "no_amounts": "Prístup k sumám môže dať správca na stránke Členovia: {names}.",
-      "add": "Pridať {names} a uložiť",
-      "save_without": "Uložiť bez upozornenia: {names}"
+      "add": "Pridať a uložiť",
+      "save_without": "Uložiť bez upozornenia"
     },
     "events": {
       "created": "{name} pridáva {title}",

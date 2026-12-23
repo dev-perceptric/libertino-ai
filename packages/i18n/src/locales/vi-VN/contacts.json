@@ -24,6 +24,7 @@
       "no_email_sent": "Người này không nhận email về việc này.",
       "email_invalid": "Nhập một địa chỉ email, ví dụ ten@congty.com.",
       "signs_in": "Người này đăng nhập bằng địa chỉ này.",
+      "own_name": "Đây là tên trong tài khoản của người này nên chỉ họ mới đổi được.",
       "note_hint": "Chỉ nhóm của bạn thấy điều này."
     },
     "portal": {

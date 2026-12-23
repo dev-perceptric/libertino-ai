@@ -24,6 +24,7 @@
       "no_email_sent": "They don't get an email about this.",
       "email_invalid": "Type an email address, such as name@company.com.",
       "signs_in": "They sign in with this address.",
+      "own_name": "It's the name on their account, so only they can change it.",
       "note_hint": "Only your team sees this."
     },
     "portal": {
