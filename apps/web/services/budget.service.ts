@@ -93,11 +93,7 @@ export class BudgetService extends APIService {
   }
 
   /** What's still open. Nothing changes. */
-  finishCheck(
-    workspaceSlug: string,
-    budgetId: string,
-    params: TBudgetReader & { on?: string }
-  ): Promise<TFinishCheck> {
+  finishCheck(workspaceSlug: string, budgetId: string, params: TBudgetReader & { on?: string }): Promise<TFinishCheck> {
     return this.read(this.get(`/api/workspaces/${workspaceSlug}/budgets/${budgetId}/finish/`, { params }));
   }
 
@@ -140,9 +136,7 @@ export class BudgetService extends APIService {
     data: TMoveEntriesPayload,
     params: TBudgetReader
   ): Promise<{ budget: TBudgetDetail }> {
-    return this.read(
-      this.post(`/api/workspaces/${workspaceSlug}/budgets/${budgetId}/move-entries/`, data, { params })
-    );
+    return this.read(this.post(`/api/workspaces/${workspaceSlug}/budgets/${budgetId}/move-entries/`, data, { params }));
   }
 
   /** Opens the next month of a retainer now, to plan it. */

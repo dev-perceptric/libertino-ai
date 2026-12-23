@@ -200,13 +200,7 @@ function CostDialogBody(props: Props & { onClose: () => void }) {
         </DialogBody>
       </DialogMain>
       <DialogActions>
-        <Button
-          variant="secondary"
-          size="md"
-          stretch="auto"
-          label={t("dashboards.done")}
-          onClick={onClose}
-        />
+        <Button variant="secondary" size="md" stretch="auto" label={t("dashboards.done")} onClick={onClose} />
       </DialogActions>
       <ConfirmDialog
         isOpen={isAsking}

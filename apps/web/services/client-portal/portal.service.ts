@@ -123,6 +123,11 @@ export class PortalService extends APIService {
       });
   }
 
+  /** Opens the file itself */
+  receiptPath(slug: string, budgetId: string, expenseId: string): string {
+    return `/api/portal/${slug}/budgets/${budgetId}/receipts/${expenseId}/`;
+  }
+
   /** What the hours went to, the newest first. */
   async budgetTime(
     slug: string,

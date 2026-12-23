@@ -106,6 +106,9 @@ export class WorkspaceIssues extends BaseIssuesStore implements IWorkspaceIssues
       const response = await this.workspaceService.getViewIssues(workspaceSlug, params, {
         signal: this.controller.signal,
       });
+      this.hours.readWith(() =>
+        this.workspaceService.getViewIssues(workspaceSlug, { ...params, ...this.getLoadedPage() })
+      );
 
       // after fetching issues, call the base method to process the response further
       this.onfetchIssues(response, options, workspaceSlug, undefined, undefined, !isExistingPaginationOptions);

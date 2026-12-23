@@ -34,6 +34,7 @@ import { CycleService } from "@/services/cycle.service";
 import { IssueArchiveService, IssueService } from "@/services/issue";
 import { ModuleService } from "@/services/module.service";
 //
+import { IssueHours } from "../hours.store";
 import type { IIssueRootStore } from "../root.store";
 import {
   getDifference,
@@ -53,6 +54,7 @@ export enum EIssueGroupedAction {
   REORDER = "REORDER",
 }
 export interface IBaseIssuesStore {
+  hours: IssueHours;
   // observable
   loader: Record<string, TLoader>;
 
@@ -140,7 +142,7 @@ export const ISSUE_FILTER_DEFAULT_DATA: Record<TIssueDisplayFilterOptions, keyof
 };
 
 // This constant maps the order by keys to the respective issue property that the key relies on
-const ISSUE_ORDERBY_KEY: Record<TIssueOrderByOptions, keyof TIssue> = {
+const ISSUE_ORDERBY_KEY: Record<TIssueOrderByOptions, keyof TIssue | undefined> = {
   created_at: "created_at",
   "-created_at": "created_at",
   updated_at: "updated_at",
@@ -170,7 +172,17 @@ const ISSUE_ORDERBY_KEY: Record<TIssueOrderByOptions, keyof TIssue> = {
   "-attachment_count": "attachment_count",
   sub_issues_count: "sub_issues_count",
   "-sub_issues_count": "sub_issues_count",
+  // These aren't on the work item itself
+  planned_minutes: undefined,
+  "-planned_minutes": undefined,
+  worked_minutes: undefined,
+  "-worked_minutes": undefined,
+  budget_line: undefined,
+  "-budget_line": undefined,
 };
+
+/** The most work items the server sends at once */
+const MAX_PAGE = 1000;
 
 export abstract class BaseIssuesStore implements IBaseIssuesStore {
   loader: Record<string, TLoader> = {};
@@ -182,6 +194,9 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
   paginationOptions: IssuePaginationOptions | undefined = undefined;
 
   isArchived: boolean;
+
+  /** Planned and worked hours of what's in this list */
+  hours = new IssueHours();
 
   // services
   issueService;
@@ -301,6 +316,15 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     if (!displayFilters || displayFilters.group_by === displayFilters.sub_group_by) return;
 
     return displayFilters?.layout === "kanban" ? displayFilters?.sub_group_by : undefined;
+  }
+
+  /** One page with as many work items as are loaded now, to ask for their hours again. */
+  getLoadedPage() {
+    const lengths = Object.values(this.groupedIssueIds ?? {})
+      .flatMap((group) => (Array.isArray(group) ? [group] : Object.values(group)))
+      .map((ids) => ids.length);
+    const count = `${Math.min(MAX_PAGE, Math.max(1, ...lengths))}`;
+    return { per_page: count, cursor: `${count}:0:0` };
   }
 
   getIssueIds = (groupId?: string, subGroupId?: string) => {
@@ -472,6 +496,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     // Update all the GroupIds to this Store's groupedIssueIds and update Individual group issue counts
     runInAction(() => {
       this.clear(shouldClearPaginationOptions);
+      this.hours.add(issuesResponse.hours);
       this.updateGroupedIssueIds(groupedIssues, groupedIssueCount);
       this.loader[getGroupKey()] = undefined;
     });
@@ -502,6 +527,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
 
     // Update all the GroupIds to this Store's groupedIssueIds and update Individual group issue counts
     runInAction(() => {
+      this.hours.add(issuesResponse.hours);
       this.updateGroupedIssueIds(groupedIssues, groupedIssueCount, groupId, subGroupId);
       this.loader[getGroupKey(groupId, subGroupId)] = undefined;
     });
@@ -1122,6 +1148,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
       this.groupedIssueIds = undefined;
       this.issuePaginationData = {};
       this.groupedIssueCount = {};
+      this.hours.clear();
       if (shouldClearPaginationOptions) {
         this.paginationOptions = undefined;
       }
@@ -1213,6 +1240,8 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
       // update the respective counts from the accumulation object
       this.updateIssueCount(accumulatedUpdatesForCount);
     });
+    // The groups add up to something else now
+    if (issueUpdates.length > 0) this.hours.loadSoon();
   }
 
   /**
@@ -1823,6 +1852,24 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         return getIssueIds(orderBy(array, "sub_issues_count"));
       case "-sub_issues_count":
         return getIssueIds(orderBy(array, "sub_issues_count", ["desc"]));
+
+      // Not on the work item itself. Without any it goes last
+      case "planned_minutes":
+      case "worked_minutes":
+      case "budget_line":
+      case "-planned_minutes":
+      case "-worked_minutes":
+      case "-budget_line":
+        return getIssueIds(
+          orderBy(
+            array,
+            [
+              (issue) => this.hours.sortValue(issue.id, key) === undefined,
+              (issue) => this.hours.sortValue(issue.id, key),
+            ],
+            ["asc", key.startsWith("-") ? "desc" : "asc"]
+          )
+        );
 
       // Array
       case "labels__name":

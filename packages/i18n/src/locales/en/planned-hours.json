@@ -7,11 +7,9 @@
     "split": "{own} here, {rest} in sub-items",
     "over_sold": "Work items plan {hours} more than was sold",
     "add": "Add",
-    "hint": "Such as 8, 7.5 or 7h 30m",
     "invalid": "Type hours, such as 8, 7.5 or 7h 30m.",
     "too_many": "Type up to 10,000 hours.",
     "label": "{worked} worked of {planned} planned",
-    "change": "Change planned hours: {hours}",
     "order": {
       "planned": "Planned hours",
       "worked": "Worked hours",

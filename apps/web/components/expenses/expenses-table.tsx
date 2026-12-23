@@ -125,9 +125,7 @@ export function ExpensesTable(props: Props) {
     payer === "client" && budget && billed !== undefined ? formatMoney(billed, budget.currency) : undefined;
 
   const columns: DataTableColumn<TExpense>[] = [
-    ...(selection
-      ? [{ key: "select", content: "", thRender: renderSelectAll, tdRender: renderCheckbox }]
-      : []),
+    ...(selection ? [{ key: "select", content: "", thRender: renderSelectAll, tdRender: renderCheckbox }] : []),
     {
       key: "date",
       content: t("expenses.fields.date"),

@@ -77,7 +77,7 @@
       "receipts": "Receipts",
       "open": "Open",
       "open_receipt": "Open the receipt of {name}",
-      "planned": "Planned: {hours}"
+      "planned": "Planned hours"
     }
   }
 }

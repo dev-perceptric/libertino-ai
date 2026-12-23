@@ -110,6 +110,9 @@ export class ArchivedIssues extends BaseIssuesStore implements IArchivedIssues {
       const response = await this.issueArchiveService.getArchivedIssues(workspaceSlug, projectId, params, {
         signal: this.controller.signal,
       });
+      this.hours.readWith(() =>
+        this.issueArchiveService.getArchivedIssues(workspaceSlug, projectId, { ...params, ...this.getLoadedPage() })
+      );
 
       // after fetching issues, call the base method to process the response further
       this.onfetchIssues(response, options, workspaceSlug, projectId, undefined, !isExistingPaginationOptions);

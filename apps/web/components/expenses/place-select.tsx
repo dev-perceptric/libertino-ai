@@ -60,7 +60,7 @@ export const PlaceSelect = observer(function PlaceSelect(props: Props) {
       ...budgets.map(({ id, name, client_name }) => ({ value: `${BUDGET}${id}`, label: name, hint: client_name })),
       ...companies.map(({ id, name }) => ({ value: `${CLIENT}${id}`, label: name, hint: t("expenses.where.client") })),
     ];
-    const own: (TOption | false | undefined)[] = [
+    const own: (TOption | null | undefined)[] = [
       current?.budget && { value: `${BUDGET}${current.budget.id}`, label: current.budget.name, hint: "" },
       current?.client && {
         value: `${CLIENT}${current.client.id}`,

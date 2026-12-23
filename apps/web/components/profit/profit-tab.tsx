@@ -99,7 +99,10 @@ export const ProfitTab = observer(function ProfitTab(props: Props) {
     numberColumn<TRow>("earned", t("profit.earned"), (row) => renderNumber(row, money(row.earned))),
     numberColumn<TRow>("cost", t("profit.cost"), (row) => renderNumber(row, money(row.cost))),
     numberColumn<TRow>("profit", t("profit.profit"), (row) =>
-      renderNumber(row, <span className={cn(Number(row.profit) < 0 && "text-danger-primary")}>{money(row.profit)}</span>)
+      renderNumber(
+        row,
+        <span className={cn(Number(row.profit) < 0 && "text-danger-primary")}>{money(row.profit)}</span>
+      )
     ),
     numberColumn<TRow>("margin", t("profit.margin"), (row) => renderNumber(row, formatMargin(row.margin))),
     numberColumn<TRow>("hour", t("profit.hour"), (row) => renderNumber(row, renderHour(row))),
@@ -145,7 +148,10 @@ export const ProfitTab = observer(function ProfitTab(props: Props) {
         <>
           <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             {facts.map(({ label, value, note, isBad }) => (
-              <div key={label} className="flex min-w-0 flex-col gap-1 rounded-lg border border-subtle px-4 py-3.5 sm:px-5">
+              <div
+                key={label}
+                className="flex min-w-0 flex-col gap-1 rounded-lg border border-subtle px-4 py-3.5 sm:px-5"
+              >
                 <dt className="text-body-xs-regular text-tertiary">{label}</dt>
                 <dd
                   className={cn(
@@ -185,10 +191,7 @@ export const ProfitTab = observer(function ProfitTab(props: Props) {
                   </span>
                   {row.hour_brought_in && (
                     <span
-                      className={cn(
-                        "text-caption-md-regular",
-                        isLess(row) ? "text-warning-primary" : "text-tertiary"
-                      )}
+                      className={cn("text-caption-md-regular", isLess(row) ? "text-warning-primary" : "text-tertiary")}
                     >
                       {t("profit.hour")}: {money(row.hour_brought_in)}
                       {row.hour_agreed && ` · ${t("profit.agreed")}: ${money(row.hour_agreed)}`}

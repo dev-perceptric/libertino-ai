@@ -7,7 +7,9 @@
 import useSWR from "swr";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import type { EIssuesStoreType } from "@plane/types";
 // hooks
+import { useIssues } from "@/hooks/store/use-issues";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useIsModuleOn } from "@/hooks/use-modules";
 // services
@@ -32,4 +34,19 @@ export const useWorkItemHours = (workspaceSlug: string, projectId: string, issue
     plannedHoursService.hours(workspaceSlug, projectId, issueId)
   );
   return { ...hours, canView };
+};
+
+/** Keeps the hours in a list up to date with time that's saved or planned elsewhere. */
+export const useListHours = (storeType: EIssuesStoreType): void => {
+  const {
+    issues: { hours },
+  } = useIssues(storeType);
+  useSWR(
+    hours.isLoaded ? `TIME_TRACKING_LIST_HOURS_${storeType}` : null,
+    async () => {
+      await hours.loadAgain();
+      return null;
+    },
+    { revalidateOnMount: false, revalidateOnFocus: false, revalidateOnReconnect: false }
+  );
 };

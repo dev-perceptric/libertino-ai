@@ -115,7 +115,8 @@ export class ArchivedIssuesFilter extends IssueFilterHelperStore implements IArc
     const filteredRouteParams: Partial<Record<TIssueParams, string | boolean>> = this.computedFilteredParams(
       userFilters?.richFilters,
       userFilters?.displayFilters,
-      filteredParams
+      filteredParams,
+      userFilters?.displayProperties
     );
 
     return filteredRouteParams;
@@ -260,6 +261,13 @@ export class ArchivedIssuesFilter extends IssueFilterHelperStore implements IArc
               );
             });
           });
+
+          if (this.getShouldLoadHours(updatedDisplayProperties))
+            void this.rootIssueStore.archivedIssues.fetchIssuesWithExistingPagination(
+              workspaceSlug,
+              projectId,
+              "mutation"
+            );
 
           this.handleIssuesLocalFilters.set(EIssuesStoreType.ARCHIVED, type, workspaceSlug, projectId, undefined, {
             display_properties: _filters.displayProperties,

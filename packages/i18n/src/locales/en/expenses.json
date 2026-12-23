@@ -91,7 +91,8 @@
     },
     "lines": {
       "none": "Not on a line",
-      "no_cost_lines": "This budget has no line for costs yet, so this counts next to its lines."
+      "no_cost_lines": "This budget has no line for costs yet, so this counts next to its lines.",
+      "put": "Put on a line"
     },
     "place": {
       "action": "Put on a budget",

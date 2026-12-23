@@ -20,6 +20,7 @@ import { useUserPermissions } from "@/hooks/store/user";
 // hooks
 import { useGroupIssuesDragNDrop } from "@/hooks/use-group-dragndrop";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
+import { useListHours } from "@/hooks/use-planned-hours";
 import { useIssuesActions } from "@/hooks/use-issues-actions";
 // components
 import { IssueLayoutHOC } from "../issue-layout-HOC";
@@ -58,6 +59,7 @@ export const BaseListRoot = observer(function BaseListRoot(props: IBaseListRoot)
   } = props;
   // router
   const storeType = useIssueStoreType() as ListStoreType;
+  useListHours(storeType);
   //stores
   const { issuesFilter, issues } = useIssues(storeType);
   const {

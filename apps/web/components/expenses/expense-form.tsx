@@ -142,7 +142,8 @@ export const ExpenseForm = observer(function ExpenseForm(props: Props) {
   );
   // A billed expense can only go on a line for costs
   const lineId = lines.some(({ id }) => id === values.service_id) ? values.service_id : undefined;
-  const shownLine = lineId ?? (values.service_id === undefined && isBilled && lines.length === 1 ? lines[0].id : NO_LINE);
+  const shownLine =
+    lineId ?? (values.service_id === undefined && isBilled && lines.length === 1 ? lines[0].id : NO_LINE);
   const net = isOtherCurrency
     ? Number(read(values.net_amount))
     : Number(read(values.amount)) - Number(read(values.tax || "0"));
@@ -182,8 +183,7 @@ export const ExpenseForm = observer(function ExpenseForm(props: Props) {
       ...(!values.text.trim() && { text: t("expenses.errors.text") }),
       ...(!(amount > 0) && { amount: t("expenses.errors.amount") }),
       ...(values.tax && read(values.tax) === undefined && { tax: t("expenses.errors.tax") }),
-      ...(isOtherCurrency &&
-        !(Number(read(values.net_amount)) > 0) && { net_amount: t("expenses.errors.amount") }),
+      ...(isOtherCurrency && !(Number(read(values.net_amount)) > 0) && { net_amount: t("expenses.errors.amount") }),
       ...(seesBilling && !(markup <= MAX_MARKUP) && { markup: t("expenses.errors.markup") }),
     };
   };
@@ -292,12 +292,7 @@ export const ExpenseForm = observer(function ExpenseForm(props: Props) {
   );
 
   return (
-    <form
-      ref={formRef}
-      onSubmit={(e) => void handleSubmit(e)}
-      noValidate
-      className="flex min-h-0 flex-1 flex-col"
-    >
+    <form ref={formRef} onSubmit={(e) => void handleSubmit(e)} noValidate className="flex min-h-0 flex-1 flex-col">
       <DialogMain>
         <DialogHeader>
           <DialogHeading>
@@ -394,7 +389,8 @@ export const ExpenseForm = observer(function ExpenseForm(props: Props) {
               value={values.payer}
               onChange={(payer) => change({ payer })}
             />
-            {values.budget_id && isOtherCurrency &&
+            {values.budget_id &&
+              isOtherCurrency &&
               renderNumber("net_amount", t("expenses.fields.net", { currency: budgetCurrency ?? "" }))}
             {values.budget_id && lines.length > 0 && (
               <SelectField

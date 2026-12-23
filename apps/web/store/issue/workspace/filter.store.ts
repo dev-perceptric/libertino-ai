@@ -106,7 +106,8 @@ export class WorkspaceIssuesFilter extends IssueFilterHelperStore implements IWo
     const filteredRouteParams: Partial<Record<TIssueParams, string | boolean>> = this.computedFilteredParams(
       userFilters?.richFilters,
       userFilters?.displayFilters,
-      filteredParams
+      filteredParams,
+      userFilters?.displayProperties
     );
 
     return filteredRouteParams;
@@ -283,6 +284,13 @@ export class WorkspaceIssuesFilter extends IssueFilterHelperStore implements IWo
                 display_properties: _filters.displayProperties,
               });
           });
+
+          if (this.getShouldLoadHours(updatedDisplayProperties))
+            void this.rootIssueStore.workspaceIssues.fetchIssuesWithExistingPagination(
+              workspaceSlug,
+              viewId,
+              "mutation"
+            );
           break;
         }
 
