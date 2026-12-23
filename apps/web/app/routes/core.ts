@@ -296,6 +296,10 @@ export const coreRoutes: RouteConfigEntry[] = [
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/client-portal/page.tsx"
           ),
           route(
+            ":workspaceSlug/settings/documents",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/documents/page.tsx"
+          ),
+          route(
             ":workspaceSlug/settings/webhooks",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/webhooks/page.tsx"
           ),

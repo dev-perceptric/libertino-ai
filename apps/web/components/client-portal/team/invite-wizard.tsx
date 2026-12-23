@@ -6,7 +6,7 @@
 import { useState } from "react";
 // plane imports
 import type { TWizardStep } from "@plane/blocks/wizard";
-import { useWizardRun, Wizard, WizardInput } from "@plane/blocks/wizard";
+import { useWizardRun, Wizard, WizardChoices, WizardInput } from "@plane/blocks/wizard";
 import { useTranslation } from "@plane/i18n";
 import type { TClientCompany } from "@plane/types";
 // services
@@ -15,6 +15,8 @@ import { ClientsService } from "@/services/client-portal";
 import { getErrorMessage, looksLikeEmail } from "./helper";
 
 const clientsService = new ClientsService();
+
+type TInviteChoice = "invite" | "save";
 
 type Props = {
   workspaceSlug: string;
@@ -29,14 +31,16 @@ function InviteSteps(props: Props & { onRestart: () => void }) {
   // states
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [choice, setChoice] = useState<TInviteChoice>("invite");
   // plane hooks
   const { t } = useTranslation();
+  // derived values
+  const isInviting = choice === "invite";
 
   const steps: TWizardStep[] = [
     {
       id: "email",
-      title: t("client_portal.people.email_question"),
-      description: t("client_portal.people.invite_description"),
+      title: t("documents.people.email_question"),
       shortcut: "enter",
       validate: () => (looksLikeEmail(email) ? undefined : t("client_portal.people.email_required")),
       content: (
@@ -50,11 +54,39 @@ function InviteSteps(props: Props & { onRestart: () => void }) {
       shortcut: "enter",
       content: <WizardInput name="name" maxLength={255} value={name} onChange={setName} />,
     },
+    {
+      id: "invite",
+      title: t("documents.people.invite_question"),
+      content: (
+        <WizardChoices
+          options={[
+            {
+              value: "invite",
+              label: t("documents.people.invite_now"),
+              description: t("documents.people.invite_now_description"),
+            },
+            {
+              value: "save",
+              label: t("documents.people.save_only"),
+              description: t("documents.people.save_only_description"),
+            },
+          ]}
+          value={choice}
+          onChange={(value) => setChoice(value as TInviteChoice)}
+        />
+      ),
+    },
   ];
 
   const handleSubmit = async () => {
     try {
-      onSaved(await clientsService.invite(workspaceSlug, client.id, { name: name.trim(), email: email.trim() }));
+      onSaved(
+        await clientsService.addContact(workspaceSlug, client.id, {
+          name: name.trim(),
+          email: email.trim(),
+          invite: isInviting,
+        })
+      );
       return undefined;
     } catch (error) {
       return {
@@ -67,23 +99,25 @@ function InviteSteps(props: Props & { onRestart: () => void }) {
   return (
     <Wizard
       isOpen={isOpen}
-      title={t("client_portal.people.invite_title", { company: client.name })}
+      title={t("documents.people.add_title", { company: client.name })}
       steps={steps}
-      submitLabel={t("client_portal.people.send_invitation")}
+      submitLabel={isInviting ? t("client_portal.people.send_invitation") : t("documents.people.save")}
       onSubmit={handleSubmit}
       onClose={onClose}
       onClosed={onRestart}
       hasChanges={Boolean(name.trim() || email.trim())}
       done={{
-        title: t("client_portal.people.invited_toast"),
-        description: t("client_portal.people.invited_toast_message", { email: email.trim() }),
+        title: isInviting ? t("client_portal.people.invited_toast") : t("documents.people.saved"),
+        description: isInviting
+          ? t("client_portal.people.invited_toast_message", { email: email.trim() })
+          : t("documents.people.saved_description", { email: email.trim() }),
         primaryAction: { label: t("wizard.done"), onClick: onClose },
       }}
     />
   );
 }
 
-/** Asks for one more person at a client, step by step. */
+/** Asks for one more person at a client, step by step. They can be saved without an invitation. */
 export function InviteWizard(props: Props) {
   const { run, restart } = useWizardRun();
 

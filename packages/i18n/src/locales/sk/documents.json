@@ -1,0 +1,60 @@
+{
+  "documents": {
+    "people": {
+      "description": "Všetci, ktorí sa pripoja, vidia rovnaké požiadavky a súbory tejto firmy. Kto môže schvaľovať, odpovedá aj na vaše žiadosti o kontrolu.",
+      "add": "Pridať osobu",
+      "add_title": "Pridať osobu z firmy {company}",
+      "email_question": "Aká je jej e-mailová adresa?",
+      "invite_question": "Pozvať ju hneď?",
+      "invite_now": "Pozvať hneď",
+      "invite_now_description": "Dostane e-mail s odkazom na portál. Prihlasuje sa kódom, takže si nemusí pamätať heslo.",
+      "save_only": "Iba uložiť",
+      "save_only_description": "Nič sa neodošle. Pozvať ju môžete neskôr.",
+      "save": "Uložiť osobu",
+      "saved": "Osoba uložená",
+      "saved_description": "Na adresu {email} neprišiel žiadny e-mail. Pozvánku môžete kedykoľvek odoslať zo zoznamu.",
+      "not_invited": "Bez pozvánky",
+      "not_invited_count": "{count, plural, one {# osoba} few {# osoby} many {# osoby} other {# osôb}} bez pozvánky",
+      "invite": "Pozvať do portálu",
+      "can_approve": "Môže schvaľovať",
+      "handles_invoices": "Vybavuje faktúry",
+      "not_changed": "Zmena sa neuložila",
+      "nobody_approves": "Vo firme {company} nemôže nikto schvaľovať prácu, takže kontroly zostávajú otvorené",
+      "nobody_approves_admin": "Zapnite niekomu „Môže schvaľovať“.",
+      "nobody_approves_member": "Požiadajte správcu, aby niekomu zapol „Môže schvaľovať“.",
+      "remove_saved_description": "Zmizne z tohto zoznamu. K portálu nikdy nemala prístup, takže sa nič ďalšie nezmení."
+    },
+    "review": {
+      "ready": "Pripravené na kontrolu",
+      "in_review": "Prebieha kontrola",
+      "others_answer": "{count, plural, one {Odpovedať môže {names}.} few {Odpovedať môžu {names}.} many {Odpovedať môžu {names}.} other {Odpovedať môžu {names}.}} Nižšie môžete nechať komentár.",
+      "nobody_answers": "Vo firme {company} zatiaľ nemôže nikto schvaľovať prácu. Požiadajte tím, aby vám to zapol.",
+      "no_approver": "Nikto, kto môže vo firme {company} schvaľovať prácu, sa zatiaľ nepripojil k portálu, takže na túto verziu nemôže nikto odpovedať. Správcovia to môžu zmeniť na stránke klienta."
+    },
+    "settings": {
+      "title": "Dokumenty",
+      "description": "Ako vyzerajú dokumenty, ktoré posielate klientom.",
+      "logo": "Logo",
+      "logo_description": "Toto je logo vášho pracovného priestoru.",
+      "logo_change": "Zmeniť vo všeobecných nastaveniach",
+      "logo_missing": "Bez loga je na dokumentoch váš názov.",
+      "logo_add": "Pridať logo vo všeobecných nastaveniach",
+      "color": "Farba zvýraznenia",
+      "color_description": "Použije sa na čiary a horný riadok tabuliek.",
+      "color_portal": "Rovnaká ako v klientskom portáli",
+      "font": "Písmo",
+      "page_size": "Veľkosť strany",
+      "page_size_letter": "Letter",
+      "footer": "Päta",
+      "footer_description": "Zobrazí sa dole na každej strane, napríklad vaša adresa alebo IČO.",
+      "sent_stay": "Dokumenty, ktoré ste už odoslali, zostanú bez zmeny.",
+      "saved": "Uložené. Nové dokumenty budú vyzerať takto.",
+      "not_saved": "Nepodarilo sa to uložiť",
+      "preview": "Náhľad",
+      "preview_open": "Otvoriť náhľad",
+      "preview_loading": "Vytvára sa náhľad",
+      "preview_updating": "Aktualizuje sa…",
+      "preview_failed": "Náhľad sa nepodarilo vytvoriť"
+    }
+  }
+}

@@ -8,14 +8,16 @@ import { useState } from "react";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Badge } from "@makeplane/propel/components/badge";
+import { Banner } from "@makeplane/propel/components/banner";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@makeplane/propel/components/menu";
+import { Switch } from "@makeplane/propel/components/switch";
 import { DeleteOutline, LinkOutline, MailOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
 import { ConfirmDialog } from "@plane/blocks/dialog";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
-import type { TClientCompany, TClientContact } from "@plane/types";
+import type { TClientCompany, TClientContact, TClientContactSwitch } from "@plane/types";
 import { copyUrlToClipboard, getFileURL, renderFormattedDate } from "@plane/utils";
 // components
 import type { DataTableColumn } from "@/components/common/data-table";
@@ -26,6 +28,34 @@ import { ClientsService } from "@/services/client-portal";
 import { showErrorToast } from "./helper";
 
 const clientsService = new ClientsService();
+
+const SWITCHES: TClientContactSwitch[] = ["can_approve", "handles_invoices"];
+
+type TSwitchChange = { contactId: string; field: TClientContactSwitch; value: boolean };
+
+function ContactStatus(props: { contact: TClientContact }) {
+  const { contact } = props;
+  // plane hooks
+  const { t } = useTranslation();
+
+  if (contact.joined_at)
+    return (
+      <Badge
+        variant="success"
+        size="sm"
+        label={t("client_portal.people.joined", { date: renderFormattedDate(contact.joined_at) ?? "" })}
+      />
+    );
+  if (contact.invited_at)
+    return (
+      <Badge
+        variant="neutral"
+        size="sm"
+        label={t("client_portal.people.invited", { date: renderFormattedDate(contact.invited_at) ?? "" })}
+      />
+    );
+  return <Badge variant="neutral" size="sm" label={t("documents.people.not_invited")} />;
+}
 
 type Props = {
   workspaceSlug: string;
@@ -39,12 +69,31 @@ export function ClientPeople(props: Props) {
   // states
   const [toRemove, setToRemove] = useState<TClientContact | undefined>();
   const [isRemoving, setIsRemoving] = useState(false);
+  // What's being saved shows right away, and goes back if saving fails
+  const [saving, setSaving] = useState<TSwitchChange[]>([]);
   // plane hooks
   const { t } = useTranslation();
 
-  const handleResend = async (contact: TClientContact) => {
+  // derived values
+  const canSomeoneApprove = client.contacts.some((contact) => contact.invited_at && contact.can_approve);
+  const isPortalInUse = client.contacts.some((contact) => contact.invited_at);
+
+  const handleSwitch = async (change: TSwitchChange) => {
+    setSaving((current) => [...current, change]);
     try {
-      onChange(await clientsService.resendInvitation(workspaceSlug, client.id, contact.id));
+      onChange(
+        await clientsService.updateContact(workspaceSlug, client.id, change.contactId, { [change.field]: change.value })
+      );
+    } catch (error) {
+      showErrorToast(t("documents.people.not_changed"), error, t("client_portal.common.try_again"));
+    } finally {
+      setSaving((current) => current.filter((row) => row !== change));
+    }
+  };
+
+  const handleInvite = async (contact: TClientContact) => {
+    try {
+      onChange(await clientsService.inviteContact(workspaceSlug, client.id, contact.id));
       setToast({
         type: "success",
         title: t("client_portal.people.invited_toast"),
@@ -103,21 +152,28 @@ export function ClientPeople(props: Props) {
     {
       key: "status",
       content: t("client_portal.item.status"),
-      tdRender: (contact) =>
-        contact.joined_at ? (
-          <Badge
-            variant="success"
-            size="sm"
-            label={t("client_portal.people.joined", { date: renderFormattedDate(contact.joined_at) ?? "" })}
-          />
-        ) : (
-          <Badge
-            variant="neutral"
-            size="sm"
-            label={t("client_portal.people.invited", { date: renderFormattedDate(contact.invited_at) ?? "" })}
-          />
-        ),
+      tdRender: (contact) => <ContactStatus contact={contact} />,
     },
+    ...SWITCHES.map((field) => ({
+      key: field,
+      content: t(`documents.people.${field}`),
+      tdRender: (contact: TClientContact) => {
+        const change = saving.find((row) => row.contactId === contact.id && row.field === field);
+        const isOn = change?.value ?? contact[field];
+        if (!isAdmin)
+          return <span className="text-body-xs-regular text-secondary">{isOn ? t("common.yes") : t("common.no")}</span>;
+        return (
+          <Switch
+            size="sm"
+            aria-label={`${t(`documents.people.${field}`)}: ${contact.name || contact.email}`}
+            checked={isOn}
+            // Not `disabled`, which would take the keyboard away from it
+            readOnly={Boolean(change)}
+            onCheckedChange={(value) => void handleSwitch({ contactId: contact.id, field, value })}
+          />
+        );
+      },
+    })),
     ...(isAdmin
       ? [
           {
@@ -138,12 +194,22 @@ export function ClientPeople(props: Props) {
                     }
                   />
                   <MenuContent side="bottom" align="end">
+                    {!contact.invited_at && !contact.joined_at && (
+                      <>
+                        <MenuItem
+                          icon={<Icon icon={MailOutline} />}
+                          label={t("documents.people.invite")}
+                          onClick={() => void handleInvite(contact)}
+                        />
+                        <MenuSeparator />
+                      </>
+                    )}
                     {contact.token && (
                       <>
                         <MenuItem
                           icon={<Icon icon={MailOutline} />}
                           label={t("client_portal.people.resend")}
-                          onClick={() => void handleResend(contact)}
+                          onClick={() => void handleInvite(contact)}
                         />
                         <MenuItem
                           icon={<Icon icon={LinkOutline} />}
@@ -176,13 +242,27 @@ export function ClientPeople(props: Props) {
         handleSubmit={handleRemove}
         isSubmitting={isRemoving}
         title={t("client_portal.people.remove_title", { name: toRemove?.name || toRemove?.email || "" })}
-        content={t("client_portal.people.remove_description")}
+        content={
+          toRemove && !toRemove.invited_at
+            ? t("documents.people.remove_saved_description")
+            : t("client_portal.people.remove_description")
+        }
         primaryButtonText={{
           loading: t("client_portal.common.removing"),
           default: t("client_portal.people.remove"),
         }}
       />
       <DataTable<TClientContact> columns={columns} data={client.contacts} keyExtractor={(contact) => contact.id} />
+      {isPortalInUse && !canSomeoneApprove && (
+        <Banner
+          placement="inline"
+          variant="warning"
+          title={t("documents.people.nobody_approves", { company: client.name })}
+          description={
+            isAdmin ? t("documents.people.nobody_approves_admin") : t("documents.people.nobody_approves_member")
+          }
+        />
+      )}
     </>
   );
 }

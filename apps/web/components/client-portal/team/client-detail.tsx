@@ -27,6 +27,7 @@ import { ConfirmDialog } from "@plane/blocks/dialog";
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { Header } from "@plane/blocks/layout";
 import { useTranslation } from "@plane/i18n";
+import type { TClientCompany } from "@plane/types";
 import { getFileURL } from "@plane/utils";
 // components
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
@@ -118,6 +119,10 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
     void mutateKey(`CLIENT_ITEMS_${clientId}`);
   };
 
+  // Shows the answer right away, then loads the list again: two changes at once can answer in any order
+  const handleClientChange = (updated: TClientCompany) =>
+    void mutate((current) => current?.map((row) => (row.id === updated.id ? updated : row)));
+
   const handleSaved = () => {
     refresh();
     closeModal();
@@ -152,7 +157,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
             client={client}
             isOpen={openModal === "invite"}
             onClose={closeModal}
-            onSaved={refresh}
+            onSaved={handleClientChange}
           />
           <ConfirmDialog
             isOpen={openModal === "delete"}
@@ -272,13 +277,13 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                 <TabsPanel value="people">
                   <div className="flex flex-col gap-4 pt-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p className="text-body-xs-regular text-tertiary">{t("client_portal.people.description")}</p>
+                      <p className="text-body-xs-regular text-tertiary">{t("documents.people.description")}</p>
                       {isAdmin && (
                         <Button
                           variant="primary"
                           size="md"
                           stretch="auto"
-                          label={t("client_portal.people.invite")}
+                          label={t("documents.people.add")}
                           onClick={() => setOpenModal("invite")}
                         />
                       )}
@@ -288,7 +293,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                         workspaceSlug={workspaceSlug}
                         client={client}
                         isAdmin={isAdmin}
-                        onChange={() => void mutate()}
+                        onChange={handleClientChange}
                       />
                     ) : (
                       <EmptyStateCompact

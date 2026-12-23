@@ -1,0 +1,60 @@
+{
+  "documents": {
+    "people": {
+      "description": "Todos que entram veem as mesmas solicitações e os mesmos arquivos desta empresa. Quem pode aprovar também responde às suas revisões.",
+      "add": "Adicionar pessoa",
+      "add_title": "Adicionar alguém de {company}",
+      "email_question": "Qual é o e-mail dessa pessoa?",
+      "invite_question": "Convidar agora?",
+      "invite_now": "Convidar agora",
+      "invite_now_description": "A pessoa recebe um e-mail com um link para o portal. Ela entra com um código, sem precisar lembrar de uma senha.",
+      "save_only": "Só salvar",
+      "save_only_description": "Nada é enviado. Você pode convidar depois.",
+      "save": "Salvar pessoa",
+      "saved": "Pessoa salva",
+      "saved_description": "{email} não recebeu nenhum e-mail. Faça o convite pela lista quando quiser.",
+      "not_invited": "Sem convite",
+      "not_invited_count": "{count, plural, one {# pessoa} many {# de pessoas} other {# pessoas}} sem convite",
+      "invite": "Convidar para o portal",
+      "can_approve": "Pode aprovar",
+      "handles_invoices": "Cuida das faturas",
+      "not_changed": "Nada foi alterado",
+      "nobody_approves": "Ninguém de {company} pode aprovar o trabalho, então as revisões ficam em aberto",
+      "nobody_approves_admin": "Ative \"Pode aprovar\" para alguém.",
+      "nobody_approves_member": "Peça a um administrador para ativar \"Pode aprovar\" para alguém.",
+      "remove_saved_description": "A pessoa sai desta lista. Ela nunca teve acesso ao portal, então nada mais muda."
+    },
+    "review": {
+      "ready": "Pronta para revisão",
+      "in_review": "Em revisão",
+      "others_answer": "{count, plural, one {{names} pode responder.} many {{names} podem responder.} other {{names} podem responder.}} Você pode deixar um comentário abaixo.",
+      "nobody_answers": "Ninguém de {company} pode aprovar o trabalho ainda. Peça à equipe para ativar isso para você.",
+      "no_approver": "Ninguém que possa aprovar o trabalho em {company} entrou no portal ainda, então ninguém pode responder a esta versão. Administradores podem mudar isso na página do cliente."
+    },
+    "settings": {
+      "title": "Documentos",
+      "description": "A aparência dos documentos que você envia aos clientes.",
+      "logo": "Logo",
+      "logo_description": "Este é o logo do seu espaço de trabalho.",
+      "logo_change": "Alterar nas configurações gerais",
+      "logo_missing": "Sem um logo, os documentos mostram o seu nome.",
+      "logo_add": "Adicionar um logo nas configurações gerais",
+      "color": "Cor de destaque",
+      "color_description": "Usada nas linhas e na primeira linha das tabelas.",
+      "color_portal": "A mesma do seu portal do cliente",
+      "font": "Fonte",
+      "page_size": "Tamanho da página",
+      "page_size_letter": "Carta",
+      "footer": "Rodapé",
+      "footer_description": "Aparece no fim de cada página, por exemplo o seu endereço ou CNPJ.",
+      "sent_stay": "Os documentos que você já enviou continuam como estavam.",
+      "saved": "Salvo. Os novos documentos terão esta aparência.",
+      "not_saved": "Não foi possível salvar",
+      "preview": "Prévia",
+      "preview_open": "Abrir a prévia",
+      "preview_loading": "Criando a prévia",
+      "preview_updating": "Atualizando…",
+      "preview_failed": "Não foi possível criar a prévia"
+    }
+  }
+}

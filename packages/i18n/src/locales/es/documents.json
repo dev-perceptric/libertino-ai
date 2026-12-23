@@ -1,0 +1,60 @@
+{
+  "documents": {
+    "people": {
+      "description": "Quienes se unen ven las mismas solicitudes y archivos de esta empresa. Quienes pueden aprobar también responden a sus revisiones.",
+      "add": "Añadir persona",
+      "add_title": "Añadir a alguien de {company}",
+      "email_question": "¿Cuál es su correo electrónico?",
+      "invite_question": "¿Quiere invitar a esta persona ahora?",
+      "invite_now": "Invitar ahora",
+      "invite_now_description": "Recibirá un correo con un enlace al portal. Entrará con un código, así que no tendrá que recordar una contraseña.",
+      "save_only": "Solo guardar",
+      "save_only_description": "No se envía nada. Puede enviar la invitación más tarde.",
+      "save": "Guardar persona",
+      "saved": "Persona guardada",
+      "saved_description": "No se envió ningún correo a {email}. Puede enviar la invitación desde la lista cuando quiera.",
+      "not_invited": "Sin invitación",
+      "not_invited_count": "{count, plural, one {# persona} many {# de personas} other {# personas}} sin invitación",
+      "invite": "Invitar al portal",
+      "can_approve": "Puede aprobar",
+      "handles_invoices": "Gestiona facturas",
+      "not_changed": "No se cambió nada",
+      "nobody_approves": "Nadie de {company} puede aprobar el trabajo, así que las revisiones quedan abiertas",
+      "nobody_approves_admin": "Active «Puede aprobar» para alguien.",
+      "nobody_approves_member": "Pida a un administrador que active «Puede aprobar» para alguien.",
+      "remove_saved_description": "Desaparece de esta lista. Nunca tuvo acceso al portal, así que no cambia nada más."
+    },
+    "review": {
+      "ready": "Lista para revisión",
+      "in_review": "En revisión",
+      "others_answer": "{count, plural, one {{names} puede responder.} many {{names} pueden responder.} other {{names} pueden responder.}} Puede dejar un comentario abajo.",
+      "nobody_answers": "Nadie de {company} puede aprobar el trabajo todavía. Pida al equipo que lo active para usted.",
+      "no_approver": "Nadie que pueda aprobar el trabajo en {company} se ha unido al portal todavía, así que nadie puede responder a esta versión. Los administradores pueden cambiarlo en la página del cliente."
+    },
+    "settings": {
+      "title": "Documentos",
+      "description": "El aspecto de los documentos que envía a sus clientes.",
+      "logo": "Logo",
+      "logo_description": "Es el logo de su espacio de trabajo.",
+      "logo_change": "Cambiarlo en la configuración general",
+      "logo_missing": "Sin logo, los documentos muestran su nombre.",
+      "logo_add": "Añadir un logo en la configuración general",
+      "color": "Color de acento",
+      "color_description": "Se usa en las líneas y en la primera fila de las tablas.",
+      "color_portal": "El mismo que en su portal de clientes",
+      "font": "Fuente",
+      "page_size": "Tamaño de página",
+      "page_size_letter": "Carta",
+      "footer": "Pie de página",
+      "footer_description": "Aparece al final de cada página, por ejemplo su dirección o el número de su empresa.",
+      "sent_stay": "Los documentos que ya envió se quedan como estaban.",
+      "saved": "Guardado. Los documentos nuevos tendrán este aspecto.",
+      "not_saved": "No pudimos guardarlo",
+      "preview": "Vista previa",
+      "preview_open": "Abrir la vista previa",
+      "preview_loading": "Creando la vista previa",
+      "preview_updating": "Actualizando…",
+      "preview_failed": "No pudimos crear la vista previa"
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "documents": {
+    "people": {
+      "description": "加入的每個人都能看到這間公司的相同請求和檔案。可以核准的人也會回覆您的審閱。",
+      "add": "新增聯絡人",
+      "add_title": "新增 {company} 的聯絡人",
+      "email_question": "對方的電子郵件地址是什麼？",
+      "invite_question": "現在邀請嗎？",
+      "invite_now": "現在邀請",
+      "invite_now_description": "對方會收到一封附有入口網站連結的電子郵件。使用驗證碼登入，不必記住密碼。",
+      "save_only": "僅儲存",
+      "save_only_description": "不會傳送任何內容。您可以稍後再邀請。",
+      "save": "儲存聯絡人",
+      "saved": "聯絡人已儲存",
+      "saved_description": "尚未傳送電子郵件給 {email}。準備好後，可從清單中邀請。",
+      "not_invited": "未邀請",
+      "not_invited_count": "{count, plural, one {# 人} other {# 人}}未邀請",
+      "invite": "邀請加入入口網站",
+      "can_approve": "可以核准",
+      "handles_invoices": "負責發票",
+      "not_changed": "無法變更",
+      "nobody_approves": "{company} 沒有人可以核准工作，因此審閱會一直保持開啟",
+      "nobody_approves_admin": "請為某人開啟「可以核准」。",
+      "nobody_approves_member": "請管理員為某人開啟「可以核准」。",
+      "remove_saved_description": "對方會從這份清單中移除。對方從未擁有入口網站的存取權，因此不會有其他變化。"
+    },
+    "review": {
+      "ready": "可供審閱",
+      "in_review": "審閱中",
+      "others_answer": "{count, plural, one {{names} 可以回覆。} other {{names} 可以回覆。}}您可以在下方留言。",
+      "nobody_answers": "{company} 還沒有人可以核准工作。請團隊為您開啟這項權限。",
+      "no_approver": "{company} 中可以核准工作的人尚未加入入口網站，因此還沒有人能回覆這個版本。管理員可以在客戶頁面上變更。"
+    },
+    "settings": {
+      "title": "文件",
+      "description": "您傳送給客戶的文件外觀。",
+      "logo": "標誌",
+      "logo_description": "這是您工作區的標誌。",
+      "logo_change": "在一般設定中變更",
+      "logo_missing": "沒有標誌時，文件會顯示您的名稱。",
+      "logo_add": "在一般設定中新增標誌",
+      "color": "強調色",
+      "color_description": "用於線條和表格的首列。",
+      "color_portal": "與您的客戶入口網站相同",
+      "font": "字型",
+      "page_size": "頁面大小",
+      "page_size_letter": "Letter",
+      "footer": "頁尾",
+      "footer_description": "顯示在每頁底部，例如您的地址或公司統一編號。",
+      "sent_stay": "已傳送的文件會維持原樣。",
+      "saved": "已儲存。新文件將使用這個外觀。",
+      "not_saved": "無法儲存",
+      "preview": "預覽",
+      "preview_open": "開啟預覽",
+      "preview_loading": "正在產生預覽",
+      "preview_updating": "正在更新…",
+      "preview_failed": "無法產生預覽"
+    }
+  }
+}

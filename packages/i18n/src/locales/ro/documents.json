@@ -1,0 +1,60 @@
+{
+  "documents": {
+    "people": {
+      "description": "Toți cei care se alătură văd aceleași cereri și fișiere ale acestei companii. Cine poate aproba răspunde și la verificările trimise de dvs.",
+      "add": "Adăugați o persoană",
+      "add_title": "Adăugați o persoană de la {company}",
+      "email_question": "Care este adresa de e-mail?",
+      "invite_question": "Trimiteți invitația acum?",
+      "invite_now": "Invită acum",
+      "invite_now_description": "Primește un e-mail cu un link către portal. Se conectează cu un cod, deci nu trebuie să țină minte o parolă.",
+      "save_only": "Doar salvează",
+      "save_only_description": "Nu se trimite nimic. Puteți trimite invitația mai târziu.",
+      "save": "Salvează persoana",
+      "saved": "Persoană salvată",
+      "saved_description": "{email} nu a primit niciun e-mail. Puteți trimite invitația din listă oricând doriți.",
+      "not_invited": "Fără invitație",
+      "not_invited_count": "{count, plural, one {# persoană} few {# persoane} other {# de persoane}} fără invitație",
+      "invite": "Invită în portal",
+      "can_approve": "Poate aproba",
+      "handles_invoices": "Se ocupă de facturi",
+      "not_changed": "Modificarea nu a fost salvată",
+      "nobody_approves": "Nimeni de la {company} nu poate aproba lucrările, așa că verificările rămân deschise",
+      "nobody_approves_admin": "Activați „Poate aproba” pentru cineva.",
+      "nobody_approves_member": "Cereți unui administrator să activeze „Poate aproba” pentru cineva.",
+      "remove_saved_description": "Persoana dispare din această listă. Nu a avut niciodată acces la portal, deci nu se schimbă nimic altceva."
+    },
+    "review": {
+      "ready": "Gata de verificare",
+      "in_review": "În verificare",
+      "others_answer": "{count, plural, one {{names} poate răspunde.} few {{names} pot răspunde.} other {{names} pot răspunde.}} Puteți lăsa un comentariu mai jos.",
+      "nobody_answers": "Nimeni de la {company} nu poate aproba încă lucrările. Cereți echipei să activeze această opțiune pentru dvs.",
+      "no_approver": "Nimeni care poate aproba lucrările la {company} nu s-a alăturat încă portalului, deci nimeni nu poate răspunde la această versiune. Administratorii pot schimba acest lucru pe pagina clientului."
+    },
+    "settings": {
+      "title": "Documente",
+      "description": "Cum arată documentele pe care le trimiteți clienților.",
+      "logo": "Logo",
+      "logo_description": "Acesta este logoul spațiului dvs. de lucru.",
+      "logo_change": "Schimbați-l în setările generale",
+      "logo_missing": "Fără logo, documentele afișează numele dvs.",
+      "logo_add": "Adăugați un logo în setările generale",
+      "color": "Culoare de accent",
+      "color_description": "Folosită pentru linii și pentru primul rând al tabelelor.",
+      "color_portal": "La fel ca portalul pentru clienți",
+      "font": "Font",
+      "page_size": "Format pagină",
+      "page_size_letter": "Letter",
+      "footer": "Subsol",
+      "footer_description": "Apare în partea de jos a fiecărei pagini, de exemplu adresa sau CUI-ul dvs.",
+      "sent_stay": "Documentele trimise deja rămân așa cum erau.",
+      "saved": "Salvat. Documentele noi vor arăta așa.",
+      "not_saved": "Nu am putut salva",
+      "preview": "Previzualizare",
+      "preview_open": "Deschide previzualizarea",
+      "preview_loading": "Se creează previzualizarea",
+      "preview_updating": "Se actualizează…",
+      "preview_failed": "Nu am putut crea previzualizarea"
+    }
+  }
+}

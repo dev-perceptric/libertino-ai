@@ -1,0 +1,60 @@
+{
+  "documents": {
+    "people": {
+      "description": "Mọi người tham gia đều thấy cùng các yêu cầu và tệp của công ty này. Người có thể phê duyệt cũng trả lời các bản bạn gửi duyệt.",
+      "add": "Thêm người",
+      "add_title": "Thêm người của {company}",
+      "email_question": "Địa chỉ email của người này là gì?",
+      "invite_question": "Mời ngay bây giờ?",
+      "invite_now": "Mời ngay",
+      "invite_now_description": "Họ nhận được email có liên kết đến cổng. Họ đăng nhập bằng mã nên không cần nhớ mật khẩu.",
+      "save_only": "Chỉ lưu",
+      "save_only_description": "Không có gì được gửi đi. Bạn có thể mời sau.",
+      "save": "Lưu người này",
+      "saved": "Đã lưu",
+      "saved_description": "{email} chưa nhận được email nào. Hãy mời từ danh sách khi bạn sẵn sàng.",
+      "not_invited": "Chưa mời",
+      "not_invited_count": "{count, plural, one {# người} other {# người}} chưa được mời",
+      "invite": "Mời vào cổng",
+      "can_approve": "Có thể phê duyệt",
+      "handles_invoices": "Phụ trách hóa đơn",
+      "not_changed": "Chưa thay đổi được",
+      "nobody_approves": "Không ai ở {company} có thể phê duyệt công việc, nên các bản chờ duyệt vẫn để ngỏ",
+      "nobody_approves_admin": "Hãy bật \"Có thể phê duyệt\" cho một người.",
+      "nobody_approves_member": "Hãy nhờ quản trị viên bật \"Có thể phê duyệt\" cho một người.",
+      "remove_saved_description": "Người này sẽ không còn trong danh sách. Họ chưa từng có quyền vào cổng nên không có gì khác thay đổi."
+    },
+    "review": {
+      "ready": "Sẵn sàng để duyệt",
+      "in_review": "Đang chờ duyệt",
+      "others_answer": "{count, plural, one {{names} có thể trả lời.} other {{names} có thể trả lời.}} Bạn có thể để lại bình luận bên dưới.",
+      "nobody_answers": "Chưa ai ở {company} có thể phê duyệt công việc. Hãy nhờ nhóm bật quyền này cho bạn.",
+      "no_approver": "Chưa có ai có thể phê duyệt công việc ở {company} tham gia cổng, nên chưa ai trả lời được phiên bản này. Quản trị viên có thể thay đổi điều đó trên trang khách hàng."
+    },
+    "settings": {
+      "title": "Tài liệu",
+      "description": "Giao diện của các tài liệu bạn gửi cho khách hàng.",
+      "logo": "Logo",
+      "logo_description": "Đây là logo không gian làm việc của bạn.",
+      "logo_change": "Thay đổi trong cài đặt chung",
+      "logo_missing": "Nếu không có logo, tài liệu sẽ hiển thị tên của bạn.",
+      "logo_add": "Thêm logo trong cài đặt chung",
+      "color": "Màu nhấn",
+      "color_description": "Dùng cho các đường kẻ và hàng đầu của bảng.",
+      "color_portal": "Giống cổng khách hàng của bạn",
+      "font": "Phông chữ",
+      "page_size": "Khổ giấy",
+      "page_size_letter": "Letter",
+      "footer": "Chân trang",
+      "footer_description": "Hiển thị ở cuối mỗi trang, chẳng hạn địa chỉ hoặc mã số doanh nghiệp của bạn.",
+      "sent_stay": "Các tài liệu bạn đã gửi vẫn giữ nguyên.",
+      "saved": "Đã lưu. Tài liệu mới sẽ có giao diện này.",
+      "not_saved": "Chưa lưu được",
+      "preview": "Xem trước",
+      "preview_open": "Mở bản xem trước",
+      "preview_loading": "Đang tạo bản xem trước",
+      "preview_updating": "Đang cập nhật…",
+      "preview_failed": "Chưa tạo được bản xem trước"
+    }
+  }
+}

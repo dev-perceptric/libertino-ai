@@ -11,6 +11,7 @@ import {
   MembersOutline,
   RequestOutline,
   WebhooksOutline,
+  FileOutline,
 } from "@makeplane/propel/icons";
 // plane imports
 import type { ISvgIcons } from "@plane/blocks/icons";
@@ -22,4 +23,5 @@ export const WORKSPACE_SETTINGS_ICONS: Record<TWorkspaceSettingsTabs, IconGlyph 
   export: ExportOutline,
   "client-portal": RequestOutline,
   webhooks: WebhooksOutline,
+  documents: FileOutline,
 };

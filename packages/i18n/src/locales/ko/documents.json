@@ -1,0 +1,60 @@
+{
+  "documents": {
+    "people": {
+      "description": "참여한 모든 사람이 이 회사의 같은 요청과 파일을 봅니다. 승인할 수 있는 사람은 검토 요청에도 답변합니다.",
+      "add": "담당자 추가",
+      "add_title": "{company} 담당자 추가",
+      "email_question": "이메일 주소가 무엇인가요?",
+      "invite_question": "지금 초대할까요?",
+      "invite_now": "지금 초대",
+      "invite_now_description": "포털 링크가 담긴 이메일을 받습니다. 코드로 로그인하므로 기억할 비밀번호가 없습니다.",
+      "save_only": "저장만 하기",
+      "save_only_description": "아무것도 보내지 않습니다. 나중에 초대할 수 있습니다.",
+      "save": "담당자 저장",
+      "saved": "담당자를 저장했습니다",
+      "saved_description": "{email} 주소로 이메일을 보내지 않았습니다. 준비되면 목록에서 초대하세요.",
+      "not_invited": "초대 안 함",
+      "not_invited_count": "{count, plural, one {#명} other {#명}} 초대 안 함",
+      "invite": "포털에 초대",
+      "can_approve": "승인 가능",
+      "handles_invoices": "청구서 담당",
+      "not_changed": "변경하지 못했습니다",
+      "nobody_approves": "{company}에 작업을 승인할 수 있는 사람이 없어 검토가 계속 열려 있습니다",
+      "nobody_approves_admin": "누군가의 \"승인 가능\"을 켜세요.",
+      "nobody_approves_member": "관리자에게 누군가의 \"승인 가능\"을 켜 달라고 요청하세요.",
+      "remove_saved_description": "이 목록에서 사라집니다. 포털에 접근한 적이 없으므로 그 밖에 달라지는 것은 없습니다."
+    },
+    "review": {
+      "ready": "검토 준비 완료",
+      "in_review": "검토 중",
+      "others_answer": "{count, plural, one {{names}님이 답변할 수 있습니다.} other {{names}님이 답변할 수 있습니다.}} 아래에 댓글을 남길 수 있습니다.",
+      "nobody_answers": "{company}에 아직 작업을 승인할 수 있는 사람이 없습니다. 팀에 권한을 켜 달라고 요청하세요.",
+      "no_approver": "{company}에서 작업을 승인할 수 있는 사람이 아직 포털에 참여하지 않아 이 버전에 답변할 수 있는 사람이 없습니다. 관리자가 고객사 페이지에서 변경할 수 있습니다."
+    },
+    "settings": {
+      "title": "문서",
+      "description": "고객사에 보내는 문서의 모양입니다.",
+      "logo": "로고",
+      "logo_description": "워크스페이스 로고입니다.",
+      "logo_change": "일반 설정에서 변경",
+      "logo_missing": "로고가 없으면 문서에 이름이 표시됩니다.",
+      "logo_add": "일반 설정에서 로고 추가",
+      "color": "강조 색상",
+      "color_description": "선과 표의 맨 윗줄에 사용됩니다.",
+      "color_portal": "고객 포털과 동일",
+      "font": "글꼴",
+      "page_size": "용지 크기",
+      "page_size_letter": "레터",
+      "footer": "바닥글",
+      "footer_description": "주소나 사업자등록번호처럼 모든 페이지 하단에 표시됩니다.",
+      "sent_stay": "이미 보낸 문서는 그대로 유지됩니다.",
+      "saved": "저장했습니다. 새 문서에 이 모양이 적용됩니다.",
+      "not_saved": "저장하지 못했습니다",
+      "preview": "미리보기",
+      "preview_open": "미리보기 열기",
+      "preview_loading": "미리보기 만드는 중",
+      "preview_updating": "업데이트 중…",
+      "preview_failed": "미리보기를 만들지 못했습니다"
+    }
+  }
+}

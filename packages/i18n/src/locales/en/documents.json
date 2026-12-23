@@ -1,0 +1,60 @@
+{
+  "documents": {
+    "people": {
+      "description": "Everyone who joins sees the same requests and files for this company. People who can approve also answer your reviews.",
+      "add": "Add a person",
+      "add_title": "Add someone from {company}",
+      "email_question": "What's their email address?",
+      "invite_question": "Invite them now?",
+      "invite_now": "Invite them now",
+      "invite_now_description": "They get an email with a link to the portal. They sign in with a code, so there's no password to remember.",
+      "save_only": "Only save them",
+      "save_only_description": "Nothing is sent. You can invite them later.",
+      "save": "Save person",
+      "saved": "Person saved",
+      "saved_description": "{email} didn't get an email. Invite them from the list when you're ready.",
+      "not_invited": "Not invited",
+      "not_invited_count": "{count, plural, one {# person} other {# people}} not invited",
+      "invite": "Invite to the portal",
+      "can_approve": "Can approve",
+      "handles_invoices": "Handles invoices",
+      "not_changed": "This wasn't changed",
+      "nobody_approves": "Nobody at {company} can approve work, so reviews stay open",
+      "nobody_approves_admin": "Turn on \"Can approve\" for someone.",
+      "nobody_approves_member": "Ask an admin to turn on \"Can approve\" for someone.",
+      "remove_saved_description": "They come off this list. They never had access to the portal, so nothing else changes."
+    },
+    "review": {
+      "ready": "Ready for review",
+      "in_review": "In review",
+      "others_answer": "{count, plural, one {{names} can answer this.} other {{names} can answer this.}} You can leave a comment below.",
+      "nobody_answers": "Nobody at {company} can approve work yet. Ask the team to turn it on for you.",
+      "no_approver": "Nobody who can approve work at {company} has joined the portal yet, so nobody can answer this version. Admins can change that on the client's page."
+    },
+    "settings": {
+      "title": "Documents",
+      "description": "How the documents you send to clients look.",
+      "logo": "Logo",
+      "logo_description": "This is your workspace's logo.",
+      "logo_change": "Change it in the general settings",
+      "logo_missing": "Without a logo, documents show your name.",
+      "logo_add": "Add a logo in the general settings",
+      "color": "Accent color",
+      "color_description": "Used for lines and the top row of tables.",
+      "color_portal": "Same as your client portal",
+      "font": "Font",
+      "page_size": "Page size",
+      "page_size_letter": "Letter",
+      "footer": "Footer",
+      "footer_description": "Shows at the bottom of every page, such as your address or company number.",
+      "sent_stay": "Documents you already sent stay as they were.",
+      "saved": "Saved. New documents use this look.",
+      "not_saved": "We couldn't save this",
+      "preview": "Preview",
+      "preview_open": "Open the preview",
+      "preview_loading": "Making the preview",
+      "preview_updating": "Updating…",
+      "preview_failed": "We couldn't make the preview"
+    }
+  }
+}
