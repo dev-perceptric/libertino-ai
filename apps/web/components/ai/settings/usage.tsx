@@ -5,6 +5,7 @@
  */
 
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { groupBy, sortBy, sumBy } from "lodash-es";
 import useSWR from "swr";
 // plane imports
@@ -46,21 +47,46 @@ const variantOf = (percent: number): LinearProgressVariant => {
   return percent >= WARN_AT ? "warning" : "brand";
 };
 
+type TNoticeProps = { cost: number; limit: number; month: string; actions?: ReactNode };
+
+/** Says that the limit is close or reached. Nothing before that. */
+export function AILimitNotice(props: TNoticeProps) {
+  const { cost, limit, month, actions } = props;
+  // hooks
+  const { t, currentLocale } = useTranslation();
+  const { formatDate } = useDates();
+  // derived values
+  const percent = limit ? (cost / limit) * FULL : 0;
+  const share = new Intl.NumberFormat(getIntlLocale(currentLocale), { style: "percent" });
+  const date = formatDate(nextMonth(month));
+
+  if (percent < WARN_AT) return null;
+  return (
+    <Banner
+      placement="inline"
+      variant={percent >= FULL ? "danger" : "warning"}
+      title={
+        percent >= FULL
+          ? t("ai_assistant.usage.reached", { date })
+          : t("ai_assistant.usage.warning", { percent: share.format(Math.floor(percent) / FULL), date })
+      }
+      actions={actions}
+    />
+  );
+}
+
 function UsageMonth(props: { workspaceSlug: string; usage: TAIUsage; isThisMonth: boolean; providerName?: string }) {
   const { workspaceSlug, usage, isThisMonth, providerName } = props;
   // states
   const [grouping, setGrouping] = useState<TGrouping>("feature");
   // hooks
   const { t, currentLocale } = useTranslation();
-  const { formatDate } = useDates();
   const formatDollars = useDollars();
   // derived values
   const limit = Number(usage.limit);
   const cost = Number(usage.cost);
   const percent = limit ? (cost / limit) * FULL : 0;
   const number = new Intl.NumberFormat(getIntlLocale(currentLocale));
-  const share = new Intl.NumberFormat(getIntlLocale(currentLocale), { style: "percent" });
-  const restart = formatDate(nextMonth(usage.month));
 
   const nameOf: Record<TGrouping, (row: TAIUsageRow) => string> = {
     feature: (row) => t(`ai_assistant.features.${row.feature}`),
@@ -101,17 +127,7 @@ function UsageMonth(props: { workspaceSlug: string; usage: TAIUsage; isThisMonth
 
   return (
     <>
-      {isThisMonth && percent >= WARN_AT && (
-        <Banner
-          placement="inline"
-          variant={percent >= FULL ? "danger" : "warning"}
-          title={
-            percent >= FULL
-              ? t("ai_assistant.usage.reached", { date: restart })
-              : t("ai_assistant.usage.warning", { percent: share.format(Math.floor(percent) / FULL), date: restart })
-          }
-        />
-      )}
+      {isThisMonth && <AILimitNotice cost={cost} limit={limit} month={usage.month} />}
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <p className="text-h6-medium text-primary tabular-nums">

@@ -32,15 +32,6 @@ export const isReady = (settings: TAIAdminSettings): boolean =>
   PRICE_FIELDS.every((field) => settings[field] !== null) &&
   Number(settings.monthly_limit) > 0;
 
-/** "2.5" for "2.5000", and "2,5" typed by someone who writes numbers that way. */
-export const parseAmount = (value: string): number | undefined => {
-  const text = value.trim().replace(",", ".");
-  const amount = Number(text);
-  return text && Number.isFinite(amount) && amount >= 0 ? amount : undefined;
-};
-
-export const showAmount = (value: string | null): string => (value === null ? "" : String(Number(value)));
-
 /** US dollars in the reader's language. A cost below a cent says so, since it isn't nothing. */
 export const useDollars = (): ((amount: string | number) => string) => {
   const { currentLocale } = useTranslation();

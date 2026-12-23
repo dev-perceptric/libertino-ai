@@ -22,7 +22,7 @@ export function AIFeatures(props: TAISettingsCardProps) {
   return (
     <AISettingsCard
       title={t("ai_assistant.settings.help.title")}
-      description={t("ai_assistant.settings.help.description")}
+      description={t(`ai_assistant.settings.help.${settings.is_on ? "description" : "while_off"}`)}
     >
       <div className="-ms-2 flex flex-col gap-4">
         {AI_FEATURES.map((feature) => (
@@ -33,6 +33,7 @@ export function AIFeatures(props: TAISettingsCardProps) {
             label={t(`ai_assistant.features.${feature}`)}
             description={t(`ai_assistant.settings.help.${feature}`)}
             checked={settings.features.includes(feature)}
+            disabled={!settings.is_on}
             readOnly={isSaving}
             onCheckedChange={(isOn) =>
               void save({

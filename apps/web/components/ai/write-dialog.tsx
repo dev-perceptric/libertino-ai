@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
 import { TextArea } from "@makeplane/propel/components/text-area";
+import { ConfirmDialog } from "@plane/blocks/dialog";
 import { useTranslation } from "@plane/i18n";
 import type { TAIKeptKind, TAIWriteAnswer, TAIWritePlace } from "@plane/types";
 // components
@@ -87,14 +88,41 @@ function Heading({ title }: { title: string }) {
   );
 }
 
-function Result(props: TWriteDialogProps & { answer: TAIWriteAnswer }) {
-  const { workspaceSlug, projectId, place, title, before, isAnswer, answer, onRetry, onClose, onTake } = props;
+function Differences(props: { title: string; labels: string[] }) {
+  const { title, labels } = props;
+  if (!labels.length) return null;
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-body-xs-medium text-primary">{title}</p>
+      <ul className="flex flex-wrap gap-1.5">
+        {labels.map((label) => (
+          <li key={label} className="max-w-full min-w-0">
+            <Badge size="md" variant="neutral" label={label} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+type TResultProps = Omit<TWriteDialogProps, "isOpen" | "question"> & {
+  answer: TAIWriteAnswer;
+  /** The person changed the new text */
+  onEdit: () => void;
+  /** Closes without asking. `onClose` asks first when there are changes. */
+  onDone: () => void;
+};
+
+function Result(props: TResultProps) {
+  const { workspaceSlug, projectId, place, title, before, isAnswer, answer } = props;
+  const { onRetry, onClose, onTake, onEdit, onDone } = props;
   const isPlain = place === "update";
   // states
   const [text, setText] = useState(() => (isPlain ? htmlToText(answer.html) : ""));
   const [html, setHtml] = useState(answer.html);
   // refs
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const editorRef = useRef<HTMLDivElement>(null);
   // hooks
   const { t, currentLocale } = useTranslation();
   const { getWorkspaceBySlug } = useWorkspace();
@@ -108,7 +136,16 @@ function Result(props: TWriteDialogProps & { answer: TAIWriteAnswer }) {
 
   const labelOf = ({ kind, text: words }: TAIWriteAnswer["changed"][number]) =>
     words || (kind in KEPT_LABELS ? t(KEPT_LABELS[kind as TAIKeptKind]) : "");
-  const changed = [...new Set(answer.changed.map(labelOf))].filter(Boolean);
+  const labelsOf = (isNew: boolean) => [
+    ...new Set(
+      answer.changed
+        .filter((row) => row.is_new === isNew)
+        .map(labelOf)
+        .filter(Boolean)
+    ),
+  ];
+  const lost = labelsOf(false);
+  const added = labelsOf(true);
 
   return (
     <>
@@ -116,16 +153,10 @@ function Result(props: TWriteDialogProps & { answer: TAIWriteAnswer }) {
         <Heading title={title} />
         <DialogBody tabIndex={0}>
           <div className="flex flex-col gap-4">
-            {!!changed.length && (
-              <div className="flex flex-col gap-2 rounded-lg border border-warning-strong bg-warning-subtle p-3">
-                <p className="text-body-xs-medium text-primary">{t("ai_assistant.write.changed")}</p>
-                <ul className="flex flex-wrap gap-1.5">
-                  {changed.map((label) => (
-                    <li key={label} className="max-w-full min-w-0">
-                      <Badge size="md" variant="neutral" label={label} />
-                    </li>
-                  ))}
-                </ul>
+            {!!(lost.length + added.length) && (
+              <div className="flex flex-col gap-3 rounded-lg border border-warning-strong bg-warning-subtle p-3">
+                <Differences title={t("ai_assistant.write.no_longer")} labels={lost} />
+                <Differences title={t(`ai_assistant.write.${isAnswer ? "not_found" : "new"}`)} labels={added} />
               </div>
             )}
             <div className="grid gap-4 md:grid-cols-2">
@@ -153,7 +184,10 @@ function Result(props: TWriteDialogProps & { answer: TAIWriteAnswer }) {
                       autoResize
                       aria-label={t("ai_assistant.write.after")}
                       value={text}
-                      onChange={(e) => setText(e.target.value)}
+                      onChange={(e) => {
+                        setText(e.target.value);
+                        onEdit();
+                      }}
                     />
                   </div>
                 ) : isLocked ? (
@@ -166,6 +200,7 @@ function Result(props: TWriteDialogProps & { answer: TAIWriteAnswer }) {
                   />
                 ) : (
                   <div
+                    ref={editorRef}
                     role="presentation"
                     onPasteCapture={(e) => blockFiles(e, e.clipboardData)}
                     onDropCapture={(e) => blockFiles(e, e.dataTransfer)}
@@ -178,7 +213,11 @@ function Result(props: TWriteDialogProps & { answer: TAIWriteAnswer }) {
                       containerClassName="border-none p-0!"
                       disabledExtensions={["slash-commands"]}
                       dragDropEnabled={false}
-                      onChange={(_json, changedHtml) => setHtml(changedHtml)}
+                      onChange={(_json, changedHtml) => {
+                        setHtml(changedHtml);
+                        // While loading, the editor also puts its own marks in the text. That's nobody's change
+                        if (editorRef.current?.contains(document.activeElement)) onEdit();
+                      }}
                       searchMentionCallback={(payload) =>
                         workspaceService.searchEntity(workspaceSlug, { ...payload, project_id: projectId })
                       }
@@ -218,7 +257,7 @@ function Result(props: TWriteDialogProps & { answer: TAIWriteAnswer }) {
             disabled={isEmpty}
             onClick={() => {
               onTake(isPlain ? textToHtml(text) : html, answer.id);
-              onClose();
+              onDone();
             }}
           />
         </div>
@@ -239,19 +278,42 @@ const KEPT_LABELS: Record<TAIKeptKind, string> = {
 /** The old text next to the new one. Nothing changes in the real text until someone presses "Use this". */
 export function WriteDialog(props: TWriteDialogProps) {
   const { title, isOpen, question, onRetry, onClose } = props;
+  // states
+  const [isEdited, setIsEdited] = useState(false);
+  const [leavingTo, setLeavingTo] = useState<"close" | "retry">();
   // plane hooks
   const { t } = useTranslation();
+
+  const leave = (to: "close" | "retry") => {
+    setIsEdited(false);
+    setLeavingTo(undefined);
+    if (to === "retry") onRetry();
+    else onClose();
+  };
+
+  /** What someone changed is only in here, so it takes a question before it's gone */
+  const askToLeave = (to: "close" | "retry") => (isEdited ? setLeavingTo(to) : leave(to));
 
   return (
     <Dialog
       open={isOpen}
       onOpenChange={(open) => {
-        if (!open) onClose();
+        if (!open) askToLeave("close");
       }}
+      // A click next to the dialog is easily made while selecting text
+      disablePointerDismissal
     >
       <DialogContent size="lg" data-ai-help>
         {question.status === "answered" ? (
-          <Result key={question.answer.id} {...props} answer={question.answer} />
+          <Result
+            key={question.answer.id}
+            {...props}
+            answer={question.answer}
+            onEdit={() => setIsEdited(true)}
+            onRetry={() => askToLeave("retry")}
+            onClose={() => askToLeave("close")}
+            onDone={() => leave("close")}
+          />
         ) : (
           <>
             <DialogMain>
@@ -272,6 +334,17 @@ export function WriteDialog(props: TWriteDialogProps) {
             </DialogActions>
           </>
         )}
+        <ConfirmDialog
+          isOpen={!!leavingTo}
+          variant="warning"
+          title={t("ai_assistant.write.leave_title")}
+          content={t("ai_assistant.write.leave_description")}
+          isSubmitting={false}
+          primaryButtonText={{ default: t("ai_assistant.write.leave") }}
+          secondaryButtonText={t("ai_assistant.write.stay")}
+          handleClose={() => setLeavingTo(undefined)}
+          handleSubmit={() => leave(leavingTo ?? "close")}
+        />
       </DialogContent>
     </Dialog>
   );

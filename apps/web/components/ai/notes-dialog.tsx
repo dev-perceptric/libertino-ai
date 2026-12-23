@@ -27,7 +27,7 @@ import type { TAISuggestions } from "@plane/types";
 // services
 import { AIService } from "@/services/ai.service";
 // local imports
-import { AIErrorNote } from "./ai-error";
+import { AIErrorNote, useAIErrorText } from "./ai-error";
 import { toAIError } from "./helper";
 import { SuggestionCard } from "./suggestion-card";
 import type { TSuggestionDraft } from "./suggestion-card";
@@ -77,11 +77,13 @@ function SuggestionCards(props: TCardsProps) {
   const listRef = useRef<HTMLUListElement>(null);
   // states
   const [drafts, setDrafts] = useState(() => toDrafts(answer));
+  const [client, setClient] = useState(answer.client);
   const [showsClient, setShowsClient] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [error, setError] = useState<string>();
-  // plane hooks
+  // hooks
   const { t } = useTranslation();
+  const textOf = useAIErrorText();
   // derived values
   const kept = drafts.filter((draft) => draft.isKept);
 
@@ -119,10 +121,15 @@ function SuggestionCards(props: TCardsProps) {
       setToast({ type: "success", title: t("ai_assistant.notes.added", { count: added.length }) });
       onAdded();
     } catch (addError) {
-      const { error: message = t("ai_assistant.common.failed_description"), index } = toAIError(addError);
-      const card = index === undefined ? undefined : kept[index];
-      if (card) pointAt([card], message);
-      else setError(message);
+      const problem = toAIError(addError);
+      const card = problem.index === undefined ? undefined : kept[problem.index];
+      if (card) pointAt([card], textOf(problem));
+      else setError(textOf(problem));
+      if (problem.code === "client_changed") {
+        // The yes was for a client who doesn't see new work here anymore
+        setClient(null);
+        setShowsClient(false);
+      }
       setIsAdding(false);
     }
   };
@@ -146,20 +153,16 @@ function SuggestionCards(props: TCardsProps) {
                 />
               ))}
             </ul>
-            {answer.client && (
+            {client && (
               <CheckboxField
                 size="lg"
-                label={t("ai_assistant.notes.show_client", { client: answer.client.name })}
+                label={t("ai_assistant.notes.show_client", { client: client.name })}
                 description={t("ai_assistant.notes.show_client_hint")}
                 checked={showsClient}
                 onCheckedChange={setShowsClient}
               />
             )}
-            {error && (
-              <div role="alert">
-                <Banner placement="inline" variant="danger" title={error} />
-              </div>
-            )}
+            {error && <Banner placement="inline" variant="danger" title={error} />}
           </div>
         </DialogBody>
       </DialogMain>
@@ -216,9 +219,9 @@ export function NotesDialog(props: Props) {
   const isAsking = question.status === "asking";
   const title = t(`ai_assistant.notes.${isRequest ? "request_title" : "title"}`);
 
+  // The notes stay in here until they became work items, so closing by accident loses nothing
   const close = () => {
     setIsLeaving(false);
-    setNotes("");
     onClose();
   };
 
@@ -243,6 +246,7 @@ export function NotesDialog(props: Props) {
             answer={answer}
             onAdded={() => {
               onAdded();
+              setNotes("");
               close();
             }}
             onLeave={askToLeave}

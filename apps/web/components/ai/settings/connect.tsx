@@ -32,6 +32,8 @@ export function AIConnect(props: TAISettingsCardProps) {
   const isConnected = hasWorkingKey(settings);
   // refs
   const keyRef = useRef<HTMLInputElement>(null);
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  const goesToStatus = useRef(false);
   // states
   const [pickedProvider, setPickedProvider] = useState<TAIProvider>();
   const [key, setKey] = useState("");
@@ -53,6 +55,14 @@ export function AIConnect(props: TAISettingsCardProps) {
     if (isTyping) keyRef.current?.focus();
   }, [isTyping]);
 
+  // The form disappears with the button that had the focus. The new settings can arrive before or after `closeForm`,
+  // so every render looks whether it's time
+  useEffect(() => {
+    if (!goesToStatus.current || showsForm) return;
+    goesToStatus.current = false;
+    statusRef.current?.focus();
+  });
+
   const reset = () => {
     setKey("");
     setIsTyping(false);
@@ -61,10 +71,15 @@ export function AIConnect(props: TAISettingsCardProps) {
     clearError();
   };
 
+  const closeForm = () => {
+    goesToStatus.current = true;
+    reset();
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!key.trim()) return;
-    if (await save({ provider, api_key: key.trim() }, FIELDS)) reset();
+    if (await save({ provider, api_key: key.trim() }, FIELDS)) closeForm();
   };
 
   const handleProvider = (next: TAIProvider | null) => {
@@ -90,7 +105,7 @@ export function AIConnect(props: TAISettingsCardProps) {
       />
       {isConnected && !isTyping && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-body-xs-regular text-secondary">
+          <p ref={statusRef} tabIndex={-1} className="text-body-xs-regular text-secondary outline-none">
             {settings.uses_server_key
               ? t("ai_assistant.settings.connect.uses_server_key", { provider: name })
               : t("ai_assistant.settings.connect.key_added", {
@@ -155,7 +170,7 @@ export function AIConnect(props: TAISettingsCardProps) {
                 size="md"
                 stretch="auto"
                 label={t("cancel")}
-                onClick={reset}
+                onClick={closeForm}
                 disabled={isSaving}
               />
             )}
@@ -177,7 +192,7 @@ export function AIConnect(props: TAISettingsCardProps) {
             stretch="auto"
             label={t("ai_assistant.settings.connect.use_server_key", { provider: AI_PROVIDERS[serverProvider].name })}
             loading={isSaving}
-            onClick={() => void save({ uses_server_key: true }, FIELDS).then((isSaved) => isSaved && reset())}
+            onClick={() => void save({ uses_server_key: true }, FIELDS).then((isSaved) => isSaved && closeForm())}
           />
           <p className="text-caption-md-regular text-tertiary">
             {t("ai_assistant.settings.connect.use_server_key_description")}
