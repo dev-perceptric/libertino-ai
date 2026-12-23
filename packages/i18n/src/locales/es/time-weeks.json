@@ -146,7 +146,7 @@
       "day_before": "Día anterior",
       "day_after": "Día siguiente",
       "keys": "Escriba 1:30, 1,5 o 9-10:30. Intro guarda y baja, Escape recupera las horas anteriores y Ctrl+Intro abre las notas.",
-      "many": "{count, plural, one {# registro en este día. Pulse Intro para cambiarlo.} other {# registros en este día. Pulse Intro para cambiarlos.}}",
+      "many": "{count, plural, one {# registro en este día. Pulse Intro para abrirlo.} other {# registros en este día. Pulse Intro para abrirlos.}}",
       "has_note": "Tiene una nota",
       "saving": "Guardando",
       "open_entries": "Horas y notas: {name}",

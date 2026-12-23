@@ -146,7 +146,7 @@
       "day_before": "이전 날",
       "day_after": "다음 날",
       "keys": "1:30, 1.5 또는 9-10:30을 입력하세요. Enter는 저장하고 아래로 이동하며, Escape는 이전 시간으로 되돌리고, Ctrl+Enter는 메모를 엽니다.",
-      "many": "{count, plural, one {이 날짜에 기록이 #건 있습니다. 바꾸려면 Enter를 누르세요.} other {이 날짜에 기록이 #건 있습니다. 바꾸려면 Enter를 누르세요.}}",
+      "many": "{count, plural, one {이 날짜에 기록이 #건 있습니다. 열려면 Enter를 누르세요.} other {이 날짜에 기록이 #건 있습니다. 열려면 Enter를 누르세요.}}",
       "has_note": "메모 있음",
       "saving": "저장 중",
       "open_entries": "시간과 메모: {name}",

@@ -146,7 +146,7 @@
       "day_before": "前一天",
       "day_after": "后一天",
       "keys": "输入 1:30、1.5 或 9-10:30。按 Enter 保存并移到下一行，按 Escape 恢复原来的工时，按 Ctrl+Enter 打开备注。",
-      "many": "{count, plural, one {这一天有 # 条记录。按 Enter 进行更改。} other {这一天有 # 条记录。按 Enter 进行更改。}}",
+      "many": "{count, plural, one {这一天有 # 条记录。按 Enter 打开。} other {这一天有 # 条记录。按 Enter 打开。}}",
       "has_note": "有备注",
       "saving": "正在保存",
       "open_entries": "工时和备注：{name}",

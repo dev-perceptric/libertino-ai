@@ -146,7 +146,7 @@
       "day_before": "Day before",
       "day_after": "Day after",
       "keys": "Type 1:30, 1.5 or 9-10:30. Enter saves and goes down, Escape brings back the old hours, and Ctrl+Enter opens the notes.",
-      "many": "{count, plural, one {{count} entry on this day. Press Enter to change it.} other {{count} entries on this day. Press Enter to change them.}}",
+      "many": "{count, plural, one {# entry on this day. Press Enter to open it.} other {# entries on this day. Press Enter to open them.}}",
       "has_note": "Has a note",
       "saving": "Saving",
       "open_entries": "Hours and notes: {name}",

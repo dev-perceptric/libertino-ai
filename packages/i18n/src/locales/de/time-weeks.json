@@ -146,7 +146,7 @@
       "day_before": "Tag davor",
       "day_after": "Tag danach",
       "keys": "Geben Sie 1:30, 1,5 oder 9-10:30 ein. Enter speichert und geht nach unten, Escape holt die alten Stunden zurück und Ctrl+Enter öffnet die Notizen.",
-      "many": "{count, plural, one {# Eintrag an diesem Tag. Drücken Sie Enter, um ihn zu ändern.} other {# Einträge an diesem Tag. Drücken Sie Enter, um sie zu ändern.}}",
+      "many": "{count, plural, one {# Eintrag an diesem Tag. Drücken Sie Enter, um ihn zu öffnen.} other {# Einträge an diesem Tag. Drücken Sie Enter, um sie zu öffnen.}}",
       "has_note": "Mit Notiz",
       "saving": "Wird gespeichert",
       "open_entries": "Stunden und Notizen: {name}",

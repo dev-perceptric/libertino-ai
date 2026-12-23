@@ -146,7 +146,7 @@
       "day_before": "Hari sebelumnya",
       "day_after": "Hari berikutnya",
       "keys": "Ketik 1:30, 1,5, atau 9-10:30. Enter menyimpan dan pindah ke bawah, Escape mengembalikan jam lama, dan Ctrl+Enter membuka catatan.",
-      "many": "{count, plural, one {# catatan waktu pada hari ini. Tekan Enter untuk mengubahnya.} other {# catatan waktu pada hari ini. Tekan Enter untuk mengubahnya.}}",
+      "many": "{count, plural, one {# catatan waktu pada hari ini. Tekan Enter untuk membukanya.} other {# catatan waktu pada hari ini. Tekan Enter untuk membukanya.}}",
       "has_note": "Ada catatan",
       "saving": "Menyimpan",
       "open_entries": "Jam dan catatan: {name}",
