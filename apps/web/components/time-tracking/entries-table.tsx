@@ -44,8 +44,7 @@ type Props = {
 };
 
 export function TimeEntriesTable(props: Props) {
-  const { workspaceSlug, entries, getClientName, isInBudget, isUnplaced, selection, asksApproval, renderExtra } =
-    props;
+  const { workspaceSlug, entries, getClientName, isInBudget, isUnplaced, selection, asksApproval, renderExtra } = props;
   // hooks
   const reloadTime = useReloadTime();
   const { t } = useTranslation();
@@ -160,7 +159,9 @@ export function TimeEntriesTable(props: Props) {
               {entry.note || t("time_weeks.entry.no_note")}
             </span>
           )}
-          {entry.note && entry.work_item && <span className="truncate text-caption-md-regular text-tertiary">{entry.note}</span>}
+          {entry.note && entry.work_item && (
+            <span className="truncate text-caption-md-regular text-tertiary">{entry.note}</span>
+          )}
         </span>
       ),
     },

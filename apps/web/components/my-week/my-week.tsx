@@ -47,7 +47,7 @@ const timeWeeksService = new TimeWeeksService();
 // https://regex101.com/?flavor=javascript&regex=%5E%5Cd%7B4%7D-%5Cd%7B2%7D-%5Cd%7B2%7D%24&flags=gm&testString=2026-12-21%0A21-12-2026%0A2026-12
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-const COUNTED: readonly TCellDraft["status"][] = ["saving", "saved"];
+const COUNTED: ReadonlySet<TCellDraft["status"]> = new Set(["saving", "saved"]);
 
 type TWeekViewProps = {
   workspaceSlug: string;
@@ -93,9 +93,10 @@ const WeekView = observer(function WeekView(props: TWeekViewProps) {
   const isOwn = !userId;
   const saved = new Map(week.rows.map((row) => [row.key, row]));
   const rows: TShownRow[] = allWorks
+    // oxlint-disable-next-line oxc/no-map-spread
     .map((work) => {
       const row = saved.get(work.key);
-      return { ...work, ...row, cells: row?.cells ?? {}, canOpen: row?.can_open ?? true };
+      return { ...(row ?? work), cells: row?.cells ?? {}, canOpen: row?.can_open ?? true };
     })
     // The server found a line for it, so its hours are in the row with that line
     .filter(
@@ -112,7 +113,7 @@ const WeekView = observer(function WeekView(props: TWeekViewProps) {
 
   const getMinutes = (place: TCellPlace) => {
     const draft = saver.drafts[getCellKey(place)];
-    return draft && COUNTED.includes(draft.status) ? draft.minutes : (getCell(place)?.minutes ?? 0);
+    return draft && COUNTED.has(draft.status) ? draft.minutes : (getCell(place)?.minutes ?? 0);
   };
 
   const reload = async () => {
@@ -278,8 +279,7 @@ function EmptyWeek(props: { week: TTimeWeek; onUse: () => void }) {
   // derived values
   const suggested = week.suggested_rows;
 
-  if (!week.can_edit)
-    return <p className="text-body-sm-regular text-secondary">{t("time_weeks.week.empty_other")}</p>;
+  if (!week.can_edit) return <p className="text-body-sm-regular text-secondary">{t("time_weeks.week.empty_other")}</p>;
   return (
     <div className="flex flex-col gap-4 rounded-lg border border-subtle p-4">
       <p className="text-body-sm-regular text-secondary">
@@ -298,13 +298,7 @@ function EmptyWeek(props: { week: TTimeWeek; onUse: () => void }) {
             })}
           </ul>
           <span className="self-start">
-            <Button
-              variant="primary"
-              size="md"
-              stretch="auto"
-              label={t("time_weeks.week.use_rows")}
-              onClick={onUse}
-            />
+            <Button variant="primary" size="md" stretch="auto" label={t("time_weeks.week.use_rows")} onClick={onUse} />
           </span>
         </>
       )}

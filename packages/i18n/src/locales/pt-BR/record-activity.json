@@ -46,13 +46,16 @@
       "placeholder": "Vagas a preencher",
       "time_off": "Ausências",
       "report": "Relatórios",
-      "automation": "Automações"
+      "automation": "Automações",
+      "time_entry": "Registros de tempo",
+      "time_week": "Semanas"
     },
     "webhooks": {
       "title": "Mais registros",
       "default": "Criação, alteração ou exclusão",
       "review": "Envio a um cliente ou resposta",
-      "client_contact": "Entrada no portal"
+      "client_contact": "Entrada no portal",
+      "time_week": "Enviadas, aprovadas ou devolvidas"
     }
   }
 }

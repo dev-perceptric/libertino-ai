@@ -46,13 +46,16 @@
       "placeholder": "Wolne miejsca w planie",
       "time_off": "Nieobecności",
       "report": "Raporty",
-      "automation": "Automatyzacje"
+      "automation": "Automatyzacje",
+      "time_entry": "Wpisy czasu",
+      "time_week": "Tygodnie"
     },
     "webhooks": {
       "title": "Więcej danych",
       "default": "Utworzenie, zmiana lub usunięcie",
       "review": "Wysłanie do klienta lub odpowiedź",
-      "client_contact": "Dołączenie do portalu"
+      "client_contact": "Dołączenie do portalu",
+      "time_week": "Wysłane, zatwierdzone lub odesłane"
     }
   }
 }

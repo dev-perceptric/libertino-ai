@@ -5,6 +5,7 @@
  */
 
 import { useState } from "react";
+import { sortBy } from "lodash-es";
 import { observer } from "mobx-react";
 // plane imports
 import { Icon } from "@makeplane/propel/components/icon";
@@ -137,10 +138,9 @@ export const EveryoneTime = observer(function EveryoneTime(props: Props) {
 
   const here = (list?.entries ?? []).filter(({ can_edit }) => can_edit);
   const isPagePicked = here.length > 0 && here.every(({ id }) => picked.includes(id));
-  const canPickMore =
-    isPagePicked && pickable === undefined && (list?.total ?? 0) > (list?.entries.length ?? 0);
+  const canPickMore = isPagePicked && pickable === undefined && (list?.total ?? 0) > (list?.entries.length ?? 0);
   const pickedHere = here.filter(({ id }) => picked.includes(id));
-  const pickedDays = pickedHere.map(({ date }) => date).sort();
+  const pickedDays = sortBy(pickedHere.map(({ date }) => date));
   // The ones that aren't on the page can be in any project of this period
   const pickedProjects = [
     ...new Set(
@@ -169,154 +169,146 @@ export const EveryoneTime = observer(function EveryoneTime(props: Props) {
 
   return (
     <>
-          <div className="flex flex-wrap items-center gap-2">
-            <SelectField
-              width="fit"
-              size="md"
-              aria-label={t("time.report.period")}
-              options={TIME_PERIODS.map((value) => ({ value, label: t(`time.report.${value}`) }))}
-              value={period}
-              onValueChange={(value) => {
-                const next = TIME_PERIODS.find((other) => other === value);
-                if (next) show(() => setPeriod(next));
-              }}
-            />
-            <SelectField
-              width="fit"
-              size="md"
-              aria-label={t("time.report.client")}
-              options={[
-                { value: ALL_CLIENTS, label: t("time.report.all_clients") },
-                ...(report?.clients ?? []).map(({ id, name }) => ({ value: id, label: name })),
-                { value: NO_CLIENT, label: t("time.report.no_client") },
-              ]}
-              value={client}
-              onValueChange={(value) => show(() => setClient(value ?? ALL_CLIENTS))}
-            />
-            <span className="ml-auto">
-              <Menu>
-                <MenuTrigger
-                  render={
-                    <IconButton
-                      variant="ghost"
-                      size="md"
-                      aria-label={t("aria_labels.common.more_actions")}
-                      icon={<Icon icon={MoreHorizontalOutline} />}
-                      loading={isExporting}
-                    />
-                  }
+      <div className="flex flex-wrap items-center gap-2">
+        <SelectField
+          width="fit"
+          size="md"
+          aria-label={t("time.report.period")}
+          options={TIME_PERIODS.map((value) => ({ value, label: t(`time.report.${value}`) }))}
+          value={period}
+          onValueChange={(value) => {
+            const next = TIME_PERIODS.find((other) => other === value);
+            if (next) show(() => setPeriod(next));
+          }}
+        />
+        <SelectField
+          width="fit"
+          size="md"
+          aria-label={t("time.report.client")}
+          options={[
+            { value: ALL_CLIENTS, label: t("time.report.all_clients") },
+            ...(report?.clients ?? []).map(({ id, name }) => ({ value: id, label: name })),
+            { value: NO_CLIENT, label: t("time.report.no_client") },
+          ]}
+          value={client}
+          onValueChange={(value) => show(() => setClient(value ?? ALL_CLIENTS))}
+        />
+        <span className="ml-auto">
+          <Menu>
+            <MenuTrigger
+              render={
+                <IconButton
+                  variant="ghost"
+                  size="md"
+                  aria-label={t("aria_labels.common.more_actions")}
+                  icon={<Icon icon={MoreHorizontalOutline} />}
+                  loading={isExporting}
                 />
-                <MenuContent side="bottom" align="end">
-                  <MenuItem
-                    icon={<Icon icon={DownloadOutline} />}
-                    label={t("time.report.download")}
-                    disabled={!list?.total}
-                    onClick={() => void handleExport()}
-                  />
-                  <MenuItem
-                    icon={<Icon icon={HistoryOutline} />}
-                    label={t("time_weeks.changes.title")}
-                    onClick={() => setIsChangesOpen(true)}
-                  />
-                </MenuContent>
-              </Menu>
-            </span>
-          </div>
-          {error && !report ? (
-            <PortalLoadError onRetry={() => void mutate()} />
-          ) : !report ? (
-            <PortalListLoader />
-          ) : isUnused ? (
-            <EmptyStateDetailed
-              align="center"
-              assetKey="worklog"
-              title={t("time.report.empty_title")}
-              description={t("time.report.empty_description")}
-              actions={[{ label: t("time.form.log"), variant: "primary", onClick: onLog }]}
+              }
             />
-          ) : (
-            <>
-              <StatTiles>
-                <StatTile label={t("time.report.hours")} value={formatDuration(minutes)} />
-                <StatTile
-                  label={t("time.billable")}
-                  value={new Intl.NumberFormat(intlLocale, { style: "percent" }).format(
-                    minutes ? billable / minutes : 0
-                  )}
-                >
-                  {formatDuration(billable)}
-                </StatTile>
-                {showsWorth && (
-                  <StatTile label={t("time.report.worth")} value={worth || "–"}>
-                    {t(billable && !worth ? "time.report.worth_no_rate" : "budgets.entry.worth_description")}
-                  </StatTile>
-                )}
-                {isMonth && withMonthlyHours.length > 0 && (
-                  <StatTile
-                    label={t("time.report.over")}
-                    value={over.length ? String(over.length) : t("time.report.over_none")}
-                    isAlert
-                  >
-                    {over.map(({ name }) => name).join(", ")}
-                  </StatTile>
-                )}
-              </StatTiles>
-              <section className="flex flex-col gap-3">
-                <Tabs
-                  variant="contained"
-                  stretch="auto"
-                  value={groupBy}
-                  onValueChange={(value) => setGroupBy(value as TTimeGroup)}
-                >
-                  <TabsList aria-label={t("time.report.group_by")}>
-                    {GROUPS.map((group) => (
-                      <Tab key={group} value={group} label={t(`time.report.${group}`)} />
-                    ))}
-                  </TabsList>
-                </Tabs>
-                <TimeReportTable
-                  report={report}
-                  rows={rows}
-                  groupBy={groupBy}
-                  isMonth={isMonth}
-                  showsWorth={showsWorth}
-                />
-              </section>
-              {list && list.entries.length > 0 && (
-                <section className="flex flex-col gap-3">
-                  <h2 className="text-body-md-semibold text-primary">{t("time.report.entries")}</h2>
-                  <TimeEntriesTable
-                    workspaceSlug={workspaceSlug}
-                    entries={list.entries}
-                    getClientName={getClientName}
-                    asksApproval={report.asks_approval}
-                    selection={
-                      list.entries.some(({ can_edit }) => can_edit)
-                        ? { selected: picked, onChange: setPicked, onlyEditable: true }
-                        : undefined
-                    }
-                  />
-                  <MoreEntries
-                    list={list}
-                    error={entries.error}
-                    isLoading={entries.isValidating}
-                    onMore={() => setLimit(limit + PAGE)}
-                    onRetry={() => void entries.mutate()}
-                  />
-                  <ChangeBar
-                    workspaceSlug={workspaceSlug}
-                    picked={picked}
-                    total={pickable ?? list.total}
-                    projectIds={pickedProjects}
-                    day={pickedDays.at(-1)}
-                    canBill={list.entries.some(({ id, can_bill }) => can_bill && picked.includes(id))}
-                    onPickAll={canPickMore ? handlePickAll : undefined}
-                    onClear={clearPicked}
-                  />
-                </section>
-              )}
-            </>
+            <MenuContent side="bottom" align="end">
+              <MenuItem
+                icon={<Icon icon={DownloadOutline} />}
+                label={t("time.report.download")}
+                disabled={!list?.total}
+                onClick={() => void handleExport()}
+              />
+              <MenuItem
+                icon={<Icon icon={HistoryOutline} />}
+                label={t("time_weeks.changes.title")}
+                onClick={() => setIsChangesOpen(true)}
+              />
+            </MenuContent>
+          </Menu>
+        </span>
+      </div>
+      {error && !report ? (
+        <PortalLoadError onRetry={() => void mutate()} />
+      ) : !report ? (
+        <PortalListLoader />
+      ) : isUnused ? (
+        <EmptyStateDetailed
+          align="center"
+          assetKey="worklog"
+          title={t("time.report.empty_title")}
+          description={t("time.report.empty_description")}
+          actions={[{ label: t("time.form.log"), variant: "primary", onClick: onLog }]}
+        />
+      ) : (
+        <>
+          <StatTiles>
+            <StatTile label={t("time.report.hours")} value={formatDuration(minutes)} />
+            <StatTile
+              label={t("time.billable")}
+              value={new Intl.NumberFormat(intlLocale, { style: "percent" }).format(minutes ? billable / minutes : 0)}
+            >
+              {formatDuration(billable)}
+            </StatTile>
+            {showsWorth && (
+              <StatTile label={t("time.report.worth")} value={worth || "–"}>
+                {t(billable && !worth ? "time.report.worth_no_rate" : "budgets.entry.worth_description")}
+              </StatTile>
+            )}
+            {isMonth && withMonthlyHours.length > 0 && (
+              <StatTile
+                label={t("time.report.over")}
+                value={over.length ? String(over.length) : t("time.report.over_none")}
+                isAlert
+              >
+                {over.map(({ name }) => name).join(", ")}
+              </StatTile>
+            )}
+          </StatTiles>
+          <section className="flex flex-col gap-3">
+            <Tabs
+              variant="contained"
+              stretch="auto"
+              value={groupBy}
+              onValueChange={(value) => setGroupBy(value as TTimeGroup)}
+            >
+              <TabsList aria-label={t("time.report.group_by")}>
+                {GROUPS.map((group) => (
+                  <Tab key={group} value={group} label={t(`time.report.${group}`)} />
+                ))}
+              </TabsList>
+            </Tabs>
+            <TimeReportTable report={report} rows={rows} groupBy={groupBy} isMonth={isMonth} showsWorth={showsWorth} />
+          </section>
+          {list && list.entries.length > 0 && (
+            <section className="flex flex-col gap-3">
+              <h2 className="text-body-md-semibold text-primary">{t("time.report.entries")}</h2>
+              <TimeEntriesTable
+                workspaceSlug={workspaceSlug}
+                entries={list.entries}
+                getClientName={getClientName}
+                asksApproval={report.asks_approval}
+                selection={
+                  list.entries.some(({ can_edit }) => can_edit)
+                    ? { selected: picked, onChange: setPicked, onlyEditable: true }
+                    : undefined
+                }
+              />
+              <MoreEntries
+                list={list}
+                error={entries.error}
+                isLoading={entries.isValidating}
+                onMore={() => setLimit(limit + PAGE)}
+                onRetry={() => void entries.mutate()}
+              />
+              <ChangeBar
+                workspaceSlug={workspaceSlug}
+                picked={picked}
+                total={pickable ?? list.total}
+                projectIds={pickedProjects}
+                day={pickedDays.at(-1)}
+                canBill={list.entries.some(({ id, can_bill }) => can_bill && picked.includes(id))}
+                onPickAll={canPickMore ? handlePickAll : undefined}
+                onClear={clearPicked}
+              />
+            </section>
           )}
+        </>
+      )}
       <TimeChanges workspaceSlug={workspaceSlug} isOpen={isChangesOpen} onClose={() => setIsChangesOpen(false)} />
     </>
   );

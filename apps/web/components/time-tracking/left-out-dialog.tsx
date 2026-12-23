@@ -44,7 +44,9 @@ export function LeftOutDialog(props: Props) {
           <DialogHeader>
             <DialogHeading>
               <DialogTitle>{t("time_weeks.left_out.title", { count: rows.length })}</DialogTitle>
-              {changed > 0 && <DialogDescription>{t("time_weeks.left_out.rest", { count: changed })}</DialogDescription>}
+              {changed > 0 && (
+                <DialogDescription>{t("time_weeks.left_out.rest", { count: changed })}</DialogDescription>
+              )}
             </DialogHeading>
           </DialogHeader>
           <DialogBody tabIndex={0}>

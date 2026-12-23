@@ -126,7 +126,12 @@ export const useCellSaver = (params: TParams) => {
     known.current.set(key, { id: entry.id, isSaved: true });
   };
 
-  const save = (place: TCellPlace, text: string, minutes: number, options: { isRetry?: boolean; isConfirmed?: boolean }) => {
+  const save = (
+    place: TCellPlace,
+    text: string,
+    minutes: number,
+    options: { isRetry?: boolean; isConfirmed?: boolean }
+  ) => {
     const key = getCellKey(place);
     const before = queues.current.get(key);
     const turn = (before?.turn ?? 0) + 1;
@@ -145,7 +150,9 @@ export const useCellSaver = (params: TParams) => {
           // Nobody knows whether the last try arrived, so look first
           const entry = known.current.get(key);
           const rows = (await readWeek()).rows;
-          const ids = rows.flatMap(({ cells }) => Object.values(cells).flatMap((cell) => cell.entries)).map(({ id }) => id);
+          const ids = rows
+            .flatMap(({ cells }) => Object.values(cells).flatMap((cell) => cell.entries))
+            .map(({ id }) => id);
           if (entry) known.current.set(key, { id: entry.id, isSaved: ids.includes(entry.id) });
         }
         await write(place, minutes, Boolean(options.isConfirmed));

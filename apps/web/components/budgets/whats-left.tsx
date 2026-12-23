@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { sumBy } from "lodash-es";
 // plane imports
 import { Badge } from "@makeplane/propel/components/badge";
 import { Banner } from "@makeplane/propel/components/banner";
@@ -18,6 +19,8 @@ import { useDuration } from "@/components/time-tracking/helper";
 import { BudgetBar } from "./budget-bar";
 import { useDay, useHoursLabel, useMoney, useMoneyLabel } from "./helper";
 import { WeeksChart } from "./weeks-chart";
+
+const join = (parts: (string | false)[]) => parts.filter(Boolean).join(" · ");
 
 type Props = {
   budget: TBudgetDetail;
@@ -41,7 +44,15 @@ export function WhatsLeft(props: Props) {
   const canChange = budget.can_edit && isActive;
   const total = budget.total ?? null;
   const left = budget.left ?? null;
+  // Hours on lines without a plan aren't in the bar
+  const waiting = sumBy(
+    lines.filter((line) => line.planned_minutes !== null),
+    "waiting_minutes"
+  );
   const isOpen = lines.some((line) => line.billing === "hours" && line.quantity === null);
+
+  const getWaiting = (minutes: number) =>
+    minutes > 0 && t("time_weeks.budget.waiting", { hours: formatDuration(minutes) });
 
   if (lines.length === 0)
     return (
@@ -75,17 +86,21 @@ export function WhatsLeft(props: Props) {
         <BudgetBar
           used={line.used_minutes}
           total={line.planned_minutes}
-          label={`${line.name}: ${getHoursLabel(line)}`}
+          waitingMinutes={line.waiting_minutes}
+          label={`${line.name}: ${join([getHoursLabel(line), getWaiting(line.waiting_minutes)])}`}
         />
       )}
       <div className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 text-caption-md-regular text-tertiary tabular-nums">
         <span>
           {line.billing !== "cost" &&
-            line.planned_minutes !== null &&
-            t("budgets.left.hours_used_of", {
-              used: formatDuration(line.used_minutes),
-              total: formatDuration(line.planned_minutes),
-            })}
+            join([
+              line.planned_minutes !== null &&
+                t("budgets.left.hours_used_of", {
+                  used: formatDuration(line.used_minutes),
+                  total: formatDuration(line.planned_minutes),
+                }),
+              getWaiting(line.waiting_minutes),
+            ])}
         </span>
         {line.used !== undefined && line.billing !== "not_billed" && (
           <span>
@@ -135,15 +150,14 @@ export function WhatsLeft(props: Props) {
             note={
               planned_minutes === null
                 ? t(isOpen ? "budgets.left.as_we_go" : "budgets.left.nothing_planned")
-                : [
+                : join([
                     t("budgets.left.hours_used_of", {
                       used: formatDuration(budget.used_of_planned_minutes),
                       total: formatDuration(planned_minutes),
                     }),
                     used_open_minutes > 0 && t("budgets.left.hours_open", { hours: formatDuration(used_open_minutes) }),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")
+                    getWaiting(budget.waiting_minutes),
+                  ])
             }
           >
             {planned_minutes !== null && (
@@ -151,7 +165,8 @@ export function WhatsLeft(props: Props) {
                 size="md"
                 used={budget.used_of_planned_minutes}
                 total={planned_minutes}
-                label={getHoursLabel(budget)}
+                waitingMinutes={waiting}
+                label={join([getHoursLabel(budget), getWaiting(waiting)])}
               />
             )}
           </Answer>

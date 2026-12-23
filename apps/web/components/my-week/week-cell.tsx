@@ -31,9 +31,9 @@ const APPROVAL_ICONS = {
   approved: <ApproverOutline className={cn(ICON, "text-success-primary")} />,
 } as const satisfies Record<TEntryApproval, React.ReactNode>;
 
-const PROBLEMS: readonly TCellDraft["status"][] = ["failed", "bad", "ask"];
+const PROBLEMS: ReadonlySet<TCellDraft["status"]> = new Set(["failed", "bad", "ask"]);
 
-export const isProblem = (draft: TCellDraft | undefined) => Boolean(draft && PROBLEMS.includes(draft.status));
+export const isProblem = (draft: TCellDraft | undefined) => Boolean(draft && PROBLEMS.has(draft.status));
 
 type Props = {
   id: string;

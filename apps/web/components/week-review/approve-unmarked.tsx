@@ -66,8 +66,7 @@ export function ApproveUnmarked(props: Props) {
     }
     await onDone(decided, failed);
     const left = Object.keys(failed).length;
-    if (decided.length)
-      setToast({ type: "success", title: t("time_weeks.inbox.approved", { count: decided.length }) });
+    if (decided.length) setToast({ type: "success", title: t("time_weeks.inbox.approved", { count: decided.length }) });
     if (left)
       setToast({
         type: "warning",

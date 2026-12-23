@@ -83,10 +83,12 @@ export function ApprovalsList(props: Props) {
     );
     try {
       // With nothing decided at all the same answer comes as an error
-      const { decided, failed } = await approvalsService.decide(workspaceSlug, ids, state, note, versions).catch((answer) => {
-        if (isDecided(answer)) return answer;
-        throw answer;
-      });
+      const { decided, failed } = await approvalsService
+        .decide(workspaceSlug, ids, state, note, versions)
+        .catch((answer) => {
+          if (isDecided(answer)) return answer;
+          throw answer;
+        });
       setToSendBack([]);
       setPicked(new Set());
       await settle(decided, Object.fromEntries(failed.map((row) => [row.id, row.error])));

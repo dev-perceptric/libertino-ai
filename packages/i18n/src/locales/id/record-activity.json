@@ -46,13 +46,16 @@
       "placeholder": "Posisi kosong",
       "time_off": "Cuti",
       "report": "Laporan",
-      "automation": "Otomatisasi"
+      "automation": "Otomatisasi",
+      "time_entry": "Entri waktu",
+      "time_week": "Minggu"
     },
     "webhooks": {
       "title": "Catatan lainnya",
       "default": "Dibuat, diubah, atau dihapus",
       "review": "Dikirim ke klien, atau dijawab",
-      "client_contact": "Bergabung ke portal"
+      "client_contact": "Bergabung ke portal",
+      "time_week": "Dikirim, disetujui, atau dikembalikan"
     }
   }
 }

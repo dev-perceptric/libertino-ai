@@ -9,13 +9,7 @@ import { useState } from "react";
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
-import {
-  BillingsOutline,
-  DollarOutline,
-  ClockOutline,
-  DeleteOutline,
-  WorkItemsOutline,
-} from "@makeplane/propel/icons";
+import { BillingsOutline, DollarOutline, ClockOutline, DeleteOutline, WorkItemsOutline } from "@makeplane/propel/icons";
 import { ConfirmDialog } from "@plane/blocks/dialog";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";

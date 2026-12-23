@@ -46,13 +46,16 @@
       "placeholder": "未定の枠",
       "time_off": "休暇",
       "report": "レポート",
-      "automation": "自動化"
+      "automation": "自動化",
+      "time_entry": "時間の記録",
+      "time_week": "週"
     },
     "webhooks": {
       "title": "その他の記録",
       "default": "作成、変更、削除",
       "review": "クライアントへの送信、または回答",
-      "client_contact": "ポータルへの参加"
+      "client_contact": "ポータルへの参加",
+      "time_week": "提出、承認、差し戻し"
     }
   }
 }

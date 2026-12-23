@@ -46,13 +46,16 @@
       "placeholder": "待定人员",
       "time_off": "休假",
       "report": "报告",
-      "automation": "自动化"
+      "automation": "自动化",
+      "time_entry": "工时记录",
+      "time_week": "周工时"
     },
     "webhooks": {
       "title": "更多记录",
       "default": "创建、更改或删除",
       "review": "发送给客户，或客户已答复",
-      "client_contact": "加入门户"
+      "client_contact": "加入门户",
+      "time_week": "已提交、已批准或已退回"
     }
   }
 }

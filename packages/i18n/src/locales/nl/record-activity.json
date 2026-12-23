@@ -46,13 +46,16 @@
       "placeholder": "Tijdelijke plekken",
       "time_off": "Verlof",
       "report": "Rapporten",
-      "automation": "Automatiseringen"
+      "automation": "Automatiseringen",
+      "time_entry": "Tijdregistraties",
+      "time_week": "Weken"
     },
     "webhooks": {
       "title": "Meer onderdelen",
       "default": "Gemaakt, gewijzigd of verwijderd",
       "review": "Naar een klant gestuurd of beantwoord",
-      "client_contact": "Lid geworden van het portaal"
+      "client_contact": "Lid geworden van het portaal",
+      "time_week": "Verstuurd, goedgekeurd of teruggestuurd"
     }
   }
 }

@@ -6,7 +6,7 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { groupBy, uniqBy } from "lodash-es";
+import { groupBy, sortBy, uniqBy } from "lodash-es";
 import { observer } from "mobx-react";
 import useSWR from "swr";
 // plane imports
@@ -60,7 +60,7 @@ function LineField(props: TFieldProps) {
     error,
     isLoading,
   } = useSWR(
-    `TIME_CHANGE_LINES_${workspaceSlug}_${day}_${[...projectIds].sort().join("_")}`,
+    `TIME_CHANGE_LINES_${workspaceSlug}_${day}_${sortBy(projectIds).join("_")}`,
     async () => {
       const answers = await Promise.all(
         projectIds.map((projectId) => timeWeeksService.projectLines(workspaceSlug, projectId, { date: day }))

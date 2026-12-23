@@ -46,13 +46,16 @@
       "placeholder": "Locuri de ocupat",
       "time_off": "Absențe",
       "report": "Rapoarte",
-      "automation": "Automatizări"
+      "automation": "Automatizări",
+      "time_entry": "Înregistrări de timp",
+      "time_week": "Săptămâni"
     },
     "webhooks": {
       "title": "Mai multe înregistrări",
       "default": "Creare, modificare sau ștergere",
       "review": "Trimitere către un client sau răspuns",
-      "client_contact": "Intrare în portal"
+      "client_contact": "Intrare în portal",
+      "time_week": "Trimise, aprobate sau trimise înapoi"
     }
   }
 }

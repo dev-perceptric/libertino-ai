@@ -94,7 +94,7 @@ export function WeekGrid(props: Props) {
           <tbody className="divide-y divide-subtle">
             {rows.map((row, rowIndex) => (
               <tr key={row.key}>
-                <th scope="row" className="max-w-72 min-w-52 px-4 py-2 text-left font-normal">
+                <th scope="row" className="font-normal max-w-72 min-w-52 px-4 py-2 text-left">
                   <RowName row={row} name={getName(row)} />
                 </th>
                 {days.map((date, column) => {

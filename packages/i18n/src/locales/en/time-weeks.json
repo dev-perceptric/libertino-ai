@@ -191,6 +191,108 @@
       "hint": "This saves your changes and sends your week again.",
       "action": "Send again",
       "failed": "Your week wasn't sent again"
+    },
+    "review": {
+      "billed": "{percent}% billed",
+      "less": "{hours} less than usual",
+      "more": "{hours} more than usual",
+      "nothing": "nothing",
+      "new": "New",
+      "look_at": "Worth a look",
+      "mark": {
+        "long_day": "{hours} on {date}",
+        "no_budget": "{count, plural, one {{count} entry isn't on a budget line} other {{count} entries aren't on a budget line}}",
+        "no_note": "{count, plural, one {{count} entry has no note} other {{count} entries have no note}}"
+      },
+      "marks": {
+        "no_budget": "Not on a budget line",
+        "no_note": "No work item and no note"
+      },
+      "approve": "Approve week",
+      "approve_some": "Approve {approved, number}, send back {sent_back, number}",
+      "send_back": "{count, plural, one {Send {count} entry back} other {Send {count} entries back}}",
+      "keep": "Don't send back",
+      "note": "What should change?",
+      "note_missing": "Add a note, so they know what to change.",
+      "change_line": "Change budget line",
+      "hears": "{name} hears about it.",
+      "done": "{name}'s week is approved",
+      "done_sent_back": "{count, plural, one {{count} entry went back to {name}} other {{count} entries went back to {name}}}",
+      "failed": "That wasn't saved",
+      "changed": "{name} changed this week while you were looking.",
+      "show_changes": "Show the changes",
+      "last": "That was the last one.",
+      "to_inbox": "Go to Approvals",
+      "empty": "{name} sent this week without hours.",
+      "own": "This is your own week, so someone else says yes to it.",
+      "not_yours": "This week waits for someone else.",
+      "history": "History"
+    },
+    "reopen": {
+      "action": "Reopen",
+      "week_title": "Reopen this week?",
+      "entry_title": "Reopen these hours?",
+      "description": "{name} can change the hours and sends them to you again.",
+      "why": "Why?",
+      "week_done": "{name}'s week is open again",
+      "entry_done": "{name} can change these hours again",
+      "left": "{count, plural, one {{count} entry is on an invoice and stays approved.} other {{count} entries are on an invoice and stay approved.}}",
+      "failed": "That wasn't reopened"
+    },
+    "inbox": {
+      "approve_unmarked": "{count, plural, one {Approve {count} week without marks} other {Approve {count} weeks without marks}}",
+      "approved": "{count, plural, one {{count} week approved} other {{count} weeks approved}}"
+    },
+    "budget": {
+      "waiting": "{hours} not approved yet",
+      "send_back_title": "Send {hours} back to {name}?",
+      "sent_back": "{name} hears what to change",
+      "not_sent_back": "That wasn't sent back"
+    },
+    "card": {
+      "title": "{name}'s week, {first} to {last}",
+      "total": "Hours",
+      "waiting": "Waiting",
+      "billed": "Billed",
+      "difference": "Compared to usual",
+      "long_day": "{count, plural, one {{count} very long day} other {{count} very long days}}",
+      "no_budget": "{count, plural, one {{count} entry isn't on a budget line} other {{count} entries aren't on a budget line}}",
+      "no_note": "{count, plural, one {{count} entry has no note} other {{count} entries have no note}}"
+    },
+    "notify": {
+      "added": "{name} added {hours} to your time on {date}: {what}",
+      "changed": "{name} changed your time on {date}: {what}",
+      "removed": "{name} deleted {hours} of your time on {date}: {what}",
+      "changed_many": "{count, plural, one {{name} changed {count} of your time entries} other {{name} changed {count, number} of your time entries}}",
+      "removed_many": "{count, plural, one {{name} deleted {count} of your time entries} other {{name} deleted {count, number} of your time entries}}",
+      "reopened": "{name} opened your week of {first} to {last} again: {note}",
+      "sent_back": "{name} sent hours of {first} to {last} back: {note}",
+      "missing": "You logged {hours} of {room} for {first} to {last}",
+      "to_approve": "{count, plural, one {{count} week waits for your yes} other {{count} weeks wait for your yes}}",
+      "timer": "Your timer has been running since {time}"
+    },
+    "settings": {
+      "description": "When weeks start, and when people hear about missing hours.",
+      "week_start": "Weeks start on",
+      "week_start_about": "This is how weeks look in My week, and how people send them.",
+      "week_start_fixed": "Someone already sent a week, so this can't change anymore.",
+      "remind": "Remind people about missing hours",
+      "remind_about": "Only people below 80% of their working hours hear about it.",
+      "last_week": "On {day} at {time}, about the week before.",
+      "this_week": "On {day} at {time}, about the week so far.",
+      "no_hours": "Nobody's working hours are filled in yet, so there's nothing to compare with.",
+      "add_hours": "Add working hours",
+      "day": "Day",
+      "time": "Time",
+      "timezone": "in {timezone}",
+      "approval": "Approve hours every week",
+      "approval_on": "On. People send their week, and someone says yes to it.",
+      "approval_off": "Off. Hours count as soon as they're logged.",
+      "not_saved": "That wasn't saved",
+      "turn_on_title": "Approve hours every week?",
+      "turn_on_about": "Everything before this week counts as approved. From this week on, people send their hours and someone says yes to them.",
+      "turn_on": "Turn on",
+      "notifications_about": "Missing hours, forgotten timers, weeks to approve, and changes to your hours."
     }
   }
 }

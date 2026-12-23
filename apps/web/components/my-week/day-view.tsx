@@ -145,9 +145,7 @@ export function DayView(props: Props) {
                   />
                 </div>
               </div>
-              {focused === row.key && lockText && (
-                <p className="text-caption-md-regular text-secondary">{lockText}</p>
-              )}
+              {focused === row.key && lockText && <p className="text-caption-md-regular text-secondary">{lockText}</p>}
               {entries.length > 0 && (
                 <div className="flex items-start justify-between gap-3">
                   <p className="min-w-0 text-body-xs-regular break-words text-secondary">

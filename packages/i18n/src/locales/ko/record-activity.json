@@ -46,13 +46,16 @@
       "placeholder": "빈자리",
       "time_off": "휴가",
       "report": "보고서",
-      "automation": "자동화"
+      "automation": "자동화",
+      "time_entry": "시간 기록",
+      "time_week": "주간 기록"
     },
     "webhooks": {
       "title": "다른 기록",
       "default": "생성, 변경 또는 삭제",
       "review": "고객에게 전송 또는 답변",
-      "client_contact": "포털 참여"
+      "client_contact": "포털 참여",
+      "time_week": "보냄, 승인됨 또는 돌려보냄"
     }
   }
 }

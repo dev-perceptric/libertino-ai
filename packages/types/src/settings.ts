@@ -22,6 +22,7 @@ export type TWorkspaceSettingsTabs =
   | "numbers"
   | "working-hours"
   | "holidays"
+  | "time"
   | "approvals"
   | "documents"
   | "project-templates"

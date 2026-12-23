@@ -75,6 +75,10 @@ export const getTimeError = (error: unknown): string | undefined => {
 export const showTimeError = (title: string, error: unknown, fallback: string) =>
   setToast({ type: "error", title, message: getTimeError(error) ?? fallback });
 
+/** The server says this when hours changed after someone opened them. */
+export const isChanged = (error: unknown): boolean =>
+  typeof error === "object" && error !== null && "code" in error && error.code === "changed";
+
 export const isUsedUp = (error: unknown): error is TUsedUpConflict =>
   typeof error === "object" && error !== null && "code" in error && error.code === "used_up";
 

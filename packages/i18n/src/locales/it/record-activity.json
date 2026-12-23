@@ -46,13 +46,16 @@
       "placeholder": "Posti da assegnare",
       "time_off": "Assenze",
       "report": "Report",
-      "automation": "Automazioni"
+      "automation": "Automazioni",
+      "time_entry": "Registrazioni di tempo",
+      "time_week": "Settimane"
     },
     "webhooks": {
       "title": "Altri elementi",
       "default": "Creazione, modifica o eliminazione",
       "review": "Invio a un cliente o risposta",
-      "client_contact": "Accesso al portale"
+      "client_contact": "Accesso al portale",
+      "time_week": "Inviate, approvate o rimandate indietro"
     }
   }
 }

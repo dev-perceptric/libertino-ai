@@ -46,13 +46,16 @@
       "placeholder": "Puestos por asignar",
       "time_off": "Ausencias",
       "report": "Informes",
-      "automation": "Automatizaciones"
+      "automation": "Automatizaciones",
+      "time_entry": "Registros de tiempo",
+      "time_week": "Semanas"
     },
     "webhooks": {
       "title": "Más registros",
       "default": "Creación, cambio o eliminación",
       "review": "Envío a un cliente o respuesta",
-      "client_contact": "Se ha unido al portal"
+      "client_contact": "Se ha unido al portal",
+      "time_week": "Enviadas, aprobadas o devueltas"
     }
   }
 }

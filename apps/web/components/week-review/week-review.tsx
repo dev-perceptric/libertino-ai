@@ -24,7 +24,7 @@ import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { Header } from "@plane/blocks/layout";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
-import type { TTimeError, TWeekMark, TWeekReview } from "@plane/types";
+import type { TWeekMark, TWeekReview } from "@plane/types";
 import { cn } from "@plane/utils";
 // components
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
@@ -37,7 +37,7 @@ import { PageHead } from "@/components/core/page-title";
 import { useWeekDates } from "@/components/my-week/helper";
 import { RecordActivityList } from "@/components/record-activity/record-activity-list";
 import { ApprovalBadge } from "@/components/time-tracking/approval-badge";
-import { getTimeError, showTimeError, useDuration } from "@/components/time-tracking/helper";
+import { getTimeError, isChanged, showTimeError, useDuration } from "@/components/time-tracking/helper";
 // hooks
 import { useUser } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
@@ -59,12 +59,8 @@ const timeWeeksService = new TimeWeeksService();
 
 /** How far the search for the next week goes. */
 const PAGE = 50;
-/** The server says this when hours changed after someone opened the week. */
-const CHANGED = "changed";
 
 type TNotes = Readonly<Record<string, string>>;
-
-const getCode = (error: unknown) => (error as TTimeError | undefined)?.code;
 
 const jumpTo = (id: string | undefined) => {
   const target = id ? document.getElementById(id) : null;
@@ -155,7 +151,7 @@ const Review = observer(function Review(props: TReviewProps) {
       await onReload();
       await openNext();
     } catch (error) {
-      if (getCode(error) === CHANGED) setNotice("changed");
+      if (isChanged(error)) setNotice("changed");
       else {
         showTimeError(t("time_weeks.review.failed"), error, t("time_weeks.week.no_connection"));
         // Someone else may have decided. Then there's nothing left to do here
@@ -187,9 +183,7 @@ const Review = observer(function Review(props: TReviewProps) {
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
           <PersonLabel name={person.name} avatarUrl={person.avatar_url} />
-          <h1 className="text-h4-semibold break-words text-primary">
-            {formatRange(week.first_day, week.last_day)}
-          </h1>
+          <h1 className="text-h4-semibold break-words text-primary">{formatRange(week.first_day, week.last_day)}</h1>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body-sm-regular text-secondary tabular-nums">
             {week.total_minutes > 0 && facts.join(" · ")}
             {!week.can_decide && <ApprovalBadge approval={week.state === "sent" ? "waiting" : week.state} />}

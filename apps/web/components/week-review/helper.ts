@@ -20,14 +20,24 @@ export const getMarkTarget = (week: TWeekReview, mark: TWeekMark): string | unde
 };
 
 /** What an approver compares: everything that says how much time went where. */
-export type TOldEntry = Pick<TReviewEntry, "date" | "minutes" | "billable_minutes" | "note" | "work_item" | "line_name">;
+export type TOldEntry = Pick<
+  TReviewEntry,
+  "date" | "minutes" | "billable_minutes" | "note" | "work_item" | "line_name"
+>;
 
 /** How the entries were the last time someone saw this week. Empty for the ones that are new since. */
 export type TSeen = ReadonlyMap<string, TOldEntry>;
 
 export const getSeen = (week: TWeekReview): TSeen => new Map(getEntries(week).map((entry) => [entry.id, entry]));
 
-const COMPARED = ["date", "minutes", "billable_minutes", "note", "work_item", "line_name"] as const satisfies readonly (keyof TOldEntry)[];
+const COMPARED = [
+  "date",
+  "minutes",
+  "billable_minutes",
+  "note",
+  "work_item",
+  "line_name",
+] as const satisfies readonly (keyof TOldEntry)[];
 
 /** What's different from before. */
 export const getDifferences = (entry: TReviewEntry, old: TOldEntry | null | undefined) =>
