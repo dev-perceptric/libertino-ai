@@ -96,9 +96,7 @@ export const useHoursText = () => {
       return new Intl.ListFormat(locale, { type: "unit" }).format(
         groups.map(({ first, last, minutes }) => {
           const days =
-            first === last
-              ? names[first]
-              : t("working_hours.days", { first: names[first], last: names[last] });
+            first === last ? names[first] : t("working_hours.days", { first: names[first], last: names[last] });
           return `${days} ${formatDuration(minutes)}`;
         })
       );

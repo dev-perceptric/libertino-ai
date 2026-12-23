@@ -7,7 +7,7 @@
 # Django imports
 from django.utils.module_loading import import_string
 
-APPROVAL_KINDS = ["plane.tests.approval_kinds.StickyKind"]  # ApprovalKind classes: time-off
+APPROVAL_KINDS = []  # ApprovalKind classes: time-off
 EVENT_LISTENERS = []  # fn(event: dict) -> None: automations
 ABSENCES = []  # see working_time: time-off
 CLOSE_CHECKS = []  # CloseCheck classes: projects-a, planning, later money tracks
