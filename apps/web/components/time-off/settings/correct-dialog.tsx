@@ -60,7 +60,8 @@ const CorrectForm = observer(function CorrectForm(props: Props & { row: TTimeOff
   // states
   const [kindId, setKindId] = useState(row.sums[0]?.kind.id ?? "");
   const [numbers, setNumbers] = useState(() => getNumbers(row.sums[0]));
-  const [startedOn, setStartedOn] = useState<string | null>(null);
+  /** The day they started, and the yearly number their share was worked out with. */
+  const [start, setStart] = useState<{ day: string; own: string } | null>(null);
   const [note, setNote] = useState("");
   const [errors, setErrors] = useState<{ numbers?: string; note?: string }>({});
   const [isSaving, setIsSaving] = useState(false);
@@ -79,16 +80,23 @@ const CorrectForm = observer(function CorrectForm(props: Props & { row: TTimeOff
     setErrors({ ...errors, numbers: undefined });
   };
 
-  const handleStart = async (date: Date | null) => {
-    if (!date) return;
-    const day = toPayloadDate(date);
-    setStartedOn(day);
+  /** Their share from that day on: of their own number, or else of everyone's. */
+  const fillShare = async (day: string) => {
+    setStart({ day, own: numbers.own });
     try {
-      const amount = await timeOffService.share(workspaceSlug, kindId, day);
+      const amount = await timeOffService.share(workspaceSlug, kindId, day, toDays(numbers.own));
       setNumbers((current) => ({ ...current, amount: String(amount) }));
     } catch (error) {
       setErrors({ numbers: getErrorMessage(error, t("client_portal.common.try_again")) });
     }
+  };
+
+  const handleStart = (date: Date | null) => {
+    if (date) void fillShare(toPayloadDate(date));
+  };
+
+  const handleOwnBlur = () => {
+    if (start && start.own !== numbers.own) void fillShare(start.day);
   };
 
   /** Only what changed, or nothing when a number doesn't work. */
@@ -143,6 +151,7 @@ const CorrectForm = observer(function CorrectForm(props: Props & { row: TTimeOff
       hint={hint}
       value={numbers[name]}
       onChange={(e) => change({ [name]: e.target.value })}
+      onBlur={name === "own" ? handleOwnBlur : undefined}
     />
   );
 
@@ -163,6 +172,7 @@ const CorrectForm = observer(function CorrectForm(props: Props & { row: TTimeOff
                 onChange={(id) => {
                   setKindId(id);
                   setNumbers(getNumbers(sums.find(({ kind }) => kind.id === id)));
+                  setStart(null);
                 }}
                 options={sums.map(({ kind }) => ({ value: kind.id, label: getName(kind) }))}
               />
@@ -176,8 +186,8 @@ const CorrectForm = observer(function CorrectForm(props: Props & { row: TTimeOff
               <DateSelect
                 variant="select-md"
                 className="w-full max-w-none"
-                value={startedOn ? parseDay(startedOn) : null}
-                onChange={(date) => void handleStart(date)}
+                value={start ? parseDay(start.day) : null}
+                onChange={handleStart}
                 defaultMonth={parseDay(row.joined_on > yearStart ? row.joined_on : today())}
                 placeholder={t("time_off.people.started_on_hint")}
                 weekStartsOn={userProfile?.start_of_the_week}

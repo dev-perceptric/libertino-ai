@@ -7,6 +7,7 @@
 // plane imports
 import { useTranslation } from "@plane/i18n";
 import type { TTimeOffSum } from "@plane/types";
+import { cn } from "@plane/utils";
 // local imports
 import { useAmount, useDays, useKindName } from "./helper";
 import { KindIcon } from "./kind-icon";
@@ -19,6 +20,7 @@ function SumCard({ sum }: { sum: TTimeOffSum }) {
   const getAmount = useAmount();
   const { formatDay } = useDays();
   // derived values
+  const nextBooked = next_year.planned + next_year.waiting;
   const lines = [
     { label: t("time_off.sums.given"), value: given, isShown: true },
     {
@@ -37,6 +39,7 @@ function SumCard({ sum }: { sum: TTimeOffSum }) {
       value: next_year.given + next_year.carried_over,
       isShown: true,
     },
+    { label: t("time_off.sums.next_booked"), value: nextBooked, isShown: nextBooked > 0 },
   ];
 
   return (
@@ -63,6 +66,16 @@ function SumCard({ sum }: { sum: TTimeOffSum }) {
               <dd className="shrink-0 text-primary tabular-nums">{getAmount(value, kind.unit)}</dd>
             </div>
           ))}
+        {nextBooked > 0 && (
+          <div className="flex justify-between gap-4 text-body-xs-medium">
+            <dt className="min-w-0 break-words text-secondary">{t("time_off.sums.next_left")}</dt>
+            <dd className={cn("shrink-0 tabular-nums", next_year.over > 0 ? "text-warning-primary" : "text-primary")}>
+              {next_year.over > 0
+                ? t("time_off.sums.over", { amount: getAmount(next_year.over, kind.unit) })
+                : getAmount(next_year.left, kind.unit)}
+            </dd>
+          </div>
+        )}
       </dl>
       {sum.note && (
         <p className="border-t border-subtle pt-3 text-body-xs-regular break-words text-secondary">

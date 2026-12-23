@@ -5,7 +5,7 @@
  */
 
 import { useState } from "react";
-import { sortBy, uniqBy } from "lodash-es";
+import { uniqBy } from "lodash-es";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { SelectField } from "@makeplane/propel/components/select-field";
@@ -18,6 +18,7 @@ import { PortalListLoader, PortalLoadError } from "@/components/client-portal/po
 import { useTimeOffRequests } from "@/hooks/use-time-off";
 // local imports
 import { DownloadButton } from "./download-button";
+import { sortByName } from "./helper";
 import { RequestRow } from "./request-row";
 import type { useTimeOffAddress } from "./use-address";
 
@@ -44,10 +45,12 @@ export function RequestsTab(props: { workspaceSlug: string; address: ReturnType<
   // hooks
   const { data: everything } = useTimeOffRequests(workspaceSlug, { scope: "team" }, LOOKS_AT);
   const { data, error, isValidating, mutate } = useTimeOffRequests(workspaceSlug, filters, count);
-  const { t } = useTranslation();
+  const { t, currentLocale } = useTranslation();
   // derived values
-  const people = sortBy(uniqBy(everything?.results.map((request) => request.person) ?? [], "id"), ({ name }) =>
-    name.toLocaleLowerCase()
+  const people = sortByName(
+    uniqBy(everything?.results.map((request) => request.person) ?? [], "id"),
+    ({ name }) => name,
+    currentLocale
   );
 
   const renderList = () => {

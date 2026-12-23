@@ -4,12 +4,14 @@
  * See the LICENSE file for details.
  */
 
-import { sortBy } from "lodash-es";
 // plane imports
 import { EUserPermissions } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import type { IUserLite } from "@plane/types";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
+// local imports
+import { sortByName } from "./helper";
 
 export type TTeamPerson = { id: string; name: string };
 
@@ -25,6 +27,7 @@ export const useTeam = (): TTeamPerson[] => {
   const {
     workspace: { workspaceMemberIds, getWorkspaceMemberDetails },
   } = useMember();
+  const { currentLocale } = useTranslation();
   const team = (workspaceMemberIds ?? [])
     .map((id) => getWorkspaceMemberDetails(id))
     .flatMap((details) =>
@@ -32,5 +35,5 @@ export const useTeam = (): TTeamPerson[] => {
         ? [{ id: details.member.id, name: getName(details.member) }]
         : []
     );
-  return sortBy(team, ({ name }) => name.toLocaleLowerCase());
+  return sortByName(team, ({ name }) => name, currentLocale);
 };
