@@ -46,8 +46,8 @@ from plane.utils.modules import module_on
 logger = logging.getLogger("plane.worker")
 
 
-def _send(emails, workspace, path, subject, heading, body, button, quote=""):
-    """Send one message, on its own, to each address."""
+def _send(emails, workspace, path, subject, heading, body, button, quote="", reply_to=None, attachments=()):
+    """Send one message, on its own, to each address. ``attachments`` are a name, the bytes and their type."""
     if not emails:
         return
     portal = portal_settings_data(workspace)
@@ -84,8 +84,11 @@ def _send(emails, workspace, path, subject, heading, body, button, quote=""):
             from_email=from_email,
             to=[email],
             connection=connection,
+            reply_to=[reply_to] if reply_to else None,
         )
         message.attach_alternative(html_content, "text/html")
+        for attachment in attachments:
+            message.attach(*attachment)
         message.send()
     logger.info("Client portal email sent")
 

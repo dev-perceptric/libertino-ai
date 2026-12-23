@@ -20,6 +20,7 @@ from plane.app.views.budget.base import amount_text
 from plane.db.models import BudgetState, InvoiceLine, InvoiceState, MoneyAccess, WorkspaceMember
 from plane.utils.activity import Change, changes_between, record_activity
 from plane.utils.api import asked_page, person_ref
+from plane.utils.invoice_files import files_of, remove_files
 from plane.utils.invoice_sources import choices_of, work_of
 from plane.utils.invoices import GROUPS, amount_of, make_draft
 
@@ -273,5 +274,6 @@ class InvoiceEndpoint(BillingBaseView):
         with transaction.atomic():
             draft = self.draft_to_change(invoice_id, needs_version=False)
             record_activity(draft, "deleted", actor=request.user)
+            remove_files(files_of(draft))
             draft.delete(soft=False)
         return Response(status=status.HTTP_204_NO_CONTENT)

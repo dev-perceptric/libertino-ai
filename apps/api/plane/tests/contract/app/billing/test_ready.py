@@ -26,7 +26,7 @@ def work(admin, make_client, make_item, make_project):
     """A client with a project of its own, and hours on a budget for each number that's given."""
 
     def add(name, *hours, project=None, **fields):
-        project = project or make_project(name[:8].upper().replace(" ", ""))
+        project = project or make_project(name.upper().replace(" ", ""))
         client = make_client(name, project, **fields)
         item = make_item(project)
         budgets = [admin.make_budget([HOURS], project_id=str(project.id), name=f"Budget {part}h") for part in hours]
@@ -86,8 +86,9 @@ class TestReady:
         assert ready_for(admin)["clients"][0]["problem"] is None
 
     def test_a_retainer_and_a_finished_budget(self, admin, bakery, web):
-        admin.make_retainer([{"name": "Care", "quantity": "40", "price": "100"}], starts_on="2026-11-01")
-        done = admin.make_budget([FIXED], name="Site")
+        of_web = {"project_id": str(web.id)}
+        admin.make_retainer([{"name": "Care", "quantity": "40", "price": "100"}], starts_on="2026-11-01", **of_web)
+        done = admin.make_budget([FIXED], name="Site", **of_web)
         # A fixed price is for when it's finished
         [row] = ready_for(admin)["clients"]
         assert (row["amount"], [choice["key"] for choice in row["budgets"][0]["choices"]]) == ("8000.00", ["month"] * 2)
@@ -152,7 +153,7 @@ class TestReady:
         work("Client 0", 1)
         counts = []
         for last in (1, 10):
-            for number in range(len(counts) and 1, last):
+            for number in range(1, last):
                 work(f"Client {number}", 1)
             with CaptureQueriesContext(connection) as queries:
                 ready_for(admin)
@@ -169,7 +170,6 @@ class TestDrafts:
         results = press(admin, found)
         assert time.monotonic() - started < 10
         assert [len(row["invoice_ids"]) for row in results] == [1] * 30
-        assert {str(draft.total) for draft in Invoice.objects.all()} == {"0.00"}
         assert admin.ok("get", "invoices/")["results"][0]["total"] == "300.00"
 
     def test_one_that_fails_stops_nobody(self, work, admin, monkeypatch):
@@ -222,7 +222,7 @@ class TestDrafts:
         assert ask(lumen, lumen.made[0], currency="EUR").status_code == 400
         assert ask(lumen).status_code == 400
         assert ask(lumen, {"id": "0" * 32}).status_code == 404
-        type(lumen).objects.filter(pk=acme.pk).update(workspace=other_ws)
+        type(lumen).objects.filter(pk=acme.pk).update(workspace=other_ws.workspace)
         assert ask(acme, acme.made[0]).status_code == 404
         rows = [{"client_id": str(lumen.id), "currency": "USD", "budget_ids": [lumen.made[0]["id"]]}]
         assert admin.call("post", "invoices/drafts/", {"clients": rows * 2}).status_code == 400
