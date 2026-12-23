@@ -23,6 +23,12 @@ import { NotificationSwitchesService } from "@/services/notification-switches.se
 
 const notificationSwitchesService = new NotificationSwitchesService();
 
+/** What the messages of a module are about, for modules that say so. */
+const ABOUT: Readonly<Record<string, string>> = {
+  workspace: "module_switches.notifications.working_hours_about",
+  time: "time_weeks.settings.notifications_about",
+};
+
 /** Which messages a workspace may send about its records, in the app and by email. Guests get none. */
 export const NotificationSwitchesForm = observer(function NotificationSwitchesForm() {
   // store hooks
@@ -69,11 +75,7 @@ export const NotificationSwitchesForm = observer(function NotificationSwitchesFo
         <div className="flex min-w-0 flex-col gap-1">
           <h4 className="text-body-sm-medium text-primary">{name}</h4>
           <p className="text-body-xs-regular text-tertiary">
-            {t(
-              isWorkspace
-                ? "module_switches.notifications.working_hours_about"
-                : "module_switches.notifications.module_about"
-            )}
+            {t(ABOUT[row.module] ?? "module_switches.notifications.module_about")}
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-x-6 gap-y-3">
