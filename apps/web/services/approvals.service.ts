@@ -42,8 +42,15 @@ export class ApprovalsService extends APIService {
   }
 
   /** Resolves when at least one was decided. When none was, it throws the same answer with an `error`. */
-  async decide(workspaceSlug: string, ids: string[], state: TApprovalDecision, note = ""): Promise<TApprovalDecided> {
-    return this.post(`/api/workspaces/${workspaceSlug}/approvals/decide/`, { ids, state, note })
+  async decide(
+    workspaceSlug: string,
+    ids: string[],
+    state: TApprovalDecision,
+    note = "",
+    /** What the reader saw, by request. One that changed since isn't decided. */
+    versions: Record<string, string> = {}
+  ): Promise<TApprovalDecided> {
+    return this.post(`/api/workspaces/${workspaceSlug}/approvals/decide/`, { ids, state, note, versions })
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data ?? error;
