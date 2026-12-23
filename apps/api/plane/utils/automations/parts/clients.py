@@ -1,0 +1,134 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+"""Clients and the people who work there."""
+
+# Django imports
+from django.db.models import Exists, OuterRef
+
+# Module imports
+from plane.db.models import ClientCompany, ClientCompanyProject, ClientContact
+from plane.utils.automations.parts.base import About, Field, Trigger, Word, linked, on_team
+from plane.utils.client_portal import person_name
+
+
+def project_names(company):
+    return ", ".join(
+        ClientCompanyProject.objects.filter(company=company, project__deleted_at__isnull=True)
+        .order_by("created_at")
+        .values_list("project__name", flat=True)
+    )
+
+
+def contact_name(contact):
+    return contact.name or (person_name(contact.user) if contact.user else "") or contact.email
+
+
+class TeamWideAbout(About):
+    """Records without a project: everyone on the team can open them, as on the clients page."""
+
+    def rows(self, user, slug):
+        return self.base(slug).filter(Exists(on_team(slug).filter(member=user)))
+
+    def company(self, record):
+        raise NotImplementedError
+
+    def project(self, record):
+        return None
+
+    def project_ids(self, record):
+        ids = ClientCompanyProject.objects.filter(company=self.company(record)).values_list("project_id", flat=True)
+        return {str(project_id) for project_id in ids}
+
+    def client(self, record, ctx):
+        return self.company(record)
+
+    def url(self, record, slug):
+        return f"/{slug}/clients/{self.company(record).id}/"
+
+
+class ClientAbout(TeamWideAbout):
+    key = "client"
+    module = "clients"
+    can_list = True
+    roles = ("made_by", "lead", "workspace_admins")
+    actions = ("tell", "email_client", "make_work_item")
+    fields = [
+        Field("name", "text", "name", show=lambda company, ctx: company.name),
+        Field("client", "ids", "id", of="client", show=lambda company, ctx: company.name),
+        Field(
+            "project",
+            "ids",
+            match=linked("pk", "company_id", "project_id"),
+            of="project",
+            show=lambda company, ctx: project_names(company),
+        ),
+        Field("created_at", "date", "created_at", is_moment=True),
+    ]
+    words = [
+        Word("name", lambda company, ctx: company.name, for_client=True),
+        Word("client", lambda company, ctx: company.name, for_client=True),
+        Word("project", lambda company, ctx: project_names(company)),
+        Word("made_by", lambda company, ctx: person_name(company.created_by)),
+    ]
+
+    def base(self, slug):
+        return ClientCompany.objects.filter(workspace__slug=slug).select_related("created_by")
+
+    def in_projects(self, rows, project_ids):
+        return rows.filter(
+            Exists(ClientCompanyProject.objects.filter(company_id=OuterRef("pk"), project_id__in=project_ids))
+        )
+
+    def company(self, company):
+        return company
+
+
+class ContactAbout(TeamWideAbout):
+    key = "client_contact"
+    module = "clients"
+    roles = ("made_by", "lead", "workspace_admins")
+    actions = ("tell", "email_client", "make_work_item")
+    fields = [
+        Field("name", "text", "name", show=lambda contact, ctx: contact_name(contact)),
+        Field("client", "ids", "company_id", of="client", show=lambda contact, ctx: contact.company.name),
+        Field(
+            "project",
+            "ids",
+            match=linked("company_id", "company_id", "project_id"),
+            of="project",
+            show=lambda contact, ctx: project_names(contact.company),
+        ),
+        Field("created_at", "date", "created_at", is_moment=True),
+    ]
+    words = [
+        Word("name", lambda contact, ctx: contact_name(contact), for_client=True),
+        Word("client", lambda contact, ctx: contact.company.name, for_client=True),
+        Word("project", lambda contact, ctx: project_names(contact.company)),
+        Word("made_by", lambda contact, ctx: person_name(contact.created_by)),
+    ]
+
+    def base(self, slug):
+        return ClientContact.objects.filter(
+            company__workspace__slug=slug, company__deleted_at__isnull=True
+        ).select_related("company", "user", "created_by")
+
+    def in_projects(self, rows, project_ids):
+        return rows.filter(
+            Exists(ClientCompanyProject.objects.filter(company_id=OuterRef("company_id"), project_id__in=project_ids))
+        )
+
+    def company(self, contact):
+        return contact.company
+
+    def name(self, contact):
+        return contact_name(contact)
+
+
+abouts = [ClientAbout(), ContactAbout()]
+triggers = [
+    Trigger("client.created", "client", listens=(("client", "created"),)),
+    Trigger("client.contact_joined", "client_contact", listens=(("client_contact", "joined"),)),
+]
+recipes = []
