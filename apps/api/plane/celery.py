@@ -98,6 +98,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.exporter_expired_task.delete_old_s3_link",
         "schedule": crontab(hour=3, minute=45),  # UTC 03:45
     },
+    "check-every-day-to-remind-admins-of-approvals": {
+        "task": "plane.bgtasks.approvals_task.remind_admins",
+        "schedule": crontab(hour=6, minute=0),  # UTC 06:00
+    },
 }
 
 

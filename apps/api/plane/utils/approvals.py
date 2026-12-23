@@ -10,6 +10,7 @@ own state in ``on_decided``. The ``Approval`` row decides; the record only copie
 
 # Python imports
 import zoneinfo
+from datetime import timedelta
 from functools import cached_property
 
 # Django imports
@@ -21,7 +22,11 @@ from plane.app.permissions import ROLE
 from plane.db.models import Approval, ApprovalSetting, ApprovalStandIn, ApprovalState, User, WorkspaceMember
 from plane.utils import registry
 from plane.utils.client_portal import person_name
+from plane.utils.modules import modules_on
 from plane.utils.notify import notify
+
+# After this, all admins hear about it and find it in their inbox
+LATE_AFTER = timedelta(days=3)
 
 
 class ApprovalError(Exception):
@@ -174,6 +179,15 @@ class Approvers:
             return False
         return user.id == own.manager_id or user == self._in_charge(own.manager_id, own.member_id)
 
+    def could_decide(self, user) -> bool:
+        """Whether requests can reach them at all: an admin, someone's manager, or who stands in for one."""
+        member = self.members.get(user.id)
+        if member is None:
+            return False
+        if member.role == ROLE.ADMIN.value:
+            return True
+        return any(user in self._choose(row.member)[1] for row in self.members.values() if row.member_id != user.id)
+
 
 def approvers_for(person, workspace, first=None) -> list[User]:
     return Approvers(workspace).of(person, first)
@@ -189,6 +203,33 @@ def asks(kind: ApprovalKind, workspace) -> bool:
     if not kind.can_switch:
         return True
     return ApprovalSetting.objects.filter(workspace=workspace, kind=kind.key, is_on=True).exists()
+
+
+def is_late(approval) -> bool:
+    return approval.created_at < timezone.now() - LATE_AFTER
+
+
+def waiting(workspace_slug: str, keep=lambda approval: True) -> list[tuple[ApprovalKind, Approval, object]]:
+    """What waits for a yes, oldest first, with its record. Without modules that are off and deleted records.
+
+    ``keep`` leaves approvals out before their records are loaded.
+    """
+    on = modules_on(workspace_slug)
+    shown = {key: rules for key, rules in kinds().items() if rules.module in on}
+    if not shown:
+        return []
+    rows = (
+        Approval.objects.filter(workspace__slug=workspace_slug, state=ApprovalState.WAITING, kind__in=shown)
+        .select_related("person__avatar_asset", "approver")
+        .order_by("created_at", "id")
+    )
+    rows = [row for row in rows if keep(row)]
+    records = {
+        key: rules.get_records(ids)
+        for key, rules in shown.items()
+        if (ids := [row.record_id for row in rows if row.kind == key])
+    }
+    return [(shown[row.kind], row, record) for row in rows if (record := records[row.kind].get(row.record_id))]
 
 
 def ask(kind: str, record, *, person, workspace) -> Approval | None:
@@ -295,13 +336,16 @@ def decide(kind: str, record_id, *, by, state, note="") -> Approval:
 
 
 @transaction.atomic
-def decide_row(kind: str, rows, *, by, state, note="") -> Approval:
-    """``decide`` for the latest of these approvals. The inbox uses it to answer exactly what it showed."""
+def decide_row(kind: str, rows, *, by, state, note="", team: Approvers | None = None) -> Approval:
+    """``decide`` for the latest of these approvals. The inbox uses it to answer exactly what it showed.
+
+    ``team`` saves loading the team again when many are decided in one request.
+    """
     rules, note = kinds()[kind], note.strip()
     if state not in (ApprovalState.APPROVED, ApprovalState.SENT_BACK):
         raise ValueError(state)
     approval, record = _locked(rules, rows)
-    if not Approvers(approval.workspace).can_decide(by, approval):
+    if not (team or Approvers(approval.workspace)).can_decide(by, approval):
         raise NotAllowed("Someone else decides this one.")
     if state == ApprovalState.SENT_BACK and not note:
         raise NoteNeeded("Add a note, so they know what to change.")
