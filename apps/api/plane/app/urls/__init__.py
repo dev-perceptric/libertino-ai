@@ -30,6 +30,8 @@ from .module_switches import urlpatterns as module_switches_urls
 from .record_activity import urlpatterns as record_activity_urls
 from .notification_switches import urlpatterns as notification_switches_urls
 from .number_series import urlpatterns as number_series_urls
+from .approvals import urlpatterns as approvals_urls
+from .working_hours import urlpatterns as working_hours_urls
 
 urlpatterns = [
     *analytic_urls,
@@ -60,4 +62,6 @@ urlpatterns = [
     *record_activity_urls,
     *notification_switches_urls,
     *number_series_urls,
+    *approvals_urls,
+    *working_hours_urls,
 ]
