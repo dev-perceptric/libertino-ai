@@ -228,7 +228,10 @@ class PortalJoinEndpoint(BaseAPIView):
     def get_contact(self, slug, token):
         contact = (
             ClientContact.objects.filter(
-                token=str(token or ""), company__workspace__slug=slug, company__deleted_at__isnull=True
+                token=str(token or ""),
+                invited_at__isnull=False,
+                company__workspace__slug=slug,
+                company__deleted_at__isnull=True,
             )
             .select_related("company__workspace")
             .first()

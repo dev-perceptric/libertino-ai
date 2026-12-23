@@ -93,7 +93,9 @@ def _item_path(item):
 
 def _contact_emails(item, exclude_user_id=None, everyone=False):
     """The person who asked, or everyone at the company for work the team started and for reviews."""
-    contacts = ClientContact.objects.filter(company_id=item.company_id, user__isnull=False, user__is_active=True)
+    contacts = ClientContact.objects.filter(
+        company_id=item.company_id, user__isnull=False, user__is_active=True, invited_at__isnull=False
+    )
     if not everyone and item.requested_by_id:
         requester = contacts.filter(user_id=item.requested_by_id)
         contacts = requester if requester.exists() else contacts
@@ -105,7 +107,9 @@ def _contact_emails(item, exclude_user_id=None, everyone=False):
 @shared_task
 def client_invitation_email(contact_id, inviter_id):
     try:
-        contact = ClientContact.objects.select_related("company__workspace").get(pk=contact_id, user__isnull=True)
+        contact = ClientContact.objects.select_related("company__workspace").get(
+            pk=contact_id, user__isnull=True, invited_at__isnull=False
+        )
         workspace = contact.company.workspace
         portal_name = portal_settings_data(workspace)["name"]
         inviter = person_name(User.objects.get(pk=inviter_id))

@@ -46,7 +46,6 @@ from plane.db.models import (
     WorkspaceMember,
 )
 from plane.db.models.intake import IntakeIssueStatus
-from plane.db.models.portal import get_contact_token
 from plane.utils.client_portal import (
     MAX_FILES,
     PortalError,
@@ -56,6 +55,7 @@ from plane.utils.client_portal import (
     client_status,
     companies_for_project,
     file_rows,
+    invite_contact,
     is_waiting,
     person_name,
     portal_settings_data,
@@ -88,9 +88,12 @@ def contact_data(contact, with_token=False):
         "email": contact.email,
         "avatar_url": contact.user.avatar_url if contact.user else None,
         "joined_at": contact.joined_at,
-        "invited_at": contact.created_at,
+        # Empty: on the list, but not invited to the portal
+        "invited_at": contact.invited_at,
+        "can_approve": contact.can_approve,
+        "handles_invoices": contact.handles_invoices,
         # Lets an admin share the invitation by hand when email isn't set up
-        **({"token": contact.token} if with_token and contact.user_id is None else {}),
+        **({"token": contact.token} if with_token and contact.invited_at and contact.user_id is None else {}),
     }
 
 
@@ -327,6 +330,7 @@ class ClientsEndpoint(ClientsBaseView):
                 if share_existing:
                     share_existing_work(company, project)
                 contact = ClientContact.objects.create(company=company, email=email)
+                invite_contact(contact)
         except IntegrityError:
             return bad_request("You already have a client with this name.", field="name")
         if new_project:
@@ -377,6 +381,7 @@ class ClientContactsEndpoint(ClientsBaseView):
         try:
             with transaction.atomic():
                 contact = ClientContact.objects.create(company=company, email=email, name=name)
+                invite_contact(contact)
         except IntegrityError:
             return bad_request("You already invited this person.", field="email")
         client_invitation_email.delay(str(contact.id), str(request.user.id))
@@ -393,8 +398,7 @@ class ClientContactEndpoint(ClientsBaseView):
         contact = self.get_contact(slug, company_id, contact_id)
         if contact.user_id:
             return bad_request("This person already joined.")
-        contact.token = get_contact_token()
-        contact.save(update_fields=["token"])
+        invite_contact(contact)
         client_invitation_email.delay(str(contact.id), str(request.user.id))
         return self.company_response(slug, company_id)
 

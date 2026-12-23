@@ -95,7 +95,7 @@ def make_client(ws):
         for project in projects:
             ClientCompanyProject.objects.create(company=company, project=project)
         user = UserFactory()
-        ClientContact.objects.create(company=company, email=user.email, user=user)
+        ClientContact.objects.create(company=company, email=user.email, user=user, invited_at=timezone.now())
         return company, user
 
     return make

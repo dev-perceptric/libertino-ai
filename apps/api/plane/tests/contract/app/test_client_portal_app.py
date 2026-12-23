@@ -10,6 +10,7 @@ from uuid import uuid4
 
 import pytest
 from django.core import mail
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from plane.authentication.utils.redirection_path import get_redirection_path
@@ -78,7 +79,9 @@ def _client(user):
 def _person(company, name="Cleo Park", **kwargs):
     first, last = name.split(" ")
     user = UserFactory(first_name=first, last_name=last, display_name=first.lower(), is_email_verified=True)
-    ClientContact.objects.create(company=company, email=user.email, user=user, name=name, **kwargs)
+    ClientContact.objects.create(
+        company=company, email=user.email, user=user, name=name, **{"invited_at": timezone.now(), **kwargs}
+    )
     return user
 
 
@@ -274,7 +277,7 @@ class TestInvitations:
 
     def test_only_a_verified_email_connects_invitations_at_sign_in(self, acme):
         for email, verified in (("in@acme.test", True), ("out@acme.test", False)):
-            ClientContact.objects.create(company=acme, email=email)
+            ClientContact.objects.create(company=acme, email=email, invited_at=timezone.now())
             user = UserFactory(email=email, is_email_verified=verified)
             post_user_auth_workflow(user, True, None)
             assert ClientContact.objects.filter(email=email, user=user).exists() is verified
@@ -288,7 +291,9 @@ class TestInvitations:
 
     def test_a_team_member_keeps_their_workspace_as_start_page(self, owner, ws):
         elsewhere = ClientCompany.objects.create(workspace=WorkspaceFactory(slug="else"), name="Us")
-        ClientContact.objects.create(company=elsewhere, email=owner.email, user=owner)
+        ClientContact.objects.create(
+            company=elsewhere, email=owner.email, user=owner, invited_at=timezone.now()
+        )
         Profile.objects.update_or_create(user=owner, defaults={"is_onboarded": True, "last_workspace_id": ws.id})
         assert get_redirection_path(owner) == "northside"
 
