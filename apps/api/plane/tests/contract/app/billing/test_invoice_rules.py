@@ -9,6 +9,7 @@ import pytest
 from plane.celery import app as celery_app
 from plane.db.models import AutomationRun, Budget, ClientCompanyProject, Invoice
 from plane.tests.contract.app.automations.helpers import add_rule, event, only, tell, when
+from plane.tests.contract.app.automations.test_recipes import filled
 from plane.tests.contract.app.billing.conftest import HOUR, sent
 from plane.tests.contract.app.billing.test_budget_invoiced import HOURS, Books
 from plane.tests.contract.app.billing.test_drafts import make, pick
@@ -182,7 +183,13 @@ def test_no_action_sends_an_invoice(invoice, admin):
     assert {action for trigger in found for action in trigger["actions"]} == {"tell", "make_work_item"}
 
 
-def test_a_ready_made_rule(admin):
+def test_a_ready_made_rule(invoice, admin, told, fire):
     recipes = admin.ok("get", "automation-recipes/")["recipes"]
     [recipe] = [row for row in recipes if row["key"] == "invoice_opened"]
-    assert recipe["trigger"]["key"] == "invoice.opened"
+    rule = filled(recipe, {})
+    rule["actions"][0]["text"] = "{client} opened invoice {number}."
+    body = {**rule, "name": "Opened", "is_everywhere": True, "recipe": "invoice_opened", "state": "on"}
+    saved = admin.ok("post", "automations/", body)
+    assert (saved["missing"], saved["warnings"], saved["state"]) == ([], [], "on")
+    fire("opened", invoice)
+    assert told == [(admin.user.id, "Bakery opened invoice INV-0001.")]
