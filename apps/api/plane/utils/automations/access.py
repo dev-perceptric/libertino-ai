@@ -6,6 +6,7 @@
 
 # Python imports
 from collections import defaultdict
+from functools import cached_property
 
 # Django imports
 from django.db.models import Q
@@ -62,10 +63,24 @@ class Editor:
     def __init__(self, user, slug):
         self.user, self.slug = user, slug
         self.is_admin = is_workspace_admin(user, slug)
+
+    @cached_property
+    def open_ids(self):
+        """Projects where they're on the team, as text."""
+        return _as_text(team_project_ids(self.user, self.slug))
+
+    @cached_property
+    def project_ids(self):
+        """Projects they can make rules for."""
         if self.is_admin:
-            self.project_ids = _as_text(team_project_ids(user, slug))
-        else:
-            self.project_ids = _as_text(admin_project_ids(user, slug)) if is_on_team(user, slug) else set()
+            return self.open_ids
+        return _as_text(admin_project_ids(self.user, self.slug)) if is_on_team(self.user, self.slug) else set()
+
+    @cached_property
+    def closed_ids(self):
+        """Live projects of the workspace they aren't in. A deleted project never keeps anyone from its rules."""
+        projects = Project.objects.filter(workspace__slug=self.slug).exclude(id__in=self.open_ids)
+        return _as_text(projects.values_list("id", flat=True))
 
     def can_create(self, project_id=None):
         if self.is_admin:
@@ -74,7 +89,7 @@ class Editor:
 
     def can_edit(self, automation):
         if self.is_admin:
-            return automation.is_everywhere or set(automation.project_ids) <= self.project_ids
+            return automation.is_everywhere or not set(automation.project_ids) & self.closed_ids
         return (
             not automation.is_everywhere
             and len(automation.project_ids) == 1

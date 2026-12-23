@@ -24,7 +24,7 @@ from django.utils import timezone
 
 # Module imports
 from plane.db.models import ClientCompany, Label, Module, Project, ProjectMember, State
-from plane.utils.automations.access import Editor, sees_money
+from plane.utils.automations.access import Editor, owner_problems, sees_money
 from plane.utils.automations.conditions import is_group, leaves, ops_for
 from plane.utils.automations.dates import MAX_DAYS
 from plane.utils.automations.errors import ContentError
@@ -591,6 +591,19 @@ def uses_money(content, offer):
     groups = [content["conditions"], (trigger.get("each") or {}).get("conditions")]
     used = [fields.get(item.get("field")) for group in groups for _, item in leaves(group or {})]
     return bool(known and known.is_money) or any(field and field.is_money for field in used)
+
+
+def problems(automations, offer):
+    """``owner_problems``, and a rule that looks at amounts its owner no longer sees."""
+    found = owner_problems(automations)
+    for automation in automations:
+        if (
+            not found[automation.id]
+            and uses_money(content_of(automation), offer)
+            and not sees_money(automation.owner, automation.workspace.slug)
+        ):
+            found[automation.id] = "owner_lost_access"
+    return found
 
 
 def warnings(automation):

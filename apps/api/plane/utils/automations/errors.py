@@ -9,3 +9,12 @@ class ContentError(ValueError):
     def __init__(self, message, part="", index=None):
         super().__init__(message)
         self.payload = {"error": message, "part": part, "index": index}
+
+
+class RuleError(Exception):
+    """A rule that can't be changed like this. ``payload`` is the answer, ``status`` its HTTP status."""
+
+    def __init__(self, message, status=400, **extra):
+        super().__init__(message)
+        self.status = status
+        self.payload = {"error": message, **extra}
