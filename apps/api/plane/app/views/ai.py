@@ -5,9 +5,11 @@
 """AI help for the team. Guests and clients get none of it."""
 
 # Python imports
+import json
 from datetime import date
 
 # Django imports
+from django.core.serializers.json import DjangoJSONEncoder
 from django.db import transaction
 from django.utils import timezone
 
@@ -18,6 +20,9 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
+from plane.bgtasks.issue_activities_task import issue_activity
+from plane.bgtasks.issue_description_version_task import issue_description_version_task
+from plane.bgtasks.webhook_task import model_activity
 from plane.db.models import (
     AI_FEATURES,
     AIAction,
@@ -31,9 +36,10 @@ from plane.db.models import (
 )
 from plane.license.utils.encryption import decrypt_data, encrypt_data
 from plane.throttles.ai import AIRateThrottle
-from plane.utils.ai import gate, history, providers, summary, update_draft, writing
+from plane.utils.ai import gate, history, providers, summary, update_draft, work_items, writing
 from plane.utils.ai.providers import AIError
 from plane.utils.client_portal import client_items, companies_for_project, person_name
+from plane.utils.host import base_host
 from plane.utils.modules import NeedsModule
 from plane.utils.time_tracking import is_workspace_admin, team_project_ids
 
@@ -423,6 +429,102 @@ class AIUpdateDraftEndpoint(AIQuestionView):
                 raise FieldError("company_id", "Pick a client of this project.")
         project = Project.objects.get(pk=data["project_id"])
         return Response(update_draft.draft(settings, request.user, project, company, data["today"]))
+
+
+class NotesSerializer(serializers.Serializer):
+    project_id = serializers.UUIDField()
+    notes = serializers.CharField(required=False, allow_blank=True)
+    # Or a client's request, instead of notes
+    request_issue_id = serializers.UUIDField(required=False, allow_null=True)
+
+    def validate(self, data):
+        if data.get("notes") is None and not data.get("request_issue_id"):
+            raise serializers.ValidationError({"notes": "Add some notes."})
+        return data
+
+
+class AIWorkItemsEndpoint(AIQuestionView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug):
+        data = checked(NotesSerializer(data=request.data))
+        project_id, request_id = data["project_id"], data.get("request_issue_id")
+        settings = gate.check(request.user, slug, "work_items", project_id=project_id)
+        notes = data.get("notes") or ""
+        if request_id:
+            item = client_items().get(issue_id=request_id, project_id=project_id, workspace__slug=slug, is_request=True)
+            gate.check(request.user, slug, "work_items", company_id=item.company_id)
+            notes = work_items.request_text(item)
+        project = Project.objects.get(pk=project_id)
+        return Response(work_items.suggest(settings, request.user, project, notes, request_id))
+
+
+class NewWorkItemSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=work_items.MAX_NAME)
+    text = serializers.CharField(max_length=work_items.MAX_ITEM_TEXT, allow_blank=True, default="")
+    assignee_id = serializers.UUIDField(allow_null=True, default=None)
+    target_date = serializers.DateField(allow_null=True, default=None)
+
+
+class AddWorkItemsSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    show_client = serializers.BooleanField(default=False)
+    items = serializers.ListField(child=NewWorkItemSerializer(), min_length=1, max_length=50)
+
+
+class AIAddWorkItemsEndpoint(AIBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug):
+        """Add what a person checked. Nothing is asked or sent here, so it also works when AI was just turned off."""
+        data = checked(AddWorkItemsSerializer(data=request.data))
+        actions = AIAction.objects.filter(kind="work_items", person=request.user, workspace__slug=slug)
+        action = actions.select_related("project").get(
+            pk=data["id"],
+            project_id__in=team_project_ids(request.user, slug),
+            project__archived_at__isnull=True,
+            project__deleted_at__isnull=True,
+        )
+        try:
+            made = work_items.add(action, request.user, data["items"], data["show_client"])
+        except work_items.AlreadyAdded as error:
+            return Response({"error": str(error)}, status=status.HTTP_409_CONFLICT)
+        except work_items.AddError as error:
+            return Response({"error": str(error), "index": error.index}, status=status.HTTP_400_BAD_REQUEST)
+        for issue, fields in made:
+            self.tell(request, slug, issue, fields)
+        key = action.project.identifier
+        added = [{"id": str(issue.id), "key": f"{key}-{issue.sequence_id}", "name": issue.name} for issue, _ in made]
+        return Response({"added": added}, status=status.HTTP_201_CREATED)
+
+    @staticmethod
+    def tell(request, slug, issue, fields):
+        """The same history, notifications and webhooks as any new work item."""
+        origin = base_host(request=request, is_app=True)
+        issue_activity.delay(
+            type="issue.activity.created",
+            requested_data=json.dumps(fields, cls=DjangoJSONEncoder),
+            actor_id=str(request.user.id),
+            issue_id=str(issue.id),
+            project_id=str(issue.project_id),
+            current_instance=None,
+            epoch=int(timezone.now().timestamp()),
+            notification=True,
+            origin=origin,
+        )
+        model_activity.delay(
+            model_name="issue",
+            model_id=str(issue.id),
+            requested_data=fields,
+            current_instance=None,
+            actor_id=str(request.user.id),
+            slug=slug,
+            origin=origin,
+        )
+        issue_description_version_task.delay(
+            updated_issue=json.dumps(fields, cls=DjangoJSONEncoder),
+            issue_id=str(issue.id),
+            user_id=str(request.user.id),
+            is_creating=True,
+        )
 
 
 class RecordSerializer(serializers.Serializer):
