@@ -43,7 +43,9 @@ def add_to_project(project, user_ids, *, actor) -> None:
 
     known = {
         row.member_id: row
-        for row in ProjectMember.objects.select_for_update().filter(project=project, member_id__in=user_ids)
+        for row in ProjectMember.objects.select_for_update()
+        .filter(project=project, member_id__in=user_ids)
+        .order_by("id")
     }
     added = []
     for user_id, row in known.items():

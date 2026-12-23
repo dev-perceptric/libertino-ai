@@ -92,9 +92,10 @@ class PlaceholderEndpoint(PlaceholderBaseView):
     def delete(self, request, slug, pk):
         workspace = self.only_admins(request, slug)
         with transaction.atomic():
-            # Nobody can book it until this is through
+            # Its bookings first, as every other change does. Then nobody can book it until this is through
+            bookings = Booking.objects.filter(workspace=workspace, placeholder=pk)
+            list(bookings.select_for_update(of=("self",)).order_by("id"))
             row = self.locked(workspace, pk)
-            bookings = Booking.objects.filter(placeholder=row)
             count = bookings.count()
             if count and request.query_params.get("with_bookings") != "true":
                 what, them = ("1 booking", "it") if count == 1 else (f"{count} bookings", "them")

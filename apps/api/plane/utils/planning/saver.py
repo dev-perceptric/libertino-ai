@@ -519,7 +519,8 @@ class BookingSaver:
                 code="adds_people",
                 people=[{"id": str(user.id), "name": person_name(user)} for user in users],
             )
-        for project, users in missing.items():
+        # In the same order for everyone, so two changes at once can't block each other
+        for project, users in sorted(missing.items(), key=lambda item: item[0].id):
             add_to_project(project, [user.id for user in users], actor=self.user)
 
     # Saving
@@ -536,6 +537,8 @@ class BookingSaver:
 def check_days(first_day, last_day) -> None:
     if last_day < first_day:
         raise BookingError("The last day is before the first one.")
+    if first_day.year < 2000 or last_day.year > 2099:
+        raise BookingError("Pick days between 2000 and 2099.")
     if last_day >= first_day + relativedelta(years=2):
         raise BookingError("A booking can be up to two years long.")
 

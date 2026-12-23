@@ -4,6 +4,7 @@
 
 """Changing several bookings together: move, hand over, delete, split, and copy a week."""
 
+from datetime import date
 from uuid import uuid4
 
 import pytest
@@ -51,6 +52,13 @@ class TestMove:
     def test_bad_days(self, admin, ana, book, days):
         response = change(admin, "move", book(ana), days=days)
         assert (response.status_code, response.data) == (400, {"error": "Pick how many days to move them."})
+
+    def test_not_out_of_this_century(self, admin, ana, book):
+        """Ten years at a time, someone would get to a year that no calendar has."""
+        booking = book(ana, first=date(2095, 1, 3), last=date(2095, 1, 4))
+        response = change(admin, "move", booking, days=3654)
+        assert (response.status_code, response.data) == (400, {"error": "Pick days between 2000 and 2099."})
+        assert values("first_day") == [(date(2095, 1, 3),)]
 
     def test_picked_ones_leave_their_repeat(self, admin, ana, book):
         """Unless all of it moves."""
@@ -281,3 +289,10 @@ class TestCopyWeek:
         book(ana)
         leave(ws, ana)
         assert self.copy(admin, user_id=str(ana.id)).data == {"error": "Pick someone from your team."}
+
+
+def test_forty_bookings_ask_little(admin, ana, marco, book, django_assert_max_num_queries):
+    """Saving a booking takes four: the row, and its line in the history with a savepoint around it."""
+    rows = [book(user) for user in (ana, marco) for _ in range(20)]
+    with django_assert_max_num_queries(4 * 40 + 35):
+        assert change(admin, "move", *rows, days=7).status_code == 200
