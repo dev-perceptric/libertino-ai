@@ -69,10 +69,16 @@ def make_event(
 
 
 def _origin(requested_data) -> dict:
-    """Where a change to a work item came from, passed along as ``_source`` and ``_depth``."""
+    """Where a change to a work item came from, passed along as ``_source`` and ``_depth``.
+
+    Only server code sets them: ``plane.utils.parsers`` takes them out of every request.
+    """
     data = json.loads(requested_data) if requested_data else {}
     source, depth = (data.get("_source"), data.get("_depth")) if isinstance(data, dict) else (None, None)
-    return {"source": source if source in SOURCES else "app", "depth": depth if type(depth) is int else 0}
+    return {
+        "source": source if source in SOURCES else "app",
+        "depth": depth if type(depth) is int and depth > 0 else 0,
+    }
 
 
 def _side(name, identifier):
@@ -136,16 +142,20 @@ def _webhook_data(event) -> dict:
 
 
 def send_to_webhooks(event: dict) -> None:
-    """Send a change to the webhooks that asked for this kind of record. Money changes never leave."""
+    """Send a change to the webhooks that asked for this kind of record.
+
+    Money changes never leave. Other fields only do when the model lists them in ``WEBHOOK_FIELDS``, so a note or a
+    reason can't slip out. The rest of the message still says that something changed.
+    """
     record_type, verb = event["record_type"], event["verb"]
     if record_type == "work_item" or (record_type == "project" and verb in ("created", "updated", "deleted")):
         # These go out through webhook_activity already
         return
-    changes = [
-        {key: change[key] for key in ("field", "old", "new")} for change in event["changes"] if not change["is_money"]
-    ]
+    changes = [change for change in event["changes"] if not change["is_money"]]
     if verb == "updated" and not changes:
         return
+    public = getattr(record_model(record_type), "WEBHOOK_FIELDS", ())
+    changes = [{key: change[key] for key in ("field", "old", "new")} for change in changes if change["field"] in public]
     wanted = (
         Q(project=True) if record_type == "project" else Q(records__contains=[record_type]) | Q(records__contains=["*"])
     )

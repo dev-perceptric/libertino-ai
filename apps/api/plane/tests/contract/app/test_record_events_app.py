@@ -17,14 +17,16 @@ from plane.db.models import (
     ClientContact,
     ClientWorkItem,
     Cycle,
+    Intake,
     Issue,
     Module,
+    Project,
     ProjectUpdate,
     RecordActivity,
     ReviewRound,
     State,
 )
-from plane.tests.factories import ProjectFactory, UserFactory
+from plane.tests.factories import ProjectFactory, ProjectMemberFactory, UserFactory
 from plane.tests.team import BASE, client_for
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -171,6 +173,64 @@ class TestWorkItems:
             "issue.activity.updated", {"name": "y", "_source": "nonsense", "_depth": "x"}, {"name": "Homepage"}
         )
         assert (event["source"], event["depth"]) == ("app", 0)
+
+    def test_a_negative_depth_does_not_count(self, happens):
+        """It would let a rule run more often than the limit."""
+        requested = {"name": "x", "_source": "rule", "_depth": -5}
+        [event] = happens("issue.activity.updated", requested, {"name": "Homepage"})
+        assert (event["source"], event["depth"]) == ("rule", 0)
+
+    @pytest.fixture
+    def at_once(self, monkeypatch):
+        """The views queue issue_activity. Here it runs right away."""
+        monkeypatch.setattr(issue_activity, "delay", issue_activity)
+
+    @pytest.mark.usefixtures("at_once")
+    @pytest.mark.parametrize("format", ["json", "multipart"])
+    def test_a_request_cannot_say_where_it_came_from(self, admin, project, states, events, format):
+        url, claim = f"{BASE}/projects/{project.id}/issues/", {"_source": "rule", "_depth": -1000}
+        made = events(lambda: admin.post(url, {"name": "x", **claim}, format=format))
+        assert only(made, "work_item")["verb"] == "created"
+        issue = Issue.objects.get(name="x")
+        changed = events(
+            lambda: admin.patch(f"{url}{issue.id}/", {"name": "y", "_source": "bulk", "_depth": 3}, format=format)
+        )
+        assert only(changed, "work_item")["verb"] == "updated"
+        assert [(event["source"], event["depth"]) for event in (*made, *changed)] == [("app", 0)] * 2
+
+    @pytest.mark.usefixtures("at_once")
+    def test_neither_can_one_through_the_api(self, workspace, api_key_client, create_user, events):
+        project = ProjectFactory(workspace=workspace, name="Shop", identifier="SHOP")
+        ProjectMemberFactory(project=project, workspace=workspace, member=create_user, role=20)
+        State.objects.create(name="Todo", group="unstarted", project=project, workspace=workspace, default=True)
+        url = f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/issues/"
+        claim = {"_source": "bulk", "_depth": 3}
+        made = events(lambda: api_key_client.post(url, {"name": "x", **claim}, format="json"))
+        issue = Issue.objects.get(name="x")
+        changed = events(lambda: api_key_client.patch(f"{url}{issue.id}/", {"name": "y", **claim}, format="json"))
+        found = [event for event in (*made, *changed) if event["record_type"] == "work_item"]
+        assert [(event["verb"], event["source"], event["depth"]) for event in found] == [
+            ("created", "app", 0),
+            ("updated", "app", 0),
+        ]
+
+    @pytest.mark.usefixtures("at_once")
+    def test_nor_one_inside_an_intake_request(self, ws, admin, project, states, events):
+        Project.objects.filter(pk=project.pk).update(intake_view=True)
+        Intake.objects.create(name="Intake", project=project, workspace=ws, is_default=True)
+        State.all_state_objects.create(name="Triage", group="triage", project=project, workspace=ws)
+        url = f"{BASE}/projects/{project.id}/inbox-issues/"
+        made = admin.post(url, {"issue": {"name": "x"}}, format="json")
+        assert made.status_code == 200, made.data
+        issue = Issue.all_objects.get(name="x")
+        published = events(
+            lambda: admin.patch(
+                f"{url}{issue.id}/", {"issue": {"name": "y", "_source": "bulk", "_depth": 3}}, format="json"
+            )
+        )
+        assert [(event["source"], event["depth"]) for event in published if event["record_type"] == "work_item"] == [
+            ("app", 0)
+        ]
 
     def test_a_broken_event_never_stops_notifications(self, happens, monkeypatch):
         told = []

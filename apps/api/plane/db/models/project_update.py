@@ -36,6 +36,8 @@ class ProjectUpdate(ProjectBaseModel):
         ordering = ("-created_at",)
 
     RECORD_TYPE = "project_update"
+    # The text can be for the team only, and an edit has the old one too
+    WEBHOOK_FIELDS = ("health", "client")
 
     @classmethod
     def readable_by(cls, user, slug):

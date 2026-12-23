@@ -98,6 +98,29 @@ def test_money_never_leaves(ws, update, hook, sent, tell):
     assert "12.00" not in json.dumps(sent)
 
 
+def test_the_text_of_an_update_never_leaves(admin, ws, project, update, hook, sent, events):
+    """Without a client it's only for the team, and an edit has both wordings."""
+    hook(records=["*"])
+    url = f"{BASE}/projects/{project.id}/updates/{update.id}/"
+    for data in ({"text": "Still behind"}, {"text": "Behind on paying", "health": "off_track"}):
+        for event in events(lambda: admin.patch(url, data, format="json")):
+            assert event["changes"][-1]["field"] == "text"
+            publish_event(event)
+    assert [row["activity"]["changes"] for row in sent] == [
+        [],
+        [{"field": "health", "old": "at_risk", "new": "off_track"}],
+    ]
+    assert "ehind" not in json.dumps(sent)
+
+
+def test_a_field_leaves_only_when_the_model_names_it(ws, update, hook, sent, tell):
+    hook(records=["*"])
+    company = ClientCompany.objects.create(workspace=ws, name="Bakery")
+    tell(company, "updated", actor=ws.owner, changes=[Change("notes", "Pays late", None)])
+    [message] = sent
+    assert (message["action"], message["activity"]["changes"]) == ("updated", [])
+
+
 def test_a_deleted_record_sends_its_id_only(ws, update, hook, sent, tell):
     hook(records=["*"])
     tell(update, "deleted", actor=ws.owner)

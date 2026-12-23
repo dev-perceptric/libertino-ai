@@ -146,6 +146,12 @@ REST_FRAMEWORK = {
     },
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "DEFAULT_RENDERER_CLASSES": ("rest_framework.renderers.JSONRenderer",),
+    # They drop the keys only the server may set
+    "DEFAULT_PARSER_CLASSES": (
+        "plane.utils.parsers.JSONParser",
+        "plane.utils.parsers.FormParser",
+        "plane.utils.parsers.MultiPartParser",
+    ),
     "DEFAULT_FILTER_BACKENDS": ("django_filters.rest_framework.DjangoFilterBackend",),
     "EXCEPTION_HANDLER": "plane.authentication.adapter.exception.auth_exception_handler",
     # Preserve original Django URL parameter names (pk) instead of converting to 'id'

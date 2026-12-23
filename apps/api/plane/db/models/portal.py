@@ -205,6 +205,7 @@ class ClientWorkItem(ProjectBaseModel):
         ordering = ("-created_at",)
 
     RECORD_TYPE = "request"
+    RECORD_MODULE = "clients"
 
     @classmethod
     def readable_by(cls, user, slug):
@@ -287,6 +288,8 @@ class ReviewRound(ProjectBaseModel):
         ordering = ("version",)
 
     RECORD_TYPE = "review"
+    RECORD_MODULE = "clients"
+    WEBHOOK_FIELDS = ("decision",)
 
     @classmethod
     def readable_by(cls, user, slug):

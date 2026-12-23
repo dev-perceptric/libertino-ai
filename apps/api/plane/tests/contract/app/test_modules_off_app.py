@@ -60,6 +60,10 @@ CLIENT_PATHS = [
     ("get", "portal-settings/"),
     ("patch", "portal-settings/"),
     ("get", "projects/{project}/client-items/"),
+    ("get", "activity/client/{company}/"),
+    ("get", "activity/client_contact/{contact}/"),
+    ("get", "activity/request/{item}/"),
+    ("get", "activity/review/{round}/"),
     ("post", f"{ITEM}/client/reviews/"),
     ("post", f"{ITEM}/client/reviews/{{round}}/remind/"),
 ]
@@ -103,6 +107,7 @@ def ids(ws, project, bakery, cleo, issue):
         "contact": ClientContact.objects.get().id,
         "entry": entry.id,
         "round": ReviewRound.objects.get().id,
+        "item": ClientWorkItem.objects.get().id,
         "other": uuid4(),
     }
 
