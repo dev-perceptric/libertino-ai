@@ -1,0 +1,105 @@
+{
+  "repeating_work": {
+    "title": "重复工作",
+    "repeat": "重复",
+    "rule": {
+      "day": "{every, plural, =1 {每天} other {每 # 天}}",
+      "week": "{every, plural, =1 {每周} other {每 # 周}}的{days}",
+      "month": "{every, plural, =1 {每月} other {每 # 个月}}的 {day} 日",
+      "month_last": "{every, plural, =1 {每月} other {每 # 个月}}的最后一天",
+      "year": "{every, plural, =1 {每年} other {每 # 年}}的 {date}",
+      "year_last": "{every, plural, =1 {每年} other {每 # 年}}的{month}最后一天"
+    },
+    "form": {
+      "title": "重复此工作项",
+      "every": "每",
+      "number": "数量",
+      "less": "减一",
+      "more": "加一",
+      "every_range": "请选择 1 到 99 之间的数字。",
+      "unit": "单位",
+      "units": {
+        "day": "{count, plural, other {天}}",
+        "week": "{count, plural, other {周}}",
+        "month": "{count, plural, other {个月}}",
+        "year": "{count, plural, other {年}}"
+      },
+      "weekdays": "在这些天",
+      "weekdays_required": "请至少选择一天。",
+      "month_day": "日期",
+      "last_day": "最后一天（31 日）",
+      "starts": "开始日期",
+      "next_from": "下一个的起始日期",
+      "due": "截止",
+      "due_none": "无截止日期",
+      "due_same_day": "当天",
+      "due_later": "几天后",
+      "due_days": "距截止的天数",
+      "due_range": "请选择 1 到 365 之间的数字。",
+      "ends": "结束",
+      "ends_never": "永不",
+      "ends_on": "指定日期",
+      "ends_date": "最后可能的日期",
+      "copies": "复制的内容",
+      "copies_description": "清单会重新从空白开始。",
+      "waits": "仅在上一个完成之后",
+      "waits_description": "如果上一个副本仍未完成，我们会等待，暂不创建下一个。",
+      "next": "接下来：{dates}",
+      "no_dates": "结束前没有剩余日期。",
+      "dates_failed": "我们无法计算日期。",
+      "save": "保存",
+      "cancel": "取消",
+      "saved": "已设为重复",
+      "changed": "已保存",
+      "not_saved": "规则未保存"
+    },
+    "copy": {
+      "text": "标题和描述",
+      "people": "负责人",
+      "sub_items": "子工作项",
+      "checklists": "清单",
+      "files": "文件",
+      "labels": "标签"
+    },
+    "state": {
+      "next": "下一个：{date}",
+      "late": "已延迟。应该会在一小时内出现。",
+      "waiting": "正在等待上一个完成",
+      "paused": "已暂停",
+      "ended": "已于 {date} 结束",
+      "stopped": "原工作项已删除",
+      "last": "上一个：{date}"
+    },
+    "action": {
+      "menu": "{name} 的更多操作",
+      "change": "更改",
+      "pause": "暂停",
+      "resume": "开启",
+      "stop": "停止",
+      "remove": "移除",
+      "failed": "操作未成功"
+    },
+    "stop_title": "停止重复？",
+    "stop_description": "不会再出现 {name} 的新副本。已有的会保留。",
+    "stopped_toast": "不再重复",
+    "made_from": "由 {name} 生成",
+    "load_failed": "我们无法加载此内容。",
+    "list": {
+      "empty": "还没有重复的工作。打开一个工作项，然后选择“重复”。",
+      "download": "下载 CSV",
+      "more": "显示更多",
+      "csv": {
+        "name": "工作项",
+        "key": "编号",
+        "rule": "重复规则",
+        "next": "下一个日期",
+        "last": "上一个",
+        "state": "状态",
+        "running": "进行中",
+        "stopped": "已停止",
+        "paused": "已暂停",
+        "ended": "已结束"
+      }
+    }
+  }
+}

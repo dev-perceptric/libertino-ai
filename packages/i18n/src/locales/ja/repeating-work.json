@@ -1,0 +1,105 @@
+{
+  "repeating_work": {
+    "title": "繰り返しの作業",
+    "repeat": "繰り返す",
+    "rule": {
+      "day": "{every, plural, =1 {毎日} other {# 日ごと}}",
+      "week": "{every, plural, =1 {毎週} other {# 週間ごと}}：{days}",
+      "month": "{every, plural, =1 {毎月} other {# か月ごと}} {day} 日",
+      "month_last": "{every, plural, =1 {毎月} other {# か月ごと}} 末日",
+      "year": "{every, plural, =1 {毎年} other {# 年ごと}} {date}",
+      "year_last": "{every, plural, =1 {毎年} other {# 年ごと}} {month}の末日"
+    },
+    "form": {
+      "title": "この作業項目を繰り返す",
+      "every": "間隔",
+      "number": "数",
+      "less": "1 つ減らす",
+      "more": "1 つ増やす",
+      "every_range": "1 から 99 までの数を選んでください。",
+      "unit": "単位",
+      "units": {
+        "day": "{count, plural, other {日}}",
+        "week": "{count, plural, other {週間}}",
+        "month": "{count, plural, other {か月}}",
+        "year": "{count, plural, other {年}}"
+      },
+      "weekdays": "曜日",
+      "weekdays_required": "曜日を 1 つ以上選んでください。",
+      "month_day": "日にち",
+      "last_day": "末日（31 日）",
+      "starts": "開始日",
+      "next_from": "次回の開始日",
+      "due": "期限",
+      "due_none": "期限なし",
+      "due_same_day": "同じ日",
+      "due_later": "数日後",
+      "due_days": "期限までの日数",
+      "due_range": "1 から 365 までの数を選んでください。",
+      "ends": "終了",
+      "ends_never": "終了しない",
+      "ends_on": "日付を指定",
+      "ends_date": "最終日",
+      "copies": "コピーするもの",
+      "copies_description": "チェックリストは空の状態に戻ります。",
+      "waits": "前回分が完了してから",
+      "waits_description": "前回のコピーがまだ終わっていないときは、次の作成を待ちます。",
+      "next": "次回：{dates}",
+      "no_dates": "終了までに残っている日付はありません。",
+      "dates_failed": "日付を計算できませんでした。",
+      "save": "保存",
+      "cancel": "キャンセル",
+      "saved": "繰り返しを設定しました",
+      "changed": "保存しました",
+      "not_saved": "ルールは保存されていません"
+    },
+    "copy": {
+      "text": "タイトルと説明",
+      "people": "担当者",
+      "sub_items": "サブ作業項目",
+      "checklists": "チェックリスト",
+      "files": "ファイル",
+      "labels": "ラベル"
+    },
+    "state": {
+      "next": "次回：{date}",
+      "late": "遅れています。1 時間以内に表示される予定です。",
+      "waiting": "前回分の完了を待っています",
+      "paused": "一時停止中",
+      "ended": "{date} に終了しました",
+      "stopped": "元の作業項目は削除されました",
+      "last": "前回：{date}"
+    },
+    "action": {
+      "menu": "{name} のその他の操作",
+      "change": "変更",
+      "pause": "一時停止",
+      "resume": "再開",
+      "stop": "やめる",
+      "remove": "取り除く",
+      "failed": "うまくいきませんでした"
+    },
+    "stop_title": "繰り返しをやめますか？",
+    "stop_description": "{name} の新しいコピーは作られなくなります。今あるものは残ります。",
+    "stopped_toast": "繰り返しをやめました",
+    "made_from": "{name} から作成",
+    "load_failed": "読み込めませんでした。",
+    "list": {
+      "empty": "繰り返しはまだありません。作業項目を開いて「繰り返す」を選んでください。",
+      "download": "CSV をダウンロード",
+      "more": "もっと見る",
+      "csv": {
+        "name": "作業項目",
+        "key": "キー",
+        "rule": "繰り返し",
+        "next": "次回の日付",
+        "last": "前回",
+        "state": "状態",
+        "running": "実行中",
+        "stopped": "停止",
+        "paused": "一時停止中",
+        "ended": "終了"
+      }
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "repeating_work": {
+    "title": "Yinelenen işler",
+    "repeat": "Yinele",
+    "rule": {
+      "day": "{every, plural, =1 {Her gün} other {# günde bir}}",
+      "week": "{every, plural, =1 {Her hafta} other {# haftada bir}}: {days}",
+      "month": "{every, plural, =1 {Her ay} other {# ayda bir}}, ayın {day}. günü",
+      "month_last": "{every, plural, =1 {Her ay} other {# ayda bir}}, ayın son günü",
+      "year": "{every, plural, =1 {Her yıl} other {# yılda bir}}, {date}",
+      "year_last": "{every, plural, =1 {Her yıl} other {# yılda bir}}, {month} ayının son günü"
+    },
+    "form": {
+      "title": "Bu iş öğesini yinele",
+      "every": "Sıklık",
+      "number": "Kaç",
+      "less": "Bir eksik",
+      "more": "Bir fazla",
+      "every_range": "1 ile 99 arasında bir sayı seçin.",
+      "unit": "Birim",
+      "units": {
+        "day": "{count, plural, one {gün} other {gün}}",
+        "week": "{count, plural, one {hafta} other {hafta}}",
+        "month": "{count, plural, one {ay} other {ay}}",
+        "year": "{count, plural, one {yıl} other {yıl}}"
+      },
+      "weekdays": "Şu günlerde",
+      "weekdays_required": "En az bir gün seçin.",
+      "month_day": "Ayın günü",
+      "last_day": "Son gün (31)",
+      "starts": "Başlangıç",
+      "next_from": "Sonraki için başlangıç",
+      "due": "Son tarih",
+      "due_none": "Son tarih yok",
+      "due_same_day": "Aynı gün",
+      "due_later": "Birkaç gün sonra",
+      "due_days": "Son tarihe kalan gün",
+      "due_range": "1 ile 365 arasında bir sayı seçin.",
+      "ends": "Bitiş",
+      "ends_never": "Hiçbir zaman",
+      "ends_on": "Bir tarihte",
+      "ends_date": "Mümkün olan son gün",
+      "copies": "Kopyalananlar",
+      "copies_description": "Kontrol listeleri yeniden boş başlar.",
+      "waits": "Yalnızca sonuncusu bittikten sonra",
+      "waits_description": "Son kopya hâlâ açıksa sonraki için bekleriz.",
+      "next": "Sonraki tarihler: {dates}",
+      "no_dates": "Bitişten önce tarih kalmadı.",
+      "dates_failed": "Tarihleri hesaplayamadık.",
+      "save": "Kaydet",
+      "cancel": "İptal",
+      "saved": "Artık yineleniyor",
+      "changed": "Kaydedildi",
+      "not_saved": "Kural kaydedilmedi"
+    },
+    "copy": {
+      "text": "Başlık ve açıklama",
+      "people": "Atananlar",
+      "sub_items": "Alt iş öğeleri",
+      "checklists": "Kontrol listeleri",
+      "files": "Dosyalar",
+      "labels": "Etiketler"
+    },
+    "state": {
+      "next": "Sonraki tarih: {date}",
+      "late": "Gecikti. Bir saat içinde görünmesi gerekir.",
+      "waiting": "Sonuncusunun bitmesi bekleniyor",
+      "paused": "Duraklatıldı",
+      "ended": "{date} tarihinde bitti",
+      "stopped": "Özgün öğe silindi",
+      "last": "Sonuncusu: {date}"
+    },
+    "action": {
+      "menu": "{name} için diğer işlemler",
+      "change": "Değiştir",
+      "pause": "Duraklat",
+      "resume": "Aç",
+      "stop": "Durdur",
+      "remove": "Kaldır",
+      "failed": "Bu işe yaramadı"
+    },
+    "stop_title": "Yineleme durdurulsun mu?",
+    "stop_description": "{name} için yeni kopya oluşmaz. Mevcut olanlar kalır.",
+    "stopped_toast": "Artık yinelenmiyor",
+    "made_from": "{name} öğesinden oluşturuldu",
+    "load_failed": "Bunu yükleyemedik.",
+    "list": {
+      "empty": "Henüz yinelenen bir şey yok. Bir iş öğesi açıp \"Yinele\" seçeneğini seçin.",
+      "download": "CSV indir",
+      "more": "Daha fazla göster",
+      "csv": {
+        "name": "İş öğesi",
+        "key": "Anahtar",
+        "rule": "Yineleme",
+        "next": "Sonraki tarih",
+        "last": "Sonuncusu",
+        "state": "Durum",
+        "running": "Sürüyor",
+        "stopped": "Durduruldu",
+        "paused": "Duraklatıldı",
+        "ended": "Bitti"
+      }
+    }
+  }
+}

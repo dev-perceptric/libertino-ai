@@ -1,0 +1,105 @@
+{
+  "repeating_work": {
+    "title": "Pekerjaan berulang",
+    "repeat": "Ulangi",
+    "rule": {
+      "day": "{every, plural, =1 {Setiap hari} other {Setiap # hari}}",
+      "week": "{every, plural, =1 {Setiap minggu} other {Setiap # minggu}} pada hari {days}",
+      "month": "{every, plural, =1 {Setiap bulan} other {Setiap # bulan}} pada tanggal {day}",
+      "month_last": "{every, plural, =1 {Setiap bulan} other {Setiap # bulan}} pada hari terakhir",
+      "year": "{every, plural, =1 {Setiap tahun} other {Setiap # tahun}} pada {date}",
+      "year_last": "{every, plural, =1 {Setiap tahun} other {Setiap # tahun}} pada hari terakhir bulan {month}"
+    },
+    "form": {
+      "title": "Ulangi item kerja ini",
+      "every": "Setiap",
+      "number": "Berapa banyak",
+      "less": "Kurangi satu",
+      "more": "Tambah satu",
+      "every_range": "Pilih angka dari 1 sampai 99.",
+      "unit": "Satuan",
+      "units": {
+        "day": "{count, plural, other {hari}}",
+        "week": "{count, plural, other {minggu}}",
+        "month": "{count, plural, other {bulan}}",
+        "year": "{count, plural, other {tahun}}"
+      },
+      "weekdays": "Pada hari ini",
+      "weekdays_required": "Pilih setidaknya satu hari.",
+      "month_day": "Pada tanggal",
+      "last_day": "Hari terakhir (31)",
+      "starts": "Mulai dari",
+      "next_from": "Berikutnya mulai dari",
+      "due": "Jatuh tempo",
+      "due_none": "Tanpa tanggal jatuh tempo",
+      "due_same_day": "Pada hari yang sama",
+      "due_later": "Beberapa hari kemudian",
+      "due_days": "Hari sampai jatuh tempo",
+      "due_range": "Pilih angka dari 1 sampai 365.",
+      "ends": "Berakhir",
+      "ends_never": "Tidak pernah",
+      "ends_on": "Pada tanggal tertentu",
+      "ends_date": "Hari terakhir yang mungkin",
+      "copies": "Yang disalin",
+      "copies_description": "Daftar periksa mulai lagi dari kosong.",
+      "waits": "Hanya setelah yang terakhir selesai",
+      "waits_description": "Jika salinan terakhir masih terbuka, kami menunda yang berikutnya.",
+      "next": "Berikutnya: {dates}",
+      "no_dates": "Tidak ada tanggal tersisa sebelum berakhir.",
+      "dates_failed": "Kami tidak bisa menghitung tanggalnya.",
+      "save": "Simpan",
+      "cancel": "Batal",
+      "saved": "Kini berulang",
+      "changed": "Tersimpan",
+      "not_saved": "Aturan belum tersimpan"
+    },
+    "copy": {
+      "text": "Judul dan deskripsi",
+      "people": "Penugas",
+      "sub_items": "Sub-item kerja",
+      "checklists": "Daftar periksa",
+      "files": "File",
+      "labels": "Label"
+    },
+    "state": {
+      "next": "Berikutnya: {date}",
+      "late": "Terlambat. Seharusnya muncul dalam satu jam.",
+      "waiting": "Menunggu yang terakhir selesai",
+      "paused": "Dijeda",
+      "ended": "Berakhir pada {date}",
+      "stopped": "Item asli sudah dihapus",
+      "last": "Terakhir: {date}"
+    },
+    "action": {
+      "menu": "Opsi lain untuk {name}",
+      "change": "Ubah",
+      "pause": "Jeda",
+      "resume": "Aktifkan",
+      "stop": "Hentikan",
+      "remove": "Hapus",
+      "failed": "Itu tidak berhasil"
+    },
+    "stop_title": "Hentikan pengulangan?",
+    "stop_description": "Tidak akan ada salinan baru dari {name}. Yang sudah ada tetap tersimpan.",
+    "stopped_toast": "Tidak lagi berulang",
+    "made_from": "Dibuat dari {name}",
+    "load_failed": "Kami tidak bisa memuat ini.",
+    "list": {
+      "empty": "Belum ada yang berulang. Buka item kerja dan pilih \"Ulangi\".",
+      "download": "Unduh CSV",
+      "more": "Tampilkan lebih banyak",
+      "csv": {
+        "name": "Item kerja",
+        "key": "Kunci",
+        "rule": "Pengulangan",
+        "next": "Tanggal berikutnya",
+        "last": "Terakhir",
+        "state": "Status",
+        "running": "Berjalan",
+        "stopped": "Dihentikan",
+        "paused": "Dijeda",
+        "ended": "Berakhir"
+      }
+    }
+  }
+}
