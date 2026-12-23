@@ -147,6 +147,7 @@
       "add_another": "Aggiungine un'altra",
       "not_yours": "Non può modificare queste ore.",
       "item_deleted": "Questo elemento di lavoro è stato eliminato, quindi non accetta nuove ore.",
+      "not_yet": "Potrà aggiungere ore qui quando arriverà quel giorno.",
       "no_connection": "Non riusciamo a raggiungere Libertino. Controlli la connessione e riprovi.",
       "try_again": "Riprova",
       "save_anyway": "Salva comunque",

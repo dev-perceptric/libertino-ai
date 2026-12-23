@@ -147,6 +147,7 @@
       "add_another": "Adicionar outro",
       "not_yours": "Você não pode alterar estas horas.",
       "item_deleted": "Este item de trabalho foi excluído, então não aceita novas horas.",
+      "not_yet": "Você poderá adicionar horas aqui quando esse dia chegar.",
       "no_connection": "Não foi possível conectar ao Libertino. Verifique sua conexão e tente de novo.",
       "try_again": "Tentar de novo",
       "save_anyway": "Salvar mesmo assim",

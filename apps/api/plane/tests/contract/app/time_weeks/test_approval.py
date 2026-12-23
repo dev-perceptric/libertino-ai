@@ -422,6 +422,28 @@ class TestSwitching:
         assert approvals() == ["approved", "waiting"]
         assert decide(admin, week_id).status_code == 200
 
+    @pytest.mark.parametrize("answered", ["approved", "sent", "sent_back"])
+    def test_off_and_on_again_in_a_week_that_was_sent(self, admin, marco, web, approval, answered):
+        """Hours from in between wait too, or nobody would ever ask for them."""
+        first = added(marco, web, date="2026-12-21")
+        week_id = send(marco, "2026-12-21")
+        if answered != "sent":
+            decide(admin, week_id, [(first, "Why?")] if answered == "sent_back" else [])
+        switch(admin, False)
+        late = added(marco, web, date="2026-12-22", minutes=30)
+        assert TimeEntry.objects.get(pk=late["id"]).approval == "open"
+        switch(admin, True)
+        assert TimeEntry.objects.get(pk=late["id"]).approval == "waiting"
+        assert marco.ok("get", "time/week/?day=2026-12-22")["state"] == "sent"
+        assert decide(admin, week_id).status_code == 200
+        assert TimeEntry.objects.get(pk=late["id"]).approval == "approved"
+
+    def test_on_again_leaves_a_week_open_that_nobody_sent(self, admin, marco, web, approval):
+        switch(admin, False)
+        added(marco, web, date="2026-12-22")
+        switch(admin, True)
+        assert (approvals(), marco.ok("get", "time/week/?day=2026-12-22")["state"]) == (["open"], "open")
+
     def test_the_clients_warning_follows_approval(self, monkeypatch, admin, marco, web, bakery, approval):
         checked = []
         for module in ("time_approval", "time_review"):

@@ -147,6 +147,7 @@
       "add_another": "Přidat další",
       "not_yours": "Tyto hodiny nemůžete změnit.",
       "item_deleted": "Tato pracovní položka byla smazána, takže nové hodiny nepřijímá.",
+      "not_yet": "Hodiny sem půjde přidat, až ten den nastane.",
       "no_connection": "Nepodařilo se spojit s Libertinem. Zkontrolujte připojení a zkuste to znovu.",
       "try_again": "Zkusit znovu",
       "save_anyway": "Přesto uložit",

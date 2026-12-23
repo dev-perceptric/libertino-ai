@@ -147,6 +147,7 @@
       "add_another": "再新增一筆",
       "not_yours": "您無法變更這些工時。",
       "item_deleted": "這個工作事項已刪除，因此無法新增工時。",
+      "not_yet": "到了這一天，您就可以在這裡新增工時。",
       "no_connection": "無法連線到 Libertino。請檢查網路連線，然後再試一次。",
       "try_again": "再試一次",
       "save_anyway": "仍要儲存",

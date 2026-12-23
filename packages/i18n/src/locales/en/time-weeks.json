@@ -147,6 +147,7 @@
       "add_another": "Add another",
       "not_yours": "You can't change these hours.",
       "item_deleted": "This work item was deleted, so no new hours can go on it.",
+      "not_yet": "You can add hours here once the day comes.",
       "no_connection": "We couldn't reach Libertino. Check your connection and try again.",
       "try_again": "Try again",
       "save_anyway": "Save anyway",

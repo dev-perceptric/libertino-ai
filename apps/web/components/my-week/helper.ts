@@ -10,7 +10,7 @@ import { addDays } from "date-fns";
 import { useTranslation } from "@plane/i18n";
 import type { TTimeWeek, TWeekCell, TWeekRow, TWeekWork } from "@plane/types";
 // components
-import { getIntlLocale, parseDay, toPayloadDate } from "@/components/time-tracking/helper";
+import { getIntlLocale, parseDay, toPayloadDate, today } from "@/components/time-tracking/helper";
 
 /** A row of the week. One that was just added has no hours yet. */
 export type TShownRow = TWeekWork & { cells: TWeekRow["cells"]; canOpen: boolean };
@@ -89,6 +89,7 @@ export const useLockText = (week: TTimeWeek) => {
     if (entry ? !entry.can_edit : !week.can_edit || !place.row.canOpen) return t("time_weeks.week.not_yours");
     // Its work item was deleted, so nothing new can go on it
     if (!entry && place.row.work_item && !place.row.issue_id) return t("time_weeks.week.item_deleted");
+    if (!entry && place.date > today()) return t("time_weeks.week.not_yet");
     return undefined;
   };
 };

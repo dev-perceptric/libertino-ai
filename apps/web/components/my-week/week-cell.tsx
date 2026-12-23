@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 // plane imports
 import { ApproverOutline, ClockOutline, LockOutline, ReplyOutline, StickyNoteOutline } from "@makeplane/propel/icons";
@@ -62,6 +62,9 @@ export function WeekCell(props: Props) {
   const { onCommit, onReset, onTyping, onOpenEntries, onMove, onFocusChange } = props;
   // states
   const [typed, setTyped] = useState<string | undefined>();
+  // refs
+  // Enter leaves the cell twice: once itself, and once when the focus moves on
+  const toSave = useRef<string | undefined>(undefined);
   // hooks
   const { t } = useTranslation();
   // derived values
@@ -82,10 +85,16 @@ export function WeekCell(props: Props) {
     lockText,
   ].filter(Boolean);
 
+  const type = (text: string | undefined) => {
+    toSave.current = text;
+    setTyped(text);
+  };
+
   const leave = () => {
-    if (typed === undefined) return;
-    setTyped(undefined);
-    onCommit(typed);
+    const text = toSave.current;
+    if (text === undefined) return;
+    type(undefined);
+    onCommit(text);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -107,7 +116,7 @@ export function WeekCell(props: Props) {
       },
       Escape: () => {
         if (typed === undefined && !isProblem(draft)) return false;
-        setTyped(undefined);
+        type(undefined);
         onReset();
         return true;
       },
@@ -123,7 +132,7 @@ export function WeekCell(props: Props) {
 
   const getIcon = () => {
     if (draft?.status === "saving") return <Spinner className="size-3.5" />;
-    if (isLocked && approval === "open") return <LockOutline className={cn(ICON, "text-tertiary")} />;
+    if (isLocked && cell && approval === "open") return <LockOutline className={cn(ICON, "text-tertiary")} />;
     return APPROVAL_ICONS[approval];
   };
 
@@ -144,7 +153,8 @@ export function WeekCell(props: Props) {
         value={typed ?? shown}
         className={cn(
           "h-9 w-full rounded-md border bg-transparent pr-2.5 pl-6 text-right text-body-xs-regular tabular-nums outline-none placeholder:text-placeholder focus-visible:ring-2 focus-visible:ring-accent-strong",
-          isReadOnly ? "border-transparent" : "border-subtle hover:border-strong",
+          isReadOnly ? "border-transparent" : "border-subtle",
+          !isReadOnly && !isProblem(draft) && "hover:border-strong",
           isLocked ? "cursor-default bg-layer-1 text-secondary" : "text-primary",
           isMany && "cursor-pointer",
           isBroken && "border-danger-strong",
@@ -160,7 +170,7 @@ export function WeekCell(props: Props) {
           leave();
         }}
         onChange={(event) => {
-          setTyped(event.target.value);
+          type(event.target.value);
           onTyping();
         }}
         onClick={isMany ? onOpenEntries : undefined}

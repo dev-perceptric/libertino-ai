@@ -147,6 +147,7 @@
       "add_another": "再添加一条",
       "not_yours": "您无法更改这些工时。",
       "item_deleted": "此工作项已删除，因此无法添加新工时。",
+      "not_yet": "到了这一天，您就可以在这里添加工时。",
       "no_connection": "无法连接到 Libertino。请检查网络连接，然后重试。",
       "try_again": "重试",
       "save_anyway": "仍然保存",

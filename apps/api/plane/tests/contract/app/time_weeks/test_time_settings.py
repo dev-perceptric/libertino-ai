@@ -54,6 +54,14 @@ def test_week_start_can_change_until_a_week_was_sent(ws, admin, clock):
     assert sorted(fields) == [*["reminder_time"], *["reminder_weekday"] * 2, *["week_starts_on"] * 2]
 
 
+def test_reminders_go_out_on_a_quarter_hour(admin):
+    """The task that sends them runs every fifteen minutes, so at 23:50 it would never find one to send."""
+    text = "Pick a quarter of an hour, such as 9:00 or 9:15."
+    for time in ("23:50", "09:01", "09:15:30"):
+        assert admin.refused("patch", PATH, {"reminder_time": time}) == (text, "reminder_time")
+    assert admin.ok("patch", PATH, {"reminder_time": "23:45"})["reminder_time"] == "23:45"
+
+
 def test_settings_are_for_admins(ws, admin, web, person, other_ws):
     for who in (person(projects=[web], project_role=20), person(role=5)):
         assert who.call("get", PATH).status_code == 403

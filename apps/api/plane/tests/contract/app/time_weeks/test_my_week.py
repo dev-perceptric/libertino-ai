@@ -12,7 +12,7 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
-from plane.db.models import Holiday, HolidayCalendar, ProjectMember, TimeWeek, WorkingHours, WorkspaceMember
+from plane.db.models import Holiday, HolidayCalendar, Issue, ProjectMember, TimeWeek, WorkingHours, WorkspaceMember
 from plane.tests.contract.app.budget.conftest import Person
 from plane.tests.contract.app.time_weeks.conftest import HOUR, added, decide, send
 from plane.utils.modules import turn_off
@@ -227,6 +227,21 @@ class TestWhoReadsIt:
         ProjectMember.objects.filter(member=omar.user).update(is_active=False)
         [row] = week(omar)["rows"]
         assert (row["minutes"], row["cells"][DAY]["entries"][0]["can_edit"]) == (60, False)
+
+    def test_a_new_name_in_a_project_they_left(self, admin, web, item, marco, approval):
+        """They keep the name they knew. Who approves reads the one of today."""
+        added(marco, web, date=DAY, issue_id=str(item.id))
+        week_id = send(marco, DAY)
+        ProjectMember.objects.filter(member=marco.user).update(is_active=False)
+        Issue.objects.filter(pk=item.pk).update(name="New secret title")
+
+        def names(who):
+            [row] = week(who, user_id=marco.user.id)["rows"]
+            [entry] = [entry for day in who.ok("get", f"time/weeks/{week_id}/")["days"] for entry in day["entries"]]
+            return row["work_item"], entry["work_item"]
+
+        assert names(marco) == ("WEB-1 Homepage", "WEB-1 Homepage")
+        assert names(admin) == ("WEB-1 New secret title", "WEB-1 New secret title")
 
     def test_no_amount_in_a_week(self, admin, web, bakery):
         bakery.hourly_rate = "87.65"

@@ -103,6 +103,23 @@ def test_changing_and_deleting(admin, web, marco):
     assert told() == [("Marco", "changed"), ("Marco", "removed")]
 
 
+def test_who_loses_hours_hears_about_their_own(admin, web, person, marco, make_project, make_item):
+    """The entry goes to someone else and to a project Marco isn't in. That work is no business of his."""
+    secret = make_project("SEC")
+    lena = person(projects=[secret], name="Lena")
+    for target in ({"issue_id": str(make_item(secret).id)}, {"project_id": str(secret.id), "note": "Acquisition"}):
+        entry = added(marco, web, date="2026-12-10", note="Call")
+        changes = {**target, "user_id": str(lena.user.id), "date": "2026-12-01", "minutes": 5}
+        admin.ok("patch", f"time/entries/{entry['id']}/", changes)
+        message = Notification.objects.filter(receiver=marco.user).order_by("created_at").last()
+        assert message.data == {
+            "text_key": "time_weeks.notify.removed",
+            "params": {"name": "Tess Hill", "hours": "1h", "date": "2026-12-10", "what": "Call"},
+            "url": "/northside/time/?week=2026-12-07",
+        }
+        assert message.project_id == web.id
+
+
 def test_handing_an_entry_over(admin, web, bakery, marco, person):
     omar = person(projects=[web])
     line = admin.make_budget([{"name": "Design"}], project_id=str(web.id))["lines"][0]["id"]

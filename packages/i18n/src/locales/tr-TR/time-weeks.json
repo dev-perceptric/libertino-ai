@@ -147,6 +147,7 @@
       "add_another": "Bir tane daha ekle",
       "not_yours": "Bu saatleri değiştiremezsiniz.",
       "item_deleted": "Bu iş öğesi silindiği için yeni saat kabul etmiyor.",
+      "not_yet": "O gün geldiğinde buraya saat ekleyebilirsiniz.",
       "no_connection": "Libertino’ya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
       "try_again": "Yeniden dene",
       "save_anyway": "Yine de kaydet",

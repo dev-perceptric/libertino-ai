@@ -6,12 +6,13 @@
 
 import time
 from datetime import date, timedelta
+from uuid import UUID
 
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
-from plane.db.models import Budget, Notification, RecordActivity, TimeChange, TimeEntry
+from plane.db.models import Budget, Notification, RecordActivity, Service, TimeChange, TimeEntry
 from plane.tests.contract.app.time_weeks.conftest import HOUR, added, decide, send
 from plane.utils.modules import turn_off
 
@@ -31,6 +32,10 @@ def texts(answer):
 
 def design(budget):
     return budget["lines"][0]["id"]
+
+
+def build(budget):
+    return budget["lines"][1]["id"]
 
 
 @pytest.fixture(autouse=True)
@@ -64,6 +69,53 @@ def many(user, item, count):
         for number in range(count)
     )
     return [{"id": str(pk)} for pk in TimeEntry.objects.values_list("id", flat=True)]
+
+
+class TestTheLineStays:
+    """Another work item leaves hours on their line, as long as that one can take them."""
+
+    def lines_of(self, *entries):
+        found = TimeEntry.objects.select_related("service").in_bulk([entry["id"] for entry in entries])
+        return [getattr(found[UUID(entry["id"])].service, "name", None) for entry in entries]
+
+    def one_by_one(self, who, entries, **changes):
+        for entry in entries:
+            who.ok("patch", f"time/entries/{entry['id']}/", changes)
+
+    @pytest.mark.parametrize("act", ["many", "one_by_one"])
+    def test_hours_without_a_work_item_get_one(self, admin, web, item, budget, act):
+        entry = added(admin, web, date="2026-12-15", service_id=design(budget))
+        # The line that was used last there is another one
+        added(admin, web, date="2026-12-15", service_id=build(budget))
+        go = change if act == "many" else self.one_by_one
+        go(admin, [entry], issue_id=str(item.id))
+        assert self.lines_of(entry) == ["Design"]
+        assert admin.budget(budget)["lines"][0]["worked_minutes"] == HOUR
+        go(admin, [entry], issue_id=None)
+        assert self.lines_of(entry) == ["Design"]
+
+    @pytest.mark.parametrize("act", ["many", "one_by_one"])
+    def test_another_work_item(self, admin, web, item, make_item, budget, act):
+        entry = added(admin, web, date="2026-12-15", issue_id=str(item.id), service_id=design(budget))
+        added(admin, web, date="2026-12-15", issue_id=str(item.id), service_id=build(budget))
+        (change if act == "many" else self.one_by_one)(admin, [entry], issue_id=str(make_item(web).id))
+        assert self.lines_of(entry) == ["Design"]
+
+    @pytest.mark.parametrize("act", ["many", "one_by_one"])
+    def test_a_work_item_with_its_own_line(self, admin, web, item, budget, act):
+        entry = added(admin, web, date="2026-12-15", service_id=design(budget))
+        admin.ok("put", f"projects/{web.id}/issues/{item.id}/line/", {"service_id": build(budget)})
+        (change if act == "many" else self.one_by_one)(admin, [entry], issue_id=str(item.id))
+        assert self.lines_of(entry) == ["Build"]
+
+    @pytest.mark.parametrize("act", ["many", "one_by_one"])
+    def test_a_line_that_cant_take_it_gives_way(self, admin, web, item, budget, act):
+        """The last line they used there, with or without a work item, takes its place."""
+        entry = added(admin, web, date="2026-12-15", service_id=design(budget))
+        added(admin, web, date="2026-12-15", service_id=build(budget))
+        Service.objects.filter(pk=design(budget)).update(closed_at="2026-12-20T10:00:00Z")
+        (change if act == "many" else self.one_by_one)(admin, [entry], issue_id=str(item.id))
+        assert self.lines_of(entry) == ["Build"]
 
 
 class TestSpeed:
