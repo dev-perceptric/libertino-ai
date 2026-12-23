@@ -137,9 +137,7 @@ export function WhatsLeft(props: Props) {
             (line.left_minutes ?? 0) < 0 ? "text-danger-primary" : "text-secondary"
           )}
         >
-          {isWithoutHours(line)
-            ? t(`budgets.billing.${line.billing}`)
-            : line.month !== null && getHoursLabel(line)}
+          {isWithoutHours(line) ? t(`budgets.billing.${line.billing}`) : line.month !== null && getHoursLabel(line)}
         </span>
       </div>
       {line.planned_minutes !== null && line.billing !== "cost" && (
@@ -159,9 +157,7 @@ export function WhatsLeft(props: Props) {
               total: formatDuration(line.planned_minutes),
             })}
         </span>
-        {line.used !== undefined && line.billing !== "not_billed" && (
-          <span>{getMoney(line, line.used)}</span>
-        )}
+        {line.used !== undefined && line.billing !== "not_billed" && <span>{getMoney(line, line.used)}</span>}
       </div>
       {every && renderMonth(line)}
       {every && <LineMonthNote budget={budget} line={line} />}

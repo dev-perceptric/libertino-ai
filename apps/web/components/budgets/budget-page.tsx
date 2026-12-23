@@ -343,7 +343,11 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                   )}
                   <div
                     aria-busy={isLoading}
-                    className={cn(hasMonth && "-mt-2", "w-full transition-opacity motion-reduce:transition-none", isLoading && "opacity-60")}
+                    className={cn(
+                      hasMonth && "-mt-2",
+                      "w-full transition-opacity motion-reduce:transition-none",
+                      isLoading && "opacity-60"
+                    )}
                   >
                     <TabsPanel value="left">
                       <div className="pt-6">
