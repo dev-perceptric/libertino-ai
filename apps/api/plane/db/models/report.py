@@ -81,13 +81,18 @@ class Report(BaseModel):
     def can_be_changed_by(self, user, is_admin):
         return is_admin or self.owner_id == user.id
 
+    def own_definition(self):
+        """What its maker chose to see."""
+        return {field: getattr(self, field) for field in self.DEFINITION}
+
+    def place(self):
+        """The project it's placed in, as a filter."""
+        return {"field": "project", "op": "is", "value": [str(self.project_id)]} if self.project_id else None
+
     def definition(self):
-        """What to work out, with the project it's placed in as one more filter."""
-        definition = {field: getattr(self, field) for field in self.DEFINITION}
-        if self.project_id:
-            place = {"field": "project", "op": "is", "value": [str(self.project_id)]}
-            definition["filters"] = [*self.filters, place]
-        return definition
+        """What to work out: its own definition, kept to the project it's placed in."""
+        definition = self.own_definition()
+        return {**definition, "filters": [*self.filters, self.place()]} if self.project_id else definition
 
     def webhook_data(self):
         return {"id": str(self.id), "name": self.name, "source": self.source}
