@@ -10,6 +10,7 @@ from bs4 import BeautifulSoup
 
 # Django imports
 from django.conf import settings
+from django.db.models import Q
 
 # Module imports
 from plane.db.models import FileAsset, Page, Issue
@@ -96,7 +97,13 @@ def copy_assets(entity, entity_identifier, project_id, asset_ids, user_id):
     duplicated_assets = []
     workspace = entity.workspace
     storage = S3Storage()
-    original_assets = FileAsset.objects.filter(workspace=workspace, project_id=project_id, id__in=asset_ids)
+    # The ids come from the text of a page, so anyone could type the id of a private file there
+    original_assets = FileAsset.objects.filter(
+        ~Q(entity_type__startswith="PRIVATE_") | Q(entity_type__isnull=True),
+        workspace=workspace,
+        project_id=project_id,
+        id__in=asset_ids,
+    )
 
     for original_asset in original_assets:
         destination_key = f"{workspace.id}/{uuid.uuid4().hex}-{original_asset.attributes.get('name')}"
