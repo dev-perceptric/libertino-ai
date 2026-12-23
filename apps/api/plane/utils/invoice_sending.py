@@ -21,7 +21,7 @@ from django.db import transaction
 from django.utils import timezone
 
 # Module imports
-from plane.bgtasks.invoice_task import deliver_invoice
+from plane.bgtasks.invoice_task import TEMPLATE, deliver_invoice
 from plane.db.models import (
     ClientCompany,
     Invoice,
@@ -54,7 +54,6 @@ from plane.utils.invoices import (
 from plane.utils.numbers import next_number
 from plane.utils.payments import settle
 
-TEMPLATE = "invoice"
 CHANGED = "Someone changed this draft while you were working. Here's the newest version."
 MOST_RECIPIENTS = 10
 
@@ -75,7 +74,7 @@ class Plan:
     how: str
     recipients: tuple[Recipient, ...] = ()
     message: str = ""
-    date: date | None = None
+    on: date | None = None
     due_date: date | None = None
     # More of a fixed price than was agreed is fine
     is_confirmed: bool = False
@@ -161,7 +160,7 @@ def _checked(draft, plan, today) -> LiveDraft:
     check_message(plan.message, settings.bank)
     if not plan.is_confirmed:
         check_agreed(draft, live)
-    sent_on = plan.date or draft.date or today
+    sent_on = plan.on or draft.date or today
     due_date = plan.due_date or draft.due_date
     if due_date and due_date < sent_on:
         raise InvoiceRefusal("It can't be due before its own date.", field="due_date")
@@ -189,9 +188,7 @@ def check_message(message, bank) -> None:
     # Also the account inside the IBAN, without its country and check digits
     numbers = [iban, iban[4:], iban[8:], _only_characters(bank.get("account_number", ""))]
     if any(len(number) >= 5 and number in written for number in numbers):
-        text = (
-            "Leave your bank details out of the message. They're on the invoice, so a fake email is easier to spot."
-        )
+        text = "Leave your bank details out of the message. They're on the invoice, so a fake email is easier to spot."
         raise InvoiceRefusal(text, field="message")
 
 
@@ -222,7 +219,7 @@ def check_agreed(draft, live) -> None:
 def _send(draft, live, plan, by) -> Invoice:
     """The caller holds the draft, and checked it."""
     settings = billing_settings(draft.workspace)
-    sent_on = plan.date or draft.date or today_in(draft.workspace)
+    sent_on = plan.on or draft.date or today_in(draft.workspace)
     draft.due_date = plan.due_date or draft.due_date or _due(draft.client, settings, sent_on)
     draft.date = sent_on
     _freeze_lines(live)
@@ -264,9 +261,14 @@ def _freeze_lines(live) -> None:
     InvoiceLine.objects.bulk_update([line.line for line in live.lines], ["price"])
 
 
+def new_token() -> str:
+    """Whoever has it opens the invoice, so nobody can guess it."""
+    return secrets.token_urlsafe(32)
+
+
 def _save_sent(draft, live, by) -> None:
     draft.subtotal, draft.tax, draft.total = live.subtotal, live.tax, live.total
-    draft.link_token = secrets.token_urlsafe(32)
+    draft.link_token = new_token()
     draft.send_on, draft.send_plan = None, {}
     draft.sent_by, draft.sent_at = by, timezone.now()
     draft.state = InvoiceState.SENT
@@ -297,7 +299,9 @@ def _looks_the_same(before, now, currency) -> bool:
     )
 
 
-def schedule(invoice_id, *, by, send_on, version, total, how, recipients=(), message="", due_date=None, is_confirmed=False):
+def schedule(
+    invoice_id, *, by, send_on, version, total, how, recipients=(), message="", due_date=None, is_confirmed=False
+):
     """Let a draft go out by itself, in the morning of a day that's still to come."""
     plan = Plan(version, total, how, tuple(recipients), message.strip(), send_on, due_date, is_confirmed)
     check_letters(invoice_id)

@@ -29,6 +29,7 @@ from plane.utils.notify import notify
 
 logger = logging.getLogger("plane.worker")
 
+TEMPLATE = "invoice"
 TRIES = 3
 SECONDS_BETWEEN = 2
 # They go out at eight in the morning, in the timezone of the workspace
@@ -47,7 +48,7 @@ def document_of(invoice) -> SentDocument:
         return document
     store_document(
         invoice,
-        template="invoice",
+        template=TEMPLATE,
         data=invoice.content,
         filename=f"{invoice.number}.pdf",
         sent_by=invoice.sent_by,

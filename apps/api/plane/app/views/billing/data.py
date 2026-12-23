@@ -9,12 +9,14 @@ from django.db.models import Prefetch
 
 # Module imports
 from plane.app.views.budget.base import amount_text
+from plane.bgtasks.invoice_task import link_path
 from plane.db.models import Budget, Invoice, InvoiceLine, InvoiceState
-from plane.utils.billing import billing_settings, contact_ref, invoice_contacts, missing_for
+from plane.utils.billing import billing_settings, contact_ref, invoice_contacts
 from plane.utils.budget import ZERO, add_up
 from plane.utils.budget_periods import today_in
 from plane.utils.client_portal import person_name
 from plane.utils.invoice_content import draft_content, plain_number
+from plane.utils.invoice_sending import what_is_missing
 from plane.utils.invoice_sources import Ledger, key_of
 from plane.utils.invoices import LiveDraft, LiveLine, follow, stored_line
 from plane.utils.payments import settled
@@ -92,7 +94,7 @@ def invoice_data(invoice, money, today) -> dict:
     else:
         live, stand = follow([invoice])[invoice.id], None
         content = draft_content(invoice, live, settings)
-        missing = _missing(invoice, live, settings)
+        missing = what_is_missing(invoice, live, settings)
         warning = date_warning(invoice, today)
     return {
         **_row(invoice, live, stand, money, today),
@@ -105,8 +107,22 @@ def invoice_data(invoice, money, today) -> dict:
         "budgets": _budgets_data(invoice, live),
         "missing": missing,
         "date_warning": warning,
+        # Opens it without signing in. For whoever sends it themselves
+        "link": link_path(invoice) if invoice.sent_at and money.sees_all else None,
+        "emails": [_email_data(email) for email in invoice.emails.all()] if invoice.sent_at else [],
         "files": content.get("files", []),
         "recipients": [contact_ref(contact) for contact in invoice_contacts(invoice.client)],
+    }
+
+
+def _email_data(email) -> dict:
+    return {
+        "id": str(email.id),
+        "email": email.email,
+        "name": email.name,
+        "state": email.state,
+        "problem": email.problem,
+        "sent_at": email.sent_at,
     }
 
 
@@ -123,13 +139,6 @@ class _Sent:
     def __init__(self, lines, invoice):
         self.lines = lines
         self.subtotal, self.tax, self.total = invoice.subtotal, invoice.tax, invoice.total
-
-
-def _missing(invoice, live, settings) -> list[dict]:
-    missing = missing_for(invoice.client, settings, live.rates)
-    if all(line.is_empty for line in live.lines):
-        missing.append({"key": "lines", "url": None})
-    return missing
 
 
 def date_warning(invoice, today) -> dict | None:

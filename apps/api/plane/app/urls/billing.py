@@ -15,6 +15,12 @@ from plane.app.views.billing.line import (
     InvoiceSeenEndpoint,
 )
 from plane.app.views.billing.ready import ReadyDraftsEndpoint, ReadyEndpoint
+from plane.app.views.billing.send import (
+    InvoiceEmailsEndpoint,
+    InvoiceLinkEndpoint,
+    InvoicePdfEndpoint,
+    InvoiceSendEndpoint,
+)
 from plane.app.views.billing.settings import (
     BillingSettingsEndpoint,
     ClientBillingEndpoint,
@@ -42,5 +48,9 @@ urlpatterns = [
     path(f"{INVOICE}over/", InvoiceOverEndpoint.as_view(), name="invoice-over"),
     path(f"{INVOICE}files/", InvoiceFilesEndpoint.as_view(), name="invoice-files"),
     path(f"{INVOICE}files/<uuid:asset_id>/", InvoiceFileEndpoint.as_view(), name="invoice-file"),
+    path(f"{INVOICE}pdf/", InvoicePdfEndpoint.as_view(), name="invoice-pdf"),
+    path(f"{INVOICE}send/", InvoiceSendEndpoint.as_view(), name="invoice-send"),
+    path(f"{INVOICE}emails/", InvoiceEmailsEndpoint.as_view(), name="invoice-emails"),
+    path(f"{INVOICE}link/", InvoiceLinkEndpoint.as_view(), name="invoice-link"),
     path(f"{INVOICE}seen/", InvoiceSeenEndpoint.as_view(), name="invoice-seen"),
 ]
