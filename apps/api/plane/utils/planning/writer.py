@@ -111,6 +111,7 @@ class Writer:
         placeholders = self._find(Placeholder, {row.placeholder_id for row in bookings})
         issues = self._find(Issue, {row.issue_id for row in bookings})
         for row in bookings:
+            row.workspace = self.workspace
             row.project = projects[row.project_id]
             row.user = users.get(row.user_id)
             row.placeholder = placeholders.get(row.placeholder_id)

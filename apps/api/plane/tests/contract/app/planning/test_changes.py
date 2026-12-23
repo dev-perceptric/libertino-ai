@@ -10,7 +10,7 @@ import pytest
 
 from plane.db.models import Booking, Placeholder, PlanSettings, ProjectMember, RecordActivity
 from plane.tests.contract.app.planning.helper import CHANGE, change, jan
-from plane.tests.factories import ProjectFactory, ProjectMemberFactory
+from plane.tests.factories import ProjectFactory
 from plane.tests.team import client_for, while_open
 from plane.utils.planning.days import booking_days, calendar_for
 
@@ -196,7 +196,10 @@ class TestSplit:
     @pytest.mark.parametrize("day", ["2027-01-04", "2027-01-09", None, "soon"])
     def test_outside(self, admin, ana, book, day):
         response = change(admin, "split", book(ana), on=day)
-        assert (response.status_code, response.data) == (400, {"error": "Pick a day after the first one, up to the last."})
+        assert (response.status_code, response.data) == (
+            400,
+            {"error": "Pick a day after the first one, up to the last."},
+        )
 
     def test_a_part_without_working_days(self, admin, ana, book):
         response = change(admin, "split", book(ana, last=jan(10), divide="total", minutes=1000), on="2027-01-09")

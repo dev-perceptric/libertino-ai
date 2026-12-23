@@ -74,7 +74,12 @@ def test_undo_every_action(admin, ana, marco, project, book, action):
 def test_history_tells_about_it(admin, ana, book):
     undo(admin, patch(admin, book(ana), last_day="2027-01-06"))
     last = RecordActivity.objects.order_by("-created_at").first()
-    assert (last.verb, last.field, last.old_value, last.new_value) == ("updated", "last_day", "2027-01-06", "2027-01-08")
+    assert (last.verb, last.field, last.old_value, last.new_value) == (
+        "updated",
+        "last_day",
+        "2027-01-06",
+        "2027-01-08",
+    )
 
 
 def test_ten_in_a_row(admin, ana, book):
@@ -127,7 +132,10 @@ def test_only_the_latest(admin, ana, book):
     first = patch(admin, book(ana), note="1")
     patch(admin, book(ana), note="2")
     response = undo(admin, first)
-    assert (response.status_code, response.data) == (409, {"error": "You changed something else after that. Undo that first."})
+    assert (response.status_code, response.data) == (
+        409,
+        {"error": "You changed something else after that. Undo that first."},
+    )
 
 
 def test_needs_access(ws, lead, as_lead, ana, project, book):
@@ -158,7 +166,7 @@ def test_someone_elses_change(admin, as_lead, ana, book):
     assert Booking.objects.get().note == "x"
 
 
-@pytest.mark.parametrize("change_id", [None, "", "x", 5])
+@pytest.mark.parametrize("change_id", [None, "", "x", []])
 def test_bad_ids(admin, change_id):
     assert admin.post(UNDO, {"change_id": change_id}, format="json").status_code == 400
 
@@ -218,9 +226,7 @@ def test_placeholder_deleted_since(ws, admin, ana, book):
 @pytest.mark.django_db(transaction=True)
 def test_a_double_click(ws, admin, ana, book):
     changed = patch(admin, book(ana), note="x")
-    first, second = while_open(
-        lambda: undo(client_for(ws.owner), changed), lambda: undo(client_for(ws.owner), changed)
-    )
+    first, second = while_open(lambda: undo(client_for(ws.owner), changed), lambda: undo(client_for(ws.owner), changed))
     assert (first.status_code, second.status_code, second.data) == (200, 409, NOTHING)
 
 

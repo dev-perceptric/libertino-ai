@@ -32,6 +32,11 @@ def same_error(message, *keys) -> dict:
     return {key: message for key in ("required", "null", "blank", "invalid", "not_a_list", *keys)}
 
 
+def name_field():
+    long = "Keep the name under 100 characters."
+    return serializers.CharField(max_length=100, error_messages={**same_error("Give it a name."), "max_length": long})
+
+
 class DayField(serializers.DateField):
     """A date near enough to plan with."""
 

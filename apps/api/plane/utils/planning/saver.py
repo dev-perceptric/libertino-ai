@@ -538,3 +538,43 @@ def check_days(first_day, last_day) -> None:
         raise BookingError("The last day is before the first one.")
     if last_day >= first_day + relativedelta(years=2):
         raise BookingError("A booking can be up to two years long.")
+
+
+# For other modules
+
+
+@transaction.atomic
+def remove_bookings(bookings, *, actor, source="app") -> int:
+    """Delete these bookings of one workspace. Returns how many.
+
+    It asks nobody for access, and isn't in anyone's undo. ``bookings`` is a queryset, ``actor`` can be None.
+    """
+    first = bookings.select_related("workspace").first()
+    if first is None:
+        return 0
+    writer = Writer(first.workspace, actor, source=source)
+    return len(writer.write(removed=writer.lock(bookings)))
+
+
+@transaction.atomic
+def end_bookings(bookings, on: date, *, actor, source="app") -> int:
+    """Leave nothing planned after this day: what's running ends on it, what's later is deleted.
+
+    A total keeps the hours of the days that stay. Otherwise the same as ``remove_bookings``.
+    """
+    bookings = bookings.filter(last_day__gt=on)
+    first = bookings.select_related("workspace").first()
+    if first is None:
+        return 0
+    writer = Writer(first.workspace, actor, source=source)
+    rows, kept, removed = writer.lock(bookings), [], []
+    calendar = calendar_for(first.workspace, rows, on, on)
+    for row in rows:
+        minutes = [amount for day, amount in booking_days(row, calendar) if day <= on]
+        # Without a working day in what's left there's nothing to keep
+        (kept if minutes else removed).append(row)
+        if minutes:
+            row.last_day = on
+            if row.divide == BookingDivide.TOTAL:
+                row.minutes = sum(minutes)
+    return len(writer.write(kept, removed))
