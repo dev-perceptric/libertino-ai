@@ -13,6 +13,7 @@ import type { TBudgetDetail } from "@plane/types";
 import { today } from "@/components/time-tracking/helper";
 // hooks
 import { useUserPermissions, useUserProfile } from "@/hooks/store/user";
+import { readEntries } from "@/hooks/use-time-tracking";
 // services
 import { BudgetService } from "@/services/budget.service";
 
@@ -22,6 +23,8 @@ const TEAM = [EUserPermissions.ADMIN, EUserPermissions.MEMBER];
 // Shares its start with the time lists, so budgets follow when someone saves time
 const BUDGET_KEY = "TIME_TRACKING_BUDGETS";
 const PRICES_KEY = "BUDGET_PRICES";
+// The most entries the server sends at once
+const MAX_PAGE = 200;
 
 const useCanViewBudgets = (workspaceSlug: string) => {
   const { allowPermissions } = useUserPermissions();
@@ -81,7 +84,8 @@ export const useBudgetTime = (
   const { today: day } = useBudgetReader();
   return useSWR(
     isShown ? `${BUDGET_KEY}_${list}_${budgetId}_${limit}` : null,
-    () => budgetService.time(workspaceSlug, budgetId, list, { limit, today: day }),
+    () =>
+      readEntries(limit, MAX_PAGE, (page) => budgetService.time(workspaceSlug, budgetId, list, { ...page, today: day })),
     { keepPreviousData: true }
   );
 };

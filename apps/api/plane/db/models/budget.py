@@ -60,6 +60,8 @@ class Budget(BaseModel):
     state = models.CharField(max_length=20, choices=BudgetState.choices, default=BudgetState.ACTIVE)
     # Copied from the client. It can't change once there's a line
     currency = models.CharField(max_length=3)
+    # How long a day is, for prices per day. Copied from the workspace, so what was agreed stays
+    hours_per_day = models.DecimalField(max_digits=4, decimal_places=2)
     # Both days are included. Empty: open on that side
     starts_on = models.DateField(null=True, blank=True)
     ends_on = models.DateField(null=True, blank=True)
@@ -83,6 +85,24 @@ class Budget(BaseModel):
 
     def __str__(self):
         return self.name
+
+    def save(self, *args, **kwargs):
+        if self.hours_per_day is None:
+            self.hours_per_day = self.workspace.hours_per_day
+        super().save(*args, **kwargs)
+
+
+class BudgetCounter(BaseModel):
+    """The last number a budget got. Budgets that were deleted are gone after a while, and their number stays used."""
+
+    workspace = models.OneToOneField("db.Workspace", on_delete=models.CASCADE, related_name="budget_counter")
+    last = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        verbose_name = "Budget Counter"
+        verbose_name_plural = "Budget Counters"
+        db_table = "budget_counters"
+        ordering = ("created_at",)
 
 
 class BudgetSection(BaseModel):
@@ -133,7 +153,7 @@ class Service(BaseModel):
     # Empty: as many hours as it takes
     quantity = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     unit = models.CharField(max_length=20, choices=PriceUnit.choices, default=PriceUnit.HOUR)
-    # For one unit, before the discount. Empty: nobody typed one yet
+    # For one unit, before the discount. Empty: what the client usually pays, see plane.utils.budget
     price = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
     # In percent
     discount = models.DecimalField(max_digits=5, decimal_places=2, default=0)

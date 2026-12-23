@@ -76,7 +76,7 @@ export class BudgetService extends APIService {
     workspaceSlug: string,
     budgetId: string,
     list: "time" | "unplaced",
-    params: { limit: number; today: string }
+    params: { limit: number; offset: number; today: string }
   ): Promise<TBudgetTime> {
     return this.read(this.get(`/api/workspaces/${workspaceSlug}/budgets/${budgetId}/${list}/`, { params }));
   }

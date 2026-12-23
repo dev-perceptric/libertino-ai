@@ -12,6 +12,7 @@ from rest_framework.response import Response
 from plane.app.views.budget.base import BudgetBaseView, budget_data, line_data
 from plane.db.models import Billing, BudgetState
 from plane.utils.budget import live_time, pace_per_week, runs_out_on, use_per_week
+from plane.utils.budget_lines import LinePicker
 from plane.utils.time_tracking import ProjectClients, entries_with_client
 
 
@@ -46,6 +47,14 @@ class BudgetDetailView(BudgetBaseView):
     def detail(self, budget_id, status_code=status.HTTP_200_OK):
         return Response(self.detail_data(budget_id), status=status_code)
 
+    def gets_time_by_itself(self, budget):
+        """Whether time in its project lands here without anybody picking a line, see ``LinePicker.pick``."""
+        picker = LinePicker(self.money.slug)
+        if picker.clients.client_id(None, budget.project_id) != budget.client_id:
+            return False
+        lines = picker.lines(budget.project_id, budget.client_id, self.today).filter(budget__project_id__isnull=False)
+        return [line.budget_id for line in lines] == [budget.id]
+
     def detail_data(self, budget_id):
         budget = self.get_budget(budget_id)
         sums = self.sums_of(budget)
@@ -65,5 +74,7 @@ class BudgetDetailView(BudgetBaseView):
             "pace_minutes": pace_per_week(budget, sums.planned_minutes),
             "runs_out_on": runs_out_on(planned_days, sums.left_minutes, self.today) if is_active else None,
             "can_set_owner": self.money.sees_all,
+            "can_place_time": self.can_place_time(budget),
+            "gets_time_by_itself": self.gets_time_by_itself(budget),
             "unplaced_minutes": sum(unplaced_time(budget).values_list("minutes", flat=True)),
         }

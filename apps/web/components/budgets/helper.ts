@@ -10,6 +10,8 @@ import { useTranslation } from "@plane/i18n";
 import type { TBudgetHours } from "@plane/types";
 // components
 import { getIntlLocale, parseDay, useDuration } from "@/components/time-tracking/helper";
+// helpers
+import { formatCurrency } from "@/helpers/currency.helper";
 // local imports
 import { getSeparators, readNumber } from "./numbers";
 
@@ -18,7 +20,7 @@ export const useMoney = () => {
   const { currentLocale } = useTranslation();
   return useCallback(
     (amount: string | number, currency: string) =>
-      new Intl.NumberFormat(getIntlLocale(currentLocale), { style: "currency", currency }).format(Number(amount)),
+      formatCurrency(amount, currency, getIntlLocale(currentLocale)),
     [currentLocale]
   );
 };
@@ -47,10 +49,6 @@ export const useNumbers = () => {
     };
   }, [currentLocale]);
 };
-
-/** How many digits an amount in this currency has after the point. */
-export const getDigits = (currency: string) =>
-  new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
 
 /** A day in the reader's language, such as "Mar 14, 2027". */
 export const useDay = () => {

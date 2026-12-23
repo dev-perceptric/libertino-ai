@@ -7,9 +7,11 @@
 from decimal import Decimal
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 
-from plane.db.models import TimeEntry
-from plane.tests.contract.app.budget.conftest import HOUR
+from plane.db.models import Budget, TimeEntry
+from plane.tests.contract.app.budget.conftest import BASE, HOUR
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -97,6 +99,64 @@ class TestFindingTheLine:
         admin.ok("post", "timer/", {"issue_id": str(item.id), "project_id": str(web.id)})
         admin.ok("post", "timer/stop/", {"minutes": 30, "date": "2026-12-10"})
         assert str(TimeEntry.objects.get().service_id) == line_id
+
+    def test_the_lines_to_pick_from_take_as_many_queries_as_one(self, admin, web, item):
+        def count():
+            with CaptureQueriesContext(connection) as queries:
+                assert len(admin.ok("get", _line_path(item, "2026-12-10"))["lines"]) == Budget.objects.count()
+            return len(queries)
+
+        admin.make_budget([DESIGN], project_id=str(web.id))
+        few = count()
+        for _ in range(4):
+            admin.make_budget([DESIGN], project_id=str(web.id))
+        # With more than one line it also looks for the last one this person used
+        assert count() <= few + 1
+
+    def test_a_budget_says_whether_time_finds_it_by_itself(self, admin, web, item, make_client):
+        one = admin.make_budget([DESIGN], project_id=str(web.id))
+        assert one["gets_time_by_itself"] is True
+        assert admin.logged(item)["budget_id"] == one["id"]
+        # With a second line or budget, or another client in the project, someone has to pick
+        line = admin.ok("post", f"budgets/{one['id']}/lines/", {"lines": [DESIGN]})["lines"][1]
+        assert admin.budget(one)["gets_time_by_itself"] is False
+        admin.ok("delete", f"budgets/{one['id']}/lines/{line['id']}/")
+        assert admin.budget(one)["gets_time_by_itself"] is True
+        other = admin.make_budget([DESIGN], project_id=str(web.id))
+        assert (other["gets_time_by_itself"], admin.budget(one)["gets_time_by_itself"]) == (False, False)
+        admin.ok("patch", f"budgets/{other['id']}/", {"project_id": None})
+        # That one can be picked by hand, and time goes to the one in the project
+        assert admin.budget(other)["gets_time_by_itself"] is False
+        assert admin.budget(one)["gets_time_by_itself"] is True
+        make_client("Second", web)
+        assert admin.budget(one)["gets_time_by_itself"] is False
+
+    def test_a_long_list_comes_in_parts(self, admin, web, item):
+        budget = admin.make_budget([DESIGN], project_id=str(web.id))
+        line_id = budget["lines"][0]["id"]
+        TimeEntry.objects.bulk_create(
+            [
+                TimeEntry(
+                    **{"workspace": web.workspace, "project": web, "issue": item, "user": admin.user},
+                    **{"service_id": service_id, "date": "2026-12-01", "minutes": 1, "billable_minutes": 1},
+                    **{"work_item": "WEB-1 Home", "is_billable": True},
+                )
+                for service_id in (line_id, None)
+                for _ in range(201)
+            ]
+        )
+        for page in ("time", "unplaced"):
+            url = f"budgets/{budget['id']}/{page}/"
+            first = admin.ok("get", f"{url}?limit=200")
+            rest = admin.ok("get", f"{url}?limit=200&offset=200")
+            assert (first["total"], len(first["entries"]), len(rest["entries"])) == (201, 200, 1)
+            assert len({entry["id"] for entry in first["entries"] + rest["entries"]}) == 201
+
+    def test_a_line_says_which_budget_it_is_on(self, admin, web, item):
+        for _ in range(2):
+            admin.make_budget([DESIGN], project_id=str(web.id))
+        lines = admin.ok("get", _line_path(item))["lines"]
+        assert [(line["budget_name"], line["budget_number"]) for line in lines] == [("Website", 1), ("Website", 2)]
 
 
 class TestTwoClientsInOneProject:
@@ -214,6 +274,28 @@ class TestWorth:
             admin.logged(item, minutes=20)
         assert admin.ok("get", f"time/?{MONTH}")["rows"][0]["worth"] == [{"currency": "USD", "amount": "90.00"}]
 
+    def test_an_entry_without_a_line_is_rounded_on_its_own(self, admin, item, bakery):
+        bakery.hourly_rate = 110
+        bakery.save()
+        older = admin.logged(item, minutes=200)
+        newer = admin.logged(item, minutes=120)
+        assert (newer["worth"]["amount"], older["worth"]["amount"]) == ("220.00", "366.67")
+        # However it's grouped, it's the sum of the entries
+        assert admin.ok("get", f"time/?{MONTH}")["rows"][0]["worth"][0]["amount"] == "586.67"
+
+    def test_every_page_counts_with_the_readers_own_day(self, admin, web, item):
+        fixed = {"name": "Building", "billing": "fixed", "unit": "piece", "quantity": "1", "price": "3000"}
+        dates = {"starts_on": "2026-12-05", "ends_on": "2027-01-03"}
+        budget = admin.make_budget([fixed], project_id=str(web.id), **dates)
+        entry = admin.logged(item)
+        # Eleven days in
+        assert (admin.budget(budget)["earned"], entry["worth"]["amount"]) == ("1100.00", "1100.00")
+        assert admin.ok("get", f"time/entries/?{MONTH}")["entries"][0]["worth"]["amount"] == "1100.00"
+        assert admin.ok("get", f"time/?{MONTH}")["rows"][0]["worth"][0]["amount"] == "1100.00"
+        time = admin.ok("get", f"projects/{web.id}/issues/{item.id}/time/")
+        assert time["entries"][0]["worth"]["amount"] == "1100.00"
+        assert admin.get(f"{BASE}/time/?{MONTH}&today=soon").status_code == 400
+
     def test_currencies_stay_apart(self, admin, web, item, make_project, make_client, make_item):
         shop = make_project("SHP")
         make_client("Fleurs", shop, currency="EUR", hourly_rate=80)
@@ -234,3 +316,14 @@ class TestWorth:
         assert (row["minutes"], row["billable_minutes"], row["worth"]) == (60, 0, [])
         assert (admin.budget(budget)["worked_minutes"], admin.budget(budget)["used"]) == (60, "0.00")
         assert Decimal(admin.budget(budget)["total"]) == 0
+        # The entries say the same as the total above them, and still know what someone ticked
+        entry = admin.ok("get", f"time/entries/?{MONTH}")["entries"][0]
+        assert (entry["billed_minutes"], entry["billable_minutes"], entry["is_billable"]) == (0, 60, True)
+
+    def test_only_time_for_a_client_is_billed(self, admin, item, make_project, make_item):
+        admin.logged(make_item(make_project("OPS")), minutes=30)
+        assert admin.logged(item, minutes=60, billable_minutes=45)["billed_minutes"] == 45
+        entries = admin.ok("get", f"time/entries/?{MONTH}")["entries"]
+        rows = admin.ok("get", f"time/?{MONTH}")["rows"]
+        assert sorted(entry["billed_minutes"] for entry in entries) == [0, 45]
+        assert sum(row["billable_minutes"] for row in rows) == 45

@@ -4,9 +4,10 @@
  * See the LICENSE file for details.
  */
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
 // local imports
 import type { TSaveResult } from "../use-budget-changes";
@@ -26,21 +27,28 @@ type Props = {
   maxLength?: number;
   /** When someone starts, so a change by somebody else in the meantime is noticed */
   onStart?: () => void;
+  /** What's wrong with it, in words for the reader. Nothing is saved then, and they stay in the cell. */
+  check?: (text: string) => string | undefined;
   onSave: (text: string) => Promise<TSaveResult>;
-  /** After Enter */
+  /** Moves the focus on after Enter. Without it, the focus stays here. */
   onDone?: () => void;
 };
 
 /** Text or a number that's changed right in a table. It saves when you leave it, and Escape puts the old one back. */
 export function TextCell(props: Props) {
-  const { label, cellId, shown, typed, placeholder, isNumber, isStrong, maxLength, onStart, onSave, onDone } = props;
+  const { label, cellId, shown, typed, placeholder, isNumber, isStrong, maxLength } = props;
+  const { onStart, check, onSave, onDone } = props;
   // states
   const [draft, setDraft] = useState<string | undefined>();
-  const [isInvalid, setIsInvalid] = useState(false);
+  const [error, setError] = useState<string | undefined>();
   // refs
-  const isLeaving = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const isStarting = useRef(false);
+  // On its way to the server, so leaving the cell after Enter doesn't send it twice
+  const saving = useRef<string | undefined>(undefined);
+  // hooks
+  const errorId = useId();
+  const { t } = useTranslation();
 
   // Before the next key, so a fast typist replaces the old number instead of adding to it
   useLayoutEffect(() => {
@@ -49,17 +57,36 @@ export function TextCell(props: Props) {
     inputRef.current?.select();
   });
 
-  const save = async () => {
-    if (isLeaving.current) return;
-    if (draft === undefined || draft.trim() === typed) {
+  /** Answers with whether it's fine to move on. What the server says comes later. */
+  const save = (): boolean => {
+    const text = draft?.trim();
+    if (text === undefined || text === typed) {
       setDraft(undefined);
-      setIsInvalid(false);
+      setError(undefined);
+      return true;
+    }
+    if (saving.current === text) return true;
+    const problem = check?.(text);
+    setError(problem);
+    if (problem) return false;
+    void send(text);
+    return true;
+  };
+
+  const send = async (text: string) => {
+    saving.current = text;
+    const result = await onSave(text);
+    saving.current = undefined;
+    if (result !== "failed") {
+      // Something typed since then stays
+      setDraft((current) => (current === draft ? undefined : current));
       return;
     }
-    const result = await onSave(draft.trim());
-    setIsInvalid(result === "failed");
-    // Something typed since then stays
-    if (result !== "failed") setDraft((current) => (current === draft ? undefined : current));
+    setError(t("budgets.failed"));
+    // Back to what needs fixing, unless they're busy somewhere else
+    const active = document.activeElement;
+    if (!active || active === document.body || (active instanceof HTMLInputElement && !active.value))
+      inputRef.current?.focus();
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -68,50 +95,63 @@ export function TextCell(props: Props) {
     if (e.nativeEvent.isComposing) return;
     e.preventDefault();
     if (e.key === "Escape") {
-      setDraft(undefined);
-      setIsInvalid(false);
-      isLeaving.current = true;
-    }
-    e.currentTarget.blur();
-    isLeaving.current = false;
-    if (e.key === "Enter") onDone?.();
+      isStarting.current = draft !== typed;
+      setDraft(typed);
+      setError(undefined);
+    } else if (save()) onDone?.();
   };
 
   return (
-    <input
-      ref={inputRef}
-      aria-label={label}
-      aria-invalid={isInvalid}
-      data-cell={cellId}
-      autoComplete="off"
-      inputMode={isNumber ? "decimal" : undefined}
-      maxLength={maxLength}
-      placeholder={placeholder}
-      value={draft ?? shown}
-      onFocus={(e) => {
-        onStart?.();
-        setDraft((current) => current ?? typed);
-        if (isNumber) {
-          const input = e.currentTarget;
-          isStarting.current = true;
-          // A click puts the cursor somewhere after this, so select once more unless someone typed already
-          requestAnimationFrame(() => {
-            if (input.value === typed && document.activeElement === input) input.select();
-          });
-        }
-      }}
-      onChange={(e) => {
-        setDraft(e.target.value);
-        setIsInvalid(false);
-      }}
-      onBlur={() => void save()}
-      onKeyDown={handleKeyDown}
-      className={cn(
-        "h-10 w-full min-w-0 rounded-sm bg-transparent px-3 text-body-xs-regular text-primary -outline-offset-2 outline-none placeholder:text-placeholder hover:bg-layer-transparent-hover focus:bg-transparent focus:outline-2 focus:outline-accent-strong",
-        isNumber && "text-end tabular-nums",
-        isStrong && "text-body-xs-medium",
-        isInvalid && "outline-2 outline-danger-strong focus:outline-danger-strong"
+    <span className="flex w-full min-w-0 flex-col">
+      <input
+        ref={inputRef}
+        aria-label={label}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? errorId : undefined}
+        data-cell={cellId}
+        autoComplete="off"
+        inputMode={isNumber ? "decimal" : undefined}
+        maxLength={maxLength}
+        placeholder={placeholder}
+        // The whole text, for a name that doesn't fit
+        title={isNumber ? undefined : shown}
+        value={draft ?? shown}
+        onFocus={(e) => {
+          onStart?.();
+          setDraft((current) => current ?? typed);
+          if (isNumber) {
+            const input = e.currentTarget;
+            // With something typed before, nothing renders again
+            if (draft === undefined) isStarting.current = true;
+            else input.select();
+            // A click puts the cursor somewhere after this, so select once more unless someone typed already
+            requestAnimationFrame(() => {
+              if (input.value === (draft ?? typed) && document.activeElement === input) input.select();
+            });
+          }
+        }}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          setError(undefined);
+        }}
+        onBlur={save}
+        onKeyDown={handleKeyDown}
+        className={cn(
+          "h-10 w-full min-w-0 rounded-sm bg-transparent px-3 text-body-xs-regular text-ellipsis text-primary -outline-offset-2 outline-none placeholder:text-placeholder hover:bg-layer-transparent-hover focus:bg-transparent focus:outline-2 focus:outline-accent-strong focus:outline-solid",
+          isNumber && "text-end tabular-nums",
+          isStrong && "text-body-xs-medium",
+          error && "outline-2 outline-danger-strong outline-solid focus:outline-danger-strong"
+        )}
+      />
+      {error && (
+        <span
+          id={errorId}
+          role="alert"
+          className={cn("px-3 pb-1.5 text-caption-md-regular text-danger-primary", isNumber && "text-end")}
+        >
+          {error}
+        </span>
       )}
-    />
+    </span>
   );
 }

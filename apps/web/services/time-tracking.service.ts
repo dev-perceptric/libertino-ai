@@ -66,8 +66,16 @@ export class TimeTrackingService extends APIService {
       });
   }
 
-  async workItemTime(workspaceSlug: string, projectId: string, issueId: string): Promise<TWorkItemTime> {
-    return this.get(`/api/workspaces/${workspaceSlug}/projects/${projectId}/issues/${issueId}/time/`)
+  /** `today` is the reader's own day. What a fixed price has earned depends on it. */
+  async workItemTime(
+    workspaceSlug: string,
+    projectId: string,
+    issueId: string,
+    today: string
+  ): Promise<TWorkItemTime> {
+    return this.get(`/api/workspaces/${workspaceSlug}/projects/${projectId}/issues/${issueId}/time/`, {
+      params: { today },
+    })
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;

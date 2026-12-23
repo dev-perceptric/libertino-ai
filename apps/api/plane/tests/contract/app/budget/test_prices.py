@@ -7,6 +7,7 @@
 import pytest
 
 from plane.db.models import ClientCompany, KindOfWork
+from plane.tests.contract.app.budget.conftest import BASE
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -77,6 +78,19 @@ class TestRateCards:
             ("Design", None),
         ]
 
+    def test_a_price_without_a_kind_gets_the_kind_with_its_name(self, admin, web, bakery):
+        design, writing = (_kinds(admin)[name]["id"] for name in ("Design", "Writing"))
+        for line in [
+            {"name": "design", "price": "100"},
+            {"name": "Blog", "price": "80", "kind_id": writing},
+            {"name": "Audit", "price": "500"},
+        ]:
+            admin.ok("post", "rate-lines/", line)
+        budget = admin.make_budget(project_id=str(web.id))
+        suggestions = admin.ok("get", f"budgets/{budget['id']}/suggestions/")
+        kinds = {row["name"]: row["kind_id"] for row in suggestions}
+        assert (kinds["design"], kinds["Blog"], kinds["Audit"]) == (design, writing, None)
+
     def test_a_price_in_another_currency_is_left_open(self, admin, web, make_client):
         fleurs = make_client("Fleurs", web, currency="EUR")
         admin.ok("post", "rate-lines/", {"name": "Audit", "price": "500"})
@@ -110,10 +124,15 @@ class TestAClientWithBudgets:
         assert admin.ok("patch", f"clients/{bakery.id}/", {"currency": "EUR"})["currency"] == "EUR"
         assert admin.call("patch", f"clients/{bakery.id}/", {"currency": "euro"}).status_code == 400
 
-    def test_a_day_has_as_many_hours_as_the_workspace_says(self, admin, ws, web, bakery):
+    def test_a_new_budget_copies_how_long_a_day_is(self, admin, ws, web, bakery, item):
         line = {"name": "Workshop", "unit": "day", "quantity": "2", "price": "750"}
         budget = admin.make_budget([line], project_id=str(web.id))
-        assert budget["planned_minutes"] == 16 * 60
-        assert admin.patch("/api/workspaces/northside/", {"hours_per_day": "7.5"}, format="json").status_code == 200
-        assert admin.budget(budget)["planned_minutes"] == 15 * 60
-        assert admin.patch("/api/workspaces/northside/", {"hours_per_day": "0"}, format="json").status_code == 400
+        admin.logged(item, minutes=8 * 60)
+        assert (budget["planned_minutes"], admin.budget(budget)["used"]) == (16 * 60, "750.00")
+        admin.ok("patch", f"budgets/{budget['id']}/", {"state": "finished"})
+        assert admin.patch(f"{BASE}/", {"hours_per_day": "7.5"}, format="json").status_code == 200
+        # What was agreed stays, and the next budget has shorter days
+        before = admin.budget(budget)
+        assert (before["planned_minutes"], before["used"], before["earned"]) == (16 * 60, "750.00", "750.00")
+        assert admin.make_budget([line], project_id=str(web.id))["planned_minutes"] == 15 * 60
+        assert admin.patch(f"{BASE}/", {"hours_per_day": "0"}, format="json").status_code == 400

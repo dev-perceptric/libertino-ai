@@ -42,7 +42,12 @@ export type TTimeEntry = Required<TTimeEntryPayload> & {
   budget_name: string | null;
   /** Empty when the work item was deleted. Its time stays. */
   issue_id: string | null;
-  project_id: string;
+  /** Empty when `is_hidden` */
+  project_id: string | null;
+  /** The reader isn't in its project, so what it was for is left out. */
+  is_hidden: boolean;
+  /** What the client is billed. Nothing without a client, or for work that's included in a budget. */
+  billed_minutes: number;
   /** Key and name */
   work_item: string;
   client_id: string | null;
@@ -84,4 +89,6 @@ export type TTimeReportParams = {
   /** YYYY-MM-DD, both days included */
   start: string;
   end: string;
+  /** The reader's own day. What a fixed price has earned depends on it. */
+  today: string;
 };

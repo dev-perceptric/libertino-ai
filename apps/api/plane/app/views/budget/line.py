@@ -84,13 +84,16 @@ def fill_line(line, budget, data):
         line.kind_id = data["kind_id"]
     if "is_closed" in data and data["is_closed"] != (line.closed_at is not None):
         line.closed_at = timezone.now() if data["is_closed"] else None
+    if line._state.adding and "unit" not in data and line.billing in (Billing.FIXED, Billing.COST):
+        # One price. As an hour it would plan 60 minutes
+        line.unit = PriceUnit.PIECE
 
     if line.billing in (Billing.HOURS, Billing.NOT_BILLED) and line.unit == PriceUnit.PIECE:
         refuse("This work is counted in hours or days.", field="unit")
+    if line.billing == Billing.COST and line.unit != PriceUnit.PIECE:
+        refuse("Costs are counted in pieces.", field="unit")
     if line.billing in (Billing.FIXED, Billing.COST) and line.quantity is None:
         line.quantity = 1
-    if line.billing == Billing.NOT_BILLED:
-        line.price, line.discount = None, 0
     if line.billing != Billing.HOURS or line.quantity is None:
         line.has_ceiling = False
     if line.unit != PriceUnit.PIECE:
@@ -105,7 +108,7 @@ def add_lines(budget, rows):
     for position, data in enumerate(rows, start=last + 1):
         line = Service(budget=budget, sort_order=position)
         if "price" not in data and data.get("billing", Billing.HOURS) == Billing.HOURS:
-            data = {**data, "price": usual_price(budget.client, data.get("unit", PriceUnit.HOUR), budget.currency)}
+            data = {**data, "price": usual_price(budget, data.get("unit", PriceUnit.HOUR))}
         fill_line(line, budget, data)
         line.save()
 
@@ -161,13 +164,16 @@ class BudgetLineEndpoint(BudgetDetailView):
         before = LineSums(line, worked, billed, self.today)
         fill_line(line, budget, data)
         after = LineSums(line, worked, billed, self.today)
-        if time and before.used != after.used and not data.get("is_confirmed"):
+        # What the client pays for these hours. When that stays the same, what they use up can still change
+        amount = "earned" if before.earned != after.earned else "used"
+        old, new = getattr(before, amount), getattr(after, amount)
+        if time and old != new and not data.get("is_confirmed"):
             raise ConflictError(
                 code="price_change",
                 error="This changes what hours that were worked already come to.",
                 minutes=after.used_minutes,
-                before=amount_text(before.used, budget.currency),
-                after=amount_text(after.used, budget.currency),
+                before=amount_text(old, budget.currency),
+                after=amount_text(new, budget.currency),
             )
         line.version += 1
         line.save()

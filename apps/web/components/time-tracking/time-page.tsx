@@ -32,8 +32,9 @@ import { useTimeEntries, useTimeReport } from "@/hooks/use-time-tracking";
 // local imports
 import { TimeEntriesTable } from "./entries-table";
 import { exportTime } from "./export-time";
-import { getIntlLocale, showTimeError, sumAmounts, useAmounts, useDuration } from "./helper";
+import { getIntlLocale, showTimeError, sumAmounts, today, useAmounts, useDuration } from "./helper";
 import { LogTimeDialog } from "./log-time-dialog";
+import { MoreEntries } from "./more-entries";
 import type { TTimeGroup } from "./report-table";
 import { sumMinutes, TimeReportTable } from "./report-table";
 import type { TTimePeriod } from "./use-period";
@@ -61,12 +62,17 @@ export const TimePage = observer(function TimePage(props: { workspaceSlug: strin
   const canView = allowPermissions([EUserPermissions.ADMIN, EUserPermissions.MEMBER], EUserPermissionsLevel.WORKSPACE);
   // hooks
   const { start, end, isMonth } = usePeriodDays(period);
-  const filters = { start, end, ...(client === ALL_CLIENTS ? {} : { client }) };
-  const { data: report, error, mutate } = useTimeReport(canView ? workspaceSlug : undefined, { start, end });
-  const { data: list, isLoading: isLoadingEntries } = useTimeEntries(canView ? workspaceSlug : undefined, {
+  const filters = { start, end, today: today(), ...(client === ALL_CLIENTS ? {} : { client }) };
+  const { data: report, error, mutate } = useTimeReport(canView ? workspaceSlug : undefined, {
+    start,
+    end,
+    today: today(),
+  });
+  const entries = useTimeEntries(canView ? workspaceSlug : undefined, {
     ...filters,
     limit,
   });
+  const list = entries.data;
   const { t, currentLocale } = useTranslation();
   const intlLocale = getIntlLocale(currentLocale);
   const formatDuration = useDuration();
@@ -103,9 +109,9 @@ export const TimePage = observer(function TimePage(props: { workspaceSlug: strin
         { label: t("time.report.hours"), value: (entry) => Number((entry.minutes / 60).toFixed(2)) },
         {
           label: t("time.billable"),
-          value: (entry) => t(entry.client_id && entry.is_billable ? "time.report.yes" : "time.report.no"),
+          value: (entry) => t(entry.billed_minutes > 0 ? "time.report.yes" : "time.report.no"),
         },
-        { label: t("budgets.entry.billed_hours"), value: (entry) => Number((entry.billable_minutes / 60).toFixed(2)) },
+        { label: t("budgets.entry.billed_hours"), value: (entry) => Number((entry.billed_minutes / 60).toFixed(2)) },
         { label: t("budgets.list.name"), value: (entry) => entry.budget_name ?? "" },
         { label: t("budgets.entry.line"), value: (entry) => entry.line_name ?? "" },
         ...(showsWorth
@@ -267,18 +273,13 @@ export const TimePage = observer(function TimePage(props: { workspaceSlug: strin
                     entries={list.entries}
                     getClientName={getClientName}
                   />
-                  {list.entries.length < list.total && (
-                    <span className="self-center">
-                      <Button
-                        variant="secondary"
-                        size="md"
-                        stretch="auto"
-                        label={t("time.report.show_more")}
-                        loading={isLoadingEntries}
-                        onClick={() => setLimit(limit + PAGE)}
-                      />
-                    </span>
-                  )}
+                  <MoreEntries
+                    list={list}
+                    error={entries.error}
+                    isLoading={entries.isValidating}
+                    onMore={() => setLimit(limit + PAGE)}
+                    onRetry={() => void entries.mutate()}
+                  />
                 </section>
               )}
             </>

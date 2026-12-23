@@ -54,6 +54,11 @@ export type TBudget = TBudgetHours &
     owner_name: string | null;
     attention: TBudgetAttention;
     can_edit: boolean;
+    /** What's used in two parts: of the planned hours or the total, and on lines that have none */
+    used_of_planned_minutes: number;
+    used_open_minutes: number;
+    used_of_total?: string;
+    used_open?: string;
     po_number?: string;
     note?: string;
   };
@@ -83,6 +88,8 @@ export type TBudgetLine = TBudgetHours &
     /** Hours past the ceiling, which nobody pays for */
     given_away_minutes: number;
     price?: string | null;
+    /** What an hours line without a price of its own counts with: the client's rate */
+    client_price?: string | null;
     /** Percent */
     discount?: string;
   };
@@ -97,6 +104,10 @@ export type TBudgetDetail = TBudget & {
   runs_out_on: string | null;
   /** Time in the project that isn't on a budget */
   unplaced_minutes: number;
+  /** Put that time on a line. For people who can change the budget and work in the project. */
+  can_place_time: boolean;
+  /** Time in its project lands here without anybody picking a line. */
+  gets_time_by_itself: boolean;
   /** Give it to someone else */
   can_set_owner: boolean;
 };
@@ -177,5 +188,12 @@ export type TWorkItemLine = {
   picked_id: string | null;
   /** Bill other hours than the ones that were worked */
   can_bill: boolean;
-  lines: { id: string; name: string; budget_id: string; budget_name: string; left_minutes: number | null }[];
+  lines: {
+    id: string;
+    name: string;
+    budget_id: string;
+    budget_name: string;
+    budget_number: number;
+    left_minutes: number | null;
+  }[];
 };

@@ -66,24 +66,31 @@ def share_out(minutes, everything, amount, currency):
     return parts
 
 
-def unit_minutes(unit, workspace):
-    """How long one unit takes. A piece says nothing about time."""
+def unit_minutes(unit, budget):
+    """How long one unit takes on this budget. A piece says nothing about time."""
     if unit == PriceUnit.PIECE:
         return None
-    return 60 * (Decimal(workspace.hours_per_day) if unit == PriceUnit.DAY else Decimal(1))
+    return 60 * (Decimal(budget.hours_per_day) if unit == PriceUnit.DAY else Decimal(1))
+
+
+def usual_price(budget, unit):
+    """What work for this client costs when nobody says otherwise: their hourly rate, if it's in the same currency."""
+    minutes, client = unit_minutes(unit, budget), budget.client
+    if minutes is None or client.hourly_rate is None or client.pays_in != budget.currency:
+        return None
+    return round_money(client.hourly_rate * minutes / 60, budget.currency)
+
+
+def client_price_of(line):
+    """The price an hours line follows as long as nobody typed one."""
+    is_open = line.price is None and line.billing == Billing.HOURS
+    return usual_price(line.budget, line.unit) if is_open else None
 
 
 def price_of(line):
-    """What one unit costs after the discount. Without a price, work counts for nothing yet."""
-    return ZERO if line.price is None else Decimal(line.price) * (100 - Decimal(line.discount)) / 100
-
-
-def usual_price(client, unit, currency):
-    """What a new line for this client starts with: their hourly rate, when it's in the same currency."""
-    minutes = unit_minutes(unit, client.workspace)
-    if minutes is None or client.hourly_rate is None or client.pays_in != currency:
-        return None
-    return round_money(client.hourly_rate * minutes / 60, currency)
+    """What one unit costs after the discount: the line's price, else what the client usually pays, else nothing."""
+    price = client_price_of(line) if line.price is None else line.price
+    return ZERO if price is None else Decimal(price) * (100 - Decimal(line.discount)) / 100
 
 
 def planned_minutes_of(line):
@@ -92,7 +99,7 @@ def planned_minutes_of(line):
         return line.planned_minutes
     if line.quantity is None:
         return None
-    return round(line.quantity * unit_minutes(line.unit, line.budget.workspace))
+    return round(line.quantity * unit_minutes(line.unit, line.budget))
 
 
 class LineSums:
@@ -143,7 +150,11 @@ class LineSums:
     def _amount(self, minutes):
         """What this many minutes use up, before rounding. None when the line isn't used up by time."""
         if self.line.billing == Billing.HOURS:
-            return minutes * self.price / unit_minutes(self.line.unit, self.budget.workspace)
+            amount = minutes * self.price / unit_minutes(self.line.unit, self.budget)
+            if self.planned_minutes is not None and minutes <= self.planned_minutes:
+                # A quantity isn't always a whole number of minutes, and a line that's exactly full isn't over
+                return min(amount, self.line.quantity * self.price)
+            return amount
         if self.line.billing == Billing.FIXED and self.planned_minutes:
             return minutes * self.total / self.planned_minutes
         return None
@@ -193,7 +204,11 @@ def add_up(values):
 
 
 class BudgetSums:
-    """The numbers of its lines, added up. Lines without a total or planned hours don't count towards what's left."""
+    """The numbers of its lines, added up. Lines without a total or planned hours don't count towards what's left.
+
+    So what's used is in two parts: ``total - used_of_total`` is what's left, and ``used_open`` is what was
+    used on lines without a total. The same goes for minutes.
+    """
 
     def __init__(self, budget, lines, today):
         self.budget = budget
@@ -207,6 +222,10 @@ class BudgetSums:
         self.used_minutes = sum(line.used_minutes for line in lines)
         self.planned_minutes = add_up(line.planned_minutes for line in lines)
         self.left_minutes = add_up(line.left_minutes for line in lines)
+        self.used_of_total = sum((line.used for line in lines if line.total is not None), ZERO)
+        self.used_open = self.used - self.used_of_total
+        self.used_of_planned_minutes = sum(line.used_minutes for line in lines if line.planned_minutes is not None)
+        self.used_open_minutes = self.used_minutes - self.used_of_planned_minutes
 
     @property
     def is_past_end(self):
@@ -260,7 +279,7 @@ def line_worths(line_ids, today):
 
     It looks at all the time on a line, so any way of grouping it adds up to what the line earned.
     """
-    lines = Service.objects.filter(id__in=line_ids).select_related("budget__client__workspace", "budget__workspace")
+    lines = Service.objects.filter(id__in=line_ids).select_related("budget__client__workspace")
     rows = defaultdict(list)
     entries = live_time().filter(service_id__in=line_ids).order_by("date", "created_at", "id")
     for line_id, *row in entries.values_list("service_id", "id", "minutes", "billable_minutes"):
@@ -286,24 +305,14 @@ def entry_worths(entries, clients, today):
         )
     )
     worths = line_worths({line_id for _, line_id, *_ in rows if line_id}, today)
-    hourly = defaultdict(list)
     for entry_id, line_id, item_client_id, project_id, billed in rows:
         client_id = clients.client_id(item_client_id, project_id)
         if not line_id and client_id:
-            hourly[client_id].append((entry_id, billed))
-    for client_id, parts in hourly.items():
-        client = clients.companies[client_id]
-        amounts = rate_worths([billed for _, billed in parts], client.hourly_rate, client.pays_in)
-        worths.update({entry_id: (client.pays_in, amount) for (entry_id, _), amount in zip(parts, amounts)})
+            client = clients.companies[client_id]
+            # Each on its own. There's no agreed amount to add up to, and an entry is worth the same on every page
+            amount = round_money(billed * (client.hourly_rate or ZERO) / 60, client.pays_in)
+            worths[entry_id] = (client.pays_in, amount)
     return {entry_id: worths[entry_id] for entry_id, *_ in rows if entry_id in worths}
-
-
-def rate_worths(minutes, rate, currency):
-    """What time without a line is worth at an hourly rate. The parts add up to the rounded total."""
-    rate = rate or ZERO
-    return share_out(
-        minutes, round_money(sum(minutes) * rate / 60, currency), lambda so_far: so_far * rate / 60, currency
-    )
 
 
 def first_day_of_week(day, week_start):

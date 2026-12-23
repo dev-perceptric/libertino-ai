@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { SelectField } from "@makeplane/propel/components/select-field";
@@ -14,6 +14,7 @@ import type { TBudgetDetail } from "@plane/types";
 // components
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
 import { TimeEntriesTable } from "@/components/time-tracking/entries-table";
+import { MoreEntries } from "@/components/time-tracking/more-entries";
 // hooks
 import { useBudgetTime } from "@/hooks/use-budgets";
 // services
@@ -32,18 +33,21 @@ export function BudgetTime(props: Props) {
   const { workspaceSlug, budget } = props;
   // states
   const [limit, setLimit] = useState(PAGE);
+  // refs
+  const headingRef = useRef<HTMLHeadingElement>(null);
   // hooks
-  const { data, error, isLoading, mutate } = useBudgetTime(workspaceSlug, budget.id, "time", limit);
+  const { data, error, isValidating, mutate } = useBudgetTime(workspaceSlug, budget.id, "time", limit);
   const { t } = useTranslation();
   const getClientName = () => budget.client_name;
 
   return (
     <div className="flex flex-col gap-8">
-      {budget.unplaced_minutes > 0 && <UnplacedTime {...props} />}
+      {budget.unplaced_minutes > 0 && <UnplacedTime {...props} onPlaced={() => headingRef.current?.focus()} />}
       <section className="flex flex-col gap-3">
-        {budget.unplaced_minutes > 0 && (
-          <h2 className="text-body-md-semibold text-primary">{t("budgets.tabs.time")}</h2>
-        )}
+        {/* Always here, because the focus comes to it after time was placed */}
+        <h2 ref={headingRef} tabIndex={-1} className="text-body-md-semibold text-primary outline-none">
+          {t("budgets.tabs.time")}
+        </h2>
         {data ? (
           data.entries.length > 0 ? (
             <TimeEntriesTable
@@ -54,7 +58,7 @@ export function BudgetTime(props: Props) {
             />
           ) : (
             <p className="text-body-sm-regular text-tertiary">
-              {t(budget.project_id ? "budgets.time.empty" : "budgets.time.empty_no_project")}
+              {t(budget.gets_time_by_itself ? "budgets.time.empty" : "budgets.time.empty_no_project")}
             </p>
           )
         ) : error ? (
@@ -62,36 +66,34 @@ export function BudgetTime(props: Props) {
         ) : (
           <PortalListLoader />
         )}
-        {data && data.entries.length < data.total && (
-          <span className="self-center">
-            <Button
-              variant="secondary"
-              size="md"
-              stretch="auto"
-              label={t("time.report.show_more")}
-              loading={isLoading}
-              onClick={() => setLimit(limit + PAGE)}
-            />
-          </span>
+        {data && (
+          <MoreEntries
+            list={data}
+            error={error}
+            isLoading={isValidating}
+            onMore={() => setLimit(limit + PAGE)}
+            onRetry={() => void mutate()}
+          />
         )}
       </section>
     </div>
   );
 }
 
-function UnplacedTime(props: Props) {
-  const { workspaceSlug, budget, changes } = props;
+function UnplacedTime(props: Props & { onPlaced: () => void }) {
+  const { workspaceSlug, budget, changes, onPlaced } = props;
   // states
   const [limit, setLimit] = useState(PAGE);
   const [selected, setSelected] = useState<string[]>([]);
   const [lineId, setLineId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   // hooks
-  const { data, isLoading } = useBudgetTime(workspaceSlug, budget.id, "unplaced", limit);
+  const { data, error, isValidating, mutate } = useBudgetTime(workspaceSlug, budget.id, "unplaced", limit);
   const { t } = useTranslation();
   // derived values
-  const canPlace = budget.can_edit;
   const lines = budget.lines.filter((line) => !line.is_closed && line.billing !== "cost");
+  const canPlace = budget.can_place_time && lines.length > 0;
+  const nextStep = canPlace ? "unplaced_pick" : budget.can_place_time ? "unplaced_no_lines" : "unplaced_ask";
   const target = lineId ?? (lines.length === 1 ? lines[0].id : null);
   // Entries that are gone in the meantime don't count
   const picked = selected.filter((id) => data?.entries.some((entry) => entry.id === id));
@@ -106,17 +108,21 @@ function UnplacedTime(props: Props) {
     if (!saved) return;
     setSelected([]);
     setToast({ type: "success", title: t("budgets.time.placed") });
+    // The button can't be pressed anymore, or it's gone
+    onPlaced();
   };
 
-  if (!data) return <PortalListLoader />;
+  if (!data) return error ? <PortalLoadError onRetry={() => void mutate()} /> : <PortalListLoader />;
 
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-col gap-0.5">
         <h2 className="text-body-md-semibold text-primary">{t("budgets.time.unplaced_title")}</h2>
-        <p className="text-body-sm-regular text-tertiary">{t("budgets.time.unplaced_description")}</p>
+        <p className="text-body-sm-regular text-tertiary">
+          {t("budgets.time.unplaced_description")} {t(`budgets.time.${nextStep}`)}
+        </p>
       </div>
-      {canPlace && lines.length > 0 && (
+      {canPlace && (
         <div className="flex flex-wrap items-center gap-2">
           <SelectField
             size="md"
@@ -142,21 +148,16 @@ function UnplacedTime(props: Props) {
         workspaceSlug={workspaceSlug}
         entries={data.entries}
         getClientName={() => budget.client_name}
-        selection={canPlace && lines.length > 0 ? { selected: picked, onChange: setSelected } : undefined}
+        selection={canPlace ? { selected: picked, onChange: setSelected } : undefined}
         isUnplaced
       />
-      {data.entries.length < data.total && (
-        <span className="self-center">
-          <Button
-            variant="secondary"
-            size="md"
-            stretch="auto"
-            label={t("time.report.show_more")}
-            loading={isLoading}
-            onClick={() => setLimit(limit + PAGE)}
-          />
-        </span>
-      )}
+      <MoreEntries
+        list={data}
+        error={error}
+        isLoading={isValidating}
+        onMore={() => setLimit(limit + PAGE)}
+        onRetry={() => void mutate()}
+      />
     </section>
   );
 }

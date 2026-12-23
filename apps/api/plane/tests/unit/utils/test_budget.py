@@ -4,13 +4,16 @@
 
 """The sums of a budget, down to the last cent. Nothing here needs the database."""
 
+import re
 from datetime import date, timedelta
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
 from plane.db.models import Budget, ClientCompany, Service, Workspace
 from plane.utils.budget import (
+    NO_CENTS,
     BudgetSums,
     LineSums,
     pace_per_week,
@@ -27,9 +30,9 @@ TODAY = date(2026, 12, 15)
 
 
 def _budget(currency="USD", rate=None, client_currency="", hours_per_day=8, **fields):
-    workspace = Workspace(currency="USD", hours_per_day=hours_per_day)
+    workspace = Workspace(currency="USD")
     client = ClientCompany(workspace=workspace, currency=client_currency or currency, hourly_rate=rate)
-    return Budget(workspace=workspace, client=client, currency=currency, **fields)
+    return Budget(workspace=workspace, client=client, currency=currency, hours_per_day=hours_per_day, **fields)
 
 
 def _line(budget=None, **fields):
@@ -84,6 +87,13 @@ class TestTheExampleInTheSpec:
 
 
 class TestRounding:
+    def test_the_web_app_writes_amounts_with_the_same_digits(self):
+        helper = Path(__file__).parents[6] / "apps/web/helpers/currency.helper.ts"
+        if not helper.exists():
+            pytest.skip("Only the API is here")
+        listed = helper.read_text().split("NO_CENTS = new Set(", 1)[1].split(");", 1)[0]
+        assert set(re.findall(r'"([A-Z]{3})"', listed)) == NO_CENTS
+
     def test_thirds_of_hours_add_up_and_the_last_part_takes_the_leftover_cent(self):
         sums = _sums(quantity=40, price=100, worked=60)
         assert sums.used == Decimal("100.00")
@@ -124,10 +134,13 @@ class TestHours:
         assert sums.used == 1080
         assert (sums.planned_minutes, sums.left_minutes) == (40 * HOUR, 28 * HOUR)
 
-    def test_a_workspace_with_shorter_days(self):
+    def test_a_budget_with_shorter_days(self):
         budget = _budget(hours_per_day=Decimal("7.5"))
         sums = _sums(budget=budget, unit="day", quantity=2, price=750, worked=15 * HOUR)
         assert (sums.used, sums.left, sums.planned_minutes) == (1500, 0, 15 * HOUR)
+        # What the workspace says today is for new budgets
+        budget.workspace.hours_per_day = Decimal(6)
+        assert _sums(budget=budget, unit="day", quantity=2, price=750, worked=15 * HOUR).used == 1500
 
     def test_a_ceiling_stops_the_billing_and_not_the_work(self):
         fields = {"quantity": 40, "price": 100, "worked": 50 * HOUR}
@@ -148,16 +161,63 @@ class TestHours:
         assert (sums.total, sums.left, sums.planned_minutes, sums.left_minutes) == (None, None, None, None)
         assert (sums.used, sums.earned) == (300, 300)
 
-    def test_without_a_price_only_the_hours_count(self):
+    def test_without_a_price_an_hour_costs_what_the_client_usually_pays(self):
         sums = _sums(budget=_budget(rate=Decimal(90)), quantity=10, worked=HOUR)
-        assert (*_money(sums), sums.left_minutes) == (0, 0, 0, 9 * HOUR)
+        assert (*_money(sums), sums.left_minutes) == (900, 90, 90, 9 * HOUR)
+        assert sums.share_out([20, 20, 20]) == [30, 30, 30]
+        day = _sums(budget=_budget(rate=Decimal(90)), unit="day", quantity=2, discount=10, worked=8 * HOUR)
+        assert _money(day) == (1296, 648, 648)
+        # A price of zero is a price
+        assert _sums(budget=_budget(rate=Decimal(90)), quantity=10, price=0, worked=HOUR).used == 0
+
+    def test_without_any_price_only_the_hours_count(self):
+        # A rate in dollars says nothing about euros
+        for budget in (_budget(), _budget("EUR", rate=Decimal(90), client_currency="USD")):
+            sums = _sums(budget=budget, quantity=10, worked=HOUR)
+            assert (*_money(sums), sums.left_minutes) == (0, 0, 0, 9 * HOUR)
 
     def test_a_new_line_starts_with_the_clients_hourly_rate(self):
-        client = _budget(rate=Decimal(90)).client
-        assert [usual_price(client, unit, "USD") for unit in ("hour", "day", "piece")] == [90, 720, None]
-        # A rate in dollars says nothing about euros
-        assert usual_price(client, "hour", "EUR") is None
-        assert usual_price(_budget().client, "hour", "USD") is None
+        budget = _budget(rate=Decimal(90))
+        assert [usual_price(budget, unit) for unit in ("hour", "day", "piece")] == [90, 720, None]
+        assert usual_price(_budget("EUR", rate=Decimal(90), client_currency="USD"), "hour") is None
+        assert usual_price(_budget(), "hour") is None
+
+    @pytest.mark.parametrize("quantity, minutes, total", [("33.33", 2000, "3333.00"), ("0.33", 20, "33.00")])
+    @pytest.mark.parametrize("has_ceiling", [True, False])
+    def test_a_line_that_is_exactly_full_is_not_over(self, quantity, minutes, total, has_ceiling):
+        budget = _budget()
+        fields = {"budget": budget, "quantity": quantity, "price": 100, "has_ceiling": has_ceiling}
+        sums = _sums(worked=minutes, **fields)
+        assert (sums.left_minutes, sums.left, sums.used) == (0, 0, Decimal(total))
+        assert BudgetSums(budget, [sums], TODAY).attention(with_money=True) == "nearly"
+        assert sum(sums.share_out([minutes - 7, 7])) == Decimal(total)
+        # A minute more is over, and an hour still costs what was agreed
+        assert _sums(worked=minutes + 1, **fields).left < 0
+        assert _sums(worked=10, **fields).used == Decimal("16.67")
+
+
+class TestLinesWithAndWithoutATotal:
+    def test_total_less_what_is_used_of_it_is_left(self):
+        budget = _budget()
+        lines = [
+            LineSums(
+                _line(budget, billing="fixed", unit="piece", quantity=1, price=10000, planned_minutes=100 * HOUR),
+                *(40 * HOUR, 40 * HOUR, TODAY),
+            ),
+            LineSums(_line(budget, price=100), 50 * HOUR, 50 * HOUR, TODAY),
+        ]
+        sums = BudgetSums(budget, lines, TODAY)
+        assert (sums.total, sums.used, sums.left) == (10000, 9000, 6000)
+        assert (sums.used_of_total, sums.used_open) == (4000, 5000)
+        assert (sums.planned_minutes, sums.used_minutes, sums.left_minutes) == (100 * HOUR, 90 * HOUR, 60 * HOUR)
+        assert (sums.used_of_planned_minutes, sums.used_open_minutes) == (40 * HOUR, 50 * HOUR)
+
+    def test_a_price_without_planned_hours_has_a_total_and_no_plan(self):
+        budget = _budget(starts_on=date(2026, 12, 1), ends_on=date(2026, 12, 30))
+        fixed = LineSums(_line(budget, billing="fixed", unit="piece", quantity=1, price=3000), 60, 60, TODAY)
+        sums = BudgetSums(budget, [fixed], TODAY)
+        assert (sums.used_of_total, sums.used_open) == (1500, 0)
+        assert (sums.used_of_planned_minutes, sums.used_open_minutes) == (0, 60)
 
 
 class TestOtherLines:

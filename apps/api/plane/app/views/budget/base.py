@@ -15,11 +15,14 @@ from rest_framework.exceptions import PermissionDenied
 from plane.app.permissions import ROLE
 from plane.app.views.base import BaseAPIView
 from plane.db.models import BudgetState
-from plane.utils.budget import budget_sums, decimals, round_money
+from plane.utils.budget import budget_sums, client_price_of, decimals, round_money
 from plane.utils.client_portal import person_name
 from plane.utils.money import Money
+from plane.utils.time_tracking import team_project_ids
 
 TEAM = [ROLE.ADMIN, ROLE.MEMBER]
+# The ones to look at first
+ATTENTION = ["over", "nearly", "past_end", ""]
 
 
 def refuse(message, **extra):
@@ -59,13 +62,23 @@ class BudgetBaseView(BaseAPIView):
     def get_budget(self, budget_id):
         return self.budgets().get(pk=budget_id)
 
-    def budget_to_change(self, budget_id, is_locked_when_finished=True):
-        budget = self.get_budget(budget_id)
+    def budget_to_change(self, budget_id, is_locked_when_finished=True, for_update=False):
+        """``for_update`` makes others wait, so nobody hands it to someone else between this check and the change."""
+        budgets = self.budgets().select_for_update(of=("self",)) if for_update else self.budgets()
+        budget = budgets.get(pk=budget_id)
         if not self.money.sees(budget):
             raise PermissionDenied("Only the owner of this budget and admins can change it.")
         if is_locked_when_finished and budget.state == BudgetState.FINISHED:
             refuse("This budget is finished. Reopen it to change it.")
         return budget
+
+    def can_place_time(self, budget):
+        """Putting time on a line takes knowing what it was for, so it's for people in the project."""
+        return bool(
+            self.money.sees(budget)
+            and budget.project_id
+            and (self.money.is_admin or budget.project_id in team_project_ids(self.request.user, self.money.slug))
+        )
 
     def sums_of(self, budget):
         return budget_sums([budget], self.today)[budget.id]
@@ -80,9 +93,16 @@ def hours_data(sums):
     }
 
 
-def money_data(sums):
-    currency = sums.budget.currency
-    return {name: amount_text(getattr(sums, name), currency) for name in ("total", "used", "earned", "left")}
+MONEY = ("total", "used", "earned", "left")
+
+
+def money_data(sums, names=MONEY):
+    return {name: amount_text(getattr(sums, name), sums.budget.currency) for name in names}
+
+
+def attention_order(row):
+    """Sorts answers of ``budget_data``: what needs a look first, then the newest."""
+    return row["state"] != BudgetState.ACTIVE, ATTENTION.index(row["attention"]), -row["number"]
 
 
 def budget_data(budget, sums, with_money):
@@ -104,7 +124,18 @@ def budget_data(budget, sums, with_money):
         "attention": sums.attention(with_money),
         "can_edit": with_money,
         **hours_data(sums),
-        **({**money_data(sums), "po_number": budget.po_number, "note": budget.note} if with_money else {}),
+        # What's used in two parts: of the planned hours or the total, and on lines that have none
+        "used_of_planned_minutes": sums.used_of_planned_minutes,
+        "used_open_minutes": sums.used_open_minutes,
+        **(
+            {
+                **money_data(sums, (*MONEY, "used_of_total", "used_open")),
+                "po_number": budget.po_number,
+                "note": budget.note,
+            }
+            if with_money
+            else {}
+        ),
     }
 
 
@@ -125,7 +156,13 @@ def line_data(sums, with_money):
         **hours_data(sums),
         "given_away_minutes": sums.given_away_minutes,
         **(
-            {**money_data(sums), "price": amount_text(line.price, sums.currency), "discount": str(line.discount)}
+            {
+                **money_data(sums),
+                "price": amount_text(line.price, sums.currency),
+                # Without a price, it follows what the client usually pays
+                "client_price": amount_text(client_price_of(line), sums.currency),
+                "discount": str(line.discount),
+            }
             if with_money
             else {}
         ),

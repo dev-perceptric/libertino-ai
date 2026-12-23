@@ -261,7 +261,8 @@ class WorkspaceMemberUserViewsEndpoint(BaseAPIView):
     def post(self, request, slug):
         workspace_member = WorkspaceMember.objects.get(workspace__slug=slug, member=request.user, is_active=True)
         workspace_member.view_props = request.data.get("view_props", {})
-        workspace_member.save()
+        # Write only this, so what an admin changes at the same moment isn't put back
+        workspace_member.save(update_fields=["view_props", "updated_at", "updated_by"])
 
         return Response(status=status.HTTP_204_NO_CONTENT)
 
