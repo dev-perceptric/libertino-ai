@@ -23,6 +23,7 @@ import { StatTile, StatTiles } from "@/components/common/stat-tiles";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
+import { RuleList } from "@/components/repeating-work/rule-list";
 import { dayOf, getIntlLocale, useDuration } from "@/components/time-tracking/helper";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
@@ -179,6 +180,7 @@ export const ProjectOverviewPage = observer(function ProjectOverviewPage(props: 
                   overview={overview}
                   onChanged={reload}
                 />
+                <RuleList workspaceSlug={workspaceSlug} projectId={projectId} />
                 <ProjectProgressBar counts={overview.counts} hasClient={overview.clients.length > 0} />
               </>
             ) : error ? (

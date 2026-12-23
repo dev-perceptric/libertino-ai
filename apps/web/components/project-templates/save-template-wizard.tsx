@@ -98,7 +98,7 @@ export const SaveTemplateWizard = observer(function SaveTemplateWizard(props: Pr
               {replaceable.length > 0 && (
                 <SelectField
                   size="lg"
-                  width="fill"
+                  width="auto"
                   label={t("project_templates.save.as")}
                   hint={replaced && t("project_templates.save.replace_description", { name: replaced.name })}
                   options={[
