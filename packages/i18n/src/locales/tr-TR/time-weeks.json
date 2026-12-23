@@ -30,6 +30,16 @@
       "two_clients": "Bu proje iki müşteri için. Bir satır seçin veya satırsız kaydedin."
     },
     "lock": {
+      "approved": "{name} bu saatleri onayladı ({date}).",
+      "approved_before": "Bu saatler, çalışma alanınız saatleri onaylamaya başladığında onaylandı.",
+      "reopen": "Değiştirmek için saatleri yeniden açın.",
+      "ask_to_reopen": "Saatler yanlışsa yeniden açabilecek kişi: {name}.",
+      "ask_admin_to_reopen": "Saatler yanlışsa bir yöneticiden yeniden açmasını isteyin.",
+      "finished": "Bu bütçe bittiği için saatleri olduğu gibi kalıyor.",
+      "reopen_budget": "Değiştirmek için bütçeyi yeniden açın.",
+      "ask_to_reopen_budget": "Saatler yanlışsa bir yöneticiden bütçeyi yeniden açmasını isteyin.",
+      "closed_month": "{period} kapandığı için saatler olduğu gibi kalıyor.",
+      "ask_to_change": "Bir yöneticiden saatleri değiştirmesini isteyin.",
       "line_can_change": "Projeyi, iş öğesini ve satırı yine de değiştirebilirsiniz."
     },
     "timer": {
@@ -136,7 +146,7 @@
       "day_before": "Önceki gün",
       "day_after": "Sonraki gün",
       "keys": "1:30, 1,5 veya 9-10:30 yazın. Enter kaydedip aşağı iner, Escape eski saatleri geri getirir, Ctrl+Enter notları açar.",
-      "entries": "{count, plural, one {# kayıt} other {# kayıt}}",
+      "many": "{count, plural, one {Bu günde # kayıt var. Değiştirmek için Enter tuşuna basın.} other {Bu günde # kayıt var. Değiştirmek için Enter tuşuna basın.}}",
       "has_note": "Notu var",
       "saving": "Kaydediliyor",
       "open_entries": "Saatler ve notlar: {name}",
@@ -226,7 +236,8 @@
       "empty": "{name} bu haftayı saat girmeden gönderdi.",
       "own": "Bu sizin kendi haftanız, bu yüzden başka biri onaylar.",
       "not_yours": "Bu hafta başka birini bekliyor.",
-      "history": "Geçmiş"
+      "history": "Geçmiş",
+      "leave": "Notlarınız henüz gönderilmedi. Yine de çıkılsın mı?"
     },
     "reopen": {
       "action": "Yeniden aç",

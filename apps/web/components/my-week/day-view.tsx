@@ -5,6 +5,7 @@
  */
 
 import { useId, useState } from "react";
+import { flushSync } from "react-dom";
 // plane imports
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -50,6 +51,7 @@ export function DayView(props: Props) {
   const days = week.days.map(({ date }) => date);
   const index = Math.max(days.indexOf(day), 0);
   const shown = week.days[index];
+  const getId = (rowIndex: number, date: string) => `${viewId}-${date}-${rowIndex}`;
   const sumDay = (date: string) => rows.reduce((sum, row) => sum + getMinutes({ row, date }), 0);
   const getMessageId = (place: TCellPlace) => `${viewId}-message-${getCellKey(place)}`;
   const getLabel = ({ row, date }: TCellPlace) =>
@@ -110,7 +112,7 @@ export function DayView(props: Props) {
       <ul className="flex flex-col gap-2">
         {rows.map((row, rowIndex) => {
           const place = { row, date: shown.date };
-          const id = `${viewId}-${shown.date}-${rowIndex}`;
+          const id = getId(rowIndex, shown.date);
           const entries = getCell(place)?.entries ?? [];
           const notes = entries.map(({ note }) => note).filter(Boolean);
           const lockText = getLockText(place);
@@ -170,7 +172,20 @@ export function DayView(props: Props) {
         drafts={Object.values(saver.drafts)}
         getId={({ place }) => getMessageId(place)}
         getLabel={({ place }) => getLabel(place)}
-        onGoOn={saver.goOn}
+        onGoOn={(draft) => {
+          const { row, date } = draft.place;
+          saver.goOn(draft);
+          // The button that was pressed goes away, and the cell can be on another day
+          flushSync(() => onDayChange(date));
+          document
+            .getElementById(
+              getId(
+                rows.findIndex(({ key }) => key === row.key),
+                date
+              )
+            )
+            ?.focus();
+        }}
       />
     </div>
   );

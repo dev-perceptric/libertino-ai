@@ -30,6 +30,16 @@
       "two_clients": "Ce projet concerne deux clients. Choisissez une ligne, ou enregistrez sans ligne."
     },
     "lock": {
+      "approved": "{name} a approuvé ces heures le {date}.",
+      "approved_before": "Ces heures ont été approuvées quand votre espace de travail a commencé à approuver les heures.",
+      "reopen": "Rouvrez-les pour les modifier.",
+      "ask_to_reopen": "Demandez à {name} de les rouvrir si elles sont incorrectes.",
+      "ask_admin_to_reopen": "Demandez à un administrateur de les rouvrir si elles sont incorrectes.",
+      "finished": "Ce budget est terminé, ses heures restent donc telles quelles.",
+      "reopen_budget": "Rouvrez le budget pour les modifier.",
+      "ask_to_reopen_budget": "Demandez à un administrateur de rouvrir le budget si elles sont incorrectes.",
+      "closed_month": "Période close, ses heures restent telles quelles : {period}.",
+      "ask_to_change": "Demandez à un administrateur de les modifier.",
       "line_can_change": "Vous pouvez encore modifier le projet, l’élément de travail et la ligne."
     },
     "timer": {
@@ -136,7 +146,7 @@
       "day_before": "Jour précédent",
       "day_after": "Jour suivant",
       "keys": "Saisissez 1:30, 1,5 ou 9-10:30. Entrée enregistre et descend, Échap rétablit les anciennes heures et Ctrl+Entrée ouvre les notes.",
-      "entries": "{count, plural, one {# saisie} many {# saisies} other {# saisies}}",
+      "many": "{count, plural, one {# saisie ce jour-là. Appuyez sur Entrée pour la modifier.} many {# saisies ce jour-là. Appuyez sur Entrée pour les modifier.} other {# saisies ce jour-là. Appuyez sur Entrée pour les modifier.}}",
       "has_note": "Avec une note",
       "saving": "Enregistrement",
       "open_entries": "Heures et notes : {name}",
@@ -226,7 +236,8 @@
       "empty": "{name} a envoyé cette semaine sans heures.",
       "own": "C’est votre propre semaine : quelqu’un d’autre l’approuve.",
       "not_yours": "Cette semaine attend quelqu’un d’autre.",
-      "history": "Historique"
+      "history": "Historique",
+      "leave": "Vos notes ne sont pas encore envoyées. Quitter quand même ?"
     },
     "reopen": {
       "action": "Rouvrir",

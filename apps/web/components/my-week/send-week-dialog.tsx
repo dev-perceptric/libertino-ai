@@ -34,13 +34,15 @@ type Props = {
   onClose: () => void;
   onOpenDay: (day: string) => void;
   onSend: () => void;
+  /** The button that opened it can be gone by then, so the focus needs another place. */
+  onClosed: () => void;
 };
 
 const FACT = "flex items-start gap-2 text-body-xs-regular text-primary";
 
 /** Asks before a week is sent, with what someone may have forgotten. None of it stops them. */
 export function SendWeekDialog(props: Props) {
-  const { week, isOpen, isSending, onClose, onOpenDay, onSend } = props;
+  const { week, isOpen, isSending, onClose, onOpenDay, onSend, onClosed } = props;
   // refs
   const dayToOpen = useRef<string | undefined>(undefined);
   // hooks
@@ -58,7 +60,11 @@ export function SendWeekDialog(props: Props) {
       open={isOpen}
       onOpenChange={(open) => !open && onClose()}
       onOpenChangeComplete={(open) => {
-        if (open || !dayToOpen.current) return;
+        if (open) return;
+        if (!dayToOpen.current) {
+          onClosed();
+          return;
+        }
         document.querySelector<HTMLElement>(`[data-week-day="${dayToOpen.current}"] input`)?.focus();
         dayToOpen.current = undefined;
       }}

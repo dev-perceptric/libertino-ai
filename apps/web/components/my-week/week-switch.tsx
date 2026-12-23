@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import type { Ref } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -36,13 +37,14 @@ type Props = {
   workspaceSlug: string;
   week: TTimeWeek;
   userId?: string;
+  headingRef: Ref<HTMLHeadingElement>;
   /** Asks about cells that didn't save. False when someone stays. */
   canLeave: () => boolean;
 };
 
 /** The week that's shown, the ones before and after it, and whose it is. */
 export const WeekSwitch = observer(function WeekSwitch(props: Props) {
-  const { workspaceSlug, week, userId, canLeave } = props;
+  const { workspaceSlug, week, userId, headingRef, canLeave } = props;
   // router
   const router = useAppRouter();
   const pathname = usePathname();
@@ -77,7 +79,12 @@ export const WeekSwitch = observer(function WeekSwitch(props: Props) {
           icon={<Icon icon={ChevronLeftOutline} />}
           render={<Link href={getWeekUrl(-1)} />}
         />
-        <h2 aria-live="polite" className="min-w-40 text-center text-body-md-semibold text-primary">
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          aria-live="polite"
+          className="min-w-40 rounded-sm text-center text-body-md-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+        >
           {formatRange(week.first_day, week.last_day)}
         </h2>
         <IconButton
@@ -98,7 +105,7 @@ export const WeekSwitch = observer(function WeekSwitch(props: Props) {
         />
       )}
       {people.length > 0 && (
-        <div className="w-52 md:ml-auto">
+        <div className="w-72 max-w-full md:ml-auto">
           <ComboboxField<string, Pick<TApprovalPerson, "id" | "name">>
             size="lg"
             aria-label={t("time_weeks.week.whose")}

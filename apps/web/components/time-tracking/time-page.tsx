@@ -41,6 +41,7 @@ export const TimePage = observer(function TimePage(props: { workspaceSlug: strin
   const { workspaceSlug } = props;
   // states
   const [isLogOpen, setIsLogOpen] = useState(false);
+  const [hasUnsaved, setHasUnsaved] = useState(false);
   // router
   const router = useAppRouter();
   const searchParams = useSearchParams();
@@ -90,9 +91,11 @@ export const TimePage = observer(function TimePage(props: { workspaceSlug: strin
             variant="contained"
             stretch="auto"
             value={tab}
-            onValueChange={(value) =>
-              router.replace(updateQueryParams({ paramsToAdd: { [TAB_PARAM]: String(value) } }))
-            }
+            onValueChange={(value) => {
+              // eslint-disable-next-line no-alert
+              if (hasUnsaved && !window.confirm(t("time_weeks.week.leave"))) return;
+              router.replace(updateQueryParams({ paramsToAdd: { [TAB_PARAM]: String(value) } }));
+            }}
           >
             <TabsList aria-label={t("time.title")}>
               {TABS.map((value) => (
@@ -101,7 +104,7 @@ export const TimePage = observer(function TimePage(props: { workspaceSlug: strin
             </TabsList>
           </Tabs>
           {tab === "week" ? (
-            <MyWeek workspaceSlug={workspaceSlug} />
+            <MyWeek workspaceSlug={workspaceSlug} onUnsavedChange={setHasUnsaved} />
           ) : (
             <EveryoneTime workspaceSlug={workspaceSlug} onLog={openLog} />
           )}

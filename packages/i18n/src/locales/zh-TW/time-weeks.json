@@ -30,6 +30,16 @@
       "two_clients": "這個專案有兩個客戶。請選擇一個項目，或不選項目直接儲存。"
     },
     "lock": {
+      "approved": "{name} 已於 {date} 核准這些工時。",
+      "approved_before": "這些工時在您的工作區開始核准工時時已獲核准。",
+      "reopen": "重新開啟後即可變更工時。",
+      "ask_to_reopen": "如果工時有誤，請 {name} 重新開啟。",
+      "ask_admin_to_reopen": "如果工時有誤，請管理員重新開啟。",
+      "finished": "這個預算已完成，因此工時維持不變。",
+      "reopen_budget": "重新開啟預算後即可變更。",
+      "ask_to_reopen_budget": "如果工時有誤，請管理員重新開啟預算。",
+      "closed_month": "{period}已關閉，因此工時維持不變。",
+      "ask_to_change": "請管理員變更。",
       "line_can_change": "您仍然可以變更專案、工作事項和預算項目。"
     },
     "timer": {
@@ -136,7 +146,7 @@
       "day_before": "前一天",
       "day_after": "後一天",
       "keys": "輸入 1:30、1.5 或 9-10:30。按 Enter 儲存並移到下一列，按 Escape 還原原來的工時，按 Ctrl+Enter 開啟備註。",
-      "entries": "{count, plural, one {# 筆紀錄} other {# 筆紀錄}}",
+      "many": "{count, plural, one {這一天有 # 筆紀錄。按 Enter 進行變更。} other {這一天有 # 筆紀錄。按 Enter 進行變更。}}",
       "has_note": "有備註",
       "saving": "正在儲存",
       "open_entries": "工時和備註：{name}",
@@ -226,7 +236,8 @@
       "empty": "{name} 送出的這一週沒有工時。",
       "own": "這是您自己的一週，因此由其他人核准。",
       "not_yours": "這一週在等待其他人處理。",
-      "history": "歷史紀錄"
+      "history": "歷史紀錄",
+      "leave": "您的備註尚未傳送。仍要離開嗎？"
     },
     "reopen": {
       "action": "重新開啟",

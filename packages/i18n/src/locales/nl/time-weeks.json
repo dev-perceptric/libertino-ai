@@ -30,6 +30,16 @@
       "two_clients": "Dit project is voor twee klanten. Kies een regel of sla het zonder regel op."
     },
     "lock": {
+      "approved": "{name} heeft dit goedgekeurd op {date}.",
+      "approved_before": "Dit is goedgekeurd toen uw workspace uren ging goedkeuren.",
+      "reopen": "Heropen het om de uren te wijzigen.",
+      "ask_to_reopen": "Vraag {name} om het te heropenen als de uren niet kloppen.",
+      "ask_admin_to_reopen": "Vraag een beheerder om het te heropenen als de uren niet kloppen.",
+      "finished": "Dit budget is afgerond, dus de uren blijven zoals ze zijn.",
+      "reopen_budget": "Heropen het budget om ze te wijzigen.",
+      "ask_to_reopen_budget": "Vraag een beheerder om het budget te heropenen als ze niet kloppen.",
+      "closed_month": "{period} is afgesloten, dus de uren blijven zoals ze zijn.",
+      "ask_to_change": "Vraag een beheerder om ze te wijzigen.",
       "line_can_change": "U kunt het project, het werkitem en de regel nog wijzigen."
     },
     "timer": {
@@ -136,7 +146,7 @@
       "day_before": "Dag ervoor",
       "day_after": "Dag erna",
       "keys": "Typ 1:30, 1,5 of 9-10:30. Enter slaat op en gaat naar beneden, Escape zet de oude uren terug en Ctrl+Enter opent de notities.",
-      "entries": "{count, plural, one {# registratie} other {# registraties}}",
+      "many": "{count, plural, one {# registratie op deze dag. Druk op Enter om die te wijzigen.} other {# registraties op deze dag. Druk op Enter om ze te wijzigen.}}",
       "has_note": "Heeft een notitie",
       "saving": "Opslaan",
       "open_entries": "Uren en notities: {name}",
@@ -226,7 +236,8 @@
       "empty": "{name} heeft deze week zonder uren verstuurd.",
       "own": "Dit is uw eigen week, dus iemand anders keurt hem goed.",
       "not_yours": "Deze week wacht op iemand anders.",
-      "history": "Geschiedenis"
+      "history": "Geschiedenis",
+      "leave": "Uw notities zijn nog niet verstuurd. Toch weggaan?"
     },
     "reopen": {
       "action": "Heropenen",

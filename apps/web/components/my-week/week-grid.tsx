@@ -14,7 +14,7 @@ import { today, useDuration } from "@/components/time-tracking/helper";
 // local imports
 import { CellMessages } from "./cell-messages";
 import type { TCellPlace, TShownRow } from "./helper";
-import { getCellKey, useLockText, useRowName, useWeekDates } from "./helper";
+import { getCell, getCellKey, useLockText, useRowName, useWeekDates } from "./helper";
 import { RowName } from "./row-name";
 import type { TCellSaver } from "./use-cell-saver";
 import type { TMove } from "./week-cell";
@@ -57,6 +57,11 @@ export function WeekGrid(props: Props) {
   const getMessageId = (place: TCellPlace) => `${gridId}-message-${getCellKey(place)}`;
   const getLabel = ({ row, date }: TCellPlace) =>
     `${row.work_item ? "" : `${row.project_name}, `}${getName(row)}, ${formatLong(date)}`;
+  /** What to know about the cell with the focus. */
+  const getHint = (place: TCellPlace) => {
+    const count = getCell(place)?.entries.length ?? 0;
+    return count > 1 ? t("time_weeks.week.many", { count }) : getLockText(place);
+  };
   const sumDay = (date: string) => rows.reduce((sum, row) => sum + getMinutes({ row, date }), 0);
   const sumRow = (row: TShownRow) => days.reduce((sum, date) => sum + getMinutes({ row, date }), 0);
   const total = days.reduce((sum, date) => sum + sumDay(date), 0);
@@ -120,7 +125,7 @@ export function WeekGrid(props: Props) {
                         onTyping={() => saver.setIsTyping(true)}
                         onOpenEntries={() => onOpenEntries(place, id)}
                         onMove={(to) => move(rowIndex, column, to)}
-                        onFocusChange={(isFocused) => setFocused(isFocused ? getLockText(place) : undefined)}
+                        onFocusChange={(isFocused) => setFocused(isFocused ? getHint(place) : undefined)}
                       />
                     </td>
                   );
@@ -157,7 +162,12 @@ export function WeekGrid(props: Props) {
         drafts={Object.values(saver.drafts)}
         getId={({ place }) => getMessageId(place)}
         getLabel={({ place }) => getLabel(place)}
-        onGoOn={saver.goOn}
+        onGoOn={(draft) => {
+          saver.goOn(draft);
+          // The button that was pressed goes away
+          const row = rows.findIndex(({ key }) => key === draft.place.row.key);
+          document.getElementById(getId(row, days.indexOf(draft.place.date)))?.focus();
+        }}
       />
       <p className="text-caption-md-regular text-tertiary">{focused ?? t("time_weeks.week.keys")}</p>
     </div>

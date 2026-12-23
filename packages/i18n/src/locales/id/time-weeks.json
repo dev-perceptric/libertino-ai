@@ -30,6 +30,16 @@
       "two_clients": "Proyek ini untuk dua klien. Pilih satu baris, atau simpan tanpa baris."
     },
     "lock": {
+      "approved": "{name} menyetujui jam ini pada {date}.",
+      "approved_before": "Jam ini disetujui saat ruang kerja Anda mulai menyetujui jam.",
+      "reopen": "Buka lagi untuk mengubah jamnya.",
+      "ask_to_reopen": "Minta {name} membukanya lagi jika jamnya salah.",
+      "ask_admin_to_reopen": "Minta admin membukanya lagi jika jamnya salah.",
+      "finished": "Anggaran ini sudah selesai, jadi jamnya tetap seperti sekarang.",
+      "reopen_budget": "Buka lagi anggaran untuk mengubahnya.",
+      "ask_to_reopen_budget": "Minta admin membuka lagi anggaran jika jamnya salah.",
+      "closed_month": "{period} sudah ditutup, jadi jamnya tetap seperti sekarang.",
+      "ask_to_change": "Minta admin mengubahnya.",
       "line_can_change": "Anda masih bisa mengubah proyek, item kerja, dan barisnya."
     },
     "timer": {
@@ -136,7 +146,7 @@
       "day_before": "Hari sebelumnya",
       "day_after": "Hari berikutnya",
       "keys": "Ketik 1:30, 1,5, atau 9-10:30. Enter menyimpan dan pindah ke bawah, Escape mengembalikan jam lama, dan Ctrl+Enter membuka catatan.",
-      "entries": "{count, plural, one {# catatan waktu} other {# catatan waktu}}",
+      "many": "{count, plural, one {# catatan waktu pada hari ini. Tekan Enter untuk mengubahnya.} other {# catatan waktu pada hari ini. Tekan Enter untuk mengubahnya.}}",
       "has_note": "Ada catatan",
       "saving": "Menyimpan",
       "open_entries": "Jam dan catatan: {name}",
@@ -226,7 +236,8 @@
       "empty": "{name} mengirim minggu ini tanpa jam.",
       "own": "Ini minggu Anda sendiri, jadi orang lain yang menyetujuinya.",
       "not_yours": "Minggu ini menunggu orang lain.",
-      "history": "Riwayat"
+      "history": "Riwayat",
+      "leave": "Catatan Anda belum terkirim. Tetap keluar?"
     },
     "reopen": {
       "action": "Buka lagi",

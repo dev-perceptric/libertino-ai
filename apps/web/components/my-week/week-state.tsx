@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import type { Ref } from "react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { ApproverOutline, ClockOutline, ReplyOutline } from "@makeplane/propel/icons";
@@ -24,6 +25,8 @@ const LOOKS = {
 } as const satisfies Record<TShownState, unknown>;
 
 type Props = {
+  /** The line that says how the week stands. Nothing while it's open. */
+  ref: Ref<HTMLDivElement>;
   week: TTimeWeek;
   isOwn: boolean;
   sentBack: number;
@@ -33,7 +36,7 @@ type Props = {
 
 /** How far a week is, and what someone can do about it. Nothing while it's open, or from before weeks were approved. */
 export function WeekState(props: Props) {
-  const { week, isOwn, sentBack, isBusy, onTakeBack } = props;
+  const { ref, week, isOwn, sentBack, isBusy, onTakeBack } = props;
   // hooks
   const { t } = useTranslation();
   const { formatLong } = useWeekDates();
@@ -60,7 +63,14 @@ export function WeekState(props: Props) {
   const { Icon, box, icon } = LOOKS[week.state];
 
   return (
-    <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border px-4 py-2.5", box)}>
+    <div
+      ref={ref}
+      tabIndex={-1}
+      className={cn(
+        "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border px-4 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-accent-strong",
+        box
+      )}
+    >
       <Icon className={cn("size-4 shrink-0", icon)} aria-hidden />
       <p className="min-w-0 flex-1 text-body-xs-regular break-words text-primary">
         {text}

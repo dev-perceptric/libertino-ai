@@ -78,7 +78,7 @@ export function WeekCell(props: Props) {
   const isBroken = draft?.status === "failed" || draft?.status === "bad";
   const approval = asksApproval && cell ? cell.approval : "open";
   const facts = [
-    isMany && t("time_weeks.week.entries", { count: entries.length }),
+    isMany && t("time_weeks.week.many", { count: entries.length }),
     hasNote && t("time_weeks.week.has_note"),
     approval !== "open" && t(`time_weeks.approval.${approval}`),
     draft?.status === "saving" && t("time_weeks.week.saving"),

@@ -30,6 +30,16 @@
       "two_clients": "Tento projekt je pro dva klienty. Vyberte položku, nebo uložte bez ní."
     },
     "lock": {
+      "approved": "{name}: hodiny schváleny {date}.",
+      "approved_before": "Tyto hodiny byly schváleny, když váš pracovní prostor začal hodiny schvalovat.",
+      "reopen": "Pokud je chcete změnit, znovu je otevřete.",
+      "ask_to_reopen": "Pokud hodiny nesedí, znovu je může otevřít {name}.",
+      "ask_admin_to_reopen": "Pokud hodiny nesedí, požádejte správce, aby je znovu otevřel.",
+      "finished": "Tento rozpočet je dokončený, takže jeho hodiny zůstávají beze změny.",
+      "reopen_budget": "Pokud je chcete změnit, znovu otevřete rozpočet.",
+      "ask_to_reopen_budget": "Pokud nesedí, požádejte správce, aby rozpočet znovu otevřel.",
+      "closed_month": "{period}: období je uzavřené, takže hodiny zůstávají beze změny.",
+      "ask_to_change": "Požádejte správce, aby je změnil.",
       "line_can_change": "Projekt, pracovní položku a položku rozpočtu můžete stále změnit."
     },
     "timer": {
@@ -136,7 +146,7 @@
       "day_before": "Předchozí den",
       "day_after": "Další den",
       "keys": "Zadejte 1:30, 1,5 nebo 9-10:30. Enter uloží a přejde dolů, Escape vrátí původní hodiny a Ctrl+Enter otevře poznámky.",
-      "entries": "{count, plural, one {# záznam} few {# záznamy} many {# záznamu} other {# záznamů}}",
+      "many": "{count, plural, one {# záznam v tento den. Klávesou Enter ho změníte.} few {# záznamy v tento den. Klávesou Enter je změníte.} many {# záznamu v tento den. Klávesou Enter je změníte.} other {# záznamů v tento den. Klávesou Enter je změníte.}}",
       "has_note": "Má poznámku",
       "saving": "Ukládání",
       "open_entries": "Hodiny a poznámky: {name}",
@@ -226,7 +236,8 @@
       "empty": "{name}: tento týden byl odeslán bez hodin.",
       "own": "Je to váš vlastní týden, takže ho schvaluje někdo jiný.",
       "not_yours": "Tento týden čeká na někoho jiného.",
-      "history": "Historie"
+      "history": "Historie",
+      "leave": "Vaše poznámky ještě nejsou odeslané. Přesto odejít?"
     },
     "reopen": {
       "action": "Znovu otevřít",

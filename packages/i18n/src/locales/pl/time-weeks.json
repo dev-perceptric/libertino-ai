@@ -30,6 +30,16 @@
       "two_clients": "Ten projekt jest dla dwóch klientów. Proszę wybrać pozycję lub zapisać bez niej."
     },
     "lock": {
+      "approved": "{name} – godziny zatwierdzone {date}.",
+      "approved_before": "Te godziny zatwierdzono, gdy w przestrzeni roboczej włączono zatwierdzanie godzin.",
+      "reopen": "Aby zmienić godziny, trzeba je otworzyć ponownie.",
+      "ask_to_reopen": "Jeśli godziny są błędne, otworzyć je ponownie może {name}.",
+      "ask_admin_to_reopen": "Jeśli godziny są błędne, otworzyć je ponownie może administrator.",
+      "finished": "Ten budżet jest zakończony, więc jego godziny pozostają bez zmian.",
+      "reopen_budget": "Aby je zmienić, trzeba ponownie otworzyć budżet.",
+      "ask_to_reopen_budget": "Jeśli są błędne, budżet może ponownie otworzyć administrator.",
+      "closed_month": "{period}: okres zamknięty, więc godziny pozostają bez zmian.",
+      "ask_to_change": "Zmienić je może administrator.",
       "line_can_change": "Nadal można zmienić projekt, element pracy i pozycję."
     },
     "timer": {
@@ -136,7 +146,7 @@
       "day_before": "Poprzedni dzień",
       "day_after": "Następny dzień",
       "keys": "Można wpisać 1:30, 1,5 lub 9-10:30. Enter zapisuje i przechodzi niżej, Escape przywraca stare godziny, a Ctrl+Enter otwiera notatki.",
-      "entries": "{count, plural, one {# wpis} few {# wpisy} many {# wpisów} other {# wpisu}}",
+      "many": "{count, plural, one {# wpis tego dnia. Enter otwiera go do zmiany.} few {# wpisy tego dnia. Enter otwiera je do zmiany.} many {# wpisów tego dnia. Enter otwiera je do zmiany.} other {# wpisu tego dnia. Enter otwiera je do zmiany.}}",
       "has_note": "Ma notatkę",
       "saving": "Zapisywanie",
       "open_entries": "Godziny i notatki: {name}",
@@ -226,7 +236,8 @@
       "empty": "{name} – ten tydzień wysłano bez godzin.",
       "own": "To własny tydzień, więc zatwierdza go ktoś inny.",
       "not_yours": "Ten tydzień czeka na kogoś innego.",
-      "history": "Historia"
+      "history": "Historia",
+      "leave": "Notatki nie zostały jeszcze wysłane. Opuścić stronę mimo to?"
     },
     "reopen": {
       "action": "Otwórz ponownie",

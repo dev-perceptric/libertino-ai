@@ -20,17 +20,18 @@ export type TEntryPlace = {
 };
 
 type TChoices = Pick<TWorkItemLine, "picked_id" | "can_bill"> & {
+  /** The line of the work item itself. */
+  line?: TWorkItemLine["line"];
   lines: (TWorkItemLine["lines"][number] & { client_name?: string })[];
 };
+
+export type TEntryChoices = { choices: TChoices | undefined; client: string | null; hasTwoClients?: boolean };
 
 const isForOneClient = (lines: TProjectLines["lines"]) =>
   new Set(lines.map(({ client_name }) => client_name)).size <= 1;
 
 /** The lines time can go on in this place, and the client who pays for it. */
-export const useEntryPlace = (
-  place: TEntryPlace | undefined,
-  date: string
-): { choices: TChoices | undefined; client: string | null; hasTwoClients?: boolean } => {
+export const useEntryPlace = (place: TEntryPlace | undefined, date: string): TEntryChoices => {
   const { workspaceSlug = "", projectId = "", issueId = "", userId } = place ?? {};
   // Each one only loads for its own kind of place
   const { data: itemLine } = useWorkItemLine(workspaceSlug, projectId, issueId ?? "", date);

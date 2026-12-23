@@ -137,7 +137,7 @@ export function TimeEntriesTable(props: Props) {
       key: "work",
       content: t("time.report.entry"),
       tdRender: (entry) => (
-        <span className="flex max-w-96 min-w-48 flex-col">
+        <span className="flex max-w-56 min-w-40 flex-col 2xl:max-w-96">
           {entry.issue_id ? (
             <Link
               href={`/${workspaceSlug}/browse/${entry.work_item.split(" ")[0]}/`}
@@ -225,6 +225,7 @@ export function TimeEntriesTable(props: Props) {
             {t("budgets.entry.billed_of", { billed: formatDuration(entry.billed_minutes) })}
           </span>
         )}
+        {asksApproval && <ApprovalBadge approval={entry.approval} />}
       </span>
     )),
     ...(showsWorth
@@ -236,18 +237,10 @@ export function TimeEntriesTable(props: Props) {
           }),
         ]
       : []),
-    ...(asksApproval
-      ? [
-          {
-            key: "approval",
-            content: t("time_weeks.approval.title"),
-            tdRender: ({ approval }: TTimeEntry) => <ApprovalBadge approval={approval} />,
-          },
-        ]
-      : []),
     {
       key: "actions",
       content: "",
+      pinned: "end",
       tdRender: (entry) => (
         <span className="flex justify-end">
           <EntryActions workspaceSlug={workspaceSlug} entry={entry} clientName={getClientName(entry.client_id)} />

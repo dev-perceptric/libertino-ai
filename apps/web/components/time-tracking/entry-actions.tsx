@@ -107,7 +107,8 @@ export function EntryActions(props: { workspaceSlug: string; entry: TTimeEntry; 
         // Without its work item, this is all that's left of it
         workItem={entry.issue_id ? undefined : entry.work_item || undefined}
         clientName={isMoved ? undefined : clientName}
-        initial={isMoved ? { ...entry, service_id: undefined } : entry}
+        initial={entry}
+        isMoved={isMoved}
         place={
           work.projectId
             ? { workspaceSlug, projectId: work.projectId, issueId: work.item?.id ?? null, userId: entry.user_id }

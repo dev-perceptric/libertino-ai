@@ -62,7 +62,13 @@ export type TTimeLock = {
   text_key: string;
   opens_key: string;
   /** What the keys fill in. Days as YYYY-MM-DD. */
-  params: { name?: string; date?: string; first?: string; last?: string; every?: "week" | "month" | "quarter" | "year" };
+  params: {
+    name?: string;
+    date?: string;
+    first?: string;
+    last?: string;
+    every?: "week" | "month" | "quarter" | "year";
+  };
 };
 
 export type TTimeEntryPayload = {

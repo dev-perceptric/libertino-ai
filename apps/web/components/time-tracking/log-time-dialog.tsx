@@ -121,11 +121,12 @@ export const LogTimeDialog = observer(function LogTimeDialog(props: Props) {
           : undefined
       }
       onClose={close}
+      onCheck={() => {
+        if (!work.projectId) setError(t("time_weeks.work.project_required"));
+        return Boolean(work.projectId);
+      }}
       onSave={async (payload) => {
-        if (!work.projectId) {
-          setError(t("time_weeks.work.project_required"));
-          return false;
-        }
+        if (!work.projectId) return;
         await saveNewEntry(workspaceSlug, {
           ...payload,
           id: entryId,
@@ -135,7 +136,6 @@ export const LogTimeDialog = observer(function LogTimeDialog(props: Props) {
         });
         setLastProjectId(work.projectId);
         void reloadTime();
-        return true;
       }}
     >
       {people.length > 0 && (

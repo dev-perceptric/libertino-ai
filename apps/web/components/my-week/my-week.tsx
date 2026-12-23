@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { uniqBy } from "lodash-es";
 import { observer } from "mobx-react";
 import { useSearchParams } from "next/navigation";
@@ -54,11 +54,12 @@ type TWeekViewProps = {
   week: TTimeWeek;
   userId?: string;
   showWeek: (week: TTimeWeek) => Promise<unknown>;
+  onUnsavedChange: (hasUnsaved: boolean) => void;
 };
 
 /** One week of one person. Another week starts with everything fresh. */
 const WeekView = observer(function WeekView(props: TWeekViewProps) {
-  const { workspaceSlug, week, userId, showWeek } = props;
+  const { workspaceSlug, week, userId, showWeek, onUnsavedChange } = props;
   // states
   // The rows stay where they are while someone fills them in, also when one is empty for a moment
   const [works, setWorks] = useState<TWeekWork[]>(week.rows);
@@ -68,6 +69,12 @@ const WeekView = observer(function WeekView(props: TWeekViewProps) {
   const [open, setOpen] = useState<"add" | "send" | undefined>();
   const [openCell, setOpenCell] = useState<{ place: TCellPlace; cellId: string } | undefined>();
   const [isBusy, setIsBusy] = useState(false);
+  const [hasFixes, setHasFixes] = useState(false);
+  // refs
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const statusRef = useRef<HTMLDivElement>(null);
+  // Sending or taking back removes the button that was pressed
+  const movesFocus = useRef(false);
   // hooks
   const saver = useCellSaver({ workspaceSlug, week, userId, showWeek });
   const reloadTime = useReloadTime();
@@ -80,8 +87,12 @@ const WeekView = observer(function WeekView(props: TWeekViewProps) {
   const leaveQuestion = t("time_weeks.week.leave");
   const { setShowAlert } = useReloadConfirmations(true, leaveQuestion);
 
-  const { hasUnsaved } = saver;
-  useEffect(() => setShowAlert(hasUnsaved), [hasUnsaved, setShowAlert]);
+  const hasUnsaved = saver.hasUnsaved || hasFixes;
+  useEffect(() => {
+    setShowAlert(hasUnsaved);
+    onUnsavedChange(hasUnsaved);
+    return () => onUnsavedChange(false);
+  }, [hasUnsaved, setShowAlert, onUnsavedChange]);
 
   // Rows that came in from elsewhere, such as a timer that was saved
   const allWorks = uniqBy([...works, ...week.rows], "key");
@@ -110,6 +121,13 @@ const WeekView = observer(function WeekView(props: TWeekViewProps) {
   const canSend =
     isOwn && week.asks_approval && week.state === "open" && week.first_day <= week.today && week.total_minutes > 0;
 
+  useEffect(() => {
+    if (!movesFocus.current) return;
+    movesFocus.current = false;
+    // Where the week says how it stands. An open one says nothing, so then it's the week itself
+    (statusRef.current ?? headingRef.current)?.focus();
+  }, [week.state, allSentBack.length]);
+
   const getMinutes = (place: TCellPlace) => {
     const draft = saver.drafts[getCellKey(place)];
     return draft && COUNTED.has(draft.status) ? draft.minutes : (getCell(place)?.minutes ?? 0);
@@ -122,6 +140,7 @@ const WeekView = observer(function WeekView(props: TWeekViewProps) {
 
   const send = async () => {
     const sent = await timeWeeksService.sendWeek(workspaceSlug, week.first_day);
+    movesFocus.current = true;
     setOpen(undefined);
     const isApproved = sent.state === "approved";
     const names = week.waits_for.length ? anyOf(week.waits_for) : undefined;
@@ -148,6 +167,7 @@ const WeekView = observer(function WeekView(props: TWeekViewProps) {
 
   const takeBack = async () => {
     await timeWeeksService.takeWeekBack(workspaceSlug, week.first_day);
+    movesFocus.current = true;
     setToast({ type: "success", title: t("time_weeks.state.taken_back") });
     await reload();
   };
@@ -168,6 +188,7 @@ const WeekView = observer(function WeekView(props: TWeekViewProps) {
             workspaceSlug={workspaceSlug}
             week={week}
             userId={userId}
+            headingRef={headingRef}
             // eslint-disable-next-line no-alert
             canLeave={() => !hasUnsaved || window.confirm(leaveQuestion)}
           />
@@ -192,9 +213,11 @@ const WeekView = observer(function WeekView(props: TWeekViewProps) {
           )}
           onReload={reload}
           onSend={send}
+          onUnsavedChange={setHasFixes}
         />
       ) : (
         <WeekState
+          ref={statusRef}
           week={week}
           isOwn={isOwn}
           sentBack={allSentBack.length}
@@ -229,6 +252,7 @@ const WeekView = observer(function WeekView(props: TWeekViewProps) {
         week={week}
         isOpen={open === "send"}
         isSending={isBusy}
+        onClosed={() => statusRef.current?.focus()}
         onClose={() => setOpen(undefined)}
         onOpenDay={(date) => {
           setOpen(undefined);
@@ -304,8 +328,12 @@ function EmptyWeek(props: { week: TTimeWeek; onUse: () => void }) {
 }
 
 /** The week someone fills in: their own, or for admins and managers someone else's. */
-export const MyWeek = observer(function MyWeek(props: { workspaceSlug: string }) {
-  const { workspaceSlug } = props;
+export const MyWeek = observer(function MyWeek(props: {
+  workspaceSlug: string;
+  /** Whether hours would be lost when someone leaves. Links ask by themselves. */
+  onUnsavedChange: (hasUnsaved: boolean) => void;
+}) {
+  const { workspaceSlug, onUnsavedChange } = props;
   // router
   const searchParams = useSearchParams();
   // store hooks
@@ -347,6 +375,7 @@ export const MyWeek = observer(function MyWeek(props: { workspaceSlug: string })
         week={week}
         userId={userId}
         showWeek={showWeek}
+        onUnsavedChange={onUnsavedChange}
       />
     </section>
   );

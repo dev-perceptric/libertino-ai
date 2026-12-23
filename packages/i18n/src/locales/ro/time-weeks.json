@@ -30,6 +30,16 @@
       "two_clients": "Acest proiect este pentru doi clienți. Alegeți o linie sau salvați fără linie."
     },
     "lock": {
+      "approved": "{name} a aprobat aceste ore pe {date}.",
+      "approved_before": "Aceste ore au fost aprobate când spațiul dvs. de lucru a început să aprobe orele.",
+      "reopen": "Redeschideți-le pentru a le schimba.",
+      "ask_to_reopen": "Cereți-i lui {name} să le redeschidă dacă sunt greșite.",
+      "ask_admin_to_reopen": "Cereți unui administrator să le redeschidă dacă sunt greșite.",
+      "finished": "Acest buget este încheiat, deci orele lui rămân așa cum sunt.",
+      "reopen_budget": "Redeschideți bugetul pentru a le schimba.",
+      "ask_to_reopen_budget": "Cereți unui administrator să redeschidă bugetul dacă sunt greșite.",
+      "closed_month": "Perioadă închisă, orele ei rămân așa cum sunt: {period}.",
+      "ask_to_change": "Cereți unui administrator să le schimbe.",
       "line_can_change": "Puteți schimba în continuare proiectul, activitatea și linia."
     },
     "timer": {
@@ -136,7 +146,7 @@
       "day_before": "Ziua dinainte",
       "day_after": "Ziua următoare",
       "keys": "Scrieți 1:30, 1,5 sau 9-10:30. Enter salvează și coboară, Escape readuce orele vechi, iar Ctrl+Enter deschide notele.",
-      "entries": "{count, plural, one {# înregistrare} few {# înregistrări} other {# de înregistrări}}",
+      "many": "{count, plural, one {# înregistrare în această zi. Apăsați Enter pentru a o schimba.} few {# înregistrări în această zi. Apăsați Enter pentru a le schimba.} other {# de înregistrări în această zi. Apăsați Enter pentru a le schimba.}}",
       "has_note": "Are o notă",
       "saving": "Se salvează",
       "open_entries": "Ore și note: {name}",
@@ -226,7 +236,8 @@
       "empty": "{name} a trimis această săptămână fără ore.",
       "own": "Este propria dvs. săptămână, așa că o aprobă altcineva.",
       "not_yours": "Această săptămână așteaptă pe altcineva.",
-      "history": "Istoric"
+      "history": "Istoric",
+      "leave": "Notele dvs. nu sunt încă trimise. Plecați oricum?"
     },
     "reopen": {
       "action": "Redeschide",
