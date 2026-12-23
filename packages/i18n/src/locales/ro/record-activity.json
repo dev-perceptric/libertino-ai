@@ -47,7 +47,8 @@
       "time_off": "Absențe",
       "report": "Rapoarte",
       "automation": "Automatizări",
-      "budget": "Bugete"
+      "budget": "Bugete",
+      "expense": "Cheltuieli"
     },
     "webhooks": {
       "title": "Mai multe înregistrări",

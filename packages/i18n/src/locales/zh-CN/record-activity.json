@@ -47,7 +47,8 @@
       "time_off": "休假",
       "report": "报告",
       "automation": "自动化",
-      "budget": "预算"
+      "budget": "预算",
+      "expense": "支出"
     },
     "webhooks": {
       "title": "更多记录",

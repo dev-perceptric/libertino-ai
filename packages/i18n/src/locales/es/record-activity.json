@@ -47,7 +47,8 @@
       "time_off": "Ausencias",
       "report": "Informes",
       "automation": "Automatizaciones",
-      "budget": "Presupuestos"
+      "budget": "Presupuestos",
+      "expense": "Gastos"
     },
     "webhooks": {
       "title": "Más registros",

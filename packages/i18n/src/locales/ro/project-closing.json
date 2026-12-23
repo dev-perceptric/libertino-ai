@@ -48,6 +48,10 @@
         "resolve": "Scoate din plan",
         "resolved": "{count, plural, one {# rezervare este scoasă din plan.} few {# rezervări sunt scoase din plan.} other {# de rezervări sunt scoase din plan.}}",
         "left": "{count, plural, one {# rezervare rămâne în plan.} few {# rezervări rămân în plan.} other {# de rezervări rămân în plan.}}"
+      },
+      "open_budgets": {
+        "title": "{count, plural, one {# buget deschis} few {# bugete deschise} other {# de bugete deschise}}",
+        "left": "{count, plural, one {# buget rămâne deschis.} few {# bugete rămân deschise.} other {# de bugete rămân deschise.}}"
       }
     },
     "client": {
@@ -88,6 +92,8 @@
       "refused_hours_archived": "Are ore înregistrate. Rămâne printre proiectele dvs. arhivate.",
       "refused_timers": "Cineva mai are un cronometru aici. Rugați persoana să îl salveze sau să renunțe la el mai întâi, ori închideți proiectul.",
       "refused_timers_archived": "Cineva mai are un cronometru aici. Rugați persoana să îl salveze sau să renunțe la el mai întâi.",
+      "refused_budgets": "Are bugete. Închideți-l în schimb: bugetele rămân, iar proiectul iese din lista dvs.",
+      "refused_budgets_archived": "Are bugete. Rămâne printre proiectele dvs. arhivate.",
       "failed": "Proiectul nu a fost șters"
     },
     "archive_client": {

@@ -45,6 +45,9 @@ from .reports import urlpatterns as report_urls
 from .ai import urlpatterns as ai_urls
 from .planning import urlpatterns as planning_urls
 from .time_off import urlpatterns as time_off_urls
+from .person_cost import urlpatterns as person_cost_urls
+from .expense import urlpatterns as expense_urls
+from .planned_hours import urlpatterns as planned_hours_urls
 
 urlpatterns = [
     *analytic_urls,
@@ -90,4 +93,7 @@ urlpatterns = [
     *ai_urls,
     *planning_urls,
     *time_off_urls,
+    *person_cost_urls,
+    *expense_urls,
+    *planned_hours_urls,
 ]

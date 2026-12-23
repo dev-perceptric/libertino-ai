@@ -48,6 +48,10 @@
         "resolve": "Take off the plan",
         "resolved": "{count, plural, one {# booking gets taken off the plan.} other {# bookings get taken off the plan.}}",
         "left": "{count, plural, one {# booking stays in the plan.} other {# bookings stay in the plan.}}"
+      },
+      "open_budgets": {
+        "title": "{count, plural, one {# open budget} other {# open budgets}}",
+        "left": "{count, plural, one {# budget stays open.} other {# budgets stay open.}}"
       }
     },
     "client": {
@@ -88,6 +92,8 @@
       "refused_hours_archived": "It has hours on it. It stays with your archived projects.",
       "refused_timers": "Someone still has a timer on it. Ask them to save or discard it first, or close the project instead.",
       "refused_timers_archived": "Someone still has a timer on it. Ask them to save or discard it first.",
+      "refused_budgets": "It has budgets. Close it instead: the budgets stay, and it leaves your list.",
+      "refused_budgets_archived": "It has budgets. It stays with your archived projects.",
       "failed": "The project wasn't deleted"
     },
     "archive_client": {

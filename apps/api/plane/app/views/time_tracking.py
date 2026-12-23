@@ -23,6 +23,7 @@ from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.db.models import (
     Billing,
+    Budget,
     BudgetKind,
     BudgetPeriod,
     BudgetState,
@@ -38,7 +39,7 @@ from plane.db.models import (
 from plane.utils.automations.parts.time import time_logged
 from plane.utils.budget import budget_sums, entry_worths
 from plane.utils.budget_limits import budget_changed, check_room
-from plane.utils.budget_lines import LinePicker, takes
+from plane.utils.budget_lines import LinePicker, forget_line, takes
 from plane.utils.budget_periods import at_the_start, open_for, period_name, retainer_periods
 from plane.utils.client_portal import person_name
 from plane.utils.modules import NeedsModule, module_on
@@ -136,6 +137,9 @@ def editable_entries(user, slug):
     )
 
 
+CANT_TAKE_IT = "This line can't take this time. Pick another line, or save the time without one."
+
+
 class EntrySaver:
     """Fills in an entry: the line it lands on and what the client is billed."""
 
@@ -172,8 +176,16 @@ class EntrySaver:
                     entry.service = self.chosen_line(entry, data["service_id"], client_id, is_moved)
                 elif is_new or (entry.service and not takes(entry.service, entry.date)):
                     entry.service = self.picker.pick(entry.issue, entry.user, entry.date) if entry.issue else None
-            if not is_new and self.what_counts(entry) != before:
-                check_can_change(old_line, old_date, self.money.user)
+            if self.what_counts(entry) != before:
+                # Whoever finishes a budget waits for this, or this waits for them
+                lines = {line.budget_id: line for line in (old_line, entry.service) if line}
+                still_open = {budget_id for budget_id in sorted(lines) if still_takes_time(budget_id)}
+                if not is_new:
+                    check_can_change(old_line, old_date, self.money.user)
+                if entry.service and entry.service != old_line and entry.service.budget_id not in still_open:
+                    if "service_id" in data:
+                        refuse(CANT_TAKE_IT, field="service_id")
+                    entry.service = None
             line = entry.service
             if is_new or "note" in data:
                 # The form says so next to the note. A line it gets some other way never opens it up
@@ -229,10 +241,14 @@ class EntrySaver:
         lines = self.picker.lines(entry.project_id, client_id, entry.date, with_closed)
         line = lines.filter(pk=line_id).first()
         if line is None:
-            refuse(
-                "This line can't take this time. Pick another line, or save the time without one.", field="service_id"
-            )
+            refuse(CANT_TAKE_IT, field="service_id")
         return line
+
+
+def still_takes_time(budget_id):
+    """Holds the budget until the time is saved, so nobody finishes it in the meantime."""
+    budgets = Budget.objects.select_for_update(no_key=True).filter(pk=budget_id, state=BudgetState.ACTIVE)
+    return budgets.values_list("id").first() is not None
 
 
 def check_can_change(line, day, user):
@@ -240,7 +256,8 @@ def check_can_change(line, day, user):
     if line is None:
         return
     budget = line.budget
-    if budget.state == BudgetState.FINISHED:
+    # It can be finished since the line was read
+    if Budget.objects.filter(pk=budget.pk, state=BudgetState.FINISHED).exists():
         refuse("This budget is finished, so its hours stay as they are. Reopen the budget to change them.")
     if budget.kind != BudgetKind.RETAINER:
         return
@@ -449,7 +466,7 @@ class WorkItemLineEndpoint(NeedsModule, BaseAPIView):
         serializer.is_valid(raise_exception=True)
         line_id = serializer.validated_data["service_id"]
         if line_id is None:
-            WorkItemService.objects.filter(issue=issue).delete()
+            forget_line(WorkItemService.objects.filter(issue=issue))
         else:
             line = LinePicker(slug).lines_for(issue).filter(pk=line_id).first()
             if line is None:
@@ -475,8 +492,10 @@ class TimeEntryEndpoint(NeedsModule, BaseAPIView):
     @allow_permission(TEAM, level="WORKSPACE")
     def delete(self, request, slug, entry_id):
         entry = editable_entries(request.user, slug).select_related("service__budget").get(pk=entry_id)
-        check_can_change(entry.service, entry.date, request.user)
         with transaction.atomic():
+            if entry.service:
+                still_takes_time(entry.service.budget_id)
+            check_can_change(entry.service, entry.date, request.user)
             entry.delete()
             budget_changed(entry.service and entry.service.budget_id)
             time_taken_off(entry.service, entry.date)

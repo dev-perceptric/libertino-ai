@@ -18,7 +18,7 @@ from plane.utils.budget_periods import TERMS, first_day_changed
 from plane.utils.client_portal import person_name
 
 # What the budget's own answer hides from people who don't see money, it hides here too
-MONEY_FACTS = {"price", "discount", "note", "po_number", "correction_note"}
+MONEY_FACTS = {"price", "discount", "note", "po_number", "correction_note", "nothing_more_note"}
 
 
 def _named(record, name=None):
@@ -53,6 +53,10 @@ def budget_facts(budget) -> dict:
         "client_sees_names": budget.client_sees_names,
         "client_sees_notes": budget.notes_shared_since is not None,
         "tells_client": budget.tells_client,
+        "client_sees_planned_hours": budget.client_sees_planned_hours,
+        "finished_on": budget.finished_on,
+        "nothing_more_on": budget.nothing_more_on,
+        "nothing_more_note": budget.nothing_more_note,
     }
 
 
@@ -141,6 +145,15 @@ def record_moved_lines(budget, moved, *, actor) -> None:
 
 def record_deleted_line(line, *, actor) -> None:
     record_changes(line.budget, [Change("line", about_line(line), None)], actor=actor)
+
+
+def record_moved_time(source, line, counts: tuple[int, int, int], *, actor) -> None:
+    """``counts`` are the entries, their minutes and the expenses that went from ``source`` to this line. Both
+    budgets say so: it's gone from one, and new on the other."""
+    moved = {**about_line(line), "value": dict(zip(("entries", "minutes", "expenses"), counts))}
+    if source.id != line.budget_id:
+        record_changes(source, [Change("moved_time", moved, None)], actor=actor)
+    record_changes(line.budget, [Change("moved_time", None, moved)], actor=actor)
 
 
 def record_section(budget, before: dict | None, after: dict | None, *, actor) -> None:

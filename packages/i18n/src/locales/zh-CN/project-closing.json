@@ -48,6 +48,10 @@
         "resolve": "从计划中移除",
         "resolved": "{count, plural, other {# 项安排将从计划中移除。}}",
         "left": "{count, plural, other {# 项安排将保留在计划中。}}"
+      },
+      "open_budgets": {
+        "title": "{count, plural, other {# 个未结束的预算}}",
+        "left": "{count, plural, other {# 个预算将保持未结束状态。}}"
       }
     },
     "client": {
@@ -88,6 +92,8 @@
       "refused_hours_archived": "项目中有工时。它会保留在已归档的项目中。",
       "refused_timers": "还有人在此项目上计时。请先让对方保存或放弃计时，或者改为结束项目。",
       "refused_timers_archived": "还有人在此项目上计时。请先让对方保存或放弃计时。",
+      "refused_budgets": "项目中有预算。请改为结束项目：预算会保留，项目会从您的列表中移除。",
+      "refused_budgets_archived": "项目中有预算。它会保留在已归档的项目中。",
       "failed": "项目未能删除"
     },
     "archive_client": {

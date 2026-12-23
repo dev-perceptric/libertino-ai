@@ -47,7 +47,8 @@
       "time_off": "İzinler",
       "report": "Raporlar",
       "automation": "Otomasyonlar",
-      "budget": "Bütçeler"
+      "budget": "Bütçeler",
+      "expense": "Giderler"
     },
     "webhooks": {
       "title": "Diğer kayıtlar",

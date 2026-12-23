@@ -51,6 +51,8 @@ CANT_DELETE = {
         "Archive them instead: the hours stay, and their people lose access.",
     },
     "budgets": {
+        Project: "This project has budgets, so it can't be deleted. "
+        "Close it instead: the budgets stay, and it leaves your list.",
         ClientCompany: "This client has budgets, so they can't be deleted. "
         "Archive them instead: the budgets stay, and their people lose access.",
     },
@@ -68,6 +70,7 @@ CANT_DELETE_ARCHIVED = {
         ClientCompany: "This client has hours, so they can't be deleted. They stay with your archived clients.",
     },
     "budgets": {
+        Project: "This project has budgets, so it can't be deleted. It stays with your archived projects.",
         ClientCompany: "This client has budgets, so they can't be deleted. They stay with your archived clients.",
     },
     "timers": {

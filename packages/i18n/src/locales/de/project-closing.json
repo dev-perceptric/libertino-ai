@@ -48,6 +48,10 @@
         "resolve": "Aus dem Plan nehmen",
         "resolved": "{count, plural, one {# Einsatz wird aus dem Plan genommen.} other {# Einsätze werden aus dem Plan genommen.}}",
         "left": "{count, plural, one {# Einsatz bleibt im Plan.} other {# Einsätze bleiben im Plan.}}"
+      },
+      "open_budgets": {
+        "title": "{count, plural, one {# offenes Budget} other {# offene Budgets}}",
+        "left": "{count, plural, one {# Budget bleibt offen.} other {# Budgets bleiben offen.}}"
       }
     },
     "client": {
@@ -88,6 +92,8 @@
       "refused_hours_archived": "Es hat erfasste Stunden. Es bleibt bei Ihren archivierten Projekten.",
       "refused_timers": "Hier hat noch jemand einen Timer. Bitten Sie die Person, ihn erst zu speichern oder zu verwerfen, oder schließen Sie das Projekt stattdessen ab.",
       "refused_timers_archived": "Hier hat noch jemand einen Timer. Bitten Sie die Person, ihn erst zu speichern oder zu verwerfen.",
+      "refused_budgets": "Es hat Budgets. Schließen Sie es stattdessen ab: Die Budgets bleiben, und es verschwindet aus Ihrer Liste.",
+      "refused_budgets_archived": "Es hat Budgets. Es bleibt bei Ihren archivierten Projekten.",
       "failed": "Das Projekt wurde nicht gelöscht"
     },
     "archive_client": {
