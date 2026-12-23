@@ -7,6 +7,7 @@
       "description": "Klien membaca versi terbaru di portal mereka, di bagian Dokumen.",
       "can_comment": "Boleh berkomentar",
       "nobody_joined": "Belum ada yang bergabung dari {client}. Mereka akan melihat halaman ini setelah bergabung.",
+      "left_project": "Sudah tidak ada di proyek ini, jadi tidak bisa membaca halaman ini.",
       "private": "Halaman ini pribadi. Jadikan terbuka untuk tim terlebih dahulu.",
       "shared": "Dibagikan kepada {client}",
       "shared_message": "Halaman ini ada di portal mereka, di bagian Dokumen.",
@@ -33,6 +34,7 @@
       "placeholder": "Tulis komentar",
       "send": "Kirim",
       "not_sent": "Komentar Anda belum terkirim",
+      "sent": "Komentar Anda sudah terkirim",
       "more": "Tampilkan lebih banyak komentar",
       "load_error": "Komentar gagal dimuat.",
       "not_shared": "Halaman ini tidak lagi dibagikan kepada klien mana pun."

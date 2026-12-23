@@ -7,6 +7,7 @@
       "description": "Klienci czytają najnowszą wersję w swoim portalu, w sekcji Dokumenty.",
       "can_comment": "Może komentować",
       "nobody_joined": "Nikt z firmy {client} jeszcze nie dołączył. Strona będzie widoczna, gdy ktoś to zrobi.",
+      "left_project": "Nie ma już dostępu do tego projektu, więc nie może czytać tej strony.",
       "private": "Ta strona jest prywatna. Najpierw trzeba udostępnić ją zespołowi jako publiczną.",
       "shared": "Udostępniono: {client}",
       "shared_message": "Strona jest w portalu klienta, w sekcji Dokumenty.",
@@ -33,6 +34,7 @@
       "placeholder": "Napisz komentarz",
       "send": "Wyślij",
       "not_sent": "Nie udało się wysłać komentarza",
+      "sent": "Komentarz został wysłany",
       "more": "Pokaż więcej komentarzy",
       "load_error": "Nie udało się wczytać komentarzy.",
       "not_shared": "Ta strona nie jest już udostępniana żadnemu klientowi."

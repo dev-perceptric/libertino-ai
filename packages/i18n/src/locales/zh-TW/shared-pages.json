@@ -7,6 +7,7 @@
       "description": "客戶可以在入口網站的「文件」中閱讀最新版本。",
       "can_comment": "可以留言",
       "nobody_joined": "{client} 還沒有人加入。加入後就會看到這個頁面。",
+      "left_project": "已不在這個專案中，因此無法閱讀這個頁面。",
       "private": "這個頁面是私人的。請先對團隊公開。",
       "shared": "已與 {client} 分享",
       "shared_message": "對方可以在入口網站的「文件」中找到它。",
@@ -33,6 +34,7 @@
       "placeholder": "撰寫留言",
       "send": "傳送",
       "not_sent": "無法傳送您的留言",
+      "sent": "您的留言已傳送",
       "more": "顯示更多留言",
       "load_error": "無法載入留言。",
       "not_shared": "這個頁面已不再與任何客戶分享。"

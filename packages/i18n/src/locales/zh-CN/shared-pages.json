@@ -7,6 +7,7 @@
       "description": "客户可以在门户的“文档”中阅读最新版本。",
       "can_comment": "可以评论",
       "nobody_joined": "{client} 还没有人加入。加入后即可看到此页面。",
+      "left_project": "已不在此项目中，因此无法阅读此页面。",
       "private": "此页面是私有的。请先对团队公开。",
       "shared": "已与 {client} 共享",
       "shared_message": "对方可以在门户的“文档”中找到它。",
@@ -33,6 +34,7 @@
       "placeholder": "写评论",
       "send": "发送",
       "not_sent": "您的评论未能发送",
+      "sent": "您的评论已发送",
       "more": "显示更多评论",
       "load_error": "未能加载评论。",
       "not_shared": "此页面已不再与任何客户共享。"

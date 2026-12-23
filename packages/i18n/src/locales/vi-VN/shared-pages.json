@@ -7,6 +7,7 @@
       "description": "Khách hàng đọc phiên bản mới nhất trong cổng của họ, ở mục Tài liệu.",
       "can_comment": "Được bình luận",
       "nobody_joined": "Chưa có ai ở {client} tham gia. Họ sẽ thấy trang này khi tham gia.",
+      "left_project": "Không còn trong dự án này nên không đọc được trang này.",
       "private": "Trang này đang ở chế độ riêng tư. Trước tiên hãy công khai trang cho đội ngũ.",
       "shared": "Đã chia sẻ với {client}",
       "shared_message": "Họ sẽ thấy trang trong cổng của mình, ở mục Tài liệu.",
@@ -33,6 +34,7 @@
       "placeholder": "Viết bình luận",
       "send": "Gửi",
       "not_sent": "Chưa gửi được bình luận của bạn",
+      "sent": "Đã gửi bình luận của bạn",
       "more": "Xem thêm bình luận",
       "load_error": "Không tải được bình luận.",
       "not_shared": "Trang này không còn được chia sẻ với khách hàng nào."

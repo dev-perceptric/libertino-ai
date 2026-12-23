@@ -7,6 +7,7 @@
       "description": "Los clientes leen la versión más reciente en su portal, en Documentos.",
       "can_comment": "Puede comentar",
       "nobody_joined": "Nadie de {client} se ha unido todavía. Podrán ver la página cuando lo hagan.",
+      "left_project": "Ya no está en este proyecto, así que no puede leer esta página.",
       "private": "Esta página es privada. Primero hágala pública para el equipo.",
       "shared": "Compartida con {client}",
       "shared_message": "La encontrará en su portal, en Documentos.",
@@ -33,6 +34,7 @@
       "placeholder": "Escriba un comentario",
       "send": "Enviar",
       "not_sent": "Su comentario no se envió",
+      "sent": "Su comentario se envió",
       "more": "Mostrar más comentarios",
       "load_error": "No se pudieron cargar los comentarios.",
       "not_shared": "Esta página ya no está compartida con ningún cliente."

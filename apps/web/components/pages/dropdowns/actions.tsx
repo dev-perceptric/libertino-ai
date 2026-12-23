@@ -95,10 +95,11 @@ export const PageActions = observer(function PageActions(props: Props) {
     canCurrentUserLockPage,
     canCurrentUserMovePage,
   } = page;
-  const readers = access === EPageAccess.PUBLIC ? shares?.pages[page.id ?? ""] : undefined;
+  const pageShares = access === EPageAccess.PUBLIC ? shares?.pages[page.id ?? ""] : undefined;
   // menu items
   const MENU_ITEMS = useMemo(
     function MENU_ITEMS() {
+      const sharedWith = pageShares && [...pageShares.readers, ...pageShares.others];
       const menuItems: (TContextMenuItem & { key: TPageActions })[] = [
         {
           key: "toggle-lock",
@@ -117,8 +118,9 @@ export const PageActions = observer(function PageActions(props: Props) {
           title: access === EPageAccess.PUBLIC ? "Make private" : "Make public",
           icon: access === EPageAccess.PUBLIC ? LockOutline : GlobeOutline,
           // The server refuses it too, a client would lose the page without anyone deciding so
-          disabled: Boolean(readers),
-          description: readers && t("shared_pages.make_private_blocked", { count: readers.length, client: readers[0] }),
+          disabled: Boolean(sharedWith),
+          description:
+            sharedWith && t("shared_pages.make_private_blocked", { count: sharedWith.length, client: sharedWith[0] }),
           shouldRender: canCurrentUserChangeAccess && !archived_at,
         },
         {
@@ -188,7 +190,7 @@ export const PageActions = observer(function PageActions(props: Props) {
       canCurrentUserMovePage,
       isMovePageEnabled,
       pageOperations,
-      readers,
+      pageShares,
       t,
     ]
   );
