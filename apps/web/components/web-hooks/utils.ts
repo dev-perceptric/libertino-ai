@@ -5,9 +5,39 @@
  */
 
 // helpers
-import type { IWebhook, IWorkspace } from "@plane/types";
+import type { IWebhook, IWorkspace, TWebhookEventTypes } from "@plane/types";
 import { renderFormattedPayloadDate } from "@plane/utils";
 // types
+
+/** The records a webhook can follow, next to projects, cycles, modules and work items. */
+export const WEBHOOK_RECORDS = ["request", "review", "project_update", "client_contact"] as const;
+
+/** Every record, also the ones a later version adds. */
+const EVERY_RECORD = "*";
+
+export const hasEveryRecord = (records: string[] | undefined) => Boolean(records?.includes(EVERY_RECORD));
+
+const EVERYTHING = {
+  project: true,
+  cycle: true,
+  module: true,
+  issue: true,
+  issue_comment: true,
+  records: [EVERY_RECORD],
+};
+
+/** What a webhook hears about: everything, or what's ticked. */
+export const getWebhookEvents = (formData: IWebhook, eventType: TWebhookEventTypes) =>
+  eventType === "all"
+    ? EVERYTHING
+    : {
+        project: formData.project ?? false,
+        cycle: formData.cycle ?? false,
+        module: formData.module ?? false,
+        issue: formData.issue ?? false,
+        issue_comment: formData.issue_comment ?? false,
+        records: hasEveryRecord(formData.records) ? [...WEBHOOK_RECORDS] : (formData.records ?? []),
+      };
 
 export const getCurrentHookAsCSV = (
   currentWorkspace: IWorkspace | null,
@@ -25,5 +55,6 @@ export const getCurrentHookAsCSV = (
   module: webhook?.module?.toString() || "",
   cycle: webhook?.cycle?.toString() || "",
   issue_comment: webhook?.issue_comment?.toString() || "",
+  records: webhook?.records?.join(" ") || "",
   workspace: currentWorkspace?.name || "",
 });
