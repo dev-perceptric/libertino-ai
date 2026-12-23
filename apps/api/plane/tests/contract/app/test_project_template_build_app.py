@@ -189,6 +189,8 @@ class TestBuilding:
         project = build(content=content)
         states = State.objects.filter(project=project)
         assert states.count() == 5 and _issue(project, "Homepage").state == states.get(default=True)
+        # Its own icon stayed behind with the settings
+        assert project.logo_props["icon"]["name"] == "work"
 
     def test_what_a_part_needs_is_switched_on(self, build, riverside):
         content = collect_content(riverside.project, parts=("modules", "views"), start=START, roles=Roles({}))

@@ -196,7 +196,7 @@ function WizardContent(
 
   useEffect(() => {
     focusStep(stepRef.current);
-  }, [index, isDone, isWaiting]);
+  }, [step.id, isDone, isWaiting]);
 
   const handleKeyDown = (e: KeyboardEvent) => {
     if (e.key !== "Enter" || !(e.metaKey || e.ctrlKey) || isDone) return;

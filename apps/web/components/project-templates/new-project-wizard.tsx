@@ -73,7 +73,8 @@ const NewProjectSteps = observer(function NewProjectSteps(props: Props & { onRes
   const asksForClient = template?.kind === "client" && Boolean(clientSteps.length);
 
   const kindStep: TWizardStep = {
-    id: "template",
+    // A new question once they're there, so the keyboard starts in the list
+    id: templates ? "template" : "loading",
     title: t("project_templates.new.kind_question"),
     isBusy: !templates,
     validate: () => (templateId ? undefined : t("project_templates.new.pick_one")),

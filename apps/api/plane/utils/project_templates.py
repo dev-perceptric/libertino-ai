@@ -75,6 +75,11 @@ DROPPED_FILTERS = {
 MENTIONED = re.compile(r'entity_identifier="([0-9a-fA-F-]{36})"')
 
 
+def project_icon(name):
+    """What stands next to a project's name where nobody picked something."""
+    return {"in_use": "icon", "icon": {"name": name, "color": "#6d7b8a"}}
+
+
 class TemplateError(Exception):
     """Something the person can fix. The message is safe to show."""
 
