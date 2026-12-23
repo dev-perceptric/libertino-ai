@@ -11,8 +11,7 @@ import type { Route } from "./+types/page";
 export default function WorkspaceTimeWeekPage({ params }: Route.ComponentProps) {
   return (
     <ModuleGate workspaceSlug={params.workspaceSlug} module="time">
-      {/* Another week starts with no notes and nothing marked */}
-      <WeekReviewPage key={params.weekId} workspaceSlug={params.workspaceSlug} weekId={params.weekId} />
+      <WeekReviewPage workspaceSlug={params.workspaceSlug} weekId={params.weekId} />
     </ModuleGate>
   );
 }

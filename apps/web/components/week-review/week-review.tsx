@@ -432,6 +432,7 @@ export const WeekReviewPage = observer(function WeekReviewPage(props: { workspac
           {!week && !error && <PortalListLoader />}
           {week && (
             <Review
+              // Another week starts with no notes and nothing marked
               key={week.id}
               workspaceSlug={workspaceSlug}
               week={week}
