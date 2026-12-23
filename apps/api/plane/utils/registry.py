@@ -27,6 +27,9 @@ PORTAL_SECTIONS = [  # fn(companies, contacts) -> str | None
 # fn(period) -> bool: whether this month of a retainer may close
 PERIOD_CLOSE_CHECKS = ["plane.utils.time_approval.month_is_approved"]
 
+# fn(entries, user) -> dict[entry id, plane.utils.time_locks.Lock]: what keeps time as it is, such as an invoice
+TIME_LOCKS = []
+
 
 def load(paths):
     return [import_string(path) for path in paths]

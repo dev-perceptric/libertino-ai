@@ -5,8 +5,7 @@
 """Where time belongs: its project, its work item and whose it is. And who hears when someone else changes it."""
 
 # Third party imports
-from rest_framework import serializers, status
-from rest_framework.exceptions import APIException, PermissionDenied
+from rest_framework.exceptions import PermissionDenied
 
 # Module imports
 from plane.app.permissions import ROLE
@@ -17,24 +16,12 @@ from plane.utils.api import person_ref
 from plane.utils.client_portal import person_name
 from plane.utils.notify import notify
 from plane.utils.reporting.words import duration
+from plane.utils.time_errors import refuse
 from plane.utils.time_tracking import team_project_ids, work_item_label
 from plane.utils.time_weeks import week_of
 
 # What says where an entry belongs
 PLACE = {"project_id", "issue_id", "user_id"}
-
-
-def refuse(message, **extra):
-    raise serializers.ValidationError({"error": message, **extra})
-
-
-class Conflict(APIException):
-    """Someone was first, or it changed since. Answers 409."""
-
-    status_code = status.HTTP_409_CONFLICT
-
-    def __init__(self, error, **extra):
-        self.detail = {"error": error, **extra}
 
 
 def place(entry, data, *, caller, slug, is_admin, admin_of) -> bool:
@@ -57,7 +44,7 @@ def place(entry, data, *, caller, slug, is_admin, admin_of) -> bool:
     if is_handed_over or is_elsewhere or (is_new and PLACE & set(data)):
         if user_id != caller.id and not is_admin and entry.project_id not in admin_of:
             raise PermissionDenied("Only admins of this project can log time for someone else.")
-        person = _on_the_team(user_id, entry.project_id, slug)
+        person = on_the_team(user_id, entry.project_id, slug)
         if person is None and user_id == caller.id:
             refuse("You're not on the team of this project. Join it first, or pick another one.", field="project_id")
         if person is None:
@@ -90,7 +77,7 @@ def _set_work(entry, data, caller, slug, is_admin):
     entry.project, entry.work_item = entry.issue.project, work_item_label(entry.issue)
 
 
-def _on_the_team(user_id, project_id, slug):
+def on_the_team(user_id, project_id, slug):
     """This person, if they're on the team of the workspace and of the project."""
     member = (
         WorkspaceMember.objects.filter(

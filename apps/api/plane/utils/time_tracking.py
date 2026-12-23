@@ -22,6 +22,7 @@ from plane.db.models import (
     ClientWorkItem,
     ProjectMember,
     TimeEntry,
+    Timer,
     WorkspaceMember,
 )
 
@@ -92,6 +93,18 @@ def work_item_client(issue, clients):
     """The client a work item is for, if there is one."""
     item = ClientWorkItem.objects.filter(issue=issue, company__deleted_at__isnull=True).first()
     return clients.companies.get(clients.client_id(item.company_id if item else None, issue.project_id))
+
+
+def running_timers(user, slug):
+    """Their timer, running or paused. What waits under To finish isn't one of these."""
+    return Timer.objects.filter(workspace__slug=slug, user=user, stopped_at__isnull=True)
+
+
+def unfinished_timers(user, slug):
+    """What waits under To finish: stopped before anyone said what it was for."""
+    return Timer.objects.filter(workspace__slug=slug, user=user, stopped_at__isnull=False).filter(
+        Q(project__isnull=True) | Q(project__deleted_at__isnull=True)
+    )
 
 
 def is_workspace_admin(user, slug):

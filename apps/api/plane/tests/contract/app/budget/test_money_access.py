@@ -53,6 +53,7 @@ def _pages(budget, item):
         f"activity/budget/{budget['id']}/",
         *(f"time/?{MONTH}", f"time/entries/?{MONTH}", f"projects/{item.project_id}/overview/"),
         *(f"projects/{item.project_id}/issues/{item.id}/{page}/" for page in ("time", "line")),
+        f"projects/{item.project_id}/time/lines/?date=2026-12-10",
     ]
 
 

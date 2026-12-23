@@ -279,6 +279,7 @@ def _split(entry, line, left) -> TimeEntry | None:
         user=entry.user,
         date=entry.date,
         note=entry.note,
+        source=entry.source,
     )
     for part, (minutes, billed) in ((entry, first), (rest, second)):
         part.minutes, part.billable_minutes, part.is_billable = minutes, billed, billed > 0

@@ -17,7 +17,6 @@ from plane.bgtasks.event_task import publish_event
 from plane.db.models import ProjectMember, RecordActivity, TimeEntry
 from plane.tests.contract.app.budget.conftest import Person
 from plane.tests.contract.app.time_weeks.conftest import HOUR, add, added, shown
-from plane.tests.factories import ProjectFactory, ProjectMemberFactory, WorkspaceFactory, WorkspaceMemberFactory
 from plane.utils.modules import turn_off, turn_on
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -31,16 +30,6 @@ MONTH = "start=2026-12-01&end=2026-12-31"
 def books(make_client, make_project):
     """Another client, in a project of its own."""
     return make_client("Books", make_project("BOO"))
-
-
-@pytest.fixture
-def other(admin):
-    """The same person in another workspace, with a project."""
-    workspace = WorkspaceFactory(name="Southside", slug="southside", owner=admin.user)
-    WorkspaceMemberFactory(workspace=workspace, member=admin.user, role=20)
-    project = ProjectFactory(workspace=workspace, name="South", identifier="SOU")
-    ProjectMemberFactory(project=project, workspace=workspace, member=admin.user, role=20)
-    return project
 
 
 def lines_of(budget):
