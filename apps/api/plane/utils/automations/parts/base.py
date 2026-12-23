@@ -183,6 +183,8 @@ class About:
     # Whether a rule on the clock can go through them
     can_list = False
     project_path = "project_id"
+    # False: a run about one is only for people who can open that record, as there's no project to tell
+    has_project = True
 
     def base(self, slug):
         """Every live record of the workspace."""

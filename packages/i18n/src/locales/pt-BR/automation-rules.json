@@ -121,6 +121,7 @@
       "project": "Projetos",
       "client": "Clientes",
       "client_contact": "Pessoas de um cliente",
+      "deal": "Negociações",
       "time_entry": "Tempo",
       "clock": "Relógio"
     },
@@ -151,6 +152,12 @@
       "client": {
         "created": "Você adiciona um cliente",
         "contact_joined": "Alguém de um cliente entra pela primeira vez"
+      },
+      "deal": {
+        "created": "Uma negociação é criada",
+        "moved": "Uma negociação passa para outra etapa",
+        "won": "Uma negociação é ganha",
+        "lost": "Uma negociação é perdida"
       },
       "time_entry": {
         "logged": "Alguém registra tempo"
@@ -188,7 +195,8 @@
       "request": "Cada solicitação que espera resposta",
       "review": "Cada revisão que espera o cliente",
       "project": "Todos os projetos",
-      "client": "Cada cliente"
+      "client": "Cada cliente",
+      "deal": "Cada negociação"
     },
     "each_list": "{each}, em uma só mensagem",
     "each_which": "{each} ({which})",
@@ -218,7 +226,10 @@
       "minutes": "Tempo registrado",
       "date": "Dia",
       "is_billable": "Faturável",
-      "text": "Texto"
+      "text": "Texto",
+      "owner": "Responsável",
+      "stage": "Etapa",
+      "expected_close": "Fechamento previsto"
     },
     "op": {
       "is": "é",
@@ -272,7 +283,8 @@
       "workspace_admins": "Os administradores do espaço de trabalho",
       "sent_by": "Quem enviou a revisão",
       "author": "Quem escreveu a última atualização",
-      "person": "Quem registrou o tempo"
+      "person": "Quem registrou o tempo",
+      "owner": "Responsável pela negociação"
     },
     "day": {
       "ago": "{days, plural, one {há # dia} many {há # dias} other {há # dias}}",
@@ -485,6 +497,9 @@
       "health": "Situação",
       "comment": "O comentário",
       "author": "Quem escreveu o comentário",
+      "owner": "Responsável pela negociação",
+      "stage": "Etapa",
+      "expected_close": "Data prevista de fechamento",
       "contact": "Nome da pessoa para quem você escreve",
       "list": "A lista inteira",
       "count": "Quantos são",
@@ -766,6 +781,11 @@
         "title": "Saber quando um cliente entra",
         "description": "Quando alguém de um cliente entra pela primeira vez, avisar as pessoas que você escolher.",
         "text": "'{name}', de '{client}', entrou pela primeira vez."
+      },
+      "deal_won": {
+        "title": "Compartilhar negociações ganhas",
+        "description": "Quando uma negociação é ganha, avisar a equipe.",
+        "text": "Ganhamos uma negociação: '{name}' para '{client}'."
       },
       "late_list": {
         "title": "Enviar uma lista de trabalho atrasado",

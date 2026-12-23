@@ -12,7 +12,7 @@ from uuid import uuid4
 import pytest
 
 from plane.app.urls import contact, deal, team_note
-from plane.db.models import DealMember, TeamNote
+from plane.db.models import DealMember, DealStep, TeamNote
 from plane.tests.contract.app.budget.conftest import Person
 from plane.tests.contract.app.budget.test_money_access import _fields
 from plane.tests.factories import UserFactory, WorkspaceFactory, WorkspaceMemberFactory
@@ -52,9 +52,9 @@ NOTES = [
 def pitch(mia, make_deal):
     """The ids that go into an address."""
     page = make_deal(mia, name="Secret pitch", lines=[LINE], rough_value="9876.00")
-    step = mia.ok("post", f"deals/{page['id']}/steps/", {"text": "Send the plan"})
+    mia.ok("post", f"deals/{page['id']}/steps/", {"text": "Send the plan"})
     mia.ok("post", f"deals/{page['id']}/notes/", {"html": "<p>They have 9876 to spend</p>"})
-    return {"deal": page["id"], "step": step["id"], "note": str(TeamNote.objects.get().id)}
+    return {"deal": page["id"], "step": str(DealStep.objects.get().id), "note": str(TeamNote.objects.get().id)}
 
 
 class TestWhoCantOpenIt:
@@ -98,7 +98,8 @@ class TestWithoutMoney:
         for page in pages:
             answer = no_money.call("get", page)
             assert answer.status_code == 200, page
-            assert not _fields(answer.data) & MONEY, page
+            # A list says how many there are
+            assert not _fields(answer.data) & (MONEY - {"total"}), page
             for secret in ("Secret pitch", "9876", "123.45", "4938", "They have"):
                 assert secret not in answer.content.decode(), (page, secret)
 
@@ -132,10 +133,7 @@ def test_every_address_is_in_a_list():
     """So a new one gets the same questions."""
     listed = {path.replace("{", "<uuid:").replace("}", "_id>") for path in READS}
     listed |= {path.replace("{", "<uuid:").replace("}", "_id>") for _, path, _ in WRITES + NOTES}
-    about_one = {
-        path
-        for part in (contact, deal, team_note)
-        for route in part.urlpatterns
-        if any(name in (path := str(route.pattern).partition("<str:slug>/")[2]) for name in ("deal_id", "step_id", "note_id"))
-    }
+    routes = [*contact.urlpatterns, *deal.urlpatterns, *team_note.urlpatterns]
+    paths = {str(route.pattern).partition("<str:slug>/")[2] for route in routes}
+    about_one = {path for path in paths if any(name in path for name in ("deal_id", "step_id", "note_id"))}
     assert about_one <= listed, about_one - listed

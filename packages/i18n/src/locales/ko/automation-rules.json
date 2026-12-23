@@ -121,6 +121,7 @@
       "project": "프로젝트",
       "client": "고객사",
       "client_contact": "고객사 담당자",
+      "deal": "거래",
       "time_entry": "시간",
       "clock": "시계"
     },
@@ -151,6 +152,12 @@
       "client": {
         "created": "고객사를 추가할 때",
         "contact_joined": "고객사 담당자가 처음 로그인할 때"
+      },
+      "deal": {
+        "created": "거래가 생성될 때",
+        "moved": "거래가 다른 단계로 이동할 때",
+        "won": "거래가 성사될 때",
+        "lost": "거래가 무산될 때"
       },
       "time_entry": {
         "logged": "누군가 시간을 기록할 때"
@@ -188,7 +195,8 @@
       "request": "답변을 기다리는 각 요청",
       "review": "고객사를 기다리는 각 검토",
       "project": "모든 프로젝트",
-      "client": "각 고객사"
+      "client": "각 고객사",
+      "deal": "각 거래"
     },
     "each_list": "{each}, 메시지 하나로",
     "each_which": "{each} ({which})",
@@ -218,7 +226,10 @@
       "minutes": "기록한 시간",
       "date": "날짜",
       "is_billable": "청구 대상",
-      "text": "텍스트"
+      "text": "텍스트",
+      "owner": "거래 담당자",
+      "stage": "단계",
+      "expected_close": "예상 종료"
     },
     "op": {
       "is": "다음과 같음",
@@ -272,7 +283,8 @@
       "workspace_admins": "작업 공간 관리자",
       "sent_by": "검토를 보낸 사람",
       "author": "최근 업데이트를 쓴 사람",
-      "person": "시간을 기록한 사람"
+      "person": "시간을 기록한 사람",
+      "owner": "거래 담당자"
     },
     "day": {
       "ago": "{days, plural, one {#일 전} other {#일 전}}",
@@ -485,6 +497,9 @@
       "health": "프로젝트 상태",
       "comment": "댓글",
       "author": "댓글을 쓴 사람",
+      "owner": "거래 담당자",
+      "stage": "단계",
+      "expected_close": "예상 종료일",
       "contact": "받는 사람의 이름",
       "list": "전체 목록",
       "count": "개수",
@@ -766,6 +781,11 @@
         "title": "고객사 로그인 알기",
         "description": "고객사 담당자가 처음 로그인하면 선택한 사람에게 알립니다.",
         "text": "'{client}'의 '{name}' 님이 처음 로그인했습니다."
+      },
+      "deal_won": {
+        "title": "성사된 거래 공유하기",
+        "description": "거래가 성사되면 팀에 알립니다.",
+        "text": "거래가 성사되었습니다: '{name}' ('{client}')."
       },
       "late_list": {
         "title": "늦어진 작업 목록 보내기",

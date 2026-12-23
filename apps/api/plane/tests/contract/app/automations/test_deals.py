@@ -17,6 +17,7 @@ from plane.db.models import (
     ClientCompany,
     Deal,
     DealMember,
+    ProjectMember,
     Service,
     WorkspaceMember,
 )
@@ -150,6 +151,7 @@ class TestTriggers:
 
 class TestWhoSees:
     def test_a_rule_only_reaches_deals_its_owner_opens(self, ws, web, mia, noor, add_deal, win, told):
+        ProjectMember.objects.filter(project=web, member=noor).update(role=20)
         add_rule(noor, ws, "deal.won", [tell(noor)], projects=[web])
         deal = add_deal(mia)
         win(mia, deal)
@@ -245,7 +247,7 @@ class TestWhoSees:
         assert answer.status_code == 400 and "Proposal" not in str(answer.data)
 
     def test_stages_are_only_for_who_sees_money(self, ws, web, lena, tess, add_deal):
-        """Lena runs a project, and sees no deals: she can't build a rule on their stages, or read what they're called."""
+        """Lena runs a project and sees no deals, so she doesn't read what their stages are called either."""
         stage = stages_of(ws)[0]
         conditions = only(when("stage", "is", [str(stage.id)]))
         rule = add_rule(tess, ws, "deal.moved", [tell(tess)], conditions=conditions, projects=[web])
@@ -318,7 +320,7 @@ class TestLeads:
         assert told.texts == ["Fresh Foods needs you"]
 
     def test_a_client_made_by_hand(self, ws, tess, act, told):
-        act(tess, "post", "/clients/", {"name": "Harbor"})
+        act(tess, "post", "/clients/", {"name": "Harbor", "email": "bo@harbor.test"})
         assert told.texts == ["Harbor needs you"]
         client = ClientCompany.objects.get(name="Harbor")
         act(tess, "patch", f"/clients/{client.id}/", {"website": "harbor.test"})

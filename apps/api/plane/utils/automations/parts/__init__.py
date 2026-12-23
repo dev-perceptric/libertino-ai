@@ -20,6 +20,7 @@ PARTS = [
     "plane.utils.automations.parts.projects",
     "plane.utils.automations.parts.clients",
     "plane.utils.automations.parts.time",
+    "plane.utils.automations.parts.deals",
 ]
 # The trigger that isn't about a record: a day and a time
 CLOCK = "clock"
@@ -61,6 +62,11 @@ def abouts(slug):
 
 def triggers(slug):
     return Offer(slug).triggers
+
+
+def all_abouts():
+    """Also those of modules that are off."""
+    return [about for part in _parts() for about in part.abouts]
 
 
 def all_triggers():

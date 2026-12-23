@@ -8,7 +8,7 @@
 from django.db.models import Exists, OuterRef
 
 # Module imports
-from plane.db.models import ClientCompany, ClientCompanyProject, ClientContact
+from plane.db.models import ClientCompany, ClientCompanyProject, ClientContact, ClientStage, RecordActivity
 from plane.utils.automations.parts.base import (
     About,
     Field,
@@ -42,6 +42,7 @@ class TeamWideAbout(About):
     """Records without a project. Everyone on the team can open the ones of the clients they work for."""
 
     company_path = "pk"
+    has_project = False
 
     def rows(self, user, slug):
         rows = self.base(slug).filter(Exists(on_team(slug).filter(member=user)))
@@ -135,9 +136,22 @@ class ContactAbout(TeamWideAbout):
         return contact_name(contact)
 
 
+def new_client(event, changes, ctx):
+    """A lead counts from the moment they become a client, and only once."""
+    client_id = event["record_id"]
+    if event["verb"] == "updated":
+        stages = [(change["old"], change["new"]) for change in changes if change["field"] == "stage"]
+        return (client_id, changes) if (ClientStage.LEAD, ClientStage.CLIENT) in stages else None
+    was_lead = RecordActivity.objects.filter(
+        record_type=ClientCompany.RECORD_TYPE, record_id=client_id, field="stage", old_value=ClientStage.LEAD
+    )
+    is_lead = ClientCompany.objects.filter(pk=client_id, stage=ClientStage.LEAD)
+    return None if is_lead.exists() or was_lead.exists() else (client_id, changes)
+
+
 abouts = [ClientAbout(), ContactAbout()]
 triggers = [
-    Trigger("client.created", "client", listens=(("client", "created"),)),
+    Trigger("client.created", "client", listens=(("client", "created"), ("client", "updated")), find=new_client),
     Trigger("client.contact_joined", "client_contact", listens=(("client_contact", "joined"),)),
 ]
 recipes = [
