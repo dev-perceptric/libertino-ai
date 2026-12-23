@@ -546,7 +546,7 @@ def change_terms(line, applies_from: str, today: date, changed=TERMS) -> None:
     is ``current`` or ``next``. Corrections stay, and so does everything that isn't in ``changed``.
     """
     names = [name for name in TERMS if name in changed]
-    starts_on = _first_day_changed(line.budget, applies_from, today)
+    starts_on = first_day_changed(line.budget, applies_from, today)
     for row in open_rows(line, starts_on) if names else ():
         terms = terms_for(line, row.period.starts_on)
         for name in names:
@@ -554,16 +554,15 @@ def change_terms(line, applies_from: str, today: date, changed=TERMS) -> None:
         row.save(update_fields=[*names, "updated_at", "updated_by"])
 
 
-def _first_day_changed(budget, applies_from, today):
-    """A first period that starts halfway is the current one from its own first day."""
+def first_day_changed(budget, applies_from: str, today: date) -> date:
+    """The same, for a retainer that may still have to start, or that starts halfway this period."""
     first = changes_from(budget, applies_from, today)
-    is_first = applies_from == "current" and budget.starts_on and first <= budget.starts_on
-    return budget.starts_on if is_first else first
+    return max(first, budget.starts_on or first)
 
 
 def start_line(line, applies_from: str, today: date) -> None:
     """Put a new or reopened line in the periods that are open, from this one or the next."""
-    starts_on = _first_day_changed(line.budget, applies_from, today)
+    starts_on = first_day_changed(line.budget, applies_from, today)
     there = ServicePeriod.objects.filter(service=line).values("period_id")
     periods = line.budget.periods.filter(starts_on__gte=starts_on, state=PeriodState.OPEN).exclude(id__in=there)
     add_to_periods([line], periods)

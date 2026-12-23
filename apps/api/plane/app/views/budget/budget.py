@@ -37,7 +37,9 @@ from plane.db.models import (
     Workspace,
     WorkspaceMember,
 )
+from plane.utils.activity import record_activity
 from plane.utils.budget import budget_sums, entry_worths, live_time, usual_price
+from plane.utils.budget_history import budget_facts, record_budget
 from plane.utils.budget_lines import in_a_month
 from plane.utils.budget_periods import (
     arrange_periods,
@@ -129,6 +131,7 @@ class BudgetSaver:
 
     def save(self, budget, data):
         is_new = budget._state.adding
+        before = None if is_new else budget_facts(budget)
         is_finishing = data.get("state") == BudgetState.FINISHED and budget.state != BudgetState.FINISHED
         is_reopening = data.get("state") == BudgetState.ACTIVE and budget.state == BudgetState.FINISHED
         old = {field: getattr(budget, field) for field in MONTH_FIELDS}
@@ -163,6 +166,7 @@ class BudgetSaver:
                 remove_periods(budget.periods.filter(starts_on=budget.starts_on))
             # A new budget gets its months after its lines
             arrange_periods(budget, skip_missed=is_reopening)
+        record_budget(budget, before, actor=self.user)
 
     @staticmethod
     def set_kind(budget, data):
@@ -400,6 +404,7 @@ class BudgetEndpoint(BudgetDetailView):
         with transaction.atomic():
             budget = self.budget_to_change(budget_id, is_locked_when_finished=False, for_update=True)
             TimeEntry.objects.filter(service__budget=budget).update(service=None)
+            record_activity(budget, "deleted", actor=request.user)
             budget.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 

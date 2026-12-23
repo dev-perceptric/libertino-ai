@@ -65,22 +65,21 @@ class Person(APIClient):
 
     def logged(self, item, **fields):
         """The entry that was saved."""
-        # By id, because on a clock that stands still they're all as new
-        there = {str(entry_id) for entry_id in TimeEntry.objects.values_list("id", flat=True)}
         response = self.log(item, **fields)
         assert response.status_code == 201, response.data
-        return next(entry for entry in response.data["entries"] if entry["id"] not in there)
+        newest = str(TimeEntry.objects.latest("created_at").id)
+        return next(entry for entry in response.data["entries"] if entry["id"] == newest)
 
 
 @pytest.fixture
 def clock(monkeypatch):
-    """Sets the time, for the server and for whoever is reading."""
+    """Sets the time, for the server and for whoever is reading. It runs on from there."""
     running = []
 
     def set_to(moment):
         while running:
             running.pop().stop()
-        running.append(freeze_time(moment))
+        running.append(freeze_time(moment, tick=True))
         running[0].start()
         monkeypatch.setattr(Person, "today", moment[:10])
 
