@@ -27,11 +27,13 @@ const withFileUrls = (html: string, getFileUrl: (url: string, inline?: boolean) 
 type Props = {
   itemId: string;
   comments: TPortalComment[];
+  /** The project is closed, so there's nobody to write to. */
+  isReadOnly: boolean;
   onCommented: (comment: TPortalComment) => void;
 };
 
 export function PortalComments(props: Props) {
-  const { itemId, comments, onCommented } = props;
+  const { itemId, comments, isReadOnly, onCommented } = props;
   // states
   const [text, setText] = useState("");
   const [isSending, setIsSending] = useState(false);
@@ -56,7 +58,9 @@ export function PortalComments(props: Props) {
     }
   };
 
-  if (preview && comments.length === 0) return null;
+  const canComment = !preview && !isReadOnly;
+
+  if (!canComment && comments.length === 0) return null;
 
   return (
     <section className="flex flex-col gap-4">
@@ -99,7 +103,7 @@ export function PortalComments(props: Props) {
           ))}
         </div>
       )}
-      {!preview && (
+      {canComment && (
         <div className="flex flex-col items-end gap-2">
           <div className="w-full">
             <TextAreaField

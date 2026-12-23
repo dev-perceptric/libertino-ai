@@ -6,6 +6,7 @@
 
 import { useRef } from "react";
 // plane imports
+import { Badge } from "@makeplane/propel/components/badge";
 import { useTranslation } from "@plane/i18n";
 import type { TPortalItem } from "@plane/types";
 import { renderFormattedDate } from "@plane/utils";
@@ -43,7 +44,11 @@ function PortalItemRow(props: { item: TPortalItem }) {
               {details.join(" · ")}
             </span>
           )}
-          <ClientStatusBadge status={item.status} audience="client" />
+          {item.is_closed ? (
+            <Badge variant="neutral" size="sm" label={t("client_portal.item.project_closed_badge")} />
+          ) : (
+            <ClientStatusBadge status={item.status} audience="client" />
+          )}
         </>
       }
     />
