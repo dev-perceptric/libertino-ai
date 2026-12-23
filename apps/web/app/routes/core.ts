@@ -313,6 +313,10 @@ export const coreRoutes: RouteConfigEntry[] = [
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/numbers/page.tsx"
           ),
           route(
+            ":workspaceSlug/settings/working-hours",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/working-hours/page.tsx"
+          ),
+          route(
             ":workspaceSlug/settings/approvals",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/approvals/page.tsx"
           ),

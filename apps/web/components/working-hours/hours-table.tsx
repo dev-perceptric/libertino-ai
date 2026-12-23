@@ -1,0 +1,65 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+// plane imports
+import { Button } from "@makeplane/propel/components/button";
+import { useTranslation } from "@plane/i18n";
+import type { TPersonHours, TWorkingHours } from "@plane/types";
+// components
+import { PeopleList } from "@/components/common/people-list";
+import { PersonLabel } from "@/components/common/person-label";
+// local imports
+import { ComingHours } from "./coming-hours";
+import { HoursSummary } from "./hours-summary";
+
+type Props = {
+  people: TPersonHours[];
+  calendars: TWorkingHours["calendars"];
+  onChange: (userId: string) => void;
+};
+
+/** Everyone's normal week and the holidays that count for them. */
+export function HoursTable(props: Props) {
+  const { people, calendars, onChange } = props;
+  // hooks
+  const { t } = useTranslation();
+  // derived values
+  const defaultCalendar = calendars.find((calendar) => calendar.is_default);
+
+  return (
+    <PeopleList people={people} searchLabel={t("working_hours.find")}>
+      {(person) => {
+        const calendar = calendars.find(({ id }) => id === person.calendar_id) ?? defaultCalendar;
+        return (
+          <div className="flex flex-col gap-3 p-4 md:flex-row md:items-center">
+            <div className="min-w-0 md:w-48 md:shrink-0">
+              <PersonLabel name={person.name} avatarUrl={person.avatar_url} />
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <HoursSummary hours={person} isMuted={!person.is_own} />
+              <span className="text-caption-md-regular break-words text-tertiary">
+                {[!person.is_own && t("working_hours.same"), calendars.length > 1 && calendar?.name]
+                  .filter(Boolean)
+                  .join(", ")}
+              </span>
+              <ComingHours changes={person.changes} />
+            </div>
+            <span className="shrink-0">
+              <Button
+                variant="secondary"
+                size="lg"
+                stretch="auto"
+                label={t("working_hours.change")}
+                aria-label={t("working_hours.change_person", { name: person.name })}
+                onClick={() => onChange(person.user_id)}
+              />
+            </span>
+          </div>
+        );
+      }}
+    </PeopleList>
+  );
+}
