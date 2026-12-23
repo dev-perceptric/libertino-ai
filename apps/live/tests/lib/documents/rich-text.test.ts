@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-await-in-loop -- one drawing after the other, as in the app */
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { Document, Page, pdf } from "@react-pdf/renderer";

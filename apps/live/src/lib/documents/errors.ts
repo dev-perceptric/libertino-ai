@@ -6,6 +6,7 @@
 
 export type TDocumentErrorCode =
   | "invalid_document"
+  | "invalid_logo"
   | "unknown_template"
   | "unsupported_characters"
   | "too_long"

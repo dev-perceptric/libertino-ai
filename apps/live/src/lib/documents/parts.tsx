@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable react/no-array-index-key -- a document is drawn once, nothing moves */
 import { Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { ReactNode } from "react";
 import { fontStack } from "./fonts";
@@ -19,8 +20,13 @@ const WHITE = "#ffffff";
 // A row that's kept in one piece has to fit on a page
 const LONGEST_KEPT_TEXT = 1000;
 
+const FOOTER_LINE = 11;
+const MOST_FOOTER_LINES = 12;
+
 const styles = StyleSheet.create({
-  page: { paddingTop: 48, paddingBottom: 88, paddingHorizontal: 48, fontSize: 10, lineHeight: 1.45, color: INK },
+  page: { paddingTop: 48, paddingHorizontal: 48, fontSize: 10, color: INK },
+  // A line height counts from the font size beside it, never from an inherited one
+  content: { fontSize: 10, lineHeight: 1.45 },
   header: { flexDirection: "row", marginBottom: 28 },
   logo: { maxWidth: 180, maxHeight: 60, objectFit: "contain", objectPosition: "left" },
   name: { fontSize: 14, fontWeight: 700 },
@@ -36,13 +42,22 @@ const styles = StyleSheet.create({
     borderTopColor: LINE,
     paddingTop: 8,
     fontSize: 8,
-    lineHeight: 1.35,
     color: MUTED,
   },
-  footerText: { flex: 1, paddingRight: 24, maxLines: 4, textOverflow: "ellipsis" },
+  footerText: {
+    flex: 1,
+    fontSize: 8,
+    lineHeight: 1.35,
+    paddingRight: 24,
+    maxLines: MOST_FOOTER_LINES,
+    textOverflow: "ellipsis",
+  },
+  // Never under a line height: react-pdf multiplies it twice for a text it draws per page, and drops the text
+  pageNumber: { width: 110, textAlign: "right" },
   title: { fontSize: 22, lineHeight: 1.25, fontWeight: 700, marginBottom: 4 },
   subtitle: { color: MUTED },
   heading: { paddingBottom: 18, marginBottom: 18, borderBottomWidth: 2 },
+  table: { marginTop: 12 },
   row: { flexDirection: "row" },
   head: { fontWeight: 700, fontSize: 9 },
   bodyRow: { borderBottomWidth: 0.75, borderBottomColor: LINE },
@@ -72,16 +87,26 @@ export const readableOn = (color: string): string => (contrast(color, WHITE) >= 
 
 export type TDocumentPageProps = { style: TDocumentStyle; language: TDocumentLanguage; children: ReactNode };
 
+/** Room at the bottom of each page, about 90 letters fit on a line of the footer. */
+const footerSpace = (footer: string): number => {
+  const lines = footer.split("\n").reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / 90)), 0);
+  return 56 + Math.min(lines, MOST_FOOTER_LINES) * FOOTER_LINE;
+};
+
 /** Pages with the logo or name on the first one, and the footer and page number on each. */
 export const DocumentPage = ({ style, language, children }: TDocumentPageProps) => (
-  <Page size={style.page_size} style={[styles.page, { fontFamily: fontStack(style.font, language) }]}>
+  <Page
+    size={style.page_size}
+    style={[styles.page, { fontFamily: fontStack(style.font, language), paddingBottom: footerSpace(style.footer) }]}
+  >
     <View style={styles.header}>
       {style.logo ? <Image src={style.logo} style={styles.logo} /> : <Text style={styles.name}>{style.name}</Text>}
     </View>
-    {children}
+    <View style={styles.content}>{children}</View>
     <View style={styles.footer} fixed>
       <Text style={styles.footerText}>{style.footer}</Text>
       <Text
+        style={styles.pageNumber}
         render={({ pageNumber, totalPages }) =>
           COMMON_TEXTS[language].page.replace("{page}", String(pageNumber)).replace("{total}", String(totalPages ?? ""))
         }
@@ -123,27 +148,24 @@ type TLineTableProps = Pick<TDocumentPageProps, "style"> & {
 
 /** A table that repeats its head on each page and keeps a row in one piece. */
 export const LineTable = ({ style, columns, rows }: TLineTableProps) => (
-  <View>
+  <View style={styles.table}>
     <View
       style={[styles.row, styles.head, { backgroundColor: style.accent_color, color: readableOn(style.accent_color) }]}
       fixed
     >
       {columns.map((column, index) => (
-        // oxlint-disable-next-line react/no-array-index-key -- columns never move, and two can share a label
         <Text key={index} style={cellStyle(column)}>
           {column.label}
         </Text>
       ))}
     </View>
     {rows.map((row, rowIndex) => (
-      // oxlint-disable-next-line react/no-array-index-key -- a document is drawn once
       <View
         key={rowIndex}
         style={[styles.row, styles.bodyRow]}
         wrap={row.some((text) => text.length > LONGEST_KEPT_TEXT)}
       >
         {columns.map((column, index) => (
-          // oxlint-disable-next-line react/no-array-index-key
           <Text key={index} style={cellStyle(column)}>
             {row[index]}
           </Text>
@@ -161,7 +183,6 @@ type TTotalsProps = Pick<TDocumentPageProps, "style"> & {
 export const Totals = ({ style, rows }: TTotalsProps) => (
   <View style={styles.totals} wrap={false}>
     {rows.map(({ label, amount, strong }, index) => (
-      // oxlint-disable-next-line react/no-array-index-key -- a document is drawn once
       <View
         key={index}
         style={strong ? [styles.total, styles.strong, { borderTopColor: style.accent_color }] : styles.total}

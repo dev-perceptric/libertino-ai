@@ -34,7 +34,8 @@ const TOTAL = "4850.50";
 
 const Body = ({ data, style, language, format }: TBodyProps<TSampleData>) => {
   const text = SAMPLE_TEXTS[language];
-  const lines = data.lines ?? AMOUNTS.map((amounts, index) => ({ description: text.lines[index], ...amounts }));
+  const lines =
+    data.lines ?? AMOUNTS.map(({ quantity, amount }, index) => ({ description: text.lines[index], quantity, amount }));
   return (
     <DocumentPage style={style} language={language}>
       <DocumentHeading style={style} title={text.title}>

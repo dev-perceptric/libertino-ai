@@ -97,3 +97,15 @@ let loading: Promise<ReadonlySet<number>> | undefined;
 
 /** Registers the fonts once. Resolves to every character they can show. */
 export const loadFonts = (): Promise<ReadonlySet<number>> => (loading ??= load());
+
+/**
+ * Call before each document. Fonts remember the characters behind their shapes, and saving a document leaves
+ * some without one: the next text with a curly apostrophe would look right, but copy and search as "n0a".
+ */
+export const forgetShapes = (): void => {
+  for (const fontFamily of Object.keys(FAMILIES))
+    for (const style of STYLES) {
+      const font = Font.getFont({ fontFamily, ...style })?.data as unknown as { _glyphs?: object } | null;
+      if (font?._glyphs) font._glyphs = {};
+    }
+};

@@ -5,6 +5,7 @@
  */
 
 import { Link, Text, View } from "@react-pdf/renderer";
+import type { Style } from "@react-pdf/types";
 import type { ReactNode } from "react";
 import { Html } from "react-pdf-html";
 import sanitizeHtml from "sanitize-html";
@@ -12,16 +13,16 @@ import { z } from "zod";
 
 const LINE = "#d4d4d8";
 
+const ALLOWED_TAGS =
+  "p div br h1 h2 h3 h4 h5 h6 blockquote pre code span strong b em i u s a ul ol li table thead tbody tr th td";
+
 /**
  * Only what a document can show. Pictures, frames and styles go, because drawing them would open their address
  * from our server. Entities become the characters they stand for.
  */
 export const cleanHtml = (html: string): string =>
   sanitizeHtml(html, {
-    allowedTags: [
-      ...["p", "div", "br", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "pre", "code", "span"],
-      ...["strong", "b", "em", "i", "u", "s", "a", "ul", "ol", "li", "table", "thead", "tbody", "tr", "th", "td"],
-    ],
+    allowedTags: ALLOWED_TAGS.split(" "),
     allowedAttributes: { a: ["href"], ol: ["start"], th: ["colspan"], td: ["colspan"] },
     allowedSchemes: ["http", "https", "mailto"],
     allowProtocolRelative: false,
@@ -41,7 +42,7 @@ export const htmlSchema = z.string().transform(cleanHtml);
 type TElementProps = {
   children?: ReactNode;
   element: { attributes: Record<string, string>; indexOfType: number };
-  style: object[];
+  style: Style[];
 };
 
 const Cell = ({ children, element, style }: TElementProps) => {

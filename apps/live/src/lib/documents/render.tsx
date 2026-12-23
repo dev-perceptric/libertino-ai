@@ -9,7 +9,7 @@ import { z } from "zod";
 import { TEMPLATES } from ".";
 import { prepare } from "./characters";
 import { DocumentError } from "./errors";
-import { loadFonts } from "./fonts";
+import { forgetShapes, loadFonts } from "./fonts";
 import { documentLanguage, formatFor, LANGUAGES } from "./format";
 import { documentStyleSchema } from "./types";
 
@@ -40,6 +40,7 @@ export const renderDocument = async (request: unknown): Promise<Buffer> => {
   const { logo, ...look } = style;
   const ready = prepare({ data: parse(template.schema, data), look }, letters);
 
+  forgetShapes();
   const file = await pdf(
     <Document
       title={template.title(ready.data, language)}

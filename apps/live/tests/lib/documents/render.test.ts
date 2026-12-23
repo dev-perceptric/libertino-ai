@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-await-in-loop -- one drawing after the other, as in the app */
 import { createHash } from "node:crypto";
 import { PDFParse } from "pdf-parse";
 import sharp from "sharp";
@@ -42,6 +43,8 @@ const read = async (pdf: Buffer) => {
 
 // Lines end anywhere in Chinese and Japanese, and the reader puts spaces in between
 const plain = (text: string) => text.normalize("NFKC").replace(/\s+/g, "");
+
+const rows = (page: string) => page.match(/Round \d+/g)?.length ?? 0;
 
 const lines = (count: number) =>
   Array.from({ length: count }, (_, index) => ({
@@ -124,9 +127,25 @@ describe("the sample document", () => {
     expect(pages[0].split("Northside Studio").length).toBe(3);
   });
 
+  it("keeps lines close together, also after a page break", async () => {
+    const pages = await read(await draw({ data: { ...DATA, lines: lines(52), total: "1" } }));
+    // 26 points for a row of one line, 41 for two
+    expect(pages.map(rows)).toEqual([12, 16, 16, 8]);
+  });
+
   it("keeps the lines of the footer", async () => {
     const [page] = await read(await draw({ style: { footer: "Line one\nLine two" } }));
     expect(page).toMatch(/Line one\s*\n\s*Line two/);
+  });
+
+  it("makes room for a long footer", async () => {
+    const footer = Array.from({ length: 11 }, (_, index) => `Footer line ${index + 1}`).join("\n");
+    const count = 40;
+    const pages = await read(await draw({ style: { footer }, data: { ...DATA, lines: lines(count), total: "1" } }));
+    for (const page of pages) for (const line of footer.split("\n")) expect(page).toContain(line);
+    const short = await read(await draw({ data: { ...DATA, lines: lines(count), total: "1" } }));
+    expect(rows(pages[1])).toBeLessThan(rows(short[1]));
+    expect(pages.reduce((sum, page) => sum + rows(page), 0)).toBe(count);
   });
 
   it("shows the logo in place of the name", async () => {
@@ -147,12 +166,25 @@ describe("the sample document", () => {
     expect((await draw()).toString("latin1")).not.toContain("SourceSerif4");
   });
 
-  it("gives the same bytes for the same input", async () => {
+  it("can be copied and searched, whatever was drawn before", async () => {
+    // The comma is made of the curly apostrophe, which lost its character for every later document
+    const french = async () => (await read(await draw({ language: "fr" })))[0];
+    await draw({
+      data: { ...DATA, total: "1000", lines: [{ description: "a, b; c", quantity: "1", amount: "1000" }] },
+    });
+    expect(await french()).toContain("Rien n’a été envoyé.");
+    expect(await french()).toContain("Rien n’a été envoyé.");
+  });
+
+  it("gives the same bytes for the same input, whatever was drawn before", async () => {
     const fingerprint = async () =>
       createHash("sha256")
         .update(await draw({ language: "ja" }))
         .digest("hex");
-    expect(await fingerprint()).toBe(await fingerprint());
+    const first = await fingerprint();
+    await draw({ language: "fr", style: { font: "source_serif" } });
+    await draw({ language: "zh-TW" });
+    expect(await fingerprint()).toBe(first);
   });
 
   it("writes readable text on any color", () => {
