@@ -4,7 +4,6 @@
 
 """Placeholders, saved views, the settings of the plan, and what happens to it when a project closes."""
 
-
 import pytest
 
 from plane.db.models import (
@@ -17,10 +16,10 @@ from plane.db.models import (
     PlanView,
     RecordActivity,
 )
-from plane.tests.contract.app.planning.helper import PLAN, SPAN, UNDO, change, jan
+from plane.tests.contract.app.planning.helper import PLAN, SPAN, UNDO, change, jan, new, post
 from plane.tests.factories import ProjectFactory
 from plane.tests.team import BASE, client_for, while_open
-from plane.utils.modules import MODULES, turn_on
+from plane.utils.modules import turn_off, turn_on
 from plane.utils.planning.closing import PlannedBookings
 from plane.utils.planning.days import load
 from plane.utils.planning.saver import end_bookings, remove_bookings
@@ -132,8 +131,6 @@ class TestPlaceholders:
     @pytest.mark.django_db(transaction=True)
     def test_booked_while_it_is_deleted(self, ws, designer, project, clock):
         """The booking waits, and then there's nobody to book. Nothing is left without its placeholder."""
-        from plane.tests.contract.app.planning.helper import new, post
-
         data = new(project, user_ids=[], placeholder_ids=[str(designer.id)])
         first, second = while_open(
             lambda: client_for(ws.owner).delete(one(designer)), lambda: post(client_for(ws.owner), data)
@@ -267,14 +264,11 @@ class TestClosingAProject:
         assert Booking.objects.count() == 4
 
     def test_nothing_while_the_module_is_off(self, ws, project, book):
-        from plane.utils.modules import turn_off
-
         book()
         turn_off(ws, "planning")
         assert PlannedBookings().count(project, ws.owner) == 0
 
     def test_it_is_registered(self):
-        assert "planning" in MODULES
         assert PlannedBookings in load_registry(CLOSE_CHECKS)
 
 

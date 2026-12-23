@@ -2,7 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""The one place that saves bookings: the rows, and the history of each. It doesn't check who may do what."""
+"""The one place that saves bookings: the rows, the history of each, and what people hear about.
+
+It doesn't check who may do what.
+"""
 
 # Python imports
 from copy import copy
@@ -14,6 +17,7 @@ from django.utils import timezone
 from plane.db.models import Booking, Issue, Placeholder, Project, User
 from plane.utils.activity import Change, record_activity
 from plane.utils.api import person_ref
+from plane.utils.planning.messages import note_changes
 from plane.utils.planning.undo import SNAPSHOT_FIELDS
 
 NOT_CONTENT = {"id", "stamp", "series"}
@@ -135,6 +139,7 @@ class Writer:
         source = "bulk" if len(touched) > 1 and self.source == "app" else self.source
         for row in touched:
             self._record(row, source)
+        note_changes([(self.before(row), row) for row in touched], self.actor)
         return touched
 
     def _is_changed(self, row, keep_stamps):

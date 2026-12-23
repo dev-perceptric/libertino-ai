@@ -5,6 +5,7 @@
 from django.urls import path
 
 from plane.app.views.planning.bookings import BookingChangeEndpoint, BookingEndpoint, BookingsEndpoint
+from plane.app.views.planning.my_plan import MyPlanEndpoint
 from plane.app.views.planning.placeholders import PlaceholderEndpoint, PlaceholdersEndpoint
 from plane.app.views.planning.plan import PlanEndpoint, PlanUndoEndpoint
 from plane.app.views.planning.views import PlanSettingsEndpoint, PlanViewEndpoint, PlanViewsEndpoint
@@ -24,4 +25,5 @@ urlpatterns = [
     path(f"{BOOKINGS}<uuid:pk>/", BookingEndpoint.as_view(), name="booking"),
     path(PLACEHOLDERS, PlaceholdersEndpoint.as_view(), name="placeholders"),
     path(f"{PLACEHOLDERS}<uuid:pk>/", PlaceholderEndpoint.as_view(), name="placeholder"),
+    path("workspaces/<str:slug>/my-plan/", MyPlanEndpoint.as_view(), name="my-plan"),
 ]
