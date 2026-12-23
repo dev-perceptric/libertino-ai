@@ -124,6 +124,8 @@ class FileAsset(BaseModel):
         Assets bound to nothing project-owned (workspace logos, user avatars and covers,
         workspace-level pages) are workspace-level, so this returns True for them.
         """
+        if (self.entity_type or "").startswith("PRIVATE_"):
+            return False
         if self.draft_issue_id or self.entity_type in (
             self.EntityTypeContext.DRAFT_ISSUE_ATTACHMENT,
             self.EntityTypeContext.DRAFT_ISSUE_DESCRIPTION,

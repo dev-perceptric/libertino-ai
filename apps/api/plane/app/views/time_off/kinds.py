@@ -20,6 +20,7 @@ from plane.db.models import TimeOff, TimeOffKind, TimeOffSettings, TimeOffType, 
 from plane.utils.activity import Change, record_activity
 from plane.utils.api import body, first_error, refuse
 from plane.utils.approvals import today_of
+from plane.utils.time_off.away import kind_data
 from plane.utils.time_off.count import on_or_after
 from plane.utils.time_off.kinds import (
     COLORS,
@@ -33,19 +34,6 @@ from plane.utils.time_off.kinds import (
 from plane.utils.time_tracking import is_workspace_admin
 
 NO_DAY = "Pick a day that every year has."
-
-
-def kind_data(kind: TimeOffKind) -> dict:
-    """What everyone may know about a kind they can ask for."""
-    return {
-        "id": str(kind.id),
-        "preset": kind.preset,
-        "name": kind.name,
-        "color": kind.color,
-        "icon": kind.icon,
-        "type": kind.type,
-        "unit": kind.unit,
-    }
 
 
 def kind_settings(kind: TimeOffKind, year, used: bool) -> dict:

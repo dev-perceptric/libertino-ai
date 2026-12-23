@@ -235,10 +235,11 @@ class TimeOff(BaseModel):
         """That someone is away, and never why. An open sick day would give itself away by having no end."""
         from plane.utils.approvals import today_of
         from plane.utils.client_portal import person_name
+        from plane.utils.time_off.away import counted_until
 
         return {
             "person": {"id": str(self.person_id), "name": person_name(self.person)},
             "first_day": self.first_day,
-            "last_day": self.last_day or max(self.first_day, today_of(self.person)),
+            "last_day": counted_until(self, today_of(self.person)),
             "away": self.kind.type == TimeOffType.AWAY,
         }

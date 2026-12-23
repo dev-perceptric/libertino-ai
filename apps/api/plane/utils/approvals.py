@@ -80,6 +80,10 @@ class ApprovalKind:
         """
         raise NotImplementedError
 
+    def heading(self, record, reader) -> dict:
+        """``title_key``, ``params`` and ``url`` of the card, for messages. Override it if the facts cost queries."""
+        return self.card(record, reader)
+
     def on_decided(self, record, state, by, note) -> None:
         """Set the record's own state. Runs in the same transaction. ``state`` can also be ``withdrawn``."""
         raise NotImplementedError
@@ -89,13 +93,13 @@ def kinds() -> dict[str, ApprovalKind]:
     return {kind.key: kind() for kind in registry.load(registry.APPROVAL_KINDS)}
 
 
-def today_of(user):
-    """The date where this person is."""
+def today_of(user, moment=None):
+    """The date where this person is, now or at another moment."""
     try:
         zone = zoneinfo.ZoneInfo(user.user_timezone)
     except (zoneinfo.ZoneInfoNotFoundError, ValueError):
         zone = zoneinfo.ZoneInfo("UTC")
-    return timezone.now().astimezone(zone).date()
+    return (moment or timezone.now()).astimezone(zone).date()
 
 
 class Approvers:
@@ -277,7 +281,7 @@ def ask(kind: str, record, *, person, workspace) -> Approval | None:
 
 def _tell(receivers, rules, record, approval, text, *, actor, subject, body, button, url=None):
     # The card as the first receiver sees it. Its title holds nothing private
-    card = rules.card(record, receivers[0]) if receivers else {}
+    card = rules.heading(record, receivers[0]) if receivers else {}
     if not card:
         return
     notify(
@@ -383,3 +387,18 @@ def withdraw(kind: str, record_id, *, by) -> None:
     _refuse_if_decided(approval)
     _save_decision(approval, ApprovalState.WITHDRAWN, by, "")
     rules.on_decided(record, ApprovalState.WITHDRAWN.value, by, "")
+
+
+@transaction.atomic
+def close_waiting(kind: str, record_id, *, by) -> None:
+    """Withdraw what waits because the record itself changes, so nobody says yes to what they haven't seen.
+
+    Ask again afterwards, in the same transaction. The record isn't told. Raises ``AlreadyDecided`` if someone was
+    first.
+    """
+    rows = Approval.objects.select_for_update(of=("self",)).filter(kind=kind, record_id=record_id)
+    approval = rows.order_by("-created_at").first()
+    if approval is None:
+        raise Approval.DoesNotExist
+    _refuse_if_decided(approval)
+    _save_decision(approval, ApprovalState.WITHDRAWN, by, "")

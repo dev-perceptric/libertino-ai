@@ -4,7 +4,8 @@
 
 """Fixtures of time off. It's Wednesday, December 23, 2026, noon in London, unless a test says otherwise."""
 
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
+from itertools import count
 
 import pytest
 
@@ -29,8 +30,9 @@ def clock(monkeypatch):
     """Set the time in London: ``clock(2027, 1, 1, 9)``."""
 
     def set_to(*moment):
-        now = datetime(*moment, tzinfo=timezone.utc)
-        monkeypatch.setattr("django.utils.timezone.now", lambda: now)
+        now, ticks = datetime(*moment, tzinfo=timezone.utc), count()
+        # It moves a little each time, so what comes later is also saved as later
+        monkeypatch.setattr("django.utils.timezone.now", lambda: now + timedelta(microseconds=next(ticks)))
 
     set_to(2026, 12, 23, 12)
     return set_to
@@ -40,7 +42,11 @@ def clock(monkeypatch):
 def off(ws, clock):
     """Time off is on in this workspace, and has its four kinds."""
     turn_on(ws, "time_off")
-    return set_up(ws)
+    settings = set_up(ws)
+    # Whoever a test adds was here before, so they get the full number of days
+    settings.created_at += timedelta(minutes=1)
+    settings.save()
+    return settings
 
 
 @pytest.fixture
