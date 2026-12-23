@@ -15,7 +15,7 @@ const timeTrackingService = new TimeTrackingService();
 const PAGE = 1000;
 
 /** Spreadsheet apps run text that starts like a formula, and anyone on the team can write a note. */
-const plainText = (value: string) => (/^[=+\-@\t\r]/.test(value) ? `'${value}` : value);
+export const plainText = (value: string) => (/^[=+\-@\t\r]/.test(value) ? `'${value}` : value);
 
 type TColumn = { label: string; value: (entry: TTimeEntry) => string | number };
 

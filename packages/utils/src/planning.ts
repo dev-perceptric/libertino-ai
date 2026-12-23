@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { sortBy, sum, times, zipWith } from "lodash-es";
+import { sortBy, sum, times, unzipWith } from "lodash-es";
 // plane imports
 import type { TBooking, TBookingDays, TPlan, TPlanAnswer } from "@plane/types";
 
@@ -68,8 +68,8 @@ export const sumLoads = (loads: readonly TDayLoad[]): TDayLoad => ({
 });
 
 /** The same days of several people as one row. */
-export const addLoads = (rows: readonly TDayLoad[][]): TDayLoad[] =>
-  rows.length ? zipWith(...rows, (...day: TDayLoad[]) => sumLoads(day)) : [];
+export const addLoads = (rows: readonly (readonly TDayLoad[])[]): TDayLoad[] =>
+  unzipWith([...rows], (...day: TDayLoad[]) => sumLoads(day));
 
 export type TFill = "off" | "free" | "part" | "full" | "over";
 
