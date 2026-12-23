@@ -9,14 +9,19 @@ import { observer } from "mobx-react";
 import Link from "next/link";
 import { useSWRConfig } from "swr";
 // plane imports
+import { CalendarOutline } from "@makeplane/propel/icons";
+import { DateSelect } from "@plane/blocks/property-select";
 import type { TWizardStep } from "@plane/blocks/wizard";
 import { useWizardRun, Wizard, WizardChoices, WizardInput } from "@plane/blocks/wizard";
 import { EUserPermissions } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import type { TBudgetDetail, TBudgetLinePayload } from "@plane/types";
+import type { TBudgetDetail, TBudgetLinePayload, TEvery, TNewBudgetPayload } from "@plane/types";
+// components
+import { parseDay, today, toPayloadDate, useDuration } from "@/components/time-tracking/helper";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useWorkspace } from "@/hooks/store/use-workspace";
+import { useUserProfile } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useBudgetReader, useBudgets } from "@/hooks/use-budgets";
 import { useClients } from "@/hooks/use-clients";
@@ -24,25 +29,41 @@ import { useMoneyAccess } from "@/hooks/use-money-access";
 // services
 import { BudgetService } from "@/services/budget.service";
 // local imports
-import { useNumbers } from "./helper";
+import { useDay, useNumbers } from "./helper";
+import { FeeNote, FirstMonthStep, useFirstMonth } from "./retainer/first-month-step";
+import { getPeriodOf } from "./retainer/period-name";
 
 const budgetService = new BudgetService();
 
 const NO_PROJECT = "none";
 
-type TStart = "fixed" | "open";
+const EVERY: TEvery[] = ["month", "week", "quarter", "year"];
 
-type Props = { workspaceSlug: string; isOpen: boolean; onClose: () => void };
+type TStart = "fixed" | "retainer" | "open";
+const STARTS = { agreed: "retainer", worked: "open" } as const satisfies Record<string, TStart>;
+
+type Props = {
+  workspaceSlug: string;
+  isOpen: boolean;
+  onClose: () => void;
+  /** The client someone starts from. Their monthly hours become this budget. */
+  initial?: { client_id: string; hours: number };
+  onCreated?: () => void;
+};
 
 const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onRestart: () => void }) {
-  const { workspaceSlug, isOpen, onClose, onRestart } = props;
+  const { workspaceSlug, isOpen, onClose, onRestart, initial, onCreated } = props;
   // states
-  const [clientId, setClientId] = useState<string | undefined>();
+  const [clientId, setClientId] = useState(initial?.client_id);
   const [projectId, setProjectId] = useState<string | undefined>();
-  const [start, setStart] = useState<TStart | undefined>();
+  const [start, setStart] = useState<TStart>(initial ? "retainer" : "fixed");
+  const [every, setEvery] = useState<TEvery>("month");
   const [price, setPrice] = useState("");
   const [hours, setHours] = useState("");
+  const [ownHours, setOwnHours] = useState<string | undefined>();
   const [rate, setRate] = useState<string | undefined>();
+  const [startsOn, setStartsOn] = useState<string | null>(() => getPeriodOf(today(), "month").starts_on);
+  const [isByDay, setIsByDay] = useState(false);
   const [ownName, setOwnName] = useState<string | undefined>();
   const [budget, setBudget] = useState<TBudgetDetail | undefined>();
   // router
@@ -56,8 +77,11 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
   const { data: list } = useBudgets(workspaceSlug);
   const reader = useBudgetReader();
   const { mutate } = useSWRConfig();
+  const { data: userProfile } = useUserProfile();
   const { read, edit } = useNumbers();
   const { t } = useTranslation();
+  const formatDay = useDay();
+  const formatDuration = useDuration();
   // derived values
   const client = clients?.find(({ id }) => id === clientId);
   const active = clients?.filter(({ archived_at }) => !archived_at);
@@ -77,112 +101,236 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
   let freeName = baseName;
   for (let count = 2; taken.has(freeName.toLowerCase()); count++) freeName = `${baseName} ${count}`;
   const name = (ownName ?? freeName).trim();
+  // How many hours each month. The offer on the client page fills them in
+  const monthlyHours = ownHours ?? (initial ? edit(String(initial.hours)) : "");
+  const amounts = useFirstMonth(workspaceSlug, {
+    every,
+    starts_on: startsOn ?? today(),
+    quantity: start === "retainer" ? read(monthlyHours) : undefined,
+    price: read(hourlyRate),
+    currency,
+  });
+  const isPartial = Boolean(startsOn && startsOn !== getPeriodOf(startsOn, every).starts_on);
 
-  const steps: TWizardStep[] = [
+  const rateStep: TWizardStep = {
+    id: "rate",
+    title: t("budgets.wizard.rate_question"),
+    description: t("budgets.wizard.rate_description", { currency }),
+    shortcut: "enter",
+    validate: () => (Number(read(hourlyRate)) > 0 ? undefined : t("budgets.wizard.rate_required")),
+    content: <WizardInput name="rate" inputMode="decimal" placeholder="90" value={hourlyRate} onChange={setRate} />,
+  };
+
+  const retainerSteps: TWizardStep[] = [
     {
-      id: "client_id",
-      title: t("budgets.wizard.client_question"),
-      description: choices && (choices.length ? t("budgets.wizard.client_description") : noClients),
+      id: "every",
+      title: t("retainers.wizard.every_question"),
+      description: t("retainers.wizard.every_description"),
       shortcut: "mod-enter",
-      validate: () => (client ? undefined : choices?.length ? t("budgets.wizard.pick_client") : noClients),
-      isBusy: !clients,
-      content: choices?.length ? (
+      content: (
         <WizardChoices
-          options={choices.map((row) => ({ value: row.id, label: row.name }))}
-          value={clientId}
-          onChange={(id) => {
-            setClientId(id);
-            setProjectId(undefined);
-            setRate(undefined);
+          options={EVERY.map((value) => ({ value, label: t(`retainers.every.${value}`) }))}
+          value={every}
+          onChange={(value) => {
+            setEvery(value as TEvery);
+            setStartsOn(getPeriodOf(today(), value as TEvery).starts_on);
           }}
         />
-      ) : active?.length ? null : (
-        <Link
-          href={`/${workspaceSlug}/clients/`}
-          className="text-body-md-medium text-accent-primary hover:underline"
-          onClick={onClose}
-        >
-          {t("budgets.wizard.go_to_clients")}
-        </Link>
       ),
     },
     {
-      id: "project_id",
-      title: t("budgets.wizard.project_question"),
-      description: t("budgets.wizard.project_description"),
-      shortcut: "mod-enter",
+      id: "quantity",
+      title: t("retainers.wizard.hours_question", { every }),
+      description: t("retainers.wizard.hours_description", { every }),
+      shortcut: "enter",
+      validate: () => (Number(read(monthlyHours)) > 0 ? undefined : t("budgets.wizard.hours_required")),
       content: (
-        <WizardChoices
-          options={[
-            ...projects.map((row) => ({ value: row.id, label: row.name })),
-            {
-              value: NO_PROJECT,
-              label: t("budgets.wizard.no_project"),
-              description: t("budgets.wizard.no_project_description"),
-            },
-          ]}
-          value={pickedId}
-          onChange={setProjectId}
-        />
+        <WizardInput name="quantity" inputMode="decimal" placeholder="40" value={monthlyHours} onChange={setOwnHours} />
       ),
     },
     {
-      id: "start",
-      title: t("budgets.wizard.start_question"),
-      description: t("budgets.wizard.start_description"),
+      ...rateStep,
+      description: (
+        <>
+          {rateStep.description}{" "}
+          <FeeNote amounts={amounts} every={every} currency={currency} hasNumbers={Number(read(hourlyRate)) > 0} />
+        </>
+      ),
+    },
+    {
+      id: "starts_on",
+      title: t("retainers.wizard.starts_question"),
+      description: t("retainers.wizard.starts_description", { every }),
       shortcut: "mod-enter",
+      validate: () => (startsOn ? undefined : t("retainers.wizard.starts_required")),
       content: (
-        <WizardChoices
-          options={(["fixed", "open"] as const).map((value) => ({
-            value,
-            label: t(`budgets.wizard.${value}`),
-            description: t(`budgets.wizard.${value}_description`),
-          }))}
-          value={start ?? "fixed"}
-          onChange={(value) => setStart(value as TStart)}
+        <DateSelect
+          variant="select-md"
+          className="w-full max-w-60"
+          value={startsOn ? parseDay(startsOn) : null}
+          onChange={(date) => setStartsOn(date ? toPayloadDate(date) : null)}
+          weekStartsOn={userProfile?.start_of_the_week}
+          placeholder={t("budgets.edit.no_day")}
+          icon={<CalendarOutline />}
         />
       ),
     },
-    ...(start === "open"
+    ...(isPartial && startsOn
       ? [
           {
-            id: "rate",
-            title: t("budgets.wizard.rate_question"),
-            description: t("budgets.wizard.rate_description", { currency }),
-            shortcut: "enter" as const,
-            validate: () => (Number(read(hourlyRate)) > 0 ? undefined : t("budgets.wizard.rate_required")),
-            content: (
-              <WizardInput name="rate" inputMode="decimal" placeholder="90" value={hourlyRate} onChange={setRate} />
-            ),
+            id: "is_first_by_day",
+            title: t("retainers.wizard.first_question", { every }),
+            description:
+              amounts.data &&
+              t("retainers.wizard.first_description", {
+                days: amounts.data.days,
+                of_days: amounts.data.of_days,
+                date: formatDay(startsOn),
+              }),
+            shortcut: "mod-enter" as const,
+            isBusy: amounts.isLoading,
+            content: <FirstMonthStep amounts={amounts} currency={currency} isByDay={isByDay} onChange={setIsByDay} />,
           },
         ]
-      : [
+      : []),
+  ];
+
+  const clientStep: TWizardStep = {
+    id: "client_id",
+    title: t("budgets.wizard.client_question"),
+    description: choices && (choices.length ? t("budgets.wizard.client_description") : noClients),
+    shortcut: "mod-enter",
+    validate: () => (client ? undefined : choices?.length ? t("budgets.wizard.pick_client") : noClients),
+    isBusy: !clients,
+    content: choices?.length ? (
+      <WizardChoices
+        options={choices.map((row) => ({ value: row.id, label: row.name }))}
+        value={clientId}
+        onChange={(id) => {
+          setClientId(id);
+          setProjectId(undefined);
+          setRate(undefined);
+        }}
+      />
+    ) : active?.length ? null : (
+      <Link
+        href={`/${workspaceSlug}/clients/`}
+        className="text-body-md-medium text-accent-primary hover:underline"
+        onClick={onClose}
+      >
+        {t("budgets.wizard.go_to_clients")}
+      </Link>
+    ),
+  };
+
+  const projectStep: TWizardStep = {
+    id: "project_id",
+    title: t("budgets.wizard.project_question"),
+    description: t("budgets.wizard.project_description"),
+    shortcut: "mod-enter",
+    content: (
+      <WizardChoices
+        options={[
+          ...projects.map((row) => ({ value: row.id, label: row.name })),
           {
-            id: "price",
-            title: t("budgets.wizard.price_question"),
-            description: t("budgets.wizard.price_description", { currency }),
-            shortcut: "enter" as const,
-            validate: () => (Number(read(price)) > 0 ? undefined : t("budgets.wizard.price_required")),
-            content: (
-              <WizardInput name="price" inputMode="decimal" placeholder="5000" value={price} onChange={setPrice} />
-            ),
+            value: NO_PROJECT,
+            label: t("budgets.wizard.no_project"),
+            description: t("budgets.wizard.no_project_description"),
           },
-          {
-            id: "hours",
-            title: t("budgets.wizard.hours_question"),
-            description: t("budgets.wizard.hours_description"),
-            shortcut: "enter" as const,
-            canSkip: !hours.trim(),
-            validate: () => (!hours.trim() || Number(read(hours)) > 0 ? undefined : t("budgets.wizard.hours_required")),
-            content: (
-              <WizardInput name="hours" inputMode="decimal" placeholder="40" value={hours} onChange={setHours} />
-            ),
-          },
-        ]),
+        ]}
+        value={pickedId}
+        onChange={setProjectId}
+      />
+    ),
+  };
+
+  const startStep: TWizardStep = initial
+    ? {
+        id: "start",
+        title: t("retainers.wizard.pays_question", { client: client?.name ?? "" }),
+        shortcut: "mod-enter",
+        content: (
+          <WizardChoices
+            options={(["agreed", "worked"] as const).map((value) => ({
+              value: STARTS[value],
+              label: t(`retainers.wizard.pays_${value}`),
+              description: t(`retainers.wizard.pays_${value}_description`),
+            }))}
+            value={start}
+            onChange={(value) => setStart(value as TStart)}
+          />
+        ),
+      }
+    : {
+        id: "start",
+        title: t("budgets.wizard.start_question"),
+        description: t("budgets.wizard.start_description"),
+        shortcut: "mod-enter",
+        content: (
+          <WizardChoices
+            options={[
+              {
+                value: "fixed",
+                label: t("budgets.wizard.fixed"),
+                description: t("budgets.wizard.fixed_description"),
+              },
+              {
+                value: "retainer",
+                label: t("retainers.wizard.retainer"),
+                description: t("retainers.wizard.retainer_description"),
+              },
+              {
+                value: "open",
+                label: t("budgets.wizard.open"),
+                description: t("budgets.wizard.open_description"),
+              },
+            ]}
+            value={start}
+            onChange={(value) => setStart(value as TStart)}
+          />
+        ),
+      };
+
+  const fixedSteps: TWizardStep[] = [
+    {
+      id: "price",
+      title: t("budgets.wizard.price_question"),
+      description: t("budgets.wizard.price_description", { currency }),
+      shortcut: "enter" as const,
+      validate: () => (Number(read(price)) > 0 ? undefined : t("budgets.wizard.price_required")),
+      content: <WizardInput name="price" inputMode="decimal" placeholder="5000" value={price} onChange={setPrice} />,
+    },
+    {
+      id: "hours",
+      title: t("budgets.wizard.hours_question"),
+      description: t("budgets.wizard.hours_description"),
+      shortcut: "enter" as const,
+      canSkip: !hours.trim(),
+      validate: () => (!hours.trim() || Number(read(hours)) > 0 ? undefined : t("budgets.wizard.hours_required")),
+      content: <WizardInput name="hours" inputMode="decimal" placeholder="40" value={hours} onChange={setHours} />,
+    },
+  ];
+
+  const stepsOf: Record<TStart, TWizardStep[]> = { fixed: fixedSteps, retainer: retainerSteps, open: [rateStep] };
+  const steps: TWizardStep[] = [
+    ...(initial ? [startStep] : [clientStep]),
+    // With one project there's nothing to pick
+    ...(initial && projects.length < 2 ? [] : [projectStep]),
+    ...(initial ? [] : [startStep]),
+    ...stepsOf[start],
     {
       id: "name",
       title: t("budgets.wizard.name_question"),
-      description: t("budgets.wizard.name_description"),
+      description: (
+        <>
+          {t("budgets.wizard.name_description")}
+          {initial && (
+            <span className="mt-1 block">
+              {t("retainers.wizard.replaces", { hours: formatDuration(Math.round(initial.hours * 60)) })}
+            </span>
+          )}
+        </>
+      ),
       shortcut: "enter",
       validate: () => (name ? undefined : t("budgets.edit.name_required")),
       content: <WizardInput name="name" maxLength={120} value={ownName ?? freeName} onChange={setOwnName} />,
@@ -192,27 +340,42 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
   const handleSubmit = async () => {
     if (!client) return { message: t("budgets.wizard.pick_client"), stepId: "client_id" };
     const plannedHours = read(hours);
-    const line: TBudgetLinePayload =
-      start === "open"
-        ? { name, billing: "hours", unit: "hour", quantity: null, price: read(hourlyRate) }
-        : {
-            name,
-            billing: "fixed",
-            unit: "piece",
-            quantity: "1",
-            price: read(price),
-            planned_minutes: plannedHours ? Math.round(Number(plannedHours) * 60) : null,
-          };
+    const byTheHour = { name, billing: "hours", unit: "hour", price: read(hourlyRate) } as const;
+    const lines: Record<TStart, TBudgetLinePayload> = {
+      open: { ...byTheHour, quantity: null },
+      retainer: { ...byTheHour, quantity: read(monthlyHours) },
+      fixed: {
+        name,
+        billing: "fixed",
+        unit: "piece",
+        quantity: "1",
+        price: read(price),
+        planned_minutes: plannedHours ? Math.round(Number(plannedHours) * 60) : null,
+      },
+    };
     try {
-      const data = { name, client_id: client.id, project_id: project?.id ?? null, lines: [line] };
+      const data: TNewBudgetPayload = {
+        name,
+        client_id: client.id,
+        project_id: project?.id ?? null,
+        lines: [lines[start]],
+        ...(start === "retainer" && {
+          kind: "retainer",
+          every,
+          starts_on: startsOn,
+          is_first_by_day: isPartial && isByDay,
+        }),
+        ...(initial && { from_monthly_hours: true }),
+      };
       setBudget(await budgetService.createBudget(workspaceSlug, data, reader));
       void mutate((key) => typeof key === "string" && key.startsWith("TIME_TRACKING"));
+      onCreated?.();
       return undefined;
     } catch (error) {
       const { error: message, field } = (error ?? {}) as { error?: string; field?: string };
       return {
         message: message ?? t("client_portal.common.try_again"),
-        stepId: field === "price" && start === "open" ? "rate" : field,
+        stepId: field === "price" && start !== "fixed" ? "rate" : field,
       };
     }
   };
@@ -226,7 +389,7 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
       onSubmit={handleSubmit}
       onClose={onClose}
       onClosed={onRestart}
-      hasChanges={Boolean(clientId || price || hours || ownName)}
+      hasChanges={Boolean((!initial && clientId) || price || hours || ownHours || rate || ownName)}
       done={{
         title: t("budgets.wizard.done_title"),
         description:
@@ -238,7 +401,7 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
             if (budget) router.push(`/${workspaceSlug}/budgets/${budget.id}/`);
           },
         },
-        secondaryAction: { label: t("budgets.wizard.another"), onClick: onRestart },
+        ...(!initial && { secondaryAction: { label: t("budgets.wizard.another"), onClick: onRestart } }),
       }}
     />
   );

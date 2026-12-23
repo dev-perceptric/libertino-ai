@@ -15,8 +15,8 @@ import { useDay, useMoney, useNumbers } from "../helper";
 import { usePeriodName } from "./helper";
 
 /** What the numbers of a line don't say: it isn't in this month, someone set its hours, or it changes later. */
-export function LineMonthNote(props: { budget: TBudgetDetail; line: TBudgetLine; isIndented?: boolean }) {
-  const { budget, line, isIndented } = props;
+export function LineMonthNote(props: { budget: TBudgetDetail; line: TBudgetLine; className?: string }) {
+  const { budget, line, className } = props;
   // hooks
   const { t } = useTranslation();
   const formatDay = useDay();
@@ -65,10 +65,7 @@ export function LineMonthNote(props: { budget: TBudgetDetail; line: TBudgetLine;
   return notes.map((note) => (
     <span
       key={note}
-      className={cn(
-        "max-w-80 pb-1.5 text-caption-md-regular whitespace-normal text-tertiary tabular-nums",
-        isIndented ? "ps-10 pe-3 pointer-coarse:ps-3" : "px-3"
-      )}
+      className={cn("text-caption-md-regular break-words whitespace-normal text-tertiary tabular-nums", className)}
     >
       {note}
     </span>

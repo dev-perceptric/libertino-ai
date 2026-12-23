@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import useSWR, { useSWRConfig } from "swr";
 // plane imports
 import { Banner } from "@makeplane/propel/components/banner";
@@ -52,6 +53,7 @@ import { ClientsService } from "@/services/client-portal";
 // local imports
 import { ClientFilesTable } from "../common/files-table";
 import { PortalListLoader, PortalLoadError } from "../portal/load-states";
+import { BudgetOffer } from "./budget-offer";
 import { ClientModal } from "./client-modal";
 import { ClientPeople } from "./client-people";
 import { ClientWork } from "./client-work";
@@ -101,7 +103,8 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   const [openModal, setOpenModal] = useState<"edit" | "invite" | "delete" | "refused" | "archive" | null>(null);
   const [refusal, setRefusal] = useState<TDeleteRefusal>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [tab, setTab] = useState<TClientTab>("requests");
+  const isPeopleAsked = useSearchParams().get("tab") === "people";
+  const [tab, setTab] = useState<TClientTab>(isPeopleAsked ? "people" : "requests");
   // router
   const router = useAppRouter();
   // store hooks
@@ -374,6 +377,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                     : t("client_portal.clients.no_projects_description")}
                 </p>
               </div>
+              <BudgetOffer workspaceSlug={workspaceSlug} client={client} onCreated={() => void mutate()} />
               <Tabs variant="underline" value={tab} onValueChange={(value) => setTab(value as TClientTab)}>
                 <TabsList aria-label={client.name}>
                   <Tab value="requests" label={t("client_portal.requests.title")} />

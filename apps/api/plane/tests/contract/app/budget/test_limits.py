@@ -539,6 +539,7 @@ class TestTheTimer:
         data = {"issue_id": str(make_item(web).id), "project_id": str(web.id)}
         answer = admin.ok("post", "timer/", {**data, "save_current": True, "date": "2026-12-10"})
         assert answer["saved_without_line_minutes"] == without
+        assert answer["full_line"] == ({"name": "Design", "minutes": 75} if without else None)
         minutes = sorted(TimeEntry.objects.filter(date="2026-12-10").values_list("minutes", flat=True))
         assert minutes == ([75, 105] if without else [180])
 

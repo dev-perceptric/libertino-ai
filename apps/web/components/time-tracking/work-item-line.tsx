@@ -18,6 +18,7 @@ import { useWorkItemLine } from "@/hooks/use-budgets";
 import { BudgetService } from "@/services/budget.service";
 // local imports
 import { showTimeError } from "./helper";
+import { useLineHint } from "./used-up";
 
 const budgetService = new BudgetService();
 
@@ -34,6 +35,7 @@ export const WorkItemLine = observer(function WorkItemLine(props: {
   // hooks
   const { data, mutate } = useWorkItemLine(workspaceSlug, projectId, issueId);
   const { t } = useTranslation();
+  const getLineHint = useLineHint();
 
   if (!data || (data.lines.length === 0 && !data.line)) return null;
   // derived values
@@ -64,7 +66,11 @@ export const WorkItemLine = observer(function WorkItemLine(props: {
           aria-label={t("budgets.entry.line")}
           options={[
             { value: AUTOMATIC, label: automatic },
-            ...lines.map((row) => ({ value: row.id, label: row.name, description: getBudgetLabel(row, lines) })),
+            ...lines.map((row) => ({
+              value: row.id,
+              label: row.name,
+              description: [getBudgetLabel(row, lines), getLineHint(row)].filter(Boolean).join(" · "),
+            })),
             // Its line doesn't take new time anymore
             ...(own && !lines.some(({ id }) => id === own.id)
               ? [{ value: own.id, label: own.name, description: own.budget_name }]

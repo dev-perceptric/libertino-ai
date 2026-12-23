@@ -94,7 +94,7 @@ export const useBudgetChanges = (
       new Promise<boolean>((resolve) => {
         setQuestion({
           ...details,
-          answer: (goesOn) => {
+          answer: (goesOn: boolean) => {
             setQuestion(undefined);
             resolve(goesOn);
           },

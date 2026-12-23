@@ -26,7 +26,8 @@
       "used_up": "This line is used up.",
       "used_up_in": "This line is used up for {period}.",
       "shares_notes": "{client} can read this note.",
-      "shares_notes_plain": "The client can read this note."
+      "shares_notes_plain": "The client can read this note.",
+      "open": "Edit the entry to choose what happens with it."
     },
     "question": {
       "left": "{line} has {left} left, and this is {minutes}.",
@@ -64,7 +65,8 @@
       "never": "They never see planned hours, limits, costs, or hours you gave away.",
       "preview": "See it as {client}",
       "nobody": "Nobody at {client} has joined the portal yet.",
-      "people": "Invite someone"
+      "people": "Invite someone",
+      "label": "In their portal"
     },
     "repricing": {
       "title": "This changes hours that were worked already",

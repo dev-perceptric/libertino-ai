@@ -58,3 +58,23 @@ export const getFeeChange = (
   const after = amount.toFixed(getDigits(budget.currency));
   return after === before ? undefined : { before, after };
 };
+
+export type TRetainerState = { kind: "no_start" | "paused" } | { kind: "starts" | "paused_until"; date: string };
+
+/** Why no month is running today. Nothing when one is, or when it's over. */
+export const getRetainerState = (budget: TBudgetDetail, today: string): TRetainerState | undefined => {
+  const { every, starts_on, ends_on, paused_from, paused_until, state } = budget;
+  if (!every || state !== "active" || (ends_on && ends_on < today)) return undefined;
+  if (!starts_on) return { kind: "no_start" };
+  if (starts_on > today) return { kind: "starts", date: starts_on };
+  if (!paused_from || paused_from > today || (paused_until && paused_until < today)) return undefined;
+  return paused_until ? { kind: "paused_until", date: addDays(paused_until, 1) } : { kind: "paused" };
+};
+
+/** The month that's shown is over, and a later one began. In a pause, the last one shows what goes on after it. */
+export const isMonthOver = ({ period, periods }: Pick<TBudgetDetail, "period" | "periods">, today: string) =>
+  Boolean(
+    period &&
+    period.ends_on < today &&
+    periods.some(({ starts_on }) => starts_on > period.ends_on && starts_on <= today)
+  );

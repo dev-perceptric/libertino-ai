@@ -53,7 +53,8 @@
       "label": "Pick a time",
       "show": "Show {period}",
       "current": "{every, select, week {This week} month {This month} quarter {This quarter} other {This year}}",
-      "gone": "{every, select, week {This week isn't there anymore. Here's the one you're in now.} month {This month isn't there anymore. Here's the one you're in now.} quarter {This quarter isn't there anymore. Here's the one you're in now.} other {This year isn't there anymore. Here's the one you're in now.}}"
+      "past": "{period} is over, so what was agreed then stays as it is.",
+      "gone": "That one isn't there anymore. Here's the latest one."
     },
     "answer": {
       "own_current": "{every, select, week {{hours} this week} month {{hours} this month} quarter {{hours} this quarter} other {{hours} this year}}",
@@ -149,7 +150,8 @@
       "until": "Until when?",
       "until_resumed": "Until I resume it",
       "until_end": "Until the end of {period}",
-      "resume": "Resume"
+      "resume": "Resume",
+      "undo": "Cancel the pause"
     },
     "stop": {
       "action": "Stop",

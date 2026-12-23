@@ -144,6 +144,8 @@ class EntrySaver:
         # Without budgets nobody sees lines, so time gets none and keeps the one it has
         self.has_lines = module_on(slug, "budgets")
         self.admin_of = admin_project_ids(user, slug)
+        # The line of the last entry that was full, so some or all of its time has none
+        self.full_line = None
 
     def can_bill(self, project_id):
         """Whether this person can bill other hours than were worked."""
@@ -180,9 +182,11 @@ class EntrySaver:
                 time_logged(new, self.money.user)
             if self.has_lines:
                 budget_changed(*(one.budget_id for one in (old_line, line) if one))
+        without_line = entry.minutes if line and entry.service is None else 0
         if rest:
-            return rest.minutes
-        return entry.minutes if line and entry.service is None else 0
+            without_line = rest.minutes
+        self.full_line = line if without_line else None
+        return without_line
 
     @staticmethod
     def what_counts(entry):
@@ -344,9 +348,11 @@ class WorkItemTimeEndpoint(NeedsModule, BaseAPIView):
 
 
 def add_time(issue, user, slug, data):
-    """Answers the minutes that ended up without a line because it was full."""
+    """Answers the minutes that ended up without a line because it was full, and the name of that line."""
     entry = TimeEntry(issue=issue, project=issue.project, work_item=work_item_label(issue), user=user)
-    return EntrySaver(user, slug).save(entry, data)
+    saver = EntrySaver(user, slug)
+    without_line = saver.save(entry, data)
+    return without_line, saver.full_line.name if saver.full_line else None
 
 
 class WorkItemLineEndpoint(NeedsModule, BaseAPIView):
@@ -582,9 +588,9 @@ def timer_data(timer):
 
 
 def save_timer(timer, slug, **data):
-    without_line = add_time(timer.issue, timer.user, slug, data)
+    saved = add_time(timer.issue, timer.user, slug, data)
     timer.delete()
-    return without_line
+    return saved
 
 
 class TimerEndpoint(NeedsModule, BaseAPIView):
@@ -615,7 +621,7 @@ class TimerEndpoint(NeedsModule, BaseAPIView):
             project_id__in=team_project_ids(request.user, slug) & {data["project_id"]},
             workspace__slug=slug,
         )
-        without_line = 0
+        minutes, without_line, full_line = 0, 0, None
         try:
             with transaction.atomic():
                 current = self.timers(slug).select_for_update(of=("self",)).first()
@@ -635,7 +641,9 @@ class TimerEndpoint(NeedsModule, BaseAPIView):
                         )
                     day = data.get("date") or timezone.now().date()
                     # Someone who starts the next timer isn't asked about the last one. What doesn't fit has no line
-                    without_line = save_timer(current, slug, minutes=minutes, date=day, split=True)
+                    without_line, full_line = save_timer(
+                        current, slug, minutes=minutes, date=day, split=True
+                    )
                 # A timer can be left behind by a deleted work item
                 Timer.objects.filter(workspace__slug=slug, user=request.user).delete()
                 timer = Timer.objects.create(
@@ -644,7 +652,12 @@ class TimerEndpoint(NeedsModule, BaseAPIView):
         except IntegrityError:
             # Started twice at the same moment
             timer = self.timers(slug).get()
-        answer = {"timer": timer_data(timer), "saved_without_line_minutes": without_line}
+        answer = {
+            "timer": timer_data(timer),
+            "saved_without_line_minutes": without_line,
+            # What did fit, and where
+            "full_line": {"name": full_line, "minutes": minutes - without_line} if full_line else None,
+        }
         return Response(answer, status=status.HTTP_201_CREATED)
 
     @allow_permission(TEAM, level="WORKSPACE")

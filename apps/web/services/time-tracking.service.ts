@@ -9,6 +9,7 @@ import { API_BASE_URL } from "@plane/constants";
 import type {
   TTimeEntry,
   TTimeEntryPayload,
+  TStartedTimer,
   TTimer,
   TTimeReport,
   TTimeReportParams,
@@ -34,9 +35,9 @@ export class TimeTrackingService extends APIService {
   async startTimer(
     workspaceSlug: string,
     data: { project_id: string; issue_id: string; save_current?: boolean; date?: string }
-  ): Promise<TTimer> {
+  ): Promise<TStartedTimer> {
     return this.post(`/api/workspaces/${workspaceSlug}/timer/`, data)
-      .then((response) => response?.data?.timer)
+      .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;
       });

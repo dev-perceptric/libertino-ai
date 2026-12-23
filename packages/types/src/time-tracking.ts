@@ -39,6 +39,14 @@ export type TTimeEntryPayload = {
   split?: boolean;
 };
 
+/** What starting a timer did with the one before it. */
+export type TStartedTimer = {
+  timer: TTimer;
+  saved_without_line_minutes?: number;
+  /** The line that was full, and the minutes that did fit */
+  full_line?: { name: string; minutes: number } | null;
+};
+
 /** A line that's used up. Time goes on it after a yes, or only as far as it fits. */
 export type TUsedUpConflict = {
   code: "used_up";

@@ -16,9 +16,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import {
   ChevronDownOutline,
   ChevronUpOutline,
+  ClockOutline,
   DeleteOutline,
   EditOutline,
-  ClockOutline,
   LockOutline,
   MoreHorizontalOutline,
 } from "@makeplane/propel/icons";
@@ -33,8 +33,9 @@ import type {
   TBudgetSection,
   TPriceUnit,
 } from "@plane/types";
+import { cn } from "@plane/utils";
 // components
-import { useDuration } from "@/components/time-tracking/helper";
+import { today, useDuration } from "@/components/time-tracking/helper";
 // helpers
 import { getDigits } from "@/helpers/currency.helper";
 // services
@@ -42,7 +43,9 @@ import { BudgetService } from "@/services/budget.service";
 // local imports
 import { useMoney, useNumbers } from "../helper";
 import { CorrectionDialog } from "../retainer/correction-dialog";
+import { usePeriodName } from "../retainer/helper";
 import { LineMonthNote } from "../retainer/line-month-note";
+import { isMonthOver } from "../retainer/terms";
 import type { TBudgetChanges, TSaveResult } from "../use-budget-changes";
 import type { TLineRow } from "./arrange";
 import { moveRow, stepRow, toOrder, toRows } from "./arrange";
@@ -57,6 +60,8 @@ const budgetService = new BudgetService();
 type TNumberField = "quantity" | "price" | "discount" | "planned_minutes";
 
 /** The number in a cell as plain text, and nothing when there is none. */
+const canCorrectLine = (line: TBudgetLine) => Boolean(line.month) && line.billing === "hours";
+
 const getNumber = (line: TBudgetLine, field: TNumberField) => {
   if (field === "planned_minutes") return line.planned_minutes === null ? "" : (line.planned_minutes / 60).toFixed(2);
   // No discount looks calmer than a column of zeros
@@ -87,13 +92,20 @@ export function LinesTable(props: Props) {
   const { read, write, edit } = useNumbers();
   const formatDuration = useDuration();
   const formatMoney = useMoney();
+  const getPeriodName = usePeriodName();
   // derived values
-  const canChange = budget.can_edit && budget.state === "active";
+  const canEdit = budget.can_edit && budget.state === "active";
+  // Months that are over keep what was agreed then
+  const isPast = isMonthOver(budget, today());
+  const canChange = canEdit && !isPast;
+  // Only people who see everything set hours by hand, and they can also give a budget to someone else
+  const canCorrect = canEdit && budget.can_set_owner && Boolean(budget.period);
+  const hasMenu = canChange || (canCorrect && budget.lines.some(canCorrectLine));
   const showsMoney = budget.used !== undefined;
   const isRetainer = budget.kind === "retainer";
   const rows = toRows(budget);
   const digits = getDigits(budget.currency);
-  const columnCount = (showsMoney ? 8 : 5) + (canChange ? 1 : 0);
+  const columnCount = (showsMoney ? 8 : 5) + (hasMenu ? 1 : 0);
 
   // Move on to a line that was just made, or to the one after a line that's gone
   useEffect(() => {
@@ -191,6 +203,14 @@ export function LinesTable(props: Props) {
       />
       <MenuSeparator />
     </>
+  );
+
+  const renderCorrect = (line: TBudgetLine) => (
+    <MenuItem
+      icon={<Icon icon={ClockOutline} />}
+      label={t("retainers.correction.action")}
+      onClick={() => setCorrecting(line.id)}
+    />
   );
 
   const renderMenu = (key: string, name: string, items: React.ReactNode) => (
@@ -325,7 +345,13 @@ export function LinesTable(props: Props) {
                     </span>
                   )}
                 </span>
-                {isRetainer && <LineMonthNote budget={budget} line={line} isIndented={canChange} />}
+                {isRetainer && (
+                  <LineMonthNote
+                    budget={budget}
+                    line={line}
+                    className={cn("max-w-80 pe-3 pb-1.5", canChange ? "ps-10 pointer-coarse:ps-3" : "ps-3")}
+                  />
+                )}
               </span>
             </TableCell>
             <TableCell pinned="none" padding="trigger">
@@ -398,6 +424,13 @@ export function LinesTable(props: Props) {
                 </span>
               </TableCell>
             )}
+            {!canChange &&
+              hasMenu &&
+              (canCorrectLine(line) ? (
+                renderMenu(line.id, line.name, renderCorrect(line))
+              ) : (
+                <TableCell pinned="none" padding="cell" />
+              ))}
             {canChange &&
               renderMenu(
                 line.id,
@@ -408,14 +441,7 @@ export function LinesTable(props: Props) {
                     label={t("budgets.line.details")}
                     onClick={() => setDetailsOf(line.id)}
                   />
-                  {/* Only people who see everything set hours by hand, and they can also give a budget to someone else */}
-                  {budget.can_set_owner && budget.period && line.month && line.billing === "hours" && (
-                    <MenuItem
-                      icon={<Icon icon={ClockOutline} />}
-                      label={t("retainers.correction.action")}
-                      onClick={() => setCorrecting(line.id)}
-                    />
-                  )}
+                  {canCorrect && canCorrectLine(line) && renderCorrect(line)}
                   {renderMoves(line.id)}
                   <MenuItem
                     icon={<Icon icon={LockOutline} />}
@@ -454,6 +480,11 @@ export function LinesTable(props: Props) {
 
   return (
     <div ref={tableRef} className="flex flex-col gap-3">
+      {canEdit && isPast && budget.period && (
+        <p className="text-body-sm-regular text-tertiary">
+          {t("retainers.switch.past", { period: getPeriodName(budget.period, budget.every) })}
+        </p>
+      )}
       <Table variant="table">
         <TableHeader>
           <TableRow>
@@ -473,7 +504,7 @@ export function LinesTable(props: Props) {
             )}
             <TableHead pinned="none" align="end" label={t("budgets.line.planned")} />
             {showsMoney && <TableHead pinned="none" align="end" label={t("budgets.line.total")} />}
-            {canChange && <TableHead pinned="none" label="" />}
+            {hasMenu && <TableHead pinned="none" label="" />}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -508,7 +539,7 @@ export function LinesTable(props: Props) {
                   </span>
                 </TableCell>
               )}
-              {canChange && <TableCell pinned="none" padding="cell" />}
+              {hasMenu && <TableCell pinned="none" padding="cell" />}
             </TableRow>
           )}
         </TableBody>
