@@ -4,6 +4,13 @@
 
 """Hours people log."""
 
+# Python imports
+from uuid import uuid4
+
+# Django imports
+from django.db import transaction
+from django.utils import timezone
+
 # Module imports
 from plane.db.models import TimeEntry
 from plane.utils.automations.dates import short_date
@@ -21,6 +28,27 @@ from plane.utils.automations.parts.base import (
 )
 from plane.utils.client_portal import person_name
 from plane.utils.time_tracking import work_item_client, work_item_label
+
+
+def time_logged(entry, actor):
+    """Tell the rules that someone logged time. Hours keep no history of their own, so nothing else does."""
+    from plane.bgtasks.automations_task import hear
+
+    event = {
+        "id": str(uuid4()),
+        "workspace_id": str(entry.workspace_id),
+        "slug": entry.workspace.slug,
+        "project_id": str(entry.project_id),
+        "record_type": "time_entry",
+        "record_id": str(entry.id),
+        "verb": "created",
+        "changes": [],
+        "actor_id": str(actor.id),
+        "at": timezone.now().isoformat(),
+        "source": "app",
+        "depth": 0,
+    }
+    transaction.on_commit(lambda: hear.delay(event), robust=True)
 
 
 def open_item(entry):

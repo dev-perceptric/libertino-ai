@@ -17,6 +17,7 @@ from rest_framework.response import Response
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.db.models import Issue, Project, ProjectMember, TimeEntry, Timer, User
+from plane.utils.automations.parts.time import time_logged
 from plane.utils.client_portal import person_name
 from plane.utils.time_tracking import (
     MAX_MINUTES,
@@ -143,13 +144,14 @@ class WorkItemTimeEndpoint(BaseAPIView):
         issue = Issue.objects.select_related("project").get(pk=issue_id, project_id=project_id, workspace__slug=slug)
         serializer = EntrySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        TimeEntry.objects.create(
+        entry = TimeEntry.objects.create(
             issue=issue,
             project=issue.project,
             work_item=work_item_label(issue),
             user=request.user,
             **serializer.validated_data,
         )
+        time_logged(entry, request.user)
         return Response(work_item_time(issue, request.user, slug), status=status.HTTP_201_CREATED)
 
 
@@ -271,14 +273,15 @@ def timer_data(timer):
     }
 
 
-def save_timer(timer, **entry):
-    TimeEntry.objects.create(
+def save_timer(timer, **data):
+    entry = TimeEntry.objects.create(
         issue=timer.issue,
         project=timer.project,
         work_item=work_item_label(timer.issue),
         user=timer.user,
-        **entry,
+        **data,
     )
+    time_logged(entry, timer.user)
     timer.delete()
 
 
