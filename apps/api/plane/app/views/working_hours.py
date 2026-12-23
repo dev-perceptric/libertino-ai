@@ -20,7 +20,7 @@ from rest_framework.response import Response
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.app.views.holidays import team_ids
-from plane.db.models import HolidayCalendar, User, WorkingHours, WorkingHoursState, Workspace
+from plane.db.models import HolidayCalendar, User, WorkingHours, WorkingHoursState, Workspace, WorkspaceMember
 from plane.utils.api import body, first_error, person_data, refuse
 from plane.utils.approvals import Approvers, today_of
 from plane.utils.client_portal import person_name
@@ -182,9 +182,13 @@ class WorkingHoursEndpoint(BaseAPIView):
                     defaults={**data, "confirmed_by": request.user},
                 )
             else:
-                row, _ = WorkingHours.objects.update_or_create(
-                    workspace=workspace, user_id=user_id, state=WorkingHoursState.SUGGESTED, defaults=data
+                # One suggestion at a time per person. A new row, so an admin can't confirm what they haven't seen
+                WorkspaceMember.objects.select_for_update(no_key=True).get(
+                    workspace=workspace, member_id=user_id, is_active=True
                 )
+                own = {"workspace": workspace, "user_id": user_id, "state": WorkingHoursState.SUGGESTED}
+                WorkingHours.objects.filter(**own).delete()
+                row = WorkingHours.objects.create(**own, **data)
                 name = person_name(request.user)
                 tell(
                     Approvers(workspace).admins,
@@ -203,8 +207,11 @@ class WorkingHoursEndpoint(BaseAPIView):
 
 class WorkingHoursBaseView(BaseAPIView):
     def find(self, slug, pk):
-        """The row, locked: two admins can answer a suggestion at the same moment."""
-        rows = WorkingHours.objects.select_for_update(of=("self",)).select_related("workspace", "user", "confirmed_by")
+        """The row, locked: two admins can answer a suggestion at the same moment.
+
+        ``confirmed_by`` isn't joined, because the second one would get the empty join from before.
+        """
+        rows = WorkingHours.objects.select_for_update(of=("self",)).select_related("workspace", "user")
         return rows.filter(workspace__slug=slug, pk=pk).first()
 
     @staticmethod

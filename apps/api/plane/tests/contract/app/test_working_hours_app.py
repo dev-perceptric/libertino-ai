@@ -12,7 +12,7 @@ from django.core import mail
 
 from plane.bgtasks.notify_task import send_record_emails
 from plane.db.models import Holiday, HolidayCalendar, Notification, WorkingHours, WorkspaceMember
-from plane.tests.team import BASE, client_for
+from plane.tests.team import BASE, client_for, while_open
 from plane.utils import registry
 from plane.utils.working_time import WorkCalendar, minutes_on
 
@@ -266,6 +266,30 @@ class TestEndpoints:
         response = client_for(person("Ada Boss", role=20)).post(url)
         assert (response.status_code, response.data) == (409, {"error": "Tess Hill already confirmed these hours."})
         assert Notification.objects.filter(receiver=marco).count() == 1
+
+    @pytest.mark.django_db(transaction=True)
+    def test_the_second_of_two_at_once_is_told_who_confirmed(self, admin, marco, person):
+        url = f"{URL}{suggest(client_for(marco)).data['id']}/confirm/"
+        ada = client_for(person("Ada Boss", role=20))
+        first, second = while_open(lambda: admin.post(url), lambda: ada.post(url))
+        assert first.status_code == 200
+        assert (second.status_code, second.data) == (409, {"error": "Tess Hill already confirmed these hours."})
+
+    def test_an_admin_confirms_only_what_they_saw(self, admin, marco):
+        """The person suggested other hours in the meantime."""
+        client = client_for(marco)
+        seen = suggest(client).data["id"]
+        suggest(client, minutes=[60] * 7)
+        assert admin.post(f"{URL}{seen}/confirm/").status_code == 404
+        assert WorkingHours.objects.get().state == "suggested"
+
+    @pytest.mark.django_db(transaction=True)
+    def test_suggesting_twice_at_once_leaves_one(self, marco):
+        first, second = while_open(
+            lambda: suggest(client_for(marco)), lambda: suggest(client_for(marco), starts_on="2027-02-01")
+        )
+        assert (first.status_code, second.status_code) == (201, 201)
+        assert str(WorkingHours.objects.get().starts_on) == "2027-02-01"
 
     def test_a_new_suggestion_replaces_the_open_one(self, marco):
         client = client_for(marco)

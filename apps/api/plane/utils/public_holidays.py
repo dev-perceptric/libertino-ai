@@ -58,9 +58,16 @@ def days_of(country: str, region: str, year: int) -> list[tuple[date, str]]:
     return sorted((day, name[:255]) for day, name in found.items())
 
 
-def _add(calendar, year, like):
-    """Add the missing days of a year. ``like`` are days whose removed and half marks to follow, by name."""
-    marks = {day.name: (day.is_removed, day.is_half_day) for day in like}
+def _marks(country, region, days) -> dict[str, tuple[bool, bool]]:
+    """Which days someone removed or made a half day, by the name the country gives them."""
+    names = {}
+    for year in {day.date.year for day in days}:
+        names.update(days_of(country, region, year))
+    return {names.get(day.date, day.name): (day.is_removed, day.is_half_day) for day in days}
+
+
+def _add(calendar, year, marks):
+    """Add the missing days of a year, removed or half where ``marks`` say so."""
     taken = set(Holiday.objects.filter(calendar=calendar, date__year=year).values_list("date", flat=True))
     rows = []
     for day, name in days_of(calendar.country, calendar.region, year):
@@ -85,7 +92,8 @@ def fill(calendar: HolidayCalendar, year: int) -> None:
     """Add what's missing in a year. A day someone removed or made a half day the year before stays that way."""
     earlier = Holiday.objects.filter(calendar=calendar, is_from_country=True, date__year__lt=year)
     latest = earlier.order_by("-date").values_list("date", flat=True).first()
-    _add(calendar, year, earlier.filter(date__year=latest.year) if latest else ())
+    like = earlier.filter(date__year=latest.year) if latest else ()
+    _add(calendar, year, _marks(calendar.country, calendar.region, like))
     if year > calendar.filled_to:
         calendar.filled_to = year
         calendar.save(update_fields=["filled_to", "updated_at"])
@@ -94,7 +102,7 @@ def fill(calendar: HolidayCalendar, year: int) -> None:
 @transaction.atomic
 def change_country(calendar: HolidayCalendar, country: str, region: str, today: date) -> None:
     """Swap the country's days from 1 January of this year on. Own days and earlier years stay."""
-    same_country = calendar.country == country
+    before = (calendar.country, calendar.region)
     calendar.country, calendar.region = country, region
     calendar.save(update_fields=["country", "region", "updated_at"])
     old = Holiday.objects.filter(calendar=calendar, is_from_country=True, date__gte=date(today.year, 1, 1))
@@ -103,4 +111,4 @@ def change_country(calendar: HolidayCalendar, country: str, region: str, today: 
         by_year.setdefault(day.date.year, []).append(day)
     old.delete()
     for year in range(today.year, max(calendar.filled_to, today.year + 1) + 1):
-        _add(calendar, year, by_year.get(year, ()) if same_country else ())
+        _add(calendar, year, _marks(*before, by_year.get(year, ())) if before[0] == country else {})

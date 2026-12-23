@@ -12,7 +12,7 @@ import pytest
 from plane.bgtasks import holidays_task
 from plane.bgtasks.holidays_task import fill_holidays
 from plane.db.models import Holiday, HolidayCalendar, WorkingHours
-from plane.tests.team import BASE, OTHER, client_for
+from plane.tests.team import BASE, OTHER, client_for, while_open
 from plane.utils.public_holidays import change_country, countries, days_of, fill, regions
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -95,6 +95,14 @@ class TestDays:
         fill(row, 2028)
         assert day_of(row, date(2028, 1, 6)).is_half_day
         assert not day_of(row, date(2028, 1, 1)).is_half_day
+
+    def test_a_day_with_another_name_keeps_its_marks_too(self, calendar):
+        row = calendar()
+        Holiday.objects.filter(calendar=row, date=date(2027, 1, 6)).update(name="Epiphany", is_removed=True)
+        Holiday.objects.filter(calendar=row, date=date(2027, 5, 1)).update(name="May day", is_half_day=True)
+        fill(row, 2028)
+        assert day_of(row, date(2028, 1, 6)).is_removed
+        assert day_of(row, date(2028, 5, 1)).is_half_day
 
     def test_an_own_day_is_for_that_date_only_and_wins(self, calendar):
         row = calendar()
@@ -280,6 +288,19 @@ class TestEndpoints:
         assert not Holiday.objects.filter(pk=own.id).exists()
         response = admin.patch(f"{url}{epiphany.id}/", {"is_half_day": True, "name": "Kings"}, format="json")
         assert (response.data["is_half_day"], response.data["name"]) == (True, "Kings")
+
+    @pytest.mark.django_db(transaction=True)
+    def test_two_admins_at_once(self, admin, person):
+        """One default calendar, and one name for a day."""
+        ada = client_for(person("Ada Boss", role=20))
+        first, second = while_open(lambda: self.make(admin), lambda: self.make(ada))
+        assert (first.data["is_default"], second.data["is_default"]) == (True, False)
+        url, data = f"{URL}{first.data['id']}/days/", {"date": "2027-02-03", "name": "Closed"}
+        first, second = while_open(
+            lambda: admin.post(url, data, format="json"), lambda: ada.post(url, data, format="json")
+        )
+        assert first.status_code == 201
+        assert (second.status_code, second.data) == (409, {"error": "Closed is on that day already."})
 
     def test_bad_days(self, admin, calendar):
         url = f"{URL}{calendar().id}/days/"

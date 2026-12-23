@@ -317,10 +317,14 @@ def _refuse_if_decided(approval):
 
 
 def _locked(rules, rows):
-    """The latest of these approvals, locked, with its record."""
+    """The latest of these approvals, locked, with its record.
+
+    ``decided_by`` isn't joined: whoever waited for the lock would get the row as it is now, with the empty join
+    from before.
+    """
     approval = (
         rows.select_for_update(of=("self",))
-        .select_related("workspace", "person", "approver", "decided_by")
+        .select_related("workspace", "person", "approver")
         .order_by("-created_at")
         .first()
     )

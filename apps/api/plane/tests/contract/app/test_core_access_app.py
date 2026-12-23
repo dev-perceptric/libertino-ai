@@ -141,7 +141,7 @@ def _values(rows):
 def test_ids_of_another_workspace_are_404_and_nothing_changes(ws, admin, theirs, method, path):
     before = _values(theirs)
     kind = path.split("/")[0]
-    data = {"name": "Mine", "manager_id": None, "date": "2027-02-03", "region": ""}
+    data = {"name": "Mine", "manager_id": None, "date": "2027-02-03", "region": ""} if method != "get" else {}
     url = path.replace(ID, str(theirs[kind].id), 1).replace(ID, str(theirs["days"].id))
     response = getattr(admin, method)(f"{BASE}/{url}", data, format="json")
     assert response.status_code == 404
