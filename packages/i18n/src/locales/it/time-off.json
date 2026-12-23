@@ -2,6 +2,7 @@
   "time_off": {
     "title": "Assenze",
     "ask": "Chiedi un'assenza",
+    "ask_short": "Chiedi",
     "settings_description": "Scelga che cosa si può chiedere e quanti giorni riceve ogni persona.",
     "who_decides": "Prima decide il responsabile. Se non c'è, può farlo qualsiasi amministratore.",
     "webhook": "Un'assenza è stata approvata, modificata o annullata.",
@@ -95,7 +96,7 @@
       "skipped": "Non contano: {days}",
       "over": "Supera di {amount} ciò che ha. Può comunque inviarla.",
       "over_person": "Supera di {amount} ciò che ha {name}.",
-      "past": "Questi giorni sono già passati. Lo segnaleremo."
+      "past": "Inizia in una data già passata. Lo segnaleremo."
     },
     "work": {
       "title": "In scadenza in quei giorni",
@@ -249,7 +250,7 @@
       "works": "Conta come giorno di lavoro",
       "shows_where": "Mostra ai colleghi dove si trova la persona",
       "paid": "Retribuita",
-      "unpaid": "Non retribuita",
+      "unpaid": "Senza retribuzione",
       "has_limit": "Limite annuale",
       "has_limit_hint": "Ognuno vede quanto gli resta.",
       "per_year": "{amount} all'anno",

@@ -2,6 +2,7 @@
   "time_off": {
     "title": "Nieobecności",
     "ask": "Poproś o wolne",
+    "ask_short": "Poproś",
     "settings_description": "Wybierz, o co można prosić i ile dni dostaje każda osoba.",
     "who_decides": "Najpierw decyduje przełożony. Jeśli go nie ma, może to zrobić dowolny administrator.",
     "webhook": "Nieobecność została zatwierdzona, zmieniona lub anulowana.",
@@ -95,7 +96,7 @@
       "skipped": "Nie liczy się: {days}",
       "over": "Ponad dostępny limit: {amount}. Prośbę i tak można wysłać.",
       "over_person": "{name}, ponad dostępny limit: {amount}.",
-      "past": "Te dni już minęły. Zaznaczymy to."
+      "past": "Początek już minął. Zaznaczymy to."
     },
     "work": {
       "title": "Termin w tych dniach",
@@ -249,7 +250,7 @@
       "works": "Liczy się jako dzień pracy",
       "shows_where": "Pokazuj zespołowi, gdzie jest ta osoba",
       "paid": "Płatny",
-      "unpaid": "Bezpłatny",
+      "unpaid": "Niepłatny",
       "has_limit": "Roczny limit",
       "has_limit_hint": "Każdy widzi, ile jeszcze zostało.",
       "per_year": "{amount} rocznie",

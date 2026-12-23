@@ -2,6 +2,7 @@
   "time_off": {
     "title": "休假",
     "ask": "申请休假",
+    "ask_short": "申请",
     "settings_description": "选择大家可以申请什么，以及每人有多少天。",
     "who_decides": "先由该成员的主管决定。没有主管时，任何管理员都可以决定。",
     "webhook": "有休假被批准、更改或取消。",
@@ -95,7 +96,7 @@
       "skipped": "不计入：{days}",
       "over": "比您剩余的多 {amount}。您仍然可以发送。",
       "over_person": "比 {name} 剩余的多 {amount}。",
-      "past": "这些日期已经过去，我们会注明这一点。"
+      "past": "开始日期已经过去，我们会注明这一点。"
     },
     "work": {
       "title": "在这些日期到期",

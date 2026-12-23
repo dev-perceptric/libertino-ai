@@ -2,6 +2,7 @@
   "time_off": {
     "title": "Absențe",
     "ask": "Cereți o absență",
+    "ask_short": "Cereți",
     "settings_description": "Alegeți ce se poate cere și câte zile primește fiecare.",
     "who_decides": "Mai întâi decide managerul. Dacă nu există, poate decide orice administrator.",
     "webhook": "O absență a fost aprobată, modificată sau anulată.",
@@ -95,7 +96,7 @@
       "skipped": "Nu se numără: {days}",
       "over": "Depășește ce aveți cu: {amount}. Puteți trimite oricum.",
       "over_person": "Depășește ce are {name} cu: {amount}.",
-      "past": "Aceste zile au trecut deja. Vom menționa asta."
+      "past": "Începutul a trecut deja. Vom menționa asta."
     },
     "work": {
       "title": "Cu termen în acele zile",
@@ -249,7 +250,7 @@
       "works": "Se numără ca zi de lucru",
       "shows_where": "Arătați colegilor unde se află persoana",
       "paid": "Plătit",
-      "unpaid": "Neplătit",
+      "unpaid": "Fără plată",
       "has_limit": "Limitat pe an",
       "has_limit_hint": "Fiecare vede cât mai are.",
       "per_year": "{amount} pe an",

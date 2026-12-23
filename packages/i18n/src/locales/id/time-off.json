@@ -2,6 +2,7 @@
   "time_off": {
     "title": "Cuti",
     "ask": "Ajukan cuti",
+    "ask_short": "Ajukan",
     "settings_description": "Pilih apa yang bisa diajukan dan berapa hari yang didapat setiap orang.",
     "who_decides": "Manajer masing-masing memutuskan lebih dulu. Jika tidak ada, admin mana pun bisa.",
     "webhook": "Cuti seseorang disetujui, diubah, atau dibatalkan.",
@@ -95,7 +96,7 @@
       "skipped": "Tidak dihitung: {days}",
       "over": "Ini {amount} lebih banyak dari yang Anda punya. Anda tetap bisa mengirimnya.",
       "over_person": "Ini {amount} lebih banyak dari yang dimiliki {name}.",
-      "past": "Hari-hari ini sudah lewat. Kami akan menandainya."
+      "past": "Tanggal mulainya sudah lewat. Kami akan menandainya."
     },
     "work": {
       "title": "Tenggat pada hari-hari itu",

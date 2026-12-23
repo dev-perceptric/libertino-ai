@@ -2,6 +2,7 @@
   "time_off": {
     "title": "Nepřítomnosti",
     "ask": "Požádat o volno",
+    "ask_short": "Požádat",
     "settings_description": "Vyberte, o co se dá žádat a kolik dní kdo dostane.",
     "who_decides": "Nejdřív rozhoduje nadřízený. Když není, může kterýkoli správce.",
     "webhook": "Nepřítomnost byla schválena, změněna nebo zrušena.",
@@ -95,7 +96,7 @@
       "skipped": "Nepočítá se: {days}",
       "over": "Nad to, co máte: {amount}. Žádost přesto můžete odeslat.",
       "over_person": "{name}, nad dostupný počet: {amount}.",
-      "past": "Tyhle dny už proběhly. Poznamenáme to."
+      "past": "Začátek už proběhl. Poznamenáme to."
     },
     "work": {
       "title": "Termín v těchto dnech",

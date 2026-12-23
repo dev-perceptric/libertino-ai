@@ -2,6 +2,7 @@
   "time_off": {
     "title": "Abwesenheit",
     "ask": "Abwesenheit beantragen",
+    "ask_short": "Beantragen",
     "settings_description": "Legen Sie fest, was man beantragen kann und wie viele Tage es gibt.",
     "who_decides": "Zuerst entscheidet die Führungskraft. Gibt es keine, kann das jeder Admin.",
     "webhook": "Eine Abwesenheit wurde genehmigt, geändert oder storniert.",
@@ -95,7 +96,7 @@
       "skipped": "Zählt nicht: {days}",
       "over": "Mehr, als Sie haben: {amount}. Sie können den Antrag trotzdem senden.",
       "over_person": "Mehr, als {name} hat: {amount}.",
-      "past": "Diese Tage sind schon vorbei. Das vermerken wir."
+      "past": "Der Beginn liegt in der Vergangenheit. Das vermerken wir."
     },
     "work": {
       "title": "An diesen Tagen fällig",
@@ -249,7 +250,7 @@
       "works": "Zählt als Arbeitstag",
       "shows_where": "Im Team zeigen, wo die Person ist",
       "paid": "Bezahlt",
-      "unpaid": "Unbezahlt",
+      "unpaid": "Ohne Bezahlung",
       "has_limit": "Begrenzt pro Jahr",
       "has_limit_hint": "Alle sehen, wie viel sie noch haben.",
       "per_year": "{amount} pro Jahr",

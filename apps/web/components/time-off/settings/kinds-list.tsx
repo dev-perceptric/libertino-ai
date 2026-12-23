@@ -140,7 +140,7 @@ export function KindsList(props: Props) {
             <MenuItem
               variant="danger"
               icon={<Icon icon={DeleteOutline} />}
-              label={t("client_portal.files.remove", { name: getName(kind) })}
+              label={t("delete")}
               onClick={() => setOpen({ name: "delete", kind })}
             />
           )}

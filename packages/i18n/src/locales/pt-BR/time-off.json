@@ -2,6 +2,7 @@
   "time_off": {
     "title": "Ausências",
     "ask": "Pedir ausência",
+    "ask_short": "Pedir",
     "settings_description": "Escolha o que as pessoas podem pedir e quantos dias elas recebem.",
     "who_decides": "O gestor da pessoa decide primeiro. Sem gestor, qualquer administrador pode decidir.",
     "webhook": "Uma ausência foi aprovada, alterada ou cancelada.",
@@ -95,7 +96,7 @@
       "skipped": "Não contam: {days}",
       "over": "Isso passa em {amount} do que você tem. Você pode enviar mesmo assim.",
       "over_person": "Isso passa em {amount} do que {name} tem.",
-      "past": "Estes dias já passaram. Vamos indicar isso."
+      "past": "Começa em uma data que já passou. Vamos indicar isso."
     },
     "work": {
       "title": "Com prazo nesses dias",
@@ -249,7 +250,7 @@
       "works": "Conta como dia de trabalho",
       "shows_where": "Mostrar aos colegas onde a pessoa está",
       "paid": "Com remuneração",
-      "unpaid": "Sem remuneração",
+      "unpaid": "Não remunerada",
       "has_limit": "Com limite por ano",
       "has_limit_hint": "Cada pessoa vê quanto ainda tem.",
       "per_year": "{amount} por ano",

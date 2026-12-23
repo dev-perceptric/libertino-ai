@@ -2,6 +2,7 @@
   "time_off": {
     "title": "Time off",
     "ask": "Ask for time off",
+    "ask_short": "Ask",
     "settings_description": "Choose what people can ask for and how many days they get.",
     "who_decides": "Each person's manager says yes. Without a manager, any admin can.",
     "webhook": "Someone's time off got a yes, changed or was canceled.",
@@ -95,7 +96,7 @@
       "skipped": "Not counted: {days}",
       "over": "This is {amount} more than you have. You can still send it.",
       "over_person": "This is {amount} more than {name} has.",
-      "past": "These days are over already. We'll mark that."
+      "past": "This starts in the past. We'll mark that."
     },
     "work": {
       "title": "Due on those days",

@@ -2,6 +2,7 @@
   "time_off": {
     "title": "Nghỉ phép",
     "ask": "Xin nghỉ phép",
+    "ask_short": "Xin nghỉ",
     "settings_description": "Chọn những gì mọi người có thể xin và mỗi người có bao nhiêu ngày.",
     "who_decides": "Quản lý của mỗi người quyết định trước. Nếu không có, quản trị viên nào cũng có thể quyết định.",
     "webhook": "Ngày nghỉ của ai đó đã được duyệt, thay đổi hoặc hủy.",
@@ -95,7 +96,7 @@
       "skipped": "Không tính: {days}",
       "over": "Nhiều hơn số bạn có {amount}. Bạn vẫn có thể gửi.",
       "over_person": "Nhiều hơn số {name} có {amount}.",
-      "past": "Những ngày này đã qua. Chúng tôi sẽ ghi rõ điều đó."
+      "past": "Ngày bắt đầu đã qua. Chúng tôi sẽ ghi rõ điều đó."
     },
     "work": {
       "title": "Đến hạn trong những ngày đó",
@@ -249,7 +250,7 @@
       "works": "Tính là ngày làm việc",
       "shows_where": "Cho đồng nghiệp biết người đó ở đâu",
       "paid": "Có lương",
-      "unpaid": "Không lương",
+      "unpaid": "Không trả lương",
       "has_limit": "Giới hạn theo năm",
       "has_limit_hint": "Mọi người thấy mình còn bao nhiêu.",
       "per_year": "{amount} mỗi năm",

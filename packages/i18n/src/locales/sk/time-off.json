@@ -2,6 +2,7 @@
   "time_off": {
     "title": "Neprítomnosti",
     "ask": "Požiadať o voľno",
+    "ask_short": "Požiadať",
     "settings_description": "Vyberte, o čo sa dá žiadať a koľko dní kto dostane.",
     "who_decides": "Najprv rozhoduje nadriadený. Ak nie je, môže ktorýkoľvek správca.",
     "webhook": "Neprítomnosť bola schválená, zmenená alebo zrušená.",
@@ -95,7 +96,7 @@
       "skipped": "Nepočíta sa: {days}",
       "over": "Nad to, čo máte: {amount}. Žiadosť aj tak môžete odoslať.",
       "over_person": "{name}, nad dostupný počet: {amount}.",
-      "past": "Tieto dni už prebehli. Poznačíme to."
+      "past": "Začiatok už prebehol. Poznačíme to."
     },
     "work": {
       "title": "Termín v týchto dňoch",
