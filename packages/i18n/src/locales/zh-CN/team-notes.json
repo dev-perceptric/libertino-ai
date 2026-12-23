@@ -16,8 +16,8 @@
       "title": "{names} 无法打开此商机",
       "can_add": "添加他们，以便他们阅读您的备注。他们将看到整个商机，包括金额。",
       "no_amounts": "管理员可以在“成员”页面授予 {names} 查看金额的权限。",
-      "add": "添加 {names} 并保存",
-      "save_without": "保存但不通知 {names}"
+      "add": "添加并保存",
+      "save_without": "保存但不通知"
     },
     "events": {
       "created": "{name} 添加了 {title}",

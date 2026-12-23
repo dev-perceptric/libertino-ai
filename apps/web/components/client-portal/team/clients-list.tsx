@@ -85,17 +85,19 @@ export const ClientsList = observer(function ClientsList(props: { workspaceSlug:
           className="flex min-w-40 items-center gap-2 text-body-xs-medium text-primary hover:underline"
         >
           <WorkspaceLogo logo={undefined} name={client.name} classNames="size-5 text-caption-md-medium" />
-          <span className="max-w-72 truncate">{client.name}</span>
-          {client.stage !== "client" && (
-            <Badge variant="neutral" size="sm" label={t(`contacts.stages.${client.stage}`)} />
-          )}
-          {!client.archived_at && client.new_requests > 0 && (
-            <Badge
-              variant="warning"
-              size="sm"
-              label={t("client_portal.clients.new_requests", { count: client.new_requests })}
-            />
-          )}
+          <span className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
+            <span className="max-w-56 truncate sm:max-w-72">{client.name}</span>
+            {client.stage !== "client" && (
+              <Badge variant="neutral" size="sm" label={t(`contacts.stages.${client.stage}`)} />
+            )}
+            {!client.archived_at && client.new_requests > 0 && (
+              <Badge
+                variant="warning"
+                size="sm"
+                label={t("client_portal.clients.new_requests", { count: client.new_requests })}
+              />
+            )}
+          </span>
         </Link>
       ),
     },

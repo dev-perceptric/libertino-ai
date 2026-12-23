@@ -26,6 +26,7 @@ import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { ConfirmDialog } from "@plane/blocks/dialog";
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { Header } from "@plane/blocks/layout";
+import { Loader } from "@plane/blocks/skeleton";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { TDealDetail, TDealStage } from "@plane/types";
@@ -74,6 +75,8 @@ const DealBody = observer(function DealBody(props: {
   const { workspaceSlug, deal, dialog, setDialog, show } = props;
   // states
   const [tab, setTab] = useState<TTab>("services");
+  // A note that isn't saved yet waits there while someone looks at another tab
+  const [hasOpenedNotes, setHasOpenedNotes] = useState(false);
   // The server forgets a job that ended, and how it ended still has to be said
   const [jobId, setJobId] = useState(deal.start_job?.is_mine ? deal.start_job.id : undefined);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -81,7 +84,7 @@ const DealBody = observer(function DealBody(props: {
   // router
   const router = useAppRouter();
   // hooks
-  const { data: stages } = useDealStages(workspaceSlug);
+  const { data: stages, error: stagesError, mutate: reloadStages } = useDealStages(workspaceSlug);
   const changes = useDealChanges(workspaceSlug, deal.id, show);
   const reload = useReloadDeals();
   const names = useDealNames();
@@ -99,6 +102,11 @@ const DealBody = observer(function DealBody(props: {
   const handleMove = async (stage: TDealStage): Promise<void> => {
     const isMoved = await changes.run(() => dealService.move(workspaceSlug, deal.id, stage.id));
     if (isMoved) setAnnouncement(t("deals.move.done", { stage: names.stage(stage) }));
+  };
+
+  const handleTab = (value: TTab): void => {
+    setTab(value);
+    if (value === "notes") setHasOpenedNotes(true);
   };
 
   const handleDelete = async (): Promise<void> => {
@@ -150,7 +158,7 @@ const DealBody = observer(function DealBody(props: {
           </p>
         )
       )}
-      {stages && (
+      {stages ? (
         <StageBar
           deal={deal}
           stages={stages.stages}
@@ -158,6 +166,12 @@ const DealBody = observer(function DealBody(props: {
           onMove={(stage) => void handleMove(stage)}
           onReopen={() => setDialog("reopen")}
         />
+      ) : stagesError ? (
+        <PortalLoadError onRetry={() => void reloadStages()} />
+      ) : (
+        <Loader>
+          <Loader.Item height="36px" width="100%" />
+        </Loader>
       )}
       <span aria-live="polite" className="sr-only">
         {announcement}
@@ -181,7 +195,7 @@ const DealBody = observer(function DealBody(props: {
         </p>
       )}
       <DealSteps workspaceSlug={workspaceSlug} deal={deal} canChange={canChange} changes={changes} />
-      <Tabs variant="contained" stretch="auto" value={tab} onValueChange={(value) => setTab(value as TTab)}>
+      <Tabs variant="contained" stretch="auto" value={tab} onValueChange={(value) => handleTab(value as TTab)}>
         <TabsList aria-label={t("deals.tabs.label")}>
           {TABS.map((value) => (
             <Tab key={value} value={value} label={t(`deals.tabs.${value}`)} />
@@ -192,7 +206,7 @@ const DealBody = observer(function DealBody(props: {
             <ServicesTab workspaceSlug={workspaceSlug} deal={deal} canChange={canChange} />
           </div>
         </TabsPanel>
-        <TabsPanel value="notes">
+        <TabsPanel value="notes" keepMounted={hasOpenedNotes}>
           <div className="pt-6">
             <Timeline workspaceSlug={workspaceSlug} subject={{ type: "deals", id: deal.id }} onlyNotes canWrite />
           </div>

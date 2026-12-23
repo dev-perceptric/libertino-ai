@@ -16,8 +16,8 @@
       "title": "{names} tidak dapat membuka peluang ini",
       "can_add": "Tambahkan mereka agar dapat membaca catatan Anda. Mereka akan melihat seluruh peluang, termasuk jumlah uangnya.",
       "no_amounts": "Admin dapat memberi {names} akses ke jumlah uang di halaman Anggota.",
-      "add": "Tambahkan {names} dan simpan",
-      "save_without": "Simpan tanpa memberi tahu {names}"
+      "add": "Tambahkan dan simpan",
+      "save_without": "Simpan tanpa memberi tahu"
     },
     "events": {
       "created": "{name} menambahkan {title}",

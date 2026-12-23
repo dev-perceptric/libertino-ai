@@ -16,8 +16,8 @@
       "title": "{names} 無法開啟此商機",
       "can_add": "新增他們，以便他們閱讀您的備註。他們將看到整個商機，包括金額。",
       "no_amounts": "管理員可以在「成員」頁面授予 {names} 檢視金額的權限。",
-      "add": "新增 {names} 並儲存",
-      "save_without": "儲存但不通知 {names}"
+      "add": "新增並儲存",
+      "save_without": "儲存但不通知"
     },
     "events": {
       "created": "{name} 新增了 {title}",

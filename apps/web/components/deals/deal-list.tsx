@@ -120,6 +120,8 @@ export function DealList(props: Props) {
       const isSorted = isDown || sort === field;
       return {
         key: field,
+        // Whose stage and menu it is stays in view
+        pinned: field === "name" ? "start" : undefined,
         content: label,
         ariaSort: isSorted ? (isDown ? "descending" : "ascending") : "none",
         thRender: () => (
@@ -140,6 +142,7 @@ export function DealList(props: Props) {
     }),
     {
       key: "menu",
+      pinned: "end",
       content: "",
       thRender: () => <span className="sr-only">{t("deals.move.to")}</span>,
       tdRender: (deal) => renderMenu(deal) || null,

@@ -16,8 +16,8 @@
       "title": "Sin acceso a esta oportunidad: {names}",
       "can_add": "Agregue a estas personas para que puedan leer su nota. Verán toda la oportunidad, también los importes.",
       "no_amounts": "Un administrador puede dar acceso a los importes en la página Miembros: {names}.",
-      "add": "Agregar a {names} y guardar",
-      "save_without": "Guardar sin avisar a {names}"
+      "add": "Agregar y guardar",
+      "save_without": "Guardar sin avisar"
     },
     "events": {
       "created": "{name} agregó {title}",

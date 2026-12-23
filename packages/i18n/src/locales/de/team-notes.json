@@ -16,8 +16,8 @@
       "title": "Kein Zugriff auf diese Verkaufschance: {names}",
       "can_add": "Mit dem Hinzufügen wird Ihre Notiz lesbar, und auch die ganze Verkaufschance mit allen Beträgen.",
       "no_amounts": "Ein Admin kann auf der Seite „Mitglieder“ Zugriff auf Beträge geben: {names}.",
-      "add": "{names} hinzufügen und speichern",
-      "save_without": "Speichern, ohne {names} zu benachrichtigen"
+      "add": "Hinzufügen und speichern",
+      "save_without": "Ohne Benachrichtigung speichern"
     },
     "events": {
       "created": "{name} hat {title} hinzugefügt",

@@ -447,7 +447,8 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                   ))}
                 </TabsList>
                 {!isHidden.overview && (
-                  <TabsPanel value="overview">
+                  // A note that isn't saved yet waits there while someone looks at another tab
+                  <TabsPanel value="overview" keepMounted>
                     <div className="pt-5">
                       <Timeline
                         workspaceSlug={workspaceSlug}

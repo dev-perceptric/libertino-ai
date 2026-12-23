@@ -16,8 +16,8 @@
       "title": "{names} can't open this deal",
       "can_add": "Add them so they can read your note. They'll see the whole deal, amounts included.",
       "no_amounts": "An admin can give {names} access to amounts on the Members page.",
-      "add": "Add {names} and save",
-      "save_without": "Save without telling {names}"
+      "add": "Add and save",
+      "save_without": "Save without telling them"
     },
     "events": {
       "created": "{name} added {title}",

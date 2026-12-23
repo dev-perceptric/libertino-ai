@@ -16,8 +16,8 @@
       "title": "{names} không mở được cơ hội này",
       "can_add": "Hãy thêm họ để họ đọc được ghi chú của bạn. Họ sẽ thấy toàn bộ cơ hội, kể cả số tiền.",
       "no_amounts": "Quản trị viên có thể cho {names} quyền xem số tiền ở trang Thành viên.",
-      "add": "Thêm {names} và lưu",
-      "save_without": "Lưu mà không báo cho {names}"
+      "add": "Thêm và lưu",
+      "save_without": "Lưu mà không báo"
     },
     "events": {
       "created": "{name} đã thêm {title}",

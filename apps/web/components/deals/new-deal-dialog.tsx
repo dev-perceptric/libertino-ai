@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, RefObject } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
@@ -50,10 +50,15 @@ const FIELDS: Record<string, TField> = {
   owner_id: "owner",
 };
 
-type Props = { workspaceSlug: string; client?: { id: string; name: string }; stageId?: string };
+type Props = {
+  workspaceSlug: string;
+  client?: { id: string; name: string };
+  stageId?: string;
+  nameRef: RefObject<HTMLInputElement | null>;
+};
 
 const NewDealForm = observer(function NewDealForm(props: Props) {
-  const { workspaceSlug, client, stageId } = props;
+  const { workspaceSlug, client, stageId, nameRef } = props;
   // store hooks
   const reader = useReader(workspaceSlug);
   const team = useTeam();
@@ -63,8 +68,6 @@ const NewDealForm = observer(function NewDealForm(props: Props) {
   const [ownerId, setOwnerId] = useState(reader.id);
   const [errors, setErrors] = useState<Partial<Record<TField, string>>>({});
   const [isSaving, setIsSaving] = useState(false);
-  // refs
-  const nameRef = useRef<HTMLInputElement>(null);
   // hooks
   const router = useAppRouter();
   const { data: clients } = useClients(workspaceSlug);
@@ -74,8 +77,8 @@ const NewDealForm = observer(function NewDealForm(props: Props) {
   const choices = (clients ?? []).filter(({ archived_at }) => !archived_at);
 
   useEffect(() => {
-    if (client || errors.name) nameRef.current?.focus();
-  }, [client, errors.name]);
+    if (errors.name) nameRef.current?.focus();
+  }, [errors.name, nameRef]);
 
   const handleSubmit = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
@@ -129,7 +132,6 @@ const NewDealForm = observer(function NewDealForm(props: Props) {
                 setErrors({});
               }}
               error={errors.client}
-              hasFocus={!client}
             />
             <InputField
               ref={nameRef}
@@ -187,6 +189,8 @@ const NewDealForm = observer(function NewDealForm(props: Props) {
 /** Three questions on one screen, because someone's still on the phone while they fill it in. */
 export function NewDealDialog(props: { workspaceSlug: string }) {
   const { workspaceSlug } = props;
+  // refs
+  const nameRef = useRef<HTMLInputElement>(null);
   // hooks
   const { value, isOpen, run } = newDealDialog.useOpened();
 
@@ -196,9 +200,19 @@ export function NewDealDialog(props: { workspaceSlug: string }) {
       onOpenChange={(open) => {
         if (!open) newDealDialog.close();
       }}
+      // Only then the dialog knows where the focus goes back to. It starts in the first field by itself
+      onOpenChangeComplete={(open) => {
+        if (open && value?.client) nameRef.current?.focus();
+      }}
     >
       <DialogContent size="sm">
-        <NewDealForm key={run} workspaceSlug={workspaceSlug} client={value?.client} stageId={value?.stageId} />
+        <NewDealForm
+          key={run}
+          workspaceSlug={workspaceSlug}
+          client={value?.client}
+          stageId={value?.stageId}
+          nameRef={nameRef}
+        />
       </DialogContent>
     </Dialog>
   );
