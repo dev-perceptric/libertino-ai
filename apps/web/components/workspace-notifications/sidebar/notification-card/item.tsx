@@ -19,6 +19,7 @@ import { useWorkspace } from "@/hooks/store/use-workspace";
 // local imports
 import { NotificationContent } from "./content";
 import { NotificationOption } from "./options";
+import { isAboutRecord, RecordNotificationItem } from "./record-item";
 
 type TNotificationItem = {
   workspaceSlug: string;
@@ -42,7 +43,7 @@ export const NotificationItem = observer(function NotificationItem(props: TNotif
   const isUnread = notification.read_at === null;
   const workspace = getWorkspaceBySlug(workspaceSlug);
 
-  const notificationField = notification?.data?.issue_activity.field || undefined;
+  const notificationField = notification?.data?.issue_activity?.field || undefined;
   const notificationTriggeredBy = notification.triggered_by_details || undefined;
 
   const handleNotificationIssuePeekOverview = async () => {
@@ -67,6 +68,8 @@ export const NotificationItem = observer(function NotificationItem(props: TNotif
     }
   };
 
+  if (isAboutRecord(notification.sender))
+    return <RecordNotificationItem workspaceSlug={workspaceSlug} notificationId={notificationId} />;
   if (!workspaceSlug || !notificationId || !notification?.id || !notificationField || !workspace?.id || !projectId)
     return <></>;
 
