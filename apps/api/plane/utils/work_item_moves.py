@@ -41,6 +41,7 @@ from plane.db.models import (
     IssueSubscriber,
     Label,
     ModuleIssue,
+    Notification,
     Project,
     ProjectMember,
     ReviewRound,
@@ -48,6 +49,7 @@ from plane.db.models import (
     TimeEntry,
     Timer,
     User,
+    UserRecentVisit,
 )
 from plane.db.models.portal import share_new_work
 from plane.db.models.time_tracking import hold_project
@@ -110,19 +112,15 @@ TABLES = {
 }
 
 
-def bring_along(issue_ids, project_id):
+def bring_along(issue_ids, project):
     """Put everything that belongs to these work items in the project they're in now."""
     for name, paths in MOVES_ALONG.items():
-        found = Q()
+        # One path at a time: looking for either of two in one query reads the whole table
         for path in paths:
-            found |= Q(**{f"{path}__in": issue_ids})
-        TABLES[name].all_objects.filter(found).update(project_id=project_id)
-    apps.get_model("db", "Notification").objects.filter(entity_name="issue", entity_identifier__in=issue_ids).update(
-        project_id=project_id
-    )
-    apps.get_model("db", "UserRecentVisit").objects.filter(entity_name="issue", entity_identifier__in=issue_ids).update(
-        project_id=project_id
-    )
+            TABLES[name].all_objects.filter(**{f"{path}__in": issue_ids}).update(project_id=project.id)
+    about_them = {"workspace_id": project.workspace_id, "entity_name": "issue", "entity_identifier__in": issue_ids}
+    Notification.objects.filter(**about_them).update(project_id=project.id)
+    UserRecentVisit.objects.filter(**about_them).update(project_id=project.id)
 
 
 def find_target(user, slug, project_id):
@@ -381,7 +379,7 @@ class MoveToProject(ToProject):
         for issue in issues:
             by_id[issue.id]["client"] = plain(self.items[issue.id].company_id) if issue.id in self.items else None
         intakes = self.move_requests(by_id)
-        bring_along(self.ids, self.target.id)
+        bring_along(self.ids, self.target)
         for intake_id, issue_id in intakes:
             by_id[issue_id]["intake_id"] = plain(intake_id)
         self.add_labels(planned, by_id)
@@ -642,6 +640,12 @@ class MoveBack:
     def __init__(self, change, results, issues, actor):
         self.change, self.actor = change, actor
         self.results = {UUID(result["id"]): result for result in results}
+        for project_id in sorted({result["fields"]["project_id"][0] for result in results}):
+            try:
+                # Wait for someone who closes or deletes it right now
+                hold_project(project_id)
+            except Project.DoesNotExist:
+                continue
         self.issues = {issue.id: issue for issue in issues.values() if issue.id in self.results}
         self.old_projects = {
             project.id: project
@@ -696,7 +700,7 @@ class MoveBack:
             issue.project = project
         lost = set()
         for project_id, issue_ids in by_project.items():
-            bring_along(issue_ids, project_id)
+            bring_along(issue_ids, self.old_projects[project_id])
             lost |= self.drop_foreign(issue_ids, project_id)
         for issue_id in moved:
             result = self.results[issue_id]

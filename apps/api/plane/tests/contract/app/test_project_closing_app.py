@@ -7,10 +7,17 @@
 
 """Closing a project shows what is still open, archives it, and opening it again brings things back."""
 
+from datetime import timedelta
+from unittest import mock
+
 import pytest
+from django.core import mail
 from django.utils import timezone
 
+from plane.bgtasks.bulk_change_task import tell_clients_about_bulk_change
 from plane.db.models import (
+    BulkChange,
+    ClientWorkItem,
     FileAsset,
     Intake,
     IntakeIssue,
@@ -35,6 +42,7 @@ from plane.tests.northside import (
     brand,
     cleo,
     client_for,
+    eager,
     item,
     log_hours,
     lumen,
@@ -47,6 +55,7 @@ from plane.tests.northside import (
     web,
     ws,
 )
+from plane.utils.bulk_changes import run_bulk_change
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -187,6 +196,118 @@ class TestClosing:
             assert _close(admin, web).status_code == 200
             assert admin.delete(_url(web)).status_code == 200
         assert ProjectClosing.objects.count() == 2
+
+
+class TestFinishingTheWork:
+    @pytest.fixture
+    def later(self, django_capture_on_commit_callbacks):
+        """Run what starts once a request is saved."""
+        return lambda: django_capture_on_commit_callbacks(execute=True)
+
+    def _tell_clients(self):
+        change = BulkChange.objects.get()
+        BulkChange.objects.update(finished_at=timezone.now() - timedelta(seconds=36))
+        tell_clients_about_bulk_change(str(change.id))
+
+    def _groups(self, project):
+        return dict(Issue.objects.filter(project=project).values_list("name", "state__group"))
+
+    @pytest.mark.parametrize("keeps_access", [True, False])
+    def test_marking_work_done_while_closing(self, admin, web, busy, bakery, cleo, later, keeps_access):
+        for name in ("Bread", "Cake"):
+            share(add_item(web, name), bakery, is_request=True, requested_by=cleo, last_notified="accepted")
+        before = self._groups(web)
+        with later():
+            data = _close(admin, web, resolve=["work_items"], client_keeps_access=keeps_access).data
+        assert data["is_closed"] is True and "work_items" not in {row["key"] for row in data["open"]}
+        after = self._groups(web)
+        still = {"New menu": "triage", "Dropped": "cancelled"}
+        assert after == {name: still.get(name, "completed") for name in before}
+        assert not Issue.objects.filter(project=web, state__group="completed", completed_at__isnull=True).exists()
+        self._tell_clients()
+        assert [message.subject for message in mail.outbox] == (
+            ["Finished: 2 of your requests"] if keeps_access else []
+        )
+
+    def test_reopening_brings_the_work_back(self, admin, web, busy, item, later):
+        before = set(Issue.objects.filter(project=web).values_list("id", "state_id", "completed_at"))
+        with later():
+            _close(admin, web, resolve=["work_items"])
+        # Long after the time to undo a change is over
+        BulkChange.objects.update(finished_at=timezone.now() - timedelta(days=40))
+        dropped = State.objects.get(project=web, group="cancelled")
+        Issue.objects.filter(pk=item.pk).update(state=dropped)
+        with later():
+            assert admin.delete(_url(web)).status_code == 200
+        after = set(Issue.objects.filter(project=web).values_list("id", "state_id", "completed_at"))
+        assert {row for row in before if row[0] != item.id} == {row for row in after if row[0] != item.id}
+        item.refresh_from_db()
+        assert item.state_id == dropped.id
+
+    def test_someone_else_can_open_it_again(self, admin, web, busy, person, later):
+        lead = client_for(person(projects=[web], role=15, project_role=20))
+        with later():
+            _close(admin, web, resolve=["work_items"])
+        with later():
+            assert lead.delete(_url(web)).status_code == 200
+        assert self._groups(web)["Menu"] == "started"
+
+    def test_finishing_a_request_again_is_news_again(self, admin, web, bakery, cleo, later):
+        row = share(add_item(web, "Bread"), bakery, is_request=True, requested_by=cleo, last_notified="accepted")
+        with later():
+            _close(admin, web, resolve=["work_items"])
+        self._tell_clients()
+        assert ClientWorkItem.objects.get(pk=row.pk).last_notified == "done"
+        with later():
+            admin.delete(_url(web))
+        assert ClientWorkItem.objects.get(pk=row.pk).last_notified != "done"
+        assert len(mail.outbox) == 1
+
+    def test_reopen_while_it_runs_is_409(self, admin, web, later):
+        for number in range(51):
+            add_item(web, f"Page {number}")
+        with mock.patch("plane.bgtasks.bulk_change_task.run_bulk_change_task"), later():
+            _close(admin, web, resolve=["work_items"])
+        response = admin.delete(_url(web))
+        assert response.status_code == 409
+        assert response.data["error"] == "We're still marking its work as done. Try again in a moment."
+        web.refresh_from_db()
+        assert web.archived_at is not None and ProjectClosing.objects.get().reopened_at is None
+
+    def test_big_project_closes_at_once(self, admin, web, later, eager):
+        for number in range(60):
+            add_item(web, f"Page {number}")
+        with mock.patch("plane.bgtasks.bulk_change_task.run_bulk_change_task.delay") as task:
+            with later():
+                assert _close(admin, web, resolve=["work_items"]).status_code == 200
+        web.refresh_from_db()
+        assert web.archived_at is not None and set(self._groups(web).values()) != {"completed"}
+        run_bulk_change(*task.call_args.args)
+        assert set(self._groups(web).values()) == {"completed"}
+        with later():
+            assert admin.delete(_url(web)).status_code == 200
+        assert "completed" not in self._groups(web).values()
+
+    def test_it_is_not_a_change_of_their_own(self, admin, web, busy, later):
+        """Undoing it on its own would leave the project closed with nothing to put back."""
+        with later():
+            _close(admin, web, resolve=["work_items"])
+        change = BulkChange.objects.get()
+        assert admin.get(f"{BASE}/bulk-changes/").data["change"] is None
+        assert admin.get(f"{BASE}/bulk-changes/{change.id}/").status_code == 404
+        assert admin.post(f"{BASE}/bulk-changes/{change.id}/undo/").status_code == 404
+
+    @pytest.mark.parametrize("problem", ["no state", "error"])
+    def test_nothing_is_closed_when_it_fails(self, admin, web, busy, later, problem):
+        if problem == "no state":
+            Issue.objects.filter(state__group="completed").delete()
+            State.objects.filter(project=web, group="completed").delete()
+        with mock.patch("plane.utils.bulk_changes.SetFields.apply", side_effect=ValueError("Broken")), later():
+            response = _close(admin, web, resolve=["reviews", "work_items"])
+        assert response.status_code == 409
+        web.refresh_from_db()
+        assert web.archived_at is None and ReviewRound.objects.exists()
+        assert not ProjectClosing.objects.exists() and not BulkChange.objects.exists()
 
 
 class TestAccess:

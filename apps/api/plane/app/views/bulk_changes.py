@@ -11,7 +11,7 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
-from plane.db.models import BulkChange, BulkChangeKind, BulkChangeState, Workspace
+from plane.db.models import BulkChangeKind, BulkChangeState, Workspace
 from plane.utils.bulk_changes import (
     BulkError,
     change_data,
@@ -19,6 +19,7 @@ from plane.utils.bulk_changes import (
     clean_request,
     current_change,
     handler_for,
+    own_changes,
     plan_items,
     preview_data,
     settle,
@@ -90,8 +91,7 @@ class BulkChangeEndpoint(BulkChangeBaseView):
     """How far a change is. Only for whoever made it."""
 
     def get_change(self, slug, change_id):
-        changes = BulkChange.objects.select_related("workspace")
-        return changes.get(pk=change_id, workspace__slug=slug, actor=self.request.user)
+        return own_changes(self.request.user, slug).get(pk=change_id)
 
     @allow_permission(TEAM, level="WORKSPACE")
     def get(self, request, slug, change_id):
