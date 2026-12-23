@@ -77,8 +77,18 @@ type TWriteDialogProps = {
   onTake: (html: string, actionId: string) => void;
 };
 
+function Heading({ title }: { title: string }) {
+  return (
+    <DialogHeader>
+      <DialogHeading>
+        <DialogTitle>{title}</DialogTitle>
+      </DialogHeading>
+    </DialogHeader>
+  );
+}
+
 function Result(props: TWriteDialogProps & { answer: TAIWriteAnswer }) {
-  const { workspaceSlug, projectId, place, before, isAnswer, answer, onRetry, onClose, onTake } = props;
+  const { workspaceSlug, projectId, place, title, before, isAnswer, answer, onRetry, onClose, onTake } = props;
   const isPlain = place === "update";
   // states
   const [text, setText] = useState(() => (isPlain ? htmlToText(answer.html) : ""));
@@ -102,87 +112,93 @@ function Result(props: TWriteDialogProps & { answer: TAIWriteAnswer }) {
 
   return (
     <>
-      <DialogBody tabIndex={0}>
-        <div className="flex flex-col gap-4">
-          {!!changed.length && (
-            <div className="flex flex-col gap-2 rounded-lg border border-warning-strong bg-warning-subtle p-3">
-              <p className="text-body-xs-medium text-primary">{t("ai_assistant.write.changed")}</p>
-              <ul className="flex flex-wrap gap-1.5">
-                {changed.map((label) => (
-                  <li key={label} className="max-w-full min-w-0">
-                    <Badge size="md" variant="neutral" label={label} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <div className="grid gap-4 md:grid-cols-2">
-            <Pane title={t(`ai_assistant.write.${isAnswer ? "your_points" : "before"}`)}>
-              {!hasWords(before) ? (
-                <p className="text-tertiary">{t("ai_assistant.write.no_points")}</p>
-              ) : isPlain ? (
-                <p className="break-words whitespace-pre-line">{htmlToText(before)}</p>
-              ) : (
-                <RichTextEditor
-                  {...editorProps}
-                  editable={false}
-                  id={`ai-before-${answer.id}`}
-                  initialValue={before}
-                  containerClassName="border-none p-0!"
-                />
-              )}
-            </Pane>
-            <Pane title={t("ai_assistant.write.after")} headingRef={headingRef}>
-              {isPlain ? (
-                <TextArea
-                  size="lg"
-                  surface="inline"
-                  aria-label={t("ai_assistant.write.after")}
-                  value={text}
-                  onChange={(e) => setText(e.target.value)}
-                />
-              ) : isLocked ? (
-                <RichTextEditor
-                  {...editorProps}
-                  editable={false}
-                  id={`ai-after-${answer.id}`}
-                  initialValue={answer.html}
-                  containerClassName="border-none p-0!"
-                />
-              ) : (
-                <div
-                  role="presentation"
-                  onPasteCapture={(e) => blockFiles(e, e.clipboardData)}
-                  onDropCapture={(e) => blockFiles(e, e.dataTransfer)}
-                >
+      <DialogMain>
+        <Heading title={title} />
+        <DialogBody tabIndex={0}>
+          <div className="flex flex-col gap-4">
+            {!!changed.length && (
+              <div className="flex flex-col gap-2 rounded-lg border border-warning-strong bg-warning-subtle p-3">
+                <p className="text-body-xs-medium text-primary">{t("ai_assistant.write.changed")}</p>
+                <ul className="flex flex-wrap gap-1.5">
+                  {changed.map((label) => (
+                    <li key={label} className="max-w-full min-w-0">
+                      <Badge size="md" variant="neutral" label={label} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <div className="grid gap-4 md:grid-cols-2">
+              <Pane title={t(`ai_assistant.write.${isAnswer ? "your_points" : "before"}`)}>
+                {!hasWords(before) ? (
+                  <p className="text-tertiary">{t("ai_assistant.write.no_points")}</p>
+                ) : isPlain ? (
+                  <p className="break-words whitespace-pre-line">{htmlToText(before)}</p>
+                ) : (
                   <RichTextEditor
                     {...editorProps}
-                    editable
+                    editable={false}
+                    id={`ai-before-${answer.id}`}
+                    initialValue={before}
+                    containerClassName="border-none p-0!"
+                  />
+                )}
+              </Pane>
+              <Pane title={t("ai_assistant.write.after")} headingRef={headingRef}>
+                {isPlain ? (
+                  <div className="flex">
+                    <TextArea
+                      size="xl"
+                      surface="inline"
+                      autoResize
+                      aria-label={t("ai_assistant.write.after")}
+                      value={text}
+                      onChange={(e) => setText(e.target.value)}
+                    />
+                  </div>
+                ) : isLocked ? (
+                  <RichTextEditor
+                    {...editorProps}
+                    editable={false}
                     id={`ai-after-${answer.id}`}
                     initialValue={answer.html}
                     containerClassName="border-none p-0!"
-                    disabledExtensions={["slash-commands"]}
-                    dragDropEnabled={false}
-                    onChange={(_json, changedHtml) => setHtml(changedHtml)}
-                    searchMentionCallback={(payload) =>
-                      workspaceService.searchEntity(workspaceSlug, { ...payload, project_id: projectId })
-                    }
-                    uploadFile={async () => ""}
-                    duplicateFile={async (assetId) => assetId}
                   />
-                </div>
-              )}
-            </Pane>
+                ) : (
+                  <div
+                    role="presentation"
+                    onPasteCapture={(e) => blockFiles(e, e.clipboardData)}
+                    onDropCapture={(e) => blockFiles(e, e.dataTransfer)}
+                  >
+                    <RichTextEditor
+                      {...editorProps}
+                      editable
+                      id={`ai-after-${answer.id}`}
+                      initialValue={answer.html}
+                      containerClassName="border-none p-0!"
+                      disabledExtensions={["slash-commands"]}
+                      dragDropEnabled={false}
+                      onChange={(_json, changedHtml) => setHtml(changedHtml)}
+                      searchMentionCallback={(payload) =>
+                        workspaceService.searchEntity(workspaceSlug, { ...payload, project_id: projectId })
+                      }
+                      uploadFile={async () => ""}
+                      duplicateFile={async (assetId) => assetId}
+                    />
+                  </div>
+                )}
+              </Pane>
+            </div>
+            {!!answer.kept_as_is.length && (
+              <p className="text-caption-md-regular text-tertiary">
+                {t("ai_assistant.write.kept", {
+                  things: list.format(answer.kept_as_is.map((kind) => t(`ai_assistant.write.kept_kinds.${kind}`))),
+                })}
+              </p>
+            )}
           </div>
-          {!!answer.kept_as_is.length && (
-            <p className="text-caption-md-regular text-tertiary">
-              {t("ai_assistant.write.kept", {
-                things: list.format(answer.kept_as_is.map((kind) => t(`ai_assistant.write.kept_kinds.${kind}`))),
-              })}
-            </p>
-          )}
-        </div>
-      </DialogBody>
+        </DialogBody>
+      </DialogMain>
       <DialogActions>
         <Button variant="ghost" size="md" stretch="auto" label={t("ai_assistant.common.try_again")} onClick={onRetry} />
         <Button variant="secondary" size="md" stretch="auto" label={t("ai_assistant.write.keep")} onClick={onClose} />
@@ -225,34 +241,27 @@ export function WriteDialog(props: TWriteDialogProps) {
       }}
     >
       <DialogContent size="lg" data-ai-help>
-        <DialogMain>
-          <DialogHeader>
-            <DialogHeading>
-              <DialogTitle>{title}</DialogTitle>
-            </DialogHeading>
-          </DialogHeader>
-          {question.status === "asking" && (
-            <DialogBody>
-              <AIWaiting />
-            </DialogBody>
-          )}
-          {question.status === "failed" && (
-            <DialogBody>
-              <AIErrorNote error={question.error} onRetry={onRetry} />
-            </DialogBody>
-          )}
-          {question.status === "answered" && <Result key={question.answer.id} {...props} answer={question.answer} />}
-        </DialogMain>
-        {(question.status === "asking" || question.status === "failed") && (
-          <DialogActions>
-            <Button
-              variant="secondary"
-              size="md"
-              stretch="auto"
-              label={t("ai_assistant.write.keep")}
-              onClick={onClose}
-            />
-          </DialogActions>
+        {question.status === "answered" ? (
+          <Result key={question.answer.id} {...props} answer={question.answer} />
+        ) : (
+          <>
+            <DialogMain>
+              <Heading title={title} />
+              <DialogBody>
+                {question.status === "asking" && <AIWaiting />}
+                {question.status === "failed" && <AIErrorNote error={question.error} onRetry={onRetry} />}
+              </DialogBody>
+            </DialogMain>
+            <DialogActions>
+              <Button
+                variant="secondary"
+                size="md"
+                stretch="auto"
+                label={t("ai_assistant.write.keep")}
+                onClick={onClose}
+              />
+            </DialogActions>
+          </>
         )}
       </DialogContent>
     </Dialog>

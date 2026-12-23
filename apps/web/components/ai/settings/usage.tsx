@@ -80,7 +80,9 @@ function UsageMonth(props: { workspaceSlug: string; usage: TAIUsage; isThisMonth
       key: "name",
       content: t(`ai_assistant.usage.columns.${grouping}`),
       tdRender: (row) => (
-        <span className="block max-w-72 min-w-24 truncate text-body-xs-medium text-primary">{row.name}</span>
+        <span className="block min-w-20 text-body-xs-medium wrap-anywhere whitespace-normal text-primary">
+          {row.name}
+        </span>
       ),
     },
     numberColumn("questions", t("ai_assistant.usage.columns.questions"), (row) => number.format(row.questions)),
@@ -134,12 +136,14 @@ function UsageMonth(props: { workspaceSlug: string; usage: TAIUsage; isThisMonth
       {groups.length ? (
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Tabs variant="contained" value={grouping} onValueChange={(value) => setGrouping(value as TGrouping)}>
-              <TabsList aria-label={t("ai_assistant.usage.by")}>
-                <Tab value="feature" label={t("ai_assistant.usage.by_feature")} />
-                <Tab value="person" label={t("ai_assistant.usage.by_person")} />
-              </TabsList>
-            </Tabs>
+            <div>
+              <Tabs variant="contained" value={grouping} onValueChange={(value) => setGrouping(value as TGrouping)}>
+                <TabsList aria-label={t("ai_assistant.usage.by")}>
+                  <Tab value="feature" label={t("ai_assistant.usage.by_feature")} />
+                  <Tab value="person" label={t("ai_assistant.usage.by_person")} />
+                </TabsList>
+              </Tabs>
+            </div>
             <Button
               variant="secondary"
               size="md"

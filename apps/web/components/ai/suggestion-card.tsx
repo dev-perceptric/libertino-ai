@@ -81,6 +81,7 @@ export const SuggestionCard = observer(function SuggestionCard(props: Props) {
           <InputField
             size="lg"
             orientation="vertical"
+            name="title"
             label={t("ai_assistant.notes.name")}
             autoComplete="off"
             maxLength={MAX_NAME}
