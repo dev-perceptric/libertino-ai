@@ -15,7 +15,7 @@ from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import allow_permission
-from plane.app.views.budget.base import TEAM, BudgetBaseView, amount_text, refuse
+from plane.app.views.budget.base import TEAM, BudgetBaseView, amount_text, refuse, refuse_proposed
 from plane.app.views.budget.detail import MAX_AHEAD, BudgetDetailView
 from plane.db.models import Billing, BudgetKind, PeriodLength, PeriodState, PriceUnit, ServicePeriod
 from plane.utils.budget_history import record_correction, record_period
@@ -81,6 +81,7 @@ class BudgetPeriodsEndpoint(BudgetDetailView):
         """Open the next month now, to plan it."""
         with transaction.atomic():
             budget = self.budget_to_change(budget_id, for_update=True)
+            refuse_proposed(budget)
             if budget.kind != BudgetKind.RETAINER:
                 refuse("Only a retainer has months.")
             months = retainer_periods([budget], self.today)[budget.id]
@@ -109,6 +110,7 @@ class CorrectionEndpoint(BudgetDetailView):
 
     def change(self, budget_id, period_id, line_id, fields):
         budget = self.budget_to_change(budget_id, for_update=True)
+        refuse_proposed(budget)
         if not self.money.sees_all:
             raise PermissionDenied("Ask an admin to correct these hours.")
         row = (

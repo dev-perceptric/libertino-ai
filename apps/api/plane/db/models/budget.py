@@ -144,7 +144,14 @@ class Budget(BaseModel):
     def readable_by(cls, user, slug):
         from plane.utils.money import Money
 
-        return Money(user, slug).budgets().select_related("workspace")
+        money = Money(user, slug)
+        found = Q(pk__in=money.budgets().values("pk")) | Q(pk__in=money.proposed_budgets().values("pk"))
+        return cls.objects.filter(found).select_related("workspace")
+
+    @property
+    def PUBLISHES_EVENTS(self):
+        """Nobody outside hears about a budget that's only offered. Its history is kept."""
+        return self.state != BudgetState.PROPOSED
 
     def shows_money_to(self, user):
         from plane.utils.money import Money

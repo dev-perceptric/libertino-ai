@@ -5,7 +5,7 @@
 """What budgets say about closing a project and deleting a client."""
 
 # Module imports
-from plane.db.models import ClientCompany
+from plane.db.models import BudgetState, ClientCompany
 from plane.utils.closing import CloseCheck
 
 
@@ -18,4 +18,4 @@ class ClientBudgets(CloseCheck):
     asks_on_close = False
 
     def count(self, record, reader=None):
-        return record.budgets.count()
+        return record.budgets.exclude(state=BudgetState.PROPOSED).count()

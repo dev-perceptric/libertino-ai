@@ -164,7 +164,7 @@ class BudgetDetailView(BudgetBaseView):
         weeks = use_per_week([(day, minutes) for _, day, minutes in days], self.today, self.week_start)
         unplaced = unplaced_time(budget, self.money.is_admin)
         return {
-            **budget_data(budget, sums, with_money),
+            **budget_data(budget, sums, with_money, self.money.changes(budget), self.deals_of([budget]).get(budget.id)),
             "sections": [
                 {"id": str(section.id), "name": section.name, "text": section.text} for section in budget.sections.all()
             ],
