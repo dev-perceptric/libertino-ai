@@ -140,7 +140,21 @@ class TestTheNumbers:
         assert (hours["extra_minutes"], hours["extra"]) == says
         assert [row["minutes"] // HOUR for row in time["results"]] == rows
         assert (time["total"], time["total_minutes"]) == (3, used * HOUR)
-        assert page["periods"][-1]["used_minutes"] == page["lines"][0]["used_minutes"] == used * HOUR
+        line = page["lines"][0]
+        assert (line["used_minutes"], line["extra_minutes"]) == (50 * HOUR, says[0])
+        assert page["periods"][-1]["used_minutes"] == used * HOUR
+
+    def test_a_line_that_starts_below_zero_has_nothing_to_use(self, admin, web, bakery, item, contact, clock):
+        clock("2026-06-10")
+        plan = admin.make_retainer([DESIGN, {**DESIGN, "name": "Build"}], project_id=str(web.id), client_sees="hours")
+        design, build = (line["id"] for line in plan["lines"])
+        path = f"budgets/{plan['id']}/periods/{plan['period']['id']}/lines/{design}/correction/"
+        admin.ok("put", path, {"minutes": -50 * HOUR, "note": "Agreed"})
+        _log(admin, item, design, ("2026-06-02", 5))
+        _log(admin, item, build, ("2026-06-03", 10))
+        hours = contact(bakery).ok("get", f"budgets/{plan['id']}/")["hours"]
+        names = ("available_minutes", "used_minutes", "left_minutes", "extra_minutes")
+        assert [hours[name] // HOUR for name in names] == [40, 10, 30, 5]
 
     def test_a_ceiling(self, admin, web, bakery, item, contact):
         line = {"name": "Design", "quantity": "40", "price": "100", "has_ceiling": True}

@@ -90,7 +90,7 @@ class ClientLine:
         [self.used] = shown_minutes([line.used_minutes], self.limit)
         self.left = None if self.available is None else max(0, self.available - self.used)
         self.extra_minutes = 0 if self.available is None else max(0, self.used - self.available)
-        self.used_inside = max(0, self.used - self.extra_minutes)
+        self.used_inside = self.used - self.extra_minutes
         # In a one-off budget every hour is billed
         self.extra = (line.line.extra if line.budget.every else ExtraHours.BILLED) if self.extra_minutes else None
 
@@ -109,8 +109,7 @@ def client_hours(sums) -> dict | None:
     return {
         "agreed_minutes": add_up(line.line.own_minutes if sums.period else line.available for line in lines),
         "rolled_minutes": sum(line.line.rolled_minutes for line in lines) if sums.period else 0,
-        # A line that starts below zero has nothing to use, and doesn't take from another
-        "available_minutes": add_up(None if line.available is None else max(0, line.available) for line in lines),
+        "available_minutes": add_up(line.available for line in lines),
         "used_minutes": sum(line.used_inside for line in lines if line.available is not None),
         "used_open_minutes": sum(line.used for line in lines if line.available is None),
         "left_minutes": add_up(line.left for line in lines),
