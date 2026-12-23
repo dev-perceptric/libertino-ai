@@ -37,6 +37,7 @@ import { RuleStateBadge } from "../rule-state";
 import { RuleThingsProvider, useRuleThings, useRuleThingsValue } from "../rule-things";
 import { RunsTab } from "../runs-tab";
 import { TestPanel } from "../test-panel";
+import { usePlaces } from "../use-places";
 import { FIX_PARAM, useRuleActions } from "../use-rule-actions";
 import { RuleEditor } from "./rule-editor";
 
@@ -261,6 +262,7 @@ export const RulePage = observer(function RulePage(props: Props) {
   const { t } = useTranslation();
   const isNew = ruleId === NEW;
   const { isKnown, canView } = useRulesAccess(workspaceSlug);
+  const { isAdmin } = usePlaces(workspaceSlug);
   const { data: rule, error, mutate } = useAutomationRule(workspaceSlug, isNew ? undefined : ruleId);
   const { data: list, error: listError } = useAutomationRules(workspaceSlug, projectId);
   const { data: options, error: optionsError, mutate: retryOptions } = useRuleOptions(workspaceSlug);
@@ -301,7 +303,7 @@ export const RulePage = observer(function RulePage(props: Props) {
         <RuleEditor
           workspaceSlug={workspaceSlug}
           rule={undefined}
-          startContent={getNewContent(projectId)}
+          startContent={getNewContent(isAdmin, projectId)}
           options={options}
           isFixing={false}
           onSaved={(saved) => router.replace(getBuilderPath(workspaceSlug, saved.id))}

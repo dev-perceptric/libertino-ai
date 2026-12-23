@@ -81,9 +81,10 @@ const NEW_ACTIONS: { [TKind in TRuleActionKind]: () => Extract<TRuleAction, { do
 
 export const getNewAction = (kind: TRuleActionKind): TRuleAction => NEW_ACTIONS[kind]();
 
-export const getNewContent = (projectId?: string): TRuleContent => ({
+/** Only admins can make a rule for every project. Without a project, everyone else still has to pick theirs. */
+export const getNewContent = (isAdmin: boolean, projectId?: string): TRuleContent => ({
   name: "",
-  is_everywhere: !projectId,
+  is_everywhere: isAdmin && !projectId,
   project_ids: projectId ? [projectId] : [],
   trigger: {},
   conditions: getNoConditions(),
@@ -120,6 +121,9 @@ export const isClock = (trigger: TRuleTrigger): boolean => trigger.key === CLOCK
 
 /** One message about a whole list, so there's no record of its own. */
 export const isListMessage = (trigger: TRuleTrigger): boolean => isClock(trigger) && trigger.each?.as === "list";
+
+/** Whether it's clear where a rule works. Until then there's nothing to count or to show. */
+export const hasPlace = (where: TRuleWhere): boolean => where.is_everywhere || where.project_ids.length > 0;
 
 /** The project whose states, labels and modules a rule can use. */
 export const getOnlyProject = (where: TRuleWhere): string | undefined =>

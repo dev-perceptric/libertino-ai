@@ -50,9 +50,13 @@ def visible_projects(automation, ctx):
 
 
 def mark_all(automation, about, rows, ctx):
-    """Leave these records alone. When the conditions aren't true for one, the rule still waits until they are."""
+    """Leave these records alone. When the conditions aren't true for one, the rule still waits until they are.
+
+    Gives back how many they're true for. When a part of them is missing, nobody can tell, and the next run finds out.
+    """
     is_known = can_ask(automation.conditions, about)
-    matching = set(rows.filter(matching_q(automation.conditions, about, ctx)).values_list("pk", flat=True))
+    fits = rows.filter(matching_q(automation.conditions, about, ctx)) if is_known else rows.none()
+    matching = set(fits.values_list("pk", flat=True))
     AutomationMark.objects.bulk_create(
         (
             AutomationMark(automation=automation, record_id=pk, is_open=is_known and pk not in matching)
@@ -61,7 +65,7 @@ def mark_all(automation, about, rows, ctx):
         batch_size=1000,
         ignore_conflicts=True,
     )
-    return len(matching) if is_known else 0
+    return len(matching)
 
 
 def seed(automation, now=None):
