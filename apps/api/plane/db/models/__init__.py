@@ -161,3 +161,5 @@ from .time_off import (
     TimeOffUnit,
 )
 from .budget_period import BudgetPeriod, BudgetWarning, PeriodState, ServicePeriod
+from .expense import Expense, Payer
+from .person_cost import CostSettings, PersonCost
