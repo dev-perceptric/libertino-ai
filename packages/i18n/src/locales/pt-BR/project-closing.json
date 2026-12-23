@@ -13,20 +13,29 @@
     "retry": "Tentar novamente",
     "already_closed": "{name} já encerrou este projeto.",
     "already_archived": "Este projeto já está encerrado.",
+    "closed": {
+      "title": "Este projeto está encerrado",
+      "by": "{name} encerrou em {date}.",
+      "on": "Foi encerrado em {date}.",
+      "ask": "Se ainda houver algo a fazer, peça a um administrador do projeto para reabrir."
+    },
     "go_to_projects": "Ir para projetos",
     "open": {
       "work_items": {
         "title": "{count, plural, one {# item de trabalho aberto} many {# itens de trabalho abertos} other {# itens de trabalho abertos}}",
         "resolve": "Marcar como concluído",
-        "resolved": "{count, plural, one {# item de trabalho aberto será marcado como concluído.} many {# itens de trabalho abertos serão marcados como concluídos.} other {# itens de trabalho abertos serão marcados como concluídos.}}"
+        "resolved": "{count, plural, one {# item de trabalho aberto será marcado como concluído.} many {# itens de trabalho abertos serão marcados como concluídos.} other {# itens de trabalho abertos serão marcados como concluídos.}}",
+        "left": "{count, plural, one {# item de trabalho aberto continua aberto.} many {# itens de trabalho abertos continuam abertos.} other {# itens de trabalho abertos continuam abertos.}}"
       },
       "reviews": {
         "title": "{count, plural, one {# revisão aguarda o cliente} many {# revisões aguardam o cliente} other {# revisões aguardam o cliente}}",
         "resolve": "Retirar",
-        "resolved": "{count, plural, one {# revisão aberta será retirada.} many {# revisões abertas serão retiradas.} other {# revisões abertas serão retiradas.}}"
+        "resolved": "{count, plural, one {# revisão aberta será retirada.} many {# revisões abertas serão retiradas.} other {# revisões abertas serão retiradas.}}",
+        "left": "{count, plural, one {# revisão fica sem resposta.} many {# revisões ficam sem resposta.} other {# revisões ficam sem resposta.}}"
       },
       "requests": {
-        "title": "{count, plural, one {# solicitação aguarda sua resposta} many {# solicitações aguardam sua resposta} other {# solicitações aguardam sua resposta}}"
+        "title": "{count, plural, one {# solicitação aguarda sua resposta} many {# solicitações aguardam sua resposta} other {# solicitações aguardam sua resposta}}",
+        "left": "{count, plural, one {# solicitação fica sem resposta.} many {# solicitações ficam sem resposta.} other {# solicitações ficam sem resposta.}}"
       }
     },
     "client": {
@@ -39,7 +48,6 @@
     "check_intro": "Isto é o que acontece quando você encerra.",
     "summary": {
       "list": "O projeto sai da sua lista e vai para os projetos arquivados.",
-      "left": "{title}. Isso fica como está.",
       "client_keeps": "{client} ainda pode ler o que você compartilhou.",
       "client_loses": "{client} não pode mais ver o projeto.",
       "hours": "Horas, arquivos e comentários ficam.",
@@ -64,6 +72,10 @@
     },
     "delete": {
       "refused_title": "Este projeto não pode ser excluído",
+      "refused_hours": "Ele tem horas registradas. Encerre em vez de excluir: as horas ficam e ele sai da sua lista.",
+      "refused_hours_archived": "Ele tem horas registradas. Continua com seus projetos arquivados.",
+      "refused_timers": "Alguém ainda tem um cronômetro nele. Peça para salvar ou descartar primeiro, ou encerre o projeto.",
+      "refused_timers_archived": "Alguém ainda tem um cronômetro nele. Peça para salvar ou descartar primeiro.",
       "failed": "O projeto não foi excluído"
     },
     "archive_client": {
@@ -80,6 +92,10 @@
       "bring_back_failed": "O cliente não foi trazido de volta",
       "note": "Este cliente está arquivado. As pessoas deles não podem abrir o portal.",
       "refused_title": "Este cliente não pode ser excluído",
+      "refused_hours": "Há horas registradas para este cliente. Arquive em vez de excluir: as horas ficam e as pessoas deles perdem o acesso.",
+      "refused_hours_archived": "Há horas registradas para este cliente. Ele continua com seus clientes arquivados.",
+      "refused_timers": "Alguém ainda tem um cronômetro em trabalho para este cliente. Peça para salvar ou descartar primeiro, ou arquive o cliente.",
+      "refused_timers_archived": "Alguém ainda tem um cronômetro em trabalho para este cliente. Peça para salvar ou descartar primeiro.",
       "active": "Ativos",
       "archived": "Arquivados",
       "filter": "Quais clientes mostrar",

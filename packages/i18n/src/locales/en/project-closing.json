@@ -13,20 +13,29 @@
     "retry": "Try again",
     "already_closed": "{name} already closed this project.",
     "already_archived": "This project is already closed.",
+    "closed": {
+      "title": "This project is closed",
+      "by": "{name} closed it on {date}.",
+      "on": "It was closed on {date}.",
+      "ask": "Ask a project admin to open it again if there's more to do."
+    },
     "go_to_projects": "Go to projects",
     "open": {
       "work_items": {
         "title": "{count, plural, one {# open work item} other {# open work items}}",
         "resolve": "Mark as done",
-        "resolved": "{count, plural, one {# open work item gets marked as done.} other {# open work items get marked as done.}}"
+        "resolved": "{count, plural, one {# open work item gets marked as done.} other {# open work items get marked as done.}}",
+        "left": "{count, plural, one {# open work item stays open.} other {# open work items stay open.}}"
       },
       "reviews": {
         "title": "{count, plural, one {# review waits for the client} other {# reviews wait for the client}}",
         "resolve": "Take back",
-        "resolved": "{count, plural, one {# open review gets taken back.} other {# open reviews get taken back.}}"
+        "resolved": "{count, plural, one {# open review gets taken back.} other {# open reviews get taken back.}}",
+        "left": "{count, plural, one {# review stays without an answer.} other {# reviews stay without an answer.}}"
       },
       "requests": {
-        "title": "{count, plural, one {# request needs your answer} other {# requests need your answer}}"
+        "title": "{count, plural, one {# request needs your answer} other {# requests need your answer}}",
+        "left": "{count, plural, one {# request stays unanswered.} other {# requests stay unanswered.}}"
       }
     },
     "client": {
@@ -39,7 +48,6 @@
     "check_intro": "This is what happens when you close it.",
     "summary": {
       "list": "The project moves from your list to archived projects.",
-      "left": "{title}. That stays as it is.",
       "client_keeps": "{client} can still read what you shared.",
       "client_loses": "{client} can't see the project anymore.",
       "hours": "Hours, files and comments stay.",
@@ -64,6 +72,10 @@
     },
     "delete": {
       "refused_title": "This project can't be deleted",
+      "refused_hours": "It has hours on it. Close it instead: the hours stay, and it leaves your list.",
+      "refused_hours_archived": "It has hours on it. It stays with your archived projects.",
+      "refused_timers": "Someone still has a timer on it. Ask them to save or discard it first, or close the project instead.",
+      "refused_timers_archived": "Someone still has a timer on it. Ask them to save or discard it first.",
       "failed": "The project wasn't deleted"
     },
     "archive_client": {
@@ -80,6 +92,10 @@
       "bring_back_failed": "The client wasn't brought back",
       "note": "This client is archived. Their people can't open the portal.",
       "refused_title": "This client can't be deleted",
+      "refused_hours": "There are hours for them. Archive them instead: the hours stay, and their people lose access.",
+      "refused_hours_archived": "There are hours for them. They stay with your archived clients.",
+      "refused_timers": "Someone still has a timer on work for them. Ask them to save or discard it first, or archive the client instead.",
+      "refused_timers_archived": "Someone still has a timer on work for them. Ask them to save or discard it first.",
       "active": "Active",
       "archived": "Archived",
       "filter": "Which clients to show",

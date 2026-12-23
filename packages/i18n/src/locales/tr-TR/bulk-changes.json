@@ -73,7 +73,7 @@
       "none": "Bunların henüz tarihi yok. Değiştir ile tarih ekleyebilirsiniz.",
       "nothing": "Bu tarihlerin hiçbiri bu kadar kaydırılamaz.",
       "load_failed": "Yeni tarihler hesaplanamadı",
-      "submit": "{count, plural, one {# tarihi} other {# tarihi}} kaydır"
+      "submit": "{count, plural, one {# iş öğesinin} other {# iş öğesinin}} tarihlerini kaydır"
     },
     "project": {
       "title": "{count, plural, one {# iş öğesini} other {# iş öğesini}} kopyala veya taşı",
@@ -142,6 +142,9 @@
       "client_elsewhere": "O projede olmayan bir müşteri içinler. Bunları kopyalayabilirsiniz",
       "hours_elsewhere": "Saatleri başka bir müşteriye sayılırdı. Bunları kopyalayabilirsiniz",
       "unchanged": "Bunlar zaten doğruydu"
+    },
+    "history": {
+      "moved": "bunu {from} konumundan {to} konumuna taşıdı."
     }
   }
 }

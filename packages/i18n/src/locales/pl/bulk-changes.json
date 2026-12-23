@@ -73,7 +73,7 @@
       "none": "Żaden z nich nie ma jeszcze dat. Można je ustawić przyciskiem Zmień.",
       "nothing": "Żadnej z tych dat nie można przesunąć tak daleko.",
       "load_failed": "Nie udało się obliczyć nowych dat",
-      "submit": "Przesuń {count, plural, one {# datę} few {# daty} many {# dat} other {# daty}}"
+      "submit": "Przesuń daty: {count, plural, one {# element pracy} few {# elementy pracy} many {# elementów pracy} other {# elementu pracy}}"
     },
     "project": {
       "title": "Kopiuj lub przenieś {count, plural, one {# element pracy} few {# elementy pracy} many {# elementów pracy} other {# elementu pracy}}",
@@ -142,6 +142,9 @@
       "client_elsewhere": "Są dla klienta, którego nie ma w tym projekcie. Można je skopiować",
       "hours_elsewhere": "Ich godziny liczyłyby się innemu klientowi. Można je skopiować",
       "unchanged": "Tu już wszystko się zgadzało"
+    },
+    "history": {
+      "moved": "przenosi to z {from} do {to}."
     }
   }
 }

@@ -13,20 +13,29 @@
     "retry": "重试",
     "already_closed": "{name}已经结束了此项目。",
     "already_archived": "此项目已经结束。",
+    "closed": {
+      "title": "此项目已结束",
+      "by": "{name}于{date}结束了此项目。",
+      "on": "此项目于{date}结束。",
+      "ask": "如果还有工作要做，请让项目管理员重新打开它。"
+    },
     "go_to_projects": "前往项目",
     "open": {
       "work_items": {
         "title": "{count, plural, other {# 个未完成的工作项}}",
         "resolve": "标记为完成",
-        "resolved": "{count, plural, other {# 个未完成的工作项将标记为完成。}}"
+        "resolved": "{count, plural, other {# 个未完成的工作项将标记为完成。}}",
+        "left": "{count, plural, other {# 个未完成的工作项将保持未完成。}}"
       },
       "reviews": {
         "title": "{count, plural, other {# 个审阅正在等待客户}}",
         "resolve": "撤回",
-        "resolved": "{count, plural, other {# 个进行中的审阅将撤回。}}"
+        "resolved": "{count, plural, other {# 个进行中的审阅将撤回。}}",
+        "left": "{count, plural, other {# 个审阅将没有答复。}}"
       },
       "requests": {
-        "title": "{count, plural, other {# 个请求需要您答复}}"
+        "title": "{count, plural, other {# 个请求需要您答复}}",
+        "left": "{count, plural, other {# 个请求将没有答复。}}"
       }
     },
     "client": {
@@ -39,7 +48,6 @@
     "check_intro": "结束后会发生以下变化。",
     "summary": {
       "list": "项目会从您的列表移到已归档项目。",
-      "left": "{title}。保持原样。",
       "client_keeps": "{client}仍可查看您分享的内容。",
       "client_loses": "{client}将无法再看到此项目。",
       "hours": "工时、文件和评论都会保留。",
@@ -64,6 +72,10 @@
     },
     "delete": {
       "refused_title": "此项目无法删除",
+      "refused_hours": "项目中有工时。请改为结束项目：工时会保留，项目会从您的列表中移除。",
+      "refused_hours_archived": "项目中有工时。它会保留在已归档的项目中。",
+      "refused_timers": "还有人在此项目上计时。请先让对方保存或放弃计时，或者改为结束项目。",
+      "refused_timers_archived": "还有人在此项目上计时。请先让对方保存或放弃计时。",
       "failed": "项目未能删除"
     },
     "archive_client": {
@@ -80,6 +92,10 @@
       "bring_back_failed": "客户未能恢复",
       "note": "此客户已归档。其联系人无法打开门户。",
       "refused_title": "此客户无法删除",
+      "refused_hours": "此客户有工时。请改为归档：工时会保留，其联系人将失去访问权限。",
+      "refused_hours_archived": "此客户有工时。它会保留在已归档的客户中。",
+      "refused_timers": "还有人在为此客户的工作计时。请先让对方保存或放弃计时，或者改为归档客户。",
+      "refused_timers_archived": "还有人在为此客户的工作计时。请先让对方保存或放弃计时。",
       "active": "活跃",
       "archived": "已归档",
       "filter": "显示哪些客户",

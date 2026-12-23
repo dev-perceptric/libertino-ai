@@ -73,7 +73,7 @@
       "none": "Aucun n’a encore de date. Ajoutez-les avec Modifier.",
       "nothing": "Aucune de ces dates ne peut être autant décalée.",
       "load_failed": "Impossible de calculer les nouvelles dates",
-      "submit": "Décaler {count, plural, one {# date} many {# dates} other {# dates}}"
+      "submit": "Décaler les dates de {count, plural, one {# élément de travail} many {# éléments de travail} other {# éléments de travail}}"
     },
     "project": {
       "title": "Copier ou déplacer {count, plural, one {# élément de travail} many {# éléments de travail} other {# éléments de travail}}",
@@ -142,6 +142,9 @@
       "client_elsewhere": "Ils sont pour un client qui ne fait pas partie de ce projet. Copiez-les plutôt",
       "hours_elsewhere": "Leurs heures compteraient pour un autre client. Copiez-les plutôt",
       "unchanged": "Ils étaient déjà corrects"
+    },
+    "history": {
+      "moved": "a déplacé ceci de {from} vers {to}."
     }
   }
 }

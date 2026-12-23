@@ -73,7 +73,7 @@
       "none": "None of these have dates yet. Set them with Change.",
       "nothing": "None of these dates can be moved this far.",
       "load_failed": "We couldn't work out the new dates",
-      "submit": "Move {count, plural, one {# date} other {# dates}}"
+      "submit": "Move dates of {count, plural, one {# work item} other {# work items}}"
     },
     "project": {
       "title": "Copy or move {count, plural, one {# work item} other {# work items}}",
@@ -142,6 +142,9 @@
       "client_elsewhere": "They're for a client who isn't on that project. Copy them instead",
       "hours_elsewhere": "Their hours would count for another client. Copy them instead",
       "unchanged": "These were already right"
+    },
+    "history": {
+      "moved": "moved this from {from} to {to}."
     }
   }
 }

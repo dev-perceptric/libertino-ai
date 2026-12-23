@@ -73,7 +73,7 @@
       "none": "Các mục này chưa có ngày. Hãy đặt ngày bằng nút Thay đổi.",
       "nothing": "Không ngày nào trong số này dời xa đến vậy được.",
       "load_failed": "Chưa tính được ngày mới",
-      "submit": "Dời {count, plural, other {# ngày}}"
+      "submit": "Dời ngày của {count, plural, other {# mục công việc}}"
     },
     "project": {
       "title": "Sao chép hoặc di chuyển {count, plural, other {# mục công việc}}",
@@ -142,6 +142,9 @@
       "client_elsewhere": "Các mục này dành cho khách hàng không có trong dự án đó. Hãy sao chép",
       "hours_elsewhere": "Giờ làm sẽ được tính cho khách hàng khác. Hãy sao chép",
       "unchanged": "Các mục này vốn đã đúng"
+    },
+    "history": {
+      "moved": "đã chuyển mục này từ {from} sang {to}."
     }
   }
 }

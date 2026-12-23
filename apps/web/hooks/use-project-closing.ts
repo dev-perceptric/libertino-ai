@@ -5,7 +5,7 @@
  */
 
 import { useCallback } from "react";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 import type { KeyedMutator } from "swr";
 // plane imports
 import type { TProjectClosePayload, TProjectClosing } from "@plane/types";
@@ -15,6 +15,8 @@ import { useProject } from "@/hooks/store/use-project";
 import { ProjectClosingService } from "@/services/project-closing.service";
 
 const projectClosingService = new ProjectClosingService();
+
+const closingKey = (projectId: string): string => `PROJECT_CLOSING_${projectId}`;
 
 type TUseProjectClosing = {
   data: TProjectClosing | undefined;
@@ -28,8 +30,9 @@ type TUseProjectClosing = {
 /** What's open in a project, and closing or opening it. Loads nothing without a project. */
 export const useProjectClosing = (workspaceSlug: string, projectId: string | null): TUseProjectClosing => {
   const { setProjectArchivedAt } = useProject();
+  const { mutate: mutateKeys } = useSWRConfig();
   const { data, error, mutate } = useSWR(
-    projectId ? `PROJECT_CLOSING_${projectId}` : null,
+    projectId ? closingKey(projectId) : null,
     () => projectClosingService.closing(workspaceSlug, projectId ?? ""),
     // Someone may have finished work since, and a list that changes while you choose is confusing
     { revalidateOnFocus: false, revalidateIfStale: true }
@@ -50,7 +53,11 @@ export const useProjectClosing = (workspaceSlug: string, projectId: string | nul
     const closing = await projectClosingService.reopen(workspaceSlug, projectId);
     await mutate(closing, { revalidate: false });
     setProjectArchivedAt(projectId, null);
-  }, [mutate, projectId, setProjectArchivedAt, workspaceSlug]);
+    // States, cycles and the rest were empty while it was closed
+    void mutateKeys(
+      (key) => typeof key === "string" && key.toLowerCase().includes(projectId) && key !== closingKey(projectId)
+    );
+  }, [mutate, mutateKeys, projectId, setProjectArchivedAt, workspaceSlug]);
 
   return { data, error, mutate, close, reopen };
 };

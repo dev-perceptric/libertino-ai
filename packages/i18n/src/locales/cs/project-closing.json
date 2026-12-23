@@ -13,20 +13,29 @@
     "retry": "Zkusit znovu",
     "already_closed": "Tento projekt už je uzavřený. Kdo ho uzavřel: {name}.",
     "already_archived": "Tento projekt už je uzavřený.",
+    "closed": {
+      "title": "Tento projekt je uzavřený",
+      "by": "Uzavřeno {date}. Kdo ho uzavřel: {name}.",
+      "on": "Uzavřeno {date}.",
+      "ask": "Pokud je ještě co dělat, požádejte správce projektu, aby ho znovu otevřel."
+    },
     "go_to_projects": "Přejít na projekty",
     "open": {
       "work_items": {
         "title": "{count, plural, one {# otevřená pracovní položka} few {# otevřené pracovní položky} many {# otevřené pracovní položky} other {# otevřených pracovních položek}}",
         "resolve": "Označit jako hotové",
-        "resolved": "{count, plural, one {# otevřená pracovní položka se označí jako hotová.} few {# otevřené pracovní položky se označí jako hotové.} many {# otevřené pracovní položky se označí jako hotové.} other {# otevřených pracovních položek se označí jako hotové.}}"
+        "resolved": "{count, plural, one {# otevřená pracovní položka se označí jako hotová.} few {# otevřené pracovní položky se označí jako hotové.} many {# otevřené pracovní položky se označí jako hotové.} other {# otevřených pracovních položek se označí jako hotové.}}",
+        "left": "{count, plural, one {# otevřená pracovní položka zůstane otevřená.} few {# otevřené pracovní položky zůstanou otevřené.} many {# otevřené pracovní položky zůstane otevřených.} other {# otevřených pracovních položek zůstane otevřených.}}"
       },
       "reviews": {
         "title": "{count, plural, one {# kontrola čeká na klienta} few {# kontroly čekají na klienta} many {# kontroly čeká na klienta} other {# kontrol čeká na klienta}}",
         "resolve": "Stáhnout zpět",
-        "resolved": "{count, plural, one {# otevřená kontrola se stáhne zpět.} few {# otevřené kontroly se stáhnou zpět.} many {# otevřené kontroly se stáhne zpět.} other {# otevřených kontrol se stáhne zpět.}}"
+        "resolved": "{count, plural, one {# otevřená kontrola se stáhne zpět.} few {# otevřené kontroly se stáhnou zpět.} many {# otevřené kontroly se stáhne zpět.} other {# otevřených kontrol se stáhne zpět.}}",
+        "left": "{count, plural, one {# kontrola zůstane bez odpovědi.} few {# kontroly zůstanou bez odpovědi.} many {# kontroly zůstane bez odpovědi.} other {# kontrol zůstane bez odpovědi.}}"
       },
       "requests": {
-        "title": "{count, plural, one {# požadavek čeká na vaši odpověď} few {# požadavky čekají na vaši odpověď} many {# požadavku čeká na vaši odpověď} other {# požadavků čeká na vaši odpověď}}"
+        "title": "{count, plural, one {# požadavek čeká na vaši odpověď} few {# požadavky čekají na vaši odpověď} many {# požadavku čeká na vaši odpověď} other {# požadavků čeká na vaši odpověď}}",
+        "left": "{count, plural, one {# požadavek zůstane bez odpovědi.} few {# požadavky zůstanou bez odpovědi.} many {# požadavku zůstane bez odpovědi.} other {# požadavků zůstane bez odpovědi.}}"
       }
     },
     "client": {
@@ -39,7 +48,6 @@
     "check_intro": "Tohle se stane, když ho uzavřete.",
     "summary": {
       "list": "Projekt se přesune z vašeho seznamu do archivovaných projektů.",
-      "left": "{title}. To zůstane, jak to je.",
       "client_keeps": "{client} může dál číst, co jste sdíleli.",
       "client_loses": "{client} už projekt neuvidí.",
       "hours": "Hodiny, soubory a komentáře zůstanou.",
@@ -64,6 +72,10 @@
     },
     "delete": {
       "refused_title": "Tento projekt nejde smazat",
+      "refused_hours": "Jsou na něm hodiny. Raději ho uzavřete: hodiny zůstanou a projekt zmizí z vašeho seznamu.",
+      "refused_hours_archived": "Jsou na něm hodiny. Zůstane mezi vašimi archivovanými projekty.",
+      "refused_timers": "Někdo tu má ještě časovač. Požádejte ho, ať ho nejdřív uloží nebo zahodí, nebo raději projekt uzavřete.",
+      "refused_timers_archived": "Někdo tu má ještě časovač. Požádejte ho, ať ho nejdřív uloží nebo zahodí.",
       "failed": "Projekt se nepodařilo smazat"
     },
     "archive_client": {
@@ -80,6 +92,10 @@
       "bring_back_failed": "Klienta se nepodařilo vrátit",
       "note": "Tento klient je archivovaný. Jeho lidé portál neotevřou.",
       "refused_title": "Tohoto klienta nejde smazat",
+      "refused_hours": "Pro tohoto klienta jsou zapsané hodiny. Raději ho archivujte: hodiny zůstanou a jeho lidé ztratí přístup.",
+      "refused_hours_archived": "Pro tohoto klienta jsou zapsané hodiny. Zůstane mezi vašimi archivovanými klienty.",
+      "refused_timers": "Někdo má ještě časovač na práci pro tohoto klienta. Požádejte ho, ať ho nejdřív uloží nebo zahodí, nebo raději klienta archivujte.",
+      "refused_timers_archived": "Někdo má ještě časovač na práci pro tohoto klienta. Požádejte ho, ať ho nejdřív uloží nebo zahodí.",
       "active": "Aktivní",
       "archived": "Archivovaní",
       "filter": "Které klienty zobrazit",

@@ -73,7 +73,7 @@
       "none": "Nessuno ha ancora delle date. Le imposti con Modifica.",
       "nothing": "Nessuna di queste date può essere spostata così tanto.",
       "load_failed": "Non è stato possibile calcolare le nuove date",
-      "submit": "Sposta {count, plural, one {# data} many {# date} other {# date}}"
+      "submit": "Sposta le date di {count, plural, one {# elemento di lavoro} many {# elementi di lavoro} other {# elementi di lavoro}}"
     },
     "project": {
       "title": "Copia o sposta {count, plural, one {# elemento di lavoro} many {# elementi di lavoro} other {# elementi di lavoro}}",
@@ -142,6 +142,9 @@
       "client_elsewhere": "Sono per un cliente che non fa parte di quel progetto. Provi a copiarli",
       "hours_elsewhere": "Le loro ore conterebbero per un altro cliente. Provi a copiarli",
       "unchanged": "Erano già a posto"
+    },
+    "history": {
+      "moved": "ha spostato questo da {from} a {to}."
     }
   }
 }
