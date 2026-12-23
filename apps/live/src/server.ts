@@ -21,6 +21,7 @@ import { CONTROLLERS } from "@/controllers";
 import { env } from "@/env";
 // hocuspocus server
 import { HocusPocusServerManager } from "@/hocuspocus";
+import { documentRequests } from "@/lib/documents/requests";
 import { drainCollaborationServer, withinShutdownDeadline } from "@/lib/drain-server";
 import { WS_MAX_PAYLOAD_BYTES } from "@/lib/unauthenticated-socket-guard";
 // redis
@@ -66,6 +67,8 @@ export class Server {
     this.app.use(compression({ level: env.COMPRESSION_LEVEL, threshold: env.COMPRESSION_THRESHOLD }));
     // Logging middleware
     this.app.use(loggerMiddleware);
+    // Documents for clients check the key and take a bigger body
+    this.app.use(`${env.LIVE_BASE_PATH}/documents`, documentRequests());
     // Body parsing middleware
     this.app.use(express.json());
     this.app.use(express.urlencoded({ extended: true }));
