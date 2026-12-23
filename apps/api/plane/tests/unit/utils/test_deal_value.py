@@ -90,9 +90,10 @@ def test_a_retainer(lines, fields, months, amount, total, counts_as):
     assert shown == [amount, total, counts_as]
 
 
-def test_a_line_that_was_closed_has_no_fee_next_month():
+def test_a_line_that_stopped_has_no_fee_next_month():
     lines = [{"quantity": 30, "price": 100}, {"quantity": 5, "price": 100, "closed_at": datetime(2026, 12, 1)}]
     assert value_of(lines, kind="retainer").amount == 3000
+    assert value_of(lines).amount == 3500
 
 
 def test_rounding_happens_per_line():
