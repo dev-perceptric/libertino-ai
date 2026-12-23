@@ -26,6 +26,7 @@ export const NAMESPACES = [
   "dashboards",
   "project-overview",
   "project-settings",
+  "reports",
   "settings",
   "stickies",
   "template",

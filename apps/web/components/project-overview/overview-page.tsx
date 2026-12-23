@@ -39,6 +39,7 @@ import { ProjectDetails } from "./details";
 import { HealthBadge } from "./health-badge";
 import { daysUntil, useDates } from "./helper";
 import { ProjectProgressBar } from "./progress-bar";
+import { ProjectReports } from "./project-reports";
 import { UpdateCard } from "./update-card";
 import { UpdateDialog } from "./update-dialog";
 
@@ -218,6 +219,7 @@ export const ProjectOverviewPage = observer(function ProjectOverviewPage(props: 
           {overview && (
             <aside className="flex shrink-0 flex-col gap-8 border-t border-subtle px-page-x py-6 xl:w-80 xl:overflow-y-auto xl:border-t-0 xl:border-l xl:px-5">
               <ProjectDetails workspaceSlug={workspaceSlug} projectId={projectId} clients={overview.clients} />
+              <ProjectReports workspaceSlug={workspaceSlug} projectId={projectId} />
               <section className="flex flex-col gap-3">
                 <h2 className="text-body-sm-semibold text-primary">{t("project_overview.updates.title")}</h2>
                 {overview.updates.length > 0 ? (

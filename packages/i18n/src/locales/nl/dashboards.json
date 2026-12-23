@@ -51,7 +51,10 @@
       "split": "Verdelen per",
       "kind": "Tonen als",
       "change": "Je dashboard aanpassen",
-      "change_description": "Klik op het potlood bij een grafiek om die te wijzigen. Je kunt een grafiek ook verslepen, of aan de rechterrand trekken om de breedte te wijzigen."
+      "change_description": "Klik op het potlood bij een grafiek om die te wijzigen. Je kunt een grafiek ook verslepen, of aan de rechterrand trekken om de breedte te wijzigen.",
+      "from": "Cijfers uit",
+      "from_count": "Een telling",
+      "from_report": "Een opgeslagen rapport"
     },
     "actions": {
       "move_back": "{name} naar voren verplaatsen",
@@ -81,6 +84,53 @@
     },
     "nobody": "Niet toegewezen",
     "others": "{count, plural, one {# andere} other {# andere}}",
-    "nothing": "Er is nu niets om te tonen."
+    "more": "{count, plural, one {En nog #} other {En nog #}}",
+    "more_with": "{count, plural, one {En nog #, met {value}} other {En nog #, samen {value}}}",
+    "earlier": "{count, plural, one {# eerdere datum staat er niet bij.} other {# eerdere datums staan er niet bij.}} In een lijngrafiek passen ze allemaal.",
+    "too_long": "Dat zijn te veel datums voor één grafiek. Kies week of maand, of een kortere periode.",
+    "behind": "{name}: {value}. Bekijk wat erachter zit",
+    "nothing": "Er is nu niets om te tonen.",
+    "in_period": {
+      "done": "Afgeronde werkitems",
+      "hours": "Uren",
+      "worth": "Waarde van declarabele tijd"
+    },
+    "bar": {
+      "title": "Periode en filters",
+      "open_count": "Periode en filters ({count})",
+      "own_period": "Eigen periode per grafiek",
+      "compare": "Vergelijken met",
+      "no_compare": "Niet vergelijken",
+      "nothing": "Niets",
+      "previous": "De periode ervoor",
+      "last_year": "Dezelfde periode vorig jaar",
+      "all_client": "Alle klanten",
+      "all_project": "Alle projecten",
+      "all_person": "Iedereen",
+      "reset": "Opnieuw instellen"
+    },
+    "compare": {
+      "change": "{change} ten opzichte van {before}, {days}",
+      "same": "Hetzelfde als {days}",
+      "new": "Nieuw, niets in {days}",
+      "nothing": "Ook niets in {days}",
+      "was": "Het was {before}, {days}"
+    },
+    "ignored": {
+      "period": "Zoals het nu is",
+      "compare": "Dit kun je niet met een andere periode vergelijken.",
+      "client": "Dit rapport kun je niet op klant filteren.",
+      "project": "Dit rapport kun je niet op project filteren.",
+      "person": "Dit rapport kun je niet op persoon filteren."
+    },
+    "report": {
+      "title": "Rapport",
+      "open": "Open het rapport",
+      "all_rows": "Bekijk alle {count} rijen",
+      "missing": "Dit rapport is verwijderd of niet met je gedeeld.",
+      "gone": "Een rapport dat je niet kunt openen",
+      "private": "Alleen jij en beheerders zien deze grafiek. Deel het rapport om hem aan iedereen te laten zien.",
+      "people": "Alleen mensen met wie dit rapport is gedeeld, zien deze grafiek."
+    }
   }
 }

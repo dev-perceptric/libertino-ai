@@ -22,6 +22,9 @@ class Dashboard(BaseModel):
     name = models.CharField(max_length=100, blank=True)
     # What each chart counts and how it looks, in the order they're shown. See ChartSerializer
     charts = models.JSONField(default=list)
+    # One period and filters for every chart. Empty: each chart's own. See DashboardSerializer
+    period = models.JSONField(default=dict)
+    filters = models.JSONField(default=dict)
 
     class Meta:
         verbose_name = "Dashboard"

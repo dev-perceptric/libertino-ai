@@ -51,7 +51,10 @@
       "split": "Split by",
       "kind": "Show as",
       "change": "Change your dashboard",
-      "change_description": "Pick the pencil on a chart to change it. You can also drag a chart to move it, or pull its right edge to change its width."
+      "change_description": "Pick the pencil on a chart to change it. You can also drag a chart to move it, or pull its right edge to change its width.",
+      "from": "Numbers from",
+      "from_count": "A count",
+      "from_report": "A saved report"
     },
     "actions": {
       "move_back": "Move {name} back",
@@ -81,6 +84,53 @@
     },
     "nobody": "Not assigned",
     "others": "{count, plural, one {# other} other {# others}}",
-    "nothing": "Nothing to show right now."
+    "more": "{count, plural, one {And # more} other {And # more}}",
+    "more_with": "{count, plural, one {And # more, with {value}} other {And # more, with {value} together}}",
+    "earlier": "{count, plural, one {# earlier date isn't shown.} other {# earlier dates aren't shown.}} A line chart has room for all of them.",
+    "too_long": "That's too many dates for one chart. Go by week or month, or pick a shorter period.",
+    "behind": "{name}: {value}. See what's behind it",
+    "nothing": "Nothing to show right now.",
+    "in_period": {
+      "done": "Finished work items",
+      "hours": "Hours",
+      "worth": "Worth of billable time"
+    },
+    "bar": {
+      "title": "Period and filters",
+      "open_count": "Period and filters ({count})",
+      "own_period": "Each chart's own period",
+      "compare": "Compare with",
+      "no_compare": "Don't compare",
+      "nothing": "Nothing",
+      "previous": "The period before",
+      "last_year": "The same period last year",
+      "all_client": "All clients",
+      "all_project": "All projects",
+      "all_person": "Everyone",
+      "reset": "Reset"
+    },
+    "compare": {
+      "change": "{change} from {before}, {days}",
+      "same": "The same as {days}",
+      "new": "New, with nothing in {days}",
+      "nothing": "Nothing in {days} either",
+      "was": "It was {before}, {days}"
+    },
+    "ignored": {
+      "period": "As it is now",
+      "compare": "This can't be compared with another period.",
+      "client": "This report can't be filtered by client.",
+      "project": "This report can't be filtered by project.",
+      "person": "This report can't be filtered by person."
+    },
+    "report": {
+      "title": "Report",
+      "open": "Open the report",
+      "all_rows": "See all {count} rows",
+      "missing": "This report was deleted, or it isn't shared with you.",
+      "gone": "A report you can't open",
+      "private": "Only you and admins can see this chart. Share the report to show it to everyone.",
+      "people": "Only people this report is shared with can see this chart."
+    }
   }
 }

@@ -14,11 +14,14 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { ArrowLeftOutline, DeleteOutline, EditOutline, MoveHorizontalOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
-import type { TDashboardChart } from "@plane/types";
+import type { TDashboardItem, TReportPage } from "@plane/types";
 import { cn } from "@plane/utils";
+// hooks
+import { useReport } from "@/hooks/use-reports";
 // local imports
 import { ChartView } from "./chart-view";
-import { COLUMNS, useChartTitle } from "./helper";
+import { COLUMNS, isReportChart, useChartTitle } from "./helper";
+import { ReportChartView } from "./report-chart-card";
 
 const DRAG_TYPE = "DASHBOARD_CHART";
 
@@ -39,7 +42,9 @@ export type TChartActions = {
 
 type Props = {
   workspaceSlug: string;
-  chart: TDashboardChart;
+  chart: TDashboardItem;
+  /** The period and filters of the whole dashboard */
+  choices: TReportPage;
   /** The chart before this one, to move in front of */
   previousId?: string;
   isSelected: boolean;
@@ -48,7 +53,7 @@ type Props = {
 };
 
 export function ChartCard(props: Props) {
-  const { workspaceSlug, chart, previousId, isSelected, actions } = props;
+  const { workspaceSlug, chart, choices, previousId, isSelected, actions } = props;
   // refs
   const cardRef = useRef<HTMLElement>(null);
   const isResizing = useRef(false);
@@ -58,9 +63,13 @@ export function ChartCard(props: Props) {
   // hooks
   const { t } = useTranslation();
   const getTitle = useChartTitle();
+  const { data: report } = useReport(workspaceSlug, isReportChart(chart) ? chart.report_id : undefined);
   // derived values
   const { id, width } = chart;
-  const title = getTitle(chart);
+  const title = isReportChart(chart)
+    ? chart.name || report?.name || t("dashboards.report.title")
+    : getTitle(chart, Boolean(choices.period));
+  const isNumber = isReportChart(chart) ? report?.definition.chart.kind === "number" : chart.kind === "number";
   const isEditing = Boolean(actions);
   const onMove = actions?.onMove;
 
@@ -157,7 +166,7 @@ export function ChartCard(props: Props) {
                 name: title,
               })}
               icon={<Icon icon={MoveHorizontalOutline} />}
-              onClick={() => actions.onResize(id, width === COLUMNS ? (chart.kind === "number" ? 1 : 2) : COLUMNS)}
+              onClick={() => actions.onResize(id, width === COLUMNS ? (isNumber ? 1 : 2) : COLUMNS)}
             />
             <IconButton
               variant="ghost"
@@ -169,7 +178,11 @@ export function ChartCard(props: Props) {
           </span>
         )}
       </header>
-      <ChartView workspaceSlug={workspaceSlug} chart={chart} />
+      {isReportChart(chart) ? (
+        <ReportChartView workspaceSlug={workspaceSlug} chart={chart} choices={choices} />
+      ) : (
+        <ChartView workspaceSlug={workspaceSlug} chart={chart} choices={choices} />
+      )}
       {actions && (
         // The button above does the same for someone without a mouse
         <span

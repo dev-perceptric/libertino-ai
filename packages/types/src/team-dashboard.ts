@@ -5,6 +5,7 @@
  */
 
 import type { TAmount } from "./time-tracking";
+import type { TReportCompare, TReportDays, TReportIgnored, TReportPeriod } from "./reports";
 
 export type TChartMeasure = "open" | "done" | "waiting" | "late" | "hours" | "worth";
 
@@ -24,10 +25,19 @@ export type TDashboardChart = {
   width: number;
 };
 
+/** A saved report on a dashboard. Its name is the report's, unless someone gave it another one. */
+export type TDashboardReportChart = Pick<TDashboardChart, "id" | "name" | "width"> & { report_id: string };
+
+export type TDashboardItem = TDashboardChart | TDashboardReportChart;
+
 export type TDashboardPayload = {
   /** Empty: the ready-made dashboard. */
   name: string;
-  charts: TDashboardChart[];
+  charts: TDashboardItem[];
+  /** For all charts together. Empty: each chart has its own dates. */
+  period: Partial<TReportPeriod> & { compare?: TReportCompare };
+  /** Null is no client, or nobody */
+  filters: Partial<Record<"client" | "project" | "person", (string | null)[]>>;
 };
 
 export type TDashboard = TDashboardPayload & {
@@ -49,4 +59,8 @@ export type TDashboardChartData = {
   rows: TChartRow[];
   /** What the work is worth in other currencies than the workspace's, which aren't in the total. */
   others?: TAmount[];
+  /** The real dates, when the whole dashboard has a period */
+  period?: TReportDays;
+  compare?: TReportDays & { total: number; rows: TChartRow[] };
+  ignored?: TReportIgnored[];
 };

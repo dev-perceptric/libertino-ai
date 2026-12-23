@@ -51,7 +51,10 @@
       "split": "分け方",
       "kind": "表示形式",
       "change": "ダッシュボードを変更",
-      "change_description": "グラフの鉛筆アイコンをクリックすると変更できます。ドラッグで移動したり、右端を引いて幅を変えたりすることもできます。"
+      "change_description": "グラフの鉛筆アイコンをクリックすると変更できます。ドラッグで移動したり、右端を引いて幅を変えたりすることもできます。",
+      "from": "数字の出どころ",
+      "from_count": "件数や時間の集計",
+      "from_report": "保存したレポート"
     },
     "actions": {
       "move_back": "{name}を前に移動",
@@ -81,6 +84,53 @@
     },
     "nobody": "担当者なし",
     "others": "{count, plural, other {他#件}}",
-    "nothing": "今は表示するものがありません。"
+    "more": "{count, plural, other {ほか#件}}",
+    "more_with": "{count, plural, other {ほか#件（合計{value}）}}",
+    "earlier": "{count, plural, other {以前の#件の日付は表示していません。}}折れ線グラフならすべて表示できます。",
+    "too_long": "1つのグラフには日付が多すぎます。週または月ごとにするか、短い期間を選んでください。",
+    "behind": "{name}：{value}。内訳を見る",
+    "nothing": "今は表示するものがありません。",
+    "in_period": {
+      "done": "完了した作業項目",
+      "hours": "時間",
+      "worth": "請求対象の時間の金額"
+    },
+    "bar": {
+      "title": "期間とフィルター",
+      "open_count": "期間とフィルター（{count}）",
+      "own_period": "グラフごとの期間",
+      "compare": "比較対象",
+      "no_compare": "比較しない",
+      "nothing": "なし",
+      "previous": "直前の期間",
+      "last_year": "前年の同じ期間",
+      "all_client": "すべてのクライアント",
+      "all_project": "すべてのプロジェクト",
+      "all_person": "全員",
+      "reset": "リセット"
+    },
+    "compare": {
+      "change": "{days}の{before}と比べて{change}",
+      "same": "{days}と同じ",
+      "new": "新規。{days}はありませんでした",
+      "nothing": "{days}もありませんでした",
+      "was": "{days}は{before}"
+    },
+    "ignored": {
+      "period": "現在の状況",
+      "compare": "別の期間とは比較できません。",
+      "client": "このレポートはクライアントで絞り込めません。",
+      "project": "このレポートはプロジェクトで絞り込めません。",
+      "person": "このレポートは人で絞り込めません。"
+    },
+    "report": {
+      "title": "レポート",
+      "open": "レポートを開く",
+      "all_rows": "{count}行すべてを見る",
+      "missing": "このレポートは削除されたか、あなたと共有されていません。",
+      "gone": "開けないレポート",
+      "private": "このグラフが見えるのは、あなたと管理者だけです。全員に見せるには、レポートを共有してください。",
+      "people": "このグラフが見えるのは、レポートを共有されている人だけです。"
+    }
   }
 }
