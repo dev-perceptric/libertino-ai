@@ -16,44 +16,37 @@ from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied
 
 # Module imports
-from plane.app.permissions import ROLE
 from plane.db.models import (
+    START_WORK,
     Budget,
     BudgetKind,
     BudgetState,
+    ClientCompany,
     ClientContact,
+    ClientStage,
     Deal,
     DealMove,
     DealStage,
     ExtraHours,
     LostReason,
-    MoneyAccess,
     PeriodLength,
     StageKind,
     UnusedHours,
     Workspace,
-    WorkspaceMember,
 )
 from plane.utils import proposals
 from plane.utils.activity import Change, changes_between, record_activity
 from plane.utils.budget import decimals
 from plane.utils.budget_history import budget_facts, record_budget
-from plane.utils.budget_periods import today_in
+from plane.utils.budget_periods import remove_periods, today_in
 from plane.utils.client_portal import person_name
 from plane.utils.clients import clients_for, make_lead
+from plane.utils.deal_rules import CLOSED, DealError, check_open, has_time, people_with_money
+from plane.utils.deal_steps import add_step
 from plane.utils.deal_value import is_priced
 from plane.utils.money import Money
+from plane.utils.notify import notify
 from plane.utils.numbers import next_number
-
-
-class DealError(Exception):
-    """Why something can't be done, in words for the person who tried. The views answer with ``payload``."""
-
-    def __init__(self, message, *, field=None, code=None, status=400, **extra):
-        super().__init__(message)
-        self.status = status
-        named = {"field": field, "code": code}
-        self.payload = {"error": message, **{name: value for name, value in named.items() if value}, **extra}
 
 
 def deals_for(user, slug):
@@ -252,15 +245,9 @@ def remove_reason(reason):
 
 
 # Deals
-CLOSED = {StageKind.WON: "This deal is won.", StageKind.LOST: "This deal is lost. Reopen it first."}
 # What was agreed doesn't change on a won deal
 AGREED = ("client_id", "currency", "rough_value", "chance")
 PLAIN = ("name", "chance", "rough_value", "expected_close", "source")
-
-
-def check_open(deal):
-    if deal.stage.kind != StageKind.OPEN:
-        raise DealError(CLOSED[deal.stage.kind])
 
 
 def deal_facts(deal) -> dict:
@@ -407,26 +394,6 @@ def _owner_for(workspace, money, user_id):
     return people_with_money(workspace, [user_id], field="owner_id")[0]
 
 
-def people_with_money(workspace, user_ids, *, field):
-    """These people, if each of them is on the team and sees amounts. Otherwise the deal wouldn't open for them."""
-    members = WorkspaceMember.objects.filter(
-        workspace=workspace,
-        member_id__in=[user_id for user_id in user_ids if user_id],
-        role__gte=ROLE.MEMBER.value,
-        is_active=True,
-        member__is_active=True,
-        member__is_bot=False,
-    ).select_related("member")
-    found = {member.member_id: member for member in members}
-    if set(found) != set(user_ids):
-        raise DealError("Pick someone from the team.", field=field)
-    for member in found.values():
-        if member.role != ROLE.ADMIN.value and member.money_access == MoneyAccess.NONE:
-            name = person_name(member.member)
-            raise DealError(f"{name} can't see amounts yet. An admin can change that on the Members page.", field=field)
-    return [found[user_id].member for user_id in user_ids]
-
-
 PICK_A_CLIENT = "Pick a client, or type a new name."
 
 
@@ -524,3 +491,118 @@ def delete_deal(deal, *, by) -> None:
     record_activity(budget, "deleted", actor=by)
     deal.delete()
     budget.delete()
+
+
+# How a deal ends
+def _stage_of_kind(workspace, kind):
+    return next(stage for stage in stages_of(workspace) if stage.kind == kind)
+
+
+def win_deal(deal, *, by, source="hand", closes_proposal=False) -> None:
+    """The budget counts from now on, with the same services and prices. The caller holds the deal.
+
+    With ``source="proposal"`` the client said yes, so nothing here may refuse. ``by`` is then None, or whoever
+    on the team wrote it down.
+    """
+    is_by_hand = source == "hand"
+    if deal.stage.kind == StageKind.WON:
+        if not is_by_hand:
+            return
+        raise DealError("This deal is won already.", code="already_won", status=409)
+    if is_by_hand:
+        check_open(deal)
+        proposal = proposals.open_proposal(deal)
+        if proposal and not closes_proposal:
+            error = "The proposal is still open. Winning the deal closes it."
+            raise DealError(error, code="proposal_open", status=409, proposal=proposal)
+        proposals.close_proposals(deal, by=by)
+    budget = _hold_budget(deal)
+    before = budget_facts(budget)
+    budget.state = BudgetState.ACTIVE
+    budget.save(update_fields=["state", "updated_at", "updated_by"])
+    record_budget(budget, before, actor=by)
+    set_stage(
+        deal,
+        _stage_of_kind(deal.workspace, StageKind.WON),
+        by=by,
+        verb="won",
+        closed_at=timezone.now(),
+        lost_reason=None,
+        lost_note="",
+    )
+    _make_client(deal.client_id, by=by)
+    add_step(deal, text="Start the work", by=by, due_on=today_in(deal.workspace), kind=START_WORK)
+    if is_by_hand and deal.owner:
+        _tell_owner(deal, by)
+
+
+def _make_client(client_id, *, by):
+    """A lead who said yes is a client. Someone from the past stays that, as long as nobody says otherwise."""
+    client = ClientCompany.objects.select_for_update(no_key=True, of=("self",)).select_related("workspace")
+    client = client.get(pk=client_id)
+    if client.stage == ClientStage.LEAD:
+        client.stage = ClientStage.CLIENT
+        client.save(update_fields=["stage", "updated_at", "updated_by"])
+        changes = [Change("stage", ClientStage.LEAD.value, ClientStage.CLIENT.value)]
+        record_activity(client, "updated", actor=by, changes=changes)
+
+
+def _tell_owner(deal, by):
+    title = f"{deal.name} is won"
+    notify(
+        [deal.owner],
+        workspace=deal.workspace,
+        module="sales",
+        record=deal,
+        text_key="deals.notify.won",
+        params={"deal": deal.name, "client": deal.client.name},
+        url=f"/{deal.workspace.slug}/deals/{deal.id}",
+        actor=by,
+        email={
+            "subject": title,
+            "heading": title,
+            "body": f"{person_name(by)} marked this deal with {deal.client.name} as won.",
+            "button": "Open the deal",
+        },
+    )
+
+
+def reopen_deal(deal, *, by) -> None:
+    """Back to the open stage it was in last. The caller holds the deal.
+
+    The budget of a won deal is only offered again. Its project stays, so winning again can go on with it.
+    """
+    if deal.stage.kind == StageKind.OPEN:
+        raise DealError("This deal is open already.")
+    if deal.stage.kind == StageKind.WON:
+        _take_back_budget(deal, by=by)
+        deal.steps.filter(kind=START_WORK, done_at__isnull=True).delete()
+    was_in = deal.moves.order_by("-moved_at").values_list("from_stage_id", flat=True).first()
+    stages = open_stages_of(deal.workspace)
+    set_stage(
+        deal,
+        next((stage for stage in stages if stage.id == was_in), stages[0]),
+        by=by,
+        verb="reopened",
+        closed_at=None,
+        started_at=None,
+        lost_reason=None,
+        lost_note="",
+    )
+
+
+def _take_back_budget(deal, *, by):
+    # Whoever saves time holds the budget too, so nothing lands on it after this
+    budget = _hold_budget(deal)
+    if has_time(budget):
+        raise DealError("There's already time on this budget, so the deal stays won.")
+    before = budget_facts(budget)
+    remove_periods(budget.periods.all())
+    if budget.client_id != deal.client_id:
+        budget.project = None
+    budget.state, budget.is_first_by_day = BudgetState.PROPOSED, False
+    budget.starts_on = budget.ends_on = budget.paused_from = budget.paused_until = None
+    # It follows the deal again
+    budget.name, budget.owner, budget.client = deal.name, deal.owner, deal.client
+    budget.save()
+    record_budget(budget, before, actor=by)

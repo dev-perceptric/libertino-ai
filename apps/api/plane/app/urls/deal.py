@@ -4,6 +4,7 @@
 
 from django.urls import path
 
+from plane.app.views.deal.close import DealReopenEndpoint, DealWinEndpoint
 from plane.app.views.deal.deal import DealBoardEndpoint, DealEndpoint, DealKindEndpoint, DealMoveEndpoint, DealsEndpoint
 from plane.app.views.deal.stage import (
     DealStageEndpoint,
@@ -12,6 +13,7 @@ from plane.app.views.deal.stage import (
     LostReasonEndpoint,
     LostReasonsEndpoint,
 )
+from plane.app.views.deal.step import DealStepEndpoint, DealStepsEndpoint, MyDealStepsEndpoint
 from plane.app.views.deal.view import DealViewEndpoint, DealViewsEndpoint
 
 WORKSPACE = "workspaces/<str:slug>/"
@@ -22,6 +24,11 @@ urlpatterns = [
     path(f"{WORKSPACE}deals/<uuid:deal_id>/", DealEndpoint.as_view(), name="deal"),
     path(f"{WORKSPACE}deals/<uuid:deal_id>/move/", DealMoveEndpoint.as_view(), name="deal-move"),
     path(f"{WORKSPACE}deals/<uuid:deal_id>/kind/", DealKindEndpoint.as_view(), name="deal-kind"),
+    path(f"{WORKSPACE}deals/<uuid:deal_id>/win/", DealWinEndpoint.as_view(), name="deal-win"),
+    path(f"{WORKSPACE}deals/<uuid:deal_id>/reopen/", DealReopenEndpoint.as_view(), name="deal-reopen"),
+    path(f"{WORKSPACE}deals/<uuid:deal_id>/steps/", DealStepsEndpoint.as_view(), name="deal-steps"),
+    path(f"{WORKSPACE}deal-steps/mine/", MyDealStepsEndpoint.as_view(), name="my-deal-steps"),
+    path(f"{WORKSPACE}deal-steps/<uuid:step_id>/", DealStepEndpoint.as_view(), name="deal-step"),
     path(f"{WORKSPACE}deal-stages/", DealStagesEndpoint.as_view(), name="deal-stages"),
     path(f"{WORKSPACE}deal-stages/order/", DealStageOrderEndpoint.as_view(), name="deal-stage-order"),
     path(f"{WORKSPACE}deal-stages/<uuid:stage_id>/", DealStageEndpoint.as_view(), name="deal-stage"),

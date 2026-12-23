@@ -8,21 +8,19 @@ Whoever can open a deal sees its prices, so nothing is left out for some people.
 ``Money.deals()``.
 """
 
-# Python imports
-from datetime import date
-
 # Django imports
 from django.db.models import OuterRef, Prefetch, Subquery
 from django.utils import timezone
 from django.utils.functional import cached_property
 
 # Module imports
-from plane.app.permissions import ROLE
-from plane.db.models import DealMove, DealStep, Service, StageKind, User
+from plane.db.models import DealMember, DealMove, DealStep, Service, StageKind, User
 from plane.utils import proposals
 from plane.utils.api import person_data, person_ref
 from plane.utils.client_portal import person_name
 from plane.utils.clients import clients_for
+from plane.utils.deal_rules import has_time
+from plane.utils.deal_steps import DealTeam, next_step, step_order
 from plane.utils.deal_value import days_since, deal_value, money_text
 
 
@@ -33,19 +31,11 @@ def deals_with_relations(deals):
         deals.select_related("workspace", "stage", "owner", "client", "budget__client__workspace")
         .prefetch_related(
             Prefetch("budget__services", queryset=Service.objects.order_by("sort_order", "created_at")),
+            Prefetch("members", queryset=DealMember.objects.all()),
             Prefetch("steps", queryset=DealStep.objects.select_related("person")),
         )
         .annotate(in_stage_since=Subquery(moves.values("moved_at")[:1]))
     )
-
-
-def step_order(step):
-    """The earliest day first. Steps without one come after that, the oldest first."""
-    return (step.due_on is None, step.due_on or date.max, step.created_at)
-
-
-def next_step(steps):
-    return min((step for step in steps if step.done_at is None), key=step_order, default=None)
 
 
 class DealRows:
@@ -60,15 +50,8 @@ class DealRows:
 
     @cached_property
     def team(self):
-        """Who is on the team now, by id."""
-        members = User.objects.filter(
-            member_workspace__workspace__slug=self.money.slug,
-            member_workspace__role__gte=ROLE.MEMBER.value,
-            member_workspace__is_active=True,
-            member_workspace__deleted_at__isnull=True,
-            is_active=True,
-        )
-        return set(members.values_list("id", flat=True))
+        """Who is on the team now, and which deals they can open."""
+        return DealTeam(self.deals[0].workspace)
 
     @cached_property
     def clients(self):
@@ -86,13 +69,6 @@ class DealRows:
     def days_in_stage(self, deal):
         return days_since(deal.in_stage_since or deal.created_at, timezone.now(), deal.workspace.timezone)
 
-    def responsible(self, deal, step):
-        """Whoever a step is for now: its person, or the owner of the deal once that person left."""
-        return next(
-            (person for person in (step.person, deal.owner) if person and person.id in self.team),
-            None,
-        )
-
     def row(self, deal) -> dict:
         value, owner, step = self.values[deal.id], deal.owner, self.next_steps[deal.id]
         return {
@@ -107,7 +83,7 @@ class DealRows:
                 "stage": deal.client.stage,
                 "can_open": self.clients is None or deal.client_id in self.clients,
             },
-            "owner": {**person_data(owner), "has_left": owner.id not in self.team} if owner else None,
+            "owner": {**person_data(owner), "has_left": owner.id not in self.team.members} if owner else None,
             "currency": value.currency,
             "kind": deal.budget.kind,
             "months": deal.months,
@@ -125,7 +101,7 @@ class DealRows:
         }
 
     def _next_step(self, deal, step):
-        person = self.responsible(deal, step)
+        person = self.team.responsible(step, deal)
         return {
             "id": str(step.id),
             "text": step.text,
@@ -138,7 +114,7 @@ class DealRows:
         return step.done_at is None and step.due_on is not None and step.due_on < self.today
 
     def step(self, deal, step) -> dict:
-        person = self.responsible(deal, step)
+        person = self.team.responsible(step, deal)
         is_theirs = person is not None and person.id == self.money.user.id
         return {
             "id": str(step.id),
@@ -179,9 +155,14 @@ class DealRows:
             "client_is_fixed": proposals.client_is_fixed(deal),
             "start_job": None,
             "can_set_owner": self.money.is_admin,
-            "can_reopen": False,
+            "can_reopen": self.can_reopen(deal),
             "budget_can_open": self._can_open_budget(deal),
         }
+
+    def can_reopen(self, deal):
+        if deal.stage.kind == StageKind.OPEN or not self.money.changes_deal(deal):
+            return False
+        return deal.stage.kind == StageKind.LOST or not has_time(deal.budget)
 
     def _can_open_budget(self, deal):
         """After a win only its owner and people who see every budget can, not everyone on the deal."""

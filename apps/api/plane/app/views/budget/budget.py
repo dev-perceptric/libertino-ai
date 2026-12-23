@@ -37,6 +37,7 @@ from plane.db.models import (
     BudgetState,
     ClientCompany,
     ClientSees,
+    Deal,
     PeriodLength,
     PeriodState,
     Project,
@@ -431,10 +432,18 @@ class BudgetEndpoint(BudgetDetailView):
         with transaction.atomic():
             budget = self.budget_to_change(budget_id, is_locked_when_finished=False, for_update=True)
             refuse_proposed(budget)
+            self.refuse_from_deal(budget)
             TimeEntry.objects.filter(service__budget=budget).update(service=None)
             record_activity(budget, "deleted", actor=request.user)
             budget.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    def refuse_from_deal(self, budget):
+        """The deal would lose its prices, and what was agreed with the client."""
+        if Deal.objects.filter(budget=budget).exists():
+            deal = self.deals_of([budget]).get(budget.id)
+            name = f"the deal {deal['name']}" if deal else "a deal"
+            refuse(f"This budget comes from {name}, so it stays. Finish it instead.")
 
 
 class BudgetTimeBaseView(BudgetDetailView):
