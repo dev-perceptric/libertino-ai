@@ -10,7 +10,7 @@ from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import allow_permission
-from plane.app.views.planning.base import TEAM, DayField, PlanBaseView, checked
+from plane.app.views.planning.base import TEAM, DayField, PlanBaseView, checked, same_error
 from plane.db.models import BookingDivide
 from plane.utils.api import body
 from plane.utils.planning.errors import BookingError
@@ -35,10 +35,6 @@ HOW_OFTEN = "Repeat it every week or every month."
 # Ten years
 MAX_MOVE = 3660
 NO_VERSION = "Load the plan again, then change this booking."
-
-
-def same_error(message, *keys):
-    return {key: message for key in ("required", "null", "invalid", "not_a_list", *keys)}
 
 
 class PeopleField(serializers.ListField):

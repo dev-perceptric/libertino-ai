@@ -27,15 +27,16 @@ DAY_NEEDED = "Pick a first day."
 SPAN_ERROR = "Show between 1 and 189 days."
 
 
-def day_errors(message):
-    return {key: message for key in ("required", "null", "invalid", "datetime")}
+def same_error(message, *keys) -> dict:
+    """One text for everything that can be wrong with a field."""
+    return {key: message for key in ("required", "null", "blank", "invalid", "not_a_list", *keys)}
 
 
 class DayField(serializers.DateField):
     """A date near enough to plan with."""
 
     def __init__(self, message, **kwargs):
-        super().__init__(error_messages=day_errors(message), **kwargs)
+        super().__init__(error_messages=same_error(message, "datetime"), **kwargs)
 
     def to_internal_value(self, value):
         day = super().to_internal_value(value)
@@ -49,7 +50,7 @@ class SpanSerializer(serializers.Serializer):
     days = serializers.IntegerField(
         min_value=1,
         max_value=MAX_DAYS,
-        error_messages={key: SPAN_ERROR for key in ("required", "invalid", "min_value", "max_value")},
+        error_messages=same_error(SPAN_ERROR, "min_value", "max_value", "max_string_length"),
     )
 
 

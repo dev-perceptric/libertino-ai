@@ -22,12 +22,12 @@ from django.db import transaction
 from django.db.models import Count, Q
 
 # Module imports
-from plane.db.models import Booking, BookingDivide, Issue, Placeholder, WorkspaceMember
+from plane.db.models import Booking, BookingDivide, Issue, Placeholder, PlanChange, WorkspaceMember
 from plane.utils.client_portal import person_name
 from plane.utils.planning.access import PlanAccess
 from plane.utils.planning.days import booking_days, calendar_for, team_members
 from plane.utils.planning.errors import BookingError
-from plane.utils.planning.undo import keep_change, snapshot
+from plane.utils.planning.undo import is_same, keep_change, restore, snapshot
 from plane.utils.planning.repeats import occurrences
 from plane.utils.planning.writer import CONTENT, Writer, differs
 from plane.utils.project_team import add_to_project, missing_from
@@ -36,6 +36,7 @@ from plane.utils.time_tracking import MAX_MINUTES
 NO_PERSON = "Pick who you're booking."
 NOT_ON_THE_TEAM = "Pick someone from your team."
 WRONG_WORK_ITEM = "Pick a work item from this project."
+CLOSED = "This project is closed. Pick another one."
 NO_HOURS = "Fill in the hours."
 TOO_LONG_A_DAY = "A day has at most 24 hours."
 ONLY_YOURS = "You can only change bookings on projects you run."
@@ -157,8 +158,8 @@ class BookingSaver:
     @transaction.atomic
     def hand_over(self, picked, *, user_id=None, placeholder_id=None, add_people=False) -> Saved:
         """Give these to someone else. The days stay, and the hours follow the room of whoever gets them."""
-        self._look_up_one(user_id, placeholder_id)
         rows = self._pick(picked)
+        self._look_up_one(user_id, placeholder_id)
         self._give(rows, user_id, placeholder_id)
         self._check(rows, add_people)
         return self._write("hand_over", rows)
@@ -166,9 +167,9 @@ class BookingSaver:
     @transaction.atomic
     def hand_over_all(self, from_placeholder_id: UUID, *, user_id=None, placeholder_id=None, add_people=False) -> Saved:
         """Give everything a placeholder has to someone. What falls on days off only stays where it is."""
+        rows = self.writer.lock(self.access.bookings().filter(placeholder_id=from_placeholder_id))
         self._look_up_one(user_id, placeholder_id)
         [placeholder] = self._look_up({"placeholder_ids": [from_placeholder_id]})
-        rows = self.writer.lock(self.access.bookings().filter(placeholder=placeholder))
         if not rows:
             raise BookingError(f"{placeholder.name} has no bookings to hand over.")
         self._allow(rows)
@@ -233,7 +234,53 @@ class BookingSaver:
         self._check(kept, add_people)
         return self._write("copy_week", kept, left_out=len(allowed) - len(inside) + len(idle))
 
+    @transaction.atomic
+    def undo(self, change_id: UUID) -> Saved:
+        """Put back what this person changed last. People who joined a project by it stay there."""
+        change = self._last_change(change_id)
+        after = {UUID(row["id"]): row for row in change.after}
+        rows = self.writer.lock(Booking.all_objects.filter(workspace=self.workspace, id__in=after))
+        if len(rows) < len(after) or not all(is_same(row, after[row.id]) for row in rows):
+            raise BookingError("Someone changed these bookings since, so this can't be undone.", 409)
+        self._allow_undo(rows)
+        before = {UUID(row["id"]): row for row in change.before}
+        restored, removed = [row for row in rows if row.id in before], [row for row in rows if row.id not in before]
+        for row in restored:
+            restore(row, before[row.id])
+        self._look_again(restored)
+        self._allow_undo(restored)
+        self.writer.write(restored, removed, keep_stamps=True)
+        change.delete(soft=False)
+        return Saved(restored, [row.id for row in removed])
+
     # Finding
+
+    def _last_change(self, change_id) -> PlanChange:
+        found = PlanChange.objects.filter(workspace=self.workspace, id=change_id)
+        if found.exclude(user=self.user).exists():
+            raise BookingError("There's nothing here that you can undo.", 404)
+        own = PlanChange.objects.filter(workspace=self.workspace, user=self.user)
+        # Locked, so a double click undoes one thing
+        last = own.select_for_update(of=("self",)).order_by("-created_at").first()
+        if last and last.id == change_id:
+            return last
+        if last and found.exists():
+            raise BookingError("You changed something else after that. Undo that first.", 409)
+        raise BookingError("There's nothing to undo.", 409)
+
+    def _look_again(self, bookings) -> None:
+        """What a booking pointed to before can be closed or gone by now."""
+        self.writer.attach(bookings)
+        ids = {row.placeholder_id for row in bookings if row.placeholder_id}
+        rows = Placeholder.objects.select_for_update(no_key=True).filter(id__in=ids).order_by("id")
+        there = {row.id for row in rows}
+        for row in bookings:
+            if row.placeholder_id and row.placeholder_id not in there:
+                raise BookingError(f"{row.placeholder.name} isn't there anymore, so this can't be undone.", 409)
+            if row.project.deleted_at:
+                raise BookingError("This project isn't there anymore, so this can't be undone.", 409)
+            if row.project.archived_at:
+                raise BookingError(CLOSED)
 
     def _pick(self, picked: list[tuple[UUID, UUID]]) -> list[Booking]:
         """The bookings someone picked, locked, in their order. They have to be what that person saw."""
@@ -378,6 +425,11 @@ class BookingSaver:
             could = user_id == self.user.id and self.access.books_self_on(project_id)
             raise BookingError(SWITCHED_OFF if could and not self.access.settings.can_book_self else ONLY_YOURS, 403)
 
+    def _allow_undo(self, bookings) -> None:
+        if not all(self.access.names(row.project) for row in bookings):
+            raise BookingError(ONLY_YOURS, 403)
+        self._allow(bookings)
+
     def _check(self, bookings, add_people=False) -> None:
         """Everything that has to be right before these can be saved, as new or as changed ones."""
         before = {row.id: self.writer.before(row) for row in bookings}
@@ -404,7 +456,7 @@ class BookingSaver:
     def _check_values(self, bookings) -> None:
         for row in bookings:
             if row.project.archived_at:
-                raise BookingError("This project is closed. Pick another one.")
+                raise BookingError(CLOSED)
             check_days(row.first_day, row.last_day)
             if row.divide != BookingDivide.FULL:
                 if not row.minutes or row.minutes < 1:

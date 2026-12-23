@@ -19,6 +19,19 @@ def snapshot(booking) -> dict:
     return as_json({**values, "is_deleted": booking.deleted_at is not None})
 
 
+def is_same(booking, kept: dict) -> bool:
+    """Whether nobody touched it since. The same stamp is the same content."""
+    return str(booking.stamp) == kept["stamp"] and (booking.deleted_at is not None) == kept["is_deleted"]
+
+
+def restore(booking, kept: dict) -> None:
+    """Make it what it was, stamp included, so the change before this one can be undone as well."""
+    for name in SNAPSHOT_FIELDS:
+        field = next(field for field in Booking._meta.concrete_fields if field.attname == name)
+        setattr(booking, name, field.to_python(kept.get(name)))
+    booking.deleted_at = None
+
+
 def last_change(user, workspace) -> PlanChange | None:
     """The one that can be undone now."""
     return PlanChange.objects.filter(workspace=workspace, user=user).order_by("-created_at").first()
