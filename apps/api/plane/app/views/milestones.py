@@ -9,17 +9,17 @@ from django.db import transaction
 
 # Third party imports
 from rest_framework import status
-from rest_framework.exceptions import NotFound, PermissionDenied
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import allow_permission
 from plane.app.views.base import BaseAPIView
+from plane.app.views.plain_errors import PlainErrors
 from plane.app.views.portal.team import TEAM
 from plane.app.views.project_overview import is_project_admin
 from plane.db.models import Milestone, Project
 from plane.utils.activity import record_activity
-from plane.utils.client_portal import PortalError
 from plane.utils.milestones import (
     MilestoneSerializer,
     clean,
@@ -29,18 +29,6 @@ from plane.utils.milestones import (
     save_milestone,
     team_milestones,
 )
-
-
-class PlainErrors:
-    """Answers every refusal as ``{"error": text}``."""
-
-    def handle_exception(self, exc):
-        if isinstance(exc, PortalError):
-            return Response(exc.payload, status=status.HTTP_400_BAD_REQUEST)
-        response = super().handle_exception(exc)
-        if isinstance(exc, (NotFound, PermissionDenied)):
-            response.data = {"error": str(exc.detail)}
-        return response
 
 
 class MilestonesBaseView(PlainErrors, BaseAPIView):

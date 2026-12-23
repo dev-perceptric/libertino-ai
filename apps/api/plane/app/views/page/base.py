@@ -8,6 +8,7 @@ from datetime import datetime
 from django.core.serializers.json import DjangoJSONEncoder
 
 # Django imports
+from django.db import transaction
 from django.db.models import (
     Exists,
     OuterRef,
@@ -47,6 +48,7 @@ from plane.db.models import (
 )
 from plane.utils.error_codes import ERROR_CODES
 from plane.utils.order_queryset import PAGE_ORDER_BY_ALLOWLIST, sanitize_order_by
+from plane.utils.shared_pages import private_page_error
 
 # Local imports
 from ..base import BaseAPIView, BaseViewSet
@@ -171,7 +173,12 @@ class PageViewSet(BaseViewSet):
             serializer = PageDetailSerializer(page, data=request.data, partial=True)
             page_description = page.description_html
             if serializer.is_valid():
-                serializer.save()
+                with transaction.atomic():
+                    # A client may be reading it
+                    if serializer.validated_data.get("access") == Page.PRIVATE_ACCESS:
+                        if error := private_page_error(page):
+                            return Response({"error": error}, status=status.HTTP_400_BAD_REQUEST)
+                    serializer.save()
                 # capture the page transaction
                 if request.data.get("description_html"):
                     page_transaction.delay(
@@ -264,8 +271,13 @@ class PageViewSet(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        page.access = access
-        page.save()
+        with transaction.atomic():
+            # A client may be reading it
+            if str(access) != str(Page.PUBLIC_ACCESS):
+                if error := private_page_error(page):
+                    return Response({"error": error}, status=status.HTTP_400_BAD_REQUEST)
+            page.access = access
+            page.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     def list(self, request, slug, project_id):

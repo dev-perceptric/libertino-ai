@@ -6,7 +6,7 @@
 
 import json
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, timedelta
+from datetime import date
 from unittest import mock
 from uuid import uuid4
 
@@ -27,9 +27,11 @@ from plane.db.models import (
     Issue,
     Milestone,
     MilestoneWorkItem,
+    Project,
     State,
 )
 from plane.utils.milestones import move_milestone
+from plane.utils.registry import TEMPLATE_PARTS, load
 from plane.tests.factories import (
     ProjectFactory,
     ProjectMemberFactory,
@@ -686,3 +688,196 @@ class TestAtTheSameMoment:
         )
         assert [answer.status_code for answer in answers] == [200, 200]
         assert MilestoneWorkItem.objects.count() == 1
+
+
+PORTAL = "/api/portal/northside/milestones/"
+
+
+def _projects(client, **query):
+    response = client.get(PORTAL, query)
+    assert response.status_code == 200, response.data
+    return response.json()["projects"]
+
+
+def _names(client):
+    return [row["name"] for project in _projects(client) for row in project["milestones"]]
+
+
+class TestMilestonesInThePortal:
+    def test_two_clients_see_only_their_own(self, admin, base, web, make_project, make_client):
+        shop = make_project("SHOP", "Lumen shop")
+        acme, lumen = make_client("Acme", web), make_client("Lumen", web, shop)
+        for name, client in (("Acme draft", acme), ("Lumen draft", lumen), ("Team only", None)):
+            _add(admin, base, name=name, company_id=client and str(client.company.id))
+        _add(admin, f"/api/workspaces/northside/projects/{shop.id}", name="Shop opens")
+        assert _names(acme) == ["Acme draft"]
+        assert _names(lumen) == ["Shop opens", "Lumen draft"]
+        for client, others in ((acme, "Lumen"), (lumen, "Acme")):
+            seen = json.dumps(_projects(client))
+            assert others not in seen and "Team only" not in seen
+
+    def test_exactly_these_fields(self, admin, base, web, make_client):
+        acme = make_client("Acme", web)
+        done = _add(admin, base, name="Kick-off", date="2027-01-05", work_item_ids=[str(_issue(web).id)])
+        admin.patch(done, {"state": "done"}, format="json")
+        _add(admin, base, name="Launch", date="2027-02-01")
+        _add(admin, base, work_item_ids=[str(_issue(web, "completed").id)])
+        [project] = _projects(acme)
+        assert (project["project_name"], project["company_name"]) == ("Website", "Acme")
+        assert set(project) == {"project_name", "company_name", "milestones"}
+        first, second, third = project["milestones"]
+        assert first == {
+            "id": str(Milestone.objects.get(name="Kick-off").id),
+            "name": "Kick-off",
+            "date": "2027-01-05",
+            "color": "#1d4ed8",
+            "is_done": True,
+            "is_next": False,
+        }
+        assert [(row["name"], row["is_done"], row["is_next"]) for row in (second, third)] == [
+            ("First design", False, True),
+            ("Launch", False, False),
+        ]
+
+    def test_someone_who_works_at_two_clients_sees_both_apart(self, admin, base, web, make_client):
+        acme, lumen = make_client("Acme", web), make_client("Lumen", web)
+        ClientContact.objects.create(company=lumen.company, email="cleo@lumen.test", user=acme.user)
+        for client in (lumen, acme):
+            _add(admin, base, name=f"{client.company.name} draft", company_id=str(client.company.id))
+        assert [
+            (project["company_name"], [(row["name"], row["is_next"]) for row in project["milestones"]])
+            for project in _projects(acme)
+        ] == [("Acme", [("Acme draft", True)]), ("Lumen", [("Lumen draft", True)])]
+
+    @pytest.mark.parametrize("end", ["client_leaves", "archive_project", "delete_project", "delete", "team_only"])
+    def test_what_ends_it(self, end, admin, base, web, make_client):
+        acme = make_client("Acme", web)
+        url = _add(admin, base)
+        assert _names(acme) == ["First design"]
+        if end == "client_leaves":
+            ClientCompanyProject.objects.filter(company=acme.company).delete()
+        elif end == "archive_project":
+            Project.objects.filter(pk=web.pk).update(archived_at=timezone.now())
+        elif end == "delete_project":
+            Project.objects.filter(pk=web.pk).update(deleted_at=timezone.now())
+        elif end == "delete":
+            admin.delete(url)
+        else:
+            admin.patch(url, {"company_id": None}, format="json")
+        assert _projects(acme) == []
+
+    def test_a_new_date_shows_at_once_without_the_reason(self, admin, base, web, make_client):
+        acme = make_client("Acme", web)
+        url = _add(admin, base)
+        change = {"date": "2027-01-19", "tell_client": True, "reason": "The photos are late."}
+        admin.patch(url, change, format="json")
+        [project] = _projects(acme)
+        assert project["milestones"][0]["date"] == "2027-01-19"
+        assert "photos" not in json.dumps(project) and "12" not in project["milestones"][0]["date"]
+
+    def test_view_as_client_is_read_only(self, admin, base, web, make_client, member):
+        acme, lumen = make_client("Acme", web), make_client("Lumen", web)
+        _add(admin, base, company_id=str(acme.company.id))
+        assert _projects(admin, preview=str(acme.company.id)) == _projects(acme)
+        assert _projects(admin, preview=str(lumen.company.id)) == []
+        assert admin.post(f"{PORTAL}?preview={acme.company.id}", {}, format="json").status_code == 403
+        assert member(20).get(PORTAL, {"preview": str(acme.company.id)}).status_code == 404
+        # A client can't look around with it either
+        assert lumen.get(PORTAL, {"preview": str(acme.company.id)}).status_code == 404
+
+    def test_the_client_of_another_agency_and_everyone_else(self, admin, base, web, make_client, other_ws_project):
+        make_client("Acme", web)
+        _add(admin, base)
+        south = make_client("South client", other_ws_project, workspace=other_ws_project.workspace)
+        for client in (south, admin, _client(UserFactory())):
+            assert client.get(PORTAL).status_code == 404
+        assert south.get("/api/portal/southbank/milestones/").json() == {"projects": []}
+        assert APIClient().get(PORTAL).status_code == 401
+
+    def test_the_same_number_of_queries_for_one_and_many(self, admin, base, web, make_client):
+        acme = make_client("Acme", web)
+
+        def queries():
+            with CaptureQueriesContext(connection) as captured:
+                _projects(acme)
+            return len(captured)
+
+        _add(admin, base)
+        one = queries()
+        for _ in range(5):
+            _add(admin, base)
+        assert queries() == one
+
+
+class TestMilestonesInATemplate:
+    START, NEW_START = date(2027, 1, 4), date(2027, 3, 1)
+
+    @pytest.fixture
+    def part(self):
+        [part] = [part for part in load(TEMPLATE_PARTS) if part.key == "milestones"]
+        return part()
+
+    @pytest.fixture
+    def collected(self, part, admin, base, web, make_client):
+        """What a template keeps of a project with a milestone that's shared, done and linked to work."""
+        make_client("Acme", web)
+        self.old = _issue(web)
+        url = _add(admin, base, work_item_ids=[str(self.old.id)])
+        admin.patch(url, {"state": "done"}, format="json")
+        return part.collect(web, self.START)
+
+    def test_it_keeps_distances_and_no_client(self, collected):
+        assert collected == [
+            {
+                "name": "First design",
+                "days": 8,
+                "color": "#1d4ed8",
+                "is_shared": True,
+                "work_item_ids": [str(self.old.id)],
+            }
+        ]
+        assert "Acme" not in json.dumps(collected)
+
+    def test_a_new_project_gets_its_own_dates_work_and_client(
+        self, part, collected, admin, make_project, make_client, ws
+    ):
+        project = make_project("NEW")
+        lumen = make_client("Lumen", project)
+        new = _issue(project)
+        part.create(project, collected, {str(self.old.id): str(new.id)}, self.NEW_START, admin.user)
+        milestone = Milestone.objects.get(project=project)
+        assert (milestone.date, milestone.state, milestone.company) == (date(2027, 3, 9), "planned", lumen.company)
+        [row] = _listed(admin, f"/api/workspaces/northside/projects/{project.id}")
+        assert [item["id"] for item in row["items"]] == [str(new.id)]
+        assert _names(lumen) == ["First design"]
+
+    def test_with_no_client_or_several_nobody_is_picked(self, part, collected, admin, make_project, make_client):
+        alone, two = make_project("ALONE"), make_project("TWO")
+        make_client("Lumen", two), make_client("Dental", two)
+        for project in (alone, two):
+            part.create(project, collected, {}, self.NEW_START, admin.user)
+            assert Milestone.objects.get(project=project).company is None
+
+    def test_what_was_for_the_team_stays_with_the_team(self, part, admin, base, web, make_project, make_client):
+        make_client("Acme", web)
+        _add(admin, base, company_id=None)
+        [kept] = part.collect(web, self.START)
+        assert kept["is_shared"] is False
+        project = make_project("NEW")
+        make_client("Lumen", project)
+        part.create(project, [kept], {}, self.NEW_START, admin.user)
+        assert Milestone.objects.get(project=project).company is None
+
+    def test_work_that_did_not_come_along_is_left_out(self, part, collected, admin, make_project, other_ws_project):
+        project = make_project("NEW")
+        # Also when the list of new work names something that isn't in the new project
+        for ids in ({}, {str(self.old.id): str(_issue(other_ws_project).id)}):
+            part.create(project, collected, ids, self.NEW_START, admin.user)
+        assert Milestone.objects.filter(project=project).count() == 2
+        assert not MilestoneWorkItem.objects.filter(project=project).exists()
+
+    def test_the_history_says_it_came_from_a_template(self, part, collected, admin, make_project):
+        with mock.patch("plane.utils.milestones.record_activity") as record:
+            part.create(make_project("NEW"), collected, {}, self.NEW_START, admin.user)
+        [call] = record.call_args_list
+        assert (call.args[1], call.kwargs["source"], call.kwargs["actor"]) == ("created", "template", admin.user)
