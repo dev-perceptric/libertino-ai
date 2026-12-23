@@ -8,7 +8,7 @@
       "client": "What the client keeps",
       "check": "Check and close"
     },
-    "see_them": "See them",
+    "see_them": "Take a look",
     "nothing_open": "Everything's done. You can close it.",
     "load_failed": "We couldn't load what's still open. Check your connection and try again.",
     "retry": "Try again",
@@ -18,11 +18,13 @@
     "open": {
       "work_items": {
         "title": "{count, plural, one {# open work item} other {# open work items}}",
-        "resolve": "Mark as done"
+        "resolve": "Mark as done",
+        "resolved": "{count, plural, one {# open work item gets marked as done.} other {# open work items get marked as done.}}"
       },
       "reviews": {
         "title": "{count, plural, one {# review waits for the client} other {# reviews wait for the client}}",
-        "resolve": "Take them back"
+        "resolve": "Take back",
+        "resolved": "{count, plural, one {# open review gets taken back.} other {# open reviews get taken back.}}"
       },
       "requests": {
         "title": "{count, plural, one {# request needs your answer} other {# requests need your answer}}"
@@ -38,8 +40,7 @@
     "check_intro": "This is what happens when you close it.",
     "summary": {
       "list": "The project moves from your list to archived projects.",
-      "resolved": "{title}: {resolve}",
-      "left": "{title}: stays as it is",
+      "left": "{title}. That stays as it is.",
       "client_keeps": "{client} can still read what you shared.",
       "client_loses": "{client} can't see the project anymore.",
       "hours": "Hours, files and comments stay.",

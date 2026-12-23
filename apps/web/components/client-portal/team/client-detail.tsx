@@ -138,7 +138,10 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
       void mutate();
     } catch (e) {
       const { error: reason, blocked_by: blockedBy } = (e as TDeleteRefusal | undefined) ?? {};
-      if (reason && blockedBy) {
+      if (reason && blockedBy && isArchived) {
+        closeModal();
+        setToast({ type: "info", title: t("project_closing.archive_client.refused_title"), message: reason });
+      } else if (reason && blockedBy) {
         setRefusal(reason);
         setOpenModal("refused");
       } else showErrorToast(t("client_portal.clients.not_deleted"), e, t("client_portal.common.try_again"));

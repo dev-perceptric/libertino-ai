@@ -149,10 +149,7 @@ const CloseSteps = observer(function CloseSteps(props: Props & { onRestart: () =
     t("project_closing.summary.list"),
     ...open.map(({ key, text_key, count }) =>
       resolve.includes(key)
-        ? t("project_closing.summary.resolved", {
-            title: t(`${text_key}.title`, { count }),
-            resolve: t(`${text_key}.resolve`),
-          })
+        ? t(`${text_key}.resolved`, { count })
         : t("project_closing.summary.left", { title: t(`${text_key}.title`, { count }) })
     ),
     ...(clientNames
