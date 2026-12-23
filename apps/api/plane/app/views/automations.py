@@ -10,17 +10,18 @@ from django.utils import timezone
 
 # Third party imports
 from rest_framework import serializers, status
-from rest_framework.exceptions import NotFound
+from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
-from plane.db.models import AutomationSettings, Workspace
+from plane.db.models import Automation, AutomationSettings, AutomationState, Workspace
 from plane.utils.automations import answers, rules
 from plane.utils.automations.access import Editor, visible_automations
-from plane.utils.automations.content import names_for
+from plane.utils.automations.content import matches_data, names_for
 from plane.utils.automations.errors import ContentError, RuleError
+from plane.utils.automations.marks import seed
 from plane.utils.client_portal import person_name
 from plane.utils.modules import NeedsModule
 
@@ -109,6 +110,17 @@ class AutomationOptionsEndpoint(AutomationBaseView):
         return Response(answers.options_data(request.user, slug))
 
 
+class AutomationMatchesEndpoint(AutomationBaseView):
+    """How many records a list on the clock would go through now."""
+
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug):
+        if not Editor(request.user, slug).can_create():
+            raise PermissionDenied({"error": "You can't make rules here."})
+        body = {key: self.body.get(key) for key in ("is_everywhere", "project_ids", "about", "conditions")}
+        return Response(matches_data(body, request.user, self.workspace(slug)))
+
+
 class AutomationSettingsEndpoint(AutomationBaseView):
     """The switch that pauses every rule at once."""
 
@@ -142,4 +154,12 @@ class AutomationSettingsEndpoint(AutomationBaseView):
                 saved.paused_by = request.user if is_paused else None
                 saved.paused_at = timezone.now() if is_paused else None
                 saved.save()
+                if not is_paused:
+                    self.leave_alone(workspace)
         return self.answer(slug, saved)
+
+    def leave_alone(self, workspace):
+        """What went over a line during the pause doesn't start anything afterwards."""
+        on = Automation.objects.filter(workspace=workspace, state=AutomationState.ON)
+        for automation in on.select_related("workspace", "owner"):
+            seed(automation)

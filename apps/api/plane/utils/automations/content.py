@@ -27,7 +27,7 @@ from plane.db.models import ClientCompany, Label, Module, Project, ProjectMember
 from plane.utils.automations.access import Editor, owner_problems, sees_money
 from plane.utils.automations.conditions import is_group, leaves, ops_for
 from plane.utils.automations.dates import MAX_DAYS
-from plane.utils.automations.errors import ContentError
+from plane.utils.automations.errors import ContentError, RuleError
 from plane.utils.automations.matches import MAX_RECORDS, matching
 from plane.utils.automations.parts import CLOCK, Offer
 from plane.utils.automations.parts.base import PRIORITIES, STATE_GROUPS, Ctx, on_team
@@ -43,6 +43,7 @@ MAX_WORK_ITEM_NAME = 255
 MAX_ACTIONS = 10
 MAX_CONDITIONS = 20
 MAX_VALUES = 50
+FIRST_MATCHES = 5
 ACTIONS = ("tell", "email_client", "change", "make_work_item", "comment", "ask_update")
 # What a clock can do on its own, without going through a list
 CLOCK_ACTIONS = ("tell", "make_work_item")
@@ -553,6 +554,11 @@ def find_things(looks, user, workspace):
     return found
 
 
+def _part(look):
+    part = {"part": look.part, "index": look.index, "code": look.code}
+    return {**part, "path": list(look.path)} if look.path else part
+
+
 def missing_parts(automation, offer=None):
     """What keeps a rule from running: ``[{part, index, code, path?}]``. Empty parts, and things that are gone or
     that its owner can't open."""
@@ -564,11 +570,8 @@ def missing_parts(automation, offer=None):
             thing = found.get((look.kind, look.id))
             if thing and (look.project_id is None or look.project_id == thing[1]):
                 continue
-        part = {"part": look.part, "index": look.index, "code": look.code}
-        if look.path:
-            part["path"] = list(look.path)
-        if part not in missing:
-            missing.append(part)
+        if _part(look) not in missing:
+            missing.append(_part(look))
     return missing
 
 
@@ -654,3 +657,37 @@ def _long_list(automation, about, each):
     rows = matching(about, groups, ctx, is_everywhere=automation.is_everywhere, project_ids=automation.project_ids)
     total = rows.count()
     return [{"code": "list_filter_soon_full", "total": total}] if total > MAX_RECORDS else []
+
+
+def matches_data(data, user, workspace):
+    """How many records a list would hold, and the first few of them. Someone sees only what they can open."""
+    each = {"about": data["about"], "conditions": data["conditions"], "as": "each"}
+    content = clean_content(
+        {
+            "name": "List",
+            "is_everywhere": data["is_everywhere"] or False,
+            "project_ids": data["project_ids"],
+            "trigger": {"key": CLOCK, "each": each},
+        },
+        user,
+        workspace,
+    )
+    offer = Offer(workspace.slug)
+    missing = [_part(look) for look in _walk(content, offer) if look.part == "when" and not look.id]
+    missing = [part for part in missing if part["code"] != "clock"]
+    if missing:
+        raise RuleError("Fill in the filter first.", missing=missing)
+    about = offer.about(content["trigger"])
+    ctx = Ctx(workspace=workspace, owner=user, now=timezone.now())
+    rows = matching(
+        about,
+        [content["trigger"]["each"]["conditions"]],
+        ctx,
+        is_everywhere=content["is_everywhere"],
+        project_ids=content["project_ids"],
+    )
+    return {
+        "total": rows.count(),
+        "limit": MAX_RECORDS,
+        "first": [about.name(record) for record in rows.order_by("created_at", "id")[:FIRST_MATCHES]],
+    }

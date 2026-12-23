@@ -8,13 +8,30 @@
 from celery import shared_task
 
 # Module imports
-from plane.utils.automations.engine import execute
+from plane.utils.automations import clock, runs
 from plane.utils.exception_logger import log_exception
 
 
 @shared_task
 def run_automation(run_id):
     try:
-        execute(run_id)
+        runs.execute(run_id)
+    except Exception as error:
+        log_exception(error)
+
+
+@shared_task
+def tick():
+    """Every five minutes: rules that wait for a day, and runs that got stuck."""
+    try:
+        clock.tick()
+    except Exception as error:
+        log_exception(error)
+
+
+@shared_task
+def clean_up():
+    try:
+        clock.clean_up()
     except Exception as error:
         log_exception(error)

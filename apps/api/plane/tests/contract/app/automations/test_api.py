@@ -329,6 +329,7 @@ class TestDoors:
             ("get", f"{BASE}/automations/options/", None),
             ("get", f"{BASE}/automation-settings/", None),
             ("patch", f"{BASE}/automation-settings/", {"is_paused": True}),
+            ("post", f"{BASE}/automations/matches/", {"about": "work_item"}),
         ]
 
     def ask(self, user, method, path, body):

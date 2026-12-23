@@ -15,6 +15,7 @@ from plane.db.models import Automation, AutomationState, AutomationVersion
 from plane.utils.automations.access import Editor
 from plane.utils.automations.content import CONTENT_FIELDS, clean_content, content_of, missing_parts, problems
 from plane.utils.automations.errors import RuleError
+from plane.utils.automations.marks import seed
 from plane.utils.automations.parts import Offer
 from plane.utils.client_portal import person_name
 
@@ -90,7 +91,7 @@ def create(data, user, workspace):
         _turn_on(automation)
     automation.save()
     write_version(automation, ["on"] if state == AutomationState.ON else [], user)
-    automation.left_alone = 0
+    automation.left_alone = seed(automation) if state == AutomationState.ON else 0
     return automation
 
 
@@ -125,6 +126,8 @@ def change(automation, data, user):
         automation.version += 1
         automation.save()
         write_version(automation, changed, user)
+    if is_on and {"on", "where", "when", "owner"} & set(changed):
+        automation.left_alone = seed(automation)
     return automation
 
 

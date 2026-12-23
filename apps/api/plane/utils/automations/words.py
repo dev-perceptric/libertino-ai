@@ -62,10 +62,11 @@ def fill(text, about, record, ctx, *, reader=None, client=False, extra=None):
             return short_date(add_working_days(ctx.today, days, ctx) if working else ctx.today + timedelta(days=days))
         if match[2] or (key not in known and key not in FROM_STEP and key != "link"):
             return match[0]
-        if key == "link" and (about is None or key in extra):
+        if key == "link" and (record is None or key in extra):
             return extra.get(key, "")
         word = known.get(key)
-        is_hidden = client and not is_for_client(key, about)
+        # A message about a whole list has no single record to take words from
+        is_hidden = (word is not None and record is None) or (client and not is_for_client(key, about))
         if word and word.is_money and not is_hidden:
             is_hidden = reader is None or not sees_money(reader, ctx.slug)
         if is_hidden or (word is None and key != "link" and key not in extra):

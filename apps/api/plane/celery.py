@@ -98,6 +98,14 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.exporter_expired_task.delete_old_s3_link",
         "schedule": crontab(hour=3, minute=45),  # UTC 03:45
     },
+    "check-every-five-minutes-for-rules-that-are-due": {
+        "task": "plane.bgtasks.automations_task.tick",
+        "schedule": crontab(minute="*/5"),
+    },
+    "check-every-day-to-clean-up-rules": {
+        "task": "plane.bgtasks.automations_task.clean_up",
+        "schedule": crontab(hour=3, minute=50),  # UTC 03:50
+    },
 }
 
 

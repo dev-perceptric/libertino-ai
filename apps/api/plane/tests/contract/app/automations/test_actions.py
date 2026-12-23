@@ -304,7 +304,7 @@ class TestMake:
 
         with (
             mock.patch.object(MakeWorkItem, "do", side_effect=ValueError("boom")),
-            mock.patch("plane.utils.automations.engine.log_exception"),
+            mock.patch("plane.utils.automations.runs.log_exception"),
         ):
             steps = do(
                 item,
