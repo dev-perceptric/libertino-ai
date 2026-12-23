@@ -399,14 +399,27 @@ def reopen_project(project, *, actor):
 
 def closing_data(project, reader):
     closing = open_closing(project) if project.archived_at else None
+    closed = {
+        "is_closed": project.archived_at is not None,
+        "closed_at": closing.closed_at if closing else project.archived_at,
+        "closed_by": person_name(closing.closed_by) if closing else "",
+    }
+    if not is_lead(reader, project):
+        # Enough to know who to ask
+        return {
+            **closed,
+            "client_keeps_access": None,
+            "clients": [],
+            "open": [],
+            "can_delete": False,
+            "blocked_by": [],
+        }
     keeps_it = blocked_by(project, reader)
     clients = ClientCompany.objects.filter(
         company_projects__project=project, company_projects__deleted_at__isnull=True
     ).distinct()
     return {
-        "is_closed": project.archived_at is not None,
-        "closed_at": closing.closed_at if closing else project.archived_at,
-        "closed_by": person_name(closing.closed_by) if closing else "",
+        **closed,
         # Empty for a project that was only archived: nobody chose yet
         "client_keeps_access": closing.client_keeps_access if closing else None,
         "clients": [{"id": str(client.id), "name": client.name} for client in clients],

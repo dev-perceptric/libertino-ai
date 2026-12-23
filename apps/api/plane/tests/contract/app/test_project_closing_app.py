@@ -505,6 +505,15 @@ class TestAccess:
         assert _close(client, web).status_code == expected
         assert Project.objects.filter(pk=web.id, archived_at__isnull=False).exists() is (expected == 200)
 
+    @pytest.mark.parametrize("role", [15, 5])
+    def test_everyone_on_it_sees_who_closed_it(self, admin, web, person, role):
+        reader = client_for(person(role=role, projects=[web], project_role=role))
+        closed_by = _close(admin, web).data["closed_by"]
+        seen = reader.get(_url(web))
+        assert (seen.status_code, seen.data["is_closed"], seen.data["closed_by"]) == (200, True, closed_by)
+        assert closed_by and not seen.data["clients"] and not seen.data["open"] and not seen.data["can_delete"]
+        assert reader.delete(_url(web)).status_code == 403
+
     def test_a_secret_project_is_not_given_away(self, web, person):
         Project.objects.filter(pk=web.id).update(network=0)
         outsider = client_for(person())
