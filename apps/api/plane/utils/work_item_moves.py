@@ -58,7 +58,7 @@ from plane.db.models import (
     UserRecentVisit,
 )
 from plane.db.models.portal import share_new_work
-from plane.db.models.time_tracking import hold_project, hold_projects
+from plane.db.models.time_tracking import hold_project
 from plane.utils.bulk_changes import (
     RELATIONS,
     BulkError,
@@ -703,10 +703,7 @@ class MoveBack:
         self.results = {UUID(result["id"]): result for result in results}
         self.issues = {issue.id: issue for issue in issues.values() if issue.id in self.results}
         self.old_projects = {}
-        project_ids = {result["fields"]["project_id"][0] for result in results}
-        # Wait for someone who closes or deletes one of them right now
-        hold_projects(project_ids)
-        for project_id in project_ids:
+        for project_id in {result["fields"]["project_id"][0] for result in results}:
             try:
                 project = find_target(actor, change.workspace.slug, project_id)
             except BulkError:

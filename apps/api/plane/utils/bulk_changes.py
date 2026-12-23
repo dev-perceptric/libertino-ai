@@ -713,16 +713,16 @@ def tell_clients_later(change):
     )
 
 
+def hold_projects_of(issue_ids, *others):
+    """Before the work items, in the same order as someone who closes the project. New rows need it at the end."""
+    projects = Issue.objects.filter(id__in=issue_ids).order_by().values_list("project_id", flat=True).distinct()
+    hold_projects({*projects, *filter(None, others)})
+
+
 def run_chunk(change, handler, ids):
     """Change the next few work items. False when the change was stopped meanwhile."""
     with transaction.atomic():
-        # Before the work items, in the same order as someone who closes the project. New rows need it at the end
-        hold_projects(
-            {
-                *Issue.objects.filter(id__in=ids).order_by().values_list("project_id", flat=True).distinct(),
-                *filter(None, [change.request.get("project_id")]),
-            }
-        )
+        hold_projects_of(ids, change.request.get("project_id"))
         current = BulkChange.objects.select_for_update().get(pk=change.pk)
         if current.state != BulkChangeState.RUNNING:
             return False
@@ -790,6 +790,9 @@ def run_undo(change_id):
 def undo_chunk(change_id):
     """Put the next few work items back. False when there's nothing left to do."""
     with transaction.atomic():
+        todo = [result for result in BulkChange.objects.get(pk=change_id).results if not result.get("undone")][:CHUNK]
+        came_from = [result["fields"].get("project_id", [None])[0] for result in todo]
+        hold_projects_of([issue_id for result in todo for issue_id in (result["id"], *result["created"])], *came_from)
         changes = BulkChange.objects.select_for_update(of=("self",)).select_related("workspace", "actor")
         change = changes.get(pk=change_id)
         if change.state != BulkChangeState.UNDOING:

@@ -66,7 +66,7 @@ from plane.tests.northside import (
     ws,
 )
 from plane.utils import registry
-from plane.utils.bulk_changes import SetFields, run_bulk_change
+from plane.utils.bulk_changes import SetFields, Undo, run_bulk_change
 from plane.utils.closing import CloseCheck
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -545,7 +545,8 @@ class TestAtTheSameMoment:
         winner = next(answer for answer in answers if answer.status_code == 200)
         assert ProjectClosing.objects.get().client_keeps_access is winner.data["client_keeps_access"]
 
-    def test_a_bulk_change_in_the_same_project(self, admin, ws, web):
+    @pytest.mark.parametrize("what", ["change", "undo"])
+    def test_a_bulk_change_in_the_same_project(self, admin, ws, web, what):
         """Both take the project first, so neither waits for the other forever."""
         ids = [str(add_item(web, f"Page {number}").id) for number in range(45)]
         label = Label.objects.create(name="Urgent", project=web, workspace=ws)
@@ -553,31 +554,42 @@ class TestAtTheSameMoment:
         change = {"kind": "set", "issue_ids": ids, "values": values}
         has_the_items = Event()
 
+        def hold_on():
+            has_the_items.set()
+            # Long enough for closing to get to the work items
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT pg_sleep(1)")
+
         def apply(handler, planned):
-            if "labels" in handler.values:
-                has_the_items.set()
-                # Long enough for closing to get to the work items
-                with connection.cursor() as cursor:
-                    cursor.execute("SELECT pg_sleep(1)")
+            if what == "change" and "labels" in handler.values:
+                hold_on()
             return real_apply(handler, planned)
+
+        def restore(undoing, *args):
+            hold_on()
+            return real_restore(undoing, *args)
 
         def close():
             has_the_items.wait(10)
             return _close(admin, web, resolve=["work_items"])
 
-        real_apply = SetFields.apply
+        real_apply, real_restore = SetFields.apply, Undo.restore_fields
         with (
             mock.patch("plane.utils.bulk_changes.issue_activity"),
             mock.patch("plane.utils.bulk_changes.model_activity"),
             mock.patch.object(SetFields, "apply", autospec=True, side_effect=apply),
+            mock.patch.object(Undo, "restore_fields", autospec=True, side_effect=restore),
         ):
-            changed, closed = at_once(
-                lambda: client_for(ws.owner).post(f"{BASE}/bulk-changes/", change, format="json"), close
-            )
-        assert (changed.status_code, changed.data["change"]["state"]) == (201, "done")
+            client, url = client_for(ws.owner), f"{BASE}/bulk-changes/"
+            if what == "undo":
+                made = client.post(url, change, format="json").data["change"]
+                url, change = f"{url}{made['id']}/undo/", {}
+            changed, closed = at_once(lambda: client.post(url, change, format="json"), close)
+        state = "done" if what == "change" else "undone"
+        assert changed.status_code in (200, 201) and changed.data["change"]["state"] == state, changed.data
         assert closed.status_code == 200, closed.data
         assert not Issue.objects.filter(project=web).exclude(state__group="completed").exists()
-        assert IssueLabel.objects.filter(label=label).count() == 45
+        assert IssueLabel.objects.filter(label=label).count() == (45 if what == "change" else 0)
 
     def test_two_people_open(self, admin, ws, web):
         _close(admin, web)
