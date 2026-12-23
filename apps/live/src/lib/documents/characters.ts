@@ -13,6 +13,9 @@ const INVISIBLE = /[\p{Cc}\p{Cf}\p{Variation_Selector}]/u;
 // A person reads them, so a few are enough
 const MOST_NAMED = 20;
 
+// New lines of other programs. Two of them are invisible, and no font has them.
+const OTHER_LINE_ENDS = /\r\n?|[\v\f\u0085\u2028\u2029]/g;
+
 // "fi" as one character, as text copied from a PDF has it
 const LIGATURE = /[\uFB00-\uFB06]/;
 
@@ -42,7 +45,7 @@ export const prepare = <T>(value: T, letters: ReadonlySet<number>): T => {
   const text = (original: string): string => {
     let result = "";
     let dropped = false;
-    for (const letter of original.replace(/\r\n?/g, "\n").normalize("NFC")) {
+    for (const letter of original.replace(OTHER_LINE_ENDS, "\n").normalize("NFC")) {
       const shown = showable(letter, letters);
       if (shown === undefined) missing.add(letter);
       else if (shown === "") dropped ||= EMOJI.test(letter);

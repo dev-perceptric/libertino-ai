@@ -26,6 +26,15 @@ const parse = <T,>(schema: z.ZodType<T>, value: unknown): T => {
   return result.data;
 };
 
+/** With a logo the name isn't on the page, so letters we can't show in it don't matter. */
+const hiddenName = (name: string, letters: ReadonlySet<number>): string => {
+  try {
+    return prepare(name, letters);
+  } catch {
+    return "";
+  }
+};
+
 // The day of drawing would make two drawings of the same document differ
 const NO_DATE = new Date(0);
 
@@ -38,7 +47,13 @@ export const renderDocument = async (request: unknown): Promise<Buffer> => {
 
   const letters = await loadFonts();
   const { logo, ...look } = style;
-  const ready = prepare({ data: parse(template.schema, data), look }, letters);
+  const ready = prepare(
+    {
+      data: parse(template.schema, data),
+      look: { ...look, name: logo ? hiddenName(look.name, letters) : look.name },
+    },
+    letters
+  );
 
   forgetShapes();
   const file = await pdf(

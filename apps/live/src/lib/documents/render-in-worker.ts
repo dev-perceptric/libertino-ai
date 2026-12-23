@@ -23,5 +23,11 @@ const queue = new RenderQueue({
     }),
 });
 
+// Half of the queue, so there's always room for a document that goes to a client
+const MOST_PREVIEWS_WAITING = 10;
+
+const isPreview = (request: unknown): boolean => (request as { template?: unknown } | undefined)?.template === "sample";
+
 /** Draws a document in the background. Fails with a `DocumentError`. */
-export const renderInWorker = (request: unknown): Promise<Buffer> => queue.draw(request);
+export const renderInWorker = (request: unknown): Promise<Buffer> =>
+  queue.draw(request, isPreview(request) ? MOST_PREVIEWS_WAITING : undefined);

@@ -149,6 +149,15 @@ describe("the drawing queue", () => {
     expect(await Promise.all(kept)).toHaveLength(3);
   });
 
+  it("keeps room for others when a kind of document may only fill a part", async () => {
+    const queue = queueOf({ mostWaiting: 3 });
+    const kept = [0, 1, 2].map((name) => queue.draw({ name, wait: 30 }, 2));
+    await expect(queue.draw({ name: "one preview too many" }, 2)).rejects.toMatchObject({ code: "busy" });
+    kept.push(queue.draw({ name: "an invoice" }));
+    await expect(queue.draw({ name: "one too many" })).rejects.toMatchObject({ code: "busy" });
+    expect(await Promise.all(kept)).toHaveLength(4);
+  });
+
   it("gives the memory back after a while without documents", async () => {
     const queue = queueOf({ idleMs: 50 });
     await queue.draw({ name: "a" });

@@ -65,6 +65,11 @@ describe("letters", () => {
     expect(prepare("one\r\ntwo\tthree", letters)).toBe("one\ntwo three");
   });
 
+  it("starts a new line where another program did", () => {
+    for (const separator of ["\u2028", "\u2029", "\u000B", "\u000C", "\u0085", "\r"])
+      expect(prepare(`one${separator}two`, letters)).toBe("one\ntwo");
+  });
+
   it("names letters it can't show", () => {
     expect(unsupported("שלום")).toBe("שלום");
     expect(unsupported({ lines: [{ text: "Hi" }, { text: "مم" }], name: "ไ" })).toBe("مไ");
@@ -109,6 +114,20 @@ describe("amounts and dates", () => {
   it("never loses a cent", () => {
     expect(formatFor("en").money("12345678901234.56", "USD")).toBe("$12,345,678,901,234.56");
     expect(formatFor("en").number("12345678901234.56")).toBe("12,345,678,901,234.56");
+    expect(formatFor("en").money("0.125", "USD")).toBe("$0.125");
+    // Written without cents by default, though they have them
+    for (const currency of ["HUF", "IDR", "PKR", "COP", "ALL"]) {
+      expect(formatFor("en").money("100.50", currency)).toBe(`${currency}\u00A0100.50`);
+      expect(formatFor("en").money("100.5", currency)).toBe(`${currency}\u00A0100.50`);
+      expect(formatFor("en").money("-301.5", currency)).toBe(`-${currency}\u00A0301.50`);
+    }
+    expect(formatFor("de").money("1234.5", "HUF")).toBe("1.234,50\u00A0HUF");
+  });
+
+  it("shows no cents that aren't there", () => {
+    expect(formatFor("en").money("100.00", "HUF")).toBe("HUF\u00A0100");
+    expect(formatFor("ja").money("1000.00", "JPY")).toBe("¥1,000");
+    expect(formatFor("en").money("5.5000", "USD")).toBe("$5.50");
   });
 
   it("shows a quantity without useless zeros", () => {

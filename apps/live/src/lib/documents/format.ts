@@ -48,11 +48,24 @@ const clean = (text: string): string => text.replaceAll("\u202F", "\u00A0").repl
 // A decimal as text keeps every digit, a number loses cents in large amounts
 const decimal = (value: string) => value as Intl.StringNumericLiteral;
 
+const moneyFormat = (locale: string, currency: string, amount: string): Intl.NumberFormat => {
+  const usual = new Intl.NumberFormat(locale, { style: "currency", currency });
+  const cents = (amount.split(".")[1] ?? "").replace(/0+$/, "").length;
+  if (!cents) return usual;
+  // Some currencies, such as HUF, are rounded to whole ones by default. Lines wouldn't add up to their total.
+  const digits = Math.max(cents, 2, usual.resolvedOptions().minimumFractionDigits ?? 0);
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+};
+
 export const formatFor = (language: string): TFormat => {
   const locale = LANGUAGES[documentLanguage(language)];
   return {
-    money: (amount, currency) =>
-      clean(new Intl.NumberFormat(locale, { style: "currency", currency }).format(decimal(amount))),
+    money: (amount, currency) => clean(moneyFormat(locale, currency, amount).format(decimal(amount))),
     number: (value) => clean(new Intl.NumberFormat(locale, { maximumFractionDigits: 4 }).format(decimal(value))),
     date: (iso) =>
       clean(
