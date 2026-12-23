@@ -15,6 +15,8 @@ import { usePeriodName } from "./helper";
 
 // As many as fit on a phone with room for a finger
 const MAX_BARS = 12;
+/** In rem, the most a bar gets. */
+const BAR_WIDTH = 6;
 
 type Props = {
   title: string;
@@ -52,6 +54,8 @@ export function MonthsChart(props: Props) {
           available: formatDuration(Math.max(0, period.available_minutes)),
         });
   };
+  // The names of the first and last month sit under their bars
+  const width = `${periods.length * BAR_WIDTH}rem`;
   const first = periods[0];
   const last = periods[periods.length - 1];
 
@@ -59,7 +63,7 @@ export function MonthsChart(props: Props) {
     <section className="flex min-w-0 flex-col gap-3">
       <h2 className="text-body-md-semibold text-primary">{title}</h2>
       <div className="flex flex-col gap-2 rounded-lg border border-subtle px-4 pt-8 pb-3">
-        <div className="relative border-b border-subtle">
+        <div className="relative border-b border-subtle" style={{ maxWidth: width }}>
           {/* How high the chart goes. Every bar says its own hours to a screen reader and on hover */}
           <span aria-hidden className="absolute inset-x-0 top-0 border-t border-subtle" />
           <span aria-hidden className="absolute start-0 bottom-full pb-0.5 text-caption-md-regular text-tertiary">
@@ -71,7 +75,7 @@ export function MonthsChart(props: Props) {
               const isShown = period.id === shownId;
               const isEarly = period.starts_on > day;
               return (
-                <li key={period.id} className="flex h-full max-w-14 min-w-0 flex-1">
+                <li key={period.id} className="flex h-full min-w-0 flex-1">
                   <button
                     type="button"
                     title={label}
@@ -105,7 +109,11 @@ export function MonthsChart(props: Props) {
             })}
           </ol>
         </div>
-        <div aria-hidden className="flex justify-between gap-2 text-caption-md-regular text-tertiary">
+        <div
+          aria-hidden
+          className="flex justify-between gap-2 text-caption-md-regular text-tertiary"
+          style={{ maxWidth: width }}
+        >
           <span>{getPeriodName(first, every)}</span>
           {last !== first && <span>{getPeriodName(last, every)}</span>}
         </div>

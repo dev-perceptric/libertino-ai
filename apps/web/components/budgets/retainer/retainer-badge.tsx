@@ -24,6 +24,8 @@ export function RetainerBadges(props: { budget: TBudgetDetail; today: string }) 
 
   const getPause = () => {
     if (!paused_from || (paused_until && paused_until < today)) return undefined;
+    // It stops before the pause would start
+    if (ends_on && ends_on < paused_from) return undefined;
     if (paused_from > today) return t("retainers.badge.pauses", { period: getName(paused_from) });
     if (!paused_until) return t("retainers.badge.paused");
     return t("retainers.badge.paused_until", { period: getName(addDays(paused_until, 1)) });

@@ -9,12 +9,13 @@ import { useTranslation } from "@plane/i18n";
 import type { TBudgetDetail, TBudgetPeriod, TEvery, TExtraHours } from "@plane/types";
 import { cn } from "@plane/utils";
 // components
-import { useDuration } from "@/components/time-tracking/helper";
+import { today, useDuration } from "@/components/time-tracking/helper";
 // local imports
 import { Answer } from "../answer";
 import { BudgetBar } from "../budget-bar";
 import { useHoursLabel, useMoney } from "../helper";
 import { usePeriodName } from "./helper";
+import { isMonthOver } from "./terms";
 import { useExtraHours, useWhereFrom } from "./where-from";
 
 const RULES: TExtraHours[] = ["given_away", "billed", "from_next"];
@@ -80,7 +81,10 @@ export function MonthAnswer(props: { budget: TBudgetDetail; period: TBudgetPerio
                 amount: formatMoney(period.extra ?? 0, currency),
                 hours: formatDuration(billed.minutes),
               }),
-            budget.earned !== undefined && t("budgets.left.earned", { amount: formatMoney(budget.earned, currency) }),
+            // Once it's over, all of it is earned
+            !isMonthOver(budget, today()) &&
+              budget.earned !== undefined &&
+              t("budgets.left.earned", { amount: formatMoney(budget.earned, currency) }),
           ]}
         />
       )}

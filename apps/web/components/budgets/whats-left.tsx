@@ -38,6 +38,10 @@ type Props = {
   onPlaceTime: () => void;
 };
 
+/** A cost, or a fixed price that nobody logged time on. */
+const isWithoutHours = ({ billing, planned_minutes, used_minutes }: TBudgetLine) =>
+  billing === "cost" || (billing === "fixed" && planned_minutes === null && !used_minutes);
+
 /** The one answer people come for: how many hours and how much money are left, and where they went. */
 export function WhatsLeft(props: Props) {
   const { budget, today, onShow, onEdit, onAddLines, onPlaceTime } = props;
@@ -106,6 +110,20 @@ export function WhatsLeft(props: Props) {
     return <p className="text-caption-md-regular text-tertiary tabular-nums">{notes.join(" · ")}</p>;
   };
 
+  const getMoney = (line: TBudgetLine, used: string) => {
+    // The fee is the same however much is used of it
+    if (every && period && line.total)
+      return t("retainers.answer.fee", {
+        amount: formatMoney(line.total, currency),
+        period: getPeriodName(period, every, true),
+      });
+    if (!line.total) return t("budgets.left.money_used", { amount: formatMoney(used, currency) });
+    return t("budgets.left.money_used_of", {
+      used: formatMoney(used, currency),
+      total: formatMoney(line.total, currency),
+    });
+  };
+
   const renderLine = (line: TBudgetLine) => (
     <li key={line.id} className="flex flex-col gap-2 px-4 py-3.5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
@@ -119,7 +137,9 @@ export function WhatsLeft(props: Props) {
             (line.left_minutes ?? 0) < 0 ? "text-danger-primary" : "text-secondary"
           )}
         >
-          {line.billing === "cost" ? t("budgets.billing.cost") : line.month !== null && getHoursLabel(line)}
+          {isWithoutHours(line)
+            ? t(`budgets.billing.${line.billing}`)
+            : line.month !== null && getHoursLabel(line)}
         </span>
       </div>
       {line.planned_minutes !== null && line.billing !== "cost" && (
@@ -140,14 +160,7 @@ export function WhatsLeft(props: Props) {
             })}
         </span>
         {line.used !== undefined && line.billing !== "not_billed" && (
-          <span>
-            {line.total
-              ? t("budgets.left.money_used_of", {
-                  used: formatMoney(line.used, currency),
-                  total: formatMoney(line.total, currency),
-                })
-              : t("budgets.left.money_used", { amount: formatMoney(line.used, currency) })}
-          </span>
+          <span>{getMoney(line, line.used)}</span>
         )}
       </div>
       {every && renderMonth(line)}

@@ -49,6 +49,7 @@ import { useBudget, useBudgets } from "@/hooks/use-budgets";
 import { BudgetService } from "@/services/budget.service";
 // local imports
 import { AttentionBadge } from "./attention-badge";
+import { BudgetHistory } from "./budget-history";
 import { BudgetFormDialog } from "./budget-form-dialog";
 import { BudgetTime } from "./budget-time";
 import { ClientSees } from "./client-sees";
@@ -57,6 +58,7 @@ import { usePeriodName } from "./retainer/helper";
 import { MonthDialog } from "./retainer/month-dialogs";
 import { MonthSwitch } from "./retainer/month-switch";
 import { RetainerBadges } from "./retainer/retainer-badge";
+import { isMonthOver } from "./retainer/terms";
 import { LineQuestionDialog } from "./lines/line-question";
 import { LinesTable } from "./lines/lines-table";
 import { useBudgetChanges } from "./use-budget-changes";
@@ -67,7 +69,7 @@ const budgetService = new BudgetService();
 /** The server said why. Without a connection there's nothing to read. */
 const isMessage = (error: unknown) => typeof (error as { error?: unknown } | undefined)?.error === "string";
 
-const TABS = ["left", "lines", "time"] as const;
+const TABS = ["left", "lines", "time", "history"] as const;
 type TTab = (typeof TABS)[number];
 
 /** One budget: what's left of it, what was agreed, and the time on it. */
@@ -118,6 +120,8 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
   const isActive = budget?.state === "active";
   const isRetainer = budget?.kind === "retainer";
   const { every, period } = budget ?? {};
+  // The history has every month in it
+  const hasMonth = Boolean(every && period) && tab !== "history";
   const isPaused = Boolean(budget?.paused_from && !(budget.paused_until && budget.paused_until < reader.today));
   const days = [budget?.starts_on, budget?.ends_on].map((day) => (day ? formatDay(day) : "…"));
   const facts = budget && [
@@ -307,7 +311,7 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
               <div className="flex flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <h1 className="min-w-0 text-h4-semibold break-words text-primary">{budget.name}</h1>
-                  <AttentionBadge budget={budget} />
+                  {!isMonthOver(budget, reader.today) && <AttentionBadge budget={budget} />}
                   <RetainerBadges budget={budget} today={reader.today} />
                 </div>
                 <p className="text-body-sm-regular text-tertiary">{facts.filter(Boolean).join(" · ")}</p>
@@ -324,17 +328,21 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                 <Tabs variant="contained" stretch="auto" value={tab} onValueChange={(value) => setTab(value as TTab)}>
                   <TabsList aria-label={t("budgets.tabs.label")}>
                     {TABS.map((value) => (
-                      <Tab key={value} value={value} label={t(`budgets.tabs.${value}`)} />
+                      <Tab
+                        key={value}
+                        value={value}
+                        label={t(value === "history" ? "budget_history.tab" : `budgets.tabs.${value}`)}
+                      />
                     ))}
                   </TabsList>
-                  {every && period && (
+                  {hasMonth && every && period && (
                     <div className="pt-6">
                       <MonthSwitch period={period} every={every} periods={budget.periods} onShow={showMonth} />
                     </div>
                   )}
                   <div
                     aria-busy={isLoading}
-                    className={cn(every && period ? "-mt-2" : "", "transition-opacity", isLoading && "opacity-60")}
+                    className={cn(hasMonth && "-mt-2", "w-full transition-opacity motion-reduce:transition-none", isLoading && "opacity-60")}
                   >
                     <TabsPanel value="left">
                       <div className="pt-6">
@@ -356,6 +364,11 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                     <TabsPanel value="time">
                       <div className="pt-6">
                         <BudgetTime workspaceSlug={workspaceSlug} budget={budget} changes={changes} />
+                      </div>
+                    </TabsPanel>
+                    <TabsPanel value="history">
+                      <div className="pt-6">
+                        <BudgetHistory workspaceSlug={workspaceSlug} budget={budget} />
                       </div>
                     </TabsPanel>
                   </div>
