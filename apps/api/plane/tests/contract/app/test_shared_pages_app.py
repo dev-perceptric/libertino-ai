@@ -4,17 +4,27 @@
 
 """Pages shared with a client: who may share, what the client reads, and what ends it."""
 
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+from unittest import mock
+from uuid import uuid4
+
 import pytest
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
+from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from plane.db.models import (
     ClientCompany,
     ClientCompanyProject,
     ClientContact,
+    DeployBoard,
     Page,
     PageShare,
     PageShareComment,
+    Project,
     ProjectPage,
 )
 from plane.tests.factories import (
@@ -28,8 +38,16 @@ from plane.tests.factories import (
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
 
+class Browser(APIClient):
+    """Runs what waits for the commit after each request, as it goes outside of tests."""
+
+    def request(self, **kwargs):
+        with TestCase.captureOnCommitCallbacks(execute=True):
+            return super().request(**kwargs)
+
+
 def _client(user):
-    client = APIClient()
+    client = Browser()
     client.force_authenticate(user=user)
     client.user = user
     return client
@@ -179,3 +197,355 @@ def test_what_other_systems_get(web, page, acme):
         "can_comment": True,
         "state": "shared",
     }
+
+
+def _start(client, url, company, **data):
+    return client.post(url, {"company_id": str(company.id), **data}, format="json")
+
+
+def _share(client, url, company, **data):
+    """Share the page and return the address of the share."""
+    made = _start(client, url, company, **data)
+    assert made.status_code == 201, made.data
+    return f"{url}{made.data['id']}/"
+
+
+def _comment(client, url, text="Can we use the blue one?"):
+    return client.post(f"{url}comments/", {"text": text}, format="json")
+
+
+def _pages(client, base):
+    response = client.get(f"{base}/page-shares/")
+    assert response.status_code == 200, response.data
+    return response.json()["pages"]
+
+
+class TestSharingAPage:
+    def test_exactly_these_fields(self, admin, url, page, acme, lumen):
+        assert admin.get(url).json() == {
+            "can_share": True,
+            "is_private": False,
+            "clients": [
+                {"id": str(acme.company.id), "name": "Acme", "people": 1},
+                {"id": str(lumen.company.id), "name": "Lumen", "people": 1},
+            ],
+            "shares": [],
+        }
+        made = _start(admin, url, acme.company)
+        assert made.status_code == 201
+        share = PageShare.objects.get()
+        assert made.json() == {
+            "id": str(share.id),
+            "company_id": str(acme.company.id),
+            "company_name": "Acme",
+            "can_comment": True,
+            "shared_by": "Tess Hill",
+            "shared_at": share.shared_at.isoformat().replace("+00:00", "Z"),
+            "comment_count": 0,
+        }
+        assert _comment(admin, f"{url}{share.id}/").status_code == 201
+        assert admin.get(url).json()["shares"] == [{**made.json(), "comment_count": 1}]
+
+    def test_share_change_and_stop(self, admin, url, acme):
+        made = _start(admin, url, acme.company, can_comment=False)
+        assert (made.status_code, made.data["can_comment"]) == (201, False)
+        again = _start(admin, url, acme.company)
+        assert (again.status_code, again.data["error"]) == (409, "This page is already shared with Acme.")
+        share_url = f"{url}{made.data['id']}/"
+        changed = admin.patch(share_url, {"can_comment": True}, format="json")
+        assert (changed.status_code, changed.data["can_comment"]) == (200, True)
+        assert _comment(admin, share_url).status_code == 201
+        assert admin.delete(share_url).status_code == 204
+        assert admin.get(url).data["shares"] == []
+        assert admin.delete(share_url).status_code == 404
+        assert admin.patch(share_url, {"can_comment": True}, format="json").status_code == 404
+
+        # Shared again, with what was written before
+        back = _start(admin, url, acme.company)
+        assert (back.status_code, back.data["id"], back.data["comment_count"]) == (201, made.data["id"], 1)
+        assert back.data["can_comment"] is True and back.data["shared_at"] > made.data["shared_at"]
+
+    def test_a_private_or_archived_page_cannot_be_shared(self, admin, url, page, acme):
+        Page.objects.filter(pk=page.pk).update(access=Page.PRIVATE_ACCESS)
+        assert admin.get(url).data["is_private"] is True
+        refused = _start(admin, url, acme.company)
+        assert refused.status_code == 400
+        assert refused.data["error"] == "This page is private. Make it public for the team first, then share it."
+        Page.objects.filter(pk=page.pk).update(access=Page.PUBLIC_ACCESS, archived_at=date(2026, 12, 1))
+        refused = _start(admin, url, acme.company)
+        assert refused.status_code == 400
+        assert refused.data["error"] == "This page is archived. Restore it first, then share it."
+        assert not PageShare.objects.exists()
+
+    def test_a_shared_page_cannot_be_made_private(self, admin, base, url, page, acme, lumen):
+        page_url = f"{base}/pages/{page.id}/"
+        share_url = _share(admin, url, acme.company)
+
+        def make_private(access=1):
+            return (
+                admin.post(f"{page_url}access/", {"access": access}, format="json"),
+                admin.patch(page_url, {"access": access, "name": "Changed"}, format="json"),
+            )
+
+        for access in (1, "1"):
+            for refused in make_private(access):
+                assert refused.status_code == 400
+                assert refused.data["error"] == (
+                    "This page is shared with Acme. Stop sharing it before you make it private."
+                )
+        page.refresh_from_db()
+        assert (page.access, page.name) == (Page.PUBLIC_ACCESS, "Brand guide")
+        other = _share(admin, url, lumen.company)
+        assert "shared with Acme and Lumen." in make_private()[0].data["error"]
+        admin.delete(other)
+
+        # Everything else about the page still works
+        assert admin.patch(page_url, {"name": "New", "access": 0}, format="json").status_code == 200
+        assert admin.post(f"{page_url}access/", {"access": 0}, format="json").status_code == 204
+        admin.delete(share_url)
+        assert [answer.status_code for answer in make_private()] == [204, 200]
+        page.refresh_from_db()
+        assert page.access == Page.PRIVATE_ACCESS
+
+    def test_only_a_client_of_this_project(self, admin, url, make_project, make_client, other_ws_project):
+        south = other_ws_project.workspace
+        for company_id in (
+            make_client("Dental", make_project("SHOP")).company.id,
+            make_client("Unlinked").company.id,
+            make_client("South client", other_ws_project, workspace=south).company.id,
+            uuid4(),
+            "acme",
+            None,
+        ):
+            refused = admin.post(url, {"company_id": company_id and str(company_id)}, format="json")
+            assert (refused.status_code, refused.data["error"]) == (400, "This client isn't in this project.")
+        assert admin.post(url, {}, format="json").status_code == 400
+        assert not PageShare.objects.exists()
+
+    def test_what_else_is_refused(self, admin, url, acme):
+        assert _start(admin, url, acme.company, can_comment="maybe").status_code == 400
+        share_url = _share(admin, url, acme.company)
+        for payload in ({}, {"can_comment": None}, []):
+            assert admin.patch(share_url, payload, format="json").status_code == 400
+
+    def test_the_page_list_marks(self, admin, base, web, url, page, acme, lumen, member):
+        assert _pages(admin, base) == {}
+        _page(web, name="Not shared")
+        share_url = _share(admin, url, acme.company)
+        _share(admin, url, lumen.company)
+        assert _pages(admin, base) == {str(page.id): ["Acme", "Lumen"]}
+        assert _pages(member(15), base) == _pages(admin, base)
+        admin.delete(share_url)
+        assert _pages(admin, base) == {str(page.id): ["Lumen"]}
+        lumen.company.delete()
+        assert _pages(admin, base) == {}
+
+    def test_public_links_stay_separate(self, ws, web, admin, url, page, acme):
+        DeployBoard.objects.create(workspace=ws, project=web, entity_name="page", entity_identifier=page.id)
+
+        def links():
+            return list(DeployBoard.objects.values("id", "anchor", "entity_identifier", "updated_at"))
+
+        before = links()
+        share_url = _share(admin, url, acme.company)
+        assert links() == before
+        admin.delete(share_url)
+        assert links() == before
+
+    def test_the_list_of_shares_takes_the_same_queries_for_one_and_many(self, admin, web, url, make_client):
+        def queries():
+            with CaptureQueriesContext(connection) as captured:
+                assert admin.get(url).status_code == 200
+            return len(captured)
+
+        _share(admin, url, make_client("Acme", web).company)
+        one = queries()
+        for number in range(5):
+            _share(admin, url, make_client(f"Client {number}", web).company)
+        assert queries() == one
+
+
+class TestCommentsOfTheTeam:
+    def test_reading_and_answering(self, admin, member, url, acme):
+        share_url = _share(admin, url, acme.company)
+        written = _comment(member(15), share_url, "  Yes, on Friday.  ")
+        assert written.status_code == 201
+        assert written.json() == {
+            "id": str(PageShareComment.objects.get().id),
+            "author": "Omar Reyes",
+            "is_client": False,
+            "text": "Yes, on Friday.",
+            "created_at": written.json()["created_at"],
+        }
+        _comment(admin, share_url, "Second")
+        assert admin.get(f"{share_url}comments/").json() == {
+            "results": [written.json(), {**admin.get(f"{share_url}comments/").json()["results"][1]}],
+            "total": 2,
+        }
+
+    def test_a_long_list_comes_in_parts(self, admin, url, acme):
+        share_url = _share(admin, url, acme.company)
+        for number in range(3):
+            _comment(admin, share_url, str(number))
+
+        def part(**query):
+            data = admin.get(f"{share_url}comments/", query).json()
+            return [row["text"] for row in data["results"]], data["total"]
+
+        assert part(limit=2) == (["0", "1"], 3)
+        assert part(limit=2, offset=2) == (["2"], 3)
+        for query in ({"limit": 0}, {"limit": 201}, {"offset": -1}, {"limit": "all"}):
+            refused = admin.get(f"{share_url}comments/", query)
+            assert refused.status_code == 400 and set(refused.json()) == {"error"}
+
+    @pytest.mark.parametrize("text", ["", "   ", None, "x" * 10_001, ["a"]])
+    def test_a_comment_needs_words(self, admin, url, acme, text):
+        share_url = _share(admin, url, acme.company)
+        refused = _comment(admin, share_url, text)
+        assert refused.status_code == 400
+        assert refused.data["error"] == "Write a comment of up to 10,000 characters."
+        assert not PageShareComment.objects.exists()
+
+    def test_a_stopped_share_takes_no_comments(self, admin, url, acme):
+        share_url = _share(admin, url, acme.company)
+        admin.delete(share_url)
+        assert _comment(admin, share_url).status_code == 404
+        assert admin.get(f"{share_url}comments/").status_code == 404
+
+
+class TestWhoMaySharePages:
+    def _everything(self, client, base, url, share_url, company):
+        return {
+            "see": client.get(url).status_code,
+            "marks": client.get(f"{base}/page-shares/").status_code,
+            "share": _start(client, url, company).status_code,
+            "change": client.patch(share_url, {"can_comment": False}, format="json").status_code,
+            "read": client.get(f"{share_url}comments/").status_code,
+            "answer": _comment(client, share_url).status_code,
+            "stop": client.delete(share_url).status_code,
+        }
+
+    def test_each_role(self, admin, member, base, url, acme, lumen):
+        share_url = _share(admin, url, acme.company)
+        person = member(15)
+        assert person.get(url).data["can_share"] is False
+        assert self._everything(person, base, url, share_url, lumen.company) == {
+            "see": 200, "marks": 200, "share": 403, "change": 403, "read": 200, "answer": 201, "stop": 403,
+        }  # fmt: skip
+        assert set(self._everything(member(5), base, url, share_url, lumen.company).values()) == {403}
+        assert admin.get(url).data["shares"][0]["can_comment"] is True
+        assert self._everything(member(20), base, url, share_url, lumen.company) == {
+            "see": 200, "marks": 200, "share": 201, "change": 200, "read": 200, "answer": 201, "stop": 204,
+        }  # fmt: skip
+
+    def test_people_outside_the_project_and_clients(self, ws, admin, base, url, acme, lumen, other_ws_project):
+        share_url = _share(admin, url, acme.company)
+        colleague = UserFactory()
+        WorkspaceMemberFactory(workspace=ws, member=colleague, role=20)
+        for client in (_client(colleague), acme, lumen, _client(other_ws_project.workspace.owner)):
+            assert set(self._everything(client, base, url, share_url, lumen.company).values()) == {403}
+        assert set(self._everything(APIClient(), base, url, share_url, lumen.company).values()) == {401}
+        assert PageShare.objects.get().ended_at is None
+
+    def test_a_page_or_share_of_somewhere_else(
+        self, admin, web, base, url, acme, make_project, make_client, other_ws_project
+    ):
+        mine = _share(admin, url, acme.company)
+        shop = make_project("SHOP")
+        make_client("Dental", shop)
+        for project in (shop, other_ws_project):
+            theirs = _page(project)
+            company = make_client(f"Of {project.identifier}", project, workspace=project.workspace).company
+            share = PageShare.objects.create(project=project, page=theirs, company=company)
+            # Their page under this project, then their share under this project's page
+            their_url = f"{base}/pages/{theirs.id}/share/"
+            statuses = self._everything(admin, base, their_url, f"{their_url}{share.id}/", acme.company)
+            assert statuses.pop("marks") == 200 and set(statuses.values()) == {404}
+            statuses = self._everything(admin, base, url, f"{url}{share.id}/", company)
+            assert (statuses["share"], statuses["change"], statuses["read"], statuses["answer"], statuses["stop"]) == (
+                400, 404, 404, 404, 404,
+            )  # fmt: skip
+            share.refresh_from_db()
+            assert (share.ended_at, share.can_comment, share.comments.count()) == (None, True, 0)
+            assert str(theirs.id) not in _pages(admin, base)
+        # This project's share under another page of the project
+        other = f"{base}/pages/{_page(web, name='Other').id}/share/"
+        assert admin.delete(mine.replace(url, other)).status_code == 404
+
+    def test_someone_elses_private_page(self, admin, member, base, web, acme):
+        owner = member(15)
+        url = f"{base}/pages/{_page(web, owner=owner.user, access=Page.PRIVATE_ACCESS).id}/share/"
+        for client in (admin, member(20)):
+            assert client.get(url).status_code == 404
+            assert _start(client, url, acme.company).status_code == 404
+        assert owner.get(url).data["is_private"] is True
+
+    @pytest.mark.parametrize("gone", ["deleted", "unlinked", "project archived"])
+    def test_a_page_that_is_gone(self, admin, web, url, page, acme, gone):
+        _share(admin, url, acme.company)
+        if gone == "deleted":
+            Page.objects.filter(pk=page.pk).update(deleted_at=timezone.now())
+        elif gone == "unlinked":
+            ProjectPage.objects.filter(page=page).delete()
+        else:
+            Project.objects.filter(pk=web.pk).update(archived_at=timezone.now())
+        assert admin.get(url).status_code == 404
+        assert _start(admin, url, acme.company).status_code == 404
+
+    def test_a_client_who_left_the_project_stays_in_the_list(self, admin, url, web, acme):
+        """So an admin can stop the share, and the page can be made private."""
+        share_url = _share(admin, url, acme.company)
+        ClientCompanyProject.objects.filter(company=acme.company).delete()
+        data = admin.get(url).json()
+        assert data["clients"] == [] and [share["company_name"] for share in data["shares"]] == ["Acme"]
+        assert admin.delete(share_url).status_code == 204
+
+
+class TestHistoryOfShares:
+    def test_every_step_is_recorded_once(self, admin, url, acme):
+        with mock.patch("plane.utils.shared_pages.record_activity") as record:
+            share_url = _share(admin, url, acme.company)
+            admin.patch(share_url, {"can_comment": False}, format="json")
+            admin.patch(share_url, {"can_comment": False}, format="json")
+            _comment(admin, share_url)
+            _comment(admin, share_url, "")
+            _start(admin, url, acme.company)
+            admin.delete(share_url)
+        calls = record.call_args_list
+        assert [call.args[1] for call in calls] == ["shared", "updated", "commented", "unshared"]
+        assert all(call.kwargs["actor"] == admin.user for call in calls)
+        [change] = calls[1].kwargs["changes"]
+        assert (change.field, change.old, change.new) == ("can_comment", True, False)
+
+
+@pytest.mark.django_db(transaction=True)
+class TestAtTheSameMoment:
+    def _together(self, *calls):
+        def run(call):
+            try:
+                return call()
+            finally:
+                connection.close()
+
+        with ThreadPoolExecutor(len(calls)) as pool:
+            return list(pool.map(run, calls))
+
+    def test_two_people_share_it_with_the_same_client(self, admin, member, url, acme):
+        answers = self._together(
+            *(lambda client=client: _start(client, url, acme.company) for client in (admin, member(20)))
+        )
+        assert sorted(answer.status_code for answer in answers) == [201, 409]
+        assert PageShare.objects.count() == 1
+
+    @pytest.mark.parametrize("attempt", range(3))
+    def test_sharing_while_the_owner_makes_it_private(self, attempt, admin, member, base, url, page, acme):
+        colleague = member(20)
+        shared, private = self._together(
+            lambda: _start(colleague, url, acme.company),
+            lambda: admin.post(f"{base}/pages/{page.id}/access/", {"access": 1}, format="json"),
+        )
+        page.refresh_from_db()
+        # One of them wins, and the other hears why it didn't work
+        assert (shared.status_code == 201) != (private.status_code == 204)
+        assert page.access == (Page.PUBLIC_ACCESS if shared.status_code == 201 else Page.PRIVATE_ACCESS)
+        assert PageShare.objects.exists() is (shared.status_code == 201)

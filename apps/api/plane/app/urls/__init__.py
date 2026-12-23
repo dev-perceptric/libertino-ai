@@ -27,6 +27,7 @@ from .workspace import urlpatterns as workspace_urls
 from .timezone import urlpatterns as timezone_urls
 from .exporter import urlpatterns as exporter_urls
 from .milestones import urlpatterns as milestone_urls
+from .shared_pages import urlpatterns as shared_page_urls
 
 urlpatterns = [
     *analytic_urls,
@@ -54,4 +55,5 @@ urlpatterns = [
     *timezone_urls,
     *exporter_urls,
     *milestone_urls,
+    *shared_page_urls,
 ]
