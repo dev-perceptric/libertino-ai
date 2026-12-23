@@ -38,7 +38,8 @@ export type TBudget = TBudgetHours &
   Partial<TBudgetMoney> & {
     id: string;
     /** Counts up in the workspace */
-    number: number;
+    /** Such as BUD-0042 */
+    number: string;
     name: string;
     state: TBudgetState;
     client_id: string;
@@ -193,7 +194,7 @@ export type TWorkItemLine = {
     name: string;
     budget_id: string;
     budget_name: string;
-    budget_number: number;
+    budget_number: string;
     left_minutes: number | null;
   }[];
 };

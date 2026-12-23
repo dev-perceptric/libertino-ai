@@ -12,6 +12,7 @@ import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view
 import { KindsOfWork } from "@/components/budgets/prices/kinds-of-work";
 import { RateCards } from "@/components/budgets/prices/rate-cards";
 import { PageHead } from "@/components/core/page-title";
+import { ModuleGate } from "@/components/module-switches/module-gate";
 import { SettingsContentWrapper } from "@/components/settings/content-wrapper";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
@@ -21,9 +22,7 @@ import { useMoneyAccess } from "@/hooks/use-money-access";
 import type { Route } from "./+types/page";
 import { PricesWorkspaceSettingsHeader } from "./header";
 
-function PricesSettingsPage({ params }: Route.ComponentProps) {
-  // router
-  const { workspaceSlug } = params;
+const PricesSettings = observer(function PricesSettings({ workspaceSlug }: { workspaceSlug: string }) {
   // plane hooks
   const { t } = useTranslation();
   // store hooks
@@ -45,6 +44,12 @@ function PricesSettingsPage({ params }: Route.ComponentProps) {
       </div>
     </SettingsContentWrapper>
   );
-}
+});
 
-export default observer(PricesSettingsPage);
+export default function PricesSettingsPage({ params }: Route.ComponentProps) {
+  return (
+    <ModuleGate workspaceSlug={params.workspaceSlug} module="budgets">
+      <PricesSettings workspaceSlug={params.workspaceSlug} />
+    </ModuleGate>
+  );
+}

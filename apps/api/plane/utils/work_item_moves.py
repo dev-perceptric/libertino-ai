@@ -98,6 +98,9 @@ MOVES_ALONG = {
     "ReviewRound": ["client_item__issue"],
     "TimeEntry": ["issue"],
     "Timer": ["issue"],
+    "WorkItemService": ["issue"],
+    # It goes on in the new project, with the work item it copies
+    "RepeatRule": ["issue"],
 }
 # Tables that point at a work item and stay in the old project
 STAYS = {
@@ -106,6 +109,10 @@ STAYS = {
     # Cycles and modules belong to a project
     "CycleIssue",
     "ModuleIssue",
+    # So do milestones
+    "MilestoneWorkItem",
+    # Notes which copies a rule made, wherever they are now
+    "RepeatedWorkItem",
     # Not used anymore, or tied to something else in the old project
     "IssueBlocker",
     "DraftIssue",

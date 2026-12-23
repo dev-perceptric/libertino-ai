@@ -36,6 +36,7 @@ function DocumentRow(props: { document: TPortalDocument }) {
     document.project_name,
     portal.companies.length > 1 && document.company_name,
     t("shared_pages.documents.updated", { when: formatAgo(document.updated_at) }),
+    document.is_closed && t("client_portal.item.project_closed_badge"),
     document.comment_count > 0 && t("shared_pages.documents.comment_count", { count: document.comment_count }),
   ];
 

@@ -153,7 +153,7 @@ def make_client(ws):
             ClientCompanyProject.objects.create(company=company, project=project)
         first_name, last_name = person.split(" ")
         user = UserFactory(first_name=first_name, last_name=last_name)
-        ClientContact.objects.create(company=company, email=user.email, user=user)
+        ClientContact.objects.create(company=company, email=user.email, user=user, invited_at=timezone.now())
         client = _client(user)
         client.company = company
         return client
@@ -663,6 +663,7 @@ class TestDocumentsInThePortal:
             "shared_by": "Tess Hill",
             "updated_at": page.updated_at.isoformat().replace("+00:00", "Z"),
             "can_comment": True,
+            "is_closed": False,
             "comment_count": 1,
         }
         assert _documents(acme) == {"results": [row], "total": 1}
@@ -735,7 +736,9 @@ class TestDocumentsInThePortal:
 
     def test_the_text_is_made_safe_for_this_client(self, web, page, acme, lumen, share_url):
         """The reader works for both clients, but this document belongs to one of them."""
-        ClientContact.objects.create(company=lumen.company, email="cleo@lumen.test", user=acme.user)
+        ClientContact.objects.create(
+            company=lumen.company, email="cleo@lumen.test", user=acme.user, invited_at=timezone.now()
+        )
         state = State.objects.create(name="Todo", group="unstarted", project=web, workspace=web.workspace)
         issue = Issue.objects.create(project=web, workspace=web.workspace, name="Shop", state=state)
         ClientWorkItem.objects.create(project=web, issue=issue, company=lumen.company)
@@ -948,7 +951,9 @@ class TestMessagesAboutComments:
     def test_only_the_people_who_wrote_hear_about_replies(self, admin, url, acme, eager):
         share_url = _share(admin, url, acme.company)
         colleague = UserFactory()
-        contact = ClientContact.objects.create(company=acme.company, email=colleague.email, user=colleague)
+        contact = ClientContact.objects.create(
+            company=acme.company, email=colleague.email, user=colleague, invited_at=timezone.now()
+        )
         _comment(admin, share_url, "Anyone?")
         assert {email.to[0] for email in mail.outbox} == {acme.user.email, colleague.email}
         mail.outbox.clear()

@@ -79,6 +79,9 @@ const BudgetForm = observer(function BudgetForm(props: Props) {
   const { t } = useTranslation();
   // derived values
   const client = clients?.find(({ id }) => id === values.client_id);
+  const choices = clients?.filter(({ id, archived_at }) => !archived_at || id === budget.client_id) ?? [
+    { id: budget.client_id, name: budget.client_name },
+  ];
   const projectIds = [...new Set([...(client?.project_ids ?? []), ...(values.project_id ? [values.project_id] : [])])];
   const team = (workspace.workspaceMemberIds ?? []).flatMap((id) => {
     const member = workspace.getWorkspaceMemberDetails(id);
@@ -165,10 +168,7 @@ const BudgetForm = observer(function BudgetForm(props: Props) {
             <SelectField
               size="lg"
               label={t("budgets.edit.client")}
-              options={(clients ?? [{ id: budget.client_id, name: budget.client_name }]).map(({ id, name }) => ({
-                value: id,
-                label: name,
-              }))}
+              options={choices.map(({ id, name }) => ({ value: id, label: name }))}
               value={values.client_id}
               error={errors.client_id}
               onValueChange={(id) => id && change({ client_id: id, project_id: null })}

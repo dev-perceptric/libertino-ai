@@ -8,6 +8,7 @@ from datetime import date
 from types import SimpleNamespace
 
 import pytest
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from plane.db.models import (
@@ -213,7 +214,7 @@ def riverside(ws, make_project, make_person):
     company = ClientCompany.objects.create(workspace=ws, name="Lumen", shares_new_work=True)
     ClientCompanyProject.objects.create(company=company, project=project)
     contact = UserFactory(first_name="Dana", last_name="Lee")
-    ClientContact.objects.create(company=company, email=contact.email, user=contact)
+    ClientContact.objects.create(company=company, email=contact.email, user=contact, invited_at=timezone.now())
     return SimpleNamespace(
         project=project,
         maya=maya,

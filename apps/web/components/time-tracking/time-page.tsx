@@ -116,8 +116,12 @@ export const TimePage = observer(function TimePage(props: { workspaceSlug: strin
           value: (entry) => t(entry.billed_minutes > 0 ? "time.report.yes" : "time.report.no"),
         },
         { label: t("budgets.entry.billed_hours"), value: (entry) => Number((entry.billed_minutes / 60).toFixed(2)) },
-        { label: t("budgets.list.name"), value: (entry) => entry.budget_name ?? "" },
-        { label: t("budgets.entry.line"), value: (entry) => entry.line_name ?? "" },
+        ...(isOn("budgets")
+          ? [
+              { label: t("budgets.list.name"), value: ({ budget_name }: TTimeEntry) => budget_name ?? "" },
+              { label: t("budgets.entry.line"), value: ({ line_name }: TTimeEntry) => line_name ?? "" },
+            ]
+          : []),
         ...(showsWorth
           ? [
               {

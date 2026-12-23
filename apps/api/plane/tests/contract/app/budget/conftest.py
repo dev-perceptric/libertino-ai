@@ -13,6 +13,7 @@ from plane.tests.factories import (
     WorkspaceFactory,
     WorkspaceMemberFactory,
 )
+from plane.utils.modules import turn_on
 
 BASE = "/api/workspaces/northside"
 TODAY = "2026-12-15"
@@ -60,6 +61,7 @@ def ws(db):
     owner = UserFactory(first_name="Tess", last_name="Hill")
     workspace = WorkspaceFactory(name="Northside", slug="northside", owner=owner)
     WorkspaceMemberFactory(workspace=workspace, member=owner, role=20)
+    turn_on(workspace, "budgets")
     return workspace
 
 

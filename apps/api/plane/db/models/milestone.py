@@ -19,6 +19,7 @@ class Milestone(ProjectBaseModel):
     """A date with a name, such as "First design" or "Launch"."""
 
     RECORD_TYPE = "milestone"
+    WEBHOOK_FIELDS = ("name", "date", "state")
 
     name = models.CharField(max_length=120)
     date = models.DateField()

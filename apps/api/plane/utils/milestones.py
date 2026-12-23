@@ -93,6 +93,7 @@ def visible_milestones(company_ids):
     return Milestone.objects.filter(
         Exists(ClientCompanyProject.objects.filter(company=OuterRef("company"), project=OuterRef("project"))),
         company_id__in=company_ids,
+        company__archived_at__isnull=True,
         project__archived_at__isnull=True,
         project__deleted_at__isnull=True,
     )

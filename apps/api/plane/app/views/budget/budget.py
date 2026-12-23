@@ -6,7 +6,6 @@
 
 # Django imports
 from django.db import transaction
-from django.db.models import Max
 
 # Third party imports
 from rest_framework import serializers, status
@@ -22,7 +21,6 @@ from plane.app.views.time_tracking import entries_data
 from plane.db.models import (
     Billing,
     Budget,
-    BudgetCounter,
     BudgetState,
     ClientCompany,
     Project,
@@ -32,6 +30,7 @@ from plane.db.models import (
 )
 from plane.utils.budget import budget_sums, entry_worths, usual_price
 from plane.utils.time_tracking import ProjectClients, entries_with_client, team_project_ids
+from plane.utils.numbers import next_number
 
 MAX_PAGE = 200
 MAX_ENTRIES = 500
@@ -136,6 +135,8 @@ class BudgetSaver:
 
     def check_client(self, client):
         """A new line copies the client's rate, so only someone who works for a client gets to pick them."""
+        if client.archived_at:
+            refuse(f"{client.name} is archived. Restore the client first.", field="client_id")
         if self.money.sees_all:
             return
         slug = client.workspace.slug
@@ -178,15 +179,6 @@ class BudgetSaver:
         return False
 
 
-def next_budget_number(workspace):
-    """The number after the last one that was given. The workspace is locked, so two budgets never get the same."""
-    counter, _ = BudgetCounter.objects.get_or_create(workspace=workspace)
-    used = Budget.all_objects.filter(workspace=workspace).aggregate(last=Max("number"))["last"] or 0
-    counter.last = max(counter.last, used) + 1
-    counter.save(update_fields=["last", "updated_at"])
-    return counter.last
-
-
 class BudgetsEndpoint(BudgetDetailView):
     @allow_permission(TEAM, level="WORKSPACE")
     def get(self, request, slug):
@@ -207,9 +199,8 @@ class BudgetsEndpoint(BudgetDetailView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         with transaction.atomic():
-            # Two new budgets at the same moment each get their own number
-            workspace = Workspace.objects.select_for_update().get(slug=slug)
-            budget = Budget(workspace=workspace, number=next_budget_number(workspace))
+            workspace = Workspace.objects.get(slug=slug)
+            budget = Budget(workspace=workspace, number=next_number(workspace, "budget", self.today))
             BudgetSaver(request.user, self.money).save(budget, data)
             add_lines(budget, data.get("lines", []))
         return self.detail(budget.id, status.HTTP_201_CREATED)

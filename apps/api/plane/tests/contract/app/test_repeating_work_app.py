@@ -370,7 +370,7 @@ class TestSharing:
         bakery = ClientCompany.objects.create(workspace=ws, name="Bakery", shares_new_work=True)
         ClientCompanyProject.objects.create(company=bakery, project=riverside.project)
         contact = UserFactory(first_name="Bo", last_name="Baker")
-        ClientContact.objects.create(company=bakery, email=contact.email, user=contact)
+        ClientContact.objects.create(company=bakery, email=contact.email, user=contact, invited_at=timezone.now())
         assert seen(contact) == [] and not ClientWorkItem.objects.filter(company=bakery, is_shared=True).exists()
 
     def test_with_two_clients_nobody_sees_it(self, run, rule, riverside, ws):

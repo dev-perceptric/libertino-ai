@@ -50,6 +50,8 @@ export type TPortalDocument = {
   shared_by: string;
   updated_at: string;
   can_comment: boolean;
+  /** The project is closed, so there's only reading left. */
+  is_closed: boolean;
   comment_count: number;
 };
 

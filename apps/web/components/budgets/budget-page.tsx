@@ -71,7 +71,7 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
   const isActive = budget?.state === "active";
   const days = [budget?.starts_on, budget?.ends_on].map((day) => (day ? formatDay(day) : "…"));
   const facts = budget && [
-    `#${budget.number}`,
+    budget.number,
     budget.client_name,
     budget.project_name ?? t("budgets.list.no_project"),
     (budget.starts_on || budget.ends_on) && days.join(" – "),

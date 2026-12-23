@@ -17,6 +17,7 @@ from plane.app.views.base import BaseAPIView
 from plane.db.models import BudgetState
 from plane.utils.budget import budget_sums, client_price_of, decimals, round_money
 from plane.utils.client_portal import person_name
+from plane.utils.modules import NeedsModule
 from plane.utils.money import Money
 from plane.utils.time_tracking import team_project_ids
 
@@ -46,7 +47,9 @@ class ReaderSerializer(serializers.Serializer):
     week_start = serializers.IntegerField(min_value=0, max_value=6, default=1)
 
 
-class BudgetBaseView(BaseAPIView):
+class BudgetBaseView(NeedsModule, BaseAPIView):
+    module = "budgets"
+
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
         self.money = Money(request.user, kwargs["slug"])
@@ -102,7 +105,7 @@ def money_data(sums, names=MONEY):
 
 def attention_order(row):
     """Sorts answers of ``budget_data``: what needs a look first, then the newest."""
-    return row["state"] != BudgetState.ACTIVE, ATTENTION.index(row["attention"]), -row["number"]
+    return row["state"] != BudgetState.ACTIVE, ATTENTION.index(row["attention"])
 
 
 def budget_data(budget, sums, with_money):

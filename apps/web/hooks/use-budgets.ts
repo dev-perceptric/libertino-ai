@@ -13,6 +13,7 @@ import type { TBudgetDetail } from "@plane/types";
 import { today } from "@/components/time-tracking/helper";
 // hooks
 import { useUserPermissions, useUserProfile } from "@/hooks/store/user";
+import { useIsModuleOn } from "@/hooks/use-modules";
 import { readEntries } from "@/hooks/use-time-tracking";
 // services
 import { BudgetService } from "@/services/budget.service";
@@ -28,7 +29,8 @@ const MAX_PAGE = 200;
 
 const useCanViewBudgets = (workspaceSlug: string) => {
   const { allowPermissions } = useUserPermissions();
-  return allowPermissions(TEAM, EUserPermissionsLevel.WORKSPACE, workspaceSlug);
+  const isBudgetsOn = useIsModuleOn(workspaceSlug, "budgets");
+  return isBudgetsOn && allowPermissions(TEAM, EUserPermissionsLevel.WORKSPACE, workspaceSlug);
 };
 
 /** The reader's own day and week, which the server counts with. */
@@ -111,8 +113,11 @@ export const useRateCards = (workspaceSlug: string | undefined) =>
 /** The line of a work item and the ones to choose from. Guests of the project never load it. */
 export const useWorkItemLine = (workspaceSlug: string, projectId: string, issueId: string, date?: string) => {
   const { allowPermissions } = useUserPermissions();
+  const isBudgetsOn = useIsModuleOn(workspaceSlug, "budgets");
   const canView =
-    Boolean(projectId && issueId) && allowPermissions(TEAM, EUserPermissionsLevel.PROJECT, workspaceSlug, projectId);
+    isBudgetsOn &&
+    Boolean(projectId && issueId) &&
+    allowPermissions(TEAM, EUserPermissionsLevel.PROJECT, workspaceSlug, projectId);
   return useSWR(
     canView ? `TIME_TRACKING_LINE_${issueId}_${date ?? ""}` : null,
     () => budgetService.workItemLine(workspaceSlug, projectId, issueId, date),

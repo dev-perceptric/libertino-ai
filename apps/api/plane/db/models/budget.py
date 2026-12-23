@@ -56,7 +56,8 @@ class Budget(BaseModel):
     project = models.ForeignKey("db.Project", on_delete=models.SET_NULL, related_name="budgets", null=True, blank=True)
     name = models.CharField(max_length=120)
     # Counts up per workspace, and is never used twice
-    number = models.PositiveIntegerField()
+    # Such as BUD-0042, see plane.utils.numbers
+    number = models.CharField(max_length=40)
     state = models.CharField(max_length=20, choices=BudgetState.choices, default=BudgetState.ACTIVE)
     # Copied from the client. It can't change once there's a line
     currency = models.CharField(max_length=3)
@@ -81,7 +82,7 @@ class Budget(BaseModel):
         verbose_name = "Budget"
         verbose_name_plural = "Budgets"
         db_table = "budgets"
-        ordering = ("-number",)
+        ordering = ("-created_at",)
 
     def __str__(self):
         return self.name
@@ -90,19 +91,6 @@ class Budget(BaseModel):
         if self.hours_per_day is None:
             self.hours_per_day = self.workspace.hours_per_day
         super().save(*args, **kwargs)
-
-
-class BudgetCounter(BaseModel):
-    """The last number a budget got. Budgets that were deleted are gone after a while, and their number stays used."""
-
-    workspace = models.OneToOneField("db.Workspace", on_delete=models.CASCADE, related_name="budget_counter")
-    last = models.PositiveIntegerField(default=0)
-
-    class Meta:
-        verbose_name = "Budget Counter"
-        verbose_name_plural = "Budget Counters"
-        db_table = "budget_counters"
-        ordering = ("created_at",)
 
 
 class BudgetSection(BaseModel):

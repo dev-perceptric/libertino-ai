@@ -60,10 +60,11 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
   const { t } = useTranslation();
   // derived values
   const client = clients?.find(({ id }) => id === clientId);
+  const active = clients?.filter(({ archived_at }) => !archived_at);
   // Someone who only sees their own budgets makes them for work they're on the team of
   const isOwnWork = (id: string) => seesAll || Number(getProjectById(id)?.member_role ?? 0) >= EUserPermissions.MEMBER;
-  const choices = clients?.filter(({ project_ids }) => seesAll || project_ids.some(isOwnWork));
-  const noClients = t(clients?.length ? "budgets.wizard.no_own_clients" : "budgets.wizard.no_clients");
+  const choices = active?.filter(({ project_ids }) => seesAll || project_ids.some(isOwnWork));
+  const noClients = t(active?.length ? "budgets.wizard.no_own_clients" : "budgets.wizard.no_clients");
   const projects = (client?.project_ids ?? []).filter(isOwnWork).flatMap((id) => getProjectById(id) ?? []);
   const pickedId = projectId ?? projects[0]?.id ?? NO_PROJECT;
   const project = projects.find(({ id }) => id === pickedId);
@@ -95,7 +96,7 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
             setRate(undefined);
           }}
         />
-      ) : clients?.length ? null : (
+      ) : active?.length ? null : (
         <Link
           href={`/${workspaceSlug}/clients/`}
           className="text-body-md-medium text-accent-primary hover:underline"

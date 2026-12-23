@@ -36,7 +36,7 @@ SERIES = {
     "credit_note": Series("CN", "billing", "Credit notes", has_year=True, restarts_yearly=True),
     "proposal": Series("PRO", "sales", "Proposals"),
     "expense": Series("EXP", "budgets", "Expenses"),
-    "budget": Series("BUD", "budgets", "Budgets"),
+    "budget": Series("BUD", "budgets", "Budgets", in_use=True),
 }
 
 
