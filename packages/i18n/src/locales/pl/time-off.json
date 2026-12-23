@@ -96,7 +96,7 @@
       "skipped": "Nie liczy się: {days}",
       "over": "Ponad dostępny limit: {amount}. Prośbę i tak można wysłać.",
       "over_person": "{name}, ponad dostępny limit: {amount}.",
-      "past": "Te dni już minęły. Zaznaczymy to."
+      "past": "Początek już minął. Zaznaczymy to."
     },
     "work": {
       "title": "Termin w tych dniach",

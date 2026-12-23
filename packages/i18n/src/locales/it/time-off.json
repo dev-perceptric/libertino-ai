@@ -96,7 +96,7 @@
       "skipped": "Non contano: {days}",
       "over": "Supera di {amount} ciò che ha. Può comunque inviarla.",
       "over_person": "Supera di {amount} ciò che ha {name}.",
-      "past": "Questi giorni sono già passati. Lo segnaleremo."
+      "past": "Inizia in una data già passata. Lo segnaleremo."
     },
     "work": {
       "title": "In scadenza in quei giorni",

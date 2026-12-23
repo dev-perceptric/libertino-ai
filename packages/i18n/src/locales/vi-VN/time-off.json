@@ -96,7 +96,7 @@
       "skipped": "Không tính: {days}",
       "over": "Nhiều hơn số bạn có {amount}. Bạn vẫn có thể gửi.",
       "over_person": "Nhiều hơn số {name} có {amount}.",
-      "past": "Những ngày này đã qua. Chúng tôi sẽ ghi rõ điều đó."
+      "past": "Ngày bắt đầu đã qua. Chúng tôi sẽ ghi rõ điều đó."
     },
     "work": {
       "title": "Đến hạn trong những ngày đó",

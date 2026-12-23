@@ -96,7 +96,7 @@
       "skipped": "Nepočítá se: {days}",
       "over": "Nad to, co máte: {amount}. Žádost přesto můžete odeslat.",
       "over_person": "{name}, nad dostupný počet: {amount}.",
-      "past": "Tyhle dny už proběhly. Poznamenáme to."
+      "past": "Začátek už proběhl. Poznamenáme to."
     },
     "work": {
       "title": "Termín v těchto dnech",

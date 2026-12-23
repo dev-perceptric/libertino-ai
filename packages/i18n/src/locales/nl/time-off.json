@@ -96,7 +96,7 @@
       "skipped": "Telt niet mee: {days}",
       "over": "Dit is {amount} meer dan u hebt. U kunt het toch versturen.",
       "over_person": "Dit is {amount} meer dan {name} heeft.",
-      "past": "Deze dagen zijn al voorbij. We vermelden dat erbij."
+      "past": "Het begin ligt in het verleden. We vermelden dat erbij."
     },
     "work": {
       "title": "Af te ronden op die dagen",

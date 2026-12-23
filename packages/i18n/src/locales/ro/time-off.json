@@ -96,7 +96,7 @@
       "skipped": "Nu se numără: {days}",
       "over": "Depășește ce aveți cu: {amount}. Puteți trimite oricum.",
       "over_person": "Depășește ce are {name} cu: {amount}.",
-      "past": "Aceste zile au trecut deja. Vom menționa asta."
+      "past": "Începutul a trecut deja. Vom menționa asta."
     },
     "work": {
       "title": "Cu termen în acele zile",

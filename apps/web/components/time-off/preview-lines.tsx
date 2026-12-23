@@ -52,8 +52,9 @@ export function PreviewLines(props: Props) {
         {amount > 0 && (
           <p className="text-body-sm-medium text-primary">
             {t("time_off.preview.takes", { amount: getAmount(amount, unit) })}
+            {/* Below zero, the warning says it */}
             {isOneYear &&
-              years.map((year) => (
+              years.filter(({ left_after }) => left_after >= 0).map((year) => (
                 <span key={year.first_day}>
                   {" "}
                   {personName
@@ -69,7 +70,7 @@ export function PreviewLines(props: Props) {
               {t("time_off.preview.in_year", {
                 days: formatDays(year),
                 amount: getAmount(year.amount, unit),
-                left: getAmount(year.left_after, unit),
+                left: getAmount(Math.max(year.left_after, 0), unit),
               })}
             </p>
           ))}

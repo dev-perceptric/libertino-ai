@@ -96,7 +96,7 @@
       "skipped": "Non décomptés : {days}",
       "over": "C’est {amount} de plus que ce que vous avez. Vous pouvez quand même l’envoyer.",
       "over_person": "C’est {amount} de plus que ce que {name} a.",
-      "past": "Ces jours sont déjà passés. Nous le signalerons."
+      "past": "Le début est déjà passé. Nous le signalerons."
     },
     "work": {
       "title": "À rendre ces jours-là",

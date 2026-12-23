@@ -96,7 +96,7 @@
       "skipped": "Zählt nicht: {days}",
       "over": "Mehr, als Sie haben: {amount}. Sie können den Antrag trotzdem senden.",
       "over_person": "Mehr, als {name} hat: {amount}.",
-      "past": "Diese Tage sind schon vorbei. Das vermerken wir."
+      "past": "Der Beginn liegt in der Vergangenheit. Das vermerken wir."
     },
     "work": {
       "title": "An diesen Tagen fällig",

@@ -96,7 +96,7 @@
       "skipped": "Not counted: {days}",
       "over": "This is {amount} more than you have. You can still send it.",
       "over_person": "This is {amount} more than {name} has.",
-      "past": "These days are over already. We'll mark that."
+      "past": "This starts in the past. We'll mark that."
     },
     "work": {
       "title": "Due on those days",

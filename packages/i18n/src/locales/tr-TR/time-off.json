@@ -96,7 +96,7 @@
       "skipped": "Sayılmayanlar: {days}",
       "over": "Hakkınızı {amount} aşıyor. Yine de gönderebilirsiniz.",
       "over_person": "{name} için olan hakkı {amount} aşıyor.",
-      "past": "Bu günler zaten geçti. Bunu belirteceğiz."
+      "past": "Başlangıç tarihi geçti. Bunu belirteceğiz."
     },
     "work": {
       "title": "O günlerde teslim edilecekler",
