@@ -215,7 +215,6 @@
       "stacked": "Barres empilées",
       "donut": "Anneau",
       "others": "{count, plural, one {# autre} many {# autres} other {# autres}}",
-      "more_in_table": "{count, plural, one {# autre ligne est dans le tableau ci-dessous.} many {# autres lignes sont dans le tableau ci-dessous.} other {# autres lignes sont dans le tableau ci-dessous.}}",
       "title": "{number} {split}",
       "by": {
         "client": "par client",
@@ -363,7 +362,7 @@
     "delete": {
       "action": "Supprimer",
       "title": "Supprimer {name} ?",
-      "description": "Il disparaîtra pour toutes les personnes avec qui il est partagé et ne sera plus envoyé par e-mail.",
+      "description": "Il disparaîtra pour toutes les personnes avec qui il est partagé et ne sera plus envoyé par e-mail. Les tableaux de bord qui l’affichent perdront ce graphique.",
       "failed": "Le rapport n’a pas été supprimé",
       "done": "{name} est supprimé"
     },
@@ -416,7 +415,11 @@
       "confirm": "Confirmer",
       "unsaved_changes": "Vos dernières modifications ne sont pas enregistrées, elles ne sont donc pas encore dans l’e-mail.",
       "waits": "Ce rapport n’est pas envoyé hors de votre équipe pour le moment",
-      "check": "Vérifier et confirmer"
+      "check": "Vérifier et confirmer",
+      "admin_confirms": "Un administrateur doit vérifier les chiffres et confirmer avant que le rapport reparte hors de votre équipe.",
+      "also_to": "Il est aussi envoyé à {emails}. Seuls les administrateurs peuvent modifier ces adresses.",
+      "stop_title": "Arrêter l’envoi de ce rapport ?",
+      "stop_description": "La fréquence d’envoi et les destinataires seront effacés. Mettez plutôt l’envoi en pause si vous voulez le reprendre plus tard."
     }
   }
 }

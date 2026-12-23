@@ -157,6 +157,9 @@ export type TReportRow = {
 
 export type TReportBar = { key: TReportKey; name: string | null; value: number | null; parts?: TReportBar[] };
 
+/** The bars the server left out, because there were too many. A share can't be added up, so it has no value. */
+export type TReportRest = { count: number; value: number | null };
+
 export type TReportDays = { start: string; end: string };
 
 export type TReportCompare = "previous" | "last_year";
@@ -177,7 +180,13 @@ export type TReportResult = {
   /** Not when work can count for more than one row */
   adds_up: boolean;
   scope: { seen: number; all: number };
-  chart: { total: number | null; rows: TReportBar[] } | null;
+  chart: {
+    total: number | null;
+    rows: TReportBar[];
+    rest: TReportRest | null;
+    /** There are more dates than a chart can draw, so it has no rows */
+    is_too_long: boolean;
+  } | null;
   compare: (TReportDays & { total: number | null; rows: TReportBar[] }) | null;
   ignored: TReportIgnored[];
 };

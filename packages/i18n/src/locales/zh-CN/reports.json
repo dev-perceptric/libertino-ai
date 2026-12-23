@@ -215,7 +215,6 @@
       "stacked": "堆叠条形图",
       "donut": "环形",
       "others": "{count, plural, other {其他 # 项}}",
-      "more_in_table": "{count, plural, other {另有 # 项在下方表格中。}}",
       "title": "{split}{number}",
       "by": {
         "client": "按客户统计的",
@@ -363,7 +362,7 @@
     "delete": {
       "action": "删除",
       "title": "删除{name}？",
-      "description": "所有共享对象都将无法再看到它，也不会再通过电子邮件发送。",
+      "description": "所有共享对象都将无法再看到它，也不会再通过电子邮件发送。显示它的仪表板将失去这张图表。",
       "failed": "报告没有删除成功",
       "done": "{name} 已删除"
     },
@@ -416,7 +415,11 @@
       "confirm": "确认",
       "unsaved_changes": "您最近的更改尚未保存，因此还不在邮件中。",
       "waits": "目前这份报告不会发送到团队之外",
-      "check": "检查并确认"
+      "check": "检查并确认",
+      "admin_confirms": "需要管理员检查数字并确认后，报告才会再次发送到团队外部。",
+      "also_to": "报告也会发送给 {emails}。只有管理员可以更改这些地址。",
+      "stop_title": "停止发送此报告？",
+      "stop_description": "发送频率和收件人将被清除。如果以后还想继续，请改为暂停。"
     }
   }
 }

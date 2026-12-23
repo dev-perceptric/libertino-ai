@@ -215,7 +215,6 @@
       "stacked": "Barras empilhadas",
       "donut": "Rosca",
       "others": "{count, plural, one {Mais #} many {Mais #} other {Mais #}}",
-      "more_in_table": "{count, plural, one {Mais # está na tabela abaixo.} many {Mais # estão na tabela abaixo.} other {Mais # estão na tabela abaixo.}}",
       "title": "{number} {split}",
       "by": {
         "client": "por cliente",
@@ -363,7 +362,7 @@
     "delete": {
       "action": "Excluir",
       "title": "Excluir {name}?",
-      "description": "Ele some para todas as pessoas com quem está compartilhado e não será mais enviado por e-mail.",
+      "description": "Ele some para todas as pessoas com quem está compartilhado e não será mais enviado por e-mail. Os dashboards que o mostram perdem este gráfico.",
       "failed": "O relatório não foi excluído",
       "done": "{name} foi excluído"
     },
@@ -416,7 +415,11 @@
       "confirm": "Confirmar",
       "unsaved_changes": "Suas últimas mudanças não foram salvas, então ainda não estão no e-mail.",
       "waits": "Este relatório não está sendo enviado para fora da sua equipe agora",
-      "check": "Conferir e confirmar"
+      "check": "Conferir e confirmar",
+      "admin_confirms": "Um administrador precisa conferir os números e confirmar antes que ele saia da sua equipe de novo.",
+      "also_to": "Ele também vai para {emails}. Só administradores podem mudar esses endereços.",
+      "stop_title": "Parar de enviar este relatório?",
+      "stop_description": "A frequência de envio e quem recebe serão apagados. Pause o envio se quiser retomar mais tarde."
     }
   }
 }

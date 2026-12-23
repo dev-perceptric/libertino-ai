@@ -215,7 +215,6 @@
       "stacked": "Stacked bars",
       "donut": "Donut",
       "others": "{count, plural, one {# other} other {# others}}",
-      "more_in_table": "{count, plural, one {# more is in the table below.} other {# more are in the table below.}}",
       "title": "{number} {split}",
       "by": {
         "client": "by client",
@@ -363,7 +362,7 @@
     "delete": {
       "action": "Delete",
       "title": "Delete {name}?",
-      "description": "It'll be gone for everyone it's shared with, and it won't be emailed anymore.",
+      "description": "It'll be gone for everyone it's shared with, and it won't be emailed anymore. Dashboards that show it lose this chart.",
       "failed": "The report wasn't deleted",
       "done": "{name} is deleted"
     },
@@ -416,7 +415,11 @@
       "confirm": "Confirm",
       "unsaved_changes": "Your last changes aren't saved, so they're not in the email yet.",
       "waits": "This report isn't sent outside your team right now",
-      "check": "Check and confirm"
+      "check": "Check and confirm",
+      "admin_confirms": "An admin has to check the numbers and confirm before it goes outside your team again.",
+      "also_to": "It also goes to {emails}. Only admins can change these addresses.",
+      "stop_title": "Stop sending this report?",
+      "stop_description": "How often it goes out and who gets it will be gone. Pause it instead if you want to start again later."
     }
   }
 }

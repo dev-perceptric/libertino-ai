@@ -215,7 +215,6 @@
       "stacked": "Gestapelde balken",
       "donut": "Ring",
       "others": "{count, plural, one {# andere} other {# andere}}",
-      "more_in_table": "{count, plural, one {Er staat er nog # in de tabel hieronder.} other {Er staan er nog # in de tabel hieronder.}}",
       "title": "{number} {split}",
       "by": {
         "client": "per klant",
@@ -363,7 +362,7 @@
     "delete": {
       "action": "Verwijderen",
       "title": "{name} verwijderen?",
-      "description": "Het verdwijnt voor iedereen met wie het is gedeeld en wordt niet meer gemaild.",
+      "description": "Het verdwijnt voor iedereen met wie het is gedeeld en wordt niet meer gemaild. Dashboards die het tonen, raken deze grafiek kwijt.",
       "failed": "Het rapport is niet verwijderd",
       "done": "{name} is verwijderd"
     },
@@ -416,7 +415,11 @@
       "confirm": "Bevestigen",
       "unsaved_changes": "Je laatste wijzigingen zijn niet opgeslagen, dus ze staan nog niet in de e-mail.",
       "waits": "Dit rapport wordt nu niet buiten je team verstuurd",
-      "check": "Controleren en bevestigen"
+      "check": "Controleren en bevestigen",
+      "admin_confirms": "Een beheerder moet de cijfers controleren en bevestigen voordat het weer buiten je team gaat.",
+      "also_to": "Het gaat ook naar {emails}. Alleen beheerders kunnen deze adressen wijzigen.",
+      "stop_title": "Stoppen met dit rapport versturen?",
+      "stop_description": "Hoe vaak het weggaat en wie het krijgt, wordt gewist. Pauzeer het als je later weer verder wilt."
     }
   }
 }

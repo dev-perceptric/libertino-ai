@@ -215,7 +215,6 @@
       "stacked": "Bare suprapuse",
       "donut": "Inel",
       "others": "{count, plural, one {încă #} few {alte #} other {alte #}}",
-      "more_in_table": "{count, plural, one {Încă # este în tabelul de mai jos.} few {Încă # sunt în tabelul de mai jos.} other {Încă # sunt în tabelul de mai jos.}}",
       "title": "{number} {split}",
       "by": {
         "client": "pe client",
@@ -363,7 +362,7 @@
     "delete": {
       "action": "Ștergeți",
       "title": "Ștergeți {name}?",
-      "description": "Va dispărea pentru toți cei cu care este partajat și nu va mai fi trimis prin e-mail.",
+      "description": "Va dispărea pentru toți cei cu care este partajat și nu va mai fi trimis prin e-mail. Dashboardurile care îl afișează vor pierde acest grafic.",
       "failed": "Raportul nu a fost șters",
       "done": "{name} a fost șters"
     },
@@ -416,7 +415,11 @@
       "confirm": "Confirmați",
       "unsaved_changes": "Ultimele modificări nu sunt salvate, deci nu sunt încă în e-mail.",
       "waits": "Acest raport nu este trimis acum în afara echipei",
-      "check": "Verificați și confirmați"
+      "check": "Verificați și confirmați",
+      "admin_confirms": "Un administrator trebuie să verifice cifrele și să confirme înainte ca raportul să iasă din nou din echipa dvs.",
+      "also_to": "Ajunge și la {emails}. Doar administratorii pot modifica aceste adrese.",
+      "stop_title": "Opriți trimiterea acestui raport?",
+      "stop_description": "Cât de des este trimis și cine îl primește se vor șterge. Puneți trimiterea pe pauză dacă vreți să o reluați mai târziu."
     }
   }
 }

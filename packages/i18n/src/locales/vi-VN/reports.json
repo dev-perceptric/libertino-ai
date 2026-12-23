@@ -215,7 +215,6 @@
       "stacked": "Thanh xếp chồng",
       "donut": "Vòng",
       "others": "{count, plural, other {# mục khác}}",
-      "more_in_table": "{count, plural, other {# mục khác nằm trong bảng bên dưới.}}",
       "title": "{number} {split}",
       "by": {
         "client": "theo khách hàng",
@@ -363,7 +362,7 @@
     "delete": {
       "action": "Xóa",
       "title": "Xóa {name}?",
-      "description": "Báo cáo sẽ biến mất với mọi người được chia sẻ và không còn được gửi qua email.",
+      "description": "Báo cáo sẽ biến mất với mọi người được chia sẻ và không còn được gửi qua email. Các bảng điều khiển đang hiển thị báo cáo sẽ mất biểu đồ này.",
       "failed": "Báo cáo chưa bị xóa",
       "done": "Đã xóa {name}"
     },
@@ -416,7 +415,11 @@
       "confirm": "Xác nhận",
       "unsaved_changes": "Các thay đổi mới nhất chưa được lưu nên chưa có trong email.",
       "waits": "Hiện báo cáo này không được gửi ra ngoài nhóm của bạn",
-      "check": "Kiểm tra và xác nhận"
+      "check": "Kiểm tra và xác nhận",
+      "admin_confirms": "Quản trị viên phải kiểm tra số liệu và xác nhận trước khi báo cáo lại được gửi ra ngoài nhóm của bạn.",
+      "also_to": "Báo cáo cũng được gửi đến {emails}. Chỉ quản trị viên mới có thể thay đổi các địa chỉ này.",
+      "stop_title": "Ngừng gửi báo cáo này?",
+      "stop_description": "Tần suất gửi và danh sách người nhận sẽ bị xóa. Hãy tạm dừng nếu bạn muốn tiếp tục sau."
     }
   }
 }

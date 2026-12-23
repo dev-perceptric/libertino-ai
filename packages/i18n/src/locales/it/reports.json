@@ -215,7 +215,6 @@
       "stacked": "Barre in pila",
       "donut": "Anello",
       "others": "{count, plural, one {# altro} many {# altri} other {# altri}}",
-      "more_in_table": "{count, plural, one {# altro è nella tabella qui sotto.} many {# altri sono nella tabella qui sotto.} other {# altri sono nella tabella qui sotto.}}",
       "title": "{number} {split}",
       "by": {
         "client": "per cliente",
@@ -363,7 +362,7 @@
     "delete": {
       "action": "Elimina",
       "title": "Eliminare {name}?",
-      "description": "Sparirà per tutte le persone con cui è condiviso e non verrà più inviato per email.",
+      "description": "Sparirà per tutte le persone con cui è condiviso e non verrà più inviato per email. Le dashboard che lo mostrano perderanno questo grafico.",
       "failed": "Il report non è stato eliminato",
       "done": "{name} è stato eliminato"
     },
@@ -416,7 +415,11 @@
       "confirm": "Conferma",
       "unsaved_changes": "Le ultime modifiche non sono salvate, quindi non sono ancora nell'email.",
       "waits": "Al momento questo report non viene inviato fuori dal Suo team",
-      "check": "Controlla e conferma"
+      "check": "Controlla e conferma",
+      "admin_confirms": "Un amministratore deve controllare i numeri e confermare prima che esca di nuovo dal Suo team.",
+      "also_to": "Viene inviato anche a {emails}. Solo gli amministratori possono modificare questi indirizzi.",
+      "stop_title": "Interrompere l'invio di questo report?",
+      "stop_description": "La frequenza di invio e i destinatari andranno persi. Lo metta in pausa se vuole riprendere più avanti."
     }
   }
 }

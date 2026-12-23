@@ -215,7 +215,6 @@
       "stacked": "Słupki skumulowane",
       "donut": "Pierścień",
       "others": "{count, plural, one {# inny} few {# inne} many {# innych} other {# innego}}",
-      "more_in_table": "{count, plural, one {Jeszcze # pozycja jest w tabeli poniżej.} few {Jeszcze # pozycje są w tabeli poniżej.} many {Jeszcze # pozycji jest w tabeli poniżej.} other {Jeszcze # pozycji jest w tabeli poniżej.}}",
       "title": "{number} {split}",
       "by": {
         "client": "według klienta",
@@ -363,7 +362,7 @@
     "delete": {
       "action": "Usuń",
       "title": "Usunąć {name}?",
-      "description": "Zniknie u wszystkich, którym go udostępniono, i nie będzie już wysyłany e-mailem.",
+      "description": "Zniknie u wszystkich, którym go udostępniono, i nie będzie już wysyłany e-mailem. Daszbordy, które go pokazują, stracą ten wykres.",
       "failed": "Nie udało się usunąć raportu",
       "done": "Usunięto {name}"
     },
@@ -416,7 +415,11 @@
       "confirm": "Potwierdź",
       "unsaved_changes": "Ostatnie zmiany nie są zapisane, więc nie ma ich jeszcze w e-mailu.",
       "waits": "Ten raport nie jest teraz wysyłany poza zespół",
-      "check": "Sprawdź i potwierdź"
+      "check": "Sprawdź i potwierdź",
+      "admin_confirms": "Administrator musi sprawdzić liczby i potwierdzić, zanim raport znów wyjdzie poza Twój zespół.",
+      "also_to": "Trafia też do: {emails}. Te adresy mogą zmieniać tylko administratorzy.",
+      "stop_title": "Zakończyć wysyłkę tego raportu?",
+      "stop_description": "Znikną ustawienia, jak często jest wysyłany i kto go dostaje. Wstrzymaj wysyłkę, jeśli chcesz do niej później wrócić."
     }
   }
 }

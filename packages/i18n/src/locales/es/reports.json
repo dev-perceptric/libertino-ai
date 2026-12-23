@@ -215,7 +215,6 @@
       "stacked": "Barras apiladas",
       "donut": "Anillo",
       "others": "{count, plural, one {# más} many {# más} other {# más}}",
-      "more_in_table": "{count, plural, one {Hay # más en la tabla de abajo.} many {Hay # más en la tabla de abajo.} other {Hay # más en la tabla de abajo.}}",
       "title": "{number} {split}",
       "by": {
         "client": "por cliente",
@@ -363,7 +362,7 @@
     "delete": {
       "action": "Eliminar",
       "title": "¿Eliminar {name}?",
-      "description": "Desaparecerá para todas las personas con quienes está compartido y dejará de enviarse por correo.",
+      "description": "Desaparecerá para todas las personas con quienes está compartido y dejará de enviarse por correo. Los tableros que lo muestran perderán este gráfico.",
       "failed": "El informe no se eliminó",
       "done": "{name} se eliminó"
     },
@@ -416,7 +415,11 @@
       "confirm": "Confirmar",
       "unsaved_changes": "Sus últimos cambios no están guardados, así que aún no están en el correo.",
       "waits": "Este informe no se envía ahora fuera de su equipo",
-      "check": "Revisar y confirmar"
+      "check": "Revisar y confirmar",
+      "admin_confirms": "Un administrador tiene que revisar los números y confirmar antes de que vuelva a salir de su equipo.",
+      "also_to": "También se envía a {emails}. Solo los administradores pueden cambiar estas direcciones.",
+      "stop_title": "¿Dejar de enviar este informe?",
+      "stop_description": "Se borrará cada cuánto se envía y quién lo recibe. Páuselo si quiere retomarlo más adelante."
     }
   }
 }
