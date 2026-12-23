@@ -87,18 +87,21 @@ def joined_on(member: WorkspaceMember) -> date:
     return member.created_at.date()
 
 
-def first_amount(kind: TimeOffKind, year: Year, member: WorkspaceMember, set_up_at) -> Decimal:
-    """What someone gets who had no number before. Their share, if they joined during this year.
+def first_amount(kind: TimeOffKind, year: Year, member: WorkspaceMember, set_up_at, own_per_year=None) -> Decimal:
+    """What someone gets in a year nobody corrected: their own number, or everyone's. A share, if they joined in it.
 
     Not for people who were here before time off was set up: that day says nothing about when they started.
     """
-    everyone = per_year_on(kind, year)
-    return share(everyone, joined_on(member), year) if member.created_at > set_up_at else everyone
+    whole = per_year_on(kind, year) if own_per_year is None else own_per_year
+    return share(whole, joined_on(member), year) if member.created_at > set_up_at else whole
+
+
+def carried_until(kind: TimeOffKind, year_start: date) -> date | None:
+    return on_or_after(year_start, kind.carry_until) if kind.carry_until else None
 
 
 def row_of(kind: TimeOffKind, year: Year, person_id, amount: Decimal, own_per_year=None) -> TimeOffAllowance:
     """Someone's row of a year, not saved, with the rule for carried days as it is now."""
-    until = on_or_after(year.first_day, kind.carry_until) if kind.carry_until else None
     return TimeOffAllowance(
         workspace_id=kind.workspace_id,
         person_id=person_id,
@@ -107,7 +110,7 @@ def row_of(kind: TimeOffKind, year: Year, person_id, amount: Decimal, own_per_ye
         amount=amount,
         own_per_year=own_per_year,
         carry_limit=kind.carry_limit,
-        carried_until=until,
+        carried_until=carried_until(kind, year.first_day),
     )
 
 
@@ -174,8 +177,11 @@ def kind_values(kind: TimeOffKind) -> dict:
     return {**{field: getattr(kind, field) for field in (*fields, *more)}, "is_archived": kind.archived_at is not None}
 
 
-def _use_from_this_year(kind: TimeOffKind, year: Year, settings: TimeOffSettings) -> None:
-    """Give a new number to everyone whose number wasn't corrected and who has no own one."""
+def _use_from(kind: TimeOffKind, year: Year, settings: TimeOffSettings) -> None:
+    """Give a new number to everyone whose number wasn't corrected and who has no own one.
+
+    Also for the next year: its rows are there as soon as it's that day anywhere.
+    """
     rows = list(
         TimeOffAllowance.objects.select_for_update().filter(
             kind=kind, year_start__gte=year.first_day, is_by_hand=False, own_per_year=None
@@ -193,6 +199,13 @@ def _use_from_this_year(kind: TimeOffKind, year: Year, settings: TimeOffSettings
     TimeOffAllowance.objects.bulk_update(rows, ["amount"], batch_size=500)
 
 
+def _carry_from(kind: TimeOffKind, year: Year) -> None:
+    """Use the rule for carried days in years that are open already and haven't started here."""
+    rows = TimeOffAllowance.objects.filter(kind=kind, year_start__gte=year.first_day)
+    for start in set(rows.values_list("year_start", flat=True)):
+        rows.filter(year_start=start).update(carry_limit=kind.carry_limit, carried_until=carried_until(kind, start))
+
+
 @transaction.atomic
 def change_kind(kind: TimeOffKind, data: dict, *, per_year_from: str | None, actor) -> TimeOffKind:
     """Save changes to a kind. ``per_year_from`` is ``this_year`` or ``next_year`` for another number of days."""
@@ -201,6 +214,7 @@ def change_kind(kind: TimeOffKind, data: dict, *, per_year_from: str | None, act
     if kind.next_from and kind.next_from <= year.first_day:
         # The planned number has started since
         kind.per_year, kind.next_per_year, kind.next_from = kind.next_per_year, None, None
+    following = year_after(settings.years, year)
     is_sent, per_year = "per_year" in data, data.pop("per_year", kind.per_year)
     for field, value in data.items():
         setattr(kind, field, value)
@@ -209,10 +223,13 @@ def change_kind(kind: TimeOffKind, data: dict, *, per_year_from: str | None, act
     if is_sent and per_year_from == "next_year":
         is_other = per_year != kind.per_year
         kind.next_per_year = per_year if is_other else None
-        kind.next_from = year_after(settings.years, year).first_day if is_other else None
+        kind.next_from = following.first_day if is_other else None
+        _use_from(kind, following, settings)
     elif per_year != kind.per_year:
         kind.per_year, kind.next_per_year, kind.next_from = per_year, None, None
-        _use_from_this_year(kind, year, settings)
+        _use_from(kind, year, settings)
+    if {"carry_limit", "carry_until"} & set(data):
+        _carry_from(kind, following)
     kind.save()
     record_activity(kind, "updated", actor=actor, changes=changes_between(before, kind_values(kind)))
     return kind

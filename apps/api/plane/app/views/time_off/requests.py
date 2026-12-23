@@ -71,10 +71,11 @@ def file_data(asset) -> dict | None:
 
 def can_do(row: TimeOff, reader: Reader) -> dict[str, bool]:
     is_own, waits = row.person_id == reader.user.id, row.state == TimeOffState.WAITING
+    is_theirs = is_own and (waits or row.state == TimeOffState.SENT_BACK)
     is_over = row.last_day is not None and row.last_day <= today_of(row.person)
     return {
-        "change": is_own and (waits or row.state == TimeOffState.SENT_BACK),
-        "withdraw": is_own and waits,
+        "change": is_theirs,
+        "withdraw": is_theirs,
         "cancel": row.state == TimeOffState.APPROVED and (reader.is_admin or (is_own and not is_over)),
         "decide": waits and reader.decides_for(row.person_id),
         "add_file": row.state not in CLOSED and (is_own or reader.is_admin),
@@ -103,7 +104,8 @@ def requests_data(rows: list[TimeOff], reader: Reader, facts: Facts | None = Non
             "asked_afterwards": asked_afterwards(row),
             "added_by": person_name(row.created_by) if row.approved_as == TimeOffApprovedAs.ADDED else None,
             "note": row.note,
-            "file": file_data(row.file),
+            # Only for who can open it. A stand-in can't
+            "file": file_data(row.file) if reader.knows_all_of(row.person_id) else None,
             "answer": _answer(row, approvals.get(row.id)),
             "waits_for": [person_name(user) for user in reader.team.of(row.person)]
             if row.state == TimeOffState.WAITING

@@ -123,15 +123,15 @@ class TestPlan:
         team = calendar_of(ws, marco, date(2026, 12, 21))
         assert [team.away(marco.id, date(2026, 12, day)) for day in (21, 22, 23, 24)] == [480, 480, 480, 0]
 
-    def test_it_stops_where_a_holiday_begins(self, ws, person, time_off):
-        """Also when only the days after the holiday are asked for."""
+    def test_it_goes_on_around_a_holiday(self, ws, person, time_off):
+        """Also when only the days after the holiday are asked for. No day counts twice."""
         marco = person()
         time_off(marco, date(2026, 12, 14), preset="sick")
         time_off(marco, date(2026, 12, 17), date(2026, 12, 18))
         team = calendar_of(ws, marco, date(2026, 12, 14))
         taken = [team.away(marco.id, date(2026, 12, day)) for day in (14, 15, 16, 17, 18, 21, 22, 23)]
-        assert taken == [480] * 5 + [0] * 3
-        assert calendar_of(ws, marco, date(2026, 12, 21)).away(marco.id, date(2026, 12, 21)) == 0
+        assert taken == [480] * 8
+        assert calendar_of(ws, marco, date(2026, 12, 21)).away(marco.id, date(2026, 12, 21)) == 480
 
     def test_other_people_and_workspaces_stay_apart(self, ws, other_ws, person, time_off):
         marco, nora = person(), person("Nora Lind")
@@ -214,6 +214,23 @@ class TestWhoIsAway:
         assert (entry["first_day"], entry["last_day"], entry["back_on"]) == (date(2026, 12, 21), TODAY, None)
         [entry] = people(lena, TODAY, january(6))
         assert (entry["last_day"], entry["kind"]["preset"]) == (None, "sick")
+
+    def test_an_open_sick_day_looks_like_any_other_day_off(self, marco, nora, person, time_off):
+        ivo = person("Ivo Kern")
+        time_off(marco, TODAY, preset="sick")
+        time_off(ivo, TODAY, TODAY)
+        one, two = people(nora, TODAY, january(6))
+        assert [entry.pop("person")["name"] for entry in (one, two)] == ["Ivo Kern", "Marco Ruiz"]
+        assert one == two and one["last_day"] == TODAY
+        # The person still reads when they're back
+        assert people(ivo, TODAY, january(6))[0]["back_on"] == date(2026, 12, 24)
+
+    def test_half_a_day_in_open_sick_days_brings_nobody_back(self, marco, nora, lena, time_off):
+        time_off(marco, date(2026, 12, 21), preset="sick")
+        time_off(marco, TODAY, TODAY, first_is_half=True)
+        [entry] = people(nora, TODAY, january(6))
+        assert (entry["first_day"], entry["last_day"], entry["back_on"]) == (date(2026, 12, 21), TODAY, None)
+        assert [entry["back_on"] for entry in people(lena, TODAY, january(6))] == [None, None]
 
     def test_an_open_sick_day_is_not_there_tomorrow(self, marco, nora, lena, time_off):
         time_off(marco, date(2026, 12, 21), preset="sick")
@@ -379,7 +396,13 @@ class TestWorkInThoseDays:
         [row] = Notification.objects.filter(receiver=nora)
         assert row.data == {
             "text_key": "time_off.notify.work_due",
-            "params": {"name": "Marco Ruiz", "first_day": "2027-01-04", "last_day": "2027-01-08", "count": 2},
+            "params": {
+                "name": "Marco Ruiz",
+                "first_day": "2027-01-04",
+                "last_day": "2027-01-08",
+                "span": "days",
+                "count": 2,
+            },
             "url": "/northside/time-off/",
         }
 

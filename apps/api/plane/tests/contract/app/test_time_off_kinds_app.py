@@ -8,6 +8,7 @@ from datetime import date
 
 import pytest
 
+from plane.bgtasks.time_off_task import open_all_years
 from plane.db.models import RecordActivity, TimeOffAllowance, TimeOffKind
 from plane.tests.team import client_for
 from plane.tests.time_off import URL, january
@@ -186,6 +187,25 @@ class TestNumbers:
         assert self.of(marco, year_start=january(1)).amount == 28
         row = next(row for row in admin.get(f"{KINDS}?all=1").data["kinds"] if row["preset"] == "holiday")
         assert (row["per_year"], row["next_per_year"], row["next_from"]) == (28, None, None)
+
+    def test_from_next_year_reaches_years_that_are_open_already(self, ws, marco, person, admin, kind, clock):
+        """It's January 1 in Kiribati, and still December for the admin."""
+        nora, ivo = person("Nora Lind"), person("Ivo Kern")
+        clock(2026, 12, 31, 11)
+        open_all_years()
+        following = {"year_start": january(1)}
+        TimeOffAllowance.objects.filter(person=nora, **following).update(amount=20, is_by_hand=True)
+        TimeOffAllowance.objects.filter(person=ivo, **following).update(amount=28, own_per_year=28)
+        change(admin, kind("holiday"), per_year=30, carry_limit=10, carry_until="06-30", **{"from": "next_year"})
+        assert [self.of(user, **following).amount for user in (marco, nora, ivo)] == [30, 20, 28]
+        for user in (marco, nora, ivo):
+            row = self.of(user, **following)
+            assert (row.carry_limit, row.carried_until) == (10, date(2027, 6, 30))
+        this_year = self.of(marco, year_start=date(2026, 1, 1))
+        assert (this_year.amount, this_year.carry_limit) == (25, 5)
+        # Thought better of it
+        change(admin, kind("holiday"), per_year=25, **{"from": "next_year"})
+        assert self.of(marco, **following).amount == 25
 
     def test_a_number_that_started_is_not_lost_by_the_next(self, ws, marco, admin, kind, clock):
         change(admin, kind("holiday"), per_year=28, **{"from": "next_year"})

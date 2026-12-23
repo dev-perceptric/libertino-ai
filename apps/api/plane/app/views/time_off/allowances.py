@@ -30,7 +30,7 @@ from plane.utils.client_portal import person_name
 from plane.utils.time_off.away import kind_data
 from plane.utils.time_off.balances import Balance, Balances
 from plane.utils.time_off.count import share, year_of
-from plane.utils.time_off.kinds import joined_on, limited_kinds, per_year_on, running_year
+from plane.utils.time_off.kinds import first_amount, joined_on, limited_kinds, per_year_on, running_year
 from plane.utils.time_tracking import is_workspace_admin
 
 HISTORY = ("amount", "carried_over", "own_per_year")
@@ -69,6 +69,10 @@ def sums_data(balances: Balances, user: User) -> list[dict]:
                     "first_day": following.year.first_day,
                     "given": number(following.given),
                     "carried_over": number(following.carried_over),
+                    "planned": number(following.planned),
+                    "waiting": number(following.waiting),
+                    "left": number(following.left),
+                    "over": number(following.over),
                 },
             }
         )
@@ -83,7 +87,8 @@ def person_sums(balances: Balances, member: WorkspaceMember) -> dict:
     for row in sums:
         kind = kinds[row["kind"]["id"]]
         allowance = balances.of(user, kind, year).allowance
-        suggested = share(per_year_on(kind, year), joined, year) if joined > year.first_day else None
+        whole = per_year_on(kind, year) if allowance.own_per_year is None else allowance.own_per_year
+        suggested = share(whole, joined, year) if joined > year.first_day else None
         row.update(
             own_per_year=number(allowance.own_per_year),
             is_by_hand=allowance.is_by_hand,
@@ -118,6 +123,8 @@ class CorrectionSerializer(serializers.Serializer):
 class ShareSerializer(serializers.Serializer):
     kind_id = serializers.UUIDField(error_messages=for_all(NO_KIND))
     starts_on = serializers.DateField(error_messages=for_all("Pick the day they start.", "datetime"))
+    # Someone's own number. Without it, everyone's
+    per_year = NumberField(required=False)
 
     def validate_starts_on(self, value):
         if not 2000 <= value.year < 2100:
@@ -173,7 +180,7 @@ class TimeOffAllowancesEndpoint(TimeOffBaseView):
                 return refuse("They have no days in that year yet.", status.HTTP_404_NOT_FOUND)
             for position, row in enumerate(rows):
                 before = {field: getattr(row, field) for field in HISTORY}
-                self.correct(row, kind, data, is_first=position == 0)
+                self.correct(row, kind, data, member, is_first=position == 0)
                 changes = changes_between(before, {field: getattr(row, field) for field in HISTORY})
                 if position == 0:
                     row.note, row.changed_by = data["note"], request.user
@@ -181,13 +188,14 @@ class TimeOffAllowancesEndpoint(TimeOffBaseView):
                 record_activity(row, "updated", actor=request.user, changes=changes)
         return Response(person_sums(Balances(self.workspace, [member.member]), member))
 
-    def correct(self, row, kind, data, *, is_first):
+    def correct(self, row, kind, data, member, *, is_first):
         """Later years only follow someone's own number, and only where nobody corrected it."""
         if "own_per_year" in data:
             row.own_per_year = data["own_per_year"]
             if is_first or not row.is_by_hand:
-                year = year_of(self.time_off_settings.years, row.year_start)
-                row.amount = per_year_on(kind, year) if row.own_per_year is None else row.own_per_year
+                settings = self.time_off_settings
+                year = year_of(settings.years, row.year_start)
+                row.amount = first_amount(kind, year, member, settings.created_at, row.own_per_year)
                 row.is_by_hand = False
         if not is_first:
             return
@@ -209,4 +217,5 @@ class TimeOffShareEndpoint(TimeOffBaseView):
         if kind is None:
             return self.no_kind()
         year = year_of(self.time_off_settings.years, data["starts_on"])
-        return Response({"amount": number(share(per_year_on(kind, year), data["starts_on"], year))})
+        per_year = data.get("per_year", per_year_on(kind, year))
+        return Response({"amount": number(share(per_year, data["starts_on"], year))})

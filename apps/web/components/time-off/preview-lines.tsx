@@ -54,14 +54,19 @@ export function PreviewLines(props: Props) {
             {t("time_off.preview.takes", { amount: getAmount(amount, unit) })}
             {/* Below zero, the warning says it */}
             {isOneYear &&
-              years.filter(({ left_after }) => left_after >= 0).map((year) => (
-                <span key={year.first_day}>
-                  {" "}
-                  {personName
-                    ? t("time_off.preview.left_person", { name: personName, amount: getAmount(year.left_after, unit) })
-                    : t("time_off.preview.left", { amount: getAmount(year.left_after, unit) })}
-                </span>
-              ))}
+              years
+                .filter(({ left_after }) => left_after >= 0)
+                .map((year) => (
+                  <span key={year.first_day}>
+                    {" "}
+                    {personName
+                      ? t("time_off.preview.left_person", {
+                          name: personName,
+                          amount: getAmount(year.left_after, unit),
+                        })
+                      : t("time_off.preview.left", { amount: getAmount(year.left_after, unit) })}
+                  </span>
+                ))}
           </p>
         )}
         {!isOneYear &&

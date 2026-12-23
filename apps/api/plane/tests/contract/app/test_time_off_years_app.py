@@ -206,8 +206,24 @@ class TestOwnSums:
             "over": 0.0,
             "note": "",
             "changed_by": None,
-            "next_year": {"first_day": date(2028, 1, 1), "given": 25.0, "carried_over": 5.0},
+            "next_year": {
+                "first_day": date(2028, 1, 1),
+                "given": 25.0,
+                "carried_over": 5.0,
+                "planned": 0.0,
+                "waiting": 0.0,
+                "left": 30.0,
+                "over": 0.0,
+            },
         }
+
+    def test_days_of_next_year_that_are_booked_or_asked_for(self, marco, time_off):
+        time_off(marco, january(4), january(8))
+        time_off(marco, january(11), january(12), state="waiting")
+        [row] = client_for(marco).get(SUMS).data["sums"]
+        assert (row["planned"], row["left"]) == (0, 25)
+        following = row["next_year"]
+        assert (following["planned"], following["waiting"], following["left"]) == (5, 2, 23)
 
     def test_only_your_own(self, ws, marco, person, time_off):
         nora = person("Nora Lind")
@@ -254,6 +270,20 @@ class TestCorrections:
         # Back to everyone's
         assert correct(admin, marco, kind("holiday"), own_per_year=None).data["sums"][0]["given"] == 25
         assert [row.amount for row in rows_of(marco)] == [25, 25]
+
+    def test_an_own_number_keeps_the_share_of_who_joined_this_year(self, ws, off, admin, person, kind, clock):
+        clock(2027, 7, 1, 12)
+        nora = person("Nora Lind")
+        open_years(ws, date(2027, 7, 1))
+        year = {"year_start": "2027-01-01"}
+        [row] = correct(admin, nora, kind("holiday"), own_per_year=20, **year).data["sums"]
+        assert (row["given"], row["suggested"], row["own_per_year"]) == (10, 10, 20)
+        [row] = correct(admin, nora, kind("holiday"), own_per_year=None, **year).data["sums"]
+        assert (row["given"], row["suggested"]) == (12.5, 12.5)
+        # The next year is a whole one
+        correct(admin, nora, kind("holiday"), own_per_year=20, **year)
+        open_years(ws, date(2028, 1, 1))
+        assert [row.amount for row in rows_of(nora)] == [10, 20]
 
     def test_carried_days_can_be_corrected_and_put_back(self, ws, marco, admin, kind, sums):
         assert sums(marco, LAST_YEAR).carried_over == 0
@@ -309,6 +339,10 @@ class TestTeam:
     def test_the_share_for_any_start(self, marco, admin, kind, other_ws):
         address, holiday = f"{SUMS}share/", kind("holiday").id
         assert admin.get(f"{address}?kind_id={holiday}&starts_on=2027-07-01").data == {"amount": 12.5}
+        # Of someone's own number
+        own = admin.get(f"{address}?kind_id={holiday}&starts_on=2027-07-01&per_year=20")
+        assert own.data == {"amount": 10}
+        assert admin.get(f"{address}?kind_id={holiday}&starts_on=2027-07-01&per_year=-1").status_code == 400
         assert admin.get(f"{address}?kind_id={holiday}&starts_on=soon").status_code == 400
         assert admin.get(f"{address}?kind_id={kind('sick').id}&starts_on=2027-07-01").status_code == 404
         theirs = set_up(other_ws).workspace.time_off_kinds.get(preset="holiday").id

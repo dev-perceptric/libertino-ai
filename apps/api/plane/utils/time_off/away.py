@@ -9,10 +9,13 @@ from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from datetime import date, timedelta
 from decimal import Decimal
+from typing import NamedTuple
 from uuid import UUID
 
 # Django imports
-from django.db.models import OuterRef, Q, QuerySet, Subquery
+from django.contrib.postgres.expressions import ArraySubquery
+from django.db.models import OuterRef, Q, QuerySet
+from django.db.models.functions import JSONObject
 
 # Module imports
 from plane.app.permissions import visible_issue_q
@@ -20,6 +23,7 @@ from plane.db.models import (
     Issue,
     StateGroup,
     TimeOff,
+    TimeOffApprovedAs,
     TimeOffKind,
     TimeOffState,
     TimeOffType,
@@ -42,16 +46,26 @@ LOOK_AROUND = timedelta(days=60)
 LONGEST = timedelta(days=366)
 
 
+class Days(NamedTuple):
+    """The days of another absence, as they matter to a sick day around them."""
+
+    first_day: date
+    last_day: date
+    first_is_half: bool
+    last_is_half: bool
+    minutes: int | None
+
+
 def _later_absences(first_day, **whose):
-    """Approved absences of someone that start after this day, the next one first."""
+    """The days of someone's approved absences that start after this day."""
     rows = TimeOff.objects.filter(
         **whose, state=TimeOffState.APPROVED, kind__type=TimeOffType.AWAY, first_day__gt=first_day
     )
-    return rows.order_by("first_day").values("first_day")[:1]
+    return rows.order_by("first_day").values(days=JSONObject(**{field: field for field in Days._fields}))
 
 
 def time_off_rows(workspace_id=None):
-    """Time off with what's needed to count it. An open sick day stops where other time off begins.
+    """Time off with what's needed to count it. Sick days go on around other time off that begins later.
 
     Without a workspace, filter by ids you know are from one.
     """
@@ -61,7 +75,7 @@ def time_off_rows(workspace_id=None):
     return (
         TimeOff.objects.filter(**({"workspace_id": workspace_id} if workspace_id else {}))
         .select_related("person__avatar_asset", "kind", "workspace", "file")
-        .annotate(next_absence=Subquery(later))
+        .annotate(later_absences=ArraySubquery(later))
     )
 
 
@@ -71,14 +85,35 @@ def between(first: date, last: date) -> Q:
 
 
 def counted_until(row: TimeOff, today: date) -> date:
-    """The last day that counts. For an open sick day that's today, or the day before other time off begins."""
-    if row.last_day:
-        return row.last_day
-    if not hasattr(row, "next_absence"):
-        found = _later_absences(row.first_day, workspace_id=row.workspace_id, person_id=row.person_id).first()
-        row.next_absence = found and found["first_day"]
-    until = min(today, row.next_absence - ONE_DAY) if row.next_absence else today
-    return max(row.first_day, until)
+    """The last day that counts. For an open sick day that's today: only the person says when it ends."""
+    return row.last_day or max(row.first_day, today)
+
+
+def makes_room(row: TimeOff) -> bool:
+    """Sick days from the button keep their own days, less what other time off takes that began later."""
+    return row.last_day is None or row.approved_as == TimeOffApprovedAs.SICK
+
+
+def _days(values: dict) -> Days:
+    """From JSON, which has dates as text."""
+    first, last = values["first_day"], values["last_day"]
+    dates = {"first_day": date.fromisoformat(first), "last_day": date.fromisoformat(last) if last else date.max}
+    return Days(**{**values, **dates})
+
+
+def _later(row: TimeOff) -> list[Days]:
+    if not hasattr(row, "_later_days"):
+        found = getattr(row, "later_absences", None)
+        if found is None:
+            rows = _later_absences(row.first_day, workspace_id=row.workspace_id, person_id=row.person_id)
+            found = rows.values_list("days", flat=True)
+        row._later_days = [_days(values) for values in found]
+    return row._later_days
+
+
+def _minutes_of(days: TimeOff | Days, last_day: date, day: date, working: int) -> int:
+    part = part_of(days.first_day, last_day, days.first_is_half, days.last_is_half, day)
+    return min(days.minutes, working) if part and days.minutes is not None else int(working * part)
 
 
 def days_of(row: TimeOff, today: date) -> Iterator[date]:
@@ -90,11 +125,13 @@ def days_of(row: TimeOff, today: date) -> Iterator[date]:
 
 def minutes_off(row: TimeOff, day: date, calendar: WorkCalendar, today: date) -> int:
     """How long someone would have worked on a day of their time off."""
-    part = part_of(row.first_day, counted_until(row, today), row.first_is_half, row.last_is_half, day)
-    working = calendar.working(row.person_id, day) if part else 0
-    if row.minutes is not None:
-        return min(row.minutes, working)
-    return int(working * part)
+    last_day = counted_until(row, today)
+    working = calendar.working(row.person_id, day) if row.first_day <= day <= last_day else 0
+    minutes = _minutes_of(row, last_day, day, working)
+    if minutes and makes_room(row):
+        others = sum(_minutes_of(later, later.last_day, day, working) for later in _later(row))
+        return max(0, min(minutes, working - others))
+    return minutes
 
 
 def amount_on(row: TimeOff, day: date, calendar: WorkCalendar, today: date) -> Decimal:
@@ -157,7 +194,7 @@ def is_absence(row: TimeOff) -> bool:
 
 
 def span(row: TimeOff, calendar: WorkCalendar, today: date) -> tuple[date, date, bool, bool]:
-    """The days of a request for ``count.collide``. A few hours count as half a day, and more as all of it."""
+    """The days of a request in halves. A few hours count as half a day, and more as all of it."""
     first_is_half = row.first_is_half
     if row.minutes is not None:
         first_is_half = row.minutes * 2 <= calendar.working(row.person_id, row.first_day)
@@ -211,8 +248,12 @@ def is_shown_elsewhere(kind: TimeOffKind) -> bool:
     return kind.type == TimeOffType.REMOTE and not kind.is_private
 
 
-def _line(group: list[TimeOff], calendar, taken: dict, first: date, last: date, *, in_full=False) -> dict | None:
-    """What a calendar shows of absences that follow each other. None if they're outside these days."""
+def _line(group: list[TimeOff], calendar, taken: dict, first: date, last: date, *, unsure=None) -> dict | None:
+    """What a calendar shows of absences that follow each other. None if they're outside these days.
+
+    ``unsure`` is for who may read them in full: whether the person is sick without an end. Without it, days that
+    last until today look the same to colleagues, sick or not, and name no day back.
+    """
     person, kind = group[0].person, group[0].kind
     today = today_of(person)
     newest = max(group, key=lambda row: counted_until(row, today))
@@ -221,15 +262,16 @@ def _line(group: list[TimeOff], calendar, taken: dict, first: date, last: date, 
         return None
     spans = [span(row, calendar, today) for row in group]
     is_away = kind.type == TimeOffType.AWAY
-    is_open = newest.last_day is None and until == today
+    in_full = unsure is not None
+    knows_back = until != today or unsure is False
     return {
         "person": person_data(person),
         "first_day": first_day,
-        "last_day": None if is_open and in_full else until,
+        "last_day": None if in_full and newest.last_day is None else until,
         "first_is_half": not _in_one(spans, first_day),
         "last_is_half": until != first_day and not _in_one(spans, until),
         "away": is_away,
-        "back_on": back_on(calendar, taken, person.id, until) if is_away and not is_open else None,
+        "back_on": back_on(calendar, taken, person.id, until) if is_away and knows_back else None,
         **({} if is_away else {"where": kind_ref(kind)}),
     }
 
@@ -238,8 +280,8 @@ def who_is_away(workspace, reader: Reader | None, first: date, last: date, user_
     """Who isn't there or works elsewhere on these days. Without a reader, as any colleague may see it.
 
     Whoever decides for someone, and the person, also gets ``request_id``, ``state`` and ``kind``, each request on its
-    own, and the ones that wait. An open sick day has no ``last_day`` for them. For colleagues it ends today, without
-    a day back, and they never learn that it was sickness.
+    own, and the ones that wait. An open sick day has no ``last_day`` for them. For colleagues it ends today. Nothing
+    that ends today has a day back for them, so they never learn that it was sickness.
     """
     rows = time_off_rows(workspace.id).filter(
         # Later ones count too, since they can put off the day someone is back
@@ -263,13 +305,14 @@ def who_is_away(workspace, reader: Reader | None, first: date, last: date, user_
 
     found = []
     for own in by_person.values():
-        if reader and reader.sees(own[0]):
-            for row in own:
-                if line := _line([row], calendar, taken, first, last, in_full=True):
-                    found.append({**line, "request_id": str(row.id), "state": row.state, "kind": kind_data(row.kind)})
-            continue
-        elsewhere = [[row] for row in own if row.state == TimeOffState.APPROVED and is_shown_elsewhere(row.kind)]
-        for group in (*_groups(filter(is_absence, own), calendar), *elsewhere):
+        known = [row for row in own if reader and reader.sees(row)]
+        unsure = any(row.last_day is None for row in own if is_absence(row))
+        for row in known:
+            if line := _line([row], calendar, taken, first, last, unsure=unsure):
+                found.append({**line, "request_id": str(row.id), "state": row.state, "kind": kind_data(row.kind)})
+        rest = [row for row in own if row not in known and row.state == TimeOffState.APPROVED]
+        elsewhere = [[row] for row in rest if is_shown_elsewhere(row.kind)]
+        for group in (*_groups(filter(is_absence, rest), calendar), *elsewhere):
             if line := _line(group, calendar, taken, first, last):
                 found.append(line)
     return sorted(found, key=lambda line: (line["first_day"], line["person"]["name"].lower()))
