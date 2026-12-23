@@ -11,11 +11,11 @@ import { useParams } from "react-router";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 // components
+import { CloseProjectWizard } from "@/components/project-closing/close-wizard";
 import { SettingsBoxedControlItem } from "@/components/settings/boxed-control-item";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 // local imports
-import { ArchiveRestoreProjectModal } from "../archive-restore-modal";
 import { DeleteProjectModal } from "../delete-project-modal";
 
 type Props = {
@@ -28,60 +28,54 @@ export const GeneralProjectSettingsControlSection = observer(function GeneralPro
   const { projectId } = props;
   // states
   const [selectProject, setSelectedProject] = useState<string | null>(null);
-  const [archiveProject, setArchiveProject] = useState<boolean>(false);
+  const [isClosing, setIsClosing] = useState(false);
   // params
   const { workspaceSlug } = useParams();
   // store hooks
-  const { currentProjectDetails } = useProject();
+  const { getProjectById } = useProject();
+  const project = getProjectById(projectId);
   // translation
   const { t } = useTranslation();
 
-  if (!currentProjectDetails) return null;
+  if (!project) return null;
 
   return (
     <div className="mt-10">
       {workspaceSlug && (
-        <ArchiveRestoreProjectModal
+        <CloseProjectWizard
           workspaceSlug={workspaceSlug}
-          projectId={projectId}
-          isOpen={archiveProject}
-          onClose={() => setArchiveProject(false)}
-          archive
+          project={project}
+          isOpen={isClosing}
+          onClose={() => setIsClosing(false)}
         />
       )}
-      <DeleteProjectModal
-        project={currentProjectDetails}
-        isOpen={Boolean(selectProject)}
-        onClose={() => setSelectedProject(null)}
-      />
+      <DeleteProjectModal project={project} isOpen={Boolean(selectProject)} onClose={() => setSelectedProject(null)} />
       <div className="rounded-lg border border-subtle bg-layer-2">
-        {/* Project Selector */}
         <SettingsBoxedControlItem
           className="rounded-b-none border-0 border-b"
-          title={t("archive")}
-          description="Archiving a project will unlist your project from your side navigation although you will still be able to access it from your projects page. You can restore the project or delete it whenever you want."
+          title={t("project_closing.menu")}
+          description={t("project_closing.settings.close_description")}
           control={
             <Button
               variant="secondary"
               size="sm"
               stretch="auto"
-              label={t("archive")}
-              onClick={() => setArchiveProject(true)}
+              label={t("project_closing.menu")}
+              onClick={() => setIsClosing(true)}
             />
           }
         />
-        {/* Format Selector */}
         <SettingsBoxedControlItem
           className="rounded-t-none border-0"
-          title={t("delete")}
-          description="When deleting a project, all of the data and resources within that project will be permanently removed and cannot be recovered."
+          title={t("project_closing.settings.delete")}
+          description={t("project_closing.settings.delete_description")}
           control={
             <Button
               variant="danger-outline"
               size="sm"
               stretch="auto"
-              label={t("delete")}
-              onClick={() => setSelectedProject(currentProjectDetails.id ?? null)}
+              label={t("project_closing.settings.delete")}
+              onClick={() => setSelectedProject(project.id)}
             />
           }
         />
