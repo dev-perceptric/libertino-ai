@@ -12,6 +12,7 @@ export * from "./assignee";
 export * from "./priority";
 export * from "./estimate";
 export * from "./parent";
+export * from "./project";
 export * from "./relation";
 export * from "./start_date";
 export * from "./target_date";

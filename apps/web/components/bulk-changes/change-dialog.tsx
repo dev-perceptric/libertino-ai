@@ -32,7 +32,7 @@ import { useProject } from "@/hooks/store/use-project";
 import { useUserProfile } from "@/hooks/store/user";
 import { useClients } from "@/hooks/use-clients";
 // local imports
-import type { TBulkDialogProps } from "./dialog";
+import type { TBulkDialogFrameProps, TBulkDialogProps } from "./dialog";
 import { BulkDialog, BulkDialogForm, useBulkSubmit } from "./dialog";
 
 const MODES = ["add", "replace"] as const satisfies readonly TBulkPicks["mode"][];
@@ -324,11 +324,11 @@ const ChangeForm = observer(function ChangeForm(props: TBulkDialogProps) {
 });
 
 /** Sets fields of many work items at once. */
-export function ChangeDialog(props: TBulkDialogProps & { isOpen: boolean }) {
-  const { isOpen, ...formProps } = props;
+export function ChangeDialog(props: TBulkDialogFrameProps) {
+  const { isOpen, onClosed, ...formProps } = props;
 
   return (
-    <BulkDialog isOpen={isOpen} onClose={formProps.onClose}>
+    <BulkDialog isOpen={isOpen} onClose={formProps.onClose} onClosed={onClosed}>
       <ChangeForm {...formProps} />
     </BulkDialog>
   );

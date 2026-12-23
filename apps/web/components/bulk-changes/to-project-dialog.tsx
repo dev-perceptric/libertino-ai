@@ -19,7 +19,7 @@ import { StateSelect } from "@/components/dropdowns/state/state-select";
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
 // local imports
-import type { TBulkDialogProps } from "./dialog";
+import type { TBulkDialogFrameProps, TBulkDialogProps } from "./dialog";
 import { BulkDialog, BulkDialogForm, useBulkSubmit } from "./dialog";
 import { PreviewError, PreviewLoader, useBulkPreview } from "./preview";
 import { SkippedList } from "./skipped-list";
@@ -239,11 +239,11 @@ const ToProjectForm = observer(function ToProjectForm(props: TBulkDialogProps) {
 });
 
 /** Moves many work items to another project, or puts copies there. */
-export function ToProjectDialog(props: TBulkDialogProps & { isOpen: boolean }) {
-  const { isOpen, ...formProps } = props;
+export function ToProjectDialog(props: TBulkDialogFrameProps) {
+  const { isOpen, onClosed, ...formProps } = props;
 
   return (
-    <BulkDialog isOpen={isOpen} onClose={formProps.onClose}>
+    <BulkDialog isOpen={isOpen} onClose={formProps.onClose} onClosed={onClosed}>
       <ToProjectForm {...formProps} />
     </BulkDialog>
   );

@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
@@ -30,6 +30,7 @@ import { showErrorToast } from "@/components/client-portal/team/helper";
 import type { TReceivedBulkChange } from "@/hooks/use-bulk-change";
 import { isBulkChangeBusy, useBulkChange } from "@/hooks/use-bulk-change";
 // local imports
+import { focusList, STATUS_ID } from "./focus";
 import { SkippedList } from "./skipped-list";
 
 const SECOND = 1000;
@@ -60,7 +61,7 @@ const ChangeStatus = observer(function ChangeStatus(props: {
 }) {
   const { workspaceSlug, change, onShowSkipped } = props;
   // refs
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const stripRef = useRef<HTMLElement>(null);
   // states
   const [now, setNow] = useState(change.receivedAt);
   const [isUndoing, setIsUndoing] = useState(false);
@@ -76,6 +77,14 @@ const ChangeStatus = observer(function ChangeStatus(props: {
   const [key, values] = MESSAGES[change.state](change, secondsLeft);
   const message = t(`bulk_changes.status.${key}`, values);
 
+  // Its buttons come and go, so whoever was on one of them stays here
+  const keepFocus = (): void => stripRef.current?.focus();
+  const leave = useCallback((): void => {
+    const hadFocus = stripRef.current?.contains(document.activeElement);
+    dismiss();
+    if (hadFocus) focusList();
+  }, [dismiss]);
+
   useEffect(() => {
     if (isBusy) return;
     const timer = setInterval(() => setNow(Date.now()), SECOND);
@@ -84,15 +93,14 @@ const ChangeStatus = observer(function ChangeStatus(props: {
 
   // While it's being undone, the server's answer is still on its way
   useEffect(() => {
-    if (isOver && !isUndoing) dismiss();
-  }, [dismiss, isOver, isUndoing]);
+    if (isOver && !isUndoing) leave();
+  }, [leave, isOver, isUndoing]);
 
   const handleUndo = async (): Promise<void> => {
     setIsUndoing(true);
     try {
+      keepFocus();
       await undo();
-      // The button that had the focus is gone now
-      closeRef.current?.focus();
     } catch (error) {
       showErrorToast(t("bulk_changes.status.undo_failed"), error, t("bulk_changes.common.check_connection"));
     }
@@ -101,8 +109,11 @@ const ChangeStatus = observer(function ChangeStatus(props: {
 
   return (
     <section
+      ref={stripRef}
+      id={STATUS_ID}
+      tabIndex={-1}
       aria-label={t("bulk_changes.status.label")}
-      className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-t border-subtle bg-surface-2 px-page-x py-2"
+      className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-t border-subtle bg-surface-2 px-page-x py-2 -outline-offset-2"
     >
       <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1.5">
         <p className="text-body-xs-medium text-primary tabular-nums">
@@ -155,12 +166,11 @@ const ChangeStatus = observer(function ChangeStatus(props: {
         )}
         {!isBusy && (
           <IconButton
-            ref={closeRef}
             variant="ghost"
             size="md"
             aria-label={t("bulk_changes.status.close")}
             icon={<Icon icon={CloseOutline} />}
-            onClick={dismiss}
+            onClick={leave}
           />
         )}
       </div>
@@ -183,7 +193,7 @@ export const BulkChangeStatus = observer(function BulkChangeStatus() {
     <>
       {change && (
         <ChangeStatus
-          key={`${change.id}_${change.state}`}
+          key={change.id}
           workspaceSlug={workspaceSlug}
           change={change}
           onShowSkipped={() => setShown({ skipped: change.skipped, isOpen: true })}

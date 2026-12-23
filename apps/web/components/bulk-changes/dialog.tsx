@@ -39,6 +39,8 @@ export type TBulkDialogProps = {
   onDone: () => void;
 };
 
+export type TBulkDialogFrameProps = TBulkDialogProps & { isOpen: boolean; onClosed: () => void };
+
 type TBulkSubmit = {
   isSubmitting: boolean;
   error: TBulkError | undefined;
@@ -138,14 +140,23 @@ export function BulkDialogForm(props: Props) {
 }
 
 /** Its content starts over every time it opens. */
-export function BulkDialog(props: { isOpen: boolean; onClose: () => void; children: ReactNode }) {
-  const { isOpen, onClose, children } = props;
+export function BulkDialog(props: {
+  isOpen: boolean;
+  onClose: () => void;
+  /** Called when it's gone from the screen. */
+  onClosed: () => void;
+  children: ReactNode;
+}) {
+  const { isOpen, onClose, onClosed, children } = props;
 
   return (
     <Dialog
       open={isOpen}
       onOpenChange={(open) => {
         if (!open) onClose();
+      }}
+      onOpenChangeComplete={(open) => {
+        if (!open) onClosed();
       }}
     >
       <DialogContent size="md">{children}</DialogContent>
