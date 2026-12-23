@@ -8,7 +8,7 @@
 from functools import cached_property
 
 # Module imports
-from plane.db.models import TimeOff, TimeOffApprovedAs, TimeOffKind, TimeOffState, TimeOffUnit
+from plane.db.models import TimeOff, TimeOffApprovedAs, TimeOffKind, TimeOffState, TimeOffType, TimeOffUnit
 from plane.utils.approvals import ApprovalError, ApprovalKind, today_of
 from plane.utils.client_portal import person_name
 from plane.utils.time_off.away import (
@@ -21,6 +21,7 @@ from plane.utils.time_off.away import (
     time_off_rows,
 )
 from plane.utils.time_off.balances import Balances
+from plane.utils.time_off.bookings import certain_bookings
 from plane.utils.time_off.requests import approve, in_the_way, remember
 
 # Names on a card before it says how many more
@@ -66,6 +67,12 @@ class Facts:
         items = assigned_to(open_work(self.workspace), people).filter(target_date__range=self._range)
         return list(items.order_by().values_list("issue_assignee__assignee_id", "target_date"))
 
+    @cached_property
+    def _booked(self) -> list[tuple]:
+        people = {row.person_id for row in self.rows if row.kind.type == TimeOffType.AWAY}
+        rows = certain_bookings(self.workspace, people, *self._range)
+        return list(rows.values_list("user_id", "first_day", "last_day"))
+
     def amount(self, row: TimeOff):
         return amount_of(row, self.calendar, today_of(row.person))
 
@@ -84,6 +91,12 @@ class Facts:
     def work_due(self, row: TimeOff) -> int:
         first, last = self.days(row)
         return sum(person_id == row.person_id and first <= day <= last for person_id, day in self._due)
+
+    def is_booked(self, row: TimeOff) -> bool:
+        first, last = self.days(row)
+        return any(
+            person_id == row.person_id and starts <= last and ends >= first for person_id, starts, ends in self._booked
+        )
 
 
 def _text(key: str, **params) -> dict:
@@ -165,6 +178,8 @@ class TimeOffApproval(ApprovalKind):
             found.append(_text("time_off.card.past"))
         if count := facts.work_due(row):
             found.append(_text("time_off.card.work_due", count=count))
+        if facts.is_booked(row):
+            found.append(_text("time_off.card.booked"))
         return found
 
     def on_decided(self, record, state, by, note) -> None:

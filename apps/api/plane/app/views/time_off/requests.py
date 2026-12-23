@@ -29,6 +29,7 @@ from plane.utils.time_off.away import (
     work_due,
 )
 from plane.utils.time_off.balances import Balances
+from plane.utils.time_off.bookings import booked_data
 from plane.utils.time_off.requests import (
     TimeOffError,
     cancel,
@@ -146,6 +147,7 @@ def full_data(row: TimeOff, reader: Reader) -> dict:
         "over": max((year["over"] for year in years), default=0),
         "away_too": facts.away_too(row),
         "work": work_data(work_due(row.person, row.workspace, *facts.days(row)), reader.user),
+        "booked": booked_data(row, *facts.days(row), reader.user),
     }
 
 
@@ -311,6 +313,7 @@ class TimeOffPreviewEndpoint(RequestBaseView):
             "asks": [] if for_someone_else else asks,
             "problem": None,
             "work": {"items": [], "hidden": 0},
+            "booked": {"items": [], "hidden": False},
             "away_too": [],
             **known,
         }
@@ -327,6 +330,7 @@ class TimeOffPreviewEndpoint(RequestBaseView):
             "days_off": len(off) - len(holidays),
             "years": years_data(facts.years(row)),
             "work": work_data(work_due(row.person, self.workspace, row.first_day, row.last_day), self.request.user),
+            "booked": booked_data(row, row.first_day, row.last_day, self.request.user),
             "away_too": facts.away_too(row),
         }
 

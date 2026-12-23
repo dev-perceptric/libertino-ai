@@ -106,6 +106,11 @@
       "hidden": "{count, plural, one {Açamadığınız projelerde # iş öğesi} other {Açamadığınız projelerde # iş öğesi}}",
       "hidden_too": "{count, plural, one {ve açamadığınız projelerde # tane daha} other {ve açamadığınız projelerde # tane daha}}"
     },
+    "booked": {
+      "title": "O günlerdeki kayıtlar",
+      "hidden": "Açamadığınız bir projede kaydı var",
+      "stays": "Plan kendiliğinden değişmez. Planda görmek için bir kayıt seçin."
+    },
     "sums": {
       "given": "Bu yıl",
       "carried": "Geçen yıldan",
@@ -340,7 +345,8 @@
       "note": "Not",
       "over": "{amount, plural, one {Hakkı # aşıyor} other {Hakkı # aşıyor}}",
       "past": "Sonradan istendi",
-      "work_due": "{count, plural, one {O günlerde son tarihi olan # iş öğesi var} other {O günlerde son tarihi olan # iş öğesi var}}"
+      "work_due": "{count, plural, one {O günlerde son tarihi olan # iş öğesi var} other {O günlerde son tarihi olan # iş öğesi var}}",
+      "booked": "O günlerdeki kayıtlar"
     },
     "notify": {
       "added": "{span, select, day {{name} sizin için izin ekledi: {first_day}} other {{name} sizin için izin ekledi: {first_day} – {last_day}}}",

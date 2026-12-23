@@ -119,7 +119,8 @@
       "saved": "Rezerwacja zapisana",
       "read_only": "Zmienić ją mogą tylko osoby prowadzące ten projekt.",
       "more": "Więcej o tej rezerwacji",
-      "history": "Historia"
+      "history": "Historia",
+      "away": "{name}: poza pracą ({days})"
     },
     "series": {
       "title": "Ta rezerwacja się powtarza",

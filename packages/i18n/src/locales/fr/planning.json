@@ -119,7 +119,8 @@
       "saved": "Réservation enregistrée",
       "read_only": "Seules les personnes qui gèrent ce projet peuvent la modifier.",
       "more": "Plus d’actions pour cette réservation",
-      "history": "Historique"
+      "history": "Historique",
+      "away": "{name} n’est pas là ({days})"
     },
     "series": {
       "title": "Cette réservation se répète",

@@ -38,6 +38,7 @@ import { useTimeOffRequest } from "@/hooks/use-time-off";
 import { TimeOffService } from "@/services/time-off.service";
 // local imports
 import { AwayToo } from "./away-too";
+import { BookedInDays } from "./booked-in-days";
 import { CancelDialog } from "./cancel-dialog";
 import { DecideButtons } from "./decide-buttons";
 import { FileField } from "./file-field";
@@ -191,6 +192,7 @@ const RequestDetail = observer(function RequestDetail(props: {
           />
         </section>
       )}
+      <BookedInDays workspaceSlug={workspaceSlug} personId={request.person.id} booked={request.booked} />
       <WorkInDays workspaceSlug={workspaceSlug} work={request.work} showsReminders={request.state === "approved"} />
       <AwayToo people={request.away_too} />
       {request.approval_id && <DecideButtons workspaceSlug={workspaceSlug} request={request} />}

@@ -119,7 +119,8 @@
       "saved": "Reserva salva",
       "read_only": "Só quem conduz este projeto pode alterá-la.",
       "more": "Mais para esta reserva",
-      "history": "Histórico"
+      "history": "Histórico",
+      "away": "{name} está ausente ({days})"
     },
     "series": {
       "title": "Esta reserva se repete",

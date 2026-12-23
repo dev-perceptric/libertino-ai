@@ -119,7 +119,8 @@
       "saved": "已儲存安排",
       "read_only": "只有負責此專案的人可以變更。",
       "more": "此安排的更多操作",
-      "history": "歷程記錄"
+      "history": "歷程記錄",
+      "away": "{name} 休假（{days}）"
     },
     "series": {
       "title": "此安排會重複",

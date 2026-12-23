@@ -119,7 +119,8 @@
       "saved": "Prenotazione salvata",
       "read_only": "Solo chi gestisce questo progetto può modificarla.",
       "more": "Altro per questa prenotazione",
-      "history": "Cronologia"
+      "history": "Cronologia",
+      "away": "{name} non c'è ({days})"
     },
     "series": {
       "title": "Questa prenotazione si ripete",

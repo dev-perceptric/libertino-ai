@@ -119,7 +119,8 @@
       "saved": "安排已保存",
       "read_only": "只有负责此项目的人可以更改。",
       "more": "此安排的更多操作",
-      "history": "历史记录"
+      "history": "历史记录",
+      "away": "{name} 休假（{days}）"
     },
     "series": {
       "title": "此安排会重复",

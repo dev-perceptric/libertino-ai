@@ -119,7 +119,8 @@
       "saved": "Rezervare salvată",
       "read_only": "Doar cei care conduc acest proiect o pot modifica.",
       "more": "Mai mult pentru această rezervare",
-      "history": "Istoric"
+      "history": "Istoric",
+      "away": "{name} lipsește ({days})"
     },
     "series": {
       "title": "Această rezervare se repetă",

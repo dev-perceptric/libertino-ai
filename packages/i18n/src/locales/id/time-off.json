@@ -106,6 +106,11 @@
       "hidden": "{count, plural, one {# item kerja di proyek yang tidak bisa Anda buka} other {# item kerja di proyek yang tidak bisa Anda buka}}",
       "hidden_too": "{count, plural, one {dan # di proyek yang tidak bisa Anda buka} other {dan # di proyek yang tidak bisa Anda buka}}"
     },
+    "booked": {
+      "title": "Jadwal pada hari-hari itu",
+      "hidden": "Dijadwalkan untuk sesuatu yang tidak bisa Anda buka",
+      "stays": "Rencana tidak berubah sendiri. Pilih jadwal untuk melihatnya di sana."
+    },
     "sums": {
       "given": "Tahun ini",
       "carried": "Dari tahun lalu",
@@ -340,7 +345,8 @@
       "note": "Catatan",
       "over": "{amount, plural, one {# lebih banyak dari yang tersedia} other {# lebih banyak dari yang tersedia}}",
       "past": "Diajukan setelahnya",
-      "work_due": "{count, plural, one {# item kerja bertenggat pada hari-hari itu} other {# item kerja bertenggat pada hari-hari itu}}"
+      "work_due": "{count, plural, one {# item kerja bertenggat pada hari-hari itu} other {# item kerja bertenggat pada hari-hari itu}}",
+      "booked": "Jadwal pada hari-hari itu"
     },
     "notify": {
       "added": "{span, select, day {{name} menambahkan cuti untuk Anda pada {first_day}} other {{name} menambahkan cuti untuk Anda dari {first_day} sampai {last_day}}}",

@@ -18,6 +18,7 @@ from plane.utils.client_portal import person_name
 from plane.utils.notify import notify
 from plane.utils.time_off.access import Reader
 from plane.utils.time_off.away import assigned_to, counted_until, open_work, work_due
+from plane.utils.time_off.bookings import certain_bookings
 
 
 def day_text(day: date) -> str:
@@ -134,7 +135,10 @@ def tell_sick(row: TimeOff) -> None:
     )
     is_todays = Q(target_date=today) | Q(start_date__lte=today, target_date__gte=today)
     work = assigned_to(open_work(row.workspace), [person.id]).filter(is_todays, project__project_lead__isnull=False)
-    leads = set(work.values_list("project__project_lead_id", flat=True)) - {user.id for user in deciders}
+    booked = certain_bookings(row.workspace, [person.id], today, today).filter(project__project_lead__isnull=False)
+    leads = {
+        lead_id for rows in (work, booked) for lead_id in rows.values_list("project__project_lead_id", flat=True)
+    } - {user.id for user in deciders}
     row.told = sorted(str(user_id) for user_id in leads | {user.id for user in (*deciders, *standing_in)})
     row.save(update_fields=["told"])
     for receivers, body in (

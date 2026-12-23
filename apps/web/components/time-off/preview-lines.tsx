@@ -10,6 +10,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TTimeOffPreview } from "@plane/types";
 // local imports
 import { AwayToo } from "./away-too";
+import { BookedInDays } from "./booked-in-days";
 import { useAmount, useDays } from "./helper";
 import { WorkInDays } from "./work-in-days";
 
@@ -22,6 +23,7 @@ type Props = {
   needsHours: boolean;
   /** Whose days they are, when it isn't the reader. */
   personName?: string;
+  personId: string | undefined;
 };
 
 export function Warning({ text }: { text: string }) {
@@ -35,7 +37,7 @@ export function Warning({ text }: { text: string }) {
 
 /** What the picked days take, and what's good to know before sending them. */
 export function PreviewLines(props: Props) {
-  const { workspaceSlug, preview, isWaiting, hasFailed, needsHours, personName } = props;
+  const { workspaceSlug, preview, isWaiting, hasFailed, needsHours, personName, personId } = props;
   // hooks
   const { t } = useTranslation();
   const getAmount = useAmount();
@@ -119,6 +121,7 @@ export function PreviewLines(props: Props) {
       <div aria-live="polite" className="flex flex-col gap-1.5">
         {renderText()}
       </div>
+      {preview && <BookedInDays workspaceSlug={workspaceSlug} personId={personId} booked={preview.booked} />}
       {preview && <WorkInDays workspaceSlug={workspaceSlug} work={preview.work} />}
       {preview && <AwayToo people={preview.away_too} />}
     </div>

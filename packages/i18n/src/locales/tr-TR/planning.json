@@ -119,7 +119,8 @@
       "saved": "Plan kaydı kaydedildi",
       "read_only": "Bunu yalnızca bu projeyi yönetenler değiştirebilir.",
       "more": "Bu kayıt için diğer işlemler",
-      "history": "Geçmiş"
+      "history": "Geçmiş",
+      "away": "{name} izinli ({days})"
     },
     "series": {
       "title": "Bu kayıt yineleniyor",

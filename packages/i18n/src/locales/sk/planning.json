@@ -119,7 +119,8 @@
       "saved": "Rezervácia uložená",
       "read_only": "Zmeniť ju môžu len ľudia, ktorí projekt vedú.",
       "more": "Ďalšie možnosti rezervácie",
-      "history": "História"
+      "history": "História",
+      "away": "{name}: neprítomnosť ({days})"
     },
     "series": {
       "title": "Táto rezervácia sa opakuje",

@@ -119,7 +119,8 @@
       "saved": "Reserva guardada",
       "read_only": "Solo quienes dirigen este proyecto pueden cambiarla.",
       "more": "Más para esta reserva",
-      "history": "Historial"
+      "history": "Historial",
+      "away": "{name} no está ({days})"
     },
     "series": {
       "title": "Esta reserva se repite",
