@@ -11,7 +11,7 @@ import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Tab, Tabs, TabsList } from "@makeplane/propel/components/tabs";
-import { DollarOutline, DownloadOutline } from "@makeplane/propel/icons";
+import { AddOutline, DollarOutline, DownloadOutline } from "@makeplane/propel/icons";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { EmptyStateCompact, EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { Header } from "@plane/blocks/layout";
@@ -199,13 +199,24 @@ export const DealsPage = observer(function DealsPage(props: { workspaceSlug: str
                 disabled={!total}
                 onClick={() => void handleExport()}
               />
-              <Button
-                variant="primary"
-                size="md"
-                stretch="auto"
-                label={t("deals.new")}
-                onClick={() => newDealDialog.open({})}
-              />
+              {isNarrow ? (
+                // The words don't fit next to the title in every language
+                <IconButton
+                  variant="primary"
+                  size="md"
+                  aria-label={t("deals.new")}
+                  icon={<Icon icon={AddOutline} />}
+                  onClick={() => newDealDialog.open({})}
+                />
+              ) : (
+                <Button
+                  variant="primary"
+                  size="md"
+                  stretch="auto"
+                  label={t("deals.new")}
+                  onClick={() => newDealDialog.open({})}
+                />
+              )}
             </Header.RightItem>
           </Header>
         }

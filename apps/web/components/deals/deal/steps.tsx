@@ -90,56 +90,58 @@ export const DealSteps = observer(function DealSteps(props: Props) {
           disabled={!step.can_edit || !canTick}
           onCheckedChange={(checked) => void handleTick(step, checked === true)}
         />
-        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-0.5 py-1">
-          <span
-            className={cn(
-              "min-w-0 text-body-sm-regular break-words",
-              isDone ? "text-tertiary line-through" : "text-primary"
+        <div className="flex min-w-0 flex-1 flex-col items-start py-1 sm:flex-row sm:items-center sm:gap-3">
+          <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 sm:flex-1">
+            <span
+              className={cn(
+                "min-w-0 text-body-sm-regular break-words",
+                isDone ? "text-tertiary line-through" : "text-primary"
+              )}
+            >
+              {getText(step)}
+            </span>
+            {step.person && <span className="text-body-xs-regular text-tertiary">{step.person.name}</span>}
+            {canMoveDay && step.is_late && (
+              <LateText isLate className="text-body-xs-regular">
+                {t("deals.late")}
+              </LateText>
             )}
-          >
-            {getText(step)}
+            {step.kind === "start_work" && !isDone && canChange && (
+              <Button
+                variant="secondary"
+                size="sm"
+                stretch="auto"
+                label={t("deals.steps.start_work")}
+                onClick={() => winWizard.open({ id: deal.id, name: deal.name, isWon: true })}
+              />
+            )}
           </span>
-          {step.person && <span className="text-body-xs-regular text-tertiary">{step.person.name}</span>}
-          {canMoveDay && step.is_late && (
-            <LateText isLate className="text-body-xs-regular">
-              {t("deals.late")}
-            </LateText>
+          {canMoveDay ? (
+            <span className="shrink-0 max-sm:-ms-2">
+              <DateSelect
+                variant="select-ghost-md"
+                value={step.due_on ? parseDay(step.due_on) : null}
+                onChange={(date) =>
+                  void changes.run(() =>
+                    dealService.updateStep(workspaceSlug, step.id, {
+                      due_on: date ? (toPayloadDate(date) ?? null) : null,
+                    })
+                  )
+                }
+                placeholder={t("deals.steps.by_when")}
+                icon={<CalendarOutline />}
+                clearable
+                weekStartsOn={userProfile?.start_of_the_week}
+              />
+            </span>
+          ) : (
+            step.due_on && (
+              <LateText isLate={step.is_late} className="shrink-0 text-body-xs-regular text-tertiary">
+                {formatDay(step.due_on)}
+              </LateText>
+            )
           )}
-          {step.kind === "start_work" && !isDone && canChange && (
-            <Button
-              variant="secondary"
-              size="sm"
-              stretch="auto"
-              label={t("deals.steps.start_work")}
-              onClick={() => winWizard.open({ id: deal.id, name: deal.name, isWon: true })}
-            />
-          )}
-        </span>
-        {canMoveDay ? (
-          <span className="shrink-0">
-            <DateSelect
-              variant="select-ghost-md"
-              value={step.due_on ? parseDay(step.due_on) : null}
-              onChange={(date) =>
-                void changes.run(() =>
-                  dealService.updateStep(workspaceSlug, step.id, {
-                    due_on: date ? (toPayloadDate(date) ?? null) : null,
-                  })
-                )
-              }
-              placeholder={t("deals.steps.by_when")}
-              icon={<CalendarOutline />}
-              clearable
-              weekStartsOn={userProfile?.start_of_the_week}
-            />
-          </span>
-        ) : (
-          step.due_on && (
-            <LateText isLate={step.is_late} className="shrink-0 text-body-xs-regular text-tertiary">
-              {formatDay(step.due_on)}
-            </LateText>
-          )
-        )}
+        </div>
         {canChange && (
           <Menu>
             <MenuTrigger

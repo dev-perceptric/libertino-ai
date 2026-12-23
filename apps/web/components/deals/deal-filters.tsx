@@ -113,12 +113,15 @@ export const DealFilterBar = observer(function DealFilterBar(props: Props) {
         value={filters.closes ?? ANY}
         onValueChange={(value) => change({ closes: DEAL_CLOSES.find((one) => one === value) })}
       />
-      <Toggle
-        size="md"
-        label={t("deals.filters.late_steps")}
-        pressed={Boolean(filters.late_steps)}
-        onPressedChange={(pressed) => change({ late_steps: pressed || undefined })}
-      />
+      {/* A toggle cuts off its words, and there's room for them here */}
+      <span className="[&>button]:max-w-none">
+        <Toggle
+          size="md"
+          label={t("deals.filters.late_steps")}
+          pressed={Boolean(filters.late_steps)}
+          onPressedChange={(pressed) => change({ late_steps: pressed || undefined })}
+        />
+      </span>
       {Object.keys(cleanFilters(filters)).length > 0 && (
         <Button
           variant="ghost"
