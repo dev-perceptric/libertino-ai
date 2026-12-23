@@ -198,12 +198,16 @@ class UsedUp(APIException):
         # Not through the base class, which turns numbers and booleans into text
         self.detail = {
             "code": "used_up",
-            "error": f"{line.name} {_what_is_left(left)}, and this is {duration(minutes)}.",
+            "error": used_up_text(line, minutes, left),
             # Whether is_confirmed saves it anyway
             "can_go_on": line.when_used_up == WhenUsedUp.ASK,
             "line_name": line.name,
             "left_minutes": max(left, 0),
         }
+
+
+def used_up_text(line, minutes, left) -> str:
+    return f"{line.name} {_what_is_left(left)}, and this is {duration(minutes)}."
 
 
 def _what_is_left(left):
@@ -280,6 +284,10 @@ def _split(entry, line, left) -> TimeEntry | None:
         date=entry.date,
         note=entry.note,
         source=entry.source,
+        # It needs the same yes
+        approval=entry.approval,
+        approved_by=entry.approved_by,
+        approved_at=entry.approved_at,
     )
     for part, (minutes, billed) in ((entry, first), (rest, second)):
         part.minutes, part.billable_minutes, part.is_billable = minutes, billed, billed > 0

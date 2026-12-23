@@ -13,6 +13,7 @@ from uuid import uuid4
 from django.db import IntegrityError, transaction
 from django.db.models import Q, Sum
 from django.utils import timezone
+from django.utils.functional import cached_property
 
 # Third party imports
 from rest_framework import serializers, status
@@ -26,6 +27,7 @@ from plane.db.models import (
     Billing,
     BudgetKind,
     ClientSees,
+    EntryApproval,
     EntrySource,
     Issue,
     Project,
@@ -36,6 +38,7 @@ from plane.db.models import (
     Workspace,
 )
 from plane.utils.activity import record_activity
+from plane.utils.approvals import Approvers
 from plane.utils.budget import budget_sums, entry_worths
 from plane.utils.budget_limits import budget_changed, check_room
 from plane.utils.budget_lines import LinePicker, takes
@@ -43,7 +46,8 @@ from plane.utils.budget_periods import open_for, retainer_periods
 from plane.utils.client_portal import person_name
 from plane.utils.modules import NeedsModule, module_on
 from plane.utils.money import Money
-from plane.utils.time_entries import entry_values, place, record_entry, tell_person
+from plane.utils.time_approval import Held
+from plane.utils.time_entries import CLOSED_PROJECT, billed_after, entry_values, place, record_entry, tell_person
 from plane.utils.time_errors import Conflict, refuse
 from plane.utils.time_locks import all_locks, check_locks, check_unlocked, lock_data, locks_for
 from plane.utils.time_tracking import (
@@ -51,6 +55,8 @@ from plane.utils.time_tracking import (
     MAX_MINUTES,
     ProjectClients,
     admin_project_ids,
+    billed_minutes,
+    editable_entries,
     entries_with_client,
     is_workspace_admin,
     latest_date,
@@ -61,7 +67,11 @@ from plane.utils.time_tracking import (
 )
 
 TEAM = [ROLE.ADMIN, ROLE.MEMBER]
+# What saving an entry needs of it
+ENTRY_PARTS = ("issue", "user", "project", "workspace", "approved_by", "service__budget")
 MAX_PAGE = 1000
+# What an approver can put right in hours that wait for them. The hours themselves are up to who worked them
+FIXES = {"service_id", "issue_id", "is_billable", "note", "is_confirmed", "split"}
 
 
 class EntrySerializer(serializers.Serializer):
@@ -105,6 +115,8 @@ class ReportSerializer(serializers.Serializer):
     client = serializers.CharField(required=False)
     limit = serializers.IntegerField(min_value=1, max_value=MAX_PAGE, default=50)
     offset = serializers.IntegerField(min_value=0, default=0)
+    # Just the ids, to pick all of them at once
+    only = serializers.ChoiceField(choices=["ids"], required=False)
 
     def validate_client(self, value):
         return None if value == "none" else serializers.UUIDField().to_internal_value(value)
@@ -142,20 +154,12 @@ class StopTimerSerializer(EntrySerializer):
     later = serializers.BooleanField(default=False)
 
 
-def editable_entries(user, slug):
-    """Entries this person can change: their own, and everyone's where they are an admin."""
-    entries = TimeEntry.objects.filter(workspace__slug=slug)
-    if is_workspace_admin(user, slug):
-        return entries
-    return entries.filter(
-        Q(user=user, project_id__in=team_project_ids(user, slug)) | Q(project_id__in=admin_project_ids(user, slug))
-    )
-
-
 class EntrySaver:
     """Fills in an entry: the line it lands on and what the client is billed."""
 
-    def __init__(self, user, slug):
+    def __init__(self, user, slug, is_fix=False):
+        """``is_fix``: they don't run this project, and put hours right that wait for their yes."""
+        self.is_fix = is_fix
         self.money = Money(user, slug)
         self.picker = LinePicker(slug)
         # Without budgets nobody sees lines, so time gets none and keeps the one it has
@@ -169,12 +173,18 @@ class EntrySaver:
     def save(self, entry, data):
         """Save new or changed time, write it in the history and tell the person whose time it is.
 
-        It takes turns with others in the order budget, line, entry.
+        It takes turns with others in the order week, budget, line, entry.
 
         Answers the minutes that ended up without a line because their line was full.
         """
         with transaction.atomic():
             is_new = entry._state.adding
+            goes_to = (data.get("user_id") or entry.user_id, data.get("date", entry.date))
+            held = Held(self.workspace, [] if is_new else [entry], [goes_to], by=self.money.user)
+            if held and not is_new:
+                read_again(entry, held)
+            if self.is_fix and entry.approval != EntryApproval.WAITING:
+                raise Conflict("These hours don't wait for your answer anymore. Reload the page.", code="changed")
             before, old_line = self.what_counts(entry), entry.service
             old_locks, old_fields = [] if is_new else self.locks_on(entry), self.lockable(entry)
             old_values, old_user = None if is_new else entry_values(entry), entry.user
@@ -197,6 +207,7 @@ class EntrySaver:
                 entry.service = None
             changed = {field for field, value in self.lockable(entry).items() if value != old_fields[field]}
             check_locks(old_locks, changed)
+            held.mark(entry, changed)
             line = entry.service
             rest = check_room(entry, before, data) if self.has_lines else None
             self.write(entry, is_new)
@@ -207,17 +218,41 @@ class EntrySaver:
                 self.write(rest, is_new=True)
                 record_entry(rest, None, actor=self.money.user)
             self.tell(entry, old_user, old_minutes, is_new, is_other)
+            held.settle()
             if self.has_lines:
                 budget_changed(*(one.budget_id for one in (old_line, line) if one))
         if rest:
             return rest.minutes
         return entry.minutes if line and entry.service is None else 0
 
+    def delete(self, entry):
+        user = self.money.user
+        with transaction.atomic():
+            held = Held(self.workspace, [entry], [], by=user)
+            if held:
+                read_again(entry, held)
+            check_unlocked(entry, {"delete"}, user)
+            record_activity(entry, "deleted", actor=user)
+            tell_person(entry, "removed", actor=user)
+            entry.delete()
+            held.settle()
+            budget_changed(entry.service and entry.service.budget_id)
+
+    @cached_property
+    def workspace(self):
+        return Workspace.objects.get(slug=self.picker.slug)
+
     def place(self, entry, data):
         """Where it belongs and whose it is. Answers whether it's in another project or on other work now."""
         money = self.money
         return place(
-            entry, data, caller=money.user, slug=self.picker.slug, is_admin=money.is_admin, admin_of=self.admin_of
+            entry,
+            data,
+            caller=money.user,
+            slug=self.picker.slug,
+            is_admin=money.is_admin,
+            admin_of=self.admin_of,
+            can_move=self.is_fix,
         )
 
     def write(self, entry, is_new):
@@ -256,18 +291,7 @@ class EntrySaver:
         return entry.minutes, entry.billable_minutes, entry.date, entry.service_id
 
     def billed(self, entry, data, old_minutes, old_billed):
-        """The same as the hours worked, until someone who may changes it."""
-        is_custom = old_billed is not None and old_billed not in (0, old_minutes)
-        billed = old_billed if is_custom or old_billed == 0 else entry.minutes
-        if data.get("is_billable") and not billed:
-            billed = entry.minutes
-        billed = data.get("billable_minutes", billed)
-        if data.get("is_billable") is False:
-            billed = 0
-        is_choice = billed not in (0, entry.minutes) or is_custom
-        if is_choice and billed != old_billed and not self.can_bill(entry.project_id):
-            raise PermissionDenied("Ask an admin to change the billed hours.")
-        return billed
+        return billed_after(entry, data, old_minutes, old_billed, can_bill=self.can_bill(entry.project_id))
 
     def client_of(self, entry):
         if entry.issue:
@@ -294,14 +318,15 @@ class EntrySaver:
         return line
 
 
+def read_again(entry, held):
+    """The entry as it is now that its week is held. Someone may have approved, moved or deleted it meanwhile."""
+    entry.refresh_from_db(from_queryset=TimeEntry.objects.select_related(*ENTRY_PARTS))
+    if held.week(entry) is None:
+        raise Conflict("Someone else just changed this. Reload the page and try again.", code="busy")
+
+
 def shares_notes(budget):
     return budget.client_sees != ClientSees.NOTHING and budget.notes_shared_since is not None
-
-
-def billed_minutes(entry, client):
-    """What the client is billed. Nothing without a client, or for work that's included in a budget."""
-    is_included = entry.service is not None and entry.service.billing == Billing.NOT_BILLED
-    return 0 if client is None or is_included else entry.billable_minutes
 
 
 def entry_data(entry, client, can_edit, can_bill, worth, is_hidden=False, has_lines=True, lock=None):
@@ -514,28 +539,40 @@ class TimeEntryEndpoint(NeedsModule, BaseAPIView):
 
     @allow_permission(TEAM, level="WORKSPACE")
     def patch(self, request, slug, entry_id):
-        entries = editable_entries(request.user, slug).select_related(
-            "issue", "user", "project", "workspace", "approved_by", "service__budget"
-        )
-        entry = entries.get(pk=entry_id)
+        entry = editable_entries(request.user, slug).select_related(*ENTRY_PARTS).filter(pk=entry_id).first()
+        is_fix = entry is None
+        if is_fix:
+            entry = self.waiting_for(request.user, slug, entry_id)
         serializer = EntrySerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
-        EntrySaver(request.user, slug).save(entry, serializer.validated_data)
+        if is_fix and set(serializer.validated_data) - FIXES:
+            self.refuse_hours(entry)
+        EntrySaver(request.user, slug, is_fix=is_fix).save(entry, serializer.validated_data)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @allow_permission(TEAM, level="WORKSPACE")
     def delete(self, request, slug, entry_id):
-        entries = editable_entries(request.user, slug)
-        entry = entries.select_related("user", "project", "workspace", "approved_by", "service__budget").get(
-            pk=entry_id
-        )
-        check_unlocked(entry, {"delete"}, request.user)
-        with transaction.atomic():
-            record_activity(entry, "deleted", actor=request.user)
-            tell_person(entry, "removed", actor=request.user)
-            entry.delete()
-            budget_changed(entry.service and entry.service.budget_id)
+        entry = editable_entries(request.user, slug).select_related(*ENTRY_PARTS).filter(pk=entry_id).first()
+        if entry is None:
+            self.refuse_hours(self.waiting_for(request.user, slug, entry_id))
+        EntrySaver(request.user, slug).delete(entry)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @staticmethod
+    def waiting_for(user, slug, entry_id):
+        """Hours that wait for this person's yes, of someone they manage. Anything else isn't there for them."""
+        waiting = TimeEntry.objects.filter(
+            workspace__slug=slug, project__deleted_at__isnull=True, approval=EntryApproval.WAITING
+        )
+        entry = waiting.select_related(*ENTRY_PARTS).get(pk=entry_id)
+        if not Approvers(slug).manages(user, entry.user_id):
+            raise TimeEntry.DoesNotExist
+        return entry
+
+    @staticmethod
+    def refuse_hours(entry):
+        name = entry.user.first_name or person_name(entry.user)
+        raise PermissionDenied(f"Send it back, so {name} can change the hours.")
 
 
 class TimeReportBaseView(NeedsModule, BaseAPIView):
@@ -662,7 +699,10 @@ class TimeEntriesEndpoint(TimeReportBaseView):
         clients = ProjectClients(slug)
         if "client" in query:
             entries = clients.filter(entries, query["client"])
-        page = entries.order_by("-date", "-created_at", "id")[query["offset"] : query["offset"] + query["limit"]]
+        entries = entries.order_by("-date", "-created_at", "id")
+        if "only" in query:
+            return Response({"ids": list(entries.values_list("id", flat=True)[:MAX_PAGE]), "total": entries.count()})
+        page = entries[query["offset"] : query["offset"] + query["limit"]]
         worths = worths_for(request.user, slug, entries, clients, DaySerializer.read(request))
         return Response({"total": entries.count(), "entries": entries_data(page, clients, request.user, slug, worths)})
 
@@ -746,7 +786,7 @@ def choose_work(timer, data, slug):
     else:
         timer.issue = None
     if timer.project and timer.project.archived_at and timer.project_id != old_project_id:
-        refuse("This project is closed. Pick another one.", field="project_id")
+        refuse(CLOSED_PROJECT, field="project_id")
 
 
 class TimerEndpoint(NeedsModule, BaseAPIView):
@@ -798,7 +838,7 @@ class TimerEndpoint(NeedsModule, BaseAPIView):
                             status=status.HTTP_400_BAD_REQUEST,
                         )
                     day = data.get("date") or timezone.now().date()
-                    is_to_finish = current.project is None or current.project.archived_at is not None
+                    is_to_finish = current.project is None
                     if is_to_finish:
                         finish_later(current, minutes, day)
                     else:

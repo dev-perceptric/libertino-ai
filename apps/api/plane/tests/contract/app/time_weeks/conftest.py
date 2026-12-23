@@ -20,6 +20,7 @@ from plane.tests.contract.app.budget.conftest import (  # noqa: F401
     ws,
 )
 
+from plane.db.models import TimeWeek, WorkspaceMember
 from plane.tests.factories import ProjectFactory, ProjectMemberFactory, WorkspaceFactory, WorkspaceMemberFactory
 
 HOUR = 60
@@ -39,6 +40,63 @@ def other(admin, other_ws):
     project = ProjectFactory(workspace=other_ws, name="South", identifier="SOU")
     ProjectMemberFactory(project=project, workspace=other_ws, member=admin.user, role=20)
     return project
+
+
+@pytest.fixture
+def approval(admin, clock):
+    """Hours need a yes, since a week before the tests. Today is Tuesday, December 22."""
+    clock("2026-12-08T10:00:00Z")
+    switch(admin, True)
+    clock("2026-12-22T10:00:00Z")
+
+
+@pytest.fixture
+def marco(person, web, admin):
+    """Works in WEB. Tess decides about his hours."""
+    return person(projects=[web], name="Marco")
+
+
+@pytest.fixture
+def nora(person, marco):
+    """Marco's manager, who isn't in any project."""
+    boss = person(name="Nora")
+    set_manager(marco, boss)
+    return boss
+
+
+def switch(admin, is_on):
+    admin.ok("patch", "approval-settings/", {"kind": "time", "is_on": is_on})
+
+
+def set_manager(who, boss):
+    member = WorkspaceMember.objects.get(workspace__slug="northside", member=who.user)
+    member.manager = boss.user
+    member.save()
+
+
+def send(who, first_day="2026-12-14"):
+    """Send a week. Answers its id."""
+    return who.ok("post", "time/weeks/send/", {"first_day": first_day})["week_id"]
+
+
+def state(who, first_day="2026-12-14"):
+    return TimeWeek.objects.get(user=who.user, first_day=first_day).state
+
+
+def waiting(approver, week_id) -> dict:
+    """A week as its approver reads it."""
+    return approver.ok("get", f"time/weeks/{week_id}/")
+
+
+def decide(approver, week_id, send_back=(), version=None):
+    """Answer a week. ``send_back`` are entries with their notes. Answers the response."""
+    version = version or waiting(approver, week_id)["version"]
+    rows = [{"entry_id": entry["id"], "note": note} for entry, note in send_back]
+    return approver.call("post", f"time/weeks/{week_id}/decide/", {"version": version, "send_back": rows})
+
+
+def entries_in(week) -> list:
+    return [entry for day in week["days"] for entry in day["entries"]]
 
 
 def add(who, project, minutes=HOUR, date="2026-12-10", **fields):

@@ -151,7 +151,7 @@ class TestTheGrid:
 class TestTheDays:
     def test_holidays_and_time_off(self, ws, admin, hours):
         calendar = HolidayCalendar.objects.create(workspace=ws, name="Germany", is_default=True)
-        Holiday.objects.create(calendar=calendar, date=date(2026, 12, 25), name="Christmas Day")
+        Holiday.objects.create(workspace=ws, calendar=calendar, date=date(2026, 12, 25), name="Christmas Day")
 
         def absences(workspace_id, user_ids, first, last):
             return {(admin.user.id, date(2026, 12, 23)): 240}

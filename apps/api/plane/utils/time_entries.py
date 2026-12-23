@@ -9,7 +9,7 @@ from rest_framework.exceptions import PermissionDenied
 
 # Module imports
 from plane.app.permissions import ROLE
-from plane.db.models import Issue, Project, WorkspaceMember
+from plane.db.models import EntrySource, Issue, Project, WorkspaceMember
 from plane.db.models.time_tracking import hold_project
 from plane.utils.activity import Change, changes_between, record_activity
 from plane.utils.api import person_ref
@@ -22,13 +22,16 @@ from plane.utils.time_weeks import week_of
 
 # What says where an entry belongs
 PLACE = {"project_id", "issue_id", "user_id"}
+CLOSED_PROJECT = "This project is closed. Pick another one."
+NOT_ON_THE_TEAM = "Pick someone from this project's team."
 
 
-def place(entry, data, *, caller, slug, is_admin, admin_of) -> bool:
+def place(entry, data, *, caller, slug, is_admin, admin_of, can_move=False) -> bool:
     """Set the project, the work item with its label, and the person, and check each. Answers whether the project or
     the work item changed.
 
-    ``admin_of`` are the projects the caller runs. ``is_admin`` is for the whole workspace.
+    ``admin_of`` are the projects the caller runs. ``is_admin`` is for the whole workspace. ``can_move``: they can
+    also put someone else's hours in any project they're in themselves.
     """
     is_new = entry._state.adding
     old_place, old_project_id, old_user_id = (entry.project_id, entry.issue_id), entry.project_id, entry.user_id
@@ -36,19 +39,22 @@ def place(entry, data, *, caller, slug, is_admin, admin_of) -> bool:
     if entry.project_id is None:
         refuse("Pick a project, so these hours count somewhere.", field="project_id")
     is_elsewhere = entry.project_id != old_project_id
-    if (is_new or is_elsewhere) and entry.project.archived_at:
-        refuse("This project is closed. Pick another one.", field="project_id")
+    # A timer that ran while the project was closed can still be saved
+    is_picked = is_elsewhere or (is_new and entry.source != EntrySource.TIMER)
+    if is_picked and entry.project.archived_at:
+        refuse(CLOSED_PROJECT, field="project_id")
 
     user_id = data.get("user_id") or entry.user_id
     is_handed_over = user_id != old_user_id
     if is_handed_over or is_elsewhere or (is_new and PLACE & set(data)):
-        if user_id != caller.id and not is_admin and entry.project_id not in admin_of:
+        can_choose = is_admin or entry.project_id in admin_of or (can_move and not is_handed_over)
+        if user_id != caller.id and not can_choose:
             raise PermissionDenied("Only admins of this project can log time for someone else.")
         person = on_the_team(user_id, entry.project_id, slug)
         if person is None and user_id == caller.id:
             refuse("You're not on the team of this project. Join it first, or pick another one.", field="project_id")
         if person is None:
-            refuse("Pick someone from this project's team.", field="user_id")
+            refuse(NOT_ON_THE_TEAM, field="user_id")
         entry.user = person
     if is_elsewhere and not is_new:
         # New time does this itself when it's saved
@@ -91,6 +97,21 @@ def on_the_team(user_id, project_id, slug):
         .first()
     )
     return member.member if member and project_id in team_project_ids(member.member, slug) else None
+
+
+def billed_after(entry, data, old_minutes, old_billed, *, can_bill) -> int:
+    """What the client is billed: the same as the hours worked, until someone who may changes it."""
+    is_custom = old_billed is not None and old_billed not in (0, old_minutes)
+    billed = old_billed if is_custom or old_billed == 0 else entry.minutes
+    if data.get("is_billable") and not billed:
+        billed = entry.minutes
+    billed = data.get("billable_minutes", billed)
+    if data.get("is_billable") is False:
+        billed = 0
+    is_choice = billed not in (0, entry.minutes) or is_custom
+    if is_choice and billed != old_billed and not can_bill:
+        raise PermissionDenied("Ask an admin to change the billed hours.")
+    return billed
 
 
 def entry_values(entry) -> dict:

@@ -95,6 +95,22 @@ def work_item_client(issue, clients):
     return clients.companies.get(clients.client_id(item.company_id if item else None, issue.project_id))
 
 
+def billed_minutes(entry, client):
+    """What the client is billed. Nothing without a client, or for work that's included in a budget."""
+    is_included = entry.service is not None and entry.service.billing == Billing.NOT_BILLED
+    return 0 if client is None or is_included else entry.billable_minutes
+
+
+def editable_entries(user, slug):
+    """Entries this person can change: their own, and everyone's where they are an admin."""
+    entries = TimeEntry.objects.filter(workspace__slug=slug)
+    if is_workspace_admin(user, slug):
+        return entries
+    return entries.filter(
+        Q(user=user, project_id__in=team_project_ids(user, slug)) | Q(project_id__in=admin_project_ids(user, slug))
+    )
+
+
 def running_timers(user, slug):
     """Their timer, running or paused. What waits under To finish isn't one of these."""
     return Timer.objects.filter(workspace__slug=slug, user=user, stopped_at__isnull=True)

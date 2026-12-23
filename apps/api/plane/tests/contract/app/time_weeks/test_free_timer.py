@@ -108,7 +108,11 @@ class TestStarting:
         admin.ok("patch", "timer/", {"is_running": True})
         clock("2026-12-22T08:00:00Z")
         timer = admin.ok("get", "timer/")["timer"]
-        assert (timer["seconds_before"], timer["running_since"].isoformat()[:16]) == (3600, "2026-12-21T11:00")
+        # The clock of a test runs on, so an hour can be a second short
+        assert (round(timer["seconds_before"], -2), timer["running_since"].isoformat()[:16]) == (
+            3600,
+            "2026-12-21T11:00",
+        )
         admin.ok("post", "timer/stop/", {"minutes": 450, "date": "2026-12-21"})
         assert TimeEntry.objects.get().minutes == 450
 
@@ -171,12 +175,12 @@ class TestToFinish:
         assert admin.ok("post", "timer/", {"save_current": True, "date": "2026-12-22"})["is_to_finish"] is False
         assert TimeEntry.objects.get().project == web
 
-    def test_switching_from_a_closed_project(self, admin, web):
+    def test_switching_from_a_project_that_closed_meanwhile(self, admin, web):
         admin.ok("post", "timer/", {"project_id": str(web.id)})
         web.archived_at = timezone.now()
         web.save()
-        assert admin.ok("post", "timer/", {"save_current": True})["is_to_finish"] is True
-        assert unfinished(admin)[0]["project_id"] == str(web.id)
+        assert admin.ok("post", "timer/", {"save_current": True})["is_to_finish"] is False
+        assert TimeEntry.objects.get().project == web
 
     def test_a_deleted_work_item(self, admin, item, web):
         admin.ok("post", "timer/", {"issue_id": str(item.id), "project_id": str(web.id)})

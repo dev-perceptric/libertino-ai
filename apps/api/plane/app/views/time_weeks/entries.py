@@ -19,7 +19,7 @@ from plane.app.views.time_tracking import TEAM, EntrySaver, WorkItemLineEndpoint
 from plane.db.models import Project
 from plane.utils.budget_periods import open_for
 from plane.utils.modules import NeedsModule
-from plane.utils.time_entries import on_the_team
+from plane.utils.time_entries import NOT_ON_THE_TEAM, on_the_team
 from plane.utils.time_errors import refuse
 from plane.utils.time_tracking import latest_date, team_project_ids
 
@@ -75,5 +75,5 @@ class ProjectLinesEndpoint(NeedsModule, BaseAPIView):
             raise PermissionDenied("Only admins of this project can log time for someone else.")
         person = on_the_team(user_id, project.id, slug)
         if person is None:
-            refuse("Pick someone from this project's team.", field="user_id")
+            refuse(NOT_ON_THE_TEAM, field="user_id")
         return person
