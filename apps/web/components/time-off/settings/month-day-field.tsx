@@ -28,9 +28,10 @@ export function MonthDayField(props: Props) {
   const { month, day } = splitMonthDay(value);
 
   return (
-    <fieldset>
+    <fieldset className="min-w-0">
       <legend className="mb-1.5 text-body-sm-medium text-primary">{label}</legend>
-      <div className="flex gap-2">
+      {/* The fields are wider by themselves than a phone has room for */}
+      <div className="flex gap-2 [&_button]:min-w-0">
         <div className="min-w-0 flex-1">
           <SelectField
             size="lg"

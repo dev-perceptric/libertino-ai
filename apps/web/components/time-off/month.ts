@@ -41,10 +41,13 @@ export const getWeeks = (days: TMonthDay[], weekStartsOn: number): string[][] =>
 
 export type TMonthCell = { days: TMonthDay[]; row?: TTimeOffAway };
 
-/** A person's month from left to right: free days one by one, and each time off as one piece. */
-export const getCells = (days: TMonthDay[], rows: TTimeOffAway[], last: string): TMonthCell[] => {
+/**
+ * A person's month from left to right: free days one by one, and each time off as one piece.
+ * One without an end goes on until today.
+ */
+export const getCells = (days: TMonthDay[], rows: TTimeOffAway[], now: string): TMonthCell[] => {
   const found = days.map(({ day }) =>
-    rows.find(({ first_day, last_day }) => first_day <= day && (last_day ?? last) >= day)
+    rows.find(({ first_day, last_day }) => first_day <= day && (last_day ?? now) >= day)
   );
   return days.flatMap((day, index) => {
     const row = found[index];

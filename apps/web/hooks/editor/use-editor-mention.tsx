@@ -58,8 +58,7 @@ export const useEditorMention = (args: TArgs) => {
               id: user.member__id,
               entity_identifier: user.member__id,
               entity_name: "user_mention",
-              title: user.member__display_name,
-              subTitle: getAwayHint(user.member__id),
+              title: [user.member__display_name, getAwayHint(user.member__id)].filter(Boolean).join(" · "),
             }));
             suggestionSections.push({
               key: "users",

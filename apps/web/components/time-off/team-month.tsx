@@ -35,7 +35,7 @@ const SEARCH_FROM = 10;
 
 type TAddress = ReturnType<typeof useTimeOffAddress>;
 
-/** Dashed for what still waits, stripes for people who work somewhere else. */
+/** Dashed for what still waits, an outline for people who work somewhere else. */
 const getBarClassName = (row: TTimeOffAway) => {
   const color = row.kind ? KIND_COLORS[row.kind.color] : "bg-label-grey-bg text-label-grey-text";
   if (row.state === "waiting") return "border border-dashed border-strong bg-transparent text-secondary";
@@ -93,7 +93,6 @@ function MonthTable(props: TViewProps & { caption: string }) {
   const { currentLocale } = useTranslation();
   // derived values
   const now = today();
-  const last = days.at(-1)?.day ?? now;
   const weekday = new Intl.DateTimeFormat(getIntlLocale(currentLocale), { weekday: "narrow" });
   const full = new Intl.DateTimeFormat(getIntlLocale(currentLocale), { dateStyle: "full" });
 
@@ -136,7 +135,7 @@ function MonthTable(props: TViewProps & { caption: string }) {
               <th scope="row" className="font-normal px-3 py-2 text-left">
                 <PersonLabel name={person.name} avatarUrl={person.avatar_url} />
               </th>
-              {getCells(days, rows, last).map((cell) => (
+              {getCells(days, rows, now).map((cell) => (
                 <td
                   key={cell.days[0]?.day}
                   colSpan={cell.days.length}
@@ -166,7 +165,7 @@ function MonthList(props: TViewProps & { weekStartsOn: number }) {
     const first = week[0] ?? now;
     const last = week.at(-1) ?? now;
     const rows = people.flatMap((group) =>
-      group.rows.filter((row) => row.first_day <= last && (row.last_day ?? last) >= first)
+      group.rows.filter((row) => row.first_day <= last && (row.last_day ?? now) >= first)
     );
     return rows.length > 0 ? [{ first, last, rows }] : [];
   });

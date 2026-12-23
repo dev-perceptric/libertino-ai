@@ -6,7 +6,7 @@
 
 import Link from "next/link";
 // plane imports
-import { AnchorButton } from "@makeplane/propel/components/anchor-button";
+import { Button } from "@makeplane/propel/components/button";
 import { useTranslation } from "@plane/i18n";
 // hooks
 import { useIsModuleOn } from "@/hooks/use-modules";
@@ -18,12 +18,17 @@ export function AskTimeOffButton({ workspaceSlug }: { workspaceSlug: string }) {
   const { t } = useTranslation();
   if (!isOn) return null;
 
+  // A phone has no room for it next to the page's own buttons. The menu goes there too
   return (
-    <AnchorButton
-      variant="secondary"
-      size="md"
-      label={t("time_off.ask")}
-      render={<Link href={`/${workspaceSlug}/time-off/?ask=1`} />}
-    />
+    <span className="hidden sm:block">
+      <Button
+        variant="secondary"
+        size="md"
+        stretch="auto"
+        nativeButton={false}
+        label={t("time_off.ask")}
+        render={<Link href={`/${workspaceSlug}/time-off/?ask=1`} />}
+      />
+    </span>
   );
 }

@@ -82,7 +82,12 @@ export function AwayList({ workspaceSlug }: { workspaceSlug: string }) {
       return <p className="text-body-xs-regular text-secondary">{t("time_off.home.nobody")}</p>;
     return (
       <div className="grid gap-5 sm:grid-cols-2">
-        <AwayGroup title={t("time_off.home.today")} rows={now} href={href} getText={getAwayText} />
+        <AwayGroup
+          title={t("time_off.home.today")}
+          rows={now}
+          href={href}
+          getText={(row) => (row.back_on ? getAwayText(row) : "")}
+        />
         <AwayGroup title={t("time_off.home.soon")} rows={soon} href={href} getText={formatDays} />
         <AwayGroup
           title={t("time_off.home.elsewhere")}

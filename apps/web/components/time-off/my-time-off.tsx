@@ -71,7 +71,7 @@ export function MyTimeOff(props: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <span className="md:hidden">
+      <span className="empty:hidden md:hidden">
         <SickButton workspaceSlug={workspaceSlug} isWide />
       </span>
       <SickCard workspaceSlug={workspaceSlug} />

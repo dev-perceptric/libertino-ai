@@ -97,7 +97,7 @@ export function RequestsTab(props: { workspaceSlug: string; address: ReturnType<
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end gap-3">
-        <div className="min-w-40 flex-1 sm:max-w-52">
+        <div className="min-w-40 flex-1 sm:max-w-52 [&_button]:min-w-0">
           <SelectField
             size="lg"
             label={t("time_off.requests.state")}
@@ -113,7 +113,7 @@ export function RequestsTab(props: { workspaceSlug: string; address: ReturnType<
           />
         </div>
         {people.length > 1 && (
-          <div className="min-w-40 flex-1 sm:max-w-52">
+          <div className="min-w-40 flex-1 sm:max-w-52 [&_button]:min-w-0">
             <SelectField
               size="lg"
               label={t("time_off.download.person")}
