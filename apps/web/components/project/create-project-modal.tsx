@@ -4,89 +4,49 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useState } from "react";
-import { useTranslation } from "@plane/i18n";
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
-import { getAssetIdFromUrl, checkURLValidity } from "@plane/utils";
-// plane ui
-// helpers
-// plane web components
-import { CreateProjectForm } from "@/components/projects/create/root";
-// plane web types
-import type { TProject } from "@plane/types";
-// services
-import { FileService } from "@/services/file.service";
-const fileService = new FileService();
-import { ProjectFeatureUpdate } from "./project-feature-update";
+import { useState } from "react";
+import type { ComponentProps } from "react";
+import { observer } from "mobx-react";
+// components
+import { NewProjectWizard } from "@/components/project-templates/new-project-wizard";
+// hooks
+import { useProjectTemplates } from "@/hooks/use-project-templates";
+// local imports
+import { BlankProjectModal } from "./blank-project-modal";
 
-type Props = {
-  isOpen: boolean;
-  onClose: () => void;
-  setToFavorite?: boolean;
-  workspaceSlug: string;
-  data?: Partial<TProject>;
-  templateId?: string;
-};
+type Props = ComponentProps<typeof BlankProjectModal>;
 
-enum EProjectCreationSteps {
-  CREATE_PROJECT = "CREATE_PROJECT",
-  FEATURE_SELECTION = "FEATURE_SELECTION",
-}
-
-export function CreateProjectModal(props: Props) {
-  const { t } = useTranslation();
-  const { isOpen, onClose, setToFavorite = false, workspaceSlug, data, templateId } = props;
+/**
+ * Asks what kind of project to start. An empty one has its own form, which also opens right away when there's nothing
+ * to pick from.
+ */
+export const CreateProjectModal = observer(function CreateProjectModal(props: Props) {
+  const { isOpen, onClose, setToFavorite, workspaceSlug, data } = props;
   // states
-  const [currentStep, setCurrentStep] = useState<EProjectCreationSteps>(EProjectCreationSteps.CREATE_PROJECT);
-  const [createdProjectId, setCreatedProjectId] = useState<string | null>(null);
+  const [isBlank, setIsBlank] = useState(false);
+  // hooks
+  const { canUse, data: templates, error } = useProjectTemplates(workspaceSlug, false, isOpen);
+  // derived values
+  const hasNoTemplates = templates ? !templates.length : Boolean(error);
+  // Stays that way until it closes, so templates that turn up late don't take the form away
+  if (isOpen && !isBlank && (data || !canUse || hasNoTemplates)) setIsBlank(true);
 
-  useEffect(() => {
-    if (isOpen) {
-      setCurrentStep(EProjectCreationSteps.CREATE_PROJECT);
-      setCreatedProjectId(null);
-    }
-  }, [isOpen]);
-
-  const handleNextStep = (projectId: string) => {
-    if (!projectId) return;
-    setCreatedProjectId(projectId);
-    setCurrentStep(EProjectCreationSteps.FEATURE_SELECTION);
-  };
-
-  const handleCoverImageStatusUpdate = async (projectId: string, coverImage: string) => {
-    if (!checkURLValidity(coverImage)) {
-      await fileService.updateBulkProjectAssetsUploadStatus(workspaceSlug, projectId, projectId, {
-        asset_ids: [getAssetIdFromUrl(coverImage)],
-      });
-    }
+  const handleClose = (): void => {
+    setIsBlank(false);
+    onClose();
   };
 
   return (
-    <Dialog
-      open={isOpen}
-      disablePointerDismissal
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-    >
-      <DialogContent size="lg" aria-label={t("create_project")}>
-        {currentStep === EProjectCreationSteps.CREATE_PROJECT && (
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-            <CreateProjectForm
-              setToFavorite={setToFavorite}
-              workspaceSlug={workspaceSlug}
-              onClose={onClose}
-              updateCoverImageStatus={handleCoverImageStatusUpdate}
-              handleNextStep={handleNextStep}
-              data={data}
-              templateId={templateId}
-            />
-          </div>
-        )}
-        {currentStep === EProjectCreationSteps.FEATURE_SELECTION && (
-          <ProjectFeatureUpdate projectId={createdProjectId} workspaceSlug={workspaceSlug} onClose={onClose} />
-        )}
-      </DialogContent>
-    </Dialog>
+    <>
+      <NewProjectWizard
+        workspaceSlug={workspaceSlug}
+        isOpen={isOpen && !isBlank}
+        onClose={handleClose}
+        setToFavorite={setToFavorite}
+        templates={templates}
+        onPickEmpty={() => setIsBlank(true)}
+      />
+      <BlankProjectModal {...props} isOpen={isOpen && isBlank} onClose={handleClose} />
+    </>
   );
-}
+});

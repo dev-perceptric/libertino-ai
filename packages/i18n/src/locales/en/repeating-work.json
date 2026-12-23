@@ -65,7 +65,6 @@
       "late": "Late. It should show up within the hour.",
       "paused": "Paused",
       "ended": "Ended on {date}",
-      "ended_plain": "Ended",
       "stopped": "The original was deleted",
       "last": "Last one: {date}"
     },
@@ -95,7 +94,9 @@
         "last": "Last one",
         "state": "State",
         "running": "Running",
-        "stopped": "Stopped"
+        "stopped": "Stopped",
+        "paused": "Paused",
+        "ended": "Ended"
       }
     }
   }

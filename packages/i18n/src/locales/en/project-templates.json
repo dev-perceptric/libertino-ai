@@ -24,6 +24,7 @@
       "name_placeholder": "Website for Oak",
       "name_required": "Give the project a name.",
       "name_taken": "There's already a project called {name}. Pick another name.",
+      "name_characters": "Project names can't have {characters}. Try it without.",
       "client_question": "Who's it for?",
       "no_client": "No client yet",
       "client_sees": "Sees new work in this project right away",
