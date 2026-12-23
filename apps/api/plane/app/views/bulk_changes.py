@@ -11,9 +11,8 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
-from plane.db.models import BulkChange, BulkChangeState, Workspace
+from plane.db.models import BulkChange, BulkChangeKind, BulkChangeState, Workspace
 from plane.utils.bulk_changes import (
-    HANDLERS,
     BulkError,
     change_data,
     clean_ids,
@@ -49,7 +48,7 @@ class BulkChangesEndpoint(BulkChangeBaseView):
     @allow_permission(TEAM, level="WORKSPACE")
     def post(self, request, slug):
         kind = request.data.get("kind")
-        if not isinstance(kind, str) or kind not in HANDLERS:
+        if not isinstance(kind, str) or kind not in BulkChangeKind.values:
             raise BulkError("Pick what you'd like to change.")
         ids = clean_ids(request.data.get("issue_ids"))
         is_preview = request.data.get("preview") is True
@@ -68,6 +67,7 @@ class BulkChangesEndpoint(BulkChangeBaseView):
             return Response({"preview": preview_data(handler, planned, skipped, request.user)})
         if not planned:
             self.refuse_all(skipped)
+        handler.check_request(planned)
         change = start_bulk_change(
             workspace=Workspace.objects.get(slug=slug),
             actor=request.user,

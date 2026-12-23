@@ -245,17 +245,23 @@ def progress_of(item):
     return ""
 
 
-def _email_progress(item, actor_id):
+def take_progress(item):
+    """The step to email about, or nothing. It's saved right away, so nobody hears about it twice."""
     # Clients can see all the team's work. An email about each step of it would be too much, so only
     # what they asked for sends one. Reviews and replies always do.
     if not item.is_request:
-        return
+        return ""
     progress, last = progress_of(item), item.last_notified
     if progress == last:
-        return
+        return ""
     # Of two tasks that see the same change, one gets to update the row and send
     updated = type(item).objects.filter(pk=item.pk, last_notified=last).update(last_notified=progress)
-    if not updated or not progress or (progress == "accepted" and last):
+    return "" if not updated or (progress == "accepted" and last) else progress
+
+
+def _email_progress(item, actor_id):
+    progress = take_progress(item)
+    if not progress:
         return
     subject, heading, body = PROGRESS_EMAILS[progress]
     name = item.issue.name

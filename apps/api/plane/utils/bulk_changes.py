@@ -19,6 +19,7 @@ from uuid import UUID, uuid4
 
 # Django imports
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 # Module imports
@@ -437,6 +438,12 @@ class SetFields:
         """What to show next to the numbers before anything changes."""
         return {}
 
+    def check_request(self, planned):
+        """Raise ``BulkError`` when an answer is missing that these work items need."""
+
+    def finish(self, results):
+        """Runs once at the end, also when the change stopped halfway. Can add to the results."""
+
     def row(self, model, issue, **fields):
         """A new row for ``bulk_create``, which skips what ``save`` fills in."""
         return model(
@@ -577,17 +584,25 @@ def clean_move_dates(data):
     return {"days": days, "part": part}
 
 
-HANDLERS = {BulkChangeKind.SET: SetFields, BulkChangeKind.MOVE_DATES: MoveDates}
-
-
 def handler_for(kind, request, actor):
-    return HANDLERS[kind](request, actor)
+    from plane.utils.work_item_moves import CopyToProject, MoveToProject
+
+    return {
+        BulkChangeKind.SET: SetFields,
+        BulkChangeKind.MOVE_DATES: MoveDates,
+        BulkChangeKind.COPY: CopyToProject,
+        BulkChangeKind.MOVE: MoveToProject,
+    }[kind](request, actor)
 
 
 def clean_request(kind, data, issues, user, slug):
     """What was asked for, with every id in it checked. Raises ``BulkError``."""
     if kind == BulkChangeKind.MOVE_DATES:
         return clean_move_dates(data)
+    if kind in (BulkChangeKind.COPY, BulkChangeKind.MOVE):
+        from plane.utils.work_item_moves import clean_to_project
+
+        return clean_to_project(kind, data, issues, user, slug)
     return clean_set(data, issues, slug)
 
 
@@ -639,17 +654,41 @@ def run_bulk_change(change_id):
     change = BulkChange.objects.select_related("actor", "workspace").get(pk=change_id)
     try:
         handler = handler_for(change.kind, change.request, change.actor)
+        handler.moving = set(map(UUID, change.issue_ids))
         for start in range(0, len(change.issue_ids), CHUNK):
             if not run_chunk(change, handler, change.issue_ids[start : start + CHUNK]):
                 return
         with transaction.atomic():
-            update_change(change, state=BulkChangeState.DONE, finished_at=timezone.now())
+            handler.finish(change.results)
+            update_change(change, state=BulkChangeState.DONE, finished_at=timezone.now(), results=change.results)
             transaction.on_commit(lambda: tell_the_team(change))
     except Exception as e:
         log_exception(e)
+        tidy_up(change)
         BulkChange.objects.filter(pk=change_id, state=BulkChangeState.RUNNING).update(
             state=BulkChangeState.FAILED, error=STOPPED, finished_at=timezone.now(), updated_at=timezone.now()
         )
+    if any("state_id" in result["fields"] for result in change.results):
+        tell_clients_later(change)
+
+
+def tidy_up(change):
+    """Finish a change that stopped halfway, so what it did can stay like this."""
+    try:
+        with transaction.atomic():
+            handler_for(change.kind, change.request, change.actor).finish(change.results)
+            update_change(change, results=change.results)
+    except Exception as e:
+        log_exception(e)
+
+
+def tell_clients_later(change):
+    """Clients hear about it when it can't be undone anymore."""
+    from plane.bgtasks.bulk_change_task import tell_clients_about_bulk_change
+
+    transaction.on_commit(
+        lambda: tell_clients_about_bulk_change.apply_async(args=[str(change.id)], countdown=UNDO_SECONDS + 5)
+    )
 
 
 def run_chunk(change, handler, ids):
@@ -667,6 +706,8 @@ def run_chunk(change, handler, ids):
         before = snapshot(issue_ids)
         results = handler.apply(planned) if planned else []
         send_history(change, change.actor, before, snapshot(issue_ids))
+        copies = [issue_id for result in results for issue_id in result["created"]]
+        send_copies(change, change.actor, copies, "created")
         update_change(
             change,
             results=[*current.results, *results],
@@ -689,7 +730,8 @@ def undo_bulk_change(change, *, actor, within_time=True):
             raise BulkError("This change is already undone.", status=409)
         if within_time and not undo_seconds_left(change):
             raise TooLate()
-        update_change(change, state=BulkChangeState.UNDOING, error="")
+        request = {**change.request, "undone_by": str(actor.id)}
+        update_change(change, state=BulkChangeState.UNDOING, error="", request=request)
     if len(change.results) <= IN_REQUEST:
         run_undo(change.id)
     else:
@@ -723,6 +765,7 @@ def undo_chunk(change_id):
             return False
         todo = [result for result in change.results if not result.get("undone")][:CHUNK]
         if not todo:
+            separate(change)
             update_change(change, state=BulkChangeState.UNDONE, undone_at=timezone.now())
             return False
         kept = put_back(change, todo)
@@ -730,6 +773,17 @@ def undo_chunk(change_id):
             result["undone"] = True
         update_change(change, results=change.results, kept=change.kept + kept)
     return True
+
+
+def separate(change):
+    """After undoing a move: cut the links between what went back and what stayed."""
+    if change.kind != BulkChangeKind.MOVE:
+        return
+    from plane.utils.work_item_moves import part_ways
+
+    stayed = [result["id"] for result in change.results if result.get("stayed")]
+    back = [result["id"] for result in change.results if not result.get("stayed")]
+    part_ways(stayed, back, change.request["project_id"])
 
 
 def put_back(change, results):
@@ -741,7 +795,8 @@ class Undo:
     """Puts work items back to what they were, except for what someone changed since."""
 
     def __init__(self, change, results):
-        self.change, self.actor = change, change.actor
+        self.change = change
+        self.actor = User.objects.get(pk=change.request.get("undone_by", change.actor_id))
         issues = (
             Issue.objects.select_for_update(of=("self",))
             .filter(id__in=[result["id"] for result in results], project__deleted_at__isnull=True)
@@ -762,13 +817,51 @@ class Undo:
     def run(self):
         ids = [UUID(result["id"]) for result in self.results]
         if ids:
+            self.remove_copies()
+            back = self.moves_back()
+            ids = [UUID(result["id"]) for result in self.results]
             before = snapshot(ids)
             self.restore_fields()
             for model, column in [*RELATIONS.values(), (IssueSubscriber, "subscriber_id")]:
                 self.restore_rows(model, column, ids)
             self.restore_clients(ids)
+            if back:
+                self.kept |= {str(issue_id) for issue_id in back.finish(ids)}
             send_history(self.change, self.actor, before, snapshot(ids))
         return len(self.kept)
+
+    def remove_copies(self):
+        """Delete the copies nobody used yet."""
+        from plane.utils.work_item_moves import copies_to_keep
+
+        made = {UUID(issue_id): result["id"] for result in self.results for issue_id in result["created"]}
+        if not made:
+            return
+        used, gone = copies_to_keep(list(made)), []
+        for issue in Issue.objects.filter(id__in=made).select_related("project__workspace", "state"):
+            if issue.id in used:
+                self.kept.add(made[issue.id])
+            else:
+                issue.delete()
+                gone.append(str(issue.id))
+        send_copies(self.change, self.actor, gone, "deleted")
+
+    def moves_back(self):
+        """Take out the work items that can't go back to their old project. Returns what the others need."""
+        from plane.utils.work_item_moves import MoveBack, restore_relations
+
+        moved = [result for result in self.results if "project_id" in result["fields"]]
+        if not moved:
+            return None
+        back = MoveBack(self.change, moved, self.issues, self.actor)
+        stay = {str(issue_id) for issue_id in back.staying()}
+        for result in moved:
+            if result["id"] in stay:
+                result["stayed"] = True
+        self.kept |= stay
+        self.results = [result for result in self.results if result["id"] not in stay]
+        restore_relations(self.results)
+        return back
 
     def restore_fields(self):
         states = {result["fields"]["state_id"][0] for result in self.results if "state_id" in result["fields"]}
@@ -782,7 +875,9 @@ class Undo:
                     continue
                 if plain(getattr(issue, key)) != new or (key == "state_id" and old not in states):
                     self.kept.add(result["id"])
-                    continue
+                    # After a move, what they changed to belongs to the other project
+                    if "project_id" not in fields or old is None:
+                        continue
                 back[key] = old
             if "state_id" in back and "completed_at" in fields:
                 back["completed_at"] = fields["completed_at"][0]
@@ -863,7 +958,7 @@ def snapshot(issue_ids):
         return {}
     rows = {
         row["id"]: {key: plain(value) for key, value in row.items()}
-        for row in Issue.objects.filter(id__in=issue_ids).values("id", "project_id", *FIELDS)
+        for row in Issue.objects.filter(id__in=issue_ids).values("id", "project_id", "state__name", *FIELDS)
     }
     for key, (model, column) in RELATIONS.items():
         for row in rows.values():
@@ -896,18 +991,28 @@ def send_history(change, actor, before, after):
             continue
         target = {"issue_id": str(issue_id), "project_id": new["project_id"]}
         keys = changed_keys(old, new, names)
+        if old["project_id"] != new["project_id"]:
+            # A state or label with the same name in another project is no news
+            keys = [
+                key
+                for key in keys
+                if key != "labels" and (key != "state_id" or old["state__name"] != new["state__name"])
+            ]
         if keys:
             requested = {names[key]: new[key] for key in keys}
-            current = json.dumps({names[key]: old[key] for key in keys})
+            current = {names[key]: old[key] for key in keys}
             calls.append(
                 {
                     **target,
                     "type": "issue.activity.updated",
                     "requested_data": json.dumps({**requested, "_source": "bulk"}),
-                    "current_instance": current,
+                    "current_instance": json.dumps(current),
                 }
             )
-            webhooks.append((str(issue_id), requested, current))
+        keys = changed_keys(old, new, {**names, "project_id": "project_id"})
+        if keys:
+            requested, current = ({names.get(key, key): row[key] for key in keys} for row in (new, old))
+            webhooks.append((str(issue_id), requested, json.dumps(current)))
         if old["cycle_id"] != new["cycle_id"]:
             pair = (new["project_id"], *(row[0] if row else None for row in (old["cycle_id"], new["cycle_id"])))
             cycles[pair].append(str(issue_id))
@@ -931,8 +1036,42 @@ def send_history(change, actor, before, after):
                 origin=change.request.get("origin"),
             )
 
-    if calls:
+    if calls or webhooks:
         transaction.on_commit(send)
+
+
+def send_copies(change, actor, issue_ids, verb):
+    """The history of copies that were made or taken away, and the webhooks for new ones."""
+    if not issue_ids:
+        return
+    origin = change.request.get("origin")
+
+    def send():
+        for issue_id in issue_ids:
+            issue_activity.delay(
+                type=f"issue.activity.{verb}",
+                requested_data=json.dumps({"issue_id": issue_id, "_source": "bulk"}),
+                current_instance=None if verb == "created" else "{}",
+                issue_id=issue_id,
+                project_id=change.request["project_id"],
+                actor_id=str(actor.id),
+                epoch=int(timezone.now().timestamp()),
+                notification=False,
+                origin=origin,
+                subscriber=False,
+            )
+            if verb == "created":
+                model_activity.delay(
+                    model_name="issue",
+                    model_id=issue_id,
+                    requested_data={},
+                    current_instance=None,
+                    actor_id=str(actor.id),
+                    slug=change.workspace.slug,
+                    origin=origin,
+                )
+
+    transaction.on_commit(send)
 
 
 def cycle_activity(project_id, old_id, new_id, issue_ids):
@@ -978,8 +1117,9 @@ def module_activities(modules):
 def tell_the_team(change):
     """One message to each person about all the work they were given."""
     row_ids = [row_id for result in change.results for row_id in result["added"].get("IssueAssignee", [])]
+    copies = [issue_id for result in change.results for issue_id in result["created"]]
     counts = Counter(
-        IssueAssignee.objects.filter(id__in=row_ids)
+        IssueAssignee.objects.filter(Q(id__in=row_ids) | Q(issue_id__in=copies))
         .exclude(assignee_id=change.actor_id)
         .values_list("assignee_id", flat=True)
     )
