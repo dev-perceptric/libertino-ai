@@ -263,6 +263,7 @@
       "lead_keeps": "Laat dit leeg om de projectleider te behouden.",
       "same_lead": "Zo laten",
       "start_question": "Wanneer begint het?",
+      "first_day_fixed": "Het begon op {date}. Er staat al tijd op, dus de eerste dag blijft zo.",
       "first_month": "De eerste maand is kort. Hoe wil je die berekenen?",
       "first_month_days": "Die heeft {days} van {all} dagen.",
       "first_month_full": "Volledig, {amount}",

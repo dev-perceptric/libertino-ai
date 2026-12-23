@@ -263,6 +263,7 @@
       "lead_keeps": "空欄のままにすると、今のプロジェクトリーダーが続けます。",
       "same_lead": "今のままにする",
       "start_question": "いつ始まりますか？",
+      "first_day_fixed": "{date} に始まりました。すでに時間が記録されているため、開始日は変わりません。",
       "first_month": "最初の月は途中から始まります。請求はどうしますか？",
       "first_month_days": "{all} 日のうち {days} 日です。",
       "first_month_full": "全額、{amount}",

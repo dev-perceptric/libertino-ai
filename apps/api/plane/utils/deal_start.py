@@ -37,9 +37,17 @@ from plane.db.models import (
 )
 from plane.utils.activity import record_activity
 from plane.utils.budget_history import budget_facts, record_budget
-from plane.utils.budget_periods import arrange_periods, by_the_day, period_of, today_in
+from plane.utils.budget_periods import by_the_day, period_of, rearrange_periods, today_in
 from plane.utils.client_portal import companies_for_project, invite_contact
-from plane.utils.deal_rules import KEEP_START, DealError, check_client, check_not_started, start_key, team_of
+from plane.utils.deal_rules import (
+    KEEP_START,
+    DealError,
+    check_client,
+    check_not_started,
+    has_time,
+    start_key,
+    team_of,
+)
 from plane.utils.deal_value import agreed_total, is_priced, last_day, money_text
 from plane.utils.deals import hold_budget
 from plane.utils.modules import module_on
@@ -78,8 +86,10 @@ class StartAnswers:
 
 def start_choices(deal, *, by, starts_on=None) -> dict:
     """What the form can be filled in with."""
-    workspace, client = deal.workspace, deal.client
-    starts_on = starts_on or today_in(workspace)
+    workspace, client, budget = deal.workspace, deal.client, deal.budget
+    is_fixed = _is_first_day_fixed(budget)
+    # Someone can have picked it on the budget already
+    starts_on = (not is_fixed and starts_on) or budget.starts_on or today_in(workspace)
     projects, theirs = usable_projects(deal, by), set(client.company_projects.values_list("project_id", flat=True))
     runs = _run_by(by, workspace)
     lead = deal.owner if deal.owner and team_of(workspace).filter(member=deal.owner).exists() else by
@@ -95,11 +105,13 @@ def start_choices(deal, *, by, starts_on=None) -> dict:
             for project in sorted(projects, key=lambda project: (project.id not in theirs, project.name.lower()))
         ],
         # The one it had before the deal was reopened
-        "project_id": next((str(row.id) for row in projects if row.id == deal.budget.project_id), None),
+        "project_id": next((str(row.id) for row in projects if row.id == budget.project_id), None),
         "lead_id": str(lead.id),
         "starts_on": starts_on,
+        "is_first_day_fixed": is_fixed,
+        "is_first_by_day": budget.is_first_by_day,
         "client_sees_new_work": client.shares_new_work,
-        "has_services": deal.budget.services.exists(),
+        "has_services": budget.services.exists(),
         "contacts": [
             {
                 "id": str(contact.id),
@@ -109,8 +121,13 @@ def start_choices(deal, *, by, starts_on=None) -> dict:
             }
             for contact in invitable(client)
         ],
-        "first_month": _first_month(deal, starts_on),
+        "first_month": None if is_fixed else _first_month(deal, starts_on),
     }
+
+
+def _is_first_day_fixed(budget):
+    """The months of a retainer can't move under time that's on them."""
+    return budget.kind == BudgetKind.RETAINER and has_time(budget)
 
 
 def _free_name(deal):
@@ -218,11 +235,18 @@ def _check_first_day(deal, starts_on):
     if starts_on.year > today_in(deal.workspace).year + MAX_YEARS_AHEAD:
         raise DealError("Pick a first day within the next ten years.", field="starts_on")
     if deal.budget.kind == BudgetKind.RETAINER:
-        budget = _with(deal.budget, starts_on=starts_on, ends_on=last_day(starts_on, deal.months))
+        budget = _with(deal.budget, starts_on=starts_on, ends_on=_last_day(deal, starts_on))
+        moved = {field for field in ("starts_on", "ends_on") if getattr(budget, field) != getattr(deal.budget, field)}
         try:
-            RetainerDates(budget, {"starts_on"}).check()
+            RetainerDates(budget, moved).check()
         except ValidationError as error:
             raise DealError(str(error.detail["error"]), field="starts_on")
+
+
+def _last_day(deal, starts_on):
+    """The one that's on the budget stays, as long as its first day does."""
+    budget = deal.budget
+    return (starts_on == budget.starts_on and budget.ends_on) or last_day(starts_on, deal.months)
 
 
 def _clean_name(name, workspace):
@@ -274,6 +298,8 @@ def start_work(deal, *, by, answers, build=None) -> Project:
     check_not_started(deal)
     # The budget is held before the client and the project, like everywhere
     budget = hold_budget(deal)
+    # Time can have landed on it while a template was being built
+    _check_first_day(deal, answers.starts_on)
     client = ClientCompany.objects.select_for_update(no_key=True, of=("self",)).get(pk=deal.client_id)
     if build:
         project = build()
@@ -350,11 +376,12 @@ def _give_lead(project, lead_id):
 
 
 def _set_dates(deal, budget, project, answers, by):
-    before = budget_facts(budget)
-    budget.project, budget.starts_on = project, answers.starts_on
+    before, was_by_day = budget_facts(budget), budget.is_first_by_day
     if budget.kind == BudgetKind.RETAINER:
-        budget.ends_on = last_day(answers.starts_on, deal.months)
-        budget.is_first_by_day = answers.is_first_by_day
+        budget.ends_on = _last_day(deal, answers.starts_on)
+        if not _is_first_day_fixed(budget):
+            budget.is_first_by_day = answers.is_first_by_day
+    budget.project, budget.starts_on = project, answers.starts_on
     budget.save(update_fields=["project", "starts_on", "ends_on", "is_first_by_day", "updated_at", "updated_by"])
-    arrange_periods(budget)
+    rearrange_periods(budget, {"is_first_by_day"} if budget.is_first_by_day != was_by_day else ())
     record_budget(budget, before, actor=by)

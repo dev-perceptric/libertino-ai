@@ -263,6 +263,7 @@
       "lead_keeps": "Để trống để giữ nguyên trưởng dự án.",
       "same_lead": "Giữ nguyên",
       "start_question": "Khi nào bắt đầu?",
+      "first_day_fixed": "Đã bắt đầu vào {date}. Đã có thời gian được ghi nên ngày đầu tiên giữ nguyên.",
       "first_month": "Tháng đầu không trọn. Bạn muốn tính phí thế nào?",
       "first_month_days": "Tháng này có {days} trên {all} ngày.",
       "first_month_full": "Trọn tháng, {amount}",

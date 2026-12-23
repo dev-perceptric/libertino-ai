@@ -57,7 +57,7 @@ from plane.utils.budget_periods import (
     is_paused,
     period_name,
     period_of,
-    remove_periods,
+    rearrange_periods,
     today_in,
 )
 from plane.utils.budget_repricing import Repricing
@@ -177,11 +177,8 @@ class BudgetSaver:
         if is_finishing:
             self.keep_prices(budget)
         if not is_new and (moved or is_finishing or is_reopening):
-            if "is_first_by_day" in moved:
-                # Its hours are worked out again
-                remove_periods(budget.periods.filter(starts_on=budget.starts_on))
             # A new budget gets its months after its lines
-            arrange_periods(budget, skip_missed=is_reopening)
+            rearrange_periods(budget, moved, skip_missed=is_reopening)
         record_budget(budget, before, actor=self.user)
         if self.repricing:
             self.repricing.record(actor=self.user)

@@ -263,6 +263,7 @@
       "lead_keeps": "Lassen Sie das Feld leer, um die Projektleitung zu behalten.",
       "same_lead": "So lassen",
       "start_question": "Wann geht es los?",
+      "first_day_fixed": "Los ging es am {date}. Es ist schon Zeit darauf erfasst, deshalb bleibt der erste Tag.",
       "first_month": "Der erste Monat ist kurz. Wie soll er berechnet werden?",
       "first_month_days": "Er hat {days} von {all} Tagen.",
       "first_month_full": "Vollständig, {amount}",

@@ -263,6 +263,7 @@
       "lead_keeps": "Biarkan kosong untuk mempertahankan pemimpin proyek.",
       "same_lead": "Biarkan seperti semula",
       "start_question": "Kapan mulainya?",
+      "first_day_fixed": "Dimulai pada {date}. Sudah ada waktu yang tercatat, jadi hari pertamanya tetap.",
       "first_month": "Bulan pertamanya pendek. Bagaimana menagihnya?",
       "first_month_days": "Ada {days} dari {all} hari.",
       "first_month_full": "Penuh, {amount}",
