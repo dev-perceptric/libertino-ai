@@ -64,6 +64,7 @@ def row(reader, client):
 class TestLeftThisMonth:
     def test_one_retainer_doesnt_make_up_for_another(self, june, admin, bakery, web, make_project, make_item):
         more = make_project("MORE")
+        bakery.company_projects.create(project=more)
         for project, quantity, hours in ((web, "50", 30), (more, "10", 12)):
             admin.make_retainer(
                 [{"name": "Care", "quantity": quantity, "price": "100"}],
@@ -71,11 +72,13 @@ class TestLeftThisMonth:
                 client_id=str(bakery.id),
             )
             work = make_item(project, bakery)
-            admin.logged(work, minutes=hours * 60, date="2026-06-10")
+            for day in (9, 10):
+                admin.logged(work, minutes=hours * 30, date=f"2026-06-{day:02}")
         assert summary(admin, bakery)["left_this_month"] == {"left_minutes": 1200, "over_minutes": 120}
 
     def test_only_retainers_i_can_open(self, june, admin, mia, bakery, web, make_project):
         hidden = make_project("HID")
+        bakery.company_projects.create(project=hidden)
         for project in (web, hidden):
             admin.make_retainer(project_id=str(project.id), client_id=str(bakery.id))
         assert summary(mia, bakery)["left_this_month"]["left_minutes"] == 40 * 60

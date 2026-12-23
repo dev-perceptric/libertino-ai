@@ -53,6 +53,15 @@ class DealFieldsSerializer(serializers.Serializer):
     expected_close = serializers.DateField(required=False, allow_null=True, error_messages=texts("Pick a date."))
 
 
+class PeopleSerializer(serializers.Serializer):
+    """The whole list."""
+
+    user_ids = serializers.ListField(
+        child=serializers.UUIDField(error_messages=texts("Pick someone from the team.")),
+        error_messages=texts("Pick who's on this deal.", "required", "null", "not_a_list"),
+    )
+
+
 class NewDealSerializer(DealFieldsSerializer):
     client_id = serializers.UUIDField(required=False, allow_null=True, error_messages=texts(deals.PICK_A_CLIENT))
     # Makes a new client, who is a lead until a deal is won
@@ -265,6 +274,15 @@ class DealMoveEndpoint(DealBaseView):
         with transaction.atomic():
             deal = self.deal_to_change(deal_id)
             deals.move_deal(deal, self.checked(MoveSerializer)["stage_id"], by=request.user)
+        return self.detail(deal_id)
+
+
+class DealPeopleEndpoint(DealBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def put(self, request, slug, deal_id):
+        with transaction.atomic():
+            deal = self.deal_to_change(deal_id)
+            deals.set_people(deal, by=request.user, **self.checked(PeopleSerializer))
         return self.detail(deal_id)
 
 

@@ -8,7 +8,7 @@
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Q, Sum
 
 # Module imports
 from plane.app.permissions import ROLE
@@ -37,7 +37,6 @@ from plane.utils.time_tracking import (
     entries_with_client,
     is_workspace_admin,
     team_project_ids,
-    total_minutes,
 )
 
 # What a contact may do in the portal
@@ -264,7 +263,8 @@ def left_this_month(company, user) -> dict | None:
         # Someone who sees only part of a client's work would read this wrong
         if is_workspace_admin(user, slug) or clients.projects_of[company.id] <= team_project_ids(user, slug):
             month = entries_with_client(slug).filter(date__gte=today.replace(day=1), date__lte=today)
-            left = [company.monthly_hours * 60 - total_minutes(clients.filter(month, company.id))]
+            worked = clients.filter(month, company.id).aggregate(minutes=Sum("minutes"))["minutes"] or 0
+            left = [company.monthly_hours * 60 - worked]
     if not left:
         return None
     return {

@@ -25,6 +25,7 @@ from plane.db.models import (
     ClientContact,
     ClientStage,
     Deal,
+    DealMember,
     DealMove,
     DealStage,
     ExtraHours,
@@ -32,10 +33,12 @@ from plane.db.models import (
     PeriodLength,
     StageKind,
     UnusedHours,
+    User,
     Workspace,
 )
 from plane.utils import proposals
 from plane.utils.activity import Change, changes_between, record_activity
+from plane.utils.api import person_ref
 from plane.utils.budget import decimals
 from plane.utils.budget_history import budget_facts, record_budget
 from plane.utils.budget_periods import remove_periods, today_in
@@ -464,6 +467,34 @@ def _keep_stage(stage):
         cursor.execute("SELECT 1 FROM deal_stages WHERE id = %s AND deleted_at IS NULL FOR KEY SHARE", [str(stage.pk)])
         if cursor.fetchone() is None:
             raise DealError("This stage was removed a moment ago. Pick another one.", field="stage_id")
+
+
+def set_people(deal, user_ids, *, by) -> None:
+    """Who can open this deal besides its owner and the admins. The caller holds the deal."""
+    people = people_with_money(deal.workspace, list(dict.fromkeys(user_ids)), field="user_ids")
+    before = _people_on(deal)
+    # The owner opens it anyway, and stays the owner when someone takes them off the list
+    wanted = {user.id for user in people} - {deal.owner_id}
+    deal.members.exclude(user__in=wanted).delete()
+    DealMember.objects.bulk_create(DealMember(deal=deal, user_id=user_id) for user_id in wanted - set(before))
+    _record_people(deal, before, by=by)
+
+
+def add_people(deal, people, *, by) -> None:
+    """The caller checked that they see amounts, and may not hold the deal, so someone may be on it by now."""
+    before = _people_on(deal)
+    DealMember.objects.bulk_create((DealMember(deal=deal, user=user) for user in people), ignore_conflicts=True)
+    _record_people(deal, before, by=by)
+
+
+def _people_on(deal) -> dict:
+    users = User.objects.filter(deal_members__deal=deal, deal_members__deleted_at__isnull=True)
+    return {user.id: person_ref(user) for user in users.order_by("first_name", "last_name", "id")}
+
+
+def _record_people(deal, before, *, by):
+    before, after = {"people": list(before.values())}, {"people": list(_people_on(deal).values())}
+    record_activity(deal, "updated", actor=by, changes=changes_between(before, after))
 
 
 def set_stage(deal, stage, *, by, verb, changes=(), source="app", **fields):
