@@ -18,7 +18,7 @@ from plane.app.views.time_weeks.review import (
 )
 from plane.app.views.time_weeks.settings import TimeSettingsEndpoint
 from plane.app.views.time_weeks.unfinished import OneUnfinishedTimeEndpoint, UnfinishedTimeEndpoint
-from plane.app.views.time_weeks.week import WeekEndpoint
+from plane.app.views.time_weeks.week import WeekEndpoint, WeekPeopleEndpoint
 
 urlpatterns = [
     path(
@@ -33,6 +33,7 @@ urlpatterns = [
         name="one-unfinished-time",
     ),
     path("workspaces/<str:slug>/time/week/", WeekEndpoint.as_view(), name="time-week"),
+    path("workspaces/<str:slug>/time/week/people/", WeekPeopleEndpoint.as_view(), name="time-week-people"),
     path("workspaces/<str:slug>/time/entries/change/", ChangeManyEndpoint.as_view(), name="change-time"),
     path("workspaces/<str:slug>/time/entries/send-back/", SendBackEndpoint.as_view(), name="send-time-back"),
     path(

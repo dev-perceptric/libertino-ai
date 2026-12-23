@@ -12,9 +12,9 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
-from plane.db.models import Holiday, HolidayCalendar, ProjectMember, WorkingHours, WorkspaceMember
+from plane.db.models import Holiday, HolidayCalendar, ProjectMember, TimeWeek, WorkingHours, WorkspaceMember
 from plane.tests.contract.app.budget.conftest import Person
-from plane.tests.contract.app.time_weeks.conftest import HOUR, added
+from plane.tests.contract.app.time_weeks.conftest import HOUR, added, decide, send
 from plane.utils.modules import turn_off
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -239,3 +239,30 @@ class TestWhoReadsIt:
     def test_the_module_can_be_off(self, ws, admin):
         turn_off(ws, "time")
         assert admin.call("get", "time/week/").status_code == 404
+
+
+class TestWhoLooksAtIt:
+    """The line above the grid says who has the week, and when it was sent and approved."""
+
+    def test_names_and_moments(self, admin, web, marco, nora, approval):
+        added(marco, web, HOUR, DAY)
+        before = week(marco)
+        assert (before["waits_for"], before["sent_at"], before["decided_at"]) == (["Nora Diaz"], None, None)
+        week_id = send(marco, DAY)
+        assert week(marco)["sent_at"] == TimeWeek.objects.get(pk=week_id).sent_at
+        assert decide(nora, week_id).status_code == 200
+        after = week(marco)
+        assert (after["decided_by"], after["decided_at"].date()) == ("Nora Diaz", date(2026, 12, 22))
+        # A manager who reads it knows who decides
+        assert week(nora, user_id=marco.user.id)["waits_for"] == []
+
+    def test_nobody_when_hours_need_no_yes(self, admin):
+        assert week(admin)["waits_for"] == []
+
+    def test_whose_weeks_someone_can_open(self, admin, person, marco, nora):
+        def names(who):
+            return [row["name"] for row in who.ok("get", "time/week/people/")["results"]]
+
+        assert names(admin) == ["Marco Diaz", "Nora Diaz"]
+        assert names(nora) == ["Marco Diaz"]
+        assert names(marco) == []

@@ -61,6 +61,7 @@ def without_an_id():
         ("get", "time/unfinished/", None),
         ("get", "time/changes/", None),
         ("get", "time/week/", None),
+        ("get", "time/week/people/", None),
         ("get", "time/settings/", None),
         ("patch", "time/settings/", {"week_starts_on": 0}),
         ("post", "time/weeks/send/", {"first_day": DAY}),

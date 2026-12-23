@@ -38,7 +38,7 @@ from plane.utils.client_portal import person_name
 from plane.utils.modules import module_on
 from plane.utils.money import Money
 from plane.utils.notify import notify
-from plane.utils.time_approval import Held
+from plane.utils.time_approval import Held, name_of
 from plane.utils.time_entries import CLOSED_PROJECT, NOT_ON_THE_TEAM, billed_after
 from plane.utils.time_errors import refuse
 from plane.utils.time_locks import all_locks
@@ -362,10 +362,29 @@ def change_many(entry_ids, changes: dict, *, user, slug, delete=False) -> dict:
         budget_changed(*budgets)
     return {
         "changed": len(done),
-        "left_out": [{"entry_id": str(entry_id), "text": text} for entry_id, text in texts.items()],
+        "left_out": left_out(texts, change),
         # Minutes past the hours of a line that only asks first
         "over": [{"line_name": name, "minutes": minutes} for name, minutes in change.over.items()],
     }
+
+
+def left_out(texts: dict, change) -> list[dict]:
+    """Which ones stayed as they were, and why. Someone who doesn't read an entry only gets the reason."""
+    rows = TimeEntry.objects.filter(
+        id__in=texts, workspace__slug=change.slug, project__deleted_at__isnull=True
+    ).select_related("issue__project", "project")
+    if not change.money.is_admin:
+        rows = rows.filter(project_id__in=team_project_ids(change.user, change.slug))
+    found = {entry.id: entry for entry in rows}
+    return [
+        {
+            "entry_id": str(entry_id),
+            "text": text,
+            "name": name_of(entry) or entry.note or entry.project.name if (entry := found.get(entry_id)) else "",
+            "date": entry.date if entry else None,
+        }
+        for entry_id, text in texts.items()
+    ]
 
 
 def save(done, held, user, delete):
@@ -391,7 +410,7 @@ def write_down(change, done, delete):
             {
                 "id": str(entry.id),
                 "date": entry.date.isoformat(),
-                "work_item": before["work_item"],
+                "work_item": before["work_item"] or entry.note,
                 "user_name": person_name(entry.user),
                 "before": {key: before[key] for key in kept} if kept else differences(before, before_of(entry)),
             }

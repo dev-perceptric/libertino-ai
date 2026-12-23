@@ -283,7 +283,9 @@ class TestReading:
         answer = admin.ok("get", path)
         assert (len(answer["ids"]), answer["total"], sorted(answer)) == (61, 61, ["ids", "total"])
         omar = person(projects=[web])
-        assert omar.ok("get", path)["total"] == 60
+        own = added(omar, web)
+        # Only what they can change
+        assert [str(entry_id) for entry_id in omar.ok("get", path)["ids"]] == [own["id"]]
         assert str(admin.ok("get", f"{path}&client=none")["ids"][0]) == outside["id"]
 
     def test_who_reads_a_change(self, admin, person, web, other_ws):
@@ -308,6 +310,28 @@ class TestReading:
         assert change(admin, [entry], is_billable=False)["changed"] == 1
         assert change(admin, [entry], is_billable=False) == {"changed": 0, "left_out": [], "over": []}
         assert TimeChange.objects.count() == 1
+
+
+class TestWhatWasLeftOut:
+    def test_names_it_for_people_who_read_it(self, admin, web, item, person, make_project):
+        omar, ada = person(projects=[web]), person(projects=[web], name="Ada")
+        call = added(ada, web, note="Call about fonts")
+        work = added(ada, web, issue_id=str(item.id))
+        hidden = added(admin, make_project("OPS"), note="Salaries")
+        rows = {row["entry_id"]: row for row in change(omar, [call, work, hidden], is_billable=False)["left_out"]}
+        assert rows[call["id"]] == {
+            "entry_id": call["id"],
+            "text": NOT_THEIRS,
+            "name": "Call about fonts",
+            "date": date(2026, 12, 10),
+        }
+        assert rows[work["id"]]["name"] == "WEB-1 Homepage"
+        assert (rows[hidden["id"]]["name"], rows[hidden["id"]]["date"]) == ("", None)
+
+    def test_the_history_names_time_without_a_work_item(self, admin, web):
+        change(admin, [added(admin, web, note="Call")], is_billable=False)
+        row = admin.ok("get", "time/changes/")["results"][0]
+        assert admin.ok("get", f"time/changes/{row['id']}/")["entries"][0]["work_item"] == "Call"
 
 
 class TestOtherPlaces:
