@@ -137,7 +137,7 @@ class TestSomeoneWithoutMoney:
             ("post", f"{base}lines/{line['id']}/move/", {"budget_id": budget["id"], "preview": True}),
             ("post", f"{base}move-entries/", {"service_id": line["id"], "entry_ids": [line["id"]]}),
             ("get", "person-costs/", None),
-            ("post", "person-costs/", {"person_id": str(omar.user.id), "amount": "1"}),
+            ("post", "person-costs/", {"user_id": str(omar.user.id), "amount": "1"}),
             ("patch", "person-costs/settings/", {"people_see_own": True}),
         ]:
             assert omar.call(method, path, data).status_code == 403, (method, path)

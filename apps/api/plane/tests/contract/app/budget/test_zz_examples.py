@@ -25,7 +25,7 @@ def test_examples(admin, web, bakery, item, make_item, costs, spent, worked, per
     design, photos = (line["id"] for line in budget["lines"])
     other = admin.make_budget(lines, project_id=str(web.id), name="Shop")
     marco = person(name="Marco", projects=[web])
-    show("POST person-costs/", admin.ok("post", "person-costs/", {"person_id": str(admin.user.id), "amount": "50"}))
+    show("POST person-costs/", admin.ok("post", "person-costs/", {"user_id": str(admin.user.id), "amount": "50"}))
     costs(marco, 45, starts_on="2026-07-01")
     show("GET person-costs/", admin.ok("get", "person-costs/"))
     show("PATCH person-costs/settings/", admin.ok("patch", "person-costs/settings/", {"people_see_own": True}))
