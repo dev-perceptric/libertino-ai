@@ -21,6 +21,7 @@ import { useReloadTime, useWorkItemTime } from "@/hooks/use-time-tracking";
 // services
 import { TimeTrackingService } from "@/services/time-tracking.service";
 // local imports
+import { ApprovalBadge } from "./approval-badge";
 import { EntryActions } from "./entry-actions";
 import { today, useDuration } from "./helper";
 import { TimeFormDialog } from "./time-form-dialog";
@@ -94,6 +95,9 @@ export const WorkItemTimeSection = observer(function WorkItemTimeSection(props: 
                       .filter(Boolean)
                       .join(" · ")}
                   </span>
+                  {(entry.approval === "waiting" || entry.approval === "sent_back") && (
+                    <ApprovalBadge approval={entry.approval} />
+                  )}
                 </div>
                 <span className="shrink-0 py-0.5 text-body-xs-medium text-secondary tabular-nums">
                   {formatDuration(entry.minutes)}
@@ -111,7 +115,7 @@ export const WorkItemTimeSection = observer(function WorkItemTimeSection(props: 
         title={t("time.form.log")}
         workItem={workItem}
         clientName={clientName}
-        initial={{ minutes: 0, date: today(), note: "", is_billable: true }}
+        initial={{ minutes: null, date: today(), note: "", is_billable: true }}
         place={{ workspaceSlug, projectId, issueId }}
         onClose={() => setIsLogOpen(false)}
         onSave={async (payload) => {

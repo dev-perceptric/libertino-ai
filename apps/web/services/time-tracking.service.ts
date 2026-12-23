@@ -7,9 +7,12 @@
 // plane imports
 import { API_BASE_URL } from "@plane/constants";
 import type {
+  TNewTimeEntry,
+  TStartedTimer,
   TTimeEntry,
   TTimeEntryPayload,
   TTimer,
+  TTimerWork,
   TTimeReport,
   TTimeReportParams,
   TWorkItemTime,
@@ -33,24 +36,29 @@ export class TimeTrackingService extends APIService {
   /** With `save_current`, the timer that is already going is saved first. */
   async startTimer(
     workspaceSlug: string,
-    data: { project_id: string; issue_id: string; save_current?: boolean; date?: string }
-  ): Promise<TTimer> {
+    data: TTimerWork & { save_current?: boolean; date?: string }
+  ): Promise<TStartedTimer> {
     return this.post(`/api/workspaces/${workspaceSlug}/timer/`, data)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /** Pause or resume it, or say what it's for. */
+  async updateTimer(workspaceSlug: string, data: TTimerWork & { is_running?: boolean }): Promise<TTimer> {
+    return this.patch(`/api/workspaces/${workspaceSlug}/timer/`, data)
       .then((response) => response?.data?.timer)
       .catch((error) => {
         throw error?.response?.data;
       });
   }
 
-  async setTimerRunning(workspaceSlug: string, is_running: boolean): Promise<TTimer> {
-    return this.patch(`/api/workspaces/${workspaceSlug}/timer/`, { is_running })
-      .then((response) => response?.data?.timer)
-      .catch((error) => {
-        throw error?.response?.data;
-      });
-  }
-
-  async saveTimer(workspaceSlug: string, data: TTimeEntryPayload): Promise<void> {
+  /** With `later`, only the minutes and the day are saved, and it waits under To finish. */
+  async saveTimer(
+    workspaceSlug: string,
+    data: (TTimeEntryPayload & TTimerWork) | ({ later: true; minutes: number; date: string } & TTimerWork)
+  ): Promise<void> {
     return this.post(`/api/workspaces/${workspaceSlug}/timer/stop/`, data)
       .then((response) => response?.data)
       .catch((error) => {
@@ -90,7 +98,7 @@ export class TimeTrackingService extends APIService {
       });
   }
 
-  async updateEntry(workspaceSlug: string, entryId: string, data: Partial<TTimeEntryPayload>): Promise<void> {
+  async updateEntry(workspaceSlug: string, entryId: string, data: Partial<TNewTimeEntry>): Promise<void> {
     return this.patch(`/api/workspaces/${workspaceSlug}/time/entries/${entryId}/`, data)
       .then((response) => response?.data)
       .catch((error) => {
