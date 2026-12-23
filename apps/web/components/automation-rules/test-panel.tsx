@@ -110,8 +110,11 @@ function TrialStep({ step, onSend }: StepProps) {
 
   const handleSend = async () => {
     setIsSending(true);
-    await onSend();
-    setIsSending(false);
+    try {
+      await onSend();
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (

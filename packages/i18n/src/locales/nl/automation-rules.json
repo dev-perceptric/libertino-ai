@@ -1,0 +1,782 @@
+{
+  "automation_rules": {
+    "title": "Automatiseringen",
+    "project_title": "Regels",
+    "description": "Regels die de kleine stappen voor je doen, zoals een klant laten weten dat zijn verzoek klaar is.",
+    "project_description": "Regels die in dit project werken. Sommige werken in de hele werkruimte.",
+    "read_only": "Vraag een beheerder van de werkruimte of de projectleider om een regel te wijzigen.",
+    "new": "Nieuwe regel",
+    "tabs": {
+      "rules": "Je regels",
+      "recipes": "Kant-en-klaar"
+    },
+    "empty": {
+      "title": "Nog geen regels",
+      "description": "Begin met een kant-en-klare regel of maak er zelf een.",
+      "read_only": "Als een beheerder een regel toevoegt, kun je hier lezen wat die doet.",
+      "browse": "Kant-en-klare regels bekijken"
+    },
+    "state": {
+      "on": "Aan",
+      "off": "Uit",
+      "paused": "Gepauzeerd",
+      "switch": "{name} aan- of uitzetten"
+    },
+    "row": {
+      "everywhere": "Elk project",
+      "hidden": "{count, plural, one {# project dat je niet kunt openen} other {# projecten die je niet kunt openen}}",
+      "owner": "Van {name}",
+      "no_owner": "Van niemand",
+      "never": "Nog niet uitgevoerd",
+      "last_run": {
+        "waiting": "Gestart op {date}",
+        "done": "Laatst uitgevoerd op {date}",
+        "skipped": "Overgeslagen op {date}",
+        "failed": "Mislukt op {date}"
+      },
+      "actions": "Wat je met {name} kunt doen",
+      "no_project": "Nog geen project"
+    },
+    "action": {
+      "open": "Openen",
+      "copy": "Kopiëren",
+      "rename": "Hernoemen",
+      "delete": "Verwijderen",
+      "cancel": "Annuleren",
+      "save": "Opslaan",
+      "fix": "Oplossen",
+      "turn_on": "Aanzetten",
+      "turn_on_again": "Weer aanzetten",
+      "take_over": "Overnemen en aanzetten",
+      "remove": "Weghalen",
+      "move_up": "Omhoog",
+      "move_down": "Omlaag",
+      "more": "Meer tonen"
+    },
+    "copy_name": "Kopie van {name}",
+    "toast": {
+      "on": "Deze regel staat aan",
+      "on_description": "Hij werkt vanaf nu.",
+      "left_alone": "{count, plural, one {Hij werkt vanaf nu en laat dus # ouder item met rust.} other {Hij werkt vanaf nu en laat dus # oudere items met rust.}}",
+      "off": "Deze regel staat uit",
+      "copied": "Gekopieerd. De kopie staat uit, zodat je hem eerst kunt aanpassen.",
+      "saved": "Regel opgeslagen",
+      "deleted": "Regel verwijderd",
+      "not_changed": "De regel is niet gewijzigd",
+      "not_saved": "De regel is niet opgeslagen",
+      "not_copied": "De regel is niet gekopieerd",
+      "not_deleted": "De regel is niet verwijderd",
+      "missing": "Er ontbreekt nog iets",
+      "missing_description": "Vul het in en zet de regel daarna aan."
+    },
+    "rename": {
+      "title": "Deze regel hernoemen",
+      "name": "Naam"
+    },
+    "delete": {
+      "title": "{name} verwijderen?",
+      "description": "De regel stopt meteen. Wat hij heeft gedaan, blijft zoals het is.",
+      "keep": "Behouden"
+    },
+    "pause_all": {
+      "action": "Alle regels pauzeren",
+      "title": "Alle regels pauzeren?",
+      "description": "Er gebeurt niets tot je ze weer start. Wat er intussen langskomt, wordt overgeslagen.",
+      "keep": "Laten werken",
+      "paused": "Alle regels zijn gepauzeerd",
+      "paused_by": "{name} heeft dit gedaan op {date}.",
+      "resume": "Weer starten",
+      "resumed": "De regels werken weer",
+      "failed": "Dat is niet gelukt"
+    },
+    "paused": {
+      "owner_left": "{name} is vertrokken, dus deze regel is gepauzeerd. Neem hem over om hem weer te starten.",
+      "owner_gone": "De eigenaar is vertrokken, dus deze regel is gepauzeerd. Neem hem over om hem weer te starten.",
+      "owner_lost_access": "{name} mag niet meer alles wat deze regel doet, dus hij is gepauzeerd. Neem hem over om hem weer te starten.",
+      "missing": "Iets wat deze regel nodig heeft is weg of leeg, dus hij is gepauzeerd. Los het op en zet hem daarna weer aan.",
+      "failing": "De regel mislukte tien keer achter elkaar, dus hij is gepauzeerd. Bekijk wat er gebeurde en zet hem daarna weer aan.",
+      "too_many": "De regel werd 200 keer in tien minuten uitgevoerd, dus we hebben hem gestopt. Controleer wanneer hij start en zet hem daarna weer aan."
+    },
+    "take_over": {
+      "title": "{name} overnemen?",
+      "description": "Je wordt de eigenaar. Regels werken met de toegang van hun eigenaar, dus deze kan dan alles wat jij kunt."
+    },
+    "sentence": {
+      "title": "Zo leest de regel",
+      "when": "Wanneer",
+      "for": "Voor",
+      "if": "Als",
+      "then": "Dan",
+      "no_when": "Kies wanneer hij start",
+      "no_then": "Kies wat hij doet",
+      "blank": "…",
+      "unknown": "iets wat je niet kunt openen",
+      "more": "{count, plural, one {en nog #} other {en nog #}}"
+    },
+    "groups": {
+      "work_item": "Werkitems",
+      "request": "Verzoeken",
+      "review": "Beoordelingen",
+      "project": "Projecten",
+      "client": "Klanten",
+      "client_contact": "Mensen bij een klant",
+      "time_entry": "Tijd",
+      "clock": "Klok"
+    },
+    "when": {
+      "work_item": {
+        "created": "Er wordt een werkitem gemaakt",
+        "changed": "Een werkitem verandert",
+        "commented": "Iemand reageert op een werkitem",
+        "late": "Werk is te laat"
+      },
+      "request": {
+        "created": "Een klant stuurt een verzoek",
+        "accepted": "Een verzoek wordt aangenomen",
+        "declined": "Een verzoek wordt afgewezen",
+        "finished": "Het verzoek van een klant is klaar",
+        "waits": "Een verzoek wacht op antwoord"
+      },
+      "review": {
+        "sent": "Werk wordt ter beoordeling naar een klant gestuurd",
+        "approved": "Een klant keurt werk goed",
+        "changes": "Een klant vraagt om wijzigingen",
+        "waits": "Een beoordeling wacht op de klant"
+      },
+      "project": {
+        "created": "Er wordt een project gemaakt",
+        "health_changed": "De stand van zaken van een project verandert"
+      },
+      "client": {
+        "created": "Je voegt een klant toe",
+        "contact_joined": "Iemand bij een klant logt voor het eerst in"
+      },
+      "time_entry": {
+        "logged": "Iemand registreert tijd"
+      },
+      "clock": "Op een vast moment"
+    },
+    "when_days": {
+      "work_item": {
+        "late": "{days, plural, one {Werk is # dag te laat} other {Werk is # dagen te laat}}"
+      },
+      "request": {
+        "waits": "{days, plural, one {Een verzoek wacht # dag op antwoord} other {Een verzoek wacht # dagen op antwoord}}"
+      },
+      "review": {
+        "waits": "{days, plural, one {Een beoordeling wacht # dag op de klant} other {Een beoordeling wacht # dagen op de klant}}"
+      }
+    },
+    "when_field": "{when}: {field}",
+    "clock": {
+      "day": "Elke dag om {time}",
+      "week": {
+        "0": "Elke maandag om {time}",
+        "1": "Elke dinsdag om {time}",
+        "2": "Elke woensdag om {time}",
+        "3": "Elke donderdag om {time}",
+        "4": "Elke vrijdag om {time}",
+        "5": "Elke zaterdag om {time}",
+        "6": "Elke zondag om {time}"
+      },
+      "month": "Op dag {day} van elke maand om {time}",
+      "month_end": "Op de laatste dag van elke maand om {time}"
+    },
+    "each": {
+      "work_item": "Elk werkitem",
+      "request": "Elk verzoek dat op antwoord wacht",
+      "review": "Elke beoordeling die op de klant wacht",
+      "project": "Elk project",
+      "client": "Elke klant"
+    },
+    "each_list": "{each}, in één bericht",
+    "each_which": "{each} ({which})",
+    "field": {
+      "name": "Naam",
+      "project": "Project",
+      "client": "Klant",
+      "person": "Toegewezen aan",
+      "made_by": "Gemaakt door",
+      "state": "Status",
+      "state_group": "Soort status",
+      "priority": "Prioriteit",
+      "label": "Label",
+      "module": "Module",
+      "start_date": "Startdatum",
+      "due_date": "Vervaldatum",
+      "completed_at": "Voltooid op",
+      "created_at": "Gemaakt op",
+      "is_late": "Te laat",
+      "is_shared": "Gedeeld met de klant",
+      "by_client": "Reactie van een klant",
+      "request_type": "Soort verzoek",
+      "version": "Versie",
+      "lead": "Projectleider",
+      "health": "Stand van zaken",
+      "last_update": "Laatste update",
+      "minutes": "Geregistreerde tijd",
+      "date": "Dag",
+      "is_billable": "Declarabel",
+      "text": "Tekst"
+    },
+    "op": {
+      "is": "is",
+      "is_not": "is niet",
+      "contains": "bevat",
+      "more": "is meer dan",
+      "less": "is minder dan",
+      "after": "is na",
+      "before": "is vóór",
+      "empty": "is leeg",
+      "not_empty": "is niet leeg",
+      "changed_from": "gewijzigd van",
+      "changed_to": "gewijzigd naar"
+    },
+    "condition": {
+      "is": "{field} is {value}",
+      "is_not": "{field} is niet {value}",
+      "contains": "{field} bevat {value}",
+      "more": "{field} is meer dan {value}",
+      "less": "{field} is minder dan {value}",
+      "after": "{field} is na {value}",
+      "before": "{field} is vóór {value}",
+      "empty": "{field} is leeg",
+      "not_empty": "{field} is niet leeg",
+      "changed_from": "{field} gewijzigd van {value}",
+      "changed_to": "{field} gewijzigd naar {value}",
+      "yes_no": "{field}: {value}"
+    },
+    "yes": "Ja",
+    "no": "Nee",
+    "choice": {
+      "urgent": "Urgent",
+      "high": "Hoog",
+      "medium": "Gemiddeld",
+      "low": "Laag",
+      "none": "Geen",
+      "backlog": "Backlog",
+      "unstarted": "Te doen",
+      "started": "Begonnen",
+      "completed": "Klaar",
+      "cancelled": "Geannuleerd",
+      "on_track": "Op schema",
+      "at_risk": "Loopt risico",
+      "off_track": "Niet op schema"
+    },
+    "role": {
+      "assigned": "Aan wie het is toegewezen",
+      "made_by": "Wie het heeft gemaakt",
+      "lead": "De projectleider",
+      "project_admins": "De projectbeheerders",
+      "workspace_admins": "De beheerders van de werkruimte",
+      "sent_by": "Wie de beoordeling heeft gestuurd",
+      "author": "Wie de laatste update heeft geschreven",
+      "person": "Wie de tijd heeft geregistreerd"
+    },
+    "day": {
+      "ago": "{days, plural, one {# dag geleden} other {# dagen geleden}}",
+      "today": "vandaag",
+      "ahead": "{days, plural, one {over # dag} other {over # dagen}}",
+      "today_calendar": "{days, plural, one {# dag na vandaag} other {# dagen na vandaag}}",
+      "today_working": "{days, plural, one {# werkdag na vandaag} other {# werkdagen na vandaag}}",
+      "due_date_calendar": "{days, plural, one {# dag na de vervaldatum} other {# dagen na de vervaldatum}}",
+      "due_date_working": "{days, plural, one {# werkdag na de vervaldatum} other {# werkdagen na de vervaldatum}}",
+      "today_calendar_before": "{days, plural, one {# dag vóór vandaag} other {# dagen vóór vandaag}}",
+      "today_working_before": "{days, plural, one {# werkdag vóór vandaag} other {# werkdagen vóór vandaag}}",
+      "due_date_calendar_before": "{days, plural, one {# dag vóór de vervaldatum} other {# dagen vóór de vervaldatum}}",
+      "due_date_working_before": "{days, plural, one {# werkdag vóór de vervaldatum} other {# werkdagen vóór de vervaldatum}}"
+    },
+    "day_unit": {
+      "today_calendar": "dagen na vandaag",
+      "today_working": "werkdagen na vandaag",
+      "due_date_calendar": "dagen na de vervaldatum",
+      "due_date_working": "werkdagen na de vervaldatum",
+      "due_date_calendar_before": "dagen vóór de vervaldatum",
+      "due_date_working_before": "werkdagen vóór de vervaldatum"
+    },
+    "do": {
+      "tell": "Iemand een bericht sturen",
+      "email_client": "De klant mailen",
+      "change": "Het werkitem wijzigen",
+      "make_work_item": "Een werkitem maken",
+      "comment": "Een reactie toevoegen",
+      "ask_update": "De projectleider om een update vragen"
+    },
+    "then": {
+      "tell": "Bericht aan: {people}",
+      "tell_by_email": "Bericht aan, ook per e-mail: {people}",
+      "email_client": "E-mail aan de klant: {subject}",
+      "change": "Het werkitem wijzigen. {changes}",
+      "value": "{field}: {value}",
+      "add_value": "{field}: {value} toevoegen",
+      "make_work_item": "Een werkitem maken: {name}",
+      "comment_team": "Een reactie voor het team toevoegen",
+      "comment_client": "Een reactie voor de klant toevoegen"
+    },
+    "builder": {
+      "new_title": "Nieuwe regel",
+      "gone": "Deze regel is er niet meer",
+      "gone_description": "Iemand heeft hem verwijderd, of je kunt hem niet openen.",
+      "back": "Terug naar alle regels",
+      "tabs": {
+        "rule": "Regel",
+        "runs": "Wat er gebeurde",
+        "history": "Geschiedenis"
+      },
+      "name": "Naam",
+      "name_placeholder": "Bijvoorbeeld: Klanten aan beoordelingen herinneren",
+      "name_required": "Geef je regel een naam.",
+      "not_saved": "Je hebt wijzigingen die nog niet zijn opgeslagen.",
+      "new_hint": "Sla hem op, test hem en zet hem daarna aan.",
+      "undo": "Wijzigingen ongedaan maken",
+      "undo_title": "Je wijzigingen ongedaan maken?",
+      "undo_description": "De regel wordt weer zoals hij het laatst is opgeslagen.",
+      "leave": "Deze pagina verlaten? Je wijzigingen zijn nog niet opgeslagen.",
+      "save_and_turn_on": "Opslaan en aanzetten",
+      "missing_title": "Er ontbreekt nog iets",
+      "missing_description": "Vul de gemarkeerde delen in om de regel aan te zetten.",
+      "conflict_title": "{name} heeft deze regel gewijzigd terwijl je ermee bezig was",
+      "conflict_someone": "Iemand heeft deze regel gewijzigd terwijl je ermee bezig was",
+      "conflict_description": "Laad de nieuwe versie, of kopieer die van jou eerst naar een nieuwe regel.",
+      "conflict_load": "Nieuwe versie laden",
+      "conflict_copy": "Mijn versie naar een nieuwe regel kopiëren",
+      "removed_parts": "Sommige delen passen niet meer, dus die hebben we weggehaald",
+      "owner": "Werkt met de toegang van {name}",
+      "replace_owner_title": "Je wijzigingen opslaan?",
+      "removed_ok": "Begrepen"
+    },
+    "where": {
+      "title": "Waar",
+      "everywhere": "In elk project",
+      "everywhere_description": "Elk project waarin je werkt, ook nieuwe.",
+      "some": "Alleen in sommige projecten",
+      "projects": "Projecten",
+      "pick_projects": "Projecten kiezen",
+      "project": "Project",
+      "pick_project": "Een project kiezen",
+      "search": "Projecten zoeken",
+      "no_projects": "Geen project met die naam",
+      "label": "Waar hij werkt"
+    },
+    "when_card": {
+      "title": "Wanneer",
+      "description": "Wat de regel start",
+      "label": "Hij start wanneer",
+      "placeholder": "Kies wanneer hij start",
+      "days": "Na hoeveel dagen",
+      "field": "Welke wijziging",
+      "any_field": "Elke wijziging",
+      "include_bulk": "Ook uitvoeren bij imports en bij wijzigingen aan veel items tegelijk",
+      "every": "Hoe vaak",
+      "every_day": "Elke dag",
+      "every_week": "Elke week",
+      "every_month": "Elke maand",
+      "weekday": "Dag van de week",
+      "month_day": "Dag van de maand",
+      "last_day": "De laatste dag",
+      "month_day_hint": "In kortere maanden is het de laatste dag.",
+      "time": "Tijd",
+      "time_hint": "In de tijdzone van je werkruimte.",
+      "for_label": "Waar hij doorheen gaat",
+      "once": "Niets, gewoon één keer uitvoeren",
+      "as_each": "Eén voor één",
+      "as_list": "Eén bericht met de hele lijst",
+      "as_label": "Hoe",
+      "list_title": "Welke",
+      "list_hint": "Voeg minstens één filter toe.",
+      "matches": "{total, plural, =0 {Nu past er niets} one {Nu past er #} other {Nu passen er #}}",
+      "matches_limit": "Elke keer worden de eerste {limit} gedaan. Voeg een filter toe om het te beperken.",
+      "counting": "Bezig met tellen",
+      "count_failed": "We konden ze niet tellen. Je regel werkt wel."
+    },
+    "if_card": {
+      "title": "Als",
+      "description": "Laat dit leeg om de regel elke keer uit te voeren",
+      "join": "Hoe de voorwaarden samenwerken",
+      "all": "Ze zijn allemaal waar",
+      "any": "Er is er minstens één waar",
+      "add": "Voorwaarde toevoegen",
+      "add_filter": "Filter toevoegen",
+      "add_group": "Groep toevoegen",
+      "group": "Groep",
+      "field": "Waar naar wordt gekeken",
+      "op": "Hoe er wordt vergeleken",
+      "value": "Waarde",
+      "pick_field": "Kies iets",
+      "pick_op": "Vergelijken",
+      "pick_value": "Kies een waarde",
+      "search": "Zoeken",
+      "no_results": "Niets gevonden",
+      "remove": "Deze voorwaarde weghalen",
+      "remove_group": "Deze groep weghalen",
+      "one_project": "Kies één project onder Waar om statussen, labels en modules te gebruiken.",
+      "minutes_hint": "In uren, zoals 1,5.",
+      "date_kind": "Soort datum",
+      "fixed_date": "Een datum",
+      "days_ahead": "Dagen vanaf vandaag",
+      "days_ago": "Dagen geleden",
+      "more_values": "+{count}",
+      "select_all": "Alles selecteren",
+      "start_first": "Kies eerst wanneer de regel start"
+    },
+    "then_card": {
+      "title": "Dan",
+      "description": "Wat de regel doet, van boven naar beneden",
+      "add": "Stap toevoegen",
+      "limit": "Een regel heeft hoogstens tien stappen.",
+      "people": "Wie",
+      "pick_people": "Mensen kiezen",
+      "search_people": "Mensen zoeken",
+      "no_people": "Niemand met die naam",
+      "message": "Bericht",
+      "message_placeholder": "Typ '{' om een naam, een link en meer toe te voegen",
+      "by_email": "Ook per e-mail sturen",
+      "subject": "Onderwerp",
+      "client_note": "Dit gaat naar iedereen bij de klant die het portaal kan openen, en alleen voor gedeeld werk. Een klant krijgt hoogstens vijf berichten van regels per dag.",
+      "request_finished_note": "Klanten krijgen al een korte e-mail als hun verzoek klaar is. Deze krijgen ze ook.",
+      "change_add": "Iets toevoegen om te wijzigen",
+      "how": "Hoe",
+      "add_to": "Toevoegen aan wie er al staat",
+      "replace": "Vervangen wie er al staat",
+      "add_labels": "Deze labels toevoegen",
+      "replace_labels": "Alle labels vervangen",
+      "project": "Project",
+      "same_project": "Hetzelfde project",
+      "client_project": "Het project van de klant",
+      "work_item_name": "Naam",
+      "work_item_text": "Beschrijving",
+      "no_due_date": "Geen vervaldatum",
+      "days": "Aantal dagen",
+      "count_from": "Geteld vanaf",
+      "no_labels": "Geen labels",
+      "nobody": "Niemand",
+      "comment_for": "Wie het leest",
+      "comment_team": "Alleen het team",
+      "comment_client": "Ook de klant",
+      "ask_update_note": "De projectleider krijgt een bericht en een e-mail met de vraag hoe het project gaat.",
+      "doesnt_fit": "Deze stap past niet bij hoe de regel start. Haal hem weg of kies een andere start."
+    },
+    "word": {
+      "insert": "Invoegen",
+      "list_label": "Dingen die zichzelf invullen",
+      "not_for_client": "Blijft leeg, omdat klanten het niet zien: {words}",
+      "unknown": "Blijft zoals je het typte, omdat we het niet kennen: {words}",
+      "name": "Naam",
+      "key": "Code, zoals WEB-4",
+      "link": "Link",
+      "client": "Klant",
+      "project": "Project",
+      "state": "Status",
+      "priority": "Prioriteit",
+      "due_date": "Vervaldatum",
+      "people": "Aan wie het is toegewezen",
+      "made_by": "Wie het heeft gemaakt",
+      "lead": "Projectleider",
+      "today": "De datum van vandaag",
+      "today_later": "5 werkdagen na vandaag",
+      "person": "Wie de tijd heeft geregistreerd",
+      "minutes": "Minuten",
+      "date": "Dag",
+      "version": "Versie",
+      "health": "Stand van zaken",
+      "comment": "De reactie",
+      "author": "Wie de reactie heeft geschreven",
+      "contact": "Naam van de persoon aan wie je schrijft",
+      "list": "De hele lijst",
+      "count": "Hoeveel het er zijn",
+      "new_item": "Het werkitem uit een eerdere stap",
+      "new_item_link": "Link naar dat werkitem"
+    },
+    "preview": {
+      "title": "Voorbeeld",
+      "with": "Met {name}",
+      "to": "Aan {names}",
+      "more_people": "{count, plural, one {en nog # persoon} other {en nog # personen}}",
+      "loading": "Voorbeeld wordt gemaakt",
+      "none": "Er is nog niets om het mee te laten zien.",
+      "failed": "We konden geen voorbeeld maken. Controleer de delen hierboven.",
+      "other": "Laten zien met"
+    },
+    "test": {
+      "action": "Testen",
+      "title": "Deze regel testen",
+      "description": "Er wordt niets gewijzigd of verstuurd.",
+      "save_first": "Sla eerst op, zodat je test wat je ziet.",
+      "record": "Proberen met",
+      "search": "Zoeken",
+      "no_records": "Er is nog niets om mee te testen",
+      "no_records_description": "Maak eerst iets en kom dan terug.",
+      "no_results": "Niets gevonden",
+      "load_failed": "We konden niets laden om mee te testen",
+      "run": "Testen",
+      "failed": "De test is niet gelukt",
+      "matches": "De regel zou werken",
+      "no_match": "De regel zou niet werken",
+      "no_match_steps": "Dit zou hij anders doen.",
+      "conditions": "Voorwaarden",
+      "list_conditions": "In de lijst",
+      "is_true": "Waar",
+      "is_false": "Niet waar",
+      "cannot_tell": "Dat blijkt pas bij een echte wijziging",
+      "steps": "Stappen",
+      "would": "Zou gebeuren",
+      "skipped": "Zou worden overgeslagen",
+      "error": "Zou niet lukken",
+      "send_to_me": "Het bericht naar mij sturen",
+      "sent": "Verstuurd. Kijk in je e-mail.",
+      "not_sent": "Het bericht is niet verstuurd",
+      "close": "Sluiten"
+    },
+    "change_line": "{field}: van {old} naar {new}",
+    "change_new": "{field}: {new}",
+    "change_gone": "{field}: {old} wordt weggehaald",
+    "runs": {
+      "filter": "Tonen",
+      "all": "Alles",
+      "state": {
+        "waiting": "Bezig",
+        "done": "Klaar",
+        "skipped": "Overgeslagen",
+        "failed": "Mislukt"
+      },
+      "empty": "Nog niets",
+      "empty_description": "Zet de regel aan, dan zie je hier wat hij doet.",
+      "empty_on": "De regel staat aan. Hier zie je wat hij doet.",
+      "empty_filter": "Hier is niets",
+      "empty_filter_description": "Kies een ander filter om de rest te zien.",
+      "kept": "We bewaren dit 90 dagen.",
+      "by": "Gestart door {name}",
+      "by_clock": "Gestart door de klok",
+      "by_mark": "Gestart toen de grens die je instelde werd bereikt",
+      "whole_list": "De hele lijst",
+      "retry": "Opnieuw proberen",
+      "retried": "Er wordt opnieuw geprobeerd",
+      "not_retried": "Opnieuw proberen is niet gelukt",
+      "counts": {
+        "waiting": "{count, plural, one {# bezig} other {# bezig}}",
+        "done": "{count, plural, one {# klaar} other {# klaar}}",
+        "skipped": "{count, plural, one {# overgeslagen} other {# overgeslagen}}",
+        "failed": "{count, plural, one {# mislukt} other {# mislukt}}"
+      },
+      "open_record": "{name} openen"
+    },
+    "step_done": {
+      "tell": "Bericht gestuurd aan {names}",
+      "email_client": "E-mail gestuurd aan {names}",
+      "change": "Het werkitem gewijzigd",
+      "make_work_item": "{name} gemaakt",
+      "comment": "Een reactie toegevoegd",
+      "ask_update": "{names} om een update gevraagd"
+    },
+    "reason": {
+      "condition": "Overgeslagen. {field} is {value}.",
+      "condition_plain": "Overgeslagen. Dit was niet waar: {field}",
+      "none_true": "Overgeslagen, omdat geen van de voorwaarden waar is",
+      "three_in_a_row": "Overgeslagen, omdat er al drie regels na elkaar werkten",
+      "itself": "Overgeslagen, omdat deze regel de wijziging zelf heeft gemaakt",
+      "same_record_again": "Overgeslagen, omdat hij hiervoor vijf keer in tien minuten werkte",
+      "turned_off": "Overgeslagen, omdat de regel toen al uit stond",
+      "record_gone": "Overgeslagen, omdat het toen al was verwijderd",
+      "nothing_matched": "Overgeslagen, omdat er niets paste",
+      "too_late": "Overgeslagen, omdat het meer dan zes uur te laat was",
+      "interrupted": "Hij is halverwege gestopt. Controleer wat er is gedaan en probeer het dan opnieuw.",
+      "step": "Een van de stappen is mislukt",
+      "only_first": "De eerste {limit} van {total} zijn gedaan. Voeg een filter toe om het te beperken.",
+      "other": "Er gebeurde iets onverwachts"
+    },
+    "step": {
+      "no_people": "Er was niemand om een bericht te sturen",
+      "cannot_open": "Overgeslagen, omdat ze dit niet kunnen openen: {names}",
+      "not_on_project": "Overgeslagen, omdat ze niet in het project zitten: {names}",
+      "already_so": "Het was al zo",
+      "not_shared": "Niet verstuurd, omdat de klant dit werkitem niet kan zien",
+      "no_client": "Er is hier geen klant",
+      "two_clients": "Dit project heeft meer dan één klant, dus we hebben er geen gekozen",
+      "no_contacts": "Bij {client} is nog niemand uitgenodigd",
+      "client_limit": "Niet verstuurd, omdat de klant die dag al vijf berichten van regels kreeg",
+      "heard_today": "Niet verstuurd, omdat de klant minder dan een dag geleden een herinnering kreeg",
+      "no_project": "Er is geen project om het in te zetten",
+      "waiting_request": "De status bleef zoals hij is, omdat nog niemand dit verzoek heeft aangenomen",
+      "no_state": "Het project heeft geen status van die soort",
+      "no_due_date": "Er is geen vervaldatum om vanaf te tellen",
+      "dates_crossed": "De datums bleven zoals ze zijn, omdat het anders zou beginnen op {start} en vervallen op {due}",
+      "no_lead": "{project} heeft nog geen projectleider",
+      "not_allowed": "De eigenaar van deze regel mag dat niet",
+      "email_failed": "De e-mail kon niet worden verstuurd. Controleer je e-mailinstellingen en probeer het dan opnieuw.",
+      "step_before_failed": "Overgeslagen, omdat een eerdere stap niet lukte",
+      "interrupted": "Hij is hier gestopt. Controleer of het is gedaan.",
+      "unexpected": "Er ging iets mis aan onze kant. Probeer het opnieuw.",
+      "nothing_matched": "Er past nu niets, dus er is niets om te laten zien."
+    },
+    "missing": {
+      "trigger": "Kies wanneer de regel start.",
+      "days": "Vul in hoeveel dagen.",
+      "clock": "Kies een tijd.",
+      "list_filter": "Voeg een filter toe, zodat hij niet alles doorloopt.",
+      "where": "Kies een project, of elk project.",
+      "project": "Kies een project.",
+      "value": "Maak deze voorwaarde af.",
+      "field": "Dit past niet meer. Kies iets anders.",
+      "person": "Kies wie.",
+      "state": "Deze status is er niet meer. Kies een andere.",
+      "label": "Dit label is er niet meer. Kies een ander.",
+      "module": "Deze module is er niet meer. Kies een andere.",
+      "client": "Deze klant is er niet meer. Kies een andere.",
+      "text": "Schrijf de tekst.",
+      "subject": "Schrijf een onderwerp.",
+      "nothing_to_change": "Kies wat je wilt wijzigen.",
+      "action": "Kies wat de regel doet.",
+      "other": "Hier ontbreekt iets."
+    },
+    "warning": {
+      "not_on_projects": "{name} zit niet in al deze projecten en krijgt geen bericht over het werk daar.",
+      "list_filter_soon_full": "Er passen er nu {total, number}, en elke keer worden de eerste 500 gedaan. Voeg een filter toe om het te beperken."
+    },
+    "history": {
+      "made": "{name} heeft deze regel gemaakt",
+      "changed": "{name} heeft dit gewijzigd: {parts}",
+      "turned_on": "{name} heeft hem aangezet",
+      "turned_off": "{name} heeft hem uitgezet",
+      "took_over": "{name} is de eigenaar geworden",
+      "paused": "De regel heeft zichzelf gepauzeerd",
+      "someone": "Iemand",
+      "part": {
+        "name": "de naam",
+        "where": "waar hij werkt",
+        "when": "wanneer hij start",
+        "if": "de voorwaarden",
+        "then": "de stappen"
+      }
+    },
+    "note": "door de regel {name}",
+    "message": "{text}",
+    "ask_update": "Hoe gaat het met {project}? Schrijf een korte update, zodat iedereen het weet.",
+    "notices": {
+      "failing_soon": "Je regel {rule} is drie keer achter elkaar mislukt. Kijk ernaar voordat hij pauzeert.",
+      "failing": "Je regel {rule} is tien keer achter elkaar mislukt en is dus gepauzeerd.",
+      "missing": "Je regel {rule} is gepauzeerd, omdat iets wat hij nodig heeft weg is.",
+      "too_many": "Je regel {rule} werd meer dan 200 keer in tien minuten uitgevoerd en is dus gepauzeerd.",
+      "owner_left": "De regel {rule} is gepauzeerd, omdat de eigenaar is vertrokken. Open hem om hem over te nemen.",
+      "owner_lost_access": "De regel {rule} is gepauzeerd, omdat de eigenaar niet meer alles mag wat hij doet. Open hem om hem over te nemen."
+    },
+    "recipe": {
+      "description": "Kies er een, vul de lege plekken in en hij werkt.",
+      "use": "Gebruiken",
+      "use_name": "{name} gebruiken",
+      "used": "In gebruik",
+      "empty": "Hier zijn geen kant-en-klare regels voor",
+      "empty_description": "Je kunt er wel zelf een maken.",
+      "where": "Waar moet hij werken?",
+      "days": "Hoeveel dagen?",
+      "people": "Wie moet het weten?",
+      "person": "Wie moet het krijgen?",
+      "project": "In welk project?",
+      "clock": "Wanneer moet hij werken?",
+      "hours": "Vanaf hoeveel uur?",
+      "subject": "Wat is het onderwerp van de e-mail?",
+      "text": "Wat moet er in de e-mail staan?",
+      "text_hint": "De woorden tussen accolades vullen zichzelf in.",
+      "days_required": "Typ een getal van 1 tot en met 365.",
+      "hours_required": "Typ een getal van 1 tot en met 24.",
+      "people_required": "Kies minstens één persoon.",
+      "project_required": "Kies een project.",
+      "text_required": "Schrijf eerst iets.",
+      "ready": "Is dit wat je wilt?",
+      "ready_description": "Je kunt het later wijzigen.",
+      "turn_on": "Aanzetten",
+      "done": "Je regel staat aan",
+      "done_description": "Hij werkt vanaf nu.",
+      "open": "Regel openen",
+      "again": "Terug naar de regels",
+      "save_off": "Opslaan en verder bewerken",
+      "save_off_description": "Hij blijft uit tot je hem aanzet.",
+      "saved": "Je regel is opgeslagen",
+      "saved_description": "Hij staat uit, zodat je hem eerst kunt aanpassen."
+    },
+    "recipes": {
+      "review_waits": {
+        "title": "Klanten aan beoordelingen herinneren",
+        "description": "Als een beoordeling een paar dagen wacht, de klant herinneren.",
+        "subject": "'{name}' wacht op jou",
+        "text": "Beste '{contact}',\n\nHeb je al naar '{name}' kunnen kijken? Je kunt het hier goedkeuren of om wijzigingen vragen: '{link}'"
+      },
+      "request_new": {
+        "title": "Nieuwe verzoeken verdelen",
+        "description": "Als er een verzoek binnenkomt, het aan iemand toewijzen en diegene een bericht sturen.",
+        "text": "'{client}' heeft een verzoek gestuurd: '{name}'"
+      },
+      "request_finished": {
+        "title": "Klanten laten weten dat hun verzoek klaar is",
+        "description": "Als het verzoek van een klant klaar is, jouw eigen bericht sturen.",
+        "subject": "'{name}' is klaar",
+        "text": "Beste '{contact}',\n\n'{name}' is klaar. Bekijk het hier: '{link}'"
+      },
+      "work_late": {
+        "title": "De projectleider over laat werk informeren",
+        "description": "Als werk een paar dagen te laat is, de projectleider een bericht sturen.",
+        "text": "'{name}' moest op '{due_date}' klaar zijn en is dat nog niet."
+      },
+      "work_urgent": {
+        "title": "Mensen over urgent werk informeren",
+        "description": "Als iemand een urgent werkitem maakt, de mensen die je kiest een bericht sturen.",
+        "text": "'{name}' in '{project}' is urgent."
+      },
+      "ask_updates": {
+        "title": "Om wekelijkse updates vragen",
+        "description": "Elke week de projectleiders van klantprojecten om een update vragen."
+      },
+      "review_changes": {
+        "title": "Reageren op wijzigingen die een klant vraagt",
+        "description": "Als een klant om wijzigingen vraagt, de toegewezen mensen een bericht sturen en het urgent maken.",
+        "text": "'{client}' heeft om wijzigingen aan '{name}' gevraagd."
+      },
+      "review_approved": {
+        "title": "Goed nieuws van klanten delen",
+        "description": "Als een klant werk goedkeurt, het team een bericht sturen.",
+        "text": "'{client}' heeft '{name}' goedgekeurd."
+      },
+      "health_drops": {
+        "title": "Beheerders over projecten met risico informeren",
+        "description": "Als een project risico loopt of niet op schema ligt, de beheerders van de werkruimte een bericht sturen.",
+        "text": "'{name}' heeft aandacht nodig. Stand van zaken: '{health}'"
+      },
+      "client_new": {
+        "title": "Nieuwe klanten verwelkomen",
+        "description": "Als je een klant toevoegt, een werkitem maken om die te verwelkomen.",
+        "name": "'{client}' verwelkomen"
+      },
+      "contact_joined": {
+        "title": "Weten wanneer een klant inlogt",
+        "description": "Als iemand bij een klant voor het eerst inlogt, de mensen die je kiest een bericht sturen.",
+        "text": "'{name}' van '{client}' heeft voor het eerst ingelogd."
+      },
+      "late_list": {
+        "title": "Een lijst met laat werk sturen",
+        "description": "Elke week één bericht met al het late werk sturen.",
+        "text": "Laat werk: '{count}'\n'{list}'"
+      },
+      "monthly_report": {
+        "title": "Maandrapporten plannen",
+        "description": "Elke maand voor elke klant een werkitem voor het rapport maken.",
+        "name": "Maandrapport voor '{client}'"
+      },
+      "due_date": {
+        "title": "Nieuw werk een vervaldatum geven",
+        "description": "Als werk zonder vervaldatum wordt gemaakt, er een over een paar werkdagen zetten."
+      },
+      "long_entry": {
+        "title": "Lange dagen controleren",
+        "description": "Als iemand veel uren tegelijk registreert, vragen om dat te controleren.",
+        "text": "Je hebt in één keer '{minutes}' minuten geregistreerd voor '{name}'. Klopt dat?"
+      }
+    },
+    "field_of": {
+      "time_entry": {
+        "person": "Wie het heeft geregistreerd"
+      },
+      "client_contact": {
+        "name": "Naam van de persoon"
+      }
+    }
+  }
+}

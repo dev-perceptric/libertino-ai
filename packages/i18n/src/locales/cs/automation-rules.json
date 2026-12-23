@@ -1,0 +1,782 @@
+{
+  "automation_rules": {
+    "title": "Automatizace",
+    "project_title": "Pravidla",
+    "description": "Pravidla, která za vás dělají drobné kroky, například dají klientovi vědět, že je jeho požadavek hotový.",
+    "project_description": "Pravidla, která fungují v tomto projektu. Některá fungují v celém pracovním prostoru.",
+    "read_only": "O změnu pravidla požádejte správce pracovního prostoru nebo vedoucího projektu.",
+    "new": "Nové pravidlo",
+    "tabs": {
+      "rules": "Vaše pravidla",
+      "recipes": "Hotová pravidla"
+    },
+    "empty": {
+      "title": "Zatím žádná pravidla",
+      "description": "Začněte hotovým pravidlem, nebo si vytvořte vlastní.",
+      "read_only": "Až správce přidá pravidlo, přečtete si tady, co dělá.",
+      "browse": "Zobrazit hotová pravidla"
+    },
+    "state": {
+      "on": "Zapnuto",
+      "off": "Vypnuto",
+      "paused": "Pozastaveno",
+      "switch": "Zapnout nebo vypnout {name}"
+    },
+    "row": {
+      "everywhere": "Každý projekt",
+      "hidden": "{count, plural, one {# projekt, který nemůžete otevřít} few {# projekty, které nemůžete otevřít} many {# projektu, který nemůžete otevřít} other {# projektů, které nemůžete otevřít}}",
+      "owner": "Vlastník: {name}",
+      "no_owner": "Nikomu nepatří",
+      "never": "Ještě neproběhlo",
+      "last_run": {
+        "waiting": "Začalo {date}",
+        "done": "Naposledy proběhlo {date}",
+        "skipped": "Přeskočeno {date}",
+        "failed": "Selhalo {date}"
+      },
+      "actions": "Co můžete dělat s {name}",
+      "no_project": "Zatím žádný projekt"
+    },
+    "action": {
+      "open": "Otevřít",
+      "copy": "Kopírovat",
+      "rename": "Přejmenovat",
+      "delete": "Smazat",
+      "cancel": "Zrušit",
+      "save": "Uložit",
+      "fix": "Opravit",
+      "turn_on": "Zapnout",
+      "turn_on_again": "Znovu zapnout",
+      "take_over": "Převzít a zapnout",
+      "remove": "Odebrat",
+      "move_up": "Posunout nahoru",
+      "move_down": "Posunout dolů",
+      "more": "Zobrazit více"
+    },
+    "copy_name": "Kopie: {name}",
+    "toast": {
+      "on": "Toto pravidlo je zapnuté",
+      "on_description": "Platí od této chvíle.",
+      "left_alone": "{count, plural, one {Platí od této chvíle, takže se nedotkne # starší položky.} few {Platí od této chvíle, takže se nedotkne # starších položek.} many {Platí od této chvíle, takže se nedotkne # starší položky.} other {Platí od této chvíle, takže se nedotkne # starších položek.}}",
+      "off": "Toto pravidlo je vypnuté",
+      "copied": "Zkopírováno. Kopie je vypnutá, abyste ji mohli nejdřív upravit.",
+      "saved": "Pravidlo uloženo",
+      "deleted": "Pravidlo smazáno",
+      "not_changed": "Pravidlo se nezměnilo",
+      "not_saved": "Pravidlo se neuložilo",
+      "not_copied": "Pravidlo se nezkopírovalo",
+      "not_deleted": "Pravidlo se nesmazalo",
+      "missing": "Ještě něco chybí",
+      "missing_description": "Doplňte to a potom pravidlo zapněte."
+    },
+    "rename": {
+      "title": "Přejmenovat toto pravidlo",
+      "name": "Název"
+    },
+    "delete": {
+      "title": "Smazat {name}?",
+      "description": "Zastaví se ihned. Co udělalo, zůstane tak, jak je.",
+      "keep": "Ponechat"
+    },
+    "pause_all": {
+      "action": "Pozastavit všechna pravidla",
+      "title": "Pozastavit všechna pravidla?",
+      "description": "Nic neproběhne, dokud je znovu nespustíte. Co se mezitím objeví, se přeskočí.",
+      "keep": "Nechat je zapnutá",
+      "paused": "Všechna pravidla jsou pozastavená",
+      "paused_by": "Kdo: {name}. Kdy: {date}.",
+      "resume": "Znovu spustit",
+      "resumed": "Pravidla opět fungují",
+      "failed": "To se nepovedlo"
+    },
+    "paused": {
+      "owner_left": "{name} už tu není, proto se toto pravidlo pozastavilo. Chcete-li ho znovu spustit, převezměte ho.",
+      "owner_gone": "Vlastník už tu není, proto se toto pravidlo pozastavilo. Chcete-li ho znovu spustit, převezměte ho.",
+      "owner_lost_access": "{name} už nemůže dělat vše, co dělá toto pravidlo, proto se pozastavilo. Chcete-li ho znovu spustit, převezměte ho.",
+      "missing": "Něco, co toto pravidlo potřebuje, zmizelo nebo je prázdné, proto se pozastavilo. Opravte to a potom ho znovu zapněte.",
+      "failing": "Desetkrát za sebou selhalo, proto se pozastavilo. Podívejte se, co se stalo, a potom ho znovu zapněte.",
+      "too_many": "Proběhlo 200krát během deseti minut, proto jsme ho zastavili. Zkontrolujte, kdy se spouští, a potom ho znovu zapněte."
+    },
+    "take_over": {
+      "title": "Převzít {name}?",
+      "description": "Stanete se vlastníkem. Pravidla jednají s přístupem svého vlastníka, takže toto pak bude moci totéž co vy."
+    },
+    "sentence": {
+      "title": "Jak se to čte",
+      "when": "Když",
+      "for": "Pro",
+      "if": "Pokud",
+      "then": "Pak",
+      "no_when": "Vyberte, kdy se spustí",
+      "no_then": "Vyberte, co udělá",
+      "blank": "…",
+      "unknown": "něco, co nemůžete otevřít",
+      "more": "{count, plural, one {a # další} few {a # další} many {a # dalšího} other {a # dalších}}"
+    },
+    "groups": {
+      "work_item": "Pracovní položky",
+      "request": "Požadavky",
+      "review": "Kontroly",
+      "project": "Projekty",
+      "client": "Klienti",
+      "client_contact": "Lidé u klienta",
+      "time_entry": "Čas",
+      "clock": "Hodiny"
+    },
+    "when": {
+      "work_item": {
+        "created": "Vznikne pracovní položka",
+        "changed": "Pracovní položka se změní",
+        "commented": "Někdo okomentuje pracovní položku",
+        "late": "Práce je po termínu"
+      },
+      "request": {
+        "created": "Klient pošle požadavek",
+        "accepted": "Požadavek je přijat",
+        "declined": "Požadavek je odmítnut",
+        "finished": "Požadavek klienta je hotový",
+        "waits": "Požadavek čeká na odpověď"
+      },
+      "review": {
+        "sent": "Práce je odeslána klientovi ke kontrole",
+        "approved": "Klient schválí práci",
+        "changes": "Klient požádá o změny",
+        "waits": "Kontrola čeká na klienta"
+      },
+      "project": {
+        "created": "Vznikne projekt",
+        "health_changed": "Změní se stav projektu"
+      },
+      "client": {
+        "created": "Přidáte klienta",
+        "contact_joined": "Někdo u klienta se poprvé přihlásí"
+      },
+      "time_entry": {
+        "logged": "Někdo zaznamená čas"
+      },
+      "clock": "V nastavený čas"
+    },
+    "when_days": {
+      "work_item": {
+        "late": "{days, plural, one {Práce je # den po termínu} few {Práce je # dny po termínu} many {Práce je # dne po termínu} other {Práce je # dní po termínu}}"
+      },
+      "request": {
+        "waits": "{days, plural, one {Požadavek čeká na odpověď # den} few {Požadavek čeká na odpověď # dny} many {Požadavek čeká na odpověď # dne} other {Požadavek čeká na odpověď # dní}}"
+      },
+      "review": {
+        "waits": "{days, plural, one {Kontrola čeká na klienta # den} few {Kontrola čeká na klienta # dny} many {Kontrola čeká na klienta # dne} other {Kontrola čeká na klienta # dní}}"
+      }
+    },
+    "when_field": "{when}: {field}",
+    "clock": {
+      "day": "Každý den v {time}",
+      "week": {
+        "0": "Každé pondělí v {time}",
+        "1": "Každé úterý v {time}",
+        "2": "Každou středu v {time}",
+        "3": "Každý čtvrtek v {time}",
+        "4": "Každý pátek v {time}",
+        "5": "Každou sobotu v {time}",
+        "6": "Každou neděli v {time}"
+      },
+      "month": "{day}. den každého měsíce v {time}",
+      "month_end": "Poslední den každého měsíce v {time}"
+    },
+    "each": {
+      "work_item": "Každá pracovní položka",
+      "request": "Každý požadavek, který čeká na odpověď",
+      "review": "Každá kontrola, která čeká na klienta",
+      "project": "Každý projekt",
+      "client": "Každý klient"
+    },
+    "each_list": "{each}, v jedné zprávě",
+    "each_which": "{each} ({which})",
+    "field": {
+      "name": "Název",
+      "project": "Projekt",
+      "client": "Klient",
+      "person": "Přiřazeno",
+      "made_by": "Vytvořil(a)",
+      "state": "Stav",
+      "state_group": "Druh stavu",
+      "priority": "Priorita",
+      "label": "Štítek",
+      "module": "Modul",
+      "start_date": "Datum začátku",
+      "due_date": "Termín",
+      "completed_at": "Dokončeno dne",
+      "created_at": "Vytvořeno dne",
+      "is_late": "Po termínu",
+      "is_shared": "Sdíleno s klientem",
+      "by_client": "Komentář od klienta",
+      "request_type": "Druh požadavku",
+      "version": "Verze",
+      "lead": "Vedoucí",
+      "health": "Stav projektu",
+      "last_update": "Poslední aktualizace",
+      "minutes": "Zaznamenaný čas",
+      "date": "Den",
+      "is_billable": "Účtované",
+      "text": "Text"
+    },
+    "op": {
+      "is": "je",
+      "is_not": "není",
+      "contains": "obsahuje",
+      "more": "je více než",
+      "less": "je méně než",
+      "after": "je po",
+      "before": "je před",
+      "empty": "je prázdné",
+      "not_empty": "není prázdné",
+      "changed_from": "změna z",
+      "changed_to": "změna na"
+    },
+    "condition": {
+      "is": "{field} je {value}",
+      "is_not": "{field} není {value}",
+      "contains": "{field} obsahuje {value}",
+      "more": "{field} je více než {value}",
+      "less": "{field} je méně než {value}",
+      "after": "{field} je po {value}",
+      "before": "{field} je před {value}",
+      "empty": "{field}: prázdné",
+      "not_empty": "{field}: není prázdné",
+      "changed_from": "{field}: změna z {value}",
+      "changed_to": "{field}: změna na {value}",
+      "yes_no": "{field}: {value}"
+    },
+    "yes": "Ano",
+    "no": "Ne",
+    "choice": {
+      "urgent": "Naléhavá",
+      "high": "Vysoká",
+      "medium": "Střední",
+      "low": "Nízká",
+      "none": "Žádná",
+      "backlog": "Backlog",
+      "unstarted": "K udělání",
+      "started": "Zahájeno",
+      "completed": "Hotovo",
+      "cancelled": "Zrušeno",
+      "on_track": "Podle plánu",
+      "at_risk": "V ohrožení",
+      "off_track": "Mimo plán"
+    },
+    "role": {
+      "assigned": "Komu je to přiřazeno",
+      "made_by": "Kdo to vytvořil",
+      "lead": "Vedoucí projektu",
+      "project_admins": "Správci projektu",
+      "workspace_admins": "Správci pracovního prostoru",
+      "sent_by": "Kdo odeslal ke kontrole",
+      "author": "Kdo napsal poslední aktualizaci",
+      "person": "Kdo zaznamenal čas"
+    },
+    "day": {
+      "ago": "{days, plural, one {před # dnem} few {před # dny} many {před # dne} other {před # dny}}",
+      "today": "dnes",
+      "ahead": "{days, plural, one {za # den} few {za # dny} many {za # dne} other {za # dní}}",
+      "today_calendar": "{days, plural, one {# den po dnešku} few {# dny po dnešku} many {# dne po dnešku} other {# dní po dnešku}}",
+      "today_working": "{days, plural, one {# pracovní den po dnešku} few {# pracovní dny po dnešku} many {# pracovního dne po dnešku} other {# pracovních dní po dnešku}}",
+      "due_date_calendar": "{days, plural, one {# den po termínu} few {# dny po termínu} many {# dne po termínu} other {# dní po termínu}}",
+      "due_date_working": "{days, plural, one {# pracovní den po termínu} few {# pracovní dny po termínu} many {# pracovního dne po termínu} other {# pracovních dní po termínu}}",
+      "today_calendar_before": "{days, plural, one {# den před dneškem} few {# dny před dneškem} many {# dne před dneškem} other {# dní před dneškem}}",
+      "today_working_before": "{days, plural, one {# pracovní den před dneškem} few {# pracovní dny před dneškem} many {# pracovního dne před dneškem} other {# pracovních dní před dneškem}}",
+      "due_date_calendar_before": "{days, plural, one {# den před termínem} few {# dny před termínem} many {# dne před termínem} other {# dní před termínem}}",
+      "due_date_working_before": "{days, plural, one {# pracovní den před termínem} few {# pracovní dny před termínem} many {# pracovního dne před termínem} other {# pracovních dní před termínem}}"
+    },
+    "day_unit": {
+      "today_calendar": "dní po dnešku",
+      "today_working": "pracovních dní po dnešku",
+      "due_date_calendar": "dní po termínu",
+      "due_date_working": "pracovních dní po termínu",
+      "due_date_calendar_before": "dní před termínem",
+      "due_date_working_before": "pracovních dní před termínem"
+    },
+    "do": {
+      "tell": "Dát někomu vědět",
+      "email_client": "Poslat klientovi e-mail",
+      "change": "Změnit pracovní položku",
+      "make_work_item": "Vytvořit pracovní položku",
+      "comment": "Přidat komentář",
+      "ask_update": "Požádat vedoucího projektu o aktualizaci"
+    },
+    "then": {
+      "tell": "Dát vědět: {people}",
+      "tell_by_email": "Dát vědět, i e-mailem: {people}",
+      "email_client": "E-mail klientovi: {subject}",
+      "change": "Změnit pracovní položku. {changes}",
+      "value": "{field}: {value}",
+      "add_value": "{field}: přidat {value}",
+      "make_work_item": "Vytvořit pracovní položku: {name}",
+      "comment_team": "Přidat komentář pro tým",
+      "comment_client": "Přidat komentář pro klienta"
+    },
+    "builder": {
+      "new_title": "Nové pravidlo",
+      "gone": "Toto pravidlo už tu není",
+      "gone_description": "Někdo ho smazal, nebo ho nemůžete otevřít.",
+      "back": "Zpět na všechna pravidla",
+      "tabs": {
+        "rule": "Pravidlo",
+        "runs": "Co se stalo",
+        "history": "Historie"
+      },
+      "name": "Název",
+      "name_placeholder": "Například: Připomínat klientům kontroly",
+      "name_required": "Pojmenujte pravidlo.",
+      "not_saved": "Máte změny, které ještě nejsou uložené.",
+      "new_hint": "Uložte ho, vyzkoušejte a potom zapněte.",
+      "undo": "Vrátit změny",
+      "undo_title": "Vrátit vaše změny?",
+      "undo_description": "Pravidlo se vrátí k poslední uložené podobě.",
+      "leave": "Opustit tuto stránku? Vaše změny ještě nejsou uložené.",
+      "save_and_turn_on": "Uložit a zapnout",
+      "missing_title": "Ještě něco chybí",
+      "missing_description": "Chcete-li pravidlo zapnout, vyplňte označené části.",
+      "conflict_title": "Toto pravidlo mezitím změnil jiný člověk: {name}",
+      "conflict_someone": "Toto pravidlo mezitím někdo změnil",
+      "conflict_description": "Načtěte novou verzi, nebo si nejdřív zkopírujte svou do nového pravidla.",
+      "conflict_load": "Načíst novou verzi",
+      "conflict_copy": "Zkopírovat mou do nového pravidla",
+      "removed_parts": "Některé části už se nehodí, proto jsme je odebrali",
+      "owner": "Jedná s přístupem uživatele {name}",
+      "replace_owner_title": "Uložit vaše změny?",
+      "removed_ok": "Rozumím"
+    },
+    "where": {
+      "title": "Kde",
+      "everywhere": "V každém projektu",
+      "everywhere_description": "Každý projekt, ve kterém pracujete, i nové.",
+      "some": "Jen v některých projektech",
+      "projects": "Projekty",
+      "pick_projects": "Vyberte projekty",
+      "project": "Projekt",
+      "pick_project": "Vyberte projekt",
+      "search": "Hledat projekty",
+      "no_projects": "Žádný projekt s tímto názvem",
+      "label": "Kde funguje"
+    },
+    "when_card": {
+      "title": "Když",
+      "description": "Co pravidlo spustí",
+      "label": "Spustí se, když",
+      "placeholder": "Vyberte, kdy se spustí",
+      "days": "Po kolika dnech",
+      "field": "Která změna",
+      "any_field": "Jakákoli změna",
+      "include_bulk": "Spouštět i při importu a při změně mnoha položek najednou",
+      "every": "Jak často",
+      "every_day": "Každý den",
+      "every_week": "Každý týden",
+      "every_month": "Každý měsíc",
+      "weekday": "Den v týdnu",
+      "month_day": "Den v měsíci",
+      "last_day": "Poslední den",
+      "month_day_hint": "V kratších měsících je to poslední den.",
+      "time": "Čas",
+      "time_hint": "V časovém pásmu vašeho pracovního prostoru.",
+      "for_label": "Co prochází",
+      "once": "Nic, proběhne jen jednou",
+      "as_each": "Jedno po druhém",
+      "as_list": "Jedna zpráva s celým seznamem",
+      "as_label": "Jak",
+      "list_title": "Které",
+      "list_hint": "Přidejte aspoň jeden filtr.",
+      "matches": "{total, plural, =0 {Teď nic neodpovídá} one {Teď odpovídá #} few {Teď odpovídají #} many {Teď odpovídá #} other {Teď odpovídá #}}",
+      "matches_limit": "Pokaždé se zpracuje prvních {limit}. Výběr zúžíte přidáním filtru.",
+      "counting": "Počítáme",
+      "count_failed": "Nepodařilo se je spočítat. Pravidlo přesto funguje."
+    },
+    "if_card": {
+      "title": "Pokud",
+      "description": "Nechte prázdné, má-li proběhnout pokaždé",
+      "join": "Jak se podmínky skládají",
+      "all": "Platí všechny",
+      "any": "Platí aspoň jedna",
+      "add": "Přidat podmínku",
+      "add_filter": "Přidat filtr",
+      "add_group": "Přidat skupinu",
+      "group": "Skupina",
+      "field": "Na co se podívat",
+      "op": "Jak porovnat",
+      "value": "Hodnota",
+      "pick_field": "Něco vyberte",
+      "pick_op": "Porovnat",
+      "pick_value": "Vyberte hodnotu",
+      "search": "Hledat",
+      "no_results": "Nic nenalezeno",
+      "remove": "Odebrat tuto podmínku",
+      "remove_group": "Odebrat tuto skupinu",
+      "one_project": "Chcete-li použít stavy, štítky a moduly, vyberte v části „Kde“ jeden projekt.",
+      "minutes_hint": "V hodinách, například 1,5.",
+      "date_kind": "Druh data",
+      "fixed_date": "Datum",
+      "days_ahead": "Dní ode dneška",
+      "days_ago": "Dní zpět",
+      "more_values": "+{count}",
+      "select_all": "Vybrat vše",
+      "start_first": "Nejdřív vyberte, kdy se pravidlo spustí"
+    },
+    "then_card": {
+      "title": "Pak",
+      "description": "Co pravidlo dělá, shora dolů",
+      "add": "Přidat krok",
+      "limit": "Pravidlo má nejvýše deset kroků.",
+      "people": "Kdo",
+      "pick_people": "Vyberte lidi",
+      "search_people": "Hledat lidi",
+      "no_people": "Nikdo s tímto jménem",
+      "message": "Zpráva",
+      "message_placeholder": "Napište '{' a přidejte jméno, odkaz a další",
+      "by_email": "Poslat i e-mailem",
+      "subject": "Předmět",
+      "client_note": "Dostanou ji všichni u klienta, kdo mohou otevřít portál, a jen u sdílené práce. Klient dostane od pravidel nejvýše pět zpráv denně.",
+      "request_finished_note": "Klienti už dostávají krátký e-mail, když je jejich požadavek hotový. Dostanou i tento.",
+      "change_add": "Přidat, co se má změnit",
+      "how": "Jak",
+      "add_to": "Přidat ke stávajícím",
+      "replace": "Nahradit stávající",
+      "add_labels": "Přidat tyto štítky",
+      "replace_labels": "Nahradit všechny štítky",
+      "project": "Projekt",
+      "same_project": "Stejný projekt",
+      "client_project": "Projekt klienta",
+      "work_item_name": "Název",
+      "work_item_text": "Popis",
+      "no_due_date": "Bez termínu",
+      "days": "Počet dní",
+      "count_from": "Počítáno od",
+      "no_labels": "Bez štítků",
+      "nobody": "Nikdo",
+      "comment_for": "Kdo to čte",
+      "comment_team": "Jen tým",
+      "comment_client": "I klient",
+      "ask_update_note": "Vedoucí projektu dostane zprávu a e-mail s dotazem, jak projekt pokračuje.",
+      "doesnt_fit": "Tento krok se nehodí k tomu, jak se pravidlo spouští. Odeberte ho, nebo vyberte jiné spuštění."
+    },
+    "word": {
+      "insert": "Vložit",
+      "list_label": "Údaje, které se vyplní samy",
+      "not_for_client": "Zůstane prázdné, protože to klienti nevidí: {words}",
+      "unknown": "Zůstane tak, jak jste to napsali, protože to neznáme: {words}",
+      "name": "Název",
+      "key": "Kód, například WEB-4",
+      "link": "Odkaz",
+      "client": "Klient",
+      "project": "Projekt",
+      "state": "Stav",
+      "priority": "Priorita",
+      "due_date": "Termín",
+      "people": "Komu je to přiřazeno",
+      "made_by": "Kdo to vytvořil",
+      "lead": "Vedoucí projektu",
+      "today": "Dnešní datum",
+      "today_later": "5 pracovních dní po dnešku",
+      "person": "Kdo zaznamenal čas",
+      "minutes": "Minuty",
+      "date": "Den",
+      "version": "Verze",
+      "health": "Stav projektu",
+      "comment": "Komentář",
+      "author": "Kdo napsal komentář",
+      "contact": "Jméno člověka, kterému píšete",
+      "list": "Celý seznam",
+      "count": "Kolik jich je",
+      "new_item": "Pracovní položka z dřívějšího kroku",
+      "new_item_link": "Odkaz na tuto pracovní položku"
+    },
+    "preview": {
+      "title": "Náhled",
+      "with": "Na příkladu: {name}",
+      "to": "Komu: {names}",
+      "more_people": "{count, plural, one {a # další člověk} few {a # další lidé} many {a # dalšího člověka} other {a # dalších lidí}}",
+      "loading": "Připravujeme náhled",
+      "none": "Zatím není na čem to ukázat.",
+      "failed": "Náhled se nepodařilo vytvořit. Zkontrolujte části výše.",
+      "other": "Ukázat na příkladu"
+    },
+    "test": {
+      "action": "Vyzkoušet",
+      "title": "Vyzkoušet toto pravidlo",
+      "description": "Nic se nezmění ani neodešle.",
+      "save_first": "Nejdřív uložte, abyste zkoušeli to, co vidíte.",
+      "record": "Vyzkoušet na",
+      "search": "Hledat",
+      "no_records": "Zatím není na čem zkoušet",
+      "no_records_description": "Nejdřív něco vytvořte a potom se vraťte.",
+      "no_results": "Nic nenalezeno",
+      "load_failed": "Nepodařilo se načíst nic, na čem by šlo zkoušet",
+      "run": "Vyzkoušet",
+      "failed": "Zkouška se nepovedla",
+      "matches": "Pravidlo by proběhlo",
+      "no_match": "Pravidlo by neproběhlo",
+      "no_match_steps": "Toto by jinak udělalo.",
+      "conditions": "Podmínky",
+      "list_conditions": "V seznamu",
+      "is_true": "Platí",
+      "is_false": "Neplatí",
+      "cannot_tell": "Ukáže to až skutečná změna",
+      "steps": "Kroky",
+      "would": "Stalo by se",
+      "skipped": "Přeskočilo by se",
+      "error": "Nepovedlo by se",
+      "send_to_me": "Poslat zprávu mně",
+      "sent": "Odesláno. Podívejte se do e-mailu.",
+      "not_sent": "Zpráva se neodeslala",
+      "close": "Zavřít"
+    },
+    "change_line": "{field}: z {old} na {new}",
+    "change_new": "{field}: {new}",
+    "change_gone": "{field}: {old} se odebere",
+    "runs": {
+      "filter": "Zobrazit",
+      "all": "Vše",
+      "state": {
+        "waiting": "Probíhá",
+        "done": "Hotovo",
+        "skipped": "Přeskočeno",
+        "failed": "Selhalo"
+      },
+      "empty": "Zatím nic",
+      "empty_description": "Zapněte pravidlo a uvidíte tady, co dělá.",
+      "empty_on": "Pravidlo je zapnuté. Tady uvidíte, co dělá.",
+      "empty_filter": "Nic tu není",
+      "empty_filter_description": "Zbytek zobrazíte výběrem jiného filtru.",
+      "kept": "Uchováváme to 90 dní.",
+      "by": "Spustil(a): {name}",
+      "by_clock": "Spuštěno hodinami",
+      "by_mark": "Spuštěno při dosažení limitu, který jste nastavili",
+      "whole_list": "Celý seznam",
+      "retry": "Zkusit znovu",
+      "retried": "Zkouší se to znovu",
+      "not_retried": "Nepodařilo se to zkusit znovu",
+      "counts": {
+        "waiting": "{count, plural, one {# probíhá} few {# probíhají} many {# probíhá} other {# probíhá}}",
+        "done": "{count, plural, one {# hotovo} few {# hotovo} many {# hotovo} other {# hotovo}}",
+        "skipped": "{count, plural, one {# přeskočeno} few {# přeskočeno} many {# přeskočeno} other {# přeskočeno}}",
+        "failed": "{count, plural, one {# selhalo} few {# selhaly} many {# selhalo} other {# selhalo}}"
+      },
+      "open_record": "Otevřít {name}"
+    },
+    "step_done": {
+      "tell": "Zpráva odeslána: {names}",
+      "email_client": "E-mail odeslán: {names}",
+      "change": "Pracovní položka změněna",
+      "make_work_item": "Vytvořeno: {name}",
+      "comment": "Komentář přidán",
+      "ask_update": "Požádáno o aktualizaci: {names}"
+    },
+    "reason": {
+      "condition": "Přeskočeno. {field} je {value}.",
+      "condition_plain": "Přeskočeno. Toto neplatilo: {field}",
+      "none_true": "Přeskočeno, protože neplatí žádná z podmínek",
+      "three_in_a_row": "Přeskočeno, protože už po sobě proběhla tři pravidla",
+      "itself": "Přeskočeno, protože změnu udělalo samo toto pravidlo",
+      "same_record_again": "Přeskočeno, protože tu proběhlo pětkrát během deseti minut",
+      "turned_off": "Přeskočeno, protože pravidlo už bylo vypnuté",
+      "record_gone": "Přeskočeno, protože to už bylo smazané",
+      "nothing_matched": "Přeskočeno, protože nic neodpovídalo",
+      "too_late": "Přeskočeno, protože to bylo o více než šest hodin pozdě",
+      "interrupted": "Zastavilo se to v půlce. Zkontrolujte, co je hotové, a zkuste to znovu.",
+      "step": "Jeden z kroků selhal",
+      "only_first": "Zpracovalo se prvních {limit} z {total}. Výběr zúžíte přidáním filtru.",
+      "other": "Stalo se něco nečekaného"
+    },
+    "step": {
+      "no_people": "Nebylo komu dát vědět",
+      "cannot_open": "Vynecháno, protože to nemohou otevřít: {names}",
+      "not_on_project": "Vynecháno, protože nejsou v projektu: {names}",
+      "already_so": "Už to tak bylo",
+      "not_shared": "Neodesláno, protože klient tuto pracovní položku nevidí",
+      "no_client": "Není tu žádný klient",
+      "two_clients": "Tento projekt má více klientů, proto jsme žádného nevybrali",
+      "no_contacts": "U klienta {client} zatím nikdo nebyl pozván",
+      "client_limit": "Neodesláno, protože klient ten den už dostal od pravidel pět zpráv",
+      "heard_today": "Neodesláno, protože klient dostal připomínku před méně než dnem",
+      "no_project": "Není projekt, kam to dát",
+      "waiting_request": "Stav zůstal, jak je, protože tento požadavek ještě nikdo nepřijal",
+      "no_state": "Projekt nemá stav tohoto druhu",
+      "no_due_date": "Není termín, od kterého by se dalo počítat",
+      "dates_crossed": "Data zůstala, jak jsou, protože začátek by byl {start} a termín {due}",
+      "no_lead": "{project} zatím nemá vedoucího",
+      "not_allowed": "Vlastník tohoto pravidla to nesmí dělat",
+      "email_failed": "E-mail se nepodařilo odeslat. Zkontrolujte nastavení e-mailu a zkuste to znovu.",
+      "step_before_failed": "Přeskočeno, protože dřívější krok se nepovedl",
+      "interrupted": "Tady se to zastavilo. Zkontrolujte, zda je to hotové.",
+      "unexpected": "Něco se pokazilo na naší straně. Zkuste to znovu.",
+      "nothing_matched": "Teď nic neodpovídá, takže není co ukázat."
+    },
+    "missing": {
+      "trigger": "Vyberte, kdy se pravidlo spustí.",
+      "days": "Vyplňte počet dní.",
+      "clock": "Vyberte čas.",
+      "list_filter": "Přidejte filtr, ať neprochází všechno.",
+      "where": "Vyberte projekt, nebo všechny projekty.",
+      "project": "Vyberte projekt.",
+      "value": "Dokončete tuto podmínku.",
+      "field": "Tohle se už nehodí. Vyberte něco jiného.",
+      "person": "Vyberte člověka.",
+      "state": "Tento stav už neexistuje. Vyberte jiný.",
+      "label": "Tento štítek už neexistuje. Vyberte jiný.",
+      "module": "Tento modul už neexistuje. Vyberte jiný.",
+      "client": "Tento klient už neexistuje. Vyberte jiného.",
+      "text": "Napište text.",
+      "subject": "Napište předmět.",
+      "nothing_to_change": "Vyberte, co se má změnit.",
+      "action": "Vyberte, co pravidlo dělá.",
+      "other": "Tady něco chybí."
+    },
+    "warning": {
+      "not_on_projects": "{name} není ve všech těchto projektech a nedostane zprávy o práci v nich.",
+      "list_filter_soon_full": "Teď odpovídá {total, number} a pokaždé se zpracuje prvních 500. Výběr zúžíte přidáním filtru."
+    },
+    "history": {
+      "made": "{name}: vytvoření pravidla",
+      "changed": "{name}: změna ({parts})",
+      "turned_on": "{name}: zapnutí",
+      "turned_off": "{name}: vypnutí",
+      "took_over": "{name}: převzetí pravidla",
+      "paused": "Pravidlo se samo pozastavilo",
+      "someone": "Někdo",
+      "part": {
+        "name": "název",
+        "where": "kde funguje",
+        "when": "kdy se spouští",
+        "if": "podmínky",
+        "then": "kroky"
+      }
+    },
+    "note": "pravidlem {name}",
+    "message": "{text}",
+    "ask_update": "Jak pokračuje {project}? Napište krátkou aktualizaci, ať to všichni vědí.",
+    "notices": {
+      "failing_soon": "Vaše pravidlo {rule} třikrát za sebou selhalo. Podívejte se na něj, než se pozastaví.",
+      "failing": "Vaše pravidlo {rule} desetkrát za sebou selhalo, proto se pozastavilo.",
+      "missing": "Vaše pravidlo {rule} se pozastavilo, protože něco, co potřebuje, zmizelo.",
+      "too_many": "Vaše pravidlo {rule} proběhlo více než 200krát během deseti minut, proto se pozastavilo.",
+      "owner_left": "Pravidlo {rule} se pozastavilo, protože jeho vlastník už tu není. Otevřete ho a převezměte.",
+      "owner_lost_access": "Pravidlo {rule} se pozastavilo, protože jeho vlastník už nemůže dělat vše, co dělá ono. Otevřete ho a převezměte."
+    },
+    "recipe": {
+      "description": "Vyberte si jedno, doplňte prázdná místa a je zapnuté.",
+      "use": "Použít",
+      "use_name": "Použít {name}",
+      "used": "Používá se",
+      "empty": "Na toto nejsou hotová pravidla",
+      "empty_description": "Můžete si vytvořit vlastní.",
+      "where": "Kde má fungovat?",
+      "days": "Kolik dní?",
+      "people": "Kdo se to má dozvědět?",
+      "person": "Kdo to má dostat?",
+      "project": "Ve kterém projektu?",
+      "clock": "Kdy má proběhnout?",
+      "hours": "Od kolika hodin?",
+      "subject": "Jaký je předmět e-mailu?",
+      "text": "Co má být v e-mailu?",
+      "text_hint": "Slova ve složených závorkách se vyplní sama.",
+      "days_required": "Napište číslo od 1 do 365.",
+      "hours_required": "Napište číslo od 1 do 24.",
+      "people_required": "Vyberte aspoň jednoho člověka.",
+      "project_required": "Vyberte projekt.",
+      "text_required": "Nejdřív něco napište.",
+      "ready": "Je to tak, jak chcete?",
+      "ready_description": "Později to můžete změnit.",
+      "turn_on": "Zapnout",
+      "done": "Vaše pravidlo je zapnuté",
+      "done_description": "Platí od této chvíle.",
+      "open": "Otevřít pravidlo",
+      "again": "Zpět na pravidla",
+      "save_off": "Uložit a otevřít v editoru",
+      "save_off_description": "Zůstane vypnuté, dokud ho nezapnete.",
+      "saved": "Vaše pravidlo je uložené",
+      "saved_description": "Je vypnuté, abyste ho mohli nejdřív upravit."
+    },
+    "recipes": {
+      "review_waits": {
+        "title": "Připomínat klientům kontroly",
+        "description": "Když kontrola čeká několik dní, připomenout ji klientovi.",
+        "subject": "'{name}' na vás čeká",
+        "text": "Dobrý den, '{contact}',\n\nměli jste čas podívat se na '{name}'? Schválit nebo požádat o změny můžete tady: '{link}'"
+      },
+      "request_new": {
+        "title": "Rozdělovat nové požadavky",
+        "description": "Když přijde požadavek, někomu ho přiřadit a dát mu vědět.",
+        "text": "'{client}' posílá požadavek: '{name}'"
+      },
+      "request_finished": {
+        "title": "Říct klientům, že je požadavek hotový",
+        "description": "Když je požadavek klienta hotový, poslat mu vlastní zprávu.",
+        "subject": "Hotovo: '{name}'",
+        "text": "Dobrý den, '{contact}',\n\nhotovo: '{name}'. Podívat se můžete tady: '{link}'"
+      },
+      "work_late": {
+        "title": "Říct vedoucímu o práci po termínu",
+        "description": "Když je práce několik dní po termínu, dát vědět vedoucímu projektu.",
+        "text": "'{name}': termín byl '{due_date}' a ještě to není hotové."
+      },
+      "work_urgent": {
+        "title": "Dát vědět o naléhavé práci",
+        "description": "Když někdo vytvoří naléhavou pracovní položku, dát vědět vybraným lidem.",
+        "text": "'{name}' v projektu '{project}' je naléhavé."
+      },
+      "ask_updates": {
+        "title": "Žádat o týdenní aktualizace",
+        "description": "Každý týden požádat vedoucí klientských projektů o aktualizaci."
+      },
+      "review_changes": {
+        "title": "Reagovat, když klient chce změny",
+        "description": "Když klient požádá o změny, dát vědět přiřazeným lidem a nastavit naléhavou prioritu.",
+        "text": "'{client}' žádá o změny: '{name}'."
+      },
+      "review_approved": {
+        "title": "Sdílet dobré zprávy od klientů",
+        "description": "Když klient schválí práci, dát vědět týmu.",
+        "text": "'{client}' schvaluje: '{name}'."
+      },
+      "health_drops": {
+        "title": "Říct správcům o ohrožených projektech",
+        "description": "Když je projekt v ohrožení nebo mimo plán, dát vědět správcům pracovního prostoru.",
+        "text": "'{name}' potřebuje pozornost. Stav projektu: '{health}'"
+      },
+      "client_new": {
+        "title": "Přivítat nové klienty",
+        "description": "Když přidáte klienta, vytvořit pracovní položku na jeho přivítání.",
+        "name": "Přivítat klienta '{client}'"
+      },
+      "contact_joined": {
+        "title": "Vědět, kdy se klient přihlásí",
+        "description": "Když se někdo u klienta poprvé přihlásí, dát vědět vybraným lidem.",
+        "text": "'{name}' ('{client}'): první přihlášení."
+      },
+      "late_list": {
+        "title": "Posílat seznam práce po termínu",
+        "description": "Každý týden poslat jednu zprávu s veškerou prací po termínu.",
+        "text": "Práce po termínu: '{count}'\n'{list}'"
+      },
+      "monthly_report": {
+        "title": "Plánovat měsíční zprávy",
+        "description": "Každý měsíc vytvořit pracovní položku pro zprávu každému klientovi.",
+        "name": "Měsíční zpráva pro klienta '{client}'"
+      },
+      "due_date": {
+        "title": "Dát nové práci termín",
+        "description": "Když vznikne práce bez termínu, nastavit ho o několik pracovních dní později."
+      },
+      "long_entry": {
+        "title": "Kontrolovat dlouhé dny",
+        "description": "Když někdo zaznamená mnoho hodin najednou, požádat ho o kontrolu.",
+        "text": "Najednou jste zaznamenali '{minutes}' minut pro '{name}'. Je to správně?"
+      }
+    },
+    "field_of": {
+      "time_entry": {
+        "person": "Kdo ho zaznamenal"
+      },
+      "client_contact": {
+        "name": "Jméno člověka"
+      }
+    }
+  }
+}

@@ -1,0 +1,782 @@
+{
+  "automation_rules": {
+    "title": "Automatyzacje",
+    "project_title": "Reguły",
+    "description": "Reguły, które wykonują drobne czynności, na przykład informują klienta, że jego zgłoszenie jest gotowe.",
+    "project_description": "Reguły działające w tym projekcie. Niektóre działają w całej przestrzeni roboczej.",
+    "read_only": "O zmianę reguły można poprosić administratora przestrzeni roboczej lub lidera projektu.",
+    "new": "Nowa reguła",
+    "tabs": {
+      "rules": "Własne reguły",
+      "recipes": "Gotowe reguły"
+    },
+    "empty": {
+      "title": "Nie ma jeszcze reguł",
+      "description": "Można zacząć od gotowej reguły albo utworzyć własną.",
+      "read_only": "Gdy administrator doda regułę, tutaj będzie widać, co robi.",
+      "browse": "Zobacz gotowe reguły"
+    },
+    "state": {
+      "on": "Włączona",
+      "off": "Wyłączona",
+      "paused": "Wstrzymana",
+      "switch": "Włącz lub wyłącz: {name}"
+    },
+    "row": {
+      "everywhere": "Każdy projekt",
+      "hidden": "{count, plural, one {# projekt, którego nie można otworzyć} few {# projekty, których nie można otworzyć} many {# projektów, których nie można otworzyć} other {# projektu, których nie można otworzyć}}",
+      "owner": "Właściciel: {name}",
+      "no_owner": "Bez właściciela",
+      "never": "Jeszcze nie działała",
+      "last_run": {
+        "waiting": "Rozpoczęto: {date}",
+        "done": "Ostatnie działanie: {date}",
+        "skipped": "Pominięto: {date}",
+        "failed": "Błąd: {date}"
+      },
+      "actions": "Dostępne działania: {name}",
+      "no_project": "Bez projektu"
+    },
+    "action": {
+      "open": "Otwórz",
+      "copy": "Kopiuj",
+      "rename": "Zmień nazwę",
+      "delete": "Usuń",
+      "cancel": "Anuluj",
+      "save": "Zapisz",
+      "fix": "Napraw",
+      "turn_on": "Włącz",
+      "turn_on_again": "Włącz ponownie",
+      "take_over": "Przejmij i włącz",
+      "remove": "Usuń",
+      "move_up": "Przenieś wyżej",
+      "move_down": "Przenieś niżej",
+      "more": "Pokaż więcej"
+    },
+    "copy_name": "Kopia: {name}",
+    "toast": {
+      "on": "Ta reguła jest włączona",
+      "on_description": "Działa od teraz.",
+      "left_alone": "{count, plural, one {Działa od teraz, więc pomija # starszy element.} few {Działa od teraz, więc pomija # starsze elementy.} many {Działa od teraz, więc pomija # starszych elementów.} other {Działa od teraz, więc pomija # starszego elementu.}}",
+      "off": "Ta reguła jest wyłączona",
+      "copied": "Skopiowano. Kopia jest wyłączona, więc można ją najpierw zmienić.",
+      "saved": "Reguła zapisana",
+      "deleted": "Reguła usunięta",
+      "not_changed": "Reguła nie została zmieniona",
+      "not_saved": "Reguła nie została zapisana",
+      "not_copied": "Reguła nie została skopiowana",
+      "not_deleted": "Reguła nie została usunięta",
+      "missing": "Czegoś jeszcze brakuje",
+      "missing_description": "Należy to uzupełnić, a potem włączyć regułę."
+    },
+    "rename": {
+      "title": "Zmień nazwę tej reguły",
+      "name": "Nazwa"
+    },
+    "delete": {
+      "title": "Usunąć: {name}?",
+      "description": "Zatrzyma się od razu. To, co zrobiła, pozostanie bez zmian.",
+      "keep": "Zachowaj"
+    },
+    "pause_all": {
+      "action": "Wstrzymaj wszystkie reguły",
+      "title": "Wstrzymać wszystkie reguły?",
+      "description": "Nic nie będzie działać do ponownego uruchomienia. To, co pojawi się w tym czasie, zostanie pominięte.",
+      "keep": "Pozostaw włączone",
+      "paused": "Wszystkie reguły są wstrzymane",
+      "paused_by": "Kto: {name}. Kiedy: {date}.",
+      "resume": "Uruchom ponownie",
+      "resumed": "Reguły znowu działają",
+      "failed": "To się nie udało"
+    },
+    "paused": {
+      "owner_left": "{name} nie jest już w zespole, więc ta reguła jest wstrzymana. Aby ją uruchomić, trzeba ją przejąć.",
+      "owner_gone": "Właściciela nie ma już w zespole, więc ta reguła jest wstrzymana. Aby ją uruchomić, trzeba ją przejąć.",
+      "owner_lost_access": "{name} nie ma już dostępu do wszystkiego, co robi ta reguła, więc jest wstrzymana. Aby ją uruchomić, trzeba ją przejąć.",
+      "missing": "Coś, czego potrzebuje ta reguła, zniknęło lub jest puste, więc jest wstrzymana. Należy to naprawić i włączyć ją ponownie.",
+      "failing": "Nie powiodła się dziesięć razy z rzędu, więc jest wstrzymana. Warto sprawdzić, co się stało, i włączyć ją ponownie.",
+      "too_many": "Zadziałała 200 razy w ciągu dziesięciu minut, więc została zatrzymana. Warto sprawdzić, kiedy się uruchamia, i włączyć ją ponownie."
+    },
+    "take_over": {
+      "title": "Przejąć: {name}?",
+      "description": "Przejęcie oznacza zostanie właścicielem. Reguły działają z dostępem właściciela, więc ta będzie mogła zrobić to, co nowy właściciel."
+    },
+    "sentence": {
+      "title": "Jak to brzmi",
+      "when": "Kiedy",
+      "for": "Dla",
+      "if": "Jeśli",
+      "then": "Wtedy",
+      "no_when": "Wybierz, kiedy się uruchamia",
+      "no_then": "Wybierz, co robi",
+      "blank": "…",
+      "unknown": "coś, czego nie można otworzyć",
+      "more": "{count, plural, one {i jeszcze #} few {i jeszcze #} many {i jeszcze #} other {i jeszcze #}}"
+    },
+    "groups": {
+      "work_item": "Elementy pracy",
+      "request": "Zgłoszenia",
+      "review": "Sprawdzenia",
+      "project": "Projekty",
+      "client": "Klienci",
+      "client_contact": "Osoby u klienta",
+      "time_entry": "Czas",
+      "clock": "Zegar"
+    },
+    "when": {
+      "work_item": {
+        "created": "Powstaje element pracy",
+        "changed": "Element pracy się zmienia",
+        "commented": "Ktoś komentuje element pracy",
+        "late": "Praca jest spóźniona"
+      },
+      "request": {
+        "created": "Klient wysyła zgłoszenie",
+        "accepted": "Zgłoszenie zostaje przyjęte",
+        "declined": "Zgłoszenie zostaje odrzucone",
+        "finished": "Zgłoszenie klienta jest gotowe",
+        "waits": "Zgłoszenie czeka na odpowiedź"
+      },
+      "review": {
+        "sent": "Praca zostaje wysłana klientowi do sprawdzenia",
+        "approved": "Klient zatwierdza pracę",
+        "changes": "Klient prosi o zmiany",
+        "waits": "Sprawdzenie czeka na klienta"
+      },
+      "project": {
+        "created": "Powstaje projekt",
+        "health_changed": "Zmienia się stan projektu"
+      },
+      "client": {
+        "created": "Zostaje dodany klient",
+        "contact_joined": "Ktoś u klienta loguje się po raz pierwszy"
+      },
+      "time_entry": {
+        "logged": "Ktoś rejestruje czas"
+      },
+      "clock": "O ustalonej porze"
+    },
+    "when_days": {
+      "work_item": {
+        "late": "{days, plural, one {Praca jest spóźniona o # dzień} few {Praca jest spóźniona o # dni} many {Praca jest spóźniona o # dni} other {Praca jest spóźniona o # dnia}}"
+      },
+      "request": {
+        "waits": "{days, plural, one {Zgłoszenie czeka na odpowiedź # dzień} few {Zgłoszenie czeka na odpowiedź # dni} many {Zgłoszenie czeka na odpowiedź # dni} other {Zgłoszenie czeka na odpowiedź # dnia}}"
+      },
+      "review": {
+        "waits": "{days, plural, one {Sprawdzenie czeka na klienta # dzień} few {Sprawdzenie czeka na klienta # dni} many {Sprawdzenie czeka na klienta # dni} other {Sprawdzenie czeka na klienta # dnia}}"
+      }
+    },
+    "when_field": "{when}: {field}",
+    "clock": {
+      "day": "Codziennie o {time}",
+      "week": {
+        "0": "W każdy poniedziałek o {time}",
+        "1": "W każdy wtorek o {time}",
+        "2": "W każdą środę o {time}",
+        "3": "W każdy czwartek o {time}",
+        "4": "W każdy piątek o {time}",
+        "5": "W każdą sobotę o {time}",
+        "6": "W każdą niedzielę o {time}"
+      },
+      "month": "{day}. dnia każdego miesiąca o {time}",
+      "month_end": "Ostatniego dnia każdego miesiąca o {time}"
+    },
+    "each": {
+      "work_item": "Każdy element pracy",
+      "request": "Każde zgłoszenie, które czeka na odpowiedź",
+      "review": "Każde sprawdzenie, które czeka na klienta",
+      "project": "Każdy projekt",
+      "client": "Każdy klient"
+    },
+    "each_list": "{each}, w jednej wiadomości",
+    "each_which": "{each} ({which})",
+    "field": {
+      "name": "Nazwa",
+      "project": "Projekt",
+      "client": "Klient",
+      "person": "Przypisane do",
+      "made_by": "Utworzone przez",
+      "state": "Stan",
+      "state_group": "Rodzaj stanu",
+      "priority": "Priorytet",
+      "label": "Etykieta",
+      "module": "Moduł",
+      "start_date": "Data rozpoczęcia",
+      "due_date": "Termin",
+      "completed_at": "Ukończono dnia",
+      "created_at": "Utworzono dnia",
+      "is_late": "Spóźnione",
+      "is_shared": "Udostępnione klientowi",
+      "by_client": "Komentarz klienta",
+      "request_type": "Rodzaj zgłoszenia",
+      "version": "Wersja",
+      "lead": "Lider",
+      "health": "Stan projektu",
+      "last_update": "Ostatnia aktualizacja",
+      "minutes": "Zarejestrowany czas",
+      "date": "Dzień",
+      "is_billable": "Płatne",
+      "text": "Tekst"
+    },
+    "op": {
+      "is": "to",
+      "is_not": "to nie",
+      "contains": "zawiera",
+      "more": "to więcej niż",
+      "less": "to mniej niż",
+      "after": "jest po",
+      "before": "jest przed",
+      "empty": "jest puste",
+      "not_empty": "nie jest puste",
+      "changed_from": "zmieniło się z",
+      "changed_to": "zmieniło się na"
+    },
+    "condition": {
+      "is": "{field} to {value}",
+      "is_not": "{field} to nie {value}",
+      "contains": "{field} zawiera {value}",
+      "more": "{field} to więcej niż {value}",
+      "less": "{field} to mniej niż {value}",
+      "after": "{field} jest po {value}",
+      "before": "{field} jest przed {value}",
+      "empty": "{field}: puste",
+      "not_empty": "{field}: nie jest puste",
+      "changed_from": "{field}: zmiana z {value}",
+      "changed_to": "{field}: zmiana na {value}",
+      "yes_no": "{field}: {value}"
+    },
+    "yes": "Tak",
+    "no": "Nie",
+    "choice": {
+      "urgent": "Pilny",
+      "high": "Wysoki",
+      "medium": "Średni",
+      "low": "Niski",
+      "none": "Brak",
+      "backlog": "Backlog",
+      "unstarted": "Do zrobienia",
+      "started": "Rozpoczęte",
+      "completed": "Gotowe",
+      "cancelled": "Anulowane",
+      "on_track": "Zgodnie z planem",
+      "at_risk": "Zagrożony",
+      "off_track": "Niezgodnie z planem"
+    },
+    "role": {
+      "assigned": "Osoby przypisane",
+      "made_by": "Osoba, która to utworzyła",
+      "lead": "Lider projektu",
+      "project_admins": "Administratorzy projektu",
+      "workspace_admins": "Administratorzy przestrzeni roboczej",
+      "sent_by": "Osoba, która wysłała do sprawdzenia",
+      "author": "Osoba, która napisała ostatnią aktualizację",
+      "person": "Osoba, która zarejestrowała czas"
+    },
+    "day": {
+      "ago": "{days, plural, one {# dzień temu} few {# dni temu} many {# dni temu} other {# dnia temu}}",
+      "today": "dzisiaj",
+      "ahead": "{days, plural, one {za # dzień} few {za # dni} many {za # dni} other {za # dnia}}",
+      "today_calendar": "{days, plural, one {# dzień po dzisiaj} few {# dni po dzisiaj} many {# dni po dzisiaj} other {# dnia po dzisiaj}}",
+      "today_working": "{days, plural, one {# dzień roboczy po dzisiaj} few {# dni robocze po dzisiaj} many {# dni roboczych po dzisiaj} other {# dnia roboczego po dzisiaj}}",
+      "due_date_calendar": "{days, plural, one {# dzień po terminie} few {# dni po terminie} many {# dni po terminie} other {# dnia po terminie}}",
+      "due_date_working": "{days, plural, one {# dzień roboczy po terminie} few {# dni robocze po terminie} many {# dni roboczych po terminie} other {# dnia roboczego po terminie}}",
+      "today_calendar_before": "{days, plural, one {# dzień przed dzisiaj} few {# dni przed dzisiaj} many {# dni przed dzisiaj} other {# dnia przed dzisiaj}}",
+      "today_working_before": "{days, plural, one {# dzień roboczy przed dzisiaj} few {# dni robocze przed dzisiaj} many {# dni roboczych przed dzisiaj} other {# dnia roboczego przed dzisiaj}}",
+      "due_date_calendar_before": "{days, plural, one {# dzień przed terminem} few {# dni przed terminem} many {# dni przed terminem} other {# dnia przed terminem}}",
+      "due_date_working_before": "{days, plural, one {# dzień roboczy przed terminem} few {# dni robocze przed terminem} many {# dni roboczych przed terminem} other {# dnia roboczego przed terminem}}"
+    },
+    "day_unit": {
+      "today_calendar": "dni po dzisiaj",
+      "today_working": "dni roboczych po dzisiaj",
+      "due_date_calendar": "dni po terminie",
+      "due_date_working": "dni roboczych po terminie",
+      "due_date_calendar_before": "dni przed terminem",
+      "due_date_working_before": "dni roboczych przed terminem"
+    },
+    "do": {
+      "tell": "Powiadom kogoś",
+      "email_client": "Wyślij e-mail do klienta",
+      "change": "Zmień element pracy",
+      "make_work_item": "Utwórz element pracy",
+      "comment": "Dodaj komentarz",
+      "ask_update": "Poproś lidera projektu o aktualizację"
+    },
+    "then": {
+      "tell": "Powiadom: {people}",
+      "tell_by_email": "Powiadom, także e-mailem: {people}",
+      "email_client": "E-mail do klienta: {subject}",
+      "change": "Zmień element pracy. {changes}",
+      "value": "{field}: {value}",
+      "add_value": "{field}: dodaj {value}",
+      "make_work_item": "Utwórz element pracy: {name}",
+      "comment_team": "Dodaj komentarz dla zespołu",
+      "comment_client": "Dodaj komentarz dla klienta"
+    },
+    "builder": {
+      "new_title": "Nowa reguła",
+      "gone": "Tej reguły już nie ma",
+      "gone_description": "Ktoś ją usunął albo nie ma do niej dostępu.",
+      "back": "Wróć do wszystkich reguł",
+      "tabs": {
+        "rule": "Reguła",
+        "runs": "Co się stało",
+        "history": "Historia"
+      },
+      "name": "Nazwa",
+      "name_placeholder": "Na przykład: Przypominaj klientom o sprawdzeniu",
+      "name_required": "Należy nadać regule nazwę.",
+      "not_saved": "Są zmiany, które nie zostały jeszcze zapisane.",
+      "new_hint": "Regułę najlepiej zapisać, przetestować, a potem włączyć.",
+      "undo": "Cofnij zmiany",
+      "undo_title": "Cofnąć zmiany?",
+      "undo_description": "Reguła wróci do ostatnio zapisanej postaci.",
+      "leave": "Opuścić tę stronę? Zmiany nie zostały jeszcze zapisane.",
+      "save_and_turn_on": "Zapisz i włącz",
+      "missing_title": "Czegoś jeszcze brakuje",
+      "missing_description": "Aby włączyć regułę, należy uzupełnić zaznaczone części.",
+      "conflict_title": "Reguła została w tym samym czasie zmieniona. Kto: {name}",
+      "conflict_someone": "Ktoś zmienił tę regułę w tym samym czasie",
+      "conflict_description": "Można wczytać nową wersję albo najpierw skopiować własną do nowej reguły.",
+      "conflict_load": "Wczytaj nową wersję",
+      "conflict_copy": "Skopiuj moją do nowej reguły",
+      "removed_parts": "Niektóre części już nie pasują, więc zostały usunięte",
+      "owner": "Działa z dostępem użytkownika {name}",
+      "replace_owner_title": "Zapisać zmiany?",
+      "removed_ok": "Rozumiem"
+    },
+    "where": {
+      "title": "Gdzie",
+      "everywhere": "W każdym projekcie",
+      "everywhere_description": "Każdy projekt, do którego jest dostęp, także nowe.",
+      "some": "Tylko w niektórych projektach",
+      "projects": "Projekty",
+      "pick_projects": "Wybierz projekty",
+      "project": "Projekt",
+      "pick_project": "Wybierz projekt",
+      "search": "Szukaj projektów",
+      "no_projects": "Brak projektu o tej nazwie",
+      "label": "Gdzie działa"
+    },
+    "when_card": {
+      "title": "Kiedy",
+      "description": "Co uruchamia regułę",
+      "label": "Uruchamia się, gdy",
+      "placeholder": "Wybierz, kiedy się uruchamia",
+      "days": "Po ilu dniach",
+      "field": "Która zmiana",
+      "any_field": "Dowolna zmiana",
+      "include_bulk": "Działaj też przy imporcie i przy zmianie wielu elementów naraz",
+      "every": "Jak często",
+      "every_day": "Codziennie",
+      "every_week": "Co tydzień",
+      "every_month": "Co miesiąc",
+      "weekday": "Dzień tygodnia",
+      "month_day": "Dzień miesiąca",
+      "last_day": "Ostatni dzień",
+      "month_day_hint": "W krótszych miesiącach będzie to ostatni dzień.",
+      "time": "Godzina",
+      "time_hint": "W strefie czasowej przestrzeni roboczej.",
+      "for_label": "Co przegląda",
+      "once": "Nic, działaj tylko raz",
+      "as_each": "Po kolei",
+      "as_list": "Jedna wiadomość z całą listą",
+      "as_label": "Jak",
+      "list_title": "Które",
+      "list_hint": "Należy dodać co najmniej jeden filtr.",
+      "matches": "{total, plural, =0 {Teraz nic nie pasuje} one {Teraz pasuje #} few {Teraz pasują #} many {Teraz pasuje #} other {Teraz pasuje #}}",
+      "matches_limit": "Za każdym razem przetwarzane są pierwsze {limit}. Aby zawęzić wybór, należy dodać filtr.",
+      "counting": "Liczenie",
+      "count_failed": "Nie udało się ich policzyć. Reguła mimo to działa."
+    },
+    "if_card": {
+      "title": "Jeśli",
+      "description": "Puste pole oznacza, że reguła działa za każdym razem",
+      "join": "Jak łączą się warunki",
+      "all": "Wszystkie są spełnione",
+      "any": "Co najmniej jeden jest spełniony",
+      "add": "Dodaj warunek",
+      "add_filter": "Dodaj filtr",
+      "add_group": "Dodaj grupę",
+      "group": "Grupa",
+      "field": "Co sprawdzić",
+      "op": "Jak porównać",
+      "value": "Wartość",
+      "pick_field": "Wybierz coś",
+      "pick_op": "Porównaj",
+      "pick_value": "Wybierz wartość",
+      "search": "Szukaj",
+      "no_results": "Nic nie znaleziono",
+      "remove": "Usuń ten warunek",
+      "remove_group": "Usuń tę grupę",
+      "one_project": "Aby użyć stanów, etykiet i modułów, należy wybrać jeden projekt w części „Gdzie”.",
+      "minutes_hint": "W godzinach, na przykład 1,5.",
+      "date_kind": "Rodzaj daty",
+      "fixed_date": "Data",
+      "days_ahead": "Dni od dzisiaj",
+      "days_ago": "Dni temu",
+      "more_values": "+{count}",
+      "select_all": "Zaznacz wszystko",
+      "start_first": "Najpierw wybierz, kiedy reguła się uruchamia"
+    },
+    "then_card": {
+      "title": "Wtedy",
+      "description": "Co robi reguła, od góry do dołu",
+      "add": "Dodaj krok",
+      "limit": "Reguła ma najwyżej dziesięć kroków.",
+      "people": "Kto",
+      "pick_people": "Wybierz osoby",
+      "search_people": "Szukaj osób",
+      "no_people": "Brak osoby o tym nazwisku",
+      "message": "Wiadomość",
+      "message_placeholder": "Wpisz '{', aby dodać nazwę, link i inne dane",
+      "by_email": "Wyślij też e-mailem",
+      "subject": "Temat",
+      "client_note": "Trafia do wszystkich osób u klienta, które mogą otworzyć portal, i tylko w sprawie udostępnionej pracy. Klient dostaje najwyżej pięć wiadomości od reguł dziennie.",
+      "request_finished_note": "Klienci dostają już krótki e-mail, gdy ich zgłoszenie jest gotowe. Tę wiadomość też dostaną.",
+      "change_add": "Dodaj coś do zmiany",
+      "how": "Jak",
+      "add_to": "Dodaj do obecnych osób",
+      "replace": "Zastąp obecne osoby",
+      "add_labels": "Dodaj te etykiety",
+      "replace_labels": "Zastąp wszystkie etykiety",
+      "project": "Projekt",
+      "same_project": "Ten sam projekt",
+      "client_project": "Projekt klienta",
+      "work_item_name": "Nazwa",
+      "work_item_text": "Opis",
+      "no_due_date": "Bez terminu",
+      "days": "Liczba dni",
+      "count_from": "Liczone od",
+      "no_labels": "Bez etykiet",
+      "nobody": "Nikt",
+      "comment_for": "Kto to czyta",
+      "comment_team": "Tylko zespół",
+      "comment_client": "Także klient",
+      "ask_update_note": "Lider projektu dostaje wiadomość i e-mail z pytaniem, jak idzie projekt.",
+      "doesnt_fit": "Ten krok nie pasuje do tego, jak uruchamia się reguła. Należy go usunąć albo wybrać inny początek."
+    },
+    "word": {
+      "insert": "Wstaw",
+      "list_label": "Dane, które uzupełniają się same",
+      "not_for_client": "Pozostanie puste, bo klienci tego nie widzą: {words}",
+      "unknown": "Pozostanie bez zmian, bo nie znamy tego słowa: {words}",
+      "name": "Nazwa",
+      "key": "Klucz, na przykład WEB-4",
+      "link": "Link",
+      "client": "Klient",
+      "project": "Projekt",
+      "state": "Stan",
+      "priority": "Priorytet",
+      "due_date": "Termin",
+      "people": "Osoby przypisane",
+      "made_by": "Osoba, która to utworzyła",
+      "lead": "Lider projektu",
+      "today": "Dzisiejsza data",
+      "today_later": "5 dni roboczych po dzisiaj",
+      "person": "Osoba, która zarejestrowała czas",
+      "minutes": "Minuty",
+      "date": "Dzień",
+      "version": "Wersja",
+      "health": "Stan projektu",
+      "comment": "Komentarz",
+      "author": "Osoba, która napisała komentarz",
+      "contact": "Imię osoby, do której trafia wiadomość",
+      "list": "Cała lista",
+      "count": "Ile ich jest",
+      "new_item": "Element pracy utworzony we wcześniejszym kroku",
+      "new_item_link": "Link do tego elementu pracy"
+    },
+    "preview": {
+      "title": "Podgląd",
+      "with": "Na przykładzie: {name}",
+      "to": "Do: {names}",
+      "more_people": "{count, plural, one {i jeszcze # osoba} few {i jeszcze # osoby} many {i jeszcze # osób} other {i jeszcze # osoby}}",
+      "loading": "Przygotowywanie podglądu",
+      "none": "Nie ma jeszcze nic, na czym można to pokazać.",
+      "failed": "Nie udało się przygotować podglądu. Warto sprawdzić części powyżej.",
+      "other": "Pokaż na przykładzie"
+    },
+    "test": {
+      "action": "Testuj",
+      "title": "Przetestuj tę regułę",
+      "description": "Nic nie zostanie zmienione ani wysłane.",
+      "save_first": "Najpierw należy zapisać, aby test dotyczył tego, co widać.",
+      "record": "Wypróbuj na",
+      "search": "Szukaj",
+      "no_records": "Nie ma jeszcze na czym testować",
+      "no_records_description": "Najpierw trzeba coś utworzyć, a potem tu wrócić.",
+      "no_results": "Nic nie znaleziono",
+      "load_failed": "Nie udało się wczytać niczego do testu",
+      "run": "Testuj",
+      "failed": "Test się nie udał",
+      "matches": "Reguła by zadziałała",
+      "no_match": "Reguła by nie zadziałała",
+      "no_match_steps": "Oto co zrobiłaby w innym razie.",
+      "conditions": "Warunki",
+      "list_conditions": "Na liście",
+      "is_true": "Prawda",
+      "is_false": "Nieprawda",
+      "cannot_tell": "Pokaże to dopiero prawdziwa zmiana",
+      "steps": "Kroki",
+      "would": "Zostałoby wykonane",
+      "skipped": "Zostałoby pominięte",
+      "error": "Nie udałoby się",
+      "send_to_me": "Wyślij wiadomość do mnie",
+      "sent": "Wysłano. Wiadomość jest w skrzynce e-mail.",
+      "not_sent": "Wiadomość nie została wysłana",
+      "close": "Zamknij"
+    },
+    "change_line": "{field}: z {old} na {new}",
+    "change_new": "{field}: {new}",
+    "change_gone": "{field}: {old} zostaje usunięte",
+    "runs": {
+      "filter": "Pokaż",
+      "all": "Wszystkie",
+      "state": {
+        "waiting": "W toku",
+        "done": "Gotowe",
+        "skipped": "Pominięte",
+        "failed": "Błąd"
+      },
+      "empty": "Jeszcze nic",
+      "empty_description": "Po włączeniu reguły będzie tu widać, co robi.",
+      "empty_on": "Reguła jest włączona. Tutaj będzie widać, co robi.",
+      "empty_filter": "Nic tu nie ma",
+      "empty_filter_description": "Aby zobaczyć resztę, należy wybrać inny filtr.",
+      "kept": "Przechowujemy to przez 90 dni.",
+      "by": "Uruchomione przez: {name}",
+      "by_clock": "Uruchomione przez zegar",
+      "by_mark": "Uruchomione po osiągnięciu ustawionego limitu",
+      "whole_list": "Cała lista",
+      "retry": "Spróbuj ponownie",
+      "retried": "Trwa ponowna próba",
+      "not_retried": "Nie udało się spróbować ponownie",
+      "counts": {
+        "waiting": "{count, plural, one {# w toku} few {# w toku} many {# w toku} other {# w toku}}",
+        "done": "{count, plural, one {# gotowe} few {# gotowe} many {# gotowych} other {# gotowego}}",
+        "skipped": "{count, plural, one {# pominięte} few {# pominięte} many {# pominiętych} other {# pominiętego}}",
+        "failed": "{count, plural, one {# błąd} few {# błędy} many {# błędów} other {# błędu}}"
+      },
+      "open_record": "Otwórz: {name}"
+    },
+    "step_done": {
+      "tell": "Powiadomiono: {names}",
+      "email_client": "Wysłano e-mail do: {names}",
+      "change": "Zmieniono element pracy",
+      "make_work_item": "Utworzono: {name}",
+      "comment": "Dodano komentarz",
+      "ask_update": "Poproszono o aktualizację: {names}"
+    },
+    "reason": {
+      "condition": "Pominięto. {field} to {value}.",
+      "condition_plain": "Pominięto. To nie było prawdą: {field}",
+      "none_true": "Pominięto, bo żaden warunek nie jest spełniony",
+      "three_in_a_row": "Pominięto, bo trzy reguły zadziałały już jedna po drugiej",
+      "itself": "Pominięto, bo tę zmianę wprowadziła ta sama reguła",
+      "same_record_again": "Pominięto, bo reguła zadziałała tu pięć razy w ciągu dziesięciu minut",
+      "turned_off": "Pominięto, bo reguła była już wyłączona",
+      "record_gone": "Pominięto, bo element był już usunięty",
+      "nothing_matched": "Pominięto, bo nic nie pasowało",
+      "too_late": "Pominięto, bo opóźnienie przekroczyło sześć godzin",
+      "interrupted": "Działanie przerwano w połowie. Warto sprawdzić, co zostało zrobione, i spróbować ponownie.",
+      "step": "Jeden z kroków się nie udał",
+      "only_first": "Przetworzono pierwsze {limit} z {total}. Aby zawęzić wybór, należy dodać filtr.",
+      "other": "Stało się coś nieoczekiwanego"
+    },
+    "step": {
+      "no_people": "Nie było kogo powiadomić",
+      "cannot_open": "Pominięto, bo nie mogą tego otworzyć: {names}",
+      "not_on_project": "Pominięto, bo nie są w projekcie: {names}",
+      "already_so": "Już tak było",
+      "not_shared": "Nie wysłano, bo klient nie widzi tego elementu pracy",
+      "no_client": "Nie ma tu klienta",
+      "two_clients": "Ten projekt ma więcej niż jednego klienta, więc żaden nie został wybrany",
+      "no_contacts": "Nikt u klienta {client} nie ma jeszcze zaproszenia",
+      "client_limit": "Nie wysłano, bo klient dostał już tego dnia pięć wiadomości od reguł",
+      "heard_today": "Nie wysłano, bo klient dostał przypomnienie mniej niż dzień temu",
+      "no_project": "Nie ma projektu, w którym można to umieścić",
+      "waiting_request": "Stan pozostał bez zmian, bo nikt jeszcze nie przyjął tego zgłoszenia",
+      "no_state": "Projekt nie ma stanu tego rodzaju",
+      "no_due_date": "Nie ma terminu, od którego można liczyć",
+      "dates_crossed": "Daty pozostały bez zmian, bo początek przypadałby na {start}, a termin na {due}",
+      "no_lead": "{project} nie ma jeszcze lidera",
+      "not_allowed": "Właściciel tej reguły nie ma do tego uprawnień",
+      "email_failed": "Nie udało się wysłać e-maila. Warto sprawdzić ustawienia poczty i spróbować ponownie.",
+      "step_before_failed": "Pominięto, bo wcześniejszy krok się nie udał",
+      "interrupted": "Tutaj działanie zostało przerwane. Warto sprawdzić, czy to zrobiono.",
+      "unexpected": "Coś poszło nie tak po naszej stronie. Spróbuj ponownie.",
+      "nothing_matched": "Teraz nic nie pasuje, więc nie ma czego pokazać."
+    },
+    "missing": {
+      "trigger": "Wybierz, kiedy reguła się uruchamia.",
+      "days": "Podaj liczbę dni.",
+      "clock": "Wybierz godzinę.",
+      "list_filter": "Dodaj filtr, aby reguła nie przeglądała wszystkiego.",
+      "where": "Wybierz projekt albo wszystkie projekty.",
+      "project": "Wybierz projekt.",
+      "value": "Dokończ ten warunek.",
+      "field": "To już nie pasuje. Wybierz coś innego.",
+      "person": "Wybierz osobę.",
+      "state": "Tego stanu już nie ma. Wybierz inny.",
+      "label": "Tej etykiety już nie ma. Wybierz inną.",
+      "module": "Tego modułu już nie ma. Wybierz inny.",
+      "client": "Tego klienta już nie ma. Wybierz innego.",
+      "text": "Wpisz tekst.",
+      "subject": "Wpisz temat.",
+      "nothing_to_change": "Wybierz, co zmienić.",
+      "action": "Wybierz, co robi reguła.",
+      "other": "Czegoś tu brakuje."
+    },
+    "warning": {
+      "not_on_projects": "{name} nie jest we wszystkich tych projektach i nie dostanie powiadomień o pracy w nich.",
+      "list_filter_soon_full": "Teraz pasuje {total, number}, a za każdym razem przetwarzane jest pierwsze 500. Aby zawęzić wybór, należy dodać filtr."
+    },
+    "history": {
+      "made": "{name}: utworzenie reguły",
+      "changed": "{name}: zmieniono {parts}",
+      "turned_on": "{name}: włączenie reguły",
+      "turned_off": "{name}: wyłączenie reguły",
+      "took_over": "{name}: przejęcie reguły",
+      "paused": "Reguła sama się wstrzymała",
+      "someone": "Ktoś",
+      "part": {
+        "name": "nazwę",
+        "where": "miejsce działania",
+        "when": "moment uruchomienia",
+        "if": "warunki",
+        "then": "kroki"
+      }
+    },
+    "note": "przez regułę {name}",
+    "message": "{text}",
+    "ask_update": "Jak idzie projekt {project}? Krótka aktualizacja wystarczy, aby wszyscy wiedzieli.",
+    "notices": {
+      "failing_soon": "Reguła {rule} nie powiodła się trzy razy z rzędu. Warto ją sprawdzić, zanim się wstrzyma.",
+      "failing": "Reguła {rule} nie powiodła się dziesięć razy z rzędu, więc jest wstrzymana.",
+      "missing": "Reguła {rule} jest wstrzymana, bo zniknęło coś, czego potrzebuje.",
+      "too_many": "Reguła {rule} zadziałała ponad 200 razy w ciągu dziesięciu minut, więc jest wstrzymana.",
+      "owner_left": "Reguła {rule} jest wstrzymana, bo właściciela nie ma już w zespole. Aby ją przejąć, należy ją otworzyć.",
+      "owner_lost_access": "Reguła {rule} jest wstrzymana, bo jej właściciel nie ma już dostępu do wszystkiego, co ona robi. Aby ją przejąć, należy ją otworzyć."
+    },
+    "recipe": {
+      "description": "Wystarczy wybrać regułę i uzupełnić puste miejsca, a będzie włączona.",
+      "use": "Użyj",
+      "use_name": "Użyj: {name}",
+      "used": "W użyciu",
+      "empty": "Brak gotowych reguł dla tego miejsca",
+      "empty_description": "Nadal można utworzyć własną.",
+      "where": "Gdzie ma działać?",
+      "days": "Ile dni?",
+      "people": "Kto ma się dowiedzieć?",
+      "person": "Kto ma to dostać?",
+      "project": "W którym projekcie?",
+      "clock": "Kiedy ma działać?",
+      "hours": "Od ilu godzin?",
+      "subject": "Jaki jest temat e-maila?",
+      "text": "Co ma być w e-mailu?",
+      "text_hint": "Słowa w nawiasach klamrowych uzupełniają się same.",
+      "days_required": "Wpisz liczbę od 1 do 365.",
+      "hours_required": "Wpisz liczbę od 1 do 24.",
+      "people_required": "Wybierz co najmniej jedną osobę.",
+      "project_required": "Wybierz projekt.",
+      "text_required": "Najpierw coś wpisz.",
+      "ready": "Czy o to chodzi?",
+      "ready_description": "Można to później zmienić.",
+      "turn_on": "Włącz",
+      "done": "Reguła jest włączona",
+      "done_description": "Działa od teraz.",
+      "open": "Otwórz regułę",
+      "again": "Wróć do reguł",
+      "save_off": "Zapisz i otwórz w edytorze",
+      "save_off_description": "Pozostanie wyłączona do czasu włączenia.",
+      "saved": "Reguła jest zapisana",
+      "saved_description": "Jest wyłączona, więc można ją najpierw zmienić."
+    },
+    "recipes": {
+      "review_waits": {
+        "title": "Przypominaj klientom o sprawdzeniu",
+        "description": "Gdy sprawdzenie czeka kilka dni, przypomnij o nim klientowi.",
+        "subject": "'{name}' czeka na sprawdzenie",
+        "text": "Dzień dobry, '{contact}',\n\n'{name}' czeka na sprawdzenie. Tutaj można to zatwierdzić albo poprosić o zmiany: '{link}'"
+      },
+      "request_new": {
+        "title": "Rozdzielaj nowe zgłoszenia",
+        "description": "Gdy przychodzi zgłoszenie, przypisz je komuś i powiadom tę osobę.",
+        "text": "'{client}' przysyła zgłoszenie: '{name}'"
+      },
+      "request_finished": {
+        "title": "Informuj klientów o gotowych zgłoszeniach",
+        "description": "Gdy zgłoszenie klienta jest gotowe, wyślij mu własną wiadomość.",
+        "subject": "Gotowe: '{name}'",
+        "text": "Dzień dobry, '{contact}',\n\ngotowe: '{name}'. Można to zobaczyć tutaj: '{link}'"
+      },
+      "work_late": {
+        "title": "Powiadamiaj lidera o spóźnionej pracy",
+        "description": "Gdy praca jest spóźniona o kilka dni, powiadom lidera projektu.",
+        "text": "'{name}': termin minął '{due_date}', a praca nie jest jeszcze gotowa."
+      },
+      "work_urgent": {
+        "title": "Powiadamiaj o pilnej pracy",
+        "description": "Gdy ktoś utworzy pilny element pracy, powiadom wybrane osoby.",
+        "text": "'{name}' w projekcie '{project}' jest pilne."
+      },
+      "ask_updates": {
+        "title": "Proś o cotygodniowe aktualizacje",
+        "description": "Co tydzień proś liderów projektów dla klientów o aktualizację."
+      },
+      "review_changes": {
+        "title": "Reaguj na prośby klientów o zmiany",
+        "description": "Gdy klient prosi o zmiany, powiadom osoby przypisane i ustaw pilny priorytet.",
+        "text": "'{client}' prosi o zmiany: '{name}'."
+      },
+      "review_approved": {
+        "title": "Dziel się dobrymi wiadomościami od klientów",
+        "description": "Gdy klient zatwierdzi pracę, powiadom zespół.",
+        "text": "'{client}' zatwierdza: '{name}'."
+      },
+      "health_drops": {
+        "title": "Powiadamiaj administratorów o zagrożonych projektach",
+        "description": "Gdy projekt jest zagrożony lub niezgodny z planem, powiadom administratorów przestrzeni roboczej.",
+        "text": "'{name}' wymaga uwagi. Stan projektu: '{health}'"
+      },
+      "client_new": {
+        "title": "Witaj nowych klientów",
+        "description": "Gdy zostanie dodany klient, utwórz element pracy na powitanie.",
+        "name": "Powitanie klienta '{client}'"
+      },
+      "contact_joined": {
+        "title": "Wiedz, kiedy klient się loguje",
+        "description": "Gdy ktoś u klienta zaloguje się po raz pierwszy, powiadom wybrane osoby.",
+        "text": "'{name}' ('{client}'): pierwsze logowanie."
+      },
+      "late_list": {
+        "title": "Wysyłaj listę spóźnionej pracy",
+        "description": "Co tydzień wysyłaj jedną wiadomość z całą spóźnioną pracą.",
+        "text": "Spóźniona praca: '{count}'\n'{list}'"
+      },
+      "monthly_report": {
+        "title": "Planuj raporty miesięczne",
+        "description": "Co miesiąc twórz element pracy na raport dla każdego klienta.",
+        "name": "Raport miesięczny dla klienta '{client}'"
+      },
+      "due_date": {
+        "title": "Nadawaj termin nowej pracy",
+        "description": "Gdy powstaje praca bez terminu, ustaw go za kilka dni roboczych."
+      },
+      "long_entry": {
+        "title": "Sprawdzaj długie dni",
+        "description": "Gdy ktoś rejestruje wiele godzin naraz, poproś o sprawdzenie.",
+        "text": "Zarejestrowano naraz '{minutes}' min dla: '{name}'. Czy to się zgadza?"
+      }
+    },
+    "field_of": {
+      "time_entry": {
+        "person": "Osoba, która go zarejestrowała"
+      },
+      "client_contact": {
+        "name": "Imię i nazwisko osoby"
+      }
+    }
+  }
+}
