@@ -50,7 +50,7 @@ export function MoveMenu(props: Props) {
       />
       <MenuContent side="bottom" align="end">
         <MenuGroup>
-          <MenuLabel title={t("deals.move.to")} />
+          <MenuLabel>{t("deals.move.to")}</MenuLabel>
           {stages.filter(isOpenStage).map((stage) => (
             <MenuItem
               key={stage.id}

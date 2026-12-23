@@ -33,6 +33,7 @@ from plane.tests.factories import ProjectFactory, ProjectMemberFactory
 from plane.tests.team import while_open
 from plane.utils import deal_start
 from plane.utils import deals as deal_changes
+from plane.utils.modules import turn_off
 from plane.utils.project_template_starters import starter_content
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -302,6 +303,14 @@ class TestWhatTheWizardKnows:
                 {"error": "Someone you ticked can't be invited. Check the list and try again.", "field": "contact_ids"},
             )
         assert not ClientContact.objects.filter(invited_at__isnull=False).exclude(pk=ben.pk).exists()
+
+    def test_nobody_is_invited_while_the_portal_is_off(self, mia, ws, cleo, invitations, make_deal):
+        turn_off(ws, "clients")
+        deal = make_deal(mia)
+        assert mia.ok("get", url(deal, "start"))["contacts"] == []
+        response = win(mia, deal, contact_ids=[str(cleo.id)])
+        assert (response.status_code, response.data["field"]) == (400, "contact_ids")
+        assert win(mia, deal).status_code == 200
 
     def test_an_archived_client(self, mia, make_deal):
         deal = make_deal(mia)
