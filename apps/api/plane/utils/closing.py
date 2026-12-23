@@ -11,17 +11,47 @@ from django.utils import timezone
 
 # Module imports
 from plane.app.permissions import ROLE
-from plane.db.models import ClientCompany, Project, ProjectClosing, ProjectMember, TimeEntry
+from plane.db.models import (
+    ClientCompany,
+    ClientWorkItem,
+    IntakeIssue,
+    Issue,
+    Project,
+    ProjectClosing,
+    ProjectMember,
+    ReviewRound,
+    TimeEntry,
+    UserFavorite,
+)
+from plane.db.models.intake import IntakeIssueStatus
 from plane.utils import registry
+from plane.utils.activity import record_activity
+from plane.utils.client_portal import person_name
 from plane.utils.time_tracking import ProjectClients, entries_with_client, is_workspace_admin
 
-OPEN_AGAIN_REFUSED = "Only a project admin can open a closed project again."
 CANT_DELETE = {
     Project: "This project has hours on it, so it can't be deleted. "
     "Close it instead: the hours stay, and it leaves your list.",
     ClientCompany: "This client has hours, so they can't be deleted. "
     "Archive them instead: the hours stay, and their people lose access.",
 }
+
+
+class ClosingError(Exception):
+    """Why a project can't be closed or opened again, with the status to answer with."""
+
+    def __init__(self, message, status=409):
+        super().__init__(message)
+        self.status = status
+
+
+class AlreadyClosed(ClosingError):
+    pass
+
+
+class AlreadyOpen(ClosingError):
+    def __init__(self):
+        super().__init__("This project is already open.")
 
 
 class CantDelete(Exception):
@@ -34,18 +64,103 @@ class CloseCheck:
     """Something that can still be open in a project or at a client, or that keeps them from being deleted."""
 
     key = ""
-    # What it knows how to count. Anything else counts zero
+    # What it knows how to count. Other records are left out
     records = (Project,)
     blocks_delete = False
+    # Listed when someone closes a project
+    asks_on_close = True
+    # ``resolve`` can take care of it while closing
+    can_resolve = False
+
+    @property
+    def text_key(self):
+        return f"project_closing.open.{self.key}"
 
     def count(self, record, reader):
         return 0
+
+    def url(self, record):
+        return f"/{record.workspace.slug}/projects/{record.id}/overview/"
+
+    def resolve(self, record, closing, actor):
+        """Take care of it. What ``reopen`` needs goes in ``closing.kept[self.key]``."""
+
+    def reopen(self, record, closing, actor):
+        """Put back what ``resolve`` changed."""
+
+
+class OpenWork(CloseCheck):
+    key = "work_items"
+
+    def items(self, project):
+        # Not ``issue_objects``: that leaves out everything in an archived project
+        return (
+            Issue.objects.filter(project=project, archived_at__isnull=True, is_draft=False)
+            .exclude(state__group__in=["completed", "cancelled", "triage"])
+            .order_by("sequence_id")
+        )
+
+    def count(self, record, reader):
+        return self.items(record).count()
+
+    def url(self, record):
+        return f"/{record.workspace.slug}/projects/{record.id}/issues/"
+
+
+class OpenReviews(CloseCheck):
+    """Versions a client hasn't answered yet."""
+
+    key = "reviews"
+    can_resolve = True
+
+    def rounds(self, project):
+        return ReviewRound.objects.filter(
+            project=project,
+            decision="",
+            client_item__deleted_at__isnull=True,
+            client_item__issue__deleted_at__isnull=True,
+        )
+
+    def count(self, record, reader):
+        return self.rounds(record).count()
+
+    def resolve(self, record, closing, actor):
+        # Locked, so an answer that comes in right now is either counted or waits for this
+        ids = list(self.rounds(record).select_for_update(of=("self",)).values_list("id", flat=True))
+        ReviewRound.objects.filter(id__in=ids, decision="").update(deleted_at=timezone.now())
+        closing.kept[self.key] = [str(review_id) for review_id in ids]
+
+    def reopen(self, record, closing, actor):
+        taken_back = ReviewRound.all_objects.filter(id__in=closing.kept.get(self.key, []), project=record)
+        for review in taken_back.filter(client_item__is_shared=True, client_item__deleted_at__isnull=True):
+            # A newer version replaced it
+            if not ReviewRound.objects.filter(client_item=review.client_item_id, created_at__gt=review.created_at):
+                ReviewRound.all_objects.filter(pk=review.pk).update(deleted_at=None)
+
+
+class WaitingRequests(CloseCheck):
+    """Requests of clients nobody accepted or declined yet. Someone has to answer each of them."""
+
+    key = "requests"
+
+    def count(self, record, reader):
+        requests = ClientWorkItem.objects.filter(project=record, is_request=True)
+        return IntakeIssue.objects.filter(
+            project=record,
+            status__in=[IntakeIssueStatus.PENDING, IntakeIssueStatus.SNOOZED],
+            issue__deleted_at__isnull=True,
+            issue_id__in=requests.values("issue_id"),
+        ).count()
+
+    def url(self, record):
+        return f"/{record.workspace.slug}/projects/{record.id}/intake/"
 
 
 class LoggedHours(CloseCheck):
     key = "hours"
     records = (Project, ClientCompany)
     blocks_delete = True
+    asks_on_close = False
 
     def count(self, record, reader=None):
         if isinstance(record, Project):
@@ -104,16 +219,84 @@ def open_closing(project):
     return ProjectClosing.objects.filter(project=project, reopened_at__isnull=True).first()
 
 
-def may_unarchive(user, project):
-    """What a lead closed, only a lead opens. A client may have lost access to it on purpose."""
-    return open_closing(project) is None or is_lead(user, project)
+def open_things(record, reader):
+    """What is still open, for whoever closes the record."""
+    rows = [
+        {
+            "key": check.key,
+            "text_key": check.text_key,
+            "count": check.count(record, reader),
+            "url": check.url(record),
+            "can_resolve": check.can_resolve,
+        }
+        for check in close_checks()
+        if check.asks_on_close and isinstance(record, check.records)
+    ]
+    return [row for row in rows if row["count"]]
 
 
-def unarchive_project(project, *, actor):
+def archive(project):
+    project.archived_at = timezone.now()
+    project.save()
+    UserFavorite.objects.filter(workspace_id=project.workspace_id, project=project).delete()
+
+
+def close_project(project, *, actor, client_keeps_access=True, resolve=()):
+    """Archive a project, save what its clients keep, and take care of the open things in ``resolve``."""
+    checks = {check.key: check for check in close_checks() if check.asks_on_close and check.can_resolve}
+    if not isinstance(resolve, (list, tuple)) or any(not isinstance(key, str) or key not in checks for key in resolve):
+        raise ClosingError("Pick something from the list.", status=400)
     with transaction.atomic():
         project = lock(project)
-        ProjectClosing.objects.filter(project=project, reopened_at__isnull=True).update(
-            reopened_at=timezone.now(), reopened_by=actor
+        closing = open_closing(project)
+        if closing:
+            raise AlreadyClosed(f"{person_name(closing.closed_by) or 'Someone'} already closed this project.")
+        closing = ProjectClosing.objects.create(
+            project=project, closed_by=actor, client_keeps_access=client_keeps_access
         )
+        for key in dict.fromkeys(resolve):
+            checks[key].resolve(project, closing, actor)
+        closing.save(update_fields=["kept"])
+        archive(project)
+        record_activity(project, "closed", actor=actor)
+    return closing
+
+
+def reopen_project(project, *, actor):
+    """Take a project out of the archive and put back what closing it changed."""
+    with transaction.atomic():
+        project = lock(project)
+        if project.archived_at is None:
+            raise AlreadyOpen()
+        closing = open_closing(project)
+        if closing:
+            # What a lead closed, only a lead opens. A client may have lost access to it on purpose
+            if not is_lead(actor, project):
+                raise ClosingError("Only a project admin can open a closed project again.", status=403)
+            closing.reopened_at = timezone.now()
+            closing.reopened_by = actor
+            closing.save(update_fields=["reopened_at", "reopened_by"])
         project.archived_at = None
         project.save()
+        if closing:
+            for check in close_checks():
+                check.reopen(project, closing, actor)
+        record_activity(project, "reopened", actor=actor)
+    return closing
+
+
+def closing_data(project, reader):
+    closing = open_closing(project) if project.archived_at else None
+    clients = ClientCompany.objects.filter(
+        company_projects__project=project, company_projects__deleted_at__isnull=True
+    ).distinct()
+    return {
+        "is_closed": project.archived_at is not None,
+        "closed_at": closing.closed_at if closing else project.archived_at,
+        "closed_by": person_name(closing.closed_by) if closing else "",
+        # Empty for a project that was only archived: nobody chose yet
+        "client_keeps_access": closing.client_keeps_access if closing else None,
+        "clients": [{"id": str(client.id), "name": client.name} for client in clients],
+        "open": open_things(project, reader),
+        "can_delete": not blocked_by(project, reader),
+    }

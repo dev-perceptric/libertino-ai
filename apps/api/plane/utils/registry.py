@@ -11,6 +11,9 @@ APPROVAL_KINDS = []  # ApprovalKind classes
 EVENT_LISTENERS = []  # fn(event: dict) -> None
 ABSENCES = []  # fn(workspace_id, user_ids, first, last) -> dict
 CLOSE_CHECKS = [  # CloseCheck classes
+    "plane.utils.closing.OpenWork",
+    "plane.utils.closing.OpenReviews",
+    "plane.utils.closing.WaitingRequests",
     "plane.utils.closing.LoggedHours",
 ]
 TEMPLATE_PARTS = []  # TemplatePart classes

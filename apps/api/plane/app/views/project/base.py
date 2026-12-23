@@ -41,7 +41,7 @@ from plane.db.models import (
     WorkspaceMember,
 )
 from plane.db.models.intake import IntakeIssueStatus
-from plane.utils.closing import OPEN_AGAIN_REFUSED, CantDelete, delete_record, may_unarchive, unarchive_project
+from plane.utils.closing import AlreadyOpen, CantDelete, ClosingError, delete_record, reopen_project
 from plane.utils.host import base_host
 from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_order_by
 
@@ -450,9 +450,12 @@ class ProjectArchiveUnarchiveEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def delete(self, request, slug, project_id):
         project = Project.objects.get(pk=project_id, workspace__slug=slug)
-        if not may_unarchive(request.user, project):
-            return Response({"error": OPEN_AGAIN_REFUSED}, status=status.HTTP_403_FORBIDDEN)
-        unarchive_project(project, actor=request.user)
+        try:
+            reopen_project(project, actor=request.user)
+        except AlreadyOpen:
+            pass
+        except ClosingError as e:
+            return Response({"error": str(e)}, status=e.status)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

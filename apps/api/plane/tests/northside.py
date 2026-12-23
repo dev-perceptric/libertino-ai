@@ -154,15 +154,18 @@ def state_of(project, group):
     return State.all_state_objects.get(project=project, group=group)
 
 
+def by_user(row, user):
+    """Saving outside of a request empties who made it."""
+    type(row).objects.filter(pk=row.pk).update(created_by=user)
+    row.created_by = user
+    return row
+
+
 def add_item(project, name="Homepage", group="backlog", by=None, **fields):
-    return Issue.objects.create(
-        name=name,
-        project=project,
-        workspace=project.workspace,
-        state=state_of(project, group),
-        created_by=by or project.workspace.owner,
-        **fields,
+    issue = Issue.objects.create(
+        name=name, project=project, workspace=project.workspace, state=state_of(project, group), **fields
     )
+    return by_user(issue, by or project.workspace.owner)
 
 
 @pytest.fixture
@@ -237,18 +240,17 @@ def add_comment(issue, user, text="Hello", access="INTERNAL"):
 
 
 def add_file(issue, user, name="design.png", entity_type="ISSUE_ATTACHMENT", **fields):
-    return FileAsset.objects.create(
+    asset = FileAsset.objects.create(
         attributes={"name": name, "type": "image/png", "size": 100},
         asset=f"{issue.workspace_id}/{uuid4().hex}-{name}",
         size=100,
         workspace=issue.workspace,
         project=issue.project,
         issue=issue,
-        created_by=user,
         entity_type=entity_type,
-        is_uploaded=True,
-        **fields,
+        **{"is_uploaded": True, **fields},
     )
+    return by_user(asset, user)
 
 
 @pytest.fixture

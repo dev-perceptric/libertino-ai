@@ -40,7 +40,7 @@ from plane.db.models import (
     ProjectPage,
 )
 from plane.bgtasks.webhook_task import model_activity, webhook_activity
-from plane.utils.closing import OPEN_AGAIN_REFUSED, CantDelete, delete_record, may_unarchive, unarchive_project
+from plane.utils.closing import AlreadyOpen, CantDelete, ClosingError, delete_record, reopen_project
 from plane.utils.exception_logger import log_exception
 from .base import BaseAPIView
 from plane.utils.host import base_host
@@ -731,6 +731,7 @@ class ProjectArchiveUnarchiveAPIEndpoint(BaseAPIView):
         responses={
             204: UNARCHIVED_RESPONSE,
             403: OpenApiResponse(description="A project admin closed the project, so a project admin has to open it"),
+            409: OpenApiResponse(description="The project's work is still being changed. Try again in a moment"),
         },
     )
     def delete(self, request, slug, project_id):
@@ -740,9 +741,12 @@ class ProjectArchiveUnarchiveAPIEndpoint(BaseAPIView):
         The project will reappear in active project lists and become fully functional.
         """
         project = Project.objects.get(pk=project_id, workspace__slug=slug)
-        if not may_unarchive(request.user, project):
-            return Response({"error": OPEN_AGAIN_REFUSED}, status=status.HTTP_403_FORBIDDEN)
-        unarchive_project(project, actor=request.user)
+        try:
+            reopen_project(project, actor=request.user)
+        except AlreadyOpen:
+            pass
+        except ClosingError as e:
+            return Response({"error": str(e)}, status=e.status)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
