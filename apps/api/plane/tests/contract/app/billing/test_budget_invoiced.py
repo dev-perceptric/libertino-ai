@@ -77,6 +77,7 @@ class Books:
             usual=usual,
             amount=amount,
             is_over=is_over,
+            group_by="line" if self.line.billing == "hours" else "",
         )
         return invoice
 

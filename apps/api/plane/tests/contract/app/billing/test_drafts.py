@@ -78,7 +78,7 @@ class TestMaking:
         [line] = draft["lines"]
         assert {**line, "id": None, "budget_id": None, "service_id": None} == {
             **{"id": None, "budget_id": None, "service_id": None, "text": "Design", "minutes": 120, "quantity": "2"},
-            **{"unit": "hour", "price": "100.00", "discount": "0", "tax_rate_id": None, "usual": "200.00"},
+            **{"unit": "hour", "price": "100.00", "discount": "0.00", "tax_rate_id": None, "usual": "200.00"},
             **{"amount": "200.00", "is_custom": False, "is_over": False, "is_hours": True, "month": None},
             **{"changed": None},
         }
@@ -95,7 +95,7 @@ class TestMaking:
         assert draft["content"]["lines"] == [
             {
                 **{"text": "Design", "minutes": 120, "quantity": "2", "unit": "hour", "price": "100.00"},
-                **{"discount": "0", "tax_percent": None, "amount": "200.00"},
+                **{"discount": "0.00", "tax_percent": None, "amount": "200.00"},
             }
         ]
         assert draft["content"]["period"] == {"from": "2026-12-01", "to": "2026-12-01"}
@@ -146,7 +146,7 @@ class TestMaking:
         data["budgets"] = [{"budget_id": other["id"], "choices": [{"key": "rest"}]}]
         assert admin.refused("post", "invoices/", data)[0] == text
 
-    def test_ids_of_another_workspace(self, books, admin, bakery, other_ws):
+    def test_ids_of_another_workspace(self, ws, books, admin, bakery, other_ws):
         turn_on(other_ws, "billing")
         olga = Person(other_ws.owner, base="/api/workspaces/southside")
         books.budget(HOURS).work(HOUR)
@@ -160,7 +160,7 @@ class TestMaking:
         their_draft = make(olga, theirs)
         path = f"invoices/{their_draft['id']}/"
         assert olga.call("post", f"{path}lines/", {"version": 1, **pick(books)}).status_code == 404
-        rate = TaxRate.objects.create(workspace=admin.user.workspace_owner.first(), name="Ours", percent=1)
+        rate = TaxRate.objects.create(workspace=ws, name="Ours", percent=1)
         line = {"version": 1, "text": "x", "quantity": "1", "price": "1", "tax_rate_id": str(rate.id)}
         assert olga.refused("post", f"{path}lines/", line)[1] == "tax_rate_id"
         assert olga.refused("patch", path, {"version": 1, "owner_id": str(admin.user.id)})[1] == "owner_id"
@@ -202,7 +202,7 @@ class TestGroups:
             entry.user, entry.issue = UserFactory(first_name=name, last_name="Lee"), make_item(web, bakery)
             entry.save()
         ClientWorkItem.objects.update(is_shared=True)
-        for number, item in enumerate(Issue.objects.filter(client_link__isnull=False).order_by("created_at"), 1):
+        for number, item in enumerate(Issue.objects.filter(client_items__isnull=False).order_by("created_at"), 1):
             Issue.objects.filter(pk=item.pk).update(name=f"Page {number}")
         draft = make(admin, bakery, pick(books))
         assert amounts(draft) == [("Design", "100.00")]
@@ -238,9 +238,7 @@ class TestGroups:
 
     def test_one_price_or_no_price(self, books, admin, bakery):
         books.budget(HOURS)
-        budget = admin.make_budget(
-            [HOURS, {"name": "Advice", "price": "150"}], project_id=str(books.item.project_id)
-        )
+        budget = admin.make_budget([HOURS, {"name": "Advice", "price": "150"}], project_id=str(books.item.project_id))
         for books.line in Budget.objects.get(pk=budget["id"]).services.all():
             books.work(HOUR)
         draft = make(admin, bakery, pick(books, group_by="total"))
@@ -259,7 +257,7 @@ class TestGroups:
         draft = change(admin, draft, "group/", "post", budget_id=str(books.line.budget_id), by="week")
         [line] = draft["lines"]
         assert (line["text"], line["discount"], line["amount"], line["is_custom"]) == (
-            *("Week of November 30", "10", "180.00", False),
+            *("Week of November 30", "10.00", "180.00", False),
         )
         assert line["tax_rate_id"] == str(rate.id)
 
@@ -432,7 +430,13 @@ class TestChanging:
 
     def test_its_details(self, admin, draft, person):
         mia = person(money="all", name="Mia")
-        new = {"reference": "R1", "po_number": "PO-1", "note": "Thanks!", "date": "2026-12-20", "due_date": "2027-01-20"}
+        new = {
+            "reference": "R1",
+            "po_number": "PO-1",
+            "note": "Thanks!",
+            "date": "2026-12-20",
+            "due_date": "2027-01-20",
+        }
         draft = change(admin, draft, **new, owner_id=str(mia.user.id), shows_hours=True)
         assert {key: draft[key] for key in new} == new
         assert (draft["owner_name"], draft["shows_hours"], draft["version"]) == ("Mia Diaz", True, 2)
@@ -501,7 +505,7 @@ class TestChanging:
         draft = change(admin, draft, path, price="20", discount="50", text="Two fonts")
         assert amounts(draft)[1] == ("Two fonts", "20.00")
         draft = change(admin, draft, path, amount="15")
-        assert (amounts(draft)[1], draft["lines"][1]["discount"]) == (("Two fonts", "15.00"), "0")
+        assert (amounts(draft)[1], draft["lines"][1]["discount"]) == (("Two fonts", "15.00"), "0.00")
         draft = change(admin, draft, "order/", "post", line_ids=[line["id"], draft["lines"][0]["id"]])
         assert [row["text"] for row in draft["lines"]] == ["Two fonts", "Design"]
         draft = change(admin, draft, path, "delete")
@@ -530,7 +534,7 @@ class TestChanging:
         draft = change(admin, draft, "lines/", "post", text="Hosting", quantity="1", price="1234.56")
         draft = change(admin, draft, discount="7.5")
         assert [line["amount"] for line in draft["lines"]] == ["185.00", "1141.97"]
-        assert {line["discount"] for line in draft["lines"]} == {"7.5"}
+        assert {line["discount"] for line in draft["lines"]} == {"7.50"}
         assert [line["amount"] for line in change(admin, draft, discount="0")["lines"]] == ["200.00", "1234.56"]
 
     def test_a_discount_on_a_typed_amount(self, admin, draft):
