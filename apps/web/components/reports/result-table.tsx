@@ -41,7 +41,7 @@ type Props = {
   /** What these numbers were asked with, for the way they're sorted */
   sort: TReportDefinition["sort"];
   result: TReportResult;
-  onSort: (sort: TReportDefinition["sort"]) => void;
+  onSort?: (sort: TReportDefinition["sort"]) => void;
   /** Look at what's behind a number. Without names it's the total. */
   onPick: (keys: TReportKey[], names: string[], column: string) => void;
 };
@@ -72,7 +72,7 @@ export function ResultTable(props: Props) {
   const handleSort = (key: string, isNumber: boolean) => {
     const order = isNumber ? ["none", "desc", "asc"] : ["none", "asc", "desc"];
     const next = order[(order.indexOf(getSort(key)) + 1) % order.length];
-    onSort(next === "none" ? {} : { column: key, descending: next === "desc" });
+    onSort?.(next === "none" ? {} : { column: key, descending: next === "desc" });
   };
 
   const renderNumber = (column: TReportResultColumn, row: TReportRow | undefined) => {
@@ -137,7 +137,7 @@ export function ResultTable(props: Props) {
                 pinned={!isSplit && index === 0 ? "start" : "none"}
                 align={isNumber ? "end" : "start"}
                 label={getFieldLabel(column.key)}
-                sortable={getColumn(source, column.key)?.can_sort && !column.is_hidden}
+                sortable={Boolean(onSort) && getColumn(source, column.key)?.can_sort && !column.is_hidden}
                 sort={getSort(column.key)}
                 onSort={() => handleSort(column.key, isNumber)}
               />

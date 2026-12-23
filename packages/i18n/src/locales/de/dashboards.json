@@ -51,7 +51,10 @@
       "split": "Aufteilen nach",
       "kind": "Anzeigen als",
       "change": "Dashboard anpassen",
-      "change_description": "Klicken Sie bei einem Diagramm auf den Stift, um es zu ändern. Sie können Diagramme auch verschieben oder am rechten Rand ziehen, um die Breite zu ändern."
+      "change_description": "Klicken Sie bei einem Diagramm auf den Stift, um es zu ändern. Sie können Diagramme auch verschieben oder am rechten Rand ziehen, um die Breite zu ändern.",
+      "from": "Zahlen aus",
+      "from_count": "Zählung",
+      "from_report": "Gespeicherter Bericht"
     },
     "actions": {
       "move_back": "{name} nach vorne verschieben",
@@ -81,7 +84,50 @@
     },
     "nobody": "Nicht zugewiesen",
     "others": "{count, plural, one {# weiteres} other {# weitere}}",
+    "behind": "{name}: {value}. Ansehen, was dahintersteckt",
     "nothing": "Im Moment gibt es hier nichts zu sehen.",
-    "admins_only": "Nur Admins können das sehen."
+    "admins_only": "Nur Admins können das sehen.",
+    "in_period": {
+      "done": "Erledigte Arbeitselemente",
+      "hours": "Stunden",
+      "worth": "Wert der abrechenbaren Zeit"
+    },
+    "bar": {
+      "title": "Zeitraum und Filter",
+      "open_count": "Zeitraum und Filter ({count})",
+      "own_period": "Eigener Zeitraum je Diagramm",
+      "compare": "Vergleichen mit",
+      "no_compare": "Nicht vergleichen",
+      "nothing": "Nichts",
+      "previous": "Zeitraum davor",
+      "last_year": "Gleicher Zeitraum im Vorjahr",
+      "all_client": "Alle Kunden",
+      "all_project": "Alle Projekte",
+      "all_person": "Alle",
+      "reset": "Zurücksetzen"
+    },
+    "compare": {
+      "change": "{change} gegenüber {before}, {days}",
+      "same": "Genauso wie {days}",
+      "new": "Neu, nichts im Zeitraum {days}",
+      "nothing": "Auch nichts im Zeitraum {days}",
+      "was": "Vorher {before}, {days}"
+    },
+    "ignored": {
+      "period": "Hier geht es um den Stand jetzt, der Zeitraum ändert also nichts.",
+      "compare": "Das lässt sich nicht mit einem anderen Zeitraum vergleichen.",
+      "client": "Dieser Bericht lässt sich nicht nach Kunde filtern.",
+      "project": "Dieser Bericht lässt sich nicht nach Projekt filtern.",
+      "person": "Dieser Bericht lässt sich nicht nach Person filtern."
+    },
+    "report": {
+      "title": "Bericht",
+      "open": "Bericht öffnen",
+      "all_rows": "Alle {count} Zeilen ansehen",
+      "missing": "Dieser Bericht wurde gelöscht oder nicht mit Ihnen geteilt.",
+      "gone": "Ein Bericht, den Sie nicht öffnen können",
+      "private": "Nur Sie und Administratoren sehen dieses Diagramm. Teilen Sie den Bericht, damit es alle sehen.",
+      "people": "Nur Personen, mit denen dieser Bericht geteilt ist, sehen dieses Diagramm."
+    }
   }
 }

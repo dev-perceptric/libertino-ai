@@ -34,18 +34,18 @@ type Props = {
   result: Pick<TReportResult, "chart">;
   /** Look at what's behind a bar, a slice or a point */
   onPick?: (keys: TReportKey[], names: string[], column: string) => void;
+  /** The same row in the period it's compared with */
+  getBefore?: (row: TReportBar, index: number) => number | null | undefined;
 };
 
-/** A report as a picture. The table below it has the same numbers. */
-export function ReportChart(props: Props) {
-  const { source, definition, result, onPick } = props;
+/** The picture itself, without a frame. */
+export function ReportPicture(props: Props) {
+  const { source, definition, result, onPick, getBefore } = props;
   // hooks
   const { t } = useTranslation();
   const getNumberText = useNumberText();
   const getShortNumberText = useShortNumberText();
   const getKeyText = useKeyText();
-  const getFieldLabel = useFieldLabel();
-  const getChartName = useChartName();
   // derived values
   const { groups, chart } = definition;
   const { chart: data } = result;
@@ -89,22 +89,34 @@ export function ReportChart(props: Props) {
         formatShortValue={formatShortValue}
         getLabel={(row) => getName(first, row)}
         getShortLabel={(row) => getName(first, row, true)}
+        getBefore={getBefore}
         maxBars={isTimeGroup(first?.key) ? MAX_TIME_BARS : MAX_BARS}
         onPick={onPick && ((row) => onPick([row.key], [getName(first, row)], column))}
       />
     );
   };
 
+  if (chart.kind !== "number" && data.rows.every(({ value }) => !value))
+    return <p className="text-body-xs-regular text-tertiary">{t("dashboards.nothing")}</p>;
+  return renderChart();
+}
+
+/** A report as a picture. The table below it has the same numbers. */
+export function ReportChart(props: Props) {
+  const { definition, result } = props;
+  // hooks
+  const getFieldLabel = useFieldLabel();
+  const getChartName = useChartName();
+  // derived values
+  const { chart } = definition;
+  if (!result.chart || !chart.column) return null;
+
   return (
     <section className="@container flex flex-col gap-4 rounded-lg border border-subtle bg-surface-1 p-4">
       <h2 className="text-body-sm-semibold text-primary">
-        {chart.kind === "number" ? getFieldLabel(column) : getChartName(definition)}
+        {chart.kind === "number" ? getFieldLabel(chart.column) : getChartName(definition)}
       </h2>
-      {chart.kind !== "number" && data.rows.every(({ value }) => !value) ? (
-        <p className="text-body-xs-regular text-tertiary">{t("dashboards.nothing")}</p>
-      ) : (
-        renderChart()
-      )}
+      <ReportPicture {...props} />
     </section>
   );
 }

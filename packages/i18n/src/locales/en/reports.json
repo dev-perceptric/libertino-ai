@@ -311,7 +311,7 @@
     "save": {
       "action": "Save",
       "title": "Save your report",
-      "edit": "Name and sharing",
+      "edit": "Name and details",
       "name": "Name",
       "name_placeholder": "Hours by client",
       "name_required": "Give your report a name, so you can find it again.",
@@ -380,7 +380,7 @@
       "day_of_month": "Day of the month",
       "last_day_hint": "In shorter months it goes out on the last day.",
       "time": "Time",
-      "timezone": "in {timezone}",
+      "timezone": "Time zone: {timezone}",
       "people": "People on the team",
       "people_placeholder": "Pick people",
       "people_hint": "Everyone gets the numbers they may see, so emails can differ.",

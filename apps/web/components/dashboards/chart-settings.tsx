@@ -12,54 +12,89 @@ import { SelectField } from "@makeplane/propel/components/select-field";
 import { Tab, Tabs, TabsList } from "@makeplane/propel/components/tabs";
 import { CloseOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
-import type { TChartKind, TChartMeasure, TChartSplit, TDashboardChart } from "@plane/types";
+import type { TChartKind, TChartMeasure, TChartSplit, TDashboardChart, TDashboardItem } from "@plane/types";
+// hooks
+import { useReport, useReports } from "@/hooks/use-reports";
 // local imports
-import { MEASURES, getKinds, getSplits, useChartTitle } from "./helper";
+import { MEASURES, NEW_CHART, changeChart, getKinds, getSplits, isReportChart, useChartTitle } from "./helper";
 
 // A select can't hold an empty value
 const NO_SPLIT = "none";
+const COUNT = "count";
+const REPORT = "report";
+
+// More than anyone picks from a list
+const MAX_REPORTS = 200;
 
 type Props = {
-  chart: TDashboardChart;
+  workspaceSlug: string;
+  chart: TDashboardItem;
   isAdmin: boolean;
-  onChange: (change: Partial<TDashboardChart>) => void;
+  onChange: (chart: TDashboardItem) => void;
   onClose: () => void;
 };
 
-/** What a chart counts, what it's split by and how it looks. */
-export function ChartSettings(props: Props) {
-  const { chart, isAdmin, onChange, onClose } = props;
+/** A saved report, or something to count. Without reports there's nothing to choose. */
+function SourceFields(props: Pick<Props, "workspaceSlug" | "chart" | "onChange">) {
+  const { workspaceSlug, chart, onChange } = props;
   // hooks
   const { t } = useTranslation();
-  const getTitle = useChartTitle();
+  const { data } = useReports(workspaceSlug, { limit: MAX_REPORTS });
+  const reportId = isReportChart(chart) ? chart.report_id : undefined;
+  const { data: report } = useReport(workspaceSlug, reportId);
+  // derived values
+  const reports = data?.results ?? [];
+  const { id, name, width } = chart;
+  // One that's gone, or that isn't shared with whoever changes the dashboard
+  const missing = reportId && data && !reports.some((item) => item.id === reportId) ? [reportId] : [];
+
+  if (!reportId && reports.length === 0) return null;
+  return (
+    <>
+      <SelectField
+        size="lg"
+        label={t("dashboards.settings.from")}
+        options={[
+          { value: COUNT, label: t("dashboards.settings.from_count") },
+          { value: REPORT, label: t("dashboards.settings.from_report") },
+        ]}
+        value={reportId ? REPORT : COUNT}
+        onValueChange={(value) => {
+          if (value === COUNT) onChange({ ...NEW_CHART, id, name, width });
+          else if (!reportId) onChange({ id, name, width, report_id: reports[0].id });
+        }}
+      />
+      {reportId && (
+        <SelectField
+          key={reports.length}
+          size="lg"
+          label={t("dashboards.report.title")}
+          options={[
+            ...reports.map((item) => ({ value: item.id, label: item.name })),
+            ...missing.map((value) => ({ value, label: report?.name ?? t("dashboards.report.gone") })),
+          ]}
+          value={reportId}
+          hint={report && report.sharing !== "team" ? t(`dashboards.report.${report.sharing}`) : undefined}
+          onValueChange={(value) => value && onChange({ id, name, width, report_id: value })}
+        />
+      )}
+    </>
+  );
+}
+
+function CountFields(
+  props: Pick<Props, "isAdmin"> & { chart: TDashboardChart; onChange: (change: Partial<TDashboardChart>) => void }
+) {
+  const { chart, isAdmin, onChange } = props;
+  // hooks
+  const { t } = useTranslation();
   // derived values
   const kinds = getKinds(chart.split);
   // Members can't pick worth, but an admin may have added it to their dashboard
   const measures = MEASURES.filter((measure) => measure !== "worth" || isAdmin || chart.measure === "worth");
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-body-sm-semibold text-primary">{t("dashboards.settings.title")}</h2>
-        <IconButton
-          variant="ghost"
-          size="sm"
-          aria-label={t("dashboards.settings.close")}
-          icon={<Icon icon={CloseOutline} />}
-          onClick={onClose}
-        />
-      </div>
-      <InputField
-        size="lg"
-        orientation="vertical"
-        name="chart_name"
-        autoComplete="off"
-        label={t("dashboards.settings.name")}
-        placeholder={getTitle({ ...chart, name: "" })}
-        maxLength={100}
-        value={chart.name}
-        onChange={(e) => onChange({ name: e.target.value })}
-      />
+    <>
       <SelectField
         size="lg"
         label={t("dashboards.settings.measure")}
@@ -95,6 +130,45 @@ export function ChartSettings(props: Props) {
             </TabsList>
           </Tabs>
         </div>
+      )}
+    </>
+  );
+}
+
+/** What a chart shows, what it's split by and how it looks. */
+export function ChartSettings(props: Props) {
+  const { workspaceSlug, chart, isAdmin, onChange, onClose } = props;
+  // hooks
+  const { t } = useTranslation();
+  const getTitle = useChartTitle();
+  const { data: report } = useReport(workspaceSlug, isReportChart(chart) ? chart.report_id : undefined);
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-body-sm-semibold text-primary">{t("dashboards.settings.title")}</h2>
+        <IconButton
+          variant="ghost"
+          size="sm"
+          aria-label={t("dashboards.settings.close")}
+          icon={<Icon icon={CloseOutline} />}
+          onClick={onClose}
+        />
+      </div>
+      <InputField
+        size="lg"
+        orientation="vertical"
+        name="chart_name"
+        autoComplete="off"
+        label={t("dashboards.settings.name")}
+        placeholder={isReportChart(chart) ? report?.name : getTitle({ ...chart, name: "" })}
+        maxLength={100}
+        value={chart.name}
+        onChange={(e) => onChange({ ...chart, name: e.target.value })}
+      />
+      <SourceFields workspaceSlug={workspaceSlug} chart={chart} onChange={onChange} />
+      {!isReportChart(chart) && (
+        <CountFields chart={chart} isAdmin={isAdmin} onChange={(change) => onChange(changeChart(chart, change))} />
       )}
     </div>
   );
