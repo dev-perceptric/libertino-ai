@@ -14,6 +14,7 @@ import type { TPortalItem } from "@plane/types";
 // components
 import { PageHead } from "@/components/core/page-title";
 // local imports
+import { PortalBudgetCards } from "./budget-card";
 import { usePortal, usePortalItems, usePortalMilestones } from "./context";
 import { PortalHeader } from "./header";
 import { PortalItemList } from "./item-list";
@@ -90,6 +91,7 @@ export function PortalHome() {
             <>
               <HomeSection title={t("client_portal.home.waiting_for_you")} items={waiting} />
               <PortalMilestonesSection />
+              <PortalBudgetCards />
               <HomeSection
                 title={t("client_portal.home.recent")}
                 items={others.slice(0, RECENT_COUNT)}

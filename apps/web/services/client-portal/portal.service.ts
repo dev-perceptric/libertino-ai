@@ -13,6 +13,9 @@ import type {
   TPageShareComment,
   TPageShareComments,
   TPortal,
+  TPortalBudget,
+  TPortalBudgets,
+  TPortalBudgetTime,
   TPortalComment,
   TPortalDocumentDetail,
   TPortalDocuments,
@@ -99,6 +102,37 @@ export class PortalService extends APIService {
       .then((response) => response?.data)
       .catch((error) => {
         throw { ...error?.response?.data, status: error?.response?.status };
+      });
+  }
+
+  /** Budgets the team shares, the ones that are going on first. */
+  async budgets(slug: string, offset: number, limit: number, preview?: string): Promise<TPortalBudgets> {
+    return this.get(`/api/portal/${slug}/budgets/`, { params: { offset, limit, preview } })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /** The error keeps its status: 404 means that it isn't shared anymore, or that the month is gone. */
+  async budget(slug: string, budgetId: string, period?: string, preview?: string): Promise<TPortalBudget> {
+    return this.get(`/api/portal/${slug}/budgets/${budgetId}/`, { params: { period, preview } })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw { ...error?.response?.data, status: error?.response?.status };
+      });
+  }
+
+  /** What the hours went to, the newest first. */
+  async budgetTime(
+    slug: string,
+    budgetId: string,
+    params: { offset: number; limit: number; period?: string; preview?: string }
+  ): Promise<TPortalBudgetTime> {
+    return this.get(`/api/portal/${slug}/budgets/${budgetId}/time/`, { params })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
       });
   }
 
