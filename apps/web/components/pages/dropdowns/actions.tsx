@@ -54,6 +54,7 @@ export type TPageActions =
   | "delete"
   | "version-history"
   | "export"
+  | "share-with-client"
   | "move";
 
 type Props = {
