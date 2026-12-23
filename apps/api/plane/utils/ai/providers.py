@@ -36,6 +36,7 @@ ERRORS = {
     "off": (404, "AI help is off in this workspace."),
     "feature_off": (403, "An admin has turned this kind of help off."),
     "left_out": (403, "This project is left out of AI help, so nothing from it is sent."),
+    "too_fast": (429, "That was a lot of questions at once. Wait a minute, and try again."),
     "limit_reached": (403, "This month's AI budget is used up. An admin can raise it in Settings > AI."),
     "empty": (400, "There's no text to work on yet. Write something first."),
     "too_long": (400, "That's too long to do at once. Pick a shorter part and try again."),

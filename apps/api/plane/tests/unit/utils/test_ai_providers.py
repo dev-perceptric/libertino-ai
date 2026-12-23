@@ -6,7 +6,6 @@
 
 import json
 import logging
-from unittest import mock
 
 import httpx
 import httpx2
@@ -216,10 +215,11 @@ class TestAsk:
 
     @pytest.mark.parametrize("name", PROVIDERS)
     def test_an_empty_key_never_reaches_a_client(self, provider, name):
-        for call in (
+        calls = (
             lambda: ask(name, "", "m", system="", data={}, schema=SCHEMA, seconds=1),
             lambda: list_models(name, ""),
-        ):
+        )
+        for call in calls:
             with pytest.raises(AIError) as caught:
                 call()
             assert caught.value.code == "bad_key"
