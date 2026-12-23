@@ -122,6 +122,12 @@ describe("the invoice", () => {
     }
   });
 
+  it("draws a part of a fixed price, which has no quantity, unit or price", async () => {
+    const part = { ...LINE, text: "First half", minutes: 0, quantity: null, unit: "", price: null, amount: "600.00" };
+    const [page] = await read(await draw({ lines: [part] }));
+    expect(page).toMatch(/First half\s+21%\s+\$600\.00/);
+  });
+
   it("repeats the head of a long table, and has every one of 80 lines once", async () => {
     const lines = Array.from({ length: 80 }, (_, index) => ({
       ...LINE,

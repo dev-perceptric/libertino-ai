@@ -14,6 +14,7 @@ from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from plane.bgtasks.deletion_task import hard_delete, soft_delete_related_objects
+from plane.bgtasks.invoice_task import deliver_invoice
 from plane.db.models import (
     BillingSettings,
     Budget,
@@ -645,5 +646,6 @@ def test_a_sent_invoice_keeps_its_look(ws, books, admin, bakery, ready):
     look = get(admin, draft)["style"]
     assert (look["accent_color"], look["footer"]) == ("#aa0000", "Kade 1")
     sent(admin, get(admin, draft))
+    deliver_invoice(draft["id"])
     DocumentStyle.objects.update(accent_color="#00aa00")
     assert get(admin, draft)["style"] == look

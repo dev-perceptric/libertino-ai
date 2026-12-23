@@ -123,6 +123,8 @@ class BillingSettingsEndpoint(BillingBaseView):
                 "missing": our_missing(settings, has_rates),
                 "can_edit": self.money.is_admin,
                 "is_set_up": not settings._state.adding,
+                # Whose history to ask for
+                "id": None if settings._state.adding else str(settings.id),
                 # For the sample
                 "style": page_style(document_style(self.workspace)),
             }

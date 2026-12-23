@@ -11,7 +11,7 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { AttachOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import type { TInvoiceContent, TInvoiceContentLine, TInvoiceFile, TInvoiceParty, TInvoiceStyle } from "@plane/types";
-import { cn } from "@plane/utils";
+import { cn, getFileURL } from "@plane/utils";
 // components
 import { useDay, useMoney } from "@/components/budgets/helper";
 import { useCountryNames } from "@/components/working-hours/use-country-names";
@@ -21,6 +21,9 @@ import { getAddressLines, usePercent, useQuantity } from "./helper";
 // Groups of four, to read an IBAN aloud: "NL91ABNA0417164300" becomes "NL91 ABNA 0417 1643 00", "NL91" stays
 // https://regex101.com/?flavor=javascript&regex=%28.%7B4%7D%29%28%3F%3D.%29&flags=g&testString=NL91ABNA0417164300%0ANL91
 const GROUP_OF_FOUR = /(.{4})(?=.)/g;
+
+// The logo of a sent invoice is kept inside it
+const INLINE_PICTURE = "data:";
 
 const HEAD = "py-2 text-caption-md-medium text-tertiary";
 const CELL = "py-2.5 align-top text-body-xs-regular";
@@ -334,7 +337,7 @@ export function InvoiceDocument(props: Props) {
         <header className="flex flex-col gap-4">
           <div className="flex items-start justify-between gap-4">
             {style.logo ? (
-              <img src={style.logo} alt={style.name ?? content.seller.name} className="max-h-12 max-w-40 object-contain" />
+              <img src={style.logo.startsWith(INLINE_PICTURE) ? style.logo : getFileURL(style.logo)} alt={style.name ?? content.seller.name} className="max-h-12 max-w-40 object-contain" />
             ) : (
               <span className="text-body-sm-semibold break-words text-primary">{style.name || content.seller.name}</span>
             )}

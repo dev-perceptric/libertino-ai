@@ -180,7 +180,7 @@ type TLine = TInvoiceData["lines"][number];
 
 /** A line without one price for all of it still says how many hours are on it. */
 const quantityOf = ({ quantity, unit, minutes }: TLine, language: string): string => {
-  if (quantity !== null) return formatQuantity(quantity, unit, language);
+  if (quantity !== null) return formatQuantity(quantity, unit || "piece", language);
   return minutes ? formatQuantity(minutes / MINUTES_IN_HOUR, "hour", language) : "";
 };
 

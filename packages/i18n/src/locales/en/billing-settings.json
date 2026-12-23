@@ -23,6 +23,7 @@
       "company_number": "Company number",
       "company_number_hint": "Leave it empty if you don't have one."
     },
+    "address_title": "Address",
     "address": {
       "line1": "Street and number",
       "line2": "Second line",
@@ -90,7 +91,7 @@
       "bring_back": "Bring back",
       "delete": "Delete",
       "delete_title": "Delete {name}?",
-      "delete_description": "Drafts that use it lose their tax.",
+      "delete_description": "You can't get it back.",
       "more": "More for {name}"
     },
     "numbers": {
@@ -123,10 +124,15 @@
       "address_question": "What's your address?",
       "address_description": "It has to be on every invoice.",
       "address_required": "Fill in the street, city and country.",
-      "tax_question": "Which tax do you add?",
+      "tax_question": "Do you add tax to your invoices?",
+      "tax_description": "Not sure? Ask your bookkeeper. We don't decide this for you.",
+      "tax_required": "Pick one to go on.",
+      "rate_name": "VAT {percent}%",
       "tax_none": "I don't add tax",
       "tax_add": "I add tax",
-      "tax_percent_required": "Enter the percentage, such as 21.",
+      "rate_question": "What's your usual rate?",
+      "rate_description": "We put it on every new line. Not sure which one you need? Ask your bookkeeper. We don't decide this for you.",
+      "tax_number_hint": "It has to be on invoices with tax.",
       "bank_question": "Where do clients pay?",
       "bank_description": "This is on every invoice.",
       "bank_required": "Fill in the account holder and an IBAN or account number.",
@@ -153,8 +159,7 @@
       "done_missing_description": "Something is still missing. You find it on the Billing page of your settings.",
       "done_description": "Start with a budget, or see what's ready to invoice.",
       "go_to_invoices": "Go to Invoices",
-      "see_missing": "See what's missing",
-      "later": "Later"
+      "see_missing": "See what's missing"
     },
     "client": {
       "tab": "Billing",

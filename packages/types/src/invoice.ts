@@ -172,6 +172,8 @@ export type TInvoice = TInvoiceRow & {
   /** Empty: as its budgets say */
   shows_hours: boolean | null;
   content: TInvoiceContent;
+  /** The look of our documents, or the one of the day it was sent */
+  style: TInvoiceStyle;
   lines: TInvoiceLine[];
   budgets: TInvoiceBudget[];
   missing: TInvoiceMissing[];

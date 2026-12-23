@@ -47,11 +47,13 @@ import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useClients } from "@/hooks/use-clients";
+import { useInvoiceAccess } from "@/hooks/use-invoices";
 // services
 import { ClientsService } from "@/services/client-portal";
 // local imports
 import { ClientFilesTable } from "../common/files-table";
 import { PortalListLoader, PortalLoadError } from "../portal/load-states";
+import { ClientBilling } from "./client-billing";
 import { ClientModal } from "./client-modal";
 import { ClientPeople } from "./client-people";
 import { ClientWork } from "./client-work";
@@ -60,7 +62,7 @@ import { InviteWizard } from "./invite-wizard";
 
 const clientsService = new ClientsService();
 
-type TClientTab = "requests" | "files" | "people";
+type TClientTab = "requests" | "files" | "people" | "billing";
 
 const ClientFiles = observer(function ClientFiles(props: { workspaceSlug: string; clientId: string }) {
   const { workspaceSlug, clientId } = props;
@@ -95,13 +97,17 @@ const ClientFiles = observer(function ClientFiles(props: { workspaceSlug: string
   );
 });
 
-export const ClientDetail = observer(function ClientDetail(props: { workspaceSlug: string; clientId: string }) {
-  const { workspaceSlug, clientId } = props;
+export const ClientDetail = observer(function ClientDetail(props: {
+  workspaceSlug: string;
+  clientId: string;
+  startsOn?: TClientTab;
+}) {
+  const { workspaceSlug, clientId, startsOn = "requests" } = props;
   // states
   const [openModal, setOpenModal] = useState<"edit" | "invite" | "delete" | "refused" | "archive" | null>(null);
   const [refusal, setRefusal] = useState<TDeleteRefusal>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [tab, setTab] = useState<TClientTab>("requests");
+  const [tab, setTab] = useState<TClientTab>(startsOn);
   // router
   const router = useAppRouter();
   // store hooks
@@ -109,6 +115,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   const { workspaceUserInfo, allowPermissions } = useUserPermissions();
   // hooks
   const { data: clients, error, mutate } = useClients(workspaceSlug);
+  const { canView: hasBilling } = useInvoiceAccess(workspaceSlug);
   const { mutate: mutateKey } = useSWRConfig();
   const client = clients?.find((row) => row.id === clientId);
   const { t } = useTranslation();
@@ -379,6 +386,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                   <Tab value="requests" label={t("client_portal.requests.title")} />
                   <Tab value="files" label={t("client_portal.files.title")} />
                   <Tab value="people" label={t("client_portal.people.title")} />
+                  {hasBilling && <Tab value="billing" label={t("billing_settings.client.tab")} />}
                 </TabsList>
                 <TabsPanel value="requests">
                   <div className="pt-5">
@@ -423,6 +431,17 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                     )}
                   </div>
                 </TabsPanel>
+                {hasBilling && (
+                  <TabsPanel value="billing">
+                    <div className="pt-5">
+                      <ClientBilling
+                        workspaceSlug={workspaceSlug}
+                        client={client}
+                        onGoToPeople={() => setTab("people")}
+                      />
+                    </div>
+                  </TabsPanel>
+                )}
               </Tabs>
             </>
           ) : clients ? (

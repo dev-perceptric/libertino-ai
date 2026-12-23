@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+import type { TInvoiceStyle } from "./invoice";
+
 export type TBillingAddress = {
   line1: string;
   line2: string;
@@ -39,6 +41,10 @@ export type TBillingSettings = {
   missing: TBillingMissing[];
   can_edit: boolean;
   is_set_up: boolean;
+  /** Whose history to ask for. Empty before the first change. */
+  id: string | null;
+  /** How our documents look, for the sample */
+  style: TInvoiceStyle;
 };
 
 export type TBillingSettingsPayload = Partial<
