@@ -31,9 +31,9 @@ from plane.db.models import (
 )
 from plane.license.utils.encryption import decrypt_data, encrypt_data
 from plane.throttles.ai import AIRateThrottle
-from plane.utils.ai import gate, history, providers, summary, writing
+from plane.utils.ai import gate, history, providers, summary, update_draft, writing
 from plane.utils.ai.providers import AIError
-from plane.utils.client_portal import client_items, person_name
+from plane.utils.client_portal import client_items, companies_for_project, person_name
 from plane.utils.modules import NeedsModule
 from plane.utils.time_tracking import is_workspace_admin, team_project_ids
 
@@ -401,6 +401,28 @@ class AISummaryEndpoint(AIQuestionView):
         issues = Issue.objects.filter(workspace__slug=slug, is_draft=False).select_related("workspace")
         issue = issues.get(pk=record_id)
         return issue, {"project_id": issue.project_id}
+
+
+class UpdateDraftSerializer(serializers.Serializer):
+    project_id = serializers.UUIDField()
+    # The client who'll read it. Empty: the team
+    company_id = serializers.UUIDField(required=False, allow_null=True)
+    # The reader's own today. The server's can be a day off
+    today = serializers.DateField()
+
+
+class AIUpdateDraftEndpoint(AIQuestionView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug):
+        data = checked(UpdateDraftSerializer(data=request.data))
+        settings = gate.check(request.user, slug, "updates", project_id=data["project_id"])
+        company = None
+        if data.get("company_id"):
+            company = companies_for_project(data["project_id"]).filter(pk=data["company_id"]).first()
+            if company is None:
+                raise FieldError("company_id", "Pick a client of this project.")
+        project = Project.objects.get(pk=data["project_id"])
+        return Response(update_draft.draft(settings, request.user, project, company, data["today"]))
 
 
 class RecordSerializer(serializers.Serializer):
