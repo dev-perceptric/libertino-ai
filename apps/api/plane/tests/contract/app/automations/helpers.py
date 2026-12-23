@@ -31,6 +31,7 @@ from plane.db.models import (
     State,
 )
 from plane.tests.factories import ProjectFactory, ProjectMemberFactory, UserFactory, WorkspaceMemberFactory
+from plane.utils import modules
 from plane.utils.automations.engine import on_event
 
 BASE = "/api/workspaces/northside"
@@ -42,6 +43,12 @@ def api(user):
     client = APIClient()
     client.force_authenticate(user=user)
     return client
+
+
+def turn_on_modules(workspace):
+    """Rules are off until a workspace turns them on. Without the switches, everything is on."""
+    if hasattr(modules, "turn_on"):
+        modules.turn_on(workspace, "automations")
 
 
 def add_person(workspace, name, role=15, **projects):

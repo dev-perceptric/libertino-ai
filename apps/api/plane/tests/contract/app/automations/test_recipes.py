@@ -13,6 +13,7 @@ from django.utils import timezone
 
 from plane.db.models import (
     Automation,
+    AutomationMark,
     AutomationRun,
     ClientContact,
     Issue,
@@ -147,8 +148,7 @@ def test_every_recipe_becomes_a_working_rule(
         fire(scene[key]())
     else:
         # What was over the line already is left alone, so look as if it just went over
-        rule = Automation.objects.get()
-        rule.marks.all().delete()
+        AutomationMark.all_objects.all().delete()
         Automation.objects.update(clock_done_on=None)
         with (
             mock.patch("plane.utils.automations.clock.TOO_LATE", timedelta(days=99)),

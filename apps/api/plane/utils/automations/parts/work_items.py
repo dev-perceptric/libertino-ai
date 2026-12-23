@@ -13,12 +13,12 @@ from django.db.models import Exists, OuterRef, Q
 # Module imports
 from plane.db.models import ClientContact, ClientWorkItem, Issue, IssueComment, IssueLabel
 from plane.utils.automations.parts.base import (
-    About,
     CLOSED_GROUPS,
-    Field,
     PRIORITIES,
-    Recipe,
     STATE_GROUPS,
+    About,
+    Field,
+    Recipe,
     Trigger,
     Word,
     all_of,

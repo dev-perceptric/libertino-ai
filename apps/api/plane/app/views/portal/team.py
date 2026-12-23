@@ -47,6 +47,7 @@ from plane.db.models import (
 )
 from plane.db.models.intake import IntakeIssueStatus
 from plane.db.models.portal import get_contact_token
+from plane.utils.activity import record_activity
 from plane.utils.client_portal import (
     MAX_FILES,
     PortalError,
@@ -327,6 +328,7 @@ class ClientsEndpoint(ClientsBaseView):
                 if share_existing:
                     share_existing_work(company, project)
                 contact = ClientContact.objects.create(company=company, email=email)
+                record_activity(company, "created", actor=request.user)
         except IntegrityError:
             return bad_request("You already have a client with this name.", field="name")
         if new_project:

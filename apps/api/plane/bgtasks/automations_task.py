@@ -8,7 +8,7 @@
 from celery import shared_task
 
 # Module imports
-from plane.utils.automations import clock, runs
+from plane.utils.automations import clock, engine, runs
 from plane.utils.exception_logger import log_exception
 
 
@@ -18,6 +18,12 @@ def run_automation(run_id):
         runs.execute(run_id)
     except Exception as error:
         log_exception(error)
+
+
+@shared_task
+def hear(event):
+    """An event that doesn't come from the workspace's history."""
+    engine.on_event(event)
 
 
 @shared_task

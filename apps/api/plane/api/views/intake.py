@@ -29,6 +29,7 @@ from plane.app.permissions import ProjectLitePermission
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import Intake, IntakeIssue, Issue, Project, ProjectMember, State, StateGroup, WorkspaceMember
 from plane.utils.host import base_host
+from plane.utils.request_history import request_answer
 from plane.utils.serializers import writable_data
 from plane.utils.content_validator import validate_html_content
 from .base import BaseAPIView
@@ -458,7 +459,8 @@ class IntakeIssueDetailAPIEndpoint(BaseAPIView):
         # Save intake issue (state transition happens in serializer's update method)
         if intake_serializer:
             current_instance = json.dumps(IntakeIssueSerializer(intake_issue).data, cls=DjangoJSONEncoder)
-            intake_serializer.save()
+            with request_answer(intake_issue, request.user, source="api"):
+                intake_serializer.save()
 
             # create a activity for status change
             issue_activity.delay(
