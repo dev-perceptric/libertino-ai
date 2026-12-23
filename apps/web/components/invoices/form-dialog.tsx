@@ -82,7 +82,7 @@ export function DialogForm(props: TFormProps) {
             {description && <DialogDescription>{description}</DialogDescription>}
           </DialogHeading>
         </DialogHeader>
-        <DialogBody tabIndex={0}>
+        <DialogBody>
           <div className="flex flex-col gap-5 pb-1">
             {children}
             {error && (

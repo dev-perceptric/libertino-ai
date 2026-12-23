@@ -112,6 +112,8 @@ export type TInvoiceLine = {
   /** What it comes to without a discount or a typed amount */
   usual: string;
   amount: string;
+  /** What nobody credited yet. Only on a sent invoice */
+  left: string | null;
   is_custom: boolean;
   /** More than was agreed */
   is_over: boolean;

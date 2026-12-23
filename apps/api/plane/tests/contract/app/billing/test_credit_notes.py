@@ -160,6 +160,16 @@ class TestCredit:
             answer = credit(admin, invoice, amount)
             assert (answer.status_code, answer.data["error"]) == (400, "All of this line is credited already.")
 
+    def test_a_line_says_what_is_left(self, admin, bill):
+        invoice = bill()
+        assert [line["left"] for line in invoice["lines"]] == ["1000.00"]
+        note = credited(admin, invoice, "200.00")
+        assert [line["left"] for line in get(admin, invoice)["lines"]] == ["800.00"]
+        assert [line["left"] for line in note["lines"]] == [None]
+        # A draft takes nothing off yet
+        credit(admin, invoice, "300.00")
+        assert [line["left"] for line in get(admin, invoice)["lines"]] == ["800.00"]
+
     def test_one_draft_at_a_time(self, admin, bill):
         invoice = bill()
         first = credit(admin, invoice, "60").data

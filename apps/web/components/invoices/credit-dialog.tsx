@@ -32,7 +32,7 @@ type TAgain = "yes" | "no";
 
 function CreditForm({ workspaceSlug, invoice, onMade, onClose }: TFormProps) {
   const { number, currency } = invoice;
-  const lines = invoice.lines.filter(({ amount }) => Number(amount));
+  const lines = invoice.lines.filter(({ left }) => Number(left));
   // states
   const [ids, setIds] = useState<string[]>([]);
   const [amounts, setAmounts] = useState<Record<string, string>>({});
@@ -48,9 +48,9 @@ function CreditForm({ workspaceSlug, invoice, onMade, onClose }: TFormProps) {
   // derived values
   const picked = lines.filter(({ id }) => ids.includes(id));
   const getAmount = (id: string) => amounts[id]?.trim() ?? "";
-  const isPart = ({ id, amount }: TInvoiceLine) => {
+  const isPart = ({ id, amount, left }: TInvoiceLine) => {
     const typed = getAmount(id);
-    return Boolean(typed) && Number(read(typed)) !== Number(amount);
+    return Number(typed ? read(typed) : left) !== Number(amount);
   };
   // A typed line has no work to give back, and work goes back only as a whole line
   const canReturn = (line: TInvoiceLine) => Boolean(line.budget_id) && !isPart(line);
@@ -100,7 +100,7 @@ function CreditForm({ workspaceSlug, invoice, onMade, onClose }: TFormProps) {
               <CheckboxField
                 size="lg"
                 label={name}
-                description={formatMoney(line.amount, currency)}
+                description={formatMoney(line.left ?? line.amount, currency)}
                 checked={isPicked}
                 onCheckedChange={(checked) => {
                   setIds((current) => (checked ? [...current, line.id] : current.filter((id) => id !== line.id)));
@@ -116,7 +116,11 @@ function CreditForm({ workspaceSlug, invoice, onMade, onClose }: TFormProps) {
                     autoComplete="off"
                     maxLength={16}
                     label={t("invoices.credit.amount_of", { name })}
-                    hint={t(line.budget_id && isPart(line) ? "invoices.credit.part_hint" : "invoices.credit.all_of_it")}
+                    hint={t(
+                      line.budget_id && line.left === line.amount && isPart(line)
+                        ? "invoices.credit.part_hint"
+                        : "invoices.credit.all_of_it"
+                    )}
                     value={amounts[line.id] ?? ""}
                     onChange={(e) => {
                       setAmounts((current) => ({ ...current, [line.id]: e.target.value }));

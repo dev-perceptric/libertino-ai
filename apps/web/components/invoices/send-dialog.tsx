@@ -26,6 +26,7 @@ import { invoiceService } from "@/hooks/use-invoices";
 import { MissingList } from "./draft-notes";
 import { MOST_ADDRESSES, readEmails } from "./emails";
 import { DialogForm, FormDialog } from "./form-dialog";
+import { useShowProblem } from "./helper";
 import { MoneyOverForm } from "./money-over-form";
 import { useOverAgreed } from "./use-over-agreed";
 
@@ -68,6 +69,7 @@ function SendForm(props: TFormProps) {
   const { data: profile } = useUserProfile();
   const days = usePaymentDays(workspaceSlug, invoice.client_id);
   const { ask, dialog } = useOverAgreed();
+  const showProblem = useShowProblem();
   const formatMoney = useMoney();
   const formatDay = useDay();
   const { t } = useTranslation();
@@ -143,6 +145,17 @@ function SendForm(props: TFormProps) {
     }
     if (code === "money_over") {
       setMoneyOver(problem.amount ?? "0");
+      return;
+    }
+    if (code === "sent") {
+      // Someone else was first, so there's nothing left to send here
+      setToast({ type: "info", title: problem.error ?? "" });
+      onSent();
+      try {
+        show(await invoiceService.invoice(workspaceSlug, invoice.id, today()));
+      } catch (error) {
+        showProblem(error);
+      }
       return;
     }
     // Whatever else is wrong is fixed in the window itself
@@ -303,7 +316,7 @@ function SendForm(props: TFormProps) {
               maxLength={2000}
               label={t("invoices.send.message")}
               placeholder={t("invoices.send.message_placeholder")}
-              description={t("invoices.send.message_hint")}
+              description={isInvoice ? t("invoices.send.message_hint") : undefined}
               value={message}
               onChange={(e) => {
                 setMessage(e.target.value);
@@ -318,10 +331,16 @@ function SendForm(props: TFormProps) {
                 placeholder: t("invoices.send.pick_day"),
                 minDate: getTomorrow(),
               })
-            : renderDay("date", t("invoices.send.date"), date ?? today(), setDate, {
-                placeholder: t("invoices.send.pick_day"),
-                maxDate: parseDay(today()),
-              })}
+            : renderDay(
+                "date",
+                t(isInvoice ? "invoices.send.date" : "invoices.document.date"),
+                date ?? today(),
+                setDate,
+                {
+                  placeholder: t("invoices.send.pick_day"),
+                  maxDate: parseDay(today()),
+                }
+              )}
           {isInvoice &&
             renderDay("due_date", t("invoices.send.due_date"), dueDate, setDueDate, {
               placeholder: t("invoices.edit.after_days", { count: days ?? 0 }),

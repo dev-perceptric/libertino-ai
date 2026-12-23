@@ -82,7 +82,7 @@ class TestMaking:
             **{"id": None, "budget_id": None, "service_id": None, "text": "Design", "minutes": 120, "quantity": "2"},
             **{"unit": "hour", "price": "100.00", "discount": "0.00", "tax_rate_id": None, "usual": "200.00"},
             **{"amount": "200.00", "is_custom": False, "is_over": False, "is_hours": True, "month": None},
-            **{"changed": None},
+            **{"changed": None, "left": None},
         }
         [budget] = draft["budgets"]
         assert {**budget, "id": None} == {

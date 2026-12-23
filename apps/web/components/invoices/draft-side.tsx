@@ -53,7 +53,10 @@ function BudgetFacts({ draft, budget }: { draft: TDraft; budget: TInvoiceBudget 
       value: budget.agreed === null ? t("invoices.side.no_agreed") : formatMoney(budget.agreed, currency),
     },
     { label: t("invoices.side.invoiced"), value: formatMoney(budget.invoiced, currency) },
-    { label: t("invoices.side.this_invoice"), value: formatMoney(budget.this_invoice, currency) },
+    {
+      label: t(invoice.kind === "invoice" ? "invoices.side.this_invoice" : "invoices.credit_note"),
+      value: formatMoney(budget.this_invoice, currency),
+    },
     ...(budget.left === null
       ? []
       : [
@@ -133,7 +136,7 @@ function BudgetFacts({ draft, budget }: { draft: TDraft; budget: TInvoiceBudget 
           )}
         </div>
       )}
-      {budget.group_by && (
+      {budget.group_by && invoice.kind === "invoice" && (
         <SelectField
           size="md"
           label={t("invoices.group.label", { budget: budget.name })}

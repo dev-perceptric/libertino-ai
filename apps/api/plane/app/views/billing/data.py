@@ -16,7 +16,7 @@ from plane.utils.budget import ZERO, add_up
 from plane.utils.budget_periods import today_in
 from plane.utils.client_portal import person_name
 from plane.utils.invoice_content import draft_content, plain_number
-from plane.utils.invoice_credits import pair_of
+from plane.utils.invoice_credits import left_of, pair_of
 from plane.utils.invoice_sending import what_is_missing
 from plane.utils.invoice_sources import Ledger, key_of
 from plane.utils.invoices import LiveDraft, LiveLine, follow, stored_line
@@ -99,6 +99,7 @@ def invoice_data(invoice, money, today) -> dict:
         missing = what_is_missing(invoice, live, settings)
         warning = date_warning(invoice, today)
     pair = None if invoice.sent_at else pair_of(invoice)
+    left = left_of(invoice) if invoice.sent_at and not invoice.is_credit else {}
     row = _row(invoice, live, stand, money, today)
     return {
         **row,
@@ -111,7 +112,7 @@ def invoice_data(invoice, money, today) -> dict:
         "shows_hours": invoice.shows_hours,
         "content": content,
         "style": invoice_style(invoice),
-        "lines": [line_data(line, invoice.currency) for line in live.lines],
+        "lines": [line_data(line, invoice.currency, left.get(line.line.id)) for line in live.lines],
         "budgets": _budgets_data(invoice, live),
         "missing": missing,
         "date_warning": warning,
@@ -165,7 +166,7 @@ def date_warning(invoice, today) -> dict | None:
     return {"number": later.number, "date": later.date.isoformat()} if later else None
 
 
-def line_data(live: LiveLine, currency) -> dict:
+def line_data(live: LiveLine, currency, left=None) -> dict:
     line, changed = live.line, live.changed
     return {
         "id": str(line.id),
@@ -181,6 +182,8 @@ def line_data(live: LiveLine, currency) -> dict:
         "tax_rate_id": str(line.tax_rate_id) if line.tax_rate_id else None,
         "usual": amount_text(live.usual, currency),
         "amount": amount_text(live.amount, currency),
+        # What nobody credited yet, once it's sent
+        "left": amount_text(left, currency),
         "is_custom": line.is_custom,
         "is_over": line.is_over,
         "is_hours": live.is_hours,
