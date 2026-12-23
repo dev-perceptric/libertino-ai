@@ -9,7 +9,6 @@ from django.db import transaction
 from django.utils import timezone
 
 # Third party imports
-from rest_framework.exceptions import NotFound
 from rest_framework.response import Response
 
 # Module imports
@@ -31,7 +30,8 @@ class ProjectCloseEndpoint(BaseAPIView):
     def get_project(self, slug, project_id):
         project = Project.objects.select_related("workspace").get(pk=project_id, workspace__slug=slug)
         if not self.can_see(project):
-            raise NotFound("Project not found")
+            # The same answer as for a project that doesn't exist
+            raise Project.DoesNotExist
         if not is_lead(self.request.user, project):
             raise ClosingError("Only project admins can close a project.", status=403)
         return project

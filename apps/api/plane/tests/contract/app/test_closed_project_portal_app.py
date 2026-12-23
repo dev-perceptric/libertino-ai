@@ -156,7 +156,7 @@ class TestWriting:
             portal.post(f"{PORTAL}/files/", file, format="json"),
         ):
             assert answer.status_code == 403
-            assert answer.data["detail"] == "This project is closed. You can still read everything here."
+            assert answer.data == {"error": "This project is closed. You can still read everything here."}
         assert not IssueComment.objects.exists()
         assert ReviewRound.objects.get().decision == ""
         request.issue.refresh_from_db()

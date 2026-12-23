@@ -9,6 +9,7 @@
 
 from datetime import timedelta
 from unittest import mock
+from uuid import uuid4
 
 import pytest
 from django.core import mail
@@ -400,7 +401,10 @@ class TestAccess:
 
     def test_a_secret_project_is_not_given_away(self, web, person):
         Project.objects.filter(pk=web.id).update(network=0)
-        assert client_for(person()).get(_url(web)).status_code == 404
+        outsider = client_for(person())
+        secret, unknown = outsider.get(_url(web)), outsider.get(f"{BASE}/projects/{uuid4()}/close/")
+        assert secret.status_code == unknown.status_code == 404
+        assert secret.data == unknown.data and secret.data["error"]
 
     def test_members_get_a_reason(self, web, person):
         response = _close(client_for(person(projects=[web])), web)
