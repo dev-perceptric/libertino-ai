@@ -10,8 +10,10 @@ from django.db.models import Q
 from plane.db.models import Budget
 from plane.tests.contract.app.billing.conftest import HOUR, Person
 from plane.tests.contract.app.billing.test_budget_invoiced import CEILING, FIXED, HOURS, Books
-from plane.utils import budget as budget_sums_file
-from plane.utils import invoice_sources
+from plane.utils import (
+    budget as budget_sums_file,
+    invoice_sources,
+)
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 

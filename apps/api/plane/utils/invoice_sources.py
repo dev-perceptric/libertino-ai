@@ -11,7 +11,7 @@ hours as they are now, so a draft follows them.
 
 # Python imports
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID
@@ -21,7 +21,7 @@ from django.db.models import BooleanField, ExpressionWrapper, F, Q, Sum, Value
 from django.db.models.functions import Coalesce
 
 # Module imports
-from plane.db.models import Billing, BudgetKind, BudgetState, InvoiceKind, InvoiceTime, Service
+from plane.db.models import Billing, Budget, BudgetKind, BudgetState, InvoiceKind, InvoiceTime, Service
 from plane.utils.budget import ZERO, LineSums, approved_time, budget_sums, client_price_of, live_time, round_money
 from plane.utils.invoice_sums import split_amount
 from plane.utils.registry import INVOICE_SOURCES, load
@@ -74,6 +74,8 @@ class Share:
     over: dict[UUID, int]
     usual: Decimal
     over_usual: Decimal
+    # Past the ceiling, and nobody chose to bill them
+    unbilled: dict[UUID, int]
 
     @property
     def minutes(self):
@@ -83,50 +85,65 @@ class Share:
     def over_minutes(self):
         return sum(self.over.values())
 
+    def split(self, is_over, currency) -> dict[UUID, tuple[int, Decimal]]:
+        """The minutes and the amount of each entry."""
+        minutes = self.over if is_over else self.inside
+        amounts = split_amount(self.over_usual if is_over else self.usual, list(minutes.values()), currency)
+        return {entry_id: (part, usual) for (entry_id, part), usual in zip(minutes.items(), amounts)}
+
 
 class Pot:
     """The hours of one budget line that aren't on a sent invoice, shared out over the drafts."""
 
     def __init__(self, sums: LineSums, entries: list[Entry], holds: dict[UUID, Hold]):
         self.sums = sums
-        self.entries = entries
+        self.entries = {entry.id: entry for entry in entries}
         self.room = sums.room
         self.taken = 0
         self.held = set()
         self.shares = {draft_id: self._share_of(hold) for draft_id, hold in holds.items()}
 
     def _share_of(self, hold):
-        wanted = (hold.inside | hold.over) - self.held
-        entries = [entry for entry in self.entries if entry.id in wanted]
-        share = self._share(entries, hold.inside, with_over=bool(hold.over))
+        """An entry belongs to the first draft that has it."""
+        share = self._share(hold.inside - self.held, hold.over - self.held)
         self.room = None if self.room is None else self.room - share.minutes
         self.taken += share.minutes + share.over_minutes
-        self.held |= wanted
+        self.held |= hold.inside | hold.over
         return share
 
-    def _share(self, entries, inside, with_over=True):
-        """``inside`` are the entries that may take room under the ceiling. The others are billed on top of it."""
-        left, under, over = self.room, {}, {}
-        for entry in entries:
-            part = 0 if entry.id not in inside else entry.free if left is None else min(entry.free, left)
-            left = None if left is None else left - part
-            under[entry.id] = part
-            over[entry.id] = entry.free - part if with_over else 0
-        minutes, over_minutes = sum(under.values()), sum(over.values())
+    def _share(self, inside, over):
+        """``inside`` are the entries that may take room under the ceiling, and ``over`` those that go past it."""
+        left, minutes, over_minutes, unbilled = self.room, {}, {}, {}
+        for entry in self.entries.values():
+            part = 0
+            if entry.id in inside:
+                part = minutes[entry.id] = entry.free if left is None else min(entry.free, left)
+                left = None if left is None else left - part
+            if entry.id in over:
+                over_minutes[entry.id] = entry.free - part
+            elif entry.id in inside and entry.free > part:
+                unbilled[entry.id] = entry.free - part
+        everything, everything_over = sum(minutes.values()), sum(over_minutes.values())
         return Share(
-            inside=under,
-            over=over,
-            usual=self.sums.usual_for(minutes, after=self.taken),
-            over_usual=self.sums.usual_for(over_minutes, after=self.taken + minutes),
+            inside=minutes,
+            over=over_minutes,
+            usual=self.sums.usual_for(everything, after=self.taken),
+            over_usual=self.sums.usual_for(everything_over, after=self.taken + everything),
+            unbilled=unbilled,
         )
 
     def offer(self, until: date) -> Share:
         """What nobody took yet."""
-        entries = [entry for entry in self.entries if entry.id not in self.held and entry.date <= until and entry.free]
-        return self._share(entries, {entry.id for entry in entries})
+        free = {entry.id for entry in self.entries.values() if entry.date <= until and entry.free} - self.held
+        return self._share(free, free)
+
+    def unbilled(self, draft_id, until: date) -> dict[UUID, int]:
+        """Minutes past the ceiling, by entry, that this draft could bill too."""
+        own = self.shares[draft_id].unbilled if draft_id in self.shares else {}
+        return {**own, **{entry_id: part for entry_id, part in self.offer(until).over.items() if part}}
 
     def waiting(self, until: date) -> int:
-        return sum(entry.billed for entry in self.entries if not entry.is_approved and entry.date <= until)
+        return sum(entry.billed for entry in self.entries.values() if not entry.is_approved and entry.date <= until)
 
 
 def find_entries(only_open=False, **fields) -> list[Entry]:
@@ -151,35 +168,77 @@ def find_entries(only_open=False, **fields) -> list[Entry]:
 
 
 def draft_rows(service_ids) -> list[InvoiceTime]:
-    """What drafts took from these budget lines, in the order the drafts were made. Credit notes take nothing."""
+    """What drafts took from these budget lines, in the order the drafts were made.
+
+    A credit note takes nothing, and an invoice that replaces another has the hours of that one.
+    """
     return list(
         InvoiceTime.objects.filter(
-            service__in=service_ids, line__invoice__sent_at__isnull=True, line__invoice__kind=InvoiceKind.INVOICE
+            service__in=service_ids,
+            line__invoice__sent_at__isnull=True,
+            line__invoice__kind=InvoiceKind.INVOICE,
+            line__invoice__replaces__isnull=True,
         )
         .select_related("line__invoice")
         .order_by("line__invoice__created_at", "line__invoice_id", "created_at", "id")
     )
 
 
-class Work:
-    """What there's to bill on one budget."""
+class Ledger:
+    """What these budgets have to bill, and who took what of it. Takes as many queries for one as for all."""
 
-    def __init__(self, budget, sums, pots, on_drafts, until):
-        self.budget = budget
-        self.sums = sums
-        self.pots = pots
+    def __init__(self, budgets, today):
+        self.sums = budget_sums(budgets, today)
+        lines = [line for found in self.sums.values() for line in found.lines if is_billed(line)]
+        self.lines = {line.line.id: line for line in lines}
+        self.rows = draft_rows(self.lines)
+        holds = defaultdict(lambda: defaultdict(Hold))
         # What drafts took of each fixed price, before their discounts
-        self.on_drafts = on_drafts
-        self.until = until
+        self.on_drafts = defaultdict(lambda: ZERO)
+        for row in self.rows:
+            if row.line.group_by and row.entry_id:
+                hold = holds[row.service_id][row.line.invoice_id]
+                (hold.over if row.line.is_over else hold.inside).add(row.entry_id)
+            elif not row.line.group_by:
+                self.on_drafts[row.service_id] += row.usual
+        hours = [line_id for line_id, line in self.lines.items() if line.line.billing == Billing.HOURS]
+        entries = defaultdict(list)
+        for entry in find_entries(only_open=True, service__in=hours) if hours else ():
+            entries[entry.service_id].append(entry)
+        self.pots = {line_id: Pot(self.lines[line_id], entries[line_id], holds[line_id]) for line_id in hours}
+
+    def left(self, line) -> Decimal:
+        """What's left of a fixed price once the drafts are sent. Below zero, they go past it."""
+        return line.to_invoice - self.on_drafts[line.line.id]
+
+
+@dataclass(frozen=True)
+class Work:
+    """What there's to bill on one budget, for hours up to and including ``until``."""
+
+    budget: Budget
+    ledger: Ledger
+    until: date
+
+    @property
+    def sums(self):
+        return self.ledger.sums[self.budget.id]
+
+    @property
+    def priced(self) -> list[LineSums]:
+        return [line for line in self.sums.lines if is_billed(line) and has_price(line)]
 
     @property
     def unpriced(self) -> list[LineSums]:
         """Lines that can't be billed, because nobody said what they cost."""
         return [line for line in self.sums.lines if is_billed(line) and not has_price(line)]
 
+    @property
+    def pots(self) -> list[Pot]:
+        return [self.ledger.pots[line.line.id] for line in self.priced if line.line.billing == Billing.HOURS]
+
     def left(self, line) -> Decimal:
-        """What's left of a fixed price once the drafts are sent."""
-        return max(ZERO, line.to_invoice - self.on_drafts[line.line.id])
+        return max(ZERO, self.ledger.left(line))
 
 
 def is_billed(line) -> bool:
@@ -191,26 +250,10 @@ def has_price(line) -> bool:
 
 
 def work_of(budgets, today, until) -> dict[UUID, Work]:
-    """What there's to bill on each of these budgets. Takes as many queries for one as for all."""
+    """What there's to bill on each of these budgets."""
     budgets = [budget for budget in budgets if budget.kind == BudgetKind.ONE_OFF]
-    sums = budget_sums(budgets, today)
-    lines = [line for found in sums.values() for line in found.lines if is_billed(line) and has_price(line)]
-    holds, on_drafts = defaultdict(lambda: defaultdict(Hold)), defaultdict(lambda: ZERO)
-    for row in draft_rows([line.line.id for line in lines]):
-        if row.entry_id:
-            hold = holds[row.service_id][row.line.invoice_id]
-            (hold.over if row.line.is_over else hold.inside).add(row.entry_id)
-        else:
-            on_drafts[row.service_id] += row.usual
-    entries = defaultdict(list)
-    hours = [line.line.id for line in lines if line.line.billing == Billing.HOURS]
-    for entry in find_entries(only_open=True, service__in=hours):
-        entries[entry.service_id].append(entry)
-    pots = defaultdict(list)
-    for line in lines:
-        if line.line.billing == Billing.HOURS:
-            pots[line.budget.id].append(Pot(line, entries[line.line.id], holds[line.line.id]))
-    return {budget.id: Work(budget, sums[budget.id], pots[budget.id], on_drafts, until) for budget in budgets}
+    ledger = Ledger(budgets, today)
+    return {budget.id: Work(budget, ledger, until) for budget in budgets}
 
 
 class InvoiceSource:
@@ -255,16 +298,14 @@ class Hours(InvoiceSource):
         ]
 
     def claim(self, work, choice):
-        work = replace_until(work, choice.get("until"))
+        work = replace(work, until=choice.get("until") or work.until)
         claims = []
         for pot in work.pots:
-            offer = pot.offer(work.until)
-            entries = {entry.id: entry for entry in pot.entries}
-            taken = [(entry_id, minutes) for entry_id, minutes in offer.inside.items() if minutes]
-            amounts = split_amount(offer.usual, [minutes for _, minutes in taken], pot.sums.currency)
+            parts = pot.offer(work.until).split(False, pot.sums.currency)
             claims += [
-                Claim(pot.sums.line, entries[entry_id], minutes, usual)
-                for (entry_id, minutes), usual in zip(taken, amounts)
+                Claim(pot.sums.line, pot.entries[entry_id], minutes, usual)
+                for entry_id, (minutes, usual) in parts.items()
+                if minutes
             ]
         return claims
 
@@ -279,7 +320,7 @@ class FixedPrice(InvoiceSource):
 
     @staticmethod
     def lines(work):
-        return [line for line in work.sums.lines if line.line.billing == Billing.FIXED and has_price(line)]
+        return [line for line in work.priced if line.line.billing == Billing.FIXED]
 
     def choices(self, work):
         lines = self.lines(work)
@@ -309,10 +350,6 @@ class FixedPrice(InvoiceSource):
         return [Claim(line.line, None, 0, amount) for line, amount in zip(lines, amounts) if amount]
 
 
-def replace_until(work, until):
-    return Work(work.budget, work.sums, work.pots, work.on_drafts, until) if until else work
-
-
 def sources() -> list[InvoiceSource]:
     return [source() for source in load(INVOICE_SOURCES)]
 
@@ -335,7 +372,7 @@ def choices_of(work: Work) -> list[dict]:
 
 def claims_of(work: Work, choice: dict) -> list[Claim]:
     if choice["key"] == "rest":
-        work = replace_until(work, choice.get("until"))
+        work = replace(work, until=choice.get("until") or work.until)
         return [claim for source in sources() for claim in source.rest(work)]
     source = next(source for source in sources() if choice["key"] in source.keys)
     return source.claim(work, choice)

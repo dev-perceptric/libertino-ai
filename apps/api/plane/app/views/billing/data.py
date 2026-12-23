@@ -1,0 +1,225 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+"""How the team reads an invoice."""
+
+# Django imports
+from django.db.models import Prefetch
+
+# Module imports
+from plane.app.views.budget.base import amount_text
+from plane.db.models import Budget, Invoice, InvoiceLine, InvoiceState
+from plane.utils.billing import billing_settings, contact_ref, invoice_contacts, missing_for
+from plane.utils.budget import ZERO, budget_sums
+from plane.utils.budget_periods import today_in
+from plane.utils.client_portal import person_name
+from plane.utils.invoice_content import draft_content, plain_number
+from plane.utils.invoices import LiveDraft, LiveLine, follow, stored_line
+from plane.utils.payments import settled
+
+
+def with_related(invoices):
+    """Everything the answers below read."""
+    credit_notes = Invoice.objects.select_related("client").order_by("created_at")
+    return invoices.select_related(
+        "workspace", "client__workspace", "client__tax_rate", "owner", "credits", "replaces"
+    ).prefetch_related(Prefetch("credit_notes", queryset=credit_notes))
+
+
+def _ref(invoice):
+    return {"id": str(invoice.id), "number": invoice.number} if invoice else None
+
+
+def rows_data(invoices, money, today) -> list[dict]:
+    """Rows of the list. Takes as many queries for one as for a page full."""
+    invoices = list(invoices)
+    live = follow([invoice for invoice in invoices if not invoice.sent_at])
+    stands = settled([invoice for invoice in invoices if invoice.sent_at and not invoice.is_credit])
+    return [_row(invoice, live.get(invoice.id), stands.get(invoice.id), money, today) for invoice in invoices]
+
+
+def _row(invoice, live, stand, money, today) -> dict:
+    sums = live or invoice
+    is_draft = invoice.state == InvoiceState.DRAFT
+    currency = invoice.currency
+    return {
+        "id": str(invoice.id),
+        "kind": invoice.kind,
+        "number": invoice.number,
+        "state": invoice.state,
+        "is_overdue": bool(stand and stand.still_to_pay and invoice.due_date and invoice.due_date < today),
+        "client_id": str(invoice.client_id),
+        "client_name": invoice.client.name,
+        "owner_id": str(invoice.owner_id) if invoice.owner_id else None,
+        "owner_name": person_name(invoice.owner),
+        "currency": currency,
+        "date": invoice.date.isoformat() if invoice.date else None,
+        "due_date": invoice.due_date.isoformat() if invoice.due_date else None,
+        "send_on": invoice.send_on.isoformat() if invoice.send_on else None,
+        "subtotal": amount_text(sums.subtotal, currency),
+        "tax": amount_text(sums.tax, currency),
+        "total": amount_text(sums.total, currency),
+        "still_to_pay": amount_text(stand.still_to_pay, currency) if stand else None,
+        "version": invoice.version,
+        "can_edit": is_draft,
+        "can_send": is_draft and money.sees_all,
+        "sent_at": invoice.sent_at,
+        "opened_at": invoice.first_opened_at,
+        "credits": _ref(invoice.credits),
+        "replaces": _ref(invoice.replaces),
+        "credit_notes": [
+            {
+                **_ref(note),
+                "state": note.state,
+                "date": note.date.isoformat() if note.date else None,
+                # A draft has no total of its own yet
+                "total": amount_text(note.total, currency),
+            }
+            for note in invoice.credit_notes.all()
+        ],
+    }
+
+
+def invoice_data(invoice, money, today) -> dict:
+    """All of one invoice. A draft follows its hours."""
+    settings = billing_settings(invoice.workspace)
+    if invoice.sent_at:
+        live = _stored(invoice)
+        stand = None if invoice.is_credit else settled([invoice])[invoice.id]
+        content, missing, warning = invoice.content, [], None
+    else:
+        live, stand = follow([invoice])[invoice.id], None
+        content = draft_content(invoice, live, settings)
+        missing = _missing(invoice, live, settings)
+        warning = date_warning(invoice, today)
+    return {
+        **_row(invoice, live, stand, money, today),
+        "reference": invoice.reference,
+        "po_number": invoice.po_number,
+        "note": invoice.note,
+        "shows_hours": invoice.shows_hours,
+        "content": content,
+        "lines": [line_data(line, invoice.currency) for line in live.lines],
+        "budgets": _budgets_data(invoice, live),
+        "missing": missing,
+        "date_warning": warning,
+        "recipients": [contact_ref(contact) for contact in invoice_contacts(invoice.client)],
+    }
+
+
+def _stored(invoice) -> LiveDraft:
+    lines = [stored_line(line) for line in InvoiceLine.objects.filter(invoice=invoice).select_related("tax_rate")]
+    return _Sent(lines, invoice)
+
+
+class _Sent:
+    """A sent invoice, with the same names as a draft."""
+
+    ledger = None
+
+    def __init__(self, lines, invoice):
+        self.lines = lines
+        self.subtotal, self.tax, self.total = invoice.subtotal, invoice.tax, invoice.total
+
+
+def _missing(invoice, live, settings) -> list[dict]:
+    missing = missing_for(invoice.client, settings, live.rates)
+    if all(line.is_empty for line in live.lines):
+        missing.append({"key": "lines", "url": None})
+    return missing
+
+
+def date_warning(invoice, today) -> dict | None:
+    """The newest invoice that went out with a later date than this one would get. Numbers and dates run together."""
+    later = (
+        Invoice.objects.filter(
+            workspace=invoice.workspace,
+            kind=invoice.kind,
+            sent_at__isnull=False,
+            date__gt=invoice.date or today,
+        )
+        .order_by("-date", "-sent_at")
+        .first()
+    )
+    return {"number": later.number, "date": later.date.isoformat()} if later else None
+
+
+def line_data(live: LiveLine, currency) -> dict:
+    line, changed = live.line, live.changed
+    return {
+        "id": str(line.id),
+        "budget_id": str(line.budget_id) if line.budget_id else None,
+        "service_id": str(line.service_id) if line.service_id else None,
+        "month": line.month.isoformat() if line.month else None,
+        "text": line.text,
+        "minutes": live.minutes,
+        "quantity": plain_number(live.quantity),
+        "unit": line.unit,
+        "price": amount_text(live.price, currency),
+        "discount": f"{line.discount:.2f}",
+        "tax_rate_id": str(line.tax_rate_id) if line.tax_rate_id else None,
+        "usual": amount_text(live.usual, currency),
+        "amount": amount_text(live.amount, currency),
+        "is_custom": line.is_custom,
+        "is_over": line.is_over,
+        "is_hours": live.is_hours,
+        "changed": changed
+        and {
+            "minutes_before": changed["minutes_before"],
+            "price_before": amount_text(changed["price_before"], currency),
+            "amount_before": amount_text(changed["amount_before"], currency),
+        },
+    }
+
+
+def _budgets_data(invoice, live) -> list[dict]:
+    """The side panel: what each budget on it agreed on, and how much of that is invoiced."""
+    lines = {}
+    for line in live.lines:
+        if line.line.budget_id:
+            lines.setdefault(line.line.budget_id, []).append(line)
+    if live.ledger:
+        sums = live.ledger.sums
+    else:
+        budgets = Budget.objects.filter(id__in=lines).select_related("client__workspace")
+        sums = budget_sums(budgets, today_in(invoice.workspace)) if lines else {}
+    # What the others came to. An invoice that replaces another takes the place of that one
+    counted = [invoice.id] if invoice.sent_at else []
+    counted += [invoice.replaces_id] if invoice.replaces_id and not invoice.sent_at else []
+    own = {}
+    if counted:
+        for line in InvoiceLine.objects.filter(invoice__in=counted, budget__in=lines):
+            own[line.budget_id] = own.get(line.budget_id, ZERO) + line.amount
+    return [
+        _budget_data(sums[budget_id], rows, own.get(budget_id, ZERO), invoice, live)
+        for budget_id, rows in lines.items()
+        if budget_id in sums
+    ]
+
+
+def _budget_data(sums, lines, own, invoice, live) -> dict:
+    currency = invoice.currency
+    here = sum((line.amount for line in lines), ZERO)
+    invoiced = sums.invoiced - own
+    over = {}
+    if live.ledger:
+        today = today_in(invoice.workspace)
+        for line in sums.lines:
+            pot = live.ledger.pots.get(line.line.id)
+            minutes = sum(pot.unbilled(invoice.id, today).values()) if pot else 0
+            if minutes:
+                over[str(line.line.id)] = minutes
+    return {
+        "id": str(sums.budget.id),
+        "name": sums.budget.name,
+        "agreed": amount_text(sums.total, currency),
+        "invoiced": amount_text(invoiced, currency),
+        "this_invoice": amount_text(here, currency),
+        "left": None if sums.total is None else amount_text(sums.total - invoiced - here, currency),
+        # Hours past a ceiling that nobody bills yet, and the lines they're on
+        "over_minutes": sum(over.values()),
+        "service_ids_over": list(over),
+        "waiting_minutes": sum(line.waiting_minutes for line in sums.lines),
+        "group_by": next((line.line.group_by for line in lines if line.is_hours and not line.line.is_over), None),
+    }

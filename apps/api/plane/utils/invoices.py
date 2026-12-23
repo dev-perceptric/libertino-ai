@@ -1,0 +1,561 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+"""Draft invoices: making them, changing them, and following the hours behind them.
+
+A draft keeps which entries it has and what people typed. What those come to is worked out on each read, so hours
+or a price that change show up right away, next to what they were. Nothing is stored by looking.
+
+Everyone takes locks in the same order: the client, invoices, budgets, their lines, time entries, tax rates and
+number series. Each kind goes by id.
+"""
+
+# Python imports
+from collections import defaultdict
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from datetime import timedelta
+from decimal import Decimal
+from uuid import UUID
+
+# Django imports
+from django.db import transaction
+
+# Third party imports
+from rest_framework import status
+from rest_framework.exceptions import APIException
+
+# Module imports
+from plane.db.models import (
+    Budget,
+    ClientCompany,
+    Invoice,
+    InvoiceKind,
+    InvoiceLine,
+    InvoiceTime,
+    PriceUnit,
+    Service,
+    TimeEntry,
+)
+from plane.utils.activity import Change, record_activity
+from plane.utils.billing import billing_settings, rate_for
+from plane.utils.budget import ZERO, decimals, round_money, unit_minutes
+from plane.utils.budget_periods import day_name, today_in
+from plane.utils.client_portal import person_name, visible_client_items
+from plane.utils.invoice_sources import Entry, Ledger, Work, claims_of
+from plane.utils.invoice_sums import TaxTotal, discounted, split_amount, tax_totals
+
+GROUPS = ("line", "work_item", "person", "week", "total")
+OTHER_WORK = "Other work"
+NOTHING_TO_BILL = "There's nothing to bill here yet."
+ONE_CLIENT = "Everything on an invoice has the same client and currency."
+SIGNS = {"USD": "$", "EUR": "€", "GBP": "£", "JPY": "¥"}
+
+
+class InvoiceRefusal(APIException):
+    """Something about an invoice that can't be, in words for whoever asked."""
+
+    status_code = status.HTTP_400_BAD_REQUEST
+
+    def __init__(self, message, **extra):
+        # Not through the base class, which turns numbers and booleans into text
+        self.detail = {"error": message, **extra}
+
+
+class InvoiceConflict(InvoiceRefusal):
+    """Someone was first, or has to look before this can go on."""
+
+    status_code = status.HTTP_409_CONFLICT
+
+    def __init__(self, code, message, **extra):
+        super().__init__(message, code=code, **extra)
+
+
+class OverAgreed(InvoiceConflict):
+    """More of a fixed price than was agreed. ``is_confirmed`` bills it anyway."""
+
+    def __init__(self, over, currency):
+        text = f"This is {money_words(over, currency)} more than you agreed. Bill it anyway?"
+        super().__init__("over_agreed", text, over=str(round_money(over, currency)))
+
+
+def money_words(amount, currency) -> str:
+    """An amount in an English sentence: "$4,840.00", "CHF 4,840.00"."""
+    sign = SIGNS.get(currency, f"{currency} ")
+    return f"{'-' if amount < 0 else ''}{sign}{abs(amount):,.{decimals(currency)}f}"
+
+
+@dataclass(frozen=True)
+class Pick:
+    """What someone wants to bill of one budget. For the ``choices``, see ``plane.utils.invoice_sources``."""
+
+    budget: Budget
+    choices: list[dict]
+    group_by: str = "line"
+
+
+@dataclass
+class LiveRow:
+    """An ``InvoiceTime`` with what it comes to now."""
+
+    row: InvoiceTime
+    minutes: int
+    usual: Decimal
+    # Empty for a part of a fixed price
+    entry: Entry | None = None
+    # The hours were deleted, or are on another budget line now
+    is_gone: bool = False
+
+
+@dataclass
+class LiveLine:
+    line: InvoiceLine
+    minutes: int
+    quantity: Decimal | None
+    price: Decimal | None
+    usual: Decimal
+    amount: Decimal
+    # What it was when someone last looked, if that's something else
+    changed: dict | None = None
+    rows: list[LiveRow] = field(default_factory=list)
+
+    @property
+    def is_hours(self):
+        return bool(self.line.group_by)
+
+    @property
+    def is_empty(self):
+        """All its hours are gone. It isn't on the document anymore."""
+        return self.is_hours and not self.minutes
+
+
+@dataclass
+class LiveDraft:
+    lines: list[LiveLine]
+    currency: str
+    taxes: list[TaxTotal]
+    # Of the budgets on it. Empty for what doesn't follow anything
+    ledger: Ledger | None = None
+
+    @property
+    def subtotal(self):
+        return sum((line.amount for line in self.lines), ZERO)
+
+    @property
+    def tax(self):
+        return sum((tax.amount for tax in self.taxes), ZERO)
+
+    @property
+    def total(self):
+        return self.subtotal + self.tax
+
+    @property
+    def has_changed(self):
+        return any(line.changed for line in self.lines)
+
+    @property
+    def rates(self):
+        """The tax rate of each line on the document, or None."""
+        return [line.line.tax_rate for line in self.lines if not line.is_empty]
+
+
+def is_fixed_in_place(invoice) -> bool:
+    """Whether its lines are what's stored: a sent one, a credit note, or an invoice that replaces another."""
+    return bool(invoice.sent_at or invoice.is_credit or invoice.replaces_id)
+
+
+def stored_line(line, rows=()) -> LiveLine:
+    price = None if line.is_custom else line.price
+    return LiveLine(line, line.minutes, line.quantity, price, line.usual, line.amount, None, list(rows))
+
+
+def follow(drafts: Iterable[Invoice]) -> dict[UUID, LiveDraft]:
+    """What these invoices of one workspace come to now, by id.
+
+    Takes six queries however many there are, three more with retainers, and never writes.
+    """
+    drafts = {draft.id: draft for draft in drafts}
+    lines = defaultdict(list)
+    for line in InvoiceLine.objects.filter(invoice__in=drafts).select_related("tax_rate"):
+        line.invoice = drafts[line.invoice_id]
+        lines[line.invoice_id].append(line)
+    budget_ids = {
+        line.budget_id
+        for draft_id, own in lines.items()
+        if not is_fixed_in_place(drafts[draft_id])
+        for line in own
+        if line.budget_id
+    }
+    ledger, rows = None, defaultdict(list)
+    if budget_ids:
+        budgets = Budget.objects.filter(id__in=budget_ids).select_related("client__workspace")
+        ledger = Ledger(budgets, today_in(next(iter(drafts.values())).workspace))
+        for row in ledger.rows:
+            rows[row.line_id].append(row)
+    found = {}
+    for draft_id, draft in drafts.items():
+        if is_fixed_in_place(draft):
+            live = [stored_line(line) for line in lines[draft_id]]
+        else:
+            shares = _Shares(ledger, draft)
+            live = [_live_line(line, rows[line.id], shares) for line in lines[draft_id]]
+        taxes = tax_totals(((line.line.tax_rate, line.amount) for line in live), draft.currency)
+        found[draft_id] = LiveDraft(live, draft.currency, taxes, None if is_fixed_in_place(draft) else ledger)
+    return found
+
+
+def follow_one(invoice) -> LiveDraft:
+    return follow([invoice])[invoice.id]
+
+
+class _Shares:
+    """What a draft gets of each budget line, by entry."""
+
+    def __init__(self, ledger, draft):
+        self.ledger = ledger
+        self.draft = draft
+        self.parts = {}
+
+    def of(self, row, is_over) -> LiveRow:
+        pot = self.ledger.pots.get(row.service_id)
+        entry = pot.entries.get(row.entry_id) if pot else None
+        if entry is None:
+            return LiveRow(row, 0, ZERO, is_gone=True)
+        key = (row.service_id, is_over)
+        if key not in self.parts:
+            self.parts[key] = pot.shares[self.draft.id].split(is_over, self.draft.currency)
+        minutes, usual = self.parts[key].get(row.entry_id, (0, ZERO))
+        return LiveRow(row, minutes, usual, entry)
+
+
+def _live_line(line, rows, shares) -> LiveLine:
+    currency = shares.draft.currency
+    if not line.budget_id:
+        return stored_line(line)
+    if not line.group_by:
+        return stored_line(line, [LiveRow(row, 0, row.usual) for row in rows])
+    rows = [shares.of(row, line.is_over) for row in rows]
+    minutes, usual = sum(row.minutes for row in rows), sum((row.usual for row in rows), ZERO)
+    quantity, price = (None, None) if line.is_custom else _unit_price(rows, shares.ledger)
+    live = LiveLine(line, minutes, quantity, price, usual, amount_of(line, usual, currency), None, rows)
+    live.changed = _what_changed(live)
+    return live
+
+
+def amount_of(line, usual, currency) -> Decimal:
+    """After the discount. A typed amount takes the place of what the hours come to."""
+    return discounted(line.price if line.is_custom else usual, line.discount, currency)
+
+
+def _unit_price(rows, ledger) -> tuple[Decimal | None, Decimal | None]:
+    """How many units at what price, when all hours are of one budget line. The document only says both when they
+    make the amount, so not for a price with parts of a cent."""
+    services = {row.row.service_id for row in rows if row.minutes}
+    if len(services) != 1:
+        return None, None
+    sums = ledger.lines[services.pop()]
+    if round_money(sums.price, sums.currency) != sums.price:
+        return None, None
+    minutes = sum(row.minutes for row in rows)
+    quantity = Decimal(minutes) / unit_minutes(sums.line.unit, sums.budget)
+    return quantity.quantize(Decimal("0.0001")), sums.price
+
+
+def _what_changed(live) -> dict | None:
+    line = live.line
+    minutes = line.minutes if line.minutes != live.minutes else None
+    if line.is_custom:
+        return None if minutes is None else {"minutes_before": minutes, "price_before": None, "amount_before": None}
+    if minutes is None and line.price == live.price and line.usual == live.usual:
+        return None
+    return {
+        "minutes_before": minutes,
+        "price_before": line.price if line.price != live.price else None,
+        "amount_before": line.amount if line.amount != live.amount else None,
+    }
+
+
+# Saving
+
+
+def save_live(live: LiveDraft, lines: Iterable[LiveLine] | None = None) -> None:
+    """Keep what ``follow`` found, so it counts as seen. Hours that are gone leave the draft."""
+    lines = live.lines if lines is None else list(lines)
+    rows, gone = [], []
+    for found in lines:
+        line = found.line
+        line.minutes, line.usual, line.amount = found.minutes, found.usual, found.amount
+        if found.is_hours:
+            line.quantity = found.quantity
+            if not line.is_custom:
+                line.price = found.price
+        gone += [row.row.pk for row in found.rows if row.is_gone]
+        found.rows = [row for row in found.rows if not row.is_gone]
+        amounts = split_amount(found.amount, [row.usual for row in found.rows], live.currency)
+        for row, amount in zip(found.rows, amounts):
+            row.row.minutes, row.row.usual, row.row.amount = row.minutes, row.usual, amount
+            rows.append(row.row)
+    if gone:
+        InvoiceTime.objects.filter(pk__in=gone).delete(soft=False)
+    names = ["minutes", "quantity", "price", "usual", "amount", "discount", "is_custom", "is_over"]
+    InvoiceLine.objects.bulk_update([found.line for found in lines], names)
+    InvoiceTime.objects.bulk_update(rows, ["minutes", "usual", "amount"])
+
+
+def lock_budgets(budget_ids) -> dict[UUID, Budget]:
+    """Hold these budgets and their lines, so nobody else bills or changes them until this is saved."""
+    budgets = (
+        Budget.objects.select_for_update(no_key=True, of=("self",))
+        .filter(id__in=budget_ids)
+        .select_related("client__workspace")
+        .order_by("id")
+    )
+    found = {budget.id: budget for budget in budgets}
+    lines = Service.objects.select_for_update(no_key=True, of=("self",)).filter(budget__in=found).order_by("id")
+    # Reading them is what takes the locks
+    list(lines.values_list("id", flat=True))
+    return found
+
+
+def lock_budgets_of(draft) -> dict[UUID, Budget]:
+    return lock_budgets(draft.lines.filter(budget__isnull=False).values_list("budget_id", flat=True))
+
+
+@transaction.atomic
+def make_draft(client, currency, picks: list[Pick], *, by, until=None, is_confirmed=False, source="app") -> Invoice:
+    """Make a draft with what was picked. Without picks it's empty, and people type the lines."""
+    client = (
+        ClientCompany.objects.select_for_update(no_key=True, of=("self",))
+        .select_related("workspace", "tax_rate")
+        .get(pk=client.pk)
+    )
+    budgets = lock_budgets([pick.budget.id for pick in picks])
+    owner = by or next((budget.owner for budget in budgets.values()), None)
+    draft = Invoice(
+        workspace=client.workspace,
+        client=client,
+        currency=currency,
+        owner=owner,
+        po_number=", ".join(dict.fromkeys(row.po_number for row in budgets.values() if row.po_number))[:100],
+        note=billing_settings(client.workspace).note,
+        created_by=by,
+    )
+    draft.save(disable_auto_set_user=True)
+    if picks and not add_picks(draft, picks, budgets, until=until, is_confirmed=is_confirmed):
+        raise InvoiceRefusal(NOTHING_TO_BILL)
+    record_activity(draft, "created", actor=by, source=source)
+    return draft
+
+
+def add_picks(draft, picks, budgets, *, until=None, is_confirmed=False) -> list[InvoiceLine]:
+    """Put what was picked on a draft, as new lines. ``budgets`` are the locked ones."""
+    today = today_in(draft.workspace)
+    for budget in budgets.values():
+        if budget.client_id != draft.client_id or budget.currency != draft.currency:
+            raise InvoiceRefusal(ONE_CLIENT, field="budgets")
+    ledger = Ledger(budgets.values(), today)
+    rate, made = rate_for(draft.client), []
+    order = draft.lines.count()
+    over = ZERO
+    for pick in picks:
+        work = Work(budgets[pick.budget.id], ledger, until or today)
+        claims = [claim for choice in pick.choices for claim in claims_of(work, choice)]
+        parts = [(claim.service, claim.entry, claim.minutes, claim.usual) for claim in claims if claim.entry]
+        for group in group_hours(parts, pick.group_by, draft, budgets[pick.budget.id]):
+            made.append(_new_line(draft, group, rate, order + len(made)))
+        for claim in claims:
+            if claim.entry:
+                continue
+            past = max(ZERO, claim.usual - work.left(ledger.lines[claim.service.id]))
+            over += past
+            group = Group(
+                line_text(claim.service),
+                claim.service.budget,
+                claim.service,
+                "",
+                [(claim.service, None, 0, claim.usual)],
+            )
+            made.append(_new_line(draft, group, rate, order + len(made), is_over=past > 0))
+    if over and not is_confirmed:
+        raise OverAgreed(over, draft.currency)
+    if made:
+        # With the quantity and price of each, as a reader sees them
+        live = follow_one(draft)
+        new = {line.id for line in made}
+        save_live(live, [line for line in live.lines if line.line.id in new])
+    return made
+
+
+@dataclass
+class Group:
+    """Hours that make one line of an invoice, as ``(service, entry, minutes, usual)``."""
+
+    text: str
+    budget: Budget
+    # Empty: hours of more than one budget line
+    service: Service | None
+    by: str
+    parts: list[tuple]
+
+
+def group_hours(parts, by, draft, budget) -> list[Group]:
+    """Put hours together the way people picked. They come in order of date for each budget line."""
+    if by == "person" and not billing_settings(draft.workspace).names_people:
+        text = "Names are switched off for invoices. An admin can change that in Billing."
+        raise InvoiceRefusal(text, field="group_by")
+    key_of = _keys(parts, by, draft, budget)
+    groups = defaultdict(list)
+    for part in parts:
+        groups[key_of(part)].append(part)
+    keys = list(groups)
+    if by == "week":
+        keys.sort()
+    elif by == "work_item":
+        # What has no name goes last
+        keys.sort(key=lambda key: key[1] == OTHER_WORK)
+    found = []
+    for key in keys:
+        services = {service.id: service for service, *_ in groups[key]}
+        service = next(iter(services.values())) if len(services) == 1 else None
+        found.append(Group(key[1], budget, service, by, groups[key]))
+    return found
+
+
+def _keys(parts, by, draft, budget):
+    """How to tell the groups apart: a key, and the text on the invoice."""
+    if by == "work_item":
+        names = client_item_names(draft.client_id, {entry.issue_id for _, entry, *_ in parts})
+        return lambda part: (
+            (part[1].issue_id, names[part[1].issue_id]) if part[1].issue_id in names else (None, OTHER_WORK)
+        )
+    if by == "person":
+        entries = TimeEntry.objects.filter(id__in=[entry.id for _, entry, *_ in parts]).select_related("user")
+        names = {entry.user_id: person_name(entry.user) for entry in entries}
+        return lambda part: (part[1].user_id, names[part[1].user_id])
+    if by == "week":
+        return lambda part: _week(part[1].date)
+    if by == "total":
+        return lambda part: (budget.id, budget.name)
+    return lambda part: (part[0].id, line_text(part[0]))
+
+
+def _week(day):
+    monday = day - timedelta(days=day.weekday())
+    return monday, f"Week of {day_name(monday)}"
+
+
+def line_text(service) -> str:
+    return f"{service.name}\n{service.text}" if service.text else service.name
+
+
+def client_item_names(client_id, issue_ids) -> dict[UUID, str]:
+    """The names of these work items, as far as their client can open them."""
+    items = visible_client_items([client_id]).filter(issue__in={pk for pk in issue_ids if pk})
+    return {item.issue_id: item.issue.name for item in items}
+
+
+def _new_line(draft, group, rate, order, is_over=False, discount=ZERO) -> InvoiceLine:
+    usual = sum((usual for *_, usual in group.parts), ZERO)
+    line = InvoiceLine.objects.create(
+        invoice=draft,
+        budget=group.budget,
+        service=group.service,
+        text=group.text,
+        minutes=sum(minutes for _, _, minutes, _ in group.parts),
+        unit=_unit(group),
+        discount=discount,
+        tax_rate=rate,
+        usual=usual,
+        amount=discounted(usual, discount, draft.currency),
+        is_over=is_over,
+        group_by=group.by,
+        sort_order=order,
+    )
+    InvoiceTime.objects.bulk_create(
+        InvoiceTime(line=line, service=service, entry_id=entry.id if entry else None, minutes=minutes, usual=usual)
+        for service, entry, minutes, usual in group.parts
+    )
+    return line
+
+
+def _unit(group):
+    if not group.by:
+        return ""
+    return group.service.unit if group.service else PriceUnit.HOUR
+
+
+def regroup(draft, budget, by, *, actor) -> None:
+    """Make new lines of the hours of one budget. Texts and amounts that were typed go."""
+    live = follow_one(draft)
+    old = [
+        found for found in live.lines if found.line.budget_id == budget.id and found.is_hours and not found.line.is_over
+    ]
+    if not old:
+        raise InvoiceRefusal("There are no hours of this budget on it.", field="budget_id")
+    services = {line.line.id: line.line for line in live.ledger.sums[budget.id].lines}
+    order = list(services)
+    parts = [
+        (services[row.row.service_id], row.entry, row.minutes, row.usual)
+        for found in old
+        for row in found.rows
+        if not row.is_gone
+    ]
+    parts.sort(key=lambda part: (order.index(part[0].id), part[1].date, part[1].created_at, part[1].id))
+    discounts, rates = {found.line.discount for found in old}, {found.line.tax_rate for found in old}
+    discount = discounts.pop() if len(discounts) == 1 else ZERO
+    rate = rates.pop() if len(rates) == 1 else rate_for(draft.client)
+    before = old[0].line.group_by
+    groups = group_hours(parts, by, draft, budget)
+    gone = {found.line.id for found in old}
+    position = next(index for index, found in enumerate(live.lines) if found.line.id in gone)
+    InvoiceLine.objects.filter(id__in=gone).delete(soft=False)
+    made = [_new_line(draft, group, rate, 0, discount=discount) for group in groups]
+    kept = [found.line for found in live.lines if found.line.id not in gone]
+    put_in_order([*kept[:position], *made, *kept[position:]])
+    live = follow_one(draft)
+    new = {line.id for line in made}
+    save_live(live, [found for found in live.lines if found.line.id in new])
+    record_activity(draft, "updated", actor=actor, changes=[Change("group_by", before, by)] if before != by else [])
+
+
+def put_in_order(lines) -> None:
+    for position, line in enumerate(lines):
+        line.sort_order = position
+    InvoiceLine.objects.bulk_update(lines, ["sort_order"])
+
+
+def bill_over(draft, service, *, actor) -> None:
+    """Bill the hours past the ceiling of this line too. More of them later go on the same line."""
+    live = follow_one(draft)
+    pot = live.ledger.pots.get(service.id) if live.ledger else None
+    minutes = pot.unbilled(draft.id, today_in(draft.workspace)) if pot else {}
+    if not minutes:
+        raise InvoiceRefusal("There are no hours over what was agreed.", field="service_id")
+    line = next((row.line for row in live.lines if row.line.is_over and row.line.service_id == service.id), None)
+    if line is None or line.is_custom:
+        own = next((row.line for row in live.lines if row.line.budget_id == service.budget_id), None)
+        rate = own.tax_rate if own else rate_for(draft.client)
+        discount = own.discount if own else ZERO
+        group = Group(f"{service.name}, extra hours", service.budget, service, "line", [])
+        line = _new_line(draft, group, rate, len(live.lines), is_over=True, discount=discount)
+    InvoiceTime.objects.bulk_create(
+        InvoiceTime(line=line, service=service, entry_id=entry_id, minutes=part) for entry_id, part in minutes.items()
+    )
+    live = follow_one(draft)
+    save_live(live, [found for found in live.lines if found.line.id == line.id])
+    change = Change("line_added", None, line.text)
+    record_activity(draft, "updated", actor=actor, changes=[change])
+
+
+def fixed_left(draft, line) -> Decimal:
+    """What this line of a draft can bill of a fixed price before it goes past what was agreed."""
+    budgets = Budget.objects.filter(pk=line.budget_id).select_related("client__workspace")
+    ledger = Ledger(budgets, today_in(draft.workspace))
+    sums = ledger.lines[line.service_id]
+    return max(ZERO, ledger.left(sums) + line.usual)
+
+
+def can_take_budgets(draft) -> bool:
+    """An invoice that replaces another, and a credit note, have what's on the one they're about."""
+    return draft.kind == InvoiceKind.INVOICE and not draft.replaces_id
