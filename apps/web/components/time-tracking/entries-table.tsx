@@ -170,7 +170,7 @@ export function TimeEntriesTable(props: Props) {
           <Checkbox
             aria-label={`${t("time.billable")}: ${entry.work_item || t("budgets.time.hidden")}, ${formatDuration(entry.minutes)}`}
             checked={entry.is_billable}
-            disabled={!entry.can_edit}
+            disabled={!entry.can_edit || entry.is_invoiced}
             onCheckedChange={(checked) => void setBillable(entry, checked)}
           />
         ) : (

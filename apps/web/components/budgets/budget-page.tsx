@@ -6,6 +6,7 @@
 
 import { useRef, useState } from "react";
 import { observer } from "mobx-react";
+import { useSearchParams } from "next/navigation";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -25,11 +26,14 @@ import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
+import { BudgetInvoices } from "@/components/invoices/budget-invoices";
+import { NewInvoiceWizard } from "@/components/invoices/new-invoice-wizard";
 import { showTimeError } from "@/components/time-tracking/helper";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useBudget, useBudgets } from "@/hooks/use-budgets";
+import { useInvoiceAccess } from "@/hooks/use-invoices";
 // services
 import { BudgetService } from "@/services/budget.service";
 // local imports
@@ -44,15 +48,17 @@ import { WhatsLeft } from "./whats-left";
 
 const budgetService = new BudgetService();
 
-const TABS = ["left", "lines", "time"] as const;
+const TABS = ["left", "lines", "time", "invoices"] as const;
 type TTab = (typeof TABS)[number];
 
 /** One budget: what's left of it, what was agreed, and the time on it. */
 export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: string; budgetId: string }) {
   const { workspaceSlug, budgetId } = props;
   // states
-  const [tab, setTab] = useState<TTab>("left");
-  const [open, setOpen] = useState<"edit" | "finish" | "delete" | undefined>();
+  // A link can open one of the others, such as "?tab=time"
+  const asked = useSearchParams().get("tab");
+  const [tab, setTab] = useState<TTab>(TABS.find((value) => value === asked) ?? "left");
+  const [open, setOpen] = useState<"edit" | "finish" | "delete" | "invoice" | undefined>();
   const [isBusy, setIsBusy] = useState(false);
   // refs
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -63,12 +69,16 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
   // hooks
   const { data: budget, error, mutate, canView, reader, show } = useBudget(workspaceSlug, budgetId);
   const { data: list, mutate: reloadList } = useBudgets(workspaceSlug);
+  const invoices = useInvoiceAccess(workspaceSlug);
   const changes = useBudgetChanges(workspaceSlug, budgetId, reader, show);
   const { t } = useTranslation();
   const formatDay = useDay();
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
   // derived values
   const isActive = budget?.state === "active";
+  // The server only tells it to people who see the money of this budget
+  const canInvoice = invoices.canView && budget?.invoiced !== undefined;
+  const tabs = TABS.filter((value) => value !== "invoices" || canInvoice);
   const days = [budget?.starts_on, budget?.ends_on].map((day) => (day ? formatDay(day) : "…"));
   const facts = budget && [
     budget.number,
@@ -130,6 +140,18 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
               </Breadcrumbs>
             </Header.LeftItem>
             <Header.RightItem>
+              {canInvoice && (
+                // On a phone it's on the tab with the invoices
+                <span className="max-sm:hidden">
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    stretch="auto"
+                    label={t("invoices.budget.make")}
+                    onClick={() => setOpen("invoice")}
+                  />
+                </span>
+              )}
               {budget?.can_edit && (
                 <>
                   {isActive ? (
@@ -213,10 +235,19 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                 )}
               </div>
               <div ref={tabsRef}>
-                <Tabs variant="contained" stretch="auto" value={tab} onValueChange={(value) => setTab(value as TTab)}>
+                <Tabs
+                  variant="contained"
+                  stretch="auto"
+                  value={tabs.includes(tab) ? tab : "left"}
+                  onValueChange={(value) => setTab(value as TTab)}
+                >
                   <TabsList aria-label={t("budgets.tabs.label")}>
-                    {TABS.map((value) => (
-                      <Tab key={value} value={value} label={t(`budgets.tabs.${value}`)} />
+                    {tabs.map((value) => (
+                      <Tab
+                        key={value}
+                        value={value}
+                        label={t(value === "invoices" ? "invoices.budget.tab" : `budgets.tabs.${value}`)}
+                      />
                     ))}
                   </TabsList>
                   <TabsPanel value="left">
@@ -234,6 +265,17 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                       <BudgetTime workspaceSlug={workspaceSlug} budget={budget} changes={changes} />
                     </div>
                   </TabsPanel>
+                  {canInvoice && (
+                    <TabsPanel value="invoices">
+                      <div className="pt-6">
+                        <BudgetInvoices
+                          workspaceSlug={workspaceSlug}
+                          budgetId={budgetId}
+                          onMake={() => setOpen("invoice")}
+                        />
+                      </div>
+                    </TabsPanel>
+                  )}
                 </Tabs>
               </div>
               <BudgetFormDialog
@@ -244,6 +286,14 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                 onSaved={show}
                 onClose={() => setOpen(undefined)}
               />
+              {canInvoice && (
+                <NewInvoiceWizard
+                  workspaceSlug={workspaceSlug}
+                  from={{ budget: budgetId }}
+                  isOpen={open === "invoice"}
+                  onClose={() => setOpen(undefined)}
+                />
+              )}
               <LineQuestionDialog question={changes.question} currency={budget.currency} />
             </>
           ) : isMissing ? (

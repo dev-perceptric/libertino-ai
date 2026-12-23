@@ -19,6 +19,7 @@ import { useReloadTime } from "@/hooks/use-time-tracking";
 import { TimeTrackingService } from "@/services/time-tracking.service";
 // local imports
 import { showTimeError, useDuration } from "./helper";
+import { InvoicedEntryActions } from "./invoiced-entry-actions";
 import { TimeFormDialog } from "./time-form-dialog";
 
 const timeTrackingService = new TimeTrackingService();
@@ -48,6 +49,7 @@ export function EntryActions(props: { workspaceSlug: string; entry: TTimeEntry; 
   };
 
   if (!entry.can_edit) return null;
+  if (entry.is_invoiced) return <InvoicedEntryActions workspaceSlug={workspaceSlug} entry={entry} />;
 
   return (
     <>
