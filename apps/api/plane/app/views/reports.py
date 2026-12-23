@@ -7,6 +7,7 @@
 # Python imports
 from datetime import date, timedelta
 from urllib.parse import quote
+from zoneinfo import ZoneInfo
 
 # Django imports
 from django.core.cache import cache
@@ -24,6 +25,7 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
+from plane.bgtasks.report_task import send_test_report
 from plane.db.models import (
     Dashboard,
     Project,
@@ -45,11 +47,13 @@ from plane.utils.reporting.export import download_link, file_or_export
 from plane.utils.reporting.files import CONTENT_TYPES
 from plane.utils.reporting.periods import COMPARES, ReportError
 from plane.utils.reporting.query import Reader
+from plane.utils.reporting.schedule import needs_confirming, next_time, outside_problem
 from plane.utils.time_tracking import is_workspace_admin, team_project_ids
 
 TEAM = [ROLE.ADMIN, ROLE.MEMBER]
 MAX_PAGE = 200
 MAX_PEOPLE = 200
+MAX_EMAILS = 20
 # Opening a report again within the hour isn't noted
 OPENED_AGAIN = timedelta(hours=1)
 UNUSED_AFTER = timedelta(days=183)
@@ -151,6 +155,27 @@ class ReportListSerializer(serializers.Serializer):
     project = serializers.UUIDField(required=False)
     limit = serializers.IntegerField(min_value=1, max_value=MAX_PAGE, default=50)
     offset = serializers.IntegerField(min_value=0, default=0)
+
+
+class ScheduleSerializer(serializers.Serializer):
+    every = serializers.ChoiceField(choices=ReportSchedule.Every.choices)
+    weekday = serializers.IntegerField(min_value=0, max_value=6, default=0)
+    day = serializers.IntegerField(min_value=1, max_value=31, default=1)
+    time = serializers.TimeField()
+    people = serializers.ListField(child=serializers.UUIDField(), max_length=MAX_PEOPLE, default=list)
+    emails = serializers.ListField(child=serializers.EmailField(), max_length=MAX_EMAILS, default=list)
+    format = serializers.ChoiceField(choices=list(CONTENT_TYPES))
+    skips_empty = serializers.BooleanField(default=True)
+    state = serializers.ChoiceField(choices=[ReportSchedule.State.ON, ReportSchedule.State.OFF], default="on")
+    # Whoever sets this up knows the numbers leave the team
+    confirms_outside = serializers.BooleanField(default=False)
+
+    def validate_emails(self, value):
+        return sorted({email.lower() for email in value})
+
+
+class ScheduleTestSerializer(serializers.Serializer):
+    format = serializers.ChoiceField(choices=list(CONTENT_TYPES), required=False)
 
 
 def team_ids(slug):
@@ -373,11 +398,15 @@ class ReportsEndpoint(ReportsBaseView):
 class ReportEndpoint(ReportsEndpoint):
     http_method_names = ["get", "patch", "delete", "head", "options"]
 
-    def editable_report(self, slug, report_id):
-        """Call it inside a transaction: two people can change a report at the same moment."""
+    def changeable_report(self, slug, report_id):
         report = Report.readable_by(self.request.user, slug).get(pk=report_id)
         if not report.can_be_changed_by(self.request.user, is_workspace_admin(self.request.user, slug)):
             raise PermissionDenied({"error": "Only its maker and admins can change this report. You can make a copy."})
+        return report
+
+    def editable_report(self, slug, report_id):
+        """Call it inside a transaction: two people can change a report at the same moment."""
+        report = self.changeable_report(slug, report_id)
         return Report.objects.select_for_update().get(pk=report.id)
 
     @allow_permission(TEAM, level="WORKSPACE")
@@ -389,13 +418,22 @@ class ReportEndpoint(ReportsEndpoint):
             Report.objects.filter(pk=report.pk).update(last_opened_at=now)
         return Response(self.one(slug, report.id))
 
+    def keep_confirmed(self, report, before, is_chosen):
+        """Who sends a report outside the team agrees to their own changes, and never to someone else's."""
+        schedule = report.schedules.filter(owner=self.request.user).first()
+        if schedule and schedule.emails and (is_chosen or schedule.confirmed == before):
+            schedule.confirmed = report.definition()
+            schedule.save(update_fields=["confirmed", "updated_at"])
+
     @allow_permission(TEAM, level="WORKSPACE")
     def patch(self, request, slug, report_id):
         with transaction.atomic():
             report = self.editable_report(slug, report_id)
             serializer = ReportSerializer(data=request.data, partial=True)
             serializer.is_valid(raise_exception=True)
+            before = report.definition()
             self.save_report(report, serializer.validated_data, kept=report.own_definition())
+            self.keep_confirmed(report, before, "definition" in serializer.validated_data)
         return Response(self.one(slug, report.id))
 
     @allow_permission(TEAM, level="WORKSPACE")
@@ -448,3 +486,123 @@ class ReportDownloadEndpoint(ReportsBaseView):
                 "This link worked for seven days. Download the report again.", status=status.HTTP_410_GONE
             )
         return HttpResponseRedirect(link)
+
+
+class ReportScheduleEndpoint(ReportEndpoint):
+    http_method_names = ["get", "put", "delete", "head", "options"]
+
+    def schedule_data(self, schedule):
+        team = team_ids(self.kwargs["slug"])
+        return {
+            "every": schedule.every,
+            "weekday": schedule.weekday,
+            "day": schedule.day,
+            "time": schedule.time.strftime("%H:%M"),
+            "people": [str(id) for id in schedule.people.values_list("id", flat=True) if id in team],
+            "emails": schedule.emails,
+            "format": schedule.format,
+            "skips_empty": schedule.skips_empty,
+            "state": schedule.state,
+            "stop_reason": schedule.stop_reason,
+            "owner_name": person_name(schedule.owner),
+            "next_at": schedule.next_at,
+            "last_sent_at": schedule.last_sent_at,
+            "needs_confirming": needs_confirming(schedule),
+            "timezone": schedule.workspace.timezone,
+        }
+
+    def check_receivers(self, report, data):
+        """A response when it can't be saved like this."""
+        slug = self.kwargs["slug"]
+        if not data["people"] and not data["emails"]:
+            raise ReportError("Pick at least one person to send this to.", "people")
+        if not set(data["people"]) <= team_ids(slug):
+            raise ReportError("Some of these people aren't on your team anymore. Take them out.", "people")
+        if not data["emails"]:
+            return None
+        if not is_workspace_admin(self.request.user, slug):
+            raise ReportError("Only admins can send reports to people outside the team.", "emails", status=403)
+        problem = outside_problem(data["emails"], report.definition(), report.workspace)
+        if problem:
+            raise ReportError(problem, "emails")
+        if data["confirms_outside"]:
+            return None
+        return Response(
+            {
+                "code": "outside",
+                "error": "These people aren't on your team, and they'll see the numbers you see. Send it to them?",
+                "emails": data["emails"],
+            },
+            status=status.HTTP_409_CONFLICT,
+        )
+
+    @allow_permission(TEAM, level="WORKSPACE")
+    def get(self, request, slug, report_id):
+        report = self.changeable_report(slug, report_id)
+        schedule = report.schedules.select_related("workspace", "owner").first()
+        if schedule is None:
+            return Response({"error": "This report isn't sent yet."}, status=status.HTTP_404_NOT_FOUND)
+        return Response(self.schedule_data(schedule))
+
+    @allow_permission(TEAM, level="WORKSPACE")
+    def put(self, request, slug, report_id):
+        """Whoever saves it becomes its owner, so an admin takes over by saving it."""
+        with transaction.atomic():
+            report = self.editable_report(slug, report_id)
+            serializer = ScheduleSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            data = serializer.validated_data
+            refusal = self.check_receivers(report, data)
+            if refusal:
+                return refusal
+            schedule = report.schedules.first() or ReportSchedule(report=report, workspace=report.workspace)
+            before = self.tracked_schedule(schedule)
+            for field in ("every", "weekday", "day", "time", "emails", "format", "skips_empty", "state"):
+                setattr(schedule, field, data[field])
+            schedule.owner = request.user
+            schedule.stop_reason = ""
+            schedule.confirmed = report.definition() if schedule.emails else {}
+            is_on = schedule.state == ReportSchedule.State.ON
+            schedule.next_at = next_time(schedule, timezone.now()) if is_on else None
+            schedule.save()
+            schedule.people.set(data["people"])
+            changes = changes_between(before, self.tracked_schedule(schedule))
+            if changes:
+                record_activity(report, "updated", actor=request.user, changes=changes)
+        return Response(self.schedule_data(schedule))
+
+    def tracked_schedule(self, schedule):
+        if schedule._state.adding:
+            return {}
+        data = self.schedule_data(schedule)
+        kept = ("every", "weekday", "day", "time", "people", "emails", "format", "skips_empty", "state", "owner_name")
+        return {f"schedule.{key}": data[key] for key in kept}
+
+    @allow_permission(TEAM, level="WORKSPACE")
+    def delete(self, request, slug, report_id):
+        with transaction.atomic():
+            report = self.editable_report(slug, report_id)
+            schedule = report.schedules.first()
+            if schedule:
+                before = self.tracked_schedule(schedule)
+                schedule.delete()
+                record_activity(
+                    report, "updated", actor=request.user, changes=changes_between(before, dict.fromkeys(before))
+                )
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ReportScheduleTestEndpoint(ReportEndpoint):
+    http_method_names = ["post", "options"]
+
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug, report_id):
+        """Sends it now, only to the person who asks."""
+        serializer = ScheduleTestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        report = self.changeable_report(slug, report_id)
+        schedule = report.schedules.first()
+        format = serializer.validated_data.get("format") or (schedule.format if schedule else "xlsx")
+        day = timezone.now().astimezone(ZoneInfo(report.workspace.timezone)).date()
+        send_test_report.delay(str(report.id), str(request.user.id), day.isoformat(), format)
+        return Response({"email": request.user.email}, status=status.HTTP_202_ACCEPTED)

@@ -8,6 +8,8 @@ from plane.app.views.reports import (
     ReportDownloadEndpoint,
     ReportEndpoint,
     ReportExportEndpoint,
+    ReportScheduleEndpoint,
+    ReportScheduleTestEndpoint,
     ReportRecordsEndpoint,
     ReportsEndpoint,
     ReportSourcesEndpoint,
@@ -25,4 +27,8 @@ urlpatterns = [
     path(f"{REPORTS}export/", ReportExportEndpoint.as_view(), name="report-export-unsaved"),
     path(f"{REPORTS}exports/<uuid:export_id>/", ReportDownloadEndpoint.as_view(), name="report-download"),
     path(f"{REPORTS}<uuid:report_id>/export/", ReportExportEndpoint.as_view(), name="report-export"),
+    path(f"{REPORTS}<uuid:report_id>/schedule/", ReportScheduleEndpoint.as_view(), name="report-schedule"),
+    path(
+        f"{REPORTS}<uuid:report_id>/schedule/test/", ReportScheduleTestEndpoint.as_view(), name="report-schedule-test"
+    ),
 ]

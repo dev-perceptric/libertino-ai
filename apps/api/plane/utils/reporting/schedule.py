@@ -1,0 +1,240 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+"""Reports that are sent every day, week or month: when, to whom, and with whose access."""
+
+# Python imports
+from calendar import monthrange
+from datetime import date, datetime, timedelta
+from datetime import timezone as dt_timezone
+from zoneinfo import ZoneInfo
+
+# Django imports
+from django.db import transaction
+from django.utils import timezone
+
+# Module imports
+from plane.app.permissions import ROLE
+from plane.db.models import ClientContact, Profile, ReportSchedule, User, WorkspaceMember
+from plane.utils.client_portal import person_name
+from plane.utils.exception_logger import log_exception
+from plane.utils.modules import module_on
+from plane.utils.notify import notify
+from plane.utils.reporting.answers import is_on_team
+from plane.utils.reporting.mail import send_note, send_report
+from plane.utils.reporting.query import Reader
+from plane.utils.time_tracking import is_workspace_admin
+
+ON, OFF, STOPPED = ReportSchedule.State.ON, ReportSchedule.State.OFF, ReportSchedule.State.STOPPED
+AT_ONCE = 100
+
+
+def next_time(schedule, after):
+    """The first time after this one, on the workspace's clock. Nine o'clock stays nine in summer and winter."""
+    zone = ZoneInfo(schedule.workspace.timezone)
+    day = after.astimezone(zone).date()
+    while True:
+        if _is_the_day(schedule, day):
+            found = datetime.combine(day, schedule.time, tzinfo=zone).astimezone(dt_timezone.utc)
+            if found > after:
+                return found
+        day += timedelta(days=1)
+
+
+def _is_the_day(schedule, day):
+    if schedule.every == ReportSchedule.Every.WEEK:
+        return day.weekday() == schedule.weekday
+    if schedule.every == ReportSchedule.Every.MONTH:
+        return day.day == min(schedule.day, monthrange(day.year, day.month)[1])
+    return True
+
+
+# People outside the team
+
+
+def outside_problem(emails, definition, workspace):
+    """Why this report can't go to one of these addresses, or None when it can."""
+    members = WorkspaceMember.objects.filter(workspace=workspace, is_active=True).select_related("member")
+    roles = {member.member.email.lower(): member.role for member in members if member.member.email}
+    companies = {}
+    contacts = ClientContact.objects.filter(company__workspace=workspace, company__deleted_at__isnull=True)
+    for contact in contacts.select_related("company").order_by("company__name"):
+        companies.setdefault(contact.email.lower(), {})[str(contact.company_id)] = contact.company.name
+    only = _only_client(definition)
+    for email in emails:
+        if email in roles:
+            if roles[email] == ROLE.GUEST.value:
+                return f"{email} is a guest here, and guests can't get reports. Take this address out."
+            return f"{email} is on your team. Pick them from the list, so they get their own numbers."
+        if email not in companies:
+            continue
+        names = " and ".join(companies[email].values())
+        if definition["source"] == "projects":
+            return (
+                f"{email} is a contact at {names}. A report about projects can show other clients' work too. "
+                "Send one about hours or work items."
+            )
+        if only not in companies[email]:
+            return (
+                f"{email} is a contact at {names}. Filter this report to {names} first, "
+                "so they can't see other clients' work."
+            )
+        if "note" in definition["columns"] or any(row["field"] == "note" for row in definition["filters"]):
+            return f"{email} is a contact at {names}. Take the notes out of this report first. They're for your team."
+    return None
+
+
+def _only_client(definition):
+    """The one client a report is about, if there is one."""
+    for row in definition["filters"]:
+        if row["field"] == "client" and row["op"] == "is" and len(row["value"]) == 1:
+            return row["value"][0]
+    return None
+
+
+def needs_confirming(schedule):
+    """Whether the report changed since its owner agreed to send it outside the team."""
+    return bool(schedule.emails) and schedule.confirmed != schedule.report.definition()
+
+
+def why_not_outside(schedule):
+    """Why nothing goes outside the team this time, in words for the owner. None when all is well."""
+    if not is_workspace_admin(schedule.owner, schedule.workspace.slug):
+        return "Only admins can send reports to people outside the team, and you aren't one anymore."
+    if needs_confirming(schedule):
+        return "Someone changed this report since you set this up. Take a look, then save how it's sent once more."
+    return outside_problem(schedule.emails, schedule.report.definition(), schedule.workspace)
+
+
+# Sending
+
+
+def due_schedules(now):
+    return (
+        ReportSchedule.objects.filter(
+            state=ON, next_at__lte=now, report__deleted_at__isnull=True, workspace__deleted_at__isnull=True
+        )
+        .select_related("workspace", "report", "owner")
+        .order_by("next_at")
+    )
+
+
+def hand_out_due_reports():
+    """Gives every receiver of every due report a job of their own.
+
+    The next time is saved first, so a crash can lose an email and never sends one twice.
+    """
+    now = timezone.now()
+    while True:
+        with transaction.atomic():
+            # Another worker may be busy with some of these. Those are taken care of
+            due = list(due_schedules(now).select_for_update(skip_locked=True, of=("self",))[:AT_ONCE])
+            for schedule in due:
+                _hand_out(schedule, now)
+        if len(due) < AT_ONCE:
+            return
+
+
+def _hand_out(schedule, now):
+    from plane.bgtasks.report_task import send_outside_note, send_scheduled_report
+
+    workspace = schedule.workspace
+    day = schedule.next_at.astimezone(ZoneInfo(workspace.timezone)).date().isoformat()
+    if schedule.owner is None or not is_on_team(schedule.owner, workspace):
+        _stop(schedule)
+        return
+    schedule.next_at = next_time(schedule, now)
+    is_used = module_on(workspace.slug, "reports")
+    if is_used:
+        schedule.last_sent_at = now
+    schedule.save(update_fields=["next_at", "last_sent_at", "updated_at"])
+    if not is_used:
+        return
+    receivers = [{"user_id": str(id)} for id in schedule.people.values_list("id", flat=True)]
+    problem = _outside_problem_now(schedule)
+    if problem:
+        transaction.on_commit(lambda: send_outside_note.delay(str(schedule.id), problem))
+    else:
+        receivers += [{"email": email} for email in schedule.emails]
+    for receiver in receivers:
+        transaction.on_commit(lambda receiver=receiver: send_scheduled_report.delay(str(schedule.id), day, **receiver))
+
+
+def _outside_problem_now(schedule):
+    try:
+        return why_not_outside(schedule) if schedule.emails else None
+    except Exception as error:
+        # One odd report shouldn't hold up everyone else's
+        log_exception(error)
+        return "Something went wrong on our side. We'll try again next time."
+
+
+def _stop(schedule):
+    """Nobody's access is behind it anymore. An admin can take over."""
+    schedule.state, schedule.stop_reason, schedule.next_at = STOPPED, "owner_left", None
+    schedule.save(update_fields=["state", "stop_reason", "next_at", "updated_at"])
+    workspace, report = schedule.workspace, schedule.report
+    admins = User.objects.filter(
+        member_workspace__workspace=workspace, member_workspace__role=ROLE.ADMIN.value, member_workspace__is_active=True
+    )
+    notify(
+        list(admins.filter(is_active=True).distinct()),
+        workspace=workspace,
+        module="reports",
+        record=report,
+        text_key="reports.notify.owner_left",
+        params={"name": report.name, "person": person_name(schedule.owner)},
+        url=f"/{workspace.slug}/reports",
+    )
+
+
+def send_to_one(schedule, day, user=None, email=None):
+    """The report for one receiver. Everything is checked again, because it can change in the meantime."""
+    workspace = schedule.workspace
+    if user:
+        if schedule.people.filter(pk=user.pk).exists():
+            send_to_user(schedule.report, user, day, schedule.format, skips_empty=schedule.skips_empty)
+        return
+    owner = schedule.owner
+    if owner is None or email not in schedule.emails or not is_on_team(owner, workspace) or why_not_outside(schedule):
+        return
+    _send(schedule.report, owner, day, email, schedule.format, is_outside=True, skips_empty=schedule.skips_empty)
+
+
+def send_to_user(report, user, day, format, *, skips_empty):
+    """With their own access, so two people can get different numbers."""
+    if is_on_team(user, report.workspace):
+        _send(report, user, day, user.email, format, is_outside=False, skips_empty=skips_empty)
+
+
+def _send(report, user, day, to, format, *, is_outside, skips_empty):
+    week_start = Profile.objects.filter(user=user).values_list("start_of_the_week", flat=True).first()
+    with timezone.override(user.user_timezone):
+        send_report(
+            report.definition(),
+            Reader(user, report.workspace, date.fromisoformat(day), week_start or 0),
+            name=report.name,
+            to=to,
+            format=format,
+            url=report_url(report),
+            is_outside=is_outside,
+            skips_empty=skips_empty,
+        )
+
+
+def send_problem(schedule, problem):
+    """Tells the owner why people outside the team didn't get it."""
+    send_note(
+        schedule.owner.email,
+        schedule.workspace,
+        subject=f"We didn't send this outside your team: {schedule.report.name}",
+        heading=f"{schedule.report.name} didn't go outside your team",
+        body=problem,
+        button="Open the report",
+        url=report_url(schedule.report),
+    )
+
+
+def report_url(report):
+    return f"/{report.workspace.slug}/reports/{report.id}"
