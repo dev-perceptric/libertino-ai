@@ -66,6 +66,22 @@ export class ClientsService extends APIService {
       });
   }
 
+  async archiveClient(workspaceSlug: string, companyId: string): Promise<TClientCompany> {
+    return this.post(`/api/workspaces/${workspaceSlug}/clients/${companyId}/archive/`)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  async bringBackClient(workspaceSlug: string, companyId: string): Promise<TClientCompany> {
+    return this.delete(`/api/workspaces/${workspaceSlug}/clients/${companyId}/archive/`)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
   async clientFiles(workspaceSlug: string, companyId: string): Promise<TPortalFileRow[]> {
     return this.get(`/api/workspaces/${workspaceSlug}/clients/${companyId}/files/`)
       .then((response) => response?.data)

@@ -172,6 +172,13 @@ def change_rule(rule_id, data, *, actor):
     return rule
 
 
+def start_again(project, rule_ids, *, actor):
+    """Go on with rules that were paused when their project closed. What passed in the meantime is skipped."""
+    paused = RepeatRule.objects.filter(project=project, id__in=rule_ids, paused_at__isnull=False)
+    for rule_id in paused.values_list("id", flat=True):
+        change_rule(rule_id, {"paused": False}, actor=actor)
+
+
 @transaction.atomic
 def remove_rule(rule, *, actor):
     record_activity(rule, "deleted", actor=actor)

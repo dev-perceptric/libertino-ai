@@ -130,3 +130,5 @@ from .project_template import ProjectTemplate
 from .repeating_work import RepeatedWorkItem, RepeatRule
 from .milestone import Milestone, MilestoneState, MilestoneWorkItem
 from .page_share import PageShare, PageShareComment
+from .bulk_change import BulkChange, BulkChangeKind, BulkChangeState
+from .project_closing import ProjectClosing

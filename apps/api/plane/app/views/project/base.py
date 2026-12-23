@@ -8,7 +8,6 @@ import json
 
 # Django imports
 from django.core.serializers.json import DjangoJSONEncoder
-from django.db import transaction
 from django.db.models import Exists, F, OuterRef, Prefetch, Q, Subquery, Count
 from django.utils import timezone
 
@@ -43,9 +42,9 @@ from plane.db.models import (
 )
 from plane.db.models.intake import IntakeIssueStatus
 from plane.utils.activity import record_activity
+from plane.utils.closing import AlreadyOpen, CantDelete, ClosingError, delete_record, reopen_project
 from plane.utils.host import base_host
 from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_order_by
-from plane.utils.repeating_rules import skip_archived_time
 
 
 def set_up_project(project, user, announce=True):
@@ -411,7 +410,10 @@ class ProjectViewSet(BaseViewSet):
             ).exists()
         ):
             project = Project.objects.get(pk=pk, workspace__slug=slug)
-            project.delete()
+            try:
+                delete_record(project)
+            except CantDelete as e:
+                return Response(e.payload, status=status.HTTP_400_BAD_REQUEST)
             webhook_activity.delay(
                 event="project",
                 verb="deleted",
@@ -451,11 +453,12 @@ class ProjectArchiveUnarchiveEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def delete(self, request, slug, project_id):
         project = Project.objects.get(pk=project_id, workspace__slug=slug)
-        archived_at, project.archived_at = project.archived_at, None
-        with transaction.atomic():
-            project.save()
-            if archived_at:
-                skip_archived_time(project, archived_at)
+        try:
+            reopen_project(project, actor=request.user)
+        except AlreadyOpen:
+            pass
+        except ClosingError as e:
+            return Response({"error": str(e)}, status=e.status)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

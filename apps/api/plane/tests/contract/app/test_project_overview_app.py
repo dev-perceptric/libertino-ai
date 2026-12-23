@@ -147,6 +147,11 @@ class TestOverview:
         assert data["attention_count"] == 3 and data["waiting"]["count"] == 1
         assert data["attention"][0]["can_remind"] is True
 
+    def test_a_closed_project_keeps_its_progress(self, admin, base, web):
+        _issue(web), _issue(web, "completed"), _issue(web, "completed", archived_at=TODAY)
+        type(web).objects.filter(pk=web.id).update(archived_at=timezone.now())
+        assert _overview(admin, base)["counts"] == {"todo": 1, "started": 0, "waiting": 0, "done": 1}
+
     def test_work_due_today_is_not_late(self, admin, base, web):
         _issue(web, due=TODAY)
         assert _overview(admin, base)["attention"][0]["kind"] == "due"
@@ -223,7 +228,7 @@ class TestWhatTheClientSees:
         assert [(row["text"], row["project_name"], row["author"]) for row in rows] == [
             (UPDATE["text"], "Project WEB", "Tess Hill")
         ]
-        assert set(rows[0]) == {"id", "project_name", "health", "text", "author", "created_at"}
+        assert set(rows[0]) == {"id", "project_name", "health", "text", "author", "created_at", "is_closed"}
         assert _client(dana).get("/api/portal/northside/updates/").json() == []
         assert _client(UserFactory()).get("/api/portal/northside/updates/").status_code == 404
 

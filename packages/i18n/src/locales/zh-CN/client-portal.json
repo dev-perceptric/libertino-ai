@@ -77,6 +77,8 @@
       "request": "请求",
       "received_title": "{portal} 已收到您的请求",
       "received_description": "在对方开始处理之前，您仍可以修改。",
+      "project_closed": "此项目已结束。您仍可以查看这里的所有内容。",
+      "project_closed_badge": "项目已结束",
       "closed_title": "{portal} 已关闭此请求",
       "closed_description": "如果您仍有需要，请留下评论，团队会回复您。",
       "not_found_title": "找不到此请求",
@@ -159,6 +161,8 @@
     "no_access": {
       "title": "无法打开此门户",
       "description": "您当前登录的是 {email}。如果邀请发到了您的其他邮箱，请使用那个邮箱登录。",
+      "closed_title": "此门户已对{client}关闭",
+      "closed_description": "如果您还需要什么，请联系{workspace}。",
       "switch_account": "使用其他账号"
     },
     "preview": {

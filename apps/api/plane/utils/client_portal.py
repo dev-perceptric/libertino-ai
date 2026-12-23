@@ -17,10 +17,11 @@ from uuid import UUID
 # Third party imports
 import nh3
 from bs4 import BeautifulSoup
+from rest_framework.exceptions import PermissionDenied
 
 # Django imports
 from django.db import transaction
-from django.db.models import Exists, OuterRef, Prefetch, Subquery
+from django.db.models import Exists, OuterRef, Prefetch, Q, Subquery
 from django.utils import timezone
 
 # Module imports
@@ -33,6 +34,7 @@ from plane.db.models import (
     IntakeIssue,
     IssueComment,
     PortalSettings,
+    ProjectClosing,
     ProjectUpdate,
     ReviewDecision,
     ReviewRound,
@@ -91,19 +93,44 @@ def client_items():
     )
 
 
+def closings(**fields):
+    """The current closing of the project a row belongs to."""
+    return Exists(ProjectClosing.objects.filter(project=OuterRef("project"), reopened_at__isnull=True, **fields))
+
+
+def shared_client_items():
+    """The work items a client can open right now. Their emails are only about these."""
+    return client_items().filter(
+        ~closings(client_keeps_access=False), is_shared=True, company__archived_at__isnull=True
+    )
+
+
 def visible_client_items(company_ids):
     """The work items clients of these companies may see."""
-    return client_items().filter(company_id__in=company_ids, is_shared=True)
+    return shared_client_items().filter(company_id__in=company_ids)
 
 
 def visible_updates(company_ids):
-    """The project updates clients of these companies may read, while the project is still theirs."""
+    """The project updates clients of these companies may read, while the project is still theirs.
+
+    In the archive they're only there when the project was closed and the client kept access.
+    """
     return ProjectUpdate.objects.filter(
+        Q(project__archived_at__isnull=True) | closings(client_keeps_access=True),
         Exists(ClientCompanyProject.objects.filter(company=OuterRef("company"), project=OuterRef("project"))),
         company_id__in=company_ids,
-        project__archived_at__isnull=True,
         project__deleted_at__isnull=True,
     )
+
+
+def is_closed(item):
+    """Whether the project of this work item is archived. A client can only read there."""
+    return item.issue.project.archived_at is not None
+
+
+def refuse_if_closed(item):
+    if is_closed(item):
+        raise PermissionDenied({"error": "This project is closed. You can still read everything here."})
 
 
 def is_waiting(item):
@@ -115,7 +142,7 @@ def client_status(item):
     group = item.issue.state.group if item.issue.state else None
     if item.intake_status in (IntakeIssueStatus.REJECTED, IntakeIssueStatus.DUPLICATE) or group == "cancelled":
         return ClientStatus.CLOSED
-    if item.has_open_round:
+    if item.has_open_round and not is_closed(item):
         return ClientStatus.NEEDS_REVIEW
     if group == "completed":
         return ClientStatus.DONE
@@ -130,6 +157,7 @@ def active_contacts(user):
         user=user,
         invited_at__isnull=False,
         company__deleted_at__isnull=True,
+        company__archived_at__isnull=True,
         company__workspace__deleted_at__isnull=True,
     )
 
@@ -237,7 +265,8 @@ def item_data(item):
         "requested_by": person_name(item.requested_by),
         "created_at": item.created_at,
         "decline_reason": item.decline_reason,
-        "can_edit": item.is_request and is_waiting(item),
+        "can_edit": item.is_request and is_waiting(item) and not is_closed(item),
+        "is_closed": is_closed(item),
     }
 
 
@@ -475,7 +504,11 @@ def invite_contact(contact):
         contact.save(update_fields=["token", "invited_at", "handles_invoices"])
 
 
-def companies_for_project(project_id):
-    return ClientCompany.objects.filter(
+def companies_for_project(project_id, with_archived=False):
+    """The clients work in this project can be shared with. ``with_archived`` also finds those who left:
+    their old work is still theirs, so it matters when something is about to be shown to another client.
+    """
+    companies = ClientCompany.objects.filter(
         company_projects__project_id=project_id, company_projects__deleted_at__isnull=True
-    ).distinct()
+    )
+    return (companies if with_archived else companies.filter(archived_at__isnull=True)).distinct()

@@ -4,34 +4,40 @@
  * See the LICENSE file for details.
  */
 
+import { observer } from "mobx-react";
 import { Checkbox } from "@makeplane/propel/components/checkbox";
+import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
 // hooks
 import type { TSelectionHelper } from "@/hooks/use-multiple-select";
+// local imports
+import { REVEALED, SHOWN } from "./reveal";
 
 type Props = {
   className?: string;
-  disabled?: boolean;
   groupID: string;
+  /** What the group is called. Without one, it's everything in the list. */
+  name?: string;
   selectionHelpers: TSelectionHelper;
 };
 
-export function MultipleSelectGroupAction(props: Props) {
-  const { className, disabled = false, groupID, selectionHelpers } = props;
+export const MultipleSelectGroupAction = observer(function MultipleSelectGroupAction(props: Props) {
+  const { className, groupID, name, selectionHelpers } = props;
+  // plane hooks
+  const { t } = useTranslation();
   // derived values
   const groupSelectionStatus = selectionHelpers.isGroupSelected(groupID);
 
-  if (selectionHelpers.isSelectionDisabled) return null;
+  if (!selectionHelpers.isGroupSelectable(groupID)) return null;
 
   return (
-    <span className={cn("inline-flex", className)}>
+    <span className={cn("inline-flex", className, REVEALED, { [SHOWN]: selectionHelpers.getIsSelectionActive() })}>
       <Checkbox
         checked={groupSelectionStatus === "complete"}
         indeterminate={groupSelectionStatus === "partial"}
-        disabled={disabled}
-        aria-label="Select all in group"
+        aria-label={name ? t("bulk_changes.select.group", { group: name }) : t("bulk_changes.select.all")}
         onCheckedChange={() => selectionHelpers.handleGroupClick(groupID)}
       />
     </span>
   );
-}
+});

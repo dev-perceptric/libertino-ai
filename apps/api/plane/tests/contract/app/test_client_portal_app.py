@@ -320,7 +320,7 @@ class TestWhatClientsSee:
             assert secret not in everything, secret
         assert set(items[0]) == {
             "id", "key", "name", "status", "due_date", "request_type", "company_id", "company_name",
-            "requested_by", "created_at", "decline_reason", "can_edit", "can_answer",
+            "requested_by", "created_at", "decline_reason", "can_edit", "can_answer", "is_closed",
         }  # fmt: skip
         assert _open(portal, private_file) == 404
 

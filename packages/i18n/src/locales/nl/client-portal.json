@@ -77,6 +77,8 @@
       "request": "Verzoek",
       "received_title": "{portal} heeft je verzoek ontvangen",
       "received_description": "Je kunt het nog aanpassen totdat ze eraan beginnen.",
+      "project_closed": "Dit project is afgesloten. Je kunt hier alles nog lezen.",
+      "project_closed_badge": "Project afgesloten",
       "closed_title": "{portal} heeft dit verzoek gesloten",
       "closed_description": "Heb je dit nog nodig? Laat een reactie achter, dan komt het team bij je terug.",
       "not_found_title": "We konden dit verzoek niet vinden",
@@ -159,6 +161,8 @@
     "no_access": {
       "title": "We konden dit portaal niet openen",
       "description": "Je bent ingelogd als {email}. Ben je op een ander e-mailadres uitgenodigd? Log dan daarmee in.",
+      "closed_title": "Dit portaal is gesloten voor {client}",
+      "closed_description": "Neem contact op met {workspace} als je nog iets nodig hebt.",
       "switch_account": "Ander account gebruiken"
     },
     "preview": {

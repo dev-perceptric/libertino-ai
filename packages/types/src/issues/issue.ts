@@ -137,24 +137,6 @@ export type TIssuesResponse = {
   total_results: number;
 };
 
-export type TBulkIssueProperties = Pick<
-  TIssue,
-  | "state_id"
-  | "priority"
-  | "label_ids"
-  | "assignee_ids"
-  | "start_date"
-  | "target_date"
-  | "module_ids"
-  | "cycle_id"
-  | "estimate_point"
->;
-
-export type TBulkOperationsPayload = {
-  issue_ids: string[];
-  properties: Partial<TBulkIssueProperties>;
-};
-
 export type TWorkItemWidgets = "sub-work-items" | "relations" | "links" | "attachments";
 
 export type TIssueServiceType = EIssueServiceType.ISSUES | EIssueServiceType.EPICS | EIssueServiceType.WORK_ITEMS;

@@ -192,7 +192,7 @@ export function ClientPeople(props: Props) {
         }
       />
       <MenuContent side="bottom" align="end">
-        {!contact.invited_at && !contact.joined_at && (
+        {!contact.invited_at && !contact.joined_at && !client.archived_at && (
           <>
             <MenuItem
               icon={<Icon icon={MailOutline} />}
@@ -202,7 +202,7 @@ export function ClientPeople(props: Props) {
             <MenuSeparator />
           </>
         )}
-        {contact.token && (
+        {contact.token && !client.archived_at && (
           <>
             <MenuItem
               icon={<Icon icon={MailOutline} />}

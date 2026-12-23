@@ -12,6 +12,7 @@ import useSWR from "swr";
 import { ISSUE_DISPLAY_FILTERS_BY_PAGE } from "@plane/constants";
 import { EIssuesStoreType } from "@plane/types";
 // components
+import { BulkChangeBar } from "@/components/bulk-changes/bar";
 import { ProfileIssuesKanBanLayout } from "@/components/issues/issue-layouts/kanban/roots/profile-issues-root";
 import { ProfileIssuesListLayout } from "@/components/issues/issue-layouts/list/roots/profile-issues-root";
 import { IssuePeekOverview } from "@/components/issues/peek-overview";
@@ -71,6 +72,7 @@ export const ProfileIssuesPage = observer(function ProfileIssuesPage(props: Prop
                   <ProfileIssuesKanBanLayout />
                 ) : null}
               </div>
+              <BulkChangeBar />
             </div>
             {/* peek overview */}
             <IssuePeekOverview />

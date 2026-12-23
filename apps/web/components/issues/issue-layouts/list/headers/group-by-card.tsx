@@ -17,7 +17,6 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
 // components
-import { cn } from "@plane/utils";
 import { ExistingIssuesListModal } from "@/components/core/modals/existing-issues-list-modal";
 import { MultipleSelectGroupAction } from "@/components/core/multiple-select";
 import { CreateUpdateIssueModal } from "@/components/issues/issue-modal/modal";
@@ -33,7 +32,6 @@ interface IHeaderGroupByCard {
   title: string;
   count: number;
   issuePayload: Partial<TIssue>;
-  canEditProperties: (projectId: string | undefined) => boolean;
   disableIssueCreation?: boolean;
   addIssuesToView?: (issueIds: string[]) => Promise<TIssue>;
   selectionHelpers: TSelectionHelper;
@@ -49,7 +47,6 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
     title,
     count,
     issuePayload,
-    canEditProperties,
     disableIssueCreation,
     addIssuesToView,
     selectionHelpers,
@@ -68,9 +65,6 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
   // derived values
   const renderExistingIssueModal = moduleId || cycleId;
   const existingIssuesListModalPayload = moduleId ? { module: moduleId.toString() } : { cycle: true };
-  const isGroupSelectionEmpty = selectionHelpers.isGroupSelected(groupID) === "empty";
-  // auth
-  const canSelectIssues = canEditProperties(projectId?.toString()) && !selectionHelpers.isSelectionDisabled;
 
   const handleAddIssuesToView = async (data: ISearchIssueResponse[]) => {
     if (!workspaceSlug || !projectId) return;
@@ -97,18 +91,13 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
   return (
     <>
       <div className="group/list-header flex w-full flex-shrink-0 items-center gap-2 py-1.5">
-        {canSelectIssues && (
+        {!isEpic && (
           <div className="absolute left-0.5 flex w-4 flex-shrink-0 items-center">
             <MultipleSelectGroupAction
-              className={cn(
-                "pointer-events-none size-3.5 opacity-0 !outline-none group-focus-within/list-header:pointer-events-auto group-focus-within/list-header:opacity-100 group-hover/list-header:pointer-events-auto group-hover/list-header:opacity-100",
-                {
-                  "pointer-events-auto opacity-100": !isGroupSelectionEmpty,
-                }
-              )}
+              className="pointer-events-none size-3.5 opacity-0 !outline-none group-focus-within/list-header:pointer-events-auto group-focus-within/list-header:opacity-100 group-hover/list-header:pointer-events-auto group-hover/list-header:opacity-100"
               groupID={groupID}
+              name={title}
               selectionHelpers={selectionHelpers}
-              disabled={count === 0}
             />
           </div>
         )}

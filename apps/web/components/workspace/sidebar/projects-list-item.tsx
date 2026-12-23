@@ -24,6 +24,7 @@ import {
   MoreHorizontalOutline,
   SettingsOutline,
   ShareAltOutline,
+  TickCircleOutline,
 } from "@makeplane/propel/icons";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
@@ -41,6 +42,7 @@ import { cn } from "@plane/utils";
 // components
 import { DEFAULT_TAB_KEY, getTabUrl } from "@/components/navigation/tab-navigation-utils";
 import { useTabPreferences } from "@/components/navigation/use-tab-preferences";
+import { CloseProjectWizard } from "@/components/project-closing/close-wizard";
 import { LeaveProjectModal } from "@/components/project/leave-project-modal";
 import { PublishProjectModal } from "@/components/project/publish-project/modal";
 import { ProjectCopyMenuItems } from "@/components/project-templates/project-copy-menu-items";
@@ -95,6 +97,7 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
   // states
   const [leaveProjectModalOpen, setLeaveProjectModal] = useState(false);
   const [publishModalOpen, setPublishModal] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
   const [isMenuActive, setIsMenuActive] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const isProjectListOpen = getIsProjectListOpen(projectId);
@@ -302,6 +305,12 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
   return (
     <>
       <PublishProjectModal isOpen={publishModalOpen} projectId={projectId} onClose={() => setPublishModal(false)} />
+      <CloseProjectWizard
+        workspaceSlug={workspaceSlug.toString()}
+        project={project}
+        isOpen={isClosing}
+        onClose={() => setIsClosing(false)}
+      />
       <LeaveProjectModal project={project} isOpen={leaveProjectModalOpen} onClose={() => setLeaveProjectModal(false)} />
       <div key={`${project.id}_${URLProjectId}`}>
         <div
@@ -374,7 +383,7 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
               <div className="flex items-center gap-1">
                 <div
                   className={cn(
-                    "pointer-events-none flex-shrink-0 opacity-0 group-focus-within/project-item:pointer-events-auto group-focus-within/project-item:opacity-100 group-hover/project-item:pointer-events-auto group-hover/project-item:opacity-100",
+                    "pointer-events-none flex-shrink-0 opacity-0 group-focus-within/project-item:pointer-events-auto group-focus-within/project-item:opacity-100 group-hover/project-item:pointer-events-auto group-hover/project-item:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:opacity-100",
                     {
                       "pointer-events-auto opacity-100": isMenuActive,
                     }
@@ -420,6 +429,13 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
                           router.push(`/${workspaceSlug}/settings/projects/${project?.id}`);
                         }}
                       />
+                      {isAdmin && (
+                        <MenuItem
+                          icon={<Icon icon={TickCircleOutline} />}
+                          label={t("project_closing.menu")}
+                          onClick={() => setIsClosing(true)}
+                        />
+                      )}
                       {/* leave project */}
                       {!isAuthorized && (
                         <MenuItem

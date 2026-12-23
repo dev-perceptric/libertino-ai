@@ -147,9 +147,9 @@ export function PortalItemDetail(props: { itemId: string }) {
       </>
     );
 
-  const openRound = item.rounds.find((round) => !round.decision);
+  const openRound = item.is_closed ? undefined : item.rounds.find((round) => !round.decision);
   const answeredRounds = orderBy(
-    item.rounds.filter((round) => round.decision),
+    item.rounds.filter((round) => round.decision || item.is_closed),
     "version",
     "desc"
   );
@@ -158,7 +158,7 @@ export function PortalItemDetail(props: { itemId: string }) {
     item.answers.flatMap((answer) => (typeof answer.value === "string" ? [] : answer.value.map((file) => file.id)))
   );
   const extraFiles = item.files.filter((file) => !answerFileIds.has(file.id));
-  const canAddFiles = !preview && item.status !== "closed";
+  const canAddFiles = !preview && item.status !== "closed" && !item.is_closed;
 
   return (
     <>
@@ -189,7 +189,10 @@ export function PortalItemDetail(props: { itemId: string }) {
                     <ClientStatusBadge status={item.status} audience="client" isForOthers={!isTheirsToAnswer(item)} />
                   </span>
                 </div>
-                {item.status === "closed" && (
+                {item.is_closed && (
+                  <Banner placement="inline" variant="neutral" description={t("client_portal.item.project_closed")} />
+                )}
+                {item.status === "closed" && !(item.is_closed && !item.decline_reason) && (
                   <Banner
                     placement="inline"
                     variant="neutral"
@@ -245,6 +248,7 @@ export function PortalItemDetail(props: { itemId: string }) {
                 <PortalComments
                   itemId={item.id}
                   comments={item.comments}
+                  isReadOnly={item.is_closed}
                   onCommented={(comment) => handleChange({ ...item, comments: [...item.comments, comment] })}
                 />
               </>

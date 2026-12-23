@@ -22,7 +22,7 @@ from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.app.views.budget.base import attention_order, budget_data
 from plane.app.views.portal.team import REMINDER_PAUSE
-from plane.db.models import BudgetState, Issue, Project, ProjectHealth, ProjectMember, ProjectUpdate
+from plane.db.models import BudgetState, Issue, Project, ProjectHealth, ProjectMember, ProjectUpdate, StateGroup
 from plane.utils.activity import changes_between, record_activity
 from plane.utils.budget import budget_sums
 from plane.utils.client_portal import (
@@ -191,7 +191,11 @@ class ProjectOverviewEndpoint(BaseAPIView):
     @staticmethod
     def counts(slug, project_id, waiting_ids):
         groups = Counter()
-        rows = Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id).values_list("id", "state__group")
+        # Not ``issue_objects``: that leaves out everything in a closed project
+        issues = Issue.objects.filter(
+            workspace__slug=slug, project_id=project_id, archived_at__isnull=True, is_draft=False
+        ).exclude(state__group=StateGroup.TRIAGE.value)
+        rows = issues.values_list("id", "state__group")
         for issue_id, group in rows:
             groups["waiting" if str(issue_id) in waiting_ids else group] += 1
         return {

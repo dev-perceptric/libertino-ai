@@ -134,6 +134,7 @@ export const List = observer(function List(props: IList) {
           containerRef={containerRef}
           entities={entities}
           disabled={!isBulkOperationsEnabled || isEpic}
+          isSelectable={(issueId) => canEditProperties(issuesMap[issueId]?.project_id ?? undefined)}
         >
           {(helpers) => (
             <>

@@ -62,7 +62,7 @@ def replace_asset_ids(html, tag, duplicated_assets):
 def update_description(entity, duplicated_assets, tag):
     updated_html = replace_asset_ids(entity.description_html, tag, duplicated_assets)
     entity.description_html = updated_html
-    entity.save()
+    entity.save(disable_auto_set_user=True)
     return updated_html
 
 
@@ -93,7 +93,8 @@ def sync_with_external_service(entity_name, description_html):
     return {}
 
 
-def copy_assets(entity, entity_identifier, project_id, asset_ids, user_id):
+def copy_assets(entity, entity_identifier, project_id, asset_ids, user_id, target_project_id=None):
+    """``target_project_id`` is for copies that end up in another project than the files are in."""
     duplicated_assets = []
     workspace = entity.workspace
     storage = S3Storage()
@@ -118,7 +119,7 @@ def copy_assets(entity, entity_identifier, project_id, asset_ids, user_id):
             workspace=workspace,
             created_by_id=user_id,
             entity_type=original_asset.entity_type,
-            project_id=project_id,
+            project_id=target_project_id or project_id,
             storage_metadata=original_asset.storage_metadata,
             **get_entity_id_field(original_asset.entity_type, entity_identifier),
         )
@@ -136,7 +137,9 @@ def copy_assets(entity, entity_identifier, project_id, asset_ids, user_id):
 
 
 @shared_task
-def copy_s3_objects_of_description_and_assets(entity_name, entity_identifier, project_id, slug, user_id):
+def copy_s3_objects_of_description_and_assets(
+    entity_name, entity_identifier, project_id, slug, user_id, target_project_id=None
+):
     """
     Step 1: Extract asset ids from the description_html of the entity
     Step 2: Duplicate the assets
@@ -152,7 +155,7 @@ def copy_s3_objects_of_description_and_assets(entity_name, entity_identifier, pr
         entity = model_class.objects.get(id=entity_identifier)
         asset_ids = extract_asset_ids(entity.description_html, "image-component")
 
-        duplicated_assets = copy_assets(entity, entity_identifier, project_id, asset_ids, user_id)
+        duplicated_assets = copy_assets(entity, entity_identifier, project_id, asset_ids, user_id, target_project_id)
 
         updated_html = update_description(entity, duplicated_assets, "image-component")
 
@@ -161,7 +164,7 @@ def copy_s3_objects_of_description_and_assets(entity_name, entity_identifier, pr
         if external_data:
             entity.description_json = external_data.get("description_json")
             entity.description_binary = base64.b64decode(external_data.get("description_binary"))
-            entity.save()
+            entity.save(disable_auto_set_user=True)
 
         return
     except Exception as e:

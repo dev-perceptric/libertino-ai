@@ -77,6 +77,8 @@
       "request": "요청",
       "received_title": "{portal}에서 요청을 받았습니다",
       "received_description": "작업이 시작되기 전까지는 내용을 변경할 수 있습니다.",
+      "project_closed": "이 프로젝트는 종료되었습니다. 모든 내용은 계속 볼 수 있습니다.",
+      "project_closed_badge": "프로젝트 종료됨",
       "closed_title": "{portal}에서 이 요청을 종료했습니다",
       "closed_description": "아직 필요하다면 댓글을 남겨 주세요. 팀에서 다시 연락드리겠습니다.",
       "not_found_title": "요청을 찾을 수 없습니다",
@@ -159,6 +161,8 @@
     "no_access": {
       "title": "이 포털을 열 수 없습니다",
       "description": "현재 {email} 계정으로 로그인되어 있습니다. 다른 이메일 주소로 초대를 받았다면 그 주소로 로그인해 주세요.",
+      "closed_title": "{client}의 포털 이용이 종료되었습니다",
+      "closed_description": "아직 필요한 것이 있다면 {workspace}에 문의하세요.",
       "switch_account": "다른 계정 사용"
     },
     "preview": {

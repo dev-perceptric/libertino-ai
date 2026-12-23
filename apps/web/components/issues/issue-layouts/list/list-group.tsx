@@ -275,7 +275,6 @@ export const ListGroup = observer(function ListGroup(props: Props) {
           title={group.name}
           count={groupIssueCount}
           issuePayload={group.payload}
-          canEditProperties={canEditProperties}
           disableIssueCreation={
             disableIssueCreation || isGroupByCreatedBy || isCompletedCycle || isWorkflowIssueCreationDisabled
           }

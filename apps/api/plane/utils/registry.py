@@ -10,7 +10,15 @@ from django.utils.module_loading import import_string
 APPROVAL_KINDS = []  # ApprovalKind classes
 EVENT_LISTENERS = []  # fn(event: dict) -> None
 ABSENCES = []  # See working_time
-CLOSE_CHECKS = ["plane.utils.repeating_work.RepeatingWorkCheck"]  # CloseCheck classes
+CLOSE_CHECKS = [  # CloseCheck classes
+    "plane.utils.closing.OpenWork",
+    "plane.utils.closing.OpenReviews",
+    "plane.utils.closing.WaitingRequests",
+    "plane.utils.closing.LoggedHours",
+    "plane.utils.closing.OpenTimers",
+    "plane.utils.repeating_closing.RepeatingWorkCheck",
+    "plane.utils.budget_closing.ClientBudgets",
+]
 TEMPLATE_PARTS = ["plane.utils.milestones.MilestoneTemplatePart"]  # TemplatePart classes
 PORTAL_SECTIONS = ["plane.utils.shared_pages.documents_section"]  # fn(companies, contacts) -> str | None
 

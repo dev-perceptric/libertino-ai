@@ -61,6 +61,7 @@ from plane.db.models import (
     WorkspaceMember,
     UserRecentVisit,
 )
+from plane.utils.closing import refuse_new_work
 from plane.utils.filters import ComplexFilterBackend, IssueFilterSet
 from plane.utils.global_paginator import paginate
 from plane.utils.grouper import (
@@ -406,6 +407,7 @@ class IssueViewSet(BaseViewSet):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def create(self, request, slug, project_id):
         project = Project.objects.get(pk=project_id)
+        refuse_new_work(project)
 
         serializer = IssueCreateSerializer(
             data=request.data,

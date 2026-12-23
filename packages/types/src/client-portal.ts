@@ -82,6 +82,13 @@ export type TPortalCompany = {
   request_types: TPortalRequestType[];
 };
 
+/** Why someone can't open a portal. The rest is only there for people of a client who was archived. */
+export type TPortalRefusal = {
+  detail?: string;
+  closed_for?: string;
+  workspace_name?: string;
+};
+
 export type TPortal = TPortalSummary & {
   is_preview: boolean;
   user: { name: string; email: string; avatar_url: string | null };
@@ -112,6 +119,8 @@ export type TPortalItem = {
   can_edit: boolean;
   /** The reader may answer reviews of this company. Always off in a preview. */
   can_answer: boolean;
+  /** The project is closed, so the client can only read. */
+  is_closed: boolean;
 };
 
 export type TPortalComment = {
@@ -189,6 +198,8 @@ export type TClientCompany = {
   new_requests: number;
   contacts: TClientContact[];
   created_at: string;
+  /** Their people can't open the portal since then. */
+  archived_at: string | null;
 };
 
 export type TClientCompanyPayload = {

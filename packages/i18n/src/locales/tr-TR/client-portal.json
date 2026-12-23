@@ -77,6 +77,8 @@
       "request": "Talep",
       "received_title": "Talebiniz {portal} ekibine ulaştı",
       "received_description": "Ekip üzerinde çalışmaya başlayana kadar talebinizi değiştirebilirsiniz.",
+      "project_closed": "Bu proje kapatıldı. Buradaki her şeyi okumaya devam edebilirsiniz.",
+      "project_closed_badge": "Proje kapatıldı",
       "closed_title": "{portal} ekibi bu talebi kapattı",
       "closed_description": "Buna hâlâ ihtiyacınız varsa bir yorum bırakın, ekip size dönüş yapacaktır.",
       "not_found_title": "Bu talebi bulamadık",
@@ -159,6 +161,8 @@
     "no_access": {
       "title": "Bu portalı açamadık",
       "description": "{email} olarak giriş yaptınız. Başka bir e-posta adresiyle davet edildiyseniz o adresle giriş yapın.",
+      "closed_title": "Bu portal {client} için kapalı",
+      "closed_description": "Hâlâ bir şeye ihtiyacınız varsa {workspace} ile iletişime geçin.",
       "switch_account": "Başka bir hesap kullan"
     },
     "preview": {

@@ -77,6 +77,8 @@
       "request": "Anfrage",
       "received_title": "{portal} hat Ihre Anfrage erhalten",
       "received_description": "Bis die Arbeit daran beginnt, können Sie sie noch ändern.",
+      "project_closed": "Dieses Projekt ist abgeschlossen. Sie können hier weiterhin alles lesen.",
+      "project_closed_badge": "Projekt abgeschlossen",
       "closed_title": "{portal} hat diese Anfrage geschlossen",
       "closed_description": "Falls Sie das noch brauchen, hinterlassen Sie einen Kommentar. Das Team meldet sich dann bei Ihnen.",
       "not_found_title": "Wir konnten diese Anfrage nicht finden",
@@ -159,6 +161,8 @@
     "no_access": {
       "title": "Wir konnten dieses Portal nicht öffnen",
       "description": "Sie sind als {email} angemeldet. Wenn Sie unter einer anderen E-Mail-Adresse eingeladen wurden, melden Sie sich bitte damit an.",
+      "closed_title": "Dieses Portal ist für {client} geschlossen",
+      "closed_description": "Wenden Sie sich an {workspace}, wenn Sie noch etwas brauchen.",
       "switch_account": "Anderes Konto verwenden"
     },
     "preview": {

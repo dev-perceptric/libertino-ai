@@ -62,4 +62,6 @@ export type TPortalUpdate = {
   text: string;
   author: string;
   created_at: string;
+  /** The project is closed. */
+  is_closed: boolean;
 };

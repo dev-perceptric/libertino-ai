@@ -5,13 +5,11 @@
  */
 
 import { observer } from "mobx-react";
-import { useParams } from "next/navigation";
 // constants
 import { SPREADSHEET_SELECT_GROUP } from "@plane/constants";
 // ui
 import type { IIssueDisplayFilterOptions, IIssueDisplayProperties } from "@plane/types";
 // components
-import { cn } from "@plane/utils";
 import { MultipleSelectGroupAction } from "@/components/core/multiple-select";
 import { SpreadsheetColumnsToggle } from "@/components/issues/spreadsheet-columns-toggle";
 // hooks
@@ -23,7 +21,6 @@ interface Props {
   displayFilters: IIssueDisplayFilterOptions;
   handleDisplayFilterUpdate: (data: Partial<IIssueDisplayFilterOptions>) => void;
   handleDisplayPropertiesUpdate?: (data: Partial<IIssueDisplayProperties>) => void;
-  canEditProperties: (projectId: string | undefined) => boolean;
   isEstimateEnabled: boolean;
   spreadsheetColumnsList: (keyof IIssueDisplayProperties)[];
   selectionHelpers: TSelectionHelper;
@@ -36,19 +33,11 @@ export const SpreadsheetHeader = observer(function SpreadsheetHeader(props: Prop
     displayFilters,
     handleDisplayFilterUpdate,
     handleDisplayPropertiesUpdate,
-    canEditProperties,
     isEstimateEnabled,
     spreadsheetColumnsList,
     selectionHelpers,
     isEpic = false,
   } = props;
-  // router
-  const { projectId } = useParams();
-  // derived values
-  const isGroupSelectionEmpty = selectionHelpers.isGroupSelected(SPREADSHEET_SELECT_GROUP) === "empty";
-  // auth
-  const canSelectIssues = canEditProperties(projectId?.toString()) && !selectionHelpers.isSelectionDisabled;
-
   return (
     <thead className="sticky top-0 left-0 z-[12]">
       <tr>
@@ -60,15 +49,10 @@ export const SpreadsheetHeader = observer(function SpreadsheetHeader(props: Prop
           <div className="flex h-full w-full items-center gap-2 px-page-x">
             {/* Workitem header section */}
             <div className="flex h-full min-w-80 flex-grow items-center gap-1 py-2.5">
-              {canSelectIssues && (
+              {!isEpic && (
                 <div className="absolute left-0.5 flex w-4 flex-shrink-0 items-center">
                   <MultipleSelectGroupAction
-                    className={cn(
-                      "pointer-events-none size-3.5 opacity-0 !outline-none group-hover/list-header:pointer-events-auto group-hover/list-header:opacity-100",
-                      {
-                        "pointer-events-auto opacity-100": !isGroupSelectionEmpty,
-                      }
-                    )}
+                    className="pointer-events-none size-3.5 opacity-0 !outline-none group-hover/list-header:pointer-events-auto group-hover/list-header:opacity-100"
                     groupID={SPREADSHEET_SELECT_GROUP}
                     selectionHelpers={selectionHelpers}
                   />

@@ -15,9 +15,12 @@ import { usePortalUpdates } from "./context";
 /** What the team wrote about the client's projects, the latest for each. */
 export function PortalUpdates() {
   // hooks
-  const { data: updates } = usePortalUpdates();
+  const { data } = usePortalUpdates();
   const { t } = useTranslation();
   const { formatAgo } = useDates();
+
+  // Nothing new comes from a closed project
+  const updates = data?.filter((update) => !update.is_closed);
 
   if (!updates?.length) return null;
 

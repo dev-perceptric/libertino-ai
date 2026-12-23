@@ -28,7 +28,8 @@ export const useClients = (workspaceSlug: string) => {
 /** The client who sees what the team adds to this project. With two clients in it, nobody does. */
 export const useProjectAudience = (workspaceSlug: string, projectId: string | null | undefined) => {
   const { data: clients } = useClients(workspaceSlug);
-  const projectClients = clients?.filter((client) => projectId && client.project_ids.includes(projectId)) ?? [];
+  const projectClients =
+    clients?.filter((client) => projectId && !client.archived_at && client.project_ids.includes(projectId)) ?? [];
   return projectClients.length === 1 && projectClients[0]?.shares_new_work ? projectClients[0] : undefined;
 };
 

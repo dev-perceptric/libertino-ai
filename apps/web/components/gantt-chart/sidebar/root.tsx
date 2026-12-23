@@ -50,8 +50,6 @@ export const GanttChartSidebar = observer(function GanttChartSidebar(props: Prop
     isEpic = false,
   } = props;
 
-  const isGroupSelectionEmpty = selectionHelpers.isGroupSelected(GANTT_SELECT_GROUP) === "empty";
-
   return (
     <Row
       // DO NOT REMOVE THE ID
@@ -72,12 +70,7 @@ export const GanttChartSidebar = observer(function GanttChartSidebar(props: Prop
           {enableSelection && (
             <div className="absolute left-0.5 flex w-4 flex-shrink-0 items-center">
               <MultipleSelectGroupAction
-                className={cn(
-                  "pointer-events-none size-3.5 opacity-0 !outline-none group-hover/list-header:pointer-events-auto group-hover/list-header:opacity-100",
-                  {
-                    "pointer-events-auto opacity-100": !isGroupSelectionEmpty,
-                  }
-                )}
+                className="pointer-events-none size-3.5 opacity-0 !outline-none group-hover/list-header:pointer-events-auto group-hover/list-header:opacity-100"
                 groupID={GANTT_SELECT_GROUP}
                 selectionHelpers={selectionHelpers}
               />

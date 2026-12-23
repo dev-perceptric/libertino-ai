@@ -68,17 +68,20 @@ class ProjectClients:
 
 
 def entries_with_client(slug):
-    return TimeEntry.objects.filter(workspace__slug=slug, project__deleted_at__isnull=True).annotate(
-        item_client_id=Coalesce(
-            F("service__budget__client_id"),
-            Subquery(
-                ClientWorkItem.objects.filter(issue_id=OuterRef("issue_id"), company__deleted_at__isnull=True).values(
-                    "company_id"
-                )[:1]
-            ),
-            output_field=UUIDField(),
-        )
+    return with_client(TimeEntry, slug)
+
+
+def with_client(model, slug):
+    """Time entries or timers, with the client of their budget line, or else the one their work item was given to."""
+    client = Subquery(
+        ClientWorkItem.objects.filter(issue_id=OuterRef("issue_id"), company__deleted_at__isnull=True).values(
+            "company_id"
+        )[:1]
     )
+    # A timer gets its line when it's saved
+    if model is TimeEntry:
+        client = Coalesce(F("service__budget__client_id"), client, output_field=UUIDField())
+    return model.objects.filter(workspace__slug=slug, project__deleted_at__isnull=True).annotate(item_client_id=client)
 
 
 def work_item_client(issue, clients):

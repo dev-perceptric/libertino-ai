@@ -62,6 +62,8 @@ class ClientCompany(BaseModel):
     hourly_rate = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True)
     # The hours this client pays for each month
     monthly_hours = models.PositiveIntegerField(null=True, blank=True)
+    # Their people can't open the portal, and nothing new is shared with them. Hours keep their client
+    archived_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints = [
@@ -234,11 +236,12 @@ def share_new_work(issue):
 
     Only in a project with a single client. With two, one could see work meant for the other.
     A sub-item follows its parent, so hiding a work item also hides what the team adds under it.
+    An archived client still counts, so their work never goes to the other one.
     """
     companies = ClientCompany.objects.filter(
         company_projects__project_id=issue.project_id, company_projects__deleted_at__isnull=True
     )[:2]
-    if len(companies) != 1 or not companies[0].shares_new_work:
+    if len(companies) != 1 or not companies[0].shares_new_work or companies[0].archived_at:
         return
     from plane.utils.modules import module_on
 

@@ -36,7 +36,6 @@ from plane.db.models import (
     ClientWorkItem,
     FileAsset,
     Issue,
-    IssueSubscriber,
     PortalSettings,
     Project,
     ProjectMember,
@@ -58,10 +57,13 @@ from plane.utils.client_portal import (
     companies_for_project,
     file_rows,
     invite_contact,
+    is_closed,
     is_waiting,
     person_name,
     portal_settings_data,
 )
+from plane.utils.client_sharing import SharingRefused, close_comments, share_work_item, subscribe
+from plane.utils.closing import CantDelete, delete_record
 from plane.utils.host import base_host
 from plane.utils.modules import NeedsModule, module_is_off, module_on
 from plane.utils.money import Money
@@ -120,6 +122,7 @@ def company_data(company, is_admin=False, with_money=False, new_requests=None):
         "new_requests": (new_requests or {}).get(company.id, 0),
         "contacts": [contact_data(contact, with_token=is_admin) for contact in company.contacts.all()],
         "created_at": company.created_at,
+        "archived_at": company.archived_at,
     }
 
 
@@ -330,7 +333,7 @@ class ClientsEndpoint(ClientsBaseView):
         else:
             project = None
         # With two clients in a project, the team shares each work item with the right one
-        is_only_client = project is None or not companies_for_project(project.id).exists()
+        is_only_client = project is None or not companies_for_project(project.id, with_archived=True).exists()
         if share_existing and not is_only_client:
             return bad_request("Another client uses this project, so share each work item yourself.")
 
@@ -379,12 +382,16 @@ class ClientEndpoint(ClientsBaseView):
     def delete(self, request, slug, company_id):
         """Close the client's access. The work items stay with the team."""
         company = ClientCompany.objects.get(pk=company_id, workspace__slug=slug)
-        if company.budgets.exists():
-            return bad_request("This client has budgets. Delete those first, or remove the client's people instead.")
-        with transaction.atomic():
-            company.contacts.all().delete()
-            company.delete()
+        try:
+            delete_record(company, before=lambda: (close_comments(company), company.contacts.all().delete()))
+        except CantDelete as e:
+            return Response(e.payload, status=status.HTTP_400_BAD_REQUEST)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def cant_invite(company):
+    """The link in the email wouldn't open anything."""
+    return f"{company.name} is archived. Bring them back to invite people." if company.archived_at else None
 
 
 class ClientContactsEndpoint(ClientsBaseView):
@@ -395,6 +402,8 @@ class ClientContactsEndpoint(ClientsBaseView):
         invite = request.data.get("invite", True)
         if not isinstance(invite, bool):
             return bad_request("Choose if you want to invite this person now.", field="invite")
+        if invite and (refusal := cant_invite(company)):
+            return bad_request(refusal)
         name = str(request.data.get("name") or "").strip()[:255]
         try:
             email = clean_contact_email(slug, request.data.get("email"))
@@ -424,6 +433,8 @@ class ClientContactEndpoint(ClientsBaseView):
         contact = self.get_contact(slug, company_id, contact_id)
         if contact.user_id:
             return bad_request("This person already joined.")
+        if refusal := cant_invite(contact.company):
+            return bad_request(refusal)
         try:
             # They may have joined the team since they were added
             clean_contact_email(slug, contact.email)
@@ -548,7 +559,7 @@ class ClientItemsEndpoint(ClientPageBaseView):
         project_ids = [
             project_id
             for project_id in company.company_projects.values_list("project_id", flat=True)
-            if companies_for_project(project_id).count() == 1
+            if companies_for_project(project_id, with_archived=True).count() == 1
         ]
         return Issue.issue_objects.filter(
             project_id__in=visible_project_ids(self.request.user, slug) & set(project_ids)
@@ -694,11 +705,6 @@ class WorkItemClientEndpoint(BaseAPIView):
         }
         return Response(data, status=status_code)
 
-    @staticmethod
-    def subscribe(issue, user):
-        """Whoever shares the work or sends a version hears what the client says about it."""
-        IssueSubscriber.objects.get_or_create(issue=issue, project_id=issue.project_id, subscriber=user)
-
     @allow_permission(TEAM)
     def get(self, request, slug, project_id, issue_id):
         Issue.objects.get(pk=issue_id, project_id=project_id, workspace__slug=slug)
@@ -721,39 +727,23 @@ class WorkItemClientEndpoint(BaseAPIView):
             return self.respond(slug, project_id, issue_id)
 
         is_shared = bool(request.data.get("is_shared"))
-        if item and item.is_request and not is_shared:
-            return bad_request("The client sent this request, so they always see it.")
-        if not is_shared:
-            if item:
-                ReviewRound.objects.filter(client_item_id=item.id, decision="").delete()
-                ClientWorkItem.objects.filter(pk=item.pk).update(is_shared=False)
-            return self.respond(slug, project_id, issue_id)
-
-        if not module_on(slug, "clients"):
+        # Sharing can always stop, also while the clients are turned off
+        if is_shared and not module_on(slug, "clients"):
             raise module_is_off()
-        companies = {str(company.id): company for company in companies_for_project(project_id)}
-        company = companies.get(str(request.data.get("company_id")))
-        if company is None and item and str(item.company_id) in companies:
-            company = item.company
-        if company is None and len(companies) == 1:
-            company = next(iter(companies.values()))
-        if company is None:
-            return bad_request("Pick the client to share this with.")
-        if item is None:
-            if issue.is_draft or issue.archived_at:
-                return bad_request("Drafts and archived work items can't be shared.")
-            try:
-                with transaction.atomic():
-                    ClientWorkItem.objects.create(project_id=project_id, issue=issue, company=company)
-            except IntegrityError:
-                # Someone else shared it a moment ago
-                return self.respond(slug, project_id, issue_id)
-        elif item.company_id != company.id and item.rounds.all():
-            return bad_request("This client already reviewed the work, so it can't move to another client.")
-        else:
-            ClientWorkItem.objects.filter(pk=item.pk).update(is_shared=True, company=company)
-        self.subscribe(issue, request.user)
+        try:
+            share_work_item(issue, is_shared=is_shared, company_id=request.data.get("company_id"), user=request.user)
+        except SharingRefused as e:
+            return bad_request(str(e))
         return self.respond(slug, project_id, issue_id)
+
+
+def cant_send(item):
+    """Why the client can't be asked for an answer: they, or the project, are done for now."""
+    if item.company.archived_at:
+        return f"{item.company.name} is archived. Bring them back to send them something."
+    if is_closed(item):
+        return "This project is closed. Open it again to send your client something."
+    return None
 
 
 class WorkItemReviewsEndpoint(NeedsModule, WorkItemClientEndpoint):
@@ -766,6 +756,8 @@ class WorkItemReviewsEndpoint(NeedsModule, WorkItemClientEndpoint):
         item = self.get_item(slug, project_id, issue_id)
         if item is None or not item.is_shared:
             return bad_request("Share this work item with a client first.")
+        if refusal := cant_send(item):
+            return bad_request(refusal)
         if is_waiting(item):
             return bad_request("Accept this request first, then send your work for review.")
         note = str(request.data.get("note") or "").strip()
@@ -805,7 +797,7 @@ class WorkItemReviewsEndpoint(NeedsModule, WorkItemClientEndpoint):
                 record_activity(review, "sent", actor=request.user)
         except IntegrityError:
             return bad_request("A version is already waiting for your client's answer.")
-        self.subscribe(item.issue, request.user)
+        subscribe(item.issue, request.user)
         client_review_email.delay(str(review.id))
         return self.respond(slug, project_id, issue_id, status.HTTP_201_CREATED)
 
@@ -835,6 +827,8 @@ class WorkItemReviewReminderEndpoint(NeedsModule, WorkItemClientEndpoint):
         item = self.get_item(slug, project_id, issue_id)
         if item is None or not item.is_shared:
             return bad_request("Share this work item with a client first.")
+        if refusal := cant_send(item):
+            return bad_request(refusal)
         if not approvers(item.company_id).exists():
             return bad_request(f"Nobody who can approve work at {item.company.name} has joined the portal yet.")
         now = timezone.now()

@@ -47,12 +47,13 @@ import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { usePlatformOS } from "@/hooks/use-platform-os";
+import { useProjectClosing } from "@/hooks/use-project-closing";
 // local imports
 import { CoverImage } from "@/components/common/cover-image";
+import { ReopenProjectDialog } from "@/components/project-closing/reopen-dialog";
 import { copyProjectWizard, saveTemplateWizard } from "@/components/project-templates/openers";
 import { DeleteProjectModal } from "./delete-project-modal";
 import { JoinProjectModal } from "./join-project-modal";
-import { ArchiveRestoreProjectModal } from "./archive-restore-modal";
 
 type Props = {
   project: IProject;
@@ -76,6 +77,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
   const [joinProjectModalOpen, setJoinProjectModal] = useState(false);
   const [restoreProject, setRestoreProject] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isPointedAt, setIsPointedAt] = useState(false);
   // refs
   const projectCardRef = useRef(null);
   // router
@@ -107,6 +109,13 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
   const hasMemberRole = project.member_role === EUserPermissions.MEMBER;
   // archive
   const isArchived = !!project.archived_at;
+  const canReopen =
+    isArchived && (hasAdminRole || allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE));
+  // Its menu only offers to delete it when that's possible
+  const { data: closing } = useProjectClosing(
+    workspaceSlug?.toString() ?? "",
+    canReopen && isPointedAt ? project.id : null
+  );
   // local storage
   const { setValue: toggleFavoriteMenu, storedValue: isFavoriteMenuOpen } = useLocalStorage<boolean>(
     IS_FAVORITE_MENU_OPEN,
@@ -210,9 +219,9 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
     {
       key: "restore",
       action: () => setRestoreProject(true),
-      title: t("restore"),
+      title: t("project_closing.reopen.action"),
       icon: RestoreOutline,
-      shouldRender: isArchived && hasAdminRole,
+      shouldRender: canReopen,
     },
     {
       key: "delete",
@@ -220,7 +229,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
       title: t("delete"),
       icon: DeleteOutline,
       variant: "danger",
-      shouldRender: isArchived && hasAdminRole,
+      shouldRender: canReopen && !!closing?.can_delete,
     },
   ];
   const menuItems = getRenderableItems(MENU_ITEMS);
@@ -243,27 +252,27 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
           handleClose={() => setJoinProjectModal(false)}
         />
       )}
-      {/* Restore project modal */}
-      {workspaceSlug && project && (
-        <ArchiveRestoreProjectModal
+      {workspaceSlug && (
+        <ReopenProjectDialog
           workspaceSlug={workspaceSlug.toString()}
-          projectId={project.id}
+          project={project}
           isOpen={restoreProject}
           onClose={() => setRestoreProject(false)}
-          archive={false}
         />
       )}
       <Link
         ref={projectCardRef}
         href={`/${workspaceSlug}/projects/${project.id}/issues`}
         onClick={(e) => {
-          if (!isMemberOfProject || isArchived) {
+          if (!isMemberOfProject) {
             e.preventDefault();
             e.stopPropagation();
             if (!isArchived) setJoinProjectModal(true);
           }
         }}
-        data-prevent-progress={!isMemberOfProject || isArchived}
+        onPointerEnter={() => setIsPointedAt(true)}
+        onFocus={() => setIsPointedAt(true)}
+        data-prevent-progress={!isMemberOfProject}
         className="group/project-card flex w-full flex-col justify-between overflow-hidden rounded-lg border border-subtle-1 bg-layer-2 transition-all duration-300 hover:border-strong hover:shadow-raised-200"
       >
         <ContextMenu parentRef={projectCardRef} items={MENU_ITEMS} />
@@ -283,7 +292,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
               role="presentation"
               data-prevent-progress
               className={cn(
-                "absolute top-3 right-3 z-[1] flex items-center gap-2 opacity-0 transition-opacity duration-200 group-hover/project-card:opacity-100 focus-within:opacity-100",
+                "absolute top-3 right-3 z-[1] flex items-center gap-2 opacity-0 transition-opacity duration-200 group-hover/project-card:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100",
                 { "opacity-100": isMenuOpen }
               )}
               {...stopCardNavigation}

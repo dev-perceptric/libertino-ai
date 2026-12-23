@@ -1,0 +1,105 @@
+{
+  "project_closing": {
+    "menu": "Chiudi progetto",
+    "title": "Chiudi {project}",
+    "intro": "Ecco cosa è ancora aperto. Se ne occupi ora o lasci tutto com’è.",
+    "steps": {
+      "open": "Cosa è ancora aperto",
+      "check": "Controlla e chiudi"
+    },
+    "see_them": "Dai un’occhiata",
+    "nothing_open": "È tutto fatto. Può chiuderlo.",
+    "load_failed": "Non è stato possibile caricare ciò che è ancora aperto. Controlli la connessione e riprovi.",
+    "retry": "Riprova",
+    "already_closed": "{name} ha già chiuso questo progetto.",
+    "already_archived": "Questo progetto è già chiuso.",
+    "closed": {
+      "title": "Questo progetto è chiuso",
+      "by": "{name} lo ha chiuso il {date}.",
+      "on": "È stato chiuso il {date}.",
+      "ask": "Se c’è ancora qualcosa da fare, chieda a un amministratore del progetto di riaprirlo."
+    },
+    "go_to_projects": "Vai ai progetti",
+    "open": {
+      "work_items": {
+        "title": "{count, plural, one {# elemento di lavoro aperto} many {# elementi di lavoro aperti} other {# elementi di lavoro aperti}}",
+        "resolve": "Segna come completati",
+        "resolved": "{count, plural, one {# elemento di lavoro aperto viene segnato come completato.} many {# elementi di lavoro aperti vengono segnati come completati.} other {# elementi di lavoro aperti vengono segnati come completati.}}",
+        "left": "{count, plural, one {# elemento di lavoro aperto resta aperto.} many {# elementi di lavoro aperti restano aperti.} other {# elementi di lavoro aperti restano aperti.}}"
+      },
+      "reviews": {
+        "title": "{count, plural, one {# revisione aspetta il cliente} many {# revisioni aspettano il cliente} other {# revisioni aspettano il cliente}}",
+        "resolve": "Ritira",
+        "resolved": "{count, plural, one {# revisione aperta viene ritirata.} many {# revisioni aperte vengono ritirate.} other {# revisioni aperte vengono ritirate.}}",
+        "left": "{count, plural, one {# revisione resta senza risposta.} many {# revisioni restano senza risposta.} other {# revisioni restano senza risposta.}}"
+      },
+      "requests": {
+        "title": "{count, plural, one {# richiesta aspetta la Sua risposta} many {# richieste aspettano la Sua risposta} other {# richieste aspettano la Sua risposta}}",
+        "left": "{count, plural, one {# richiesta resta senza risposta.} many {# richieste restano senza risposta.} other {# richieste restano senza risposta.}}"
+      }
+    },
+    "client": {
+      "question": "Cosa potrà ancora fare {client} dopo la chiusura?",
+      "keep": "Leggere ciò che ha condiviso",
+      "keep_description": "Non può commentare, rispondere alle revisioni o modificare qualcosa.",
+      "lose": "Perdere l’accesso a questo progetto",
+      "lose_description": "Sparisce dal loro portale finché non riapre il progetto."
+    },
+    "check_intro": "Ecco cosa succede quando lo chiude.",
+    "summary": {
+      "list": "Il progetto passa dal Suo elenco ai progetti archiviati.",
+      "client_keeps": "{client} può ancora leggere ciò che ha condiviso.",
+      "client_loses": "{client} non può più vedere il progetto.",
+      "hours": "Ore, file e commenti restano.",
+      "reopen": "Può riaprirlo quando vuole."
+    },
+    "submit": "Chiudi progetto",
+    "done": "{project} è chiuso. Lo troverà nei progetti archiviati.",
+    "done_title": "Progetto chiuso",
+    "failed": "Il progetto non è stato chiuso",
+    "reopen": {
+      "action": "Riapri",
+      "title": "Riaprire {project}?",
+      "description": "Torna nel Suo elenco con tutto il contenuto. Il lavoro e le revisioni sistemati alla chiusura sono di nuovo aperti e il cliente vede ciò che vedeva prima.",
+      "done_title": "Progetto riaperto",
+      "done": "{project} è di nuovo nel Suo elenco.",
+      "failed": "Il progetto non è stato riaperto"
+    },
+    "settings": {
+      "close_description": "Sistemi ciò che è ancora aperto e lo tolga dal Suo elenco. Può riaprirlo quando vuole.",
+      "delete": "Elimina progetto",
+      "delete_description": "Solo per progetti senza ore. Tutto il contenuto viene eliminato."
+    },
+    "delete": {
+      "refused_title": "Questo progetto non può essere eliminato",
+      "refused_hours": "Ci sono ore registrate. Lo chiuda, invece: le ore restano e il progetto esce dalla Sua lista.",
+      "refused_hours_archived": "Ci sono ore registrate. Resta tra i Suoi progetti archiviati.",
+      "refused_timers": "Qualcuno ha ancora un timer qui. Gli chieda prima di salvarlo o scartarlo, oppure chiuda il progetto.",
+      "refused_timers_archived": "Qualcuno ha ancora un timer qui. Gli chieda prima di salvarlo o scartarlo.",
+      "failed": "Il progetto non è stato eliminato"
+    },
+    "archive_client": {
+      "action": "Archivia cliente",
+      "title": "Archiviare {client}?",
+      "description": "Le loro persone non potranno più aprire il portale. Progetti, ore e file restano a Lei.",
+      "submit": "Archivia cliente",
+      "done_title": "Cliente archiviato",
+      "done": "Troverà {client} nei clienti archiviati.",
+      "failed": "Il cliente non è stato archiviato",
+      "bring_back": "Ripristina",
+      "brought_back_title": "Il cliente è tornato",
+      "brought_back": "Le persone di {client} possono di nuovo aprire il portale.",
+      "bring_back_failed": "Il cliente non è stato ripristinato",
+      "note": "Questo cliente è archiviato. Le loro persone non possono aprire il portale.",
+      "refused_title": "Questo cliente non può essere eliminato",
+      "refused_hours": "Ci sono ore registrate per questo cliente. Lo archivi, invece: le ore restano e le loro persone perdono l’accesso.",
+      "refused_hours_archived": "Ci sono ore registrate per questo cliente. Resta tra i Suoi clienti archiviati.",
+      "refused_timers": "Qualcuno ha ancora un timer su un lavoro per questo cliente. Gli chieda prima di salvarlo o scartarlo, oppure archivi il cliente.",
+      "refused_timers_archived": "Qualcuno ha ancora un timer su un lavoro per questo cliente. Gli chieda prima di salvarlo o scartarlo.",
+      "active": "Attivi",
+      "archived": "Archiviati",
+      "filter": "Quali clienti mostrare",
+      "none_active": "Sono tutti archiviati. Inviti un cliente per ricominciare o ne ripristini uno."
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "project_closing": {
+    "menu": "結束專案",
+    "title": "結束{project}",
+    "intro": "以下內容尚未完成。您可以現在處理，也可以維持原狀。",
+    "steps": {
+      "open": "尚未完成的內容",
+      "check": "檢查並結束"
+    },
+    "see_them": "查看",
+    "nothing_open": "全部完成了。您可以結束專案。",
+    "load_failed": "無法載入尚未完成的內容。請檢查網路連線，然後再試一次。",
+    "retry": "再試一次",
+    "already_closed": "{name}已經結束了此專案。",
+    "already_archived": "此專案已經結束。",
+    "closed": {
+      "title": "此專案已結束",
+      "by": "{name}於{date}結束了此專案。",
+      "on": "此專案於{date}結束。",
+      "ask": "如果還有工作要做，請專案管理員重新開啟它。"
+    },
+    "go_to_projects": "前往專案",
+    "open": {
+      "work_items": {
+        "title": "{count, plural, other {# 個未完成的工作事項}}",
+        "resolve": "標示為完成",
+        "resolved": "{count, plural, other {# 個未完成的工作事項將標示為完成。}}",
+        "left": "{count, plural, other {# 個未完成的工作事項將維持未完成。}}"
+      },
+      "reviews": {
+        "title": "{count, plural, other {# 個審閱正在等待客戶}}",
+        "resolve": "撤回",
+        "resolved": "{count, plural, other {# 個進行中的審閱將撤回。}}",
+        "left": "{count, plural, other {# 個審閱將沒有回覆。}}"
+      },
+      "requests": {
+        "title": "{count, plural, other {# 個請求需要您回覆}}",
+        "left": "{count, plural, other {# 個請求將沒有回覆。}}"
+      }
+    },
+    "client": {
+      "question": "結束後，{client}還能做什麼？",
+      "keep": "仍可查看您分享的內容",
+      "keep_description": "無法留言、回覆審閱或變更任何內容。",
+      "lose": "無法再存取此專案",
+      "lose_description": "在您重新開啟專案之前，它不會出現在客戶入口網站中。"
+    },
+    "check_intro": "結束後會發生以下變化。",
+    "summary": {
+      "list": "專案會從您的清單移到已封存專案。",
+      "client_keeps": "{client}仍可查看您分享的內容。",
+      "client_loses": "{client}將無法再看到此專案。",
+      "hours": "工時、檔案和留言都會保留。",
+      "reopen": "您可以隨時重新開啟。"
+    },
+    "submit": "結束專案",
+    "done": "{project}已結束。您可以在已封存專案中找到它。",
+    "done_title": "專案已結束",
+    "failed": "無法結束專案",
+    "reopen": {
+      "action": "重新開啟",
+      "title": "要重新開啟{project}嗎？",
+      "description": "專案會連同全部內容回到您的清單。結束時處理的工作和審閱會重新開啟，客戶也能看到先前看到的內容。",
+      "done_title": "專案已開啟",
+      "done": "{project}已回到您的清單。",
+      "failed": "無法開啟專案"
+    },
+    "settings": {
+      "close_description": "處理尚未完成的內容，並將專案移出清單。您可以隨時重新開啟。",
+      "delete": "刪除專案",
+      "delete_description": "僅適用於沒有工時的專案。其中的所有內容都會刪除。"
+    },
+    "delete": {
+      "refused_title": "此專案無法刪除",
+      "refused_hours": "專案中有工時。請改為結束專案：工時會保留，專案會從您的清單中移除。",
+      "refused_hours_archived": "專案中有工時。它會保留在已封存的專案中。",
+      "refused_timers": "還有人在此專案上計時。請先請對方儲存或放棄計時，或改為結束專案。",
+      "refused_timers_archived": "還有人在此專案上計時。請先請對方儲存或放棄計時。",
+      "failed": "無法刪除專案"
+    },
+    "archive_client": {
+      "action": "封存客戶",
+      "title": "要封存{client}嗎？",
+      "description": "客戶的聯絡人將無法再開啟入口網站。專案、工時和檔案仍由您保留。",
+      "submit": "封存客戶",
+      "done_title": "客戶已封存",
+      "done": "您可以在已封存客戶中找到{client}。",
+      "failed": "無法封存客戶",
+      "bring_back": "恢復",
+      "brought_back_title": "客戶已恢復",
+      "brought_back": "{client}的聯絡人可以重新開啟入口網站。",
+      "bring_back_failed": "無法恢復客戶",
+      "note": "此客戶已封存。其聯絡人無法開啟入口網站。",
+      "refused_title": "此客戶無法刪除",
+      "refused_hours": "此客戶有工時。請改為封存：工時會保留，其聯絡人將失去存取權限。",
+      "refused_hours_archived": "此客戶有工時。它會保留在已封存的客戶中。",
+      "refused_timers": "還有人在為此客戶的工作計時。請先請對方儲存或放棄計時，或改為封存客戶。",
+      "refused_timers_archived": "還有人在為此客戶的工作計時。請先請對方儲存或放棄計時。",
+      "active": "使用中",
+      "archived": "已封存",
+      "filter": "要顯示哪些客戶",
+      "none_active": "所有客戶都已封存。您可以邀請新客戶，或恢復一個客戶。"
+    }
+  }
+}

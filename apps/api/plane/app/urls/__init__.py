@@ -38,6 +38,8 @@ from .project_templates import urlpatterns as project_template_urls
 from .repeating_work import urlpatterns as repeating_work_urls
 from .milestones import urlpatterns as milestone_urls
 from .shared_pages import urlpatterns as shared_page_urls
+from .project_closing import urlpatterns as project_closing_urls
+from .bulk_changes import urlpatterns as bulk_changes_urls
 
 urlpatterns = [
     *analytic_urls,
@@ -76,4 +78,6 @@ urlpatterns = [
     *repeating_work_urls,
     *milestone_urls,
     *shared_page_urls,
+    *project_closing_urls,
+    *bulk_changes_urls,
 ]

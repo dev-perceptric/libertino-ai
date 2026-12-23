@@ -6,6 +6,7 @@
 
 import { useRef } from "react";
 // plane imports
+import { Badge } from "@makeplane/propel/components/badge";
 import { useTranslation } from "@plane/i18n";
 import type { TPortalItem } from "@plane/types";
 import { renderFormattedDate } from "@plane/utils";
@@ -23,9 +24,12 @@ function PortalItemRow(props: { item: TPortalItem }) {
   const { portal, getPath, isTheirsToAnswer } = usePortal();
   const { t } = useTranslation();
   // derived values
+  const isFinished = item.status === "done" || item.status === "closed";
+  const projectClosed = t("client_portal.item.project_closed_badge");
   const details = [
     portal.companies.length > 1 ? item.company_name : null,
     item.due_date ? t("client_portal.item.due", { date: renderFormattedDate(item.due_date) ?? "" }) : null,
+    item.is_closed && isFinished ? projectClosed : null,
   ].filter(Boolean);
 
   return (
@@ -43,7 +47,11 @@ function PortalItemRow(props: { item: TPortalItem }) {
               {details.join(" · ")}
             </span>
           )}
-          <ClientStatusBadge status={item.status} audience="client" isForOthers={!isTheirsToAnswer(item)} />
+          {item.is_closed && !isFinished ? (
+            <Badge variant="neutral" size="sm" label={projectClosed} />
+          ) : (
+            <ClientStatusBadge status={item.status} audience="client" isForOthers={!isTheirsToAnswer(item)} />
+          )}
         </>
       }
     />

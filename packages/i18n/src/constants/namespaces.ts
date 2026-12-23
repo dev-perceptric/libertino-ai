@@ -48,6 +48,8 @@ export const NAMESPACES = [
   "repeating-work",
   "milestones",
   "shared-pages",
+  "bulk-changes",
+  "project-closing",
 ] as const;
 
 export type TNamespace = (typeof NAMESPACES)[number];

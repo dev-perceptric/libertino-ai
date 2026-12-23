@@ -40,12 +40,12 @@ from plane.db.models import (
     ProjectPage,
 )
 from plane.bgtasks.webhook_task import model_activity, webhook_activity
+from plane.utils.closing import AlreadyOpen, CantDelete, ClosingError, delete_record, reopen_project
 from plane.utils.exception_logger import log_exception
 from .base import BaseAPIView
 from plane.utils.activity import record_activity
 from plane.utils.host import base_host
 from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_order_by
-from plane.utils.repeating_rules import skip_archived_time
 from plane.api.serializers import (
     ProjectSerializer,
     ProjectLiteSerializer,
@@ -653,24 +653,28 @@ class ProjectDetailAPIEndpoint(BaseAPIView):
     @project_docs(
         operation_id="delete_project",
         summary="Delete project",
-        description="Permanently remove a project and all its associated data from the workspace.",
+        description="Delete a project and everything in it. "
+        "Projects with hours can't be deleted. Archive them instead.",
         parameters=[
             PROJECT_PK_PARAMETER,
         ],
         responses={
             204: DELETED_RESPONSE,
+            400: OpenApiResponse(description="The project has hours on it, so it can't be deleted"),
         },
     )
     def delete(self, request, slug, pk):
         """Delete project
 
-        Permanently remove a project and all its associated data from the workspace.
-        Only admins can delete projects and the action cannot be undone.
+        Delete a project and everything in it. Only admins can delete projects.
+        Projects with hours can't be deleted. Archive them instead.
         """
         project = Project.objects.get(pk=pk, workspace__slug=slug)
-        # Delete the user favorite cycle
-        UserFavorite.objects.filter(entity_type="project", entity_identifier=pk, project_id=pk).delete()
-        project.delete()
+        favorites = UserFavorite.objects.filter(entity_type="project", entity_identifier=pk, project_id=pk)
+        try:
+            delete_record(project, before=favorites.delete)
+        except CantDelete as e:
+            return Response(e.payload, status=status.HTTP_400_BAD_REQUEST)
         webhook_activity.delay(
             event="project",
             verb="deleted",
@@ -728,6 +732,8 @@ class ProjectArchiveUnarchiveAPIEndpoint(BaseAPIView):
         request={},
         responses={
             204: UNARCHIVED_RESPONSE,
+            403: OpenApiResponse(description="A project admin closed the project, so a project admin has to open it"),
+            409: OpenApiResponse(description="The project's work is still being changed. Try again in a moment"),
         },
     )
     def delete(self, request, slug, project_id):
@@ -737,11 +743,12 @@ class ProjectArchiveUnarchiveAPIEndpoint(BaseAPIView):
         The project will reappear in active project lists and become fully functional.
         """
         project = Project.objects.get(pk=project_id, workspace__slug=slug)
-        archived_at, project.archived_at = project.archived_at, None
-        with transaction.atomic():
-            project.save()
-            if archived_at:
-                skip_archived_time(project, archived_at)
+        try:
+            reopen_project(project, actor=request.user)
+        except AlreadyOpen:
+            pass
+        except ClosingError as e:
+            return Response({"error": str(e)}, status=e.status)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

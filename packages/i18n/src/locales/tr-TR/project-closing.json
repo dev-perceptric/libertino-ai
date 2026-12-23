@@ -1,0 +1,105 @@
+{
+  "project_closing": {
+    "menu": "Projeyi kapat",
+    "title": "{project} projesini kapat",
+    "intro": "Hâlâ açık olanlar bunlar. Şimdi halledin veya olduğu gibi bırakın.",
+    "steps": {
+      "open": "Hâlâ açık olanlar",
+      "check": "Kontrol et ve kapat"
+    },
+    "see_them": "Göz at",
+    "nothing_open": "Her şey tamam. Kapatabilirsiniz.",
+    "load_failed": "Hâlâ açık olanlar yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+    "retry": "Tekrar dene",
+    "already_closed": "{name} bu projeyi zaten kapattı.",
+    "already_archived": "Bu proje zaten kapalı.",
+    "closed": {
+      "title": "Bu proje kapalı",
+      "by": "{name}, {date} tarihinde kapattı.",
+      "on": "{date} tarihinde kapatıldı.",
+      "ask": "Yapılacak bir şey kaldıysa bir proje yöneticisinden projeyi yeniden açmasını isteyin."
+    },
+    "go_to_projects": "Projelere git",
+    "open": {
+      "work_items": {
+        "title": "{count, plural, one {# açık iş öğesi} other {# açık iş öğesi}}",
+        "resolve": "Tamamlandı olarak işaretle",
+        "resolved": "{count, plural, one {# açık iş öğesi tamamlandı olarak işaretlenecek.} other {# açık iş öğesi tamamlandı olarak işaretlenecek.}}",
+        "left": "{count, plural, one {# açık iş öğesi açık kalır.} other {# açık iş öğesi açık kalır.}}"
+      },
+      "reviews": {
+        "title": "{count, plural, one {# inceleme müşteriyi bekliyor} other {# inceleme müşteriyi bekliyor}}",
+        "resolve": "Geri çek",
+        "resolved": "{count, plural, one {# açık inceleme geri çekilecek.} other {# açık inceleme geri çekilecek.}}",
+        "left": "{count, plural, one {# inceleme yanıtsız kalır.} other {# inceleme yanıtsız kalır.}}"
+      },
+      "requests": {
+        "title": "{count, plural, one {# talep yanıtınızı bekliyor} other {# talep yanıtınızı bekliyor}}",
+        "left": "{count, plural, one {# talep yanıtsız kalır.} other {# talep yanıtsız kalır.}}"
+      }
+    },
+    "client": {
+      "question": "Kapattıktan sonra {client} neler yapabilsin?",
+      "keep": "Paylaştıklarınızı okumaya devam edebilir",
+      "keep_description": "Yorum yapamaz, incelemeleri yanıtlayamaz veya bir şey değiştiremez.",
+      "lose": "Bu projeye erişimini kaybeder",
+      "lose_description": "Siz projeyi yeniden açana kadar portalında görünmez."
+    },
+    "check_intro": "Kapattığınızda şunlar olur.",
+    "summary": {
+      "list": "Proje listenizden arşivlenen projelere taşınır.",
+      "client_keeps": "{client} paylaştıklarınızı okumaya devam edebilir.",
+      "client_loses": "{client} projeyi artık göremez.",
+      "hours": "Saatler, dosyalar ve yorumlar kalır.",
+      "reopen": "İstediğiniz zaman yeniden açabilirsiniz."
+    },
+    "submit": "Projeyi kapat",
+    "done": "{project} kapatıldı. Arşivlenen projelerde bulabilirsiniz.",
+    "done_title": "Proje kapatıldı",
+    "failed": "Proje kapatılamadı",
+    "reopen": {
+      "action": "Yeniden aç",
+      "title": "{project} yeniden açılsın mı?",
+      "description": "İçindeki her şeyle birlikte listenize döner. Kapatırken tamamladığınız işler ve incelemeler yeniden açılır, müşteri de önceden gördüklerini görür.",
+      "done_title": "Proje açıldı",
+      "done": "{project} yeniden listenizde.",
+      "failed": "Proje açılamadı"
+    },
+    "settings": {
+      "close_description": "Hâlâ açık olanları tamamlayın ve projeyi listenizden kaldırın. İstediğiniz zaman yeniden açabilirsiniz.",
+      "delete": "Projeyi sil",
+      "delete_description": "Yalnızca saat kaydı olmayan projeler için. İçindeki her şey silinir."
+    },
+    "delete": {
+      "refused_title": "Bu proje silinemez",
+      "refused_hours": "Bu projede saat kaydı var. Bunun yerine kapatın: Saatler kalır, proje listenizden çıkar.",
+      "refused_hours_archived": "Bu projede saat kaydı var. Arşivlenmiş projelerinizde kalır.",
+      "refused_timers": "Birinin burada hâlâ zamanlayıcısı var. Önce kaydetmesini veya silmesini isteyin ya da bunun yerine projeyi kapatın.",
+      "refused_timers_archived": "Birinin burada hâlâ zamanlayıcısı var. Önce kaydetmesini veya silmesini isteyin.",
+      "failed": "Proje silinemedi"
+    },
+    "archive_client": {
+      "action": "Müşteriyi arşivle",
+      "title": "{client} arşivlensin mi?",
+      "description": "Müşterinin kişileri artık portalı açamaz. Projeler, saatler ve dosyalar sizde kalır.",
+      "submit": "Müşteriyi arşivle",
+      "done_title": "Müşteri arşivlendi",
+      "done": "{client} artık arşivlenen müşteriler arasında.",
+      "failed": "Müşteri arşivlenemedi",
+      "bring_back": "Geri getir",
+      "brought_back_title": "Müşteri geri geldi",
+      "brought_back": "{client} tarafındaki kişiler portalı yeniden açabilir.",
+      "bring_back_failed": "Müşteri geri getirilemedi",
+      "note": "Bu müşteri arşivlendi. Kişileri portalı açamaz.",
+      "refused_title": "Bu müşteri silinemez",
+      "refused_hours": "Bu müşteri için saat kaydı var. Bunun yerine arşivleyin: Saatler kalır, müşterinin kişileri erişimini kaybeder.",
+      "refused_hours_archived": "Bu müşteri için saat kaydı var. Arşivlenmiş müşterilerinizde kalır.",
+      "refused_timers": "Birinin bu müşterinin işinde hâlâ zamanlayıcısı var. Önce kaydetmesini veya silmesini isteyin ya da bunun yerine müşteriyi arşivleyin.",
+      "refused_timers_archived": "Birinin bu müşterinin işinde hâlâ zamanlayıcısı var. Önce kaydetmesini veya silmesini isteyin.",
+      "active": "Aktif",
+      "archived": "Arşivlenen",
+      "filter": "Hangi müşteriler gösterilsin",
+      "none_active": "Herkes arşivlenmiş. Yeniden başlamak için bir müşteri davet edin veya birini geri getirin."
+    }
+  }
+}

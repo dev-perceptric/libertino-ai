@@ -32,16 +32,13 @@ from plane.db.models import (
     IssueAssignee,
     IssueLabel,
     ModuleIssue,
-    Project,
     ProjectMember,
     RepeatedWorkItem,
     RepeatRule,
     User,
 )
 from plane.db.models.state import StateGroup
-from plane.utils.activity import Change, record_activity
 from plane.utils.client_portal import person_name
-from plane.utils.closing import CloseCheck
 from plane.utils.notify import notify
 from plane.utils.work_item_copy import fresh_text, plan_file_copies, plan_image_copies, swap_images
 
@@ -399,27 +396,3 @@ class _Copy:
                     "button": "Open the work item",
                 },
             )
-
-
-class RepeatingWorkCheck(CloseCheck):
-    """Work that would keep coming back in a closed project."""
-
-    key = "repeating_work"
-
-    def _rules(self, record):
-        if not isinstance(record, Project):
-            return RepeatRule.objects.none()
-        return running_rules().filter(project=record)
-
-    def count(self, record, reader):
-        return self._rules(record).count()
-
-    def url(self, record):
-        return f"/{record.workspace.slug}/projects/{record.id}/overview"
-
-    @transaction.atomic
-    def resolve(self, record, actor):
-        for rule in self._rules(record).select_for_update(of=("self",)):
-            rule.paused_at = timezone.now()
-            rule.save(update_fields=["paused_at", "updated_at"])
-            record_activity(rule, "updated", actor=actor, changes=[Change("paused", False, True)])

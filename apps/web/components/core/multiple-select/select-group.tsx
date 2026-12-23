@@ -11,18 +11,22 @@ import { useMultipleSelect } from "@/hooks/use-multiple-select";
 
 type Props = {
   children: (helpers: TSelectionHelper) => React.ReactNode;
-  containerRef: React.MutableRefObject<HTMLElement | null>;
+  containerRef: React.RefObject<HTMLElement | null>;
   disabled?: boolean;
   entities: Record<string, string[]>; // { groupID: entityIds[] }
+  isSelectable?: (entityID: string) => boolean;
+  stayInGroup?: boolean;
 };
 
 export const MultipleSelectGroup = observer(function MultipleSelectGroup(props: Props) {
-  const { children, containerRef, disabled = false, entities } = props;
+  const { children, containerRef, disabled = false, entities, isSelectable, stayInGroup } = props;
 
   const helpers = useMultipleSelect({
     containerRef,
     disabled,
     entities,
+    isSelectable,
+    stayInGroup,
   });
 
   return <>{children(helpers)}</>;

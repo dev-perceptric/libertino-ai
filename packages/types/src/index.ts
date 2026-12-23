@@ -76,3 +76,5 @@ export * from "./project-templates";
 export * from "./repeating-work";
 export * from "./milestones";
 export * from "./shared-pages";
+export * from "./bulk-changes";
+export * from "./project-closing";

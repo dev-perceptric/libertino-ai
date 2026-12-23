@@ -37,6 +37,7 @@ from plane.utils.client_portal import (
     client_status,
     person_name,
     portal_settings_data,
+    shared_client_items,
 )
 from plane.utils.email import generate_plain_text_from_html
 from plane.utils.exception_logger import log_exception
@@ -204,7 +205,7 @@ def client_request_received(item_id, member_ids):
 def client_review_email(round_id):
     try:
         review = ReviewRound.objects.select_related("sent_by").get(pk=round_id, decision="")
-        item = client_items().get(pk=review.client_item_id, is_shared=True)
+        item = shared_client_items().get(pk=review.client_item_id)
         _send(
             _approver_emails(item),
             item.issue.workspace,
@@ -224,7 +225,7 @@ def client_review_email(round_id):
 def client_review_reminder_email(round_id):
     try:
         review = ReviewRound.objects.get(pk=round_id, decision="")
-        item = client_items().get(pk=review.client_item_id, is_shared=True)
+        item = shared_client_items().get(pk=review.client_item_id)
         _send(
             _approver_emails(item),
             item.issue.workspace,
@@ -258,17 +259,23 @@ def progress_of(item):
     return ""
 
 
-def _email_progress(item, actor_id):
+def take_progress(item):
+    """The step to email about, or nothing. It's saved right away, so nobody hears about it twice."""
     # Clients can see all the team's work. An email about each step of it would be too much, so only
     # what they asked for sends one. Reviews and replies always do.
     if not item.is_request:
-        return
+        return ""
     progress, last = progress_of(item), item.last_notified
     if progress == last:
-        return
+        return ""
     # Of two tasks that see the same change, one gets to update the row and send
     updated = type(item).objects.filter(pk=item.pk, last_notified=last).update(last_notified=progress)
-    if not updated or not progress or (progress == "accepted" and last):
+    return "" if not updated or (progress == "accepted" and last) else progress
+
+
+def _email_progress(item, actor_id):
+    progress = take_progress(item)
+    if not progress:
         return
     subject, heading, body = PROGRESS_EMAILS[progress]
     name = item.issue.name
@@ -320,7 +327,10 @@ def _email_comment(item, activity_type, actor_id, requested_data, current_instan
 def client_work_item_changed(activity_type, issue_id, actor_id, requested_data=None, current_instance=None):
     """Runs after every activity on a work item and tells its clients what they need to know."""
     try:
-        item = client_items().filter(issue_id=issue_id, is_shared=True).first()
+        if requested_data and json.loads(requested_data).get("_source") == "bulk":
+            # They get one email about all of it, see plane.bgtasks.bulk_change_task
+            return
+        item = shared_client_items().filter(issue_id=issue_id).first()
         if item is None:
             return
         if activity_type in ("comment.activity.created", "comment.activity.updated"):
