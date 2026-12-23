@@ -16,7 +16,7 @@ from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.time_weeks.week import WeekBaseView
 from plane.db.models import TimeSettings
 from plane.utils.activity import changes_between, record_activity
-from plane.utils.time_errors import refuse
+from plane.utils.time_errors import refuse, valid
 from plane.utils.time_locks import approval_is_on
 from plane.utils.time_weeks import hours_are_set, settings_of, start_weeks_on, was_sent
 
@@ -59,9 +59,7 @@ class TimeSettingsEndpoint(WeekBaseView):
 
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def patch(self, request, slug):
-        serializer = SettingsSerializer(data=request.data, partial=True)
-        serializer.is_valid(raise_exception=True)
-        data = serializer.validated_data
+        data = valid(SettingsSerializer, request.data)
         with transaction.atomic():
             TimeSettings.objects.get_or_create(workspace=self.workspace)
             settings = TimeSettings.objects.select_for_update().get(workspace=self.workspace)

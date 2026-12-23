@@ -242,7 +242,7 @@ class TestSwitches:
         assert admin.patch(SWITCHES, data, format="json").status_code == 200
         assert NotificationSwitch.objects.get().user == ws.owner
 
-    @pytest.mark.parametrize("module", ["x", "time", None, ["workspace"]])
+    @pytest.mark.parametrize("module", ["x", "clients", None, ["workspace"]])
     def test_unknown_switch_is_400(self, admin, module):
         response = admin.patch(SWITCHES, {"module": module, "email": False}, format="json")
         assert (response.status_code, response.data) == (400, {"error": "There are no notifications with that name."})

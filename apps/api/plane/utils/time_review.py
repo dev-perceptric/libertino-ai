@@ -155,9 +155,6 @@ def reopen_week(week, *, by, note, team) -> dict:
     note = needed(note)
     with transaction.atomic():
         week = hold(week)
-        if approvals_of([week.id]).filter(state=ApprovalState.WAITING).exists():
-            # Time that was added later. It's open again along with the rest
-            withdraw(KIND, week.id, by=week.user)
         rows = entries_of(week).exclude(approval=EntryApproval.OPEN).select_related("workspace", "service__budget")
         entries = list(rows)
         if not entries and week.decided_at is None:
@@ -165,6 +162,9 @@ def reopen_week(week, *, by, note, team) -> dict:
         kept = on_an_invoice([entry for entry in entries if entry.approval == EntryApproval.APPROVED], by)
         if entries and len(kept) == len(entries):
             raise Conflict(next(iter(kept.values())).message)
+        if approvals_of([week.id]).filter(state=ApprovalState.WAITING).exists():
+            # Time that was added later. It's open again along with the rest
+            withdraw(KIND, week.id, by=week.user)
         opened = entries_of(week).filter(id__in=[entry.id for entry in entries if entry.id not in kept])
         touched = budget_ids(opened)
         count = opened.update(

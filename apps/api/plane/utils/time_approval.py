@@ -10,7 +10,7 @@ for one.
 """
 
 # Python imports
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import timedelta
 
 # Django imports
@@ -38,7 +38,7 @@ from plane.utils.time_errors import Conflict, refuse
 from plane.utils.time_locks import HOURS, approval_is_on
 from plane.utils.time_summary import Summaries
 from plane.utils.time_tracking import latest_date, work_item_label
-from plane.utils.time_weeks import item_of, settings_of, state_of, week_entries, week_of
+from plane.utils.time_weeks import days_of, item_of, settings_of, state_of, week_entries, week_of
 
 # The key in ApprovalSetting, and the module
 KIND = "time"
@@ -237,8 +237,7 @@ class Held:
         entry.approved_by = entry.approved_at = None
 
     def settle(self) -> None:
-        for _, week in sorted(self.weeks.items(), key=lambda item: item[1].id):
-            settle(week, self.by)
+        settle_all(self.weeks.values(), self.by)
 
 
 # Entries
@@ -307,15 +306,36 @@ def notes_text(notes: dict) -> str:
 # How far a week is
 
 
+def counts_of(weeks) -> dict:
+    """How many entries each of these weeks has in each state, by week id. One query, however many there are."""
+    found, picked, week_on = defaultdict(Counter), Q(), {}
+    for week in weeks:
+        days = days_of(week.first_day)
+        picked |= Q(user_id=week.user_id, date__range=(days[0], days[-1]))
+        week_on.update({(week.user_id, day): week.id for day in days})
+    if not week_on:
+        return found
+    rows = TimeEntry.objects.filter(picked, workspace=weeks[0].workspace, project__deleted_at__isnull=True)
+    rows = rows.order_by().values_list("user_id", "date", "approval").annotate(count=Count("id"))
+    for user_id, day, approval, count in rows:
+        found[week_on[user_id, day]][approval] += count
+    return found
+
+
+def asked_for(week_ids) -> set:
+    """The ids of the weeks that wait for an answer."""
+    return set(approvals_of(week_ids).filter(state=ApprovalState.WAITING).values_list("record_id", flat=True))
+
+
 def save_state(week) -> None:
     """Copy what the entries say to the week."""
-    counts = Counter(dict(entries_of(week).order_by().values_list("approval").annotate(count=Count("id"))))
-    week.state = state_of(
-        counts,
-        is_asked=approvals_of([week.id]).filter(state=ApprovalState.WAITING).exists(),
-        was_approved=not counts.total() and was_approved(week),
-    )
+    _copy_state(week, counts_of([week])[week.id], is_asked=bool(asked_for([week.id])))
     week.save(update_fields=["state", "sent_at", "decided_at", "decided_by", "updated_at"])
+
+
+def _copy_state(week, counts, *, is_asked):
+    was_yes = not counts.total() and not is_asked and was_approved(week)
+    week.state = str(state_of(counts, is_asked=is_asked, was_approved=was_yes))
 
 
 def was_approved(week) -> bool:
@@ -328,19 +348,30 @@ def was_approved(week) -> bool:
 
 
 def settle(week, by) -> None:
-    """After entries changed: ask for the ones that wait, or take the request back when none do. The week is held."""
-    states = set(entries_of(week).order_by().values_list("approval", flat=True).distinct())
-    is_asked = approvals_of([week.id]).filter(state=ApprovalState.WAITING).exists()
-    if EntryApproval.WAITING in states and not is_asked:
-        ask_for(week, by)
-    elif EntryApproval.WAITING not in states and is_asked and (states or week.decided_at):
-        # Someone answered before, and nothing new is left to answer. A week that was sent empty keeps waiting
-        withdraw(KIND, week.id, by=week.user)
-        week.refresh_from_db(fields=["sent_at", "decided_at", "decided_by"])
-    else:
-        save_state(week)
-        return
-    week.refresh_from_db(fields=["state", "sent_at", "decided_at", "decided_by"])
+    settle_all([week], by)
+
+
+def settle_all(weeks, by) -> None:
+    """After entries changed: ask for the ones that wait, or take the request back when none do. The weeks are held.
+
+    A week that is as far as it was takes no queries of its own.
+    """
+    weeks = sorted(weeks, key=lambda week: week.id)
+    counts, asked = counts_of(weeks), asked_for([week.id for week in weeks])
+    for week in weeks:
+        states, is_asked = counts[week.id], week.id in asked
+        if states[EntryApproval.WAITING] and not is_asked:
+            ask_for(week, by)
+        elif is_asked and not states[EntryApproval.WAITING] and (states.total() or week.decided_at):
+            # Someone answered before, and nothing new is left to answer. A week that was sent empty keeps waiting
+            withdraw(KIND, week.id, by=week.user)
+        else:
+            old_state = week.state
+            _copy_state(week, states, is_asked=is_asked)
+            if week.state != old_state:
+                week.save(update_fields=["state", "updated_at"])
+            continue
+        week.refresh_from_db(fields=["state", "sent_at", "decided_at", "decided_by"])
 
 
 def ask_for(week, by) -> None:

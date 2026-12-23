@@ -122,6 +122,7 @@
       "client": "クライアント",
       "client_contact": "クライアントの担当者",
       "time_entry": "時間",
+      "time_week": "週の時間",
       "clock": "時計"
     },
     "when": {
@@ -154,6 +155,10 @@
       },
       "time_entry": {
         "logged": "だれかが時間を記録したとき"
+      },
+      "time_week": {
+        "sent": "だれかが週の時間を承認に送ったとき",
+        "approved": "週の時間が承認されたとき"
       },
       "clock": "決まった時刻"
     },
@@ -217,6 +222,7 @@
       "last_update": "最新の更新",
       "minutes": "記録された時間",
       "date": "日付",
+      "first_day": "週の最初の日",
       "is_billable": "請求対象",
       "text": "テキスト"
     },
@@ -481,6 +487,7 @@
       "person": "時間を記録した人",
       "minutes": "分",
       "date": "日付",
+      "first_day": "週の最初の日",
       "version": "バージョン",
       "health": "状況",
       "comment": "コメント",
@@ -790,6 +797,9 @@
     "field_of": {
       "time_entry": {
         "person": "記録した人"
+      },
+      "time_week": {
+        "person": "だれの週か"
       },
       "client_contact": {
         "name": "担当者の名前"

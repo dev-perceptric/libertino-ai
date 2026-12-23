@@ -11,11 +11,9 @@ import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
-from plane.db.models import ActivityEvent, Budget, Notification, TimeChange, TimeEntry
-from plane.tests.contract.app.time_weeks.conftest import HOUR, add, added, decide, send
-from plane.utils import registry
+from plane.db.models import Budget, Notification, RecordActivity, TimeChange, TimeEntry
+from plane.tests.contract.app.time_weeks.conftest import HOUR, added, decide, send
 from plane.utils.modules import turn_off
-from plane.utils.time_locks import COUNTS, Lock
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 NOT_THEIRS = "You can't change this one."
@@ -80,9 +78,9 @@ class TestSpeed:
         assert time.monotonic() - started < 5
         assert len(queries) <= 30, "\n".join(query["sql"][:150] for query in queries)
         assert TimeChange.objects.get().count == 500
-        [event] = ActivityEvent.objects.filter(record_type="time_change")
+        [event] = RecordActivity.objects.filter(record_type="time_change")
         assert (event.verb, event.source) == ("created", "bulk")
-        assert not ActivityEvent.objects.filter(record_type="time_entry").exists()
+        assert not RecordActivity.objects.filter(record_type="time_entry").exists()
         # One message, however many there were
         assert Notification.objects.get().data["params"] == {"name": "Tess Hill", "count": 500}
 
@@ -100,12 +98,10 @@ class TestSpeed:
 
 
 class TestLeftOut:
-    def test_each_one_says_why(
-        self, monkeypatch, admin, person, web, item, budget, approval, make_client, make_project
-    ):
+    def test_each_one_says_why(self, invoiced, admin, person, web, item, budget, approval, make_client, make_project):
         books = make_project("BOO")
         make_client("Books", books)
-        approved, invoiced, elsewhere = (
+        approved, billed, elsewhere = (
             added(admin, web, date="2026-12-15"),
             added(admin, web, date="2026-12-21"),
             added(admin, books, date="2026-12-21"),
@@ -117,19 +113,15 @@ class TestLeftOut:
         week_id = send(admin)
         assert TimeEntry.objects.get(pk=approved["id"]).approval == "approved", week_id
 
-        def on_invoice(entries, user):
-            lock = Lock("invoiced", "This is on invoice 12.", "Take it off to change it.", COUNTS)
-            return {entry.id: lock for entry in entries if str(entry.id) == invoiced["id"]}
-
-        monkeypatch.setattr(registry, "TIME_LOCKS", [on_invoice])
-        everything = [approved, invoiced, elsewhere, finished]
+        invoiced.add(billed["id"])
+        everything = [approved, billed, elsewhere, finished]
         assert texts(change(admin, everything, service_id=design(budget))) == {
-            invoiced["id"]: "This is on invoice 12. Take it off to change it.",
+            billed["id"]: "This is on invoice 12. Take it off to change it.",
             elsewhere["id"]: "This line is for another client or project, or it's closed.",
             finished["id"]: "This budget is finished, so its hours stay as they are. Reopen the budget to change them.",
         }
         left = texts(change(admin, everything, delete=True))
-        assert set(left) == {approved["id"], invoiced["id"], finished["id"]}
+        assert set(left) == {approved["id"], billed["id"], finished["id"]}
         assert left[approved["id"]].endswith("Reopen it to change the hours.")
         assert not TimeEntry.objects.filter(pk=elsewhere["id"]).exists()
 
@@ -230,7 +222,10 @@ class TestChanging:
     def test_billed_as_worked_and_a_number(self, admin, person, web, bakery):
         omar = person(projects=[web])
         entries = [added(omar, web, minutes=30), added(omar, web, minutes=60)]
-        billed = lambda: [TimeEntry.objects.get(pk=entry["id"]).billable_minutes for entry in entries]
+
+        def billed():
+            return [TimeEntry.objects.get(pk=entry["id"]).billable_minutes for entry in entries]
+
         change(admin, entries, billable_minutes=90)
         assert billed() == [90, 90]
         change(admin, entries, billable_minutes="worked")
@@ -326,10 +321,9 @@ class TestOtherPlaces:
         assert admin.call("delete", f"budgets/{budget['id']}/").status_code == 204
         assert TimeEntry.objects.get().updated_at > placed.updated_at
 
-    def test_invoiced_time_stays_off_a_budget(self, monkeypatch, admin, web, budget):
+    def test_invoiced_time_stays_off_a_budget(self, invoiced, admin, web, budget):
         entry = added(admin, web, service_id=None)
-        lock = Lock("invoiced", "This is on invoice 12.", "Take it off to change it.", COUNTS)
-        monkeypatch.setattr(registry, "TIME_LOCKS", [lambda entries, user: {entry.id: lock for entry in entries}])
+        invoiced.add(entry["id"])
         data = {"service_id": design(budget), "entry_ids": [entry["id"]]}
         text, _ = admin.refused("post", f"budgets/{budget['id']}/unplaced/", data)
         assert text == "This is on invoice 12. Take it off to change it."

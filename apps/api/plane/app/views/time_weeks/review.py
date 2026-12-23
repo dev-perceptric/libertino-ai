@@ -23,6 +23,7 @@ from plane.utils.approvals import ApprovalError
 from plane.utils.modules import module_on
 from plane.utils.time_approval import latest_approval, send, take_back
 from plane.utils.time_changes import MAX_AT_ONCE
+from plane.utils.time_errors import valid
 from plane.utils.time_locks import locks_for
 from plane.utils.time_review import (
     approve_unmarked,
@@ -53,7 +54,9 @@ class SentBackSerializer(NoteSerializer):
 
 class DecideWeekSerializer(serializers.Serializer):
     # What the page said, so nobody approves hours they didn't see
-    version = serializers.CharField()
+    version = serializers.CharField(
+        error_messages={key: "Reload the page, so you see the newest hours." for key in ("required", "null", "blank")}
+    )
     # Nothing: approve all of it
     send_back = SentBackSerializer(many=True, required=False, default=list)
 
@@ -73,9 +76,7 @@ class ReviewBaseView(WeekBaseView):
         return super().handle_exception(exc)
 
     def read(self, serializer_class):
-        serializer = serializer_class(data=self.request.data)
-        serializer.is_valid(raise_exception=True)
-        return serializer.validated_data
+        return valid(serializer_class, self.request.data)
 
     def get_week(self, week_id):
         return TimeWeek.objects.select_related("workspace", "user__avatar_asset").get(
@@ -100,9 +101,7 @@ class ReviewBaseView(WeekBaseView):
         for entry in summary.entries:
             minutes[entry.date] += entry.minutes
             can_open = reachable is None or entry.project_id in reachable
-            can_edit = (
-                self.is_admin or entry.project_id in saver.admin_of or (entry.user_id == reader.id and can_open)
-            )
+            can_edit = self.is_admin or entry.project_id in saver.admin_of or (entry.user_id == reader.id and can_open)
             by_day.setdefault(entry.date, []).append(
                 {
                     **entry_data(

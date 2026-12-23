@@ -122,6 +122,7 @@
       "client": "고객사",
       "client_contact": "고객사 담당자",
       "time_entry": "시간",
+      "time_week": "주간 시간",
       "clock": "시계"
     },
     "when": {
@@ -154,6 +155,10 @@
       },
       "time_entry": {
         "logged": "누군가 시간을 기록할 때"
+      },
+      "time_week": {
+        "sent": "누군가 자신의 한 주를 승인받으려고 보낼 때",
+        "approved": "한 주의 시간이 승인될 때"
       },
       "clock": "정해진 시각"
     },
@@ -217,6 +222,7 @@
       "last_update": "최근 업데이트",
       "minutes": "기록한 시간",
       "date": "날짜",
+      "first_day": "한 주의 첫날",
       "is_billable": "청구 대상",
       "text": "텍스트"
     },
@@ -481,6 +487,7 @@
       "person": "시간을 기록한 사람",
       "minutes": "분",
       "date": "날짜",
+      "first_day": "한 주의 첫날",
       "version": "버전",
       "health": "프로젝트 상태",
       "comment": "댓글",
@@ -790,6 +797,9 @@
     "field_of": {
       "time_entry": {
         "person": "기록한 사람"
+      },
+      "time_week": {
+        "person": "누구의 한 주인지"
       },
       "client_contact": {
         "name": "그 사람의 이름"

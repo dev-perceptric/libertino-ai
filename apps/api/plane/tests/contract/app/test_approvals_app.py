@@ -114,6 +114,8 @@ class TestInbox:
                         "facts": [{"label_key": "sticky.reader", "value": str(lena.id)}],
                         "warnings": [],
                     },
+                    # Only for records that can change while they wait
+                    "version": "",
                 }
             ],
         }

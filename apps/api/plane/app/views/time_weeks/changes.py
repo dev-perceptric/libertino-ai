@@ -16,7 +16,7 @@ from plane.db.models import TimeChange
 from plane.utils.api import asked_page, person_data
 from plane.utils.modules import NeedsModule
 from plane.utils.time_changes import MAX_AT_ONCE, change_many
-from plane.utils.time_errors import refuse
+from plane.utils.time_errors import refuse, valid
 from plane.utils.time_tracking import MAX_MINUTES
 
 
@@ -25,6 +25,10 @@ class BilledField(serializers.IntegerField):
 
     def to_internal_value(self, data):
         return data if data == "worked" else super().to_internal_value(data)
+
+    def run_validators(self, value):
+        if value != "worked":
+            super().run_validators(value)
 
 
 class ChangesSerializer(serializers.Serializer):
@@ -57,9 +61,7 @@ class ChangeManyEndpoint(NeedsModule, BaseAPIView):
 
     @allow_permission(TEAM, level="WORKSPACE")
     def post(self, request, slug):
-        serializer = ChangeManySerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        data = serializer.validated_data
+        data = valid(ChangeManySerializer, request.data)
         changes = data.get("changes") or {}
         if bool(changes) == data["delete"]:
             refuse("Pick what to change, or delete these hours.", field="changes")

@@ -8,6 +8,7 @@
 import pytest
 
 from plane.tests.contract.app.budget.conftest import (  # noqa: F401
+    Person,
     admin,
     bakery,
     clock,
@@ -23,7 +24,28 @@ from plane.tests.contract.app.budget.conftest import (  # noqa: F401
 from plane.db.models import TimeWeek, WorkspaceMember
 from plane.tests.factories import ProjectFactory, ProjectMemberFactory, WorkspaceFactory, WorkspaceMemberFactory
 
+from plane.utils import registry
+from plane.utils.time_locks import COUNTS, Lock
+
 HOUR = 60
+
+
+# The ids of entries on an invoice, for the fixture with this name
+INVOICED = set()
+
+
+def lock_invoiced(entries, user):
+    lock = Lock("invoiced", "This is on invoice 12.", "Take it off to change it.", COUNTS)
+    return {entry.id: lock for entry in entries if str(entry.id) in INVOICED}
+
+
+@pytest.fixture
+def invoiced(monkeypatch):
+    """Put ids in here to say they're on an invoice."""
+    monkeypatch.setattr(registry, "TIME_LOCKS", [f"{__name__}.lock_invoiced"])
+    INVOICED.clear()
+    yield INVOICED
+    INVOICED.clear()
 
 
 @pytest.fixture
