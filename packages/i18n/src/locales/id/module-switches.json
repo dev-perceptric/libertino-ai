@@ -1,0 +1,66 @@
+{
+  "module_switches": {
+    "title": "Modul",
+    "description": "Aktifkan yang dipakai agensi Anda. Modul yang dinonaktifkan disembunyikan, dan semua isinya tetap tersimpan.",
+    "always_on": "Selalu aktif",
+    "needs": "Memerlukan {module}, jadi modul itu ikut diaktifkan.",
+    "turned_on": "Diaktifkan: {modules}",
+    "turned_off": "Dinonaktifkan: {modules}",
+    "failed": "Tidak berhasil diubah",
+    "turn_off": {
+      "title": "Nonaktifkan {module}?",
+      "description": "Modul ini hilang dari menu semua orang. Semua isinya tetap ada dan kembali saat Anda mengaktifkannya lagi.",
+      "portal": "Portal tetap berjalan untuk klien Anda. Pekerjaan yang ditambahkan saat modul ini nonaktif tidak dibagikan kepada mereka. Bagikan sendiri setelah modul diaktifkan lagi.",
+      "needed_by": "Modul ini memerlukannya dan ikut dinonaktifkan: {modules}.",
+      "action": "Nonaktifkan"
+    },
+    "off": {
+      "title": "{module} sedang nonaktif",
+      "admin": "Aktifkan di pengaturan dan semuanya kembali.",
+      "member": "Minta admin ruang kerja Anda untuk mengaktifkannya.",
+      "action": "Buka modul"
+    },
+    "names": {
+      "projects": "Proyek",
+      "clients": "Klien",
+      "time": "Waktu",
+      "budgets": "Anggaran",
+      "billing": "Penagihan",
+      "sales": "Penjualan",
+      "planning": "Perencanaan",
+      "time_off": "Cuti",
+      "reports": "Laporan",
+      "automations": "Otomatisasi",
+      "ai": "AI"
+    },
+    "about": {
+      "projects": "Item kerja, halaman, dan berkas untuk setiap proyek.",
+      "clients": "Untuk siapa Anda bekerja, permintaan mereka, dan yang mereka lihat di portal.",
+      "time": "Pengatur waktu dan jam di balik setiap item kerja.",
+      "budgets": "Apa yang terjual, terpakai, dan tersisa.",
+      "billing": "Faktur dari anggaran Anda, pembayaran kartu, dan pengingat.",
+      "sales": "Peluang dan proposal yang menjadi anggaran.",
+      "planning": "Siapa mengerjakan apa dalam beberapa minggu ke depan.",
+      "time_off": "Liburan dan cuti sakit, diajukan dan disetujui di satu tempat.",
+      "reports": "Angka Anda, disimpan dan dikirim sesuai jadwal.",
+      "automations": "Aturan yang mengerjakan pekerjaan berulang untuk Anda.",
+      "ai": "Bantuan menulis, meringkas, dan merencanakan."
+    },
+    "groups": {
+      "workspace": "Ruang kerja",
+      "money": "Keuangan",
+      "team": "Tim",
+      "setup": "Penyiapan",
+      "connections": "Koneksi"
+    },
+    "notifications": {
+      "title": "Di {workspace}",
+      "workspace": "Ruang kerja",
+      "in_app": "Di aplikasi",
+      "email": "Lewat email",
+      "working_hours": "Jam kerja",
+      "working_hours_about": "Saat seseorang mengusulkan jam baru, dan saat jam Anda dikonfirmasi.",
+      "module_about": "Pesan tentang yang terjadi di sana."
+    }
+  }
+}

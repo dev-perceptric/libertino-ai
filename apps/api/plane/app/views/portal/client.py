@@ -55,6 +55,7 @@ from plane.db.models import (
 )
 from plane.db.models.intake import SourceType
 from plane.settings.storage import S3Storage
+from plane.utils.activity import Change, record_activity
 from plane.utils.client_portal import (
     GENERAL_QUESTIONS,
     GENERAL_REQUEST_ID,
@@ -254,10 +255,14 @@ class PortalJoinEndpoint(BaseAPIView):
                 {"error": f"This invitation is for {contact.email}. Sign in with that address to open it."},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        if contact.user_id is None:
-            contact.user = request.user
-            contact.joined_at = timezone.now()
-            contact.save(update_fields=["user", "joined_at"])
+        with transaction.atomic():
+            # Opened twice at the same moment, only the first one joins
+            contact = ClientContact.objects.select_for_update().get(pk=contact.pk)
+            if contact.user_id is None:
+                contact.user = request.user
+                contact.joined_at = timezone.now()
+                contact.save(update_fields=["user", "joined_at"])
+                record_activity(contact, "joined", actor=request.user)
         # A new account has no name yet, the team typed one with the invitation
         if contact.name and not request.user.first_name:
             request.user.first_name, _, request.user.last_name = contact.name.partition(" ")
@@ -363,6 +368,7 @@ class PortalItemsEndpoint(PortalBaseView):
             )
             save_answers(self, item, answers)
             admin_ids = self.subscribe_admins(project, issue)
+            record_activity(item, "created", actor=request.user)
         self.record_activity(item, "issue.activity.created", {"name": issue.name})
         client_request_received.delay(str(item.id), admin_ids)
         return self.item_response(item.id, status.HTTP_201_CREATED)
@@ -474,6 +480,7 @@ class PortalReviewEndpoint(PortalBaseView):
             review.decided_by = request.user
             review.decided_at = timezone.now()
             review.save()
+            record_activity(review, "answered", actor=request.user, changes=[Change("decision", None, str(decision))])
             approved = decision == ReviewDecision.APPROVED
             if approved:
                 # They know it's done, no email about it

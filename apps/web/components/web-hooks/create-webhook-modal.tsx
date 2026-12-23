@@ -13,10 +13,11 @@ import { useTranslation } from "@plane/i18n";
 import type { IWebhook, IWorkspace, TWebhookEventTypes } from "@plane/types";
 import { csvDownload } from "@plane/utils";
 // components
+import { getErrorMessage } from "@/components/client-portal/team/helper";
 import { WebhookForm } from "./form";
 import { GeneratedHookDetails } from "./generated-hook-details";
 // utils
-import { getCurrentHookAsCSV } from "./utils";
+import { getCurrentHookAsCSV, getWebhookEvents } from "./utils";
 
 interface ICreateWebhookModal {
   currentWorkspace: IWorkspace | null;
@@ -43,49 +44,27 @@ export function CreateWebhookModal(props: ICreateWebhookModal) {
   const handleCreateWebhook = async (formData: IWebhook, webhookEventType: TWebhookEventTypes) => {
     if (!workspaceSlug) return;
 
-    let payload: Partial<IWebhook> = {
-      url: formData.url,
-    };
+    const payload: Partial<IWebhook> = { url: formData.url, ...getWebhookEvents(formData, webhookEventType) };
 
-    if (webhookEventType === "all")
-      payload = {
-        ...payload,
-        project: true,
-        cycle: true,
-        module: true,
-        issue: true,
-        issue_comment: true,
-      };
-    else
-      payload = {
-        ...payload,
-        project: formData.project ?? false,
-        cycle: formData.cycle ?? false,
-        module: formData.module ?? false,
-        issue: formData.issue ?? false,
-        issue_comment: formData.issue_comment ?? false,
-      };
-
-    await createWebhook(workspaceSlug.toString(), payload)
-      .then(({ webHook, secretKey }) => {
-        setToast({
-          type: "success",
-          title: t("workspace_settings.settings.webhooks.toasts.created.title"),
-          message: t("workspace_settings.settings.webhooks.toasts.created.message"),
-        });
-
-        setGeneratedKey(webHook);
-
-        const csvData = getCurrentHookAsCSV(currentWorkspace, webHook, secretKey ?? undefined);
-        csvDownload(csvData, `webhook-secret-key-${Date.now()}`);
-      })
-      .catch((error) => {
-        setToast({
-          type: "error",
-          title: t("workspace_settings.settings.webhooks.toasts.not_created.title"),
-          message: error?.error ?? t("workspace_settings.settings.webhooks.toasts.not_created.message"),
-        });
+    try {
+      const { webHook, secretKey } = await createWebhook(workspaceSlug.toString(), payload);
+      setToast({
+        type: "success",
+        title: t("workspace_settings.settings.webhooks.toasts.created.title"),
+        message: t("workspace_settings.settings.webhooks.toasts.created.message"),
       });
+
+      setGeneratedKey(webHook);
+
+      const csvData = getCurrentHookAsCSV(currentWorkspace, webHook, secretKey ?? undefined);
+      csvDownload(csvData, `webhook-secret-key-${Date.now()}`);
+    } catch (error) {
+      setToast({
+        type: "error",
+        title: t("workspace_settings.settings.webhooks.toasts.not_created.title"),
+        message: getErrorMessage(error, t("workspace_settings.settings.webhooks.toasts.not_created.message")),
+      });
+    }
   };
 
   const handleClose = () => {

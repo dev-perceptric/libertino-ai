@@ -9,6 +9,7 @@ from collections import Counter
 from datetime import timedelta
 
 # Django imports
+from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
 
@@ -22,8 +23,10 @@ from plane.app.views.base import BaseAPIView
 from plane.app.views.budget.base import attention_order, budget_data
 from plane.app.views.portal.team import REMINDER_PAUSE
 from plane.db.models import BudgetState, ClientContact, Issue, Project, ProjectHealth, ProjectMember, ProjectUpdate
+from plane.utils.activity import changes_between, record_activity
 from plane.utils.budget import budget_sums
 from plane.utils.client_portal import ClientStatus, client_items, client_status, companies_for_project, person_name
+from plane.utils.modules import modules_on
 from plane.utils.money import Money
 from plane.utils.time_tracking import ProjectClients, entries_with_client, is_workspace_admin, team_project_ids
 
@@ -106,18 +109,21 @@ class ProjectOverviewEndpoint(BaseAPIView):
         today = serializer.validated_data["today"]
         Project.objects.get(pk=project_id, workspace__slug=slug)
         companies = list(companies_for_project(project_id))
-        waiting = self.waiting(slug, project_id)
+        modules = modules_on(slug)
+        waiting = self.waiting(slug, project_id, can_remind="clients" in modules)
         waiting_ids = {row["issue_id"] for row in waiting}
         attention = waiting + self.due(slug, project_id, today, waiting_ids)
         return Response(
             {
                 "counts": self.counts(slug, project_id, waiting_ids),
-                "clients": [{"id": str(company.id), "name": company.name} for company in companies],
+                "clients": [{"id": str(company.id), "name": company.name} for company in companies]
+                if "clients" in modules
+                else [],
                 "waiting": {"count": len(waiting), "since": waiting[0]["sent_at"] if waiting else None},
                 "attention": attention[:MAX_ATTENTION],
                 "attention_count": len(attention),
-                "time": self.time(slug, project_id, today),
-                "budgets": self.budgets(slug, project_id, today),
+                "time": self.time(slug, project_id, today) if "time" in modules else None,
+                "budgets": self.budgets(slug, project_id, today) if "budgets" in modules else [],
                 "updates": updates_data(
                     project_id,
                     {company.id for company in companies},
@@ -128,7 +134,7 @@ class ProjectOverviewEndpoint(BaseAPIView):
         )
 
     @staticmethod
-    def waiting(slug, project_id):
+    def waiting(slug, project_id, can_remind=True):
         """Work the client still has to look at, the longest wait first."""
         items = [
             item
@@ -158,7 +164,10 @@ class ProjectOverviewEndpoint(BaseAPIView):
                     "waiting",
                     sent_at=review.created_at,
                     round_id=str(review.id),
-                    can_remind=item.company_id in joined and not is_reminded and review.created_at <= pause_start,
+                    can_remind=can_remind
+                    and item.company_id in joined
+                    and not is_reminded
+                    and review.created_at <= pause_start,
                     is_reminded=is_reminded,
                 )
             )
@@ -222,14 +231,29 @@ class ProjectOverviewEndpoint(BaseAPIView):
         }
 
 
+def update_values(update):
+    """An update as its history shows it."""
+    company = update.company
+    return {
+        "health": update.health,
+        "text": update.text,
+        "client": {"id": company.id, "name": company.name} if company else None,
+    }
+
+
 class ProjectUpdatesBaseView(BaseAPIView):
     def save(self, project_id, update, data, partial=False):
         company_ids = {company.id for company in companies_for_project(project_id)}
         serializer = UpdateSerializer(data=data, partial=partial, context={"company_ids": company_ids})
         serializer.is_valid(raise_exception=True)
+        is_new = update._state.adding
+        before = update_values(update)
         for field, value in serializer.validated_data.items():
             setattr(update, field, value)
-        update.save()
+        with transaction.atomic():
+            update.save()
+            changes = [] if is_new else changes_between(before, update_values(update))
+            record_activity(update, "created" if is_new else "updated", actor=self.request.user, changes=changes)
 
     def get_update(self, slug, project_id, update_id):
         updates = ProjectUpdate.objects.filter(project_id=project_id, workspace__slug=slug)
@@ -254,5 +278,8 @@ class ProjectUpdateEndpoint(ProjectUpdatesBaseView):
 
     @allow_permission(TEAM)
     def delete(self, request, slug, project_id, update_id):
-        self.get_update(slug, project_id, update_id).delete()
+        update = self.get_update(slug, project_id, update_id)
+        with transaction.atomic():
+            record_activity(update, "deleted", actor=request.user)
+            update.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

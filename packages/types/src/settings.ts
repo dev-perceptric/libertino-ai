@@ -6,16 +6,30 @@
 
 // local imports
 import type { EUserProjectRoles } from ".";
+import type { TModuleKey } from "./module-switches";
 import type { EUserWorkspaceRoles } from "./workspace";
 
 export type TProfileSettingsTabs = "general" | "preferences" | "notifications" | "security" | "api-tokens";
 
-export type TWorkspaceSettingsTabs = "general" | "members" | "export" | "client-portal" | "prices" | "webhooks";
+export type TWorkspaceSettingsTabs =
+  | "general"
+  | "members"
+  | "export"
+  | "client-portal"
+  | "prices"
+  | "webhooks"
+  | "modules"
+  | "numbers"
+  | "working-hours"
+  | "holidays"
+  | "approvals";
 export type TWorkspaceSettingsItem = {
   key: TWorkspaceSettingsTabs;
   i18n_label: string;
   href: string;
   access: EUserWorkspaceRoles[];
+  /** Left out of the menu while this module is off. */
+  module?: TModuleKey;
   highlight: (pathname: string, baseUrl: string) => boolean;
 };
 

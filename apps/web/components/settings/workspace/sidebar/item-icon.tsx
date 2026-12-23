@@ -6,9 +6,14 @@
 
 import type { IconGlyph } from "@makeplane/propel/components/icon";
 import {
+  ApproverOutline,
   BuildingOutline,
+  CalendarOutline,
+  ClockOutline,
   ExportOutline,
   MembersOutline,
+  ModuleOutline,
+  NumberedListOutline,
   ReleaseTagOutline,
   RequestOutline,
   WebhooksOutline,
@@ -24,4 +29,9 @@ export const WORKSPACE_SETTINGS_ICONS: Record<TWorkspaceSettingsTabs, IconGlyph 
   "client-portal": RequestOutline,
   prices: ReleaseTagOutline,
   webhooks: WebhooksOutline,
+  modules: ModuleOutline,
+  numbers: NumberedListOutline,
+  "working-hours": ClockOutline,
+  holidays: CalendarOutline,
+  approvals: ApproverOutline,
 };

@@ -1,0 +1,66 @@
+{
+  "module_switches": {
+    "title": "Moduły",
+    "description": "Proszę włączyć to, z czego korzysta agencja. Wyłączenie ukrywa moduł, a cała jego zawartość zostaje.",
+    "always_on": "Zawsze włączone",
+    "needs": "Wymaga modułu „{module}”, więc on też zostanie włączony.",
+    "turned_on": "Włączono: {modules}",
+    "turned_off": "Wyłączono: {modules}",
+    "failed": "Zmiana się nie udała",
+    "turn_off": {
+      "title": "Wyłączyć „{module}”?",
+      "description": "Moduł zniknie z menu u wszystkich. Cała zawartość zostaje i wróci po ponownym włączeniu.",
+      "portal": "Dla klientów portal działa dalej. Praca dodana, gdy moduł jest wyłączony, nie jest im udostępniana. Można ją udostępnić ręcznie po ponownym włączeniu.",
+      "needed_by": "Te moduły go potrzebują i też zostaną wyłączone: {modules}.",
+      "action": "Wyłącz"
+    },
+    "off": {
+      "title": "Moduł „{module}” jest wyłączony",
+      "admin": "Po włączeniu w ustawieniach wszystko wróci.",
+      "member": "O włączenie można poprosić administratora obszaru roboczego.",
+      "action": "Otwórz moduły"
+    },
+    "names": {
+      "projects": "Projekty",
+      "clients": "Klienci",
+      "time": "Czas",
+      "budgets": "Budżety",
+      "billing": "Fakturowanie",
+      "sales": "Sprzedaż",
+      "planning": "Planowanie",
+      "time_off": "Nieobecności",
+      "reports": "Raporty",
+      "automations": "Automatyzacje",
+      "ai": "AI"
+    },
+    "about": {
+      "projects": "Elementy pracy, strony i pliki każdego projektu.",
+      "clients": "Dla kogo pracuje agencja, o co proszą klienci i co widzą w portalu.",
+      "time": "Stoper i godziny stojące za każdym elementem pracy.",
+      "budgets": "Co sprzedano, co wykorzystano i co zostało.",
+      "billing": "Faktury z budżetów, płatności kartą i przypomnienia.",
+      "sales": "Szanse sprzedaży i oferty, które zmieniają się w budżety.",
+      "planning": "Kto nad czym pracuje w najbliższych tygodniach.",
+      "time_off": "Urlopy i zwolnienia, zgłaszane i zatwierdzane w jednym miejscu.",
+      "reports": "Liczby agencji, zapisane i wysyłane według harmonogramu.",
+      "automations": "Reguły, które wykonują powtarzalną pracę.",
+      "ai": "Pomoc w pisaniu, podsumowaniach i planach."
+    },
+    "groups": {
+      "workspace": "Obszar roboczy",
+      "money": "Pieniądze",
+      "team": "Zespół",
+      "setup": "Konfiguracja",
+      "connections": "Połączenia"
+    },
+    "notifications": {
+      "title": "W obszarze {workspace}",
+      "workspace": "Obszar roboczy",
+      "in_app": "W aplikacji",
+      "email": "E-mailem",
+      "working_hours": "Godziny pracy",
+      "working_hours_about": "Gdy ktoś zaproponuje nowe godziny i gdy Państwa godziny zostaną potwierdzone.",
+      "module_about": "Wiadomości o tym, co się tam dzieje."
+    }
+  }
+}

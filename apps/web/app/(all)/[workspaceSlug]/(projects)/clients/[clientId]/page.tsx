@@ -5,8 +5,13 @@
  */
 
 import { ClientDetail } from "@/components/client-portal/team/client-detail";
+import { ModuleGate } from "@/components/module-switches/module-gate";
 import type { Route } from "./+types/page";
 
 export default function ClientPage({ params }: Route.ComponentProps) {
-  return <ClientDetail key={params.clientId} workspaceSlug={params.workspaceSlug} clientId={params.clientId} />;
+  return (
+    <ModuleGate workspaceSlug={params.workspaceSlug} module="clients">
+      <ClientDetail key={params.clientId} workspaceSlug={params.workspaceSlug} clientId={params.clientId} />
+    </ModuleGate>
+  );
 }

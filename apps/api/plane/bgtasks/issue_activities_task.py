@@ -18,6 +18,7 @@ from django.utils import timezone
 from plane.app.serializers import IssueActivitySerializer
 from plane.bgtasks.notification_task import notifications
 from plane.bgtasks.client_portal_task import client_work_item_changed
+from plane.bgtasks.event_task import publish_event, work_item_events
 from plane.db.models import (
     ClientWorkItem,
     CommentReaction,
@@ -1651,6 +1652,12 @@ def issue_activity(
 
         if issue_id is not None and ClientWorkItem.objects.filter(issue_id=issue_id, is_shared=True).exists():
             client_work_item_changed.delay(type, str(issue_id), str(actor_id), requested_data, current_instance)
+
+        try:
+            for event in work_item_events(type, issue_activities_created, issue_id, actor_id, project, requested_data):
+                publish_event.delay(event)
+        except Exception as e:
+            log_exception(e)
 
         return
     except Exception as e:

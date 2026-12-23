@@ -1,0 +1,66 @@
+{
+  "module_switches": {
+    "title": "Módulos",
+    "description": "Active lo que usa su agencia. Lo que desactive se oculta, y todo su contenido se conserva.",
+    "always_on": "Siempre activado",
+    "needs": "Necesita «{module}», que también se activa.",
+    "turned_on": "Activado: {modules}",
+    "turned_off": "Desactivado: {modules}",
+    "failed": "No se ha podido cambiar",
+    "turn_off": {
+      "title": "¿Desactivar «{module}»?",
+      "description": "Desaparece del menú para todos. Su contenido se conserva y vuelve cuando lo active de nuevo.",
+      "portal": "El portal sigue funcionando para sus clientes. El trabajo que añada mientras esté desactivado no se comparte con ellos; compártalo usted cuando lo vuelva a activar.",
+      "needed_by": "Estos lo necesitan y también se desactivan: {modules}.",
+      "action": "Desactivar"
+    },
+    "off": {
+      "title": "«{module}» está desactivado",
+      "admin": "Actívelo en los ajustes y todo vuelve.",
+      "member": "Pida a un administrador de su espacio de trabajo que lo active.",
+      "action": "Abrir módulos"
+    },
+    "names": {
+      "projects": "Proyectos",
+      "clients": "Clientes",
+      "time": "Tiempo",
+      "budgets": "Presupuestos",
+      "billing": "Facturación",
+      "sales": "Ventas",
+      "planning": "Planificación",
+      "time_off": "Ausencias",
+      "reports": "Informes",
+      "automations": "Automatizaciones",
+      "ai": "IA"
+    },
+    "about": {
+      "projects": "Elementos de trabajo, páginas y archivos de cada proyecto.",
+      "clients": "Para quién trabaja, qué le piden y qué ven en el portal.",
+      "time": "Un cronómetro y las horas detrás de cada elemento de trabajo.",
+      "budgets": "Lo que se ha vendido, lo que se ha usado y lo que queda.",
+      "billing": "Facturas a partir de sus presupuestos, pagos con tarjeta y recordatorios.",
+      "sales": "Oportunidades y propuestas que se convierten en presupuestos.",
+      "planning": "Quién trabaja en qué durante las próximas semanas.",
+      "time_off": "Vacaciones y bajas, solicitadas y aprobadas en un mismo sitio.",
+      "reports": "Sus cifras, guardadas y enviadas de forma periódica.",
+      "automations": "Reglas que hacen el trabajo repetitivo por usted.",
+      "ai": "Ayuda para escribir, resumir y planificar."
+    },
+    "groups": {
+      "workspace": "Espacio de trabajo",
+      "money": "Dinero",
+      "team": "Equipo",
+      "setup": "Configuración",
+      "connections": "Conexiones"
+    },
+    "notifications": {
+      "title": "En {workspace}",
+      "workspace": "Espacio de trabajo",
+      "in_app": "En la aplicación",
+      "email": "Por correo",
+      "working_hours": "Horario laboral",
+      "working_hours_about": "Cuando alguien propone un horario nuevo y cuando se confirma el suyo.",
+      "module_about": "Mensajes sobre lo que pasa ahí."
+    }
+  }
+}

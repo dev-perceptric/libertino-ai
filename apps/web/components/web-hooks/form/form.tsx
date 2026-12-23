@@ -19,6 +19,8 @@ import {
   WebhookToggle,
 } from "@/components/web-hooks";
 import { useWebhook } from "@/hooks/store/use-webhook";
+// local imports
+import { hasEveryRecord, WEBHOOK_RECORDS } from "../utils";
 // components
 // ui
 // types
@@ -35,6 +37,7 @@ const initialWebhookPayload: Partial<IWebhook> = {
   issue_comment: true,
   module: true,
   project: true,
+  records: [...WEBHOOK_RECORDS],
   url: "",
 };
 
@@ -61,7 +64,9 @@ export const WebhookForm = observer(function WebhookForm(props: Props) {
   useEffect(() => {
     if (!data) return;
 
-    if (data.project && data.cycle && data.module && data.issue && data.issue_comment) setWebhookEventType("all");
+    const hasEverything =
+      data.project && data.cycle && data.module && data.issue && data.issue_comment && hasEveryRecord(data.records);
+    if (hasEverything) setWebhookEventType("all");
     else setWebhookEventType("individual");
   }, [data]);
 

@@ -1,0 +1,29 @@
+{
+  "number_series": {
+    "title": "Numerazione",
+    "description": "Come vengono numerate le Sue fatture e gli altri documenti. Le bozze non hanno ancora un numero.",
+    "empty": "Qui nulla ha ancora un numero",
+    "next": "Il prossimo è",
+    "prefix": "Lettere iniziali",
+    "next_number": "Prossimo numero",
+    "has_year": "Aggiungi l'anno",
+    "restarts_yearly": "Ricomincia da 1 ogni anno",
+    "year_first": "Aggiunga prima l'anno.",
+    "saved": "Salvato",
+    "wrong_prefix": "Usi fino a 8 lettere e cifre, senza spazi né accenti.",
+    "wrong_number": "Inserisca un numero intero da 1 in su.",
+    "too_low": "Il prossimo numero può solo salire. Ora è {number}.",
+    "skip": {
+      "title": "Passare a {number}?",
+      "description": "In seguito non potrà tornare a un numero più basso.",
+      "action": "Passa"
+    },
+    "names": {
+      "invoice": "Fatture",
+      "credit_note": "Note di credito",
+      "proposal": "Preventivi",
+      "expense": "Spese",
+      "budget": "Budget"
+    }
+  }
+}

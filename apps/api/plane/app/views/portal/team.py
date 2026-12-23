@@ -47,6 +47,7 @@ from plane.db.models import (
 )
 from plane.db.models.intake import IntakeIssueStatus
 from plane.db.models.portal import get_contact_token
+from plane.utils.activity import record_activity
 from plane.utils.client_portal import (
     MAX_FILES,
     PortalError,
@@ -61,6 +62,7 @@ from plane.utils.client_portal import (
     portal_settings_data,
 )
 from plane.utils.host import base_host
+from plane.utils.modules import NeedsModule, module_is_off, module_on
 from plane.utils.money import Money
 
 TEAM = [ROLE.ADMIN, ROLE.MEMBER]
@@ -228,7 +230,9 @@ def share_existing_work(company, project):
     )
 
 
-class ClientsBaseView(BaseAPIView):
+class ClientsBaseView(NeedsModule, BaseAPIView):
+    module = "clients"
+
     def companies(self, slug):
         companies = ClientCompany.objects.filter(workspace__slug=slug).select_related("workspace")
         return companies.prefetch_related("company_projects", "contacts__user")
@@ -462,8 +466,10 @@ def team_request_data(item):
     }
 
 
-class ClientPageBaseView(BaseAPIView):
+class ClientPageBaseView(NeedsModule, BaseAPIView):
     """The client's page only shows work from projects the caller works in."""
+
+    module = "clients"
 
     def shared_items(self, slug, company_id):
         return client_items().filter(
@@ -529,8 +535,10 @@ class ClientFilesEndpoint(ClientPageBaseView):
         return Response(file_rows(self.shared_items(slug, company_id), team_files_data))
 
 
-class ProjectClientItemsEndpoint(BaseAPIView):
+class ProjectClientItemsEndpoint(NeedsModule, BaseAPIView):
     """The client behind each work item of a project, for Intake."""
+
+    module = "clients"
 
     @allow_permission(TEAM)
     def get(self, request, slug, project_id):
@@ -548,7 +556,9 @@ def request_type_data(request_type):
     }
 
 
-class RequestTypesEndpoint(BaseAPIView):
+class RequestTypesEndpoint(NeedsModule, BaseAPIView):
+    module = "clients"
+
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def get(self, request, slug):
         return Response([request_type_data(row) for row in RequestType.objects.filter(workspace__slug=slug)])
@@ -558,7 +568,9 @@ class RequestTypesEndpoint(BaseAPIView):
         return save_request_type(request, slug, RequestType(workspace=Workspace.objects.get(slug=slug)))
 
 
-class RequestTypeEndpoint(BaseAPIView):
+class RequestTypeEndpoint(NeedsModule, BaseAPIView):
+    module = "clients"
+
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def patch(self, request, slug, type_id):
         return save_request_type(request, slug, RequestType.objects.get(pk=type_id, workspace__slug=slug))
@@ -588,7 +600,9 @@ def save_request_type(request, slug, request_type):
     return Response(request_type_data(request_type), status=status.HTTP_201_CREATED if is_new else status.HTTP_200_OK)
 
 
-class PortalSettingsEndpoint(BaseAPIView):
+class PortalSettingsEndpoint(NeedsModule, BaseAPIView):
+    module = "clients"
+
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def get(self, request, slug):
         return Response(portal_settings_data(Workspace.objects.get(slug=slug)))
@@ -603,7 +617,11 @@ class PortalSettingsEndpoint(BaseAPIView):
 
 
 class WorkItemClientEndpoint(BaseAPIView):
-    """The "Client" section of a work item."""
+    """The "Client" section of a work item.
+
+    With Clients turned off, the portal goes on. So the team still sees what a client sees, and can stop
+    sharing it. Nothing new can be shared.
+    """
 
     def get_item(self, slug, project_id, issue_id):
         return client_items().filter(issue_id=issue_id, project_id=project_id, workspace__slug=slug).first()
@@ -650,6 +668,10 @@ class WorkItemClientEndpoint(BaseAPIView):
     @allow_permission(TEAM)
     def get(self, request, slug, project_id, issue_id):
         Issue.objects.get(pk=issue_id, project_id=project_id, workspace__slug=slug)
+        if not module_on(slug, "clients"):
+            item = self.get_item(slug, project_id, issue_id)
+            if item is None or not item.is_shared:
+                raise module_is_off()
         return self.respond(slug, project_id, issue_id)
 
     @allow_permission(TEAM)
@@ -673,6 +695,8 @@ class WorkItemClientEndpoint(BaseAPIView):
                 ClientWorkItem.objects.filter(pk=item.pk).update(is_shared=False)
             return self.respond(slug, project_id, issue_id)
 
+        if not module_on(slug, "clients"):
+            raise module_is_off()
         companies = {str(company.id): company for company in companies_for_project(project_id)}
         company = companies.get(str(request.data.get("company_id")))
         if company is None and item and str(item.company_id) in companies:
@@ -698,7 +722,8 @@ class WorkItemClientEndpoint(BaseAPIView):
         return self.respond(slug, project_id, issue_id)
 
 
-class WorkItemReviewsEndpoint(WorkItemClientEndpoint):
+class WorkItemReviewsEndpoint(NeedsModule, WorkItemClientEndpoint):
+    module = "clients"
     http_method_names = ["post", "options"]
 
     @allow_permission(TEAM)
@@ -743,6 +768,7 @@ class WorkItemReviewsEndpoint(WorkItemClientEndpoint):
                     links=links,
                     sent_by=request.user,
                 )
+                record_activity(review, "sent", actor=request.user)
         except IntegrityError:
             return bad_request("A version is already waiting for your client's answer.")
         self.subscribe(item.issue, request.user)
@@ -765,7 +791,8 @@ class WorkItemReviewEndpoint(WorkItemClientEndpoint):
         return self.respond(slug, project_id, issue_id)
 
 
-class WorkItemReviewReminderEndpoint(WorkItemClientEndpoint):
+class WorkItemReviewReminderEndpoint(NeedsModule, WorkItemClientEndpoint):
+    module = "clients"
     http_method_names = ["post", "options"]
 
     @allow_permission(TEAM)

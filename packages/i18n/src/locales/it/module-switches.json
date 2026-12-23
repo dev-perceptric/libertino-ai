@@ -1,0 +1,66 @@
+{
+  "module_switches": {
+    "title": "Moduli",
+    "description": "Attivi ciò che usa la Sua agenzia. Ciò che disattiva viene nascosto e tutto il contenuto resta.",
+    "always_on": "Sempre attivo",
+    "needs": "Ha bisogno di «{module}», che viene attivato insieme.",
+    "turned_on": "Attivato: {modules}",
+    "turned_off": "Disattivato: {modules}",
+    "failed": "La modifica non è riuscita",
+    "turn_off": {
+      "title": "Disattivare «{module}»?",
+      "description": "Scompare dal menu per tutti. Il contenuto resta e torna quando lo riattiva.",
+      "portal": "Per i Suoi clienti il portale continua a funzionare. Il lavoro aggiunto mentre il modulo è disattivato non viene condiviso con loro. Lo condivida Lei quando lo riattiva.",
+      "needed_by": "Questi ne hanno bisogno e vengono disattivati insieme: {modules}.",
+      "action": "Disattiva"
+    },
+    "off": {
+      "title": "«{module}» è disattivato",
+      "admin": "Lo attivi nelle impostazioni e torna tutto.",
+      "member": "Chieda a un amministratore del Suo spazio di lavoro di attivarlo.",
+      "action": "Apri i moduli"
+    },
+    "names": {
+      "projects": "Progetti",
+      "clients": "Clienti",
+      "time": "Tempo",
+      "budgets": "Budget",
+      "billing": "Fatturazione",
+      "sales": "Vendite",
+      "planning": "Pianificazione",
+      "time_off": "Assenze",
+      "reports": "Report",
+      "automations": "Automazioni",
+      "ai": "IA"
+    },
+    "about": {
+      "projects": "Elementi di lavoro, pagine e file per ogni progetto.",
+      "clients": "Per chi lavora, che cosa Le chiedono e che cosa vedono nel portale.",
+      "time": "Un timer e le ore dietro a ogni elemento di lavoro.",
+      "budgets": "Che cosa è stato venduto, usato e che cosa resta.",
+      "billing": "Fatture dai Suoi budget, pagamenti con carta e solleciti.",
+      "sales": "Trattative e preventivi che diventano budget.",
+      "planning": "Chi lavora a che cosa nelle prossime settimane.",
+      "time_off": "Ferie e malattia, richieste e approvate in un unico posto.",
+      "reports": "I Suoi numeri, salvati e inviati a intervalli regolari.",
+      "automations": "Regole che fanno per Lei il lavoro ripetitivo.",
+      "ai": "Un aiuto per scrivere, riassumere e pianificare."
+    },
+    "groups": {
+      "workspace": "Spazio di lavoro",
+      "money": "Denaro",
+      "team": "Team",
+      "setup": "Configurazione",
+      "connections": "Connessioni"
+    },
+    "notifications": {
+      "title": "In {workspace}",
+      "workspace": "Spazio di lavoro",
+      "in_app": "Nell'app",
+      "email": "Via email",
+      "working_hours": "Orario di lavoro",
+      "working_hours_about": "Quando qualcuno propone un nuovo orario e quando il Suo viene confermato.",
+      "module_about": "Messaggi su ciò che succede lì."
+    }
+  }
+}

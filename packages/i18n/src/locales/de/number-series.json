@@ -1,0 +1,29 @@
+{
+  "number_series": {
+    "title": "Nummern",
+    "description": "So werden Ihre Rechnungen und andere Dokumente nummeriert. Entwürfe haben noch keine Nummer.",
+    "empty": "Hier hat noch nichts eine Nummer",
+    "next": "Die nächste ist",
+    "prefix": "Buchstaben am Anfang",
+    "next_number": "Nächste Nummer",
+    "has_year": "Jahr hinzufügen",
+    "restarts_yearly": "Jedes Jahr wieder bei 1 anfangen",
+    "year_first": "Fügen Sie zuerst das Jahr hinzu.",
+    "saved": "Gespeichert",
+    "wrong_prefix": "Verwenden Sie bis zu 8 Buchstaben und Ziffern, ohne Leerzeichen und Umlaute.",
+    "wrong_number": "Geben Sie eine ganze Zahl ab 1 ein.",
+    "too_low": "Die nächste Nummer kann nur steigen. Jetzt ist es {number}.",
+    "skip": {
+      "title": "Bis {number} überspringen?",
+      "description": "Eine niedrigere Nummer ist danach nicht mehr möglich.",
+      "action": "Überspringen"
+    },
+    "names": {
+      "invoice": "Rechnungen",
+      "credit_note": "Gutschriften",
+      "proposal": "Angebote",
+      "expense": "Ausgaben",
+      "budget": "Budgets"
+    }
+  }
+}

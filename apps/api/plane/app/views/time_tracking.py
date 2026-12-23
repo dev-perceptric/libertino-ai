@@ -25,6 +25,7 @@ from plane.db.models import Billing, BudgetState, Issue, Project, TimeEntry, Tim
 from plane.utils.budget import budget_sums, entry_worths
 from plane.utils.budget_lines import LinePicker, covers
 from plane.utils.client_portal import person_name
+from plane.utils.modules import NeedsModule
 from plane.utils.money import Money
 from plane.utils.time_tracking import (
     MAX_MINUTES,
@@ -262,7 +263,9 @@ def work_item_time(issue, user, slug, today):
     }
 
 
-class WorkItemTimeEndpoint(BaseAPIView):
+class WorkItemTimeEndpoint(NeedsModule, BaseAPIView):
+    module = "time"
+
     @allow_permission(TEAM)
     def get(self, request, slug, project_id, issue_id):
         issue = Issue.objects.get(pk=issue_id, project_id=project_id, workspace__slug=slug)
@@ -349,7 +352,9 @@ class WorkItemLineEndpoint(BaseAPIView):
         return self.respond(slug, issue)
 
 
-class TimeEntryEndpoint(BaseAPIView):
+class TimeEntryEndpoint(NeedsModule, BaseAPIView):
+    module = "time"
+
     @allow_permission(TEAM, level="WORKSPACE")
     def patch(self, request, slug, entry_id):
         entries = editable_entries(request.user, slug).select_related("issue", "user", "service__budget")
@@ -367,7 +372,9 @@ class TimeEntryEndpoint(BaseAPIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class TimeReportBaseView(BaseAPIView):
+class TimeReportBaseView(NeedsModule, BaseAPIView):
+    module = "time"
+
     def report(self, slug):
         """The asked days, limited to what the caller may see: admins everything, others the projects they work in."""
         serializer = ReportSerializer(data=self.request.query_params)
@@ -487,8 +494,10 @@ def save_timer(timer, slug, **data):
     timer.delete()
 
 
-class TimerEndpoint(BaseAPIView):
+class TimerEndpoint(NeedsModule, BaseAPIView):
     """The caller's own timer."""
+
+    module = "time"
 
     def timers(self, slug):
         return Timer.objects.filter(

@@ -1,0 +1,58 @@
+{
+  "record_activity": {
+    "title": "Історія",
+    "empty": "Тут з'являться зміни.",
+    "failed": "Історія не завантажилася.",
+    "someone": "Хтось",
+    "from_to": "Було: {old}, стало: {new}",
+    "nothing": "нічого",
+    "on": "увімкнено",
+    "off": "вимкнено",
+    "by_rule": "за правилом",
+    "by_api": "через API",
+    "changed": "{name}: змінено поле «{field}»",
+    "changed_many": "{name}: {count, plural, one {# зміна} few {# зміни} many {# змін} other {# зміни}}",
+    "verbs": {
+      "created": "{name}: додано",
+      "updated": "{name}: змінено",
+      "deleted": "{name}: видалено",
+      "commented": "{name}: додано коментар",
+      "closed": "{name}: закрито",
+      "reopened": "{name}: відкрито знову",
+      "joined": "{name}: приєднання",
+      "sent": "{name}: надіслано",
+      "answered": "{name}: отримано відповідь",
+      "reached": "{name}: позначено як досягнуте",
+      "shared": "{name}: надано доступ",
+      "unshared": "{name}: доступ закрито",
+      "approved": "{name}: погоджено",
+      "sent_back": "{name}: повернуто",
+      "withdrawn": "{name}: відкликано",
+      "cancelled": "{name}: скасовано"
+    },
+    "types": {
+      "work_item": "Робочі одиниці",
+      "project": "Проєкти",
+      "project_update": "Новини проєктів",
+      "client": "Клієнти",
+      "client_contact": "Контакти клієнтів",
+      "request": "Запити",
+      "review": "Перевірки",
+      "milestone": "Віхи",
+      "page_share": "Спільні сторінки",
+      "project_template": "Шаблони проєктів",
+      "repeat_rule": "Повторювана робота",
+      "booking": "Бронювання",
+      "placeholder": "Вільні місця у плані",
+      "time_off": "Відсутності",
+      "report": "Звіти",
+      "automation": "Автоматизації"
+    },
+    "webhooks": {
+      "title": "Інші записи",
+      "default": "Створення, зміна або видалення",
+      "review": "Надсилання клієнту або відповідь",
+      "client_contact": "Вхід до порталу"
+    }
+  }
+}

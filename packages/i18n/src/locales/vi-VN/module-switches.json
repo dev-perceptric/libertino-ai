@@ -1,0 +1,66 @@
+{
+  "module_switches": {
+    "title": "Mô-đun",
+    "description": "Bật những gì công ty bạn dùng. Mô-đun bị tắt sẽ được ẩn đi, còn mọi thứ bên trong vẫn giữ nguyên.",
+    "always_on": "Luôn bật",
+    "needs": "Cần {module}, nên mô-đun đó cũng được bật.",
+    "turned_on": "Đã bật: {modules}",
+    "turned_off": "Đã tắt: {modules}",
+    "failed": "Không thay đổi được",
+    "turn_off": {
+      "title": "Tắt {module}?",
+      "description": "Mô-đun này biến mất khỏi menu của mọi người. Mọi thứ bên trong vẫn còn và trở lại khi bạn bật lại.",
+      "portal": "Cổng khách hàng vẫn hoạt động với khách hàng của bạn. Công việc bạn thêm khi mô-đun đang tắt sẽ không được chia sẻ với họ. Hãy tự chia sẻ sau khi bật lại.",
+      "needed_by": "Các mô-đun này cần nó nên cũng bị tắt: {modules}.",
+      "action": "Tắt"
+    },
+    "off": {
+      "title": "{module} đang tắt",
+      "admin": "Bật lại trong phần cài đặt là mọi thứ trở về.",
+      "member": "Hãy nhờ quản trị viên của không gian làm việc bật lên.",
+      "action": "Mở danh sách mô-đun"
+    },
+    "names": {
+      "projects": "Dự án",
+      "clients": "Khách hàng",
+      "time": "Thời gian",
+      "budgets": "Ngân sách",
+      "billing": "Hóa đơn",
+      "sales": "Bán hàng",
+      "planning": "Kế hoạch",
+      "time_off": "Nghỉ phép",
+      "reports": "Báo cáo",
+      "automations": "Tự động hóa",
+      "ai": "AI"
+    },
+    "about": {
+      "projects": "Mục công việc, trang và tệp cho từng dự án.",
+      "clients": "Bạn làm cho ai, họ yêu cầu gì và thấy gì trong cổng khách hàng.",
+      "time": "Đồng hồ bấm giờ và số giờ của từng mục công việc.",
+      "budgets": "Đã bán gì, đã dùng bao nhiêu và còn lại bao nhiêu.",
+      "billing": "Hóa đơn từ ngân sách, thanh toán bằng thẻ và nhắc nhở.",
+      "sales": "Cơ hội và báo giá trở thành ngân sách.",
+      "planning": "Ai làm việc gì trong những tuần tới.",
+      "time_off": "Nghỉ phép và nghỉ ốm, xin và duyệt tại một nơi.",
+      "reports": "Các con số của bạn, được lưu và gửi theo lịch.",
+      "automations": "Các quy tắc làm thay bạn những việc lặp lại.",
+      "ai": "Hỗ trợ viết, tóm tắt và lập kế hoạch."
+    },
+    "groups": {
+      "workspace": "Không gian làm việc",
+      "money": "Tiền",
+      "team": "Nhóm",
+      "setup": "Thiết lập",
+      "connections": "Kết nối"
+    },
+    "notifications": {
+      "title": "Trong {workspace}",
+      "workspace": "Không gian làm việc",
+      "in_app": "Trong ứng dụng",
+      "email": "Qua email",
+      "working_hours": "Giờ làm việc",
+      "working_hours_about": "Khi có người đề xuất giờ mới và khi giờ của bạn được xác nhận.",
+      "module_about": "Tin nhắn về những gì diễn ra ở đó."
+    }
+  }
+}

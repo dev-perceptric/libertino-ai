@@ -1,0 +1,66 @@
+{
+  "module_switches": {
+    "title": "模組",
+    "description": "開啟您的團隊要用的模組。關閉後模組會隱藏，其中的內容全部保留。",
+    "always_on": "一律開啟",
+    "needs": "需要「{module}」，因此會一併開啟。",
+    "turned_on": "已開啟：{modules}",
+    "turned_off": "已關閉：{modules}",
+    "failed": "無法變更",
+    "turn_off": {
+      "title": "要關閉「{module}」嗎？",
+      "description": "它會從所有人的選單中消失。其中的內容全部保留，重新開啟後即可恢復。",
+      "portal": "您的客戶仍可照常使用入口網站。關閉期間新增的工作不會與他們共用。重新開啟後，請您自行共用。",
+      "needed_by": "下列模組需要它，也會一併關閉：{modules}。",
+      "action": "關閉"
+    },
+    "off": {
+      "title": "「{module}」已關閉",
+      "admin": "在設定中開啟後，一切都會恢復。",
+      "member": "請聯絡工作區管理員開啟。",
+      "action": "開啟模組頁面"
+    },
+    "names": {
+      "projects": "專案",
+      "clients": "客戶",
+      "time": "工時",
+      "budgets": "預算",
+      "billing": "帳單",
+      "sales": "銷售",
+      "planning": "排程",
+      "time_off": "休假",
+      "reports": "報告",
+      "automations": "自動化",
+      "ai": "AI"
+    },
+    "about": {
+      "projects": "每個專案的工作事項、頁面和檔案。",
+      "clients": "您服務的客戶、他們的需求，以及他們在入口網站看到的內容。",
+      "time": "計時器和每個工作事項背後的工時。",
+      "budgets": "賣出了什麼、用了多少、還剩多少。",
+      "billing": "由預算產生的發票、信用卡付款和提醒。",
+      "sales": "會轉為預算的商機和提案。",
+      "planning": "未來幾週誰負責什麼。",
+      "time_off": "假期和病假，在同一處申請和核准。",
+      "reports": "儲存您的數據，並按排程寄送。",
+      "automations": "替您完成重複工作的規則。",
+      "ai": "協助寫作、摘要和規劃。"
+    },
+    "groups": {
+      "workspace": "工作區",
+      "money": "財務",
+      "team": "團隊",
+      "setup": "設置",
+      "connections": "連線"
+    },
+    "notifications": {
+      "title": "在 {workspace} 中",
+      "workspace": "工作區",
+      "in_app": "應用程式內",
+      "email": "透過電子郵件",
+      "working_hours": "工作時間",
+      "working_hours_about": "有人建議新的工作時間時，以及您的工作時間獲得確認時。",
+      "module_about": "關於該模組動態的訊息。"
+    }
+  }
+}

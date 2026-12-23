@@ -116,6 +116,7 @@ export const coreRoutes: RouteConfigEntry[] = [
         route(":workspaceSlug/budgets/:budgetId", "./(all)/[workspaceSlug]/(projects)/budgets/[budgetId]/page.tsx"),
         route(":workspaceSlug/clients", "./(all)/[workspaceSlug]/(projects)/clients/page.tsx"),
         route(":workspaceSlug/clients/:clientId", "./(all)/[workspaceSlug]/(projects)/clients/[clientId]/page.tsx"),
+        route(":workspaceSlug/approvals", "./(all)/[workspaceSlug]/(projects)/approvals/page.tsx"),
 
         // Stickies
         layout("./(all)/[workspaceSlug]/(projects)/stickies/layout.tsx", [
@@ -308,6 +309,26 @@ export const coreRoutes: RouteConfigEntry[] = [
           route(
             ":workspaceSlug/settings/webhooks/:webhookId",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/webhooks/[webhookId]/page.tsx"
+          ),
+          route(
+            ":workspaceSlug/settings/modules",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/modules/page.tsx"
+          ),
+          route(
+            ":workspaceSlug/settings/numbers",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/numbers/page.tsx"
+          ),
+          route(
+            ":workspaceSlug/settings/working-hours",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/working-hours/page.tsx"
+          ),
+          route(
+            ":workspaceSlug/settings/holidays",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/holidays/page.tsx"
+          ),
+          route(
+            ":workspaceSlug/settings/approvals",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/approvals/page.tsx"
           ),
         ]),
 

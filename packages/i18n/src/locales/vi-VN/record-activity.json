@@ -1,0 +1,58 @@
+{
+  "record_activity": {
+    "title": "Lịch sử",
+    "empty": "Các thay đổi hiện ở đây.",
+    "failed": "Không tải được lịch sử.",
+    "someone": "Ai đó",
+    "from_to": "Từ {old} thành {new}",
+    "nothing": "trống",
+    "on": "bật",
+    "off": "tắt",
+    "by_rule": "bởi một quy tắc",
+    "by_api": "qua API",
+    "changed": "{name} đã thay đổi {field}",
+    "changed_many": "{name} đã thay đổi {count, plural, one {# mục} other {# mục}}",
+    "verbs": {
+      "created": "{name} đã thêm mục này",
+      "updated": "{name} đã thay đổi mục này",
+      "deleted": "{name} đã xóa mục này",
+      "commented": "{name} đã để lại bình luận",
+      "closed": "{name} đã đóng mục này",
+      "reopened": "{name} đã mở lại mục này",
+      "joined": "{name} đã tham gia",
+      "sent": "{name} đã gửi mục này",
+      "answered": "{name} đã trả lời",
+      "reached": "{name} đã đánh dấu là đạt được",
+      "shared": "{name} đã chia sẻ mục này",
+      "unshared": "{name} đã ngừng chia sẻ mục này",
+      "approved": "{name} đã duyệt mục này",
+      "sent_back": "{name} đã trả lại mục này",
+      "withdrawn": "{name} đã rút lại mục này",
+      "cancelled": "{name} đã hủy mục này"
+    },
+    "types": {
+      "work_item": "Mục công việc",
+      "project": "Dự án",
+      "project_update": "Cập nhật tình hình dự án",
+      "client": "Khách hàng",
+      "client_contact": "Người liên hệ của khách hàng",
+      "request": "Yêu cầu",
+      "review": "Lượt duyệt",
+      "milestone": "Cột mốc",
+      "page_share": "Trang được chia sẻ",
+      "project_template": "Mẫu dự án",
+      "repeat_rule": "Công việc lặp lại",
+      "booking": "Lịch phân công",
+      "placeholder": "Vị trí trống",
+      "time_off": "Nghỉ phép",
+      "report": "Báo cáo",
+      "automation": "Tự động hóa"
+    },
+    "webhooks": {
+      "title": "Các bản ghi khác",
+      "default": "Được tạo, thay đổi hoặc xóa",
+      "review": "Được gửi cho khách hàng hoặc được trả lời",
+      "client_contact": "Tham gia cổng khách hàng"
+    }
+  }
+}

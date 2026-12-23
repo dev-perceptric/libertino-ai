@@ -1,0 +1,58 @@
+{
+  "record_activity": {
+    "title": "Histórico",
+    "empty": "As alterações aparecem aqui.",
+    "failed": "O histórico não carregou.",
+    "someone": "Alguém",
+    "from_to": "De {old} para {new}",
+    "nothing": "nada",
+    "on": "ativado",
+    "off": "desativado",
+    "by_rule": "por uma regra",
+    "by_api": "pela API",
+    "changed": "{name} alterou “{field}”",
+    "changed_many": "{name} alterou {count, plural, one {# dado} many {# dados} other {# dados}}",
+    "verbs": {
+      "created": "{name} adicionou isto",
+      "updated": "{name} alterou isto",
+      "deleted": "{name} excluiu isto",
+      "commented": "{name} deixou um comentário",
+      "closed": "{name} encerrou isto",
+      "reopened": "{name} reabriu isto",
+      "joined": "{name} entrou",
+      "sent": "{name} enviou isto",
+      "answered": "{name} respondeu",
+      "reached": "{name} marcou isto como alcançado",
+      "shared": "{name} compartilhou isto",
+      "unshared": "{name} deixou de compartilhar isto",
+      "approved": "{name} aprovou isto",
+      "sent_back": "{name} devolveu isto",
+      "withdrawn": "{name} retirou isto",
+      "cancelled": "{name} cancelou isto"
+    },
+    "types": {
+      "work_item": "Itens de trabalho",
+      "project": "Projetos",
+      "project_update": "Atualizações de projeto",
+      "client": "Clientes",
+      "client_contact": "Contatos de clientes",
+      "request": "Solicitações",
+      "review": "Revisões",
+      "milestone": "Marcos",
+      "page_share": "Páginas compartilhadas",
+      "project_template": "Modelos de projeto",
+      "repeat_rule": "Trabalho recorrente",
+      "booking": "Reservas",
+      "placeholder": "Vagas a preencher",
+      "time_off": "Ausências",
+      "report": "Relatórios",
+      "automation": "Automações"
+    },
+    "webhooks": {
+      "title": "Mais registros",
+      "default": "Criação, alteração ou exclusão",
+      "review": "Envio a um cliente ou resposta",
+      "client_contact": "Entrada no portal"
+    }
+  }
+}

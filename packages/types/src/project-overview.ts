@@ -43,11 +43,12 @@ export type TProjectOverview = {
   /** The most urgent first. `attention_count` counts all of it. */
   attention: TProjectAttentionItem[];
   attention_count: number;
+  /** Empty while Time is turned off. */
   time: {
     minutes: number;
     /** All the client's projects together. Empty without monthly hours, or when the reader sees only a part. */
     client: { minutes: number; monthly_hours: number } | null;
-  };
+  } | null;
   updates: TProjectUpdate[];
   /** The active ones */
   budgets: TBudget[];

@@ -79,6 +79,17 @@ MODEL_MAPPER = {
     "intake_issue": IntakeIssue,
 }
 
+# The field of a webhook that says whether it wants this event
+EVENT_SWITCHES = {
+    "project": "project",
+    "issue": "issue",
+    "intake_issue": "issue",
+    "module": "module",
+    "module_issue": "module",
+    "cycle": "cycle",
+    "cycle_issue": "cycle",
+    "issue_comment": "issue_comment",
+}
 
 logger = logging.getLogger("plane.worker")
 
@@ -447,22 +458,11 @@ def webhook_activity(
         race conditions where objects might have been deleted.
     """
     try:
-        webhooks = Webhook.objects.filter(workspace__slug=slug, is_active=True)
-
-        if event == "project":
-            webhooks = webhooks.filter(project=True)
-
-        if event == "issue":
-            webhooks = webhooks.filter(issue=True)
-
-        if event == "module" or event == "module_issue":
-            webhooks = webhooks.filter(module=True)
-
-        if event == "cycle" or event == "cycle_issue":
-            webhooks = webhooks.filter(cycle=True)
-
-        if event == "issue_comment":
-            webhooks = webhooks.filter(issue_comment=True)
+        # An event without a switch goes nowhere. Newer records go through event_task.send_to_webhooks
+        switch = EVENT_SWITCHES.get(event)
+        if switch is None:
+            return
+        webhooks = Webhook.objects.filter(workspace__slug=slug, is_active=True, **{switch: True})
 
         for webhook in webhooks:
             webhook_send_task.delay(

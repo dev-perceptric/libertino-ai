@@ -13,6 +13,7 @@ import type { TTimeEntry, TTimer, TTimeReportParams } from "@plane/types";
 import { today } from "@/components/time-tracking/helper";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
+import { useIsModuleOn } from "@/hooks/use-modules";
 // services
 import { TimeTrackingService } from "@/services/time-tracking.service";
 
@@ -49,10 +50,11 @@ type TReceivedTimer = TTimer & { receivedAt: number };
 
 const received = (timer: TTimer | null): TReceivedTimer | null => timer && { ...timer, receivedAt: Date.now() };
 
-/** The signed-in person's timer. Guests don't have one. */
+/** The signed-in person's timer. Guests don't have one, and nobody has while Time is turned off. */
 export const useTimer = (workspaceSlug: string) => {
   const { allowPermissions } = useUserPermissions();
-  const canTrack = allowPermissions(TEAM, EUserPermissionsLevel.WORKSPACE, workspaceSlug);
+  const isTimeOn = useIsModuleOn(workspaceSlug, "time");
+  const canTrack = isTimeOn && allowPermissions(TEAM, EUserPermissionsLevel.WORKSPACE, workspaceSlug);
   const { data, mutate } = useSWR(
     canTrack ? `TIMER_${workspaceSlug}` : null,
     async () => received(await timeTrackingService.timer(workspaceSlug)),
@@ -60,7 +62,7 @@ export const useTimer = (workspaceSlug: string) => {
     { revalidateOnFocus: true }
   );
   const setTimer = useCallback((timer: TTimer | null) => mutate(received(timer), { revalidate: false }), [mutate]);
-  return { timer: data ?? null, setTimer, reloadTimer: () => mutate() };
+  return { canTrack, timer: (canTrack && data) || null, setTimer, reloadTimer: () => mutate() };
 };
 
 export const getTimerSeconds = (timer: TReceivedTimer) =>
@@ -84,25 +86,31 @@ export const useTimerSeconds = (timer: TReceivedTimer) => {
 /** The time on a work item. Guests never load it. */
 export const useWorkItemTime = (workspaceSlug: string, projectId: string, issueId: string) => {
   const { allowPermissions } = useUserPermissions();
-  const canView = allowPermissions(TEAM, EUserPermissionsLevel.PROJECT, workspaceSlug, projectId);
+  const isTimeOn = useIsModuleOn(workspaceSlug, "time");
+  const canView = isTimeOn && allowPermissions(TEAM, EUserPermissionsLevel.PROJECT, workspaceSlug, projectId);
   return useSWR(canView ? `${TIME_KEY}_ITEM_${issueId}` : null, () =>
     timeTrackingService.workItemTime(workspaceSlug, projectId, issueId, today())
   );
 };
 
-export const useTimeReport = (workspaceSlug: string | undefined, params: TTimeReportParams) =>
-  useSWR(
-    workspaceSlug ? `${TIME_KEY}_REPORT_${workspaceSlug}_${params.start}_${params.end}_${params.today}` : null,
+export const useTimeReport = (workspaceSlug: string | undefined, params: TTimeReportParams) => {
+  const isTimeOn = useIsModuleOn(workspaceSlug ?? "", "time");
+  return useSWR(
+    workspaceSlug && isTimeOn
+      ? `${TIME_KEY}_REPORT_${workspaceSlug}_${params.start}_${params.end}_${params.today}`
+      : null,
     () => timeTrackingService.report(workspaceSlug ?? "", params),
     { keepPreviousData: true }
   );
+};
 
 export const useTimeEntries = (
   workspaceSlug: string | undefined,
   params: TTimeReportParams & { client?: string; limit: number }
-) =>
-  useSWR(
-    workspaceSlug
+) => {
+  const isTimeOn = useIsModuleOn(workspaceSlug ?? "", "time");
+  return useSWR(
+    workspaceSlug && isTimeOn
       ? `${TIME_KEY}_ENTRIES_${workspaceSlug}_${params.start}_${params.end}_${params.client ?? ""}_${params.today}_${params.limit}`
       : null,
     () =>
@@ -111,6 +119,7 @@ export const useTimeEntries = (
       ),
     { keepPreviousData: true }
   );
+};
 
 /** Reload every list and total after time was saved, changed or deleted. */
 export const useReloadTime = () => {

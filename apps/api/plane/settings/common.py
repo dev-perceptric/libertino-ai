@@ -146,6 +146,12 @@ REST_FRAMEWORK = {
     },
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "DEFAULT_RENDERER_CLASSES": ("rest_framework.renderers.JSONRenderer",),
+    # They drop the keys only the server may set
+    "DEFAULT_PARSER_CLASSES": (
+        "plane.utils.parsers.JSONParser",
+        "plane.utils.parsers.FormParser",
+        "plane.utils.parsers.MultiPartParser",
+    ),
     "DEFAULT_FILTER_BACKENDS": ("django_filters.rest_framework.DjangoFilterBackend",),
     "EXCEPTION_HANDLER": "plane.authentication.adapter.exception.auth_exception_handler",
     # Preserve original Django URL parameter names (pk) instead of converting to 'id'
@@ -416,6 +422,10 @@ CELERY_IMPORTS = (
     "plane.bgtasks.logger_task",
     "plane.bgtasks.webhook_task",
     "plane.bgtasks.client_portal_task",
+    "plane.bgtasks.event_task",
+    "plane.bgtasks.notify_task",
+    "plane.bgtasks.approvals_task",
+    "plane.bgtasks.holidays_task",
 )
 
 FILE_SIZE_LIMIT = int(os.environ.get("FILE_SIZE_LIMIT", 5242880))

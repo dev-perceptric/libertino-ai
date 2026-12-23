@@ -21,6 +21,7 @@ import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/prop
 import { IssueDetailSidebarGroup } from "@/components/issues/issue-detail/sidebar-group";
 // hooks
 import { useWorkItemClient } from "@/hooks/use-clients";
+import { useModules } from "@/hooks/use-modules";
 // services
 import { ClientsService } from "@/services/client-portal";
 // local imports
@@ -49,6 +50,8 @@ export const WorkItemClientSection = observer(function WorkItemClientSection(pro
   const [pickedCompanyId, setPickedCompanyId] = useState<string | undefined>();
   // hooks
   const { data, mutate } = useWorkItemClient(workspaceSlug, projectId, issueId);
+  // With Clients turned off, what's shared can only be taken back
+  const { isOn } = useModules(workspaceSlug);
   const { mutate: mutateKey } = useSWRConfig();
   const { t } = useTranslation();
 
@@ -94,7 +97,7 @@ export const WorkItemClientSection = observer(function WorkItemClientSection(pro
   return (
     <>
       <IssueDetailSidebarGroup label={t("client_portal.work_item.title")}>
-        {options.length > 1 && (
+        {options.length > 1 && isOn("clients") && (
           <SidebarPropertyListItem icon={BuildingOutline} label={t("client_portal.clients.client")}>
             <SelectField
               size="md"
@@ -162,7 +165,8 @@ export const WorkItemClientSection = observer(function WorkItemClientSection(pro
               </div>
             ) : (
               !disabled &&
-              !item.is_waiting && (
+              !item.is_waiting &&
+              isOn("clients") && (
                 <div>
                   <Button
                     variant="secondary"
