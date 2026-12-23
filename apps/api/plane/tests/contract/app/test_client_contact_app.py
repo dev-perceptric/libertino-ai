@@ -651,7 +651,9 @@ class TestWhoCanApprove:
         remind = f"{project_url}issues/{issue.id}/client/reviews/{review.id}/remind/"
 
         def can_remind():
-            return team.get(f"{project_url}overview/", {"today": timezone.localdate().isoformat()}).json()["attention"][0]["can_remind"]
+            return team.get(f"{project_url}overview/", {"today": timezone.localdate().isoformat()}).json()["attention"][
+                0
+            ]["can_remind"]
 
         assert can_remind() is False
         response = team.post(remind)
