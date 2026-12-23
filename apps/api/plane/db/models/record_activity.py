@@ -8,6 +8,7 @@ import uuid
 # Django imports
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 
 def refuse_change():
@@ -48,7 +49,7 @@ class RecordActivity(models.Model):
     )
     # Where the change came from: app, api, bulk, import, template or rule
     source = models.CharField(max_length=10, default="app")
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
 
     objects = RecordActivityQuerySet.as_manager()
 

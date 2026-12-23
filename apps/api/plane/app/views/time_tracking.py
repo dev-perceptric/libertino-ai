@@ -18,6 +18,7 @@ from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.db.models import Issue, Project, ProjectMember, TimeEntry, Timer, User
 from plane.utils.client_portal import person_name
+from plane.utils.modules import NeedsModule
 from plane.utils.time_tracking import (
     MAX_MINUTES,
     ProjectClients,
@@ -132,7 +133,9 @@ def work_item_time(issue, user, slug):
     }
 
 
-class WorkItemTimeEndpoint(BaseAPIView):
+class WorkItemTimeEndpoint(NeedsModule, BaseAPIView):
+    module = "time"
+
     @allow_permission(TEAM)
     def get(self, request, slug, project_id, issue_id):
         issue = Issue.objects.get(pk=issue_id, project_id=project_id, workspace__slug=slug)
@@ -153,7 +156,9 @@ class WorkItemTimeEndpoint(BaseAPIView):
         return Response(work_item_time(issue, request.user, slug), status=status.HTTP_201_CREATED)
 
 
-class TimeEntryEndpoint(BaseAPIView):
+class TimeEntryEndpoint(NeedsModule, BaseAPIView):
+    module = "time"
+
     @allow_permission(TEAM, level="WORKSPACE")
     def patch(self, request, slug, entry_id):
         entry = editable_entries(request.user, slug).get(pk=entry_id)
@@ -170,7 +175,9 @@ class TimeEntryEndpoint(BaseAPIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class TimeReportBaseView(BaseAPIView):
+class TimeReportBaseView(NeedsModule, BaseAPIView):
+    module = "time"
+
     def report(self, slug):
         """The asked days, limited to what the caller may see: admins everything, others the projects they work in."""
         serializer = ReportSerializer(data=self.request.query_params)
@@ -282,8 +289,10 @@ def save_timer(timer, **entry):
     timer.delete()
 
 
-class TimerEndpoint(BaseAPIView):
+class TimerEndpoint(NeedsModule, BaseAPIView):
     """The caller's own timer."""
+
+    module = "time"
 
     def timers(self, slug):
         return Timer.objects.filter(

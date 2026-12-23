@@ -4,12 +4,13 @@
 
 """Fixtures of the shared parts: a workspace with a team, and a second workspace next to it.
 
-Use them with ``from plane.tests.team import admin, person, ws``.
+They work in every contract test of the app, without an import.
 """
 
 import pytest
 from rest_framework.test import APIClient
 
+from plane.bgtasks.event_task import publish_event
 from plane.db.models import WorkspaceMember
 from plane.tests.factories import (
     ProjectFactory,
@@ -74,3 +75,17 @@ def project(ws):
     row = ProjectFactory(workspace=ws, name="Website", identifier="WEB")
     ProjectMemberFactory(project=row, workspace=ws, member=ws.owner, role=20)
     return row
+
+
+@pytest.fixture
+def events(monkeypatch, django_capture_on_commit_callbacks):
+    """Run something and get the events it published: ``events(lambda: client.post(...))``."""
+
+    def run(change):
+        published = []
+        monkeypatch.setattr(publish_event, "delay", published.append)
+        with django_capture_on_commit_callbacks(execute=True):
+            change()
+        return published
+
+    return run

@@ -7,12 +7,12 @@
 # Django imports
 from django.utils.module_loading import import_string
 
-APPROVAL_KINDS = []    # ApprovalKind classes: time-off
-EVENT_LISTENERS = []   # fn(event: dict) -> None: automations
-ABSENCES = []          # see working_time: time-off
-CLOSE_CHECKS = []      # CloseCheck classes: projects-a, planning, later money tracks
-TEMPLATE_PARTS = []    # TemplatePart classes: projects-b
-PORTAL_SECTIONS = []   # fn(companies, contacts) -> str | None: projects-b
+APPROVAL_KINDS = []  # ApprovalKind classes: time-off
+EVENT_LISTENERS = []  # fn(event: dict) -> None: automations
+ABSENCES = []  # see working_time: time-off
+CLOSE_CHECKS = []  # CloseCheck classes: projects-a, planning, later money tracks
+TEMPLATE_PARTS = []  # TemplatePart classes: projects-b
+PORTAL_SECTIONS = []  # fn(companies, contacts) -> str | None: projects-b
 
 
 def load(paths):

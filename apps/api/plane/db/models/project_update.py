@@ -34,3 +34,15 @@ class ProjectUpdate(ProjectBaseModel):
         verbose_name_plural = "Project Updates"
         db_table = "project_updates"
         ordering = ("-created_at",)
+
+    RECORD_TYPE = "project_update"
+
+    @classmethod
+    def readable_by(cls, user, slug):
+        """The updates in the projects this person works in."""
+        from plane.utils.time_tracking import team_project_ids
+
+        return cls.objects.filter(project_id__in=team_project_ids(user, slug))
+
+    def webhook_data(self):
+        return {"project_id": self.project_id, "health": self.health}

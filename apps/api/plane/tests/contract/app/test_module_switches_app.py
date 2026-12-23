@@ -13,7 +13,7 @@ from rest_framework.test import APIRequestFactory, force_authenticate
 
 from plane.app.views.base import BaseAPIView
 from plane.db.models import Issue, Timer
-from plane.tests.team import BASE, OTHER, admin, client_for, other_ws, person, project, ws
+from plane.tests.team import BASE, OTHER, client_for
 from plane.utils import modules
 from plane.utils.modules import MODULES, NeedsModule, module_on, modules_on, turn_off, turn_on
 

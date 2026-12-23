@@ -22,7 +22,7 @@ from plane.db.models import (
     WorkspaceMember,
     WorkspaceModule,
 )
-from plane.tests.team import BASE, admin, member_of, person, ws
+from plane.tests.team import BASE, member_of
 from plane.utils import registry
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -85,9 +85,7 @@ def test_hours_are_unique_per_person_and_start_date(ws):
     # A suggestion doesn't count yet, and there's one at a time
     WorkingHours.objects.create(user=ws.owner, state="suggested", **week)
     refused(
-        lambda: WorkingHours.objects.create(
-            user=ws.owner, state="suggested", **{**week, "starts_on": date(2027, 2, 1)}
-        )
+        lambda: WorkingHours.objects.create(user=ws.owner, state="suggested", **{**week, "starts_on": date(2027, 2, 1)})
     )
 
 

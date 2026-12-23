@@ -83,9 +83,7 @@ class WorkingHours(BaseModel):
     calendar = models.ForeignKey(
         HolidayCalendar, on_delete=models.SET_NULL, related_name="working_hours", null=True, blank=True
     )
-    state = models.CharField(
-        max_length=20, choices=WorkingHoursState.choices, default=WorkingHoursState.CONFIRMED
-    )
+    state = models.CharField(max_length=20, choices=WorkingHoursState.choices, default=WorkingHoursState.CONFIRMED)
     confirmed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

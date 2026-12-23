@@ -88,12 +88,15 @@ def turn_off(workspace, key: str) -> set[str]:
 
 def _pause_timers(workspace):
     """A timer keeps the time it has. It would run on unseen otherwise, for as long as Time is off."""
-    timers = list(
-        Timer.objects.select_for_update().filter(workspace=workspace, running_since__isnull=False)
-    )
+    timers = list(Timer.objects.select_for_update().filter(workspace=workspace, running_since__isnull=False))
     for timer in timers:
         timer.seconds, timer.running_since = timer.total_seconds, None
     Timer.objects.bulk_update(timers, ["seconds", "running_since"], batch_size=500)
+
+
+def module_is_off() -> NotFound:
+    """The error to raise when something belongs to a module that is off."""
+    return NotFound({"error": "This part is turned off in this workspace."})
 
 
 class NeedsModule:
@@ -104,4 +107,4 @@ class NeedsModule:
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
         if not module_on(kwargs["slug"], self.module):
-            raise NotFound({"error": "This part is turned off in this workspace."})
+            raise module_is_off()
