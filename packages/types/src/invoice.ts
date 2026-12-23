@@ -57,7 +57,8 @@ export type TInvoiceContentLine = {
   text: string;
   minutes: number;
   quantity: string | null;
-  unit: TPriceUnit;
+  /** Empty for a part of a fixed price */
+  unit: TPriceUnit | "";
   price: string | null;
   /** Percent */
   discount: string;
@@ -104,7 +105,7 @@ export type TInvoiceLine = {
   text: string;
   minutes: number;
   quantity: string | null;
-  unit: TPriceUnit;
+  unit: TPriceUnit | "";
   price: string | null;
   discount: string;
   tax_rate_id: string | null;

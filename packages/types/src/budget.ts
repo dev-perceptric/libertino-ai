@@ -111,6 +111,10 @@ export type TBudgetDetail = TBudget & {
   gets_time_by_itself: boolean;
   /** Give it to someone else */
   can_set_owner: boolean;
+  /** What went out on invoices, waits on drafts, and is still to come. Only with money, and with invoices turned on. */
+  invoiced?: string;
+  on_drafts?: string;
+  to_invoice?: string;
 };
 
 export type TBudgetPayload = {

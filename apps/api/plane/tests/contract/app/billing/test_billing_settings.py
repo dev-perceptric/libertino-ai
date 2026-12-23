@@ -97,6 +97,7 @@ class TestOurDetails:
             "missing": ["legal_name", "address", "bank", "payment_days"],
             "can_edit": True,
             "is_set_up": False,
+            "style": {"name": "Northside", "logo": "", "accent_color": "#006399", "font": "inter", "footer": ""},
         }
         assert not BillingSettings.objects.exists()
 

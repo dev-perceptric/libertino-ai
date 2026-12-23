@@ -106,17 +106,22 @@ def client_invoice_data(invoice, settled, today, *, with_related: bool, can_ask=
     return {
         **row,
         "content": invoice.content,
-        "style": _style(invoice),
+        "style": invoice_style(invoice),
         "credit_notes": notes,
         # With Billing off nobody would hear about it
         "can_ask": can_ask and module_on(invoice.workspace.slug, "billing"),
     }
 
 
-def _style(invoice) -> dict:
+def invoice_style(invoice) -> dict:
     """The look of the day it was sent, as in its PDF."""
     documents = SentDocument.objects.filter(record_type=Invoice.RECORD_TYPE, record_id=invoice.id)
-    look = documents.order_by("version").values_list("style", flat=True).first() or document_style(invoice.workspace)
+    look = documents.order_by("version").values_list("style", flat=True).first() if invoice.sent_at else None
+    return page_style(look or document_style(invoice.workspace))
+
+
+def page_style(look) -> dict:
+    """What a page needs of the look of a document."""
     return {
         "name": look["name"],
         "logo": look.get("logo") or look.get("logo_url") or "",

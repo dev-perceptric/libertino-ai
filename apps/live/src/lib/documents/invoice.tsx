@@ -50,7 +50,8 @@ const lineSchema = z.strictObject({
   text: z.string(),
   minutes: z.number().int(),
   quantity: decimalSchema.nullable(),
-  unit: z.enum(["hour", "day", "piece"]),
+  // Empty for a line without one, such as a part of a fixed price
+  unit: z.enum(["", "hour", "day", "piece"]),
   price: decimalSchema.nullable(),
   discount: decimalSchema,
   tax_percent: decimalSchema.nullable(),
@@ -188,7 +189,7 @@ const Lines = ({ data, style, language, format, text }: TPart & Pick<TBody, "sty
   const hasTax = data.lines.some(({ tax_percent }) => tax_percent !== null);
   const columns: (TColumn & { isOff?: boolean; read: (line: TLine) => string })[] = [
     { label: text.description, read: (line) => line.text },
-    { label: text.quantity, width: "15%", align: "right", read: (line) => quantityOf(line, language) },
+    { label: text.quantity, width: "14%", align: "right", read: (line) => quantityOf(line, language) },
     {
       label: text.price,
       width: "17%",
@@ -197,14 +198,14 @@ const Lines = ({ data, style, language, format, text }: TPart & Pick<TBody, "sty
     },
     {
       label: text.discount,
-      width: "12%",
+      width: "13.5%",
       align: "right",
       isOff: !hasDiscount,
       read: ({ discount }) => (Number(discount) ? formatPercent(discount, language) : ""),
     },
     {
       label: text.tax,
-      width: "11%",
+      width: "12.5%",
       align: "right",
       isOff: !hasTax,
       read: ({ tax_percent }) => (tax_percent === null ? "" : formatPercent(tax_percent, language)),
@@ -250,10 +251,8 @@ type THoursProps = TPart & Pick<TBody, "style"> & { rows: NonNullable<TInvoiceDa
 const Hours = ({ data, rows, isFirst, style, language, format, text }: THoursProps) => {
   const hasPeople = data.hours?.some(({ person }) => person);
   return (
-    <View style={isFirst ? styles.block : undefined}>
-      <Text style={styles.heading} minPresenceAhead={60}>
-        {text.hours}
-      </Text>
+    <View break={isFirst}>
+      {isFirst ? <Text style={styles.heading}>{text.hours}</Text> : null}
       <LineTable
         style={style}
         columns={[

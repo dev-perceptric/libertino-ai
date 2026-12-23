@@ -19,6 +19,7 @@ from plane.db.models import (
     Budget,
     ClientCompany,
     ClientWorkItem,
+    DocumentStyle,
     Invoice,
     InvoiceLine,
     InvoiceTime,
@@ -27,7 +28,7 @@ from plane.db.models import (
     TaxRate,
     TimeEntry,
 )
-from plane.tests.contract.app.billing.conftest import HOUR, Person
+from plane.tests.contract.app.billing.conftest import HOUR, Person, sent
 from plane.tests.contract.app.billing.test_budget_invoiced import CEILING, FIXED, HOURS, Books
 from plane.utils.modules import turn_on
 
@@ -635,3 +636,14 @@ class TestAnOwnMember:
         for method in ("get", "patch", "delete"):
             assert omar.call(method, f"invoices/{draft['id']}/", {"version": 1}).status_code == 404
         assert person(role=5).call("get", f"invoices/{draft['id']}/").status_code == 403
+
+
+def test_a_sent_invoice_keeps_its_look(ws, books, admin, bakery, ready):
+    books.budget(HOURS).work(HOUR)
+    draft = make(admin, bakery, pick(books))
+    DocumentStyle.objects.create(workspace=ws, accent_color="#aa0000", footer="Kade 1")
+    look = get(admin, draft)["style"]
+    assert (look["accent_color"], look["footer"]) == ("#aa0000", "Kade 1")
+    sent(admin, get(admin, draft))
+    DocumentStyle.objects.update(accent_color="#00aa00")
+    assert get(admin, draft)["style"] == look

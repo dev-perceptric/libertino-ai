@@ -59,6 +59,10 @@ export type TTimeEntry = Required<TTimeEntryPayload> & {
   can_bill: boolean;
   /** Only for people who see amounts. Empty when nobody pays for it. */
   worth?: TAmount | null;
+  /** It's on an invoice that went out, so only the note can still change. */
+  is_invoiced?: boolean;
+  /** Which one. Only for people who see amounts. */
+  invoice?: { id: string; number: string } | null;
 };
 
 export type TWorkItemTime = {
