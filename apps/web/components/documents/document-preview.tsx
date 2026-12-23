@@ -38,21 +38,25 @@ export function DocumentPreview(props: Props) {
   // derived values
   const canShowInPage = screenWidth >= WIDE_SCREEN && navigator.pdfViewerEnabled !== false;
   const sheet = cn("w-full overflow-hidden rounded-lg border border-subtle", SHEET_SHAPES[look.page_size]);
-  // Nothing to say on the first load, the gray sheet or the button shows it
-  const isUpdating = isLoading && Boolean(url);
+  const errorText = error?.message ?? t("client_portal.common.try_again");
+  // On the first load the gray sheet or the button shows it
+  const isUpdating = isLoading && Boolean(url) && canShowInPage;
+  const loadingText = url ? t("documents.settings.preview_updating") : t("documents.settings.preview_loading");
+  const failedText = error ? `${t("documents.settings.preview_failed")}. ${errorText}` : "";
 
   return (
     <section aria-label={t("documents.settings.preview")} className="flex flex-col gap-2">
       <div className="flex min-h-5 items-center justify-between gap-2">
         <h4 className="text-body-sm-medium text-primary">{t("documents.settings.preview")}</h4>
-        <span role="status" className="text-caption-md-regular text-tertiary">
-          {isUpdating && canShowInPage ? t("documents.settings.preview_updating") : ""}
+        {/* Screen readers hear every step, the page only shows what isn't clear from the sheet below */}
+        <span role="status" className={isUpdating ? "text-caption-md-regular text-tertiary" : "sr-only"}>
+          {isLoading ? loadingText : failedText}
         </span>
       </div>
       {error && !isLoading ? (
         <EmptyStateCompact
           title={t("documents.settings.preview_failed")}
-          description={error.message ?? t("client_portal.common.try_again")}
+          description={errorText}
           actions={[{ label: t("client_portal.common.retry"), variant: "secondary", onClick: retry }]}
           rootClassName={cn(
             "rounded-lg border border-subtle px-4",

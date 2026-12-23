@@ -4,9 +4,6 @@
 
 """The settings page for the look of documents. Sent documents are served by the page of their record."""
 
-# Django imports
-from django.utils import timezone
-
 # Third party imports
 from rest_framework import serializers, status
 from rest_framework.response import Response
@@ -16,8 +13,16 @@ from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.db.models import DocumentStyle, Workspace
 from plane.db.models.document import DocumentFont, DocumentPageSize
+from plane.throttles.document import DocumentDrawThrottle
 from plane.utils.client_portal import DEFAULT_ACCENT_COLOR, portal_settings_data
-from plane.utils.documents import DocumentError, document_style, pdf_response, render_pdf, saved_style
+from plane.utils.documents import (
+    DocumentError,
+    document_style,
+    footer_error,
+    pdf_response,
+    sample_pdf,
+    saved_style,
+)
 
 STYLE_ERRORS = {
     "accent_color": "Pick a color from the list or enter one like #0f766e.",
@@ -51,6 +56,8 @@ def style_data(workspace):
 
 
 class DocumentStyleEndpoint(BaseAPIView):
+    throttle_classes = [DocumentDrawThrottle]
+
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def get(self, request, slug):
         return Response(style_data(Workspace.objects.get(slug=slug)))
@@ -60,12 +67,17 @@ class DocumentStyleEndpoint(BaseAPIView):
         serializer = DocumentStyleSerializer(data=request.data)
         if not serializer.is_valid():
             return style_error(serializer)
+        error = footer_error(serializer.validated_data.get("footer", ""))
+        if error:
+            return Response({"error": error, "field": "footer"}, status=status.HTTP_400_BAD_REQUEST)
         workspace = Workspace.objects.get(slug=slug)
         DocumentStyle.objects.update_or_create(workspace=workspace, defaults=serializer.validated_data)
         return Response(style_data(workspace))
 
 
 class DocumentPreviewEndpoint(BaseAPIView):
+    throttle_classes = [DocumentDrawThrottle]
+
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def post(self, request, slug):
         """A sample document with the look as it's typed. Nothing is saved."""
@@ -77,13 +89,7 @@ class DocumentPreviewEndpoint(BaseAPIView):
         if not isinstance(language, str) or not 0 < len(language) <= 10:
             language = "en"
         try:
-            pdf = render_pdf(
-                workspace,
-                "sample",
-                {"date": timezone.localdate(), "currency": "USD"},
-                language=language,
-                style=document_style(workspace, serializer.validated_data),
-            )
+            pdf = sample_pdf(workspace, language=language, changes=serializer.validated_data)
         except DocumentError as e:
             return Response({"error": str(e)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         return pdf_response(pdf, "sample.pdf", inline=True)

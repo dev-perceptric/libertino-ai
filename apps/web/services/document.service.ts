@@ -32,7 +32,8 @@ export class DocumentService extends APIService {
     return this.get(`/api/workspaces/${workspaceSlug}/document-style/`)
       .then((response) => response?.data)
       .catch((error) => {
-        throw error?.response?.data;
+        // Without an answer there's no data, and the page would go on waiting
+        throw error?.response?.data || error;
       });
   }
 

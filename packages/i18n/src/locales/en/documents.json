@@ -1,7 +1,7 @@
 {
   "documents": {
     "people": {
-      "description": "Everyone who joins sees the same requests and files for this company. People who can approve also answer your reviews.",
+      "description": "Everyone who joins sees the same requests and files for this company. People who can approve also answer your reviews. Only people who handle invoices will see your invoices and other amounts.",
       "add": "Add a person",
       "add_title": "Add someone from {company}",
       "email_question": "What's their email address?",

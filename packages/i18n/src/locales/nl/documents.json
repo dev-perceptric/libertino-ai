@@ -1,7 +1,7 @@
 {
   "documents": {
     "people": {
-      "description": "Iedereen die meedoet ziet dezelfde verzoeken en bestanden van dit bedrijf. Wie kan goedkeuren, geeft ook antwoord op je beoordelingen.",
+      "description": "Iedereen die meedoet ziet dezelfde verzoeken en bestanden van dit bedrijf. Wie kan goedkeuren, geeft ook antwoord op je beoordelingen. Alleen wie facturen regelt, krijgt je facturen en andere bedragen te zien.",
       "add": "Persoon toevoegen",
       "add_title": "Iemand van {company} toevoegen",
       "email_question": "Wat is het e-mailadres?",

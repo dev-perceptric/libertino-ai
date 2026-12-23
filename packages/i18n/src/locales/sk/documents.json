@@ -1,7 +1,7 @@
 {
   "documents": {
     "people": {
-      "description": "Všetci, ktorí sa pripoja, vidia rovnaké požiadavky a súbory tejto firmy. Kto môže schvaľovať, odpovedá aj na vaše žiadosti o kontrolu.",
+      "description": "Všetci, ktorí sa pripoja, vidia rovnaké požiadavky a súbory tejto firmy. Kto môže schvaľovať, odpovedá aj na vaše žiadosti o kontrolu. Vaše faktúry a ďalšie sumy uvidia iba tí, ktorí vybavujú faktúry.",
       "add": "Pridať osobu",
       "add_title": "Pridať osobu z firmy {company}",
       "email_question": "Aká je jej e-mailová adresa?",

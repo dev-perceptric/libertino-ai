@@ -77,6 +77,7 @@ export function DocumentStyleForm(props: Props) {
     footer: style.footer,
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [footerError, setFooterError] = useState<string | undefined>();
   // plane hooks
   const { t } = useTranslation();
   // derived values
@@ -88,13 +89,21 @@ export function DocumentStyleForm(props: Props) {
 
   const change = (changes: Partial<TDocumentLook>) => setLook((current) => ({ ...current, ...changes }));
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const footerField = e.currentTarget.elements.namedItem("footer");
+    setFooterError(undefined);
     setIsSubmitting(true);
     try {
       onSaved(await documentService.updateStyle(workspaceSlug, { ...look, footer: look.footer.trim() }));
       setToast({ type: "success", title: t("documents.settings.saved") });
     } catch (error) {
+      const { field, error: message } = (error ?? {}) as { field?: string; error?: string };
+      if (field === "footer") {
+        setFooterError(message);
+        if (footerField instanceof HTMLTextAreaElement) footerField.focus();
+        return;
+      }
       showErrorToast(t("documents.settings.not_saved"), error, t("client_portal.common.try_again"));
     } finally {
       setIsSubmitting(false);
@@ -137,7 +146,11 @@ export function DocumentStyleForm(props: Props) {
           maxRows={8}
           maxLength={MAX_FOOTER_LENGTH}
           value={look.footer}
-          onChange={(e) => change({ footer: e.target.value })}
+          error={footerError}
+          onChange={(e) => {
+            setFooterError(undefined);
+            change({ footer: e.target.value });
+          }}
         />
         <div className="flex flex-col items-start gap-3">
           <Button

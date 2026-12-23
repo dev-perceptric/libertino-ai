@@ -1,7 +1,7 @@
 {
   "documents": {
     "people": {
-      "description": "Katılan herkes bu şirkete ait aynı talepleri ve dosyaları görür. Onaylayabilen kişiler incelemelerinizi de yanıtlar.",
+      "description": "Katılan herkes bu şirkete ait aynı talepleri ve dosyaları görür. Onaylayabilen kişiler incelemelerinizi de yanıtlar. Faturalarınızı ve diğer tutarları yalnızca faturalarla ilgilenen kişiler görür.",
       "add": "Kişi ekle",
       "add_title": "{company} şirketinden birini ekle",
       "email_question": "E-posta adresi nedir?",

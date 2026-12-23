@@ -1,7 +1,7 @@
 {
   "documents": {
     "people": {
-      "description": "Każdy, kto dołączy, widzi te same zgłoszenia i pliki tej firmy. Osoby, które mogą zatwierdzać, odpowiadają też na prośby o sprawdzenie.",
+      "description": "Każdy, kto dołączy, widzi te same zgłoszenia i pliki tej firmy. Osoby, które mogą zatwierdzać, odpowiadają też na prośby o sprawdzenie. Faktury i inne kwoty zobaczą tylko osoby, które zajmują się fakturami.",
       "add": "Dodaj osobę",
       "add_title": "Dodaj osobę z firmy {company}",
       "email_question": "Jaki jest adres e-mail tej osoby?",

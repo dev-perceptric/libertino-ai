@@ -10,7 +10,9 @@ The live app draws the PDF. A template is a file there, in ``apps/live/src/lib/d
 # Python imports
 import hashlib
 import json
+from decimal import Decimal
 from io import BytesIO
+from unicodedata import normalize
 from uuid import uuid4
 
 # Third party imports
@@ -25,6 +27,7 @@ from django.core.serializers.json import DjangoJSONEncoder
 from django.db import transaction
 from django.db.models import Max
 from django.http import HttpResponse
+from django.utils import timezone
 from django.utils.http import content_disposition_header
 
 # Module imports
@@ -37,6 +40,8 @@ from plane.utils.path_validator import sanitize_filename
 from plane.utils.url import normalize_url_path
 
 LIVE_TIMEOUT = 30
+# Saving the look waits for a check of the footer, and goes on without one
+CHECK_TIMEOUT = 10
 LOGO_CACHE_SECONDS = 30 * 24 * 60 * 60
 
 NOT_SET_UP = "PDFs aren't set up on this server yet. Ask whoever runs it to set LIVE_BASE_URL."
@@ -50,6 +55,17 @@ CHANGED = "This file no longer matches what was sent, so we can't show it."
 
 class DocumentError(Exception):
     """Why there's no PDF. The text can be shown to a person."""
+
+
+class UnsupportedLetters(DocumentError):
+    """The fonts lack some letters of the document."""
+
+
+class PlainEncoder(DjangoJSONEncoder):
+    """Writes amounts with plain digits, never as 1.2E+3."""
+
+    def default(self, o):
+        return format(o, "f") if isinstance(o, Decimal) else super().default(o)
 
 
 def logo_asset(workspace):
@@ -78,7 +94,7 @@ def document_style(workspace, changes=None):
     }
 
 
-def _ask_live(path, body, content_type):
+def _ask_live(path, body, content_type, timeout=LIVE_TIMEOUT):
     if not settings.LIVE_URL:
         raise DocumentError(NOT_SET_UP)
     try:
@@ -86,7 +102,7 @@ def _ask_live(path, body, content_type):
             normalize_url_path(f"{settings.LIVE_URL}/documents/{path}"),
             data=body,
             headers={"live-server-secret-key": settings.LIVE_SERVER_SECRET_KEY, "Content-Type": content_type},
-            timeout=LIVE_TIMEOUT,
+            timeout=timeout,
         )
     except requests.RequestException as e:
         log_exception(e)
@@ -131,7 +147,38 @@ def _full_style(workspace, style=None):
 
 def _plain(data):
     """The data as it's kept and drawn. Amounts and dates become text, so nothing is rounded on the way."""
-    return json.loads(json.dumps(data, cls=DjangoJSONEncoder))
+    return json.loads(json.dumps(data, cls=PlainEncoder))
+
+
+def _unsupported(letters, look):
+    """Names the letters, and where they are if it's in the look and so in every document."""
+    named = " ".join(letters)
+
+    def has_them(text):
+        return any(letter in normalize("NFC", text) for letter in letters)
+
+    # With a logo, the name isn't on the page
+    if not look["logo"] and has_them(look["name"]):
+        return UnsupportedLetters(
+            f"The PDF can't show these letters in the name of your workspace or portal: {named}. "
+            "Add a logo in the general settings, and it's shown in place of the name."
+        )
+    place = " in the footer" if has_them(look["footer"]) else ""
+    return UnsupportedLetters(f"The PDF can't show these letters{place}: {named}. Change them and try again.")
+
+
+def _draw(template, data, language, look, timeout=LIVE_TIMEOUT):
+    body = json.dumps({"template": template, "language": language, "style": look, "data": _plain(data)})
+    response = _ask_live("", body.encode(), "application/json", timeout)
+    if response.status_code == 200 and response.content.startswith(b"%PDF"):
+        return response.content
+    answer = _answer_data(response)
+    if answer.get("error") == "unsupported_characters":
+        raise _unsupported(str(answer.get("characters") or "")[:20], look)
+    if response.status_code == 413 or answer.get("error") == "too_long":
+        raise DocumentError(TOO_LONG)
+    log_exception(Exception(f"The live app answered {response.status_code} for a {template} document"))
+    raise DocumentError(TRY_AGAIN)
 
 
 def render_pdf(workspace, template, data, *, language="en", style=None):
@@ -140,18 +187,31 @@ def render_pdf(workspace, template, data, *, language="en", style=None):
     It can take up to half a minute, so don't call it while you hold a lock others wait for.
     """
     look = {key: value for key, value in _full_style(workspace, style).items() if key != "logo_url"}
-    body = json.dumps({"template": template, "language": language, "style": look, "data": _plain(data)})
-    response = _ask_live("", body.encode(), "application/json")
-    if response.status_code == 200 and response.content.startswith(b"%PDF"):
-        return response.content
-    answer = _answer_data(response)
-    if answer.get("error") == "unsupported_characters":
-        letters = " ".join(str(answer.get("characters") or "")[:20])
-        raise DocumentError(f"The PDF can't show these letters: {letters}. Change them and try again.")
-    if response.status_code == 413 or answer.get("error") == "too_long":
-        raise DocumentError(TOO_LONG)
-    log_exception(Exception(f"The live app answered {response.status_code} for a {template} document"))
-    raise DocumentError(TRY_AGAIN)
+    return _draw(template, data, language, look)
+
+
+def _sample_data(currency):
+    return {"date": timezone.localdate(), "currency": currency}
+
+
+def sample_pdf(workspace, *, language, changes):
+    """A document about nothing, to see the look with values that aren't saved yet."""
+    data, style = _sample_data(workspace.currency), document_style(workspace, changes)
+    return render_pdf(workspace, "sample", data, language=language, style=style)
+
+
+def footer_error(footer):
+    """Why no document could be made with this footer, or None. Also None when nobody can tell just now."""
+    if footer.isascii():
+        return None
+    # Only the footer: a name that can't be shown is another problem
+    look = {"name": "", "logo": "", "accent_color": DEFAULT_ACCENT_COLOR, "font": "inter", "page_size": "A4"}
+    try:
+        _draw("sample", _sample_data("USD"), "en", {**look, "footer": footer}, CHECK_TIMEOUT)
+    except UnsupportedLetters as e:
+        return str(e)
+    except DocumentError:
+        return None
 
 
 def _clean_filename(filename):
@@ -169,10 +229,11 @@ def _remove_upload(storage, name):
         log_exception(e)
 
 
-def store_document(record, *, template, data, filename, sent_by, language="en"):
+def store_document(record, *, template, data, filename, sent_by, language):
     """Draw a document about ``record`` and keep it with its data and look. Sending again makes a new version.
 
-    ``record`` needs a ``workspace``. ``sent_by`` is None for what goes out by itself. When your own
+    ``record`` needs a ``workspace``. ``sent_by`` is None for what goes out by itself.
+    ``language`` is the client's, not that of whoever sends it. When your own
     transaction rolls back after this, one file stays in storage that nothing points to. Drawing takes
     seconds, so do it before you lock anything.
     """
