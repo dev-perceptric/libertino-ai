@@ -8,10 +8,13 @@ from plane.app.views.automations import (
     AutomationEndpoint,
     AutomationMatchesEndpoint,
     AutomationOptionsEndpoint,
-    AutomationsEndpoint,
     AutomationPreviewEndpoint,
+    AutomationRunsEndpoint,
     AutomationSettingsEndpoint,
     AutomationTestEndpoint,
+    AutomationsEndpoint,
+    RecordRunsEndpoint,
+    RunRetryEndpoint,
 )
 
 WORKSPACE = "workspaces/<str:slug>/"
@@ -25,5 +28,10 @@ urlpatterns = [
         f"{WORKSPACE}automations/<uuid:automation_id>/test/", AutomationTestEndpoint.as_view(), name="automation-test"
     ),
     path(f"{WORKSPACE}automations/<uuid:automation_id>/", AutomationEndpoint.as_view(), name="automation"),
+    path(
+        f"{WORKSPACE}automations/<uuid:automation_id>/runs/", AutomationRunsEndpoint.as_view(), name="automation-runs"
+    ),
+    path(f"{WORKSPACE}automation-runs/", RecordRunsEndpoint.as_view(), name="automation-record-runs"),
+    path(f"{WORKSPACE}automation-runs/<uuid:run_id>/retry/", RunRetryEndpoint.as_view(), name="automation-retry"),
     path(f"{WORKSPACE}automation-settings/", AutomationSettingsEndpoint.as_view(), name="automation-settings"),
 ]

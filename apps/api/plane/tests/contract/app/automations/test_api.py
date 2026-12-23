@@ -4,12 +4,14 @@
 
 """Making, changing, switching and deleting rules through the API."""
 
+import re
 from uuid import uuid4
 
 import pytest
 
 from plane.db.models import (
     Automation,
+    AutomationRun,
     AutomationSettings,
     AutomationVersion,
     ClientContact,
@@ -24,6 +26,7 @@ from .helpers import BASE, add_person, add_rule, api, change, content, only, sta
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
 RULES = f"{BASE}/automations/"
+HAS_ID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-")
 
 
 def url(rule, base=RULES):
@@ -320,6 +323,9 @@ class TestDoors:
 
     def paths(self, rule):
         """Every address of the API that exists, with what can be done there."""
+        run, _ = AutomationRun.objects.get_or_create(
+            automation=rule, workspace=rule.workspace, version=1, event_key="x", defaults={"state": "failed"}
+        )
         return [
             ("get", RULES, None),
             ("post", RULES, content()),
@@ -333,6 +339,9 @@ class TestDoors:
             ("post", f"{BASE}/automations/preview/", {"trigger": {}}),
             ("get", f"{url(rule)}test/", None),
             ("post", f"{url(rule)}test/", {"record_id": None}),
+            ("get", f"{url(rule)}runs/", None),
+            ("get", f"{BASE}/automation-runs/?record_type=client&record_id={rule.id}", None),
+            ("post", f"{BASE}/automation-runs/{run.id}/retry/", None),
         ]
 
     def ask(self, user, method, path, body):
@@ -356,7 +365,7 @@ class TestDoors:
 
     def test_nobody_reaches_another_workspace(self, tess, other):
         for method, path, body in self.paths(other.rule):
-            if str(other.rule.id) in path:
+            if HAS_ID.search(path):
                 assert self.ask(tess, method, path, body) == 404, (method, path)
         # Nor by naming the workspace
         theirs = f"/api/workspaces/{other.slug}/automations/{other.rule.id}/"
@@ -374,7 +383,7 @@ class TestDoors:
         rule = add_rule(tess, ws, projects=[shop])
         for user in (omar, lena):
             for method, path, body in self.paths(rule):
-                if str(rule.id) in path:
+                if HAS_ID.search(path):
                     assert self.ask(user, method, path, body) == 404
 
     def test_module_off_is_404(self, rule, tess, monkeypatch):

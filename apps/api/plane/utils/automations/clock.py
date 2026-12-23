@@ -148,9 +148,10 @@ def look_after_runs(now):
             if step["state"] == RunState.WAITING:
                 step |= {"state": RunState.FAILED, "code": "interrupted"}
         finish(run, RunState.FAILED, "interrupted")
-    lost = waiting.filter(started_at__isnull=True, created_at__lt=now - LOST_AFTER)
+    # Saved last when it was put in line, also for the second time
+    lost = waiting.filter(started_at__isnull=True, updated_at__lt=now - LOST_AFTER)
     for run in lost.order_by("created_at")[:MAX_RECORDS]:
-        if run.created_at < now - TOO_LATE:
+        if run.updated_at < now - TOO_LATE:
             finish(run, RunState.SKIPPED, "too_late")
         else:
             queue(run)
