@@ -291,9 +291,7 @@ class TestInvitations:
 
     def test_a_team_member_keeps_their_workspace_as_start_page(self, owner, ws):
         elsewhere = ClientCompany.objects.create(workspace=WorkspaceFactory(slug="else"), name="Us")
-        ClientContact.objects.create(
-            company=elsewhere, email=owner.email, user=owner, invited_at=timezone.now()
-        )
+        ClientContact.objects.create(company=elsewhere, email=owner.email, user=owner, invited_at=timezone.now())
         Profile.objects.update_or_create(user=owner, defaults={"is_onboarded": True, "last_workspace_id": ws.id})
         assert get_redirection_path(owner) == "northside"
 
