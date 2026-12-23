@@ -1,0 +1,29 @@
+{
+  "number_series": {
+    "title": "Numeración",
+    "description": "Cómo se numeran sus facturas y otros documentos. Los borradores aún no tienen número.",
+    "empty": "Aquí todavía nada lleva número",
+    "next": "El siguiente es",
+    "prefix": "Letras al principio",
+    "next_number": "Siguiente número",
+    "has_year": "Añadir el año",
+    "restarts_yearly": "Volver a empezar en 1 cada año",
+    "year_first": "Añada primero el año.",
+    "saved": "Guardado",
+    "wrong_prefix": "Use hasta 8 letras y cifras, sin espacios ni acentos.",
+    "wrong_number": "Escriba un número entero a partir de 1.",
+    "too_low": "El siguiente número solo puede subir. Ahora es {number}.",
+    "skip": {
+      "title": "¿Saltar al {number}?",
+      "description": "Después no podrá volver a un número más bajo.",
+      "action": "Saltar"
+    },
+    "names": {
+      "invoice": "Facturas",
+      "credit_note": "Facturas rectificativas",
+      "proposal": "Propuestas",
+      "expense": "Gastos",
+      "budget": "Presupuestos"
+    }
+  }
+}

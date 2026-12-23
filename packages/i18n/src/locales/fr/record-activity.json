@@ -1,0 +1,58 @@
+{
+  "record_activity": {
+    "title": "Historique",
+    "empty": "Les modifications apparaissent ici.",
+    "failed": "L’historique ne s’est pas chargé.",
+    "someone": "Quelqu’un",
+    "from_to": "De {old} à {new}",
+    "nothing": "rien",
+    "on": "activé",
+    "off": "désactivé",
+    "by_rule": "par une règle",
+    "by_api": "par l’API",
+    "changed": "{name} a modifié « {field} »",
+    "changed_many": "{name} a modifié {count, plural, one {# champ} many {# champs} other {# champs}}",
+    "verbs": {
+      "created": "{name} a ajouté ceci",
+      "updated": "{name} a modifié ceci",
+      "deleted": "{name} a supprimé ceci",
+      "commented": "{name} a laissé un commentaire",
+      "closed": "{name} a clôturé ceci",
+      "reopened": "{name} a rouvert ceci",
+      "joined": "{name} a rejoint le portail",
+      "sent": "{name} a envoyé ceci",
+      "answered": "{name} a répondu",
+      "reached": "{name} a marqué ceci comme atteint",
+      "shared": "{name} a partagé ceci",
+      "unshared": "{name} ne partage plus ceci",
+      "approved": "{name} a approuvé ceci",
+      "sent_back": "{name} a renvoyé ceci",
+      "withdrawn": "{name} a retiré ceci",
+      "cancelled": "{name} a annulé ceci"
+    },
+    "types": {
+      "work_item": "Éléments de travail",
+      "project": "Projets",
+      "project_update": "Points d’étape",
+      "client": "Clients",
+      "client_contact": "Contacts clients",
+      "request": "Demandes",
+      "review": "Validations",
+      "milestone": "Jalons",
+      "page_share": "Pages partagées",
+      "project_template": "Modèles de projet",
+      "repeat_rule": "Travail récurrent",
+      "booking": "Réservations",
+      "placeholder": "Postes à pourvoir",
+      "time_off": "Absences",
+      "report": "Rapports",
+      "automation": "Automatisations"
+    },
+    "webhooks": {
+      "title": "Autres éléments",
+      "default": "Création, modification ou suppression",
+      "review": "Envoi à un client, ou réponse",
+      "client_contact": "Arrivée sur le portail"
+    }
+  }
+}

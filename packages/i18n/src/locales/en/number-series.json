@@ -1,0 +1,29 @@
+{
+  "number_series": {
+    "title": "Numbers",
+    "description": "How your invoices and other documents are numbered. Drafts have no number yet.",
+    "empty": "Nothing here has a number yet",
+    "next": "The next one is",
+    "prefix": "Letters in front",
+    "next_number": "Next number",
+    "has_year": "Add the year",
+    "restarts_yearly": "Start again at 1 every year",
+    "year_first": "Add the year first.",
+    "saved": "Saved",
+    "wrong_prefix": "Use up to 8 letters and digits, without spaces or accents.",
+    "wrong_number": "Enter a whole number from 1 up.",
+    "too_low": "The next number can only go up. It's {number} now.",
+    "skip": {
+      "title": "Skip to {number}?",
+      "description": "You can't go back to a lower number later.",
+      "action": "Skip"
+    },
+    "names": {
+      "invoice": "Invoices",
+      "credit_note": "Credit notes",
+      "proposal": "Proposals",
+      "expense": "Expenses",
+      "budget": "Budgets"
+    }
+  }
+}

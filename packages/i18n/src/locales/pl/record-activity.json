@@ -1,0 +1,58 @@
+{
+  "record_activity": {
+    "title": "Historia",
+    "empty": "Tu pojawią się zmiany.",
+    "failed": "Nie udało się wczytać historii.",
+    "someone": "Ktoś",
+    "from_to": "Z „{old}” na „{new}”",
+    "nothing": "nic",
+    "on": "włączone",
+    "off": "wyłączone",
+    "by_rule": "przez regułę",
+    "by_api": "przez API",
+    "changed": "{name}: zmiana pola „{field}”",
+    "changed_many": "{name}: {count, plural, one {# zmiana} few {# zmiany} many {# zmian} other {# zmiany}}",
+    "verbs": {
+      "created": "{name}: dodano",
+      "updated": "{name}: zmieniono",
+      "deleted": "{name}: usunięto",
+      "commented": "{name}: dodano komentarz",
+      "closed": "{name}: zamknięto",
+      "reopened": "{name}: otwarto ponownie",
+      "joined": "{name}: dołączenie",
+      "sent": "{name}: wysłano",
+      "answered": "{name}: udzielono odpowiedzi",
+      "reached": "{name}: oznaczono jako osiągnięte",
+      "shared": "{name}: udostępniono",
+      "unshared": "{name}: zakończono udostępnianie",
+      "approved": "{name}: zatwierdzono",
+      "sent_back": "{name}: odesłano",
+      "withdrawn": "{name}: wycofano",
+      "cancelled": "{name}: anulowano"
+    },
+    "types": {
+      "work_item": "Elementy pracy",
+      "project": "Projekty",
+      "project_update": "Aktualności projektów",
+      "client": "Klienci",
+      "client_contact": "Osoby po stronie klienta",
+      "request": "Zgłoszenia",
+      "review": "Sprawdzenia",
+      "milestone": "Kamienie milowe",
+      "page_share": "Udostępnione strony",
+      "project_template": "Szablony projektów",
+      "repeat_rule": "Praca cykliczna",
+      "booking": "Rezerwacje",
+      "placeholder": "Wolne miejsca w planie",
+      "time_off": "Nieobecności",
+      "report": "Raporty",
+      "automation": "Automatyzacje"
+    },
+    "webhooks": {
+      "title": "Więcej danych",
+      "default": "Utworzenie, zmiana lub usunięcie",
+      "review": "Wysłanie do klienta lub odpowiedź",
+      "client_contact": "Dołączenie do portalu"
+    }
+  }
+}

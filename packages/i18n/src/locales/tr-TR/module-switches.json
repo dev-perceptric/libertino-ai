@@ -1,0 +1,66 @@
+{
+  "module_switches": {
+    "title": "Modüller",
+    "description": "Ajansınızın kullandıklarını açın. Kapattığınız modül gizlenir, içindeki her şey kalır.",
+    "always_on": "Her zaman açık",
+    "needs": "“{module}” modülüne ihtiyaç duyar, o da birlikte açılır.",
+    "turned_on": "Açıldı: {modules}",
+    "turned_off": "Kapatıldı: {modules}",
+    "failed": "Değiştirilemedi",
+    "turn_off": {
+      "title": "“{module}” kapatılsın mı?",
+      "description": "Herkesin menüsünden kaybolur. İçindeki her şey kalır ve yeniden açtığınızda geri gelir.",
+      "portal": "Portal, müşterileriniz için çalışmaya devam eder.",
+      "needed_by": "Bunlar ona ihtiyaç duyar ve birlikte kapatılır: {modules}.",
+      "action": "Kapat"
+    },
+    "off": {
+      "title": "“{module}” kapalı",
+      "admin": "Ayarlardan açın, her şey geri gelsin.",
+      "member": "Çalışma alanınızın yöneticilerinden birinden açmasını isteyin.",
+      "action": "Modülleri aç"
+    },
+    "names": {
+      "projects": "Projeler",
+      "clients": "Müşteriler",
+      "time": "Zaman",
+      "budgets": "Bütçeler",
+      "billing": "Faturalama",
+      "sales": "Satış",
+      "planning": "Planlama",
+      "time_off": "İzinler",
+      "reports": "Raporlar",
+      "automations": "Otomasyonlar",
+      "ai": "Yapay zekâ"
+    },
+    "about": {
+      "projects": "Her projenin iş öğeleri, sayfaları ve dosyaları.",
+      "clients": "Kimin için çalıştığınız, ne istedikleri ve portalda ne gördükleri.",
+      "time": "Zamanlayıcı ve her iş öğesinin arkasındaki saatler.",
+      "budgets": "Ne satıldı, ne kullanıldı ve ne kaldı.",
+      "billing": "Bütçelerinizden faturalar, kartla ödemeler ve hatırlatmalar.",
+      "sales": "Bütçeye dönüşen fırsatlar ve teklifler.",
+      "planning": "Önümüzdeki haftalarda kim ne üzerinde çalışıyor.",
+      "time_off": "Yıllık izin ve hastalık izni, tek yerden istenir ve onaylanır.",
+      "reports": "Rakamlarınız, kayıtlı ve düzenli olarak gönderilir.",
+      "automations": "Tekrarlanan işleri sizin yerinize yapan kurallar.",
+      "ai": "Yazma, özetleme ve planlama için yardım."
+    },
+    "groups": {
+      "workspace": "Çalışma alanı",
+      "money": "Para",
+      "team": "Ekip",
+      "setup": "Kurulum",
+      "connections": "Bağlantılar"
+    },
+    "notifications": {
+      "title": "{workspace} içinde",
+      "workspace": "Çalışma alanı",
+      "in_app": "Uygulamada",
+      "email": "E-postayla",
+      "working_hours": "Çalışma saatleri",
+      "working_hours_about": "Biri yeni saat önerdiğinde ve sizinkiler onaylandığında.",
+      "module_about": "Orada olup bitenlerle ilgili mesajlar."
+    }
+  }
+}

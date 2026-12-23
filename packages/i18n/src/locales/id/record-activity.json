@@ -1,0 +1,58 @@
+{
+  "record_activity": {
+    "title": "Riwayat",
+    "empty": "Perubahan muncul di sini.",
+    "failed": "Riwayat tidak berhasil dimuat.",
+    "someone": "Seseorang",
+    "from_to": "Dari {old} menjadi {new}",
+    "nothing": "kosong",
+    "on": "aktif",
+    "off": "nonaktif",
+    "by_rule": "oleh aturan",
+    "by_api": "lewat API",
+    "changed": "{name} mengubah {field}",
+    "changed_many": "{name} mengubah {count, plural, one {# hal} other {# hal}}",
+    "verbs": {
+      "created": "{name} menambahkan ini",
+      "updated": "{name} mengubah ini",
+      "deleted": "{name} menghapus ini",
+      "commented": "{name} memberi komentar",
+      "closed": "{name} menutup ini",
+      "reopened": "{name} membuka ini lagi",
+      "joined": "{name} bergabung",
+      "sent": "{name} mengirim ini",
+      "answered": "{name} menjawab",
+      "reached": "{name} menandai ini tercapai",
+      "shared": "{name} membagikan ini",
+      "unshared": "{name} berhenti membagikan ini",
+      "approved": "{name} menyetujui ini",
+      "sent_back": "{name} mengembalikan ini",
+      "withdrawn": "{name} menarik ini kembali",
+      "cancelled": "{name} membatalkan ini"
+    },
+    "types": {
+      "work_item": "Item kerja",
+      "project": "Proyek",
+      "project_update": "Kabar proyek",
+      "client": "Klien",
+      "client_contact": "Kontak klien",
+      "request": "Permintaan",
+      "review": "Tinjauan",
+      "milestone": "Tonggak pencapaian",
+      "page_share": "Halaman yang dibagikan",
+      "project_template": "Templat proyek",
+      "repeat_rule": "Pekerjaan berulang",
+      "booking": "Pemesanan",
+      "placeholder": "Posisi kosong",
+      "time_off": "Cuti",
+      "report": "Laporan",
+      "automation": "Otomatisasi"
+    },
+    "webhooks": {
+      "title": "Catatan lainnya",
+      "default": "Dibuat, diubah, atau dihapus",
+      "review": "Dikirim ke klien, atau dijawab",
+      "client_contact": "Bergabung ke portal"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "number_series": {
+    "title": "Numerotare",
+    "description": "Cum se numerotează facturile și celelalte documente. Ciornele nu au încă număr.",
+    "empty": "Nimic nu are încă un număr aici",
+    "next": "Următorul este",
+    "prefix": "Litere la început",
+    "next_number": "Următorul număr",
+    "has_year": "Adaugă anul",
+    "restarts_yearly": "Reîncepe de la 1 în fiecare an",
+    "year_first": "Adăugați mai întâi anul.",
+    "saved": "Salvat",
+    "wrong_prefix": "Folosiți cel mult 8 litere și cifre, fără spații sau diacritice.",
+    "wrong_number": "Introduceți un număr întreg de la 1 în sus.",
+    "too_low": "Următorul număr poate doar să crească. Acum este {number}.",
+    "skip": {
+      "title": "Săriți la {number}?",
+      "description": "Mai târziu nu veți putea reveni la un număr mai mic.",
+      "action": "Sari"
+    },
+    "names": {
+      "invoice": "Facturi",
+      "credit_note": "Note de credit",
+      "proposal": "Oferte",
+      "expense": "Cheltuieli",
+      "budget": "Bugete"
+    }
+  }
+}

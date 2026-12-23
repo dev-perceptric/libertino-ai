@@ -1,0 +1,58 @@
+{
+  "record_activity": {
+    "title": "ისტორია",
+    "empty": "ცვლილებები აქ გამოჩნდება.",
+    "failed": "ისტორია ვერ ჩაიტვირთა.",
+    "someone": "ვიღაც",
+    "from_to": "იყო: {old}, გახდა: {new}",
+    "nothing": "არაფერი",
+    "on": "ჩართული",
+    "off": "გამორთული",
+    "by_rule": "წესის მიხედვით",
+    "by_api": "API-ით",
+    "changed": "{name}: შეიცვალა „{field}“",
+    "changed_many": "{name}: {count, plural, one {# ცვლილება} other {# ცვლილება}}",
+    "verbs": {
+      "created": "{name}: დამატებულია",
+      "updated": "{name}: შეცვლილია",
+      "deleted": "{name}: წაშლილია",
+      "commented": "{name}: დატოვებულია კომენტარი",
+      "closed": "{name}: დახურულია",
+      "reopened": "{name}: ხელახლა გახსნილია",
+      "joined": "{name}: შემოუერთდა",
+      "sent": "{name}: გაგზავნილია",
+      "answered": "{name}: გაცემულია პასუხი",
+      "reached": "{name}: მონიშნულია მიღწეულად",
+      "shared": "{name}: გაზიარებულია",
+      "unshared": "{name}: გაზიარება შეწყვეტილია",
+      "approved": "{name}: დამტკიცებულია",
+      "sent_back": "{name}: უკან დაბრუნებულია",
+      "withdrawn": "{name}: გაუქმებულია ავტორის მიერ",
+      "cancelled": "{name}: გაუქმებულია"
+    },
+    "types": {
+      "work_item": "სამუშაო ელემენტები",
+      "project": "პროექტები",
+      "project_update": "პროექტის სიახლეები",
+      "client": "კლიენტები",
+      "client_contact": "კლიენტების საკონტაქტო პირები",
+      "request": "მოთხოვნები",
+      "review": "განხილვები",
+      "milestone": "ეტაპები",
+      "page_share": "გაზიარებული გვერდები",
+      "project_template": "პროექტის შაბლონები",
+      "repeat_rule": "განმეორებადი სამუშაო",
+      "booking": "დაჯავშნები",
+      "placeholder": "თავისუფალი ადგილები",
+      "time_off": "შვებულებები",
+      "report": "ანგარიშები",
+      "automation": "ავტომატიზაციები"
+    },
+    "webhooks": {
+      "title": "სხვა ჩანაწერები",
+      "default": "შექმნა, შეცვლა ან წაშლა",
+      "review": "კლიენტისთვის გაგზავნა ან პასუხი",
+      "client_contact": "პორტალში შემოსვლა"
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "record_activity": {
+    "title": "История",
+    "empty": "Здесь появятся изменения.",
+    "failed": "История не загрузилась.",
+    "someone": "Кто-то",
+    "from_to": "Было: {old}, стало: {new}",
+    "nothing": "ничего",
+    "on": "включено",
+    "off": "выключено",
+    "by_rule": "по правилу",
+    "by_api": "через API",
+    "changed": "{name}: изменено поле «{field}»",
+    "changed_many": "{name}: {count, plural, one {# изменение} few {# изменения} many {# изменений} other {# изменения}}",
+    "verbs": {
+      "created": "{name}: добавлено",
+      "updated": "{name}: изменено",
+      "deleted": "{name}: удалено",
+      "commented": "{name}: добавлен комментарий",
+      "closed": "{name}: закрыто",
+      "reopened": "{name}: открыто снова",
+      "joined": "{name}: присоединение",
+      "sent": "{name}: отправлено",
+      "answered": "{name}: получен ответ",
+      "reached": "{name}: отмечено как достигнутое",
+      "shared": "{name}: открыт доступ",
+      "unshared": "{name}: доступ закрыт",
+      "approved": "{name}: согласовано",
+      "sent_back": "{name}: возвращено",
+      "withdrawn": "{name}: отозвано",
+      "cancelled": "{name}: отменено"
+    },
+    "types": {
+      "work_item": "Рабочие элементы",
+      "project": "Проекты",
+      "project_update": "Новости проектов",
+      "client": "Клиенты",
+      "client_contact": "Контакты клиентов",
+      "request": "Запросы",
+      "review": "Проверки",
+      "milestone": "Вехи",
+      "page_share": "Общие страницы",
+      "project_template": "Шаблоны проектов",
+      "repeat_rule": "Повторяющаяся работа",
+      "booking": "Брони",
+      "placeholder": "Свободные места в плане",
+      "time_off": "Отсутствия",
+      "report": "Отчёты",
+      "automation": "Автоматизации"
+    },
+    "webhooks": {
+      "title": "Другие записи",
+      "default": "Создание, изменение или удаление",
+      "review": "Отправка клиенту или ответ",
+      "client_contact": "Вход в портал"
+    }
+  }
+}

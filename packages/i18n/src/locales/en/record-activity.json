@@ -1,0 +1,58 @@
+{
+  "record_activity": {
+    "title": "History",
+    "empty": "Changes show up here.",
+    "failed": "The history didn't load.",
+    "someone": "Someone",
+    "from_to": "From {old} to {new}",
+    "nothing": "nothing",
+    "on": "on",
+    "off": "off",
+    "by_rule": "by a rule",
+    "by_api": "through the API",
+    "changed": "{name} changed {field}",
+    "changed_many": "{name} changed {count, plural, one {# thing} other {# things}}",
+    "verbs": {
+      "created": "{name} added this",
+      "updated": "{name} changed this",
+      "deleted": "{name} deleted this",
+      "commented": "{name} left a comment",
+      "closed": "{name} closed this",
+      "reopened": "{name} opened this again",
+      "joined": "{name} joined",
+      "sent": "{name} sent this",
+      "answered": "{name} answered",
+      "reached": "{name} marked this as reached",
+      "shared": "{name} shared this",
+      "unshared": "{name} stopped sharing this",
+      "approved": "{name} approved this",
+      "sent_back": "{name} sent this back",
+      "withdrawn": "{name} took this back",
+      "cancelled": "{name} canceled this"
+    },
+    "types": {
+      "work_item": "Work items",
+      "project": "Projects",
+      "project_update": "Project updates",
+      "client": "Clients",
+      "client_contact": "Client contacts",
+      "request": "Requests",
+      "review": "Reviews",
+      "milestone": "Milestones",
+      "page_share": "Shared pages",
+      "project_template": "Project templates",
+      "repeat_rule": "Repeating work",
+      "booking": "Bookings",
+      "placeholder": "Placeholders",
+      "time_off": "Time off",
+      "report": "Reports",
+      "automation": "Automations"
+    },
+    "webhooks": {
+      "title": "More records",
+      "default": "Created, changed or deleted",
+      "review": "Sent to a client, or answered",
+      "client_contact": "Joined the portal"
+    }
+  }
+}

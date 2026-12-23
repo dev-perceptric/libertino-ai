@@ -1,0 +1,58 @@
+{
+  "record_activity": {
+    "title": "Cronologia",
+    "empty": "Le modifiche compaiono qui.",
+    "failed": "La cronologia non è stata caricata.",
+    "someone": "Qualcuno",
+    "from_to": "Da {old} a {new}",
+    "nothing": "nulla",
+    "on": "attivo",
+    "off": "disattivato",
+    "by_rule": "da una regola",
+    "by_api": "tramite l'API",
+    "changed": "{name} ha modificato «{field}»",
+    "changed_many": "{name} ha modificato {count, plural, one {# dato} many {# dati} other {# dati}}",
+    "verbs": {
+      "created": "{name} ha fatto l'aggiunta",
+      "updated": "{name} ha fatto una modifica",
+      "deleted": "{name} ha eliminato l'elemento",
+      "commented": "{name} ha lasciato un commento",
+      "closed": "{name} ha chiuso l'elemento",
+      "reopened": "{name} ha riaperto l'elemento",
+      "joined": "{name} ora partecipa",
+      "sent": "{name} ha inviato l'elemento",
+      "answered": "{name} ha risposto",
+      "reached": "{name} ha segnato il traguardo come raggiunto",
+      "shared": "{name} ha condiviso l'elemento",
+      "unshared": "{name} ha interrotto la condivisione",
+      "approved": "{name} ha dato l'approvazione",
+      "sent_back": "{name} ha rimandato indietro l'elemento",
+      "withdrawn": "{name} ha ritirato l'elemento",
+      "cancelled": "{name} ha annullato l'elemento"
+    },
+    "types": {
+      "work_item": "Elementi di lavoro",
+      "project": "Progetti",
+      "project_update": "Aggiornamenti dei progetti",
+      "client": "Clienti",
+      "client_contact": "Contatti dei clienti",
+      "request": "Richieste",
+      "review": "Revisioni",
+      "milestone": "Traguardi",
+      "page_share": "Pagine condivise",
+      "project_template": "Modelli di progetto",
+      "repeat_rule": "Lavoro ricorrente",
+      "booking": "Prenotazioni",
+      "placeholder": "Posti da assegnare",
+      "time_off": "Assenze",
+      "report": "Report",
+      "automation": "Automazioni"
+    },
+    "webhooks": {
+      "title": "Altri elementi",
+      "default": "Creazione, modifica o eliminazione",
+      "review": "Invio a un cliente o risposta",
+      "client_contact": "Accesso al portale"
+    }
+  }
+}
