@@ -24,6 +24,7 @@
       "no_email_sent": "Ta osoba nie dostanie o tym e-maila.",
       "email_invalid": "Wpisz adres e-mail, na przykład imie@firma.pl.",
       "signs_in": "Tym adresem ta osoba się loguje.",
+      "own_name": "To imię i nazwisko z konta tej osoby, więc tylko ona może je zmienić.",
       "note_hint": "Widzi to tylko Twój zespół."
     },
     "portal": {

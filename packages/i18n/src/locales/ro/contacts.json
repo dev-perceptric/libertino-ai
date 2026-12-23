@@ -24,6 +24,7 @@
       "no_email_sent": "Această persoană nu primește un e-mail despre asta.",
       "email_invalid": "Introduceți o adresă de e-mail, de exemplu nume@companie.ro.",
       "signs_in": "Se conectează cu această adresă.",
+      "own_name": "Este numele din contul acestei persoane, așa că numai ea îl poate schimba.",
       "note_hint": "Doar echipa dvs. vede asta."
     },
     "portal": {

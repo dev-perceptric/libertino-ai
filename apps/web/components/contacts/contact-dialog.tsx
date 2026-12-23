@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { observer } from "mobx-react";
 // plane imports
@@ -68,6 +68,8 @@ const ContactForm = observer(function ContactForm(props: Omit<Props, "isOpen">) 
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
+  // refs
+  const inputs = useRef<Record<string, HTMLElement | null>>({});
   // store hooks
   const { seesSome } = useMoneyAccess(workspaceSlug);
   // hooks
@@ -76,6 +78,13 @@ const ContactForm = observer(function ContactForm(props: Omit<Props, "isOpen">) 
   const { t } = useTranslation();
   // derived values
   const companies = (clients ?? []).filter(({ id, archived_at }) => !archived_at || id === data.company_id);
+  // Then they go by the name of their account
+  const hasJoined = contact?.portal === "joined";
+
+  useEffect(() => {
+    const [field] = Object.keys(errors);
+    if (field) inputs.current[field]?.focus();
+  }, [errors]);
 
   const change = (field: keyof TContactPayload, value: string | null): void => {
     setData((current) => ({ ...current, [field]: value }));
@@ -90,8 +99,13 @@ const ContactForm = observer(function ContactForm(props: Omit<Props, "isOpen">) 
     }
     setIsSaving(true);
     const { note, ...rest } = data;
-    // Whoever can't read the note doesn't send an empty one over it
-    const payload = seesSome ? data : rest;
+    const { name, ...others } = rest;
+    const payload = {
+      ...others,
+      ...(hasJoined ? {} : { name }),
+      // Whoever can't read the note doesn't send an empty one over it
+      ...(seesSome ? { note } : {}),
+    };
     try {
       const saved = contact
         ? await contactService.update(workspaceSlug, contact.id, payload)
@@ -110,9 +124,12 @@ const ContactForm = observer(function ContactForm(props: Omit<Props, "isOpen">) 
   const renderInput = (
     field: "name" | "email" | "job_title" | "phone",
     maxLength: number,
-    { type = "text", hint }: { type?: string; hint?: string } = {}
+    { type = "text", hint, isFixed }: { type?: string; hint?: string; isFixed?: boolean } = {}
   ) => (
     <InputField
+      ref={(input) => {
+        inputs.current[field] = input;
+      }}
       size="lg"
       orientation="vertical"
       type={type}
@@ -123,6 +140,7 @@ const ContactForm = observer(function ContactForm(props: Omit<Props, "isOpen">) 
       maxLength={maxLength}
       value={data[field]}
       error={errors[field]}
+      readOnly={isFixed}
       onChange={(e) => change(field, e.target.value)}
     />
   );
@@ -138,10 +156,13 @@ const ContactForm = observer(function ContactForm(props: Omit<Props, "isOpen">) 
         </DialogHeader>
         <DialogBody tabIndex={0}>
           <div className="flex flex-col gap-5">
-            {renderInput("name", MAX_NAME)}
+            {renderInput("name", MAX_NAME, {
+              hint: hasJoined ? t("contacts.form.own_name") : undefined,
+              isFixed: hasJoined,
+            })}
             {renderInput("email", MAX_NAME, {
               type: "email",
-              hint: contact?.portal === "joined" ? t("contacts.form.signs_in") : undefined,
+              hint: hasJoined ? t("contacts.form.signs_in") : undefined,
             })}
             <SelectField
               size="lg"

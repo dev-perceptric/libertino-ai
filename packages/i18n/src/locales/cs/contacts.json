@@ -24,6 +24,7 @@
       "no_email_sent": "Tato osoba o tom nedostane e-mail.",
       "email_invalid": "Zadejte e-mailovou adresu, například jmeno@firma.cz.",
       "signs_in": "Touto adresou se přihlašuje.",
+      "own_name": "Je to jméno z účtu této osoby, takže ho může změnit jen ona.",
       "note_hint": "Vidí to jen váš tým."
     },
     "portal": {

@@ -24,6 +24,7 @@
       "no_email_sent": "Bu kişi bununla ilgili e-posta almaz.",
       "email_invalid": "ad@sirket.com gibi bir e-posta adresi yazın.",
       "signs_in": "Bu adresle oturum açar.",
+      "own_name": "Bu, kişinin hesabındaki ad. Yalnızca kendisi değiştirebilir.",
       "note_hint": "Bunu yalnızca ekibiniz görür."
     },
     "portal": {

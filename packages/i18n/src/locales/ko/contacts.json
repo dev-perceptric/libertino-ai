@@ -24,6 +24,7 @@
       "no_email_sent": "이 사람에게는 관련 이메일이 가지 않습니다.",
       "email_invalid": "name@company.com과 같은 이메일 주소를 입력하세요.",
       "signs_in": "이 주소로 로그인합니다.",
+      "own_name": "본인 계정의 이름이라 본인만 바꿀 수 있습니다.",
       "note_hint": "팀에게만 보입니다."
     },
     "portal": {

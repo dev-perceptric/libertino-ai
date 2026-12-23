@@ -20,6 +20,7 @@ from plane.db.models import (
     ClientContact,
     ClientWorkItem,
     Deal,
+    ProjectMember,
     RecordActivity,
     WorkspaceMember,
 )
@@ -158,6 +159,16 @@ class TestWhoSeesWhichClient:
         WorkspaceMember.objects.filter(member=mia.user).update(money_access="none")
         assert emails(mia) == []
 
+    def test_someone_they_added_at_a_client_they_no_longer_work_for(self, admin, mia, bakery, web):
+        data = {"name": "Ben", "email": "ben@example.com", "company_id": str(bakery.id)}
+        path = f"contacts/{mia.ok('post', 'contacts/', data)['id']}/"
+        assert emails(mia) == ["ben@example.com"]
+        ProjectMember.objects.filter(project=web, member=mia.user).update(is_active=False)
+        admin.ok("patch", path, {"note": "About to sue us"})
+        assert emails(mia) == []
+        assert mia.call("get", path).status_code == 404
+        assert mia.call("patch", path, {"company_id": None}).status_code == 404
+
     def test_other_clients_arent_there(self, mia, no_money, mill, add):
         contact = add(mill)
         for reader in (mia, no_money):
@@ -273,6 +284,17 @@ class TestTheList:
         assert admin.ok("get", "contacts/?limit=2")["total"] == 4
         assert admin.call("get", "contacts/?company=soon").status_code == 400
 
+    def test_people_who_joined_go_by_the_name_of_their_account(self, admin, bakery, add):
+        add(bakery, "ben@example.com", "Ben Ray")
+        cleo = UserFactory(first_name="Cleo", last_name="Park", display_name="cp")
+        add(bakery, "c@example.com", "", user=cleo, invited_at="2026-12-01T00:00Z")
+        nameless = UserFactory(first_name="", last_name="", display_name="Abe")
+        add(bakery, "a@example.com", "Zoe", user=nameless, invited_at="2026-12-01T00:00Z")
+        rows = admin.ok("get", "contacts/")["results"]
+        assert [row["name"] for row in rows] == ["Abe", "Ben Ray", "Cleo Park"]
+        for search, found in {"Park": ["c@example.com"], "abe": ["a@example.com"], "zoe": [], "cp": []}.items():
+            assert emails(admin, f"?search={search}") == found, search
+
     def test_the_module_is_off(self, ws, admin, monkeypatch):
         from plane.utils.modules import turn_off
 
@@ -358,6 +380,13 @@ class TestAddingAndChanging:
             "company_id",
         )
         assert admin.ok("patch", path, {"email": "cleo@example.com", "job_title": "Owner"})["job_title"] == "Owner"
+
+    def test_someone_who_is_on_the_team_too_can_still_be_changed(self, admin, mia, bakery, add):
+        """The form sends every field, also the ones that stay."""
+        contact = add(bakery, email=mia.user.email.upper())
+        path, same = f"contacts/{contact.id}/", {"name": "Mia", "email": f" {mia.user.email} "}
+        assert admin.ok("patch", path, {**same, "phone": "555 0100"})["phone"] == "555 0100"
+        assert "already in your workspace" in admin.refused("patch", path, {"email": admin.user.email})[0]
 
     def test_a_deal_lets_go_of_someone_who_left_its_client(self, admin, bakery, mill, add, make_deal):
         contact = add(bakery)

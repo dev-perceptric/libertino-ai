@@ -24,6 +24,7 @@
       "no_email_sent": "Orang ini tidak menerima email tentang hal ini.",
       "email_invalid": "Ketik alamat email, misalnya nama@perusahaan.com.",
       "signs_in": "Orang ini masuk dengan alamat ini.",
+      "own_name": "Ini nama di akunnya, jadi hanya orang itu yang bisa mengubahnya.",
       "note_hint": "Hanya tim Anda yang melihat ini."
     },
     "portal": {

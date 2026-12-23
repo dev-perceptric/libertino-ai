@@ -30,12 +30,15 @@ from plane.db.models import (
     IssueComment,
     IssueVersion,
     Notification,
+    Page,
+    PageShare,
     RecordActivity,
     Report,
     ReportSchedule,
     ReviewRound,
     SentDocument,
     User,
+    WebhookLog,
     WorkspaceMember,
 )
 from plane.tests.contract.app.budget.conftest import Person as Reader
@@ -58,6 +61,7 @@ from plane.tests.team import other_ws
 from plane.utils import person_data, registry
 from plane.utils.modules import turn_on
 from plane.utils.notify import notify
+from plane.utils.shared_pages import add_comment, comment_data
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -138,6 +142,17 @@ def sent(ws):
     )  # fmt: skip
 
 
+@pytest.fixture
+def shared_page(ws, web, bakery, admin, cleo):
+    """A page she wrote under."""
+    page = Page.objects.create(workspace=ws, name="House style", owned_by=admin.user)
+    share = PageShare.objects.create(project=web, page=page, company=bakery)
+    with mock.patch("plane.utils.shared_pages._tell_the_team"):
+        add_comment(share, cleo.user, "My home address is Elm 4", is_client=True)
+    add_comment(share, admin.user, "Got it", is_client=False)
+    return share
+
+
 def export(reader, path):
     response = reader.call("get", f"{path}export/")
     assert response.status_code == 200
@@ -161,6 +176,23 @@ class TestWhatTheyGet:
         assert (comment["on"], comment["text"]) == ("New logo", "Any news?")
         assert (decision["decision"], decision["comment"]) == ("approved", "Lovely")
         assert (file["name"], report["name"], document["name"]) == ("old-logo.png", "Hours", "Quote.pdf")
+
+    def test_what_they_wrote_on_shared_pages(self, admin, cleo, shared_page):
+        data = json.loads(export(admin, cleo.path).content)
+        assert [(row["on"], row["text"]) for row in data["comment"]] == [
+            ("New logo", "Any news?"),
+            ("House style", "My home address is Elm 4"),
+        ]
+        assert admin.ok("get", f"{cleo.path}remove/")["comments"] == 2
+
+    def test_documents_of_an_address_that_ends_the_same(self, admin, ws, cleo, sent):
+        for number, to in enumerate((f"jo.{ADDRESS}", f"mc{ADDRESS}", f"{ADDRESS}.au", f"Cleo Park <{ADDRESS}>.")):
+            sent.pk, sent.record_id, sent.filename = uuid4(), uuid4(), f"{number}.pdf"
+            sent.data, sent._state.adding = {"to": [{"text": f"For:\n{to}"}]}, True
+            sent.save()
+        data = json.loads(export(admin, cleo.path).content)
+        assert [row["name"] for row in data["document"]] == ["Quote.pdf", "3.pdf"]
+        assert admin.ok("get", f"{cleo.path}remove/")["stays"] == [{"kind": "document", "count": 2}]
 
     def test_nobody_else(self, admin, ws, web, bakery, cleo, other_ws):
         ann = UserFactory(first_name="Ann", last_name="Lee", email="ann@example.com")
@@ -212,6 +244,12 @@ def tables_with(*words):
     return found
 
 
+def log(workspace, event, data, actor=None):
+    """What's kept of a message to a webhook."""
+    body = str({"event": event, "data": data, "activity": {"actor": actor}})
+    return WebhookLog.objects.create(workspace=workspace, webhook=uuid4(), event_type=event, request_body=body)
+
+
 # Their account isn't the workspace's to remove
 ACCOUNT = {"users", "profiles", "accounts", "sessions", "user_notification_preferences"}
 
@@ -235,12 +273,21 @@ class TestBeingForgotten:
     def test_nothing_with_their_name_is_left(self, admin, ws, cleo, make_client):
         gone = join(make_client("Mill"), ws, cleo.user)
         gone.delete()
-        assert {"client_contacts", "automation_runs", "notifications", "report_schedules"} <= tables_with(
-            "cleo", ADDRESS
-        )
+        log(ws, "client_contact", {"id": str(cleo.contact.id), "name": "Cleo Park"})
+        # A comment she wrote, as it goes to a webhook for work items
+        log(ws, "issue_comment", {"id": str(uuid4())}, actor={"id": str(cleo.user.id), "email": ADDRESS})
+        other = log(ws, "client_contact", {"id": str(uuid4()), "name": "Ann Lee"})
+        assert {
+            "webhook_logs",
+            "client_contacts",
+            "automation_runs",
+            "notifications",
+            "report_schedules",
+        } <= tables_with("cleo", ADDRESS)
         assert admin.call("post", f"{cleo.path}remove/", {"email": ADDRESS}).status_code == 204
         assert tables_with("cleo", ADDRESS) <= ACCOUNT
         assert not ClientContact.all_objects.exists()
+        assert WebhookLog.all_objects.get() == other
         assert ReportSchedule.objects.get().emails == ["ben@example.com"]
         assert Deal.objects.get().main_contact is None
         # Nothing here points to the account either
@@ -252,6 +299,18 @@ class TestBeingForgotten:
             for table, column in cursor.fetchall():
                 cursor.execute(f'SELECT count(*) FROM "{table}" WHERE "{column}" = %s', [cleo.user.id])
                 assert cursor.fetchone() == (0,) or table in ACCOUNT, (table, column)
+
+    def test_webhook_logs_of_someone_who_never_signed_in(self, admin, ws, other_ws, bakery):
+        ben = ClientContact.objects.create(workspace=ws, company=bakery, email="ben@example.com", name="Ben")
+        log(ws, "client_contact", {"id": str(ben.id), "name": "Ben"})
+        elsewhere = log(other_ws, "client_contact", {"id": str(ben.id), "name": "Ben"})
+        assert admin.call("post", f"contacts/{ben.id}/remove/", {"email": "ben@example.com"}).status_code == 204
+        assert WebhookLog.all_objects.get() == elsewhere
+
+    def test_a_comment_on_a_shared_page_has_a_former_contact(self, admin, cleo, shared_page, web):
+        admin.call("post", f"{cleo.path}remove/", {"email": ADDRESS})
+        theirs, ours = [comment_data(comment)["author"] for comment in shared_page.comments.order_by("created_at")]
+        assert (theirs, ours) == ("Former contact", "Tess Hill")
 
     def test_their_work_stays(self, admin, ws, web, bakery, cleo):
         ann = UserFactory(first_name="Ann", email="ann@example.com")
@@ -270,6 +329,8 @@ class TestBeingForgotten:
     def test_a_short_name_stays_out_of_other_words(self):
         said = {"to": ["Al", "Also here"], "count": 2}
         assert person_data._without(said, ["Al"]) == {"to": ["Former contact", "Also here"], "count": 2}
+        said = "Sent to jo.ann@example.com and ann@example.com."
+        assert person_data._without(said, ["ann@example.com"]) == "Sent to jo.ann@example.com and Former contact."
 
     def test_the_account_stays(self, admin, cleo, other_ws):
         """It may belong to other workspaces, and what they did there isn't ours."""

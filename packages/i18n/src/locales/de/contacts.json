@@ -24,6 +24,7 @@
       "no_email_sent": "Die Person bekommt keine E-Mail darüber.",
       "email_invalid": "Geben Sie eine E-Mail-Adresse ein, zum Beispiel name@firma.de.",
       "signs_in": "Mit dieser Adresse meldet sich die Person an.",
+      "own_name": "Das ist der Name im Konto dieser Person. Nur sie selbst kann ihn ändern.",
       "note_hint": "Nur Ihr Team sieht das."
     },
     "portal": {
