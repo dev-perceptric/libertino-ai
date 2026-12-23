@@ -114,7 +114,7 @@
       "was": "It was {before}, {days}"
     },
     "ignored": {
-      "period": "This is about now, so the period doesn't change it.",
+      "period": "As it is now",
       "compare": "This can't be compared with another period.",
       "client": "This report can't be filtered by client.",
       "project": "This report can't be filtered by project.",

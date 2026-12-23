@@ -114,7 +114,7 @@
       "was": "Sebelumnya {before}, {days}"
     },
     "ignored": {
-      "period": "Ini menampilkan keadaan saat ini, jadi periode tidak mengubahnya.",
+      "period": "Keadaan saat ini",
       "compare": "Ini tidak bisa dibandingkan dengan periode lain.",
       "client": "Laporan ini tidak bisa difilter menurut klien.",
       "project": "Laporan ini tidak bisa difilter menurut proyek.",

@@ -410,7 +410,7 @@
       "stop_failed": "Raport jest nadal wysyłany",
       "outside_title": "Wysłać to poza zespół?",
       "outside_description": "{emails}: tam trafią liczby, które widzisz, w tym praca dla wszystkich klientów z tego raportu. Wysłanego e-maila nie da się cofnąć.",
-      "outside_action": "Wyślij mimo to",
+      "outside_action": "Wyślij do nich",
       "outside_back": "Wróć",
       "needs_confirming": "Od tamtej zgody ktoś zmienił raport. Sprawdź liczby i potwierdź, że można je wysłać.",
       "confirm": "Potwierdź",

@@ -114,7 +114,7 @@
       "was": "Het was {before}, {days}"
     },
     "ignored": {
-      "period": "Dit gaat over nu, dus de periode verandert er niets aan.",
+      "period": "Zoals het nu is",
       "compare": "Dit kun je niet met een andere periode vergelijken.",
       "client": "Dit rapport kun je niet op klant filteren.",
       "project": "Dit rapport kun je niet op project filteren.",

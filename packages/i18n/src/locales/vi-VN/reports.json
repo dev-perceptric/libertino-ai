@@ -79,7 +79,7 @@
     "start": {
       "by_client": "Số giờ theo khách hàng",
       "by_client_description": "Tháng này nhóm của bạn làm việc cho ai.",
-      "by_person": "Số giờ theo người",
+      "by_person": "Số giờ theo thành viên",
       "by_person_description": "Tháng này mỗi người đã làm bao lâu.",
       "by_project": "Số giờ theo dự án",
       "by_project_description": "Thời gian tháng này đi vào đâu.",
@@ -410,7 +410,7 @@
       "stop_failed": "Báo cáo vẫn đang được gửi",
       "outside_title": "Gửi ra ngoài nhóm của bạn?",
       "outside_description": "Số liệu bạn xem được sẽ đến {emails}, gồm cả công việc cho mọi khách hàng trong báo cáo này. Email đã gửi không thể thu hồi.",
-      "outside_action": "Vẫn gửi",
+      "outside_action": "Gửi cho họ",
       "outside_back": "Quay lại",
       "needs_confirming": "Có người đã thay đổi báo cáo sau lần đồng ý đó. Hãy kiểm tra số liệu rồi xác nhận có thể gửi.",
       "confirm": "Xác nhận",

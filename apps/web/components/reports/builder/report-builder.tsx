@@ -86,6 +86,7 @@ export function ReportBuilder(props: Props) {
   const finished = getFinished(draft);
   const isChanged = !isSameDefinition(finished, saved);
   const name = report?.name ?? startName;
+  const project = catalog.values.project.find(({ id }) => id === report?.project_id);
   const asked = useDebounce(JSON.stringify(finished), ASK_AFTER);
   const question = {
     ...(report ? { report_id: report.id } : {}),
@@ -193,6 +194,14 @@ export function ReportBuilder(props: Props) {
             <div className="flex flex-col gap-1">
               <h1 className="text-h4-semibold break-words text-primary">{name}</h1>
               {report?.text && <p className="text-body-sm-regular break-words text-tertiary">{report.text}</p>}
+              {report?.project_id && (
+                <p className="text-body-sm-regular break-words text-tertiary">
+                  {t("reports.filter.chip_is", {
+                    field: t("reports.fields.project"),
+                    value: project?.name ?? t("reports.filter.hidden_project"),
+                  })}
+                </p>
+              )}
             </div>
             {report?.schedule?.needs_confirming && (
               <Banner

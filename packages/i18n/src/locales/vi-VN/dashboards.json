@@ -114,7 +114,7 @@
       "was": "Trước đó {before}, {days}"
     },
     "ignored": {
-      "period": "Mục này cho thấy tình hình hiện tại nên khoảng thời gian không làm nó thay đổi.",
+      "period": "Tình hình hiện tại",
       "compare": "Mục này không so sánh được với khoảng thời gian khác.",
       "client": "Không thể lọc báo cáo này theo khách hàng.",
       "project": "Không thể lọc báo cáo này theo dự án.",

@@ -410,7 +410,7 @@
       "stop_failed": "Der Bericht wird weiterhin gesendet",
       "outside_title": "An Personen außerhalb Ihres Teams senden?",
       "outside_description": "An {emails} gehen die Zahlen, die Sie sehen können, einschließlich der Arbeit für alle Kunden in diesem Bericht. Eine E-Mail lässt sich nicht zurückholen.",
-      "outside_action": "Trotzdem senden",
+      "outside_action": "An sie senden",
       "outside_back": "Zurück",
       "needs_confirming": "Jemand hat den Bericht seitdem geändert. Prüfen Sie die Zahlen und bestätigen Sie dann, dass sie gesendet werden dürfen.",
       "confirm": "Bestätigen",

@@ -114,7 +114,7 @@
       "was": "Predtým {before}, {days}"
     },
     "ignored": {
-      "period": "Toto ukazuje súčasný stav, takže ho obdobie nemení.",
+      "period": "Súčasný stav",
       "compare": "Toto sa nedá porovnať s iným obdobím.",
       "client": "Tento report sa nedá filtrovať podľa klienta.",
       "project": "Tento report sa nedá filtrovať podľa projektu.",

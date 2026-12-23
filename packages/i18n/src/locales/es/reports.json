@@ -138,7 +138,7 @@
       "open_count": "Abiertos",
       "done_count": "Terminados",
       "done_share": "Parte terminada",
-      "late_count": "Atrasado",
+      "late_count": "Atrasados",
       "waiting_count": "En espera del cliente",
       "projects": "Proyectos"
     },
@@ -410,7 +410,7 @@
       "stop_failed": "Se sigue enviando",
       "outside_title": "¿Enviar esto fuera de su equipo?",
       "outside_description": "Los números que usted puede ver llegarán a {emails}, incluido el trabajo de todos los clientes de este informe. Un correo enviado no se puede recuperar.",
-      "outside_action": "Enviar igualmente",
+      "outside_action": "Enviárselo",
       "outside_back": "Volver",
       "needs_confirming": "Alguien lo cambió desde que se acordó. Revise los números y confirme que pueden salir.",
       "confirm": "Confirmar",

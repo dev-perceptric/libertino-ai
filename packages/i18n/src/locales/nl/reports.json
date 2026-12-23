@@ -410,7 +410,7 @@
       "stop_failed": "Het wordt nog steeds verstuurd",
       "outside_title": "Dit buiten je team versturen?",
       "outside_description": "De cijfers die jij kunt zien gaan naar {emails}, ook het werk voor alle klanten in dit rapport. Een e-mail kun je niet terughalen.",
-      "outside_action": "Toch versturen",
+      "outside_action": "Naar hen versturen",
       "outside_back": "Terug",
       "needs_confirming": "Iemand heeft het sindsdien gewijzigd. Controleer de cijfers en bevestig dan dat ze weg mogen.",
       "confirm": "Bevestigen",

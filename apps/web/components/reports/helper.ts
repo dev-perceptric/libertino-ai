@@ -443,6 +443,7 @@ export const useFileWords = (): Record<string, string> => {
         ...Object.entries(CHOICES).flatMap(([kind, choices]) =>
           choices.map((choice) => [`${kind}.${choice}`, t(`reports.values.${kind}.${choice}`)])
         ),
+        ...Object.entries(NOTHING_LABELS).map(([kind, label = ""]) => [`none.${kind}`, t(label)]),
         ...["none", "yes", "no", "total"].map((key) => [key, t(`reports.values.${key}`)]),
       ]),
     [t]

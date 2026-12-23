@@ -410,7 +410,7 @@
       "stop_failed": "Laporan masih dikirim",
       "outside_title": "Kirim ini ke luar tim Anda?",
       "outside_description": "Angka yang bisa Anda lihat akan dikirim ke {emails}, termasuk pekerjaan untuk semua klien di laporan ini. Email tidak bisa ditarik kembali.",
-      "outside_action": "Tetap kirim",
+      "outside_action": "Kirim ke mereka",
       "outside_back": "Kembali",
       "needs_confirming": "Ada yang mengubahnya sejak persetujuan itu. Periksa angkanya, lalu konfirmasi bahwa boleh dikirim.",
       "confirm": "Konfirmasi",

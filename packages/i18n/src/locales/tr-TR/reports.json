@@ -59,7 +59,7 @@
     },
     "source": {
       "hours": "Saat",
-      "work_items": "İş Öğeleri",
+      "work_items": "İş öğeleri",
       "projects": "Projeler",
       "clients": "Müşteriler"
     },
@@ -134,7 +134,7 @@
       "billable_minutes": "Faturalandırılır saatler",
       "billable_share": "Faturalandırılır pay",
       "entries": "Zaman kayıtları",
-      "work_items": "İş Öğeleri",
+      "work_items": "İş öğeleri",
       "open_count": "Açık",
       "done_count": "Biten",
       "done_share": "Biten pay",
@@ -159,11 +159,11 @@
         "none": "Yok"
       },
       "state_group": {
-        "backlog": "Bekleme Listesi",
+        "backlog": "Bekleme listesi",
         "unstarted": "Başlatılmadı",
         "started": "Başlatıldı",
         "completed": "Tamamlandı",
-        "cancelled": "İptal Edildi"
+        "cancelled": "İptal edildi"
       },
       "health": {
         "on_track": "Yolunda",
@@ -410,7 +410,7 @@
       "stop_failed": "Hâlâ gönderiliyor",
       "outside_title": "Bu, ekibinizin dışına gönderilsin mi?",
       "outside_description": "Sizin görebildiğiniz sayılar {emails} adresine gider; bu rapordaki tüm müşterilerin işleri de dahil. Gönderilen e-posta geri alınamaz.",
-      "outside_action": "Yine de gönder",
+      "outside_action": "Onlara gönder",
       "outside_back": "Geri dön",
       "needs_confirming": "Bu onaydan sonra biri raporu değiştirdi. Sayıları kontrol edin, sonra gönderilebileceğini onaylayın.",
       "confirm": "Onayla",

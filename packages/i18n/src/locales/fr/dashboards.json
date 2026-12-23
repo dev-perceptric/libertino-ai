@@ -114,7 +114,7 @@
       "was": "C’était {before}, {days}"
     },
     "ignored": {
-      "period": "Ce graphique montre la situation actuelle, donc la période ne le change pas.",
+      "period": "Situation actuelle",
       "compare": "Impossible de comparer avec une autre période.",
       "client": "Ce rapport ne peut pas être filtré par client.",
       "project": "Ce rapport ne peut pas être filtré par projet.",

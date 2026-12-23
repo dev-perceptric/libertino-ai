@@ -58,7 +58,7 @@
       "take_over": "接手"
     },
     "source": {
-      "hours": "小时",
+      "hours": "工时",
       "work_items": "工作项",
       "projects": "项目",
       "clients": "客户"
@@ -125,12 +125,12 @@
       "created_at": "创建于",
       "completed_at": "完成于",
       "monthly_hours": "每月工时",
-      "day": "日期",
+      "day": "日",
       "week": "周",
       "month": "月",
       "quarter": "季度",
       "year": "年份",
-      "minutes": "小时",
+      "minutes": "工时",
       "billable_minutes": "计费工时",
       "billable_share": "计费占比",
       "entries": "工时记录",
@@ -410,7 +410,7 @@
       "stop_failed": "仍在发送",
       "outside_title": "要发送到团队之外吗？",
       "outside_description": "{emails} 将收到您能看到的数字，包括这份报告中所有客户的工作。邮件发出后无法撤回。",
-      "outside_action": "仍然发送",
+      "outside_action": "发送给他们",
       "outside_back": "返回",
       "needs_confirming": "上次同意之后有人更改了报告。请检查数字，然后确认可以发送。",
       "confirm": "确认",

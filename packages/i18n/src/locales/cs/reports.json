@@ -410,7 +410,7 @@
       "stop_failed": "Report se stále posílá",
       "outside_title": "Poslat to mimo váš tým?",
       "outside_description": "Čísla, která vidíte, dostane {emails}, včetně práce pro všechny klienty v tomto reportu. E-mail nejde vzít zpět.",
-      "outside_action": "Přesto poslat",
+      "outside_action": "Poslat jim to",
       "outside_back": "Zpět",
       "needs_confirming": "Od posledního souhlasu ho někdo změnil. Zkontrolujte čísla a potvrďte, že se mohou odeslat.",
       "confirm": "Potvrdit",

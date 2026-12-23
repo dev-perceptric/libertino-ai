@@ -114,7 +114,7 @@
       "was": "Antes: {before}, {days}"
     },
     "ignored": {
-      "period": "Esto muestra la situación actual, así que el periodo no lo cambia.",
+      "period": "Situación actual",
       "compare": "Esto no se puede comparar con otro periodo.",
       "client": "Este informe no se puede filtrar por cliente.",
       "project": "Este informe no se puede filtrar por proyecto.",

@@ -114,7 +114,7 @@
       "was": "Vorher {before}, {days}"
     },
     "ignored": {
-      "period": "Hier geht es um den Stand jetzt, der Zeitraum ändert also nichts.",
+      "period": "Stand jetzt",
       "compare": "Das lässt sich nicht mit einem anderen Zeitraum vergleichen.",
       "client": "Dieser Bericht lässt sich nicht nach Kunde filtern.",
       "project": "Dieser Bericht lässt sich nicht nach Projekt filtern.",

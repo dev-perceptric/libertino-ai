@@ -138,7 +138,7 @@
       "open_count": "Abertos",
       "done_count": "Concluídos",
       "done_share": "Parte concluída",
-      "late_count": "Atrasado",
+      "late_count": "Atrasados",
       "waiting_count": "Aguardando o cliente",
       "projects": "Projetos"
     },
@@ -410,7 +410,7 @@
       "stop_failed": "Ele continua sendo enviado",
       "outside_title": "Enviar para fora da sua equipe?",
       "outside_description": "Os números que você pode ver vão para {emails}, incluindo o trabalho de todos os clientes deste relatório. Um e-mail enviado não pode ser desfeito.",
-      "outside_action": "Enviar mesmo assim",
+      "outside_action": "Enviar para eles",
       "outside_back": "Voltar",
       "needs_confirming": "Alguém mudou o relatório desde essa aprovação. Confira os números e confirme que eles podem sair.",
       "confirm": "Confirmar",

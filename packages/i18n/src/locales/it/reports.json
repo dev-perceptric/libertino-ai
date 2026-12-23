@@ -410,7 +410,7 @@
       "stop_failed": "Viene ancora inviato",
       "outside_title": "Inviare fuori dal Suo team?",
       "outside_description": "I numeri che Lei può vedere arriveranno a {emails}, compreso il lavoro per tutti i clienti di questo report. Un'email inviata non si può riprendere.",
-      "outside_action": "Invia comunque",
+      "outside_action": "Invia a loro",
       "outside_back": "Indietro",
       "needs_confirming": "Qualcuno lo ha modificato da quando è stato approvato. Controlli i numeri, poi confermi che possono partire.",
       "confirm": "Conferma",

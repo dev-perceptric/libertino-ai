@@ -410,7 +410,7 @@
       "stop_failed": "Il est toujours envoyé",
       "outside_title": "Envoyer ce rapport hors de votre équipe ?",
       "outside_description": "Les chiffres que vous pouvez voir seront envoyés à {emails}, y compris le travail pour tous les clients de ce rapport. Un e-mail envoyé ne peut pas être repris.",
-      "outside_action": "Envoyer quand même",
+      "outside_action": "Leur envoyer",
       "outside_back": "Retour",
       "needs_confirming": "Quelqu’un l’a modifié depuis cet accord. Vérifiez les chiffres, puis confirmez qu’ils peuvent partir.",
       "confirm": "Confirmer",

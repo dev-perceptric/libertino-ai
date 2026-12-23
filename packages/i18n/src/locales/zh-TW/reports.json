@@ -58,7 +58,7 @@
       "take_over": "接手"
     },
     "source": {
-      "hours": "小時",
+      "hours": "工時",
       "work_items": "工作事項",
       "projects": "專案",
       "clients": "客戶"
@@ -125,12 +125,12 @@
       "created_at": "建立於",
       "completed_at": "完成於",
       "monthly_hours": "每月工時",
-      "day": "日期",
+      "day": "日",
       "week": "週",
       "month": "月",
       "quarter": "季",
       "year": "年份",
-      "minutes": "小時",
+      "minutes": "工時",
       "billable_minutes": "計費工時",
       "billable_share": "計費占比",
       "entries": "工時紀錄",
@@ -410,7 +410,7 @@
       "stop_failed": "仍在寄送",
       "outside_title": "要寄送到團隊之外嗎？",
       "outside_description": "{emails} 將收到您能看到的數字，包括這份報告中所有客戶的工作。郵件寄出後無法收回。",
-      "outside_action": "仍要寄送",
+      "outside_action": "寄給他們",
       "outside_back": "返回",
       "needs_confirming": "上次同意之後有人變更了報告。請檢查數字，然後確認可以寄送。",
       "confirm": "確認",

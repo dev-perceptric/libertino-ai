@@ -95,7 +95,8 @@ def _only_client(definition):
 
 def needs_confirming(schedule):
     """Whether the report changed since its owner agreed to send it outside the team."""
-    return bool(schedule.emails) and schedule.confirmed != schedule.report.definition()
+    is_on = schedule.state == schedule.State.ON
+    return is_on and bool(schedule.emails) and schedule.confirmed != schedule.report.definition()
 
 
 def why_not_outside(schedule):

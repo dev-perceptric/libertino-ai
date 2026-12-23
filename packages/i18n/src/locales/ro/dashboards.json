@@ -114,7 +114,7 @@
       "was": "Înainte: {before}, {days}"
     },
     "ignored": {
-      "period": "Acesta arată situația actuală, deci perioada nu îl schimbă.",
+      "period": "Situația actuală",
       "compare": "Acesta nu poate fi comparat cu altă perioadă.",
       "client": "Acest raport nu poate fi filtrat după client.",
       "project": "Acest raport nu poate fi filtrat după proiect.",

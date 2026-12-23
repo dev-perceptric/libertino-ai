@@ -114,7 +114,7 @@
       "was": "Wcześniej {before}, {days}"
     },
     "ignored": {
-      "period": "To stan na teraz, więc okres tego nie zmienia.",
+      "period": "Stan na teraz",
       "compare": "Tego nie można porównać z innym okresem.",
       "client": "Tego raportu nie można filtrować według klienta.",
       "project": "Tego raportu nie można filtrować według projektu.",

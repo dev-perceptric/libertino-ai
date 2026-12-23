@@ -109,7 +109,10 @@ class TestFiles:
     def test_work_without_a_client(self, admin, ws, tess):
         project = make_project_in(ws, "INT", tess)
         log_time(make_issue(project), tess, 60)
-        assert _rows(_export(admin, definition=BY_CLIENT))[1][0] == "None"
+        assert _rows(_export(admin, definition=BY_CLIENT))[1][0] == "Without a client"
+        labels = {"none": "Geen", "none.client": "Zonder klant"}
+        assert _rows(_export(admin, definition=BY_CLIENT, labels=labels))[1][0] == "Zonder klant"
+        assert _rows(_export(admin, definition={**BY_CLIENT, "groups": ["label"]}, labels=labels))[1][0] == "Geen"
 
     def test_projects_and_clients(self, admin, entries):
         definition = {

@@ -61,22 +61,24 @@ export function PeriodField(props: Props) {
         onValueChange={(value) => value && handlePick(value as TReportPeriodKey)}
       />
       {isCustom ? (
-        <DateRangeSelect
-          variant="select-md"
-          placeholder={t("reports.period.pick_dates")}
-          value={{
-            from: period.start ? parseDay(period.start) : null,
-            to: period.end ? parseDay(period.end) : null,
-          }}
-          onChange={({ from, to }) =>
-            from && to && onChange({ key: "custom", start: toPayloadDate(from), end: toPayloadDate(to) })
-          }
-          formatLabel={({ from, to }) =>
-            from && to ? getDaysText({ start: toPayloadDate(from), end: toPayloadDate(to) }) : ""
-          }
-          weekStartsOn={userProfile?.start_of_the_week}
-          icon={<CalendarOutline />}
-        />
+        <div className="w-full sm:w-72">
+          <DateRangeSelect
+            variant="select-md"
+            placeholder={t("reports.period.pick_dates")}
+            value={{
+              from: period.start ? parseDay(period.start) : null,
+              to: period.end ? parseDay(period.end) : null,
+            }}
+            onChange={({ from, to }) =>
+              from && to && onChange({ key: "custom", start: toPayloadDate(from), end: toPayloadDate(to) })
+            }
+            formatLabel={({ from, to }) =>
+              from && to ? getDaysText({ start: toPayloadDate(from), end: toPayloadDate(to) }) : ""
+            }
+            weekStartsOn={userProfile?.start_of_the_week}
+            icon={<CalendarOutline />}
+          />
+        </div>
       ) : (
         days && <p className="text-body-sm-regular text-secondary">{getDaysText(days)}</p>
       )}
