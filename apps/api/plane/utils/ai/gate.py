@@ -20,7 +20,6 @@ from plane.app.permissions import ROLE
 from plane.db.models import (
     AISettings,
     AIUsage,
-    ClientCompany,
     ClientCompanyProject,
     ClientWorkItem,
     ProjectUpdate,
@@ -29,6 +28,7 @@ from plane.db.models import (
 from plane.license.utils.encryption import decrypt_data
 from plane.utils.ai import providers
 from plane.utils.ai.providers import AIError
+from plane.utils.clients import clients_for
 from plane.utils.notify import notify
 from plane.utils.time_tracking import team_project_ids
 
@@ -112,7 +112,7 @@ def check(user, slug, feature, *, project_id=None, company_id=None):
         if project_id in left_out_project_ids(settings):
             raise AIError("left_out")
     if company_id:
-        if not ClientCompany.objects.filter(pk=company_id, workspace__slug=slug).exists():
+        if not clients_for(user, slug).filter(pk=company_id).exists():
             raise Http404
         if settings.left_out_clients.filter(pk=company_id).exists():
             raise AIError("left_out_client")

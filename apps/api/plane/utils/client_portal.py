@@ -190,6 +190,10 @@ def portal_settings_data(workspace):
     }
 
 
+# Who wrote something, once their data was removed or their account is gone
+FORMER_CONTACT = "Former contact"
+
+
 def person_name(user):
     if user is None:
         return ""
@@ -236,6 +240,14 @@ def answers_data(item, slug):
     ]
 
 
+def decided_by(review):
+    return person_name(review.decided_by) or (FORMER_CONTACT if review.decision else "")
+
+
+def requested_by(item):
+    return person_name(item.requested_by) or (FORMER_CONTACT if item.is_request else "")
+
+
 def round_data(review, slug):
     return {
         "id": str(review.id),
@@ -247,7 +259,7 @@ def round_data(review, slug):
         "sent_at": review.created_at,
         "decision": review.decision,
         "comment": review.comment,
-        "decided_by": person_name(review.decided_by),
+        "decided_by": decided_by(review),
         "decided_at": review.decided_at,
     }
 
@@ -262,7 +274,7 @@ def item_data(item):
         "request_type": item.request_type_name,
         "company_id": str(item.company_id),
         "company_name": item.company.name,
-        "requested_by": person_name(item.requested_by),
+        "requested_by": requested_by(item),
         "created_at": item.created_at,
         "decline_reason": item.decline_reason,
         "can_edit": item.is_request and is_waiting(item) and not is_closed(item),
@@ -283,9 +295,9 @@ def comment_data(comment, client_user_ids, slug):
     return {
         "id": str(comment.id),
         "html": client_comment_html(comment.comment_html, slug),
-        "author": person_name(comment.actor),
+        "author": person_name(comment.actor) or FORMER_CONTACT,
         "avatar_url": comment.actor.avatar_url if comment.actor else None,
-        "is_team": comment.actor_id not in client_user_ids,
+        "is_team": comment.actor_id is not None and comment.actor_id not in client_user_ids,
         "created_at": comment.created_at,
     }
 

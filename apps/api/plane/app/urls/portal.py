@@ -27,7 +27,9 @@ from plane.app.views.portal.team import (
     ClientEndpoint,
     ClientFilesEndpoint,
     ClientItemsEndpoint,
+    ClientLeadsEndpoint,
     ClientsEndpoint,
+    ClientSummaryEndpoint,
     PortalSettingsEndpoint,
     ProjectClientItemsEndpoint,
     RequestTypeEndpoint,
@@ -65,6 +67,12 @@ urlpatterns = [
     ),
     # For the team
     path("workspaces/<str:slug>/clients/", ClientsEndpoint.as_view(), name="clients"),
+    path("workspaces/<str:slug>/clients/leads/", ClientLeadsEndpoint.as_view(), name="client-leads"),
+    path(
+        "workspaces/<str:slug>/clients/<uuid:company_id>/summary/",
+        ClientSummaryEndpoint.as_view(),
+        name="client-summary",
+    ),
     path("workspaces/<str:slug>/clients/<uuid:company_id>/", ClientEndpoint.as_view(), name="client"),
     path("workspaces/<str:slug>/clients/<uuid:company_id>/items/", ClientItemsEndpoint.as_view(), name="client-items"),
     path("workspaces/<str:slug>/clients/<uuid:company_id>/files/", ClientFilesEndpoint.as_view(), name="client-files"),

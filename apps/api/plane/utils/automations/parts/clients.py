@@ -23,6 +23,7 @@ from plane.utils.automations.parts.base import (
     own_text,
 )
 from plane.utils.client_portal import person_name
+from plane.utils.clients import clients_for, readers_of
 
 
 def project_names(company, ctx, readers):
@@ -38,10 +39,16 @@ def contact_name(contact):
 
 
 class TeamWideAbout(About):
-    """Records without a project: everyone on the team can open them, as on the clients page."""
+    """Records without a project. Everyone on the team can open the ones of the clients they work for."""
+
+    company_path = "pk"
 
     def rows(self, user, slug):
-        return self.base(slug).filter(Exists(on_team(slug).filter(member=user)))
+        rows = self.base(slug).filter(Exists(on_team(slug).filter(member=user)))
+        return rows.filter(**{f"{self.company_path}__in": clients_for(user, slug)})
+
+    def readers(self, record, user_ids, slug):
+        return super().readers(record, user_ids, slug) & readers_of(self.company(record), user_ids)
 
     def company(self, record):
         raise NotImplementedError
@@ -93,6 +100,7 @@ class ClientAbout(TeamWideAbout):
 
 
 class ContactAbout(TeamWideAbout):
+    company_path = "company_id"
     key = "client_contact"
     module = "clients"
     roles = ("made_by", "lead", "workspace_admins")
