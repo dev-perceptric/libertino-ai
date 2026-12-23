@@ -11,9 +11,10 @@ import { SelectField } from "@makeplane/propel/components/select-field";
 import { useTranslation } from "@plane/i18n";
 import type { TRuleConditionValue, TRuleField, TRuleFieldKind } from "@plane/types";
 // local imports
-import { MAX_DAYS, MAX_WORK_ITEM_NAME } from "../content";
+import { MAX_WORK_ITEM_NAME } from "../content";
 import { ThingPicker } from "../pickers";
 import { useRuleThings } from "../rule-things";
+import { DaysInput } from "./days-input";
 
 const MINUTES = "minutes";
 const MINUTES_IN_HOUR = 60;
@@ -134,7 +135,8 @@ function DateValue({ value, onChange }: Props) {
   // derived values
   const kind = getDateKind(value);
   const days = value !== null && typeof value === "object" && !Array.isArray(value) ? Math.abs(value.days) : 1;
-  const toDays = (amount: number, as: string) => ({ days: as === AGO ? -amount : amount });
+  // Zero days ago is today, which is what "from today" says too
+  const toDays = (amount: number, as: string) => ({ days: as === AGO ? -Math.max(amount, 1) : amount });
 
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2">
@@ -159,19 +161,11 @@ function DateValue({ value, onChange }: Props) {
           onChange={({ target }) => onChange(target.value || null)}
         />
       ) : (
-        <InputField
-          size="lg"
-          orientation="vertical"
-          type="number"
-          inputMode="numeric"
+        <DaysInput
+          label={t("automation_rules.if_card.value")}
           min={kind === AGO ? 1 : 0}
-          max={MAX_DAYS}
-          aria-label={t("automation_rules.if_card.value")}
           value={days}
-          onChange={({ target }) => {
-            const amount = Math.min(Math.abs(Math.round(Number(target.value))), MAX_DAYS);
-            onChange(toDays(kind === AGO ? Math.max(amount, 1) : amount, kind));
-          }}
+          onChange={(amount) => onChange(toDays(amount, kind))}
         />
       )}
     </div>

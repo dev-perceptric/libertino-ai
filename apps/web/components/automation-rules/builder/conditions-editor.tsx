@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
@@ -15,6 +16,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TRuleCondition, TRuleField, TRuleGroup, TRuleInnerGroup, TRuleJoin } from "@plane/types";
 // local imports
 import { countConditions, getEmptyCondition, isGroup, MAX_CONDITIONS } from "../content";
+import { focusFirst } from "../focus";
 import { describeMissing } from "../notes";
 import { useMissing } from "./editor-context";
 import { ConditionRow } from "./condition-row";
@@ -25,6 +27,10 @@ type TShared = {
   fields: TRuleField[];
   about: string | undefined;
 };
+
+/** What takes the place of a removed item, or the one before it. */
+const getPlaceAfter = (index: number, left: number, parent: number[] = []): string =>
+  [...parent, Math.min(index, left - 1)].join();
 
 type Props = TShared & {
   group: TRuleGroup;
@@ -62,6 +68,10 @@ function JoinField(props: { join: TRuleJoin; onChange: (join: TRuleJoin) => void
 /** Comparisons that all have to be true, or one of them. A group inside it can work the other way round. */
 export const ConditionsEditor = observer(function ConditionsEditor(props: Props) {
   const { part, group, fields, about, addLabel, onChange } = props;
+  // states
+  const [toFocus, setToFocus] = useState<string>();
+  // refs
+  const editorRef = useRef<HTMLDivElement>(null);
   // hooks
   const { t } = useTranslation();
   const missing = useMissing(part);
@@ -74,6 +84,15 @@ export const ConditionsEditor = observer(function ConditionsEditor(props: Props)
     return item && describeMissing(t, item);
   };
 
+  // After one is removed, the keyboard goes on with the one in its place, or with the button that adds another
+  useEffect(() => {
+    if (toFocus === undefined) return;
+    const editor = editorRef.current;
+    if (!focusFirst(editor?.querySelector(`[data-place="${toFocus}"]`)))
+      focusFirst(editor?.querySelector("[data-adds]"));
+    setToFocus(undefined);
+  }, [toFocus]);
+
   const renderRow = (
     condition: TRuleCondition,
     path: number[],
@@ -83,6 +102,7 @@ export const ConditionsEditor = observer(function ConditionsEditor(props: Props)
     <ConditionRow
       // A comparison has no id of its own, its place is what it is
       key={path.join()}
+      place={path.join()}
       condition={condition}
       fields={fields}
       about={about}
@@ -94,15 +114,24 @@ export const ConditionsEditor = observer(function ConditionsEditor(props: Props)
 
   const renderGroup = (inner: TRuleInnerGroup, index: number) => {
     const setInner = (next: Partial<TRuleInnerGroup>) => setItems(replaceAt(items, index, { ...inner, ...next }));
+    const removeGroup = () => {
+      setItems(removeAt(items, index));
+      setToFocus(getPlaceAfter(index, items.length - 1));
+    };
     const removeInner = (position: number) => {
       const left = removeAt(inner.items, position);
-      if (left.length) setInner({ items: left });
-      else setItems(removeAt(items, index));
+      if (!left.length) {
+        removeGroup();
+        return;
+      }
+      setInner({ items: left });
+      setToFocus(getPlaceAfter(position, left.length, [index]));
     };
     return (
       <div
         key={index}
         role="group"
+        data-place={index}
         aria-label={t("automation_rules.if_card.group")}
         className="flex flex-col gap-3 rounded-lg border border-subtle bg-layer-1 p-3"
       >
@@ -113,7 +142,7 @@ export const ConditionsEditor = observer(function ConditionsEditor(props: Props)
             size="lg"
             aria-label={t("automation_rules.if_card.remove_group")}
             icon={<Icon icon={DeleteOutline} />}
-            onClick={() => setItems(removeAt(items, index))}
+            onClick={removeGroup}
           />
         </div>
         {inner.items.map((condition, position) =>
@@ -140,7 +169,7 @@ export const ConditionsEditor = observer(function ConditionsEditor(props: Props)
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div ref={editorRef} className="flex flex-col gap-3">
       {items.length > 1 && <JoinField join={group.join} onChange={(join) => onChange({ ...group, join })} />}
       {items.map((item, index) =>
         isGroup(item)
@@ -149,10 +178,13 @@ export const ConditionsEditor = observer(function ConditionsEditor(props: Props)
               item,
               [index],
               (next) => setItems(replaceAt(items, index, next)),
-              () => setItems(removeAt(items, index))
+              () => {
+                setItems(removeAt(items, index));
+                setToFocus(getPlaceAfter(index, items.length - 1));
+              }
             )
       )}
-      <div className="flex flex-wrap gap-2">
+      <div data-adds className="flex flex-wrap gap-2">
         <Button
           variant="secondary"
           size="md"

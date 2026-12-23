@@ -19,7 +19,7 @@ import { getErrorMessage } from "@/components/client-portal/team/helper";
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
-import { useRefreshRules } from "@/hooks/use-automation-rules";
+import { useAutomationSettings, useRefreshRules } from "@/hooks/use-automation-rules";
 // services
 import { AutomationRulesService, RuleError } from "@/services/automation-rules.service";
 // local imports
@@ -33,6 +33,9 @@ import { useRuleThings } from "./rule-things";
 const rulesService = new AutomationRulesService();
 
 const EVERYWHERE = "everywhere";
+/** Between a few projects someone picks at a glance. With more of them, they search. */
+const MAX_SHOWN_PROJECTS = 8;
+const ONE_PROJECT = "one";
 const MINUTES_IN_HOUR = 60;
 const HOURS_IN_DAY = 24;
 
@@ -65,9 +68,11 @@ const RecipeSteps = observer(function RecipeSteps(props: Props & { onRestart: ()
   const { t } = useTranslation();
   const { workspaceSlug, getThings, writer } = useRuleThings();
   const refresh = useRefreshRules(workspaceSlug);
+  const { data: settings } = useAutomationSettings(workspaceSlug);
   const { getProjectById } = useProject();
   const { allowPermissions } = useUserPermissions();
   // states
+  // A project, everywhere, or nothing while someone still has to pick a project
   const [where, setWhere] = useState(projectId ?? EVERYWHERE);
   const [answers, setAnswers] = useState(() => getFirstAnswers(recipe, t));
   const [hasChanges, setHasChanges] = useState(false);
@@ -178,6 +183,50 @@ const RecipeSteps = observer(function RecipeSteps(props: Props & { onRestart: ()
     ),
   });
 
+  const pickWhere = (value: string) => {
+    setWhere(value);
+    setHasChanges(true);
+  };
+
+  const askWhere = (): TQuestion => {
+    const projects = getThings("project");
+    const hasMany = projects.length > MAX_SHOWN_PROJECTS;
+    const isEverywhere = where === EVERYWHERE;
+    return {
+      title: t("automation_rules.recipe.where"),
+      shortcut: "mod-enter",
+      validate: () => (where ? undefined : t("automation_rules.recipe.project_required")),
+      content: (
+        <div className="flex flex-col gap-4">
+          <WizardChoices
+            options={[
+              {
+                value: EVERYWHERE,
+                label: t("automation_rules.where.everywhere"),
+                description: t("automation_rules.where.everywhere_description"),
+              },
+              ...(hasMany
+                ? [{ value: ONE_PROJECT, label: t("automation_rules.recipe.one_project") }]
+                : projects.map(({ id, name }) => ({ value: id, label: name }))),
+            ]}
+            value={hasMany && !isEverywhere ? ONE_PROJECT : where}
+            onChange={(value) => pickWhere(value === ONE_PROJECT ? "" : value)}
+          />
+          {hasMany && !isEverywhere && (
+            <ThingPicker
+              isSingle
+              label={t("automation_rules.where.project")}
+              placeholder={t("automation_rules.where.pick_project")}
+              things={projects}
+              value={where ? [where] : []}
+              onChange={([id]) => pickWhere(id ?? "")}
+            />
+          )}
+        </div>
+      ),
+    };
+  };
+
   const questions: Record<string, ((key: string) => TQuestion) | undefined> = {
     days: (key) => askNumber(key, MAX_DAYS),
     minutes: (key) => askNumber(key, HOURS_IN_DAY, MINUTES_IN_HOUR),
@@ -194,38 +243,13 @@ const RecipeSteps = observer(function RecipeSteps(props: Props & { onRestart: ()
 
   const content = fillRecipe(
     recipe,
-    { is_everywhere: where === EVERYWHERE, project_ids: where === EVERYWHERE ? [] : [where] },
+    { is_everywhere: where === EVERYWHERE, project_ids: where === EVERYWHERE || !where ? [] : [where] },
     answers,
     t
   );
 
   const steps: TWizardStep[] = [
-    ...(isAdmin
-      ? [
-          {
-            id: "where",
-            title: t("automation_rules.recipe.where"),
-            shortcut: "mod-enter" as const,
-            content: (
-              <WizardChoices
-                options={[
-                  {
-                    value: EVERYWHERE,
-                    label: t("automation_rules.where.everywhere"),
-                    description: t("automation_rules.where.everywhere_description"),
-                  },
-                  ...getThings("project").map(({ id, name }) => ({ value: id, label: name })),
-                ]}
-                value={where}
-                onChange={(value) => {
-                  setWhere(value);
-                  setHasChanges(true);
-                }}
-              />
-            ),
-          },
-        ]
-      : []),
+    ...(isAdmin ? [{ id: "where", ...askWhere() }] : []),
     ...recipe.blanks.flatMap(({ key }) => {
       const question = questions[key]?.(key);
       return question ? [{ id: key, ...question }] : [];
@@ -279,6 +303,7 @@ const RecipeSteps = observer(function RecipeSteps(props: Props & { onRestart: ()
   };
 
   const isOn = saved?.state === "on";
+  const startText = t(`automation_rules.${settings?.is_paused ? "toast.all_paused" : "recipe.done_description"}`);
 
   return (
     <Wizard
@@ -292,7 +317,7 @@ const RecipeSteps = observer(function RecipeSteps(props: Props & { onRestart: ()
       hasChanges={hasChanges}
       done={{
         title: t(`automation_rules.recipe.${isOn ? "done" : "saved"}`),
-        description: t(`automation_rules.recipe.${isOn ? "done_description" : "saved_description"}`),
+        description: isOn ? startText : t("automation_rules.recipe.saved_description"),
         primaryAction: { label: t("automation_rules.recipe.open"), onClick: () => openRule(saved) },
         secondaryAction: { label: t("automation_rules.recipe.again"), onClick: onClose },
       }}

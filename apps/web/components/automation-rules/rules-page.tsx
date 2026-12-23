@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
@@ -40,6 +40,9 @@ export const RulesPage = observer(function RulesPage(props: Props) {
   const { workspaceSlug, projectId } = props;
   // states
   const [tab, setTab] = useState<TTab>("rules");
+  const [deletedAt, setDeletedAt] = useState<number>();
+  // refs
+  const listRef = useRef<HTMLDivElement>(null);
   // router
   const router = useAppRouter();
   // hooks
@@ -50,6 +53,14 @@ export const RulesPage = observer(function RulesPage(props: Props) {
   const things = useRuleThingsValue(workspaceSlug, data?.names);
   // derived values
   const canCreate = Boolean(data?.can_create);
+
+  // The keyboard goes on with the rule that took the place of the deleted one, or with the list itself
+  useEffect(() => {
+    if (deletedAt === undefined) return;
+    const links = listRef.current?.querySelectorAll<HTMLElement>("li h4 a");
+    (links?.[deletedAt] ?? listRef.current)?.focus();
+    setDeletedAt(undefined);
+  }, [deletedAt]);
 
   if (isKnown && !canView) return <NotAuthorizedView section="settings" className="h-auto" />;
 
@@ -80,8 +91,15 @@ export const RulesPage = observer(function RulesPage(props: Props) {
       );
     return (
       <ul className="flex flex-col rounded-lg border border-subtle bg-surface-1">
-        {data.automations.map((rule) => (
-          <RuleRow key={rule.id} rule={rule} options={options} canCreate={canCreate} />
+        {data.automations.map((rule, index) => (
+          <RuleRow
+            key={rule.id}
+            rule={rule}
+            options={options}
+            canCreate={canCreate}
+            projectId={projectId}
+            onDeleted={() => setDeletedAt(index)}
+          />
         ))}
       </ul>
     );
@@ -118,7 +136,15 @@ export const RulesPage = observer(function RulesPage(props: Props) {
               ))}
             </TabsList>
             <TabsPanel value="rules">
-              <div className="pt-4">{getRules()}</div>
+              <div
+                ref={listRef}
+                role="group"
+                tabIndex={-1}
+                aria-label={t("automation_rules.tabs.rules")}
+                className="pt-4 outline-none"
+              >
+                {getRules()}
+              </div>
             </TabsPanel>
             <TabsPanel value="recipes">
               <div className="pt-4">

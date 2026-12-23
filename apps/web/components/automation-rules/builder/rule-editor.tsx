@@ -14,7 +14,7 @@ import { InputField } from "@makeplane/propel/components/input-field";
 import { ConfirmDialog } from "@plane/blocks/dialog";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
-import type { TAutomationRuleDetail, TRuleContent, TRuleMissing, TRuleOptions } from "@plane/types";
+import type { TAutomationRuleDetail, TRuleContent, TRuleMissing, TRuleOptions, TRuleWhere } from "@plane/types";
 // components
 import { showErrorToast } from "@/components/client-portal/team/helper";
 // hooks
@@ -36,7 +36,7 @@ import {
   isSameContent,
   MAX_NAME,
 } from "../content";
-import type { TRemovedParts } from "../content";
+import { focusFirst } from "../focus";
 import { describeWarning, getPartId } from "../notes";
 import { RuleSentence } from "../rule-sentence";
 import { RuleThingsProvider, useRuleThingsValue } from "../rule-things";
@@ -51,8 +51,6 @@ const rulesService = new AutomationRulesService();
 
 const CONFLICT_STATUS = 409;
 const NAME_ID = getPartId("name");
-/** What someone fills in, before the buttons around it. */
-const FOCUSABLE = ["input, textarea, [role=combobox]", "button"];
 
 type Props = {
   workspaceSlug: string;
@@ -77,12 +75,14 @@ const isTouched = (item: TRuleMissing, before: TRuleContent, after: TRuleContent
   return before.actions[item.index] !== after.actions[item.index];
 };
 
+const isOtherPlace = (one: TRuleWhere, other: TRuleWhere): boolean =>
+  one.is_everywhere !== other.is_everywhere || one.project_ids.join() !== other.project_ids.join();
+
 /** Opens the page at a part and puts the keyboard there. */
 const showPart = (id: string) => {
   const element = document.getElementById(id);
   element?.scrollIntoView({ block: "start" });
-  const target = FOCUSABLE.map((selector) => element?.querySelector<HTMLElement>(selector)).find(Boolean);
-  target?.focus({ preventScroll: true });
+  focusFirst(element);
 };
 
 /** Writes a rule: where, when, if and then, with the sentence next to it. */
@@ -97,7 +97,7 @@ export const RuleEditor = observer(function RuleEditor(props: Props) {
   const [saving, setSaving] = useState<"save" | "on">();
   const [asking, setAsking] = useState<"save" | "on">();
   const [isUndoing, setIsUndoing] = useState(false);
-  const [removed, setRemoved] = useState<TRemovedParts>();
+  const [removed, setRemoved] = useState<string[]>([]);
   const [conflict, setConflict] = useState<{ name?: string }>();
   const [recordId, setRecordId] = useState<string>();
   const [toShow, setToShow] = useState(rule && isFixing ? rule.missing[0] : undefined);
@@ -107,7 +107,7 @@ export const RuleEditor = observer(function RuleEditor(props: Props) {
   const { t } = useTranslation();
   const { data: currentUser } = useUser();
   const refresh = useRefreshRules(workspaceSlug);
-  const { copy, isBusy } = useRuleActions(workspaceSlug);
+  const { copy, getStartText, isBusy } = useRuleActions(workspaceSlug);
   const things = useRuleThingsValue(workspaceSlug, rule?.names, getOnlyProject(content));
   const isDirty = !isSameContent(content, rule ?? startContent);
   const { setShowAlert } = useReloadConfirmations(true, t("automation_rules.builder.leave"));
@@ -139,9 +139,17 @@ export const RuleEditor = observer(function RuleEditor(props: Props) {
       return;
     }
     const cleaned = clearWhatNoLongerFits(next, content, options);
-    const { conditions, actions, people } = cleaned.removed;
-    const isRemoved = Boolean(conditions.length + actions.length + people.length);
-    setRemoved(isRemoved ? cleaned.removed : undefined);
+    const { conditions, actions, people, changes } = cleaned.removed;
+    // Written down now: states and labels of the project it was for have no names here afterwards
+    const texts = [
+      ...conditions.map((condition) => writer.condition(condition, about)),
+      ...actions.map(writer.action),
+      ...people.map(writer.person),
+      ...changes.flatMap(writer.changes),
+    ];
+    setRemoved([...new Set(texts)]);
+    // Another kind of record, or one the rule doesn't work for anymore
+    if (getAbout(next.trigger, options) !== about || isOtherPlace(next, content)) setRecordId(undefined);
     setMissing((current) => current.filter((item) => !isTouched(item, content, cleaned.content)));
     setContent(cleaned.content);
   };
@@ -158,14 +166,11 @@ export const RuleEditor = observer(function RuleEditor(props: Props) {
       setToast({
         type: "success",
         title: t(`automation_rules.toast.${kind === "on" ? "on" : "saved"}`),
-        message:
-          kind === "on" && saved.left_alone
-            ? t("automation_rules.toast.left_alone", { count: saved.left_alone })
-            : undefined,
+        message: kind === "on" ? getStartText(saved) : undefined,
       });
       setContent(getContent(saved));
       setMissing([]);
-      setRemoved(undefined);
+      setRemoved([]);
       setConflict(undefined);
       setShowAlert(false);
       void refresh();
@@ -213,14 +218,6 @@ export const RuleEditor = observer(function RuleEditor(props: Props) {
     router.push(getBuilderPath(workspaceSlug, saved.id));
   };
 
-  const removedTexts = removed
-    ? [
-        ...removed.conditions.map((condition) => writer.condition(condition, about)),
-        ...removed.actions.map(writer.action),
-        ...removed.people.map(writer.person),
-      ]
-    : [];
-
   const warnings = isDirty ? [] : (rule?.warnings ?? []);
   const generalWarnings = warnings
     .filter((warning) => warning.index === undefined)
@@ -255,7 +252,11 @@ export const RuleEditor = observer(function RuleEditor(props: Props) {
           missing,
           warnings,
           ruleId:
-            rule && !rule.missing.length && rule.trigger.key === content.trigger.key && content.trigger.key
+            rule &&
+            !rule.missing.length &&
+            content.trigger.key &&
+            rule.trigger.key === content.trigger.key &&
+            !isOtherPlace(rule, content)
               ? rule.id
               : undefined,
           recordId,
@@ -289,7 +290,8 @@ export const RuleEditor = observer(function RuleEditor(props: Props) {
             setIsUndoing(false);
             setContent(rule ? getContent(rule) : startContent);
             setMissing([]);
-            setRemoved(undefined);
+            setRemoved([]);
+            setRecordId(undefined);
             setNameError(undefined);
           }}
         />
@@ -353,14 +355,14 @@ export const RuleEditor = observer(function RuleEditor(props: Props) {
             </div>
             <WhereCard />
             <WhenCard />
-            {Boolean(removedTexts.length) && (
+            {Boolean(removed.length) && (
               <Banner
                 placement="inline"
                 variant="info"
                 title={t("automation_rules.builder.removed_parts")}
                 description={
                   <ul className="flex flex-col gap-1">
-                    {[...new Set(removedTexts)].map((text) => (
+                    {removed.map((text) => (
                       <li key={text}>{text}</li>
                     ))}
                   </ul>
@@ -371,7 +373,7 @@ export const RuleEditor = observer(function RuleEditor(props: Props) {
                     size="md"
                     stretch="auto"
                     label={t("automation_rules.builder.removed_ok")}
-                    onClick={() => setRemoved(undefined)}
+                    onClick={() => setRemoved([])}
                   />
                 }
               />

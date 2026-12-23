@@ -54,7 +54,7 @@ class Tell(Action):
             raise Skip("nothing_to_say")
         plan.messages = [self.message(person, text, left_out) for person, text, left_out in filled if text.strip()]
         if empty := [person_name(person) for person, text, _ in filled if not text.strip()]:
-            plan.note("nothing_to_say", names=empty)
+            plan.note("nothing_to_say_to", names=empty)
         url = run.about.url(run.record, run.slug) if run.record else f"/{run.slug}/"
         plan.data = {"url": url, "by_email": data.get("by_email"), "button": "Open it"}
         return plan

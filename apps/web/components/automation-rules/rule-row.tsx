@@ -18,7 +18,7 @@ import type { TAutomationRule, TRuleOptions } from "@plane/types";
 // hooks
 import { useAppRouter } from "@/hooks/use-app-router";
 // local imports
-import { getAbout, getBuilderPath } from "./content";
+import { getAbout, getBuilderPath, getCopy } from "./content";
 import { DeleteRuleDialog, RenameDialog } from "./rule-dialogs";
 import { RulePause } from "./rule-pause";
 import { RuleSentence } from "./rule-sentence";
@@ -31,6 +31,9 @@ type Props = {
   rule: TAutomationRule;
   options: TRuleOptions | undefined;
   canCreate: boolean;
+  /** The project whose settings show this list */
+  projectId?: string;
+  onDeleted: () => void;
 };
 
 /** Where a rule works, without naming projects the reader can't open. */
@@ -48,7 +51,7 @@ export const useWhere = () => {
 
 /** A rule in the list: what it does, whether it's on, and what someone can do with it. */
 export const RuleRow = observer(function RuleRow(props: Props) {
-  const { rule, options, canCreate } = props;
+  const { rule, options, canCreate, projectId, onDeleted } = props;
   // states
   const [openDialog, setOpenDialog] = useState<"rename" | "delete">();
   // router
@@ -62,6 +65,7 @@ export const RuleRow = observer(function RuleRow(props: Props) {
   // derived values
   const path = getBuilderPath(workspaceSlug, rule.id);
   const isOn = rule.state === "on";
+  const copied = canCreate ? getCopy(rule, projectId) : undefined;
   const closeDialog = () => setOpenDialog(undefined);
   const facts = [
     getWhere(rule),
@@ -76,7 +80,9 @@ export const RuleRow = observer(function RuleRow(props: Props) {
   };
 
   const handleDelete = async () => {
-    if (await remove(rule)) closeDialog();
+    if (!(await remove(rule))) return;
+    closeDialog();
+    onDeleted();
   };
 
   return (
@@ -119,7 +125,7 @@ export const RuleRow = observer(function RuleRow(props: Props) {
               onCheckedChange={(checked) => void (checked ? turnOn(rule) : turnOff(rule))}
             />
           )}
-          {(rule.can_edit || canCreate) && (
+          {(rule.can_edit || copied) && (
             <Menu>
               <MenuTrigger
                 render={
@@ -137,11 +143,11 @@ export const RuleRow = observer(function RuleRow(props: Props) {
                   label={t("automation_rules.action.open")}
                   onClick={() => router.push(path)}
                 />
-                {canCreate && (
+                {copied && (
                   <MenuItem
                     icon={<Icon icon={CopyOutline} />}
                     label={t("automation_rules.action.copy")}
-                    onClick={() => void copy(rule)}
+                    onClick={() => void copy(copied)}
                   />
                 )}
                 {rule.can_edit && (

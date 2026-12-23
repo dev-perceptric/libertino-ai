@@ -15,6 +15,7 @@ import type { TRuleCondition, TRuleField } from "@plane/types";
 // local imports
 import { canUseField, needsValue } from "../content";
 import { useRuleThings } from "../rule-things";
+import { getOpName } from "../sentence";
 import { PartError } from "./part-card";
 import { ValueField } from "./value-field";
 
@@ -22,6 +23,8 @@ type Props = {
   condition: TRuleCondition;
   fields: TRuleField[];
   about: string | undefined;
+  /** Where it is, so the keyboard can find it again */
+  place: string;
   error?: string;
   onChange: (condition: TRuleCondition) => void;
   onRemove: () => void;
@@ -29,7 +32,7 @@ type Props = {
 
 /** One comparison: what to look at, how to compare it, and with what. */
 export const ConditionRow = observer(function ConditionRow(props: Props) {
-  const { condition, fields, about, error, onChange, onRemove } = props;
+  const { condition, fields, about, place, error, onChange, onRemove } = props;
   // hooks
   const { t } = useTranslation();
   const { projectId, writer } = useRuleThings();
@@ -47,7 +50,12 @@ export const ConditionRow = observer(function ConditionRow(props: Props) {
   };
 
   return (
-    <div role="group" aria-label={writer.condition(condition, about)} className="flex flex-col gap-2">
+    <div
+      role="group"
+      data-place={place}
+      aria-label={writer.condition(condition, about)}
+      className="flex flex-col gap-2"
+    >
       <div className="flex items-start gap-2">
         <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 @lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,1.2fr)]">
           <SelectField
@@ -65,7 +73,10 @@ export const ConditionRow = observer(function ConditionRow(props: Props) {
               size="lg"
               aria-label={t("automation_rules.if_card.op")}
               placeholder={t("automation_rules.if_card.pick_op")}
-              options={field.ops.map((op) => ({ value: op, label: t(`automation_rules.op.${op}`) }))}
+              options={field.ops.map((op) => ({
+                value: op,
+                label: t(`automation_rules.op.${getOpName(op, field.kind === "date")}`),
+              }))}
               value={condition.op || null}
               onValueChange={(op) =>
                 op && onChange({ ...condition, op, value: needsValue(op) ? condition.value : null })

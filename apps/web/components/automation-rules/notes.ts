@@ -6,6 +6,7 @@
 
 // plane imports
 import type {
+  TRuleActionKind,
   TRuleFieldChange,
   TRuleMissing,
   TRuleNote,
@@ -17,6 +18,7 @@ import type {
 } from "@plane/types";
 // local imports
 import type { TRuleWriter } from "./sentence";
+import { asWord } from "./words";
 
 type TTranslate = (key: string, params?: Record<string, unknown>) => string;
 
@@ -30,14 +32,25 @@ const sayOr = (t: TTranslate, key: string, fallback: string, params?: Record<str
 
 const isText = (value: unknown): value is string => typeof value === "string";
 
-/** Names come as a list, everything else as it is. */
-const getParams = (params: Record<string, unknown> | null | undefined, writer: TRuleWriter): Record<string, unknown> =>
-  Object.fromEntries(
-    Object.entries(params ?? {}).map(([key, value]) => [
-      key,
-      Array.isArray(value) ? writer.list(value.filter(isText)) : value,
-    ])
-  );
+/** Days in a note, and the field each of them belongs to. */
+const DAYS: Record<string, string | undefined> = { start: "start_date", due: "due_date" };
+const WORDS = "words";
+
+/** Names and words come as a list, days as "2026-12-23", and everything else as it is. */
+const getParams = (
+  params: Record<string, unknown> | null | undefined,
+  writer: TRuleWriter
+): Record<string, unknown> => {
+  const write = (key: string, value: unknown) => {
+    if (Array.isArray(value)) {
+      const texts = value.filter(isText);
+      return writer.list(key === WORDS ? texts.map(asWord) : texts);
+    }
+    const field = DAYS[key];
+    return field && isText(value) ? writer.value(field, value) : value;
+  };
+  return Object.fromEntries(Object.entries(params ?? {}).map(([key, value]) => [key, write(key, value)]));
+};
 
 /** Why a run stopped, or what's worth knowing about it. */
 export const describeReason = (
@@ -47,10 +60,11 @@ export const describeReason = (
   about?: string
 ): string => {
   const params = getParams(reason.params, writer);
-  if (reason.code !== "condition") return sayOr(t, `reason.${reason.code}`, "reason.other", params);
-  const field = isText(params.field) ? params.field : "";
-  const value = isText(params.value) ? writer.value(field, params.value) : "";
-  return t(`${ROOT}.reason.${value ? "condition" : "condition_plain"}`, { field: writer.field(field, about), value });
+  const key = isText(params.field) ? params.field : "";
+  const field = key && writer.field(key, about);
+  if (reason.code !== "condition") return sayOr(t, `reason.${reason.code}`, "reason.other", { ...params, field });
+  const value = isText(params.value) ? writer.value(key, params.value) : "";
+  return t(`${ROOT}.reason.${value ? "condition" : "condition_plain"}`, { field, value });
 };
 
 export const describeStepNote = (t: TTranslate, writer: TRuleWriter, note: TRuleNote): string =>
@@ -78,7 +92,11 @@ export const getChanges = (step: TRuleRunStep | TRuleTrialStep): TRuleFieldChang
 
 /** One line that says what a step did, or why it didn't. */
 export const describeStep = (t: TTranslate, writer: TRuleWriter, step: TRuleRunStep): string => {
-  if (step.state === "done" && !step.code) return t(`${ROOT}.step_done.${step.do}`, getParams(step.params, writer));
+  if (step.state === "done" && !step.code) {
+    // It was made in a project the reader isn't in, so it comes without its name
+    const isHidden = step.do === "make_work_item" && !step.params?.name;
+    return t(`${ROOT}.step_done.${step.do}${isHidden ? "_hidden" : ""}`, getParams(step.params, writer));
+  }
   return t(`${ROOT}.do.${step.do}`);
 };
 
@@ -91,9 +109,16 @@ export const describeStart = (t: TTranslate, run: TRuleRun): string | undefined 
 export const describeMissing = (t: TTranslate, missing: TRuleMissing): string =>
   sayOr(t, `missing.${missing.code}`, "missing.other");
 
-/** Words a client can't read are shown at the text itself, so they aren't in here. */
-export const describeWarning = (t: TTranslate, warning: TRuleWarning, name?: string): string | undefined => {
-  if (warning.code === "word_not_for_client") return undefined;
+/** Words a client can't read are shown at the text itself. Only the name of new work doesn't say so there. */
+export const describeWarning = (
+  t: TTranslate,
+  warning: TRuleWarning,
+  { name, step }: { name?: string; step?: TRuleActionKind } = {}
+): string | undefined => {
+  const word = warning.word && asWord(warning.word);
+  if (warning.code === "word_not_for_client")
+    return step === "make_work_item" ? t(`${ROOT}.warning.name_for_client`, { word }) : undefined;
+  if (word) return t(`${ROOT}.warning.${warning.code}`, { word });
   return t(`${ROOT}.warning.${warning.code}`, { name: name ?? t(`${ROOT}.sentence.unknown`), total: warning.total });
 };
 

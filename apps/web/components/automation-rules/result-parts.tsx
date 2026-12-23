@@ -64,10 +64,14 @@ export function MessagePreview(props: { messages: TRuleMessage[]; step: string }
       {texts.slice(0, SHOWN_MESSAGES).map((group) => {
         const [message] = group;
         if (!message) return null;
+        // A comment for the team is for nobody in particular
+        const names = group.map(({ to }) => to).filter(Boolean);
         return (
           <div key={message.to} className="flex flex-col gap-2 rounded-md border border-subtle bg-layer-2 p-3">
             <p className="text-caption-md-regular text-tertiary">
-              {t("automation_rules.preview.to", { names: writer.list(group.map(({ to }) => to)) })}
+              {names.length
+                ? t("automation_rules.preview.to", { names: writer.list(names) })
+                : t("automation_rules.preview.for_team")}
             </p>
             {step === WITH_SUBJECT && <p className="text-body-xs-medium break-words text-primary">{message.subject}</p>}
             <p className="text-body-xs-regular break-words whitespace-pre-wrap text-primary">{message.text}</p>

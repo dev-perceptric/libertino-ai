@@ -4,13 +4,13 @@
  * See the LICENSE file for details.
  */
 
+import { useState } from "react";
 // plane imports
-import { InputField } from "@makeplane/propel/components/input-field";
 import { SelectField } from "@makeplane/propel/components/select-field";
 import { useTranslation } from "@plane/i18n";
 import type { TRuleDay } from "@plane/types";
 // local imports
-import { MAX_DAYS } from "../content";
+import { DaysInput } from "./days-input";
 
 const NO_DAY = "none";
 const DEFAULT_DAYS = 5;
@@ -30,6 +30,7 @@ const UNIT_KEYS = Object.keys(UNITS).filter((key): key is TUnit => key in UNITS)
 const isUnit = (value: string | null): value is TUnit => UNIT_KEYS.some((key) => key === value);
 
 const toUnit = ({ unit, from, days }: TRuleDay) => `${from}_${unit}${days < 0 ? "_before" : ""}`;
+const toDays = (amount: number, unit: string) => (amount && isUnit(unit) ? UNITS[unit].sign * amount : 0);
 
 type Props = {
   label: string;
@@ -44,19 +45,24 @@ type Props = {
 /** A day that's some days from another one, such as 5 working days after today. */
 export function DayField(props: Props) {
   const { label, value, onChange, canBeEmpty, hasDueDate = true } = props;
+  // states
+  const [picked, setPicked] = useState<string>();
   // plane hooks
   const { t } = useTranslation();
   // derived values
   const units = UNIT_KEYS.filter((key) => hasDueDate || UNITS[key].from === "today");
-  const unit = value ? toUnit(value) : NO_DAY;
+  const saved = value ? toUnit(value) : NO_DAY;
+  // Zero days before a date and zero days after it are the same day, so only what was picked tells them apart
+  const unit = value?.days === 0 && picked?.startsWith(saved) ? picked : saved;
 
   const pickUnit = (key: string | null) => {
+    setPicked(key ?? undefined);
     if (!isUnit(key)) {
       onChange(null);
       return;
     }
-    const { sign, ...rest } = UNITS[key];
-    onChange({ ...rest, days: sign * (Math.abs(value?.days ?? DEFAULT_DAYS) || 1) });
+    const { unit: kind, from } = UNITS[key];
+    onChange({ unit: kind, from, days: toDays(Math.abs(value?.days ?? DEFAULT_DAYS), key) });
   };
 
   return (
@@ -65,18 +71,12 @@ export function DayField(props: Props) {
       <div className="flex gap-2">
         {value && (
           <div className="w-20 shrink-0">
-            <InputField
-              size="lg"
-              orientation="vertical"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={MAX_DAYS}
-              aria-label={t("automation_rules.then_card.days")}
+            <DaysInput
+              label={t("automation_rules.then_card.days")}
               value={Math.abs(value.days)}
-              onChange={({ target }) => {
-                const days = Math.min(Math.abs(Math.round(Number(target.value))), MAX_DAYS);
-                onChange({ ...value, days: value.days < 0 ? -days : days });
+              onChange={(days) => {
+                setPicked(unit);
+                onChange({ ...value, days: toDays(days, unit) });
               }}
             />
           </div>

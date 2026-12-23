@@ -62,7 +62,7 @@ export function MessageField(props: Props) {
   const query = typed?.query ?? "";
   const matches = options.filter((word) => word.key.startsWith(query) || word.label.toLowerCase().includes(query));
   const isOpen = Boolean(typed) && Boolean(matches.length);
-  const { unknown, hidden } = checkWords(value, words, isForClient);
+  const { unknown, elsewhere, hidden } = checkWords(value, words, isForClient);
 
   // The caret goes after the word that was put in, once the field shows it
   useEffect(() => {
@@ -174,6 +174,7 @@ export function MessageField(props: Props) {
           className="flex min-w-0 flex-1 flex-col gap-1 pt-1 text-body-xs-regular text-warning-primary"
         >
           {Boolean(hidden.length) && <p>{t("automation_rules.word.not_for_client", { words: writer.list(hidden) })}</p>}
+          {Boolean(elsewhere.length) && <p>{t("automation_rules.word.not_here", { words: writer.list(elsewhere) })}</p>}
           {Boolean(unknown.length) && <p>{t("automation_rules.word.unknown", { words: writer.list(unknown) })}</p>}
         </div>
       </div>
