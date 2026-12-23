@@ -1,0 +1,60 @@
+{
+  "shared_pages": {
+    "untitled": "Ohne Titel",
+    "share": {
+      "action": "Mit Kunden teilen",
+      "title": "Diese Seite teilen",
+      "description": "Kunden lesen die neueste Version in ihrem Portal unter „Dokumente“.",
+      "can_comment": "Darf kommentieren",
+      "nobody_joined": "Bei {client} hat noch niemand Zugang. Sobald jemand beitritt, ist die Seite dort zu sehen.",
+      "left_project": "Nicht mehr in diesem Projekt und kann diese Seite daher nicht lesen.",
+      "private": "Diese Seite ist privat. Machen Sie sie zuerst für das Team öffentlich.",
+      "shared": "Mit {client} geteilt",
+      "shared_message": "Die Seite steht im Portal unter „Dokumente“.",
+      "not_saved": "Das wurde nicht gespeichert",
+      "load_error": "Die Kunden dieses Projekts konnten nicht geladen werden."
+    },
+    "stop": {
+      "title": "Nicht mehr mit {client} teilen?",
+      "text": "{client} kann diese Seite und ihre Bilder dann nicht mehr öffnen. Wenn Sie sie wieder teilen, sind auch die Kommentare wieder da.",
+      "action": "Nicht mehr teilen"
+    },
+    "badge": "{count, plural, =1 {Mit {client} geteilt} other {Mit # Kunden geteilt}}",
+    "banner": "{count, plural, =1 {{client} kann diese Seite lesen. Private Notizen gehören an einen anderen Ort.} other {# Kunden können diese Seite lesen. Private Notizen gehören an einen anderen Ort.}}",
+    "make_private_blocked": "{count, plural, =1 {Beenden Sie zuerst das Teilen mit {client}.} other {Beenden Sie zuerst das Teilen mit Ihren Kunden.}}",
+    "comments": {
+      "title": "Kundenkommentare",
+      "clients": "Kunden",
+      "open": "{count, plural, =0 {Kundenkommentare} one {# Kundenkommentar} other {# Kundenkommentare}}",
+      "empty": "Noch keine Kommentare. Wenn {client} etwas schreibt, sehen Sie es hier.",
+      "off": "{client} kann diese Seite nicht kommentieren.",
+      "allow": "Kommentare erlauben",
+      "client": "Kunde",
+      "reply_placeholder": "Antwort schreiben. {client} bekommt eine E-Mail.",
+      "placeholder": "Kommentar schreiben",
+      "send": "Senden",
+      "not_sent": "Ihr Kommentar wurde nicht gesendet",
+      "sent": "Ihr Kommentar wurde gesendet",
+      "more": "Weitere Kommentare anzeigen",
+      "load_error": "Die Kommentare konnten nicht geladen werden.",
+      "not_shared": "Diese Seite ist mit keinem Kunden mehr geteilt."
+    },
+    "documents": {
+      "title": "Dokumente",
+      "empty_title": "Noch keine Dokumente",
+      "empty_description": "Wenn {team} eine Seite mit Ihnen teilt, erscheint sie hier.",
+      "empty_page": "Auf dieser Seite steht noch nichts.",
+      "updated": "Aktualisiert {when}",
+      "comment_count": "{count, plural, one {# Kommentar} other {# Kommentare}}",
+      "more": "Weitere Dokumente anzeigen",
+      "comments": "Kommentare",
+      "load_error": "Die Dokumente konnten nicht geladen werden.",
+      "document_load_error": "Dieses Dokument konnte nicht geladen werden.",
+      "not_shared": "Dieses Dokument ist nicht mehr mit Ihnen geteilt.",
+      "see_all": "Alle Dokumente ansehen"
+    },
+    "notifications": {
+      "commented": "{name} hat {page} kommentiert"
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "shared_pages": {
+    "untitled": "Bez názvu",
+    "share": {
+      "action": "Zdieľať s klientom",
+      "title": "Zdieľať túto stránku",
+      "description": "Klienti čítajú najnovšiu verziu vo svojom portáli v časti Dokumenty.",
+      "can_comment": "Môže komentovať",
+      "nobody_joined": "Z firmy {client} sa zatiaľ nikto nepripojil. Stránku uvidia, keď sa pripoja.",
+      "left_project": "Už v tomto projekte nie je, takže stránku nemôže čítať.",
+      "private": "Táto stránka je súkromná. Najprv ju zverejnite pre tím.",
+      "shared": "Zdieľané: {client}",
+      "shared_message": "Stránka je v portáli v časti Dokumenty.",
+      "not_saved": "Zmenu sa nepodarilo uložiť",
+      "load_error": "Klientov tohto projektu sa nepodarilo načítať."
+    },
+    "stop": {
+      "title": "Prestať zdieľať s klientom {client}?",
+      "text": "{client} už túto stránku ani jej obrázky neotvorí. Keď ju znova nazdieľate, komentáre sa vrátia.",
+      "action": "Prestať zdieľať"
+    },
+    "badge": "{count, plural, =1 {Zdieľané: {client}} one {Zdieľané s # klientom} few {Zdieľané s # klientmi} many {Zdieľané s # klienta} other {Zdieľané s # klientmi}}",
+    "banner": "{count, plural, =1 {{client} môže čítať túto stránku. Súkromné poznámky si nechajte inde.} one {# klient môže čítať túto stránku. Súkromné poznámky si nechajte inde.} few {# klienti môžu čítať túto stránku. Súkromné poznámky si nechajte inde.} many {# klienta môže čítať túto stránku. Súkromné poznámky si nechajte inde.} other {# klientov môže čítať túto stránku. Súkromné poznámky si nechajte inde.}}",
+    "make_private_blocked": "{count, plural, =1 {Najprv prestaňte zdieľať s klientom {client}.} other {Najprv prestaňte zdieľať so svojimi klientmi.}}",
+    "comments": {
+      "title": "Komentáre klientov",
+      "clients": "Klienti",
+      "open": "{count, plural, =0 {Komentáre klientov} one {# komentár klienta} few {# komentáre klientov} many {# komentára klientov} other {# komentárov klientov}}",
+      "empty": "Zatiaľ žiadne komentáre. Keď {client} niečo napíše, uvidíte to tu.",
+      "off": "{client} nemôže komentovať túto stránku.",
+      "allow": "Povoliť komentáre",
+      "client": "Klient",
+      "reply_placeholder": "Napíšte odpoveď. {client} dostane e-mail.",
+      "placeholder": "Napíšte komentár",
+      "send": "Odoslať",
+      "not_sent": "Komentár sa nepodarilo odoslať",
+      "sent": "Komentár bol odoslaný",
+      "more": "Zobraziť ďalšie komentáre",
+      "load_error": "Komentáre sa nepodarilo načítať.",
+      "not_shared": "Táto stránka už nie je zdieľaná so žiadnym klientom."
+    },
+    "documents": {
+      "title": "Dokumenty",
+      "empty_title": "Zatiaľ žiadne dokumenty",
+      "empty_description": "Keď s vami {team} nazdieľa stránku, zobrazí sa tu.",
+      "empty_page": "Na tejto stránke zatiaľ nič nie je.",
+      "updated": "Aktualizované {when}",
+      "comment_count": "{count, plural, one {# komentár} few {# komentáre} many {# komentára} other {# komentárov}}",
+      "more": "Zobraziť ďalšie dokumenty",
+      "comments": "Komentáre",
+      "load_error": "Dokumenty sa nepodarilo načítať.",
+      "document_load_error": "Tento dokument sa nepodarilo načítať.",
+      "not_shared": "Tento dokument už s vami nie je zdieľaný.",
+      "see_all": "Zobraziť všetky dokumenty"
+    },
+    "notifications": {
+      "commented": "Nový komentár na stránke {page}: {name}"
+    }
+  }
+}

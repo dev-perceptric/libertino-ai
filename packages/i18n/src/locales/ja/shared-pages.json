@@ -1,0 +1,60 @@
+{
+  "shared_pages": {
+    "untitled": "無題",
+    "share": {
+      "action": "クライアントと共有",
+      "title": "このページを共有",
+      "description": "クライアントは、ポータルの「ドキュメント」で最新版を読めます。",
+      "can_comment": "コメントを許可",
+      "nobody_joined": "{client}ではまだ誰も参加していません。参加するとページが表示されます。",
+      "left_project": "このプロジェクトから外れているため、このページを読めません。",
+      "private": "このページは非公開です。まずチームに公開してください。",
+      "shared": "{client}と共有しました",
+      "shared_message": "ポータルの「ドキュメント」に表示されます。",
+      "not_saved": "保存できませんでした",
+      "load_error": "このプロジェクトのクライアントを読み込めませんでした。"
+    },
+    "stop": {
+      "title": "{client}との共有を停止しますか？",
+      "text": "{client}はこのページと画像を開けなくなります。もう一度共有すると、コメントも元に戻ります。",
+      "action": "共有を停止"
+    },
+    "badge": "{count, plural, =1 {{client}と共有中} other {#社と共有中}}",
+    "banner": "{count, plural, =1 {{client}がこのページを読めます。社内用のメモは別の場所に書いてください。} other {#社のクライアントがこのページを読めます。社内用のメモは別の場所に書いてください。}}",
+    "make_private_blocked": "{count, plural, =1 {先に{client}との共有を停止してください。} other {先にクライアントとの共有を停止してください。}}",
+    "comments": {
+      "title": "クライアントのコメント",
+      "clients": "クライアント",
+      "open": "{count, plural, =0 {クライアントのコメント} other {クライアントのコメント#件}}",
+      "empty": "コメントはまだありません。{client}がコメントすると、ここに表示されます。",
+      "off": "{client}はこのページにコメントできません。",
+      "allow": "コメントを許可する",
+      "client": "クライアント",
+      "reply_placeholder": "返信を書く。{client}にメールが届きます。",
+      "placeholder": "コメントを書く",
+      "send": "送信",
+      "not_sent": "コメントを送信できませんでした",
+      "sent": "コメントを送信しました",
+      "more": "コメントをもっと見る",
+      "load_error": "コメントを読み込めませんでした。",
+      "not_shared": "このページはもうクライアントと共有されていません。"
+    },
+    "documents": {
+      "title": "ドキュメント",
+      "empty_title": "ドキュメントはまだありません",
+      "empty_description": "{team}がページを共有すると、ここに表示されます。",
+      "empty_page": "このページにはまだ何もありません。",
+      "updated": "{when}に更新",
+      "comment_count": "{count, plural, other {コメント#件}}",
+      "more": "ドキュメントをもっと見る",
+      "comments": "コメント",
+      "load_error": "ドキュメントを読み込めませんでした。",
+      "document_load_error": "このドキュメントを読み込めませんでした。",
+      "not_shared": "このドキュメントの共有は終了しました。",
+      "see_all": "すべてのドキュメントを見る"
+    },
+    "notifications": {
+      "commented": "{name}さんが{page}にコメントしました"
+    }
+  }
+}

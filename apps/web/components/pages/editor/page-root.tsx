@@ -10,6 +10,8 @@ import { observer } from "mobx-react";
 import type { CollaborationState, EditorRefApi } from "@plane/editor";
 import { useTranslation } from "@plane/i18n";
 import type { TDocumentPayload, TPage, TPageVersion, TWebhookConnectionQueryParams } from "@plane/types";
+// components
+import { SharedPageBanner } from "@/components/shared-pages/page-sharing";
 // hooks
 import { usePageFallback } from "@/hooks/use-page-fallback";
 import type { PageUpdateHandler, TCustomEventHandlers } from "@/hooks/use-realtime-page-events";
@@ -168,6 +170,7 @@ export const PageRoot = observer(function PageRoot(props: TPageRootProps) {
         {showContentTooLargeBanner && (
           <Banner placement="page" variant="warning" title={t("page_content_limit_banner.message")} />
         )}
+        <SharedPageBanner page={page} />
         {/* positioning context for the floating navigation pane button when the toolbar is hidden */}
         <div className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden">
           <PageEditorToolbarRoot

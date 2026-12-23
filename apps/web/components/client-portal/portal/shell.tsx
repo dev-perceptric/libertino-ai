@@ -35,6 +35,7 @@ import {
   FileOutline,
   HomeOutline,
   LogOutOutline,
+  PagesOutline,
   WorkItemsOutline,
 } from "@makeplane/propel/icons";
 import { Button } from "@makeplane/propel/elements/button";
@@ -49,20 +50,22 @@ import { useUser, useUserProfile } from "@/hooks/store/user";
 // local imports
 import { usePortal } from "./context";
 
+const ALWAYS_THERE = new Set(["home", "requests", "files"]);
+
 const useNavigation = () => {
-  const { slug, getPath } = usePortal();
+  const { slug, portal, getPath } = usePortal();
   const pathname = usePathname();
   const { t } = useTranslation();
   const base = `/portal/${slug}`;
   const isUnder = (path: string) => `${pathname}/`.startsWith(`${base}/${path}`);
 
-  return [
+  const pages = [
     {
       key: "home",
       icon: HomeOutline,
       label: t("client_portal.home.title"),
       href: getPath(),
-      isActive: !isUnder("requests") && !isUnder("files"),
+      isActive: !isUnder("requests") && !isUnder("files") && !isUnder("documents"),
     },
     {
       key: "requests",
@@ -78,7 +81,16 @@ const useNavigation = () => {
       href: getPath("files"),
       isActive: isUnder("files"),
     },
+    {
+      key: "documents",
+      icon: PagesOutline,
+      label: t("shared_pages.documents.title"),
+      href: getPath("documents"),
+      isActive: isUnder("documents"),
+    },
   ];
+  // The rest shows up once there's something to see
+  return pages.filter(({ key }) => ALWAYS_THERE.has(key) || portal.sections.includes(key));
 };
 
 const PortalUserMenu = observer(function PortalUserMenu() {
@@ -149,7 +161,7 @@ const PortalUserMenu = observer(function PortalUserMenu() {
   );
 });
 
-/** The app's frame with a client's three places in it: the bar on top, the menu beside, the page in the middle. */
+/** The app's frame with a client's places in it: the bar on top, the menu beside, the page in the middle. */
 export function PortalShell(props: { children: ReactNode }) {
   const { children } = props;
   // hooks

@@ -1,0 +1,58 @@
+{
+  "project_milestones": {
+    "title": "Kilometre taşları",
+    "add": "Kilometre taşı ekle",
+    "edit": "Kilometre taşını düzenle",
+    "options": "{name} seçenekleri",
+    "empty": {
+      "title": "Henüz kilometre taşı yok",
+      "description": "İlk tasarım veya yayına alma gibi önemli tarihleri ekleyin."
+    },
+    "name": "Ad",
+    "name_placeholder": "İlk tasarım",
+    "name_required": "Kilometre taşına bir ad verin.",
+    "date": "Tarih",
+    "date_placeholder": "Tarih seçin",
+    "date_required": "Bu kilometre taşı için bir tarih seçin.",
+    "color": "Renk",
+    "share_one": "{client} ile paylaşıldı",
+    "share_label": "Paylaşılan",
+    "share_hint": "Müşteri, adı ve tarihi kendi portalında görür.",
+    "team_only": "Yalnızca ekip",
+    "work": "Bağlı işler",
+    "work_hint": "Hepsi bittiğinde size kilometre taşının tamamlanıp tamamlanmadığını sorarız.",
+    "link_work": "İş öğelerini bağla",
+    "unlink": "{name} öğesini kaldır",
+    "work_done": "{done, number} / {total, number} tamamlandı",
+    "done": "Bitti",
+    "next": "Sıradaki",
+    "days_late": "{count, plural, one {# gün gecikti} other {# gün gecikti}}",
+    "mark_done": "Bitti olarak işaretle",
+    "mark_planned": "Planlandı olarak işaretle",
+    "save": "Kilometre taşını kaydet",
+    "question": "{name} bitti mi?",
+    "question_hint": "Bağlı tüm işler tamamlandı.",
+    "yes": "Evet, bitti",
+    "not_yet": "Henüz değil",
+    "move": {
+      "title": "Yeni tarih {client} müşterisine bildirilsin mi?",
+      "text": "{name} tarihi {from} yerine {to} oluyor. Portal her durumda yeni tarihi gösterir.",
+      "reason": "Neden (isteğe bağlı)",
+      "reason_hint": "{client} bunu e-postada okur.",
+      "back": "Geri",
+      "silent": "Mesaj göndermeden taşı",
+      "tell": "Taşı ve mesaj gönder",
+      "moved": "{name} taşındı",
+      "told": "{count, plural, one {{client} tarafında # kişi e-posta alacak.} other {{client} tarafında # kişi e-posta alacak.}}"
+    },
+    "delete": {
+      "action": "Kilometre taşını sil",
+      "title": "{name} silinsin mi?",
+      "text": "Genel bakıştan ve {client} portalından kaldırılır. Bağlı işler kalır.",
+      "text_team": "Genel bakıştan kaldırılır. Bağlı işler kalır."
+    },
+    "load_error": "Kilometre taşları yüklenemedi.",
+    "save_error": "Kilometre taşı kaydedilemedi",
+    "delete_error": "Kilometre taşı silinemedi"
+  }
+}

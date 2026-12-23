@@ -128,3 +128,5 @@ from .working_hours import Holiday, HolidayCalendar, WorkingHours, WorkingHoursS
 from .document import DocumentStyle, SentDocument
 from .project_template import ProjectTemplate
 from .repeating_work import RepeatedWorkItem, RepeatRule
+from .milestone import Milestone, MilestoneState, MilestoneWorkItem
+from .page_share import PageShare, PageShareComment

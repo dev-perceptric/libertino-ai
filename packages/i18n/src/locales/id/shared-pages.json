@@ -1,0 +1,60 @@
+{
+  "shared_pages": {
+    "untitled": "Tanpa judul",
+    "share": {
+      "action": "Bagikan kepada klien",
+      "title": "Bagikan halaman ini",
+      "description": "Klien membaca versi terbaru di portal mereka, di bagian Dokumen.",
+      "can_comment": "Boleh berkomentar",
+      "nobody_joined": "Belum ada yang bergabung dari {client}. Mereka akan melihat halaman ini setelah bergabung.",
+      "left_project": "Sudah tidak ada di proyek ini, jadi tidak bisa membaca halaman ini.",
+      "private": "Halaman ini pribadi. Jadikan terbuka untuk tim terlebih dahulu.",
+      "shared": "Dibagikan kepada {client}",
+      "shared_message": "Halaman ini ada di portal mereka, di bagian Dokumen.",
+      "not_saved": "Belum tersimpan",
+      "load_error": "Klien proyek ini gagal dimuat."
+    },
+    "stop": {
+      "title": "Berhenti berbagi dengan {client}?",
+      "text": "{client} tidak bisa lagi membuka halaman ini dan gambarnya. Jika Anda membagikannya lagi, komentarnya kembali.",
+      "action": "Berhenti berbagi"
+    },
+    "badge": "{count, plural, =1 {Dibagikan kepada {client}} other {Dibagikan kepada # klien}}",
+    "banner": "{count, plural, =1 {{client} bisa membaca halaman ini. Simpan catatan pribadi di tempat lain.} other {# klien bisa membaca halaman ini. Simpan catatan pribadi di tempat lain.}}",
+    "make_private_blocked": "{count, plural, =1 {Berhentilah berbagi dengan {client} terlebih dahulu.} other {Berhentilah berbagi dengan klien Anda terlebih dahulu.}}",
+    "comments": {
+      "title": "Komentar klien",
+      "clients": "Klien",
+      "open": "{count, plural, =0 {Komentar klien} other {# komentar klien}}",
+      "empty": "Belum ada komentar. Saat {client} menulis sesuatu, Anda akan melihatnya di sini.",
+      "off": "{client} tidak bisa berkomentar di halaman ini.",
+      "allow": "Izinkan komentar",
+      "client": "Klien",
+      "reply_placeholder": "Tulis balasan. {client} akan mendapat email.",
+      "placeholder": "Tulis komentar",
+      "send": "Kirim",
+      "not_sent": "Komentar Anda belum terkirim",
+      "sent": "Komentar Anda sudah terkirim",
+      "more": "Tampilkan lebih banyak komentar",
+      "load_error": "Komentar gagal dimuat.",
+      "not_shared": "Halaman ini tidak lagi dibagikan kepada klien mana pun."
+    },
+    "documents": {
+      "title": "Dokumen",
+      "empty_title": "Belum ada dokumen",
+      "empty_description": "Saat {team} membagikan halaman kepada Anda, halamannya muncul di sini.",
+      "empty_page": "Belum ada apa pun di halaman ini.",
+      "updated": "Diperbarui {when}",
+      "comment_count": "{count, plural, other {# komentar}}",
+      "more": "Tampilkan lebih banyak dokumen",
+      "comments": "Komentar",
+      "load_error": "Dokumen gagal dimuat.",
+      "document_load_error": "Dokumen ini gagal dimuat.",
+      "not_shared": "Dokumen ini tidak lagi dibagikan kepada Anda.",
+      "see_all": "Lihat semua dokumen"
+    },
+    "notifications": {
+      "commented": "{name} mengomentari {page}"
+    }
+  }
+}

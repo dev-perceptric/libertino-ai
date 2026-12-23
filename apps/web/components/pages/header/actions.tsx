@@ -5,6 +5,8 @@
  */
 
 import { observer } from "mobx-react";
+// components
+import { PageSharingControl } from "@/components/shared-pages/page-sharing";
 // plane web hooks
 import type { EPageStoreType } from "@/hooks/store";
 // store
@@ -29,6 +31,7 @@ export const PageHeaderActions = observer(function PageHeaderActions(props: Prop
     <div className="flex items-center gap-1">
       <PageArchivedBadge page={page} />
       <PageOfflineBadge page={page} />
+      <PageSharingControl page={page} />
       <PageLockControl page={page} />
       <PageCopyLinkControl page={page} />
       <PageFavoriteControl page={page} />

@@ -5,6 +5,7 @@
  */
 
 import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 import { GlobeOutline, InfoOutline, LockOutline } from "@makeplane/propel/icons";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
@@ -12,9 +13,12 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { FavoriteStar } from "@plane/blocks/common";
 import { renderFormattedDate, getFileURL } from "@plane/utils";
+// components
+import { SharedPageBadge } from "@/components/shared-pages/shared-badge";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { usePageOperations } from "@/hooks/use-page-operations";
+import { useProjectPageShares } from "@/hooks/use-shared-pages";
 // plane web hooks
 import type { EPageStoreType } from "@/hooks/store";
 // store
@@ -30,6 +34,8 @@ type Props = {
 
 export const BlockItemAction = observer(function BlockItemAction(props: Props) {
   const { page, parentRef, storeType } = props;
+  const { workspaceSlug, projectId } = useParams();
+  const { data: shares } = useProjectPageShares(workspaceSlug?.toString(), projectId?.toString());
   // store hooks
   const { getUserDetails } = useMember();
   // page operations
@@ -42,6 +48,7 @@ export const BlockItemAction = observer(function BlockItemAction(props: Props) {
 
   return (
     <>
+      <SharedPageBadge clients={shares?.pages[page.id ?? ""]?.readers} />
       {/* page access */}
       <div className="grid size-(--control-height-sm) cursor-default place-items-center text-icon-secondary [--node-size:var(--control-glyph-sm)]">
         <Tooltip label={access === 0 ? "Public" : "Private"}>

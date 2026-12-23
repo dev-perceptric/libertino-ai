@@ -11,8 +11,8 @@ APPROVAL_KINDS = []  # ApprovalKind classes
 EVENT_LISTENERS = []  # fn(event: dict) -> None
 ABSENCES = []  # See working_time
 CLOSE_CHECKS = ["plane.utils.repeating_work.RepeatingWorkCheck"]  # CloseCheck classes
-TEMPLATE_PARTS = []  # TemplatePart classes
-PORTAL_SECTIONS = []  # fn(companies, contacts) -> str | None
+TEMPLATE_PARTS = ["plane.utils.milestones.MilestoneTemplatePart"]  # TemplatePart classes
+PORTAL_SECTIONS = ["plane.utils.shared_pages.documents_section"]  # fn(companies, contacts) -> str | None
 
 
 def load(paths):

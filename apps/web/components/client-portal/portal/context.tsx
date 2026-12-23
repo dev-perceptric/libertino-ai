@@ -77,6 +77,11 @@ export const usePortalUpdates = () => {
   return useSWR(`PORTAL_UPDATES_${slug}_${preview ?? ""}`, () => portalService.updates(slug, preview));
 };
 
+export const usePortalMilestones = () => {
+  const { slug, preview } = usePortal();
+  return useSWR(`PORTAL_MILESTONES_${slug}_${preview ?? ""}`, () => portalService.milestones(slug, preview));
+};
+
 export const usePortalItem = (itemId: string) => {
   const { slug, preview } = usePortal();
   return useSWR(`PORTAL_ITEM_${itemId}_${preview ?? ""}`, () => portalService.item(slug, itemId, preview), {

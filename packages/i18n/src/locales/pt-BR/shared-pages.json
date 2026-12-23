@@ -1,0 +1,60 @@
+{
+  "shared_pages": {
+    "untitled": "Sem título",
+    "share": {
+      "action": "Compartilhar com o cliente",
+      "title": "Compartilhar esta página",
+      "description": "Os clientes leem a versão mais recente no portal, em Documentos.",
+      "can_comment": "Pode comentar",
+      "nobody_joined": "Ninguém de {client} entrou ainda. A página vai aparecer quando alguém entrar.",
+      "left_project": "Não está mais neste projeto, então não pode ler esta página.",
+      "private": "Esta página é privada. Primeiro, torne-a pública para a equipe.",
+      "shared": "Compartilhada com {client}",
+      "shared_message": "A página está no portal, em Documentos.",
+      "not_saved": "Isso não foi salvo",
+      "load_error": "Não foi possível carregar os clientes deste projeto."
+    },
+    "stop": {
+      "title": "Parar de compartilhar com {client}?",
+      "text": "{client} não vai mais conseguir abrir esta página nem as imagens dela. Se você compartilhar de novo, os comentários voltam.",
+      "action": "Parar de compartilhar"
+    },
+    "badge": "{count, plural, =1 {Compartilhada com {client}} one {Compartilhada com # cliente} many {Compartilhada com # clientes} other {Compartilhada com # clientes}}",
+    "banner": "{count, plural, =1 {{client} pode ler esta página. Guarde anotações privadas em outro lugar.} one {# cliente pode ler esta página. Guarde anotações privadas em outro lugar.} many {# clientes podem ler esta página. Guarde anotações privadas em outro lugar.} other {# clientes podem ler esta página. Guarde anotações privadas em outro lugar.}}",
+    "make_private_blocked": "{count, plural, =1 {Primeiro, pare de compartilhar com {client}.} other {Primeiro, pare de compartilhar com seus clientes.}}",
+    "comments": {
+      "title": "Comentários de clientes",
+      "clients": "Clientes",
+      "open": "{count, plural, =0 {Comentários de clientes} one {# comentário de cliente} many {# comentários de clientes} other {# comentários de clientes}}",
+      "empty": "Nenhum comentário ainda. Quando {client} escrever algo, você verá aqui.",
+      "off": "{client} não pode comentar nesta página.",
+      "allow": "Permitir comentários",
+      "client": "Cliente",
+      "reply_placeholder": "Escreva uma resposta. {client} recebe um e-mail.",
+      "placeholder": "Escreva um comentário",
+      "send": "Enviar",
+      "not_sent": "Seu comentário não foi enviado",
+      "sent": "Seu comentário foi enviado",
+      "more": "Mostrar mais comentários",
+      "load_error": "Não foi possível carregar os comentários.",
+      "not_shared": "Esta página não está mais compartilhada com nenhum cliente."
+    },
+    "documents": {
+      "title": "Documentos",
+      "empty_title": "Nenhum documento ainda",
+      "empty_description": "Quando {team} compartilhar uma página com você, ela aparecerá aqui.",
+      "empty_page": "Ainda não há nada nesta página.",
+      "updated": "Atualizado {when}",
+      "comment_count": "{count, plural, one {# comentário} many {# comentários} other {# comentários}}",
+      "more": "Mostrar mais documentos",
+      "comments": "Comentários",
+      "load_error": "Não foi possível carregar os documentos.",
+      "document_load_error": "Não foi possível carregar este documento.",
+      "not_shared": "Este documento não está mais compartilhado com você.",
+      "see_all": "Ver todos os documentos"
+    },
+    "notifications": {
+      "commented": "{name} comentou em {page}"
+    }
+  }
+}

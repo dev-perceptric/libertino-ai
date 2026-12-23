@@ -74,3 +74,5 @@ export * from "./working-hours";
 export * from "./document";
 export * from "./project-templates";
 export * from "./repeating-work";
+export * from "./milestones";
+export * from "./shared-pages";

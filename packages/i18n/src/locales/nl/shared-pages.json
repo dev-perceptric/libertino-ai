@@ -1,0 +1,60 @@
+{
+  "shared_pages": {
+    "untitled": "Naamloos",
+    "share": {
+      "action": "Delen met klant",
+      "title": "Deze pagina delen",
+      "description": "Klanten lezen de nieuwste versie in hun portaal, onder Documenten.",
+      "can_comment": "Mag reageren",
+      "nobody_joined": "Nog niemand bij {client} doet mee. Zodra iemand meedoet, is de pagina daar te zien.",
+      "left_project": "Zit niet meer in dit project en kan deze pagina dus niet lezen.",
+      "private": "Deze pagina is privé. Maak de pagina eerst openbaar voor het team.",
+      "shared": "Gedeeld met {client}",
+      "shared_message": "De pagina staat in het portaal, onder Documenten.",
+      "not_saved": "Dat is niet opgeslagen",
+      "load_error": "De klanten van dit project konden niet worden geladen."
+    },
+    "stop": {
+      "title": "Niet meer delen met {client}?",
+      "text": "{client} kan deze pagina en de afbeeldingen dan niet meer openen. Deel je de pagina opnieuw, dan zijn de reacties er weer.",
+      "action": "Stoppen met delen"
+    },
+    "badge": "{count, plural, =1 {Gedeeld met {client}} other {Gedeeld met # klanten}}",
+    "banner": "{count, plural, =1 {{client} kan deze pagina lezen. Bewaar privénotities ergens anders.} other {# klanten kunnen deze pagina lezen. Bewaar privénotities ergens anders.}}",
+    "make_private_blocked": "{count, plural, =1 {Stop eerst met delen met {client}.} other {Stop eerst met delen met je klanten.}}",
+    "comments": {
+      "title": "Reacties van klanten",
+      "clients": "Klanten",
+      "open": "{count, plural, =0 {Reacties van klanten} one {# klantreactie} other {# klantreacties}}",
+      "empty": "Nog geen reacties. Als {client} iets schrijft, zie je het hier.",
+      "off": "{client} kan niet reageren op deze pagina.",
+      "allow": "Reacties toestaan",
+      "client": "Klant",
+      "reply_placeholder": "Schrijf een antwoord. {client} krijgt een e-mail.",
+      "placeholder": "Schrijf een reactie",
+      "send": "Versturen",
+      "not_sent": "Je reactie is niet verstuurd",
+      "sent": "Je reactie is verstuurd",
+      "more": "Meer reacties tonen",
+      "load_error": "De reacties konden niet worden geladen.",
+      "not_shared": "Deze pagina is niet meer met een klant gedeeld."
+    },
+    "documents": {
+      "title": "Documenten",
+      "empty_title": "Nog geen documenten",
+      "empty_description": "Als {team} een pagina met je deelt, zie je die hier.",
+      "empty_page": "Er staat nog niets op deze pagina.",
+      "updated": "Bijgewerkt {when}",
+      "comment_count": "{count, plural, one {# reactie} other {# reacties}}",
+      "more": "Meer documenten tonen",
+      "comments": "Reacties",
+      "load_error": "De documenten konden niet worden geladen.",
+      "document_load_error": "Dit document kon niet worden geladen.",
+      "not_shared": "Dit document wordt niet meer met je gedeeld.",
+      "see_all": "Alle documenten bekijken"
+    },
+    "notifications": {
+      "commented": "{name} heeft gereageerd op {page}"
+    }
+  }
+}

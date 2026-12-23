@@ -48,8 +48,8 @@ from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_orde
 from plane.utils.repeating_rules import skip_archived_time
 
 
-def set_up_project(project, user, source="app"):
-    """Give a new project its first admin and the default states, and announce it."""
+def set_up_project(project, user, announce=True):
+    """Give a new project its first admin and the default states, and note that it was made."""
     ProjectMember.objects.create(project=project, member=user, role=ROLE.ADMIN.value)
     State.objects.bulk_create(
         [
@@ -66,7 +66,8 @@ def set_up_project(project, user, source="app"):
             for state in DEFAULT_STATES
         ]
     )
-    record_activity(project, "created", actor=user, source=source)
+    if announce:
+        record_activity(project, "created", actor=user)
 
 
 class ProjectViewSet(BaseViewSet):

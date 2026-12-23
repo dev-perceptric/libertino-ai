@@ -10,9 +10,8 @@ import { TickOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
 
-/** White text stays easy to read on every one of these. An empty value is Libertino's own colour. */
-const ACCENT_COLORS = [
-  { key: "default", value: "" },
+/** White text stays easy to read on every one of these. */
+export const SWATCHES = [
   { key: "blue", value: "#1d4ed8" },
   { key: "purple", value: "#6d28d9" },
   { key: "pink", value: "#be185d" },
@@ -23,22 +22,28 @@ const ACCENT_COLORS = [
   { key: "slate", value: "#334155" },
 ] as const;
 
-type Props = {
+/** An empty value is Libertino's own colour. */
+const ACCENT_COLORS = [{ key: "default", value: "" }, ...SWATCHES] as const;
+
+type DefaultChoice = { label: string; color: string };
+
+type ColorFieldProps = {
+  label: string;
+  description?: string;
+  colors: readonly (typeof ACCENT_COLORS)[number][];
   value: string;
   onChange: (value: string) => void;
-  label?: string;
-  description?: string;
   /** What an empty value stands for, when that isn't Libertino's own colour. */
-  defaultChoice?: { label: string; color: string };
+  defaultChoice?: DefaultChoice;
 };
 
-export function AccentColorField(props: Props) {
-  const { value, onChange, label, description, defaultChoice } = props;
+export function ColorField(props: ColorFieldProps) {
+  const { label, description, value, onChange, defaultChoice } = props;
   // plane hooks
   const { t } = useTranslation();
   const name = useId();
   // derived values
-  const colors = ACCENT_COLORS.map(({ key, value: color }) => {
+  const colors = props.colors.map(({ key, value: color }) => {
     const isDefault = !color;
     return {
       key,
@@ -51,10 +56,8 @@ export function AccentColorField(props: Props) {
 
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="text-body-sm-medium text-primary">{label ?? t("client_portal.settings.color")}</legend>
-      <p className="text-caption-md-regular text-tertiary">
-        {description ?? t("client_portal.settings.color_description")}
-      </p>
+      <legend className="text-body-sm-medium text-primary">{label}</legend>
+      {description && <p className="text-caption-md-regular text-tertiary">{description}</p>}
       <div className="flex flex-wrap gap-2 pt-1">
         {colors.map((color) => (
           <label
@@ -85,5 +88,25 @@ export function AccentColorField(props: Props) {
         </p>
       )}
     </fieldset>
+  );
+}
+
+type AccentColorFieldProps = Pick<ColorFieldProps, "value" | "onChange" | "defaultChoice"> & {
+  label?: string;
+  description?: string;
+};
+
+export function AccentColorField(props: AccentColorFieldProps) {
+  const { label, description, ...rest } = props;
+  // plane hooks
+  const { t } = useTranslation();
+
+  return (
+    <ColorField
+      label={label ?? t("client_portal.settings.color")}
+      description={description ?? t("client_portal.settings.color_description")}
+      colors={ACCENT_COLORS}
+      {...rest}
+    />
   );
 }

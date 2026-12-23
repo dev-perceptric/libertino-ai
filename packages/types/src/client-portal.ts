@@ -87,6 +87,8 @@ export type TPortal = TPortalSummary & {
   user: { name: string; email: string; avatar_url: string | null };
   companies: TPortalCompany[];
   file_size_limit: number;
+  /** The pages with something in them, such as "documents". */
+  sections: string[];
 };
 
 export type TPortalInvitation = {

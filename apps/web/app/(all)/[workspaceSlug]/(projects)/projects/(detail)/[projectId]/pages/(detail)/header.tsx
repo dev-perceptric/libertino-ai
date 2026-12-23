@@ -71,7 +71,8 @@ export const PageDetailsHeader = observer(function PageDetailsHeader() {
   return (
     <Header>
       <Header.LeftItem>
-        <div>
+        {/* On a phone the page's name makes room for the buttons next to it */}
+        <div className="max-md:[&_.truncate]:max-w-16">
           <Breadcrumbs isLoading={loader === "init-loader"}>
             <CommonProjectBreadcrumbs
               workspaceSlug={workspaceSlug?.toString()}

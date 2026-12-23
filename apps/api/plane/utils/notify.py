@@ -10,13 +10,13 @@ from django.db import transaction
 # Module imports
 from plane.app.permissions import ROLE
 from plane.bgtasks.notify_task import send_record_emails
-from plane.db.models import Notification, NotificationSwitch, WorkspaceMember
+from plane.db.models import Issue, Notification, NotificationSwitch, WorkspaceMember
 from plane.utils.modules import MODULES, module_on, modules_on
 
 # For messages that belong to no module, such as working hours. It can't be turned off as a module
 WORKSPACE = "workspace"
 # The keys with a row on the notification settings page. A module that notifies adds its own
-NOTIFYING = (WORKSPACE,)
+NOTIFYING = (WORKSPACE, "projects")
 
 
 def notify(
@@ -71,7 +71,7 @@ def notify(
             receiver_id=user_id,
             triggered_by=actor,
             sender=f"module:{module}",
-            entity_name=record.RECORD_TYPE,
+            entity_name="work_item" if isinstance(record, Issue) else record.RECORD_TYPE,
             entity_identifier=record.pk,
             title=text_key,
             data={"text_key": text_key, "params": params, "url": url},

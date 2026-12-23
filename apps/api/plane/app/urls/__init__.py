@@ -36,6 +36,8 @@ from .working_hours import urlpatterns as working_hours_urls
 from .document import urlpatterns as document_urls
 from .project_templates import urlpatterns as project_template_urls
 from .repeating_work import urlpatterns as repeating_work_urls
+from .milestones import urlpatterns as milestone_urls
+from .shared_pages import urlpatterns as shared_page_urls
 
 urlpatterns = [
     *analytic_urls,
@@ -72,4 +74,6 @@ urlpatterns = [
     *document_urls,
     *project_template_urls,
     *repeating_work_urls,
+    *milestone_urls,
+    *shared_page_urls,
 ]

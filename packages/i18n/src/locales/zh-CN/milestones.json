@@ -1,0 +1,58 @@
+{
+  "project_milestones": {
+    "title": "里程碑",
+    "add": "添加里程碑",
+    "edit": "编辑里程碑",
+    "options": "{name}的选项",
+    "empty": {
+      "title": "还没有里程碑",
+      "description": "添加重要的日期，例如初版设计或上线日。"
+    },
+    "name": "名称",
+    "name_placeholder": "初版设计",
+    "name_required": "请为里程碑命名。",
+    "date": "日期",
+    "date_placeholder": "选择日期",
+    "date_required": "请为此里程碑选择日期。",
+    "color": "颜色",
+    "share_one": "已与 {client} 共享",
+    "share_label": "共享给",
+    "share_hint": "客户会在自己的门户中看到名称和日期。",
+    "team_only": "仅团队",
+    "work": "关联的工作",
+    "work_hint": "全部完成后，我们会询问您该里程碑是否已完成。",
+    "link_work": "关联工作项",
+    "unlink": "移除 {name}",
+    "work_done": "已完成 {done, number}/{total, number}",
+    "done": "完成",
+    "next": "下一个",
+    "days_late": "{count, plural, other {逾期 # 天}}",
+    "mark_done": "标记为完成",
+    "mark_planned": "标记为计划中",
+    "save": "保存里程碑",
+    "question": "{name} 完成了吗？",
+    "question_hint": "关联的工作已全部完成。",
+    "yes": "是的，已完成",
+    "not_yet": "还没有",
+    "move": {
+      "title": "要通知 {client} 新日期吗？",
+      "text": "{name} 将从 {from} 改到 {to}。无论是否通知，门户都会显示新日期。",
+      "reason": "原因（可选）",
+      "reason_hint": "{client} 会在邮件中看到这段内容。",
+      "back": "返回",
+      "silent": "更改但不发消息",
+      "tell": "更改并发送消息",
+      "moved": "已更改 {name} 的日期",
+      "told": "{count, plural, other {{client} 的 # 人会收到邮件。}}"
+    },
+    "delete": {
+      "action": "删除里程碑",
+      "title": "删除 {name}？",
+      "text": "它会从概览和 {client} 的门户中消失。关联的工作会保留。",
+      "text_team": "它会从概览中消失。关联的工作会保留。"
+    },
+    "load_error": "未能加载里程碑。",
+    "save_error": "里程碑未能保存",
+    "delete_error": "里程碑未能删除"
+  }
+}

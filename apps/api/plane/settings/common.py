@@ -429,6 +429,8 @@ CELERY_IMPORTS = (
     "plane.bgtasks.holidays_task",
     "plane.bgtasks.project_template_task",
     "plane.bgtasks.repeating_work_task",
+    "plane.bgtasks.milestones_task",
+    "plane.bgtasks.shared_pages_task",
 )
 
 FILE_SIZE_LIMIT = int(os.environ.get("FILE_SIZE_LIMIT", 5242880))

@@ -1,0 +1,60 @@
+{
+  "shared_pages": {
+    "untitled": "제목 없음",
+    "share": {
+      "action": "고객사와 공유",
+      "title": "이 페이지 공유",
+      "description": "고객사는 포털의 ‘문서’에서 최신 버전을 읽을 수 있습니다.",
+      "can_comment": "댓글 허용",
+      "nobody_joined": "{client}에서 아직 아무도 참여하지 않았습니다. 참여하면 페이지가 표시됩니다.",
+      "left_project": "더 이상 이 프로젝트에 속하지 않아 이 페이지를 읽을 수 없습니다.",
+      "private": "비공개 페이지입니다. 먼저 팀에 공개하세요.",
+      "shared": "{client}에 공유됨",
+      "shared_message": "포털의 ‘문서’에서 볼 수 있습니다.",
+      "not_saved": "저장하지 못했습니다",
+      "load_error": "이 프로젝트의 고객사를 불러오지 못했습니다."
+    },
+    "stop": {
+      "title": "{client} 공유를 중지할까요?",
+      "text": "{client}에서 더 이상 이 페이지와 이미지를 열 수 없습니다. 다시 공유하면 댓글도 돌아옵니다.",
+      "action": "공유 중지"
+    },
+    "badge": "{count, plural, =1 {{client}에 공유됨} other {고객사 #곳에 공유됨}}",
+    "banner": "{count, plural, =1 {{client}에서 이 페이지를 읽을 수 있습니다. 비공개 메모는 다른 곳에 보관하세요.} other {고객사 #곳에서 이 페이지를 읽을 수 있습니다. 비공개 메모는 다른 곳에 보관하세요.}}",
+    "make_private_blocked": "{count, plural, =1 {먼저 {client} 공유를 중지하세요.} other {먼저 고객사 공유를 중지하세요.}}",
+    "comments": {
+      "title": "고객사 댓글",
+      "clients": "고객사",
+      "open": "{count, plural, =0 {고객사 댓글} other {고객사 댓글 #개}}",
+      "empty": "아직 댓글이 없습니다. {client}에서 글을 남기면 여기에 표시됩니다.",
+      "off": "{client}에서는 이 페이지에 댓글을 남길 수 없습니다.",
+      "allow": "댓글 허용하기",
+      "client": "고객사",
+      "reply_placeholder": "답글을 작성하세요. {client}에 이메일이 발송됩니다.",
+      "placeholder": "댓글 작성",
+      "send": "보내기",
+      "not_sent": "댓글을 남기지 못했습니다",
+      "sent": "댓글을 남겼습니다",
+      "more": "댓글 더 보기",
+      "load_error": "댓글을 불러오지 못했습니다.",
+      "not_shared": "이 페이지는 더 이상 고객사에 공유되지 않습니다."
+    },
+    "documents": {
+      "title": "문서",
+      "empty_title": "아직 문서가 없습니다",
+      "empty_description": "{team}에서 페이지를 공유하면 여기에 표시됩니다.",
+      "empty_page": "이 페이지에는 아직 내용이 없습니다.",
+      "updated": "{when} 업데이트됨",
+      "comment_count": "{count, plural, other {댓글 #개}}",
+      "more": "문서 더 보기",
+      "comments": "댓글",
+      "load_error": "문서를 불러오지 못했습니다.",
+      "document_load_error": "이 문서를 불러오지 못했습니다.",
+      "not_shared": "이 문서는 더 이상 공유되지 않습니다.",
+      "see_all": "모든 문서 보기"
+    },
+    "notifications": {
+      "commented": "{name} 님이 {page}에 댓글을 남겼습니다"
+    }
+  }
+}

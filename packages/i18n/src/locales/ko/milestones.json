@@ -1,0 +1,58 @@
+{
+  "project_milestones": {
+    "title": "마일스톤",
+    "add": "마일스톤 추가",
+    "edit": "마일스톤 편집",
+    "options": "{name} 옵션",
+    "empty": {
+      "title": "아직 마일스톤이 없습니다",
+      "description": "첫 디자인이나 출시처럼 중요한 날짜를 추가하세요."
+    },
+    "name": "이름",
+    "name_placeholder": "첫 디자인",
+    "name_required": "마일스톤의 이름을 입력하세요.",
+    "date": "날짜",
+    "date_placeholder": "날짜 선택",
+    "date_required": "이 마일스톤의 날짜를 선택하세요.",
+    "color": "색상",
+    "share_one": "{client}에 공유됨",
+    "share_label": "공유 대상",
+    "share_hint": "고객사 포털에 이름과 날짜가 표시됩니다.",
+    "team_only": "팀만",
+    "work": "연결된 작업",
+    "work_hint": "모두 완료되면 마일스톤을 완료할지 여쭤봅니다.",
+    "link_work": "작업 항목 연결",
+    "unlink": "{name} 제거",
+    "work_done": "{total, number}개 중 {done, number}개 완료",
+    "done": "완료",
+    "next": "다음",
+    "days_late": "{count, plural, other {#일 지남}}",
+    "mark_done": "완료로 표시",
+    "mark_planned": "예정으로 표시",
+    "save": "마일스톤 저장",
+    "question": "‘{name}’을(를) 완료했나요?",
+    "question_hint": "연결된 작업이 모두 완료되었습니다.",
+    "yes": "예, 완료했습니다",
+    "not_yet": "아직이요",
+    "move": {
+      "title": "{client}에 새 날짜를 알릴까요?",
+      "text": "‘{name}’ 날짜가 {from}에서 {to}(으)로 바뀝니다. 어느 쪽을 선택해도 포털에는 새 날짜가 표시됩니다.",
+      "reason": "사유(선택 사항)",
+      "reason_hint": "{client}에 보내는 이메일에 표시됩니다.",
+      "back": "뒤로",
+      "silent": "메시지 없이 변경",
+      "tell": "변경하고 메시지 보내기",
+      "moved": "{name} 날짜 변경됨",
+      "told": "{count, plural, other {{client} 담당자 #명에게 이메일이 발송됩니다.}}"
+    },
+    "delete": {
+      "action": "마일스톤 삭제",
+      "title": "‘{name}’을(를) 삭제할까요?",
+      "text": "개요와 {client} 포털에서 사라집니다. 연결된 작업은 그대로 남습니다.",
+      "text_team": "개요에서 사라집니다. 연결된 작업은 그대로 남습니다."
+    },
+    "load_error": "마일스톤을 불러오지 못했습니다.",
+    "save_error": "마일스톤을 저장하지 못했습니다",
+    "delete_error": "마일스톤을 삭제하지 못했습니다"
+  }
+}

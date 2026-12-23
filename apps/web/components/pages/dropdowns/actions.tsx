@@ -34,6 +34,7 @@ import { ContextMenu, getRenderableItems, resolveItemVariant } from "@plane/bloc
 import { DeletePageModal } from "@/components/pages/modals/delete-page-modal";
 // hooks
 import { usePageOperations } from "@/hooks/use-page-operations";
+import { useProjectPageShares } from "@/hooks/use-shared-pages";
 // plane web hooks
 import type { EPageStoreType } from "@/hooks/store";
 import { usePageFlag } from "@/hooks/use-page-flag";
@@ -53,6 +54,7 @@ export type TPageActions =
   | "delete"
   | "version-history"
   | "export"
+  | "share-with-client"
   | "move";
 
 type Props = {
@@ -69,9 +71,10 @@ export const PageActions = observer(function PageActions(props: Props) {
   const { t } = useTranslation();
   // states
   const [deletePageModal, setDeletePageModal] = useState(false);
-  const [movePageModal, setMovePageModal] = useState(false);
+  const [, setMovePageModal] = useState(false);
   // params
-  const { workspaceSlug } = useParams();
+  const { workspaceSlug, projectId } = useParams();
+  const { data: shares } = useProjectPageShares(workspaceSlug?.toString(), projectId?.toString());
   // page flag
   const { isMovePageEnabled } = usePageFlag({
     workspaceSlug: workspaceSlug?.toString() ?? "",
@@ -92,9 +95,11 @@ export const PageActions = observer(function PageActions(props: Props) {
     canCurrentUserLockPage,
     canCurrentUserMovePage,
   } = page;
+  const pageShares = access === EPageAccess.PUBLIC ? shares?.pages[page.id ?? ""] : undefined;
   // menu items
   const MENU_ITEMS = useMemo(
     function MENU_ITEMS() {
+      const sharedWith = pageShares && [...pageShares.readers, ...pageShares.others];
       const menuItems: (TContextMenuItem & { key: TPageActions })[] = [
         {
           key: "toggle-lock",
@@ -112,6 +117,10 @@ export const PageActions = observer(function PageActions(props: Props) {
           },
           title: access === EPageAccess.PUBLIC ? "Make private" : "Make public",
           icon: access === EPageAccess.PUBLIC ? LockOutline : GlobeOutline,
+          // The server refuses it too, a client would lose the page without anyone deciding so
+          disabled: Boolean(sharedWith),
+          description:
+            sharedWith && t("shared_pages.make_private_blocked", { count: sharedWith.length, client: sharedWith[0] }),
           shouldRender: canCurrentUserChangeAccess && !archived_at,
         },
         {
@@ -181,6 +190,8 @@ export const PageActions = observer(function PageActions(props: Props) {
       canCurrentUserMovePage,
       isMovePageEnabled,
       pageOperations,
+      pageShares,
+      t,
     ]
   );
   // arrange options

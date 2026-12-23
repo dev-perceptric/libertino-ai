@@ -6,10 +6,13 @@
 
 import { useMemo, useState } from "react";
 import { observer } from "mobx-react";
-import { ClipboardOutline, ExportOutline, HistoryOutline } from "@makeplane/propel/icons";
+import { ClipboardOutline, ExportOutline, HistoryOutline, ShareOutline } from "@makeplane/propel/icons";
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import { Switch } from "@makeplane/propel/components/switch";
+// components
+import { useSharePageDialog } from "@/components/shared-pages/page-sharing";
 // hooks
 import { useAppRouter } from "@/hooks/use-app-router";
 import { usePageFilters } from "@/hooks/use-page-filters";
@@ -45,6 +48,9 @@ export const PageOptionsDropdown = observer(function PageOptionsDropdown(props: 
   const { isFullWidth, handleFullWidth, isStickyToolbarEnabled, handleStickyToolbar } = usePageFilters();
   // query params
   const { updateQueryParams } = useQueryParams();
+  // sharing
+  const { open: openShareDialog, dialog: shareDialog } = useSharePageDialog(page);
+  const { t } = useTranslation();
   // menu items list
   const EXTRA_MENU_OPTIONS = useMemo(
     function EXTRA_MENU_OPTIONS(): React.ComponentProps<typeof PageActions>["extraOptions"] {
@@ -108,6 +114,13 @@ export const PageOptionsDropdown = observer(function PageOptionsDropdown(props: 
           icon: ExportOutline,
           shouldRender: true,
         },
+        {
+          key: "share-with-client",
+          action: () => openShareDialog?.(),
+          title: t("shared_pages.share.action"),
+          icon: ShareOutline,
+          shouldRender: Boolean(openShareDialog),
+        },
       ];
     },
     [
@@ -120,6 +133,8 @@ export const PageOptionsDropdown = observer(function PageOptionsDropdown(props: 
       updateQueryParams,
       router,
       setIsExportModalOpen,
+      openShareDialog,
+      t,
     ]
   );
 
@@ -131,6 +146,7 @@ export const PageOptionsDropdown = observer(function PageOptionsDropdown(props: 
         onClose={() => setIsExportModalOpen(false)}
         pageTitle={name ?? ""}
       />
+      {shareDialog}
       <PageActions
         extraOptions={EXTRA_MENU_OPTIONS}
         optionsOrder={[
@@ -141,6 +157,7 @@ export const PageOptionsDropdown = observer(function PageOptionsDropdown(props: 
           "make-a-copy",
           "archive-restore",
           "delete",
+          "share-with-client",
           "toggle-access",
           "export",
         ]}

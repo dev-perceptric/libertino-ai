@@ -183,7 +183,8 @@ def _make_people(build):
 def _make_states(build):
     rows, project = build.content["states"], build.project
     if not rows:
-        set_up_project(project, build.user, source="template")
+        # build_project announces it, once everything is in
+        set_up_project(project, build.user, announce=False)
     else:
         ProjectMember.objects.create(project=project, member=build.user, role=ROLE.ADMIN.value)
         fresh = (StateGroup.BACKLOG.value, StateGroup.UNSTARTED.value)

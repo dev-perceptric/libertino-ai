@@ -1,0 +1,58 @@
+{
+  "project_milestones": {
+    "title": "Marcos",
+    "add": "Adicionar marco",
+    "edit": "Editar marco",
+    "options": "Opções de {name}",
+    "empty": {
+      "title": "Nenhum marco ainda",
+      "description": "Adicione as datas importantes, como o primeiro design ou o lançamento."
+    },
+    "name": "Nome",
+    "name_placeholder": "Primeiro design",
+    "name_required": "Dê um nome ao marco.",
+    "date": "Data",
+    "date_placeholder": "Escolha uma data",
+    "date_required": "Escolha uma data para este marco.",
+    "color": "Cor",
+    "share_one": "Compartilhado com {client}",
+    "share_label": "Compartilhado com",
+    "share_hint": "O cliente vê o nome e a data no portal.",
+    "team_only": "Só a equipe",
+    "work": "Trabalho vinculado",
+    "work_hint": "Quando tudo estiver concluído, vamos perguntar se o marco está pronto.",
+    "link_work": "Vincular itens de trabalho",
+    "unlink": "Remover {name}",
+    "work_done": "{done, number} de {total, number} concluídos",
+    "done": "Concluído",
+    "next": "Próximo",
+    "days_late": "{count, plural, one {# dia de atraso} many {# dias de atraso} other {# dias de atraso}}",
+    "mark_done": "Marcar como concluído",
+    "mark_planned": "Marcar como planejado",
+    "save": "Salvar marco",
+    "question": "{name} está concluído?",
+    "question_hint": "Todo o trabalho vinculado foi concluído.",
+    "yes": "Sim, está concluído",
+    "not_yet": "Ainda não",
+    "move": {
+      "title": "Avisar {client} sobre a nova data?",
+      "text": "{name} passa de {from} para {to}. O portal mostra a nova data de qualquer forma.",
+      "reason": "Motivo (opcional)",
+      "reason_hint": "{client} vai ler isso no e-mail.",
+      "back": "Voltar",
+      "silent": "Mover sem mensagem",
+      "tell": "Mover e enviar uma mensagem",
+      "moved": "{name}: data alterada",
+      "told": "{count, plural, one {# pessoa de {client} vai receber um e-mail.} many {# pessoas de {client} vão receber um e-mail.} other {# pessoas de {client} vão receber um e-mail.}}"
+    },
+    "delete": {
+      "action": "Excluir marco",
+      "title": "Excluir {name}?",
+      "text": "Ele some da visão geral e do portal de {client}. O trabalho vinculado continua.",
+      "text_team": "Ele some da visão geral. O trabalho vinculado continua."
+    },
+    "load_error": "Não foi possível carregar os marcos.",
+    "save_error": "O marco não foi salvo",
+    "delete_error": "O marco não foi excluído"
+  }
+}
