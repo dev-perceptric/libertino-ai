@@ -44,6 +44,7 @@ from plane.utils.exception_logger import log_exception
 from .base import BaseAPIView
 from plane.utils.host import base_host
 from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_order_by
+from plane.utils.repeating_rules import skip_archived_time
 from plane.api.serializers import (
     ProjectSerializer,
     ProjectLiteSerializer,
@@ -734,8 +735,11 @@ class ProjectArchiveUnarchiveAPIEndpoint(BaseAPIView):
         The project will reappear in active project lists and become fully functional.
         """
         project = Project.objects.get(pk=project_id, workspace__slug=slug)
-        project.archived_at = None
-        project.save()
+        archived_at, project.archived_at = project.archived_at, None
+        with transaction.atomic():
+            project.save()
+            if archived_at:
+                skip_archived_time(project, archived_at)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
