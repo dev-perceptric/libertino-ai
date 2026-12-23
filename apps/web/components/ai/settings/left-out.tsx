@@ -5,7 +5,7 @@
  */
 
 import { useState } from "react";
-import { isEqual } from "lodash-es";
+import { xor } from "lodash-es";
 import { observer } from "mobx-react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
@@ -76,8 +76,7 @@ export const AILeftOut = observer(function AILeftOut(props: TAISettingsCardProps
   const clientIds = pickedClients ?? settings.left_out_client_ids;
   const projects = (workspaceProjectIds ?? []).map((id) => ({ id, name: getProjectById(id)?.name ?? "" }));
   const hasChanges =
-    !isEqual([...projectIds].sort(), [...settings.left_out_project_ids].sort()) ||
-    !isEqual([...clientIds].sort(), [...settings.left_out_client_ids].sort());
+    !!xor(projectIds, settings.left_out_project_ids).length || !!xor(clientIds, settings.left_out_client_ids).length;
 
   const handleSave = async () => {
     if (!(await save({ left_out_project_ids: projectIds, left_out_client_ids: clientIds }))) return;

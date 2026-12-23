@@ -38,7 +38,7 @@ import { AIWaiting } from "./waiting";
 const workspaceService = new WorkspaceService();
 
 /** Parts of a page the editor in here can't show. The answer has them, so it can't be changed here. */
-const PAGE_ONLY: readonly TAIKeptKind[] = ["block", "work_item"];
+const PAGE_ONLY: ReadonlySet<TAIKeptKind> = new Set<TAIKeptKind>(["block", "work_item"]);
 
 type TPaneProps = { title: string; headingRef?: React.Ref<HTMLHeadingElement>; children: ReactNode };
 
@@ -91,7 +91,7 @@ function Result(props: TWriteDialogProps & { answer: TAIWriteAnswer }) {
   // derived values
   const editorProps = { workspaceSlug, projectId, workspaceId: getWorkspaceBySlug(workspaceSlug)?.id ?? "" };
   const list = new Intl.ListFormat(getIntlLocale(currentLocale), { type: "conjunction" });
-  const isLocked = place === "page" && answer.kept_as_is.some((kind) => PAGE_ONLY.includes(kind));
+  const isLocked = place === "page" && answer.kept_as_is.some((kind) => PAGE_ONLY.has(kind));
   const isEmpty = isPlain ? !text.trim() : !hasWords(html);
 
   useEffect(() => headingRef.current?.focus(), []);

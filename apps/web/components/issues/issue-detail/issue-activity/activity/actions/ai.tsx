@@ -14,7 +14,7 @@ import { calculateTimeAgo, renderFormattedDate, renderFormattedTime } from "@pla
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useMember } from "@/hooks/store/use-member";
 
-const KINDS = ["comment", "description", "work_item"];
+const KINDS = new Set(["comment", "description", "work_item"]);
 
 type TIssueAIActivity = { activityId: string; ends: "top" | "bottom" | undefined };
 
@@ -30,7 +30,7 @@ export const IssueAIActivity = observer(function IssueAIActivity(props: TIssueAI
   // derived values
   const activity = getActivityById(activityId);
 
-  if (!activity?.new_value || !KINDS.includes(activity.new_value)) return null;
+  if (!activity?.new_value || !KINDS.has(activity.new_value)) return null;
 
   const name =
     getUserDetails(activity.actor)?.display_name ?? activity.actor_detail?.display_name ?? t("common.deactivated_user");

@@ -8,10 +8,10 @@ import { download, generateCsv, mkConfig } from "export-to-csv";
 // plane imports
 import type { TAIUsageRow } from "@plane/types";
 
-const FORMULA_STARTS = ["=", "+", "-", "@", "\t", "\r"];
+const FORMULA_STARTS = new Set(["=", "+", "-", "@", "\t", "\r"]);
 
 /** Spreadsheet apps run text that starts like a formula, and people pick their own name. */
-const plainText = (value: string) => (FORMULA_STARTS.includes(value.charAt(0)) ? `'${value}` : value);
+const plainText = (value: string) => (FORMULA_STARTS.has(value.charAt(0)) ? `'${value}` : value);
 
 type TColumn = { label: string; value: (row: TAIUsageRow) => string | number };
 

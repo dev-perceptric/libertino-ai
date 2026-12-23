@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 // plane imports
 import { AnchorButton } from "@makeplane/propel/components/anchor-button";
@@ -30,6 +30,8 @@ const FIELDS = ["api_key", "provider", "uses_server_key", "quick_model", "strong
 export function AIConnect(props: TAISettingsCardProps) {
   const { workspaceSlug, settings, onSaved } = props;
   const isConnected = hasWorkingKey(settings);
+  // refs
+  const keyRef = useRef<HTMLInputElement>(null);
   // states
   const [pickedProvider, setPickedProvider] = useState<TAIProvider>();
   const [key, setKey] = useState("");
@@ -45,6 +47,11 @@ export function AIConnect(props: TAISettingsCardProps) {
   const serverProvider = settings.server_provider;
   const showsForm = !isConnected || isTyping;
   const error = FIELDS.map(errorOf).find(Boolean);
+
+  // The button that opens this field is gone by then, so the focus goes on here
+  useEffect(() => {
+    if (isTyping) keyRef.current?.focus();
+  }, [isTyping]);
 
   const reset = () => {
     setKey("");
@@ -122,8 +129,7 @@ export function AIConnect(props: TAISettingsCardProps) {
             name="api_key"
             autoComplete="off"
             spellCheck={false}
-            // Only after pressing "Replace". The page itself shouldn't jump down here
-            autoFocus={isTyping}
+            ref={keyRef}
             label={t("ai_assistant.settings.connect.key")}
             placeholder={t("ai_assistant.settings.connect.key_placeholder")}
             value={key}
