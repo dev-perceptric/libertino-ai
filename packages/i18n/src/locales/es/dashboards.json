@@ -51,7 +51,10 @@
       "split": "Dividir por",
       "kind": "Mostrar como",
       "change": "Cambie su tablero",
-      "change_description": "Pulse el lápiz de un gráfico para cambiarlo. También puede arrastrar un gráfico para moverlo o tirar de su borde derecho para cambiar el ancho."
+      "change_description": "Pulse el lápiz de un gráfico para cambiarlo. También puede arrastrar un gráfico para moverlo o tirar de su borde derecho para cambiar el ancho.",
+      "from": "Origen de los números",
+      "from_count": "Un recuento",
+      "from_report": "Un informe guardado"
     },
     "actions": {
       "move_back": "Mover {name} hacia delante",
@@ -81,6 +84,53 @@
     },
     "nobody": "Sin asignar",
     "others": "{count, plural, one {# más} many {# más} other {# más}}",
-    "nothing": "No hay nada que mostrar por ahora."
+    "more": "{count, plural, one {Y # más} many {Y # más} other {Y # más}}",
+    "more_with": "{count, plural, one {Y # más, con {value}} many {Y # más, con {value} en total} other {Y # más, con {value} en total}}",
+    "earlier": "{count, plural, one {# fecha anterior no se muestra.} many {# fechas anteriores no se muestran.} other {# fechas anteriores no se muestran.}} En un gráfico de líneas caben todas.",
+    "too_long": "Son demasiadas fechas para un solo gráfico. Elija semana o mes, o un período más corto.",
+    "behind": "{name}: {value}. Ver qué hay detrás",
+    "nothing": "No hay nada que mostrar por ahora.",
+    "in_period": {
+      "done": "Elementos de trabajo terminados",
+      "hours": "Horas",
+      "worth": "Valor del tiempo facturable"
+    },
+    "bar": {
+      "title": "Periodo y filtros",
+      "open_count": "Periodo y filtros ({count})",
+      "own_period": "El periodo de cada gráfico",
+      "compare": "Comparar con",
+      "no_compare": "No comparar",
+      "nothing": "Nada",
+      "previous": "El periodo anterior",
+      "last_year": "El mismo periodo del año pasado",
+      "all_client": "Todos los clientes",
+      "all_project": "Todos los proyectos",
+      "all_person": "Todos",
+      "reset": "Reiniciar"
+    },
+    "compare": {
+      "change": "{change} respecto a {before}, {days}",
+      "same": "Igual que {days}",
+      "new": "Nuevo, sin nada en {days}",
+      "nothing": "Tampoco hubo nada en {days}",
+      "was": "Antes: {before}, {days}"
+    },
+    "ignored": {
+      "period": "Situación actual",
+      "compare": "Esto no se puede comparar con otro periodo.",
+      "client": "Este informe no se puede filtrar por cliente.",
+      "project": "Este informe no se puede filtrar por proyecto.",
+      "person": "Este informe no se puede filtrar por persona."
+    },
+    "report": {
+      "title": "Informe",
+      "open": "Abrir el informe",
+      "all_rows": "Ver las {count} filas",
+      "missing": "Este informe se eliminó o no está compartido con usted.",
+      "gone": "Un informe que no puede abrir",
+      "private": "Solo usted y los administradores ven este gráfico. Comparta el informe para mostrarlo a todos.",
+      "people": "Solo ven este gráfico las personas con quienes se comparte el informe."
+    }
   }
 }

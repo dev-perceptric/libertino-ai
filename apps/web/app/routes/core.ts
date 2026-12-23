@@ -116,6 +116,9 @@ export const coreRoutes: RouteConfigEntry[] = [
           ":workspaceSlug/dashboards/:dashboardId",
           "./(all)/[workspaceSlug]/(projects)/dashboards/[dashboardId]/page.tsx"
         ),
+        route(":workspaceSlug/reports", "./(all)/[workspaceSlug]/(projects)/reports/page.tsx"),
+        route(":workspaceSlug/reports/new", "./(all)/[workspaceSlug]/(projects)/reports/new/page.tsx"),
+        route(":workspaceSlug/reports/:reportId", "./(all)/[workspaceSlug]/(projects)/reports/[reportId]/page.tsx"),
         route(":workspaceSlug/time", "./(all)/[workspaceSlug]/(projects)/time/page.tsx"),
         route(":workspaceSlug/budgets", "./(all)/[workspaceSlug]/(projects)/budgets/page.tsx"),
         route(":workspaceSlug/budgets/:budgetId", "./(all)/[workspaceSlug]/(projects)/budgets/[budgetId]/page.tsx"),

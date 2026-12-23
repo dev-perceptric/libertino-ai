@@ -51,7 +51,10 @@
       "split": "Rozdeliť podľa",
       "kind": "Zobraziť ako",
       "change": "Upravte svoj dešbord",
-      "change_description": "Kliknite na ceruzku pri grafe a zmeňte ho. Graf môžete aj presunúť potiahnutím alebo potiahnuť za pravý okraj a zmeniť jeho šírku."
+      "change_description": "Kliknite na ceruzku pri grafe a zmeňte ho. Graf môžete aj presunúť potiahnutím alebo potiahnuť za pravý okraj a zmeniť jeho šírku.",
+      "from": "Zdroj čísel",
+      "from_count": "Počítanie",
+      "from_report": "Uložený report"
     },
     "actions": {
       "move_back": "Posunúť {name} dopredu",
@@ -81,6 +84,53 @@
     },
     "nobody": "Nepriradené",
     "others": "{count, plural, one {# ďalší} few {# ďalšie} many {# ďalšieho} other {# ďalších}}",
-    "nothing": "Momentálne tu nie je čo zobraziť."
+    "more": "{count, plural, one {A # ďalší} few {A # ďalšie} many {A # ďalšieho} other {A # ďalších}}",
+    "more_with": "{count, plural, one {A # ďalší, {value}} few {A # ďalšie, spolu {value}} many {A # ďalšieho, spolu {value}} other {A # ďalších, spolu {value}}}",
+    "earlier": "{count, plural, one {# skorší dátum tu nevidno.} few {# skoršie dátumy tu nevidno.} many {# skoršieho dátumu tu nevidno.} other {# skorších dátumov tu nevidno.}} Do čiarového grafu sa zmestia všetky.",
+    "too_long": "To je na jeden graf priveľa dátumov. Zvoľte týždeň alebo mesiac, prípadne kratšie obdobie.",
+    "behind": "{name}: {value}. Pozrite sa, čo je za tým",
+    "nothing": "Momentálne tu nie je čo zobraziť.",
+    "in_period": {
+      "done": "Dokončené pracovné položky",
+      "hours": "Hodiny",
+      "worth": "Hodnota účtovaného času"
+    },
+    "bar": {
+      "title": "Obdobie a filtre",
+      "open_count": "Obdobie a filtre ({count})",
+      "own_period": "Vlastné obdobie každého grafu",
+      "compare": "Porovnať s",
+      "no_compare": "Neporovnávať",
+      "nothing": "Nič",
+      "previous": "Predchádzajúce obdobie",
+      "last_year": "Rovnaké obdobie minulý rok",
+      "all_client": "Všetci klienti",
+      "all_project": "Všetky projekty",
+      "all_person": "Všetci",
+      "reset": "Resetovať"
+    },
+    "compare": {
+      "change": "{change} oproti {before}, {days}",
+      "same": "Rovnako ako {days}",
+      "new": "Nové, za obdobie {days} nič",
+      "nothing": "Ani za obdobie {days} nič",
+      "was": "Predtým {before}, {days}"
+    },
+    "ignored": {
+      "period": "Súčasný stav",
+      "compare": "Toto sa nedá porovnať s iným obdobím.",
+      "client": "Tento report sa nedá filtrovať podľa klienta.",
+      "project": "Tento report sa nedá filtrovať podľa projektu.",
+      "person": "Tento report sa nedá filtrovať podľa osoby."
+    },
+    "report": {
+      "title": "Report",
+      "open": "Otvoriť report",
+      "all_rows": "Zobraziť všetky riadky ({count})",
+      "missing": "Tento report bol odstránený alebo s vami nie je zdieľaný.",
+      "gone": "Report, ktorý nemôžete otvoriť",
+      "private": "Tento graf vidíte len vy a administrátori. Zdieľajte report, aby ho videli všetci.",
+      "people": "Tento graf vidia len ľudia, s ktorými je report zdieľaný."
+    }
   }
 }

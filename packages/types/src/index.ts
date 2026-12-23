@@ -45,6 +45,7 @@ export * from "./project-overview";
 export * from "./publish";
 export * from "./reaction";
 export * from "./intake";
+export * from "./reports";
 export * from "./rich-filters";
 export * from "./search";
 export * from "./settings";

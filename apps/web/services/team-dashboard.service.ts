@@ -47,11 +47,16 @@ export class TeamDashboardService extends APIService {
       });
   }
 
-  /** `today` is the reader's own day, and `week_start` the first day of their week, where Sunday is 0. */
+  /** `choices` are the period and filters of the whole dashboard. `today` is the reader's own day, and `week_start` the first day of their week, where Sunday is 0. */
   async chart(
     workspaceSlug: string,
-    params: { measure: TChartMeasure; split: TChartSplit; today: string; week_start: number }
+    data: { measure: TChartMeasure; split: TChartSplit; today: string; week_start: number },
+    choices: [string, string][] = []
   ): Promise<TDashboardChartData> {
+    const params = new URLSearchParams([
+      ...Object.entries(data).map(([key, value]): [string, string] => [key, String(value)]),
+      ...choices,
+    ]);
     return this.get(`/api/workspaces/${workspaceSlug}/dashboards/chart/`, { params })
       .then((response) => response?.data)
       .catch((error) => {

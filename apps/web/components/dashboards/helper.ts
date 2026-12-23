@@ -7,16 +7,37 @@
 import { useCallback } from "react";
 // plane imports
 import { useTranslation } from "@plane/i18n";
-import type { TChartKind, TChartMeasure, TChartRow, TChartSplit, TDashboardChart } from "@plane/types";
+import type {
+  TChartKind,
+  TChartMeasure,
+  TChartSplit,
+  TDashboardChart,
+  TDashboardItem,
+  TDashboardReportChart,
+  TReportBar,
+} from "@plane/types";
 // components
 import { getIntlLocale, parseDay, useDuration } from "@/components/time-tracking/helper";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
 
+const NOTHING = "–";
+
 export const COLUMNS = 4;
 export const MAX_CHARTS = 30;
 
 export const MEASURES: TChartMeasure[] = ["open", "waiting", "late", "done", "hours", "worth"];
+
+export const isReportChart = (chart: TDashboardItem): chart is TDashboardReportChart => "report_id" in chart;
+
+/** What a chart starts with. */
+export const NEW_CHART: Omit<TDashboardChart, "id"> = {
+  name: "",
+  measure: "hours",
+  split: "client",
+  kind: "bars",
+  width: 2,
+};
 
 /** What a count can be split by. The server refuses the rest. */
 export const getSplits = (measure: TChartMeasure): TChartSplit[] => [
@@ -43,7 +64,7 @@ export const changeChart = (chart: TDashboardChart, change: Partial<TDashboardCh
 };
 
 /** Put a chart before or after another one. */
-export const moveChart = (charts: TDashboardChart[], id: string, targetId: string, side: "before" | "after") => {
+export const moveChart = (charts: TDashboardItem[], id: string, targetId: string, side: "before" | "after") => {
   const chart = charts.find((item) => item.id === id);
   if (!chart || id === targetId) return charts;
   const rest = charts.filter((item) => item.id !== id);
@@ -53,17 +74,21 @@ export const moveChart = (charts: TDashboardChart[], id: string, targetId: strin
   return [...rest.slice(0, position), chart, ...rest.slice(position)];
 };
 
+// These count this month, unless the whole dashboard has a period
+const DATED = new Set<TChartMeasure>(["done", "hours", "worth"]);
+
 /** The name someone gave a chart, or else what it counts. */
 export const useChartTitle = () => {
   const { t } = useTranslation();
   return useCallback(
-    ({ name, measure, split }: Pick<TDashboardChart, "name" | "measure" | "split">) => {
+    ({ name, measure, split }: Pick<TDashboardChart, "name" | "measure" | "split">, hasPeriod = false) => {
       if (name.trim()) return name;
-      if (!split) return t(`dashboards.measure.${measure}`);
+      const count = `dashboards.${hasPeriod && DATED.has(measure) ? "in_period" : "measure"}.${measure}`;
+      if (!split) return t(count);
       if (split === "week") return t(`dashboards.by_week.${measure}`);
       return t("dashboards.title_split", {
         // "Waiting for client by client" would read oddly
-        measure: t(measure === "waiting" ? "dashboards.waiting_work" : `dashboards.measure.${measure}`),
+        measure: t(measure === "waiting" ? "dashboards.waiting_work" : count),
         split: t(`dashboards.by.${split}`),
       });
     },
@@ -78,7 +103,8 @@ export const useChartValue = (measure: TChartMeasure) => {
   const formatDuration = useDuration();
   const currency = currentWorkspace?.currency ?? "USD";
   return useCallback(
-    (value: number) => {
+    (value: number | null) => {
+      if (value === null) return NOTHING;
       if (measure === "hours") return formatDuration(value);
       return new Intl.NumberFormat(
         getIntlLocale(currentLocale),
@@ -96,7 +122,8 @@ export const useShortChartValue = (measure: TChartMeasure) => {
   const { currentWorkspace } = useWorkspace();
   const currency = currentWorkspace?.currency ?? "USD";
   return useCallback(
-    (value: number) => {
+    (value: number | null) => {
+      if (value === null) return NOTHING;
       const locale = getIntlLocale(currentLocale);
       if (measure === "hours" && (value === 0 || value >= 60))
         return new Intl.NumberFormat(locale, {
@@ -122,10 +149,10 @@ export const useShortChartValue = (measure: TChartMeasure) => {
 export const useRowLabel = (split: TChartSplit) => {
   const { t, currentLocale } = useTranslation();
   return useCallback(
-    ({ key, name }: TChartRow) => {
+    ({ key, name }: Pick<TReportBar, "key" | "name">) => {
       if (split === "week")
         return new Intl.DateTimeFormat(getIntlLocale(currentLocale), { day: "numeric", month: "short" }).format(
-          parseDay(key ?? "")
+          parseDay(String(key ?? ""))
         );
       if (split === "status") return t(`project_overview.progress.${key}`);
       if (key) return name ?? "";
