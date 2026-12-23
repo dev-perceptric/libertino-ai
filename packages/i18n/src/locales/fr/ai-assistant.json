@@ -239,6 +239,13 @@
       "comment": "Commentaire écrit avec l’IA, vérifié par {name}",
       "description": "Description écrite avec l’IA, vérifiée par {name}",
       "work_item": "Créé avec l’IA à partir de notes, vérifié par {name}"
+    },
+    "server": {
+      "title": "Clé d’IA pour vos espaces de travail",
+      "description": "Proposez une clé pour ce serveur, pour que chaque espace de travail n’ait pas besoin de la sienne.",
+      "who_pays": "Les espaces de travail peuvent utiliser cette clé dès que leur administrateur active l’IA. Leur utilisation est à votre charge.",
+      "saved": "Les espaces de travail peuvent choisir cette clé dans leurs paramètres d’IA.",
+      "pick_provider": "Choisir un fournisseur"
     }
   }
 }

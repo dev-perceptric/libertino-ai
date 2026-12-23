@@ -239,6 +239,13 @@
       "comment": "Komentarz napisany z AI, zweryfikowany przez: {name}",
       "description": "Opis napisany z AI, zweryfikowany przez: {name}",
       "work_item": "Utworzone z notatek z AI, zweryfikowane przez: {name}"
+    },
+    "server": {
+      "title": "Klucz AI dla przestrzeni roboczych",
+      "description": "Jeden klucz dla tego serwera sprawia, że przestrzenie robocze nie potrzebują własnych.",
+      "who_pays": "Przestrzenie robocze mogą używać tego klucza, gdy ich administrator włączy AI. Koszty ponosi osoba prowadząca serwer.",
+      "saved": "Przestrzenie robocze mogą wybrać ten klucz w ustawieniach AI.",
+      "pick_provider": "Wybierz dostawcę"
     }
   }
 }

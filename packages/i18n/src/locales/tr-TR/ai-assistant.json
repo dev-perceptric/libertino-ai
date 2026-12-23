@@ -239,6 +239,13 @@
       "comment": "Yorum yapay zekâ ile yazıldı, kontrol eden: {name}",
       "description": "Açıklama yapay zekâ ile yazıldı, kontrol eden: {name}",
       "work_item": "Notlardan yapay zekâ ile oluşturuldu, kontrol eden: {name}"
+    },
+    "server": {
+      "title": "Çalışma alanlarınız için yapay zekâ anahtarı",
+      "description": "Bu sunucu için tek bir anahtar sunun, böylece her çalışma alanının kendi anahtarına ihtiyacı olmaz.",
+      "who_pays": "Çalışma alanları, yöneticileri yapay zekâyı açtığında bu anahtarı kullanabilir. Kullanımlarının ücretini siz ödersiniz.",
+      "saved": "Çalışma alanları bu anahtarı yapay zekâ ayarlarında seçebilir.",
+      "pick_provider": "Sağlayıcı seçin"
     }
   }
 }

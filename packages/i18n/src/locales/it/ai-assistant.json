@@ -239,6 +239,13 @@
       "comment": "Commento scritto con l'IA, controllato da {name}",
       "description": "Descrizione scritta con l'IA, controllata da {name}",
       "work_item": "Creato con l'IA dagli appunti, controllato da {name}"
+    },
+    "server": {
+      "title": "Chiave IA per i Suoi spazi di lavoro",
+      "description": "Offra una chiave per questo server, così non ne serve una per ogni spazio di lavoro.",
+      "who_pays": "Gli spazi di lavoro possono usare questa chiave quando il loro amministratore attiva l'IA. I costi sono a Suo carico.",
+      "saved": "Gli spazi di lavoro possono scegliere questa chiave nelle loro impostazioni IA.",
+      "pick_provider": "Scelga un fornitore"
     }
   }
 }

@@ -239,6 +239,13 @@
       "comment": "Komentar ditulis dengan AI, diperiksa oleh {name}",
       "description": "Deskripsi ditulis dengan AI, diperiksa oleh {name}",
       "work_item": "Dibuat dengan AI dari catatan, diperiksa oleh {name}"
+    },
+    "server": {
+      "title": "Kunci AI untuk ruang kerja Anda",
+      "description": "Sediakan satu kunci untuk server ini, supaya setiap ruang kerja tidak perlu kunci sendiri.",
+      "who_pays": "Ruang kerja bisa memakai kunci ini setelah admin mereka mengaktifkan AI. Anda yang membayar pemakaiannya.",
+      "saved": "Ruang kerja bisa memilih kunci ini di pengaturan AI mereka.",
+      "pick_provider": "Pilih penyedia"
     }
   }
 }

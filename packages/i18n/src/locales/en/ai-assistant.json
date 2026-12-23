@@ -239,6 +239,13 @@
       "comment": "Comment written with AI, checked by {name}",
       "description": "Description written with AI, checked by {name}",
       "work_item": "Made from notes with AI, checked by {name}"
+    },
+    "server": {
+      "title": "AI key for your workspaces",
+      "description": "Offer one key for this server, so workspaces don't each need their own.",
+      "who_pays": "Workspaces can use this key once their admin turns AI on. You pay for what they use.",
+      "saved": "Workspaces can pick this key in their AI settings.",
+      "pick_provider": "Pick a provider"
     }
   }
 }

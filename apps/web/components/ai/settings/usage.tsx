@@ -59,6 +59,7 @@ function UsageMonth(props: { workspaceSlug: string; usage: TAIUsage; isThisMonth
   const cost = Number(usage.cost);
   const percent = limit ? (cost / limit) * FULL : 0;
   const number = new Intl.NumberFormat(getIntlLocale(currentLocale));
+  const share = new Intl.NumberFormat(getIntlLocale(currentLocale), { style: "percent" });
   const restart = formatDate(nextMonth(usage.month));
 
   const nameOf: Record<TGrouping, (row: TAIUsageRow) => string> = {
@@ -105,7 +106,7 @@ function UsageMonth(props: { workspaceSlug: string; usage: TAIUsage; isThisMonth
           title={
             percent >= FULL
               ? t("ai_assistant.usage.reached", { date: restart })
-              : t("ai_assistant.usage.warning", { percent: `${Math.floor(percent)}%`, date: restart })
+              : t("ai_assistant.usage.warning", { percent: share.format(Math.floor(percent) / FULL), date: restart })
           }
         />
       )}

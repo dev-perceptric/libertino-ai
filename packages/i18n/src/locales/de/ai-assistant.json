@@ -239,6 +239,13 @@
       "comment": "Kommentar mit KI geschrieben, geprüft von {name}",
       "description": "Beschreibung mit KI geschrieben, geprüft von {name}",
       "work_item": "Mit KI aus Notizen erstellt, geprüft von {name}"
+    },
+    "server": {
+      "title": "KI-Schlüssel für Ihre Arbeitsbereiche",
+      "description": "Stellen Sie einen Schlüssel für diesen Server bereit. Dann braucht nicht jeder Arbeitsbereich einen eigenen.",
+      "who_pays": "Arbeitsbereiche können diesen Schlüssel nutzen, sobald ihr Administrator die KI einschaltet. Die Kosten tragen Sie.",
+      "saved": "Arbeitsbereiche können diesen Schlüssel in ihren KI-Einstellungen wählen.",
+      "pick_provider": "Anbieter wählen"
     }
   }
 }

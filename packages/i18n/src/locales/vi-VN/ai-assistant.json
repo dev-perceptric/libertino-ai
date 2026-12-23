@@ -239,6 +239,13 @@
       "comment": "Bình luận viết bằng AI, {name} đã kiểm tra",
       "description": "Mô tả viết bằng AI, {name} đã kiểm tra",
       "work_item": "Tạo bằng AI từ ghi chú, {name} đã kiểm tra"
+    },
+    "server": {
+      "title": "Khóa AI cho các không gian làm việc",
+      "description": "Cung cấp một khóa cho máy chủ này để mỗi không gian làm việc không cần khóa riêng.",
+      "who_pays": "Các không gian làm việc có thể dùng khóa này khi quản trị viên của họ bật AI. Bạn trả phí cho phần họ dùng.",
+      "saved": "Các không gian làm việc có thể chọn khóa này trong phần cài đặt AI.",
+      "pick_provider": "Chọn nhà cung cấp"
     }
   }
 }

@@ -46,6 +46,7 @@ export const coreSidebarMenuLinks: Record<TCoreSidebarMenuKey, TSidebarMenuItem>
   ai: {
     Icon: AiStarFourOutline,
     name: "Artificial intelligence",
+    // i18n-ignore: this whole menu is only in English
     description: "Offer a key that workspaces can use.",
     href: `/ai/`,
   },

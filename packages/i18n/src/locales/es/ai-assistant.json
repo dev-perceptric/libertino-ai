@@ -239,6 +239,13 @@
       "comment": "Comentario escrito con IA, revisado por {name}",
       "description": "Descripción escrita con IA, revisada por {name}",
       "work_item": "Creado con IA a partir de notas, revisado por {name}"
+    },
+    "server": {
+      "title": "Clave de IA para sus espacios de trabajo",
+      "description": "Ofrezca una clave para este servidor, así cada espacio de trabajo no necesita la suya.",
+      "who_pays": "Los espacios de trabajo pueden usar esta clave cuando su administrador active la IA. Usted paga lo que usen.",
+      "saved": "Los espacios de trabajo pueden elegir esta clave en sus ajustes de IA.",
+      "pick_provider": "Elegir un proveedor"
     }
   }
 }

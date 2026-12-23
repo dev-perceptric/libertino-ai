@@ -8,6 +8,7 @@ import { Controller, useForm } from "react-hook-form";
 import { Button } from "@makeplane/propel/components/button";
 import { SelectField } from "@makeplane/propel/components/select-field";
 import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 import type { IFormattedInstanceConfiguration, TInstanceAIConfigurationKeys } from "@plane/types";
 // components
 import { ControllerInput } from "@/components/common/controller-input";
@@ -21,13 +22,14 @@ type IInstanceAIForm = {
 type AIFormValues = Record<TInstanceAIConfigurationKeys, string>;
 
 const PROVIDERS = [
-  { value: "anthropic", label: "Claude", keyUrl: "https://platform.claude.com/settings/keys" },
-  { value: "openai", label: "OpenAI", keyUrl: "https://platform.openai.com/api-keys" },
-  { value: "gemini", label: "Google", keyUrl: "https://aistudio.google.com/apikey" },
+  { value: "anthropic", name: "Claude", keyUrl: "https://platform.claude.com/settings/keys" },
+  { value: "openai", name: "OpenAI", keyUrl: "https://platform.openai.com/api-keys" },
+  { value: "gemini", name: "Google", keyUrl: "https://aistudio.google.com/apikey" },
 ];
 
 export function InstanceAIForm(props: IInstanceAIForm) {
   const { config } = props;
+  const { t } = useTranslation();
   // store
   const { updateInstanceConfigurations } = useInstance();
   // form data
@@ -47,17 +49,19 @@ export function InstanceAIForm(props: IInstanceAIForm) {
   const onSubmit = async (formData: AIFormValues) => {
     try {
       await updateInstanceConfigurations(formData);
-      setToast({ type: "success", title: "Saved", message: "Workspaces can pick this key in their AI settings." });
+      setToast({ type: "success", title: t("ai_assistant.settings.saved"), message: t("ai_assistant.server.saved") });
     } catch {
-      setToast({ type: "error", title: "That didn't save", message: "Something went wrong. Try again in a moment." });
+      setToast({
+        type: "error",
+        title: t("ai_assistant.common.not_saved"),
+        message: t("ai_assistant.common.failed_description"),
+      });
     }
   };
 
   return (
     <div className="flex flex-col items-start gap-8">
-      <p className="text-body-sm-regular text-secondary">
-        Workspaces can use this key once their admin turns AI on. You pay for what they use.
-      </p>
+      <p className="text-body-sm-regular text-secondary">{t("ai_assistant.server.who_pays")}</p>
       <div className="grid w-full max-w-3xl gap-x-12 gap-y-8 md:grid-cols-2">
         <Controller
           control={control}
@@ -65,9 +69,9 @@ export function InstanceAIForm(props: IInstanceAIForm) {
           render={({ field: { value, onChange } }) => (
             <SelectField
               size="lg"
-              label="Provider"
-              placeholder="Pick a provider"
-              options={PROVIDERS.map((option) => ({ value: option.value, label: option.label }))}
+              label={t("ai_assistant.settings.connect.provider")}
+              placeholder={t("ai_assistant.server.pick_provider")}
+              options={PROVIDERS.map((option) => ({ value: option.value, label: option.name }))}
               value={value}
               onValueChange={(picked) => onChange(picked ?? "")}
             />
@@ -77,7 +81,7 @@ export function InstanceAIForm(props: IInstanceAIForm) {
           control={control}
           type="password"
           name="LLM_API_KEY"
-          label="API key"
+          label={t("ai_assistant.settings.connect.key")}
           description={
             provider && (
               <a
@@ -86,11 +90,11 @@ export function InstanceAIForm(props: IInstanceAIForm) {
                 className="text-accent-primary hover:underline"
                 rel="noreferrer"
               >
-                Get a key from {provider.label}
+                {t("ai_assistant.settings.connect.get_key", { provider: provider.name })}
               </a>
             )
           }
-          placeholder="Paste your key"
+          placeholder={t("ai_assistant.settings.connect.key_placeholder")}
           error={Boolean(errors.LLM_API_KEY)}
           required={false}
         />
@@ -101,7 +105,7 @@ export function InstanceAIForm(props: IInstanceAIForm) {
         stretch="auto"
         onClick={(e) => void handleSubmit(onSubmit)(e)}
         loading={isSubmitting}
-        label={isSubmitting ? "Saving" : "Save changes"}
+        label={t("ai_assistant.settings.left_out.save")}
       />
     </div>
   );

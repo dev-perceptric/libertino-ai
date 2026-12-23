@@ -239,6 +239,13 @@
       "comment": "评论由 AI 撰写，{name} 已检查",
       "description": "描述由 AI 撰写，{name} 已检查",
       "work_item": "由 AI 根据笔记创建，{name} 已检查"
+    },
+    "server": {
+      "title": "工作区的 AI 密钥",
+      "description": "为此服务器提供一个密钥，各个工作区就无需准备自己的密钥。",
+      "who_pays": "工作区管理员开启 AI 后，即可使用此密钥。产生的费用由您承担。",
+      "saved": "各工作区可以在其 AI 设置中选择此密钥。",
+      "pick_provider": "选择提供商"
     }
   }
 }

@@ -239,6 +239,13 @@
       "comment": "留言由 AI 撰寫，{name} 已檢查",
       "description": "描述由 AI 撰寫，{name} 已檢查",
       "work_item": "由 AI 根據筆記建立，{name} 已檢查"
+    },
+    "server": {
+      "title": "工作區的 AI 金鑰",
+      "description": "為這部伺服器提供一個金鑰，各個工作區就不必準備自己的金鑰。",
+      "who_pays": "工作區管理員開啟 AI 後，即可使用這個金鑰。產生的費用由您負擔。",
+      "saved": "各工作區可以在其 AI 設定中選擇這個金鑰。",
+      "pick_provider": "選擇供應商"
     }
   }
 }

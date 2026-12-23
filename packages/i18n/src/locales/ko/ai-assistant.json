@@ -239,6 +239,13 @@
       "comment": "AI로 작성한 댓글, {name} 확인",
       "description": "AI로 작성한 설명, {name} 확인",
       "work_item": "AI가 메모에서 만듦, {name} 확인"
+    },
+    "server": {
+      "title": "작업 공간용 AI 키",
+      "description": "이 서버에서 키 하나를 제공하면 작업 공간마다 키를 준비할 필요가 없습니다.",
+      "who_pays": "작업 공간 관리자가 AI를 켜면 이 키를 사용할 수 있습니다. 사용 요금은 서버 운영자가 냅니다.",
+      "saved": "작업 공간의 AI 설정에서 이 키를 선택할 수 있습니다.",
+      "pick_provider": "제공업체 선택"
     }
   }
 }
