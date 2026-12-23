@@ -142,11 +142,11 @@ def taken_of(line_ids):
     return taken
 
 
-def _minutes(parts):
+def minutes_of(parts):
     return sum(part.minutes for part in parts)
 
 
-def _usual(parts):
+def usual_of(parts):
     return sum((part.usual for part in parts), ZERO)
 
 
@@ -199,7 +199,7 @@ class LineSums:
     @property
     def billed_over_minutes(self):
         """Hours past the ceiling that were invoiced anyway."""
-        return _minutes(part for part in self._sent if part.is_over)
+        return minutes_of(part for part in self._sent if part.is_over)
 
     @property
     def was_invoiced(self):
@@ -208,7 +208,7 @@ class LineSums:
     @property
     def adjusted(self):
         """What was invoiced less what it would have come to. Below zero, that much was given away."""
-        return self.invoiced - _usual(self._sent)
+        return self.invoiced - usual_of(self._sent)
 
     @property
     def free_minutes(self):
@@ -223,7 +223,7 @@ class LineSums:
     @property
     def room(self):
         """How many minutes can still be invoiced under the ceiling, or None without one."""
-        return None if self._ceiling is None else max(0, self.planned_minutes - _minutes(self._inside))
+        return None if self._ceiling is None else max(0, self.planned_minutes - minutes_of(self._inside))
 
     @property
     def over_minutes(self):
@@ -240,7 +240,7 @@ class LineSums:
         return self.total if self.line.billing == Billing.HOURS and self.line.has_ceiling else None
 
     def _free(self, minutes):
-        return max(0, minutes - _minutes(self._sent)) if self.line.billing == Billing.HOURS else 0
+        return max(0, minutes - minutes_of(self._sent)) if self.line.billing == Billing.HOURS else 0
 
     def _reached(self, minutes):
         """What the next so many minutes come to, before rounding.
@@ -250,7 +250,7 @@ class LineSums:
         if not minutes:
             return ZERO
         now = [part for part in self._sent if part.price == self.price]
-        return max(ZERO, self._amount(_minutes(now) + minutes) - _usual(now))
+        return max(ZERO, self._amount(minutes_of(now) + minutes) - usual_of(now))
 
     def usual_for(self, minutes, after=0):
         """What the next minutes on an invoice come to, once ``after`` others are taken."""
@@ -272,10 +272,10 @@ class LineSums:
         if agreed is None or not self._sent:
             return agreed
         if self.line.billing == Billing.FIXED:
-            return self.invoiced + max(ZERO, agreed - _usual(self._sent))
+            return self.invoiced + max(ZERO, agreed - usual_of(self._sent))
         if self.line.billing == Billing.HOURS:
             earlier = [part for part in self._inside if part.price != self.price]
-            return _usual(earlier) + self._round(self._amount(max(0, self.planned_minutes - _minutes(earlier))))
+            return usual_of(earlier) + self._round(self._amount(max(0, self.planned_minutes - minutes_of(earlier))))
         return agreed
 
     def _to_invoice(self):
@@ -284,7 +284,7 @@ class LineSums:
         if self.line.billing != Billing.HOURS:
             return ZERO
         rest = self._round(self._reached(self.free_minutes))
-        return rest if self._ceiling is None else min(rest, max(ZERO, self._ceiling - _usual(self._inside)))
+        return rest if self._ceiling is None else min(rest, max(ZERO, self._ceiling - usual_of(self._inside)))
 
     def _amount(self, minutes):
         """What this many minutes use up, before rounding. None when the line isn't used up by time."""
@@ -301,7 +301,7 @@ class LineSums:
 
     def _used(self):
         if self.line.billing == Billing.HOURS:
-            return _usual(self._sent) + self._round(self._reached(self._free(self.used_minutes)))
+            return usual_of(self._sent) + self._round(self._reached(self._free(self.used_minutes)))
         # A fixed price without planned hours goes by as it's earned
         amount = self._amount(self.used_minutes)
         return self.earned if amount is None else self._round(amount)
@@ -513,6 +513,14 @@ def line_worths(line_ids, today):
     return worths
 
 
+def unplaced_worth(client, billed) -> Decimal:
+    """What an entry without a budget line comes to.
+
+    Each on its own. There's no agreed amount to add up to, and an entry is worth the same on every page.
+    """
+    return round_money(billed * (client.hourly_rate or ZERO) / 60, client.pays_in)
+
+
 def entry_worths(entries, clients, today):
     """What each of these entries is worth, by id: its currency and the amount.
 
@@ -529,9 +537,7 @@ def entry_worths(entries, clients, today):
         client_id = clients.client_id(item_client_id, project_id)
         if not line_id and client_id:
             client = clients.companies[client_id]
-            # Each on its own. There's no agreed amount to add up to, and an entry is worth the same on every page
-            amount = round_money(billed * (client.hourly_rate or ZERO) / 60, client.pays_in)
-            worths[entry_id] = (client.pays_in, amount)
+            worths[entry_id] = (client.pays_in, unplaced_worth(client, billed))
     return {entry_id: worths[entry_id] for entry_id, *_ in rows if entry_id in worths}
 
 
