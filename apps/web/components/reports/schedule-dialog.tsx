@@ -226,7 +226,8 @@ const ScheduleForm = observer(function ScheduleForm(props: Props & { schedule: T
               {schedule?.needs_confirming && (
                 <p className="text-body-sm-regular text-secondary">{t("reports.send.needs_confirming")}</p>
               )}
-              <div className="grid grid-cols-1 gap-x-3 gap-y-5 sm:grid-cols-2">
+              {/* On its own a select is wider than half of this */}
+              <div className="grid grid-cols-1 gap-x-3 gap-y-5 sm:grid-cols-2 [&_button]:min-w-0">
                 <SelectField
                   size="lg"
                   label={t("reports.send.every")}

@@ -117,7 +117,7 @@ export function ResultTable(props: Props) {
       <Link
         href={row.url}
         title={text}
-        className="rounded-xs text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong"
+        className="rounded-xs text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-inset"
       >
         {text}
       </Link>
@@ -175,7 +175,9 @@ export function ResultTable(props: Props) {
                   align={numbers.includes(column) ? "end" : "start"}
                 >
                   <span
-                    className={cn("block max-w-40 truncate md:max-w-80", {
+                    className={cn("block", {
+                      // Cutting off a number would also cut off the line around the one that has the focus
+                      "max-w-40 truncate md:max-w-80": !numbers.includes(column),
                       "font-semibold text-primary": isSubtotal && row.level === 1,
                     })}
                   >

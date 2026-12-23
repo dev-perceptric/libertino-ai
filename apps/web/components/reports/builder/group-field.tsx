@@ -47,11 +47,12 @@ export function GroupField(props: Props) {
   const rows = groups.length > 0 ? groups : [NO_SPLIT];
 
   return (
-    <fieldset className="flex flex-col gap-2">
+    <fieldset className="flex min-w-0 flex-col gap-2">
       <legend className="mb-1.5 text-body-sm-medium text-primary">{t("reports.settings.split")}</legend>
       {rows.map((group, index) => (
         <div key={group || "none"} className="flex items-center gap-1">
-          <div className="min-w-0 flex-1">
+          {/* On its own a select is never narrower than the whole panel */}
+          <div className="min-w-0 flex-1 [&_button]:min-w-0">
             <SelectField
               // A split that's taken elsewhere leaves the list
               key={left.join()}
