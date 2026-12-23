@@ -60,6 +60,11 @@ type Props = {
   onClosed?: () => void;
   /** Ask before closing, because answers would be lost. */
   hasChanges: boolean;
+  /**
+   * Shown in place of the questions while the answers are being worked on, for jobs that take a while. `onSubmit`
+   * then resolves once the job ends. People can close the wizard meanwhile without being asked.
+   */
+  wait?: ReactNode;
   /** The last screen, once everything is done. */
   done: { title: string; description?: ReactNode; primaryAction: TWizardAction; secondaryAction?: TWizardAction };
 };
@@ -98,7 +103,7 @@ function DoneMark() {
 function WizardContent(
   props: Omit<Props, "isOpen" | "onClose" | "onClosed"> & { isDone: boolean; onDone: () => void; onLeave: () => void }
 ) {
-  const { title, steps, submitLabel, onSubmit, done, isDone, onDone, onLeave } = props;
+  const { title, steps, submitLabel, onSubmit, wait, done, isDone, onDone, onLeave } = props;
   // refs
   const stepRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -119,6 +124,7 @@ function WizardContent(
   const error = (hasSubmitError ? submitError.message : undefined) ?? (isChecked ? step.validate?.() : undefined);
   const progress = isDone ? 100 : Math.round((index / steps.length) * 100);
   const isBlocked = isLeaving || isSubmitting || Boolean(step.isBusy);
+  const isWaiting = Boolean(wait) && !isDone;
 
   const moveTo = (target: number) => {
     clearTimeout(timerRef.current);
@@ -190,7 +196,7 @@ function WizardContent(
 
   useEffect(() => {
     focusStep(stepRef.current);
-  }, [index, isDone]);
+  }, [index, isDone, isWaiting]);
 
   const handleKeyDown = (e: KeyboardEvent) => {
     if (e.key !== "Enter" || !(e.metaKey || e.ctrlKey) || isDone) return;
@@ -217,6 +223,8 @@ function WizardContent(
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={progress}
+        // The job shows how far it is by itself
+        aria-hidden={isWaiting || undefined}
         className="h-1 shrink-0 bg-layer-3"
       >
         <div
@@ -260,6 +268,16 @@ function WizardContent(
               {done.secondaryAction && (
                 <Button variant="secondary" size="lg" stretch="auto" {...done.secondaryAction} />
               )}
+            </div>
+          </div>
+        ) : isWaiting ? (
+          <div
+            key="wait"
+            ref={stepRef}
+            className="m-auto w-full max-w-[34rem] transition-opacity duration-300 motion-reduce:transition-none starting:opacity-0"
+          >
+            <div data-wizard-focus="" tabIndex={-1} className="outline-none">
+              {wait}
             </div>
           </div>
         ) : (
@@ -333,7 +351,7 @@ function WizardContent(
           </form>
         )}
       </div>
-      {!isDone && (
+      {!isDone && !isWaiting && (
         <footer className="flex shrink-0 items-center justify-end gap-3 px-4 py-3 sm:px-6">
           <span className="text-caption-md-regular text-tertiary tabular-nums">
             {t("wizard.step", { current: index + 1, total: steps.length })}
@@ -384,7 +402,7 @@ export function Wizard(props: Props) {
   const { t } = useTranslation();
 
   const handleLeave = () => {
-    if (contentProps.hasChanges && !isDone) setIsAskingToLeave(true);
+    if (contentProps.hasChanges && !isDone && !contentProps.wait) setIsAskingToLeave(true);
     else onClose();
   };
 

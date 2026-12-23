@@ -298,7 +298,7 @@ def _link_client(build):
     # Someone can have removed the client since the job was started
     company = ClientCompany.objects.filter(pk=build.job["client_id"]).first()
     if company is None:
-        raise TemplateError("The client you picked isn't there anymore. Pick another one.")
+        raise TemplateError("The client you picked isn't there anymore. Pick another one.", field="client_id")
     ClientCompanyProject.objects.create(company=company, project=build.project)
     if company.request_project_id is None:
         company.request_project = build.project

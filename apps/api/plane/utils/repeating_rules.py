@@ -180,6 +180,17 @@ def rules_data(rules):
     return [_rule_data(rule, last.get(rule.id)) for rule in rules]
 
 
+def made_from(rules, issue_id):
+    """The repeating work item this one is a copy of. None if it's no copy, or if the original is gone."""
+    row = (
+        RepeatedWorkItem.objects.filter(rule__in=rules, issue_id=issue_id, rule__issue__deleted_at__isnull=True)
+        .select_related("rule__issue")
+        .first()
+    )
+    issue = row and row.rule.issue
+    return {"id": str(issue.id), "name": issue.name, "sequence_id": issue.sequence_id} if issue else None
+
+
 def _rule_data(rule, last):
     state = _state(rule)
     issue = None if state == "stopped" else rule.issue

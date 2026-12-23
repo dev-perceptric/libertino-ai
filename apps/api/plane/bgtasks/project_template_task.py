@@ -51,7 +51,7 @@ def build_project_task(workspace_id, user_id, job_id):
     except JobStopped:
         logger.warning("The build of project %s was called off", job_id)
     except TemplateError as error:
-        job.fail(str(error))
+        job.fail(str(error), error.payload.get("field"))
     except Exception as error:
         log_exception(error)
         job.fail(BROKEN)

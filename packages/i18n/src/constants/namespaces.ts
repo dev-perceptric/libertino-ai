@@ -37,6 +37,8 @@ export const NAMESPACES = [
   "workflow",
   "workspace",
   "workspace-settings",
+  "project-templates",
+  "repeating-work",
 ] as const;
 
 export type TNamespace = (typeof NAMESPACES)[number];

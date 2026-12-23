@@ -497,6 +497,17 @@ class TestEndpoints:
         assert admin.get(url, {"work_item": str(other_ws.issue.id)}).data["total"] == 0
         assert admin.get(url, {"work_item": "x"}).status_code == 400
 
+    def test_a_copy_knows_its_original(self, admin, url, rule, riverside, run, other_ws):
+        run(2027, 1, 4, 9)
+        (copy,) = copies(rule)
+        homepage = riverside.homepage
+        original = {"id": str(homepage.id), "name": "Homepage", "sequence_id": homepage.sequence_id}
+        assert admin.get(url, {"work_item": str(copy.id)}).data == {"results": [], "total": 0, "made_from": original}
+        for issue in (homepage, riverside.launch, other_ws.issue):
+            assert admin.get(url, {"work_item": str(issue.id)}).data["made_from"] is None
+        homepage.delete()
+        assert admin.get(url, {"work_item": str(copy.id)}).data["made_from"] is None
+
     def test_adding(self, add, ws, riverside):
         with mock.patch("plane.utils.repeating_rules.record_activity") as record:
             response = add(unit="week", every=2, weekdays=[3, 0, 3], copies=["text"], due_after=2, waits_for_last=True)
