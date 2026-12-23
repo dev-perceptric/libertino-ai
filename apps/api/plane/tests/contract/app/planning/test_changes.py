@@ -281,3 +281,10 @@ class TestCopyWeek:
         book(ana)
         leave(ws, ana)
         assert self.copy(admin, user_id=str(ana.id)).data == {"error": "Pick someone from your team."}
+
+
+def test_forty_bookings_ask_little(admin, ana, marco, book, django_assert_max_num_queries):
+    """Saving a booking takes four: the row, and its line in the history with a savepoint around it."""
+    rows = [book(user) for user in (ana, marco) for _ in range(20)]
+    with django_assert_max_num_queries(4 * 40 + 35):
+        assert change(admin, "move", *rows, days=7).status_code == 200
