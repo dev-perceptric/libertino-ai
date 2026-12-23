@@ -40,6 +40,7 @@ from plane.db.models import (
 from plane.utils.activity import record_activity
 from plane.utils.budget import budget_sums, entry_worths, live_time, usual_price
 from plane.utils.budget_history import budget_facts, record_budget
+from plane.utils.budget_limits import budget_changed, room_to_place
 from plane.utils.budget_lines import in_a_month
 from plane.utils.budget_periods import (
     arrange_periods,
@@ -173,6 +174,7 @@ class BudgetSaver:
         record_budget(budget, before, actor=self.user)
         if self.repricing:
             self.repricing.record(actor=self.user)
+        budget_changed(budget.id)
 
     @staticmethod
     def set_kind(budget, data):
@@ -476,5 +478,11 @@ class BudgetUnplacedEndpoint(BudgetTimeBaseView):
             if budget.kind == BudgetKind.RETAINER:
                 # A line that was added in July has no June
                 entries = entries.filter(in_a_month(line, OuterRef("date"), with_closed=self.money.is_admin))
-            TimeEntry.objects.filter(id__in=list(entries.values_list("id", flat=True))).update(service=line)
+            entries = list(entries.values_list("id", "date", "minutes", "billable_minutes"))
+            TimeEntry.objects.filter(id__in=[entry_id for entry_id, *_ in entries]).update(service=line)
+            line.budget = budget
+            if refusal := room_to_place(line, [counts for _, *counts in entries]):
+                # Undoes it too
+                refuse(refusal, field="entry_ids")
+            budget_changed(budget.id)
         return self.detail(budget_id)

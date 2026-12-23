@@ -37,6 +37,7 @@ from plane.db.models import (
 )
 from plane.utils.automations.parts.time import time_logged
 from plane.utils.budget import budget_sums, entry_worths
+from plane.utils.budget_limits import budget_changed, check_room
 from plane.utils.budget_lines import LinePicker, takes
 from plane.utils.budget_periods import at_the_start, open_for, period_name, retainer_periods
 from plane.utils.client_portal import person_name
@@ -68,6 +69,9 @@ class EntrySerializer(serializers.Serializer):
     billable_minutes = serializers.IntegerField(min_value=0, max_value=MAX_MINUTES, required=False)
     # The line of a budget. Left out: the app picks one. Empty: no line
     service_id = serializers.UUIDField(required=False, allow_null=True)
+    # When it goes past the hours of a line: save it anyway, or put what doesn't fit on no line
+    is_confirmed = serializers.BooleanField(required=False)
+    split = serializers.BooleanField(required=False)
 
     def validate_date(self, value):
         if value > latest_date():
@@ -146,7 +150,10 @@ class EntrySaver:
         return self.money.sees_some or project_id in self.admin_of
 
     def save(self, entry, data):
-        """Save new or changed time. It takes turns with others in the order budget, line, entry."""
+        """Save new or changed time. It takes turns with others in the order budget, line, entry.
+
+        Answers the minutes that ended up without a line because their line was full.
+        """
         with transaction.atomic():
             is_new = entry._state.adding
             before, old_line, old_date = self.what_counts(entry), entry.service, entry.date
@@ -164,9 +171,18 @@ class EntrySaver:
                     entry.service = self.picker.pick(entry.issue, entry.user, entry.date) if entry.issue else None
             if not is_new and self.what_counts(entry) != before:
                 check_can_change(old_line, old_date, self.money.user)
+            line = entry.service
+            rest = check_room(entry, before, data) if self.has_lines else None
             entry.save()
-            if is_new:
-                time_logged(entry, self.money.user)
+            if rest:
+                rest.save()
+            for new in [*([entry] if is_new else []), *([rest] if rest else [])]:
+                time_logged(new, self.money.user)
+            if self.has_lines:
+                budget_changed(*(one.budget_id for one in (old_line, line) if one))
+        if rest:
+            return rest.minutes
+        return entry.minutes if line and entry.service is None else 0
 
     @staticmethod
     def what_counts(entry):
@@ -328,8 +344,9 @@ class WorkItemTimeEndpoint(NeedsModule, BaseAPIView):
 
 
 def add_time(issue, user, slug, data):
+    """Answers the minutes that ended up without a line because it was full."""
     entry = TimeEntry(issue=issue, project=issue.project, work_item=work_item_label(issue), user=user)
-    EntrySaver(user, slug).save(entry, data)
+    return EntrySaver(user, slug).save(entry, data)
 
 
 class WorkItemLineEndpoint(NeedsModule, BaseAPIView):
@@ -441,7 +458,9 @@ class TimeEntryEndpoint(NeedsModule, BaseAPIView):
     def delete(self, request, slug, entry_id):
         entry = editable_entries(request.user, slug).select_related("service__budget").get(pk=entry_id)
         check_can_change(entry.service, entry.date, request.user)
-        entry.delete()
+        with transaction.atomic():
+            entry.delete()
+            budget_changed(entry.service and entry.service.budget_id)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -563,8 +582,9 @@ def timer_data(timer):
 
 
 def save_timer(timer, slug, **data):
-    add_time(timer.issue, timer.user, slug, data)
+    without_line = add_time(timer.issue, timer.user, slug, data)
     timer.delete()
+    return without_line
 
 
 class TimerEndpoint(NeedsModule, BaseAPIView):
@@ -595,6 +615,7 @@ class TimerEndpoint(NeedsModule, BaseAPIView):
             project_id__in=team_project_ids(request.user, slug) & {data["project_id"]},
             workspace__slug=slug,
         )
+        without_line = 0
         try:
             with transaction.atomic():
                 current = self.timers(slug).select_for_update(of=("self",)).first()
@@ -612,7 +633,9 @@ class TimerEndpoint(NeedsModule, BaseAPIView):
                             {"error": "Your timer ran for more than a day. Stop it first, so you can fix the hours."},
                             status=status.HTTP_400_BAD_REQUEST,
                         )
-                    save_timer(current, slug, minutes=minutes, date=data.get("date") or timezone.now().date())
+                    day = data.get("date") or timezone.now().date()
+                    # Someone who starts the next timer isn't asked about the last one. What doesn't fit has no line
+                    without_line = save_timer(current, slug, minutes=minutes, date=day, split=True)
                 # A timer can be left behind by a deleted work item
                 Timer.objects.filter(workspace__slug=slug, user=request.user).delete()
                 timer = Timer.objects.create(
@@ -621,7 +644,8 @@ class TimerEndpoint(NeedsModule, BaseAPIView):
         except IntegrityError:
             # Started twice at the same moment
             timer = self.timers(slug).get()
-        return Response({"timer": timer_data(timer)}, status=status.HTTP_201_CREATED)
+        answer = {"timer": timer_data(timer), "saved_without_line_minutes": without_line}
+        return Response(answer, status=status.HTTP_201_CREATED)
 
     @allow_permission(TEAM, level="WORKSPACE")
     def patch(self, request, slug):

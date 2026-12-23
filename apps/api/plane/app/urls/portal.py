@@ -4,6 +4,11 @@
 
 from django.urls import path
 
+from plane.app.views.portal.budget import (
+    PortalBudgetEndpoint,
+    PortalBudgetsEndpoint,
+    PortalBudgetTimeEndpoint,
+)
 from plane.app.views.portal.client import (
     PortalCommentEndpoint,
     PortalEndpoint,
@@ -51,6 +56,13 @@ urlpatterns = [
     path("portal/<str:slug>/updates/", PortalUpdatesEndpoint.as_view(), name="portal-updates"),
     path("portal/<str:slug>/files/", PortalFilesEndpoint.as_view(), name="portal-files"),
     path("portal/<str:slug>/files/<uuid:asset_id>/", PortalFileEndpoint.as_view(), name="portal-file"),
+    path("portal/<str:slug>/budgets/", PortalBudgetsEndpoint.as_view(), name="portal-budgets"),
+    path("portal/<str:slug>/budgets/<uuid:budget_id>/", PortalBudgetEndpoint.as_view(), name="portal-budget"),
+    path(
+        "portal/<str:slug>/budgets/<uuid:budget_id>/time/",
+        PortalBudgetTimeEndpoint.as_view(),
+        name="portal-budget-time",
+    ),
     # For the team
     path("workspaces/<str:slug>/clients/", ClientsEndpoint.as_view(), name="clients"),
     path("workspaces/<str:slug>/clients/<uuid:company_id>/", ClientEndpoint.as_view(), name="client"),
