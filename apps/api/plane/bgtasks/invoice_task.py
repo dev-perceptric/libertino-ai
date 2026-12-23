@@ -169,16 +169,18 @@ def link_path(invoice) -> str:
 def _tell(invoice, addresses):
     if not addresses:
         return
+    from plane.utils.billing import who_answers_for
+
     others = f" and {len(addresses) - 1} more" if len(addresses) > 1 else ""
     text = f"{invoice.number} didn't reach {addresses[0]}{others}"
     notify(
-        [invoice.owner, invoice.sent_by],
+        [*who_answers_for(invoice), invoice.sent_by],
         workspace=invoice.workspace,
         module="billing",
         record=invoice,
-        text_key="billing.notify.not_delivered",
+        text_key="invoices.notify.not_delivered",
         params={"number": invoice.number, "email": addresses[0], "more": len(addresses) - 1},
-        url=f"/{invoice.workspace.slug}/billing/{invoice.id}/",
+        url=f"/{invoice.workspace.slug}/invoices/{invoice.id}/",
         email={
             "subject": text,
             "heading": text,
@@ -213,15 +215,17 @@ def send_scheduled_invoices():
 
 
 def _tell_it_stayed(draft, reason):
+    from plane.utils.billing import who_answers_for
+
     client = draft.client.name
     notify(
-        [draft.owner],
+        who_answers_for(draft),
         workspace=draft.workspace,
         module="billing",
         record=draft,
-        text_key="billing.notify.not_sent",
+        text_key="invoices.notify.not_sent",
         params={"client": client},
-        url=f"/{draft.workspace.slug}/billing/{draft.id}/",
+        url=f"/{draft.workspace.slug}/invoices/{draft.id}/",
         email={
             "subject": f"The invoice for {client} didn't go out",
             "heading": f"The invoice for {client} didn't go out",

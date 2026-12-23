@@ -10,12 +10,13 @@ from zoneinfo import ZoneInfo
 
 # Django imports
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 # Module imports
 from plane.app.permissions import ROLE
 from plane.bgtasks.notify_task import send_record_emails
-from plane.db.models import BillingSettings, ClientContact, WorkspaceMember
+from plane.db.models import BillingSettings, ClientContact, MoneyAccess, WorkspaceMember
 from plane.utils.budget_periods import day_name
 from plane.utils.client_portal import person_name
 
@@ -113,6 +114,17 @@ def invoice_contacts(client):
 def contact_ref(contact) -> dict:
     name = person_name(contact.user) if contact.user else contact.name
     return {"contact_id": str(contact.id), "name": name, "email": contact.email}
+
+
+def who_answers_for(invoice) -> list:
+    """Who hears about an invoice: its owner, or everyone who sees all money once the owner is gone."""
+    team = WorkspaceMember.objects.filter(
+        workspace=invoice.workspace_id, is_active=True, role__gte=ROLE.MEMBER.value, member__is_active=True
+    )
+    if invoice.owner_id and team.filter(member=invoice.owner_id).exists():
+        return [invoice.owner_id]
+    sees_all = Q(role=ROLE.ADMIN.value) | Q(money_access=MoneyAccess.ALL)
+    return list(team.filter(sees_all).values_list("member_id", flat=True))
 
 
 def settings_url(workspace) -> str:
