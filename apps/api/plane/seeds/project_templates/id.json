@@ -1,0 +1,78 @@
+{
+  "roles": {
+    "lead": "Pemimpin proyek",
+    "designer": "Desainer",
+    "developer": "Pengembang",
+    "copywriter": "Copywriter",
+    "writer": "Penulis",
+    "strategist": "Ahli strategi"
+  },
+  "website": {
+    "name": "Situs web",
+    "description": "Dari panggilan pertama hingga tayang",
+    "modules": {
+      "discovery": "Penggalian",
+      "design": "Desain",
+      "build": "Pembuatan",
+      "launch": "Peluncuran"
+    },
+    "work_items": {
+      "kickoff": "Panggilan awal",
+      "sitemap": "Peta situs",
+      "texts": "Teks untuk setiap halaman",
+      "first_design": "Desain pertama",
+      "homepage": "Beranda",
+      "other_pages": "Halaman lainnya",
+      "phone": "Versi ponsel",
+      "changes": "Perubahan desain",
+      "build": "Buat halaman",
+      "test": "Uji di ponsel dan browser",
+      "checklist": "Daftar periksa peluncuran",
+      "live": "Tayangkan situs"
+    },
+    "checklist": [
+      "Setiap tautan berfungsi",
+      "Setiap formulir mengirim pesannya",
+      "Setiap halaman memiliki judul dan deskripsi",
+      "Alamat lama mengarah ke halaman baru",
+      "Klien menyetujui setiap halaman"
+    ]
+  },
+  "monthly_content": {
+    "name": "Konten bulanan",
+    "description": "Postingan selama sebulan, dari rencana hingga laporan",
+    "modules": {
+      "plan": "Perencanaan",
+      "produce": "Produksi",
+      "publish": "Publikasi"
+    },
+    "work_items": {
+      "plan": "Rencana konten",
+      "posts": "Tulis postingan",
+      "visuals": "Desain visual",
+      "review": "Kirim untuk ditinjau",
+      "schedule": "Jadwalkan postingan",
+      "report": "Laporan bulanan"
+    }
+  },
+  "brand_identity": {
+    "name": "Identitas merek",
+    "description": "Dari lokakarya pertama hingga panduan merek yang selesai",
+    "modules": {
+      "research": "Riset",
+      "concept": "Konsep",
+      "delivery": "Penyerahan"
+    },
+    "work_items": {
+      "workshop": "Lokakarya merek",
+      "competitors": "Ikhtisar pesaing",
+      "moodboards": "Papan inspirasi",
+      "concepts": "Konsep logo",
+      "direction": "Pilih arah",
+      "logo": "Kembangkan logo",
+      "colors": "Warna dan tipografi",
+      "guide": "Panduan merek",
+      "handover": "Serahkan file"
+    }
+  }
+}

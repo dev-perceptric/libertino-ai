@@ -1,0 +1,78 @@
+{
+  "roles": {
+    "lead": "项目负责人",
+    "designer": "设计师",
+    "developer": "开发人员",
+    "copywriter": "文案",
+    "writer": "撰稿人",
+    "strategist": "策略师"
+  },
+  "website": {
+    "name": "网站",
+    "description": "从首次沟通到正式上线",
+    "modules": {
+      "discovery": "前期调研",
+      "design": "设计",
+      "build": "开发",
+      "launch": "上线"
+    },
+    "work_items": {
+      "kickoff": "启动会议",
+      "sitemap": "网站地图",
+      "texts": "所有页面的文案",
+      "first_design": "初版设计",
+      "homepage": "首页",
+      "other_pages": "其他页面",
+      "phone": "手机版",
+      "changes": "设计修改",
+      "build": "开发页面",
+      "test": "在手机和浏览器上测试",
+      "checklist": "上线检查清单",
+      "live": "网站上线"
+    },
+    "checklist": [
+      "所有链接都能打开",
+      "所有表单都能发送消息",
+      "每个页面都有标题和说明",
+      "旧地址会跳转到新页面",
+      "客户已批准所有页面"
+    ]
+  },
+  "monthly_content": {
+    "name": "月度内容",
+    "description": "一个月的帖子，从计划到报告",
+    "modules": {
+      "plan": "计划",
+      "produce": "制作",
+      "publish": "发布"
+    },
+    "work_items": {
+      "plan": "内容计划",
+      "posts": "撰写帖子",
+      "visuals": "设计图片",
+      "review": "送交审核",
+      "schedule": "安排发布时间",
+      "report": "月度报告"
+    }
+  },
+  "brand_identity": {
+    "name": "品牌形象",
+    "description": "从首次研讨会到完整的品牌手册",
+    "modules": {
+      "research": "调研",
+      "concept": "概念",
+      "delivery": "交付"
+    },
+    "work_items": {
+      "workshop": "品牌研讨会",
+      "competitors": "竞争对手概览",
+      "moodboards": "情绪板",
+      "concepts": "标志概念",
+      "direction": "确定方向",
+      "logo": "完善标志",
+      "colors": "颜色和字体",
+      "guide": "品牌手册",
+      "handover": "交付文件"
+    }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "roles": {
+    "lead": "Kierownik projektu",
+    "designer": "Projektant",
+    "developer": "Programista",
+    "copywriter": "Copywriter",
+    "writer": "Autor tekstów",
+    "strategist": "Strateg"
+  },
+  "website": {
+    "name": "Strona internetowa",
+    "description": "Od pierwszej rozmowy do uruchomienia strony",
+    "modules": {
+      "discovery": "Rozpoznanie",
+      "design": "Projekt graficzny",
+      "build": "Budowa",
+      "launch": "Uruchomienie"
+    },
+    "work_items": {
+      "kickoff": "Rozmowa na start",
+      "sitemap": "Mapa strony",
+      "texts": "Teksty na wszystkie strony",
+      "first_design": "Pierwszy projekt",
+      "homepage": "Strona główna",
+      "other_pages": "Pozostałe strony",
+      "phone": "Wersja na telefon",
+      "changes": "Poprawki w projekcie",
+      "build": "Budowa stron",
+      "test": "Testy na telefonach i w przeglądarkach",
+      "checklist": "Lista kontrolna przed startem",
+      "live": "Uruchomienie strony"
+    },
+    "checklist": [
+      "Wszystkie linki działają",
+      "Wszystkie formularze wysyłają wiadomości",
+      "Każda strona ma tytuł i opis",
+      "Stare adresy prowadzą do nowych stron",
+      "Klient zatwierdził wszystkie strony"
+    ]
+  },
+  "monthly_content": {
+    "name": "Treści na miesiąc",
+    "description": "Miesiąc postów, od planu do raportu",
+    "modules": {
+      "plan": "Planowanie",
+      "produce": "Tworzenie",
+      "publish": "Publikacja"
+    },
+    "work_items": {
+      "plan": "Plan treści",
+      "posts": "Pisanie postów",
+      "visuals": "Przygotowanie grafik",
+      "review": "Wysłanie do sprawdzenia",
+      "schedule": "Zaplanowanie postów",
+      "report": "Raport miesięczny"
+    }
+  },
+  "brand_identity": {
+    "name": "Identyfikacja marki",
+    "description": "Od pierwszych warsztatów do gotowej księgi marki",
+    "modules": {
+      "research": "Badania",
+      "concept": "Koncepcja",
+      "delivery": "Przekazanie"
+    },
+    "work_items": {
+      "workshop": "Warsztaty o marce",
+      "competitors": "Przegląd konkurencji",
+      "moodboards": "Moodboardy",
+      "concepts": "Koncepcje logo",
+      "direction": "Wybór kierunku",
+      "logo": "Dopracowanie logo",
+      "colors": "Kolory i typografia",
+      "guide": "Księga marki",
+      "handover": "Przekazanie plików"
+    }
+  }
+}

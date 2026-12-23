@@ -1,0 +1,78 @@
+{
+  "roles": {
+    "lead": "Vedúci projektu",
+    "designer": "Dizajnér",
+    "developer": "Vývojár",
+    "copywriter": "Copywriter",
+    "writer": "Autor textov",
+    "strategist": "Stratég"
+  },
+  "website": {
+    "name": "Web",
+    "description": "Od prvého hovoru po spustenie",
+    "modules": {
+      "discovery": "Prieskum",
+      "design": "Dizajn",
+      "build": "Vývoj",
+      "launch": "Spustenie"
+    },
+    "work_items": {
+      "kickoff": "Úvodný hovor",
+      "sitemap": "Mapa webu",
+      "texts": "Texty pre všetky stránky",
+      "first_design": "Prvý návrh",
+      "homepage": "Domovská stránka",
+      "other_pages": "Ostatné stránky",
+      "phone": "Verzia pre telefón",
+      "changes": "Úpravy návrhu",
+      "build": "Tvorba stránok",
+      "test": "Testovanie na telefónoch a v prehliadačoch",
+      "checklist": "Kontrolný zoznam pred spustením",
+      "live": "Spustenie webu"
+    },
+    "checklist": [
+      "Všetky odkazy fungujú",
+      "Všetky formuláre odosielajú správy",
+      "Každá stránka má názov a popis",
+      "Staré adresy vedú na nové stránky",
+      "Klient schválil všetky stránky"
+    ]
+  },
+  "monthly_content": {
+    "name": "Mesačný obsah",
+    "description": "Mesiac príspevkov, od plánu po report",
+    "modules": {
+      "plan": "Plánovanie",
+      "produce": "Tvorba",
+      "publish": "Publikovanie"
+    },
+    "work_items": {
+      "plan": "Plán obsahu",
+      "posts": "Písanie príspevkov",
+      "visuals": "Návrh vizuálov",
+      "review": "Odoslanie na kontrolu",
+      "schedule": "Naplánovanie príspevkov",
+      "report": "Mesačný report"
+    }
+  },
+  "brand_identity": {
+    "name": "Identita značky",
+    "description": "Od prvého workshopu po hotový manuál značky",
+    "modules": {
+      "research": "Prieskum",
+      "concept": "Koncept",
+      "delivery": "Odovzdanie"
+    },
+    "work_items": {
+      "workshop": "Workshop k značke",
+      "competitors": "Prehľad konkurencie",
+      "moodboards": "Moodboardy",
+      "concepts": "Návrhy loga",
+      "direction": "Výber smeru",
+      "logo": "Dopracovanie loga",
+      "colors": "Farby a písma",
+      "guide": "Manuál značky",
+      "handover": "Odovzdanie súborov"
+    }
+  }
+}
