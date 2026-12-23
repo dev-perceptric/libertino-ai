@@ -140,17 +140,14 @@ const CorrectForm = observer(function CorrectForm(props: Props & { row: TTimeOff
     setErrors(found);
     if (!changes || found.note) return;
     setIsSaving(true);
-    // Enter, or a quick click on Save, comes before the new share is there
-    refreshShare();
-    if (nextShare.current) {
-      const share = await nextShare.current;
-      changes = share === undefined ? undefined : getChanges(share);
-    }
-    if (!changes) {
-      setIsSaving(false);
-      return;
-    }
     try {
+      // Enter, or a quick click on Save, comes before the new share is there
+      refreshShare();
+      if (nextShare.current) {
+        const share = await nextShare.current;
+        changes = share === undefined ? undefined : getChanges(share);
+      }
+      if (!changes) return;
       await timeOffService.correct(workspaceSlug, {
         ...changes,
         person_id: person.id,
