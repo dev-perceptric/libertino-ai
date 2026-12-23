@@ -16,7 +16,7 @@ from uuid import UUID
 
 # Third party imports
 import nh3
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, SoupStrainer
 
 # Django imports
 from django.conf import settings
@@ -44,9 +44,10 @@ def _clean(html, tags):
     )
 
 
-def _text_of(page):
+def _text_of(page, only=None):
     # Cleaned first: that ends comments and broken tags where a browser would
-    return BeautifulSoup(_clean(page.description_html or "", ALLOWED_TAGS), "html.parser")
+    html = _clean(page.description_html or "", ALLOWED_TAGS)
+    return BeautifulSoup(html, "html.parser", parse_only=only and SoupStrainer(only))
 
 
 def _own_pictures(page, soup):
@@ -61,7 +62,8 @@ def _own_pictures(page, soup):
 
 
 def page_file_ids(page):
-    return _own_pictures(page, _text_of(page))
+    # Asked for each picture in a page, so the rest of a long text is skipped
+    return _own_pictures(page, _text_of(page, only="image-component"))
 
 
 def client_page_html(page, *, company_ids, slug):
