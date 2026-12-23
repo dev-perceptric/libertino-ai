@@ -212,7 +212,9 @@ class TestTheMoneyOfAMonth:
     def test_a_cost_line_over_its_plan_needs_a_look(self):
         budget, today = _budget(), date(2026, 6, 20)
         (photos,) = _months([0], today, budget=budget, billing="cost", unit="piece", quantity=1, price=500)
-        over = PeriodSums(photos.line, today=today, period=photos.period, row=photos.row, expenses=ExpenseSums(600, 500))
+        over = PeriodSums(
+            photos.line, today=today, period=photos.period, row=photos.row, expenses=ExpenseSums(600, 500)
+        )
         month = MonthSums(budget, [over], today, period=photos.period)
         assert (month.attention(with_money=True), month.attention(with_money=False)) == ("over", "")
         assert over.share_out([60, 60]) == [0, 0]

@@ -135,6 +135,9 @@ def client_line_data(line, with_money) -> dict:
         if is_hours and not line.budget.every:
             left = None if line.total is None else max(ZERO, line.total - line.earned)
             data["money"] |= {"used": _amount(line.earned, line.currency), "left": _amount(left, line.currency)}
+        elif line.is_cost:
+            # What they pay for it, with the markup in it. What it cost us stays with the team
+            data["money"]["used"] = _amount(line.earned, line.currency)
     return data
 
 
@@ -145,6 +148,8 @@ def agreed_of(line):
 
 def extra_of(line):
     """What a client pays on top of what was agreed."""
+    if line.is_cost:
+        return ZERO if agreed_of(line) is None else max(ZERO, line.earned - agreed_of(line))
     if line.budget.every:
         return line.extra
     if line.line.billing != Billing.HOURS or line.total is None:
@@ -156,7 +161,7 @@ def total_of(line):
     """What a client pays for it. Without a number of hours that's what it came to so far."""
     agreed = agreed_of(line)
     if agreed is None:
-        return line.earned if line.line.billing == Billing.HOURS else None
+        return line.earned if line.line.billing in (Billing.HOURS, Billing.COST) else None
     return agreed + extra_of(line)
 
 
@@ -197,8 +202,11 @@ def client_budget_data(budget, sums, with_money, months=(), updated_at=None) -> 
                 "currency": budget.currency,
                 "money": {
                     "agreed": _amount(add_up(agreed_of(line) for line in lines), budget.currency),
-                    "extra": _amount(sum((extra_of(line) for line in lines), ZERO), budget.currency),
-                    "total": _amount(add_up(total_of(line) for line in lines), budget.currency),
+                    # Something that was bought and is on none of the lines comes on top too
+                    "extra": _amount(sum((extra_of(line) for line in lines), sums.off_lines.billed), budget.currency),
+                    "total": _amount(
+                        add_up([*(total_of(line) for line in lines), sums.off_lines.billed or None]), budget.currency
+                    ),
                 },
             }
             if with_money

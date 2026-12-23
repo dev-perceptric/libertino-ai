@@ -47,7 +47,8 @@
       "time_off": "휴가",
       "report": "보고서",
       "automation": "자동화",
-      "budget": "예산"
+      "budget": "예산",
+      "expense": "비용"
     },
     "webhooks": {
       "title": "다른 기록",

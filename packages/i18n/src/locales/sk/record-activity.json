@@ -47,7 +47,8 @@
       "time_off": "Neprítomnosti",
       "report": "Reporty",
       "automation": "Automatizácie",
-      "budget": "Rozpočty"
+      "budget": "Rozpočty",
+      "expense": "Výdavky"
     },
     "webhooks": {
       "title": "Ďalšie záznamy",

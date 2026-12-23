@@ -47,7 +47,8 @@
       "time_off": "休暇",
       "report": "レポート",
       "automation": "自動化",
-      "budget": "予算"
+      "budget": "予算",
+      "expense": "経費"
     },
     "webhooks": {
       "title": "その他の記録",

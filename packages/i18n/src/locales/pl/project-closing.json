@@ -48,6 +48,10 @@
         "resolve": "Usuń z planu",
         "resolved": "{count, plural, one {# rezerwacja zniknie z planu.} few {# rezerwacje znikną z planu.} many {# rezerwacji zniknie z planu.} other {# rezerwacji zniknie z planu.}}",
         "left": "{count, plural, one {# rezerwacja zostanie w planie.} few {# rezerwacje zostaną w planie.} many {# rezerwacji zostanie w planie.} other {# rezerwacji zostanie w planie.}}"
+      },
+      "open_budgets": {
+        "title": "{count, plural, one {# otwarty budżet} few {# otwarte budżety} many {# otwartych budżetów} other {# otwartego budżetu}}",
+        "left": "{count, plural, one {# budżet zostanie otwarty.} few {# budżety zostaną otwarte.} many {# budżetów zostanie otwartych.} other {# budżetu zostanie otwarte.}}"
       }
     },
     "client": {
@@ -88,6 +92,8 @@
       "refused_hours_archived": "Ma zapisane godziny. Zostaje wśród Twoich zarchiwizowanych projektów.",
       "refused_timers": "Ktoś ma tu jeszcze stoper. Poproś tę osobę, żeby najpierw go zapisała lub odrzuciła, albo zamknij projekt.",
       "refused_timers_archived": "Ktoś ma tu jeszcze stoper. Poproś tę osobę, żeby najpierw go zapisała lub odrzuciła.",
+      "refused_budgets": "Ma budżety. Zamiast tego zamknij go: budżety zostaną, a projekt zniknie z Twojej listy.",
+      "refused_budgets_archived": "Ma budżety. Zostaje wśród Twoich zarchiwizowanych projektów.",
       "failed": "Projekt nie został usunięty"
     },
     "archive_client": {

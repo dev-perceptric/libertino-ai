@@ -47,7 +47,8 @@
       "time_off": "Отсутствия",
       "report": "Отчёты",
       "automation": "Автоматизации",
-      "budget": "Бюджеты"
+      "budget": "Бюджеты",
+      "expense": "Расходы"
     },
     "webhooks": {
       "title": "Другие записи",

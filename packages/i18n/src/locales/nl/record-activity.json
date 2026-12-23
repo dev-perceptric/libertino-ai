@@ -47,7 +47,8 @@
       "time_off": "Verlof",
       "report": "Rapporten",
       "automation": "Automatiseringen",
-      "budget": "Budgetten"
+      "budget": "Budgetten",
+      "expense": "Uitgaven"
     },
     "webhooks": {
       "title": "Meer onderdelen",

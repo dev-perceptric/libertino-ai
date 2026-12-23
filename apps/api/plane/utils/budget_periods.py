@@ -42,10 +42,12 @@ from plane.utils.budget import (
     approved_time,
     client_price_of,
     live_time,
+    people_by_line,
     planned_minutes_of,
     share_out,
     unit_minutes,
 )
+from plane.utils.expense_sums import ExpenseSums, expense_rows, expense_sums
 from plane.utils.registry import PERIOD_CLOSE_CHECKS, load
 from plane.utils.rollover import Hours, Terms, carry_on
 from plane.utils.time_tracking import latest_date
@@ -65,14 +67,27 @@ class PeriodSums(LineSums):
     Without a ``period`` the line isn't in the one that's shown, and it comes to nothing.
     """
 
-    def __init__(self, line, worked=0, billed=0, today=None, *, period=None, hours=NO_HOURS, approved=None, row=None):
+    def __init__(
+        self,
+        line,
+        worked=0,
+        billed=0,
+        today=None,
+        *,
+        period=None,
+        hours=NO_HOURS,
+        approved=None,
+        row=None,
+        expenses=ExpenseSums(),
+        people=None,
+    ):
         self.period = period
         self.hours = hours
         # The stored ServicePeriod, and the first day of each period the carried hours come from
         self.row = row
         self.sources = ()
         self.approved = billed if approved is None else approved
-        super().__init__(line, worked, billed, today)
+        super().__init__(line, worked, billed, today, expenses=expenses, people=people)
         self.planned_minutes = self._available()
 
     @property
@@ -122,7 +137,9 @@ class PeriodSums(LineSums):
         return self._round(minutes * self.price / unit_minutes(self.line.unit, self.budget))
 
     def _earned(self):
-        if self.line.billing in (Billing.COST, Billing.NOT_BILLED):
+        if self.is_cost:
+            return self.expenses.billed
+        if self.line.billing == Billing.NOT_BILLED:
             return ZERO
         return self._earned_by_the_day() + self.extra
 
@@ -139,6 +156,8 @@ class PeriodSums(LineSums):
 
     def share_out(self, minutes):
         """The hours that were available share the fee, and the ones past them share what's billed for them."""
+        if self.is_cost:
+            return [ZERO] * len(minutes)
         everything = sum(minutes)
         fee = self.earned - self.extra
         inside = min(everything, self.hours.available) if self.rolls_over else everything
@@ -156,13 +175,14 @@ class PeriodSums(LineSums):
 class MonthSums(BudgetSums):
     """A retainer in one period. ``absent`` are the lines of the budget that aren't in it."""
 
-    def __init__(self, budget, lines, today, period=None):
-        super().__init__(budget, lines, today)
+    def __init__(self, budget, lines, today, period=None, *, off_lines=ExpenseSums()):
+        super().__init__(budget, lines, today, off_lines=off_lines)
         self.period = period
         # The periods right before and after it
         self.previous = self.next = None
         self.absent = []
-        self.fee = sum((line.fee for line in lines), ZERO)
+        # Without what was planned to be bought: the client pays for that once it is
+        self.fee = sum((line.fee for line in lines if not line.is_cost), ZERO)
         self.extra = sum((line.extra for line in lines), ZERO)
         hours = [line for line in lines if line.rolls_over]
         self.own_minutes = sum(line.own_minutes for line in hours)
@@ -182,10 +202,11 @@ def with_terms(line, terms):
     return line
 
 
-def line_months(rows, minutes, today) -> list[PeriodSums]:
+def line_months(rows, minutes, today, extras=None) -> list[PeriodSums]:
     """One line in each period that ran, the oldest first.
 
     ``rows`` are its ``ServicePeriod``s, and ``minutes`` has what was worked, billed and approved by period id.
+    ``extras`` answers the expenses and the cost of a row, as ``PeriodSums`` takes them.
     """
     lines = [with_terms(row.service, row) for row in rows]
     used = [minutes.get(row.period_id, (0, 0, 0)) for row in rows]
@@ -207,7 +228,10 @@ def line_months(rows, minutes, today) -> list[PeriodSums]:
         hours = [NO_HOURS] * len(rows)
     months = []
     for line, row, (worked, billed, approved), own_hours in zip(lines, rows, used, hours):
-        sums = PeriodSums(line, worked, billed, today, period=row.period, hours=own_hours, approved=approved, row=row)
+        more = extras(row) if extras else {}
+        sums = PeriodSums(
+            line, worked, billed, today, period=row.period, hours=own_hours, approved=approved, row=row, **more
+        )
         sums.sources = tuple(
             (rows[index].period.starts_on if index >= 0 else None, minutes) for index, minutes in own_hours.sources
         )
@@ -215,10 +239,13 @@ def line_months(rows, minutes, today) -> list[PeriodSums]:
     return months
 
 
-def retainer_periods(budgets, today: date, entries: Q = Q()) -> dict[UUID, list[MonthSums]]:
-    """Every period of these retainers that wasn't skipped, the oldest first. Takes three queries.
+def retainer_periods(
+    budgets, today: date, entries: Q = Q(), *, with_cost=False, expenses=None, costs=None
+) -> dict[UUID, list[MonthSums]]:
+    """Every period of these retainers that wasn't skipped, the oldest first. Takes four queries.
 
-    ``entries`` narrows which time counts, for the portal.
+    ``entries`` narrows which time counts, for the portal. ``with_cost`` takes one more, for what people cost.
+    ``expenses`` and ``costs`` are the rows of these budgets, when someone loaded them already.
     """
     budgets = {budget.id: budget for budget in budgets}
     periods = defaultdict(list)
@@ -242,18 +269,46 @@ def retainer_periods(budgets, today: date, entries: Q = Q()) -> dict[UUID, list[
         rows[row.service_id].append(row)
 
     minutes = _minutes_by_period(rows, entries)
+    if with_cost and costs is None:
+        from plane.utils.person_costs import cost_rows
+
+        costs = cost_rows(list(rows))
+    people, spent = people_by_line(costs), _expenses_by_period(expenses, budgets, periods)
+
+    def extras(row):
+        first, last = row.period.starts_on, row.period.ends_on
+        return {
+            "expenses": spent[row.period_id][row.period.budget_id, row.service_id],
+            "people": people(row.service_id, first, last),
+        }
+
     lines = defaultdict(list)
     for service_id, line_rows in rows.items():
-        for sums in line_months(line_rows, minutes[service_id], today):
+        for sums in line_months(line_rows, minutes[service_id], today, extras):
             lines[sums.period.id].append(sums)
     months = {
-        budget_id: [MonthSums(budget, lines[period.id], today, period=period) for period in periods[budget_id]]
+        budget_id: [
+            MonthSums(budget, lines[period.id], today, period=period, off_lines=spent[period.id][budget_id, None])
+            for period in periods[budget_id]
+        ]
         for budget_id, budget in budgets.items()
     }
     for rows in months.values():
         for earlier, later in zip(rows, rows[1:]):
             earlier.next, later.previous = later.period, earlier.period
     return months
+
+
+def _expenses_by_period(rows, budgets, periods):
+    """What the expenses in each period come to, by budget and line. They find their period by their date."""
+    by_budget = defaultdict(list)
+    for row in expense_rows(budgets) if rows is None else rows:
+        by_budget[row.budget_id].append(row)
+    return {
+        period.id: expense_sums(by_budget[budget_id], period.starts_on, period.ends_on)
+        for budget_id, own in periods.items()
+        for period in own
+    }
 
 
 def _minutes_by_period(rows, entries):

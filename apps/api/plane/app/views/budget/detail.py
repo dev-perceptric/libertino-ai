@@ -14,7 +14,7 @@ from rest_framework.permissions import SAFE_METHODS
 from rest_framework.response import Response
 
 # Module imports
-from plane.app.views.budget.base import BudgetBaseView, budget_data, line_data
+from plane.app.views.budget.base import BudgetBaseView, amount_text, budget_data, line_data
 from plane.db.models import Billing, BudgetKind, BudgetState
 from plane.utils.budget import budget_sums, live_time, pace_per_week, runs_out_on, use_per_week
 from plane.utils.budget_lines import LinePicker, in_any_month
@@ -64,8 +64,17 @@ def unplaced_time(budget, with_closed=False):
     return ProjectClients(slug).filter(entries, budget.client_id)
 
 
+def off_lines_data(sums):
+    """Expenses the client pays that are on none of the lines, so the lines and this add up to the budget."""
+    billed = sums.off_lines.billed
+    return {"used": amount_text(billed, sums.budget.currency)} if billed else None
+
+
 class BudgetDetailView(BudgetBaseView):
     """Every change answers with the whole budget, so the numbers on screen always belong together."""
+
+    # Whether the sums say what people cost, see ``BudgetProfitEndpoint``
+    with_cost = False
 
     def detail(self, budget_id, status_code=status.HTTP_200_OK):
         return Response(self.detail_data(budget_id), status=status_code)
@@ -82,7 +91,7 @@ class BudgetDetailView(BudgetBaseView):
         """Every month of a retainer. A one-off budget has none."""
         if budget.kind != BudgetKind.RETAINER:
             return []
-        return retainer_periods([budget], self.today)[budget.id]
+        return retainer_periods([budget], self.today, with_cost=self.with_cost)[budget.id]
 
     def asked_month(self, months):
         """The month from ``?period=``. After a change it can be gone, and then the answer shows the usual one."""
@@ -96,7 +105,7 @@ class BudgetDetailView(BudgetBaseView):
         if budget.kind != BudgetKind.RETAINER:
             if self.period_id:
                 self.asked_month([])
-            return budget_sums([budget], self.today)[budget.id]
+            return budget_sums([budget], self.today, with_cost=self.with_cost)[budget.id]
         services = list(budget.services.select_related("kind"))
         for service in services:
             service.budget = budget
@@ -169,6 +178,7 @@ class BudgetDetailView(BudgetBaseView):
                 {"id": str(section.id), "name": section.name, "text": section.text} for section in budget.sections.all()
             ],
             "lines": self.lines_data(budget, sums, months, with_money),
+            **({"off_lines": off_lines_data(sums)} if with_money else {}),
             # A retainer has a chart of its months instead
             "weeks": [] if is_retainer else weeks,
             "pace_minutes": None if is_retainer else pace_per_week(budget, sums.planned_minutes),

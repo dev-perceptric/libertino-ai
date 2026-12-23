@@ -48,6 +48,10 @@
         "resolve": "Plandan çıkar",
         "resolved": "{count, plural, one {# kayıt plandan çıkarılır.} other {# kayıt plandan çıkarılır.}}",
         "left": "{count, plural, one {# kayıt planda kalır.} other {# kayıt planda kalır.}}"
+      },
+      "open_budgets": {
+        "title": "{count, plural, one {# açık bütçe} other {# açık bütçe}}",
+        "left": "{count, plural, one {# bütçe açık kalır.} other {# bütçe açık kalır.}}"
       }
     },
     "client": {
@@ -88,6 +92,8 @@
       "refused_hours_archived": "Bu projede saat kaydı var. Arşivlenmiş projelerinizde kalır.",
       "refused_timers": "Birinin burada hâlâ zamanlayıcısı var. Önce kaydetmesini veya silmesini isteyin ya da bunun yerine projeyi kapatın.",
       "refused_timers_archived": "Birinin burada hâlâ zamanlayıcısı var. Önce kaydetmesini veya silmesini isteyin.",
+      "refused_budgets": "Bu projenin bütçeleri var. Bunun yerine kapatın: Bütçeler kalır, proje listenizden çıkar.",
+      "refused_budgets_archived": "Bu projenin bütçeleri var. Arşivlenmiş projelerinizde kalır.",
       "failed": "Proje silinemedi"
     },
     "archive_client": {

@@ -47,7 +47,8 @@
       "time_off": "Nieobecności",
       "report": "Raporty",
       "automation": "Automatyzacje",
-      "budget": "Budżety"
+      "budget": "Budżety",
+      "expense": "Wydatki"
     },
     "webhooks": {
       "title": "Więcej danych",

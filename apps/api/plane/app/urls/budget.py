@@ -27,6 +27,7 @@ from plane.app.views.budget.price import (
     RateLineEndpoint,
     RateLinesEndpoint,
 )
+from plane.app.views.budget.profit import BudgetProfitEndpoint
 
 BUDGETS = "workspaces/<str:slug>/budgets/"
 BUDGET = f"{BUDGETS}<uuid:budget_id>/"
@@ -37,6 +38,7 @@ urlpatterns = [
     path(BUDGET, BudgetEndpoint.as_view(), name="budget"),
     path(f"{BUDGET}time/", BudgetTimeEndpoint.as_view(), name="budget-time"),
     path(f"{BUDGET}unplaced/", BudgetUnplacedEndpoint.as_view(), name="budget-unplaced"),
+    path(f"{BUDGET}profit/", BudgetProfitEndpoint.as_view(), name="budget-profit"),
     path(f"{BUDGET}suggestions/", LineSuggestionsEndpoint.as_view(), name="budget-suggestions"),
     path(f"{BUDGET}lines/", BudgetLinesEndpoint.as_view(), name="budget-lines"),
     path(f"{BUDGET}lines/<uuid:line_id>/", BudgetLineEndpoint.as_view(), name="budget-line"),

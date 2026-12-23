@@ -47,7 +47,8 @@
       "time_off": "休假",
       "report": "報告",
       "automation": "自動化",
-      "budget": "預算"
+      "budget": "預算",
+      "expense": "支出"
     },
     "webhooks": {
       "title": "更多記錄",

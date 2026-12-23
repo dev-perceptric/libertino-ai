@@ -47,7 +47,8 @@
       "time_off": "Time off",
       "report": "Reports",
       "automation": "Automations",
-      "budget": "Budgets"
+      "budget": "Budgets",
+      "expense": "Expenses"
     },
     "webhooks": {
       "title": "More records",

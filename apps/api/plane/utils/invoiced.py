@@ -26,7 +26,7 @@ def _asked(name, ids) -> dict[UUID, Decimal]:
 
 
 def invoiced_on_lines(line_ids) -> dict[UUID, Decimal]:
-    """What was invoiced for the work on each of these budget lines, in the budget's currency. Lines without are left out."""
+    """What was invoiced on each of these budget lines, in the budget's currency. Lines without are left out."""
     return _asked("lines", line_ids)
 
 

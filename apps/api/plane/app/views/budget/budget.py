@@ -23,6 +23,7 @@ from plane.app.permissions import allow_permission
 from plane.app.views.budget.base import TEAM, ConflictError, attention_order, budget_data, refuse
 from plane.app.views.budget.detail import BudgetDetailView, unplaced_time
 from plane.app.views.budget.line import MAX_LINES, LineSerializer, add_lines
+from plane.app.views.budget.profit import profit_columns
 from plane.app.views.time_tracking import entries_data
 from plane.db.models import (
     Billing,
@@ -56,6 +57,7 @@ from plane.utils.budget_periods import (
     today_in,
 )
 from plane.utils.budget_repricing import Repricing
+from plane.utils.expenses import let_go
 from plane.utils.numbers import next_number
 from plane.utils.reporting.words import duration
 from plane.utils.time_tracking import ProjectClients, entries_with_client, team_project_ids
@@ -117,6 +119,10 @@ class BudgetFilterSerializer(serializers.Serializer):
     state = serializers.ChoiceField(choices=BudgetState.choices, required=False)
     client = serializers.UUIDField(required=False, source="client_id")
     project = serializers.UUIDField(required=False, source="project_id")
+
+
+class WithProfitSerializer(serializers.Serializer):
+    with_profit = serializers.BooleanField(default=False)
 
 
 class PageSerializer(serializers.Serializer):
@@ -229,12 +235,12 @@ class BudgetSaver:
             self.check_client(client)
             if not budget._state.adding:
                 self.check_time_of_others(budget, client)
-        has_lines = not budget._state.adding and budget.services.exists()
+        has_lines = not budget._state.adding and (budget.services.exists() or budget.expenses.exists())
         # A client's currency is copied. Prices that were agreed stay in the currency they're in
         usual = client.pays_in if client.id != budget.client_id and not has_lines else budget.currency
         currency = data.get("currency", usual)
         if has_lines and currency != budget.currency:
-            refuse("The currency can't change once there are lines.", field="currency")
+            refuse("The currency can't change once there are lines or expenses.", field="currency")
 
         def change():
             budget.client, budget.project_id, budget.currency = client, project_id, currency
@@ -407,8 +413,17 @@ class BudgetsEndpoint(BudgetDetailView):
         serializer = BudgetFilterSerializer(data=request.query_params)
         serializer.is_valid(raise_exception=True)
         budgets = list(self.budgets().filter(**serializer.validated_data))
-        sums = budget_sums(budgets, self.today)
-        rows = [budget_data(budget, sums[budget.id], self.money.sees(budget)) for budget in budgets]
+        asked = WithProfitSerializer(data=request.query_params)
+        asked.is_valid(raise_exception=True)
+        with_profit = asked.validated_data["with_profit"] and self.money.sees_all
+        sums = budget_sums(budgets, self.today, with_cost=with_profit)
+        rows = [
+            {
+                **budget_data(budget, sums[budget.id], self.money.sees(budget)),
+                **(profit_columns(sums[budget.id]) if with_profit else {}),
+            }
+            for budget in budgets
+        ]
         rows.sort(key=attention_order)
         return Response({"can_create": self.money.sees_some, "budgets": rows})
 
@@ -459,6 +474,7 @@ class BudgetEndpoint(BudgetDetailView):
             budget = self.budget_to_change(budget_id, is_locked_when_finished=False, for_update=True)
             TimeEntry.objects.filter(service__budget=budget).update(service=None)
             forget_line(WorkItemService.objects.filter(service__budget=budget))
+            let_go(budget)
             record_activity(budget, "deleted", actor=request.user)
             budget.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

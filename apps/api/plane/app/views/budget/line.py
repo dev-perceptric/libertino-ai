@@ -48,6 +48,7 @@ from plane.utils.budget_periods import TERMS, change_terms, planned_change, reta
 from plane.utils.client_portal import person_name
 
 MAX_LINES = 200
+HAS_EXPENSES = "This line has expenses on it. Move them first."
 MAX_PLANNED_MINUTES = 60 * 100_000
 TYPED = (
     *("name", "text", "billing", "has_ceiling", "quantity", "unit", "price", "discount", "planned_minutes"),
@@ -224,6 +225,8 @@ class BudgetLineEndpoint(BudgetDetailView):
                 changed_by=person_name(line.updated_by or line.created_by),
                 budget=self.detail_data(budget.id),
             )
+        if data.get("billing", line.billing) != line.billing and line.expenses.exists():
+            refuse(HAS_EXPENSES, field="billing")
         before = line_facts(line)
         if budget.kind == BudgetKind.RETAINER:
             today = self.day_there(budget)
@@ -319,6 +322,8 @@ class BudgetLineEndpoint(BudgetDetailView):
             line = Service.objects.select_for_update().get(pk=line_id, budget=budget)
             if TimeEntry.objects.filter(service=line).exists():
                 refuse("This line has time on it. Close it instead, so nobody adds more.")
+            if line.expenses.exists():
+                refuse(HAS_EXPENSES)
             if earlier_months(line, self.day_there(budget)).exists():
                 refuse(
                     f"This line is part of earlier {budget.every}s. Close it instead: it takes no more time, "

@@ -47,7 +47,8 @@
       "time_off": "Assenze",
       "report": "Report",
       "automation": "Automazioni",
-      "budget": "Budget"
+      "budget": "Budget",
+      "expense": "Spese"
     },
     "webhooks": {
       "title": "Altri elementi",

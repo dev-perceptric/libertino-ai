@@ -47,7 +47,8 @@
       "time_off": "Cuti",
       "report": "Laporan",
       "automation": "Otomatisasi",
-      "budget": "Anggaran"
+      "budget": "Anggaran",
+      "expense": "Pengeluaran"
     },
     "webhooks": {
       "title": "Catatan lainnya",

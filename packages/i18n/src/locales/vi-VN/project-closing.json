@@ -48,6 +48,10 @@
         "resolve": "Bỏ khỏi kế hoạch",
         "resolved": "{count, plural, other {# lịch được bỏ khỏi kế hoạch.}}",
         "left": "{count, plural, other {# lịch vẫn ở trong kế hoạch.}}"
+      },
+      "open_budgets": {
+        "title": "{count, plural, other {# ngân sách đang mở}}",
+        "left": "{count, plural, other {# ngân sách vẫn mở.}}"
       }
     },
     "client": {
@@ -88,6 +92,8 @@
       "refused_hours_archived": "Dự án này có giờ làm. Dự án vẫn nằm trong các dự án đã lưu trữ của bạn.",
       "refused_timers": "Vẫn còn người đang đếm giờ ở đây. Hãy nhờ họ lưu hoặc bỏ trước, hoặc đóng dự án thay vì xóa.",
       "refused_timers_archived": "Vẫn còn người đang đếm giờ ở đây. Hãy nhờ họ lưu hoặc bỏ trước.",
+      "refused_budgets": "Dự án này có ngân sách. Hãy đóng dự án thay vì xóa: ngân sách vẫn còn, và dự án rời khỏi danh sách của bạn.",
+      "refused_budgets_archived": "Dự án này có ngân sách. Dự án vẫn nằm trong các dự án đã lưu trữ của bạn.",
       "failed": "Chưa xóa được dự án"
     },
     "archive_client": {

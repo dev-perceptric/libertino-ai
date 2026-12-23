@@ -82,7 +82,9 @@ class TestEachEntry:
         ids = [marco.logged(item, minutes=20)["id"] for _ in range(3)]
         assert _cost(budget).amounts == {"USD": 50}
         costs = entry_costs(TimeEntry.objects.filter(id__in=ids[:2]))
-        assert [str(costs[entry.id][1]) for entry in TimeEntry.objects.filter(id__in=ids[:2]).order_by("created_at")] == [
+        assert [
+            str(costs[entry.id][1]) for entry in TimeEntry.objects.filter(id__in=ids[:2]).order_by("created_at")
+        ] == [
             "16.66",
             "16.67",
         ]

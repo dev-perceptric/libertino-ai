@@ -20,6 +20,8 @@ from django.db.models import Q, Sum
 
 # Module imports
 from plane.db.models import Billing, BudgetKind, BudgetState, PriceUnit, Service, TimeEntry
+from plane.utils.expense_sums import ExpenseSums, expense_rows, expense_sums
+from plane.utils.profit import BudgetAfterCost, LineAfterCost
 
 # Currencies without cents
 NO_CENTS = {
@@ -100,16 +102,22 @@ def planned_minutes_of(line):
     return round(line.quantity * unit_minutes(line.unit, line.budget))
 
 
-class LineSums:
-    """The numbers of one line, from the minutes that were worked and billed on it."""
+class LineSums(LineAfterCost):
+    """The numbers of one line, from the minutes that were worked and billed on it.
 
-    def __init__(self, line, worked=0, billed=0, today=None):
+    ``people`` is what those people cost, a ``PeopleCost``. Only whoever asks for it gets it.
+    """
+
+    def __init__(self, line, worked=0, billed=0, today=None, *, expenses=ExpenseSums(), people=None):
         self.line = line
         self.budget = line.budget
         self.currency = line.budget.currency
         self.worked = worked
         self.billed = billed
         self.today = today
+        self.expenses = expenses
+        self.people = people
+        self.is_cost = line.billing == Billing.COST
         self.is_finished = self.budget.state == BudgetState.FINISHED
         self.price = price_of(line)
         self.planned_minutes = planned_minutes_of(line)
@@ -132,6 +140,15 @@ class LineSums:
     def given_away_minutes(self):
         """Hours past the ceiling, which nobody pays for."""
         return max(0, -self.left_minutes) if self._ceiling is not None else 0
+
+    @property
+    def hour_agreed(self):
+        """What an hour brings in when the work takes as long as planned. Not rounded."""
+        if self.line.billing == Billing.HOURS:
+            return self.price * 60 / unit_minutes(self.line.unit, self.budget)
+        if self.line.billing != Billing.FIXED or not self.planned_minutes or self.line.quantity is None:
+            return None
+        return self.line.quantity * self.price * 60 / self.planned_minutes
 
     @property
     def _ceiling(self):
@@ -164,7 +181,9 @@ class LineSums:
         return self.earned if amount is None else self._round(amount)
 
     def _earned(self):
-        if self.line.billing in (Billing.COST, Billing.NOT_BILLED):
+        if self.is_cost:
+            return self.expenses.billed
+        if self.line.billing == Billing.NOT_BILLED:
             return ZERO
         if self.line.billing == Billing.HOURS:
             amount = self._round(self._amount(self.used_minutes))
@@ -186,8 +205,10 @@ class LineSums:
     def share_out(self, minutes):
         """What each of these minutes earned. They're all the used minutes of the line, in order of date.
 
-        Past a ceiling, or past the plan of a fixed price, time earns nothing.
+        Past a ceiling, or past the plan of a fixed price, time earns nothing. On a cost line the expenses do.
         """
+        if self.is_cost:
+            return [ZERO] * len(minutes)
         everything = sum(minutes)
         follows_the_hours = self._amount(0) is not None and not (
             self.is_finished and self.line.billing == Billing.FIXED
@@ -202,7 +223,7 @@ def add_up(values):
     return sum(known) if known else None
 
 
-class BudgetSums:
+class BudgetSums(BudgetAfterCost):
     """The numbers of its lines, added up. Lines without a total or planned hours don't count towards what's left.
 
     So what's used is in two parts: ``total - used_of_total`` is what's left, and ``used_open`` is what was
@@ -212,18 +233,21 @@ class BudgetSums:
     ``used_of_planned_minutes`` and ``left_minutes`` make up ``planned_minutes``, and ``over_minutes`` come on top.
     With nothing left, ``left_minutes`` says how far it's over. Work that isn't billed has its own ``included``
     numbers, because the client doesn't read about it. That way both read the same hours.
+
+    ``off_lines`` are the expenses on none of its lines. They're used and earned, and nobody planned them.
     """
 
     # The month of a retainer these are for, see ``plane.utils.budget_periods``
     period = None
 
-    def __init__(self, budget, lines, today):
+    def __init__(self, budget, lines, today, *, off_lines=ExpenseSums()):
         self.budget = budget
         self.lines = lines
+        self.off_lines = off_lines
         self.today = today
         self.total = add_up(line.total for line in lines)
-        self.used = sum((line.used for line in lines), ZERO)
-        self.earned = sum((line.earned for line in lines), ZERO)
+        self.used = sum((line.used for line in lines), off_lines.billed)
+        self.earned = sum((line.earned for line in lines), off_lines.billed)
         self.left = add_up(line.left for line in lines)
         self.worked = sum(line.worked for line in lines)
         self.used_minutes = sum(line.used_minutes for line in lines)
@@ -257,10 +281,13 @@ class BudgetSums:
             return ""
         used = self.used_of_planned_minutes + self.over_minutes
         pairs = [(self.planned_minutes, (self.planned_minutes or 0) - used)]
+        # Bought for more than was agreed. Spending all of it is fine
+        if with_money and any(line.is_cost and line.total and line.left < 0 for line in self.lines):
+            return "over"
         # A retainer earns its fee whether the hours are used or not
         if with_money and self.budget.kind != BudgetKind.RETAINER:
             # Only lines that time uses up. A cost, or a price that goes by the day, isn't a warning
-            timed = [line for line in self.lines if line.planned_minutes and line.total]
+            timed = [line for line in self.lines if line.planned_minutes and line.total and not line.is_cost]
             pairs.append((sum(line.total for line in timed), sum(line.left for line in timed)))
         pairs = [(total, left) for total, left in pairs if total]
         if any(left < 0 for _, left in pairs):
@@ -284,11 +311,11 @@ def approved_time():
     return Q()
 
 
-def budget_sums(budgets, today, entries=Q()):
+def budget_sums(budgets, today, entries=Q(), *, with_cost=False):
     """The sums of each of these budgets, by id. Of a retainer they're the ones of the month that's shown.
 
-    Takes two queries, and three more with a retainer, however many there are. ``entries`` narrows which
-    time counts.
+    Takes three queries, and three more with a retainer, however many there are. ``entries`` narrows which
+    time counts. ``with_cost`` takes one more, for what people cost.
     """
     budgets = {budget.id: budget for budget in budgets}
     retainers = [budget for budget in budgets.values() if budget.kind == BudgetKind.RETAINER]
@@ -305,19 +332,51 @@ def budget_sums(budgets, today, entries=Q()):
         # The budget came with its client and workspace already
         line.budget = budgets[line.budget_id]
         services[line.budget_id].append(line)
+    spent = expense_rows(budgets)
+    costs = _cost_rows([line.id for lines in services.values() for line in lines]) if with_cost else None
     sums = {}
     if retainers:
         # It builds on the sums in this file
         from plane.utils.budget_periods import retainer_periods, shown_sums
 
-        periods = retainer_periods(retainers, today, entries)
+        periods = retainer_periods(retainers, today, entries, expenses=spent, costs=costs)
         for budget in retainers:
             sums[budget.id] = shown_sums(budget, periods[budget.id], services[budget.id], today)
+    expenses, people = expense_sums(spent), people_by_line(costs)
     for budget_id, budget in budgets.items():
         if budget_id not in sums:
-            lines = [LineSums(line, *minutes.get(line.id, (0, 0)), today=today) for line in services[budget_id]]
-            sums[budget_id] = BudgetSums(budget, lines, today)
+            lines = [
+                LineSums(
+                    line,
+                    *minutes.get(line.id, (0, 0)),
+                    today=today,
+                    expenses=expenses[budget_id, line.id],
+                    people=people(line.id),
+                )
+                for line in services[budget_id]
+            ]
+            sums[budget_id] = BudgetSums(budget, lines, today, off_lines=expenses[budget_id, None])
     return sums
+
+
+def _cost_rows(line_ids):
+    # It builds on the sums in this file
+    from plane.utils.person_costs import cost_rows
+
+    return cost_rows(line_ids)
+
+
+def people_by_line(costs):
+    """A function that says what the people on a line cost, between two days if there are any. It answers None when
+    nobody asked for the cost."""
+    if costs is None:
+        return lambda line_id, first=None, last=None: None
+    from plane.utils.person_costs import people_cost
+
+    rows = defaultdict(list)
+    for row in costs:
+        rows[row.line_id].append(row)
+    return lambda line_id, first=None, last=None: people_cost(rows.get(line_id, ()), first, last)
 
 
 def line_worths(line_ids, today):

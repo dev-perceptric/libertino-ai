@@ -47,7 +47,8 @@
       "time_off": "Nghỉ phép",
       "report": "Báo cáo",
       "automation": "Tự động hóa",
-      "budget": "Ngân sách"
+      "budget": "Ngân sách",
+      "expense": "Chi phí"
     },
     "webhooks": {
       "title": "Các bản ghi khác",

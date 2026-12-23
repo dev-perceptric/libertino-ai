@@ -23,6 +23,11 @@ class Payer(models.TextChoices):
 
 
 class Expense(BaseModel):
+    RECORD_TYPE = "expense"
+    RECORD_MODULE = "budgets"
+    # Never the shop, the text or an amount
+    WEBHOOK_FIELDS = ("date", "payer", "budget")
+
     workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="expenses")
     # Such as EXP-0001, see plane.utils.numbers
     number = models.CharField(max_length=40)
@@ -75,3 +80,32 @@ class Expense(BaseModel):
 
     def __str__(self):
         return self.text
+
+    @classmethod
+    def readable_by(cls, user, slug):
+        from plane.utils.expenses import expenses_for
+        from plane.utils.money import Money
+
+        return expenses_for(Money(user, slug)).select_related("workspace", "budget")
+
+    def shows_money_to(self, user):
+        """Whoever added it knows what it cost. ``history_for`` keeps what the client pays from them."""
+        from plane.utils.expenses import is_own, sees_billing
+        from plane.utils.money import Money
+
+        return is_own(self, user) or sees_billing(Money(user, self.workspace.slug), self)
+
+    def history_for(self, user):
+        from plane.utils.expenses import ExpenseHistory, sees_billing
+        from plane.utils.money import Money
+
+        return None if sees_billing(Money(user, self.workspace.slug), self) else ExpenseHistory()
+
+    def webhook_data(self):
+        return {
+            "id": str(self.id),
+            "number": self.number,
+            "date": self.date,
+            "payer": str(self.payer),
+            "budget_id": str(self.budget_id) if self.budget_id else None,
+        }

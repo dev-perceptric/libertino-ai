@@ -334,6 +334,15 @@ class TestExpenses:
         assert BudgetSums(_budget(), [self._cost(price=600, **fields)], TODAY).attention(with_money=True) == ""
 
 
+def test_a_missing_cost_never_passes_for_zero():
+    budget = _budget()
+    line = LineSums(_line(budget, quantity=10, price=100), 60, 60, TODAY)
+    for sums in (line, BudgetSums(budget, [line], TODAY)):
+        for name in ("cost", "people_cost", "other_costs", "profit", "margin"):
+            with pytest.raises(RuntimeError, match="Load the cost first"):
+                getattr(sums, name)
+
+
 class TestPace:
     def test_the_day_the_hours_run_out(self):
         days = [(TODAY - timedelta(days=back), 60) for back in range(28)]

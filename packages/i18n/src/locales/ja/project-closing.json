@@ -48,6 +48,10 @@
         "resolve": "計画から外す",
         "resolved": "{count, plural, other {予定#件を計画から外します。}}",
         "left": "{count, plural, other {予定#件は計画に残ります。}}"
+      },
+      "open_budgets": {
+        "title": "{count, plural, other {進行中の予算が#件}}",
+        "left": "{count, plural, other {予算#件は進行中のまま残ります。}}"
       }
     },
     "client": {
@@ -88,6 +92,8 @@
       "refused_hours_archived": "時間が記録されています。アーカイブ済みのプロジェクトに残ります。",
       "refused_timers": "まだここでタイマーを使っている人がいます。先に保存するか破棄するよう依頼するか、代わりにプロジェクトを終了してください。",
       "refused_timers_archived": "まだここでタイマーを使っている人がいます。先に保存するか破棄するよう依頼してください。",
+      "refused_budgets": "予算があります。代わりに終了してください。予算は残り、プロジェクトは一覧から外れます。",
+      "refused_budgets_archived": "予算があります。アーカイブ済みのプロジェクトに残ります。",
       "failed": "プロジェクトを削除できませんでした"
     },
     "archive_client": {
