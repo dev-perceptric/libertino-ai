@@ -179,7 +179,7 @@
       "credit_title": "Fazla ödeme",
       "credit": "{amount} sonraki faturalarını bekliyor.",
       "missing": {
-        "address": "Fatura göndermeden önce adreslerini ekleyin.",
+        "address": "Adreslerini ekleyin.",
         "recipient": "Faturalarını alacak birini seçin.",
         "tax_number": "Vergi numaralarını ekleyin. Bu vergi oranına sahip faturalarda yer almalıdır."
       },

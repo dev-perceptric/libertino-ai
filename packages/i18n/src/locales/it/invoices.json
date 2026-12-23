@@ -363,7 +363,8 @@
       "note": "Perché",
       "note_hint": "Il cliente lo legge sulla nota di credito.",
       "pick_line": "Scelga almeno una riga.",
-      "create": "Crea la nota di credito"
+      "create": "Crea la nota di credito",
+      "part_hint": "Il lavoro resta fatturato. Per fatturarlo di nuovo, accrediti l'intera riga."
     },
     "fix": {
       "action": "Correggi un errore",

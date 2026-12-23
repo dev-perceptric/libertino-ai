@@ -363,7 +363,8 @@
       "note": "Powód",
       "note_hint": "Klient przeczyta to na fakturze korygującej.",
       "pick_line": "Wybierz co najmniej jedną pozycję.",
-      "create": "Utwórz fakturę korygującą"
+      "create": "Utwórz fakturę korygującą",
+      "part_hint": "Praca pozostaje zafakturowana. Aby zafakturować ją ponownie, skoryguj całą pozycję."
     },
     "fix": {
       "action": "Popraw błąd",

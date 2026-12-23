@@ -363,7 +363,8 @@
       "note": "Por qué",
       "note_hint": "Su cliente lo lee en la factura rectificativa.",
       "pick_line": "Elija al menos una línea.",
-      "create": "Crear la factura rectificativa"
+      "create": "Crear la factura rectificativa",
+      "part_hint": "El trabajo sigue facturado. Para volver a facturarlo, abone la línea completa."
     },
     "fix": {
       "action": "Corregir un error",

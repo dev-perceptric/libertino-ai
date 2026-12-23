@@ -179,7 +179,7 @@
       "credit_title": "Pagado de más",
       "credit": "{amount} a la espera de su próxima factura.",
       "missing": {
-        "address": "Añada su dirección antes de enviar una factura.",
+        "address": "Añada su dirección.",
         "recipient": "Elija a alguien que reciba sus facturas.",
         "tax_number": "Añada su número fiscal. Tiene que estar en las facturas con este tipo de impuesto."
       },

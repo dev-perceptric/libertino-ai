@@ -179,7 +179,7 @@
       "credit_title": "Zu viel bezahlt",
       "credit": "{amount} wartet auf die nächste Rechnung.",
       "missing": {
-        "address": "Tragen Sie die Adresse des Kunden ein, bevor Sie eine Rechnung senden.",
+        "address": "Tragen Sie die Adresse des Kunden ein.",
         "recipient": "Wählen Sie, wer die Rechnungen bekommt.",
         "tax_number": "Tragen Sie die Steuernummer des Kunden ein. Sie muss auf Rechnungen mit diesem Steuersatz stehen."
       },

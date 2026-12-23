@@ -179,7 +179,7 @@
       "credit_title": "Plătit în plus",
       "credit": "{amount} așteaptă următoarea factură.",
       "missing": {
-        "address": "Adăugați adresa lor înainte de a trimite o factură.",
+        "address": "Adăugați adresa lor.",
         "recipient": "Alegeți cine primește facturile lor.",
         "tax_number": "Adăugați codul lor fiscal. Trebuie să fie pe facturile cu această cotă."
       },

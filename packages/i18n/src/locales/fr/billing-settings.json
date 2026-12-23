@@ -179,7 +179,7 @@
       "credit_title": "Trop-perçu",
       "credit": "{amount} en attente de leur prochaine facture.",
       "missing": {
-        "address": "Ajoutez leur adresse avant d’envoyer une facture.",
+        "address": "Ajoutez leur adresse.",
         "recipient": "Choisissez une personne qui reçoit leurs factures.",
         "tax_number": "Ajoutez leur numéro fiscal. Il doit figurer sur les factures avec ce taux."
       },

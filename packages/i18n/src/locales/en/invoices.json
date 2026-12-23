@@ -363,7 +363,8 @@
       "note": "Why",
       "note_hint": "Your client reads this on the credit note.",
       "pick_line": "Pick at least one line.",
-      "create": "Make the credit note"
+      "create": "Make the credit note",
+      "part_hint": "The work stays billed. To bill it again, credit the whole line."
     },
     "fix": {
       "action": "Fix a mistake",

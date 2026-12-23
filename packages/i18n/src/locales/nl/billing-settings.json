@@ -179,7 +179,7 @@
       "credit_title": "Te veel betaald",
       "credit": "{amount} wacht op hun volgende factuur.",
       "missing": {
-        "address": "Voeg hun adres toe voordat je een factuur verstuurt.",
+        "address": "Voeg hun adres toe.",
         "recipient": "Kies iemand die hun facturen krijgt.",
         "tax_number": "Voeg hun belastingnummer toe. Het moet op facturen met dit btw-tarief staan."
       },

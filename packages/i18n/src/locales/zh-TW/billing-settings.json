@@ -179,7 +179,7 @@
       "credit_title": "溢付款項",
       "credit": "{amount} 將用於其下一張發票。",
       "missing": {
-        "address": "寄送發票前請新增對方地址。",
+        "address": "請新增對方地址。",
         "recipient": "請選擇接收發票的人。",
         "tax_number": "請新增對方稅籍編號。使用此稅率的發票必須有稅籍編號。"
       },

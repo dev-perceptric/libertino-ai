@@ -179,7 +179,7 @@
       "credit_title": "Trả thừa",
       "credit": "{amount} đang chờ hóa đơn tiếp theo.",
       "missing": {
-        "address": "Thêm địa chỉ của họ trước khi gửi hóa đơn.",
+        "address": "Thêm địa chỉ của họ.",
         "recipient": "Chọn người nhận hóa đơn của họ.",
         "tax_number": "Thêm mã số thuế của họ. Mã này phải có trên hóa đơn với mức thuế này."
       },

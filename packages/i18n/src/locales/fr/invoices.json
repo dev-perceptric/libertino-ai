@@ -363,7 +363,8 @@
       "note": "Pourquoi",
       "note_hint": "Votre client le lira sur l’avoir.",
       "pick_line": "Choisissez au moins une ligne.",
-      "create": "Créer l’avoir"
+      "create": "Créer l’avoir",
+      "part_hint": "Le travail reste facturé. Pour le facturer à nouveau, créditez toute la ligne."
     },
     "fix": {
       "action": "Corriger une erreur",

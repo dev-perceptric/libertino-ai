@@ -363,7 +363,8 @@
       "note": "Alasan",
       "note_hint": "Klien Anda membacanya di nota kredit.",
       "pick_line": "Pilih setidaknya satu baris.",
-      "create": "Buat nota kredit"
+      "create": "Buat nota kredit",
+      "part_hint": "Pekerjaannya tetap tertagih. Untuk menagihnya lagi, kreditkan seluruh baris."
     },
     "fix": {
       "action": "Perbaiki kesalahan",

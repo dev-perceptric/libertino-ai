@@ -28,6 +28,9 @@ const UNITS: TPriceUnit[] = ["hour", "day", "piece"];
 
 type TErrors = Partial<Record<"text" | "quantity" | "price" | "amount" | "discount" | "form", string>>;
 
+// A select is at least 18rem wide by itself, which is wider than its column here
+const NARROW_SELECT = "min-w-0 [&_button]:w-full [&_button]:min-w-0 [&>*]:w-full";
+
 type TFormProps = {
   draft: TDraft;
   /** The one to change. Without it, a line is added. */
@@ -167,13 +170,15 @@ function LineForm({ draft, line, onClose }: TFormProps) {
       {isTyped ? (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {renderNumber("quantity", t("invoices.document.quantity"))}
-          <SelectField
-            size="lg"
-            label={t("invoices.edit.unit")}
-            options={UNITS.map((value) => ({ value, label: t(`budgets.unit.${value}`) }))}
-            value={values.unit}
-            onValueChange={(unit) => unit && change({ unit })}
-          />
+          <div className={NARROW_SELECT}>
+            <SelectField
+              size="lg"
+              label={t("invoices.edit.unit")}
+              options={UNITS.map((value) => ({ value, label: t(`budgets.unit.${value}`) }))}
+              value={values.unit}
+              onValueChange={(unit) => unit && change({ unit })}
+            />
+          </div>
           <span className="max-sm:col-span-2">
             {renderNumber("price", `${t("invoices.document.price")} (${invoice.currency})`)}
           </span>
@@ -188,18 +193,20 @@ function LineForm({ draft, line, onClose }: TFormProps) {
         )
       )}
       <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField
-          size="lg"
-          label={t("invoices.document.tax")}
-          options={[
-            { value: NO_TAX, label: t("invoices.edit.no_tax") },
-            ...(rates ?? [])
-              .filter(({ id, is_archived }) => !is_archived || id === rateId)
-              .map(({ id, name }) => ({ value: id, label: name })),
-          ]}
-          value={rateId ?? NO_TAX}
-          onValueChange={(value) => setPickedRate(value === NO_TAX ? null : value)}
-        />
+        <div className={NARROW_SELECT}>
+          <SelectField
+            size="lg"
+            label={t("invoices.document.tax")}
+            options={[
+              { value: NO_TAX, label: t("invoices.edit.no_tax") },
+              ...(rates ?? [])
+                .filter(({ id, is_archived }) => !is_archived || id === rateId)
+                .map(({ id, name }) => ({ value: id, label: name })),
+            ]}
+            value={rateId ?? NO_TAX}
+            onValueChange={(value) => setPickedRate(value === NO_TAX ? null : value)}
+          />
+        </div>
         {renderNumber("discount", t("invoices.edit.discount_percent"))}
       </div>
     </DialogForm>

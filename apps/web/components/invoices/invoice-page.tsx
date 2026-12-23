@@ -78,6 +78,7 @@ function InvoiceView({ workspaceSlug, invoice, show: showInvoice }: TViewProps) 
     void reloadHistory();
   };
   const draft = useDraft(workspaceSlug, invoice, show);
+  const { seesAll } = useInvoiceAccess(workspaceSlug);
   const showProblem = useShowProblem();
   const getTitle = useInvoiceTitle();
   const { t } = useTranslation();
@@ -88,7 +89,7 @@ function InvoiceView({ workspaceSlug, invoice, show: showInvoice }: TViewProps) 
   const isDraft = state === "draft";
   // The two drafts of a fix are sent from the new invoice
   const canSend = isDraft && can_send && !(invoice.kind === "credit_note" && invoice.goes_with);
-  const canCredit = isSent && can_send && invoice.kind === "invoice" && state !== "credited";
+  const canCredit = isSent && seesAll && invoice.kind === "invoice" && state !== "credited";
   const pdf = usePdf(() => invoiceService.pdf(workspaceSlug, invoice.id), title);
   const review = readReview(hash);
   const position = review.indexOf(invoice.id);

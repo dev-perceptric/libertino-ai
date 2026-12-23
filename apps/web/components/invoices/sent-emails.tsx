@@ -14,7 +14,7 @@ import { cn } from "@plane/utils";
 // components
 import { useDates } from "@/components/project-overview/helper";
 // hooks
-import { invoiceService } from "@/hooks/use-invoices";
+import { invoiceService, useInvoiceAccess } from "@/hooks/use-invoices";
 // local imports
 import { MOST_ADDRESSES, readEmails } from "./emails";
 import { DialogForm, FormDialog } from "./form-dialog";
@@ -79,11 +79,12 @@ export function SentEmails({ workspaceSlug, invoice, show }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const [isTrying, setIsTrying] = useState(false);
   // hooks
+  const { seesAll } = useInvoiceAccess(workspaceSlug);
   const showProblem = useShowProblem();
   const { formatAgo } = useDates();
   const { t } = useTranslation();
   // derived values
-  const { emails, can_send } = invoice;
+  const { emails } = invoice;
   const failed = emails.filter(({ state }) => state === "failed");
 
   const tryAgain = async () => {
@@ -120,7 +121,7 @@ export function SentEmails({ workspaceSlug, invoice, show }: Props) {
       ) : (
         <p className="text-body-xs-regular text-tertiary">{t("invoices.sent.by_hand")}</p>
       )}
-      {can_send && (
+      {seesAll && (
         <div className="flex flex-wrap gap-2">
           {failed.length > 0 && (
             <Button

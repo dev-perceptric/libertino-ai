@@ -179,7 +179,7 @@
       "credit_title": "Pagato in eccesso",
       "credit": "{amount} in attesa della prossima fattura.",
       "missing": {
-        "address": "Aggiunga il loro indirizzo prima di inviare una fattura.",
+        "address": "Aggiunga il loro indirizzo.",
         "recipient": "Scelga chi riceve le loro fatture.",
         "tax_number": "Aggiunga il loro numero fiscale. Deve essere sulle fatture con questa aliquota."
       },

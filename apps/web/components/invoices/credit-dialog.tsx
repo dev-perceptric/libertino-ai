@@ -11,7 +11,7 @@ import { InputField } from "@makeplane/propel/components/input-field";
 import { RadioGroupField, RadioGroupFieldOption } from "@makeplane/propel/components/radio-group-field";
 import { TextAreaField } from "@makeplane/propel/components/text-area-field";
 import { useTranslation } from "@plane/i18n";
-import type { TInvoice, TInvoiceProblem } from "@plane/types";
+import type { TInvoice, TInvoiceLine, TInvoiceProblem } from "@plane/types";
 // components
 import { useMoney, useNumbers } from "@/components/budgets/helper";
 // hooks
@@ -47,9 +47,13 @@ function CreditForm({ workspaceSlug, invoice, onMade, onClose }: TFormProps) {
   const { t } = useTranslation();
   // derived values
   const picked = lines.filter(({ id }) => ids.includes(id));
-  // A typed line has no hours to give back
-  const hasWork = picked.some(({ budget_id }) => budget_id);
   const getAmount = (id: string) => amounts[id]?.trim() ?? "";
+  const isPart = ({ id, amount }: TInvoiceLine) => {
+    const typed = getAmount(id);
+    return Boolean(typed) && Number(read(typed)) !== Number(amount);
+  };
+  // A typed line has no work to give back, and work goes back only as a whole line
+  const canReturn = (line: TInvoiceLine) => Boolean(line.budget_id) && !isPart(line);
 
   const handleSubmit = async () => {
     setError(undefined);
@@ -60,10 +64,10 @@ function CreditForm({ workspaceSlug, invoice, onMade, onClose }: TFormProps) {
     setIsSaving(true);
     try {
       const draft = await invoiceService.credit(workspaceSlug, invoice.id, {
-        lines: picked.map(({ id, budget_id }) => ({
-          line_id: id,
-          amount: getAmount(id) ? (read(getAmount(id)) ?? null) : null,
-          bill_again: Boolean(budget_id) && again === "yes",
+        lines: picked.map((line) => ({
+          line_id: line.id,
+          amount: getAmount(line.id) ? (read(getAmount(line.id)) ?? null) : null,
+          bill_again: canReturn(line) && again === "yes",
         })),
         note: note.trim(),
       });
@@ -112,7 +116,7 @@ function CreditForm({ workspaceSlug, invoice, onMade, onClose }: TFormProps) {
                     autoComplete="off"
                     maxLength={16}
                     label={t("invoices.credit.amount_of", { name })}
-                    hint={t("invoices.credit.all_of_it")}
+                    hint={t(line.budget_id && isPart(line) ? "invoices.credit.part_hint" : "invoices.credit.all_of_it")}
                     value={amounts[line.id] ?? ""}
                     onChange={(e) => {
                       setAmounts((current) => ({ ...current, [line.id]: e.target.value }));
@@ -125,7 +129,7 @@ function CreditForm({ workspaceSlug, invoice, onMade, onClose }: TFormProps) {
           );
         })}
       </fieldset>
-      {hasWork && (
+      {picked.some(canReturn) && (
         <RadioGroupField<TAgain>
           name="again"
           size="lg"
