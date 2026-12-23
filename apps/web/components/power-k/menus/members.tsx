@@ -10,6 +10,8 @@ import { observer } from "mobx-react";
 
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { getFileURL } from "@plane/utils";
+// components
+import { useAwayHint } from "@/components/time-off/away-hint";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 // local imports
@@ -26,12 +28,15 @@ export const PowerKMembersMenu = observer(function PowerKMembersMenu(props: Prop
   const { handleSelect, heading, userIds, value } = props;
   // store hooks
   const { getUserDetails } = useMember();
+  // hooks
+  const getAwayHint = useAwayHint();
 
   return (
     <Command.Group heading={heading}>
       {userIds?.map((memberId) => {
         const memberDetails = getUserDetails(memberId);
         if (!memberDetails) return;
+        const awayHint = getAwayHint(memberId);
 
         return (
           <PowerKModalCommandItem
@@ -45,7 +50,15 @@ export const PowerKMembersMenu = observer(function PowerKMembersMenu(props: Prop
               />
             }
             isSelected={value.includes(memberId)}
-            label={memberDetails?.display_name}
+            label={
+              awayHint ? (
+                <>
+                  {memberDetails.display_name} <span className="text-tertiary">{awayHint}</span>
+                </>
+              ) : (
+                memberDetails.display_name
+              )
+            }
             onSelect={() => handleSelect(memberId)}
           />
         );

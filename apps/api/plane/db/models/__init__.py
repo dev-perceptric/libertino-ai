@@ -144,3 +144,13 @@ from .automation import (
 )
 from .ai import AI_FEATURES, AIAction, AIProvider, AISettings, AIUsage, LastVisit
 from .planning import Booking, BookingDivide, Placeholder, PlanChange, PlanMessage, PlanSettings, PlanView
+from .time_off import (
+    TimeOff,
+    TimeOffAllowance,
+    TimeOffApprovedAs,
+    TimeOffKind,
+    TimeOffSettings,
+    TimeOffState,
+    TimeOffType,
+    TimeOffUnit,
+)

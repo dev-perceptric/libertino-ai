@@ -24,10 +24,11 @@ import { DataTable } from "@/components/common/data-table";
 import { useDates } from "@/components/project-overview/helper";
 import { getIntlLocale, parseDay } from "@/components/time-tracking/helper";
 import { numberColumn } from "@/components/time-tracking/report-table";
+// helpers
+import { downloadCsv } from "@/helpers/csv.helper";
 // services
 import { AIService } from "@/services/ai.service";
 // local imports
-import { exportUsage } from "../export-usage";
 import { nextMonth, useDollars } from "../helper";
 import { AI_PROVIDERS } from "../providers";
 import { AISettingsCard } from "./card";
@@ -116,14 +117,18 @@ function UsageMonth(props: { workspaceSlug: string; usage: TAIUsage; isThisMonth
   ];
 
   const handleDownload = () =>
-    exportUsage(`${workspaceSlug}-ai-${usage.month.slice(0, 7)}`, usage.rows, [
-      { label: t("ai_assistant.usage.columns.person"), value: nameOf.person },
-      { label: t("ai_assistant.usage.columns.feature"), value: nameOf.feature },
-      { label: t("ai_assistant.usage.columns.questions"), value: (row) => row.questions },
-      { label: t("ai_assistant.usage.columns.input_tokens"), value: (row) => row.input_tokens },
-      { label: t("ai_assistant.usage.columns.output_tokens"), value: (row) => row.output_tokens },
-      { label: t("ai_assistant.usage.columns.cost_usd"), value: (row) => Number(row.cost) },
-    ]);
+    downloadCsv(
+      `${workspaceSlug}-ai-${usage.month.slice(0, 7)}`,
+      [
+        { label: t("ai_assistant.usage.columns.person"), value: nameOf.person },
+        { label: t("ai_assistant.usage.columns.feature"), value: nameOf.feature },
+        { label: t("ai_assistant.usage.columns.questions"), value: (row) => row.questions },
+        { label: t("ai_assistant.usage.columns.input_tokens"), value: (row) => row.input_tokens },
+        { label: t("ai_assistant.usage.columns.output_tokens"), value: (row) => row.output_tokens },
+        { label: t("ai_assistant.usage.columns.cost_usd"), value: (row) => Number(row.cost) },
+      ],
+      usage.rows
+    );
 
   return (
     <>

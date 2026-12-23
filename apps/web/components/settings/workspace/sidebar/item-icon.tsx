@@ -13,6 +13,7 @@ import {
   ClockOutline,
   ExportOutline,
   FileOutline,
+  GlobeOutline,
   MembersOutline,
   ModuleOutline,
   NumberedListOutline,
@@ -42,4 +43,5 @@ export const WORKSPACE_SETTINGS_ICONS: Record<TWorkspaceSettingsTabs, IconGlyph 
   approvals: ApproverOutline,
   documents: FileOutline,
   automations: TriggerOutline,
+  "time-off": GlobeOutline,
 };

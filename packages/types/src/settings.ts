@@ -26,7 +26,8 @@ export type TWorkspaceSettingsTabs =
   | "documents"
   | "project-templates"
   | "automations"
-  | "ai";
+  | "ai"
+  | "time-off";
 export type TWorkspaceSettingsItem = {
   key: TWorkspaceSettingsTabs;
   i18n_label: string;

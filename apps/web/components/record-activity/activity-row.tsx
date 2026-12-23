@@ -74,6 +74,13 @@ export function ActivityRow(props: Props) {
       <div className="flex min-w-0 flex-col gap-1">
         <p className="text-body-xs-regular break-words text-primary">{getSentence()}</p>
         {changes.map((row) => {
+          // Private texts and files only say that they changed
+          if (row.old === null && row.new === null)
+            return changes.length > 1 ? (
+              <p key={row.id} className="text-body-xs-regular break-words text-tertiary">
+                {fieldLabel(row.field)}
+              </p>
+            ) : null;
           const values = { old: format(row.field, row.old), new: format(row.field, row.new) };
           return (
             <p key={row.id} className="text-body-xs-regular break-words text-secondary">

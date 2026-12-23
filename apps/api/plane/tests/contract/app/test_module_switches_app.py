@@ -53,6 +53,7 @@ class TestSwitches:
             {"key": "clients", "is_on": True, "can_switch": True, "needs": None, "needed_by": []},
             {"key": "time", "is_on": True, "can_switch": True, "needs": None, "needed_by": []},
             {"key": "planning", "is_on": False, "can_switch": True, "needs": None, "needed_by": []},
+            {"key": "time_off", "is_on": False, "can_switch": True, "needs": None, "needed_by": []},
             {"key": "budgets", "is_on": False, "can_switch": True, "needs": None, "needed_by": []},
             {"key": "reports", "is_on": False, "can_switch": True, "needs": None, "needed_by": []},
             {"key": "automations", "is_on": False, "can_switch": True, "needs": None, "needed_by": []},

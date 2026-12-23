@@ -144,6 +144,14 @@ export const WORKSPACE_SETTINGS: Record<TWorkspaceSettingsTabs, TWorkspaceSettin
     module: "automations",
     highlight: (pathname: string, baseUrl: string) => pathname.startsWith(`${baseUrl}/settings/automations/`),
   },
+  "time-off": {
+    key: "time-off",
+    i18n_label: "time_off.title",
+    href: `/settings/time-off`,
+    access: [EUserWorkspaceRoles.ADMIN],
+    module: "time_off",
+    highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/time-off/`,
+  },
 };
 
 export const WORKSPACE_SETTINGS_ACCESS = Object.fromEntries(
@@ -166,6 +174,7 @@ export const GROUPED_WORKSPACE_SETTINGS: Record<WORKSPACE_SETTINGS_CATEGORY, TWo
     WORKSPACE_SETTINGS["working-hours"],
     WORKSPACE_SETTINGS["holidays"],
     WORKSPACE_SETTINGS["approvals"],
+    WORKSPACE_SETTINGS["time-off"],
   ],
   [WORKSPACE_SETTINGS_CATEGORY.SETUP]: [
     WORKSPACE_SETTINGS["project-templates"],
