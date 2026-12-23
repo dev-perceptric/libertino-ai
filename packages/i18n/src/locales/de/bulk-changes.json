@@ -145,6 +145,9 @@
     },
     "history": {
       "moved": "hat dies von {from} nach {to} verschoben."
+    },
+    "notify": {
+      "assigned": "{count, plural, one {# Arbeitselement ist jetzt Ihnen zugewiesen} other {# Arbeitselemente sind jetzt Ihnen zugewiesen}}"
     }
   }
 }

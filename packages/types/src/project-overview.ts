@@ -17,6 +17,7 @@ export type TProjectUpdate = {
   author: string;
   author_avatar: string | null;
   created_at: string;
+  written_with_ai: boolean;
   can_edit: boolean;
 };
 

@@ -43,7 +43,7 @@ from plane.db.models import (
     WorkspaceTheme,
     Profile,
 )
-from plane.app.permissions import ROLE, allow_permission
+from plane.app.permissions import ROLE, allow_permission, visible_activity_q
 from plane.utils.constants import RESTRICTED_WORKSPACE_SLUGS
 from plane.license.utils.instance_value import get_configuration_value
 from plane.bgtasks.workspace_seed_task import workspace_seed
@@ -356,6 +356,7 @@ class ExportWorkspaceUserActivityEndpoint(BaseAPIView):
 
         user_activities = IssueActivity.objects.filter(
             ~Q(field__in=["comment", "vote", "reaction", "draft"]),
+            visible_activity_q(request.user.id),
             _visible_issues_q(request.user, prefix="issue__"),
             workspace__slug=slug,
             created_at__date=request.data.get("date"),

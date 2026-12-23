@@ -24,6 +24,7 @@ export * from "./attachment";
 export * from "./archived-at";
 export * from "./inbox";
 export * from "./label-activity-chip";
+export * from "./ai";
 
 // helpers
 export * from "./helpers/activity-block";

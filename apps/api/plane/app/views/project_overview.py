@@ -23,6 +23,7 @@ from plane.app.views.base import BaseAPIView
 from plane.app.views.budget.base import attention_order, budget_data
 from plane.app.views.portal.team import REMINDER_PAUSE
 from plane.db.models import BudgetState, Issue, Project, ProjectHealth, ProjectMember, ProjectUpdate, StateGroup
+from plane.utils.ai.history import PROJECT_UPDATE, accepted
 from plane.utils.activity import changes_between, record_activity
 from plane.utils.budget import budget_sums
 from plane.utils.client_portal import (
@@ -73,6 +74,7 @@ def is_project_admin(user, slug, project_id):
 
 def updates_data(project_id, company_ids, user, is_admin):
     updates = ProjectUpdate.objects.filter(project_id=project_id).select_related("author")[:MAX_UPDATES]
+    with_ai = set(accepted(PROJECT_UPDATE, [update.id for update in updates]).values_list("record_id", flat=True))
     return [
         {
             "id": str(update.id),
@@ -84,6 +86,7 @@ def updates_data(project_id, company_ids, user, is_admin):
             "author_avatar": update.author.avatar_url if update.author else None,
             "created_at": update.created_at,
             "can_edit": is_admin or update.author_id == user.id,
+            "written_with_ai": update.id in with_ai,
         }
         for update in updates
     ]
@@ -273,8 +276,9 @@ class ProjectUpdatesEndpoint(ProjectUpdatesBaseView):
     @allow_permission(TEAM)
     def post(self, request, slug, project_id):
         project = Project.objects.get(pk=project_id, workspace__slug=slug)
-        self.save(project_id, ProjectUpdate(project=project, author=request.user), request.data)
-        return Response(status=status.HTTP_201_CREATED)
+        update = ProjectUpdate(project=project, author=request.user)
+        self.save(project_id, update, request.data)
+        return Response({"id": str(update.id)}, status=status.HTTP_201_CREATED)
 
 
 class ProjectUpdateEndpoint(ProjectUpdatesBaseView):

@@ -42,6 +42,7 @@ from .shared_pages import urlpatterns as shared_page_urls
 from .project_closing import urlpatterns as project_closing_urls
 from .bulk_changes import urlpatterns as bulk_changes_urls
 from .reports import urlpatterns as report_urls
+from .ai import urlpatterns as ai_urls
 
 urlpatterns = [
     *analytic_urls,
@@ -84,4 +85,5 @@ urlpatterns = [
     *project_closing_urls,
     *bulk_changes_urls,
     *report_urls,
+    *ai_urls,
 ]

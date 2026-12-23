@@ -142,3 +142,4 @@ from .automation import (
     AutomationVersion,
     RunState,
 )
+from .ai import AI_FEATURES, AIAction, AIProvider, AISettings, AIUsage, LastVisit

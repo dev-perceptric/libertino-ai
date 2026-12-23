@@ -144,6 +144,7 @@ REST_FRAMEWORK = {
         "asset_id": "5/minute",
         "asset_user": "60/minute",
         "document_draw": "30/minute",
+        "ai": "20/minute",
     },
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "DEFAULT_RENDERER_CLASSES": ("rest_framework.renderers.JSONRenderer",),
@@ -434,6 +435,7 @@ CELERY_IMPORTS = (
     "plane.bgtasks.bulk_change_task",
     "plane.bgtasks.report_task",
     "plane.bgtasks.automations_task",
+    "plane.bgtasks.ai_task",
 )
 
 FILE_SIZE_LIMIT = int(os.environ.get("FILE_SIZE_LIMIT", 5242880))

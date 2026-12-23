@@ -145,6 +145,9 @@
     },
     "history": {
       "moved": "heeft dit verplaatst van {from} naar {to}."
+    },
+    "notify": {
+      "assigned": "{count, plural, one {# werkitem is nu aan jou toegewezen} other {# werkitems zijn nu aan jou toegewezen}}"
     }
   }
 }
