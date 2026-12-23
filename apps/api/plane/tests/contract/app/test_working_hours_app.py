@@ -11,7 +11,7 @@ import pytest
 from django.core import mail
 
 from plane.bgtasks.notify_task import send_record_emails
-from plane.db.models import Holiday, HolidayCalendar, Notification, WorkingHours, WorkspaceMember
+from plane.db.models import Holiday, HolidayCalendar, Notification, RecordActivity, WorkingHours, WorkspaceMember
 from plane.tests.team import BASE, client_for, while_open
 from plane.utils import registry
 from plane.utils.working_time import WorkCalendar, minutes_on
@@ -93,6 +93,22 @@ class TestWorkCalendar:
     def test_a_suggestion_never_counts(self, ws, marco, hours):
         hours(marco, FOUR, state="suggested")
         assert minutes_on(marco, ws, date(2026, 12, 25)) == 480
+
+    def test_same_as_everyone_from_a_day_on(self, ws, marco, hours, calendar):
+        """Their row without hours follows the workspace again, also when that changes later."""
+        epiphany = date(2027, 1, 6)
+        hours(marco, FOUR)
+        hours(marco, None, date(2027, 1, 4))
+        hours(None, [360] * 5 + [0] * 2, date(2027, 2, 1))
+        assert minutes_on(marco, ws, date(2026, 12, 25)) == 0
+        assert minutes_on(marco, ws, date(2027, 1, 8)) == 480
+        assert minutes_on(marco, ws, date(2027, 2, 5)) == 360
+        # The holidays are the workspace's too, unless they have their own calendar
+        shared, own = calendar([(epiphany, False)]), calendar([(date(2027, 1, 7), False)])
+        hours(None, FULL, date(2027, 1, 1), calendar=shared)
+        assert (minutes_on(marco, ws, epiphany), minutes_on(marco, ws, date(2027, 1, 7))) == (0, 480)
+        WorkingHours.objects.filter(minutes__isnull=True).update(calendar=own)
+        assert (minutes_on(marco, ws, epiphany), minutes_on(marco, ws, date(2027, 1, 7))) == (480, 0)
 
     def test_two_week_pattern_across_new_year(self, ws, marco, hours):
         hours(marco, FULL + FOUR, date(2026, 12, 14))
@@ -195,7 +211,13 @@ class TestEndpoints:
         assert response.data["calendars"] == [{"id": str(poland.id), "name": "Poland", "is_default": True}]
         assert response.data["workspace"] == {"minutes": FULL, "calendar_id": None, "changes": []}
         assert [entry["name"] for entry in response.data["people"]] == ["Marco Ruiz", "Tess Hill"]
-        change = {"minutes": FOUR, "calendar_id": None, "state": "confirmed", "by": "Tess Hill"}
+        change = {
+            "minutes": FOUR,
+            "calendar_id": None,
+            "state": "confirmed",
+            "by": "Tess Hill",
+            "is_corrected": False,
+        }
         assert response.data["people"][0] == {
             "user_id": str(marco.id),
             "name": "Marco Ruiz",
@@ -215,7 +237,7 @@ class TestEndpoints:
     def test_list_costs_the_same_for_a_large_team(self, admin, person, hours, django_assert_max_num_queries):
         for _ in range(20):
             hours(person())
-        with django_assert_max_num_queries(10):
+        with django_assert_max_num_queries(11):
             assert len(admin.get(URL).data["people"]) == 21
 
     def test_member_sees_only_themselves(self, ws, marco, person, hours):
@@ -326,6 +348,57 @@ class TestEndpoints:
         suggest(admin)
         assert WorkingHours.objects.get(user=ws.owner).confirmed_by == ws.owner
 
+    def test_back_to_the_hours_of_everyone(self, ws, admin, marco, hours, calendar):
+        calendar(is_default=True)
+        own = calendar()
+        hours(marco, FOUR)
+        saved = suggest(admin, user_id=str(marco.id), minutes=None, starts_on=str(TODAY), calendar_id=str(own.id))
+        assert (saved.status_code, saved.data["minutes"]) == (201, None)
+        entry = admin.get(URL).data["people"][0]
+        assert (entry["is_own"], entry["minutes"], entry["calendar_id"]) == (False, FULL, str(own.id))
+        # What everyone works changes, and so does his week
+        suggest(admin, user_id=None, minutes=[360] * 7, starts_on=str(TODAY))
+        assert admin.get(URL).data["people"][0]["minutes"] == [360] * 7
+        # A calendar someone follows this way counts as followed
+        assert admin.delete(f"{BASE}/holiday-calendars/{own.id}/").data["error"].startswith("1 person follows")
+        # People can suggest it for themselves as well
+        assert suggest(client_for(marco), minutes=None).data["state"] == "suggested"
+
+    def test_a_correction_is_in_the_history(self, ws, admin, marco, hours, calendar, events):
+        """The same start date again overwrites the row, so the history has to say what it was."""
+        poland = calendar()
+        hours_of = {"user_id": str(marco.id), "starts_on": "2026-01-05"}
+        row = suggest(admin, **hours_of, minutes=FULL).data
+        assert events(lambda: suggest(admin, **hours_of, minutes=FOUR, calendar_id=str(poland.id))) == []
+        # The same again is no change
+        suggest(admin, **hours_of, minutes=FOUR, calendar_id=str(poland.id))
+        url = f"{BASE}/activity/working_hours/{row['id']}/"
+        [hours_changed, calendar_changed, made] = admin.get(url).data["results"]
+        assert (hours_changed["field"], hours_changed["old"], hours_changed["new"]) == ("minutes", FULL, FOUR)
+        assert hours_changed["actor"]["name"] == "Tess Hill"
+        assert (calendar_changed["field"], calendar_changed["old"], calendar_changed["new"]) == (
+            "calendar",
+            None,
+            {"id": str(poland.id), "name": "Poland"},
+        )
+        assert (made["verb"], made["field"]) == ("created", "")
+        assert client_for(marco).get(url).data["total"] == 3
+        [change] = admin.get(URL).data["people"][0]["changes"]
+        assert change["is_corrected"] is True
+
+    def test_confirming_and_deleting_are_in_the_history(self, ws, admin, marco, hours):
+        replaced = hours(marco, FULL, date(2027, 1, 4), confirmed_by=ws.owner)
+        row = suggest(client_for(marco)).data
+        admin.post(f"{URL}{row['id']}/confirm/")
+        rows = admin.get(f"{BASE}/activity/working_hours/{row['id']}/").data["results"]
+        assert [(entry["verb"], entry["old"], entry["new"], entry["actor"]["name"]) for entry in rows] == [
+            ("approved", FULL, FOUR, "Tess Hill"),
+            ("created", None, None, "Marco Ruiz"),
+        ]
+        admin.delete(f"{URL}{row['id']}/")
+        history = RecordActivity.objects.filter(record_type="working_hours", verb="deleted")
+        assert {str(entry.record_id) for entry in history} == {str(replaced.id), row["id"]}
+
     def test_ids_from_another_workspace_are_refused(self, admin, other_ws, person, hours, calendar):
         foreign, guest = calendar(workspace=other_ws), person(role=5)
         for wrong in (str(foreign.id), str(uuid4()), "x"):
@@ -366,7 +439,6 @@ class TestEndpoints:
         [
             ([480] * 6, "Fill in 7 days, or 14 for a two-week pattern."),
             ([480] * 8, "Fill in 7 days, or 14 for a two-week pattern."),
-            (None, "Fill in 7 days, or 14 for a two-week pattern."),
             ("4804804", "Fill in 7 days, or 14 for a two-week pattern."),
             ([-1] + [480] * 6, "A day has at most 24 hours."),
             ([1441] + [480] * 6, "A day has at most 24 hours."),
@@ -378,6 +450,14 @@ class TestEndpoints:
     def test_bad_minutes(self, admin, minutes, text):
         response = suggest(admin, minutes=minutes)
         assert (response.status_code, response.data) == (400, {"error": text})
+        assert not WorkingHours.objects.exists()
+
+    def test_the_workspace_needs_hours(self, admin):
+        """Nobody else's to follow. Leaving them out is an oversight for a person too."""
+        text = "Fill in 7 days, or 14 for a two-week pattern."
+        for data in ({"user_id": None, "minutes": None}, {}):
+            response = admin.post(URL, {"starts_on": "2027-01-04", **data}, format="json")
+            assert (response.status_code, response.data) == (400, {"error": text})
         assert not WorkingHours.objects.exists()
 
     def test_the_start_has_to_be_a_day(self, admin):

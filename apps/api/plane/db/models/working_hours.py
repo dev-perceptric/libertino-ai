@@ -77,8 +77,9 @@ class WorkingHours(BaseModel):
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="working_hours_user", null=True, blank=True
     )
     starts_on = models.DateField()
-    # Minutes for each day, Monday first. 14 numbers for a two-week pattern
-    minutes = models.JSONField()
+    # Minutes for each day, Monday first. 14 numbers for a two-week pattern.
+    # Null for a person: the same as everyone from this day on, also when that changes later
+    minutes = models.JSONField(null=True, blank=True)
     # Empty: the workspace's default calendar
     calendar = models.ForeignKey(
         HolidayCalendar, on_delete=models.SET_NULL, related_name="working_hours", null=True, blank=True
@@ -112,7 +113,6 @@ class WorkingHours(BaseModel):
         ordering = ("-starts_on",)
 
     RECORD_TYPE = "working_hours"
-    # The rows themselves are the history
     PUBLISHES_EVENTS = False
 
     @classmethod

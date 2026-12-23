@@ -5,6 +5,7 @@
 """Public holidays per country and region. They come from a library, so no outside service is asked."""
 
 # Python imports
+from collections import Counter
 from datetime import date
 from functools import lru_cache
 
@@ -58,21 +59,52 @@ def days_of(country: str, region: str, year: int) -> list[tuple[date, str]]:
     return sorted((day, name[:255]) for day, name in found.items())
 
 
-def _marks(country, region, days) -> dict[str, tuple[bool, bool]]:
-    """Which days someone removed or made a half day, by the name the country gives them."""
-    names = {}
+@lru_cache(maxsize=256)
+def _estimated(country) -> str:
+    """What the library adds to a name while the date can still move, such as " (estimated)"."""
+    known = holidays.country_holidays(country)
+    return known.tr(getattr(known, "estimated_label", "")).replace("%s", "")
+
+
+def _keys(country, region, year) -> dict[date, tuple[str, int]]:
+    """What tells the days of a year apart: the name the country gives them, and which one of that name it is.
+
+    Some countries have several days with one name. Ramazan Bayramı in Turkey is three. The same day can be estimated
+    in one year and sure in the other.
+    """
+    count, estimated = Counter(), _estimated(country)
+    keys = {}
+    for day, name in days_of(country, region, year):
+        name = name.removesuffix(estimated)
+        keys[day] = (name, count[name])
+        count[name] += 1
+    return keys
+
+
+def _marks(country, region, days) -> dict[tuple[str, int], tuple[bool, bool]]:
+    """Which days someone removed or made a half day."""
+    keys = {}
     for year in {day.date.year for day in days}:
-        names.update(days_of(country, region, year))
-    return {names.get(day.date, day.name): (day.is_removed, day.is_half_day) for day in days}
+        keys.update(_keys(country, region, year))
+    return {keys.get(day.date, (day.name, 0)): (day.is_removed, day.is_half_day) for day in days}
+
+
+def _mark_of(key, marks) -> tuple[bool, bool]:
+    """The marks for a day. In a year with more days of that name, the extra ones follow if the others all agree."""
+    if key in marks:
+        return marks[key]
+    same = {mark for (name, _), mark in marks.items() if name == key[0]}
+    return same.pop() if len(same) == 1 else (False, False)
 
 
 def _add(calendar, year, marks):
     """Add the missing days of a year, removed or half where ``marks`` say so."""
     taken = set(Holiday.objects.filter(calendar=calendar, date__year=year).values_list("date", flat=True))
     rows = []
+    keys = _keys(calendar.country, calendar.region, year)
     for day, name in days_of(calendar.country, calendar.region, year):
         if day not in taken:
-            is_removed, is_half_day = marks.get(name, (False, False))
+            is_removed, is_half_day = _mark_of(keys[day], marks)
             rows.append(
                 Holiday(
                     calendar=calendar,
@@ -87,9 +119,33 @@ def _add(calendar, year, marks):
     Holiday.objects.bulk_create(rows, ignore_conflicts=True)
 
 
+def carry_on(day: Holiday) -> None:
+    """Give the same day of later years that are filled already the marks this one has now.
+
+    Call it with the calendar locked. A day someone added by hand is for its date only.
+    """
+    calendar = day.calendar
+    if not day.is_from_country or day.date.year >= calendar.filled_to:
+        return
+    place = (calendar.country, calendar.region)
+    days = Holiday.objects.filter(calendar=calendar, is_from_country=True)
+    marks = _marks(*place, days.filter(date__year=day.date.year))
+    changed = _keys(*place, day.date.year).get(day.date)
+    if changed is None:
+        return
+    for year in range(day.date.year + 1, calendar.filled_to + 1):
+        for other, key in _keys(*place, year).items():
+            # Or one more of that name than this year has
+            if key == changed or (key[0] == changed[0] and key not in marks):
+                is_removed, is_half_day = _mark_of(key, marks)
+                days.filter(date=other).update(is_removed=is_removed, is_half_day=is_half_day)
+
+
 @transaction.atomic
 def fill(calendar: HolidayCalendar, year: int) -> None:
     """Add what's missing in a year. A day someone removed or made a half day the year before stays that way."""
+    # Someone may be changing a day right now, and this year has to know
+    calendar.refresh_from_db(from_queryset=HolidayCalendar.objects.select_for_update(no_key=True))
     earlier = Holiday.objects.filter(calendar=calendar, is_from_country=True, date__year__lt=year)
     latest = earlier.order_by("-date").values_list("date", flat=True).first()
     like = earlier.filter(date__year=latest.year) if latest else ()

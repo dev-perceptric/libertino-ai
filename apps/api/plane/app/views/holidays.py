@@ -20,7 +20,7 @@ from plane.app.views.base import BaseAPIView
 from plane.db.models import Holiday, HolidayCalendar, WorkingHours, WorkingHoursState, Workspace, WorkspaceMember
 from plane.utils.api import body, first_error, refuse
 from plane.utils.approvals import today_of
-from plane.utils.public_holidays import change_country, countries, fill, region_name, regions
+from plane.utils.public_holidays import carry_on, change_country, countries, fill, region_name, regions
 from plane.utils.time_tracking import is_workspace_admin
 from plane.utils.working_time import WorkCalendar
 
@@ -116,6 +116,10 @@ class CalendarsBaseView(BaseAPIView):
 
     def calendars(self, slug, **filters):
         return HolidayCalendar.objects.filter(workspace__slug=slug, **filters)
+
+    def locked_calendar(self, slug, pk):
+        """One change to its days at a time, the daily task that adds a year included."""
+        return self.calendars(slug, pk=pk).select_for_update(no_key=True).first()
 
     def days(self, calendars, **filters):
         """This year's and next year's, for each calendar."""
@@ -224,6 +228,11 @@ class HolidayCalendarEndpoint(CalendarsBaseView):
             if count:
                 who = "1 person follows" if count == 1 else f"{count} people follow"
                 return refuse(f"{who} this calendar. Give them another one first.")
+            if WorkingHours.objects.filter(calendar=calendar, state=WorkingHoursState.CONFIRMED).exists():
+                return refuse(
+                    "People followed this calendar before, and their earlier weeks still need its days. "
+                    "You can rename it."
+                )
             calendar.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -231,7 +240,7 @@ class HolidayCalendarEndpoint(CalendarsBaseView):
         """People for whom this calendar was picked, today or from a later day on."""
         team, today = team_ids(workspace.slug), self.today
         hours = WorkCalendar(workspace, team, today, today)
-        rows = {user_id: hours.row(user_id, today) for user_id in team}
+        rows = {user_id: hours.calendar_row(user_id, today) for user_id in team}
         people = {user_id for user_id, row in rows.items() if row and row.calendar_id == calendar.id}
         later = WorkingHours.objects.filter(
             workspace=workspace, calendar=calendar, state=WorkingHoursState.CONFIRMED, starts_on__gt=today
@@ -243,32 +252,33 @@ class HolidayCalendarEndpoint(CalendarsBaseView):
 
 class HolidaysEndpoint(CalendarsBaseView):
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    @transaction.atomic
     def post(self, request, slug, pk):
         """Add a day, or bring back one that was removed."""
-        calendar = self.calendars(slug, pk=pk).first()
+        calendar = self.locked_calendar(slug, pk)
         if calendar is None:
             return self.not_found()
         serializer = HolidaySerializer(data=body(request), context={"today": self.today})
         if not serializer.is_valid():
             return refuse(first_error(serializer))
         data = serializer.validated_data
-        with transaction.atomic():
-            day, is_new = Holiday.objects.select_for_update().get_or_create(
-                calendar=calendar, date=data["date"], defaults={"workspace_id": calendar.workspace_id, **data}
-            )
-            if not is_new:
-                if not day.is_removed:
-                    return refuse(f"{day.name} is on that day already.", status.HTTP_409_CONFLICT)
-                day.name, day.is_half_day, day.is_removed = data["name"], data["is_half_day"], False
-                day.save()
+        day, is_new = Holiday.objects.get_or_create(
+            calendar=calendar, date=data["date"], defaults={"workspace_id": calendar.workspace_id, **data}
+        )
+        if not is_new:
+            if not day.is_removed:
+                return refuse(f"{day.name} is on that day already.", status.HTTP_409_CONFLICT)
+            day.name, day.is_half_day, day.is_removed = data["name"], data["is_half_day"], False
+            day.save()
+            carry_on(day)
         return Response(day_data(day), status=status.HTTP_201_CREATED)
 
 
 class HolidayEndpoint(CalendarsBaseView):
     def find(self, slug, pk, day_id):
-        """The day, locked, so two changes at the same moment both stay."""
-        rows = Holiday.objects.select_for_update().filter(calendar_id=pk, workspace__slug=slug, pk=day_id)
-        return rows.filter(calendar__in=self.calendars(slug)).first()
+        """The day, with its calendar locked, so two changes at the same moment both stay."""
+        calendar = self.locked_calendar(slug, pk)
+        return Holiday.objects.filter(calendar=calendar, pk=day_id).first() if calendar else None
 
     @staticmethod
     def day_not_found():
@@ -283,9 +293,12 @@ class HolidayEndpoint(CalendarsBaseView):
         serializer = HolidayChangeSerializer(data=body(request))
         if not serializer.is_valid():
             return refuse(first_error(serializer))
-        for field, value in serializer.validated_data.items():
+        data = serializer.validated_data
+        for field, value in data.items():
             setattr(day, field, value)
         day.save()
+        if "is_removed" in data or "is_half_day" in data:
+            carry_on(day)
         return Response(day_data(day))
 
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
@@ -298,6 +311,7 @@ class HolidayEndpoint(CalendarsBaseView):
         if day.is_from_country:
             day.is_removed = True
             day.save()
+            carry_on(day)
         else:
             day.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
