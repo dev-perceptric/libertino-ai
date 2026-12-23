@@ -1,7 +1,7 @@
 {
   "project_templates": {
     "title": "Modelli di progetto",
-    "description": "Inizi i progetti con il lavoro già impostato.",
+    "description": "Inizi i progetti con il lavoro già impostato. Per creare un modello tutto suo, apra il menu di un progetto e scelga «Salva come modello».",
     "admins_only": "Solo gli amministratori di questo progetto possono farlo.",
     "load_failed": "Non siamo riusciti a caricare questo progetto",
     "count": {
@@ -63,6 +63,7 @@
       "roles_description": "Le persone diventano ruoli da assegnare la prossima volta. Stesso ruolo, stesso nome. Lasci vuoto per togliere la persona.",
       "role_of": "Ruolo di {name}",
       "role_placeholder": "Designer, per esempio",
+      "person": "Persona {number}",
       "start_question": "Qual è il giorno 1?",
       "start_description": "Tutte le altre date si contano da qui.",
       "moves_weekends": "Sposta al lunedì le date del fine settimana",

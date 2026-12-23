@@ -1,7 +1,7 @@
 {
   "project_templates": {
     "title": "Szablony projektów",
-    "description": "Zaczynaj projekty z pracą, która jest już na miejscu.",
+    "description": "Zaczynaj projekty z pracą, która jest już na miejscu. Aby utworzyć własny szablon, otwórz menu projektu i wybierz „Zapisz jako szablon”.",
     "admins_only": "Mogą to zrobić tylko administratorzy tego projektu.",
     "load_failed": "Nie udało się wczytać tego projektu",
     "count": {
@@ -63,6 +63,7 @@
       "roles_description": "Osoby stają się rolami, które uzupełnisz następnym razem. Ta sama rola, ta sama nazwa. Zostaw puste, aby pominąć osobę.",
       "role_of": "Rola: {name}",
       "role_placeholder": "Na przykład projektant",
+      "person": "Osoba {number}",
       "start_question": "Który dzień to dzień 1?",
       "start_description": "Wszystkie inne daty liczą się od niego.",
       "moves_weekends": "Przenoś daty z weekendu na poniedziałek",

@@ -51,4 +51,10 @@ export type TRepeatRuleList = {
   made_from?: TRepeatOriginal | null;
 };
 
-export type TRepeatDatesParams = TRepeatSchedule & Pick<TRepeatRulePayload, "next_date" | "ends_on">;
+export type TRepeatDatesParams = TRepeatSchedule &
+  Pick<TRepeatRulePayload, "ends_on"> & {
+    /** Needed for a new rule. */
+    next_date?: string;
+    /** The rule these are changes to. Without a `next_date` it keeps its own. */
+    rule?: string;
+  };

@@ -123,7 +123,59 @@ const goToNote = async (user: ReturnType<typeof userEvent.setup>) => {
   return field("Anything to add?");
 };
 
+/** A list that's long enough to search. */
+function Searchable({ onPick }: { onPick: (value: string) => void }) {
+  return (
+    <Wizard
+      isOpen
+      title="Add a thing"
+      steps={[
+        {
+          id: "kind",
+          title: "Which kind?",
+          content: (
+            <>
+              <input type="search" aria-label="Search" data-wizard-focus="" />
+              <WizardChoices
+                hasLetters={false}
+                options={[
+                  { value: "usual", label: "The usual" },
+                  { value: "other", label: "Something else" },
+                ]}
+                value="other"
+                onChange={onPick}
+              />
+            </>
+          ),
+        },
+      ]}
+      submitLabel="Send it"
+      onSubmit={async () => undefined}
+      onClose={vi.fn()}
+      hasChanges={false}
+      done={{ title: "All sent", primaryAction: { label: "Open it" } }}
+    />
+  );
+}
+
 describe("Wizard", () => {
+  it("leaves letters to a search above the answers", async () => {
+    const user = userEvent.setup();
+    const onPick = vi.fn();
+    render(<Searchable onPick={onPick} />);
+    const search = await screen.findByRole("searchbox", { name: "Search" });
+    await waitFor(() => expect(document.activeElement).toBe(search));
+    await user.keyboard("ab");
+    expect((search as HTMLInputElement).value).toBe("ab");
+    // Nothing promises a shortcut, and there is none
+    expect(screen.getByRole("button", { name: "The usual" }).textContent).toBe("The usual");
+    screen.getByRole("button", { name: "The usual" }).focus();
+    await user.keyboard("b");
+    expect(onPick).not.toHaveBeenCalled();
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(onPick).toHaveBeenCalledWith("other");
+  });
+
   it("asks one question at a time and starts in its field", async () => {
     render(<Example />);
     const input = await field("What's the name?");

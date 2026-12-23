@@ -197,14 +197,15 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
       action: () => saveTemplateWizard.open({ projectId: project.id }),
       title: t("project_templates.save.action"),
       icon: TemplatesOutline,
-      shouldRender: !isArchived && hasAdminRole,
+      // Archived ones too: a finished project is a good one to start from
+      shouldRender: hasAdminRole,
     },
     {
       key: "copy-project",
       action: () => copyProjectWizard.open({ projectId: project.id }),
       title: t("project_templates.copy.action"),
       icon: CopyOutline,
-      shouldRender: !isArchived && hasAdminRole,
+      shouldRender: hasAdminRole,
     },
     {
       key: "restore",

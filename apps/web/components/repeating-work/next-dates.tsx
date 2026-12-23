@@ -13,6 +13,7 @@ import useDebounce from "@/hooks/use-debounce";
 import { useNextDates } from "@/hooks/use-repeating-work";
 // local imports
 import { useRuleTexts } from "./describe-rule";
+import { useRuleErrors } from "./rule-errors";
 
 const TYPING_MS = 300;
 
@@ -29,12 +30,13 @@ export function NextDates(props: Props) {
   // hooks
   const { t } = useTranslation();
   const { formatDay } = useRuleTexts();
+  const getRuleError = useRuleErrors();
   const settledParams: TRepeatDatesParams | undefined = useDebounce(params, TYPING_MS);
   const { data: dates, error } = useNextDates(workspaceSlug, projectId, params && settledParams);
 
   const getText = (): string => {
     if (!params) return "";
-    if (error) return (error as { error?: string } | undefined)?.error ?? t("repeating_work.form.dates_failed");
+    if (error) return getRuleError(error) ?? t("repeating_work.form.dates_failed");
     if (!dates) return "";
     return dates.length
       ? t("repeating_work.form.next", { dates: dates.map(formatDay).join(" · ") })

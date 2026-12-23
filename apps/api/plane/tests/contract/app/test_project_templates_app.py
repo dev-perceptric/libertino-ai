@@ -155,7 +155,8 @@ class TestCollecting:
         person = riverside.maya
         for secret in (
             "Internal comment", "Hour note", "Lumen", "private", str(person.id), person.email, "Maya",
-            "Archived item", "Request in triage", "Waits in Intake", "brief.pdf", str(riverside.project.id), "guest_view",
+            "Archived item", "Request in triage", "Waits in Intake", "brief.pdf", str(riverside.project.id),
+            "guest_view",
         ):  # fmt: skip
             assert secret not in text, secret
 

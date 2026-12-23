@@ -1,7 +1,7 @@
 {
   "project_templates": {
     "title": "Mẫu dự án",
-    "description": "Bắt đầu dự án với công việc đã có sẵn.",
+    "description": "Bắt đầu dự án với công việc đã có sẵn. Để tạo mẫu của riêng bạn, hãy mở menu của một dự án và chọn \"Lưu làm mẫu\".",
     "admins_only": "Chỉ quản trị viên của dự án này mới làm được việc này.",
     "load_failed": "Chúng tôi không tải được dự án này",
     "count": {
@@ -63,6 +63,7 @@
       "roles_description": "Mọi người trở thành vai trò để bạn điền vào lần sau. Cùng vai trò thì cùng tên. Để trống để bỏ người đó.",
       "role_of": "Vai trò của {name}",
       "role_placeholder": "Ví dụ: nhà thiết kế",
+      "person": "Người {number}",
       "start_question": "Ngày nào là ngày 1?",
       "start_description": "Mọi ngày khác được tính từ đây.",
       "moves_weekends": "Chuyển ngày cuối tuần sang thứ Hai",

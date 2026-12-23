@@ -57,7 +57,7 @@ export class RepeatingWorkService extends APIService {
     await this.answer(this.delete(`${this.url(workspaceSlug, projectId)}${ruleId}/`));
   }
 
-  /** The next three dates of a rule that isn't saved yet. */
+  /** The next three dates of a rule that isn't saved yet, or that has changes. */
   async dates(workspaceSlug: string, projectId: string, params: TRepeatDatesParams): Promise<string[]> {
     const { dates } = await this.answer<{ dates: string[] }>(
       this.get(`${this.url(workspaceSlug, projectId)}dates/`, {

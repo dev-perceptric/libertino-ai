@@ -1,7 +1,7 @@
 {
   "project_templates": {
     "title": "Šablóny projektov",
-    "description": "Začínajte projekty s prácou, ktorá je už pripravená.",
+    "description": "Začínajte projekty s prácou, ktorá je už pripravená. Vlastnú šablónu vytvoríte tak, že otvoríte ponuku projektu a vyberiete „Uložiť ako šablónu“.",
     "admins_only": "Toto môžu iba správcovia tohto projektu.",
     "load_failed": "Tento projekt sa nepodarilo načítať",
     "count": {
@@ -63,6 +63,7 @@
       "roles_description": "Z ľudí sa stanú roly, ktoré nabudúce obsadíte. Rovnaká rola, rovnaký názov. Ak pole necháte prázdne, osoba sa vynechá.",
       "role_of": "Rola: {name}",
       "role_placeholder": "Napríklad dizajnér",
+      "person": "Osoba {number}",
       "start_question": "Ktorý deň je deň 1?",
       "start_description": "Všetky ostatné dátumy sa počítajú odtiaľto.",
       "moves_weekends": "Presúvať víkendové dátumy na pondelok",

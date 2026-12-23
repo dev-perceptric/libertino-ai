@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import type { ComponentProps, KeyboardEvent } from "react";
+import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 // plane imports
 import { TickOutline } from "@makeplane/propel/icons";
 import { cn } from "@plane/utils";
@@ -61,17 +61,22 @@ export function WizardTextArea({ onChange, ...props }: WizardTextAreaProps) {
   );
 }
 
-export type TWizardOption = { value: string; label: string; description?: string };
+export type TWizardOption = { value: string; label: string; description?: ReactNode };
 
 type WizardChoicesProps = {
   options: TWizardOption[];
   value: string | undefined;
   onChange: (value: string) => void;
+  /**
+   * Whether a letter picks an answer. Turn it off next to a search field, where people type. The keyboard then starts
+   * wherever `data-wizard-focus` is.
+   */
+  hasLetters?: boolean;
 };
 
 /** Answers to pick from, by click or by letter. Picking one moves on to the next question. */
 export function WizardChoices(props: WizardChoicesProps) {
-  const { options, value, onChange } = props;
+  const { options, value, onChange, hasLetters = true } = props;
   const { titleId, descriptionId, errorId, advance } = useWizardStep();
   const hasValue = options.some((option) => option.value === value);
 
@@ -89,7 +94,7 @@ export function WizardChoices(props: WizardChoicesProps) {
       buttons.at((position + (e.key === "ArrowDown" ? 1 : -1)) % buttons.length)?.focus();
       return;
     }
-    const letter = e.key.length === 1 ? LETTERS.indexOf(e.key.toUpperCase()) : -1;
+    const letter = hasLetters && e.key.length === 1 ? LETTERS.indexOf(e.key.toUpperCase()) : -1;
     const option = letter >= 0 ? options[letter] : undefined;
     if (!option) return;
     e.preventDefault();
@@ -113,14 +118,14 @@ export function WizardChoices(props: WizardChoicesProps) {
             type="button"
             aria-pressed={isPicked}
             // Where the keyboard starts: the picked answer, or the first one
-            data-wizard-focus={isPicked || (!hasValue && index === 0) ? "" : undefined}
+            data-wizard-focus={hasLetters && (isPicked || (!hasValue && index === 0)) ? "" : undefined}
             onClick={() => pick(option)}
             className={cn(
               "group flex w-full items-center gap-3 rounded-lg border px-3 py-3 text-left transition-[background-color,border-color,scale] duration-150 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong focus-visible:outline-solid active:scale-[0.99] motion-reduce:transition-none",
               isPicked ? "border-accent-strong bg-accent-primary/10" : "border-subtle bg-layer-2 hover:bg-layer-2-hover"
             )}
           >
-            {index < LETTERS.length && (
+            {hasLetters && index < LETTERS.length && (
               <span
                 aria-hidden
                 className={cn(
@@ -134,7 +139,7 @@ export function WizardChoices(props: WizardChoicesProps) {
               </span>
             )}
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="text-body-md-medium text-primary">{option.label}</span>
+              <span className="text-body-md-medium wrap-anywhere text-primary">{option.label}</span>
               {option.description && <span className="text-body-xs-regular text-tertiary">{option.description}</span>}
             </span>
             <TickOutline

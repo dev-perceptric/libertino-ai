@@ -54,8 +54,8 @@ def _check_rhythm(rule):
         raise RuleError(WRONG, "month_day")
 
 
-def _start_from(rule, wish):
-    rule.starts_on = rule.next_date = first_fit(rule, wish)
+def _start_from(rule, wish, first=None):
+    rule.starts_on = rule.next_date = first_fit(rule, wish, first)
     if rule.next_date is None:
         raise RuleError(PAST, "next_date")
 
@@ -137,7 +137,8 @@ def _apply(rule, data):
         _check_rhythm(rule)
         if "next_date" in new and (new["next_date"] is None or new["next_date"] < today):
             raise RuleError(PAST, "next_date")
-        _start_from(rule, max(rule.next_date or today, today))
+        wish = rule.next_date or today
+        _start_from(rule, max(wish, today) if "unit" in new else wish, today)
         _check_end(rule)
     elif "ends_on" in new:
         if rule.next_date is None:

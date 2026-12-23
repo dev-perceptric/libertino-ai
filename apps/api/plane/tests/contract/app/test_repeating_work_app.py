@@ -340,9 +340,9 @@ class TestSharing:
             first = copies(rule)[0].sequence_id
             return sorted(
                 name
-                for name, number in Issue.objects.filter(
-                    client_items__in=[row["id"] for row in rows]
-                ).values_list("name", "sequence_id")
+                for name, number in Issue.objects.filter(client_items__in=[row["id"] for row in rows]).values_list(
+                    "name", "sequence_id"
+                )
                 if number >= first
             )
 
@@ -793,6 +793,15 @@ class TestEndpoints:
             assert admin.patch(f"{url}{rule.id}/", query, format="json").data["next_date"] == data["dates"][0]
         rule.refresh_from_db()
         assert rule.every == 3
+
+    def test_a_yearly_rule_stays_in_its_month(self, admin, url, rule):
+        RepeatRule.objects.update(
+            unit="year", weekdays=[], month_day=8, starts_on=date(2027, 3, 8), next_date=date(2027, 3, 8),
+            paused_at=timezone.now(),
+        )  # fmt: skip
+        with at(2027, 10, 20, 12):
+            query = {"rule": str(rule.id), "unit": "year", "every": 2, "month_day": 10}
+            assert admin.get(f"{url}dates/", query).data["dates"][:2] == [date(2028, 3, 10), date(2030, 3, 10)]
 
     def test_the_next_dates_change_nothing(self, admin, url, rule):
         admin.get(f"{url}dates/", {"rule": str(rule.id), "unit": "day", "every": 5, "ends_on": "2028-01-01"})

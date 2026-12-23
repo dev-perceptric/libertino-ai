@@ -1,7 +1,7 @@
 {
   "project_templates": {
     "title": "專案範本",
-    "description": "開始專案時，工作已經安排就緒。",
+    "description": "開始專案時，工作已經安排就緒。若要建立自己的範本，請開啟專案選單，然後選擇「儲存為範本」。",
     "admins_only": "只有此專案的管理員可以這樣做。",
     "load_failed": "我們無法載入此專案",
     "count": {
@@ -63,6 +63,7 @@
       "roles_description": "人員會變成角色，供您下次填寫。相同角色請用相同名稱。留空則移除此人。",
       "role_of": "{name} 的角色",
       "role_placeholder": "例如：設計師",
+      "person": "人員 {number}",
       "start_question": "哪一天是第 1 天？",
       "start_description": "其他所有日期都從這裡算起。",
       "moves_weekends": "將週末日期移到週一",

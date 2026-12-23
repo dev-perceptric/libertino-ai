@@ -1,7 +1,7 @@
 {
   "project_templates": {
     "title": "Șabloane de proiect",
-    "description": "Începeți proiectele cu munca deja pregătită.",
+    "description": "Începeți proiectele cu munca deja pregătită. Pentru a crea propriul șablon, deschideți meniul unui proiect și alegeți „Salvați ca șablon”.",
     "admins_only": "Doar administratorii acestui proiect pot face asta.",
     "load_failed": "Nu am putut încărca acest proiect",
     "count": {
@@ -63,6 +63,7 @@
       "roles_description": "Persoanele devin roluri pe care le completați data viitoare. Același rol, același nume. Lăsați gol pentru a scoate persoana.",
       "role_of": "Rolul lui {name}",
       "role_placeholder": "Designer, de exemplu",
+      "person": "Persoana {number}",
       "start_question": "Care zi este ziua 1?",
       "start_description": "Toate celelalte date se numără de aici.",
       "moves_weekends": "Mutați datele din weekend pe luni",

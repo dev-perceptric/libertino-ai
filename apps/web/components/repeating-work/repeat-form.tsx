@@ -30,6 +30,8 @@ import { RepeatingWorkService } from "@/services/repeating-work.service";
 import { LAST_DAY } from "./describe-rule";
 import { NextDates } from "./next-dates";
 import { DayField, NumberInput, RepeatFieldset, WeekdayToggles } from "./repeat-fields";
+import type { TRuleError } from "./rule-errors";
+import { useRuleErrors } from "./rule-errors";
 
 const repeatingWorkService = new RepeatingWorkService();
 
@@ -78,15 +80,20 @@ const getDue = (dueAfter: number | null): TDue => {
   return dueAfter ? "later" : "same_day";
 };
 
+/** Where the date starts. One that passed already can't be picked anymore, so it shows today. */
+const getFirstStart = (rule: TRepeatRule | undefined): string => {
+  if (!rule?.next_date) return daysAfter(today(), 1);
+  return rule.next_date < today() ? today() : rule.next_date;
+};
+
 const toDraft = (rule: TRepeatRule | undefined): TDraft => {
-  const tomorrow = daysAfter(today(), 1);
   if (!rule)
     return {
       every: 1,
       unit: "week",
       weekdays: undefined,
       monthDay: undefined,
-      starts: tomorrow,
+      starts: getFirstStart(rule),
       due: "same_day",
       dueDays: USUAL_DUE_DAYS,
       endsOn: null,
@@ -98,7 +105,7 @@ const toDraft = (rule: TRepeatRule | undefined): TDraft => {
     unit: rule.unit,
     weekdays: rule.weekdays.length ? rule.weekdays : undefined,
     monthDay: (rule.unit === "month" && rule.month_day) || undefined,
-    starts: rule.next_date ?? tomorrow,
+    starts: getFirstStart(rule),
     due: getDue(rule.due_after),
     dueDays: rule.due_after || USUAL_DUE_DAYS,
     endsOn: rule.ends_on,
@@ -107,10 +114,14 @@ const toDraft = (rule: TRepeatRule | undefined): TDraft => {
   };
 };
 
+/** Nobody picked another date, so the rule keeps its own. That can be one that passed while it waited. */
+const keepsDate = (draft: TDraft, rule: TRepeatRule | undefined): rule is TRepeatRule =>
+  Boolean(rule?.next_date) && draft.starts === getFirstStart(rule);
+
 const toSchedule = (draft: TDraft, every: number, rule: TRepeatRule | undefined): TRepeatSchedule => {
   const startDay = parseDay(draft.starts).getDate();
   // A yearly rule from 29 February can have its next date on the 28th, and keeps the 29th
-  const isSameYearly = rule?.unit === "year" && rule.next_date === draft.starts;
+  const isSameYearly = keepsDate(draft, rule) && rule.unit === "year";
   const monthDays: Readonly<Record<TRepeatUnit, number | null>> = {
     day: null,
     week: null,
@@ -132,19 +143,21 @@ type Props = {
   /** The rule to change. Without one a new one is made. */
   rule: TRepeatRule | undefined;
   onClose: () => void;
-  /** The lists are out of date now. */
-  onChanged: () => void;
+  onSaved: () => void;
+  /** Someone else may have made or stopped it meanwhile. */
+  onFailed: () => void;
 };
 
 /** When a work item repeats, for how long, and what the copies get. */
 export function RepeatForm(props: Props) {
-  const { workspaceSlug, projectId, issueId, rule, onClose, onChanged } = props;
+  const { workspaceSlug, projectId, issueId, rule, onClose, onSaved, onFailed } = props;
   // states
   const [draft, setDraft] = useState(() => toDraft(rule));
   const [errors, setErrors] = useState<TErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   // plane hooks
   const { t } = useTranslation();
+  const getRuleError = useRuleErrors();
   // derived values
   const { every, unit, starts, due, dueDays, endsOn } = draft;
 
@@ -158,7 +171,12 @@ export function RepeatForm(props: Props) {
   const dates = useMemo((): TRepeatDatesParams | undefined => {
     if (!draft.every || !draft.starts || (draft.unit === "week" && draft.weekdays && !draft.weekdays.length))
       return undefined;
-    return { ...toSchedule(draft, draft.every, rule), next_date: draft.starts, ends_on: draft.endsOn };
+    return {
+      ...toSchedule(draft, draft.every, rule),
+      ...(rule ? { rule: rule.id } : {}),
+      ...(keepsDate(draft, rule) ? {} : { next_date: draft.starts }),
+      ends_on: draft.endsOn,
+    };
   }, [draft, rule]);
 
   const getErrors = (): TErrors => ({
@@ -178,9 +196,8 @@ export function RepeatForm(props: Props) {
     if (Object.keys(found).length || !every) return;
 
     const dueAfter: Readonly<Record<TDue, number | null>> = { none: null, same_day: 0, later: dueDays };
-    const payload: TRepeatRulePayload = {
+    const payload: Omit<TRepeatRulePayload, "next_date"> = {
       ...toSchedule(draft, every, rule),
-      next_date: starts,
       ends_on: endsOn,
       waits_for_last: draft.waits,
       copies: draft.copies,
@@ -188,22 +205,30 @@ export function RepeatForm(props: Props) {
     };
     setIsSubmitting(true);
     try {
-      if (rule) await repeatingWorkService.change(workspaceSlug, projectId, rule.id, payload);
-      else await repeatingWorkService.add(workspaceSlug, projectId, { ...payload, work_item: issueId });
+      if (rule)
+        await repeatingWorkService.change(workspaceSlug, projectId, rule.id, {
+          ...payload,
+          ...(keepsDate(draft, rule) ? {} : { next_date: starts }),
+        });
+      else
+        await repeatingWorkService.add(workspaceSlug, projectId, {
+          ...payload,
+          next_date: starts,
+          work_item: issueId,
+        });
       setToast({ type: "success", title: t(rule ? "repeating_work.form.changed" : "repeating_work.form.saved") });
       onClose();
-      onChanged();
+      onSaved();
     } catch (error) {
-      const { error: message, field } = (error ?? {}) as { error?: string; field?: keyof TErrors };
-      if (message && field) setErrors({ [field]: message });
+      const { error: message, field } = (error ?? {}) as TRuleError;
+      if (message && field) setErrors({ [field]: getRuleError(error) ?? message });
       else {
         setToast({
           type: "error",
           title: t("repeating_work.form.not_saved"),
           message: message ?? t("client_portal.common.try_again"),
         });
-        // Someone else may have made or stopped it meanwhile
-        onChanged();
+        onFailed();
       }
       setIsSubmitting(false);
     }

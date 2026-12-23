@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 // plane imports
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -29,6 +29,7 @@ import { showErrorToast } from "@/components/client-portal/team/helper";
 import type { DataTableColumn } from "@/components/common/data-table";
 import { DataTable } from "@/components/common/data-table";
 // hooks
+import { keepFocus } from "@/hooks/keep-focus";
 import { useProjectTemplates, useReloadProjectTemplates } from "@/hooks/use-project-templates";
 import useSize from "@/hooks/use-window-size";
 // services
@@ -61,6 +62,8 @@ const factColumn = (
 /** Every template of the workspace, to use, change or put away. */
 export function TemplateList(props: { workspaceSlug: string }) {
   const { workspaceSlug } = props;
+  // refs
+  const rootRef = useRef<HTMLDivElement>(null);
   // states
   const [isArchived, setIsArchived] = useState(false);
   // What stays here while its dialog closes, so nothing goes blank on the way out
@@ -81,10 +84,21 @@ export function TemplateList(props: { workspaceSlug: string }) {
   };
   const close = (): void => setIsOpen(false);
 
+  /** The row goes away with its menu, so the keyboard goes on in the one that takes its place, or in the tabs. */
+  const getNextFocus = (id: string): (() => HTMLElement | null | undefined) => {
+    const position = templates?.findIndex((template) => template.id === id) ?? 0;
+    return () => {
+      const menus = rootRef.current?.querySelectorAll<HTMLElement>("tbody button") ?? [];
+      return menus[Math.min(position, menus.length - 1)] ?? rootRef.current?.querySelector('[aria-selected="true"]');
+    };
+  };
+
   const handleArchive = async ({ id, name, archived }: TProjectTemplate): Promise<void> => {
+    const findNext = getNextFocus(id);
     try {
       await templatesService.change(workspaceSlug, id, { archived: !archived });
       await reloadTemplates();
+      keepFocus(findNext);
       setToast({
         type: "success",
         title: t(archived ? "project_templates.list.restored_toast" : "project_templates.list.archived_toast", {
@@ -98,6 +112,7 @@ export function TemplateList(props: { workspaceSlug: string }) {
 
   const handleDelete = async (): Promise<void> => {
     if (!opened) return;
+    const findNext = getNextFocus(opened.template.id);
     setIsDeleting(true);
     try {
       await templatesService.remove(workspaceSlug, opened.template.id);
@@ -107,6 +122,7 @@ export function TemplateList(props: { workspaceSlug: string }) {
         title: t("project_templates.list.deleted_toast", { name: opened.template.name }),
       });
       await reloadTemplates();
+      keepFocus(findNext);
     } catch (deleteError) {
       showErrorToast(t("project_templates.list.failed"), deleteError, t("client_portal.common.try_again"));
     } finally {
@@ -134,9 +150,11 @@ export function TemplateList(props: { workspaceSlug: string }) {
       content: t("project_templates.list.name"),
       tdRender: (template) => (
         <span className="flex min-w-0 flex-col gap-0.5 py-1 whitespace-normal">
-          <span className="text-body-xs-medium break-words text-primary">{template.name}</span>
+          <span className="text-body-xs-medium wrap-anywhere text-primary">{template.name}</span>
           {template.description && (
-            <span className="line-clamp-2 text-caption-md-regular text-tertiary">{template.description}</span>
+            <span className="line-clamp-2 text-caption-md-regular wrap-anywhere text-tertiary">
+              {template.description}
+            </span>
           )}
           {isPhone && <span className="text-caption-md-regular text-secondary">{getFacts(template)}</span>}
         </span>
@@ -229,7 +247,7 @@ export function TemplateList(props: { workspaceSlug: string }) {
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={rootRef} className="flex flex-col gap-4">
       <div className="self-start">
         <Tabs
           variant="contained"
