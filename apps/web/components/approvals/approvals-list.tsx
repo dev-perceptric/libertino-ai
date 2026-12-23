@@ -15,6 +15,7 @@ import type { TApprovalDecided, TApprovalDecision, TApprovalScope } from "@plane
 // components
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
 import { showErrorToast } from "@/components/client-portal/team/helper";
+import { ApproveUnmarked } from "@/components/week-review/approve-unmarked";
 // hooks
 import { useApprovals, useReloadApprovals } from "@/hooks/use-approvals";
 import { getNearest, useFocusNext } from "@/hooks/use-focus-next";
@@ -64,23 +65,33 @@ export function ApprovalsList(props: Props) {
   const { total, results } = data;
   const pickedIds = results.filter(({ id }) => picked.has(id)).map(({ id }) => id);
 
+  /** What failed stays, so people can read why. The next load takes it away. */
+  const settle = async (decided: string[], failed: Record<string, string>) => {
+    setErrors(failed);
+    await mutate(
+      { total: total - decided.length, results: results.filter(({ id }) => !decided.includes(id)) },
+      { revalidate: false }
+    );
+    void reload({ keepsList: Object.keys(failed).length > 0 });
+  };
+
   const decide = async (ids: string[], state: TApprovalDecision, note?: string) => {
     setBusy({ ids, state });
+    // What changed since it was shown stays for another look
+    const versions = Object.fromEntries(
+      results.filter(({ id, version }) => version && ids.includes(id)).map(({ id, version }) => [id, version])
+    );
     try {
       // With nothing decided at all the same answer comes as an error
-      const { decided, failed } = await approvalsService.decide(workspaceSlug, ids, state, note).catch((answer) => {
-        if (isDecided(answer)) return answer;
-        throw answer;
-      });
+      const { decided, failed } = await approvalsService
+        .decide(workspaceSlug, ids, state, note, versions)
+        .catch((answer) => {
+          if (isDecided(answer)) return answer;
+          throw answer;
+        });
       setToSendBack([]);
       setPicked(new Set());
-      setErrors(Object.fromEntries(failed.map((row) => [row.id, row.error])));
-      // What failed stays, so people can read why. The next load takes it away
-      await mutate(
-        { total: total - decided.length, results: results.filter(({ id }) => !decided.includes(id)) },
-        { revalidate: false }
-      );
-      void reload({ keepsList: failed.length > 0 });
+      await settle(decided, Object.fromEntries(failed.map((row) => [row.id, row.error])));
       if (decided.length > 0)
         setToast({
           type: "success",
@@ -111,6 +122,14 @@ export function ApprovalsList(props: Props) {
         empty
       ) : (
         <>
+          <span className="self-start empty:hidden">
+            <ApproveUnmarked
+              workspaceSlug={workspaceSlug}
+              approvals={results}
+              isDisabled={Boolean(busy)}
+              onDone={settle}
+            />
+          </span>
           {results.length > 1 && (
             <div className="px-2">
               <Checkbox

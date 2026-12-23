@@ -48,6 +48,8 @@ def approval_data(rules, approval, record, reader, team):
         "person": person_data(approval.person),
         "waits_for": [person_name(user) for user in team.of(approval.person, approval.approver)],
         "card": rules.card(record, reader),
+        # Send it back with the answer, as ``versions``
+        "version": rules.version(record),
     }
 
 
@@ -113,6 +115,8 @@ class DecideSerializer(serializers.Serializer):
         error_messages={key: "Say yes or send it back." for key in ("required", "null", "invalid_choice")},
     )
     note = serializers.CharField(required=False, allow_blank=True, default="", max_length=5000)
+    # What the list said about each one, by approval id. One that changed since isn't decided
+    versions = serializers.DictField(child=serializers.CharField(allow_blank=True), required=False)
 
 
 class ApprovalDecideEndpoint(ApprovalsBaseView):
@@ -138,7 +142,13 @@ class ApprovalDecideEndpoint(ApprovalsBaseView):
                     raise Approval.DoesNotExist
                 rows = Approval.objects.filter(pk=approval_id)
                 decide_row(
-                    found[approval_id], rows, by=request.user, state=data["state"], note=data["note"], team=self.team
+                    found[approval_id],
+                    rows,
+                    by=request.user,
+                    state=data["state"],
+                    note=data["note"],
+                    team=self.team,
+                    version=data.get("versions", {}).get(str(approval_id)),
                 )
                 decided.append(str(approval_id))
                 continue
@@ -232,6 +242,8 @@ class ApprovalSettingsEndpoint(ApprovalsBaseView):
             row.is_on = is_on
             row.save()
             record_activity(row, "updated", actor=request.user, changes=changes)
+            if changes:
+                shown[kind].on_switched(self.workspace, is_on, request.user)
         return self.answer(slug)
 
 

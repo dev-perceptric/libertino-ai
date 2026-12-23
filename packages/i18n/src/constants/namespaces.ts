@@ -32,6 +32,7 @@ export const NAMESPACES = [
   "stickies",
   "template",
   "time-tracking",
+  "time-weeks",
   "tour",
   "update",
   "wiki",

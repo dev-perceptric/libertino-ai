@@ -53,6 +53,7 @@ export * from "./state";
 export * from "./stickies";
 export * from "./team-dashboard";
 export * from "./time-tracking";
+export * from "./time-weeks";
 export * from "./timezone";
 export * from "./users";
 export * from "./utils";

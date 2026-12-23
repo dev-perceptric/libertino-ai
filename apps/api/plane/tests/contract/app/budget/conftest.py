@@ -3,6 +3,9 @@
 # See the LICENSE file for details.
 
 import pytest
+
+# It keeps the clock it finds when it loads. In a test with ``clock`` that would be the stopped one, for good
+import rest_framework.throttling  # noqa: F401
 from freezegun import freeze_time
 from rest_framework.test import APIClient
 

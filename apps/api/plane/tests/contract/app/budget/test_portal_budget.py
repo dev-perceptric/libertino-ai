@@ -266,6 +266,22 @@ class TestTheNumbers:
             admin.ok("patch", f"time/entries/{second['id']}/", {"service_id": None})
         assert updated() == "2026-06-16"
 
+    @pytest.mark.parametrize(
+        "change", [{"changes": {"service_id": None}}, {"changes": {"is_billable": False}}, {"delete": True}]
+    )
+    def test_many_hours_at_once_move_last_updated_too(
+        self, admin, web, bakery, item, contact, clock, django_capture_on_commit_callbacks, change
+    ):
+        clock("2026-06-10")
+        plan = admin.make_retainer([DESIGN], project_id=str(web.id), client_sees="hours")
+        entries = [admin.logged(item, minutes=60, date="2026-06-10")["id"] for _ in range(3)]
+        cleo, path = contact(bakery), f"budgets/{plan['id']}/"
+        clock("2026-06-12")
+        with django_capture_on_commit_callbacks(execute=True):
+            answer = admin.ok("post", "time/entries/change/", {"entry_ids": entries[:2], **change})
+        assert answer["changed"] == 2
+        assert str(cleo.ok("get", path)["updated_at"])[:10] == "2026-06-12"
+
     def test_hours_nobody_pays_for_go_without_a_trace(
         self, admin, web, bakery, item, contact, clock, django_capture_on_commit_callbacks
     ):

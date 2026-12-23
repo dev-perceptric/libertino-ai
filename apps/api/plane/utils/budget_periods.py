@@ -62,17 +62,31 @@ class PeriodSums(LineSums):
 
     The fee is earned by the day, whether the hours are used or not. Only hours say whether it's over.
     ``approved`` are the billed minutes that were approved: extra hours are only charged once they are.
+    ``approved_worked`` are the worked ones, for a line with a fixed price.
     Without a ``period`` the line isn't in the one that's shown, and it comes to nothing.
     """
 
-    def __init__(self, line, worked=0, billed=0, today=None, *, period=None, hours=NO_HOURS, approved=None, row=None):
+    def __init__(
+        self,
+        line,
+        worked=0,
+        billed=0,
+        today=None,
+        *,
+        period=None,
+        hours=NO_HOURS,
+        approved=None,
+        approved_worked=None,
+        row=None,
+    ):
         self.period = period
         self.hours = hours
         # The stored ServicePeriod, and the first day of each period the carried hours come from
         self.row = row
         self.sources = ()
         self.approved = billed if approved is None else approved
-        super().__init__(line, worked, billed, today)
+        used = self.approved if line.billing == Billing.HOURS else approved_worked
+        super().__init__(line, worked, billed, today, approved=used)
         self.planned_minutes = self._available()
 
     @property
@@ -185,10 +199,11 @@ def with_terms(line, terms):
 def line_months(rows, minutes, today) -> list[PeriodSums]:
     """One line in each period that ran, the oldest first.
 
-    ``rows`` are its ``ServicePeriod``s, and ``minutes`` has what was worked, billed and approved by period id.
+    ``rows`` are its ``ServicePeriod``s. ``minutes`` has by period id what was worked, billed and approved, and how
+    much of the approved time was worked.
     """
     lines = [with_terms(row.service, row) for row in rows]
-    used = [minutes.get(row.period_id, (0, 0, 0)) for row in rows]
+    used = [minutes.get(row.period_id, (0, 0, 0, 0)) for row in rows]
     if rows and rows[0].service.billing == Billing.HOURS:
         hours = carry_on(
             [
@@ -200,14 +215,15 @@ def line_months(rows, minutes, today) -> list[PeriodSums]:
                     extra=row.extra,
                     corrected=row.corrected_minutes,
                 )
-                for line, row, (_, billed, _) in zip(lines, rows, used)
+                for line, row, (_, billed, *_) in zip(lines, rows, used)
             ]
         )
     else:
         hours = [NO_HOURS] * len(rows)
     months = []
-    for line, row, (worked, billed, approved), own_hours in zip(lines, rows, used, hours):
-        sums = PeriodSums(line, worked, billed, today, period=row.period, hours=own_hours, approved=approved, row=row)
+    for line, row, (worked, billed, *approved), own_hours in zip(lines, rows, used, hours):
+        counts = dict(zip(("approved", "approved_worked"), approved))
+        sums = PeriodSums(line, worked, billed, today, period=row.period, hours=own_hours, row=row, **counts)
         sums.sources = tuple(
             (rows[index].period.starts_on if index >= 0 else None, minutes) for index, minutes in own_hours.sources
         )
@@ -257,8 +273,11 @@ def retainer_periods(budgets, today: date, entries: Q = Q()) -> dict[UUID, list[
 
 
 def _minutes_by_period(rows, entries):
-    """What was worked, billed and approved on each line in each period. Time finds its period by its date."""
-    minutes = defaultdict(lambda: defaultdict(lambda: (0, 0, 0)))
+    """What was worked, billed and approved on each line in each period, the last one as billed and as worked.
+
+    Time finds its period by its date.
+    """
+    minutes = defaultdict(lambda: defaultdict(lambda: (0, 0, 0, 0)))
     found = (
         live_time()
         .filter(entries, service__in=rows)
@@ -273,6 +292,7 @@ def _minutes_by_period(rows, entries):
             worked=Sum("minutes"),
             billed=Sum("billable_minutes"),
             approved=Sum("billable_minutes", filter=approved_time(), default=0),
+            approved_worked=Sum("minutes", filter=approved_time(), default=0),
         )
     )
     for service_id, period_id, *counts in found:

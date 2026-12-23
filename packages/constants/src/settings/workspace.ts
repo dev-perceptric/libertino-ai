@@ -122,6 +122,14 @@ export const WORKSPACE_SETTINGS: Record<TWorkspaceSettingsTabs, TWorkspaceSettin
     access: [EUserWorkspaceRoles.ADMIN],
     highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/holidays/`,
   },
+  time: {
+    key: "time",
+    i18n_label: "time.title",
+    href: `/settings/time`,
+    access: [EUserWorkspaceRoles.ADMIN],
+    module: "time",
+    highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/time/`,
+  },
   approvals: {
     key: "approvals",
     i18n_label: "approvals.title",
@@ -173,6 +181,7 @@ export const GROUPED_WORKSPACE_SETTINGS: Record<WORKSPACE_SETTINGS_CATEGORY, TWo
   [WORKSPACE_SETTINGS_CATEGORY.TEAM]: [
     WORKSPACE_SETTINGS["working-hours"],
     WORKSPACE_SETTINGS["holidays"],
+    WORKSPACE_SETTINGS["time"],
     WORKSPACE_SETTINGS["approvals"],
     WORKSPACE_SETTINGS["time-off"],
   ],

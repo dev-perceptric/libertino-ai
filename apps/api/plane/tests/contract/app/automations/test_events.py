@@ -62,6 +62,12 @@ class TestTime:
         assert (run.state, run.record_id, run.depth) == ("done", TimeEntry.objects.get().id, 0)
         assert run.started_by == {"kind": "event", "actor": "Omar Reed", "actor_id": str(omar.id)}
 
+    def test_time_without_a_work_item(self, tess, ws, omar, web, after, told):
+        add_rule(tess, ws, "time_entry.logged", [tell("person", text="{person} {name}")])
+        data = {**self.body(), "project_id": str(web.id), "note": "Kick-off call"}
+        after(omar, "post", "/time/entries/", data, 201)
+        assert told.texts == ["Omar Reed Kick-off call"]
+
     def test_time_from_the_timer(self, rule, omar, web, item, after, told):
         Timer.objects.create(issue=item, project=web, user=omar, seconds=600)
         after(omar, "post", "/timer/stop/", self.body(10), 204)

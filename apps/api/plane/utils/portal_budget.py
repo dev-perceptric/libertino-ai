@@ -304,26 +304,34 @@ def client_time_data(entry: TimeEntry, minutes, budget, shared_items) -> dict:
     }
 
 
-def time_taken_off(line, day) -> None:
-    """Move "last updated" of the client's page along once time on this line and day is gone or no longer billed.
+def time_taken_off(places) -> None:
+    """Move "last updated" of the client's pages along once time on these lines and days is gone or no longer billed.
 
     What's still there says itself when it changed. Past the hours a client reads nothing changed for them, so
     then it stays as it was.
     """
-    if line is not None:
-        transaction.on_commit(lambda: _touch_if_seen(line, day), robust=True)
+    days = defaultdict(set)
+    for line, day in places:
+        if line is not None:
+            days[line.budget_id].add((line.id, day))
+    if days:
+        transaction.on_commit(lambda: _touch_if_seen(days), robust=True)
 
 
-def _touch_if_seen(line, day):
-    budget = Budget.objects.select_related("workspace", "client__workspace").filter(pk=line.budget_id).first()
-    if budget is None or budget.client_sees == ClientSees.NOTHING:
-        return
-    for sums in client_periods([budget], today_in(budget.workspace))[budget.id]:
-        if sums.period and not sums.period.starts_on <= day <= sums.period.ends_on:
-            continue
-        own = next((own for own in hours_lines(sums) if own.line.line.id == line.id), None)
-        if own and (own.limit is None or own.used < own.limit):
+def _touch_if_seen(days):
+    budgets = Budget.objects.select_related("workspace", "client__workspace").filter(pk__in=days)
+    for budget in budgets.exclude(client_sees=ClientSees.NOTHING):
+        periods = client_periods([budget], today_in(budget.workspace))[budget.id]
+        if any(_is_seen(sums, days[budget.id]) for sums in periods):
             Budget.objects.filter(pk=budget.pk).update(updated_at=timezone.now())
+
+
+def _is_seen(sums, places) -> bool:
+    period = sums.period
+    line_ids = {line_id for line_id, day in places if not period or period.starts_on <= day <= period.ends_on}
+    return any(
+        own.line.line.id in line_ids and (own.limit is None or own.used < own.limit) for own in hours_lines(sums)
+    )
 
 
 def budget_section(companies, contacts):

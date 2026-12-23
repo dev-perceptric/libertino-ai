@@ -17,9 +17,6 @@ import { useDuration } from "./helper";
 
 type TLine = TWorkItemLine["lines"][number];
 
-export const isUsedUp = (error: unknown): error is TUsedUpConflict =>
-  (error as Partial<TUsedUpConflict> | undefined)?.code === "used_up";
-
 /** How the hours of a line go on: "1h 15m left in July", or that it's used up. */
 export const useLineHint = () => {
   const { t } = useTranslation();

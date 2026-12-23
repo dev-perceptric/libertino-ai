@@ -11,6 +11,7 @@ A model takes part with two members, and six more if it needs them:
 - ``webhook_data(self) -> dict``: what webhooks send. No money, private notes or reasons.
 - ``WEBHOOK_FIELDS = ("name", "date")``: the fields whose old and new values webhooks may send. None without it.
 - ``shows_money_to(self, user) -> bool``: who reads its money changes. Without it, workspace admins do.
+- ``hides_from(self, user, slug) -> hides(field, value) | None``: old and new values this person can't read.
 - ``RECORD_MODULE = "planning"``: the history is gone while this module is off.
 - ``history_for(self, user)``: when someone who opens the record may not read all of its history. What it returns has
   ``visible(rows) -> QuerySet`` for the rows they may read, and ``clean(rows)`` to take values out of a page of them.

@@ -13,7 +13,7 @@ import { today, useDuration } from "@/components/time-tracking/helper";
 // local imports
 import { Answer } from "../answer";
 import { BudgetBar } from "../budget-bar";
-import { getBarMinutes, useHoursLabel, useIncludedLabel, useMoney } from "../helper";
+import { getBarMinutes, getWaitingInBar, useHoursLabel, useIncludedLabel, useMoney } from "../helper";
 import { usePeriodName } from "./helper";
 import { useExtraHours, useWhereFrom } from "./where-from";
 
@@ -34,6 +34,9 @@ export function MonthAnswer(props: { budget: TBudgetDetail; period: TBudgetPerio
   // derived values
   const { currency, lines, planned_minutes, left_minutes } = budget;
   const title = getHoursLabel(budget);
+  const waiting = getWaitingInBar(lines);
+  const getWaiting = (minutes: number) =>
+    minutes > 0 && t("time_weeks.budget.waiting", { hours: formatDuration(minutes) });
   const sources = lines.flatMap(({ month }) => month?.sources ?? []);
   const extraBy = RULES.map((rule) => ({
     rule,
@@ -54,6 +57,7 @@ export function MonthAnswer(props: { budget: TBudgetDetail; period: TBudgetPerio
                   used: formatDuration(budget.used_of_planned_minutes),
                   total: formatDuration(planned_minutes),
                 }),
+                getWaiting(budget.waiting_minutes),
                 getWhereFrom(period, every, period.own_minutes, sources),
                 ...extraBy.map(({ rule, minutes }) => getExtra(period, every, rule, minutes)),
                 getIncluded(budget),
@@ -66,7 +70,8 @@ export function MonthAnswer(props: { budget: TBudgetDetail; period: TBudgetPerio
             used={getBarMinutes(budget)}
             total={planned_minutes}
             nearly={budget.warn_first}
-            label={title}
+            waitingMinutes={waiting}
+            label={[title, getWaiting(waiting)].filter(Boolean).join(" · ")}
           />
         )}
       </Answer>

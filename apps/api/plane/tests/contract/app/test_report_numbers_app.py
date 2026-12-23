@@ -10,7 +10,7 @@ from datetime import date, datetime, timedelta, timezone
 import pytest
 from django.utils import timezone as django_timezone
 
-from plane.db.models import IssueLabel, Label, ProjectUpdate
+from plane.db.models import IssueLabel, Label, ProjectUpdate, TimeEntry
 from plane.tests.contract.app.report_fixtures import *  # noqa: F403
 from plane.tests.contract.app.report_fixtures import (
     TODAY,
@@ -28,6 +28,7 @@ from plane.utils.reporting.catalog import SOURCES
 from plane.utils.reporting.definition import clean_definition
 from plane.utils.reporting.periods import ReportError
 from plane.utils.reporting.query import Reader, all_rows, count_rows, report_records, run_report
+from plane.utils.reporting.words import WORDS
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -216,6 +217,23 @@ class TestTotals:
         records = report_records(_define("hours", ["minutes"], ["work_item"]), reader, gone["keys"], "minutes")
         assert records["value"] == 12
         assert records["results"][0]["url"] is None and records["results"][0]["work_item"] == gone["names"][0]
+
+    def test_time_without_a_work_item(self, ws, tess, web):
+        for minutes, note in ((30, "Kick-off call"), (15, "")):
+            fields = {"project": web, "user": tess, "date": TODAY, "minutes": minutes, "note": note}
+            TimeEntry.objects.create(**fields)
+        grouped = _define("hours", ["minutes"], ["work_item"])
+        answer = _run(grouped, tess, ws)
+        [row] = [row for row in answer["rows"] if row["level"] == 1]
+        # The page and files have their own word for it
+        assert (row["names"], row["values"]["minutes"], WORDS["none.work_item"]) == ([None], 45, "No work item")
+        records = report_records(grouped, Reader(tess, ws, TODAY, 1), row["keys"], "minutes")
+        assert sorted(record["work_item"] for record in records["results"]) == ["", "Kick-off call"]
+        listed = _run(_define("hours", ["work_item", "minutes"]), tess, ws)
+        assert {row["values"]["work_item"]: row["values"]["minutes"] for row in listed["rows"]} == {
+            "Kick-off call": 30,
+            "": 15,
+        }
 
 
 class TestPeriods:

@@ -6,10 +6,9 @@
 
 import { useState } from "react";
 import { observer } from "mobx-react";
-import useSWR from "swr";
+import { v4 as uuidv4 } from "uuid";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
-import { ComboboxField } from "@makeplane/propel/components/combobox-field";
 import { Icon } from "@makeplane/propel/components/icon";
 import { ChevronRightOutline } from "@makeplane/propel/icons";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
@@ -20,25 +19,21 @@ import { addDays, cn, getWeekStart } from "@plane/utils";
 // components
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
 import { PageHead } from "@/components/core/page-title";
-import { showTimeError, today, useDuration } from "@/components/time-tracking/helper";
+import { isUsedUp, showTimeError, today, useDuration } from "@/components/time-tracking/helper";
+import { WorkItemField } from "@/components/time-tracking/project-and-item";
+import { saveNewEntry } from "@/components/time-tracking/save-new-entry";
 import { TimeFormDialog } from "@/components/time-tracking/time-form-dialog";
-import { isUsedUp } from "@/components/time-tracking/used-up";
 // hooks
 import { useUserProfile } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
-import useDebounce from "@/hooks/use-debounce";
 import { useMyPlan, useReloadPlan } from "@/hooks/use-planning";
-import { useReloadTime, useWorkItemTime } from "@/hooks/use-time-tracking";
+import { useReloadTime } from "@/hooks/use-time-tracking";
 // services
-import { ProjectService } from "@/services/project";
 import { TimeTrackingService } from "@/services/time-tracking.service";
 // local imports
 import { DAYS_IN_WEEK, getProjectColor, MAYBE_LINE, usePlanText } from "./helper";
 
-const projectService = new ProjectService();
 const timeTrackingService = new TimeTrackingService();
-
-const SEARCH_AFTER = 300;
 
 type TProjectBooking = TMyBooking & { project: NonNullable<TMyBooking["project"]> };
 type TLogging = { date: string; booking: TProjectBooking };
@@ -52,7 +47,7 @@ const getMissing = ({ minutes, logged_minutes: logged }: TMyBooking) => Math.max
 const canBeLogged = (booking: TMyBooking): booking is TProjectBooking =>
   hasProject(booking) && booking.logged_minutes !== null && getMissing(booking) > 0;
 
-/** Logs planned hours: on a work item someone picks, or when a line of the budget has a question about them. */
+/** Logs planned hours: on a work item if there is one, or when a line of the budget has a question about them. */
 function LogPlannedDialog(props: {
   workspaceSlug: string;
   logging: TLogging | null;
@@ -62,30 +57,17 @@ function LogPlannedDialog(props: {
   const { workspaceSlug, logging, onClose, onSaved } = props;
   const project = logging?.booking.project;
   // states
-  const [search, setSearch] = useState("");
-  const [chosen, setChosen] = useState<TWorkItem | null>(null);
-  const [error, setError] = useState<string | undefined>();
+  const [chosen, setChosen] = useState<TWorkItem | null | undefined>();
+  // Asking again after a lost answer saves it once
+  const [entryId, setEntryId] = useState(() => uuidv4());
   // hooks
-  const query = useDebounce(search, SEARCH_AFTER);
   const { t } = useTranslation();
-  const { data: found } = useSWR(
-    project ? `PLAN_WORK_ITEMS_${workspaceSlug}_${project.id}_${query}` : null,
-    () =>
-      projectService.projectIssuesSearch(workspaceSlug, project?.id ?? "", { search: query, workspace_search: false }),
-    { keepPreviousData: true }
-  );
-  const picked = chosen ?? logging?.booking.work_item ?? null;
-  const { data: workItemTime } = useWorkItemTime(workspaceSlug, project?.id ?? "", picked?.id ?? "");
   // derived values
-  const results = (found ?? []).map((item) => ({
-    id: item.id,
-    label: `${item.project__identifier}-${item.sequence_id} ${item.name}`,
-  }));
+  const picked = chosen === undefined ? (logging?.booking.work_item ?? null) : chosen;
 
   const close = () => {
-    setChosen(null);
-    setSearch("");
-    setError(undefined);
+    setChosen(undefined);
+    setEntryId(uuidv4());
     onClose();
   };
 
@@ -93,45 +75,33 @@ function LogPlannedDialog(props: {
     <TimeFormDialog
       isOpen={Boolean(logging)}
       title={t("time.form.log")}
-      clientName={(picked && workItemTime?.client_name) || null}
+      workItem={project?.name}
       initial={{
-        minutes: logging ? getMissing(logging.booking) : 0,
+        minutes: logging ? getMissing(logging.booking) : null,
         date: logging?.date ?? today(),
         note: logging?.booking.note ?? "",
         is_billable: true,
       }}
-      place={picked && project ? { workspaceSlug, projectId: project.id, issueId: picked.id } : undefined}
+      place={project && { workspaceSlug, projectId: project.id, issueId: picked?.id ?? null }}
       onClose={close}
       onSave={async (payload) => {
-        if (!picked || !project) {
-          setError(t("time.form.work_item_required"));
-          return false;
-        }
-        await timeTrackingService.logTime(workspaceSlug, project.id, picked.id, payload);
+        if (!project) return;
+        await saveNewEntry(workspaceSlug, {
+          ...payload,
+          id: entryId,
+          project_id: project.id,
+          ...(picked && { issue_id: picked.id }),
+        });
         onSaved();
-        return true;
       }}
     >
-      <ComboboxField<string, TWorkItem>
-        size="lg"
-        label={t("time.form.work_item")}
-        placeholder={t("time.form.work_item_placeholder")}
-        searchLabel={t("time.form.work_item_search")}
-        empty={t("time.form.work_item_empty")}
-        items={picked && !results.some(({ id }) => id === picked.id) ? [picked, ...results] : results}
-        filteredItems={results}
-        getItemValue={(item) => item.id}
-        getItemLabel={(item) => item.label}
-        onInputValueChange={(value, details) => {
-          // Closing the list clears its search too, which must not start a new one
-          if (details.reason === "input-change") setSearch(value);
-        }}
-        value={picked?.id ?? null}
-        onValueChange={(id) => {
-          setChosen(results.find((item) => item.id === id) ?? null);
-          setError(undefined);
-        }}
-        error={error}
+      <WorkItemField
+        workspaceSlug={workspaceSlug}
+        label={t("time_weeks.work.item")}
+        projectId={project?.id ?? null}
+        projects={project ? [project] : []}
+        value={picked}
+        onChange={setChosen}
       />
     </TimeFormDialog>
   );

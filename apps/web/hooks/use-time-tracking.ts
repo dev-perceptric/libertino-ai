@@ -62,7 +62,14 @@ export const useTimer = (workspaceSlug: string) => {
     { revalidateOnFocus: true }
   );
   const setTimer = useCallback((timer: TTimer | null) => mutate(received(timer), { revalidate: false }), [mutate]);
-  return { canTrack, timer: (canTrack && data) || null, setTimer, reloadTimer: () => mutate() };
+  return {
+    canTrack,
+    /** The server said whether there's a timer. */
+    isLoaded: data !== undefined,
+    timer: (canTrack && data) || null,
+    setTimer,
+    reloadTimer: () => mutate(),
+  };
 };
 
 export const getTimerSeconds = (timer: TReceivedTimer) =>
@@ -87,8 +94,11 @@ export const useTimerSeconds = (timer: TReceivedTimer) => {
 export const useWorkItemTime = (workspaceSlug: string, projectId: string, issueId: string) => {
   const { allowPermissions } = useUserPermissions();
   const isTimeOn = useIsModuleOn(workspaceSlug, "time");
-  const canView = isTimeOn && allowPermissions(TEAM, EUserPermissionsLevel.PROJECT, workspaceSlug, projectId);
-  return useSWR(canView && issueId ? `${TIME_KEY}_ITEM_${issueId}` : null, () =>
+  const canView =
+    isTimeOn &&
+    Boolean(projectId && issueId) &&
+    allowPermissions(TEAM, EUserPermissionsLevel.PROJECT, workspaceSlug, projectId);
+  return useSWR(canView ? `${TIME_KEY}_ITEM_${issueId}` : null, () =>
     timeTrackingService.workItemTime(workspaceSlug, projectId, issueId, today())
   );
 };
