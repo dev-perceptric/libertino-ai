@@ -16,6 +16,7 @@ from django.utils import timezone
 # Module imports
 from plane.app.permissions import ROLE
 from plane.db.models import (
+    Billing,
     ClientCompany,
     ClientCompanyProject,
     ClientWorkItem,
@@ -25,6 +26,9 @@ from plane.db.models import (
 )
 
 MAX_MINUTES = 24 * 60
+
+# Nobody pays for work that's included in a budget
+IS_BILLED = Q(service__isnull=True) | ~Q(service__billing=Billing.NOT_BILLED)
 
 
 def latest_date():
