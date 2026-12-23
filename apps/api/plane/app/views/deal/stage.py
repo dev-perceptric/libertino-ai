@@ -42,10 +42,8 @@ class ReasonSerializer(serializers.Serializer):
 
 class StageBaseView(DealBaseView):
     def answer(self, status=200):
-        """All stages, with how many open deals are in each."""
-        counts = dict(
-            Deal.objects.filter(workspace=self.workspace).order_by().values_list("stage_id").annotate(count=Count("id"))
-        )
+        """All stages, with how many of the deals someone can open are in each."""
+        counts = dict(self.money.deals().order_by().values_list("stage_id").annotate(count=Count("id")))
         rows = [
             {
                 "id": str(stage.id),

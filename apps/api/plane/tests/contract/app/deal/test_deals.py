@@ -9,6 +9,7 @@ from unittest import mock
 
 import pytest
 
+from plane.bgtasks.deletion_task import soft_delete_related_objects
 from plane.db.models import (
     Budget,
     ClientCompany,
@@ -310,6 +311,28 @@ class TestChanging:
         )
         assert admin.ok("patch", url(make_deal(admin)), {"currency": "EUR"})["currency"] == "EUR"
 
+    def test_a_client_who_pays_without_cents(self, admin, make_deal, make_client):
+        deal = make_deal(admin, rough_value="100.50")
+        tokyo = str(make_client("Tokyo", currency="JPY").id)
+        assert admin.refused("patch", url(deal), {"client_id": tokyo}) == (
+            "JPY has no cents. Use a whole number.",
+            "rough_value",
+        )
+        assert Budget.objects.get().currency == "USD"
+        moved = admin.ok("patch", url(deal), {"client_id": tokyo, "rough_value": "100"})
+        assert (moved["currency"], moved["rough_value"]) == ("JPY", "100")
+
+    def test_its_notes_come_along_to_another_client(self, admin, bakery, make_deal, make_client):
+        """Else they'd go when the first client is deleted."""
+        deal = make_deal(admin)
+        admin.ok("post", url(deal, "notes"), {"html": "<p>Call in May</p>"})
+        admin.ok("post", f"clients/{bakery.id}/notes/", {"html": "<p>About the bakery</p>"})
+        admin.ok("patch", url(deal), {"client_id": str(make_client("Mill").id)})
+        assert admin.call("delete", f"clients/{bakery.id}/").status_code == 204
+        soft_delete_related_objects("db", "clientcompany", str(bakery.id))
+        [row] = admin.ok("get", url(deal, "timeline") + "?kind=note")["results"]
+        assert row["note"]["html"] == "<p>Call in May</p>"
+
     def test_the_main_contact_works_there(self, admin, bakery, make_deal, make_client):
         cleo = ClientContact.objects.create(company=bakery, email="cleo@example.com", name="Cleo Park")
         deal = admin.ok("patch", url(make_deal(admin)), {"main_contact_id": str(cleo.id)})
@@ -459,7 +482,7 @@ class TestItsHistory:
         rows = mia.ok("get", f"activity/deal/{deal['id']}/")["results"]
         new, talking = stage(ws, "new"), stage(ws, "talking")
         assert [(row["verb"], row["field"], row["old"], row["new"]) for row in rows] == [
-            ("moved", "stage", {"id": str(new.id), "name": "New"}, {"id": str(talking.id), "name": "In conversation"}),
+            ("moved", "stage", {"id": str(new.id), "name": "New"}, {"id": str(talking.id), "name": "Talking"}),
             ("updated", "name", "New website", "Shop"),
             ("updated", "rough_value", None, "5000.00"),
             ("updated", "expected_close", None, "2027-01-31"),

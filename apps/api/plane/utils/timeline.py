@@ -33,6 +33,10 @@ NOTE, MOVE, EVENT, MONEY_EVENT = "note", "move", "event", "money_event"
 COLUMNS = ("at", "row_id", "about", "about_id", "kind")
 # The move to another stage says these already
 SAID_BY_A_MOVE = ("moved", "won", "lost", "reopened")
+# So does the budget that's agreed with a win, or offered again
+WITH_ITS_DEAL = Q(record_type=Budget.RECORD_TYPE, field="state") & (
+    Q(old_value=BudgetState.PROPOSED.value) | Q(new_value=BudgetState.PROPOSED.value)
+)
 
 
 def timeline(reader, *, deals, client=None, only_notes=False, limit=50, offset=0) -> tuple[list[dict], int]:
@@ -100,6 +104,7 @@ def _events(reader, deals, model, records, with_money):
         rows = rows.exclude(verb__in=SAID_BY_A_MOVE)
     if model is Budget:
         # It's made along with its deal, which says so already
+        rows = rows.exclude(WITH_ITS_DEAL)
         rows = rows.exclude(verb="created", record_id__in=deals.order_by().values("budget_id"))
     # The fields of one change are one row in the list
     events = rows.order_by().values("event_id", "record_id", "record_type").annotate(at=Max("created_at"))
@@ -140,7 +145,7 @@ def _event_rows(reader, events, ids, money_ids):
         record_type__in={event["about"] for event in events},
         record_id__in={event["about_id"] for event in events},
     )
-    changes = history.filter(found).select_related("actor__avatar_asset")
+    changes = history.filter(found).exclude(WITH_ITS_DEAL).select_related("actor__avatar_asset")
     rows, records = {}, defaultdict(set)
     for change in changes.order_by("-created_at"):
         records[change.record_type].add(change.record_id)

@@ -10,6 +10,7 @@ a deal is in ``plane.utils.deals``.
 
 # Django imports
 from django.conf import settings
+from django.contrib.postgres.fields import ArrayField
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
@@ -224,8 +225,10 @@ class DealStep(BaseModel):
     )
     # ``start_work`` for the one the app adds itself. The web app translates its text
     kind = models.CharField(max_length=12, blank=True)
-    # When its person got an email about it
+    # When everyone it's for had an email about it, and who had one so far. Only a step for the admins has more than
+    # one of them, and their mornings come at different hours
     reminded_at = models.DateTimeField(null=True, blank=True)
+    reminded = ArrayField(models.UUIDField(), blank=True, default=list)
 
     class Meta:
         indexes = [models.Index(fields=["person", "done_at", "due_on"], name="deal_step_person_due_idx")]
