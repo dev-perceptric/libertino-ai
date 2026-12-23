@@ -101,7 +101,9 @@ class TestProjects:
 
     def test_an_archived_project_with_hours_stays(self, admin, web, entry):
         Project.objects.filter(pk=web.id).update(archived_at=timezone.now())
-        assert _delete_project(admin, web).status_code == 400
+        response = _delete_project(admin, web)
+        assert response.status_code == 400
+        assert "archived projects" in response.data["error"]
 
     @pytest.mark.parametrize("role, project_role, expected", [(15, 20, 400), (15, 15, 403), (5, 5, 403)])
     def test_who_gets_which_answer(self, web, entry, person, role, project_role, expected):
@@ -142,7 +144,9 @@ class TestClients:
 
     def test_archived_client_with_hours_stays(self, admin, bakery, entry):
         ClientCompany.objects.filter(pk=bakery.id).update(archived_at=timezone.now())
-        assert _delete_client(admin, bakery).status_code == 400
+        response = _delete_client(admin, bakery)
+        assert response.status_code == 400
+        assert "archived clients" in response.data["error"]
 
     def test_other_workspaces_and_other_roles(self, admin, other_ws, bakery, person, web):
         assert _delete_client(admin, other_ws.company).status_code == 404

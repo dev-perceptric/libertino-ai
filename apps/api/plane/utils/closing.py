@@ -42,6 +42,11 @@ CANT_DELETE = {
     ClientCompany: "This client has hours, so they can't be deleted. "
     "Archive them instead: the hours stay, and their people lose access.",
 }
+# There's nothing left to suggest for these
+CANT_DELETE_ARCHIVED = {
+    Project: "This project has hours on it, so it can't be deleted. It stays with your archived projects.",
+    ClientCompany: "This client has hours, so they can't be deleted. They stay with your archived clients.",
+}
 
 
 class ClosingError(Exception):
@@ -63,7 +68,7 @@ class AlreadyOpen(ClosingError):
 
 class CantDelete(Exception):
     def __init__(self, record, blocked_by):
-        super().__init__(CANT_DELETE[type(record)])
+        super().__init__((CANT_DELETE_ARCHIVED if record.archived_at else CANT_DELETE)[type(record)])
         self.payload = {"error": str(self), "blocked_by": blocked_by}
 
 
