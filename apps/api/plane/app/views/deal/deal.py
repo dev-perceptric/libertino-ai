@@ -22,7 +22,8 @@ from plane.app.views.deal.base import TEAM, DealBaseView
 from plane.db.models import BudgetKind, DealStep, StageKind
 from plane.utils import deals
 from plane.utils.api import asked_page
-from plane.utils.deal_data import DealRows, step_order
+from plane.utils.deal_data import DealRows
+from plane.utils.deal_steps import step_order
 from plane.utils.deal_value import column_totals
 
 COLUMN_LENGTH = 50

@@ -23,6 +23,7 @@ from plane.utils.deals import DealError, locked_deal
 from plane.utils.modules import NeedsModule
 from plane.utils.money import Money
 
+SHOWS_DEAL = ("already_won", "already_started")
 TEAM = [ROLE.ADMIN, ROLE.MEMBER]
 
 
@@ -31,10 +32,14 @@ class ChecksInput:
 
     def handle_exception(self, exc):
         if isinstance(exc, DealError):
-            return Response(exc.payload, status=exc.status)
+            return Response({**exc.payload, **self.about(exc)}, status=exc.status)
         if isinstance(exc, PortalError):
             return Response(exc.payload, status=400)
         return super().handle_exception(exc)
+
+    def about(self, error) -> dict:
+        """What else the answer to an error says."""
+        return {}
 
     def checked(self, serializer_class, *, data=None, **options) -> dict:
         """The fields that were sent, once they make sense."""
@@ -72,8 +77,15 @@ class DealBaseView(ChecksInput, NeedsModule, BaseAPIView):
         return deal
 
     def detail(self, deal_id, status=200):
+        return Response(self.page(deal_id), status=status)
+
+    def page(self, deal_id):
         deal = self.deals().get(pk=deal_id)
-        return Response(DealRows([deal], self.money, self.today).page(deal), status=status)
+        return DealRows([deal], self.money, self.today).page(deal)
+
+    def about(self, error):
+        """Someone else was first, so the answer shows how the deal is now."""
+        return {"deal": self.page(self.kwargs["deal_id"])} if error.payload.get("code") in SHOWS_DEAL else {}
 
     def check_money(self):
         """For what's about deals in general. Someone without access to money has none."""

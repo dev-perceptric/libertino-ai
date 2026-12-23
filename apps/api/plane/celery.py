@@ -134,6 +134,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.budget_task.run_retainers",
         "schedule": crontab(minute="*/15"),  # Midnight is on the quarter hour in every timezone
     },
+    "check-every-hour-to-remind-of-next-steps": {
+        "task": "plane.bgtasks.deal_task.remind_of_steps",
+        "schedule": crontab(minute=0),  # Every hour, because morning is at another hour in each timezone
+    },
 }
 
 

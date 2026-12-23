@@ -23,6 +23,7 @@ from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.db.models import (
     Billing,
+    Budget,
     BudgetKind,
     BudgetPeriod,
     BudgetState,
@@ -135,6 +136,9 @@ def editable_entries(user, slug):
     )
 
 
+CANT_TAKE_IT = "This line can't take this time. Pick another line, or save the time without one."
+
+
 class EntrySaver:
     """Fills in an entry: the line it lands on and what the client is billed."""
 
@@ -171,6 +175,10 @@ class EntrySaver:
                     entry.service = self.picker.pick(entry.issue, entry.user, entry.date) if entry.issue else None
             if not is_new and self.what_counts(entry) != before:
                 check_can_change(old_line, old_date, self.money.user)
+            if entry.service and entry.service != old_line and not still_takes_time(entry.service.budget_id):
+                if "service_id" in data:
+                    refuse(CANT_TAKE_IT, field="service_id")
+                entry.service = None
             line = entry.service
             rest = check_room(entry, before, data) if self.has_lines else None
             entry.save()
@@ -217,10 +225,14 @@ class EntrySaver:
         lines = self.picker.lines(entry.project_id, client_id, entry.date, with_closed)
         line = lines.filter(pk=line_id).first()
         if line is None:
-            refuse(
-                "This line can't take this time. Pick another line, or save the time without one.", field="service_id"
-            )
+            refuse(CANT_TAKE_IT, field="service_id")
         return line
+
+
+def still_takes_time(budget_id):
+    """Holds the budget until the time is saved. A deal that's reopened right now takes its budget back."""
+    budgets = Budget.objects.select_for_update(no_key=True).filter(pk=budget_id, state=BudgetState.ACTIVE)
+    return budgets.values_list("id").first() is not None
 
 
 def check_can_change(line, day, user):
