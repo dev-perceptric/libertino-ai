@@ -24,7 +24,7 @@ export function AIFeatures(props: TAISettingsCardProps) {
       title={t("ai_assistant.settings.help.title")}
       description={t("ai_assistant.settings.help.description")}
     >
-      <div className="flex flex-col gap-4">
+      <div className="-ms-2 flex flex-col gap-4">
         {AI_FEATURES.map((feature) => (
           <SwitchField
             key={feature}
