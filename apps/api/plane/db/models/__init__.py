@@ -105,3 +105,5 @@ from .portal import (
 
 from .project_update import ProjectHealth, ProjectUpdate
 from .time_tracking import TimeEntry, Timer
+from .bulk_change import BulkChange, BulkChangeKind, BulkChangeState
+from .project_closing import ProjectClosing

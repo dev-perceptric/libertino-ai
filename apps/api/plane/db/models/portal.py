@@ -54,6 +54,8 @@ class ClientCompany(BaseModel):
     hourly_rate = models.DecimalField(max_digits=9, decimal_places=2, null=True, blank=True)
     # The hours this client pays for each month
     monthly_hours = models.PositiveIntegerField(null=True, blank=True)
+    # Their people can't open the portal, and nothing new is shared with them. Hours keep their client
+    archived_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints = [
