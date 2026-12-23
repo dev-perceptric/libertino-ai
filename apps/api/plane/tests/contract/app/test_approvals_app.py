@@ -26,6 +26,7 @@ from plane.tests.approval_kinds import OTHER_PATH, PATH, make_sticky
 from plane.tests.team import BASE, OTHER, client_for, member_of
 from plane.utils import registry
 from plane.utils.approvals import ask, decide
+from plane.utils.client_portal import person_name
 from plane.utils.modules import turn_off, turn_on
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -558,7 +559,7 @@ class TestHistory:
         assert events(lambda: admin.patch(url, {"manager_id": str(nora.id)}, format="json")) == []
         admin.patch(url, {"manager_id": str(nora.id)}, format="json")
         admin.patch(url, {"manager_id": None}, format="json")
-        named = {user: {"id": str(user.id), "name": user.get_full_name()} for user in (lena, nora)}
+        named = {user: {"id": str(user.id), "name": person_name(user)} for user in (lena, nora)}
         assert self.rows(admin, "workspace_member", member.id) == [
             ("updated", "manager", named[nora], None),
             ("updated", "manager", named[lena], named[nora]),
@@ -584,7 +585,7 @@ class TestHistory:
         client.put(url, data, format="json")
         client.put(url, {**data, "stand_in_id": str(nora.id)}, format="json")
         row = ApprovalStandIn.objects.get()
-        named = [{"id": str(user.id), "name": user.get_full_name()} for user in (marco, nora)]
+        named = [{"id": str(user.id), "name": person_name(user)} for user in (marco, nora)]
         found = [("updated", "stand_in", *named), ("created", "", None, None)]
         assert self.rows(admin, "approval_stand_in", row.id) == self.rows(client, "approval_stand_in", row.id) == found
         assert client_for(nora).get(f"{BASE}/activity/approval_stand_in/{row.id}/").status_code == 404

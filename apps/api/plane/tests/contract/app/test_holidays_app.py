@@ -98,9 +98,9 @@ class TestDays:
             rows = Holiday.objects.filter(calendar=row, date__year=year, name="Ramazan Bayramı").order_by("date")
             return [(day.is_removed, day.is_half_day) for day in rows]
 
-        first, second, last = Holiday.objects.filter(
-            calendar=row, date__year=2027, name="Ramazan Bayramı"
-        ).values_list("pk", flat=True)
+        first, second, last = Holiday.objects.filter(calendar=row, date__year=2027, name="Ramazan Bayramı").values_list(
+            "pk", flat=True
+        )
         Holiday.objects.filter(pk=first).update(is_removed=True)
         Holiday.objects.filter(pk=last).update(is_half_day=True)
         fill(row, 2028)
@@ -109,13 +109,13 @@ class TestDays:
         assert feast(2027) == feast(2028) == [(True, False), (False, False), (False, True)]
 
     def test_all_days_of_a_name_removed_stay_removed_when_there_are_more(self, calendar):
-        """2033 has the feast twice, in January and in December."""
+        """2033 has the feast twice, in January and in December. Those dates are estimated, and the names say so."""
         row = calendar("TR", years=(2031, 2032))
         name = "Ramazan Bayramı"
         Holiday.objects.filter(calendar=row, name=name).update(is_removed=True)
         fill(row, 2033)
-        days = Holiday.objects.filter(calendar=row, date__year=2033, name=name)
-        assert days.count() > 3
+        days = Holiday.objects.filter(calendar=row, date__year=2033, name__startswith=name)
+        assert days.count() == 6
         assert all(day.is_removed for day in days)
 
     def test_a_half_day_stays_half_next_year(self, calendar):

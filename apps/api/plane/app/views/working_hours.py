@@ -20,7 +20,16 @@ from rest_framework.response import Response
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.app.views.holidays import team_ids
-from plane.db.models import HolidayCalendar, User, WorkingHours, WorkingHoursState, Workspace, WorkspaceMember
+from plane.db.models import (
+    HolidayCalendar,
+    RecordActivity,
+    User,
+    WorkingHours,
+    WorkingHoursState,
+    Workspace,
+    WorkspaceMember,
+)
+from plane.utils.activity import changes_between, record_activity
 from plane.utils.api import body, first_error, person_data, refuse
 from plane.utils.approvals import Approvers, today_of
 from plane.utils.client_portal import person_name
@@ -34,6 +43,8 @@ START = {key: "Pick the day these hours start." for key in ("required", "null", 
 
 
 class MinutesField(serializers.Field):
+    """Null: the same as everyone."""
+
     default_error_messages = {
         "days": "Fill in 7 days, or 14 for a two-week pattern.",
         "minutes": "A day has at most 24 hours.",
@@ -41,7 +52,7 @@ class MinutesField(serializers.Field):
 
     def __init__(self, **kwargs):
         days = self.default_error_messages["days"]
-        super().__init__(error_messages={"required": days, "null": days}, **kwargs)
+        super().__init__(error_messages={"required": days}, allow_null=True, **kwargs)
 
     def to_internal_value(self, data):
         if not isinstance(data, list) or len(data) not in (7, 14):
@@ -69,8 +80,22 @@ class WorkingHoursSerializer(serializers.Serializer):
             raise serializers.ValidationError(START["invalid"])
         return value
 
+    def validate(self, data):
+        # Everyone's hours can't be the same as everyone's
+        if data["minutes"] is None and data.get("user_id", True) is None:
+            raise serializers.ValidationError(MinutesField.default_error_messages["days"])
+        return data
 
-def hours_data(row):
+
+def history_values(row):
+    """Hours as their history shows them."""
+    return {
+        "minutes": row.minutes,
+        "calendar": {"id": str(row.calendar.id), "name": row.calendar.name} if row.calendar else None,
+    }
+
+
+def hours_data(row, **extra):
     return {
         "id": str(row.id),
         "starts_on": row.starts_on,
@@ -78,14 +103,23 @@ def hours_data(row):
         "calendar_id": str(row.calendar_id) if row.calendar_id else None,
         "state": row.state,
         "by": person_name(row.confirmed_by) if row.confirmed_by else None,
+        **extra,
     }
 
 
-def current_data(row):
+def current_data(row, calendar_row):
     return {
         "minutes": row.minutes if row else NORMAL_WEEK,
-        "calendar_id": str(row.calendar_id) if row and row.calendar_id else None,
+        "calendar_id": str(calendar_row.calendar_id) if calendar_row and calendar_row.calendar_id else None,
     }
+
+
+def corrected_ids(rows):
+    """Hours that were overwritten since they were made. Their history says what they were."""
+    changed = RecordActivity.objects.filter(
+        record_type=WorkingHours.RECORD_TYPE, record_id__in=[row.id for row in rows]
+    ).exclude(field="")
+    return set(changed.values_list("record_id", flat=True))
 
 
 def next_holiday(hours, user_id, days):
@@ -116,13 +150,18 @@ class WorkingHoursEndpoint(BaseAPIView):
         can_edit = is_workspace_admin(request.user, slug)
         ids = team_ids(slug) if can_edit else [request.user.id]
         hours = WorkCalendar(workspace, ids, today, date(today.year + 1, 12, 31))
-        rows = {}
-        for row in (
+        found = list(
             WorkingHours.objects.filter(Q(user_id__in=ids) | Q(user=None), workspace=workspace)
             .select_related("confirmed_by")
             .order_by("-starts_on")
-        ):
+        )
+        rows, corrected = {}, corrected_ids(found)
+        for row in found:
             rows.setdefault((row.user_id, row.state), []).append(row)
+
+        def changes(user_id):
+            confirmed = rows.get((user_id, WorkingHoursState.CONFIRMED), [])
+            return [hours_data(row, is_corrected=row.id in corrected) for row in confirmed]
 
         def person(user):
             row = hours.row(user.id, today)
@@ -131,15 +170,16 @@ class WorkingHoursEndpoint(BaseAPIView):
             return {
                 "user_id": about.pop("id"),
                 **about,
-                **current_data(row),
+                **current_data(row, hours.calendar_row(user.id, today)),
                 "is_own": bool(row and row.user_id),
                 "next_holiday": next_holiday(hours, user.id, hours.holiday_dates),
-                "changes": [hours_data(row) for row in rows.get((user.id, WorkingHoursState.CONFIRMED), [])],
+                "changes": changes(user.id),
                 "suggestion": hours_data(suggested[0]) if suggested else None,
             }
 
         people = [person(user) for user in User.objects.filter(id__in=ids).select_related("avatar_asset")]
         shared = rows.get((None, WorkingHoursState.CONFIRMED), [])
+        shared_today = next((row for row in shared if row.starts_on <= today), None)
         return Response(
             {
                 "can_edit": can_edit,
@@ -148,8 +188,8 @@ class WorkingHoursEndpoint(BaseAPIView):
                     for row in HolidayCalendar.objects.filter(workspace=workspace).order_by("-is_default", "name")
                 ],
                 "workspace": {
-                    **current_data(next((row for row in shared if row.starts_on <= today), None)),
-                    "changes": [hours_data(row) for row in shared],
+                    **current_data(shared_today, shared_today),
+                    "changes": changes(None),
                 },
                 "people": sorted(people, key=lambda row: row["name"].lower()),
             }
@@ -174,21 +214,31 @@ class WorkingHoursEndpoint(BaseAPIView):
         workspace = Workspace.objects.get(slug=slug)
         with transaction.atomic():
             if is_admin:
-                row, _ = WorkingHours.objects.update_or_create(
+                values = {**data, "confirmed_by": request.user}
+                row, is_new = WorkingHours.objects.select_for_update().get_or_create(
                     workspace=workspace,
                     user_id=user_id,
-                    starts_on=data.pop("starts_on"),
+                    starts_on=values.pop("starts_on"),
                     state=WorkingHoursState.CONFIRMED,
-                    defaults={**data, "confirmed_by": request.user},
+                    defaults=values,
                 )
+                before = history_values(row)
+                for field, value in values.items():
+                    setattr(row, field, value)
+                row.save()
+                changes = changes_between(before, history_values(row))
+                record_activity(row, "created" if is_new else "updated", actor=request.user, changes=changes)
             else:
                 # One suggestion at a time per person. A new row, so an admin can't confirm what they haven't seen
                 WorkspaceMember.objects.select_for_update(no_key=True).get(
                     workspace=workspace, member_id=user_id, is_active=True
                 )
                 own = {"workspace": workspace, "user_id": user_id, "state": WorkingHoursState.SUGGESTED}
-                WorkingHours.objects.filter(**own).delete()
+                for replaced in WorkingHours.objects.filter(**own):
+                    record_activity(replaced, "deleted", actor=request.user)
+                    replaced.delete()
                 row = WorkingHours.objects.create(**own, **data)
+                record_activity(row, "created", actor=request.user)
                 name = person_name(request.user)
                 tell(
                     Approvers(workspace).admins,
@@ -229,12 +279,17 @@ class WorkingHoursConfirmEndpoint(WorkingHoursBaseView):
         if row.state == WorkingHoursState.CONFIRMED:
             name = person_name(row.confirmed_by) if row.confirmed_by else "Someone"
             return refuse(f"{name} already confirmed these hours.", status.HTTP_409_CONFLICT)
-        WorkingHours.objects.filter(
+        changes = []
+        for replaced in WorkingHours.objects.filter(
             workspace=row.workspace,
             user=row.user,
             starts_on=row.starts_on,
             state=WorkingHoursState.CONFIRMED,
-        ).update(deleted_at=timezone.now())
+        ):
+            changes = changes_between(history_values(replaced), history_values(row))
+            record_activity(replaced, "deleted", actor=request.user)
+            WorkingHours.objects.filter(pk=replaced.pk).update(deleted_at=timezone.now())
+        record_activity(row, "approved", actor=request.user, changes=changes)
         row.state = WorkingHoursState.CONFIRMED
         row.confirmed_by = request.user
         row.save()
@@ -266,6 +321,7 @@ class WorkingHoursDetailEndpoint(WorkingHoursBaseView):
                 return refuse("Only admins can delete confirmed hours.", status.HTTP_403_FORBIDDEN)
             if row.starts_on <= today_of(request.user):
                 return refuse("These hours are already in use. Add new ones with their own start date.")
+        record_activity(row, "deleted", actor=request.user)
         row.delete()
         if row.state == WorkingHoursState.SUGGESTED:
             tell(

@@ -80,17 +80,22 @@ class WorkCalendar:
             for (user_id, day), minutes in absences(workspace.id, list(self._team), first, last).items():
                 self._away[user_id, day] += minutes
 
+    def _latest(self, key, day) -> WorkingHours | None:
+        return next((row for row in self._rows.get(key, ()) if row.starts_on <= day), None)
+
     def row(self, user_id, day: date) -> WorkingHours | None:
         """The hours that count for someone on a day: their own, or else the workspace's."""
-        for rows in (self._rows.get(_key(user_id), ()), self._rows.get(None, ())):
-            for row in rows:
-                if row.starts_on <= day:
-                    return row
-        return None
+        own = self._latest(_key(user_id), day)
+        return own if own and own.minutes is not None else self._latest(None, day)
+
+    def calendar_row(self, user_id, day: date) -> WorkingHours | None:
+        """The row that says which holidays they have. With everyone's hours they can still have an own one."""
+        own = self._latest(_key(user_id), day)
+        return own if own and (own.minutes is not None or own.calendar_id) else self._latest(None, day)
 
     def calendar_id(self, user_id, day: date) -> UUID | None:
         """The holiday calendar they follow."""
-        row = self.row(user_id, day)
+        row = self.calendar_row(user_id, day)
         if row and row.calendar and row.calendar.deleted_at is None:
             return row.calendar_id
         return self._default

@@ -16,7 +16,8 @@ from rest_framework.response import Response
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.db.models import Approval, ApprovalSetting, ApprovalStandIn, ApprovalState, Workspace, WorkspaceMember
-from plane.utils.api import asked_page, body, first_error, person_data, refuse
+from plane.utils.activity import changes_between, record_activity
+from plane.utils.api import asked_page, body, first_error, person_data, person_ref, refuse
 from plane.utils.approvals import ApprovalError, Approvers, asks, decide_row, is_late, kinds, waiting
 from plane.utils.client_portal import person_name
 from plane.utils.modules import modules_on
@@ -224,10 +225,19 @@ class ApprovalSettingsEndpoint(ApprovalsBaseView):
         serializer = SwitchSerializer(data=request.data)
         if not serializer.is_valid():
             return refuse("Turn it on or off.")
-        ApprovalSetting.objects.update_or_create(
-            workspace=self.workspace, kind=kind, defaults=serializer.validated_data
-        )
+        is_on = serializer.validated_data["is_on"]
+        with transaction.atomic():
+            row, _ = ApprovalSetting.objects.select_for_update().get_or_create(workspace=self.workspace, kind=kind)
+            changes = changes_between({"is_on": row.is_on}, {"is_on": is_on})
+            row.is_on = is_on
+            row.save()
+            record_activity(row, "updated", actor=request.user, changes=changes)
         return self.answer(slug)
+
+
+def stand_in_values(row):
+    """A stand-in as the history shows it."""
+    return {"stand_in": person_ref(row.stand_in), "first_day": row.first_day, "last_day": row.last_day}
 
 
 class StandInSerializer(serializers.Serializer):
@@ -286,7 +296,16 @@ class ApprovalStandInEndpoint(ApprovalsBaseView):
             return refuse("Pick someone else to stand in.")
         if data["stand_in_id"] not in self.team.members:
             return refuse(NOT_ON_THE_TEAM)
-        row, _ = ApprovalStandIn.objects.update_or_create(workspace=self.workspace, person_id=person_id, defaults=data)
+        with transaction.atomic():
+            row, is_new = ApprovalStandIn.objects.select_for_update().get_or_create(
+                workspace=self.workspace, person_id=person_id, defaults=data
+            )
+            before = stand_in_values(row)
+            for field, value in data.items():
+                setattr(row, field, value)
+            row.save()
+            changes = changes_between(before, stand_in_values(row))
+            record_activity(row, "created" if is_new else "updated", actor=request.user, changes=changes)
         return Response({"stand_in": stand_in_data(row)})
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
@@ -294,7 +313,10 @@ class ApprovalStandInEndpoint(ApprovalsBaseView):
         person_id, error = self.person_or_error(request, slug, request.query_params)
         if error:
             return error
-        self.rows(slug, person_id).delete()
+        with transaction.atomic():
+            for row in self.rows(slug, person_id).select_for_update():
+                record_activity(row, "deleted", actor=request.user)
+                row.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -325,7 +347,10 @@ class MemberManagerEndpoint(ApprovalsBaseView):
                 return refuse("People can't be their own manager.")
             if manager_id and manager_id not in self.team.members:
                 return refuse(NOT_ON_THE_TEAM)
+            before = {"manager": person_ref(member.manager)}
             member.manager_id = manager_id
             member.save(update_fields=["manager", "updated_at"])
+            changes = changes_between(before, {"manager": person_ref(member.manager)})
+            record_activity(member, "updated", actor=request.user, changes=changes)
         stand_in = ApprovalStandIn.objects.filter(workspace__slug=slug, person_id=member.member_id)
         return Response(team_person_data(member, stand_in.select_related("stand_in").first()))

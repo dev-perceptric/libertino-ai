@@ -107,7 +107,7 @@ class TestWorkCalendar:
         shared, own = calendar([(epiphany, False)]), calendar([(date(2027, 1, 7), False)])
         hours(None, FULL, date(2027, 1, 1), calendar=shared)
         assert (minutes_on(marco, ws, epiphany), minutes_on(marco, ws, date(2027, 1, 7))) == (0, 480)
-        WorkingHours.objects.filter(minutes=None).update(calendar=own)
+        WorkingHours.objects.filter(minutes__isnull=True).update(calendar=own)
         assert (minutes_on(marco, ws, epiphany), minutes_on(marco, ws, date(2027, 1, 7))) == (480, 0)
 
     def test_two_week_pattern_across_new_year(self, ws, marco, hours):
@@ -237,7 +237,7 @@ class TestEndpoints:
     def test_list_costs_the_same_for_a_large_team(self, admin, person, hours, django_assert_max_num_queries):
         for _ in range(20):
             hours(person())
-        with django_assert_max_num_queries(10):
+        with django_assert_max_num_queries(11):
             assert len(admin.get(URL).data["people"]) == 21
 
     def test_member_sees_only_themselves(self, ws, marco, person, hours):

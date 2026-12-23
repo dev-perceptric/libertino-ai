@@ -176,9 +176,16 @@ class TestWorkItems:
 
     def test_a_negative_depth_does_not_count(self, happens):
         """It would let a rule run more often than the limit."""
-        [event] = happens("issue.activity.updated", {"name": "x", "_source": "rule", "_depth": -5}, {"name": "Homepage"})
+        requested = {"name": "x", "_source": "rule", "_depth": -5}
+        [event] = happens("issue.activity.updated", requested, {"name": "Homepage"})
         assert (event["source"], event["depth"]) == ("rule", 0)
 
+    @pytest.fixture
+    def at_once(self, monkeypatch):
+        """The views queue issue_activity. Here it runs right away."""
+        monkeypatch.setattr(issue_activity, "delay", issue_activity)
+
+    @pytest.mark.usefixtures("at_once")
     @pytest.mark.parametrize("format", ["json", "multipart"])
     def test_a_request_cannot_say_where_it_came_from(self, admin, project, states, events, format):
         url, claim = f"{BASE}/projects/{project.id}/issues/", {"_source": "rule", "_depth": -1000}
@@ -191,6 +198,7 @@ class TestWorkItems:
         assert only(changed, "work_item")["verb"] == "updated"
         assert [(event["source"], event["depth"]) for event in (*made, *changed)] == [("app", 0)] * 2
 
+    @pytest.mark.usefixtures("at_once")
     def test_neither_can_one_through_the_api(self, workspace, api_key_client, create_user, events):
         project = ProjectFactory(workspace=workspace, name="Shop", identifier="SHOP")
         ProjectMemberFactory(project=project, workspace=workspace, member=create_user, role=20)
@@ -206,6 +214,7 @@ class TestWorkItems:
             ("updated", "app", 0),
         ]
 
+    @pytest.mark.usefixtures("at_once")
     def test_nor_one_inside_an_intake_request(self, ws, admin, project, states, events):
         Project.objects.filter(pk=project.pk).update(intake_view=True)
         Intake.objects.create(name="Intake", project=project, workspace=ws, is_default=True)

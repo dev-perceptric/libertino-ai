@@ -8,6 +8,7 @@ from django.db.models import Q
 
 # Module imports
 from .base import BaseModel
+from .record_access import rows_for_admins
 
 
 class NumberSeries(BaseModel):
@@ -23,6 +24,8 @@ class NumberSeries(BaseModel):
     restarts_from = models.PositiveSmallIntegerField(default=0)
     # The next number of each later year: {"2027": 4}
     next_by_year = models.JSONField(default=dict, blank=True)
+    # All letters it gave a number with. Another series can't have them anymore
+    used_prefixes = models.JSONField(default=list, blank=True)
 
     class Meta:
         constraints = [
@@ -46,10 +49,4 @@ class NumberSeries(BaseModel):
 
     @classmethod
     def readable_by(cls, user, slug):
-        """Admins only."""
-        return cls.objects.filter(
-            workspace__slug=slug,
-            workspace__workspace_member__member=user,
-            workspace__workspace_member__role=20,
-            workspace__workspace_member__is_active=True,
-        )
+        return rows_for_admins(cls, user, slug)

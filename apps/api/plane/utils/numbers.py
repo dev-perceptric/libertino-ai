@@ -113,7 +113,9 @@ def next_number(workspace, series: str, on: date) -> str:
     if row.has_year and not row.restarts_yearly:
         # A restart turned on later has to leave the years alone that were counted together
         row.restarts_from = max(row.restarts_from, on.year)
-    row.save(update_fields=["next_number", "next_by_year", "restarts_from", "updated_at"])
+    if row.prefix not in row.used_prefixes:
+        row.used_prefixes = [*row.used_prefixes, row.prefix]
+    row.save(update_fields=["next_number", "next_by_year", "restarts_from", "used_prefixes", "updated_at"])
     return _text(row, on.year, number)
 
 
@@ -126,15 +128,15 @@ def _values(row, year):
     }
 
 
-def _check_prefix(workspace, series, prefix):
+def _check_prefix(others, prefix):
     if not re.fullmatch(r"[A-Z0-9]{1,8}", prefix):
         raise SeriesError("Use up to 8 letters and digits.")
-    # A series without a row will start with its own letters
-    taken = {key: row.prefix for key, row in SERIES.items()}
-    taken.update(NumberSeries.objects.filter(workspace=workspace).values_list("series", "prefix"))
-    for key, used in taken.items():
-        if used == prefix and key != series:
-            raise SeriesError(f"{SERIES[key].name} already use {prefix}. Pick other letters.")
+    for row in others:
+        name = SERIES[row.series].name
+        if row.prefix == prefix:
+            raise SeriesError(f"{name} already use {prefix}. Pick other letters.")
+        if prefix in row.used_prefixes:
+            raise SeriesError(f"{name} already have numbers with {prefix}. Pick other letters.")
 
 
 @transaction.atomic
@@ -148,7 +150,7 @@ def change_series(workspace, series, data: dict, *, by, year: int) -> NumberSeri
 
     if "prefix" in data:
         row.prefix = data["prefix"].strip().upper()
-        _check_prefix(workspace, series, row.prefix)
+        _check_prefix([other for other in rows if other is not row], row.prefix)
     row.has_year = data.get("has_year", row.has_year)
     restarts = data.get("restarts_yearly", row.restarts_yearly)
     if restarts and not row.has_year:
