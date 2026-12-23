@@ -20,7 +20,7 @@ from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal
 from django.db.models import BooleanField, ExpressionWrapper, Q, Sum
 
 # Module imports
-from plane.db.models import Billing, BudgetKind, BudgetState, InvoiceTime, PriceUnit, Service, TimeEntry
+from plane.db.models import Billing, BudgetKind, BudgetState, InvoiceKind, InvoiceTime, PriceUnit, Service, TimeEntry
 
 # Currencies without cents
 NO_CENTS = {
@@ -123,9 +123,10 @@ def taken_rows(line_ids, *names):
     rows = (
         InvoiceTime.objects.filter(service__in=line_ids, line__invoice__deleted_at__isnull=True)
         .order_by()
-        .annotate(
-            is_sent=ExpressionWrapper(Q(line__invoice__sent_at__isnull=False), output_field=BooleanField()),
-        )
+        # A draft credit note gives nothing back yet, and a draft that replaces an invoice has the same work on it
+        .exclude(line__invoice__sent_at__isnull=True, line__invoice__kind=InvoiceKind.CREDIT_NOTE)
+        .exclude(line__invoice__sent_at__isnull=True, line__invoice__replaces__isnull=False)
+        .annotate(is_sent=ExpressionWrapper(Q(line__invoice__sent_at__isnull=False), output_field=BooleanField()))
         .values_list("service_id", *names, "price", "line__is_over", "is_sent", "line__month")
         .annotate(Sum("minutes"), Sum("usual"), Sum("amount"))
     )
@@ -201,6 +202,10 @@ class LineSums:
         return _minutes(part for part in self._sent if part.is_over)
 
     @property
+    def was_invoiced(self):
+        return bool(self._sent)
+
+    @property
     def adjusted(self):
         """What was invoiced less what it would have come to. Below zero, that much was given away."""
         return self.invoiced - _usual(self._sent)
@@ -254,14 +259,16 @@ class LineSums:
     def _round(self, amount):
         return round_money(amount, self.currency)
 
-    def _agreed(self):
+    @property
+    def agreed(self):
+        """The quantity times the price, whatever was invoiced."""
         return None if self.line.quantity is None else self._round(self.line.quantity * self.price)
 
     def _total(self):
         """What was agreed. What went out at another price, or with a discount, counts for what it was."""
         if self.line.billing == Billing.NOT_BILLED:
             return ZERO
-        agreed = self._agreed()
+        agreed = self.agreed
         if agreed is None or not self._sent:
             return agreed
         if self.line.billing == Billing.FIXED:
@@ -420,12 +427,16 @@ def budget_sums(budgets, today, entries=Q()):
     budgets = {budget.id: budget for budget in budgets}
     retainers = [budget for budget in budgets.values() if budget.kind == BudgetKind.RETAINER]
     minutes = {
-        row["service_id"]: (row["worked"], row["billed"])
+        row["service_id"]: (row["worked"], row["billed"], row["approved"])
         for row in live_time()
         .filter(entries, service__budget__in=set(budgets) - {budget.id for budget in retainers})
         .order_by()
         .values("service_id")
-        .annotate(worked=Sum("minutes"), billed=Sum("billable_minutes"))
+        .annotate(
+            worked=Sum("minutes"),
+            billed=Sum("billable_minutes"),
+            approved=Sum("billable_minutes", filter=approved_time(), default=0),
+        )
     }
     services = defaultdict(list)
     for line in Service.objects.filter(budget__in=budgets).select_related("kind"):
@@ -443,10 +454,10 @@ def budget_sums(budgets, today, entries=Q()):
             sums[budget.id] = shown_sums(budget, periods[budget.id], services[budget.id], today)
     for budget_id, budget in budgets.items():
         if budget_id not in sums:
-            lines = [
-                LineSums(line, *minutes.get(line.id, (0, 0)), today=today, taken=taken[line.id])
-                for line in services[budget_id]
-            ]
+            lines = []
+            for line in services[budget_id]:
+                worked, billed, approved = minutes.get(line.id, (0, 0, 0))
+                lines.append(LineSums(line, worked, billed, today, taken=taken[line.id], approved=approved))
             sums[budget_id] = BudgetSums(budget, lines, today)
     return sums
 

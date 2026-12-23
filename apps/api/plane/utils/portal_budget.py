@@ -124,7 +124,8 @@ def client_line_data(line, with_money) -> dict:
         data |= {"available_minutes": hours.available, "used_minutes": hours.used, "left_minutes": hours.left}
     if with_money:
         data["money"] = {"agreed": _amount(agreed_of(line), line.currency)}
-        if line.line.billing == Billing.FIXED:
+        # Only once something was, because not everyone sends their invoices from here
+        if line.line.billing == Billing.FIXED and line.was_invoiced:
             data["money"]["invoiced"] = _amount(line.invoiced, line.currency)
         if is_hours and not line.budget.every:
             left = None if line.total is None else max(ZERO, line.total - line.earned)
