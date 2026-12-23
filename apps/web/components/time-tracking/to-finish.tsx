@@ -64,7 +64,7 @@ function UnfinishedRow(props: { workspaceSlug: string; row: TUnfinishedTime }) {
 
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
-      <span className="w-24 shrink-0 text-body-xs-regular text-secondary">{formatDate(row.day)}</span>
+      <span className="w-28 shrink-0 text-body-xs-regular text-secondary">{formatDate(row.day)}</span>
       <span className="w-16 shrink-0 text-body-xs-medium text-primary tabular-nums">{hours}</span>
       <span
         className={

@@ -86,7 +86,7 @@ export function WeekGrid(props: Props) {
                   {formatShort(date)} {formatNumber(date)}
                 </th>
               ))}
-              <th scope="col" className={cn(HEAD, "w-22 pr-4 text-right")}>
+              <th scope="col" className={cn(HEAD, "w-30 pr-4 text-right")}>
                 {t("time_weeks.week.total")}
               </th>
             </tr>
@@ -125,7 +125,7 @@ export function WeekGrid(props: Props) {
                     </td>
                   );
                 })}
-                <td className="py-2 pr-4 pl-2 text-right text-body-xs-medium text-primary tabular-nums">
+                <td className="py-2 pr-4 pl-2 text-right text-body-xs-medium whitespace-nowrap text-primary tabular-nums">
                   {formatDuration(sumRow(row))}
                 </td>
               </tr>
@@ -141,7 +141,7 @@ export function WeekGrid(props: Props) {
                   <DayRoom day={shown} minutes={sumDay(shown.date)} />
                 </td>
               ))}
-              <td className="py-2 pr-4 pl-2 text-right align-top">
+              <td className="py-2 pr-4 pl-2 text-right align-top whitespace-nowrap">
                 <span className="block text-body-xs-semibold text-primary tabular-nums">{formatDuration(total)}</span>
                 {week.room_minutes !== null && (
                   <span className="block text-caption-md-regular text-tertiary tabular-nums">

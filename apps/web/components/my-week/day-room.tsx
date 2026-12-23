@@ -21,9 +21,9 @@ export function DayRoom(props: { day: TWeekDay; minutes: number }) {
 
   return (
     <>
-      <span className="block text-body-xs-medium text-primary tabular-nums">{formatDuration(minutes)}</span>
+      <span className="block text-body-xs-medium whitespace-nowrap text-primary tabular-nums">{formatDuration(minutes)}</span>
       {day.room_minutes !== null && day.room_minutes > 0 && (
-        <span className="block text-caption-md-regular text-tertiary tabular-nums">
+        <span className="block text-caption-md-regular whitespace-nowrap text-tertiary tabular-nums">
           {t("time_weeks.week.of", { hours: formatDuration(day.room_minutes) })}
         </span>
       )}
