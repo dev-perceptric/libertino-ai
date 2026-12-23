@@ -170,7 +170,7 @@ class TestTotals:
         reader = Reader(tess, agency, TODAY, 1)
         definition = clean_definition(_define("hours", ["minutes"], ["client", "person"]), reader)
         everything = run_report(definition, reader, limit=200)
-        pages = [run_report(definition, reader, limit=2, offset=offset) for offset in range(0, 8, 2)]
+        pages = [run_report(definition, reader, limit=2, offset=offset) for offset in range(0, 10, 2)]
         assert [row for page in pages for row in page["rows"]] == everything["rows"]
         assert {page["total"] for page in pages} == {len(everything["rows"])}
 
