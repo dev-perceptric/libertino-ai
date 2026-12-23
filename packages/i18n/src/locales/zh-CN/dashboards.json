@@ -51,7 +51,10 @@
       "split": "拆分方式",
       "kind": "显示为",
       "change": "更改仪表板",
-      "change_description": "点击图表上的铅笔即可更改。您也可以拖动图表来移动，或拉动右侧边缘来调整宽度。"
+      "change_description": "点击图表上的铅笔即可更改。您也可以拖动图表来移动，或拉动右侧边缘来调整宽度。",
+      "from": "数字来源",
+      "from_count": "计数",
+      "from_report": "已保存的报告"
     },
     "actions": {
       "move_back": "将{name}前移",
@@ -81,7 +84,50 @@
     },
     "nobody": "未分配",
     "others": "{count, plural, other {其他 # 项}}",
+    "behind": "{name}：{value}。查看明细",
     "nothing": "目前没有可显示的内容。",
-    "admins_only": "只有管理员可以查看。"
+    "admins_only": "只有管理员可以查看。",
+    "in_period": {
+      "done": "已完成的工作项",
+      "hours": "小时",
+      "worth": "计费工时的金额"
+    },
+    "bar": {
+      "title": "时间段和筛选条件",
+      "open_count": "时间段和筛选条件（{count}）",
+      "own_period": "各图表自己的时间段",
+      "compare": "对比",
+      "no_compare": "不对比",
+      "nothing": "无",
+      "previous": "上一个时间段",
+      "last_year": "去年同期",
+      "all_client": "所有客户",
+      "all_project": "所有项目",
+      "all_person": "所有人",
+      "reset": "重置"
+    },
+    "compare": {
+      "change": "与 {days} 的 {before} 相比 {change}",
+      "same": "与 {days} 相同",
+      "new": "新增，{days} 没有内容",
+      "nothing": "{days} 也没有内容",
+      "was": "{days} 为 {before}"
+    },
+    "ignored": {
+      "period": "这里显示的是当前情况，因此不受时间段影响。",
+      "compare": "无法与其他时间段对比。",
+      "client": "这份报告无法按客户筛选。",
+      "project": "这份报告无法按项目筛选。",
+      "person": "这份报告无法按成员筛选。"
+    },
+    "report": {
+      "title": "报告",
+      "open": "打开报告",
+      "all_rows": "查看全部 {count} 行",
+      "missing": "这份报告已被删除，或没有共享给您。",
+      "gone": "您无法打开的报告",
+      "private": "只有您和管理员能看到这个图表。共享报告后所有人都能看到。",
+      "people": "只有获得这份报告共享的人能看到这个图表。"
+    }
   }
 }

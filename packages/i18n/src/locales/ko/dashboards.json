@@ -51,7 +51,10 @@
       "split": "나누는 기준",
       "kind": "표시 형식",
       "change": "대시보드 변경",
-      "change_description": "차트의 연필을 클릭하면 변경할 수 있습니다. 차트를 끌어서 옮기거나 오른쪽 가장자리를 당겨 너비를 바꿀 수도 있습니다."
+      "change_description": "차트의 연필을 클릭하면 변경할 수 있습니다. 차트를 끌어서 옮기거나 오른쪽 가장자리를 당겨 너비를 바꿀 수도 있습니다.",
+      "from": "숫자의 출처",
+      "from_count": "집계",
+      "from_report": "저장된 보고서"
     },
     "actions": {
       "move_back": "{name} 앞으로 옮기기",
@@ -81,7 +84,50 @@
     },
     "nobody": "담당자 없음",
     "others": "{count, plural, other {외 #개}}",
+    "behind": "{name}: {value}. 자세한 내역 보기",
     "nothing": "지금은 표시할 내용이 없습니다.",
-    "admins_only": "관리자만 볼 수 있습니다."
+    "admins_only": "관리자만 볼 수 있습니다.",
+    "in_period": {
+      "done": "완료된 작업 항목",
+      "hours": "시간",
+      "worth": "청구 대상 시간의 금액"
+    },
+    "bar": {
+      "title": "기간 및 필터",
+      "open_count": "기간 및 필터({count})",
+      "own_period": "차트마다 정한 기간",
+      "compare": "비교 대상",
+      "no_compare": "비교하지 않음",
+      "nothing": "없음",
+      "previous": "직전 기간",
+      "last_year": "작년 같은 기간",
+      "all_client": "모든 고객사",
+      "all_project": "모든 프로젝트",
+      "all_person": "모두",
+      "reset": "재설정"
+    },
+    "compare": {
+      "change": "{days}의 {before} 대비 {change}",
+      "same": "{days}과 같음",
+      "new": "새로 생김, {days}에는 없음",
+      "nothing": "{days}에도 없음",
+      "was": "{days}에는 {before}"
+    },
+    "ignored": {
+      "period": "현재 상황을 보여 주므로 기간을 바꿔도 달라지지 않습니다.",
+      "compare": "다른 기간과 비교할 수 없습니다.",
+      "client": "이 보고서는 고객사로 필터링할 수 없습니다.",
+      "project": "이 보고서는 프로젝트로 필터링할 수 없습니다.",
+      "person": "이 보고서는 사람으로 필터링할 수 없습니다."
+    },
+    "report": {
+      "title": "보고서",
+      "open": "보고서 열기",
+      "all_rows": "{count}개 행 모두 보기",
+      "missing": "이 보고서는 삭제되었거나 회원님과 공유되지 않았습니다.",
+      "gone": "열 수 없는 보고서",
+      "private": "이 차트는 회원님과 관리자만 볼 수 있습니다. 모두에게 보여 주려면 보고서를 공유하세요.",
+      "people": "이 차트는 보고서를 공유받은 사람만 볼 수 있습니다."
+    }
   }
 }

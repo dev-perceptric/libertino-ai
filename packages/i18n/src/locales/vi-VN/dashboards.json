@@ -51,7 +51,10 @@
       "split": "Chia theo",
       "kind": "Hiển thị dạng",
       "change": "Thay đổi bảng điều khiển",
-      "change_description": "Nhấp vào bút chì trên biểu đồ để thay đổi. Bạn cũng có thể kéo biểu đồ để di chuyển, hoặc kéo cạnh phải để đổi chiều rộng."
+      "change_description": "Nhấp vào bút chì trên biểu đồ để thay đổi. Bạn cũng có thể kéo biểu đồ để di chuyển, hoặc kéo cạnh phải để đổi chiều rộng.",
+      "from": "Nguồn số liệu",
+      "from_count": "Một phép đếm",
+      "from_report": "Một báo cáo đã lưu"
     },
     "actions": {
       "move_back": "Chuyển {name} lên trước",
@@ -81,7 +84,50 @@
     },
     "nobody": "Chưa giao",
     "others": "{count, plural, other {# mục khác}}",
+    "behind": "{name}: {value}. Xem chi tiết phía sau",
     "nothing": "Hiện chưa có gì để hiển thị.",
-    "admins_only": "Chỉ quản trị viên mới xem được."
+    "admins_only": "Chỉ quản trị viên mới xem được.",
+    "in_period": {
+      "done": "Mục công việc đã hoàn thành",
+      "hours": "Giờ",
+      "worth": "Giá trị thời gian tính phí"
+    },
+    "bar": {
+      "title": "Thời gian và bộ lọc",
+      "open_count": "Thời gian và bộ lọc ({count})",
+      "own_period": "Thời gian riêng của từng biểu đồ",
+      "compare": "So sánh với",
+      "no_compare": "Không so sánh",
+      "nothing": "Không có gì",
+      "previous": "Khoảng thời gian trước đó",
+      "last_year": "Cùng kỳ năm ngoái",
+      "all_client": "Tất cả khách hàng",
+      "all_project": "Tất cả dự án",
+      "all_person": "Mọi người",
+      "reset": "Đặt lại"
+    },
+    "compare": {
+      "change": "{change} so với {before}, {days}",
+      "same": "Bằng với {days}",
+      "new": "Mới, {days} không có gì",
+      "nothing": "{days} cũng không có gì",
+      "was": "Trước đó {before}, {days}"
+    },
+    "ignored": {
+      "period": "Mục này cho thấy tình hình hiện tại nên khoảng thời gian không làm nó thay đổi.",
+      "compare": "Mục này không so sánh được với khoảng thời gian khác.",
+      "client": "Không thể lọc báo cáo này theo khách hàng.",
+      "project": "Không thể lọc báo cáo này theo dự án.",
+      "person": "Không thể lọc báo cáo này theo người."
+    },
+    "report": {
+      "title": "Báo cáo",
+      "open": "Mở báo cáo",
+      "all_rows": "Xem tất cả {count} hàng",
+      "missing": "Báo cáo này đã bị xóa hoặc không được chia sẻ với bạn.",
+      "gone": "Một báo cáo bạn không mở được",
+      "private": "Chỉ bạn và quản trị viên thấy biểu đồ này. Hãy chia sẻ báo cáo để mọi người cùng thấy.",
+      "people": "Chỉ những người được chia sẻ báo cáo này mới thấy biểu đồ này."
+    }
   }
 }

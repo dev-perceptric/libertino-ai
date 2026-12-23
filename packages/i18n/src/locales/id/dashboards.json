@@ -51,7 +51,10 @@
       "split": "Bagi menurut",
       "kind": "Tampilkan sebagai",
       "change": "Ubah dasbor Anda",
-      "change_description": "Klik pensil pada grafik untuk mengubahnya. Anda juga bisa menyeret grafik untuk memindahkannya, atau menarik tepi kanannya untuk mengubah lebar."
+      "change_description": "Klik pensil pada grafik untuk mengubahnya. Anda juga bisa menyeret grafik untuk memindahkannya, atau menarik tepi kanannya untuk mengubah lebar.",
+      "from": "Angka dari",
+      "from_count": "Hitungan",
+      "from_report": "Laporan tersimpan"
     },
     "actions": {
       "move_back": "Pindahkan {name} ke depan",
@@ -81,7 +84,50 @@
     },
     "nobody": "Belum ditugaskan",
     "others": "{count, plural, other {# lainnya}}",
+    "behind": "{name}: {value}. Lihat rinciannya",
     "nothing": "Belum ada yang bisa ditampilkan saat ini.",
-    "admins_only": "Hanya admin yang dapat melihat ini."
+    "admins_only": "Hanya admin yang dapat melihat ini.",
+    "in_period": {
+      "done": "Item kerja selesai",
+      "hours": "Jam",
+      "worth": "Nilai waktu yang ditagihkan"
+    },
+    "bar": {
+      "title": "Periode dan filter",
+      "open_count": "Periode dan filter ({count})",
+      "own_period": "Periode masing-masing bagan",
+      "compare": "Bandingkan dengan",
+      "no_compare": "Jangan bandingkan",
+      "nothing": "Tidak ada",
+      "previous": "Periode sebelumnya",
+      "last_year": "Periode yang sama tahun lalu",
+      "all_client": "Semua klien",
+      "all_project": "Semua proyek",
+      "all_person": "Semua orang",
+      "reset": "Atur ulang"
+    },
+    "compare": {
+      "change": "{change} dibanding {before}, {days}",
+      "same": "Sama seperti {days}",
+      "new": "Baru, tidak ada apa-apa di {days}",
+      "nothing": "Tidak ada juga di {days}",
+      "was": "Sebelumnya {before}, {days}"
+    },
+    "ignored": {
+      "period": "Ini menampilkan keadaan saat ini, jadi periode tidak mengubahnya.",
+      "compare": "Ini tidak bisa dibandingkan dengan periode lain.",
+      "client": "Laporan ini tidak bisa difilter menurut klien.",
+      "project": "Laporan ini tidak bisa difilter menurut proyek.",
+      "person": "Laporan ini tidak bisa difilter menurut orang."
+    },
+    "report": {
+      "title": "Laporan",
+      "open": "Buka laporan",
+      "all_rows": "Lihat semua {count} baris",
+      "missing": "Laporan ini sudah dihapus atau tidak dibagikan kepada Anda.",
+      "gone": "Laporan yang tidak bisa Anda buka",
+      "private": "Hanya Anda dan admin yang melihat bagan ini. Bagikan laporannya supaya semua orang bisa melihat.",
+      "people": "Hanya orang yang menerima laporan ini yang melihat bagan ini."
+    }
   }
 }

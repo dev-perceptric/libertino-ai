@@ -136,11 +136,15 @@ export function ResultTable(props: Props) {
                 key={column.key}
                 pinned={!isSplit && index === 0 ? "start" : "none"}
                 align={isNumber ? "end" : "start"}
-                label={getFieldLabel(column.key)}
                 sortable={Boolean(onSort) && getColumn(source, column.key)?.can_sort && !column.is_hidden}
                 sort={getSort(column.key)}
                 onSort={() => handleSort(column.key, isNumber)}
-              />
+              >
+                {/* As a label it would sit in the middle when it's a button, and get cut off */}
+                <span className={cn("flex-1 whitespace-nowrap", isNumber ? "text-end" : "text-start")}>
+                  {getFieldLabel(column.key)}
+                </span>
+              </TableHead>
             );
           })}
         </TableRow>

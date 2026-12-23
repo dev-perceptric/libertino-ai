@@ -343,7 +343,7 @@
       "pick_required": "Kies minstens één persoon om het mee te delen.",
       "own_numbers": "Iedereen ziet cijfers van de eigen projecten.",
       "copy_link": "Koppeling kopiëren",
-      "link_copied": "Koppeling gekopieerd",
+      "link_copied": "Link gekopieerd",
       "link_copied_description": "Mensen met wie je dit rapport hebt gedeeld, kunnen het openen."
     },
     "download": {
@@ -409,7 +409,7 @@
       "stop_done": "Het wordt niet meer verstuurd",
       "stop_failed": "Het wordt nog steeds verstuurd",
       "outside_title": "Dit buiten je team versturen?",
-      "outside_description": "{emails} krijgt de cijfers die jij kunt zien, ook het werk voor alle klanten in dit rapport. Een e-mail kun je niet terughalen.",
+      "outside_description": "De cijfers die jij kunt zien gaan naar {emails}, ook het werk voor alle klanten in dit rapport. Een e-mail kun je niet terughalen.",
       "outside_action": "Toch versturen",
       "outside_back": "Terug",
       "needs_confirming": "Iemand heeft het sindsdien gewijzigd. Controleer de cijfers en bevestig dan dat ze weg mogen.",

@@ -51,7 +51,10 @@
       "split": "Împărțit pe",
       "kind": "Afișat ca",
       "change": "Modificați dashboardul",
-      "change_description": "Apăsați creionul de pe un grafic pentru a-l modifica. Puteți și să trageți un grafic pentru a-l muta sau să trageți de marginea dreaptă pentru a-i schimba lățimea."
+      "change_description": "Apăsați creionul de pe un grafic pentru a-l modifica. Puteți și să trageți un grafic pentru a-l muta sau să trageți de marginea dreaptă pentru a-i schimba lățimea.",
+      "from": "Sursa cifrelor",
+      "from_count": "O numărare",
+      "from_report": "Un raport salvat"
     },
     "actions": {
       "move_back": "Mutați {name} mai în față",
@@ -81,7 +84,50 @@
     },
     "nobody": "Neatribuit",
     "others": "{count, plural, one {încă #} few {alte #} other {alte #}}",
+    "behind": "{name}: {value}. Vedeți ce se află în spate",
     "nothing": "Nu este nimic de afișat acum.",
-    "admins_only": "Doar administratorii pot vedea acest lucru."
+    "admins_only": "Doar administratorii pot vedea acest lucru.",
+    "in_period": {
+      "done": "Activități finalizate",
+      "hours": "Ore",
+      "worth": "Valoarea timpului facturabil"
+    },
+    "bar": {
+      "title": "Perioadă și filtre",
+      "open_count": "Perioadă și filtre ({count})",
+      "own_period": "Perioada fiecărui grafic",
+      "compare": "Comparați cu",
+      "no_compare": "Nu comparați",
+      "nothing": "Nimic",
+      "previous": "Perioada anterioară",
+      "last_year": "Aceeași perioadă de anul trecut",
+      "all_client": "Toți clienții",
+      "all_project": "Toate proiectele",
+      "all_person": "Toți",
+      "reset": "Resetează"
+    },
+    "compare": {
+      "change": "{change} față de {before}, {days}",
+      "same": "La fel ca în {days}",
+      "new": "Nou, nimic în {days}",
+      "nothing": "Nimic nici în {days}",
+      "was": "Înainte: {before}, {days}"
+    },
+    "ignored": {
+      "period": "Acesta arată situația actuală, deci perioada nu îl schimbă.",
+      "compare": "Acesta nu poate fi comparat cu altă perioadă.",
+      "client": "Acest raport nu poate fi filtrat după client.",
+      "project": "Acest raport nu poate fi filtrat după proiect.",
+      "person": "Acest raport nu poate fi filtrat după persoană."
+    },
+    "report": {
+      "title": "Raport",
+      "open": "Deschideți raportul",
+      "all_rows": "Vedeți toate rândurile ({count})",
+      "missing": "Acest raport a fost șters sau nu este partajat cu dumneavoastră.",
+      "gone": "Un raport pe care nu îl puteți deschide",
+      "private": "Doar dumneavoastră și administratorii vedeți acest grafic. Partajați raportul pentru a-l arăta tuturor.",
+      "people": "Doar persoanele cu care este partajat raportul văd acest grafic."
+    }
   }
 }

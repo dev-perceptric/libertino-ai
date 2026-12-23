@@ -8,7 +8,7 @@
 import { ComboboxField } from "@makeplane/propel/components/combobox-field";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
-import { ArrowDownOutline, ArrowUpOutline, CloseOutline } from "@makeplane/propel/icons";
+import { ArrowDownOutline, CloseOutline, TopArrowOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import type { TReportSource } from "@plane/types";
 // local imports
@@ -80,7 +80,7 @@ export function ColumnsField(props: Props) {
                 variant="ghost"
                 size="sm"
                 aria-label={t("reports.settings.move_up", { name })}
-                icon={<Icon icon={ArrowUpOutline} />}
+                icon={<Icon icon={TopArrowOutline} />}
                 disabled={index === 0}
                 onClick={() => swap(index, index - 1)}
               />
