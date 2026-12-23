@@ -38,7 +38,6 @@ import { BulkDialog, BulkDialogForm, useBulkSubmit } from "./dialog";
 const MODES = ["add", "replace"] as const satisfies readonly TBulkPicks["mode"][];
 
 // What a select can hold for sharing, next to the ids of clients
-const NO_CHANGE = "no_change";
 const THEIR_CLIENT = "their_client";
 const NOBODY = "nobody";
 
@@ -70,7 +69,7 @@ function Field(props: TFieldProps) {
       </span>
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <div className="min-w-0 flex-1">{children}</div>
-        {aside}
+        {aside && <div className="w-fit shrink-0">{aside}</div>}
         {/* Keeps its room, so nothing jumps when something is picked */}
         <span className="grid size-7 shrink-0 place-items-center">
           {isPicked && (
@@ -140,6 +139,7 @@ const ChangeForm = observer(function ChangeForm(props: TBulkDialogProps) {
         aside: (
           <Tabs
             variant="contained"
+            stretch="auto"
             value={picks.mode}
             onValueChange={(mode) => changePicks(key, { ...picks, mode: mode as TBulkPicks["mode"] })}
           >
@@ -200,7 +200,6 @@ const ChangeForm = observer(function ChangeForm(props: TBulkDialogProps) {
   const modules = picksProps("modules", t("bulk_changes.change.module"), t("bulk_changes.change.no_modules"));
 
   const sharingOptions = [
-    { value: NO_CHANGE, label: t("bulk_changes.change.no_change") },
     ...(projectClients.length > 1 ? [{ value: THEIR_CLIENT, label: t("bulk_changes.change.share") }] : []),
     ...projectClients.map((client) => ({
       value: client.id,
@@ -212,9 +211,9 @@ const ChangeForm = observer(function ChangeForm(props: TBulkDialogProps) {
     ? values.client.is_shared
       ? (values.client.company_id ?? THEIR_CLIENT)
       : NOBODY
-    : NO_CHANGE;
+    : null;
   const changeSharing = (value: string | null): void => {
-    if (!value || value === NO_CHANGE) return leave("client");
+    if (!value) return leave("client");
     change({
       client: {
         is_shared: value !== NOBODY,
@@ -304,10 +303,11 @@ const ChangeForm = observer(function ChangeForm(props: TBulkDialogProps) {
         {projectClients.length > 0 && (
           <Field label={t("bulk_changes.change.client")} isPicked={"client" in values} onLeave={() => leave("client")}>
             <SelectField
-              size="lg"
+              size="md"
               aria-label={t("bulk_changes.change.client")}
               options={sharingOptions}
               value={sharing}
+              placeholder={t("bulk_changes.change.no_change")}
               onValueChange={changeSharing}
             />
           </Field>

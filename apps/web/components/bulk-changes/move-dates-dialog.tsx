@@ -49,7 +49,7 @@ function Choice<T extends string>(props: TChoiceProps<T>) {
       <span id={labelId} className={hideLabel ? "sr-only" : "text-body-sm-medium text-primary"}>
         {label}
       </span>
-      <Tabs variant="contained" value={value} onValueChange={(picked) => onChange(picked as T)}>
+      <Tabs variant="contained" stretch="auto" value={value} onValueChange={(picked) => onChange(picked as T)}>
         <TabsList aria-labelledby={labelId}>
           {options.map((option) => (
             <Tab key={option} value={option} label={t(`bulk_changes.dates.${option}`)} />
@@ -86,7 +86,7 @@ function MovedDates(props: { items: TMovedDates[]; total: number }) {
           {items.map((item) => (
             <tr
               key={item.id}
-              className="flex flex-wrap items-baseline gap-x-2 border-t border-subtle py-2 sm:table-row sm:py-0"
+              className="flex flex-wrap items-baseline gap-x-2 border-t border-subtle py-2 max-sm:first:border-t-0 max-sm:first:pt-0 sm:table-row sm:py-0"
             >
               <td className="w-full min-w-0 break-words text-primary sm:w-auto sm:py-2 sm:pr-3">
                 <span className="mr-2 text-tertiary">{item.key}</span>
@@ -190,7 +190,7 @@ const MoveDatesForm = observer(function MoveDatesForm(props: TBulkDialogProps) {
     >
       <fieldset className="flex flex-col gap-1.5">
         <legend className="mb-1.5 text-body-sm-medium text-primary">{t("bulk_changes.dates.how_far")}</legend>
-        <div className="flex flex-wrap items-start gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="w-20">
             <InputField
               size="lg"

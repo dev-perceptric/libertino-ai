@@ -49,9 +49,9 @@ export const useBulkChange = (workspaceSlug: string): TUseBulkChange => {
     canChange ? key : null,
     async () => {
       const known = cache.get(key)?.data as TReceivedBulkChange | null | undefined;
-      // The list leaves out what's undone, so a running change is followed by its id
+      // The latest leaves out what's undone or too old to undo, so a change that's still shown is followed by its id
       return received(
-        known && isBulkChangeBusy(known)
+        known && known.id !== dismissedId
           ? await bulkChangesService.change(workspaceSlug, known.id)
           : await bulkChangesService.latest(workspaceSlug)
       );

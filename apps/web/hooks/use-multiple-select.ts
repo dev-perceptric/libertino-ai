@@ -5,7 +5,7 @@
  */
 
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent, RefObject } from "react";
-import { useCallback, useEffect, useEffectEvent, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 // plane imports
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
@@ -59,8 +59,12 @@ const detailsOf = (row: HTMLElement): TEntityDetails => ({
   groupID: row.dataset.rowGroupId ?? "",
 });
 
-const focusRow = (row: HTMLElement): void => {
-  const target = row.matches("a, td") ? row : row.querySelector("a");
+const CHECKBOX = "[role='checkbox']";
+
+/** The arrow keys keep to the checkboxes for someone who's on one, and to the rows for everyone else. */
+const focusRow = (row: HTMLElement, isOnCheckbox: boolean): void => {
+  const checkbox = isOnCheckbox ? row.querySelector<HTMLElement>(CHECKBOX) : null;
+  const target = checkbox ?? (row.matches("a, td") ? row : row.querySelector("a"));
   target?.focus();
   target?.scrollIntoView({ block: "nearest" });
 };
@@ -164,10 +168,12 @@ export const useMultipleSelect = (props: Props): TSelectionHelper => {
 
   // Arrow keys go through the rows, with shift they select on the way, and space selects. Menus and dialogs are
   // outside of the list, so their keys never get here
-  const handleKeyDown = useEffectEvent((e: KeyboardEvent): void => {
+  const handleKeyDown = (e: KeyboardEvent): void => {
     if (e.ctrlKey || e.metaKey || e.altKey || !(e.target instanceof Element)) return;
     const row = rowOf(e.target);
-    if (!row || e.target.closest(OWN_KEYS)) return;
+    const isOnCheckbox = e.target.matches(CHECKBOX);
+    // A checkbox uses space itself, and no arrow keys
+    if (!row || (e.target.closest(OWN_KEYS) && !(isOnCheckbox && STEPS[e.key]))) return;
     const details = detailsOf(row);
     const canSelect = ({ entityID }: TEntityDetails): boolean => !isSelectable || isSelectable(entityID);
 
@@ -178,7 +184,7 @@ export const useMultipleSelect = (props: Props): TSelectionHelper => {
     }
     const step = STEPS[e.key];
     // The table moves through its cells on its own
-    if (!step || (!e.shiftKey && row.matches("td"))) return;
+    if (!step || (!e.shiftKey && !isOnCheckbox && row.matches("td"))) return;
 
     const rows = [...(containerRef.current?.querySelectorAll<HTMLElement>("[data-row-id]") ?? [])].filter(
       (other) => !stayInGroup || other.dataset.rowGroupId === details.groupID
@@ -188,7 +194,11 @@ export const useMultipleSelect = (props: Props): TSelectionHelper => {
     e.stopPropagation();
     if (!next) return;
     if (e.shiftKey) select([details, detailsOf(next)].filter(canSelect));
-    focusRow(next);
+    focusRow(next, isOnCheckbox);
+  };
+  const latestKeyDown = useRef(handleKeyDown);
+  useEffect(() => {
+    latestKeyDown.current = handleKeyDown;
   });
 
   useEffect(() => {
@@ -201,7 +211,7 @@ export const useMultipleSelect = (props: Props): TSelectionHelper => {
       updateActiveEntityDetails(row && isKeyboard ? detailsOf(row) : null);
     };
     const handleBlur = (): void => updateActiveEntityDetails(null);
-    const handleKey = (e: KeyboardEvent): void => handleKeyDown(e);
+    const handleKey = (e: KeyboardEvent): void => latestKeyDown.current(e);
 
     container.addEventListener("focusin", handleFocus);
     container.addEventListener("focusout", handleBlur);

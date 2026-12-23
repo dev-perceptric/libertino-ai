@@ -11,6 +11,7 @@ import { useParams } from "next/navigation";
 import { Button } from "@makeplane/propel/components/button";
 import {
   Dialog,
+  DialogActions,
   DialogBody,
   DialogContent,
   DialogHeader,
@@ -202,6 +203,15 @@ export const BulkChangeStatus = observer(function BulkChangeStatus() {
             </DialogHeader>
             <DialogBody tabIndex={0}>{shown && <SkippedList skipped={shown.skipped} />}</DialogBody>
           </DialogMain>
+          <DialogActions>
+            <Button
+              variant="secondary"
+              size="md"
+              stretch="auto"
+              label={t("bulk_changes.status.close")}
+              onClick={() => setShown((current) => current && { ...current, isOpen: false })}
+            />
+          </DialogActions>
         </DialogContent>
       </Dialog>
     </>

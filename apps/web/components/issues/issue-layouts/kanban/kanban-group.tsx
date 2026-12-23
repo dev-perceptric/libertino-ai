@@ -282,7 +282,8 @@ export const KanbanGroup = observer(function KanbanGroup(props: IKanbanGroup) {
     <div
       id={`${groupId}__${sub_group_id}`}
       className={cn(
-        "relative h-full min-h-[120px] transition-all",
+        // Its scroll area is a bit wider than the cards, for the checkboxes on their corners
+        "relative -mx-2 h-full min-h-[120px] px-2 transition-all",
         { "pt-2": !sub_group_by },
         { "rounded-sm bg-layer-1": isDraggingOverColumn },
         { "vertical-scrollbar scrollbar-md": !sub_group_by && !shouldOverlayBeVisible }

@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
@@ -88,27 +88,32 @@ export const BulkChangeBar = observer(function BulkChangeBar() {
     [clearSelection, listKey]
   );
 
-  const handleSettled = useEffectEvent(async (): Promise<void> => {
+  const handleSettled = async (): Promise<void> => {
     try {
       await refresh();
     } catch (error) {
       // The list only shows old values until it loads again
       console.error("The list couldn't be loaded again after a change", error);
     }
-  });
-  const lastSettled = useRef(settled);
-  useEffect(() => {
-    if (settled && settled !== lastSettled.current) void handleSettled();
-    lastSettled.current = settled;
-  }, [settled]);
-
-  const handleEscape = useEffectEvent((e: KeyboardEvent): void => {
+  };
+  const handleEscape = (e: KeyboardEvent): void => {
     if (e.key !== "Escape" || e.defaultPrevented || dialog?.isOpen || peekIssue || !issueIds.length) return;
     if (e.target instanceof Element && e.target.closest(OWN_ESCAPE)) return;
     clearSelection();
-  });
+  };
+  const latest = useRef({ handleSettled, handleEscape });
   useEffect(() => {
-    const listener = (e: KeyboardEvent): void => handleEscape(e);
+    latest.current = { handleSettled, handleEscape };
+  });
+
+  const lastSettled = useRef(settled);
+  useEffect(() => {
+    if (settled && settled !== lastSettled.current) void latest.current.handleSettled();
+    lastSettled.current = settled;
+  }, [settled]);
+
+  useEffect(() => {
+    const listener = (e: KeyboardEvent): void => latest.current.handleEscape(e);
     window.addEventListener("keydown", listener);
     return () => window.removeEventListener("keydown", listener);
   }, []);
@@ -162,7 +167,7 @@ export const BulkChangeBar = observer(function BulkChangeBar() {
               />
             )}
           </div>
-          <div className="order-last flex w-full flex-wrap items-center gap-2 sm:order-none sm:w-auto">
+          <div className="order-last flex w-full flex-wrap items-center gap-2 max-sm:[&_svg]:hidden sm:order-none sm:w-auto">
             {ACTIONS.map((name) => (
               <Button
                 key={name}
