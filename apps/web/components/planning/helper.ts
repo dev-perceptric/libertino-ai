@@ -149,6 +149,3 @@ export const getBookableProjects = (
   plan.projects.filter(
     (project) => project.can_book && project.is_open && (!project.only_self || ids.every((id) => id === readerId))
   );
-
-export const canBook = (plan: TPlan, id: string, readerId: string | undefined): boolean =>
-  plan.can.book || (plan.can.book_self && id === readerId);

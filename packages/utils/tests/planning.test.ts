@@ -9,6 +9,7 @@ import type { TBooking, TPlan } from "@plane/types";
 import {
   addDays,
   applyPlanAnswer,
+  canBookOn,
   dayNumber,
   dragDays,
   getDayLoads,
@@ -266,5 +267,43 @@ describe("the plan after a change", () => {
     },
   ])("guesses $name", ({ guess, from, hours }) => {
     expect(guessBooking(plan, first, guess)).toMatchObject({ ...guess, from, hours });
+  });
+});
+
+const project = (only_self: boolean, can_book = true, is_open = true) => ({ can_book, is_open, only_self });
+
+describe("canBookOn", () => {
+  it.each([
+    {
+      name: "books only themselves",
+      can: { book: true, book_self: true },
+      projects: [project(true)],
+      own: true,
+      other: false,
+    },
+    {
+      name: "runs one project",
+      can: { book: true, book_self: false },
+      projects: [project(true), project(false)],
+      own: true,
+      other: true,
+    },
+    {
+      name: "runs a closed project",
+      can: { book: false, book_self: false },
+      projects: [project(false, true, false)],
+      own: false,
+      other: false,
+    },
+    {
+      name: "books nobody",
+      can: { book: false, book_self: false },
+      projects: [project(false, false)],
+      own: false,
+      other: false,
+    },
+  ])("someone who $name", ({ can, projects, own, other }) => {
+    const plan = { can: { ...can, manage: false }, projects } as unknown as TPlan;
+    expect([canBookOn(plan, "marco", "marco"), canBookOn(plan, "ana", "marco")]).toEqual([own, other]);
   });
 });

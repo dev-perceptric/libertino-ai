@@ -15,7 +15,8 @@ type Props = {
   workspaceSlug: string;
   count: number;
   onMove: () => void;
-  onHandOver: () => void;
+  /** Missing for someone who only books themselves. */
+  onHandOver?: () => void;
   onDelete: () => void;
   onClear: () => void;
 };
@@ -39,13 +40,15 @@ export function SelectionBar(props: Props) {
         {t("planning.change.picked", { count })}
       </p>
       <Button variant="secondary" size="md" stretch="auto" label={t("planning.change.move")} onClick={onMove} />
-      <Button
-        variant="secondary"
-        size="md"
-        stretch="auto"
-        label={t("planning.change.hand_over")}
-        onClick={onHandOver}
-      />
+      {onHandOver && (
+        <Button
+          variant="secondary"
+          size="md"
+          stretch="auto"
+          label={t("planning.change.hand_over")}
+          onClick={onHandOver}
+        />
+      )}
       <Button
         variant="danger-outline"
         size="md"

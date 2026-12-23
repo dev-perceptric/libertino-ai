@@ -35,7 +35,7 @@ import { CalendarOutline, MoreHorizontalOutline } from "@makeplane/propel/icons"
 import { DateRangeSelect, DateSelect } from "@plane/blocks/property-select";
 import { useTranslation } from "@plane/i18n";
 import type { TActivityValue, TBooking, TBookingDivide, TPlan, TPlanProject } from "@plane/types";
-import { addDays, dayNumber, getDayLoads, guessBooking } from "@plane/utils";
+import { addDays, canBookOn, canBookOthers, dayNumber, getDayLoads, guessBooking } from "@plane/utils";
 // components
 import { RecordActivityList } from "@/components/record-activity/record-activity-list";
 import { parseDay, toPayloadDate, useDuration } from "@/components/time-tracking/helper";
@@ -105,7 +105,8 @@ const NEVER_DRAGGING = { current: false };
 /** People type "1.5" and "1,5". */
 const toMinutes = (hours: string) => Math.round(Number(hours.trim().replace(",", ".")) * MINUTES_IN_HOUR);
 
-const toValues = (form: TBookingForm, defaultDay: string): TValues => {
+/** `onlyId` is the reader, when they can't book anyone else. */
+const toValues = (form: TBookingForm, defaultDay: string, onlyId?: string): TValues => {
   if ("booking" in form) {
     const { booking } = form;
     return {
@@ -125,7 +126,7 @@ const toValues = (form: TBookingForm, defaultDay: string): TValues => {
   const { initial } = form;
   const last = initial?.last_day ?? defaultDay;
   return {
-    ids: initial ? [initial.rowId] : [],
+    ids: [initial?.rowId ?? onlyId].filter((id) => id !== undefined),
     project_id: initial?.project_id ?? null,
     first_day: initial?.first_day ?? defaultDay,
     last_day: last,
@@ -174,15 +175,17 @@ const BookingFields = observer(function BookingFields(props: Props) {
   // The plan can have a newer one, after someone else changed it
   const booking =
     "booking" in form ? (plan.bookings.find(({ id }) => id === form.booking.id) ?? form.booking) : undefined;
+  // store hooks
+  const { data: reader } = useUser();
+  const { data: userProfile } = useUserProfile();
   // states
-  const [values, setValues] = useState(() => toValues(form, defaultDay));
+  const [values, setValues] = useState(() =>
+    toValues(form, defaultDay, plan.people.find(({ id }) => id === reader?.id && !canBookOthers(plan))?.id)
+  );
   const [errors, setErrors] = useState<TErrors>({});
   const [isSaving, setIsSaving] = useState(false);
   const [splitOn, setSplitOn] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  // store hooks
-  const { data: reader } = useUser();
-  const { data: userProfile } = useUserProfile();
   // hooks
   const { contains } = useFilter();
   const { t } = useTranslation();
@@ -204,7 +207,7 @@ const BookingFields = observer(function BookingFields(props: Props) {
   const people = [
     ...plan.people.filter(({ id, has_left: hasLeft }) => !hasLeft || values.ids.includes(id)),
     ...plan.placeholders,
-  ].filter(({ id }) => plan.can.book || id === reader?.id || values.ids.includes(id));
+  ].filter(({ id }) => canBookOn(plan, id, reader?.id) || values.ids.includes(id));
   const bookable = getBookableProjects(plan, values.ids, reader?.id);
   const own = plan.projects.find(({ id }) => id === booking?.project_id);
   const projects = own && !bookable.includes(own) ? [own, ...bookable] : bookable;

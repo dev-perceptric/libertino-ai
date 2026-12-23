@@ -15,7 +15,7 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 import { CloseOutline, CopyOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import type { TBooking, TPlan, TPlanPerson, TPlanPlaceholder } from "@plane/types";
-import { addDays, cn, getDayLoads, getFileURL, sumLoads } from "@plane/utils";
+import { addDays, canBookOn, cn, getDayLoads, getFileURL, sumLoads } from "@plane/utils";
 // components
 import { today, useDuration } from "@/components/time-tracking/helper";
 import { useHoursText } from "@/components/working-hours/helper";
@@ -80,7 +80,7 @@ function PanelContent(props: Props & { row: TPlanPerson | TPlanPlaceholder }) {
   );
   const daysOff = person?.off ?? [];
   const pattern = hours?.people.find(({ user_id }) => user_id === row.id);
-  const canCopy = plan.can.book || (plan.can.book_self && row.id === readerId);
+  const canBook = canBookOn(plan, row.id, readerId);
 
   const heading = "text-body-xs-semibold text-primary";
 
@@ -126,7 +126,7 @@ function PanelContent(props: Props & { row: TPlanPerson | TPlanPlaceholder }) {
                   </div>
                   <WeekBar room={room} booked={booked} over={row.room === null ? 0 : over} />
                 </div>
-                {canCopy && !person?.has_left && (
+                {canBook && !person?.has_left && (
                   <IconButton
                     variant="ghost"
                     size="sm"
@@ -205,7 +205,7 @@ function PanelContent(props: Props & { row: TPlanPerson | TPlanPlaceholder }) {
             {t("planning.person.profile")}
           </Link>
         )}
-        {placeholder && plan.can.book && (
+        {placeholder && canBook && (
           <Button
             variant="primary"
             size="md"

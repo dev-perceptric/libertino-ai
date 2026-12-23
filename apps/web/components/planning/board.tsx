@@ -9,7 +9,7 @@ import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent, ReactNode,
 // plane imports
 import { useTranslation } from "@plane/i18n";
 import type { TBooking, TPlan, TPlanProject } from "@plane/types";
-import { addDays, getDayLoads, getFill, guessBooking, previewHours, sumLoads } from "@plane/utils";
+import { addDays, canBookOn, getDayLoads, getFill, guessBooking, previewHours, sumLoads } from "@plane/utils";
 // components
 import RenderIfVisible from "@/components/core/render-if-visible-HOC";
 import { today, useDuration } from "@/components/time-tracking/helper";
@@ -19,7 +19,6 @@ import type { TDayDetailsHandle, TDayTarget } from "./day-details";
 import { DayDetails } from "./day-details";
 import { getCellId } from "./fill-cells";
 import {
-  canBook,
   DAYS_IN_WEEK,
   findRow,
   getBookableProjects,
@@ -144,7 +143,7 @@ export function Board(props: Props) {
     return item?.kind === "row" ? item.row : undefined;
   };
   const getBooking = (id: string) => plan.bookings.find((booking) => booking.id === id);
-  const canPick = (row: TPlanRow) => !isByWeek && !row.person?.has_left && canBook(plan, row.id, readerId);
+  const canPick = (row: TPlanRow) => !isByWeek && !row.person?.has_left && canBookOn(plan, row.id, readerId);
   const canDrop = (booking: TBooking, from: TPlanRow, to: TPlanRow) => {
     const project = projects.get(booking.project_id);
     return Boolean(

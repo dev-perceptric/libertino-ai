@@ -144,3 +144,12 @@ export const guessBooking = (plan: TPlan, booking: TBooking, guess: TBookingGues
   const until = Math.min(plan.days, dayNumber(next.last_day) - dayNumber(plan.first) + 1);
   return { ...next, from, hours: previewHours(next, getRoom(plan, next).slice(from, Math.max(from, until))) };
 };
+
+type TPlanRights = Pick<TPlan, "can" | "projects">;
+
+/** Someone who may only book themselves has projects to book on too, so `can.book` alone doesn't tell. */
+export const canBookOthers = (plan: TPlanRights): boolean =>
+  plan.projects.some((project) => project.can_book && project.is_open && !project.only_self);
+
+export const canBookOn = (plan: TPlanRights, rowId: string, readerId: string | undefined): boolean =>
+  rowId === readerId ? plan.can.book || plan.can.book_self : canBookOthers(plan);

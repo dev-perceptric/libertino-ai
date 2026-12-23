@@ -131,6 +131,9 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
 
   const canBookAnyone = Boolean(plan && reader && (plan.can.book || plan.can.book_self));
   const pickedBookings = plan?.bookings.filter(({ id }) => picked.has(id)) ?? [];
+  const canHandOver = pickedBookings.every(
+    (booking) => !plan?.projects.find(({ id }) => id === booking.project_id)?.only_self
+  );
   const openBooking = (booking: TBooking) => setOpen({ kind: "booking", form: { booking } });
   const openNew = (initial: TNewBooking | null) => setOpen({ kind: "booking", form: { initial } });
   const close = () => setOpen(null);
@@ -501,7 +504,7 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
               workspaceSlug={workspaceSlug}
               count={pickedBookings.length}
               onMove={() => setOpen({ kind: "move" })}
-              onHandOver={() => setOpen({ kind: "hand_over" })}
+              onHandOver={canHandOver ? () => setOpen({ kind: "hand_over" }) : undefined}
               onDelete={() => {
                 const [only] = pickedBookings;
                 if (pickedBookings.length === 1 && only) {
