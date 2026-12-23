@@ -20,8 +20,8 @@
       "handles_invoices": "Phụ trách hóa đơn",
       "not_changed": "Chưa thay đổi được",
       "nobody_approves": "Không ai ở {company} có thể phê duyệt công việc, nên các bản chờ duyệt vẫn để ngỏ",
-      "nobody_approves_admin": "Hãy bật \"Có thể phê duyệt\" cho một người.",
-      "nobody_approves_member": "Hãy nhờ quản trị viên bật \"Có thể phê duyệt\" cho một người.",
+      "nobody_approves_admin": "Hãy bật \"Có thể phê duyệt\" cho một người đã được mời.",
+      "nobody_approves_member": "Hãy nhờ quản trị viên bật \"Có thể phê duyệt\" cho một người đã được mời.",
       "remove_saved_description": "Người này sẽ không còn trong danh sách. Họ chưa từng có quyền vào cổng nên không có gì khác thay đổi."
     },
     "review": {

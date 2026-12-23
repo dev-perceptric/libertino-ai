@@ -20,8 +20,8 @@
       "handles_invoices": "負責發票",
       "not_changed": "無法變更",
       "nobody_approves": "{company} 沒有人可以核准工作，因此審閱會一直保持開啟",
-      "nobody_approves_admin": "請為某人開啟「可以核准」。",
-      "nobody_approves_member": "請管理員為某人開啟「可以核准」。",
+      "nobody_approves_admin": "請為已受邀的人開啟「可以核准」。",
+      "nobody_approves_member": "請管理員為已受邀的人開啟「可以核准」。",
       "remove_saved_description": "對方會從這份清單中移除。對方從未擁有入口網站的存取權，因此不會有其他變化。"
     },
     "review": {

@@ -20,8 +20,8 @@
       "handles_invoices": "负责发票",
       "not_changed": "未能更改",
       "nobody_approves": "{company} 没有人可以批准工作，因此审阅会一直处于打开状态",
-      "nobody_approves_admin": "请为某人开启“可以批准”。",
-      "nobody_approves_member": "请让管理员为某人开启“可以批准”。",
+      "nobody_approves_admin": "请为已受邀的人开启“可以批准”。",
+      "nobody_approves_member": "请让管理员为已受邀的人开启“可以批准”。",
       "remove_saved_description": "对方会从此列表中移除。对方从未拥有门户的访问权限，因此不会有其他变化。"
     },
     "review": {

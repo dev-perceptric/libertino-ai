@@ -20,8 +20,8 @@
       "handles_invoices": "Mengurus faktur",
       "not_changed": "Ini belum diubah",
       "nobody_approves": "Tidak ada orang di {company} yang dapat menyetujui pekerjaan, jadi tinjauan tetap terbuka",
-      "nobody_approves_admin": "Aktifkan \"Dapat menyetujui\" untuk seseorang.",
-      "nobody_approves_member": "Minta admin untuk mengaktifkan \"Dapat menyetujui\" untuk seseorang.",
+      "nobody_approves_admin": "Aktifkan \"Dapat menyetujui\" untuk seseorang yang sudah diundang.",
+      "nobody_approves_member": "Minta admin untuk mengaktifkan \"Dapat menyetujui\" untuk seseorang yang sudah diundang.",
       "remove_saved_description": "Orang ini hilang dari daftar. Mereka tidak pernah punya akses ke portal, jadi tidak ada hal lain yang berubah."
     },
     "review": {

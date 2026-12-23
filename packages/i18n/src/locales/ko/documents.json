@@ -20,8 +20,8 @@
       "handles_invoices": "청구서 담당",
       "not_changed": "변경하지 못했습니다",
       "nobody_approves": "{company}에 작업을 승인할 수 있는 사람이 없어 검토가 계속 열려 있습니다",
-      "nobody_approves_admin": "누군가의 \"승인 가능\"을 켜세요.",
-      "nobody_approves_member": "관리자에게 누군가의 \"승인 가능\"을 켜 달라고 요청하세요.",
+      "nobody_approves_admin": "이미 초대한 사람의 \"승인 가능\"을 켜세요.",
+      "nobody_approves_member": "관리자에게 이미 초대한 사람의 \"승인 가능\"을 켜 달라고 요청하세요.",
       "remove_saved_description": "이 목록에서 사라집니다. 포털에 접근한 적이 없으므로 그 밖에 달라지는 것은 없습니다."
     },
     "review": {

@@ -20,8 +20,8 @@
       "handles_invoices": "Gestisce le fatture",
       "not_changed": "La modifica non è stata salvata",
       "nobody_approves": "Nessuno in {company} può approvare il lavoro, quindi le revisioni restano aperte",
-      "nobody_approves_admin": "Attivi «Può approvare» per qualcuno.",
-      "nobody_approves_member": "Chieda a un admin di attivare «Può approvare» per qualcuno.",
+      "nobody_approves_admin": "Attivi «Può approvare» per qualcuno che ha già ricevuto l'invito.",
+      "nobody_approves_member": "Chieda a un admin di attivare «Può approvare» per qualcuno che ha già ricevuto l'invito.",
       "remove_saved_description": "Questa persona sparisce dall'elenco. Non ha mai avuto accesso al portale, quindi non cambia altro."
     },
     "review": {

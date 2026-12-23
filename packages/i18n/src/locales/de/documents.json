@@ -20,8 +20,8 @@
       "handles_invoices": "Bekommt Rechnungen",
       "not_changed": "Das wurde nicht geändert",
       "nobody_approves": "Bei {company} kann niemand Arbeiten freigeben, deshalb bleiben Prüfungen offen",
-      "nobody_approves_admin": "Schalten Sie für jemanden „Kann freigeben“ ein.",
-      "nobody_approves_member": "Bitten Sie einen Admin, für jemanden „Kann freigeben“ einzuschalten.",
+      "nobody_approves_admin": "Schalten Sie „Kann freigeben“ für jemanden ein, der schon eingeladen ist.",
+      "nobody_approves_member": "Bitten Sie einen Admin, „Kann freigeben“ für jemanden einzuschalten, der schon eingeladen ist.",
       "remove_saved_description": "Die Person verschwindet von dieser Liste. Zugang zum Portal hatte sie nie, sonst ändert sich also nichts."
     },
     "review": {

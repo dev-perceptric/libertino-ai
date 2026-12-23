@@ -22,6 +22,8 @@ import { copyUrlToClipboard, getFileURL, renderFormattedDate } from "@plane/util
 // components
 import type { DataTableColumn } from "@/components/common/data-table";
 import { DataTable } from "@/components/common/data-table";
+// hooks
+import useSize from "@/hooks/use-window-size";
 // services
 import { ClientsService } from "@/services/client-portal";
 // local imports
@@ -29,9 +31,25 @@ import { showErrorToast } from "./helper";
 
 const clientsService = new ClientsService();
 
+/** Tailwind's `md`. Below it the table would hide the switches, so each person gets a card. */
+const WIDE_SCREEN = 768;
+
 const SWITCHES: TClientContactSwitch[] = ["can_approve", "handles_invoices"];
 
 type TSwitchChange = { contactId: string; field: TClientContactSwitch; value: boolean };
+
+function ContactAvatar(props: { contact: TClientContact }) {
+  const { contact } = props;
+
+  return (
+    <Avatar
+      alt={contact.name || contact.email}
+      fallback={(contact.name || contact.email)[0]?.toUpperCase()}
+      src={getFileURL(contact.avatar_url ?? "")}
+      size="xs"
+    />
+  );
+}
 
 function ContactStatus(props: { contact: TClientContact }) {
   const { contact } = props;
@@ -71,8 +89,9 @@ export function ClientPeople(props: Props) {
   const [isRemoving, setIsRemoving] = useState(false);
   // What's being saved shows right away, and goes back if saving fails
   const [saving, setSaving] = useState<TSwitchChange[]>([]);
-  // plane hooks
+  // hooks
   const { t } = useTranslation();
+  const [screenWidth] = useSize();
 
   // derived values
   const canSomeoneApprove = client.contacts.some((contact) => contact.invited_at && contact.can_approve);
@@ -126,18 +145,78 @@ export function ClientPeople(props: Props) {
     }
   };
 
+  const renderSwitch = (contact: TClientContact, field: TClientContactSwitch) => {
+    const change = saving.find((row) => row.contactId === contact.id && row.field === field);
+    const isOn = change?.value ?? contact[field];
+    if (!isAdmin)
+      return <span className="text-body-xs-regular text-secondary">{isOn ? t("common.yes") : t("common.no")}</span>;
+    return (
+      <Switch
+        size="sm"
+        aria-label={`${t(`documents.people.${field}`)}: ${contact.name || contact.email}`}
+        checked={isOn}
+        // Not `disabled`, which would take the keyboard away from it
+        readOnly={Boolean(change)}
+        onCheckedChange={(value) => void handleSwitch({ contactId: contact.id, field, value })}
+      />
+    );
+  };
+
+  const renderMenu = (contact: TClientContact) => (
+    <Menu>
+      <MenuTrigger
+        render={
+          <IconButton
+            variant="ghost"
+            size="sm"
+            aria-label={t("aria_labels.common.more_actions")}
+            icon={<Icon icon={MoreHorizontalOutline} />}
+          />
+        }
+      />
+      <MenuContent side="bottom" align="end">
+        {!contact.invited_at && !contact.joined_at && (
+          <>
+            <MenuItem
+              icon={<Icon icon={MailOutline} />}
+              label={t("documents.people.invite")}
+              onClick={() => void handleInvite(contact)}
+            />
+            <MenuSeparator />
+          </>
+        )}
+        {contact.token && (
+          <>
+            <MenuItem
+              icon={<Icon icon={MailOutline} />}
+              label={t("client_portal.people.resend")}
+              onClick={() => void handleInvite(contact)}
+            />
+            <MenuItem
+              icon={<Icon icon={LinkOutline} />}
+              label={t("client_portal.people.copy_link")}
+              onClick={() => void handleCopyLink(contact)}
+            />
+            <MenuSeparator />
+          </>
+        )}
+        <MenuItem
+          variant="danger"
+          icon={<Icon icon={DeleteOutline} />}
+          label={t("client_portal.people.remove")}
+          onClick={() => setToRemove(contact)}
+        />
+      </MenuContent>
+    </Menu>
+  );
+
   const columns: DataTableColumn<TClientContact>[] = [
     {
       key: "name",
       content: t("client_portal.people.person"),
       tdRender: (contact) => (
         <span className="flex min-w-40 items-center gap-2 text-body-xs-medium text-primary">
-          <Avatar
-            alt={contact.name || contact.email}
-            fallback={(contact.name || contact.email)[0]?.toUpperCase()}
-            src={getFileURL(contact.avatar_url ?? "")}
-            size="xs"
-          />
+          <ContactAvatar contact={contact} />
           <span className="max-w-60 truncate">{contact.name || contact.email}</span>
         </span>
       ),
@@ -157,22 +236,7 @@ export function ClientPeople(props: Props) {
     ...SWITCHES.map((field) => ({
       key: field,
       content: t(`documents.people.${field}`),
-      tdRender: (contact: TClientContact) => {
-        const change = saving.find((row) => row.contactId === contact.id && row.field === field);
-        const isOn = change?.value ?? contact[field];
-        if (!isAdmin)
-          return <span className="text-body-xs-regular text-secondary">{isOn ? t("common.yes") : t("common.no")}</span>;
-        return (
-          <Switch
-            size="sm"
-            aria-label={`${t(`documents.people.${field}`)}: ${contact.name || contact.email}`}
-            checked={isOn}
-            // Not `disabled`, which would take the keyboard away from it
-            readOnly={Boolean(change)}
-            onCheckedChange={(value) => void handleSwitch({ contactId: contact.id, field, value })}
-          />
-        );
-      },
+      tdRender: (contact: TClientContact) => renderSwitch(contact, field),
     })),
     ...(isAdmin
       ? [
@@ -180,55 +244,7 @@ export function ClientPeople(props: Props) {
             key: "actions",
             content: "",
             padding: "trigger" as const,
-            tdRender: (contact: TClientContact) => (
-              <div className="flex justify-end px-2">
-                <Menu>
-                  <MenuTrigger
-                    render={
-                      <IconButton
-                        variant="ghost"
-                        size="sm"
-                        aria-label={t("aria_labels.common.more_actions")}
-                        icon={<Icon icon={MoreHorizontalOutline} />}
-                      />
-                    }
-                  />
-                  <MenuContent side="bottom" align="end">
-                    {!contact.invited_at && !contact.joined_at && (
-                      <>
-                        <MenuItem
-                          icon={<Icon icon={MailOutline} />}
-                          label={t("documents.people.invite")}
-                          onClick={() => void handleInvite(contact)}
-                        />
-                        <MenuSeparator />
-                      </>
-                    )}
-                    {contact.token && (
-                      <>
-                        <MenuItem
-                          icon={<Icon icon={MailOutline} />}
-                          label={t("client_portal.people.resend")}
-                          onClick={() => void handleInvite(contact)}
-                        />
-                        <MenuItem
-                          icon={<Icon icon={LinkOutline} />}
-                          label={t("client_portal.people.copy_link")}
-                          onClick={() => void handleCopyLink(contact)}
-                        />
-                        <MenuSeparator />
-                      </>
-                    )}
-                    <MenuItem
-                      variant="danger"
-                      icon={<Icon icon={DeleteOutline} />}
-                      label={t("client_portal.people.remove")}
-                      onClick={() => setToRemove(contact)}
-                    />
-                  </MenuContent>
-                </Menu>
-              </div>
-            ),
+            tdRender: (contact: TClientContact) => <div className="flex justify-end px-2">{renderMenu(contact)}</div>,
           },
         ]
       : []),
@@ -252,7 +268,35 @@ export function ClientPeople(props: Props) {
           default: t("client_portal.people.remove"),
         }}
       />
-      <DataTable<TClientContact> columns={columns} data={client.contacts} keyExtractor={(contact) => contact.id} />
+      {screenWidth < WIDE_SCREEN ? (
+        <ul className="flex flex-col divide-y divide-subtle rounded-lg border border-subtle bg-layer-2">
+          {client.contacts.map((contact) => (
+            <li key={contact.id} className="flex flex-col gap-3 p-3">
+              <div className="flex items-start gap-2">
+                <ContactAvatar contact={contact} />
+                <div className="flex min-w-0 grow flex-col items-start gap-1">
+                  <span className="max-w-full truncate text-body-xs-medium text-primary">
+                    {contact.name || contact.email}
+                  </span>
+                  {contact.name && (
+                    <span className="max-w-full truncate text-body-xs-regular text-secondary">{contact.email}</span>
+                  )}
+                  <ContactStatus contact={contact} />
+                </div>
+                {isAdmin && renderMenu(contact)}
+              </div>
+              {SWITCHES.map((field) => (
+                <div key={field} className="flex items-center justify-between gap-2 pl-7">
+                  <span className="text-body-xs-regular text-secondary">{t(`documents.people.${field}`)}</span>
+                  {renderSwitch(contact, field)}
+                </div>
+              ))}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <DataTable<TClientContact> columns={columns} data={client.contacts} keyExtractor={(contact) => contact.id} />
+      )}
       {isPortalInUse && !canSomeoneApprove && (
         <Banner
           placement="inline"

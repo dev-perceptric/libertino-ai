@@ -20,8 +20,8 @@
       "handles_invoices": "Se ocupă de facturi",
       "not_changed": "Modificarea nu a fost salvată",
       "nobody_approves": "Nimeni de la {company} nu poate aproba lucrările, așa că verificările rămân deschise",
-      "nobody_approves_admin": "Activați „Poate aproba” pentru cineva.",
-      "nobody_approves_member": "Cereți unui administrator să activeze „Poate aproba” pentru cineva.",
+      "nobody_approves_admin": "Activați „Poate aproba” pentru cineva care a primit deja invitația.",
+      "nobody_approves_member": "Cereți unui administrator să activeze „Poate aproba” pentru cineva care a primit deja invitația.",
       "remove_saved_description": "Persoana dispare din această listă. Nu a avut niciodată acces la portal, deci nu se schimbă nimic altceva."
     },
     "review": {

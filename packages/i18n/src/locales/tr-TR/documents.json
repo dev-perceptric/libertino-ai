@@ -20,8 +20,8 @@
       "handles_invoices": "Faturalarla ilgilenir",
       "not_changed": "Bu değiştirilemedi",
       "nobody_approves": "{company} şirketinde kimse işleri onaylayamıyor, bu yüzden incelemeler açık kalıyor",
-      "nobody_approves_admin": "Biri için \"Onaylayabilir\" seçeneğini açın.",
-      "nobody_approves_member": "Bir yöneticiden biri için \"Onaylayabilir\" seçeneğini açmasını isteyin.",
+      "nobody_approves_admin": "Davet edilmiş biri için \"Onaylayabilir\" seçeneğini açın.",
+      "nobody_approves_member": "Bir yöneticiden, davet edilmiş biri için \"Onaylayabilir\" seçeneğini açmasını isteyin.",
       "remove_saved_description": "Bu kişi listeden çıkar. Portala hiç erişimi olmadığı için başka bir şey değişmez."
     },
     "review": {

@@ -20,8 +20,8 @@
       "handles_invoices": "Zajmuje się fakturami",
       "not_changed": "Nie zapisano zmiany",
       "nobody_approves": "Nikt w firmie {company} nie może zatwierdzać pracy, więc wersje czekają bez odpowiedzi",
-      "nobody_approves_admin": "Wystarczy włączyć komuś „Może zatwierdzać”.",
-      "nobody_approves_member": "Administrator może włączyć komuś „Może zatwierdzać”.",
+      "nobody_approves_admin": "Wystarczy włączyć „Może zatwierdzać” osobie, która ma już zaproszenie.",
+      "nobody_approves_member": "Administrator może włączyć „Może zatwierdzać” osobie, która ma już zaproszenie.",
       "remove_saved_description": "Ta osoba zniknie z listy. Nigdy nie miała dostępu do portalu, więc nic więcej się nie zmieni."
     },
     "review": {

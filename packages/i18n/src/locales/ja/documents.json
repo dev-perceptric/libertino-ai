@@ -20,8 +20,8 @@
       "handles_invoices": "請求書の担当",
       "not_changed": "変更できませんでした",
       "nobody_approves": "{company}に承認できる人がいないため、確認待ちのままになります",
-      "nobody_approves_admin": "誰かの「承認できる」をオンにしてください。",
-      "nobody_approves_member": "管理者に、誰かの「承認できる」をオンにするよう依頼してください。",
+      "nobody_approves_admin": "招待済みの人の「承認できる」をオンにしてください。",
+      "nobody_approves_member": "管理者に、招待済みの人の「承認できる」をオンにするよう依頼してください。",
       "remove_saved_description": "この一覧から削除されます。ポータルにアクセスしたことはないため、ほかに変わることはありません。"
     },
     "review": {

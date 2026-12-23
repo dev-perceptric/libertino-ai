@@ -20,8 +20,8 @@
       "handles_invoices": "Gère les factures",
       "not_changed": "Rien n’a été modifié",
       "nobody_approves": "Personne chez {company} ne peut approuver le travail, les validations restent donc en attente",
-      "nobody_approves_admin": "Activez « Peut approuver » pour quelqu’un.",
-      "nobody_approves_member": "Demandez à un admin d’activer « Peut approuver » pour quelqu’un.",
+      "nobody_approves_admin": "Activez « Peut approuver » pour quelqu’un qui a déjà reçu une invitation.",
+      "nobody_approves_member": "Demandez à un admin d’activer « Peut approuver » pour quelqu’un qui a déjà reçu une invitation.",
       "remove_saved_description": "Cette personne disparaît de la liste. Elle n’a jamais eu accès au portail, rien d’autre ne change donc."
     },
     "review": {

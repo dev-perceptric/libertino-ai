@@ -20,8 +20,8 @@
       "handles_invoices": "Handles invoices",
       "not_changed": "This wasn't changed",
       "nobody_approves": "Nobody at {company} can approve work, so reviews stay open",
-      "nobody_approves_admin": "Turn on \"Can approve\" for someone.",
-      "nobody_approves_member": "Ask an admin to turn on \"Can approve\" for someone.",
+      "nobody_approves_admin": "Turn on \"Can approve\" for someone who's been invited.",
+      "nobody_approves_member": "Ask an admin to turn on \"Can approve\" for someone who's been invited.",
       "remove_saved_description": "They come off this list. They never had access to the portal, so nothing else changes."
     },
     "review": {

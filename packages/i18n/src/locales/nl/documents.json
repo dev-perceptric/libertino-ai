@@ -20,8 +20,8 @@
       "handles_invoices": "Regelt facturen",
       "not_changed": "Dit is niet gewijzigd",
       "nobody_approves": "Niemand bij {company} kan werk goedkeuren, dus beoordelingen blijven openstaan",
-      "nobody_approves_admin": "Zet \"Kan goedkeuren\" aan voor iemand.",
-      "nobody_approves_member": "Vraag een beheerder om \"Kan goedkeuren\" aan te zetten voor iemand.",
+      "nobody_approves_admin": "Zet \"Kan goedkeuren\" aan voor iemand die al is uitgenodigd.",
+      "nobody_approves_member": "Vraag een beheerder om \"Kan goedkeuren\" aan te zetten voor iemand die al is uitgenodigd.",
       "remove_saved_description": "Deze persoon verdwijnt van de lijst. Er was nooit toegang tot het portaal, dus verder verandert er niets."
     },
     "review": {

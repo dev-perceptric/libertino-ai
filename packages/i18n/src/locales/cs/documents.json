@@ -20,8 +20,8 @@
       "handles_invoices": "Vyřizuje faktury",
       "not_changed": "Změna se neuložila",
       "nobody_approves": "Ve firmě {company} nemůže nikdo schvalovat práci, takže kontroly zůstávají otevřené",
-      "nobody_approves_admin": "Zapněte někomu „Může schvalovat“.",
-      "nobody_approves_member": "Požádejte správce, aby někomu zapnul „Může schvalovat“.",
+      "nobody_approves_admin": "Zapněte „Může schvalovat“ někomu, kdo už má pozvánku.",
+      "nobody_approves_member": "Požádejte správce, aby zapnul „Může schvalovat“ někomu, kdo už má pozvánku.",
       "remove_saved_description": "Zmizí z tohoto seznamu. K portálu nikdy neměla přístup, takže se nic dalšího nezmění."
     },
     "review": {

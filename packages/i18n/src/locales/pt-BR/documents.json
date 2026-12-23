@@ -20,8 +20,8 @@
       "handles_invoices": "Cuida das faturas",
       "not_changed": "Nada foi alterado",
       "nobody_approves": "Ninguém de {company} pode aprovar o trabalho, então as revisões ficam em aberto",
-      "nobody_approves_admin": "Ative \"Pode aprovar\" para alguém.",
-      "nobody_approves_member": "Peça a um administrador para ativar \"Pode aprovar\" para alguém.",
+      "nobody_approves_admin": "Ative \"Pode aprovar\" para alguém que já recebeu o convite.",
+      "nobody_approves_member": "Peça a um administrador para ativar \"Pode aprovar\" para alguém que já recebeu o convite.",
       "remove_saved_description": "A pessoa sai desta lista. Ela nunca teve acesso ao portal, então nada mais muda."
     },
     "review": {
