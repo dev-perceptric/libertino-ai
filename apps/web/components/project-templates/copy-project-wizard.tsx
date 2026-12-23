@@ -54,15 +54,21 @@ export const CopyProjectWizard = observer(function CopyProjectWizard(props: Prop
   const checkName = useProjectNameCheck();
   const { progress, run, openProject } = useProjectBuild(workspaceSlug, isOpen);
   const clientSteps = useClientSteps(workspaceSlug, clientId, setClientId, t("project_templates.copy.client_warning"));
+  // Asks only while it's open. A closed wizard that failed would keep the next one from asking again.
   const {
     data: project,
     error,
     isValidating,
     mutate,
-  } = useSWR(`COPY_PROJECT_${projectId}`, () => templatesService.describeCopy(workspaceSlug, projectId), {
-    revalidateOnFocus: false,
-    shouldRetryOnError: false,
-  });
+  } = useSWR(
+    isOpen ? `COPY_PROJECT_${projectId}` : null,
+    () => templatesService.describeCopy(workspaceSlug, projectId),
+    {
+      revalidateOnFocus: false,
+      shouldRetryOnError: false,
+      keepPreviousData: true,
+    }
+  );
   const loadingStep = useLoadingStep(
     t("project_templates.new.name_question"),
     project || isValidating ? undefined : (error as TTemplateError | undefined),
