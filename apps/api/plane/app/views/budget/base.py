@@ -113,6 +113,8 @@ def hours_data(sums):
         "used_minutes": sums.used_minutes,
         "planned_minutes": sums.planned_minutes,
         "left_minutes": sums.left_minutes,
+        # Used, and not approved yet
+        "waiting_minutes": sums.waiting_minutes,
     }
 
 

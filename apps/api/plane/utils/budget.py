@@ -16,10 +16,19 @@ from datetime import timedelta
 from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal
 
 # Django imports
-from django.db.models import Q, Sum
+from django.db.models import Exists, OuterRef, Q, Sum
 
 # Module imports
-from plane.db.models import Billing, BudgetKind, BudgetState, PriceUnit, Service, TimeEntry
+from plane.db.models import (
+    ApprovalSetting,
+    Billing,
+    BudgetKind,
+    BudgetState,
+    EntryApproval,
+    PriceUnit,
+    Service,
+    TimeEntry,
+)
 
 # Currencies without cents
 NO_CENTS = {
@@ -101,9 +110,13 @@ def planned_minutes_of(line):
 
 
 class LineSums:
-    """The numbers of one line, from the minutes that were worked and billed on it."""
+    """The numbers of one line, from the minutes that were worked and billed on it.
 
-    def __init__(self, line, worked=0, billed=0, today=None):
+    ``approved`` are the minutes that were approved, billed ones on an hours line and else worked ones. Left out:
+    all of them. Everything counts as used, and only approved time is earned.
+    """
+
+    def __init__(self, line, worked=0, billed=0, today=None, *, approved=None):
         self.line = line
         self.budget = line.budget
         self.currency = line.budget.currency
@@ -115,6 +128,7 @@ class LineSums:
         self.planned_minutes = planned_minutes_of(line)
         # Hours lines count what's billed, the others what's worked
         self.used_minutes = billed if line.billing == Billing.HOURS else worked
+        self.approved_minutes = self.used_minutes if approved is None else approved
         self.total = self._total()
         self.earned = self._earned()
         self.used = self._used()
@@ -127,6 +141,11 @@ class LineSums:
     @property
     def left_minutes(self):
         return None if self.planned_minutes is None else self.planned_minutes - self.used_minutes
+
+    @property
+    def waiting_minutes(self):
+        """Used, and not approved: it waits, was sent back, or was never sent."""
+        return self.used_minutes - self.approved_minutes
 
     @property
     def given_away_minutes(self):
@@ -167,11 +186,11 @@ class LineSums:
         if self.line.billing in (Billing.COST, Billing.NOT_BILLED):
             return ZERO
         if self.line.billing == Billing.HOURS:
-            amount = self._round(self._amount(self.used_minutes))
+            amount = self._round(self._amount(self.approved_minutes))
             return amount if self._ceiling is None else min(amount, self._ceiling)
         if self.is_finished:
             return self.total
-        amount = self._amount(self.used_minutes)
+        amount = self._amount(self.approved_minutes)
         return self._earned_by_the_day() if amount is None else min(self._round(amount), self.total)
 
     def _earned_by_the_day(self):
@@ -184,7 +203,7 @@ class LineSums:
         return self._round(self.total * passed / days)
 
     def share_out(self, minutes):
-        """What each of these minutes earned. They're all the used minutes of the line, in order of date.
+        """What each of these minutes earned. They're all the approved minutes of the line, in order of date.
 
         Past a ceiling, or past the plan of a fixed price, time earns nothing.
         """
@@ -222,6 +241,7 @@ class BudgetSums:
         self.left = add_up(line.left for line in lines)
         self.worked = sum(line.worked for line in lines)
         self.used_minutes = sum(line.used_minutes for line in lines)
+        self.waiting_minutes = sum(line.waiting_minutes for line in lines)
         self.planned_minutes = add_up(line.planned_minutes for line in lines)
         self.left_minutes = add_up(line.left_minutes for line in lines)
         self.used_of_total = sum((line.used for line in lines if line.total is not None), ZERO)
@@ -260,11 +280,12 @@ def live_time():
 
 
 def approved_time():
-    """The time that may be charged and shown to a client. All of it, as long as nobody has to approve time.
+    """The time that may be charged and shown to a client. All of it where nobody has to approve time.
 
     Always use it on a query of time entries, never through a relation.
     """
-    return Q()
+    asks = ApprovalSetting.objects.filter(workspace=OuterRef("workspace_id"), kind="time", is_on=True)
+    return Q(approval=EntryApproval.APPROVED) | ~Q(Exists(asks))
 
 
 def budget_sums(budgets, today, entries=Q()):
@@ -276,12 +297,17 @@ def budget_sums(budgets, today, entries=Q()):
     budgets = {budget.id: budget for budget in budgets}
     retainers = [budget for budget in budgets.values() if budget.kind == BudgetKind.RETAINER]
     minutes = {
-        row["service_id"]: (row["worked"], row["billed"])
+        row["service_id"]: row
         for row in live_time()
         .filter(entries, service__budget__in=set(budgets) - {budget.id for budget in retainers})
         .order_by()
         .values("service_id")
-        .annotate(worked=Sum("minutes"), billed=Sum("billable_minutes"))
+        .annotate(
+            worked=Sum("minutes"),
+            billed=Sum("billable_minutes"),
+            approved_worked=Sum("minutes", filter=approved_time(), default=0),
+            approved_billed=Sum("billable_minutes", filter=approved_time(), default=0),
+        )
     }
     services = defaultdict(list)
     for line in Service.objects.filter(budget__in=budgets).select_related("kind"):
@@ -298,15 +324,22 @@ def budget_sums(budgets, today, entries=Q()):
             sums[budget.id] = shown_sums(budget, periods[budget.id], services[budget.id], today)
     for budget_id, budget in budgets.items():
         if budget_id not in sums:
-            lines = [LineSums(line, *minutes.get(line.id, (0, 0)), today=today) for line in services[budget_id]]
+            lines = [_line_sums(line, minutes.get(line.id), today) for line in services[budget_id]]
             sums[budget_id] = BudgetSums(budget, lines, today)
     return sums
 
 
-def line_worths(line_ids, today):
-    """What each entry on these lines is worth, by entry id: its currency and the amount.
+def _line_sums(line, row, today):
+    if row is None:
+        return LineSums(line, today=today)
+    approved = row["approved_billed" if line.billing == Billing.HOURS else "approved_worked"]
+    return LineSums(line, row["worked"], row["billed"], today, approved=approved)
 
-    It looks at all the time on a line, so any way of grouping it adds up to what the line earned. In a
+
+def line_worths(line_ids, today):
+    """What each approved entry on these lines is worth, by entry id: its currency and the amount.
+
+    It looks at all the approved time on a line, so any way of grouping it adds up to what the line earned. In a
     retainer that goes for each month. Time outside its months is worth nothing.
     """
     lines = Service.objects.filter(id__in=line_ids).select_related("budget__client__workspace")
@@ -349,12 +382,13 @@ def entry_worths(entries, clients, today):
     """What each of these entries is worth, by id: its currency and the amount.
 
     On a budget it's the entry's share of what the line earned. Without a line it's the client's
-    hourly rate, and time without a client has no worth. ``entries`` come from ``entries_with_client``.
+    hourly rate, and time without a client has no worth. Nor has time that isn't approved yet. ``entries`` come from
+    ``entries_with_client``.
     """
     rows = list(
-        entries.order_by("date", "created_at", "id").values_list(
-            "id", "service_id", "item_client_id", "project_id", "billable_minutes"
-        )
+        entries.filter(approved_time())
+        .order_by("date", "created_at", "id")
+        .values_list("id", "service_id", "item_client_id", "project_id", "billable_minutes")
     )
     worths = line_worths({line_id for _, line_id, *_ in rows if line_id}, today)
     for entry_id, line_id, item_client_id, project_id, billed in rows:
