@@ -27,7 +27,9 @@ import { TimeFormDialog } from "./time-form-dialog";
 const timeTrackingService = new TimeTrackingService();
 
 /** What saving does to time that needs a yes. */
-const INFO: Partial<Record<TEntryApproval, string>> = {
+const INFO: Readonly<Record<TEntryApproval, string | undefined>> = {
+  open: undefined,
+  approved: undefined,
   waiting: "time_weeks.entry.waiting_info",
   sent_back: "time_weeks.entry.sent_back_info",
 };
@@ -67,6 +69,10 @@ export function EntryActions(props: { workspaceSlug: string; entry: TTimeEntry; 
       setIsDeleting(false);
     }
   };
+
+  // Approved hours can still move to another line or work item. Other locks hold everything but the note
+  const canMove = !entry.locked || entry.locked.reason === "approved";
+  const info = INFO[entry.approval];
 
   if (!entry.can_edit) return null;
 
@@ -108,7 +114,7 @@ export function EntryActions(props: { workspaceSlug: string; entry: TTimeEntry; 
             : undefined
         }
         locked={entry.locked}
-        info={INFO[entry.approval] && t(INFO[entry.approval])}
+        info={info && t(info)}
         onClose={closeEdit}
         onSave={async (data) => {
           await timeTrackingService.updateEntry(workspaceSlug, entry.id, {
@@ -119,7 +125,9 @@ export function EntryActions(props: { workspaceSlug: string; entry: TTimeEntry; 
         }}
       >
         {entry.sent_back_note && <SentBackNote note={entry.sent_back_note} />}
-        <ProjectAndItem workspaceSlug={workspaceSlug} personId={entry.user_id} value={work} onChange={setMoved} />
+        {canMove && (
+          <ProjectAndItem workspaceSlug={workspaceSlug} personId={entry.user_id} value={work} onChange={setMoved} />
+        )}
       </TimeFormDialog>
       <ConfirmDialog
         isOpen={open === "delete"}

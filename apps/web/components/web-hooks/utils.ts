@@ -10,7 +10,7 @@ import { renderFormattedPayloadDate } from "@plane/utils";
 // types
 
 /** The records a webhook can follow, next to projects, cycles, modules and work items. */
-export const WEBHOOK_RECORDS = ["request", "review", "project_update", "client_contact"] as const;
+export const WEBHOOK_RECORDS = ["request", "review", "project_update", "client_contact", "time_entry", "time_week"] as const;
 
 /** Every record, also the ones a later version adds. */
 const EVERY_RECORD = "*";

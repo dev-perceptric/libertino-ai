@@ -58,7 +58,7 @@ const readUnits = (text: string, units: THourUnits): TReadHours => {
   const either = (own: readonly string[], common: readonly string[]) =>
     [...own.map((unit) => unit.toLowerCase().replace(/\s/g, "")), ...common]
       .filter(Boolean)
-      .sort((a, b) => b.length - a.length)
+      .toSorted((a, b) => b.length - a.length)
       .map(escape)
       .join("|");
   const hour = either(units.hour, ["h"]);

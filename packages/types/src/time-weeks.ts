@@ -50,7 +50,8 @@ export type TTimeChanges = {
 
 export type TTimeChanged = {
   changed: number;
-  left_out: { entry_id: string; text: string }[];
+  /** Without a name or a day when the reader can't see the entry. */
+  left_out: { entry_id: string; text: string; name: string; date: string | null }[];
   /** Lines that have more hours on them now than they had room for. */
   over: { line_name: string; minutes: number }[];
 };
@@ -80,7 +81,7 @@ export type TTimeChangeEntry = {
   /** What it was, and only what's different now. A deleted one has all of it. */
   before: {
     line?: TLineName;
-    work_item?: { id: string | null; name: string } | string | null;
+    work_item?: string;
     is_billable?: boolean;
     billable_minutes?: number;
     minutes?: number;
@@ -196,7 +197,7 @@ export type TWeekReview = {
   can_reopen: boolean;
   total_minutes: number;
   billed_minutes: number;
-  /** In percent. Empty without a client. */
+  /** In percent. Empty without hours. */
   billed_share: number | null;
   room_minutes: number | null;
   marks: TWeekMark[];
