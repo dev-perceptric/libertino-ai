@@ -144,9 +144,7 @@ function AgreedLines(props: { budget: TPortalBudget }) {
   const hasExtra = Number(money?.extra) > 0;
   const sums = money && [
     ...(hasExtra ? [{ label: t("portal_budget.extra_amount"), amount: money.extra }] : []),
-    ...(money.agreed && (hasExtra || lines.length > 1)
-      ? [{ label: t("portal_budget.total"), amount: String(Number(money.agreed) + Number(money.extra)) }]
-      : []),
+    ...(hasExtra || lines.length > 1 ? [{ label: t("portal_budget.total"), amount: money.total }] : []),
   ];
 
   return (

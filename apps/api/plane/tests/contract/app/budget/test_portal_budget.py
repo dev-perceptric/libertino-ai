@@ -165,7 +165,7 @@ class TestTheNumbers:
         assert (hours["used_minutes"], hours["left_minutes"], hours["extra"]) == (40 * HOUR, 0, None)
         assert [row["minutes"] // HOUR for row in time["results"]] == [10, 30]
         assert page["lines"][0]["money"] == {"agreed": "4000.00", "used": "4000.00", "left": "0.00"}
-        assert page["money"] == {"agreed": "4000.00", "extra": "0.00"}
+        assert page["money"] == {"agreed": "4000.00", "extra": "0.00", "total": "4000.00"}
         assert (page["period"], page["periods"], page["every"]) == (None, [], "")
 
     def test_a_line_without_an_end(self, admin, web, bakery, item, contact):
@@ -180,6 +180,25 @@ class TestTheNumbers:
         )
         assert (hours["used_open_minutes"], hours["extra_minutes"]) == (35 * HOUR, 0)
         assert time["total_minutes"] == 45 * HOUR
+
+    def test_the_total_counts_every_amount_on_the_page(self, admin, web, bakery, item, contact):
+        lines = [
+            {"name": "Design", "quantity": "40", "price": "100"},
+            {"name": "Support", "price": "90"},
+            {"name": "Checks", "billing": "not_billed", "quantity": "3"},
+        ]
+        budget = admin.make_budget(lines, project_id=str(web.id), client_sees="money")
+        cleo = contact(bakery, handles_invoices=True)
+        assert _pages(cleo, budget)[1]["money"] == {"agreed": "4000.00", "extra": "0.00", "total": "4000.00"}
+        design, support, checks = (line["id"] for line in budget["lines"])
+        _log(admin, item, design, ("2026-12-01", 45))
+        _log(admin, item, support, ("2026-12-02", 35))
+        _log(admin, item, checks, ("2026-12-03", 1))
+        listed, page, _ = _pages(cleo, budget)
+        # Support has no number of hours, so what it comes to so far is what's on its row
+        assert [line["money"]["agreed"] or line["money"]["used"] for line in page["lines"]] == ["4000.00", "3150.00"]
+        assert page["money"] == {"agreed": "4000.00", "extra": "500.00", "total": "7650.00"}
+        assert listed["results"][0]["money"] == page["money"]
 
     def test_the_team_and_the_client_read_the_same(self, admin, web, bakery, item, contact, clock):
         clock("2026-06-10")
@@ -523,7 +542,7 @@ class TestOnlyNamedFieldsLeave:
             # Its order changed too, so the fee is first now
             assert [set(line) for line in budget["lines"]] == [LINE | extra, LINE | LINE_HOURS | extra]
             if with_money:
-                assert set(budget["money"]) == {"agreed", "extra"}
+                assert set(budget["money"]) == {"agreed", "extra", "total"}
                 assert [set(line["money"]) for line in budget["lines"]] == [{"agreed"}, {"agreed"}]
         assert {frozenset(row) for row in page["periods"]} == {
             frozenset({"id", "starts_on", "ends_on", "available_minutes", "used_minutes"})
