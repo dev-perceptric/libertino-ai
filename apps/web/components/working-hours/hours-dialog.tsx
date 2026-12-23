@@ -43,7 +43,7 @@ const DAYS_IN_WEEK = 7;
 
 const getNextMonday = () => {
   const day = new Date();
-  day.setDate(day.getDate() + (((8 - day.getDay()) % DAYS_IN_WEEK) || DAYS_IN_WEEK));
+  day.setDate(day.getDate() + ((8 - day.getDay()) % DAYS_IN_WEEK || DAYS_IN_WEEK));
   return toPayloadDate(day);
 };
 

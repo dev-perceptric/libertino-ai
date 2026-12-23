@@ -23,7 +23,10 @@ export class NotificationSwitchesService extends APIService {
       });
   }
 
-  async set(workspaceSlug: string, data: Pick<TNotificationSwitch, "module"> & Partial<TNotificationSwitch>): Promise<TNotificationSwitch[]> {
+  async set(
+    workspaceSlug: string,
+    data: Pick<TNotificationSwitch, "module"> & Partial<TNotificationSwitch>
+  ): Promise<TNotificationSwitch[]> {
     return this.patch(`/api/workspaces/${workspaceSlug}/notification-switches/`, data)
       .then((response) => response?.data?.switches)
       .catch((error) => {

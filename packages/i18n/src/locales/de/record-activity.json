@@ -1,0 +1,58 @@
+{
+  "record_activity": {
+    "title": "Verlauf",
+    "empty": "Hier sehen Sie, was sich ändert.",
+    "failed": "Der Verlauf wurde nicht geladen.",
+    "someone": "Jemand",
+    "from_to": "Von {old} zu {new}",
+    "nothing": "nichts",
+    "on": "an",
+    "off": "aus",
+    "by_rule": "durch eine Regel",
+    "by_api": "über die API",
+    "changed": "{name} hat „{field}“ geändert",
+    "changed_many": "{name} hat {count, plural, one {# Angabe} other {# Angaben}} geändert",
+    "verbs": {
+      "created": "{name} hat das hinzugefügt",
+      "updated": "{name} hat das geändert",
+      "deleted": "{name} hat das gelöscht",
+      "commented": "{name} hat einen Kommentar geschrieben",
+      "closed": "{name} hat das abgeschlossen",
+      "reopened": "{name} hat das wieder geöffnet",
+      "joined": "{name} ist dabei",
+      "sent": "{name} hat das gesendet",
+      "answered": "{name} hat geantwortet",
+      "reached": "{name} hat das als erreicht markiert",
+      "shared": "{name} hat das geteilt",
+      "unshared": "{name} teilt das nicht mehr",
+      "approved": "{name} hat das genehmigt",
+      "sent_back": "{name} hat das zurückgegeben",
+      "withdrawn": "{name} hat das zurückgenommen",
+      "cancelled": "{name} hat das storniert"
+    },
+    "types": {
+      "work_item": "Arbeitselemente",
+      "project": "Projekte",
+      "project_update": "Projekt-Updates",
+      "client": "Kunden",
+      "client_contact": "Kontakte bei Kunden",
+      "request": "Anfragen",
+      "review": "Prüfungen",
+      "milestone": "Meilensteine",
+      "page_share": "Geteilte Seiten",
+      "project_template": "Projektvorlagen",
+      "repeat_rule": "Wiederkehrende Arbeit",
+      "booking": "Einplanungen",
+      "placeholder": "Platzhalter",
+      "time_off": "Abwesenheit",
+      "report": "Berichte",
+      "automation": "Automatisierungen"
+    },
+    "webhooks": {
+      "title": "Mehr Einträge",
+      "default": "Erstellt, geändert oder gelöscht",
+      "review": "An Kunden gesendet oder beantwortet",
+      "client_contact": "Dem Portal beigetreten"
+    }
+  }
+}

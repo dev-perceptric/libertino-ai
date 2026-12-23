@@ -1,0 +1,58 @@
+{
+  "record_activity": {
+    "title": "Geschiedenis",
+    "empty": "Hier ziet u wat er verandert.",
+    "failed": "De geschiedenis is niet geladen.",
+    "someone": "Iemand",
+    "from_to": "Van {old} naar {new}",
+    "nothing": "niets",
+    "on": "aan",
+    "off": "uit",
+    "by_rule": "door een regel",
+    "by_api": "via de API",
+    "changed": "{name} heeft '{field}' gewijzigd",
+    "changed_many": "{name} heeft {count, plural, one {# gegeven} other {# gegevens}} gewijzigd",
+    "verbs": {
+      "created": "{name} heeft dit toegevoegd",
+      "updated": "{name} heeft dit gewijzigd",
+      "deleted": "{name} heeft dit verwijderd",
+      "commented": "{name} heeft een reactie geplaatst",
+      "closed": "{name} heeft dit afgesloten",
+      "reopened": "{name} heeft dit weer geopend",
+      "joined": "{name} doet mee",
+      "sent": "{name} heeft dit verstuurd",
+      "answered": "{name} heeft geantwoord",
+      "reached": "{name} heeft dit als behaald gemarkeerd",
+      "shared": "{name} heeft dit gedeeld",
+      "unshared": "{name} deelt dit niet meer",
+      "approved": "{name} heeft dit goedgekeurd",
+      "sent_back": "{name} heeft dit teruggestuurd",
+      "withdrawn": "{name} heeft dit ingetrokken",
+      "cancelled": "{name} heeft dit geannuleerd"
+    },
+    "types": {
+      "work_item": "Werkitems",
+      "project": "Projecten",
+      "project_update": "Projectupdates",
+      "client": "Klanten",
+      "client_contact": "Contactpersonen bij klanten",
+      "request": "Aanvragen",
+      "review": "Beoordelingen",
+      "milestone": "Mijlpalen",
+      "page_share": "Gedeelde pagina's",
+      "project_template": "Projectsjablonen",
+      "repeat_rule": "Terugkerend werk",
+      "booking": "Inplanningen",
+      "placeholder": "Tijdelijke plekken",
+      "time_off": "Verlof",
+      "report": "Rapporten",
+      "automation": "Automatiseringen"
+    },
+    "webhooks": {
+      "title": "Meer onderdelen",
+      "default": "Gemaakt, gewijzigd of verwijderd",
+      "review": "Naar een klant gestuurd of beantwoord",
+      "client_contact": "Lid geworden van het portaal"
+    }
+  }
+}

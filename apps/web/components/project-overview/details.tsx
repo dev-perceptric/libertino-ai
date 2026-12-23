@@ -93,19 +93,19 @@ export const ProjectDetails = observer(function ProjectDetails(props: Props) {
       <h2 className="text-body-sm-semibold text-primary">{t("project_overview.details.title")}</h2>
       <div className="flex flex-col">
         {isOn("clients") && (
-        <SidebarPropertyListItem icon={BuildingOutline} label={t("project_overview.details.client")}>
-          {clients.length > 0
-            ? clients.map((client) => (
-                <Link
-                  key={client.id}
-                  href={`/${workspaceSlug}/clients/${client.id}/`}
-                  className="w-full truncate text-body-xs-regular text-primary hover:underline"
-                >
-                  {client.name}
-                </Link>
-              ))
-            : none}
-        </SidebarPropertyListItem>
+          <SidebarPropertyListItem icon={BuildingOutline} label={t("project_overview.details.client")}>
+            {clients.length > 0
+              ? clients.map((client) => (
+                  <Link
+                    key={client.id}
+                    href={`/${workspaceSlug}/clients/${client.id}/`}
+                    className="w-full truncate text-body-xs-regular text-primary hover:underline"
+                  >
+                    {client.name}
+                  </Link>
+                ))
+              : none}
+          </SidebarPropertyListItem>
         )}
         <SidebarPropertyListItem icon={LeadOutline} label={t("project_overview.details.lead")}>
           {leadId ? (

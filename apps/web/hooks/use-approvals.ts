@@ -49,5 +49,14 @@ export const useStandIn = (workspaceSlug: string, canView: boolean) =>
 /** Reload the inbox, the count and the settings after a decision or another person in charge. */
 export const useReloadApprovals = () => {
   const { mutate } = useSWRConfig();
-  return useCallback(() => mutate((key) => typeof key === "string" && key.startsWith(APPROVALS_KEY)), [mutate]);
+  return useCallback(
+    (options?: { keepsList: boolean }) =>
+      mutate(
+        (key) =>
+          typeof key === "string" &&
+          key.startsWith(APPROVALS_KEY) &&
+          !(options?.keepsList && key.startsWith(`${APPROVALS_KEY}_LIST`))
+      ),
+    [mutate]
+  );
 };

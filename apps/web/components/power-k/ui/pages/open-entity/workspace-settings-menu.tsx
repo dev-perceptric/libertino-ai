@@ -36,7 +36,8 @@ export const PowerKOpenWorkspaceSettingsMenu = observer(function PowerKOpenWorks
       (!setting.module || isOn(setting.module))
   );
   const settingsListWithIcons = settingsList.map((setting) => ({
-    ...setting,
+    key: setting.key,
+    href: setting.href,
     label: t(setting.i18n_label),
     icon: WORKSPACE_SETTINGS_ICONS[setting.key],
   }));

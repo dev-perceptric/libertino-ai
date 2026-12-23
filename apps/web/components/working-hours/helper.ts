@@ -5,6 +5,7 @@
  */
 
 import { useCallback, useMemo } from "react";
+import { sortBy } from "lodash-es";
 // plane imports
 import { useTranslation } from "@plane/i18n";
 import type { THoursChange, THoursPattern } from "@plane/types";
@@ -34,20 +35,24 @@ export const parseHours = (text: string): number | undefined => {
 
 /** Hours that were agreed on and haven't started. The next one first. */
 export const getComingHours = (changes: readonly THoursChange[]) =>
-  changes
-    .filter((change) => change.starts_on > today())
-    .toSorted((one, other) => one.starts_on.localeCompare(other.starts_on));
+  sortBy(
+    changes.filter((change) => change.starts_on > today()),
+    "starts_on"
+  );
+
+type TDayGroup = { first: number; last: number; minutes: number };
 
 /** Neighbouring days with the same hours together, without the days off. */
-const groupDays = (week: readonly number[]) =>
-  WEEKDAYS.reduce<{ first: number; last: number; minutes: number }[]>((groups, day) => {
+const groupDays = (week: readonly number[]) => {
+  const groups: TDayGroup[] = [];
+  for (const day of WEEKDAYS) {
     const minutes = week[day] ?? 0;
     const before = groups.at(-1);
-    if (minutes === 0) return groups;
-    if (before && before.minutes === minutes && before.last === day - 1)
-      return [...groups.slice(0, -1), { ...before, last: day }];
-    return [...groups, { first: day, last: day, minutes }];
-  }, []);
+    if (minutes > 0 && before?.minutes === minutes && before.last === day - 1) before.last = day;
+    else if (minutes > 0) groups.push({ first: day, last: day, minutes });
+  }
+  return groups;
+};
 
 /** Weekdays, hours and weeks in the reader's language. */
 export const useHoursText = () => {

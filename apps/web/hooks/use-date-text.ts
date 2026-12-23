@@ -16,7 +16,8 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export const useDateText = () => {
   const { formatDate } = useDates();
   return useMemo(() => {
-    const text = (value: unknown): unknown => (typeof value === "string" && DAY.test(value) ? formatDate(value) : value);
+    const text = (value: unknown): unknown =>
+      typeof value === "string" && DAY.test(value) ? formatDate(value) : value;
     return {
       text,
       params: (values: Record<string, unknown> | undefined): Record<string, unknown> =>

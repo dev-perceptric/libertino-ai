@@ -1,0 +1,66 @@
+{
+  "module_switches": {
+    "title": "Modules",
+    "description": "Zet aan wat uw bureau gebruikt. Wat u uitzet, wordt verborgen. De inhoud blijft bewaard.",
+    "always_on": "Altijd aan",
+    "needs": "Heeft '{module}' nodig. Dat gaat dan ook aan.",
+    "turned_on": "Aangezet: {modules}",
+    "turned_off": "Uitgezet: {modules}",
+    "failed": "Dat is niet gelukt",
+    "turn_off": {
+      "title": "'{module}' uitzetten?",
+      "description": "De module verdwijnt voor iedereen uit het menu. Alles wat erin staat blijft bewaard en is terug zodra u de module weer aanzet.",
+      "portal": "Voor uw klanten blijft het portaal werken.",
+      "needed_by": "Deze hebben de module nodig en gaan ook uit: {modules}.",
+      "action": "Uitzetten"
+    },
+    "off": {
+      "title": "'{module}' staat uit",
+      "admin": "Zet de module aan in de instellingen en alles is er weer.",
+      "member": "Vraag een beheerder van uw workspace om de module aan te zetten.",
+      "action": "Modules openen"
+    },
+    "names": {
+      "projects": "Projecten",
+      "clients": "Klanten",
+      "time": "Tijd",
+      "budgets": "Budgetten",
+      "billing": "Facturatie",
+      "sales": "Verkoop",
+      "planning": "Planning",
+      "time_off": "Verlof",
+      "reports": "Rapporten",
+      "automations": "Automatiseringen",
+      "ai": "AI"
+    },
+    "about": {
+      "projects": "Werkitems, pagina's en bestanden voor elk project.",
+      "clients": "Voor wie u werkt, wat ze vragen en wat ze in het portaal zien.",
+      "time": "Een timer en de uren achter elk werkitem.",
+      "budgets": "Wat er verkocht is, wat er gebruikt is en wat er over is.",
+      "billing": "Facturen op basis van uw budgetten, kaartbetalingen en herinneringen.",
+      "sales": "Deals en offertes die budgetten worden.",
+      "planning": "Wie de komende weken waaraan werkt.",
+      "time_off": "Vakantie en ziektedagen, op één plek aangevraagd en goedgekeurd.",
+      "reports": "Uw cijfers, bewaard en op vaste momenten verstuurd.",
+      "automations": "Regels die terugkerend werk voor u doen.",
+      "ai": "Hulp bij schrijven, samenvatten en plannen."
+    },
+    "groups": {
+      "workspace": "Workspace",
+      "money": "Geld",
+      "team": "Team",
+      "setup": "Inrichting",
+      "connections": "Verbindingen"
+    },
+    "notifications": {
+      "title": "In {workspace}",
+      "workspace": "Workspace",
+      "in_app": "In de app",
+      "email": "Per e-mail",
+      "working_hours": "Werktijden",
+      "working_hours_about": "Als iemand nieuwe uren voorstelt en als die van u zijn bevestigd.",
+      "module_about": "Berichten over wat daar gebeurt."
+    }
+  }
+}

@@ -10,7 +10,7 @@ import { useTranslation } from "@plane/i18n";
 // components
 import { useDuration } from "@/components/time-tracking/helper";
 // local imports
-import { parseHours, sum, useHoursText } from "./helper";
+import { parseHours, sum, useHoursText, WEEKDAYS } from "./helper";
 
 type Props = {
   legend: string;
@@ -34,9 +34,9 @@ export function WeekFields(props: Props) {
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-1.5 text-body-sm-medium text-primary">{legend}</legend>
       <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
-        {hours.map((value, day) => (
+        {WEEKDAYS.map((day) => (
           <InputField
-            key={weekdays.long[day]}
+            key={day}
             size="lg"
             orientation="vertical"
             inputMode="decimal"
@@ -45,7 +45,7 @@ export function WeekFields(props: Props) {
             label={weekdays.short[day] ?? ""}
             aria-label={t("working_hours.form.day", { day: weekdays.long[day] })}
             placeholder="0"
-            value={value}
+            value={hours[day] ?? ""}
             aria-invalid={showsErrors && minutes[day] === undefined}
             onChange={(e) => onChange(hours.map((old, index) => (index === day ? e.target.value : old)))}
           />

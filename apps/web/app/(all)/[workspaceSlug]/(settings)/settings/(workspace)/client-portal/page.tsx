@@ -58,30 +58,30 @@ function ClientPortalSettingsPage({ params }: Route.ComponentProps) {
 
   return (
     <ModuleGate workspaceSlug={workspaceSlug} module="clients">
-    <SettingsContentWrapper header={<ClientPortalWorkspaceSettingsHeader />}>
-      <PageHead title={pageTitle} />
-      <div className="flex w-full flex-col gap-10">
-        <section className="flex flex-col gap-6">
-          <SettingsHeading
-            title={t("client_portal.settings.title")}
-            description={t("client_portal.settings.description")}
-          />
-          {settings ? (
-            <PortalLookForm
-              workspaceSlug={workspaceSlug}
-              settings={settings}
-              onSaved={(saved) => void mutate(saved, { revalidate: false })}
+      <SettingsContentWrapper header={<ClientPortalWorkspaceSettingsHeader />}>
+        <PageHead title={pageTitle} />
+        <div className="flex w-full flex-col gap-10">
+          <section className="flex flex-col gap-6">
+            <SettingsHeading
+              title={t("client_portal.settings.title")}
+              description={t("client_portal.settings.description")}
             />
-          ) : error ? (
-            <PortalLoadError onRetry={() => void mutate()} />
-          ) : (
-            <PortalListLoader />
-          )}
-        </section>
-        <div className="w-full border-t border-subtle" />
-        {isAdmin && <RequestTypes workspaceSlug={workspaceSlug} />}
-      </div>
-    </SettingsContentWrapper>
+            {settings ? (
+              <PortalLookForm
+                workspaceSlug={workspaceSlug}
+                settings={settings}
+                onSaved={(saved) => void mutate(saved, { revalidate: false })}
+              />
+            ) : error ? (
+              <PortalLoadError onRetry={() => void mutate()} />
+            ) : (
+              <PortalListLoader />
+            )}
+          </section>
+          <div className="w-full border-t border-subtle" />
+          {isAdmin && <RequestTypes workspaceSlug={workspaceSlug} />}
+        </div>
+      </SettingsContentWrapper>
     </ModuleGate>
   );
 }

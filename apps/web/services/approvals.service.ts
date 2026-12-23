@@ -6,7 +6,17 @@
 
 // plane imports
 import { API_BASE_URL } from "@plane/constants";
-import type { TApprovalCount, TApprovalDecided, TApprovalDecision, TApprovalMember, TApprovalPage, TApprovalScope, TApprovalSettings, TStandIn, TStandInPayload } from "@plane/types";
+import type {
+  TApprovalCount,
+  TApprovalDecided,
+  TApprovalDecision,
+  TApprovalMember,
+  TApprovalPage,
+  TApprovalScope,
+  TApprovalSettings,
+  TStandIn,
+  TStandInPayload,
+} from "@plane/types";
 // services
 import { APIService } from "@/services/api.service";
 
@@ -84,7 +94,9 @@ export class ApprovalsService extends APIService {
   }
 
   async removeStandIn(workspaceSlug: string, person_id?: string): Promise<void> {
-    return this.delete(`/api/workspaces/${workspaceSlug}/approval-stand-in/${person_id ? `?person_id=${person_id}` : ""}`)
+    return this.delete(
+      `/api/workspaces/${workspaceSlug}/approval-stand-in/${person_id ? `?person_id=${person_id}` : ""}`
+    )
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data ?? error;

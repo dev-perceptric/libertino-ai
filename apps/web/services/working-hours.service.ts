@@ -6,7 +6,16 @@
 
 // plane imports
 import { API_BASE_URL } from "@plane/constants";
-import type { THoliday, THolidayCalendar, THolidayCalendarPayload, THolidayCalendars, THolidayCountries, THoursChange, THoursPayload, TWorkingHours } from "@plane/types";
+import type {
+  THoliday,
+  THolidayCalendar,
+  THolidayCalendarPayload,
+  THolidayCalendars,
+  THolidayCountries,
+  THoursChange,
+  THoursPayload,
+  TWorkingHours,
+} from "@plane/types";
 // services
 import { APIService } from "@/services/api.service";
 
@@ -73,7 +82,11 @@ export class WorkingHoursService extends APIService {
       });
   }
 
-  async updateCalendar(workspaceSlug: string, id: string, data: Partial<THolidayCalendarPayload & Pick<THolidayCalendar, "is_default">>): Promise<THolidayCalendar> {
+  async updateCalendar(
+    workspaceSlug: string,
+    id: string,
+    data: Partial<THolidayCalendarPayload & Pick<THolidayCalendar, "is_default">>
+  ): Promise<THolidayCalendar> {
     return this.patch(`/api/workspaces/${workspaceSlug}/holiday-calendars/${id}/`, data)
       .then((response) => response?.data)
       .catch((error) => {
@@ -89,7 +102,11 @@ export class WorkingHoursService extends APIService {
       });
   }
 
-  async addDay(workspaceSlug: string, calendarId: string, data: Pick<THoliday, "date" | "name" | "is_half_day">): Promise<THoliday> {
+  async addDay(
+    workspaceSlug: string,
+    calendarId: string,
+    data: Pick<THoliday, "date" | "name" | "is_half_day">
+  ): Promise<THoliday> {
     return this.post(`/api/workspaces/${workspaceSlug}/holiday-calendars/${calendarId}/days/`, data)
       .then((response) => response?.data)
       .catch((error) => {
@@ -97,7 +114,12 @@ export class WorkingHoursService extends APIService {
       });
   }
 
-  async updateDay(workspaceSlug: string, calendarId: string, dayId: string, data: Partial<Pick<THoliday, "name" | "is_half_day" | "is_removed">>): Promise<THoliday> {
+  async updateDay(
+    workspaceSlug: string,
+    calendarId: string,
+    dayId: string,
+    data: Partial<Pick<THoliday, "name" | "is_half_day" | "is_removed">>
+  ): Promise<THoliday> {
     return this.patch(`/api/workspaces/${workspaceSlug}/holiday-calendars/${calendarId}/days/${dayId}/`, data)
       .then((response) => response?.data)
       .catch((error) => {

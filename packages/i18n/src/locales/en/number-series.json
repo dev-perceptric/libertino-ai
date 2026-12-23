@@ -10,7 +10,6 @@
     "restarts_yearly": "Start again at 1 every year",
     "year_first": "Add the year first.",
     "saved": "Saved",
-    "not_saved": "That wasn't saved",
     "wrong_prefix": "Use up to 8 letters and digits, without spaces or accents.",
     "wrong_number": "Enter a whole number from 1 up.",
     "too_low": "The next number can only go up. It's {number} now.",

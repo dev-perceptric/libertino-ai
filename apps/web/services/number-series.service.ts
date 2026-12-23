@@ -24,7 +24,12 @@ export class NumberSeriesService extends APIService {
       });
   }
 
-  async update(workspaceSlug: string, year: number, series: TNumberSeriesKey, data: Partial<TNumberSeriesValues>): Promise<TNumberSeries[]> {
+  async update(
+    workspaceSlug: string,
+    year: number,
+    series: TNumberSeriesKey,
+    data: Partial<TNumberSeriesValues>
+  ): Promise<TNumberSeries[]> {
     return this.patch(`/api/workspaces/${workspaceSlug}/number-series/?year=${year}`, { series, ...data })
       .then((response) => response?.data?.series)
       .catch((error) => {
