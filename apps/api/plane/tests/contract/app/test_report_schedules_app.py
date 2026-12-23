@@ -74,6 +74,9 @@ def _path(report, end=""):
 
 
 def _put(client, report, **changes):
+    if changes.get("confirms_outside"):
+        # What the page got when it was opened
+        changes = {"version": Report.objects.get(pk=report.pk).version(), **changes}
     return client.put(_path(report), {**DAILY, **changes}, format="json")
 
 
@@ -418,6 +421,30 @@ class TestOutside:
         self._change(client_for(mona), his, definition={**DEFINITION, "groups": ["person"]})
         assert [message.to for message in send()] == [[tess.email]]
 
+    def test_a_change_the_admin_has_not_seen_is_not_confirmed(self, admin, member, his):
+        seen = admin.get(f"{REPORTS}{his.id}/").json()["version"]
+        self._change(member, his, definition={**DEFINITION, "groups": ["person"]})
+        for version in (seen, "", None):
+            response = _put(admin, his, emails=["books@office.test"], confirms_outside=True, version=version)
+            assert response.status_code == 409 and response.json()["code"] == "changed"
+        assert not ReportSchedule.objects.exists()
+        # A new name leaves the numbers alone
+        seen = admin.get(f"{REPORTS}{his.id}/").json()["version"]
+        self._change(member, his, name="Still his")
+        response = _put(admin, his, emails=["books@office.test"], confirms_outside=True, version=seen)
+        assert response.status_code == 200, response.data
+
+    def test_a_project_someone_else_took_out_waits(self, admin, mona, tess, his, web, send):
+        self._change(admin, his, project_id=str(web.id))
+        _saved(admin, his, emails=["books@office.test"], confirms_outside=True)
+        self._change(client_for(mona), his, project_id=None)
+        by_person = {**DEFINITION, "groups": ["person"]}
+        self._change(admin, his, definition=by_person)
+        assert [message.to for message in send()] == [[tess.email]]
+        # Choosing the project as well says what the report counts
+        self._change(admin, his, definition=by_person, project_id=None)
+        assert [message.to for message in self._again(send)] == [["books@office.test"]]
+
     def test_outside_mail_stops_when_its_owner_is_no_longer_admin(self, admin, mona, tess, omar, ws, his, send):
         _saved(admin, his, people=[str(omar.id)], emails=["books@office.test"], confirms_outside=True)
         ws.workspace_member.filter(member=tess).update(role=15)
@@ -489,3 +516,33 @@ def test_two_workers_send_once(ws, tess, report):
     assert start.call_count == 1
     schedule.refresh_from_db()
     assert schedule.next_at > timezone.now()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_two_admins_save_at_the_same_moment(ws, tess, report):
+    mona = make_member(ws, "Mona", "Lind", role=20)
+    both, answers = threading.Barrier(2), []
+
+    def slow_next_time(*args):
+        # Long enough for the other one to save as well
+        clock.sleep(0.5)
+        return next_time(*args)
+
+    def save(person):
+        try:
+            client = client_for(person)
+            both.wait(5)
+            answers.append(_put(client, report, people=[str(person.id)]).status_code)
+        finally:
+            connection.close()
+
+    with mock.patch("plane.app.views.reports.next_time", slow_next_time):
+        savers = [threading.Thread(target=save, args=(person,)) for person in (tess, mona)]
+        for saver in savers:
+            saver.start()
+        for saver in savers:
+            saver.join()
+    assert answers == [200, 200]
+    # The last one has it, with only their own people
+    schedule = ReportSchedule.objects.get()
+    assert [person.id for person in schedule.people.all()] == [schedule.owner_id]

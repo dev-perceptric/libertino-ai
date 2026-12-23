@@ -11,8 +11,10 @@ from uuid import uuid4
 import pytest
 from django.core.cache import cache
 from django.db import connection, transaction
+from rest_framework.test import APIClient
 
-from plane.db.models import ProjectMember, Report
+from plane.app.urls.reports import urlpatterns
+from plane.db.models import ClientContact, ProjectMember, Report
 from plane.tests.contract.app.report_fixtures import *  # noqa: F403
 from plane.tests.contract.app.report_fixtures import (
     REPORTS,
@@ -71,6 +73,37 @@ class TestAccess:
             for body in ({"definition": BY_PROJECT}, {"report_id": str(report.id)}):
                 assert _post(client, "run/", **body).status_code == 403
                 assert _post(client, "records/", keys=[], column="minutes", **body).status_code == 403
+
+    def test_nobody_else_gets_past_any_address(self, ws, web, tess, riverside):
+        report = Report.objects.create(workspace=ws, owner=tess, name="Hours", sharing="team", **BY_PROJECT)
+        other = make_workspace("harborside", UserFactory())
+        client_side = UserFactory()
+        ClientContact.objects.create(company=riverside, name="Cleo", email=client_side.email, user=client_side)
+        left = make_member(ws, "Lena", projects=[web])
+        ws.workspace_member.filter(member=left).update(is_active=False)
+        outsiders = {
+            "guest": (make_member(ws, "Gina", role=5, projects=[web]), 403),
+            "client": (client_side, 403),
+            "left": (left, 403),
+            "admin elsewhere": (other.owner, 403),
+            "signed out": (None, 401),
+        }
+        tried = 0
+        for route in urlpatterns:
+            address = "/api/" + route.pattern._route.replace("<str:slug>", "northside")
+            for name in ("report_id", "export_id"):
+                address = address.replace(f"<uuid:{name}>", str(report.id))
+            for method in route.callback.view_class.http_method_names:
+                if method in ("options", "head") or not hasattr(route.callback.view_class, method):
+                    continue
+                for who, (person, refusal) in outsiders.items():
+                    client = client_for(person) if person else APIClient()
+                    response = getattr(client, method)(address, {}, format="json")
+                    assert response.status_code == refusal, (who, method, address, response.status_code)
+                    tried += 1
+        assert tried >= 15 * len(outsiders)
+        report.refresh_from_db()
+        assert report.deleted_at is None and report.last_opened_at is None
 
     def test_the_module_can_be_off(self, admin, monkeypatch):
         monkeypatch.setattr("plane.utils.modules.module_on", lambda slug, key: key != "reports")
