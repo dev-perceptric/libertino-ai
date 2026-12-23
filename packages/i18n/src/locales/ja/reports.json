@@ -87,7 +87,7 @@
       "by_week_description": "今月の合計を週ごとに。",
       "every_entry": "すべての時間記録",
       "every_entry_description": "今月のすべての記録とメモ。",
-      "open_by_person": "人別の未完了の作業",
+      "open_by_person": "メンバー別の未完了の作業",
       "open_by_person_description": "今、それぞれが抱えている作業。",
       "open_by_project": "プロジェクト別の未完了の作業",
       "open_by_project_description": "各プロジェクトに残っている作業。",

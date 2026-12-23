@@ -6,7 +6,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { observer } from "mobx-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { autoScrollForElements } from "@atlaskit/pragmatic-drag-and-drop-auto-scroll/element";
 import { v4 as uuidv4 } from "uuid";
 // plane imports
@@ -21,7 +21,7 @@ import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { Header } from "@plane/blocks/layout";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
-import type { TDashboardItem, TDashboardPayload, TReportPage } from "@plane/types";
+import type { TDashboardChart, TDashboardPayload } from "@plane/types";
 // components
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
@@ -40,9 +40,7 @@ import { TeamDashboardService } from "@/services/team-dashboard.service";
 import type { TChartActions } from "./chart-card";
 import { ChartCard } from "./chart-card";
 import { ChartSettings } from "./chart-settings";
-import { countChoices, getChoicesQuery, getSavedChoices, isSameChoices, readChoices, toDashboard } from "./choices";
-import { DashboardBar } from "./dashboard-bar";
-import { MAX_CHARTS, NEW_CHART, moveChart } from "./helper";
+import { MAX_CHARTS, changeChart, moveChart } from "./helper";
 
 const dashboardService = new TeamDashboardService();
 
@@ -68,7 +66,6 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
   const [confirming, setConfirming] = useState<"discard" | "delete" | undefined>();
   // hooks
   const router = useRouter();
-  const params = useSearchParams();
   const { t } = useTranslation();
   const { workspaceUserInfo } = useUserPermissions();
   const { data: dashboards, error, mutate, isAdmin, canView } = useDashboards(workspaceSlug);
@@ -80,11 +77,6 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
   const isEditing = Boolean(draft);
   const getName = (name: string) => name || t("dashboards.ready_made");
   const baseUrl = `/${workspaceSlug}/dashboards/`;
-  const pageUrl = dashboardId ? `${baseUrl}${dashboardId}/` : baseUrl;
-  // While you look, what you pick is in the address. While you edit, it's part of the dashboard.
-  const savedChoices = dashboard ? getSavedChoices(dashboard) : {};
-  const looking = draft ? undefined : readChoices(params);
-  const choices = looking ?? savedChoices;
 
   useEffect(() => setShowAlert(isEditing && isChanged), [isEditing, isChanged, setShowAlert]);
 
@@ -99,17 +91,7 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
     setIsChanged(false);
     setSelectedId(undefined);
     setNameError(undefined);
-    if (looking) router.replace(pageUrl);
   };
-
-  const handleChoices = (next: TReportPage) => {
-    if (draft) updateDraft(toDashboard(next));
-    // What it was saved with needs no address of its own
-    else router.replace(isSameChoices(next, savedChoices) ? pageUrl : `${pageUrl}?${getChoicesQuery(next)}`);
-  };
-
-  const handleReset = () => handleChoices(draft ? {} : savedChoices);
-  const canReset = draft ? countChoices(choices) > 0 : !isSameChoices(choices, savedChoices);
 
   const stopEditing = () => {
     setDraft(undefined);
@@ -119,7 +101,7 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
   };
 
   const actions = useMemo<TChartActions>(() => {
-    const change = (getCharts: (charts: TDashboardItem[]) => TDashboardItem[]) => {
+    const change = (getCharts: (charts: TDashboardChart[]) => TDashboardChart[]) => {
       setDraft((current) => current && { ...current, charts: getCharts(current.charts) });
       setIsChanged(true);
     };
@@ -141,7 +123,14 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
 
   const handleAdd = () => {
     if (!draft) return;
-    const chart: TDashboardItem = { ...NEW_CHART, id: uuidv4() };
+    const chart: TDashboardChart = {
+      id: uuidv4(),
+      name: "",
+      measure: "hours",
+      split: "client",
+      kind: "bars",
+      width: 2,
+    };
     updateDraft({ charts: [...draft.charts, chart] });
     setSelectedId(chart.id);
     // Once it's on the page
@@ -150,7 +139,7 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
 
   const handleSave = async () => {
     if (!draft) return;
-    const { id, charts, period, filters } = draft;
+    const { id, charts } = draft;
     const name = draft.name.trim();
     // Only the ready-made dashboard can go without a name
     if (!name && (!id || saved?.name)) {
@@ -165,8 +154,8 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
     setIsSaving(true);
     try {
       const result = id
-        ? await dashboardService.update(workspaceSlug, id, { charts, period, filters, ...(name ? { name } : {}) })
-        : await dashboardService.create(workspaceSlug, { name, charts, period, filters });
+        ? await dashboardService.update(workspaceSlug, id, { charts, ...(name ? { name } : {}) })
+        : await dashboardService.create(workspaceSlug, { name, charts });
       await mutate(
         (current = []) => (id ? current.map((item) => (item.id === id ? result : item)) : [...current, result]),
         { revalidate: false }
@@ -207,10 +196,7 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
             stretch="auto"
             icon={<Icon icon={EditOutline} />}
             label={t("dashboards.edit")}
-            onClick={() => {
-              const { id, name, charts, period, filters } = saved;
-              startEditing({ id, name, charts, period, filters });
-            }}
+            onClick={() => startEditing({ id: saved.id, name: saved.name, charts: saved.charts })}
           />
         )
       );
@@ -295,8 +281,7 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
                               key: NEW,
                               label: t("dashboards.new"),
                               icon: <AddOutline className="size-4 text-tertiary" />,
-                              onClick: () =>
-                                startEditing({ name: t("dashboards.new"), charts: [], period: {}, filters: {} }),
+                              onClick: () => startEditing({ name: t("dashboards.new"), charts: [] }),
                             },
                           ]}
                           isLast
@@ -315,14 +300,6 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
       <ContentWrapper>
         <div className="flex h-full flex-col overflow-hidden lg:flex-row">
           <div ref={scrollRef} className="@container min-h-0 min-w-0 flex-1 overflow-y-auto px-page-x py-6">
-            {dashboard && dashboard.charts.length > 0 && (
-              <DashboardBar
-                workspaceSlug={workspaceSlug}
-                choices={choices}
-                onChange={handleChoices}
-                onReset={canReset ? handleReset : undefined}
-              />
-            )}
             {dashboard ? (
               dashboard.charts.length > 0 ? (
                 <div ref={gridRef} className="grid grid-cols-2 gap-4 @2xl:grid-cols-4">
@@ -331,7 +308,6 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
                       key={chart.id}
                       workspaceSlug={workspaceSlug}
                       chart={chart}
-                      choices={choices}
                       previousId={dashboard.charts[index - 1]?.id}
                       isSelected={isEditing && chart.id === selectedId}
                       actions={isEditing ? actions : undefined}
@@ -362,11 +338,14 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
               {selected ? (
                 <ChartSettings
                   key={selected.id}
-                  workspaceSlug={workspaceSlug}
                   chart={selected}
                   isAdmin={isAdmin}
-                  onChange={(next) =>
-                    updateDraft({ charts: draft.charts.map((chart) => (chart.id === next.id ? next : chart)) })
+                  onChange={(change) =>
+                    updateDraft({
+                      charts: draft.charts.map((chart) =>
+                        chart.id === selected.id ? changeChart(chart, change) : chart
+                      ),
+                    })
                   }
                   onClose={() => setSelectedId(undefined)}
                 />

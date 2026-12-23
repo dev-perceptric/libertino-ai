@@ -87,7 +87,7 @@
       "by_week_description": "이번 달 합계를 주별로 봅니다.",
       "every_entry": "모든 시간 기록",
       "every_entry_description": "이번 달 전체 목록과 메모.",
-      "open_by_person": "사람별 열린 작업",
+      "open_by_person": "멤버별 열린 작업",
       "open_by_person_description": "지금 각자가 맡은 작업.",
       "open_by_project": "프로젝트별 열린 작업",
       "open_by_project_description": "각 프로젝트에 남은 작업.",
