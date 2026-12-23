@@ -43,7 +43,7 @@ const MAX_NOTE = 1000;
 const LoseForm = observer(function LoseForm(props: { workspaceSlug: string; deal: { id: string; name: string } }) {
   const { workspaceSlug, deal } = props;
   // states
-  const [reasonId, setReasonId] = useState<string>();
+  const [reasonId, setReasonId] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string>();
   const [isSaving, setIsSaving] = useState(false);
@@ -78,7 +78,7 @@ const LoseForm = observer(function LoseForm(props: { workspaceSlug: string; deal
   const renderReasons = () => {
     if (!reasons) return loadError ? <PortalLoadError onRetry={() => void mutate()} /> : <PortalListLoader />;
     return (
-      <RadioGroupField<string | undefined>
+      <RadioGroupField
         size="lg"
         density="comfortable"
         name="reason"

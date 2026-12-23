@@ -83,18 +83,18 @@ export function DealList(props: Props) {
     name: (deal) => (
       <Link
         href={`/${workspaceSlug}/deals/${deal.id}/`}
-        className="block max-w-72 min-w-40 truncate rounded-xs text-body-xs-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong"
+        className="block max-w-56 min-w-40 truncate rounded-xs text-body-xs-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong"
       >
         {deal.name}
       </Link>
     ),
-    client: ({ client }) => <span className="block max-w-48 truncate">{client.name}</span>,
+    client: ({ client }) => <span className="block max-w-40 truncate" title={client.name}>{client.name}</span>,
     value: (deal) => <span className="whitespace-nowrap tabular-nums">{valueTexts.short(deal) || "–"}</span>,
     chance: ({ chance }) => <span className="tabular-nums">{t("deals.chance.of", { chance })}</span>,
     owner: ({ owner }) => (owner ? <PersonLabel name={owner.name} avatarUrl={owner.avatar_url} /> : "–"),
     next_step: ({ next_step, state }) =>
       state === "open" ? (
-        <span className="block w-52">
+        <span className="block w-44">
           <NextStepText step={next_step} />
         </span>
       ) : (

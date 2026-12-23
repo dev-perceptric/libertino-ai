@@ -100,6 +100,11 @@ export const DealSteps = observer(function DealSteps(props: Props) {
             {getText(step)}
           </span>
           {step.person && <span className="text-body-xs-regular text-tertiary">{step.person.name}</span>}
+          {canMoveDay && step.is_late && (
+            <LateText isLate className="text-body-xs-regular">
+              {t("deals.late")}
+            </LateText>
+          )}
           {step.kind === "start_work" && !isDone && canChange && (
             <Button
               variant="secondary"
@@ -111,8 +116,7 @@ export const DealSteps = observer(function DealSteps(props: Props) {
           )}
         </span>
         {canMoveDay ? (
-          <span className={cn("shrink-0", step.is_late && "text-danger-primary")}>
-            {step.is_late && <span className="sr-only">{t("deals.late")}</span>}
+          <span className="shrink-0">
             <DateSelect
               variant="select-ghost-md"
               value={step.due_on ? parseDay(step.due_on) : null}
@@ -202,7 +206,7 @@ export const DealSteps = observer(function DealSteps(props: Props) {
       )}
       {done.length > 0 && (
         <>
-          <span className="self-start pt-1">
+          <span className="-ms-2 self-start pt-1">
             <Button
               variant="ghost"
               size="sm"
