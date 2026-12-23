@@ -11,12 +11,15 @@ from unittest import mock
 from uuid import uuid4
 
 import pytest
+from django.core import mail
 from django.db import IntegrityError, connection, transaction
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from plane.bgtasks.shared_pages_task import team_replied_on_document
+from plane.celery import app as celery_app
 from plane.db.models import (
     ClientCompany,
     ClientCompanyProject,
@@ -29,6 +32,7 @@ from plane.db.models import (
     PageShare,
     PageShareComment,
     Project,
+    ProjectMember,
     ProjectPage,
     State,
 )
@@ -41,6 +45,22 @@ from plane.tests.factories import (
 )
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
+
+
+@pytest.fixture
+def eager():
+    """Run the background tasks right away, so the emails can be checked."""
+    celery_app.conf.task_always_eager = True
+    config = ("localhost", "", "", "25", "0", "0", "Libertino <hello@libertino.test>")
+    with (
+        mock.patch("plane.bgtasks.client_portal_task.get_email_configuration", return_value=config),
+        mock.patch(
+            "plane.bgtasks.client_portal_task.get_connection",
+            side_effect=lambda **_: mail.get_connection("django.core.mail.backends.locmem.EmailBackend"),
+        ),
+    ):
+        yield
+    celery_app.conf.task_always_eager = False
 
 
 class Browser(APIClient):
@@ -822,3 +842,104 @@ class TestDocumentsInThePortal:
             assert south.get(f"/api/portal/southbank/documents/{share_id}/{path}").status_code == 404
         assert APIClient().get(DOCUMENTS).status_code == 401
         assert {_document(APIClient(), share_url, path).status_code for path in paths} == {401}
+
+
+class TestMessagesAboutComments:
+    @pytest.fixture
+    def cleo_wrote(self):
+        with mock.patch("plane.utils.shared_pages.notify") as notify:
+            yield notify
+
+    def test_a_comment_of_the_client_reaches_the_sharer_and_the_owner(self, admin, member, web, base, acme, cleo_wrote):
+        owner = member(15)
+        page = _page(web, owner=owner.user)
+        share_url = _share(admin, f"{base}/pages/{page.id}/share/", acme.company)
+        _comment(admin, share_url, "From the team")
+        cleo_wrote.assert_not_called()
+        assert _write(acme, share_url).status_code == 201
+        cleo_wrote.assert_called_once()
+        [receivers], details = cleo_wrote.call_args
+        assert {user.id for user in receivers} == {admin.user.id, owner.user.id}
+        assert details == {
+            "workspace": web.workspace,
+            "module": "projects",
+            "record": PageShare.objects.get(),
+            "text_key": "shared_pages.notifications.commented",
+            "params": {"name": "Cleo Park", "page": "Brand guide"},
+            "url": f"/northside/projects/{web.id}/pages/{page.id}?paneTab=client",
+            "actor": acme.user,
+            "project_id": web.id,
+            "email": {
+                "subject": "Cleo Park commented on Brand guide",
+                "heading": "Cleo Park from Acme commented on Brand guide",
+                "body": "Can we use the blue one?",
+                "button": "Open the page",
+            },
+        }
+
+    def test_people_who_left_the_project_hear_nothing(self, admin, member, web, base, acme, cleo_wrote):
+        owner = member(15)
+        page = _page(web, owner=owner.user)
+        share_url = _share(admin, f"{base}/pages/{page.id}/share/", acme.company)
+        ProjectMember.objects.filter(member=owner.user).update(is_active=False)
+        _write(acme, share_url)
+        assert [user.id for user in cleo_wrote.call_args.args[0]] == [admin.user.id]
+        ProjectMember.objects.filter(member=admin.user).update(role=5)
+        _write(acme, share_url)
+        cleo_wrote.assert_called_once()
+
+    def test_a_refused_comment_tells_nobody(self, admin, url, acme, cleo_wrote):
+        share_url = _share(admin, url, acme.company, can_comment=False)
+        _write(acme, share_url)
+        cleo_wrote.assert_not_called()
+
+    def test_a_reply_reaches_the_client(self, admin, url, acme, lumen, eager):
+        _share(admin, url, lumen.company)
+        share_url = _share(admin, url, acme.company)
+        ClientContact.objects.create(company=acme.company, email="invited@acme.test")
+        assert mail.outbox == []
+        _comment(admin, share_url, "Yes, <b>the blue one</b>")
+        [email] = mail.outbox
+        assert email.to == [acme.user.email]
+        assert email.subject == "New reply: Brand guide"
+        [html] = [content for content, _ in email.alternatives]
+        share_id = share_url.rstrip("/").rsplit("/", 1)[1]
+        assert f"/portal/northside/documents/{share_id}/" in html
+        assert "Yes, &lt;b&gt;the blue one&lt;/b&gt;" in html
+        assert "Tess Hill" in html
+
+    def test_only_the_people_who_wrote_hear_about_replies(self, admin, url, acme, eager):
+        share_url = _share(admin, url, acme.company)
+        colleague = UserFactory()
+        contact = ClientContact.objects.create(company=acme.company, email=colleague.email, user=colleague)
+        _comment(admin, share_url, "Anyone?")
+        assert {email.to[0] for email in mail.outbox} == {acme.user.email, colleague.email}
+        mail.outbox.clear()
+        _write(_client(colleague), share_url)
+        _write(_client(colleague), share_url, "And one more thing")
+        assert mail.outbox == []
+        _comment(admin, share_url)
+        assert [email.to for email in mail.outbox] == [[colleague.email]]
+        # Once they've left the company, the others there hear about it
+        mail.outbox.clear()
+        contact.delete()
+        _comment(admin, share_url)
+        assert [email.to for email in mail.outbox] == [[acme.user.email]]
+
+    @pytest.mark.parametrize("end", ["stop", "archive", "client leaves", "comment deleted"])
+    def test_nothing_is_sent_once_they_cannot_read_it(self, end, admin, url, page, acme, eager):
+        """The email can wait in line while sharing stops."""
+        share_url = _share(admin, url, acme.company)
+        with mock.patch("plane.utils.shared_pages.team_replied_on_document") as waiting:
+            _comment(admin, share_url)
+        [comment_id] = waiting.delay.call_args.args
+        if end == "stop":
+            admin.delete(share_url)
+        elif end == "archive":
+            Page.objects.filter(pk=page.pk).update(archived_at=timezone.now())
+        elif end == "client leaves":
+            ClientCompanyProject.objects.filter(company=acme.company).delete()
+        else:
+            PageShareComment.objects.all().delete()
+        team_replied_on_document(comment_id)
+        assert mail.outbox == []

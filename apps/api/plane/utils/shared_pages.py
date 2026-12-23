@@ -5,6 +5,7 @@
 """Pages shared with a client: who they're shared with, and what the client and the team write about them."""
 
 # Django imports
+from django.db import transaction
 from django.db.models import Count, Exists, OuterRef, Subquery
 from django.db.models.functions import Coalesce
 from django.utils import timezone
@@ -13,11 +14,21 @@ from django.utils import timezone
 from rest_framework import serializers
 
 # Module imports
-from plane.db.models import ClientCompanyProject, Page, PageShare, PageShareComment, ProjectPage
+from plane.bgtasks.shared_pages_task import team_replied_on_document
+from plane.db.models import (
+    ClientCompanyProject,
+    Page,
+    PageShare,
+    PageShareComment,
+    ProjectPage,
+    User,
+)
+from plane.db.models.project import ROLE
 from plane.utils.activity import Change, record_activity
 from plane.utils.client_page_html import EMOJI_HOST
 from plane.utils.client_portal import PortalError, person_name
-from plane.utils.milestones import WRONG_ANSWER, WRONG_CLIENT, clean, project_clients, says
+from plane.utils.milestones import WRONG_ANSWER, WRONG_CLIENT, clean, joined_emails, project_clients, says
+from plane.utils.notify import notify
 
 # What makes a page heavy, and what sharing it doesn't need
 PAGE_TEXT = ("description_html", "description_json", "description_binary", "description_stripped")
@@ -209,8 +220,51 @@ def comment_page(share, request):
 
 
 def add_comment(share, user, text, *, is_client):
+    """Keep a comment and tell the other side. Needs a transaction."""
     comment = PageShareComment.objects.create(
-        share=share, project=share.project, author=user, text=text, is_client=is_client
+        share=share, project_id=share.project_id, author=user, text=text, is_client=is_client
     )
     record_activity(share, "commented", actor=user)
+    if is_client:
+        _tell_the_team(share, comment)
+    else:
+        transaction.on_commit(lambda: team_replied_on_document.delay(str(comment.id)))
     return comment
+
+
+def _tell_the_team(share, comment):
+    """The one who shared the page and its owner, while they're on the project's team."""
+    receivers = User.objects.filter(
+        id__in=[share.shared_by_id, share.page.owned_by_id],
+        member_project__project_id=share.project_id,
+        member_project__is_active=True,
+        member_project__role__gte=ROLE.MEMBER.value,
+        member_project__deleted_at__isnull=True,
+    ).distinct()
+    if not receivers:
+        return
+    name, page = person_name(comment.author), share.page.name
+    notify(
+        list(receivers),
+        workspace=share.workspace,
+        module="projects",
+        record=share,
+        text_key="shared_pages.notifications.commented",
+        params={"name": name, "page": page},
+        url=f"/{share.workspace.slug}/projects/{share.project_id}/pages/{share.page_id}?paneTab=client",
+        actor=comment.author,
+        project_id=share.project_id,
+        email={
+            "subject": f"{name} commented on {page}",
+            "heading": f"{name} from {share.company.name} commented on {page}",
+            "body": comment.text,
+            "button": "Open the page",
+        },
+    )
+
+
+def people_to_answer(share):
+    """Emails of the client's people who wrote about the page, or of everyone there when nobody did."""
+    everyone = joined_emails(share.company_id)
+    wrote = set(share.comments.filter(is_client=True).values_list("author__email", flat=True))
+    return [email for email in everyone if email in wrote] or everyone

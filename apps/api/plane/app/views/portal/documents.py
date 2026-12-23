@@ -66,7 +66,7 @@ class PortalDocumentCommentsEndpoint(PortalDocumentsBaseView):
         return Response(comment_page(self.get_share(share_id, self.shares), request))
 
     def post(self, request, slug, share_id):
-        share = self.get_share(share_id, self.shares)
+        share = self.get_share(share_id, documents(self.shares))
         if not share.can_comment:
             raise PermissionDenied("Comments are off for this document.")
         text = clean(CommentSerializer(data=request.data))["text"]
