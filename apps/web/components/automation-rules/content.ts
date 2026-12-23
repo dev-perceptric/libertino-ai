@@ -6,7 +6,6 @@
 
 // plane imports
 import type {
-  TAutomationRule,
   TRuleAction,
   TRuleActionKind,
   TRuleCondition,
@@ -258,6 +257,4 @@ export const hasNewRule = (one: TRuleContent, other: TRuleContent): boolean =>
 export const getBuilderPath = (workspaceSlug: string, ruleId: string, projectId?: string): string =>
   `/${workspaceSlug}/settings/automations/${ruleId}/${projectId ? `?project=${projectId}` : ""}`;
 
-/** Finds the field of a comparison for the trigger or the list of a rule. */
-export const findField = (rule: Pick<TAutomationRule, "trigger">, options: TRuleOptions, key: string) =>
-  getOffer(rule.trigger, options)?.fields.find((field) => field.key === key);
+export const PRIORITIES = ["urgent", "high", "medium", "low", "none"];

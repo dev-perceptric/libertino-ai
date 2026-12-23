@@ -93,7 +93,8 @@ function NumberValue({ field, value, onChange }: Props) {
       value={typeof value === "number" ? value / scale : ""}
       onChange={({ target }) => {
         const amount = Number(target.value) * scale;
-        onChange(target.value ? (isTime ? Math.round(amount) : amount) : null);
+        const rounded = isTime ? Math.round(amount) : amount;
+        onChange(target.value ? rounded : null);
       }}
     />
   );

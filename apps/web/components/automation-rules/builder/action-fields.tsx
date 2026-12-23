@@ -23,7 +23,7 @@ import type {
 // hooks
 import { useLabel } from "@/hooks/store/use-label";
 // local imports
-import { MAX_SUBJECT, MAX_TEXT, MAX_WORK_ITEM_NAME } from "../content";
+import { MAX_SUBJECT, MAX_TEXT, MAX_WORK_ITEM_NAME, PRIORITIES } from "../content";
 import { PeoplePicker, ThingPicker } from "../pickers";
 import { useRuleThings } from "../rule-things";
 import { ChangeFields } from "./change-fields";
@@ -31,7 +31,6 @@ import { DayField } from "./day-field";
 import { useRuleEditor } from "./editor-context";
 import { MessageField } from "./message-field";
 
-const PRIORITIES = ["urgent", "high", "medium", "low", "none"];
 /** Stands for "the project it's about" between the projects someone can pick. */
 const SAME_PROJECT = "same";
 const REQUEST_FINISHED = "request.finished";
@@ -134,9 +133,9 @@ const MakeWorkItemFields = observer(function MakeWorkItemFields(props: TActionPr
   );
 
   const pickProject = (id: string | undefined) => {
-    const picked = id === SAME_PROJECT ? { same: true as const } : id ? { id } : null;
+    const picked = id ? { id } : null;
     // Labels belong to a project
-    onChange({ ...action, project: picked, labels: [] });
+    onChange({ ...action, project: id === SAME_PROJECT ? { same: true } : picked, labels: [] });
   };
 
   return (

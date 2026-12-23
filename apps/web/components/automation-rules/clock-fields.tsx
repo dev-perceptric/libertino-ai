@@ -20,6 +20,9 @@ const DAY_MS = 86_400_000;
 
 export const DEFAULT_CLOCK: TRuleClock = { every: "week", weekday: 0, day: 1, time: "09:00" };
 
+/** February has no 29th in most years. */
+const FIRST_MISSING_DAY = 29;
+
 const EVERY: TRuleClock["every"][] = ["day", "week", "month"];
 const isEvery = (value: string | null): value is TRuleClock["every"] => EVERY.some((every) => every === value);
 
@@ -65,6 +68,11 @@ export function ClockFields(props: Props) {
             value: String(index + 1),
             label: index + 1 === DAYS_IN_MONTH ? t("automation_rules.when_card.last_day") : String(index + 1),
           }))}
+          hint={
+            value.day >= FIRST_MISSING_DAY && value.day < DAYS_IN_MONTH
+              ? t("automation_rules.when_card.month_day_hint")
+              : undefined
+          }
           value={String(value.day)}
           onValueChange={(day) => onChange({ ...value, day: Number(day) })}
         />

@@ -41,7 +41,8 @@ export const useWhere = () => {
     if (rule.is_everywhere) return t("automation_rules.row.everywhere");
     const projects = rule.project_ids.map((id) => nameOf(id) ?? t("automation_rules.sentence.unknown"));
     const hidden = rule.hidden_projects ? [t("automation_rules.row.hidden", { count: rule.hidden_projects })] : [];
-    return writer.list([...projects, ...hidden]);
+    const names = [...projects, ...hidden];
+    return names.length ? writer.list(names) : t("automation_rules.row.no_project");
   };
 };
 

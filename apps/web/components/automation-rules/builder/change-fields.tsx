@@ -16,6 +16,7 @@ import { AddOutline, CloseOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import type { TChangeAction } from "@plane/types";
 // local imports
+import { PRIORITIES } from "../content";
 import { PeoplePicker, ThingPicker } from "../pickers";
 import { useRuleThings } from "../rule-things";
 import type { TActionProps } from "./action-fields";
@@ -24,7 +25,6 @@ import { useRuleEditor } from "./editor-context";
 import { PartError } from "./part-card";
 
 const STATE_GROUPS = ["backlog", "unstarted", "started", "completed", "cancelled"];
-const PRIORITIES = ["urgent", "high", "medium", "low", "none"];
 const GROUP = "group:";
 const STATE = "id:";
 

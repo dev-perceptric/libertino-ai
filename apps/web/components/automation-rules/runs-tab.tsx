@@ -224,7 +224,7 @@ export const RunsTab = observer(function RunsTab({ rule }: { rule: TAutomationRu
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="w-full @md:w-52">
+        <div className="w-full @md:w-52 [&_.min-w-72]:min-w-0">
           <SelectField
             size="lg"
             label={t("automation_rules.runs.filter")}

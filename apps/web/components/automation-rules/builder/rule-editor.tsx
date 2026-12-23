@@ -291,7 +291,8 @@ export const RuleEditor = observer(function RuleEditor(props: Props) {
           }}
         />
         <div className="grid grid-cols-1 items-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className="@container flex min-w-0 flex-col gap-4">
+          {/* Pickers are 288px at least by themselves, more than there is in a row or on a phone */}
+          <div className="@container flex min-w-0 flex-col gap-4 [&_.min-w-72]:min-w-0">
             {conflict && (
               <Banner
                 placement="inline"

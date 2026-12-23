@@ -12,6 +12,8 @@ import { InputField } from "@makeplane/propel/components/input-field";
 import { SelectField } from "@makeplane/propel/components/select-field";
 import { useTranslation } from "@plane/i18n";
 import type { TRuleEach, TRuleTrigger } from "@plane/types";
+// components
+import { getIntlLocale } from "@/components/time-tracking/helper";
 // hooks
 import useDebounce from "@/hooks/use-debounce";
 // services
@@ -73,7 +75,7 @@ const ListCount = observer(function ListCount({ each }: { each: TRuleEach }) {
     if (!data) return t("automation_rules.when_card.counting");
     const total = t("automation_rules.when_card.matches", { total: data.total });
     if (!data.first.length) return total;
-    const names = new Intl.ListFormat(currentLocale === "ua" ? "uk" : currentLocale).format(data.first);
+    const names = new Intl.ListFormat(getIntlLocale(currentLocale)).format(data.first);
     return `${total}: ${names}${data.total > data.first.length ? "…" : ""}`;
   };
 
