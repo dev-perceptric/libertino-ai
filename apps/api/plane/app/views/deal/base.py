@@ -17,7 +17,9 @@ from plane.app.views.base import BaseAPIView
 from plane.db.models import Workspace
 from plane.utils.api import body, first_error
 from plane.utils.budget_periods import today_in
-from plane.utils.deals import DealError
+from plane.utils.client_portal import PortalError
+from plane.utils.deal_data import DealRows, deals_with_relations
+from plane.utils.deals import DealError, locked_deal
 from plane.utils.modules import NeedsModule
 from plane.utils.money import Money
 
@@ -30,6 +32,8 @@ class ChecksInput:
     def handle_exception(self, exc):
         if isinstance(exc, DealError):
             return Response(exc.payload, status=exc.status)
+        if isinstance(exc, PortalError):
+            return Response(exc.payload, status=400)
         return super().handle_exception(exc)
 
     def checked(self, serializer_class, *, data=None, **options) -> dict:
@@ -55,6 +59,21 @@ class DealBaseView(ChecksInput, NeedsModule, BaseAPIView):
     def today(self):
         """Deals look at the calendar of the workspace, so everyone sees the same ones as late."""
         return today_in(self.workspace)
+
+    def deals(self):
+        """Deals this person can open, with what an answer needs of them."""
+        return deals_with_relations(self.money.deals())
+
+    def deal_to_change(self, deal_id):
+        """The deal, held until the end of the transaction."""
+        deal = locked_deal(self.money.slug, deal_id, self.request.user)
+        if not self.money.changes_deal(deal):
+            raise PermissionDenied("Only the owner of this deal and admins can change it.")
+        return deal
+
+    def detail(self, deal_id, status=200):
+        deal = self.deals().get(pk=deal_id)
+        return Response(DealRows([deal], self.money, self.today).page(deal), status=status)
 
     def check_money(self):
         """For what's about deals in general. Someone without access to money has none."""

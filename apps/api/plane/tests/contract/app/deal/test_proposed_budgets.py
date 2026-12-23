@@ -28,6 +28,7 @@ from plane.tests.contract.app.budget.test_money_access import MONTH, _pages
 from plane.tests.factories import UserFactory
 from plane.utils.budget_closing import ClientBudgets
 from plane.utils.budget_periods import arrange_periods
+from plane.utils.deals import stages_of
 from plane.utils.modules import turn_off, turn_on
 from plane.utils.money import Money
 
@@ -197,8 +198,7 @@ class TestTheBudgetItself:
             assert (row["deal"], reader.ok("get", url(pitch))["deal"]) == (sees, sees)
 
     def test_a_lost_deal_keeps_its_services(self, mia, admin, pitch):
-        lost = pitch.workspace.deal_stages.create(kind="lost", key="lost")
-        Deal.objects.filter(pk=pitch.pk).update(stage=lost)
+        Deal.objects.filter(pk=pitch.pk).update(stage=stages_of(pitch.workspace)[-1])
         for reader in (mia, admin):
             assert reader.refused("post", url(pitch, "lines"), {"lines": [LINE]})[0] == (
                 "This deal is lost. Reopen it first."
