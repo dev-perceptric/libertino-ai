@@ -23,11 +23,11 @@ from plane.app.views.time_off.base import (
     number,
     year_data,
 )
-from plane.app.views.time_off.kinds import kind_data
 from plane.db.models import TimeOffAllowance, User, WorkspaceMember
 from plane.utils.activity import changes_between, record_activity
 from plane.utils.api import asked_page, body, first_error, person_data, refuse
 from plane.utils.client_portal import person_name
+from plane.utils.time_off.away import kind_data
 from plane.utils.time_off.balances import Balance, Balances
 from plane.utils.time_off.count import share, year_of
 from plane.utils.time_off.kinds import joined_on, limited_kinds, per_year_on, running_year

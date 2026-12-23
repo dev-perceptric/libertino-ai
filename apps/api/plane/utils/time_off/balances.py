@@ -142,3 +142,13 @@ class Balances:
 
     def next(self, user: User, kind: TimeOffKind, year: Year) -> Balance | None:
         return self.of(user, kind, year_after(self.years, year))
+
+    def touched(self, row: TimeOff, calendar) -> list[tuple[Balance, Decimal]]:
+        """The years a request takes days from, with how many. Empty for kinds without a limit."""
+        today, amounts = self._today[row.person_id], {}
+        for day in days_of(row, today) if row.kind_id in self.kinds else ():
+            if amount := amount_on(row, day, calendar, today):
+                year = year_of(self.years, day)
+                amounts[year] = amounts.get(year, NOTHING) + amount
+        found = [(self._of(row.person_id, self.kinds[row.kind_id], year), amount) for year, amount in amounts.items()]
+        return [(balance, amount) for balance, amount in found if balance]

@@ -9,9 +9,21 @@ from datetime import date, timedelta
 import pytest
 from django.db import transaction
 
-from plane.db.models import TimeOff, TimeOffKind, TimeOffSettings, Workspace
-from plane.tests.team import BASE, while_open
-from plane.tests.time_off import TODAY, january
+from plane.db.models import (
+    Issue,
+    IssueAssignee,
+    Notification,
+    Project,
+    State,
+    TimeOff,
+    TimeOffKind,
+    TimeOffSettings,
+    Workspace,
+)
+from plane.tests.factories import ProjectFactory
+from plane.tests.team import BASE, client_for, member_of, while_open
+from plane.tests.time_off import TODAY, URL, january
+from plane.utils.approvals import decide
 from plane.utils.modules import turn_off
 from plane.utils.time_off.away import absences
 from plane.utils.time_off.kinds import set_up
@@ -139,3 +151,260 @@ class TestPlan:
         assert (
             sum(team.away(user.id, TODAY + timedelta(days=day)) for user in people for day in range(30)) == 5 * 6 * 480
         )
+
+
+def away(user, first=None, last=None):
+    query = f"?first={first}&last={last}" if first else ""
+    return client_for(user).get(f"{URL}away/{query}")
+
+
+def people(user, first=january(1), last=january(31)):
+    return away(user, first, last).data["people"]
+
+
+class TestWhoIsAway:
+    @pytest.fixture
+    def lena(self, off, person):
+        return person("Lena Berg")
+
+    @pytest.fixture
+    def marco(self, person, lena):
+        return person("Marco Ruiz", manager=lena)
+
+    @pytest.fixture
+    def nora(self, off, person):
+        """A colleague of Marco."""
+        return person("Nora Lind")
+
+    def test_colleagues_get_dates_and_nothing_else(self, marco, nora, time_off):
+        time_off(marco, january(7), january(8), preset="sick", note="Flu", last_is_half=True)
+        response = away(nora, january(1), january(31))
+        assert response.data == {
+            "today": TODAY,
+            "people": [
+                {
+                    "person": {"id": str(marco.id), "name": "Marco Ruiz", "avatar_url": None},
+                    "first_day": january(7),
+                    "last_day": january(8),
+                    "first_is_half": False,
+                    "last_is_half": True,
+                    "away": True,
+                    "back_on": january(11),
+                }
+            ],
+        }
+
+    def test_deciders_also_get_waiting_ones_and_the_kind(self, ws, marco, lena, time_off):
+        row = time_off(marco, january(7), january(8), state="waiting")
+        for user in (marco, lena, ws.owner):
+            [entry] = people(user)
+            assert (entry["request_id"], entry["state"]) == (str(row.id), "waiting")
+            assert entry["kind"]["preset"] == "holiday"
+
+    def test_waiting_requests_stay_hidden(self, marco, nora, time_off):
+        for state in ("waiting", "sent_back", "withdrawn", "cancelled"):
+            time_off(marco, january(7), january(8), state=state)
+        assert people(nora) == []
+        # What came to nothing isn't on anyone's calendar
+        assert [entry["state"] for entry in people(marco)] == ["waiting"]
+
+    def test_an_open_sick_day_ends_today_for_colleagues(self, marco, nora, lena, time_off):
+        time_off(marco, date(2026, 12, 21), preset="sick")
+        [entry] = people(nora, TODAY, january(6))
+        assert (entry["first_day"], entry["last_day"], entry["back_on"]) == (date(2026, 12, 21), TODAY, None)
+        [entry] = people(lena, TODAY, january(6))
+        assert (entry["last_day"], entry["kind"]["preset"]) == (None, "sick")
+
+    def test_an_open_sick_day_is_not_there_tomorrow(self, marco, nora, lena, time_off):
+        time_off(marco, date(2026, 12, 21), preset="sick")
+        assert people(nora, january(1), january(6)) == people(lena, january(1), january(6)) == []
+
+    def test_touching_days_are_one_row_for_colleagues(self, marco, nora, lena, time_off):
+        """A holiday until Friday and sick from Monday would show that something else began."""
+        time_off(marco, january(4), january(8), first_is_half=True)
+        time_off(marco, january(11), january(12), preset="sick")
+        time_off(marco, january(14), january(14))
+        first, second = people(nora)
+        assert (first["first_day"], first["last_day"]) == (january(4), january(12))
+        assert (first["first_is_half"], first["last_is_half"], first["back_on"]) == (True, False, january(13))
+        assert second["first_day"] == january(14)
+        assert len(people(lena)) == 3
+
+    def test_days_that_touch_one_outside_the_range(self, marco, nora, time_off):
+        time_off(marco, january(4), january(8))
+        time_off(marco, january(11), january(12))
+        [entry] = people(nora, january(6), january(8))
+        assert (entry["last_day"], entry["back_on"]) == (january(12), january(13))
+
+    def test_two_halves_of_one_day_are_a_whole(self, marco, nora, time_off):
+        for preset in ("holiday", "sick"):
+            time_off(marco, january(4), january(4), preset=preset, first_is_half=True)
+        [entry] = people(nora)
+        assert (entry["first_is_half"], entry["last_is_half"]) == (False, False)
+
+    def test_back_on_skips_weekends_and_holidays(self, marco, nora, time_off, holiday, week):
+        holiday()
+        week(marco, [0, 480, 480, 480, 480, 0, 0])
+        time_off(marco, january(5), january(5))
+        assert people(nora)[0]["back_on"] == january(7)
+        time_off(marco, january(7), january(8))
+        assert people(nora)[0]["back_on"] == january(12)
+
+    def test_working_elsewhere_is_not_away(self, marco, nora, time_off):
+        time_off(marco, january(7), january(8), preset="elsewhere", note="Lisbon")
+        [entry] = people(nora)
+        assert entry["away"] is False and entry["back_on"] is None
+        assert entry["where"] == {"preset": "elsewhere", "name": ""}
+        assert "Lisbon" not in str(entry) and "kind" not in entry
+
+    def test_a_private_place_is_not_shown(self, marco, nora, lena, time_off, kind):
+        time_off(marco, january(7), january(8), preset="elsewhere")
+        kind("elsewhere", is_private=True)
+        assert people(nora) == []
+        assert [len(people(user)) for user in (marco, lena)] == [1, 1]
+
+    def test_people_who_left_are_not_there(self, ws, marco, nora, time_off):
+        time_off(marco, january(7), january(8))
+        member = member_of(ws, marco)
+        member.is_active = False
+        member.save()
+        assert people(nora) == []
+
+    def test_other_workspaces_stay_apart(self, other_ws, nora, person, time_off):
+        time_off(person("Zed Far", workspace=other_ws), january(4), january(5), workspace=other_ws)
+        assert people(nora) == []
+
+    def test_today_and_two_weeks_unless_asked(self, marco, nora, time_off):
+        time_off(marco, january(5), january(5))
+        time_off(marco, january(7), january(7))
+        assert [entry["first_day"] for entry in away(nora).data["people"]] == [january(5)]
+
+    def test_two_hundred_days_at_most(self, nora):
+        assert away(nora, "2027-01-01", "2027-07-19").status_code == 200
+        response = away(nora, "2027-01-01", "2027-07-20")
+        assert (response.status_code, response.data["error"]) == (400, "Ask for up to 200 days at a time.")
+        assert away(nora, "2027-01-05", "2027-01-01").status_code == 400
+        assert away(nora, "soon", "2027-01-01").status_code == 400
+
+    def test_sixty_people_and_half_a_year_in_ten_queries(
+        self, nora, person, time_off, holiday, django_assert_max_num_queries
+    ):
+        holiday()
+        for _ in range(60):
+            user = person()
+            time_off(user, january(4), january(8))
+            time_off(user, date(2027, 3, 1), date(2027, 3, 5))
+        client = client_for(nora)
+        with django_assert_max_num_queries(10):
+            assert len(client.get(f"{URL}away/?first=2027-01-01&last=2027-06-30").data["people"]) == 120
+
+
+class TestWorkInThoseDays:
+    @pytest.fixture
+    def lena(self, off, person):
+        return person("Lena Berg")
+
+    @pytest.fixture
+    def marco(self, person, lena, project):
+        return person("Marco Ruiz", manager=lena, projects=[project])
+
+    @pytest.fixture
+    def item(self, marco):
+        """A work item of Marco."""
+
+        def add(project, name="Homepage", group="started", target_date=january(6), **fields):
+            state, _ = State.objects.get_or_create(
+                name=group, project=project, defaults={"group": group, "color": "#000"}
+            )
+            row = Issue.objects.create(name=name, project=project, state=state, target_date=target_date, **fields)
+            IssueAssignee.objects.create(issue=row, assignee=marco, project=project)
+            return row
+
+        return add
+
+    @pytest.fixture
+    def ask(self, marco, kind):
+        def post(user=None, **fields):
+            data = {"kind_id": str(kind("holiday").id), "first_day": "2027-01-04", "last_day": "2027-01-08"}
+            return client_for(user or marco).post(f"{URL}requests/", {**data, **fields}, format="json")
+
+        return post
+
+    @pytest.fixture
+    def yes(self, lena):
+        return lambda response: decide("time_off", response.data["id"], by=lena, state="approved")
+
+    def test_unfinished_work_that_is_due_then(self, ws, marco, project, item, ask):
+        due = item(project)
+        item(project, "Done", group="completed")
+        item(project, "Dropped", group="cancelled")
+        item(project, "Before", target_date=january(3))
+        item(project, "After", target_date=january(9))
+        item(project, "No date", target_date=None)
+        item(project, "Archived", archived_at=january(1))
+        row_id = ask().data["id"]
+        assert client_for(marco).get(f"{URL}requests/{row_id}/").data["work"] == {
+            "items": [
+                {
+                    "id": str(due.id),
+                    "project_id": str(project.id),
+                    "key": f"WEB-{due.sequence_id}",
+                    "name": "Homepage",
+                    "due": january(6),
+                    "lead": None,
+                }
+            ],
+            "hidden": 0,
+        }
+
+    def test_items_in_private_projects_are_only_counted(self, ws, marco, lena, project, item, ask):
+        item(project)
+        secret = ProjectFactory(workspace=ws, name="Secret", identifier="SEC", network=0)
+        item(secret, "Merger")
+        row_id = ask().data["id"]
+        for user, names, hidden in ((lena, [], 2), (ws.owner, ["Homepage"], 1), (marco, ["Homepage"], 1)):
+            work = client_for(user).get(f"{URL}requests/{row_id}/").data["work"]
+            assert ([row["name"] for row in work["items"]], work["hidden"]) == (names, hidden)
+
+    def test_work_that_left_someone_is_not_theirs(self, project, item, ask, marco):
+        IssueAssignee.objects.filter(issue=item(project)).delete()
+        assert client_for(marco).get(f"{URL}requests/{ask().data['id']}/").data["work"]["items"] == []
+
+    def test_the_lead_hears_about_due_work_without_the_kind(self, ws, marco, person, project, item, ask, yes):
+        nora = person("Nora Lind", projects=[project])
+        Project.objects.filter(pk=project.pk).update(project_lead=nora)
+        item(project)
+        item(project, "Colors")
+        yes(ask())
+        [row] = Notification.objects.filter(receiver=nora)
+        assert row.data == {
+            "text_key": "time_off.notify.work_due",
+            "params": {"name": "Marco Ruiz", "first_day": "2027-01-04", "last_day": "2027-01-08", "count": 2},
+            "url": "/northside/time-off/",
+        }
+
+    def test_the_lead_hears_nothing_without_due_work_or_for_their_own(
+        self, ws, marco, lena, person, project, item, ask, yes
+    ):
+        """Neither do the person themselves and whoever just said yes."""
+        nora = person("Nora Lind", projects=[project])
+        Project.objects.filter(pk=project.pk).update(project_lead=nora)
+        yes(ask())
+        for lead, days in ((marco, 11), (lena, 18)):
+            Project.objects.filter(pk=project.pk).update(project_lead=lead)
+            item(project, target_date=january(days))
+            yes(ask(first_day=str(january(days)), last_day=str(january(days))))
+        assert not Notification.objects.filter(data__text_key="time_off.notify.work_due").exists()
+
+    def test_days_that_are_over_remind_nobody(self, marco, person, project, item, ask, yes):
+        nora = person("Nora Lind", projects=[project])
+        Project.objects.filter(pk=project.pk).update(project_lead=nora)
+        item(project, target_date=date(2026, 12, 22))
+        yes(ask(first_day="2026-12-21", last_day="2026-12-22"))
+        assert not Notification.objects.filter(receiver=nora).exists()
+
+    def test_nothing_is_changed_on_the_work_items(self, marco, project, item, ask, yes):
+        item(project)
+        before = list(Issue.objects.values()), list(IssueAssignee.objects.values())
+        yes(ask())
+        assert (list(Issue.objects.values()), list(IssueAssignee.objects.values())) == before
