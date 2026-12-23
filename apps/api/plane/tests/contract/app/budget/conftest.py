@@ -150,7 +150,7 @@ def make_client(ws):
 @pytest.fixture
 def make_item(ws):
     def make(project, client=None, **fields):
-        item = Issue.objects.create(name="Homepage", project=project, workspace=ws, **fields)
+        item = Issue.objects.create(**{"name": "Homepage", "project": project, "workspace": ws, **fields})
         if client:
             ClientWorkItem.objects.create(issue=item, project=project, company=client, is_shared=False)
         return item
@@ -179,9 +179,10 @@ def worked(item):
 
     def add(line_id, hours, person, date="2026-12-10", **fields):
         minutes = round(hours * HOUR)
+        fields = {"issue": item, "work_item": "WEB-1 Homepage", "minutes": minutes, **fields}
         return TimeEntry.objects.create(
-            **{"workspace": item.workspace, "project": item.project, "issue": item, "work_item": "WEB-1 Homepage"},
-            **{"user": person.user, "date": date, "service_id": line_id, "minutes": minutes, **fields},
+            **{"workspace": item.workspace, "project": item.project},
+            **{"user": person.user, "date": date, "service_id": line_id, **fields},
         )
 
     return add
@@ -203,9 +204,9 @@ def spent(ws):
     """An expense straight into the database. ``billed`` is what the client pays for it."""
 
     def add(budget, amount, line_id=None, billed=None, date="2026-12-10", **fields):
-        fields = {"payer": "us" if billed is None else "client", **fields}
+        fields = {"payer": "us" if billed is None else "client", "text": "Photos", **fields}
         return Expense.objects.create(
-            **{"workspace": ws, "number": f"EXP-T{Expense.all_objects.count()}", "text": "Photos"},
+            **{"workspace": ws, "number": f"EXP-T{Expense.all_objects.count()}"},
             **{"budget_id": budget["id"], "service_id": line_id, "date": date, "amount": amount, "currency": "USD"},
             **{"net_amount": amount, "billable_amount": billed or 0, **fields},
         )

@@ -8,6 +8,7 @@ from plane.app.views.portal.budget import (
     PortalBudgetEndpoint,
     PortalBudgetsEndpoint,
     PortalBudgetTimeEndpoint,
+    PortalReceiptEndpoint,
 )
 from plane.app.views.portal.client import (
     PortalCommentEndpoint,

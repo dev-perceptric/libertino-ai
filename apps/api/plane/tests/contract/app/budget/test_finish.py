@@ -11,6 +11,7 @@ from unittest.mock import patch
 import pytest
 from django.utils import timezone
 
+from plane.bgtasks.budget_task import run_retainers
 from plane.db.models import Budget, Issue, TimeEntry, Timer
 from plane.tests.contract.app.budget.conftest import HOUR, TODAY, Person
 from plane.tests.northside import at_once
@@ -38,7 +39,8 @@ def building(admin, web, bakery):
 @pytest.fixture
 def timer(item):
     def start(someone, on=None):
-        fields = {"workspace": item.workspace, "project": item.project, "issue": on or item}
+        on = on or item
+        fields = {"workspace": on.workspace, "project": on.project, "issue": on}
         return Timer.objects.create(user=someone.user, running_since=timezone.now(), **fields)
 
     return start
@@ -143,10 +145,12 @@ class TestRetainers:
         row = Budget.objects.get(pk=budget["id"])
         return retainer_periods([row], date(2026, 8, 5))[row.id]
 
-    def test_a_month_that_was_opened_early(self, admin, item, care):
+    def test_a_month_that_was_opened_early(self, admin, item, care, clock):
         """Someone wrote down an hour in August, and took it off again."""
-        entry = admin.logged(item, date="2026-08-03")
+        clock("2026-07-31 12:00:00")
+        entry = admin.logged(item, date="2026-08-01")
         admin.call("delete", f"time/entries/{entry['id']}/")
+        clock("2026-07-10 12:00:00")
         assert len(self._months(care)) == 2
         assert admin.ok("get", _url(care, "finish"))["rest"] == "2709.68"
         _finish(admin, care, on="2026-07-10")
@@ -155,7 +159,7 @@ class TestRetainers:
 
     def test_nothing_more_goes_off_the_last_month(self, admin, care, invoices, clock):
         clock("2026-08-05 12:00:00")
-        admin.budget(care)
+        run_retainers()
         invoices.on_lines[_line(care)] = "5000"
         _finish(admin, care, nothing_more=True, note="They stopped")
         assert [month.earned for month in self._months(care)] == [4000, 1000]

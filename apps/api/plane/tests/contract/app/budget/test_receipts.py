@@ -106,7 +106,8 @@ def test_the_general_address_for_files_refuses_it(admin, omar, person, add, web)
             for path in paths:
                 for method in ("get", "patch", "delete"):
                     answer = getattr(someone, method)(path, {}, format="json")
-                    assert answer.status_code in (403, 404, 405), (path, method, answer.status_code)
+                    # 400: a kind of file that address doesn't know
+                    assert answer.status_code in (400, 403, 404, 405), (path, method, answer.status_code)
                     assert LINK not in str(getattr(answer, "url", "")) + answer.content.decode()
     assert Expense.objects.get().receipt_id == asset_id
     assert FileAsset.objects.filter(pk=asset_id).exists()

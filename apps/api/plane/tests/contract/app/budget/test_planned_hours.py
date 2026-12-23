@@ -178,7 +178,8 @@ class TestMoreThanWasSold:
         _plan(other, 50 * HOUR)
         assert self._over(admin, budget) == [10 * HOUR]
         # With two nobody knows which one it is
-        admin.ok("post", f"budgets/{budget['id']}/lines/", {"name": "Text", "quantity": "1", "price": "10"})
+        line = {"name": "Text", "quantity": "1", "price": "10"}
+        admin.ok("post", f"budgets/{budget['id']}/lines/", {"lines": [line]})
         assert self._over(admin, budget) == [0, 0]
 
     def test_as_many_hours_as_needed(self, admin, item, web, bakery):

@@ -535,9 +535,10 @@ class TestOnlyNamedFieldsLeave:
         extra = {"money"} if with_money else set()
         listed, page, time = _pages(contact(bakery, handles_invoices=True), plan)
         assert set(listed) == {"results", "total"}
+        own = {"periods", "receipts"} if with_money else {"periods"}
         for budget in (listed["results"][0], page):
             top = BUDGET | ({"currency", "money"} if with_money else set())
-            assert set(budget) == top | ({"periods"} if budget is page else set())
+            assert set(budget) == top | (own if budget is page else set())
             assert (set(budget["period"]), set(budget["hours"])) == (PERIOD, HOURS)
             # Its order changed too, so the fee is first now
             assert [set(line) for line in budget["lines"]] == [LINE | extra, LINE | LINE_HOURS | extra]
