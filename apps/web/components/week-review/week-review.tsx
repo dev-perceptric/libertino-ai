@@ -325,7 +325,10 @@ const Review = observer(function Review(props: TReviewProps) {
         name={person.name}
         isOpen={isReopening}
         onClose={() => setIsReopening(false)}
-        onDone={onReload}
+        onDone={() => {
+          setNotice(undefined);
+          return onReload();
+        }}
       />
     </div>
   );

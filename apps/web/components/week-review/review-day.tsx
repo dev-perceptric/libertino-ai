@@ -40,7 +40,8 @@ export function ReviewDay(props: Props) {
           {why && <span className="font-regular text-tertiary"> · {why}</span>}
         </h2>
         <span className="text-body-xs-regular text-secondary tabular-nums">
-          {day.room_minutes ? t("time_weeks.send.total_of", { hours, room: formatDuration(day.room_minutes) }) : hours}
+          {hours}
+          {day.room_minutes ? ` ${t("time_weeks.week.of", { hours: formatDuration(day.room_minutes) })}` : null}
         </span>
       </div>
       <ul className="divide-y divide-subtle">{children}</ul>
