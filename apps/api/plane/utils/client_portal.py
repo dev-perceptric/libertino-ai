@@ -88,9 +88,14 @@ def client_items():
     )
 
 
+def shared_client_items():
+    """The work items a client can open right now. Their emails are only about these."""
+    return client_items().filter(is_shared=True, company__archived_at__isnull=True)
+
+
 def visible_client_items(company_ids):
     """The work items clients of these companies may see."""
-    return client_items().filter(company_id__in=company_ids, is_shared=True)
+    return shared_client_items().filter(company_id__in=company_ids)
 
 
 def visible_updates(company_ids):
@@ -123,7 +128,10 @@ def client_status(item):
 
 def active_contacts(user):
     return ClientContact.objects.filter(
-        user=user, company__deleted_at__isnull=True, company__workspace__deleted_at__isnull=True
+        user=user,
+        company__deleted_at__isnull=True,
+        company__archived_at__isnull=True,
+        company__workspace__deleted_at__isnull=True,
     )
 
 
@@ -426,7 +434,11 @@ def claim_client_contacts(user):
     )
 
 
-def companies_for_project(project_id):
-    return ClientCompany.objects.filter(
+def companies_for_project(project_id, with_archived=False):
+    """The clients work in this project can be shared with. ``with_archived`` also finds those who left:
+    their old work is still theirs, so it matters when something is about to be shown to another client.
+    """
+    companies = ClientCompany.objects.filter(
         company_projects__project_id=project_id, company_projects__deleted_at__isnull=True
-    ).distinct()
+    )
+    return (companies if with_archived else companies.filter(archived_at__isnull=True)).distinct()
