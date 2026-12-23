@@ -20,6 +20,7 @@ PARTS = [
     "plane.utils.automations.parts.projects",
     "plane.utils.automations.parts.clients",
     "plane.utils.automations.parts.time",
+    "plane.utils.automations.parts.invoices",
 ]
 # The trigger that isn't about a record: a day and a time
 CLOCK = "clock"

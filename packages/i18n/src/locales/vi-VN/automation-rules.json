@@ -122,7 +122,8 @@
       "client": "Khách hàng",
       "client_contact": "Người của khách hàng",
       "time_entry": "Thời gian",
-      "clock": "Đồng hồ"
+      "clock": "Đồng hồ",
+      "invoice": "Hóa đơn"
     },
     "when": {
       "work_item": {
@@ -155,7 +156,12 @@
       "time_entry": {
         "logged": "Ai đó ghi thời gian"
       },
-      "clock": "Vào giờ đã đặt"
+      "clock": "Vào giờ đã đặt",
+      "invoice": {
+        "created": "Một hóa đơn được tạo",
+        "sent": "Một hóa đơn được gửi",
+        "opened": "Khách hàng mở hóa đơn"
+      }
     },
     "when_days": {
       "work_item": {
@@ -218,7 +224,10 @@
       "minutes": "Thời gian đã ghi",
       "date": "Ngày",
       "is_billable": "Tính phí",
-      "text": "Nội dung"
+      "text": "Nội dung",
+      "invoice_kind": "Loại chứng từ",
+      "invoice_state": "Trạng thái",
+      "total": "Tổng"
     },
     "op": {
       "is": "là",
@@ -262,7 +271,15 @@
       "cancelled": "Đã hủy",
       "on_track": "Đúng tiến độ",
       "at_risk": "Có nguy cơ",
-      "off_track": "Gặp vấn đề"
+      "off_track": "Gặp vấn đề",
+      "invoice": "Hóa đơn",
+      "credit_note": "Giấy báo có",
+      "draft": "Bản nháp",
+      "scheduled": "Đã lên lịch",
+      "sent": "Đã gửi",
+      "partly_paid": "Đã thanh toán một phần",
+      "paid": "Đã thanh toán",
+      "credited": "Đã ghi có"
     },
     "role": {
       "assigned": "Người được giao",
@@ -272,7 +289,8 @@
       "workspace_admins": "Quản trị viên không gian làm việc",
       "sent_by": "Người gửi duyệt",
       "author": "Người viết cập nhật gần nhất",
-      "person": "Người ghi thời gian"
+      "person": "Người ghi thời gian",
+      "owner": "Người phụ trách hóa đơn"
     },
     "day": {
       "ago": "{days, plural, one {# ngày trước} other {# ngày trước}}",
@@ -489,7 +507,9 @@
       "list": "Cả danh sách",
       "count": "Có bao nhiêu mục",
       "new_item": "Mục công việc được tạo ở bước trước",
-      "new_item_link": "Liên kết đến mục công việc đó"
+      "new_item_link": "Liên kết đến mục công việc đó",
+      "number": "Số hóa đơn",
+      "total": "Tổng"
     },
     "preview": {
       "title": "Xem trước",
@@ -785,6 +805,11 @@
         "title": "Kiểm tra ngày làm dài",
         "description": "Khi ai đó ghi nhiều giờ cùng lúc, nhờ họ kiểm tra lại.",
         "text": "Bạn đã ghi '{minutes}' phút cùng lúc cho '{name}'. Có đúng không?"
+      },
+      "invoice_opened": {
+        "title": "Biết khi khách hàng mở hóa đơn",
+        "description": "Khi khách hàng mở hóa đơn, báo cho người phụ trách.",
+        "text": "'{client}' đã mở hóa đơn '{number}'."
       }
     },
     "field_of": {
@@ -793,6 +818,9 @@
       },
       "client_contact": {
         "name": "Tên người đó"
+      },
+      "invoice": {
+        "date": "Ngày hóa đơn"
       }
     }
   }

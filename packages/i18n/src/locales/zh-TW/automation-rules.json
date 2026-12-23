@@ -122,7 +122,8 @@
       "client": "客戶",
       "client_contact": "客戶聯絡人",
       "time_entry": "時間",
-      "clock": "定時"
+      "clock": "定時",
+      "invoice": "發票"
     },
     "when": {
       "work_item": {
@@ -155,7 +156,12 @@
       "time_entry": {
         "logged": "有人記錄時間時"
       },
-      "clock": "在設定的時間"
+      "clock": "在設定的時間",
+      "invoice": {
+        "created": "建立發票時",
+        "sent": "傳送發票時",
+        "opened": "客戶開啟發票時"
+      }
     },
     "when_days": {
       "work_item": {
@@ -218,7 +224,10 @@
       "minutes": "記錄的時間",
       "date": "日期",
       "is_billable": "計費",
-      "text": "文字"
+      "text": "文字",
+      "invoice_kind": "單據類型",
+      "invoice_state": "狀態",
+      "total": "總計"
     },
     "op": {
       "is": "是",
@@ -262,7 +271,15 @@
       "cancelled": "已取消",
       "on_track": "進展順利",
       "at_risk": "有風險",
-      "off_track": "遇到問題"
+      "off_track": "遇到問題",
+      "invoice": "發票",
+      "credit_note": "折讓單",
+      "draft": "草稿",
+      "scheduled": "已排程",
+      "sent": "已傳送",
+      "partly_paid": "部分付款",
+      "paid": "已付款",
+      "credited": "已沖銷"
     },
     "role": {
       "assigned": "負責人",
@@ -272,7 +289,8 @@
       "workspace_admins": "工作區管理員",
       "sent_by": "送出審閱的人",
       "author": "撰寫最近動態的人",
-      "person": "記錄時間的人"
+      "person": "記錄時間的人",
+      "owner": "發票負責人"
     },
     "day": {
       "ago": "{days, plural, one {# 天前} other {# 天前}}",
@@ -489,7 +507,9 @@
       "list": "整份清單",
       "count": "數量",
       "new_item": "前面步驟中建立的工作事項",
-      "new_item_link": "該工作事項的連結"
+      "new_item_link": "該工作事項的連結",
+      "number": "發票編號",
+      "total": "總計"
     },
     "preview": {
       "title": "預覽",
@@ -785,6 +805,11 @@
         "title": "檢查長時間記錄",
         "description": "有人一次記錄很多小時時，請對方檢查。",
         "text": "您一次為 '{name}' 記錄了 '{minutes}' 分鐘。這正確嗎？"
+      },
+      "invoice_opened": {
+        "title": "了解客戶何時開啟發票",
+        "description": "客戶開啟發票時，通知負責人。",
+        "text": "'{client}' 開啟了發票 '{number}'。"
       }
     },
     "field_of": {
@@ -793,6 +818,9 @@
       },
       "client_contact": {
         "name": "對方的姓名"
+      },
+      "invoice": {
+        "date": "發票日期"
       }
     }
   }

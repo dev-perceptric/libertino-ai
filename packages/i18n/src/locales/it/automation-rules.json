@@ -122,7 +122,8 @@
       "client": "Clienti",
       "client_contact": "Persone presso un cliente",
       "time_entry": "Tempo",
-      "clock": "Orologio"
+      "clock": "Orologio",
+      "invoice": "Fatture"
     },
     "when": {
       "work_item": {
@@ -155,7 +156,12 @@
       "time_entry": {
         "logged": "Qualcuno registra del tempo"
       },
-      "clock": "A un orario fisso"
+      "clock": "A un orario fisso",
+      "invoice": {
+        "created": "Viene creata una fattura",
+        "sent": "Viene inviata una fattura",
+        "opened": "Un cliente apre una fattura"
+      }
     },
     "when_days": {
       "work_item": {
@@ -218,7 +224,10 @@
       "minutes": "Tempo registrato",
       "date": "Giorno",
       "is_billable": "Fatturabile",
-      "text": "Testo"
+      "text": "Testo",
+      "invoice_kind": "Tipo di documento",
+      "invoice_state": "Stato",
+      "total": "Totale"
     },
     "op": {
       "is": "è",
@@ -262,7 +271,15 @@
       "cancelled": "Annullato",
       "on_track": "Procede bene",
       "at_risk": "A rischio",
-      "off_track": "In difficoltà"
+      "off_track": "In difficoltà",
+      "invoice": "Fattura",
+      "credit_note": "Nota di credito",
+      "draft": "Bozza",
+      "scheduled": "Programmata",
+      "sent": "Inviata",
+      "partly_paid": "Pagata in parte",
+      "paid": "Pagata",
+      "credited": "Stornata"
     },
     "role": {
       "assigned": "Le persone assegnate",
@@ -272,7 +289,8 @@
       "workspace_admins": "Gli amministratori dello spazio di lavoro",
       "sent_by": "Chi ha inviato la revisione",
       "author": "Chi ha scritto l’ultimo aggiornamento",
-      "person": "Chi ha registrato il tempo"
+      "person": "Chi ha registrato il tempo",
+      "owner": "Il responsabile della fattura"
     },
     "day": {
       "ago": "{days, plural, one {# giorno fa} many {# giorni fa} other {# giorni fa}}",
@@ -489,7 +507,9 @@
       "list": "Tutto l’elenco",
       "count": "Quanti sono",
       "new_item": "L’elemento di lavoro creato in un passaggio precedente",
-      "new_item_link": "Link a quell’elemento di lavoro"
+      "new_item_link": "Link a quell’elemento di lavoro",
+      "number": "Numero della fattura",
+      "total": "Totale"
     },
     "preview": {
       "title": "Anteprima",
@@ -785,6 +805,11 @@
         "title": "Controlla le giornate lunghe",
         "description": "Quando qualcuno registra molte ore in una volta, chiedergli di controllare.",
         "text": "Ha registrato '{minutes}' minuti in una volta per '{name}'. È corretto?"
+      },
+      "invoice_opened": {
+        "title": "Sapere quando un cliente apre una fattura",
+        "description": "Quando un cliente apre una fattura, avvisare il responsabile.",
+        "text": "'{client}' ha aperto la fattura '{number}'."
       }
     },
     "field_of": {
@@ -793,6 +818,9 @@
       },
       "client_contact": {
         "name": "Nome della persona"
+      },
+      "invoice": {
+        "date": "Data della fattura"
       }
     }
   }
