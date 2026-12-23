@@ -15,7 +15,6 @@ A model takes part with two members, and four more if it needs them:
 """
 
 # Python imports
-import json
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from datetime import timedelta
@@ -25,12 +24,11 @@ from uuid import uuid4
 
 # Django imports
 from django.apps import apps
-from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models, transaction
 from django.utils import timezone
 
 # Module imports
-from plane.bgtasks.event_task import publish_event
+from plane.bgtasks.event_task import as_json, make_event, publish_event
 from plane.db.models import Project, RecordActivity
 
 
@@ -51,10 +49,6 @@ def changes_between(before: dict, after: dict, money: Iterable[str] = frozenset(
         for field, new in after.items()
         if before.get(field) != new
     ]
-
-
-def as_json(value):
-    return json.loads(json.dumps(value, cls=DjangoJSONEncoder))
 
 
 def record_activity(record, verb: str, *, actor, changes: Iterable[Change] = (), source="app", depth=0) -> None:
@@ -91,21 +85,18 @@ def record_activity(record, verb: str, *, actor, changes: Iterable[Change] = (),
         )
         if not getattr(record, "PUBLISHES_EVENTS", True):
             return
-        event = as_json(
-            {
-                "id": event_id,
-                "workspace_id": workspace.id,
-                "slug": workspace.slug,
-                "project_id": project_id,
-                "record_type": record.RECORD_TYPE,
-                "record_id": record.pk,
-                "verb": verb,
-                "changes": changes,
-                "actor_id": actor.pk if actor else None,
-                "at": now,
-                "source": source,
-                "depth": depth,
-            }
+        event = make_event(
+            id=event_id,
+            at=now,
+            workspace=workspace,
+            project_id=project_id,
+            record_type=record.RECORD_TYPE,
+            record_id=record.pk,
+            verb=verb,
+            changes=changes,
+            actor_id=actor.pk if actor else None,
+            source=source,
+            depth=depth,
         )
         transaction.on_commit(lambda: publish_event.delay(event), robust=True)
 

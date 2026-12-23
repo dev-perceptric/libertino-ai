@@ -42,6 +42,7 @@ from plane.db.models import (
 from plane.bgtasks.webhook_task import model_activity, webhook_activity
 from plane.utils.exception_logger import log_exception
 from .base import BaseAPIView
+from plane.utils.activity import record_activity
 from plane.utils.host import base_host
 from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_order_by
 from plane.api.serializers import (
@@ -305,6 +306,7 @@ class ProjectListCreateAPIEndpoint(BaseAPIView):
                         )
 
                     project = self.get_queryset().filter(pk=serializer.instance.id).first()
+                    record_activity(serializer.instance, "created", actor=request.user, source="api")
 
                     # Defer the activity-log task until the surrounding
                     # transaction commits, so it never fires on a rolled-back

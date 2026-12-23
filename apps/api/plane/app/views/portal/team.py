@@ -47,6 +47,7 @@ from plane.db.models import (
 )
 from plane.db.models.intake import IntakeIssueStatus
 from plane.db.models.portal import get_contact_token
+from plane.utils.activity import record_activity
 from plane.utils.client_portal import (
     MAX_FILES,
     PortalError,
@@ -755,6 +756,7 @@ class WorkItemReviewsEndpoint(NeedsModule, WorkItemClientEndpoint):
                     links=links,
                     sent_by=request.user,
                 )
+                record_activity(review, "sent", actor=request.user)
         except IntegrityError:
             return bad_request("A version is already waiting for your client's answer.")
         self.subscribe(item.issue, request.user)
