@@ -32,7 +32,8 @@ export const MODULE_OF_PAGE: Record<string, TModuleKey | undefined> = {
 /** Which parts of the app this workspace uses. */
 export const useModules = (workspaceSlug: string) => {
   const { allowPermissions } = useUserPermissions();
-  const canLoad = allowPermissions(TEAM, EUserPermissionsLevel.WORKSPACE, workspaceSlug);
+  // While someone signs out or switches workspace, there's no workspace for a moment
+  const canLoad = Boolean(workspaceSlug) && allowPermissions(TEAM, EUserPermissionsLevel.WORKSPACE, workspaceSlug);
   const { data, error, mutate } = useSWR(canLoad ? `MODULES_${workspaceSlug}` : null, () =>
     moduleSwitchesService.list(workspaceSlug)
   );

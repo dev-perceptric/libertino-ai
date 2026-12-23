@@ -284,7 +284,7 @@ class TestDescribing:
         assert (data["name"], data["start_date"]) == ("Riverside website", START)
         assert {part["key"]: part["count"] for part in data["parts"]} == {
             "states": 5, "labels": 3, "modules": 2, "work_items": 3, "sub_items": 1, "relations": 1,
-            "pages": 1, "views": 1, "settings": 1, "repeating_work": 1,
+            "pages": 1, "views": 1, "settings": 1, "repeating_work": 1, "milestones": 0,
         }  # fmt: skip
         assert [(row["name"], row["role"], row["work_items"]) for row in data["people"]] == [
             ("Maya Cole", "Designer", 2), ("Tess Hill", "", 0),
