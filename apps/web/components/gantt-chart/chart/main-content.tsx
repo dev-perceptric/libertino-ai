@@ -56,6 +56,7 @@ type Props = {
   ) => ChartDataType | undefined;
   quickAdd?: React.ReactNode | undefined;
   isEpic?: boolean;
+  marks?: React.ReactNode;
 };
 
 export const GanttChartMainContent = observer(function GanttChartMainContent(props: Props) {
@@ -81,6 +82,7 @@ export const GanttChartMainContent = observer(function GanttChartMainContent(pro
     quickAdd,
     updateBlockDates,
     isEpic = false,
+    marks,
   } = props;
   // refs
   const ganttContainerRef = useRef<HTMLDivElement>(null);
@@ -225,6 +227,7 @@ export const GanttChartMainContent = observer(function GanttChartMainContent(pro
                     />
                   </div>
                 )}
+                {marks}
               </div>
             </div>
             {quickAdd ? quickAdd : null}

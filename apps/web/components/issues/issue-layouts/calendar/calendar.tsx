@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import { autoScrollForElements } from "@atlaskit/pragmatic-drag-and-drop-auto-scroll/element";
 import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 // plane constants
 import type { TSupportedFilterTypeForUpdate } from "@plane/constants";
 // types
@@ -25,7 +26,8 @@ import { Spinner } from "@plane/blocks/spinner";
 import { renderFormattedPayloadDate, cn } from "@plane/utils";
 // constants
 import { MONTHS_LIST } from "@plane/constants";
-// helpers
+// components
+import { CalendarMilestones, useCalendarMilestones } from "@/components/milestones/calendar-marks";
 // hooks
 import { useIssues } from "@/hooks/store/use-issues";
 import useSize from "@/hooks/use-window-size";
@@ -101,6 +103,9 @@ export const CalendarChart = observer(function CalendarChart(props: Props) {
     issues: { viewFlags },
   } = useIssues(EIssuesStoreType.PROJECT);
 
+  const { workspaceSlug, projectId } = useParams();
+  const milestones = useCalendarMilestones(workspaceSlug?.toString(), projectId?.toString());
+
   const [windowWidth] = useSize();
 
   const { enableIssueCreation, enableQuickAdd } = viewFlags || {};
@@ -175,6 +180,7 @@ export const CalendarChart = observer(function CalendarChart(props: Props) {
                         readOnly={readOnly}
                         canEditProperties={canEditProperties}
                         isEpic={isEpic}
+                        milestones={milestones}
                       />
                     ))}
                 </div>
@@ -199,6 +205,7 @@ export const CalendarChart = observer(function CalendarChart(props: Props) {
                   readOnly={readOnly}
                   canEditProperties={canEditProperties}
                   isEpic={isEpic}
+                  milestones={milestones}
                 />
               )}
             </div>
@@ -210,6 +217,11 @@ export const CalendarChart = observer(function CalendarChart(props: Props) {
                   MONTHS_LIST[selectedDate.getMonth() + 1].title
                 }, ${selectedDate.getFullYear()}`}
               </p>
+              <CalendarMilestones
+                milestones={milestones.byDay[formattedDatePayload]}
+                onOpen={milestones.onOpen}
+                showAll
+              />
               <CalendarIssueBlocks
                 date={selectedDate}
                 issueIdList={issueIdList}
@@ -230,6 +242,7 @@ export const CalendarChart = observer(function CalendarChart(props: Props) {
             </div>
           </div>
         </IssueLayoutHOC>
+        {milestones.dialog}
       </div>
     </>
   );

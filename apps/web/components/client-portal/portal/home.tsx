@@ -14,10 +14,11 @@ import type { TPortalItem } from "@plane/types";
 // components
 import { PageHead } from "@/components/core/page-title";
 // local imports
-import { usePortal, usePortalItems } from "./context";
+import { usePortal, usePortalItems, usePortalMilestones } from "./context";
 import { PortalHeader } from "./header";
 import { PortalItemList } from "./item-list";
 import { PortalListLoader, PortalLoadError } from "./load-states";
+import { PortalMilestonesSection } from "./milestones";
 import { NewRequestButton } from "./new-request-button";
 import { PortalUpdates } from "./updates";
 
@@ -53,11 +54,13 @@ export function PortalHome() {
   // hooks
   const { portal, preview } = usePortal();
   const { data: items, error, mutate } = usePortalItems();
+  const { data: milestones, error: milestonesError } = usePortalMilestones();
   const { t } = useTranslation();
   // derived values
   const firstName = portal.user.name.split(" ")[0];
   const waiting = items?.filter((item) => item.status === "needs_review") ?? [];
   const others = items?.filter((item) => item.status !== "needs_review") ?? [];
+  const isLoading = (!items && !error) || (!milestones && !milestonesError);
 
   return (
     <>
@@ -80,29 +83,28 @@ export function PortalHome() {
             </p>
           </div>
           <PortalUpdates />
-          {items ? (
-            items.length > 0 ? (
-              <>
-                <HomeSection title={t("client_portal.home.waiting_for_you")} items={waiting} />
-                <HomeSection
-                  title={t("client_portal.home.recent")}
-                  items={others.slice(0, RECENT_COUNT)}
-                  showAll={others.length > RECENT_COUNT}
-                />
-              </>
-            ) : (
-              <EmptyStateCompact
-                assetKey="work-item"
-                title={t("client_portal.requests.empty_title")}
-                description={t("client_portal.requests.empty_description")}
-                customButton={<NewRequestButton />}
-                rootClassName="rounded-lg border border-subtle py-10"
-              />
-            )
-          ) : error ? (
-            <PortalLoadError onRetry={() => void mutate()} />
-          ) : (
+          {isLoading ? (
             <PortalListLoader />
+          ) : (
+            <>
+              <HomeSection title={t("client_portal.home.waiting_for_you")} items={waiting} />
+              <PortalMilestonesSection />
+              <HomeSection
+                title={t("client_portal.home.recent")}
+                items={others.slice(0, RECENT_COUNT)}
+                showAll={others.length > RECENT_COUNT}
+              />
+              {!items && <PortalLoadError onRetry={() => void mutate()} />}
+              {items?.length === 0 && (
+                <EmptyStateCompact
+                  assetKey="work-item"
+                  title={t("client_portal.requests.empty_title")}
+                  description={t("client_portal.requests.empty_description")}
+                  customButton={<NewRequestButton />}
+                  rootClassName="rounded-lg border border-subtle py-10"
+                />
+              )}
+            </>
           )}
         </div>
       </div>

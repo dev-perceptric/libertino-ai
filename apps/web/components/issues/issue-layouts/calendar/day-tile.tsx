@@ -9,13 +9,17 @@ import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import { dropTargetForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import { differenceInCalendarDays } from "date-fns/differenceInCalendarDays";
 import { observer } from "mobx-react";
+import { FlagOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 import type { TGroupedIssues, TIssue, TIssueMap, TPaginationData, ICalendarDate } from "@plane/types";
 // types
 // ui
 // components
 import { cn, renderFormattedPayloadDate } from "@plane/utils";
 import { highlightIssueOnDrop } from "@/components/issues/issue-layouts/utils";
+import { CalendarMilestones } from "@/components/milestones/calendar-marks";
+import type { TCalendarMilestones } from "@/components/milestones/calendar-marks";
 // helpers
 import { MONTHS_LIST } from "@plane/constants";
 // helpers
@@ -51,6 +55,7 @@ type Props = {
   setSelectedDate: (date: Date) => void;
   canEditProperties: (projectId: string | undefined) => boolean;
   isEpic?: boolean;
+  milestones: TCalendarMilestones;
 };
 
 export const CalendarDayTile = observer(function CalendarDayTile(props: Props) {
@@ -73,9 +78,11 @@ export const CalendarDayTile = observer(function CalendarDayTile(props: Props) {
     setSelectedDate,
     canEditProperties,
     isEpic = false,
+    milestones,
   } = props;
 
   const [isDraggingOver, setIsDraggingOver] = useState(false);
+  const { t } = useTranslation();
 
   const calendarLayout = issuesFilterStore?.issueFilters?.displayFilters?.calendar?.layout ?? "month";
 
@@ -134,6 +141,7 @@ export const CalendarDayTile = observer(function CalendarDayTile(props: Props) {
 
   if (!formattedDatePayload) return null;
   const issueIds = groupedIssueIds?.[formattedDatePayload];
+  const dayMilestones = milestones.byDay[formattedDatePayload];
 
   const isToday = date.date.toDateString() === new Date().toDateString();
   const isSelectedDate = date.date.toDateString() == selectedDate.toDateString();
@@ -177,6 +185,7 @@ export const CalendarDayTile = observer(function CalendarDayTile(props: Props) {
               }
             )}
           >
+            <CalendarMilestones milestones={dayMilestones} onOpen={milestones.onOpen} />
             <CalendarIssueBlocks
               date={date.date}
               issueIdList={issueIds}
@@ -215,6 +224,13 @@ export const CalendarDayTile = observer(function CalendarDayTile(props: Props) {
           >
             {date.date.getDate()}
           </span>
+          {dayMilestones && (
+            <FlagOutline
+              role="img"
+              aria-label={t("project_milestones.title")}
+              className="mt-0.5 size-3.5 text-tertiary"
+            />
+          )}
         </button>
       </div>
     </>
