@@ -215,7 +215,6 @@
       "stacked": "Gestapelte Balken",
       "donut": "Ring",
       "others": "{count, plural, one {# weiteres} other {# weitere}}",
-      "more_in_table": "{count, plural, one {# weiterer Eintrag steht in der Tabelle unten.} other {# weitere Einträge stehen in der Tabelle unten.}}",
       "title": "{number} {split}",
       "by": {
         "client": "nach Kunde",
@@ -363,7 +362,7 @@
     "delete": {
       "action": "Löschen",
       "title": "{name} löschen?",
-      "description": "Er verschwindet für alle, mit denen er geteilt ist, und wird nicht mehr per E-Mail gesendet.",
+      "description": "Er verschwindet für alle, mit denen er geteilt ist, und wird nicht mehr per E-Mail gesendet. Dashboards, die ihn zeigen, verlieren dieses Diagramm.",
       "failed": "Der Bericht wurde nicht gelöscht",
       "done": "{name} ist gelöscht"
     },
@@ -416,7 +415,11 @@
       "confirm": "Bestätigen",
       "unsaved_changes": "Ihre letzten Änderungen sind nicht gespeichert und deshalb noch nicht in der E-Mail.",
       "waits": "Dieser Bericht wird gerade nicht an Personen außerhalb Ihres Teams gesendet",
-      "check": "Prüfen und bestätigen"
+      "check": "Prüfen und bestätigen",
+      "admin_confirms": "Ein Admin muss die Zahlen prüfen und bestätigen, bevor der Bericht wieder an Personen außerhalb Ihres Teams geht.",
+      "also_to": "Er geht auch an {emails}. Nur Admins können diese Adressen ändern.",
+      "stop_title": "Diesen Bericht nicht mehr senden?",
+      "stop_description": "Wie oft er gesendet wird und wer ihn erhält, geht verloren. Pausieren Sie den Versand, wenn Sie später weitermachen möchten."
     }
   }
 }

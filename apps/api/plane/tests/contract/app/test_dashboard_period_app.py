@@ -291,7 +291,7 @@ class TestReportsOnDashboards:
         Report.objects.filter(pk=report.pk).update(sharing="team")
         assert _rows(run(member).json()["chart"]) == {"Omar Reyes": 60}
 
-    def _ask(self, client, source, columns, groups=(), **page):
+    def _ask(self, who, source, columns, groups=(), **page):
         definition = {
             "source": source,
             "date": "date",
@@ -300,7 +300,7 @@ class TestReportsOnDashboards:
             "columns": columns,
         }
         body = {"definition": definition, "today": TODAY.isoformat(), "week_start": 1, "page": page}
-        response = client.post(f"{REPORTS}run/", body, format="json")
+        response = who.post(f"{REPORTS}run/", body, format="json")
         assert response.status_code == 200, response.data
         return response.json()
 

@@ -372,7 +372,7 @@ class TestSaving:
         ReportSchedule.objects.update(next_at=DUE)
         [message] = send()
         assert "Homepage" in _html(message) and "Our mistake" not in _html(message)
-        assert b"Our mistake" not in message.attachments[0][1]
+        assert "Our mistake" not in str(message.attachments[0][1])
         # Hours without titles are fine
         assert put(filters=only, columns=["date", "minutes"]).status_code == 200
 

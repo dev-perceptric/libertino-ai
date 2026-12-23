@@ -556,24 +556,27 @@ class TestCharts:
         chart = {"kind": kind, "column": "minutes"}
         found = _run(_define("hours", ["minutes"], ["project"], chart=chart), tess, agency)["chart"]
         values = [row["value"] for row in found["rows"]]
-        assert len(values) == 2 and found["rest"]["count"] == 4
+        assert len(values) == 2 and found["rest"]["count"] == 3
         assert sum(values) + found["rest"]["value"] == found["total"] == 423
 
     def test_shares_are_never_added_up(self, agency, tess, monkeypatch):
         monkeypatch.setattr("plane.utils.reporting.query.MAX_CHART_ROWS", 2)
         chart = {"kind": "bars", "column": "billable_share"}
         found = _run(_define("hours", ["billable_share"], ["project"], chart=chart), tess, agency)["chart"]
-        assert found["rest"] == {"count": 4, "value": None}
+        assert found["rest"] == {"count": 3, "value": None}
 
-    def test_the_other_period_has_the_same_rows(self, agency, tess, monkeypatch):
-        """Also when they'd be too small there to make it."""
+    def test_the_other_period_has_the_same_rows(self, ws, tess, omar, web, monkeypatch):
+        """Also the ones that were too small to be in the chart then."""
         monkeypatch.setattr("plane.utils.reporting.query.MAX_CHART_ROWS", 1)
+        issue = make_issue(web)
+        for person, now, before in ((omar, 60, 5), (tess, 10, 90)):
+            log_time(issue, person, now, day=date(2026, 12, 2))
+            log_time(issue, person, before, day=date(2026, 11, 2))
         chart = {"kind": "bars", "column": "minutes"}
-        definition = _define("hours", ["minutes"], ["person"], chart=chart, period={"key": "last_30_days"})
-        answer = _run(definition, tess, agency, compare="previous")
-        [row], [before] = answer["chart"]["rows"], answer["compare"]["rows"]
-        # Omar worked most now, and Tess had 15 minutes to his none before
-        assert row["name"] == "Omar Reyes" and before["name"] == "Omar Reyes"
+        answer = _run(_define("hours", ["minutes"], ["person"], chart=chart), tess, ws, compare="previous")
+        assert [(row["name"], row["value"]) for row in answer["chart"]["rows"]] == [("Omar Reyes", 60)]
+        assert [(row["name"], row["value"]) for row in answer["compare"]["rows"]] == [("Omar Reyes", 5)]
+        assert answer["compare"]["total"] == 95
 
     def test_bars_over_time_have_no_holes_and_keep_their_order(self, ws, tess, web):
         issue = make_issue(web)

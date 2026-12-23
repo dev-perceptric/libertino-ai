@@ -47,8 +47,8 @@ class Report(BaseModel):
     columns = models.JSONField(default=list)
     sort = models.JSONField(default=dict)
     chart = models.JSONField(default=dict)
-    # Placed in a project: it counts that project only
-    project = models.ForeignKey("db.Project", on_delete=models.SET_NULL, related_name="reports", null=True, blank=True)
+    # Placed in a project: it counts that project only. It's deleted with it, or else it would count all the others
+    project = models.ForeignKey("db.Project", on_delete=models.CASCADE, related_name="reports", null=True, blank=True)
     sharing = models.CharField(max_length=20, choices=ReportSharing.choices, default=ReportSharing.PRIVATE)
     people = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="shared_reports")
     last_opened_at = models.DateTimeField(null=True, blank=True)
@@ -99,8 +99,9 @@ class Report(BaseModel):
         return {**definition, "filters": [*self.filters, self.place()]} if self.project_id else definition
 
     def version(self):
-        """Changes with what the report works out, and stays the same with a new name."""
-        return hashlib.sha256(json.dumps(self.definition(), sort_keys=True).encode()).hexdigest()[:16]
+        """Changes with what an email of this report says: its numbers and its name."""
+        said = {"name": self.name, "definition": self.definition()}
+        return hashlib.sha256(json.dumps(said, sort_keys=True).encode()).hexdigest()[:16]
 
     def webhook_data(self):
         return {"id": str(self.id), "name": self.name, "source": self.source}
@@ -141,7 +142,8 @@ class ReportSchedule(BaseModel):
     stop_reason = models.CharField(max_length=30, blank=True)
     next_at = models.DateTimeField(null=True, blank=True)
     last_sent_at = models.DateTimeField(null=True, blank=True)
-    # The report as its owner last agreed to send it outside the team
+    # What its owner last agreed to send outside the team: the definition and name of the report, and for each
+    # address the clients it was a contact of. Empty: nothing
     confirmed = models.JSONField(default=dict)
 
     class Meta:

@@ -6,12 +6,12 @@
 
 // plane imports
 import { useTranslation } from "@plane/i18n";
-import type { TReportBar } from "@plane/types";
+import type { TReportBar, TReportRest } from "@plane/types";
 import { cn } from "@plane/utils";
 
 /** What a chart draws, and the words around it. Dashboards and reports both use these charts. */
 export type TChartProps = {
-  data: { total: number | null; rows: TReportBar[] };
+  data: { total: number | null; rows: TReportBar[]; rest?: TReportRest | null };
   formatValue: (value: number | null) => string;
   /** The same for tight spots */
   formatShortValue: (value: number | null) => string;
@@ -19,15 +19,21 @@ export type TChartProps = {
   getShortLabel?: (row: TReportBar) => string;
   /** When a color means something. Otherwise they go by place. */
   getColor?: (row: TReportBar) => string;
-  /** The most bars to show before the smallest ones become one */
+  /** The most bars to show. A line below says what's left out. */
   maxBars?: number;
+  /** The rows are dates, from old to new */
+  isOverTime?: boolean;
+  /** Shares can't be added up */
+  isShare?: boolean;
   /** The same row in the period it's compared with */
   getBefore?: (row: TReportBar, index: number) => number | null | undefined;
   /** Look behind a row. Its label becomes the button. */
   onPick?: (row: TReportBar) => void;
+  /** Look behind the number that has no rows, and what that number is called */
+  total?: { label: string; onPick: () => void };
 };
 
-type TPart = { key: string; label: string; value: number | null; color: string; row?: TReportBar; index: number };
+type TPart = { key: string; label: string; value: number | null; color: string; row?: TReportBar };
 
 const MAX_BARS = 8;
 // More slices are hard to tell apart
@@ -42,10 +48,12 @@ export const SLICE_COLORS = [
 ];
 export const REST_COLOR = "text-placeholder";
 
-/** The rows with their labels and colors. The smallest ones become one row when there are too many. */
-const useParts = ({ data, getLabel, getColor }: TChartProps, max: number): TPart[] => {
+const addUp = (rows: TReportBar[]) => rows.reduce((sum, row) => sum + (row.value ?? 0), 0);
+
+/** The slices with their labels and colors. The smallest ones become one when there are too many. */
+const useSlices = ({ data, getLabel, getColor }: TChartProps, max: number): TPart[] => {
   const { t } = useTranslation();
-  const isFolded = data.rows.length > max;
+  const isFolded = data.rows.length > max || Boolean(data.rest);
   const shown = isFolded ? data.rows.slice(0, max - 1) : data.rows;
   const rest = data.rows.slice(shown.length);
   return [
@@ -55,16 +63,14 @@ const useParts = ({ data, getLabel, getColor }: TChartProps, max: number): TPart
       value: row.value,
       color: getColor ? getColor(row) : (SLICE_COLORS[index] ?? REST_COLOR),
       row,
-      index,
     })),
     ...(isFolded
       ? [
           {
             key: "rest",
-            label: t("dashboards.others", { count: rest.length }),
-            value: rest.reduce((sum, row) => sum + (row.value ?? 0), 0),
+            label: t("dashboards.others", { count: rest.length + (data.rest?.count ?? 0) }),
+            value: addUp(rest) + (data.rest?.value ?? 0),
             color: REST_COLOR,
-            index: shown.length,
           },
         ]
       : []),
@@ -97,47 +103,94 @@ function RowLabel(props: { label: string; value: string; className?: string; onP
   );
 }
 
+const NOTE = "text-body-xs-regular text-tertiary";
+
+/** What a chart left out. As a bar of its own it would be the longest one, and make the rest hard to tell apart. */
+export function MoreNote(props: { count: number; value: number | null; formatValue: TChartProps["formatValue"] }) {
+  const { count, value, formatValue } = props;
+  const { t } = useTranslation();
+  if (count === 0) return null;
+  return (
+    <p className={NOTE}>
+      {value === null
+        ? t("dashboards.more", { count })
+        : t("dashboards.more_with", { count, value: formatValue(value) })}
+    </p>
+  );
+}
+
+/** A chart over time leaves out the oldest dates, and never the newest. */
+export function EarlierNote({ count }: { count: number }) {
+  const { t } = useTranslation();
+  return count > 0 && <p className={NOTE}>{t("dashboards.earlier", { count })}</p>;
+}
+
 export function NumberChart(props: TChartProps) {
-  const { data, formatValue } = props;
-  return <p className="text-h2-semibold break-words text-primary tabular-nums">{formatValue(data.total)}</p>;
+  const { data, formatValue, total } = props;
+  const { t } = useTranslation();
+  const text = formatValue(data.total);
+  const className = "text-h2-semibold break-words text-primary tabular-nums";
+  if (!total || !data.total) return <p className={className}>{text}</p>;
+  return (
+    <button
+      type="button"
+      aria-label={t("dashboards.behind", { name: total.label, value: text })}
+      onClick={total.onPick}
+      className={cn(
+        className,
+        "max-w-full self-start rounded-xs text-start outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong"
+      )}
+    >
+      {text}
+    </button>
+  );
 }
 
 export function BarsChart(props: TChartProps) {
-  const { formatValue, getBefore, maxBars = MAX_BARS, onPick } = props;
-  const parts = useParts(props, maxBars);
-  const getOld = ({ row, index }: TPart) => (row && getBefore?.(row, index)) || 0;
+  const { data, formatValue, getLabel, getBefore, maxBars = MAX_BARS, isOverTime, isShare, onPick } = props;
+  const { rows, rest } = data;
+  const first = isOverTime ? Math.max(rows.length - maxBars, 0) : 0;
+  const bars = rows.slice(first, first + maxBars).map((row, place) => ({
+    row,
+    value: row.value ?? 0,
+    // It's found by its place in the whole list
+    old: getBefore?.(row, first + place) ?? 0,
+  }));
+  const left = isOverTime ? [] : rows.slice(maxBars);
   // A share is less than one, so the longest bar decides
-  const highest = Math.max(...parts.flatMap((part) => [part.value ?? 0, getOld(part)])) || 1;
+  const highest = Math.max(...bars.flatMap(({ value, old }) => [value, old])) || 1;
 
   return (
-    <ul className="grid grid-cols-[minmax(0,auto)_minmax(3rem,1fr)_auto] gap-x-3 gap-y-2 text-body-xs-regular">
-      {parts.map((part) => {
-        const { key, label, value, row } = part;
-        return (
-          <li key={key} className="relative col-span-full grid grid-cols-subgrid items-center">
+    <div className="flex flex-col gap-3">
+      <EarlierNote count={first} />
+      <ul className="grid grid-cols-[minmax(0,auto)_minmax(3rem,1fr)_auto] gap-x-3 gap-y-2 text-body-xs-regular">
+        {bars.map(({ row, value, old }) => (
+          <li key={String(row.key ?? "none")} className="relative col-span-full grid grid-cols-subgrid items-center">
             <RowLabel
-              label={label}
-              value={formatValue(value)}
+              label={getLabel(row)}
+              value={formatValue(row.value)}
               className={maxBars > MAX_BARS ? "max-w-32 @xl:max-w-56" : "max-w-32"}
-              onPick={onPick && row && (() => onPick(row))}
+              onPick={onPick && (() => onPick(row))}
             />
             <span aria-hidden className="flex flex-col">
               <span
                 className="h-4.5 rounded-r-sm bg-accent-primary transition-[width] duration-300 motion-reduce:transition-none"
-                style={{ width: `${((value ?? 0) / highest) * 100}%` }}
+                style={{ width: `${(value / highest) * 100}%` }}
               />
               {getBefore && (
-                <span
-                  className="h-1 rounded-r-sm bg-accent-primary/40"
-                  style={{ width: `${(getOld(part) / highest) * 100}%` }}
-                />
+                <span className="h-1 rounded-r-sm bg-accent-primary/40" style={{ width: `${(old / highest) * 100}%` }} />
               )}
             </span>
-            <span className="text-body-xs-medium text-primary tabular-nums">{formatValue(value)}</span>
+            <span className="text-body-xs-medium text-primary tabular-nums">{formatValue(row.value)}</span>
           </li>
-        );
-      })}
-    </ul>
+        ))}
+      </ul>
+      <MoreNote
+        count={left.length + (rest?.count ?? 0)}
+        value={isShare ? null : addUp(left) + (rest?.value ?? 0)}
+        formatValue={formatValue}
+      />
+    </div>
   );
 }
 
@@ -147,7 +200,7 @@ const GAP = 2;
 
 export function DonutChart(props: TChartProps) {
   const { data, formatValue, formatShortValue, onPick } = props;
-  const parts = useParts(props, MAX_SLICES);
+  const parts = useSlices(props, MAX_SLICES);
   const sum = parts.reduce((total, { value }) => total + (value ?? 0), 0);
   const slices = parts.filter(({ value }) => (value ?? 0) > 0);
   // One slice is a full ring, without a gap

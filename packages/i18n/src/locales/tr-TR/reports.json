@@ -215,7 +215,6 @@
       "stacked": "Yığılmış çubuklar",
       "donut": "Halka",
       "others": "{count, plural, one {# diğer} other {# diğer}}",
-      "more_in_table": "{count, plural, one {# tane daha aşağıdaki tabloda.} other {# tane daha aşağıdaki tabloda.}}",
       "title": "{number} ({split})",
       "by": {
         "client": "müşteriye göre",
@@ -363,7 +362,7 @@
     "delete": {
       "action": "Sil",
       "title": "{name} silinsin mi?",
-      "description": "Paylaşılan herkes için kaybolur ve artık e-postayla gönderilmez.",
+      "description": "Paylaşılan herkes için kaybolur ve artık e-postayla gönderilmez. Onu gösteren panolar bu grafiği kaybeder.",
       "failed": "Rapor silinemedi",
       "done": "{name} silindi"
     },
@@ -416,7 +415,11 @@
       "confirm": "Onayla",
       "unsaved_changes": "Son değişiklikleriniz kaydedilmedi; bu yüzden henüz e-postada yoklar.",
       "waits": "Bu rapor şu anda ekibinizin dışına gönderilmiyor",
-      "check": "Kontrol et ve onayla"
+      "check": "Kontrol et ve onayla",
+      "admin_confirms": "Yeniden ekibinizin dışına gitmeden önce bir yöneticinin sayıları kontrol edip onaylaması gerekiyor.",
+      "also_to": "Şu adreslere de gidiyor: {emails}. Bu adresleri yalnızca yöneticiler değiştirebilir.",
+      "stop_title": "Bu raporun gönderimi durdurulsun mu?",
+      "stop_description": "Ne sıklıkla gönderildiği ve kimlerin aldığı silinir. Daha sonra devam etmek isterseniz gönderimi duraklatın."
     }
   }
 }

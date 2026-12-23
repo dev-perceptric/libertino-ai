@@ -215,7 +215,6 @@
       "stacked": "Batang bertumpuk",
       "donut": "Donat",
       "others": "{count, plural, other {# lainnya}}",
-      "more_in_table": "{count, plural, other {# lainnya ada di tabel di bawah.}}",
       "title": "{number} {split}",
       "by": {
         "client": "per klien",
@@ -363,7 +362,7 @@
     "delete": {
       "action": "Hapus",
       "title": "Hapus {name}?",
-      "description": "Laporan akan hilang bagi semua orang yang menerimanya dan tidak lagi dikirim lewat email.",
+      "description": "Laporan akan hilang bagi semua orang yang menerimanya dan tidak lagi dikirim lewat email. Dasbor yang menampilkannya akan kehilangan grafik ini.",
       "failed": "Laporan tidak dihapus",
       "done": "{name} sudah dihapus"
     },
@@ -416,7 +415,11 @@
       "confirm": "Konfirmasi",
       "unsaved_changes": "Perubahan terakhir Anda belum disimpan, jadi belum ada di email.",
       "waits": "Saat ini laporan ini tidak dikirim ke luar tim Anda",
-      "check": "Periksa dan konfirmasi"
+      "check": "Periksa dan konfirmasi",
+      "admin_confirms": "Admin harus memeriksa angkanya dan mengonfirmasi sebelum laporan ini keluar dari tim Anda lagi.",
+      "also_to": "Laporan ini juga dikirim ke {emails}. Hanya admin yang bisa mengubah alamat ini.",
+      "stop_title": "Berhenti mengirim laporan ini?",
+      "stop_description": "Seberapa sering dikirim dan siapa penerimanya akan hilang. Jeda saja jika Anda ingin melanjutkannya nanti."
     }
   }
 }

@@ -323,6 +323,29 @@ export const useChartName = () => {
   );
 };
 
+/** What a new report is called until someone names it: after its start, or after what they made of it. */
+export const useStartedName = () => {
+  const { t } = useTranslation();
+  const getChartName = useChartName();
+  return useCallback(
+    (definition: TReportDefinition, start: { name: string; definition: TReportDefinition }) => {
+      const { source, date, groups, columns, chart } = definition;
+      const kept = new Set(definition.filters.map((filter) => JSON.stringify(filter)));
+      const isStart =
+        source === start.definition.source &&
+        date === start.definition.date &&
+        groups.join() === start.definition.groups.join() &&
+        // More filters make it smaller, and it's still the same report
+        getFinished(start.definition).filters.every((filter) => kept.has(JSON.stringify(filter)));
+      if (isStart) return start.name;
+      // A split report has numbers only
+      const name = groups.length > 0 && getChartName({ groups, chart: { kind: "line", column: chart.column ?? columns[0] } });
+      return name || t(`reports.source.${source}`);
+    },
+    [getChartName, t]
+  );
+};
+
 // Filters
 
 const THINGS = ["client", "project", "person"] as const;

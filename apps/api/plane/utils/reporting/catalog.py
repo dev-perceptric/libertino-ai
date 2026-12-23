@@ -86,6 +86,11 @@ class Source:
     # Each row is something with a name, so it can be a bar without a group
     names_rows: bool = False
 
+    @property
+    def counts_by(self):
+        """What the borrowed numbers are counted for, when each row is a client or a project."""
+        return next((number.borrowed.by for number in self.numbers if number.borrowed), None)
+
     def fact(self, key):
         return next((fact for fact in self.facts if fact.key == key), None)
 

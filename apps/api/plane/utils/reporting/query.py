@@ -82,6 +82,8 @@ from plane.utils.time_tracking import ProjectClients, is_workspace_admin, team_p
 # More lowest rows than this don't fit on a page
 MAX_ROWS = 50_000
 MAX_CHART_ROWS = 200
+# Every day of a year, and then some. More dates than this don't fit in a chart
+MAX_CHART_DATES = 400
 CHUNK = 2000
 
 IS_CLOSED = Q(state__group__in=["completed", "cancelled"])
@@ -728,12 +730,21 @@ class RecordRows:
 
     kind = ""
 
-    def __init__(self, reader, day, period, filters=()):
+    def __init__(self, reader, day, period, filters=(), page_filters=()):
         self.reader = reader
         self.day = day
         self.period = period
         self.source = SOURCES[self.kind]
+        # A dashboard's filters limit the numbers too, so all its charts count the same
+        self.page_filters = page_filters
         self.items = [item for item in self.load() if all(self.matches(item, row) for row in filters)]
+        if page_filters:
+            counted = self.counted_ids()
+            self.items = [
+                item
+                for item in self.items
+                if item["id"] in counted or all(self.matches(item, row) for row in page_filters)
+            ]
 
     def matches(self, item, row):
         op, value = row["op"], row["value"]
@@ -752,11 +763,24 @@ class RecordRows:
         """The rows of another source that count for these records."""
         source = SOURCES[borrowed.source]
         # Hours always have a date. Work about now has none
-        rows = DATABASE_ROWS[source.key](self.reader, borrowed.date or "", self.period if borrowed.date else None)
+        rows = DATABASE_ROWS[source.key](
+            self.reader, borrowed.date or "", self.period if borrowed.date else None, self.page_filters
+        )
         rows.rows = rows.grouped(rows.rows, borrowed.by, "lent_to").filter(
             lent_to__in=[item["id"] for item in self.items]
         )
         return rows
+
+    def counted_ids(self):
+        """The records with something to count, such as a client with work in a project that isn't theirs."""
+        places = {}
+        for number in self.source.numbers:
+            if number.borrowed:
+                places[(number.borrowed.source, number.borrowed.date)] = number.borrowed
+        ids = set()
+        for borrowed in places.values():
+            ids |= set(self.lender(borrowed).rows.order_by().values_list("lent_to", flat=True).distinct())
+        return ids
 
     def load_numbers(self, keys):
         """Asks each source once for all the numbers it lends."""
@@ -1007,11 +1031,19 @@ class ReportRun:
         self.period = period or (
             period_days(definition["period"], reader.today, reader.week_start) if definition["date"] else None
         )
-        self.rows = ROWS[self.source.key](reader, definition["date"], self.period, definition["filters"])
+        page_filters = definition.get("page_filters")
+        self.rows = ROWS[self.source.key](
+            reader,
+            definition["date"],
+            self.period,
+            definition["filters"],
+            **({"page_filters": page_filters} if page_filters else {}),
+        )
 
     def check_access(self):
         """A filter or group on something hidden would give it away, one question at a time."""
-        fields = [self.source.filter(row["field"]) for row in self.definition["filters"]]
+        filters = [*self.definition["filters"], *self.definition.get("page_filters", [])]
+        fields = [self.source.filter(row["field"]) for row in filters]
         fields += [self.source.fact(key) for key in self.groups]
         if not all(field and self.reader.sees(self.source, field) for field in fields):
             raise ReportError(NO_ACCESS, "filters", status=403)
@@ -1132,37 +1164,61 @@ class ReportRun:
 
     # Charts
 
-    def chart(self, tree):
+    def chart(self, tree, keys=None):
+        """What the chart draws. ``rest`` is what's left out, so everything still adds up to the total.
+
+        ``keys`` are the rows of the chart it's compared with.
+        """
         chart = self.definition["chart"]
         column = chart.get("column")
         if chart["kind"] == "table" or column not in self.visible:
             return None
-        rows = []
-        if self.groups:
-            shows_parts = chart["kind"] in ("line", "stacked") and len(self.groups) > 1
-            for row in tree:
-                if row["level"] == 1:
-                    rows.append(_bar(row, column))
-                elif row["level"] == 2 and shows_parts:
-                    rows[-1]["parts"].append({key: value for key, value in _bar(row, column).items() if key != "parts"})
-            if chart["kind"] == "line":
-                rows = self.without_holes(rows, column)
-        elif self.source.names_rows:
-            rows = [_bar(row, column) for row in tree]
-        return {"total": self.totals[column], "rows": rows[:MAX_CHART_ROWS]}
+        answer = {"total": self.totals[column], "rows": [], "rest": None, "is_too_long": False}
+        if chart["kind"] == "number":
+            return answer
+        rows = self.bars(tree, column)
+        if self.groups and self.source.fact(self.groups[0]).kind == "time":
+            dates = self.every_date(rows, column)
+            return {**answer, "is_too_long": True} if dates is None else {**answer, "rows": dates}
+        # The table can be sorted by a name. A chart starts with the highest, so what's left out is small
+        if chart["kind"] == "donut" or self.sort.get("column") != column:
+            rows = _sorted(rows, lambda row: row["value"], descending=True)
+        if keys is not None and len(rows) > MAX_CHART_ROWS:
+            return {**answer, "rows": [row for row in rows if row["key"] in keys]}
+        left = rows[MAX_CHART_ROWS:]
+        if left:
+            adds_up = self.source.number(column).share_of is None
+            answer["rest"] = {"count": len(left), "value": _add(row["value"] for row in left) if adds_up else None}
+        return {**answer, "rows": rows[:MAX_CHART_ROWS]}
 
-    def without_holes(self, rows, column):
-        """Every day, week or month of the period, so a line doesn't skip the ones where nothing happened."""
+    def bars(self, tree, column):
+        """The first level of a report, with what's in it when the chart shows that."""
+        if not self.groups:
+            return [_bar(row, column) for row in tree] if self.source.names_rows else []
+        rows = []
+        shows_parts = self.definition["chart"]["kind"] in ("line", "stacked") and len(self.groups) > 1
+        for row in tree:
+            if row["level"] == 1:
+                rows.append(_bar(row, column))
+            elif row["level"] == 2 and shows_parts:
+                rows[-1]["parts"].append({key: value for key, value in _bar(row, column).items() if key != "parts"})
+        return rows
+
+    def every_date(self, rows, column):
+        """Every day, week or month of the period from old to new, also the ones where nothing happened.
+
+        None when there are too many to draw.
+        """
         found = {row["key"]: row for row in rows}
         nothing = None if self.source.number(column).share_of else 0
         ahead = self.definition["date"] in ("start_date", "due_date")
         end = self.period.end if ahead else max(min(self.period.end, self.reader.today), self.period.start)
         filled = []
         for day in _buckets(self.groups[0], self.period.start, end, self.reader.week_start):
+            if len(filled) == MAX_CHART_DATES:
+                return None
             key = day.isoformat()
             filled.append(found.pop(key, {"key": key, "name": None, "value": nothing, "parts": []}))
-            if len(filled) > MAX_CHART_ROWS:
-                return sorted(rows, key=lambda row: row["key"])
         # What lies past today, such as hours someone logged from a timezone ahead
         return filled + sorted(found.values(), key=lambda row: row["key"])
 
@@ -1201,6 +1257,7 @@ def run_report(definition, reader, *, limit=50, offset=0, compare=""):
         named = run.source.names_rows
         tree = run.plain() if named else []
         rows = tree[offset : offset + limit] if named else run.plain(limit, offset)
+    chart = run.chart(tree)
     return {
         "period": _period_data(run.period),
         "groups": run.groups,
@@ -1213,8 +1270,8 @@ def run_report(definition, reader, *, limit=50, offset=0, compare=""):
         "totals": run.totals,
         "adds_up": run.adds_up,
         "scope": report_scope(run),
-        "chart": run.chart(tree),
-        "compare": _compared(run, compare) if compare and run.period else None,
+        "chart": chart,
+        "compare": _compared(run, compare, chart) if chart and compare and run.period else None,
         "ignored": [],
     }
 
@@ -1223,16 +1280,14 @@ def _period_data(period):
     return {"start": period.start.isoformat(), "end": period.end.isoformat()} if period else None
 
 
-def _compared(run, how):
-    """The chart of another period. None when there's no chart to put beside it."""
+def _compared(run, how, chart):
+    """The same chart about another period."""
     ahead = run.definition["date"] in ("start_date", "due_date")
     before = period_before(run.period, run.definition["period"]["key"], run.reader.today, how, whole=ahead)
     other = ReportRun(run.definition, run.reader, period=before)
-    needs_rows = other.definition["chart"]["kind"] != "number"
-    chart = other.chart((other.tree(MAX_ROWS) if other.groups else other.plain()) if _has_bars(other) else [])
-    if chart is None:
-        return None
-    return {**_period_data(before), "total": chart["total"], "rows": chart["rows"] if needs_rows else []}
+    tree = (other.tree(MAX_ROWS) if other.groups else other.plain()) if _has_bars(other) else []
+    found = other.chart(tree, keys={row["key"] for row in chart["rows"]})
+    return {**_period_data(before), "total": found["total"], "rows": found["rows"]}
 
 
 def _has_bars(run):

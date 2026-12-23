@@ -27,6 +27,7 @@ const CHARTS = { number: NumberChart, bars: BarsChart, donut: DonutChart, line: 
 const MAX_BARS = 12;
 // All the days of a month
 const MAX_TIME_BARS = 31;
+const NOTE = "text-body-xs-regular text-tertiary";
 
 type Props = {
   source: TReportSource;
@@ -46,13 +47,16 @@ export function ReportPicture(props: Props) {
   const getNumberText = useNumberText();
   const getShortNumberText = useShortNumberText();
   const getKeyText = useKeyText();
+  const getFieldLabel = useFieldLabel();
   // derived values
   const { groups, chart } = definition;
   const { chart: data } = result;
   if (!data || !chart.column || chart.kind === "table") return null;
+  if (data.is_too_long) return <p className={NOTE}>{t("dashboards.too_long")}</p>;
 
   const column = chart.column;
-  const kind = getColumn(source, column)?.kind ?? "count";
+  const { kind = "count", is_share: isShare } = getColumn(source, column) ?? {};
+  const isOverTime = isTimeGroup(groups[0]);
   // Without a split each bar is a record, which has its name along
   const [first, second] = groups.map((group) => getField(source, group));
   const getName = (field: typeof first | undefined, row: TReportBar, isShort = false) =>
@@ -66,6 +70,9 @@ export function ReportPicture(props: Props) {
       return (
         <Chart
           rows={data.rows}
+          rest={data.rest}
+          isOverTime={isOverTime}
+          isShare={isShare}
           formatValue={formatValue}
           getLabel={(row, isShort) => getName(first, row, isShort)}
           getPartLabel={(part) => getName(second, part)}
@@ -90,14 +97,17 @@ export function ReportPicture(props: Props) {
         getLabel={(row) => getName(first, row)}
         getShortLabel={(row) => getName(first, row, true)}
         getBefore={getBefore}
-        maxBars={isTimeGroup(first?.key) ? MAX_TIME_BARS : MAX_BARS}
+        maxBars={isOverTime ? MAX_TIME_BARS : MAX_BARS}
+        isOverTime={isOverTime}
+        isShare={isShare}
         onPick={onPick && ((row) => onPick([row.key], [getName(first, row)], column))}
+        total={onPick && { label: getFieldLabel(column), onPick: () => onPick([], [], column) }}
       />
     );
   };
 
   if (chart.kind !== "number" && data.rows.every(({ value }) => !value))
-    return <p className="text-body-xs-regular text-tertiary">{t("dashboards.nothing")}</p>;
+    return <p className={NOTE}>{t("dashboards.nothing")}</p>;
   return renderChart();
 }
 

@@ -215,7 +215,6 @@
       "stacked": "Skladané stĺpce",
       "donut": "Prstenec",
       "others": "{count, plural, one {# ďalší} few {# ďalšie} many {# ďalšieho} other {# ďalších}}",
-      "more_in_table": "{count, plural, one {Ďalší # je v tabuľke nižšie.} few {Ďalšie # sú v tabuľke nižšie.} many {Ďalších # je v tabuľke nižšie.} other {Ďalších # je v tabuľke nižšie.}}",
       "title": "{number} {split}",
       "by": {
         "client": "podľa klienta",
@@ -363,7 +362,7 @@
     "delete": {
       "action": "Zmazať",
       "title": "Odstrániť {name}?",
-      "description": "Zmizne všetkým, s ktorými je zdieľaný, a prestane sa posielať e-mailom.",
+      "description": "Zmizne všetkým, s ktorými je zdieľaný, a prestane sa posielať e-mailom. Nástenky, ktoré ho zobrazujú, o tento graf prídu.",
       "failed": "Report sa nepodarilo odstrániť",
       "done": "Odstránené: {name}"
     },
@@ -416,7 +415,11 @@
       "confirm": "Potvrdiť",
       "unsaved_changes": "Posledné zmeny nie sú uložené, takže v e-maile ešte nie sú.",
       "waits": "Tento report sa teraz mimo vášho tímu neposiela",
-      "check": "Skontrolovať a potvrdiť"
+      "check": "Skontrolovať a potvrdiť",
+      "admin_confirms": "Kým report znova odíde mimo váš tím, musí čísla skontrolovať a potvrdiť správca.",
+      "also_to": "Chodí aj na {emails}. Tieto adresy môžu meniť iba správcovia.",
+      "stop_title": "Ukončiť odosielanie tohto reportu?",
+      "stop_description": "Nastavenie, ako často sa posiela a komu, sa zmaže. Ak sa k nemu chcete neskôr vrátiť, odosielanie iba pozastavte."
     }
   }
 }
