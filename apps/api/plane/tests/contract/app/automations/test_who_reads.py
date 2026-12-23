@@ -97,6 +97,13 @@ class TestNewWork:
         # Its run says that something was made, and what it was only to who can open it
         assert "Fire Omar" in str(runs_of(tess, rule)) and "Fire Omar" not in str(runs_of(omar, rule))
 
+    def test_who_would_get_an_empty_message_is_left_out(self, ws, tess, omar, web, secret, fire, told):
+        rule = add_rule(tess, ws, actions=[make(secret), tell(omar, tess, text="{new_item}")], projects=[web])
+        fire(event("work_item", "created", add_item(web)))
+        assert told.names == ["Tess"]
+        (run,) = runs_of(tess, rule)
+        assert {"code": "nothing_to_say_to", "params": {"names": ["Omar Reed"]}} in run["steps"][1]["notes"]
+
     def test_everyone_on_the_project_reads_a_comment(self, ws, tess, omar, web, secret, fire):
         comment = {"do": "comment", "text": "See {new_item}. Soon", "for_client": False}
         add_rule(tess, ws, actions=[make(secret, "Fire Omar"), comment, make(web, "After {new_item}")], projects=[web])
