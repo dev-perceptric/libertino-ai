@@ -13,7 +13,7 @@ from django.utils import timezone
 from plane.db.models import RepeatedWorkItem, RepeatRule
 from plane.utils.activity import changes_between, record_activity
 from plane.utils.client_portal import person_name
-from plane.utils.repeating_work import date_after_last, dates_from, first_fit, project_today
+from plane.utils.repeating_work import date_after_last, dates_from, day_in, first_fit, project_today, running_rules
 
 FIELDS = (
     "unit",
@@ -112,8 +112,21 @@ def _go_on(rule):
 
 
 @transaction.atomic
-def change_rule(rule_id, data, *, actor):
-    rule = RepeatRule.objects.select_for_update(of=("self",)).select_related("project").get(pk=rule_id)
+def skip_archived_time(project, archived_at):
+    """What a project missed while it was archived doesn't pile up. Call this right after restoring it."""
+    today, since = project_today(project), day_in(project, archived_at)
+    rules = running_rules().filter(project=project, next_date__lt=today).select_related("project")
+    for rule in rules.select_for_update(of=("self",)):
+        # This one waited for the last one already, and makes a single copy once that's done
+        if rule.waits_for_last and rule.next_date < since:
+            continue
+        _go_on(rule)
+        # Without save(), because nobody changed the rule
+        RepeatRule.objects.filter(pk=rule.pk).update(next_date=rule.next_date)
+
+
+def _apply(rule, data):
+    """Put new answers into a rule. Without a new ``next_date`` it keeps its own, also one that passed."""
     before = _facts(rule)
     # A form can send everything back, so only what's different counts
     new = {field: data[field] for field in FIELDS if field in data and data[field] != before[field]}
@@ -130,6 +143,22 @@ def change_rule(rule_id, data, *, actor):
         if rule.next_date is None:
             _go_on(rule)
         _check_end(rule)
+
+
+def dates_after_change(rule, data, limit=3):
+    """The next dates a rule would have with these answers. It isn't saved."""
+    _apply(rule, data)
+    if rule.next_date is None:
+        return []
+    first = max(rule.next_date, project_today(rule.project))
+    return [day for day, _ in zip(dates_from(rule, first), range(limit))]
+
+
+@transaction.atomic
+def change_rule(rule_id, data, *, actor):
+    rule = RepeatRule.objects.select_for_update(of=("self",)).select_related("project").get(pk=rule_id)
+    before = _facts(rule)
+    _apply(rule, data)
     if data.get("paused") is True and not rule.paused_at:
         rule.paused_at = timezone.now()
     elif data.get("paused") is False and rule.paused_at:

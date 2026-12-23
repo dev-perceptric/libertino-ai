@@ -19,6 +19,7 @@ from plane.utils.repeating_rules import (
     RuleError,
     add_rule,
     change_rule,
+    dates_after_change,
     made_from,
     next_dates,
     remove_rule,
@@ -63,6 +64,12 @@ class RuleSerializer(RhythmSerializer):
 
     def validate_copies(self, value):
         return [key for key in COPIES if key in value]
+
+
+class DatesQuerySerializer(RhythmSerializer):
+    # A rule that's there already keeps its next date, unless someone picks another one
+    rule = serializers.UUIDField(required=False)
+    next_date = serializers.DateField(required=False)
 
 
 class NewRuleSerializer(RuleSerializer):
@@ -135,10 +142,15 @@ class RepeatRuleEndpoint(RepeatRulesBaseView):
 
 
 class RepeatDatesEndpoint(RepeatRulesBaseView):
-    """The next dates of a rule that isn't saved yet."""
+    """The next dates of a rule that isn't saved yet, or of one with changes that aren't."""
 
     @allow_permission(TEAM)
     def get(self, request, slug, project_id):
-        data = checked(RhythmSerializer(data=request.query_params))
+        data = checked(DatesQuerySerializer(data=request.query_params))
+        if rule_id := data.pop("rule", None):
+            rule = self.rules(slug, project_id).select_related("project").get(pk=rule_id)
+            return Response({"dates": dates_after_change(rule, data)})
+        if "next_date" not in data:
+            raise RuleError(PAST, "next_date")
         project = Project.objects.get(pk=project_id, workspace__slug=slug)
         return Response({"dates": next_dates(set_up_rule(RepeatRule(project=project), data))})

@@ -22,7 +22,8 @@ class ProjectTemplate(BaseModel):
     workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="project_templates")
     # Empty: a starter nobody renamed, which reads in each person's language
     name = models.CharField(max_length=255, blank=True)
-    description = models.TextField(blank=True)
+    # None: the starter's own words. Empty: someone emptied it
+    description = models.TextField(blank=True, null=True)
     kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.CLIENT)
     # What collect_content makes. Empty: a starter nobody replaced
     content = models.JSONField(default=dict)

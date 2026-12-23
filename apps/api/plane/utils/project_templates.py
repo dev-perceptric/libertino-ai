@@ -12,6 +12,9 @@ import re
 from collections import Counter, defaultdict
 from datetime import timedelta
 
+# Django imports
+from django.db.models import Min
+
 # Third party imports
 import pytz
 
@@ -28,6 +31,7 @@ from plane.db.models import (
     ModuleIssue,
     ModuleMember,
     Page,
+    RepeatedWorkItem,
     RepeatRule,
     State,
     WorkspaceMember,
@@ -53,7 +57,6 @@ NEEDS_WORK_ITEMS = {"sub_items", "relations", "repeating_work"}
 MAX_ITEMS = 1000
 SETTINGS = (
     "description",
-    "network",
     "logo_props",
     "module_view",
     "cycle_view",
@@ -63,6 +66,8 @@ SETTINGS = (
     "is_time_tracking_enabled",
     "archive_in",
     "close_in",
+    # Repeating work appears when the day starts there
+    "timezone",
 )
 # New work starts here, whatever became of the original
 FRESH_GROUPS = (StateGroup.BACKLOG.value, StateGroup.UNSTARTED.value)
@@ -221,7 +226,12 @@ class ProjectContent:
         return IssueView.objects.filter(project=self.project, access=1, archived_at__isnull=True).order_by("sort_order")
 
     def work_items(self):
-        return Issue.issue_objects.filter(project=self.project).order_by("sort_order", "created_at")
+        # Like issue_objects, except that an archived project can be reused too
+        return (
+            Issue.objects.filter(project=self.project, archived_at__isnull=True, is_draft=False)
+            .exclude(state__group=StateGroup.TRIAGE.value)
+            .order_by("sort_order", "created_at")
+        )
 
     def relations(self, item_ids):
         return IssueRelation.objects.filter(
@@ -234,12 +244,21 @@ class ProjectContent:
             "created_at"
         )
 
-    def item_tree(self, with_sub_items=True):
+    def copies(self, item_ids):
+        """What repeating work made so far. In a new project the rule makes it again, each on its day."""
+        rules = self.rules(item_ids)
+        made = RepeatedWorkItem.objects.filter(rule__in=rules, issue_id__in=item_ids)
+        # One that repeats by itself is an original too
+        return set(made.values_list("issue_id", flat=True)) - set(rules.values_list("issue_id", flat=True))
+
+    def item_tree(self, with_sub_items=True, with_copies=True):
         """{work item id: parent id}, parents first. A sub-item whose parent isn't there is a normal work item."""
         parents = dict(self.work_items().values_list("id", "parent_id"))
+        left_out = set() if with_copies else self.copies(parents)
         children = defaultdict(list)
         for item_id, parent_id in parents.items():
-            children[parent_id if parent_id in parents else None].append(item_id)
+            if item_id not in left_out:
+                children[parent_id if parent_id in parents else None].append(item_id)
         if not with_sub_items:
             return dict.fromkeys(children[None])
         tree, level = {}, [(item_id, None) for item_id in children[None]]
@@ -252,7 +271,7 @@ class ProjectContent:
 def describe_project(project):
     """What saving or copying this project can take along, for the person who has to choose."""
     content = ProjectContent(project)
-    tree = content.item_tree()
+    tree = content.item_tree(with_copies=False)
     top_level = sum(parent is None for parent in tree.values())
     modules = list(content.modules().values("id", "lead_id"))
     counts = {
@@ -274,7 +293,8 @@ def describe_project(project):
         "name": project.name,
         "start_date": start,
         "parts": [{"key": key, "count": count} for key, count in counts.items()],
-        "people": _people(project, tree, modules),
+        # With the copies, which come along if the repeating work doesn't
+        "people": _people(project, content.item_tree(), modules),
     }
 
 
@@ -315,7 +335,9 @@ def collect_content(project, *, parts, start, roles):
     if NEEDS_WORK_ITEMS & parts and "work_items" not in parts:
         raise TemplateError("Sub-items, relations and repeating work need the work items. Add those too.")
     content = ProjectContent(project)
-    tree = content.item_tree("sub_items" in parts) if "work_items" in parts else {}
+    tree = {}
+    if "work_items" in parts:
+        tree = content.item_tree("sub_items" in parts, with_copies="repeating_work" not in parts)
     if len(tree) > MAX_ITEMS:
         raise TemplateError(
             f"This project has more than {MAX_ITEMS} work items. Archive the finished ones or leave work items out."
@@ -354,6 +376,8 @@ def collect_content(project, *, parts, start, roles):
     return {
         "version": 1,
         "lead": lead,
+        # Not one of the settings: a private project never becomes a public one because someone left those out
+        "network": project.network,
         "settings": settings,
         "states": [
             {
@@ -423,13 +447,13 @@ def collect_content(project, *, parts, start, roles):
                 "every": row.every,
                 "weekdays": row.weekdays,
                 "month_day": row.month_day,
-                "first": distance(start, row.next_date),
+                "first": distance(start, _first_date(row)),
                 "lasts": distance(start, row.ends_on),
                 "waits_for_last": row.waits_for_last,
                 "copies": row.copies,
                 "due_after": row.due_after,
             }
-            for row in (content.rules(tree) if "repeating_work" in parts else [])
+            for row in (_with_first_copy(content.rules(tree)) if "repeating_work" in parts else [])
         ],
         "parts": {part.key: part.collect(project, start) for part in registered_parts() if part.key in parts},
         # Last, because the rows above are what give roles their ids
@@ -453,6 +477,15 @@ def _settings(project, start):
         if estimate and not estimate.deleted_at
         else None,
     }
+
+
+def _with_first_copy(rules):
+    return rules.annotate(first_copy=Min("copies_made__date"))
+
+
+def _first_date(rule):
+    """When a rule began. A new rhythm moves ``starts_on``, but not what it made before."""
+    return min(rule.starts_on, rule.first_copy or rule.starts_on)
 
 
 def _fresh_states(states):

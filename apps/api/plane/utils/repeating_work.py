@@ -225,8 +225,8 @@ class _Copy:
         items = self._originals()
         self.ids = {item.id: uuid4() for item in items}
         texts, files = self._texts(items)
-        hidden = ClientWorkItem.objects.filter(issue_id__in=self.ids, is_shared=False)
-        self.hidden = set(hidden.values_list("issue_id", flat=True))
+        shared = ClientWorkItem.objects.filter(issue_id__in=self.ids, is_shared=True)
+        self.shared_with = dict(shared.values_list("issue_id", "company_id"))
         copies = {item.id: self._save(item, texts[item.id]) for item in items}
         if "labels" in self.rule.copies:
             self._link(IssueLabel, "label_id", Q(label__deleted_at__isnull=True))
@@ -299,9 +299,9 @@ class _Copy:
         )
         # Gives it a number and a place, and shares it with the client like any new work
         copy.save()
-        # What the team hid stays hidden the next time. Sub-items follow their parent
-        if item.id in self.hidden:
-            ClientWorkItem.objects.filter(issue=copy).update(is_shared=False)
+        # But a client sees it only if they see the original. Work from before a client came has no record at all
+        seen_by = Q(company_id=self.shared_with.get(item.id))
+        ClientWorkItem.objects.filter(~seen_by, issue=copy).update(is_shared=False)
         return copy
 
     def _link(self, model, field, condition):

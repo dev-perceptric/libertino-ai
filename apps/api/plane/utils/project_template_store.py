@@ -47,12 +47,12 @@ def content_of(template, language):
 
 def texts_of(template, language):
     """Name and description. A starter shows its own words for what nobody changed."""
-    texts = {"name": template.name, "description": template.description}
-    if template.starter and not (template.name and template.summary):
+    name, description = template.name, template.description
+    if template.starter and (not name or description is None):
         own = starter_text(template.starter, language)
-        # An empty description with content of its own was emptied on purpose
-        texts = {"name": texts["name"] or own["name"], "description": texts["description"] or own["description"]}
-    return texts
+        name = name or own["name"]
+        description = own["description"] if description is None else description
+    return {"name": name, "description": description or ""}
 
 
 def template_data(template, *, language, user, is_admin):

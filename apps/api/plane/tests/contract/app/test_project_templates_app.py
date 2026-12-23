@@ -13,11 +13,14 @@ from unittest import mock
 
 import pytest
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 
 from plane.app.views.asset.v2 import can_modify_asset
 from plane.db.models import (
     FileAsset,
     Issue,
+    IssueAssignee,
+    IssueRelation,
     IssueView,
     ProjectTemplate,
     RepeatedWorkItem,
@@ -144,13 +147,15 @@ class TestCollecting:
         assert items["Homepage"]["estimate"] == content["settings"]["estimate"]["points"][0]["id"]
 
     def test_private_things_stay_behind(self, collect, riverside):
+        triage = State.all_state_objects.get(project=riverside.project, group="triage")
+        Issue.objects.create(project=riverside.project, name="Waits in Intake", state=triage)
         content = collect()
         assert set(_by_name(content["work_items"])) == {"Homepage", "Header", "Launch", "Orphan"}
         text = json.dumps(content)
         person = riverside.maya
         for secret in (
             "Internal comment", "Hour note", "Lumen", "private", str(person.id), person.email, "Maya",
-            "Archived item", "Request in triage", "brief.pdf", str(riverside.project.id), "guest_view",
+            "Archived item", "Request in triage", "Waits in Intake", "brief.pdf", str(riverside.project.id), "guest_view",
         ):  # fmt: skip
             assert secret not in text, secret
 
@@ -199,6 +204,76 @@ class TestCollecting:
             Issue.objects.create(project=riverside.project, name=f"Item {number}", parent=riverside.homepage)
         with django_assert_max_num_queries(20):
             collect()
+
+
+class TestRunningProjects:
+    """A project whose rule has made copies already."""
+
+    @pytest.fixture
+    def copied(self, riverside, make_person):
+        """Copies on 31 January and 28 February, each with a sub-item. The next one is due in March."""
+        rule, project, jo = riverside.rule, riverside.project, make_person("Jo Lind", riverside.project)
+        for day in (date(2027, 1, 31), date(2027, 2, 28)):
+            copy = Issue.objects.create(project=project, name="Homepage again", target_date=day)
+            Issue.objects.create(project=project, name="Header again", parent=copy)
+            IssueAssignee.objects.create(project=project, issue=copy, assignee=jo)
+            RepeatedWorkItem.objects.create(rule=rule, date=day, issue=copy)
+        IssueRelation.objects.create(
+            project=project, issue=riverside.launch, related_issue=copy, relation_type="blocked_by"
+        )
+        RepeatRule.objects.update(next_date=date(2027, 3, 31))
+        return rule
+
+    def collect(self, riverside, parts=PARTS):
+        return collect_content(riverside.project, parts=parts, start=START, roles=Roles({}))
+
+    def test_a_rule_starts_where_it_started(self, copied, riverside):
+        (row,) = self.collect(riverside)["repeating_work"]
+        assert row["first"] == 27
+
+    def test_a_new_rhythm_doesnt_move_the_start(self, copied, riverside):
+        # Changing the rhythm counts from the next date on, but the work began in January
+        RepeatRule.objects.update(starts_on=date(2027, 3, 31))
+        assert self.collect(riverside)["repeating_work"][0]["first"] == 27
+
+    def test_copies_come_back_by_themselves(self, copied, riverside):
+        content = self.collect(riverside)
+        assert set(_by_name(content["work_items"])) == {"Homepage", "Header", "Launch", "Orphan"}
+        assert len(content["relations"]) == 1
+
+    def test_without_the_rule_the_copies_are_work_like_any_other(self, copied, riverside):
+        items = self.collect(riverside, [part for part in PARTS if part != "repeating_work"])["work_items"]
+        assert [row["name"] for row in items].count("Homepage again") == 2
+        # A rule that's over doesn't come along, so its copies do
+        RepeatRule.objects.update(next_date=None)
+        assert "Header again" in _by_name(self.collect(riverside)["work_items"])
+
+    def test_a_copy_that_repeats_by_itself_stays(self, copied, riverside):
+        copy = Issue.objects.filter(name="Homepage again").first()
+        RepeatRule.objects.create(
+            project=riverside.project, issue=copy, unit="day", starts_on=START, next_date=date(2027, 3, 31)
+        )
+        content = self.collect(riverside)
+        assert [row["name"] for row in content["work_items"]].count("Homepage again") == 1
+        assert len(content["repeating_work"]) == 2
+
+    def test_the_counts_leave_the_copies_out(self, copied, riverside):
+        data = describe_project(riverside.project)
+        counts = {part["key"]: part["count"] for part in data["parts"]}
+        assert (counts["work_items"], counts["sub_items"], counts["relations"]) == (3, 1, 1)
+        # Someone who only has copies still gets a role, for when the rule stays behind
+        assert "Jo Lind" in {row["name"] for row in data["people"]}
+
+
+class TestArchivedProjects:
+    def test_an_archived_project_keeps_its_work(self, riverside):
+        before = describe_project(riverside.project)
+        riverside.project.archived_at = timezone.now()
+        riverside.project.save()
+        assert describe_project(riverside.project) == before
+        content = collect_content(riverside.project, parts=PARTS, start=START, roles=Roles({}))
+        assert set(_by_name(content["work_items"])) == {"Homepage", "Header", "Launch", "Orphan"}
+        assert content["repeating_work"] and content["relations"]
 
 
 class TestDescribing:

@@ -23,6 +23,7 @@ from plane.bgtasks.repeating_work_task import make_repeating_work
 from plane.db.models import (
     ClientCompany,
     ClientCompanyProject,
+    ClientContact,
     ClientWorkItem,
     FileAsset,
     Issue,
@@ -45,6 +46,7 @@ from plane.tests.contract.app.project_template_fixtures import (
     riverside,
     ws,
 )
+from plane.tests.factories import UserFactory
 from plane.utils import repeating_work
 from plane.utils.registry import CLOSE_CHECKS, load
 from plane.utils.repeating_work import make_copy, run_rule
@@ -310,22 +312,66 @@ class TestPeople:
 
 
 class TestSharing:
-    def test_a_client_who_sees_new_work_sees_the_copy(self, run, rule, riverside):
-        run(2027, 1, 4, 9)
-        item = copies(rule)[0]
-        shared = ClientWorkItem.objects.filter(issue__in=[item, *Issue.objects.filter(parent=item)], is_shared=True)
-        assert {row.company for row in shared} == {riverside.company} and shared.count() == 2
+    """A copy shows to a client only if they see the original."""
 
-    def test_a_hidden_one_stays_hidden(self, run, rule, riverside):
-        ClientWorkItem.objects.filter(issue=riverside.homepage).delete()
-        ClientWorkItem.objects.create(
-            issue=riverside.homepage, project=riverside.project, company=riverside.company, is_shared=False
-        )
-        run(2027, 1, 4, 9)
-        item = copies(rule)[0]
-        assert not ClientWorkItem.objects.filter(
-            issue__in=[item, *Issue.objects.filter(parent=item)], is_shared=True
-        ).exists()
+    @pytest.fixture
+    def share(self, riverside):
+        """Note what a client may see of the originals. Work that was there before the client has no note."""
+
+        def share(issue, company=None, is_shared=True):
+            ClientWorkItem.objects.update_or_create(
+                issue=issue,
+                defaults={
+                    "project": riverside.project, "company": company or riverside.company, "is_shared": is_shared,
+                },
+            )  # fmt: skip
+
+        return share
+
+    @pytest.fixture
+    def seen(self, run, rule, riverside):
+        """What the client sees in the portal after the rule ran."""
+
+        def seen(user=None):
+            assert run(2027, 1, 4, 9) == 1
+            rows = client_for(user or riverside.contact).get("/api/portal/northside/items/").data
+            rows = rows["results"] if isinstance(rows, dict) else rows
+            # Told apart from the originals by their number
+            first = copies(rule)[0].sequence_id
+            return sorted(
+                name
+                for name, number in Issue.objects.filter(
+                    client_items__in=[row["id"] for row in rows]
+                ).values_list("name", "sequence_id")
+                if number >= first
+            )
+
+        return seen
+
+    def test_a_client_who_sees_the_work_sees_the_copy(self, seen, share, riverside):
+        share(riverside.homepage), share(riverside.header)
+        assert seen() == ["Header", "Homepage"]
+
+    def test_a_hidden_one_stays_hidden(self, seen, share, riverside):
+        share(riverside.homepage, is_shared=False), share(riverside.header, is_shared=False)
+        assert seen() == []
+
+    def test_work_from_before_the_client_stays_hidden(self, seen, riverside):
+        assert not ClientWorkItem.objects.filter(issue=riverside.homepage).exists()
+        assert seen() == [] and not ClientWorkItem.objects.filter(is_shared=True).exists()
+
+    def test_a_sub_item_nobody_shared(self, seen, share, riverside):
+        share(riverside.homepage)
+        assert seen() == ["Homepage"]
+
+    def test_the_next_client_doesnt_see_the_last_ones_work(self, seen, share, riverside, ws):
+        share(riverside.homepage), share(riverside.header)
+        ClientCompanyProject.objects.filter(project=riverside.project).delete()
+        bakery = ClientCompany.objects.create(workspace=ws, name="Bakery", shares_new_work=True)
+        ClientCompanyProject.objects.create(company=bakery, project=riverside.project)
+        contact = UserFactory(first_name="Bo", last_name="Baker")
+        ClientContact.objects.create(company=bakery, email=contact.email, user=contact)
+        assert seen(contact) == [] and not ClientWorkItem.objects.filter(company=bakery, is_shared=True).exists()
 
     def test_with_two_clients_nobody_sees_it(self, run, rule, riverside, ws):
         second = ClientCompany.objects.create(workspace=ws, name="Bakery", shares_new_work=True)
@@ -386,6 +432,65 @@ class TestStopping:
         check.resolve(riverside.project, ws.owner)
         rule.refresh_from_db()
         assert rule.paused_at and check.count(riverside.project, ws.owner) == 0
+
+
+class TestRestoring:
+    """An archived project makes nothing, and what passed meanwhile is skipped."""
+
+    @pytest.fixture(params=["app", "public"])
+    def path(self, request, riverside):
+        base = {"app": "/api/workspaces", "public": "/api/v1/workspaces"}[request.param]
+        return f"{base}/northside/projects/{riverside.project.id}/archive/"
+
+    @pytest.fixture
+    def archived(self, path, riverside, ws):
+        """Archive the project on 6 January and restore it on 5 April."""
+
+        def archived():
+            client = client_for(ws.owner)
+            with at(2027, 1, 6, 12):
+                assert client.post(path).status_code in (200, 204)
+            with at(2027, 4, 5, 12):
+                assert client.delete(path).status_code == 204
+            rows = RepeatRule.objects.filter(project=riverside.project)
+            return {row.issue.name: row.next_date for row in rows}
+
+        return archived
+
+    def test_what_passed_is_skipped(self, archived, run, rule):
+        RepeatRule.objects.update(unit="day", weekdays=[])
+        assert run(2027, 1, 6, 9) == 3
+        assert archived() == {"Homepage": date(2027, 4, 5)}
+        assert run(2027, 4, 5, 13) == 1 and run(2027, 4, 5, 14) == 0
+
+    def test_the_rhythm_goes_on(self, archived, run, rule):
+        RepeatRule.objects.update(every=2)
+        assert run(2027, 1, 6, 9) == 1
+        # Every other Monday from 4 January
+        assert archived() == {"Homepage": date(2027, 4, 12)}
+        rule.refresh_from_db()
+        assert rule.starts_on == date(2027, 1, 4)
+
+    def test_a_paused_rule_stays_as_it_is(self, archived, rule):
+        RepeatRule.objects.update(paused_at=timezone.now())
+        assert archived() == {"Homepage": date(2027, 1, 4)}
+
+    def test_what_was_waiting_still_waits(self, archived, run, rule, riverside):
+        RepeatRule.objects.update(waits_for_last=True)
+        assert run(2027, 1, 6, 9) == 0
+        assert archived() == {"Homepage": date(2027, 1, 4)}
+        assert run(2027, 4, 5, 13) == 0
+        finish(riverside.homepage)
+        assert run(2027, 4, 5, 14) == 1 and dates(rule) == [date(2027, 4, 5)]
+
+    def test_a_rule_that_ended_meanwhile(self, archived, rule):
+        RepeatRule.objects.update(ends_on=date(2027, 2, 1))
+        assert archived() == {"Homepage": None}
+
+    def test_restoring_twice_skips_nothing(self, path, run, rule, ws):
+        with at(2027, 1, 12, 12):
+            assert client_for(ws.owner).delete(path).status_code == 204
+        assert run(2027, 1, 12, 13) == 2
 
 
 @pytest.mark.django_db(transaction=True)
@@ -670,6 +775,43 @@ class TestEndpoints:
         assert admin.get(f"{url}dates/", query).data == {"dates": [date(2027, 1, 7), date(2027, 1, 18)]}
         response = admin.get(f"{url}dates/", {"unit": "week", "next_date": "2027-01-15"})
         assert response.status_code == 400 and response.data["error"] == "Pick at least one day."
+
+    def test_the_next_dates_of_a_rule_that_is_late(self, admin, url, rule):
+        """The preview shows what saving would do, also for a date that passed long ago."""
+        RepeatRule.objects.update(waits_for_last=True, every=2)
+        query = {"rule": str(rule.id), "unit": "week", "every": 2, "weekdays": [0]}
+        with at(2027, 1, 20, 12):
+            # Nothing changed, so it's still every other Monday from the 4th
+            data = admin.get(f"{url}dates/", query).data
+            assert data == {"dates": [date(2027, 2, 1), date(2027, 2, 15), date(2027, 3, 1)]}
+            data = admin.get(f"{url}dates/", {**query, "ends_on": "2027-02-10"}).data
+            assert data == {"dates": [date(2027, 2, 1)]}
+            # A new rhythm counts from today
+            query = {**query, "every": 3}
+            data = admin.get(f"{url}dates/", query).data
+            assert data == {"dates": [date(2027, 1, 25), date(2027, 2, 15), date(2027, 3, 8)]}
+            assert admin.patch(f"{url}{rule.id}/", query, format="json").data["next_date"] == data["dates"][0]
+        rule.refresh_from_db()
+        assert rule.every == 3
+
+    def test_the_next_dates_change_nothing(self, admin, url, rule):
+        admin.get(f"{url}dates/", {"rule": str(rule.id), "unit": "day", "every": 5, "ends_on": "2028-01-01"})
+        rule.refresh_from_db()
+        assert (rule.unit, rule.every, rule.ends_on) == ("week", 1, None)
+
+    def test_the_next_dates_of_a_new_rule_need_a_day(self, admin, url):
+        response = admin.get(f"{url}dates/", {"unit": "day"})
+        assert response.status_code == 400 and response.data["field"] == "next_date"
+
+    def test_the_next_dates_of_someone_elses_rule(self, admin, url, rule, make_project, other_ws):
+        theirs = RepeatRule.objects.create(
+            project=other_ws.project, issue=other_ws.issue, unit="day", starts_on=date(2027, 1, 4),
+            next_date=date(2027, 1, 4),
+        )  # fmt: skip
+        query = {"unit": "day", "rule": str(theirs.id)}
+        assert admin.get(f"{url}dates/", query).status_code == 404
+        second = f"{BASE}/{make_project('Second', 'SEC').id}/repeat-rules/dates/"
+        assert admin.get(second, {**query, "rule": str(rule.id)}).status_code == 404
 
     def _answers(self, user, base, project_id, rule_id, issue_id):
         client, url = client_for(user), f"{base}/{project_id}/repeat-rules/"

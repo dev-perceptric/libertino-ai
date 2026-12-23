@@ -216,6 +216,14 @@ class TestChanging:
         assert [role["name"] for role in row["roles"]] == ["Projectleider", "Ontwerp", "Ontwikkelaar", "Copywriter"]
         assert _starter().content["work_items"][0]["name"] == "Startgesprek"
 
+    def test_emptying_a_starters_description(self, admin, ws):
+        admin.get(BASE)
+        row = admin.patch(_url(_starter()), {"description": ""}, format="json").data
+        assert (row["name"], row["description"]) == ("Website", "") and _starter().content == {}
+        # Also after it got content of its own
+        row = admin.patch(_url(_starter()), {"roles": [{"id": "r2", "name": "Art"}]}, format="json").data
+        assert (row["name"], row["description"]) == ("Website", "")
+
     def test_deleting(self, admin, template):
         image = FileAsset.objects.create(
             workspace=template.workspace, asset="x", size=1, entity_type="PRIVATE_PROJECT_TEMPLATE",
@@ -504,6 +512,43 @@ class TestCopying:
     def test_errors(self, copy, body, error):
         response = copy(**body)
         assert response.status_code == 400 and response.data["error"] == error
+
+
+class TestVisibility:
+    """Who gets into a private project never depends on what else comes along."""
+
+    @pytest.fixture(params=["copy", "template"])
+    def make(self, request, riverside, admin, save, finish):
+        def make(**body):
+            start = {"name": "Second", "start_date": "2035-01-01"}
+            if request.param == "copy":
+                url = f"{WS}/projects/{riverside.project.id}/copy/"
+                return finish(admin.post(url, {**start, **body}, format="json"))
+            template = ProjectTemplate.objects.get(pk=save(**body).data["id"])
+            return finish(admin.post(_url(template, "use/"), start, format="json"))
+
+        return make
+
+    @pytest.mark.parametrize("network", [0, 2])
+    @pytest.mark.parametrize("body", [{}, {"parts": ["work_items", "pages"]}])
+    def test_it_stays_as_private_as_the_original(self, make, riverside, make_person, body, network):
+        Project.objects.filter(pk=riverside.project.pk).update(network=network)
+        project = make(**body)
+        assert project.network == network
+        response = client_for(make_person()).post(
+            "/api/users/me/workspaces/northside/projects/invitations/",
+            {"project_ids": [str(project.id)]},
+            format="json",
+        )
+        assert response.status_code == (201 if network else 403)
+
+    def test_the_timezone_is_one_of_the_settings(self, make, riverside):
+        Project.objects.filter(pk=riverside.project.pk).update(timezone="Pacific/Auckland")
+        assert make().timezone == "Pacific/Auckland"
+
+    def test_without_the_settings_it_has_the_workspaces_timezone(self, make, riverside):
+        Project.objects.filter(pk=riverside.project.pk).update(timezone="Pacific/Auckland")
+        assert make(parts=["work_items"]).timezone == "UTC"
 
 
 class TestAccess:
