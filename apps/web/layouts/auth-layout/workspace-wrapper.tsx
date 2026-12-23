@@ -135,8 +135,9 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
     );
   };
 
-  // if list of workspaces are not there then we have to render the spinner
-  if (isParentLoading || allWorkspaces === undefined || loader) {
+  // if list of workspaces are not there then we have to render the spinner. Loading it again, such as when the
+  // connection comes back, keeps the page with everything typed on it
+  if (isParentLoading || allWorkspaces === undefined || (loader && currentWorkspaceInfo === undefined)) {
     return (
       <div className="grid h-full place-items-center rounded-lg border border-subtle p-4">
         <div className="flex flex-col items-center gap-3 text-center">

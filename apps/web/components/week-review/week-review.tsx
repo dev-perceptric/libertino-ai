@@ -4,7 +4,8 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { ReactNode, Ref } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 // plane imports
@@ -42,6 +43,7 @@ import { getTimeError, isChanged, showTimeError, useDuration } from "@/component
 import { useUser } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useReloadApprovals } from "@/hooks/use-approvals";
+import useReloadConfirmations from "@/hooks/use-reload-confirmation";
 import { useTimer } from "@/hooks/use-time-tracking";
 import { useWeekReview } from "@/hooks/use-time-weeks";
 // services
@@ -72,10 +74,13 @@ type TReviewProps = {
   workspaceSlug: string;
   week: TWeekReview;
   onReload: () => Promise<TWeekReview | undefined>;
+  /** It opened by itself after the one before was decided, so the focus starts here. */
+  takesFocus: boolean;
+  onOpenNext: () => void;
 };
 
 const Review = observer(function Review(props: TReviewProps) {
-  const { workspaceSlug, week, onReload } = props;
+  const { workspaceSlug, week, onReload, takesFocus, onOpenNext } = props;
   // router
   const router = useAppRouter();
   // states
@@ -85,12 +90,16 @@ const Review = observer(function Review(props: TReviewProps) {
   const [isReopening, setIsReopening] = useState(false);
   const [notice, setNotice] = useState<"changed" | "last" | undefined>();
   const [seen, setSeen] = useState<TSeen | undefined>();
+  // refs
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const noticeRef = useRef<HTMLDivElement>(null);
   // store hooks
   const { data: currentUser } = useUser();
   // hooks
   const { timer } = useTimer(workspaceSlug);
   const reloadApprovals = useReloadApprovals();
   const { t } = useTranslation();
+  const { setShowAlert } = useReloadConfirmations(true, t("time_weeks.review.leave"));
   const { formatRange, formatLong } = useWeekDates();
   const formatDuration = useDuration();
   // derived values
@@ -100,8 +109,20 @@ const Review = observer(function Review(props: TReviewProps) {
   // A note for an entry that's gone or decided isn't sent
   const sentBack = waiting.filter(({ id }) => notes[id] !== undefined);
   const missing = sentBack.filter(({ id }) => !notes[id]?.trim());
+  const hasUnsaved = sentBack.some(({ id }) => notes[id]?.trim());
   const daysWithTime = week.days.filter(({ entries }) => entries.length);
   const difference = room_minutes ? week.total_minutes - room_minutes : 0;
+
+  useEffect(() => setShowAlert(hasUnsaved), [hasUnsaved, setShowAlert]);
+
+  useEffect(() => {
+    if (takesFocus) headingRef.current?.focus();
+  }, [takesFocus]);
+
+  // The buttons to decide are gone by then
+  useEffect(() => {
+    if (notice === "last") noticeRef.current?.focus();
+  }, [notice]);
 
   const facts = [
     formatDuration(week.total_minutes),
@@ -126,8 +147,10 @@ const Review = observer(function Review(props: TReviewProps) {
   const openNext = async () => {
     const { results } = await approvalsService.list(workspaceSlug, "mine", PAGE, 0);
     const next = results.find(({ kind, record_id }) => kind === "time" && record_id !== week.id);
-    if (next) router.push(next.card.url);
-    else setNotice("last");
+    if (next) {
+      onOpenNext();
+      router.push(next.card.url);
+    } else setNotice("last");
   };
 
   const decide = async () => {
@@ -184,7 +207,13 @@ const Review = observer(function Review(props: TReviewProps) {
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
           <PersonLabel name={person.name} avatarUrl={person.avatar_url} />
-          <h1 className="text-h4-semibold break-words text-primary">{formatRange(week.first_day, week.last_day)}</h1>
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="rounded-sm text-h4-semibold break-words text-primary outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+          >
+            {formatRange(week.first_day, week.last_day)}
+          </h1>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body-sm-regular text-secondary tabular-nums">
             {week.total_minutes > 0 && facts.join(" · ")}
             {!week.can_decide && <ApprovalBadge approval={week.state === "sent" ? "waiting" : week.state} />}
@@ -244,6 +273,7 @@ const Review = observer(function Review(props: TReviewProps) {
       )}
       {notice === "last" && (
         <Notice
+          ref={noticeRef}
           text={t("time_weeks.review.last")}
           action={
             <AnchorButton
@@ -334,13 +364,15 @@ const Review = observer(function Review(props: TReviewProps) {
   );
 });
 
-function Notice(props: { text: string; action: React.ReactNode }) {
-  const { text, action } = props;
+function Notice(props: { ref?: Ref<HTMLDivElement>; text: string; action: ReactNode }) {
+  const { ref, text, action } = props;
 
   return (
     <div
+      ref={ref}
       role="status"
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-subtle bg-layer-1 px-4 py-3"
+      tabIndex={-1}
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-subtle bg-layer-1 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
     >
       <p className="min-w-0 flex-1 text-body-sm-regular break-words text-primary">{text}</p>
       {action}
@@ -351,6 +383,9 @@ function Notice(props: { text: string; action: React.ReactNode }) {
 /** One week of someone else, for whoever says yes to it. */
 export const WeekReviewPage = observer(function WeekReviewPage(props: { workspaceSlug: string; weekId: string }) {
   const { workspaceSlug, weekId } = props;
+  // states
+  // The week that was decided before this one opened
+  const [cameFrom, setCameFrom] = useState<string | undefined>();
   // hooks
   const { data: week, error, mutate } = useWeekReview(workspaceSlug, weekId);
   const { t } = useTranslation();
@@ -395,7 +430,17 @@ export const WeekReviewPage = observer(function WeekReviewPage(props: { workspac
         <div className="h-full w-full overflow-y-auto px-4 py-6 md:px-8">
           {!week && error && <PortalLoadError onRetry={() => void mutate()} />}
           {!week && !error && <PortalListLoader />}
-          {week && <Review workspaceSlug={workspaceSlug} week={week} onReload={() => mutate()} />}
+          {week && (
+            <Review
+              // Another week starts with no notes and nothing marked
+              key={week.id}
+              workspaceSlug={workspaceSlug}
+              week={week}
+              onReload={() => mutate()}
+              takesFocus={cameFrom !== undefined && cameFrom !== week.id}
+              onOpenNext={() => setCameFrom(week.id)}
+            />
+          )}
         </div>
       </ContentWrapper>
     </>

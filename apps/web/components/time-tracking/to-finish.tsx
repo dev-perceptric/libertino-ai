@@ -100,18 +100,18 @@ function UnfinishedRow(props: { workspaceSlug: string; row: TUnfinishedTime }) {
           work.projectId ? { workspaceSlug, projectId: work.projectId, issueId: work.item?.id ?? null } : undefined
         }
         onClose={close}
+        onCheck={() => {
+          if (!work.projectId) setError(t("time_weeks.work.project_required"));
+          return Boolean(work.projectId);
+        }}
         onSave={async (data) => {
-          if (!work.projectId) {
-            setError(t("time_weeks.work.project_required"));
-            return false;
-          }
+          if (!work.projectId) return;
           await timeWeeksService.finish(workspaceSlug, row.id, {
             ...data,
             project_id: work.projectId,
             issue_id: work.item?.id ?? null,
           });
           void reloadTime();
-          return true;
         }}
       >
         <ProjectAndItem

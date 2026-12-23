@@ -11,7 +11,7 @@ import { v4 as uuidv4 } from "uuid";
 import { useTranslation } from "@plane/i18n";
 import type { TTimeWeek } from "@plane/types";
 // components
-import { getTimeError, isUsedUp, showTimeError } from "@/components/time-tracking/helper";
+import { getTimeError, isUsedUp, showTimeError, toHoursText } from "@/components/time-tracking/helper";
 import { saveNewEntry } from "@/components/time-tracking/save-new-entry";
 import { useReadHours } from "@/components/time-tracking/use-read-hours";
 // services
@@ -39,7 +39,14 @@ export type TCellDraft = {
 type TDrafts = Readonly<Record<string, TCellDraft>>;
 
 /** The entry behind a cell. Its id is made here, so trying again never saves the hours twice. */
-type TKnownEntry = { id: string; isSaved: boolean };
+type TKnownEntry = {
+  id: string;
+  isSaved: boolean;
+  /** What the server has, while the week that's shown doesn't have it yet. */
+  ahead?: number;
+  /** Saving failed, and nobody knows whether it arrived. */
+  isUnsure?: boolean;
+};
 
 type TParams = {
   workspaceSlug: string;
@@ -80,15 +87,19 @@ export const useCellSaver = (params: TParams) => {
     [workspaceSlug, week.first_day, userId]
   );
 
-  /** Shows the week as it is now. What was saved before that counts from here on. */
+  /** Shows the week as it is now. What was saved before that counts from here on, so the week says what's there. */
   const reload = useCallback(async (): Promise<void> => {
     reloads.current += 1;
     const turn = reloads.current;
+    const asked = new Map(known.current);
     try {
       const data = await readWeek();
       // A later one has more in it
       if (turn !== reloads.current) return;
       await showWeek(data);
+      // Only for cells where nothing happened since
+      for (const [key, entry] of asked)
+        if (!queues.current.has(key) && known.current.get(key) === entry) known.current.delete(key);
       setDrafts((current) => omitBy(current, ({ status }) => status === "saved"));
     } catch (error) {
       // The cells keep what was saved. The next reload takes over
@@ -97,14 +108,20 @@ export const useCellSaver = (params: TParams) => {
   }, [readWeek, showWeek]);
 
   const setDraft = (key: string, draft: TCellDraft) => setDrafts((current) => ({ ...current, [key]: draft }));
-  const dropDraft = (key: string) => setDrafts((current) => omit(current, key));
+  /** The cell shows what the server has, also when the week that's shown is older. */
+  const showSaved = (place: TCellPlace) => {
+    const key = getCellKey(place);
+    const minutes = known.current.get(key)?.ahead;
+    if (minutes === undefined) setDrafts((current) => omit(current, key));
+    else setDraft(key, { place, text: toHoursText(minutes), minutes, status: "saved" });
+  };
 
   const write = async (place: TCellPlace, minutes: number, isConfirmed: boolean) => {
     const key = getCellKey(place);
     const entry = known.current.get(key) ?? { id: uuidv4(), isSaved: false };
     if (!minutes) {
       if (entry.isSaved) await timeTrackingService.deleteEntry(workspaceSlug, entry.id);
-      known.current.set(key, { id: uuidv4(), isSaved: false });
+      known.current.set(key, { id: uuidv4(), isSaved: false, ahead: 0 });
       return;
     }
     known.current.set(key, entry);
@@ -123,21 +140,16 @@ export const useCellSaver = (params: TParams) => {
         ...(userId && { user_id: userId }),
         ...confirmed,
       });
-    known.current.set(key, { id: entry.id, isSaved: true });
+    known.current.set(key, { id: entry.id, isSaved: true, ahead: minutes });
   };
 
-  const save = (
-    place: TCellPlace,
-    text: string,
-    minutes: number,
-    options: { isRetry?: boolean; isConfirmed?: boolean }
-  ) => {
+  const save = (place: TCellPlace, text: string, minutes: number, options: { isConfirmed?: boolean } = {}) => {
     const key = getCellKey(place);
     const before = queues.current.get(key);
     const turn = (before?.turn ?? 0) + 1;
     const draft = { place, text, minutes };
-    // Nothing is on its way, so the week says what's there
-    if (!before && !options.isRetry) {
+    // Nothing is on its way and the week has all of it, so the week says what's there
+    if (!known.current.has(key)) {
       const [entry] = getCell(place)?.entries ?? [];
       known.current.set(key, entry ? { id: entry.id, isSaved: true } : { id: uuidv4(), isSaved: false });
     }
@@ -146,14 +158,13 @@ export const useCellSaver = (params: TParams) => {
       await before?.done;
       const isLast = () => queues.current.get(key)?.turn === turn;
       try {
-        if (options.isRetry) {
-          // Nobody knows whether the last try arrived, so look first
-          const entry = known.current.get(key);
-          const rows = (await readWeek()).rows;
-          const ids = rows
+        const entry = known.current.get(key);
+        if (entry?.isUnsure) {
+          // Look first
+          const arrived = (await readWeek()).rows
             .flatMap(({ cells }) => Object.values(cells).flatMap((cell) => cell.entries))
-            .map(({ id }) => id);
-          if (entry) known.current.set(key, { id: entry.id, isSaved: ids.includes(entry.id) });
+            .find(({ id }) => id === entry.id);
+          known.current.set(key, { id: entry.id, isSaved: Boolean(arrived), ahead: arrived?.minutes ?? 0 });
         }
         await write(place, minutes, Boolean(options.isConfirmed));
         if (!isLast()) return;
@@ -161,6 +172,8 @@ export const useCellSaver = (params: TParams) => {
         setDraft(key, { ...draft, status: "saved" });
         void reload();
       } catch (error) {
+        const entry = known.current.get(key);
+        if (entry) known.current.set(key, { ...entry, isUnsure: true });
         if (!isLast()) return;
         queues.current.delete(key);
         const message = getTimeError(error) ?? t("time_weeks.week.no_connection");
@@ -179,9 +192,9 @@ export const useCellSaver = (params: TParams) => {
     const draft = drafts[key];
     const read = readHours(text);
     const [entry] = getCell(place)?.entries ?? [];
-    const isRetry = draft?.status === "failed";
-    const isOnItsWay = draft?.status === "saving" || draft?.status === "saved";
-    const current = isOnItsWay ? draft.minutes : (entry?.minutes ?? 0);
+    const isSaving = draft?.status === "saving";
+    const saved = known.current.get(key)?.ahead ?? entry?.minutes ?? 0;
+    const current = isSaving ? draft.minutes : saved;
     setIsTyping(false);
 
     if (read.kind === "bad") {
@@ -194,20 +207,19 @@ export const useCellSaver = (params: TParams) => {
       return;
     }
     const minutes = read.kind === "minutes" ? read.minutes : 0;
-    if (minutes === current && !isRetry) {
-      if (!isOnItsWay) dropDraft(key);
+    if (minutes === current && draft?.status !== "failed") {
+      if (!isSaving) showSaved(place);
       return;
     }
     if (!minutes && entry?.note) {
       setToDelete(place);
       return;
     }
-    save(place, text, minutes, { isRetry });
+    save(place, text, minutes);
   };
 
   /** Try a cell again, take the number as minutes, or put it on a line that's used up. */
-  const goOn = ({ place, text, minutes, canGoOn, status }: TCellDraft) =>
-    save(place, text, minutes, { isRetry: status === "failed", isConfirmed: canGoOn });
+  const goOn = ({ place, text, minutes, canGoOn }: TCellDraft) => save(place, text, minutes, { isConfirmed: canGoOn });
 
   const statuses = Object.values(drafts).map(({ status }) => status);
 
@@ -219,13 +231,16 @@ export const useCellSaver = (params: TParams) => {
     /** Escape: the cell shows what the server has again. */
     dropDraft: (place: TCellPlace) => {
       setIsTyping(false);
-      if (drafts[getCellKey(place)]?.status !== "saving") dropDraft(getCellKey(place));
+      const key = getCellKey(place);
+      if (drafts[key]?.status === "saving") return;
+      showSaved(place);
+      if (known.current.get(key)?.isUnsure) void reload();
     },
     setIsTyping,
     /** A cell with a note asks before its hours are gone. */
     toDelete,
     answerDelete: (isSure: boolean) => {
-      if (isSure && toDelete) save(toDelete, "", 0, {});
+      if (isSure && toDelete) save(toDelete, "", 0);
       setToDelete(undefined);
     },
     hasUnsaved: isTyping || statuses.some((status) => status !== "saved"),

@@ -4,12 +4,11 @@
  * See the LICENSE file for details.
  */
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 // plane imports
 import { AnchorButton } from "@makeplane/propel/components/anchor-button";
-import { InputField } from "@makeplane/propel/components/input-field";
 import { SelectField } from "@makeplane/propel/components/select-field";
 import { Switch } from "@makeplane/propel/components/switch";
 import { useTranslation } from "@plane/i18n";
@@ -29,6 +28,15 @@ const timeWeeksService = new TimeWeeksService();
 const DAYS_IN_WEEK = 7;
 /** In the first four days of a week, a reminder is about the week before. The server counts the same. */
 const DAYS_ABOUT_LAST_WEEK = 4;
+/** The server looks every fifteen minutes whether a reminder is due. */
+const MINUTES_BETWEEN_TIMES = 15;
+const TIMES = Array.from(
+  { length: (24 * 60) / MINUTES_BETWEEN_TIMES },
+  (_, index): readonly [hour: number, minute: number] => {
+    const minutes = index * MINUTES_BETWEEN_TIMES;
+    return [Math.floor(minutes / 60), minutes % 60];
+  }
+);
 /** Any Sunday, to name the days after it. */
 const SUNDAY = new Date(2023, 0, 1);
 
@@ -52,13 +60,17 @@ type TFormProps = {
 function SettingsForm(props: TFormProps) {
   const { workspaceSlug, settings, onSave } = props;
   const { week_starts_on, reminder_weekday, reminder_time, hours_are_set, approval_is_on } = settings;
-  // states
-  const [time, setTime] = useState(reminder_time);
   // hooks
   const { t, currentLocale } = useTranslation();
   const names = useDayNames();
   // derived values
   const options = names.map((label, day) => ({ value: String(day), label }));
+  const clock = new Intl.DateTimeFormat(getIntlLocale(currentLocale), { timeStyle: "short" });
+  const formatTime = (hour: number, minute: number) => clock.format(new Date(2023, 0, 1, hour, minute));
+  const times = TIMES.map(([hour, minute]) => ({
+    value: `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`,
+    label: formatTime(hour, minute),
+  }));
   const isReminding = hours_are_set && reminder_weekday !== null;
 
   const getReminderText = () => {
@@ -68,9 +80,7 @@ function SettingsForm(props: TFormProps) {
     const [hour = 0, minute = 0] = reminder_time.split(":").map(Number);
     const when = {
       day: names[reminder_weekday],
-      time: new Intl.DateTimeFormat(getIntlLocale(currentLocale), { timeStyle: "short" }).format(
-        new Date(2023, 0, 1, hour, minute)
-      ),
+      time: formatTime(hour, minute),
     };
     return `${t(
       daysIn < DAYS_ABOUT_LAST_WEEK ? "time_weeks.settings.last_week" : "time_weeks.settings.this_week",
@@ -132,18 +142,13 @@ function SettingsForm(props: TFormProps) {
               value={String(reminder_weekday)}
               onValueChange={(day) => day !== null && void onSave({ reminder_weekday: Number(day) })}
             />
-            <InputField
+            <SelectField
               size="md"
-              orientation="vertical"
-              type="time"
-              name="reminder_time"
+              width="fit"
               label={t("time_weeks.settings.time")}
-              value={time}
-              onChange={(event) => setTime(event.target.value)}
-              onBlur={() => {
-                if (!time) setTime(reminder_time);
-                else if (time !== reminder_time) void onSave({ reminder_time: time });
-              }}
+              options={times}
+              value={reminder_time}
+              onValueChange={(time) => time !== null && void onSave({ reminder_time: time })}
             />
             <p className="pb-1.5 text-body-xs-regular text-tertiary">
               {t("time_weeks.settings.timezone", { timezone: settings.timezone.replaceAll("_", " ") })}

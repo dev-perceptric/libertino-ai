@@ -28,8 +28,10 @@ export function StopTimerDialog(props: {
   timer: TRunningTimer | null;
   isOpen: boolean;
   onClose: () => void;
+  /** See `TimeFormDialog`. */
+  onClosed?: () => void;
 }) {
-  const { workspaceSlug, timer: currentTimer, isOpen, onClose } = props;
+  const { workspaceSlug, timer: currentTimer, isOpen, onClose, onClosed } = props;
   // states
   const [picked, setPicked] = useState<TTimeWork | undefined>();
   const [error, setError] = useState<string | undefined>();
@@ -59,6 +61,7 @@ export function StopTimerDialog(props: {
   return (
     <TimeFormDialog
       isOpen={isOpen && Boolean(currentTimer)}
+      onClosed={onClosed}
       title={t("time.timer.save_question")}
       workItem={timer.issue_id ? getTimerName(timer) : undefined}
       clientName={timer.issue_id ? timer.client_name : undefined}
@@ -82,18 +85,18 @@ export function StopTimerDialog(props: {
               void reloadTime();
             }
       }
+      onCheck={() => {
+        if (!projectId) setError(t("time_weeks.work.project_required"));
+        return Boolean(projectId);
+      }}
       onSave={async (data) => {
-        if (!projectId) {
-          setError(t("time_weeks.work.project_required"));
-          return false;
-        }
+        if (!projectId) return;
         await timeTrackingService.saveTimer(workspaceSlug, {
           ...data,
           ...(!timer.issue_id && { project_id: projectId, issue_id: issueId }),
         });
         await setTimer(null);
         void reloadTime();
-        return true;
       }}
     >
       {!timer.issue_id && (

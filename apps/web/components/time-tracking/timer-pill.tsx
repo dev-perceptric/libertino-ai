@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -44,6 +44,8 @@ export const TimerPill = observer(function TimerPill(props: { workspaceSlug: str
   // states
   const [open, setOpen] = useState<"stop" | "work" | undefined>();
   const [isSaving, setIsSaving] = useState(false);
+  // refs
+  const startRef = useRef<HTMLButtonElement>(null);
   // router
   const router = useAppRouter();
   const pathname = usePathname();
@@ -88,6 +90,7 @@ export const TimerPill = observer(function TimerPill(props: { workspaceSlug: str
       {canTrack && isLoaded && !timer && (
         <Tooltip label={t("time.timer.start")} side="bottom">
           <IconButton
+            ref={startRef}
             variant="ghost"
             size="md"
             aria-label={t("time.timer.start")}
@@ -148,6 +151,8 @@ export const TimerPill = observer(function TimerPill(props: { workspaceSlug: str
         workspaceSlug={workspaceSlug}
         timer={timer}
         isOpen={open === "stop" || (open === undefined && isAskedToStop)}
+        // The button that opened it goes away with the timer
+        onClosed={() => startRef.current?.focus()}
         onClose={close}
       />
       <TimerWorkDialog workspaceSlug={workspaceSlug} timer={timer} isOpen={open === "work"} onClose={close} />
