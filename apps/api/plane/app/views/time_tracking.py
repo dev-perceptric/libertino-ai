@@ -22,6 +22,7 @@ from rest_framework.response import Response
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.db.models import Billing, BudgetState, Issue, Project, TimeEntry, Timer, User, WorkItemService
+from plane.utils.automations.parts.time import time_logged
 from plane.utils.budget import budget_sums, entry_worths
 from plane.utils.budget_lines import LinePicker, covers
 from plane.utils.client_portal import person_name
@@ -148,6 +149,8 @@ class EntrySaver:
         if not is_new and self.what_counts(entry) != before:
             check_not_finished(line)
         entry.save()
+        if is_new:
+            time_logged(entry, self.money.user)
 
     @staticmethod
     def what_counts(entry):

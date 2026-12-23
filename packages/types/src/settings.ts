@@ -24,7 +24,8 @@ export type TWorkspaceSettingsTabs =
   | "holidays"
   | "approvals"
   | "documents"
-  | "project-templates";
+  | "project-templates"
+  | "automations";
 export type TWorkspaceSettingsItem = {
   key: TWorkspaceSettingsTabs;
   i18n_label: string;
@@ -46,11 +47,14 @@ export type TProjectSettingsTabs =
   | "states"
   | "labels"
   | "estimates"
-  | "automations";
+  | "automations"
+  | "automation-rules";
 export type TProjectSettingsItem = {
   key: TProjectSettingsTabs;
   i18n_label: string;
   href: string;
   access: EUserProjectRoles[];
+  /** Left out of the menu while this module is off. */
+  module?: TModuleKey;
   highlight: (pathname: string, baseUrl: string) => boolean;
 };

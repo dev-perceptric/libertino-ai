@@ -11,7 +11,7 @@ from uuid import uuid4
 import pytest
 from django.utils import timezone
 
-from plane.db.models import Dashboard, Report, ReportSchedule
+from plane.db.models import Dashboard, Report, ReportSchedule, TimeEntry
 from plane.tests.contract.app.report_fixtures import *  # noqa: F403
 from plane.tests.contract.app.report_fixtures import (
     REPORTS,
@@ -324,6 +324,8 @@ def test_a_report_goes_with_its_project(admin, eager, tess, web, shop, django_ca
     placed, own = _save(admin, project_id=str(web.id), sharing="team"), _save(admin, name="Everything")
     schedule = {"every": "day", "time": "09:00", "format": "csv", "people": [str(tess.id)]}
     assert admin.put(f"{REPORTS}{placed['id']}/schedule/", schedule, format="json").status_code == 200
+    # A project with hours stays
+    TimeEntry.objects.filter(project=web).delete()
     with django_capture_on_commit_callbacks(execute=True):
         assert admin.delete(f"/api/workspaces/northside/projects/{web.id}/").status_code == 204
     assert _names(admin) == ["Everything"]

@@ -52,6 +52,7 @@ from plane.app.views.base import BaseAPIView
 from plane.utils.timezone_converter import user_timezone_converter
 from plane.utils.global_paginator import paginate
 from plane.utils.host import base_host
+from plane.utils.request_history import request_answer
 from plane.utils.serializers import writable_data
 from plane.db.models.intake import SourceType
 
@@ -467,7 +468,8 @@ class IntakeIssueViewSet(BaseViewSet):
                     )
 
         if intake_serializer:
-            intake_serializer.save()
+            with request_answer(intake_issue, request.user):
+                intake_serializer.save()
             # create a activity for status change
             issue_activity.delay(
                 type="intake.activity.created",

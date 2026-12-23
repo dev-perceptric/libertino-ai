@@ -19,6 +19,7 @@ import { EIssueCommentAccessSpecifier } from "@plane/types";
 import type { TCommentsOperations, TIssueComment } from "@plane/types";
 import { calculateTimeAgo, getFileURL, renderFormattedDate, renderFormattedTime } from "@plane/utils";
 // components
+import { RuleNote } from "@/components/automation-rules/rule-note";
 import { LiteTextEditor } from "@/components/editor/lite-text";
 // local imports
 import { CommentReactions } from "../comment-reaction";
@@ -142,6 +143,7 @@ export const CommentCardDisplay = observer(function CommentCardDisplay(props: TC
             >
               {calculateTimeAgo(comment.created_at)}
               {comment.edited_at && " (edited)"}
+              <RuleNote issueId={props.entityId} commentId={comment.id} />
             </ActivityTimelineTimestamp>
           }
           actions={

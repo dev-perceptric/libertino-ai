@@ -8,7 +8,7 @@
 from django.utils.module_loading import import_string
 
 APPROVAL_KINDS = []  # ApprovalKind classes
-EVENT_LISTENERS = []  # fn(event: dict) -> None
+EVENT_LISTENERS = ["plane.utils.automations.engine.on_event"]  # fn(event: dict) -> None
 ABSENCES = []  # See working_time
 CLOSE_CHECKS = [  # CloseCheck classes
     "plane.utils.closing.OpenWork",

@@ -132,3 +132,13 @@ from .page_share import PageShare, PageShareComment
 from .bulk_change import BulkChange, BulkChangeKind, BulkChangeState
 from .project_closing import ProjectClosing
 from .report import Report, ReportExport, ReportSchedule, ReportSharing
+from .automation import (
+    Automation,
+    AutomationMark,
+    AutomationRun,
+    AutomationSettings,
+    AutomationState,
+    AutomationTrace,
+    AutomationVersion,
+    RunState,
+)

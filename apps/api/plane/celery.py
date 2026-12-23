@@ -118,6 +118,14 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.repeating_work_task.make_repeating_work",
         "schedule": crontab(minute=5),  # Every hour, because each project has its own midnight
     },
+    "check-every-five-minutes-for-rules-that-are-due": {
+        "task": "plane.bgtasks.automations_task.tick",
+        "schedule": crontab(minute="*/5"),
+    },
+    "check-every-day-to-clean-up-rules": {
+        "task": "plane.bgtasks.automations_task.clean_up",
+        "schedule": crontab(hour=3, minute=50),  # UTC 03:50
+    },
 }
 
 
