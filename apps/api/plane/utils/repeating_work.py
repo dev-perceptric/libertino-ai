@@ -9,6 +9,12 @@ from calendar import monthrange
 from datetime import date, timedelta
 from itertools import count
 
+# Django imports
+from django.utils import timezone
+
+# Third party imports
+import pytz
+
 # Module imports
 from plane.db.models import RepeatRule
 
@@ -60,3 +66,8 @@ def first_fit(rule, wish):
     """The first day from ``wish`` on that is one of the days picked. The rhythm then counts from there."""
     fields = {"unit": rule.unit, "every": 1, "weekdays": rule.weekdays, "month_day": rule.month_day}
     return next(dates_from(RepeatRule(**fields, starts_on=wish), wish), None)
+
+
+def project_today(project):
+    """Today where the project is."""
+    return timezone.now().astimezone(pytz.timezone(project.timezone)).date()
