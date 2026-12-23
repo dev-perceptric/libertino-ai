@@ -40,6 +40,8 @@ export type TWizardStep = {
   isBusy?: boolean;
   /** The keys that move on, shown next to the button. Long answers keep Enter for new lines. */
   shortcut?: "enter" | "mod-enter";
+  /** Another way out of this question, next to the button. */
+  aside?: ReactNode;
 };
 
 /** What went wrong, and the question it belongs to. Without a `stepId` it shows on the last one. */
@@ -347,6 +349,7 @@ function WizardContent(
                   })}
                 </span>
               )}
+              {step.aside}
             </div>
           </form>
         )}

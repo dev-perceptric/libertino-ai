@@ -4,7 +4,10 @@
  * See the LICENSE file for details.
  */
 
+import { useEffect } from "react";
+import { autoScrollForElements } from "@atlaskit/pragmatic-drag-and-drop-auto-scroll/element";
 import { observer } from "mobx-react";
+import { Button } from "@makeplane/propel/components/button";
 import { useTranslation } from "@plane/i18n";
 import type { IBaseLayoutsKanbanItem, IBaseLayoutsKanbanGroupProps } from "@plane/types";
 import { cn } from "@plane/utils";
@@ -21,13 +24,14 @@ export const BaseKanbanGroup = observer(function BaseKanbanGroup<T extends IBase
     items,
     renderItem,
     renderGroupHeader,
+    renderEmptyGroup,
     isCollapsed,
     onToggleGroup,
     enableDragDrop = false,
     onDrop,
     canDrag,
     groupClassName,
-    loadMoreItems: _loadMoreItems,
+    loadMoreItems,
   } = props;
 
   const { t } = useTranslation();
@@ -36,6 +40,14 @@ export const BaseKanbanGroup = observer(function BaseKanbanGroup<T extends IBase
     enableDragDrop,
     onDrop,
   });
+  // derived values
+  const itemCount = group.count ?? itemIds.length;
+
+  useEffect(() => {
+    const element = groupRef.current;
+    if (!element || !enableDragDrop) return;
+    return autoScrollForElements({ element });
+  }, [groupRef, enableDragDrop]);
 
   return (
     <div
@@ -51,14 +63,9 @@ export const BaseKanbanGroup = observer(function BaseKanbanGroup<T extends IBase
       {/* Group Header */}
       <div className="sticky top-0 z-[2] w-full flex-shrink-0 cursor-pointer bg-layer-1 px-1 py-1">
         {renderGroupHeader ? (
-          renderGroupHeader({ group, itemCount: itemIds.length, isCollapsed, onToggleGroup })
+          renderGroupHeader({ group, itemCount, isCollapsed, onToggleGroup })
         ) : (
-          <GroupHeader
-            group={group}
-            itemCount={itemIds.length}
-            isCollapsed={isCollapsed}
-            onToggleGroup={onToggleGroup}
-          />
+          <GroupHeader group={group} itemCount={itemCount} isCollapsed={isCollapsed} onToggleGroup={onToggleGroup} />
         )}
       </div>
 
@@ -84,11 +91,22 @@ export const BaseKanbanGroup = observer(function BaseKanbanGroup<T extends IBase
             );
           })}
 
-          {itemIds.length === 0 && (
-            <div className="flex items-center justify-center py-8 text-body-xs-regular text-tertiary">
-              {t("common.no_items_in_this_group")}
-            </div>
+          {loadMoreItems && itemIds.length > 0 && itemCount > itemIds.length && (
+            <Button
+              variant="ghost"
+              size="sm"
+              stretch="full"
+              label={t("time.report.show_more")}
+              onClick={() => loadMoreItems(group.id)}
+            />
           )}
+
+          {itemIds.length === 0 &&
+            (renderEmptyGroup?.(group) ?? (
+              <div className="flex items-center justify-center py-8 text-body-xs-regular text-tertiary">
+                {t("common.no_items_in_this_group")}
+              </div>
+            ))}
         </div>
       )}
 

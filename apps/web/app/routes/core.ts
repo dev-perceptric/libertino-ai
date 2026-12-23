@@ -122,6 +122,9 @@ export const coreRoutes: RouteConfigEntry[] = [
         route(":workspaceSlug/time", "./(all)/[workspaceSlug]/(projects)/time/page.tsx"),
         route(":workspaceSlug/budgets", "./(all)/[workspaceSlug]/(projects)/budgets/page.tsx"),
         route(":workspaceSlug/budgets/:budgetId", "./(all)/[workspaceSlug]/(projects)/budgets/[budgetId]/page.tsx"),
+        route(":workspaceSlug/deals", "./(all)/[workspaceSlug]/(projects)/deals/page.tsx"),
+        route(":workspaceSlug/deals/:dealId", "./(all)/[workspaceSlug]/(projects)/deals/[dealId]/page.tsx"),
+        route(":workspaceSlug/contacts", "./(all)/[workspaceSlug]/(projects)/contacts/page.tsx"),
         route(":workspaceSlug/clients", "./(all)/[workspaceSlug]/(projects)/clients/page.tsx"),
         route(":workspaceSlug/clients/:clientId", "./(all)/[workspaceSlug]/(projects)/clients/[clientId]/page.tsx"),
         route(":workspaceSlug/approvals", "./(all)/[workspaceSlug]/(projects)/approvals/page.tsx"),
@@ -310,6 +313,10 @@ export const coreRoutes: RouteConfigEntry[] = [
           route(
             ":workspaceSlug/settings/prices",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/prices/page.tsx"
+          ),
+          route(
+            ":workspaceSlug/settings/sales",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/sales/page.tsx"
           ),
           route(
             ":workspaceSlug/settings/documents",

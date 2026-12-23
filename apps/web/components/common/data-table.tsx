@@ -20,6 +20,8 @@ export type DataTableColumn<T> = {
    * elements-tier `TableHead`, which takes children; the ready-made one takes a string label only.
    */
   thRender?: () => ReactNode;
+  /** How the rows are sorted by this column, for screen readers. Goes with a `thRender` that sorts. */
+  ariaSort?: "ascending" | "descending" | "none";
   tdRender: (rowData: T) => ReactNode;
   /**
    * Cell padding mode. `cell` (default) is propel's `px-3 py-2` text cell. `trigger` drops the
@@ -66,7 +68,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
         <TableRow>
           {columns.map((column) =>
             column.thRender ? (
-              <TableHeadElement key={column.key} variant={variant} pinned="none">
+              <TableHeadElement key={column.key} variant={variant} pinned="none" aria-sort={column.ariaSort}>
                 {column.thRender()}
               </TableHeadElement>
             ) : (
