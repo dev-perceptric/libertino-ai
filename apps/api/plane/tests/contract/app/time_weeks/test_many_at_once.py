@@ -58,7 +58,7 @@ def many(user, item, count):
             minutes=10,
             billable_minutes=10,
             is_billable=True,
-            date=date(2026, 12, 1) + timedelta(days=number % 20),
+            date=date(2026, 12, 7) + timedelta(days=number % 14),
             created_by=user,
         )
         for number in range(count)

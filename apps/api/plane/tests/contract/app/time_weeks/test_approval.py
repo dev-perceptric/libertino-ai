@@ -7,6 +7,7 @@
 import random
 from datetime import date
 from threading import Thread
+from uuid import uuid4
 
 import pytest
 from django.core import mail
@@ -331,6 +332,10 @@ class TestAllWithoutMarks:
             "left_out": [{"week_id": week_ids[2], "text": "There's something to look at in this week."}],
         }
         assert approvals() == ["approved", "approved", "waiting"]
+
+    def test_fifty_in_one_go(self, admin):
+        answer = admin.post("time/weeks/approve-unmarked/", {"week_ids": [str(uuid4()) for _ in range(51)]})
+        assert (answer.status_code, answer.data["field"]) == (400, "week_ids")
 
     def test_not_theirs_and_another_workspace(self, admin, marco, person, web, other_ws):
         added(marco, web, date=DAY, note="")

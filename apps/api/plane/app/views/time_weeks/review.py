@@ -62,7 +62,8 @@ class DecideWeekSerializer(serializers.Serializer):
 
 
 class SomeWeeksSerializer(serializers.Serializer):
-    week_ids = serializers.ListField(child=serializers.UUIDField(), min_length=1, max_length=200)
+    # Each week is looked at and decided on its own, which takes a moment. A page of the inbox has this many
+    week_ids = serializers.ListField(child=serializers.UUIDField(), min_length=1, max_length=50)
 
 
 class SendBackSerializer(NoteSerializer):

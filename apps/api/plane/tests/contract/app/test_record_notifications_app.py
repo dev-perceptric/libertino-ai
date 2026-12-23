@@ -224,6 +224,7 @@ class TestSwitches:
             "switches": [
                 {"module": "workspace", "in_app": True, "email": True},
                 {"module": "projects", "in_app": True, "email": True},
+                {"module": "time", "in_app": True, "email": True},
             ]
         }
 

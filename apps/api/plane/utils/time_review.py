@@ -21,7 +21,7 @@ from plane.db.models import (
 )
 from plane.utils import registry
 from plane.utils.activity import record_activity
-from plane.utils.approvals import ApprovalError, Approvers, ChangedMeanwhile, NotAllowed, decide_row, withdraw
+from plane.utils.approvals import ApprovalError, ChangedMeanwhile, NotAllowed, decide_row, withdraw
 from plane.utils.budget_limits import budget_changed
 from plane.utils.client_portal import person_name
 from plane.utils.notify import notify
@@ -60,47 +60,47 @@ def with_work(entries):
     return entries.select_related("issue__project", "project", "service").order_by("date", "created_at", "id")
 
 
-def decide_week(week, *, by, version, notes: dict, team=None) -> None:
+def latest_request(week, by, team):
+    """The request of a week that is held, if this person may answer it and nobody did."""
+    approval = latest_approval(week)
+    if approval is None:
+        raise Conflict("This week hasn't been sent.")
+    if not team.can_decide(by, approval):
+        raise NotAllowed("Someone else decides this one.")
+    rows = Approval.objects.filter(pk=approval.pk)
+    if approval.state != ApprovalState.WAITING:
+        # Says who was first
+        decide_row(KIND, rows, by=by, state=ApprovalState.APPROVED, team=team)
+    return rows
+
+
+def decide_week(week, *, by, version, notes: dict, team) -> None:
     """Approve what waits in a week, and send back the entries in ``notes``: what has to change, by entry id.
 
-    ``version`` is what the approver looked at. Raises an ``ApprovalError`` when it changed since, when someone was
-    first, or when it isn't theirs to decide.
+    ``version`` is what the approver looked at. Raises when it changed since, when someone was first, or when it
+    isn't theirs to decide.
     """
-    team = team or Approvers(week.workspace)
     with transaction.atomic():
         week = hold(week)
-        approval = latest_approval(week)
-        if approval is None:
-            raise Conflict("This week hasn't been sent.")
-        if not team.can_decide(by, approval):
-            raise NotAllowed("Someone else decides this one.")
-        rows = Approval.objects.filter(pk=approval.pk)
-        if approval.state != ApprovalState.WAITING:
-            # Says who was first
-            decide_row(KIND, rows, by=by, state=ApprovalState.APPROVED, team=team)
+        rows = latest_request(week, by, team)
         if version != Summaries([week]).version(week):
             name = week.user.first_name or person_name(week.user)
             raise ChangedMeanwhile(f"{name} changed this week while you were looking. Take another look.")
         if any(not note.strip() for note in notes.values()):
             refuse(NOTE_NEEDED, field="note")
-        waiting = entries_of(week).filter(approval=EntryApproval.WAITING)
         if not notes:
             decide_row(KIND, rows, by=by, state=ApprovalState.APPROVED, team=team)
             return
+        waiting = entries_of(week).filter(approval=EntryApproval.WAITING)
         picked = {entry: notes[entry.id].strip() for entry in with_work(waiting.filter(id__in=notes))}
         if len(picked) < len(notes):
             raise TimeEntry.DoesNotExist
         # Before the answer: that one is about the whole week, and would send back everything that still waits
+        touched = budget_ids(waiting)
         send_back(picked)
-        approve_waiting(week, by)
+        approve(waiting, by)
         decide_row(KIND, rows, by=by, state=ApprovalState.SENT_BACK, note=notes_text(picked), team=team)
-
-
-def approve_waiting(week, by):
-    waiting = entries_of(week).filter(approval=EntryApproval.WAITING)
-    touched = budget_ids(waiting)
-    approve(waiting, by)
-    budget_changed(*touched)
+        budget_changed(*touched)
 
 
 def approve_unmarked(weeks, *, by, team) -> tuple[int, list[dict]]:
@@ -110,24 +110,18 @@ def approve_unmarked(weeks, *, by, team) -> tuple[int, list[dict]]:
     """
     approved, left_out = 0, []
     for week in weeks:
-        text = None
         try:
             with transaction.atomic():
                 week = hold(week)
-                if not can_answer(team, by, week.user):
-                    raise NotAllowed("Someone else decides this one.")
-                summary = Summaries([week])
-                if summary.of(week).marks:
-                    text = "There's something to look at in this week."
-                else:
-                    decide_week(week, by=by, version=summary.version(week), notes={}, team=team)
-                    approved += 1
+                rows = latest_request(week, by, team)
+                if Summaries([week]).of(week).marks:
+                    raise Conflict("There's something to look at in this week.")
+                decide_row(KIND, rows, by=by, state=ApprovalState.APPROVED, team=team)
+            approved += 1
         except ApprovalError as error:
-            text = error.message
+            left_out.append({"week_id": str(week.id), "text": error.message})
         except Conflict as error:
-            text = error.detail["error"]
-        if text:
-            left_out.append({"week_id": str(week.id), "text": text})
+            left_out.append({"week_id": str(week.id), "text": error.detail["error"]})
     return approved, left_out
 
 
