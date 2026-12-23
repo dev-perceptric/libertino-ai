@@ -86,11 +86,11 @@ class TestWriting:
         model.says = {"html": "<p>Ready on 13 March.</p>", "names": ["Marco", "Zoe"]}
         data = write(html=f"<p>{mention} Marco says 12 March</p><table><tr><td>1</td></tr></table>")
         assert data["changed"] == [
-            {"kind": "number", "text": "12"},
-            {"kind": "number", "text": "13"},
-            {"kind": "name", "text": "Marco"},
-            {"kind": "name", "text": "Ana Ruiz"},
-            {"kind": "table", "text": "1"},
+            {"kind": "number", "text": "12", "is_new": False},
+            {"kind": "number", "text": "13", "is_new": True},
+            {"kind": "name", "text": "Marco", "is_new": False},
+            {"kind": "name", "text": "Ana Ruiz", "is_new": False},
+            {"kind": "table", "text": "1", "is_new": False},
         ]
         assert data["kept_as_is"] == []
 
@@ -99,9 +99,52 @@ class TestWriting:
         data = write(html="<p>Something long</p><table><tr><td>1</td></tr></table>")
         assert "<td>1</td>" in data["html"] and data["kept_as_is"] == ["table"] and data["changed"] == []
 
-    @pytest.mark.parametrize("html", ["", "<p></p>", '<p><img src="x"></p>'])
+    @pytest.mark.parametrize(
+        "answer, names, lost",
+        [
+            ("Please ask Anna Bergman at Fjord to sign.", ["Anna Bergman", "Fjord"], ["Hanna Bergmann", "Fjordlab"]),
+            ("Please ask Peter at Fjordlab to sign.", [], ["Hanna Bergmann"]),
+            ("Hanna Bergmann signs for Fjordlab, please.", [], []),
+        ],
+    )
+    def test_lost_names_the_model_doesnt_mention(self, ai_on, write, model, answer, names, lost):
+        model.says = {"html": f"<p>{answer}</p>", "names": names}
+        data = write(html="<p>Please ask Hanna Bergmann at Fjordlab to sign.</p>")
+        assert [row["text"] for row in data["changed"]] == lost
+        assert all((row["kind"], row["is_new"]) == ("name", False) for row in data["changed"])
+
+    def test_names_we_know(self, ai_on, write, model, web, add_person, make_client):
+        add_person("omar reyes", web)
+        make_client("bread & co", web)
+        model.says = {"html": "<p>they and web decide</p>", "names": []}
+        data = write(html="<p>omar and bread &amp; co decide for project web</p>")
+        assert [row["text"] for row in data["changed"]] == ["project web", "bread & co", "omar"]
+
+    def test_only_people_of_this_workspace_are_named(self, ai_on, write, model, make_workspace):
+        stranger = make_workspace("Elsewhere").owner
+        type(stranger).objects.filter(pk=stranger.pk).update(first_name="Zora", last_name="Stranger")
+        mention = f'<mention-component entity_identifier="{stranger.id}" entity_name="user_mention"></mention-component>'
+        model.says = {"html": "<p>Hello</p>", "names": []}
+        assert write(html=f"<p>Hello {mention}</p>")["changed"] == [{"kind": "name", "text": "", "is_new": False}]
+
+    @pytest.mark.parametrize("html", ["", "<p></p>", '<p><b></b></p>'])
     def test_empty_text_costs_nothing(self, ai_on, write, model, html):
         assert write(400, html=html)["code"] == "empty"
+        assert model.calls == []
+
+    @pytest.mark.parametrize(
+        "html",
+        [
+            '<ul data-type="taskList"><li data-type="taskItem"><div><p>Buy the bread</p></div></li></ul>',
+            "<table><tr><td>Bread</td></tr></table>",
+            "<pre>bread()</pre>",
+            '<p><img src="x"></p>',
+            "<p>DE89 3704 0044 0532 0130 00</p>",
+        ],
+    )
+    def test_only_things_that_stay_as_they_are(self, ai_on, write, model, html):
+        data = write(400, html=html)
+        assert data["code"] == "only_kept" and "checklists" in data["error"].lower()
         assert model.calls == []
 
     def test_too_long(self, ai_on, write, model):
@@ -126,7 +169,11 @@ class TestWriting:
     def test_errors_are_readable(self, ai_on, write, model):
         model.says = AIError("busy", provider="claude")
         data = write(503)
-        assert data == {"error": "Claude is busy right now. Please try again in a minute.", "code": "busy"}
+        assert data == {
+            "error": "Claude is busy right now. Please try again in a minute.",
+            "code": "busy",
+            "provider": "Claude",
+        }
 
     def test_too_many_questions_a_minute(self, ai_on, write, model):
         model.says = {"html": "<p>x</p>", "names": []}
@@ -221,8 +268,12 @@ class TestAnswerTheClient:
         model.says = {"text": "<script>x()</script><a href='https://evil.example'>Pay</a> 5000 at https://evil.example"}
         data = answer()
         assert "<script" not in data["html"] and "<a" not in data["html"]
-        assert {"kind": "number", "text": "5000"} in data["changed"]
+        assert {"kind": "number", "text": "5000", "is_new": True} in data["changed"]
         assert [row["kind"] for row in data["changed"]].count("link") == 1
+
+    def test_a_promise_in_words(self, ai_on, answer, model):
+        model.says = {"text": "It's ready in two weeks.", "language": "en"}
+        assert answer()["changed"] == [{"kind": "number", "text": "two", "is_new": True}]
 
     def test_a_date_written_another_way(self, ai_on, answer, model):
         model.says = {"text": "It's ready on 8 January 2027."}
@@ -231,7 +282,7 @@ class TestAnswerTheClient:
     def test_only_for_shared_work(self, ai_on, answer, model, web, shared):
         ClientWorkItem.objects.filter(issue=shared).update(is_shared=False)
         data = answer(400)
-        assert (data["code"], data["error"]) == ("empty", "This work item isn't shared with a client.")
+        assert (data["code"], data["error"]) == ("not_shared", "This work item isn't shared with a client.")
         assert model.calls == []
 
     def test_a_left_out_client(self, ai_on, answer, model, shared, web, make_project):
@@ -239,7 +290,7 @@ class TestAnswerTheClient:
         company = ClientWorkItem.objects.get(issue=shared).company
         company.company_projects.all().delete()
         ai_on.left_out_clients.add(company)
-        assert answer(403)["code"] == "left_out"
+        assert answer(403)["code"].startswith("left_out")
         assert model.calls == []
 
     def test_work_items_from_elsewhere(self, ai_on, answer, model, make_workspace, make_project):

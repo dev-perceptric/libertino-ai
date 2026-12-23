@@ -14,10 +14,14 @@ from django.utils import timezone
 
 from plane.db.models import (
     AIAction,
+    ClientCompanyProject,
     ClientWorkItem,
+    Intake,
+    IntakeIssue,
     Issue,
     IssueActivity,
     ProjectMember,
+    State,
 )
 from plane.tests.contract.app.ai_fixtures import AI, client_of, make_issue, share
 
@@ -98,6 +102,24 @@ class TestSuggest:
         assert (row["assignee"]["name"] if row["assignee"] else None) == name
         assert bool(row["person_words"]) == bool(name)
 
+    @pytest.mark.parametrize(
+        "notes, words, name",
+        [
+            ("Ana Bell sends the logo files.", "Ana Bell", None),
+            ("Ana Bell sends the logo files.", "Ana Bell sends", None),
+            # The model left the last name out
+            ("Ana Bell sends the logo files.", "Ana", None),
+            ("Ana sends the logo files.", "Ana sends", "Ana Ruiz"),
+            ("Ana R. sends the logo files.", "Ana R.", "Ana Ruiz"),
+            ("Logo files: Ana. Budget is fine.", "Ana", "Ana Ruiz"),
+            ("Ana, Marco and Zoe send files.", "Ana", "Ana Ruiz"),
+        ],
+    )
+    def test_someone_elses_last_name(self, ai_on, web, suggest, add_person, notes, words, name):
+        add_person("Ana Ruiz", web)
+        (row,) = suggest(item(person_words=words), notes=notes)["items"]
+        assert (row["assignee"]["name"] if row["assignee"] else None) == name
+
     def test_two_people_with_one_name(self, ai_on, web, suggest, add_person):
         for person in ("Ana Ruiz", "Ana Lind", "Marco Bell"):
             add_person(person, web)
@@ -137,11 +159,49 @@ class TestSuggest:
         rows = suggest()["items"]
         keys = [f"WEB-{issue.sequence_id}" for issue in (first, second)]
         assert [row["same_as"] for row in rows] == [
-            {"key": keys[0], "name": "Logo delivery", "url": f"/northside/browse/{keys[0]}/"},
-            {"key": keys[1], "name": "Call the printer", "url": f"/northside/browse/{keys[1]}/"},
+            {"key": keys[0], "name": "Logo delivery", "url": f"/northside/browse/{keys[0]}/", "is": "open"},
+            {"key": keys[1], "name": "Call the printer", "url": f"/northside/browse/{keys[1]}/", "is": "open"},
             None,
         ]
         assert "Private title" not in model.sent and "Old thing" not in model.sent
+
+    def test_finished_work_and_waiting_requests_exist_too(self, ai_on, web, suggest, model):
+        def finished(name, days):
+            issue = make_issue(web, name, "completed")
+            Issue.objects.filter(pk=issue.pk).update(completed_at=timezone.now() - timedelta(days=days))
+            return issue
+
+        def request(name, status):
+            intake, _ = Intake.objects.get_or_create(project=web, workspace=web.workspace, name="Intake")
+            triage, _ = State.all_state_objects.get_or_create(
+                project=web, workspace=web.workspace, name="Triage", group="triage"
+            )
+            issue = Issue.objects.create(project=web, workspace=web.workspace, name=name, state=triage)
+            IntakeIssue.objects.create(
+                project=web, workspace=web.workspace, intake=intake, issue=issue, status=status
+            )
+            return issue
+
+        done, waiting = finished("Send the logo files", 5), request("Make a bread page", -2)
+        finished("Print the menu", 200)
+        request("Buy a boat", -1)
+        rows = suggest(
+            item("Send the logo files"), item("Make a bread page"), item("Print the menu"), item("Buy a boat")
+        )["items"]
+        key, asked = f"WEB-{done.sequence_id}", f"WEB-{waiting.sequence_id}"
+        assert [row["same_as"] for row in rows] == [
+            {"key": key, "name": "Send the logo files", "url": f"/northside/browse/{key}/", "is": "done"},
+            {
+                "key": asked,
+                "name": "Make a bread page",
+                "url": f"/northside/projects/{web.id}/intake/?currentTab=open&inboxIssueId={waiting.id}",
+                "is": "waiting",
+            },
+            None,
+            None,
+        ]
+        # Only the server compares these
+        assert model.calls[0]["data"]["open_work_items"] == []
 
     def test_names_of_people_and_bank_details_stay_here(self, ai_on, web, suggest, model, add_person):
         add_person("Omar Reyes", web)
@@ -237,7 +297,8 @@ class TestAdd:
     def test_pressing_add_twice(self, ai_on, suggest, add):
         action_id = suggest(item())["id"]
         add(action_id, {"name": "One"})
-        assert add(action_id, {"name": "One"}, status=409) == {"error": "These work items are already in the project."}
+        data = add(action_id, {"name": "One"}, status=409)
+        assert data == {"error": "These work items are already in the project.", "code": "already_added"}
         assert Issue.objects.count() == 1
 
     def test_someone_left_in_the_meantime(self, ai_on, web, suggest, add, add_person):
@@ -246,7 +307,12 @@ class TestAdd:
         ProjectMember.objects.filter(member=ana).update(is_active=False)
         rows = ({"name": "One"}, {"name": "Two", "assignee_id": str(ana.id)})
         data = add(action_id, *rows, status=400)
-        assert data == {"error": "Ana Ruiz isn't in this project anymore. Pick someone else.", "index": 1}
+        assert data == {
+            "error": "Ana Ruiz isn't in this project anymore. Pick someone else.",
+            "code": "person_gone",
+            "person": "Ana Ruiz",
+            "index": 1,
+        }
         assert not Issue.objects.exists()
         # Nothing is lost: another person fixes it
         add(action_id, {"name": "One"}, {"name": "Two"})
@@ -288,6 +354,19 @@ class TestAdd:
         assert data["client"] is None
         add(data["id"], {"name": "One"}, show_client=True)
         assert not ClientWorkItem.objects.exists()
+
+    def test_another_client_now_sees_new_work(self, ai_on, web, suggest, add, make_client):
+        acme, _ = make_client("Acme", web, shares_new_work=True)
+        data = suggest(item())
+        assert data["client"]["name"] == "Acme"
+        ClientCompanyProject.objects.filter(company=acme).delete()
+        _, cleo = make_client("Bakery", web, shares_new_work=True)
+        refused = add(data["id"], {"name": "For Acme"}, show_client=True, status=409)
+        assert refused["code"] == "client_changed" and not Issue.objects.exists()
+        assert "Bakery" not in refused["error"]
+        # Without showing them it still works
+        add(data["id"], {"name": "For Acme"})
+        assert "For Acme" not in client_of(cleo).get("/api/portal/northside/items/").content.decode()
 
     def test_someone_elses_suggestion(self, ai_on, web, suggest, add, add_person):
         action_id = suggest(item())["id"]

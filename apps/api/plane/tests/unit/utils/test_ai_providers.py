@@ -195,12 +195,31 @@ class TestAsk:
         assert caught.value.code == code
 
     @pytest.mark.parametrize("name", PROVIDERS)
-    @pytest.mark.parametrize("error", ["ReadTimeout", "ConnectError"])
+    @pytest.mark.parametrize("error", ["ConnectTimeout", "ConnectError"])
     def test_no_connection(self, provider, name, error):
         provider.answer = error
         with pytest.raises(AIError) as caught:
             _ask(name)
-        assert caught.value.code == "unreachable"
+        assert (caught.value.code, caught.value.usage) == ("unreachable", (0, 0))
+
+    @pytest.mark.parametrize("name", PROVIDERS)
+    def test_too_slow_is_asked_once_and_counted(self, provider, name):
+        provider.answer = "ReadTimeout"
+        with pytest.raises(AIError) as caught:
+            _ask(name, data={"text": "word " * 600})
+        assert caught.value.code == "too_slow" and len(provider.requests) == 1
+        tokens_in, tokens_out = caught.value.usage
+        # It may have been billed, so rather too much than too little
+        assert tokens_in >= 1000 and tokens_out >= 1000
+
+    @pytest.mark.parametrize("name", PROVIDERS)
+    def test_nothing_is_sent_twice(self, provider, name):
+        for answer in ((529, {"error": {"type": "x", "message": "x", "code": 529, "status": "X"}}), "RemoteProtocolError"):
+            provider.requests.clear()
+            provider.answer = answer
+            with pytest.raises(AIError):
+                _ask(name)
+            assert len(provider.requests) == 1
 
     @pytest.mark.parametrize("name", PROVIDERS)
     @pytest.mark.parametrize("answer", [(401, {"error": {"message": f"Wrong: {KEY}"}}), "ConnectError"])

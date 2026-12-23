@@ -43,7 +43,7 @@
         "key_added": "Schlüssel am {date} hinzugefügt. Niemand kann ihn wieder auslesen.",
         "replace": "Ersetzen",
         "remove": "Entfernen",
-        "use_server_key": "Schlüssel des Servers nutzen ({provider})",
+        "use_server_key": "Serverschlüssel nutzen ({provider})",
         "use_server_key_description": "Die Kosten trägt, wer diesen Server betreibt.",
         "uses_server_key": "Sie nutzen den Schlüssel des Servers ({provider}).",
         "server_key_gone": "Der Schlüssel des Servers wurde geändert oder entfernt. Fügen Sie Ihren eigenen hinzu, um weiterzumachen.",

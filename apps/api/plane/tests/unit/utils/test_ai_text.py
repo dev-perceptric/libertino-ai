@@ -6,7 +6,7 @@
 
 import pytest
 
-from plane.utils.ai.text import changes, digits, has_text, mask, paragraphs, plain, protect, restore
+from plane.utils.ai.text import changes, digits, has_text, mask, names_in, paragraphs, plain, protect, restore
 
 pytestmark = pytest.mark.unit
 
@@ -102,6 +102,44 @@ class TestBankDetails:
         assert "<strong>DE89 3704</strong> 0044" in restore(protected.html, protected)[0]
 
     @pytest.mark.parametrize(
+        "secret",
+        ["DE89  3704  0044 0532 0130 00", "DE89.3704.0044.0532.0130.00", "DE89 3704 0044\n0532 0130 00",
+         "IBANDE89370400440532013000", "4111.1111.1111.1111", "4111  1111\n1111 1111"],
+    )  # fmt: skip
+    def test_other_ways_to_write_them(self, secret):
+        assert mask(f"Pay to {secret} now") in ("Pay to [left out] now", "Pay to IBAN[left out] now")
+
+    @pytest.mark.parametrize(
+        "text, masked",
+        [
+            ("Pay to sort code 20-00-00, account number 55779911, BIC BUKBGB22.",
+             "Pay to sort code [left out], account number [left out], BIC [left out]."),
+            ("Routing 021000021, account 123456789012", "Routing [left out], account [left out]"),
+            ("Account number:\n55779911", "Account number:\n[left out]"),
+            ("Kontonummer 1234567890, BLZ 370 400 44", "Kontonummer [left out], BLZ [left out]"),
+            ("Kto.-Nr. 12345678", "Kto.-Nr. [left out]"),
+            ("Numéro de compte : 00012345678", "Numéro de compte : [left out]"),
+            ("numer konta 1234567890", "numer konta [left out]"),
+            ("Счёт № 40817810099910004312, БИК 044525225", "Счёт № [left out], БИК [left out]"),
+            ("口座番号：1234567", "口座番号：[left out]"),
+            ("计账号 6222021234567890", "计账号 [left out]"),
+            ("계좌번호 110-123-456789", "계좌번호 [left out]"),
+            ("SWIFT: DEUTDEFF500", "SWIFT: [left out]"),
+        ],
+    )  # fmt: skip
+    def test_numbers_after_words_such_as_account(self, text, masked):
+        assert mask(text) == masked
+        assert restore(protect(f"<p>{text}</p>").html, protect(f"<p>{text}</p>"))[0] == f"<p>{text}</p>"
+
+    @pytest.mark.parametrize(
+        "text",
+        ["We made an account on 2026-12-23", "The account has 120000 visitors", "Account 2026-12-23", "account 4711",
+         "Three dates: 2026.12.23 2026.12.24 2027.01.05", "swift BUILDINGS", "The discount 1234567"],
+    )  # fmt: skip
+    def test_what_only_looks_like_it(self, text):
+        assert mask(text) == text
+
+    @pytest.mark.parametrize(
         "text",
         ["Order 4111 1111 1111 1112", "Call +49 170 1234567", "Invoice 2026-0042", "1,000.50", "AB12 is fine", "2026"],
     )
@@ -111,6 +149,27 @@ class TestBankDetails:
 
 def _found(old, new, names=()):
     return [(row["kind"], row["text"]) for row in changes(old, new, list(names))]
+
+
+class TestNames:
+    @pytest.mark.parametrize(
+        "text, found",
+        [
+            ("Please ask Hanna Bergmann at Fjordlab to sign.", ["Hanna Bergmann", "Fjordlab"]),
+            ("The page is ready. Tell Marco, he knows.", ["Marco"]),
+            ("I'll send it on Monday, and I think Ana can check.", ["Ana"]),
+            ("Bitte frag Hanna Bergmann, ob die Rechnung und der Vertrag fertig sind.", ["Hanna Bergmann"]),
+            ("nothing here", []),
+            ("- Ship\n- Test it with Zoe", ["Zoe"]),
+        ],
+    )
+    def test_names_in_a_text(self, text, found):
+        assert names_in(text) == found
+
+    def test_whole_words_only(self):
+        assert _found("Ask Ann today", "Ask Anna today", ["Ann"]) == [("name", "Ann")]
+        assert _found("Ann's page", "The page of ANN", ["Ann"]) == []
+        assert _found("田中さんに確認", "田中さんへ", ["田中"]) == []
 
 
 class TestWhatChanged:
@@ -135,6 +194,11 @@ class TestWhatChanged:
     def test_another_way_to_write_it(self):
         assert _found("€1,000.50 on 3.4.", "1.000,50 € am 3.4.") == []
         assert digits("10.5") != digits("105")
+
+
+def test_which_side_changed():
+    rows = changes("Ready on 12 March", "Ready on 13 March")
+    assert [(row["text"], row["is_new"]) for row in rows] == [("12", False), ("13", True)]
 
 
 @pytest.mark.parametrize("html", ["", None, "<p></p>", f"<p>{IMAGE}</p>", f"<p>{MENTION} </p>", "<p>...</p>", TABLE])

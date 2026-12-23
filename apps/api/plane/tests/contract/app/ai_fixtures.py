@@ -51,7 +51,9 @@ class Model:
         self.calls = []
 
     def __call__(self, provider, key, model, *, system, data, schema, seconds):
-        self.calls.append({"provider": provider, "key": key, "model": model, "system": system, "data": data})
+        self.calls.append(
+            {"provider": provider, "key": key, "model": model, "system": system, "data": data, "seconds": seconds}
+        )
         answer = self.says(data) if callable(self.says) else self.says
         if isinstance(answer, Exception):
             raise answer

@@ -164,23 +164,26 @@ function SuggestionCards(props: TCardsProps) {
         </DialogBody>
       </DialogMain>
       <DialogActions>
-        <Button
-          variant="secondary"
-          size="md"
-          stretch="auto"
-          label={t("time.form.cancel")}
-          disabled={isAdding}
-          onClick={onLeave}
-        />
-        <Button
-          variant="primary"
-          size="md"
-          stretch="auto"
-          label={t("ai_assistant.notes.add", { count: kept.length })}
-          loading={isAdding}
-          disabled={!kept.length}
-          onClick={() => void handleAdd()}
-        />
+        {/* Long labels don't fit next to each other on a small phone */}
+        <div className="flex flex-wrap justify-end gap-3">
+          <Button
+            variant="secondary"
+            size="md"
+            stretch="auto"
+            label={t("time.form.cancel")}
+            disabled={isAdding}
+            onClick={onLeave}
+          />
+          <Button
+            variant="primary"
+            size="md"
+            stretch="auto"
+            label={t("ai_assistant.notes.add", { count: kept.length })}
+            loading={isAdding}
+            disabled={!kept.length}
+            onClick={() => void handleAdd()}
+          />
+        </div>
       </DialogActions>
     </>
   );

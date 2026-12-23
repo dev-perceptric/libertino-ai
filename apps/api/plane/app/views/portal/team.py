@@ -270,6 +270,7 @@ class ClientsBaseView(BaseAPIView):
                 kept = [project_id for project_id in project_ids if project_id in projects]
                 company.request_project = projects.get(requested) or (projects[kept[0]] if kept else None)
                 company.save()
+                keep_left_out(company, linked - set(kept))
                 ClientCompanyProject.objects.filter(company=company).exclude(project_id__in=kept).delete()
                 for project_id in kept:
                     if project_id not in linked:
@@ -360,6 +361,7 @@ class ClientEndpoint(ClientsBaseView):
         """Close the client's access. The work items stay with the team."""
         company = ClientCompany.objects.get(pk=company_id, workspace__slug=slug)
         with transaction.atomic():
+            keep_left_out(company)
             company.contacts.all().delete()
             company.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

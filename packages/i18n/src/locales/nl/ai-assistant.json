@@ -43,7 +43,7 @@
         "key_added": "Sleutel toegevoegd op {date}. Niemand kan hem teruglezen.",
         "replace": "Vervangen",
         "remove": "Verwijderen",
-        "use_server_key": "De sleutel van de server gebruiken ({provider})",
+        "use_server_key": "Serversleutel gebruiken ({provider})",
         "use_server_key_description": "Wie deze server beheert, betaalt ervoor.",
         "uses_server_key": "Je gebruikt de sleutel van de server ({provider}).",
         "server_key_gone": "De sleutel van de server is gewijzigd of verwijderd. Voeg je eigen sleutel toe om verder te gaan.",
