@@ -140,11 +140,9 @@ class ClientContact(BaseModel):
     """
 
     # Follows the company, see save(). ``bulk_create`` has to fill it in itself
-    workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="client_contacts", null=True)
+    workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="client_contacts")
     # Empty: someone the agency knows who isn't at a client. They can't be invited
-    company = models.ForeignKey(
-        ClientCompany, on_delete=models.CASCADE, related_name="contacts", null=True, blank=True
-    )
+    company = models.ForeignKey(ClientCompany, on_delete=models.CASCADE, related_name="contacts", null=True, blank=True)
     name = models.CharField(max_length=255, blank=True)
     email = models.CharField(max_length=255)
     token = models.CharField(max_length=255, default=get_contact_token, unique=True)
@@ -191,7 +189,7 @@ class ClientContact(BaseModel):
     RECORD_MODULE = "clients"
 
     def save(self, *args, **kwargs):
-        if self.company_id and self.workspace_id != self.company.workspace_id:
+        if self.company_id and self.workspace_id is None:
             self.workspace_id = self.company.workspace_id
             if kwargs.get("update_fields") is not None:
                 kwargs["update_fields"] = {*kwargs["update_fields"], "workspace"}

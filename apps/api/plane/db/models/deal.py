@@ -123,9 +123,7 @@ class Deal(BaseModel):
     closed_at = models.DateTimeField(null=True, blank=True)
     # When its work was set up, after a win
     started_at = models.DateTimeField(null=True, blank=True)
-    lost_reason = models.ForeignKey(
-        LostReason, on_delete=models.SET_NULL, related_name="deals", null=True, blank=True
-    )
+    lost_reason = models.ForeignKey(LostReason, on_delete=models.SET_NULL, related_name="deals", null=True, blank=True)
     lost_note = models.CharField(max_length=1000, blank=True)
 
     class Meta:
