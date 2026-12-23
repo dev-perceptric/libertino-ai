@@ -147,6 +147,11 @@ class TestOverview:
         assert data["attention_count"] == 3 and data["waiting"]["count"] == 1
         assert data["attention"][0]["can_remind"] is True
 
+    def test_a_closed_project_keeps_its_progress(self, admin, base, web):
+        _issue(web), _issue(web, "completed"), _issue(web, "completed", archived_at=TODAY)
+        type(web).objects.filter(pk=web.id).update(archived_at=timezone.now())
+        assert _overview(admin, base)["counts"] == {"todo": 1, "started": 0, "waiting": 0, "done": 1}
+
     def test_work_due_today_is_not_late(self, admin, base, web):
         _issue(web, due=TODAY)
         assert _overview(admin, base)["attention"][0]["kind"] == "due"
