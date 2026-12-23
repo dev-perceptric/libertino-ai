@@ -200,19 +200,28 @@ function Result(props: TWriteDialogProps & { answer: TAIWriteAnswer }) {
         </DialogBody>
       </DialogMain>
       <DialogActions>
-        <Button variant="ghost" size="md" stretch="auto" label={t("ai_assistant.common.try_again")} onClick={onRetry} />
-        <Button variant="secondary" size="md" stretch="auto" label={t("ai_assistant.write.keep")} onClick={onClose} />
-        <Button
-          variant="primary"
-          size="md"
-          stretch="auto"
-          label={t("ai_assistant.write.use")}
-          disabled={isEmpty}
-          onClick={() => {
-            onTake(isPlain ? textToHtml(text) : html, answer.id);
-            onClose();
-          }}
-        />
+        {/* Three long labels don't fit next to each other on a small phone */}
+        <div className="flex flex-wrap justify-end gap-3">
+          <Button
+            variant="ghost"
+            size="md"
+            stretch="auto"
+            label={t("ai_assistant.common.try_again")}
+            onClick={onRetry}
+          />
+          <Button variant="secondary" size="md" stretch="auto" label={t("ai_assistant.write.keep")} onClick={onClose} />
+          <Button
+            variant="primary"
+            size="md"
+            stretch="auto"
+            label={t("ai_assistant.write.use")}
+            disabled={isEmpty}
+            onClick={() => {
+              onTake(isPlain ? textToHtml(text) : html, answer.id);
+              onClose();
+            }}
+          />
+        </div>
       </DialogActions>
     </>
   );

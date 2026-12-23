@@ -204,7 +204,7 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
           </DescriptionOverflow>
         )}
 
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           {currentUser && (
             <IssueReaction
               className="mt-0 shrink-0"

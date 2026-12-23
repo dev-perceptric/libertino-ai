@@ -43,7 +43,7 @@
         "key_added": "Anahtar {date} tarihinde eklendi. Artık kimse okuyamaz.",
         "replace": "Değiştir",
         "remove": "Kaldır",
-        "use_server_key": "Sunucunun anahtarını kullan ({provider})",
+        "use_server_key": "Sunucu anahtarını kullan ({provider})",
         "use_server_key_description": "Ücretini bu sunucuyu yöneten kişi öder.",
         "uses_server_key": "Sunucunun anahtarını kullanıyorsunuz ({provider}).",
         "server_key_gone": "Sunucunun anahtarı değiştirildi veya kaldırıldı. Devam etmek için kendi anahtarınızı ekleyin.",

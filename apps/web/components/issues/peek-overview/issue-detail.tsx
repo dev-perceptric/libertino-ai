@@ -12,6 +12,8 @@ import type { EditorRefApi } from "@plane/editor";
 import { EFileAssetType } from "@plane/types";
 import type { TNameDescriptionLoader } from "@plane/types";
 // components
+import { markAsTaken } from "@/components/ai/text";
+import { WriteButton } from "@/components/ai/write-button";
 import { ClientRequestAnswersCard } from "@/components/client-portal/team/request-answers-card";
 import { DescriptionVersionsRoot } from "@/components/core/description-versions";
 import { DescriptionInput } from "@/components/editor/rich-text/description-input";
@@ -161,7 +163,7 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
         />
       </DescriptionOverflow>
 
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         {currentUser && (
           <IssueReaction
             workspaceSlug={workspaceSlug}
@@ -171,6 +173,22 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
             disabled={isArchived}
             className="mt-0 shrink-0"
           />
+        )}
+        {!disabled && !isArchived && typeof issue.description_html === "string" && (
+          <div className="mr-auto">
+            <WriteButton
+              workspaceSlug={workspaceSlug}
+              projectId={issue.project_id}
+              place="description"
+              workItemId={issue.id}
+              look="text"
+              getHtml={() => editorRef.current?.getDocument().html ?? ""}
+              onTake={(html, actionId) => {
+                editorRef.current?.setEditorValue(html, true);
+                void markAsTaken(workspaceSlug, actionId, "work_item", issue.id);
+              }}
+            />
+          </div>
         )}
         {!disabled && (
           <DescriptionVersionsRoot
