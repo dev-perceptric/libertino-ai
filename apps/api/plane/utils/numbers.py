@@ -32,8 +32,8 @@ class Series:
 
 
 SERIES = {
-    "invoice": Series("INV", "billing", "Invoices"),
-    "credit_note": Series("CN", "billing", "Credit notes", has_year=True, restarts_yearly=True),
+    "invoice": Series("INV", "billing", "Invoices", in_use=True),
+    "credit_note": Series("CN", "billing", "Credit notes", has_year=True, restarts_yearly=True, in_use=True),
     "proposal": Series("PRO", "sales", "Proposals"),
     "expense": Series("EXP", "budgets", "Expenses"),
     "budget": Series("BUD", "budgets", "Budgets"),
