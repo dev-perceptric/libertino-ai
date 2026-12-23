@@ -7,7 +7,7 @@
 import type { TDeleteRefusal } from "@plane/types";
 
 /** What we have a translated reason for. */
-const KNOWN: ReadonlySet<string> = new Set(["hours", "timers", "budgets"]);
+const KNOWN: ReadonlySet<string> = new Set(["hours", "timers", "budgets", "invoices"]);
 
 type TRefused = "delete" | "archive_client";
 
