@@ -354,7 +354,7 @@ class TestJobs:
         done = job_state(job_id, workspace=ws, user=ws.owner)
         assert done == {
             "id": job_id, "state": "done", "done": done["total"], "total": waiting["total"],
-            "project_id": job_id, "error": None,
+            "project_id": job_id, "error": None, "field": None,
         }  # fmt: skip
 
     def test_progress_goes_up(self, start, run, content, ws):
@@ -409,9 +409,9 @@ class TestJobs:
         job_id = start()
         make_project("Lakeside", "LKS")
         assert run(job_id) is None
-        assert job_state(job_id, workspace=ws, user=ws.owner)["error"] == (
-            "There's already a project called Lakeside. Pick another name."
-        )
+        state = job_state(job_id, workspace=ws, user=ws.owner)
+        assert state["error"] == "There's already a project called Lakeside. Pick another name."
+        assert state["field"] == "name"
 
     def test_running_twice_makes_one_project(self, start, run, ws):
         job_id = start()

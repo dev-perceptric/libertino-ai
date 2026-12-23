@@ -40,7 +40,7 @@ class BuildJob:
 
     def queue(self, details, total):
         cache.set(f"{self.key}:details", details, KEEP)
-        self.write("waiting", done=0, total=total, error=None)
+        self.write("waiting", done=0, total=total, error=None, field=None)
 
     def read(self):
         return cache.get(self.key)
@@ -70,10 +70,11 @@ class BuildJob:
         if not self.end("done"):
             raise JobStopped
 
-    def fail(self, error):
+    def fail(self, error, field=None):
+        """``field`` is the answer that was wrong, if it was one."""
         # The build may have claimed its end and then failed to commit
         cache.set(f"{self.key}:end", ("failed", now()), KEEP)
-        self.write("failed", error=error)
+        self.write("failed", error=error, field=field)
 
     def is_stuck(self, row):
         """Whether this waited too long. Saying so also calls the build off."""
@@ -99,11 +100,21 @@ def job_state(job_id, *, workspace, user):
     if job.is_stuck(row):
         job.fail(BROKEN)
         row = job.read()
-    return _answer(job, state=row["state"], done=row["done"], total=row["total"], error=row["error"])
+    return _answer(
+        job, state=row["state"], done=row["done"], total=row["total"], error=row["error"], field=row["field"]
+    )
 
 
-def _answer(job, *, state, done, total, project_id=None, error=None):
-    return {"id": job.id, "state": state, "done": done, "total": total, "project_id": project_id, "error": error}
+def _answer(job, *, state, done, total, project_id=None, error=None, field=None):
+    return {
+        "id": job.id,
+        "state": state,
+        "done": done,
+        "total": total,
+        "project_id": project_id,
+        "error": error,
+        "field": field,
+    }
 
 
 def start_build(

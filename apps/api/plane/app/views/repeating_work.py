@@ -19,6 +19,7 @@ from plane.utils.repeating_rules import (
     RuleError,
     add_rule,
     change_rule,
+    made_from,
     next_dates,
     remove_rule,
     rules_data,
@@ -99,12 +100,13 @@ class RepeatRulesEndpoint(RepeatRulesBaseView):
         query = RulesQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
         query = query.validated_data
-        rules = self.rules(slug, project_id)
+        rules, extra = self.rules(slug, project_id), {}
         if "work_item" in query:
+            extra = {"made_from": made_from(rules, query["work_item"])}
             rules = rules.filter(issue_id=query["work_item"])
         page = sorted_rules(rules).select_related("issue", "created_by")
         page = list(page[query["offset"] : query["offset"] + query["limit"]])
-        return Response({"results": rules_data(page), "total": rules.count()})
+        return Response({"results": rules_data(page), "total": rules.count(), **extra})
 
     @allow_permission(TEAM)
     def post(self, request, slug, project_id):

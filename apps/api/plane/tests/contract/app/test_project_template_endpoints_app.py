@@ -283,7 +283,7 @@ class TestUsing:
         client = client_for(omar)
         response = use(client, roles={"r1": str(jo.id)})
         job = {"id": response.data["id"], "state": "waiting", "done": 0, "project_id": None, "error": None}
-        assert response.data == {**job, "total": response.data["total"]}
+        assert response.data == {**job, "field": None, "total": response.data["total"]}
         url = f"{BASE}jobs/{job['id']}/"
         assert client.get(url).data == response.data
         project = finish(response)
