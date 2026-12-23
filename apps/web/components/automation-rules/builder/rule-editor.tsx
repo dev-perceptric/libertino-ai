@@ -51,7 +51,8 @@ const rulesService = new AutomationRulesService();
 
 const CONFLICT_STATUS = 409;
 const NAME_ID = getPartId("name");
-const FOCUSABLE = "input, textarea, button";
+/** What someone fills in, before the buttons around it. */
+const FOCUSABLE = ["input, textarea, [role=combobox]", "button"];
 
 type Props = {
   workspaceSlug: string;
@@ -80,7 +81,8 @@ const isTouched = (item: TRuleMissing, before: TRuleContent, after: TRuleContent
 const showPart = (id: string) => {
   const element = document.getElementById(id);
   element?.scrollIntoView({ block: "start" });
-  element?.querySelector<HTMLElement>(FOCUSABLE)?.focus({ preventScroll: true });
+  const target = FOCUSABLE.map((selector) => element?.querySelector<HTMLElement>(selector)).find(Boolean);
+  target?.focus({ preventScroll: true });
 };
 
 /** Writes a rule: where, when, if and then, with the sentence next to it. */
@@ -177,17 +179,18 @@ export const RuleEditor = observer(function RuleEditor(props: Props) {
         setConflict({ name: error.changed_by });
         return;
       }
-      showErrorToast(
-        t(`automation_rules.${error.missing ? "builder.missing_title" : "toast.not_saved"}`),
-        error,
-        t("client_portal.common.try_again")
-      );
       if (error.missing) {
+        setToast({
+          type: "error",
+          title: t("automation_rules.toast.not_saved"),
+          message: t("automation_rules.builder.missing_description"),
+        });
         setMissing(error.missing);
         setToShow(error.missing[0]);
-      } else if (error.part) {
-        setToShow({ part: error.part, index: error.index ?? null, code: "" });
+        return;
       }
+      showErrorToast(t("automation_rules.toast.not_saved"), error, t("client_portal.common.try_again"));
+      if (error.part) setToShow({ part: error.part, index: error.index ?? null, code: "" });
     } finally {
       setSaving(undefined);
     }

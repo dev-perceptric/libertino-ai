@@ -4,7 +4,7 @@
     "project_title": "Aturan",
     "description": "Aturan yang mengerjakan langkah-langkah kecil untuk Anda, misalnya memberi tahu klien bahwa permintaannya sudah selesai.",
     "project_description": "Aturan yang berlaku di proyek ini. Beberapa berlaku di seluruh ruang kerja.",
-    "read_only": "Minta admin ruang kerja atau pemimpin proyek untuk mengubah aturan.",
+    "read_only": "Minta admin ruang kerja atau admin proyek untuk mengubah aturan.",
     "new": "Aturan baru",
     "tabs": {
       "rules": "Aturan Anda",

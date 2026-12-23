@@ -4,7 +4,7 @@
     "project_title": "Regeln",
     "description": "Regeln, die Ihnen kleine Schritte abnehmen, zum Beispiel einem Kunden Bescheid geben, wenn seine Anfrage erledigt ist.",
     "project_description": "Regeln, die in diesem Projekt arbeiten. Manche davon gelten im ganzen Arbeitsbereich.",
-    "read_only": "Bitten Sie einen Admin des Arbeitsbereichs oder die Projektleitung, eine Regel zu ändern.",
+    "read_only": "Bitten Sie einen Admin des Arbeitsbereichs oder des Projekts, eine Regel zu ändern.",
     "new": "Neue Regel",
     "tabs": {
       "rules": "Ihre Regeln",

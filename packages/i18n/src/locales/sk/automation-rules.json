@@ -4,7 +4,7 @@
     "project_title": "Pravidlá",
     "description": "Pravidlá, ktoré za vás robia drobné kroky, napríklad dajú klientovi vedieť, že je jeho požiadavka hotová.",
     "project_description": "Pravidlá, ktoré fungujú v tomto projekte. Niektoré fungujú v celom pracovnom priestore.",
-    "read_only": "O zmenu pravidla požiadajte správcu pracovného priestoru alebo vedúceho projektu.",
+    "read_only": "O zmenu pravidla požiadajte správcu pracovného priestoru alebo projektu.",
     "new": "Nové pravidlo",
     "tabs": {
       "rules": "Vaše pravidlá",

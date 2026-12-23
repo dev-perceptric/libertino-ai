@@ -4,7 +4,7 @@
     "project_title": "Reglas",
     "description": "Reglas que hacen los pasos pequeños por usted, como avisar a un cliente cuando su solicitud está lista.",
     "project_description": "Reglas que funcionan en este proyecto. Algunas funcionan en todo el espacio de trabajo.",
-    "read_only": "Pida a un administrador del espacio de trabajo o al líder del proyecto que cambie una regla.",
+    "read_only": "Pida a un administrador del espacio de trabajo o del proyecto que cambie una regla.",
     "new": "Nueva regla",
     "tabs": {
       "rules": "Sus reglas",

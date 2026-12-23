@@ -4,7 +4,7 @@
     "project_title": "Regels",
     "description": "Regels die de kleine stappen voor je doen, zoals een klant laten weten dat zijn verzoek klaar is.",
     "project_description": "Regels die in dit project werken. Sommige werken in de hele werkruimte.",
-    "read_only": "Vraag een beheerder van de werkruimte of de projectleider om een regel te wijzigen.",
+    "read_only": "Vraag een beheerder van de werkruimte of het project om een regel te wijzigen.",
     "new": "Nieuwe regel",
     "tabs": {
       "rules": "Je regels",
