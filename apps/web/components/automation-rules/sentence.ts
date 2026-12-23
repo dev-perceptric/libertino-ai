@@ -35,7 +35,7 @@ const MINUTES = "minutes";
 /** Fields whose values are texts of ours. */
 const FIELDS_WITH_CHOICES = new Set(["priority", "health", "state_group"]);
 /** Fields whose values are days. The server sends them as "2026-12-23". */
-const DATE_FIELDS = new Set(["start_date", "due_date", "completed_at", "created_at", "last_update", "date"]);
+const DATE_FIELDS = new Set(["start_date", "due_date", "completed_at", "created_at", "last_update", "date", "expected_close"]);
 /** A day isn't more or less than another one, it comes after or before it. */
 const DATE_OPS: Record<string, string | undefined> = { more: "after", less: "before" };
 

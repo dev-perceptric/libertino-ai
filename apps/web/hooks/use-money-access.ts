@@ -14,8 +14,11 @@ export const useMoneyAccess = (workspaceSlug: string) => {
   const { workspaceInfoBySlug } = useUserPermissions();
   const member = workspaceInfoBySlug(workspaceSlug);
   const role = Number(member?.role ?? 0);
+  const access = role === EUserPermissions.MEMBER ? member?.money_access : undefined;
   return {
     /** Every amount in the workspace */
-    seesAll: role === EUserPermissions.ADMIN || (role === EUserPermissions.MEMBER && member?.money_access === "all"),
+    seesAll: role === EUserPermissions.ADMIN || access === "all",
+    /** At least the amounts of their own budgets and deals */
+    seesSome: role === EUserPermissions.ADMIN || access === "own" || access === "all",
   };
 };

@@ -281,6 +281,20 @@ export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS: Record<string, IWorkspac
     access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
     highlight: (pathname: string, url: string) => pathname.includes(url),
   },
+  deals: {
+    key: "deals",
+    labelTranslationKey: "deals.title",
+    href: `/deals/`,
+    access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
+    highlight: (pathname: string, url: string) => pathname.includes(url),
+  },
+  contacts: {
+    key: "contacts",
+    labelTranslationKey: "contacts.title",
+    href: `/contacts/`,
+    access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
+    highlight: (pathname: string, url: string) => pathname.includes(url),
+  },
   dashboards: {
     key: "dashboards",
     labelTranslationKey: "dashboards.title",
@@ -327,7 +341,11 @@ export const WORKSPACE_NAVIGATION_GROUPS: TWorkspaceNavigationGroup[] = [
   {
     key: "clients",
     labelTranslationKey: "sidebar.groups.clients",
-    items: [WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["clients"]],
+    items: [
+      WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["deals"],
+      WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["clients"],
+      WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["contacts"],
+    ],
   },
   {
     key: "work",

@@ -178,6 +178,9 @@ export type TClientContact = {
   token?: string;
 };
 
+/** A lead becomes a client when a deal with them is won. */
+export type TClientStage = "lead" | "client" | "past";
+
 /** What an admin turns on or off for a person at a client. */
 export type TClientContactSwitch = "can_approve" | "handles_invoices";
 
@@ -200,6 +203,29 @@ export type TClientCompany = {
   created_at: string;
   /** Their people can't open the portal since then. */
   archived_at: string | null;
+  stage: TClientStage;
+  website: string;
+  phone: string;
+  /** Who looks after them */
+  owner: { id: string; name: string; avatar_url: string | null } | null;
+  /** Only for people who see amounts. */
+  note?: string;
+};
+
+/** What people who see every amount can change on a client. */
+export type TClientDetailsPayload = {
+  stage: TClientStage;
+  website: string;
+  phone: string;
+  owner_id: string | null;
+  note: string;
+};
+
+export type TClientSummary = {
+  open_requests: number;
+  waiting_reviews: number;
+  /** Missing when there's nothing to say */
+  left_this_month?: { left_minutes: number; over_minutes: number };
 };
 
 export type TClientCompanyPayload = {
