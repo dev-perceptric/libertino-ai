@@ -22,6 +22,7 @@ from plane.db.models import (
     UserNotificationPreference,
     WorkspaceMember,
 )
+from plane.utils.notify import hidden_senders
 from plane.utils.paginator import BasePaginator
 from plane.utils.order_queryset import NOTIFICATION_ORDER_BY_ALLOWLIST, sanitize_order_by
 from plane.app.permissions import allow_permission, ROLE
@@ -55,6 +56,11 @@ class NotificationViewSet(BaseViewSet, BasePaginator):
         mentioned = request.GET.get("mentioned", False)
         q_filters = Q()
 
+        # Other records than work items come along until the list is narrowed to some work items
+        records = Q(sender__startswith="module:")
+        narrowed = type != "all" and not {"assigned", "created", "subscribed"} <= set(type.split(","))
+        shown = Q(entity_name="issue") if narrowed else Q(entity_name="issue") | records
+
         intake_issue = Issue.objects.filter(
             pk=OuterRef("entity_identifier"),
             issue_intake__status__in=[0, 2, -2],
@@ -63,7 +69,8 @@ class NotificationViewSet(BaseViewSet, BasePaginator):
 
         notifications = (
             Notification.objects.filter(workspace__slug=slug, receiver_id=request.user.id)
-            .filter(entity_name="issue")
+            .filter(shown)
+            .exclude(sender__in=hidden_senders(slug))
             .annotate(is_inbox_issue=Exists(intake_issue))
             .annotate(is_intake_issue=Exists(intake_issue))
             .annotate(
@@ -133,6 +140,10 @@ class NotificationViewSet(BaseViewSet, BasePaginator):
                     "pk", flat=True
                 )
                 q_filters |= Q(entity_identifier__in=issue_ids)
+
+        # An empty filter lets everything through already
+        if q_filters and not narrowed:
+            q_filters |= records
 
         # Apply the combined Q object filters
         notifications = notifications.filter(q_filters)
@@ -213,6 +224,7 @@ class UnreadNotificationEndpoint(BaseAPIView):
                 snoozed_till__isnull=True,
             )
             .exclude(sender__icontains="mentioned")
+            .exclude(sender__in=hidden_senders(slug))
             .count()
         )
 
@@ -243,6 +255,7 @@ class MarkAllReadNotificationViewSet(BaseViewSet):
 
         notifications = (
             Notification.objects.filter(workspace__slug=slug, receiver_id=request.user.id, read_at__isnull=True)
+            .exclude(sender__in=hidden_senders(slug))
             .select_related("workspace", "project", "triggered_by", "receiver")
             .order_by("snoozed_till", "-created_at")
         )
