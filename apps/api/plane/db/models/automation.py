@@ -4,7 +4,6 @@
 
 # Django imports
 from django.conf import settings
-from django.contrib.postgres.indexes import GinIndex
 from django.db import models
 from django.db.models import Q
 
@@ -57,6 +56,9 @@ class Automation(BaseModel):
     failures = models.PositiveSmallIntegerField(default=0)
     # The last day a rule on the clock was started
     clock_done_on = models.DateField(null=True, blank=True)
+    # The projects it looked at last time, as ids. What's in a new one is left alone. Empty: it was stopped for all,
+    # so it starts from now
+    seen_projects = models.JSONField(null=True, blank=True)
 
     class Meta:
         indexes = [models.Index(fields=["workspace", "state", "trigger_key"], name="automation_trigger_idx")]
@@ -144,8 +146,6 @@ class AutomationRun(BaseModel):
             models.Index(fields=["automation", "created_at"], name="automation_run_created_idx"),
             models.Index(fields=["record_type", "record_id"], name="automation_run_record_idx"),
             models.Index(fields=["workspace", "created_at"], name="automation_run_workspace_idx"),
-            # For the history of a work item, which asks which runs changed it
-            GinIndex(fields=["touched"], opclasses=["jsonb_path_ops"], name="automation_run_touched_idx"),
             # Looked through every few minutes, and nearly always empty
             models.Index(fields=["created_at"], condition=Q(state=RunState.WAITING), name="automation_run_waiting_idx"),
         ]
@@ -163,6 +163,8 @@ class AutomationMark(BaseModel):
 
     automation = models.ForeignKey(Automation, on_delete=models.CASCADE, related_name="marks")
     record_id = models.UUIDField()
+    # The conditions weren't true for it. The rule starts once they are, while the record is still over the line
+    is_open = models.BooleanField(default=False)
 
     class Meta:
         constraints = [
@@ -172,6 +174,36 @@ class AutomationMark(BaseModel):
         verbose_name_plural = "Automation Marks"
         db_table = "automation_marks"
         ordering = ("created_at",)
+
+
+class AutomationTrace(BaseModel):
+    """What a rule did to a record, for the history of that record. Stays when the rule and its runs are gone."""
+
+    workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="automation_traces")
+    # No foreign keys: these outlive what they name
+    automation_id = models.UUIDField()
+    run_id = models.UUIDField()
+    rule_name = models.CharField(max_length=120)
+    # Where the rule worked, so only people who could see it read its name
+    is_everywhere = models.BooleanField(default=False)
+    project_ids = models.JSONField(default=list)
+    record_type = models.CharField(max_length=40)
+    record_id = models.UUIDField()
+    do = models.CharField(max_length=30)
+    # Finds the lines in the history of the work item
+    epoch = models.FloatField(null=True, blank=True)
+    comment_id = models.UUIDField(null=True, blank=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["record_type", "record_id", "created_at"], name="automation_trace_record_idx"),
+            # What a rule only said leaves after a while
+            models.Index(fields=["created_at"], condition=Q(epoch__isnull=True), name="automation_trace_said_idx"),
+        ]
+        verbose_name = "Automation Trace"
+        verbose_name_plural = "Automation Traces"
+        db_table = "automation_traces"
+        ordering = ("-created_at",)
 
 
 class AutomationSettings(BaseModel):

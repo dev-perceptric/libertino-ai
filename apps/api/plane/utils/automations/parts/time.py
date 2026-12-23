@@ -13,7 +13,8 @@ from django.utils import timezone
 
 # Module imports
 from plane.db.models import TimeEntry
-from plane.utils.automations.dates import short_date
+from plane.utils.automations.dates import as_day
+from plane.utils.automations.languages import short_date
 from plane.utils.automations.parts.base import (
     About,
     Field,
@@ -72,7 +73,7 @@ class TimeEntryAbout(About):
             show=lambda entry, ctx: getattr(TimeEntryAbout().client(entry, ctx), "name", ""),
         ),
         Field("minutes", "number", "minutes", show=lambda entry, ctx: str(entry.minutes)),
-        Field("date", "date", "date", show=lambda entry, ctx: short_date(entry.date)),
+        Field("date", "date", "date", show=lambda entry, ctx: as_day(entry.date)),
         Field("is_billable", "yes_no", "is_billable"),
     ]
 
@@ -102,7 +103,7 @@ TimeEntryAbout.words = [
     Word("name", lambda entry, ctx: TimeEntryAbout().name(entry)),
     Word("person", lambda entry, ctx: person_name(entry.user)),
     Word("minutes", lambda entry, ctx: str(entry.minutes)),
-    Word("date", lambda entry, ctx: short_date(entry.date)),
+    Word("date", lambda entry, ctx: short_date(entry.date, ctx.language)),
     Word("client", client_name(TimeEntryAbout)),
     Word("project", lambda entry, ctx: entry.project.name),
     Word("lead", lambda entry, ctx: person_name(entry.project.project_lead)),

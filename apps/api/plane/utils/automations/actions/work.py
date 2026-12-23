@@ -21,11 +21,27 @@ from plane.db.models import (
     ProjectMember,
     State,
 )
-from plane.utils.automations.actions.base import Action, Fail, Plan, Skip, new_epoch, record_change, tell_webhooks
-from plane.utils.automations.actions.client import has_client_message, shared_item, take_client_message
-from plane.utils.automations.dates import day_after, short_date
+from plane.utils.automations.actions.base import (
+    Action,
+    Fail,
+    NewWork,
+    Plan,
+    Skip,
+    new_epoch,
+    record_change,
+    tell_webhooks,
+)
+from plane.utils.automations.actions.client import (
+    has_client_message,
+    knows_record,
+    shared_item,
+    take_client_message,
+    take_progress_email,
+)
+from plane.utils.automations.dates import as_day, day_after
+from plane.utils.automations.parts.base import full_url, team_ids
 from plane.utils.automations.people import find
-from plane.utils.client_portal import person_name
+from plane.utils.client_portal import companies_for_project, person_name
 from plane.utils.time_tracking import team_project_ids, work_item_label
 
 MAX_NAME = 255
@@ -52,6 +68,12 @@ def assignable(people, project):
         [person for person in people if person.id in ids],
         [person_name(person) for person in people if person.id not in ids],
     )
+
+
+def sees_new_work(project):
+    """The client who can see whatever is made in this project, or None. The same question as ``share_new_work``."""
+    companies = list(companies_for_project(project.id)[:2])
+    return companies[0] if len(companies) == 1 and companies[0].shares_new_work else None
 
 
 def save(serializer):
@@ -136,11 +158,11 @@ class Change(Action):
             elif start != issue.start_date:
                 changed["start_date"] = (issue.start_date, start)
         if changed and start and due and start > due:
-            plan.note("dates_crossed", start=short_date(start), due=short_date(due))
+            plan.note("dates_crossed", start=as_day(start), due=as_day(due))
             return
         for field, (old, new) in changed.items():
             column = "target_date" if field == "due_date" else field
-            self.changes(plan, field, short_date(old), short_date(new), **{column: new.isoformat()})
+            self.changes(plan, field, as_day(old), as_day(new), **{column: new.isoformat()})
 
     def plan_priority(self, data, issue, run, plan):
         new = data.get("priority")
@@ -187,6 +209,8 @@ class Change(Action):
             save(IssueCreateSerializer(issue, data=data, partial=True, context={"project_id": issue.project_id}))
             record_change(run, "issue.activity.updated", issue, data, before, epoch)
             tell_webhooks(run, "issue", issue.id, data, before)
+        if "state_id" in data and not take_progress_email(issue, run):
+            plan.note("progress_not_sent")
         if module := plan.data["module"]:
             ModuleIssue.objects.create(issue=issue, module=module, project=issue.project)
             record_change(run, "module.activity.created", issue, {"module_id": str(module.id)}, epoch=epoch)
@@ -225,8 +249,18 @@ class MakeWorkItem(Action):
     def plan(self, data, run):
         project = self.project(data, run)
         plan = Plan()
-        name = " ".join(run.fill(data["name"])[0].split())[:MAX_NAME]
-        text, _ = run.fill(data.get("text"))
+        # Everyone who works there reads it, and with some clients, the client reads its name
+        team, client = team_ids(project), sees_new_work(project)
+        name, left_out = run.fill(
+            data["name"],
+            readers=team,
+            client=client is not None,
+            record=client is None or knows_record(client, run),
+        )
+        name = " ".join(name.split())[:MAX_NAME]
+        text, also_left_out = run.fill(data.get("text"), readers=team)
+        if left_out or also_left_out:
+            plan.note("left_out", words=list(dict.fromkeys(left_out + also_left_out)))
         people, outside = assignable(find(data.get("people") or (), run.about, run.record, run.ctx), project)
         if outside:
             plan.note("not_on_project", names=outside)
@@ -253,13 +287,17 @@ class MakeWorkItem(Action):
             "name": name,
             "text": text,
             "person": ", ".join(map(person_name, people)),
-            "due_date": short_date(due),
+            "due_date": as_day(due),
             "priority": data.get("priority") or "none",
             "label": ", ".join(label.name for label in labels),
         }
+        if run.asker and project.id not in team_project_ids(run.asker, run.slug):
+            # They try out someone else's rule, and it makes work where they can't look
+            values["project"] = values["label"] = ""
+            plan.note("hidden_project")
         plan.changes = [{"field": field, "old": "", "new": value} for field, value in values.items() if value]
         if run.is_test:
-            run.made[run.index] = name
+            run.made[run.index] = NewWork(name, full_url(f"/{run.slug}/"), project)
         return plan
 
     def do(self, plan, run):
@@ -277,7 +315,7 @@ class MakeWorkItem(Action):
         issue.project = project
         record_change(run, "issue.activity.created", issue, data, epoch=epoch)
         tell_webhooks(run, "issue", issue.id, data)
-        run.made[run.index] = issue
+        run.made[run.index] = NewWork.of(issue, run.slug)
         run.touch(issue.id, ["created"])
         return {"params": {"name": work_item_label(issue)}, "epoch": epoch, "item_id": str(issue.id)}
 
@@ -290,8 +328,10 @@ class Comment(Action):
         item = shared_item(issue, run) if for_client else None
         if for_client and item is None:
             raise Skip("not_shared")
-        # The whole project reads it, so nobody's own access counts
-        text, left_out = run.fill(data["text"], client=for_client)
+        # The whole project reads it
+        text, left_out = run.fill(data["text"], client=for_client, readers=team_ids(issue.project))
+        if not text.strip():
+            raise Skip("nothing_to_say")
         to = item.company.name if item else ""
         return Plan(
             messages=[{"to": to, "subject": "", "text": text, "left_out": left_out}],

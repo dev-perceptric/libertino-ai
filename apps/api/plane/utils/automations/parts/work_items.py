@@ -22,7 +22,6 @@ from plane.utils.automations.parts.base import (
     Trigger,
     Word,
     all_of,
-    as_text,
     assigned_to,
     assignees,
     client_name,
@@ -36,7 +35,7 @@ from plane.utils.automations.parts.base import (
     own_text,
     work_words,
 )
-from plane.utils.automations.dates import short_date
+from plane.utils.automations.dates import as_day
 from plane.utils.client_portal import person_name
 from plane.utils.time_tracking import work_item_label
 
@@ -137,7 +136,7 @@ class WorkItemAbout(About):
             "priority",
             choices=PRIORITIES,
             can_change=True,
-            show=lambda issue, ctx: as_text(issue.priority),
+            show=lambda issue, ctx: issue.priority,
         ),
         Field(
             "label",
@@ -149,8 +148,8 @@ class WorkItemAbout(About):
             show=label_names,
         ),
         Field("module", "ids", match=in_module, of="module", can_change=True, one_project=True),
-        Field("start_date", "date", "start_date", show=lambda issue, ctx: short_date(issue.start_date)),
-        Field("due_date", "date", "target_date", show=lambda issue, ctx: short_date(issue.target_date)),
+        Field("start_date", "date", "start_date", show=lambda issue, ctx: as_day(issue.start_date)),
+        Field("due_date", "date", "target_date", show=lambda issue, ctx: as_day(issue.target_date)),
         Field("completed_at", "date", "completed_at", is_moment=True),
         Field("created_at", "date", "created_at", is_moment=True),
         Field("is_late", "yes_no", match=is_late),

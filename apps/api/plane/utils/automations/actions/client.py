@@ -14,11 +14,12 @@ from django.utils import timezone
 from django.template.defaultfilters import linebreaksbr
 
 # Module imports
+from plane.bgtasks.client_portal_task import _contact_emails, progress_of
 from plane.bgtasks.client_portal_task import _send as send_portal_email
 from plane.db.models import AutomationRun, ClientCompany, ClientContact, ClientWorkItem, ReviewRound
 from plane.utils.automations.actions.base import Action, Fail, Plan, Skip
 from plane.utils.automations.parts.base import full_url
-from plane.utils.client_portal import companies_for_project, person_name
+from plane.utils.client_portal import client_items, companies_for_project, person_name
 from plane.utils.exception_logger import log_exception
 
 MAX_CLIENT_MESSAGES = 5
@@ -70,6 +71,35 @@ def take_client_message(company, run):
     return True
 
 
+def take_progress_email(issue, run):
+    """Finishing or closing what a client asked for sends them an email. When a rule does it, it counts as one of its
+    messages. False when there are none left: the change stays, and the client sees it in the portal."""
+    item = client_items().filter(issue_id=issue.id, is_shared=True, is_request=True).first()
+    progress = progress_of(item) if item else ""
+    # As ``_email_progress`` decides it
+    if not progress or progress == item.last_notified or (progress == "accepted" and item.last_notified):
+        return True
+    if not _contact_emails(item, exclude_user_id=run.owner.id):
+        return True
+    if has_client_message(item.company, run.ctx) if run.is_test else take_client_message(item.company, run):
+        return True
+    ClientWorkItem.objects.filter(pk=item.pk).update(last_notified=progress)
+    return False
+
+
+def knows_record(company, run):
+    """Whether this client can know about the record the rule runs for."""
+    if run.record is None:
+        return False
+    if issue := run.about.work_item(run.record):
+        item = shared_item(issue, run)
+        return item is not None and item.company_id == company.id
+    if run.about.key == "project":
+        return companies_for_project(run.record.id).filter(pk=company.pk).exists()
+    client = run.about.client(run.record, run.ctx)
+    return client is not None and client.pk == company.pk
+
+
 class EmailClient(Action):
     key = "email_client"
     in_transaction = False
@@ -118,6 +148,9 @@ class EmailClient(Action):
                 }
             )
             plan.data["paths"].append(path)
+        # Without the words they can't read, there can be nothing left
+        if not all(message["subject"] and message["text"].strip() for message in plan.messages):
+            raise Skip("nothing_to_say")
         return plan
 
     def check(self, plan, run):

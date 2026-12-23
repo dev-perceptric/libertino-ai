@@ -36,6 +36,7 @@ from plane.db.models import (
 from plane.tests.factories import ProjectFactory, ProjectMemberFactory, UserFactory, WorkspaceMemberFactory
 from plane.utils import modules
 from plane.utils.automations.engine import on_event
+from plane.utils.time_tracking import team_project_ids
 
 BASE = "/api/workspaces/northside"
 GROUPS = {"Backlog": "backlog", "Todo": "unstarted", "Doing": "started", "Done": "completed", "Cancelled": "cancelled"}
@@ -161,6 +162,8 @@ def add_rule(owner, workspace, trigger="work_item.created", actions=(), state="o
     projects = data.pop("projects", ())
     if projects:
         data |= {"is_everywhere": False, "project_ids": [str(project.id) for project in projects]}
+    # As if it was turned on before there was anything to see, so it starts for whatever a test adds
+    data.setdefault("seen_projects", [str(pk) for pk in team_project_ids(owner, workspace.slug)])
     return Automation.objects.create(
         workspace=workspace, owner=owner, state=state, trigger_key=data["trigger"]["key"], **data
     )

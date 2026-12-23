@@ -16,7 +16,7 @@ from plane.utils.activity import Change, record_activity
 from plane.utils.automations.access import Editor
 from plane.utils.automations.content import CONTENT_FIELDS, clean_content, content_of, missing_parts, problems
 from plane.utils.automations.errors import RuleError
-from plane.utils.automations.marks import seed
+from plane.utils.automations.marks import look_again, seed
 from plane.utils.automations.parts import Offer, recipes
 from plane.utils.client_portal import person_name
 
@@ -143,6 +143,8 @@ def change(automation, data, user):
         write_version(automation, changed, user, was=was)
     if is_on and {"on", "where", "when", "owner"} & set(changed):
         automation.left_alone = seed(automation)
+    elif is_on and "if" in changed:
+        look_again(automation)
     return automation
 
 

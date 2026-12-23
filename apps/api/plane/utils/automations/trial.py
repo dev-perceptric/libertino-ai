@@ -86,6 +86,9 @@ def _list_of(work):
         is_everywhere=automation.is_everywhere,
         project_ids=automation.project_ids,
     )
+    if work.asker.id != automation.owner_id:
+        # Whoever tries it reads along, so only what they can open themselves
+        rows = rows.filter(pk__in=work.about.rows(work.asker, work.slug).values("pk"))
     return list(rows.order_by("created_at", "id")[:MAX_RECORDS])
 
 

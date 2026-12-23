@@ -19,8 +19,8 @@ from django.db import transaction
 
 # Module imports
 from plane.bgtasks.issue_activities_task import issue_activity
-from plane.utils.automations.parts.base import full_url, issue_url
-from plane.utils.automations.words import fill, words_in
+from plane.utils.automations.parts.base import full_url, issue_url, open_to_all
+from plane.utils.automations.words import NEW_ITEM_WORDS, fill, words_in
 from plane.utils.time_tracking import work_item_label
 
 
@@ -57,6 +57,19 @@ class Plan:
         self.notes.append({"code": code, "params": params})
 
 
+@dataclass(frozen=True)
+class NewWork:
+    """Work a step made, for the words of later steps."""
+
+    label: str
+    url: str
+    project: Any
+
+    @classmethod
+    def of(cls, issue, slug):
+        return cls(work_item_label(issue), full_url(issue_url(issue, slug)), issue.project)
+
+
 @dataclass
 class RunCtx:
     """One rule at work on one record."""
@@ -71,7 +84,7 @@ class RunCtx:
     asker: Any = None
     # The records of a list, for one message about all of them
     records: list | None = None
-    # New work by the number of the step that made it. In a test only its name is known
+    # ``NewWork`` by the number of the step that made it. In a test only its name is known
     made: dict = field(default_factory=dict)
     # What a step kept when it ran before, for a second try
     before: dict = field(default_factory=dict)
@@ -89,19 +102,31 @@ class RunCtx:
     def owner(self):
         return self.ctx.owner
 
-    def extra_words(self):
-        """The words earlier steps bring along."""
+    def extra_words(self, user_ids):
+        """The words earlier steps bring along, when all of these people can open what was made."""
         made = [item for index, item in sorted(self.made.items()) if index < self.index]
-        if not made:
+        if not made or not open_to_all([made[-1].project.id], user_ids, self.slug):
             return {}
-        issue = made[-1]
-        if isinstance(issue, str):
-            return {"new_item": issue, "new_item_link": full_url(f"/{self.slug}/")}
-        return {"new_item": work_item_label(issue), "new_item_link": full_url(issue_url(issue, self.slug))}
+        return {"new_item": made[-1].label, "new_item_link": made[-1].url}
 
-    def fill(self, text, extra=None, **reader):
-        extra = {**self.extra_words(), **(extra or {})}
-        return fill(text, self.about, self.record, self.ctx, extra=extra, asker=self.asker, **reader)
+    def fill(self, text, extra=None, *, reader=None, readers=(), client=False, record=True):
+        """Fill in the words of a text. ``reader`` is one person, ``readers`` the ids of everyone who'll see it.
+        ``record`` says whether the reader may know of the record at all."""
+        extra = dict(extra or {})
+        if NEW_ITEM_WORDS & set(words_in(text)):
+            people = {user.id for user in (reader, self.asker) if user} | set(readers)
+            extra |= self.extra_words(people or {self.owner.id})
+        return fill(
+            text,
+            self.about,
+            self.record if record else None,
+            self.ctx,
+            extra=extra,
+            asker=self.asker,
+            reader=reader,
+            readers=readers,
+            client=client,
+        )
 
     def refresh(self):
         """Read the record again after a change, so the next steps see it as it is now."""
@@ -136,7 +161,7 @@ class Action:
 def depends_on(actions, index):
     """The step that makes the work item this one writes about, if there is one."""
     texts = " ".join(str(actions[index].get(key) or "") for key in ("text", "subject", "name"))
-    if not {"new_item", "new_item_link"} & set(words_in(texts)):
+    if not NEW_ITEM_WORDS & set(words_in(texts)):
         return None
     return next((step for step in range(index - 1, -1, -1) if actions[step]["do"] == "make_work_item"), None)
 

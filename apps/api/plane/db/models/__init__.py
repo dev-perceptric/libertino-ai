@@ -111,6 +111,7 @@ from .automation import (
     AutomationRun,
     AutomationSettings,
     AutomationState,
+    AutomationTrace,
     AutomationVersion,
     RunState,
 )

@@ -48,9 +48,13 @@ class Tell(Action):
             if not plan.people:
                 raise Skip("cannot_open", names=left)
             plan.note("cannot_open", names=left)
-        for person in plan.people:
-            text, left_out = run.fill(data["text"], reader=person)
-            plan.messages.append(self.message(person, text, left_out))
+        filled = [(person, *run.fill(data["text"], reader=person)) for person in plan.people]
+        plan.people = [person for person, text, _ in filled if text.strip()]
+        if not plan.people:
+            raise Skip("nothing_to_say")
+        plan.messages = [self.message(person, text, left_out) for person, text, left_out in filled if text.strip()]
+        if empty := [person_name(person) for person, text, _ in filled if not text.strip()]:
+            plan.note("nothing_to_say", names=empty)
         url = run.about.url(run.record, run.slug) if run.record else f"/{run.slug}/"
         plan.data = {"url": url, "by_email": data.get("by_email"), "button": "Open it"}
         return plan

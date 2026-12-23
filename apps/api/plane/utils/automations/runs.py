@@ -16,8 +16,8 @@ from django.db import transaction
 from django.utils import timezone
 
 # Module imports
-from plane.db.models import Automation, AutomationRun, AutomationState, Issue, RunState
-from plane.utils.automations.actions import ACTIONS, Fail, RunCtx, Skip, depends_on
+from plane.db.models import Automation, AutomationRun, AutomationState, AutomationTrace, Issue, RunState
+from plane.utils.automations.actions import ACTIONS, Fail, NewWork, RunCtx, Skip, depends_on
 from plane.utils.automations.conditions import check
 from plane.utils.automations.content import missing_parts, problems
 from plane.utils.automations.engine import is_stopped, pause, queue, works_for
@@ -156,6 +156,7 @@ def run_steps(work):
             run.steps = [*run.steps[:index], step, *run.steps[index + 1 :]]
             _do_step(work, index, action, step)
             run.save()
+            leave_trace(run, automation, step)
     states = {step["state"] for step in run.steps}
     if RunState.FAILED in states:
         finish(run, RunState.FAILED, "step")
@@ -163,12 +164,33 @@ def run_steps(work):
         finish(run, *((RunState.DONE,) if RunState.DONE in states else (RunState.SKIPPED, "step")))
 
 
+def leave_trace(run, automation, step):
+    """What this step did, for the history of the record it did it to."""
+    # A step says which work item it changed. Without one it was about the record itself
+    record_type, record_id = ("work_item", step["item_id"]) if step.get("item_id") else (run.record_type, run.record_id)
+    if step["state"] != RunState.DONE or not record_id:
+        return
+    AutomationTrace.objects.create(
+        workspace_id=run.workspace_id,
+        automation_id=automation.id,
+        run_id=run.id,
+        rule_name=automation.name,
+        is_everywhere=automation.is_everywhere,
+        project_ids=automation.project_ids,
+        record_type=record_type,
+        record_id=record_id,
+        do=step["do"],
+        epoch=step.get("epoch"),
+        comment_id=step.get("comment_id"),
+    )
+
+
 def _remember(work, index, step):
     """On a second try, later steps can still name what was made the first time."""
     if step["do"] == "make_work_item":
         issue = Issue.objects.filter(pk=step.get("item_id")).select_related("project").first()
         if issue:
-            work.made[index] = issue
+            work.made[index] = NewWork.of(issue, work.slug)
 
 
 def _do_step(work, index, action, step):
