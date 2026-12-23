@@ -30,6 +30,16 @@
       "two_clients": "This project is for two clients. Pick a line, or save it without one."
     },
     "lock": {
+      "approved": "{name} approved this on {date}.",
+      "approved_before": "This was approved when your workspace started approving hours.",
+      "reopen": "Reopen it to change the hours.",
+      "ask_to_reopen": "Ask {name} to reopen it if the hours are wrong.",
+      "ask_admin_to_reopen": "Ask an admin to reopen it if the hours are wrong.",
+      "finished": "This budget is finished, so its hours stay as they are.",
+      "reopen_budget": "Reopen the budget to change them.",
+      "ask_to_reopen_budget": "Ask an admin to reopen the budget if they're wrong.",
+      "closed_month": "{period} is closed, so its hours stay as they are.",
+      "ask_to_change": "Ask an admin to change them.",
       "line_can_change": "You can still change the project, the work item and the line."
     },
     "timer": {
@@ -136,7 +146,7 @@
       "day_before": "Day before",
       "day_after": "Day after",
       "keys": "Type 1:30, 1.5 or 9-10:30. Enter saves and goes down, Escape brings back the old hours, and Ctrl+Enter opens the notes.",
-      "entries": "{count, plural, one {{count} entry} other {{count} entries}}",
+      "many": "{count, plural, one {# entry on this day. Press Enter to open it.} other {# entries on this day. Press Enter to open them.}}",
       "has_note": "Has a note",
       "saving": "Saving",
       "open_entries": "Hours and notes: {name}",
@@ -226,7 +236,8 @@
       "empty": "{name} sent this week without hours.",
       "own": "This is your own week, so someone else says yes to it.",
       "not_yours": "This week waits for someone else.",
-      "history": "History"
+      "history": "History",
+      "leave": "Your notes aren't sent yet. Leave anyway?"
     },
     "reopen": {
       "action": "Reopen",

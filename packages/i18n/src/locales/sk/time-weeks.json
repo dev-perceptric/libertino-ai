@@ -30,6 +30,16 @@
       "two_clients": "Tento projekt je pre dvoch klientov. Vyberte položku alebo uložte bez nej."
     },
     "lock": {
+      "approved": "{name}: hodiny schválené {date}.",
+      "approved_before": "Tieto hodiny boli schválené, keď váš pracovný priestor začal hodiny schvaľovať.",
+      "reopen": "Ak ich chcete zmeniť, znova ich otvorte.",
+      "ask_to_reopen": "Ak hodiny nesedia, znova ich môže otvoriť {name}.",
+      "ask_admin_to_reopen": "Ak hodiny nesedia, požiadajte správcu, aby ich znova otvoril.",
+      "finished": "Tento rozpočet je dokončený, takže jeho hodiny zostávajú bez zmeny.",
+      "reopen_budget": "Ak ich chcete zmeniť, znova otvorte rozpočet.",
+      "ask_to_reopen_budget": "Ak nesedia, požiadajte správcu, aby rozpočet znova otvoril.",
+      "closed_month": "{period}: obdobie je uzavreté, takže hodiny zostávajú bez zmeny.",
+      "ask_to_change": "Požiadajte správcu, aby ich zmenil.",
       "line_can_change": "Projekt, pracovnú položku a položku rozpočtu môžete stále zmeniť."
     },
     "timer": {
@@ -136,7 +146,7 @@
       "day_before": "Predchádzajúci deň",
       "day_after": "Ďalší deň",
       "keys": "Zadajte 1:30, 1,5 alebo 9-10:30. Enter uloží a prejde nadol, Escape vráti pôvodné hodiny a Ctrl+Enter otvorí poznámky.",
-      "entries": "{count, plural, one {# záznam} few {# záznamy} many {# záznamu} other {# záznamov}}",
+      "many": "{count, plural, one {# záznam v tento deň. Klávesom Enter ho otvoríte.} few {# záznamy v tento deň. Klávesom Enter ich otvoríte.} many {# záznamu v tento deň. Klávesom Enter ich otvoríte.} other {# záznamov v tento deň. Klávesom Enter ich otvoríte.}}",
       "has_note": "Má poznámku",
       "saving": "Ukladá sa",
       "open_entries": "Hodiny a poznámky: {name}",
@@ -226,7 +236,8 @@
       "empty": "{name}: tento týždeň bol odoslaný bez hodín.",
       "own": "Je to váš vlastný týždeň, takže ho schvaľuje niekto iný.",
       "not_yours": "Tento týždeň čaká na niekoho iného.",
-      "history": "História"
+      "history": "História",
+      "leave": "Vaše poznámky ešte nie sú odoslané. Napriek tomu odísť?"
     },
     "reopen": {
       "action": "Znova otvoriť",

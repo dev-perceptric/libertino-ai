@@ -54,7 +54,22 @@ export type TUsedUpConflict = {
 export type TEntryApproval = "open" | "waiting" | "approved" | "sent_back";
 
 /** Why the hours stay as they are, and what would change that. */
-export type TTimeLock = { reason: string; text: string; opens: string };
+export type TTimeLock = {
+  reason: string;
+  /** Why, and what the reader can do about it. In English, for locks without keys. */
+  text: string;
+  opens: string;
+  text_key: string;
+  opens_key: string;
+  /** What the keys fill in. Days as YYYY-MM-DD. */
+  params: {
+    name?: string;
+    date?: string;
+    first?: string;
+    last?: string;
+    every?: "week" | "month" | "quarter" | "year";
+  };
+};
 
 export type TTimeEntryPayload = {
   minutes: number;

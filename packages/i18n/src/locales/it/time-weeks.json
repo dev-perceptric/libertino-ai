@@ -30,6 +30,16 @@
       "two_clients": "Questo progetto è per due clienti. Scelga una riga, oppure salvi senza."
     },
     "lock": {
+      "approved": "{name} ha approvato queste ore il {date}.",
+      "approved_before": "Queste ore sono state approvate quando il Suo workspace ha iniziato ad approvare le ore.",
+      "reopen": "Le riapra per modificarle.",
+      "ask_to_reopen": "Chieda a {name} di riaprirle se non sono corrette.",
+      "ask_admin_to_reopen": "Chieda a un amministratore di riaprirle se non sono corrette.",
+      "finished": "Questo budget è concluso, quindi le sue ore restano come sono.",
+      "reopen_budget": "Riapra il budget per modificarle.",
+      "ask_to_reopen_budget": "Chieda a un amministratore di riaprire il budget se non sono corrette.",
+      "closed_month": "Periodo chiuso, le sue ore restano come sono: {period}.",
+      "ask_to_change": "Chieda a un amministratore di modificarle.",
       "line_can_change": "Può ancora cambiare il progetto, l'elemento di lavoro e la riga."
     },
     "timer": {
@@ -136,7 +146,7 @@
       "day_before": "Giorno precedente",
       "day_after": "Giorno successivo",
       "keys": "Scriva 1:30, 1,5 o 9-10:30. Invio salva e scende, Esc ripristina le ore di prima e Ctrl+Invio apre le note.",
-      "entries": "{count, plural, one {# registrazione} many {# registrazioni} other {# registrazioni}}",
+      "many": "{count, plural, one {# registrazione in questo giorno. Prema Invio per aprirla.} many {# registrazioni in questo giorno. Prema Invio per aprirle.} other {# registrazioni in questo giorno. Prema Invio per aprirle.}}",
       "has_note": "Ha una nota",
       "saving": "Salvataggio",
       "open_entries": "Ore e note: {name}",
@@ -226,7 +236,8 @@
       "empty": "{name} ha inviato questa settimana senza ore.",
       "own": "È la Sua settimana, quindi la approva qualcun altro.",
       "not_yours": "Questa settimana aspetta qualcun altro.",
-      "history": "Cronologia"
+      "history": "Cronologia",
+      "leave": "Le Sue note non sono ancora state inviate. Uscire comunque?"
     },
     "reopen": {
       "action": "Riapri",

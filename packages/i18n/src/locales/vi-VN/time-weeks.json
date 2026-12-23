@@ -30,6 +30,16 @@
       "two_clients": "Dự án này dành cho hai khách hàng. Hãy chọn một dòng hoặc lưu mà không có dòng."
     },
     "lock": {
+      "approved": "{name} đã duyệt số giờ này ngày {date}.",
+      "approved_before": "Số giờ này được duyệt khi không gian làm việc của bạn bắt đầu duyệt giờ.",
+      "reopen": "Hãy mở lại để sửa số giờ.",
+      "ask_to_reopen": "Hãy nhờ {name} mở lại nếu số giờ chưa đúng.",
+      "ask_admin_to_reopen": "Hãy nhờ quản trị viên mở lại nếu số giờ chưa đúng.",
+      "finished": "Ngân sách này đã kết thúc nên số giờ được giữ nguyên.",
+      "reopen_budget": "Hãy mở lại ngân sách để sửa.",
+      "ask_to_reopen_budget": "Hãy nhờ quản trị viên mở lại ngân sách nếu số giờ chưa đúng.",
+      "closed_month": "{period} đã đóng nên số giờ được giữ nguyên.",
+      "ask_to_change": "Hãy nhờ quản trị viên sửa.",
       "line_can_change": "Bạn vẫn có thể đổi dự án, mục công việc và dòng ngân sách."
     },
     "timer": {
@@ -136,7 +146,7 @@
       "day_before": "Ngày trước",
       "day_after": "Ngày sau",
       "keys": "Nhập 1:30, 1,5 hoặc 9-10:30. Enter lưu và chuyển xuống, Escape khôi phục số giờ cũ, còn Ctrl+Enter mở ghi chú.",
-      "entries": "{count, plural, one {# mục} other {# mục}}",
+      "many": "{count, plural, one {# mục trong ngày này. Nhấn Enter để mở.} other {# mục trong ngày này. Nhấn Enter để mở.}}",
       "has_note": "Có ghi chú",
       "saving": "Đang lưu",
       "open_entries": "Số giờ và ghi chú: {name}",
@@ -226,7 +236,8 @@
       "empty": "{name} đã gửi tuần này mà không có giờ nào.",
       "own": "Đây là tuần của chính bạn nên người khác sẽ duyệt.",
       "not_yours": "Tuần này đang chờ người khác.",
-      "history": "Lịch sử"
+      "history": "Lịch sử",
+      "leave": "Ghi chú của bạn chưa được gửi. Vẫn rời đi?"
     },
     "reopen": {
       "action": "Mở lại",

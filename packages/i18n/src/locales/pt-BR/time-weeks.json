@@ -30,6 +30,16 @@
       "two_clients": "Este projeto é de dois clientes. Escolha uma linha ou salve sem nenhuma."
     },
     "lock": {
+      "approved": "{name} aprovou estas horas em {date}.",
+      "approved_before": "Estas horas foram aprovadas quando seu espaço de trabalho começou a aprovar horas.",
+      "reopen": "Reabra para mudar as horas.",
+      "ask_to_reopen": "Peça a {name} para reabrir se as horas estiverem erradas.",
+      "ask_admin_to_reopen": "Peça a um administrador para reabrir se as horas estiverem erradas.",
+      "finished": "Este orçamento está concluído, então as horas dele ficam como estão.",
+      "reopen_budget": "Reabra o orçamento para mudar as horas.",
+      "ask_to_reopen_budget": "Peça a um administrador para reabrir o orçamento se elas estiverem erradas.",
+      "closed_month": "Período fechado, as horas ficam como estão: {period}.",
+      "ask_to_change": "Peça a um administrador para mudar as horas.",
       "line_can_change": "Você ainda pode mudar o projeto, o item de trabalho e a linha."
     },
     "timer": {
@@ -136,7 +146,7 @@
       "day_before": "Dia anterior",
       "day_after": "Dia seguinte",
       "keys": "Digite 1:30, 1,5 ou 9-10:30. Enter salva e desce, Escape traz as horas antigas de volta e Ctrl+Enter abre as notas.",
-      "entries": "{count, plural, one {# registro} many {# registros} other {# registros}}",
+      "many": "{count, plural, one {# registro neste dia. Pressione Enter para abrir.} many {# registros neste dia. Pressione Enter para abrir.} other {# registros neste dia. Pressione Enter para abrir.}}",
       "has_note": "Tem uma nota",
       "saving": "Salvando",
       "open_entries": "Horas e notas: {name}",
@@ -226,7 +236,8 @@
       "empty": "{name} enviou esta semana sem horas.",
       "own": "Esta é a sua própria semana, então outra pessoa a aprova.",
       "not_yours": "Esta semana espera por outra pessoa.",
-      "history": "Histórico"
+      "history": "Histórico",
+      "leave": "Suas notas ainda não foram enviadas. Sair mesmo assim?"
     },
     "reopen": {
       "action": "Reabrir",

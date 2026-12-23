@@ -30,6 +30,16 @@
       "two_clients": "Dieses Projekt gehört zu zwei Kunden. Wählen Sie eine Position aus oder speichern Sie ohne."
     },
     "lock": {
+      "approved": "{name} hat das am {date} genehmigt.",
+      "approved_before": "Das wurde genehmigt, als Ihr Workspace mit der Genehmigung von Stunden begann.",
+      "reopen": "Öffnen Sie es wieder, um die Stunden zu ändern.",
+      "ask_to_reopen": "Bitten Sie {name}, es wieder zu öffnen, falls die Stunden nicht stimmen.",
+      "ask_admin_to_reopen": "Bitten Sie einen Admin, es wieder zu öffnen, falls die Stunden nicht stimmen.",
+      "finished": "Dieses Budget ist abgeschlossen, daher bleiben seine Stunden, wie sie sind.",
+      "reopen_budget": "Öffnen Sie das Budget wieder, um sie zu ändern.",
+      "ask_to_reopen_budget": "Bitten Sie einen Admin, das Budget wieder zu öffnen, falls sie nicht stimmen.",
+      "closed_month": "{period} ist abgeschlossen, daher bleiben die Stunden, wie sie sind.",
+      "ask_to_change": "Bitten Sie einen Admin, sie zu ändern.",
       "line_can_change": "Projekt, Arbeitselement und Position können Sie weiterhin ändern."
     },
     "timer": {
@@ -136,7 +146,7 @@
       "day_before": "Tag davor",
       "day_after": "Tag danach",
       "keys": "Geben Sie 1:30, 1,5 oder 9-10:30 ein. Enter speichert und geht nach unten, Escape holt die alten Stunden zurück und Ctrl+Enter öffnet die Notizen.",
-      "entries": "{count, plural, one {# Eintrag} other {# Einträge}}",
+      "many": "{count, plural, one {# Eintrag an diesem Tag. Drücken Sie Enter, um ihn zu öffnen.} other {# Einträge an diesem Tag. Drücken Sie Enter, um sie zu öffnen.}}",
       "has_note": "Mit Notiz",
       "saving": "Wird gespeichert",
       "open_entries": "Stunden und Notizen: {name}",
@@ -226,7 +236,8 @@
       "empty": "{name} hat diese Woche ohne Stunden gesendet.",
       "own": "Das ist Ihre eigene Woche, deshalb genehmigt sie jemand anderes.",
       "not_yours": "Diese Woche wartet auf jemand anderen.",
-      "history": "Verlauf"
+      "history": "Verlauf",
+      "leave": "Ihre Notizen sind noch nicht gesendet. Trotzdem verlassen?"
     },
     "reopen": {
       "action": "Wieder öffnen",
