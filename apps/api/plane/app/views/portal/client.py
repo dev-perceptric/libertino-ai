@@ -76,6 +76,7 @@ from plane.utils.client_portal import (
 )
 from plane.utils.host import base_host
 from plane.utils.path_validator import sanitize_filename
+from plane.utils.registry import PORTAL_SECTIONS, load
 
 DOWNLOAD_LINK_SECONDS = 300
 
@@ -271,9 +272,13 @@ class PortalEndpoint(PortalBaseView):
     """What the portal shell and the request form need."""
 
     def get(self, request, slug):
+        contacts = active_contacts(request.user)
+        more = [section(self.companies, contacts) for section in load(PORTAL_SECTIONS)]
         return Response(
             {
                 **portal_settings_data(self.workspace),
+                # The pages in the menu. The last ones are there once they have something in them.
+                "sections": ["home", "requests", "files", *filter(None, more)],
                 "is_preview": self.is_preview,
                 "user": {
                     "name": "" if self.is_preview else person_name(request.user),

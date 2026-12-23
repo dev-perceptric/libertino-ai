@@ -108,6 +108,15 @@ def shown_links():
             issue__is_draft=False,
         )
         .select_related("issue__state", "issue__project")
+        .only(
+            "milestone_id",
+            "created_at",
+            "issue__name",
+            "issue__sequence_id",
+            "issue__completed_at",
+            "issue__state__group",
+            "issue__project__identifier",
+        )
         .order_by("issue__sequence_id")
     )
 

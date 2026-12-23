@@ -1,0 +1,59 @@
+{
+  "project_milestones": {
+    "title": "Milestones",
+    "add": "Add milestone",
+    "edit": "Edit milestone",
+    "options": "Options for {name}",
+    "empty": {
+      "title": "No milestones yet",
+      "description": "Add the dates that matter, such as the first design or the launch."
+    },
+    "name": "Name",
+    "name_placeholder": "First design",
+    "name_required": "Give the milestone a name.",
+    "date": "Date",
+    "date_placeholder": "Pick a date",
+    "date_required": "Pick a date for this milestone.",
+    "color": "Color",
+    "share_one": "Shared with {client}",
+    "share_label": "Shared with",
+    "share_hint": "They see the name and the date in their portal.",
+    "team_only": "Only the team",
+    "work": "Linked work",
+    "work_hint": "When all of it is finished, you're asked if the milestone is done.",
+    "link_work": "Link work items",
+    "unlink": "Remove {name}",
+    "work_done": "{done, number} of {total, number} done",
+    "done": "Done",
+    "next": "Next",
+    "days_late": "{count, plural, one {# day late} other {# days late}}",
+    "mark_done": "Mark as done",
+    "mark_planned": "Mark as planned",
+    "save": "Save milestone",
+    "question": "Is {name} done?",
+    "question_hint": "All linked work is finished.",
+    "yes": "Yes, it's done",
+    "not_yet": "Not yet",
+    "move": {
+      "title": "Tell {client} about the new date?",
+      "text": "{name} moves from {from} to {to}. The portal shows the new date either way.",
+      "reason": "Reason (optional)",
+      "reason_hint": "{client} reads this in the email.",
+      "back": "Back",
+      "silent": "Move without a message",
+      "tell": "Move and tell {client}",
+      "moved": "{name} moved",
+      "told": "{count, plural, one {# person at {client} gets an email.} other {# people at {client} get an email.}}"
+    },
+    "delete": {
+      "action": "Delete milestone",
+      "title": "Delete {name}?",
+      "text": "It disappears from the overview and from {client}'s portal. The linked work stays.",
+      "text_team": "It disappears from the overview. The linked work stays."
+    },
+    "load_error": "Milestones didn't load.",
+    "retry": "Try again",
+    "save_error": "The milestone wasn't saved",
+    "delete_error": "The milestone wasn't deleted"
+  }
+}

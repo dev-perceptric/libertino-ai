@@ -23,6 +23,7 @@ import { StatTile, StatTiles } from "@/components/common/stat-tiles";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
+import { MilestoneLine } from "@/components/milestones/milestone-line";
 import { dayOf, getIntlLocale, useDuration } from "@/components/time-tracking/helper";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
@@ -170,6 +171,7 @@ export const ProjectOverviewPage = observer(function ProjectOverviewPage(props: 
                 {project.description || t("project_overview.no_description")}
               </p>
             </div>
+            <MilestoneLine workspaceSlug={workspaceSlug} projectId={projectId} isArchived={Boolean(project.archived_at)} />
             {overview ? (
               <>
                 {renderTiles()}

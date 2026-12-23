@@ -343,6 +343,8 @@ class TestMilestonesOfAProject:
         def queries():
             with CaptureQueriesContext(connection) as captured:
                 _listed(admin, base)
+            # The texts of the linked work can be long
+            assert not any('"issues"."description' in query["sql"] for query in captured.captured_queries)
             return len(captured)
 
         add()

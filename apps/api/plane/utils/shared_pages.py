@@ -5,17 +5,30 @@
 """Pages shared with a client: who they're shared with, and what the client and the team write about them."""
 
 # Django imports
-from django.db.models import Count, Q
+from django.db import transaction
+from django.db.models import Count, Exists, OuterRef, Subquery
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 # Third party imports
 from rest_framework import serializers
 
 # Module imports
-from plane.db.models import Page, PageShare, PageShareComment
+from plane.bgtasks.shared_pages_task import team_replied_on_document
+from plane.db.models import (
+    ClientCompanyProject,
+    Page,
+    PageShare,
+    PageShareComment,
+    ProjectPage,
+    User,
+)
+from plane.db.models.project import ROLE
 from plane.utils.activity import Change, record_activity
+from plane.utils.client_page_html import EMOJI_HOST
 from plane.utils.client_portal import PortalError, person_name
-from plane.utils.milestones import WRONG_ANSWER, WRONG_CLIENT, clean, project_clients, says
+from plane.utils.milestones import WRONG_ANSWER, WRONG_CLIENT, clean, joined_emails, project_clients, says
+from plane.utils.notify import notify
 
 # What makes a page heavy, and what sharing it doesn't need
 PAGE_TEXT = ("description_html", "description_json", "description_binary", "description_stripped")
@@ -55,11 +68,41 @@ def active_shares(page_id):
     return PageShare.objects.filter(page_id=page_id, ended_at__isnull=True, company__deleted_at__isnull=True)
 
 
+def visible_shares(company_ids):
+    """The pages clients of these companies may read now. Checked on every request, so nothing has to be
+    cleaned up when sharing stops, the page goes away or the client leaves the project."""
+    return PageShare.objects.filter(
+        Exists(ClientCompanyProject.objects.filter(company=OuterRef("company"), project=OuterRef("project"))),
+        Exists(ProjectPage.objects.filter(page=OuterRef("page"), project=OuterRef("project"))),
+        company_id__in=company_ids,
+        company__deleted_at__isnull=True,
+        ended_at__isnull=True,
+        page__access=Page.PUBLIC_ACCESS,
+        page__archived_at__isnull=True,
+        page__deleted_at__isnull=True,
+        project__archived_at__isnull=True,
+        project__deleted_at__isnull=True,
+    )
+
+
 def with_details(shares):
     """Shares with everything ``share_data`` reads."""
+    comments = PageShareComment.objects.filter(share=OuterRef("pk")).order_by().values("share")
     return shares.select_related("company", "shared_by").annotate(
-        comment_count=Count("comments", filter=Q(comments__deleted_at__isnull=True))
+        comment_count=Coalesce(Subquery(comments.annotate(count=Count("id")).values("count")), 0)
     )
+
+
+def documents(shares):
+    """Shares with everything ``document_data`` reads, the newest change first. The text loads when it's used."""
+    text = [f"page__{field}" for field in PAGE_TEXT]
+    text += ["project__description", "project__description_text", "project__description_html"]
+    return with_details(shares).select_related("page", "project").defer(*text).order_by("-page__updated_at", "id")
+
+
+def documents_section(companies, contacts):
+    """The portal's menu has Documents once there's one to read."""
+    return "documents" if visible_shares([company.id for company in companies]).exists() else None
 
 
 def share_data(share):
@@ -70,6 +113,33 @@ def share_data(share):
         "can_comment": share.can_comment,
         "shared_by": person_name(share.shared_by),
         "shared_at": share.shared_at,
+        "comment_count": share.comment_count,
+    }
+
+
+def logo_data(logo):
+    """The icon of a page, from the fields it's drawn with."""
+    kind = logo.get("in_use")
+    fields = {"emoji": ("value", "url"), "icon": ("name", "color", "background_color")}.get(kind)
+    if not fields:
+        return {}
+    values = {field: value for field, value in (logo.get(kind) or {}).items() if field in fields}
+    if not str(values.get("url") or "").startswith(EMOJI_HOST):
+        values.pop("url", None)
+    return {"in_use": kind, kind: values}
+
+
+def document_data(share):
+    """A shared page as its client sees it in a list."""
+    return {
+        "id": str(share.id),
+        "name": share.page.name,
+        "logo": logo_data(share.page.logo_props or {}),
+        "project_name": share.project.name,
+        "company_name": share.company.name,
+        "shared_by": person_name(share.shared_by),
+        "updated_at": share.page.updated_at,
+        "can_comment": share.can_comment,
         "comment_count": share.comment_count,
     }
 
@@ -150,8 +220,51 @@ def comment_page(share, request):
 
 
 def add_comment(share, user, text, *, is_client):
+    """Keep a comment and tell the other side. Needs a transaction."""
     comment = PageShareComment.objects.create(
-        share=share, project=share.project, author=user, text=text, is_client=is_client
+        share=share, project_id=share.project_id, author=user, text=text, is_client=is_client
     )
     record_activity(share, "commented", actor=user)
+    if is_client:
+        _tell_the_team(share, comment)
+    else:
+        transaction.on_commit(lambda: team_replied_on_document.delay(str(comment.id)))
     return comment
+
+
+def _tell_the_team(share, comment):
+    """The one who shared the page and its owner, while they're on the project's team."""
+    receivers = User.objects.filter(
+        id__in=[share.shared_by_id, share.page.owned_by_id],
+        member_project__project_id=share.project_id,
+        member_project__is_active=True,
+        member_project__role__gte=ROLE.MEMBER.value,
+        member_project__deleted_at__isnull=True,
+    ).distinct()
+    if not receivers:
+        return
+    name, page = person_name(comment.author), share.page.name
+    notify(
+        list(receivers),
+        workspace=share.workspace,
+        module="projects",
+        record=share,
+        text_key="shared_pages.notifications.commented",
+        params={"name": name, "page": page},
+        url=f"/{share.workspace.slug}/projects/{share.project_id}/pages/{share.page_id}?paneTab=client",
+        actor=comment.author,
+        project_id=share.project_id,
+        email={
+            "subject": f"{name} commented on {page}",
+            "heading": f"{name} from {share.company.name} commented on {page}",
+            "body": comment.text,
+            "button": "Open the page",
+        },
+    )
+
+
+def people_to_answer(share):
+    """Emails of the client's people who wrote about the page, or of everyone there when nobody did."""
+    everyone = joined_emails(share.company_id)
+    wrote = set(share.comments.filter(is_client=True).values_list("author__email", flat=True))
+    return [email for email in everyone if email in wrote] or everyone
