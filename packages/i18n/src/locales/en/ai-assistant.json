@@ -111,7 +111,7 @@
       "warning": "{percent} of this month's limit is used. At 100% the buttons stop until {date}.",
       "reached": "The limit is reached. Raise it, or wait until {date}.",
       "empty": "Nobody has used AI help this month.",
-      "empty_past": "Nobody used AI help in this month.",
+      "empty_past": "Nobody used AI help that month.",
       "former_person": "Someone who left",
       "columns": {
         "feature": "Feature",
