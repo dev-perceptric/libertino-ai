@@ -37,7 +37,8 @@ class ProjectSerializer(BaseSerializer):
         model = Project
         fields = "__all__"
         # Audit fields are set server-side by BaseModel.save().
-        read_only_fields = ["workspace", "deleted_at", "created_by", "updated_by"]
+        # Archiving has its own endpoints, with their own rules.
+        read_only_fields = ["workspace", "deleted_at", "archived_at", "created_by", "updated_by"]
 
     def validate_estimate(self, value):
         # Only this project's own estimate (or null) can be linked
@@ -100,9 +101,12 @@ class ProjectSerializer(BaseSerializer):
             # an unchanged assignment may be resent after the user left the workspace
             if user is not None and self.instance and getattr(self.instance, f"{field}_id") == user.pk:
                 continue
-            if user is not None and not WorkspaceMember.objects.filter(
-                workspace_id=self.context["workspace_id"], member=user, is_active=True
-            ).exists():
+            if (
+                user is not None
+                and not WorkspaceMember.objects.filter(
+                    workspace_id=self.context["workspace_id"], member=user, is_active=True
+                ).exists()
+            ):
                 raise serializers.ValidationError({field: "The provided user is not a member of this workspace."})
 
         start_date = data.get("start_date", self.instance.start_date if self.instance else None)

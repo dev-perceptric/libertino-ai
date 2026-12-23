@@ -41,6 +41,7 @@ from plane.db.models import (
     WorkspaceMember,
 )
 from plane.db.models.intake import IntakeIssueStatus
+from plane.utils.closing import OPEN_AGAIN_REFUSED, CantDelete, delete_record, may_unarchive, unarchive_project
 from plane.utils.host import base_host
 from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_order_by
 
@@ -406,7 +407,10 @@ class ProjectViewSet(BaseViewSet):
             ).exists()
         ):
             project = Project.objects.get(pk=pk, workspace__slug=slug)
-            project.delete()
+            try:
+                delete_record(project)
+            except CantDelete as e:
+                return Response(e.payload, status=status.HTTP_400_BAD_REQUEST)
             webhook_activity.delay(
                 event="project",
                 verb="deleted",
@@ -446,8 +450,9 @@ class ProjectArchiveUnarchiveEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def delete(self, request, slug, project_id):
         project = Project.objects.get(pk=project_id, workspace__slug=slug)
-        project.archived_at = None
-        project.save()
+        if not may_unarchive(request.user, project):
+            return Response({"error": OPEN_AGAIN_REFUSED}, status=status.HTTP_403_FORBIDDEN)
+        unarchive_project(project, actor=request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
