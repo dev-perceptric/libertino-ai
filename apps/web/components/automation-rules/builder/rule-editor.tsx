@@ -33,6 +33,7 @@ import {
   getOffer,
   getOnlyProject,
   hasNewRule,
+  hasPlace,
   isSameContent,
   MAX_NAME,
 } from "../content";
@@ -40,6 +41,7 @@ import { focusFirst } from "../focus";
 import { describeWarning, getPartId } from "../notes";
 import { RuleSentence } from "../rule-sentence";
 import { RuleThingsProvider, useRuleThingsValue } from "../rule-things";
+import { usePlaces } from "../use-places";
 import { useRuleActions } from "../use-rule-actions";
 import { RuleEditorProvider } from "./editor-context";
 import { IfCard } from "./if-card";
@@ -94,6 +96,7 @@ export const RuleEditor = observer(function RuleEditor(props: Props) {
     rule && (isFixing || rule.state === "paused") ? rule.missing : []
   );
   const [nameError, setNameError] = useState<string>();
+  const [whereError, setWhereError] = useState<string>();
   const [saving, setSaving] = useState<"save" | "on">();
   const [asking, setAsking] = useState<"save" | "on">();
   const [isUndoing, setIsUndoing] = useState(false);
@@ -108,6 +111,7 @@ export const RuleEditor = observer(function RuleEditor(props: Props) {
   const { data: currentUser } = useUser();
   const refresh = useRefreshRules(workspaceSlug);
   const { copy, getStartText, isBusy } = useRuleActions(workspaceSlug);
+  const { isAdmin } = usePlaces(workspaceSlug);
   const things = useRuleThingsValue(workspaceSlug, rule?.names, getOnlyProject(content));
   const isDirty = !isSameContent(content, rule ?? startContent);
   const { setShowAlert } = useReloadConfirmations(true, t("automation_rules.builder.leave"));
@@ -150,6 +154,7 @@ export const RuleEditor = observer(function RuleEditor(props: Props) {
     setRemoved([...new Set(texts)]);
     // Another kind of record, or one the rule doesn't work for anymore
     if (getAbout(next.trigger, options) !== about || isOtherPlace(next, content)) setRecordId(undefined);
+    if (hasPlace(next)) setWhereError(undefined);
     setMissing((current) => current.filter((item) => !isTouched(item, content, cleaned.content)));
     setContent(cleaned.content);
   };
@@ -207,6 +212,11 @@ export const RuleEditor = observer(function RuleEditor(props: Props) {
       showPart(NAME_ID);
       return;
     }
+    if (!isAdmin && !hasPlace(content)) {
+      setWhereError(t("automation_rules.missing.project"));
+      showPart(getPartId("where"));
+      return;
+    }
     if (!isOwner && rule && hasNewRule(content, rule)) setAsking(kind);
     else void save(kind);
   };
@@ -250,6 +260,7 @@ export const RuleEditor = observer(function RuleEditor(props: Props) {
           offer,
           about,
           missing,
+          whereError,
           warnings,
           ruleId:
             rule &&
@@ -293,6 +304,7 @@ export const RuleEditor = observer(function RuleEditor(props: Props) {
             setRemoved([]);
             setRecordId(undefined);
             setNameError(undefined);
+            setWhereError(undefined);
           }}
         />
         <div className="grid grid-cols-1 items-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_20rem]">

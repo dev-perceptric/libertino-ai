@@ -10,14 +10,12 @@ import { observer } from "mobx-react";
 // plane imports
 import type { TWizardStep } from "@plane/blocks/wizard";
 import { useWizardRun, Wizard, WizardChoices, WizardInput, WizardTextArea } from "@plane/blocks/wizard";
-import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import type { TAutomationRuleDetail, TRuleClock, TRuleOptions, TRulePerson, TRuleRecipe } from "@plane/types";
 // components
 import { getErrorMessage } from "@/components/client-portal/team/helper";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
-import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useAutomationSettings, useRefreshRules } from "@/hooks/use-automation-rules";
 // services
@@ -29,6 +27,7 @@ import { PeoplePicker, ThingPicker } from "./pickers";
 import { fillRecipe, getFirstAnswers } from "./recipe-content";
 import { RuleSentence } from "./rule-sentence";
 import { useRuleThings } from "./rule-things";
+import { usePlaces } from "./use-places";
 
 const rulesService = new AutomationRulesService();
 
@@ -70,16 +69,15 @@ const RecipeSteps = observer(function RecipeSteps(props: Props & { onRestart: ()
   const refresh = useRefreshRules(workspaceSlug);
   const { data: settings } = useAutomationSettings(workspaceSlug);
   const { getProjectById } = useProject();
-  const { allowPermissions } = useUserPermissions();
+  const { isAdmin, getOwn } = usePlaces(workspaceSlug);
   // states
   // A project, everywhere, or nothing while someone still has to pick a project
-  const [where, setWhere] = useState(projectId ?? EVERYWHERE);
+  const [where, setWhere] = useState(projectId ?? (isAdmin ? EVERYWHERE : ""));
   const [answers, setAnswers] = useState(() => getFirstAnswers(recipe, t));
   const [hasChanges, setHasChanges] = useState(false);
   const [picked, setPicked] = useState("on");
   const [saved, setSaved] = useState<TAutomationRuleDetail>();
   // derived values
-  const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
   const roles = getOffer(recipe.trigger, options)?.roles ?? [];
   const title = t(`automation_rules.recipes.${recipe.key}.title`);
 
@@ -189,7 +187,7 @@ const RecipeSteps = observer(function RecipeSteps(props: Props & { onRestart: ()
   };
 
   const askWhere = (): TQuestion => {
-    const projects = getThings("project");
+    const projects = getOwn(getThings("project"));
     const hasMany = projects.length > MAX_SHOWN_PROJECTS;
     const isEverywhere = where === EVERYWHERE;
     return {
@@ -198,20 +196,26 @@ const RecipeSteps = observer(function RecipeSteps(props: Props & { onRestart: ()
       validate: () => (where ? undefined : t("automation_rules.recipe.project_required")),
       content: (
         <div className="flex flex-col gap-4">
-          <WizardChoices
-            options={[
-              {
-                value: EVERYWHERE,
-                label: t("automation_rules.where.everywhere"),
-                description: t("automation_rules.where.everywhere_description"),
-              },
-              ...(hasMany
-                ? [{ value: ONE_PROJECT, label: t("automation_rules.recipe.one_project") }]
-                : projects.map(({ id, name }) => ({ value: id, label: name }))),
-            ]}
-            value={hasMany && !isEverywhere ? ONE_PROJECT : where}
-            onChange={(value) => pickWhere(value === ONE_PROJECT ? "" : value)}
-          />
+          {(isAdmin || !hasMany) && (
+            <WizardChoices
+              options={[
+                ...(isAdmin
+                  ? [
+                      {
+                        value: EVERYWHERE,
+                        label: t("automation_rules.where.everywhere"),
+                        description: t("automation_rules.where.everywhere_description"),
+                      },
+                    ]
+                  : []),
+                ...(hasMany
+                  ? [{ value: ONE_PROJECT, label: t("automation_rules.recipe.one_project") }]
+                  : projects.map(({ id, name }) => ({ value: id, label: name }))),
+              ]}
+              value={hasMany && !isEverywhere ? ONE_PROJECT : where}
+              onChange={(value) => pickWhere(value === ONE_PROJECT ? "" : value)}
+            />
+          )}
           {hasMany && !isEverywhere && (
             <ThingPicker
               isSingle
@@ -249,7 +253,8 @@ const RecipeSteps = observer(function RecipeSteps(props: Props & { onRestart: ()
   );
 
   const steps: TWizardStep[] = [
-    ...(isAdmin ? [{ id: "where", ...askWhere() }] : []),
+    // In the settings of a project, whoever runs it can only make rules for that one
+    ...(isAdmin || !projectId ? [{ id: "where", ...askWhere() }] : []),
     ...recipe.blanks.flatMap(({ key }) => {
       const question = questions[key]?.(key);
       return question ? [{ id: key, ...question }] : [];

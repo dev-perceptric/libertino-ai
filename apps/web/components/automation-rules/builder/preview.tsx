@@ -14,6 +14,7 @@ import useDebounce from "@/hooks/use-debounce";
 // services
 import { AutomationRulesService } from "@/services/automation-rules.service";
 // local imports
+import { hasPlace } from "../content";
 import { ThingPicker } from "../pickers";
 import { MessagePreview, StepLines } from "../result-parts";
 import { useRuleThings } from "../rule-things";
@@ -37,7 +38,7 @@ export const ActionPreview = observer(function ActionPreview({ action }: { actio
   const { content, ruleId, recordId, setRecordId } = useRuleEditor();
   // derived values
   const { trigger, is_everywhere, project_ids } = content;
-  const isReady = Boolean(trigger.key) && hasText(action);
+  const isReady = Boolean(trigger.key) && hasPlace(content) && hasText(action);
   const question = JSON.stringify({ trigger, action, is_everywhere, project_ids, record_id: recordId });
   const asked = useDebounce(question, DELAY_MS);
   const { data, error, isLoading } = useSWR(

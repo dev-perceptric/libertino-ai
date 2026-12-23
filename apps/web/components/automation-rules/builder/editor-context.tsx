@@ -17,6 +17,8 @@ export type TRuleEditor = {
   offer: TRuleOffer | undefined;
   about: string | undefined;
   missing: TRuleMissing[];
+  /** Why it can't be saved for this place */
+  whereError?: string;
   /** Only for the rule as it was saved */
   warnings: TRuleWarning[];
   /** Set once the rule is saved, and still starts the same way in the same place */

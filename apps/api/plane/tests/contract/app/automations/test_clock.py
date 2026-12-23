@@ -496,6 +496,21 @@ class TestTick:
         tick(at(11, 5, days=1))
         assert told.texts == ["New needs you", "Hi"]
 
+    @pytest.mark.parametrize("seen", [None, []], ids=["all rules start again", "a project comes along"])
+    def test_a_condition_on_a_field_that_is_gone(self, ws, tess, web, tick, told, seen):
+        """What was late already is left alone. The next late work item starts the rule, and that pauses it."""
+        gone = only(when("gone", "is", ["high"]))
+        rule = add_rule(tess, ws, LATE, [tell("workspace_admins")], conditions=gone, seen_projects=seen)
+        late_item(web, name="Old")
+        tick()
+        rule.refresh_from_db()
+        assert (rule.seen_projects, rule.state) == ([str(web.id)], "on")
+        assert AutomationMark.objects.filter(is_open=False).count() == 1 and codes() == []
+        late_item(web, name="New")
+        tick()
+        rule.refresh_from_db()
+        assert (rule.state, rule.pause_reason) == ("paused", "missing")
+
     def test_an_owner_who_left(self, ws, tess, lena, web, tick, told):
         rule = add_rule(lena, ws, LATE, [tell("lead")], projects=[web])
         WorkspaceMember.objects.filter(member=lena).update(is_active=False)
