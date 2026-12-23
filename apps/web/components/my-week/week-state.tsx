@@ -29,12 +29,11 @@ type Props = {
   sentBack: number;
   isBusy: boolean;
   onTakeBack: () => void;
-  onShowSentBack: () => void;
 };
 
 /** How far a week is, and what someone can do about it. Nothing while it's open, or from before weeks were approved. */
 export function WeekState(props: Props) {
-  const { week, isOwn, sentBack, isBusy, onTakeBack, onShowSentBack } = props;
+  const { week, isOwn, sentBack, isBusy, onTakeBack } = props;
   // hooks
   const { t } = useTranslation();
   const { formatLong } = useWeekDates();
@@ -77,15 +76,6 @@ export function WeekState(props: Props) {
           label={t("time_weeks.state.take_back")}
           loading={isBusy}
           onClick={onTakeBack}
-        />
-      )}
-      {week.state === "sent_back" && isOwn && sentBack > 0 && (
-        <Button
-          variant="secondary"
-          size="md"
-          stretch="auto"
-          label={t("time_weeks.state.show")}
-          onClick={onShowSentBack}
         />
       )}
     </div>

@@ -168,8 +168,7 @@
       "approved_hint": "Godziny dodane teraz będą czekać na zatwierdzenie.",
       "take_back": "Cofnij wysłanie",
       "taken_back": "Tydzień jest znowu otwarty",
-      "not_taken_back": "Nie udało się cofnąć wysłania",
-      "show": "Pokaż"
+      "not_taken_back": "Nie udało się cofnąć wysłania"
     },
     "send": {
       "open": "Wyślij mój tydzień",

@@ -168,8 +168,7 @@
       "approved_hint": "Als u nu uren toevoegt, moeten die nog worden goedgekeurd.",
       "take_back": "Terughalen",
       "taken_back": "Uw week is weer open",
-      "not_taken_back": "Uw week is niet teruggehaald",
-      "show": "Laat zien"
+      "not_taken_back": "Uw week is niet teruggehaald"
     },
     "send": {
       "open": "Mijn week versturen",

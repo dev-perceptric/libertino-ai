@@ -168,8 +168,7 @@
       "approved_hint": "如果您現在新增工時，這些工時需要等待核准。",
       "take_back": "收回",
       "taken_back": "您的一週已重新開啟",
-      "not_taken_back": "無法收回您的一週",
-      "show": "顯示"
+      "not_taken_back": "無法收回您的一週"
     },
     "send": {
       "open": "送出我的一週",

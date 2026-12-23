@@ -168,8 +168,7 @@
       "approved_hint": "Stunden, die Sie jetzt eintragen, müssen noch genehmigt werden.",
       "take_back": "Zurückholen",
       "taken_back": "Ihre Woche ist wieder offen",
-      "not_taken_back": "Ihre Woche wurde nicht zurückgeholt",
-      "show": "Anzeigen"
+      "not_taken_back": "Ihre Woche wurde nicht zurückgeholt"
     },
     "send": {
       "open": "Meine Woche senden",

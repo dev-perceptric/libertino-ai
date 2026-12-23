@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { uniqBy } from "lodash-es";
 import { observer } from "mobx-react";
 import { useSearchParams } from "next/navigation";
@@ -68,8 +68,6 @@ const WeekView = observer(function WeekView(props: TWeekViewProps) {
   const [open, setOpen] = useState<"add" | "send" | undefined>();
   const [openCell, setOpenCell] = useState<{ place: TCellPlace; cellId: string } | undefined>();
   const [isBusy, setIsBusy] = useState(false);
-  // refs
-  const sentBackRef = useRef<HTMLHeadingElement>(null);
   // hooks
   const saver = useCellSaver({ workspaceSlug, week, userId, showWeek });
   const reloadTime = useReloadTime();
@@ -106,7 +104,8 @@ const WeekView = observer(function WeekView(props: TWeekViewProps) {
         !week.suggested_rows.some(({ key }) => key === row.key) ||
         !week.rows.some(({ project_id, issue_id }) => project_id === row.project_id && issue_id === row.issue_id)
     );
-  const sentBack = isOwn && week.asks_approval ? getSentBack(rows) : [];
+  const allSentBack = getSentBack(rows);
+  const sentBack = isOwn && week.asks_approval ? allSentBack : [];
   const isEmpty = rows.length === 0;
   const canSend =
     isOwn && week.asks_approval && week.state === "open" && week.first_day <= week.today && week.total_minutes > 0;
@@ -184,30 +183,28 @@ const WeekView = observer(function WeekView(props: TWeekViewProps) {
           />
         )}
       </div>
-      <WeekState
-        week={week}
-        isOwn={isOwn}
-        sentBack={sentBack.length}
-        isBusy={isBusy}
-        onTakeBack={() => void run(takeBack, t("time_weeks.state.not_taken_back"))}
-        onShowSentBack={() => sentBackRef.current?.focus()}
-      />
-      {sentBack.length > 0 && (
+      {sentBack.length > 0 ? (
         <SentBackList
           workspaceSlug={workspaceSlug}
           items={sentBack}
-          headingRef={sentBackRef}
+          isRestApproved={week.rows.some(({ cells }) =>
+            Object.values(cells).some(({ entries }) => entries.some(({ approval }) => approval === "approved"))
+          )}
           onReload={reload}
           onSend={send}
         />
-      )}
-      {isEmpty ? (
-        <EmptyWeek week={week} onUse={() => setWorks(week.suggested_rows)} />
-      ) : isPhone ? (
-        <DayView {...view} day={day} onDayChange={setDay} />
       ) : (
-        <WeekGrid {...view} />
+        <WeekState
+          week={week}
+          isOwn={isOwn}
+          sentBack={allSentBack.length}
+          isBusy={isBusy}
+          onTakeBack={() => void run(takeBack, t("time_weeks.state.not_taken_back"))}
+        />
       )}
+      {isEmpty && <EmptyWeek week={week} onUse={() => setWorks(week.suggested_rows)} />}
+      {!isEmpty && isPhone && <DayView {...view} day={day} onDayChange={setDay} />}
+      {!isEmpty && !isPhone && <WeekGrid {...view} />}
       {week.can_edit && (
         <span className="self-start">
           <Button

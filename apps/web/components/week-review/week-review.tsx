@@ -149,6 +149,7 @@ const Review = observer(function Review(props: TReviewProps) {
       });
       void reloadApprovals();
       await onReload();
+      setNotes({});
       await openNext();
     } catch (error) {
       if (isChanged(error)) setNotice("changed");
@@ -280,7 +281,7 @@ const Review = observer(function Review(props: TReviewProps) {
       {week.can_decide && (
         <div
           className={cn(
-            "sticky bottom-4 flex flex-wrap items-center gap-3 rounded-lg border border-subtle bg-surface-1 p-3 shadow-raised-200",
+            "sticky -bottom-2 flex flex-wrap items-center gap-3 rounded-lg border border-subtle bg-surface-1 p-3 shadow-raised-200",
             // On a phone the timer floats in the corner below
             timer && "max-md:bottom-18"
           )}

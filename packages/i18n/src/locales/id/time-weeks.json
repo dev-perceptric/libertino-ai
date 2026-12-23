@@ -168,8 +168,7 @@
       "approved_hint": "Jika Anda menambahkan jam sekarang, jam itu akan menunggu persetujuan.",
       "take_back": "Tarik kembali",
       "taken_back": "Minggu Anda terbuka lagi",
-      "not_taken_back": "Minggu Anda belum berhasil ditarik kembali",
-      "show": "Tampilkan"
+      "not_taken_back": "Minggu Anda belum berhasil ditarik kembali"
     },
     "send": {
       "open": "Kirim minggu saya",

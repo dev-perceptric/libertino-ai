@@ -168,8 +168,7 @@
       "approved_hint": "Se você adicionar horas agora, elas vão aguardar aprovação.",
       "take_back": "Pegar de volta",
       "taken_back": "Sua semana está aberta de novo",
-      "not_taken_back": "Sua semana não voltou para você",
-      "show": "Mostrar"
+      "not_taken_back": "Sua semana não voltou para você"
     },
     "send": {
       "open": "Enviar minha semana",

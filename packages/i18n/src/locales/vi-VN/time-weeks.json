@@ -168,8 +168,7 @@
       "approved_hint": "Nếu bạn thêm giờ bây giờ, số giờ đó sẽ chờ phê duyệt.",
       "take_back": "Rút lại",
       "taken_back": "Tuần của bạn đã mở lại",
-      "not_taken_back": "Chưa rút lại được tuần của bạn",
-      "show": "Hiển thị"
+      "not_taken_back": "Chưa rút lại được tuần của bạn"
     },
     "send": {
       "open": "Gửi tuần của tôi",

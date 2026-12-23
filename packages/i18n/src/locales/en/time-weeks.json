@@ -168,8 +168,7 @@
       "approved_hint": "If you add hours now, they wait for a yes.",
       "take_back": "Take it back",
       "taken_back": "Your week is open again",
-      "not_taken_back": "Your week wasn't taken back",
-      "show": "Show them"
+      "not_taken_back": "Your week wasn't taken back"
     },
     "send": {
       "open": "Send my week",

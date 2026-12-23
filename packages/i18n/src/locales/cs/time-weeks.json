@@ -168,8 +168,7 @@
       "approved_hint": "Hodiny, které teď přidáte, budou čekat na schválení.",
       "take_back": "Vzít zpět",
       "taken_back": "Váš týden je znovu otevřený",
-      "not_taken_back": "Týden se nepodařilo vzít zpět",
-      "show": "Ukázat"
+      "not_taken_back": "Týden se nepodařilo vzít zpět"
     },
     "send": {
       "open": "Odeslat můj týden",

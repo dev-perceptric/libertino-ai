@@ -168,8 +168,7 @@
       "approved_hint": "Şimdi saat eklerseniz bunlar onay bekler.",
       "take_back": "Geri al",
       "taken_back": "Haftanız yeniden açık",
-      "not_taken_back": "Haftanız geri alınamadı",
-      "show": "Göster"
+      "not_taken_back": "Haftanız geri alınamadı"
     },
     "send": {
       "open": "Haftamı gönder",

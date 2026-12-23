@@ -168,8 +168,7 @@
       "approved_hint": "如果您现在添加工时，这些工时需要等待审批。",
       "take_back": "撤回",
       "taken_back": "您的一周已重新打开",
-      "not_taken_back": "您的一周未能撤回",
-      "show": "显示"
+      "not_taken_back": "您的一周未能撤回"
     },
     "send": {
       "open": "提交我的一周",

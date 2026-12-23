@@ -5,7 +5,7 @@
  */
 
 import { useState } from "react";
-import type { FormEvent, Ref } from "react";
+import type { FormEvent } from "react";
 import { keyBy } from "lodash-es";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
@@ -14,6 +14,8 @@ import { useTranslation } from "@plane/i18n";
 // components
 import { showTimeError } from "@/components/time-tracking/helper";
 import { HoursField } from "@/components/time-tracking/hours-field";
+import type { TTimeWork } from "@/components/time-tracking/project-and-item";
+import { ProjectAndItem } from "@/components/time-tracking/project-and-item";
 import { SentBackNote } from "@/components/time-tracking/sent-back-note";
 // services
 import { TimeTrackingService } from "@/services/time-tracking.service";
@@ -25,12 +27,13 @@ const timeTrackingService = new TimeTrackingService();
 
 const LONGEST_NOTE = 500;
 
-type TFix = { minutes: number | null; note: string };
+type TFix = { minutes: number | null; note: string; work: TTimeWork };
 
 type Props = {
   workspaceSlug: string;
   items: ReturnType<typeof getSentBack>;
-  headingRef: Ref<HTMLHeadingElement>;
+  /** Some hours of this week don't have to change. */
+  isRestApproved: boolean;
   onReload: () => Promise<void>;
   /** Sends the whole week again. */
   onSend: () => Promise<void>;
@@ -38,7 +41,7 @@ type Props = {
 
 /** What came back, with what to change and the fields right there. */
 export function SentBackList(props: Props) {
-  const { workspaceSlug, items, headingRef, onReload, onSend } = props;
+  const { workspaceSlug, items, isRestApproved, onReload, onSend } = props;
   // states
   const [fixes, setFixes] = useState<Readonly<Record<string, TFix>>>({});
   const [isChecked, setIsChecked] = useState(false);
@@ -50,8 +53,17 @@ export function SentBackList(props: Props) {
   // derived values
   const byId = keyBy(items, ({ entry }) => entry.id);
   const getFix = (id: string): TFix => {
-    const entry = byId[id]?.entry;
-    return fixes[id] ?? { minutes: entry?.minutes ?? null, note: entry?.note ?? "" };
+    const { entry, row } = byId[id] ?? {};
+    return (
+      fixes[id] ?? {
+        minutes: entry?.minutes ?? null,
+        note: entry?.note ?? "",
+        work: {
+          projectId: row?.project_id ?? null,
+          item: row?.issue_id ? { id: row.issue_id, label: row.work_item } : null,
+        },
+      }
+    );
   };
   const change = (id: string, values: Partial<TFix>) => setFixes({ ...fixes, [id]: { ...getFix(id), ...values } });
 
@@ -62,14 +74,17 @@ export function SentBackList(props: Props) {
     if (changed.some(({ entry }) => getFix(entry.id).minutes === null)) return;
     setIsSending(true);
     try {
-      for (const { entry } of changed) {
-        const { minutes, note } = getFix(entry.id);
+      for (const { entry, row } of changed) {
+        const { minutes, note, work } = getFix(entry.id);
+        const issueId = work.item?.id ?? null;
+        const isMoved = work.projectId !== row.project_id || issueId !== row.issue_id;
         if (minutes === null) continue;
         // One after another. When one fails, nothing is sent and everything typed stays
         // eslint-disable-next-line no-await-in-loop
         await timeTrackingService.updateEntry(workspaceSlug, entry.id, {
           ...(minutes !== entry.minutes && { minutes }),
           ...(note.trim() !== entry.note && { note: note.trim() }),
+          ...(isMoved && work.projectId && { project_id: work.projectId, issue_id: issueId }),
         });
       }
       await onSend();
@@ -87,16 +102,12 @@ export function SentBackList(props: Props) {
       onSubmit={(event) => void handleSubmit(event)}
       className="overflow-hidden rounded-lg border border-warning-strong"
     >
-      <h2
-        ref={headingRef}
-        tabIndex={-1}
-        className="border-b border-subtle bg-warning-subtle px-4 py-2.5 text-body-sm-medium text-primary outline-none"
-      >
-        {t("time_weeks.sent_back.title", { count: items.length })}
+      <h2 className="border-b border-subtle bg-warning-subtle px-4 py-2.5 text-body-sm-medium text-primary">
+        {t(isRestApproved ? "time_weeks.state.sent_back" : "time_weeks.sent_back.title", { count: items.length })}
       </h2>
       <ul className="divide-y divide-subtle">
         {items.map(({ row, date, entry }) => {
-          const { minutes, note } = getFix(entry.id);
+          const { minutes, note, work } = getFix(entry.id);
           return (
             <li key={entry.id} className="flex flex-col gap-3 px-4 py-4">
               <div className="flex flex-col gap-0.5">
@@ -106,6 +117,13 @@ export function SentBackList(props: Props) {
                 </span>
               </div>
               {entry.sent_back_note && <SentBackNote note={entry.sent_back_note} />}
+              <div className="grid gap-3 md:grid-cols-2">
+                <ProjectAndItem
+                  workspaceSlug={workspaceSlug}
+                  value={work}
+                  onChange={(next) => change(entry.id, { work: next })}
+                />
+              </div>
               <div className="flex flex-col gap-3 md:flex-row">
                 <div className="md:w-40">
                   <HoursField

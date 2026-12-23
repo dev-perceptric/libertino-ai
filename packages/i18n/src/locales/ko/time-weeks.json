@@ -168,8 +168,7 @@
       "approved_hint": "지금 시간을 추가하면 승인을 기다리게 됩니다.",
       "take_back": "되찾기",
       "taken_back": "주간이 다시 열렸습니다",
-      "not_taken_back": "주간을 되찾지 못했습니다",
-      "show": "보기"
+      "not_taken_back": "주간을 되찾지 못했습니다"
     },
     "send": {
       "open": "내 주간 보내기",
