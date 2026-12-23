@@ -17,6 +17,7 @@ from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.app.views.time_tracking import TEAM
 from plane.db.models import User, Workspace, WorkspaceMember
+from plane.utils.api import person_data
 from plane.utils.approvals import Approvers, today_of
 from plane.utils.modules import NeedsModule
 from plane.utils.time_weeks import grid, week_of
@@ -67,3 +68,14 @@ class WeekEndpoint(WeekBaseView):
         person = self.person(query.get("user_id"))
         first_day, _ = week_of(query.get("day") or today_of(person), self.workspace)
         return Response(grid(person, self.workspace, first_day, request.user, is_admin=self.is_admin))
+
+
+class WeekPeopleEndpoint(WeekBaseView):
+    """Whose weeks this person can look at, next to their own."""
+
+    @allow_permission(TEAM, level="WORKSPACE")
+    def get(self, request, slug):
+        others = [row.member for row in self.team.members.values() if row.member_id != request.user.id]
+        shown = others if self.is_admin else [person for person in others if self.team.manages(request.user, person.id)]
+        people = sorted((person_data(person) for person in shown), key=lambda person: person["name"].casefold())
+        return Response({"results": people, "total": len(people)})

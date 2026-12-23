@@ -13,7 +13,7 @@ from django.db.models import Q
 
 # Module imports
 from plane.db.models import BudgetState, EntryApproval, TimeEntry, TimeSettings, TimeWeek, WeekState
-from plane.utils.approvals import today_of
+from plane.utils.approvals import Approvers, today_of
 from plane.utils.budget import first_day_of_week
 from plane.utils.client_portal import person_name
 from plane.utils.modules import module_on
@@ -167,6 +167,12 @@ class Grid:
             "asks_approval": asks_approval,
             "can_edit": can_edit,
             "decided_by": person_name(week.decided_by) if week and week.decided_by else None,
+            "decided_at": week.decided_at if week else None,
+            "sent_at": week.sent_at if week else None,
+            # Who looks at it once it's sent
+            "waits_for": [person_name(approver) for approver in Approvers(workspace).of(user)]
+            if asks_approval and self.is_own
+            else [],
             "total_minutes": minutes.total(),
             "room_minutes": days.total,
             "days": shown,
