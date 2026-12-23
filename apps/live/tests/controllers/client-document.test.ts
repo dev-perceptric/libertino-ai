@@ -7,6 +7,7 @@
 import { request } from "node:http";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import { crc32, deflateSync } from "node:zlib";
 import express from "express";
 import sharp from "sharp";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -190,15 +191,28 @@ describe("POST /documents/logo/", () => {
   });
 
   it("refuses a picture that would fill the memory", async () => {
-    const huge = await sharp({
-      create: { width: 20000, height: 20000, channels: 3, background: "#fff" },
-      limitInputPixels: false,
-    })
-      .png({ palette: true, colours: 2 })
-      .toBuffer();
-    expect(huge.length).toBeLessThan(10 * 1024 * 1024);
-    expect((await small(huge)).status).toBe(400);
-  }, 30_000);
+    // A whole black and white picture, made by hand: sharp needs half a minute for it on a busy machine
+    const side = 20000;
+    const chunk = (type: string, data: Buffer) => {
+      const body = Buffer.concat([Buffer.from(type), data]);
+      const [length, sum] = [Buffer.alloc(4), Buffer.alloc(4)];
+      length.writeUInt32BE(data.length);
+      sum.writeUInt32BE(crc32(body));
+      return Buffer.concat([length, body, sum]);
+    };
+    const header = Buffer.alloc(13);
+    header.writeUInt32BE(side, 0);
+    header.writeUInt32BE(side, 4);
+    header[8] = 1;
+    const huge = Buffer.concat([
+      Buffer.from("89504e470d0a1a0a", "hex"),
+      chunk("IHDR", header),
+      chunk("IDAT", deflateSync(Buffer.alloc(side * (side / 8 + 1)))),
+      chunk("IEND", Buffer.alloc(0)),
+    ]);
+    expect(await sharp(huge, { limitInputPixels: false }).metadata()).toMatchObject({ width: side, height: side });
+    expect(await small(huge)).toEqual({ status: 400, answer: { error: "invalid_logo" } });
+  });
 
   it("takes up to 10 MB", async () => {
     expect((await small(Buffer.alloc(10 * 1024 * 1024))).status).toBe(400);

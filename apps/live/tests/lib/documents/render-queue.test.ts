@@ -6,7 +6,7 @@
 
 import { Worker } from "node:worker_threads";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { RenderQueue } from "@/lib/documents/render-queue";
+import { isNearLimit, RenderQueue } from "@/lib/documents/render-queue";
 
 // Stands in for the real worker: does what the request says
 const FAKE = `
@@ -100,6 +100,36 @@ describe("the drawing queue", () => {
     await workers[0].terminate();
   });
 
+  it("stops a drawing before the server runs out of memory, and goes on", async () => {
+    let low = false;
+    const queue = queueOf({ isMemoryLow: () => low, memoryCheckMs: 5 });
+    const big = queue.draw({ wait: 5000 });
+    const next = queue.draw({ name: "next" });
+    workers[0].once("exit", () => (low = false));
+    low = true;
+    await expect(big).rejects.toMatchObject({ code: "too_long" });
+    expect(await text(next)).toMatch(/^next/);
+    expect(workers).toHaveLength(2);
+  });
+
+  it("doesn't blame a document for memory that was gone before it", async () => {
+    const queue = queueOf({ isMemoryLow: () => true, memoryCheckMs: 5 });
+    await expect(queue.draw({ wait: 5000 })).rejects.toMatchObject({ code: "busy" });
+  });
+
+  it("gives the memory back after a document that left little", async () => {
+    let low = false;
+    const queue = queueOf({ isMemoryLow: () => low, memoryCheckMs: 60_000 });
+    const drawn = queue.draw({ name: "a", wait: 20 });
+    low = true;
+    expect(await text(drawn)).toMatch(/^a/);
+    const stopped = vi.fn();
+    workers[0].once("exit", stopped);
+    await vi.waitFor(() => expect(stopped).toHaveBeenCalled());
+    low = false;
+    expect(await text(queue.draw({ name: "b" }))).toMatch(/^b/);
+  });
+
   it("says busy when the answer would come too late", async () => {
     const queue = queueOf({ answerMs: 1200, drawingMs: 5000 });
     const first = queue.draw({ name: "first", wait: 200 });
@@ -127,5 +157,18 @@ describe("the drawing queue", () => {
     await vi.waitFor(() => expect(stopped).toHaveBeenCalled());
     expect(await text(queue.draw({ name: "b" }))).toMatch(/^b/);
     expect(workers).toHaveLength(2);
+  });
+});
+
+describe("the memory limit", () => {
+  const MB = 1024 * 1024;
+
+  it.each([
+    ["with room", 400, 512, false],
+    ["with less than 48 MB left", 470, 512, true],
+    ["over it", 600, 512, true],
+    ["in a server without a limit, which Node calls 0", 400, 0, false],
+  ])("%s", (_name, used, limit, expected) => {
+    expect(isNearLimit(used * MB, limit * MB)).toBe(expected);
   });
 });
