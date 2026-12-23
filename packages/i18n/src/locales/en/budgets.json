@@ -47,6 +47,7 @@
       "client_description": "Time for this client can land on it.",
       "no_clients": "You need a client first.",
       "pick_client": "Pick a client to go on.",
+      "no_own_clients": "You can make budgets for clients whose projects you're in. Ask an admin to add you to one.",
       "go_to_clients": "Add one on the Clients page",
       "project_question": "Which project is it for?",
       "project_description": "Time in this project can go on the budget.",

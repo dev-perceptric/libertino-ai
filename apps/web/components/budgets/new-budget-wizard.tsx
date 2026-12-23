@@ -11,6 +11,7 @@ import { useSWRConfig } from "swr";
 // plane imports
 import type { TWizardStep } from "@plane/blocks/wizard";
 import { useWizardRun, Wizard, WizardChoices, WizardInput } from "@plane/blocks/wizard";
+import { EUserPermissions } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import type { TBudgetDetail, TBudgetLinePayload } from "@plane/types";
 // hooks
@@ -19,6 +20,7 @@ import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useBudgetReader, useBudgets } from "@/hooks/use-budgets";
 import { useClients } from "@/hooks/use-clients";
+import { useMoneyAccess } from "@/hooks/use-money-access";
 // services
 import { BudgetService } from "@/services/budget.service";
 // local imports
@@ -50,6 +52,7 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
   const { currentWorkspace } = useWorkspace();
   // hooks
   const { data: clients } = useClients(workspaceSlug);
+  const { seesAll } = useMoneyAccess(workspaceSlug);
   const { data: list } = useBudgets(workspaceSlug);
   const reader = useBudgetReader();
   const { mutate } = useSWRConfig();
@@ -57,7 +60,11 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
   const { t } = useTranslation();
   // derived values
   const client = clients?.find(({ id }) => id === clientId);
-  const projects = (client?.project_ids ?? []).flatMap((id) => getProjectById(id) ?? []);
+  // Someone who only sees their own budgets makes them for work they're on the team of
+  const isOwnWork = (id: string) => seesAll || Number(getProjectById(id)?.member_role ?? 0) >= EUserPermissions.MEMBER;
+  const choices = clients?.filter(({ project_ids }) => seesAll || project_ids.some(isOwnWork));
+  const noClients = t(clients?.length ? "budgets.wizard.no_own_clients" : "budgets.wizard.no_clients");
+  const projects = (client?.project_ids ?? []).filter(isOwnWork).flatMap((id) => getProjectById(id) ?? []);
   const pickedId = projectId ?? projects[0]?.id ?? NO_PROJECT;
   const project = projects.find(({ id }) => id === pickedId);
   const currency = client?.currency ?? currentWorkspace?.currency ?? "USD";
@@ -74,14 +81,13 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
     {
       id: "client_id",
       title: t("budgets.wizard.client_question"),
-      description: clients && t(clients.length ? "budgets.wizard.client_description" : "budgets.wizard.no_clients"),
+      description: choices && (choices.length ? t("budgets.wizard.client_description") : noClients),
       shortcut: "mod-enter",
-      validate: () =>
-        client ? undefined : t(clients?.length ? "budgets.wizard.pick_client" : "budgets.wizard.no_clients"),
+      validate: () => (client ? undefined : choices?.length ? t("budgets.wizard.pick_client") : noClients),
       isBusy: !clients,
-      content: clients?.length ? (
+      content: choices?.length ? (
         <WizardChoices
-          options={clients.map((row) => ({ value: row.id, label: row.name }))}
+          options={choices.map((row) => ({ value: row.id, label: row.name }))}
           value={clientId}
           onChange={(id) => {
             setClientId(id);
@@ -89,7 +95,7 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
             setRate(undefined);
           }}
         />
-      ) : (
+      ) : clients?.length ? null : (
         <Link
           href={`/${workspaceSlug}/clients/`}
           className="text-body-md-medium text-accent-primary hover:underline"

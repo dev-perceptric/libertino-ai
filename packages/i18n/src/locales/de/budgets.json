@@ -47,6 +47,7 @@
       "client_description": "Zeit für diesen Kunden kann darauf laufen.",
       "no_clients": "Sie brauchen zuerst einen Kunden.",
       "pick_client": "Wählen Sie einen Kunden aus, um fortzufahren.",
+      "no_own_clients": "Sie können Budgets für Kunden anlegen, in deren Projekten Sie sind. Bitten Sie einen Admin, Sie zu einem hinzuzufügen.",
       "go_to_clients": "Auf der Seite „Kunden“ hinzufügen",
       "project_question": "Für welches Projekt ist es?",
       "project_description": "Zeit in diesem Projekt kann auf das Budget laufen.",

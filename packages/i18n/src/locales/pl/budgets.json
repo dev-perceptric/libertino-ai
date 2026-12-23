@@ -47,6 +47,7 @@
       "client_description": "Czas dla tego klienta może tu trafiać.",
       "no_clients": "Najpierw potrzebny jest klient.",
       "pick_client": "Aby przejść dalej, należy wybrać klienta.",
+      "no_own_clients": "Budżety można tworzyć dla klientów, w których projektach się pracuje. O dodanie do projektu można poprosić administratora.",
       "go_to_clients": "Dodaj go na stronie Klienci",
       "project_question": "Którego projektu dotyczy?",
       "project_description": "Czas z tego projektu może trafiać do budżetu.",

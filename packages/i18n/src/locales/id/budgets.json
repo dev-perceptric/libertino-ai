@@ -47,6 +47,7 @@
       "client_description": "Waktu untuk klien ini bisa masuk ke sini.",
       "no_clients": "Anda perlu klien terlebih dahulu.",
       "pick_client": "Pilih klien untuk melanjutkan.",
+      "no_own_clients": "Anda dapat membuat anggaran untuk klien yang proyeknya Anda ikuti. Minta admin menambahkan Anda ke salah satunya.",
       "go_to_clients": "Tambahkan di halaman Klien",
       "project_question": "Untuk proyek yang mana?",
       "project_description": "Waktu di proyek ini bisa masuk ke anggaran.",

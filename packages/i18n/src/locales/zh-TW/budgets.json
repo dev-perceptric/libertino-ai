@@ -47,6 +47,7 @@
       "client_description": "為該客戶花費的時間可以計入這裡。",
       "no_clients": "您需要先有一個客戶。",
       "pick_client": "請選擇一個客戶以繼續。",
+      "no_own_clients": "您可以為自己參與的專案的客戶建立預算。請管理員將您加入某個專案。",
       "go_to_clients": "在「客戶」頁面新增",
       "project_question": "它屬於哪個專案？",
       "project_description": "該專案中的時間可以計入預算。",

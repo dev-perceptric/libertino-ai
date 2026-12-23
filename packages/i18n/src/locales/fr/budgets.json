@@ -47,6 +47,7 @@
       "client_description": "Le temps passé pour ce client peut y être compté.",
       "no_clients": "Il vous faut d’abord un client.",
       "pick_client": "Choisissez un client pour continuer.",
+      "no_own_clients": "Vous pouvez créer des budgets pour les clients dont vous suivez un projet. Demandez à un admin de vous ajouter à l’un d’eux.",
       "go_to_clients": "Ajoutez-en un sur la page Clients",
       "project_question": "Pour quel projet ?",
       "project_description": "Le temps passé sur ce projet peut aller sur le budget.",

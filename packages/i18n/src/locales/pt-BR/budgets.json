@@ -47,6 +47,7 @@
       "client_description": "O tempo deste cliente pode entrar aqui.",
       "no_clients": "Você precisa de um cliente primeiro.",
       "pick_client": "Escolha um cliente para continuar.",
+      "no_own_clients": "Você pode criar orçamentos para clientes de projetos em que participa. Peça a um administrador para adicionar você a um deles.",
       "go_to_clients": "Adicione um na página Clientes",
       "project_question": "Para qual projeto é?",
       "project_description": "O tempo deste projeto pode entrar no orçamento.",

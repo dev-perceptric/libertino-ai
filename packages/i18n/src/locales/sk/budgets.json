@@ -47,6 +47,7 @@
       "client_description": "Čas pre tohto klienta sem môže patriť.",
       "no_clients": "Najprv potrebujete klienta.",
       "pick_client": "Pokračujte výberom klienta.",
+      "no_own_clients": "Rozpočty môžete vytvárať pre klientov, na ktorých projektoch pracujete. Požiadajte správcu, aby vás do niektorého pridal.",
       "go_to_clients": "Pridajte ho na stránke Klienti",
       "project_question": "Pre ktorý projekt je?",
       "project_description": "Čas v tomto projekte môže ísť do rozpočtu.",

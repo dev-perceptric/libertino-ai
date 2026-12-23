@@ -47,6 +47,7 @@
       "client_description": "为该客户花费的时间可以计入这里。",
       "no_clients": "您需要先有一个客户。",
       "pick_client": "请选择一个客户以继续。",
+      "no_own_clients": "您可以为自己参与的项目的客户创建预算。请让管理员将您加入某个项目。",
       "go_to_clients": "在“客户”页面添加",
       "project_question": "它属于哪个项目？",
       "project_description": "该项目中的时间可以计入预算。",

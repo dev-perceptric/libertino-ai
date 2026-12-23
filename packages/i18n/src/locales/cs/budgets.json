@@ -47,6 +47,7 @@
       "client_description": "Čas pro tohoto klienta sem může spadat.",
       "no_clients": "Nejdřív potřebujete klienta.",
       "pick_client": "Pokračujte výběrem klienta.",
+      "no_own_clients": "Rozpočty můžete vytvářet pro klienty, na jejichž projektech pracujete. Požádejte správce, aby vás do některého přidal.",
       "go_to_clients": "Přidejte ho na stránce Klienti",
       "project_question": "Pro který projekt je?",
       "project_description": "Čas v tomto projektu může jít do rozpočtu.",

@@ -47,6 +47,7 @@
       "client_description": "Bu müşterinin süresi buraya yazılabilir.",
       "no_clients": "Önce bir müşteri gerekiyor.",
       "pick_client": "Devam etmek için bir müşteri seçin.",
+      "no_own_clients": "Projelerinde yer aldığınız müşteriler için bütçe oluşturabilirsiniz. Bir yöneticiden sizi bir projeye eklemesini isteyin.",
       "go_to_clients": "Müşteriler sayfasından ekleyin",
       "project_question": "Hangi proje için?",
       "project_description": "Bu projedeki süre bütçeye yazılabilir.",

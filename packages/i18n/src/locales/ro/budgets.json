@@ -47,6 +47,7 @@
       "client_description": "Timpul pentru acest client poate intra aici.",
       "no_clients": "Mai întâi aveți nevoie de un client.",
       "pick_client": "Alegeți un client pentru a continua.",
+      "no_own_clients": "Puteți crea bugete pentru clienții în ale căror proiecte lucrați. Cereți unui administrator să vă adauge într-unul.",
       "go_to_clients": "Adăugați unul în pagina Clienți",
       "project_question": "Pentru ce proiect este?",
       "project_description": "Timpul din acest proiect poate intra în buget.",

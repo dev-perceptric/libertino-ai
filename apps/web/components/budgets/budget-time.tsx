@@ -25,6 +25,8 @@ import type { TBudgetChanges } from "./use-budget-changes";
 const budgetService = new BudgetService();
 
 const PAGE = 50;
+// The most entries the server puts on a line at once
+const MAX_PLACED = 500;
 
 type Props = { workspaceSlug: string; budget: TBudgetDetail; changes: TBudgetChanges };
 
@@ -101,11 +103,19 @@ function UnplacedTime(props: Props & { onPlaced: () => void }) {
   const handlePlace = async () => {
     if (!target) return;
     setIsSaving(true);
-    const saved = await changes.run((params) =>
-      budgetService.placeTime(workspaceSlug, budget.id, { service_id: target, entry_ids: picked }, params)
-    );
+    for (let start = 0; start < picked.length; start += MAX_PLACED) {
+      const entry_ids = picked.slice(start, start + MAX_PLACED);
+      // One after another, and it stops at the first that fails. What's left stays selected
+      // eslint-disable-next-line no-await-in-loop
+      const saved = await changes.run((params) =>
+        budgetService.placeTime(workspaceSlug, budget.id, { service_id: target, entry_ids }, params)
+      );
+      if (!saved) {
+        setIsSaving(false);
+        return;
+      }
+    }
     setIsSaving(false);
-    if (!saved) return;
     setSelected([]);
     setToast({ type: "success", title: t("budgets.time.placed") });
     // The button can't be pressed anymore, or it's gone

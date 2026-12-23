@@ -47,6 +47,7 @@
       "client_description": "Thời gian làm cho khách hàng này có thể tính vào đây.",
       "no_clients": "Bạn cần có khách hàng trước.",
       "pick_client": "Hãy chọn một khách hàng để tiếp tục.",
+      "no_own_clients": "Bạn có thể tạo ngân sách cho khách hàng của những dự án bạn tham gia. Hãy nhờ quản trị viên thêm bạn vào một dự án.",
       "go_to_clients": "Thêm khách hàng ở trang Khách hàng",
       "project_question": "Ngân sách này cho dự án nào?",
       "project_description": "Thời gian trong dự án này có thể tính vào ngân sách.",

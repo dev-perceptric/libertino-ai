@@ -47,6 +47,7 @@
       "client_description": "Tijd voor deze klant kan erop komen.",
       "no_clients": "Je hebt eerst een klant nodig.",
       "pick_client": "Kies een klant om verder te gaan.",
+      "no_own_clients": "Je kunt budgetten maken voor klanten van wie je in een project zit. Vraag een beheerder om je aan een project toe te voegen.",
       "go_to_clients": "Voeg er een toe op de pagina Klanten",
       "project_question": "Voor welk project is het?",
       "project_description": "Tijd in dit project kan op het budget komen.",
