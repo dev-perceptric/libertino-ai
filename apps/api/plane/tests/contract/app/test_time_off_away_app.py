@@ -379,7 +379,13 @@ class TestWorkInThoseDays:
         [row] = Notification.objects.filter(receiver=nora)
         assert row.data == {
             "text_key": "time_off.notify.work_due",
-            "params": {"name": "Marco Ruiz", "first_day": "2027-01-04", "last_day": "2027-01-08", "count": 2},
+            "params": {
+                "name": "Marco Ruiz",
+                "first_day": "2027-01-04",
+                "last_day": "2027-01-08",
+                "span": "days",
+                "count": 2,
+            },
             "url": "/northside/time-off/",
         }
 
