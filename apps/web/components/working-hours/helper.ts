@@ -43,18 +43,18 @@ export const getComingHours = (changes: readonly THoursChange[]) =>
 
 type TCalendars = TWorkingHours["calendars"];
 
-/** The name of the calendar someone follows. Without a pick it's the default one. */
-export const getCalendarName = (calendars: TCalendars, id: string | null | undefined) =>
-  (calendars.find((calendar) => calendar.id === id) ?? calendars.find((calendar) => calendar.is_default))?.name;
+/** The calendar someone follows. Without a pick it's the default one. */
+export const getCalendar = (calendars: TCalendars, id: string | null | undefined) =>
+  calendars.find((calendar) => calendar.id === id) ?? calendars.find((calendar) => calendar.is_default);
 
-/** The calendar that comes with new hours, when it's another one than before. */
+/** The name of the calendar that comes with new hours, when it's another one than before. */
 export const getNewCalendar = (
   calendars: TCalendars,
   next: TPersonPattern,
   before: Pick<TPersonPattern, "calendar_id"> | undefined
 ) => {
-  const name = getCalendarName(calendars, next.calendar_id);
-  return name === getCalendarName(calendars, before?.calendar_id) ? undefined : name;
+  const calendar = getCalendar(calendars, next.calendar_id);
+  return calendar?.id === getCalendar(calendars, before?.calendar_id)?.id ? undefined : calendar?.name;
 };
 
 type TDayGroup = { first: number; last: number; minutes: number };
