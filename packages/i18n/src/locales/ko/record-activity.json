@@ -1,0 +1,58 @@
+{
+  "record_activity": {
+    "title": "기록",
+    "empty": "변경 내용이 여기에 표시됩니다.",
+    "failed": "기록을 불러오지 못했습니다.",
+    "someone": "누군가",
+    "from_to": "{old}에서 {new}(으)로",
+    "nothing": "없음",
+    "on": "켜짐",
+    "off": "꺼짐",
+    "by_rule": "규칙에 따라",
+    "by_api": "API를 통해",
+    "changed": "{name} 님이 {field} 항목을 변경했습니다",
+    "changed_many": "{name} 님이 {count, plural, one {#가지} other {#가지}}를 변경했습니다",
+    "verbs": {
+      "created": "{name} 님이 추가했습니다",
+      "updated": "{name} 님이 변경했습니다",
+      "deleted": "{name} 님이 삭제했습니다",
+      "commented": "{name} 님이 댓글을 남겼습니다",
+      "closed": "{name} 님이 닫았습니다",
+      "reopened": "{name} 님이 다시 열었습니다",
+      "joined": "{name} 님이 참여했습니다",
+      "sent": "{name} 님이 보냈습니다",
+      "answered": "{name} 님이 답변했습니다",
+      "reached": "{name} 님이 달성으로 표시했습니다",
+      "shared": "{name} 님이 공유했습니다",
+      "unshared": "{name} 님이 공유를 중지했습니다",
+      "approved": "{name} 님이 승인했습니다",
+      "sent_back": "{name} 님이 돌려보냈습니다",
+      "withdrawn": "{name} 님이 철회했습니다",
+      "cancelled": "{name} 님이 취소했습니다"
+    },
+    "types": {
+      "work_item": "작업 항목",
+      "project": "프로젝트",
+      "project_update": "프로젝트 진행 소식",
+      "client": "고객사",
+      "client_contact": "고객사 담당자",
+      "request": "요청",
+      "review": "검토",
+      "milestone": "마일스톤",
+      "page_share": "공유된 페이지",
+      "project_template": "프로젝트 템플릿",
+      "repeat_rule": "반복 작업",
+      "booking": "일정 배정",
+      "placeholder": "빈자리",
+      "time_off": "휴가",
+      "report": "보고서",
+      "automation": "자동화"
+    },
+    "webhooks": {
+      "title": "다른 기록",
+      "default": "생성, 변경 또는 삭제",
+      "review": "고객에게 전송 또는 답변",
+      "client_contact": "포털 참여"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "number_series": {
+    "title": "Číslování",
+    "description": "Jak se číslují vaše faktury a další dokumenty. Koncepty zatím číslo nemají.",
+    "empty": "Nic tu zatím nemá číslo",
+    "next": "Příští číslo je",
+    "prefix": "Písmena na začátku",
+    "next_number": "Příští číslo",
+    "has_year": "Přidat rok",
+    "restarts_yearly": "Každý rok začít znovu od 1",
+    "year_first": "Nejdřív přidejte rok.",
+    "saved": "Uloženo",
+    "wrong_prefix": "Použijte nejvýš 8 písmen a číslic, bez mezer a diakritiky.",
+    "wrong_number": "Zadejte celé číslo od 1.",
+    "too_low": "Příští číslo může jen růst. Teď je to {number}.",
+    "skip": {
+      "title": "Přeskočit na {number}?",
+      "description": "Později se k nižšímu číslu nevrátíte.",
+      "action": "Přeskočit"
+    },
+    "names": {
+      "invoice": "Faktury",
+      "credit_note": "Dobropisy",
+      "proposal": "Nabídky",
+      "expense": "Výdaje",
+      "budget": "Rozpočty"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "number_series": {
+    "title": "番号",
+    "description": "請求書などの書類に番号を付ける方法です。下書きにはまだ番号がありません。",
+    "empty": "番号が付くものはまだありません",
+    "next": "次の番号",
+    "prefix": "先頭の文字",
+    "next_number": "次の番号",
+    "has_year": "年を追加",
+    "restarts_yearly": "毎年1から始める",
+    "year_first": "先に年を追加してください。",
+    "saved": "保存しました",
+    "wrong_prefix": "スペースやアクセント記号なしの英数字8文字以内で入力してください。",
+    "wrong_number": "1以上の整数を入力してください。",
+    "too_low": "次の番号は大きくすることしかできません。現在は{number}です。",
+    "skip": {
+      "title": "{number}まで飛ばしますか？",
+      "description": "後から小さい番号に戻すことはできません。",
+      "action": "飛ばす"
+    },
+    "names": {
+      "invoice": "請求書",
+      "credit_note": "クレジットノート",
+      "proposal": "提案書",
+      "expense": "経費",
+      "budget": "予算"
+    }
+  }
+}

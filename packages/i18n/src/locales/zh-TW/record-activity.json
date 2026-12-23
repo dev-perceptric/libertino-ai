@@ -1,0 +1,58 @@
+{
+  "record_activity": {
+    "title": "歷程記錄",
+    "empty": "變更會顯示在這裡。",
+    "failed": "無法載入歷程記錄。",
+    "someone": "某人",
+    "from_to": "從 {old} 改為 {new}",
+    "nothing": "空白",
+    "on": "開",
+    "off": "關",
+    "by_rule": "由規則執行",
+    "by_api": "透過 API",
+    "changed": "{name} 變更了「{field}」",
+    "changed_many": "{name} 變更了 {count, plural, one {# 項內容} other {# 項內容}}",
+    "verbs": {
+      "created": "{name} 新增了此項",
+      "updated": "{name} 變更了此項",
+      "deleted": "{name} 刪除了此項",
+      "commented": "{name} 發表了留言",
+      "closed": "{name} 關閉了此項",
+      "reopened": "{name} 重新開啟了此項",
+      "joined": "{name} 已加入",
+      "sent": "{name} 傳送了此項",
+      "answered": "{name} 已答覆",
+      "reached": "{name} 將此項標示為已達成",
+      "shared": "{name} 分享了此項",
+      "unshared": "{name} 停止分享此項",
+      "approved": "{name} 核准了此項",
+      "sent_back": "{name} 退回了此項",
+      "withdrawn": "{name} 收回了此項",
+      "cancelled": "{name} 取消了此項"
+    },
+    "types": {
+      "work_item": "工作事項",
+      "project": "專案",
+      "project_update": "專案進展",
+      "client": "客戶",
+      "client_contact": "客戶聯絡人",
+      "request": "請求",
+      "review": "審閱",
+      "milestone": "里程碑",
+      "page_share": "已分享的頁面",
+      "project_template": "專案範本",
+      "repeat_rule": "重複工作",
+      "booking": "排程預訂",
+      "placeholder": "待定人員",
+      "time_off": "休假",
+      "report": "報告",
+      "automation": "自動化"
+    },
+    "webhooks": {
+      "title": "更多記錄",
+      "default": "建立、變更或刪除",
+      "review": "傳送給客戶，或客戶已答覆",
+      "client_contact": "加入入口網站"
+    }
+  }
+}

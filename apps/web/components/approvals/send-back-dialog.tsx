@@ -44,8 +44,11 @@ function SendBackForm(props: Props) {
       return;
     }
     setIsSending(true);
-    await onSend(note.trim());
-    setIsSending(false);
+    try {
+      await onSend(note.trim());
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (

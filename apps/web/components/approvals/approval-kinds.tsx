@@ -35,9 +35,12 @@ export function ApprovalKinds(props: Props) {
 
   const save = async (kind: TApprovalKind, isOn: boolean) => {
     setIsSaving(true);
-    await onSwitch(kind.kind, isOn);
-    setIsSaving(false);
-    setTurningOff(undefined);
+    try {
+      await onSwitch(kind.kind, isOn);
+      setTurningOff(undefined);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (

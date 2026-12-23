@@ -1,0 +1,58 @@
+{
+  "record_activity": {
+    "title": "历史记录",
+    "empty": "更改会显示在这里。",
+    "failed": "未能加载历史记录。",
+    "someone": "某人",
+    "from_to": "从 {old} 改为 {new}",
+    "nothing": "空",
+    "on": "开",
+    "off": "关",
+    "by_rule": "由规则执行",
+    "by_api": "通过 API",
+    "changed": "{name} 更改了“{field}”",
+    "changed_many": "{name} 更改了 {count, plural, one {# 项内容} other {# 项内容}}",
+    "verbs": {
+      "created": "{name} 添加了此项",
+      "updated": "{name} 更改了此项",
+      "deleted": "{name} 删除了此项",
+      "commented": "{name} 发表了评论",
+      "closed": "{name} 关闭了此项",
+      "reopened": "{name} 重新打开了此项",
+      "joined": "{name} 已加入",
+      "sent": "{name} 发送了此项",
+      "answered": "{name} 已答复",
+      "reached": "{name} 将此项标记为已达成",
+      "shared": "{name} 分享了此项",
+      "unshared": "{name} 停止分享此项",
+      "approved": "{name} 批准了此项",
+      "sent_back": "{name} 退回了此项",
+      "withdrawn": "{name} 撤回了此项",
+      "cancelled": "{name} 取消了此项"
+    },
+    "types": {
+      "work_item": "工作项",
+      "project": "项目",
+      "project_update": "项目进展",
+      "client": "客户",
+      "client_contact": "客户联系人",
+      "request": "请求",
+      "review": "审阅",
+      "milestone": "里程碑",
+      "page_share": "已分享的页面",
+      "project_template": "项目模板",
+      "repeat_rule": "重复工作",
+      "booking": "排期预订",
+      "placeholder": "待定人员",
+      "time_off": "休假",
+      "report": "报告",
+      "automation": "自动化"
+    },
+    "webhooks": {
+      "title": "更多记录",
+      "default": "创建、更改或删除",
+      "review": "发送给客户，或客户已答复",
+      "client_contact": "加入门户"
+    }
+  }
+}

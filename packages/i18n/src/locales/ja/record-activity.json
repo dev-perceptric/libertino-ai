@@ -1,0 +1,58 @@
+{
+  "record_activity": {
+    "title": "履歴",
+    "empty": "変更はここに表示されます。",
+    "failed": "履歴を読み込めませんでした。",
+    "someone": "誰か",
+    "from_to": "{old}から{new}へ",
+    "nothing": "なし",
+    "on": "オン",
+    "off": "オフ",
+    "by_rule": "ルールによる",
+    "by_api": "API経由",
+    "changed": "{name}さんが「{field}」を変更しました",
+    "changed_many": "{name}さんが{count, plural, one {#件} other {#件}}変更しました",
+    "verbs": {
+      "created": "{name}さんが追加しました",
+      "updated": "{name}さんが変更しました",
+      "deleted": "{name}さんが削除しました",
+      "commented": "{name}さんがコメントしました",
+      "closed": "{name}さんがクローズしました",
+      "reopened": "{name}さんが再開しました",
+      "joined": "{name}さんが参加しました",
+      "sent": "{name}さんが送信しました",
+      "answered": "{name}さんが回答しました",
+      "reached": "{name}さんが達成済みにしました",
+      "shared": "{name}さんが共有しました",
+      "unshared": "{name}さんが共有を停止しました",
+      "approved": "{name}さんが承認しました",
+      "sent_back": "{name}さんが差し戻しました",
+      "withdrawn": "{name}さんが取り下げました",
+      "cancelled": "{name}さんがキャンセルしました"
+    },
+    "types": {
+      "work_item": "作業項目",
+      "project": "プロジェクト",
+      "project_update": "プロジェクトの進捗報告",
+      "client": "クライアント",
+      "client_contact": "クライアントの連絡先",
+      "request": "リクエスト",
+      "review": "確認",
+      "milestone": "マイルストーン",
+      "page_share": "共有ページ",
+      "project_template": "プロジェクトテンプレート",
+      "repeat_rule": "繰り返しの作業",
+      "booking": "予定の割り当て",
+      "placeholder": "未定の枠",
+      "time_off": "休暇",
+      "report": "レポート",
+      "automation": "自動化"
+    },
+    "webhooks": {
+      "title": "その他の記録",
+      "default": "作成、変更、削除",
+      "review": "クライアントへの送信、または回答",
+      "client_contact": "ポータルへの参加"
+    }
+  }
+}

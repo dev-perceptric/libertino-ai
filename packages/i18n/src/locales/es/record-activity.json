@@ -1,0 +1,58 @@
+{
+  "record_activity": {
+    "title": "Historial",
+    "empty": "Los cambios aparecen aquí.",
+    "failed": "El historial no se ha cargado.",
+    "someone": "Alguien",
+    "from_to": "De {old} a {new}",
+    "nothing": "nada",
+    "on": "activado",
+    "off": "desactivado",
+    "by_rule": "por una regla",
+    "by_api": "a través de la API",
+    "changed": "{name} ha cambiado «{field}»",
+    "changed_many": "{name} ha cambiado {count, plural, one {# dato} other {# datos}}",
+    "verbs": {
+      "created": "{name} lo ha añadido",
+      "updated": "{name} lo ha cambiado",
+      "deleted": "{name} lo ha eliminado",
+      "commented": "{name} ha dejado un comentario",
+      "closed": "{name} lo ha cerrado",
+      "reopened": "{name} lo ha vuelto a abrir",
+      "joined": "{name} se ha unido",
+      "sent": "{name} lo ha enviado",
+      "answered": "{name} ha respondido",
+      "reached": "{name} lo ha marcado como alcanzado",
+      "shared": "{name} lo ha compartido",
+      "unshared": "{name} ha dejado de compartirlo",
+      "approved": "{name} lo ha aprobado",
+      "sent_back": "{name} lo ha devuelto",
+      "withdrawn": "{name} lo ha retirado",
+      "cancelled": "{name} lo ha cancelado"
+    },
+    "types": {
+      "work_item": "Elementos de trabajo",
+      "project": "Proyectos",
+      "project_update": "Novedades de proyectos",
+      "client": "Clientes",
+      "client_contact": "Contactos de clientes",
+      "request": "Solicitudes",
+      "review": "Revisiones",
+      "milestone": "Hitos",
+      "page_share": "Páginas compartidas",
+      "project_template": "Plantillas de proyecto",
+      "repeat_rule": "Trabajo periódico",
+      "booking": "Reservas",
+      "placeholder": "Puestos por asignar",
+      "time_off": "Ausencias",
+      "report": "Informes",
+      "automation": "Automatizaciones"
+    },
+    "webhooks": {
+      "title": "Más registros",
+      "default": "Creación, cambio o eliminación",
+      "review": "Envío a un cliente o respuesta",
+      "client_contact": "Se ha unido al portal"
+    }
+  }
+}

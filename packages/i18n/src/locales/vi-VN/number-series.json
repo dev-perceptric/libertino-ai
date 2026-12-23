@@ -1,0 +1,29 @@
+{
+  "number_series": {
+    "title": "Đánh số",
+    "description": "Cách đánh số hóa đơn và các tài liệu khác của bạn. Bản nháp chưa có số.",
+    "empty": "Chưa có gì được đánh số ở đây",
+    "next": "Số tiếp theo là",
+    "prefix": "Chữ ở đầu",
+    "next_number": "Số tiếp theo",
+    "has_year": "Thêm năm",
+    "restarts_yearly": "Bắt đầu lại từ 1 mỗi năm",
+    "year_first": "Hãy thêm năm trước.",
+    "saved": "Đã lưu",
+    "wrong_prefix": "Dùng tối đa 8 chữ cái và chữ số, không có dấu cách hoặc dấu tiếng Việt.",
+    "wrong_number": "Nhập số nguyên từ 1 trở lên.",
+    "too_low": "Số tiếp theo chỉ có thể tăng. Hiện tại là {number}.",
+    "skip": {
+      "title": "Nhảy đến {number}?",
+      "description": "Sau này bạn không thể quay lại số nhỏ hơn.",
+      "action": "Nhảy đến"
+    },
+    "names": {
+      "invoice": "Hóa đơn",
+      "credit_note": "Giấy báo có",
+      "proposal": "Báo giá",
+      "expense": "Chi phí",
+      "budget": "Ngân sách"
+    }
+  }
+}

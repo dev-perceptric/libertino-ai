@@ -1,0 +1,29 @@
+{
+  "number_series": {
+    "title": "Numeração",
+    "description": "Como suas faturas e outros documentos são numerados. Rascunhos ainda não têm número.",
+    "empty": "Nada aqui tem número ainda",
+    "next": "O próximo é",
+    "prefix": "Letras no início",
+    "next_number": "Próximo número",
+    "has_year": "Adicionar o ano",
+    "restarts_yearly": "Recomeçar do 1 a cada ano",
+    "year_first": "Adicione o ano primeiro.",
+    "saved": "Salvo",
+    "wrong_prefix": "Use até 8 letras e números, sem espaços nem acentos.",
+    "wrong_number": "Digite um número inteiro a partir de 1.",
+    "too_low": "O próximo número só pode aumentar. Agora é {number}.",
+    "skip": {
+      "title": "Pular para {number}?",
+      "description": "Depois não será possível voltar a um número menor.",
+      "action": "Pular"
+    },
+    "names": {
+      "invoice": "Faturas",
+      "credit_note": "Notas de crédito",
+      "proposal": "Propostas",
+      "expense": "Despesas",
+      "budget": "Orçamentos"
+    }
+  }
+}
