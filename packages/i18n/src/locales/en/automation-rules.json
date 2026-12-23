@@ -346,7 +346,9 @@
       "conflict_load": "Load the new version",
       "conflict_copy": "Copy mine to a new rule",
       "removed_parts": "Some parts don't fit anymore, so we removed them",
-      "owner": "Acts with the access of {name}"
+      "owner": "Acts with the access of {name}",
+      "replace_owner_title": "Save your changes?",
+      "removed_ok": "Got it"
     },
     "where": {
       "title": "Where",
@@ -358,7 +360,8 @@
       "project": "Project",
       "pick_project": "Pick a project",
       "search": "Search projects",
-      "no_projects": "No project with that name"
+      "no_projects": "No project with that name",
+      "label": "Where it works"
     },
     "when_card": {
       "title": "When",
@@ -394,7 +397,6 @@
     "if_card": {
       "title": "If",
       "description": "Leave this empty to run it every time",
-      "clock_hint": "A rule that runs once has nothing to check here.",
       "join": "How the conditions work together",
       "all": "All of these are true",
       "any": "Any of these is true",
@@ -419,7 +421,8 @@
       "days_ahead": "Days from today",
       "days_ago": "Days ago",
       "more_values": "+{count}",
-      "select_all": "Select all"
+      "select_all": "Select all",
+      "start_first": "Pick when the rule starts first"
     },
     "then_card": {
       "title": "Then",
@@ -460,7 +463,8 @@
       "comment_team": "Only the team",
       "comment_client": "The client too",
       "ask_update_note": "The project lead gets a message and an email that ask how the project is going.",
-      "doesnt_fit": "This step doesn't fit how the rule starts. Remove it, or pick another start."
+      "doesnt_fit": "This step doesn't fit how the rule starts. Remove it, or pick another start.",
+      "which": "What it does"
     },
     "word": {
       "insert": "Insert",
@@ -502,7 +506,8 @@
       "loading": "Making a preview",
       "none": "There's nothing to show it with yet.",
       "failed": "We couldn't make a preview. Check the parts above.",
-      "left_out": "Left out for them: {words}"
+      "left_out": "Left out for them: {words}",
+      "other": "Show it with"
     },
     "test": {
       "action": "Test",
@@ -675,8 +680,6 @@
       "empty": "No ready-made rules for this",
       "empty_description": "You can still make your own.",
       "where": "Where should it work?",
-      "where_every": "In every project",
-      "where_one": "Only in {name}",
       "days": "How many days?",
       "people": "Who should hear about it?",
       "person": "Who should get it?",
@@ -698,7 +701,10 @@
       "done_description": "It starts from now.",
       "open": "Open the rule",
       "again": "Back to the rules",
-      "open_builder": "Open it in the builder"
+      "save_off": "Save it and open the builder",
+      "save_off_description": "It stays off until you turn it on.",
+      "saved": "Your rule is saved",
+      "saved_description": "It's off, so you can change it first."
     },
     "recipes": {
       "review_waits": {
