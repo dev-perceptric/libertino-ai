@@ -183,7 +183,10 @@ class TestWorkCalendar:
         team = WorkCalendar(ws, [str(marco.id)], TODAY, TODAY)
         assert team.room(str(marco.id), TODAY) == team.room(marco.id, TODAY) == 480
 
-    def test_a_hundred_people_a_year_in_four_queries(self, ws, person, hours, calendar, django_assert_max_num_queries):
+    def test_a_hundred_people_a_year_in_four_queries(
+        self, ws, person, hours, calendar, django_assert_max_num_queries, monkeypatch
+    ):
+        monkeypatch.setattr(registry, "ABSENCES", [])
         own = calendar([(date(2026, 5, 3), False)])
         calendar([(date(2026, 5, 1), False)], is_default=True)
         people = [person() for _ in range(100)]

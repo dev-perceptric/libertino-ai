@@ -43,9 +43,11 @@ class WorkCalendar:
     Making one loads everything, in four queries and one more per entry of ``registry.ABSENCES``. After that the
     methods ask nothing, so call them as often as you like. Guests and people who were never in the workspace have
     0 everywhere. Ask only about days between ``first`` and ``last``.
+
+    ``absences=False`` leaves time off out. Whoever counts time off needs that, or they'd ask themselves.
     """
 
-    def __init__(self, workspace, user_ids, first: date, last: date):
+    def __init__(self, workspace, user_ids, first: date, last: date, *, absences=True):
         ids = {_key(user_id) for user_id in user_ids}
         # Someone who left keeps the hours they had
         self._team = set(
@@ -76,8 +78,8 @@ class WorkCalendar:
         # Every date that is a holiday for someone here, in order
         self.holiday_dates = sorted({day for _, day in self._holidays})
         self._away = defaultdict(int)
-        for absences in registry.load(registry.ABSENCES):
-            for (user_id, day), minutes in absences(workspace.id, list(self._team), first, last).items():
+        for absences_of in registry.load(registry.ABSENCES) if absences else ():
+            for (user_id, day), minutes in absences_of(workspace.id, list(self._team), first, last).items():
                 self._away[user_id, day] += minutes
 
     def _latest(self, key, day) -> WorkingHours | None:

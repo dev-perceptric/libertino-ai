@@ -52,6 +52,7 @@ class TestSwitches:
             {"key": "projects", "is_on": True, "can_switch": False, "needs": None, "needed_by": []},
             {"key": "clients", "is_on": True, "can_switch": True, "needs": None, "needed_by": []},
             {"key": "time", "is_on": True, "can_switch": True, "needs": None, "needed_by": []},
+            {"key": "time_off", "is_on": False, "can_switch": True, "needs": None, "needed_by": []},
         ]
 
     def test_turn_off_and_on_again(self, admin, ws):

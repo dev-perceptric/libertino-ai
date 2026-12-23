@@ -32,7 +32,7 @@ MODULES = (
     "ai",
 )
 # The ones this build has. Only these can be switched on the settings page
-AVAILABLE = ("projects", "clients", "time")
+AVAILABLE = ("projects", "clients", "time", "time_off")
 # What counts while a workspace hasn't chosen
 ON_BY_DEFAULT = frozenset({"projects", "clients", "time"})
 NEEDS = {"billing": "budgets", "sales": "budgets"}
