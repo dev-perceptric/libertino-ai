@@ -28,6 +28,8 @@ class UserRecentVisit(WorkspaceBaseModel):
         related_name="user_recent_visit",
     )
     visited_at = models.DateTimeField(auto_now=True)
+    # The visit before this one. Opening the page again within half an hour is the same visit
+    previous_visited_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         verbose_name = "User Recent Visit"

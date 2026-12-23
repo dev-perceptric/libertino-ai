@@ -3,6 +3,9 @@
 # See the LICENSE file for details.
 
 # Python imports
+from datetime import timedelta
+
+# Django imports
 from django.utils import timezone
 from django.db import DatabaseError
 
@@ -12,6 +15,9 @@ from celery import shared_task
 # Module imports
 from plane.db.models import UserRecentVisit, Workspace
 from plane.utils.exception_logger import log_exception
+
+# Opening a page again within this time is the same visit
+VISIT_GAP = timedelta(minutes=30)
 
 
 @shared_task
@@ -29,8 +35,11 @@ def recent_visited_task(entity_name, entity_identifier, user_id, project_id, slu
         if recent_visited:
             # Check if the database is available
             try:
-                recent_visited.visited_at = timezone.now()
-                recent_visited.save(update_fields=["visited_at"])
+                now = timezone.now()
+                if now - recent_visited.visited_at > VISIT_GAP:
+                    recent_visited.previous_visited_at = recent_visited.visited_at
+                recent_visited.visited_at = now
+                recent_visited.save(update_fields=["visited_at", "previous_visited_at"])
             except DatabaseError:
                 pass
         else:
