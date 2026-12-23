@@ -162,11 +162,7 @@ function SuggestionCards(props: TCardsProps) {
                 onCheckedChange={setShowsClient}
               />
             )}
-            {error && (
-              <div role="alert">
-                <Banner placement="inline" variant="danger" title={error} />
-              </div>
-            )}
+            {error && <Banner placement="inline" variant="danger" title={error} />}
           </div>
         </DialogBody>
       </DialogMain>

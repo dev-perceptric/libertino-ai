@@ -122,6 +122,7 @@ function Result(props: TResultProps) {
   const [html, setHtml] = useState(answer.html);
   // refs
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const editorRef = useRef<HTMLDivElement>(null);
   // hooks
   const { t, currentLocale } = useTranslation();
   const { getWorkspaceBySlug } = useWorkspace();
@@ -199,6 +200,7 @@ function Result(props: TResultProps) {
                   />
                 ) : (
                   <div
+                    ref={editorRef}
                     role="presentation"
                     onPasteCapture={(e) => blockFiles(e, e.clipboardData)}
                     onDropCapture={(e) => blockFiles(e, e.dataTransfer)}
@@ -213,7 +215,8 @@ function Result(props: TResultProps) {
                       dragDropEnabled={false}
                       onChange={(_json, changedHtml) => {
                         setHtml(changedHtml);
-                        onEdit();
+                        // While loading, the editor also puts its own marks in the text. That's nobody's change
+                        if (editorRef.current?.contains(document.activeElement)) onEdit();
                       }}
                       searchMentionCallback={(payload) =>
                         workspaceService.searchEntity(workspaceSlug, { ...payload, project_id: projectId })
