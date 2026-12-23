@@ -23,6 +23,7 @@ from django.utils import timezone
 # Module imports
 from plane.bgtasks.invoice_task import TEMPLATE, deliver_invoice
 from plane.db.models import (
+    Budget,
     ClientCompany,
     Invoice,
     InvoiceEmail,
@@ -30,29 +31,33 @@ from plane.db.models import (
     InvoiceLine,
     InvoiceState,
     InvoiceTime,
+    PaymentKind,
     TaxRate,
     TimeEntry,
 )
 from plane.utils.activity import Change, record_activity
 from plane.utils.billing import billing_settings, missing_for
-from plane.utils.budget import ZERO, decimals
+from plane.utils.budget import ZERO, decimals, round_money
 from plane.utils.budget_limits import budget_changed
 from plane.utils.budget_periods import day_name, today_in
 from plane.utils.client_portal import person_name
 from plane.utils.documents import DocumentError, UnsupportedLetters, render_pdf
 from plane.utils.invoice_content import draft_content, frozen_content
+from plane.utils.invoice_credits import pair_of
+from plane.utils.invoice_sources import Ledger
 from plane.utils.invoices import (
     InvoiceConflict,
     InvoiceRefusal,
     LiveDraft,
     OverAgreed,
     follow_one,
+    freed_by,
     lock_budgets,
     money_words,
     save_live,
 )
-from plane.utils.numbers import next_number
-from plane.utils.payments import settle
+from plane.utils.numbers import lock_series, next_number
+from plane.utils.payments import add_payment, settle
 
 CHANGED = "Someone changed this draft while you were working. Here's the newest version."
 MOST_RECIPIENTS = 10
@@ -78,6 +83,8 @@ class Plan:
     due_date: date | None = None
     # More of a fixed price than was agreed is fine
     is_confirmed: bool = False
+    # What was paid too much, once something is credited: "refund" or "credit"
+    money_over: str | None = None
 
 
 def send(
@@ -92,16 +99,21 @@ def send(
     on=None,
     due_date=None,
     is_confirmed=False,
+    money_over=None,
 ) -> Invoice:
     """Send a draft. ``version`` and ``total`` are what the sender saw. Without ``by`` it goes out by itself."""
-    plan = Plan(version, total, how, tuple(recipients), message.strip(), on, due_date, is_confirmed)
+    plan = Plan(version, total, how, tuple(recipients), message.strip(), on, due_date, is_confirmed, money_over)
     check_letters(invoice_id)
     with transaction.atomic():
-        draft = hold(invoice_id)
+        held = hold(invoice_id)
+        draft = held.draft
         if draft.state == InvoiceState.SCHEDULED:
             raise InvoiceConflict("scheduled", f"This goes out by itself on {day_name(draft.send_on)}.")
+        if draft.is_credit and held.pair:
+            text = "This goes out together with the new invoice. Send that one."
+            raise InvoiceConflict("goes_together", text, id=str(held.pair.id))
         live = _checked(draft, plan, today_in(draft.workspace))
-        return _send(draft, live, plan, by)
+        return _send(held, live, plan, by)
 
 
 def check_letters(invoice_id) -> None:
@@ -123,22 +135,47 @@ def _with_related(invoices):
     return invoices.select_related("workspace", "client__workspace", "client__tax_rate", "owner", "credits", "replaces")
 
 
-def hold(invoice_id) -> Invoice:
+@dataclass
+class Held:
+    """A draft that nobody else can change until this is saved, with the ones it belongs to."""
+
+    draft: Invoice
+    # Of a fix: the other draft, which goes out together with this one
+    pair: Invoice | None = None
+
+    @property
+    def about(self) -> Invoice | None:
+        """The sent invoice that this credits or replaces."""
+        return self.draft.credits or self.draft.replaces
+
+
+def hold(invoice_id) -> Held:
     """Lock a draft with everything it's made from, in the order everyone takes them."""
     client_id = Invoice.objects.values_list("client_id", flat=True).get(pk=invoice_id)
     ClientCompany.objects.select_for_update(no_key=True, of=("self",)).get(pk=client_id)
-    draft = _with_related(Invoice.objects.select_for_update(no_key=True, of=("self",))).get(pk=invoice_id)
+    draft = Invoice.objects.get(pk=invoice_id)
+    pair = pair_of(draft)
+    ids = {draft.id, draft.credits_id, draft.replaces_id, pair.id if pair else None} - {None}
+    rows = _with_related(Invoice.objects.select_for_update(no_key=True, of=("self",))).filter(id__in=ids)
+    rows = {row.id: row for row in rows.order_by("id")}
+    if draft.id not in rows:
+        raise Invoice.DoesNotExist
+    held = Held(rows[draft.id], rows.get(pair.id) if pair else None)
+    for row in rows.values():
+        # The same object everywhere, so what's saved on one shows on the other
+        row.credits, row.replaces = rows.get(row.credits_id, row.credits), rows.get(row.replaces_id, row.replaces)
+    draft = held.draft
     if draft.sent_at:
         who = person_name(draft.sent_by) if draft.sent_by else ""
         raise InvoiceConflict("sent", f"{who} already sent this." if who else "This went out already.")
-    times = InvoiceTime.objects.filter(line__invoice=draft)
-    lines = InvoiceLine.objects.filter(invoice=draft)
+    lines = InvoiceLine.objects.filter(invoice__in=[row for row in (draft, held.pair) if row])
+    times = InvoiceTime.objects.filter(line__in=lines)
     lock_budgets(set(lines.filter(budget__isnull=False).values_list("budget_id", flat=True)))
     entries = TimeEntry.objects.filter(id__in=times.filter(entry__isnull=False).values("entry_id"))
     rates = TaxRate.objects.filter(id__in=lines.filter(tax_rate__isnull=False).values("tax_rate_id"))
-    for rows in (entries, rates):
-        list(rows.select_for_update(no_key=True, of=("self",)).order_by("id").values_list("id", flat=True))
-    return draft
+    for found in (entries, rates):
+        list(found.select_for_update(no_key=True, of=("self",)).order_by("id").values_list("id", flat=True))
+    return held
 
 
 # Before it goes
@@ -194,21 +231,28 @@ def check_message(message, bank) -> None:
 
 def check_agreed(draft, live) -> None:
     """Another invoice may have gone out since, with a part of the same fixed price."""
-    if not live.ledger:
-        return
-    here, confirmed = defaultdict(lambda: ZERO), set()
+    here, confirmed, budget_ids = defaultdict(lambda: ZERO), set(), set()
     for line in live.lines:
         for row in line.rows if line.line.budget_id and not line.is_hours else ():
             key = (row.row.service_id, line.line.month)
             here[key] += row.usual
+            budget_ids.add(line.line.budget_id)
             if line.line.is_over:
                 confirmed.add(key)
+    if not here:
+        return
+    ledger, freed = live.ledger, {}
+    if draft.replaces_id:
+        budgets = Budget.objects.filter(id__in=budget_ids).select_related("client__workspace")
+        ledger, freed = Ledger(budgets, today_in(draft.workspace)), freed_by(draft)
+    if ledger is None:
+        return
     over = ZERO
     for key, usual in here.items():
-        sums = live.ledger.lines.get(key)
+        sums = ledger.lines.get(key)
         if sums and key not in confirmed:
             left = sums.fee_left if key[1] else sums.to_invoice
-            over += max(ZERO, usual - left)
+            over += max(ZERO, usual - left - freed.get(key, ZERO))
     if over:
         raise OverAgreed(over, draft.currency)
 
@@ -216,24 +260,58 @@ def check_agreed(draft, live) -> None:
 # Going
 
 
-def _send(draft, live, plan, by) -> Invoice:
+def _send(held, live, plan, by) -> Invoice:
     """The caller holds the draft, and checked it."""
-    settings = billing_settings(draft.workspace)
+    draft, settings = held.draft, billing_settings(held.draft.workspace)
     sent_on = plan.on or draft.date or today_in(draft.workspace)
-    draft.due_date = plan.due_date or draft.due_date or _due(draft.client, settings, sent_on)
-    draft.date = sent_on
-    _freeze_lines(live)
+    if not draft.is_credit:
+        draft.due_date = plan.due_date or draft.due_date or _due(draft.client, settings, sent_on)
+    # The credit note goes first, so the new invoice comes after it
+    going = [(held.pair, follow_one(held.pair))] if held.pair else []
+    going.append((draft, live))
+    for _, found in going:
+        _freeze_lines(found)
     InvoiceEmail.objects.bulk_create(
         InvoiceEmail(invoice=draft, email=row.email, name=row.name, message=plan.message)
         for row in (plan.recipients if plan.how == "email" else ())
     )
     # As late as it can be: whoever sends another invoice waits for its number until this is saved
-    draft.number = next_number(draft.workspace, draft.kind, on=sent_on)
-    draft.content = frozen_content(draft, live, draft.number, draft.date, draft.due_date, settings)
-    _save_sent(draft, live, by)
-    budget_changed(*{line.line.budget_id for line in live.lines})
+    if held.pair:
+        lock_series(draft.workspace, *(row.kind for row, _ in going))
+    for row, found in going:
+        row.date = sent_on
+        row.number = next_number(draft.workspace, row.kind, on=sent_on)
+        row.content = frozen_content(row, found, row.number, row.date, row.due_date, settings)
+        _save_sent(row, found, by)
+    _move_money(held, plan, by)
+    budget_changed(*{line.line.budget_id for _, found in going for line in found.lines})
     transaction.on_commit(lambda: deliver_invoice.delay(str(draft.id)), robust=True)
     return draft
+
+
+def _move_money(held, plan, by) -> None:
+    """What was paid too much once an invoice is credited: back to the client, or kept for another invoice."""
+    draft, about = held.draft, held.about
+    if about is None:
+        return
+    credit = draft if draft.is_credit else held.pair
+    over, today = settle(about).money_over, today_in(draft.workspace)
+    record_activity(about, "credited", actor=by, changes=[Change("credit_note", None, credit.number)])
+    # The invoice that takes its place uses it first
+    used = ZERO if draft.is_credit else min(over, draft.total)
+    left = over - used
+    if left and plan.money_over is None:
+        amount = money_words(left, draft.currency)
+        text = f"{draft.client.name} paid {amount} too much then. Send it back, or keep it for a next invoice?"
+        raise InvoiceConflict("money_over", text, amount=str(round_money(left, draft.currency)))
+    kept = used + (left if plan.money_over == "credit" else ZERO)
+    for invoice, kind, amount in (
+        (about, PaymentKind.MOVED_TO_CREDIT, kept),
+        (about, PaymentKind.REFUND, over - kept),
+        (draft, PaymentKind.CREDIT_USED, used),
+    ):
+        if amount:
+            add_payment(invoice, kind=kind, amount=amount, date=today, by=by)
 
 
 def _due(client, settings, sent_on) -> date:
@@ -306,7 +384,7 @@ def schedule(
     plan = Plan(version, total, how, tuple(recipients), message.strip(), send_on, due_date, is_confirmed)
     check_letters(invoice_id)
     with transaction.atomic():
-        draft = hold(invoice_id)
+        draft = hold(invoice_id).draft
         if draft.state == InvoiceState.SCHEDULED:
             raise InvoiceConflict("scheduled", f"This goes out by itself on {day_name(draft.send_on)}.")
         if send_on <= today_in(draft.workspace):
@@ -335,7 +413,7 @@ def schedule(
 def unschedule(invoice_id, *, by) -> Invoice:
     """Make it a draft again."""
     with transaction.atomic():
-        draft = hold(invoice_id)
+        draft = hold(invoice_id).draft
         if draft.state == InvoiceState.SCHEDULED:
             _back_to_draft(draft, by)
     return draft
@@ -355,7 +433,8 @@ def send_planned(invoice_id) -> tuple[Invoice, str] | None:
 
     Returns that draft and why, in words for its owner, or None when it went out.
     """
-    draft = hold(invoice_id)
+    held = hold(invoice_id)
+    draft = held.draft
     if draft.state != InvoiceState.SCHEDULED:
         return None
     today, planned = today_in(draft.workspace), draft.send_plan
@@ -381,5 +460,5 @@ def send_planned(invoice_id) -> tuple[Invoice, str] | None:
     if reason:
         _back_to_draft(draft, None)
         return draft, reason
-    _send(draft, live, plan, None)
+    _send(held, live, plan, None)
     return None

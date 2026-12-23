@@ -14,13 +14,14 @@ number series. Each kind goes by id.
 # Python imports
 from collections import defaultdict
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from decimal import Decimal
 from uuid import UUID
 
 # Django imports
 from django.db import transaction
+from django.db.models import Q, Sum
 
 # Third party imports
 from rest_framework import status
@@ -43,8 +44,8 @@ from plane.utils.billing import billing_settings, rate_for
 from plane.utils.budget import ZERO, decimals, round_money, unit_minutes
 from plane.utils.budget_periods import day_name, period_name, today_in
 from plane.utils.client_portal import person_name, visible_client_items
-from plane.utils.invoice_sources import Claim, Entry, Ledger, Work, claims_of
-from plane.utils.invoice_sums import TaxTotal, discounted, split_amount, tax_totals
+from plane.utils.invoice_sources import Claim, Entry, Ledger, Work, claims_of, entry_of
+from plane.utils.invoice_sums import TaxTotal, credit_tax_totals, discounted, split_amount, tax_totals
 
 GROUPS = ("line", "work_item", "person", "week", "total")
 OTHER_WORK = "Other work"
@@ -127,7 +128,8 @@ class LiveLine:
     @property
     def is_empty(self):
         """All its hours are gone. It isn't on the document anymore."""
-        return self.is_hours and not self.minutes
+        # A credit can give away money and no hours
+        return self.is_hours and not self.minutes and not self.line.credits_line_id
 
 
 @dataclass
@@ -188,21 +190,80 @@ def follow(drafts: Iterable[Invoice]) -> dict[UUID, LiveDraft]:
         if line.budget_id
     }
     ledger, rows = None, defaultdict(list)
+    fixes = [draft_id for draft_id, draft in drafts.items() if draft.replaces_id and not draft.sent_at]
+    for row in _rows_of(fixes):
+        rows[row.line_id].append(row)
     if budget_ids:
         budgets = Budget.objects.filter(id__in=budget_ids).select_related("client__workspace")
         ledger = Ledger(budgets, today_in(next(iter(drafts.values())).workspace))
         for row in ledger.rows:
             rows[row.line_id].append(row)
-    found = {}
+    found, credit_taxes = {}, _credit_taxes(drafts, lines)
     for draft_id, draft in drafts.items():
-        if is_fixed_in_place(draft):
+        if draft_id in fixes:
+            live = [_fix_line(line, rows[line.id], draft.currency) for line in lines[draft_id]]
+        elif is_fixed_in_place(draft):
             live = [stored_line(line) for line in lines[draft_id]]
         else:
             shares = _Shares(ledger, draft)
             live = [_live_line(line, rows[line.id], shares) for line in lines[draft_id]]
-        taxes = tax_totals(((line.line.tax_rate, line.amount) for line in live), draft.currency)
+        taxes = credit_taxes.get(draft_id) or tax_totals(_taxed(live), draft.currency)
         found[draft_id] = LiveDraft(live, draft.currency, taxes, None if is_fixed_in_place(draft) else ledger)
     return found
+
+
+def _taxed(lines: Iterable[LiveLine]) -> list[tuple]:
+    return [(line.line.tax_rate, line.amount) for line in lines]
+
+
+def _credit_taxes(drafts, lines) -> dict[UUID, list[TaxTotal]]:
+    """The tax of draft credit notes. The one that completes a rate gives back what's left of it."""
+    notes = {draft_id: draft for draft_id, draft in drafts.items() if draft.is_credit and not draft.sent_at}
+    if not notes:
+        return {}
+    about = {note.credits_id for note in notes.values()}
+    earlier = InvoiceLine.objects.filter(
+        Q(invoice__in=about) | Q(invoice__credits__in=about, invoice__sent_at__isnull=False)
+    )
+    own, before = defaultdict(list), defaultdict(lambda: defaultdict(list))
+    for line in earlier.select_related("tax_rate", "invoice").order_by("invoice__sent_at", "sort_order"):
+        if line.invoice.is_credit:
+            before[line.invoice.credits_id][line.invoice_id].append((line.tax_rate, -line.amount))
+        else:
+            own[line.invoice_id].append((line.tax_rate, line.amount))
+    found = {}
+    for note_id, note in notes.items():
+        taxes, credited = tax_totals(own[note.credits_id], note.currency), []
+        for rows in before[note.credits_id].values():
+            credited += credit_tax_totals(rows, taxes, credited, note.currency)
+        rows = [(line.tax_rate, -line.amount) for line in lines[note_id]]
+        found[note_id] = [
+            replace(tax, subtotal=-tax.subtotal, amount=-tax.amount)
+            for tax in credit_tax_totals(rows, taxes, credited, note.currency)
+        ]
+    return found
+
+
+def _rows_of(draft_ids) -> list[InvoiceTime]:
+    if not draft_ids:
+        return []
+    rows = InvoiceTime.objects.filter(line__invoice__in=draft_ids).select_related("entry", "service__budget__workspace")
+    # As on the budget: in order of date
+    return list(rows.order_by("entry__date", "entry__created_at", "created_at", "id"))
+
+
+def _fix_line(line, rows, currency) -> LiveLine:
+    """A line of an invoice that replaces another. It has the hours and prices of that one, whatever changed since."""
+    rows = [LiveRow(row, row.minutes, row.usual, entry_of(row)) for row in rows]
+    if not line.group_by:
+        return stored_line(line, rows)
+    minutes, usual = sum(row.minutes for row in rows), sum((row.usual for row in rows), ZERO)
+    prices = {(row.row.service_id, row.row.price) for row in rows}
+    quantity, price = None, None
+    if len(prices) == 1 and not line.is_custom:
+        [(_, sold_for)] = prices
+        quantity, price = _shown(minutes, rows[0].row.service, sold_for, currency)
+    return LiveLine(line, minutes, quantity, price, usual, amount_of(line, usual, currency), None, rows)
 
 
 def follow_one(invoice) -> LiveDraft:
@@ -256,11 +317,14 @@ def _unit_price(rows, ledger) -> tuple[Decimal | None, Decimal | None]:
     if len(keys) != 1:
         return None, None
     sums = ledger.lines[keys.pop()]
-    if round_money(sums.price, sums.currency) != sums.price:
+    return _shown(sum(row.minutes for row in rows), sums.line, sums.price, sums.currency)
+
+
+def _shown(minutes, service, price, currency) -> tuple[Decimal | None, Decimal | None]:
+    if round_money(price, currency) != price:
         return None, None
-    minutes = sum(row.minutes for row in rows)
-    quantity = Decimal(minutes) / unit_minutes(sums.line.unit, sums.budget)
-    return quantity.quantize(Decimal("0.0001")), sums.price
+    quantity = Decimal(minutes) / unit_minutes(service.unit, service.budget)
+    return quantity.quantize(Decimal("0.0001")), price
 
 
 def _what_changed(live) -> dict | None:
@@ -497,6 +561,7 @@ def _new_line(draft, group, rate, order, is_over=False, discount=ZERO) -> Invoic
             entry_id=part.entry.id if part.entry else None,
             minutes=part.minutes,
             usual=part.usual,
+            price=part.price,
         )
         for part in group.parts
     )
@@ -517,12 +582,16 @@ def regroup(draft, budget, by, *, actor) -> None:
     ]
     if not old:
         raise InvoiceRefusal("There are no hours of this budget on it.", field="budget_id")
-    order = list(live.ledger.lines)
+    services = {row.row.service_id: row.row.service for found in old for row in found.rows}
+    if live.ledger:
+        # With their budget, client and workspace
+        services = {service_id: line.line for (service_id, _), line in live.ledger.lines.items()}
+    order = list(live.ledger.lines) if live.ledger else [(key, month) for month in _months(old) for key in services]
     parts = [
-        Claim(live.ledger.lines[key].line, row.entry, row.minutes, row.usual, key[1])
+        Claim(services[row.row.service_id], row.entry, row.minutes, row.usual, found.line.month, row.row.price)
         for found in old
         for row in found.rows
-        if not row.is_gone and (key := (row.row.service_id, found.line.month))
+        if not row.is_gone and row.entry
     ]
     parts.sort(
         key=lambda part: (
@@ -547,6 +616,10 @@ def regroup(draft, budget, by, *, actor) -> None:
     new = {line.id for line in made}
     save_live(live, [found for found in live.lines if found.line.id in new])
     record_activity(draft, "updated", actor=actor, changes=[Change("group_by", before, by)] if before != by else [])
+
+
+def _months(lines):
+    return sorted({found.line.month for found in lines}, key=lambda month: month or date.min)
 
 
 def put_in_order(lines) -> None:
@@ -582,8 +655,23 @@ def fixed_left(draft, line) -> Decimal:
     """What this line of a draft can bill of a fixed price before it goes past what was agreed."""
     budgets = Budget.objects.filter(pk=line.budget_id).select_related("client__workspace")
     ledger = Ledger(budgets, today_in(draft.workspace))
-    sums = ledger.lines[line.service_id, line.month]
-    return max(ZERO, ledger.left(sums) + line.usual)
+    key = (line.service_id, line.month)
+    left = ledger.left(ledger.lines[key])
+    if not draft.replaces_id:
+        return max(ZERO, left + line.usual)
+    # The old one gives back what it took. This draft isn't among the ones that hold something
+    others = InvoiceTime.objects.filter(line__invoice=draft, service=line.service_id, line__month=line.month)
+    here = others.exclude(line=line).aggregate(Sum("usual"))["usual__sum"] or ZERO
+    return max(ZERO, left + freed_by(draft)[key] - here)
+
+
+def freed_by(draft) -> dict[tuple, Decimal]:
+    """What the invoice that this draft replaces took of each fixed price and fee."""
+    rows = InvoiceTime.objects.filter(line__invoice=draft.replaces_id, line__group_by="").order_by()
+    freed = defaultdict(lambda: ZERO)
+    for service_id, month, usual in rows.values_list("service_id", "line__month").annotate(Sum("usual")):
+        freed[service_id, month] = usual
+    return freed
 
 
 def can_take_budgets(draft) -> bool:

@@ -4,6 +4,7 @@
 
 from django.urls import path
 
+from plane.app.views.billing.credit import InvoiceCreditEndpoint, InvoiceFixEndpoint
 from plane.app.views.billing.file import InvoiceFileEndpoint, InvoiceFilesEndpoint
 from plane.app.views.billing.invoice import InvoiceChoicesEndpoint, InvoiceEndpoint, InvoicesEndpoint
 from plane.app.views.billing.line import (
@@ -52,5 +53,7 @@ urlpatterns = [
     path(f"{INVOICE}send/", InvoiceSendEndpoint.as_view(), name="invoice-send"),
     path(f"{INVOICE}emails/", InvoiceEmailsEndpoint.as_view(), name="invoice-emails"),
     path(f"{INVOICE}link/", InvoiceLinkEndpoint.as_view(), name="invoice-link"),
+    path(f"{INVOICE}credit/", InvoiceCreditEndpoint.as_view(), name="invoice-credit"),
+    path(f"{INVOICE}fix/", InvoiceFixEndpoint.as_view(), name="invoice-fix"),
     path(f"{INVOICE}seen/", InvoiceSeenEndpoint.as_view(), name="invoice-seen"),
 ]

@@ -17,9 +17,10 @@ from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.billing.base import TEAM, BillingBaseView, VersionSerializer, checked, refuse
 from plane.app.views.billing.data import rows_data, with_related
 from plane.app.views.budget.base import amount_text
-from plane.db.models import BudgetState, InvoiceLine, InvoiceState, MoneyAccess, WorkspaceMember
+from plane.db.models import BudgetState, Invoice, InvoiceLine, InvoiceState, MoneyAccess, WorkspaceMember
 from plane.utils.activity import Change, changes_between, record_activity
 from plane.utils.api import asked_page, person_ref
+from plane.utils.invoice_credits import pair_of
 from plane.utils.invoice_files import files_of, remove_files
 from plane.utils.invoice_sources import choices_of, work_of
 from plane.utils.invoices import GROUPS, amount_of, make_draft
@@ -272,8 +273,15 @@ class InvoiceEndpoint(BillingBaseView):
     def delete(self, request, slug, invoice_id):
         """A draft goes for good, so it never holds on to its client. Its hours can be billed again."""
         with transaction.atomic():
+            pair = pair_of(self.invoices().get(pk=invoice_id))
+            if pair:
+                # In the same order as sending them
+                both = Invoice.objects.select_for_update(no_key=True, of=("self",)).filter(id__in=[invoice_id, pair.id])
+                pair = next((row for row in both.order_by("id") if row.id == pair.id and not row.sent_at), None)
             draft = self.draft_to_change(invoice_id, needs_version=False)
-            record_activity(draft, "deleted", actor=request.user)
-            remove_files(files_of(draft))
-            draft.delete(soft=False)
+            # The two drafts of a fix belong together
+            for row in filter(None, (draft, pair)):
+                record_activity(row, "deleted", actor=request.user)
+                remove_files(files_of(row))
+                row.delete(soft=False)
         return Response(status=status.HTTP_204_NO_CONTENT)
