@@ -50,6 +50,7 @@ def scene(admin, item, bakery, ready, ws):
     first = sent(admin, make(admin, bakery, pick(books)))
     books.work(HOUR, day=2)
     draft = make(admin, bakery, pick(books))
+    books.work(HOUR, day=3)
     rate = TaxRate.objects.create(workspace=ws, name="High", percent=21)
     file = attach(draft, ws)
     return {"books": books, "sent": first, "draft": draft, "rate": rate, "client": bakery, "file": file}
@@ -85,7 +86,7 @@ def calls(scene):
         ("post", f"{base}lines/", {**version, "text": "Mine", "quantity": "1", "price": "1"}),
         ("patch", line, {**version, "text": "Mine"}),
         ("delete", line, version),
-        ("post", f"{base}order/", {**version, "ids": [draft["lines"][0]["id"]]}),
+        ("post", f"{base}order/", {**version, "line_ids": [draft["lines"][0]["id"]]}),
         ("post", f"{base}group/", {**version, "budget_id": str(books.line.budget_id), "by": "week"}),
         ("post", f"{base}over/", {**version, "service_id": str(books.line.id)}),
         ("post", f"{base}files/", upload),
@@ -119,11 +120,9 @@ def everything(slug="northside"):
 
 def test_the_bodies_are_right(scene, admin):
     """An admin can do each of these, so whoever is refused below is refused for who they are."""
-    # A file that's there already can't be put there again, and only a scheduled one goes back to draft
-    not_now = {("patch", f"invoices/{scene['draft']['id']}/files/{scene['file'].id}/"): 404}
-    not_now["delete", f"invoices/{scene['draft']['id']}/send/"] = 409
-    # There are no hours over a ceiling, and it's grouped in another way below
-    not_now["post", f"invoices/{scene['draft']['id']}/over/"] = 400
+    base = f"invoices/{scene['draft']['id']}/"
+    # The file is there already, and no hours are over a ceiling
+    not_now = {("patch", f"{base}files/{scene['file'].id}/"): 404, ("post", f"{base}over/"): 400}
     for method, path, data in calls(scene):
         with transaction.atomic():
             answer = admin.call(method, path, data)
@@ -171,9 +170,6 @@ def test_someone_with_budgets_of_their_own(scene, person, web, admin):
         text = answer.content.decode()
         if is_reading:
             assert answer.status_code == 200, (path, answer.data)
-        elif path == "invoices/drafts/":
-            # Each client gets its own answer
-            assert not [row for row in answer.data["results"] if row["invoice_ids"]]
         else:
             assert answer.status_code in (400, 403, 404), (method, path, answer.status_code)
         assert "4321.00" not in text and "43.21" not in text and IBAN not in text, (method, path)
@@ -202,9 +198,6 @@ def test_every_endpoint_with_another_workspace(scene, elsewhere, admin):
             continue
         theirs = elsewhere.call(method, path, data)
         if path == "tax-rates/":
-            continue
-        if path == "invoices/drafts/":
-            assert not [row for row in theirs.data.get("results", []) if row["invoice_ids"]]
             continue
         assert theirs.status_code in (400, 404), (method, path, theirs.status_code)
     assert everything() == before
@@ -237,7 +230,7 @@ def test_ids_in_a_body_from_another_workspace(scene, elsewhere, admin, person):
         ("patch", base, {**version, "owner_id": member}),
         ("post", f"{base}lines/", {**version, **typed, "tax_rate_id": our_rate}),
         ("patch", line, {**version, "tax_rate_id": our_rate}),
-        ("post", f"{base}order/", {**version, "ids": [our_line]}),
+        ("post", f"{base}order/", {**version, "line_ids": [our_line]}),
         ("post", f"{base}group/", {**version, "budget_id": our_budget, "by": "week"}),
         ("post", f"{base}over/", {**version, "service_id": our_service}),
         ("post", f"{base}send/", {**version, "total": draft["total"], "contact_ids": [our_contact]}),
@@ -266,7 +259,7 @@ def test_ids_of_another_client(scene, admin, make_client, make_project, make_ite
         ("post", "invoices/", {**bakery, "budgets": [pick(theirs)]}),
         ("patch", f"{base}lines/{other['lines'][0]['id']}/", {**version, "text": "Mine"}),
         ("delete", f"{base}lines/{other['lines'][0]['id']}/", version),
-        ("post", f"{base}order/", {**version, "ids": [other["lines"][0]["id"]]}),
+        ("post", f"{base}order/", {**version, "line_ids": [other["lines"][0]["id"]]}),
         ("post", f"{base}group/", {**version, "budget_id": str(theirs.line.budget_id), "by": "week"}),
         ("post", f"{base}over/", {**version, "service_id": str(theirs.line.id)}),
         ("post", f"{base}send/", {**version, "total": draft["total"], "contact_ids": [str(contact.id)]}),

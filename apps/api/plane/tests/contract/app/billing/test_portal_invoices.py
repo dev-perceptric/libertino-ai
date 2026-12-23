@@ -60,6 +60,7 @@ def _own_throttles(monkeypatch):
 def file_links():
     with mock.patch("plane.app.views.billing.file.S3Storage") as storage:
         storage.return_value.generate_presigned_url.return_value = "https://files.test/terms"
+        storage.return_value.generate_presigned_post.return_value = {"url": "https://files.test", "fields": {}}
         yield storage.return_value
 
 
