@@ -10,7 +10,6 @@ import { EIssueServiceType } from "@plane/types";
 import type {
   TIssueParams,
   IIssueDisplayProperties,
-  TBulkOperationsPayload,
   TIssue,
   TIssueActivity,
   TIssueLink,
@@ -336,14 +335,6 @@ export class IssueService extends APIService {
       });
   }
 
-  async bulkOperations(workspaceSlug: string, projectId: string, data: TBulkOperationsPayload): Promise<any> {
-    return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/bulk-operation-issues/`, data)
-      .then(async (response) => response?.data)
-      .catch((error) => {
-        throw error?.response?.data;
-      });
-  }
-
   async bulkDeleteIssues(
     workspaceSlug: string,
     projectId: string,
@@ -401,20 +392,6 @@ export class IssueService extends APIService {
 
   async subscribeToIssueNotifications(workspaceSlug: string, projectId: string, issueId: string): Promise<any> {
     return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/${this.serviceType}/${issueId}/subscribe/`)
-      .then((response) => response?.data)
-      .catch((error) => {
-        throw error?.response?.data;
-      });
-  }
-
-  async bulkSubscribeIssues(
-    workspaceSlug: string,
-    projectId: string,
-    data: {
-      issue_ids: string[];
-    }
-  ): Promise<any> {
-    return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/bulk-subscribe-issues/`, data)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;

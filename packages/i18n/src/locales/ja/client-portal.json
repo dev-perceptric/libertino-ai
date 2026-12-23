@@ -77,6 +77,8 @@
       "request": "リクエスト",
       "received_title": "{portal}がリクエストを受け付けました",
       "received_description": "作業が始まるまでは、内容を変更できます。",
+      "project_closed": "このプロジェクトは終了しました。内容は引き続きすべてご覧いただけます。",
+      "project_closed_badge": "終了",
       "closed_title": "{portal}がこのリクエストをクローズしました",
       "closed_description": "まだ必要な場合は、コメントを残してください。チームからご連絡します。",
       "not_found_title": "リクエストが見つかりませんでした",

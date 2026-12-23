@@ -1,0 +1,89 @@
+{
+  "project_closing": {
+    "menu": "Uzavřít projekt",
+    "title": "Uzavřít: {project}",
+    "intro": "Tohle je ještě otevřené. Vyřešte to teď, nebo to nechte, jak to je.",
+    "steps": {
+      "open": "Co je ještě otevřené",
+      "check": "Zkontrolovat a uzavřít"
+    },
+    "see_them": "Podívat se",
+    "nothing_open": "Všechno je hotové. Projekt můžete uzavřít.",
+    "load_failed": "Nepodařilo se načíst, co je ještě otevřené. Zkontrolujte připojení a zkuste to znovu.",
+    "retry": "Zkusit znovu",
+    "already_closed": "Tento projekt už je uzavřený. Kdo ho uzavřel: {name}.",
+    "already_archived": "Tento projekt už je uzavřený.",
+    "go_to_projects": "Přejít na projekty",
+    "open": {
+      "work_items": {
+        "title": "{count, plural, one {# otevřená pracovní položka} few {# otevřené pracovní položky} many {# otevřené pracovní položky} other {# otevřených pracovních položek}}",
+        "resolve": "Označit jako hotové",
+        "resolved": "{count, plural, one {# otevřená pracovní položka se označí jako hotová.} few {# otevřené pracovní položky se označí jako hotové.} many {# otevřené pracovní položky se označí jako hotové.} other {# otevřených pracovních položek se označí jako hotové.}}"
+      },
+      "reviews": {
+        "title": "{count, plural, one {# kontrola čeká na klienta} few {# kontroly čekají na klienta} many {# kontroly čeká na klienta} other {# kontrol čeká na klienta}}",
+        "resolve": "Stáhnout zpět",
+        "resolved": "{count, plural, one {# otevřená kontrola se stáhne zpět.} few {# otevřené kontroly se stáhnou zpět.} many {# otevřené kontroly se stáhne zpět.} other {# otevřených kontrol se stáhne zpět.}}"
+      },
+      "requests": {
+        "title": "{count, plural, one {# požadavek čeká na vaši odpověď} few {# požadavky čekají na vaši odpověď} many {# požadavku čeká na vaši odpověď} other {# požadavků čeká na vaši odpověď}}"
+      }
+    },
+    "client": {
+      "question": "Co může {client} dělat po uzavření?",
+      "keep": "Dál číst, co jste sdíleli",
+      "keep_description": "Komentovat, odpovídat na kontroly ani nic měnit už nejde.",
+      "lose": "Ztratit přístup k tomuto projektu",
+      "lose_description": "Z portálu zmizí, dokud projekt znovu neotevřete."
+    },
+    "check_intro": "Tohle se stane, když ho uzavřete.",
+    "summary": {
+      "list": "Projekt se přesune z vašeho seznamu do archivovaných projektů.",
+      "left": "{title}. To zůstane, jak to je.",
+      "client_keeps": "{client} může dál číst, co jste sdíleli.",
+      "client_loses": "{client} už projekt neuvidí.",
+      "hours": "Hodiny, soubory a komentáře zůstanou.",
+      "reopen": "Kdykoli ho můžete znovu otevřít."
+    },
+    "submit": "Uzavřít projekt",
+    "done": "Projekt {project} je uzavřený. Najdete ho v archivovaných projektech.",
+    "done_title": "Projekt uzavřen",
+    "failed": "Projekt se nepodařilo uzavřít",
+    "reopen": {
+      "action": "Znovu otevřít",
+      "title": "Znovu otevřít {project}?",
+      "description": "Vrátí se do vašeho seznamu se vším, co v něm je. Práce a kontroly vyřízené při uzavření budou zase otevřené a klient uvidí to, co předtím.",
+      "done_title": "Projekt otevřen",
+      "done": "{project} je zpátky ve vašem seznamu.",
+      "failed": "Projekt se nepodařilo otevřít"
+    },
+    "settings": {
+      "close_description": "Vyřešte, co je ještě otevřené, a odeberte projekt ze svého seznamu. Kdykoli ho můžete znovu otevřít.",
+      "delete": "Smazat projekt",
+      "delete_description": "Jen pro projekty bez hodin. Všechno v něm se smaže."
+    },
+    "delete": {
+      "refused_title": "Tento projekt nejde smazat",
+      "failed": "Projekt se nepodařilo smazat"
+    },
+    "archive_client": {
+      "action": "Archivovat klienta",
+      "title": "Archivovat klienta {client}?",
+      "description": "Jeho lidé už portál neotevřou. Projekty, hodiny a soubory zůstanou vám.",
+      "submit": "Archivovat klienta",
+      "done_title": "Klient archivován",
+      "done": "{client} teď najdete v archivovaných klientech.",
+      "failed": "Klienta se nepodařilo archivovat",
+      "bring_back": "Vrátit zpět",
+      "brought_back_title": "Klient je zpátky",
+      "brought_back": "{client}: lidé od klienta mohou portál zase otevřít.",
+      "bring_back_failed": "Klienta se nepodařilo vrátit",
+      "note": "Tento klient je archivovaný. Jeho lidé portál neotevřou.",
+      "refused_title": "Tohoto klienta nejde smazat",
+      "active": "Aktivní",
+      "archived": "Archivovaní",
+      "filter": "Které klienty zobrazit",
+      "none_active": "Všichni jsou archivovaní. Začněte znovu a pozvěte klienta, nebo některého vraťte zpět."
+    }
+  }
+}

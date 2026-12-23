@@ -77,6 +77,8 @@
       "request": "請求",
       "received_title": "{portal} 已收到您的請求",
       "received_description": "在對方開始處理之前，您仍可以修改。",
+      "project_closed": "此專案已結束。您仍可以查看這裡的所有內容。",
+      "project_closed_badge": "已結束",
       "closed_title": "{portal} 已關閉這項請求",
       "closed_description": "如果您仍有需要，請留言，團隊會回覆您。",
       "not_found_title": "找不到這項請求",

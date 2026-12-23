@@ -1,0 +1,89 @@
+{
+  "project_closing": {
+    "menu": "Đóng dự án",
+    "title": "Đóng {project}",
+    "intro": "Đây là những gì còn mở. Bạn có thể xử lý ngay hoặc giữ nguyên.",
+    "steps": {
+      "open": "Những gì còn mở",
+      "check": "Kiểm tra và đóng"
+    },
+    "see_them": "Xem qua",
+    "nothing_open": "Mọi thứ đã xong. Bạn có thể đóng dự án.",
+    "load_failed": "Chưa tải được những gì còn mở. Hãy kiểm tra kết nối rồi thử lại.",
+    "retry": "Thử lại",
+    "already_closed": "{name} đã đóng dự án này rồi.",
+    "already_archived": "Dự án này đã đóng rồi.",
+    "go_to_projects": "Đến danh sách dự án",
+    "open": {
+      "work_items": {
+        "title": "{count, plural, other {# mục công việc còn mở}}",
+        "resolve": "Đánh dấu là xong",
+        "resolved": "{count, plural, other {# mục công việc còn mở sẽ được đánh dấu là xong.}}"
+      },
+      "reviews": {
+        "title": "{count, plural, other {# lượt duyệt đang chờ khách hàng}}",
+        "resolve": "Rút lại",
+        "resolved": "{count, plural, other {# lượt duyệt còn mở sẽ được rút lại.}}"
+      },
+      "requests": {
+        "title": "{count, plural, other {# yêu cầu đang chờ bạn trả lời}}"
+      }
+    },
+    "client": {
+      "question": "{client} còn làm được gì sau khi bạn đóng dự án?",
+      "keep": "Vẫn đọc được những gì bạn đã chia sẻ",
+      "keep_description": "Họ không thể bình luận, trả lời lượt duyệt hay thay đổi gì.",
+      "lose": "Mất quyền truy cập dự án này",
+      "lose_description": "Dự án biến mất khỏi cổng của họ cho đến khi bạn mở lại."
+    },
+    "check_intro": "Đây là những gì xảy ra khi bạn đóng dự án.",
+    "summary": {
+      "list": "Dự án chuyển từ danh sách của bạn sang dự án đã lưu trữ.",
+      "left": "{title}. Phần này giữ nguyên.",
+      "client_keeps": "{client} vẫn đọc được những gì bạn đã chia sẻ.",
+      "client_loses": "{client} không còn thấy dự án nữa.",
+      "hours": "Giờ làm, tệp và bình luận vẫn còn.",
+      "reopen": "Bạn có thể mở lại bất cứ lúc nào."
+    },
+    "submit": "Đóng dự án",
+    "done": "{project} đã đóng. Bạn sẽ thấy dự án trong mục dự án đã lưu trữ.",
+    "done_title": "Đã đóng dự án",
+    "failed": "Chưa đóng được dự án",
+    "reopen": {
+      "action": "Mở lại",
+      "title": "Mở lại {project}?",
+      "description": "Dự án trở lại danh sách của bạn cùng mọi nội dung. Công việc và lượt duyệt bạn đã giải quyết khi đóng sẽ mở lại, và khách hàng thấy những gì họ từng thấy.",
+      "done_title": "Đã mở dự án",
+      "done": "{project} đã trở lại danh sách của bạn.",
+      "failed": "Chưa mở được dự án"
+    },
+    "settings": {
+      "close_description": "Giải quyết những gì còn mở và đưa dự án ra khỏi danh sách. Bạn có thể mở lại bất cứ lúc nào.",
+      "delete": "Xóa dự án",
+      "delete_description": "Chỉ dành cho dự án chưa có giờ làm. Mọi nội dung trong đó sẽ bị xóa."
+    },
+    "delete": {
+      "refused_title": "Không thể xóa dự án này",
+      "failed": "Chưa xóa được dự án"
+    },
+    "archive_client": {
+      "action": "Lưu trữ khách hàng",
+      "title": "Lưu trữ {client}?",
+      "description": "Người liên hệ của họ sẽ không mở được cổng nữa. Dự án, giờ làm và tệp vẫn ở lại với bạn.",
+      "submit": "Lưu trữ khách hàng",
+      "done_title": "Đã lưu trữ khách hàng",
+      "done": "Bạn sẽ thấy {client} trong mục khách hàng đã lưu trữ.",
+      "failed": "Chưa lưu trữ được khách hàng",
+      "bring_back": "Đưa trở lại",
+      "brought_back_title": "Khách hàng đã trở lại",
+      "brought_back": "Người liên hệ của {client} có thể mở lại cổng.",
+      "bring_back_failed": "Chưa đưa được khách hàng trở lại",
+      "note": "Khách hàng này đã được lưu trữ. Người liên hệ của họ không mở được cổng.",
+      "refused_title": "Không thể xóa khách hàng này",
+      "active": "Đang hoạt động",
+      "archived": "Đã lưu trữ",
+      "filter": "Hiển thị khách hàng nào",
+      "none_active": "Tất cả đều đã được lưu trữ. Hãy mời một khách hàng để bắt đầu lại hoặc đưa một khách hàng trở lại."
+    }
+  }
+}

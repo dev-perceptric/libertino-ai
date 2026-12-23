@@ -108,6 +108,8 @@ export type TPortalItem = {
   created_at: string;
   decline_reason: string;
   can_edit: boolean;
+  /** The project is closed, so the client can only read. */
+  is_closed: boolean;
 };
 
 export type TPortalComment = {
@@ -174,6 +176,8 @@ export type TClientCompany = {
   new_requests: number;
   contacts: TClientContact[];
   created_at: string;
+  /** Their people can't open the portal since then. */
+  archived_at: string | null;
 };
 
 export type TClientCompanyPayload = {
