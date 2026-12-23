@@ -8,13 +8,15 @@ They're for the team: the client reads them only where a budget says so, see ``p
 """
 
 # Python imports
+import json
 from collections import defaultdict
 from typing import NamedTuple
 from uuid import UUID
 
 # Django imports
 from django.db import connection
-from django.db.models import Case, F, Func, IntegerField, OuterRef, Subquery, When
+from django.db.models import F, Func, IntegerField, JSONField, TextField, Value
+from django.db.models.functions import Cast
 from django.utils import timezone
 
 # Module imports
@@ -156,10 +158,13 @@ def line_id_of(issue, slug, client_id) -> UUID | None:
     return line.id if line else _only_line(picker, issue.project_id, client_id)
 
 
-# Every work item of these projects that has hours, or a parent that may count its hours
+# Every work item of these projects that has hours, or a parent in the same project that counts them. A parent that was
+# deleted counts nothing
 ROWS = """
-    SELECT issues.id, issues.project_id, issues.parent_id, COALESCE(plan.planned_minutes, 0), COALESCE(work.minutes, 0)
+    SELECT issues.id, parent.id, COALESCE(plan.planned_minutes, 0), COALESCE(work.minutes, 0)
     FROM issues
+    LEFT JOIN issues parent ON parent.id = issues.parent_id AND parent.project_id = issues.project_id
+        AND parent.deleted_at IS NULL AND NOT parent.is_draft
     LEFT JOIN work_item_services plan ON plan.issue_id = issues.id AND plan.deleted_at IS NULL
     LEFT JOIN (
         SELECT time_entries.issue_id, SUM(time_entries.minutes) AS minutes FROM time_entries
@@ -167,8 +172,42 @@ ROWS = """
         GROUP BY time_entries.issue_id
     ) work ON work.issue_id = issues.id
     WHERE issues.project_id = ANY(%s) AND issues.deleted_at IS NULL AND NOT issues.is_draft
-        AND (issues.parent_id IS NOT NULL OR plan.planned_minutes IS NOT NULL OR work.minutes IS NOT NULL)
+        AND (parent.id IS NOT NULL OR plan.planned_minutes IS NOT NULL OR work.minutes IS NOT NULL)
 """
+
+
+class ProjectHours:
+    """The hours of every work item in these projects, read in one query."""
+
+    def __init__(self, project_ids):
+        ids = list(project_ids)
+        with connection.cursor() as cursor:
+            cursor.execute(ROWS, [ids, ids])
+            rows = cursor.fetchall()
+        self.parents = {item_id: parent_id for item_id, parent_id, *_ in rows if parent_id}
+        # Planned and worked minutes of the work item itself
+        self.own = {item_id: (planned, int(worked)) for item_id, _, planned, worked in rows if planned or worked}
+
+    def path(self, item_id):
+        """The work item, its parent, and so on. Two that are each other's parent end it."""
+        seen = set()
+        while item_id is not None and item_id not in seen:
+            seen.add(item_id)
+            yield item_id
+            item_id = self.parents.get(item_id)
+
+    def totals(self) -> dict[UUID, list[int]]:
+        """Planned and worked minutes of each work item with its sub-items, like ``tree_hours``."""
+        totals = defaultdict(lambda: [0, 0])
+        for item_id, own in self.own.items():
+            for place in self.path(item_id):
+                _add(totals[place], own)
+        return totals
+
+
+def _add(sums, minutes):
+    sums[0] += minutes[0]
+    sums[1] += minutes[1]
 
 
 def list_hours(queryset, group_by=None, sub_group_by=None, *, project_ids) -> dict:
@@ -178,75 +217,58 @@ def list_hours(queryset, group_by=None, sub_group_by=None, *, project_ids) -> di
     parent that is. One with two labels counts in both, and once in the total.
     """
     fields = [field for field in (group_by, sub_group_by) if field]
-    listed, projects = defaultdict(set), {}
-    rows = queryset.filter(project__in=project_ids).order_by().values_list("id", "project_id", *fields)
-    for item_id, project_id, *values in rows:
+    listed = defaultdict(set)
+    for item_id, *values in queryset.filter(project__in=project_ids).order_by().values_list("id", *fields):
         listed[item_id].add("_".join(map(str, values)))
-        projects[item_id] = project_id
-    ids = list(project_ids)
-    with connection.cursor() as cursor:
-        cursor.execute(ROWS, [ids, ids])
-        found = {item_id: row for item_id, *row in cursor.fetchall()}
-
-    def place_of(item_id):
-        seen = set()
-        while item_id is not None and item_id not in seen:
-            if item_id in listed:
-                return item_id
-            seen.add(item_id)
-            project_id, parent_id, *_ = found.get(item_id, (None, None))
-            parent_project = found[parent_id][0] if parent_id in found else projects.get(parent_id)
-            # A sub-item in another project doesn't count for its parent
-            item_id = parent_id if parent_project == project_id else None
-        return None
-
+    hours = ProjectHours(project_ids)
     groups, total = defaultdict(lambda: [0, 0]), [0, 0]
-    for item_id, (_, _, *minutes) in found.items():
-        place = place_of(item_id) if any(minutes) else None
+    for item_id, own in hours.own.items():
+        place = next((place for place in hours.path(item_id) if place in listed), None)
         if place is None:
             continue
-        for sums in (total, *(groups[group] for group in listed[place])):
-            sums[0] += minutes[0]
-            sums[1] += minutes[1]
+        _add(total, own)
+        for group in listed[place]:
+            _add(groups[group], own)
     return {"groups": dict(groups) if fields else {}, "total": total}
 
 
-class TreeTotal(Func):
-    """The planned or worked minutes of a work item with its sub-items, to sort by. Empty when there are none."""
+class FromMap(Func):
+    """The value of a work item in a map of ids, or nothing. Postgres looks it up fast, also in a very long one."""
 
-    output_field = IntegerField()
-    template = """(
-        WITH RECURSIVE tree(id, project_id) AS (
-            SELECT %(expressions)s
-            UNION
-            SELECT child.id, child.project_id FROM issues child JOIN tree ON child.parent_id = tree.id
-            WHERE child.project_id = tree.project_id AND child.deleted_at IS NULL AND NOT child.is_draft
+    template = "(%(expressions)s)"
+    arg_joiner = " ->> "
+
+    def __init__(self, values):
+        text = json.dumps({str(item_id): value for item_id, value in values.items()})
+        super().__init__(
+            Cast(Value(text, output_field=TextField()), JSONField()),
+            Cast("id", TextField()),
+            output_field=TextField(),
         )
-        SELECT NULLIF(SUM(hours.%(column)s), 0) FROM tree
-        JOIN %(table)s hours ON hours.issue_id = tree.id AND hours.deleted_at IS NULL
-    )"""
 
 
-ORDERS = {
-    "planned_minutes": TreeTotal(F("id"), F("project_id"), table="work_item_services", column="planned_minutes"),
-    "worked_minutes": TreeTotal(F("id"), F("project_id"), table="time_entries", column="minutes"),
-    "budget_line": Subquery(
-        WorkItemService.objects.filter(issue=OuterRef("pk"), service__deleted_at__isnull=True)
-        .order_by()
-        .values("service__name")[:1]
-    ),
-}
+def _line_names(project_ids) -> dict[UUID, str]:
+    rows = WorkItemService.objects.filter(project__in=project_ids, service__deleted_at__isnull=True)
+    return dict(rows.exclude(service=None).values_list("issue_id", "service__name"))
 
 
 def order_by_hours(queryset, order_by_param, project_ids):
     """The list in this order, and the name to give the paginator. None when it's another order.
 
-    Work items in projects where this person may not see hours come last, like the ones without any.
+    Work items in projects where this person may not see hours come last, like the ones without any. The numbers are
+    worked out once here: a subquery for each row would run again for every query of the paginator.
     """
     name = (order_by_param or "").removeprefix("-")
-    if name not in ORDERS:
+    if name == "budget_line":
+        value = FromMap(_line_names(project_ids))
+    elif name in ("planned_minutes", "worked_minutes"):
+        place = 0 if name == "planned_minutes" else 1
+        totals = ProjectHours(project_ids).totals()
+        minutes = FromMap({item_id: hours[place] for item_id, hours in totals.items() if hours[place]})
+        value = Cast(minutes, IntegerField())
+    else:
         return None
-    queryset = queryset.annotate(hours_order=Case(When(project__in=project_ids, then=ORDERS[name])))
     is_down = order_by_param.startswith("-")
     order = F("hours_order").desc(nulls_last=True) if is_down else F("hours_order").asc(nulls_last=True)
-    return queryset.order_by(order, "-created_at"), "-hours_order" if is_down else "hours_order"
+    ordered = queryset.annotate(hours_order=value).order_by(order, "-created_at")
+    return ordered, "-hours_order" if is_down else "hours_order"
