@@ -42,6 +42,12 @@
         "resolve": "Pause",
         "resolved": "{count, plural, one {# repeating work item gets paused.} other {# repeating work items get paused.}}",
         "left": "{count, plural, one {# work item keeps repeating.} other {# work items keep repeating.}}"
+      },
+      "bookings": {
+        "title": "{count, plural, one {# booking after today} other {# bookings after today}}",
+        "resolve": "Take off the plan",
+        "resolved": "{count, plural, one {# booking gets taken off the plan.} other {# bookings get taken off the plan.}}",
+        "left": "{count, plural, one {# booking stays in the plan.} other {# bookings stay in the plan.}}"
       }
     },
     "client": {

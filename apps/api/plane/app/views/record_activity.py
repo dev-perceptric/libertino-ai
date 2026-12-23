@@ -54,7 +54,12 @@ class RecordActivityEndpoint(BaseAPIView):
         rows = RecordActivity.objects.filter(workspace__slug=slug, record_type=record_type, record_id=record_id)
         if not shows_money(record, request.user, slug):
             rows = rows.filter(is_money=False)
-        page = rows.select_related("actor__avatar_asset").order_by("-created_at", "id")[asked_page(request)]
+        history = record.history_for(request.user) if hasattr(record, "history_for") else None
+        if history:
+            rows = history.visible(rows)
+        page = list(rows.select_related("actor__avatar_asset").order_by("-created_at", "id")[asked_page(request)])
+        if history:
+            history.clean(page)
         return Response({"total": rows.count(), "results": [activity_data(row) for row in page]})
 
     @staticmethod

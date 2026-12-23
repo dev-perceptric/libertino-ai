@@ -42,6 +42,12 @@
         "resolve": "一時停止",
         "resolved": "{count, plural, other {繰り返しの作業項目#件を一時停止します。}}",
         "left": "{count, plural, other {作業項目#件は繰り返しを続けます。}}"
+      },
+      "bookings": {
+        "title": "{count, plural, other {明日以降の予定が#件}}",
+        "resolve": "計画から外す",
+        "resolved": "{count, plural, other {予定#件を計画から外します。}}",
+        "left": "{count, plural, other {予定#件は計画に残ります。}}"
       }
     },
     "client": {

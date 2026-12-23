@@ -43,6 +43,7 @@ from .project_closing import urlpatterns as project_closing_urls
 from .bulk_changes import urlpatterns as bulk_changes_urls
 from .reports import urlpatterns as report_urls
 from .ai import urlpatterns as ai_urls
+from .planning import urlpatterns as planning_urls
 
 urlpatterns = [
     *analytic_urls,
@@ -86,4 +87,5 @@ urlpatterns = [
     *bulk_changes_urls,
     *report_urls,
     *ai_urls,
+    *planning_urls,
 ]

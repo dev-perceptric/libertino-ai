@@ -42,6 +42,12 @@
         "resolve": "Pauzeren",
         "resolved": "{count, plural, one {# terugkerend werkitem wordt gepauzeerd.} other {# terugkerende werkitems worden gepauzeerd.}}",
         "left": "{count, plural, one {# werkitem blijft terugkomen.} other {# werkitems blijven terugkomen.}}"
+      },
+      "bookings": {
+        "title": "{count, plural, one {# boeking na vandaag} other {# boekingen na vandaag}}",
+        "resolve": "Uit de planning halen",
+        "resolved": "{count, plural, one {# boeking wordt uit de planning gehaald.} other {# boekingen worden uit de planning gehaald.}}",
+        "left": "{count, plural, one {# boeking blijft in de planning.} other {# boekingen blijven in de planning.}}"
       }
     },
     "client": {

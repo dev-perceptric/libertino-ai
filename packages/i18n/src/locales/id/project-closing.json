@@ -42,6 +42,12 @@
         "resolve": "Jeda",
         "resolved": "{count, plural, other {# item kerja berulang akan dijeda.}}",
         "left": "{count, plural, other {# item kerja tetap berulang.}}"
+      },
+      "bookings": {
+        "title": "{count, plural, other {# jadwal setelah hari ini}}",
+        "resolve": "Hapus dari rencana",
+        "resolved": "{count, plural, other {# jadwal dihapus dari rencana.}}",
+        "left": "{count, plural, other {# jadwal tetap ada di rencana.}}"
       }
     },
     "client": {

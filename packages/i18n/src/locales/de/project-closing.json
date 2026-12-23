@@ -42,6 +42,12 @@
         "resolve": "Pausieren",
         "resolved": "{count, plural, one {# wiederkehrendes Arbeitselement wird pausiert.} other {# wiederkehrende Arbeitselemente werden pausiert.}}",
         "left": "{count, plural, one {# Arbeitselement wiederholt sich weiter.} other {# Arbeitselemente wiederholen sich weiter.}}"
+      },
+      "bookings": {
+        "title": "{count, plural, one {# Einsatz nach heute} other {# Einsätze nach heute}}",
+        "resolve": "Aus dem Plan nehmen",
+        "resolved": "{count, plural, one {# Einsatz wird aus dem Plan genommen.} other {# Einsätze werden aus dem Plan genommen.}}",
+        "left": "{count, plural, one {# Einsatz bleibt im Plan.} other {# Einsätze bleiben im Plan.}}"
       }
     },
     "client": {

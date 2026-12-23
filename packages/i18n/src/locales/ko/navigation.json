@@ -35,6 +35,7 @@
     "groups": {
       "clients": "고객사",
       "work": "업무",
+      "team": "팀",
       "money": "비용",
       "insights": "인사이트"
     }

@@ -35,6 +35,7 @@
     "groups": {
       "clients": "Clients",
       "work": "Travail",
+      "team": "Équipe",
       "money": "Argent",
       "insights": "Analyses"
     }

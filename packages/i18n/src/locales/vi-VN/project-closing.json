@@ -42,6 +42,12 @@
         "resolve": "Tạm dừng",
         "resolved": "{count, plural, other {# mục công việc lặp lại sẽ được tạm dừng.}}",
         "left": "{count, plural, other {# mục công việc vẫn tiếp tục lặp lại.}}"
+      },
+      "bookings": {
+        "title": "{count, plural, other {# lịch sau hôm nay}}",
+        "resolve": "Bỏ khỏi kế hoạch",
+        "resolved": "{count, plural, other {# lịch được bỏ khỏi kế hoạch.}}",
+        "left": "{count, plural, other {# lịch vẫn ở trong kế hoạch.}}"
       }
     },
     "client": {

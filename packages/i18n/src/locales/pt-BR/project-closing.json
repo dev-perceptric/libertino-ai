@@ -42,6 +42,12 @@
         "resolve": "Pausar",
         "resolved": "{count, plural, one {# item de trabalho recorrente será pausado.} many {# itens de trabalho recorrentes serão pausados.} other {# itens de trabalho recorrentes serão pausados.}}",
         "left": "{count, plural, one {# item de trabalho continua se repetindo.} many {# itens de trabalho continuam se repetindo.} other {# itens de trabalho continuam se repetindo.}}"
+      },
+      "bookings": {
+        "title": "{count, plural, one {# reserva depois de hoje} many {# reservas depois de hoje} other {# reservas depois de hoje}}",
+        "resolve": "Tirar do plano",
+        "resolved": "{count, plural, one {# reserva sai do plano.} many {# reservas saem do plano.} other {# reservas saem do plano.}}",
+        "left": "{count, plural, one {# reserva continua no plano.} many {# reservas continuam no plano.} other {# reservas continuam no plano.}}"
       }
     },
     "client": {

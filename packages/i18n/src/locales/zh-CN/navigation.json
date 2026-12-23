@@ -35,6 +35,7 @@
     "groups": {
       "clients": "客户",
       "work": "工作",
+      "team": "团队",
       "money": "资金",
       "insights": "洞察"
     }

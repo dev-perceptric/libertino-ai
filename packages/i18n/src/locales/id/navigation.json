@@ -35,6 +35,7 @@
     "groups": {
       "clients": "Klien",
       "work": "Pekerjaan",
+      "team": "Tim",
       "money": "Uang",
       "insights": "Wawasan"
     }

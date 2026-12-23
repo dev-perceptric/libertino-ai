@@ -35,6 +35,7 @@
     "groups": {
       "clients": "クライアント",
       "work": "仕事",
+      "team": "チーム",
       "money": "お金",
       "insights": "インサイト"
     }
