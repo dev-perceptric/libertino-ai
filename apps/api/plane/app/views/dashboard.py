@@ -4,6 +4,9 @@
 
 """Dashboards: pages of charts for the team."""
 
+# Python imports
+from datetime import date
+
 # Django imports
 from django.db import transaction
 
@@ -15,12 +18,27 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
-from plane.db.models import Dashboard, Workspace
+from plane.db.models import Dashboard, Report, Workspace
 from plane.utils.dashboard import ChartData, Measure, Split, can_split, ready_made_charts
+from plane.utils.reporting.periods import COMPARES, PERIODS, ReportError, period_days
+from plane.utils.reporting.query import Reader
 from plane.utils.time_tracking import is_workspace_admin
 
 TEAM = [ROLE.ADMIN, ROLE.MEMBER]
 MAX_CHARTS = 30
+# Everything a chart is asked goes in its address, and that can't be too long
+MAX_PICKED = 20
+
+
+def refuse(error, field):
+    raise serializers.ValidationError({"error": error, "field": field})
+
+
+def period_of(period, today, week_start):
+    try:
+        return period_days(period, today, week_start)
+    except ReportError as error:
+        raise serializers.ValidationError(error.payload)
 
 
 class CountSerializer(serializers.Serializer):
@@ -50,20 +68,104 @@ class ChartSerializer(CountSerializer):
         return data
 
 
-class ChartDataSerializer(CountSerializer):
+class ReportChartSerializer(serializers.Serializer):
+    """A saved report on a dashboard. Its numbers come from the reports."""
+
+    id = serializers.CharField(max_length=40)
+    name = serializers.CharField(max_length=100, allow_blank=True, default="")
+    width = serializers.IntegerField(min_value=1, max_value=4)
+    report_id = serializers.UUIDField()
+
+    def validate_report_id(self, value):
+        return str(value)
+
+
+class DashboardChartSerializer(serializers.Serializer):
+    def to_internal_value(self, data):
+        is_report = isinstance(data, dict) and "report_id" in data
+        serializer = (ReportChartSerializer if is_report else ChartSerializer)(data=data)
+        serializer.is_valid(raise_exception=True)
+        return serializer.validated_data
+
+
+class PickedField(serializers.ListField):
+    """Ids to filter by. "none" in an address, and null in JSON, stand for no client or nobody."""
+
+    child = serializers.UUIDField(allow_null=True)
+
+    def __init__(self, **kwargs):
+        super().__init__(max_length=MAX_PICKED, **kwargs)
+
+    def to_internal_value(self, data):
+        return super().to_internal_value(
+            [None if id == "none" else id for id in data] if isinstance(data, list) else data
+        )
+
+
+class FiltersSerializer(serializers.Serializer):
+    client = PickedField(default=list)
+    project = PickedField(default=list)
+    person = PickedField(default=list)
+
+
+class ChartDataSerializer(CountSerializer, FiltersSerializer):
     # The reader's own day and first day of the week, where Sunday is 0
     today = serializers.DateField()
     week_start = serializers.IntegerField(min_value=0, max_value=6, default=1)
+    # The period of the whole dashboard. Without one, each chart has its own
+    period = serializers.ChoiceField(choices=list(PERIODS), allow_blank=True, default="")
+    start = serializers.CharField(max_length=10, required=False)
+    end = serializers.CharField(max_length=10, required=False)
+    compare = serializers.ChoiceField(choices=COMPARES, allow_blank=True, default="")
 
 
 class DashboardSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=100)
-    charts = ChartSerializer(many=True, max_length=MAX_CHARTS)
+    charts = DashboardChartSerializer(many=True, max_length=MAX_CHARTS)
+    # Empty: each chart has its own dates, and counts everything
+    period = serializers.DictField(required=False)
+    filters = serializers.DictField(required=False)
 
     def validate_charts(self, charts):
         if len({chart["id"] for chart in charts}) < len(charts):
             raise serializers.ValidationError("Two charts have the same id.")
         return charts
+
+    def validate_period(self, period):
+        if not period:
+            return {}
+        compare = period.get("compare") or ""
+        if compare not in ("", *COMPARES):
+            raise serializers.ValidationError("Pick what to compare with.")
+        # The dates follow the reader's day, so only the choice is kept
+        days = period_of(period, date.today(), 1)
+        dates = {"start": days.start.isoformat(), "end": days.end.isoformat()} if period["key"] == "custom" else {}
+        return {"key": period["key"], **dates, **({"compare": compare} if compare else {})}
+
+    def validate_filters(self, filters):
+        serializer = FiltersSerializer(data=filters)
+        serializer.is_valid(raise_exception=True)
+        picked = {field: [id and str(id) for id in ids] for field, ids in serializer.validated_data.items()}
+        return picked if any(picked.values()) else {}
+
+
+def check_choices(user, slug, data, dashboard=None):
+    """Only reports, clients, projects and people this person can see. What's there already can stay."""
+    before = dashboard.charts if dashboard else []
+    asked = {chart["report_id"] for chart in data.get("charts", []) if "report_id" in chart}
+    asked -= {chart.get("report_id") for chart in before}
+    if asked:
+        seen = Report.readable_by(user, slug).filter(id__in=asked).count()
+        if seen < len(asked):
+            refuse("One of these reports isn't there anymore, or you can't open it. Take it out.", "charts")
+    filters = data.get("filters") or {}
+    if filters:
+        kept = dashboard.filters if dashboard else {}
+        reader = Reader(user, Workspace.objects.get(slug=slug), date.today(), 1)
+        for field, ids in filters.items():
+            known = {None, *map(str, reader.names(field)), *kept.get(field, [])}
+            if not set(ids) <= known:
+                refuse("One of these isn't there anymore, or you can't see it. Pick another.", "filters")
 
 
 def dashboard_data(dashboard, user, is_admin):
@@ -71,6 +173,8 @@ def dashboard_data(dashboard, user, is_admin):
         "id": str(dashboard.id),
         "name": dashboard.name,
         "charts": dashboard.charts,
+        "period": dashboard.period,
+        "filters": dashboard.filters,
         "can_edit": is_admin or dashboard.owner_id == user.id,
     }
 
@@ -92,6 +196,7 @@ class DashboardsEndpoint(BaseAPIView):
     def post(self, request, slug):
         serializer = DashboardSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        check_choices(request.user, slug, serializer.validated_data)
         dashboard = Dashboard.objects.create(
             workspace=Workspace.objects.get(slug=slug), owner=request.user, **serializer.validated_data
         )
@@ -111,6 +216,7 @@ class DashboardEndpoint(BaseAPIView):
         dashboard = self.get_dashboard(slug, dashboard_id)
         serializer = DashboardSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
+        check_choices(request.user, slug, serializer.validated_data, dashboard)
         for field, value in serializer.validated_data.items():
             setattr(dashboard, field, value)
         dashboard.save()
@@ -130,5 +236,11 @@ class ChartDataEndpoint(BaseAPIView):
         query = serializer.validated_data
         if query["measure"] == Measure.WORTH and not is_workspace_admin(request.user, slug):
             raise PermissionDenied("Only admins can see what time is worth.")
-        data = ChartData(request.user, slug, query["today"], query["week_start"])
-        return Response(data.get(query["measure"], query["split"]))
+        period = {key: query[key] for key in ("start", "end") if key in query} | {"key": query["period"]}
+        days = period_of(period, query["today"], query["week_start"]) if query["period"] else None
+        filters = {field: query[field] for field in ("client", "project", "person")}
+        data = ChartData(request.user, slug, query["today"], query["week_start"], days, filters)
+        try:
+            return Response(data.answer(query["measure"], query["split"], query["period"], query["compare"]))
+        except ReportError as error:
+            return Response(error.payload, status=error.status)

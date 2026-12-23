@@ -7,7 +7,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("db", "0132_dashboard"),
     ]
@@ -32,15 +31,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -149,15 +144,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -261,15 +252,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -371,15 +358,11 @@ class Migration(migrations.Migration):
         ),
         migrations.AddIndex(
             model_name="report",
-            index=models.Index(
-                fields=["workspace", "source"], name="report_workspace_source_idx"
-            ),
+            index=models.Index(fields=["workspace", "source"], name="report_workspace_source_idx"),
         ),
         migrations.AddIndex(
             model_name="reportschedule",
-            index=models.Index(
-                fields=["state", "next_at"], name="report_schedule_due_idx"
-            ),
+            index=models.Index(fields=["state", "next_at"], name="report_schedule_due_idx"),
         ),
         migrations.AddConstraint(
             model_name="reportschedule",

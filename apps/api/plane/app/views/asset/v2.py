@@ -62,6 +62,8 @@ def can_modify_asset(user, asset):
     any other asset a member, an admin or its uploader. The uploader must still be an
     active member of the asset's project, if it has one.
     """
+    if (asset.entity_type or "").startswith("PRIVATE_"):
+        return False
     workspace_role = (
         WorkspaceMember.objects.filter(member=user, workspace_id=asset.workspace_id, is_active=True)
         .values_list("role", flat=True)

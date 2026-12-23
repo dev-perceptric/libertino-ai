@@ -12,7 +12,6 @@ import pytest
 from django.core.cache import cache
 from django.db import connection, transaction
 
-from plane.celery import app as celery_app
 from plane.db.models import ProjectMember, Report
 from plane.tests.contract.app.report_fixtures import *  # noqa: F403
 from plane.tests.contract.app.report_fixtures import (
@@ -39,13 +38,6 @@ BY_PROJECT = {
     "columns": ["minutes"],
     "chart": {"kind": "bars", "column": "minutes"},
 }
-
-
-@pytest.fixture
-def eager():
-    celery_app.conf.task_always_eager = True
-    yield
-    celery_app.conf.task_always_eager = False
 
 
 @pytest.fixture

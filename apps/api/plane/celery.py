@@ -53,6 +53,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.issue_automation_task.unsnooze_expired_intake_issues",
         "schedule": crontab(minute="*/5"),  # Every 5 minutes
     },
+    "check-every-fifteen-minutes-to-send-reports": {
+        "task": "plane.bgtasks.report_task.send_due_reports",
+        "schedule": crontab(minute="*/15"),  # Every 15 minutes
+    },
     "push-instance-metrics": {
         "task": "plane.license.bgtasks.telemetry_metrics.push_instance_metrics",
         "schedule": schedule(run_every=timedelta(minutes=METRICS_PUSH_INTERVAL_MINUTES)),
@@ -69,6 +73,10 @@ app.conf.beat_schedule = {
     "check-every-day-to-delete_exporter_history": {
         "task": "plane.bgtasks.exporter_expired_task.delete_old_s3_link",
         "schedule": crontab(hour=1, minute=30),  # UTC 01:30
+    },
+    "check-every-day-to-delete-old-report-exports": {
+        "task": "plane.bgtasks.report_task.delete_old_exports",
+        "schedule": crontab(hour=1, minute=45),  # UTC 01:45
     },
     "check-every-day-to-delete-file-asset": {
         "task": "plane.bgtasks.file_asset_task.delete_unuploaded_file_asset",

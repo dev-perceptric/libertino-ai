@@ -5,10 +5,13 @@
 """An agency with two clients, for the tests of reports."""
 
 from datetime import date
+from unittest import mock
 
 import pytest
+from django.core import mail
 from rest_framework.test import APIClient
 
+from plane.celery import app as celery_app
 from plane.db.models import (
     ClientCompany,
     ClientCompanyProject,
@@ -155,3 +158,57 @@ def admin(ws):
 @pytest.fixture
 def member(omar):
     return client_for(omar)
+
+
+@pytest.fixture
+def eager():
+    """Run background tasks right away, and keep their emails in the local outbox."""
+    celery_app.conf.task_always_eager = True
+    with emails_stay_here():
+        yield
+    celery_app.conf.task_always_eager = False
+
+
+@pytest.fixture
+def outbox(mailoutbox):
+    with emails_stay_here():
+        yield mailoutbox
+
+
+def emails_stay_here():
+    config = ("localhost", "", "", "25", "0", "0", "Libertino <hello@libertino.test>")
+    return mock.patch.multiple(
+        "plane.utils.reporting.mail",
+        get_email_configuration=mock.Mock(return_value=config),
+        get_connection=lambda **_: mail.get_connection("django.core.mail.backends.locmem.EmailBackend"),
+    )
+
+
+class LocalStorage:
+    """Keeps files in memory, in place of the file storage."""
+
+    def __init__(self):
+        self.files, self.links, self.is_down = {}, [], False
+
+    def upload_file(self, file, key, content_type=None, extra_args=None):
+        if not self.is_down:
+            self.files[key] = file.read()
+        return not self.is_down
+
+    def delete_files(self, keys):
+        if self.is_down:
+            return False
+        for key in keys:
+            self.files.pop(key, None)
+        return True
+
+    def generate_presigned_url(self, key, **options):
+        self.links.append(options)
+        return f"https://files.test/{key}"
+
+
+@pytest.fixture
+def storage(monkeypatch):
+    storage = LocalStorage()
+    monkeypatch.setattr("plane.utils.reporting.export.S3Storage", lambda request=None: storage)
+    return storage
