@@ -17,17 +17,19 @@ from rest_framework.response import Response
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.billing.base import TEAM, BillingBaseView, checked, refuse
 from plane.db.models import InvoiceLine, TaxRate, Workspace
-from plane.utils.activity import Change, changes_between, record_activity
+from plane.utils.activity import changes_between, record_activity
 from plane.utils.billing import (
     BANK,
     LANGUAGES,
+    address_line,
+    bank_changes,
     billing_settings,
     check_iban,
     client_missing,
     contact_ref,
     full_address,
     invoice_contacts,
-    masked_bank,
+    knows_tax,
     our_missing,
     rate_for,
     tell_admins_about_bank,
@@ -36,7 +38,10 @@ from plane.utils.documents import document_style
 from plane.utils.payments import client_credit
 from plane.utils.portal_invoices import page_style
 
-OURS = ("legal_name", "tax_number", "company_number", "payment_days", "language", "names_people", "note", "email_text")
+OURS = (
+    *("legal_name", "tax_number", "company_number", "payment_days", "answered_tax", "language", "names_people"),
+    *("note", "email_text"),
+)
 CLIENTS = ("legal_name", "tax_number", "company_number", "payment_days", "bills_per_budget", "language")
 RATE_STAYS = "This rate is on an invoice, so its percentage stays. Add a new rate instead."
 
@@ -81,6 +86,8 @@ class DetailsSerializer(serializers.Serializer):
 
 class BillingSettingsSerializer(DetailsSerializer):
     bank = BankSerializer(required=False)
+    # Whether they add tax. The rates say how much
+    answered_tax = serializers.BooleanField(required=False)
     language = serializers.ChoiceField(choices=LANGUAGES, required=False)
     names_people = serializers.BooleanField(required=False)
     note = serializers.CharField(max_length=2000, allow_blank=True, required=False)
@@ -120,6 +127,7 @@ class BillingSettingsEndpoint(BillingBaseView):
                 "address": full_address(settings.address),
                 # Whoever makes invoices sees the account on them once they're sent
                 **({"bank": settings.bank} if self.money.is_admin else {}),
+                "answered_tax": knows_tax(settings),
                 "missing": our_missing(settings, has_rates),
                 "can_edit": self.money.is_admin,
                 "is_set_up": not settings._state.adding,
@@ -142,7 +150,7 @@ class BillingSettingsEndpoint(BillingBaseView):
             # Two people who fill it in for the first time take turns
             Workspace.objects.select_for_update(no_key=True, of=("self",)).get(pk=self.workspace.pk)
             settings = billing_settings(self.workspace)
-            before = {name: getattr(settings, name) for name in (*OURS, "address")}
+            before = self.facts(settings)
             bank = settings.bank
             for name in OURS:
                 setattr(settings, name, data.get(name, getattr(settings, name)))
@@ -151,12 +159,16 @@ class BillingSettingsEndpoint(BillingBaseView):
             if "bank" in data:
                 settings.bank = {name: data["bank"][name] for name in BANK if data["bank"].get(name)}
             settings.save()
-            changes = changes_between(before, {name: getattr(settings, name) for name in before})
+            changes = changes_between(before, self.facts(settings))
             if settings.bank != bank:
-                changes.append(Change("bank", masked_bank(bank), masked_bank(settings.bank)))
-                tell_admins_about_bank(settings, request.user)
+                changes += bank_changes(bank, settings.bank)
+                tell_admins_about_bank(settings, bank, request.user)
             record_activity(settings, "updated", actor=request.user, changes=changes)
         return self.answer(settings)
+
+    @staticmethod
+    def facts(settings):
+        return {**{name: getattr(settings, name) for name in OURS}, "address": address_line(settings.address)}
 
 
 class TaxRatesBaseView(BillingBaseView):
@@ -311,6 +323,6 @@ class ClientBillingEndpoint(BillingBaseView):
         rate = client.tax_rate
         return {
             **{name: getattr(client, name) for name in CLIENTS},
-            "billing_address": client.billing_address,
+            "billing_address": address_line(client.billing_address),
             "tax_rate": {"id": str(rate.id), "name": rate.name} if rate else None,
         }

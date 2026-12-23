@@ -16,12 +16,21 @@ from django.utils import timezone
 # Module imports
 from plane.app.permissions import ROLE
 from plane.bgtasks.notify_task import send_record_emails
-from plane.db.models import BillingSettings, ClientContact, MoneyAccess, WorkspaceMember
+from plane.db.models import BillingSettings, ClientContact, Invoice, MoneyAccess, WorkspaceMember
+from plane.utils.activity import Change
 from plane.utils.budget_periods import day_name
 from plane.utils.client_portal import person_name
 
 ADDRESS = ("line1", "line2", "postal_code", "city", "region", "country")
 BANK = ("holder", "bank_name", "iban", "bic", "account_number", "bank_code", "note")
+# In an email. The account number has its own words
+BANK_PARTS = {
+    "holder": "the account holder",
+    "bank_name": "the name of the bank",
+    "bic": "the BIC",
+    "bank_code": "the bank code",
+    "note": "the note",
+}
 # The app's languages, see ``apps/live/src/lib/documents/format.ts``
 LANGUAGES = (
     *("en", "fr", "es", "ja", "zh-CN", "zh-TW", "ru", "it", "cs", "sk", "de", "ua", "pl", "ko"),
@@ -78,8 +87,18 @@ def full_address(address) -> dict:
     return {name: address.get(name, "") for name in ADDRESS}
 
 
+def address_line(address) -> str:
+    """An address on one line, such as for the history."""
+    return ", ".join(address[name] for name in ADDRESS if address.get(name))
+
+
 def has_address(address) -> bool:
     return bool(address.get("line1") and address.get("city") and address.get("country"))
+
+
+def knows_tax(settings) -> bool:
+    """Whether someone said if we add tax. Having a rate says so too."""
+    return settings.answered_tax or settings.workspace.tax_rates.exists()
 
 
 def our_missing(settings, has_tax: bool) -> list[str]:
@@ -90,6 +109,7 @@ def our_missing(settings, has_tax: bool) -> list[str]:
         "address": has_address(settings.address),
         "bank": bank.get("holder") and (bank.get("iban") or bank.get("account_number")),
         "payment_days": settings.payment_days is not None,
+        "tax": has_tax or knows_tax(settings),
         "tax_number": settings.tax_number or not has_tax,
     }
     return [name for name, there in is_there.items() if not there]
@@ -116,13 +136,25 @@ def contact_ref(contact) -> dict:
     return {"contact_id": str(contact.id), "name": name, "email": contact.email}
 
 
-def who_answers_for(invoice) -> list:
-    """Who hears about an invoice: its owner, or everyone who sees all money once the owner is gone."""
-    team = WorkspaceMember.objects.filter(
+def _team_of(invoice):
+    return WorkspaceMember.objects.filter(
         workspace=invoice.workspace_id, is_active=True, role__gte=ROLE.MEMBER.value, member__is_active=True
     )
+
+
+def reply_address(invoice) -> str | None:
+    """Where the client's answer to the email goes: its owner, else who sent it, as long as they're on the team."""
+    people = [person for person in (invoice.owner, invoice.sent_by) if person]
+    there = set(_team_of(invoice).filter(member__in=people).values_list("member_id", flat=True))
+    return next((person.email for person in people if person.id in there), None)
+
+
+def who_answers_for(invoice) -> list:
+    """Who hears about an invoice: its owner, or everyone who sees all money once the owner can't open it anymore."""
+    team = _team_of(invoice)
     if invoice.owner_id and team.filter(member=invoice.owner_id).exists():
-        return [invoice.owner_id]
+        if Invoice.readable_by(invoice.owner, invoice.workspace.slug).filter(pk=invoice.pk).exists():
+            return [invoice.owner_id]
     sees_all = Q(role=ROLE.ADMIN.value) | Q(money_access=MoneyAccess.ALL)
     return list(team.filter(sees_all).values_list("member_id", flat=True))
 
@@ -144,28 +176,57 @@ def missing_for(client, settings, rates, *, with_recipient=True) -> list[dict]:
     return ours + [{"key": key, "url": client_url(client)} for key in theirs]
 
 
+def _in_words(parts) -> str:
+    return " and ".join(filter(None, [", ".join(parts[:-1]), parts[-1]]))
+
+
 def _last_digits(bank) -> str:
-    number = bank.get("iban") or bank.get("account_number") or ""
+    number = _account(bank)
     # A very short number would be given away
     return number[-4:] if len(number) >= 8 else ""
 
 
 def masked_bank(bank) -> str | None:
     """An account as the history shows it."""
-    if not any(bank.values()):
+    if not _account(bank):
         return None
     return f"•••• {_last_digits(bank)}".strip()
 
 
-def tell_admins_about_bank(settings, by) -> None:
-    """Mail every admin that the bank details changed, also the one who did it: someone may be using their account.
+def _account(bank) -> str:
+    return bank.get("iban") or bank.get("account_number") or ""
+
+
+def bank_changes(before, after) -> list[Change]:
+    """What the history says about new bank details: each part on its own, and never a full account number."""
+    changes = []
+    if _account(before) != _account(after):
+        changes.append(Change("bank", masked_bank(before), masked_bank(after)))
+    for name in BANK:
+        if name in ("iban", "account_number") or before.get(name) == after.get(name):
+            continue
+        # That it changed is enough for a code
+        shown = [None, None] if name == "bank_code" else [before.get(name), after.get(name)]
+        changes.append(Change(f"bank_{name.removeprefix('bank_')}", *shown))
+    return changes
+
+
+def tell_admins_about_bank(settings, before, by) -> None:
+    """Mail every admin which bank details changed, also the one who did it: someone may be using their account.
 
     No notification switch turns this off.
     """
     workspace = settings.workspace
     now = timezone.now().astimezone(ZoneInfo(workspace.timezone))
     last = _last_digits(settings.bank)
-    if last:
+    bank, is_same = settings.bank, _account(settings.bank) == _account(before)
+    parts = [] if is_same else ["the account number"]
+    parts += [text for name, text in BANK_PARTS.items() if before.get(name) != bank.get(name)]
+    if is_same and last:
+        shows = f"The account number stayed the same, and ends in {last}."
+    elif is_same:
+        shows = "The account number stayed the same."
+    elif last:
         shows = f"New invoices will show an account that ends in {last}."
     elif any(settings.bank.values()):
         shows = "New invoices will show the new account."
@@ -174,7 +235,8 @@ def tell_admins_about_bank(settings, by) -> None:
     admins = WorkspaceMember.objects.filter(workspace=workspace, role=ROLE.ADMIN.value, is_active=True)
     ids = [str(user_id) for user_id in admins.values_list("member_id", flat=True)]
     body = (
-        f"{person_name(by)} changed them on {day_name(now.date())}, {now.year} at {now:%H:%M}. {shows} "
+        f"{person_name(by)} changed them on {day_name(now.date())}, {now.year} at {now:%H:%M}. "
+        f"What changed: {_in_words(parts)}. {shows} "
         "If this wasn't agreed, change them back and tell your team."
     )
     transaction.on_commit(

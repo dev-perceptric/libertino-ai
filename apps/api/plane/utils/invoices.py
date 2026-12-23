@@ -120,6 +120,12 @@ class LiveLine:
     # What it was when someone last looked, if that's something else
     changed: dict | None = None
     rows: list[LiveRow] = field(default_factory=list)
+    # In place of a name the client may not read, see ``hide_names``
+    new_text: str | None = None
+
+    @property
+    def text(self):
+        return self.line.text if self.new_text is None else self.new_text
 
     @property
     def is_hours(self):
@@ -127,7 +133,7 @@ class LiveLine:
 
     @property
     def is_empty(self):
-        """All its hours are gone. It isn't on the document anymore."""
+        """All its hours are gone. It isn't on the document anymore, and counts for nothing."""
         # A credit can give away money and no hours
         return self.is_hours and not self.minutes and not self.line.credits_line_id
 
@@ -213,7 +219,8 @@ def follow(drafts: Iterable[Invoice]) -> dict[UUID, LiveDraft]:
 
 
 def _taxed(lines: Iterable[LiveLine]) -> list[tuple]:
-    return [(line.line.tax_rate, line.amount) for line in lines]
+    """What's on the document, so a rate of nothing else than empty lines isn't on it either."""
+    return [(line.line.tax_rate, line.amount) for line in lines if not line.is_empty]
 
 
 def _credit_taxes(drafts, lines) -> dict[UUID, list[TaxTotal]]:
@@ -263,7 +270,7 @@ def _fix_line(line, rows, currency) -> LiveLine:
     if len(prices) == 1 and not line.is_custom:
         [(_, sold_for)] = prices
         quantity, price = _shown(minutes, rows[0].row.service, sold_for, currency)
-    return LiveLine(line, minutes, quantity, price, usual, amount_of(line, usual, currency), None, rows)
+    return LiveLine(line, minutes, quantity, price, usual, amount_of(line, minutes, usual, currency), None, rows)
 
 
 def follow_one(invoice) -> LiveDraft:
@@ -300,13 +307,15 @@ def _live_line(line, rows, shares) -> LiveLine:
     rows = [shares.of(row, line.is_over) for row in rows]
     minutes, usual = sum(row.minutes for row in rows), sum((row.usual for row in rows), ZERO)
     quantity, price = (None, None) if line.is_custom else _unit_price(rows, shares.ledger)
-    live = LiveLine(line, minutes, quantity, price, usual, amount_of(line, usual, currency), None, rows)
+    live = LiveLine(line, minutes, quantity, price, usual, amount_of(line, minutes, usual, currency), None, rows)
     live.changed = _what_changed(live)
     return live
 
 
-def amount_of(line, usual, currency) -> Decimal:
-    """After the discount. A typed amount takes the place of what the hours come to."""
+def amount_of(line, minutes, usual, currency) -> Decimal:
+    """After the discount. A typed amount takes the place of what the hours come to, as long as there are any."""
+    if line.group_by and not minutes:
+        return ZERO
     return discounted(line.price if line.is_custom else usual, line.discount, currency)
 
 
@@ -330,15 +339,70 @@ def _shown(minutes, service, price, currency) -> tuple[Decimal | None, Decimal |
 def _what_changed(live) -> dict | None:
     line = live.line
     minutes = line.minutes if line.minutes != live.minutes else None
+    amount = line.amount if line.amount != live.amount else None
     if line.is_custom:
-        return None if minutes is None else {"minutes_before": minutes, "price_before": None, "amount_before": None}
+        return None if minutes is None else {"minutes_before": minutes, "price_before": None, "amount_before": amount}
     if minutes is None and line.price == live.price and line.usual == live.usual:
         return None
     return {
         "minutes_before": minutes,
         "price_before": line.price if line.price != live.price else None,
-        "amount_before": line.amount if line.amount != live.amount else None,
+        "amount_before": amount,
     }
+
+
+# Names
+
+
+def hide_names(draft, live: LiveDraft) -> list[LiveLine]:
+    """Take names off the lines that the client may not read anymore, and return those lines. Saves nothing.
+
+    A work item can stop being shared, and an admin can switch off the names of people. What someone typed stays, and
+    a credit note says what its invoice says.
+    """
+    if draft.is_credit or draft.sent_at:
+        return []
+    named = [
+        line
+        for line in live.lines
+        if line.line.group_by in ("work_item", "person")
+        and line.line.budget_id
+        and not (line.line.is_text_typed or line.is_empty)
+    ]
+    if not named:
+        return []
+    issue_ids = {
+        line.line.id: {row.entry and row.entry.issue_id for row in line.rows if not row.is_gone} for line in named
+    }
+    allowed = client_item_names(draft.client_id, set().union(*issue_ids.values()))
+    names_people = billing_settings(draft.workspace).names_people
+    found = []
+    for live_line in named:
+        line = live_line.line
+        if line.group_by == "work_item":
+            is_allowed, text = issue_ids[line.id] <= allowed.keys(), OTHER_WORK
+        else:
+            is_allowed, text = names_people, (line.service or line.budget).name
+        if is_allowed:
+            continue
+        if line.month:
+            text = f"{text}, {period_name(line.month, line.budget.every, with_year=True)}"
+        if text != line.text:
+            live_line.new_text = text
+            found.append(live_line)
+    return found
+
+
+def save_names(draft, renamed: list[LiveLine], *, actor) -> None:
+    """Keep what ``hide_names`` found. Whoever had the draft open has to look again."""
+    changes = []
+    for found in renamed:
+        changes.append(Change("line_text", found.line.text, found.text))
+        found.line.text = found.text
+    InvoiceLine.objects.bulk_update([found.line for found in renamed], ["text"])
+    draft.version += 1
+    draft.save(disable_auto_set_user=actor is None)
+    record_activity(draft, "updated", actor=actor, changes=changes)
 
 
 # Saving
@@ -366,6 +430,17 @@ def save_live(live: LiveDraft, lines: Iterable[LiveLine] | None = None) -> None:
     names = ["minutes", "quantity", "price", "usual", "amount", "discount", "is_custom", "is_over"]
     InvoiceLine.objects.bulk_update([found.line for found in lines], names)
     InvoiceTime.objects.bulk_update(rows, ["minutes", "usual", "amount"])
+
+
+def share_amounts(lines: Iterable[InvoiceLine], currency) -> None:
+    """Give each entry its part of what its line comes to, after a discount. Budgets read it there."""
+    lines, rows = {line.id: line for line in lines}, defaultdict(list)
+    for row in InvoiceTime.objects.filter(line__in=lines).order_by("created_at", "id"):
+        rows[row.line_id].append(row)
+    for line_id, own in rows.items():
+        for row, amount in zip(own, split_amount(lines[line_id].amount, [row.usual for row in own], currency)):
+            row.amount = amount
+    InvoiceTime.objects.bulk_update([row for own in rows.values() for row in own], ["amount"])
 
 
 def lock_budgets(budget_ids) -> dict[UUID, Budget]:

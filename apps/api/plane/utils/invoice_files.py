@@ -33,6 +33,19 @@ def file_refs(invoice) -> list[dict]:
     ]
 
 
+def add_files(invoice, files, *, by) -> None:
+    """Put files on it that are in the storage already: pairs of the one they're a copy of, and their own key."""
+    for asset, key in files:
+        FileAsset(
+            **{name: getattr(asset, name) for name in ("attributes", "size", "storage_metadata", "workspace_id")},
+            asset=key,
+            entity_type=PRIVATE_INVOICE_FILE,
+            entity_identifier=str(invoice.id),
+            is_uploaded=True,
+            created_by=by,
+        ).save(disable_auto_set_user=True)
+
+
 def remove_files(assets) -> None:
     now = timezone.now()
     assets.update(is_deleted=True, deleted_at=now, updated_at=now)

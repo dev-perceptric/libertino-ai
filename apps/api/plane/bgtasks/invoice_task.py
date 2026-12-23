@@ -131,6 +131,7 @@ def _fail(emails, problem) -> list[str]:
 def _mail(invoice, email, attachments):
     """No bank details in here: they're on the invoice, so a fake email stands out."""
     # They build on the sums, which reach this file when an invoice is sent
+    from plane.utils.billing import reply_address
     from plane.utils.budget_periods import day_name
     from plane.utils.invoices import money_words
 
@@ -156,7 +157,7 @@ def _mail(invoice, email, attachments):
         body=body,
         button=button,
         quote=email.message,
-        reply_to=invoice.owner.email if invoice.owner and invoice.owner.is_active else None,
+        reply_to=reply_address(invoice),
         attachments=[(name, pdf, "application/pdf") for name, pdf in attachments],
     )
 

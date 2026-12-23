@@ -35,6 +35,23 @@ def new_key(workspace, name):
     return f"{workspace.id}/{uuid.uuid4().hex}-{name}"
 
 
+def copy_files(invoice, request) -> list[tuple]:
+    """Copy the files on a sent invoice for another one, or refuse. They can't change anymore, so nothing is locked."""
+    storage, copies = S3Storage(request=request), []
+    for asset in files_of(invoice):
+        key = new_key(invoice.workspace, asset.attributes["name"])
+        if storage.copy_object(asset.asset.name, key) is None:
+            drop_copies(copies, request)
+            refuse(f"We couldn't copy {asset.attributes['name']} to the new invoice. Try again in a minute.")
+        copies.append((asset, key))
+    return copies
+
+
+def drop_copies(copies, request) -> None:
+    if copies:
+        S3Storage(request=request).delete_files([key for _, key in copies])
+
+
 class InvoiceFilesEndpoint(BillingBaseView):
     @allow_permission(TEAM, level="WORKSPACE")
     def post(self, request, slug, invoice_id):

@@ -8,10 +8,11 @@ from unittest import mock
 
 import pytest
 
-from plane.db.models import FileAsset, Invoice
+from plane.db.models import FileAsset, Invoice, InvoiceKind
 from plane.tests.contract.app.billing.test_budget_invoiced import HOURS, Books
 from plane.tests.contract.app.billing.test_drafts import get, make, pick
 from plane.tests.contract.app.billing.test_invoice_month import out
+from plane.utils.invoice_files import file_refs
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -152,3 +153,49 @@ def test_a_deleted_draft_takes_its_files_along(admin, draft, storage):
     admin.ok("delete", f"invoices/{draft['id']}/")
     assert not Invoice.objects.exists()
     assert not FileAsset.objects.filter(pk=asset_id, is_deleted=False).exists()
+
+
+class TestAFix:
+    """The new invoice has the files of the one it puts right."""
+
+    @pytest.fixture
+    def invoice(self, admin, draft, storage):
+        self.asset_id, _ = attach(admin, draft)
+        attach(admin, draft, name="Report.pdf")
+        storage.copy_object.reset_mock()
+        return out(draft)
+
+    def test_has_its_own_copy_of_each(self, admin, invoice, storage):
+        fixed = admin.ok("post", f"invoices/{invoice.id}/fix/")
+        assert [(file["name"], file["size"]) for file in fixed["files"]] == [
+            ("Terms.pdf", 48213),
+            ("Report.pdf", 48213),
+        ]
+        first = FileAsset.objects.get(pk=self.asset_id)
+        copy = FileAsset.objects.get(pk=fixed["files"][0]["id"])
+        assert copy.pk != first.pk and copy.asset.name != first.asset.name
+        assert (copy.entity_type, copy.created_by, copy.is_uploaded) == ("PRIVATE_INVOICE_FILE", admin.user, True)
+        assert mock.call(first.asset.name, copy.asset.name) in storage.copy_object.call_args_list
+        # The credit note has none
+        assert get(admin, {"id": fixed["goes_with"]})["files"] == []
+        admin.ok("delete", f"invoices/{fixed['id']}/files/{copy.pk}/")
+        assert [file["name"] for file in get(admin, fixed)["files"]] == ["Report.pdf"]
+        assert [file["name"] for file in file_refs(invoice)] == ["Terms.pdf", "Report.pdf"]
+
+    def test_a_file_that_cannot_be_copied(self, admin, invoice, storage):
+        """Better no draft than one that goes out without the terms."""
+        storage.copy_object.side_effect = [{"CopyObjectResult": {}}, None]
+        text, _ = admin.refused("post", f"invoices/{invoice.id}/fix/")
+        assert text == "We couldn't copy Report.pdf to the new invoice. Try again in a minute."
+        assert not Invoice.objects.exclude(pk=invoice.id).exists()
+        [copied, _] = [call.args[1] for call in storage.copy_object.call_args_list]
+        storage.delete_files.assert_called_with([copied])
+
+    def test_no_copies_stay_behind(self, admin, invoice, storage):
+        admin.ok("post", f"invoices/{invoice.id}/fix/")
+        storage.copy_object.reset_mock()
+        answer = admin.call("post", f"invoices/{invoice.id}/fix/")
+        assert (answer.status_code, answer.data["code"]) == (409, "has_draft")
+        copied = [call.args[1] for call in storage.copy_object.call_args_list]
+        assert not copied or storage.delete_files.call_args.args == (copied,)
+        assert Invoice.objects.filter(kind=InvoiceKind.CREDIT_NOTE).count() == 1

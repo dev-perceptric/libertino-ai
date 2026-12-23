@@ -10,6 +10,7 @@ from rest_framework import serializers, status
 # Module imports
 from plane.app.permissions import allow_permission
 from plane.app.views.billing.base import TEAM, checked
+from plane.app.views.billing.file import copy_files, drop_copies
 from plane.app.views.billing.send import SendingBaseView
 from plane.app.views.budget.base import check_price
 from plane.utils.invoice_credits import CreditPick, make_credit, make_fix
@@ -58,5 +59,12 @@ class InvoiceFixEndpoint(SendingBaseView):
     @allow_permission(TEAM, level="WORKSPACE")
     def post(self, request, slug, invoice_id):
         """Make a credit note for all of it, and a new draft with the same on it."""
-        draft = make_fix(self.to_send(invoice_id).id, by=request.user)
+        invoice = self.to_send(invoice_id)
+        # Before anything is locked, because copying takes a while
+        files = copy_files(invoice, request) if invoice.sent_at else []
+        try:
+            draft = make_fix(invoice.id, by=request.user, files=files)
+        except Exception:
+            drop_copies(files, request)
+            raise
         return self.answer(draft.id, status.HTTP_201_CREATED)

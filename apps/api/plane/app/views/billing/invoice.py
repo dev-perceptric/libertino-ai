@@ -23,7 +23,7 @@ from plane.utils.api import asked_page, person_ref
 from plane.utils.invoice_credits import pair_of
 from plane.utils.invoice_files import files_of, remove_files
 from plane.utils.invoice_sources import choices_of, work_of
-from plane.utils.invoices import GROUPS, amount_of, make_draft
+from plane.utils.invoices import GROUPS, amount_of, make_draft, share_amounts
 
 AMOUNTS = {"amount", "over_amount", "agreed", "left", "fee", "extra_amount"}
 
@@ -234,6 +234,9 @@ class InvoiceEndpoint(BillingBaseView):
         after = {name: data[name] for name in DETAILS if name in data}
         for name, value in after.items():
             setattr(draft, name, value)
+        if not after.keys() & {"date", "due_date"}:
+            # A day that passed since doesn't stop a note. Sending looks at both again
+            return changes_between(before, after)
         if draft.date and draft.date > self.today:
             refuse("The date can't be in the future.", field="date")
         if draft.due_date and draft.due_date < (draft.date or self.today):
@@ -263,8 +266,9 @@ class InvoiceEndpoint(BillingBaseView):
         for line in lines:
             before.add(line.discount)
             line.discount = discount
-            line.amount = amount_of(line, line.usual, draft.currency)
+            line.amount = amount_of(line, line.minutes, line.usual, draft.currency)
         InvoiceLine.objects.bulk_update(lines, ["discount", "amount"])
+        share_amounts(lines, draft.currency)
         if before == {discount} or not lines:
             return []
         return [Change("discount", before.pop() if len(before) == 1 else None, discount, is_money=True)]

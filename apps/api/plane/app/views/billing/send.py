@@ -20,7 +20,7 @@ from plane.utils.activity import Change, record_activity
 from plane.utils.documents import DocumentError, document_response, pdf_response, render_pdf
 from plane.utils.invoice_content import draft_content
 from plane.utils.invoice_sending import MOST_RECIPIENTS, Recipient, new_token, schedule, send, unschedule
-from plane.utils.invoices import InvoiceConflict, follow_one
+from plane.utils.invoices import InvoiceConflict, follow_one, hide_names
 
 TOO_MANY = f"Send it to {MOST_RECIPIENTS} addresses at most."
 
@@ -71,7 +71,10 @@ def own_recipients(client, contact_ids, emails) -> list[Recipient]:
     contacts = ClientContact.objects.filter(company=client).in_bulk(contact_ids)
     if len(contacts) < len(set(contact_ids)):
         refuse("Pick contacts of this client.", field="contact_ids")
-    rows = [Recipient(contacts[contact_id].email, contacts[contact_id].name) for contact_id in contact_ids]
+    rows = [
+        Recipient(contact.email, contact.name, str(contact.id), contact.handles_invoices)
+        for contact in (contacts[contact_id] for contact_id in contact_ids)
+    ]
     rows += [Recipient(email) for email in emails]
     found = {}
     for row in rows:
@@ -163,7 +166,9 @@ class InvoicePdfEndpoint(BillingBaseView):
         try:
             if invoice.sent_at:
                 return document_response(document_of(invoice), inline=inline)
-            content = {**draft_content(invoice, follow_one(invoice)), "is_draft": True}
+            live = follow_one(invoice)
+            hide_names(invoice, live)
+            content = {**draft_content(invoice, live), "is_draft": True}
             pdf = render_pdf(invoice.workspace, TEMPLATE, content, language=content["language"])
         except DocumentError as error:
             return Response({"error": str(error)}, status=status.HTTP_400_BAD_REQUEST)

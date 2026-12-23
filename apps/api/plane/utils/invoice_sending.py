@@ -25,6 +25,7 @@ from plane.bgtasks.invoice_task import TEMPLATE, deliver_invoice
 from plane.db.models import (
     Budget,
     ClientCompany,
+    ClientContact,
     Invoice,
     InvoiceEmail,
     InvoiceKind,
@@ -52,14 +53,18 @@ from plane.utils.invoices import (
     OverAgreed,
     follow_one,
     freed_by,
+    hide_names,
     lock_budgets,
     money_words,
     save_live,
+    save_names,
 )
 from plane.utils.numbers import lock_series, next_number
 from plane.utils.payments import add_payment, settle
 
 CHANGED = "Someone changed this draft while you were working. Here's the newest version."
+NAME_GONE = "A name on it isn't for this client anymore"
+NAMES_CHANGED = f"{NAME_GONE}, so we changed that line. Check it, and send it again."
 MOST_RECIPIENTS = 10
 
 
@@ -67,6 +72,9 @@ MOST_RECIPIENTS = 10
 class Recipient:
     email: str
     name: str = ""
+    # Of a contact. Empty for an address that was typed
+    contact_id: str = ""
+    handles_invoices: bool = False
 
 
 @dataclass(frozen=True)
@@ -112,8 +120,11 @@ def send(
         if draft.is_credit and held.pair:
             text = "This goes out together with the new invoice. Send that one."
             raise InvoiceConflict("goes_together", text, id=str(held.pair.id))
-        live = _checked(draft, plan, today_in(draft.workspace))
-        return _send(held, live, plan, by)
+        if not _took_names_off(draft, by):
+            live = _checked(draft, plan, today_in(draft.workspace))
+            return _send(held, live, plan, by)
+    # The new texts are saved by now
+    raise InvoiceConflict("changed", NAMES_CHANGED, about="names")
 
 
 def check_letters(invoice_id) -> None:
@@ -121,7 +132,9 @@ def check_letters(invoice_id) -> None:
     draft = _with_related(Invoice.objects).filter(pk=invoice_id, sent_at__isnull=True).first()
     if draft is None:
         return
-    content = draft_content(draft, follow_one(draft))
+    live = follow_one(draft)
+    hide_names(draft, live)
+    content = draft_content(draft, live)
     try:
         render_pdf(draft.workspace, TEMPLATE, content, language=content["language"])
     except UnsupportedLetters as error:
@@ -179,6 +192,14 @@ def hold(invoice_id) -> Held:
 
 
 # Before it goes
+
+
+def _took_names_off(draft, by) -> bool:
+    """Whether there was a name on it that the client may not read anymore. It's saved without."""
+    renamed = hide_names(draft, follow_one(draft))
+    if renamed:
+        save_names(draft, renamed, actor=by)
+    return bool(renamed)
 
 
 def _checked(draft, plan, today) -> LiveDraft:
@@ -391,23 +412,42 @@ def schedule(
             raise InvoiceRefusal("Pick a day that's still to come.", field="send_on")
         if draft.is_credit or draft.replaces_id:
             raise InvoiceRefusal("This one goes out right away. Leave the day empty.", field="send_on")
-        live = _checked(draft, plan, today_in(draft.workspace))
-        # The document has the hours and prices of today, so they count as seen
-        save_live(live)
-        draft.state, draft.send_on = InvoiceState.SCHEDULED, send_on
-        draft.send_plan = {
-            "how": how,
-            "recipients": [asdict(row) for row in plan.recipients],
-            "message": plan.message,
-            "due_date": due_date.isoformat() if due_date else None,
-            "is_confirmed": is_confirmed,
-            "by": str(by.id) if by else None,
-            "lines": _snapshot(live),
-        }
-        draft.version += 1
-        draft.save()
-        record_activity(draft, "scheduled", actor=by, changes=[Change("send_on", None, send_on)])
-    return draft
+        if not _took_names_off(draft, by):
+            _plan(draft, plan, by)
+            return draft
+    raise InvoiceConflict("changed", NAMES_CHANGED, about="names")
+
+
+def _plan(draft, plan, by) -> None:
+    live = _checked(draft, plan, today_in(draft.workspace))
+    # The document has the hours and prices of today, so they count as seen
+    save_live(live)
+    draft.state, draft.send_on = InvoiceState.SCHEDULED, plan.on
+    draft.send_plan = {
+        "how": plan.how,
+        "recipients": [asdict(row) for row in plan.recipients],
+        "message": plan.message,
+        "due_date": plan.due_date.isoformat() if plan.due_date else None,
+        "is_confirmed": plan.is_confirmed,
+        "by": str(by.id) if by else None,
+        "lines": _snapshot(live),
+    }
+    draft.version += 1
+    draft.save()
+    record_activity(draft, "scheduled", actor=by, changes=[Change("send_on", None, plan.on)])
+
+
+def _who_stopped(client, recipients) -> str | None:
+    """The first contact who shouldn't get this anymore: they're gone, or have another address, or someone else
+    handles the invoices since."""
+    ids = [row.contact_id for row in recipients if row.contact_id]
+    contacts = {str(contact.id): contact for contact in ClientContact.objects.filter(company=client, id__in=ids)}
+    for row in recipients:
+        contact = contacts.get(row.contact_id)
+        is_same = contact and contact.email == row.email and (contact.handles_invoices or not row.handles_invoices)
+        if row.contact_id and not is_same:
+            return row.name or row.email
+    return None
 
 
 def unschedule(invoice_id, *, by) -> Invoice:
@@ -438,13 +478,17 @@ def send_planned(invoice_id) -> tuple[Invoice, str] | None:
     if draft.state != InvoiceState.SCHEDULED:
         return None
     today, planned = today_in(draft.workspace), draft.send_plan
+    recipients = tuple(Recipient(**row) for row in planned["recipients"])
     live, reason = follow_one(draft), None
     if today - draft.send_on > timedelta(days=2):
         reason = "It's more than two days late"
     elif not _looks_the_same(planned["lines"], _snapshot(live), draft.currency):
         reason = f"The hours or prices on {draft.client.name}'s invoice changed"
+    elif _took_names_off(draft, None):
+        reason = NAME_GONE
+    elif name := _who_stopped(draft.client, recipients):
+        reason = f"{name} doesn't get {draft.client.name}'s invoices anymore"
     due_date = date.fromisoformat(planned["due_date"]) if planned["due_date"] else None
-    recipients = tuple(Recipient(**row) for row in planned["recipients"])
     plan = Plan(
         *(draft.version, live.total, planned["how"], recipients, planned["message"], draft.send_on, due_date),
         is_confirmed=planned["is_confirmed"],

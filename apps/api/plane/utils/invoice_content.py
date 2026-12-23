@@ -75,7 +75,7 @@ def _content(invoice, live, number, date, due_date, settings) -> dict:
         "corrects": {"number": invoice.credits.number, "date": _day(invoice.credits.date)} if invoice.credits else None,
         "lines": [
             {
-                "text": line.line.text,
+                "text": line.text,
                 "minutes": sign * line.minutes,
                 "quantity": plain_number(line.quantity),
                 "unit": line.line.unit,

@@ -162,6 +162,58 @@ def other_client(db):
     return Person(owner, base="/api/workspaces/elsewhere")
 
 
+@pytest.fixture
+def without_hours(books, admin, bakery, ws, ready):
+    """A line of 500 that someone typed, whose hours are gone, next to one of 100. With 21% VAT."""
+    TaxRate.objects.create(workspace=ws, name="VAT 21%", percent=21, is_default=True)
+    lines = [{**HOURS, "name": "Design"}, {**HOURS, "name": "Other"}]
+    budget = admin.make_budget(lines, project_id=str(books.item.project_id))
+    for books.line in Service.objects.filter(budget=budget["id"]).order_by("sort_order"):
+        books.work(2 * HOUR if books.line.name == "Design" else HOUR)
+    draft = make(admin, bakery, pick(books))
+    draft = change(admin, draft, f"lines/{draft['lines'][0]['id']}/", amount="500")
+    assert (draft["subtotal"], draft["tax"], draft["total"]) == ("600.00", "126.00", "726.00")
+    TimeEntry.objects.filter(service__name="Design").delete()
+    return draft
+
+
+class TestALineWithoutHours:
+    def test_it_counts_for_nothing(self, without_hours, admin):
+        found = get(admin, without_hours)
+        assert (found["subtotal"], found["tax"], found["total"]) == ("100.00", "21.00", "121.00")
+        assert [(line["amount"], line["is_custom"]) for line in found["lines"]] == [("0.00", True), ("100.00", False)]
+        assert found["lines"][0]["changed"] == {"minutes_before": 120, "price_before": None, "amount_before": "500.00"}
+        assert found["budgets"][0]["this_invoice"] == "100.00"
+        content = found["content"]
+        assert [line["text"] for line in content["lines"]] == ["Other"]
+        assert (content["subtotal"], content["total"]) == ("100.00", "121.00")
+        assert [(tax["subtotal"], tax["amount"]) for tax in content["taxes"]] == [("100.00", "21.00")]
+
+    def test_sending_it(self, without_hours, admin):
+        answer = sending(admin, without_hours)
+        assert (answer.status_code, answer.data["code"]) == (409, "changed")
+        found = sent(admin, answer.data["invoice"])
+        assert (found["subtotal"], found["tax"], found["total"]) == ("100.00", "21.00", "121.00")
+        assert [(tax["subtotal"], tax["amount"]) for tax in found["content"]["taxes"]] == [("100.00", "21.00")]
+        assert [line["text"] for line in found["lines"]] == ["Other"]
+
+    def test_its_tax_rate_goes_with_it(self, without_hours, admin, ws):
+        rate = TaxRate.objects.create(workspace=ws, name="VAT 9%", percent=9)
+        path = f"lines/{without_hours['lines'][0]['id']}/"
+        found = change(admin, without_hours, path, tax_rate_id=str(rate.id))
+        assert [tax["name"] for tax in found["content"]["taxes"]] == ["VAT 21%"]
+
+    def test_the_amount_is_back_with_the_hours(self, without_hours, admin):
+        seen = change(admin, get(admin, without_hours), "seen/", "post")
+        assert (seen["total"], seen["lines"][0]["changed"]) == ("121.00", None)
+        # Nothing is typed on what isn't there
+        path = f"invoices/{seen['id']}/lines/{seen['lines'][0]['id']}/"
+        text, field = admin.refused("patch", path, {"version": seen["version"], "amount": "300"})
+        assert (text, field) == ("The hours of this line are gone. Delete it, and add a new line instead.", "amount")
+        found = change(admin, seen, discount="10")
+        assert (found["subtotal"], found["lines"][0]["changed"]) == ("90.00", None)
+
+
 class TestWhatStopsIt:
     def test_the_total_changed(self, draft, admin, books, ws):
         books.work(HOUR)
@@ -225,6 +277,17 @@ class TestWhatStopsIt:
         assert second["date_warning"] == {"number": "INV-0001", "date": "2026-12-21"}
         found = sent(admin, second)
         assert (found["number"], found["date"], found["due_date"]) == ("INV-0002", "2026-12-20", "2027-01-19")
+
+    def test_a_later_invoice_is_for_who_sees_it(self, books, draft, admin, bakery, person, web):
+        books.work(HOUR)
+        second = make(admin, bakery, pick(books))
+        sent(admin, draft)
+        own = person(money="own", projects=[web])
+        type(books.line.budget).objects.update(owner=own.user)
+        type(books.line.budget).objects.filter(invoice_lines__invoice=draft["id"]).update(owner=own.user)
+        second = change(admin, second, date="2026-12-01")
+        assert second["date_warning"] == {"number": "INV-0001", "date": "2026-12-22"}
+        assert get(own, second)["date_warning"] is None
 
     def test_letters_the_pdf_cannot_draw(self, draft, admin, live, ws):
         live.answer = (400, {"error": "unsupported_characters", "characters": "あ"})
@@ -384,6 +447,33 @@ class TestDelivering:
         assert person(projects=[web]).call("get", f"invoices/{draft['id']}/pdf/").status_code == 404
 
 
+class TestWhoAnswers:
+    def replies(self, draft):
+        deliver_invoice(draft["id"])
+        return mail.outbox[-1].reply_to
+
+    def test_an_owner_who_left(self, draft, admin, person, ws):
+        gone = person(money="all", name="Gone")
+        draft = change(admin, draft, owner_id=str(gone.user.id))
+        WorkspaceMember.objects.filter(member=gone.user).update(is_active=False)
+        sent(admin, draft)
+        assert self.replies(draft) == [admin.user.email]
+
+    def test_everyone_on_it_left(self, draft, admin, person):
+        gone = person(money="all", name="Gone")
+        change(admin, draft, owner_id=str(gone.user.id))
+        sent(gone, get(gone, draft))
+        WorkspaceMember.objects.filter(member=gone.user).update(is_active=False)
+        assert self.replies(draft) == []
+
+    def test_an_owner_who_is_a_guest_now(self, draft, admin, person):
+        guest = person(money="all", name="Gina")
+        draft = change(admin, draft, owner_id=str(guest.user.id))
+        WorkspaceMember.objects.filter(member=guest.user).update(role=5)
+        sent(admin, draft)
+        assert self.replies(draft) == [admin.user.email]
+
+
 class TestAnotherDay:
     PLAN = {"send_on": "2027-01-01"}
 
@@ -455,6 +545,32 @@ class TestAnotherDay:
         told = Notification.objects.filter(title="invoices.notify.not_sent")
         assert {row.receiver for row in told} == {admin.user, money.user}
         assert told[0].data["url"] == f"/northside/invoices/{draft['id']}/"
+
+    @pytest.mark.parametrize(
+        "change_it",
+        [
+            lambda: ClientContact.objects.all().delete(),
+            lambda: ClientContact.objects.update(handles_invoices=False),
+            lambda: ClientContact.objects.update(email="cleo@elsewhere.test"),
+        ],
+    )
+    def test_a_contact_who_should_not_get_it_anymore(
+        self, draft, admin, ready, clock, change_it, monkeypatch, django_capture_on_commit_callbacks
+    ):
+        told = []
+        monkeypatch.setattr("plane.utils.notify.send_record_emails.delay", lambda *args, **email: told.append(email))
+        sent(admin, draft, **self.PLAN, contact_ids=[str(ready.id)], emails=["boss@bakery.test"])
+        change_it()
+        with django_capture_on_commit_callbacks(execute=True):
+            invoice = self._next_year(clock)
+        assert (invoice.state, invoice.number, invoice.emails.count()) == ("draft", "", 0)
+        assert told[0]["body"].startswith("Cleo Park doesn't get Bakery's invoices anymore, so it didn't go out")
+
+    def test_a_contact_who_never_handled_invoices(self, draft, admin, ready, clock):
+        ClientContact.objects.update(handles_invoices=False)
+        sent(admin, draft, **self.PLAN, contact_ids=[str(ready.id)], emails=[])
+        invoice = self._next_year(clock)
+        assert (invoice.state, invoice.emails.get().email) == ("sent", "books@bakery.test")
 
     def test_a_new_entry_is_no_change(self, draft, admin, books, clock):
         sent(admin, draft, **self.PLAN)

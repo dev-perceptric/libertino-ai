@@ -38,6 +38,7 @@ from plane.utils.invoices import (
     put_in_order,
     regroup,
     save_live,
+    share_amounts,
 )
 
 FOLLOWS = "This follows the invoice it's about. Delete it and start again if it isn't right."
@@ -133,8 +134,8 @@ class InvoiceLineEndpoint(LineBaseView):
             for name in ("price", "amount"):
                 check_price(data.get(name), draft.currency, field=name)
             before = self.values(line)
-            if "text" in data:
-                line.text = data["text"]
+            if data.get("text", line.text) != line.text:
+                line.text, line.is_text_typed = data["text"], True
             if "tax_rate_id" in data:
                 line.tax_rate = self.rate(data["tax_rate_id"])
             if "discount" in data:
@@ -170,7 +171,8 @@ class InvoiceLineEndpoint(LineBaseView):
         if data.keys() & {"quantity", "price"}:
             refuse("The hours say how much this is. Change the amount instead.")
         if "amount" not in data:
-            line.amount = amount_of(line, line.usual, draft.currency)
+            line.amount = amount_of(line, line.minutes, line.usual, draft.currency)
+            share_amounts([line], draft.currency)
             return
         amount = data["amount"]
         line.is_custom = amount is not None
@@ -182,6 +184,8 @@ class InvoiceLineEndpoint(LineBaseView):
         lock_budgets_of(draft)
         live = follow_one(draft)
         found = next(row for row in live.lines if row.line.id == line.id)
+        if line.is_custom and found.is_empty:
+            refuse("The hours of this line are gone. Delete it, and add a new line instead.", field="amount")
         save_live(live, [found])
         line.refresh_from_db()
 

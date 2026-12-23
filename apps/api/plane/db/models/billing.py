@@ -24,6 +24,8 @@ class BillingSettings(BaseModel):
     bank = models.JSONField(default=dict, blank=True)
     # How long clients have to pay. Empty: nobody said yet
     payment_days = models.PositiveSmallIntegerField(null=True, blank=True)
+    # Someone said whether we add tax. Until then, nobody knows if an invoice without it is right
+    answered_tax = models.BooleanField(default=False)
     language = models.CharField(max_length=10, default="en")
     # Whether an invoice can be grouped by person, with their names
     names_people = models.BooleanField(default=False)

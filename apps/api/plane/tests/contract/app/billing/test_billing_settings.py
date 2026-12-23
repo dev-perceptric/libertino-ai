@@ -25,11 +25,13 @@ pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
 IBAN = "NL91ABNA0417164300"
 ADDRESS = {"line1": "Kade 1", "postal_code": "1011 AB", "city": "Amsterdam", "country": "NL"}
+ONE_LINE = "Kade 1, 1011 AB, Amsterdam, NL"
 OURS = {
     "legal_name": "Northside BV",
     "address": ADDRESS,
     "payment_days": 30,
     "bank": {"holder": "Northside BV", "iban": IBAN},
+    "answered_tax": True,
 }
 
 
@@ -94,7 +96,8 @@ class TestOurDetails:
             "note": "",
             "email_text": "",
             "bank": {},
-            "missing": ["legal_name", "address", "bank", "payment_days"],
+            "answered_tax": False,
+            "missing": ["legal_name", "address", "bank", "payment_days", "tax"],
             "can_edit": True,
             "is_set_up": False,
             "id": None,
@@ -105,12 +108,15 @@ class TestOurDetails:
     def test_each_step_is_kept(self, admin):
         admin.ok("patch", "billing-settings/", {"legal_name": "Northside BV", "address": ADDRESS})
         found = admin.ok("patch", "billing-settings/", {"payment_days": 30, "note": "Thanks!", "names_people": True})
-        assert (found["legal_name"], found["payment_days"], found["missing"]) == ("Northside BV", 30, ["bank"])
+        assert (found["legal_name"], found["payment_days"]) == ("Northside BV", 30)
+        assert RecordActivity.objects.get(field="address").new_value == ONE_LINE
+        assert found["missing"] == ["bank", "tax"]
         assert found["address"] == {**ADDRESS, "line2": "", "region": ""}
         found = admin.ok(
             "patch", "billing-settings/", {"bank": {"holder": "Northside BV", "iban": "NL91 ABNA 0417 1643 00"}}
         )
-        assert (found["bank"], found["missing"]) == ({"holder": "Northside BV", "iban": IBAN}, [])
+        assert (found["bank"], found["missing"]) == ({"holder": "Northside BV", "iban": IBAN}, ["tax"])
+        assert admin.ok("patch", "billing-settings/", {"answered_tax": True})["missing"] == []
         assert found["is_set_up"] is True
         assert BillingSettings.objects.count() == 1
 
@@ -167,6 +173,20 @@ class TestOurDetails:
             assert olga.call(method, "billing-settings/", {"legal_name": "Mine"}).status_code == 403
 
 
+class TestTheTaxQuestion:
+    def test_nobody_answered_it(self, admin):
+        found = admin.ok("patch", "billing-settings/", {**OURS, "answered_tax": False})
+        assert (found["is_set_up"], found["answered_tax"], found["missing"]) == (True, False, ["tax"])
+
+    def test_a_rate_is_an_answer(self, admin):
+        admin.ok("patch", "billing-settings/", {**OURS, "tax_number": "NL1", "answered_tax": False})
+        rate = admin.ok("post", "tax-rates/", {"name": "VAT 21%", "percent": "21"})
+        found = admin.ok("get", "billing-settings/")
+        assert (found["answered_tax"], found["missing"]) == (True, [])
+        admin.ok("delete", f"tax-rates/{rate['id']}/")
+        assert admin.ok("get", "billing-settings/")["answered_tax"] is False
+
+
 class TestTheBankChanges:
     def test_bank_change_is_mailed_to_every_admin(self, ws, admin, person, sent):
         tom, mia = person(role=20, name="Tom"), person(money="all")
@@ -176,8 +196,9 @@ class TestTheBankChanges:
         assert mail["to"] == sorted([ws.owner.email, tom.user.email]) and mia.user.email not in mail["to"]
         assert mail["subject"] == "Your bank details for invoices were changed"
         assert mail["body"] == (
-            "Tess Hill changed them on December 22, 2026 at 10:00. New invoices will show an account that ends in "
-            "4300. If this wasn't agreed, change them back and tell your team."
+            "Tess Hill changed them on December 22, 2026 at 10:00. What changed: the account number and the "
+            "account holder. New invoices will show an account that ends in 4300. If this wasn't agreed, change them "
+            "back and tell your team."
         )
         assert (mail["path"], mail["button"]) == ("/northside/settings/billing", "Check the details")
         bank = {**OURS["bank"], "iban": "GB82WEST12345698765432"}
@@ -193,6 +214,30 @@ class TestTheBankChanges:
         assert len(sent(lambda: admin.ok("patch", "billing-settings/", {"bank": {"holder": "Me", "iban": IBAN}}))) == 1
         [mail] = sent(lambda: admin.ok("patch", "billing-settings/", {"bank": {}}))
         assert "New invoices will show no account." in mail["body"]
+
+    def test_it_says_which_part_changed(self, admin, sent):
+        admin.ok("patch", "billing-settings/", OURS)
+        bank = {**OURS["bank"], "holder": "Mallory", "bic": "EVILNL2A", "note": "Our account changed"}
+        [mail] = sent(lambda: admin.ok("patch", "billing-settings/", {"bank": bank}))
+        assert (
+            "What changed: the account holder, the BIC and the note. "
+            "The account number stayed the same, and ends in 4300."
+        ) in mail["body"]
+        rows = RecordActivity.objects.filter(record_type="billing_settings", field__startswith="bank")
+        assert {(row.field, row.old_value, row.new_value) for row in rows.exclude(new_value__in=("Northside BV",))} == {
+            ("bank", None, "•••• 4300"),
+            ("bank_holder", "Northside BV", "Mallory"),
+            ("bank_bic", None, "EVILNL2A"),
+            ("bank_note", None, "Our account changed"),
+        }
+        # An account with the same last digits, and a code nobody has to read in the history
+        bank = {"holder": "Mallory", "account_number": "9999994300", "bank_code": "12-34-56"}
+        [mail] = sent(lambda: admin.ok("patch", "billing-settings/", {"bank": bank}))
+        assert "What changed: the account number, the BIC, the bank code and the note." in mail["body"]
+        assert "New invoices will show an account that ends in 4300." in mail["body"]
+        history = json.dumps(list(RecordActivity.objects.values("old_value", "new_value")))
+        assert "12-34-56" not in history and "9999" not in history
+        assert set(RecordActivity.objects.values_list("field", flat=True)) >= {"bank", "bank_code"}
 
     def test_an_unchanged_bank_mails_nobody(self, admin, sent):
         admin.ok("patch", "billing-settings/", OURS)
@@ -332,6 +377,8 @@ class TestAClient:
         assert admin.ok("patch", path, {"tax_number": "DE123456789"})["missing"] == []
         row = RecordActivity.objects.filter(record_type="client", field="billing_address").get()
         assert (row.actor, row.is_money) == (admin.user, True)
+        # The way people read an address
+        assert (row.old_value, row.new_value) == ("", ONE_LINE)
 
     def test_nobody_to_send_it_to(self, admin, bakery):
         assert admin.ok("get", f"clients/{bakery.id}/billing/")["missing"] == ["address", "recipient"]

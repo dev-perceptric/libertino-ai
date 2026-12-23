@@ -482,6 +482,7 @@ class Month(InvoiceSource):
         return found
 
     def claim(self, work, choice):
+        work = replace(work, until=choice.get("until") or work.until)
         month = next((month for month in work.months if month.period.starts_on == choice["month"]), None)
         parts, claims = choice.get("parts", ("fee", "extra")), []
         for line in month.lines if month else ():

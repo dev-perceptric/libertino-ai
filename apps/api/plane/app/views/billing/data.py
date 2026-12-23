@@ -19,7 +19,7 @@ from plane.utils.invoice_content import draft_content, plain_number
 from plane.utils.invoice_credits import left_of, pair_of
 from plane.utils.invoice_sending import what_is_missing
 from plane.utils.invoice_sources import Ledger, key_of
-from plane.utils.invoices import LiveDraft, LiveLine, follow, stored_line
+from plane.utils.invoices import LiveDraft, LiveLine, follow, hide_names, stored_line
 from plane.utils.payments import settled
 from plane.utils.portal_invoices import invoice_style, question_data
 
@@ -95,9 +95,11 @@ def invoice_data(invoice, money, today) -> dict:
         content, missing, warning = invoice.content, [], None
     else:
         live, stand = follow([invoice])[invoice.id], None
+        hide_names(invoice, live)
         content = draft_content(invoice, live, settings)
         missing = what_is_missing(invoice, live, settings)
-        warning = date_warning(invoice, today)
+        # About an invoice that others may not open. They can't send this one either
+        warning = date_warning(invoice, today) if money.sees_all else None
     pair = None if invoice.sent_at else pair_of(invoice)
     left = left_of(invoice) if invoice.sent_at and not invoice.is_credit else {}
     row = _row(invoice, live, stand, money, today)
@@ -120,6 +122,8 @@ def invoice_data(invoice, money, today) -> dict:
         "link": link_path(invoice) if invoice.sent_at and money.sees_all else None,
         "emails": [_email_data(email) for email in invoice.emails.all()] if invoice.sent_at else [],
         "files": content.get("files", []),
+        # What the message in the email starts with. Not everyone who sends it can open the settings
+        "email_text": "" if invoice.sent_at or invoice.is_credit else settings.email_text,
         "questions": [question_data(question) for question in invoice.questions.all()] if invoice.sent_at else [],
         "recipients": [contact_ref(contact) for contact in invoice_contacts(invoice.client)],
     }
@@ -173,7 +177,7 @@ def line_data(live: LiveLine, currency, left=None) -> dict:
         "budget_id": str(line.budget_id) if line.budget_id else None,
         "service_id": str(line.service_id) if line.service_id else None,
         "month": line.month.isoformat() if line.month else None,
-        "text": line.text,
+        "text": live.text,
         "minutes": live.minutes,
         "quantity": plain_number(live.quantity),
         "unit": line.unit,

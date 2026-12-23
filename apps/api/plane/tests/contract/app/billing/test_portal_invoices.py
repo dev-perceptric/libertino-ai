@@ -400,6 +400,12 @@ class TestQuestions:
         told = set(Notification.objects.values_list("receiver_id", flat=True))
         assert told == {admin.user.id, money.user.id}
 
+    def test_an_owner_who_cannot_open_it(self, invoice, admin, person, cleo):
+        omar = person(money="none")
+        Invoice.objects.filter(pk=invoice["id"]).update(owner=omar.user)
+        cleo.ok("post", f"invoices/{invoice['id']}/questions/", {"text": "Hi"})
+        assert set(Notification.objects.values_list("receiver_id", flat=True)) == {admin.user.id}
+
     def test_only_who_reads_the_invoice_reads_it(self, invoice, person, cleo):
         cleo.ok("post", f"invoices/{invoice['id']}/questions/", {"text": "Hi"})
         assert person(money="own").call("get", f"invoices/{invoice['id']}/").status_code == 404

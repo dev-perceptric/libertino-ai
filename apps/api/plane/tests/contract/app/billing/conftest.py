@@ -62,6 +62,7 @@ def ready(ws, bakery, live):  # noqa: F811
         address=ADDRESS,
         tax_number="NL001234567B01",
         payment_days=30,
+        answered_tax=True,
         bank={"holder": "Northside BV", "iban": IBAN, "bic": "ABNANL2A"},
     )
     return with_details(bakery)

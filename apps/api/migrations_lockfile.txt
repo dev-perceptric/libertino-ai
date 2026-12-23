@@ -4,6 +4,6 @@
 # A merge conflict here means another PR added a migration to the same app first:
 # merge preview, delete your migration, and run makemigrations again.
 
-db: 0147_billing_a_invoices
+db: 0148_billing_a_typed_texts_and_tax
 
 license: 0006_instance_is_current_version_deprecated

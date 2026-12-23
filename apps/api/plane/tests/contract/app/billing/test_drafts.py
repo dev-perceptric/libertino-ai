@@ -91,7 +91,7 @@ class TestMaking:
             "not_extra_anymore": 0,
         }
         assert [row["key"] for row in draft["missing"]] == [
-            *("legal_name", "address", "bank", "payment_days", "client_address", "recipient")
+            *("legal_name", "address", "bank", "payment_days", "tax", "client_address", "recipient")
         ]
         assert draft["missing"][0]["url"] == "/northside/settings/billing"
         assert draft["missing"][-1]["url"] == f"/northside/clients/{bakery.id}/billing"
@@ -112,6 +112,16 @@ class TestMaking:
         draft = make(admin, bakery, first, pick(books, [{"key": "part", "percent": "50"}]))
         assert amounts(draft) == [("Design", "100.00"), ("Shop", "3000.00")]
         assert draft["lines"][1]["is_hours"] is False
+
+    @pytest.mark.parametrize("key", ["hours", "rest"])
+    def test_up_to_a_day(self, books, admin, bakery, key):
+        books.budget(HOURS).work(10 * HOUR)
+        books.work(5 * HOUR, day=20)
+        path = f"invoices/choices/?budget={books.line.budget_id}&until=2026-12-05"
+        [budget] = admin.ok("get", path)["budgets"]
+        shown = next(choice["amount"] for choice in budget["choices"] if choice["key"] == key)
+        assert shown == "1000.00"
+        assert make(admin, bakery, pick(books, [{"key": key, "until": "2026-12-05"}]))["total"] == shown
 
     def test_tax(self, ws, books, admin, bakery):
         TaxRate.objects.create(workspace=ws, name="VAT 21%", percent=21, is_default=True)
@@ -545,6 +555,32 @@ class TestChanging:
         draft = change(admin, draft, discount="10")
         assert (draft["total"], draft["lines"][0]["is_custom"]) == ("135.00", True)
         assert change(admin, draft, discount="0")["total"] == "150.00"
+
+    def test_the_budget_follows_a_discount(self, books, admin, draft):
+        draft = change(admin, draft, discount="10")
+        assert (draft["subtotal"], f"{books.sums.on_drafts:.2f}") == ("180.00", "180.00")
+        draft = change(admin, draft, f"lines/{draft['lines'][0]['id']}/", discount="50")
+        assert (draft["subtotal"], f"{books.sums.on_drafts:.2f}") == ("100.00", "100.00")
+        books.budget(FIXED, name="Shop")
+        shop = make(admin, books.line.budget.client, pick(books, [{"key": "part", "amount": "3000"}]))
+        assert change(admin, shop, discount="10")["subtotal"] == "2700.00"
+        assert books.sums.on_drafts == 2700
+
+    def test_a_due_date_that_passed(self, admin, draft, clock):
+        draft = change(admin, draft, due_date="2026-12-23")
+        clock("2026-12-26T10:00")
+        draft = change(admin, draft, note="Thanks!", discount="10")
+        assert (draft["note"], draft["total"]) == ("Thanks!", "180.00")
+        for dates in ({"due_date": "2026-12-24"}, {"date": "2026-12-25"}):
+            data = {"version": draft["version"], **dates}
+            assert admin.refused("patch", f"invoices/{draft['id']}/", data)[1] == "due_date"
+
+    def test_the_message_to_start_with(self, ws, admin, draft, person, web, books):
+        assert draft["email_text"] == ""
+        BillingSettings.objects.create(workspace=ws, email_text="Here's your invoice.")
+        # Also for someone who can't open the settings
+        for someone in (admin, person(money="all")):
+            assert get(someone, draft)["email_text"] == "Here's your invoice."
 
     def test_the_history_keeps_amounts_apart(self, admin, draft):
         change(admin, draft, f"lines/{draft['lines'][0]['id']}/", amount="150", text="Nice work")

@@ -17,6 +17,7 @@ from django.db import transaction
 from plane.db.models import ClientCompany, Invoice, InvoiceKind, InvoiceLine, InvoiceTime
 from plane.utils.activity import record_activity
 from plane.utils.budget import ZERO
+from plane.utils.invoice_files import add_files
 from plane.utils.invoice_sums import split_amount
 from plane.utils.invoices import InvoiceConflict, InvoiceRefusal, money_words
 
@@ -70,8 +71,11 @@ def make_credit(invoice_id, picks: list[CreditPick], *, by, note="") -> Invoice:
 
 
 @transaction.atomic
-def make_fix(invoice_id, *, by) -> Invoice:
-    """Make a credit note for all of an invoice, and a draft with the same on it to put right. They go out together."""
+def make_fix(invoice_id, *, by, files=()) -> Invoice:
+    """Make a credit note for all of an invoice, and a draft with the same on it to put right. They go out together.
+
+    ``files`` are copies of the ones on the invoice, see ``copies_of``.
+    """
     invoice = _hold(invoice_id)
     if invoice.credit_notes.exists():
         text = "Part of this invoice is credited already. Credit the rest, and make a new one."
@@ -91,6 +95,7 @@ def make_fix(invoice_id, *, by) -> Invoice:
             pick = CreditPick(line.id, bill_again=line.budget_id is not None)
             _credit_line(credit, line, rows[line.id], pick, line.amount)
         _copy_line(draft, line, rows[line.id])
+    add_files(draft, files, by=by)
     for made in (credit, draft):
         record_activity(made, "created", actor=by)
     return draft
@@ -191,7 +196,18 @@ def _credit_line(credit, line, rows, pick, left):
 
 
 def _copy_line(draft, line, rows):
-    names = ("budget_id", "service_id", "month", "text", "minutes", "quantity", "unit", "price", "discount")
+    names = (
+        "budget_id",
+        "service_id",
+        "month",
+        "text",
+        "is_text_typed",
+        "minutes",
+        "quantity",
+        "unit",
+        "price",
+        "discount",
+    )
     names += ("tax_rate_id", "usual", "amount", "is_custom", "is_over", "group_by", "sort_order")
     made = InvoiceLine(invoice=draft, **{name: getattr(line, name) for name in names})
     if line.is_custom:

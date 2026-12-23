@@ -259,6 +259,8 @@ class InvoiceLine(GuardedModel):
     # The first day of the period of a retainer
     month = models.DateField(null=True, blank=True)
     text = models.TextField(blank=True)
+    # Someone typed the text. If not, it follows what the client may read
+    is_text_typed = models.BooleanField(default=False)
     minutes = models.IntegerField(default=0)
     quantity = models.DecimalField(max_digits=14, decimal_places=4, null=True, blank=True)
     unit = models.CharField(max_length=8, blank=True)

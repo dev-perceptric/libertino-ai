@@ -119,7 +119,7 @@ INVOICE_FIELDS = {
 LINE_FIELDS = {
     "month": date(2020, 1, 1), "text": "x", "minutes": 1, "quantity": Decimal(1), "unit": "day", "price": Decimal(1),
     "discount": Decimal(1), "usual": Decimal(1), "amount": Decimal(1), "is_custom": True, "is_over": True,
-    "group_by": "week", "bill_again": True, "sort_order": 9.0,
+    "is_text_typed": True, "group_by": "week", "bill_again": True, "sort_order": 9.0,
 }  # fmt: skip
 TIME_FIELDS = {"minutes": 1, "price": Decimal(1), "usual": Decimal(1), "amount": Decimal(1)}
 WRITES = [

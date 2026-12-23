@@ -287,3 +287,12 @@ class TestClosing:
         out(make(admin, bakery, care.pick("07")))
         BudgetPeriod.objects.get(budget=care.id, starts_on="2026-06-01").lines.update(price=0)
         assert june()
+
+
+def test_extra_hours_up_to_a_day(care, admin, bakery):
+    care.start({**CARE, "quantity": "1"}).work(3, "07-02")
+    care.work(4, "07-14")
+    shown = care.choices("&until=2026-07-05")["2026-07-01"]
+    assert (shown["fee"], shown["extra_amount"]) == ("100.00", "200.00")
+    draft = make(admin, bakery, care.pick("07", until="2026-07-05"))
+    assert [line["amount"] for line in draft["lines"]] == ["100.00", "200.00"]
