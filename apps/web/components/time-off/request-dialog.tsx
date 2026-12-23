@@ -244,7 +244,7 @@ const RequestForm = observer(function RequestForm(props: Props & { kinds: TTimeO
         </DialogBody>
       </DialogMain>
       {/* Outside the part that scrolls, so it's never out of sight while the button is off */}
-      <div id={problemId} aria-live="polite" className="px-5 pb-1 empty:hidden">
+      <div id={problemId} aria-live="polite" className="px-4 pb-3 empty:hidden">
         {preview?.problem && <Warning text={preview.problem} />}
       </div>
       <DialogActions>

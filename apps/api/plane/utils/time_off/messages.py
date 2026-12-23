@@ -12,7 +12,7 @@ from datetime import date
 from django.db.models import Q
 
 # Module imports
-from plane.db.models import Approval, ApprovalState, Notification, TimeOff, TimeOffType, User
+from plane.db.models import Approval, ApprovalState, TimeOff, TimeOffType, User
 from plane.utils.approvals import approvers_for, today_of
 from plane.utils.client_portal import person_name
 from plane.utils.notify import notify
@@ -135,6 +135,8 @@ def tell_sick(row: TimeOff) -> None:
     is_todays = Q(target_date=today) | Q(start_date__lte=today, target_date__gte=today)
     work = assigned_to(open_work(row.workspace), [person.id]).filter(is_todays, project__project_lead__isnull=False)
     leads = set(work.values_list("project__project_lead_id", flat=True)) - {user.id for user in deciders}
+    row.told = sorted(str(user_id) for user_id in leads | {user.id for user in (*deciders, *standing_in)})
+    row.save(update_fields=["told"])
     for receivers, body in (
         (leads, "They have work for today in a project of yours. Have a look if it can wait."),
         ({user.id for user in standing_in} - leads, "You answer for their manager today, so it's good to know."),
@@ -152,15 +154,10 @@ def tell_sick(row: TimeOff) -> None:
 
 
 def tell_not_sick(row: TimeOff) -> None:
-    """The sick day was a mistake. Everyone who heard about it hears that too."""
+    """The sick day was a mistake. Everyone who was told about it hears that too."""
     name, (deciders, _) = person_name(row.person), _deciders(row)
-    heard = Notification.objects.filter(
-        workspace=row.workspace, entity_name=row.RECORD_TYPE, entity_identifier=row.id
-    ).values_list("receiver_id", flat=True)
-    for receivers, word, opens in (
-        ({user.id for user in deciders}, "sick", True),
-        (set(heard) - {user.id for user in deciders}, "away", False),
-    ):
+    told, knowing = set(row.told), {str(user.id) for user in deciders}
+    for receivers, word, opens in ((told & knowing, "sick", True), (told - knowing, "away", False)):
         _tell(
             receivers,
             row,
