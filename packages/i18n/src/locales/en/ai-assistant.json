@@ -6,7 +6,8 @@
       "not_saved": "That didn't save",
       "failed": "That didn't work",
       "failed_description": "Something went wrong on our side. Try again in a moment.",
-      "close": "Close"
+      "close": "Close",
+      "new_tab": "{name}, opens in a new tab"
     },
     "features": {
       "writing": "Help with writing",
@@ -193,7 +194,7 @@
       "yours_stays": "You wrote something in the meantime, so your text stayed. Here's the first version:",
       "use_instead": "Use this instead",
       "dismiss": "Dismiss",
-      "suggested": "Suggested: {health}",
+      "suggested": "Suggested:",
       "choose": "Choose this",
       "chosen": "Chosen",
       "written_for_team": "This was written for your team, so it may say things {client} can't see.",

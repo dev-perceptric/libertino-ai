@@ -24,6 +24,7 @@ import type { TClientCompany, TClientItems, TClientWorkItem, TIssue, TWorkItemCl
 import { EInboxIssueStatus } from "@plane/types";
 import { getFileURL } from "@plane/utils";
 // components
+import { NotesButton } from "@/components/ai/notes-button";
 import { ListItem } from "@/components/core/list";
 import { DeclineIssueModal } from "@/components/inbox/modals/decline-issue-modal";
 // hooks
@@ -55,8 +56,14 @@ const toIssue = (request: TRequest): Partial<TIssue> => ({
   sequence_id: Number(request.key.split("-").at(-1)),
 });
 
-function NewRequestCard(props: { request: TRequest; isSaving: boolean; onAccept: () => void; onDecline: () => void }) {
-  const { request, isSaving, onAccept, onDecline } = props;
+function NewRequestCard(props: {
+  request: TRequest;
+  isSaving: boolean;
+  extra: ReactNode;
+  onAccept: () => void;
+  onDecline: () => void;
+}) {
+  const { request, isSaving, extra, onAccept, onDecline } = props;
   // plane hooks
   const { t } = useTranslation();
   // The general form has optional questions, and a card reads better without the empty ones
@@ -74,7 +81,7 @@ function NewRequestCard(props: { request: TRequest; isSaving: boolean; onAccept:
       </div>
       <RequestAnswers answers={answers} getFileUrl={(url) => getFileURL(url) ?? ""} />
       {request.can_answer && (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="primary"
             size="md"
@@ -91,6 +98,7 @@ function NewRequestCard(props: { request: TRequest; isSaving: boolean; onAccept:
             disabled={isSaving}
             onClick={onDecline}
           />
+          {extra}
         </div>
       )}
     </article>
@@ -273,6 +281,14 @@ export const ClientWork = observer(function ClientWork(props: Props) {
           isSaving={savingId === request.id}
           onAccept={() => void handleAccept(request)}
           onDecline={() => setToDecline(request)}
+          extra={
+            <NotesButton
+              workspaceSlug={workspaceSlug}
+              projectId={request.project_id}
+              request={{ issueId: request.issue_id, clientId: client.id }}
+              onAdded={() => refresh(request)}
+            />
+          }
         />
       ))}
       {data.shared.length > 0 && (

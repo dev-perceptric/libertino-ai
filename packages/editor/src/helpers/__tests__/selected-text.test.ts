@@ -13,7 +13,11 @@ describe("the selected text of an editor", () => {
   let editor: Editor;
 
   const open = (content: string) => {
-    editor = new Editor({ element: document.createElement("div"), content, extensions: [StarterKit.configure({ trailingNode: false })] });
+    editor = new Editor({
+      element: document.createElement("div"),
+      content,
+      extensions: [StarterKit.configure({ trailingNode: false })],
+    });
     return getEditorRefHelpers({
       editor,
       provider: undefined,

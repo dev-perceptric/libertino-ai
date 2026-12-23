@@ -41,6 +41,8 @@ type Props = {
   showSubmitButton: boolean;
   editorRef: EditorRefApi | null;
   submitButtonText?: string;
+  /** Sits after the formatting controls and stays in view when those scroll. */
+  extra?: React.ReactNode;
 };
 
 type TCommentAccessType = {
@@ -81,6 +83,7 @@ export function IssueCommentToolbar(props: Props) {
     showSubmitButton,
     editorRef,
     submitButtonText = "common.comment",
+    extra,
   } = props;
   // State to manage active states of toolbar items
   const [activeStates, setActiveStates] = useState<Record<string, boolean>>({});
@@ -174,6 +177,7 @@ export function IssueCommentToolbar(props: Props) {
             ))}
           </Toolbar>
         </div>
+        {extra && <div className="mr-auto shrink-0">{extra}</div>}
         {showSubmitButton && (
           <Button
             type="submit"

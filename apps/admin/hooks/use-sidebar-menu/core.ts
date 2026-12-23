@@ -46,7 +46,7 @@ export const coreSidebarMenuLinks: Record<TCoreSidebarMenuKey, TSidebarMenuItem>
   ai: {
     Icon: AiStarFourOutline,
     name: "Artificial intelligence",
-    description: "Configure your OpenAI creds.",
+    description: "Offer a key that workspaces can use.",
     href: `/ai/`,
   },
   image: {

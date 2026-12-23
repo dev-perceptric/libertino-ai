@@ -29,6 +29,7 @@ import { Header } from "@plane/blocks/layout";
 import { useTranslation } from "@plane/i18n";
 import { getFileURL } from "@plane/utils";
 // components
+import { CatchUpButton } from "@/components/ai/catch-up-button";
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { AppHeader } from "@/components/core/app-header";
@@ -186,6 +187,14 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
               </Breadcrumbs>
             </Header.LeftItem>
             <Header.RightItem>
+              {client && (
+                <CatchUpButton
+                  workspaceSlug={workspaceSlug}
+                  recordType="client"
+                  recordId={client.id}
+                  name={client.name}
+                />
+              )}
               {client && isAdmin && (
                 <>
                   <span className="hidden sm:block">
