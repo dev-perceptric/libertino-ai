@@ -152,6 +152,14 @@ def extra_of(line):
     return max(ZERO, line.earned - line.total)
 
 
+def total_of(line):
+    """What a client pays for it. Without a number of hours that's what it came to so far."""
+    agreed = agreed_of(line)
+    if agreed is None:
+        return line.earned if line.line.billing == Billing.HOURS else None
+    return agreed + extra_of(line)
+
+
 def _amount(value, currency):
     return None if value is None else str(round_money(value, currency))
 
@@ -190,6 +198,7 @@ def client_budget_data(budget, sums, with_money, months=(), updated_at=None) -> 
                 "money": {
                     "agreed": _amount(add_up(agreed_of(line) for line in lines), budget.currency),
                     "extra": _amount(sum((extra_of(line) for line in lines), ZERO), budget.currency),
+                    "total": _amount(add_up(total_of(line) for line in lines), budget.currency),
                 },
             }
             if with_money

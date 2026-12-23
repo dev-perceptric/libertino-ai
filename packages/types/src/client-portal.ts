@@ -209,7 +209,8 @@ export type TPortalBudget = {
   hours: TPortalHours | null;
   lines: TPortalBudgetLine[];
   currency?: string;
-  money?: { agreed: string | null; extra: string | null };
+  /** The total also has what lines without a number of hours came to so far */
+  money?: { agreed: string | null; extra: string | null; total: string | null };
   /** Up to twelve months, the oldest first */
   periods?: Pick<TRetainerMonth, "id" | "starts_on" | "ends_on" | "used_minutes" | "available_minutes">[];
 };
