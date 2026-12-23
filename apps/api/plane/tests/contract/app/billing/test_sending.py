@@ -31,6 +31,7 @@ from plane.db.models import (
     TaxRate,
     TimeEntry,
     Workspace,
+    WorkspaceMember,
 )
 from plane.tests.contract.app.billing.conftest import HOUR, IBAN, sending, sent
 from plane.tests.contract.app.billing.test_budget_invoiced import FIXED, HOURS, Books
@@ -239,7 +240,7 @@ class TestWhatStopsIt:
         found = get(admin, draft)
         [email] = found["emails"]
         assert (email["state"], email["problem"]) == ("failed", "We couldn't make the PDF. Try again in a minute.")
-        assert Notification.objects.get(title="billing.notify.not_delivered").receiver == admin.user
+        assert Notification.objects.get(title="invoices.notify.not_delivered").receiver == admin.user
         live.answer = (200, PDF)
         admin.ok("post", f"invoices/{draft['id']}/emails/", {"ids": [email["id"]]})
         deliver_invoice(draft["id"])
@@ -318,9 +319,10 @@ class TestDelivering:
         assert (rows[2]["problem"], rows[3]["problem"]) == (
             *("Refused by their mail server.", "Our mail server didn't take it. Try again in a minute."),
         )
-        told = Notification.objects.filter(title="billing.notify.not_delivered")
+        told = Notification.objects.filter(title="invoices.notify.not_delivered")
         assert {row.receiver for row in told} == {mia.user, admin.user}
         assert told[0].data["params"] == {"number": "INV-0001", "email": "2@bakery.test", "more": 2}
+        assert told[0].data["url"] == f"/northside/invoices/{draft['id']}/"
         # Trying all of them again only reaches who missed it
         admin.ok("post", f"invoices/{draft['id']}/emails/", {"ids": [row["id"] for row in rows]})
         deliver_invoice(draft["id"])
@@ -427,8 +429,21 @@ class TestAnotherDay:
             invoice = self._next_year(clock)
         assert (invoice.state, invoice.number, invoice.send_on) == ("draft", "", None)
         assert next_free(ws) == 1
-        assert Notification.objects.get(title="billing.notify.not_sent").receiver == admin.user
+        assert Notification.objects.get(title="invoices.notify.not_sent").receiver == admin.user
         assert [email["body"].split(", so it")[0] for email in told] == [reason]
+
+    def test_its_owner_left(self, draft, admin, ws, clock, person):
+        """Someone always hears that it didn't go out."""
+        gone, money = person(money="all", name="Gone"), person(money="all", name="Mia")
+        person(money="own"), person()
+        change(admin, draft, owner_id=str(gone.user.id))
+        sent(admin, get(admin, draft), **self.PLAN)
+        WorkspaceMember.objects.filter(member=gone.user).update(is_active=False)
+        TimeEntry.objects.update(minutes=180, billable_minutes=180)
+        assert self._next_year(clock).state == "draft"
+        told = Notification.objects.filter(title="invoices.notify.not_sent")
+        assert {row.receiver for row in told} == {admin.user, money.user}
+        assert told[0].data["url"] == f"/northside/invoices/{draft['id']}/"
 
     def test_a_new_entry_is_no_change(self, draft, admin, books, clock):
         sent(admin, draft, **self.PLAN)
