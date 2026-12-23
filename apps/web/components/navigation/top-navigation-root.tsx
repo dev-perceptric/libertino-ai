@@ -10,6 +10,7 @@ import { useParams, usePathname } from "next/navigation";
 import Link from "next/link";
 import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
+import { ApprovalsButton } from "@/components/approvals/approvals-button";
 import { TimerPill } from "@/components/time-tracking/timer-pill";
 import { TopNavPowerK } from "@/components/navigation";
 import { HelpMenuRoot } from "@/components/workspace/sidebar/help-section/root";
@@ -70,6 +71,7 @@ export const TopNavigationRoot = observer(function TopNavigationRoot() {
       {/* Additional Actions */}
       <div className="desktop-header-actions flex shrink-0 items-center justify-end gap-1 md:flex-1">
         {workspaceSlug && <TimerPill workspaceSlug={workspaceSlug.toString()} />}
+        {workspaceSlug && <ApprovalsButton workspaceSlug={workspaceSlug.toString()} />}
         <Tooltip label={t("sidebar.inbox")} side="bottom">
           <IconButton
             variant="ghost"
