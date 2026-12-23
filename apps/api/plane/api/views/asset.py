@@ -648,12 +648,8 @@ class GenericAssetEndpoint(BaseAPIView):
         try:
             asset = FileAsset.objects.get(id=asset_id, workspace__slug=slug, is_deleted=False)
 
-            # A project-bound asset requires active membership of its project.
-            if not asset.is_project_accessible_to(request.user):
-                return Response(
-                    {"error": "You don't have access to this asset."},
-                    status=status.HTTP_403_FORBIDDEN,
-                )
+            # Covers membership of the project too. A guest may not read a file that isn't on a work item yet,
+            # but has to be able to confirm their own upload
             if not can_modify_asset(request.user, asset):
                 return Response(
                     {"error": "You don't have the required permissions."},
