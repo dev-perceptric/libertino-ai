@@ -151,6 +151,8 @@ class MonthSums(BudgetSums):
     def __init__(self, budget, lines, today, period=None):
         super().__init__(budget, lines, today)
         self.period = period
+        # The periods right before and after it
+        self.previous = self.next = None
         self.absent = []
         self.fee = sum((line.fee for line in lines), ZERO)
         self.extra = sum((line.extra for line in lines), ZERO)
@@ -236,10 +238,14 @@ def retainer_periods(budgets, today: date, entries: Q = Q()) -> dict[UUID, list[
     for service_id, line_rows in rows.items():
         for sums in line_months(line_rows, minutes[service_id], today):
             lines[sums.period.id].append(sums)
-    return {
+    months = {
         budget_id: [MonthSums(budget, lines[period.id], today, period=period) for period in periods[budget_id]]
         for budget_id, budget in budgets.items()
     }
+    for rows in months.values():
+        for earlier, later in zip(rows, rows[1:]):
+            earlier.next, later.previous = later.period, earlier.period
+    return months
 
 
 def _minutes_by_period(rows, entries):
@@ -312,6 +318,28 @@ def by_the_day(quantity: Decimal, starts_on: date, every: str) -> Decimal:
     return share.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
+def period_name(first_day: date, every: str, with_year: bool = False) -> str:
+    """What people call it, in the middle of a sentence: "June", "June 2026", "the week of June 1"."""
+    year = f" {first_day.year}" if with_year else ""
+    if every == PeriodLength.WEEK:
+        return f"the week of {day_name(first_day)}" + (f", {first_day.year}" if with_year else "")
+    if every == PeriodLength.YEAR:
+        return str(first_day.year)
+    if every == PeriodLength.QUARTER:
+        first, last = period_of(first_day, every)
+        return f"{first:%B} to {last:%B}{year}"
+    return f"{first_day:%B}{year}"
+
+
+def day_name(day: date) -> str:
+    return f"{day:%B} {day.day}"
+
+
+def at_the_start(text: str) -> str:
+    """For the start of a sentence."""
+    return text[:1].upper() + text[1:]
+
+
 def spans(budget, through: date) -> dict[date, date]:
     """The first and last day of each period of a retainer that has begun by ``through``. Pauses are in it too."""
     found, start = {}, budget.starts_on
@@ -325,20 +353,22 @@ def is_paused(budget, day: date) -> bool:
     return bool(budget.paused_from and budget.paused_from <= day <= (budget.paused_until or day))
 
 
-def terms_for(line, period) -> dict:
-    """What this line keeps for a period, from how it is now."""
+def terms_for(line, starts_on: date) -> dict:
+    """What this line keeps for the period that starts on this day, from how it is now."""
     terms = {name: getattr(line, name) for name in TERMS}
     if terms["price"] is None:
         terms["price"] = client_price_of(line)
-    if line.budget.is_first_by_day and period.starts_on == line.budget.starts_on and line.quantity is not None:
-        terms["quantity"] = by_the_day(line.quantity, period.starts_on, line.budget.every)
+    if line.budget.is_first_by_day and starts_on == line.budget.starts_on and line.quantity is not None:
+        terms["quantity"] = by_the_day(line.quantity, starts_on, line.budget.every)
     return terms
 
 
 def add_to_periods(lines, periods) -> None:
     """Put lines in periods, with the terms they have now."""
     ServicePeriod.objects.bulk_create(
-        ServicePeriod(service=line, period=period, **terms_for(line, period)) for period in periods for line in lines
+        ServicePeriod(service=line, period=period, **terms_for(line, period.starts_on))
+        for period in periods
+        for line in lines
     )
 
 
@@ -478,3 +508,120 @@ def close_periods(workspace) -> int:
             still_open = BudgetPeriod.objects.filter(pk=period.pk, state=PeriodState.OPEN)
             closed += still_open.update(state=PeriodState.CLOSED)
     return closed
+
+
+def next_start(budget, months: list[MonthSums], today: date) -> date | None:
+    """The first day of the period that opens next. None when there won't be one."""
+    if not budget.starts_on or budget.state == BudgetState.FINISHED:
+        return None
+    start = max(budget.starts_on, period_of(today, budget.every)[0])
+    if months:
+        start = max(start, months[-1].period.ends_on + timedelta(days=1))
+    while is_paused(budget, start):
+        if budget.paused_until is None:
+            return None
+        start = period_of(start, budget.every)[1] + timedelta(days=1)
+    return None if budget.ends_on and start > budget.ends_on else start
+
+
+def changes_from(budget, applies_from: str, today: date) -> date:
+    """The first day new terms count: this period, or the next one."""
+    first, last = period_of(today, budget.every)
+    return first if applies_from == "current" else last + timedelta(days=1)
+
+
+def open_rows(line, starts_on: date):
+    """What this line keeps for the periods from this day on that aren't closed. With a lock."""
+    return (
+        ServicePeriod.objects.select_for_update(of=("self",))
+        .filter(service=line, period__starts_on__gte=starts_on, period__state=PeriodState.OPEN)
+        .filter(period__deleted_at__isnull=True)
+        .select_related("period")
+        .order_by("period__starts_on")
+    )
+
+
+def change_terms(line, applies_from: str, today: date, changed=TERMS) -> None:
+    """Give the periods that are open the terms the line has now, from this one or the next. ``applies_from``
+    is ``current`` or ``next``. Corrections stay, and so does everything that isn't in ``changed``.
+    """
+    names = [name for name in TERMS if name in changed]
+    starts_on = _first_day_changed(line.budget, applies_from, today)
+    for row in open_rows(line, starts_on) if names else ():
+        terms = terms_for(line, row.period.starts_on)
+        for name in names:
+            setattr(row, name, terms[name])
+        row.save(update_fields=[*names, "updated_at", "updated_by"])
+
+
+def _first_day_changed(budget, applies_from, today):
+    """A first period that starts halfway is the current one from its own first day."""
+    first = changes_from(budget, applies_from, today)
+    is_first = applies_from == "current" and budget.starts_on and first <= budget.starts_on
+    return budget.starts_on if is_first else first
+
+
+def start_line(line, applies_from: str, today: date) -> None:
+    """Put a new or reopened line in the periods that are open, from this one or the next."""
+    starts_on = _first_day_changed(line.budget, applies_from, today)
+    there = ServicePeriod.objects.filter(service=line).values("period_id")
+    periods = line.budget.periods.filter(starts_on__gte=starts_on, state=PeriodState.OPEN).exclude(id__in=there)
+    add_to_periods([line], periods)
+
+
+def stop_line(line, today: date) -> None:
+    """Take a closed line out of the periods after this one, so its fee stops. A period with time keeps it."""
+    rows = list(open_rows(line, changes_from(line.budget, "next", today)))
+    days = set(live_time().filter(service=line).values_list("date", flat=True)) if rows else set()
+    gone = [row.id for row in rows if not any(row.period.starts_on <= day <= row.period.ends_on for day in days)]
+    ServicePeriod.objects.filter(id__in=gone).delete()
+
+
+def upcoming_terms(service, months: list[MonthSums], shown: MonthSums, today: date) -> dict | None:
+    """What this line changes to after the period that's shown, with the day it starts. None when nothing does."""
+    budget = service.budget
+    if service.closed_at or budget.state == BudgetState.FINISHED:
+        return None
+    current = shown_period(months, today)
+    if current and shown.period and shown.period.starts_on < current.period.starts_on:
+        return None
+
+    def terms_in(month):
+        row = next((line.row for line in month.lines if line.line.id == service.id), None)
+        return row and {name: getattr(row, name) for name in TERMS}
+
+    now = terms_in(shown)
+    for month in months:
+        if shown.period is None or month.period.starts_on > shown.period.starts_on:
+            terms = terms_in(month)
+            if terms and terms != now:
+                return {"starts_on": month.period.starts_on, **terms}
+    starts_on = next_start(budget, months, today)
+    terms = terms_for(service, starts_on) if starts_on else None
+    return {"starts_on": starts_on, **terms} if terms and terms != now else None
+
+
+def left_on(line, day: date, without=None) -> int | None:
+    """Minutes left on a line on this day, as if the entry ``without`` wasn't there. Below zero, it's over.
+
+    In a retainer that's what's left in the period of the day. None means there's no limit.
+    """
+    entries = ~Q(id=without.id) if without is not None and without.id else Q()
+    if line.budget.kind != BudgetKind.RETAINER:
+        used = (
+            live_time()
+            .filter(entries, service=line)
+            .aggregate(worked=Sum("minutes", default=0), billed=Sum("billable_minutes", default=0))
+        )
+        return LineSums(line, used["worked"], used["billed"], day).left_minutes
+    months = retainer_periods([line.budget], day, entries)[line.budget_id]
+    return next(
+        (
+            sums.left_minutes
+            for month in months
+            if month.period.starts_on <= day <= month.period.ends_on
+            for sums in month.lines
+            if sums.line.id == line.id
+        ),
+        None,
+    )

@@ -20,7 +20,7 @@ NOTE, ORDER = "Agreed on the phone", "PO-5566"
 MONTH = "start=2026-12-01&end=2026-12-31"
 MONEY_FIELDS = {
     *("price", "discount", "total", "used", "earned", "left", "worth", "hourly_rate", "po_number", "note"),
-    *("used_of_total", "used_open", "client_price", "money_access"),
+    *("used_of_total", "used_open", "client_price", "money_access", "fee"),
 }
 
 
@@ -69,6 +69,30 @@ class TestSomeoneWithoutMoney:
             for secret in (RATE, PRICE, "7.89", NOTE, ORDER):
                 assert secret not in text, (page, secret)
 
+    def test_a_retainer_neither(self, admin, item, web, person):
+        """Not the fee, not a price that changes next month, and not why hours were corrected."""
+        line = {**LINE, "unused": "roll_over", "extra": "billed"}
+        fields = {"project_id": str(web.id), "starts_on": "2026-11-01", "note": NOTE, "po_number": ORDER}
+        plan = admin.make_retainer([line], **fields)
+        admin.logged(item, minutes=24 * HOUR, date="2026-12-10")
+        plan = admin.budget(plan)
+        line, period = plan["lines"][0], plan["period"]["id"]
+        path = f"budgets/{plan['id']}/lines/{line['id']}/"
+        admin.ok("patch", path, {"version": line["version"], "price": "654.32"})
+        path = f"budgets/{plan['id']}/periods/{period}/lines/{line['id']}/correction/"
+        admin.ok("put", path, {"minutes": -30 * HOUR, "note": "Between us"})
+        assert "654.32" in str(admin.budget(plan)["lines"][0]["upcoming"])
+        omar = person(projects=[web])
+        for page in [*_pages(plan, item), f"budgets/{plan['id']}/?period={period}"]:
+            response = omar.call("get", page)
+            assert response.status_code == 200, page
+            harmless = {"note", "total"} if "time" in page or "unplaced" in page else set()
+            assert not _fields(response.data) & (MONEY_FIELDS - harmless), page
+            for secret in (RATE, PRICE, "654.32", "Between us", NOTE, ORDER):
+                assert secret not in response.content.decode(), (page, secret)
+        seen = omar.budget(plan)
+        assert (seen["lines"][0]["upcoming"], "extra" in seen["period"]) == (None, False)
+
     def test_the_same_page_in_hours(self, budget, web, person):
         seen = person(projects=[web]).budget(budget)
         assert (seen["used_minutes"], seen["left_minutes"]) == (90, 40 * HOUR - 90)
@@ -86,6 +110,9 @@ class TestSomeoneWithoutMoney:
             ("post", f"{base}lines/", {"lines": [LINE]}),
             ("patch", f"{base}lines/{line['id']}/", {"version": line["version"], "price": "1"}),
             ("delete", f"{base}lines/{line['id']}/", None),
+            ("post", f"{base}periods/", None),
+            ("put", f"{base}periods/{line['id']}/lines/{line['id']}/correction/", {"minutes": 60, "note": "Mine"}),
+            ("delete", f"{base}periods/{line['id']}/lines/{line['id']}/correction/", None),
             ("post", f"{base}sections/", {"name": "Mine"}),
             ("post", f"{base}order/", {"sections": [], "lines": []}),
             ("post", f"{base}unplaced/", {"service_id": line["id"], "entry_ids": [line["id"]]}),

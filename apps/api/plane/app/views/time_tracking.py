@@ -21,10 +21,24 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
-from plane.db.models import Billing, BudgetState, Issue, Project, TimeEntry, Timer, User, WorkItemService
+from plane.db.models import (
+    Billing,
+    BudgetKind,
+    BudgetPeriod,
+    BudgetState,
+    ClientSees,
+    Issue,
+    PeriodState,
+    Project,
+    TimeEntry,
+    Timer,
+    User,
+    WorkItemService,
+)
 from plane.utils.automations.parts.time import time_logged
 from plane.utils.budget import budget_sums, entry_worths
-from plane.utils.budget_lines import LinePicker, covers
+from plane.utils.budget_lines import LinePicker, takes
+from plane.utils.budget_periods import at_the_start, open_for, period_name, retainer_periods
 from plane.utils.client_portal import person_name
 from plane.utils.modules import NeedsModule, module_on
 from plane.utils.money import Money
@@ -132,24 +146,27 @@ class EntrySaver:
         return self.money.sees_some or project_id in self.admin_of
 
     def save(self, entry, data):
-        is_new = entry._state.adding
-        before = self.what_counts(entry)
-        for field in ("minutes", "date", "note"):
-            setattr(entry, field, data.get(field, getattr(entry, field)))
-        entry.billable_minutes = self.billed(entry, data, *before[:2])
-        entry.is_billable = entry.billable_minutes > 0
-        line = entry.service
-        if not self.has_lines:
-            pass
-        elif "service_id" in data:
-            entry.service = self.chosen_line(entry, data["service_id"])
-        elif is_new or (line and not covers(line.budget, entry.date)):
-            entry.service = self.picker.pick(entry.issue, entry.user, entry.date) if entry.issue else None
-        if not is_new and self.what_counts(entry) != before:
-            check_not_finished(line)
-        entry.save()
-        if is_new:
-            time_logged(entry, self.money.user)
+        """Save new or changed time. It takes turns with others in the order budget, line, entry."""
+        with transaction.atomic():
+            is_new = entry._state.adding
+            before, old_line, old_date = self.what_counts(entry), entry.service, entry.date
+            for field in ("minutes", "date", "note"):
+                setattr(entry, field, data.get(field, getattr(entry, field)))
+            entry.billable_minutes = self.billed(entry, data, *before[:2])
+            entry.is_billable = entry.billable_minutes > 0
+            is_moved = is_new or entry.date != old_date
+            if self.has_lines and (is_moved or "service_id" in data):
+                client_id = self.client_of(entry)
+                open_for(self.picker.slug, entry.project_id, client_id, entry.date)
+                if "service_id" in data:
+                    entry.service = self.chosen_line(entry, data["service_id"], client_id, is_moved)
+                elif is_new or (entry.service and not takes(entry.service, entry.date)):
+                    entry.service = self.picker.pick(entry.issue, entry.user, entry.date) if entry.issue else None
+            if not is_new and self.what_counts(entry) != before:
+                check_can_change(old_line, old_date, self.money.user)
+            entry.save()
+            if is_new:
+                time_logged(entry, self.money.user)
 
     @staticmethod
     def what_counts(entry):
@@ -169,15 +186,20 @@ class EntrySaver:
             raise PermissionDenied("Ask an admin to change the billed hours.")
         return billed
 
-    def chosen_line(self, entry, line_id):
+    def client_of(self, entry):
+        if entry.issue:
+            return self.picker.client_of(entry.issue)
+        return self.picker.clients.client_id(None, entry.project_id)
+
+    def chosen_line(self, entry, line_id, client_id, is_moved):
+        """The line someone picked. An admin can also put time in a month of a retainer that's closed."""
+        with_closed = self.money.is_admin
         if line_id is None:
             return None
-        if entry.service_id == line_id and covers(entry.service.budget, entry.date):
+        if entry.service_id == line_id and (not is_moved or takes(entry.service, entry.date, with_closed)):
             return entry.service
-        client_id = (
-            self.picker.client_of(entry.issue) if entry.issue else self.picker.clients.client_id(None, entry.project_id)
-        )
-        line = self.picker.lines(entry.project_id, client_id, entry.date).filter(pk=line_id).first()
+        lines = self.picker.lines(entry.project_id, client_id, entry.date, with_closed)
+        line = lines.filter(pk=line_id).first()
         if line is None:
             refuse(
                 "This line can't take this time. Pick another line, or save the time without one.", field="service_id"
@@ -185,9 +207,25 @@ class EntrySaver:
         return line
 
 
-def check_not_finished(line):
-    if line and line.budget.state == BudgetState.FINISHED:
+def check_can_change(line, day, user):
+    """Whether time that's on this line and day can still change. Ask it about how the entry was before."""
+    if line is None:
+        return
+    budget = line.budget
+    if budget.state == BudgetState.FINISHED:
         refuse("This budget is finished, so its hours stay as they are. Reopen the budget to change them.")
+    if budget.kind != BudgetKind.RETAINER:
+        return
+    closed = BudgetPeriod.objects.filter(
+        budget=budget, starts_on__lte=day, ends_on__gte=day, state=PeriodState.CLOSED
+    ).first()
+    if closed and not is_workspace_admin(user, budget.workspace.slug):
+        name = at_the_start(period_name(closed.starts_on, budget.every))
+        refuse(f"{name} is closed, so its hours stay as they are. Ask an admin to change them.")
+
+
+def shares_notes(budget):
+    return budget.client_sees != ClientSees.NOTHING and budget.notes_shared_since is not None
 
 
 def billed_minutes(entry, client):
@@ -304,10 +342,14 @@ class WorkItemLineEndpoint(NeedsModule, BaseAPIView):
 
     def respond(self, slug, issue, day=None):
         picker = LinePicker(slug)
-        lines = list(picker.lines_for(issue, day))
+        client_id = picker.client_of(issue)
+        if day and day <= latest_date():
+            # Saving would do it too, so the form shows the line the time lands on
+            open_for(slug, issue.project_id, client_id, day)
+        is_admin = is_workspace_admin(self.request.user, slug)
+        lines = list(picker.lines(issue.project_id, client_id, day, with_closed=is_admin))
         own, source = picker.set_line(issue)
-        sums = budget_sums({line.budget for line in lines}, timezone.now().date())
-        left = {line.line.id: line.left_minutes for budget in sums.values() for line in budget.lines}
+        months, left = self.months_and_left(lines, day or timezone.now().date())
         picked = picker.pick(issue, self.request.user, day) if day else None
         return Response(
             {
@@ -330,12 +372,33 @@ class WorkItemLineEndpoint(NeedsModule, BaseAPIView):
                         "budget_id": str(line.budget_id),
                         "budget_name": line.budget.name,
                         "budget_number": line.budget.number,
+                        # In a retainer, of the month this day is in
                         "left_minutes": left.get(line.id),
+                        "period": months.get(line.budget_id),
+                        "when_used_up": line.when_used_up,
+                        # The client can read the note
+                        "shares_notes": line.billing == Billing.HOURS and shares_notes(line.budget),
                     }
                     for line in lines
                 ],
             }
         )
+
+    @staticmethod
+    def months_and_left(lines, day):
+        """The month of each retainer that this day is in, and the minutes left on each line."""
+        budgets = {line.budget_id: line.budget for line in lines}.values()
+        retainers = [budget for budget in budgets if budget.kind == BudgetKind.RETAINER]
+        shown = list(budget_sums([budget for budget in budgets if budget not in retainers], day).values())
+        months = {}
+        for budget_id, periods in (retainer_periods(retainers, day) if retainers else {}).items():
+            for sums in periods:
+                period = sums.period
+                if period.starts_on <= day <= period.ends_on:
+                    dates = {"starts_on": period.starts_on, "ends_on": period.ends_on}
+                    months[budget_id] = {**dates, "every": sums.budget.every}
+                    shown.append(sums)
+        return months, {line.line.id: line.left_minutes for sums in shown for line in sums.lines}
 
     @allow_permission(TEAM)
     def get(self, request, slug, project_id, issue_id):
@@ -377,7 +440,7 @@ class TimeEntryEndpoint(NeedsModule, BaseAPIView):
     @allow_permission(TEAM, level="WORKSPACE")
     def delete(self, request, slug, entry_id):
         entry = editable_entries(request.user, slug).select_related("service__budget").get(pk=entry_id)
-        check_not_finished(entry.service)
+        check_can_change(entry.service, entry.date, request.user)
         entry.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
