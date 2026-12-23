@@ -18,7 +18,7 @@ import { CalendarOutline, CloseOutline, RemoveOutline } from "@makeplane/propel/
 import { DateSelect } from "@plane/blocks/property-select";
 import { useTranslation } from "@plane/i18n";
 import type { TBulkPicks, TBulkValues } from "@plane/types";
-import { getDate, renderFormattedPayloadDate } from "@plane/utils";
+import { cn, getDate, renderFormattedPayloadDate } from "@plane/utils";
 // components
 import { CycleSelect } from "@/components/dropdowns/cycle/cycle-select";
 import { LabelSelect } from "@/components/dropdowns/label/label-select";
@@ -51,12 +51,14 @@ type TFieldProps = {
   onLeave: () => void;
   /** What stands between the field and its button. */
   aside?: ReactNode;
+  /** On a phone it needs a line of its own, or the field gets too small to read. */
+  hasWideAside?: boolean;
   children: ReactNode;
 };
 
 /** One line of the dialog. On a phone the name stands above the field. */
 function Field(props: TFieldProps) {
-  const { label, isPicked, onLeave, aside, children } = props;
+  const { label, isPicked, onLeave, aside, hasWideAside = false, children } = props;
   const labelId = useId();
   // plane hooks
   const { t } = useTranslation();
@@ -67,9 +69,11 @@ function Field(props: TFieldProps) {
       <span id={labelId} className="shrink-0 text-body-xs-medium text-secondary sm:w-24">
         {label}
       </span>
-      <div className="flex min-w-0 flex-1 items-center gap-2">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:flex-nowrap">
         <div className="min-w-0 flex-1">{children}</div>
-        {aside && <div className="w-fit shrink-0">{aside}</div>}
+        {aside && (
+          <div className={cn("w-fit shrink-0", { "max-sm:order-last max-sm:w-full": hasWideAside })}>{aside}</div>
+        )}
         {/* Keeps its room, so nothing jumps when something is picked */}
         <span className="grid size-7 shrink-0 place-items-center">
           {isPicked && (
@@ -136,6 +140,7 @@ const ChangeForm = observer(function ChangeForm(props: TBulkDialogProps) {
         label,
         isPicked: key in values,
         onLeave: () => leave(key),
+        hasWideAside: true,
         aside: (
           <Tabs
             variant="contained"

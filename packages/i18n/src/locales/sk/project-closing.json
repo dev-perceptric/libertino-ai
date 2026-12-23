@@ -5,7 +5,6 @@
     "intro": "Toto je ešte otvorené. Vyriešte to teraz alebo to nechajte, ako to je.",
     "steps": {
       "open": "Čo je ešte otvorené",
-      "client": "Čo zostane klientovi",
       "check": "Skontrolovať a uzavrieť"
     },
     "see_them": "Pozrieť sa",

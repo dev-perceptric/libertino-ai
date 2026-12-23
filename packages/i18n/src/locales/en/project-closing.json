@@ -5,7 +5,6 @@
     "intro": "Here's what's still open. Take care of it now, or leave it as it is.",
     "steps": {
       "open": "What's still open",
-      "client": "What the client keeps",
       "check": "Check and close"
     },
     "see_them": "Take a look",

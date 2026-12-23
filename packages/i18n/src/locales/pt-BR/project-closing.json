@@ -5,7 +5,6 @@
     "intro": "Veja o que ainda está aberto. Resolva agora ou deixe como está.",
     "steps": {
       "open": "O que ainda está aberto",
-      "client": "O que o cliente mantém",
       "check": "Conferir e encerrar"
     },
     "see_them": "Dar uma olhada",
