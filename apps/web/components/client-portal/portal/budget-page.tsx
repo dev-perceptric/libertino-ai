@@ -111,7 +111,7 @@ function BudgetAnswer(props: { budget: TPortalBudget }) {
 
 /** What was agreed, line by line, with amounts for people who handle invoices. */
 function AgreedLines(props: { budget: TPortalBudget }) {
-  const { lines, period, every, currency, money } = props.budget;
+  const { lines, period, every, currency, money, is_paused } = props.budget;
   // hooks
   const { t } = useTranslation();
   const formatDuration = useDuration();
@@ -127,7 +127,11 @@ function AgreedLines(props: { budget: TPortalBudget }) {
     const extra = line.extra_minutes ?? 0;
     return [
       t("portal_budget.used_of", { used: formatDuration(used), total: formatDuration(Math.max(0, available)) }),
-      isUsedUp ? t("portal_budget.line_used_up") : t("portal_budget.line_left", { hours: formatDuration(left ?? 0) }),
+      isUsedUp && t("portal_budget.line_used_up"),
+      // In a pause the hours of the last month can't be used anymore
+      !isUsedUp &&
+        !(is_paused && !period?.next_id) &&
+        t("portal_budget.line_left", { hours: formatDuration(left ?? 0) }),
       extra > 0 && t("portal_budget.extra", { hours: formatDuration(extra) }),
     ]
       .filter(Boolean)
