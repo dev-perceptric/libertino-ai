@@ -60,6 +60,7 @@ from plane.utils.client_portal import (
     person_name,
     portal_settings_data,
 )
+from plane.utils.closing import CantDelete, delete_record
 from plane.utils.host import base_host
 
 TEAM = [ROLE.ADMIN, ROLE.MEMBER]
@@ -359,9 +360,10 @@ class ClientEndpoint(ClientsBaseView):
     def delete(self, request, slug, company_id):
         """Close the client's access. The work items stay with the team."""
         company = ClientCompany.objects.get(pk=company_id, workspace__slug=slug)
-        with transaction.atomic():
-            company.contacts.all().delete()
-            company.delete()
+        try:
+            delete_record(company, before=company.contacts.all().delete)
+        except CantDelete as e:
+            return Response(e.payload, status=status.HTTP_400_BAD_REQUEST)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
