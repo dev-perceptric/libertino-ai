@@ -105,3 +105,9 @@ from .portal import (
 
 from .project_update import ProjectHealth, ProjectUpdate
 from .time_tracking import TimeEntry, Timer
+from .workspace_module import WorkspaceModule
+from .record_activity import RecordActivity
+from .approval import Approval, ApprovalSetting, ApprovalStandIn, ApprovalState
+from .notification_switch import NotificationSwitch
+from .number_series import NumberSeries
+from .working_hours import Holiday, HolidayCalendar, WorkingHours, WorkingHoursState
