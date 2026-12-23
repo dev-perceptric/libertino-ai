@@ -172,11 +172,12 @@ class Change:
         self.left = {}
 
     def read_last_lines(self, entries, line_ids) -> dict:
-        """The line each person used last, per project. For time with and without a work item."""
+        """The lines each person used last, per project. As ``LinePicker.pick`` looks at them."""
         used = TimeEntry.objects.filter(
             workspace=self.workspace, user_id__in={entry.user_id for entry in entries}, service_id__in=line_ids
         )
-        used = used.exclude(work_item="") if self.issue else used.filter(work_item="")
+        if not self.issue:
+            used = used.filter(work_item="")
         rows = used.order_by("user_id", "project_id", "service_id", "-created_at").distinct(
             "user_id", "project_id", "service_id"
         )
@@ -204,13 +205,14 @@ class Change:
             entry.issue, entry.work_item = None, ""
 
     def pick(self, entry):
-        """See ``LinePicker.pick``."""
-        clients = self.clients_of(entry)
-        if not entry.issue_id and len(clients) > 1:
-            return None
+        """See ``LinePicker.pick_again``."""
         lines = {key: line for key, line in self.candidates(entry).items() if self.lines.takes(line, entry.date)}
         if self.own_line and self.own_line.id in lines:
             return lines[self.own_line.id]
+        if entry.service_id in lines:
+            return lines[entry.service_id]
+        if not entry.issue_id and len(self.clients_of(entry)) > 1:
+            return None
         in_project = [line for line in lines.values() if line.budget.project_id == entry.project_id]
         if len(in_project) == 1:
             return in_project[0]

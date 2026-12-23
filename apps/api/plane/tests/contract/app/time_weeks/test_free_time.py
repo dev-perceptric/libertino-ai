@@ -14,7 +14,7 @@ from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from plane.bgtasks.event_task import publish_event
-from plane.db.models import ProjectMember, RecordActivity, TimeEntry
+from plane.db.models import ClientCompanyProject, ProjectMember, RecordActivity, TimeEntry
 from plane.tests.contract.app.budget.conftest import Person
 from plane.tests.contract.app.time_weeks.conftest import HOUR, add, added, shown
 from plane.utils.modules import turn_off, turn_on
@@ -311,6 +311,43 @@ class TestWhatFollows:
         entry = added(omar, web)
         path = f"activity/time_entry/{entry['id']}/"
         assert [who.call("get", path).status_code for who in (admin, omar, mia)] == [200, 200, 404]
+
+    def test_the_history_hides_projects_someone_isnt_in(self, admin, web, person, make_project, make_item, bakery):
+        secret = make_project("SEC")
+        marco, lena = person(projects=[secret], name="Marco"), person(projects=[web], name="Lena")
+        item = make_item(secret)
+        entry = added(marco, secret, issue_id=str(item.id))
+        path = f"activity/time_entry/{entry['id']}/"
+        # On another work item over there first
+        marco.ok("patch", f"time/entries/{entry['id']}/", {"issue_id": str(make_item(secret).id)})
+        changes = {"project_id": str(web.id), "issue_id": None, "user_id": str(lena.user.id)}
+        admin.ok("patch", f"time/entries/{entry['id']}/", changes)
+
+        def fields(who):
+            """The old and new values, the oldest first."""
+            rows = [row for row in who.ok("get", path)["results"] if row["field"]]
+            return [
+                (row["field"], *(row[key] and row[key]["name"] for key in ("old", "new"))) for row in reversed(rows)
+            ]
+
+        shown = fields(lena)
+        assert ("work_item", "", "") in shown and ("work_item", "", None) in shown
+        assert ("project", "", "Project WEB") in shown
+        text = str(lena.ok("get", path))
+        assert not [word for word in ("SEC", str(secret.id), str(item.id)) if word in text]
+        assert ("project", "Project SEC", "Project WEB") in fields(admin)
+        # Someone who runs WEB reads as much
+        boss = person(projects=[web], project_role=20, name="Boss")
+        assert fields(boss) == shown
+
+    def test_the_same_line_in_another_project_is_no_change(self, admin, web, make_project, bakery):
+        ops = make_project("OPS")
+        ClientCompanyProject.objects.create(company=bakery, project=ops)
+        admin.make_budget([DESIGN], client_id=str(bakery.id))
+        entry = added(admin, web)
+        admin.ok("patch", f"time/entries/{entry['id']}/", {"project_id": str(ops.id)})
+        rows = admin.ok("get", f"activity/time_entry/{entry['id']}/")["results"]
+        assert [row["field"] for row in rows if row["field"]] == ["project"]
 
     def test_a_list_asks_as_much_for_ten_as_for_one(self, admin, web, person):
         omar = person(projects=[web])

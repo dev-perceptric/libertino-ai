@@ -65,6 +65,7 @@ from plane.db.models import (
     User,
     WorkspaceMember,
 )
+from plane.utils.budget import approved_time
 from plane.utils.client_portal import person_name
 from plane.utils.dashboard import ChartData
 from plane.utils.modules import modules_on
@@ -96,11 +97,13 @@ IS_CLOSED = Q(state__group__in=["completed", "cancelled"])
 class Reader:
     """Who a report is worked out for: what they may see, their own day, and the first day of their week."""
 
-    def __init__(self, user, workspace, today, week_start):
+    def __init__(self, user, workspace, today, week_start, is_outside=False):
+        """``is_outside``: someone outside the team gets it, with the access of ``user``."""
         self.user = user
         self.workspace = workspace
         self.today = today
         self.week_start = week_start
+        self.is_outside = is_outside
         self.is_admin = is_workspace_admin(user, workspace.slug)
         self.modules = modules_on(workspace.slug)
         # Work counts where they're on the team, for admins too. None: everyone's hours, as on the Time page
@@ -491,6 +494,9 @@ class HoursRows(DatabaseRows):
         entries = TimeEntry.objects.filter(workspace=self.reader.workspace, project__deleted_at__isnull=True)
         if self.reader.hours_projects is not None:
             entries = entries.filter(project_id__in=self.reader.hours_projects)
+        if self.reader.is_outside:
+            # Hours that wait for a yes can still change
+            entries = entries.filter(approved_time())
         return with_client(entries, self.reader.clients, "issue__client_items")
 
     def in_period(self, rows):

@@ -127,6 +127,15 @@ class TestToFinish:
         assert not TimeEntry.objects.exists()
         assert admin.ok("get", "time/?start=2026-12-01&end=2026-12-31")["rows"] == []
 
+    def test_stopped_for_later_with_a_project(self, admin, web):
+        """An old tab doesn't know that the timer has a project by now. The hour can still be found."""
+        admin.ok("post", "timer/", {"project_id": str(web.id)})
+        admin.ok("post", "timer/stop/", {**STOP, "later": True})
+        [row] = unfinished(admin)
+        assert (row["minutes"], row["project_id"]) == (90, str(web.id))
+        admin.ok("post", f"time/unfinished/{row['id']}/", STOP)
+        assert (TimeEntry.objects.get().project, unfinished(admin)) == (web, [])
+
     def test_only_its_owner_sees_it(self, admin, web, person):
         omar = person(projects=[web])
         path = f"time/unfinished/{leave_for_later(omar)['id']}/"

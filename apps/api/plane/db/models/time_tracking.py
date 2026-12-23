@@ -123,6 +123,20 @@ class TimeEntry(ProjectBaseModel):
             | Q(user_id__in=managed)
         )
 
+    def hides_from(self, user, slug):
+        """See ``plane.utils.activity``. Time can come from a project this person isn't in."""
+        from plane.utils.time_tracking import is_workspace_admin, team_project_ids
+
+        if is_workspace_admin(user, slug):
+            return None
+        open_ids = {str(self.project_id), *map(str, team_project_ids(user, slug))}
+        project_keys = {"project": "id", "work_item": "project_id", "line": "project_id"}
+
+        def hides(field, value):
+            return bool(value) and field in project_keys and value.get(project_keys[field]) not in open_ids
+
+        return hides
+
     def webhook_data(self):
         """No note and no amounts."""
         return {

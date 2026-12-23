@@ -4,6 +4,9 @@
 
 """Where time belongs: its project, its work item and whose it is. And who hears when someone else changes it."""
 
+# Python imports
+from dataclasses import replace
+
 # Third party imports
 from rest_framework.exceptions import PermissionDenied
 
@@ -130,6 +133,18 @@ def entry_values(entry) -> dict:
     }
 
 
+def _placed(change, before, after):
+    """A work item and a line also say which project the time was in. Who isn't in there doesn't read their name,
+    see ``TimeEntry.hides_from``."""
+
+    def within(value, values):
+        return {**value, "project_id": values["project"]["id"]} if value and values["project"] else value
+
+    if change.field not in ("work_item", "line"):
+        return change
+    return replace(change, old=within(change.old, before), new=within(change.new, after))
+
+
 def record_entry(entry, before: dict | None, *, actor, is_other_note=False) -> bool:
     """Write new or changed time in its history. ``before`` are the old values, None for new time. Answers whether
     there was something to write.
@@ -139,21 +154,36 @@ def record_entry(entry, before: dict | None, *, actor, is_other_note=False) -> b
     if before is None:
         record_activity(entry, "created", actor=actor)
         return True
-    changes = [*changes_between(before, entry_values(entry)), *([Change("note", "", "")] if is_other_note else [])]
+    after = entry_values(entry)
+    changes = [_placed(change, before, after) for change in changes_between(before, after)]
+    if is_other_note:
+        changes.append(Change("note", "", ""))
     record_activity(entry, "updated", actor=actor, changes=changes)
     return bool(changes)
 
 
-def tell_person(entry, what: str, *, actor, person=None, minutes=None) -> None:
+def told_values(entry) -> dict:
+    """What a message says about an entry, and where it belongs."""
+    return {
+        "minutes": entry.minutes,
+        "date": entry.date,
+        "what": entry.work_item or entry.note or (entry.project.name if entry.project_id else ""),
+        "project_id": entry.project_id,
+    }
+
+
+def tell_person(entry, what: str, *, actor, person=None, values=None) -> None:
     """Tell someone what happened to their time. Nobody hears about what they did themselves.
 
-    ``what`` is ``added``, ``changed`` or ``removed``. ``person`` is whose time it was, when that changed.
+    ``what`` is ``added``, ``changed`` or ``removed``. ``person`` is whose time it was, when that changed, and
+    ``values`` are its ``told_values`` from then.
     """
+    values = values or told_values(entry)
     person = person or entry.user
     if person.id == actor.id:
         return
     workspace = entry.workspace
-    first_day, _ = week_of(entry.date, workspace)
+    first_day, _ = week_of(values["date"], workspace)
     notify(
         [person],
         workspace=workspace,
@@ -162,11 +192,11 @@ def tell_person(entry, what: str, *, actor, person=None, minutes=None) -> None:
         text_key=f"time_weeks.notify.{what}",
         params={
             "name": person_name(actor),
-            "hours": duration(minutes or entry.minutes),
-            "date": entry.date.isoformat(),
-            "what": entry.work_item or entry.note or entry.project.name,
+            "hours": duration(values["minutes"]),
+            "date": values["date"].isoformat(),
+            "what": values["what"],
         },
         url=f"/{workspace.slug}/time/?week={first_day}",
         actor=actor,
-        project_id=entry.project_id,
+        project_id=values["project_id"],
     )

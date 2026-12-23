@@ -30,6 +30,12 @@ class SettingsSerializer(serializers.Serializer):
     reminder_weekday = serializers.IntegerField(min_value=0, max_value=6, required=False, allow_null=True)
     reminder_time = serializers.TimeField(required=False)
 
+    def validate_reminder_time(self, value):
+        """The task that sends them looks every fifteen minutes, see ``plane.bgtasks.time_task``."""
+        if value.minute % 15 or value.second or value.microsecond:
+            raise serializers.ValidationError("Pick a quarter of an hour, such as 9:00 or 9:15.")
+        return value
+
 
 def values_of(settings):
     return {

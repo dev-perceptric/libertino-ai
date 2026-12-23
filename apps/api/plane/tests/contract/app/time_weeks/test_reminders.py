@@ -139,6 +139,30 @@ class TestMissingHours:
         run("2026-12-22T08:00:10Z")
         assert told(marco) == []
 
+    @pytest.mark.parametrize("days_off", [1, 2, 3])
+    def test_on_a_friday_that_day_doesnt_count_yet(self, clock, closed, marco, web, run, days_off):
+        TimeSettings.objects.update(reminder_weekday=5)
+        closed(*range(14, 14 + days_off))
+        clock("2026-12-17T18:00:00Z")
+        for day in range(14 + days_off, 18):
+            added(marco, web, minutes=8 * HOUR, date=f"2026-12-{day}")
+        run("2026-12-18T08:00:10Z")
+        assert told(marco) == []
+
+    def test_on_a_friday_with_a_day_missing(self, clock, closed, marco, web, run):
+        TimeSettings.objects.update(reminder_weekday=5)
+        closed(14)
+        clock("2026-12-17T18:00:00Z")
+        for day in (15, 16):
+            added(marco, web, minutes=8 * HOUR, date=f"2026-12-{day}")
+        run("2026-12-18T08:00:10Z")
+        assert told(marco)[0]["params"] == {
+            "hours": "16:00",
+            "room": "24:00",
+            "first": "2026-12-14",
+            "last": "2026-12-17",
+        }
+
     def test_off_all_four_days(self, closed, marco, run):
         closed(21, 22, 23, 24)
         for day in range(21, 26):

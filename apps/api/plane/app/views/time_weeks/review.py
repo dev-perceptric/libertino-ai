@@ -102,6 +102,10 @@ class ReviewBaseView(WeekBaseView):
         for entry in summary.entries:
             minutes[entry.date] += entry.minutes
             can_open = reachable is None or entry.project_id in reachable
+            knows_name = can_open or entry.user_id != reader.id
+            was = entry.sent_back_was
+            if was and not knows_name:
+                was = {**was, "work_item": entry.work_item}
             can_edit = self.is_admin or entry.project_id in saver.admin_of or (entry.user_id == reader.id and can_open)
             by_day.setdefault(entry.date, []).append(
                 {
@@ -113,6 +117,7 @@ class ReviewBaseView(WeekBaseView):
                         worth=False,
                         has_lines=saver.has_lines,
                         lock=locks.get(entry.id),
+                        knows_name=knows_name,
                     ),
                     "project_name": entry.project.name,
                     "sent_back_note": entry.sent_back_note,
@@ -122,7 +127,7 @@ class ReviewBaseView(WeekBaseView):
                     "can_fix": can_answer_it and entry.approval == EntryApproval.WAITING,
                     "marks": summary.entry_marks.get(entry.id, []),
                     # How it was when it was sent back
-                    "was": entry.sent_back_was,
+                    "was": was,
                 }
             )
         is_waiting = asked is not None and asked.state == ApprovalState.WAITING

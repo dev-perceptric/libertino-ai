@@ -50,11 +50,12 @@ LONG_TIMER = timedelta(hours=10)
 
 
 def days_asked_about(day: date, week_starts_on: int) -> tuple[date, date]:
-    """In the first four days of a week it's about the last one. After that, about this week so far."""
+    """In the first four days of a week it's about the last one. After that, about this week so far. The day itself
+    has only just begun, so it doesn't count yet."""
     first = first_day_of_week(day, week_starts_on)
     if (day - first).days < 4:
         return first - timedelta(days=7), first - timedelta(days=1)
-    return first, day
+    return first, day - timedelta(days=1)
 
 
 def is_missing(logged: int, room: int) -> bool:
