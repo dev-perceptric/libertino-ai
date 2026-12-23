@@ -363,9 +363,9 @@ class TestPreview:
     def test_preview_names_what_is_left_out(self, tess, web, acme):
         item = add_item(web)
         share(item, acme)
-        write = {**WRITE, "text": "{name} is {state}, by {people}"}
+        write = {**WRITE, "subject": "{lead}: {state}", "text": "{name} is {state}, by {people}"}
         (message,) = preview(tess, action=write, record=item).data["messages"]
-        assert (message["left_out"], message["text"]) == (["state", "people"], "Homepage is , by ")
+        assert (message["left_out"], message["text"]) == (["lead", "state", "people"], "Homepage is , by ")
 
     def test_an_amount_nobody_should_see(self, ws, tess, web, omar):
         """The one who asks reads a message to someone with more access. Its amounts stay out."""
