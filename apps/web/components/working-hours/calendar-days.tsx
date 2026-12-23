@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { SwitchField } from "@makeplane/propel/components/switch-field";
@@ -31,8 +31,8 @@ type Props = {
   onChanged: () => Promise<unknown>;
 };
 
-function DayRow(props: Props & { day: THoliday }) {
-  const { workspaceSlug, calendar, day, onChanged } = props;
+function DayRow(props: Props & { day: THoliday; onMoved: () => void }) {
+  const { workspaceSlug, calendar, day, onChanged, onMoved } = props;
   // states
   const [isSaving, setIsSaving] = useState(false);
   // What was picked, until the list has it
@@ -41,11 +41,12 @@ function DayRow(props: Props & { day: THoliday }) {
   const { t } = useTranslation();
   const { formatDate, formatWeekday } = useDates();
 
-  const run = async (request: () => Promise<unknown>) => {
+  const run = async (request: () => Promise<unknown>, moves = false) => {
     setIsSaving(true);
     try {
       await request();
       await onChanged();
+      if (moves) onMoved();
     } catch (error) {
       showErrorToast(t("working_hours.form.not_saved"), error, t("client_portal.common.try_again"));
     } finally {
@@ -75,7 +76,10 @@ function DayRow(props: Props & { day: THoliday }) {
             aria-label={t("working_hours.holidays.bring_back_day", { name: day.name })}
             loading={isSaving}
             onClick={() =>
-              void run(() => workingHoursService.updateDay(workspaceSlug, calendar.id, day.id, { is_removed: false }))
+              void run(
+                () => workingHoursService.updateDay(workspaceSlug, calendar.id, day.id, { is_removed: false }),
+                true
+              )
             }
           />
         ) : (
@@ -99,7 +103,7 @@ function DayRow(props: Props & { day: THoliday }) {
               aria-label={t("working_hours.holidays.remove_day", { name: day.name })}
               icon={<Icon icon={DeleteOutline} />}
               disabled={isSaving}
-              onClick={() => void run(() => workingHoursService.removeDay(workspaceSlug, calendar.id, day.id))}
+              onClick={() => void run(() => workingHoursService.removeDay(workspaceSlug, calendar.id, day.id), true)}
             />
           </>
         )}
@@ -115,6 +119,8 @@ export function CalendarDays(props: Props) {
   const thisYear = new Date().getFullYear();
   const [year, setYear] = useState(String(thisYear));
   const [isAdding, setIsAdding] = useState(false);
+  // refs
+  const listRef = useRef<HTMLUListElement>(null);
   // hooks
   const { t } = useTranslation();
   // derived values
@@ -143,9 +149,17 @@ export function CalendarDays(props: Props) {
         />
       </div>
       {sorted.length > 0 ? (
-        <ul className="flex flex-col divide-y divide-subtle">
+        <ul ref={listRef} tabIndex={-1} className="flex flex-col divide-y divide-subtle outline-none">
           {sorted.map((day) => (
-            <DayRow key={day.id} workspaceSlug={workspaceSlug} calendar={calendar} day={day} onChanged={onChanged} />
+            <DayRow
+              key={day.id}
+              workspaceSlug={workspaceSlug}
+              calendar={calendar}
+              day={day}
+              onChanged={onChanged}
+              // The button that was used is gone, so the keyboard goes on from the list
+              onMoved={() => listRef.current?.focus({ preventScroll: true })}
+            />
           ))}
         </ul>
       ) : (

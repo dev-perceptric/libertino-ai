@@ -90,7 +90,7 @@ const DayForm = observer(function DayForm(props: Props) {
             <DialogTitle>{t("working_hours.holidays.add_day")}</DialogTitle>
           </DialogHeading>
         </DialogHeader>
-        <DialogBody tabIndex={0}>
+        <DialogBody>
           <div className="flex flex-col gap-5 pb-1">
             <InputField
               size="lg"
