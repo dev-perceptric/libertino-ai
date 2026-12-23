@@ -20,7 +20,6 @@ from plane.db.models import (
     Page,
     ProjectPage,
     ProjectUpdate,
-    ReviewRound,
     TimeEntry,
 )
 from plane.tests.contract.app.ai_fixtures import AI, client_of, comment, make_issue, share, turn_on
@@ -50,15 +49,18 @@ def write(admin, web):
 def shared(web, make_client):
     """A work item with a conversation, and things the client must not read."""
     bakery, cleo = make_client("Bakery", web, hourly_rate=91, monthly_hours=37)
-    issue = make_issue(web, "New homepage", "started", description_html="<p>raw notes</p>", target_date=date(2027, 1, 8))
+    issue = make_issue(
+        web, "New homepage", "started", description_html="<p>raw notes</p>", target_date=date(2027, 1, 8)
+    )
     question = {"id": "a", "label": "What do you need?", "type": "long_text", "value": "A page about our bread"}
     file = {"id": "b", "label": "Files", "type": "file", "value": [str(uuid4())]}
     share(issue, bakery, is_request=True, requested_by=cleo, answers=[question, file])
     comment(issue, web.workspace.owner, "secret margin")
     comment(issue, cleo, "Can we see it before Easter?", access="EXTERNAL")
     TimeEntry.objects.create(
-        project=web, issue=issue, user=web.workspace.owner, work_item="x", minutes=95, date=date(2026, 12, 1), note="slow"
-    )
+        project=web, issue=issue, user=web.workspace.owner, work_item="x", minutes=95, date=date(2026, 12, 1),
+        note="slow",
+    )  # fmt: skip
     return issue
 
 
@@ -115,7 +117,7 @@ class TestWriting:
         assert write(400, **change)["error"]
         assert model.calls == []
 
-    @pytest.mark.parametrize("answer", [{}, {"html": 5, "names": []}, {"html": "", "names": []}, {"html": "<p></p>", "names": []}])  # fmt: skip
+    @pytest.mark.parametrize("answer", [{}, *({"html": html, "names": []} for html in (5, "", "<p></p>"))])
     def test_an_answer_that_isnt_one(self, ai_on, write, model, answer):
         model.says = answer
         assert write(503)["code"] == "unusable"
@@ -171,12 +173,16 @@ class TestAnswerTheClient:
 
     def test_it_reads_the_conversation(self, ai_on, answer, model):
         data = answer()
-        assert data["html"] == "<p>Hi Cleo,</p><p>We&#x27;ll show you the page before Easter.</p>".replace("&#x27;", "'")
+        assert data["html"] == "<p>Hi Cleo,</p><p>We&#x27;ll show you the page before Easter.</p>".replace(
+            "&#x27;", "'"
+        )
         assert data["changed"] == [] and data["kept_as_is"] == []
         assert model.calls[0]["model"] == "strong-1"
         sent = model.calls[0]["data"]
         assert sent["points"] == "yes, no problem"
-        assert sent["conversation"] == [{"from": "client", "name": "Cleo Bakery", "text": "Can we see it before Easter?"}]
+        assert sent["conversation"] == [
+            {"from": "client", "name": "Cleo Bakery", "text": "Can we see it before Easter?"}
+        ]
         assert sent["answers"] == [{"question": "What do you need?", "answer": "A page about our bread"}]
         assert (sent["work_item"], sent["status"], sent["due_date"]) == ("New homepage", "in_progress", "2027-01-08")
         assert AIAction.objects.get().reader_company.name == "Bakery"
@@ -293,6 +299,9 @@ class TestTheMark:
         type(issue).objects.filter(pk=issue.pk).update(created_by=gail)
         _accept(admin, suggest(), "work_item", issue)
         assert self._history(admin, issue) and not self._history(client_of(gail), issue)
+        profile = f"/api/workspaces/northside/user-activity/{ws.owner.id}/"
+        assert '"ai"' in admin.get(profile).content.decode()
+        assert '"ai"' not in client_of(gail).get(profile).content.decode()
 
     def test_the_client_portal_doesnt_mention_it(self, ai_on, admin, ws, web, suggest, make_client):
         bakery, cleo = make_client("Bakery", web)
@@ -355,7 +364,11 @@ class TestTheMark:
         data = response.json()
         assert data["total"] == 2
         (row,) = data["results"]
-        assert (row["kind"], row["person"]) == ("clearer", "Tess Hill") and set(row) == {"kind", "person", "accepted_at"}
+        assert (row["kind"], row["person"]) == ("clearer", "Tess Hill") and set(row) == {
+            "kind",
+            "person",
+            "accepted_at",
+        }
         assert "Zebra" not in response.content.decode()
 
     def test_marks_need_access_to_the_page(self, ai_on, admin, ws, web, suggest, add_person, make_workspace):

@@ -22,6 +22,7 @@ from plane.app.permissions import (
     ProjectEntityPermission,
     allow_permission,
     issue_hidden_from_guest,
+    visible_activity_q,
     visible_comment_q,
     ROLE,
 )
@@ -55,6 +56,7 @@ class IssueActivityEndpoint(BaseAPIView):
             IssueActivity.objects.filter(issue_id=issue_id)
             .filter(
                 ~Q(field__in=["comment", "vote", "reaction", "draft"]),
+                visible_activity_q(self.request.user.id),
                 project__project_projectmember__member=self.request.user,
                 project__project_projectmember__is_active=True,
                 project__archived_at__isnull=True,

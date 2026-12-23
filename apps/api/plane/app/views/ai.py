@@ -5,9 +5,11 @@
 """AI help for the team. Guests and clients get none of it."""
 
 # Python imports
+import json
 from datetime import date
 
 # Django imports
+from django.core.serializers.json import DjangoJSONEncoder
 from django.db import transaction
 from django.utils import timezone
 
@@ -18,20 +20,26 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
+from plane.bgtasks.issue_activities_task import issue_activity
+from plane.bgtasks.issue_description_version_task import issue_description_version_task
+from plane.bgtasks.webhook_task import model_activity
 from plane.db.models import (
     AI_FEATURES,
+    AIAction,
     AIProvider,
     AISettings,
     AIUsage,
     ClientCompany,
+    Issue,
     Project,
     Workspace,
 )
 from plane.license.utils.encryption import decrypt_data, encrypt_data
 from plane.throttles.ai import AIRateThrottle
-from plane.utils.ai import gate, providers
+from plane.utils.ai import gate, history, providers, summary, update_draft, work_items, writing
 from plane.utils.ai.providers import AIError
-from plane.utils.client_portal import person_name
+from plane.utils.client_portal import client_items, companies_for_project, person_name
+from plane.utils.host import base_host
 from plane.utils.modules import NeedsModule
 from plane.utils.time_tracking import is_workspace_admin, team_project_ids
 
@@ -40,8 +48,8 @@ MODELS = ("quick_model", "strong_model")
 PRICES = ("quick_input_price", "quick_output_price", "strong_input_price", "strong_output_price")
 
 
-class SettingsError(ValueError):
-    """A setting that can't be saved. ``field`` names it."""
+class FieldError(ValueError):
+    """A value that can't be used. ``field`` names it."""
 
     def __init__(self, field, message, code=None, status_code=status.HTTP_400_BAD_REQUEST):
         super().__init__(message)
@@ -53,7 +61,7 @@ class AIBaseView(NeedsModule, BaseAPIView):
     module = "ai"
 
     def handle_exception(self, exc):
-        if isinstance(exc, (AIError, SettingsError)):
+        if isinstance(exc, (AIError, FieldError)):
             return Response(exc.payload, status=exc.status)
         return super().handle_exception(exc)
 
@@ -146,10 +154,7 @@ class AISettingsEndpoint(AIBaseView):
 
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def patch(self, request, slug):
-        serializer = AISettingsSerializer(data=request.data, partial=True)
-        if not serializer.is_valid():
-            raise SettingsError(*_first_error(serializer.errors))
-        data = serializer.validated_data
+        data = checked(AISettingsSerializer(data=request.data, partial=True))
         settings = gate.ai_settings(Workspace.objects.get(slug=slug))
         loaded_at = settings.updated_at
         lists = self.left_out(slug, data)
@@ -161,7 +166,7 @@ class AISettingsEndpoint(AIBaseView):
             current = AISettings.objects.select_for_update().filter(pk=settings.pk, updated_at=loaded_at)
             if not current.exists():
                 message = "Someone else changed these settings just now. Reload the page and try again."
-                raise SettingsError(None, message, status_code=status.HTTP_409_CONFLICT)
+                raise FieldError(None, message, status_code=status.HTTP_409_CONFLICT)
             settings.save()
             for name, rows in lists.items():
                 getattr(settings, name).set(rows)
@@ -181,7 +186,7 @@ class AISettingsEndpoint(AIBaseView):
             ids = set(data[field])
             lists[name] = list(model.objects.filter(pk__in=ids, workspace__slug=slug))
             if len(lists[name]) < len(ids):
-                raise SettingsError(field, "One of these isn't in this workspace anymore. Reload the page.")
+                raise FieldError(field, "One of these isn't in this workspace anymore. Reload the page.")
         return lists
 
     @staticmethod
@@ -191,7 +196,7 @@ class AISettingsEndpoint(AIBaseView):
         if data.get("uses_server_key"):
             server = providers.server_key()
             if not server:
-                raise SettingsError("uses_server_key", "This server doesn't have a key. Add your own.")
+                raise FieldError("uses_server_key", "This server doesn't have a key. Add your own.")
             provider = server[0]
         if provider != settings.provider:
             settings.provider = provider
@@ -208,7 +213,7 @@ class AISettingsEndpoint(AIBaseView):
             settings.key_added_at = timezone.now() if key else None
             if key and not settings.api_key:
                 message = "We couldn't store the key safely, so it isn't saved. Please try again."
-                raise SettingsError("api_key", message, status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
+                raise FieldError("api_key", message, status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
             if key:
                 settings.uses_server_key = False
         for field in (*MODELS, *PRICES):
@@ -229,7 +234,7 @@ class AISettingsEndpoint(AIBaseView):
         """Try a new key and new models now, so a mistake shows here and not at someone's work."""
         if data.get("api_key"):
             if not settings.provider:
-                raise SettingsError("provider", "Pick a provider first.")
+                raise FieldError("provider", "Pick a provider first.")
             try:
                 providers.list_models(settings.provider, data["api_key"])
             except AIError as error:
@@ -244,7 +249,7 @@ class AISettingsEndpoint(AIBaseView):
             try:
                 provider, key = gate.key_of(settings)
             except AIError:
-                raise SettingsError("api_key", "Add a key first.") from None
+                raise FieldError("api_key", "Add a key first.") from None
             try:
                 providers.ask(
                     provider,
@@ -268,15 +273,15 @@ class AISettingsEndpoint(AIBaseView):
         else:
             has_key = bool(decrypt_data(settings.api_key))
         if is_turning_on and not has_key:
-            raise SettingsError("api_key", "Add a key first.")
+            raise FieldError("api_key", "Add a key first.")
         for field in MODELS:
             if not getattr(settings, field):
-                raise SettingsError(field, "Pick both models first.")
+                raise FieldError(field, "Pick both models first.")
         for field in PRICES:
             if getattr(settings, field) is None:
-                raise SettingsError(field, "Add a price for both models. The monthly limit needs them.")
+                raise FieldError(field, "Add a price for both models. The monthly limit needs them.")
         if settings.monthly_limit <= 0:
-            raise SettingsError("monthly_limit", "The monthly limit has to be more than 0.")
+            raise FieldError("monthly_limit", "The monthly limit has to be more than 0.")
 
 
 def _about(field, error):
@@ -286,7 +291,7 @@ def _about(field, error):
         "no_model": "This key can't use this model. Pick another one.",
     }
     is_theirs = error.code in messages
-    return SettingsError(
+    return FieldError(
         field,
         messages.get(error.code, error.payload["error"]),
         code=error.code,
@@ -309,7 +314,7 @@ class AIUsageEndpoint(AIBaseView):
         try:
             month = date.fromisoformat(request.query_params.get("month") or this_month.isoformat()).replace(day=1)
         except ValueError:
-            raise SettingsError("month", "That isn't a month. Use a date such as 2026-12-01.") from None
+            raise FieldError("month", "That isn't a month. Use a date such as 2026-12-01.") from None
         usage = AIUsage.objects.filter(workspace=workspace)
         months = {this_month, *usage.order_by().values_list("month", flat=True).distinct()}
         rows = usage.filter(month=month).select_related("person").order_by("-cost", "-questions", "id")
@@ -334,3 +339,224 @@ class AIUsageEndpoint(AIBaseView):
                 ],
             }
         )
+
+
+class WriteSerializer(serializers.Serializer):
+    action = serializers.ChoiceField(choices=writing.ACTIONS)
+    html = serializers.CharField(allow_blank=True, trim_whitespace=False)
+    place = serializers.ChoiceField(choices=("comment", "description", "page", "update"))
+    project_id = serializers.UUIDField()
+    work_item_id = serializers.UUIDField(required=False, allow_null=True)
+    language = serializers.ChoiceField(choices=tuple(writing.LANGUAGES), required=False, allow_null=True)
+
+    def validate(self, data):
+        if data["action"] == writing.TRANSLATE and not data.get("language"):
+            raise serializers.ValidationError({"language": "Pick a language."})
+        if data["action"] == writing.ANSWER_CLIENT and not data.get("work_item_id"):
+            raise serializers.ValidationError({"work_item_id": "Pick a work item."})
+        return data
+
+
+def checked(serializer):
+    """The values someone sent, or the first thing that's wrong with them."""
+    if not serializer.is_valid():
+        raise FieldError(*_first_error(serializer.errors))
+    return serializer.validated_data
+
+
+class AIWriteEndpoint(AIQuestionView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug):
+        data = checked(WriteSerializer(data=request.data))
+        project_id = data["project_id"]
+        settings = gate.check(request.user, slug, "writing", project_id=project_id)
+        if data["action"] != writing.ANSWER_CLIENT:
+            args = (data["action"], data["html"], data.get("language"), project_id)
+            return Response(writing.rewrite(settings, request.user, *args))
+        issue = Issue.objects.get(pk=data["work_item_id"], project_id=project_id, workspace__slug=slug)
+        item = client_items().filter(issue=issue, is_shared=True).first()
+        if item is None:
+            raise AIError("empty", message="This work item isn't shared with a client.")
+        gate.check(request.user, slug, "writing", company_id=item.company_id)
+        return Response(writing.answer_client(settings, request.user, item, data["html"]))
+
+
+class SummarySerializer(serializers.Serializer):
+    record_type = serializers.ChoiceField(choices=summary.RECORD_TYPES)
+    record_id = serializers.UUIDField()
+    period = serializers.ChoiceField(choices=summary.PERIODS, default=summary.LAST_VISIT)
+
+
+class AISummaryEndpoint(AIQuestionView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug):
+        data = checked(SummarySerializer(data=request.data))
+        record_type, record_id = data["record_type"], data["record_id"]
+        record, place = self.record(slug, record_type, record_id)
+        settings = gate.check(request.user, slug, "summary", **place)
+        return Response(summary.summarize(settings, request.user, record_type, record, data["period"]))
+
+    @staticmethod
+    def record(slug, record_type, record_id):
+        """The record, and where it is. The gate checks who may open that."""
+        if record_type == summary.CLIENT:
+            return ClientCompany.objects.get(pk=record_id, workspace__slug=slug), {"company_id": record_id}
+        if record_type == summary.PROJECT:
+            project = Project.objects.select_related("workspace").get(pk=record_id, workspace__slug=slug)
+            return project, {"project_id": project.id}
+        issues = Issue.objects.filter(workspace__slug=slug, is_draft=False).select_related("workspace")
+        issue = issues.get(pk=record_id)
+        return issue, {"project_id": issue.project_id}
+
+
+class UpdateDraftSerializer(serializers.Serializer):
+    project_id = serializers.UUIDField()
+    # The client who'll read it. Empty: the team
+    company_id = serializers.UUIDField(required=False, allow_null=True)
+    # The reader's own today. The server's can be a day off
+    today = serializers.DateField()
+
+
+class AIUpdateDraftEndpoint(AIQuestionView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug):
+        data = checked(UpdateDraftSerializer(data=request.data))
+        settings = gate.check(request.user, slug, "updates", project_id=data["project_id"])
+        company = None
+        if data.get("company_id"):
+            company = companies_for_project(data["project_id"]).filter(pk=data["company_id"]).first()
+            if company is None:
+                raise FieldError("company_id", "Pick a client of this project.")
+        project = Project.objects.get(pk=data["project_id"])
+        return Response(update_draft.draft(settings, request.user, project, company, data["today"]))
+
+
+class NotesSerializer(serializers.Serializer):
+    project_id = serializers.UUIDField()
+    notes = serializers.CharField(required=False, allow_blank=True)
+    # Or a client's request, instead of notes
+    request_issue_id = serializers.UUIDField(required=False, allow_null=True)
+
+    def validate(self, data):
+        if data.get("notes") is None and not data.get("request_issue_id"):
+            raise serializers.ValidationError({"notes": "Add some notes."})
+        return data
+
+
+class AIWorkItemsEndpoint(AIQuestionView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug):
+        data = checked(NotesSerializer(data=request.data))
+        project_id, request_id = data["project_id"], data.get("request_issue_id")
+        settings = gate.check(request.user, slug, "work_items", project_id=project_id)
+        notes = data.get("notes") or ""
+        if request_id:
+            item = client_items().get(issue_id=request_id, project_id=project_id, workspace__slug=slug, is_request=True)
+            gate.check(request.user, slug, "work_items", company_id=item.company_id)
+            notes = work_items.request_text(item)
+        project = Project.objects.get(pk=project_id)
+        return Response(work_items.suggest(settings, request.user, project, notes, request_id))
+
+
+class NewWorkItemSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=work_items.MAX_NAME)
+    text = serializers.CharField(max_length=work_items.MAX_ITEM_TEXT, allow_blank=True, default="")
+    assignee_id = serializers.UUIDField(allow_null=True, default=None)
+    target_date = serializers.DateField(allow_null=True, default=None)
+
+
+class AddWorkItemsSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    show_client = serializers.BooleanField(default=False)
+    items = serializers.ListField(child=NewWorkItemSerializer(), min_length=1, max_length=50)
+
+
+class AIAddWorkItemsEndpoint(AIBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug):
+        """Add what a person checked. Nothing is asked or sent here, so it also works when AI was just turned off."""
+        data = checked(AddWorkItemsSerializer(data=request.data))
+        actions = AIAction.objects.filter(kind="work_items", person=request.user, workspace__slug=slug)
+        action = actions.select_related("project").get(
+            pk=data["id"],
+            project_id__in=team_project_ids(request.user, slug),
+            project__archived_at__isnull=True,
+            project__deleted_at__isnull=True,
+        )
+        try:
+            made = work_items.add(action, request.user, data["items"], data["show_client"])
+        except work_items.AlreadyAdded as error:
+            return Response({"error": str(error)}, status=status.HTTP_409_CONFLICT)
+        except work_items.AddError as error:
+            return Response({"error": str(error), "index": error.index}, status=status.HTTP_400_BAD_REQUEST)
+        for issue, fields in made:
+            self.tell(request, slug, issue, fields)
+        key = action.project.identifier
+        added = [{"id": str(issue.id), "key": f"{key}-{issue.sequence_id}", "name": issue.name} for issue, _ in made]
+        return Response({"added": added}, status=status.HTTP_201_CREATED)
+
+    @staticmethod
+    def tell(request, slug, issue, fields):
+        """The same history, notifications and webhooks as any new work item."""
+        origin = base_host(request=request, is_app=True)
+        issue_activity.delay(
+            type="issue.activity.created",
+            requested_data=json.dumps(fields, cls=DjangoJSONEncoder),
+            actor_id=str(request.user.id),
+            issue_id=str(issue.id),
+            project_id=str(issue.project_id),
+            current_instance=None,
+            epoch=int(timezone.now().timestamp()),
+            notification=True,
+            origin=origin,
+        )
+        model_activity.delay(
+            model_name="issue",
+            model_id=str(issue.id),
+            requested_data=fields,
+            current_instance=None,
+            actor_id=str(request.user.id),
+            slug=slug,
+            origin=origin,
+        )
+        issue_description_version_task.delay(
+            updated_issue=json.dumps(fields, cls=DjangoJSONEncoder),
+            issue_id=str(issue.id),
+            user_id=str(request.user.id),
+            is_creating=True,
+        )
+
+
+class RecordSerializer(serializers.Serializer):
+    record_type = serializers.ChoiceField(choices=history.RECORD_TYPES)
+    record_id = serializers.UUIDField()
+
+
+class MarksSerializer(RecordSerializer):
+    limit = serializers.IntegerField(min_value=1, max_value=100, default=50)
+    offset = serializers.IntegerField(min_value=0, default=0)
+
+
+class AIActionsEndpoint(AIBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def get(self, request, slug):
+        """Where AI helped on one record, and who checked it. Never what was suggested."""
+        data = checked(MarksSerializer(data=request.query_params))
+        rows = history.marks(data["record_type"], data["record_id"], request.user, slug).select_related("person")
+        page = rows[data["offset"] : data["offset"] + data["limit"]]
+        results = [
+            {"kind": row.kind, "person": person_name(row.person), "accepted_at": row.accepted_at} for row in page
+        ]
+        return Response({"total": rows.count(), "results": results})
+
+
+class AIActionEndpoint(AIBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def patch(self, request, slug, action_id):
+        """Someone put a suggestion in a record of theirs."""
+        data = checked(RecordSerializer(data=request.data))
+        # Work items from notes are marked while they're added, and a summary isn't put anywhere
+        actions = AIAction.objects.filter(feature__in=("writing", "updates"))
+        action = actions.get(pk=action_id, person=request.user, workspace__slug=slug)
+        history.accept(action, data["record_type"], data["record_id"], request.user, slug)
+        return Response(status=status.HTTP_204_NO_CONTENT)
