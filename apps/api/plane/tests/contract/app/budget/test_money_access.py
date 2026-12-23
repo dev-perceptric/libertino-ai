@@ -7,9 +7,11 @@
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 
-from plane.db.models import ClientCompanyProject, ProjectMember, WorkspaceMember
-from plane.tests.contract.app.budget.conftest import HOUR
+from plane.db.models import ClientCompanyProject, ClientContact, ProjectMember, WorkspaceMember
+from plane.tests.contract.app.budget.conftest import HOUR, Person
+from plane.tests.factories import UserFactory
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -21,6 +23,8 @@ MONTH = "start=2026-12-01&end=2026-12-31"
 MONEY_FIELDS = {
     *("price", "discount", "total", "used", "earned", "left", "worth", "hourly_rate", "po_number", "note"),
     *("used_of_total", "used_open", "client_price", "money_access", "fee"),
+    *("cost", "people_cost", "expense_cost", "other_costs", "profit", "margin", "hour_brought_in", "hour_agreed"),
+    *("markup", "billable_amount", "net_amount", "amount", "tax", "totals", "off_lines", "nothing_more_note"),
 }
 
 
@@ -52,8 +56,16 @@ def _pages(budget, item):
         *("budgets/", f"{base}/", f"{base}/time/", f"{base}/unplaced/", "kinds-of-work/", "clients/", "members/"),
         f"activity/budget/{budget['id']}/",
         *(f"time/?{MONTH}", f"time/entries/?{MONTH}", f"projects/{item.project_id}/overview/"),
-        *(f"projects/{item.project_id}/issues/{item.id}/{page}/" for page in ("time", "line")),
+        *(f"projects/{item.project_id}/issues/{item.id}/{page}/" for page in ("time", "line", "hours")),
+        *("expenses/", f"expenses/?budget={budget['id']}", f"projects/{item.project_id}/issues/?with_hours=true"),
     ]
+
+
+def _harmless(page):
+    """A list says how many there are, or how many hours. An entry has a note."""
+    if "expenses" in page or "with_hours" in page:
+        return {"total"}
+    return {"note", "total"} if any(word in page for word in ("time", "unplaced", "activity")) else set()
 
 
 class TestSomeoneWithoutMoney:
@@ -62,9 +74,7 @@ class TestSomeoneWithoutMoney:
         for page in _pages(budget, item):
             response = omar.call("get", page)
             assert response.status_code == 200, page
-            # A list of time has a note on each entry, and says how many there are
-            harmless = {"note", "total"} if any(word in page for word in ("time", "unplaced", "activity")) else set()
-            found = _fields(response.data) & (MONEY_FIELDS - harmless)
+            found = _fields(response.data) & (MONEY_FIELDS - _harmless(page))
             assert not found, (page, found)
             text = response.content.decode()
             for secret in (RATE, PRICE, "7.89", NOTE, ORDER):
@@ -87,8 +97,7 @@ class TestSomeoneWithoutMoney:
         for page in [*_pages(plan, item), f"budgets/{plan['id']}/?period={period}"]:
             response = omar.call("get", page)
             assert response.status_code == 200, page
-            harmless = {"note", "total"} if any(word in page for word in ("time", "unplaced", "activity")) else set()
-            assert not _fields(response.data) & (MONEY_FIELDS - harmless), page
+            assert not _fields(response.data) & (MONEY_FIELDS - _harmless(page)), page
             for secret in (RATE, PRICE, "654.32", "Between us", NOTE, ORDER):
                 assert secret not in response.content.decode(), (page, secret)
         seen = omar.budget(plan)
@@ -122,6 +131,14 @@ class TestSomeoneWithoutMoney:
             ("post", "rate-lines/", {"name": "Mine", "price": "1"}),
             ("post", "kinds-of-work/", {"name": "Mine"}),
             ("get", "dashboards/chart/?measure=worth", None),
+            ("get", f"{base}profit/", None),
+            ("get", f"{base}finish/", None),
+            ("post", f"{base}finish/", {}),
+            ("post", f"{base}lines/{line['id']}/move/", {"budget_id": budget["id"], "preview": True}),
+            ("post", f"{base}move-entries/", {"service_id": line["id"], "entry_ids": [line["id"]]}),
+            ("get", "person-costs/", None),
+            ("post", "person-costs/", {"user_id": str(omar.user.id), "amount": "1"}),
+            ("patch", "person-costs/settings/", {"people_see_own": True}),
         ]:
             assert omar.call(method, path, data).status_code == 403, (method, path)
 
@@ -329,3 +346,92 @@ class TestTheSetting:
         assert omar.call("get", "budgets/").status_code == 403
         assert mia.call("post", "members/leave/").status_code == 204
         assert {_member(who).money_access for who in (omar, mia)} == {"none"}
+
+
+class TestCostAndProfit:
+    """What an hour costs and what something was bought for, in every answer there is."""
+
+    COST, NET = "37.91", "411.37"
+
+    @pytest.fixture
+    def full(self, admin, web, item, costs, spent, worked):
+        """10 hours of 37.91 and an expense of 411.37 the client pays 500 for, so 790.47 is spent."""
+        photos = {"name": "Photos", "billing": "cost", "price": "800"}
+        budget = admin.make_budget([LINE, photos], project_id=str(web.id), client_sees="money")
+        costs(admin, self.COST)
+        worked(budget["lines"][0]["id"], 10, admin)
+        expense = spent(budget, self.NET, budget["lines"][1]["id"], billed=500, show_client=True, person=admin.user)
+        budget["expense"] = f"expenses/{expense.id}/"
+        profit = admin.ok("get", f"budgets/{budget['id']}/profit/")["total"]
+        assert (profit["people_cost"], profit["cost"]) == ("379.10", "790.47")
+        # The cost of an hour, of all of them, and what's left after it
+        budget["cost"] = [self.COST, "379.10", "790.47", profit["profit"]]
+        return budget
+
+    def _walk(self, someone, budget, item):
+        base = f"budgets/{budget['id']}/"
+        pages = [
+            *_pages(budget, item),
+            *(f"{base}profit/", f"{base}finish/", "person-costs/", budget["expense"], f"{budget['expense']}receipt/"),
+            *("budgets/?with_profit=true", "dashboards/chart/?measure=worth", "rate-cards/", f"{base}suggestions/"),
+        ]
+        return {page: someone.call("get", page) for page in pages}
+
+    def _found(self, answers, secrets):
+        return [
+            (page, secret)
+            for page, answer in answers.items()
+            for secret in secrets
+            if secret in answer.content.decode()
+        ]
+
+    def test_someone_who_sees_all_finds_them(self, admin, full, item):
+        """Else the tests below would pass without looking anywhere."""
+        found = {secret for _, secret in self._found(self._walk(admin, full, item), [*full["cost"], self.NET])}
+        assert found == {*full["cost"], self.NET}
+
+    def test_someone_without_money(self, full, item, web, person):
+        answers = self._walk(person(projects=[web]), full, item)
+        assert not self._found(answers, [*full["cost"], self.NET])
+        assert answers[full["expense"]].status_code == 404
+
+    def test_the_owner_sees_the_expense_and_not_the_cost(self, admin, full, item, web, person):
+        mia = person(money="own", projects=[web])
+        admin.ok("patch", f"budgets/{full['id']}/", {"owner_id": str(mia.user.id)})
+        answers = self._walk(mia, full, item)
+        assert not self._found(answers, full["cost"])
+        assert answers[full["expense"]].data["net_amount"] == self.NET
+        assert answers[f"budgets/{full['id']}/profit/"].status_code == 403
+
+    def test_the_owner_of_another_budget(self, full, item, web, person):
+        mia = person(money="own", projects=[web])
+        mia.make_budget([LINE], project_id=str(web.id))
+        assert not self._found(self._walk(mia, full, item), [*full["cost"], self.NET])
+
+    def test_a_guest(self, full, item, web, person):
+        answers = self._walk(person(role=5, projects=[web]), full, item)
+        assert not self._found(answers, [*full["cost"], self.NET])
+        for page in ("budgets/", "expenses/", "person-costs/", full["expense"]):
+            assert answers[page].status_code == 403, page
+
+    def test_a_client(self, full, bakery):
+        user = UserFactory(first_name="Cleo")
+        joined = {"invited_at": timezone.now(), "joined_at": timezone.now(), "handles_invoices": True}
+        ClientContact.objects.create(company=bakery, email=user.email, user=user, **joined)
+        cleo = Person(user, base="/api/portal/northside")
+        base = f"budgets/{full['id']}/"
+        answers = {page: cleo.call("get", page) for page in ("", "budgets/", base, f"{base}time/", "items/")}
+        assert {answer.status_code for answer in answers.values()} == {200}
+        assert not self._found(answers, [*full["cost"], self.NET])
+        # The pages of the team stay closed
+        cleo.base = "/api/workspaces/northside"
+        for page in ("expenses/", full["expense"], f"{base}profit/", "person-costs/"):
+            assert cleo.call("get", page).status_code == 403, page
+
+    def test_another_workspace(self, full, southside):
+        base = f"budgets/{full['id']}/"
+        for page in (f"{base}profit/", f"{base}finish/", full["expense"], f"{full['expense']}receipt/"):
+            assert southside.call("get", page).status_code == 404, page
+        southside.base = "/api/workspaces/northside"
+        for page in ("expenses/", full["expense"], f"{base}profit/", "person-costs/"):
+            assert southside.call("get", page).status_code == 403, page

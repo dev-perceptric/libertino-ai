@@ -168,7 +168,7 @@ class TestSettings:
     def test_only_series_in_use_are_listed(self, admin, in_use, monkeypatch):
         response = admin.get(f"{URL}?year=2027")
         assert response.status_code == 200
-        assert [row["series"] for row in response.data["series"]] == ["invoice", "credit_note", "budget"]
+        assert [row["series"] for row in response.data["series"]] == ["invoice", "credit_note", "expense", "budget"]
         row = dict(response.data["series"][1])
         assert row.pop("id") == str(NumberSeries.objects.get(series="credit_note").id)
         assert row == {
@@ -180,7 +180,7 @@ class TestSettings:
             "example": "CN-2027-0001",
         }
         monkeypatch.setattr("plane.app.views.number_series.modules_on", lambda slug: {"budgets"})
-        assert [row["series"] for row in admin.get(URL).data["series"]] == ["budget"]
+        assert [row["series"] for row in admin.get(URL).data["series"]] == ["expense", "budget"]
         assert _set(admin, next_number=5).status_code == 404
         # Not in use, unknown, or no name at all
         for series in ("proposal", "x", None, ["invoice"]):
