@@ -33,7 +33,8 @@ export const useActivityValue = (): ((value: TActivityValue) => string) => {
       if (value === null || value === "") return t("record_activity.nothing");
       if (typeof value === "boolean") return t(value ? "record_activity.on" : "record_activity.off");
       if (Array.isArray(value)) return value.length > 0 ? list.format(value.map(show)) : t("record_activity.nothing");
-      if (typeof value === "object") return value.name;
+      if (typeof value === "object")
+        return "name" in value ? value.name : `${text(value.starts_on)} – ${text(value.ends_on)}`;
       return String(text(value));
     };
     return show;

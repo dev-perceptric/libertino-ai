@@ -86,9 +86,11 @@
     "left": {
       "hours_left": "Nog {hours} over",
       "hours_over": "{hours} te veel",
+      "over_lines": "{hours} te veel op regels die op zijn",
       "hours_used": "{hours} gebruikt",
       "hours_used_of": "{used} van {total} gebruikt",
       "hours_open": "{hours} op regels zonder geplande uren",
+      "included": "Niet gefactureerd: {used} van {total} gebruikt",
       "money_left": "Nog {amount} over",
       "money_over": "{amount} te veel",
       "money_used": "{amount} gebruikt",

@@ -18,6 +18,7 @@ export const WEBHOOK_RECORDS = [
   "booking",
   "placeholder",
   "time_off",
+  "budget",
 ] as const;
 
 /** Every record, also the ones a later version adds. */

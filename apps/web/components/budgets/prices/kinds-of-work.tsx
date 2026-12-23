@@ -54,21 +54,21 @@ export function KindsOfWork(props: { workspaceSlug: string; currency: string }) 
   const { t } = useTranslation();
 
   const update = (kind: TKindOfWork, change: Partial<Pick<TKindOfWork, "name" | "price" | "is_archived">>) =>
-    save(budgetService.updateKind(workspaceSlug, kind.id, change));
+    save(() => budgetService.updateKind(workspaceSlug, kind.id, change));
 
   const handleAdd = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
     setIsAdding(true);
     const kind = { name: name.trim(), price: null };
-    if ((await save(budgetService.createKind(workspaceSlug, kind))) === "saved") setName("");
+    if ((await save(() => budgetService.createKind(workspaceSlug, kind))) === "saved") setName("");
     setIsAdding(false);
   };
 
   const handleMerge = async () => {
     if (!merging || !into) return;
     setIsMerging(true);
-    if ((await save(budgetService.mergeKind(workspaceSlug, merging.id, into))) === "saved") setIsMergeOpen(false);
+    if ((await save(() => budgetService.mergeKind(workspaceSlug, merging.id, into))) === "saved") setIsMergeOpen(false);
     setIsMerging(false);
   };
 

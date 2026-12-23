@@ -17,6 +17,7 @@ from plane.app.views.budget.line import (
     BudgetSectionEndpoint,
     BudgetSectionsEndpoint,
 )
+from plane.app.views.budget.period import BudgetPeriodsEndpoint, CorrectionEndpoint, FirstMonthEndpoint
 from plane.app.views.budget.price import (
     KindOfWorkEndpoint,
     KindsOfWorkEndpoint,
@@ -32,12 +33,19 @@ BUDGET = f"{BUDGETS}<uuid:budget_id>/"
 
 urlpatterns = [
     path(BUDGETS, BudgetsEndpoint.as_view(), name="budgets"),
+    path(f"{BUDGETS}first-month/", FirstMonthEndpoint.as_view(), name="budget-first-month"),
     path(BUDGET, BudgetEndpoint.as_view(), name="budget"),
     path(f"{BUDGET}time/", BudgetTimeEndpoint.as_view(), name="budget-time"),
     path(f"{BUDGET}unplaced/", BudgetUnplacedEndpoint.as_view(), name="budget-unplaced"),
     path(f"{BUDGET}suggestions/", LineSuggestionsEndpoint.as_view(), name="budget-suggestions"),
     path(f"{BUDGET}lines/", BudgetLinesEndpoint.as_view(), name="budget-lines"),
     path(f"{BUDGET}lines/<uuid:line_id>/", BudgetLineEndpoint.as_view(), name="budget-line"),
+    path(f"{BUDGET}periods/", BudgetPeriodsEndpoint.as_view(), name="budget-periods"),
+    path(
+        f"{BUDGET}periods/<uuid:period_id>/lines/<uuid:line_id>/correction/",
+        CorrectionEndpoint.as_view(),
+        name="budget-correction",
+    ),
     path(f"{BUDGET}sections/", BudgetSectionsEndpoint.as_view(), name="budget-sections"),
     path(f"{BUDGET}sections/<uuid:section_id>/", BudgetSectionEndpoint.as_view(), name="budget-section"),
     path(f"{BUDGET}order/", BudgetOrderEndpoint.as_view(), name="budget-order"),

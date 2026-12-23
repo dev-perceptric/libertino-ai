@@ -16,8 +16,9 @@ from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import allow_permission
-from plane.app.views.budget.base import TEAM, BudgetBaseView, amount_text, check_price, refuse
+from plane.app.views.budget.base import TEAM, BudgetBaseView, ConflictError, amount_text, check_price, refuse
 from plane.db.models import ClientCompany, KindOfWork, PriceUnit, RateCard, RateLine, Service, Workspace
+from plane.utils.budget_repricing import reprice_client
 
 STARTING_KINDS = ["Design", "Development", "Writing", "Project management"]
 
@@ -45,6 +46,8 @@ class HourlyRateSerializer(serializers.Serializer):
     client_id = serializers.UUIDField()
     # The same size as on the Clients page
     hourly_rate = serializers.DecimalField(max_digits=9, decimal_places=2, min_value=0, allow_null=True)
+    # Yes to new amounts for hours that were worked already
+    is_confirmed = serializers.BooleanField(default=False)
 
 
 class PriceBaseView(BudgetBaseView):
@@ -164,11 +167,16 @@ class RateCardsEndpoint(PriceBaseView):
         self.check_can_change()
         serializer = HourlyRateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        clients = ClientCompany.objects.select_related("workspace").filter(workspace__slug=slug)
-        client = clients.get(pk=serializer.validated_data["client_id"])
-        client.hourly_rate = serializer.validated_data["hourly_rate"]
-        check_price(client.hourly_rate, client.pays_in, field="hourly_rate")
-        client.save(update_fields=["hourly_rate", "updated_at", "updated_by"])
+        data = serializer.validated_data
+        with transaction.atomic():
+            clients = ClientCompany.objects.select_related("workspace").select_for_update(of=("self",))
+            client = clients.get(pk=data["client_id"], workspace__slug=slug)
+            check_price(data["hourly_rate"], client.pays_in, field="hourly_rate")
+            repricing = reprice_client(client, lambda: setattr(client, "hourly_rate", data["hourly_rate"]))
+            if repricing.rows and not data["is_confirmed"]:
+                raise ConflictError(**repricing.question)
+            client.save(update_fields=["hourly_rate", "updated_at", "updated_by"])
+            repricing.record(actor=request.user)
         return self.respond_with_cards(slug)
 
     def respond_with_cards(self, slug, status_code=status.HTTP_200_OK):

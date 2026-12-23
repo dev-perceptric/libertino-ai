@@ -86,9 +86,11 @@
     "left": {
       "hours_left": "Zbývá {hours}",
       "hours_over": "{hours} navíc",
+      "over_lines": "{hours} navíc u vyčerpaných položek",
       "hours_used": "Využito {hours}",
       "hours_used_of": "Využito {used} z {total}",
       "hours_open": "{hours} u položek bez plánovaných hodin",
+      "included": "Neúčtuje se: využito {used} z {total}",
       "money_left": "Zbývá {amount}",
       "money_over": "{amount} navíc",
       "money_used": "Využito {amount}",

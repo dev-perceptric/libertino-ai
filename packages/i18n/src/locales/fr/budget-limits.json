@@ -1,0 +1,83 @@
+{
+  "budget_limits": {
+    "notify": {
+      "first": "{line} : {percent} % utilisés ({budget})",
+      "first_in": "{line} : {percent} % utilisés pour {period} ({budget})",
+      "second": "{line} : tout est utilisé ({budget})",
+      "second_in": "{line} : tout est utilisé pour {period} ({budget})"
+    },
+    "when": {
+      "label": "Quand tout est utilisé",
+      "tell": "Prévenir le responsable",
+      "tell_description": "Le travail continue.",
+      "ask": "Demander d’abord",
+      "ask_description": "Les personnes voient que tout est utilisé et peuvent quand même enregistrer.",
+      "stop": "Arrêter",
+      "stop_description": "Le nouveau temps est refusé. Il peut être enregistré sans ligne."
+    },
+    "warn": {
+      "label": "Alerter à",
+      "first": "Première alerte (%)",
+      "second": "Deuxième alerte (%)",
+      "hint": "Le responsable reçoit un message chaque fois qu’une ligne atteint ce niveau.",
+      "invalid": "Saisissez un nombre entier de {min} à {max}."
+    },
+    "entry": {
+      "left": "Reste {hours}",
+      "left_in": "Reste {hours} en {period}",
+      "used_up": "Cette ligne est épuisée.",
+      "used_up_in": "Cette ligne est épuisée pour {period}.",
+      "shares_notes": "{client} peut lire cette note.",
+      "shares_notes_plain": "Le client peut lire cette note.",
+      "open": "Modifiez l’entrée pour choisir ce qu’elle devient."
+    },
+    "question": {
+      "left": "Il reste {left} sur {line}, et vous saisissez {minutes}.",
+      "left_in": "Il reste {left} sur {line} en {period}, et vous saisissez {minutes}.",
+      "none": "{line} : tout est utilisé.",
+      "none_in": "{line} : tout est utilisé pour {period}.",
+      "save_anyway": "Enregistrer quand même",
+      "save_without": "Enregistrer sans ligne",
+      "split": "Répartir : {left} ici, le reste sans ligne",
+      "save_all_without": "Tout enregistrer sans ligne"
+    },
+    "split": {
+      "title": "Une partie de ce temps n’est sur aucun budget",
+      "description": "{left} sur {line}. Les {rest} restantes ne sont pas encore sur un budget.",
+      "description_all": "{line} : tout est utilisé, donc {rest} ne sont pas encore sur un budget."
+    },
+    "client": {
+      "row": "{client} voit : {what}",
+      "row_nothing": "rien",
+      "row_hours": "les heures",
+      "row_money": "les heures et les montants",
+      "change": "Modifier",
+      "title": "Que peut voir {client} ?",
+      "nothing": "Rien",
+      "nothing_description": "Ce budget n’est pas dans son portail.",
+      "starts_over": "{client} ne verra rien de ce budget tant que vous ne le partagez pas.",
+      "hours": "Les heures",
+      "hours_description": "Ce qui a été convenu, ce qui est utilisé et à quoi cela a servi.",
+      "money": "Les heures et les montants",
+      "money_description": "Seuls les contacts qui gèrent les factures voient les montants.",
+      "names": "Montrer qui a fait le travail",
+      "notes": "Partager les notes des entrées de temps",
+      "notes_description": "Seulement les notes écrites à partir de maintenant.",
+      "emails": "Envoyer un e-mail à {first} % et {second} %",
+      "emails_description": "Quand cette part de toutes ses heures est utilisée.",
+      "never": "Le client ne voit jamais les heures prévues, les limites, les coûts ni les heures offertes.",
+      "preview": "Voir comme {client}",
+      "nobody": "Personne chez {client} n’a encore rejoint le portail.",
+      "people": "Inviter quelqu’un",
+      "label": "Dans son portail"
+    },
+    "repricing": {
+      "title": "Cela change des heures déjà travaillées",
+      "description": "{count, plural, one {Le montant d’un budget change.} many {Le montant de # budgets change.} other {Le montant de # budgets change.}}",
+      "row": "{hours} passent de {before} à {after}",
+      "confirm_rate": "Changer le tarif",
+      "confirm_client": "Changer de client",
+      "cancel": "Laisser tel quel"
+    }
+  }
+}

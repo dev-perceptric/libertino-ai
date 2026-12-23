@@ -10,7 +10,7 @@ import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
-from plane.db.models import Budget, TimeEntry
+from plane.db.models import Budget, ClientWorkItem, TimeEntry
 from plane.tests.contract.app.budget.conftest import BASE, HOUR
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -197,8 +197,14 @@ class TestTwoClientsInOneProject:
 
     def test_time_moves_along_when_the_budget_changes_hands(self, admin, web, bakery, coffee, make_item):
         budget = admin.make_budget([DESIGN], project_id=str(web.id), client_id=str(bakery.id))
-        admin.logged(make_item(web, bakery), minutes=60)
-        admin.ok("patch", f"budgets/{budget['id']}/", {"client_id": str(coffee.id)})
+        item = make_item(web, bakery)
+        admin.logged(item, minutes=60)
+        path = f"budgets/{budget['id']}/"
+        # It's known to be work for the first client
+        assert admin.refused("patch", path, {"client_id": str(coffee.id)})[1] == "client_id"
+        # Nobody said who it's for, like work from before the project had a second client
+        ClientWorkItem.objects.filter(issue=item).delete()
+        admin.ok("patch", path, {"client_id": str(coffee.id)})
         report = admin.ok("get", f"time/?{MONTH}")
         assert [(row["client_id"], row["minutes"]) for row in report["rows"]] == [(str(coffee.id), 60)]
 

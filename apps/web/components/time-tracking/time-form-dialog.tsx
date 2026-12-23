@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { observer } from "mobx-react";
 // plane imports
@@ -35,6 +35,8 @@ import { useUserProfile } from "@/hooks/store/user";
 import { useWorkItemLine } from "@/hooks/use-budgets";
 // local imports
 import { MAX_MINUTES, parseDay, showTimeError, toPayloadDate, useDuration } from "./helper";
+import type { TFullLine } from "./used-up";
+import { isUsedUp, UsedUpActions, UsedUpMessage, useLineHint } from "./used-up";
 
 type Props = {
   title: string;
@@ -80,11 +82,15 @@ const TimeForm = observer(function TimeForm(props: Props) {
   const [billedError, setBilledError] = useState<string | undefined>();
   const [error, setError] = useState<string | undefined>();
   const [busy, setBusy] = useState<"save" | "throw_away" | undefined>();
+  const [full, setFull] = useState<TFullLine | undefined>();
+  // refs
+  const fullRef = useRef<HTMLParagraphElement>(null);
   // store hooks
   const { data: userProfile } = useUserProfile();
   // hooks
   const { t } = useTranslation();
   const formatDuration = useDuration();
+  const getLineHint = useLineHint();
   const { data: lineData } = useWorkItemLine(
     place?.workspaceSlug ?? "",
     place?.projectId ?? "",
@@ -120,7 +126,56 @@ const TimeForm = observer(function TimeForm(props: Props) {
       : []),
   ];
   const shownLineId = (lineId === undefined ? currentLineId : lineId) ?? NO_LINE;
+  const shownLine = lines.find(({ id }) => id === shownLineId);
+  // Its own time is part of what's used, so it can't be in its own way
+  const isOwnLine = shownLine && shownLine.id === initial.service_id;
+  const lineHint = shownLine && !(isOwnLine && (shownLine.left_minutes ?? 0) <= 0) && getLineHint(shownLine);
   const showsBilled = Boolean(clientName && isBillable && choices?.can_bill);
+
+  // The message about a full line takes the focus once it's there
+  useEffect(() => {
+    if (full) fullRef.current?.focus();
+  }, [full]);
+
+  const save = async (data: TTimeEntryPayload, isSplit = false) => {
+    setBusy("save");
+    try {
+      if ((await onSave(data)) === false) {
+        setBusy(undefined);
+        return;
+      }
+      const left = isSplit && full ? full.conflict.left_minutes : 0;
+      if (full && left > 0)
+        setToast({
+          type: "success",
+          title: t("time.form.saved"),
+          message: t("budget_limits.split.description", {
+            left: formatDuration(left),
+            line: full.conflict.line_name,
+            rest: formatDuration(full.minutes - left),
+          }),
+        });
+      else
+        setToast({
+          type: "success",
+          title: t("time.form.saved"),
+          message: workItem
+            ? t("time.form.saved_message", { duration: formatDuration(data.minutes), name: workItem })
+            : formatDuration(data.minutes),
+        });
+      onClose();
+    } catch (saveError) {
+      if (isUsedUp(saveError))
+        setFull({
+          conflict: saveError,
+          data,
+          minutes: data.is_billable ? (data.billable_minutes ?? data.minutes) : data.minutes,
+          period: shownLine?.period,
+        });
+      else showTimeError(t("time.form.not_saved"), saveError, t("client_portal.common.try_again"));
+      setBusy(undefined);
+    }
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -145,25 +200,11 @@ const TimeForm = observer(function TimeForm(props: Props) {
       ...(showsBilled && billed.trim() !== initialBilled && { billable_minutes: billedMinutes }),
       ...(lineId !== undefined && { service_id: lineId }),
     };
-    setBusy("save");
-    try {
-      if ((await onSave(data)) === false) {
-        setBusy(undefined);
-        return;
-      }
-      setToast({
-        type: "success",
-        title: t("time.form.saved"),
-        message: workItem
-          ? t("time.form.saved_message", { duration: formatDuration(total), name: workItem })
-          : formatDuration(total),
-      });
-      onClose();
-    } catch (saveError) {
-      showTimeError(t("time.form.not_saved"), saveError, t("client_portal.common.try_again"));
-      setBusy(undefined);
-    }
+    await save(data);
   };
+
+  /** Other answers may fit, so the message about the line is over. */
+  const forget = () => setFull(undefined);
 
   const handleThrowAway = async () => {
     if (!onThrowAway) return;
@@ -179,7 +220,7 @@ const TimeForm = observer(function TimeForm(props: Props) {
   };
 
   return (
-    <form onSubmit={(e) => void handleSubmit(e)} noValidate className="flex min-h-0 flex-1 flex-col">
+    <form onSubmit={(e) => void handleSubmit(e)} onChange={forget} noValidate className="flex min-h-0 flex-1 flex-col">
       <DialogMain>
         <DialogHeader>
           <DialogHeading>
@@ -236,7 +277,10 @@ const TimeForm = observer(function TimeForm(props: Props) {
                   variant="select-md"
                   className="w-full max-w-none"
                   value={parseDay(date)}
-                  onChange={(day) => day && setDate(toPayloadDate(day))}
+                  onChange={(day) => {
+                    if (day) setDate(toPayloadDate(day));
+                    forget();
+                  }}
                   maxDate={new Date()}
                   weekStartsOn={userProfile?.start_of_the_week}
                   icon={<CalendarOutline />}
@@ -251,6 +295,13 @@ const TimeForm = observer(function TimeForm(props: Props) {
               label={t("time.form.note")}
               placeholder={t("time.form.note_placeholder")}
               maxLength={500}
+              hint={
+                shownLine?.shares_notes
+                  ? t(clientName ? "budget_limits.entry.shares_notes" : "budget_limits.entry.shares_notes_plain", {
+                      client: clientName ?? "",
+                    })
+                  : undefined
+              }
               value={note}
               onChange={(e) => setNote(e.target.value)}
             />
@@ -260,10 +311,13 @@ const TimeForm = observer(function TimeForm(props: Props) {
                 label={t("budgets.entry.line")}
                 options={lineOptions}
                 value={shownLineId}
-                hint={lines.length > 0 && shownLineId === NO_LINE ? t("budgets.entry.pick_hint") : undefined}
-                onValueChange={(value) =>
-                  setPicked({ issueId: place.issueId, lineId: !value || value === NO_LINE ? null : value })
+                hint={
+                  lines.length > 0 && shownLineId === NO_LINE ? t("budgets.entry.pick_hint") : lineHint || undefined
                 }
+                onValueChange={(value) => {
+                  setPicked({ issueId: place.issueId, lineId: !value || value === NO_LINE ? null : value });
+                  forget();
+                }}
               />
             )}
             {clientName && (
@@ -273,7 +327,10 @@ const TimeForm = observer(function TimeForm(props: Props) {
                 label={t("time.billable")}
                 description={t("time.form.billable_description", { client: clientName })}
                 checked={isBillable}
-                onCheckedChange={setIsBillable}
+                onCheckedChange={(isOn) => {
+                  setIsBillable(isOn);
+                  forget();
+                }}
               />
             )}
             {showsBilled && (
@@ -293,11 +350,21 @@ const TimeForm = observer(function TimeForm(props: Props) {
                 }}
               />
             )}
+            {full && <UsedUpMessage full={full} ref={fullRef} />}
           </div>
         </DialogBody>
       </DialogMain>
       <DialogActions>
-        {onThrowAway && (
+        {full && (
+          <UsedUpActions
+            full={full}
+            busy={busy === "save"}
+            onSave={(data, isSplit) => void save(data, isSplit)}
+            cancelLabel={cancelLabel ?? t("time.form.cancel")}
+            onCancel={onClose}
+          />
+        )}
+        {!full && onThrowAway && (
           <span className="mr-auto">
             <Button
               variant="danger-outline"
@@ -310,22 +377,26 @@ const TimeForm = observer(function TimeForm(props: Props) {
             />
           </span>
         )}
-        <Button
-          variant="secondary"
-          size="md"
-          stretch="auto"
-          label={cancelLabel ?? t("time.form.cancel")}
-          onClick={onClose}
-        />
-        <Button
-          type="submit"
-          variant="primary"
-          size="md"
-          stretch="auto"
-          label={t("time.form.save")}
-          loading={busy === "save"}
-          disabled={busy === "throw_away"}
-        />
+        {!full && (
+          <>
+            <Button
+              variant="secondary"
+              size="md"
+              stretch="auto"
+              label={cancelLabel ?? t("time.form.cancel")}
+              onClick={onClose}
+            />
+            <Button
+              type="submit"
+              variant="primary"
+              size="md"
+              stretch="auto"
+              label={t("time.form.save")}
+              loading={busy === "save"}
+              disabled={busy === "throw_away"}
+            />
+          </>
+        )}
       </DialogActions>
     </form>
   );

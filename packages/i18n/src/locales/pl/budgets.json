@@ -86,9 +86,11 @@
     "left": {
       "hours_left": "Zostało {hours}",
       "hours_over": "{hours} ponad budżet",
+      "over_lines": "{hours} ponad plan w wykorzystanych pozycjach",
       "hours_used": "Wykorzystano {hours}",
       "hours_used_of": "Wykorzystano {used} z {total}",
       "hours_open": "{hours} w pozycjach bez zaplanowanych godzin",
+      "included": "Bez opłaty: wykorzystano {used} z {total}",
       "money_left": "Zostało {amount}",
       "money_over": "{amount} ponad budżet",
       "money_used": "Wykorzystano {amount}",

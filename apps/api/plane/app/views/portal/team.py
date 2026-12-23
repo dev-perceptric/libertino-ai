@@ -64,6 +64,7 @@ from plane.utils.client_portal import (
     person_name,
     portal_settings_data,
 )
+from plane.utils.budget_repricing import reprice_client
 from plane.utils.client_sharing import SharingRefused, close_comments, share_work_item, subscribe
 from plane.utils.closing import CantDelete, delete_record
 from plane.utils.host import base_host
@@ -128,6 +129,11 @@ def company_data(company, is_admin=False, with_money=False, new_requests=None):
     }
 
 
+def set_rate(company, data):
+    company.hourly_rate = data.get("hourly_rate", company.hourly_rate)
+    company.currency = data.get("currency", company.currency)
+
+
 class CompanySerializer(serializers.Serializer):
     name = serializers.CharField(max_length=80)
     project_ids = serializers.ListField(child=serializers.UUIDField(), max_length=100)
@@ -139,6 +145,8 @@ class CompanySerializer(serializers.Serializer):
     monthly_hours = serializers.IntegerField(min_value=1, max_value=10000, required=False, allow_null=True)
     # Empty: the workspace's currency
     currency = serializers.RegexField(r"^[A-Z]{3}$", required=False, allow_blank=True)
+    # Yes to new amounts for hours that were worked already
+    is_confirmed = serializers.BooleanField(required=False)
 
 
 class NewClientSerializer(serializers.Serializer):
@@ -275,9 +283,8 @@ class ClientsBaseView(NeedsModule, BaseAPIView):
             company.workspace = workspace
             company.name = data.get("name", company.name)
             company.shares_new_work = data.get("shares_new_work", company.shares_new_work)
-            company.hourly_rate = data.get("hourly_rate", company.hourly_rate)
             company.monthly_hours = data.get("monthly_hours", company.monthly_hours)
-            company.currency = data.get("currency", company.currency)
+            set_rate(company, data)
             if project_ids is not None:
                 # An admin can only open projects they work in to a client
                 allowed = visible_project_ids(self.request.user, slug)
@@ -375,9 +382,15 @@ class ClientEndpoint(ClientsBaseView):
     def patch(self, request, slug, company_id):
         serializer = CompanySerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
-        company = ClientCompany.objects.get(pk=company_id, workspace__slug=slug)
+        data = serializer.validated_data
         try:
-            self.save_company(slug, company, serializer.validated_data)
+            with transaction.atomic():
+                company = ClientCompany.objects.select_for_update().get(pk=company_id, workspace__slug=slug)
+                repricing = reprice_client(company, lambda: set_rate(company, data))
+                if repricing.rows and not data.get("is_confirmed"):
+                    return Response(repricing.question, status=status.HTTP_409_CONFLICT)
+                self.save_company(slug, company, data)
+                repricing.record(actor=request.user)
         except IntegrityError:
             return bad_request("You already have a client with this name.", field="name")
         return self.company_response(slug, company_id)

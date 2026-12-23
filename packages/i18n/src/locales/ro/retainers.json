@@ -1,0 +1,169 @@
+{
+  "retainers": {
+    "every": {
+      "week": "În fiecare săptămână",
+      "month": "În fiecare lună",
+      "quarter": "În fiecare trimestru",
+      "year": "În fiecare an"
+    },
+    "kind": {
+      "label": "Tip",
+      "one_off": "O singură dată",
+      "retainer": "Abonament",
+      "period": "Lună"
+    },
+    "wizard": {
+      "retainer": "Ore în fiecare lună",
+      "retainer_description": "Clientul plătește aceeași sumă în fiecare lună pentru un număr de ore stabilit.",
+      "pays_question": "Pentru ce plătește {client}?",
+      "pays_agreed": "Orele stabilite, folosite sau nu",
+      "pays_agreed_description": "Aceeași sumă în fiecare lună. Vedeți câte ore au rămas.",
+      "pays_worked": "Orele pe care le lucrați",
+      "pays_worked_description": "Fără un număr fix. Clientul plătește pentru ce faceți.",
+      "every_question": "Cât de des o ia de la capăt?",
+      "every_description": "Orele stabilite sunt disponibile din nou de fiecare dată.",
+      "hours_question": "{every, select, week {Câte ore în fiecare săptămână?} month {Câte ore în fiecare lună?} quarter {Câte ore în fiecare trimestru?} other {Câte ore în fiecare an?}}",
+      "hours_description": "{every, select, week {Orele nefolosite expiră la sfârșitul săptămânii. Puteți schimba asta mai târziu.} month {Orele nefolosite expiră la sfârșitul lunii. Puteți schimba asta mai târziu.} quarter {Orele nefolosite expiră la sfârșitul trimestrului. Puteți schimba asta mai târziu.} other {Orele nefolosite expiră la sfârșitul anului. Puteți schimba asta mai târziu.}}",
+      "fee": "{every, select, week {Asta înseamnă {amount} pe săptămână.} month {Asta înseamnă {amount} pe lună.} quarter {Asta înseamnă {amount} pe trimestru.} other {Asta înseamnă {amount} pe an.}}",
+      "starts_question": "Când începe?",
+      "starts_description": "{every, select, week {Prima săptămână se deschide în acea zi.} month {Prima lună se deschide în acea zi.} quarter {Primul trimestru se deschide în acea zi.} other {Primul an se deschide în acea zi.}}",
+      "starts_required": "Alegeți o primă zi.",
+      "first_question": "{every, select, week {Cât plătește clientul pentru prima săptămână?} month {Cât plătește clientul pentru prima lună?} quarter {Cât plătește clientul pentru primul trimestru?} other {Cât plătește clientul pentru primul an?}}",
+      "first_description": "Are {days} din {of_days} zile, pentru că începeți pe {date}.",
+      "first_full": "Toată suma",
+      "first_by_day": "În funcție de zile",
+      "first_amount": "{hours}, {amount}",
+      "amounts_failed": "Nu am putut calcula sumele.",
+      "try_again": "Încercați din nou",
+      "replaces": "Înlocuiește cele {hours} pe lună de la client."
+    },
+    "offer": {
+      "title": "{client} are {hours} pe lună. Transformați-le într-un buget, ca ambele părți să vadă ce a rămas.",
+      "action": "Creați un buget"
+    },
+    "since": "{every, select, week {În fiecare săptămână · din {date}} month {În fiecare lună · din {date}} quarter {În fiecare trimestru · din {date}} other {În fiecare an · din {date}}}",
+    "badge": {
+      "paused": "În pauză",
+      "paused_until": "În pauză până la {period}",
+      "pauses": "În pauză din {period}",
+      "stops": "Se oprește după {period}"
+    },
+    "switch": {
+      "label": "Alegeți o perioadă",
+      "show": "Afișați {period}",
+      "current": "{every, select, week {Săptămâna aceasta} month {Luna aceasta} quarter {Trimestrul acesta} other {Anul acesta}}",
+      "past": "{period} s-a încheiat, deci ce s-a stabilit atunci rămâne la fel.",
+      "gone": "Perioada aceea nu mai există. Iată cea mai recentă."
+    },
+    "answer": {
+      "own_current": "{every, select, week {{hours} săptămâna aceasta} month {{hours} luna aceasta} quarter {{hours} trimestrul acesta} other {{hours} anul acesta}}",
+      "own": "{hours} pentru {period}",
+      "from": "+ {hours} din {period}",
+      "taken": "− {hours} folosite deja în {period}",
+      "by_hand": "+ {hours} setate manual",
+      "by_hand_less": "− {hours} setate manual",
+      "used": "{hours} folosite",
+      "nobody_pays": "{hours} oferite gratuit",
+      "extra_billed": "+ {amount} pentru {hours} în plus",
+      "extra": "+ {amount} în plus",
+      "extra_hours": "{hours} facturate în plus",
+      "from_next": "{hours} se scad din {period}",
+      "fee": "{amount} pentru {period}",
+      "not_there": "Nu face parte din {period}",
+      "upcoming": "{terms} din {date}",
+      "upcoming_price": "{quantity} la {price}",
+      "upcoming_rules": "Regulile pentru orele nefolosite și cele în plus se schimbă pe {date}"
+    },
+    "state": {
+      "no_start": "{every, select, week {Alegeți o primă zi și se deschide prima săptămână.} month {Alegeți o primă zi și se deschide prima lună.} quarter {Alegeți o primă zi și se deschide primul trimestru.} other {Alegeți o primă zi și se deschide primul an.}}",
+      "starts": "Începe pe {date}.",
+      "paused_until": "{every, select, week {În pauză. Săptămâna următoare se deschide pe {date}.} month {În pauză. Luna următoare se deschide pe {date}.} quarter {În pauză. Trimestrul următor se deschide pe {date}.} other {În pauză. Anul următor se deschide pe {date}.}}",
+      "paused": "{every, select, week {În pauză. Nu se deschide o săptămână nouă până nu reluați.} month {În pauză. Nu se deschide o lună nouă până nu reluați.} quarter {În pauză. Nu se deschide un trimestru nou până nu reluați.} other {În pauză. Nu se deschide un an nou până nu reluați.}}",
+      "paused_member": "{every, select, week {În pauză. Deocamdată nu se deschide o săptămână nouă.} month {În pauză. Deocamdată nu se deschide o lună nouă.} quarter {În pauză. Deocamdată nu se deschide un trimestru nou.} other {În pauză. Deocamdată nu se deschide un an nou.}}",
+      "closed": "{period}: perioadă închisă. Timpul nou se salvează fără linie, iar un administrator îl poate repartiza."
+    },
+    "chart": {
+      "title": "Orele în timp",
+      "bar": "{period}: {used} din {available}",
+      "bar_open": "{period}: {used}",
+      "available": "Linia arată câte ore au fost disponibile",
+      "early": "Un contur înseamnă că perioada a fost deschisă mai devreme"
+    },
+    "correction": {
+      "action": "Corectați orele",
+      "title": "Ore reportate în {period}",
+      "hours": "Ore",
+      "hours_hint": "Folosiți semnul minus dacă perioada începe cu mai puține ore.",
+      "worked_out": "Din timpul înregistrat au rezultat {hours}.",
+      "note": "De ce?",
+      "note_required": "Scrieți de ce, ca și alții să înțeleagă mai târziu.",
+      "set_by": "Setat la {hours} de {name}: {note}",
+      "set_by_only": "Setat la {hours} de {name}",
+      "set": "Setat manual la {hours}: {note}",
+      "set_only": "Setat manual la {hours}",
+      "remove": "Folosiți numărul calculat"
+    },
+    "list": {
+      "left": "Rămase în {period}: {hours}",
+      "over": "{hours} peste, în {period}",
+      "used": "{hours} folosite în {period}"
+    },
+    "change": {
+      "title": "De când?",
+      "next": "Din {date}",
+      "next_description": "{period} rămâne la fel.",
+      "current": "Din {date}",
+      "current_fee": "Suma pentru {period} trece de la {before} la {after}.",
+      "current_plain": "Se schimbă și {period}.",
+      "save": "Salvați",
+      "cancel": "Anulați",
+      "fee_title": "Schimbați suma pentru {period}?",
+      "fee_description": "Trece de la {before} la {after}.",
+      "fee_confirm": "Schimbați",
+      "next_resumed": "Când se reia după pauză",
+      "next_resumed_description": "Până atunci totul rămâne la fel.",
+      "label": "{every, select, week {Alegeți săptămâna în care începe această schimbare.} month {Alegeți luna în care începe această schimbare.} quarter {Alegeți trimestrul în care începe această schimbare.} other {Alegeți anul în care începe această schimbare.}}"
+    },
+    "rules": {
+      "unused": "Orele pe care nu le folosesc",
+      "end": "Expiră",
+      "end_description": "{every, select, week {Ce rămâne expiră la sfârșitul săptămânii.} month {Ce rămâne expiră la sfârșitul lunii.} quarter {Ce rămâne expiră la sfârșitul trimestrului.} other {Ce rămâne expiră la sfârșitul anului.}}",
+      "roll_over": "Se reportează",
+      "roll_over_description": "{every, select, week {Ce rămâne se adaugă la săptămâna următoare, iar orele cele mai vechi se folosesc primele.} month {Ce rămâne se adaugă la luna următoare, iar orele cele mai vechi se folosesc primele.} quarter {Ce rămâne se adaugă la trimestrul următor, iar orele cele mai vechi se folosesc primele.} other {Ce rămâne se adaugă la anul următor, iar orele cele mai vechi se folosesc primele.}}",
+      "roll_over_for": "Se reportează pentru un timp",
+      "roll_over_for_description": "Ce rămâne se adaugă și aici, dar numai cât timp stabiliți.",
+      "lasts": "Cât timp sunt valabile",
+      "lasts_count": "{every, select, week {{count, plural, one {# săptămână} few {# săptămâni} other {# de săptămâni}}} month {{count, plural, one {# lună} few {# luni} other {# de luni}}} quarter {{count, plural, one {# trimestru} few {# trimestre} other {# de trimestre}}} other {{count, plural, one {# an} few {# ani} other {# de ani}}}}",
+      "extra": "Ore peste limită",
+      "given_away": "Oferite gratuit",
+      "given_away_description": "Nu le plătește nimeni.",
+      "billed": "Facturate în plus",
+      "billed_description": "Clientul plătește fiecare oră peste suma fixă.",
+      "from_next": "{every, select, week {Scăzute din săptămâna următoare} month {Scăzute din luna următoare} quarter {Scăzute din trimestrul următor} other {Scăzute din anul următor}}",
+      "from_next_description": "{every, select, week {Săptămâna următoare începe cu mai puține ore.} month {Luna următoare începe cu mai puține ore.} quarter {Trimestrul următor începe cu mai puține ore.} other {Anul următor începe cu mai puține ore.}}"
+    },
+    "pause": {
+      "action": "Puneți în pauză",
+      "title": "Puneți acest abonament în pauză?",
+      "description": "{every, select, week {În timpul pauzei nu se deschide o săptămână nouă, deci nu există ore și nici sumă de plată.} month {În timpul pauzei nu se deschide o lună nouă, deci nu există ore și nici sumă de plată.} quarter {În timpul pauzei nu se deschide un trimestru nou, deci nu există ore și nici sumă de plată.} other {În timpul pauzei nu se deschide un an nou, deci nu există ore și nici sumă de plată.}}",
+      "from": "De când?",
+      "until": "Până când?",
+      "until_resumed": "Până îl reiau",
+      "until_end": "Până la sfârșitul perioadei {period}",
+      "resume": "Reluați",
+      "undo": "Anulați pauza"
+    },
+    "stop": {
+      "action": "Opriți",
+      "title": "Opriți acest abonament?",
+      "question": "{every, select, week {Care este ultima săptămână?} month {Care este ultima lună?} quarter {Care este ultimul trimestru?} other {Care este ultimul an?}}",
+      "description": "Tot ce a fost până acum rămâne la fel.",
+      "confirm": "Opriți",
+      "keep_going": "Continuați-l"
+    },
+    "open_next": "{every, select, week {Deschideți săptămâna următoare} month {Deschideți luna următoare} quarter {Deschideți trimestrul următor} other {Deschideți anul următor}}",
+    "opened": "{period}: perioadă deschisă",
+    "closes_after": "{every, select, week {Zile până la închiderea unei săptămâni} month {Zile până la închiderea unei luni} quarter {Zile până la închiderea unui trimestru} other {Zile până la închiderea unui an}}",
+    "closes_after_hint": "După aceea, timpul nou se salvează fără linie, iar un administrator îl poate repartiza."
+  }
+}

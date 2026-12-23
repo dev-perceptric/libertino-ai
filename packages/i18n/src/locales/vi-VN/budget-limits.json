@@ -1,0 +1,83 @@
+{
+  "budget_limits": {
+    "notify": {
+      "first": "{line} đã dùng {percent}% ({budget})",
+      "first_in": "{line} đã dùng {percent}% cho {period} ({budget})",
+      "second": "{line} đã dùng hết ({budget})",
+      "second_in": "{line} đã dùng hết cho {period} ({budget})"
+    },
+    "when": {
+      "label": "Khi đã dùng hết",
+      "tell": "Báo cho người phụ trách",
+      "tell_description": "Công việc vẫn tiếp tục.",
+      "ask": "Hỏi trước",
+      "ask_description": "Mọi người thấy là đã hết nhưng vẫn lưu được.",
+      "stop": "Dừng",
+      "stop_description": "Thời gian mới bị từ chối. Mọi người có thể lưu mà không có dòng."
+    },
+    "warn": {
+      "label": "Cảnh báo ở mức",
+      "first": "Cảnh báo đầu tiên (%)",
+      "second": "Cảnh báo thứ hai (%)",
+      "hint": "Người phụ trách nhận tin nhắn mỗi khi một dòng đạt đến mức này.",
+      "invalid": "Nhập một số nguyên từ {min} đến {max}."
+    },
+    "entry": {
+      "left": "Còn {hours}",
+      "left_in": "Còn {hours} trong {period}",
+      "used_up": "Dòng này đã dùng hết.",
+      "used_up_in": "Dòng này đã dùng hết cho {period}.",
+      "shares_notes": "{client} có thể đọc ghi chú này.",
+      "shares_notes_plain": "Khách hàng có thể đọc ghi chú này.",
+      "open": "Hãy sửa mục này để chọn cách xử lý."
+    },
+    "question": {
+      "left": "{line} còn {left}, và mục này là {minutes}.",
+      "left_in": "{line} còn {left} trong {period}, và mục này là {minutes}.",
+      "none": "{line} đã dùng hết.",
+      "none_in": "{line} đã dùng hết cho {period}.",
+      "save_anyway": "Vẫn lưu",
+      "save_without": "Lưu không có dòng",
+      "split": "Chia ra: {left} vào đây, phần còn lại không có dòng",
+      "save_all_without": "Lưu tất cả không có dòng"
+    },
+    "split": {
+      "title": "Một phần thời gian này chưa nằm trong ngân sách",
+      "description": "{left} đã vào {line}. Còn {rest} chưa nằm trong ngân sách.",
+      "description_all": "{line} đã dùng hết, nên {rest} chưa nằm trong ngân sách."
+    },
+    "client": {
+      "row": "{client} thấy: {what}",
+      "row_nothing": "không gì cả",
+      "row_hours": "số giờ",
+      "row_money": "số giờ và số tiền",
+      "change": "Thay đổi",
+      "title": "{client} có thể thấy gì?",
+      "nothing": "Không gì cả",
+      "nothing_description": "Ngân sách này không có trong cổng thông tin của họ.",
+      "starts_over": "{client} không thấy gì về ngân sách này cho đến khi bạn chia sẻ.",
+      "hours": "Số giờ",
+      "hours_description": "Những gì đã thỏa thuận, đã dùng và dùng vào việc gì.",
+      "money": "Số giờ và số tiền",
+      "money_description": "Số tiền chỉ hiện với người liên hệ phụ trách hóa đơn.",
+      "names": "Hiện ai đã làm việc",
+      "notes": "Chia sẻ ghi chú của các mục thời gian",
+      "notes_description": "Chỉ những ghi chú viết từ bây giờ.",
+      "emails": "Gửi email ở mức {first}% và {second}%",
+      "emails_description": "Khi họ đã dùng chừng đó trong tổng số giờ của mình.",
+      "never": "Họ không bao giờ thấy số giờ dự kiến, giới hạn, chi phí hoặc giờ bạn làm miễn phí.",
+      "preview": "Xem với tư cách {client}",
+      "nobody": "Chưa có ai ở {client} tham gia cổng thông tin.",
+      "people": "Mời ai đó",
+      "label": "Trong cổng thông tin của họ"
+    },
+    "repricing": {
+      "title": "Điều này thay đổi những giờ đã làm",
+      "description": "{count, plural, one {# ngân sách thay đổi số tiền.} other {# ngân sách thay đổi số tiền.}}",
+      "row": "{hours} đổi từ {before} thành {after}",
+      "confirm_rate": "Đổi đơn giá",
+      "confirm_client": "Đổi khách hàng",
+      "cancel": "Để nguyên"
+    }
+  }
+}

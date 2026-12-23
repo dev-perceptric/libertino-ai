@@ -15,9 +15,10 @@ from rest_framework.response import Response
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.app.views.portal.team import ClientsBaseView
-from plane.db.models import ClientCompany, Project, ProjectMember, WorkspaceMember
+from plane.db.models import BudgetState, ClientCompany, Project, ProjectMember, WorkspaceMember
 from plane.db.models.project import ProjectNetwork
 from plane.utils.activity import record_activity
+from plane.utils.budget_periods import arrange_periods, running_retainers
 from plane.utils.closing import ClosingError, close_project, closing_data, is_lead, reopen_project
 
 
@@ -82,6 +83,12 @@ class ProjectCloseEndpoint(BaseAPIView):
 class ClientArchiveEndpoint(ClientsBaseView):
     """An archived client can't open the portal. Projects, hours and files stay with the team."""
 
+    @staticmethod
+    def open_this_month(company):
+        """Their retainers go on with this month. Nothing ran in the meantime, so nobody owes a fee for it."""
+        for budget in running_retainers().filter(client=company, state=BudgetState.ACTIVE).order_by("id"):
+            arrange_periods(budget, skip_missed=True)
+
     def set_archived(self, request, slug, company_id, archived):
         with transaction.atomic():
             company = ClientCompany.objects.select_for_update().get(pk=company_id, workspace__slug=slug)
@@ -89,6 +96,8 @@ class ClientArchiveEndpoint(ClientsBaseView):
                 company.archived_at = timezone.now() if archived else None
                 company.save(update_fields=["archived_at", "updated_at"])
                 record_activity(company, "closed" if archived else "reopened", actor=request.user)
+                if not archived:
+                    self.open_this_month(company)
         return self.company_response(slug, company_id)
 
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")

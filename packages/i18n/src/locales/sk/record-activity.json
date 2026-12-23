@@ -46,7 +46,8 @@
       "placeholder": "Neobsadené miesta",
       "time_off": "Neprítomnosti",
       "report": "Reporty",
-      "automation": "Automatizácie"
+      "automation": "Automatizácie",
+      "budget": "Rozpočty"
     },
     "webhooks": {
       "title": "Ďalšie záznamy",

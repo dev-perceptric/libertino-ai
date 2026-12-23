@@ -1,0 +1,83 @@
+{
+  "budget_limits": {
+    "notify": {
+      "first": "{line} sudah terpakai {percent}% ({budget})",
+      "first_in": "{line} sudah terpakai {percent}% untuk {period} ({budget})",
+      "second": "{line} sudah habis ({budget})",
+      "second_in": "{line} sudah habis untuk {period} ({budget})"
+    },
+    "when": {
+      "label": "Saat sudah habis",
+      "tell": "Beri tahu penanggung jawab",
+      "tell_description": "Pekerjaan tetap berjalan.",
+      "ask": "Tanya dulu",
+      "ask_description": "Orang melihat bahwa barisnya habis, dan tetap bisa menyimpan.",
+      "stop": "Hentikan",
+      "stop_description": "Waktu baru ditolak. Orang bisa menyimpannya tanpa baris."
+    },
+    "warn": {
+      "label": "Beri peringatan pada",
+      "first": "Peringatan pertama (%)",
+      "second": "Peringatan kedua (%)",
+      "hint": "Penanggung jawab mendapat pesan setiap kali sebuah baris sampai di sini.",
+      "invalid": "Masukkan bilangan bulat dari {min} sampai {max}."
+    },
+    "entry": {
+      "left": "Sisa {hours}",
+      "left_in": "Sisa {hours} di {period}",
+      "used_up": "Baris ini sudah habis.",
+      "used_up_in": "Baris ini sudah habis untuk {period}.",
+      "shares_notes": "{client} bisa membaca catatan ini.",
+      "shares_notes_plain": "Klien bisa membaca catatan ini.",
+      "open": "Edit entrinya untuk memilih apa yang terjadi dengannya."
+    },
+    "question": {
+      "left": "Sisa {line} adalah {left}, dan ini {minutes}.",
+      "left_in": "Sisa {line} di {period} adalah {left}, dan ini {minutes}.",
+      "none": "{line} sudah habis.",
+      "none_in": "{line} sudah habis untuk {period}.",
+      "save_anyway": "Tetap simpan",
+      "save_without": "Simpan tanpa baris",
+      "split": "Bagi: {left} di sini, sisanya tanpa baris",
+      "save_all_without": "Simpan semuanya tanpa baris"
+    },
+    "split": {
+      "title": "Sebagian waktu ini belum masuk anggaran",
+      "description": "{left} masuk ke {line}. Sisanya, {rest}, belum masuk anggaran.",
+      "description_all": "{line} sudah habis, jadi {rest} belum masuk anggaran."
+    },
+    "client": {
+      "row": "{client} melihat: {what}",
+      "row_nothing": "tidak ada",
+      "row_hours": "jam",
+      "row_money": "jam dan jumlah uang",
+      "change": "Ubah",
+      "title": "Apa yang bisa dilihat {client}?",
+      "nothing": "Tidak ada",
+      "nothing_description": "Anggaran ini tidak ada di portal mereka.",
+      "starts_over": "{client} tidak melihat apa pun dari anggaran ini sampai Anda membagikannya.",
+      "hours": "Jam",
+      "hours_description": "Apa yang disepakati, apa yang terpakai, dan untuk apa.",
+      "money": "Jam dan jumlah uang",
+      "money_description": "Jumlah uang hanya terlihat oleh kontak yang mengurus faktur.",
+      "names": "Tampilkan siapa yang mengerjakan",
+      "notes": "Bagikan catatan pada entri waktu",
+      "notes_description": "Hanya catatan yang ditulis mulai sekarang.",
+      "emails": "Kirim email pada {first}% dan {second}%",
+      "emails_description": "Saat mereka sudah memakai sebanyak itu dari semua jamnya.",
+      "never": "Mereka tidak pernah melihat jam yang direncanakan, batas, biaya internal, atau jam yang Anda gratiskan.",
+      "preview": "Lihat sebagai {client}",
+      "nobody": "Belum ada orang dari {client} yang bergabung ke portal.",
+      "people": "Undang seseorang",
+      "label": "Di portal mereka"
+    },
+    "repricing": {
+      "title": "Ini mengubah jam yang sudah dikerjakan",
+      "description": "{count, plural, one {Jumlah pada # anggaran berubah.} other {Jumlah pada # anggaran berubah.}}",
+      "row": "{hours} berubah dari {before} menjadi {after}",
+      "confirm_rate": "Ubah tarif",
+      "confirm_client": "Ubah klien",
+      "cancel": "Biarkan saja"
+    }
+  }
+}

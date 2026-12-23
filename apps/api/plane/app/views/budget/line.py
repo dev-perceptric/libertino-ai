@@ -11,19 +11,47 @@ from django.utils import timezone
 
 # Third party imports
 from rest_framework import serializers, status
-from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import allow_permission
-from plane.app.views.budget.base import TEAM, amount_text, check_price, refuse
+from plane.app.views.budget.base import TEAM, ConflictError, amount_text, check_price, refuse
 from plane.app.views.budget.detail import BudgetDetailView
-from plane.db.models import Billing, BudgetSection, KindOfWork, PriceUnit, Service, TimeEntry
-from plane.utils.budget import LineSums, live_time, usual_price
+from plane.db.models import (
+    Billing,
+    BudgetKind,
+    BudgetSection,
+    ExtraHours,
+    KindOfWork,
+    PeriodState,
+    PriceUnit,
+    Service,
+    ServicePeriod,
+    TimeEntry,
+    UnusedHours,
+    WhenUsedUp,
+)
+from plane.utils.budget import ZERO, LineSums, live_time, usual_price
+from plane.utils.budget_history import (
+    line_facts,
+    month_changed,
+    record_deleted_line,
+    record_line,
+    record_moved_lines,
+    record_new_lines,
+    record_section,
+    section_facts,
+    term_facts,
+)
+from plane.utils.budget_limits import budget_changed
+from plane.utils.budget_periods import TERMS, change_terms, planned_change, retainer_periods, start_line, stop_line
 from plane.utils.client_portal import person_name
 
 MAX_LINES = 200
 MAX_PLANNED_MINUTES = 60 * 100_000
-TYPED = ("name", "text", "billing", "has_ceiling", "quantity", "unit", "price", "discount", "planned_minutes")
+TYPED = (
+    *("name", "text", "billing", "has_ceiling", "quantity", "unit", "price", "discount", "planned_minutes"),
+    *("when_used_up", "unused", "unused_lasts", "extra"),
+)
 
 
 class LineSerializer(serializers.Serializer):
@@ -41,16 +69,26 @@ class LineSerializer(serializers.Serializer):
         min_value=0, max_value=MAX_PLANNED_MINUTES, allow_null=True, required=False
     )
     is_closed = serializers.BooleanField(required=False)
+    when_used_up = serializers.ChoiceField(choices=WhenUsedUp.choices, required=False)
+    # Only in a retainer
+    unused = serializers.ChoiceField(choices=UnusedHours.choices, required=False)
+    unused_lasts = serializers.IntegerField(min_value=1, max_value=3, allow_null=True, required=False)
+    extra = serializers.ChoiceField(choices=ExtraHours.choices, required=False)
 
 
-class ChangeLineSerializer(LineSerializer):
+class AppliesFromSerializer(serializers.Serializer):
+    # In a retainer: which month a change starts in
+    applies_from = serializers.ChoiceField(choices=["next", "current"], default="next")
+
+
+class ChangeLineSerializer(LineSerializer, AppliesFromSerializer):
     # The version this person was looking at
     version = serializers.IntegerField(required=False)
     # They saw what this does to hours that were worked already
     is_confirmed = serializers.BooleanField(required=False, default=False)
 
 
-class NewLinesSerializer(serializers.Serializer):
+class NewLinesSerializer(AppliesFromSerializer):
     lines = LineSerializer(many=True, min_length=1, max_length=MAX_LINES)
 
 
@@ -100,10 +138,32 @@ def fill_line(line, budget, data):
         # Follows the quantity
         line.planned_minutes = None
     check_price(line.price, budget.currency)
+    if budget.kind == BudgetKind.RETAINER:
+        line.has_ceiling = False
+        fill_rules(line, budget)
+    else:
+        line.unused, line.unused_lasts, line.extra = UnusedHours.END, None, ExtraHours.GIVEN_AWAY
+
+
+def fill_rules(line, budget):
+    """What a retainer asks of a line, and what happens with hours that are left or over."""
+    if line.billing in (Billing.HOURS, Billing.NOT_BILLED) and line.quantity is None:
+        refuse(f"Say how many hours a {budget.every} this is.", field="quantity")
+    if line.billing != Billing.HOURS:
+        # A fixed line is a fee, such as hosting
+        line.unused, line.extra = UnusedHours.END, ExtraHours.GIVEN_AWAY
+    if line.unused != UnusedHours.ROLL_OVER_FOR:
+        line.unused_lasts = None
+    elif line.unused_lasts is None:
+        refuse(f"Say how many {budget.every}s unused hours last: 1, 2 or 3.", field="unused_lasts")
 
 
 def add_lines(budget, rows):
-    """New lines go below the ones that are there. Work in hours starts with the client's hourly rate."""
+    """New lines go below the ones that are there. Work in hours starts with the client's hourly rate.
+
+    In a retainer they still have to go in its months: ``arrange_periods`` for a new one, else ``start_line``.
+    """
+    lines = []
     last = budget.services.aggregate(last=Max("sort_order"))["last"] or 0
     for position, data in enumerate(rows, start=last + 1):
         line = Service(budget=budget, sort_order=position)
@@ -111,41 +171,45 @@ def add_lines(budget, rows):
             data = {**data, "price": usual_price(budget, data.get("unit", PriceUnit.HOUR))}
         fill_line(line, budget, data)
         line.save()
+        lines.append(line)
+    return lines
 
 
-class ConflictError(Exception):
-    """Someone has to look before this can be saved."""
-
-    def __init__(self, **payload):
-        super().__init__(payload["error"])
-        self.payload = payload
+def earlier_months(line, today):
+    """What this line keeps for the months that are over."""
+    months = ServicePeriod.objects.filter(service=line, period__ends_on__lt=today, period__deleted_at__isnull=True)
+    return months.exclude(period__state=PeriodState.SKIPPED)
 
 
 class BudgetLinesEndpoint(BudgetDetailView):
     @allow_permission(TEAM, level="WORKSPACE")
     def post(self, request, slug, budget_id):
         """Add one line, or all the rows someone pasted."""
-        budget = self.budget_to_change(budget_id)
         serializer = NewLinesSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
-            add_lines(budget, serializer.validated_data["lines"])
+            budget = self.budget_to_change(budget_id, for_update=True)
+            lines, applies_from = serializer.validated_data["lines"], serializer.validated_data["applies_from"]
+            today = self.day_there(budget)
+            lines = add_lines(budget, lines)
+            if budget.kind == BudgetKind.RETAINER:
+                for line in lines:
+                    start_line(line, applies_from, today)
+            record_new_lines(budget, lines, actor=request.user, month=month_changed(lines[0], applies_from, today))
+            budget_changed(budget.id)
         return self.detail(budget_id, status.HTTP_201_CREATED)
 
 
 class BudgetLineEndpoint(BudgetDetailView):
     @allow_permission(TEAM, level="WORKSPACE")
     def patch(self, request, slug, budget_id, line_id):
-        budget = self.budget_to_change(budget_id)
         serializer = ChangeLineSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         if "version" not in serializer.validated_data:
             refuse("Say which version of the line you changed.", field="version")
-        try:
-            with transaction.atomic():
-                self.change(budget, line_id, serializer.validated_data)
-        except ConflictError as conflict:
-            return Response(conflict.payload, status=status.HTTP_409_CONFLICT)
+        with transaction.atomic():
+            budget = self.budget_to_change(budget_id, for_update=True)
+            self.change(budget, line_id, serializer.validated_data)
         return self.detail(budget_id)
 
     def change(self, budget, line_id, data):
@@ -159,6 +223,20 @@ class BudgetLineEndpoint(BudgetDetailView):
                 changed_by=person_name(line.updated_by or line.created_by),
                 budget=self.detail_data(budget.id),
             )
+        before = line_facts(line)
+        if budget.kind == BudgetKind.RETAINER:
+            today = self.day_there(budget)
+            # A change that waits for next month is on the line already. In this month's history, this month counts
+            now = planned_change(line, today) if data.get("applies_from") == "current" else {}
+            changed = self.change_month(budget, line, data)
+            before |= term_facts({name: value for name, value in now.items() if name in changed})
+        else:
+            self.change_one_off(budget, line, data)
+        month = month_changed(line, data.get("applies_from", "next"), self.day_there(budget))
+        record_line(line, before, actor=self.request.user, month=month)
+        budget_changed(budget.id)
+
+    def change_one_off(self, budget, line, data):
         time = list(live_time().filter(service=line).values_list("minutes", "billable_minutes"))
         worked, billed = sum(minutes for minutes, _ in time), sum(minutes for _, minutes in time)
         before = LineSums(line, worked, billed, self.today)
@@ -167,25 +245,89 @@ class BudgetLineEndpoint(BudgetDetailView):
         # What the client pays for these hours. When that stays the same, what they use up can still change
         amount = "earned" if before.earned != after.earned else "used"
         old, new = getattr(before, amount), getattr(after, amount)
-        if time and old != new and not data.get("is_confirmed"):
-            raise ConflictError(
-                code="price_change",
-                error="This changes what hours that were worked already come to.",
-                minutes=after.used_minutes,
-                before=amount_text(old, budget.currency),
-                after=amount_text(new, budget.currency),
-            )
+        if time and old != new:
+            error = "This changes what hours that were worked already come to."
+            self.ask_about_price(budget, old, new, after.used_minutes, data, error)
         line.version += 1
         line.save()
 
+    def change_month(self, budget, line, data):
+        """New terms start with the next month, or with this one when someone says so. Earlier ones keep theirs.
+
+        Answers which terms changed.
+        """
+        today = self.day_there(budget)
+        old = {name: getattr(line, name) for name in ("billing", "unit", *TERMS)}
+        was_closed = line.closed_at is not None
+        before = self.month_of(budget, line, today)
+        fill_line(line, budget, data)
+        if (line.billing, line.unit) != (old["billing"], old["unit"]):
+            if line.time_entries.exists():
+                refuse("This line has time on it. Close it, and add a new line instead.")
+            # These two aren't kept per month, so they would change what earlier ones came to
+            if earlier_months(line, today).exists():
+                refuse(
+                    f"This line is part of earlier {budget.every}s. Close it, and add a new line instead.",
+                )
+        applies_from = data.get("applies_from", "next")
+        line.version += 1
+        line.save()
+        # A price that's left out follows the client, and what they pay may have changed since. Only typing counts
+        changed = {name for name in TERMS if getattr(line, name) != old[name]}
+        if applies_from == "current":
+            # What was saved for next month is brought forward by typing it again
+            changed |= set(TERMS) & set(data)
+            changed |= {"unused_lasts"} if "unused" in changed else set()
+        change_terms(line, applies_from, today, changed)
+        if line.closed_at and not was_closed:
+            stop_line(line, today)
+        elif was_closed and not line.closed_at:
+            start_line(line, applies_from, today)
+        after = self.month_of(budget, line, today)
+        # A line that's back in this month brings its fee
+        total = before.total if before else ZERO
+        if after and (before or was_closed) and total != after.total:
+            error = f"This changes the fee of this {budget.every}."
+            self.ask_about_price(budget, total, after.total, after.used_minutes, data, error)
+        return changed
+
+    @staticmethod
+    def month_of(budget, line, today):
+        """The sums of this line in the month of today, if it's in it."""
+        for month in retainer_periods([budget], today)[budget.id]:
+            if month.period.starts_on <= today <= month.period.ends_on:
+                return next((sums for sums in month.lines if sums.line.id == line.id), None)
+        return None
+
+    @staticmethod
+    def ask_about_price(budget, before, after, minutes, data, error):
+        """Undoes the change by raising, unless they said yes already."""
+        if not data.get("is_confirmed"):
+            raise ConflictError(
+                code="price_change",
+                error=error,
+                minutes=minutes,
+                before=amount_text(before, budget.currency),
+                after=amount_text(after, budget.currency),
+            )
+
     @allow_permission(TEAM, level="WORKSPACE")
     def delete(self, request, slug, budget_id, line_id):
-        budget = self.budget_to_change(budget_id)
         with transaction.atomic():
+            budget = self.budget_to_change(budget_id, for_update=True)
             line = Service.objects.select_for_update().get(pk=line_id, budget=budget)
             if TimeEntry.objects.filter(service=line).exists():
                 refuse("This line has time on it. Close it instead, so nobody adds more.")
+            if earlier_months(line, self.day_there(budget)).exists():
+                refuse(
+                    f"This line is part of earlier {budget.every}s. Close it instead: it takes no more time, "
+                    f"and its fee stops after this {budget.every}."
+                )
+            ServicePeriod.objects.filter(service=line, period__deleted_at__isnull=True).delete()
             line.work_items.all().delete()
+            line.budget = budget
+            record_deleted_line(line, actor=request.user)
+            budget_changed(budget.id)
             line.delete()
         return self.detail(budget_id)
 
@@ -193,31 +335,39 @@ class BudgetLineEndpoint(BudgetDetailView):
 class BudgetSectionsEndpoint(BudgetDetailView):
     @allow_permission(TEAM, level="WORKSPACE")
     def post(self, request, slug, budget_id):
-        budget = self.budget_to_change(budget_id)
         serializer = SectionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        last = budget.sections.aggregate(last=Max("sort_order"))["last"] or 0
-        BudgetSection.objects.create(budget=budget, sort_order=last + 1, **serializer.validated_data)
+        with transaction.atomic():
+            budget = self.budget_to_change(budget_id, for_update=True)
+            last = budget.sections.aggregate(last=Max("sort_order"))["last"] or 0
+            section = BudgetSection.objects.create(budget=budget, sort_order=last + 1, **serializer.validated_data)
+            record_section(budget, None, section_facts(section), actor=request.user)
         return self.detail(budget_id, status.HTTP_201_CREATED)
 
 
 class BudgetSectionEndpoint(BudgetDetailView):
     @allow_permission(TEAM, level="WORKSPACE")
     def patch(self, request, slug, budget_id, section_id):
-        section = self.budget_to_change(budget_id).sections.get(pk=section_id)
         serializer = SectionSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
-        for field, value in serializer.validated_data.items():
-            setattr(section, field, value)
-        section.save()
+        with transaction.atomic():
+            budget = self.budget_to_change(budget_id, for_update=True)
+            section = budget.sections.get(pk=section_id)
+            before = section_facts(section)
+            for field, value in serializer.validated_data.items():
+                setattr(section, field, value)
+            section.save()
+            record_section(budget, before, section_facts(section), actor=request.user)
         return self.detail(budget_id)
 
     @allow_permission(TEAM, level="WORKSPACE")
     def delete(self, request, slug, budget_id, section_id):
         """Its lines stay, without a heading."""
-        section = self.budget_to_change(budget_id).sections.get(pk=section_id)
         with transaction.atomic():
+            budget = self.budget_to_change(budget_id, for_update=True)
+            section = budget.sections.get(pk=section_id)
             section.services.update(section=None)
+            record_section(budget, section_facts(section), None, actor=request.user)
             section.delete()
         return self.detail(budget_id)
 
@@ -226,22 +376,27 @@ class BudgetOrderEndpoint(BudgetDetailView):
     @allow_permission(TEAM, level="WORKSPACE")
     def post(self, request, slug, budget_id):
         """The order after dragging. Rows someone else added in the meantime end up at the bottom."""
-        budget = self.budget_to_change(budget_id)
         serializer = OrderSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         section_ids, rows = serializer.validated_data["sections"], serializer.validated_data["lines"]
         section_places = {section_id: place for place, section_id in enumerate(section_ids)}
         line_places = {row["id"]: (place, row["section_id"]) for place, row in enumerate(rows)}
         with transaction.atomic():
+            budget = self.budget_to_change(budget_id, for_update=True)
             sections = list(budget.sections.select_for_update())
             for section in sections:
                 section.sort_order = section_places.get(section.id, len(section_places) + section.sort_order)
             BudgetSection.objects.bulk_update(sections, ["sort_order"])
-            known = {section.id for section in sections}
+            known = {section.id: section for section in sections}
+            moved = []
             lines = list(budget.services.select_for_update())
             for line in lines:
                 place, section_id = line_places.get(line.id, (len(line_places) + line.sort_order, line.section_id))
                 line.sort_order = place
-                line.section_id = section_id if section_id in known else None
+                section_id = section_id if section_id in known else None
+                if section_id != line.section_id:
+                    moved.append((line, known.get(line.section_id), known.get(section_id)))
+                line.section_id = section_id
             Service.objects.bulk_update(lines, ["sort_order", "section_id"])
+            record_moved_lines(budget, moved, actor=request.user)
         return self.detail(budget_id)

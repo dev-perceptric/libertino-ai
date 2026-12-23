@@ -86,9 +86,11 @@
     "left": {
       "hours_left": "Restam {hours}",
       "hours_over": "{hours} a mais",
+      "over_lines": "{hours} a mais em linhas esgotadas",
       "hours_used": "{hours} usadas",
       "hours_used_of": "{used} de {total} usadas",
       "hours_open": "{hours} em linhas sem horas planejadas",
+      "included": "Não cobrado: {used} de {total} usadas",
       "money_left": "Restam {amount}",
       "money_over": "{amount} a mais",
       "money_used": "{amount} usados",

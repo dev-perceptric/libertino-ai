@@ -1,0 +1,169 @@
+{
+  "retainers": {
+    "every": {
+      "week": "Elke week",
+      "month": "Elke maand",
+      "quarter": "Elk kwartaal",
+      "year": "Elk jaar"
+    },
+    "kind": {
+      "label": "Soort",
+      "one_off": "Eenmalig",
+      "retainer": "Retainer",
+      "period": "Maand"
+    },
+    "wizard": {
+      "retainer": "Elke maand uren",
+      "retainer_description": "De klant betaalt elke maand hetzelfde bedrag voor een afgesproken aantal uren.",
+      "pays_question": "Waar betaalt {client} voor?",
+      "pays_agreed": "De afgesproken uren, gebruikt of niet",
+      "pays_agreed_description": "Elke maand hetzelfde bedrag. Je ziet hoeveel uren er over zijn.",
+      "pays_worked": "De uren die je werkt",
+      "pays_worked_description": "Geen vast aantal. De klant betaalt voor wat je doet.",
+      "every_question": "Hoe vaak begint het opnieuw?",
+      "every_description": "De afgesproken uren zijn er elke keer weer.",
+      "hours_question": "{every, select, week {Hoeveel uren elke week?} month {Hoeveel uren elke maand?} quarter {Hoeveel uren elk kwartaal?} other {Hoeveel uren elk jaar?}}",
+      "hours_description": "{every, select, week {Ongebruikte uren vervallen aan het eind van de week. Je kunt dat later aanpassen.} month {Ongebruikte uren vervallen aan het eind van de maand. Je kunt dat later aanpassen.} quarter {Ongebruikte uren vervallen aan het eind van het kwartaal. Je kunt dat later aanpassen.} other {Ongebruikte uren vervallen aan het eind van het jaar. Je kunt dat later aanpassen.}}",
+      "fee": "{every, select, week {Dat is {amount} per week.} month {Dat is {amount} per maand.} quarter {Dat is {amount} per kwartaal.} other {Dat is {amount} per jaar.}}",
+      "starts_question": "Wanneer begint het?",
+      "starts_description": "{every, select, week {De eerste week gaat op die dag open.} month {De eerste maand gaat op die dag open.} quarter {Het eerste kwartaal gaat op die dag open.} other {Het eerste jaar gaat op die dag open.}}",
+      "starts_required": "Kies een eerste dag.",
+      "first_question": "{every, select, week {Wat betaalt de klant voor de eerste week?} month {Wat betaalt de klant voor de eerste maand?} quarter {Wat betaalt de klant voor het eerste kwartaal?} other {Wat betaalt de klant voor het eerste jaar?}}",
+      "first_description": "Er zitten {days} van de {of_days} dagen in, omdat je op {date} begint.",
+      "first_full": "Alles",
+      "first_by_day": "Per dag",
+      "first_amount": "{hours}, {amount}",
+      "amounts_failed": "De bedragen konden niet worden berekend.",
+      "try_again": "Opnieuw proberen",
+      "replaces": "Dit vervangt de {hours} per maand bij de klant."
+    },
+    "offer": {
+      "title": "{client} heeft {hours} per maand. Maak er een budget van, dan zien jullie allebei wat er over is.",
+      "action": "Budget maken"
+    },
+    "since": "{every, select, week {Elke week · sinds {date}} month {Elke maand · sinds {date}} quarter {Elk kwartaal · sinds {date}} other {Elk jaar · sinds {date}}}",
+    "badge": {
+      "paused": "Gepauzeerd",
+      "paused_until": "Gepauzeerd tot {period}",
+      "pauses": "Gepauzeerd vanaf {period}",
+      "stops": "Stopt na {period}"
+    },
+    "switch": {
+      "label": "Kies een periode",
+      "show": "Toon {period}",
+      "current": "{every, select, week {Deze week} month {Deze maand} quarter {Dit kwartaal} other {Dit jaar}}",
+      "past": "{period} is voorbij, dus wat toen is afgesproken blijft zoals het is.",
+      "gone": "Die periode is er niet meer. Dit is de laatste."
+    },
+    "answer": {
+      "own_current": "{every, select, week {{hours} deze week} month {{hours} deze maand} quarter {{hours} dit kwartaal} other {{hours} dit jaar}}",
+      "own": "{hours} voor {period}",
+      "from": "+ {hours} van {period}",
+      "taken": "− {hours} al gebruikt in {period}",
+      "by_hand": "+ {hours} met de hand ingesteld",
+      "by_hand_less": "− {hours} met de hand ingesteld",
+      "used": "{hours} gebruikt",
+      "nobody_pays": "{hours} weggegeven",
+      "extra_billed": "+ {amount} voor {hours} extra",
+      "extra": "+ {amount} extra",
+      "extra_hours": "{hours} extra in rekening gebracht",
+      "from_next": "{hours} gaan af van {period}",
+      "fee": "{amount} voor {period}",
+      "not_there": "Hoort niet bij {period}",
+      "upcoming": "{terms} vanaf {date}",
+      "upcoming_price": "{quantity} voor {price}",
+      "upcoming_rules": "Wat er met ongebruikte en extra uren gebeurt, verandert op {date}"
+    },
+    "state": {
+      "no_start": "{every, select, week {Kies een eerste dag, dan gaat de eerste week open.} month {Kies een eerste dag, dan gaat de eerste maand open.} quarter {Kies een eerste dag, dan gaat het eerste kwartaal open.} other {Kies een eerste dag, dan gaat het eerste jaar open.}}",
+      "starts": "Begint op {date}.",
+      "paused_until": "{every, select, week {Gepauzeerd. De volgende week gaat open op {date}.} month {Gepauzeerd. De volgende maand gaat open op {date}.} quarter {Gepauzeerd. Het volgende kwartaal gaat open op {date}.} other {Gepauzeerd. Het volgende jaar gaat open op {date}.}}",
+      "paused": "{every, select, week {Gepauzeerd. Er gaat geen nieuwe week open tot je hem hervat.} month {Gepauzeerd. Er gaat geen nieuwe maand open tot je hem hervat.} quarter {Gepauzeerd. Er gaat geen nieuw kwartaal open tot je hem hervat.} other {Gepauzeerd. Er gaat geen nieuw jaar open tot je hem hervat.}}",
+      "paused_member": "{every, select, week {Gepauzeerd. Er gaat voorlopig geen nieuwe week open.} month {Gepauzeerd. Er gaat voorlopig geen nieuwe maand open.} quarter {Gepauzeerd. Er gaat voorlopig geen nieuw kwartaal open.} other {Gepauzeerd. Er gaat voorlopig geen nieuw jaar open.}}",
+      "closed": "{period} is gesloten. Nieuwe tijd wordt zonder regel opgeslagen, en een beheerder kan die plaatsen."
+    },
+    "chart": {
+      "title": "Uren door de tijd",
+      "bar": "{period}: {used} van {available}",
+      "bar_open": "{period}: {used}",
+      "available": "Het streepje toont hoeveel uren er waren",
+      "early": "Een omlijning betekent dat hij eerder is geopend"
+    },
+    "correction": {
+      "action": "Uren corrigeren",
+      "title": "Uren meegenomen naar {period}",
+      "hours": "Uren",
+      "hours_hint": "Gebruik een minteken als de periode met minder uren begint.",
+      "worked_out": "Uit de geregistreerde tijd komt {hours}.",
+      "note": "Waarom?",
+      "note_required": "Schrijf op waarom, dan kunnen anderen het later volgen.",
+      "set_by": "Op {hours} gezet door {name}: {note}",
+      "set_by_only": "Op {hours} gezet door {name}",
+      "set": "Met de hand op {hours} gezet: {note}",
+      "set_only": "Met de hand op {hours} gezet",
+      "remove": "Het berekende aantal gebruiken"
+    },
+    "list": {
+      "left": "Nog {hours} over in {period}",
+      "over": "{hours} te veel in {period}",
+      "used": "{hours} gebruikt in {period}"
+    },
+    "change": {
+      "title": "Vanaf wanneer?",
+      "next": "Vanaf {date}",
+      "next_description": "{period} blijft zoals het is.",
+      "current": "Vanaf {date}",
+      "current_fee": "Het bedrag voor {period} gaat van {before} naar {after}.",
+      "current_plain": "{period} verandert ook.",
+      "save": "Opslaan",
+      "cancel": "Annuleren",
+      "fee_title": "Het bedrag voor {period} wijzigen?",
+      "fee_description": "Het gaat van {before} naar {after}.",
+      "fee_confirm": "Wijzigen",
+      "next_resumed": "Als het na de pauze weer verdergaat",
+      "next_resumed_description": "Tot dan blijft alles zoals het is.",
+      "label": "{every, select, week {Kies de week waarin deze wijziging ingaat.} month {Kies de maand waarin deze wijziging ingaat.} quarter {Kies het kwartaal waarin deze wijziging ingaat.} other {Kies het jaar waarin deze wijziging ingaat.}}"
+    },
+    "rules": {
+      "unused": "Uren die ze niet gebruiken",
+      "end": "Ze vervallen",
+      "end_description": "{every, select, week {Wat over is, vervalt aan het eind van de week.} month {Wat over is, vervalt aan het eind van de maand.} quarter {Wat over is, vervalt aan het eind van het kwartaal.} other {Wat over is, vervalt aan het eind van het jaar.}}",
+      "roll_over": "Ze gaan mee",
+      "roll_over_description": "{every, select, week {Wat over is, komt bij de volgende week, en de oudste uren worden eerst gebruikt.} month {Wat over is, komt bij de volgende maand, en de oudste uren worden eerst gebruikt.} quarter {Wat over is, komt bij het volgende kwartaal, en de oudste uren worden eerst gebruikt.} other {Wat over is, komt bij het volgende jaar, en de oudste uren worden eerst gebruikt.}}",
+      "roll_over_for": "Ze gaan een tijdje mee",
+      "roll_over_for_description": "Wat over is, komt er ook bij, maar alleen zolang als jij aangeeft.",
+      "lasts": "Hoelang ze geldig zijn",
+      "lasts_count": "{every, select, week {{count, plural, one {# week} other {# weken}}} month {{count, plural, one {# maand} other {# maanden}}} quarter {{count, plural, one {# kwartaal} other {# kwartalen}}} other {{count, plural, one {# jaar} other {# jaar}}}}",
+      "extra": "Uren boven de limiet",
+      "given_away": "Weggegeven",
+      "given_away_description": "Niemand betaalt ervoor.",
+      "billed": "Extra in rekening gebracht",
+      "billed_description": "De klant betaalt elk uur boven op het vaste bedrag.",
+      "from_next": "{every, select, week {Van de volgende week afgehaald} month {Van de volgende maand afgehaald} quarter {Van het volgende kwartaal afgehaald} other {Van het volgende jaar afgehaald}}",
+      "from_next_description": "{every, select, week {De volgende week begint met minder uren.} month {De volgende maand begint met minder uren.} quarter {Het volgende kwartaal begint met minder uren.} other {Het volgende jaar begint met minder uren.}}"
+    },
+    "pause": {
+      "action": "Pauzeren",
+      "title": "Deze retainer pauzeren?",
+      "description": "{every, select, week {Tijdens de pauze gaat er geen nieuwe week open, dus er zijn geen uren en geen kosten voor de klant.} month {Tijdens de pauze gaat er geen nieuwe maand open, dus er zijn geen uren en geen kosten voor de klant.} quarter {Tijdens de pauze gaat er geen nieuw kwartaal open, dus er zijn geen uren en geen kosten voor de klant.} other {Tijdens de pauze gaat er geen nieuw jaar open, dus er zijn geen uren en geen kosten voor de klant.}}",
+      "from": "Vanaf wanneer?",
+      "until": "Tot wanneer?",
+      "until_resumed": "Tot ik hem hervat",
+      "until_end": "Tot het eind van {period}",
+      "resume": "Hervatten",
+      "undo": "Pauze annuleren"
+    },
+    "stop": {
+      "action": "Stoppen",
+      "title": "Deze retainer stoppen?",
+      "question": "{every, select, week {Welke week is de laatste?} month {Welke maand is de laatste?} quarter {Welk kwartaal is de laatste?} other {Welk jaar is de laatste?}}",
+      "description": "Alles tot nu toe blijft zoals het is.",
+      "confirm": "Stoppen",
+      "keep_going": "Laten doorlopen"
+    },
+    "open_next": "{every, select, week {Volgende week openen} month {Volgende maand openen} quarter {Volgend kwartaal openen} other {Volgend jaar openen}}",
+    "opened": "{period} is open",
+    "closes_after": "{every, select, week {Dagen tot een week sluit} month {Dagen tot een maand sluit} quarter {Dagen tot een kwartaal sluit} other {Dagen tot een jaar sluit}}",
+    "closes_after_hint": "Daarna wordt nieuwe tijd zonder regel opgeslagen, en een beheerder kan die plaatsen."
+  }
+}

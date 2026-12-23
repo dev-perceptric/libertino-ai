@@ -56,6 +56,8 @@ export const coreRoutes: RouteConfigEntry[] = [
       "portal/:workspaceSlug/documents/:documentId",
       "./(all)/portal/[workspaceSlug]/documents/[documentId]/page.tsx"
     ),
+    route("portal/:workspaceSlug/budget", "./(all)/portal/[workspaceSlug]/budget/page.tsx"),
+    route("portal/:workspaceSlug/budget/:budgetId", "./(all)/portal/[workspaceSlug]/budget/[budgetId]/page.tsx"),
   ]),
 
   // ========================================================================

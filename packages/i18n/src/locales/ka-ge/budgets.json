@@ -86,9 +86,11 @@
     "left": {
       "hours_left": "დარჩა {hours}",
       "hours_over": "{hours} ზედმეტი",
+      "over_lines": "{hours} ზედმეტი ამოწურულ სტრიქონებზე",
       "hours_used": "გამოყენებულია {hours}",
       "hours_used_of": "გამოყენებულია {used}, სულ {total}",
       "hours_open": "{hours} სტრიქონებზე დაგეგმილი საათების გარეშე",
+      "included": "არ ანაზღაურდება: გამოყენებულია {used}, სულ {total}",
       "money_left": "დარჩა {amount}",
       "money_over": "{amount} ზედმეტი",
       "money_used": "გამოყენებულია {amount}",
