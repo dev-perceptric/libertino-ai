@@ -113,6 +113,8 @@ STAYS = {
     "MilestoneWorkItem",
     # Notes which copies a rule made, wherever they are now
     "RepeatedWorkItem",
+    # Whoever plans decides where someone's time goes. The plan never changes by itself
+    "Booking",
     # Not used anymore, or tied to something else in the old project
     "IssueBlocker",
     "DraftIssue",

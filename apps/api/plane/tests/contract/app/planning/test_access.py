@@ -8,6 +8,7 @@ import json
 from uuid import uuid4
 
 import pytest
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from plane.app import urls
@@ -296,7 +297,7 @@ def test_the_portal_has_no_plan(ws, project, ana, person, book):
         company = ClientCompany.objects.create(workspace=ws, name=name)
         ClientCompanyProject.objects.create(company=company, project=project)
         user = UserFactory(email=f"someone@{name.lower()}.test", is_email_verified=True)
-        ClientContact.objects.create(company=company, email=user.email, user=user)
+        ClientContact.objects.create(company=company, email=user.email, user=user, invited_at=timezone.now())
         users.append((name, user))
     for name, user in users:
         client = client_for(user)
