@@ -23,6 +23,7 @@ import { StatTile, StatTiles } from "@/components/common/stat-tiles";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
+import { RuleList } from "@/components/repeating-work/rule-list";
 import { dayOf, getIntlLocale, useDuration } from "@/components/time-tracking/helper";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
@@ -163,7 +164,7 @@ export const ProjectOverviewPage = observer(function ProjectOverviewPage(props: 
       />
       <ContentWrapper>
         <div className="flex h-full flex-col overflow-y-auto xl:flex-row xl:overflow-hidden">
-          <div className="flex min-w-0 flex-1 flex-col gap-8 px-page-x py-6 xl:overflow-y-auto">
+          <div className="flex min-w-0 flex-1 flex-col gap-8 px-page-x py-6 *:shrink-0 xl:overflow-y-auto">
             <div className="flex flex-col gap-1">
               <h1 className="text-h4-semibold break-words text-primary">{project.name}</h1>
               <p className="max-w-prose text-body-sm-regular break-words whitespace-pre-wrap text-tertiary">
@@ -179,6 +180,7 @@ export const ProjectOverviewPage = observer(function ProjectOverviewPage(props: 
                   overview={overview}
                   onChanged={reload}
                 />
+                <RuleList workspaceSlug={workspaceSlug} projectId={projectId} />
                 <ProjectProgressBar counts={overview.counts} hasClient={overview.clients.length > 0} />
               </>
             ) : error ? (
