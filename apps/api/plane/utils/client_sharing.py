@@ -61,6 +61,22 @@ def public_comments_on(issue_ids):
     return IssueComment.objects.filter(issue_id__in=issue_ids, access="EXTERNAL")
 
 
+def bring_back_rounds(round_ids):
+    """Open versions again that were taken back. Those with a newer version stay as they are.
+
+    Returns the ones that were left alone.
+    """
+    left = []
+    for review in ReviewRound.all_objects.filter(id__in=round_ids, deleted_at__isnull=False):
+        item = ClientWorkItem.objects.filter(pk=review.client_item_id, is_shared=True)
+        newer = ReviewRound.objects.filter(client_item=review.client_item_id, created_at__gt=review.created_at)
+        if item.exists() and not newer.exists():
+            ReviewRound.all_objects.filter(pk=review.pk).update(deleted_at=None)
+        else:
+            left.append(review)
+    return left
+
+
 def share_work_item(issue, *, is_shared, company_id=None, user):
     """Share a work item with a client, or stop sharing it."""
     item = client_items().filter(issue=issue).first()

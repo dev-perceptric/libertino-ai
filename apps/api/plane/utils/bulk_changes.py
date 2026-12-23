@@ -49,6 +49,7 @@ from plane.db.models import (
 )
 from plane.utils.client_sharing import (
     SharingRefused,
+    bring_back_rounds,
     check_company,
     check_not_shared,
     pick_company,
@@ -65,8 +66,12 @@ UNDO_SECONDS = 30
 # A change that didn't get any further for this long has no worker anymore
 DEAD_AFTER = timedelta(minutes=5)
 SKIPPED_SHOWN = 20
+PREVIEW_ROWS = 200
+MAX_DAYS = 3650
 
+STOPPED_UNDOING = "We stopped after a problem, so not everything is undone. Try again."
 STOPPED = "We stopped after a problem. What's done is listed here, and you can undo it."
+BUSY = (BulkChangeState.WAITING, BulkChangeState.RUNNING, BulkChangeState.UNDOING)
 PRIORITIES = [value for value, _ in Issue.PRIORITY_CHOICES]
 DATES = ("start_date", "target_date")
 FIELDS = ("state_id", "priority", *DATES)
@@ -86,6 +91,16 @@ class BulkError(Exception):
         super().__init__(message)
         self.status = status
         self.payload = {"error": message, **extra}
+
+
+class TooLate(BulkError):
+    def __init__(self):
+        super().__init__(f"The {UNDO_SECONDS} seconds are over, so this can't be undone anymore.", status=409)
+
+
+class StillRunning(BulkError):
+    def __init__(self):
+        super().__init__("This change is still running. You can undo it when it's done.", status=409)
 
 
 class Skip(Exception):
@@ -418,6 +433,10 @@ class SetFields:
         if item is None or not item.is_shared or item.company_id != company.id:
             plan.client = company
 
+    def preview(self, planned):
+        """What to show next to the numbers before anything changes."""
+        return {}
+
     def row(self, model, issue, **fields):
         """A new row for ``bulk_create``, which skips what ``save`` fills in."""
         return model(
@@ -515,7 +534,50 @@ class SetFields:
                 result["added"]["IssueSubscriber"] = [str(row.id)]
 
 
-HANDLERS = {BulkChangeKind.SET: SetFields}
+def moved_dates(issue, days, part):
+    """The new start and due date. ``part`` is ``both``, or ``due`` to give the work more or less time."""
+    if issue.target_date is None and (part == "due" or issue.start_date is None):
+        raise Skip("no_dates")
+    try:
+        start, due = (value and value + timedelta(days=days) for value in (issue.start_date, issue.target_date))
+    except OverflowError:
+        raise Skip("wrong_dates")
+    return issue.start_date if part == "due" else start, due
+
+
+class MoveDates(SetFields):
+    def __init__(self, request, actor):
+        super().__init__(request, actor)
+        self.days, self.part = request["days"], request["part"]
+
+    def wanted(self, issue):
+        return dict(zip(DATES, moved_dates(issue, self.days, self.part)))
+
+    def preview(self, planned):
+        return {
+            "items": [
+                {
+                    "id": str(issue.id),
+                    "key": f"{issue.project.identifier}-{issue.sequence_id}",
+                    "name": issue.name,
+                    **{key: plain(getattr(issue, key)) for key in DATES},
+                    **{f"new_{key}": plain(plan.fields.get(key, getattr(issue, key))) for key in DATES},
+                }
+                for issue, plan in planned[:PREVIEW_ROWS]
+            ]
+        }
+
+
+def clean_move_dates(data):
+    days, part = data.get("days"), data.get("part")
+    if type(days) is not int or not days or abs(days) > MAX_DAYS:
+        raise BulkError("Pick how many days to move them, up to 10 years.")
+    if part not in ("both", "due"):
+        raise BulkError("Choose which dates to move.")
+    return {"days": days, "part": part}
+
+
+HANDLERS = {BulkChangeKind.SET: SetFields, BulkChangeKind.MOVE_DATES: MoveDates}
 
 
 def handler_for(kind, request, actor):
@@ -523,6 +585,9 @@ def handler_for(kind, request, actor):
 
 
 def clean_request(kind, data, issues, user, slug):
+    """What was asked for, with every id in it checked. Raises ``BulkError``."""
+    if kind == BulkChangeKind.MOVE_DATES:
+        return clean_move_dates(data)
     return clean_set(data, issues, slug)
 
 
@@ -608,6 +673,187 @@ def run_chunk(change, handler, ids):
             skipped=[*current.skipped, *gone, *skipped],
         )
     return True
+
+
+# Undoing it
+
+
+def undo_bulk_change(change, *, actor, within_time=True):
+    """Put everything back that nobody changed since."""
+    with transaction.atomic():
+        change = BulkChange.objects.select_for_update(of=("self",)).select_related("workspace").get(pk=change.pk)
+        settle(change)
+        if change.state in BUSY:
+            raise StillRunning()
+        if change.state == BulkChangeState.UNDONE:
+            raise BulkError("This change is already undone.", status=409)
+        if within_time and not undo_seconds_left(change):
+            raise TooLate()
+        request = {**change.request, "undone_by": str(actor.id)}
+        update_change(change, state=BulkChangeState.UNDOING, error="", request=request)
+    if len(change.results) <= IN_REQUEST:
+        run_undo(change.id)
+    else:
+        from plane.bgtasks.bulk_change_task import undo_bulk_change_task
+
+        transaction.on_commit(lambda: undo_bulk_change_task.delay(str(change.id)))
+    change.refresh_from_db()
+    return change
+
+
+def run_undo(change_id):
+    try:
+        while undo_chunk(change_id):
+            pass
+    except Exception as e:
+        log_exception(e)
+        BulkChange.objects.filter(pk=change_id, state=BulkChangeState.UNDOING).update(
+            state=BulkChangeState.FAILED,
+            error=STOPPED_UNDOING,
+            finished_at=timezone.now(),
+            updated_at=timezone.now(),
+        )
+
+
+def undo_chunk(change_id):
+    """Put the next few work items back. False when there's nothing left to do."""
+    with transaction.atomic():
+        changes = BulkChange.objects.select_for_update(of=("self",)).select_related("workspace", "actor")
+        change = changes.get(pk=change_id)
+        if change.state != BulkChangeState.UNDOING:
+            return False
+        todo = [result for result in change.results if not result.get("undone")][:CHUNK]
+        if not todo:
+            update_change(change, state=BulkChangeState.UNDONE, undone_at=timezone.now())
+            return False
+        kept = put_back(change, todo)
+        for result in todo:
+            result["undone"] = True
+        update_change(change, results=change.results, kept=change.kept + kept)
+    return True
+
+
+def put_back(change, results):
+    """Undo these results. Returns how many work items weren't put back, or only partly."""
+    return Undo(change, results).run()
+
+
+class Undo:
+    """Puts work items back to what they were, except for what someone changed since."""
+
+    def __init__(self, change, results):
+        self.change = change
+        self.actor = User.objects.get(pk=change.request.get("undone_by", change.actor_id))
+        issues = (
+            Issue.objects.select_for_update(of=("self",))
+            .filter(id__in=[result["id"] for result in results], project__deleted_at__isnull=True)
+            .select_related("project__workspace", "state")
+            .order_by("id")
+        )
+        self.issues = {str(issue.id): issue for issue in issues}
+        self.kept = set()
+        self.results = []
+        for result in results:
+            issue = self.issues.get(result["id"])
+            # Deleted since, or in a project that was closed since
+            if issue is None or why_untouched(issue) == "archived":
+                self.kept.add(result["id"])
+            else:
+                self.results.append(result)
+
+    def run(self):
+        ids = [UUID(result["id"]) for result in self.results]
+        if ids:
+            before = snapshot(ids)
+            self.restore_fields()
+            for model, column in [*RELATIONS.values(), (IssueSubscriber, "subscriber_id")]:
+                self.restore_rows(model, column, ids)
+            self.restore_clients(ids)
+            send_history(self.change, self.actor, before, snapshot(ids))
+        return len(self.kept)
+
+    def restore_fields(self):
+        states = {result["fields"]["state_id"][0] for result in self.results if "state_id" in result["fields"]}
+        states = set(map(str, State.all_state_objects.filter(id__in=states - {None}).values_list("id", flat=True)))
+        changed, names = [], set()
+        for result in self.results:
+            issue, fields = self.issues[result["id"]], result["fields"]
+            back = {}
+            for key, (old, new) in fields.items():
+                if key == "completed_at":
+                    continue
+                if plain(getattr(issue, key)) != new or (key == "state_id" and old not in states):
+                    self.kept.add(result["id"])
+                    continue
+                back[key] = old
+            if "state_id" in back and "completed_at" in fields:
+                back["completed_at"] = fields["completed_at"][0]
+            for key, value in back.items():
+                column = Issue._meta.get_field(key)
+                setattr(issue, key, column.to_python(value))
+                names.add(column.name)
+            if back:
+                issue.updated_by_id, issue.updated_at = self.actor.id, timezone.now()
+                changed.append(issue)
+        if changed:
+            Issue.objects.bulk_update(changed, [*names, "updated_by", "updated_at"])
+
+    def row_ids(self, kind, model):
+        return {row_id: result["id"] for result in self.results for row_id in result[kind].get(model.__name__, [])}
+
+    def restore_rows(self, model, column, issue_ids):
+        """Take away the rows that were added, bring back those that were removed."""
+        added, removed = self.row_ids("added", model), self.row_ids("removed", model)
+        if not added and not removed:
+            return
+        model.objects.filter(id__in=added).update(deleted_at=timezone.now())
+        live = set(model.objects.filter(issue_id__in=issue_ids).values_list("issue_id", column))
+        in_cycle = {issue_id for issue_id, _ in live}
+        rows = model.all_objects.filter(id__in=[*added, *removed]).values_list("id", "issue_id", column)
+        back = []
+        for row_id, issue_id, value in rows:
+            if (issue_id, value) in live:
+                # Someone chose the same thing since, so this is theirs now
+                if str(row_id) in added:
+                    self.kept.add(added[str(row_id)])
+            elif str(row_id) in removed:
+                if model is CycleIssue and issue_id in in_cycle:
+                    self.kept.add(removed[str(row_id)])
+                    continue
+                back.append(row_id)
+                live.add((issue_id, value))
+        model.all_objects.filter(id__in=back).update(deleted_at=None)
+
+    def restore_clients(self, issue_ids):
+        touched = [result for result in self.results if result["client_fields"] or "ClientWorkItem" in result["added"]]
+        if not touched:
+            return
+        items = {
+            str(item.issue_id): item
+            for item in ClientWorkItem.objects.select_for_update().filter(issue_id__in=issue_ids)
+        }
+        # The client may have used what was shared with them
+        since = {"created_at__gt": self.change.created_at}
+        rounds = ReviewRound.objects.filter(client_item__issue_id__in=issue_ids, **since)
+        used = {
+            *map(str, rounds.values_list("client_item__issue_id", flat=True)),
+            *map(str, public_comments_on(issue_ids).filter(**since).values_list("issue_id", flat=True)),
+        }
+        taken_back = []
+        for result in touched:
+            item, issue_id, fields = items.get(result["id"]), result["id"], result["client_fields"]
+            if item is None or (item.is_shared and issue_id in used):
+                self.kept.add(issue_id)
+            elif str(item.id) in result["added"].get("ClientWorkItem", []):
+                ClientWorkItem.objects.filter(pk=item.pk).update(deleted_at=timezone.now())
+            elif any(plain(getattr(item, key)) != new for key, (_, new) in fields.items()):
+                self.kept.add(issue_id)
+            else:
+                ClientWorkItem.objects.filter(pk=item.pk).update(**{key: old for key, (old, _) in fields.items()})
+                taken_back += result["removed"].get("ReviewRound", [])
+        if taken_back:
+            by_item = {item.id: issue_id for issue_id, item in items.items()}
+            self.kept.update(by_item[review.client_item_id] for review in bring_back_rounds(taken_back))
 
 
 # Telling others
@@ -757,11 +1003,13 @@ def tell_the_team(change):
 
 def settle(change):
     """A change whose worker is gone has stopped. From now on there's time to undo what it did."""
-    busy = (BulkChangeState.WAITING, BulkChangeState.RUNNING, BulkChangeState.UNDOING)
     now = timezone.now()
-    if change.state in busy and change.updated_at < now - DEAD_AFTER:
+    if change.state in BUSY and change.updated_at < now - DEAD_AFTER:
         BulkChange.objects.filter(pk=change.pk, state=change.state, updated_at=change.updated_at).update(
-            state=BulkChangeState.FAILED, error=STOPPED, finished_at=now, updated_at=now
+            state=BulkChangeState.FAILED,
+            error=STOPPED_UNDOING if change.state == BulkChangeState.UNDOING else STOPPED,
+            finished_at=now,
+            updated_at=now,
         )
         change.refresh_from_db()
     return change
@@ -779,8 +1027,7 @@ def current_change(user, slug):
     if change is None:
         return None
     settle(change)
-    is_busy = change.state in (BulkChangeState.WAITING, BulkChangeState.RUNNING, BulkChangeState.UNDOING)
-    return change if is_busy or undo_seconds_left(change) else None
+    return change if change.state in BUSY or undo_seconds_left(change) else None
 
 
 def skipped_data(skipped, user):
@@ -807,6 +1054,16 @@ def skipped_data(skipped, user):
         }
         for reason, row_ids in ids.items()
     ]
+
+
+def preview_data(handler, planned, skipped, user):
+    """What would happen, without changing anything."""
+    return {
+        "total": len(planned) + len(skipped),
+        "will_change": len(planned),
+        "skipped": skipped_data(skipped, user),
+        **(handler.preview(planned) if handler else {}),
+    }
 
 
 def change_data(change, user):

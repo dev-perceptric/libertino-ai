@@ -27,6 +27,7 @@ from plane.db.models.intake import IntakeIssueStatus
 from plane.utils import registry
 from plane.utils.activity import record_activity
 from plane.utils.client_portal import person_name
+from plane.utils.client_sharing import bring_back_rounds
 from plane.utils.time_tracking import ProjectClients, entries_with_client, is_workspace_admin
 
 CANT_DELETE = {
@@ -131,11 +132,7 @@ class OpenReviews(CloseCheck):
         closing.kept[self.key] = [str(review_id) for review_id in ids]
 
     def reopen(self, record, closing, actor):
-        taken_back = ReviewRound.all_objects.filter(id__in=closing.kept.get(self.key, []), project=record)
-        for review in taken_back.filter(client_item__is_shared=True, client_item__deleted_at__isnull=True):
-            # A newer version replaced it
-            if not ReviewRound.objects.filter(client_item=review.client_item_id, created_at__gt=review.created_at):
-                ReviewRound.all_objects.filter(pk=review.pk).update(deleted_at=None)
+        bring_back_rounds(closing.kept.get(self.key, []))
 
 
 class WaitingRequests(CloseCheck):

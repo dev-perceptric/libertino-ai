@@ -21,10 +21,12 @@ from plane.utils.bulk_changes import (
     current_change,
     handler_for,
     plan_items,
+    preview_data,
     settle,
     skipped_data,
     split_items,
     start_bulk_change,
+    undo_bulk_change,
 )
 from plane.utils.host import base_host
 
@@ -36,13 +38,6 @@ class BulkChangeBaseView(BaseAPIView):
         if isinstance(exc, BulkError):
             return Response(exc.payload, status=exc.status)
         return super().handle_exception(exc)
-
-    def respond(self, change):
-        is_done = change.state not in (BulkChangeState.WAITING, BulkChangeState.UNDOING)
-        return Response(
-            {"change": change_data(change, self.request.user)},
-            status=status.HTTP_201_CREATED if is_done else status.HTTP_202_ACCEPTED,
-        )
 
 
 class BulkChangesEndpoint(BulkChangeBaseView):
@@ -57,8 +52,11 @@ class BulkChangesEndpoint(BulkChangeBaseView):
         if not isinstance(kind, str) or kind not in HANDLERS:
             raise BulkError("Pick what you'd like to change.")
         ids = clean_ids(request.data.get("issue_ids"))
+        is_preview = request.data.get("preview") is True
         issues, skipped = split_items(ids, request.user, slug)
         if not issues:
+            if is_preview:
+                return Response({"preview": preview_data(None, [], skipped, request.user)})
             self.refuse_all(skipped)
         cleaned = clean_request(kind, request.data, issues, request.user, slug)
         handler = handler_for(kind, cleaned, request.user)
@@ -66,6 +64,8 @@ class BulkChangesEndpoint(BulkChangeBaseView):
             issues, skipped = split_items(ids, request.user, slug, needs_member=True)
         planned, unplanned = plan_items(handler, issues)
         skipped += unplanned
+        if is_preview:
+            return Response({"preview": preview_data(handler, planned, skipped, request.user)})
         if not planned:
             self.refuse_all(skipped)
         change = start_bulk_change(
@@ -76,16 +76,37 @@ class BulkChangesEndpoint(BulkChangeBaseView):
             issues=[issue for issue, _ in planned],
             skipped=skipped,
         )
-        return self.respond(change)
+        is_waiting = change.state == BulkChangeState.WAITING
+        return Response(
+            {"change": change_data(change, request.user)},
+            status=status.HTTP_202_ACCEPTED if is_waiting else status.HTTP_201_CREATED,
+        )
 
     def refuse_all(self, skipped):
         raise BulkError("None of these work items can be changed.", skipped=skipped_data(skipped, self.request.user))
 
 
 class BulkChangeEndpoint(BulkChangeBaseView):
+    """How far a change is. Only for whoever made it."""
+
+    def get_change(self, slug, change_id):
+        changes = BulkChange.objects.select_related("workspace")
+        return changes.get(pk=change_id, workspace__slug=slug, actor=self.request.user)
+
     @allow_permission(TEAM, level="WORKSPACE")
     def get(self, request, slug, change_id):
-        change = BulkChange.objects.select_related("workspace").get(
-            pk=change_id, workspace__slug=slug, actor=request.user
+        change = settle(self.get_change(slug, change_id))
+        return Response({"change": change_data(change, request.user)})
+
+
+class BulkChangeUndoEndpoint(BulkChangeEndpoint):
+    http_method_names = ["post", "options"]
+
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug, change_id):
+        change = undo_bulk_change(self.get_change(slug, change_id), actor=request.user)
+        is_running = change.state == BulkChangeState.UNDOING
+        return Response(
+            {"change": change_data(change, request.user)},
+            status=status.HTTP_202_ACCEPTED if is_running else status.HTTP_200_OK,
         )
-        return Response({"change": change_data(settle(change), request.user)})

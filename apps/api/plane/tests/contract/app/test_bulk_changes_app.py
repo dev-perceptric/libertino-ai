@@ -58,12 +58,13 @@ from plane.tests.northside import (
     web,
     ws,
 )
-from plane.utils.bulk_changes import run_bulk_change
+from plane.utils.bulk_changes import SetFields, run_bulk_change, run_undo
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
 URL = f"{BASE}/bulk-changes/"
 TASK = "plane.bgtasks.bulk_change_task.run_bulk_change_task"
+UNDO_TASK = "plane.bgtasks.bulk_change_task.undo_bulk_change_task"
 ACTIVITY = "plane.utils.bulk_changes.issue_activity"
 
 
@@ -511,3 +512,310 @@ class TestBackground:
         # One save for each work item, the rest is per 50
         assert counts[0] <= 60 + 2 * 40
         assert counts[1] <= counts[0] * 2
+
+
+class TestMovingDates:
+    @pytest.fixture
+    def move(self, run):
+        def send(user, items, /, days=7, part="both", **more):
+            ids = [str(item.id) for item in items]
+            return run(user, {"kind": "move_dates", "issue_ids": ids, "days": days, "part": part, **more})
+
+        return send
+
+    @pytest.fixture
+    def dated(self, web):
+        return add_item(web, "Homepage design", start_date=date(2026, 12, 20), target_date=date(2026, 12, 28))
+
+    @pytest.mark.parametrize(
+        "days, part, start, due",
+        [
+            (7, "both", "2026-12-27", "2027-01-04"),
+            (-2, "both", "2026-12-18", "2026-12-26"),
+            (14, "due", "2026-12-20", "2027-01-11"),
+        ],
+    )
+    def test_moved_dates(self, admin, move, dated, days, part, start, due):
+        assert move(admin, [dated], days, part).data["change"]["changed"] == 1
+        dated.refresh_from_db()
+        assert (str(dated.start_date), str(dated.target_date)) == (start, due)
+
+    def test_what_has_no_date_to_move(self, admin, move, web, dated):
+        only_due = add_item(web, target_date=date(2026, 12, 28))
+        only_start = add_item(web, start_date=date(2026, 12, 20))
+        assert reasons(move(admin, [only_due, only_start, add_item(web)], 7)) == {"no_dates": 1}
+        only_due.refresh_from_db()
+        assert (only_due.start_date, str(only_due.target_date)) == (None, "2027-01-04")
+        assert reasons(move(admin, [dated, only_start], 7, "due")) == {"no_dates": 1}
+
+    def test_the_end_stays_after_the_start(self, admin, move, dated):
+        response = move(admin, [dated], -9, "due")
+        assert (response.status_code, reasons(response)) == (400, {"wrong_dates": 1})
+
+    def test_dates_that_do_not_exist(self, admin, move, web):
+        issue = add_item(web, target_date=date(9999, 12, 30))
+        assert reasons(move(admin, [issue], 7)) == {"wrong_dates": 1}
+
+    def test_preview_changes_nothing(self, admin, move, web, dated, activity):
+        response = move(admin, [dated, add_item(web)], preview=True)
+        assert response.status_code == 200
+        assert response.data["preview"] == {
+            "total": 2,
+            "will_change": 1,
+            "skipped": [{"reason": "no_dates", "count": 1, "items": mock.ANY}],
+            "items": [
+                {
+                    "id": str(dated.id),
+                    "key": f"WEB-{dated.sequence_id}",
+                    "name": "Homepage design",
+                    "start_date": "2026-12-20",
+                    "target_date": "2026-12-28",
+                    "new_start_date": "2026-12-27",
+                    "new_target_date": "2027-01-04",
+                }
+            ],
+        }
+        dated.refresh_from_db()
+        assert str(dated.start_date) == "2026-12-20"
+        assert not BulkChange.objects.exists() and not activity.delay.called
+
+    def test_preview_shows_200_rows(self, admin, move, web):
+        many = [add_item(web, f"Page {number}", target_date=date(2026, 12, 28)) for number in range(210)]
+        preview = move(admin, many, preview=True).data["preview"]
+        assert (len(preview["items"]), preview["will_change"]) == (200, 210)
+
+    @pytest.mark.parametrize("days", [0, "7", None, 3651, -3651, 1.5, True])
+    def test_days_that_make_no_sense(self, admin, move, dated, days):
+        assert move(admin, [dated], days).status_code == 400
+
+    def test_unknown_part(self, admin, move, dated):
+        assert move(admin, [dated], 7, "start").status_code == 400
+
+    def test_preview_of_new_values(self, admin, run, web, dated):
+        response = run(
+            admin,
+            {"kind": "set", "issue_ids": [str(dated.id)], "values": {"priority": "low"}, "preview": True},
+        )
+        assert response.data["preview"] == {"total": 1, "will_change": 1, "skipped": []}
+        assert not BulkChange.objects.exists()
+
+
+def everything(items):
+    """All a bulk change can touch, to compare before and after."""
+    return [
+        (
+            Issue.objects.filter(pk=item.pk)
+            .values("state_id", "priority", "start_date", "target_date", "completed_at")
+            .get(),
+            people_on(item),
+            labels_on(item),
+            modules_on(item),
+            cycle_of(item),
+            list(ClientWorkItem.objects.filter(issue=item).values("id", "company_id", "is_shared")),
+            list(ReviewRound.objects.filter(client_item__issue=item).values("id", "decision")),
+        )
+        for item in items
+    ]
+
+
+class TestUndo:
+    @pytest.fixture
+    def undo(self, run):
+        return lambda user, change: run(user, {}, f"{URL}{change['id']}/undo/")
+
+    @pytest.fixture
+    def rich(self, ws, web, items, bakery, person):
+        """Work items that already have something of everything."""
+        ana = person(projects=[web])
+        Issue.objects.filter(pk=items[0].id).update(start_date="2026-12-01", target_date="2026-12-31")
+        items[1].state = state_of(web, "completed")
+        items[1].save()
+        IssueAssignee.objects.create(issue=items[0], assignee=ana, project=web)
+        IssueLabel.objects.create(issue=items[0], label=label(web, "Old"), project=web)
+        old = Module.objects.create(name="Old module", project=web)
+        ModuleIssue.objects.create(issue=items[0], module=old, project=web)
+        CycleIssue.objects.create(issue=items[0], cycle=add_cycle(web, "Sprint 1"), project=web)
+        send_review(share(items[0], bakery), sent_by=ws.owner)
+        share(items[1], bakery, is_shared=False)
+        return items
+
+    def test_undo_puts_everything_back(self, admin, ws, set_values, undo, web, rich, bakery):
+        module = Module.objects.create(name="Launch", project=web)
+        before = everything(rich)
+        values = {
+            "state_id": str(state_of(web, "started").id),
+            "priority": "high",
+            "start_date": None,
+            "target_date": "2027-01-15",
+            "people": {"ids": [str(ws.owner_id)], "mode": "replace"},
+            "labels": {"ids": [str(label(web, "Urgent").id)], "mode": "replace"},
+            "modules": {"ids": [str(module.id)], "mode": "replace"},
+            "cycle_id": str(add_cycle(web, "Sprint 2").id),
+        }
+        for client in ({"is_shared": False}, {"is_shared": True}):
+            change = set_values(admin, rich, **values, client=client).data["change"]
+            assert change["changed"] == 3 and everything(rich) != before
+            response = undo(admin, change)
+            assert response.status_code == 200
+            data = response.data["change"]
+            assert (data["state"], data["kept"], data["undo_seconds_left"]) == ("undone", 0, 0)
+            assert everything(rich) == before
+
+    def test_undo_of_moved_dates(self, admin, run, undo, rich):
+        before = everything(rich)
+        data = {"kind": "move_dates", "issue_ids": [str(rich[0].id)], "days": 7, "part": "both"}
+        undo(admin, run(admin, data).data["change"])
+        assert everything(rich) == before
+
+    def test_later_edits_stay(self, admin, set_values, undo, web, items, person):
+        ana = person(projects=[web])
+        done = state_of(web, "completed")
+        change = set_values(
+            admin, items, state_id=str(done.id), priority="high", people={"ids": [str(ana.id)], "mode": "add"}
+        ).data["change"]
+        Issue.objects.filter(pk=items[0].id).update(priority="low")
+        # Someone saved the people of the second one again, which makes new rows
+        IssueAssignee.objects.filter(issue=items[1]).delete()
+        IssueAssignee.objects.create(issue=items[1], assignee=ana, project=web)
+        response = undo(admin, change)
+        assert response.data["change"]["kept"] == 2
+        for issue in items:
+            issue.refresh_from_db()
+        assert [issue.priority for issue in items] == ["low", "none", "none"]
+        assert {issue.state.group for issue in items} == {"backlog"}
+        assert [people_on(issue) for issue in items] == [set(), {ana.id}, set()]
+
+    def test_what_the_client_did_since_stays(self, admin, ws, set_values, undo, items, bakery):
+        change = set_values(admin, items, client={"is_shared": True}).data["change"]
+        row = ClientWorkItem.objects.get(issue=items[0])
+        send_review(row, decision="approved")
+        assert undo(admin, change).data["change"]["kept"] == 1
+        assert [item.issue_id for item in ClientWorkItem.objects.all()] == [items[0].id]
+
+    def test_a_newer_version_and_cycle_stay(self, admin, set_values, undo, web, rich):
+        change = set_values(admin, rich, cycle_id=None, client={"is_shared": False}).data["change"]
+        row = ClientWorkItem.objects.get(issue=rich[0])
+        ClientWorkItem.objects.filter(pk=row.pk).update(is_shared=True)
+        newer = send_review(row, version=2)
+        CycleIssue.objects.create(issue=rich[0], cycle=add_cycle(web, "Sprint 3"), project=web)
+        assert undo(admin, change).data["change"]["kept"] == 1
+        assert [review.id for review in ReviewRound.objects.all()] == [newer.id]
+        assert cycle_of(rich[0]) == "Sprint 3" and CycleIssue.objects.count() == 1
+
+    def test_what_is_gone_or_closed_since_is_left_alone(self, admin, set_values, undo, web, brand, items):
+        other = add_item(brand)
+        change = set_values(admin, [*items, other], priority="high").data["change"]
+        items[0].delete()
+        admin.post(f"{BASE}/projects/{brand.id}/close/", {}, format="json")
+        assert undo(admin, change).data["change"]["kept"] == 2
+        other.refresh_from_db()
+        assert other.priority == "high"
+
+    def test_only_for_30_seconds(self, admin, set_values, undo, items):
+        for seconds, status in ((31, 409), (28, 200)):
+            change = set_values(admin, items, priority="high").data["change"]
+            finished_at = timezone.now() - timedelta(seconds=seconds)
+            BulkChange.objects.filter(pk=change["id"]).update(finished_at=finished_at)
+            response = undo(admin, change)
+            assert response.status_code == status
+            Issue.objects.update(priority="none")
+        assert "30 seconds are over" in undo_error(admin, undo, set_values, items)
+
+    def test_twice(self, admin, set_values, undo, items):
+        change = set_values(admin, items, priority="high").data["change"]
+        undo(admin, change)
+        again = undo(admin, change)
+        assert (again.status_code, again.data["error"]) == (409, "This change is already undone.")
+
+    def test_not_while_it_runs(self, admin, set_values, undo, items):
+        change = set_values(admin, items, priority="high").data["change"]
+        BulkChange.objects.filter(pk=change["id"]).update(state="running", updated_at=timezone.now())
+        response = undo(admin, change)
+        assert response.status_code == 409 and "still running" in response.data["error"]
+
+    def test_only_whoever_made_it(self, admin, set_values, undo, web, items, person, other_ws):
+        change = set_values(admin, items, priority="high").data["change"]
+        assert undo(client_for(person(role=20, projects=[web])), change).status_code == 404
+        assert client_for(other_ws.owner).post(f"{URL}{change['id']}/undo/").status_code == 403
+        assert Issue.objects.filter(priority="high").count() == 3
+
+    def test_undo_tells_the_history(self, admin, set_values, undo, web, items, activity):
+        change = set_values(admin, items, state_id=str(state_of(web, "started").id)).data["change"]
+        activity.reset_mock()
+        undo(admin, change)
+        assert activity.delay.call_count == 3
+        data = json.loads(activity.delay.call_args.kwargs["requested_data"])
+        assert data == {"state_id": str(state_of(web, "backlog").id), "_source": "bulk"}
+
+
+def undo_error(admin, undo, set_values, items):
+    change = set_values(admin, items, priority="urgent").data["change"]
+    BulkChange.objects.filter(pk=change["id"]).update(finished_at=timezone.now() - timedelta(seconds=40))
+    return undo(admin, change).data["error"]
+
+
+class TestUndoInTheBackground:
+    @pytest.fixture
+    def many(self, web):
+        return [add_item(web, f"Page {number}") for number in range(130)]
+
+    @pytest.fixture
+    def change(self, admin, set_values, many):
+        with mock.patch(TASK):
+            return set_values(admin, many, priority="high").data["change"]
+
+    def _get(self, admin, change):
+        return admin.get(f"{URL}{change['id']}/").data["change"]
+
+    def test_a_big_change(self, admin, run, change):
+        run_bulk_change(change["id"])
+        with mock.patch(UNDO_TASK) as task:
+            response = run(admin, {}, f"{URL}{change['id']}/undo/")
+        assert (response.status_code, response.data["change"]["state"]) == (202, "undoing")
+        task.delay.assert_called_once_with(change["id"])
+        run_undo(change["id"])
+        assert self._get(admin, change)["state"] == "undone"
+        assert not Issue.objects.filter(priority="high").exists()
+
+    def test_a_stopped_change_can_be_undone(self, admin, run, change):
+        apply, calls = SetFields.apply, []
+
+        def fail_on_third(self, planned):
+            calls.append(1)
+            if len(calls) == 3:
+                raise RuntimeError("The database went away")
+            return apply(self, planned)
+
+        with mock.patch.object(SetFields, "apply", fail_on_third):
+            run_bulk_change(change["id"])
+        data = self._get(admin, change)
+        assert (data["state"], data["changed"], data["total"]) == ("failed", 100, 130)
+        assert data["error"].startswith("We stopped after a problem.") and data["undo_seconds_left"] > 0
+        assert Issue.objects.filter(priority="high").count() == 100
+        with mock.patch(UNDO_TASK):
+            run(admin, {}, f"{URL}{change['id']}/undo/")
+        run_undo(change["id"])
+        assert not Issue.objects.filter(priority="high").exists()
+
+    def test_a_dead_worker(self, admin, change):
+        long_ago = timezone.now() - timedelta(minutes=6)
+        BulkChange.objects.filter(pk=change["id"]).update(state="running", updated_at=long_ago)
+        assert admin.get(URL).data["change"] is None
+        BulkChange.objects.filter(pk=change["id"]).update(state="waiting", updated_at=timezone.now())
+        run_bulk_change(change["id"])
+        BulkChange.objects.filter(pk=change["id"]).update(state="running", updated_at=long_ago, finished_at=None)
+        data = self._get(admin, change)
+        assert data["state"] == "failed" and data["undo_seconds_left"] == 30
+
+    def test_an_undo_that_stopped_goes_on(self, admin, run, change):
+        run_bulk_change(change["id"])
+        with mock.patch(UNDO_TASK):
+            run(admin, {}, f"{URL}{change['id']}/undo/")
+            with mock.patch("plane.utils.bulk_changes.put_back", side_effect=[0, RuntimeError("Gone")]):
+                run_undo(change["id"])
+            assert self._get(admin, change)["state"] == "failed"
+            assert run(admin, {}, f"{URL}{change['id']}/undo/").status_code == 202
+        with mock.patch("plane.utils.bulk_changes.put_back", return_value=0) as put_back:
+            run_undo(change["id"])
+        # The first 50 were done already
+        assert sum(len(call.args[1]) for call in put_back.call_args_list) == 80
