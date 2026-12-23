@@ -12,6 +12,8 @@ import { Avatar } from "@makeplane/propel/components/avatar";
 import { ROLE } from "@plane/constants";
 import { Popover, PopoverContent, PopoverTrigger } from "@makeplane/propel/components/popover";
 import { cn, getFileURL } from "@plane/utils";
+// components
+import { useAwayHint } from "@/components/time-off/away-hint";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUser } from "@/hooks/store/user";
@@ -32,6 +34,8 @@ export const EditorUserMention = observer(function EditorUserMention(props: Prop
     getUserDetails,
     project: { getProjectMemberDetails },
   } = useMember();
+  // hooks
+  const awayHint = useAwayHint()(id);
   // derived values
   const userDetails = getUserDetails(id);
   const roleDetails = projectId ? getProjectMemberDetails(id, projectId.toString())?.role : null;
@@ -79,6 +83,7 @@ export const EditorUserMention = observer(function EditorUserMention(props: Prop
                 {userDetails?.first_name} {userDetails?.last_name}
               </Link>
               {roleDetails && <p className="truncate text-caption-sm-regular text-secondary">{ROLE[roleDetails]}</p>}
+              {awayHint && <p className="text-caption-sm-regular text-secondary">{awayHint}</p>}
             </div>
           </div>
         </PopoverContent>

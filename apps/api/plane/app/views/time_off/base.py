@@ -17,9 +17,10 @@ from rest_framework import serializers, status
 # Module imports
 from plane.app.permissions import ROLE
 from plane.app.views.base import BaseAPIView
-from plane.db.models import TimeOffSettings, Workspace, WorkspaceMember
+from plane.db.models import TimeOffSettings, User, Workspace, WorkspaceMember
 from plane.utils.api import refuse
 from plane.utils.approvals import ApprovalError
+from plane.utils.client_portal import person_name
 from plane.utils.modules import NeedsModule
 from plane.utils.time_off.access import Reader
 from plane.utils.time_off.kinds import set_up
@@ -68,6 +69,11 @@ class TimeOffBaseView(NeedsModule, BaseAPIView):
     @cached_property
     def reader(self) -> Reader:
         return Reader(self.request.user, self.kwargs["slug"])
+
+    def asks(self, person: User) -> list[str]:
+        """The names of who answers this person. Empty for the only admin, who asks nobody."""
+        users = self.reader.team.of(person)
+        return [] if users == [person] else [person_name(user) for user in users]
 
     def team(self, slug):
         rows = WorkspaceMember.objects.filter(

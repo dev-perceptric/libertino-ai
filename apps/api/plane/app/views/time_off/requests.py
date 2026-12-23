@@ -295,8 +295,7 @@ class TimeOffPreviewEndpoint(RequestBaseView):
         return Response(self.answer(row, **self.count(row)))
 
     def answer(self, row, **known) -> dict:
-        waits_for = self.reader.team.of(row.person)
-        is_alone = waits_for == [row.person]
+        asks = self.asks(row.person)
         for_someone_else = row.person_id != self.request.user.id
         return {
             "amount": 0,
@@ -305,9 +304,9 @@ class TimeOffPreviewEndpoint(RequestBaseView):
             "days_off": 0,
             "years": [],
             "is_past": row.first_day < today_of(row.person),
-            "needs_approval": row.kind.needs_approval and not is_alone and not for_someone_else,
+            "needs_approval": row.kind.needs_approval and bool(asks) and not for_someone_else,
             # Who gets to know, also when they don't have to answer
-            "asks": [] if is_alone or for_someone_else else [person_name(user) for user in waits_for],
+            "asks": [] if for_someone_else else asks,
             "problem": None,
             "work": {"items": [], "hidden": 0},
             "away_too": [],

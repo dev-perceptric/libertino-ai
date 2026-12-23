@@ -21,7 +21,8 @@ export type TWorkspaceSettingsTabs =
   | "numbers"
   | "working-hours"
   | "holidays"
-  | "approvals";
+  | "approvals"
+  | "time-off";
 export type TWorkspaceSettingsItem = {
   key: TWorkspaceSettingsTabs;
   i18n_label: string;

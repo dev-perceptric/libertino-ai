@@ -149,22 +149,20 @@ export function DateRangeSelect(props: DateRangeSelectProps) {
         defaultMonth={value.from ?? defaultMonth}
         disabled={disabledMatchers}
         weekStartsOn={weekStartsOn}
-        onSelect={(range) => {
-          const next = { from: range?.from ?? null, to: range?.to ?? null };
+        onSelect={(range, day) => {
+          // First click: a new range starts here, also when there's one already. Its open end waits for the next click.
+          if (!draft) {
+            setDraft({ from: day, to: null });
+            return;
+          }
           // Deselecting the open end restarts the range without emitting.
-          if (!next.from) {
+          if (!range?.from) {
             setDraft(null);
             return;
           }
-          if (draft) {
-            // Second click: the range is complete, so commit it and close (which clears the draft).
-            onChange(next);
-            handleOpenChange(false);
-            return;
-          }
-          // First click: react-day-picker's `to === from` is not a finished range, it is the open
-          // end waiting for the next click.
-          setDraft({ from: next.from, to: null });
+          // Second click: the range is complete, so commit it and close (which clears the draft).
+          onChange({ from: range.from, to: range.to ?? null });
+          handleOpenChange(false);
         }}
       />
     </DateSelectShell>

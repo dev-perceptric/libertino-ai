@@ -8,6 +8,7 @@ import {
   AnalyticsOutline,
   ArchiveOutline,
   BuildingOutline,
+  CalendarOutline,
   CyclesOutline,
   DraftsOutline,
   HomeOutline,
@@ -35,6 +36,8 @@ export const getSidebarNavigationItemIcon = (key: string, className: string = ""
       return <DashboardsOutline className={cn("size-4 flex-shrink-0", className)} />;
     case "time":
       return <TimeTrackingOutline className={cn("size-4 flex-shrink-0", className)} />;
+    case "time_off":
+      return <CalendarOutline className={cn("size-4 flex-shrink-0", className)} />;
     case "views":
       return <ViewsOutline className={cn("size-4 flex-shrink-0", className)} />;
     case "active_cycles":

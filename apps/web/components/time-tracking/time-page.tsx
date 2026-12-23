@@ -25,6 +25,7 @@ import { StatTile, StatTiles } from "@/components/common/stat-tiles";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
+import { AskTimeOffButton } from "@/components/time-off/ask-button";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
@@ -145,6 +146,7 @@ export const TimePage = observer(function TimePage(props: { workspaceSlug: strin
               </Breadcrumbs>
             </Header.LeftItem>
             <Header.RightItem>
+              <AskTimeOffButton workspaceSlug={workspaceSlug} />
               {!isUnused && (
                 <Button
                   variant="secondary"

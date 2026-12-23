@@ -295,6 +295,13 @@ export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS: Record<string, IWorkspac
     access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
     highlight: (pathname: string, url: string) => pathname.includes(url),
   },
+  time_off: {
+    key: "time_off",
+    labelTranslationKey: "time_off.title",
+    href: `/time-off/`,
+    access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
+    highlight: (pathname: string, url: string) => pathname.includes(url),
+  },
 };
 
 export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS_LINKS: IWorkspaceSidebarNavigationItem[] = [
@@ -306,6 +313,7 @@ export const WORKSPACE_SIDEBAR_STATIC_PINNED_NAVIGATION_ITEMS_LINKS: IWorkspaceS
   WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["clients"],
   WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["dashboards"],
   WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["time"],
+  WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["time_off"],
 ];
 
 export const IS_FAVORITE_MENU_OPEN = "is_favorite_menu_open";

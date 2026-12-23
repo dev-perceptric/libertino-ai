@@ -22,7 +22,11 @@ const TEAM = [EUserPermissions.ADMIN, EUserPermissions.MEMBER];
 const ON_BY_DEFAULT: TModuleKey[] = ["projects", "clients", "time"];
 
 /** The module behind an item of the workspace menu. Without one, the item is always there. */
-export const MODULE_OF_PAGE: Record<string, TModuleKey | undefined> = { clients: "clients", time: "time" };
+export const MODULE_OF_PAGE: Record<string, TModuleKey | undefined> = {
+  clients: "clients",
+  time: "time",
+  time_off: "time_off",
+};
 
 /** Which parts of the app this workspace uses. */
 export const useModules = (workspaceSlug: string) => {
