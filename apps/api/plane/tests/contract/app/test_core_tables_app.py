@@ -22,7 +22,7 @@ from plane.db.models import (
     WorkspaceMember,
     WorkspaceModule,
 )
-from plane.tests.team import BASE, admin, member_of, person, ws
+from plane.tests.team import BASE, member_of
 from plane.utils import registry
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]

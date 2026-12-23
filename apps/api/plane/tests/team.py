@@ -4,7 +4,7 @@
 
 """Fixtures of the shared parts: a workspace with a team, and a second workspace next to it.
 
-Use them with ``from plane.tests.team import admin, person, ws``.
+They work in every contract test of the app, without an import.
 """
 
 import pytest
