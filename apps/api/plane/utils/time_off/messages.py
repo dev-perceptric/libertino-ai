@@ -46,7 +46,9 @@ def _tell(receivers, row: TimeOff, text: str, params: dict, *, actor: User, subj
 
 
 def _about(name: str, first_day: date, last_day: date) -> dict[str, str]:
-    return {"name": name, "first_day": first_day.isoformat(), "last_day": last_day.isoformat()}
+    """``span`` lets the texts say "on January 4" for one day."""
+    span = "day" if first_day == last_day else "days"
+    return {"name": name, "first_day": first_day.isoformat(), "last_day": last_day.isoformat(), "span": span}
 
 
 def tell_added(row: TimeOff, actor: User) -> None:

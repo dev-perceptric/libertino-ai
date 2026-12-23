@@ -303,7 +303,7 @@ class TestForSomeoneElse:
         [row] = Notification.objects.filter(receiver=marco)
         assert row.data == {
             "text_key": "time_off.notify.added",
-            "params": {"name": "Tess Hill", "first_day": "2027-01-04", "last_day": "2027-01-08"},
+            "params": {"name": "Tess Hill", "first_day": "2027-01-04", "last_day": "2027-01-08", "span": "days"},
             "url": f"/northside/time-off/?request={response.data['id']}",
         }
         assert messages(lena) == []
@@ -457,6 +457,7 @@ class TestCancelling:
             "name": "Marco Ruiz",
             "first_day": "2027-01-04",
             "last_day": "2027-01-08",
+            "span": "days",
         }
         [balance] = client_for(marco).get(f"{URL}allowances/").data["sums"]
         assert balance["next_year"]["given"] == 25

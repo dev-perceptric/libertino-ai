@@ -132,7 +132,8 @@ class TimeOffAllowancesEndpoint(TimeOffBaseView):
         if request.query_params.get("scope") != "team":
             balances = Balances(self.workspace, [request.user])
             year = balances.running(request.user)
-            return Response({"year": year_data(year), "sums": sums_data(balances, request.user)})
+            data = {"year": year_data(year), "sums": sums_data(balances, request.user)}
+            return Response({**data, "asks": self.asks(request.user)})
         if not is_workspace_admin(request.user, slug):
             return self.for_admins()
         team = self.team(slug)

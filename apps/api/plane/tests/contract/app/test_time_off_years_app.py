@@ -216,6 +216,11 @@ class TestOwnSums:
         assert response.data["sums"][0]["next_year"]["given"] == 25
         assert client_for(nora).get(f"{SUMS}?scope=team").status_code == 403
 
+    def test_who_says_yes_to_you(self, ws, off, person):
+        nora = person("Nora Lind", manager=person("Lena Berg"))
+        assert client_for(nora).get(SUMS).data["asks"] == ["Lena Berg"]
+        assert client_for(ws.owner).get(SUMS).data["asks"] == []
+
     def test_a_kind_in_hours(self, ws, marco, kind, time_off, clock, sums):
         kind("holiday", unit="hours")
         time_off(marco, january(4), january(5))

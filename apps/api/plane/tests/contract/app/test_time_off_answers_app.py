@@ -318,7 +318,8 @@ class TestNoNeed:
         assert not Approval.objects.exists()
         [message] = Notification.objects.filter(receiver=lena)
         assert message.data["text_key"] == "time_off.notify.no_need"
-        assert message.data["params"] == {"name": "Marco Ruiz", "first_day": "2027-01-04", "last_day": "2027-01-08"}
+        days = {"first_day": "2027-01-04", "last_day": "2027-01-08", "span": "days"}
+        assert message.data["params"] == {"name": "Marco Ruiz", **days}
         [email] = emails
         assert email.subject == "Marco Ruiz is away from January 4, 2027 until January 8, 2027"
 
