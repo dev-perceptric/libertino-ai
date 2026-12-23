@@ -131,6 +131,7 @@ def _make_project(build):
     deadline = build.day(settings.get("deadline"))
     data = {
         **{field: settings[field] for field in SETTINGS if field in settings},
+        **({"network": content["network"]} if "network" in content else {}),
         "logo_props": settings.get("logo_props") or project_icon("work"),
         "name": job["name"],
         "start_date": build.start,

@@ -231,7 +231,7 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 ("name", models.CharField(blank=True, max_length=255)),
-                ("description", models.TextField(blank=True)),
+                ("description", models.TextField(blank=True, null=True)),
                 (
                     "kind",
                     models.CharField(
