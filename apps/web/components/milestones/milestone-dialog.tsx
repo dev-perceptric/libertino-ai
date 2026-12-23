@@ -39,6 +39,8 @@ import { parseDay, showTimeError, toPayloadDate } from "@/components/time-tracki
 // hooks
 import { useUserProfile } from "@/hooks/store/user";
 import { milestonesService } from "@/hooks/use-milestones";
+// local imports
+import { MilestoneHistory } from "./milestone-history";
 
 const TEAM_ONLY = "team";
 /** The server takes this many. */
@@ -400,6 +402,7 @@ const MilestoneForm = observer(function MilestoneForm(props: Props) {
               )
             )}
             <LinkedWork workspaceSlug={workspaceSlug} projectId={projectId} items={items} onChange={setItems} />
+            {milestone && <MilestoneHistory workspaceSlug={workspaceSlug} milestoneId={milestone.id} />}
           </div>
         </DialogBody>
       </DialogMain>

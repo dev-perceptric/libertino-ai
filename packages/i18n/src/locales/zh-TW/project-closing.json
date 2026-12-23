@@ -36,6 +36,12 @@
       "requests": {
         "title": "{count, plural, other {# 個請求需要您回覆}}",
         "left": "{count, plural, other {# 個請求將沒有回覆。}}"
+      },
+      "repeating_work": {
+        "title": "{count, plural, other {# 個重複的工作事項}}",
+        "resolve": "暫停",
+        "resolved": "{count, plural, other {# 個重複的工作事項將暫停。}}",
+        "left": "{count, plural, other {# 個工作事項將繼續重複。}}"
       }
     },
     "client": {
@@ -96,6 +102,8 @@
       "refused_hours_archived": "此客戶有工時。它會保留在已封存的客戶中。",
       "refused_timers": "還有人在為此客戶的工作計時。請先請對方儲存或放棄計時，或改為封存客戶。",
       "refused_timers_archived": "還有人在為此客戶的工作計時。請先請對方儲存或放棄計時。",
+      "refused_budgets": "此客戶有預算。請改為封存：預算會保留，其聯絡人將失去存取權限。",
+      "refused_budgets_archived": "此客戶有預算。它會保留在已封存的客戶中。",
       "active": "使用中",
       "archived": "已封存",
       "filter": "要顯示哪些客戶",

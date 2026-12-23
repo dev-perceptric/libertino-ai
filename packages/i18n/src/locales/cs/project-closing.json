@@ -36,6 +36,12 @@
       "requests": {
         "title": "{count, plural, one {# požadavek čeká na vaši odpověď} few {# požadavky čekají na vaši odpověď} many {# požadavku čeká na vaši odpověď} other {# požadavků čeká na vaši odpověď}}",
         "left": "{count, plural, one {# požadavek zůstane bez odpovědi.} few {# požadavky zůstanou bez odpovědi.} many {# požadavku zůstane bez odpovědi.} other {# požadavků zůstane bez odpovědi.}}"
+      },
+      "repeating_work": {
+        "title": "{count, plural, one {# pracovní položka se opakuje} few {# pracovní položky se opakují} many {# pracovní položky se opakuje} other {# pracovních položek se opakuje}}",
+        "resolve": "Pozastavit",
+        "resolved": "{count, plural, one {# opakovaná pracovní položka se pozastaví.} few {# opakované pracovní položky se pozastaví.} many {# opakované pracovní položky se pozastaví.} other {# opakovaných pracovních položek se pozastaví.}}",
+        "left": "{count, plural, one {# pracovní položka se bude opakovat dál.} few {# pracovní položky se budou opakovat dál.} many {# pracovní položky se bude opakovat dál.} other {# pracovních položek se bude opakovat dál.}}"
       }
     },
     "client": {
@@ -96,6 +102,8 @@
       "refused_hours_archived": "Pro tohoto klienta jsou zapsané hodiny. Zůstane mezi vašimi archivovanými klienty.",
       "refused_timers": "Někdo má ještě časovač na práci pro tohoto klienta. Požádejte ho, ať ho nejdřív uloží nebo zahodí, nebo raději klienta archivujte.",
       "refused_timers_archived": "Někdo má ještě časovač na práci pro tohoto klienta. Požádejte ho, ať ho nejdřív uloží nebo zahodí.",
+      "refused_budgets": "Tento klient má rozpočty. Raději ho archivujte: rozpočty zůstanou a jeho lidé ztratí přístup.",
+      "refused_budgets_archived": "Tento klient má rozpočty. Zůstane mezi vašimi archivovanými klienty.",
       "active": "Aktivní",
       "archived": "Archivovaní",
       "filter": "Které klienty zobrazit",

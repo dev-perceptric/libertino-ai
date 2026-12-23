@@ -102,6 +102,9 @@
         "paused": "Paused",
         "ended": "Ended"
       }
+    },
+    "notify": {
+      "left": "{person} left, so {work_item} needs someone new"
     }
   }
 }

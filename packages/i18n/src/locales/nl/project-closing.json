@@ -36,6 +36,12 @@
       "requests": {
         "title": "{count, plural, one {# verzoek wacht op je antwoord} other {# verzoeken wachten op je antwoord}}",
         "left": "{count, plural, one {# verzoek blijft onbeantwoord.} other {# verzoeken blijven onbeantwoord.}}"
+      },
+      "repeating_work": {
+        "title": "{count, plural, one {# werkitem wordt herhaald} other {# werkitems worden herhaald}}",
+        "resolve": "Pauzeren",
+        "resolved": "{count, plural, one {# terugkerend werkitem wordt gepauzeerd.} other {# terugkerende werkitems worden gepauzeerd.}}",
+        "left": "{count, plural, one {# werkitem blijft terugkomen.} other {# werkitems blijven terugkomen.}}"
       }
     },
     "client": {
@@ -96,6 +102,8 @@
       "refused_hours_archived": "Er zijn uren voor deze klant. De klant blijft bij je gearchiveerde klanten.",
       "refused_timers": "Iemand heeft nog een timer op werk voor deze klant. Vraag die persoon om hem eerst op te slaan of weg te gooien, of archiveer de klant.",
       "refused_timers_archived": "Iemand heeft nog een timer op werk voor deze klant. Vraag die persoon om hem eerst op te slaan of weg te gooien.",
+      "refused_budgets": "Er zijn budgetten voor deze klant. Archiveer de klant in plaats daarvan: de budgetten blijven en hun mensen verliezen de toegang.",
+      "refused_budgets_archived": "Er zijn budgetten voor deze klant. De klant blijft bij je gearchiveerde klanten.",
       "active": "Actief",
       "archived": "Gearchiveerd",
       "filter": "Welke klanten je ziet",

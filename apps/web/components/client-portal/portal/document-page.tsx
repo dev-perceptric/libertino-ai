@@ -88,6 +88,7 @@ export function PortalDocumentPage(props: { documentId: string }) {
                 document.project_name,
                 portal.companies.length > 1 && document.company_name,
                 t("shared_pages.documents.updated", { when: formatAgo(document.updated_at) }),
+                document.is_closed && t("client_portal.item.project_closed_badge"),
               ]
                 .filter(Boolean)
                 .join(" · ")}

@@ -134,6 +134,9 @@
       "save": "Save changes",
       "saved": "Template saved",
       "not_saved": "The template isn't saved"
+    },
+    "notify": {
+      "added": "{count, plural, one {You have # work item in {project}} other {You have # work items in {project}}}"
     }
   }
 }

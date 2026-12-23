@@ -134,6 +134,9 @@
       "save": "Uložit změny",
       "saved": "Šablona uložena",
       "not_saved": "Šablona není uložená"
+    },
+    "notify": {
+      "added": "{count, plural, one {V projektu {project} máte # pracovní položku} few {V projektu {project} máte # pracovní položky} many {V projektu {project} máte # pracovní položky} other {V projektu {project} máte # pracovních položek}}"
     }
   }
 }

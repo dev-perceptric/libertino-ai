@@ -102,6 +102,9 @@
         "paused": "Pausiert",
         "ended": "Beendet"
       }
+    },
+    "notify": {
+      "left": "{person} ist nicht mehr im Projekt, daher braucht {work_item} jemand Neues"
     }
   }
 }

@@ -26,6 +26,8 @@
     "work_done": "{done, number} van {total, number} klaar",
     "done": "Klaar",
     "next": "Volgende",
+    "state": "Status",
+    "planned": "Gepland",
     "days_late": "{count, plural, one {# dag te laat} other {# dagen te laat}}",
     "mark_done": "Markeren als klaar",
     "mark_planned": "Markeren als gepland",

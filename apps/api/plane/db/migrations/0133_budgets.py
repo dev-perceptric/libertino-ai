@@ -65,7 +65,7 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 ("name", models.CharField(max_length=120)),
-                ("number", models.PositiveIntegerField()),
+                ("number", models.CharField(max_length=40)),
                 (
                     "state",
                     models.CharField(
@@ -140,7 +140,7 @@ class Migration(migrations.Migration):
                 "verbose_name": "Budget",
                 "verbose_name_plural": "Budgets",
                 "db_table": "budgets",
-                "ordering": ("-number",),
+                "ordering": ("-created_at",),
             },
         ),
         migrations.CreateModel(

@@ -14,6 +14,7 @@ from plane.bgtasks.deletion_task import hard_delete
 from plane.db.models import Budget, Service, TimeEntry
 from plane.tests.contract.app.budget.conftest import BASE, HOUR, Person
 from plane.tests.factories import UserFactory, WorkspaceFactory, WorkspaceMemberFactory
+from plane.utils.modules import turn_on
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -37,7 +38,7 @@ def _error(response):
 class TestTheExampleInTheSpec:
     def test_from_a_new_budget_to_what_is_left(self, admin, web, item):
         budget = admin.make_budget([DESIGN, BUILDING], project_id=str(web.id))
-        assert (budget["number"], budget["client_name"], budget["currency"]) == (1, "Bakery", "USD")
+        assert (budget["number"], budget["client_name"], budget["currency"]) == ("BUD-0001", "Bakery", "USD")
         assert (budget["total"], budget["left"]) == ("10000.00", "10000.00")
         design, building = budget["lines"]
 
@@ -67,7 +68,7 @@ class TestMakingOne:
         first, second = (admin.make_budget(project_id=str(web.id)) for _ in range(2))
         admin.ok("delete", f"budgets/{second['id']}/")
         third = admin.make_budget(project_id=str(web.id))
-        assert (first["number"], second["number"], third["number"]) == (1, 2, 3)
+        assert (first["number"], second["number"], third["number"]) == ("BUD-0001", "BUD-0002", "BUD-0003")
 
     def test_a_number_does_not_come_back_when_the_budget_is_gone_for_good(self, admin, web, bakery):
         admin.make_budget(project_id=str(web.id))
@@ -76,7 +77,17 @@ class TestMakingOne:
         Budget.all_objects.filter(pk=second["id"]).update(deleted_at=timezone.now() - timedelta(days=1000))
         hard_delete()
         assert not Budget.all_objects.filter(pk=second["id"]).exists()
-        assert admin.make_budget(project_id=str(web.id))["number"] == 3
+        assert admin.make_budget(project_id=str(web.id))["number"] == "BUD-0003"
+
+    def test_an_archived_client_gets_no_new_budget(self, admin, web, bakery):
+        budget = admin.make_budget(project_id=str(web.id))
+        bakery.archived_at = timezone.now()
+        bakery.save()
+        response = admin.call("post", "budgets/", {"name": "More", "client_id": str(bakery.id)})
+        assert response.status_code == 400
+        assert "archived" in str(response.data)
+        # What was there can still be put right
+        assert admin.ok("patch", f"budgets/{budget['id']}/", {"name": "Website", "client_id": str(bakery.id)})
 
     def test_a_project_with_two_clients_asks_which(self, admin, web, bakery, make_client):
         coffee = make_client("Coffee", web, currency="EUR")
@@ -390,6 +401,7 @@ class TestAnotherWorkspace:
         line = budget["lines"][0]
         other = WorkspaceFactory(name="Southside", slug="southside", owner=UserFactory())
         WorkspaceMemberFactory(workspace=other, member=other.owner, role=20)
+        turn_on(other, "budgets")
         stranger = Person(other.owner, "/api/workspaces/southside")
 
         assert stranger.ok("get", "budgets/")["budgets"] == []
@@ -398,7 +410,7 @@ class TestAnotherWorkspace:
         assert _change(stranger, budget, line, price="1").status_code == 404
         data = {"name": "Mine", "client_id": str(bakery.id)}
         assert _error(stranger.call("post", "budgets/", data))["field"] == "client_id"
-        assert stranger.make_budget(client_id=str(_own_client(other).id))["number"] == 1
+        assert stranger.make_budget(client_id=str(_own_client(other).id))["number"] == "BUD-0001"
         assert Person(other.owner, BASE).call("get", "budgets/").status_code == 403
 
 

@@ -370,7 +370,7 @@ class TestSharing:
         bakery = ClientCompany.objects.create(workspace=ws, name="Bakery", shares_new_work=True)
         ClientCompanyProject.objects.create(company=bakery, project=riverside.project)
         contact = UserFactory(first_name="Bo", last_name="Baker")
-        ClientContact.objects.create(company=bakery, email=contact.email, user=contact)
+        ClientContact.objects.create(company=bakery, email=contact.email, user=contact, invited_at=timezone.now())
         assert seen(contact) == [] and not ClientWorkItem.objects.filter(company=bakery, is_shared=True).exists()
 
     def test_with_two_clients_nobody_sees_it(self, run, rule, riverside, ws):
@@ -424,8 +424,8 @@ class TestStopping:
         assert dates(rule) == [date(2027, 1, 4)]
 
     def test_closing_pauses(self, rule, riverside, ws, other_ws):
-        (check,) = [row() for row in load(CLOSE_CHECKS)]
-        assert check.key == "repeating_work" and check.blocks_delete is False
+        (check,) = [row() for row in load(CLOSE_CHECKS) if row.key == "repeating_work"]
+        assert check.blocks_delete is False
         assert check.count(riverside.project, ws.owner) == 1
         assert check.count(other_ws.project, ws.owner) == 0 and check.count(riverside.company, ws.owner) == 0
         assert check.url(riverside.project) == f"/northside/projects/{riverside.project.id}/overview"

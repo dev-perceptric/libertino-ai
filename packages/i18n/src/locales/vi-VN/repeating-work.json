@@ -102,6 +102,9 @@
         "paused": "Tạm dừng",
         "ended": "Đã kết thúc"
       }
+    },
+    "notify": {
+      "left": "{person} không còn trong dự án, nên {work_item} cần người mới"
     }
   }
 }

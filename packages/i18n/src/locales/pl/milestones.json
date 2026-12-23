@@ -26,6 +26,8 @@
     "work_done": "Gotowe: {done, number} z {total, number}",
     "done": "Gotowe",
     "next": "Następny",
+    "state": "Stan",
+    "planned": "Zaplanowany",
     "days_late": "{count, plural, one {# dzień po terminie} few {# dni po terminie} many {# dni po terminie} other {# dnia po terminie}}",
     "mark_done": "Oznacz jako gotowy",
     "mark_planned": "Oznacz jako zaplanowany",

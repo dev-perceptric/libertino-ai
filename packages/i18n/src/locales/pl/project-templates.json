@@ -134,6 +134,9 @@
       "save": "Zapisz zmiany",
       "saved": "Szablon zapisany",
       "not_saved": "Szablon nie został zapisany"
+    },
+    "notify": {
+      "added": "{count, plural, one {Masz # element pracy w projekcie {project}} few {Masz # elementy pracy w projekcie {project}} many {Masz # elementów pracy w projekcie {project}} other {Masz # elementu pracy w projekcie {project}}}"
     }
   }
 }

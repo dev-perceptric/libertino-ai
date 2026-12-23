@@ -156,7 +156,10 @@ class TestFindingTheLine:
         for _ in range(2):
             admin.make_budget([DESIGN], project_id=str(web.id))
         lines = admin.ok("get", _line_path(item))["lines"]
-        assert [(line["budget_name"], line["budget_number"]) for line in lines] == [("Website", 1), ("Website", 2)]
+        assert [(line["budget_name"], line["budget_number"]) for line in lines] == [
+            ("Website", "BUD-0001"),
+            ("Website", "BUD-0002"),
+        ]
 
 
 class TestTwoClientsInOneProject:

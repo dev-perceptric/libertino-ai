@@ -26,6 +26,8 @@
     "work_done": "{done, number} von {total, number} fertig",
     "done": "Fertig",
     "next": "Als Nächstes",
+    "state": "Status",
+    "planned": "Geplant",
     "days_late": "{count, plural, one {# Tag überfällig} other {# Tage überfällig}}",
     "mark_done": "Als fertig markieren",
     "mark_planned": "Als geplant markieren",

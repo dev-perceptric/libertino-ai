@@ -26,6 +26,8 @@
     "work_done": "{total, number}개 중 {done, number}개 완료",
     "done": "완료",
     "next": "다음",
+    "state": "상태",
+    "planned": "예정",
     "days_late": "{count, plural, other {#일 지남}}",
     "mark_done": "완료로 표시",
     "mark_planned": "예정으로 표시",

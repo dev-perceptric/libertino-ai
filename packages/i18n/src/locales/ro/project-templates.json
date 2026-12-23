@@ -134,6 +134,9 @@
       "save": "Salvați modificările",
       "saved": "Șablon salvat",
       "not_saved": "Șablonul nu este salvat"
+    },
+    "notify": {
+      "added": "{count, plural, one {Aveți # activitate în {project}} few {Aveți # activități în {project}} other {Aveți # de activități în {project}}}"
     }
   }
 }

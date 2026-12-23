@@ -6,7 +6,7 @@
 
 # Django imports
 from django.db import transaction
-from django.db.models import Count, Exists, OuterRef, Subquery
+from django.db.models import Count, Exists, OuterRef, Q, Subquery
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
@@ -26,7 +26,7 @@ from plane.db.models import (
 from plane.db.models.project import ROLE
 from plane.utils.activity import Change, record_activity
 from plane.utils.client_page_html import EMOJI_HOST
-from plane.utils.client_portal import PortalError, person_name
+from plane.utils.client_portal import PortalError, closings, person_name
 from plane.utils.milestones import WRONG_ANSWER, WRONG_CLIENT, clean, joined_emails, project_clients, says
 from plane.utils.notify import notify
 
@@ -72,14 +72,16 @@ def readable_shares(shares):
     """The shares whose client can read the page now. Checked on every request, so nothing has to be
     cleaned up when sharing stops, the page goes away or the client leaves the project."""
     return shares.filter(
+        # In the archive they stay when the project was closed and the client kept access
+        Q(project__archived_at__isnull=True) | closings(client_keeps_access=True),
         Exists(ClientCompanyProject.objects.filter(company=OuterRef("company"), project=OuterRef("project"))),
         Exists(ProjectPage.objects.filter(page=OuterRef("page"), project=OuterRef("project"))),
+        company__archived_at__isnull=True,
         company__deleted_at__isnull=True,
         ended_at__isnull=True,
         page__access=Page.PUBLIC_ACCESS,
         page__archived_at__isnull=True,
         page__deleted_at__isnull=True,
-        project__archived_at__isnull=True,
         project__deleted_at__isnull=True,
     )
 
@@ -162,7 +164,8 @@ def document_data(share):
         "company_name": share.company.name,
         "shared_by": person_name(share.shared_by),
         "updated_at": share.page.updated_at,
-        "can_comment": share.can_comment,
+        "can_comment": share.can_comment and share.project.archived_at is None,
+        "is_closed": share.project.archived_at is not None,
         "comment_count": share.comment_count,
     }
 

@@ -5,9 +5,14 @@
  */
 
 import { BudgetPage } from "@/components/budgets/budget-page";
+import { ModuleGate } from "@/components/module-switches/module-gate";
 import type { Route } from "./+types/page";
 
 export default function WorkspaceBudgetPage({ params }: Route.ComponentProps) {
   // Each budget starts fresh, without another one's half-typed lines
-  return <BudgetPage key={params.budgetId} workspaceSlug={params.workspaceSlug} budgetId={params.budgetId} />;
+  return (
+    <ModuleGate workspaceSlug={params.workspaceSlug} module="budgets">
+      <BudgetPage key={params.budgetId} workspaceSlug={params.workspaceSlug} budgetId={params.budgetId} />
+    </ModuleGate>
+  );
 }

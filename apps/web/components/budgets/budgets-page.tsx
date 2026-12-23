@@ -91,7 +91,7 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
             {budget.name}
           </Link>
           <span className="truncate text-caption-md-regular text-tertiary">
-            {[`#${budget.number}`, budget.client_name, budget.project_name].filter(Boolean).join(" · ")}
+            {[budget.number, budget.client_name, budget.project_name].filter(Boolean).join(" · ")}
           </span>
           {/* On a phone the other columns are out of sight, and this is what people come for */}
           <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 sm:hidden">

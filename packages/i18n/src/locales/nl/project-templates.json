@@ -134,6 +134,9 @@
       "save": "Wijzigingen opslaan",
       "saved": "Sjabloon opgeslagen",
       "not_saved": "Het sjabloon is niet opgeslagen"
+    },
+    "notify": {
+      "added": "{count, plural, one {Je hebt # werkitem in {project}} other {Je hebt # werkitems in {project}}}"
     }
   }
 }

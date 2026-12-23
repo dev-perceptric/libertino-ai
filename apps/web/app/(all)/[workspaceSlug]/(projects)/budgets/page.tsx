@@ -5,8 +5,13 @@
  */
 
 import { BudgetsPage } from "@/components/budgets/budgets-page";
+import { ModuleGate } from "@/components/module-switches/module-gate";
 import type { Route } from "./+types/page";
 
 export default function WorkspaceBudgetsPage({ params }: Route.ComponentProps) {
-  return <BudgetsPage workspaceSlug={params.workspaceSlug} />;
+  return (
+    <ModuleGate workspaceSlug={params.workspaceSlug} module="budgets">
+      <BudgetsPage workspaceSlug={params.workspaceSlug} />
+    </ModuleGate>
+  );
 }

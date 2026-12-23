@@ -14,12 +14,15 @@ from django.core import mail
 from django.utils import timezone
 
 from plane.db.models import (
+    ClientCompany,
     ClientCompanyProject,
     ClientWorkItem,
     Intake,
     IntakeIssue,
     IssueComment,
+    Page,
     Project,
+    ProjectPage,
     ProjectUpdate,
     ReviewRound,
 )
@@ -130,6 +133,42 @@ class TestReading:
         _close(admin, web, False)
         assert [data["name"] for data in portal.get(f"{PORTAL}/items/").data] == ["Logo"]
         assert portal.get(f"{PORTAL}/items/{row.id}/").data["is_closed"] is False
+
+
+class TestDocuments:
+    @pytest.fixture
+    def document(self, admin, ws, web, bakery):
+        page = Page.objects.create(name="Plan", owned_by=ws.owner, workspace=ws, description_html="<p>Hello</p>")
+        ProjectPage.objects.create(page=page, project=web, workspace=ws)
+        path = f"{BASE}/projects/{web.id}/pages/{page.id}/share/"
+        response = admin.post(path, {"company_id": str(bakery.id), "can_comment": True}, format="json")
+        assert response.status_code == 201
+        return f"{PORTAL}/documents/{response.json()['id']}/"
+
+    def test_they_stay_to_read_when_the_client_keeps_access(self, admin, portal, web, document):
+        assert portal.get(document).data["is_closed"] is False
+        assert portal.post(f"{document}comments/", {"text": "Nice"}, format="json").status_code == 201
+        _close(admin, web, True)
+        data = portal.get(document).data
+        assert (data["is_closed"], data["can_comment"]) == (True, False)
+        assert portal.get(f"{PORTAL}/documents/").data["total"] == 1
+        assert portal.get(f"{document}comments/").data["total"] == 1
+        refused = portal.post(f"{document}comments/", {"text": "More"}, format="json")
+        assert (refused.status_code, refused.data) == (
+            403,
+            {"error": "This project is closed. You can still read everything here."},
+        )
+
+    @pytest.mark.parametrize("end", ["close", "archive", "archive_client"])
+    def test_they_are_gone_otherwise(self, end, admin, portal, web, bakery, document):
+        if end == "close":
+            _close(admin, web, False)
+        elif end == "archive":
+            admin.post(f"{BASE}/projects/{web.id}/archive/")
+        else:
+            ClientCompany.objects.filter(pk=bakery.pk).update(archived_at=timezone.now())
+        assert portal.get(document).status_code in (403, 404)
+        assert portal.get(f"{document}comments/").status_code in (403, 404)
 
 
 class TestWriting:

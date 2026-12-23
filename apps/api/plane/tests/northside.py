@@ -12,6 +12,7 @@ from uuid import uuid4
 
 import pytest
 from django.core import mail
+from django.utils import timezone
 from django.db import connection
 from rest_framework.test import APIClient
 
@@ -197,7 +198,7 @@ def lumen(make_company, brand):
 def add_contact(company, name="Cleo Park", user=None):
     first, last = name.split(" ")
     user = user or UserFactory(first_name=first, last_name=last, display_name=first.lower(), is_email_verified=True)
-    ClientContact.objects.create(company=company, email=user.email, user=user, name=name)
+    ClientContact.objects.create(company=company, email=user.email, user=user, name=name, invited_at=timezone.now())
     return user
 
 

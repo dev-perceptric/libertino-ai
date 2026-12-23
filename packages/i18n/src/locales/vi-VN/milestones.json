@@ -26,6 +26,8 @@
     "work_done": "Hoàn tất {done, number}/{total, number}",
     "done": "Xong",
     "next": "Tiếp theo",
+    "state": "Trạng thái",
+    "planned": "Đã lên kế hoạch",
     "days_late": "{count, plural, other {Trễ # ngày}}",
     "mark_done": "Đánh dấu là xong",
     "mark_planned": "Đánh dấu là đã lên kế hoạch",

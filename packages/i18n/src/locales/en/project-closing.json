@@ -36,6 +36,12 @@
       "requests": {
         "title": "{count, plural, one {# request needs your answer} other {# requests need your answer}}",
         "left": "{count, plural, one {# request stays unanswered.} other {# requests stay unanswered.}}"
+      },
+      "repeating_work": {
+        "title": "{count, plural, one {# work item repeats} other {# work items repeat}}",
+        "resolve": "Pause",
+        "resolved": "{count, plural, one {# repeating work item gets paused.} other {# repeating work items get paused.}}",
+        "left": "{count, plural, one {# work item keeps repeating.} other {# work items keep repeating.}}"
       }
     },
     "client": {
@@ -96,6 +102,8 @@
       "refused_hours_archived": "There are hours for them. They stay with your archived clients.",
       "refused_timers": "Someone still has a timer on work for them. Ask them to save or discard it first, or archive the client instead.",
       "refused_timers_archived": "Someone still has a timer on work for them. Ask them to save or discard it first.",
+      "refused_budgets": "There are budgets for them. Archive them instead: the budgets stay, and their people lose access.",
+      "refused_budgets_archived": "There are budgets for them. They stay with your archived clients.",
       "active": "Active",
       "archived": "Archived",
       "filter": "Which clients to show",

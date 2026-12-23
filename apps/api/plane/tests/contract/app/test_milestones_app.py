@@ -141,7 +141,7 @@ def make_client(ws):
         for project in projects:
             ClientCompanyProject.objects.create(company=company, project=project)
         user = UserFactory(first_name="Cleo", last_name="Park")
-        ClientContact.objects.create(company=company, email=user.email, user=user)
+        ClientContact.objects.create(company=company, email=user.email, user=user, invited_at=timezone.now())
         client = _client(user)
         client.company = company
         return client
@@ -242,9 +242,15 @@ class TestMilestonesOfAProject:
     def test_people_are_those_who_joined(self, admin, base, web, make_client):
         acme = make_client("Acme", web).company
         ClientContact.objects.create(company=acme, email="invited@acme.test")
-        ClientContact.objects.create(company=acme, email="left@acme.test", user=UserFactory(is_active=False))
-        ClientContact.objects.create(company=acme, email="second@acme.test", user=UserFactory())
-        ClientContact.objects.create(company=acme, email="gone@acme.test", user=UserFactory()).delete()
+        ClientContact.objects.create(
+            company=acme, email="left@acme.test", user=UserFactory(is_active=False), invited_at=timezone.now()
+        )
+        ClientContact.objects.create(
+            company=acme, email="second@acme.test", user=UserFactory(), invited_at=timezone.now()
+        )
+        ClientContact.objects.create(
+            company=acme, email="gone@acme.test", user=UserFactory(), invited_at=timezone.now()
+        ).delete()
         assert admin.get(f"{base}/milestones/").json()["clients"] == [{"id": str(acme.id), "name": "Acme", "people": 2}]
 
     def test_shared_with_the_only_client_by_default(self, admin, base, web, make_client):
@@ -588,7 +594,7 @@ class TestTellingTheClientAboutANewDate:
 
     def test_everyone_who_joined_gets_their_own_email(self, eager, admin, base, acme):
         for email, user in (("second@acme.test", UserFactory()), ("open@acme.test", None)):
-            ClientContact.objects.create(company=acme.company, email=email, user=user)
+            ClientContact.objects.create(company=acme.company, email=email, user=user, invited_at=timezone.now())
         url = _add(admin, base)
         assert self._move(admin, url).data["told"] == 2
         assert [len(email.to) for email in mail.outbox] == [1, 1]
@@ -772,7 +778,9 @@ class TestMilestonesInThePortal:
     @freeze_time("2026-12-23 12:00")
     def test_someone_who_works_at_two_clients_sees_both_apart(self, admin, base, web, make_client):
         acme, lumen = make_client("Acme", web), make_client("Lumen", web)
-        ClientContact.objects.create(company=lumen.company, email="cleo@lumen.test", user=acme.user)
+        ClientContact.objects.create(
+            company=lumen.company, email="cleo@lumen.test", user=acme.user, invited_at=timezone.now()
+        )
         for client in (lumen, acme):
             _add(admin, base, name=f"{client.company.name} draft", company_id=str(client.company.id))
         assert [

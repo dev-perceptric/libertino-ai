@@ -36,6 +36,12 @@
       "requests": {
         "title": "{count, plural, one {# richiesta aspetta la Sua risposta} many {# richieste aspettano la Sua risposta} other {# richieste aspettano la Sua risposta}}",
         "left": "{count, plural, one {# richiesta resta senza risposta.} many {# richieste restano senza risposta.} other {# richieste restano senza risposta.}}"
+      },
+      "repeating_work": {
+        "title": "{count, plural, one {# elemento di lavoro si ripete} many {# elementi di lavoro si ripetono} other {# elementi di lavoro si ripetono}}",
+        "resolve": "Metti in pausa",
+        "resolved": "{count, plural, one {# elemento di lavoro ricorrente viene messo in pausa.} many {# elementi di lavoro ricorrenti vengono messi in pausa.} other {# elementi di lavoro ricorrenti vengono messi in pausa.}}",
+        "left": "{count, plural, one {# elemento di lavoro continua a ripetersi.} many {# elementi di lavoro continuano a ripetersi.} other {# elementi di lavoro continuano a ripetersi.}}"
       }
     },
     "client": {
@@ -96,6 +102,8 @@
       "refused_hours_archived": "Ci sono ore registrate per questo cliente. Resta tra i Suoi clienti archiviati.",
       "refused_timers": "Qualcuno ha ancora un timer su un lavoro per questo cliente. Gli chieda prima di salvarlo o scartarlo, oppure archivi il cliente.",
       "refused_timers_archived": "Qualcuno ha ancora un timer su un lavoro per questo cliente. Gli chieda prima di salvarlo o scartarlo.",
+      "refused_budgets": "Ci sono budget per questo cliente. Lo archivi, invece: i budget restano e le loro persone perdono l’accesso.",
+      "refused_budgets_archived": "Ci sono budget per questo cliente. Resta tra i Suoi clienti archiviati.",
       "active": "Attivi",
       "archived": "Archiviati",
       "filter": "Quali clienti mostrare",

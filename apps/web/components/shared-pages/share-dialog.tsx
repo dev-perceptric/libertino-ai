@@ -8,6 +8,7 @@ import { useState } from "react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { CheckboxField } from "@makeplane/propel/components/checkbox-field";
+import { Collapsible } from "@makeplane/propel/components/collapsible";
 import {
   Dialog,
   DialogActions,
@@ -25,6 +26,7 @@ import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { TPageShare, TPageShares, TProjectClient } from "@plane/types";
 // components
+import { RecordActivityList } from "@/components/record-activity/record-activity-list";
 import { showTimeError } from "@/components/time-tracking/helper";
 // hooks
 import { sharedPagesService } from "@/hooks/use-shared-pages";
@@ -124,6 +126,16 @@ function ClientRow(props: TClientRowProps) {
             void save(() => sharedPagesService.setCanComment(workspaceSlug, projectId, pageId, share.id, checked))
           }
         />
+      )}
+      {share && (
+        <Collapsible trigger={t("record_activity.title")}>
+          <RecordActivityList
+            workspaceSlug={workspaceSlug}
+            recordType="page_share"
+            recordId={share.id}
+            fieldLabel={(field) => (field === "can_comment" ? t("shared_pages.share.can_comment") : field)}
+          />
+        </Collapsible>
       )}
       <ConfirmDialog
         isOpen={isStopping}

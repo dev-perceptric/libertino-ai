@@ -25,7 +25,7 @@ from plane.db.models import Billing, BudgetState, Issue, Project, TimeEntry, Tim
 from plane.utils.budget import budget_sums, entry_worths
 from plane.utils.budget_lines import LinePicker, covers
 from plane.utils.client_portal import person_name
-from plane.utils.modules import NeedsModule
+from plane.utils.modules import NeedsModule, module_on
 from plane.utils.money import Money
 from plane.utils.time_tracking import (
     MAX_MINUTES,
@@ -123,6 +123,8 @@ class EntrySaver:
     def __init__(self, user, slug):
         self.money = Money(user, slug)
         self.picker = LinePicker(slug)
+        # Without budgets nobody sees lines, so time gets none and keeps the one it has
+        self.has_lines = module_on(slug, "budgets")
         self.admin_of = admin_project_ids(user, slug)
 
     def can_bill(self, project_id):
@@ -137,7 +139,9 @@ class EntrySaver:
         entry.billable_minutes = self.billed(entry, data, *before[:2])
         entry.is_billable = entry.billable_minutes > 0
         line = entry.service
-        if "service_id" in data:
+        if not self.has_lines:
+            pass
+        elif "service_id" in data:
             entry.service = self.chosen_line(entry, data["service_id"])
         elif is_new or (line and not covers(line.budget, entry.date)):
             entry.service = self.picker.pick(entry.issue, entry.user, entry.date) if entry.issue else None
@@ -190,8 +194,9 @@ def billed_minutes(entry, client):
     return 0 if client is None or is_included else entry.billable_minutes
 
 
-def entry_data(entry, client, can_edit, can_bill, worth, is_hidden=False):
+def entry_data(entry, client, can_edit, can_bill, worth, is_hidden=False, has_lines=True):
     """``is_hidden`` leaves out what the work was, for someone who isn't in its project."""
+    line = entry.service if has_lines else None
     is_open = entry.issue is not None and entry.issue.deleted_at is None
     data = {
         "id": str(entry.id),
@@ -208,10 +213,10 @@ def entry_data(entry, client, can_edit, can_bill, worth, is_hidden=False):
         "is_billable": entry.is_billable,
         "billable_minutes": entry.billable_minutes,
         "billed_minutes": billed_minutes(entry, client),
-        "service_id": str(entry.service_id) if entry.service_id else None,
-        "line_name": entry.service.name if entry.service else None,
-        "budget_id": str(entry.service.budget_id) if entry.service else None,
-        "budget_name": entry.service.budget.name if entry.service else None,
+        "service_id": str(line.id) if line else None,
+        "line_name": line.name if line else None,
+        "budget_id": str(line.budget_id) if line else None,
+        "budget_name": line.budget.name if line else None,
         "can_edit": can_edit,
         "can_bill": can_edit and can_bill,
         "is_hidden": is_hidden,
@@ -241,6 +246,7 @@ def entries_data(entries, clients, user, slug, worths=None):
             saver.can_bill(entry.project_id),
             False if worths is None else worths.get(entry.id),
             is_hidden=projects is not None and entry.project_id not in projects,
+            has_lines=saver.has_lines,
         )
         for entry in entries
     ]
@@ -286,8 +292,10 @@ def add_time(issue, user, slug, data):
     EntrySaver(user, slug).save(entry, data)
 
 
-class WorkItemLineEndpoint(BaseAPIView):
+class WorkItemLineEndpoint(NeedsModule, BaseAPIView):
     """The line of a budget a work item belongs to, and the lines its time can go on."""
+
+    module = "budgets"
 
     def get_issue(self, slug, project_id, issue_id):
         return Issue.objects.get(pk=issue_id, project_id=project_id, workspace__slug=slug)

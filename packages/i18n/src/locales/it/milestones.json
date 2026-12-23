@@ -26,6 +26,8 @@
     "work_done": "{done, number} di {total, number} completati",
     "done": "Fatto",
     "next": "Prossimo",
+    "state": "Stato",
+    "planned": "Pianificato",
     "days_late": "{count, plural, one {# giorno di ritardo} many {# giorni di ritardo} other {# giorni di ritardo}}",
     "mark_done": "Segna come fatto",
     "mark_planned": "Segna come pianificato",

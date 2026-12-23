@@ -28,6 +28,7 @@ import { PageHead } from "@/components/core/page-title";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
+import { useModules } from "@/hooks/use-modules";
 import { useTimeEntries, useTimeReport } from "@/hooks/use-time-tracking";
 // local imports
 import { TimeEntriesTable } from "./entries-table";
@@ -81,6 +82,7 @@ export const TimePage = observer(function TimePage(props: { workspaceSlug: strin
   const intlLocale = getIntlLocale(currentLocale);
   const formatDuration = useDuration();
   const formatAmounts = useAmounts();
+  const { isOn } = useModules(workspaceSlug);
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
 
   const rows = (report?.rows ?? []).filter((row) => client === ALL_CLIENTS || (row.client_id ?? NO_CLIENT) === client);
@@ -116,8 +118,12 @@ export const TimePage = observer(function TimePage(props: { workspaceSlug: strin
           value: (entry) => t(entry.billed_minutes > 0 ? "time.report.yes" : "time.report.no"),
         },
         { label: t("budgets.entry.billed_hours"), value: (entry) => Number((entry.billed_minutes / 60).toFixed(2)) },
-        { label: t("budgets.list.name"), value: (entry) => entry.budget_name ?? "" },
-        { label: t("budgets.entry.line"), value: (entry) => entry.line_name ?? "" },
+        ...(isOn("budgets")
+          ? [
+              { label: t("budgets.list.name"), value: ({ budget_name }: TTimeEntry) => budget_name ?? "" },
+              { label: t("budgets.entry.line"), value: ({ line_name }: TTimeEntry) => line_name ?? "" },
+            ]
+          : []),
         ...(showsWorth
           ? [
               {

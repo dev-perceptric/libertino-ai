@@ -134,6 +134,9 @@
       "save": "Salvar alterações",
       "saved": "Modelo salvo",
       "not_saved": "O modelo não foi salvo"
+    },
+    "notify": {
+      "added": "{count, plural, one {Você tem # item de trabalho em {project}} many {Você tem # itens de trabalho em {project}} other {Você tem # itens de trabalho em {project}}}"
     }
   }
 }

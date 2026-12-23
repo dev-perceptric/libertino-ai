@@ -26,6 +26,8 @@
     "work_done": "已完成 {done, number}/{total, number}",
     "done": "完成",
     "next": "下一个",
+    "state": "状态",
+    "planned": "已计划",
     "days_late": "{count, plural, other {逾期 # 天}}",
     "mark_done": "标记为完成",
     "mark_planned": "标记为计划中",

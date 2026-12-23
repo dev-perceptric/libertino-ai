@@ -67,6 +67,8 @@ class PortalDocumentCommentsEndpoint(PortalDocumentsBaseView):
 
     def post(self, request, slug, share_id):
         share = self.get_share(share_id, documents(self.shares))
+        if share.project.archived_at:
+            raise PermissionDenied("This project is closed. You can still read everything here.")
         if not share.can_comment:
             raise PermissionDenied("Comments are off for this document.")
         text = clean(CommentSerializer(data=request.data))["text"]

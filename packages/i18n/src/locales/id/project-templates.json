@@ -134,6 +134,9 @@
       "save": "Simpan perubahan",
       "saved": "Templat tersimpan",
       "not_saved": "Templat belum tersimpan"
+    },
+    "notify": {
+      "added": "{count, plural, other {Anda punya # item kerja di {project}}}"
     }
   }
 }
