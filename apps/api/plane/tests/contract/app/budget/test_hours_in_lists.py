@@ -188,6 +188,35 @@ class TestTheOrder:
         assert _names(_list(admin, _web(web), order_by="-budget_line")) == ["Design", "Building", "None"]
 
 
+class TestTheLines:
+    @pytest.fixture
+    def design(self, admin, web, bakery):
+        budget = admin.make_budget([{"name": "Design", "quantity": "1", "price": "1"}], project_id=str(web.id))
+        return budget["lines"][0]["id"]
+
+    def test_its_own_or_the_one_of_its_closest_parent(self, admin, web, homepage, design, make_item, plan):
+        WorkItemService.objects.filter(issue=homepage).update(service=design)
+        header, footer = homepage.parts
+        logo = make_item(web, parent=footer, name="Logo")
+        loose = make_item(web, name="Loose")
+        items = admin.ok("get", f"{_web(web)}?with_hours=line")["hours"]["items"]
+        assert items == {
+            str(homepage.id): [720, 180, "Design"],
+            str(header.id): [180, 120, "Design"],
+            str(footer.id): [300, 0, "Design"],
+            str(logo.id): [0, 0, "Design"],
+        }
+        assert str(loose.id) not in items
+        names = _names(_list(admin, _web(web), order_by="budget_line"))
+        assert names[-1] == "Loose" and set(names[:4]) == {"Homepage", "Header", "Footer", "Logo"}
+
+    def test_not_for_a_guest(self, person, web, homepage, design):
+        web.guest_view_all_features = True
+        web.save()
+        guest = person(projects=[web], project_role=5)
+        assert "Design" not in str(guest.ok("get", f"{_web(web)}?with_hours=line"))
+
+
 class TestWhoSeesThem:
     def _usual(self, someone, path):
         """The same as a list nobody asked anything of."""

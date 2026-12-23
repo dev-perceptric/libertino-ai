@@ -87,6 +87,7 @@ class TestTheNumbers:
     def test_a_deposit(self, admin, building, worked, invoices, stops):
         worked(_line(building), 30, admin)
         invoices.on_lines[_line(building)] = "3000"
+        assert admin.ok("get", _url(building, "finish"))["total_without_more"] == "3000.00"
         done = _finish(admin, building, **({"nothing_more": True, "note": "They stopped"} if stops else {}))
         assert (done["earned"], done["total"]) == (("3000.00", "3000.00") if stops else ("6000.00", "6000.00"))
         assert _at_finish(building) == (0 if stops else 3000)
@@ -161,6 +162,7 @@ class TestRetainers:
         clock("2026-08-05 12:00:00")
         run_retainers()
         invoices.on_lines[_line(care)] = "5000"
+        assert admin.ok("get", _url(care, "finish"))["total_without_more"] == "5000.00"
         _finish(admin, care, nothing_more=True, note="They stopped")
         assert [month.earned for month in self._months(care)] == [4000, 1000]
 
@@ -298,6 +300,7 @@ class TestWhatItAsks:
         assert admin.refused("post", path, {"nothing_more": True, "note": " "}) == note
         assert admin.ok("get", path)["can_stop_invoicing"] is True
         monkeypatch.setattr(registry, "INVOICED", [])
+        assert "total_without_more" not in admin.ok("get", path)
         assert admin.refused("post", path, {"nothing_more": True, "note": "Done"})[1] == "nothing_more"
         assert Budget.objects.get().state == "active"
 
@@ -388,6 +391,15 @@ class TestTheHistory:
         assert [verb for verb in dict.fromkeys(row["verb"] for row in rows)] == ["reopened", "closed", "created"]
         assert "CANARY" in str(rows)
         assert "CANARY" not in str(person(projects=[web]).ok("get", path))
+
+    def test_the_budget_says_when_and_why(self, admin, person, web, building, invoices):
+        done = _finish(admin, building, on="2026-12-10", nothing_more=True, note="CANARY")
+        assert (done["finished_on"], done["nothing_more_on"]) == (date(2026, 12, 10),) * 2
+        assert done["nothing_more_note"] == "CANARY"
+        seen = person(projects=[web]).budget(building)
+        assert (seen["finished_on"], "CANARY" in str(seen)) == (date(2026, 12, 10), False)
+        again = admin.ok("patch", _url(building), {"state": "active"})
+        assert (again["finished_on"], again["nothing_more_on"], again["nothing_more_note"]) == (None, None, "")
 
 
 @pytest.mark.django_db(transaction=True)

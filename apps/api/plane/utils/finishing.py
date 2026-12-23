@@ -217,14 +217,25 @@ def check_day(budget, on: date) -> None:
         )
 
 
-def rest_of(budget, on: date) -> Decimal:
-    """What would be earned on this day by finishing the budget then."""
+def _when_finished(budget, on: date, *, nothing_more=False) -> list:
+    """The sums as if it was finished on this day. A retainer has one for each month."""
     budget = copy(budget)
     budget.state, budget.finished_on = BudgetState.FINISHED, on
+    if nothing_more:
+        budget.nothing_more_on = on
     if budget.kind == BudgetKind.RETAINER:
-        months = retainer_periods([budget], on)[budget.id]
-        return sum((month.earned_at_finish for month in months), Decimal(0))
-    return budget_sums([budget], on)[budget.id].earned_at_finish
+        return retainer_periods([budget], on)[budget.id]
+    return [budget_sums([budget], on)[budget.id]]
+
+
+def rest_of(budget, on: date) -> Decimal:
+    """What would be earned on this day by finishing the budget then."""
+    return sum((sums.earned_at_finish for sums in _when_finished(budget, on)), Decimal(0))
+
+
+def total_without_more(budget, on: date) -> Decimal:
+    """What it comes to when nothing more is invoiced: what's on invoices already."""
+    return sum((sums.earned for sums in _when_finished(budget, on, nothing_more=True)), Decimal(0))
 
 
 def finish_budget(

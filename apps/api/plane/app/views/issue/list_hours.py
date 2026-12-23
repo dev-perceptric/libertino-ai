@@ -8,7 +8,9 @@
 from plane.app.permissions import ROLE
 from plane.db.models import Issue, ProjectMember
 from plane.utils.modules import module_on
-from plane.utils.planned_hours import list_hours, tree_hours
+from plane.utils.planned_hours import line_names, list_hours, tree_hours
+
+LINE = "line"
 
 
 def _ids(results):
@@ -19,7 +21,8 @@ def _ids(results):
 
 
 class HoursMixin:
-    """Put it before the base class of a list. It adds ``hours`` when someone asks with ``?with_hours=true``.
+    """Put it before the base class of a list. It adds ``hours`` when someone asks with ``?with_hours=true``, and the
+    budget line of each work item with ``?with_hours=line``.
 
     Hours are for the team, so only for projects where this person is a member or an admin. A guest, someone with
     Budgets off or a client gets the list as it always was.
@@ -30,7 +33,7 @@ class HoursMixin:
         if not hasattr(self, "_hours_projects"):
             slug, project_id = self.kwargs["slug"], self.kwargs.get("project_id")
             self._hours_projects = set()
-            if self.request.query_params.get("with_hours") == "true" and module_on(slug, "budgets"):
+            if self.request.query_params.get("with_hours") in ("true", LINE) and module_on(slug, "budgets"):
                 mine = ProjectMember.objects.filter(
                     workspace__slug=slug, member=self.request.user, is_active=True, role__gte=ROLE.MEMBER.value
                 )
@@ -40,12 +43,15 @@ class HoursMixin:
         return self._hours_projects
 
     def hours_of_items(self, item_ids) -> dict:
-        """Planned and worked minutes by id, sub-items included. The ones without any are left out."""
+        """Planned and worked minutes by id, sub-items included, and the name of the line when it's asked for. The
+        ones without any of it are left out."""
         items = Issue.objects.filter(id__in=item_ids, project__in=self.hours_projects())
+        with_lines = self.request.query_params["with_hours"] == LINE
+        names = line_names(self.hours_projects()) if with_lines else {}
         return {
-            str(item_id): [hours.planned_total, hours.worked_total]
+            str(item_id): [hours.planned_total, hours.worked_total, *([names.get(item_id)] if with_lines else [])]
             for item_id, hours in tree_hours(items.values_list("id", flat=True)).items()
-            if hours.planned_total or hours.worked_total
+            if hours.planned_total or hours.worked_total or item_id in names
         }
 
     def paginate(self, request, *args, **kwargs):

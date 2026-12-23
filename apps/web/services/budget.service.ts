@@ -15,10 +15,15 @@ import type {
   TBudgetSection,
   TBudgetTime,
   TEvery,
+  TFinishCheck,
+  TFinishedBudgets,
+  TFinishPayload,
   TFirstMonth,
   TKindOfWork,
   TKindsOfWork,
   TLineSuggestion,
+  TMoveEntriesPayload,
+  TMovePreview,
   TNewBudgetPayload,
   TRateCard,
   TRateLine,
@@ -49,7 +54,11 @@ export class BudgetService extends APIService {
     }
   }
 
-  budgets(workspaceSlug: string, params: TBudgetReader): Promise<{ can_create: boolean; budgets: TBudget[] }> {
+  /** `with_profit` adds cost and profit, for people who see all money. */
+  budgets(
+    workspaceSlug: string,
+    params: TBudgetReader & { with_profit?: true }
+  ): Promise<{ can_create: boolean; budgets: TBudget[] }> {
     return this.read(this.get(`/api/workspaces/${workspaceSlug}/budgets/`, { params }));
   }
 
@@ -81,6 +90,59 @@ export class BudgetService extends APIService {
 
   deleteBudget(workspaceSlug: string, budgetId: string): Promise<void> {
     return this.read(this.delete(`/api/workspaces/${workspaceSlug}/budgets/${budgetId}/`));
+  }
+
+  /** What's still open. Nothing changes. */
+  finishCheck(
+    workspaceSlug: string,
+    budgetId: string,
+    params: TBudgetReader & { on?: string }
+  ): Promise<TFinishCheck> {
+    return this.read(this.get(`/api/workspaces/${workspaceSlug}/budgets/${budgetId}/finish/`, { params }));
+  }
+
+  finishBudget(
+    workspaceSlug: string,
+    budgetId: string,
+    data: TFinishPayload,
+    params: TBudgetReader
+  ): Promise<TBudgetDetail> {
+    return this.read(this.post(`/api/workspaces/${workspaceSlug}/budgets/${budgetId}/finish/`, data, { params }));
+  }
+
+  /** Each goes on its own, so one that can't doesn't hold up the others. */
+  finishBudgets(workspaceSlug: string, ids: string[]): Promise<TFinishedBudgets> {
+    return this.read(this.post(`/api/workspaces/${workspaceSlug}/budgets/finish/`, { ids }));
+  }
+
+  /** What would move along with a line. Nothing changes. */
+  moveLinePreview(workspaceSlug: string, budgetId: string, lineId: string, budget_id: string): Promise<TMovePreview> {
+    const url = `/api/workspaces/${workspaceSlug}/budgets/${budgetId}/lines/${lineId}/move/`;
+    return this.read(this.post(url, { budget_id, preview: true }));
+  }
+
+  /** Answers with the budget the line is on now. */
+  moveLine(
+    workspaceSlug: string,
+    budgetId: string,
+    lineId: string,
+    budget_id: string,
+    params: TBudgetReader
+  ): Promise<{ budget: TBudgetDetail }> {
+    const url = `/api/workspaces/${workspaceSlug}/budgets/${budgetId}/lines/${lineId}/move/`;
+    return this.read(this.post(url, { budget_id }, { params }));
+  }
+
+  /** Moves time and expenses to another line, of this budget or another one. Answers with the budget they're on now. */
+  moveEntries(
+    workspaceSlug: string,
+    budgetId: string,
+    data: TMoveEntriesPayload,
+    params: TBudgetReader
+  ): Promise<{ budget: TBudgetDetail }> {
+    return this.read(
+      this.post(`/api/workspaces/${workspaceSlug}/budgets/${budgetId}/move-entries/`, data, { params })
+    );
   }
 
   /** Opens the next month of a retainer now, to plan it. */

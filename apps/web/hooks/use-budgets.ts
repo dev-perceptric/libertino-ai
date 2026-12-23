@@ -22,12 +22,12 @@ const budgetService = new BudgetService();
 
 const TEAM = [EUserPermissions.ADMIN, EUserPermissions.MEMBER];
 // Shares its start with the time lists, so budgets follow when someone saves time
-const BUDGET_KEY = "TIME_TRACKING_BUDGETS";
+export const BUDGET_KEY = "TIME_TRACKING_BUDGETS";
 const PRICES_KEY = "BUDGET_PRICES";
 // The most entries the server sends at once
 const MAX_PAGE = 200;
 
-const useCanViewBudgets = (workspaceSlug: string) => {
+export const useCanViewBudgets = (workspaceSlug: string) => {
   const { allowPermissions } = useUserPermissions();
   const isBudgetsOn = useIsModuleOn(workspaceSlug, "budgets");
   return isBudgetsOn && allowPermissions(TEAM, EUserPermissionsLevel.WORKSPACE, workspaceSlug);
@@ -41,14 +41,16 @@ export const useBudgetReader = () => {
   return useMemo(() => ({ today: day, week_start: Number(weekStart) }), [day, weekStart]);
 };
 
-/** All budgets this person can open, the ones that need a look first. Guests never load them. */
-export const useBudgets = (workspaceSlug: string) => {
+/** All budgets this person can open, the ones that need a look first. Guests never load them. `withProfit` is for people
+ * who see all money. */
+export const useBudgets = (workspaceSlug: string, withProfit = false) => {
   const canView = useCanViewBudgets(workspaceSlug);
   const reader = useBudgetReader();
   const budgets = useSWR(
-    canView ? `${BUDGET_KEY}_LIST_${workspaceSlug}_${reader.today}` : null,
-    () => budgetService.budgets(workspaceSlug, reader),
-    { revalidateOnFocus: true }
+    canView ? `${BUDGET_KEY}_LIST_${workspaceSlug}_${reader.today}${withProfit ? "_PROFIT" : ""}` : null,
+    () => budgetService.budgets(workspaceSlug, withProfit ? { ...reader, with_profit: true } : reader),
+    // The table stays while the profit is on its way
+    { revalidateOnFocus: true, keepPreviousData: withProfit }
   );
   return { ...budgets, canView };
 };
