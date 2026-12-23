@@ -90,17 +90,17 @@ function SuggestionCards(props: TCardsProps) {
   const change = (key: string, changes: Partial<TSuggestionDraft>) =>
     setDrafts((all) => all.map((draft) => (draft.key === key ? { ...draft, ...changes } : draft)));
 
-  /** The message is at the title, which can be far up a long list */
-  const pointAt = (key: string, error: string) => {
-    change(key, { error });
-    const position = drafts.findIndex((draft) => draft.key === key);
+  /** Marks the cards that need work and goes to the first one, which can be far up a long list */
+  const pointAt = (cards: TSuggestionDraft[], message: string) => {
+    cards.forEach(({ key }) => change(key, { error: message }));
+    const position = drafts.findIndex(({ key }) => key === cards[0]?.key);
     listRef.current?.children[position]?.querySelector<HTMLInputElement>("input[name=title]")?.focus();
   };
 
   const handleAdd = async () => {
     const nameless = kept.filter((draft) => !draft.name.trim());
     if (nameless.length) {
-      nameless.toReversed().forEach(({ key }) => pointAt(key, t("ai_assistant.notes.name_missing")));
+      pointAt(nameless, t("ai_assistant.notes.name_missing"));
       return;
     }
     setError(undefined);
@@ -121,7 +121,7 @@ function SuggestionCards(props: TCardsProps) {
     } catch (addError) {
       const { error: message = t("ai_assistant.common.failed_description"), index } = toAIError(addError);
       const card = index === undefined ? undefined : kept[index];
-      if (card) pointAt(card.key, message);
+      if (card) pointAt([card], message);
       else setError(message);
       setIsAdding(false);
     }

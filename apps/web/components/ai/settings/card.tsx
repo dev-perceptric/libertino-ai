@@ -19,7 +19,11 @@ export function AISettingsCard(props: Props) {
   const titleId = useId();
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-5 rounded-lg border border-subtle bg-layer-2 p-4">
+    <section
+      aria-labelledby={titleId}
+      // A picker is at least 18rem wide by itself, which is more than fits on a small phone
+      className="flex flex-col gap-5 rounded-lg border border-subtle bg-layer-2 p-4 [&_[role=combobox]]:min-w-0"
+    >
       <div className="flex flex-col gap-1">
         <h4 id={titleId} className="text-h6-medium text-primary">
           {title}

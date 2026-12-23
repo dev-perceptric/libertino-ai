@@ -35,7 +35,7 @@ export function AISettingsRoot(props: TAISettingsCardProps) {
         title={t("ai_assistant.settings.title")}
         description={t("ai_assistant.settings.description")}
         control={
-          <div className="shrink-0 md:max-w-64">
+          <div className="shrink-0 max-md:-ms-2 md:max-w-64">
             <SwitchField
               size="lg"
               switchSize="md"
