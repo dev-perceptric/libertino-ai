@@ -8,22 +8,28 @@
 """Closing a project shows what is still open, archives it, and opening it again brings things back."""
 
 from datetime import timedelta
+from threading import Event
 from unittest import mock
 from uuid import uuid4
 
 import pytest
 from django.core import mail
+from django.db import connection
 from django.utils import timezone
 
 from plane.bgtasks.bulk_change_task import tell_clients_about_bulk_change
+from plane.bgtasks.deletion_task import hard_delete
 from plane.db.models import (
     BulkChange,
+    ClientCompanyProject,
     ClientWorkItem,
+    DraftIssue,
     FileAsset,
     Intake,
     IntakeIssue,
     Issue,
     IssueComment,
+    IssueLabel,
     Label,
     Project,
     ProjectClosing,
@@ -35,6 +41,7 @@ from plane.db.models import (
 )
 from plane.tests.northside import (
     BASE,
+    PORTAL,
     add_comment,
     add_file,
     add_item,
@@ -44,6 +51,7 @@ from plane.tests.northside import (
     brand,
     cleo,
     client_for,
+    dana,
     eager,
     item,
     log_hours,
@@ -58,7 +66,7 @@ from plane.tests.northside import (
     ws,
 )
 from plane.utils import registry
-from plane.utils.bulk_changes import run_bulk_change
+from plane.utils.bulk_changes import SetFields, run_bulk_change
 from plane.utils.closing import CloseCheck
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -97,7 +105,7 @@ class TestWhatIsOpen:
     def test_lists_what_is_open(self, admin, web, busy, bakery):
         data = admin.get(_url(web)).data
         assert {row["key"]: row["count"] for row in data["open"]} == {"work_items": 2, "reviews": 1, "requests": 1}
-        assert data["can_delete"] is False
+        assert (data["can_delete"], data["blocked_by"]) == (False, ["hours"])
         assert (data["is_closed"], data["closed_at"], data["closed_by"], data["client_keeps_access"]) == (
             False,
             None,
@@ -168,6 +176,104 @@ class TestClosing:
         newer = send_review(busy.client_item, version=2)
         assert admin.delete(_url(web)).status_code == 200
         assert [review.id for review in ReviewRound.objects.all()] == [newer.id]
+
+    def _forget_what_was_deleted(self):
+        """What the nightly cleanup does two months later."""
+        long_ago = timezone.now() - timedelta(days=61)
+        for model in (ReviewRound, UserFavorite):
+            model.all_objects.filter(deleted_at__isnull=False).update(deleted_at=long_ago)
+        hard_delete()
+
+    def test_reviews_come_back_after_the_cleanup(self, admin, ws, web, busy):
+        reminded_at = timezone.now()
+        ReviewRound.objects.filter(pk=busy.pk).update(
+            links=[{"title": "Draft", "url": "https://example.test"}], reminded_at=reminded_at
+        )
+        before = ReviewRound.objects.values().get()
+        _close(admin, web, resolve=["reviews"])
+        self._forget_what_was_deleted()
+        assert not ReviewRound.all_objects.exists()
+        reopened = admin.delete(_url(web))
+        assert {row["key"]: row["count"] for row in reopened.data["open"]}["reviews"] == 1
+        assert ReviewRound.objects.values().get() == before
+
+    def test_reviews_of_someone_who_was_removed_come_back(self, admin, web, busy, person):
+        sender = person()
+        ReviewRound.objects.filter(pk=busy.pk).update(sent_by=sender, created_by=sender)
+        _close(admin, web, resolve=["reviews"])
+        self._forget_what_was_deleted()
+        sender.delete()
+        assert admin.delete(_url(web)).status_code == 200
+        assert ReviewRound.objects.get().sent_by is None
+
+    @pytest.mark.parametrize("cleaned_up", [False, True])
+    def test_favorites_come_back(self, admin, ws, web, item, person, cleaned_up):
+        ana = person(projects=[web])
+        folder = UserFavorite.objects.create(
+            user=ana, workspace=ws, name="Clients", is_folder=True, entity_type="folder"
+        )
+        for user, fields in ((ws.owner, {}), (ana, {"parent": folder})):
+            UserFavorite.objects.create(
+                user=user, workspace=ws, project=web, entity_type="project", entity_identifier=web.id, **fields
+            )
+        mine = UserFavorite.objects.filter(project=web).order_by("id")
+        before = list(mine.values())
+        _close(admin, web)
+        assert not mine.exists()
+        if cleaned_up:
+            self._forget_what_was_deleted()
+        admin.delete(_url(web))
+        assert list(mine.values()) == before
+
+    def test_a_folder_that_is_gone_does_not_hide_a_favorite(self, admin, ws, web):
+        folder = UserFavorite.objects.create(
+            user=ws.owner, workspace=ws, name="Old", is_folder=True, entity_type="folder"
+        )
+        UserFavorite.objects.create(
+            user=ws.owner, workspace=ws, project=web, entity_type="project", entity_identifier=web.id, parent=folder
+        )
+        _close(admin, web)
+        folder.delete()
+        admin.delete(_url(web))
+        assert UserFavorite.objects.get(project=web).parent_id is None
+
+    def test_a_review_never_reaches_another_client(self, admin, web, busy, bakery, lumen, dana):
+        ClientCompanyProject.objects.create(company=lumen, project=web)
+        _close(admin, web, resolve=["reviews"])
+        row = busy.client_item
+        url = f"{BASE}/projects/{web.id}/issues/{row.issue_id}/client/"
+        switched = admin.patch(url, {"is_shared": True, "company_id": str(lumen.id)}, format="json")
+        assert switched.status_code == 400 and "closed" in switched.data["error"]
+        # However it got there, what was for Bakery stays away from Lumen
+        ClientWorkItem.objects.filter(pk=row.pk).update(company=lumen)
+        assert admin.delete(_url(web)).status_code == 200
+        assert not ReviewRound.objects.exists()
+        assert client_for(dana).get(f"{PORTAL}/items/{row.id}/").data["rounds"] == []
+
+    def test_sharing_can_still_stop_in_a_closed_project(self, admin, web, busy):
+        _close(admin, web)
+        row = busy.client_item
+        url = f"{BASE}/projects/{web.id}/issues/{row.issue_id}/client/"
+        assert admin.patch(url, {"is_shared": False}, format="json").status_code == 200
+        assert ClientWorkItem.objects.get(pk=row.pk).is_shared is False
+
+    def test_new_work_is_refused(self, admin, ws, web, item):
+        _close(admin, web)
+        count = Issue.objects.filter(project=web).count()
+        Intake.objects.create(project=web, name="Intake", is_default=True)
+        draft = DraftIssue.objects.create(name="Later", project=web, workspace=ws)
+        DraftIssue.objects.filter(pk=draft.pk).update(created_by=ws.owner)
+        calls = (
+            (f"{BASE}/projects/{web.id}/issues/", {"name": "Too late"}),
+            (f"{BASE}/projects/{web.id}/intake-issues/", {"issue": {"name": "Too late"}}),
+            (f"{BASE}/draft-to-issue/{draft.id}/", {"name": "Later"}),
+        )
+        for url, data in calls:
+            response = admin.post(url, data, format="json")
+            assert (response.status_code, response.data) == (
+                400, {"error": "This project is closed. Open it again to add work."}
+            ), url  # fmt: skip
+        assert Issue.objects.filter(project=web).count() == count
 
     @pytest.mark.parametrize("resolve", [["reviews", "nonsense"], ["hours"], ["requests"], "reviews", [{}]])
     def test_nothing_changes_when_closing_fails(self, admin, web, busy, resolve):
@@ -429,6 +535,40 @@ class TestAtTheSameMoment:
         assert sorted(answer.status_code for answer in answers) == [200, 409]
         winner = next(answer for answer in answers if answer.status_code == 200)
         assert ProjectClosing.objects.get().client_keeps_access is winner.data["client_keeps_access"]
+
+    def test_a_bulk_change_in_the_same_project(self, admin, ws, web):
+        """Both take the project first, so neither waits for the other forever."""
+        ids = [str(add_item(web, f"Page {number}").id) for number in range(45)]
+        label = Label.objects.create(name="Urgent", project=web, workspace=ws)
+        values = {"labels": {"ids": [str(label.id)], "mode": "add"}}
+        change = {"kind": "set", "issue_ids": ids, "values": values}
+        has_the_items = Event()
+
+        def apply(handler, planned):
+            if "labels" in handler.values:
+                has_the_items.set()
+                # Long enough for closing to get to the work items
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT pg_sleep(1)")
+            return real_apply(handler, planned)
+
+        def close():
+            has_the_items.wait(10)
+            return _close(admin, web, resolve=["work_items"])
+
+        real_apply = SetFields.apply
+        with (
+            mock.patch("plane.utils.bulk_changes.issue_activity"),
+            mock.patch("plane.utils.bulk_changes.model_activity"),
+            mock.patch.object(SetFields, "apply", autospec=True, side_effect=apply),
+        ):
+            changed, closed = at_once(
+                lambda: client_for(ws.owner).post(f"{BASE}/bulk-changes/", change, format="json"), close
+            )
+        assert (changed.status_code, changed.data["change"]["state"]) == (201, "done")
+        assert closed.status_code == 200, closed.data
+        assert not Issue.objects.filter(project=web).exclude(state__group="completed").exists()
+        assert IssueLabel.objects.filter(label=label).count() == 45
 
     def test_two_people_open(self, admin, ws, web):
         _close(admin, web)

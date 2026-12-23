@@ -15,6 +15,7 @@ CLOSE_CHECKS = [  # CloseCheck classes
     "plane.utils.closing.OpenReviews",
     "plane.utils.closing.WaitingRequests",
     "plane.utils.closing.LoggedHours",
+    "plane.utils.closing.OpenTimers",
 ]
 TEMPLATE_PARTS = []  # TemplatePart classes
 PORTAL_SECTIONS = []  # fn(companies, contacts) -> str | None

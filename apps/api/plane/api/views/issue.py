@@ -92,6 +92,7 @@ from plane.utils.order_queryset import (
 )
 from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
 from .base import BaseAPIView
+from plane.utils.closing import refuse_new_work
 from plane.utils.host import base_host
 from plane.utils.issue_delete import detach_sub_issues_not_created_by
 from plane.utils.serializers import writable_data
@@ -523,6 +524,7 @@ class IssueListCreateAPIEndpoint(BaseAPIView):
         Supports external ID tracking for integration purposes.
         """
         project = Project.objects.get(pk=project_id)
+        refuse_new_work(project)
 
         serializer = IssueSerializer(
             data=request.data,
@@ -757,6 +759,7 @@ class IssueDetailAPIEndpoint(BaseAPIView):
                 # for the requested data.
                 # Serialize the data with the context of the project and
                 # workspace
+                refuse_new_work(project)
                 serializer = IssueSerializer(
                     data=request.data,
                     context={
