@@ -225,7 +225,11 @@ export const CalendarDayTile = observer(function CalendarDayTile(props: Props) {
             {date.date.getDate()}
           </span>
           {dayMilestones && (
-            <FlagOutline role="img" aria-label={t("project_milestones.title")} className="mt-0.5 size-3.5 text-tertiary" />
+            <FlagOutline
+              role="img"
+              aria-label={t("project_milestones.title")}
+              className="mt-0.5 size-3.5 text-tertiary"
+            />
           )}
         </button>
       </div>

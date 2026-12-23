@@ -50,7 +50,7 @@ import { useUser, useUserProfile } from "@/hooks/store/user";
 // local imports
 import { usePortal } from "./context";
 
-const ALWAYS_THERE = ["home", "requests", "files"];
+const ALWAYS_THERE = new Set(["home", "requests", "files"]);
 
 const useNavigation = () => {
   const { slug, portal, getPath } = usePortal();
@@ -90,7 +90,7 @@ const useNavigation = () => {
     },
   ];
   // The rest shows up once there's something to see
-  return pages.filter(({ key }) => ALWAYS_THERE.includes(key) || portal.sections.includes(key));
+  return pages.filter(({ key }) => ALWAYS_THERE.has(key) || portal.sections.includes(key));
 };
 
 const PortalUserMenu = observer(function PortalUserMenu() {

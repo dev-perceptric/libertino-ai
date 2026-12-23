@@ -353,11 +353,7 @@ const MilestoneForm = observer(function MilestoneForm(props: Props) {
                 setErrors({ ...errors, name: undefined });
               }}
             />
-            <fieldset
-              ref={dateRef}
-              aria-describedby={errors.date ? dateErrorId : undefined}
-              className="flex flex-col"
-            >
+            <fieldset ref={dateRef} aria-describedby={errors.date ? dateErrorId : undefined} className="flex flex-col">
               <legend className="mb-1.5 text-body-sm-medium text-primary">{t("project_milestones.date")}</legend>
               <DateSelect
                 variant="select-md"

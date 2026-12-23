@@ -1,0 +1,58 @@
+{
+  "shared_pages": {
+    "untitled": "Fără titlu",
+    "share": {
+      "action": "Partajează cu clientul",
+      "title": "Partajați această pagină",
+      "description": "Clienții citesc cea mai nouă versiune în portal, la Documente.",
+      "can_comment": "Poate comenta",
+      "nobody_joined": "Nimeni de la {client} nu s-a alăturat încă. Pagina va fi vizibilă imediat ce se alătură cineva.",
+      "private": "Această pagină este privată. Faceți-o mai întâi publică pentru echipă.",
+      "shared": "Partajată cu {client}",
+      "shared_message": "Pagina se găsește în portal, la Documente.",
+      "not_saved": "Modificarea nu a fost salvată",
+      "load_error": "Clienții acestui proiect nu s-au putut încărca."
+    },
+    "stop": {
+      "title": "Opriți partajarea cu {client}?",
+      "text": "{client} nu va mai putea deschide această pagină și nici imaginile ei. Dacă o partajați din nou, comentariile revin.",
+      "action": "Oprește partajarea"
+    },
+    "badge": "{count, plural, =1 {Partajată cu {client}} one {Partajată cu # client} few {Partajată cu # clienți} other {Partajată cu # de clienți}}",
+    "banner": "{count, plural, =1 {{client} poate citi această pagină. Păstrați notele private în altă parte.} one {# client poate citi această pagină. Păstrați notele private în altă parte.} few {# clienți pot citi această pagină. Păstrați notele private în altă parte.} other {# de clienți pot citi această pagină. Păstrați notele private în altă parte.}}",
+    "make_private_blocked": "{count, plural, =1 {Opriți mai întâi partajarea cu {client}.} other {Opriți mai întâi partajarea cu clienții.}}",
+    "comments": {
+      "title": "Comentariile clienților",
+      "clients": "Clienți",
+      "open": "{count, plural, =0 {Comentariile clienților} one {# comentariu de la client} few {# comentarii de la clienți} other {# de comentarii de la clienți}}",
+      "empty": "Niciun comentariu încă. Când {client} scrie ceva, veți vedea aici.",
+      "off": "{client} nu poate comenta pe această pagină.",
+      "allow": "Permite comentariile",
+      "client": "Client",
+      "reply_placeholder": "Scrieți un răspuns. {client} primește un e-mail.",
+      "placeholder": "Scrieți un comentariu",
+      "send": "Trimite",
+      "not_sent": "Comentariul nu a fost trimis",
+      "more": "Arată mai multe comentarii",
+      "load_error": "Comentariile nu s-au putut încărca.",
+      "not_shared": "Această pagină nu mai este partajată cu niciun client."
+    },
+    "documents": {
+      "title": "Documente",
+      "empty_title": "Niciun document încă",
+      "empty_description": "Când {team} partajează o pagină cu dvs., aceasta apare aici.",
+      "empty_page": "Nu este încă nimic pe această pagină.",
+      "updated": "Actualizat {when}",
+      "comment_count": "{count, plural, one {# comentariu} few {# comentarii} other {# de comentarii}}",
+      "more": "Arată mai multe documente",
+      "comments": "Comentarii",
+      "load_error": "Documentele nu s-au putut încărca.",
+      "document_load_error": "Acest document nu s-a putut încărca.",
+      "not_shared": "Acest document nu mai este partajat cu dvs.",
+      "see_all": "Vezi toate documentele"
+    },
+    "notifications": {
+      "commented": "{name} a comentat pe {page}"
+    }
+  }
+}

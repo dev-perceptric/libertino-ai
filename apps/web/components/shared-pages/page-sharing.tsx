@@ -13,6 +13,7 @@ import { AnchorButton } from "@makeplane/propel/components/anchor-button";
 import { Banner } from "@makeplane/propel/components/banner";
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
+import { IconButton } from "@makeplane/propel/components/icon-button";
 import { ShareOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 // hooks
@@ -38,20 +39,33 @@ export const PageSharingControl = observer(function PageSharingControl(props: Pr
 
   if (!data?.can_share || !data.clients.length || !page.id || page.archived_at) return null;
 
+  const openDialog = () => {
+    // Someone may have made the page private or public in the meantime
+    void refresh();
+    setIsOpen(true);
+  };
+
   return (
     <>
-      <Button
-        variant="secondary"
-        size="sm"
-        stretch="auto"
-        icon={<Icon icon={ShareOutline} />}
-        label={t("shared_pages.share.action")}
-        onClick={() => {
-          // Someone may have made the page private or public in the meantime
-          void refresh();
-          setIsOpen(true);
-        }}
-      />
+      <span className="hidden md:flex">
+        <Button
+          variant="secondary"
+          size="sm"
+          stretch="auto"
+          icon={<Icon icon={ShareOutline} />}
+          label={t("shared_pages.share.action")}
+          onClick={openDialog}
+        />
+      </span>
+      <span className="flex md:hidden">
+        <IconButton
+          variant="ghost"
+          size="md"
+          icon={<Icon icon={ShareOutline} />}
+          aria-label={t("shared_pages.share.action")}
+          onClick={openDialog}
+        />
+      </span>
       <SharePageDialog
         isOpen={isOpen}
         workspaceSlug={workspaceSlug?.toString() ?? ""}

@@ -25,7 +25,7 @@ export function SharedPageBadge(props: { clients: string[] | undefined }) {
         <Badge variant="brand" size="sm">
           <Icon icon={ShareOutline} />
           {/* A client's name can be long, and the badge itself never gets shorter */}
-          <BadgeLabel render={<span className="max-w-24 truncate md:max-w-44" />}>
+          <BadgeLabel render={<span className="max-w-32 truncate md:max-w-44" />}>
             {t("shared_pages.badge", { count: clients.length, client: clients[0] })}
           </BadgeLabel>
         </Badge>

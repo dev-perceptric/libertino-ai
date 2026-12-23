@@ -1,0 +1,58 @@
+{
+  "shared_pages": {
+    "untitled": "Không tiêu đề",
+    "share": {
+      "action": "Chia sẻ với khách hàng",
+      "title": "Chia sẻ trang này",
+      "description": "Khách hàng đọc phiên bản mới nhất trong cổng của họ, ở mục Tài liệu.",
+      "can_comment": "Được bình luận",
+      "nobody_joined": "Chưa có ai ở {client} tham gia. Họ sẽ thấy trang này khi tham gia.",
+      "private": "Trang này đang ở chế độ riêng tư. Trước tiên hãy công khai trang cho đội ngũ.",
+      "shared": "Đã chia sẻ với {client}",
+      "shared_message": "Họ sẽ thấy trang trong cổng của mình, ở mục Tài liệu.",
+      "not_saved": "Chưa lưu được",
+      "load_error": "Không tải được khách hàng của dự án này."
+    },
+    "stop": {
+      "title": "Ngừng chia sẻ với {client}?",
+      "text": "{client} sẽ không mở được trang này và hình ảnh trong đó nữa. Nếu bạn chia sẻ lại, các bình luận sẽ trở lại.",
+      "action": "Ngừng chia sẻ"
+    },
+    "badge": "{count, plural, =1 {Đã chia sẻ với {client}} other {Đã chia sẻ với # khách hàng}}",
+    "banner": "{count, plural, =1 {{client} đọc được trang này. Hãy để ghi chú riêng ở nơi khác.} other {# khách hàng đọc được trang này. Hãy để ghi chú riêng ở nơi khác.}}",
+    "make_private_blocked": "{count, plural, =1 {Trước tiên hãy ngừng chia sẻ với {client}.} other {Trước tiên hãy ngừng chia sẻ với các khách hàng của bạn.}}",
+    "comments": {
+      "title": "Bình luận của khách hàng",
+      "clients": "Khách hàng",
+      "open": "{count, plural, =0 {Bình luận của khách hàng} other {# bình luận của khách hàng}}",
+      "empty": "Chưa có bình luận nào. Khi {client} viết gì đó, bạn sẽ thấy ở đây.",
+      "off": "{client} không thể bình luận trên trang này.",
+      "allow": "Cho phép bình luận",
+      "client": "Khách hàng",
+      "reply_placeholder": "Viết câu trả lời. {client} sẽ nhận được email.",
+      "placeholder": "Viết bình luận",
+      "send": "Gửi",
+      "not_sent": "Chưa gửi được bình luận của bạn",
+      "more": "Xem thêm bình luận",
+      "load_error": "Không tải được bình luận.",
+      "not_shared": "Trang này không còn được chia sẻ với khách hàng nào."
+    },
+    "documents": {
+      "title": "Tài liệu",
+      "empty_title": "Chưa có tài liệu nào",
+      "empty_description": "Khi {team} chia sẻ một trang với bạn, trang đó sẽ xuất hiện ở đây.",
+      "empty_page": "Trang này chưa có nội dung.",
+      "updated": "Cập nhật {when}",
+      "comment_count": "{count, plural, other {# bình luận}}",
+      "more": "Xem thêm tài liệu",
+      "comments": "Bình luận",
+      "load_error": "Không tải được tài liệu.",
+      "document_load_error": "Không tải được tài liệu này.",
+      "not_shared": "Tài liệu này không còn được chia sẻ với bạn.",
+      "see_all": "Xem tất cả tài liệu"
+    },
+    "notifications": {
+      "commented": "{name} đã bình luận về {page}"
+    }
+  }
+}

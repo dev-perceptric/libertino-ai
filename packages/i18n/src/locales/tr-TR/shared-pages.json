@@ -1,0 +1,58 @@
+{
+  "shared_pages": {
+    "untitled": "Başlıksız",
+    "share": {
+      "action": "Müşteriyle paylaş",
+      "title": "Bu sayfayı paylaşın",
+      "description": "Müşteriler en yeni sürümü portallarında, Belgeler bölümünde okur.",
+      "can_comment": "Yorum yapabilir",
+      "nobody_joined": "{client} tarafından henüz kimse katılmadı. Katıldıklarında sayfayı görecekler.",
+      "private": "Bu sayfa özel. Önce ekip için herkese açık yapın.",
+      "shared": "{client} ile paylaşıldı",
+      "shared_message": "Sayfa, portalda Belgeler bölümünde.",
+      "not_saved": "Kaydedilemedi",
+      "load_error": "Bu projenin müşterileri yüklenemedi."
+    },
+    "stop": {
+      "title": "{client} ile paylaşım durdurulsun mu?",
+      "text": "{client} artık bu sayfayı ve görsellerini açamaz. Yeniden paylaşırsanız yorumlar geri gelir.",
+      "action": "Paylaşımı durdur"
+    },
+    "badge": "{count, plural, =1 {{client} ile paylaşıldı} other {# müşteriyle paylaşıldı}}",
+    "banner": "{count, plural, =1 {{client} bu sayfayı okuyabilir. Özel notları başka bir yerde tutun.} other {# müşteri bu sayfayı okuyabilir. Özel notları başka bir yerde tutun.}}",
+    "make_private_blocked": "{count, plural, =1 {Önce {client} ile paylaşımı durdurun.} other {Önce müşterilerinizle paylaşımı durdurun.}}",
+    "comments": {
+      "title": "Müşteri yorumları",
+      "clients": "Müşteriler",
+      "open": "{count, plural, =0 {Müşteri yorumları} one {# müşteri yorumu} other {# müşteri yorumu}}",
+      "empty": "Henüz yorum yok. {client} bir şey yazdığında burada görürsünüz.",
+      "off": "{client} bu sayfaya yorum yapamaz.",
+      "allow": "Yorumlara izin ver",
+      "client": "Müşteri",
+      "reply_placeholder": "Yanıt yazın. {client} bir e-posta alır.",
+      "placeholder": "Yorum yazın",
+      "send": "Gönder",
+      "not_sent": "Yorumunuz gönderilemedi",
+      "more": "Daha fazla yorum göster",
+      "load_error": "Yorumlar yüklenemedi.",
+      "not_shared": "Bu sayfa artık hiçbir müşteriyle paylaşılmıyor."
+    },
+    "documents": {
+      "title": "Belgeler",
+      "empty_title": "Henüz belge yok",
+      "empty_description": "{team} sizinle bir sayfa paylaştığında burada görünür.",
+      "empty_page": "Bu sayfada henüz bir şey yok.",
+      "updated": "{when} güncellendi",
+      "comment_count": "{count, plural, one {# yorum} other {# yorum}}",
+      "more": "Daha fazla belge göster",
+      "comments": "Yorumlar",
+      "load_error": "Belgeler yüklenemedi.",
+      "document_load_error": "Bu belge yüklenemedi.",
+      "not_shared": "Bu belge artık sizinle paylaşılmıyor.",
+      "see_all": "Tüm belgeleri gör"
+    },
+    "notifications": {
+      "commented": "{name}, {page} sayfasına yorum yaptı"
+    }
+  }
+}

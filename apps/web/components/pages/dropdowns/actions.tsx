@@ -70,7 +70,7 @@ export const PageActions = observer(function PageActions(props: Props) {
   const { t } = useTranslation();
   // states
   const [deletePageModal, setDeletePageModal] = useState(false);
-  const [movePageModal, setMovePageModal] = useState(false);
+  const [, setMovePageModal] = useState(false);
   // params
   const { workspaceSlug, projectId } = useParams();
   const { data: shares } = useProjectPageShares(workspaceSlug?.toString(), projectId?.toString());

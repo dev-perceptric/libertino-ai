@@ -1,0 +1,58 @@
+{
+  "shared_pages": {
+    "untitled": "未命名",
+    "share": {
+      "action": "与客户共享",
+      "title": "共享此页面",
+      "description": "客户可以在门户的“文档”中阅读最新版本。",
+      "can_comment": "可以评论",
+      "nobody_joined": "{client} 还没有人加入。加入后即可看到此页面。",
+      "private": "此页面是私有的。请先对团队公开。",
+      "shared": "已与 {client} 共享",
+      "shared_message": "对方可以在门户的“文档”中找到它。",
+      "not_saved": "未能保存",
+      "load_error": "未能加载此项目的客户。"
+    },
+    "stop": {
+      "title": "停止与 {client} 共享？",
+      "text": "{client} 将无法再打开此页面及其中的图片。如果您再次共享，评论会恢复。",
+      "action": "停止共享"
+    },
+    "badge": "{count, plural, =1 {已与 {client} 共享} other {已与 # 位客户共享}}",
+    "banner": "{count, plural, =1 {{client} 可以阅读此页面。请将内部备注放在别处。} other {# 位客户可以阅读此页面。请将内部备注放在别处。}}",
+    "make_private_blocked": "{count, plural, =1 {请先停止与 {client} 共享。} other {请先停止与客户共享。}}",
+    "comments": {
+      "title": "客户评论",
+      "clients": "客户",
+      "open": "{count, plural, =0 {客户评论} other {# 条客户评论}}",
+      "empty": "还没有评论。{client} 发表评论后，您会在这里看到。",
+      "off": "{client} 无法评论此页面。",
+      "allow": "允许评论",
+      "client": "客户",
+      "reply_placeholder": "写回复。{client} 会收到邮件。",
+      "placeholder": "写评论",
+      "send": "发送",
+      "not_sent": "您的评论未能发送",
+      "more": "显示更多评论",
+      "load_error": "未能加载评论。",
+      "not_shared": "此页面已不再与任何客户共享。"
+    },
+    "documents": {
+      "title": "文档",
+      "empty_title": "还没有文档",
+      "empty_description": "{team} 与您共享页面后，会显示在这里。",
+      "empty_page": "此页面还没有内容。",
+      "updated": "{when}更新",
+      "comment_count": "{count, plural, other {# 条评论}}",
+      "more": "显示更多文档",
+      "comments": "评论",
+      "load_error": "未能加载文档。",
+      "document_load_error": "未能加载此文档。",
+      "not_shared": "此文档已不再与您共享。",
+      "see_all": "查看所有文档"
+    },
+    "notifications": {
+      "commented": "{name} 评论了 {page}"
+    }
+  }
+}

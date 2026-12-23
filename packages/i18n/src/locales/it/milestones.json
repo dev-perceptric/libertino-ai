@@ -1,0 +1,58 @@
+{
+  "project_milestones": {
+    "title": "Traguardi",
+    "add": "Aggiungi traguardo",
+    "edit": "Modifica traguardo",
+    "options": "Opzioni per {name}",
+    "empty": {
+      "title": "Ancora nessun traguardo",
+      "description": "Aggiunga le date importanti, come la prima bozza o il lancio."
+    },
+    "name": "Nome",
+    "name_placeholder": "Prima bozza",
+    "name_required": "Dia un nome al traguardo.",
+    "date": "Data",
+    "date_placeholder": "Scelga una data",
+    "date_required": "Scelga una data per questo traguardo.",
+    "color": "Colore",
+    "share_one": "Condiviso con {client}",
+    "share_label": "Condiviso con",
+    "share_hint": "Il cliente vede il nome e la data nel suo portale.",
+    "team_only": "Solo il team",
+    "work": "Lavoro collegato",
+    "work_hint": "Quando è tutto completato, Le chiediamo se il traguardo è raggiunto.",
+    "link_work": "Collega elementi di lavoro",
+    "unlink": "Rimuovi {name}",
+    "work_done": "{done, number} di {total, number} completati",
+    "done": "Fatto",
+    "next": "Prossimo",
+    "days_late": "{count, plural, one {# giorno di ritardo} many {# giorni di ritardo} other {# giorni di ritardo}}",
+    "mark_done": "Segna come fatto",
+    "mark_planned": "Segna come pianificato",
+    "save": "Salva traguardo",
+    "question": "{name}: fatto?",
+    "question_hint": "Tutto il lavoro collegato è completato.",
+    "yes": "Sì, fatto",
+    "not_yet": "Non ancora",
+    "move": {
+      "title": "Avvisare {client} della nuova data?",
+      "text": "{name} passa dal {from} al {to}. Il portale mostra comunque la nuova data.",
+      "reason": "Motivo (facoltativo)",
+      "reason_hint": "{client} lo leggerà nell'email.",
+      "back": "Indietro",
+      "silent": "Sposta senza messaggio",
+      "tell": "Sposta e invia un messaggio",
+      "moved": "{name}: data spostata",
+      "told": "{count, plural, one {# persona di {client} riceve un'email.} many {# persone di {client} ricevono un'email.} other {# persone di {client} ricevono un'email.}}"
+    },
+    "delete": {
+      "action": "Elimina traguardo",
+      "title": "Eliminare {name}?",
+      "text": "Scompare dalla panoramica e dal portale di {client}. Il lavoro collegato resta.",
+      "text_team": "Scompare dalla panoramica. Il lavoro collegato resta."
+    },
+    "load_error": "Caricamento dei traguardi non riuscito.",
+    "save_error": "Il traguardo non è stato salvato",
+    "delete_error": "Il traguardo non è stato eliminato"
+  }
+}
