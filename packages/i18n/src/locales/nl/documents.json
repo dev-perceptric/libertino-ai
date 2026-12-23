@@ -1,0 +1,60 @@
+{
+  "documents": {
+    "people": {
+      "description": "Iedereen die meedoet ziet dezelfde verzoeken en bestanden van dit bedrijf. Wie kan goedkeuren, geeft ook antwoord op je beoordelingen. Alleen wie facturen regelt, krijgt je facturen en andere bedragen te zien.",
+      "add": "Persoon toevoegen",
+      "add_title": "Iemand van {company} toevoegen",
+      "email_question": "Wat is het e-mailadres?",
+      "invite_question": "Meteen uitnodigen?",
+      "invite_now": "Meteen uitnodigen",
+      "invite_now_description": "Deze persoon krijgt een e-mail met een link naar het portaal. Inloggen gaat met een code, dus er is geen wachtwoord om te onthouden.",
+      "save_only": "Alleen opslaan",
+      "save_only_description": "Er wordt niets verstuurd. Uitnodigen kan later nog.",
+      "save": "Persoon opslaan",
+      "saved": "Persoon opgeslagen",
+      "saved_description": "{email} heeft geen e-mail gekregen. Uitnodigen kan vanuit de lijst wanneer je wilt.",
+      "not_invited": "Niet uitgenodigd",
+      "not_invited_count": "{count, plural, one {# persoon} other {# personen}} niet uitgenodigd",
+      "invite": "Uitnodigen voor het portaal",
+      "can_approve": "Kan goedkeuren",
+      "handles_invoices": "Regelt facturen",
+      "not_changed": "Dit is niet gewijzigd",
+      "nobody_approves": "Niemand bij {company} kan werk goedkeuren, dus beoordelingen blijven openstaan",
+      "nobody_approves_admin": "Zet \"Kan goedkeuren\" aan voor iemand die al is uitgenodigd.",
+      "nobody_approves_member": "Vraag een beheerder om \"Kan goedkeuren\" aan te zetten voor iemand die al is uitgenodigd.",
+      "remove_saved_description": "Deze persoon verdwijnt van de lijst. Er was nooit toegang tot het portaal, dus verder verandert er niets."
+    },
+    "review": {
+      "ready": "Klaar voor beoordeling",
+      "in_review": "In beoordeling",
+      "others_answer": "{count, plural, one {{names} kan hierop antwoorden.} other {{names} kunnen hierop antwoorden.}} Je kunt hieronder een reactie achterlaten.",
+      "nobody_answers": "Niemand bij {company} kan al werk goedkeuren. Vraag het team om dit voor je aan te zetten.",
+      "no_approver": "Niemand die bij {company} werk kan goedkeuren doet al mee in het portaal, dus niemand kan op deze versie antwoorden. Beheerders kunnen dat aanpassen op de klantpagina."
+    },
+    "settings": {
+      "title": "Documenten",
+      "description": "Hoe de documenten eruitzien die je aan klanten stuurt.",
+      "logo": "Logo",
+      "logo_description": "Dit is het logo van je werkruimte.",
+      "logo_change": "Wijzigen in de algemene instellingen",
+      "logo_missing": "Zonder logo staat je naam op documenten.",
+      "logo_add": "Logo toevoegen in de algemene instellingen",
+      "color": "Accentkleur",
+      "color_description": "Voor lijnen en de bovenste rij van tabellen.",
+      "color_portal": "Hetzelfde als je klantenportaal",
+      "font": "Lettertype",
+      "page_size": "Paginaformaat",
+      "page_size_letter": "Letter",
+      "footer": "Voettekst",
+      "footer_description": "Staat onderaan elke pagina, zoals je adres of KvK-nummer.",
+      "sent_stay": "Documenten die je al hebt verstuurd, blijven zoals ze waren.",
+      "saved": "Opgeslagen. Nieuwe documenten zien er zo uit.",
+      "not_saved": "Opslaan is niet gelukt",
+      "preview": "Voorbeeld",
+      "preview_open": "Voorbeeld openen",
+      "preview_loading": "Voorbeeld wordt gemaakt",
+      "preview_updating": "Bijwerken…",
+      "preview_failed": "Het voorbeeld kon niet worden gemaakt"
+    }
+  }
+}

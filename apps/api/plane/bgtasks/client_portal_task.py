@@ -32,6 +32,7 @@ from plane.utils.client_portal import (
     DEFAULT_ACCENT_COLOR,
     REVIEW_COMMENT_SOURCE,
     ClientStatus,
+    approvers,
     client_items,
     client_status,
     person_name,
@@ -92,10 +93,17 @@ def _item_path(item):
     return f"/portal/{item.issue.workspace.slug}/requests/{item.id}/"
 
 
-def _contact_emails(item, exclude_user_id=None, everyone=False):
-    """The person who asked, or everyone at the company for work the team started and for reviews."""
-    contacts = ClientContact.objects.filter(company_id=item.company_id, user__isnull=False, user__is_active=True)
-    if not everyone and item.requested_by_id:
+def _approver_emails(item):
+    """Reviews go to the people who can answer them."""
+    return list(approvers(item.company_id).values_list("user__email", flat=True).distinct())
+
+
+def _contact_emails(item, exclude_user_id=None):
+    """The person who asked, or everyone at the company for work the team started."""
+    contacts = ClientContact.objects.filter(
+        company_id=item.company_id, user__isnull=False, user__is_active=True, invited_at__isnull=False
+    )
+    if item.requested_by_id:
         requester = contacts.filter(user_id=item.requested_by_id)
         contacts = requester if requester.exists() else contacts
     if exclude_user_id:
@@ -106,7 +114,9 @@ def _contact_emails(item, exclude_user_id=None, everyone=False):
 @shared_task
 def client_invitation_email(contact_id, inviter_id):
     try:
-        contact = ClientContact.objects.select_related("company__workspace").get(pk=contact_id, user__isnull=True)
+        contact = ClientContact.objects.select_related("company__workspace").get(
+            pk=contact_id, user__isnull=True, invited_at__isnull=False
+        )
         workspace = contact.company.workspace
         portal_name = portal_settings_data(workspace)["name"]
         inviter = person_name(User.objects.get(pk=inviter_id))
@@ -196,7 +206,7 @@ def client_review_email(round_id):
         review = ReviewRound.objects.select_related("sent_by").get(pk=round_id, decision="")
         item = client_items().get(pk=review.client_item_id, is_shared=True)
         _send(
-            _contact_emails(item, everyone=True),
+            _approver_emails(item),
             item.issue.workspace,
             path=_item_path(item),
             subject=f"Ready for your review: {item.issue.name}",
@@ -216,7 +226,7 @@ def client_review_reminder_email(round_id):
         review = ReviewRound.objects.get(pk=round_id, decision="")
         item = client_items().get(pk=review.client_item_id, is_shared=True)
         _send(
-            _contact_emails(item, everyone=True),
+            _approver_emails(item),
             item.issue.workspace,
             path=_item_path(item),
             subject=f"Reminder: {item.issue.name} is waiting for your review",

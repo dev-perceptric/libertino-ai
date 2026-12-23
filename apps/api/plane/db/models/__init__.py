@@ -125,3 +125,4 @@ from .approval import Approval, ApprovalSetting, ApprovalStandIn, ApprovalState
 from .notification_switch import NotificationSwitch
 from .number_series import NumberSeries
 from .working_hours import Holiday, HolidayCalendar, WorkingHours, WorkingHoursState
+from .document import DocumentStyle, SentDocument

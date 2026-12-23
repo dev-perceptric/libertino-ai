@@ -114,6 +114,13 @@ export const WORKSPACE_SETTINGS: Record<TWorkspaceSettingsTabs, TWorkspaceSettin
     access: [EUserWorkspaceRoles.ADMIN],
     highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/approvals/`,
   },
+  documents: {
+    key: "documents",
+    i18n_label: "documents.settings.title",
+    href: `/settings/documents`,
+    access: [EUserWorkspaceRoles.ADMIN],
+    highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/documents/`,
+  },
 };
 
 export const WORKSPACE_SETTINGS_ACCESS = Object.fromEntries(
@@ -127,7 +134,11 @@ export const GROUPED_WORKSPACE_SETTINGS: Record<WORKSPACE_SETTINGS_CATEGORY, TWo
     WORKSPACE_SETTINGS["modules"],
     WORKSPACE_SETTINGS["client-portal"],
   ],
-  [WORKSPACE_SETTINGS_CATEGORY.MONEY]: [WORKSPACE_SETTINGS["prices"], WORKSPACE_SETTINGS["numbers"]],
+  [WORKSPACE_SETTINGS_CATEGORY.MONEY]: [
+    WORKSPACE_SETTINGS["prices"],
+    WORKSPACE_SETTINGS["numbers"],
+    WORKSPACE_SETTINGS["documents"],
+  ],
   [WORKSPACE_SETTINGS_CATEGORY.TEAM]: [
     WORKSPACE_SETTINGS["working-hours"],
     WORKSPACE_SETTINGS["holidays"],

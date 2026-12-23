@@ -289,7 +289,7 @@ class TestReport:
     def test_guests_clients_and_strangers_see_nothing(self, admin, item, web, bakery, person):
         _log(admin, item)
         contact, stranger = UserFactory(), UserFactory()
-        ClientContact.objects.create(company=bakery, email=contact.email, user=contact)
+        ClientContact.objects.create(company=bakery, email=contact.email, user=contact, invited_at=timezone.now())
         guest = person(role=5, projects=[web])
         project_guest = person(projects=[web], project_role=5)
         for user in (guest, contact, stranger):

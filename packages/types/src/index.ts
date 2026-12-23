@@ -71,3 +71,4 @@ export * from "./notification-switches";
 export * from "./number-series";
 export * from "./record-activity";
 export * from "./working-hours";
+export * from "./document";

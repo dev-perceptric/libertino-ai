@@ -19,6 +19,7 @@ import nh3
 from bs4 import BeautifulSoup
 
 # Django imports
+from django.db import transaction
 from django.db.models import Exists, OuterRef, Prefetch, Subquery
 from django.utils import timezone
 
@@ -38,6 +39,8 @@ from plane.db.models import (
     User,
 )
 from plane.db.models.intake import IntakeIssueStatus
+from plane.db.models.portal import get_contact_token
+from plane.utils.activity import record_activity
 
 DEFAULT_ACCENT_COLOR = "#006399"
 QUESTION_TYPES = ("short_text", "long_text", "choice", "date", "file")
@@ -122,9 +125,29 @@ def client_status(item):
 
 
 def active_contacts(user):
+    """The contacts that let this person into a portal."""
     return ClientContact.objects.filter(
-        user=user, company__deleted_at__isnull=True, company__workspace__deleted_at__isnull=True
+        user=user,
+        invited_at__isnull=False,
+        company__deleted_at__isnull=True,
+        company__workspace__deleted_at__isnull=True,
     )
+
+
+def approvers(*company_ids):
+    """The people at these clients who can answer a review today."""
+    return ClientContact.objects.filter(
+        company_id__in=company_ids,
+        can_approve=True,
+        invited_at__isnull=False,
+        user__isnull=False,
+        user__is_active=True,
+    ).select_related("user")
+
+
+def approver_names(company_id):
+    """Their names, once for someone who's on the list with two addresses."""
+    return list({contact.user_id: person_name(contact.user) for contact in approvers(company_id)}.values())
 
 
 def portal_settings_data(workspace):
@@ -420,10 +443,36 @@ def clean_links(links):
 
 
 def claim_client_contacts(user):
-    """Connect the open client invitations sent to a user's verified email."""
-    ClientContact.objects.filter(email__iexact=user.email, user__isnull=True, company__deleted_at__isnull=True).update(
-        user=user, joined_at=timezone.now()
-    )
+    """Connect the open client invitations sent to a user's verified email.
+
+    People who are only saved as a contact stay unconnected, or they'd get a portal nobody invited them to.
+    """
+    with transaction.atomic():
+        # Signed in twice at the same moment, each contact joins once
+        contacts = ClientContact.objects.select_for_update().filter(
+            email__iexact=user.email, user__isnull=True, invited_at__isnull=False, company__deleted_at__isnull=True
+        )
+        for contact in contacts:
+            contact.user, contact.joined_at = user, timezone.now()
+            contact.save(update_fields=["user", "joined_at"])
+            record_activity(contact, "joined", actor=user)
+
+
+def invite_contact(contact):
+    """Let a contact into the portal, with a new link. The caller sends the email.
+
+    The first person ever invited at a client handles invoices, until an admin changes it. People who have left
+    the list count too: whoever comes after them doesn't get to see amounts by accident.
+    """
+    with transaction.atomic():
+        # Of two invitations at once, one is the first
+        ClientCompany.objects.select_for_update().get(pk=contact.company_id)
+        contact.refresh_from_db()
+        if not ClientContact.all_objects.filter(company_id=contact.company_id, invited_at__isnull=False).exists():
+            contact.handles_invoices = True
+        contact.token = get_contact_token()
+        contact.invited_at = contact.invited_at or timezone.now()
+        contact.save(update_fields=["token", "invited_at", "handles_invoices"])
 
 
 def companies_for_project(project_id):

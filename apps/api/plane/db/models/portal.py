@@ -113,10 +113,11 @@ class ClientCompanyProject(ProjectBaseModel):
 
 
 class ClientContact(BaseModel):
-    """A person at a client company. Without a ``user`` the invitation is still open.
+    """A person at a client company, invited to the portal or only saved.
 
-    A contact is never a workspace or project member: that is what keeps every other
-    endpoint closed to clients.
+    Without ``invited_at`` nothing of the portal opens, whoever signs in with this email.
+    Without a ``user`` the invitation is still open. A contact is never a workspace or project
+    member: that is what keeps every other endpoint closed to clients.
     """
 
     company = models.ForeignKey(ClientCompany, on_delete=models.CASCADE, related_name="contacts")
@@ -127,6 +128,12 @@ class ClientContact(BaseModel):
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="client_contacts", null=True, blank=True
     )
     joined_at = models.DateTimeField(null=True, blank=True)
+    # Empty: saved, not invited. Only an invitation sets it, never save(), so a mistake keeps the portal closed
+    invited_at = models.DateTimeField(null=True, blank=True)
+    # Answers reviews, proposals and extra work
+    can_approve = models.BooleanField(default=True)
+    # Sees invoices and every other amount
+    handles_invoices = models.BooleanField(default=False)
 
     class Meta:
         constraints = [

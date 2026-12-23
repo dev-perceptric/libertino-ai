@@ -45,7 +45,7 @@ import { PortalReviewCard } from "./review-card";
 function PortalItemProperties(props: { item: TPortalItemDetail }) {
   const { item } = props;
   // hooks
-  const { portal } = usePortal();
+  const { portal, isTheirsToAnswer } = usePortal();
   const { t } = useTranslation();
   // derived values
   const rows = [
@@ -75,7 +75,7 @@ function PortalItemProperties(props: { item: TPortalItemDetail }) {
     <div className="flex flex-col gap-2">
       <h2 className="pb-2 text-body-sm-semibold text-primary">{t("client_portal.item.details")}</h2>
       <SidebarPropertyListItem icon={StateOutline} label={t("client_portal.item.status")}>
-        <ClientStatusBadge status={item.status} audience="client" />
+        <ClientStatusBadge status={item.status} audience="client" isForOthers={!isTheirsToAnswer(item)} />
       </SidebarPropertyListItem>
       {rows.map(
         ({ key, icon, label, value }) =>
@@ -94,7 +94,7 @@ export function PortalItemDetail(props: { itemId: string }) {
   // states
   const [isEditing, setIsEditing] = useState(false);
   // hooks
-  const { slug, portal, preview, getPath, getFileUrl } = usePortal();
+  const { slug, portal, preview, getPath, getFileUrl, isTheirsToAnswer } = usePortal();
   const { data: item, error, mutate } = usePortalItem(itemId);
   const { mutate: mutateKey } = useSWRConfig();
   const { t } = useTranslation();
@@ -186,7 +186,7 @@ export function PortalItemDetail(props: { itemId: string }) {
                   <h1 className="max-w-full text-h3-semibold break-words text-primary">{item.name}</h1>
                   {/* On phones the details come after everything else, so the status shows here too */}
                   <span className="md:hidden">
-                    <ClientStatusBadge status={item.status} audience="client" />
+                    <ClientStatusBadge status={item.status} audience="client" isForOthers={!isTheirsToAnswer(item)} />
                   </span>
                 </div>
                 {item.status === "closed" && (
@@ -210,7 +210,7 @@ export function PortalItemDetail(props: { itemId: string }) {
                   />
                 )}
                 {openRound && (
-                  <PortalReviewCard key={openRound.id} itemId={item.id} round={openRound} onAnswered={handleChange} />
+                  <PortalReviewCard key={openRound.id} item={item} round={openRound} onAnswered={handleChange} />
                 )}
                 {item.answers.length > 0 && <RequestAnswers answers={item.answers} getFileUrl={getFileUrl} />}
                 {answeredRounds.length > 0 && (

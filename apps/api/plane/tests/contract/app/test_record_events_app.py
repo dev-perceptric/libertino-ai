@@ -28,6 +28,7 @@ from plane.db.models import (
 )
 from plane.tests.factories import ProjectFactory, ProjectMemberFactory, UserFactory
 from plane.tests.team import BASE, client_for
+from plane.utils.client_portal import claim_client_contacts
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -307,7 +308,7 @@ def bakery(ws, project):
 @pytest.fixture
 def cleo(bakery):
     user = UserFactory(first_name="Cleo", last_name="Park", email="cleo@bakery.test")
-    ClientContact.objects.create(company=bakery, email=user.email, user=user)
+    ClientContact.objects.create(company=bakery, email=user.email, user=user, invited_at=timezone.now())
     return user
 
 
@@ -339,7 +340,7 @@ class TestClients:
 
     def test_opening_the_invitation_twice_is_one_event(self, ws, bakery, events):
         user = UserFactory(email="nina@bakery.test")
-        contact = ClientContact.objects.create(company=bakery, email=user.email)
+        contact = ClientContact.objects.create(company=bakery, email=user.email, invited_at=timezone.now())
         client = client_for(user)
 
         def join():
@@ -351,3 +352,17 @@ class TestClients:
         assert (event["verb"], event["actor_id"], event["project_id"]) == ("joined", str(user.id), None)
         assert events(join) == []
         assert RecordActivity.objects.filter(record_type="client_contact").count() == 1
+
+    def test_joining_by_signing_in_is_one_event(self, ws, bakery, events):
+        user = UserFactory(email="nina@bakery.test")
+        invited = ClientContact.objects.create(company=bakery, email="Nina@bakery.test", invited_at=timezone.now())
+        saved = ClientContact.objects.create(
+            company=ClientCompany.objects.create(workspace=ws, name="Diner"), email=user.email
+        )
+
+        [event] = events(lambda: claim_client_contacts(user))
+        assert (event["record_type"], event["record_id"]) == ("client_contact", str(invited.id))
+        assert (event["verb"], event["actor_id"]) == ("joined", str(user.id))
+        saved.refresh_from_db()
+        assert saved.user_id is None
+        assert events(lambda: claim_client_contacts(user)) == []

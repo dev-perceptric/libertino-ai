@@ -9,6 +9,7 @@ import { API_BASE_URL } from "@plane/constants";
 import type {
   TClientCompany,
   TClientCompanyPayload,
+  TClientContactSwitch,
   TClientItems,
   TClientWorkItem,
   TNewClientPayload,
@@ -81,10 +82,11 @@ export class ClientsService extends APIService {
       });
   }
 
-  async invite(
+  /** Only saves the person when `invite` is off. They get no email and no portal. */
+  async addContact(
     workspaceSlug: string,
     companyId: string,
-    data: { name: string; email: string }
+    data: { name: string; email: string; invite: boolean }
   ): Promise<TClientCompany> {
     return this.post(`/api/workspaces/${workspaceSlug}/clients/${companyId}/contacts/`, data)
       .then((response) => response?.data)
@@ -93,8 +95,22 @@ export class ClientsService extends APIService {
       });
   }
 
-  async resendInvitation(workspaceSlug: string, companyId: string, contactId: string): Promise<TClientCompany> {
+  /** Invites someone who's only saved, or sends a new link that replaces the old one. */
+  async inviteContact(workspaceSlug: string, companyId: string, contactId: string): Promise<TClientCompany> {
     return this.post(`/api/workspaces/${workspaceSlug}/clients/${companyId}/contacts/${contactId}/`)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  async updateContact(
+    workspaceSlug: string,
+    companyId: string,
+    contactId: string,
+    data: Partial<Record<TClientContactSwitch, boolean>>
+  ): Promise<TClientCompany> {
+    return this.patch(`/api/workspaces/${workspaceSlug}/clients/${companyId}/contacts/${contactId}/`, data)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;

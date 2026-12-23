@@ -1,0 +1,60 @@
+{
+  "documents": {
+    "people": {
+      "description": "Semua yang bergabung melihat permintaan dan file yang sama untuk perusahaan ini. Orang yang dapat menyetujui juga menjawab tinjauan Anda. Hanya orang yang mengurus faktur yang akan melihat faktur Anda dan nominal lainnya.",
+      "add": "Tambahkan orang",
+      "add_title": "Tambahkan orang dari {company}",
+      "email_question": "Apa alamat emailnya?",
+      "invite_question": "Undang sekarang?",
+      "invite_now": "Undang sekarang",
+      "invite_now_description": "Orang ini menerima email berisi tautan ke portal. Mereka masuk dengan kode, jadi tidak ada kata sandi yang perlu diingat.",
+      "save_only": "Simpan saja",
+      "save_only_description": "Tidak ada yang dikirim. Anda bisa mengundangnya nanti.",
+      "save": "Simpan orang",
+      "saved": "Orang disimpan",
+      "saved_description": "{email} tidak menerima email. Undang dari daftar saat Anda siap.",
+      "not_invited": "Belum diundang",
+      "not_invited_count": "{count, plural, one {# orang} other {# orang}} belum diundang",
+      "invite": "Undang ke portal",
+      "can_approve": "Dapat menyetujui",
+      "handles_invoices": "Mengurus faktur",
+      "not_changed": "Ini belum diubah",
+      "nobody_approves": "Tidak ada orang di {company} yang dapat menyetujui pekerjaan, jadi tinjauan tetap terbuka",
+      "nobody_approves_admin": "Aktifkan \"Dapat menyetujui\" untuk seseorang yang sudah diundang.",
+      "nobody_approves_member": "Minta admin untuk mengaktifkan \"Dapat menyetujui\" untuk seseorang yang sudah diundang.",
+      "remove_saved_description": "Orang ini hilang dari daftar. Mereka tidak pernah punya akses ke portal, jadi tidak ada hal lain yang berubah."
+    },
+    "review": {
+      "ready": "Siap ditinjau",
+      "in_review": "Sedang ditinjau",
+      "others_answer": "{count, plural, one {{names} dapat menjawab ini.} other {{names} dapat menjawab ini.}} Anda bisa meninggalkan komentar di bawah.",
+      "nobody_answers": "Belum ada orang di {company} yang dapat menyetujui pekerjaan. Minta tim untuk mengaktifkannya bagi Anda.",
+      "no_approver": "Belum ada orang yang dapat menyetujui pekerjaan di {company} yang bergabung ke portal, jadi belum ada yang bisa menjawab versi ini. Admin dapat mengubahnya di halaman klien."
+    },
+    "settings": {
+      "title": "Dokumen",
+      "description": "Tampilan dokumen yang Anda kirim ke klien.",
+      "logo": "Logo",
+      "logo_description": "Ini logo ruang kerja Anda.",
+      "logo_change": "Ubah di pengaturan umum",
+      "logo_missing": "Tanpa logo, dokumen menampilkan nama Anda.",
+      "logo_add": "Tambahkan logo di pengaturan umum",
+      "color": "Warna aksen",
+      "color_description": "Dipakai untuk garis dan baris teratas tabel.",
+      "color_portal": "Sama dengan portal klien Anda",
+      "font": "Font",
+      "page_size": "Ukuran halaman",
+      "page_size_letter": "Letter",
+      "footer": "Catatan kaki",
+      "footer_description": "Muncul di bagian bawah setiap halaman, misalnya alamat atau nomor perusahaan Anda.",
+      "sent_stay": "Dokumen yang sudah Anda kirim tetap seperti semula.",
+      "saved": "Tersimpan. Dokumen baru memakai tampilan ini.",
+      "not_saved": "Ini tidak dapat disimpan",
+      "preview": "Pratinjau",
+      "preview_open": "Buka pratinjau",
+      "preview_loading": "Membuat pratinjau",
+      "preview_updating": "Memperbarui…",
+      "preview_failed": "Pratinjau tidak dapat dibuat"
+    }
+  }
+}

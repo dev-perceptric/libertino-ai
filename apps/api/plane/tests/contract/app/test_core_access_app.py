@@ -9,6 +9,7 @@ from uuid import uuid4
 
 import pytest
 from django.db import transaction
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from plane.app import urls
@@ -102,7 +103,7 @@ def test_who_gets_in(ws, other_ws, person, method, path, for_members):
     member.save()
     contact = UserFactory(email="cleo@bakery.test")
     company = ClientCompany.objects.create(workspace=ws, name="Bakery")
-    ClientContact.objects.create(company=company, email=contact.email, user=contact)
+    ClientContact.objects.create(company=company, email=contact.email, user=contact, invited_at=timezone.now())
     for user in (person(role=5), other_ws.owner, left, contact):
         assert call(client_for(user), method, path).status_code == 403
     assert (call(client_for(person()), method, path).status_code != 403) == for_members
@@ -210,7 +211,7 @@ def test_a_client_never_hears_of_another_client(ws, project, person):
         company = ClientCompany.objects.create(workspace=ws, name=name)
         ClientCompanyProject.objects.create(company=company, project=project)
         user = UserFactory(email=f"someone@{name.lower()}.test")
-        ClientContact.objects.create(company=company, email=user.email, user=user)
+        ClientContact.objects.create(company=company, email=user.email, user=user, invited_at=timezone.now())
         record_activity(company, "created", actor=ws.owner)
         clients.append((company, user))
     assert RecordActivity.objects.count() == 2

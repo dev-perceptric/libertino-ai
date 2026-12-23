@@ -1,0 +1,60 @@
+{
+  "documents": {
+    "people": {
+      "description": "Chi entra nel portale vede le stesse richieste e gli stessi file di questa azienda. Chi può approvare risponde anche alle Sue revisioni. Solo chi gestisce le fatture vedrà le Sue fatture e gli altri importi.",
+      "add": "Aggiungi una persona",
+      "add_title": "Aggiungi una persona di {company}",
+      "email_question": "Qual è il suo indirizzo email?",
+      "invite_question": "Vuole invitare subito questa persona?",
+      "invite_now": "Invita subito",
+      "invite_now_description": "Riceve un'email con un link al portale. Accede con un codice, quindi non c'è nessuna password da ricordare.",
+      "save_only": "Salva soltanto",
+      "save_only_description": "Non viene inviato nulla. Può invitare questa persona più tardi.",
+      "save": "Salva persona",
+      "saved": "Persona salvata",
+      "saved_description": "{email} non ha ricevuto email. Può inviare l'invito dall'elenco quando vuole.",
+      "not_invited": "Senza invito",
+      "not_invited_count": "{count, plural, one {# persona} many {# di persone} other {# persone}} senza invito",
+      "invite": "Invita al portale",
+      "can_approve": "Può approvare",
+      "handles_invoices": "Gestisce le fatture",
+      "not_changed": "La modifica non è stata salvata",
+      "nobody_approves": "Nessuno in {company} può approvare il lavoro, quindi le revisioni restano aperte",
+      "nobody_approves_admin": "Attivi «Può approvare» per qualcuno che ha già ricevuto l'invito.",
+      "nobody_approves_member": "Chieda a un admin di attivare «Può approvare» per qualcuno che ha già ricevuto l'invito.",
+      "remove_saved_description": "Questa persona sparisce dall'elenco. Non ha mai avuto accesso al portale, quindi non cambia altro."
+    },
+    "review": {
+      "ready": "Pronto per la revisione",
+      "in_review": "In revisione",
+      "others_answer": "{count, plural, one {{names} può rispondere.} many {{names} possono rispondere.} other {{names} possono rispondere.}} Può lasciare un commento qui sotto.",
+      "nobody_answers": "Nessuno in {company} può ancora approvare il lavoro. Chieda al team di attivare questa opzione per Lei.",
+      "no_approver": "Nessuna persona di {company} che può approvare il lavoro è ancora entrata nel portale, quindi nessuno può rispondere a questa versione. Gli admin possono cambiarlo nella pagina del cliente."
+    },
+    "settings": {
+      "title": "Documenti",
+      "description": "L'aspetto dei documenti che invia ai clienti.",
+      "logo": "Logo",
+      "logo_description": "È il logo del Suo spazio di lavoro.",
+      "logo_change": "Cambialo nelle impostazioni generali",
+      "logo_missing": "Senza logo, i documenti mostrano il Suo nome.",
+      "logo_add": "Aggiungi un logo nelle impostazioni generali",
+      "color": "Colore principale",
+      "color_description": "Usato per le linee e la prima riga delle tabelle.",
+      "color_portal": "Come il Suo portale clienti",
+      "font": "Font",
+      "page_size": "Formato pagina",
+      "page_size_letter": "Letter",
+      "footer": "Piè di pagina",
+      "footer_description": "Compare in fondo a ogni pagina, per esempio il Suo indirizzo o la partita IVA.",
+      "sent_stay": "I documenti già inviati restano com'erano.",
+      "saved": "Salvato. I nuovi documenti avranno questo aspetto.",
+      "not_saved": "Non è stato possibile salvare",
+      "preview": "Anteprima",
+      "preview_open": "Apri l'anteprima",
+      "preview_loading": "Creazione dell'anteprima",
+      "preview_updating": "Aggiornamento…",
+      "preview_failed": "Non è stato possibile creare l'anteprima"
+    }
+  }
+}

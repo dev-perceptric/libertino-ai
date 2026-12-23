@@ -8,7 +8,7 @@ import { createContext, useContext, useMemo } from "react";
 import type { ReactNode } from "react";
 import useSWR from "swr";
 // plane imports
-import type { TPortal } from "@plane/types";
+import type { TPortal, TPortalItem } from "@plane/types";
 import { getFileURL } from "@plane/utils";
 // services
 import { PortalService } from "@/services/client-portal";
@@ -23,6 +23,8 @@ type TPortalContext = {
   /** A link inside the portal. Keeps the preview going. */
   getPath: (path?: string) => string;
   getFileUrl: (url: string, inline?: boolean) => string;
+  /** Reviews of this item are the reader's to answer. A preview shows it as someone who can. */
+  isTheirsToAnswer: (item: TPortalItem) => boolean;
 };
 
 const PortalContext = createContext<TPortalContext | undefined>(undefined);
@@ -51,6 +53,7 @@ export function PortalProvider(props: {
         const search = params.toString();
         return getFileURL(search ? `${path}?${search}` : path) ?? "";
       },
+      isTheirsToAnswer: (item) => Boolean(preview) || item.can_answer,
     }),
     [slug, portal, preview]
   );

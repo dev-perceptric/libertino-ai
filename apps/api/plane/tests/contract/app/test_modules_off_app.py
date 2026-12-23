@@ -8,6 +8,7 @@ import json
 from uuid import uuid4
 
 import pytest
+from django.utils import timezone
 from django.core import mail
 
 from plane.bgtasks.client_portal_task import client_request_received
@@ -81,7 +82,7 @@ def bakery(ws, project):
 @pytest.fixture
 def cleo(bakery):
     user = UserFactory(first_name="Cleo", last_name="Park", email="cleo@bakery.test")
-    ClientContact.objects.create(company=bakery, email=user.email, user=user)
+    ClientContact.objects.create(company=bakery, email=user.email, user=user, invited_at=timezone.now())
     return user
 
 

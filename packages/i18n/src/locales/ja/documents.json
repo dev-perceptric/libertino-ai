@@ -1,0 +1,60 @@
+{
+  "documents": {
+    "people": {
+      "description": "参加した人は全員、この会社の同じリクエストとファイルを見られます。承認できる人は、確認の依頼にも回答します。請求書とその他の金額を見られるのは、請求書の担当者だけです。",
+      "add": "人を追加",
+      "add_title": "{company}の人を追加",
+      "email_question": "メールアドレスを教えてください",
+      "invite_question": "今すぐ招待しますか？",
+      "invite_now": "今すぐ招待",
+      "invite_now_description": "ポータルへのリンクが記載されたメールが届きます。コードでサインインするので、パスワードを覚える必要はありません。",
+      "save_only": "保存のみ",
+      "save_only_description": "何も送信されません。後から招待できます。",
+      "save": "保存",
+      "saved": "保存しました",
+      "saved_description": "{email}にメールは送信されていません。準備ができたら一覧から招待してください。",
+      "not_invited": "未招待",
+      "not_invited_count": "{count, plural, one {#人} other {#人}}が未招待",
+      "invite": "ポータルに招待",
+      "can_approve": "承認できる",
+      "handles_invoices": "請求書の担当",
+      "not_changed": "変更できませんでした",
+      "nobody_approves": "{company}に承認できる人がいないため、確認待ちのままになります",
+      "nobody_approves_admin": "招待済みの人の「承認できる」をオンにしてください。",
+      "nobody_approves_member": "管理者に、招待済みの人の「承認できる」をオンにするよう依頼してください。",
+      "remove_saved_description": "この一覧から削除されます。ポータルにアクセスしたことはないため、ほかに変わることはありません。"
+    },
+    "review": {
+      "ready": "確認の準備完了",
+      "in_review": "確認中",
+      "others_answer": "{count, plural, one {{names}さんが回答できます。} other {{names}さんが回答できます。}}下にコメントを残せます。",
+      "nobody_answers": "{company}にはまだ承認できる人がいません。承認できるようにするには、チームに依頼してください。",
+      "no_approver": "{company}の承認できる人がまだポータルに参加していないため、このバージョンに回答できる人がいません。管理者がクライアントのページで変更できます。"
+    },
+    "settings": {
+      "title": "ドキュメント",
+      "description": "クライアントに送るドキュメントの見た目です。",
+      "logo": "ロゴ",
+      "logo_description": "ワークスペースのロゴです。",
+      "logo_change": "一般設定で変更",
+      "logo_missing": "ロゴがない場合は、名前が表示されます。",
+      "logo_add": "一般設定でロゴを追加",
+      "color": "アクセントカラー",
+      "color_description": "線と表の見出し行に使用されます。",
+      "color_portal": "クライアントポータルと同じ",
+      "font": "フォント",
+      "page_size": "用紙サイズ",
+      "page_size_letter": "レター",
+      "footer": "フッター",
+      "footer_description": "住所や法人番号など、すべてのページの下部に表示されます。",
+      "sent_stay": "送信済みのドキュメントは変わりません。",
+      "saved": "保存しました。新しいドキュメントに適用されます。",
+      "not_saved": "保存できませんでした",
+      "preview": "プレビュー",
+      "preview_open": "プレビューを開く",
+      "preview_loading": "プレビューを作成中",
+      "preview_updating": "更新中…",
+      "preview_failed": "プレビューを作成できませんでした"
+    }
+  }
+}

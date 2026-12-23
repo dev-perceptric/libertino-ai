@@ -22,10 +22,17 @@ from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.app.views.budget.base import attention_order, budget_data
 from plane.app.views.portal.team import REMINDER_PAUSE
-from plane.db.models import BudgetState, ClientContact, Issue, Project, ProjectHealth, ProjectMember, ProjectUpdate
+from plane.db.models import BudgetState, Issue, Project, ProjectHealth, ProjectMember, ProjectUpdate
 from plane.utils.activity import changes_between, record_activity
 from plane.utils.budget import budget_sums
-from plane.utils.client_portal import ClientStatus, client_items, client_status, companies_for_project, person_name
+from plane.utils.client_portal import (
+    ClientStatus,
+    approvers,
+    client_items,
+    client_status,
+    companies_for_project,
+    person_name,
+)
 from plane.utils.modules import modules_on
 from plane.utils.money import Money
 from plane.utils.time_tracking import ProjectClients, entries_with_client, is_workspace_admin, team_project_ids
@@ -147,12 +154,8 @@ class ProjectOverviewEndpoint(BaseAPIView):
             )
             if client_status(item) == ClientStatus.NEEDS_REVIEW
         ]
-        # A reminder needs someone to go to
-        joined = set(
-            ClientContact.objects.filter(
-                company_id__in={item.company_id for item in items}, user__isnull=False
-            ).values_list("company_id", flat=True)
-        )
+        # A reminder needs someone who can answer
+        with_approver = set(approvers(*{item.company_id for item in items}).values_list("company_id", flat=True))
         rows = []
         for item in items:
             review = next(row for row in item.rounds.all() if not row.decision)
@@ -165,7 +168,7 @@ class ProjectOverviewEndpoint(BaseAPIView):
                     sent_at=review.created_at,
                     round_id=str(review.id),
                     can_remind=can_remind
-                    and item.company_id in joined
+                    and item.company_id in with_approver
                     and not is_reminded
                     and review.created_at <= pause_start,
                     is_reminded=is_reminded,
