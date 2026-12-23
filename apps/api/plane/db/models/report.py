@@ -2,6 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+# Python imports
+import hashlib
+import json
+
 # Django imports
 from django.conf import settings
 from django.db import models
@@ -93,6 +97,10 @@ class Report(BaseModel):
         """What to work out: its own definition, kept to the project it's placed in."""
         definition = self.own_definition()
         return {**definition, "filters": [*self.filters, self.place()]} if self.project_id else definition
+
+    def version(self):
+        """Changes with what the report works out, and stays the same with a new name."""
+        return hashlib.sha256(json.dumps(self.definition(), sort_keys=True).encode()).hexdigest()[:16]
 
     def webhook_data(self):
         return {"id": str(self.id), "name": self.name, "source": self.source}

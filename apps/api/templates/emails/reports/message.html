@@ -36,6 +36,10 @@
           padding: 24px 20px !important;
         }
 
+        .email-header {
+          padding: 24px 20px 0 !important;
+        }
+
         .email-footer {
           padding: 24px 20px !important;
         }
@@ -97,7 +101,7 @@
               style="background-color: #ffffff; border-top: 4px solid {{accent_color}};"
             >
               <tr>
-                <td style="padding: 24px 40px 0; text-align: left; font-size: 16px; font-weight: 600; color: #111111;">
+                <td class="email-header" style="padding: 24px 40px 0; text-align: left; font-size: 16px; font-weight: 600; color: #111111;">
                   {% if logo_url %}<img
                     src="{{logo_url}}"
                     height="28"

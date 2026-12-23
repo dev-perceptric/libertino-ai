@@ -169,6 +169,8 @@ class ScheduleSerializer(serializers.Serializer):
     state = serializers.ChoiceField(choices=[ReportSchedule.State.ON, ReportSchedule.State.OFF], default="on")
     # Whoever sets this up knows the numbers leave the team
     confirms_outside = serializers.BooleanField(default=False)
+    # The version of the report they looked at when they agreed
+    version = serializers.CharField(max_length=40, allow_blank=True, allow_null=True, default="")
 
     def validate_emails(self, value):
         return sorted({email.lower() for email in value})
@@ -274,6 +276,7 @@ class ReportsEndpoint(ReportsBaseView):
             "text": report.text,
             "source": report.source,
             "definition": report.own_definition(),
+            "version": report.version(),
             "project_id": str(report.project_id) if report.project_id else None,
             "owner_id": str(report.owner_id) if report.owner_id else None,
             "owner_name": person_name(report.owner),
@@ -433,7 +436,9 @@ class ReportEndpoint(ReportsEndpoint):
             serializer.is_valid(raise_exception=True)
             before = report.definition()
             self.save_report(report, serializer.validated_data, kept=report.own_definition())
-            self.keep_confirmed(report, before, "definition" in serializer.validated_data)
+            # Both decide what's counted. Someone else may have changed the one that isn't sent along
+            is_chosen = {"definition", "project_id"} <= serializer.validated_data.keys()
+            self.keep_confirmed(report, before, is_chosen)
         return Response(self.one(slug, report.id))
 
     @allow_permission(TEAM, level="WORKSPACE")
@@ -526,7 +531,15 @@ class ReportScheduleEndpoint(ReportEndpoint):
         if problem:
             raise ReportError(problem, "emails")
         if data["confirms_outside"]:
-            return None
+            if data["version"] == report.version():
+                return None
+            return Response(
+                {
+                    "code": "changed",
+                    "error": "Someone changed this report after you opened it. Load it again and take a look first.",
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
         return Response(
             {
                 "code": "outside",
