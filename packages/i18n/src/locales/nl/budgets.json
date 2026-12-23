@@ -37,13 +37,20 @@
       "past_end": "Einddatum voorbij",
       "finished": "Afgerond"
     },
+    "missing": {
+      "title": "We konden dit budget niet vinden",
+      "description": "Misschien is het verwijderd, of heb je er geen toegang toe.",
+      "action": "Naar Budgetten"
+    },
     "wizard": {
       "client_question": "Voor wie is dit budget?",
       "client_description": "Tijd voor deze klant kan erop komen.",
       "no_clients": "Je hebt eerst een klant nodig.",
+      "pick_client": "Kies een klant om verder te gaan.",
+      "no_own_clients": "Je kunt budgetten maken voor klanten van wie je in een project zit. Vraag een beheerder om je aan een project toe te voegen.",
       "go_to_clients": "Voeg er een toe op de pagina Klanten",
       "project_question": "Voor welk project is het?",
-      "project_description": "Tijd in dit project komt vanzelf op het budget.",
+      "project_description": "Tijd in dit project kan op het budget komen.",
       "no_project": "Geen project",
       "no_project_description": "Voor werk dat niet in een project zit. Je zet er zelf tijd op.",
       "start_question": "Wat heb je afgesproken?",
@@ -61,9 +68,12 @@
       "rate_question": "Wat reken je per uur?",
       "rate_description": "In {currency}, zonder btw. Als het tarief van de klant later verandert, blijft dit budget gelijk.",
       "rate_required": "Vul een bedrag in, bijvoorbeeld 90.",
+      "name_question": "Hoe wil je het noemen?",
+      "name_description": "Mensen zien deze naam als ze tijd registreren.",
       "create": "Budget maken",
       "done_title": "Je budget is klaar",
       "done_description": "Tijd die mensen vanaf nu registreren, komt erop.",
+      "done_pick": "Kies een van de regels als je tijd registreert. De volgende keer wordt die voor je gekozen.",
       "open_budget": "Budget openen",
       "another": "Nog een maken"
     },
@@ -78,10 +88,12 @@
       "hours_over": "{hours} te veel",
       "hours_used": "{hours} gebruikt",
       "hours_used_of": "{used} van {total} gebruikt",
+      "hours_open": "{hours} op regels zonder geplande uren",
       "money_left": "Nog {amount} over",
       "money_over": "{amount} te veel",
       "money_used": "{amount} gebruikt",
       "money_used_of": "{used} van {total} gebruikt",
+      "money_open": "{amount} op regels zonder totaal",
       "earned": "Tot nu toe {amount} verdiend",
       "as_we_go": "Geen vast aantal uren. De klant betaalt voor wat je werkt.",
       "nothing_planned": "Zet geplande uren bij een regel om te zien hoeveel er over zijn.",
@@ -135,6 +147,8 @@
       "close": "Regel sluiten",
       "reopen": "Regel heropenen",
       "delete": "Regel verwijderen",
+      "remove_title": "{name} verwijderen?",
+      "remove_description": "De prijs en de geplande uren verdwijnen. Je kunt dit niet ongedaan maken.",
       "move_up": "Omhoog",
       "move_down": "Omlaag",
       "add_section": "Kop toevoegen",
@@ -161,12 +175,16 @@
       "empty": "Nog geen tijd op dit budget. Tijd in het project komt hier vanzelf op.",
       "empty_no_project": "Nog geen tijd op dit budget. Kies een van de regels als je tijd registreert.",
       "unplaced_title": "Nog niet op een budget",
-      "unplaced_description": "Deze uren zijn voor deze klant, in dit project. Kies welke hier horen.",
+      "unplaced_description": "Deze uren zijn voor deze klant, in dit project.",
+      "unplaced_pick": "Kies welke hier horen.",
+      "unplaced_no_lines": "Voeg eerst een regel toe of open er een opnieuw. Daarna kun je ze plaatsen.",
+      "unplaced_ask": "Iemand in dit project die het budget mag wijzigen, kan ze plaatsen.",
       "select_all": "Alles selecteren",
       "select": "{name} selecteren",
       "pick_line": "Kies een regel",
       "place": "{count, plural, one {# registratie erop zetten} other {# registraties erop zetten}}",
-      "placed": "De tijd staat nu op het budget"
+      "placed": "De tijd staat nu op het budget",
+      "hidden": "Werk in een project waar je niet in zit"
     },
     "edit": {
       "action": "Budget bewerken",
@@ -199,6 +217,7 @@
     "entry": {
       "line": "Budgetregel",
       "none": "Niet op een budget",
+      "pick_hint": "Kies er een, anders telt deze tijd niet mee in een budget. De volgende keer wordt die voor je gekozen.",
       "option": "{budget}, nog {hours} over",
       "option_over": "{budget}, {hours} te veel",
       "billed_hours": "Gefactureerde uren",
@@ -213,8 +232,11 @@
     "money_access": {
       "label": "Geld",
       "none": "Niets",
+      "none_description": "Ziet alleen uren.",
       "own": "Eigen budgetten",
+      "own_description": "Bedragen van de eigen budgetten. Kan ook nieuwe maken.",
       "all": "Alles",
+      "all_description": "Alle budgetten, prijzen en tarieven.",
       "failed": "Dat is niet aangepast"
     },
     "prices": {
@@ -232,6 +254,7 @@
       "day": "Dag",
       "piece": "Stuk",
       "delete": "{name} verwijderen",
+      "remove_description": "Nieuwe budgetregels beginnen niet meer met deze prijs. Regels die je al hebt, houden hun eigen prijs.",
       "kinds": "Soorten werk",
       "kinds_description": "Geef je werk een naam, zoals ontwerp of tekst, en een gebruikelijke prijs.",
       "kind_price": "Gebruikelijke prijs per uur",
@@ -246,7 +269,7 @@
       "merge_action": "Samenvoegen"
     },
     "hours_per_day": "Uren in een werkdag",
-    "hours_per_day_description": "Zoveel uur telt een dag in een budget.",
+    "hours_per_day_description": "Zoveel uur telt een dag in nieuwe budgetten.",
     "hours_per_day_invalid": "Vul een getal van 1 tot en met 24 in.",
     "client_currency": "Betaalt in",
     "client_currency_description": "Nieuwe budgetten voor deze klant beginnen in deze valuta.",

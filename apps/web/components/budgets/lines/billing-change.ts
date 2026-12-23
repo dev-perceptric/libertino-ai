@@ -5,6 +5,8 @@
  */
 
 import type { TBilling, TBudgetLine, TBudgetLinePayload, TPriceUnit } from "@plane/types";
+// helpers
+import { getDigits } from "@/helpers/currency.helper";
 
 export const BILLINGS: TBilling[] = ["hours", "fixed", "cost", "not_billed"];
 
@@ -17,11 +19,14 @@ export const UNITS: Record<TBilling, TPriceUnit[]> = {
 };
 
 /** Bill a line another way, and keep the hours and the total where that makes sense. */
-export const changeBilling = (line: TBudgetLine, billing: TBilling): Partial<TBudgetLinePayload> => {
+export const changeBilling = (line: TBudgetLine, billing: TBilling, currency: string): Partial<TBudgetLinePayload> => {
   const change: Partial<TBudgetLinePayload> = { billing };
   if (UNITS[billing].includes(line.unit)) {
+    if (billing !== "fixed") return change;
+    // A fixed price doesn't follow the client's rate, so it gets the one the line had until now
+    const price = line.price ?? line.client_price;
     // "As many hours as it takes" isn't a price for a project
-    return billing === "fixed" && line.quantity === null ? { ...change, unit: "piece", quantity: "1" } : change;
+    return { ...change, ...(price && { price }), ...(line.quantity === null && { unit: "piece", quantity: "1" }) };
   }
   const total = line.total ?? null;
   // A fixed price or a cost becomes one amount
@@ -31,7 +36,7 @@ export const changeBilling = (line: TBudgetLine, billing: TBilling): Partial<TBu
     ...change,
     unit: "hour",
     quantity: hours ? hours.toFixed(2) : null,
-    price: billing === "hours" && hours && total ? (Number(total) / hours).toFixed(2) : null,
+    price: hours && total ? (Number(total) / hours).toFixed(getDigits(currency)) : null,
     discount: "0",
   };
 };

@@ -37,13 +37,20 @@
       "past_end": "Lewat tanggal berakhir",
       "finished": "Selesai"
     },
+    "missing": {
+      "title": "Kami tidak menemukan anggaran ini",
+      "description": "Mungkin sudah dihapus, atau Anda tidak punya akses ke sana.",
+      "action": "Buka Anggaran"
+    },
     "wizard": {
       "client_question": "Anggaran ini untuk siapa?",
       "client_description": "Waktu untuk klien ini bisa masuk ke sini.",
       "no_clients": "Anda perlu klien terlebih dahulu.",
+      "pick_client": "Pilih klien untuk melanjutkan.",
+      "no_own_clients": "Anda dapat membuat anggaran untuk klien yang proyeknya Anda ikuti. Minta admin menambahkan Anda ke salah satunya.",
       "go_to_clients": "Tambahkan di halaman Klien",
       "project_question": "Untuk proyek yang mana?",
-      "project_description": "Waktu di proyek ini masuk ke anggaran dengan sendirinya.",
+      "project_description": "Waktu di proyek ini bisa masuk ke anggaran.",
       "no_project": "Tanpa proyek",
       "no_project_description": "Untuk pekerjaan di luar proyek. Anda memasukkan waktunya sendiri.",
       "start_question": "Apa yang Anda sepakati?",
@@ -61,9 +68,12 @@
       "rate_question": "Berapa tarif Anda untuk satu jam?",
       "rate_description": "Dalam {currency}, tanpa pajak. Jika tarif klien berubah nanti, anggaran ini tetap sama.",
       "rate_required": "Masukkan jumlah, misalnya 90.",
+      "name_question": "Apa namanya?",
+      "name_description": "Orang melihat nama ini saat mencatat waktu.",
       "create": "Buat anggaran",
       "done_title": "Anggaran Anda siap",
       "done_description": "Waktu yang dicatat mulai sekarang masuk ke sini.",
+      "done_pick": "Pilih salah satu barisnya saat Anda mencatat waktu. Lain kali baris itu dipilihkan untuk Anda.",
       "open_budget": "Buka anggaran",
       "another": "Buat satu lagi"
     },
@@ -78,10 +88,12 @@
       "hours_over": "Lebih {hours}",
       "hours_used": "Terpakai {hours}",
       "hours_used_of": "Terpakai {used} dari {total}",
+      "hours_open": "{hours} di baris tanpa jam yang direncanakan",
       "money_left": "Sisa {amount}",
       "money_over": "Lebih {amount}",
       "money_used": "Terpakai {amount}",
       "money_used_of": "Terpakai {used} dari {total}",
+      "money_open": "{amount} di baris tanpa total",
       "earned": "Sejauh ini diperoleh {amount}",
       "as_we_go": "Tidak ada jumlah jam tetap. Klien membayar yang Anda kerjakan.",
       "nothing_planned": "Tambahkan jam yang direncanakan ke sebuah baris untuk melihat sisanya.",
@@ -135,6 +147,8 @@
       "close": "Tutup baris",
       "reopen": "Buka kembali baris",
       "delete": "Hapus baris",
+      "remove_title": "Hapus {name}?",
+      "remove_description": "Harga dan jam yang direncanakan akan hilang. Tindakan ini tidak bisa dibatalkan.",
       "move_up": "Naikkan",
       "move_down": "Turunkan",
       "add_section": "Tambah bagian",
@@ -161,12 +175,16 @@
       "empty": "Belum ada waktu di anggaran ini. Waktu di proyeknya masuk ke sini dengan sendirinya.",
       "empty_no_project": "Belum ada waktu di anggaran ini. Pilih salah satu barisnya saat Anda mencatat waktu.",
       "unplaced_title": "Belum masuk anggaran",
-      "unplaced_description": "Jam ini untuk klien ini, di proyek ini. Pilih yang termasuk di sini.",
+      "unplaced_description": "Jam ini untuk klien ini, di proyek ini.",
+      "unplaced_pick": "Pilih yang termasuk di sini.",
+      "unplaced_no_lines": "Tambahkan baris atau buka kembali salah satunya dulu, lalu Anda bisa menempatkannya.",
+      "unplaced_ask": "Seseorang di proyek ini yang bisa mengubah anggaran dapat menempatkannya.",
       "select_all": "Pilih semua",
       "select": "Pilih {name}",
       "pick_line": "Pilih baris",
       "place": "{count, plural, other {Tempatkan # catatan}}",
-      "placed": "Waktunya sudah masuk anggaran"
+      "placed": "Waktunya sudah masuk anggaran",
+      "hidden": "Pekerjaan di proyek yang tidak Anda ikuti"
     },
     "edit": {
       "action": "Edit anggaran",
@@ -199,6 +217,7 @@
     "entry": {
       "line": "Baris anggaran",
       "none": "Tidak di anggaran",
+      "pick_hint": "Pilih satu, atau waktu ini tidak masuk anggaran mana pun. Lain kali baris itu dipilihkan untuk Anda.",
       "option": "{budget}, sisa {hours}",
       "option_over": "{budget}, lebih {hours}",
       "billed_hours": "Jam yang ditagihkan",
@@ -213,8 +232,11 @@
     "money_access": {
       "label": "Uang",
       "none": "Tidak ada",
+      "none_description": "Hanya melihat jam.",
       "own": "Anggaran mereka",
+      "own_description": "Jumlah uang di anggaran miliknya. Bisa membuat anggaran baru juga.",
       "all": "Semuanya",
+      "all_description": "Semua anggaran, harga, dan tarif.",
       "failed": "Itu tidak berubah"
     },
     "prices": {
@@ -232,6 +254,7 @@
       "day": "Hari",
       "piece": "Buah",
       "delete": "Hapus {name}",
+      "remove_description": "Baris anggaran baru tidak lagi dimulai dengan harga ini. Baris yang sudah ada tetap memakai harganya sendiri.",
       "kinds": "Jenis pekerjaan",
       "kinds_description": "Beri nama pekerjaan Anda, seperti desain atau penulisan, dan harga yang biasa dipakai.",
       "kind_price": "Harga biasa per jam",
@@ -246,7 +269,7 @@
       "merge_action": "Gabungkan"
     },
     "hours_per_day": "Jam dalam sehari kerja",
-    "hours_per_day_description": "Berapa jam satu hari dihitung dalam anggaran.",
+    "hours_per_day_description": "Berapa jam satu hari dihitung dalam anggaran baru.",
     "hours_per_day_invalid": "Masukkan angka antara 1 dan 24.",
     "client_currency": "Membayar dalam",
     "client_currency_description": "Anggaran baru untuk klien ini dimulai dengan mata uang ini.",

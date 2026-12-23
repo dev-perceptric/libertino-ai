@@ -8,7 +8,9 @@ import { useCallback, useEffect, useState } from "react";
 import useSWR, { useSWRConfig } from "swr";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
-import type { TTimer, TTimeReportParams } from "@plane/types";
+import type { TTimeEntry, TTimer, TTimeReportParams } from "@plane/types";
+// components
+import { today } from "@/components/time-tracking/helper";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 // services
@@ -19,6 +21,29 @@ const timeTrackingService = new TimeTrackingService();
 const TEAM = [EUserPermissions.ADMIN, EUserPermissions.MEMBER];
 // Everything that lists time shares this start, so saving time can refresh all of it
 const TIME_KEY = "TIME_TRACKING";
+// The most entries the server sends at once
+const MAX_PAGE = 1000;
+
+type TEntries = { total: number; entries: TTimeEntry[] };
+
+/** The first `limit` entries of a list, in as many parts as the server needs. */
+export const readEntries = async (
+  limit: number,
+  maxPage: number,
+  read: (page: { limit: number; offset: number }) => Promise<TEntries>
+): Promise<TEntries> => {
+  // By id, because one that was added in the meantime moves the others along
+  const entries = new Map<string, TTimeEntry>();
+  let total = 0;
+  for (let offset = 0; offset < limit; offset += maxPage) {
+    // eslint-disable-next-line no-await-in-loop
+    const page = await read({ limit: Math.min(maxPage, limit - offset), offset });
+    total = page.total;
+    for (const entry of page.entries) entries.set(entry.id, entry);
+    if (offset + maxPage >= total) break;
+  }
+  return { total, entries: [...entries.values()] };
+};
 
 type TReceivedTimer = TTimer & { receivedAt: number };
 
@@ -61,13 +86,13 @@ export const useWorkItemTime = (workspaceSlug: string, projectId: string, issueI
   const { allowPermissions } = useUserPermissions();
   const canView = allowPermissions(TEAM, EUserPermissionsLevel.PROJECT, workspaceSlug, projectId);
   return useSWR(canView ? `${TIME_KEY}_ITEM_${issueId}` : null, () =>
-    timeTrackingService.workItemTime(workspaceSlug, projectId, issueId)
+    timeTrackingService.workItemTime(workspaceSlug, projectId, issueId, today())
   );
 };
 
 export const useTimeReport = (workspaceSlug: string | undefined, params: TTimeReportParams) =>
   useSWR(
-    workspaceSlug ? `${TIME_KEY}_REPORT_${workspaceSlug}_${params.start}_${params.end}` : null,
+    workspaceSlug ? `${TIME_KEY}_REPORT_${workspaceSlug}_${params.start}_${params.end}_${params.today}` : null,
     () => timeTrackingService.report(workspaceSlug ?? "", params),
     { keepPreviousData: true }
   );
@@ -78,9 +103,12 @@ export const useTimeEntries = (
 ) =>
   useSWR(
     workspaceSlug
-      ? `${TIME_KEY}_ENTRIES_${workspaceSlug}_${params.start}_${params.end}_${params.client ?? ""}_${params.limit}`
+      ? `${TIME_KEY}_ENTRIES_${workspaceSlug}_${params.start}_${params.end}_${params.client ?? ""}_${params.today}_${params.limit}`
       : null,
-    () => timeTrackingService.entries(workspaceSlug ?? "", params),
+    () =>
+      readEntries(params.limit, MAX_PAGE, (page) =>
+        timeTrackingService.entries(workspaceSlug ?? "", { ...params, ...page })
+      ),
     { keepPreviousData: true }
   );
 

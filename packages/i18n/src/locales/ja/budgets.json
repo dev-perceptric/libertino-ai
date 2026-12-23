@@ -37,13 +37,20 @@
       "past_end": "終了日を過ぎています",
       "finished": "完了"
     },
+    "missing": {
+      "title": "この予算が見つかりませんでした",
+      "description": "削除されたか、アクセス権がない可能性があります。",
+      "action": "予算へ移動"
+    },
     "wizard": {
       "client_question": "誰のための予算ですか？",
       "client_description": "このクライアントの時間をここに入れられます。",
       "no_clients": "先にクライアントが必要です。",
+      "pick_client": "クライアントを選んで続けてください。",
+      "no_own_clients": "予算を作れるのは、自分が参加しているプロジェクトのクライアントです。管理者にプロジェクトへの追加を依頼してください。",
       "go_to_clients": "「クライアント」ページで追加する",
       "project_question": "どのプロジェクトの予算ですか？",
-      "project_description": "このプロジェクトの時間は自動で予算に入ります。",
+      "project_description": "このプロジェクトの時間を予算に入れられます。",
       "no_project": "プロジェクトなし",
       "no_project_description": "プロジェクトに属さない仕事用です。時間は自分で入れます。",
       "start_question": "どのように合意しましたか？",
@@ -61,9 +68,12 @@
       "rate_question": "1時間あたりいくらですか？",
       "rate_description": "{currency}、税抜きです。後からクライアントの単価を変えても、この予算は変わりません。",
       "rate_required": "90 のように金額を入力してください。",
+      "name_question": "予算の名前は何にしますか？",
+      "name_description": "時間を記録するときに、この名前が表示されます。",
       "create": "予算を作成",
       "done_title": "予算ができました",
       "done_description": "これから記録する時間がここに入ります。",
+      "done_pick": "時間を記録するときに、この予算の項目を選んでください。次回からは自動で選択されます。",
       "open_budget": "予算を開く",
       "another": "もう1つ作成"
     },
@@ -78,10 +88,12 @@
       "hours_over": "{hours}超過",
       "hours_used": "{hours}使用",
       "hours_used_of": "{total}中{used}使用",
+      "hours_open": "予定時間のない項目に{hours}",
       "money_left": "残り{amount}",
       "money_over": "{amount}超過",
       "money_used": "{amount}使用",
       "money_used_of": "{total}中{used}使用",
+      "money_open": "合計のない項目に{amount}",
       "earned": "これまでの収益 {amount}",
       "as_we_go": "時間数の決まりはありません。クライアントは働いた分を支払います。",
       "nothing_planned": "項目に予定時間を入れると、残りを確認できます。",
@@ -135,6 +147,8 @@
       "close": "項目を終了",
       "reopen": "項目を再開",
       "delete": "項目を削除",
+      "remove_title": "{name}を削除しますか？",
+      "remove_description": "単価と予定時間は失われます。この操作は元に戻せません。",
       "move_up": "上へ移動",
       "move_down": "下へ移動",
       "add_section": "セクションを追加",
@@ -161,12 +175,16 @@
       "empty": "この予算にはまだ時間がありません。プロジェクトの時間は自動でここに入ります。",
       "empty_no_project": "この予算にはまだ時間がありません。時間を記録するときに、この予算の項目を選んでください。",
       "unplaced_title": "まだ予算に入っていない時間",
-      "unplaced_description": "このプロジェクトで、このクライアントのために使った時間です。ここに入れるものを選んでください。",
+      "unplaced_description": "このプロジェクトで、このクライアントのために使った時間です。",
+      "unplaced_pick": "ここに入れるものを選んでください。",
+      "unplaced_no_lines": "先に項目を追加するか、終了した項目を再開すると、時間を入れられます。",
+      "unplaced_ask": "このプロジェクトのメンバーで、予算を変更できる人が入れられます。",
       "select_all": "すべて選択",
       "select": "{name}を選択",
       "pick_line": "項目を選択",
       "place": "{count, plural, other {#件を予算に入れる}}",
-      "placed": "時間が予算に入りました"
+      "placed": "時間が予算に入りました",
+      "hidden": "参加していないプロジェクトの作業"
     },
     "edit": {
       "action": "予算を編集",
@@ -199,6 +217,7 @@
     "entry": {
       "line": "予算の項目",
       "none": "予算に入れない",
+      "pick_hint": "項目を選ばないと、この時間は予算に入りません。次回からは自動で選択されます。",
       "option": "{budget}、残り{hours}",
       "option_over": "{budget}、{hours}超過",
       "billed_hours": "請求時間",
@@ -213,8 +232,11 @@
     "money_access": {
       "label": "お金",
       "none": "なし",
+      "none_description": "時間だけが見えます。",
       "own": "自分の予算",
+      "own_description": "自分が担当する予算の金額が見えます。新しい予算も作成できます。",
       "all": "すべて",
+      "all_description": "すべての予算、単価、料金が見えます。",
       "failed": "変更できませんでした"
     },
     "prices": {
@@ -232,6 +254,7 @@
       "day": "日",
       "piece": "個",
       "delete": "{name}を削除",
+      "remove_description": "新しい予算の項目は、この料金から始まらなくなります。作成済みの項目は元の料金のままです。",
       "kinds": "仕事の種類",
       "kinds_description": "デザインやライティングのように仕事に名前を付け、普段の料金を設定します。",
       "kind_price": "1時間あたりの普段の料金",
@@ -246,7 +269,7 @@
       "merge_action": "統合"
     },
     "hours_per_day": "1日の労働時間",
-    "hours_per_day_description": "予算で1日を何時間として数えるかを決めます。",
+    "hours_per_day_description": "新しい予算で1日を何時間として数えるかを決めます。",
     "hours_per_day_invalid": "1から24までの数字を入力してください。",
     "client_currency": "支払い通貨",
     "client_currency_description": "このクライアントの新しい予算は、この通貨で始まります。",

@@ -22,7 +22,7 @@ import {
   MoreHorizontalOutline,
 } from "@makeplane/propel/icons";
 import { DragHandle } from "@plane/blocks/common";
-import { setToast } from "@plane/blocks/toast";
+import { ConfirmDialog } from "@plane/blocks/dialog";
 import { useTranslation } from "@plane/i18n";
 import type {
   TBilling,
@@ -34,10 +34,12 @@ import type {
 } from "@plane/types";
 // components
 import { useDuration } from "@/components/time-tracking/helper";
+// helpers
+import { getDigits } from "@/helpers/currency.helper";
 // services
 import { BudgetService } from "@/services/budget.service";
 // local imports
-import { getDigits, useMoney, useNumbers } from "../helper";
+import { useMoney, useNumbers } from "../helper";
 import type { TBudgetChanges, TSaveResult } from "../use-budget-changes";
 import type { TLineRow } from "./arrange";
 import { moveRow, stepRow, toOrder, toRows } from "./arrange";
@@ -68,6 +70,9 @@ export function LinesTable(props: Props) {
   // states
   const [detailsOf, setDetailsOf] = useState<string | undefined>();
   const [focusId, setFocusId] = useState<string | undefined>();
+  const [deleting, setDeleting] = useState<TBudgetLine | undefined>();
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isBusy, setIsBusy] = useState(false);
   // refs
   const tableRef = useRef<HTMLDivElement>(null);
   const newLineRef = useRef<HTMLInputElement>(null);
@@ -85,7 +90,7 @@ export function LinesTable(props: Props) {
   const digits = getDigits(budget.currency);
   const columnCount = (showsMoney ? 8 : 5) + (canChange ? 1 : 0);
 
-  // Move on to a line that was just made
+  // Move on to a line that was just made, or to the one after a line that's gone
   useEffect(() => {
     const cell = focusId && tableRef.current?.querySelector<HTMLElement>(`[data-cell="${focusId}"]`);
     if (!cell) return;
@@ -103,20 +108,19 @@ export function LinesTable(props: Props) {
   const save = (line: TBudgetLine, change: Partial<TBudgetLinePayload>, getText: (row: TBudgetLine) => string) =>
     saveLine(seen.current.get(line.id) ?? line, change, getText);
 
-  /** Something typed that can't be saved. The cell stays marked until it's fixed. */
-  const refuse = (message: string): TSaveResult => {
-    setToast({ type: "error", title: t("budgets.failed"), message });
-    return "failed";
+  /** Where the focus goes when this row is gone: the next one, or the empty row under the last. */
+  const getNextCell = (key: string) => {
+    const next = rows[rows.findIndex((row) => row.key === key) + 1];
+    return next ? `${next.key}:menu` : "new";
+  };
+
+  const checkNumber = (line: TBudgetLine, field: TNumberField, text: string) => {
+    const isRequired = field === "quantity" && line.billing !== "hours" && line.billing !== "not_billed";
+    return (text ? read(text) === undefined : isRequired) ? t("budgets.line.invalid_number") : undefined;
   };
 
   const saveNumber = async (line: TBudgetLine, field: TNumberField, text: string): Promise<TSaveResult> => {
-    const value = text ? read(text) : null;
-    if (
-      value === undefined ||
-      (value === null && field === "quantity" && line.billing !== "hours" && line.billing !== "not_billed")
-    ) {
-      return refuse(t("budgets.line.invalid_number"));
-    }
+    const value = text ? (read(text) ?? null) : null;
     const change: Partial<TBudgetLinePayload> =
       field === "planned_minutes"
         ? { planned_minutes: value === null ? null : Math.round(Number(value) * 60) }
@@ -126,18 +130,27 @@ export function LinesTable(props: Props) {
     return save(line, change, (row) => write(getNumber(row, field)));
   };
 
-  const saveName = async (line: TBudgetLine, name: string): Promise<TSaveResult> => {
-    if (!name) return refuse(t("budgets.line.name_required"));
-    return save(line, { name }, (row) => row.name);
+  const handleDelete = async () => {
+    if (!deleting) return;
+    setIsBusy(true);
+    const nextCell = getNextCell(deleting.id);
+    const saved = await run((params) => budgetService.deleteLine(workspaceSlug, budget.id, deleting.id, params));
+    setIsBusy(false);
+    setIsDeleteOpen(false);
+    if (saved) setFocusId(nextCell);
   };
 
   const renderNumber = (line: TBudgetLine, field: TNumberField, label: string, isFixed = false) => {
     const value = getNumber(line, field);
     const isOpen = field === "quantity" && line.quantity === null;
+    // Without a price of its own, a line counts with what the client usually pays
+    const usual = field === "price" ? write(line.client_price, digits) : "";
     const shown = isOpen ? t("budgets.line.open_quantity") : write(value, field === "price" ? digits : undefined);
     if (!canChange || isFixed)
       return (
-        <span className="block px-3 text-end text-body-xs-regular text-tertiary tabular-nums">{shown || "–"}</span>
+        <span className="block px-3 text-end text-body-xs-regular text-tertiary tabular-nums">
+          {(line.billing === "not_billed" && (field === "price" || field === "discount") ? "" : shown || usual) || "–"}
+        </span>
       );
     return (
       <TextCell
@@ -145,9 +158,10 @@ export function LinesTable(props: Props) {
         cellId={`${line.id}:${field}`}
         shown={shown}
         typed={edit(value)}
-        placeholder={isOpen ? t("budgets.line.open_quantity") : "–"}
+        placeholder={isOpen ? t("budgets.line.open_quantity") : usual || "–"}
         isNumber
         onStart={() => seen.current.set(line.id, line)}
+        check={(text) => checkNumber(line, field, text)}
         onSave={(text) => saveNumber(line, field, text)}
         onDone={() => newLineRef.current?.focus()}
       />
@@ -172,7 +186,7 @@ export function LinesTable(props: Props) {
     </>
   );
 
-  const renderMenu = (name: string, items: React.ReactNode) => (
+  const renderMenu = (key: string, name: string, items: React.ReactNode) => (
     <TableCell pinned="none" padding="cell">
       <span className="flex justify-end">
         <Menu>
@@ -181,6 +195,7 @@ export function LinesTable(props: Props) {
               <IconButton
                 variant="ghost"
                 size="sm"
+                data-cell={`${key}:menu`}
                 aria-label={t("budgets.line.more", { name })}
                 icon={<Icon icon={MoreHorizontalOutline} />}
               />
@@ -238,15 +253,19 @@ export function LinesTable(props: Props) {
           </TableCell>
           {canChange &&
             renderMenu(
+              section.id,
               section.name,
               <>
                 {renderMoves(section.id)}
                 <MenuItem
                   icon={<Icon icon={DeleteOutline} />}
                   label={t("budgets.line.delete_section")}
-                  onClick={() =>
-                    void run((params) => budgetService.deleteSection(workspaceSlug, budget.id, section.id, params))
-                  }
+                  onClick={() => {
+                    const nextCell = getNextCell(section.id);
+                    void run((params) =>
+                      budgetService.deleteSection(workspaceSlug, budget.id, section.id, params)
+                    ).then((saved) => saved && setFocusId(nextCell));
+                  }}
                 />
               </>
             )}
@@ -279,11 +298,14 @@ export function LinesTable(props: Props) {
                     isStrong
                     maxLength={200}
                     onStart={() => seen.current.set(line.id, line)}
-                    onSave={(name) => saveName(line, name)}
+                    check={(name) => (name ? undefined : t("budgets.line.name_required"))}
+                    onSave={(name) => save(line, { name }, (row) => row.name)}
                     onDone={() => newLineRef.current?.focus()}
                   />
                 ) : (
-                  <span className="flex-1 truncate px-3 py-2 text-body-xs-medium text-primary">{line.name}</span>
+                  <span className="flex-1 truncate px-3 py-2 text-body-xs-medium text-primary" title={line.name}>
+                    {line.name}
+                  </span>
                 )}
                 {(line.is_closed || line.has_ceiling) && (
                   <span className="shrink-0 pe-2">
@@ -307,7 +329,9 @@ export function LinesTable(props: Props) {
                   value={line.billing}
                   onValueChange={(billing) => {
                     if (billing && billing !== line.billing)
-                      void saveLine(line, changeBilling(line, billing), (row) => t(`budgets.billing.${row.billing}`));
+                      void saveLine(line, changeBilling(line, billing, budget.currency), (row) =>
+                        t(`budgets.billing.${row.billing}`)
+                      );
                   }}
                 />
               ) : (
@@ -364,6 +388,7 @@ export function LinesTable(props: Props) {
             )}
             {canChange &&
               renderMenu(
+                line.id,
                 line.name,
                 <>
                   <MenuItem
@@ -385,9 +410,10 @@ export function LinesTable(props: Props) {
                     variant="danger"
                     icon={<Icon icon={DeleteOutline} />}
                     label={t("budgets.line.delete")}
-                    onClick={() =>
-                      void run((params) => budgetService.deleteLine(workspaceSlug, budget.id, line.id, params))
-                    }
+                    onClick={() => {
+                      setDeleting(line);
+                      setIsDeleteOpen(true);
+                    }}
                   />
                 </>
               )}
@@ -484,6 +510,16 @@ export function LinesTable(props: Props) {
         line={budget.lines.find(({ id }) => id === detailsOf)}
         changes={changes}
         onClose={() => setDetailsOf(undefined)}
+      />
+      <ConfirmDialog
+        isOpen={isDeleteOpen}
+        title={t("budgets.line.remove_title", { name: deleting?.name ?? "" })}
+        content={t("budgets.line.remove_description")}
+        primaryButtonText={{ loading: t("budgets.line.delete"), default: t("budgets.line.delete") }}
+        secondaryButtonText={t("budgets.cancel")}
+        isSubmitting={isBusy}
+        handleClose={() => setIsDeleteOpen(false)}
+        handleSubmit={handleDelete}
       />
     </div>
   );

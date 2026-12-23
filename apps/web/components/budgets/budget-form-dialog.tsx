@@ -84,7 +84,9 @@ const BudgetForm = observer(function BudgetForm(props: Props) {
     const member = workspace.getWorkspaceMemberDetails(id);
     const isTeam = member && Number(member.role) >= EUserPermissions.MEMBER && member.is_active !== false;
     const user = getUserDetails(id);
-    return isTeam && user ? [{ value: id, label: user.display_name }] : [];
+    return isTeam && user
+      ? [{ value: id, label: `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim() || user.display_name }]
+      : [];
   });
 
   const change = (data: Partial<TValues>) => {

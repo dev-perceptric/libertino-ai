@@ -25,9 +25,14 @@ export function WeeksChart(props: { weeks: TBudgetDetail["weeks"]; paceMinutes: 
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-body-md-semibold text-primary">{t("budgets.left.per_week")}</h2>
-      <div className="flex flex-col gap-2 rounded-lg border border-subtle px-4 pt-6 pb-3">
-        <div className="relative">
-          <ol className="flex h-32 items-end gap-1">
+      <div className="flex flex-col gap-2 rounded-lg border border-subtle px-4 pt-8 pb-3">
+        <div className="relative border-b border-subtle">
+          {/* How high the chart goes. Every bar says its own hours to a screen reader and on hover */}
+          <span aria-hidden className="absolute inset-x-0 top-0 border-t border-subtle" />
+          <span aria-hidden className="absolute start-0 bottom-full pb-0.5 text-caption-md-regular text-tertiary">
+            {formatDuration(highest)}
+          </span>
+          <ol className="relative flex h-32 items-end gap-1">
             {weeks.map(({ start, minutes }) => {
               const label = t("budgets.left.week_of", { date: formatDay(start, true), hours: formatDuration(minutes) });
               return (

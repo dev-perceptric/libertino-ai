@@ -11,6 +11,8 @@ import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { TAmount } from "@plane/types";
 import { getDate, renderFormattedPayloadDate } from "@plane/utils";
+// helpers
+import { formatCurrency, getDigits } from "@/helpers/currency.helper";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
 
@@ -60,7 +62,7 @@ export const sumAmounts = (amounts: (TAmount | null | undefined)[]): TAmount[] =
   const totals = new Map<string, number>();
   for (const item of amounts)
     if (item) totals.set(item.currency, (totals.get(item.currency) ?? 0) + Number(item.amount));
-  return [...totals].map(([currency, total]) => ({ currency, amount: total.toFixed(2) }));
+  return [...totals].map(([currency, total]) => ({ currency, amount: total.toFixed(getDigits(currency)) }));
 };
 
 /** "€300.00 + $1,200.00" in the reader's language, with the workspace's own currency first. Nothing without an amount. */
@@ -72,9 +74,7 @@ export const useAmounts = () => {
     (amounts: TAmount[]) =>
       sortBy(amounts, ({ currency }) => currency !== own, "currency")
         .filter(({ amount }) => Number(amount))
-        .map(({ currency, amount }) =>
-          new Intl.NumberFormat(getIntlLocale(currentLocale), { style: "currency", currency }).format(Number(amount))
-        )
+        .map(({ currency, amount }) => formatCurrency(amount, currency, getIntlLocale(currentLocale)))
         .join(" + "),
     [currentLocale, own]
   );

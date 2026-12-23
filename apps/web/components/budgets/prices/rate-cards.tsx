@@ -14,23 +14,27 @@ import { InputField } from "@makeplane/propel/components/input-field";
 import { SelectField } from "@makeplane/propel/components/select-field";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@makeplane/propel/components/table";
 import { DeleteOutline } from "@makeplane/propel/icons";
+import { ConfirmDialog } from "@plane/blocks/dialog";
 import { useTranslation } from "@plane/i18n";
 import type { TPriceUnit, TRateCard, TRateLine } from "@plane/types";
 // components
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
 import { SettingsHeading } from "@/components/settings/heading";
+// helpers
+import { getDigits } from "@/helpers/currency.helper";
 // hooks
-import { useRateCards } from "@/hooks/use-budgets";
+import { useKindsOfWork, useRateCards } from "@/hooks/use-budgets";
 // services
 import { BudgetService } from "@/services/budget.service";
 // local imports
-import { getDigits, useNumbers } from "../helper";
+import { useNumbers } from "../helper";
 import { TextCell } from "../lines/text-cell";
 import { usePriceChanges } from "./use-price-changes";
 
 const budgetService = new BudgetService();
 
 const WORKSPACE = "workspace";
+const NO_KIND = "none";
 const UNITS: TPriceUnit[] = ["hour", "day", "piece"];
 
 /** The usual prices, for everyone and for each client. */
@@ -86,12 +90,19 @@ function CardTable(props: { workspaceSlug: string; card: TRateCard; onChanged: (
   // states
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
+  const [priceError, setPriceError] = useState<string | undefined>();
+  const [kindId, setKindId] = useState<string | null>(null);
   const [unit, setUnit] = useState<TPriceUnit>("hour");
   const [isAdding, setIsAdding] = useState(false);
+  const [deleting, setDeleting] = useState<TRateLine | undefined>();
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isBusy, setIsBusy] = useState(false);
   // refs
   const nameRef = useRef<HTMLInputElement>(null);
+  const tableRef = useRef<HTMLDivElement>(null);
   // hooks
-  const { save, readPrice } = usePriceChanges<TRateCard[]>(useCallback((data) => onChanged(data), [onChanged]));
+  const { data: kindsOfWork } = useKindsOfWork(workspaceSlug);
+  const { save, read, checkPrice } = usePriceChanges<TRateCard[]>(useCallback((data) => onChanged(data), [onChanged]));
   const { write, edit } = useNumbers();
   const { t } = useTranslation();
   // derived values
@@ -99,41 +110,56 @@ function CardTable(props: { workspaceSlug: string; card: TRateCard; onChanged: (
   const digits = getDigits(currency);
   const unitOptions = UNITS.map((value) => ({ value, label: t(`budgets.prices.${value}`) }));
 
+  /** An archived kind only stays where it already is. */
+  const getKindOptions = (current: string | null) => [
+    { value: NO_KIND, label: t("budgets.line.no_kind") },
+    ...(kindsOfWork?.kinds ?? [])
+      .filter((kind) => !kind.is_archived || kind.id === current)
+      .map((kind) => ({ value: kind.id, label: kind.name })),
+  ];
+
   const handleAdd = async (e: FormEvent) => {
     e.preventDefault();
-    const amount = readPrice(price);
-    if (!name.trim()) nameRef.current?.focus();
+    const amount = read(price);
+    setPriceError(checkPrice(price));
     if (!name.trim() || amount === undefined) return;
     setIsAdding(true);
-    const data = { client_id, name: name.trim(), kind_id: null, unit, price: amount };
+    const data = { client_id, name: name.trim(), kind_id: kindId, unit, price: amount };
     if ((await save(budgetService.createRateLine(workspaceSlug, data))) === "saved") {
       setName("");
       setPrice("");
+      setKindId(null);
       nameRef.current?.focus();
     }
     setIsAdding(false);
   };
 
-  const savePrice = async (
-    text: string,
-    send: (amount: string | null) => Promise<TRateCard[]>,
-    isRequired: boolean
-  ) => {
-    if (!text && !isRequired) return save(send(null));
-    const amount = readPrice(text);
-    return amount === undefined ? "failed" : save(send(amount));
+  const handleDelete = async () => {
+    if (!deleting) return;
+    setIsBusy(true);
+    const next = lines[lines.indexOf(deleting) + 1];
+    const result = await save(budgetService.deleteRateLine(workspaceSlug, deleting.id));
+    setIsBusy(false);
+    setIsDeleteOpen(false);
+    if (result !== "saved") return;
+    // Its button is gone, so go on with the one after it
+    requestAnimationFrame(() => {
+      const button = next && tableRef.current?.querySelector<HTMLElement>(`[data-cell="${next.id}:delete"]`);
+      (button || nameRef.current)?.focus();
+    });
   };
 
   const updateLine = (line: TRateLine, data: Partial<Omit<TRateLine, "id">>) =>
     budgetService.updateRateLine(workspaceSlug, line.id, data);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={tableRef} className="flex flex-col gap-4">
       {(client_id || lines.length > 0) && (
         <Table variant="table">
           <TableHeader>
             <TableRow>
               <TableHead pinned="none" label={t("budgets.line.name")} />
+              <TableHead pinned="none" label={t("budgets.line.kind")} />
               <TableHead pinned="none" label={t("budgets.prices.per")} />
               <TableHead pinned="none" align="end" label={t("budgets.price_currency", { currency })} />
               <TableHead pinned="none" label="" />
@@ -150,6 +176,7 @@ function CardTable(props: { workspaceSlug: string; card: TRateCard; onChanged: (
                     </span>
                   </span>
                 </TableCell>
+                <TableCell pinned="none" padding="cell" />
                 <TableCell pinned="none" padding="cell">
                   <span className="text-body-xs-regular text-secondary">{t("budgets.prices.hour")}</span>
                 </TableCell>
@@ -160,8 +187,9 @@ function CardTable(props: { workspaceSlug: string; card: TRateCard; onChanged: (
                     typed={edit(hourly_rate)}
                     placeholder="–"
                     isNumber
+                    check={(text) => (text ? checkPrice(text) : undefined)}
                     onSave={(text) =>
-                      savePrice(text, (amount) => budgetService.setHourlyRate(workspaceSlug, client_id, amount), false)
+                      save(budgetService.setHourlyRate(workspaceSlug, client_id, text ? (read(text) ?? null) : null))
                     }
                   />
                 </TableCell>
@@ -181,6 +209,19 @@ function CardTable(props: { workspaceSlug: string; card: TRateCard; onChanged: (
                   />
                 </TableCell>
                 <TableCell pinned="none" padding="trigger">
+                  <SelectField
+                    variant="ghost"
+                    size="md"
+                    width="fit"
+                    aria-label={`${line.name}: ${t("budgets.line.kind")}`}
+                    options={getKindOptions(line.kind_id)}
+                    value={line.kind_id ?? NO_KIND}
+                    onValueChange={(value) =>
+                      value && void save(updateLine(line, { kind_id: value === NO_KIND ? null : value }))
+                    }
+                  />
+                </TableCell>
+                <TableCell pinned="none" padding="trigger">
                   <SelectField<TPriceUnit>
                     variant="ghost"
                     size="md"
@@ -197,7 +238,8 @@ function CardTable(props: { workspaceSlug: string; card: TRateCard; onChanged: (
                     shown={write(line.price, digits)}
                     typed={edit(line.price)}
                     isNumber
-                    onSave={(text) => savePrice(text, (amount) => updateLine(line, { price: amount ?? "0" }), true)}
+                    check={checkPrice}
+                    onSave={(text) => save(updateLine(line, { price: read(text) }))}
                   />
                 </TableCell>
                 <TableCell pinned="none" padding="cell">
@@ -205,9 +247,13 @@ function CardTable(props: { workspaceSlug: string; card: TRateCard; onChanged: (
                     <IconButton
                       variant="ghost"
                       size="sm"
+                      data-cell={`${line.id}:delete`}
                       aria-label={t("budgets.prices.delete", { name: line.name })}
                       icon={<Icon icon={DeleteOutline} />}
-                      onClick={() => void save(budgetService.deleteRateLine(workspaceSlug, line.id))}
+                      onClick={() => {
+                        setDeleting(line);
+                        setIsDeleteOpen(true);
+                      }}
                     />
                   </span>
                 </TableCell>
@@ -230,6 +276,14 @@ function CardTable(props: { workspaceSlug: string; card: TRateCard; onChanged: (
             onChange={(e) => setName(e.target.value)}
           />
         </span>
+        <SelectField
+          size="md"
+          width="fit"
+          label={t("budgets.line.kind")}
+          options={getKindOptions(kindId)}
+          value={kindId ?? NO_KIND}
+          onValueChange={(value) => setKindId(!value || value === NO_KIND ? null : value)}
+        />
         <SelectField<TPriceUnit>
           size="md"
           width="fit"
@@ -247,7 +301,11 @@ function CardTable(props: { workspaceSlug: string; card: TRateCard; onChanged: (
             autoComplete="off"
             label={t("budgets.price_currency", { currency })}
             value={price}
-            onChange={(e) => setPrice(e.target.value)}
+            error={priceError}
+            onChange={(e) => {
+              setPrice(e.target.value);
+              setPriceError(undefined);
+            }}
           />
         </span>
         <Button
@@ -260,6 +318,16 @@ function CardTable(props: { workspaceSlug: string; card: TRateCard; onChanged: (
           disabled={!name.trim() || !price.trim()}
         />
       </form>
+      <ConfirmDialog
+        isOpen={isDeleteOpen}
+        title={t("budgets.line.remove_title", { name: deleting?.name ?? "" })}
+        content={t("budgets.prices.remove_description")}
+        primaryButtonText={{ loading: t("budgets.remove.action"), default: t("budgets.remove.action") }}
+        secondaryButtonText={t("budgets.cancel")}
+        isSubmitting={isBusy}
+        handleClose={() => setIsDeleteOpen(false)}
+        handleSubmit={handleDelete}
+      />
     </div>
   );
 }

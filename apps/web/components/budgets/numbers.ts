@@ -58,8 +58,8 @@ export const readPastedLines = (text: string, separators: TSeparators): TPastedL
     ];
   });
   const hasTitles = lines[0]?.isOnlyText && lines.some(({ numbers }) => numbers.length > 0);
-  return lines.slice(hasTitles ? 1 : 0).map(({ name, numbers }) => ({
-    name,
-    ...(numbers.length > 1 ? { quantity: numbers[0], price: numbers[1] } : numbers.length ? { price: numbers[0] } : {}),
-  }));
+  return lines.slice(hasTitles ? 1 : 0).map(({ name, numbers }) => {
+    if (numbers.length > 1) return { name, quantity: numbers[0], price: numbers[1] };
+    return numbers.length ? { name, price: numbers[0] } : { name };
+  });
 };

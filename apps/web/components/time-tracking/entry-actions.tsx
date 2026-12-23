@@ -78,7 +78,11 @@ export function EntryActions(props: { workspaceSlug: string; entry: TTimeEntry; 
         workItem={entry.work_item}
         clientName={clientName}
         initial={entry}
-        place={entry.issue_id ? { workspaceSlug, projectId: entry.project_id, issueId: entry.issue_id } : undefined}
+        place={
+          entry.issue_id && entry.project_id
+            ? { workspaceSlug, projectId: entry.project_id, issueId: entry.issue_id }
+            : undefined
+        }
         onClose={() => setOpen(undefined)}
         onSave={async (data) => {
           await timeTrackingService.updateEntry(workspaceSlug, entry.id, data);

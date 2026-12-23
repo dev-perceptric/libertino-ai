@@ -89,7 +89,7 @@ export const WorkItemTimeSection = observer(function WorkItemTimeSection(props: 
                     {[
                       entry.note && entry.user_name,
                       renderFormattedDate(entry.date),
-                      clientName && !entry.is_billable && t("time.not_billed"),
+                      clientName && !entry.billed_minutes && t("time.not_billed"),
                     ]
                       .filter(Boolean)
                       .join(" · ")}

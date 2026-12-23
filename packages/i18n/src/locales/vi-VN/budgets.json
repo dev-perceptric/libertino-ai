@@ -37,13 +37,20 @@
       "past_end": "Đã qua ngày kết thúc",
       "finished": "Đã kết thúc"
     },
+    "missing": {
+      "title": "Chúng tôi không tìm thấy ngân sách này",
+      "description": "Có thể ngân sách đã bị xóa hoặc bạn không có quyền truy cập.",
+      "action": "Đến Ngân sách"
+    },
     "wizard": {
       "client_question": "Ngân sách này dành cho ai?",
       "client_description": "Thời gian làm cho khách hàng này có thể tính vào đây.",
       "no_clients": "Bạn cần có khách hàng trước.",
+      "pick_client": "Hãy chọn một khách hàng để tiếp tục.",
+      "no_own_clients": "Bạn có thể tạo ngân sách cho khách hàng của những dự án bạn tham gia. Hãy nhờ quản trị viên thêm bạn vào một dự án.",
       "go_to_clients": "Thêm khách hàng ở trang Khách hàng",
       "project_question": "Ngân sách này cho dự án nào?",
-      "project_description": "Thời gian trong dự án này tự động tính vào ngân sách.",
+      "project_description": "Thời gian trong dự án này có thể tính vào ngân sách.",
       "no_project": "Không có dự án",
       "no_project_description": "Cho công việc không thuộc dự án nào. Bạn tự thêm thời gian vào.",
       "start_question": "Bạn đã thỏa thuận điều gì?",
@@ -61,9 +68,12 @@
       "rate_question": "Bạn tính bao nhiêu cho một giờ?",
       "rate_description": "Tính bằng {currency}, chưa gồm thuế. Nếu sau này mức phí của khách hàng thay đổi, ngân sách này vẫn giữ nguyên.",
       "rate_required": "Vui lòng nhập số tiền, ví dụ 90.",
+      "name_question": "Bạn muốn đặt tên là gì?",
+      "name_description": "Mọi người thấy tên này khi ghi thời gian.",
       "create": "Tạo ngân sách",
       "done_title": "Ngân sách của bạn đã sẵn sàng",
       "done_description": "Thời gian được ghi từ bây giờ sẽ tính vào đây.",
+      "done_pick": "Hãy chọn một dòng của ngân sách khi bạn ghi thời gian. Lần sau dòng đó sẽ được chọn tự động.",
       "open_budget": "Mở ngân sách",
       "another": "Tạo thêm một ngân sách"
     },
@@ -78,10 +88,12 @@
       "hours_over": "Vượt {hours}",
       "hours_used": "Đã dùng {hours}",
       "hours_used_of": "Đã dùng {used} trên {total}",
+      "hours_open": "{hours} ở các dòng không có số giờ dự kiến",
       "money_left": "Còn {amount}",
       "money_over": "Vượt {amount}",
       "money_used": "Đã dùng {amount}",
       "money_used_of": "Đã dùng {used} trên {total}",
+      "money_open": "{amount} ở các dòng không có tổng",
       "earned": "Đến nay kiếm được {amount}",
       "as_we_go": "Không có số giờ cố định. Khách hàng trả cho phần bạn làm.",
       "nothing_planned": "Thêm số giờ dự kiến vào một dòng để xem còn lại bao nhiêu.",
@@ -135,6 +147,8 @@
       "close": "Đóng dòng",
       "reopen": "Mở lại dòng",
       "delete": "Xóa dòng",
+      "remove_title": "Xóa {name}?",
+      "remove_description": "Giá và số giờ dự kiến sẽ mất. Bạn không thể hoàn tác việc này.",
       "move_up": "Chuyển lên",
       "move_down": "Chuyển xuống",
       "add_section": "Thêm một mục",
@@ -161,12 +175,16 @@
       "empty": "Ngân sách này chưa có thời gian. Thời gian trong dự án sẽ tự động vào đây.",
       "empty_no_project": "Ngân sách này chưa có thời gian. Hãy chọn một dòng của ngân sách khi bạn ghi thời gian.",
       "unplaced_title": "Chưa nằm trong ngân sách",
-      "unplaced_description": "Đây là số giờ làm cho khách hàng này, trong dự án này. Hãy chọn những mục thuộc về đây.",
+      "unplaced_description": "Đây là số giờ làm cho khách hàng này, trong dự án này.",
+      "unplaced_pick": "Hãy chọn những mục thuộc về đây.",
+      "unplaced_no_lines": "Trước tiên hãy thêm một dòng hoặc mở lại một dòng, rồi bạn có thể xếp chúng.",
+      "unplaced_ask": "Người trong dự án này có quyền thay đổi ngân sách có thể xếp chúng.",
       "select_all": "Chọn tất cả",
       "select": "Chọn {name}",
       "pick_line": "Chọn một dòng",
       "place": "{count, plural, other {Xếp # mục}}",
-      "placed": "Thời gian đã nằm trong ngân sách"
+      "placed": "Thời gian đã nằm trong ngân sách",
+      "hidden": "Công việc trong dự án mà bạn không tham gia"
     },
     "edit": {
       "action": "Sửa ngân sách",
@@ -199,6 +217,7 @@
     "entry": {
       "line": "Dòng ngân sách",
       "none": "Không thuộc ngân sách nào",
+      "pick_hint": "Hãy chọn một dòng, nếu không thời gian này sẽ không tính vào ngân sách nào. Lần sau dòng đó sẽ được chọn tự động.",
       "option": "{budget}, còn {hours}",
       "option_over": "{budget}, vượt {hours}",
       "billed_hours": "Số giờ tính phí",
@@ -213,8 +232,11 @@
     "money_access": {
       "label": "Tiền",
       "none": "Không có",
+      "none_description": "Chỉ thấy số giờ.",
       "own": "Ngân sách của họ",
+      "own_description": "Số tiền trong ngân sách của họ. Họ cũng có thể tạo ngân sách mới.",
       "all": "Tất cả",
+      "all_description": "Mọi ngân sách, giá và mức phí.",
       "failed": "Chưa thay đổi được"
     },
     "prices": {
@@ -232,6 +254,7 @@
       "day": "Ngày",
       "piece": "Cái",
       "delete": "Xóa {name}",
+      "remove_description": "Dòng ngân sách mới sẽ không còn bắt đầu với giá này. Các dòng đã có giữ giá của riêng mình.",
       "kinds": "Loại công việc",
       "kinds_description": "Đặt tên cho việc bạn làm, như thiết kế hoặc viết, và một mức giá thường dùng.",
       "kind_price": "Giá thường dùng mỗi giờ",
@@ -246,7 +269,7 @@
       "merge_action": "Gộp"
     },
     "hours_per_day": "Số giờ trong một ngày làm việc",
-    "hours_per_day_description": "Một ngày được tính bằng bao nhiêu giờ trong ngân sách.",
+    "hours_per_day_description": "Một ngày được tính bằng bao nhiêu giờ trong ngân sách mới.",
     "hours_per_day_invalid": "Vui lòng nhập một số từ 1 đến 24.",
     "client_currency": "Họ trả bằng",
     "client_currency_description": "Ngân sách mới của khách hàng này bắt đầu với đơn vị tiền tệ này.",

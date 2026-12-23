@@ -72,7 +72,7 @@ export function TimeEntriesTable(props: Props) {
             ),
             tdRender: ({ id, work_item }: TTimeEntry) => (
               <Checkbox
-                aria-label={t("budgets.time.select", { name: work_item })}
+                aria-label={t("budgets.time.select", { name: work_item || t("budgets.time.hidden") })}
                 checked={selection.selected.includes(id)}
                 onCheckedChange={(checked) =>
                   selection.onChange(
@@ -118,6 +118,8 @@ export function TimeEntriesTable(props: Props) {
             >
               {entry.work_item}
             </Link>
+          ) : entry.is_hidden ? (
+            <span className="truncate text-body-xs-regular text-tertiary">{t("budgets.time.hidden")}</span>
           ) : (
             <span className="truncate text-body-xs-medium text-tertiary" title={t("time.deleted_work_item")}>
               {entry.work_item}
@@ -166,7 +168,7 @@ export function TimeEntriesTable(props: Props) {
       tdRender: (entry) =>
         entry.client_id ? (
           <Checkbox
-            aria-label={`${t("time.billable")}: ${entry.work_item}, ${formatDuration(entry.minutes)}`}
+            aria-label={`${t("time.billable")}: ${entry.work_item || t("budgets.time.hidden")}, ${formatDuration(entry.minutes)}`}
             checked={entry.is_billable}
             disabled={!entry.can_edit}
             onCheckedChange={(checked) => void setBillable(entry, checked)}
@@ -178,9 +180,9 @@ export function TimeEntriesTable(props: Props) {
     numberColumn("hours", t("time.report.hours"), (entry) => (
       <span className="flex flex-col items-end whitespace-nowrap">
         <span className="font-medium text-primary">{formatDuration(entry.minutes)}</span>
-        {entry.is_billable && entry.billable_minutes !== entry.minutes && (
+        {entry.client_id && entry.is_billable && entry.billed_minutes !== entry.minutes && (
           <span className="text-caption-md-regular text-tertiary">
-            {t("budgets.entry.billed_of", { billed: formatDuration(entry.billable_minutes) })}
+            {t("budgets.entry.billed_of", { billed: formatDuration(entry.billed_minutes) })}
           </span>
         )}
       </span>
