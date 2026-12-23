@@ -196,11 +196,7 @@ const SaveForm = observer(function SaveForm(props: Props) {
               <SelectField
                 size="lg"
                 label={t("reports.save.project")}
-                options={[
-                  { value: NO_PROJECT, label: t("reports.save.no_project") },
-                  ...projects,
-                  ...hiddenProject,
-                ]}
+                options={[{ value: NO_PROJECT, label: t("reports.save.no_project") }, ...projects, ...hiddenProject]}
                 value={projectId ?? NO_PROJECT}
                 hint={t("reports.save.project_description")}
                 error={errors.project_id}

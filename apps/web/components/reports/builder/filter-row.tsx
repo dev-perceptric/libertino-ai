@@ -24,17 +24,13 @@ import type {
   TReportValues,
 } from "@plane/types";
 // local imports
-import { isFilterComplete, MAX_FILTERS, useFieldLabel, useFilterText } from "../helper";
+import { isAboutNothing, isFilterComplete, MAX_FILTERS, useFieldLabel, useFilterText } from "../helper";
 import { FilterValue } from "./filter-value";
 
 const DAY_OPS: Partial<Record<TReportFilterOp, string>> = { more: "after", less: "before" };
 const NUMBER_OPS: Partial<Record<TReportFilterOp, string>> = { more: "more_than", less: "less_than" };
 
-const getOpWord = (op: TReportFilterOp, kind: TReportFieldKind) =>
-  (kind === "date" ? DAY_OPS : NUMBER_OPS)[op] ?? op;
-
-/** Whether there's anything to fill in: "has no date" says it all. */
-const needsValue = (op: TReportFilterOp) => op !== "empty" && op !== "not_empty";
+const getOpWord = (op: TReportFilterOp, kind: TReportFieldKind) => (kind === "date" ? DAY_OPS : NUMBER_OPS)[op] ?? op;
 
 type TChipProps = {
   field: TReportField;
@@ -69,11 +65,7 @@ function FilterChip(props: TChipProps) {
         }}
       >
         <PopoverTrigger
-          render={
-            <Pill size="md" aria-label={t("reports.filter.change", { name: text })} title={text}>
-              {text}
-            </Pill>
-          }
+          render={<Pill size="md" label={text} aria-label={t("reports.filter.change", { name: text })} title={text} />}
         />
         <PopoverContent variant="rich" side="bottom" align="start">
           <div className="flex w-72 max-w-full flex-col gap-3">
@@ -82,12 +74,15 @@ function FilterChip(props: TChipProps) {
               <SelectField
                 size="md"
                 aria-label={t("reports.filter.how", { name })}
-                options={field.ops.map((op) => ({ value: op, label: t(`reports.filter.${getOpWord(op, field.kind)}`) }))}
+                options={field.ops.map((op) => ({
+                  value: op,
+                  label: t(`reports.filter.${getOpWord(op, field.kind)}`),
+                }))}
                 value={filter.op}
                 onValueChange={(op) => op && onChange({ ...filter, op: op as TReportFilterOp })}
               />
             )}
-            {needsValue(filter.op) && (
+            {!isAboutNothing(filter.op) && (
               <FilterValue
                 field={field.key}
                 kind={field.kind}

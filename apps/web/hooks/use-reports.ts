@@ -163,6 +163,8 @@ export const useReportResult = (workspaceSlug: string, question: TReportQuestion
   );
   return {
     ...result,
+    /** What the numbers that are there were asked with */
+    answered: result.data ? (JSON.parse(result.data.question) as TReportQuestion) : undefined,
     /** These numbers belong to what was asked before */
     isOld: Boolean(result.data && result.data.question !== asked),
     isSlow: Boolean(key && slowKey === key && !result.error),
@@ -182,7 +184,9 @@ export const useReportRecords = (
     `TIME_TRACKING_REPORT_RECORDS_${workspaceSlug}_${limit}_${JSON.stringify(data)}`,
     async () => {
       const [first, ...rest] = await Promise.all(
-        getOffsets(limit).map((offset) => reportsService.records(workspaceSlug, { ...data, ...getChunk(limit, offset) }))
+        getOffsets(limit).map((offset) =>
+          reportsService.records(workspaceSlug, { ...data, ...getChunk(limit, offset) })
+        )
       );
       return { ...first, results: [first, ...rest].flatMap(({ results }) => results) };
     },

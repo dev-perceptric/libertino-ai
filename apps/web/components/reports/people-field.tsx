@@ -37,7 +37,9 @@ export const PeopleField = observer(function PeopleField(props: Props) {
   const people = getWorkspaceMemberIds(workspaceSlug).flatMap<TPerson>((id) => {
     const details = getWorkspaceMemberDetails(id);
     const isOnTeam =
-      details && details.is_active !== false && [EUserPermissions.ADMIN, EUserPermissions.MEMBER].includes(Number(details.role));
+      details &&
+      details.is_active !== false &&
+      [EUserPermissions.ADMIN, EUserPermissions.MEMBER].includes(Number(details.role));
     if (!isOnTeam) return [];
     const { first_name, last_name, display_name } = details.member;
     return [{ id, name: [first_name, last_name].filter(Boolean).join(" ") || display_name }];

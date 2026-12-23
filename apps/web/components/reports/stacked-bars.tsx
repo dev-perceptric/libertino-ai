@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { sortBy } from "lodash-es";
 // plane imports
 import { useTranslation } from "@plane/i18n";
 import type { TReportBar } from "@plane/types";
@@ -38,11 +39,14 @@ const useSeries = ({ rows, getPartLabel }: Pick<TProps, "rows" | "getPartLabel">
       found.set(key, { key, label: found.get(key)?.label ?? getPartLabel(part), total });
     })
   );
-  const all = [...found.values()].filter(({ total }) => total > 0).toSorted((one, other) => other.total - one.total);
+  const all = sortBy(
+    [...found.values()].filter(({ total }) => total > 0),
+    ({ total }) => -total
+  );
   const named = all.length > SLICE_COLORS.length ? all.slice(0, SLICE_COLORS.length) : all;
   const rest = all.slice(named.length);
   return [
-    ...named.map((series, index) => ({ ...series, color: SLICE_COLORS[index] })),
+    ...named.map(({ key, label, total }, index) => ({ key, label, total, color: SLICE_COLORS[index] })),
     ...(rest.length > 0
       ? [
           {
@@ -124,11 +128,14 @@ export function StackedBarsChart(props: TProps) {
                   const part = row.parts?.find((candidate) => keyOf(candidate) === item.key);
                   if (value <= 0) return null;
                   return (
-                    // The button beside it opens the whole bar, and the table has every part
-                    <span
+                    // For the mouse only: the button beside it opens the whole bar, and the table has every part
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      disabled={!onPick || !part}
                       key={item.key}
                       title={`${item.label}: ${formatValue(value)}`}
-                      onClick={onPick && part && (() => onPick(row, part))}
+                      onClick={() => part && onPick?.(row, part)}
                       className={cn(
                         "relative z-1 min-w-px bg-current first:rounded-l-xs last:rounded-r-sm",
                         item.color,

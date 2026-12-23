@@ -285,16 +285,16 @@
       "empty_now": "Nothing to show",
       "empty_description": "Try other dates, or take out a filter.",
       "empty_now_description": "Nothing matches your filters right now. Take one out to see more.",
-      "nothing_yet": "Nothing here yet",
       "refused": "We couldn't show this report",
       "scope": "You see {seen} of {all} projects, so your numbers can differ from someone else's.",
       "overlap": "Work shared by two people counts for both, so the rows can add up to more than the total.",
       "overlap_label": "Work with two labels counts for both, so the rows can add up to more than the total.",
       "hidden": "You don't have access to this number",
       "behind": "{name}, {column}: {value}. See what's behind it",
-      "table": "Report table",
       "rows": "{shown} of {count, plural, one {# row} other {# rows}}",
-      "show_more": "Show more"
+      "show_more": "Show more",
+      "empty_dates": "Try other dates.",
+      "all_rows": "{count, plural, one {# row} other {# rows}}"
     },
     "records": {
       "count": "{count, plural, one {# record} other {# records}}",
@@ -357,7 +357,8 @@
       "waiting_description": "Try the link again in a few minutes.",
       "started": "Your download starts now",
       "not_found": "We couldn't find this file. Download the report again.",
-      "ended": "This link has ended. Download the report again to get a new file."
+      "ended": "This link has ended. Download the report again to get a new file.",
+      "as": "Download as {format}"
     },
     "delete": {
       "action": "Delete",
@@ -370,8 +371,7 @@
       "action": "Send",
       "title": "Send this report by email",
       "take_over_title": "Take over {name}",
-      "save_first": "Save your report first",
-      "save_first_description": "Then you can send it by email.",
+      "save_first": "Save your report first. Then you can send it by email.",
       "every": "How often",
       "every_day": "Every day",
       "every_week": "Every week",
@@ -399,7 +399,6 @@
       "test": "Send me a test",
       "test_sent": "On its way to {email}",
       "test_sent_description": "It can take a minute to arrive.",
-      "test_unsaved": "The test uses the report as you last saved it.",
       "test_failed": "The test wasn't sent",
       "submit": "Start sending",
       "update": "Save changes",
@@ -413,12 +412,11 @@
       "outside_description": "{emails} will get the numbers you can see, including work for all clients in this report. You can't take an email back.",
       "outside_action": "Send to them",
       "outside_back": "Go back",
-      "changed_title": "This report has changed",
-      "needs_confirming": "Someone changed this report, so we've stopped sending it outside your team. Check it, then confirm.",
-      "confirm": "Confirm"
-    },
-    "project": {
-      "title": "Reports"
+      "needs_confirming": "Someone changed it since that was agreed. Check the numbers, then confirm that they can go out.",
+      "confirm": "Confirm",
+      "unsaved_changes": "Your last changes aren't saved, so they're not in the email yet.",
+      "waits": "This report isn't sent outside your team right now",
+      "check": "Check and confirm"
     }
   }
 }

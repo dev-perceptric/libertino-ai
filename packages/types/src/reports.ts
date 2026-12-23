@@ -125,7 +125,7 @@ export type TReport = {
   is_unused: boolean;
   /** Only for who can change the report */
   people?: string[];
-  schedule?: Pick<TReportSchedule, "every" | "weekday" | "day" | "time" | "state"> | null;
+  schedule?: Pick<TReportSchedule, "every" | "weekday" | "day" | "time" | "state" | "needs_confirming"> | null;
 };
 
 export type TReportList = {

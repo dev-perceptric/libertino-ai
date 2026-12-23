@@ -14,6 +14,7 @@ import type {
   TReportDefinition,
   TReportFieldKind,
   TReportFilter,
+  TReportFilterOp,
   TReportKey,
   TReportPeriodKey,
   TReportRow,
@@ -44,10 +45,10 @@ export const PERIODS: TReportPeriodKey[] = [
 ];
 
 const DEFAULT_PERIOD: TReportPeriodKey = "this_month";
-const TIME_GROUPS = ["day", "week", "month", "quarter", "year"];
-const CHOICE_KINDS: TReportFieldKind[] = ["priority", "state_group", "health"];
+const TIME_GROUPS = new Set(["day", "week", "month", "quarter", "year"]);
+const CHOICE_KINDS = new Set<TReportFieldKind>(["priority", "state_group", "health"]);
 
-export const isTimeGroup = (group: string | undefined) => TIME_GROUPS.includes(group ?? "");
+export const isTimeGroup = (group: string | undefined) => TIME_GROUPS.has(group ?? "");
 
 // Definitions
 
@@ -115,9 +116,12 @@ export const changeDefinition = (
   };
 };
 
+/** "Has no date" says it all, so there's nothing to fill in. */
+export const isAboutNothing = (op: TReportFilterOp) => op === "empty" || op === "not_empty";
+
 /** Whether a filter says what to look for. One that's still being filled in doesn't count yet. */
 export const isFilterComplete = ({ op, value }: TReportFilter) => {
-  if (op === "empty" || op === "not_empty" || typeof value === "boolean" || typeof value === "number") return true;
+  if (isAboutNothing(op) || typeof value === "boolean" || typeof value === "number") return true;
   return typeof value === "string" ? value.trim() !== "" : Boolean(value?.length);
 };
 
@@ -126,24 +130,24 @@ export const getFinished = (definition: TReportDefinition): TReportDefinition =>
   ...definition,
   filters: definition.filters
     .filter(isFilterComplete)
-    .map((filter) => (filter.op === "empty" || filter.op === "not_empty" ? { ...filter, value: null } : filter)),
+    .map(({ field, op, value }) => ({ field, op, value: isAboutNothing(op) ? null : value })),
 });
 
-/** Whether two definitions ask the same, however they were put together. */
-export const isSameDefinition = (one: TReportDefinition, other: TReportDefinition) => {
-  const inOrder = ({ source, date, period, filters, groups, columns, sort, chart }: TReportDefinition) =>
-    JSON.stringify([
-      source,
-      date,
-      [period.key, period.start, period.end],
-      filters.map(({ field, op, value }) => [field, op, value]),
-      groups,
-      columns,
-      [sort.column, sort.descending],
-      [chart.kind, chart.column],
-    ]);
-  return inOrder(one) === inOrder(other);
-};
+/** Everything a definition asks, in one order, however it was put together. */
+const writeDown = ({ source, date, period, filters, groups, columns, sort, chart }: TReportDefinition) =>
+  JSON.stringify([
+    source,
+    date,
+    [period.key, period.start, period.end],
+    filters.map(({ field, op, value }) => [field, op, value]),
+    groups,
+    columns,
+    [sort.column, sort.descending],
+    [chart.kind, chart.column],
+  ]);
+
+export const isSameDefinition = (one: TReportDefinition, other: TReportDefinition) =>
+  writeDown(one) === writeDown(other);
 
 export const getReportUrl = (workspaceSlug: string, reportId = "") =>
   `/${workspaceSlug}/reports/${reportId ? `${reportId}/` : ""}`;
@@ -241,7 +245,7 @@ export const useCellText = () => {
       if (typeof value === "boolean") return t(value ? "reports.values.yes" : "reports.values.no");
       if (typeof value === "number") return getNumberText(kind, value);
       if (kind === "date") return date.format(parseDay(value));
-      return CHOICE_KINDS.includes(kind) ? t(`reports.values.${kind}.${value}`) : value;
+      return CHOICE_KINDS.has(kind) ? t(`reports.values.${kind}.${value}`) : value;
     },
     [t, date, getNumberText]
   );
@@ -276,7 +280,7 @@ export const useKeyText = () => {
         };
         return texts[field.key]?.() ?? key;
       }
-      if (CHOICE_KINDS.includes(field.kind)) return t(`reports.values.${field.kind}.${key}`);
+      if (CHOICE_KINDS.has(field.kind)) return t(`reports.values.${field.kind}.${key}`);
       return name ?? key;
     },
     [t, formats]
@@ -294,7 +298,9 @@ export const useRowNames = (source: TReportSource | undefined, groups: string[])
   const getKeyText = useKeyText();
   return useCallback(
     ({ keys, names }: Pick<TReportRow, "keys" | "names">) =>
-      groups.slice(0, keys.length).map((group, index) => getKeyText(getField(source, group), keys[index], names[index])),
+      groups
+        .slice(0, keys.length)
+        .map((group, index) => getKeyText(getField(source, group), keys[index], names[index])),
     [getKeyText, groups, source]
   );
 };
@@ -306,7 +312,8 @@ export const useChartName = () => {
     ({ chart, groups }: Pick<TReportDefinition, "chart" | "groups">) => {
       if (!chart.column) return "";
       const number = t(`reports.fields.${chart.column}`);
-      const splits = chart.kind === "number" ? [] : groups.slice(0, chart.kind === "stacked" || chart.kind === "line" ? 2 : 1);
+      const splits =
+        chart.kind === "number" ? [] : groups.slice(0, chart.kind === "stacked" || chart.kind === "line" ? 2 : 1);
       return splits.reduce(
         (title, group) => t("reports.chart.title", { number: title, split: t(`reports.chart.by.${group}`) }),
         number
@@ -380,7 +387,10 @@ export const useFilterText = () => {
         const names = value.slice(0, MOST_NAMES).map((item) => getValueText(kind, values, item));
         const rest = value.length - names.length;
         const text = [names.join(", "), ...(rest > 0 ? [t("reports.filter.more", { count: rest })] : [])].join(" ");
-        return t(op === "is_not" ? "reports.filter.chip_is_not" : "reports.filter.chip_is", { field: label, value: text });
+        return t(op === "is_not" ? "reports.filter.chip_is_not" : "reports.filter.chip_is", {
+          field: label,
+          value: text,
+        });
       }
       const chips: Record<string, string> = {
         is: "chip_is",

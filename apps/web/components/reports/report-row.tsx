@@ -11,7 +11,7 @@ import Link from "next/link";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
-import { CopyOutline, DeleteOutline, MoreHorizontalOutline, OpenInNewOutline } from "@makeplane/propel/icons";
+import { CopyOutline, DeleteOutline, MoreHorizontalOutline, NewTabArrowOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import type { TReport, TReportSharing } from "@plane/types";
 // components
@@ -56,11 +56,15 @@ function ReportMenu(props: TRowProps) {
         />
         <MenuContent side="bottom" align="end">
           <MenuItem
-            icon={<Icon icon={OpenInNewOutline} />}
+            icon={<Icon icon={NewTabArrowOutline} />}
             label={t("reports.list.open")}
             onClick={() => router.push(getReportUrl(workspaceSlug, report.id))}
           />
-          <MenuItem icon={<Icon icon={CopyOutline} />} label={t("reports.list.copy")} onClick={() => void handleCopy()} />
+          <MenuItem
+            icon={<Icon icon={CopyOutline} />}
+            label={t("reports.list.copy")}
+            onClick={() => void handleCopy()}
+          />
           {report.can_edit && (
             <MenuItem
               variant="danger"
@@ -129,8 +133,7 @@ const useReportText = () => {
         day: schedule.every === "week" ? getWeekday(schedule.weekday) : schedule.day,
       });
     },
-    getOpened: ({ last_opened_at }: TReport) =>
-      last_opened_at ? formatAgo(last_opened_at) : t("reports.list.never"),
+    getOpened: ({ last_opened_at }: TReport) => (last_opened_at ? formatAgo(last_opened_at) : t("reports.list.never")),
   };
 };
 

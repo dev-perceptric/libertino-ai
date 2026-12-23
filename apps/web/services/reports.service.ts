@@ -123,10 +123,7 @@ export class ReportsService extends APIService {
   }
 
   /** The numbers, or a job to ask for them later when it takes longer. */
-  async run(
-    workspaceSlug: string,
-    data: TReportQuestion & TReportReader & TPage
-  ): Promise<TReportResult | TReportJob> {
+  async run(workspaceSlug: string, data: TReportQuestion & TReportReader & TPage): Promise<TReportResult | TReportJob> {
     return this.post(`/api/workspaces/${workspaceSlug}/reports/run/`, data)
       .then((response) => response?.data)
       .catch((error) => {
@@ -181,11 +178,7 @@ export class ReportsService extends APIService {
       });
   }
 
-  async saveSchedule(
-    workspaceSlug: string,
-    reportId: string,
-    data: TReportSchedulePayload
-  ): Promise<TReportSchedule> {
+  async saveSchedule(workspaceSlug: string, reportId: string, data: TReportSchedulePayload): Promise<TReportSchedule> {
     return this.put(`/api/workspaces/${workspaceSlug}/reports/${reportId}/schedule/`, data)
       .then((response) => response?.data)
       .catch((error) => {

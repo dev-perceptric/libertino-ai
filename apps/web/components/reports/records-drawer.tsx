@@ -188,12 +188,7 @@ export function RecordsDrawer(props: Omit<Props, "picked"> & { picked: TPickedNu
               <DrawerHeaderActions side="end">
                 <DrawerClose
                   render={
-                    <IconButton
-                      variant="ghost"
-                      size="md"
-                      aria-label={t("close")}
-                      icon={<Icon icon={CloseOutline} />}
-                    />
+                    <IconButton variant="ghost" size="md" aria-label={t("close")} icon={<Icon icon={CloseOutline} />} />
                   }
                 />
               </DrawerHeaderActions>

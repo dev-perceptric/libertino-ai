@@ -199,9 +199,7 @@ export function ResultTable(props: Props) {
                   align={numbers.includes(column) ? "end" : "start"}
                 >
                   <span className="font-semibold text-primary">
-                    {numbers.includes(column)
-                      ? renderNumber(column, undefined)
-                      : isFirst && t("reports.values.total")}
+                    {numbers.includes(column) ? renderNumber(column, undefined) : isFirst && t("reports.values.total")}
                   </span>
                 </TableCell>
               );
