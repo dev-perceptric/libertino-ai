@@ -329,6 +329,17 @@ class TestDelivering:
         assert sorted(address for message in mail.outbox for address in message.to) == everyone
         assert Invoice.objects.get().number == "INV-0001"
 
+    def test_it_fails_after_everyone_on_it_left(self, draft, admin, person, live):
+        gone, money = person(money="all", name="Gone"), person(money="all", name="Mia")
+        person(money="own")
+        change(admin, draft, owner_id=str(gone.user.id))
+        sent(gone, get(gone, draft))
+        WorkspaceMember.objects.filter(member=gone.user).update(is_active=False)
+        live.answer = (500, {})
+        deliver_invoice(draft["id"])
+        told = Notification.objects.filter(title="invoices.notify.not_delivered")
+        assert {row.receiver for row in told} == {admin.user, money.user}
+
     def test_someone_else(self, draft, admin):
         sent(admin, draft, message="Hello")
         deliver_invoice(draft["id"])
