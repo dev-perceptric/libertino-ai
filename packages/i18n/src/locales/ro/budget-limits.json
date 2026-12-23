@@ -1,0 +1,80 @@
+{
+  "budget_limits": {
+    "notify": {
+      "first": "{line} din {budget}: {percent}% folosit",
+      "second": "{line} din {budget}: s-a epuizat"
+    },
+    "when": {
+      "label": "Când se epuizează",
+      "tell": "Anunțați responsabilul",
+      "tell_description": "Munca merge mai departe.",
+      "ask": "Întrebați mai întâi",
+      "ask_description": "Oamenii văd că s-a epuizat și pot salva în continuare.",
+      "stop": "Opriți",
+      "stop_description": "Timpul nou este refuzat. Poate fi salvat fără linie."
+    },
+    "warn": {
+      "label": "Avertizați la",
+      "first": "Prima avertizare (%)",
+      "second": "A doua avertizare (%)",
+      "hint": "Responsabilul primește un mesaj de fiecare dată când o linie ajunge aici.",
+      "invalid": "Introduceți un număr întreg de la {min} la {max}."
+    },
+    "entry": {
+      "left": "Rămase: {hours}",
+      "left_in": "Rămase în {period}: {hours}",
+      "used_up": "Această linie s-a epuizat.",
+      "used_up_in": "Această linie s-a epuizat pentru {period}.",
+      "shares_notes": "{client} poate citi această notă.",
+      "shares_notes_plain": "Clientul poate citi această notă.",
+      "open": "Editați înregistrarea ca să alegeți ce se întâmplă cu ea."
+    },
+    "question": {
+      "left": "{line} mai are {left}, iar aceasta are {minutes}.",
+      "left_in": "{line} mai are {left} în {period}, iar aceasta are {minutes}.",
+      "none": "{line} s-a epuizat.",
+      "none_in": "{line} s-a epuizat pentru {period}.",
+      "save_anyway": "Salvați oricum",
+      "save_without": "Salvați fără linie",
+      "split": "Împărțiți: {left} aici, restul fără linie",
+      "save_all_without": "Salvați totul fără linie"
+    },
+    "split": {
+      "title": "O parte din acest timp nu este într-un buget",
+      "description": "{left} au mers la {line}. Celelalte {rest} nu sunt încă într-un buget.",
+      "description_all": "{line} s-a epuizat, așa că {rest} nu sunt încă într-un buget."
+    },
+    "client": {
+      "row": "{client} vede: {what}",
+      "row_nothing": "nimic",
+      "row_hours": "ore",
+      "row_money": "ore și sume",
+      "change": "Schimbați",
+      "title": "Ce poate vedea {client}?",
+      "nothing": "Nimic",
+      "nothing_description": "Acest buget nu este în portalul clientului.",
+      "hours": "Ore",
+      "hours_description": "Ce s-a stabilit, ce s-a folosit și pentru ce.",
+      "money": "Ore și sume",
+      "money_description": "Sumele le văd doar persoanele de contact care se ocupă de facturi.",
+      "names": "Arătați cine a făcut munca",
+      "notes": "Partajați notele de la înregistrările de timp",
+      "notes_description": "Doar notele scrise de acum înainte.",
+      "emails": "Trimiteți un e-mail la {first}% și {second}%",
+      "emails_description": "Când o linie ajunge acolo.",
+      "never": "Clientul nu vede niciodată orele planificate, limitele, costurile sau orele oferite gratuit.",
+      "preview": "Vedeți ca {client}",
+      "nobody": "Nimeni de la {client} nu s-a alăturat încă portalului.",
+      "people": "Invitați pe cineva",
+      "label": "În portalul clientului"
+    },
+    "repricing": {
+      "title": "Asta schimbă ore deja lucrate",
+      "description": "{count, plural, one {Se schimbă suma unui buget.} few {Se schimbă suma a # bugete.} other {Se schimbă suma a # de bugete.}}",
+      "row": "{hours} trec de la {before} la {after}",
+      "confirm_rate": "Schimbați tariful",
+      "confirm_client": "Schimbați clientul",
+      "cancel": "Lăsați așa"
+    }
+  }
+}

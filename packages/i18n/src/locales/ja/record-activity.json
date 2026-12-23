@@ -46,7 +46,8 @@
       "placeholder": "未定の枠",
       "time_off": "休暇",
       "report": "レポート",
-      "automation": "自動化"
+      "automation": "自動化",
+      "budget": "予算"
     },
     "webhooks": {
       "title": "その他の記録",

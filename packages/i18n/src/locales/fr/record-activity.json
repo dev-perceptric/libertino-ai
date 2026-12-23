@@ -46,7 +46,8 @@
       "placeholder": "Postes à pourvoir",
       "time_off": "Absences",
       "report": "Rapports",
-      "automation": "Automatisations"
+      "automation": "Automatisations",
+      "budget": "Budgets"
     },
     "webhooks": {
       "title": "Autres éléments",

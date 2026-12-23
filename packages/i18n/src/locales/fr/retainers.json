@@ -1,0 +1,168 @@
+{
+  "retainers": {
+    "every": {
+      "week": "Chaque semaine",
+      "month": "Chaque mois",
+      "quarter": "Chaque trimestre",
+      "year": "Chaque année"
+    },
+    "kind": {
+      "label": "Type",
+      "one_off": "Ponctuel",
+      "retainer": "Forfait récurrent",
+      "period": "Mois"
+    },
+    "wizard": {
+      "retainer": "Des heures chaque mois",
+      "retainer_description": "Le client paie le même montant chaque mois pour un nombre d’heures convenu.",
+      "pays_question": "Que paie {client} ?",
+      "pays_agreed": "Les heures convenues, utilisées ou non",
+      "pays_agreed_description": "Le même montant chaque mois. Vous verrez ce qu’il reste des heures.",
+      "pays_worked": "Les heures que vous travaillez",
+      "pays_worked_description": "Pas de nombre fixe. Le client paie ce que vous faites.",
+      "every_question": "À quel rythme les heures sont-elles renouvelées ?",
+      "every_description": "Les heures convenues sont à nouveau disponibles à chaque fois.",
+      "hours_question": "{every, select, week {Combien d’heures chaque semaine ?} month {Combien d’heures chaque mois ?} quarter {Combien d’heures chaque trimestre ?} other {Combien d’heures chaque année ?}}",
+      "hours_description": "{every, select, week {Les heures non utilisées sont perdues à la fin de la semaine. Vous pourrez changer cela plus tard.} month {Les heures non utilisées sont perdues à la fin du mois. Vous pourrez changer cela plus tard.} quarter {Les heures non utilisées sont perdues à la fin du trimestre. Vous pourrez changer cela plus tard.} other {Les heures non utilisées sont perdues à la fin de l’année. Vous pourrez changer cela plus tard.}}",
+      "fee": "{every, select, week {Cela fait {amount} par semaine.} month {Cela fait {amount} par mois.} quarter {Cela fait {amount} par trimestre.} other {Cela fait {amount} par an.}}",
+      "starts_question": "Quand cela commence-t-il ?",
+      "starts_description": "{every, select, week {La première semaine s’ouvre ce jour-là.} month {Le premier mois s’ouvre ce jour-là.} quarter {Le premier trimestre s’ouvre ce jour-là.} other {La première année s’ouvre ce jour-là.}}",
+      "starts_required": "Choisissez un premier jour.",
+      "first_question": "{every, select, week {Que paie le client pour la première semaine ?} month {Que paie le client pour le premier mois ?} quarter {Que paie le client pour le premier trimestre ?} other {Que paie le client pour la première année ?}}",
+      "first_description": "Cette période compte {days} jours sur {of_days}, car vous commencez le {date}.",
+      "first_full": "Le montant complet",
+      "first_by_day": "Au prorata des jours",
+      "first_amount": "{hours}, {amount}",
+      "amounts_failed": "Nous n’avons pas pu calculer les montants.",
+      "try_again": "Réessayer",
+      "replaces": "Cela remplace les {hours} par mois du client."
+    },
+    "offer": {
+      "title": "{client} a {hours} par mois. Transformez-les en budget pour voir tous les deux ce qu’il reste.",
+      "action": "Créer un budget"
+    },
+    "since": "{every, select, week {Chaque semaine · depuis le {date}} month {Chaque mois · depuis le {date}} quarter {Chaque trimestre · depuis le {date}} other {Chaque année · depuis le {date}}}",
+    "badge": {
+      "paused": "En pause",
+      "paused_until": "Reprise : {period}",
+      "pauses": "Pause à partir de : {period}",
+      "stops": "S’arrête après : {period}"
+    },
+    "switch": {
+      "label": "Choisir une période",
+      "show": "Afficher : {period}",
+      "current": "{every, select, week {Cette semaine} month {Ce mois-ci} quarter {Ce trimestre} other {Cette année}}",
+      "past": "{period} : période terminée. Ce qui était convenu reste tel quel.",
+      "gone": "Cette période n’existe plus. Voici la plus récente."
+    },
+    "answer": {
+      "own_current": "{every, select, week {{hours} cette semaine} month {{hours} ce mois-ci} quarter {{hours} ce trimestre} other {{hours} cette année}}",
+      "own": "{hours} pour {period}",
+      "from": "+ {hours} de {period}",
+      "taken": "− {hours} déjà prises en {period}",
+      "by_hand": "+ {hours} fixées à la main",
+      "by_hand_less": "− {hours} fixées à la main",
+      "used": "{hours} utilisées",
+      "nobody_pays": "{hours} offertes",
+      "extra_billed": "+ {amount} pour {hours} en plus",
+      "extra_hours": "{hours} facturées en plus",
+      "from_next": "{hours} seront déduites de {period}",
+      "fee": "{amount} pour {period}",
+      "not_there": "Absent en {period}",
+      "upcoming": "{terms} à partir du {date}",
+      "upcoming_price": "{quantity} à {price}",
+      "upcoming_rules": "Le traitement des heures non utilisées et supplémentaires change le {date}"
+    },
+    "state": {
+      "no_start": "{every, select, week {Choisissez un premier jour, et la première semaine s’ouvrira.} month {Choisissez un premier jour, et le premier mois s’ouvrira.} quarter {Choisissez un premier jour, et le premier trimestre s’ouvrira.} other {Choisissez un premier jour, et la première année s’ouvrira.}}",
+      "starts": "Commence le {date}.",
+      "paused_until": "{every, select, week {En pause. La semaine suivante s’ouvre le {date}.} month {En pause. Le mois suivant s’ouvre le {date}.} quarter {En pause. Le trimestre suivant s’ouvre le {date}.} other {En pause. L’année suivante s’ouvre le {date}.}}",
+      "paused": "{every, select, week {En pause. Aucune nouvelle semaine ne s’ouvre avant la reprise.} month {En pause. Aucun nouveau mois ne s’ouvre avant la reprise.} quarter {En pause. Aucun nouveau trimestre ne s’ouvre avant la reprise.} other {En pause. Aucune nouvelle année ne s’ouvre avant la reprise.}}",
+      "paused_member": "{every, select, week {En pause. Aucune nouvelle semaine ne s’ouvre pour l’instant.} month {En pause. Aucun nouveau mois ne s’ouvre pour l’instant.} quarter {En pause. Aucun nouveau trimestre ne s’ouvre pour l’instant.} other {En pause. Aucune nouvelle année ne s’ouvre pour l’instant.}}",
+      "closed": "{period} : période close. Le nouveau temps est enregistré sans ligne, et un administrateur peut le placer."
+    },
+    "chart": {
+      "title": "Heures au fil du temps",
+      "bar": "{period} : {used} sur {available}",
+      "bar_open": "{period} : {used}",
+      "available": "Le trait indique les heures disponibles",
+      "early": "Un contour signale une ouverture anticipée"
+    },
+    "correction": {
+      "action": "Corriger les heures",
+      "title": "Heures reportées : {period}",
+      "hours": "Heures",
+      "hours_hint": "Mettez un signe moins si la période commence avec moins d’heures.",
+      "worked_out": "Nous avons calculé {hours} à partir du temps saisi.",
+      "note": "Pourquoi ?",
+      "note_required": "Dites pourquoi, pour que les autres puissent comprendre plus tard.",
+      "set_by": "Fixé à {hours} par {name} : {note}",
+      "set_by_only": "Fixé à {hours} par {name}",
+      "set": "Fixé à la main à {hours} : {note}",
+      "set_only": "Fixé à la main à {hours}",
+      "remove": "Utiliser le nombre calculé"
+    },
+    "list": {
+      "left": "Reste {hours} en {period}",
+      "over": "{hours} en trop en {period}",
+      "used": "{hours} utilisées en {period}"
+    },
+    "change": {
+      "title": "À partir de quand ?",
+      "next": "À partir du {date}",
+      "next_description": "{period} : rien ne change.",
+      "current": "À partir du {date}",
+      "current_fee": "Le montant pour {period} passe de {before} à {after}.",
+      "current_plain": "{period} change aussi.",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "fee_title": "Modifier le montant pour {period} ?",
+      "fee_description": "Il passe de {before} à {after}.",
+      "fee_confirm": "Modifier",
+      "next_resumed": "À la reprise, après la pause",
+      "next_resumed_description": "Jusque-là, tout reste tel quel.",
+      "label": "{every, select, week {Choisissez la semaine où ce changement commence.} month {Choisissez le mois où ce changement commence.} quarter {Choisissez le trimestre où ce changement commence.} other {Choisissez l’année où ce changement commence.}}"
+    },
+    "rules": {
+      "unused": "Heures non utilisées",
+      "end": "Elles sont perdues",
+      "end_description": "{every, select, week {Ce qu’il reste est perdu à la fin de la semaine.} month {Ce qu’il reste est perdu à la fin du mois.} quarter {Ce qu’il reste est perdu à la fin du trimestre.} other {Ce qu’il reste est perdu à la fin de l’année.}}",
+      "roll_over": "Elles sont reportées",
+      "roll_over_description": "{every, select, week {Ce qu’il reste s’ajoute à la semaine suivante, et les heures les plus anciennes sont utilisées en premier.} month {Ce qu’il reste s’ajoute au mois suivant, et les heures les plus anciennes sont utilisées en premier.} quarter {Ce qu’il reste s’ajoute au trimestre suivant, et les heures les plus anciennes sont utilisées en premier.} other {Ce qu’il reste s’ajoute à l’année suivante, et les heures les plus anciennes sont utilisées en premier.}}",
+      "roll_over_for": "Elles sont reportées un certain temps",
+      "roll_over_for_description": "Ce qu’il reste s’ajoute aussi, mais seulement pour la durée que vous choisissez.",
+      "lasts": "Combien de temps elles durent",
+      "lasts_count": "{every, select, week {{count, plural, one {# semaine} many {# semaines} other {# semaines}}} month {{count, plural, one {# mois} many {# mois} other {# mois}}} quarter {{count, plural, one {# trimestre} many {# trimestres} other {# trimestres}}} other {{count, plural, one {# an} many {# ans} other {# ans}}}}",
+      "extra": "Heures au-delà de la limite",
+      "given_away": "Offertes",
+      "given_away_description": "Personne ne les paie.",
+      "billed": "Facturées en plus",
+      "billed_description": "Le client paie chaque heure en plus du montant fixe.",
+      "from_next": "{every, select, week {Prises sur la semaine suivante} month {Prises sur le mois suivant} quarter {Prises sur le trimestre suivant} other {Prises sur l’année suivante}}",
+      "from_next_description": "{every, select, week {La semaine suivante commence avec moins d’heures.} month {Le mois suivant commence avec moins d’heures.} quarter {Le trimestre suivant commence avec moins d’heures.} other {L’année suivante commence avec moins d’heures.}}"
+    },
+    "pause": {
+      "action": "Mettre en pause",
+      "title": "Mettre ce forfait en pause ?",
+      "description": "{every, select, week {Aucune nouvelle semaine ne s’ouvre pendant la pause : pas d’heures, pas de montant à payer.} month {Aucun nouveau mois ne s’ouvre pendant la pause : pas d’heures, pas de montant à payer.} quarter {Aucun nouveau trimestre ne s’ouvre pendant la pause : pas d’heures, pas de montant à payer.} other {Aucune nouvelle année ne s’ouvre pendant la pause : pas d’heures, pas de montant à payer.}}",
+      "from": "À partir de quand ?",
+      "until": "Jusqu’à quand ?",
+      "until_resumed": "Jusqu’à ce que je reprenne",
+      "until_end": "Jusqu’à la fin de {period}",
+      "resume": "Reprendre",
+      "undo": "Annuler la pause"
+    },
+    "stop": {
+      "action": "Arrêter",
+      "title": "Arrêter ce forfait ?",
+      "question": "{every, select, week {Quelle semaine est la dernière ?} month {Quel mois est le dernier ?} quarter {Quel trimestre est le dernier ?} other {Quelle année est la dernière ?}}",
+      "description": "Tout ce qui a été fait jusqu’ici reste tel quel.",
+      "confirm": "Arrêter",
+      "keep_going": "Continuer le forfait"
+    },
+    "open_next": "{every, select, week {Ouvrir la semaine suivante} month {Ouvrir le mois suivant} quarter {Ouvrir le trimestre suivant} other {Ouvrir l’année suivante}}",
+    "opened": "{period} : période ouverte",
+    "closes_after": "{every, select, week {Jours avant la clôture d’une semaine} month {Jours avant la clôture d’un mois} quarter {Jours avant la clôture d’un trimestre} other {Jours avant la clôture d’une année}}",
+    "closes_after_hint": "Ensuite, le nouveau temps est enregistré sans ligne, et un administrateur peut le placer."
+  }
+}

@@ -46,7 +46,8 @@
       "placeholder": "Tijdelijke plekken",
       "time_off": "Verlof",
       "report": "Rapporten",
-      "automation": "Automatiseringen"
+      "automation": "Automatiseringen",
+      "budget": "Budgetten"
     },
     "webhooks": {
       "title": "Meer onderdelen",
