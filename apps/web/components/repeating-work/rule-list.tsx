@@ -158,7 +158,11 @@ export const RuleList = observer(function RuleList(props: { workspaceSlug: strin
           value: ({ work_item: workItem }) => (workItem ? `${projectKey}-${workItem.sequence_id}` : ""),
         },
         { label: t("repeating_work.list.csv.rule"), value: describe },
-        { label: t("repeating_work.list.csv.next"), value: ({ next_date: nextDate }) => nextDate ?? "" },
+        {
+          label: t("repeating_work.list.csv.next"),
+          // What stands still keeps its old date, but nothing happens on it
+          value: ({ next_date: nextDate, state }) => (state === "running" && nextDate) || "",
+        },
         { label: t("repeating_work.list.csv.last"), value: ({ last }) => last?.date ?? "" },
         { label: t("repeating_work.list.csv.state"), value: ({ state }) => t(`repeating_work.list.csv.${state}`) },
       ]);

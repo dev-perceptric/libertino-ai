@@ -1,0 +1,105 @@
+{
+  "repeating_work": {
+    "title": "Lavoro ricorrente",
+    "repeat": "Ripeti",
+    "rule": {
+      "day": "{every, plural, =1 {Ogni giorno} one {Ogni # giorno} many {Ogni # giorni} other {Ogni # giorni}}",
+      "week": "{every, plural, =1 {Ogni settimana} one {Ogni # settimana} many {Ogni # settimane} other {Ogni # settimane}}: {days}",
+      "month": "{every, plural, =1 {Ogni mese} one {Ogni # mese} many {Ogni # mesi} other {Ogni # mesi}} il giorno {day}",
+      "month_last": "{every, plural, =1 {Ogni mese} one {Ogni # mese} many {Ogni # mesi} other {Ogni # mesi}} l’ultimo giorno",
+      "year": "{every, plural, =1 {Ogni anno} one {Ogni # anno} many {Ogni # anni} other {Ogni # anni}} il {date}",
+      "year_last": "{every, plural, =1 {Ogni anno} one {Ogni # anno} many {Ogni # anni} other {Ogni # anni}} l’ultimo giorno di {month}"
+    },
+    "form": {
+      "title": "Ripeti questo elemento di lavoro",
+      "every": "Ogni",
+      "number": "Quanti",
+      "less": "Uno in meno",
+      "more": "Uno in più",
+      "every_range": "Scelga un numero da 1 a 99.",
+      "unit": "Unità",
+      "units": {
+        "day": "{count, plural, one {giorno} many {giorni} other {giorni}}",
+        "week": "{count, plural, one {settimana} many {settimane} other {settimane}}",
+        "month": "{count, plural, one {mese} many {mesi} other {mesi}}",
+        "year": "{count, plural, one {anno} many {anni} other {anni}}"
+      },
+      "weekdays": "In questi giorni",
+      "weekdays_required": "Scelga almeno un giorno.",
+      "month_day": "Il giorno",
+      "last_day": "Ultimo giorno (31)",
+      "starts": "A partire dal",
+      "next_from": "Il prossimo a partire dal",
+      "due": "Scadenza",
+      "due_none": "Nessuna scadenza",
+      "due_same_day": "Lo stesso giorno",
+      "due_later": "Qualche giorno dopo",
+      "due_days": "Giorni alla scadenza",
+      "due_range": "Scelga un numero da 1 a 365.",
+      "ends": "Termina",
+      "ends_never": "Mai",
+      "ends_on": "In una data",
+      "ends_date": "Ultimo giorno possibile",
+      "copies": "Che cosa viene copiato",
+      "copies_description": "Le liste di controllo ripartono vuote.",
+      "waits": "Solo quando l’ultimo è finito",
+      "waits_description": "Se l’ultima copia è ancora aperta, aspettiamo con la prossima.",
+      "next": "Prossime date: {dates}",
+      "no_dates": "Non restano date prima della fine.",
+      "dates_failed": "Non siamo riusciti a calcolare le date.",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "saved": "Ora si ripete",
+      "changed": "Salvato",
+      "not_saved": "La regola non è salvata"
+    },
+    "copy": {
+      "text": "Titolo e descrizione",
+      "people": "Assegnatari",
+      "sub_items": "Sotto-elementi di lavoro",
+      "checklists": "Liste di controllo",
+      "files": "File",
+      "labels": "Etichette"
+    },
+    "state": {
+      "next": "Prossima data: {date}",
+      "late": "In ritardo. Dovrebbe comparire entro un’ora.",
+      "waiting": "In attesa che l’ultimo sia finito",
+      "paused": "In pausa",
+      "ended": "Terminato il {date}",
+      "stopped": "L’originale è stato eliminato",
+      "last": "Ultimo: {date}"
+    },
+    "action": {
+      "menu": "Altro per {name}",
+      "change": "Cambia",
+      "pause": "Metti in pausa",
+      "resume": "Attiva",
+      "stop": "Interrompi",
+      "remove": "Rimuovi",
+      "failed": "Non ha funzionato"
+    },
+    "stop_title": "Smettere di ripetere?",
+    "stop_description": "Non compariranno nuove copie di {name}. Quelle che ha restano.",
+    "stopped_toast": "Non si ripete più",
+    "made_from": "Creato da {name}",
+    "load_failed": "Non siamo riusciti a caricare questa parte.",
+    "list": {
+      "empty": "Ancora nulla si ripete. Apra un elemento di lavoro e scelga «Ripeti».",
+      "download": "Scarica CSV",
+      "more": "Mostra altro",
+      "csv": {
+        "name": "Elemento di lavoro",
+        "key": "Chiave",
+        "rule": "Ripetizione",
+        "next": "Prossima data",
+        "last": "Ultimo",
+        "state": "Stato",
+        "running": "Attivo",
+        "stopped": "Interrotto",
+        "paused": "In pausa",
+        "ended": "Terminato"
+      }
+    }
+  }
+}

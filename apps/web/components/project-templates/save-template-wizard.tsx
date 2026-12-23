@@ -56,15 +56,21 @@ export const SaveTemplateWizard = observer(function SaveTemplateWizard(props: Pr
   const { data: clients } = useClients(workspaceSlug);
   const { data: templates } = useProjectTemplates(workspaceSlug, false, isOpen);
   const reloadTemplates = useReloadProjectTemplates();
+  // Asks only while it's open. A closed wizard that failed would keep the next one from asking again.
   const {
     data: project,
     error,
     isValidating,
     mutate,
-  } = useSWR(`SAVE_AS_TEMPLATE_${projectId}`, () => templatesService.describe(workspaceSlug, projectId), {
-    revalidateOnFocus: false,
-    shouldRetryOnError: false,
-  });
+  } = useSWR(
+    isOpen ? `SAVE_AS_TEMPLATE_${projectId}` : null,
+    () => templatesService.describe(workspaceSlug, projectId),
+    {
+      revalidateOnFocus: false,
+      shouldRetryOnError: false,
+      keepPreviousData: true,
+    }
+  );
   const loadingStep = useLoadingStep(
     t("project_templates.save.name_question"),
     project || isValidating ? undefined : (error as TTemplateError | undefined),

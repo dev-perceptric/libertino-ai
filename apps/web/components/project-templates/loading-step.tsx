@@ -36,7 +36,7 @@ export const useLoadingStep = (title: string, error: TTemplateError | undefined,
               ? undefined
               : [{ label: t("client_portal.common.retry"), variant: "secondary", onClick: onRetry }]
           }
-          rootClassName="py-4"
+          rootClassName="justify-start py-4"
         />
       </div>
     ),

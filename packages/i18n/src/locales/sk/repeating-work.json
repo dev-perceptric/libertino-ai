@@ -1,0 +1,105 @@
+{
+  "repeating_work": {
+    "title": "Opakovaná práca",
+    "repeat": "Opakovať",
+    "rule": {
+      "day": "{every, plural, =1 {Každý deň} one {Každý # deň} few {Každé # dni} many {Každých # dňa} other {Každých # dní}}",
+      "week": "{every, plural, =1 {Každý týždeň} one {Každý # týždeň} few {Každé # týždne} many {Každých # týždňa} other {Každých # týždňov}}: {days}",
+      "month": "{every, plural, =1 {Každý mesiac} one {Každý # mesiac} few {Každé # mesiace} many {Každých # mesiaca} other {Každých # mesiacov}}, {day}. deň",
+      "month_last": "{every, plural, =1 {Každý mesiac} one {Každý # mesiac} few {Každé # mesiace} many {Každých # mesiaca} other {Každých # mesiacov}}, posledný deň",
+      "year": "{every, plural, =1 {Každý rok} one {Každý # rok} few {Každé # roky} many {Každých # roka} other {Každých # rokov}}, {date}",
+      "year_last": "{every, plural, =1 {Každý rok} one {Každý # rok} few {Každé # roky} many {Každých # roka} other {Každých # rokov}}, posledný deň mesiaca ({month})"
+    },
+    "form": {
+      "title": "Opakovať túto pracovnú položku",
+      "every": "Každé",
+      "number": "Koľko",
+      "less": "O jedno menej",
+      "more": "O jedno viac",
+      "every_range": "Vyberte číslo od 1 do 99.",
+      "unit": "Jednotka",
+      "units": {
+        "day": "{count, plural, one {deň} few {dni} many {dňa} other {dní}}",
+        "week": "{count, plural, one {týždeň} few {týždne} many {týždňa} other {týždňov}}",
+        "month": "{count, plural, one {mesiac} few {mesiace} many {mesiaca} other {mesiacov}}",
+        "year": "{count, plural, one {rok} few {roky} many {roka} other {rokov}}"
+      },
+      "weekdays": "V tieto dni",
+      "weekdays_required": "Vyberte aspoň jeden deň.",
+      "month_day": "V deň",
+      "last_day": "Posledný deň (31.)",
+      "starts": "Od",
+      "next_from": "Ďalšia od",
+      "due": "Termín",
+      "due_none": "Bez termínu",
+      "due_same_day": "V ten istý deň",
+      "due_later": "O niekoľko dní neskôr",
+      "due_days": "Dní do termínu",
+      "due_range": "Vyberte číslo od 1 do 365.",
+      "ends": "Končí",
+      "ends_never": "Nikdy",
+      "ends_on": "V určitý deň",
+      "ends_date": "Posledný možný deň",
+      "copies": "Čo sa kopíruje",
+      "copies_description": "Kontrolné zoznamy začínajú znova prázdne.",
+      "waits": "Až keď je posledná hotová",
+      "waits_description": "Ak je posledná kópia ešte otvorená, s ďalšou počkáme.",
+      "next": "Ďalšie: {dates}",
+      "no_dates": "Do konca už nezostávajú žiadne dátumy.",
+      "dates_failed": "Dátumy sa nepodarilo vypočítať.",
+      "save": "Uložiť",
+      "cancel": "Zrušiť",
+      "saved": "Opakovanie je nastavené",
+      "changed": "Uložené",
+      "not_saved": "Pravidlo nie je uložené"
+    },
+    "copy": {
+      "text": "Názov a popis",
+      "people": "Priradení",
+      "sub_items": "Podriadené pracovné položky",
+      "checklists": "Kontrolné zoznamy",
+      "files": "Súbory",
+      "labels": "Štítky"
+    },
+    "state": {
+      "next": "Ďalšia: {date}",
+      "late": "Mešká. Mala by sa objaviť do hodiny.",
+      "waiting": "Čaká, kým bude posledná hotová",
+      "paused": "Pozastavené",
+      "ended": "Skončilo sa {date}",
+      "stopped": "Originál bol odstránený",
+      "last": "Posledná: {date}"
+    },
+    "action": {
+      "menu": "Ďalšie možnosti: {name}",
+      "change": "Zmeniť",
+      "pause": "Pozastaviť",
+      "resume": "Zapnúť",
+      "stop": "Zastaviť",
+      "remove": "Odobrať",
+      "failed": "To sa nepodarilo"
+    },
+    "stop_title": "Prestať opakovať?",
+    "stop_description": "Nové kópie {name} sa už neobjavia. Tie, ktoré máte, zostanú.",
+    "stopped_toast": "Už sa neopakuje",
+    "made_from": "Vytvorené z {name}",
+    "load_failed": "Toto sa nepodarilo načítať.",
+    "list": {
+      "empty": "Zatiaľ sa nič neopakuje. Otvorte pracovnú položku a vyberte „Opakovať“.",
+      "download": "Stiahnuť CSV",
+      "more": "Zobraziť viac",
+      "csv": {
+        "name": "Pracovná položka",
+        "key": "Kľúč",
+        "rule": "Opakovanie",
+        "next": "Ďalší dátum",
+        "last": "Posledná",
+        "state": "Stav",
+        "running": "Beží",
+        "stopped": "Zastavené",
+        "paused": "Pozastavené",
+        "ended": "Skončené"
+      }
+    }
+  }
+}

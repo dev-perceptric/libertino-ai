@@ -221,18 +221,17 @@ export function RepeatForm(props: Props) {
                 value={every}
                 onChange={(value) => change({ every: value }, "every")}
               />
-              <div className="min-w-0 flex-1">
-                <SelectField<TRepeatUnit>
-                  size="lg"
-                  aria-label={t("repeating_work.form.unit")}
-                  options={UNITS.map((value) => ({
-                    value,
-                    label: t(`repeating_work.form.units.${value}`, { count: every ?? 1 }),
-                  }))}
-                  value={unit}
-                  onValueChange={(value) => value && change({ unit: value }, "weekdays", "month_day")}
-                />
-              </div>
+              <SelectField<TRepeatUnit>
+                size="lg"
+                width="fit"
+                aria-label={t("repeating_work.form.unit")}
+                options={UNITS.map((value) => ({
+                  value,
+                  label: t(`repeating_work.form.units.${value}`, { count: every ?? 1 }),
+                }))}
+                value={unit}
+                onValueChange={(value) => value && change({ unit: value }, "weekdays", "month_day")}
+              />
             </div>
           </RepeatFieldset>
           {unit === "week" && (
@@ -294,23 +293,26 @@ export function RepeatForm(props: Props) {
           </RepeatFieldset>
           <NextDates workspaceSlug={workspaceSlug} projectId={projectId} params={dates} />
           <RepeatFieldset legend={t("repeating_work.form.due")} error={errors.due_after}>
-            <div className="flex items-start gap-2">
-              <div className="min-w-0 flex-1">
-                <SelectField<TDue>
-                  size="lg"
-                  aria-label={t("repeating_work.form.due")}
-                  options={DUE_OPTIONS.map((value) => ({ value, label: t(`repeating_work.form.due_${value}`) }))}
-                  value={due}
-                  onValueChange={(value) => value && change({ due: value }, "due_after")}
-                />
-              </div>
+            <div className="flex flex-col gap-2">
+              <SelectField<TDue>
+                size="lg"
+                aria-label={t("repeating_work.form.due")}
+                options={DUE_OPTIONS.map((value) => ({ value, label: t(`repeating_work.form.due_${value}`) }))}
+                value={due}
+                onValueChange={(value) => value && change({ due: value }, "due_after")}
+              />
               {due === "later" && (
-                <NumberInput
-                  label={t("repeating_work.form.due_days")}
-                  max={MAX_DUE_DAYS}
-                  value={dueDays}
-                  onChange={(value) => change({ dueDays: value }, "due_after")}
-                />
+                <div className="flex items-center gap-2.5">
+                  <NumberInput
+                    label={t("repeating_work.form.due_days")}
+                    max={MAX_DUE_DAYS}
+                    value={dueDays}
+                    onChange={(value) => change({ dueDays: value }, "due_after")}
+                  />
+                  <span aria-hidden className="text-body-xs-regular text-secondary">
+                    {t("repeating_work.form.due_days")}
+                  </span>
+                </div>
               )}
             </div>
           </RepeatFieldset>
