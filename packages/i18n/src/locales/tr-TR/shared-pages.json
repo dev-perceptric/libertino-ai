@@ -7,6 +7,7 @@
       "description": "Müşteriler en yeni sürümü portallarında, Belgeler bölümünde okur.",
       "can_comment": "Yorum yapabilir",
       "nobody_joined": "{client} tarafından henüz kimse katılmadı. Katıldıklarında sayfayı görecekler.",
+      "left_project": "Artık bu projede olmadığı için bu sayfayı okuyamaz.",
       "private": "Bu sayfa özel. Önce ekip için herkese açık yapın.",
       "shared": "{client} ile paylaşıldı",
       "shared_message": "Sayfa, portalda Belgeler bölümünde.",
@@ -33,6 +34,7 @@
       "placeholder": "Yorum yazın",
       "send": "Gönder",
       "not_sent": "Yorumunuz gönderilemedi",
+      "sent": "Yorumunuz gönderildi",
       "more": "Daha fazla yorum göster",
       "load_error": "Yorumlar yüklenemedi.",
       "not_shared": "Bu sayfa artık hiçbir müşteriyle paylaşılmıyor."

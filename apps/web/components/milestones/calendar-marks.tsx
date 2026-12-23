@@ -8,7 +8,6 @@ import { groupBy } from "lodash-es";
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 // plane imports
-import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { FlagOutline, TickOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import type { TMilestone } from "@plane/types";
@@ -57,6 +56,9 @@ export const useCalendarMilestones = (
   };
 };
 
+const FOCUS_RING =
+  "outline-none focus-visible:outline-2 focus-visible:outline-accent-strong focus-visible:outline-solid";
+
 function CalendarMark(props: { milestone: TMilestone; onOpen: TCalendarMilestones["onOpen"] }) {
   const { milestone, onOpen } = props;
   // hooks
@@ -82,7 +84,7 @@ function CalendarMark(props: { milestone: TMilestone; onOpen: TCalendarMilestone
     <button
       type="button"
       title={milestone.name}
-      className={`${className} outline-none hover:bg-layer-transparent-hover focus-visible:outline-2 focus-visible:outline-accent-strong focus-visible:outline-solid`}
+      className={`${className} hover:bg-layer-transparent-hover ${FOCUS_RING}`}
       onClick={() => onOpen(milestone)}
     >
       {content}
@@ -97,13 +99,15 @@ export function CalendarMilestones(props: {
   showAll?: boolean;
 }) {
   const { milestones, onOpen, showAll } = props;
+  // states
+  const [isExpanded, setIsExpanded] = useState(false);
   // hooks
   const { t } = useTranslation();
 
   if (!milestones?.length) return null;
 
-  const shown = showAll ? milestones : milestones.slice(0, MAX_MARKS);
-  const rest = milestones.slice(shown.length).map(({ name }) => name);
+  const shown = showAll || isExpanded ? milestones : milestones.slice(0, MAX_MARKS);
+  const rest = showAll ? [] : milestones.slice(MAX_MARKS).map(({ name }) => name);
 
   return (
     <ul aria-label={t("project_milestones.title")} className="flex flex-col px-2 pt-0.5">
@@ -113,11 +117,17 @@ export function CalendarMilestones(props: {
         </li>
       ))}
       {rest.length > 0 && (
-        <li className="px-1.5 text-caption-md-regular text-tertiary">
-          <Tooltip label={rest.join(", ")} layout="stacked">
-            <span>+{rest.length}</span>
-          </Tooltip>
-          <span className="sr-only">{rest.join(", ")}</span>
+        <li>
+          <button
+            type="button"
+            aria-expanded={isExpanded}
+            title={isExpanded ? undefined : rest.join(", ")}
+            className={`flex h-6 items-center rounded-md px-1.5 text-caption-md-regular text-tertiary hover:bg-layer-transparent-hover hover:text-primary ${FOCUS_RING}`}
+            onClick={() => setIsExpanded(!isExpanded)}
+          >
+            {isExpanded ? t("show_less") : `+${rest.length}`}
+            {!isExpanded && <span className="sr-only">&nbsp;{rest.join(", ")}</span>}
+          </button>
         </li>
       )}
     </ul>

@@ -40,8 +40,15 @@ type Props = {
   onChanged: () => Promise<void>;
 };
 
-function ClientRow(props: Omit<Props, "isOpen" | "onClose" | "data"> & { client: TProjectClient; share?: TPageShare }) {
-  const { workspaceSlug, projectId, pageId, client, share, onChanged } = props;
+type TClientRowProps = Omit<Props, "isOpen" | "onClose" | "data"> & {
+  client: Pick<TProjectClient, "id" | "name"> & Partial<TProjectClient>;
+  share?: TPageShare;
+  /** Not in the project anymore. All that's left is to stop the share. */
+  hasLeft?: boolean;
+};
+
+function ClientRow(props: TClientRowProps) {
+  const { workspaceSlug, projectId, pageId, client, share, hasLeft, onChanged } = props;
   // states
   const [isSaving, setIsSaving] = useState(false);
   const [isStopping, setIsStopping] = useState(false);
@@ -80,16 +87,33 @@ function ClientRow(props: Omit<Props, "isOpen" | "onClose" | "data"> & { client:
 
   return (
     <li className="flex flex-col gap-3 py-3.5">
-      <SwitchField
-        switchSize="sm"
-        size="lg"
-        label={client.name}
-        description={client.people ? undefined : t("shared_pages.share.nobody_joined", { client: client.name })}
-        checked={Boolean(share)}
-        disabled={isSaving}
-        onCheckedChange={(checked) => (checked ? void handleShare() : setIsStopping(true))}
-      />
-      {share && (
+      {hasLeft ? (
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-col gap-1">
+            <p className="text-body-sm-medium break-words text-primary">{client.name}</p>
+            <p className="text-body-xs-regular text-tertiary">{t("shared_pages.share.left_project")}</p>
+          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            stretch="auto"
+            label={t("shared_pages.stop.action")}
+            disabled={isSaving}
+            onClick={() => setIsStopping(true)}
+          />
+        </div>
+      ) : (
+        <SwitchField
+          switchSize="sm"
+          size="lg"
+          label={client.name}
+          description={client.people ? undefined : t("shared_pages.share.nobody_joined", { client: client.name })}
+          checked={Boolean(share)}
+          disabled={isSaving}
+          onCheckedChange={(checked) => (checked ? void handleShare() : setIsStopping(true))}
+        />
+      )}
+      {share && !hasLeft && (
         <CheckboxField
           size="lg"
           name={`can_comment_${share.id}`}
@@ -120,6 +144,8 @@ export function SharePageDialog(props: Props) {
   const { isOpen, data, onClose, ...rowProps } = props;
   // hooks
   const { t } = useTranslation();
+  // derived values
+  const sharesOfOthers = data.shares.filter(({ company_id }) => !data.clients.some(({ id }) => id === company_id));
 
   return (
     <Dialog
@@ -147,6 +173,15 @@ export function SharePageDialog(props: Props) {
                     {...rowProps}
                     client={client}
                     share={data.shares.find(({ company_id }) => company_id === client.id)}
+                  />
+                ))}
+                {sharesOfOthers.map((share) => (
+                  <ClientRow
+                    key={share.company_id}
+                    {...rowProps}
+                    client={{ id: share.company_id, name: share.company_name }}
+                    share={share}
+                    hasLeft
                   />
                 ))}
               </ul>

@@ -14,6 +14,7 @@ from django.db.models import Count, Exists, F, OuterRef, Prefetch, Q
 from django.utils import timezone
 
 # Third party imports
+import pytz
 from rest_framework import serializers
 
 # Module imports
@@ -205,7 +206,9 @@ def portal_milestones_data(company_ids):
 
 
 def portal_line(milestones):
-    upcoming = next((row for row in milestones if row.state == MilestoneState.PLANNED), None)
+    """All of one project. A date that has passed isn't next, and isn't called late here either."""
+    today = timezone.localdate(timezone=pytz.timezone(milestones[0].project.timezone))
+    upcoming = next((row for row in milestones if row.state == MilestoneState.PLANNED and row.date >= today), None)
     return [
         {
             "id": str(milestone.id),
@@ -266,6 +269,9 @@ def save_milestone(milestone, data, *, actor, source="app"):
     for field in ("name", "date", "color", "state", "company_id"):
         if field in data:
             setattr(milestone, field, data[field])
+    if str(milestone.company_id) not in clients:
+        # Their client left the project. Coming back, they'd read what was only meant for the team
+        milestone.company_id = None
     is_reopened = old_state == MilestoneState.DONE and milestone.state == MilestoneState.PLANNED
     if data.get("not_done_yet") or is_reopened:
         milestone.not_done_at = timezone.now()

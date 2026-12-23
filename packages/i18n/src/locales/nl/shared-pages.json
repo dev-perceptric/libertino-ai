@@ -7,6 +7,7 @@
       "description": "Klanten lezen de nieuwste versie in hun portaal, onder Documenten.",
       "can_comment": "Mag reageren",
       "nobody_joined": "Nog niemand bij {client} doet mee. Zodra iemand meedoet, is de pagina daar te zien.",
+      "left_project": "Zit niet meer in dit project en kan deze pagina dus niet lezen.",
       "private": "Deze pagina is privé. Maak de pagina eerst openbaar voor het team.",
       "shared": "Gedeeld met {client}",
       "shared_message": "De pagina staat in het portaal, onder Documenten.",
@@ -33,6 +34,7 @@
       "placeholder": "Schrijf een reactie",
       "send": "Versturen",
       "not_sent": "Je reactie is niet verstuurd",
+      "sent": "Je reactie is verstuurd",
       "more": "Meer reacties tonen",
       "load_error": "De reacties konden niet worden geladen.",
       "not_shared": "Deze pagina is niet meer met een klant gedeeld."

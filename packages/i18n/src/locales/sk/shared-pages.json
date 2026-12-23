@@ -7,6 +7,7 @@
       "description": "Klienti čítajú najnovšiu verziu vo svojom portáli v časti Dokumenty.",
       "can_comment": "Môže komentovať",
       "nobody_joined": "Z firmy {client} sa zatiaľ nikto nepripojil. Stránku uvidia, keď sa pripoja.",
+      "left_project": "Už v tomto projekte nie je, takže stránku nemôže čítať.",
       "private": "Táto stránka je súkromná. Najprv ju zverejnite pre tím.",
       "shared": "Zdieľané: {client}",
       "shared_message": "Stránka je v portáli v časti Dokumenty.",
@@ -33,6 +34,7 @@
       "placeholder": "Napíšte komentár",
       "send": "Odoslať",
       "not_sent": "Komentár sa nepodarilo odoslať",
+      "sent": "Komentár bol odoslaný",
       "more": "Zobraziť ďalšie komentáre",
       "load_error": "Komentáre sa nepodarilo načítať.",
       "not_shared": "Táto stránka už nie je zdieľaná so žiadnym klientom."

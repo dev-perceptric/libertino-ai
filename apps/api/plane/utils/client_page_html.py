@@ -11,7 +11,7 @@ see and hold pictures from anywhere. All of that is taken out each time a client
 # Python imports
 import posixpath
 import re
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 from uuid import UUID
 
 # Third party imports
@@ -20,6 +20,7 @@ from bs4 import BeautifulSoup, SoupStrainer
 
 # Django imports
 from django.conf import settings
+from django.db.models import Q
 
 # Module imports
 from plane.db.models import FileAsset, WorkspaceMember
@@ -32,6 +33,7 @@ CLIENT_TAGS = ALLOWED_TAGS - {"mention-component", "img"}
 PLAIN_COLOR = re.compile(r"[#\w\s(),.%-]*")
 WORK_ITEM_KEY = re.compile(r"/browse/([^/]+)-(\d{1,9})")
 WORK_ITEM_ID = re.compile(r"/projects/[^/]+/issues/([0-9a-f-]{36})", re.IGNORECASE)
+PORTAL_REQUEST = re.compile(r"/portal/([^/]+)/requests/([0-9a-f-]{36})", re.IGNORECASE)
 
 
 def _clean(html, tags):
@@ -117,23 +119,32 @@ def _path_in_app(href, hosts):
 
 
 def _close_links(soup, company_ids, slug):
-    """Links into the app become plain text, except to public pages and to the client's own requests."""
-    hosts = _app_hosts()
+    """Links into the app become plain text, except to public pages, the portal and the client's own requests."""
+    hosts, portal = _app_hosts(), f"/portal/{slug}"
     inside = []
     for tag in soup.find_all("a"):
         path = _path_in_app(tag.get("href", ""), hosts)
-        if path is not None and not path.startswith("/spaces/"):
-            inside.append((tag, _work_item_of(path, slug)))
-    requests = _requests_of({work_item for _, work_item in inside if work_item}, company_ids, slug)
+        if path is None or path.startswith("/spaces/"):
+            continue
+        if work_item := _work_item_of(path, slug):
+            inside.append((tag, work_item))
+        elif path == portal or path.startswith(f"{portal}/"):
+            # Only the path: a link copied from "View as client" names a client behind it
+            tag["href"] = quote(path)
+        else:
+            tag.unwrap()
+    requests = _requests_of({work_item for _, work_item in inside}, company_ids, slug)
     for tag, work_item in inside:
         if work_item in requests:
-            tag["href"] = f"/portal/{slug}/requests/{requests[work_item]}"
+            tag["href"] = f"{portal}/requests/{requests[work_item]}"
         else:
             tag.unwrap()
 
 
 def _work_item_of(path, slug):
-    """What a link to a work item names: its id, or its project's key and its number."""
+    """What a link to a work item names: its id, its id in the portal, or its project's key and its number."""
+    if (match := PORTAL_REQUEST.fullmatch(path)) and match[1] == slug:
+        return next(iter(_as_uuids([match[2]])), None)
     if not path.startswith(f"/{slug}/"):
         return None
     path = path.removeprefix(f"/{slug}")
@@ -145,18 +156,17 @@ def _work_item_of(path, slug):
 
 
 def _requests_of(work_items, company_ids, slug):
-    """The portal's own id of each of these work items the client can see."""
+    """The portal's own id of each of these work items the client can see, by every name it has."""
     if not work_items:
         return {}
     ids = [work_item for work_item in work_items if isinstance(work_item, UUID)]
     numbers = [work_item[1] for work_item in work_items if isinstance(work_item, tuple)]
     items = visible_client_items(company_ids).filter(workspace__slug=slug)
-    rows = (items.filter(issue_id__in=ids) | items.filter(issue__sequence_id__in=numbers)).values_list(
-        "id", "issue_id", "issue__project__identifier", "issue__sequence_id"
-    )
+    named = Q(issue_id__in=ids) | Q(id__in=ids) | Q(issue__sequence_id__in=numbers)
+    rows = items.filter(named).values_list("id", "issue_id", "issue__project__identifier", "issue__sequence_id")
     requests = {}
     for item_id, issue_id, identifier, number in rows:
-        requests[issue_id] = requests[(identifier.upper(), number)] = item_id
+        requests[item_id] = requests[issue_id] = requests[(identifier.upper(), number)] = item_id
     return requests
 
 

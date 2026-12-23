@@ -7,6 +7,7 @@
       "description": "Clienții citesc cea mai nouă versiune în portal, la Documente.",
       "can_comment": "Poate comenta",
       "nobody_joined": "Nimeni de la {client} nu s-a alăturat încă. Pagina va fi vizibilă imediat ce se alătură cineva.",
+      "left_project": "Nu mai face parte din acest proiect, așa că nu poate citi această pagină.",
       "private": "Această pagină este privată. Faceți-o mai întâi publică pentru echipă.",
       "shared": "Partajată cu {client}",
       "shared_message": "Pagina se găsește în portal, la Documente.",
@@ -33,6 +34,7 @@
       "placeholder": "Scrieți un comentariu",
       "send": "Trimite",
       "not_sent": "Comentariul nu a fost trimis",
+      "sent": "Comentariul a fost trimis",
       "more": "Arată mai multe comentarii",
       "load_error": "Comentariile nu s-au putut încărca.",
       "not_shared": "Această pagină nu mai este partajată cu niciun client."

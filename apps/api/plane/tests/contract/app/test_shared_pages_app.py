@@ -290,7 +290,8 @@ class TestSharingAPage:
 
         # Shared again, with what was written before
         back = _start(admin, url, acme.company)
-        assert (back.status_code, back.data["id"], back.data["comment_count"]) == (201, made.data["id"], 1)
+        assert (back.status_code, back.data["id"]) == (201, made.data["id"])
+        assert admin.get(f"{share_url}comments/").data["total"] == 1
         assert back.data["can_comment"] is True and back.data["shared_at"] > made.data["shared_at"]
 
     def test_a_private_or_archived_page_cannot_be_shared(self, admin, url, page, acme):
@@ -675,7 +676,10 @@ class TestDocumentsInThePortal:
             ({"in_use": "emoji", "emoji": "x"}, {}),
             ({"in_use": ["a"]}, {}),
             ({"in_use": "icon"}, {}),
-            ({"in_use": "icon", "icon": {"name": ["a"], "color": "#fff"}}, {"in_use": "icon", "icon": {"color": "#fff"}}),
+            (
+                {"in_use": "icon", "icon": {"name": ["a"], "color": "#fff"}},
+                {"in_use": "icon", "icon": {"color": "#fff"}},
+            ),
         ],
     )
     def test_an_odd_icon_hides_nothing(self, logo, shown, member, base, page, acme, share_url):

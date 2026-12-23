@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
@@ -22,6 +22,7 @@ import { usePagedList } from "@/hooks/use-paged-list";
 import { sharedPagesService, usePageShare } from "@/hooks/use-shared-pages";
 // local imports
 import { COMMENTS_PER_PAGE, PageCommentForm, PageComments } from "./comments";
+import { CLIENT_COMMENTS_HEADING_ID } from "./helper";
 
 function CommentsLoader() {
   return (
@@ -131,6 +132,8 @@ function ShareComments(props: TShareCommentsProps) {
 /** Beside a page: what each client wrote about it, and the team's answers. */
 export const ClientCommentsPane = observer(function ClientCommentsPane(props: INavigationPaneExtensionProps) {
   const { page } = props;
+  // refs
+  const headingRef = useRef<HTMLHeadingElement>(null);
   // states
   const [openShareId, setOpenShareId] = useState<string | undefined>();
   // hooks
@@ -139,6 +142,9 @@ export const ClientCommentsPane = observer(function ClientCommentsPane(props: IN
   const { t } = useTranslation();
   // derived values
   const openShare = data?.shares.find(({ id }) => id === openShareId) ?? data?.shares[0];
+
+  // It's still sliding in, and scrolling to it would push the page aside
+  useEffect(() => headingRef.current?.focus({ preventScroll: true }), []);
 
   const renderContent = () => {
     if (openShare && data)
@@ -174,7 +180,14 @@ export const ClientCommentsPane = observer(function ClientCommentsPane(props: IN
 
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-6">
-      <h2 className="text-body-sm-semibold text-primary">{t("shared_pages.comments.title")}</h2>
+      <h2
+        ref={headingRef}
+        id={CLIENT_COMMENTS_HEADING_ID}
+        tabIndex={-1}
+        className="text-body-sm-semibold text-primary outline-none"
+      >
+        {t("shared_pages.comments.title")}
+      </h2>
       {renderContent()}
     </section>
   );

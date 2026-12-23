@@ -51,7 +51,7 @@ class PartSerializer(serializers.Serializer):
     """Which part of a long list to send."""
 
     limit = serializers.IntegerField(min_value=1, max_value=200, default=50)
-    offset = serializers.IntegerField(min_value=0, default=0)
+    offset = serializers.IntegerField(min_value=0, max_value=1_000_000, default=0)
 
 
 class AlreadyShared(Exception):
@@ -68,13 +68,12 @@ def active_shares(page_id):
     return PageShare.objects.filter(page_id=page_id, ended_at__isnull=True, company__deleted_at__isnull=True)
 
 
-def visible_shares(company_ids):
-    """The pages clients of these companies may read now. Checked on every request, so nothing has to be
+def readable_shares(shares):
+    """The shares whose client can read the page now. Checked on every request, so nothing has to be
     cleaned up when sharing stops, the page goes away or the client leaves the project."""
-    return PageShare.objects.filter(
+    return shares.filter(
         Exists(ClientCompanyProject.objects.filter(company=OuterRef("company"), project=OuterRef("project"))),
         Exists(ProjectPage.objects.filter(page=OuterRef("page"), project=OuterRef("project"))),
-        company_id__in=company_ids,
         company__deleted_at__isnull=True,
         ended_at__isnull=True,
         page__access=Page.PUBLIC_ACCESS,
@@ -85,19 +84,42 @@ def visible_shares(company_ids):
     )
 
 
+def visible_shares(company_ids):
+    """The pages clients of these companies may read now."""
+    return readable_shares(PageShare.objects.filter(company_id__in=company_ids))
+
+
+def clients_by_page(shares):
+    """The names of the clients of these shares per page: who reads it now, and whose share is still there."""
+    can_read = Exists(readable_shares(PageShare.objects.filter(pk=OuterRef("pk"))))
+    rows = shares.annotate(can_read=can_read).order_by("company__name")
+    pages = {}
+    for page_id, name, reads in rows.values_list("page_id", "company__name", "can_read"):
+        names = pages.setdefault(str(page_id), {"readers": [], "others": []})
+        names["readers" if reads else "others"].append(name)
+    return pages
+
+
+def _comment_count(**written_by):
+    comments = PageShareComment.objects.filter(share=OuterRef("pk"), **written_by).order_by().values("share")
+    return Coalesce(Subquery(comments.annotate(count=Count("id")).values("count")), 0)
+
+
 def with_details(shares):
     """Shares with everything ``share_data`` reads."""
-    comments = PageShareComment.objects.filter(share=OuterRef("pk")).order_by().values("share")
-    return shares.select_related("company", "shared_by").annotate(
-        comment_count=Coalesce(Subquery(comments.annotate(count=Count("id")).values("count")), 0)
-    )
+    return shares.select_related("company", "shared_by").annotate(client_comment_count=_comment_count(is_client=True))
 
 
 def documents(shares):
     """Shares with everything ``document_data`` reads, the newest change first. The text loads when it's used."""
     text = [f"page__{field}" for field in PAGE_TEXT]
     text += ["project__description", "project__description_text", "project__description_html"]
-    return with_details(shares).select_related("page", "project").defer(*text).order_by("-page__updated_at", "id")
+    return (
+        shares.select_related("company", "shared_by", "page", "project")
+        .annotate(comment_count=_comment_count())
+        .defer(*text)
+        .order_by("-page__updated_at", "id")
+    )
 
 
 def documents_section(companies, contacts):
@@ -113,18 +135,19 @@ def share_data(share):
         "can_comment": share.can_comment,
         "shared_by": person_name(share.shared_by),
         "shared_at": share.shared_at,
-        "comment_count": share.comment_count,
+        # Without the team's own answers
+        "client_comment_count": share.client_comment_count,
     }
 
 
 def logo_data(logo):
-    """The icon of a page, from the fields it's drawn with."""
-    kind = logo.get("in_use")
-    fields = {"emoji": ("value", "url"), "icon": ("name", "color", "background_color")}.get(kind)
-    if not fields:
+    """The icon of a page, from the fields it's drawn with. Pages keep any JSON as their icon."""
+    kind = logo.get("in_use") if isinstance(logo, dict) else None
+    if kind not in ("emoji", "icon") or not isinstance(logo.get(kind), dict):
         return {}
-    values = {field: value for field, value in (logo.get(kind) or {}).items() if field in fields}
-    if not str(values.get("url") or "").startswith(EMOJI_HOST):
+    fields = {"emoji": ("value", "url"), "icon": ("name", "color", "background_color")}[kind]
+    values = {field: value for field, value in logo[kind].items() if field in fields and isinstance(value, str)}
+    if not values.get("url", "").startswith(EMOJI_HOST):
         values.pop("url", None)
     return {"in_use": kind, kind: values}
 
@@ -134,7 +157,7 @@ def document_data(share):
     return {
         "id": str(share.id),
         "name": share.page.name,
-        "logo": logo_data(share.page.logo_props or {}),
+        "logo": logo_data(share.page.logo_props),
         "project_name": share.project.name,
         "company_name": share.company.name,
         "shared_by": person_name(share.shared_by),

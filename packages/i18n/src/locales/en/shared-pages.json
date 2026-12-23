@@ -7,6 +7,7 @@
       "description": "Clients read the newest version in their portal, under Documents.",
       "can_comment": "They can comment",
       "nobody_joined": "Nobody at {client} has joined yet. They'll see it once they do.",
+      "left_project": "They aren't in this project anymore, so they can't read this page.",
       "private": "This page is private. Make it public for the team first.",
       "shared": "Shared with {client}",
       "shared_message": "They'll find it in their portal, under Documents.",
@@ -33,6 +34,7 @@
       "placeholder": "Write a comment",
       "send": "Send",
       "not_sent": "Your comment wasn't sent",
+      "sent": "Your comment was sent",
       "more": "Show more comments",
       "load_error": "Comments didn't load.",
       "not_shared": "This page isn't shared with a client anymore."
