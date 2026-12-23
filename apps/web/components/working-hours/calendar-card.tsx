@@ -18,6 +18,7 @@ import { useTranslation } from "@plane/i18n";
 import type { THolidayCalendar } from "@plane/types";
 // components
 import { getErrorMessage, showErrorToast } from "@/components/client-portal/team/helper";
+import { today } from "@/components/time-tracking/helper";
 // services
 import { WorkingHoursService } from "@/services/working-hours.service";
 // local imports
@@ -46,6 +47,8 @@ export function CalendarCard(props: Props) {
   const { t } = useTranslation();
   const getCountryName = useCountryNames();
   // derived values
+  const year = today().slice(0, 4);
+  const days = calendar.days.filter((day) => day.date.startsWith(year) && !day.is_removed);
   const place = [getCountryName(calendar.country), calendar.region_name].filter(
     // The name often says it already
     (part) => part && !calendar.name.includes(part)
@@ -125,9 +128,7 @@ export function CalendarCard(props: Props) {
         onOpenChange={setIsOpen}
         trigger={
           <>
-            <span aria-hidden="true">
-              {t("working_hours.holidays.days", { count: calendar.days.filter((day) => !day.is_removed).length })}
-            </span>
+            <span aria-hidden="true">{t("working_hours.holidays.days", { count: days.length, year })}</span>
             <span className="sr-only">{t("working_hours.holidays.show_days", { name: calendar.name })}</span>
           </>
         }

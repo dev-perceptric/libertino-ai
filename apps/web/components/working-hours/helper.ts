@@ -8,8 +8,9 @@ import { useCallback, useMemo } from "react";
 import { sortBy } from "lodash-es";
 // plane imports
 import { useTranslation } from "@plane/i18n";
-import type { THoursChange, THoursPattern } from "@plane/types";
+import type { THoursChange, TPersonPattern, TWorkingHours } from "@plane/types";
 // components
+import { useDates } from "@/components/project-overview/helper";
 import { getIntlLocale, today, useDuration } from "@/components/time-tracking/helper";
 
 export const DAYS_IN_WEEK = 7;
@@ -40,6 +41,22 @@ export const getComingHours = (changes: readonly THoursChange[]) =>
     "starts_on"
   );
 
+type TCalendars = TWorkingHours["calendars"];
+
+/** The name of the calendar someone follows. Without a pick it's the default one. */
+export const getCalendarName = (calendars: TCalendars, id: string | null | undefined) =>
+  (calendars.find((calendar) => calendar.id === id) ?? calendars.find((calendar) => calendar.is_default))?.name;
+
+/** The calendar that comes with new hours, when it's another one than before. */
+export const getNewCalendar = (
+  calendars: TCalendars,
+  next: TPersonPattern,
+  before: Pick<TPersonPattern, "calendar_id"> | undefined
+) => {
+  const name = getCalendarName(calendars, next.calendar_id);
+  return name === getCalendarName(calendars, before?.calendar_id) ? undefined : name;
+};
+
 type TDayGroup = { first: number; last: number; minutes: number };
 
 /** Neighbouring days with the same hours together, without the days off. */
@@ -57,6 +74,7 @@ const groupDays = (week: readonly number[]) => {
 /** Weekdays, hours and weeks in the reader's language. */
 export const useHoursText = () => {
   const { t, currentLocale } = useTranslation();
+  const { formatDate } = useDates();
   const formatDuration = useDuration();
   const locale = getIntlLocale(currentLocale);
 
@@ -78,9 +96,10 @@ export const useHoursText = () => {
     [locale]
   );
 
-  /** "40h a week" */
+  /** "40h a week", or "Same as everyone" */
   const formatTotal = useCallback(
-    ({ minutes }: Pick<THoursPattern, "minutes">) => {
+    ({ minutes }: Pick<TPersonPattern, "minutes">) => {
+      if (!minutes) return t("working_hours.same");
       const [first = [], second] = toWeeks(minutes);
       if (!second) return t("working_hours.a_week", { hours: formatDuration(sum(first)) });
       return t("working_hours.in_turn", { first: formatDuration(sum(first)), second: formatDuration(sum(second)) });
@@ -104,5 +123,18 @@ export const useHoursText = () => {
     [t, formatDuration, locale, names]
   );
 
-  return { weekdays: names, toField, formatTotal, formatWeek };
+  /** "From Dec 28, 2026: 40h a week, holidays: Estonia". One of the changes, which come newest first. */
+  const formatChange = useCallback(
+    (change: THoursChange, changes: readonly THoursChange[], calendars: TCalendars) => {
+      const calendar = getNewCalendar(calendars, change, changes[changes.indexOf(change) + 1]);
+      const hours = formatTotal(change);
+      return t("working_hours.starts_later", {
+        date: formatDate(change.starts_on),
+        hours: calendar ? t("working_hours.hours_and_holidays", { hours, calendar }) : hours,
+      });
+    },
+    [t, formatDate, formatTotal]
+  );
+
+  return { weekdays: names, toField, formatTotal, formatWeek, formatChange };
 };

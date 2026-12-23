@@ -50,6 +50,7 @@
     "settings": {
       "description": "Elija qué necesita aprobación y quién la da.",
       "kinds": "Qué necesita aprobación",
+      "no_kinds": "Todavía nada necesita aprobación. Las solicitudes por aprobar llegan con estos módulos: {modules}.",
       "kind_on": "Espera hasta que alguien lo apruebe.",
       "kind_off": "Sigue adelante sin aprobación.",
       "kind_always": "Sus propios ajustes dicen cuándo.",

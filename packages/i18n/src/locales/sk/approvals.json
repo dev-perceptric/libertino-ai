@@ -50,6 +50,7 @@
     "settings": {
       "description": "Určte, čo potrebuje schválenie a kto ho dáva.",
       "kinds": "Čo potrebuje schválenie",
+      "no_kinds": "Zatiaľ nič nepotrebuje schválenie. Žiadosti na schválenie prichádzajú s týmito modulmi: {modules}.",
       "kind_on": "Čaká, kým to niekto schváli.",
       "kind_off": "Prejde bez schválenia.",
       "kind_always": "Určujú to jeho vlastné nastavenia.",

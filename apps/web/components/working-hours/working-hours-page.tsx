@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
@@ -46,6 +46,7 @@ export const WorkingHoursPage = observer(function WorkingHoursPage(props: { work
   const { data, error, mutate } = useWorkingHours(workspaceSlug, isAdmin || isMember);
   const reload = useReloadHours();
   const { t } = useTranslation();
+  const everyoneId = useId();
 
   // Comes from the latest data, so removing coming hours shows in the open dialog
   const getTarget = ({ workspace, people }: TWorkingHours): THoursTarget | undefined => {
@@ -58,6 +59,7 @@ export const WorkingHoursPage = observer(function WorkingHoursPage(props: { work
         own && {
           title: t("working_hours.suggestion.suggest"),
           hours: own.suggestion ?? own,
+          everyone: workspace,
           changes: own.changes,
         }
       );
@@ -67,7 +69,8 @@ export const WorkingHoursPage = observer(function WorkingHoursPage(props: { work
       person && {
         title: t("working_hours.form.title", { name: person.name }),
         userId: person.user_id,
-        hours: person,
+        hours: person.is_own ? person : { ...person, minutes: null },
+        everyone: workspace,
         changes: person.changes,
       }
     );
@@ -103,21 +106,30 @@ export const WorkingHoursPage = observer(function WorkingHoursPage(props: { work
           <OwnHours
             workspaceSlug={workspaceSlug}
             person={own}
+            calendars={calendars}
             onSuggest={() => setOpen({ of: "self" })}
             onChanged={reload}
           />
         )}
         {canEdit && (
           <>
-            <HoursSuggestions workspaceSlug={workspaceSlug} people={people} onChanged={reload} />
+            <HoursSuggestions
+              workspaceSlug={workspaceSlug}
+              people={people}
+              calendars={calendars}
+              nextHeadingId={everyoneId}
+              onChanged={reload}
+            />
             <section className="flex flex-col gap-3 rounded-lg border border-subtle p-4 md:flex-row md:items-center md:justify-between">
               <div className="flex min-w-0 flex-col gap-2">
                 <div className="flex flex-col gap-0.5">
-                  <h4 className="text-body-sm-semibold text-primary">{t("working_hours.everyone")}</h4>
+                  <h4 id={everyoneId} tabIndex={-1} className="text-body-sm-semibold text-primary outline-none">
+                    {t("working_hours.everyone")}
+                  </h4>
                   <p className="text-body-xs-regular text-tertiary">{t("working_hours.everyone_description")}</p>
                 </div>
                 <HoursSummary hours={workspace} />
-                <ComingHours changes={workspace.changes} />
+                <ComingHours changes={workspace.changes} calendars={calendars} />
               </div>
               <span className="shrink-0">
                 <Button
@@ -141,6 +153,7 @@ export const WorkingHoursPage = observer(function WorkingHoursPage(props: { work
           </>
         )}
         <HoursDialog
+          workspaceSlug={workspaceSlug}
           target={getTarget(data)}
           calendars={calendars}
           countsAtOnce={canEdit}

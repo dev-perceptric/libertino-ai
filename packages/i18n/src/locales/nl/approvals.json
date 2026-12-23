@@ -50,6 +50,7 @@
     "settings": {
       "description": "Bepaal wat goedkeuring nodig heeft en wie die geeft.",
       "kinds": "Wat goedkeuring nodig heeft",
+      "no_kinds": "Er is nog niets dat goedkeuring nodig heeft. Aanvragen om goed te keuren komen met deze modules: {modules}.",
       "kind_on": "Wacht tot iemand het goedkeurt.",
       "kind_off": "Gaat door zonder goedkeuring.",
       "kind_always": "De eigen instellingen bepalen wanneer.",

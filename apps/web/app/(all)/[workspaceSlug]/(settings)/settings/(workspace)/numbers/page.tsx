@@ -4,9 +4,14 @@
  * See the LICENSE file for details.
  */
 
+import { ModuleGate } from "@/components/module-switches/module-gate";
 import { NumbersPage } from "@/components/number-series/numbers-page";
 import type { Route } from "./+types/page";
 
 export default function NumbersSettingsPage({ params }: Route.ComponentProps) {
-  return <NumbersPage workspaceSlug={params.workspaceSlug} />;
+  return (
+    <ModuleGate workspaceSlug={params.workspaceSlug} module="budgets">
+      <NumbersPage workspaceSlug={params.workspaceSlug} />
+    </ModuleGate>
+  );
 }

@@ -50,6 +50,7 @@
     "settings": {
       "description": "Neyin onay gerektirdiğini ve kimin onayladığını seçin.",
       "kinds": "Onay gerektirenler",
+      "no_kinds": "Henüz onay gerektiren bir şey yok. Onay istekleri şu modüllerle gelir: {modules}.",
       "kind_on": "Biri onaylayana kadar bekler.",
       "kind_off": "Onaysız geçer.",
       "kind_always": "Ne zaman gerektiğini kendi ayarları belirler.",

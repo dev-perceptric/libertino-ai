@@ -10,7 +10,7 @@
     "turn_off": {
       "title": "Nonaktifkan {module}?",
       "description": "Modul ini hilang dari menu semua orang. Semua isinya tetap ada dan kembali saat Anda mengaktifkannya lagi.",
-      "portal": "Portal tetap berjalan untuk klien Anda.",
+      "portal": "Portal tetap berjalan untuk klien Anda. Pekerjaan yang ditambahkan saat modul ini nonaktif tidak dibagikan kepada mereka. Bagikan sendiri setelah modul diaktifkan lagi.",
       "needed_by": "Modul ini memerlukannya dan ikut dinonaktifkan: {modules}.",
       "action": "Nonaktifkan"
     },

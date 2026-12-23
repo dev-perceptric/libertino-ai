@@ -17,7 +17,7 @@
     "not_decided": "{count, plural, one {# wasn't saved} other {# weren't saved}}",
     "not_decided_hint": "You'll see why in the list.",
     "not_saved": "That wasn't saved",
-    "empty_title": "Nothing waits for you",
+    "empty_title": "Nothing is waiting for you",
     "empty_description": "When someone asks for a yes, it shows up here.",
     "empty_everyone": "Nothing is waiting",
     "off_description": "Approvals are off. Turn them on in the settings.",
@@ -50,6 +50,7 @@
     "settings": {
       "description": "Choose what needs a yes, and who gives it.",
       "kinds": "What needs a yes",
+      "no_kinds": "Nothing needs a yes yet. Requests to approve come with these modules: {modules}.",
       "kind_on": "Waits until someone says yes.",
       "kind_off": "Goes through without a yes.",
       "kind_always": "Its own settings say when.",

@@ -50,6 +50,7 @@
     "settings": {
       "description": "Chọn những gì cần duyệt và ai là người duyệt.",
       "kinds": "Những gì cần duyệt",
+      "no_kinds": "Chưa có gì cần duyệt. Yêu cầu cần duyệt đến từ các mô-đun này: {modules}.",
       "kind_on": "Chờ đến khi có người duyệt.",
       "kind_off": "Được thông qua mà không cần duyệt.",
       "kind_always": "Phần cài đặt riêng quy định khi nào cần duyệt.",

@@ -10,7 +10,7 @@
     "turn_off": {
       "title": "“{module}” kapatılsın mı?",
       "description": "Herkesin menüsünden kaybolur. İçindeki her şey kalır ve yeniden açtığınızda geri gelir.",
-      "portal": "Portal, müşterileriniz için çalışmaya devam eder.",
+      "portal": "Portal, müşterileriniz için çalışmaya devam eder. Modül kapalıyken eklediğiniz işler onlarla paylaşılmaz. Yeniden açtığınızda kendiniz paylaşın.",
       "needed_by": "Bunlar ona ihtiyaç duyar ve birlikte kapatılır: {modules}.",
       "action": "Kapat"
     },

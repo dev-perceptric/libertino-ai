@@ -25,8 +25,8 @@ export class ApprovalsService extends APIService {
     super(API_BASE_URL);
   }
 
-  async list(workspaceSlug: string, scope: TApprovalScope, limit: number): Promise<TApprovalPage> {
-    return this.get(`/api/workspaces/${workspaceSlug}/approvals/`, { params: { scope, limit } })
+  async list(workspaceSlug: string, scope: TApprovalScope, limit: number, offset: number): Promise<TApprovalPage> {
+    return this.get(`/api/workspaces/${workspaceSlug}/approvals/`, { params: { scope, limit, offset } })
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data ?? error;

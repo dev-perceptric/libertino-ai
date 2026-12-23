@@ -10,7 +10,7 @@
     "turn_off": {
       "title": "Tắt {module}?",
       "description": "Mô-đun này biến mất khỏi menu của mọi người. Mọi thứ bên trong vẫn còn và trở lại khi bạn bật lại.",
-      "portal": "Cổng khách hàng vẫn hoạt động với khách hàng của bạn.",
+      "portal": "Cổng khách hàng vẫn hoạt động với khách hàng của bạn. Công việc bạn thêm khi mô-đun đang tắt sẽ không được chia sẻ với họ. Hãy tự chia sẻ sau khi bật lại.",
       "needed_by": "Các mô-đun này cần nó nên cũng bị tắt: {modules}.",
       "action": "Tắt"
     },

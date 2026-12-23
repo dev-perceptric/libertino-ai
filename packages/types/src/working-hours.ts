@@ -11,14 +11,19 @@ export type THoursPattern = {
   calendar_id: string | null;
 };
 
-export type THoursChange = THoursPattern & {
+/** Someone's week from a day on. Without minutes it's the same as everyone's. */
+export type TPersonPattern = Omit<THoursPattern, "minutes"> & { minutes: number[] | null };
+
+export type THoursChange = TPersonPattern & {
   id: string;
   starts_on: string;
   state: "suggested" | "confirmed";
   by: string | null;
+  /** Someone overwrote them since. Their history says what they were. Suggestions don't have it. */
+  is_corrected?: boolean;
 };
 
-export type THoursPayload = THoursPattern & {
+export type THoursPayload = TPersonPattern & {
   starts_on: string;
   /** Left out: your own. Null: the workspace's. */
   user_id?: string | null;

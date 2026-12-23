@@ -10,7 +10,7 @@
     "turn_off": {
       "title": "Turn off {module}?",
       "description": "It disappears from the menu for everyone. Everything in it stays and comes back when you turn it on again.",
-      "portal": "The portal keeps working for your clients.",
+      "portal": "The portal keeps working for your clients. Work you add while it's off isn't shared with them, so share it yourself once it's back on.",
       "needed_by": "These need it and are turned off too: {modules}.",
       "action": "Turn off"
     },

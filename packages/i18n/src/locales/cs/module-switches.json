@@ -10,7 +10,7 @@
     "turn_off": {
       "title": "Vypnout „{module}“?",
       "description": "Modul všem zmizí z nabídky. Všechno v něm zůstane a vrátí se, až ho znovu zapnete.",
-      "portal": "Portál vašim klientům funguje dál.",
+      "portal": "Portál vašim klientům funguje dál. Práce, kterou přidáte, když je modul vypnutý, se s nimi nesdílí. Po zapnutí ji nasdílejte sami.",
       "needed_by": "Tyto moduly ho potřebují a vypnou se také: {modules}.",
       "action": "Vypnout"
     },

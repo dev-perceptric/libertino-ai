@@ -10,7 +10,7 @@
     "turn_off": {
       "title": "Wyłączyć „{module}”?",
       "description": "Moduł zniknie z menu u wszystkich. Cała zawartość zostaje i wróci po ponownym włączeniu.",
-      "portal": "Dla klientów portal działa dalej.",
+      "portal": "Dla klientów portal działa dalej. Praca dodana, gdy moduł jest wyłączony, nie jest im udostępniana. Można ją udostępnić ręcznie po ponownym włączeniu.",
       "needed_by": "Te moduły go potrzebują i też zostaną wyłączone: {modules}.",
       "action": "Wyłącz"
     },

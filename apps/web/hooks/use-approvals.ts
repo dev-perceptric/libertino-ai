@@ -9,6 +9,8 @@ import useSWR, { useSWRConfig } from "swr";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import type { TApprovalScope } from "@plane/types";
+// helpers
+import { loadRows } from "@/helpers/load-rows.helper";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 // services
@@ -21,10 +23,10 @@ const TEAM = [EUserPermissions.ADMIN, EUserPermissions.MEMBER];
 const APPROVALS_KEY = "APPROVALS";
 
 /** What waits for a yes: for the reader, or for admins everyone's. */
-export const useApprovals = (workspaceSlug: string, scope: TApprovalScope, limit: number, canView: boolean) =>
+export const useApprovals = (workspaceSlug: string, scope: TApprovalScope, count: number, canView: boolean) =>
   useSWR(
-    canView ? `${APPROVALS_KEY}_LIST_${workspaceSlug}_${scope}_${limit}` : null,
-    () => approvalsService.list(workspaceSlug, scope, limit),
+    canView ? `${APPROVALS_KEY}_LIST_${workspaceSlug}_${scope}_${count}` : null,
+    () => loadRows(count, (limit, offset) => approvalsService.list(workspaceSlug, scope, limit, offset)),
     { keepPreviousData: true }
   );
 

@@ -6,6 +6,8 @@
 
 import { useCallback } from "react";
 import useSWR, { useSWRConfig } from "swr";
+// helpers
+import { loadRows } from "@/helpers/load-rows.helper";
 // services
 import { RecordActivityService } from "@/services/record-activity.service";
 
@@ -18,10 +20,13 @@ const getHistoryKey = (workspaceSlug: string, recordType: string, recordId: stri
   `${HISTORY_KEY}_${workspaceSlug}_${recordType}_${recordId}`;
 
 /** Who changed what on a record, newest first. */
-export const useRecordActivity = (workspaceSlug: string, recordType: string, recordId: string, limit: number) =>
+export const useRecordActivity = (workspaceSlug: string, recordType: string, recordId: string, count: number) =>
   useSWR(
-    `${getHistoryKey(workspaceSlug, recordType, recordId)}_${limit}`,
-    () => recordActivityService.list(workspaceSlug, recordType, recordId, limit),
+    `${getHistoryKey(workspaceSlug, recordType, recordId)}_${count}`,
+    () =>
+      loadRows(count, (limit, offset) =>
+        recordActivityService.list(workspaceSlug, recordType, recordId, limit, offset)
+      ),
     { keepPreviousData: true }
   );
 
