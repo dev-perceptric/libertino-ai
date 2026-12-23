@@ -67,6 +67,8 @@ class RunCtx:
     record: Any
     # The saved run. None in a test
     run: Any = None
+    # Whoever tries the rule out. They read messages to others, but no amounts they can't see themselves
+    asker: Any = None
     # The records of a list, for one message about all of them
     records: list | None = None
     # New work by the number of the step that made it. In a test only its name is known
@@ -98,10 +100,17 @@ class RunCtx:
         return {"new_item": work_item_label(issue), "new_item_link": full_url(issue_url(issue, self.slug))}
 
     def fill(self, text, extra=None, **reader):
-        return fill(text, self.about, self.record, self.ctx, extra={**self.extra_words(), **(extra or {})}, **reader)
+        extra = {**self.extra_words(), **(extra or {})}
+        return fill(text, self.about, self.record, self.ctx, extra=extra, asker=self.asker, **reader)
+
+    def refresh(self):
+        """Read the record again after a change, so the next steps see it as it is now."""
+        self.record = self.about.base(self.slug).filter(pk=self.record.pk).first() or self.record
 
     def touch(self, record_id, fields):
         """Remember what this run changed, so the event that follows doesn't start the same rule again."""
+        if self.is_test:
+            return
         self.run.touched = [*self.run.touched, {"id": str(record_id), "fields": list(fields)}]
 
 
@@ -109,10 +118,15 @@ class Action:
     key = ""
     # Saved together with what the run remembers of it. Emails can't be taken back, so those go without
     in_transaction = True
+    # Whether later steps read something else because of it. A test does these too, and takes them back
+    changes_record = False
 
     def plan(self, data, run):
         """What would happen. Reads only. Raises ``Skip`` or ``Fail``."""
         raise NotImplementedError
+
+    def check(self, plan, run):
+        """Limits that count at the moment it happens. A test asks here, a run when it takes its turn."""
 
     def do(self, plan, run):
         """Carry out the plan. Gives back what the step keeps."""
@@ -134,6 +148,8 @@ def new_epoch():
 
 def record_change(run, kind, issue, data, before=None, epoch=None):
     """Put a change into the work item's history, as the app does for a person. The history starts other rules."""
+    if run.is_test:
+        return
     requested = {**data, "_source": "rule", "_depth": run.run.depth + 1}
     arguments = {
         "type": kind,
@@ -150,6 +166,8 @@ def record_change(run, kind, issue, data, before=None, epoch=None):
 
 
 def tell_webhooks(run, model_name, record_id, data, before=None):
+    if run.is_test:
+        return
     from plane.bgtasks.webhook_task import model_activity
 
     arguments = {

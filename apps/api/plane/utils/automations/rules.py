@@ -15,6 +15,7 @@ from plane.db.models import Automation, AutomationState, AutomationVersion
 from plane.utils.automations.access import Editor
 from plane.utils.automations.content import CONTENT_FIELDS, clean_content, content_of, missing_parts, problems
 from plane.utils.automations.errors import RuleError
+from plane.utils.automations.marks import seed
 from plane.utils.automations.parts import Offer
 from plane.utils.client_portal import person_name
 
@@ -59,7 +60,7 @@ def _read_state(data):
     return state
 
 
-def _check_complete(automation):
+def check_complete(automation):
     """A rule only runs when nothing is missing and its owner can do all of it."""
     offer = Offer(automation.workspace.slug)
     if problem := problems([automation], offer)[automation.id]:
@@ -86,11 +87,11 @@ def create(data, user, workspace):
     )
     _fill(automation, clean_content(data, user, workspace))
     if state == AutomationState.ON:
-        _check_complete(automation)
+        check_complete(automation)
         _turn_on(automation)
     automation.save()
     write_version(automation, ["on"] if state == AutomationState.ON else [], user)
-    automation.left_alone = 0
+    automation.left_alone = seed(automation) if state == AutomationState.ON else 0
     return automation
 
 
@@ -116,7 +117,7 @@ def change(automation, data, user):
         changed.append("off")
     is_on = state == AutomationState.ON or (was_on and automation.state == AutomationState.ON)
     if is_on and (not was_on or changed):
-        _check_complete(automation)
+        check_complete(automation)
     if is_on and not was_on:
         _turn_on(automation)
         changed.append("on")
@@ -125,6 +126,8 @@ def change(automation, data, user):
         automation.version += 1
         automation.save()
         write_version(automation, changed, user)
+    if is_on and {"on", "where", "when", "owner"} & set(changed):
+        automation.left_alone = seed(automation)
     return automation
 
 

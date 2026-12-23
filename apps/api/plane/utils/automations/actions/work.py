@@ -22,7 +22,7 @@ from plane.db.models import (
     State,
 )
 from plane.utils.automations.actions.base import Action, Fail, Plan, Skip, new_epoch, record_change, tell_webhooks
-from plane.utils.automations.actions.client import shared_item, take_client_message
+from plane.utils.automations.actions.client import has_client_message, shared_item, take_client_message
 from plane.utils.automations.dates import day_after, short_date
 from plane.utils.automations.people import find
 from plane.utils.client_portal import person_name
@@ -62,11 +62,10 @@ def save(serializer):
 
 class Change(Action):
     key = "change"
+    changes_record = True
 
     def plan(self, data, run):
-        issue = run.about.work_item(run.record)
-        if not run.is_test:
-            issue = locked(issue)
+        issue = locked(run.about.work_item(run.record))
         plan = Plan(data={"issue": issue, "save": {}, "fields": [], "module": None})
         for field in ("state", "people", "dates", "priority", "labels", "module"):
             getattr(self, f"plan_{field}")(data, issue, run, plan)
@@ -200,7 +199,9 @@ class MakeWorkItem(Action):
 
     def project(self, data, run):
         """Where the new work goes. Only to a live project the owner works in."""
-        wanted = data["project"].get("id")
+        wanted = (data["project"] or {}).get("id")
+        if not wanted and run.record is None:
+            raise Skip("no_project")
         if not wanted and (project := run.about.project(run.record)):
             wanted = project.id
         if not wanted:
@@ -296,6 +297,10 @@ class Comment(Action):
             messages=[{"to": to, "subject": "", "text": text, "left_out": left_out}],
             data={"issue": issue, "item": item, "text": text},
         )
+
+    def check(self, plan, run):
+        if plan.data["item"] and not has_client_message(plan.data["item"].company, run.ctx):
+            raise Skip("client_limit")
 
     def do(self, plan, run):
         issue, item, epoch = plan.data["issue"], plan.data["item"], new_epoch()

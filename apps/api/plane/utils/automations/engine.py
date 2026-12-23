@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Runs rules: finds the ones that wait for an event, stops loops, and carries out the steps.
+"""Starts rules: finds the ones that wait for an event, and stops them from going round.
 
 A rule acts as its owner. Everything it reads goes through what the owner can open, and everything it changes is
-done in their name. Three locks that don't lean on each other keep rules from going round:
+done in their name (see ``runs.py``). Three locks that don't lean on each other keep rules from going round:
 
 1. At most three rules run one after the other, and a rule never answers to its own change.
 2. A rule runs at most five times in ten minutes for the same record.
@@ -16,18 +16,14 @@ done in their name. Three locks that don't lean on each other keep rules from go
 from dataclasses import replace
 from datetime import timedelta
 
-# Third party imports
-from crum import impersonate
-
 # Django imports
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 # Module imports
-from plane.db.models import Automation, AutomationRun, AutomationSettings, AutomationState, Issue, RunState, User
-from plane.utils.automations.actions import ACTIONS, Fail, RunCtx, Skip, depends_on
+from plane.db.models import Automation, AutomationRun, AutomationSettings, AutomationState, RunState, User
 from plane.utils.automations.conditions import can_ask, check, event_changes
-from plane.utils.automations.content import missing_parts, problems
+from plane.utils.automations.content import problems
 from plane.utils.automations.notices import say_about
 from plane.utils.automations.parts import Offer, listening
 from plane.utils.automations.parts.base import Ctx
@@ -43,8 +39,6 @@ WINDOW = timedelta(minutes=10)
 MAX_DEPTH = 3
 MAX_FOR_RECORD = 5
 MAX_IN_WINDOW = 200
-WARN_AFTER = 3
-PAUSE_AFTER = 10
 # How the history of a run's own changes is named in an event
 VERB_FIELDS = {"created": {"created"}, "commented": {"comment"}}
 
@@ -164,12 +158,12 @@ def works_for(automation, about, record):
 # ----- One run -----
 
 
-def start_run(automation, *, event_key, about, record, ctx, started_by, depth=0, event=None, parent=None):
+def start_run(automation, *, event_key, about, record, ctx, started_by, depth=0, event=None, reason=None):
     """Queue a run, or write down why there's none. None when this event already started the rule."""
-    reason = {}
     if record is not None:
         reason = _loop(automation, record, depth, event) or _is_false(automation, about, ctx, record)
-    if not parent and not reason and _is_too_much(automation):
+    # A day that passes can be over for many records at once. Only events go round
+    if event and not reason and _is_too_much(automation):
         pause(automation, "too_many")
         return None
     project = about.project(record) if about and record is not None else None
@@ -178,7 +172,6 @@ def start_run(automation, *, event_key, about, record, ctx, started_by, depth=0,
         automation=automation,
         version=automation.version,
         event_key=event_key,
-        parent=parent,
         record_type=about.key if about and record is not None else "",
         record_id=record.pk if record is not None else None,
         record_name=about.name(record)[:300] if about and record is not None else "",
@@ -251,149 +244,6 @@ def _is_too_much(automation):
     # Turned on again after a pause: only what came after counts
     since = automation.versions.filter(changed__contains=["on"]).values_list("created_at", flat=True).first()
     return since is None or rows.filter(created_at__gte=since).count() >= MAX_IN_WINDOW
-
-
-def context(automation, run=None, now=None):
-    """Whose eyes a run looks through."""
-    return Ctx(
-        workspace=automation.workspace,
-        owner=automation.owner,
-        now=now or timezone.now(),
-        changes=run.changes if run else [],
-        actor_id=run.started_by.get("actor_id") if run else None,
-    )
-
-
-def is_ready(automation, offer):
-    """Look the rule over once more, right before it does something. Pauses it when it can't go on."""
-    if automation.deleted_at or automation.state != AutomationState.ON or is_stopped(automation.workspace):
-        return False
-    if problem := problems([automation], offer)[automation.id]:
-        pause(automation, problem)
-        return False
-    if missing := missing_parts(automation, offer):
-        pause(automation, "missing", missing=missing)
-        return False
-    return True
-
-
-def execute(run_id):
-    """Carry out one run. Of two workers that pick up the same one, one does it."""
-    claimed = AutomationRun.objects.filter(pk=run_id, state=RunState.WAITING, started_at__isnull=True)
-    if not claimed.update(started_at=timezone.now()):
-        return
-    run = AutomationRun.objects.select_related("workspace", "automation__workspace", "automation__owner", "parent").get(
-        pk=run_id
-    )
-    run.attempts += 1
-    automation = run.automation
-    offer = Offer(automation.workspace.slug)
-    if not is_ready(automation, offer):
-        return finish(run, RunState.SKIPPED, "turned_off")
-    run.version = automation.version
-    ctx = context(automation, run)
-    about = offer.about(automation.trigger)
-    record = ctx.rows(about).filter(pk=run.record_id).first() if run.record_id else None
-    if run.record_id and (record is None or not works_for(automation, about, record)):
-        return finish(run, RunState.SKIPPED, "record_gone")
-    if record is not None and run.attempts == 1:
-        checked = check(automation.conditions, about, ctx, record)
-        if not checked.matches:
-            return finish(run, RunState.SKIPPED, **checked.reason)
-    work = RunCtx(ctx=ctx, automation=automation, about=about if record is not None else None, record=record, run=run)
-    run_steps(work)
-
-
-def run_steps(work):
-    """Every step in its turn. A step that fails stops only the ones that need it."""
-    run, automation = work.run, work.automation
-    done_before = run.steps or []
-    run.steps = list(done_before)
-    with impersonate(automation.owner), timezone.override(work.ctx.tz):
-        for index, action in enumerate(automation.actions):
-            before = done_before[index] if index < len(done_before) else {}
-            if before.get("state") == RunState.DONE:
-                _remember(work, index, before)
-                continue
-            work.index, work.before = index, before
-            step = {"do": action["do"], "state": RunState.WAITING, "code": "", "params": {}, "notes": []}
-            run.steps = [*run.steps[:index], step, *run.steps[index + 1 :]]
-            _do_step(work, index, action, step)
-            run.save()
-    states = {step["state"] for step in run.steps}
-    if RunState.FAILED in states:
-        finish(run, RunState.FAILED, "step")
-    elif RunState.DONE in states:
-        finish(run, RunState.DONE)
-    else:
-        finish(run, RunState.SKIPPED, "step")
-
-
-def _remember(work, index, step):
-    """On a second try, later steps can still name what was made the first time."""
-    if step["do"] == "make_work_item":
-        issue = Issue.objects.filter(pk=step.get("item_id")).select_related("project").first()
-        if issue:
-            work.made[index] = issue
-
-
-def _do_step(work, index, action, step):
-    run = work.run
-    needed = depends_on(work.automation.actions, index)
-    if needed is not None and run.steps[needed]["state"] != RunState.DONE:
-        step |= {"state": RunState.SKIPPED, "code": "step_before_failed"}
-        return
-    kept = (run.client, run.client_messages, run.touched)
-    doing = ACTIONS[action["do"]]
-    try:
-        if doing.in_transaction:
-            with transaction.atomic():
-                _carry_out(doing, work, action, step)
-                run.save()
-        else:
-            _carry_out(doing, work, action, step)
-    except (Skip, Fail) as error:
-        if doing.in_transaction:
-            run.client, run.client_messages, run.touched = kept
-        state = RunState.FAILED if isinstance(error, Fail) else RunState.SKIPPED
-        step |= {"state": state, "code": error.code, "params": error.params, "notes": []}
-    except Exception as error:
-        log_exception(error)
-        if doing.in_transaction:
-            run.client, run.client_messages, run.touched = kept
-        step |= {"state": RunState.FAILED, "code": "unexpected", "params": {}, "notes": []}
-
-
-def _carry_out(doing, work, action, step):
-    plan = doing.plan(action, work)
-    result = doing.do(plan, work)
-    step |= {"state": RunState.DONE, "code": "", "notes": plan.notes, **result}
-
-
-def finish(run, state, code="", params=None):
-    """The run is over. Failures in a row are counted, so a broken rule stops by itself."""
-    run.state, run.finished_at = state, timezone.now()
-    run.reason = {"code": code, "params": params or {}} if code else {}
-    run.save()
-    if run.parent_id:
-        return
-    count_failures(run.automation, state)
-
-
-def count_failures(automation, state):
-    """A skipped run says nothing: neither that the rule works nor that it's broken."""
-    if state == RunState.SKIPPED:
-        return
-    with transaction.atomic():
-        rule = Automation.objects.select_for_update().filter(pk=automation.pk).first()
-        if rule is None or (state == RunState.DONE and not rule.failures):
-            return
-        rule.failures = 0 if state == RunState.DONE else rule.failures + 1
-        rule.save(update_fields=["failures"])
-    if rule.failures >= PAUSE_AFTER:
-        pause(automation, "failing")
-    elif rule.failures == WARN_AFTER:
-        say_about(automation, "failing_soon")
 
 
 # ----- Stopping a rule -----

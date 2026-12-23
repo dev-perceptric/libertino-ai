@@ -53,12 +53,16 @@ def messages_today(company, ctx):
     return runs.aggregate(total=Sum("client_messages"))["total"] or 0
 
 
+def has_client_message(company, ctx):
+    return messages_today(company, ctx) < MAX_CLIENT_MESSAGES
+
+
 @transaction.atomic
 def take_client_message(company, run):
     """Take one of the client's messages for today. False when there are none left."""
     # Rules that write at the same moment wait for each other here
     ClientCompany.objects.select_for_update().get(pk=company.pk)
-    if messages_today(company, run.ctx) >= MAX_CLIENT_MESSAGES:
+    if not has_client_message(company, run.ctx):
         return False
     run.run.client = company
     run.run.client_messages += 1
@@ -96,15 +100,12 @@ class EmailClient(Action):
         if not contacts:
             raise Skip("no_contacts", client=company.name)
         plan = Plan(people=contacts, data={"company": company, "paths": []})
-        if run.about.key == "review" and not run.before.get("is_counted"):
-            heard = run.record.reminded_at
-            if not run.record.decision and heard and heard > run.ctx.now - REMINDER_PAUSE:
-                raise Skip("heard_today")
         for contact in contacts:
             extra = {"contact": contact_name(contact)}
             path = run.about.client_url(run.record, run.slug)
             if contact.user_id is None:
-                path = f"/portal/{run.slug}/join/?token={contact.token}"
+                # The token lets whoever has it in, so a test leaves it out
+                path = f"/portal/{run.slug}/join/{'' if run.is_test else f'?token={contact.token}'}"
                 extra["link"] = full_url(path)
             subject, _ = run.fill(data["subject"], extra=extra, client=True)
             text, left_out = run.fill(data["text"], extra=extra, client=True)
@@ -113,6 +114,14 @@ class EmailClient(Action):
             )
             plan.data["paths"].append(path)
         return plan
+
+    def check(self, plan, run):
+        if run.about.key == "review" and not run.record.decision:
+            heard = run.record.reminded_at
+            if heard and heard > run.ctx.now - REMINDER_PAUSE:
+                raise Skip("heard_today")
+        if not has_client_message(plan.data["company"], run.ctx):
+            raise Skip("client_limit")
 
     @transaction.atomic
     def take_turn(self, plan, run):

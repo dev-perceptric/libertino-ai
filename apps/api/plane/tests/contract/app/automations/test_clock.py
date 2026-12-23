@@ -280,10 +280,13 @@ class TestEach:
                 raise ValueError("boom")
             return original(self, plan, run)
 
-        with mock.patch.object(Tell, "do", do), mock.patch("plane.utils.automations.engine.log_exception"):
+        with mock.patch.object(Tell, "do", do), mock.patch("plane.utils.automations.runs.log_exception"):
             tick(at(9, 1))
         parent = AutomationRun.objects.get(parent=None)
-        assert parent.state == "failed" and sorted(parent.children.values_list("state", flat=True)) == ["done", "failed"]
+        assert parent.state == "failed" and sorted(parent.children.values_list("state", flat=True)) == [
+            "done",
+            "failed",
+        ]
         rule.refresh_from_db()
         assert rule.failures == 1
 
@@ -301,7 +304,7 @@ class TestEach:
         assert codes() == [("skipped", "nothing_matched")]
 
     def test_501_records_do_500(self, ws, tess, web, tick, monkeypatch):
-        monkeypatch.setattr("plane.utils.automations.clock.MAX_RECORDS", 3)
+        monkeypatch.setattr("plane.utils.automations.runs.MAX_RECORDS", 3)
         for number in range(4):
             late_item(web, name=f"Late {number}")
         add_rule(tess, ws, each(), [tell("workspace_admins")])
@@ -318,7 +321,7 @@ class TestEach:
             tick(at(9, 1))
             (parent_id,) = queued.call_args.args
             with CaptureQueriesContext(connection) as queries, django_capture_on_commit_callbacks(execute=True):
-                from plane.utils.automations.engine import execute
+                from plane.utils.automations.runs import execute
 
                 execute(parent_id)
         assert queued.call_count == 21 and len(queries) < 30
@@ -338,7 +341,7 @@ class TestEach:
                 record_type="client",
                 record_id=client.id,
             )
-        from plane.utils.automations.engine import execute
+        from plane.utils.automations.runs import execute
 
         first, second = parent.children.order_by("event_key")
         execute(first.id)

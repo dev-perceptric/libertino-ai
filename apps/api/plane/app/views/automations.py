@@ -10,17 +10,19 @@ from django.utils import timezone
 
 # Third party imports
 from rest_framework import serializers, status
-from rest_framework.exceptions import NotFound
+from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
-from plane.db.models import AutomationSettings, Workspace
-from plane.utils.automations import answers, rules
+from plane.db.models import Automation, AutomationSettings, AutomationState, Workspace
+from plane.utils.automations import answers, rules, trial
+from plane.utils.automations.conditions import is_uuid
 from plane.utils.automations.access import Editor, visible_automations
-from plane.utils.automations.content import names_for
+from plane.utils.automations.content import matches_data, names_for
 from plane.utils.automations.errors import ContentError, RuleError
+from plane.utils.automations.marks import seed
 from plane.utils.client_portal import person_name
 from plane.utils.modules import NeedsModule
 
@@ -49,6 +51,16 @@ class AutomationBaseView(NeedsModule, BaseAPIView):
     def rules(self, slug):
         """The rules this person can read."""
         return visible_automations(self.request.user, slug).select_related("workspace", "owner__avatar_asset")
+
+    def editable_rule(self, slug, automation_id):
+        automation = self.rules(slug).get(pk=automation_id)
+        if not Editor(self.request.user, slug).can_edit(automation):
+            raise PermissionDenied({"error": "You can't change this rule."})
+        return automation
+
+    def check_maker(self, slug):
+        if not Editor(self.request.user, slug).can_create():
+            raise PermissionDenied({"error": "You can't make rules here."})
 
     def query_id(self, name):
         value = self.request.query_params.get(name)
@@ -109,6 +121,45 @@ class AutomationOptionsEndpoint(AutomationBaseView):
         return Response(answers.options_data(request.user, slug))
 
 
+class AutomationMatchesEndpoint(AutomationBaseView):
+    """How many records a list on the clock would go through now."""
+
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug):
+        self.check_maker(slug)
+        return Response(matches_data(self.body, request.user, self.workspace(slug)))
+
+
+class AutomationPreviewEndpoint(AutomationBaseView):
+    """How a message would read, while someone writes it."""
+
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug):
+        self.check_maker(slug)
+        return Response(trial.preview(self.body, request.user, self.workspace(slug)))
+
+
+class AutomationTestEndpoint(AutomationBaseView):
+    """Try a rule on a real record. Nothing changes and nothing is sent."""
+
+    @allow_permission(TEAM, level="WORKSPACE")
+    def get(self, request, slug, automation_id):
+        automation = self.editable_rule(slug, automation_id)
+        return Response(trial.find_records(automation, request.user, request.query_params.get("search", "").strip()))
+
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug, automation_id):
+        automation = self.editable_rule(slug, automation_id)
+        rules.check_complete(automation)
+        record_id = self.body.get("record_id")
+        if record_id and not is_uuid(record_id):
+            raise NotFound({"error": "We can't find this record. Pick another one."})
+        if "send_to_me" in self.body:
+            trial.send_to_me(automation, request.user, record_id, self.body["send_to_me"])
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        return Response(trial.try_rule(automation, request.user, record_id))
+
+
 class AutomationSettingsEndpoint(AutomationBaseView):
     """The switch that pauses every rule at once."""
 
@@ -142,4 +193,12 @@ class AutomationSettingsEndpoint(AutomationBaseView):
                 saved.paused_by = request.user if is_paused else None
                 saved.paused_at = timezone.now() if is_paused else None
                 saved.save()
+                if not is_paused:
+                    self.leave_alone(workspace)
         return self.answer(slug, saved)
+
+    def leave_alone(self, workspace):
+        """What went over a line during the pause doesn't start anything afterwards."""
+        on = Automation.objects.filter(workspace=workspace, state=AutomationState.ON)
+        for automation in on.select_related("workspace", "owner"):
+            seed(automation)

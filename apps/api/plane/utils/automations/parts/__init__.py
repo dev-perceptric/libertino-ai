@@ -59,9 +59,14 @@ def triggers(slug):
     return Offer(slug).triggers
 
 
+def all_triggers():
+    """Also those of modules that are off."""
+    return [trigger for part in _parts() for trigger in part.triggers]
+
+
 def listening(record_type, verb):
-    """The triggers that wait for this kind of event, also of modules that are off."""
-    return [trigger for part in _parts() for trigger in part.triggers if (record_type, verb) in trigger.listens]
+    """The triggers that wait for this kind of event."""
+    return [trigger for trigger in all_triggers() if (record_type, verb) in trigger.listens]
 
 
 def recipes():

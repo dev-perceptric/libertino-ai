@@ -62,7 +62,7 @@ def _plain(value):
     return value
 
 
-def _is_uuid(value):
+def is_uuid(value):
     try:
         UUID(str(value))
     except ValueError:
@@ -83,7 +83,7 @@ def event_changes(event):
     ]
     moved = next((change for change in changes if change["field"] == "state"), None)
     if moved:
-        ids = [value for value in (moved["old"], moved["new"]) if _is_uuid(value)]
+        ids = [value for value in (moved["old"], moved["new"]) if is_uuid(value)]
         states = State.all_state_objects.filter(workspace_id=event["workspace_id"], id__in=ids)
         groups = {str(state_id): group for state_id, group in states.values_list("id", "group")}
         old, new = groups.get(str(moved["old"])), groups.get(str(moved["new"]))
@@ -158,7 +158,7 @@ def _is_true(field, op, value, ctx):
     return Q(**{f"{field.path}{lookup}": value})
 
 
-def _not(condition):
+def is_not(condition):
     """True for everything ``condition`` isn't true for, empty values included."""
     yes_or_no = Case(When(condition, then=Value(True)), default=Value(False), output_field=BooleanField())
     return ~Q(yes_or_no)
@@ -174,11 +174,11 @@ def _one(item, about, ctx):
     if op in CHANGE_OPS:
         return ALWAYS if _has_changed(item, ctx.changes) else NEVER
     if op == "is_not":
-        return _not(_is_true(field, "is", value, ctx))
+        return is_not(_is_true(field, "is", value, ctx))
     if op == "not_empty":
-        return _not(_is_true(field, "empty", value, ctx))
+        return is_not(_is_true(field, "empty", value, ctx))
     if field.kind == "yes_no" and value is False:
-        return _not(_is_true(field, op, value, ctx))
+        return is_not(_is_true(field, op, value, ctx))
     return _is_true(field, op, value, ctx)
 
 

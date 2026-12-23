@@ -23,7 +23,8 @@ from plane.db.models import (
     WorkspaceMember,
 )
 from plane.utils.automations.actions.tell import Tell
-from plane.utils.automations.engine import execute, on_event
+from plane.utils.automations.engine import on_event
+from plane.utils.automations.runs import execute
 
 from .helpers import add_item, add_person, add_request, add_rule, change, event, only, state, tell, when
 
@@ -376,7 +377,7 @@ class TestFailures:
 
     def test_three_and_ten_failures(self, ws, tess, web, item, fire, told, broken):
         rule = add_rule(tess, ws, actions=[tell("workspace_admins")])
-        with mock.patch("plane.utils.automations.engine.log_exception"):
+        with mock.patch("plane.utils.automations.runs.log_exception"):
             for number in range(1, 11):
                 fire(created(add_item(web, f"Item {number}")))
                 rule.refresh_from_db()
@@ -401,7 +402,7 @@ class TestFailures:
 
     def test_a_failed_step_keeps_nothing_and_the_others_go_on(self, ws, tess, item, fire, broken, history):
         add_rule(tess, ws, actions=[change(priority="low"), tell("workspace_admins"), change(priority="high")])
-        with mock.patch("plane.utils.automations.engine.log_exception"):
+        with mock.patch("plane.utils.automations.runs.log_exception"):
             fire(created(item))
         run = AutomationRun.objects.get()
         assert run.state == "failed" and [step["state"] for step in run.steps] == ["done", "failed", "done"]
