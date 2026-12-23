@@ -180,6 +180,8 @@ class TestSources:
         make_issue(shop, labels=["design", "Design"])
         catalog = admin.get(f"{REPORTS}sources/").json()
         assert [source["key"] for source in catalog["sources"]] == ["hours", "work_items", "projects", "clients"]
+        # A list of projects or clients can be bars without a split: each row has a name
+        assert [source["names_rows"] for source in catalog["sources"]] == [False, False, True, True]
         hours = catalog["sources"][0]
         assert hours["dates"] == ["date"] and hours["can_be_now"] is False
         assert {"key": "client", "kind": "client", "ops": ["is", "is_not"]} in hours["filters"]

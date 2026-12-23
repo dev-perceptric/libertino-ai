@@ -360,6 +360,7 @@ def _source_data(source, reader):
         "key": source.key,
         "dates": list(source.dates),
         "can_be_now": source.can_be_now,
+        "names_rows": source.names_rows,
         "groups": [fact.key for fact in facts if fact.can_group],
         "charts": [
             kind for kind in CHARTS if kind in ("table", "number", "bars") or any(fact.can_group for fact in facts)

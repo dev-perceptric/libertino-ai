@@ -294,6 +294,7 @@ class ReportsEndpoint(ReportsBaseView):
                         "day": schedule.day,
                         "time": schedule.time.strftime("%H:%M"),
                         "state": schedule.state,
+                        "needs_confirming": needs_confirming(schedule),
                     }
                     if schedule
                     else None,

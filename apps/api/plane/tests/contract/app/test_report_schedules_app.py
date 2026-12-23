@@ -174,7 +174,14 @@ class TestSaving:
         }
         assert admin.get(_path(report)).json() == answer
         [listed] = admin.get(REPORTS).json()["results"]
-        assert listed["schedule"] == {"every": "week", "weekday": 0, "day": 1, "time": "09:00", "state": "on"}
+        assert listed["schedule"] == {
+            "every": "week",
+            "weekday": 0,
+            "day": 1,
+            "time": "09:00",
+            "state": "on",
+            "needs_confirming": False,
+        }
         off = _put(admin, report, people=[str(omar.id)], state="off").json()
         assert off["state"] == "off" and off["next_at"] is None
         assert ReportSchedule.objects.count() == 1
@@ -403,6 +410,8 @@ class TestOutside:
         by_person = {**DEFINITION, "groups": ["person"]}
         self._change(member, his, definition=by_person)
         assert admin.get(_path(his)).json()["needs_confirming"] is True
+        # The report itself says so too, for who opens it
+        assert admin.get(f"{REPORTS}{his.id}/").json()["schedule"]["needs_confirming"] is True
         messages = {message.to[0]: _html(message) for message in self._again(send)}
         assert set(messages) == {omar.email, tess.email} and "changed this report since" in messages[tess.email]
         # A new name from the admin says nothing about the change
