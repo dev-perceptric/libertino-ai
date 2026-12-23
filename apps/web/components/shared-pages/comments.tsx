@@ -91,7 +91,8 @@ type TFormProps = {
 export function PageCommentForm(props: TFormProps) {
   const { label, onSend, onSent, onRefused } = props;
   // refs
-  const textRef = useRef<HTMLTextAreaElement>(null);
+  // The type the field's `ref` takes, for a textarea too
+  const textRef = useRef<HTMLInputElement>(null);
   // states
   const [text, setText] = useState("");
   const [isSent, setIsSent] = useState(false);

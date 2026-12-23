@@ -70,8 +70,9 @@ export const usePagesPaneExtensions = (params: TPageExtensionHookParams) => {
       paramsToRemove: [PAGE_NAVIGATION_PANE_TABS_QUERY_PARAM, PAGE_NAVIGATION_PANE_VERSION_QUERY_PARAM],
     });
     router.push(updatedRoute);
-    if (navigationPaneQueryParam === CLIENT_COMMENTS_TAB) document.getElementById(CLIENT_COMMENTS_LINK_ID)?.focus();
-  }, [router, updateQueryParams, navigationPaneQueryParam]);
+    if (searchParams.get(PAGE_NAVIGATION_PANE_TABS_QUERY_PARAM) === CLIENT_COMMENTS_TAB)
+      document.getElementById(CLIENT_COMMENTS_LINK_ID)?.focus();
+  }, [router, updateQueryParams, searchParams]);
 
   return {
     editorExtensionHandlers,
