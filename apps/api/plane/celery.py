@@ -134,6 +134,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.budget_task.run_retainers",
         "schedule": crontab(minute="*/15"),  # Midnight is on the quarter hour in every timezone
     },
+    "check-every-fifteen-minutes-to-remind-people-of-their-time": {
+        "task": "plane.bgtasks.time_task.remind_about_time",
+        "schedule": crontab(minute="*/15"),  # Every workspace has its own nine o'clock
+    },
 }
 
 
