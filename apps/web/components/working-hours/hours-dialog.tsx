@@ -197,7 +197,7 @@ const HoursForm = observer(function HoursForm(props: Props) {
                   }}
                 />
                 {isSame && (
-                  <div className="ps-6">
+                  <div className="ps-8">
                     <HoursSummary hours={target.everyone} isMuted />
                   </div>
                 )}

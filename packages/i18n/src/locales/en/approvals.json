@@ -50,7 +50,7 @@
     "settings": {
       "description": "Choose what needs a yes, and who gives it.",
       "kinds": "What needs a yes",
-      "no_kinds": "Nothing needs a yes yet. Requests to approve come with these modules: {modules}.",
+      "no_kinds": "Nothing needs a yes yet. Requests to approve come with {modules}.",
       "kind_on": "Waits until someone says yes.",
       "kind_off": "Goes through without a yes.",
       "kind_always": "Its own settings say when.",
