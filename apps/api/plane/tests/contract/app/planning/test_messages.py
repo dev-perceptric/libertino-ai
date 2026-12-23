@@ -61,6 +61,7 @@ def test_booked(ws, admin, ana, project, tell):
     assert (who, key) == (ana, "booked")
     assert params == {
         "project": "Website",
+        "named": "yes",
         "first": "2027-01-04",
         "last": "2027-01-06",
         "one_day": "no",
@@ -261,7 +262,7 @@ def test_left_the_project_since(ws, admin, ana, secret, book, tell):
     member.is_active = False
     member.save()
     [(_, key, params)] = tell()
-    assert (key, params["project"]) == ("booked", "")
+    assert (key, params["project"], params["named"]) == ("booked", "", "no")
     [message] = mail.outbox
     assert message.subject == "You're booked"
     assert "Hush" not in message.body

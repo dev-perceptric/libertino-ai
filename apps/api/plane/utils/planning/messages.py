@@ -101,6 +101,8 @@ class News:
         booking = self.booking
         return {
             "project": self.project,
+            # The texts can't ask whether a name is empty
+            "named": "yes" if self.project else "no",
             "first": booking.first_day.isoformat(),
             "last": booking.last_day.isoformat(),
             "one_day": "yes" if booking.first_day == booking.last_day else "no",
