@@ -130,6 +130,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.ai_task.clear_old_suggestions",
         "schedule": crontab(hour=4, minute=0),  # UTC 04:00
     },
+    "check-every-five-minutes-to-tell-people-about-their-plan": {
+        "task": "plane.bgtasks.planning_task.tell_people_about_their_plan",
+        "schedule": crontab(minute="*/5"),
+    },
 }
 
 

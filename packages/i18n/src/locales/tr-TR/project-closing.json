@@ -42,6 +42,12 @@
         "resolve": "Duraklat",
         "resolved": "{count, plural, one {# yinelenen iş öğesi duraklatılacak.} other {# yinelenen iş öğesi duraklatılacak.}}",
         "left": "{count, plural, one {# iş öğesi yinelenmeye devam eder.} other {# iş öğesi yinelenmeye devam eder.}}"
+      },
+      "bookings": {
+        "title": "{count, plural, one {Bugünden sonra # kayıt} other {Bugünden sonra # kayıt}}",
+        "resolve": "Plandan çıkar",
+        "resolved": "{count, plural, one {# kayıt plandan çıkarılır.} other {# kayıt plandan çıkarılır.}}",
+        "left": "{count, plural, one {# kayıt planda kalır.} other {# kayıt planda kalır.}}"
       }
     },
     "client": {

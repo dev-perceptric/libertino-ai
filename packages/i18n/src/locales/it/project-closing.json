@@ -42,6 +42,12 @@
         "resolve": "Metti in pausa",
         "resolved": "{count, plural, one {# elemento di lavoro ricorrente viene messo in pausa.} many {# elementi di lavoro ricorrenti vengono messi in pausa.} other {# elementi di lavoro ricorrenti vengono messi in pausa.}}",
         "left": "{count, plural, one {# elemento di lavoro continua a ripetersi.} many {# elementi di lavoro continuano a ripetersi.} other {# elementi di lavoro continuano a ripetersi.}}"
+      },
+      "bookings": {
+        "title": "{count, plural, one {# prenotazione dopo oggi} many {# prenotazioni dopo oggi} other {# prenotazioni dopo oggi}}",
+        "resolve": "Togli dal piano",
+        "resolved": "{count, plural, one {# prenotazione viene tolta dal piano.} many {# prenotazioni vengono tolte dal piano.} other {# prenotazioni vengono tolte dal piano.}}",
+        "left": "{count, plural, one {# prenotazione resta nel piano.} many {# prenotazioni restano nel piano.} other {# prenotazioni restano nel piano.}}"
       }
     },
     "client": {

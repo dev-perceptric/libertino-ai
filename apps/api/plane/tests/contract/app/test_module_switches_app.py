@@ -52,6 +52,7 @@ class TestSwitches:
             {"key": "projects", "is_on": True, "can_switch": False, "needs": None, "needed_by": []},
             {"key": "clients", "is_on": True, "can_switch": True, "needs": None, "needed_by": []},
             {"key": "time", "is_on": True, "can_switch": True, "needs": None, "needed_by": []},
+            {"key": "planning", "is_on": False, "can_switch": True, "needs": None, "needed_by": []},
             {"key": "budgets", "is_on": False, "can_switch": True, "needs": None, "needed_by": []},
             {"key": "reports", "is_on": False, "can_switch": True, "needs": None, "needed_by": []},
             {"key": "automations", "is_on": False, "can_switch": True, "needs": None, "needed_by": []},
@@ -88,7 +89,7 @@ class TestSwitches:
         with pytest.raises(ValueError):
             turn_off(ws, "projects")
 
-    @pytest.mark.parametrize("key", ["x", "planning", "", None, ["time"]])
+    @pytest.mark.parametrize("key", ["x", "billing", "", None, ["time"]])
     def test_unknown_or_unbuilt_module_is_refused(self, admin, key):
         response = _switch(admin, key, True)
         assert (response.status_code, response.data) == (400, {"error": "There's no module with that name here."})

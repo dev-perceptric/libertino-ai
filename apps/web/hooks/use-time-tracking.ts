@@ -83,12 +83,12 @@ export const useTimerSeconds = (timer: TReceivedTimer) => {
   return seconds;
 };
 
-/** The time on a work item. Guests never load it. */
+/** The time on a work item. Guests never load it. Without an id there is nothing to load yet. */
 export const useWorkItemTime = (workspaceSlug: string, projectId: string, issueId: string) => {
   const { allowPermissions } = useUserPermissions();
   const isTimeOn = useIsModuleOn(workspaceSlug, "time");
   const canView = isTimeOn && allowPermissions(TEAM, EUserPermissionsLevel.PROJECT, workspaceSlug, projectId);
-  return useSWR(canView ? `${TIME_KEY}_ITEM_${issueId}` : null, () =>
+  return useSWR(canView && issueId ? `${TIME_KEY}_ITEM_${issueId}` : null, () =>
     timeTrackingService.workItemTime(workspaceSlug, projectId, issueId, today())
   );
 };

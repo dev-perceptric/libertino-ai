@@ -42,6 +42,12 @@
         "resolve": "일시 중지",
         "resolved": "{count, plural, other {반복되는 작업 항목 #개를 일시 중지합니다.}}",
         "left": "{count, plural, other {작업 항목 #개는 계속 반복됩니다.}}"
+      },
+      "bookings": {
+        "title": "{count, plural, other {내일 이후 배정 #개}}",
+        "resolve": "계획에서 빼기",
+        "resolved": "{count, plural, other {배정 #개를 계획에서 뺍니다.}}",
+        "left": "{count, plural, other {배정 #개는 계획에 그대로 남습니다.}}"
       }
     },
     "client": {

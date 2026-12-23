@@ -42,6 +42,12 @@
         "resolve": "Puneți pe pauză",
         "resolved": "{count, plural, one {# activitate recurentă va fi pusă pe pauză.} few {# activități recurente vor fi puse pe pauză.} other {# de activități recurente vor fi puse pe pauză.}}",
         "left": "{count, plural, one {# activitate se repetă în continuare.} few {# activități se repetă în continuare.} other {# de activități se repetă în continuare.}}"
+      },
+      "bookings": {
+        "title": "{count, plural, one {# rezervare după ziua de azi} few {# rezervări după ziua de azi} other {# de rezervări după ziua de azi}}",
+        "resolve": "Scoate din plan",
+        "resolved": "{count, plural, one {# rezervare este scoasă din plan.} few {# rezervări sunt scoase din plan.} other {# de rezervări sunt scoase din plan.}}",
+        "left": "{count, plural, one {# rezervare rămâne în plan.} few {# rezervări rămân în plan.} other {# de rezervări rămân în plan.}}"
       }
     },
     "client": {

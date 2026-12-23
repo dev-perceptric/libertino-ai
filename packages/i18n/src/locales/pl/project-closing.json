@@ -42,6 +42,12 @@
         "resolve": "Wstrzymaj",
         "resolved": "{count, plural, one {# cykliczny element pracy zostanie wstrzymany.} few {# cykliczne elementy pracy zostaną wstrzymane.} many {# cyklicznych elementów pracy zostanie wstrzymanych.} other {# cyklicznego elementu pracy zostanie wstrzymane.}}",
         "left": "{count, plural, one {# element pracy nadal będzie się powtarzać.} few {# elementy pracy nadal będą się powtarzać.} many {# elementów pracy nadal będzie się powtarzać.} other {# elementu pracy nadal będzie się powtarzać.}}"
+      },
+      "bookings": {
+        "title": "{count, plural, one {# rezerwacja po dzisiejszym dniu} few {# rezerwacje po dzisiejszym dniu} many {# rezerwacji po dzisiejszym dniu} other {# rezerwacji po dzisiejszym dniu}}",
+        "resolve": "Usuń z planu",
+        "resolved": "{count, plural, one {# rezerwacja zniknie z planu.} few {# rezerwacje znikną z planu.} many {# rezerwacji zniknie z planu.} other {# rezerwacji zniknie z planu.}}",
+        "left": "{count, plural, one {# rezerwacja zostanie w planie.} few {# rezerwacje zostaną w planie.} many {# rezerwacji zostanie w planie.} other {# rezerwacji zostanie w planie.}}"
       }
     },
     "client": {

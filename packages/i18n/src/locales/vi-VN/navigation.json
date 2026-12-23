@@ -35,6 +35,7 @@
     "groups": {
       "clients": "Khách hàng",
       "work": "Công việc",
+      "team": "Nhóm",
       "money": "Tiền",
       "insights": "Phân tích"
     }

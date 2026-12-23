@@ -42,6 +42,12 @@
         "resolve": "Pozastaviť",
         "resolved": "{count, plural, one {# opakovaná pracovná položka sa pozastaví.} few {# opakované pracovné položky sa pozastavia.} many {# opakovanej pracovnej položky sa pozastaví.} other {# opakovaných pracovných položiek sa pozastaví.}}",
         "left": "{count, plural, one {# pracovná položka sa bude opakovať ďalej.} few {# pracovné položky sa budú opakovať ďalej.} many {# pracovnej položky sa bude opakovať ďalej.} other {# pracovných položiek sa bude opakovať ďalej.}}"
+      },
+      "bookings": {
+        "title": "{count, plural, one {# rezervácia po dnešku} few {# rezervácie po dnešku} many {# rezervácie po dnešku} other {# rezervácií po dnešku}}",
+        "resolve": "Odobrať z plánu",
+        "resolved": "{count, plural, one {# rezervácia sa odoberie z plánu.} few {# rezervácie sa odoberú z plánu.} many {# rezervácie sa odoberie z plánu.} other {# rezervácií sa odoberie z plánu.}}",
+        "left": "{count, plural, one {# rezervácia zostane v pláne.} few {# rezervácie zostanú v pláne.} many {# rezervácie zostane v pláne.} other {# rezervácií zostane v pláne.}}"
       }
     },
     "client": {

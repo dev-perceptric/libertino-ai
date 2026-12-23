@@ -17,6 +17,7 @@ CLOSE_CHECKS = [  # CloseCheck classes
     "plane.utils.closing.LoggedHours",
     "plane.utils.closing.OpenTimers",
     "plane.utils.repeating_closing.RepeatingWorkCheck",
+    "plane.utils.planning.closing.PlannedBookings",
     "plane.utils.budget_closing.ClientBudgets",
 ]
 TEMPLATE_PARTS = ["plane.utils.milestones.MilestoneTemplatePart"]  # TemplatePart classes

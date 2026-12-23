@@ -42,6 +42,12 @@
         "resolve": "暂停",
         "resolved": "{count, plural, other {# 个重复的工作项将暂停。}}",
         "left": "{count, plural, other {# 个工作项将继续重复。}}"
+      },
+      "bookings": {
+        "title": "{count, plural, other {今天之后有 # 项安排}}",
+        "resolve": "从计划中移除",
+        "resolved": "{count, plural, other {# 项安排将从计划中移除。}}",
+        "left": "{count, plural, other {# 项安排将保留在计划中。}}"
       }
     },
     "client": {

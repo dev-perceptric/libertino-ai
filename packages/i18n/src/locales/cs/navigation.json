@@ -35,6 +35,7 @@
     "groups": {
       "clients": "Klienti",
       "work": "Práce",
+      "team": "Tým",
       "money": "Peníze",
       "insights": "Přehledy"
     }

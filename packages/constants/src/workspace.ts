@@ -309,6 +309,13 @@ export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS: Record<string, IWorkspac
     access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
     highlight: (pathname: string, url: string) => pathname.includes(url),
   },
+  planning: {
+    key: "planning",
+    labelTranslationKey: "planning.title",
+    href: `/planning/`,
+    access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
+    highlight: (pathname: string, url: string) => pathname.includes(url),
+  },
 };
 
 export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS_LINKS: IWorkspaceSidebarNavigationItem[] = [
@@ -338,6 +345,11 @@ export const WORKSPACE_NAVIGATION_GROUPS: TWorkspaceNavigationGroup[] = [
       WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS["views"],
       WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS["archives"],
     ],
+  },
+  {
+    key: "team",
+    labelTranslationKey: "sidebar.groups.team",
+    items: [WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["planning"]],
   },
   {
     key: "money",

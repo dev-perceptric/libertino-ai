@@ -16,6 +16,16 @@ export const PROFILE_VIEWER_TAB = [
   },
 ];
 
+/** Only on someone's own page. */
+export const PROFILE_PLAN_TAB = [
+  {
+    key: "plan",
+    route: "plan",
+    i18n_label: "planning.my.title",
+    selected: "/plan/",
+  },
+];
+
 export const PROFILE_ADMINS_TAB = [
   {
     key: "assigned",
