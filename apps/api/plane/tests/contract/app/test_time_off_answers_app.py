@@ -154,6 +154,8 @@ class TestCard:
         expected = len(few)
         for _ in range(45):
             send(person())
+        # The first look opens the year of everyone who's new
+        admin.get(address)
         with django_assert_num_queries(expected):
             assert len(admin.get(address).data["results"]) == 50
 

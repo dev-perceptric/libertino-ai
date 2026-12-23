@@ -231,7 +231,8 @@ def change(row: TimeOff, data: dict, *, actor: User) -> TimeOff:
         approvals.close_waiting("time_off", row.id, by=actor)
     check(row, actor=actor)
     row.state = TimeOffState.WAITING
-    row.save()
+    # Not the file, which can change at the same moment
+    row.save(update_fields=["kind", "note", "state", *DAYS, "updated_at"])
     remember(row, "updated", actor=actor, changes=changes)
     _ask_or_approve(row, actor=actor)
     return row
