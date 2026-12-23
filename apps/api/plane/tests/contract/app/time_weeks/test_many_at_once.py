@@ -283,7 +283,9 @@ class TestReading:
         answer = admin.ok("get", path)
         assert (len(answer["ids"]), answer["total"], sorted(answer)) == (61, 61, ["ids", "total"])
         omar = person(projects=[web])
-        assert omar.ok("get", path)["total"] == 60
+        own = added(omar, web)
+        # Only what they can change
+        assert [str(entry_id) for entry_id in omar.ok("get", path)["ids"]] == [own["id"]]
         assert str(admin.ok("get", f"{path}&client=none")["ids"][0]) == outside["id"]
 
     def test_who_reads_a_change(self, admin, person, web, other_ws):

@@ -522,3 +522,11 @@ def test_rules_on_a_sent_and_an_approved_week(ws, admin, marco, web, approval, e
     assert [trigger.key for event in done for trigger in listening("time_week", event["verb"])] == [
         "time_week.approved"
     ]
+
+
+def test_the_report_says_whether_hours_need_a_yes(admin, clock):
+    clock("2026-12-22T10:00:00Z")
+    path = "time/?start=2026-12-01&end=2026-12-31"
+    assert admin.ok("get", path)["asks_approval"] is False
+    switch(admin, True)
+    assert admin.ok("get", path)["asks_approval"] is True

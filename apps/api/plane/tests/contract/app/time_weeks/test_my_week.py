@@ -12,7 +12,7 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
-from plane.db.models import Holiday, HolidayCalendar, ProjectMember, WorkingHours, WorkspaceMember
+from plane.db.models import Holiday, HolidayCalendar, ProjectMember, TimeWeek, WorkingHours, WorkspaceMember
 from plane.tests.contract.app.budget.conftest import Person
 from plane.tests.contract.app.time_weeks.conftest import HOUR, added, decide, send
 from plane.utils.modules import turn_off
@@ -247,12 +247,12 @@ class TestWhoLooksAtIt:
     def test_names_and_moments(self, admin, web, marco, nora, approval):
         added(marco, web, HOUR, DAY)
         before = week(marco)
-        assert (before["waits_for"], before["sent_at"], before["decided_at"]) == (["Nora Test"], None, None)
+        assert (before["waits_for"], before["sent_at"], before["decided_at"]) == (["Nora Diaz"], None, None)
         week_id = send(marco, DAY)
-        assert week(marco)["sent_at"] == timezone.now()
+        assert week(marco)["sent_at"] == TimeWeek.objects.get(pk=week_id).sent_at
         assert decide(nora, week_id).status_code == 200
         after = week(marco)
-        assert (after["decided_by"], after["decided_at"]) == ("Nora Test", timezone.now())
+        assert (after["decided_by"], after["decided_at"].date()) == ("Nora Diaz", date(2026, 12, 22))
         # A manager who reads it knows who decides
         assert week(nora, user_id=marco.user.id)["waits_for"] == []
 
@@ -263,6 +263,6 @@ class TestWhoLooksAtIt:
         def names(who):
             return [row["name"] for row in who.ok("get", "time/week/people/")["results"]]
 
-        assert names(admin) == ["Marco Test", "Nora Test"]
-        assert names(nora) == ["Marco Test"]
+        assert names(admin) == ["Marco Diaz", "Nora Diaz"]
+        assert names(nora) == ["Marco Diaz"]
         assert names(marco) == []

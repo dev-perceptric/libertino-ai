@@ -4,12 +4,12 @@
  * See the LICENSE file for details.
  */
 
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { sortBy } from "lodash-es";
 // plane imports
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
-import type { TAmount } from "@plane/types";
+import type { TAmount, TTimer, TUsedUpConflict } from "@plane/types";
 import { getDate, renderFormattedPayloadDate } from "@plane/utils";
 // helpers
 import { formatCurrency, getDigits } from "@/helpers/currency.helper";
@@ -45,6 +45,15 @@ export const useDuration = () => {
   );
 };
 
+/** The time of a moment on the reader's own clock, such as "9:02". */
+export const useClock = () => {
+  const { currentLocale } = useTranslation();
+  return useMemo(() => {
+    const clock = new Intl.DateTimeFormat(getIntlLocale(currentLocale), { timeStyle: "short" });
+    return (moment: string) => clock.format(new Date(moment));
+  }, [currentLocale]);
+};
+
 /** 00:42:17 */
 export const formatClock = (seconds: number) =>
   [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
@@ -54,8 +63,31 @@ export const formatClock = (seconds: number) =>
 /** At least a minute, because that's the shortest time that can be saved. */
 export const toMinutes = (seconds: number) => Math.max(1, Math.round(seconds / 60));
 
+/** The server's sentence. A field that wasn't right answers with a list for it. Undefined without a connection. */
+export const getTimeError = (error: unknown): string | undefined => {
+  if (typeof error !== "object" || error === null) return undefined;
+  if ("error" in error && typeof error.error === "string") return error.error;
+  return Object.values(error)
+    .flat()
+    .find((text): text is string => typeof text === "string");
+};
+
 export const showTimeError = (title: string, error: unknown, fallback: string) =>
-  setToast({ type: "error", title, message: (error as { error?: string } | undefined)?.error ?? fallback });
+  setToast({ type: "error", title, message: getTimeError(error) ?? fallback });
+
+export const isUsedUp = (error: unknown): error is TUsedUpConflict =>
+  typeof error === "object" && error !== null && "code" in error && error.code === "used_up";
+
+/** Hours the way they're typed: "1:30". Empty for nothing. */
+export const toHoursText = (minutes: number | null | undefined) =>
+  minutes ? `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}` : "";
+
+/** What a timer is for: its work item, the note, or just the project. Empty when nobody said. */
+export const getTimerName = (timer: Pick<TTimer, "key" | "name" | "note" | "project_name">) =>
+  timer.key ? `${timer.key} ${timer.name}` : timer.note || timer.project_name || "";
+
+/** What an entry was for. Without a work item its note says it. Empty when there's nothing. */
+export const getEntryName = (entry: { work_item: string; note: string }) => entry.work_item || entry.note;
 
 /** One amount per currency. Different currencies are never added up. */
 export const sumAmounts = (amounts: (TAmount | null | undefined)[]): TAmount[] => {

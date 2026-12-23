@@ -49,7 +49,7 @@ from plane.utils.money import Money
 from plane.utils.time_approval import Held
 from plane.utils.time_entries import CLOSED_PROJECT, billed_after, entry_values, place, record_entry, tell_person
 from plane.utils.time_errors import Conflict, refuse
-from plane.utils.time_locks import all_locks, check_locks, check_unlocked, lock_data, locks_for
+from plane.utils.time_locks import all_locks, approval_is_on, check_locks, check_unlocked, lock_data, locks_for
 from plane.utils.time_tracking import (
     IS_BILLED,
     MAX_MINUTES,
@@ -615,6 +615,8 @@ class TimeReportEndpoint(TimeReportBaseView):
         names = Project.objects.filter(id__in={project_id for _, project_id, _ in totals}).values_list("id", "name")
         return Response(
             {
+                # Whether the list says how far each entry is
+                "asks_approval": approval_is_on(Workspace.objects.get(slug=slug).id),
                 "rows": [
                     {
                         "client_id": str(client_id) if client_id else None,
@@ -701,6 +703,8 @@ class TimeEntriesEndpoint(TimeReportBaseView):
             entries = clients.filter(entries, query["client"])
         entries = entries.order_by("-date", "-created_at", "id")
         if "only" in query:
+            # To change them all at once, so without the ones that aren't theirs to change
+            entries = entries.filter(id__in=editable_entries(request.user, slug).values("id"))
             return Response({"ids": list(entries.values_list("id", flat=True)[:MAX_PAGE]), "total": entries.count()})
         page = entries[query["offset"] : query["offset"] + query["limit"]]
         worths = worths_for(request.user, slug, entries, clients, DaySerializer.read(request))
