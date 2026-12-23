@@ -14,7 +14,7 @@ from django.db.models import Sum
 # Module imports
 from plane.db.models import Billing, BudgetKind, BudgetState, Service
 from plane.utils.activity import Change
-from plane.utils.budget import LineSums, client_price_of, live_time, round_money
+from plane.utils.budget import LineSums, client_price_of, live_time, round_money, taken_of
 from plane.utils.budget_history import about_line, record_changes
 
 QUESTION = "This changes what hours that were worked already come to."
@@ -59,6 +59,7 @@ class Repricing:
             row["service_id"]: (row["worked"], row["billed"])
             for row in time.annotate(worked=Sum("minutes"), billed=Sum("billable_minutes"))
         }
+        self.taken = taken_of(self.time)
         return lines
 
     def _prices(self):
@@ -68,7 +69,7 @@ class Repricing:
         sums = {budget.id: [] for budget in self.budgets}
         for line in self.lines:
             if line.id in self.time:
-                sums[line.budget_id].append(LineSums(line, *self.time[line.id]))
+                sums[line.budget_id].append(LineSums(line, *self.time[line.id], taken=self.taken[line.id]))
         return sums
 
     @staticmethod

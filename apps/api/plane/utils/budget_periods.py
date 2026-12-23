@@ -129,7 +129,10 @@ class PeriodSums(LineSums):
     def _used(self):
         return self.earned
 
-    def share_out(self, minutes):
+    def _to_invoice(self):
+        return ZERO
+
+    def share_out(self, minutes, invoiced=None):
         """The hours that were available share the fee, and the ones past them share what's billed for them."""
         everything = sum(minutes)
         fee = self.earned - self.extra

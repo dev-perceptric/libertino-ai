@@ -181,13 +181,9 @@ class Invoice(GuardedModel):
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, related_name="sent_invoices", null=True, blank=True
     )
     # Of a credit note: the invoice it's about
-    credits = models.ForeignKey(
-        "self", on_delete=models.RESTRICT, related_name="credit_notes", null=True, blank=True
-    )
+    credits = models.ForeignKey("self", on_delete=models.RESTRICT, related_name="credit_notes", null=True, blank=True)
     # The invoice this one takes the place of. Both this and the credit note go out together
-    replaces = models.ForeignKey(
-        "self", on_delete=models.SET_NULL, related_name="replaced_by", null=True, blank=True
-    )
+    replaces = models.ForeignKey("self", on_delete=models.SET_NULL, related_name="replaced_by", null=True, blank=True)
     # Goes up with every change, so nobody overwrites a change they haven't seen
     version = models.PositiveIntegerField(default=1)
 

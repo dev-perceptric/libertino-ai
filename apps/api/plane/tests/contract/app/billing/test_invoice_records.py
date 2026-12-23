@@ -164,8 +164,9 @@ class TestSentStays:
             sent.save()
         with pytest.raises(ValueError):
             Invoice.objects.filter(pk=sent.pk).update(client=other)
+        theirs = Budget.objects.create(workspace=other.workspace, client=other, name="x", number="x")
         with pytest.raises(ValueError):
-            sent.lines.update(budget=Budget.objects.create(workspace=other.workspace, client=other, name="x", number="x"))
+            sent.lines.update(budget=theirs)
 
     def test_nothing_is_deleted_or_added(self, sent):
         line, time = sent.lines.get(), InvoiceTime.objects.get()
