@@ -513,6 +513,14 @@ def line_worths(line_ids, today):
     return worths
 
 
+def unplaced_worth(client, billed) -> Decimal:
+    """What an entry without a budget line comes to.
+
+    Each on its own. There's no agreed amount to add up to, and an entry is worth the same on every page.
+    """
+    return round_money(billed * (client.hourly_rate or ZERO) / 60, client.pays_in)
+
+
 def entry_worths(entries, clients, today):
     """What each of these entries is worth, by id: its currency and the amount.
 
@@ -529,9 +537,7 @@ def entry_worths(entries, clients, today):
         client_id = clients.client_id(item_client_id, project_id)
         if not line_id and client_id:
             client = clients.companies[client_id]
-            # Each on its own. There's no agreed amount to add up to, and an entry is worth the same on every page
-            amount = round_money(billed * (client.hourly_rate or ZERO) / 60, client.pays_in)
-            worths[entry_id] = (client.pays_in, amount)
+            worths[entry_id] = (client.pays_in, unplaced_worth(client, billed))
     return {entry_id: worths[entry_id] for entry_id, *_ in rows if entry_id in worths}
 
 

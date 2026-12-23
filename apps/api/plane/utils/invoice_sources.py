@@ -17,15 +17,36 @@ from decimal import Decimal
 from uuid import UUID
 
 # Django imports
-from django.db.models import BooleanField, ExpressionWrapper, F, Q, Sum, Value
+from django.db.models import BooleanField, Count, ExpressionWrapper, F, Max, Min, Q, Sum, Value
 from django.db.models.functions import Coalesce
 
 # Module imports
-from plane.db.models import Billing, Budget, BudgetKind, BudgetState, ExtraHours, InvoiceKind, InvoiceTime, Service
-from plane.utils.budget import ZERO, LineSums, approved_time, budget_sums, client_price_of, live_time, round_money
+from plane.db.models import (
+    Billing,
+    Budget,
+    BudgetKind,
+    BudgetState,
+    ClientCompany,
+    ExtraHours,
+    InvoiceKind,
+    InvoiceTime,
+    Service,
+)
+from plane.utils.budget import (
+    ZERO,
+    LineSums,
+    approved_time,
+    budget_sums,
+    client_price_of,
+    live_time,
+    round_money,
+    unplaced_worth,
+)
 from plane.utils.budget_periods import MonthSums, PeriodSums, retainer_periods
 from plane.utils.invoice_sums import split_amount
+from plane.utils.money import Money
 from plane.utils.registry import INVOICE_SOURCES, load
+from plane.utils.time_tracking import ProjectClients, entries_with_client
 
 
 @dataclass(frozen=True)
@@ -487,3 +508,89 @@ def claims_of(work: Work, choice: dict) -> list[Claim]:
         return [claim for source in sources() for claim in source.rest(work)]
     source = next(source for source in sources() if choice["key"] in source.keys)
     return source.claim(work, choice)
+
+
+@dataclass(frozen=True)
+class ReadyBudget:
+    """A budget with something to bill, and the choices that make sense today."""
+
+    budget: Budget
+    choices: list[dict]
+
+    @property
+    def amount(self) -> Decimal:
+        return sum((choice_amount(choice) for choice in self.choices), ZERO)
+
+    @property
+    def minutes(self) -> int:
+        return sum(choice_minutes(choice) for choice in self.choices)
+
+    @property
+    def waiting_minutes(self) -> int:
+        return sum(choice.get("waiting_minutes", 0) for choice in self.choices)
+
+
+@dataclass(frozen=True)
+class Unplaced:
+    """Hours for a client that aren't on a budget, so nobody can bill them yet."""
+
+    client: ClientCompany
+    minutes: int
+    amount: Decimal
+    # Where they can go
+    budget_ids: list[UUID]
+
+
+def choice_amount(choice) -> Decimal:
+    return choice["fee"] + choice["extra_amount"] if choice["key"] == "month" else choice["amount"]
+
+
+def choice_minutes(choice) -> int:
+    return choice["extra_minutes"] if choice["key"] == "month" else choice["minutes"]
+
+
+def ready_to_invoice(money: Money, until: date, today: date | None = None) -> list[ReadyBudget]:
+    """Every budget this person can bill with something to bill today, by the name of its client."""
+    if not money.sees_some:
+        return []
+    budgets = Budget.objects.filter(workspace__slug=money.slug, client__archived_at__isnull=True)
+    if not money.sees_all:
+        budgets = budgets.filter(owner=money.user)
+    budgets = budgets.select_related("client__workspace").order_by("client__name", "client_id", "created_at", "id")
+    return ready_budgets(budgets, until, today or until)
+
+
+def ready_budgets(budgets, until, today) -> list[ReadyBudget]:
+    rows = []
+    for work in work_of(budgets, today, until).values():
+        suggested = [choice for choice in choices_of(work) if choice["is_suggested"]]
+        if suggested:
+            rows.append(ReadyBudget(work.budget, suggested))
+    return rows
+
+
+def unplaced_hours(slug, until: date) -> list[Unplaced]:
+    """By client, with what they come to at the client's own rate."""
+    clients = ProjectClients(slug)
+    entries = entries_with_client(slug).filter(service__isnull=True, date__lte=until, billable_minutes__gt=0)
+    minutes, amounts, days = defaultdict(int), defaultdict(lambda: ZERO), {}
+    # Entries of the same length are worth the same, so this stays small in a workspace with years of time
+    rows = entries.order_by().values_list("item_client_id", "project_id", "billable_minutes")
+    for item_client_id, project_id, billed, count, first, last in rows.annotate(Count("id"), Min("date"), Max("date")):
+        client_id = clients.client_id(item_client_id, project_id)
+        client = clients.companies.get(client_id)
+        if client is None or client.archived_at:
+            continue
+        minutes[client_id] += billed * count
+        amounts[client_id] += unplaced_worth(client, billed) * count
+        before = days.get((client_id, project_id), (first, last))
+        days[client_id, project_id] = min(first, before[0]), max(last, before[1])
+    places = defaultdict(list)
+    open_budgets = Budget.objects.filter(client__in=minutes, state=BudgetState.ACTIVE).order_by("created_at")
+    for budget in open_budgets:
+        first, last = days.get((budget.client_id, budget.project_id), (None, None))
+        is_in_time = first and (budget.starts_on or first) <= last and (budget.ends_on or last) >= first
+        if is_in_time:
+            places[budget.client_id].append(budget.id)
+    found = [Unplaced(clients.companies[key], minutes[key], amounts[key], places[key]) for key in minutes]
+    return sorted(found, key=lambda row: (row.client.name.lower(), row.client.id))

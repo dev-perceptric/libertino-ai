@@ -13,6 +13,7 @@ from plane.app.views.billing.line import (
     InvoiceOverEndpoint,
     InvoiceSeenEndpoint,
 )
+from plane.app.views.billing.ready import ReadyDraftsEndpoint, ReadyEndpoint
 from plane.app.views.billing.settings import (
     BillingSettingsEndpoint,
     ClientBillingEndpoint,
@@ -29,6 +30,8 @@ urlpatterns = [
     path(f"{WORKSPACE}tax-rates/<uuid:rate_id>/", TaxRateEndpoint.as_view(), name="tax-rate"),
     path(f"{WORKSPACE}clients/<uuid:company_id>/billing/", ClientBillingEndpoint.as_view(), name="client-billing"),
     path(f"{WORKSPACE}invoices/choices/", InvoiceChoicesEndpoint.as_view(), name="invoice-choices"),
+    path(f"{WORKSPACE}invoices/ready/", ReadyEndpoint.as_view(), name="invoices-ready"),
+    path(f"{WORKSPACE}invoices/drafts/", ReadyDraftsEndpoint.as_view(), name="invoice-drafts"),
     path(f"{WORKSPACE}invoices/", InvoicesEndpoint.as_view(), name="invoices"),
     path(INVOICE, InvoiceEndpoint.as_view(), name="invoice"),
     path(f"{INVOICE}lines/", InvoiceLinesEndpoint.as_view(), name="invoice-lines"),

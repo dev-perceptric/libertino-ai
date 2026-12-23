@@ -331,6 +331,8 @@ def make_draft(client, currency, picks: list[Pick], *, by, until=None, is_confir
         .select_related("workspace", "tax_rate")
         .get(pk=client.pk)
     )
+    if client.archived_at:
+        raise InvoiceRefusal(f"{client.name} is archived. Restore the client first.", field="client_id")
     budgets = lock_budgets([pick.budget.id for pick in picks])
     owner = by or next((budget.owner for budget in budgets.values()), None)
     draft = Invoice(
