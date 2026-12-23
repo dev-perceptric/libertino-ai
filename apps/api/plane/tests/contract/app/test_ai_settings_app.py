@@ -17,25 +17,11 @@ from django.utils import timezone
 from plane.db.models import AIAction, AISettings, AIUsage, WorkspaceMember
 from plane.license.models import InstanceConfiguration
 from plane.license.utils.encryption import decrypt_data, encrypt_data
+from plane.tests.contract.app.ai_fixtures import AI, KEY, client_of, turn_on
 from plane.utils.ai import gate
 from plane.utils.ai.providers import AIError, shape
 
-from .ai_fixtures import (  # noqa: F401
-    AI,
-    KEY,
-    add_person,
-    admin,
-    ai_on,
-    client_of,
-    make_client,
-    make_project,
-    make_workspace,
-    model,
-    turn_on,
-    web,
-    ws,
-)
-
+pytest_plugins = ["plane.tests.contract.app.ai_fixtures"]
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
 SETTINGS = f"{AI}/settings/"
@@ -265,9 +251,7 @@ class TestSettings:
 
 
 def _ask(settings, user, feature="writing", strong=False):
-    return gate.run(
-        settings, user, feature, system="Rules", data={"text": "Zebra"}, schema=shape(ok={}), strong=strong
-    )
+    return gate.run(settings, user, feature, system="Rules", data={"text": "Zebra"}, schema=shape(ok={}), strong=strong)
 
 
 @pytest.fixture
@@ -377,8 +361,9 @@ class TestUse:
 @pytest.mark.django_db(transaction=True)
 def test_two_answers_at_once_both_count(ai_on, ws, model):
     together = threading.Barrier(2)
-    ai_on.monthly_limit = Decimal("0.005")
+    ai_on.monthly_limit = Decimal("0.01")
     ai_on.save()
+    model.tokens = 2000, 400
 
     def says(data):
         together.wait(timeout=10)
@@ -399,7 +384,7 @@ def test_two_answers_at_once_both_count(ai_on, ws, model):
         for thread in threads:
             thread.join(20)
     row = AIUsage.objects.get()
-    assert (row.questions, row.input_tokens, str(row.cost)) == (2, 2000, "0.004000")
+    assert (row.questions, row.input_tokens, str(row.cost)) == (2, 4000, "0.008000")
     # Together they passed 80 percent, and only one of them says so
     assert notify.call_count == 1
 
