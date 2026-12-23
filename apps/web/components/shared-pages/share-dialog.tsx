@@ -88,7 +88,7 @@ function ClientRow(props: TClientRowProps) {
   return (
     <li className="flex flex-col gap-3 py-3.5">
       {hasLeft ? (
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start justify-between gap-3 px-2">
           <div className="flex min-w-0 flex-col gap-1">
             <p className="text-body-sm-medium break-words text-primary">{client.name}</p>
             <p className="text-body-xs-regular text-tertiary">{t("shared_pages.share.left_project")}</p>
