@@ -106,6 +106,12 @@ def project_today(project):
     return day_in(project, timezone.now())
 
 
+def date_after_last(rule):
+    """The day after the last date it made something for, deleted or not."""
+    last = RepeatedWorkItem.objects.filter(rule=rule).values_list("date", flat=True).first()
+    return last and last + timedelta(days=1)
+
+
 def running_rules():
     """Rules that still make copies: their work item and project are there, and nobody paused them."""
     return RepeatRule.objects.filter(
@@ -219,6 +225,8 @@ class _Copy:
         items = self._originals()
         self.ids = {item.id: uuid4() for item in items}
         texts, files = self._texts(items)
+        hidden = ClientWorkItem.objects.filter(issue_id__in=self.ids, is_shared=False)
+        self.hidden = set(hidden.values_list("issue_id", flat=True))
         copies = {item.id: self._save(item, texts[item.id]) for item in items}
         if "labels" in self.rule.copies:
             self._link(IssueLabel, "label_id", Q(label__deleted_at__isnull=True))
@@ -292,7 +300,7 @@ class _Copy:
         # Gives it a number and a place, and shares it with the client like any new work
         copy.save()
         # What the team hid stays hidden the next time. Sub-items follow their parent
-        if ClientWorkItem.objects.filter(issue_id=item.id, is_shared=False).exists():
+        if item.id in self.hidden:
             ClientWorkItem.objects.filter(issue=copy).update(is_shared=False)
         return copy
 

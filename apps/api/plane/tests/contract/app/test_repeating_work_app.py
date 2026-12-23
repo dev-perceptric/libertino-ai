@@ -78,8 +78,9 @@ def rule(riverside):
     rule = riverside.rule
     rule.unit, rule.weekdays, rule.month_day, rule.copies = "week", [0], None, list(COPIES)
     rule.starts_on = rule.next_date = date(2027, 1, 4)
-    rule.created_by = riverside.project.project_lead
     rule.save()
+    RepeatRule.objects.update(created_by=riverside.project.project_lead)
+    rule.refresh_from_db()
     return rule
 
 
@@ -405,3 +406,306 @@ def test_two_workers_at_once_make_one_copy(rule):
         [worker.join() for worker in workers]
     assert sum(made) == 1 and len(made) == 2
     assert Issue.objects.filter(name="Homepage").count() == 2
+
+
+BASE = "/api/workspaces/northside/projects"
+ELSEWHERE = "/api/workspaces/elsewhere/projects"
+WRONG = "Something in this rule isn't right. Check it and try again."
+
+
+class TestEndpoints:
+    @pytest.fixture(autouse=True)
+    def now(self):
+        """A Sunday, the day before the project starts."""
+        with at(2027, 1, 3, 12):
+            yield
+
+    @pytest.fixture
+    def url(self, riverside):
+        return f"{BASE}/{riverside.project.id}/repeat-rules/"
+
+    @pytest.fixture
+    def admin(self, ws):
+        return client_for(ws.owner)
+
+    @pytest.fixture
+    def add(self, admin, url, riverside):
+        def add(client=None, **body):
+            body = {"work_item": str(riverside.launch.id), "unit": "day", "next_date": "2027-01-04", **body}
+            return (client or admin).post(url, body, format="json")
+
+        return add
+
+    def test_the_list(self, admin, url, rule, riverside, run, django_assert_max_num_queries):
+        run(2027, 1, 4, 9)
+        with django_assert_max_num_queries(12):
+            data = admin.get(url).data
+        (copy,) = copies(rule)
+        assert data == {
+            "total": 1,
+            "results": [
+                {
+                    "id": str(rule.id),
+                    "name": "Homepage",
+                    "work_item": {
+                        "id": str(riverside.homepage.id),
+                        "name": "Homepage",
+                        "sequence_id": riverside.homepage.sequence_id,
+                        "archived": False,
+                    },
+                    "unit": "week",
+                    "every": 1,
+                    "weekdays": [0],
+                    "month_day": None,
+                    "next_date": date(2027, 1, 11),
+                    "ends_on": None,
+                    "state": "running",
+                    "waits_for_last": False,
+                    "copies": list(COPIES),
+                    "due_after": 3,
+                    "last": {"id": str(copy.id), "date": date(2027, 1, 4), "sequence_id": copy.sequence_id},
+                    "created_by": "Tess Hill",
+                }
+            ],
+        }
+
+    def test_order_states_and_pages(self, admin, url, rule, riverside, run):
+        def more(name, **fields):
+            issue = Issue.objects.create(project=riverside.project, name=name)
+            fields = {"unit": "day", "starts_on": date(2027, 1, 4), "next_date": date(2027, 1, 4), **fields}
+            return RepeatRule.objects.create(project=riverside.project, issue=issue, **fields)
+
+        run(2027, 1, 4, 9)
+        more("Paused", paused_at=timezone.now()), more("Ended", next_date=None), more("Later", next_date="2027-03-01")
+        gone = more("Gone")
+        # Its last copy still tells what it was
+        RepeatedWorkItem.objects.create(rule=gone, date=date(2027, 1, 3), issue=copies(rule)[0])
+        gone.issue.delete()
+        rows = admin.get(url).data["results"]
+        assert [(row["name"], row["state"]) for row in rows] == [
+            ("Homepage", "running"), ("Later", "running"), ("Paused", "paused"), ("Homepage", "stopped"),
+            ("Ended", "ended"),
+        ]  # fmt: skip
+        assert rows[3]["work_item"] is None
+        pages = [admin.get(url, {"limit": 2, "offset": offset}).data for offset in (0, 2, 4)]
+        assert [row["id"] for page in pages for row in page["results"]] == [row["id"] for row in rows]
+        assert {page["total"] for page in pages} == {5} and admin.get(url, {"limit": 500}).status_code == 400
+
+    def test_one_work_item(self, admin, url, rule, riverside, other_ws):
+        assert admin.get(url, {"work_item": str(riverside.homepage.id)}).data["total"] == 1
+        assert admin.get(url, {"work_item": str(riverside.launch.id)}).data["total"] == 0
+        assert admin.get(url, {"work_item": str(other_ws.issue.id)}).data["total"] == 0
+        assert admin.get(url, {"work_item": "x"}).status_code == 400
+
+    def test_adding(self, add, ws, riverside):
+        with mock.patch("plane.utils.repeating_rules.record_activity") as record:
+            response = add(unit="week", every=2, weekdays=[3, 0, 3], copies=["text"], due_after=2, waits_for_last=True)
+        assert response.status_code == 201, response.data
+        rule = RepeatRule.objects.get(pk=response.data["id"])
+        assert (rule.issue, rule.project, rule.workspace) == (riverside.launch, riverside.project, ws)
+        assert (rule.weekdays, rule.every, rule.copies, rule.due_after) == ([0, 3], 2, ["text"], 2)
+        assert rule.waits_for_last and rule.created_by == ws.owner and response.data["last"] is None
+        assert record.call_args.args == (rule, "created")
+
+    @pytest.mark.parametrize(
+        "body, starts",
+        [
+            # Tuesday, but it repeats on Mondays
+            ({"unit": "week", "every": 2, "weekdays": [0], "next_date": "2027-01-05"}, date(2027, 1, 11)),
+            # The last day of the month
+            ({"unit": "month", "month_day": 31, "next_date": "2027-01-15"}, date(2027, 1, 31)),
+            ({"unit": "month", "month_day": 31, "next_date": "2027-02-01"}, date(2027, 2, 28)),
+            ({"unit": "day", "every": 3, "next_date": "2027-01-05"}, date(2027, 1, 5)),
+            # Today counts
+            ({"unit": "day", "next_date": "2027-01-03"}, date(2027, 1, 3)),
+        ],
+    )
+    def test_a_wished_day(self, add, body, starts):
+        rule = RepeatRule.objects.get(pk=add(**body).data["id"])
+        assert rule.starts_on == rule.next_date == starts
+
+    @pytest.mark.parametrize(
+        "body, error",
+        [
+            ({"every": 0}, "Pick a number from 1 to 99."),
+            ({"every": 100}, "Pick a number from 1 to 99."),
+            ({"every": "x"}, "Pick a number from 1 to 99."),
+            ({"unit": "week"}, "Pick at least one day."),
+            ({"unit": "week", "weekdays": []}, "Pick at least one day."),
+            ({"unit": "week", "weekdays": [7]}, WRONG),
+            ({"unit": "month"}, WRONG),
+            ({"unit": "month", "month_day": 32}, WRONG),
+            ({"unit": "hour"}, WRONG),
+            ({"next_date": "2027-01-02"}, "Pick today or a later day."),
+            ({"next_date": None}, "Pick today or a later day."),
+            ({"ends_on": "2027-01-03"}, "The end has to be after the next date."),
+            ({"unit": "month", "month_day": 31, "ends_on": "2027-01-30"}, "The end has to be after the next date."),
+            ({"copies": ["text", "hours"]}, WRONG),
+            ({"due_after": -1}, WRONG),
+            ({"due_after": 1000}, WRONG),
+            ({"waits_for_last": "maybe"}, WRONG),
+            ({"work_item": "x"}, WRONG),
+        ],
+    )
+    def test_errors(self, add, body, error):
+        response = add(**body)
+        assert response.status_code == 400 and response.data["error"] == error
+        assert RepeatRule.objects.count() == 1
+
+    def test_work_that_cant_repeat(self, add, riverside):
+        error = {"error": "This work item can't repeat. Pick one that's open."}
+        draft = Issue.objects.get(name="Request in triage")
+        archived = Issue.objects.get(name="Archived item")
+        state = State.all_state_objects.get(project=riverside.project, group="triage")
+        triage = Issue.objects.create(project=riverside.project, name="Asked", state=state)
+        for issue in (draft, archived, triage):
+            response = add(work_item=str(issue.id))
+            assert response.status_code == 400 and response.data == error
+
+    def test_a_second_rule(self, add, riverside):
+        error = {"error": "This work item already repeats. Change that rule instead."}
+        response = add(work_item=str(riverside.homepage.id))
+        assert response.status_code == 409 and response.data == error
+        # Two people add one at the same moment, and neither saw the other's
+        assert add().status_code == 201
+        with mock.patch("plane.utils.repeating_rules.already_repeats", return_value=False):
+            response = add()
+        assert response.status_code == 409 and response.data == error
+        # Someone removed the first one
+        RepeatRule.objects.all().delete()
+        assert add().status_code == 201
+
+    def test_changing(self, admin, url, rule):
+        response = admin.patch(f"{url}{rule.id}/", {"waits_for_last": True, "due_after": None}, format="json")
+        assert response.status_code == 200 and response.data["waits_for_last"] and response.data["due_after"] is None
+        rule.refresh_from_db()
+        assert (rule.next_date, rule.starts_on) == (date(2027, 1, 4), date(2027, 1, 4))
+
+    def test_a_new_rhythm_counts_from_the_next_date(self, admin, url, rule, run):
+        run(2027, 1, 4, 9)
+        admin.patch(f"{url}{rule.id}/", {"weekdays": [4]}, format="json")
+        rule.refresh_from_db()
+        assert rule.starts_on == rule.next_date == date(2027, 1, 15)
+        admin.patch(f"{url}{rule.id}/", {"unit": "month", "month_day": 31, "next_date": "2027-02-02"}, format="json")
+        rule.refresh_from_db()
+        assert rule.starts_on == rule.next_date == date(2027, 2, 28) and rule.weekdays == []
+
+    def test_a_colleagues_change_keeps_the_maker(self, url, rule, riverside, make_person, ws):
+        client = client_for(make_person("Jo Lind", riverside.project))
+        assert client.patch(f"{url}{rule.id}/", {"every": 2}, format="json").data["created_by"] == "Tess Hill"
+
+    def test_moving_the_end(self, admin, url, rule):
+        path = f"{url}{rule.id}/"
+        response = admin.patch(path, {"ends_on": "2027-01-04"}, format="json")
+        assert response.status_code == 200 and response.data["ends_on"] == date(2027, 1, 4)
+        # It ended, and someone moves the end
+        RepeatRule.objects.update(next_date=None)
+        response = admin.patch(path, {"ends_on": "2027-02-01"}, format="json")
+        assert response.data["state"] == "running" and response.data["next_date"] == date(2027, 1, 4)
+        assert admin.patch(path, {"ends_on": "2027-01-02"}, format="json").data == {
+            "error": "The end has to be after the next date.", "field": "ends_on",
+        }  # fmt: skip
+
+    @pytest.mark.parametrize(
+        "body, error",
+        [
+            ({"every": 0}, "Pick a number from 1 to 99."),
+            ({"weekdays": []}, "Pick at least one day."),
+            ({"unit": "year"}, WRONG),
+            ({"next_date": "2027-01-01"}, "Pick today or a later day."),
+            ({"paused": "maybe"}, WRONG),
+        ],
+    )
+    def test_errors_while_changing(self, admin, url, rule, body, error):
+        response = admin.patch(f"{url}{rule.id}/", body, format="json")
+        assert response.status_code == 400 and response.data["error"] == error
+
+    def test_the_work_item_of_a_rule_stays(self, admin, url, rule, riverside, other_ws):
+        for issue in (riverside.launch, other_ws.issue):
+            admin.patch(f"{url}{rule.id}/", {"work_item": str(issue.id)}, format="json")
+        rule.refresh_from_db()
+        assert rule.issue == riverside.homepage
+
+    def test_a_pause_skips_what_passed(self, admin, url, rule):
+        path = f"{url}{rule.id}/"
+        assert admin.patch(path, {"paused": True}, format="json").data["state"] == "paused"
+        with at(2027, 2, 2, 12):
+            assert admin.patch(path, {"waits_for_last": True}, format="json").data["next_date"] == date(2027, 1, 4)
+            row = admin.patch(path, {"paused": False}, format="json").data
+        assert row["state"] == "running" and row["next_date"] == date(2027, 2, 8)
+        rule.refresh_from_db()
+        # The rhythm goes on as it was
+        assert rule.starts_on == date(2027, 1, 4) and dates(rule) == []
+
+    def test_a_pause_that_outlived_the_end(self, admin, url, rule):
+        RepeatRule.objects.update(paused_at=timezone.now(), ends_on=date(2027, 1, 20))
+        with at(2027, 2, 2, 12):
+            row = admin.patch(f"{url}{rule.id}/", {"paused": False}, format="json").data
+        assert row["state"] == "ended" and row["next_date"] is None
+
+    def test_removing_keeps_the_copies(self, admin, url, rule, run):
+        run(2027, 1, 4, 9)
+        (copy,) = copies(rule)
+        assert admin.delete(f"{url}{rule.id}/").status_code == 204
+        assert admin.get(url).data["total"] == 0 and Issue.objects.filter(pk=copy.pk).exists()
+        assert run(2027, 1, 11, 9) == 0
+
+    def test_the_next_dates(self, admin, url):
+        query = {"unit": "month", "month_day": 31, "next_date": "2027-01-15"}
+        assert admin.get(f"{url}dates/", query).data == {
+            "dates": [date(2027, 1, 31), date(2027, 2, 28), date(2027, 3, 31)]
+        }
+        query = {"unit": "week", "every": 2, "weekdays": [0, 3], "next_date": "2027-01-05", "ends_on": "2027-01-18"}
+        assert admin.get(f"{url}dates/", query).data == {"dates": [date(2027, 1, 7), date(2027, 1, 18)]}
+        response = admin.get(f"{url}dates/", {"unit": "week", "next_date": "2027-01-15"})
+        assert response.status_code == 400 and response.data["error"] == "Pick at least one day."
+
+    def _answers(self, user, base, project_id, rule_id, issue_id):
+        client, url = client_for(user), f"{base}/{project_id}/repeat-rules/"
+        body = {"work_item": str(issue_id), "unit": "day", "next_date": "2027-01-04"}
+        return {
+            "list": client.get(url).status_code,
+            "dates": client.get(f"{url}dates/", {"unit": "day", "next_date": "2027-01-04"}).status_code,
+            "add": client.post(url, body, format="json").status_code,
+            "change": client.patch(f"{url}{rule_id}/", {"every": 2}, format="json").status_code,
+            "delete": client.delete(f"{url}{rule_id}/").status_code,
+        }
+
+    def test_each_role(self, rule, riverside, make_person):
+        ids = (BASE, riverside.project.id, rule.id, riverside.launch.id)
+        for user in (
+            make_person(),
+            make_person("Ada Fox", role=20),
+            make_person("Gina Wolf", riverside.project, role=5),
+            make_person("Lee Past", riverside.project, role=5, is_active=False),
+            riverside.contact,
+        ):
+            assert set(self._answers(user, *ids).values()) == {403}
+        allowed = {"list": 200, "dates": 200, "add": 201, "change": 200, "delete": 204}
+        assert self._answers(make_person("Jo Lind", riverside.project), *ids) == allowed
+
+    def test_two_workspaces(self, rule, riverside, other_ws, ws, admin, url):
+        mixed = {"list": 200, "dates": 200, "add": 404, "change": 404, "delete": 404}
+        theirs, ours = other_ws.project.id, riverside.project.id
+        assert set(self._answers(other_ws.owner, BASE, ours, rule.id, riverside.launch.id).values()) == {403}
+        assert set(self._answers(other_ws.owner, ELSEWHERE, ours, rule.id, riverside.launch.id).values()) == {403}
+        # Their own project with our ids, and the other way around
+        assert self._answers(other_ws.owner, ELSEWHERE, theirs, rule.id, riverside.launch.id) == mixed
+        # Someone in both still can't mix them
+        WorkspaceMember.objects.create(workspace=ws, member=other_ws.owner, role=20)
+        ProjectMember.objects.create(project=riverside.project, member=other_ws.owner, role=20)
+        assert self._answers(other_ws.owner, ELSEWHERE, theirs, rule.id, riverside.launch.id) == mixed
+        assert set(self._answers(other_ws.owner, ELSEWHERE, ours, rule.id, riverside.launch.id).values()) == {403}
+
+    def test_two_projects(self, rule, riverside, make_project, admin):
+        second = make_project("Second", "SEC")
+        assert self._answers(admin.handler._force_user, BASE, second.id, rule.id, riverside.launch.id) == {
+            "list": 200, "dates": 200, "add": 404, "change": 404, "delete": 404,
+        }  # fmt: skip
+        assert admin.get(f"{BASE}/{second.id}/repeat-rules/").data["total"] == 0
+        rule.refresh_from_db()
+        assert rule.every == 1
+
+    def test_an_unknown_work_item(self, add, other_ws):
+        assert add(work_item=str(uuid4())).status_code == 404
+        assert add(work_item=str(other_ws.issue.id)).status_code == 404
