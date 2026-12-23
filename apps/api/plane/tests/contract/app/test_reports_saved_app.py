@@ -67,6 +67,7 @@ def test_save_and_open(admin, tess):
         "text": "For Monday",
         "source": "hours",
         "definition": DEFINITION,
+        "version": Report.objects.get().version(),
         "project_id": None,
         "owner_id": str(tess.id),
         "owner_name": "Tess Hill",
