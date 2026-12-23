@@ -364,7 +364,9 @@ export function LinesTable(props: Props) {
             {showsMoney && (
               <>
                 <TableCell pinned="none" padding="trigger">
-                  {renderNumber(line, "price", t("budgets.line.price"), line.billing === "not_billed")}
+                  <span className="block min-w-28">
+                    {renderNumber(line, "price", t("budgets.line.price"), line.billing === "not_billed")}
+                  </span>
                 </TableCell>
                 <TableCell pinned="none" padding="trigger">
                   {renderNumber(line, "discount", t("budgets.line.discount"), line.billing === "not_billed")}

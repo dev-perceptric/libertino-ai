@@ -148,7 +148,11 @@ export function TextCell(props: Props) {
         <span
           id={errorId}
           role="alert"
-          className={cn("px-3 pb-1.5 text-caption-md-regular text-danger-primary", isNumber && "text-end")}
+          // No width of its own, so the columns stay where they are
+          className={cn(
+            "w-0 min-w-full px-3 pb-1.5 text-caption-md-regular whitespace-normal text-danger-primary",
+            isNumber && "text-end"
+          )}
         >
           {error}
         </span>

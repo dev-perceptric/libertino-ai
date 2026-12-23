@@ -115,7 +115,7 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
             />
           )}
           {budget.planned_minutes !== null && budget.used_open_minutes > 0 && (
-            <span className="text-caption-md-regular text-tertiary tabular-nums">
+            <span className="text-caption-md-regular whitespace-normal text-tertiary tabular-nums">
               {t("budgets.left.hours_open", { hours: formatDuration(budget.used_open_minutes) })}
             </span>
           )}
