@@ -36,7 +36,6 @@ from plane.db.models import (
     ClientWorkItem,
     FileAsset,
     Issue,
-    IssueSubscriber,
     PortalSettings,
     Project,
     ProjectMember,
@@ -61,6 +60,7 @@ from plane.utils.client_portal import (
     person_name,
     portal_settings_data,
 )
+from plane.utils.client_sharing import SharingRefused, share_work_item, subscribe
 from plane.utils.closing import CantDelete, delete_record
 from plane.utils.host import base_host
 
@@ -634,11 +634,6 @@ class WorkItemClientEndpoint(BaseAPIView):
         }
         return Response(data, status=status_code)
 
-    @staticmethod
-    def subscribe(issue, user):
-        """Whoever shares the work or sends a version hears what the client says about it."""
-        IssueSubscriber.objects.get_or_create(issue=issue, project_id=issue.project_id, subscriber=user)
-
     @allow_permission(TEAM)
     def get(self, request, slug, project_id, issue_id):
         Issue.objects.get(pk=issue_id, project_id=project_id, workspace__slug=slug)
@@ -656,37 +651,15 @@ class WorkItemClientEndpoint(BaseAPIView):
             item.save(update_fields=["decline_reason"])
             return self.respond(slug, project_id, issue_id)
 
-        is_shared = bool(request.data.get("is_shared"))
-        if item and item.is_request and not is_shared:
-            return bad_request("The client sent this request, so they always see it.")
-        if not is_shared:
-            if item:
-                ReviewRound.objects.filter(client_item_id=item.id, decision="").delete()
-                ClientWorkItem.objects.filter(pk=item.pk).update(is_shared=False)
-            return self.respond(slug, project_id, issue_id)
-
-        companies = {str(company.id): company for company in companies_for_project(project_id)}
-        company = companies.get(str(request.data.get("company_id")))
-        if company is None and item and str(item.company_id) in companies:
-            company = item.company
-        if company is None and len(companies) == 1:
-            company = next(iter(companies.values()))
-        if company is None:
-            return bad_request("Pick the client to share this with.")
-        if item is None:
-            if issue.is_draft or issue.archived_at:
-                return bad_request("Drafts and archived work items can't be shared.")
-            try:
-                with transaction.atomic():
-                    ClientWorkItem.objects.create(project_id=project_id, issue=issue, company=company)
-            except IntegrityError:
-                # Someone else shared it a moment ago
-                return self.respond(slug, project_id, issue_id)
-        elif item.company_id != company.id and item.rounds.all():
-            return bad_request("This client already reviewed the work, so it can't move to another client.")
-        else:
-            ClientWorkItem.objects.filter(pk=item.pk).update(is_shared=True, company=company)
-        self.subscribe(issue, request.user)
+        try:
+            share_work_item(
+                issue,
+                is_shared=bool(request.data.get("is_shared")),
+                company_id=request.data.get("company_id"),
+                user=request.user,
+            )
+        except SharingRefused as e:
+            return bad_request(str(e))
         return self.respond(slug, project_id, issue_id)
 
 
@@ -748,7 +721,7 @@ class WorkItemReviewsEndpoint(WorkItemClientEndpoint):
                 )
         except IntegrityError:
             return bad_request("A version is already waiting for your client's answer.")
-        self.subscribe(item.issue, request.user)
+        subscribe(item.issue, request.user)
         client_review_email.delay(str(review.id))
         return self.respond(slug, project_id, issue_id, status.HTTP_201_CREATED)
 

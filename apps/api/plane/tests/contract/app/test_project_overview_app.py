@@ -223,7 +223,7 @@ class TestWhatTheClientSees:
         assert [(row["text"], row["project_name"], row["author"]) for row in rows] == [
             (UPDATE["text"], "Project WEB", "Tess Hill")
         ]
-        assert set(rows[0]) == {"id", "project_name", "health", "text", "author", "created_at"}
+        assert set(rows[0]) == {"id", "project_name", "health", "text", "author", "created_at", "is_closed"}
         assert _client(dana).get("/api/portal/northside/updates/").json() == []
         assert _client(UserFactory()).get("/api/portal/northside/updates/").status_code == 404
 
