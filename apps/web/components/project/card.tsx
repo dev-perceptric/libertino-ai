@@ -9,6 +9,7 @@ import { observer } from "mobx-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
+  CopyOutline,
   DeleteOutline,
   LeadOutline,
   LinkOutline,
@@ -17,6 +18,7 @@ import {
   NewTabOutline,
   RestoreOutline,
   SettingsOutline,
+  TemplatesOutline,
   UserPlusOutline,
 } from "@makeplane/propel/icons";
 // plane imports
@@ -47,6 +49,7 @@ import { useAppRouter } from "@/hooks/use-app-router";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // local imports
 import { CoverImage } from "@/components/common/cover-image";
+import { copyProjectWizard, saveTemplateWizard } from "@/components/project-templates/openers";
 import { DeleteProjectModal } from "./delete-project-modal";
 import { JoinProjectModal } from "./join-project-modal";
 import { ArchiveRestoreProjectModal } from "./archive-restore-modal";
@@ -188,6 +191,20 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
       title: t("copy_link"),
       icon: LinkOutline,
       shouldRender: !isArchived,
+    },
+    {
+      key: "save-as-template",
+      action: () => saveTemplateWizard.open({ projectId: project.id }),
+      title: t("project_templates.save.action"),
+      icon: TemplatesOutline,
+      shouldRender: !isArchived && hasAdminRole,
+    },
+    {
+      key: "copy-project",
+      action: () => copyProjectWizard.open({ projectId: project.id }),
+      title: t("project_templates.copy.action"),
+      icon: CopyOutline,
+      shouldRender: !isArchived && hasAdminRole,
     },
     {
       key: "restore",

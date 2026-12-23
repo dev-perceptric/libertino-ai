@@ -19,6 +19,8 @@ import { useTranslation } from "@plane/i18n";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
+// components
+import { ProjectCopyMenuItems } from "@/components/project-templates/project-copy-menu-items";
 
 type Props = {
   workspaceSlug: string;
@@ -67,6 +69,7 @@ export function ProjectActionsMenu({
             <MenuItem icon={<Icon icon={ShareAltOutline} />} label={t("publish_project")} onClick={onPublishModal} />
           )}
           <MenuItem icon={<Icon icon={LinkOutline} />} label={t("copy_link")} onClick={onCopyText} />
+          {isAdmin && <ProjectCopyMenuItems projectId={project.id} />}
           {isAuthorized && (
             <MenuItem
               icon={<Icon icon={ArchiveOutline} />}
