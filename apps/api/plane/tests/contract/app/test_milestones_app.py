@@ -4,15 +4,22 @@
 
 """Milestones: the dates of a project, the work behind them, and what a client sees of them."""
 
+import json
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from unittest import mock
 from uuid import uuid4
 
 import pytest
+from django.core import mail
 from django.db import IntegrityError, connection, transaction
+from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 from rest_framework.test import APIClient
 
+from plane.bgtasks.milestones_task import day_text, milestone_moved
+from plane.celery import app as celery_app
 from plane.db.models import (
     ClientCompany,
     ClientCompanyProject,
@@ -20,8 +27,10 @@ from plane.db.models import (
     Issue,
     Milestone,
     MilestoneWorkItem,
+    Project,
     State,
 )
+from plane.utils.milestones import move_milestone
 from plane.tests.factories import (
     ProjectFactory,
     ProjectMemberFactory,
@@ -33,8 +42,32 @@ from plane.tests.factories import (
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
 
+@pytest.fixture
+def eager():
+    """Run the background tasks right away, so the emails can be checked."""
+    celery_app.conf.task_always_eager = True
+    config = ("localhost", "", "", "25", "0", "0", "Libertino <hello@libertino.test>")
+    with (
+        mock.patch("plane.bgtasks.client_portal_task.get_email_configuration", return_value=config),
+        mock.patch(
+            "plane.bgtasks.client_portal_task.get_connection",
+            side_effect=lambda **_: mail.get_connection("django.core.mail.backends.locmem.EmailBackend"),
+        ),
+    ):
+        yield
+    celery_app.conf.task_always_eager = False
+
+
+class Browser(APIClient):
+    """Runs what waits for the commit after each request, as it goes outside of tests."""
+
+    def request(self, **kwargs):
+        with TestCase.captureOnCommitCallbacks(execute=True):
+            return super().request(**kwargs)
+
+
 def _client(user):
-    client = APIClient()
+    client = Browser()
     client.force_authenticate(user=user)
     client.user = user
     return client
@@ -445,3 +478,331 @@ class TestHistoryOfMilestones:
         assert self._changes(calls[1]) == {"date": ("2027-01-12", "2027-01-19"), "client": ("Acme", None)}
         assert self._changes(calls[2]) == {"work_items": ([], [f"WEB-{issue.sequence_id}"])}
         assert self._changes(calls[3]) == {"state": ("planned", "done")}
+
+
+class TestIsItDone:
+    """Once all linked work is finished, the app asks whether the milestone is done."""
+
+    def _asks(self, admin, base):
+        return _listed(admin, base)[0]["asks_done"]
+
+    @pytest.mark.parametrize(
+        "groups, asks, work",
+        [
+            ([], False, (0, 0)),
+            (["completed", "started"], False, (1, 2)),
+            (["completed", "unstarted"], False, (1, 2)),
+            (["completed", "completed"], True, (2, 2)),
+            # Nobody has to finish cancelled work, and it isn't a result either
+            (["completed", "cancelled"], True, (1, 1)),
+            (["cancelled"], False, (0, 0)),
+        ],
+    )
+    def test_when_all_work_is_finished(self, admin, base, web, groups, asks, work):
+        _add(admin, base, work_item_ids=[str(_issue(web, group).id) for group in groups])
+        row = _listed(admin, base)[0]
+        assert row["asks_done"] is asks
+        assert (row["work"]["done"], row["work"]["total"]) == work
+        assert len(row["items"]) == len(groups)
+
+    def test_deleted_and_archived_work_does_not_count(self, admin, base, web):
+        done, deleted, archived = _issue(web, "completed"), _issue(web), _issue(web, "started")
+        _add(admin, base, work_item_ids=[str(issue.id) for issue in (done, deleted, archived)])
+        assert _listed(admin, base)[0]["work"] == {"done": 1, "total": 3}
+        Issue.objects.filter(pk=deleted.pk).update(deleted_at=timezone.now())
+        Issue.objects.filter(pk=archived.pk).update(archived_at=date(2026, 12, 1))
+        row = _listed(admin, base)[0]
+        assert (row["work"], row["asks_done"]) == ({"done": 1, "total": 1}, True)
+        Issue.objects.filter(pk=done.pk).update(deleted_at=timezone.now())
+        row = _listed(admin, base)[0]
+        assert (row["work"], row["asks_done"]) == ({"done": 0, "total": 0}, False)
+
+    def test_not_yet_is_remembered_until_more_work_is_finished(self, admin, base, web):
+        first = _issue(web, "completed")
+        url = _add(admin, base, work_item_ids=[str(first.id)])
+        assert self._asks(admin, base) is True
+        assert admin.patch(url, {"not_done_yet": True}, format="json").data["asks_done"] is False
+        assert self._asks(admin, base) is False
+
+        # More work is linked, already finished
+        second = _issue(web, "completed")
+        linked = admin.patch(url, {"work_item_ids": [str(first.id), str(second.id)]}, format="json")
+        assert linked.data["asks_done"] is True
+
+        # Work is opened again and finished later
+        admin.patch(url, {"not_done_yet": True}, format="json")
+        for group, asks in (("started", False), ("completed", True)):
+            second.state = State.objects.get(project=web, group=group)
+            second.save()
+            assert self._asks(admin, base) is asks
+
+    def test_an_answer_ends_the_question(self, admin, base, web):
+        url = _add(admin, base, work_item_ids=[str(_issue(web, "completed").id)])
+        assert admin.patch(url, {"state": "done"}, format="json").data["asks_done"] is False
+        # Someone who takes "done" back has just said it isn't
+        assert admin.patch(url, {"state": "planned"}, format="json").data["asks_done"] is False
+        assert self._asks(admin, base) is False
+
+
+class TestTellingTheClientAboutANewDate:
+    # Far enough away that the emails name the year
+    OLD, NEW = {"date": "2041-01-19"}, {"date": "2041-01-26"}
+
+    @pytest.fixture
+    def acme(self, web, make_client):
+        return make_client("Acme", web)
+
+    def _move(self, client, url, **data):
+        return client.patch(url, {**self.NEW, "tell_client": True, **data}, format="json")
+
+    def test_only_after_a_yes(self, eager, admin, base, acme):
+        url = _add(admin, base)
+        assert admin.patch(url, self.OLD, format="json").data["told"] == 0
+        assert mail.outbox == []
+        moved = self._move(admin, url, reason="The photos are late.")
+        assert moved.data["told"] == 1 and "reason" not in moved.data
+        [email] = mail.outbox
+        assert email.to == [acme.user.email]
+        assert email.subject == "First design moved to 26 January 2041"
+        assert "It was planned for 19 January 2041." in email.body
+        assert "The photos are late." in email.body
+        assert "/portal/northside/" in email.body
+        # The words in the email are the only place the reason is
+        assert "photos" not in json.dumps(admin.get(f"{base}/milestones/").json())
+
+    def test_everyone_who_joined_gets_their_own_email(self, eager, admin, base, acme):
+        for email, user in (("second@acme.test", UserFactory()), ("open@acme.test", None)):
+            ClientContact.objects.create(company=acme.company, email=email, user=user)
+        url = _add(admin, base)
+        assert self._move(admin, url).data["told"] == 2
+        assert [len(email.to) for email in mail.outbox] == [1, 1]
+        assert acme.user.email in {email.to[0] for email in mail.outbox}
+        assert "open@acme.test" not in {email.to[0] for email in mail.outbox}
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            {"date": "2027-01-12"},
+            {"state": "done"},
+            {"company_id": None},
+            {"tell_client": False},
+        ],
+        ids=["same date", "done", "team only", "no"],
+    )
+    def test_when_there_is_nothing_to_tell(self, eager, admin, base, acme, change):
+        url = _add(admin, base)
+        assert self._move(admin, url, **change).data["told"] == 0
+        assert mail.outbox == []
+
+    def test_a_client_who_never_saw_the_old_date_gets_nothing(self, eager, admin, base, web, acme, make_client):
+        lumen = str(make_client("Lumen", web).company.id)
+        url = _add(admin, base, company_id=str(acme.company.id))
+        assert self._move(admin, url, company_id=lumen).data["told"] == 0
+        private = _add(admin, base, company_id=None)
+        assert self._move(admin, private, company_id=lumen).data["told"] == 0
+        assert mail.outbox == []
+
+    def test_nobody_joined_yet(self, eager, admin, base, acme):
+        ClientContact.objects.filter(company=acme.company).update(user=None)
+        url = _add(admin, base)
+        assert admin.get(f"{base}/milestones/").data["clients"][0]["people"] == 0
+        assert self._move(admin, url).data["told"] == 0
+        assert mail.outbox == []
+
+    def test_a_client_who_left_the_project_gets_nothing(self, eager, admin, base, web, acme):
+        url = _add(admin, base)
+        ClientCompanyProject.objects.filter(company=acme.company).delete()
+        assert self._move(admin, url).data["told"] == 0
+        assert mail.outbox == []
+
+    def test_a_long_reason_is_refused(self, eager, admin, base, acme):
+        url = _add(admin, base)
+        refused = self._move(admin, url, reason="x" * 1001)
+        assert (refused.status_code, refused.data["error"]) == (400, "Keep the reason under 1,000 characters.")
+        assert _listed(admin, base)[0]["date"] == "2027-01-12"
+        assert self._move(admin, url, reason="").status_code == 200
+
+    def test_a_save_that_fails_sends_nothing(self, eager, admin, base, acme):
+        url = _add(admin, base)
+        assert self._move(admin, url, work_item_ids=[str(uuid4())]).status_code == 400
+        assert mail.outbox == [] and _listed(admin, base)[0]["date"] == "2027-01-12"
+
+    def test_the_client_is_checked_again_when_the_email_goes_out(self, eager, admin, base, web, acme, make_client):
+        """The email waits in a queue. By then the milestone can be another client's, or nobody's."""
+        lumen = make_client("Lumen", web).company
+        _add(admin, base, company_id=str(acme.company.id))
+        milestone = Milestone.objects.get()
+        details = (str(milestone.id), str(acme.company.id), "2027-01-12", "2041-01-26", "")
+        for company in (lumen, None):
+            Milestone.objects.update(company=company)
+            milestone_moved(*details)
+        assert mail.outbox == []
+        Milestone.objects.update(company=acme.company)
+        milestone_moved(*details)
+        assert [email.to for email in mail.outbox] == [[acme.user.email]]
+
+    def test_other_features_move_it_the_same_way(self, eager, admin, base, acme, django_capture_on_commit_callbacks):
+        _add(admin, base)
+        milestone = Milestone.objects.get()
+        with django_capture_on_commit_callbacks(execute=True):
+            assert move_milestone(milestone, date(2041, 1, 19), actor=admin.user) == 0
+            assert move_milestone(milestone, date(2041, 1, 26), actor=admin.user, tell_client=True, reason="Rain") == 1
+        assert [email.subject for email in mail.outbox] == ["First design moved to 26 January 2041"]
+        assert _listed(admin, base)[0]["date"] == "2041-01-26"
+
+    def test_the_year_is_named_when_it_is_another_one(self):
+        today = date(2026, 12, 23)
+        assert day_text(date(2026, 12, 3), today) == "3 December"
+        assert day_text(date(2027, 1, 26), today) == "26 January 2027"
+
+
+@pytest.mark.django_db(transaction=True)
+class TestAtTheSameMoment:
+    def _together(self, *calls):
+        def run(call):
+            try:
+                return call()
+            finally:
+                connection.close()
+
+        with ThreadPoolExecutor(len(calls)) as pool:
+            return list(pool.map(run, calls))
+
+    def test_two_people_move_it_and_the_client_gets_one_email(self, admin, base, web, member, make_client):
+        make_client("Acme", web)
+        url = _add(admin, base)
+        move = {"date": "2041-01-26", "tell_client": True}
+        with mock.patch("plane.utils.milestones.milestone_moved.delay") as send:
+            answers = self._together(
+                *(lambda client=client: client.patch(url, move, format="json") for client in (admin, member(20)))
+            )
+        assert sorted(answer.data["told"] for answer in answers) == [0, 1]
+        send.assert_called_once()
+
+    def test_two_people_link_the_same_work(self, admin, base, web, member):
+        url = _add(admin, base)
+        change = {"work_item_ids": [str(_issue(web).id)]}
+        answers = self._together(
+            *(lambda client=client: client.patch(url, change, format="json") for client in (admin, member(20)))
+        )
+        assert [answer.status_code for answer in answers] == [200, 200]
+        assert MilestoneWorkItem.objects.count() == 1
+
+
+PORTAL = "/api/portal/northside/milestones/"
+
+
+def _projects(client, **query):
+    response = client.get(PORTAL, query)
+    assert response.status_code == 200, response.data
+    return response.json()["projects"]
+
+
+def _names(client):
+    return [row["name"] for project in _projects(client) for row in project["milestones"]]
+
+
+class TestMilestonesInThePortal:
+    def test_two_clients_see_only_their_own(self, admin, base, web, make_project, make_client):
+        shop = make_project("SHOP", "Lumen shop")
+        acme, lumen = make_client("Acme", web), make_client("Lumen", web, shop)
+        for name, client in (("Acme draft", acme), ("Lumen draft", lumen), ("Team only", None)):
+            _add(admin, base, name=name, company_id=client and str(client.company.id))
+        _add(admin, f"/api/workspaces/northside/projects/{shop.id}", name="Shop opens")
+        assert _names(acme) == ["Acme draft"]
+        assert _names(lumen) == ["Shop opens", "Lumen draft"]
+        for client, others in ((acme, "Lumen"), (lumen, "Acme")):
+            seen = json.dumps(_projects(client))
+            assert others not in seen and "Team only" not in seen
+
+    def test_exactly_these_fields(self, admin, base, web, make_client):
+        acme = make_client("Acme", web)
+        done = _add(admin, base, name="Kick-off", date="2027-01-05", work_item_ids=[str(_issue(web).id)])
+        admin.patch(done, {"state": "done"}, format="json")
+        _add(admin, base, name="Launch", date="2027-02-01")
+        _add(admin, base, work_item_ids=[str(_issue(web, "completed").id)])
+        [project] = _projects(acme)
+        assert (project["project_name"], project["company_name"]) == ("Website", "Acme")
+        assert set(project) == {"project_name", "company_name", "milestones"}
+        first, second, third = project["milestones"]
+        assert first == {
+            "id": str(Milestone.objects.get(name="Kick-off").id),
+            "name": "Kick-off",
+            "date": "2027-01-05",
+            "color": "#1d4ed8",
+            "is_done": True,
+            "is_next": False,
+        }
+        assert [(row["name"], row["is_done"], row["is_next"]) for row in (second, third)] == [
+            ("First design", False, True),
+            ("Launch", False, False),
+        ]
+
+    def test_someone_who_works_at_two_clients_sees_both_apart(self, admin, base, web, make_client):
+        acme, lumen = make_client("Acme", web), make_client("Lumen", web)
+        ClientContact.objects.create(company=lumen.company, email="cleo@lumen.test", user=acme.user)
+        for client in (lumen, acme):
+            _add(admin, base, name=f"{client.company.name} draft", company_id=str(client.company.id))
+        assert [
+            (project["company_name"], [(row["name"], row["is_next"]) for row in project["milestones"]])
+            for project in _projects(acme)
+        ] == [("Acme", [("Acme draft", True)]), ("Lumen", [("Lumen draft", True)])]
+
+    @pytest.mark.parametrize("end", ["client_leaves", "archive_project", "delete_project", "delete", "team_only"])
+    def test_what_ends_it(self, end, admin, base, web, make_client):
+        acme = make_client("Acme", web)
+        url = _add(admin, base)
+        assert _names(acme) == ["First design"]
+        if end == "client_leaves":
+            ClientCompanyProject.objects.filter(company=acme.company).delete()
+        elif end == "archive_project":
+            Project.objects.filter(pk=web.pk).update(archived_at=timezone.now())
+        elif end == "delete_project":
+            Project.objects.filter(pk=web.pk).update(deleted_at=timezone.now())
+        elif end == "delete":
+            admin.delete(url)
+        else:
+            admin.patch(url, {"company_id": None}, format="json")
+        assert _projects(acme) == []
+
+    def test_a_new_date_shows_at_once_without_the_reason(self, admin, base, web, make_client):
+        acme = make_client("Acme", web)
+        url = _add(admin, base)
+        change = {"date": "2027-01-19", "tell_client": True, "reason": "The photos are late."}
+        admin.patch(url, change, format="json")
+        [project] = _projects(acme)
+        assert project["milestones"][0]["date"] == "2027-01-19"
+        assert "photos" not in json.dumps(project) and "12" not in project["milestones"][0]["date"]
+
+    def test_view_as_client_is_read_only(self, admin, base, web, make_client, member):
+        acme, lumen = make_client("Acme", web), make_client("Lumen", web)
+        _add(admin, base, company_id=str(acme.company.id))
+        assert _projects(admin, preview=str(acme.company.id)) == _projects(acme)
+        assert _projects(admin, preview=str(lumen.company.id)) == []
+        assert admin.post(f"{PORTAL}?preview={acme.company.id}", {}, format="json").status_code == 403
+        assert member(20).get(PORTAL, {"preview": str(acme.company.id)}).status_code == 404
+        # A client can't look around with it either
+        assert lumen.get(PORTAL, {"preview": str(acme.company.id)}).status_code == 404
+
+    def test_the_client_of_another_agency_and_everyone_else(self, admin, base, web, make_client, other_ws_project):
+        make_client("Acme", web)
+        _add(admin, base)
+        south = make_client("South client", other_ws_project, workspace=other_ws_project.workspace)
+        for client in (south, admin, _client(UserFactory())):
+            assert client.get(PORTAL).status_code == 404
+        assert south.get("/api/portal/southbank/milestones/").json() == {"projects": []}
+        assert APIClient().get(PORTAL).status_code == 401
+
+    def test_the_same_number_of_queries_for_one_and_many(self, admin, base, web, make_client):
+        acme = make_client("Acme", web)
+
+        def queries():
+            with CaptureQueriesContext(connection) as captured:
+                _projects(acme)
+            return len(captured)
+
+        _add(admin, base)
+        one = queries()
+        for _ in range(5):
+            _add(admin, base)
+        assert queries() == one
