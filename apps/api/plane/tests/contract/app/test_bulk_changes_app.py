@@ -43,6 +43,7 @@ from plane.tests.northside import (
     add_item,
     add_project,
     admin,
+    at_once,
     bakery,
     brand,
     cleo,
@@ -943,3 +944,40 @@ class TestTellingClients:
             assert not later.called
             change = set_values(admin, items, state_id=str(state_of(web, "completed").id)).data["change"]
         later.assert_called_once_with(args=[change["id"]], countdown=35)
+
+
+@pytest.mark.django_db(transaction=True)
+class TestAtTheSameMoment:
+    def _post(self, user, data, url=URL):
+        with mock.patch(ACTIVITY), mock.patch("plane.utils.bulk_changes.model_activity"):
+            return client_for(user).post(url, data, format="json")
+
+    def test_two_people_change_the_same_work(self, ws, web, items, person):
+        """Both changes go through, in whatever order they picked the work items, and nobody is on it twice."""
+        ana, ben = person(projects=[web]), person(projects=[web])
+        ids = [str(item.id) for item in items]
+
+        def change(user, issue_ids, **values):
+            values = {"people": {"ids": [str(ben.id)], "mode": "add"}, **values}
+            return self._post(user, {"kind": "set", "issue_ids": issue_ids, "values": values}).status_code
+
+        done = at_once(
+            lambda: change(ws.owner, ids, priority="high"),
+            lambda: change(ana, ids[::-1], target_date="2027-01-15"),
+        )
+        assert done == [201, 201]
+        for issue in Issue.objects.filter(id__in=ids):
+            assert (issue.priority, issue.target_date) == ("high", date(2027, 1, 15))
+        assert IssueAssignee.objects.filter(issue_id__in=ids, assignee=ben).count() == 3
+
+    def test_undo_pressed_twice(self, ws, items):
+        ids = [str(item.id) for item in items]
+        data = {"kind": "set", "issue_ids": ids, "values": {"priority": "high"}}
+        change = self._post(ws.owner, data).data["change"]
+
+        def undo():
+            return self._post(ws.owner, {}, f"{URL}{change['id']}/undo/").status_code
+
+        assert sorted(at_once(undo, undo)) == [200, 409]
+        assert set(Issue.objects.filter(id__in=ids).values_list("priority", flat=True)) == {"none"}
+        assert BulkChange.objects.get().kept == 0
