@@ -4,7 +4,7 @@
     "project_title": "Reguli",
     "description": "Reguli care fac pașii mărunți în locul dvs., de exemplu anunță un client când cererea lui este gata.",
     "project_description": "Reguli care funcționează în acest proiect. Unele funcționează în tot spațiul de lucru.",
-    "read_only": "Cereți unui administrator al spațiului de lucru sau liderului de proiect să modifice o regulă.",
+    "read_only": "Cereți unui administrator al spațiului de lucru sau al proiectului să modifice o regulă.",
     "new": "Regulă nouă",
     "tabs": {
       "rules": "Regulile dvs.",
@@ -492,6 +492,7 @@
       "with": "Cu {name}",
       "to": "Către {names}",
       "more_people": "{count, plural, one {și încă # persoană} few {și încă # persoane} other {și încă # de persoane}}",
+      "left_out": "Rămâne gol: {words}",
       "loading": "Se pregătește previzualizarea",
       "none": "Nu există încă nimic cu care să o arătăm.",
       "failed": "Nu am putut crea previzualizarea. Verificați părțile de mai sus.",

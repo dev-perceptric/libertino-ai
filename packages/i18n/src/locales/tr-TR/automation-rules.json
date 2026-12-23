@@ -4,7 +4,7 @@
     "project_title": "Kurallar",
     "description": "Küçük adımları sizin için atan kurallar, örneğin talebi hazır olduğunda müşteriye haber vermek.",
     "project_description": "Bu projede çalışan kurallar. Bazıları tüm çalışma alanında çalışır.",
-    "read_only": "Bir kuralı değiştirmek için çalışma alanı yöneticisine veya proje liderine başvurun.",
+    "read_only": "Bir kuralı değiştirmek için çalışma alanı veya proje yöneticisine başvurun.",
     "new": "Yeni kural",
     "tabs": {
       "rules": "Kurallarınız",
@@ -492,6 +492,7 @@
       "with": "Örnek: {name}",
       "to": "Kime: {names}",
       "more_people": "{count, plural, one {ve # kişi daha} other {ve # kişi daha}}",
+      "left_out": "Boş kalır: {words}",
       "loading": "Önizleme hazırlanıyor",
       "none": "Henüz gösterecek bir örnek yok.",
       "failed": "Önizleme hazırlanamadı. Yukarıdaki kısımları kontrol edin.",

@@ -4,7 +4,7 @@
     "project_title": "Rules",
     "description": "Rules that do the small steps for you, such as telling a client when their request is done.",
     "project_description": "Rules that work in this project. Some of them work in the whole workspace.",
-    "read_only": "Ask a workspace admin or project lead to change a rule.",
+    "read_only": "Ask an admin of the workspace or the project to change a rule.",
     "new": "New rule",
     "tabs": {
       "rules": "Your rules",
@@ -492,6 +492,7 @@
       "with": "With {name}",
       "to": "To {names}",
       "more_people": "{count, plural, one {and # more person} other {and # more people}}",
+      "left_out": "Stays empty: {words}",
       "loading": "Making a preview",
       "none": "There's nothing to show it with yet.",
       "failed": "We couldn't make a preview. Check the parts above.",

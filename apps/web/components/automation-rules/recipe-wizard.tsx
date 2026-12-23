@@ -71,7 +71,7 @@ const RecipeSteps = observer(function RecipeSteps(props: Props & { onRestart: ()
   const [where, setWhere] = useState(projectId ?? EVERYWHERE);
   const [answers, setAnswers] = useState(() => getFirstAnswers(recipe, t));
   const [hasChanges, setHasChanges] = useState(false);
-  const [next, setNext] = useState("on");
+  const [picked, setPicked] = useState("on");
   const [saved, setSaved] = useState<TAutomationRuleDetail>();
   // derived values
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
@@ -190,6 +190,7 @@ const RecipeSteps = observer(function RecipeSteps(props: Props & { onRestart: ()
   };
   // A module can bring a blank this wizard has no question for. That one is filled in in the builder.
   const canFinishHere = recipe.blanks.every(({ key }) => questions[key]);
+  const next = canFinishHere ? picked : "off";
 
   const content = fillRecipe(
     recipe,
@@ -249,7 +250,7 @@ const RecipeSteps = observer(function RecipeSteps(props: Props & { onRestart: ()
               },
             ]}
             value={next}
-            onChange={setNext}
+            onChange={setPicked}
           />
         </div>
       ),
@@ -262,7 +263,7 @@ const RecipeSteps = observer(function RecipeSteps(props: Props & { onRestart: ()
   };
 
   const handleSubmit = async () => {
-    const isOn = next === "on" && canFinishHere;
+    const isOn = next === "on";
     try {
       const rule = await rulesService.create(workspaceSlug, { ...content, ...(isOn ? { state: "on" as const } : {}) });
       setSaved(rule);

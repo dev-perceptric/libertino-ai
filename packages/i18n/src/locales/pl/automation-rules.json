@@ -4,7 +4,7 @@
     "project_title": "Reguły",
     "description": "Reguły, które wykonują drobne czynności, na przykład informują klienta, że jego zgłoszenie jest gotowe.",
     "project_description": "Reguły działające w tym projekcie. Niektóre działają w całej przestrzeni roboczej.",
-    "read_only": "O zmianę reguły można poprosić administratora przestrzeni roboczej lub lidera projektu.",
+    "read_only": "O zmianę reguły można poprosić administratora przestrzeni roboczej lub projektu.",
     "new": "Nowa reguła",
     "tabs": {
       "rules": "Własne reguły",
@@ -492,6 +492,7 @@
       "with": "Na przykładzie: {name}",
       "to": "Do: {names}",
       "more_people": "{count, plural, one {i jeszcze # osoba} few {i jeszcze # osoby} many {i jeszcze # osób} other {i jeszcze # osoby}}",
+      "left_out": "Pozostanie puste: {words}",
       "loading": "Przygotowywanie podglądu",
       "none": "Nie ma jeszcze nic, na czym można to pokazać.",
       "failed": "Nie udało się przygotować podglądu. Warto sprawdzić części powyżej.",

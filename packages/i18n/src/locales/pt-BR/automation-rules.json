@@ -4,7 +4,7 @@
     "project_title": "Regras",
     "description": "Regras que fazem os pequenos passos por você, como avisar um cliente quando a solicitação dele está pronta.",
     "project_description": "Regras que funcionam neste projeto. Algumas funcionam em todo o espaço de trabalho.",
-    "read_only": "Peça a um administrador do espaço de trabalho ou ao líder do projeto para alterar uma regra.",
+    "read_only": "Peça a um administrador do espaço de trabalho ou do projeto para alterar uma regra.",
     "new": "Nova regra",
     "tabs": {
       "rules": "Suas regras",
@@ -492,6 +492,7 @@
       "with": "Com {name}",
       "to": "Para {names}",
       "more_people": "{count, plural, one {e mais # pessoa} many {e mais # pessoas} other {e mais # pessoas}}",
+      "left_out": "Fica vazio: {words}",
       "loading": "Criando a prévia",
       "none": "Ainda não há nada com que mostrá-la.",
       "failed": "Não conseguimos criar a prévia. Verifique as partes acima.",

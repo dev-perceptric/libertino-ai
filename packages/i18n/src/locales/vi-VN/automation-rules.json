@@ -4,7 +4,7 @@
     "project_title": "Quy tắc",
     "description": "Quy tắc làm giúp bạn những bước nhỏ, chẳng hạn báo cho khách hàng khi yêu cầu của họ đã xong.",
     "project_description": "Những quy tắc hoạt động trong dự án này. Một số hoạt động trong toàn bộ không gian làm việc.",
-    "read_only": "Hãy nhờ quản trị viên không gian làm việc hoặc người phụ trách dự án thay đổi quy tắc.",
+    "read_only": "Hãy nhờ quản trị viên không gian làm việc hoặc quản trị viên dự án thay đổi quy tắc.",
     "new": "Quy tắc mới",
     "tabs": {
       "rules": "Quy tắc của bạn",
@@ -492,6 +492,7 @@
       "with": "Với {name}",
       "to": "Gửi đến {names}",
       "more_people": "{count, plural, one {và # người nữa} other {và # người nữa}}",
+      "left_out": "Sẽ để trống: {words}",
       "loading": "Đang tạo bản xem trước",
       "none": "Chưa có gì để minh họa.",
       "failed": "Chúng tôi không tạo được bản xem trước. Hãy kiểm tra các phần ở trên.",

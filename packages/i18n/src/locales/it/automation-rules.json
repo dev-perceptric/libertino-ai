@@ -4,7 +4,7 @@
     "project_title": "Regole",
     "description": "Regole che fanno i piccoli passi per Lei, per esempio avvisare un cliente quando la sua richiesta è conclusa.",
     "project_description": "Regole che funzionano in questo progetto. Alcune funzionano in tutto lo spazio di lavoro.",
-    "read_only": "Chieda a un amministratore dello spazio di lavoro o al responsabile del progetto di modificare una regola.",
+    "read_only": "Chieda a un amministratore dello spazio di lavoro o del progetto di modificare una regola.",
     "new": "Nuova regola",
     "tabs": {
       "rules": "Le Sue regole",
@@ -492,6 +492,7 @@
       "with": "Con {name}",
       "to": "A {names}",
       "more_people": "{count, plural, one {e # altra persona} many {e altre # persone} other {e altre # persone}}",
+      "left_out": "Resta vuoto: {words}",
       "loading": "Preparazione dell’anteprima",
       "none": "Non c’è ancora nulla con cui mostrarla.",
       "failed": "Non siamo riusciti a creare l’anteprima. Controlli le parti qui sopra.",
