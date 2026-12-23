@@ -59,13 +59,17 @@ export const GanttMilestoneMarks = observer(function GanttMilestoneMarks(props: 
       {marks.map(({ day, color, names, position }, index) => {
         const room = (marks[index + 1]?.position ?? Infinity) - position;
         return (
-          <li key={day} className="absolute inset-y-0" style={{ left: `${position}px`, color }}>
+          <li
+            key={day}
+            className="absolute inset-y-0 flex flex-col justify-end"
+            style={{ left: `${position}px`, color }}
+          >
             <span aria-hidden className="absolute inset-y-0 left-0 border-l border-dashed border-current" />
+            {/* At the bottom, where it covers the least work */}
             <Tooltip label={`${names}, ${formatDate(day)}`} layout="stacked">
               <span
-                className="pointer-events-auto sticky flex h-5.5 w-max items-center gap-1 rounded-r-sm bg-surface-1 px-1"
+                className="pointer-events-auto sticky bottom-0 flex h-5.5 w-max items-center gap-1 rounded-r-sm bg-surface-1 px-1"
                 style={{
-                  top: `${HEADER_HEIGHT}px`,
                   maxWidth: `${Math.min(MAX_LABEL_WIDTH, Math.max(MIN_LABEL_WIDTH, room - 2))}px`,
                 }}
               >

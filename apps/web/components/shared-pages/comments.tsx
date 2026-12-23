@@ -48,7 +48,9 @@ export function PageComments(props: TListProps) {
           header={
             <ActivityCommentHeader
               author={comment.author}
-              action={comment.is_client ? clientLabel && <Badge size="sm" variant="neutral" label={clientLabel} /> : teamLabel}
+              action={
+                comment.is_client ? clientLabel && <Badge size="sm" variant="neutral" label={clientLabel} /> : teamLabel
+              }
               timestamp={
                 <ActivityTimelineTimestamp
                   tooltip={`${renderFormattedDate(comment.created_at)} ${renderFormattedTime(comment.created_at)}`}

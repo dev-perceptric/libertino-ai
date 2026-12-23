@@ -94,9 +94,7 @@ export const SharedPageBanner = observer(function SharedPageBanner(props: Props)
           variant="secondary"
           size="sm"
           label={t("shared_pages.comments.open", { count: commentCount })}
-          render={
-            <Link href={updateQueryParams({ paramsToAdd: { [PAGE_TAB_PARAM]: CLIENT_COMMENTS_TAB } })} />
-          }
+          render={<Link href={updateQueryParams({ paramsToAdd: { [PAGE_TAB_PARAM]: CLIENT_COMMENTS_TAB } })} />}
         />
       }
     />

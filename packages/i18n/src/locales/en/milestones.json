@@ -41,7 +41,7 @@
       "reason_hint": "{client} reads this in the email.",
       "back": "Back",
       "silent": "Move without a message",
-      "tell": "Move and tell {client}",
+      "tell": "Move and send a message",
       "moved": "{name} moved",
       "told": "{count, plural, one {# person at {client} gets an email.} other {# people at {client} get an email.}}"
     },

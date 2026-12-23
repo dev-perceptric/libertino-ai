@@ -164,7 +164,7 @@ export const ProjectOverviewPage = observer(function ProjectOverviewPage(props: 
       />
       <ContentWrapper>
         <div className="flex h-full flex-col overflow-y-auto xl:flex-row xl:overflow-hidden">
-          <div className="flex min-w-0 flex-1 flex-col gap-8 px-page-x py-6 xl:overflow-y-auto">
+          <div className="flex min-w-0 flex-1 flex-col gap-8 px-page-x *:shrink-0 py-6 xl:overflow-y-auto">
             <div className="flex flex-col gap-1">
               <h1 className="text-h4-semibold break-words text-primary">{project.name}</h1>
               <p className="max-w-prose text-body-sm-regular break-words whitespace-pre-wrap text-tertiary">

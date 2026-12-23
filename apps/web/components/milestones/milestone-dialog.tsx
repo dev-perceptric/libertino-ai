@@ -121,34 +121,36 @@ function MoveStep(props: TMoveStepProps) {
         </DialogBody>
       </DialogMain>
       <DialogActions>
-        <span className="mr-auto">
+        <div className="flex w-full flex-wrap justify-end gap-2">
+          <span className="mr-auto">
+            <Button
+              variant="ghost"
+              size="md"
+              stretch="auto"
+              label={t("project_milestones.move.back")}
+              disabled={Boolean(busy)}
+              onClick={onBack}
+            />
+          </span>
           <Button
-            variant="ghost"
+            variant="secondary"
             size="md"
             stretch="auto"
-            label={t("project_milestones.move.back")}
-            disabled={Boolean(busy)}
-            onClick={onBack}
+            label={t("project_milestones.move.silent")}
+            loading={busy === "silent"}
+            disabled={busy === "tell"}
+            onClick={() => void handleMove(false)}
           />
-        </span>
-        <Button
-          variant="secondary"
-          size="md"
-          stretch="auto"
-          label={t("project_milestones.move.silent")}
-          loading={busy === "silent"}
-          disabled={busy === "tell"}
-          onClick={() => void handleMove(false)}
-        />
-        <Button
-          type="submit"
-          variant="primary"
-          size="md"
-          stretch="auto"
-          label={t("project_milestones.move.tell", { client: client.name })}
-          loading={busy === "tell"}
-          disabled={busy === "silent"}
-        />
+          <Button
+            type="submit"
+            variant="primary"
+            size="md"
+            stretch="auto"
+            label={t("project_milestones.move.tell")}
+            loading={busy === "tell"}
+            disabled={busy === "silent"}
+          />
+        </div>
       </DialogActions>
     </form>
   );
@@ -177,7 +179,11 @@ function LinkedWork(props: {
               <span className="shrink-0 text-caption-md-regular text-tertiary">{item.key}</span>
               <span className="min-w-0 flex-1 truncate text-body-xs-regular text-primary">{item.name}</span>
               {item.is_done && (
-                <TickOutline role="img" aria-label={t("project_milestones.done")} className="size-4 text-success-primary" />
+                <TickOutline
+                  role="img"
+                  aria-label={t("project_milestones.done")}
+                  className="size-4 text-success-primary"
+                />
               )}
               <IconButton
                 variant="ghost"

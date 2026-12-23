@@ -102,37 +102,39 @@ export function MilestoneTrack(props: { label: string; points: TMilestonePoint[]
             <li
               key={point.id}
               data-current={point.id === currentId || undefined}
-              className="relative flex gap-3 pb-5 last:pb-0 @lg:min-w-40 @lg:flex-1 @lg:flex-col @lg:gap-2 @lg:pr-4 @lg:pb-0"
+              className="relative flex gap-3 pb-5 last:pb-0 @lg:min-w-48 @lg:flex-1 @lg:flex-col @lg:gap-2 @lg:pr-4 @lg:pb-0"
             >
               {index < points.length - 1 && (
                 <span
                   aria-hidden
-                  className={cn(
-                    "absolute top-6 bottom-1 left-2.25 w-0.5 rounded-full @lg:top-2.25 @lg:right-1 @lg:bottom-auto @lg:left-6 @lg:h-0.5 @lg:w-auto",
-                    point.tone === "done" ? "bg-layer-3" : "bg-layer-2"
-                  )}
+                  className="absolute top-6 bottom-1 left-2.25 border-l-2 border-strong @lg:top-2.25 @lg:right-1 @lg:bottom-auto @lg:left-6 @lg:border-t-2 @lg:border-l-0"
                 />
               )}
               <PointMarker tone={point.tone} color={point.color} />
-              <div className="flex min-w-0 flex-1 items-start gap-1">
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="text-body-xs-medium break-words text-primary">{point.name}</span>
-                  <span className="text-caption-md-regular text-secondary">
-                    {formatDate(point.date)}
-                    {status && (
-                      <span className={cn("font-medium", { "text-danger-primary": point.tone === "late" })}>
-                        {" · "}
-                        {status}
-                      </span>
-                    )}
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <div className="flex items-start gap-1">
+                  <span
+                    title={point.name}
+                    className="min-w-0 flex-1 text-body-xs-medium break-words text-primary @lg:line-clamp-2"
+                  >
+                    {point.name}
                   </span>
-                  {point.details?.map((detail) => (
-                    <span key={detail} className="text-caption-md-regular break-words text-tertiary">
-                      {detail}
-                    </span>
-                  ))}
+                  {/* Taller than a line of text, which shouldn't push the date down */}
+                  {point.action && <span className="-my-1 shrink-0">{point.action}</span>}
                 </div>
-                {point.action}
+                <span className="flex flex-wrap gap-x-1.5 text-caption-md-regular text-secondary">
+                  <span>{formatDate(point.date)}</span>{" "}
+                  {status && (
+                    <span className={cn("font-medium", { "text-danger-primary": point.tone === "late" })}>
+                      {status}
+                    </span>
+                  )}
+                </span>
+                {point.details?.map((detail) => (
+                  <span key={detail} className="text-caption-md-regular break-words text-tertiary">
+                    {detail}
+                  </span>
+                ))}
               </div>
             </li>
           );

@@ -101,9 +101,7 @@ export function PortalDocumentPage(props: { documentId: string }) {
         </article>
       );
     if (error)
-      return (
-        <LoadErrorRow title={t("shared_pages.documents.document_load_error")} onRetry={() => void mutate()} />
-      );
+      return <LoadErrorRow title={t("shared_pages.documents.document_load_error")} onRetry={() => void mutate()} />;
     return <DocumentLoader />;
   };
 
