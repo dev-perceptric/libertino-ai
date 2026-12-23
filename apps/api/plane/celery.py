@@ -70,6 +70,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.exporter_expired_task.delete_old_s3_link",
         "schedule": crontab(hour=1, minute=30),  # UTC 01:30
     },
+    "check-every-day-to-delete-old-report-exports": {
+        "task": "plane.bgtasks.report_task.delete_old_exports",
+        "schedule": crontab(hour=1, minute=45),  # UTC 01:45
+    },
     "check-every-day-to-delete-file-asset": {
         "task": "plane.bgtasks.file_asset_task.delete_unuploaded_file_asset",
         "schedule": crontab(hour=2, minute=0),  # UTC 02:00

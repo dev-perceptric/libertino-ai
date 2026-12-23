@@ -16,6 +16,8 @@ PAGE_SECONDS = 2
 RECORDS_SECONDS = 10
 FILE_SECONDS = 30
 JOB_SECONDS = 60
+# Long files take most of their time to write, and nobody is waiting
+FILE_JOB_SECONDS = 10 * 60
 
 QUERY_CANCELED = "57014"
 
@@ -33,8 +35,8 @@ def limited_time(seconds):
         left = end - time.monotonic()
         if left <= 0:
             raise TooSlow
-        # On the driver's own cursor, so this doesn't count as a query itself
-        context["cursor"].cursor.execute(f"SET LOCAL statement_timeout = {max(1, int(left * 1000))}")
+        # Straight to the driver, so this doesn't count as a query itself
+        connection.connection.execute(f"SET LOCAL statement_timeout = {max(1, int(left * 1000))}")
         return execute(sql, params, many, context)
 
     try:

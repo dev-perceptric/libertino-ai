@@ -6,12 +6,14 @@
 
 # Python imports
 from datetime import date, timedelta
+from urllib.parse import quote
 
 # Django imports
 from django.core.cache import cache
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 from django.db.models.functions import Coalesce, Lower
+from django.http import HttpResponse, HttpResponseRedirect
 from django.utils import timezone
 
 # Third party imports
@@ -26,6 +28,7 @@ from plane.db.models import (
     Dashboard,
     Project,
     Report,
+    ReportExport,
     ReportSchedule,
     ReportSharing,
     User,
@@ -35,9 +38,11 @@ from plane.db.models import (
 from plane.utils.activity import changes_between, record_activity
 from plane.utils.client_portal import person_name
 from plane.utils.modules import NeedsModule
-from plane.utils.reporting.answers import job_key, records_answer, run_or_start_job
+from plane.utils.reporting.answers import asked_definition, job_key, records_answer, run_or_start_job
 from plane.utils.reporting.catalog import catalog_for
 from plane.utils.reporting.definition import MAX_VALUES, clean_definition
+from plane.utils.reporting.export import download_link, file_or_export
+from plane.utils.reporting.files import CONTENT_TYPES
 from plane.utils.reporting.periods import COMPARES, ReportError
 from plane.utils.reporting.query import Reader
 from plane.utils.time_tracking import is_workspace_admin, team_project_ids
@@ -95,6 +100,14 @@ class QuestionSerializer(DaySerializer):
                 for key, value in page.items()
             },
         }
+
+
+class ExportSerializer(DaySerializer):
+    format = serializers.ChoiceField(choices=list(CONTENT_TYPES))
+    name = serializers.CharField(max_length=100, allow_blank=True, default="")
+    definition = serializers.JSONField(allow_null=True, default=None)
+    # The reader's own words for columns and values
+    labels = serializers.DictField(default=dict)
 
 
 class RecordsSerializer(QuestionSerializer):
@@ -393,3 +406,45 @@ class ReportEndpoint(ReportsEndpoint):
             report.delete()
             record_activity(report, "deleted", actor=request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ReportExportEndpoint(ReportsBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug, report_id=None):
+        serializer = ExportSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        reader = self.reader(slug, data["today"], data["week_start"])
+        report = Report.readable_by(request.user, slug).get(pk=report_id) if report_id else None
+        file, export = file_or_export(
+            reader,
+            asked_definition(reader, report_id, data["definition"]),
+            format=data["format"],
+            name=data["name"] or (report.name if report else ""),
+            labels=data["labels"],
+            report=report,
+        )
+        if export:
+            return Response({"id": str(export.id), "email": request.user.email}, status=status.HTTP_202_ACCEPTED)
+        filename, content, content_type = file
+        response = HttpResponse(content, content_type=content_type)
+        response["Content-Disposition"] = f"attachment; filename*=UTF-8''{quote(filename)}"
+        return response
+
+
+class ReportDownloadEndpoint(ReportsBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def get(self, request, slug, export_id):
+        """The file of a finished export, for the person who asked."""
+        exports = ReportExport.objects.filter(workspace__slug=slug, owner=request.user)
+        export = exports.select_related("asset").get(pk=export_id)
+        if export.state == ReportExport.State.WAITING:
+            return Response({"state": export.state}, status=status.HTTP_202_ACCEPTED)
+        if export.state == ReportExport.State.FAILED:
+            raise ReportError("We couldn't make this file. Download the report again.")
+        link = download_link(export, request) if export.asset and export.expires_at > timezone.now() else None
+        if link is None:
+            raise ReportError(
+                "This link worked for seven days. Download the report again.", status=status.HTTP_410_GONE
+            )
+        return HttpResponseRedirect(link)
