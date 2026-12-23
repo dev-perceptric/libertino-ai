@@ -105,14 +105,14 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
   const canView = isAdmin || allowPermissions([EUserPermissions.MEMBER], EUserPermissionsLevel.WORKSPACE);
   const days = isPhone ? DAYS_IN_WEEK : view.span;
   const { data: plan, error, mutate } = usePlan(workspaceSlug, { first: view.first, days }, { canView, isDragging });
-  const { changes, questions } = usePlanChange(workspaceSlug, plan);
+  const { changes, questions, isAsking } = usePlanChange(workspaceSlug, plan);
   // A list on a phone has its own way to group
   const shownView = useMemo(() => (isPhone ? { ...view, by: "person" as const } : view), [isPhone, view]);
   const rows = usePlanRows(plan, shownView);
   const foldedProjects = useMemo(() => new Set(folded ?? NOTHING_FOLDED), [folded]);
   const undoable = plan?.undo;
   // While a dialog is open, undo would change what's behind it
-  const undoId = open ? undefined : undoable?.id;
+  const undoId = open || isAsking ? undefined : undoable?.id;
 
   useEffect(() => {
     if (!undoId) return;

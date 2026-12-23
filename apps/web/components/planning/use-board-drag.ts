@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 // plane imports
 import type { TBooking } from "@plane/types";
@@ -70,7 +70,9 @@ export const useBoardDrag = (options: TOptions) => {
   const [isActive, setIsActive] = useState(false);
   // refs
   const latest = useRef(options);
-  latest.current = options;
+  useLayoutEffect(() => {
+    latest.current = options;
+  }, [options]);
   const wasDragged = useRef(false);
 
   useAutoScroller(options.scrollRef, isActive, NAME_WIDTH, HEADER_HEIGHT);

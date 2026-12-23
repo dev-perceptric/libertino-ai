@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 // plane imports
 import { ConfirmDialog } from "@plane/blocks/dialog";
@@ -60,7 +60,7 @@ export type TPlanChange = {
 export const usePlanChange = (
   workspaceSlug: string,
   plan: TPlan | undefined
-): { changes: TPlanChange; questions: ReactNode } => {
+): { changes: TPlanChange; questions: ReactNode; isAsking: boolean } => {
   // states
   const [question, setQuestion] = useState<TQuestion | null>(null);
   // hooks
@@ -68,7 +68,9 @@ export const usePlanChange = (
   const { t } = useTranslation();
   // The functions stay the same, so what they're passed to isn't drawn again
   const translate = useRef(t);
-  translate.current = t;
+  useLayoutEffect(() => {
+    translate.current = t;
+  }, [t]);
   const lastToast = useRef<string | null>(null);
 
   const changes = useMemo((): TPlanChange => {
@@ -172,5 +174,5 @@ export const usePlanChange = (
     </>
   );
 
-  return { changes, questions };
+  return { changes, questions, isAsking: Boolean(question) };
 };
