@@ -42,7 +42,7 @@ ACTIONS = {
     "hand_over": lambda client, one, two, user, project: change(client, "hand_over", one, two, user_id=str(user.id)),
     "split": lambda client, one, two, user, project: change(client, "split", one, on="2027-01-05"),
     "copy_week": lambda client, one, two, user, project: change(
-        client, "copy_week", user_id=str(one.user_id), first_day="2027-01-04"
+        client, "copy_week", user_id=str(two.user_id), first_day="2027-01-11"
     ),
     "repeat": lambda client, one, two, user, project: post(
         client, new(project, user, repeat={"every": "week", "until": "2027-02-01"})

@@ -123,6 +123,12 @@ class Booking(BaseModel):
 
         return PlanAccess(user, Workspace.objects.get(slug=slug)).bookings()
 
+    def history_for(self, user):
+        from plane.utils.planning.access import PlanAccess
+        from plane.utils.planning.history import BookingHistory
+
+        return BookingHistory(PlanAccess(user, self.workspace), self)
+
     def webhook_data(self):
         return {
             "project_id": self.project_id,

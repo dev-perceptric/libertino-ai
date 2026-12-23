@@ -510,6 +510,61 @@ class TestHistory:
         [row] = history(admin, booking)
         assert (row["field"], row["new"]) == ("work_item", {"id": str(item.id), "name": "WEB-1"})
 
+    def test_hides_a_work_item_that_moved_to_a_private_project(self, ws, admin, as_marco, ana, project, secret, book):
+        item = Issue.objects.create(name="Hush page", project=project, workspace=ws)
+        booking = book(ana, issue=item)
+        Issue.objects.filter(pk=item.pk).update(project=secret)
+        assert patch(admin, booking, issue_id=None).status_code == 200
+        [row] = history(as_marco, booking)
+        assert (row["field"], row["old"], row["new"]) == ("work_item", None, None)
+
+    def test_hides_a_project_that_is_private_by_now(self, ws, admin, as_marco, ana, marco, project, shop, book):
+        """Everything written while the booking was on it: its name, its work items and the notes."""
+        item = Issue.objects.create(name="Shop page", project=shop, workspace=ws)
+        booking = book(ana, project=shop, note="older secret")
+        patch(admin, booking, note="old secret", issue_id=str(item.id), minutes=60, divide="per_day")
+        booking.refresh_from_db()
+        patch(admin, booking, project_id=str(project.id), note="Homepage")
+        booking.refresh_from_db()
+        patch(admin, booking, note="Homepage, second round")
+        everything = history(as_marco, booking)
+        assert {"name": "Shop", "id": str(shop.id)} in [row["old"] for row in everything]
+        shop.network = 0
+        shop.save()
+        rows = history(as_marco, booking)
+        assert len(rows) == len(everything)
+        for hidden in ("Shop", "SHOP", "secret", str(shop.id), str(item.id)):
+            assert hidden not in str(rows)
+        assert [(row["old"], row["new"]) for row in rows if row["field"] == "note"] == [
+            ("Homepage", "Homepage, second round"),
+            (None, "Homepage"),
+            (None, None),
+        ]
+        assert {"divide", "minutes"} <= {row["field"] for row in rows}
+        assert "old secret" in str(history(admin, booking))
+        ProjectMemberFactory(project=shop, workspace=ws, member=marco, role=15)
+        assert "old secret" in str(history(as_marco, booking))
+
+    def test_hides_what_happened_while_it_was_a_hidden_maybe(self, ws, admin, as_marco, as_lead, ana, project, book):
+        PlanSettings.objects.create(workspace=ws, shows_maybe=False)
+        made = post(admin, new(project, ana, is_firm=False, note="a")).data["bookings"][0]
+        booking = Booking.objects.get(pk=made["id"])
+        for fields in ({"note": "Deal at risk"}, {"note": "fine", "is_firm": True}, {"note": "On track"}):
+            assert patch(admin, booking, **fields).status_code == 200
+            booking.refresh_from_db()
+        rows = history(as_marco, booking)
+        assert {(row["field"], str(row["old"]), str(row["new"])) for row in rows} == {
+            ("note", "fine", "On track"),
+            ("note", "None", "fine"),
+            ("is_firm", "False", "True"),
+        }
+        data = as_marco.get(f"{BASE}/activity/booking/{booking.id}/").data
+        assert data["total"] == 3
+        for client in (admin, as_lead):
+            assert "Deal at risk" in str(history(client, booking))
+        PlanSettings.objects.update(shows_maybe=True)
+        assert "Deal at risk" in str(history(as_marco, booking))
+
     def test_a_private_booking_has_none_for_others(self, as_marco, ana, secret, book):
         assert as_marco.get(f"{BASE}/activity/booking/{book(ana, project=secret).id}/").status_code == 404
 

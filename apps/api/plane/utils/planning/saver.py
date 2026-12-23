@@ -108,7 +108,7 @@ class BookingSaver:
         if not repeat:
             return self._write("book", bookings)
         copies, left_out = self._repeat(bookings, repeat)
-        return self._write("repeat", [*bookings, *copies], left_out=len(left_out))
+        return self._write("repeat", [*bookings, *copies], left_out=left_out)
 
     @transaction.atomic
     def change(
@@ -127,7 +127,7 @@ class BookingSaver:
         self._check([target], add_people)
         if repeat:
             copies, left_out = self._repeat([target], repeat)
-            return self._write("repeat", [target, *copies], left_out=len(left_out))
+            return self._write("repeat", [target, *copies], left_out=left_out)
         if scope != ALL:
             series = uuid4() if scope == LATER and target.series else None
             for row in rows:
@@ -161,6 +161,7 @@ class BookingSaver:
         rows = self._pick(picked)
         self._look_up_one(user_id, placeholder_id)
         self._give(rows, user_id, placeholder_id)
+        self._leave_repeats(rows)
         self._check(rows, add_people)
         return self._write("hand_over", rows)
 
@@ -176,6 +177,7 @@ class BookingSaver:
         self._give(rows, user_id, placeholder_id)
         self._check_team(rows)
         kept, idle = self._with_hours(rows)
+        self._leave_repeats(kept)
         self._check(kept or rows, add_people)
         return self._write("hand_over", kept, left_out=len(idle))
 
@@ -206,7 +208,8 @@ class BookingSaver:
     def copy_week(self, *, first_day: date, user_id=None, placeholder_id=None, add_people=False) -> Saved:
         """Copy what someone has in these seven days to the next seven.
 
-        Left out and counted: bookings that run into the next week already, and those that would fall on days off.
+        Left out and counted: bookings that run or repeat into the next week already, those that would fall on days
+        off, and those of closed projects.
         """
         self._look_up_one(user_id, placeholder_id)
         last_day, week = first_day + timedelta(days=6), timedelta(days=7)
@@ -221,7 +224,13 @@ class BookingSaver:
         if not allowed:
             self._allow(rows)
         self._check_team(allowed)
-        inside = [row for row in allowed if row.last_day <= last_day and row.project.archived_at is None]
+        next_week = Booking.objects.filter(first_day__lte=last_day + week, last_day__gt=last_day)
+        repeated = set(next_week.filter(series__in={row.series for row in allowed}).values_list("series", flat=True))
+        inside = [
+            row
+            for row in allowed
+            if row.last_day <= last_day and row.series not in repeated and row.project.archived_at is None
+        ]
         hours, copies = self._hours(inside), []
         for row in inside:
             minutes = sum(amount for day, amount in hours[row.id] if day >= first_day)
@@ -230,9 +239,9 @@ class BookingSaver:
                 copies.append(self._copy(row, **days))
                 if row.divide == BookingDivide.TOTAL:
                     copies[-1].minutes = minutes
-        kept, idle = self._with_hours(copies)
+        kept = self._that_fit(copies)
         self._check(kept, add_people)
-        return self._write("copy_week", kept, left_out=len(allowed) - len(inside) + len(idle))
+        return self._write("copy_week", kept, left_out=len(allowed) - len(inside) + len(copies) - len(kept))
 
     @transaction.atomic
     def undo(self, change_id: UUID) -> Saved:
@@ -404,8 +413,8 @@ class BookingSaver:
         self.writer.attach([copied])
         return copied
 
-    def _repeat(self, bookings, repeat) -> tuple[list[Booking], list[Booking]]:
-        """Make the later ones of each. Returns those with a working day, and those without."""
+    def _repeat(self, bookings, repeat) -> tuple[list[Booking], int]:
+        """Make the later ones of each. Returns those that fit on their days, and how many don't."""
         copies = []
         for row in bookings:
             days = occurrences(row.first_day, row.last_day, **repeat)
@@ -413,7 +422,8 @@ class BookingSaver:
             copies += [self._copy(row, first_day=first, last_day=last, series=row.series) for first, last in days[1:]]
             if len(bookings) + len(copies) > MAX_BOOKINGS:
                 raise BookingError(TOO_MANY)
-        return self._with_hours(copies)
+        kept = self._that_fit(copies)
+        return kept, len(copies) - len(kept)
 
     # Checking
 
@@ -485,6 +495,11 @@ class BookingSaver:
         """The ones with a working day, and the ones without."""
         hours = self._hours(bookings)
         return [row for row in bookings if hours[row.id]], [row for row in bookings if not hours[row.id]]
+
+    def _that_fit(self, copies) -> list[Booking]:
+        """The ones with a working day. With days off in between, a total can also be too much for the days left."""
+        hours = self._hours(copies)
+        return [row for row in copies if hours[row.id] and max(amount for _, amount in hours[row.id]) <= MAX_MINUTES]
 
     def _hours(self, bookings) -> dict[UUID, list[tuple[date, int]]]:
         if not bookings:
