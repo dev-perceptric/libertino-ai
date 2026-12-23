@@ -9,14 +9,23 @@ import { observer } from "mobx-react";
 import { Button } from "@makeplane/propel/components/button";
 import { Loader } from "@plane/blocks/skeleton";
 import { useTranslation } from "@plane/i18n";
-import type { TDashboardChart } from "@plane/types";
+import type { TDashboardChart, TReportBar } from "@plane/types";
 import { cn } from "@plane/utils";
 // hooks
 import { useChartData } from "@/hooks/use-dashboards";
 // local imports
-import { BarsChart, DonutChart, LineChart, NumberChart } from "./charts";
+import { BarsChart, DonutChart, LineChart, NumberChart, REST_COLOR } from "./charts";
+import { useChartValue, useRowLabel, useShortChartValue } from "./helper";
 
 const CHARTS = { number: NumberChart, bars: BarsChart, donut: DonutChart, line: LineChart };
+
+// The same as the progress bar on a project's overview
+const STATUS_COLORS: Record<string, string> = {
+  todo: "text-placeholder",
+  started: "text-[color:var(--background-color-info-primary)]",
+  waiting: "text-[color:var(--background-color-warning-primary)]",
+};
+const getStatusColor = ({ key }: Pick<TReportBar, "key">) => STATUS_COLORS[String(key)] ?? REST_COLOR;
 
 /** The inside of a chart, with its numbers loaded. */
 export const ChartView = observer(function ChartView(props: { workspaceSlug: string; chart: TDashboardChart }) {
@@ -24,6 +33,9 @@ export const ChartView = observer(function ChartView(props: { workspaceSlug: str
   // hooks
   const { data, error, mutate, isHidden } = useChartData(workspaceSlug, chart.measure, chart.split);
   const { t } = useTranslation();
+  const formatValue = useChartValue(chart.measure);
+  const formatShortValue = useShortChartValue(chart.measure);
+  const getLabel = useRowLabel(chart.split);
   const Chart = CHARTS[chart.kind];
 
   if (isHidden) return <p className="text-body-xs-regular text-tertiary">{t("dashboards.admins_only")}</p>;
@@ -33,7 +45,13 @@ export const ChartView = observer(function ChartView(props: { workspaceSlug: str
     return isEmpty ? (
       <p className="text-body-xs-regular text-tertiary">{t("dashboards.nothing")}</p>
     ) : (
-      <Chart chart={chart} data={data} />
+      <Chart
+        data={data}
+        formatValue={formatValue}
+        formatShortValue={formatShortValue}
+        getLabel={getLabel}
+        getColor={chart.split === "status" ? getStatusColor : undefined}
+      />
     );
   }
   if (error)

@@ -72,7 +72,7 @@ export class ReportsService extends APIService {
 
   async list(
     workspaceSlug: string,
-    params: { show?: "all" | "mine" | "unused"; project?: string; limit?: number }
+    params: { show?: "all" | "mine" | "unused"; project?: string } & TPage
   ): Promise<TReportList> {
     return this.get(`/api/workspaces/${workspaceSlug}/reports/`, { params })
       .then((response) => response?.data)

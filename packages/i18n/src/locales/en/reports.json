@@ -29,6 +29,8 @@
       "last_opened": "Last opened",
       "last_opened_ago": "Last opened {time}",
       "never": "Never",
+      "never_opened": "Never opened",
+      "actions": "Actions",
       "more": "More for {name}",
       "open": "Open",
       "copy": "Make a copy",
@@ -65,6 +67,7 @@
       "title": "New report",
       "about": "What's your report about?",
       "about_description": "You can change everything else later.",
+      "about_required": "Pick one to go on.",
       "hours": "Who worked how long, for whom.",
       "work_items": "What's open, late or finished.",
       "projects": "How each project is doing.",
@@ -197,21 +200,12 @@
       "add_split": "Add another",
       "remove_split": "Remove the split by {name}",
       "columns": "Columns",
-      "add_column": "Add columns",
       "move_up": "Move {name} up",
       "move_down": "Move {name} down",
       "remove_column": "Remove {name}",
       "show_as": "Show as",
       "chart_number": "Number in the chart",
-      "sort": "Sort by",
-      "sort_auto": "Best order for this report",
-      "sort_down": "Highest first",
-      "sort_up": "Lowest first",
-      "sort_a_z": "A to Z",
-      "sort_z_a": "Z to A",
-      "sort_newest": "Newest first",
-      "sort_oldest": "Oldest first",
-      "sort_direction": "Which way to sort"
+      "columns_count": "{count, plural, one {# column} other {# columns}}"
     },
     "chart": {
       "table": "Table",
@@ -221,6 +215,7 @@
       "stacked": "Stacked bars",
       "donut": "Donut",
       "others": "{count, plural, one {# other} other {# others}}",
+      "more_in_table": "{count, plural, one {# more is in the table below.} other {# more are in the table below.}}",
       "title": "{number} {split}",
       "by": {
         "client": "by client",
@@ -247,7 +242,6 @@
     "filter": {
       "add": "Filter",
       "label": "Filters",
-      "field": "Filter by",
       "how": "How to filter by {name}",
       "is": "Is",
       "is_not": "Isn't",
@@ -279,10 +273,10 @@
       "change": "Change the filter {name}",
       "remove": "Remove the filter {name}",
       "remove_all": "Remove filters",
-      "done": "Done",
       "hidden_client": "A client you can't see",
       "hidden_project": "A project you can't see",
-      "hidden_person": "A person you can't see"
+      "hidden_person": "A person you can't see",
+      "select_all": "Select all"
     },
     "result": {
       "loading": "Working out your numbers",
@@ -295,19 +289,16 @@
       "refused": "We couldn't show this report",
       "scope": "You see {seen} of {all} projects, so your numbers can differ from someone else's.",
       "overlap": "Work shared by two people counts for both, so the rows can add up to more than the total.",
+      "overlap_label": "Work with two labels counts for both, so the rows can add up to more than the total.",
       "hidden": "You don't have access to this number",
-      "hidden_columns": "{names} left out, because you don't have access to it.",
       "behind": "{name}, {column}: {value}. See what's behind it",
       "table": "Report table",
       "rows": "{shown} of {count, plural, one {# row} other {# rows}}",
       "show_more": "Show more"
     },
     "records": {
-      "title": "What's behind this number",
-      "close": "Close",
       "count": "{count, plural, one {# record} other {# records}}",
       "empty": "Nothing adds up to this number.",
-      "empty_description": "It's zero, so there's nothing to list.",
       "part_billable_share": "{part} billable of {whole} worked is {share}",
       "part_done_share": "{part} done of {whole} is {share}"
     },
@@ -336,6 +327,7 @@
       "not_yours": "Your changes aren't saved. Make a copy to keep them."
     },
     "share": {
+      "title": "Share this report",
       "action": "Share",
       "who": "Who can open it",
       "private": "Only me",
@@ -364,6 +356,7 @@
       "waiting": "Your file isn't ready yet",
       "waiting_description": "Try the link again in a few minutes.",
       "started": "Your download starts now",
+      "not_found": "We couldn't find this file. Download the report again.",
       "ended": "This link has ended. Download the report again to get a new file."
     },
     "delete": {

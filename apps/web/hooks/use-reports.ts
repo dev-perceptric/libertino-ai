@@ -27,6 +27,11 @@ const ASK_AGAIN_AFTER = 3000;
 // Asking again won't make a refused report work, and there's a button for the rest
 const ANSWER_ONCE = { shouldRetryOnError: false, revalidateOnFocus: false };
 
+const getOffsets = (limit: number): number[] =>
+  Array.from({ length: Math.ceil(limit / CHUNK) }, (_, index) => index * CHUNK);
+
+const getChunk = (limit: number, offset: number) => ({ limit: Math.min(CHUNK, limit - offset), offset });
+
 /** Guests and clients never load reports. */
 export const useCanSeeReports = (workspaceSlug: string): boolean => {
   const { allowPermissions } = useUserPermissions();
@@ -51,7 +56,14 @@ export const useReports = (
   const { show = "all", project = "", limit } = params;
   const list = useSWR(
     canView ? `${REPORTS_KEY}_${workspaceSlug}_${show}_${project}_${limit}` : null,
-    () => reportsService.list(workspaceSlug, { show, limit, ...(project ? { project } : {}) }),
+    async () => {
+      const [first, ...rest] = await Promise.all(
+        getOffsets(limit).map((offset) =>
+          reportsService.list(workspaceSlug, { show, ...getChunk(limit, offset), ...(project ? { project } : {}) })
+        )
+      );
+      return { ...first, results: [first, ...rest].flatMap(({ results }) => results) };
+    },
     { keepPreviousData: true, shouldRetryOnError: false }
   );
   return { ...list, canView };
@@ -95,11 +107,6 @@ export const useReportSchedule = (workspaceSlug: string, reportId?: string) =>
     },
     ANSWER_ONCE
   );
-
-const getOffsets = (limit: number): number[] =>
-  Array.from({ length: Math.ceil(limit / CHUNK) }, (_, index) => index * CHUNK);
-
-const getChunk = (limit: number, offset: number) => ({ limit: Math.min(CHUNK, limit - offset), offset });
 
 const wait = (milliseconds: number) =>
   new Promise<void>((resolve) => {

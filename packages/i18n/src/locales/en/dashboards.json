@@ -81,6 +81,7 @@
     },
     "nobody": "Not assigned",
     "others": "{count, plural, one {# other} other {# others}}",
+    "behind": "{name}: {value}. See what's behind it",
     "nothing": "Nothing to show right now.",
     "admins_only": "Only admins can see this."
   }

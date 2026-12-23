@@ -7,11 +7,13 @@
 import { useCallback } from "react";
 // plane imports
 import { useTranslation } from "@plane/i18n";
-import type { TChartKind, TChartMeasure, TChartRow, TChartSplit, TDashboardChart } from "@plane/types";
+import type { TChartKind, TChartMeasure, TChartSplit, TDashboardChart, TReportBar } from "@plane/types";
 // components
 import { getIntlLocale, parseDay, useDuration } from "@/components/time-tracking/helper";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
+
+const NOTHING = "–";
 
 export const COLUMNS = 4;
 export const MAX_CHARTS = 30;
@@ -78,7 +80,8 @@ export const useChartValue = (measure: TChartMeasure) => {
   const formatDuration = useDuration();
   const currency = currentWorkspace?.currency ?? "USD";
   return useCallback(
-    (value: number) => {
+    (value: number | null) => {
+      if (value === null) return NOTHING;
       if (measure === "hours") return formatDuration(value);
       return new Intl.NumberFormat(
         getIntlLocale(currentLocale),
@@ -96,7 +99,8 @@ export const useShortChartValue = (measure: TChartMeasure) => {
   const { currentWorkspace } = useWorkspace();
   const currency = currentWorkspace?.currency ?? "USD";
   return useCallback(
-    (value: number) => {
+    (value: number | null) => {
+      if (value === null) return NOTHING;
       const locale = getIntlLocale(currentLocale);
       if (measure === "hours" && (value === 0 || value >= 60))
         return new Intl.NumberFormat(locale, {
@@ -122,10 +126,10 @@ export const useShortChartValue = (measure: TChartMeasure) => {
 export const useRowLabel = (split: TChartSplit) => {
   const { t, currentLocale } = useTranslation();
   return useCallback(
-    ({ key, name }: TChartRow) => {
+    ({ key, name }: Pick<TReportBar, "key" | "name">) => {
       if (split === "week")
         return new Intl.DateTimeFormat(getIntlLocale(currentLocale), { day: "numeric", month: "short" }).format(
-          parseDay(key ?? "")
+          parseDay(String(key ?? ""))
         );
       if (split === "status") return t(`project_overview.progress.${key}`);
       if (key) return name ?? "";
