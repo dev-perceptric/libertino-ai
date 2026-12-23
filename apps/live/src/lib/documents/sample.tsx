@@ -25,12 +25,13 @@ const schema = z
 
 type TSampleData = z.infer<typeof schema>;
 
+// Whole amounts, for currencies without cents
 const AMOUNTS = [
   { quantity: "1", amount: "1200.00" },
-  { quantity: "1", amount: "3400.50" },
+  { quantity: "1", amount: "3400.00" },
   { quantity: "2.5", amount: "250.00" },
 ];
-const TOTAL = "4850.50";
+const TOTAL = "4850.00";
 
 const Body = ({ data, style, language, format }: TBodyProps<TSampleData>) => {
   const text = SAMPLE_TEXTS[language];

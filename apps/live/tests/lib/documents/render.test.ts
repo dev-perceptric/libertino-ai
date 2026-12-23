@@ -73,7 +73,7 @@ describe("the sample document", () => {
     ])
       expect(text).toContain(plain(part));
     const format = formatFor(language);
-    expect(text).toContain(plain(format.money("4850.5", "USD")));
+    expect(text).toContain(plain(format.money("4850", "USD")));
     expect(text).toContain(plain(format.date(DATA.date)));
     expect(text).toContain(plain(COMMON_TEXTS[language].page.replace("{page}", "1").replace("{total}", "1")));
   });
@@ -109,6 +109,33 @@ describe("the sample document", () => {
     );
     const all = pages.join(" ");
     expect(words.filter((word) => !all.includes(word))).toEqual([]);
+  });
+
+  it.each([25, 60, 90])("shows every line of a description of %i short lines", async (count) => {
+    const notes = Array.from({ length: count }, (_, index) => `q${index}q`);
+    const pages = await read(
+      await draw({
+        data: {
+          ...DATA,
+          total: "5.00",
+          lines: [...lines(3), { description: notes.join("\n"), quantity: "1", amount: "5.00" }],
+        },
+      })
+    );
+    const all = pages.join(" ");
+    expect(notes.filter((note) => !all.includes(note))).toEqual([]);
+  });
+
+  it("shows every letter of a long description without spaces or in wide letters", async () => {
+    const words = Array.from({ length: 160 }, (_, index) => `第${index}回の`);
+    for (const description of [words.join(""), words.join("\n"), "W".repeat(990)]) {
+      const pages = await read(
+        await draw({ data: { ...DATA, total: "5.00", lines: [{ description, quantity: "1", amount: "5.00" }] } })
+      );
+      const all = plain(pages.join(""));
+      if (description.startsWith("W")) expect(all.split("W")).toHaveLength(991);
+      else expect(words.filter((word) => !all.includes(word))).toEqual([]);
+    }
   });
 
   it("breaks no word of a mixed alphabet, and draws no hyphen", async () => {
@@ -148,6 +175,19 @@ describe("the sample document", () => {
     expect(pages.reduce((sum, page) => sum + rows(page), 0)).toBe(count);
   });
 
+  it("makes room for a footer in wide letters", async () => {
+    // One line per row, so every line of the footer counts
+    const short = Array.from({ length: 60 }, (_, index) => ({
+      description: `Round ${index + 1}`,
+      quantity: "1",
+      amount: "1",
+    }));
+    const rowsAbove = async (footer: string) =>
+      (await read(await draw({ style: { footer }, data: { ...DATA, lines: short, total: "1" } }))).map(rows);
+    // 45 fit on a line
+    expect(await rowsAbove("株".repeat(300))).toEqual(await rowsAbove(Array(7).fill("株").join("\n")));
+  });
+
   it("shows the logo in place of the name", async () => {
     const png = await sharp({ create: { width: 40, height: 20, channels: 4, background: "#ff000080" } })
       .png()
@@ -156,6 +196,18 @@ describe("the sample document", () => {
     expect(pdf.toString("latin1")).toContain("/Subtype /Image");
     expect((await read(pdf))[0]).not.toContain("Northside Studio");
     expect((await draw()).toString("latin1")).not.toContain("/Subtype /Image");
+  });
+
+  it("doesn't let a name nobody sees stop the document", async () => {
+    const png = await sharp({ create: { width: 40, height: 20, channels: 4, background: "#ff0000" } })
+      .png()
+      .toBuffer();
+    const logo = `data:image/png;base64,${png.toString("base64")}`;
+    for (const name of ["סטודיו", "ستوديو", "สตูดิโอ"]) {
+      expect((await read(await draw({ style: { logo, name } })))[0]).toContain("Main Street 1");
+      await expect(draw({ style: { name } })).rejects.toMatchObject({ code: "unsupported_characters" });
+    }
+    await expect(draw({ style: { logo, name: "סטודיו", footer: "ไ" } })).rejects.toMatchObject({ characters: "ไ" });
   });
 
   it("uses the page size and the font", async () => {

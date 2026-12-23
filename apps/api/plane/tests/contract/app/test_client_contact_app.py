@@ -383,21 +383,28 @@ class TestSavingAndInviting:
         team.post(CLIENTS, {"name": "Diner", "email": "ed@diner.test"}, format="json")
         assert _switches(ClientCompany.objects.get(name="Diner")) == [(True, True)]
 
-    def test_being_first_gives_both_switches_back(self, team, acme):
-        """Someone saved with both switches off still gets them when they're the first to be invited."""
-        contact = _saved(acme, can_approve=False)
+    def test_being_first_keeps_what_an_admin_turned_off(self, team, acme):
+        contact = _saved(acme)
+        team.patch(_contacts_url(acme, contact), {"can_approve": False}, format="json")
         team.post(_contacts_url(acme, contact))
-        assert _switches(acme) == [(True, True)]
+        assert _switches(acme) == [(False, True)]
 
     def test_inviting_again_leaves_the_switches_alone(self, team, acme):
         contact = _saved(acme, invited_at=timezone.now(), can_approve=False)
         team.post(_contacts_url(acme, contact))
         assert _switches(acme) == [(False, False)]
 
-    def test_first_again_after_everyone_is_removed(self, team, acme):
-        gone = _joined(acme)
-        assert team.delete(_contacts_url(acme, gone)).status_code == 200
-        team.post(_contacts_url(acme), {"email": "next@acme.test"}, format="json")
+    def test_nobody_is_first_again_after_everyone_is_removed(self, team, acme):
+        """Whoever comes next isn't given the invoices of the person who left."""
+        team.post(_contacts_url(acme), {"email": "cleo@acme.test"}, format="json")
+        assert _switches(acme) == [(True, True)]
+        assert team.delete(_contacts_url(acme, acme.contacts.get())).status_code == 200
+        team.post(_contacts_url(acme), {"email": "intern@acme.test"}, format="json")
+        assert _switches(acme) == [(True, False)]
+
+    def test_someone_removed_before_being_invited_was_not_the_first(self, team, acme):
+        assert team.delete(_contacts_url(acme, _saved(acme, "saved@acme.test"))).status_code == 200
+        team.post(_contacts_url(acme), {"email": "cleo@acme.test"}, format="json")
         assert _switches(acme) == [(True, True)]
 
     def test_inviting_someone_who_became_a_member(self, team, ws, acme, eager):
@@ -584,6 +591,25 @@ class TestWhoCanApprove:
         client = _client(cleo)
         assert _answer(client, _review(bakery, "Menu")).status_code == 403
         assert _answer(client, _review(acme, "Homepage")).status_code == 200
+
+    @pytest.mark.parametrize("switches", [(False, True), (True, False)])
+    def test_one_person_with_two_addresses_at_a_client(self, acme, switches):
+        """It happens when someone changes their email and an admin adds the new one. Either switch counts."""
+        first = _joined(acme, can_approve=switches[0])
+        ClientContact.objects.filter(pk=first.pk).update(email="cleo@old.test")
+        _joined(acme, first.user, can_approve=switches[1])
+        review, client = _review(acme), _client(first.user)
+        assert client.get(_item_url(review)).json()["can_answer"] is True
+        assert _answer(client, review).status_code == 200
+
+    def test_nobody_is_named_twice(self, acme):
+        first = _joined(acme)
+        ClientContact.objects.filter(pk=first.pk).update(email="cleo@old.test")
+        _joined(acme, first.user)
+        dana = _joined(acme, name="Dana Lee", can_approve=False)
+        review, client = _review(acme), _client(dana.user)
+        assert client.get(_item_url(review)).json()["approvers"] == ["Cleo Park"]
+        assert _answer(client, review).json()["error"].startswith("Cleo Park can answer this.")
 
     def test_a_change_counts_right_away(self, team, acme):
         contact = _joined(acme)

@@ -63,8 +63,10 @@ export class RenderQueue {
     };
   }
 
-  draw(request: unknown): Promise<Buffer> {
-    if (this.waiting.length >= this.options.mostWaiting) return Promise.reject(new DocumentError("busy"));
+  /** `mostWaiting` lowers how many may wait before this one, for documents that can do without. */
+  draw(request: unknown, mostWaiting = this.options.mostWaiting): Promise<Buffer> {
+    if (this.waiting.length >= Math.min(mostWaiting, this.options.mostWaiting))
+      return Promise.reject(new DocumentError("busy"));
     return new Promise((resolve, reject) => {
       const finish = (result: Buffer | DocumentError) => {
         if (result instanceof DocumentError) reject(result);
