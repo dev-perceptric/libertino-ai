@@ -309,7 +309,11 @@ export const BillingPage = observer(function BillingPage(props: { workspaceSlug:
         )}
         <CompanyForm settings={settings} onSave={handleSave} />
         <BankForm settings={settings} onSave={handleSave} />
-        <SettingsBox id="tax" title={t("billing_settings.tax.title")} description={t("billing_settings.tax.description")}>
+        <SettingsBox
+          id="tax"
+          title={t("billing_settings.tax.title")}
+          description={t("billing_settings.tax.description")}
+        >
           <TaxRates workspaceSlug={workspaceSlug} canEdit />
         </SettingsBox>
         <TextsForm settings={settings} onSave={handleSave} />
@@ -317,7 +321,9 @@ export const BillingPage = observer(function BillingPage(props: { workspaceSlug:
           <SettingsBox
             title={t("billing_settings.numbers.title")}
             description={
-              example ? t("billing_settings.numbers.example", { number: example }) : t("billing_settings.numbers.description")
+              example
+                ? t("billing_settings.numbers.example", { number: example })
+                : t("billing_settings.numbers.description")
             }
           >
             <div className="mt-auto">

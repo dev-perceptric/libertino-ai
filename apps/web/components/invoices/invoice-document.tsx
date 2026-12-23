@@ -115,7 +115,11 @@ function Lines({ content }: { content: TInvoiceContent }) {
   const hasTax = lines.some(({ tax_percent }) => tax_percent !== null);
 
   if (!lines.length)
-    return <p className="border-y border-subtle py-6 text-body-xs-regular text-tertiary">{t("invoices.document.no_lines")}</p>;
+    return (
+      <p className="border-y border-subtle py-6 text-body-xs-regular text-tertiary">
+        {t("invoices.document.no_lines")}
+      </p>
+    );
 
   const getNote = (line: TInvoiceContentLine) =>
     [
@@ -161,7 +165,9 @@ function Lines({ content }: { content: TInvoiceContent }) {
           <tr key={index} className="border-b border-subtle">
             <td className={cn(CELL, "text-primary")}>
               <span className="wrap-anywhere whitespace-pre-wrap">{line.text}</span>
-              <span className="block text-caption-md-regular text-tertiary tabular-nums @xl:hidden">{getNote(line)}</span>
+              <span className="block text-caption-md-regular text-tertiary tabular-nums @xl:hidden">
+                {getNote(line)}
+              </span>
             </td>
             <td className={cn(CELL, wide, "text-secondary")}>{formatQuantity(line)}</td>
             <td className={cn(CELL, wide, "text-secondary")}>
@@ -301,7 +307,9 @@ function Hours({ content }: { content: TInvoiceContent }) {
                 )}
               </td>
               {hasPeople && (
-                <td className={cn(CELL, "hidden pl-4 whitespace-nowrap text-secondary @xl:table-cell")}>{row.person}</td>
+                <td className={cn(CELL, "hidden pl-4 whitespace-nowrap text-secondary @xl:table-cell")}>
+                  {row.person}
+                </td>
               )}
               <td className={cn(CELL, "pl-4 text-end whitespace-nowrap text-primary tabular-nums")}>
                 {formatHours(row.minutes)}
@@ -337,9 +345,15 @@ export function InvoiceDocument(props: Props) {
         <header className="flex flex-col gap-4">
           <div className="flex items-start justify-between gap-4">
             {style.logo ? (
-              <img src={style.logo.startsWith(INLINE_PICTURE) ? style.logo : getFileURL(style.logo)} alt={style.name ?? content.seller.name} className="max-h-12 max-w-40 object-contain" />
+              <img
+                src={style.logo.startsWith(INLINE_PICTURE) ? style.logo : getFileURL(style.logo)}
+                alt={style.name ?? content.seller.name}
+                className="max-h-12 max-w-40 object-contain"
+              />
             ) : (
-              <span className="text-body-sm-semibold break-words text-primary">{style.name || content.seller.name}</span>
+              <span className="text-body-sm-semibold break-words text-primary">
+                {style.name || content.seller.name}
+              </span>
             )}
             {isDraft && (
               <span className="rounded-sm border border-subtle-1 px-2 py-0.5 text-caption-md-medium text-tertiary uppercase">

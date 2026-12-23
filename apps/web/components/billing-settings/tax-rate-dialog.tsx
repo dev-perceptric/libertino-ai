@@ -77,54 +77,54 @@ function TaxRateForm(props: TFormProps) {
       onSubmit={() => void save()}
       onCancel={onClose}
     >
-            <InputField
-              size="lg"
-              orientation="vertical"
-              name="name"
-              autoComplete="off"
-              maxLength={60}
-              label={t("billing_settings.tax.name")}
-              hint={t("billing_settings.tax.name_hint")}
-              value={name}
-              error={errorOf("name")}
-              onChange={(e) => setName(e.target.value)}
-            />
-            <InputField
-              size="lg"
-              orientation="vertical"
-              name="percent"
-              inputMode="decimal"
-              autoComplete="off"
-              maxLength={8}
-              label={t("billing_settings.tax.percent")}
-              hint={isLocked ? t("billing_settings.tax.used") : undefined}
-              value={percent}
-              disabled={isLocked}
-              error={errorOf("percent")}
-              onChange={(e) => setPercent(e.target.value)}
-            />
-            <TextAreaField
-              size="lg"
-              name="note"
-              autoResize
-              rows={2}
-              maxRows={5}
-              maxLength={200}
-              label={t("billing_settings.tax.note")}
-              description={isLocked ? undefined : t("billing_settings.tax.note_hint")}
-              value={note}
-              disabled={isLocked}
-              error={errorOf("note")}
-              onChange={(e) => setNote(e.target.value)}
-            />
-            {!rate?.is_archived && (
-              <CheckboxField
-                size="lg"
-                label={t("billing_settings.tax.is_default")}
-                checked={isDefault}
-                onCheckedChange={(checked) => setIsDefault(checked)}
-              />
-            )}
+      <InputField
+        size="lg"
+        orientation="vertical"
+        name="name"
+        autoComplete="off"
+        maxLength={60}
+        label={t("billing_settings.tax.name")}
+        hint={t("billing_settings.tax.name_hint")}
+        value={name}
+        error={errorOf("name")}
+        onChange={(e) => setName(e.target.value)}
+      />
+      <InputField
+        size="lg"
+        orientation="vertical"
+        name="percent"
+        inputMode="decimal"
+        autoComplete="off"
+        maxLength={8}
+        label={t("billing_settings.tax.percent")}
+        hint={isLocked ? t("billing_settings.tax.used") : undefined}
+        value={percent}
+        disabled={isLocked}
+        error={errorOf("percent")}
+        onChange={(e) => setPercent(e.target.value)}
+      />
+      <TextAreaField
+        size="lg"
+        name="note"
+        autoResize
+        rows={2}
+        maxRows={5}
+        maxLength={200}
+        label={t("billing_settings.tax.note")}
+        description={isLocked ? undefined : t("billing_settings.tax.note_hint")}
+        value={note}
+        disabled={isLocked}
+        error={errorOf("note")}
+        onChange={(e) => setNote(e.target.value)}
+      />
+      {!rate?.is_archived && (
+        <CheckboxField
+          size="lg"
+          label={t("billing_settings.tax.is_default")}
+          checked={isDefault}
+          onCheckedChange={(checked) => setIsDefault(checked)}
+        />
+      )}
     </DialogForm>
   );
 }

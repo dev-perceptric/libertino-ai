@@ -84,9 +84,7 @@ export function TaxRates(props: { workspaceSlug: string; canEdit: boolean }) {
                   {rate.is_default && <Badge variant="brand" size="sm" label={t("billing_settings.tax.default")} />}
                   {rate.is_archived && <Badge variant="neutral" size="sm" label={t("billing_settings.tax.archived")} />}
                 </span>
-                {rate.note && (
-                  <span className="text-caption-md-regular break-words text-tertiary">{rate.note}</span>
-                )}
+                {rate.note && <span className="text-caption-md-regular break-words text-tertiary">{rate.note}</span>}
               </div>
               <span className="text-body-xs-regular text-primary tabular-nums">{formatPercent(rate.percent)}</span>
               {canEdit && (

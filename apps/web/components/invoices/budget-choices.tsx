@@ -85,6 +85,12 @@ type Props = {
   onChange: (pick: TBudgetPick) => void;
 };
 
+const renderNote = (key: string, text: string) => (
+  <p key={key} className="ps-7 text-body-xs-regular text-tertiary">
+    {text}
+  </p>
+);
+
 /** Everything of a budget that can be billed, each with its amount. */
 export function BudgetChoices(props: Props) {
   const { budget, pick, onChange } = props;
@@ -96,7 +102,13 @@ export function BudgetChoices(props: Props) {
   // derived values
   const { currency, choices, unpriced_lines } = budget;
 
-  const renderTick = (key: string, label: string, description: string, checked: boolean, change: Partial<TBudgetPick>) => (
+  const renderTick = (
+    key: string,
+    label: string,
+    description: string,
+    checked: boolean,
+    change: Partial<TBudgetPick>
+  ) => (
     <CheckboxField
       key={key}
       size="lg"
@@ -105,12 +117,6 @@ export function BudgetChoices(props: Props) {
       checked={checked}
       onCheckedChange={() => onChange({ ...pick, ...change })}
     />
-  );
-
-  const renderNote = (key: string, text: string) => (
-    <p key={key} className="ps-7 text-body-xs-regular text-tertiary">
-      {text}
-    </p>
   );
 
   const renderChoice = (choice: TInvoiceChoice): ReactNode => {
@@ -150,9 +156,7 @@ export function BudgetChoices(props: Props) {
           pick.hasPart,
           { hasPart: !pick.hasPart, hasRest: false }
         ),
-        pick.hasPart && (
-          <PartFields key="part_how" budget={budget} choice={choice} pick={pick} onChange={onChange} />
-        ),
+        pick.hasPart && <PartFields key="part_how" budget={budget} choice={choice} pick={pick} onChange={onChange} />,
       ];
     if (choice.key === "rest")
       return renderTick(
@@ -199,9 +203,7 @@ export function BudgetChoices(props: Props) {
   return (
     <div className="flex flex-col gap-3">
       {choices.map((choice) => renderChoice(choice))}
-      {!choices.length && (
-        <p className="text-body-sm-regular text-tertiary">{t("invoices.wizard.nothing_to_bill")}</p>
-      )}
+      {!choices.length && <p className="text-body-sm-regular text-tertiary">{t("invoices.wizard.nothing_to_bill")}</p>}
       {unpriced_lines.length > 0 && (
         <p className="text-body-xs-regular text-tertiary">
           {t("invoices.wizard.unpriced", { lines: unpriced_lines.join(", ") })}

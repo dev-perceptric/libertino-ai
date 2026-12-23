@@ -202,9 +202,7 @@ const Details = observer(function Details({ draft }: { draft: TDraft }) {
       : people;
 
   const update = async (data: TInvoicePayload): Promise<string | undefined> =>
-    getError(
-      await save((version) => invoiceService.update(workspaceSlug, invoice.id, { ...data, version }, today()))
-    );
+    getError(await save((version) => invoiceService.update(workspaceSlug, invoice.id, { ...data, version }, today())));
 
   const updateOrTell = async (data: TInvoicePayload) => {
     const error = await update(data);

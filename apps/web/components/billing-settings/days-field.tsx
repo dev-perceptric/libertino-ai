@@ -43,7 +43,10 @@ export function DaysField(props: Props) {
         disabled={disabled}
         options={[
           ...(emptyLabel ? [{ value: EMPTY, label: emptyLabel }] : []),
-          ...USUAL_DAYS.map((days) => ({ value: String(days), label: t("billing_settings.days.days", { count: days }) })),
+          ...USUAL_DAYS.map((days) => ({
+            value: String(days),
+            label: t("billing_settings.days.days", { count: days }),
+          })),
           { value: OTHER, label: t("billing_settings.days.other") },
         ]}
         value={isOther ? OTHER : value || (emptyLabel ? EMPTY : null)}

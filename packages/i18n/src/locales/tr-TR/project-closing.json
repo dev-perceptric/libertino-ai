@@ -107,7 +107,9 @@
       "active": "Aktif",
       "archived": "Arşivlenen",
       "filter": "Hangi müşteriler gösterilsin",
-      "none_active": "Herkes arşivlenmiş. Yeniden başlamak için bir müşteri davet edin veya birini geri getirin."
+      "none_active": "Herkes arşivlenmiş. Yeniden başlamak için bir müşteri davet edin veya birini geri getirin.",
+      "refused_invoices": "Bu müşterinin faturaları var. Bunun yerine arşivleyin: Faturalar kalır, müşterinin kişileri erişimini kaybeder.",
+      "refused_invoices_archived": "Bu müşterinin faturaları var. Arşivlenen müşterilerinizle birlikte kalırlar."
     }
   }
 }

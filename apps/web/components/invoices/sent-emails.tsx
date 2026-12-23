@@ -142,12 +142,7 @@ export function SentEmails({ workspaceSlug, invoice, show }: Props) {
         </div>
       )}
       <FormDialog isOpen={isOpen} onClose={() => setIsOpen(false)}>
-        <SomeoneElseForm
-          workspaceSlug={workspaceSlug}
-          invoice={invoice}
-          show={show}
-          onClose={() => setIsOpen(false)}
-        />
+        <SomeoneElseForm workspaceSlug={workspaceSlug} invoice={invoice} show={show} onClose={() => setIsOpen(false)} />
       </FormDialog>
     </section>
   );

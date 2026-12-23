@@ -58,7 +58,9 @@ const SetupSteps = observer(function SetupSteps(props: TStepsProps) {
   const [legalName, setLegalName] = useState(settings.legal_name);
   const [companyNumber, setCompanyNumber] = useState(settings.company_number);
   const [address, setAddress] = useState(settings.address);
-  const [addsTax, setAddsTax] = useState<"yes" | "no" | undefined>(rate ? "yes" : settings.is_set_up ? "no" : undefined);
+  const [addsTax, setAddsTax] = useState<"yes" | "no" | undefined>(
+    rate ? "yes" : settings.is_set_up ? "no" : undefined
+  );
   const [percent, setPercent] = useState(rate?.percent ?? "");
   const [rateName, setRateName] = useState(rate?.name ?? "");
   const [taxNumber, setTaxNumber] = useState(settings.tax_number);
@@ -142,8 +144,9 @@ const SetupSteps = observer(function SetupSteps(props: TStepsProps) {
       // One after another, so the first that fails is the one to talk about
       for (const client of clients) {
         const pick = picks[client.id];
+        if (!pick || client.contacts.some(({ handles_invoices }) => handles_invoices)) continue;
         // oxlint-disable-next-line no-await-in-loop
-        if (pick && !client.contacts.some(({ handles_invoices }) => handles_invoices)) await savePerson(client.id, pick);
+        await savePerson(client.id, pick);
       }
     } finally {
       await mutateClients();

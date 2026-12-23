@@ -107,7 +107,9 @@
       "active": "Actifs",
       "archived": "Archivés",
       "filter": "Quels clients afficher",
-      "none_active": "Tous sont archivés. Invitez un client pour recommencer, ou rétablissez-en un."
+      "none_active": "Tous sont archivés. Invitez un client pour recommencer, ou rétablissez-en un.",
+      "refused_invoices": "Ce client a des factures. Archivez-le plutôt : les factures restent et ses contacts perdent l’accès.",
+      "refused_invoices_archived": "Ce client a des factures. Elles restent avec vos clients archivés."
     }
   }
 }

@@ -107,7 +107,9 @@
       "active": "Aktívni",
       "archived": "Archivovaní",
       "filter": "Ktorých klientov zobraziť",
-      "none_active": "Všetci sú archivovaní. Začnite znova a pozvite klienta alebo niektorého vráťte späť."
+      "none_active": "Všetci sú archivovaní. Začnite znova a pozvite klienta alebo niektorého vráťte späť.",
+      "refused_invoices": "Tento klient má faktúry. Radšej ho archivujte: faktúry zostanú a jeho ľudia stratia prístup.",
+      "refused_invoices_archived": "Tento klient má faktúry. Zostávajú pri vašich archivovaných klientoch."
     }
   }
 }

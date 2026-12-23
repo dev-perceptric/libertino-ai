@@ -7,7 +7,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 // plane imports
-import { Button } from "@makeplane/propel/components/button";
+import { AnchorButton } from "@makeplane/propel/components/anchor-button";
 import { useTranslation } from "@plane/i18n";
 import type { TInvoice, TInvoiceQuestion, TInvoiceRef } from "@plane/types";
 // components
@@ -52,14 +52,10 @@ export function SentPage({ workspaceSlug, invoice, show }: Props) {
         {[name || email, formatAgo(created_at)].join(" · ")}
       </p>
       {email && (
-        <Button
+        <AnchorButton
           variant="secondary"
           size="sm"
-          stretch="auto"
-          nativeButton={false}
-          render={
-            <a href={`mailto:${email}?subject=${encodeURIComponent(t("invoices.sent.answer_subject", { number }))}`} />
-          }
+          href={`mailto:${email}?subject=${encodeURIComponent(t("invoices.sent.answer_subject", { number }))}`}
           label={t("invoices.sent.answer")}
         />
       )}

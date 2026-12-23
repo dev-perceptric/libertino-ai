@@ -16,5 +16,8 @@ export const PREFIX = /^[A-Z0-9]{1,8}$/;
 export const WHOLE_NUMBER = /^[1-9]\d*$/;
 
 /** The same as on the server, so the example can follow what's being typed. */
-export const getNumberExample = (values: Pick<TNumberSeriesValues, "prefix" | "has_year">, nextNumber: string, year: number) =>
-  [values.prefix, ...(values.has_year ? [year] : []), nextNumber.padStart(DIGITS, "0")].join("-");
+export const getNumberExample = (
+  values: Pick<TNumberSeriesValues, "prefix" | "has_year">,
+  nextNumber: string,
+  year: number
+) => [values.prefix, ...(values.has_year ? [year] : []), nextNumber.padStart(DIGITS, "0")].join("-");

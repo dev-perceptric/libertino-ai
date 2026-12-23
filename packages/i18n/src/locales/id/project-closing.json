@@ -107,7 +107,9 @@
       "active": "Aktif",
       "archived": "Diarsipkan",
       "filter": "Klien yang ditampilkan",
-      "none_active": "Semua klien diarsipkan. Undang klien untuk memulai lagi atau kembalikan salah satunya."
+      "none_active": "Semua klien diarsipkan. Undang klien untuk memulai lagi atau kembalikan salah satunya.",
+      "refused_invoices": "Ada faktur untuk klien ini. Sebaiknya arsipkan saja: fakturnya tetap ada, dan orang-orang mereka kehilangan akses.",
+      "refused_invoices_archived": "Ada faktur untuk klien ini. Faktur itu tetap bersama klien yang diarsipkan."
     }
   }
 }

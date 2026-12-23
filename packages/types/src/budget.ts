@@ -88,6 +88,8 @@ export type TBudgetLine = TBudgetHours &
     version: number;
     /** Hours past the ceiling, which nobody pays for */
     given_away_minutes: number;
+    /** Hours past the ceiling that aren't billed or given away yet. Only with invoices turned on. */
+    over_minutes?: number;
     price?: string | null;
     /** What an hours line without a price of its own counts with: the client's rate */
     client_price?: string | null;

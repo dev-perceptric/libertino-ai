@@ -4,10 +4,6 @@
     "due_title": "To pay",
     "empty_title": "No invoices yet",
     "empty_description": "You'll see them here as soon as {name} sends you one.",
-    "number": "Number",
-    "date": "Date",
-    "amount": "Amount",
-    "state": "State",
     "pay_by": "Pay by {date}",
     "to_pay_by": "{amount}, to pay by {date}",
     "to_pay": "{amount} to pay",
@@ -32,7 +28,6 @@
     "missing_action": "Go to Invoices",
     "link_missing_title": "This link doesn't work anymore",
     "link_missing": "Ask whoever sent it to you for a new one.",
-    "sender": "From {name}",
     "ask": {
       "title": "Ask a question",
       "description": "We'll pass it on to {name}. They'll answer by email.",
@@ -44,8 +39,7 @@
       "send": "Send question",
       "failed": "Your question wasn't sent",
       "sent_title": "Your question is on its way",
-      "sent": "{name} will answer by email.",
-      "another": "Ask something else"
+      "sent": "{name} will answer by email."
     }
   }
 }

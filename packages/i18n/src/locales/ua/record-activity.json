@@ -28,7 +28,10 @@
       "approved": "{name}: погоджено",
       "sent_back": "{name}: повернуто",
       "withdrawn": "{name}: відкликано",
-      "cancelled": "{name}: скасовано"
+      "cancelled": "{name}: скасовано",
+      "opened": "{name}: відкрито",
+      "credited": "{name}: сторновано",
+      "scheduled": "{name}: надсилання заплановано"
     },
     "types": {
       "work_item": "Робочі одиниці",
@@ -46,13 +49,15 @@
       "placeholder": "Вільні місця у плані",
       "time_off": "Відсутності",
       "report": "Звіти",
-      "automation": "Автоматизації"
+      "automation": "Автоматизації",
+      "invoice": "Рахунки"
     },
     "webhooks": {
       "title": "Інші записи",
       "default": "Створення, зміна або видалення",
       "review": "Надсилання клієнту або відповідь",
-      "client_contact": "Вхід до порталу"
+      "client_contact": "Вхід до порталу",
+      "invoice": "Створено, надіслано або відкрито клієнтом"
     }
   }
 }

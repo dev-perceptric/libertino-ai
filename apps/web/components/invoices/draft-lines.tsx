@@ -126,7 +126,14 @@ export function DraftLines({ draft }: { draft: TDraft }) {
     const place = rows.indexOf(line);
     const name = getName(line);
     const step = (by: -1 | 1) =>
-      arrange(moveId(rows.map(({ id }) => id), line.id, rows[place + by].id, by < 0 ? "top" : "bottom"));
+      arrange(
+        moveId(
+          rows.map(({ id }) => id),
+          line.id,
+          rows[place + by].id,
+          by < 0 ? "top" : "bottom"
+        )
+      );
     return (
       <Menu>
         <MenuTrigger
@@ -198,9 +205,7 @@ export function DraftLines({ draft }: { draft: TDraft }) {
   const renderBadges = (line: TInvoiceLine): ReactNode => (
     <>
       {line.is_over && <Badge variant="warning" size="sm" label={t("invoices.edit.over")} />}
-      {line.is_hours && line.is_custom && (
-        <Badge variant="neutral" size="sm" label={t("invoices.edit.by_hand")} />
-      )}
+      {line.is_hours && line.is_custom && <Badge variant="neutral" size="sm" label={t("invoices.edit.by_hand")} />}
     </>
   );
 
@@ -226,7 +231,16 @@ export function DraftLines({ draft }: { draft: TDraft }) {
         key={line.id}
         rowKey={line.id}
         canMove={rows.length > 1}
-        onDrop={(id, target, edge) => void arrange(moveId(rows.map((row) => row.id), id, target, edge))}
+        onDrop={(id, target, edge) =>
+          void arrange(
+            moveId(
+              rows.map((row) => row.id),
+              id,
+              target,
+              edge
+            )
+          )
+        }
       >
         {(setHandle) => (
           <>

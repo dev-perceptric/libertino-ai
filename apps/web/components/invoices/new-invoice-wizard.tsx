@@ -160,7 +160,9 @@ function NewInvoiceSteps(props: Props & { onRestart: () => void }) {
                       description={
                         isOther
                           ? t("invoices.wizard.other_currency", { currency: budget.currency })
-                          : [budget.number, budget.is_finished && t("budgets.list.finished")].filter(Boolean).join(" · ")
+                          : [budget.number, budget.is_finished && t("budgets.list.finished")]
+                              .filter(Boolean)
+                              .join(" · ")
                       }
                       checked={budgetIds.includes(budget.id)}
                       disabled={isOther}

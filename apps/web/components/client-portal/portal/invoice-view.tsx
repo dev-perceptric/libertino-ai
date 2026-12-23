@@ -153,11 +153,7 @@ export function PortalInvoiceView({ invoice, source, getInvoicePath }: Props) {
           </ul>
         </section>
       )}
-      <InvoiceDocument
-        content={invoice.content}
-        style={invoice.style}
-        onOpenFile={(file) => void openFile(file)}
-      />
+      <InvoiceDocument content={invoice.content} style={invoice.style} onOpenFile={(file) => void openFile(file)} />
       <AskDialog source={source} companyName={company_name} isOpen={isAsking} onClose={() => setIsAsking(false)} />
     </div>
   );

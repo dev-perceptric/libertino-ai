@@ -143,7 +143,9 @@ function LineForm({ draft, line, onClose }: TFormProps) {
   return (
     <DialogForm
       title={t(line ? "invoices.edit.edit_line" : "invoices.edit.add_line")}
-      description={line?.budget_id ? t(line.is_hours ? "invoices.edit.hours_fixed" : "invoices.edit.part_fixed") : undefined}
+      description={
+        line?.budget_id ? t(line.is_hours ? "invoices.edit.hours_fixed" : "invoices.edit.part_fixed") : undefined
+      }
       submitLabel={t("invoices.edit.line_saved")}
       isSaving={isSaving}
       error={errors.form}

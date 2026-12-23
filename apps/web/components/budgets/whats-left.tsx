@@ -41,6 +41,10 @@ export function WhatsLeft(props: Props) {
   const canChange = budget.can_edit && isActive;
   const total = budget.total ?? null;
   const left = budget.left ?? null;
+  // Only there with money, and with invoices turned on
+  const invoicing = (["invoiced", "on_drafts", "to_invoice"] as const).flatMap((key) =>
+    Number(budget[key] ?? 0) ? [t(`invoices.budget.${key}`, { amount: formatMoney(budget[key] ?? "0", currency) })] : []
+  );
   const isOpen = lines.some((line) => line.billing === "hours" && line.quantity === null);
 
   if (lines.length === 0)
@@ -185,6 +189,9 @@ export function WhatsLeft(props: Props) {
             </Answer>
           )}
         </div>
+        {invoicing.length > 0 && (
+          <p className="text-body-sm-regular text-secondary tabular-nums">{invoicing.join(" · ")}</p>
+        )}
         {budget.runs_out_on && (
           <p className="text-body-sm-regular text-secondary">
             {t("budgets.left.runs_out", { date: formatDay(budget.runs_out_on) })}

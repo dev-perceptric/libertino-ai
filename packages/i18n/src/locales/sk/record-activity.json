@@ -28,7 +28,10 @@
       "approved": "{name}: schválené",
       "sent_back": "{name}: vrátené",
       "withdrawn": "{name}: vzaté späť",
-      "cancelled": "{name}: zrušené"
+      "cancelled": "{name}: zrušené",
+      "opened": "{name}: otvorené",
+      "credited": "{name}: dobropisované",
+      "scheduled": "{name}: odoslanie naplánované"
     },
     "types": {
       "work_item": "Pracovné položky",
@@ -46,13 +49,15 @@
       "placeholder": "Neobsadené miesta",
       "time_off": "Neprítomnosti",
       "report": "Reporty",
-      "automation": "Automatizácie"
+      "automation": "Automatizácie",
+      "invoice": "Faktúry"
     },
     "webhooks": {
       "title": "Ďalšie záznamy",
       "default": "Vytvorenie, zmena alebo zmazanie",
       "review": "Odoslanie klientovi alebo odpoveď",
-      "client_contact": "Pripojenie k portálu"
+      "client_contact": "Pripojenie k portálu",
+      "invoice": "Vytvorenie, odoslanie alebo otvorenie klientom"
     }
   }
 }

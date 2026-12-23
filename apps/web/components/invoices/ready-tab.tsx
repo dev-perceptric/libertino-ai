@@ -312,7 +312,9 @@ export function ReadyTab(props: { workspaceSlug: string }) {
                   nativeButton={false}
                   label={t(row.budget_ids.length ? "invoices.ready.place" : "invoices.ready.make_budget")}
                   render={
-                    <Link href={`/${workspaceSlug}/budgets/${row.budget_ids[0] ? `${row.budget_ids[0]}/?tab=time` : ""}`} />
+                    <Link
+                      href={`/${workspaceSlug}/budgets/${row.budget_ids[0] ? `${row.budget_ids[0]}/?tab=time` : ""}`}
+                    />
                   }
                 />
               </li>

@@ -56,8 +56,7 @@ function BillMoreForm({ draft, onClose }: TFormProps) {
   };
 
   const renderContent = () => {
-    if (!choices)
-      return loadError ? <PortalLoadError onRetry={() => void mutate()} /> : <PortalListLoader />;
+    if (!choices) return loadError ? <PortalLoadError onRetry={() => void mutate()} /> : <PortalListLoader />;
     if (!budget || !pick)
       return <p className="text-body-sm-regular text-tertiary">{t("invoices.wizard.nothing_to_bill")}</p>;
     return (

@@ -6,7 +6,16 @@
 
 import { useState } from "react";
 // plane imports
-import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogHeading, DialogMain, DialogTitle } from "@makeplane/propel/components/dialog";
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogHeading,
+  DialogMain,
+  DialogTitle,
+} from "@makeplane/propel/components/dialog";
 import { Tab, Tabs, TabsList, TabsPanel } from "@makeplane/propel/components/tabs";
 import { useTranslation } from "@plane/i18n";
 import type { TBillingSettings, TInvoiceContent, TTaxRate } from "@plane/types";

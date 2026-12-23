@@ -40,7 +40,11 @@ export function MissingList({ workspaceSlug, missing }: { workspaceSlug: string 
           <li key={key} className="flex flex-wrap gap-x-2 text-body-xs-regular text-secondary">
             <span>{t(`invoices.missing.${key}`)}</span>
             {url && (!isOurs || isAdmin) && (
-              <Link href={url} className={LINK} aria-label={`${t(`invoices.missing.${key}`)}: ${t("invoices.missing.fill_in")}`}>
+              <Link
+                href={url}
+                className={LINK}
+                aria-label={`${t(`invoices.missing.${key}`)}: ${t("invoices.missing.fill_in")}`}
+              >
                 {t("invoices.missing.fill_in")}
               </Link>
             )}

@@ -42,7 +42,15 @@ import { ReadyTab } from "./ready-tab";
 
 const ALL = "all";
 const SEARCH_DELAY_MS = 300;
-const STATES: (TInvoiceState | "overdue")[] = ["draft", "scheduled", "sent", "overdue", "partly_paid", "paid", "credited"];
+const STATES: (TInvoiceState | "overdue")[] = [
+  "draft",
+  "scheduled",
+  "sent",
+  "overdue",
+  "partly_paid",
+  "paid",
+  "credited",
+];
 
 function AllTab(props: { workspaceSlug: string; onNew: () => void }) {
   const { workspaceSlug, onNew } = props;
@@ -75,8 +83,7 @@ function AllTab(props: { workspaceSlug: string; onNew: () => void }) {
 
   const renderList = () => {
     if (!list) return error ? <PortalLoadError onRetry={reload} /> : <PortalListLoader />;
-    if (!list.results.length)
-      return <p className="text-body-sm-regular text-tertiary">{t("invoices.list.nothing")}</p>;
+    if (!list.results.length) return <p className="text-body-sm-regular text-tertiary">{t("invoices.list.nothing")}</p>;
     return (
       <InvoiceTable
         workspaceSlug={workspaceSlug}

@@ -120,7 +120,11 @@ export function InvoiceTable(props: Props) {
       : []),
     { key: "date", content: t("invoices.list.date"), tdRender: ({ date }) => renderDay(date) },
     { key: "due", content: t("invoices.list.due"), tdRender: ({ due_date }) => renderDay(due_date) },
-    { key: "state", content: t("invoices.state.label"), tdRender: (invoice) => <InvoiceStateBadge invoice={invoice} /> },
+    {
+      key: "state",
+      content: t("invoices.state.label"),
+      tdRender: (invoice) => <InvoiceStateBadge invoice={invoice} />,
+    },
     {
       key: "total",
       content: t("invoices.list.total"),

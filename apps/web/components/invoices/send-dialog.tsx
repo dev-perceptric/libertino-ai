@@ -58,9 +58,9 @@ function SendForm(props: TFormProps) {
   const [date, setDate] = useState(invoice.date);
   const [dueDate, setDueDate] = useState(invoice.due_date);
   const [sendOn, setSendOn] = useState<string | null>(null);
-  const [errors, setErrors] = useState<Partial<Record<"to" | "emails" | "date" | "due_date" | "send_on" | "form", string>>>(
-    {}
-  );
+  const [errors, setErrors] = useState<
+    Partial<Record<"to" | "emails" | "date" | "due_date" | "send_on" | "form", string>>
+  >({});
   const [missing, setMissing] = useState<TInvoiceMissing[]>([]);
   const [moneyOver, setMoneyOver] = useState<string | undefined>();
   const [isSaving, setIsSaving] = useState(false);
