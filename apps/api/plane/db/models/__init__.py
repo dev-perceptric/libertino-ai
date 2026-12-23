@@ -9,13 +9,19 @@ from .base import BaseModel
 from .budget import (
     Billing,
     Budget,
+    BudgetKind,
     BudgetSection,
     BudgetState,
+    ClientSees,
+    ExtraHours,
     KindOfWork,
+    PeriodLength,
     PriceUnit,
     RateCard,
     RateLine,
     Service,
+    UnusedHours,
+    WhenUsedUp,
     WorkItemService,
 )
 from .cycle import Cycle, CycleIssue, CycleUserProperties
@@ -143,3 +149,4 @@ from .automation import (
     RunState,
 )
 from .ai import AI_FEATURES, AIAction, AIProvider, AISettings, AIUsage, LastVisit
+from .budget_period import BudgetPeriod, BudgetWarning, PeriodState, ServicePeriod
