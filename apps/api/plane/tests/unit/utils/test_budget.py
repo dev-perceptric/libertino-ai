@@ -182,7 +182,14 @@ class TestHours:
         assert usual_price(_budget("EUR", rate=Decimal(90), client_currency="USD"), "hour") is None
         assert usual_price(_budget(), "hour") is None
 
-    @pytest.mark.parametrize("quantity, minutes, total", [("33.33", 2000, "3333.00"), ("0.33", 20, "33.00")])
+    @pytest.mark.parametrize(
+        "quantity, minutes, total",
+        [
+            # Rounded up to whole minutes, and rounded down
+            *[("33.33", 2000, "3333.00"), ("0.33", 20, "33.00")],
+            *[("1.67", 100, "167.00"), ("0.34", 20, "34.00"), ("2.67", 160, "267.00")],
+        ],
+    )
     @pytest.mark.parametrize("has_ceiling", [True, False])
     def test_a_line_that_is_exactly_full_is_not_over(self, quantity, minutes, total, has_ceiling):
         budget = _budget()
@@ -194,6 +201,9 @@ class TestHours:
         # A minute more is over, and an hour still costs what was agreed
         assert _sums(worked=minutes + 1, **fields).left < 0
         assert _sums(worked=10, **fields).used == Decimal("16.67")
+
+    def test_a_line_shorter_than_half_a_minute_costs_nothing_before_it_is_worked(self):
+        assert _sums(quantity="0.005", price=100, worked=0).used == 0
 
 
 class TestLinesWithAndWithoutATotal:

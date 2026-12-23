@@ -151,10 +151,11 @@ class LineSums:
         """What this many minutes use up, before rounding. None when the line isn't used up by time."""
         if self.line.billing == Billing.HOURS:
             amount = minutes * self.price / unit_minutes(self.line.unit, self.budget)
-            if self.planned_minutes is not None and minutes <= self.planned_minutes:
-                # A quantity isn't always a whole number of minutes, and a line that's exactly full isn't over
-                return min(amount, self.line.quantity * self.price)
-            return amount
+            if self.planned_minutes is None or minutes > self.planned_minutes:
+                return amount
+            # A quantity isn't always a whole number of minutes, but a line that's exactly full is worth its total
+            total = self.line.quantity * self.price
+            return total if 0 < minutes == self.planned_minutes else min(amount, total)
         if self.line.billing == Billing.FIXED and self.planned_minutes:
             return minutes * self.total / self.planned_minutes
         return None
