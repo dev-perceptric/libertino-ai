@@ -22,6 +22,7 @@ from rest_framework.response import Response
 from .. import BaseViewSet
 from plane.app.serializers import CycleIssueSerializer
 from plane.bgtasks.issue_activities_task import issue_activity
+from plane.app.views.issue.list_hours import HoursMixin
 from plane.db.models import Cycle, CycleIssue, Issue, FileAsset, IssueLink
 from plane.utils.grouper import (
     issue_group_values,
@@ -37,7 +38,7 @@ from plane.utils.filters import ComplexFilterBackend
 from plane.utils.filters import IssueFilterSet
 
 
-class CycleIssueViewSet(BaseViewSet):
+class CycleIssueViewSet(HoursMixin, BaseViewSet):
     serializer_class = CycleIssueSerializer
     model = CycleIssue
     filter_backends = (ComplexFilterBackend,)
@@ -130,7 +131,7 @@ class CycleIssueViewSet(BaseViewSet):
         order_by_param = request.GET.get("order_by", "-created_at")
         # Issue queryset
         issue_queryset, order_by_param = order_issue_queryset(
-            issue_queryset=issue_queryset, order_by_param=order_by_param
+            issue_queryset=issue_queryset, order_by_param=order_by_param, with_hours=self.hours_projects()
         )
 
         # Group by

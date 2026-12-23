@@ -156,7 +156,14 @@ def sanitize_order_by(value, allowed_fields, default="-created_at"):
     return f"-{bare}" if is_desc else bare
 
 
-def order_issue_queryset(issue_queryset, order_by_param="-created_at"):
+def order_issue_queryset(issue_queryset, order_by_param="-created_at", *, with_hours=()):
+    """``with_hours`` are the projects whose hours the reader may see. Only then a list can be sorted by them."""
+    if with_hours:
+        # It needs the budgets, which not everything that sorts work items does
+        from plane.utils.planned_hours import order_by_hours
+
+        if ordered := order_by_hours(issue_queryset, order_by_param, with_hours):
+            return ordered
     # Reject any field that is not in the allowlist before building the queryset.
     # An unrecognised value is silently replaced with the safe default so callers
     # receive consistent output rather than an ORM error or data leak.
