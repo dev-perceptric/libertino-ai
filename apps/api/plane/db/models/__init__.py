@@ -105,3 +105,5 @@ from .portal import (
 
 from .project_update import ProjectHealth, ProjectUpdate
 from .time_tracking import TimeEntry, Timer
+from .project_template import ProjectTemplate
+from .repeating_work import RepeatedWorkItem, RepeatRule
