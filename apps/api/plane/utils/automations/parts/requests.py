@@ -16,12 +16,14 @@ from plane.db.models.intake import IntakeIssueStatus
 from plane.utils.automations.parts.base import (
     About,
     Field,
+    Recipe,
     Trigger,
     Word,
     assigned_to,
     assignees,
     issue_url,
     names,
+    own_text,
     work_words,
 )
 from plane.utils.client_portal import client_items, is_waiting
@@ -186,4 +188,51 @@ triggers = [
     Trigger("review.changes", "review", listens=(("review", "answered"),), find=answered("decision", "changes")),
     Trigger("review.waits", "review", over=review_waits, needs=("days",)),
 ]
-recipes = []
+recipes = [
+    Recipe(
+        "review_waits",
+        {"key": "review.waits", "days": 3},
+        ({"do": "email_client", "subject": own_text("review_waits", "subject"), "text": own_text("review_waits")},),
+        blanks={
+            "days": (("trigger", "days"),),
+            "subject": (("actions", 0, "subject"),),
+            "text": (("actions", 0, "text"),),
+        },
+    ),
+    Recipe(
+        "request_new",
+        {"key": "request.created"},
+        (
+            {"do": "change", "people": {"how": "add", "who": []}},
+            {"do": "tell", "people": [], "text": own_text("request_new"), "by_email": False},
+        ),
+        blanks={"person": (("actions", 0, "people", "who"), ("actions", 1, "people"))},
+    ),
+    Recipe(
+        "request_finished",
+        {"key": "request.finished"},
+        (
+            {
+                "do": "email_client",
+                "subject": own_text("request_finished", "subject"),
+                "text": own_text("request_finished"),
+            },
+        ),
+        blanks={"subject": (("actions", 0, "subject"),), "text": (("actions", 0, "text"),)},
+    ),
+    Recipe(
+        "review_changes",
+        {"key": "review.changes"},
+        (
+            {"do": "tell", "people": [{"role": "assigned"}], "text": own_text("review_changes"), "by_email": False},
+            # The highest one, so work that is urgent already never goes down
+            {"do": "change", "priority": "urgent"},
+        ),
+    ),
+    Recipe(
+        "review_approved",
+        {"key": "review.approved"},
+        ({"do": "tell", "people": [], "text": own_text("review_approved"), "by_email": False},),
+        blanks={"people": (("actions", 0, "people"),)},
+    ),
+]

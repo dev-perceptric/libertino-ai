@@ -24,6 +24,7 @@ from plane.utils.automations.conditions import is_uuid
 from plane.utils.automations.content import matches_data, names_for
 from plane.utils.automations.errors import ContentError, RuleError
 from plane.utils.automations.marks import seed
+from plane.utils.automations.recipes import recipes_data
 from plane.utils.client_portal import person_name
 from plane.utils.modules import NeedsModule
 
@@ -120,6 +121,19 @@ class AutomationOptionsEndpoint(AutomationBaseView):
     @allow_permission(TEAM, level="WORKSPACE")
     def get(self, request, slug):
         return Response(answers.options_data(request.user, slug))
+
+
+class AutomationRecipesEndpoint(AutomationBaseView):
+    """Ready-made rules, for the whole workspace or for one project."""
+
+    @allow_permission(TEAM, level="WORKSPACE")
+    def get(self, request, slug):
+        editor, project_id = Editor(request.user, slug), self.query_id("project")
+        if project_id and project_id not in editor.open_ids:
+            raise NotFound({"error": "We can't find this project."})
+        if not editor.can_create(project_id):
+            raise PermissionDenied({"error": "You can't make rules here."})
+        return Response({"recipes": recipes_data(request.user, slug, project_id)})
 
 
 class AutomationMatchesEndpoint(AutomationBaseView):

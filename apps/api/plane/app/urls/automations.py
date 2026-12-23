@@ -9,6 +9,7 @@ from plane.app.views.automations import (
     AutomationMatchesEndpoint,
     AutomationOptionsEndpoint,
     AutomationPreviewEndpoint,
+    AutomationRecipesEndpoint,
     AutomationRunsEndpoint,
     AutomationSettingsEndpoint,
     AutomationTestEndpoint,
@@ -31,6 +32,7 @@ urlpatterns = [
     path(
         f"{WORKSPACE}automations/<uuid:automation_id>/runs/", AutomationRunsEndpoint.as_view(), name="automation-runs"
     ),
+    path(f"{WORKSPACE}automation-recipes/", AutomationRecipesEndpoint.as_view(), name="automation-recipes"),
     path(f"{WORKSPACE}automation-runs/", RecordRunsEndpoint.as_view(), name="automation-record-runs"),
     path(f"{WORKSPACE}automation-runs/<uuid:run_id>/retry/", RunRetryEndpoint.as_view(), name="automation-retry"),
     path(f"{WORKSPACE}automation-settings/", AutomationSettingsEndpoint.as_view(), name="automation-settings"),

@@ -7,7 +7,18 @@
 # Module imports
 from plane.db.models import TimeEntry
 from plane.utils.automations.dates import short_date
-from plane.utils.automations.parts.base import About, Field, Trigger, Word, client_name, for_client, issue_url
+from plane.utils.automations.parts.base import (
+    About,
+    Field,
+    Recipe,
+    Trigger,
+    Word,
+    all_of,
+    client_name,
+    for_client,
+    issue_url,
+    own_text,
+)
 from plane.utils.client_portal import person_name
 from plane.utils.time_tracking import work_item_client, work_item_label
 
@@ -71,4 +82,12 @@ TimeEntryAbout.words = [
 
 abouts = [TimeEntryAbout()]
 triggers = [Trigger("time_entry.logged", "time_entry", listens=(("time_entry", "created"),))]
-recipes = []
+recipes = [
+    Recipe(
+        "long_entry",
+        {"key": "time_entry.logged"},
+        ({"do": "tell", "people": [{"role": "person"}], "text": own_text("long_entry"), "by_email": False},),
+        conditions=all_of(("minutes", "more", 480)),
+        blanks={"minutes": (("conditions", "items", 0, "value"),)},
+    ),
+]

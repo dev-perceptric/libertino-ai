@@ -132,6 +132,34 @@ class Trigger:
     is_money: bool = False
 
 
+@dataclass(frozen=True)
+class Recipe:
+    """A ready-made rule with a few blanks. ``own_text`` marks texts that are written in the reader's language."""
+
+    key: str
+    trigger: dict
+    actions: tuple
+    conditions: dict = field(default_factory=lambda: {"join": "all", "items": []})
+    # What someone fills in, and where it goes: {name: (path, ...)}
+    blanks: dict = field(default_factory=dict)
+    # Modules it needs besides the one its records belong to
+    modules: tuple = ()
+
+
+def own_text(recipe, name="text"):
+    return {"key": f"automation_rules.recipes.{recipe}.{name}"}
+
+
+def all_of(*items):
+    """Conditions that all have to be true: ``(field, op, value)``."""
+    return {"join": "all", "items": [{"field": key, "op": op, "value": value} for key, op, value in items]}
+
+
+def on_the_clock(every, about, conditions, *, weekday=0, day=1, send="each"):
+    clock = {"every": every, "weekday": weekday, "day": day, "time": "09:00"}
+    return {"key": "clock", "clock": clock, "each": {"about": about, "conditions": conditions, "as": send}}
+
+
 class About:
     """A kind of record rules can be about."""
 

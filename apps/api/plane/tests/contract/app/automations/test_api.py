@@ -334,6 +334,7 @@ class TestDoors:
             ("delete", url(rule), None),
             ("get", f"{BASE}/automations/options/", None),
             ("get", f"{BASE}/automation-settings/", None),
+            ("get", f"{BASE}/automation-recipes/", None),
             ("patch", f"{BASE}/automation-settings/", {"is_paused": True}),
             ("post", f"{BASE}/automations/matches/", {"about": "work_item"}),
             ("post", f"{BASE}/automations/preview/", {"trigger": {}}),

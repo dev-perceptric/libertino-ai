@@ -93,7 +93,7 @@ def options_data(user, slug):
         has_event = bool(key in offer.triggers and offer.triggers[key].listens)
         shared = ("link", "today") if about else ("today",)
         return {
-            "actions": list(content.actions_for(trigger, about)),
+            "actions": list(content.actions_for(trigger, about, offer)),
             "roles": list(content.roles_for(trigger, about)),
             "words": [{"key": word.key, "for_client": word.for_client} for word in known]
             + [{"key": word, "for_client": True} for word in shared],

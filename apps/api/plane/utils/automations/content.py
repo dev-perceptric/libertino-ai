@@ -59,10 +59,10 @@ def is_list(trigger):
     return trigger.get("key") == CLOCK and (trigger.get("each") or {}).get("as") == "list"
 
 
-def actions_for(trigger, about):
+def actions_for(trigger, about, offer):
     if is_list(trigger):
         return ("tell",)
-    return about.actions if about else CLOCK_ACTIONS
+    return offer.actions(about) if about else CLOCK_ACTIONS
 
 
 def roles_for(trigger, about):
@@ -305,7 +305,7 @@ class Cleaner:
         self.at("then", index)
         # Until it's clear when the rule starts, every action is possible
         has_trigger = bool(trigger.get("key"))
-        offered = actions_for(trigger, self.about) if has_trigger else ACTIONS
+        offered = actions_for(trigger, self.about, self.offer) if has_trigger else ACTIONS
         self.roles = roles_for(trigger, self.about) if has_trigger else tuple(ROLES)
         do = self.one_of(self.record(data).get("do"), ACTIONS)
         if do not in offered:
@@ -447,7 +447,8 @@ def _walk(content, offer):
     if not content["actions"]:
         yield Look("then", None, "action")
     for index, action in enumerate(content["actions"]):
-        if action["do"] not in actions_for(trigger, about):
+        for_client = action.get("for_client") and "clients" not in offer.modules
+        if for_client or action["do"] not in actions_for(trigger, about, offer):
             yield Look("then", index, "action")
         else:
             yield from _walk_action(index, action, trigger, about, one_project)
