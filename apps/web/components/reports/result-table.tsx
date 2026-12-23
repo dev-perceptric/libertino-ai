@@ -117,7 +117,7 @@ export function ResultTable(props: Props) {
       <Link
         href={row.url}
         title={text}
-        className="rounded-xs text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong"
+        className="rounded-xs text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-inset"
       >
         {text}
       </Link>
@@ -136,11 +136,15 @@ export function ResultTable(props: Props) {
                 key={column.key}
                 pinned={!isSplit && index === 0 ? "start" : "none"}
                 align={isNumber ? "end" : "start"}
-                label={getFieldLabel(column.key)}
                 sortable={Boolean(onSort) && getColumn(source, column.key)?.can_sort && !column.is_hidden}
                 sort={getSort(column.key)}
                 onSort={() => handleSort(column.key, isNumber)}
-              />
+              >
+                {/* As a label it would sit in the middle when it's a button, and get cut off */}
+                <span className={cn("flex-1 whitespace-nowrap", isNumber ? "text-end" : "text-start")}>
+                  {getFieldLabel(column.key)}
+                </span>
+              </TableHead>
             );
           })}
         </TableRow>
@@ -171,7 +175,9 @@ export function ResultTable(props: Props) {
                   align={numbers.includes(column) ? "end" : "start"}
                 >
                   <span
-                    className={cn("block max-w-40 truncate md:max-w-80", {
+                    className={cn("block", {
+                      // Cutting off a number would also cut off the line around the one that has the focus
+                      "max-w-40 truncate md:max-w-80": !numbers.includes(column),
                       "font-semibold text-primary": isSubtotal && row.level === 1,
                     })}
                   >

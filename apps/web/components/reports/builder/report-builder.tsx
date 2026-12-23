@@ -86,6 +86,7 @@ export function ReportBuilder(props: Props) {
   const finished = getFinished(draft);
   const isChanged = !isSameDefinition(finished, saved);
   const name = report?.name ?? startName;
+  const project = catalog.values.project.find(({ id }) => id === report?.project_id);
   const asked = useDebounce(JSON.stringify(finished), ASK_AFTER);
   const question = {
     ...(report ? { report_id: report.id } : {}),
@@ -193,6 +194,14 @@ export function ReportBuilder(props: Props) {
             <div className="flex flex-col gap-1">
               <h1 className="text-h4-semibold break-words text-primary">{name}</h1>
               {report?.text && <p className="text-body-sm-regular break-words text-tertiary">{report.text}</p>}
+              {report?.project_id && (
+                <p className="text-body-sm-regular break-words text-tertiary">
+                  {t("reports.filter.chip_is", {
+                    field: t("reports.fields.project"),
+                    value: project?.name ?? t("reports.filter.hidden_project"),
+                  })}
+                </p>
+              )}
             </div>
             {report?.schedule?.needs_confirming && (
               <Banner
@@ -215,14 +224,20 @@ export function ReportBuilder(props: Props) {
               <p className="text-body-sm-regular text-secondary">{t("reports.save.not_yours")}</p>
             )}
             <div className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <PeriodField
-                  period={draft.period}
-                  days={isOld ? undefined : result?.period}
-                  hasDate={Boolean(draft.date)}
-                  onChange={(period) => change({ period })}
+              <PeriodField
+                period={draft.period}
+                days={isOld ? undefined : result?.period}
+                hasDate={Boolean(draft.date)}
+                onChange={(period) => change({ period })}
+              />
+              <div className="flex items-start justify-between gap-2">
+                <FilterRow
+                  source={source}
+                  values={catalog.values}
+                  filters={draft.filters}
+                  onChange={(filters) => change({ filters })}
                 />
-                <span className="lg:hidden">
+                <span className="shrink-0 lg:hidden">
                   <Button
                     variant="secondary"
                     size="md"
@@ -233,12 +248,6 @@ export function ReportBuilder(props: Props) {
                   />
                 </span>
               </div>
-              <FilterRow
-                source={source}
-                values={catalog.values}
-                filters={draft.filters}
-                onChange={(filters) => change({ filters })}
-              />
             </div>
             <ReportNumbers
               workspaceSlug={workspaceSlug}
@@ -282,6 +291,7 @@ export function ReportBuilder(props: Props) {
         workspaceSlug={workspaceSlug}
         part="all"
         definition={finished}
+        startName={startName}
         note={dialog === "save_to_send" ? t("reports.send.save_first") : undefined}
         isOpen={dialog === "save" || dialog === "save_to_send"}
         onClose={() => setDialog(undefined)}

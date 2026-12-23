@@ -52,6 +52,8 @@ type Props = {
   part: "all" | "details" | "sharing";
   report?: TReport;
   definition: TReportDefinition;
+  /** What a new one is called until someone changes it */
+  startName?: string;
   /** Why it has to be saved now */
   note?: string;
   onClose: () => void;
@@ -65,9 +67,9 @@ const TITLES: Record<Props["part"], string> = {
 };
 
 const SaveForm = observer(function SaveForm(props: Props) {
-  const { workspaceSlug, part, report, definition, note, onClose, onSaved } = props;
+  const { workspaceSlug, part, report, definition, startName, note, onClose, onSaved } = props;
   // states
-  const [name, setName] = useState(report?.name ?? "");
+  const [name, setName] = useState(report?.name ?? startName ?? "");
   const [text, setText] = useState(report?.text ?? "");
   const [projectId, setProjectId] = useState(report?.project_id ?? null);
   const [sharing, setSharing] = useState(report?.sharing ?? "private");

@@ -47,6 +47,8 @@ export const useReportReader = (): TReportReader => {
 };
 
 const REPORTS_KEY = "REPORTS";
+// They share their start with the time lists, so they follow when someone saves time
+const NUMBERS_KEY = "TIME_TRACKING_REPORT";
 
 export const useReports = (
   workspaceSlug: string,
@@ -72,7 +74,14 @@ export const useReports = (
 /** Every list of reports, after one was made, changed or deleted. */
 export const useReloadReports = () => {
   const { mutate } = useSWRConfig();
-  return useCallback(() => mutate((key) => typeof key === "string" && key.startsWith(`${REPORTS_KEY}_`)), [mutate]);
+  return useCallback(
+    // The numbers too, because a report's project changes them and isn't part of what they're asked with
+    () =>
+      mutate(
+        (key) => typeof key === "string" && [REPORTS_KEY, NUMBERS_KEY].some((start) => key.startsWith(`${start}_`))
+      ),
+    [mutate]
+  );
 };
 
 export const useReport = (workspaceSlug: string, reportId?: string) => {
@@ -127,8 +136,7 @@ export const useReportResult = (workspaceSlug: string, question: TReportQuestion
   const wanted = useRef<string | undefined>(undefined);
   // derived values
   const asked = question ? JSON.stringify({ ...question, ...reader }) : undefined;
-  // Shares its start with the time lists, so it follows when someone saves time
-  const key = asked ? `TIME_TRACKING_REPORT_RUN_${workspaceSlug}_${limit}_${asked}` : null;
+  const key = asked ? `${NUMBERS_KEY}_RUN_${workspaceSlug}_${limit}_${asked}` : null;
 
   useEffect(() => {
     wanted.current = key ?? undefined;
@@ -181,7 +189,7 @@ export const useReportRecords = (
   const reader = useReportReader();
   const data = { ...question, ...reader, ...number };
   return useSWR<TReportRecords, TReportError>(
-    `TIME_TRACKING_REPORT_RECORDS_${workspaceSlug}_${limit}_${JSON.stringify(data)}`,
+    `${NUMBERS_KEY}_RECORDS_${workspaceSlug}_${limit}_${JSON.stringify(data)}`,
     async () => {
       const [first, ...rest] = await Promise.all(
         getOffsets(limit).map((offset) =>
