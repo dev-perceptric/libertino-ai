@@ -1,0 +1,782 @@
+{
+  "automation_rules": {
+    "title": "自動化",
+    "project_title": "規則",
+    "description": "規則會替您完成一些小步驟，例如在請求完成時通知客戶。",
+    "project_description": "在此專案中運作的規則。有些規則在整個工作區運作。",
+    "read_only": "如需變更規則，請聯絡工作區管理員或專案負責人。",
+    "new": "新增規則",
+    "tabs": {
+      "rules": "您的規則",
+      "recipes": "現成規則"
+    },
+    "empty": {
+      "title": "還沒有規則",
+      "description": "從現成規則開始，或自己建立一條。",
+      "read_only": "管理員新增規則後，您可以在這裡查看它的作用。",
+      "browse": "查看現成規則"
+    },
+    "state": {
+      "on": "已開啟",
+      "off": "已關閉",
+      "paused": "已暫停",
+      "switch": "開啟或關閉 {name}"
+    },
+    "row": {
+      "everywhere": "所有專案",
+      "hidden": "{count, plural, one {# 個您無法開啟的專案} other {# 個您無法開啟的專案}}",
+      "owner": "擁有者：{name}",
+      "no_owner": "沒有擁有者",
+      "never": "還沒有執行過",
+      "last_run": {
+        "waiting": "開始於 {date}",
+        "done": "上次執行：{date}",
+        "skipped": "{date} 已略過",
+        "failed": "{date} 失敗"
+      },
+      "actions": "您可以對 {name} 執行的操作",
+      "no_project": "還沒有專案"
+    },
+    "action": {
+      "open": "開啟",
+      "copy": "複製",
+      "rename": "重新命名",
+      "delete": "刪除",
+      "cancel": "取消",
+      "save": "儲存",
+      "fix": "修正",
+      "turn_on": "啟用",
+      "turn_on_again": "重新啟用",
+      "take_over": "接管並啟用",
+      "remove": "移除",
+      "move_up": "上移",
+      "move_down": "下移",
+      "more": "顯示更多"
+    },
+    "copy_name": "{name} 的副本",
+    "toast": {
+      "on": "此規則已開啟",
+      "on_description": "從現在起生效。",
+      "left_alone": "{count, plural, one {從現在起生效，所以不會影響 # 個較早的項目。} other {從現在起生效，所以不會影響 # 個較早的項目。}}",
+      "off": "此規則已關閉",
+      "copied": "已複製。副本處於關閉狀態，方便您先做變更。",
+      "saved": "規則已儲存",
+      "deleted": "規則已刪除",
+      "not_changed": "規則未變更",
+      "not_saved": "規則未儲存",
+      "not_copied": "規則未複製",
+      "not_deleted": "規則未刪除",
+      "missing": "還缺少一些內容",
+      "missing_description": "請先填寫，然後開啟規則。"
+    },
+    "rename": {
+      "title": "重新命名此規則",
+      "name": "名稱"
+    },
+    "delete": {
+      "title": "要刪除 {name} 嗎？",
+      "description": "規則會立即停止。它已經完成的內容保持不變。",
+      "keep": "保留"
+    },
+    "pause_all": {
+      "action": "暫停所有規則",
+      "title": "要暫停所有規則嗎？",
+      "description": "在您重新啟動之前，不會執行任何規則。這段期間發生的內容會略過。",
+      "keep": "保持開啟",
+      "paused": "所有規則都已暫停",
+      "paused_by": "{name} 於 {date} 執行了此操作。",
+      "resume": "重新啟動",
+      "resumed": "規則已恢復運作",
+      "failed": "操作沒有成功"
+    },
+    "paused": {
+      "owner_left": "{name} 已離開，所以此規則已暫停。接管後即可重新啟動。",
+      "owner_gone": "擁有者已離開，所以此規則已暫停。接管後即可重新啟動。",
+      "owner_lost_access": "{name} 不再能執行此規則的所有操作，所以規則已暫停。接管後即可重新啟動。",
+      "missing": "此規則需要的內容已不存在或為空白，所以規則已暫停。請修正後重新啟用。",
+      "failing": "規則連續失敗十次，所以已暫停。請查看發生了什麼事，然後重新啟用。",
+      "too_many": "規則在十分鐘內執行了 200 次，所以我們停止了它。請檢查它何時開始，然後重新啟用。"
+    },
+    "take_over": {
+      "title": "要接管 {name} 嗎？",
+      "description": "您將成為擁有者。規則使用擁有者的權限運作，所以此規則可以執行您能執行的操作。"
+    },
+    "sentence": {
+      "title": "規則內容",
+      "when": "當",
+      "for": "針對",
+      "if": "如果",
+      "then": "則",
+      "no_when": "選擇何時開始",
+      "no_then": "選擇要做什麼",
+      "blank": "…",
+      "unknown": "您無法開啟的內容",
+      "more": "{count, plural, one {以及另外 # 項} other {以及另外 # 項}}"
+    },
+    "groups": {
+      "work_item": "工作事項",
+      "request": "請求",
+      "review": "審閱",
+      "project": "專案",
+      "client": "客戶",
+      "client_contact": "客戶聯絡人",
+      "time_entry": "時間",
+      "clock": "定時"
+    },
+    "when": {
+      "work_item": {
+        "created": "建立工作事項時",
+        "changed": "工作事項變更時",
+        "commented": "有人在工作事項留言時",
+        "late": "工作逾期時"
+      },
+      "request": {
+        "created": "客戶送出請求時",
+        "accepted": "請求獲接受時",
+        "declined": "請求遭拒絕時",
+        "finished": "客戶的請求完成時",
+        "waits": "請求等待回覆時"
+      },
+      "review": {
+        "sent": "工作送交客戶審閱時",
+        "approved": "客戶核准工作時",
+        "changes": "客戶要求修改時",
+        "waits": "審閱等待客戶時"
+      },
+      "project": {
+        "created": "建立專案時",
+        "health_changed": "專案狀況變更時"
+      },
+      "client": {
+        "created": "您新增客戶時",
+        "contact_joined": "客戶聯絡人首次登入時"
+      },
+      "time_entry": {
+        "logged": "有人記錄時間時"
+      },
+      "clock": "在設定的時間"
+    },
+    "when_days": {
+      "work_item": {
+        "late": "{days, plural, one {工作逾期 # 天時} other {工作逾期 # 天時}}"
+      },
+      "request": {
+        "waits": "{days, plural, one {請求等待回覆 # 天時} other {請求等待回覆 # 天時}}"
+      },
+      "review": {
+        "waits": "{days, plural, one {審閱等待客戶 # 天時} other {審閱等待客戶 # 天時}}"
+      }
+    },
+    "when_field": "{when}: {field}",
+    "clock": {
+      "day": "每天 {time}",
+      "week": {
+        "0": "每週一 {time}",
+        "1": "每週二 {time}",
+        "2": "每週三 {time}",
+        "3": "每週四 {time}",
+        "4": "每週五 {time}",
+        "5": "每週六 {time}",
+        "6": "每週日 {time}"
+      },
+      "month": "每月 {day} 日 {time}",
+      "month_end": "每月最後一天 {time}"
+    },
+    "each": {
+      "work_item": "每個工作事項",
+      "request": "每個等待回覆的請求",
+      "review": "每個等待客戶的審閱",
+      "project": "所有專案",
+      "client": "每個客戶"
+    },
+    "each_list": "{each}，合併為一則訊息",
+    "each_which": "{each} ({which})",
+    "field": {
+      "name": "名稱",
+      "project": "專案",
+      "client": "客戶",
+      "person": "負責人",
+      "made_by": "建立者",
+      "state": "狀態",
+      "state_group": "狀態類型",
+      "priority": "優先順序",
+      "label": "標籤",
+      "module": "模組",
+      "start_date": "開始日期",
+      "due_date": "截止日期",
+      "completed_at": "完成日期",
+      "created_at": "建立日期",
+      "is_late": "已逾期",
+      "is_shared": "已與客戶分享",
+      "by_client": "客戶留言",
+      "request_type": "請求類型",
+      "version": "版本",
+      "lead": "專案負責人",
+      "health": "專案狀況",
+      "last_update": "最近動態",
+      "minutes": "記錄的時間",
+      "date": "日期",
+      "is_billable": "計費",
+      "text": "文字"
+    },
+    "op": {
+      "is": "是",
+      "is_not": "不是",
+      "contains": "包含",
+      "more": "多於",
+      "less": "少於",
+      "after": "晚於",
+      "before": "早於",
+      "empty": "為空白",
+      "not_empty": "不為空白",
+      "changed_from": "變更自",
+      "changed_to": "變更為"
+    },
+    "condition": {
+      "is": "{field}是 {value}",
+      "is_not": "{field}不是 {value}",
+      "contains": "{field}包含 {value}",
+      "more": "{field}多於 {value}",
+      "less": "{field}少於 {value}",
+      "after": "{field}晚於 {value}",
+      "before": "{field}早於 {value}",
+      "empty": "{field}為空白",
+      "not_empty": "{field}不為空白",
+      "changed_from": "{field}變更自 {value}",
+      "changed_to": "{field}變更為 {value}",
+      "yes_no": "{field}: {value}"
+    },
+    "yes": "是",
+    "no": "否",
+    "choice": {
+      "urgent": "緊急",
+      "high": "高",
+      "medium": "中",
+      "low": "低",
+      "none": "無",
+      "backlog": "待辦事項",
+      "unstarted": "未開始",
+      "started": "已開始",
+      "completed": "已完成",
+      "cancelled": "已取消",
+      "on_track": "進展順利",
+      "at_risk": "有風險",
+      "off_track": "遇到問題"
+    },
+    "role": {
+      "assigned": "負責人",
+      "made_by": "建立者",
+      "lead": "專案負責人",
+      "project_admins": "專案管理員",
+      "workspace_admins": "工作區管理員",
+      "sent_by": "送出審閱的人",
+      "author": "撰寫最近動態的人",
+      "person": "記錄時間的人"
+    },
+    "day": {
+      "ago": "{days, plural, one {# 天前} other {# 天前}}",
+      "today": "今天",
+      "ahead": "{days, plural, one {# 天後} other {# 天後}}",
+      "today_calendar": "{days, plural, one {今天之後 # 天} other {今天之後 # 天}}",
+      "today_working": "{days, plural, one {今天之後 # 個工作天} other {今天之後 # 個工作天}}",
+      "due_date_calendar": "{days, plural, one {截止日期之後 # 天} other {截止日期之後 # 天}}",
+      "due_date_working": "{days, plural, one {截止日期之後 # 個工作天} other {截止日期之後 # 個工作天}}",
+      "today_calendar_before": "{days, plural, one {今天之前 # 天} other {今天之前 # 天}}",
+      "today_working_before": "{days, plural, one {今天之前 # 個工作天} other {今天之前 # 個工作天}}",
+      "due_date_calendar_before": "{days, plural, one {截止日期之前 # 天} other {截止日期之前 # 天}}",
+      "due_date_working_before": "{days, plural, one {截止日期之前 # 個工作天} other {截止日期之前 # 個工作天}}"
+    },
+    "day_unit": {
+      "today_calendar": "天（今天之後）",
+      "today_working": "個工作天（今天之後）",
+      "due_date_calendar": "天（截止日期之後）",
+      "due_date_working": "個工作天（截止日期之後）",
+      "due_date_calendar_before": "天（截止日期之前）",
+      "due_date_working_before": "個工作天（截止日期之前）"
+    },
+    "do": {
+      "tell": "通知某人",
+      "email_client": "寄電子郵件給客戶",
+      "change": "變更工作事項",
+      "make_work_item": "建立工作事項",
+      "comment": "新增留言",
+      "ask_update": "請專案負責人提供動態"
+    },
+    "then": {
+      "tell": "通知：{people}",
+      "tell_by_email": "通知並寄送電子郵件：{people}",
+      "email_client": "寄電子郵件給客戶：{subject}",
+      "change": "變更工作事項。{changes}",
+      "value": "{field}: {value}",
+      "add_value": "{field}：新增 {value}",
+      "make_work_item": "建立工作事項：{name}",
+      "comment_team": "為團隊新增留言",
+      "comment_client": "為客戶新增留言"
+    },
+    "builder": {
+      "new_title": "新增規則",
+      "gone": "此規則已不存在",
+      "gone_description": "有人刪除了它，或者您無法開啟它。",
+      "back": "返回所有規則",
+      "tabs": {
+        "rule": "規則",
+        "runs": "執行記錄",
+        "history": "歷史記錄"
+      },
+      "name": "名稱",
+      "name_placeholder": "例如：提醒客戶審閱",
+      "name_required": "為規則命名。",
+      "not_saved": "您有尚未儲存的變更。",
+      "new_hint": "先儲存並測試，然後啟用。",
+      "undo": "復原變更",
+      "undo_title": "要復原您的變更嗎？",
+      "undo_description": "規則會恢復到上次儲存的狀態。",
+      "leave": "要離開此頁面嗎？您的變更尚未儲存。",
+      "save_and_turn_on": "儲存並啟用",
+      "missing_title": "還缺少一些內容",
+      "missing_description": "填寫標示的部分，即可啟用規則。",
+      "conflict_title": "您編輯時，{name} 變更了此規則",
+      "conflict_someone": "您編輯時，有人變更了此規則",
+      "conflict_description": "載入新版本，或先將您的版本複製到新規則。",
+      "conflict_load": "載入新版本",
+      "conflict_copy": "將我的版本複製到新規則",
+      "removed_parts": "有些部分已不適用，我們已將其移除",
+      "owner": "使用 {name} 的權限運作",
+      "replace_owner_title": "要儲存您的變更嗎？",
+      "removed_ok": "知道了"
+    },
+    "where": {
+      "title": "位置",
+      "everywhere": "所有專案",
+      "everywhere_description": "您參與的所有專案，包括新專案。",
+      "some": "僅部分專案",
+      "projects": "專案",
+      "pick_projects": "選擇專案",
+      "project": "專案",
+      "pick_project": "選擇一個專案",
+      "search": "搜尋專案",
+      "no_projects": "沒有該名稱的專案",
+      "label": "運作位置"
+    },
+    "when_card": {
+      "title": "當",
+      "description": "什麼會啟動規則",
+      "label": "開始時機",
+      "placeholder": "選擇何時開始",
+      "days": "多少天之後",
+      "field": "哪項變更",
+      "any_field": "任何變更",
+      "include_bulk": "匯入和批次變更多個項目時也執行",
+      "every": "頻率",
+      "every_day": "每天",
+      "every_week": "每週",
+      "every_month": "每月",
+      "weekday": "星期幾",
+      "month_day": "每月幾號",
+      "last_day": "最後一天",
+      "month_day_hint": "在較短的月份中，使用最後一天。",
+      "time": "時間",
+      "time_hint": "使用您工作區的時區。",
+      "for_label": "檢查範圍",
+      "once": "無，只執行一次",
+      "as_each": "逐一處理",
+      "as_list": "用一則訊息傳送整份清單",
+      "as_label": "方式",
+      "list_title": "哪些",
+      "list_hint": "請至少新增一個篩選條件。",
+      "matches": "{total, plural, =0 {目前沒有符合的項目} one {目前有 # 個符合的項目} other {目前有 # 個符合的項目}}",
+      "matches_limit": "每次處理前 {limit} 個。新增篩選條件可縮小範圍。",
+      "counting": "正在計算",
+      "count_failed": "我們無法計算數量。您的規則仍會運作。"
+    },
+    "if_card": {
+      "title": "如果",
+      "description": "留白則每次都執行",
+      "join": "條件的組合方式",
+      "all": "全部符合",
+      "any": "至少符合一個",
+      "add": "新增條件",
+      "add_filter": "新增篩選條件",
+      "add_group": "新增群組",
+      "group": "群組",
+      "field": "檢查內容",
+      "op": "比較方式",
+      "value": "值",
+      "pick_field": "選擇一項",
+      "pick_op": "比較",
+      "pick_value": "選擇一個值",
+      "search": "搜尋",
+      "no_results": "找不到任何內容",
+      "remove": "移除此條件",
+      "remove_group": "移除此群組",
+      "one_project": "要使用狀態、標籤和模組，請在「位置」中選擇一個專案。",
+      "minutes_hint": "以小時為單位，例如 1.5。",
+      "date_kind": "日期類型",
+      "fixed_date": "日期",
+      "days_ahead": "從今天起的天數",
+      "days_ago": "多少天前",
+      "more_values": "+{count}",
+      "select_all": "全選",
+      "start_first": "請先選擇規則何時開始"
+    },
+    "then_card": {
+      "title": "則",
+      "description": "規則要做什麼，由上到下執行",
+      "add": "新增步驟",
+      "limit": "一條規則最多有十個步驟。",
+      "people": "誰",
+      "pick_people": "選擇人員",
+      "search_people": "搜尋人員",
+      "no_people": "沒有該名稱的人員",
+      "message": "訊息",
+      "message_placeholder": "輸入 '{' 可新增名稱、連結等內容",
+      "by_email": "同時寄送電子郵件",
+      "subject": "主旨",
+      "client_note": "會傳送給客戶方所有能開啟入口網站的人，且僅限已分享的工作。每個客戶每天最多收到五則規則訊息。",
+      "request_finished_note": "請求完成時，客戶已經會收到一封簡短的電子郵件。他們也會收到這一封。",
+      "change_add": "新增要變更的內容",
+      "how": "方式",
+      "add_to": "新增到現有人員",
+      "replace": "取代現有人員",
+      "add_labels": "新增這些標籤",
+      "replace_labels": "取代所有標籤",
+      "project": "專案",
+      "same_project": "同一專案",
+      "client_project": "客戶的專案",
+      "work_item_name": "名稱",
+      "work_item_text": "說明",
+      "no_due_date": "無截止日期",
+      "days": "天數",
+      "count_from": "起算日期",
+      "no_labels": "無標籤",
+      "nobody": "無人",
+      "comment_for": "誰能閱讀",
+      "comment_team": "僅團隊",
+      "comment_client": "客戶也可以",
+      "ask_update_note": "專案負責人會收到一則訊息和一封電子郵件，詢問專案進展如何。",
+      "doesnt_fit": "此步驟不適用於規則的開始方式。請移除它，或選擇其他開始方式。"
+    },
+    "word": {
+      "insert": "插入",
+      "list_label": "自動填入的資訊",
+      "not_for_client": "客戶看不到這些內容，所以會留白：{words}",
+      "unknown": "我們無法辨識這些內容，所以會保留您輸入的文字：{words}",
+      "name": "名稱",
+      "key": "編號，例如 WEB-4",
+      "link": "連結",
+      "client": "客戶",
+      "project": "專案",
+      "state": "狀態",
+      "priority": "優先順序",
+      "due_date": "截止日期",
+      "people": "負責人",
+      "made_by": "建立者",
+      "lead": "專案負責人",
+      "today": "今天的日期",
+      "today_later": "今天之後 5 個工作天",
+      "person": "記錄時間的人",
+      "minutes": "分鐘數",
+      "date": "日期",
+      "version": "版本",
+      "health": "專案狀況",
+      "comment": "留言",
+      "author": "留言者",
+      "contact": "收件人的姓名",
+      "list": "整份清單",
+      "count": "數量",
+      "new_item": "前面步驟中建立的工作事項",
+      "new_item_link": "該工作事項的連結"
+    },
+    "preview": {
+      "title": "預覽",
+      "with": "範例：{name}",
+      "to": "收件人：{names}",
+      "more_people": "{count, plural, one {以及另外 # 人} other {以及另外 # 人}}",
+      "loading": "正在產生預覽",
+      "none": "還沒有可用來展示的內容。",
+      "failed": "我們無法產生預覽。請檢查上面的內容。",
+      "other": "展示範例"
+    },
+    "test": {
+      "action": "測試",
+      "title": "測試此規則",
+      "description": "不會變更或傳送任何內容。",
+      "save_first": "請先儲存，這樣測試的就是您看到的內容。",
+      "record": "測試對象",
+      "search": "搜尋",
+      "no_records": "還沒有可用來測試的內容",
+      "no_records_description": "請先建立一些內容，然後再回來。",
+      "no_results": "找不到任何內容",
+      "load_failed": "我們無法載入可用來測試的內容",
+      "run": "測試",
+      "failed": "測試沒有成功",
+      "matches": "規則會執行",
+      "no_match": "規則不會執行",
+      "no_match_steps": "如果執行，它會進行以下操作。",
+      "conditions": "條件",
+      "list_conditions": "在清單中",
+      "is_true": "符合",
+      "is_false": "不符合",
+      "cannot_tell": "只有真正發生變更時才能判斷",
+      "steps": "步驟",
+      "would": "會執行",
+      "skipped": "會略過",
+      "error": "不會成功",
+      "send_to_me": "把訊息傳給我",
+      "sent": "已傳送。請查看您的電子郵件。",
+      "not_sent": "訊息未傳送",
+      "close": "關閉"
+    },
+    "change_line": "{field}：從 {old} 改為 {new}",
+    "change_new": "{field}: {new}",
+    "change_gone": "{field}：移除 {old}",
+    "runs": {
+      "filter": "顯示",
+      "all": "全部",
+      "state": {
+        "waiting": "進行中",
+        "done": "已完成",
+        "skipped": "已略過",
+        "failed": "失敗"
+      },
+      "empty": "還沒有記錄",
+      "empty_description": "開啟規則後，您可以在這裡查看它做了什麼。",
+      "empty_on": "規則已開啟。您可以在這裡查看它做了什麼。",
+      "empty_filter": "這裡沒有內容",
+      "empty_filter_description": "選擇其他篩選條件可查看其餘記錄。",
+      "kept": "我們會將這些記錄保留 90 天。",
+      "by": "由 {name} 啟動",
+      "by_clock": "由定時啟動",
+      "by_mark": "達到您設定的上限時啟動",
+      "whole_list": "整份清單",
+      "retry": "重試",
+      "retried": "正在重試",
+      "not_retried": "無法重試",
+      "counts": {
+        "waiting": "{count, plural, one {# 個進行中} other {# 個進行中}}",
+        "done": "{count, plural, one {# 個已完成} other {# 個已完成}}",
+        "skipped": "{count, plural, one {# 個已略過} other {# 個已略過}}",
+        "failed": "{count, plural, one {# 個失敗} other {# 個失敗}}"
+      },
+      "open_record": "開啟 {name}"
+    },
+    "step_done": {
+      "tell": "已通知 {names}",
+      "email_client": "已寄電子郵件給 {names}",
+      "change": "已變更工作事項",
+      "make_work_item": "已建立 {name}",
+      "comment": "已新增留言",
+      "ask_update": "已請 {names} 提供動態"
+    },
+    "reason": {
+      "condition": "已略過。{field}是 {value}。",
+      "condition_plain": "已略過。未符合：{field}",
+      "none_true": "已略過，因為沒有符合任何條件",
+      "three_in_a_row": "已略過，因為已有三條規則連續執行",
+      "itself": "已略過，因為此變更由該規則自己做出",
+      "same_record_again": "已略過，因為它在十分鐘內已對此項目執行五次",
+      "turned_off": "已略過，因為規則當時已關閉",
+      "record_gone": "已略過，因為該項目已刪除",
+      "nothing_matched": "已略過，因為沒有符合的項目",
+      "too_late": "已略過，因為延遲超過六小時",
+      "interrupted": "執行到一半停止了。請檢查已完成的內容，然後重試。",
+      "step": "其中一個步驟失敗",
+      "only_first": "已處理 {total} 個中的前 {limit} 個。新增篩選條件可縮小範圍。",
+      "other": "發生了意外狀況"
+    },
+    "step": {
+      "no_people": "沒有可通知的人",
+      "cannot_open": "未包括以下人員，因為他們無法開啟此內容：{names}",
+      "not_on_project": "未包括以下人員，因為他們不在專案中：{names}",
+      "already_so": "原本就是這樣",
+      "not_shared": "未傳送，因為客戶看不到此工作事項",
+      "no_client": "這裡沒有客戶",
+      "two_clients": "此專案有多個客戶，所以我們沒有選擇其中任何一個",
+      "no_contacts": "{client} 還沒有人受到邀請",
+      "client_limit": "未傳送，因為客戶當天已收到五則規則訊息",
+      "heard_today": "未傳送，因為距客戶上次收到提醒不到一天",
+      "no_project": "沒有可放置它的專案",
+      "waiting_request": "狀態保持不變，因為還沒有人接受此請求",
+      "no_state": "專案沒有該類型的狀態",
+      "no_due_date": "沒有可用來起算的截止日期",
+      "dates_crossed": "日期保持不變，因為開始日期會是 {start}，而截止日期會是 {due}",
+      "no_lead": "{project} 還沒有專案負責人",
+      "not_allowed": "此規則的擁有者沒有權限執行此操作",
+      "email_failed": "無法寄送電子郵件。請檢查您的電子郵件設定，然後重試。",
+      "step_before_failed": "已略過，因為前面的步驟沒有成功",
+      "interrupted": "在這裡停止了。請檢查此操作是否已完成。",
+      "unexpected": "我們這邊出了問題。請重試。",
+      "nothing_matched": "目前沒有符合的項目，所以沒有可顯示的內容。"
+    },
+    "missing": {
+      "trigger": "選擇規則何時開始。",
+      "days": "填寫天數。",
+      "clock": "選擇時間。",
+      "list_filter": "新增篩選條件，以免處理所有內容。",
+      "where": "選擇一個專案或所有專案。",
+      "project": "選擇一個專案。",
+      "value": "完成此條件。",
+      "field": "此項已不適用。請選擇其他內容。",
+      "person": "選擇人員。",
+      "state": "此狀態已不存在。請選擇其他狀態。",
+      "label": "此標籤已不存在。請選擇其他標籤。",
+      "module": "此模組已不存在。請選擇其他模組。",
+      "client": "此客戶已不存在。請選擇其他客戶。",
+      "text": "填寫文字。",
+      "subject": "填寫主旨。",
+      "nothing_to_change": "選擇要變更的內容。",
+      "action": "選擇規則要做什麼。",
+      "other": "這裡缺少內容。"
+    },
+    "warning": {
+      "not_on_projects": "{name} 沒有參與所有這些專案，不會收到相關工作的通知。",
+      "list_filter_soon_full": "目前有 {total, number} 個符合的項目，每次處理前 500 個。新增篩選條件可縮小範圍。"
+    },
+    "history": {
+      "made": "{name} 建立了此規則",
+      "changed": "{name} 變更了{parts}",
+      "turned_on": "{name} 開啟了規則",
+      "turned_off": "{name} 關閉了規則",
+      "took_over": "{name} 成為擁有者",
+      "paused": "規則自行暫停了",
+      "someone": "某人",
+      "part": {
+        "name": "名稱",
+        "where": "運作位置",
+        "when": "開始時機",
+        "if": "條件",
+        "then": "步驟"
+      }
+    },
+    "note": "由規則 {name} 執行",
+    "message": "{text}",
+    "ask_update": "{project} 進展如何？請寫一則簡短動態，讓大家都了解。",
+    "notices": {
+      "failing_soon": "您的規則 {rule} 已連續失敗三次。請在它暫停之前查看一下。",
+      "failing": "您的規則 {rule} 連續失敗十次，所以已暫停。",
+      "missing": "您的規則 {rule} 已暫停，因為它需要的內容已不存在。",
+      "too_many": "您的規則 {rule} 在十分鐘內執行超過 200 次，所以已暫停。",
+      "owner_left": "規則 {rule} 已暫停，因為擁有者已離開。開啟規則頁面即可接管。",
+      "owner_lost_access": "規則 {rule} 已暫停，因為擁有者不再能執行它的所有操作。開啟規則頁面即可接管。"
+    },
+    "recipe": {
+      "description": "選擇一條，填好空白處，規則就會開啟。",
+      "use": "使用",
+      "use_name": "使用 {name}",
+      "used": "使用中",
+      "empty": "沒有適用於此處的現成規則",
+      "empty_description": "您仍可以自己建立一條。",
+      "where": "規則在哪裡運作？",
+      "days": "多少天？",
+      "people": "應通知誰？",
+      "person": "指派給誰？",
+      "project": "在哪個專案？",
+      "clock": "何時執行？",
+      "hours": "從多少小時起？",
+      "subject": "電子郵件的主旨是什麼？",
+      "text": "電子郵件的內容是什麼？",
+      "text_hint": "大括號中的文字會自動填入。",
+      "days_required": "請輸入 1 到 365 之間的數字。",
+      "hours_required": "請輸入 1 到 24 之間的數字。",
+      "people_required": "請至少選擇一個人。",
+      "project_required": "選擇一個專案。",
+      "text_required": "請先填寫內容。",
+      "ready": "這是您想要的嗎？",
+      "ready_description": "您之後可以變更。",
+      "turn_on": "啟用",
+      "done": "您的規則已開啟",
+      "done_description": "從現在起生效。",
+      "open": "檢視規則",
+      "again": "返回規則",
+      "save_off": "儲存並在編輯器中開啟",
+      "save_off_description": "在您啟用之前，它會保持關閉。",
+      "saved": "您的規則已儲存",
+      "saved_description": "規則處於關閉狀態，方便您先做變更。"
+    },
+    "recipes": {
+      "review_waits": {
+        "title": "提醒客戶審閱",
+        "description": "審閱等待數天後，提醒客戶。",
+        "subject": "'{name}' 正在等待您審閱",
+        "text": "'{contact}'，您好！\n\n您看過 '{name}' 了嗎？您可以在這裡核准或要求修改：'{link}'"
+      },
+      "request_new": {
+        "title": "指派新請求",
+        "description": "收到請求時，將其指派給某人並通知對方。",
+        "text": "'{client}' 送出了一個請求：'{name}'"
+      },
+      "request_finished": {
+        "title": "告訴客戶請求已完成",
+        "description": "客戶的請求完成時，向他們傳送您自己的訊息。",
+        "subject": "'{name}' 已完成",
+        "text": "'{contact}'，您好！\n\n'{name}' 已完成。您可以在這裡查看：'{link}'"
+      },
+      "work_late": {
+        "title": "通知專案負責人工作逾期",
+        "description": "工作逾期數天後，通知專案負責人。",
+        "text": "'{name}' 的截止日期是 '{due_date}'，目前尚未完成。"
+      },
+      "work_urgent": {
+        "title": "通知緊急工作",
+        "description": "有人建立緊急工作事項時，通知您選擇的人員。",
+        "text": "'{project}' 中的 '{name}' 很緊急。"
+      },
+      "ask_updates": {
+        "title": "每週請求動態",
+        "description": "每週請客戶專案的負責人提供動態。"
+      },
+      "review_changes": {
+        "title": "客戶要求修改時採取行動",
+        "description": "客戶要求修改時，通知負責人並將工作設為緊急。",
+        "text": "'{client}' 要求修改 '{name}'。"
+      },
+      "review_approved": {
+        "title": "分享客戶的好消息",
+        "description": "客戶核准工作時，通知團隊。",
+        "text": "'{client}' 核准了 '{name}'。"
+      },
+      "health_drops": {
+        "title": "通知管理員專案有風險",
+        "description": "專案有風險或遇到問題時，通知工作區管理員。",
+        "text": "'{name}' 需要關注。專案狀況：'{health}'"
+      },
+      "client_new": {
+        "title": "歡迎新客戶",
+        "description": "您新增客戶時，建立一個用於歡迎他們的工作事項。",
+        "name": "歡迎 '{client}'"
+      },
+      "contact_joined": {
+        "title": "了解客戶何時登入",
+        "description": "客戶聯絡人首次登入時，通知您選擇的人員。",
+        "text": "'{client}' 的 '{name}' 首次登入了。"
+      },
+      "late_list": {
+        "title": "傳送逾期工作清單",
+        "description": "每週傳送一則包含所有逾期工作的訊息。",
+        "text": "逾期工作：'{count}'\n'{list}'"
+      },
+      "monthly_report": {
+        "title": "規劃每月報告",
+        "description": "每月為每個客戶的報告建立一個工作事項。",
+        "name": "'{client}' 的每月報告"
+      },
+      "due_date": {
+        "title": "為新工作設定截止日期",
+        "description": "建立沒有截止日期的工作時，將截止日期設為幾個工作天之後。"
+      },
+      "long_entry": {
+        "title": "檢查長時間記錄",
+        "description": "有人一次記錄很多小時時，請對方檢查。",
+        "text": "您一次為 '{name}' 記錄了 '{minutes}' 分鐘。這正確嗎？"
+      }
+    },
+    "field_of": {
+      "time_entry": {
+        "person": "記錄時間的人"
+      },
+      "client_contact": {
+        "name": "對方的姓名"
+      }
+    }
+  }
+}

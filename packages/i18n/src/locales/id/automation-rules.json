@@ -1,0 +1,782 @@
+{
+  "automation_rules": {
+    "title": "Otomatisasi",
+    "project_title": "Aturan",
+    "description": "Aturan yang mengerjakan langkah-langkah kecil untuk Anda, misalnya memberi tahu klien bahwa permintaannya sudah selesai.",
+    "project_description": "Aturan yang berlaku di proyek ini. Beberapa berlaku di seluruh ruang kerja.",
+    "read_only": "Minta admin ruang kerja atau pemimpin proyek untuk mengubah aturan.",
+    "new": "Aturan baru",
+    "tabs": {
+      "rules": "Aturan Anda",
+      "recipes": "Siap pakai"
+    },
+    "empty": {
+      "title": "Belum ada aturan",
+      "description": "Mulai dengan aturan siap pakai, atau buat aturan sendiri.",
+      "read_only": "Saat admin menambahkan aturan, Anda bisa membaca di sini apa yang dikerjakannya.",
+      "browse": "Lihat aturan siap pakai"
+    },
+    "state": {
+      "on": "Aktif",
+      "off": "Nonaktif",
+      "paused": "Dijeda",
+      "switch": "Aktifkan atau nonaktifkan {name}"
+    },
+    "row": {
+      "everywhere": "Semua proyek",
+      "hidden": "{count, plural, one {# proyek yang tidak bisa Anda buka} other {# proyek yang tidak bisa Anda buka}}",
+      "owner": "Milik {name}",
+      "no_owner": "Bukan milik siapa pun",
+      "never": "Belum pernah berjalan",
+      "last_run": {
+        "waiting": "Dimulai {date}",
+        "done": "Terakhir berjalan {date}",
+        "skipped": "Dilewati {date}",
+        "failed": "Gagal {date}"
+      },
+      "actions": "Yang bisa Anda lakukan dengan {name}",
+      "no_project": "Belum ada proyek"
+    },
+    "action": {
+      "open": "Buka",
+      "copy": "Salin",
+      "rename": "Ganti nama",
+      "delete": "Hapus",
+      "cancel": "Batal",
+      "save": "Simpan",
+      "fix": "Perbaiki",
+      "turn_on": "Aktifkan",
+      "turn_on_again": "Aktifkan lagi",
+      "take_over": "Ambil alih dan aktifkan",
+      "remove": "Keluarkan",
+      "move_up": "Pindahkan ke atas",
+      "move_down": "Pindahkan ke bawah",
+      "more": "Tampilkan lainnya"
+    },
+    "copy_name": "Salinan {name}",
+    "toast": {
+      "on": "Aturan ini aktif",
+      "on_description": "Aturan berlaku mulai sekarang.",
+      "left_alone": "{count, plural, one {Aturan berlaku mulai sekarang, jadi # item yang lebih lama tidak disentuh.} other {Aturan berlaku mulai sekarang, jadi # item yang lebih lama tidak disentuh.}}",
+      "off": "Aturan ini nonaktif",
+      "copied": "Disalin. Salinannya nonaktif supaya Anda bisa mengubahnya dulu.",
+      "saved": "Aturan disimpan",
+      "deleted": "Aturan dihapus",
+      "not_changed": "Aturan belum diubah",
+      "not_saved": "Aturan belum disimpan",
+      "not_copied": "Aturan belum disalin",
+      "not_deleted": "Aturan belum dihapus",
+      "missing": "Masih ada yang kurang",
+      "missing_description": "Isi dulu, lalu aktifkan aturannya."
+    },
+    "rename": {
+      "title": "Ganti nama aturan ini",
+      "name": "Nama"
+    },
+    "delete": {
+      "title": "Hapus {name}?",
+      "description": "Aturan langsung berhenti. Yang sudah dikerjakan tetap seperti adanya.",
+      "keep": "Pertahankan"
+    },
+    "pause_all": {
+      "action": "Jeda semua aturan",
+      "title": "Jeda semua aturan?",
+      "description": "Tidak ada yang berjalan sampai Anda memulainya lagi. Yang muncul selama itu dilewati.",
+      "keep": "Biarkan aktif",
+      "paused": "Semua aturan dijeda",
+      "paused_by": "{name} melakukannya pada {date}.",
+      "resume": "Mulai lagi",
+      "resumed": "Aturan berjalan lagi",
+      "failed": "Itu tidak berhasil"
+    },
+    "paused": {
+      "owner_left": "{name} sudah keluar, jadi aturan ini dijeda. Ambil alih untuk memulainya lagi.",
+      "owner_gone": "Pemiliknya sudah keluar, jadi aturan ini dijeda. Ambil alih untuk memulainya lagi.",
+      "owner_lost_access": "{name} tidak lagi bisa melakukan semua yang dikerjakan aturan ini, jadi aturan dijeda. Ambil alih untuk memulainya lagi.",
+      "missing": "Sesuatu yang dibutuhkan aturan ini hilang atau kosong, jadi aturan dijeda. Perbaiki, lalu aktifkan lagi.",
+      "failing": "Aturan gagal sepuluh kali berturut-turut, jadi dijeda. Lihat apa yang terjadi, lalu aktifkan lagi.",
+      "too_many": "Aturan berjalan 200 kali dalam sepuluh menit, jadi kami menghentikannya. Periksa kapan aturan dimulai, lalu aktifkan lagi."
+    },
+    "take_over": {
+      "title": "Ambil alih {name}?",
+      "description": "Anda menjadi pemiliknya. Aturan bekerja dengan akses pemiliknya, jadi aturan ini bisa melakukan yang bisa Anda lakukan."
+    },
+    "sentence": {
+      "title": "Begini bacanya",
+      "when": "Saat",
+      "for": "Untuk",
+      "if": "Jika",
+      "then": "Maka",
+      "no_when": "Pilih kapan aturan dimulai",
+      "no_then": "Pilih apa yang dikerjakan",
+      "blank": "…",
+      "unknown": "sesuatu yang tidak bisa Anda buka",
+      "more": "{count, plural, one {dan # lagi} other {dan # lagi}}"
+    },
+    "groups": {
+      "work_item": "Item kerja",
+      "request": "Permintaan",
+      "review": "Tinjauan",
+      "project": "Proyek",
+      "client": "Klien",
+      "client_contact": "Orang di pihak klien",
+      "time_entry": "Waktu",
+      "clock": "Jam"
+    },
+    "when": {
+      "work_item": {
+        "created": "Item kerja dibuat",
+        "changed": "Item kerja berubah",
+        "commented": "Seseorang mengomentari item kerja",
+        "late": "Pekerjaan terlambat"
+      },
+      "request": {
+        "created": "Klien mengirim permintaan",
+        "accepted": "Permintaan diterima",
+        "declined": "Permintaan ditolak",
+        "finished": "Permintaan klien selesai",
+        "waits": "Permintaan menunggu jawaban"
+      },
+      "review": {
+        "sent": "Pekerjaan dikirim ke klien untuk ditinjau",
+        "approved": "Klien menyetujui pekerjaan",
+        "changes": "Klien minta perubahan",
+        "waits": "Tinjauan menunggu klien"
+      },
+      "project": {
+        "created": "Proyek dibuat",
+        "health_changed": "Kondisi proyek berubah"
+      },
+      "client": {
+        "created": "Anda menambahkan klien",
+        "contact_joined": "Seseorang di pihak klien masuk untuk pertama kali"
+      },
+      "time_entry": {
+        "logged": "Seseorang mencatat waktu"
+      },
+      "clock": "Pada waktu tertentu"
+    },
+    "when_days": {
+      "work_item": {
+        "late": "{days, plural, one {Pekerjaan terlambat # hari} other {Pekerjaan terlambat # hari}}"
+      },
+      "request": {
+        "waits": "{days, plural, one {Permintaan menunggu jawaban selama # hari} other {Permintaan menunggu jawaban selama # hari}}"
+      },
+      "review": {
+        "waits": "{days, plural, one {Tinjauan menunggu klien selama # hari} other {Tinjauan menunggu klien selama # hari}}"
+      }
+    },
+    "when_field": "{when}: {field}",
+    "clock": {
+      "day": "Setiap hari pukul {time}",
+      "week": {
+        "0": "Setiap Senin pukul {time}",
+        "1": "Setiap Selasa pukul {time}",
+        "2": "Setiap Rabu pukul {time}",
+        "3": "Setiap Kamis pukul {time}",
+        "4": "Setiap Jumat pukul {time}",
+        "5": "Setiap Sabtu pukul {time}",
+        "6": "Setiap Minggu pukul {time}"
+      },
+      "month": "Tanggal {day} setiap bulan pukul {time}",
+      "month_end": "Hari terakhir setiap bulan pukul {time}"
+    },
+    "each": {
+      "work_item": "Setiap item kerja",
+      "request": "Setiap permintaan yang menunggu jawaban",
+      "review": "Setiap tinjauan yang menunggu klien",
+      "project": "Semua proyek",
+      "client": "Setiap klien"
+    },
+    "each_list": "{each}, dalam satu pesan",
+    "each_which": "{each} ({which})",
+    "field": {
+      "name": "Nama",
+      "project": "Proyek",
+      "client": "Klien",
+      "person": "Ditugaskan ke",
+      "made_by": "Dibuat oleh",
+      "state": "Status",
+      "state_group": "Jenis status",
+      "priority": "Prioritas",
+      "label": "Label",
+      "module": "Modul",
+      "start_date": "Tanggal mulai",
+      "due_date": "Tenggat",
+      "completed_at": "Tanggal selesai",
+      "created_at": "Tanggal dibuat",
+      "is_late": "Terlambat",
+      "is_shared": "Dibagikan ke klien",
+      "by_client": "Komentar dari klien",
+      "request_type": "Jenis permintaan",
+      "version": "Versi",
+      "lead": "Pemimpin",
+      "health": "Kondisi",
+      "last_update": "Kabar terakhir",
+      "minutes": "Waktu tercatat",
+      "date": "Hari",
+      "is_billable": "Ditagihkan",
+      "text": "Teks"
+    },
+    "op": {
+      "is": "adalah",
+      "is_not": "bukan",
+      "contains": "berisi",
+      "more": "lebih dari",
+      "less": "kurang dari",
+      "after": "setelah",
+      "before": "sebelum",
+      "empty": "kosong",
+      "not_empty": "tidak kosong",
+      "changed_from": "berubah dari",
+      "changed_to": "berubah menjadi"
+    },
+    "condition": {
+      "is": "{field} adalah {value}",
+      "is_not": "{field} bukan {value}",
+      "contains": "{field} berisi {value}",
+      "more": "{field} lebih dari {value}",
+      "less": "{field} kurang dari {value}",
+      "after": "{field} setelah {value}",
+      "before": "{field} sebelum {value}",
+      "empty": "{field} kosong",
+      "not_empty": "{field} tidak kosong",
+      "changed_from": "{field} berubah dari {value}",
+      "changed_to": "{field} berubah menjadi {value}",
+      "yes_no": "{field}: {value}"
+    },
+    "yes": "Ya",
+    "no": "Tidak",
+    "choice": {
+      "urgent": "Mendesak",
+      "high": "Tinggi",
+      "medium": "Sedang",
+      "low": "Rendah",
+      "none": "Tidak ada",
+      "backlog": "Backlog",
+      "unstarted": "Akan dikerjakan",
+      "started": "Dimulai",
+      "completed": "Selesai",
+      "cancelled": "Dibatalkan",
+      "on_track": "Sesuai rencana",
+      "at_risk": "Berisiko",
+      "off_track": "Bermasalah"
+    },
+    "role": {
+      "assigned": "Orang yang ditugaskan",
+      "made_by": "Orang yang membuatnya",
+      "lead": "Pemimpin proyek",
+      "project_admins": "Admin proyek",
+      "workspace_admins": "Admin ruang kerja",
+      "sent_by": "Orang yang mengirim tinjauan",
+      "author": "Orang yang menulis kabar terakhir",
+      "person": "Orang yang mencatat waktu"
+    },
+    "day": {
+      "ago": "{days, plural, one {# hari lalu} other {# hari lalu}}",
+      "today": "hari ini",
+      "ahead": "{days, plural, one {dalam # hari} other {dalam # hari}}",
+      "today_calendar": "{days, plural, one {# hari setelah hari ini} other {# hari setelah hari ini}}",
+      "today_working": "{days, plural, one {# hari kerja setelah hari ini} other {# hari kerja setelah hari ini}}",
+      "due_date_calendar": "{days, plural, one {# hari setelah tenggat} other {# hari setelah tenggat}}",
+      "due_date_working": "{days, plural, one {# hari kerja setelah tenggat} other {# hari kerja setelah tenggat}}",
+      "today_calendar_before": "{days, plural, one {# hari sebelum hari ini} other {# hari sebelum hari ini}}",
+      "today_working_before": "{days, plural, one {# hari kerja sebelum hari ini} other {# hari kerja sebelum hari ini}}",
+      "due_date_calendar_before": "{days, plural, one {# hari sebelum tenggat} other {# hari sebelum tenggat}}",
+      "due_date_working_before": "{days, plural, one {# hari kerja sebelum tenggat} other {# hari kerja sebelum tenggat}}"
+    },
+    "day_unit": {
+      "today_calendar": "hari setelah hari ini",
+      "today_working": "hari kerja setelah hari ini",
+      "due_date_calendar": "hari setelah tenggat",
+      "due_date_working": "hari kerja setelah tenggat",
+      "due_date_calendar_before": "hari sebelum tenggat",
+      "due_date_working_before": "hari kerja sebelum tenggat"
+    },
+    "do": {
+      "tell": "Beri tahu seseorang",
+      "email_client": "Kirim email ke klien",
+      "change": "Ubah item kerja",
+      "make_work_item": "Buat item kerja",
+      "comment": "Tambahkan komentar",
+      "ask_update": "Minta kabar dari pemimpin proyek"
+    },
+    "then": {
+      "tell": "Beri tahu: {people}",
+      "tell_by_email": "Beri tahu, juga lewat email: {people}",
+      "email_client": "Email ke klien: {subject}",
+      "change": "Ubah item kerja. {changes}",
+      "value": "{field}: {value}",
+      "add_value": "{field}: tambahkan {value}",
+      "make_work_item": "Buat item kerja: {name}",
+      "comment_team": "Tambahkan komentar untuk tim",
+      "comment_client": "Tambahkan komentar untuk klien"
+    },
+    "builder": {
+      "new_title": "Aturan baru",
+      "gone": "Aturan ini sudah tidak ada",
+      "gone_description": "Seseorang menghapusnya, atau Anda tidak bisa membukanya.",
+      "back": "Kembali ke semua aturan",
+      "tabs": {
+        "rule": "Aturan",
+        "runs": "Apa yang terjadi",
+        "history": "Riwayat"
+      },
+      "name": "Nama",
+      "name_placeholder": "Misalnya: Ingatkan klien tentang tinjauan",
+      "name_required": "Beri nama aturan Anda.",
+      "not_saved": "Ada perubahan yang belum disimpan.",
+      "new_hint": "Simpan, coba, lalu aktifkan.",
+      "undo": "Urungkan perubahan",
+      "undo_title": "Urungkan perubahan Anda?",
+      "undo_description": "Aturan kembali seperti terakhir disimpan.",
+      "leave": "Tinggalkan halaman ini? Perubahan Anda belum disimpan.",
+      "save_and_turn_on": "Simpan dan aktifkan",
+      "missing_title": "Masih ada yang kurang",
+      "missing_description": "Isi bagian yang ditandai untuk mengaktifkan aturan.",
+      "conflict_title": "{name} mengubah aturan ini saat Anda mengerjakannya",
+      "conflict_someone": "Seseorang mengubah aturan ini saat Anda mengerjakannya",
+      "conflict_description": "Muat versi baru, atau salin dulu versi Anda ke aturan baru.",
+      "conflict_load": "Muat versi baru",
+      "conflict_copy": "Salin versi saya ke aturan baru",
+      "removed_parts": "Beberapa bagian tidak cocok lagi, jadi kami mengeluarkannya",
+      "owner": "Bekerja dengan akses {name}",
+      "replace_owner_title": "Simpan perubahan Anda?",
+      "removed_ok": "Mengerti"
+    },
+    "where": {
+      "title": "Di mana",
+      "everywhere": "Di semua proyek",
+      "everywhere_description": "Semua proyek tempat Anda bekerja, termasuk yang baru.",
+      "some": "Hanya di beberapa proyek",
+      "projects": "Proyek",
+      "pick_projects": "Pilih proyek",
+      "project": "Proyek",
+      "pick_project": "Pilih satu proyek",
+      "search": "Cari proyek",
+      "no_projects": "Tidak ada proyek dengan nama itu",
+      "label": "Tempat berlaku"
+    },
+    "when_card": {
+      "title": "Saat",
+      "description": "Yang memulai aturan",
+      "label": "Dimulai saat",
+      "placeholder": "Pilih kapan aturan dimulai",
+      "days": "Setelah berapa hari",
+      "field": "Perubahan apa",
+      "any_field": "Perubahan apa pun",
+      "include_bulk": "Jalankan juga saat impor dan saat banyak item diubah sekaligus",
+      "every": "Seberapa sering",
+      "every_day": "Setiap hari",
+      "every_week": "Setiap minggu",
+      "every_month": "Setiap bulan",
+      "weekday": "Hari dalam seminggu",
+      "month_day": "Hari dalam sebulan",
+      "last_day": "Hari terakhir",
+      "month_day_hint": "Di bulan yang lebih pendek, dipakai hari terakhir.",
+      "time": "Jam",
+      "time_hint": "Menurut zona waktu ruang kerja Anda.",
+      "for_label": "Yang diperiksa",
+      "once": "Tidak ada, berjalan sekali saja",
+      "as_each": "Satu per satu",
+      "as_list": "Satu pesan dengan seluruh daftar",
+      "as_label": "Caranya",
+      "list_title": "Yang mana",
+      "list_hint": "Tambahkan setidaknya satu filter.",
+      "matches": "{total, plural, =0 {Tidak ada yang cocok sekarang} one {# cocok sekarang} other {# cocok sekarang}}",
+      "matches_limit": "Setiap kali, {limit} yang pertama diproses. Tambahkan filter untuk mempersempit.",
+      "counting": "Menghitung",
+      "count_failed": "Kami tidak bisa menghitungnya. Aturan Anda tetap berjalan."
+    },
+    "if_card": {
+      "title": "Jika",
+      "description": "Biarkan kosong supaya selalu berjalan",
+      "join": "Cara menggabungkan kondisi",
+      "all": "Semuanya benar",
+      "any": "Setidaknya satu benar",
+      "add": "Tambahkan kondisi",
+      "add_filter": "Tambahkan filter",
+      "add_group": "Tambahkan grup",
+      "group": "Grup",
+      "field": "Yang diperiksa",
+      "op": "Cara membandingkan",
+      "value": "Nilai",
+      "pick_field": "Pilih sesuatu",
+      "pick_op": "Bandingkan",
+      "pick_value": "Pilih nilai",
+      "search": "Cari",
+      "no_results": "Tidak ditemukan",
+      "remove": "Keluarkan kondisi ini",
+      "remove_group": "Keluarkan grup ini",
+      "one_project": "Untuk memakai status, label, dan modul, pilih satu proyek di “Di mana”.",
+      "minutes_hint": "Dalam jam, misalnya 1,5.",
+      "date_kind": "Jenis tanggal",
+      "fixed_date": "Tanggal",
+      "days_ahead": "Hari dari hari ini",
+      "days_ago": "Hari lalu",
+      "more_values": "+{count}",
+      "select_all": "Pilih semua",
+      "start_first": "Pilih dulu kapan aturan dimulai"
+    },
+    "then_card": {
+      "title": "Maka",
+      "description": "Yang dikerjakan aturan, dari atas ke bawah",
+      "add": "Tambahkan langkah",
+      "limit": "Satu aturan paling banyak punya sepuluh langkah.",
+      "people": "Siapa",
+      "pick_people": "Pilih orang",
+      "search_people": "Cari orang",
+      "no_people": "Tidak ada orang dengan nama itu",
+      "message": "Pesan",
+      "message_placeholder": "Ketik '{' untuk menambahkan nama, tautan, dan lainnya",
+      "by_email": "Kirim juga lewat email",
+      "subject": "Subjek",
+      "client_note": "Dikirim ke semua orang di pihak klien yang bisa membuka portal, dan hanya untuk pekerjaan yang dibagikan. Klien menerima paling banyak lima pesan dari aturan per hari.",
+      "request_finished_note": "Klien sudah menerima email singkat saat permintaannya selesai. Mereka juga akan menerima yang ini.",
+      "change_add": "Tambahkan yang ingin diubah",
+      "how": "Caranya",
+      "add_to": "Tambahkan ke orang yang ada",
+      "replace": "Ganti orang yang ada",
+      "add_labels": "Tambahkan label ini",
+      "replace_labels": "Ganti semua label",
+      "project": "Proyek",
+      "same_project": "Proyek yang sama",
+      "client_project": "Proyek klien",
+      "work_item_name": "Nama",
+      "work_item_text": "Deskripsi",
+      "no_due_date": "Tanpa tenggat",
+      "days": "Jumlah hari",
+      "count_from": "Dihitung dari",
+      "no_labels": "Tanpa label",
+      "nobody": "Tidak ada",
+      "comment_for": "Siapa yang membaca",
+      "comment_team": "Hanya tim",
+      "comment_client": "Klien juga",
+      "ask_update_note": "Pemimpin proyek menerima pesan dan email yang menanyakan perkembangan proyek.",
+      "doesnt_fit": "Langkah ini tidak cocok dengan cara aturan dimulai. Keluarkan, atau pilih awal yang lain."
+    },
+    "word": {
+      "insert": "Sisipkan",
+      "list_label": "Data yang terisi sendiri",
+      "not_for_client": "Tetap kosong karena klien tidak melihatnya: {words}",
+      "unknown": "Tetap seperti yang Anda ketik karena kami tidak mengenalnya: {words}",
+      "name": "Nama",
+      "key": "Kode, misalnya WEB-4",
+      "link": "Tautan",
+      "client": "Klien",
+      "project": "Proyek",
+      "state": "Status",
+      "priority": "Prioritas",
+      "due_date": "Tenggat",
+      "people": "Orang yang ditugaskan",
+      "made_by": "Orang yang membuatnya",
+      "lead": "Pemimpin proyek",
+      "today": "Tanggal hari ini",
+      "today_later": "5 hari kerja setelah hari ini",
+      "person": "Orang yang mencatat waktu",
+      "minutes": "Menit",
+      "date": "Hari",
+      "version": "Versi",
+      "health": "Kondisi",
+      "comment": "Komentar",
+      "author": "Orang yang menulis komentar",
+      "contact": "Nama orang yang Anda tulisi",
+      "list": "Seluruh daftar",
+      "count": "Jumlahnya",
+      "new_item": "Item kerja yang dibuat di langkah sebelumnya",
+      "new_item_link": "Tautan ke item kerja itu"
+    },
+    "preview": {
+      "title": "Pratinjau",
+      "with": "Dengan {name}",
+      "to": "Kepada {names}",
+      "more_people": "{count, plural, one {dan # orang lagi} other {dan # orang lagi}}",
+      "loading": "Menyiapkan pratinjau",
+      "none": "Belum ada contoh untuk ditampilkan.",
+      "failed": "Kami tidak bisa membuat pratinjau. Periksa bagian di atas.",
+      "other": "Tampilkan dengan"
+    },
+    "test": {
+      "action": "Coba",
+      "title": "Coba aturan ini",
+      "description": "Tidak ada yang berubah atau dikirim.",
+      "save_first": "Simpan dulu, supaya yang dicoba sama dengan yang Anda lihat.",
+      "record": "Coba dengan",
+      "search": "Cari",
+      "no_records": "Belum ada yang bisa dicoba",
+      "no_records_description": "Buat sesuatu dulu, lalu kembali ke sini.",
+      "no_results": "Tidak ditemukan",
+      "load_failed": "Kami tidak bisa memuat apa pun untuk dicoba",
+      "run": "Coba",
+      "failed": "Percobaan tidak berhasil",
+      "matches": "Aturan akan berjalan",
+      "no_match": "Aturan tidak akan berjalan",
+      "no_match_steps": "Inilah yang akan dikerjakannya jika berjalan.",
+      "conditions": "Kondisi",
+      "list_conditions": "Dalam daftar",
+      "is_true": "Benar",
+      "is_false": "Tidak benar",
+      "cannot_tell": "Hanya perubahan sungguhan yang bisa menunjukkannya",
+      "steps": "Langkah",
+      "would": "Akan dikerjakan",
+      "skipped": "Akan dilewati",
+      "error": "Tidak akan berhasil",
+      "send_to_me": "Kirim pesan ke saya",
+      "sent": "Terkirim. Periksa email Anda.",
+      "not_sent": "Pesan belum dikirim",
+      "close": "Tutup"
+    },
+    "change_line": "{field}: dari {old} menjadi {new}",
+    "change_new": "{field}: {new}",
+    "change_gone": "{field}: {old} dikeluarkan",
+    "runs": {
+      "filter": "Tampilkan",
+      "all": "Semua",
+      "state": {
+        "waiting": "Berjalan",
+        "done": "Selesai",
+        "skipped": "Dilewati",
+        "failed": "Gagal"
+      },
+      "empty": "Belum ada apa-apa",
+      "empty_description": "Aktifkan aturan, dan Anda akan melihat di sini apa yang dikerjakannya.",
+      "empty_on": "Aturan aktif. Anda akan melihat di sini apa yang dikerjakannya.",
+      "empty_filter": "Tidak ada apa-apa di sini",
+      "empty_filter_description": "Pilih filter lain untuk melihat sisanya.",
+      "kept": "Kami menyimpannya selama 90 hari.",
+      "by": "Dimulai oleh {name}",
+      "by_clock": "Dimulai oleh jam",
+      "by_mark": "Dimulai saat mencapai batas yang Anda tetapkan",
+      "whole_list": "Seluruh daftar",
+      "retry": "Coba lagi",
+      "retried": "Mencoba lagi",
+      "not_retried": "Tidak bisa dicoba lagi",
+      "counts": {
+        "waiting": "{count, plural, one {# berjalan} other {# berjalan}}",
+        "done": "{count, plural, one {# selesai} other {# selesai}}",
+        "skipped": "{count, plural, one {# dilewati} other {# dilewati}}",
+        "failed": "{count, plural, one {# gagal} other {# gagal}}"
+      },
+      "open_record": "Buka {name}"
+    },
+    "step_done": {
+      "tell": "Memberi tahu {names}",
+      "email_client": "Mengirim email ke {names}",
+      "change": "Item kerja diubah",
+      "make_work_item": "{name} dibuat",
+      "comment": "Komentar ditambahkan",
+      "ask_update": "Kabar diminta dari {names}"
+    },
+    "reason": {
+      "condition": "Dilewati. {field} adalah {value}.",
+      "condition_plain": "Dilewati. Ini tidak benar: {field}",
+      "none_true": "Dilewati karena tidak ada kondisi yang benar",
+      "three_in_a_row": "Dilewati karena tiga aturan sudah berjalan berturut-turut",
+      "itself": "Dilewati karena perubahan itu dibuat oleh aturan ini sendiri",
+      "same_record_again": "Dilewati karena aturan sudah berjalan lima kali untuk item ini dalam sepuluh menit",
+      "turned_off": "Dilewati karena aturan sudah nonaktif",
+      "record_gone": "Dilewati karena item sudah dihapus",
+      "nothing_matched": "Dilewati karena tidak ada yang cocok",
+      "too_late": "Dilewati karena terlambat lebih dari enam jam",
+      "interrupted": "Aturan berhenti di tengah jalan. Periksa apa yang sudah dikerjakan, lalu coba lagi.",
+      "step": "Salah satu langkah gagal",
+      "only_first": "{limit} pertama dari {total} sudah diproses. Tambahkan filter untuk mempersempit.",
+      "other": "Terjadi sesuatu yang tidak terduga"
+    },
+    "step": {
+      "no_people": "Tidak ada yang bisa diberi tahu",
+      "cannot_open": "Tidak disertakan karena tidak bisa membukanya: {names}",
+      "not_on_project": "Tidak disertakan karena tidak ada di proyek: {names}",
+      "already_so": "Sudah seperti itu",
+      "not_shared": "Tidak dikirim karena klien tidak bisa melihat item kerja ini",
+      "no_client": "Tidak ada klien di sini",
+      "two_clients": "Proyek ini punya lebih dari satu klien, jadi kami tidak memilih salah satu",
+      "no_contacts": "Belum ada orang dari {client} yang diundang",
+      "client_limit": "Tidak dikirim karena klien sudah menerima lima pesan dari aturan hari itu",
+      "heard_today": "Tidak dikirim karena klien menerima pengingat kurang dari sehari sebelumnya",
+      "no_project": "Tidak ada proyek untuk menaruhnya",
+      "waiting_request": "Status tetap seperti adanya karena permintaan ini belum diterima siapa pun",
+      "no_state": "Proyek tidak punya status jenis itu",
+      "no_due_date": "Tidak ada tenggat untuk dihitung",
+      "dates_crossed": "Tanggalnya tetap seperti adanya, karena mulainya akan menjadi {start} dan tenggatnya {due}",
+      "no_lead": "{project} belum punya pemimpin",
+      "not_allowed": "Pemilik aturan ini tidak punya izin untuk melakukannya",
+      "email_failed": "Email tidak bisa dikirim. Periksa pengaturan email Anda, lalu coba lagi.",
+      "step_before_failed": "Dilewati karena langkah sebelumnya tidak berhasil",
+      "interrupted": "Berhenti di sini. Periksa apakah ini sudah dikerjakan.",
+      "unexpected": "Ada yang salah di pihak kami. Coba lagi.",
+      "nothing_matched": "Sekarang tidak ada yang cocok, jadi tidak ada yang bisa ditampilkan."
+    },
+    "missing": {
+      "trigger": "Pilih kapan aturan dimulai.",
+      "days": "Isi jumlah hari.",
+      "clock": "Pilih jam.",
+      "list_filter": "Tambahkan filter, supaya aturan tidak memeriksa semuanya.",
+      "where": "Pilih satu proyek atau semua proyek.",
+      "project": "Pilih satu proyek.",
+      "value": "Selesaikan kondisi ini.",
+      "field": "Ini tidak cocok lagi. Pilih yang lain.",
+      "person": "Pilih orangnya.",
+      "state": "Status ini sudah tidak ada. Pilih yang lain.",
+      "label": "Label ini sudah tidak ada. Pilih yang lain.",
+      "module": "Modul ini sudah tidak ada. Pilih yang lain.",
+      "client": "Klien ini sudah tidak ada. Pilih yang lain.",
+      "text": "Tulis teksnya.",
+      "subject": "Tulis subjek.",
+      "nothing_to_change": "Pilih yang ingin diubah.",
+      "action": "Pilih apa yang dikerjakan aturan.",
+      "other": "Ada yang kurang di sini."
+    },
+    "warning": {
+      "not_on_projects": "{name} tidak ada di semua proyek ini dan tidak akan diberi tahu tentang pekerjaan di sana.",
+      "list_filter_soon_full": "{total, number} cocok sekarang, dan setiap kali 500 yang pertama diproses. Tambahkan filter untuk mempersempit."
+    },
+    "history": {
+      "made": "{name} membuat aturan ini",
+      "changed": "{name} mengubah {parts}",
+      "turned_on": "{name} mengaktifkannya",
+      "turned_off": "{name} menonaktifkannya",
+      "took_over": "{name} menjadi pemiliknya",
+      "paused": "Aturan menjeda dirinya sendiri",
+      "someone": "Seseorang",
+      "part": {
+        "name": "nama",
+        "where": "tempat berlaku",
+        "when": "kapan dimulai",
+        "if": "kondisi",
+        "then": "langkah"
+      }
+    },
+    "note": "oleh aturan {name}",
+    "message": "{text}",
+    "ask_update": "Bagaimana perkembangan {project}? Tulis kabar singkat supaya semua orang tahu.",
+    "notices": {
+      "failing_soon": "Aturan Anda {rule} gagal tiga kali berturut-turut. Lihat dulu sebelum aturan dijeda.",
+      "failing": "Aturan Anda {rule} gagal sepuluh kali berturut-turut, jadi dijeda.",
+      "missing": "Aturan Anda {rule} dijeda karena sesuatu yang dibutuhkannya hilang.",
+      "too_many": "Aturan Anda {rule} berjalan lebih dari 200 kali dalam sepuluh menit, jadi dijeda.",
+      "owner_left": "Aturan {rule} dijeda karena pemiliknya sudah keluar. Buka untuk mengambil alih.",
+      "owner_lost_access": "Aturan {rule} dijeda karena pemiliknya tidak lagi bisa melakukan semua yang dikerjakannya. Buka untuk mengambil alih."
+    },
+    "recipe": {
+      "description": "Pilih satu, isi bagian yang kosong, dan aturan langsung aktif.",
+      "use": "Pakai ini",
+      "use_name": "Pakai {name}",
+      "used": "Dipakai",
+      "empty": "Tidak ada aturan siap pakai untuk ini",
+      "empty_description": "Anda tetap bisa membuat aturan sendiri.",
+      "where": "Di mana aturan berlaku?",
+      "days": "Berapa hari?",
+      "people": "Siapa yang perlu tahu?",
+      "person": "Siapa yang menerimanya?",
+      "project": "Di proyek mana?",
+      "clock": "Kapan aturan berjalan?",
+      "hours": "Mulai berapa jam?",
+      "subject": "Apa subjek emailnya?",
+      "text": "Apa isi emailnya?",
+      "text_hint": "Kata-kata dalam kurung kurawal terisi sendiri.",
+      "days_required": "Ketik angka dari 1 sampai 365.",
+      "hours_required": "Ketik angka dari 1 sampai 24.",
+      "people_required": "Pilih setidaknya satu orang.",
+      "project_required": "Pilih satu proyek.",
+      "text_required": "Tulis sesuatu dulu.",
+      "ready": "Apakah ini yang Anda inginkan?",
+      "ready_description": "Anda bisa mengubahnya nanti.",
+      "turn_on": "Aktifkan",
+      "done": "Aturan Anda aktif",
+      "done_description": "Aturan berlaku mulai sekarang.",
+      "open": "Buka aturan",
+      "again": "Kembali ke aturan",
+      "save_off": "Simpan dan buka di editor",
+      "save_off_description": "Aturan tetap nonaktif sampai Anda mengaktifkannya.",
+      "saved": "Aturan Anda disimpan",
+      "saved_description": "Aturan nonaktif supaya Anda bisa mengubahnya dulu."
+    },
+    "recipes": {
+      "review_waits": {
+        "title": "Ingatkan klien tentang tinjauan",
+        "description": "Saat tinjauan sudah menunggu beberapa hari, ingatkan klien.",
+        "subject": "'{name}' menunggu Anda",
+        "text": "Halo '{contact}',\n\nApakah Anda sempat melihat '{name}'? Anda bisa menyetujui atau minta perubahan di sini: '{link}'"
+      },
+      "request_new": {
+        "title": "Bagikan permintaan baru",
+        "description": "Saat permintaan masuk, tugaskan ke seseorang dan beri tahu orangnya.",
+        "text": "'{client}' mengirim permintaan: '{name}'"
+      },
+      "request_finished": {
+        "title": "Beri tahu klien bahwa permintaannya selesai",
+        "description": "Saat permintaan klien selesai, kirim pesan Anda sendiri.",
+        "subject": "'{name}' sudah selesai",
+        "text": "Halo '{contact}',\n\n'{name}' sudah selesai. Lihat di sini: '{link}'"
+      },
+      "work_late": {
+        "title": "Beri tahu pemimpin tentang pekerjaan terlambat",
+        "description": "Saat pekerjaan terlambat beberapa hari, beri tahu pemimpin proyek.",
+        "text": "'{name}' tenggatnya '{due_date}' dan belum selesai."
+      },
+      "work_urgent": {
+        "title": "Beri tahu tentang pekerjaan mendesak",
+        "description": "Saat seseorang membuat item kerja mendesak, beri tahu orang yang Anda pilih.",
+        "text": "'{name}' di '{project}' mendesak."
+      },
+      "ask_updates": {
+        "title": "Minta kabar mingguan",
+        "description": "Setiap minggu, minta kabar dari pemimpin proyek klien."
+      },
+      "review_changes": {
+        "title": "Bertindak saat klien minta perubahan",
+        "description": "Saat klien minta perubahan, beri tahu orang yang ditugaskan dan jadikan pekerjaannya mendesak.",
+        "text": "'{client}' minta perubahan untuk '{name}'."
+      },
+      "review_approved": {
+        "title": "Bagikan kabar baik dari klien",
+        "description": "Saat klien menyetujui pekerjaan, beri tahu tim.",
+        "text": "'{client}' menyetujui '{name}'."
+      },
+      "health_drops": {
+        "title": "Beri tahu admin tentang proyek berisiko",
+        "description": "Saat proyek berisiko atau bermasalah, beri tahu admin ruang kerja.",
+        "text": "'{name}' perlu perhatian. Kondisi: '{health}'"
+      },
+      "client_new": {
+        "title": "Sambut klien baru",
+        "description": "Saat Anda menambahkan klien, buat item kerja untuk menyambutnya.",
+        "name": "Sambut '{client}'"
+      },
+      "contact_joined": {
+        "title": "Tahu saat klien masuk",
+        "description": "Saat seseorang di pihak klien masuk untuk pertama kali, beri tahu orang yang Anda pilih.",
+        "text": "'{name}' dari '{client}' masuk untuk pertama kali."
+      },
+      "late_list": {
+        "title": "Kirim daftar pekerjaan terlambat",
+        "description": "Setiap minggu, kirim satu pesan berisi semua pekerjaan terlambat.",
+        "text": "Pekerjaan terlambat: '{count}'\n'{list}'"
+      },
+      "monthly_report": {
+        "title": "Rencanakan laporan bulanan",
+        "description": "Setiap bulan, buat item kerja untuk laporan setiap klien.",
+        "name": "Laporan bulanan untuk '{client}'"
+      },
+      "due_date": {
+        "title": "Beri tenggat untuk pekerjaan baru",
+        "description": "Saat pekerjaan dibuat tanpa tenggat, tetapkan tenggat beberapa hari kerja kemudian."
+      },
+      "long_entry": {
+        "title": "Periksa hari yang panjang",
+        "description": "Saat seseorang mencatat banyak jam sekaligus, minta orang itu memeriksanya.",
+        "text": "Anda mencatat '{minutes}' menit sekaligus untuk '{name}'. Apakah benar?"
+      }
+    },
+    "field_of": {
+      "time_entry": {
+        "person": "Orang yang mencatatnya"
+      },
+      "client_contact": {
+        "name": "Nama orangnya"
+      }
+    }
+  }
+}
