@@ -6,6 +6,7 @@
 
 import { useRef, useState } from "react";
 import { observer } from "mobx-react";
+import { useSearchParams } from "next/navigation";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -44,15 +45,17 @@ import { WhatsLeft } from "./whats-left";
 
 const budgetService = new BudgetService();
 
-const TABS = ["left", "lines", "time"] as const;
+const TABS = ["left", "lines", "time", "invoices"] as const;
 type TTab = (typeof TABS)[number];
 
 /** One budget: what's left of it, what was agreed, and the time on it. */
 export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: string; budgetId: string }) {
   const { workspaceSlug, budgetId } = props;
   // states
-  const [tab, setTab] = useState<TTab>("left");
-  const [open, setOpen] = useState<"edit" | "finish" | "delete" | undefined>();
+  // A link can open one of the others, such as "?tab=time"
+  const asked = useSearchParams().get("tab");
+  const [tab, setTab] = useState<TTab>(TABS.find((value) => value === asked) ?? "left");
+  const [open, setOpen] = useState<"edit" | "finish" | "delete" | "invoice" | undefined>();
   const [isBusy, setIsBusy] = useState(false);
   // refs
   const tabsRef = useRef<HTMLDivElement>(null);

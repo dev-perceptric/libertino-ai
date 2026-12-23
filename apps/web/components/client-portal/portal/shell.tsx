@@ -36,6 +36,7 @@ import {
   HomeOutline,
   LogOutOutline,
   PagesOutline,
+  ReceiptOutline,
   WorkItemsOutline,
 } from "@makeplane/propel/icons";
 import { Button } from "@makeplane/propel/elements/button";
@@ -65,7 +66,7 @@ const useNavigation = () => {
       icon: HomeOutline,
       label: t("client_portal.home.title"),
       href: getPath(),
-      isActive: !isUnder("requests") && !isUnder("files") && !isUnder("documents"),
+      isActive: !["requests", "files", "documents", "invoices"].some(isUnder),
     },
     {
       key: "requests",
@@ -87,6 +88,13 @@ const useNavigation = () => {
       label: t("shared_pages.documents.title"),
       href: getPath("documents"),
       isActive: isUnder("documents"),
+    },
+    {
+      key: "invoices",
+      icon: ReceiptOutline,
+      label: t("portal_invoices.title"),
+      href: getPath("invoices"),
+      isActive: isUnder("invoices"),
     },
   ];
   // The rest shows up once there's something to see

@@ -34,3 +34,10 @@ export const useClientBilling = (workspaceSlug: string, clientId: string | undef
     billingService.client(workspaceSlug, clientId ?? "")
   );
 };
+
+/** How many days this client has to pay, theirs or ours. */
+export const usePaymentDays = (workspaceSlug: string, clientId: string): number | undefined => {
+  const { data: settings } = useBillingSettings(workspaceSlug);
+  const { data: client } = useClientBilling(workspaceSlug, clientId);
+  return client?.payment_days ?? settings?.payment_days ?? undefined;
+};

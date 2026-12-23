@@ -93,6 +93,8 @@
       "nothing_to_bill": "There's nothing to bill here yet.",
       "nothing_type": "There's nothing to bill from their budgets. You can still make an empty invoice and type the lines.",
       "pick_budget": "Pick at least one budget.",
+      "other_currency": "This one is in {currency}. An invoice has one currency.",
+      "over_kept": "No draft yet. Pick less, or go on and bill it anyway.",
       "what_question": "What do you want to bill?",
       "what_description": "These amounts are without tax.",
       "until": "Hours up to",

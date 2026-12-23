@@ -10,7 +10,7 @@ import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { TBillingAddress, TInvoiceProblem, TPriceUnit } from "@plane/types";
 // components
-import { getIntlLocale } from "@/components/time-tracking/helper";
+import { getIntlLocale, parseDay } from "@/components/time-tracking/helper";
 // helpers
 import { saveFile } from "@/helpers/save-file.helper";
 
@@ -27,6 +27,16 @@ export const usePercent = () => {
       new Intl.NumberFormat(getIntlLocale(currentLocale), { style: "percent", maximumFractionDigits: 3 }).format(
         Number(percent) / 100
       ),
+    [currentLocale]
+  );
+};
+
+/** "December 2026" */
+export const useMonth = () => {
+  const { currentLocale } = useTranslation();
+  return useCallback(
+    (day: string) =>
+      new Intl.DateTimeFormat(getIntlLocale(currentLocale), { month: "long", year: "numeric" }).format(parseDay(day)),
     [currentLocale]
   );
 };

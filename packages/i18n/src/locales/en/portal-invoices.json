@@ -31,8 +31,7 @@
     "missing_description": "Go back to your invoices to see all of them.",
     "missing_action": "Go to Invoices",
     "link_missing_title": "This link doesn't work anymore",
-    "link_missing": "Ask {sender} for a new one.",
-    "link_missing_sender": "the sender",
+    "link_missing": "Ask whoever sent it to you for a new one.",
     "sender": "From {name}",
     "ask": {
       "title": "Ask a question",
