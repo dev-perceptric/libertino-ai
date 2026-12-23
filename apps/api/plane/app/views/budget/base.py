@@ -154,6 +154,7 @@ def settings_data(budget):
         "client_sees": budget.client_sees,
         "client_sees_names": budget.client_sees_names,
         "client_sees_notes": budget.notes_shared_since is not None,
+        "client_sees_planned_hours": budget.client_sees_planned_hours,
         "tells_client": budget.tells_client,
     }
 

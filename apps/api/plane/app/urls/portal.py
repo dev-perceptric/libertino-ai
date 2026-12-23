@@ -63,6 +63,11 @@ urlpatterns = [
         PortalBudgetTimeEndpoint.as_view(),
         name="portal-budget-time",
     ),
+    path(
+        "portal/<str:slug>/budgets/<uuid:budget_id>/receipts/<uuid:expense_id>/",
+        PortalReceiptEndpoint.as_view(),
+        name="portal-receipt",
+    ),
     # For the team
     path("workspaces/<str:slug>/clients/", ClientsEndpoint.as_view(), name="clients"),
     path("workspaces/<str:slug>/clients/<uuid:company_id>/", ClientEndpoint.as_view(), name="client"),

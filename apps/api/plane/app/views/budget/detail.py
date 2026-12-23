@@ -28,6 +28,7 @@ from plane.utils.budget_periods import (
     with_absent,
 )
 from plane.utils.time_tracking import ProjectClients, entries_with_client
+from plane.utils.planned_hours import planned_on_lines
 
 # The chart of a retainer, and how far ahead its months can be opened
 MAX_MONTHS = 12
@@ -68,6 +69,13 @@ def off_lines_data(sums):
     """Expenses the client pays that are on none of the lines, so the lines and this add up to the budget."""
     billed = sums.off_lines.billed
     return {"used": amount_text(billed, sums.budget.currency)} if billed else None
+
+
+def over_sold(sums, planned):
+    """How much more was planned on the work items of this line than was sold. A line without a limit is never over."""
+    if sums.planned_minutes is None:
+        return 0
+    return max(0, planned.get(sums.line.id, 0) - sums.planned_minutes)
 
 
 class BudgetDetailView(BudgetBaseView):
@@ -124,7 +132,12 @@ class BudgetDetailView(BudgetBaseView):
             for line in lines:
                 service = line.row.service if line.row else line.line
                 upcoming[line.line.id] = upcoming_terms(service, months, sums, day)
-        return [line_data(line, with_money, upcoming.get(line.line.id)) for line in lines]
+        # A month sells hours each time, and nobody planned a work item for only one of them
+        planned = planned_on_lines(budget) if budget.kind != BudgetKind.RETAINER else {}
+        return [
+            {**line_data(line, with_money, upcoming.get(line.line.id)), "over_sold_minutes": over_sold(line, planned)}
+            for line in lines
+        ]
 
     def chart_of(self, months, sums):
         """The last twelve months until now, or until the one that's shown, and those that were opened early."""

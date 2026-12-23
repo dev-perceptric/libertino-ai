@@ -44,6 +44,7 @@ from plane.utils.time_tracking import ProjectClients, team_project_ids
 NOT_HERE = "Pick a client or a budget from this workspace."
 IS_FINISHED = "This budget is finished. Reopen it, or pick another one."
 ON_AN_INVOICE = "This expense is on an invoice, so it can't change anymore."
+NEEDS_COST_LINE = "Pick a line for costs. Hours and fixed prices can't take this expense."
 GONE = "This expense isn't here anymore. Load the page again."
 # What decides how much an expense counts for, and where. Other changes only change words
 COUNTS = ("budget_id", "service_id", "date", "payer", "amount", "tax", "currency", "net_amount", "markup")
@@ -151,8 +152,8 @@ class ExpenseSaver:
         is_new = expense._state.adding
         budget_id = data.get("budget_id", expense.budget_id)
         day = data.get("date", expense.date)
-        self.open_month(budget_id, day)
         budgets = hold_budgets([budget_id, expense.budget_id])
+        self.open_month(budget_id, day)
         if not is_new:
             expense = self.hold(expense, budgets)
         before = None if is_new else expense_facts(expense)
@@ -320,7 +321,7 @@ class ExpenseSaver:
             if line and line.id != expense.service_id and line.closed_at:
                 raise CantSave("This line is closed. Pick one that's open.", "service_id")
             if line and is_billed and line.billing != Billing.COST:
-                raise CantSave("Pick a line for costs. Hours and fixed prices can't take this expense.", "service_id")
+                raise CantSave(NEEDS_COST_LINE, "service_id")
         else:
             line = expense.service
             if line and (line.budget_id != budget.id or (is_billed and line.billing != Billing.COST)):

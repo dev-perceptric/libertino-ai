@@ -311,6 +311,8 @@ class TestFromTheDatabase:
             )
             terms = {"unused": "roll_over", "extra": "from_next", **line_fields}
             line = Service.objects.create(budget=budget, name="Design", quantity=40, price=100, **terms)
+            # How it's billed is the same in every month
+            terms = {name: value for name, value in terms.items() if name not in ("billing", "unit")}
             for month, minutes in enumerate(used, start=6):
                 if kind == "retainer":
                     last = monthrange(2026, month)[1]
@@ -372,7 +374,7 @@ class TestFromTheDatabase:
         fields = {"payer": "client", "billable_amount": amount, "currency": "USD", "text": "Photos", **fields}
         return Expense.objects.create(
             **{"workspace": budget.workspace, "budget": budget, "service": line, "date": day, **fields},
-            **{"number": f"EXP-{Expense.objects.count()}", "amount": amount, "net_amount": amount},
+            **{"number": f"EXP-{Expense.all_objects.count()}", "amount": amount, "net_amount": amount},
         )
 
     def test_expenses_count_in_the_month_of_their_day(self, make):

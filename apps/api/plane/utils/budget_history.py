@@ -147,6 +147,15 @@ def record_deleted_line(line, *, actor) -> None:
     record_changes(line.budget, [Change("line", about_line(line), None)], actor=actor)
 
 
+def record_moved_time(source, line, counts: tuple[int, int, int], *, actor) -> None:
+    """``counts`` are the entries, their minutes and the expenses that went from ``source`` to this line. Both
+    budgets say so: it's gone from one, and new on the other."""
+    moved = {**about_line(line), "value": dict(zip(("entries", "minutes", "expenses"), counts))}
+    if source.id != line.budget_id:
+        record_changes(source, [Change("moved_time", moved, None)], actor=actor)
+    record_changes(line.budget, [Change("moved_time", None, moved)], actor=actor)
+
+
 def record_section(budget, before: dict | None, after: dict | None, *, actor) -> None:
     """Values from ``section_facts``. None on one side: it's new, or gone."""
     changes = []

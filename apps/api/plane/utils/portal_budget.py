@@ -17,11 +17,23 @@ from django.db.models import Q
 from django.utils import timezone
 
 # Module imports
-from plane.db.models import Billing, Budget, BudgetKind, BudgetState, ClientSees, ExtraHours, TimeEntry
+from plane.db.models import (
+    Billing,
+    Budget,
+    BudgetKind,
+    BudgetState,
+    ClientSees,
+    Expense,
+    ExtraHours,
+    Payer,
+    Service,
+    TimeEntry,
+)
 from plane.utils.budget import ZERO, BudgetSums, add_up, approved_time, budget_sums, live_time, round_money
 from plane.utils.budget_periods import MonthSums, is_paused, retainer_periods, shown_period, today_in
 from plane.utils.client_portal import closings, person_name
 from plane.utils.modules import module_on
+from plane.utils.planned_hours import line_id_of, tree_hours
 
 # How many months the page of a retainer shows
 MAX_MONTHS = 12
@@ -213,6 +225,42 @@ def client_budget_data(budget, sums, with_money, months=(), updated_at=None) -> 
             else {}
         ),
     }
+
+
+def client_receipts(budget, months):
+    """The expenses of these months whose receipt was opened up to the client, the newest first.
+
+    Ask ``handles_money`` first. Only what the client pays for has one.
+    """
+    expenses = Expense.objects.filter(
+        budget=budget, payer=Payer.CLIENT, show_client=True, receipt__isnull=False, receipt__is_uploaded=True
+    )
+    if budget.kind == BudgetKind.RETAINER:
+        days = Q(pk__in=[])
+        for month in months:
+            if month.period:
+                days |= Q(date__range=(month.period.starts_on, month.period.ends_on))
+        expenses = expenses.filter(days)
+    return expenses.order_by("-date", "-created_at", "id")
+
+
+def client_receipt_data(expense) -> dict:
+    """What it cost, where it was bought and what was added on top stay with the team."""
+    return {"id": str(expense.id), "date": expense.date, "text": expense.text}
+
+
+def client_planned_data(item, slug) -> dict:
+    """``planned_minutes`` of a work item with its sub-items, only where its own client's budget shows them."""
+    if not module_on(slug, "budgets"):
+        return {}
+    budgets = visible_budgets([item.company_id]).filter(client_sees_planned_hours=True)
+    if not budgets.exists():
+        return {}
+    line_id = line_id_of(item.issue, slug, item.company_id)
+    if not Service.objects.filter(pk=line_id, billing=Billing.HOURS, budget__in=budgets).exists():
+        return {}
+    minutes = tree_hours([item.issue_id])[item.issue_id].planned_total
+    return {"planned_minutes": minutes} if minutes else {}
 
 
 def service_of(line):

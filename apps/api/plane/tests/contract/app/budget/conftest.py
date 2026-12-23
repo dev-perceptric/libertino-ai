@@ -203,9 +203,9 @@ def spent(ws):
     """An expense straight into the database. ``billed`` is what the client pays for it."""
 
     def add(budget, amount, line_id=None, billed=None, date="2026-12-10", **fields):
-        payer = "us" if billed is None else "client"
+        fields = {"payer": "us" if billed is None else "client", **fields}
         return Expense.objects.create(
-            **{"workspace": ws, "number": f"EXP-T{Expense.all_objects.count()}", "text": "Photos", "payer": payer},
+            **{"workspace": ws, "number": f"EXP-T{Expense.all_objects.count()}", "text": "Photos"},
             **{"budget_id": budget["id"], "service_id": line_id, "date": date, "amount": amount, "currency": "USD"},
             **{"net_amount": amount, "billable_amount": billed or 0, **fields},
         )

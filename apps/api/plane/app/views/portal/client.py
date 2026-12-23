@@ -174,6 +174,7 @@ class PortalBaseView(BaseAPIView):
         return Response(
             {
                 **item_detail_data(item, self.workspace.slug),
+                **client_planned_data(item, self.workspace.slug),
                 "can_answer": self.can_answer(item),
                 "approvers": approver_names(item.company_id),
             },
