@@ -37,6 +37,7 @@ export const NAMESPACES = [
   "workflow",
   "workspace",
   "workspace-settings",
+  "ai-assistant",
 ] as const;
 
 export type TNamespace = (typeof NAMESPACES)[number];

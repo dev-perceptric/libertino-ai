@@ -8,7 +8,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("db", "0132_dashboard"),
     ]
@@ -28,15 +27,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -69,27 +64,19 @@ class Migration(migrations.Migration):
                 ("strong_model", models.CharField(blank=True, max_length=200)),
                 (
                     "quick_input_price",
-                    models.DecimalField(
-                        blank=True, decimal_places=4, max_digits=10, null=True
-                    ),
+                    models.DecimalField(blank=True, decimal_places=4, max_digits=10, null=True),
                 ),
                 (
                     "quick_output_price",
-                    models.DecimalField(
-                        blank=True, decimal_places=4, max_digits=10, null=True
-                    ),
+                    models.DecimalField(blank=True, decimal_places=4, max_digits=10, null=True),
                 ),
                 (
                     "strong_input_price",
-                    models.DecimalField(
-                        blank=True, decimal_places=4, max_digits=10, null=True
-                    ),
+                    models.DecimalField(blank=True, decimal_places=4, max_digits=10, null=True),
                 ),
                 (
                     "strong_output_price",
-                    models.DecimalField(
-                        blank=True, decimal_places=4, max_digits=10, null=True
-                    ),
+                    models.DecimalField(blank=True, decimal_places=4, max_digits=10, null=True),
                 ),
                 (
                     "monthly_limit",
@@ -112,15 +99,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "left_out_clients",
-                    models.ManyToManyField(
-                        blank=True, related_name="ai_left_out_by", to="db.clientcompany"
-                    ),
+                    models.ManyToManyField(blank=True, related_name="ai_left_out_by", to="db.clientcompany"),
                 ),
                 (
                     "left_out_projects",
-                    models.ManyToManyField(
-                        blank=True, related_name="ai_left_out_by", to="db.project"
-                    ),
+                    models.ManyToManyField(blank=True, related_name="ai_left_out_by", to="db.project"),
                 ),
                 (
                     "updated_by",
@@ -157,15 +140,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -246,9 +225,7 @@ class Migration(migrations.Migration):
                 "db_table": "ai_actions",
                 "ordering": ("-created_at",),
                 "indexes": [
-                    models.Index(
-                        fields=["record_type", "record_id"], name="ai_action_record_idx"
-                    ),
+                    models.Index(fields=["record_type", "record_id"], name="ai_action_record_idx"),
                     models.Index(
                         fields=["person", "kind", "record_id"],
                         name="ai_action_person_kind_idx",
@@ -265,15 +242,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
