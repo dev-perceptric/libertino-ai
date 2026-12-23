@@ -569,6 +569,96 @@ class TestCopying:
         assert set(Issue.objects.filter(project=brand).values_list("name", flat=True)) == {"Timed", "Discussed"}
         assert Issue.objects.filter(project=web).count() == 3
 
+    @pytest.mark.parametrize(
+        "since",
+        [
+            "name", "description", "state", "date", "priority", "person", "label", "file", "sub-item", "parent",
+            "link", "module", "cycle", "relation", "client", "archived", "moved on",
+        ],
+    )  # fmt: skip
+    def test_a_copy_someone_worked_on_stays(self, admin, ws, send, undo, web, brand, ops, lumen, eager, since):
+        issue, untouched = add_item(web, "Homepage"), add_item(web, "Other")
+        IssueLink.objects.create(issue=issue, url="https://example.test", title="Brief", project=web)
+        copied = send(admin, "copy", [issue, untouched], brand)
+        copy, spare = Issue.objects.get(project=brand, name="Homepage"), add_item(brand, "Spare")
+        url = f"{BASE}/projects/{brand.id}/issues/{copy.id}/"
+        fields = {
+            "name": {"name": "Homepage, but better"},
+            "description": {"description_html": "<p>Written since</p>"},
+            "state": {"state_id": str(state_of(brand, "completed").id)},
+            "date": {"target_date": "2027-02-01"},
+            "priority": {"priority": "urgent"},
+            "person": {"assignee_ids": [str(ws.owner_id)]},
+            "label": {"label_ids": [str(add_label(brand, "Logo").id)]},
+            "parent": {"parent_id": str(spare.id)},
+        }
+        if since in fields:
+            response = admin.patch(url, fields[since], format="json")
+            assert response.status_code == 204, response.data
+        elif since == "file":
+            add_file(copy, ws.owner)
+        elif since == "sub-item":
+            response = admin.post(
+                f"{BASE}/projects/{brand.id}/issues/", {"name": "New one", "parent_id": str(copy.id)}, format="json"
+            )
+            assert response.status_code == 201, response.data
+        elif since == "link":
+            IssueLink.objects.create(issue=copy, url="https://example.test/2", title="More", project=brand)
+        elif since == "module":
+            module = Module.objects.create(name="Launch", project=brand)
+            ModuleIssue.objects.create(issue=copy, module=module, project=brand)
+        elif since == "cycle":
+            cycle = Cycle.objects.create(name="Sprint 1", project=brand, owned_by=ws.owner)
+            CycleIssue.objects.create(issue=copy, cycle=cycle, project=brand)
+        elif since == "relation":
+            IssueRelation.objects.create(issue=spare, related_issue=copy, project=brand)
+        elif since == "client":
+            share(copy, lumen)
+        elif since == "archived":
+            Issue.objects.filter(pk=copy.pk).update(archived_at=timezone.now())
+        else:
+            assert send(admin, "move", [copy], ops).status_code == 201
+        assert undo(admin, copied).data["change"]["kept"] == 1
+        assert Issue.objects.filter(pk=copy.pk).exists()
+        assert not Issue.objects.filter(project=brand, name="Other").exists()
+        assert Issue.objects.filter(name="New one").count() == (1 if since == "sub-item" else 0)
+
+    def test_undo_copies_nobody_touched(self, admin, ws, send, undo, web, brand, lumen, full, eager):
+        """With everything a copy can have: pictures that were made again, people, labels, links and a client."""
+        ClientCompany.objects.filter(pk=lumen.id).update(shares_new_work=True)
+        add_label(brand, "Urgent")
+        picture = add_file(full, ws.owner, "photo.png", entity_type="ISSUE_DESCRIPTION")
+        html = f'<p>Look &amp; feel</p><image-component src="{picture.id}" width="35%"></image-component><br>'
+        Issue.objects.filter(pk=full.pk).update(description_html=html)
+        with (
+            mock.patch("plane.bgtasks.copy_s3_object.S3Storage"),
+            mock.patch("plane.bgtasks.copy_s3_object.sync_with_external_service", return_value={}),
+        ):
+            copied = send(admin, "copy", [full], brand)
+        assert str(picture.id) not in Issue.objects.get(project=brand).description_html
+        # What happens to the old one doesn't matter
+        Issue.objects.filter(pk=full.pk).update(name="Renamed")
+        assert undo(admin, copied).data["change"]["kept"] == 0
+        assert not Issue.objects.filter(project=brand).exists()
+
+    def test_undo_a_copy_of_something_that_is_gone(self, admin, send, undo, web, brand):
+        issue = add_item(web)
+        copied = send(admin, "copy", [issue], brand)
+        issue.delete()
+        assert undo(admin, copied).data["change"]["kept"] == 0
+        assert not Issue.objects.exists()
+
+    @pytest.mark.parametrize("since", ["left", "closed"])
+    def test_undo_leaves_copies_they_cannot_change(self, admin, send, undo, web, brand, person, since):
+        user = person(projects=[web, brand])
+        copied = send(client_for(user), "copy", [add_item(web)], brand)
+        if since == "left":
+            brand.project_projectmember.filter(member=user).update(is_active=False)
+        else:
+            admin.post(f"{BASE}/projects/{brand.id}/close/", {}, format="json")
+        assert undo(client_for(user), copied).data["change"]["kept"] == 1
+        assert Issue.objects.filter(project=brand).count() == 1
+
     def test_history_and_webhooks_of_copies(self, admin, ws, send, undo, web, brand):
         issue = add_item(web)
         with (
@@ -622,6 +712,35 @@ class TestAccess:
         Project.objects.filter(pk=web.pk).update(guest_view_all_features=True)
         response = send(client_for(user), kind, [add_item(web), other_ws.item], brand)
         assert (response.status_code, reasons(response)) == (400, {"no_access": 1, "gone": 1})
+
+    def test_guests_cannot_take_their_own_work_out(self, admin, ws, send, web, ops, person):
+        """The team's internal comments and hours would come along to where they can read them."""
+        user = person(projects=[ops])
+        ProjectMemberFactory(project=web, workspace=ws, member=user, role=5)
+        own = add_item(web, by=user)
+        add_comment(own, ws.owner, "Between us")
+        log_hours(own)
+        client = client_for(user)
+        for more in ({"preview": True}, {}):
+            response = send(client, "move", [own], ops, **more)
+            assert reasons(response) == {"no_access": 1}
+        assert response.status_code == 400
+        own.refresh_from_db()
+        assert own.project_id == web.id
+        # A copy has nothing of the team in it
+        assert send(client, "copy", [own], ops).status_code == 201
+        assert not IssueComment.objects.filter(project=ops).exists()
+
+    @pytest.mark.parametrize("which", ["old", "new"])
+    def test_undoing_a_move_takes_access_to_both(self, send, undo, web, brand, person, which):
+        user = person(projects=[web, brand])
+        issue = add_item(web)
+        moved = send(client_for(user), "move", [issue], brand)
+        project = web if which == "old" else brand
+        project.project_projectmember.filter(member=user).update(role=5)
+        assert undo(client_for(user), moved).data["change"]["kept"] == 1
+        issue.refresh_from_db()
+        assert issue.project_id == brand.id
 
     def test_someone_who_left_the_project_since(self, send, web, brand, person):
         user = person(projects=[web, brand])

@@ -39,6 +39,7 @@ import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
+import { getRefusalText } from "@/components/project-closing/refusal";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useWorkspace } from "@/hooks/store/use-workspace";
@@ -97,7 +98,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   const { workspaceSlug, clientId } = props;
   // states
   const [openModal, setOpenModal] = useState<"edit" | "invite" | "delete" | "refused" | "archive" | null>(null);
-  const [refusal, setRefusal] = useState("");
+  const [refusal, setRefusal] = useState<TDeleteRefusal>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [tab, setTab] = useState<TClientTab>("requests");
   // router
@@ -137,11 +138,15 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
       router.push(`/${workspaceSlug}/clients/`);
       void mutate();
     } catch (e) {
-      const { error: reason, blocked_by: blockedBy } = (e as TDeleteRefusal | undefined) ?? {};
-      if (reason && blockedBy && isArchived) {
+      const reason = (e as TDeleteRefusal | undefined) ?? {};
+      if (reason.blocked_by && isArchived) {
         closeModal();
-        setToast({ type: "info", title: t("project_closing.archive_client.refused_title"), message: reason });
-      } else if (reason && blockedBy) {
+        setToast({
+          type: "info",
+          title: t("project_closing.archive_client.refused_title"),
+          message: getRefusalText(t, "archive_client", reason, true),
+        });
+      } else if (reason.blocked_by) {
         setRefusal(reason);
         setOpenModal("refused");
       } else showErrorToast(t("client_portal.clients.not_deleted"), e, t("client_portal.common.try_again"));
@@ -218,7 +223,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
             handleSubmit={() => (isArchived ? closeModal() : setOpenModal("archive"))}
             isSubmitting={false}
             title={t("project_closing.archive_client.refused_title")}
-            content={refusal}
+            content={getRefusalText(t, "archive_client", refusal, false)}
             primaryButtonText={{ default: t("project_closing.archive_client.action") }}
           />
           <ConfirmDialog

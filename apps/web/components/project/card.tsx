@@ -246,7 +246,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
         ref={projectCardRef}
         href={`/${workspaceSlug}/projects/${project.id}/issues`}
         onClick={(e) => {
-          if (!isMemberOfProject || isArchived) {
+          if (!isMemberOfProject) {
             e.preventDefault();
             e.stopPropagation();
             if (!isArchived) setJoinProjectModal(true);
@@ -254,7 +254,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
         }}
         onPointerEnter={() => setIsPointedAt(true)}
         onFocus={() => setIsPointedAt(true)}
-        data-prevent-progress={!isMemberOfProject || isArchived}
+        data-prevent-progress={!isMemberOfProject}
         className="group/project-card flex w-full flex-col justify-between overflow-hidden rounded-lg border border-subtle-1 bg-layer-2 transition-all duration-300 hover:border-strong hover:shadow-raised-200"
       >
         <ContextMenu parentRef={projectCardRef} items={MENU_ITEMS} />

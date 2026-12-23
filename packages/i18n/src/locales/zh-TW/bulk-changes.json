@@ -73,7 +73,7 @@
       "none": "這些工作事項還沒有日期。您可以透過「變更」來設定。",
       "nothing": "這些日期都無法移動這麼遠。",
       "load_failed": "無法計算新日期",
-      "submit": "移動 {count, plural, other {# 個日期}}"
+      "submit": "移動 {count, plural, other {# 個工作事項}}的日期"
     },
     "project": {
       "title": "複製或移動 {count, plural, other {# 個工作事項}}",
@@ -142,6 +142,9 @@
       "client_elsewhere": "所屬客戶不在那個專案中。請改用複製",
       "hours_elsewhere": "工時會計入其他客戶。請改用複製",
       "unchanged": "這些工作事項原本就正確"
+    },
+    "history": {
+      "moved": "將其從 {from} 移到了 {to}。"
     }
   }
 }

@@ -13,20 +13,29 @@
     "retry": "Thử lại",
     "already_closed": "{name} đã đóng dự án này rồi.",
     "already_archived": "Dự án này đã đóng rồi.",
+    "closed": {
+      "title": "Dự án này đã đóng",
+      "by": "{name} đã đóng vào {date}.",
+      "on": "Đã đóng vào {date}.",
+      "ask": "Nếu vẫn còn việc cần làm, hãy nhờ quản trị viên dự án mở lại."
+    },
     "go_to_projects": "Đến danh sách dự án",
     "open": {
       "work_items": {
         "title": "{count, plural, other {# mục công việc còn mở}}",
         "resolve": "Đánh dấu là xong",
-        "resolved": "{count, plural, other {# mục công việc còn mở sẽ được đánh dấu là xong.}}"
+        "resolved": "{count, plural, other {# mục công việc còn mở sẽ được đánh dấu là xong.}}",
+        "left": "{count, plural, other {# mục công việc còn mở sẽ vẫn mở.}}"
       },
       "reviews": {
         "title": "{count, plural, other {# lượt duyệt đang chờ khách hàng}}",
         "resolve": "Rút lại",
-        "resolved": "{count, plural, other {# lượt duyệt còn mở sẽ được rút lại.}}"
+        "resolved": "{count, plural, other {# lượt duyệt còn mở sẽ được rút lại.}}",
+        "left": "{count, plural, other {# lượt duyệt sẽ không có câu trả lời.}}"
       },
       "requests": {
-        "title": "{count, plural, other {# yêu cầu đang chờ bạn trả lời}}"
+        "title": "{count, plural, other {# yêu cầu đang chờ bạn trả lời}}",
+        "left": "{count, plural, other {# yêu cầu sẽ không được trả lời.}}"
       }
     },
     "client": {
@@ -39,7 +48,6 @@
     "check_intro": "Đây là những gì xảy ra khi bạn đóng dự án.",
     "summary": {
       "list": "Dự án chuyển từ danh sách của bạn sang dự án đã lưu trữ.",
-      "left": "{title}. Phần này giữ nguyên.",
       "client_keeps": "{client} vẫn đọc được những gì bạn đã chia sẻ.",
       "client_loses": "{client} không còn thấy dự án nữa.",
       "hours": "Giờ làm, tệp và bình luận vẫn còn.",
@@ -64,6 +72,10 @@
     },
     "delete": {
       "refused_title": "Không thể xóa dự án này",
+      "refused_hours": "Dự án này có giờ làm. Hãy đóng dự án thay vì xóa: giờ làm vẫn còn, và dự án rời khỏi danh sách của bạn.",
+      "refused_hours_archived": "Dự án này có giờ làm. Dự án vẫn nằm trong các dự án đã lưu trữ của bạn.",
+      "refused_timers": "Vẫn còn người đang đếm giờ ở đây. Hãy nhờ họ lưu hoặc bỏ trước, hoặc đóng dự án thay vì xóa.",
+      "refused_timers_archived": "Vẫn còn người đang đếm giờ ở đây. Hãy nhờ họ lưu hoặc bỏ trước.",
       "failed": "Chưa xóa được dự án"
     },
     "archive_client": {
@@ -80,6 +92,10 @@
       "bring_back_failed": "Chưa đưa được khách hàng trở lại",
       "note": "Khách hàng này đã được lưu trữ. Người liên hệ của họ không mở được cổng.",
       "refused_title": "Không thể xóa khách hàng này",
+      "refused_hours": "Khách hàng này có giờ làm. Hãy lưu trữ thay vì xóa: giờ làm vẫn còn, và người liên hệ của họ mất quyền truy cập.",
+      "refused_hours_archived": "Khách hàng này có giờ làm. Họ vẫn nằm trong các khách hàng đã lưu trữ của bạn.",
+      "refused_timers": "Vẫn còn người đang đếm giờ cho công việc của khách hàng này. Hãy nhờ họ lưu hoặc bỏ trước, hoặc lưu trữ khách hàng thay vì xóa.",
+      "refused_timers_archived": "Vẫn còn người đang đếm giờ cho công việc của khách hàng này. Hãy nhờ họ lưu hoặc bỏ trước.",
       "active": "Đang hoạt động",
       "archived": "Đã lưu trữ",
       "filter": "Hiển thị khách hàng nào",

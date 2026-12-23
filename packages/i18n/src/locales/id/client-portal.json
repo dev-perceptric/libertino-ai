@@ -78,7 +78,7 @@
       "received_title": "{portal} sudah menerima permintaan Anda",
       "received_description": "Anda masih bisa mengubahnya sampai tim mulai mengerjakannya.",
       "project_closed": "Proyek ini sudah ditutup. Anda masih bisa membaca semuanya di sini.",
-      "project_closed_badge": "Ditutup",
+      "project_closed_badge": "Proyek ditutup",
       "closed_title": "{portal} menutup permintaan ini",
       "closed_description": "Jika masih membutuhkannya, tinggalkan komentar dan tim akan menghubungi Anda.",
       "not_found_title": "Permintaan ini tidak ditemukan",
@@ -161,6 +161,8 @@
     "no_access": {
       "title": "Portal ini tidak bisa dibuka",
       "description": "Anda masuk sebagai {email}. Jika Anda diundang dengan alamat email lain, silakan masuk dengan alamat tersebut.",
+      "closed_title": "Portal ini ditutup untuk {client}",
+      "closed_description": "Hubungi {workspace} jika Anda masih membutuhkan sesuatu.",
       "switch_account": "Gunakan akun lain"
     },
     "preview": {

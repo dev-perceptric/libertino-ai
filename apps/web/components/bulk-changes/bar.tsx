@@ -29,6 +29,7 @@ import { useMatchingWorkItems, useRefreshWorkItems } from "@/hooks/use-refresh-w
 import { MAX_BULK_ITEMS } from "@/store/multiple_select.store";
 // local imports
 import { ChangeDialog } from "./change-dialog";
+import { focusList, focusStatus } from "./focus";
 import { MoveDatesDialog } from "./move-dates-dialog";
 import { ToProjectDialog } from "./to-project-dialog";
 
@@ -53,6 +54,8 @@ export const BulkChangeBar = observer(function BulkChangeBar() {
   const [isLoadingAll, setIsLoadingAll] = useState(false);
   // How many there were to select last time, without what the person can't change
   const [selectable, setSelectable] = useState(Infinity);
+  // refs
+  const isDone = useRef(false);
   // router
   const params = useParams();
   const workspaceSlug = params.workspaceSlug?.toString() ?? "";
@@ -187,7 +190,10 @@ export const BulkChangeBar = observer(function BulkChangeBar() {
               size="md"
               aria-label={t("bulk_changes.bar.clear")}
               icon={<Icon icon={CloseOutline} />}
-              onClick={clearSelection}
+              onClick={() => {
+                clearSelection();
+                focusList();
+              }}
             />
           </span>
         </section>
@@ -200,8 +206,14 @@ export const BulkChangeBar = observer(function BulkChangeBar() {
           isOpen={dialog.isOpen}
           onClose={closeDialog}
           onDone={() => {
+            isDone.current = true;
             closeDialog();
             clearSelection();
+          }}
+          onClosed={() => {
+            // The button that opened it left together with the selection
+            if (isDone.current) focusStatus();
+            isDone.current = false;
           }}
         />
       )}

@@ -13,20 +13,29 @@
     "retry": "Încercați din nou",
     "already_closed": "{name} a închis deja acest proiect.",
     "already_archived": "Acest proiect este deja închis.",
+    "closed": {
+      "title": "Acest proiect este închis",
+      "by": "{name} l-a închis pe {date}.",
+      "on": "A fost închis pe {date}.",
+      "ask": "Dacă mai este ceva de făcut, rugați un administrator al proiectului să îl redeschidă."
+    },
     "go_to_projects": "Mergeți la proiecte",
     "open": {
       "work_items": {
         "title": "{count, plural, one {# activitate deschisă} few {# activități deschise} other {# de activități deschise}}",
         "resolve": "Marcați ca finalizate",
-        "resolved": "{count, plural, one {# activitate deschisă va fi marcată ca finalizată.} few {# activități deschise vor fi marcate ca finalizate.} other {# de activități deschise vor fi marcate ca finalizate.}}"
+        "resolved": "{count, plural, one {# activitate deschisă va fi marcată ca finalizată.} few {# activități deschise vor fi marcate ca finalizate.} other {# de activități deschise vor fi marcate ca finalizate.}}",
+        "left": "{count, plural, one {# activitate deschisă rămâne deschisă.} few {# activități deschise rămân deschise.} other {# de activități deschise rămân deschise.}}"
       },
       "reviews": {
         "title": "{count, plural, one {# evaluare așteaptă clientul} few {# evaluări așteaptă clientul} other {# de evaluări așteaptă clientul}}",
         "resolve": "Retrageți",
-        "resolved": "{count, plural, one {# evaluare deschisă va fi retrasă.} few {# evaluări deschise vor fi retrase.} other {# de evaluări deschise vor fi retrase.}}"
+        "resolved": "{count, plural, one {# evaluare deschisă va fi retrasă.} few {# evaluări deschise vor fi retrase.} other {# de evaluări deschise vor fi retrase.}}",
+        "left": "{count, plural, one {# evaluare rămâne fără răspuns.} few {# evaluări rămân fără răspuns.} other {# de evaluări rămân fără răspuns.}}"
       },
       "requests": {
-        "title": "{count, plural, one {# cerere așteaptă răspunsul dvs.} few {# cereri așteaptă răspunsul dvs.} other {# de cereri așteaptă răspunsul dvs.}}"
+        "title": "{count, plural, one {# cerere așteaptă răspunsul dvs.} few {# cereri așteaptă răspunsul dvs.} other {# de cereri așteaptă răspunsul dvs.}}",
+        "left": "{count, plural, one {# cerere rămâne fără răspuns.} few {# cereri rămân fără răspuns.} other {# de cereri rămân fără răspuns.}}"
       }
     },
     "client": {
@@ -39,7 +48,6 @@
     "check_intro": "Iată ce se întâmplă când îl închideți.",
     "summary": {
       "list": "Proiectul trece din lista dvs. la proiectele arhivate.",
-      "left": "{title}. Rămâne cum este.",
       "client_keeps": "{client} poate citi în continuare ce ați partajat.",
       "client_loses": "{client} nu mai poate vedea proiectul.",
       "hours": "Orele, fișierele și comentariile rămân.",
@@ -64,6 +72,10 @@
     },
     "delete": {
       "refused_title": "Acest proiect nu poate fi șters",
+      "refused_hours": "Are ore înregistrate. Închideți-l în schimb: orele rămân, iar proiectul iese din lista dvs.",
+      "refused_hours_archived": "Are ore înregistrate. Rămâne printre proiectele dvs. arhivate.",
+      "refused_timers": "Cineva mai are un cronometru aici. Rugați persoana să îl salveze sau să renunțe la el mai întâi, ori închideți proiectul.",
+      "refused_timers_archived": "Cineva mai are un cronometru aici. Rugați persoana să îl salveze sau să renunțe la el mai întâi.",
       "failed": "Proiectul nu a fost șters"
     },
     "archive_client": {
@@ -80,6 +92,10 @@
       "bring_back_failed": "Clientul nu a fost adus înapoi",
       "note": "Acest client este arhivat. Persoanele lor nu pot deschide portalul.",
       "refused_title": "Acest client nu poate fi șters",
+      "refused_hours": "Există ore pentru acest client. Arhivați-l în schimb: orele rămân, iar persoanele lor pierd accesul.",
+      "refused_hours_archived": "Există ore pentru acest client. Rămâne printre clienții dvs. arhivați.",
+      "refused_timers": "Cineva mai are un cronometru pe o activitate pentru acest client. Rugați persoana să îl salveze sau să renunțe la el mai întâi, ori arhivați clientul.",
+      "refused_timers_archived": "Cineva mai are un cronometru pe o activitate pentru acest client. Rugați persoana să îl salveze sau să renunțe la el mai întâi.",
       "active": "Activi",
       "archived": "Arhivați",
       "filter": "Ce clienți să fie afișați",

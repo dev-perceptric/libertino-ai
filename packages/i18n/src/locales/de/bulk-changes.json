@@ -73,7 +73,7 @@
       "none": "Diese haben noch keine Termine. Legen Sie sie über „Ändern“ fest.",
       "nothing": "Keiner dieser Termine lässt sich so weit verschieben.",
       "load_failed": "Die neuen Termine konnten nicht berechnet werden",
-      "submit": "{count, plural, one {# Termin} other {# Termine}} verschieben"
+      "submit": "Termine von {count, plural, one {# Arbeitselement} other {# Arbeitselementen}} verschieben"
     },
     "project": {
       "title": "{count, plural, one {# Arbeitselement} other {# Arbeitselemente}} kopieren oder verschieben",
@@ -142,6 +142,9 @@
       "client_elsewhere": "Sie sind für einen Kunden, der nicht zu diesem Projekt gehört. Kopieren Sie sie stattdessen",
       "hours_elsewhere": "Ihre Stunden würden für einen anderen Kunden zählen. Kopieren Sie sie stattdessen",
       "unchanged": "Hier passte schon alles"
+    },
+    "history": {
+      "moved": "hat dies von {from} nach {to} verschoben."
     }
   }
 }

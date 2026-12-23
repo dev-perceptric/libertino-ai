@@ -126,7 +126,9 @@ class Adapter:
         invite link's token, which reaches the form as next_path.
         """
         invites = WorkspaceMemberInvite.objects.filter(email=email)
-        client_invites = ClientContact.objects.filter(email=email, user__isnull=True, company__deleted_at__isnull=True)
+        client_invites = ClientContact.objects.filter(
+            email=email, user__isnull=True, company__deleted_at__isnull=True, company__archived_at__isnull=True
+        )
         if self.user_data.get("user", {}).get("is_password_autoset"):
             return invites.exists() or client_invites.exists()
         next_path = self.request.POST.get("next_path") or ""

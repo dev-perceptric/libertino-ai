@@ -65,7 +65,12 @@ class ProjectClients:
 
 
 def entries_with_client(slug):
-    return TimeEntry.objects.filter(workspace__slug=slug, project__deleted_at__isnull=True).annotate(
+    return with_client(TimeEntry, slug)
+
+
+def with_client(model, slug):
+    """Time entries or timers, with the client their work item was given to."""
+    return model.objects.filter(workspace__slug=slug, project__deleted_at__isnull=True).annotate(
         item_client_id=Subquery(
             ClientWorkItem.objects.filter(issue_id=OuterRef("issue_id"), company__deleted_at__isnull=True).values(
                 "company_id"

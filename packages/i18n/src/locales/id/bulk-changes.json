@@ -73,7 +73,7 @@
       "none": "Semuanya belum punya tanggal. Atur tanggalnya lewat Ubah.",
       "nothing": "Tidak ada tanggal ini yang bisa digeser sejauh itu.",
       "load_failed": "Tanggal baru belum bisa dihitung",
-      "submit": "Geser {count, plural, other {# tanggal}}"
+      "submit": "Geser tanggal {count, plural, other {# item kerja}}"
     },
     "project": {
       "title": "Salin atau pindahkan {count, plural, other {# item kerja}}",
@@ -142,6 +142,9 @@
       "client_elsewhere": "Ini untuk klien yang tidak ada di proyek itu. Salin saja",
       "hours_elsewhere": "Jamnya akan terhitung untuk klien lain. Salin saja",
       "unchanged": "Ini sudah sesuai"
+    },
+    "history": {
+      "moved": "memindahkan ini dari {from} ke {to}."
     }
   }
 }

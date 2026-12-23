@@ -13,20 +13,29 @@
     "retry": "Spróbuj ponownie",
     "already_closed": "Ten projekt został już zamknięty przez: {name}.",
     "already_archived": "Ten projekt jest już zamknięty.",
+    "closed": {
+      "title": "Ten projekt jest zamknięty",
+      "by": "Zamknięty {date} przez: {name}.",
+      "on": "Zamknięty {date}.",
+      "ask": "Jeśli zostało coś do zrobienia, poproś administratora projektu o ponowne otwarcie."
+    },
     "go_to_projects": "Przejdź do projektów",
     "open": {
       "work_items": {
         "title": "{count, plural, one {# otwarty element pracy} few {# otwarte elementy pracy} many {# otwartych elementów pracy} other {# otwartego elementu pracy}}",
         "resolve": "Oznacz jako ukończone",
-        "resolved": "{count, plural, one {# otwarty element pracy zostanie oznaczony jako ukończony.} few {# otwarte elementy pracy zostaną oznaczone jako ukończone.} many {# otwartych elementów pracy zostanie oznaczonych jako ukończone.} other {# otwartego elementu pracy zostanie oznaczone jako ukończone.}}"
+        "resolved": "{count, plural, one {# otwarty element pracy zostanie oznaczony jako ukończony.} few {# otwarte elementy pracy zostaną oznaczone jako ukończone.} many {# otwartych elementów pracy zostanie oznaczonych jako ukończone.} other {# otwartego elementu pracy zostanie oznaczone jako ukończone.}}",
+        "left": "{count, plural, one {# otwarty element pracy pozostanie otwarty.} few {# otwarte elementy pracy pozostaną otwarte.} many {# otwartych elementów pracy pozostanie otwartych.} other {# otwartego elementu pracy pozostanie otwarte.}}"
       },
       "reviews": {
         "title": "{count, plural, one {# ocena czeka na klienta} few {# oceny czekają na klienta} many {# ocen czeka na klienta} other {# oceny czeka na klienta}}",
         "resolve": "Wycofaj",
-        "resolved": "{count, plural, one {# otwarta ocena zostanie wycofana.} few {# otwarte oceny zostaną wycofane.} many {# otwartych ocen zostanie wycofanych.} other {# otwartej oceny zostanie wycofane.}}"
+        "resolved": "{count, plural, one {# otwarta ocena zostanie wycofana.} few {# otwarte oceny zostaną wycofane.} many {# otwartych ocen zostanie wycofanych.} other {# otwartej oceny zostanie wycofane.}}",
+        "left": "{count, plural, one {# ocena pozostanie bez odpowiedzi.} few {# oceny pozostaną bez odpowiedzi.} many {# ocen pozostanie bez odpowiedzi.} other {# oceny pozostanie bez odpowiedzi.}}"
       },
       "requests": {
-        "title": "{count, plural, one {# zgłoszenie czeka na Twoją odpowiedź} few {# zgłoszenia czekają na Twoją odpowiedź} many {# zgłoszeń czeka na Twoją odpowiedź} other {# zgłoszenia czeka na Twoją odpowiedź}}"
+        "title": "{count, plural, one {# zgłoszenie czeka na Twoją odpowiedź} few {# zgłoszenia czekają na Twoją odpowiedź} many {# zgłoszeń czeka na Twoją odpowiedź} other {# zgłoszenia czeka na Twoją odpowiedź}}",
+        "left": "{count, plural, one {# zgłoszenie pozostanie bez odpowiedzi.} few {# zgłoszenia pozostaną bez odpowiedzi.} many {# zgłoszeń pozostanie bez odpowiedzi.} other {# zgłoszenia pozostanie bez odpowiedzi.}}"
       }
     },
     "client": {
@@ -39,7 +48,6 @@
     "check_intro": "Oto, co się stanie po zamknięciu.",
     "summary": {
       "list": "Projekt przejdzie z Twojej listy do zarchiwizowanych projektów.",
-      "left": "{title}. To pozostanie bez zmian.",
       "client_keeps": "{client} nadal może czytać to, co udostępniono.",
       "client_loses": "{client} nie zobaczy już projektu.",
       "hours": "Godziny, pliki i komentarze zostają.",
@@ -64,6 +72,10 @@
     },
     "delete": {
       "refused_title": "Tego projektu nie można usunąć",
+      "refused_hours": "Ma zapisane godziny. Zamiast tego zamknij go: godziny zostaną, a projekt zniknie z Twojej listy.",
+      "refused_hours_archived": "Ma zapisane godziny. Zostaje wśród Twoich zarchiwizowanych projektów.",
+      "refused_timers": "Ktoś ma tu jeszcze stoper. Poproś tę osobę, żeby najpierw go zapisała lub odrzuciła, albo zamknij projekt.",
+      "refused_timers_archived": "Ktoś ma tu jeszcze stoper. Poproś tę osobę, żeby najpierw go zapisała lub odrzuciła.",
       "failed": "Projekt nie został usunięty"
     },
     "archive_client": {
@@ -80,6 +92,10 @@
       "bring_back_failed": "Klient nie został przywrócony",
       "note": "Ten klient jest zarchiwizowany. Osoby po jego stronie nie mogą otworzyć portalu.",
       "refused_title": "Tego klienta nie można usunąć",
+      "refused_hours": "Ten klient ma zapisane godziny. Zamiast tego zarchiwizuj go: godziny zostaną, a osoby po jego stronie stracą dostęp.",
+      "refused_hours_archived": "Ten klient ma zapisane godziny. Zostaje wśród Twoich zarchiwizowanych klientów.",
+      "refused_timers": "Ktoś ma jeszcze stoper przy pracy dla tego klienta. Poproś tę osobę, żeby najpierw go zapisała lub odrzuciła, albo zarchiwizuj klienta.",
+      "refused_timers_archived": "Ktoś ma jeszcze stoper przy pracy dla tego klienta. Poproś tę osobę, żeby najpierw go zapisała lub odrzuciła.",
       "active": "Aktywni",
       "archived": "Zarchiwizowani",
       "filter": "Których klientów pokazać",

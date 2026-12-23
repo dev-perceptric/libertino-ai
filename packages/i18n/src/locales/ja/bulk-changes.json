@@ -73,7 +73,7 @@
       "none": "まだ日付がありません。「変更」で設定できます。",
       "nothing": "これらの日付はそこまで移動できません。",
       "load_failed": "新しい日付を計算できませんでした",
-      "submit": "{count, plural, other {#件の日付}}を移動"
+      "submit": "{count, plural, other {#件の作業項目}}の日付を移動"
     },
     "project": {
       "title": "{count, plural, other {#件の作業項目}}をコピーまたは移動",
@@ -142,6 +142,9 @@
       "client_elsewhere": "そのプロジェクトにいないクライアントの項目です。代わりにコピーしてください",
       "hours_elsewhere": "時間が別のクライアントに計上されてしまいます。代わりにコピーしてください",
       "unchanged": "すでに設定どおりです"
+    },
+    "history": {
+      "moved": "が{from}から{to}に移動しました。"
     }
   }
 }

@@ -78,7 +78,7 @@
       "received_title": "{portal} đã nhận được yêu cầu của bạn",
       "received_description": "Bạn vẫn có thể thay đổi yêu cầu cho đến khi họ bắt đầu thực hiện.",
       "project_closed": "Dự án này đã đóng. Bạn vẫn có thể đọc mọi thứ ở đây.",
-      "project_closed_badge": "Đã đóng",
+      "project_closed_badge": "Dự án đã đóng",
       "closed_title": "{portal} đã đóng yêu cầu này",
       "closed_description": "Nếu bạn vẫn cần, hãy để lại bình luận và đội ngũ sẽ phản hồi bạn.",
       "not_found_title": "Không tìm thấy yêu cầu này",
@@ -161,6 +161,8 @@
     "no_access": {
       "title": "Không mở được cổng này",
       "description": "Bạn đang đăng nhập bằng {email}. Nếu bạn được mời qua địa chỉ email khác, hãy đăng nhập bằng địa chỉ đó.",
+      "closed_title": "Cổng này đã đóng với {client}",
+      "closed_description": "Hãy liên hệ {workspace} nếu bạn vẫn cần gì đó.",
       "switch_account": "Dùng tài khoản khác"
     },
     "preview": {

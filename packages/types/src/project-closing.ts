@@ -7,7 +7,10 @@
 /** Something that's still open in a project. */
 export type TProjectOpenWork = {
   key: string;
-  /** Where its texts are: `<text_key>.title`, and `<text_key>.resolve` for what closing can do about it. */
+  /**
+   * Where its texts are: `<text_key>.title`, `<text_key>.left` for when it stays open, and `<text_key>.resolve` and
+   * `<text_key>.resolved` for what closing can do about it.
+   */
   text_key: string;
   count: number;
   url: string;
@@ -24,6 +27,8 @@ export type TProjectClosing = {
   open: TProjectOpenWork[];
   /** False once there are hours on it. */
   can_delete: boolean;
+  /** What keeps it from being deleted, such as `hours`. */
+  blocked_by: string[];
 };
 
 export type TProjectClosePayload = {

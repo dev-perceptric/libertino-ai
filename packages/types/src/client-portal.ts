@@ -82,6 +82,13 @@ export type TPortalCompany = {
   request_types: TPortalRequestType[];
 };
 
+/** Why someone can't open a portal. The rest is only there for people of a client who was archived. */
+export type TPortalRefusal = {
+  detail?: string;
+  closed_for?: string;
+  workspace_name?: string;
+};
+
 export type TPortal = TPortalSummary & {
   is_preview: boolean;
   user: { name: string; email: string; avatar_url: string | null };

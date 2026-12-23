@@ -78,7 +78,7 @@
       "received_title": "Tím {portal} má vašu požiadavku",
       "received_description": "Kým na nej tím nezačne pracovať, môžete ju ešte upraviť.",
       "project_closed": "Tento projekt je uzavretý. Všetko si tu môžete ďalej prečítať.",
-      "project_closed_badge": "Uzavreté",
+      "project_closed_badge": "Projekt uzavretý",
       "closed_title": "Tím {portal} uzavrel túto požiadavku",
       "closed_description": "Ak je stále aktuálna, napíšte komentár a tím sa vám ozve.",
       "not_found_title": "Túto požiadavku sme nenašli",
@@ -161,6 +161,8 @@
     "no_access": {
       "title": "Tento portál sa nepodarilo otvoriť",
       "description": "Ste prihlásení ako {email}. Ak vám pozvánka prišla na inú e-mailovú adresu, prihláste sa pomocou nej.",
+      "closed_title": "Tento portál je pre klienta {client} zatvorený",
+      "closed_description": "Ak ešte niečo potrebujete, obráťte sa na {workspace}.",
       "switch_account": "Použiť iný účet"
     },
     "preview": {

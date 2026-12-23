@@ -27,6 +27,7 @@ from plane.db.models import (
     Issue,
     IssueActivity,
     IssueAssignee,
+    IssueComment,
     IssueLabel,
     IssueSubscriber,
     Label,
@@ -38,6 +39,7 @@ from plane.db.models import (
 )
 from plane.tests.northside import (
     BASE,
+    PORTAL,
     add_comment,
     add_contact,
     add_item,
@@ -48,6 +50,7 @@ from plane.tests.northside import (
     brand,
     cleo,
     client_for,
+    dana,
     eager,
     lumen,
     make_company,
@@ -250,6 +253,33 @@ class TestSharing:
         response = set_values(admin, [reviewed, asked, talked, free], client=data)
         assert reasons(response) == {"client_reviewed": 1, "client_request": 1, "client_commented": 1}
         assert [row.issue_id for row in ClientWorkItem.objects.filter(company=lumen)] == [free.id]
+
+    def test_what_a_deleted_client_wrote_stays_away_from_the_next(
+        self, admin, ws, set_values, web, bakery, lumen, cleo, dana
+    ):
+        """One at a time, in bulk, and as existing work of a new client."""
+        ClientCompanyProject.objects.create(company=lumen, project=web)
+        one, many = add_item(web, "One"), add_item(web, "Many")
+        for issue in (one, many):
+            share(issue, bakery)
+            add_comment(issue, cleo, "Only for you", access="EXTERNAL")
+            add_comment(issue, ws.owner, "Here is your price", access="EXTERNAL")
+        other = add_item(web, "Of Lumen")
+        share(other, lumen)
+        add_comment(other, dana, "From Lumen", access="EXTERNAL")
+        assert admin.delete(f"{BASE}/clients/{bakery.id}/").status_code == 204
+        ClientWorkItem.objects.filter(company=bakery).delete()
+        data = {"is_shared": True, "company_id": str(lumen.id)}
+        assert set_values(admin, [many], client=data).status_code == 201
+        url = f"{BASE}/projects/{web.id}/issues/{one.id}/client/"
+        assert admin.patch(url, data, format="json").status_code == 200
+        portal = client_for(dana)
+        rows = {row["name"]: row["id"] for row in portal.get(f"{PORTAL}/items/").data}
+        assert set(rows) == {"One", "Many", "Of Lumen"}
+        texts = {name: portal.get(f"{PORTAL}/items/{row_id}/").data["comments"] for name, row_id in rows.items()}
+        assert (texts["One"], texts["Many"], len(texts["Of Lumen"])) == ([], [], 1)
+        # The team can still read them
+        assert IssueComment.objects.filter(issue__in=[one, many], access="INTERNAL").count() == 4
 
     def test_unsharing(self, admin, set_values, web, items, bakery):
         send_review(share(items[0], bakery))
@@ -693,6 +723,46 @@ class TestUndo:
         send_review(row, decision="approved")
         assert undo(admin, change).data["change"]["kept"] == 1
         assert [item.issue_id for item in ClientWorkItem.objects.all()] == [items[0].id]
+
+    def test_a_review_does_not_come_back_for_another_client(self, admin, set_values, undo, web, items, bakery, lumen):
+        ClientCompanyProject.objects.create(company=lumen, project=web)
+        row = share(items[0], bakery)
+        send_review(row)
+        change = set_values(admin, items[:1], client={"is_shared": False}).data["change"]
+        ClientWorkItem.objects.filter(pk=row.pk).update(company=lumen)
+        assert undo(admin, change).data["change"]["kept"] == 1
+        assert ClientWorkItem.objects.get().is_shared is False and not ReviewRound.objects.exists()
+
+    def test_dates_go_back_together_or_not_at_all(self, admin, run, set_values, undo, web):
+        moved = [add_item(web, name, start_date="2027-03-01", target_date="2027-03-10") for name in ("Early", "Late")]
+        ids = [str(issue.id) for issue in moved]
+        change = run(admin, {"kind": "move_dates", "issue_ids": ids, "days": -28, "part": "both"}).data["change"]
+        Issue.objects.filter(pk=moved[0].pk).update(target_date="2027-02-20")
+        Issue.objects.filter(pk=moved[1].pk).update(target_date="2027-04-20")
+        assert undo(admin, change).data["change"]["kept"] == 2
+        dates = Issue.objects.filter(id__in=ids).order_by("name").values_list("start_date", "target_date")
+        assert list(dates) == [
+            (date(2027, 2, 1), date(2027, 2, 20)),
+            # The start still fits here, so it does go back
+            (date(2027, 3, 1), date(2027, 4, 20)),
+        ]
+
+    def test_only_what_they_may_still_change(self, set_values, undo, web, brand, person):
+        user = person(projects=[web, brand])
+        left, stayed = add_item(web), add_item(brand)
+        change = set_values(client_for(user), [left, stayed], priority="high").data["change"]
+        web.project_projectmember.filter(member=user).update(is_active=False)
+        response = undo(client_for(user), change)
+        assert (response.status_code, response.data["change"]["kept"]) == (200, 1)
+        assert dict(Issue.objects.values_list("id", "priority")) == {left.id: "high", stayed.id: "none"}
+
+    def test_a_guest_since_cannot_undo_sharing(self, set_values, undo, web, bakery, person):
+        user = person(projects=[web])
+        own = add_item(web, by=user)
+        change = set_values(client_for(user), [own], client={"is_shared": True}).data["change"]
+        web.project_projectmember.filter(member=user).update(role=5)
+        assert undo(client_for(user), change).data["change"]["kept"] == 1
+        assert ClientWorkItem.objects.get().is_shared is True
 
     def test_a_newer_version_and_cycle_stay(self, admin, set_values, undo, web, rich):
         change = set_values(admin, rich, cycle_id=None, client={"is_shared": False}).data["change"]

@@ -12,6 +12,7 @@ import useSWR from "swr";
 // plane imports
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { useTranslation } from "@plane/i18n";
+import type { TPortalRefusal } from "@plane/types";
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
 // hooks
@@ -71,13 +72,19 @@ export const PortalRoot = observer(function PortalRoot(props: { slug: string; ch
 
   if (!error || isLoading) return <PortalLoader />;
 
+  const { closed_for: client, workspace_name: workspace = "" } = (error as TPortalRefusal | undefined) ?? {};
+
   return (
     <div className="flex size-full items-center justify-center px-4">
       <EmptyStateDetailed
         align="center"
         assetKey="invalid-link"
-        title={t("client_portal.no_access.title")}
-        description={t("client_portal.no_access.description", { email: currentUser?.email ?? "" })}
+        title={client ? t("client_portal.no_access.closed_title", { client }) : t("client_portal.no_access.title")}
+        description={
+          client
+            ? t("client_portal.no_access.closed_description", { workspace })
+            : t("client_portal.no_access.description", { email: currentUser?.email ?? "" })
+        }
         actions={[
           { label: t("client_portal.common.retry"), variant: "primary", onClick: () => void mutate() },
           {

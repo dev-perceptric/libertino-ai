@@ -20,7 +20,7 @@ from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
 
-from plane.db.models import User, WorkspaceMemberInvite
+from plane.db.models import ClientCompany, ClientContact, User, WorkspaceMemberInvite
 from plane.license.models import Instance
 from plane.settings.redis import redis_instance
 
@@ -91,6 +91,15 @@ class TestSignUpDisabledInvitee:
 
         assert _error_code(response) == "5015"
         assert not User.objects.filter(email="nobody@plane.so").exists()
+
+    @pytest.mark.parametrize("archived_at, error", [(None, None), (timezone.now(), "5015")])
+    def test_the_invitation_of_an_archived_client_does_not_count(self, workspace, archived_at, error):
+        company = ClientCompany.objects.create(workspace=workspace, name="Bakery", archived_at=archived_at)
+        contact = ClientContact.objects.create(company=company, email=INVITEE_EMAIL)
+        response = _password_sign_up(INVITEE_EMAIL, f"/portal/{workspace.slug}/join?token={contact.token}")
+
+        assert _error_code(response) == error
+        assert User.objects.filter(email=INVITEE_EMAIL).exists() is (error is None)
 
     def test_magic_code_sign_up_by_an_invitee_is_allowed(self, invite):
         ri = redis_instance()

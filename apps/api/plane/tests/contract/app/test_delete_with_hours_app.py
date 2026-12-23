@@ -22,6 +22,7 @@ from plane.db.models import (
     DeployBoard,
     Project,
     TimeEntry,
+    Timer,
     UserFavorite,
 )
 from plane.tests.northside import (
@@ -95,6 +96,18 @@ class TestProjects:
         assert not Project.objects.filter(pk=web.id).exists()
         assert not UserFavorite.objects.exists()
 
+    @pytest.mark.parametrize("running", [True, False])
+    def test_a_timer_that_is_not_saved_yet(self, admin, ws, web, item, running):
+        fields = {"running_since": timezone.now()} if running else {"seconds": 600}
+        Timer.objects.create(issue=item, project=web, user=ws.owner, **fields)
+        response = _delete_project(admin, web)
+        assert response.status_code == 400
+        assert response.data["blocked_by"] == ["timers"]
+        assert "timer" in response.data["error"] and "hours" not in response.data["error"]
+        # A timer of a deleted work item can't be saved anymore
+        item.delete()
+        assert _delete_project(admin, web).status_code == 204
+
     def test_deleted_hours_do_not_block(self, admin, web, entry):
         entry.delete()
         assert _delete_project(admin, web).status_code == 204
@@ -141,6 +154,14 @@ class TestClients:
         log_hours(item)
         assert _delete_client(admin, lumen).status_code == 204
         assert _delete_client(admin, bakery).status_code == 400
+
+    def test_a_timer_for_this_client(self, admin, ws, web, item, bakery, lumen):
+        ClientCompanyProject.objects.create(company=lumen, project=web)
+        share(item, bakery)
+        Timer.objects.create(issue=item, project=web, user=ws.owner, seconds=600)
+        assert _delete_client(admin, lumen).status_code == 204
+        response = _delete_client(admin, bakery)
+        assert (response.status_code, response.data["blocked_by"]) == (400, ["timers"])
 
     def test_archived_client_with_hours_stays(self, admin, bakery, entry):
         ClientCompany.objects.filter(pk=bakery.id).update(archived_at=timezone.now())

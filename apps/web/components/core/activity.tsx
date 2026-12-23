@@ -24,12 +24,14 @@ import {
   LinkOutline,
   MembersOutline,
   ModuleOutline,
+  MovePageOutline,
   PriorityMedium,
   RelatesToOutline,
   WorkItemsOutline,
 } from "@makeplane/propel/icons";
 import { BlockedIcon, BlockerIcon } from "@plane/blocks/icons";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
+import { useTranslation } from "@plane/i18n";
 import type { IIssueActivity } from "@plane/types";
 import { renderFormattedDate, generateWorkItemLink, capitalizeFirstLetter } from "@plane/utils";
 // helpers
@@ -91,6 +93,20 @@ function UserLink({ activity }: { activity: IIssueActivity }) {
     >
       {activity.new_value && activity.new_value !== "" ? activity.new_value : activity.old_value}
     </a>
+  );
+}
+
+/** The work item went to another project. Its new number links to it where it isn't the page you're on. */
+function MovedToProject({ activity, showIssue }: { activity: IIssueActivity; showIssue: boolean }) {
+  const { t } = useTranslation();
+  const [before, after] = t("bulk_changes.history.moved", { from: activity.old_value ?? "", to: "|" }).split("|");
+
+  return (
+    <>
+      {before}
+      {showIssue ? <IssueLink activity={activity} /> : activity.new_value}
+      {after}
+    </>
   );
 }
 
@@ -575,6 +591,10 @@ const activityDetails: {
       </>
     ),
     icon: <PriorityMedium width={12} height={12} className="text-secondary" aria-hidden="true" />,
+  },
+  project: {
+    message: (activity, showIssue) => <MovedToProject activity={activity} showIssue={showIssue} />,
+    icon: <MovePageOutline width={12} height={12} className="text-secondary" aria-hidden="true" />,
   },
   relates_to: {
     message: (activity, showIssue) => {

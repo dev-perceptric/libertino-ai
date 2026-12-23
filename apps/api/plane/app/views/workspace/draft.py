@@ -41,6 +41,7 @@ from plane.db.models import (
 )
 from .. import BaseViewSet
 from plane.bgtasks.issue_activities_task import issue_activity
+from plane.utils.closing import refuse_new_work
 from plane.utils.issue_filters import issue_filters
 from plane.utils.host import base_host
 
@@ -269,6 +270,8 @@ class WorkspaceDraftIssueViewSet(BaseViewSet):
                 {"error": "You don't have the required permissions."},
                 status=status.HTTP_403_FORBIDDEN,
             )
+
+        refuse_new_work(draft_issue.project)
 
         # The cycle and modules must belong to the draft's project (400 otherwise).
         DraftIssueCreateSerializer.check_cycle_and_modules(

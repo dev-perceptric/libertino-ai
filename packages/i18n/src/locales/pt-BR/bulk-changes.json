@@ -73,7 +73,7 @@
       "none": "Nenhum deles tem datas ainda. Defina-as em Alterar.",
       "nothing": "Nenhuma dessas datas pode ser movida tanto assim.",
       "load_failed": "Não foi possível calcular as novas datas",
-      "submit": "Mover {count, plural, one {# data} many {# datas} other {# datas}}"
+      "submit": "Mover as datas de {count, plural, one {# item de trabalho} many {# itens de trabalho} other {# itens de trabalho}}"
     },
     "project": {
       "title": "Copiar ou mover {count, plural, one {# item de trabalho} many {# itens de trabalho} other {# itens de trabalho}}",
@@ -142,6 +142,9 @@
       "client_elsewhere": "São de um cliente que não está nesse projeto. Copie-os",
       "hours_elsewhere": "As horas deles contariam para outro cliente. Copie-os",
       "unchanged": "Já estavam certos"
+    },
+    "history": {
+      "moved": "moveu isto de {from} para {to}."
     }
   }
 }

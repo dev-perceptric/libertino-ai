@@ -73,7 +73,7 @@
       "none": "Žádná z nich zatím nemá data. Nastavíte je přes Změnit.",
       "nothing": "Žádné z těchto dat nejde posunout tak daleko.",
       "load_failed": "Nová data se nepodařilo spočítat",
-      "submit": "Posunout {count, plural, one {# datum} few {# data} many {# data} other {# dat}}"
+      "submit": "Posunout data: {count, plural, one {# pracovní položka} few {# pracovní položky} many {# pracovní položky} other {# pracovních položek}}"
     },
     "project": {
       "title": "Kopírovat nebo přesunout {count, plural, one {# pracovní položku} few {# pracovní položky} many {# pracovní položky} other {# pracovních položek}}",
@@ -142,6 +142,9 @@
       "client_elsewhere": "Jsou pro klienta, který v tom projektu není. Můžete je zkopírovat",
       "hours_elsewhere": "Jejich hodiny by se počítaly jinému klientovi. Můžete je zkopírovat",
       "unchanged": "Tady už bylo všechno v pořádku"
+    },
+    "history": {
+      "moved": "přesouvá tuto položku z {from} do {to}."
     }
   }
 }

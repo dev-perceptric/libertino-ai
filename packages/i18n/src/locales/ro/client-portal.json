@@ -78,7 +78,7 @@
       "received_title": "Cererea a ajuns la {portal}",
       "received_description": "O mai puteți modifica până când echipa începe să lucreze la ea.",
       "project_closed": "Acest proiect este închis. Puteți citi în continuare totul aici.",
-      "project_closed_badge": "Închis",
+      "project_closed_badge": "Proiect închis",
       "closed_title": "{portal} a închis această cerere",
       "closed_description": "Dacă mai aveți nevoie de ea, lăsați un comentariu și echipa vă va răspunde.",
       "not_found_title": "Nu am găsit această cerere",
@@ -161,6 +161,8 @@
     "no_access": {
       "title": "Nu am putut deschide acest portal",
       "description": "V-ați conectat ca {email}. Dacă ați primit invitația la altă adresă de e-mail, conectați-vă cu aceea.",
+      "closed_title": "Acest portal este închis pentru {client}",
+      "closed_description": "Contactați {workspace} dacă mai aveți nevoie de ceva.",
       "switch_account": "Folosește alt cont"
     },
     "preview": {

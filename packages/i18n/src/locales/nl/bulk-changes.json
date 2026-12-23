@@ -73,7 +73,7 @@
       "none": "Deze hebben nog geen datums. Stel ze in met Wijzigen.",
       "nothing": "Geen van deze datums kan zo ver worden verschoven.",
       "load_failed": "De nieuwe datums konden niet worden berekend",
-      "submit": "{count, plural, one {# datum} other {# datums}} verschuiven"
+      "submit": "Datums van {count, plural, one {# werkitem} other {# werkitems}} verschuiven"
     },
     "project": {
       "title": "{count, plural, one {# werkitem} other {# werkitems}} kopiëren of verplaatsen",
@@ -142,6 +142,9 @@
       "client_elsewhere": "Ze zijn voor een klant die niet bij dat project hoort. Kopieer ze in plaats daarvan",
       "hours_elsewhere": "Hun uren zouden voor een andere klant tellen. Kopieer ze in plaats daarvan",
       "unchanged": "Deze waren al goed"
+    },
+    "history": {
+      "moved": "heeft dit verplaatst van {from} naar {to}."
     }
   }
 }

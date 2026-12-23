@@ -28,6 +28,7 @@ from plane.api.serializers import (
 from plane.app.permissions import ProjectLitePermission
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import Intake, IntakeIssue, Issue, Project, ProjectMember, State, StateGroup, WorkspaceMember
+from plane.utils.closing import refuse_new_work
 from plane.utils.host import base_host
 from plane.utils.serializers import writable_data
 from plane.utils.content_validator import validate_html_content
@@ -167,6 +168,7 @@ class IntakeIssueListCreateAPIEndpoint(BaseAPIView):
         intake = Intake.objects.filter(workspace__slug=slug, project_id=project_id).first()
 
         project = Project.objects.get(workspace__slug=slug, pk=project_id)
+        refuse_new_work(project)
 
         # Intake view
         if intake is None and not project.intake_view:

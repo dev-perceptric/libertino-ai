@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 // Plane imports
 import { ConfirmDialog, TypeToConfirmDialog } from "@plane/blocks/dialog";
@@ -14,9 +14,11 @@ import type { IProject, TDeleteRefusal } from "@plane/types";
 // components
 import { showErrorToast } from "@/components/client-portal/team/helper";
 import { CloseProjectWizard } from "@/components/project-closing/close-wizard";
+import { getKnownReason, getRefusalText } from "@/components/project-closing/refusal";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useAppRouter } from "@/hooks/use-app-router";
+import { useProjectClosing } from "@/hooks/use-project-closing";
 
 type DeleteProjectModal = {
   isOpen: boolean;
@@ -27,7 +29,7 @@ type DeleteProjectModal = {
 export function DeleteProjectModal(props: DeleteProjectModal) {
   const { isOpen, project, onClose } = props;
   // states
-  const [refusal, setRefusal] = useState("");
+  const [refusal, setRefusal] = useState<TDeleteRefusal>({});
   const [openNext, setOpenNext] = useState<"refused" | "close" | undefined>();
   // store hooks
   const { deleteProject } = useProject();
@@ -36,6 +38,37 @@ export function DeleteProjectModal(props: DeleteProjectModal) {
   // router
   const router = useAppRouter();
   const { workspaceSlug, projectId } = useParams();
+  // hooks
+  // What we know can't work isn't worth typing a name for. Without an answer, deleting it gives one
+  const { data: closing, error: closingError } = useProjectClosing(
+    workspaceSlug?.toString() ?? "",
+    isOpen ? project.id : null
+  );
+  // derived values
+  const isArchived = !!project.archived_at;
+  const isRefused = !!closing && !!getKnownReason(closing);
+
+  const refuse = (reason: TDeleteRefusal): void => {
+    onClose();
+    if (isArchived) {
+      // Closing it is all we could suggest, and that's done
+      setToast({
+        type: "info",
+        title: t("project_closing.delete.refused_title"),
+        message: getRefusalText(t, "delete", reason, true),
+      });
+      return;
+    }
+    setRefusal(reason);
+    setOpenNext("refused");
+  };
+  const latestRefuse = useRef(refuse);
+  useEffect(() => {
+    latestRefuse.current = refuse;
+  });
+  useEffect(() => {
+    if (isOpen && isRefused && closing) latestRefuse.current({ blocked_by: closing.blocked_by });
+  }, [closing, isOpen, isRefused]);
 
   const onSubmit = async () => {
     if (!workspaceSlug) return;
@@ -50,21 +83,16 @@ export function DeleteProjectModal(props: DeleteProjectModal) {
         message: t("project_settings.general.delete_project.success_message"),
       });
     } catch (error) {
-      const { error: reason, blocked_by: blockedBy } = (error as TDeleteRefusal | undefined) ?? {};
-      if (!reason || !blockedBy) {
-        showErrorToast(t("project_closing.delete.failed"), error, t("something_went_wrong_please_try_again"));
-        return;
-      }
-      setRefusal(reason);
-      setOpenNext("refused");
-      onClose();
+      const reason = (error as TDeleteRefusal | undefined) ?? {};
+      if (reason.blocked_by) refuse(reason);
+      else showErrorToast(t("project_closing.delete.failed"), error, t("something_went_wrong_please_try_again"));
     }
   };
 
   return (
     <>
       <TypeToConfirmDialog
-        isOpen={isOpen}
+        isOpen={isOpen && !isRefused && (!!closing || !!closingError)}
         onClose={onClose}
         onConfirm={onSubmit}
         title={t("project_settings.general.delete_project.title")}
@@ -88,7 +116,7 @@ export function DeleteProjectModal(props: DeleteProjectModal) {
         handleSubmit={() => setOpenNext("close")}
         isSubmitting={false}
         title={t("project_closing.delete.refused_title")}
-        content={refusal}
+        content={getRefusalText(t, "delete", refusal, isArchived)}
         primaryButtonText={{ default: t("project_closing.menu") }}
       />
       {workspaceSlug && (

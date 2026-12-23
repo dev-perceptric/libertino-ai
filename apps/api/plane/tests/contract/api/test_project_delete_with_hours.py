@@ -14,7 +14,7 @@ import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from plane.db.models import APIToken, Project, ProjectClosing, TimeEntry, UserFavorite
+from plane.db.models import APIToken, Intake, Issue, Project, ProjectClosing, TimeEntry, UserFavorite
 from plane.tests.northside import admin, item, log_hours, make_project, other_ws, person, web, ws
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -90,3 +90,16 @@ class TestUnarchive:
     def test_members_still_open_what_was_only_archived(self, web, person):
         Project.objects.filter(pk=web.id).update(archived_at=timezone.now())
         assert _api(person(projects=[web])).delete(_url(web, "archive/")).status_code == 204
+
+
+class TestClosedProject:
+    def test_new_work_is_refused(self, ws, web, item):
+        client = _api(ws.owner)
+        Intake.objects.create(project=web, name="Intake", is_default=True)
+        Project.objects.filter(pk=web.id).update(archived_at=timezone.now())
+        calls = (("issues/", {"name": "Too late"}), ("intake-issues/", {"issue": {"name": "Too late"}}))
+        for path, data in calls:
+            response = client.post(_url(web, path), data, format="json")
+            assert response.status_code == 400
+            assert response.data["error"] == "This project is closed. Open it again to add work."
+        assert Issue.objects.filter(project=web).count() == 1

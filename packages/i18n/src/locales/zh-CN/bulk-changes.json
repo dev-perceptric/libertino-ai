@@ -73,7 +73,7 @@
       "none": "这些工作项还没有日期。您可以通过“更改”来设置。",
       "nothing": "这些日期都不能移动这么远。",
       "load_failed": "未能计算新日期",
-      "submit": "移动 {count, plural, other {# 个日期}}"
+      "submit": "移动 {count, plural, other {# 个工作项}}的日期"
     },
     "project": {
       "title": "复制或移动 {count, plural, other {# 个工作项}}",
@@ -142,6 +142,9 @@
       "client_elsewhere": "所属客户不在那个项目中。请改为复制",
       "hours_elsewhere": "工时会计入其他客户。请改为复制",
       "unchanged": "这些工作项本来就是正确的"
+    },
+    "history": {
+      "moved": "将其从 {from} 移到了 {to}。"
     }
   }
 }

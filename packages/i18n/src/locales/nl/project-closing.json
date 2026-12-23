@@ -13,20 +13,29 @@
     "retry": "Opnieuw proberen",
     "already_closed": "{name} heeft dit project al afgesloten.",
     "already_archived": "Dit project is al afgesloten.",
+    "closed": {
+      "title": "Dit project is afgesloten",
+      "by": "{name} heeft het op {date} afgesloten.",
+      "on": "Het is op {date} afgesloten.",
+      "ask": "Is er nog iets te doen? Vraag een projectbeheerder om het weer te openen."
+    },
     "go_to_projects": "Naar projecten",
     "open": {
       "work_items": {
         "title": "{count, plural, one {# open werkitem} other {# open werkitems}}",
         "resolve": "Als klaar markeren",
-        "resolved": "{count, plural, one {# open werkitem wordt als klaar gemarkeerd.} other {# open werkitems worden als klaar gemarkeerd.}}"
+        "resolved": "{count, plural, one {# open werkitem wordt als klaar gemarkeerd.} other {# open werkitems worden als klaar gemarkeerd.}}",
+        "left": "{count, plural, one {# open werkitem blijft open.} other {# open werkitems blijven open.}}"
       },
       "reviews": {
         "title": "{count, plural, one {# beoordeling wacht op de klant} other {# beoordelingen wachten op de klant}}",
         "resolve": "Terugnemen",
-        "resolved": "{count, plural, one {# open beoordeling wordt teruggenomen.} other {# open beoordelingen worden teruggenomen.}}"
+        "resolved": "{count, plural, one {# open beoordeling wordt teruggenomen.} other {# open beoordelingen worden teruggenomen.}}",
+        "left": "{count, plural, one {# beoordeling blijft zonder antwoord.} other {# beoordelingen blijven zonder antwoord.}}"
       },
       "requests": {
-        "title": "{count, plural, one {# verzoek wacht op je antwoord} other {# verzoeken wachten op je antwoord}}"
+        "title": "{count, plural, one {# verzoek wacht op je antwoord} other {# verzoeken wachten op je antwoord}}",
+        "left": "{count, plural, one {# verzoek blijft onbeantwoord.} other {# verzoeken blijven onbeantwoord.}}"
       }
     },
     "client": {
@@ -39,7 +48,6 @@
     "check_intro": "Dit gebeurt er als je het afsluit.",
     "summary": {
       "list": "Het project gaat van je lijst naar de gearchiveerde projecten.",
-      "left": "{title}. Dat blijft zoals het is.",
       "client_keeps": "{client} kan nog lezen wat je hebt gedeeld.",
       "client_loses": "{client} kan het project niet meer zien.",
       "hours": "Uren, bestanden en reacties blijven.",
@@ -64,6 +72,10 @@
     },
     "delete": {
       "refused_title": "Dit project kan niet worden verwijderd",
+      "refused_hours": "Er staan uren op. Sluit het in plaats daarvan af: de uren blijven en het gaat van je lijst.",
+      "refused_hours_archived": "Er staan uren op. Het blijft bij je gearchiveerde projecten.",
+      "refused_timers": "Iemand heeft hier nog een timer. Vraag die persoon om hem eerst op te slaan of weg te gooien, of sluit het project af.",
+      "refused_timers_archived": "Iemand heeft hier nog een timer. Vraag die persoon om hem eerst op te slaan of weg te gooien.",
       "failed": "Het project is niet verwijderd"
     },
     "archive_client": {
@@ -80,6 +92,10 @@
       "bring_back_failed": "De klant is niet teruggehaald",
       "note": "Deze klant is gearchiveerd. Hun mensen kunnen het portaal niet openen.",
       "refused_title": "Deze klant kan niet worden verwijderd",
+      "refused_hours": "Er zijn uren voor deze klant. Archiveer de klant in plaats daarvan: de uren blijven en hun mensen verliezen de toegang.",
+      "refused_hours_archived": "Er zijn uren voor deze klant. De klant blijft bij je gearchiveerde klanten.",
+      "refused_timers": "Iemand heeft nog een timer op werk voor deze klant. Vraag die persoon om hem eerst op te slaan of weg te gooien, of archiveer de klant.",
+      "refused_timers_archived": "Iemand heeft nog een timer op werk voor deze klant. Vraag die persoon om hem eerst op te slaan of weg te gooien.",
       "active": "Actief",
       "archived": "Gearchiveerd",
       "filter": "Welke klanten je ziet",

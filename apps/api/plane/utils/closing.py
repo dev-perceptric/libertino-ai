@@ -9,6 +9,9 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
+# Third party imports
+from rest_framework.exceptions import ValidationError
+
 # Module imports
 from plane.app.permissions import ROLE
 from plane.db.models import (
@@ -26,6 +29,7 @@ from plane.db.models import (
     State,
     StateGroup,
     TimeEntry,
+    Timer,
     UserFavorite,
 )
 from plane.db.models.intake import IntakeIssueStatus
@@ -33,19 +37,37 @@ from plane.utils import registry
 from plane.utils.activity import record_activity
 from plane.utils.bulk_changes import StillRunning, start_bulk_change, undo_bulk_change
 from plane.utils.client_portal import person_name
-from plane.utils.client_sharing import bring_back_rounds
-from plane.utils.time_tracking import ProjectClients, entries_with_client, is_workspace_admin
+from plane.utils.client_sharing import can_open_again
+from plane.utils.kept_rows import keep_rows, kept_row, put_back
+from plane.utils.time_tracking import ProjectClients, entries_with_client, is_workspace_admin, with_client
 
+# Why it can't be deleted, by the key of a check. The first one that applies is the one to show
 CANT_DELETE = {
-    Project: "This project has hours on it, so it can't be deleted. "
-    "Close it instead: the hours stay, and it leaves your list.",
-    ClientCompany: "This client has hours, so they can't be deleted. "
-    "Archive them instead: the hours stay, and their people lose access.",
+    "hours": {
+        Project: "This project has hours on it, so it can't be deleted. "
+        "Close it instead: the hours stay, and it leaves your list.",
+        ClientCompany: "This client has hours, so they can't be deleted. "
+        "Archive them instead: the hours stay, and their people lose access.",
+    },
+    "timers": {
+        Project: "Someone still has a timer on this project, so it can't be deleted. "
+        "Ask them to save or discard it first, or close the project instead.",
+        ClientCompany: "Someone still has a timer on work for this client, so they can't be deleted. "
+        "Ask them to save or discard it first, or archive the client instead.",
+    },
 }
-# There's nothing left to suggest for these
+# Without the suggestion to close or archive it
 CANT_DELETE_ARCHIVED = {
-    Project: "This project has hours on it, so it can't be deleted. It stays with your archived projects.",
-    ClientCompany: "This client has hours, so they can't be deleted. They stay with your archived clients.",
+    "hours": {
+        Project: "This project has hours on it, so it can't be deleted. It stays with your archived projects.",
+        ClientCompany: "This client has hours, so they can't be deleted. They stay with your archived clients.",
+    },
+    "timers": {
+        Project: "Someone still has a timer on this project, so it can't be deleted. "
+        "Ask them to save or discard it first.",
+        ClientCompany: "Someone still has a timer on work for this client, so they can't be deleted. "
+        "Ask them to save or discard it first.",
+    },
 }
 
 
@@ -68,7 +90,8 @@ class AlreadyOpen(ClosingError):
 
 class CantDelete(Exception):
     def __init__(self, record, blocked_by):
-        super().__init__((CANT_DELETE_ARCHIVED if record.archived_at else CANT_DELETE)[type(record)])
+        texts = CANT_DELETE_ARCHIVED if record.archived_at else CANT_DELETE
+        super().__init__(next(texts[key] for key in [*blocked_by, "hours"] if key in texts)[type(record)])
         self.payload = {"error": str(self), "blocked_by": blocked_by}
 
 
@@ -169,12 +192,19 @@ class OpenReviews(CloseCheck):
 
     def resolve(self, record, actor):
         # Locked, so an answer that comes in right now is either counted or waits for this
-        ids = list(self.rounds(record).select_for_update(of=("self",)).values_list("id", flat=True))
-        ReviewRound.objects.filter(id__in=ids, decision="").update(deleted_at=timezone.now())
-        return [str(review_id) for review_id in ids]
+        rounds = list(self.rounds(record).select_for_update(of=("self",)).select_related("client_item"))
+        kept = [
+            {"company_id": str(review.client_item.company_id), "row": row}
+            for review, row in zip(rounds, keep_rows(rounds))
+        ]
+        ReviewRound.objects.filter(id__in=[review.id for review in rounds]).update(deleted_at=timezone.now())
+        return kept
 
     def reopen(self, record, kept, actor):
-        bring_back_rounds(kept)
+        for saved in kept:
+            review = kept_row(saved["row"])
+            if review and can_open_again(review, company_id=saved["company_id"]):
+                put_back(review)
 
 
 class WaitingRequests(CloseCheck):
@@ -206,6 +236,23 @@ class LoggedHours(CloseCheck):
             return TimeEntry.objects.filter(project=record).count()
         slug = record.workspace.slug
         return ProjectClients(slug).filter(entries_with_client(slug), record.id).count()
+
+
+class OpenTimers(CloseCheck):
+    """Time that isn't saved yet. It would be gone along with the project."""
+
+    key = "timers"
+    records = (Project, ClientCompany)
+    blocks_delete = True
+    asks_on_close = False
+
+    def count(self, record, reader=None):
+        # The timer of a deleted work item can't be saved anymore
+        if isinstance(record, Project):
+            return Timer.objects.filter(project=record, issue__deleted_at__isnull=True).count()
+        slug = record.workspace.slug
+        timers = with_client(Timer, slug).filter(issue__deleted_at__isnull=True)
+        return ProjectClients(slug).filter(timers, record.id).count()
 
 
 def close_checks():
@@ -274,10 +321,34 @@ def open_things(record, reader):
     return [row for row in rows if row["count"]]
 
 
+def refuse_new_work(project):
+    """Nobody would find new work in a closed project."""
+    if project.archived_at:
+        raise ValidationError({"error": "This project is closed. Open it again to add work."})
+
+
 def archive(project):
+    """Returns the favorites it takes away, for ``bring_back_favorites``."""
     project.archived_at = timezone.now()
     project.save()
-    UserFavorite.objects.filter(workspace_id=project.workspace_id, project=project).delete()
+    favorites = UserFavorite.objects.filter(workspace_id=project.workspace_id, project=project)
+    kept = keep_rows(favorites)
+    favorites.delete()
+    return kept
+
+
+def bring_back_favorites(kept):
+    for data in kept:
+        favorite = kept_row(data)
+        if (
+            favorite
+            and not UserFavorite.objects.filter(
+                user_id=favorite.user_id,
+                entity_type=favorite.entity_type,
+                entity_identifier=favorite.entity_identifier,
+            ).exists()
+        ):
+            put_back(favorite)
 
 
 def close_project(project, *, actor, client_keeps_access=True, resolve=()):
@@ -295,8 +366,8 @@ def close_project(project, *, actor, client_keeps_access=True, resolve=()):
         )
         for key in dict.fromkeys(resolve):
             closing.kept[key] = checks[key].resolve(project, actor)
+        closing.kept["favorites"] = archive(project)
         closing.save(update_fields=["kept"])
-        archive(project)
         record_activity(project, "closed", actor=actor)
     return closing
 
@@ -321,22 +392,38 @@ def reopen_project(project, *, actor):
             for check in close_checks():
                 if check.key in closing.kept:
                     check.reopen(project, closing.kept[check.key], actor)
+            bring_back_favorites(closing.kept.get("favorites", []))
         record_activity(project, "reopened", actor=actor)
     return closing
 
 
 def closing_data(project, reader):
     closing = open_closing(project) if project.archived_at else None
+    closed = {
+        "is_closed": project.archived_at is not None,
+        "closed_at": closing.closed_at if closing else project.archived_at,
+        "closed_by": person_name(closing.closed_by) if closing else "",
+    }
+    if not is_lead(reader, project):
+        # Enough to know who to ask
+        return {
+            **closed,
+            "client_keeps_access": None,
+            "clients": [],
+            "open": [],
+            "can_delete": False,
+            "blocked_by": [],
+        }
+    keeps_it = blocked_by(project, reader)
     clients = ClientCompany.objects.filter(
         company_projects__project=project, company_projects__deleted_at__isnull=True
     ).distinct()
     return {
-        "is_closed": project.archived_at is not None,
-        "closed_at": closing.closed_at if closing else project.archived_at,
-        "closed_by": person_name(closing.closed_by) if closing else "",
+        **closed,
         # Empty for a project that was only archived: nobody chose yet
         "client_keeps_access": closing.client_keeps_access if closing else None,
         "clients": [{"id": str(client.id), "name": client.name} for client in clients],
         "open": open_things(project, reader),
-        "can_delete": not blocked_by(project, reader),
+        "can_delete": not keeps_it,
+        "blocked_by": keeps_it,
     }

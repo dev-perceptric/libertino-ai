@@ -11,6 +11,7 @@ import { Header, Row } from "@plane/blocks/layout";
 import { cn } from "@plane/utils";
 // components
 import { TabNavigationRoot } from "@/components/navigation/tab-navigation-root";
+import { ClosedProjectGate } from "@/components/project-closing/closed-project";
 import { AppSidebarToggleButton } from "@/components/sidebar/sidebar-toggle-button";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
@@ -51,7 +52,9 @@ function ProjectLayout({ params }: Route.ComponentProps) {
         </div>
       )}
       <ProjectAuthWrapper workspaceSlug={workspaceSlug} projectId={projectId}>
-        <Outlet />
+        <ClosedProjectGate workspaceSlug={workspaceSlug} projectId={projectId}>
+          <Outlet />
+        </ClosedProjectGate>
       </ProjectAuthWrapper>
     </>
   );

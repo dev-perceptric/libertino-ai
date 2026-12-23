@@ -32,7 +32,8 @@ class ProjectCloseEndpoint(BaseAPIView):
         if not self.can_see(project):
             # The same answer as for a project that doesn't exist
             raise Project.DoesNotExist
-        if not is_lead(self.request.user, project):
+        reads_closed = self.request.method == "GET" and project.archived_at
+        if not reads_closed and not is_lead(self.request.user, project):
             raise ClosingError("Only project admins can close a project.", status=403)
         return project
 

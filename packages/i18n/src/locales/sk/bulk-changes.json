@@ -73,7 +73,7 @@
       "none": "Žiadna z nich zatiaľ nemá dátumy. Nastavíte ich cez Zmeniť.",
       "nothing": "Žiadny z týchto dátumov nemožno posunúť tak ďaleko.",
       "load_failed": "Nové dátumy sa nepodarilo vypočítať",
-      "submit": "Posunúť {count, plural, one {# dátum} few {# dátumy} many {# dátumu} other {# dátumov}}"
+      "submit": "Posunúť dátumy: {count, plural, one {# pracovná položka} few {# pracovné položky} many {# pracovnej položky} other {# pracovných položiek}}"
     },
     "project": {
       "title": "Kopírovať alebo presunúť {count, plural, one {# pracovnú položku} few {# pracovné položky} many {# pracovnej položky} other {# pracovných položiek}}",
@@ -142,6 +142,9 @@
       "client_elsewhere": "Sú pre klienta, ktorý v tom projekte nie je. Môžete ich skopírovať",
       "hours_elsewhere": "Ich hodiny by sa počítali inému klientovi. Môžete ich skopírovať",
       "unchanged": "Tu už bolo všetko v poriadku"
+    },
+    "history": {
+      "moved": "presúva túto položku z {from} do {to}."
     }
   }
 }

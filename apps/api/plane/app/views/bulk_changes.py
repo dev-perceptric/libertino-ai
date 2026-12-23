@@ -19,6 +19,7 @@ from plane.utils.bulk_changes import (
     clean_request,
     current_change,
     handler_for,
+    needs_member,
     own_changes,
     plan_items,
     preview_data,
@@ -60,7 +61,7 @@ class BulkChangesEndpoint(BulkChangeBaseView):
             self.refuse_all(skipped)
         cleaned = clean_request(kind, request.data, issues, request.user, slug)
         handler = handler_for(kind, cleaned, request.user)
-        if handler.needs_member:
+        if needs_member(kind, cleaned):
             issues, skipped = split_items(ids, request.user, slug, needs_member=True)
         planned, unplanned = plan_items(handler, issues)
         skipped += unplanned

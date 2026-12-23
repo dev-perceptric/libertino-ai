@@ -73,7 +73,7 @@
       "none": "아직 날짜가 없습니다. '변경'에서 날짜를 정할 수 있습니다.",
       "nothing": "이 날짜들은 그만큼 옮길 수 없습니다.",
       "load_failed": "새 날짜를 계산하지 못했습니다",
-      "submit": "{count, plural, other {날짜 #개}} 옮기기"
+      "submit": "{count, plural, other {작업 항목 #개}}의 날짜 옮기기"
     },
     "project": {
       "title": "{count, plural, other {작업 항목 #개}} 복사 또는 이동",
@@ -142,6 +142,9 @@
       "client_elsewhere": "그 프로젝트에 없는 고객사의 항목입니다. 대신 복사해 주세요",
       "hours_elsewhere": "시간이 다른 고객사에 집계됩니다. 대신 복사해 주세요",
       "unchanged": "이미 맞게 설정되어 있습니다"
+    },
+    "history": {
+      "moved": "님이 {from}에서 {to}(으)로 옮겼습니다."
     }
   }
 }

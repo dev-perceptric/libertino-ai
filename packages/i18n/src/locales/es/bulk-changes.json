@@ -73,7 +73,7 @@
       "none": "Ninguno tiene fechas todavía. Póngalas con Cambiar.",
       "nothing": "Ninguna de estas fechas se puede mover tanto.",
       "load_failed": "No pudimos calcular las fechas nuevas",
-      "submit": "Mover {count, plural, one {# fecha} many {# fechas} other {# fechas}}"
+      "submit": "Mover las fechas de {count, plural, one {# elemento de trabajo} many {# elementos de trabajo} other {# elementos de trabajo}}"
     },
     "project": {
       "title": "Copiar o mover {count, plural, one {# elemento de trabajo} many {# elementos de trabajo} other {# elementos de trabajo}}",
@@ -142,6 +142,9 @@
       "client_elsewhere": "Son para un cliente que no está en ese proyecto. Cópielos",
       "hours_elsewhere": "Sus horas contarían para otro cliente. Cópielos",
       "unchanged": "Ya estaban bien"
+    },
+    "history": {
+      "moved": "movió esto de {from} a {to}."
     }
   }
 }

@@ -15,6 +15,7 @@ import { CloseProjectWizard } from "@/components/project-closing/close-wizard";
 import { SettingsBoxedControlItem } from "@/components/settings/boxed-control-item";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
+import { useProjectClosing } from "@/hooks/use-project-closing";
 // local imports
 import { DeleteProjectModal } from "../delete-project-modal";
 
@@ -34,6 +35,8 @@ export const GeneralProjectSettingsControlSection = observer(function GeneralPro
   // store hooks
   const { getProjectById } = useProject();
   const project = getProjectById(projectId);
+  // Whether it can be deleted. The dialog waits for the same answer
+  const { data: closing, error } = useProjectClosing(workspaceSlug ?? "", selectProject);
   // translation
   const { t } = useTranslation();
 
@@ -75,6 +78,7 @@ export const GeneralProjectSettingsControlSection = observer(function GeneralPro
               size="sm"
               stretch="auto"
               label={t("project_closing.settings.delete")}
+              loading={!!selectProject && !closing && !error}
               onClick={() => setSelectedProject(project.id)}
             />
           }

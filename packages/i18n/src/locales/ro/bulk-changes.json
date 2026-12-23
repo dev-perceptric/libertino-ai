@@ -73,7 +73,7 @@
       "none": "Niciuna nu are date încă. Setați-le cu Modificați.",
       "nothing": "Niciuna dintre aceste date nu poate fi mutată atât de mult.",
       "load_failed": "Noile date nu au putut fi calculate",
-      "submit": "Mutați {count, plural, one {# dată} few {# date} other {# de date}}"
+      "submit": "Mutați datele pentru {count, plural, one {# activitate} few {# activități} other {# de activități}}"
     },
     "project": {
       "title": "Copiați sau mutați {count, plural, one {# activitate} few {# activități} other {# de activități}}",
@@ -142,6 +142,9 @@
       "client_elsewhere": "Sunt pentru un client care nu face parte din acel proiect. Copiați-le",
       "hours_elsewhere": "Orele lor ar fi socotite la alt client. Copiați-le",
       "unchanged": "Acestea erau deja în regulă"
+    },
+    "history": {
+      "moved": "a mutat acest element din {from} în {to}."
     }
   }
 }
