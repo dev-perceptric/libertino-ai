@@ -61,6 +61,7 @@ from plane.utils.budget_periods import (
     today_in,
 )
 from plane.utils.budget_repricing import Repricing
+from plane.utils.clients import clients_for
 from plane.utils.numbers import next_number
 from plane.utils.reporting.words import duration
 from plane.utils.time_tracking import ProjectClients, entries_with_client, team_project_ids
@@ -249,10 +250,7 @@ class BudgetSaver:
         """A new line copies the client's rate, so only someone who works for a client gets to pick them."""
         if client.archived_at:
             refuse(f"{client.name} is archived. Restore the client first.", field="client_id")
-        if self.money.sees_all:
-            return
-        slug = client.workspace.slug
-        if not ProjectClients(slug).projects_of[client.id] & team_project_ids(self.user, slug):
+        if not clients_for(self.user, client.workspace.slug).filter(pk=client.id).exists():
             refuse("Pick a client you work for.", field="client_id")
 
     def client_of_project(self, budget, project_id, client_id, is_given):

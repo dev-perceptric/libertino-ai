@@ -11,8 +11,6 @@ from collections import Counter
 from datetime import timedelta
 
 # Django imports
-from django.core.exceptions import ValidationError
-from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
 from django.db.models import Max, Q
 from django.utils import timezone
@@ -57,15 +55,18 @@ from plane.utils.client_portal import (
     client_items,
     client_status,
     companies_for_project,
+    decided_by,
     file_rows,
     invite_contact,
     is_closed,
     is_waiting,
     person_name,
     portal_settings_data,
+    requested_by,
 )
 from plane.utils.budget_repricing import reprice_client
 from plane.utils.client_sharing import SharingRefused, close_comments, share_work_item, subscribe
+from plane.utils.clients import CONTACT_SWITCHES, cant_invite, clean_contact_email, clients_for, send_invitation
 from plane.utils.closing import CantDelete, delete_record
 from plane.utils.host import base_host
 from plane.utils.modules import NeedsModule, module_is_off, module_on
@@ -76,7 +77,6 @@ TEAM = [ROLE.ADMIN, ROLE.MEMBER]
 MAX_HIDDEN_ITEMS = 50
 # A client hears about the same review once a day at most
 REMINDER_PAUSE = timedelta(days=1)
-CONTACT_SWITCHES = ("can_approve", "handles_invoices")
 
 
 def bad_request(message, **extra):
@@ -177,23 +177,6 @@ class PortalSettingsSerializer(serializers.Serializer):
     welcome_message = serializers.CharField(max_length=500, allow_blank=True, required=False)
 
 
-def clean_contact_email(slug, email):
-    email = str(email or "").strip().lower()
-    try:
-        validate_email(email)
-    except ValidationError:
-        raise PortalError("Enter a valid email address.", field="email")
-    if len(email) > 255:
-        raise PortalError("Enter a valid email address.", field="email")
-    if WorkspaceMember.objects.filter(workspace__slug=slug, member__email=email, is_active=True).exists():
-        raise PortalError(
-            "This person is already in your workspace, so they'd see more than a client should. "
-            "Remove them from Members first.",
-            field="email",
-        )
-    return email
-
-
 def create_client_project(user, slug, company_name):
     """A project named after the client, with the first free name and key."""
     workspace = Workspace.objects.get(slug=slug)
@@ -257,7 +240,7 @@ class ClientsBaseView(NeedsModule, BaseAPIView):
     module = "clients"
 
     def companies(self, slug):
-        companies = ClientCompany.objects.filter(workspace__slug=slug).select_related("workspace")
+        companies = clients_for(self.request.user, slug).select_related("workspace")
         return companies.prefetch_related("company_projects", "contacts__user")
 
     def is_workspace_admin(self, slug):
@@ -414,11 +397,6 @@ class ClientEndpoint(ClientsBaseView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-def cant_invite(company):
-    """The link in the email wouldn't open anything."""
-    return f"{company.name} is archived. Bring them back to invite people." if company.archived_at else None
-
-
 class ClientContactsEndpoint(ClientsBaseView):
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def post(self, request, slug, company_id):
@@ -456,17 +434,10 @@ class ClientContactEndpoint(ClientsBaseView):
     def post(self, request, slug, company_id, contact_id):
         """Invite someone who was only saved, or send the invitation again with a new link."""
         contact = self.get_contact(slug, company_id, contact_id)
-        if contact.user_id:
-            return bad_request("This person already joined.")
-        if refusal := cant_invite(contact.company):
-            return bad_request(refusal)
         try:
-            # They may have joined the team since they were added
-            clean_contact_email(slug, contact.email)
+            send_invitation(contact, by=request.user)
         except PortalError as e:
             return Response(e.payload, status=status.HTTP_400_BAD_REQUEST)
-        invite_contact(contact)
-        client_invitation_email.delay(str(contact.id), str(request.user.id))
         return self.company_response(slug, company_id)
 
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
@@ -525,7 +496,7 @@ def team_files_data(asset_ids):
 def team_request_data(item):
     return {
         "request_type": item.request_type_name,
-        "requested_by": person_name(item.requested_by),
+        "requested_by": requested_by(item),
         "answers": [
             {**answer, "value": team_files_data(answer["value"]) if answer["type"] == "file" else answer["value"]}
             for answer in item.answers
@@ -552,7 +523,7 @@ class ClientItemsEndpoint(ClientPageBaseView):
     @allow_permission(TEAM, level="WORKSPACE")
     def get(self, request, slug, company_id):
         """The client's new requests, the work they see, and the latest work they don't see."""
-        company = ClientCompany.objects.get(pk=company_id, workspace__slug=slug)
+        company = clients_for(request.user, slug).get(pk=company_id)
         remember_visit_task.delay("client", str(company.id), str(request.user.id), slug)
         items = list(self.shared_items(slug, company_id))
         hidden = self.hidden_issues(slug, company)
@@ -601,6 +572,7 @@ class ClientItemsEndpoint(ClientPageBaseView):
 class ClientFilesEndpoint(ClientPageBaseView):
     @allow_permission(TEAM, level="WORKSPACE")
     def get(self, request, slug, company_id):
+        clients_for(request.user, slug).get(pk=company_id)
         return Response(file_rows(self.shared_items(slug, company_id), team_files_data))
 
 
@@ -723,7 +695,7 @@ class WorkItemClientEndpoint(BaseAPIView):
                     "sent_at": review.created_at,
                     "decision": review.decision,
                     "comment": review.comment,
-                    "decided_by": person_name(review.decided_by),
+                    "decided_by": decided_by(review),
                     "decided_at": review.decided_at,
                 }
                 for review in item.rounds.all()

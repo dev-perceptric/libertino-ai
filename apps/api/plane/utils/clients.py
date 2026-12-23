@@ -2,18 +2,35 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Which clients someone on the team can open, and companies nobody works for yet."""
+"""Which clients and contacts someone on the team can open, and how they get there."""
 
 # Django imports
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 
 # Module imports
-from plane.db.models import Budget, ClientCompany, ClientCompanyProject, ClientStage, Deal
-from plane.utils.activity import record_activity
-from plane.utils.client_portal import PortalError
+from plane.app.permissions import ROLE
+from plane.bgtasks.client_portal_task import client_invitation_email
+from plane.db.models import (
+    Budget,
+    ClientCompany,
+    ClientCompanyProject,
+    ClientContact,
+    ClientStage,
+    Deal,
+    MoneyAccess,
+    ProjectMember,
+    WorkspaceMember,
+)
+from plane.utils.activity import Change, record_activity
+from plane.utils.client_portal import PortalError, invite_contact, person_name
 from plane.utils.money import Money
 from plane.utils.time_tracking import team_project_ids
+
+# What a contact may do in the portal
+CONTACT_SWITCHES = ("can_approve", "handles_invoices")
 
 
 def clients_for(user, slug):
@@ -28,6 +45,161 @@ def clients_for(user, slug):
         for model in (Deal, Budget):
             found |= Q(pk__in=model.objects.filter(owner=user, workspace__slug=slug).values("client_id"))
     return clients.filter(found)
+
+
+def readers_of(company, user_ids) -> set:
+    """Which of these people see this client. The same answer as ``clients_for``, for many people at once."""
+    team = WorkspaceMember.objects.filter(
+        workspace_id=company.workspace_id, member_id__in=user_ids, role__gte=ROLE.MEMBER.value, is_active=True
+    )
+    access = {
+        user_id: MoneyAccess.ALL if role == ROLE.ADMIN.value else money
+        for user_id, role, money in team.values_list("member_id", "role", "money_access")
+    }
+    found = {user_id for user_id, money in access.items() if money == MoneyAccess.ALL}
+    links = ClientCompanyProject.objects.filter(company=company)
+    members = ProjectMember.objects.filter(
+        project__in=links.values("project_id"), member_id__in=access, role__gte=ROLE.MEMBER.value, is_active=True
+    )
+    found.update(members.values_list("member_id", flat=True))
+    owners = {user_id for user_id, money in access.items() if money != MoneyAccess.NONE} - found
+    for model in (Deal, Budget):
+        found.update(model.objects.filter(client=company, owner__in=owners).values_list("owner_id", flat=True))
+    return found
+
+
+def contacts_for(user, slug):
+    """The people at the clients someone sees. With access to money, also the ones they added themselves."""
+    money = Money(user, slug)
+    contacts = ClientContact.objects.filter(workspace__slug=slug)
+    if money.sees_all:
+        return contacts.filter(Q(company__isnull=True) | Q(company__deleted_at__isnull=True))
+    found = Q(company__in=clients_for(user, slug))
+    if money.sees_some:
+        found |= Q(created_by=user, company__isnull=True) | Q(created_by=user, company__deleted_at__isnull=True)
+    return contacts.filter(found)
+
+
+def clean_contact_email(slug, email):
+    email = str(email or "").strip().lower()
+    try:
+        validate_email(email)
+    except ValidationError:
+        raise PortalError("Enter a valid email address.", field="email")
+    if len(email) > 255:
+        raise PortalError("Enter a valid email address.", field="email")
+    if WorkspaceMember.objects.filter(workspace__slug=slug, member__email=email, is_active=True).exists():
+        raise PortalError(
+            "This person is already in your workspace, so they'd see more than a client should. "
+            "Remove them from Members first.",
+            field="email",
+        )
+    return email
+
+
+def cant_invite(company):
+    """The link in the email wouldn't open anything."""
+    return f"{company.name} is archived. Bring them back to invite people." if company.archived_at else None
+
+
+def send_invitation(contact, *, by):
+    """Let a contact into the portal, or send the invitation again with a new link."""
+    if contact.company is None:
+        raise PortalError("Add a company first. The portal shows what belongs to it.")
+    if contact.user_id:
+        raise PortalError("This person already joined.")
+    if refusal := cant_invite(contact.company):
+        raise PortalError(refusal)
+    # They may have joined the team since they were added
+    clean_contact_email(contact.workspace.slug, contact.email)
+    invite_contact(contact)
+    client_invitation_email.delay(str(contact.id), str(by.id))
+
+
+def add_contact(*, by, workspace, data) -> ClientContact:
+    """Save someone the agency knows. Nothing is sent."""
+    contact = ClientContact(workspace=workspace)
+    contact.company = _company_for(by, workspace, data.get("company_id"))
+    contact.email = clean_contact_email(workspace.slug, data["email"])
+    for field in ("job_title", "phone", "note"):
+        setattr(contact, field, data.get(field, ""))
+    contact.name = " ".join(data["name"].split())
+    with transaction.atomic():
+        _save_contact(contact)
+        record_activity(contact, "created", actor=by)
+    return contact
+
+
+def change_contact(contact, *, by, data) -> None:
+    """The history says which fields changed, never to what: people can ask to be forgotten, and it can't change."""
+    with transaction.atomic():
+        contact = ClientContact.objects.select_for_update(of=("self",)).get(pk=contact.pk)
+        before = {field: getattr(contact, field) for field in CONTACT_FIELDS}
+        if "company_id" in data and data["company_id"] != contact.company_id:
+            if contact.invited_at:
+                raise PortalError(
+                    f"{_known_as(contact)} was invited to the portal of {contact.company.name}, so they stay there. "
+                    "Add them at the other client too.",
+                    field="company_id",
+                )
+            contact.company = _company_for(by, contact.workspace, data["company_id"])
+            _leave_deals(contact)
+        if "email" in data:
+            email = clean_contact_email(contact.workspace.slug, data["email"])
+            if contact.invited_at and email != contact.email.lower():
+                raise PortalError(
+                    f"{_known_as(contact)} was invited at {contact.email}, so the address stays. "
+                    "Add them again with the new one.",
+                    field="email",
+                )
+            contact.email = email
+        if "name" in data:
+            contact.name = " ".join(data["name"].split())
+        for field in ("job_title", "phone", "note", *CONTACT_SWITCHES):
+            setattr(contact, field, data.get(field, getattr(contact, field)))
+        _save_contact(contact)
+        changed = [field for field in CONTACT_FIELDS if getattr(contact, field) != before[field]]
+        record_activity(contact, "updated", actor=by, changes=[Change(field, None, None) for field in changed])
+
+
+def delete_contact(contact, *, by) -> None:
+    """Closes the portal for them. What they wrote stays."""
+    with transaction.atomic():
+        _leave_deals(contact)
+        record_activity(contact, "deleted", actor=by)
+        contact.delete()
+
+
+CONTACT_FIELDS = ("name", "email", "company_id", "job_title", "phone", "note", *CONTACT_SWITCHES)
+
+
+def _known_as(contact):
+    return person_name(contact.user) if contact.user else contact.name or contact.email
+
+
+def _company_for(user, workspace, company_id):
+    if company_id is None:
+        return None
+    company = clients_for(user, workspace.slug).filter(pk=company_id).first()
+    if company is None:
+        raise PortalError("Pick a client you work for.", field="company_id")
+    return company
+
+
+def _leave_deals(contact):
+    """The main contact of a deal works at its client."""
+    for deal in Deal.objects.filter(main_contact=contact):
+        deal.main_contact = None
+        deal.save(update_fields=["main_contact", "updated_at", "updated_by"])
+
+
+def _save_contact(contact):
+    try:
+        with transaction.atomic():
+            contact.save()
+    except IntegrityError:
+        place = f" at {contact.company.name}" if contact.company else ""
+        raise PortalError(f"{contact.email} is already a contact{place}.", field="email")
 
 
 def make_lead(workspace, name, *, by):

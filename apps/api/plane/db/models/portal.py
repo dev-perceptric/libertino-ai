@@ -100,8 +100,9 @@ class ClientCompany(BaseModel):
 
     @classmethod
     def readable_by(cls, user, slug):
-        """Every admin and member sees all clients today."""
-        return cls.objects.filter(workspace__slug=slug)
+        from plane.utils.clients import clients_for
+
+        return clients_for(user, slug)
 
     def webhook_data(self):
         return {"name": self.name}
@@ -197,7 +198,9 @@ class ClientContact(BaseModel):
 
     @classmethod
     def readable_by(cls, user, slug):
-        return cls.objects.filter(company__workspace__slug=slug, company__deleted_at__isnull=True)
+        from plane.utils.clients import contacts_for
+
+        return contacts_for(user, slug)
 
     def webhook_data(self):
         return {"name": self.name, "company_id": self.company_id, "joined_at": self.joined_at}

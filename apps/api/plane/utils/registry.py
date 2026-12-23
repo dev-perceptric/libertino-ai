@@ -26,6 +26,17 @@ PORTAL_SECTIONS = [  # fn(companies, contacts) -> str | None
 ]
 PERIOD_CLOSE_CHECKS = []  # fn(period) -> bool: whether this month of a retainer may close
 
+PERSON_DATA = [  # PersonData classes: what's kept about people outside the team
+    "plane.utils.person_data.ContactData",
+    "plane.utils.person_data.RequestData",
+    "plane.utils.person_data.CommentData",
+    "plane.utils.person_data.DecisionData",
+    "plane.utils.person_data.FileData",
+    "plane.utils.person_data.ReportData",
+    "plane.utils.person_data.DocumentData",
+    "plane.utils.person_data.TraceData",
+]
+
 
 def load(paths):
     return [import_string(path) for path in paths]
