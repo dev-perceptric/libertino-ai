@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+export { useWizardStep } from "./context";
 export { WizardChoices, WizardInput, WizardTextArea } from "./fields";
 export type { TWizardOption } from "./fields";
 export { useWizardRun, Wizard } from "./wizard";

@@ -34,6 +34,8 @@ from .number_series import urlpatterns as number_series_urls
 from .approvals import urlpatterns as approvals_urls
 from .working_hours import urlpatterns as working_hours_urls
 from .document import urlpatterns as document_urls
+from .project_templates import urlpatterns as project_template_urls
+from .repeating_work import urlpatterns as repeating_work_urls
 
 urlpatterns = [
     *analytic_urls,
@@ -68,4 +70,6 @@ urlpatterns = [
     *approvals_urls,
     *working_hours_urls,
     *document_urls,
+    *project_template_urls,
+    *repeating_work_urls,
 ]

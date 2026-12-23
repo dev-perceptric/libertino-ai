@@ -23,7 +23,8 @@ export type TWorkspaceSettingsTabs =
   | "working-hours"
   | "holidays"
   | "approvals"
-  | "documents";
+  | "documents"
+  | "project-templates";
 export type TWorkspaceSettingsItem = {
   key: TWorkspaceSettingsTabs;
   i18n_label: string;

@@ -1,0 +1,78 @@
+{
+  "roles": {
+    "lead": "Responsable del proyecto",
+    "designer": "Diseño",
+    "developer": "Desarrollo",
+    "copywriter": "Redacción publicitaria",
+    "writer": "Redacción",
+    "strategist": "Estrategia"
+  },
+  "website": {
+    "name": "Sitio web",
+    "description": "De la primera llamada a la publicación",
+    "modules": {
+      "discovery": "Descubrimiento",
+      "design": "Diseño",
+      "build": "Desarrollo",
+      "launch": "Lanzamiento"
+    },
+    "work_items": {
+      "kickoff": "Llamada inicial",
+      "sitemap": "Mapa del sitio",
+      "texts": "Textos de todas las páginas",
+      "first_design": "Primer diseño",
+      "homepage": "Página de inicio",
+      "other_pages": "Otras páginas",
+      "phone": "Versión para móviles",
+      "changes": "Cambios de diseño",
+      "build": "Desarrollar las páginas",
+      "test": "Probar en móviles y navegadores",
+      "checklist": "Lista de comprobación del lanzamiento",
+      "live": "Publicar el sitio"
+    },
+    "checklist": [
+      "Todos los enlaces funcionan",
+      "Todos los formularios envían su mensaje",
+      "Todas las páginas tienen título y descripción",
+      "Las direcciones antiguas llevan a las páginas nuevas",
+      "El cliente aprobó todas las páginas"
+    ]
+  },
+  "monthly_content": {
+    "name": "Contenido mensual",
+    "description": "Un mes de publicaciones, del plan al informe",
+    "modules": {
+      "plan": "Planificación",
+      "produce": "Producción",
+      "publish": "Publicación"
+    },
+    "work_items": {
+      "plan": "Plan de contenido",
+      "posts": "Escribir las publicaciones",
+      "visuals": "Diseñar las imágenes",
+      "review": "Enviar a revisión",
+      "schedule": "Programar las publicaciones",
+      "report": "Informe mensual"
+    }
+  },
+  "brand_identity": {
+    "name": "Identidad de marca",
+    "description": "Del primer taller al manual de marca terminado",
+    "modules": {
+      "research": "Investigación",
+      "concept": "Concepto",
+      "delivery": "Entrega"
+    },
+    "work_items": {
+      "workshop": "Taller de marca",
+      "competitors": "Resumen de la competencia",
+      "moodboards": "Paneles de inspiración",
+      "concepts": "Propuestas de logotipo",
+      "direction": "Elegir una dirección",
+      "logo": "Desarrollar el logotipo",
+      "colors": "Colores y tipografía",
+      "guide": "Manual de marca",
+      "handover": "Entregar los archivos"
+    }
+  }
+}

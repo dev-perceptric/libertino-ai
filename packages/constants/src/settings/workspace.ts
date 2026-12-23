@@ -71,6 +71,13 @@ export const WORKSPACE_SETTINGS: Record<TWorkspaceSettingsTabs, TWorkspaceSettin
     module: "budgets",
     highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/prices/`,
   },
+  "project-templates": {
+    key: "project-templates",
+    i18n_label: "project_templates.title",
+    href: `/settings/project-templates`,
+    access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
+    highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/project-templates/`,
+  },
   webhooks: {
     key: "webhooks",
     i18n_label: "workspace_settings.settings.webhooks.title",
@@ -144,7 +151,6 @@ export const GROUPED_WORKSPACE_SETTINGS: Record<WORKSPACE_SETTINGS_CATEGORY, TWo
     WORKSPACE_SETTINGS["holidays"],
     WORKSPACE_SETTINGS["approvals"],
   ],
-  // Empty groups stay out of the menu
-  [WORKSPACE_SETTINGS_CATEGORY.SETUP]: [],
+  [WORKSPACE_SETTINGS_CATEGORY.SETUP]: [WORKSPACE_SETTINGS["project-templates"]],
   [WORKSPACE_SETTINGS_CATEGORY.CONNECTIONS]: [WORKSPACE_SETTINGS["webhooks"], WORKSPACE_SETTINGS["export"]],
 };

@@ -17,6 +17,7 @@ import {
   NumberedListOutline,
   ReleaseTagOutline,
   RequestOutline,
+  TemplatesOutline,
   WebhooksOutline,
 } from "@makeplane/propel/icons";
 // plane imports
@@ -29,6 +30,7 @@ export const WORKSPACE_SETTINGS_ICONS: Record<TWorkspaceSettingsTabs, IconGlyph 
   export: ExportOutline,
   "client-portal": RequestOutline,
   prices: ReleaseTagOutline,
+  "project-templates": TemplatesOutline,
   webhooks: WebhooksOutline,
   modules: ModuleOutline,
   numbers: NumberedListOutline,

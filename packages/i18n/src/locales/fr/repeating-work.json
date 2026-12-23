@@ -1,0 +1,107 @@
+{
+  "repeating_work": {
+    "title": "Travail récurrent",
+    "repeat": "Répéter",
+    "rule": {
+      "day": "{every, plural, =1 {Chaque jour} one {Tous les # jours} many {Tous les # jours} other {Tous les # jours}}",
+      "week": "{every, plural, =1 {Chaque semaine} one {Toutes les # semaines} many {Toutes les # semaines} other {Toutes les # semaines}} : {days}",
+      "month": "{every, plural, =1 {Chaque mois} one {Tous les # mois} many {Tous les # mois} other {Tous les # mois}} le {day}",
+      "month_last": "{every, plural, =1 {Chaque mois} one {Tous les # mois} many {Tous les # mois} other {Tous les # mois}} le dernier jour",
+      "year": "{every, plural, =1 {Chaque année} one {Tous les # ans} many {Tous les # ans} other {Tous les # ans}} le {date}",
+      "year_last": "{every, plural, =1 {Chaque année} one {Tous les # ans} many {Tous les # ans} other {Tous les # ans}} le dernier jour du mois ({month})"
+    },
+    "form": {
+      "title": "Répéter cet élément de travail",
+      "every": "Fréquence",
+      "number": "Combien",
+      "less": "Un de moins",
+      "more": "Un de plus",
+      "every_range": "Choisissez un nombre entre 1 et 99.",
+      "unit": "Unité",
+      "units": {
+        "day": "{count, plural, one {jour} many {jours} other {jours}}",
+        "week": "{count, plural, one {semaine} many {semaines} other {semaines}}",
+        "month": "{count, plural, one {mois} many {mois} other {mois}}",
+        "year": "{count, plural, one {an} many {ans} other {ans}}"
+      },
+      "weekdays": "Ces jours-là",
+      "weekdays_required": "Choisissez au moins un jour.",
+      "month_day": "Le jour",
+      "last_day": "Dernier jour (31)",
+      "starts": "À partir du",
+      "next_from": "Prochaine fois à partir du",
+      "date_passed": "Choisissez aujourd’hui ou un jour ultérieur.",
+      "due": "Échéance",
+      "due_none": "Pas d’échéance",
+      "due_same_day": "Le même jour",
+      "due_later": "Quelques jours plus tard",
+      "due_days": "Jours avant l’échéance",
+      "due_range": "Choisissez un nombre entre 1 et 365.",
+      "ends": "Fin",
+      "ends_never": "Jamais",
+      "ends_on": "À une date",
+      "ends_date": "Dernier jour possible",
+      "ends_too_early": "La fin doit être après la prochaine date.",
+      "copies": "Ce qui est copié",
+      "copies_description": "Les listes de contrôle repartent à zéro.",
+      "waits": "Seulement quand le dernier est terminé",
+      "waits_description": "Si la dernière copie est encore ouverte, nous attendons pour la suivante.",
+      "next": "Prochaines dates : {dates}",
+      "no_dates": "Il ne reste aucune date avant la fin.",
+      "dates_failed": "Nous n’avons pas pu calculer les dates.",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "saved": "La répétition est en place",
+      "changed": "Enregistré",
+      "not_saved": "La règle n’est pas enregistrée"
+    },
+    "copy": {
+      "text": "Titre et description",
+      "people": "Acteurs",
+      "sub_items": "Sous-éléments de travail",
+      "checklists": "Listes de contrôle",
+      "files": "Fichiers",
+      "labels": "Étiquettes"
+    },
+    "state": {
+      "next": "Prochaine date : {date}",
+      "late": "En retard. Il devrait apparaître dans l’heure.",
+      "waiting": "En attente de la fin du dernier",
+      "paused": "En pause",
+      "ended": "Terminé le {date}",
+      "stopped": "L’original a été supprimé",
+      "last": "Dernier : {date}"
+    },
+    "action": {
+      "menu": "Plus d’actions pour {name}",
+      "change": "Modifier",
+      "pause": "Mettre en pause",
+      "resume": "Activer",
+      "stop": "Arrêter",
+      "remove": "Retirer",
+      "failed": "Cela n’a pas fonctionné"
+    },
+    "stop_title": "Arrêter la répétition ?",
+    "stop_description": "Il n’y aura plus de nouvelles copies de {name}. Celles que vous avez restent.",
+    "stopped_toast": "La répétition est arrêtée",
+    "made_from": "Créé à partir de {name}",
+    "load_failed": "Nous n’avons pas pu charger ceci.",
+    "list": {
+      "empty": "Rien ne se répète pour l’instant. Ouvrez un élément de travail et choisissez « Répéter ».",
+      "download": "Télécharger le CSV",
+      "more": "Afficher plus",
+      "csv": {
+        "name": "Élément de travail",
+        "key": "Clé",
+        "rule": "Répétition",
+        "next": "Prochaine date",
+        "last": "Dernier",
+        "state": "État",
+        "running": "En cours",
+        "stopped": "Arrêté",
+        "paused": "En pause",
+        "ended": "Terminé"
+      }
+    }
+  }
+}

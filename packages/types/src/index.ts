@@ -72,3 +72,5 @@ export * from "./number-series";
 export * from "./record-activity";
 export * from "./working-hours";
 export * from "./document";
+export * from "./project-templates";
+export * from "./repeating-work";

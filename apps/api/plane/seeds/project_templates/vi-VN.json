@@ -1,0 +1,78 @@
+{
+  "roles": {
+    "lead": "Trưởng dự án",
+    "designer": "Nhà thiết kế",
+    "developer": "Lập trình viên",
+    "copywriter": "Người viết quảng cáo",
+    "writer": "Người viết nội dung",
+    "strategist": "Chuyên viên chiến lược"
+  },
+  "website": {
+    "name": "Trang web",
+    "description": "Từ cuộc gọi đầu tiên đến khi ra mắt",
+    "modules": {
+      "discovery": "Tìm hiểu",
+      "design": "Thiết kế",
+      "build": "Xây dựng",
+      "launch": "Ra mắt"
+    },
+    "work_items": {
+      "kickoff": "Cuộc gọi khởi động",
+      "sitemap": "Sơ đồ trang web",
+      "texts": "Nội dung cho mọi trang",
+      "first_design": "Thiết kế đầu tiên",
+      "homepage": "Trang chủ",
+      "other_pages": "Các trang khác",
+      "phone": "Phiên bản điện thoại",
+      "changes": "Chỉnh sửa thiết kế",
+      "build": "Xây dựng các trang",
+      "test": "Kiểm tra trên điện thoại và trình duyệt",
+      "checklist": "Danh sách kiểm tra trước khi ra mắt",
+      "live": "Đưa trang web vào hoạt động"
+    },
+    "checklist": [
+      "Mọi liên kết đều hoạt động",
+      "Mọi biểu mẫu đều gửi được tin nhắn",
+      "Mọi trang đều có tiêu đề và mô tả",
+      "Địa chỉ cũ dẫn đến các trang mới",
+      "Khách hàng đã duyệt mọi trang"
+    ]
+  },
+  "monthly_content": {
+    "name": "Nội dung hằng tháng",
+    "description": "Bài đăng trong một tháng, từ kế hoạch đến báo cáo",
+    "modules": {
+      "plan": "Lên kế hoạch",
+      "produce": "Sản xuất",
+      "publish": "Đăng bài"
+    },
+    "work_items": {
+      "plan": "Kế hoạch nội dung",
+      "posts": "Viết bài đăng",
+      "visuals": "Thiết kế hình ảnh",
+      "review": "Gửi để duyệt",
+      "schedule": "Lên lịch đăng bài",
+      "report": "Báo cáo tháng"
+    }
+  },
+  "brand_identity": {
+    "name": "Nhận diện thương hiệu",
+    "description": "Từ buổi làm việc đầu tiên đến bộ quy chuẩn thương hiệu hoàn chỉnh",
+    "modules": {
+      "research": "Nghiên cứu",
+      "concept": "Ý tưởng",
+      "delivery": "Bàn giao"
+    },
+    "work_items": {
+      "workshop": "Buổi làm việc về thương hiệu",
+      "competitors": "Tổng quan về đối thủ",
+      "moodboards": "Bảng cảm hứng",
+      "concepts": "Các ý tưởng logo",
+      "direction": "Chọn một hướng đi",
+      "logo": "Hoàn thiện logo",
+      "colors": "Màu sắc và phông chữ",
+      "guide": "Bộ quy chuẩn thương hiệu",
+      "handover": "Bàn giao tệp"
+    }
+  }
+}

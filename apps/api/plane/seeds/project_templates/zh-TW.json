@@ -1,0 +1,78 @@
+{
+  "roles": {
+    "lead": "專案負責人",
+    "designer": "設計師",
+    "developer": "開發人員",
+    "copywriter": "文案",
+    "writer": "撰稿人",
+    "strategist": "策略師"
+  },
+  "website": {
+    "name": "網站",
+    "description": "從首次溝通到正式上線",
+    "modules": {
+      "discovery": "前期研究",
+      "design": "設計",
+      "build": "開發",
+      "launch": "上線"
+    },
+    "work_items": {
+      "kickoff": "啟動會議",
+      "sitemap": "網站地圖",
+      "texts": "所有頁面的文案",
+      "first_design": "初版設計",
+      "homepage": "首頁",
+      "other_pages": "其他頁面",
+      "phone": "手機版",
+      "changes": "設計修改",
+      "build": "開發頁面",
+      "test": "在手機和瀏覽器上測試",
+      "checklist": "上線檢查清單",
+      "live": "網站上線"
+    },
+    "checklist": [
+      "所有連結都能開啟",
+      "所有表單都能送出訊息",
+      "每個頁面都有標題和說明",
+      "舊網址會轉到新頁面",
+      "客戶已核准所有頁面"
+    ]
+  },
+  "monthly_content": {
+    "name": "每月內容",
+    "description": "一個月的貼文，從規劃到報告",
+    "modules": {
+      "plan": "規劃",
+      "produce": "製作",
+      "publish": "發布"
+    },
+    "work_items": {
+      "plan": "內容規劃",
+      "posts": "撰寫貼文",
+      "visuals": "設計圖片",
+      "review": "送交審查",
+      "schedule": "排定貼文",
+      "report": "每月報告"
+    }
+  },
+  "brand_identity": {
+    "name": "品牌識別",
+    "description": "從首次工作坊到完整的品牌手冊",
+    "modules": {
+      "research": "研究",
+      "concept": "概念",
+      "delivery": "交付"
+    },
+    "work_items": {
+      "workshop": "品牌工作坊",
+      "competitors": "競爭對手概覽",
+      "moodboards": "情緒板",
+      "concepts": "標誌概念",
+      "direction": "選定方向",
+      "logo": "完成標誌",
+      "colors": "色彩和字型",
+      "guide": "品牌手冊",
+      "handover": "交付檔案"
+    }
+  }
+}

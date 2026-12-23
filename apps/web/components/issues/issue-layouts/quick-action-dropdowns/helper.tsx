@@ -13,6 +13,7 @@ import {
   EditOutline,
   LinkOutline,
   NewTabOutline,
+  RepeatOutline,
   RestoreOutline,
 } from "@makeplane/propel/icons";
 // plane imports
@@ -21,6 +22,9 @@ import { setToast } from "@plane/blocks/toast";
 import type { EIssuesStoreType, TIssue } from "@plane/types";
 import type { TContextMenuItem } from "@plane/blocks/context-menu";
 import { copyUrlToClipboard, generateWorkItemLink } from "@plane/utils";
+// components
+import { repeatDialog } from "@/components/repeating-work/opener";
+// local imports
 import { createCopyMenuWithDuplication } from "./copy-menu-helper";
 
 /**
@@ -228,6 +232,16 @@ export const useMenuItemFactory = (props: MenuItemFactoryProps) => {
     });
   };
 
+  const createRepeatMenuItem = (): TContextMenuItem => ({
+    key: "repeat",
+    title: t("repeating_work.repeat"),
+    icon: RepeatOutline,
+    action: () => {
+      if (issue.project_id) repeatDialog.open({ projectId: issue.project_id, issueId: issue.id, name: issue.name });
+    },
+    shouldRender: isEditingAllowed && Boolean(issue.project_id) && !issue.archived_at,
+  });
+
   const createOpenInNewTabMenuItem = (): TContextMenuItem => ({
     key: "open-in-new-tab",
     title: t("common.actions.open_in_new_tab"),
@@ -290,6 +304,7 @@ export const useMenuItemFactory = (props: MenuItemFactoryProps) => {
     ...actionHandlers,
     createEditMenuItem,
     createCopyMenuItem,
+    createRepeatMenuItem,
     createOpenInNewTabMenuItem,
     createCopyLinkMenuItem,
     createRemoveFromCycleMenuItem,
@@ -308,6 +323,7 @@ export const useProjectIssueMenuItems = (props: MenuItemFactoryProps): TContextM
     () => [
       factory.createEditMenuItem(),
       factory.createCopyMenuItem(),
+      factory.createRepeatMenuItem(),
       factory.createOpenInNewTabMenuItem(),
       factory.createCopyLinkMenuItem(),
       factory.createArchiveMenuItem(),
@@ -323,6 +339,7 @@ export const useWorkItemDetailMenuItems = (props: MenuItemFactoryProps): TContex
   return useMemo(
     () => [
       factory.createCopyMenuItem(props.workspaceSlug),
+      factory.createRepeatMenuItem(),
       factory.createOpenInNewTabMenuItem(),
       factory.createArchiveMenuItem(),
       factory.createRestoreMenuItem(),
@@ -340,6 +357,7 @@ export const useAllIssueMenuItems = (props: MenuItemFactoryProps): TContextMenuI
     () => [
       factory.createEditMenuItem(),
       factory.createCopyMenuItem(),
+      factory.createRepeatMenuItem(),
       factory.createOpenInNewTabMenuItem(),
       factory.createCopyLinkMenuItem(),
       factory.createArchiveMenuItem(),
@@ -364,6 +382,7 @@ export const useCycleIssueMenuItems = (props: MenuItemFactoryProps): TContextMen
     () => [
       factory.createEditMenuItem(customEditAction),
       factory.createCopyMenuItem(),
+      factory.createRepeatMenuItem(),
       factory.createOpenInNewTabMenuItem(),
       factory.createCopyLinkMenuItem(),
       factory.createRemoveFromCycleMenuItem(),
@@ -390,6 +409,7 @@ export const useModuleIssueMenuItems = (props: MenuItemFactoryProps): TContextMe
     () => [
       factory.createEditMenuItem(customEditAction),
       factory.createCopyMenuItem(),
+      factory.createRepeatMenuItem(),
       factory.createOpenInNewTabMenuItem(),
       factory.createCopyLinkMenuItem(),
       factory.createRemoveFromModuleMenuItem(),

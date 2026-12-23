@@ -106,6 +106,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.approvals_task.remind_admins",
         "schedule": crontab(hour=6, minute=0),  # UTC 06:00
     },
+    "check-every-hour-to-make-repeating-work": {
+        "task": "plane.bgtasks.repeating_work_task.make_repeating_work",
+        "schedule": crontab(minute=5),  # Every hour, because each project has its own midnight
+    },
 }
 
 

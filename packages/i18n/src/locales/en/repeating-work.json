@@ -1,0 +1,107 @@
+{
+  "repeating_work": {
+    "title": "Repeating work",
+    "repeat": "Repeat",
+    "rule": {
+      "day": "{every, plural, =1 {Every day} other {Every # days}}",
+      "week": "{every, plural, =1 {Every week} other {Every # weeks}} on {days}",
+      "month": "{every, plural, =1 {Every month} other {Every # months}} on the {day, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+      "month_last": "{every, plural, =1 {Every month} other {Every # months}} on the last day",
+      "year": "{every, plural, =1 {Every year} other {Every # years}} on {date}",
+      "year_last": "{every, plural, =1 {Every year} other {Every # years}} on the last day of {month}"
+    },
+    "form": {
+      "title": "Repeat this work item",
+      "every": "Every",
+      "number": "How many",
+      "less": "One less",
+      "more": "One more",
+      "every_range": "Pick a number from 1 to 99.",
+      "unit": "Unit",
+      "units": {
+        "day": "{count, plural, one {day} other {days}}",
+        "week": "{count, plural, one {week} other {weeks}}",
+        "month": "{count, plural, one {month} other {months}}",
+        "year": "{count, plural, one {year} other {years}}"
+      },
+      "weekdays": "On these days",
+      "weekdays_required": "Pick at least one day.",
+      "month_day": "On day",
+      "last_day": "Last day (31st)",
+      "starts": "Starting from",
+      "next_from": "Next one from",
+      "date_passed": "Pick today or a later day.",
+      "due": "Due",
+      "due_none": "No due date",
+      "due_same_day": "The same day",
+      "due_later": "Some days later",
+      "due_days": "Days until it's due",
+      "due_range": "Pick a number from 1 to 365.",
+      "ends": "Ends",
+      "ends_never": "Never",
+      "ends_on": "On a date",
+      "ends_date": "Last possible day",
+      "ends_too_early": "The end has to be after the next date.",
+      "copies": "What's copied",
+      "copies_description": "Checklists start empty again.",
+      "waits": "Only after the last one is done",
+      "waits_description": "If the last copy is still open, we wait with the next one.",
+      "next": "Next: {dates}",
+      "no_dates": "No dates left before the end.",
+      "dates_failed": "We couldn't work out the dates.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "It repeats",
+      "changed": "Saved",
+      "not_saved": "The rule isn't saved"
+    },
+    "copy": {
+      "text": "Title and description",
+      "people": "Assignees",
+      "sub_items": "Sub-work items",
+      "checklists": "Checklists",
+      "files": "Files",
+      "labels": "Labels"
+    },
+    "state": {
+      "next": "Next: {date}",
+      "late": "Late. It should show up within the hour.",
+      "waiting": "Waiting until the last one is done",
+      "paused": "Paused",
+      "ended": "Ended on {date}",
+      "stopped": "The original was deleted",
+      "last": "Last one: {date}"
+    },
+    "action": {
+      "menu": "More for {name}",
+      "change": "Change",
+      "pause": "Pause",
+      "resume": "Turn on",
+      "stop": "Stop",
+      "remove": "Remove",
+      "failed": "That didn't work"
+    },
+    "stop_title": "Stop repeating?",
+    "stop_description": "No new copies of {name} will show up. The ones you have stay.",
+    "stopped_toast": "It no longer repeats",
+    "made_from": "Made from {name}",
+    "load_failed": "We couldn't load this.",
+    "list": {
+      "empty": "Nothing repeats yet. Open a work item and pick Repeat.",
+      "download": "Download CSV",
+      "more": "Show more",
+      "csv": {
+        "name": "Work item",
+        "key": "Key",
+        "rule": "Repeats",
+        "next": "Next date",
+        "last": "Last one",
+        "state": "State",
+        "running": "Running",
+        "stopped": "Stopped",
+        "paused": "Paused",
+        "ended": "Ended"
+      }
+    }
+  }
+}

@@ -89,6 +89,31 @@ function Example(props: Props) {
   return <Steps key={run} {...props} onRestart={restart} />;
 }
 
+/** One question, then a job that shows how far it is. */
+function Building({ job, onClose = vi.fn() }: { job: Promise<TWizardError | undefined>; onClose?: () => void }) {
+  const [name, setName] = useState("");
+  const [isBuilding, setIsBuilding] = useState(false);
+
+  return (
+    <Wizard
+      isOpen
+      title="Add a thing"
+      steps={[{ id: "name", title: "What's the name?", content: <WizardInput value={name} onChange={setName} /> }]}
+      submitLabel="Set it up"
+      onSubmit={async () => {
+        setIsBuilding(true);
+        const error = await job;
+        setIsBuilding(false);
+        return error;
+      }}
+      onClose={onClose}
+      hasChanges={Boolean(name)}
+      wait={isBuilding ? <h2>Setting up {name}</h2> : undefined}
+      done={{ title: "All sent", primaryAction: { label: "Open it" } }}
+    />
+  );
+}
+
 const question = (name: string) => screen.findByRole("heading", { name });
 const field = (name: string) => screen.findByRole("textbox", { name });
 
@@ -98,7 +123,59 @@ const goToNote = async (user: ReturnType<typeof userEvent.setup>) => {
   return field("Anything to add?");
 };
 
+/** A list that's long enough to search. */
+function Searchable({ onPick }: { onPick: (value: string) => void }) {
+  return (
+    <Wizard
+      isOpen
+      title="Add a thing"
+      steps={[
+        {
+          id: "kind",
+          title: "Which kind?",
+          content: (
+            <>
+              <input type="search" aria-label="Search" data-wizard-focus="" />
+              <WizardChoices
+                hasLetters={false}
+                options={[
+                  { value: "usual", label: "The usual" },
+                  { value: "other", label: "Something else" },
+                ]}
+                value="other"
+                onChange={onPick}
+              />
+            </>
+          ),
+        },
+      ]}
+      submitLabel="Send it"
+      onSubmit={async () => undefined}
+      onClose={vi.fn()}
+      hasChanges={false}
+      done={{ title: "All sent", primaryAction: { label: "Open it" } }}
+    />
+  );
+}
+
 describe("Wizard", () => {
+  it("leaves letters to a search above the answers", async () => {
+    const user = userEvent.setup();
+    const onPick = vi.fn();
+    render(<Searchable onPick={onPick} />);
+    const search = await screen.findByRole("searchbox", { name: "Search" });
+    await waitFor(() => expect(document.activeElement).toBe(search));
+    await user.keyboard("ab");
+    expect((search as HTMLInputElement).value).toBe("ab");
+    // Nothing promises a shortcut, and there is none
+    expect(screen.getByRole("button", { name: "The usual" }).textContent).toBe("The usual");
+    screen.getByRole("button", { name: "The usual" }).focus();
+    await user.keyboard("b");
+    expect(onPick).not.toHaveBeenCalled();
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(onPick).toHaveBeenCalledWith("other");
+  });
+
   it("asks one question at a time and starts in its field", async () => {
     render(<Example />);
     const input = await field("What's the name?");
@@ -240,5 +317,29 @@ describe("Wizard", () => {
     await user.click(screen.getByRole("button", { name: "Send it" }));
     await user.click(await screen.findByRole("button", { name: "One more" }));
     expect(((await field("What's the name?")) as HTMLInputElement).value).toBe("");
+  });
+
+  it("shows how a long job is going, and closes without asking meanwhile", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<Building onClose={onClose} job={new Promise(() => {})} />);
+    await user.type(await field("What's the name?"), "Oak");
+    await user.click(screen.getByRole("button", { name: "Set it up" }));
+    const heading = await question("Setting up Oak");
+    await waitFor(() => expect(document.activeElement?.contains(heading)).toBe(true));
+    expect(screen.queryByRole("button", { name: "Set it up" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Previous question" })).toBeNull();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("brings the answers back when a long job fails", async () => {
+    const user = userEvent.setup();
+    render(<Building job={Promise.resolve({ message: "It broke." })} />);
+    await user.type(await field("What's the name?"), "Oak");
+    await user.click(screen.getByRole("button", { name: "Set it up" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("It broke.");
+    expect(((await field("What's the name?")) as HTMLInputElement).value).toBe("Oak");
   });
 });

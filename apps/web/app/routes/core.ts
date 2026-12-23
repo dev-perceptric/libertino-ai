@@ -307,6 +307,10 @@ export const coreRoutes: RouteConfigEntry[] = [
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/documents/page.tsx"
           ),
           route(
+            ":workspaceSlug/settings/project-templates",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/project-templates/page.tsx"
+          ),
+          route(
             ":workspaceSlug/settings/webhooks",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/webhooks/page.tsx"
           ),
