@@ -6,7 +6,7 @@
 
 # Python imports
 from calendar import monthrange
-from datetime import datetime, time, timedelta
+from datetime import UTC, datetime, time, timedelta
 
 # Module imports
 from plane.utils.working_time import WorkCalendar
@@ -18,3 +18,53 @@ ONE_DAY = timedelta(days=1)
 def short_date(day):
     """22 Dec 2026"""
     return f"{day.day} {day:%b %Y}" if day else ""
+
+
+def add_working_days(day, count, ctx):
+    """The day that is ``count`` of the owner's working days away, before ``day`` when ``count`` is negative."""
+    step = ONE_DAY if count > 0 else -ONE_DAY
+    # Enough for someone who works one day a week
+    ends = sorted((day, day + step * (abs(count) * 7 + 30)))
+    calendar = WorkCalendar(ctx.workspace, [ctx.owner.id], *ends)
+    works = any(calendar.working(ctx.owner.id, day + ONE_DAY * offset) for offset in range(7))
+    left = abs(count)
+    while left:
+        day += step
+        # Without working days of their own, Monday to Friday counts
+        left -= bool(calendar.working(ctx.owner.id, day)) if works else day.weekday() < 5
+    return day
+
+
+def day_after(rule, due_date, ctx):
+    """The day a rule means by ``{days, unit, from}``. None when it counts from a due date that isn't there."""
+    start = due_date if rule["from"] == "due_date" else ctx.today
+    if start is None:
+        return None
+    if rule["unit"] == "working":
+        return add_working_days(start, rule["days"], ctx)
+    return start + timedelta(days=rule["days"])
+
+
+def last_slot(clock, now, tz):
+    """The last moment before ``now`` that a rule on the clock was due, in the workspace's timezone."""
+    at = time.fromisoformat(clock["time"])
+    day = now.astimezone(tz).date()
+
+    def moment(day):
+        return datetime.combine(day, at, tz)
+
+    if clock["every"] == "month":
+
+        def in_month(year, month):
+            # A month without a 31st uses its last day
+            return moment(day.replace(year=year, month=month, day=min(clock["day"], monthrange(year, month)[1])))
+
+        slot = in_month(day.year, day.month)
+        before = in_month(day.year - (day.month == 1), day.month - 1 or 12)
+    elif clock["every"] == "week":
+        slot = moment(day - timedelta(days=(day.weekday() - clock["weekday"]) % 7))
+        before = moment(slot.date() - timedelta(days=7))
+    else:
+        slot, before = moment(day), moment(day - ONE_DAY)
+    # Compared in UTC: twice a year an hour is skipped or comes twice
+    return slot if slot.astimezone(UTC) <= now.astimezone(UTC) else before

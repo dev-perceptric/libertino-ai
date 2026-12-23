@@ -11,7 +11,7 @@ from datetime import timedelta
 from django.db.models import Exists, OuterRef, Q
 
 # Module imports
-from plane.db.models import ClientContact, ClientWorkItem, Issue, IssueLabel
+from plane.db.models import ClientContact, ClientWorkItem, Issue, IssueComment, IssueLabel
 from plane.utils.automations.parts.base import (
     CLOSED_GROUPS,
     PRIORITIES,
@@ -61,6 +61,23 @@ def by_client(ctx):
         and ClientContact.objects.filter(user_id=ctx.actor_id, company__workspace=ctx.workspace).exists()
     )
     return ~Q(pk__in=[]) if wrote else Q(pk__in=[])
+
+
+def comment_of(issue, ctx):
+    """The comment that started the rule. In a test it's the newest one."""
+    ids = [change["new"] for change in ctx.changes if change["field"] == "comment" and change["new"]]
+    comments = IssueComment.objects.filter(issue=issue).select_related("actor").order_by("-created_at")
+    return (comments.filter(pk__in=ids) if ids else comments).first()
+
+
+def comment_text(issue, ctx):
+    comment = comment_of(issue, ctx)
+    return comment.comment_stripped if comment else ""
+
+
+def comment_author(issue, ctx):
+    comment = comment_of(issue, ctx)
+    return person_name(comment.actor) if comment else ""
 
 
 def late_by(data, ctx):
@@ -161,6 +178,8 @@ class WorkItemAbout(About):
 WorkItemAbout.words = [
     *work_words(lambda issue: issue, client_name(WorkItemAbout)),
     Word("made_by", lambda issue, ctx: person_name(issue.created_by)),
+    Word("comment", comment_text, triggers=COMMENTED),
+    Word("author", comment_author, triggers=COMMENTED),
 ]
 
 work_items = WorkItemAbout()
