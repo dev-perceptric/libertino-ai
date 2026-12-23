@@ -107,7 +107,9 @@
       "active": "Actifs",
       "archived": "Archivés",
       "filter": "Quels clients afficher",
-      "none_active": "Tous sont archivés. Invitez un client pour recommencer, ou rétablissez-en un."
+      "none_active": "Tous sont archivés. Invitez un client pour recommencer, ou rétablissez-en un.",
+      "refused_deals": "Ce client a des affaires. Archivez-le plutôt : les affaires restent et ses contacts perdent l’accès.",
+      "refused_deals_archived": "Ce client a des affaires. Il reste avec vos clients archivés."
     }
   }
 }

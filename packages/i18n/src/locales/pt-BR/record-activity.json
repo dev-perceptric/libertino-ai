@@ -46,7 +46,8 @@
       "placeholder": "Vagas a preencher",
       "time_off": "Ausências",
       "report": "Relatórios",
-      "automation": "Automações"
+      "automation": "Automações",
+      "deal": "Negociações"
     },
     "webhooks": {
       "title": "Mais registros",

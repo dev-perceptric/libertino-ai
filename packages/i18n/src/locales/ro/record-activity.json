@@ -46,7 +46,8 @@
       "placeholder": "Locuri de ocupat",
       "time_off": "Absențe",
       "report": "Rapoarte",
-      "automation": "Automatizări"
+      "automation": "Automatizări",
+      "deal": "Oportunități"
     },
     "webhooks": {
       "title": "Mai multe înregistrări",

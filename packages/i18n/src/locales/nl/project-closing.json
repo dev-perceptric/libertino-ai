@@ -107,7 +107,9 @@
       "active": "Actief",
       "archived": "Gearchiveerd",
       "filter": "Welke klanten je ziet",
-      "none_active": "Iedereen is gearchiveerd. Nodig een klant uit om opnieuw te beginnen, of haal er een terug."
+      "none_active": "Iedereen is gearchiveerd. Nodig een klant uit om opnieuw te beginnen, of haal er een terug.",
+      "refused_deals": "Er zijn deals met deze klant. Archiveer de klant in plaats daarvan: de deals blijven en hun mensen verliezen de toegang.",
+      "refused_deals_archived": "Er zijn deals met deze klant. De klant blijft bij je gearchiveerde klanten."
     }
   }
 }

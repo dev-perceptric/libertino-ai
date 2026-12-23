@@ -1,0 +1,105 @@
+{
+  "contacts": {
+    "title": "Kontakty",
+    "add": "Dodaj kontakt",
+    "edit_title": "Edytuj kontakt",
+    "search": "Szukaj osób",
+    "count": "{count, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}",
+    "no_match": "Nikt nie pasuje do tych filtrów.",
+    "not_saved": "Kontakt nie został zapisany",
+    "empty": {
+      "title": "Nie ma jeszcze kontaktów",
+      "description": "Dodaj osoby, z którymi rozmawiasz. Nikt nie dostanie e-maila, dopóki nie wyślesz zaproszenia."
+    },
+    "fields": {
+      "name": "Imię i nazwisko",
+      "email": "E-mail",
+      "company": "Firma",
+      "job_title": "Stanowisko",
+      "phone": "Telefon",
+      "note": "Prywatna notatka",
+      "portal": "Portal klienta"
+    },
+    "form": {
+      "no_email_sent": "Ta osoba nie dostanie o tym e-maila.",
+      "email_invalid": "Wpisz adres e-mail, na przykład imie@firma.pl.",
+      "signs_in": "Tym adresem ta osoba się loguje.",
+      "note_hint": "Widzi to tylko Twój zespół."
+    },
+    "portal": {
+      "joined": "W portalu",
+      "invited": "Zaproszenie wysłane",
+      "none": "Bez zaproszenia"
+    },
+    "stages": {
+      "lead": "Potencjalny klient",
+      "client": "Klient",
+      "past": "Były klient",
+      "none": "Bez firmy"
+    },
+    "filter": {
+      "label": "Gdzie pracują",
+      "all": "Wszystkie osoby",
+      "lead": "Potencjalni klienci",
+      "client": "Klienci",
+      "past": "Byli klienci",
+      "none": "Bez firmy"
+    },
+    "panel": {
+      "invite": "Zaproś do portalu",
+      "edit": "Edytuj",
+      "deals": "Główny kontakt w",
+      "data": "Dane tej osoby",
+      "data_text": "Jeśli ta osoba pyta, co o niej wiesz, wyeksportuj jej dane. Jeśli prosi o zapomnienie, usuń ją na stałe.",
+      "export": "Eksportuj dane",
+      "not_exported": "Dane nie zostały wyeksportowane"
+    },
+    "delete": {
+      "action": "Usuń",
+      "title": "Usunąć {name}?",
+      "text": "Ta osoba zniknie z kontaktów i nie otworzy już portalu. To, co napisała, zostaje.",
+      "failed": "Kontakt nie został usunięty"
+    },
+    "remove_person": {
+      "open": "Usuń tę osobę na stałe",
+      "title": "Usunąć na stałe: {name}?",
+      "goes": "To zniknie na zawsze",
+      "contacts": "{count, plural, one {Wpis w Twoich kontaktach} few {# wpisy w Twoich kontaktach} many {# wpisów w Twoich kontaktach} other {# wpisu w Twoich kontaktach}}",
+      "comments": "{count, plural, one {Imię i nazwisko przy # komentarzu} few {Imię i nazwisko przy # komentarzach} many {Imię i nazwisko przy # komentarzach} other {Imię i nazwisko przy # komentarza}}",
+      "requests": "{count, plural, one {Imię i nazwisko przy # zgłoszeniu} few {Imię i nazwisko przy # zgłoszeniach} many {Imię i nazwisko przy # zgłoszeniach} other {Imię i nazwisko przy # zgłoszenia}}",
+      "history": "Imię, nazwisko i adres w Twojej historii",
+      "stays": "To zostaje",
+      "documents": "{count, plural, one {# wysłany dokument zostaje bez zmian. Może trzeba go przechowywać.} few {# wysłane dokumenty zostają bez zmian. Może trzeba je przechowywać.} many {# wysłanych dokumentów zostaje bez zmian. Może trzeba je przechowywać.} other {# wysłanego dokumentu zostaje bez zmian. Może trzeba je przechowywać.}}",
+      "colleague": "Konto w Twoim zespole",
+      "own_notes": "Nie wiemy, które z Twoich notatek dotyczą tej osoby, więc przejrzyj je samodzielnie.",
+      "type": "Wpisz {email}, aby kontynuować",
+      "not_same": "To inny adres. Wpisz {email}.",
+      "action": "Usuń na zawsze",
+      "done": "Usunięto dane: {name}"
+    },
+    "client": {
+      "tabs": {
+        "overview": "Przegląd",
+        "details": "Szczegóły"
+      },
+      "requests": "{count, plural, one {# otwarte zgłoszenie} few {# otwarte zgłoszenia} many {# otwartych zgłoszeń} other {# otwartego zgłoszenia}}",
+      "reviews": "{count, plural, one {# akceptacja czeka} few {# akceptacje czekają} many {# akceptacji czeka} other {# akceptacji czeka}}",
+      "left": "Zostało {left} w tym miesiącu",
+      "left_and_over": "Zostało {left} w tym miesiącu, {over} ponad limit",
+      "stage": "Etap",
+      "owner": "Kto się nim zajmuje",
+      "website": "Strona internetowa",
+      "website_placeholder": "Dodaj stronę internetową",
+      "phone": "Telefon",
+      "phone_placeholder": "Dodaj numer telefonu",
+      "monthly_hours": "Godziny miesięcznie",
+      "edit_terms": "Zmień stawkę i godziny",
+      "note": "Prywatna notatka",
+      "note_hint": "Mogą to czytać tylko osoby z zespołu, które widzą kwoty. Zapisuje się po opuszczeniu pola.",
+      "no_deals": "Nie ma jeszcze szans sprzedaży z tym klientem",
+      "no_budgets": "Nie ma jeszcze budżetów dla tego klienta",
+      "nobody_invited": "Nikt nie został jeszcze zaproszony.",
+      "none_in_stage": "Nie ma tu klientów."
+    }
+  }
+}

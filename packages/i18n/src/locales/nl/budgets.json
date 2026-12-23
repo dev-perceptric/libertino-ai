@@ -278,6 +278,7 @@
       "more": "{count, plural, one {en nog #} other {en nog #}}"
     },
     "client_rate_description": "Alleen mensen die alle bedragen zien, kunnen dit zien.",
-    "no_amounts": "Je kunt nog geen bedragen zien. Een beheerder kan dat aanpassen op de pagina Leden."
+    "no_amounts": "Je kunt nog geen bedragen zien. Een beheerder kan dat aanpassen op de pagina Leden.",
+    "from_deal": "Verkocht in {deal}"
   }
 }

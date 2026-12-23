@@ -107,7 +107,9 @@
       "active": "Ativos",
       "archived": "Arquivados",
       "filter": "Quais clientes mostrar",
-      "none_active": "Todos estão arquivados. Convide um cliente para recomeçar ou traga um de volta."
+      "none_active": "Todos estão arquivados. Convide um cliente para recomeçar ou traga um de volta.",
+      "refused_deals": "Há negociações com este cliente. Arquive-o em vez disso: as negociações ficam e as pessoas dele perdem o acesso.",
+      "refused_deals_archived": "Há negociações com este cliente. Ele continua nos seus clientes arquivados."
     }
   }
 }

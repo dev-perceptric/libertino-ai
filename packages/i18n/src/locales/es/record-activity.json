@@ -46,7 +46,8 @@
       "placeholder": "Puestos por asignar",
       "time_off": "Ausencias",
       "report": "Informes",
-      "automation": "Automatizaciones"
+      "automation": "Automatizaciones",
+      "deal": "Oportunidades"
     },
     "webhooks": {
       "title": "Más registros",

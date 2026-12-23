@@ -1,0 +1,67 @@
+{
+  "team_notes": {
+    "placeholder": "Escreva uma nota. Digite @ para mencionar alguém.",
+    "save": "Salvar nota",
+    "edit": "Editar",
+    "edited": "Editada",
+    "delete": "Excluir",
+    "delete_title": "Excluir esta nota?",
+    "delete_text": "Os arquivos dela também somem.",
+    "not_saved": "A nota não foi salva",
+    "not_deleted": "A nota não foi excluída",
+    "empty": "Nada aqui ainda. Anote o que vocês combinaram.",
+    "empty_reading": "Nada aconteceu aqui ainda.",
+    "former": "Ex-integrante da equipe",
+    "cant_see": {
+      "title": "Sem acesso a esta negociação: {names}",
+      "can_add": "Adicione estas pessoas para que possam ler sua nota. Elas verão a negociação inteira, inclusive os valores.",
+      "no_amounts": "Um administrador pode dar acesso aos valores na página Membros: {names}.",
+      "add": "Adicionar {names} e salvar",
+      "save_without": "Salvar sem avisar {names}"
+    },
+    "events": {
+      "created": "{name} adicionou {title}",
+      "updated": "{name} alterou {title}",
+      "deleted": "{name} excluiu {title}",
+      "started": "{name} iniciou o trabalho de {title}",
+      "joined": "{title} entrou no portal",
+      "sent": "{name} enviou {title}",
+      "answered": "{name} respondeu a {title}",
+      "person_removed": "{name} removeu os dados de uma pessoa",
+      "moved": "{name} moveu a negociação de {from} para {to}",
+      "step_done": "{name} fez isto: {step}",
+      "step_reopened": "{name} reabriu este passo: {step}",
+      "changed": "{name} alterou {field} de {title}"
+    },
+    "fields": {
+      "name": "o nome",
+      "client": "o cliente",
+      "owner": "o responsável",
+      "kind": "o tipo",
+      "months": "os meses",
+      "chance": "a chance",
+      "rough_value": "o valor aproximado",
+      "expected_close": "o fechamento previsto",
+      "source": "a origem",
+      "main_contact": "o contato principal",
+      "people": "as pessoas",
+      "currency": "a moeda",
+      "project": "o projeto",
+      "starts_on": "o primeiro dia",
+      "ends_on": "o último dia",
+      "po_number": "o número do pedido de compra",
+      "note": "a nota privada",
+      "state": "a situação",
+      "stage": "a etapa",
+      "email": "o endereço de e-mail",
+      "company_id": "a empresa",
+      "job_title": "o cargo",
+      "phone": "o número de telefone",
+      "website": "o site",
+      "monthly_hours": "as horas por mês"
+    },
+    "notify": {
+      "mention": "{actor} mencionou você em uma nota sobre {record}"
+    }
+  }
+}

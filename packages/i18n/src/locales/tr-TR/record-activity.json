@@ -46,7 +46,8 @@
       "placeholder": "Boş yerler",
       "time_off": "İzinler",
       "report": "Raporlar",
-      "automation": "Otomasyonlar"
+      "automation": "Otomasyonlar",
+      "deal": "Fırsatlar"
     },
     "webhooks": {
       "title": "Diğer kayıtlar",

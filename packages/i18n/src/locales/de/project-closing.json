@@ -107,7 +107,9 @@
       "active": "Aktiv",
       "archived": "Archiviert",
       "filter": "Welche Kunden angezeigt werden",
-      "none_active": "Alle sind archiviert. Laden Sie einen Kunden ein oder holen Sie einen zurück."
+      "none_active": "Alle sind archiviert. Laden Sie einen Kunden ein oder holen Sie einen zurück.",
+      "refused_deals": "Für diesen Kunden gibt es Verkaufschancen. Archivieren Sie ihn stattdessen: Die Verkaufschancen bleiben, und die Personen dort verlieren den Zugriff.",
+      "refused_deals_archived": "Für diesen Kunden gibt es Verkaufschancen. Er bleibt bei Ihren archivierten Kunden."
     }
   }
 }

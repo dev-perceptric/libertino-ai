@@ -1,0 +1,67 @@
+{
+  "team_notes": {
+    "placeholder": "Napište poznámku. Pomocí @ někoho zmíníte.",
+    "save": "Uložit poznámku",
+    "edit": "Upravit",
+    "edited": "Upraveno",
+    "delete": "Smazat",
+    "delete_title": "Smazat tuto poznámku?",
+    "delete_text": "Zmizí i její soubory.",
+    "not_saved": "Poznámka se neuložila",
+    "not_deleted": "Poznámka se nesmazala",
+    "empty": "Zatím tu nic není. Zapište si, na čem jste se dohodli.",
+    "empty_reading": "Zatím se tu nic nestalo.",
+    "former": "Bývalý člen týmu",
+    "cant_see": {
+      "title": "Bez přístupu k tomuto případu: {names}",
+      "can_add": "Přidejte je, aby si mohli poznámku přečíst. Uvidí celý obchodní případ včetně částek.",
+      "no_amounts": "Přístup k částkám může dát správce na stránce Členové: {names}.",
+      "add": "Přidat {names} a uložit",
+      "save_without": "Uložit bez upozornění: {names}"
+    },
+    "events": {
+      "created": "{name} přidává {title}",
+      "updated": "{name} mění {title}",
+      "deleted": "{name} maže {title}",
+      "started": "{name} zahajuje práci: {title}",
+      "joined": "{title} je teď v portálu",
+      "sent": "{name} odesílá {title}",
+      "answered": "{name} odpovídá: {title}",
+      "person_removed": "{name} odstraňuje údaje osoby",
+      "moved": "{name} přesouvá obchodní případ z {from} do {to}",
+      "step_done": "{name} dokončuje krok: {step}",
+      "step_reopened": "{name} znovu otevírá krok: {step}",
+      "changed": "{name} mění {field}: {title}"
+    },
+    "fields": {
+      "name": "název",
+      "client": "klienta",
+      "owner": "zodpovědnou osobu",
+      "kind": "druh",
+      "months": "měsíce",
+      "chance": "pravděpodobnost",
+      "rough_value": "hrubý odhad",
+      "expected_close": "očekávané uzavření",
+      "source": "původ",
+      "main_contact": "hlavní kontakt",
+      "people": "lidi",
+      "currency": "měnu",
+      "project": "projekt",
+      "starts_on": "první den",
+      "ends_on": "poslední den",
+      "po_number": "číslo objednávky",
+      "note": "soukromou poznámku",
+      "state": "stav",
+      "stage": "fázi",
+      "email": "e-mailovou adresu",
+      "company_id": "firmu",
+      "job_title": "pracovní pozici",
+      "phone": "telefonní číslo",
+      "website": "web",
+      "monthly_hours": "hodiny za měsíc"
+    },
+    "notify": {
+      "mention": "{actor} vás zmiňuje v poznámce: {record}"
+    }
+  }
+}

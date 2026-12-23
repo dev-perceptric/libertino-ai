@@ -1,0 +1,67 @@
+{
+  "team_notes": {
+    "placeholder": "Napisz notatkę. Wpisz @, aby o kimś wspomnieć.",
+    "save": "Zapisz notatkę",
+    "edit": "Edytuj",
+    "edited": "Edytowano",
+    "delete": "Usuń",
+    "delete_title": "Usunąć tę notatkę?",
+    "delete_text": "Znikną też jej pliki.",
+    "not_saved": "Notatka nie została zapisana",
+    "not_deleted": "Notatka nie została usunięta",
+    "empty": "Nic tu jeszcze nie ma. Zapisz, co zostało ustalone.",
+    "empty_reading": "Nic się tu jeszcze nie wydarzyło.",
+    "former": "Były członek zespołu",
+    "cant_see": {
+      "title": "Brak dostępu do tej szansy: {names}",
+      "can_add": "Dodaj te osoby, aby mogły przeczytać notatkę. Zobaczą całą szansę sprzedaży, także kwoty.",
+      "no_amounts": "Administrator może dać dostęp do kwot na stronie Członkowie: {names}.",
+      "add": "Dodaj {names} i zapisz",
+      "save_without": "Zapisz bez powiadamiania: {names}"
+    },
+    "events": {
+      "created": "{name} dodaje {title}",
+      "updated": "{name} zmienia {title}",
+      "deleted": "{name} usuwa {title}",
+      "started": "{name} rozpoczyna pracę: {title}",
+      "joined": "{title} jest już w portalu",
+      "sent": "{name} wysyła {title}",
+      "answered": "{name} odpowiada: {title}",
+      "person_removed": "{name} usuwa dane osoby",
+      "moved": "{name} przenosi szansę z etapu {from} na etap {to}",
+      "step_done": "{name} kończy krok: {step}",
+      "step_reopened": "{name} otwiera ponownie krok: {step}",
+      "changed": "{name} zmienia {field}: {title}"
+    },
+    "fields": {
+      "name": "nazwę",
+      "client": "klienta",
+      "owner": "opiekuna",
+      "kind": "rodzaj",
+      "months": "miesiące",
+      "chance": "prawdopodobieństwo",
+      "rough_value": "wartość orientacyjną",
+      "expected_close": "planowane zamknięcie",
+      "source": "pochodzenie",
+      "main_contact": "główny kontakt",
+      "people": "osoby",
+      "currency": "walutę",
+      "project": "projekt",
+      "starts_on": "pierwszy dzień",
+      "ends_on": "ostatni dzień",
+      "po_number": "numer zamówienia",
+      "note": "prywatną notatkę",
+      "state": "stan",
+      "stage": "etap",
+      "email": "adres e-mail",
+      "company_id": "firmę",
+      "job_title": "stanowisko",
+      "phone": "numer telefonu",
+      "website": "stronę internetową",
+      "monthly_hours": "godziny miesięcznie"
+    },
+    "notify": {
+      "mention": "{actor} wspomina o Tobie w notatce: {record}"
+    }
+  }
+}

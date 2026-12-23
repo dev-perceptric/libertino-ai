@@ -1,0 +1,325 @@
+{
+  "deals": {
+    "title": "Trattative",
+    "new": "Nuova trattativa",
+    "late": "In ritardo",
+    "closes": "Chiusura prevista",
+    "not_saved": "Il salvataggio non è riuscito",
+    "count": "{count, plural, one {# trattativa} many {# trattative} other {# trattative}}",
+    "days": "{count, plural, one {# giorno} many {# giorni} other {# giorni}}",
+    "stage_bar": "Fase",
+    "starting": "Qualcuno sta avviando il lavoro di questa trattativa.",
+    "project": "Il lavoro si svolge in",
+    "reading_only": "Solo {owner} e gli amministratori possono modificare questa trattativa.",
+    "reading_only_admins": "Solo gli amministratori possono modificare questa trattativa.",
+    "stages": {
+      "new": "Nuova",
+      "talking": "In discussione",
+      "sent": "Proposta inviata",
+      "won": "Vinta",
+      "lost": "Persa"
+    },
+    "reasons": {
+      "price": "Prezzo",
+      "timing": "Tempi",
+      "other_agency": "Ha scelto qualcun altro",
+      "no_answer": "Nessuna risposta",
+      "other": "Altro"
+    },
+    "value": {
+      "only_hours": "Ore a consumo",
+      "a_month": "{amount} al mese",
+      "a_month_open": "{amount} al mese, senza data di fine",
+      "a_month_total": "{amount} al mese, {total} in totale",
+      "rough": "{value}, un valore indicativo",
+      "plus_hours": "{value}, più le ore a consumo",
+      "plus_hours_short": "{value} + ore",
+      "add": "Aggiungi un valore indicativo",
+      "from_services": "Dai servizi qui sotto.",
+      "replaces": "Dai servizi qui sotto. Sostituisce il valore indicativo di {value}."
+    },
+    "chance": {
+      "of": "{chance}%",
+      "from_stage": "Dalla fase",
+      "own": "Inserita a mano finché la trattativa non cambia fase",
+      "invalid": "Inserisca un numero intero da 0 a 100."
+    },
+    "closed": {
+      "won": "Vinta il {date}",
+      "lost": "Persa il {date}",
+      "lost_why": "Persa il {date}: {reason}"
+    },
+    "fields": {
+      "value": "Valore",
+      "chance": "Probabilità",
+      "client": "Cliente",
+      "owner": "Responsabile",
+      "owner_left": "Non fa più parte del team",
+      "expected_close": "Chiusura prevista",
+      "add_date": "Aggiungi una data",
+      "day_passed": "Questo giorno è passato",
+      "main_contact": "Contatto principale",
+      "nobody": "Ancora nessuno",
+      "source": "Da dove è arrivata",
+      "source_placeholder": "Per esempio un passaparola"
+    },
+    "columns": {
+      "name": "Trattativa",
+      "client": "Cliente",
+      "value": "Valore",
+      "chance": "Probabilità",
+      "owner": "Responsabile",
+      "next_step": "Prossimo passo",
+      "expected_close": "Chiusura prevista",
+      "days": "Giorni nella fase"
+    },
+    "sort": {
+      "label": "Ordina per",
+      "newest": "Prima le più recenti",
+      "name": "Nome",
+      "client": "Cliente",
+      "value": "Valore",
+      "chance": "Probabilità",
+      "owner": "Responsabile",
+      "next_step": "Prossimo passo",
+      "expected_close": "Chiusura prevista",
+      "days": "Giorni nella fase"
+    },
+    "layout": {
+      "label": "Mostra come",
+      "board": "Bacheca",
+      "list": "Elenco"
+    },
+    "board": {
+      "open_end": "Comprende i canoni mensili senza data di fine, contati per 12 mesi.",
+      "empty_stage": "Nessuna trattativa qui"
+    },
+    "move": {
+      "label": "Sposta {deal}",
+      "to": "Sposta in",
+      "done": "Spostata in {stage}",
+      "failed": "{deal} non è stata spostata"
+    },
+    "filters": {
+      "label": "Filtri",
+      "search": "Cerca trattative",
+      "state": "Stato",
+      "states": {
+        "open": "Aperte",
+        "won": "Vinte",
+        "lost": "Perse",
+        "all": "Tutte le trattative"
+      },
+      "stage": "Fase",
+      "any_stage": "Qualsiasi fase",
+      "any_owner": "Qualsiasi responsabile",
+      "any_client": "Qualsiasi cliente",
+      "any_close": "Qualsiasi data di chiusura",
+      "closes": {
+        "late": "In ritardo",
+        "this_month": "Chiusura questo mese",
+        "next_month": "Chiusura il mese prossimo",
+        "this_quarter": "Chiusura questo trimestre",
+        "none": "Senza data di chiusura"
+      },
+      "late_steps": "Prossimi passi in ritardo",
+      "clear": "Cancella filtri"
+    },
+    "views": {
+      "all": "Tutte le trattative aperte",
+      "label": "Viste",
+      "shared": "Condivisa",
+      "save": "Salva come vista",
+      "edit": "Modifica vista",
+      "name": "Nome",
+      "name_placeholder": "Per esempio Chiusura questo mese",
+      "name_required": "Dia un nome alla vista.",
+      "share": "Mostrala a tutti quelli che possono aprire le trattative",
+      "save_changes": "Salva modifiche",
+      "save_as_new": "Salva come nuova",
+      "failed": "La vista non è stata salvata",
+      "delete": "Elimina vista",
+      "delete_title": "Eliminare {name}?",
+      "delete_text": "Le Sue trattative restano come sono.",
+      "delete_shared": "Sparisce per tutti. Le trattative restano come sono.",
+      "not_deleted": "La vista non è stata eliminata"
+    },
+    "empty": {
+      "title": "Ancora nessuna trattativa",
+      "description": "Aggiunga il prossimo lavoro di cui sta parlando. Vedrà a che punto è ogni trattativa e cosa fare dopo.",
+      "no_match": "Nessuna trattativa corrisponde a questi filtri."
+    },
+    "missing": {
+      "title": "Questa trattativa non esiste o non è condivisa con Lei.",
+      "action": "Vai alle Sue trattative"
+    },
+    "export": {
+      "action": "Scarica come CSV",
+      "failed": "Il file non è stato scaricato",
+      "kind": "Tipo",
+      "one_off": "Una tantum",
+      "retainer": "Canone mensile",
+      "months": "Mesi",
+      "total": "Totale",
+      "chance": "Probabilità (%)",
+      "step_due": "Scadenza del prossimo passo"
+    },
+    "new_deal": {
+      "client": "Per quale cliente è?",
+      "client_placeholder": "Scriva un nome",
+      "add_client": "Aggiungi {name} come nuovo cliente",
+      "is_new": "{name} è nuovo, quindi lo aggiungeremo come cliente potenziale.",
+      "client_unclear": "Scelga un cliente dall'elenco o lo aggiunga come nuovo cliente.",
+      "client_required": "Indichi per chi è la trattativa.",
+      "name": "Come si chiama la trattativa?",
+      "name_placeholder": "Per esempio Nuovo sito web",
+      "name_required": "Dia un nome alla trattativa.",
+      "owner": "Chi se ne occupa?",
+      "submit": "Crea trattativa"
+    },
+    "edit": {
+      "action": "Modifica",
+      "title": "Modifica trattativa",
+      "client_fixed": "Una proposta è già stata inviata, quindi il cliente resta lo stesso.",
+      "currency_follows": "Questa trattativa ora è in {currency}, la valuta con cui paga {client}."
+    },
+    "people": {
+      "action": "Persone",
+      "title": "Chi altro lavora a questa trattativa?",
+      "description": "Possono aprirla, scrivere note e spuntare i propri prossimi passi.",
+      "none": "Nel Suo team non c'è ancora nessun altro.",
+      "with": "con {names}"
+    },
+    "retainer": {
+      "action": "Trasforma in canone mensile",
+      "change": "Cambia",
+      "change_title": "Cambia il canone mensile",
+      "description": "Il Suo cliente paga lo stesso importo ogni mese.",
+      "from_services": "I Suoi servizi arrivano a {amount} al mese.",
+      "amount": "Quanto costa al mese? ({currency})",
+      "months": "Per quanti mesi?",
+      "months_invalid": "Inserisca un numero intero da 1 a {most}.",
+      "no_end": "Senza data di fine",
+      "preview": "{amount} al mese per {months, plural, one {# mese} many {# mesi} other {# mesi}}"
+    },
+    "once": {
+      "action": "Trasforma in lavoro una tantum",
+      "title": "Trasformarla in un lavoro una tantum?",
+      "text": "Il cliente paga una volta. Quello che era un mese diventa il valore di tutta la trattativa."
+    },
+    "remove": {
+      "action": "Elimina",
+      "title": "Eliminare {name}?",
+      "text": "Spariscono anche i servizi, le note e i prossimi passi.",
+      "done": "{name} è stata eliminata",
+      "failed": "La trattativa non è stata eliminata"
+    },
+    "tabs": {
+      "label": "Parti di questa trattativa",
+      "services": "Servizi",
+      "notes": "Note",
+      "activity": "Attività"
+    },
+    "services": {
+      "empty_title": "Che cosa vende?",
+      "empty_description": "Aggiunga il primo servizio. Il suo prezzo diventa il valore di questa trattativa.",
+      "none": "Non sono stati aggiunti servizi.",
+      "won": "Questa trattativa è vinta. Le modifiche ora si fanno nel suo budget.",
+      "open_budget": "Apri il budget"
+    },
+    "steps": {
+      "title": "Prossimi passi",
+      "none": "Nessun prossimo passo",
+      "text": "Qual è il prossimo passo?",
+      "placeholder": "Aggiungi un prossimo passo",
+      "text_required": "Scriva cosa c'è da fare.",
+      "person": "Chi lo fa?",
+      "by_when": "Entro quando?",
+      "add": "Aggiungi passo",
+      "whats_next": "E adesso?",
+      "nothing": "Niente per ora",
+      "tick": "Segna come fatto: {step}",
+      "reopen": "In realtà non è fatto: {step}",
+      "more": "Altro per {step}",
+      "edit": "Modifica",
+      "delete": "Elimina",
+      "show_done": "{count, plural, one {Mostra # fatto} many {Mostra # fatti} other {Mostra # fatti}}",
+      "hide_done": "Nascondi i passi fatti",
+      "start_work": "Avvia il lavoro"
+    },
+    "win": {
+      "title": "Vinci {deal}",
+      "start_title": "Avvia il lavoro su {deal}",
+      "project_question": "Dove va il lavoro?",
+      "no_services": "Questa trattativa non ha ancora servizi, quindi il budget parte vuoto.",
+      "pick_project": "Scelga dove va il lavoro.",
+      "new_project": "Un nuovo progetto",
+      "from_template": "Un progetto da un modello",
+      "their_project": "È già un progetto per {client}",
+      "client_sees": "{client} vede qui il nuovo lavoro.",
+      "template_question": "Quale modello?",
+      "pick_template": "Scelga un modello.",
+      "lead_question": "Chi lo guida?",
+      "lead_keeps": "Lasci vuoto per mantenere il responsabile del progetto.",
+      "same_lead": "Lascia com'è",
+      "start_question": "Quando inizia?",
+      "first_month": "Il primo mese è corto. Come va addebitato?",
+      "first_month_days": "Ha {days} giorni su {all}.",
+      "first_month_full": "Per intero, {amount}",
+      "first_month_by_day": "A giorni, {amount}",
+      "invite_question": "Chi deve entrare nel portale clienti?",
+      "invite_hint": "Ricevono un'e-mail subito dopo. Può invitarli anche più tardi.",
+      "only_mark": "Segna solo come vinta",
+      "only_mark_hint": "Può avviare il lavoro più tardi dalla trattativa.",
+      "done": "{deal} è vinta",
+      "started": "Il lavoro su {deal} può iniziare",
+      "ready": "Il progetto è pronto e il budget conta dal {date}.",
+      "failed_title": "La trattativa non è ancora vinta",
+      "failed": "Non è stato salvato nulla. La trattativa è ancora aperta.",
+      "not_started": "Non è stato salvato nulla. La trattativa è vinta e il lavoro non è ancora iniziato."
+    },
+    "lose": {
+      "title": "Segna come persa",
+      "reason": "Perché è finita?",
+      "pick": "Scelga un motivo.",
+      "note": "Qualcosa da ricordare?",
+      "note_hint": "Facoltativo. È utile se il cliente torna.",
+      "submit": "Segna come persa",
+      "done": "{deal} è segnata come persa"
+    },
+    "reopen": {
+      "action": "Riapri",
+      "title": "Riprendere questa trattativa?",
+      "won": "Il suo budget lascia l'elenco dei budget finché la trattativa non è di nuovo vinta. Il progetto resta.",
+      "lost": "Torna nella fase in cui era."
+    },
+    "settings": {
+      "title": "Vendite",
+      "stages": "Fasi",
+      "stages_description": "I passaggi di una trattativa. La probabilità indica quanto è facile vincere una trattativa in quella fase.",
+      "stage_name": "Nome della fase",
+      "new_stage": "Nuova fase",
+      "add_stage": "Aggiungi fase",
+      "color": "Colore di {stage}",
+      "moved": "{stage} ora è {place} di {count}",
+      "remove": "Rimuovi",
+      "remove_title": "Rimuovere {stage}?",
+      "remove_text": "Non contiene trattative.",
+      "remove_with_deals": "Le sue trattative hanno prima bisogno di un'altra fase.",
+      "where_to": "{count, plural, one {Dove va la sua trattativa?} many {Dove vanno le sue # trattative?} other {Dove vanno le sue # trattative?}}",
+      "pick_stage": "Scelga una fase",
+      "not_removed": "La fase non è stata rimossa",
+      "reasons": "Perché le trattative finiscono",
+      "reasons_description": "Sceglie uno di questi motivi quando segna una trattativa come persa.",
+      "reason_name": "Nome del motivo",
+      "new_reason": "Nuovo motivo",
+      "add_reason": "Aggiungi motivo",
+      "archive": "Archivia",
+      "bring_back": "Ripristina"
+    },
+    "notify": {
+      "won": "{actor} ha segnato {deal} come vinta",
+      "steps_due": "{count, plural, one {Un prossimo passo è in scadenza: {text}} many {# prossimi passi sono in scadenza, prima {text}} other {# prossimi passi sono in scadenza, prima {text}}}"
+    }
+  }
+}

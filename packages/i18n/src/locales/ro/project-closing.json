@@ -107,7 +107,9 @@
       "active": "Activi",
       "archived": "Arhivați",
       "filter": "Ce clienți să fie afișați",
-      "none_active": "Toți sunt arhivați. Invitați un client ca să începeți din nou sau aduceți unul înapoi."
+      "none_active": "Toți sunt arhivați. Invitați un client ca să începeți din nou sau aduceți unul înapoi.",
+      "refused_deals": "Există oportunități cu acest client. Arhivați-l în schimb: oportunitățile rămân, iar persoanele lui pierd accesul.",
+      "refused_deals_archived": "Există oportunități cu acest client. Rămâne printre clienții arhivați."
     }
   }
 }

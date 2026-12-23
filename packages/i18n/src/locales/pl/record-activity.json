@@ -46,7 +46,8 @@
       "placeholder": "Wolne miejsca w planie",
       "time_off": "Nieobecności",
       "report": "Raporty",
-      "automation": "Automatyzacje"
+      "automation": "Automatyzacje",
+      "deal": "Szanse sprzedaży"
     },
     "webhooks": {
       "title": "Więcej danych",

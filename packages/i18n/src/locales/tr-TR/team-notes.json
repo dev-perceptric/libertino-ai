@@ -1,0 +1,67 @@
+{
+  "team_notes": {
+    "placeholder": "Bir not yazın. Birinden bahsetmek için @ yazın.",
+    "save": "Notu kaydet",
+    "edit": "Düzenle",
+    "edited": "Düzenlendi",
+    "delete": "Sil",
+    "delete_title": "Bu not silinsin mi?",
+    "delete_text": "Dosyaları da silinir.",
+    "not_saved": "Not kaydedilemedi",
+    "not_deleted": "Not silinemedi",
+    "empty": "Henüz bir şey yok. Üzerinde anlaştıklarınızı yazın.",
+    "empty_reading": "Burada henüz bir şey olmadı.",
+    "former": "Eski ekip arkadaşı",
+    "cant_see": {
+      "title": "{names} bu fırsatı açamıyor",
+      "can_add": "Notunuzu okuyabilmeleri için ekleyin. Tutarlar dahil tüm fırsatı görürler.",
+      "no_amounts": "Bir yönetici, Üyeler sayfasında tutarlara erişim verebilir: {names}.",
+      "add": "{names} ekle ve kaydet",
+      "save_without": "{names} haberdar edilmeden kaydet"
+    },
+    "events": {
+      "created": "{name}, {title} ekledi",
+      "updated": "{name}, {title} üzerinde değişiklik yaptı",
+      "deleted": "{name}, {title} sildi",
+      "started": "{name}, {title} işini başlattı",
+      "joined": "{title} portala katıldı",
+      "sent": "{name}, {title} gönderdi",
+      "answered": "{name}, {title} yanıtladı",
+      "person_removed": "{name} bir kişinin verilerini kaldırdı",
+      "moved": "{name}, fırsatı {from} aşamasından {to} aşamasına taşıdı",
+      "step_done": "{name} bunu yaptı: {step}",
+      "step_reopened": "{name} bu adımı yeniden açtı: {step}",
+      "changed": "{name} şunu değiştirdi: {title}, {field}"
+    },
+    "fields": {
+      "name": "ad",
+      "client": "müşteri",
+      "owner": "sorumlu",
+      "kind": "tür",
+      "months": "ay sayısı",
+      "chance": "olasılık",
+      "rough_value": "yaklaşık değer",
+      "expected_close": "beklenen kapanış",
+      "source": "kaynak",
+      "main_contact": "ana kişi",
+      "people": "kişiler",
+      "currency": "para birimi",
+      "project": "proje",
+      "starts_on": "ilk gün",
+      "ends_on": "son gün",
+      "po_number": "satın alma siparişi numarası",
+      "note": "özel not",
+      "state": "durum",
+      "stage": "aşama",
+      "email": "e-posta adresi",
+      "company_id": "şirket",
+      "job_title": "unvan",
+      "phone": "telefon numarası",
+      "website": "web sitesi",
+      "monthly_hours": "aylık saat"
+    },
+    "notify": {
+      "mention": "{actor}, {record} hakkındaki bir notta sizden bahsetti"
+    }
+  }
+}

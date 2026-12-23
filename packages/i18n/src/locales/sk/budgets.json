@@ -278,6 +278,7 @@
       "more": "{count, plural, one {a ďalší #} few {a ďalšie #} many {a ďalšieho #} other {a ďalších #}}"
     },
     "client_rate_description": "Vidia to len ľudia, ktorí vidia všetky sumy.",
-    "no_amounts": "Sumy zatiaľ nevidíte. Správca to môže zmeniť na stránke Členovia."
+    "no_amounts": "Sumy zatiaľ nevidíte. Správca to môže zmeniť na stránke Členovia.",
+    "from_deal": "Predané v rámci: {deal}"
   }
 }

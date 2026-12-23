@@ -1,0 +1,325 @@
+{
+  "deals": {
+    "title": "Oportunidades",
+    "new": "Nueva oportunidad",
+    "late": "Atrasado",
+    "closes": "Cierre previsto",
+    "not_saved": "No se guardó",
+    "count": "{count, plural, one {# oportunidad} other {# oportunidades}}",
+    "days": "{count, plural, one {# día} other {# días}}",
+    "stage_bar": "Etapa",
+    "starting": "Alguien está iniciando el trabajo de esta oportunidad.",
+    "project": "El trabajo se hace en",
+    "reading_only": "Solo {owner} y los administradores pueden cambiar esta oportunidad.",
+    "reading_only_admins": "Solo los administradores pueden cambiar esta oportunidad.",
+    "stages": {
+      "new": "Nueva",
+      "talking": "En conversación",
+      "sent": "Propuesta enviada",
+      "won": "Ganada",
+      "lost": "Perdida"
+    },
+    "reasons": {
+      "price": "Precio",
+      "timing": "Fechas",
+      "other_agency": "Eligió a otra empresa",
+      "no_answer": "Sin respuesta",
+      "other": "Otro"
+    },
+    "value": {
+      "only_hours": "Horas según se trabaje",
+      "a_month": "{amount} al mes",
+      "a_month_open": "{amount} al mes, sin fecha de fin",
+      "a_month_total": "{amount} al mes, {total} en total",
+      "rough": "{value}, un valor aproximado",
+      "plus_hours": "{value}, más las horas que se trabajen",
+      "plus_hours_short": "{value} + horas",
+      "add": "Agregar un valor aproximado",
+      "from_services": "De los servicios de abajo.",
+      "replaces": "De los servicios de abajo. Eso reemplaza el valor aproximado de {value}."
+    },
+    "chance": {
+      "of": "{chance} %",
+      "from_stage": "De la etapa",
+      "own": "Escrita a mano hasta que la oportunidad cambie de etapa",
+      "invalid": "Escriba un número entero de 0 a 100."
+    },
+    "closed": {
+      "won": "Ganada el {date}",
+      "lost": "Perdida el {date}",
+      "lost_why": "Perdida el {date}: {reason}"
+    },
+    "fields": {
+      "value": "Valor",
+      "chance": "Probabilidad",
+      "client": "Cliente",
+      "owner": "Responsable",
+      "owner_left": "Ya no está en el equipo",
+      "expected_close": "Cierre previsto",
+      "add_date": "Agregar una fecha",
+      "day_passed": "Este día ya pasó",
+      "main_contact": "Contacto principal",
+      "nobody": "Nadie todavía",
+      "source": "De dónde vino",
+      "source_placeholder": "Por ejemplo, una recomendación"
+    },
+    "columns": {
+      "name": "Oportunidad",
+      "client": "Cliente",
+      "value": "Valor",
+      "chance": "Probabilidad",
+      "owner": "Responsable",
+      "next_step": "Próximo paso",
+      "expected_close": "Cierre previsto",
+      "days": "Días en la etapa"
+    },
+    "sort": {
+      "label": "Ordenar por",
+      "newest": "Más recientes primero",
+      "name": "Nombre",
+      "client": "Cliente",
+      "value": "Valor",
+      "chance": "Probabilidad",
+      "owner": "Responsable",
+      "next_step": "Próximo paso",
+      "expected_close": "Cierre previsto",
+      "days": "Días en la etapa"
+    },
+    "layout": {
+      "label": "Mostrar como",
+      "board": "Tablero",
+      "list": "Lista"
+    },
+    "board": {
+      "open_end": "Incluye igualas sin fecha de fin, contadas como 12 meses.",
+      "empty_stage": "No hay oportunidades aquí"
+    },
+    "move": {
+      "label": "Mover {deal}",
+      "to": "Mover a",
+      "done": "Movida a {stage}",
+      "failed": "{deal} no se movió"
+    },
+    "filters": {
+      "label": "Filtros",
+      "search": "Buscar oportunidades",
+      "state": "Estado",
+      "states": {
+        "open": "Abiertas",
+        "won": "Ganadas",
+        "lost": "Perdidas",
+        "all": "Todas las oportunidades"
+      },
+      "stage": "Etapa",
+      "any_stage": "Cualquier etapa",
+      "any_owner": "Cualquier responsable",
+      "any_client": "Cualquier cliente",
+      "any_close": "Cualquier fecha de cierre",
+      "closes": {
+        "late": "Atrasado",
+        "this_month": "Cierra este mes",
+        "next_month": "Cierra el próximo mes",
+        "this_quarter": "Cierra este trimestre",
+        "none": "Sin fecha de cierre"
+      },
+      "late_steps": "Próximos pasos atrasados",
+      "clear": "Borrar filtros"
+    },
+    "views": {
+      "all": "Todas las oportunidades abiertas",
+      "label": "Vistas",
+      "shared": "Compartida",
+      "save": "Guardar como vista",
+      "edit": "Editar vista",
+      "name": "Nombre",
+      "name_placeholder": "Por ejemplo, Cierra este mes",
+      "name_required": "Póngale un nombre a la vista.",
+      "share": "Mostrarla a todos los que pueden abrir oportunidades",
+      "save_changes": "Guardar cambios",
+      "save_as_new": "Guardar como nueva",
+      "failed": "La vista no se guardó",
+      "delete": "Eliminar vista",
+      "delete_title": "¿Eliminar {name}?",
+      "delete_text": "Sus oportunidades se quedan como están.",
+      "delete_shared": "Desaparece para todos. Las oportunidades se quedan como están.",
+      "not_deleted": "La vista no se eliminó"
+    },
+    "empty": {
+      "title": "Aún no hay oportunidades",
+      "description": "Agregue el próximo trabajo del que está hablando. Verá cómo va cada oportunidad y qué hacer después.",
+      "no_match": "Ninguna oportunidad coincide con estos filtros."
+    },
+    "missing": {
+      "title": "Esta oportunidad no existe o no está compartida con usted.",
+      "action": "Ir a sus oportunidades"
+    },
+    "export": {
+      "action": "Descargar como CSV",
+      "failed": "El archivo no se descargó",
+      "kind": "Tipo",
+      "one_off": "Única",
+      "retainer": "Iguala",
+      "months": "Meses",
+      "total": "Total",
+      "chance": "Probabilidad (%)",
+      "step_due": "Fecha del próximo paso"
+    },
+    "new_deal": {
+      "client": "¿Para qué cliente es?",
+      "client_placeholder": "Escriba un nombre",
+      "add_client": "Agregar {name} como cliente nuevo",
+      "is_new": "{name} es nuevo, así que lo agregaremos como cliente potencial.",
+      "client_unclear": "Elija un cliente de la lista o agregue este como cliente nuevo.",
+      "client_required": "Indique para quién es la oportunidad.",
+      "name": "¿Cómo se llama la oportunidad?",
+      "name_placeholder": "Por ejemplo, Nuevo sitio web",
+      "name_required": "Póngale un nombre a la oportunidad.",
+      "owner": "¿Quién se encarga?",
+      "submit": "Crear oportunidad"
+    },
+    "edit": {
+      "action": "Editar",
+      "title": "Editar oportunidad",
+      "client_fixed": "Ya se le envió una propuesta, así que el cliente no cambia.",
+      "currency_follows": "Esta oportunidad ahora está en {currency}, la moneda en la que paga {client}."
+    },
+    "people": {
+      "action": "Personas",
+      "title": "¿Quién más trabaja en esta oportunidad?",
+      "description": "Pueden abrirla, escribir notas y marcar sus propios próximos pasos.",
+      "none": "Todavía no hay nadie más en su equipo.",
+      "with": "con {names}"
+    },
+    "retainer": {
+      "action": "Convertir en iguala",
+      "change": "Cambiar",
+      "change_title": "Cambiar la iguala",
+      "description": "Su cliente paga el mismo importe cada mes.",
+      "from_services": "Sus servicios suman {amount} al mes.",
+      "amount": "¿Cuánto es al mes? ({currency})",
+      "months": "¿Durante cuántos meses?",
+      "months_invalid": "Escriba un número entero de 1 a {most}.",
+      "no_end": "Sin fecha de fin",
+      "preview": "{amount} al mes durante {months, plural, one {# mes} other {# meses}}"
+    },
+    "once": {
+      "action": "Convertir en trabajo único",
+      "title": "¿Convertir en un trabajo único?",
+      "text": "El cliente paga una vez. Lo que era un mes pasa a ser el valor de toda la oportunidad."
+    },
+    "remove": {
+      "action": "Eliminar",
+      "title": "¿Eliminar {name}?",
+      "text": "También desaparecen sus servicios, notas y próximos pasos.",
+      "done": "{name} se eliminó",
+      "failed": "La oportunidad no se eliminó"
+    },
+    "tabs": {
+      "label": "Partes de esta oportunidad",
+      "services": "Servicios",
+      "notes": "Notas",
+      "activity": "Actividad"
+    },
+    "services": {
+      "empty_title": "¿Qué está vendiendo?",
+      "empty_description": "Agregue el primer servicio. Su precio pasa a ser el valor de esta oportunidad.",
+      "none": "No se agregaron servicios.",
+      "won": "Esta oportunidad está ganada. Los cambios ahora se hacen en su presupuesto.",
+      "open_budget": "Abrir el presupuesto"
+    },
+    "steps": {
+      "title": "Próximos pasos",
+      "none": "Sin próximo paso",
+      "text": "¿Cuál es el próximo paso?",
+      "placeholder": "Agregar un próximo paso",
+      "text_required": "Indique qué hay que hacer.",
+      "person": "¿Quién lo hace?",
+      "by_when": "¿Para cuándo?",
+      "add": "Agregar paso",
+      "whats_next": "¿Y ahora qué?",
+      "nothing": "Nada por ahora",
+      "tick": "Marcar como hecho: {step}",
+      "reopen": "Al final no está hecho: {step}",
+      "more": "Más opciones para {step}",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "show_done": "{count, plural, one {Mostrar # hecho} other {Mostrar # hechos}}",
+      "hide_done": "Ocultar lo que está hecho",
+      "start_work": "Iniciar el trabajo"
+    },
+    "win": {
+      "title": "Ganar {deal}",
+      "start_title": "Iniciar el trabajo de {deal}",
+      "project_question": "¿Adónde va el trabajo?",
+      "no_services": "Esta oportunidad aún no tiene servicios, así que su presupuesto empieza vacío.",
+      "pick_project": "Elija adónde va el trabajo.",
+      "new_project": "Un proyecto nuevo",
+      "from_template": "Un proyecto a partir de una plantilla",
+      "their_project": "Ya es un proyecto de {client}",
+      "client_sees": "{client} ve ahí el trabajo nuevo.",
+      "template_question": "¿Qué plantilla?",
+      "pick_template": "Elija una plantilla.",
+      "lead_question": "¿Quién lo dirige?",
+      "lead_keeps": "Déjelo vacío para mantener al responsable del proyecto.",
+      "same_lead": "Dejarlo como está",
+      "start_question": "¿Cuándo empieza?",
+      "first_month": "El primer mes es corto. ¿Cómo se debe cobrar?",
+      "first_month_days": "Tiene {days} de {all} días.",
+      "first_month_full": "Completo, {amount}",
+      "first_month_by_day": "Por días, {amount}",
+      "invite_question": "¿Quién debe entrar al portal de clientes?",
+      "invite_hint": "Reciben un correo justo después de esto. También puede invitarlos más tarde.",
+      "only_mark": "Solo marcar como ganada",
+      "only_mark_hint": "Puede iniciar el trabajo más tarde desde la oportunidad.",
+      "done": "{deal} está ganada",
+      "started": "El trabajo de {deal} puede empezar",
+      "ready": "El proyecto está listo y el presupuesto cuenta desde el {date}.",
+      "failed_title": "La oportunidad aún no está ganada",
+      "failed": "No se guardó nada. La oportunidad sigue abierta.",
+      "not_started": "No se guardó nada. La oportunidad está ganada y el trabajo aún no ha empezado."
+    },
+    "lose": {
+      "title": "Marcar como perdida",
+      "reason": "¿Por qué terminó?",
+      "pick": "Elija un motivo.",
+      "note": "¿Algo que recordar?",
+      "note_hint": "Opcional. Ayuda si el cliente vuelve.",
+      "submit": "Marcar como perdida",
+      "done": "{deal} está marcada como perdida"
+    },
+    "reopen": {
+      "action": "Reabrir",
+      "title": "¿Retomar esta oportunidad?",
+      "won": "Su presupuesto sale de la lista de presupuestos hasta que la oportunidad se gane de nuevo. El proyecto se queda.",
+      "lost": "Vuelve a la etapa en la que estaba."
+    },
+    "settings": {
+      "title": "Ventas",
+      "stages": "Etapas",
+      "stages_description": "Los pasos por los que pasa una oportunidad. La probabilidad indica qué tan posible es ganar una oportunidad en esa etapa.",
+      "stage_name": "Nombre de la etapa",
+      "new_stage": "Nueva etapa",
+      "add_stage": "Agregar etapa",
+      "color": "Color de {stage}",
+      "moved": "{stage} ahora es la {place} de {count}",
+      "remove": "Quitar",
+      "remove_title": "¿Quitar {stage}?",
+      "remove_text": "No tiene oportunidades.",
+      "remove_with_deals": "Sus oportunidades primero necesitan otra etapa.",
+      "where_to": "{count, plural, one {¿Adónde va su oportunidad?} other {¿Adónde van sus # oportunidades?}}",
+      "pick_stage": "Elija una etapa",
+      "not_removed": "La etapa no se quitó",
+      "reasons": "Por qué terminan las oportunidades",
+      "reasons_description": "Elige uno de estos motivos cuando marca una oportunidad como perdida.",
+      "reason_name": "Nombre del motivo",
+      "new_reason": "Nuevo motivo",
+      "add_reason": "Agregar motivo",
+      "archive": "Archivar",
+      "bring_back": "Recuperar"
+    },
+    "notify": {
+      "won": "{actor} marcó {deal} como ganada",
+      "steps_due": "{count, plural, one {Hay un próximo paso para hoy: {text}} other {Hay # próximos pasos pendientes, primero {text}}}"
+    }
+  }
+}

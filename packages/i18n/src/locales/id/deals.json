@@ -1,0 +1,325 @@
+{
+  "deals": {
+    "title": "Peluang",
+    "new": "Peluang baru",
+    "late": "Terlambat",
+    "closes": "Perkiraan penutupan",
+    "not_saved": "Gagal menyimpan",
+    "count": "{count, plural, one {# peluang} other {# peluang}}",
+    "days": "{count, plural, one {# hari} other {# hari}}",
+    "stage_bar": "Tahap",
+    "starting": "Seseorang sedang memulai pekerjaan peluang ini.",
+    "project": "Pekerjaannya berlangsung di",
+    "reading_only": "Hanya {owner} dan admin yang dapat mengubah peluang ini.",
+    "reading_only_admins": "Hanya admin yang dapat mengubah peluang ini.",
+    "stages": {
+      "new": "Baru",
+      "talking": "Dalam pembicaraan",
+      "sent": "Proposal terkirim",
+      "won": "Dimenangkan",
+      "lost": "Gagal"
+    },
+    "reasons": {
+      "price": "Harga",
+      "timing": "Waktu",
+      "other_agency": "Memilih pihak lain",
+      "no_answer": "Tidak ada jawaban",
+      "other": "Lainnya"
+    },
+    "value": {
+      "only_hours": "Jam sesuai pekerjaan",
+      "a_month": "{amount} per bulan",
+      "a_month_open": "{amount} per bulan, tanpa tanggal akhir",
+      "a_month_total": "{amount} per bulan, total {total}",
+      "rough": "{value}, nilai perkiraan",
+      "plus_hours": "{value}, ditambah jam sesuai pekerjaan",
+      "plus_hours_short": "{value} + jam",
+      "add": "Tambahkan nilai perkiraan",
+      "from_services": "Dari layanan di bawah.",
+      "replaces": "Dari layanan di bawah. Ini menggantikan nilai perkiraan {value}."
+    },
+    "chance": {
+      "of": "{chance}%",
+      "from_stage": "Dari tahap",
+      "own": "Diketik sendiri sampai peluang pindah tahap",
+      "invalid": "Ketik bilangan bulat dari 0 sampai 100."
+    },
+    "closed": {
+      "won": "Dimenangkan pada {date}",
+      "lost": "Gagal pada {date}",
+      "lost_why": "Gagal pada {date}: {reason}"
+    },
+    "fields": {
+      "value": "Nilai",
+      "chance": "Kemungkinan",
+      "client": "Klien",
+      "owner": "Penanggung jawab",
+      "owner_left": "Tidak lagi di tim",
+      "expected_close": "Perkiraan penutupan",
+      "add_date": "Tambahkan tanggal",
+      "day_passed": "Tanggal ini sudah lewat",
+      "main_contact": "Kontak utama",
+      "nobody": "Belum ada",
+      "source": "Dari mana asalnya",
+      "source_placeholder": "Misalnya rekomendasi"
+    },
+    "columns": {
+      "name": "Peluang",
+      "client": "Klien",
+      "value": "Nilai",
+      "chance": "Kemungkinan",
+      "owner": "Penanggung jawab",
+      "next_step": "Langkah berikutnya",
+      "expected_close": "Perkiraan penutupan",
+      "days": "Hari di tahap ini"
+    },
+    "sort": {
+      "label": "Urutkan menurut",
+      "newest": "Terbaru dulu",
+      "name": "Nama",
+      "client": "Klien",
+      "value": "Nilai",
+      "chance": "Kemungkinan",
+      "owner": "Penanggung jawab",
+      "next_step": "Langkah berikutnya",
+      "expected_close": "Perkiraan penutupan",
+      "days": "Hari di tahap ini"
+    },
+    "layout": {
+      "label": "Tampilkan sebagai",
+      "board": "Papan",
+      "list": "Daftar"
+    },
+    "board": {
+      "open_end": "Termasuk kontrak bulanan tanpa tanggal akhir, dihitung 12 bulan.",
+      "empty_stage": "Tidak ada peluang di sini"
+    },
+    "move": {
+      "label": "Pindahkan {deal}",
+      "to": "Pindahkan ke",
+      "done": "Dipindahkan ke {stage}",
+      "failed": "{deal} tidak berpindah"
+    },
+    "filters": {
+      "label": "Filter",
+      "search": "Cari peluang",
+      "state": "Status",
+      "states": {
+        "open": "Terbuka",
+        "won": "Dimenangkan",
+        "lost": "Gagal",
+        "all": "Semua peluang"
+      },
+      "stage": "Tahap",
+      "any_stage": "Semua tahap",
+      "any_owner": "Semua penanggung jawab",
+      "any_client": "Semua klien",
+      "any_close": "Semua tanggal penutupan",
+      "closes": {
+        "late": "Terlambat",
+        "this_month": "Ditutup bulan ini",
+        "next_month": "Ditutup bulan depan",
+        "this_quarter": "Ditutup kuartal ini",
+        "none": "Tanpa tanggal penutupan"
+      },
+      "late_steps": "Langkah berikutnya yang terlambat",
+      "clear": "Hapus filter"
+    },
+    "views": {
+      "all": "Semua peluang terbuka",
+      "label": "Tampilan",
+      "shared": "Dibagikan",
+      "save": "Simpan sebagai tampilan",
+      "edit": "Edit tampilan",
+      "name": "Nama",
+      "name_placeholder": "Misalnya Ditutup bulan ini",
+      "name_required": "Beri nama tampilan ini.",
+      "share": "Tunjukkan kepada semua yang dapat membuka peluang",
+      "save_changes": "Simpan perubahan",
+      "save_as_new": "Simpan sebagai baru",
+      "failed": "Tampilan tidak tersimpan",
+      "delete": "Hapus tampilan",
+      "delete_title": "Hapus {name}?",
+      "delete_text": "Peluang Anda tetap seperti semula.",
+      "delete_shared": "Tampilan ini hilang bagi semua orang. Peluangnya tetap seperti semula.",
+      "not_deleted": "Tampilan tidak terhapus"
+    },
+    "empty": {
+      "title": "Belum ada peluang",
+      "description": "Tambahkan pekerjaan berikutnya yang sedang Anda bicarakan. Anda akan melihat posisi setiap peluang dan apa yang perlu dilakukan berikutnya.",
+      "no_match": "Tidak ada peluang yang cocok dengan filter ini."
+    },
+    "missing": {
+      "title": "Peluang ini tidak ada, atau tidak dibagikan kepada Anda.",
+      "action": "Buka peluang Anda"
+    },
+    "export": {
+      "action": "Unduh sebagai CSV",
+      "failed": "File tidak terunduh",
+      "kind": "Jenis",
+      "one_off": "Sekali bayar",
+      "retainer": "Kontrak bulanan",
+      "months": "Bulan",
+      "total": "Total",
+      "chance": "Kemungkinan (%)",
+      "step_due": "Tenggat langkah berikutnya"
+    },
+    "new_deal": {
+      "client": "Untuk klien mana?",
+      "client_placeholder": "Ketik nama",
+      "add_client": "Tambahkan {name} sebagai klien baru",
+      "is_new": "{name} masih baru, jadi kami akan menambahkannya sebagai calon klien.",
+      "client_unclear": "Pilih klien dari daftar, atau tambahkan yang ini sebagai klien baru.",
+      "client_required": "Tentukan untuk siapa peluang ini.",
+      "name": "Apa nama peluangnya?",
+      "name_placeholder": "Misalnya Situs web baru",
+      "name_required": "Beri nama peluang ini.",
+      "owner": "Siapa yang menanganinya?",
+      "submit": "Buat peluang"
+    },
+    "edit": {
+      "action": "Edit",
+      "title": "Edit peluang",
+      "client_fixed": "Proposal sudah dikirim kepada mereka, jadi kliennya tetap.",
+      "currency_follows": "Peluang ini sekarang dalam {currency}, sesuai cara {client} membayar."
+    },
+    "people": {
+      "action": "Orang",
+      "title": "Siapa lagi yang mengerjakan peluang ini?",
+      "description": "Mereka dapat membukanya, menulis catatan, dan mencentang langkah berikutnya milik mereka sendiri.",
+      "none": "Belum ada orang lain di tim Anda.",
+      "with": "bersama {names}"
+    },
+    "retainer": {
+      "action": "Jadikan kontrak bulanan",
+      "change": "Ubah",
+      "change_title": "Ubah kontrak bulanan",
+      "description": "Klien Anda membayar jumlah yang sama setiap bulan.",
+      "from_services": "Layanan Anda berjumlah {amount} per bulan.",
+      "amount": "Berapa per bulannya? ({currency})",
+      "months": "Untuk berapa bulan?",
+      "months_invalid": "Ketik bilangan bulat dari 1 sampai {most}.",
+      "no_end": "Tanpa tanggal akhir",
+      "preview": "{amount} per bulan selama {months, plural, one {# bulan} other {# bulan}}"
+    },
+    "once": {
+      "action": "Jadikan sekali bayar",
+      "title": "Jadikan pekerjaan sekali bayar?",
+      "text": "Klien membayar sekali. Nilai satu bulan menjadi nilai seluruh peluang."
+    },
+    "remove": {
+      "action": "Hapus",
+      "title": "Hapus {name}?",
+      "text": "Layanan, catatan, dan langkah berikutnya juga hilang.",
+      "done": "{name} terhapus",
+      "failed": "Peluang tidak terhapus"
+    },
+    "tabs": {
+      "label": "Bagian dari peluang ini",
+      "services": "Layanan",
+      "notes": "Catatan",
+      "activity": "Aktivitas"
+    },
+    "services": {
+      "empty_title": "Apa yang Anda jual?",
+      "empty_description": "Tambahkan layanan pertama. Harganya menjadi nilai peluang ini.",
+      "none": "Tidak ada layanan yang ditambahkan.",
+      "won": "Peluang ini sudah dimenangkan. Perubahan kini dilakukan di anggarannya.",
+      "open_budget": "Buka anggaran"
+    },
+    "steps": {
+      "title": "Langkah berikutnya",
+      "none": "Tidak ada langkah berikutnya",
+      "text": "Apa langkah berikutnya?",
+      "placeholder": "Tambahkan langkah berikutnya",
+      "text_required": "Tuliskan apa yang harus dilakukan.",
+      "person": "Siapa yang melakukannya?",
+      "by_when": "Paling lambat kapan?",
+      "add": "Tambahkan langkah",
+      "whats_next": "Apa berikutnya?",
+      "nothing": "Belum ada untuk saat ini",
+      "tick": "Tandai selesai: {step}",
+      "reopen": "Ternyata belum selesai: {step}",
+      "more": "Lainnya untuk {step}",
+      "edit": "Edit",
+      "delete": "Hapus",
+      "show_done": "{count, plural, one {Tampilkan # yang selesai} other {Tampilkan # yang selesai}}",
+      "hide_done": "Sembunyikan yang selesai",
+      "start_work": "Mulai pekerjaan"
+    },
+    "win": {
+      "title": "Menangkan {deal}",
+      "start_title": "Mulai pekerjaan {deal}",
+      "project_question": "Di mana pekerjaannya?",
+      "no_services": "Peluang ini belum punya layanan, jadi anggarannya dimulai kosong.",
+      "pick_project": "Pilih tempat pekerjaannya.",
+      "new_project": "Proyek baru",
+      "from_template": "Proyek dari templat",
+      "their_project": "Sudah menjadi proyek untuk {client}",
+      "client_sees": "{client} melihat pekerjaan baru di dalamnya.",
+      "template_question": "Templat yang mana?",
+      "pick_template": "Pilih templat.",
+      "lead_question": "Siapa yang memimpin?",
+      "lead_keeps": "Biarkan kosong untuk mempertahankan pemimpin proyek.",
+      "same_lead": "Biarkan seperti semula",
+      "start_question": "Kapan mulainya?",
+      "first_month": "Bulan pertamanya pendek. Bagaimana menagihnya?",
+      "first_month_days": "Ada {days} dari {all} hari.",
+      "first_month_full": "Penuh, {amount}",
+      "first_month_by_day": "Per hari, {amount}",
+      "invite_question": "Siapa yang boleh masuk ke portal klien?",
+      "invite_hint": "Mereka menerima email segera setelah ini. Anda juga dapat mengundang mereka nanti.",
+      "only_mark": "Tandai dimenangkan saja",
+      "only_mark_hint": "Anda dapat memulai pekerjaan nanti dari peluang ini.",
+      "done": "{deal} dimenangkan",
+      "started": "Pekerjaan {deal} dapat dimulai",
+      "ready": "Proyeknya siap, dan anggaran dihitung mulai {date}.",
+      "failed_title": "Peluang ini belum dimenangkan",
+      "failed": "Tidak ada yang tersimpan. Peluang masih terbuka.",
+      "not_started": "Tidak ada yang tersimpan. Peluang sudah dimenangkan, dan pekerjaannya belum dimulai."
+    },
+    "lose": {
+      "title": "Tandai gagal",
+      "reason": "Mengapa berakhir?",
+      "pick": "Pilih alasan.",
+      "note": "Ada yang perlu diingat?",
+      "note_hint": "Opsional. Berguna jika mereka kembali.",
+      "submit": "Tandai gagal",
+      "done": "{deal} ditandai gagal"
+    },
+    "reopen": {
+      "action": "Buka kembali",
+      "title": "Lanjutkan lagi peluang ini?",
+      "won": "Anggarannya keluar dari daftar anggaran sampai peluang dimenangkan lagi. Proyeknya tetap ada.",
+      "lost": "Peluang kembali ke tahap sebelumnya."
+    },
+    "settings": {
+      "title": "Penjualan",
+      "stages": "Tahap",
+      "stages_description": "Langkah yang dilalui sebuah peluang. Kemungkinan menunjukkan seberapa besar peluang di tahap itu akan dimenangkan.",
+      "stage_name": "Nama tahap",
+      "new_stage": "Tahap baru",
+      "add_stage": "Tambahkan tahap",
+      "color": "Warna {stage}",
+      "moved": "{stage} sekarang {place} dari {count}",
+      "remove": "Keluarkan",
+      "remove_title": "Keluarkan {stage}?",
+      "remove_text": "Tidak ada peluang di dalamnya.",
+      "remove_with_deals": "Peluang di dalamnya perlu tahap lain lebih dulu.",
+      "where_to": "{count, plural, one {Peluangnya dipindahkan ke mana?} other {# peluangnya dipindahkan ke mana?}}",
+      "pick_stage": "Pilih tahap",
+      "not_removed": "Tahap tidak dikeluarkan",
+      "reasons": "Mengapa peluang berakhir",
+      "reasons_description": "Anda memilih salah satu saat menandai peluang gagal.",
+      "reason_name": "Nama alasan",
+      "new_reason": "Alasan baru",
+      "add_reason": "Tambahkan alasan",
+      "archive": "Arsipkan",
+      "bring_back": "Kembalikan"
+    },
+    "notify": {
+      "won": "{actor} menandai {deal} dimenangkan",
+      "steps_due": "{count, plural, one {Satu langkah berikutnya jatuh tempo: {text}} other {# langkah berikutnya jatuh tempo, pertama {text}}}"
+    }
+  }
+}

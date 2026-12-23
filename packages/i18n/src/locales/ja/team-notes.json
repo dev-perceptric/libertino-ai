@@ -1,0 +1,67 @@
+{
+  "team_notes": {
+    "placeholder": "メモを書いてください。@ を入力すると、誰かをメンションできます。",
+    "save": "メモを保存",
+    "edit": "編集",
+    "edited": "編集済み",
+    "delete": "削除",
+    "delete_title": "このメモを削除しますか？",
+    "delete_text": "添付ファイルも削除されます。",
+    "not_saved": "メモを保存できませんでした",
+    "not_deleted": "メモを削除できませんでした",
+    "empty": "まだ何もありません。決まったことを書き留めてください。",
+    "empty_reading": "まだ何も起きていません。",
+    "former": "以前のチームメンバー",
+    "cant_see": {
+      "title": "{names} はこの商談を開けません",
+      "can_add": "メモを読めるように、商談に追加してください。金額を含む商談全体が見えるようになります。",
+      "no_amounts": "管理者は、メンバーのページで {names} に金額へのアクセスを許可できます。",
+      "add": "{names} を追加して保存",
+      "save_without": "{names} に知らせずに保存"
+    },
+    "events": {
+      "created": "{name} が {title} を追加しました",
+      "updated": "{name} が {title} を変更しました",
+      "deleted": "{name} が {title} を削除しました",
+      "started": "{name} が {title} の作業を開始しました",
+      "joined": "{title} がポータルに参加しました",
+      "sent": "{name} が {title} を送付しました",
+      "answered": "{name} が {title} に回答しました",
+      "person_removed": "{name} がある人のデータを削除しました",
+      "moved": "{name} が商談を {from} から {to} に移動しました",
+      "step_done": "{name} が完了しました：{step}",
+      "step_reopened": "{name} がステップを未完了に戻しました：{step}",
+      "changed": "{name} が {title} の{field}を変更しました"
+    },
+    "fields": {
+      "name": "名前",
+      "client": "クライアント",
+      "owner": "担当者",
+      "kind": "種類",
+      "months": "月数",
+      "chance": "見込み",
+      "rough_value": "概算額",
+      "expected_close": "完了予定日",
+      "source": "きっかけ",
+      "main_contact": "主な連絡先",
+      "people": "メンバー",
+      "currency": "通貨",
+      "project": "プロジェクト",
+      "starts_on": "初日",
+      "ends_on": "最終日",
+      "po_number": "発注番号",
+      "note": "非公開メモ",
+      "state": "状態",
+      "stage": "段階",
+      "email": "メールアドレス",
+      "company_id": "会社",
+      "job_title": "役職",
+      "phone": "電話番号",
+      "website": "ウェブサイト",
+      "monthly_hours": "月の時間"
+    },
+    "notify": {
+      "mention": "{actor} が {record} のメモであなたをメンションしました"
+    }
+  }
+}
