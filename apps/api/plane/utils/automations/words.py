@@ -62,8 +62,8 @@ def fill(text, about, record, ctx, *, reader=None, client=False, extra=None):
             return short_date(add_working_days(ctx.today, days, ctx) if working else ctx.today + timedelta(days=days))
         if match[2] or (key not in known and key not in FROM_STEP and key != "link"):
             return match[0]
-        if key == "link" and about is None:
-            return ""
+        if key == "link" and (about is None or key in extra):
+            return extra.get(key, "")
         word = known.get(key)
         is_hidden = client and not is_for_client(key, about)
         if word and word.is_money and not is_hidden:

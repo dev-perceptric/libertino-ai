@@ -199,6 +199,11 @@ def leaves(group, path=()):
             yield [*path, index], item
 
 
+def can_ask(group, about):
+    """Whether every comparison is filled in and still exists."""
+    return all(about.field(item.get("field")) and item.get("op") for _, item in leaves(group))
+
+
 def matching_q(group, about, ctx):
     """The records a group of conditions is true for. A group that asks nothing is true for all."""
     result = Q()
