@@ -49,7 +49,7 @@ export function DecideBar(props: Props) {
           onClick={onClear}
         />
       </div>
-      <div className="grid grid-cols-2 gap-2 sm:flex">
+      <div className="grid shrink-0 grid-cols-2 gap-2">
         <Button
           variant="secondary"
           size="lg"

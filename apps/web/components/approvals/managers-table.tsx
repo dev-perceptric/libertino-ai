@@ -46,9 +46,10 @@ export function ManagersTable(props: Props) {
     <>
       <PeopleList people={people} searchLabel={t("approvals.away.find")}>
         {(person) => (
-          <div className="grid gap-3 p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)] md:items-center md:gap-4">
+          <div className="grid gap-3 p-4 md:grid-cols-[minmax(0,1fr)_18rem_minmax(0,1fr)] md:items-center md:gap-4">
             <PersonLabel name={person.name} avatarUrl={person.avatar_url} />
-            <div className="flex min-w-0 flex-col gap-1">
+            {/* A combobox is never narrower than 18rem by itself, and a small phone has less */}
+            <div className="flex min-w-0 flex-col gap-1 [&_.min-w-72]:min-w-0">
               <span aria-hidden="true" className="text-caption-md-regular text-tertiary">
                 {t("approvals.settings.manager")}
               </span>

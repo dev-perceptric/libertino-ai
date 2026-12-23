@@ -26,6 +26,7 @@ import { PageHead } from "@/components/core/page-title";
 import { dayOf, getIntlLocale, useDuration } from "@/components/time-tracking/helper";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
+import { useModules } from "@/hooks/use-modules";
 import { useProjectOverview } from "@/hooks/use-project-overview";
 // local imports
 import { AttentionList } from "./attention-list";
@@ -55,6 +56,7 @@ export const ProjectOverviewPage = observer(function ProjectOverviewPage(props: 
   const { t, currentLocale } = useTranslation();
   const { formatAgo, formatDate } = useDates();
   const formatDuration = useDuration();
+  const { isOn } = useModules(workspaceSlug);
   // derived values
   const project = getProjectById(projectId);
 
@@ -66,6 +68,7 @@ export const ProjectOverviewPage = observer(function ProjectOverviewPage(props: 
   const renderTiles = () => {
     if (!overview) return null;
     const { counts, clients, time, updates, waiting } = overview;
+    const clientTime = isOn("clients") ? time?.client : null;
     const latest = updates[0];
     const open = counts.todo + counts.started + counts.waiting;
     const total = open + counts.done;
@@ -113,12 +116,12 @@ export const ProjectOverviewPage = observer(function ProjectOverviewPage(props: 
           <StatTile
             label={t("project_overview.time.label")}
             value={formatDuration(time.minutes)}
-            isAlert={Boolean(time.client && time.client.minutes > time.client.monthly_hours * 60)}
+            isAlert={Boolean(clientTime && clientTime.minutes > clientTime.monthly_hours * 60)}
           >
-            {time.client &&
+            {clientTime &&
               t("project_overview.time.of_client", {
-                used: formatDuration(time.client.minutes),
-                total: formatDuration(time.client.monthly_hours * 60),
+                used: formatDuration(clientTime.minutes),
+                total: formatDuration(clientTime.monthly_hours * 60),
               })}
           </StatTile>
         )}

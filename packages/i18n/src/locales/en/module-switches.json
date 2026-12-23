@@ -15,7 +15,7 @@
       "action": "Turn off"
     },
     "off": {
-      "title": "{module} is turned off",
+      "title": "The {module} module is turned off",
       "admin": "Turn it on in the settings and everything is back.",
       "member": "Ask an admin of your workspace to turn it on.",
       "action": "Open modules"

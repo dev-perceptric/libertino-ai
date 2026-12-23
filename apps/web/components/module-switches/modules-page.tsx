@@ -30,23 +30,16 @@ export function ModulesPage(props: { workspaceSlug: string }) {
   const { workspaceSlug } = props;
   // states
   const [turningOff, setTurningOff] = useState<TModule | undefined>();
-  const [isSaving, setIsSaving] = useState(false);
+  const [saving, setSaving] = useState<{ keys: string[]; isOn: boolean } | undefined>();
   // hooks
   const { modules, setModules, error, mutate } = useModules(workspaceSlug);
   const { t } = useTranslation();
   const getNames = useModuleNames();
 
   const save = async (module: TModule, isOn: boolean) => {
-    if (!modules) return;
-    const alongside = isOn ? [module.needs] : module.needed_by;
-    setIsSaving(true);
-    // The switch moves right away. The answer, or a reload after an error, has the last word
-    void setModules({
-      modules: modules.map((row) =>
-        row.key === module.key || alongside.includes(row.key) ? { ...row, is_on: isOn } : row
-      ),
-      changed: [],
-    });
+    const alongside = isOn ? [module.needs ?? ""] : module.needed_by;
+    // Only the switches move right away. The rest of the app waits for the answer, or it would ask for what's still off
+    setSaving({ keys: [module.key, ...alongside], isOn });
     try {
       const saved = await moduleSwitchesService.set(workspaceSlug, module.key, isOn);
       await setModules(saved);
@@ -60,7 +53,7 @@ export function ModulesPage(props: { workspaceSlug: string }) {
       showErrorToast(t("module_switches.failed"), saveError, t("client_portal.common.try_again"));
       void mutate();
     } finally {
-      setIsSaving(false);
+      setSaving(undefined);
       setTurningOff(undefined);
     }
   };
@@ -71,8 +64,8 @@ export function ModulesPage(props: { workspaceSlug: string }) {
     return (
       <Switch
         size="sm"
-        checked={module.is_on}
-        disabled={isSaving}
+        checked={saving?.keys.includes(module.key) ? saving.isOn : module.is_on}
+        disabled={Boolean(saving)}
         onCheckedChange={(checked) => (checked ? void save(module, true) : setTurningOff(module))}
       />
     );
@@ -106,7 +99,7 @@ export function ModulesPage(props: { workspaceSlug: string }) {
       {renderModules()}
       <TurnOffDialog
         module={turningOff}
-        isSaving={isSaving}
+        isSaving={Boolean(saving)}
         onClose={() => setTurningOff(undefined)}
         onConfirm={async () => {
           if (turningOff) await save(turningOff, false);

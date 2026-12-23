@@ -98,7 +98,7 @@ export function ApprovalRow(props: Props) {
           {error && <p className="text-body-xs-regular break-words text-danger-primary">{error}</p>}
         </div>
       </div>
-      <div className="grid shrink-0 grid-cols-2 gap-2 md:flex">
+      <div className="grid shrink-0 grid-cols-2 gap-2">
         <Button
           variant="secondary"
           size="lg"
