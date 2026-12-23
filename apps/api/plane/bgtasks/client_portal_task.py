@@ -307,6 +307,9 @@ def _email_comment(item, activity_type, actor_id, requested_data, current_instan
 def client_work_item_changed(activity_type, issue_id, actor_id, requested_data=None, current_instance=None):
     """Runs after every activity on a work item and tells its clients what they need to know."""
     try:
+        if requested_data and json.loads(requested_data).get("_source") == "bulk":
+            # They get one email about all of it, see plane.bgtasks.bulk_change_task
+            return
         item = shared_client_items().filter(issue_id=issue_id).first()
         if item is None:
             return
