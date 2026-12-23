@@ -49,6 +49,7 @@ from plane.db.models.intake import IntakeIssueStatus
 from plane.utils.client_portal import (
     MAX_FILES,
     PortalError,
+    approvers,
     clean_links,
     clean_questions,
     client_items,
@@ -793,8 +794,8 @@ class WorkItemReviewReminderEndpoint(WorkItemClientEndpoint):
         item = self.get_item(slug, project_id, issue_id)
         if item is None or not item.is_shared:
             return bad_request("Share this work item with a client first.")
-        if not ClientContact.objects.filter(company=item.company, user__isnull=False).exists():
-            return bad_request(f"Nobody from {item.company.name} has joined the portal yet.")
+        if not approvers(item.company_id).exists():
+            return bad_request(f"Nobody who can approve work at {item.company.name} has joined the portal yet.")
         now = timezone.now()
         # Of two people who remind at once, one gets to update the row and send
         reminded = (

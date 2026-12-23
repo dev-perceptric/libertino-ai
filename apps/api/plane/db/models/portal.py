@@ -93,8 +93,8 @@ class ClientContact(BaseModel):
     """A person at a client company, invited to the portal or only saved.
 
     Without ``invited_at`` nothing of the portal opens, whoever signs in with this email.
-    Without a ``user`` the invitation is still open. A contact is never a workspace or project member: that is what keeps every other
-    endpoint closed to clients.
+    Without a ``user`` the invitation is still open. A contact is never a workspace or project
+    member: that is what keeps every other endpoint closed to clients.
     """
 
     company = models.ForeignKey(ClientCompany, on_delete=models.CASCADE, related_name="contacts")

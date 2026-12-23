@@ -133,6 +133,17 @@ def active_contacts(user):
     )
 
 
+def approvers(*company_ids):
+    """The people at these clients who can answer a review today."""
+    return ClientContact.objects.filter(
+        company_id__in=company_ids,
+        can_approve=True,
+        invited_at__isnull=False,
+        user__isnull=False,
+        user__is_active=True,
+    ).select_related("user")
+
+
 def portal_settings_data(workspace):
     row = PortalSettings.objects.filter(workspace=workspace).first() or PortalSettings()
     return {

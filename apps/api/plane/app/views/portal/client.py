@@ -61,6 +61,7 @@ from plane.utils.client_portal import (
     REVIEW_COMMENT_SOURCE,
     PortalError,
     active_contacts,
+    approvers,
     can_open_file,
     clean_answers,
     comment_data,
@@ -106,11 +107,19 @@ class PortalBaseView(BaseAPIView):
             raise NotFound("Portal not found")
         preview = request.query_params.get("preview")
         self.is_preview = bool(preview)
-        companies = ClientCompany.objects.filter(workspace=self.workspace).select_related("request_project")
+        # The reader as a contact, once per company. A preview has none, so it can't do what takes a contact.
+        self.contacts = []
         if self.is_preview:
+            companies = ClientCompany.objects.filter(workspace=self.workspace).select_related("request_project")
             self.companies = self._preview_companies(request, companies, preview)
         else:
-            self.companies = list(companies.filter(id__in=active_contacts(request.user).values("company_id")))
+            self.contacts = list(
+                active_contacts(request.user)
+                .filter(company__workspace=self.workspace)
+                .select_related("company__request_project")
+                .order_by("company__name", "created_at")
+            )
+            self.companies = list({contact.company_id: contact.company for contact in self.contacts}.values())
         if not self.companies:
             raise NotFound("Portal not found")
 
@@ -127,6 +136,14 @@ class PortalBaseView(BaseAPIView):
         except ValueError:
             return []
 
+    def contact_for(self, company_id):
+        """The reader as a contact of this company, with their switches. None in a preview."""
+        return next((contact for contact in self.contacts if contact.company_id == company_id), None)
+
+    def can_answer(self, item):
+        contact = self.contact_for(item.company_id)
+        return contact is not None and contact.can_approve
+
     @property
     def items(self):
         return visible_client_items([company.id for company in self.companies])
@@ -138,7 +155,15 @@ class PortalBaseView(BaseAPIView):
         return item
 
     def item_response(self, item_id, status_code=status.HTTP_200_OK):
-        return Response(item_detail_data(self.get_item(item_id), self.workspace.slug), status=status_code)
+        item = self.get_item(item_id)
+        return Response(
+            {
+                **item_detail_data(item, self.workspace.slug),
+                "can_answer": self.can_answer(item),
+                "approvers": [person_name(contact.user) for contact in approvers(item.company_id)],
+            },
+            status=status_code,
+        )
 
     def record_activity(self, item, activity_type, requested_data, current_instance=None):
         issue_activity.delay(
@@ -306,7 +331,9 @@ class PortalEndpoint(PortalBaseView):
 
 class PortalItemsEndpoint(PortalBaseView):
     def get(self, request, slug):
-        return Response([item_data(item) for item in self.items.order_by("-created_at")])
+        return Response(
+            [{**item_data(item), "can_answer": self.can_answer(item)} for item in self.items.order_by("-created_at")]
+        )
 
     def post(self, request, slug):
         company = next((c for c in self.companies if str(c.id) == str(request.data.get("company_id"))), None)
@@ -455,6 +482,14 @@ class PortalReviewEndpoint(PortalBaseView):
     def post(self, request, slug, item_id, round_id):
         """Approve a version or ask for changes. The first answer counts and can't be changed."""
         item = self.get_item(item_id)
+        if not self.can_answer(item):
+            names = [person_name(contact.user) for contact in approvers(item.company_id)]
+            message = (
+                f"{' or '.join(names)} can answer this. You can leave a comment."
+                if names
+                else f"Nobody at {item.company.name} can approve work yet. Ask the team to turn it on for you."
+            )
+            return Response({"error": message}, status=status.HTTP_403_FORBIDDEN)
         decision = request.data.get("decision")
         comment = str(request.data.get("comment") or "").strip()
         if decision not in ReviewDecision.values or len(comment) > 10000:
