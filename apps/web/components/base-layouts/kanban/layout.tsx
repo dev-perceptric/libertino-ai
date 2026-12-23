@@ -19,6 +19,7 @@ export const BaseKanbanLayout = observer(function BaseKanbanLayout<T extends IBa
     groupedItemIds,
     renderItem,
     renderGroupHeader,
+    renderEmptyGroup,
     onDrop,
     canDrag,
     className,
@@ -37,9 +38,11 @@ export const BaseKanbanLayout = observer(function BaseKanbanLayout<T extends IBa
           mode: "external",
           externalCollapsedGroups,
           externalOnToggleGroup,
+          enableAutoScroll: enableDragDrop,
         }
       : {
           mode: "internal",
+          enableAutoScroll: enableDragDrop,
         }
   );
 
@@ -59,6 +62,7 @@ export const BaseKanbanLayout = observer(function BaseKanbanLayout<T extends IBa
             items={items}
             renderItem={renderItem}
             renderGroupHeader={renderGroupHeader}
+            renderEmptyGroup={renderEmptyGroup}
             isCollapsed={isCollapsed}
             onToggleGroup={onToggleGroup}
             enableDragDrop={enableDragDrop}

@@ -7,7 +7,7 @@
 import { useCallback } from "react";
 import useSWR, { useSWRConfig } from "swr";
 // plane imports
-import type { TDealDetail, TDealFilters, TDealSort } from "@plane/types";
+import type { TDealDetail, TDealFilters, TDealSort, TDealStartChoices } from "@plane/types";
 // helpers
 import { loadRows } from "@/helpers/load-rows.helper";
 // hooks
@@ -20,11 +20,15 @@ import { DealService } from "@/services/deal.service";
 const dealService = new DealService();
 
 const DEALS_KEY = "DEALS";
+export const DEAL_BOARD_KEY = `${DEALS_KEY}_BOARD_`;
 /** What can look different after a deal changed: a won one also changes its client and the budgets. */
 const FOLLOWS_DEALS = [DEALS_KEY, "TIMELINE", "CLIENTS", "CONTACTS", "TIME_TRACKING"];
 
 /** The status of a deal that's gone, or that this person can't open. */
 const NOT_FOUND = 404;
+
+/** How often to look while the project of a deal is being built. */
+const STARTING_REFRESH = 3000;
 
 /** Sales is on and this person sees amounts, so they can make deals. Use it in an observer. */
 export const useCanSeeDeals = (workspaceSlug: string): boolean => {
@@ -64,12 +68,15 @@ export const useDeals = (
   );
 };
 
-/** The open deals, a column for each stage. */
-export const useDealBoard = (workspaceSlug: string, filters: TDealFilters, isNeeded = true) => {
+/** The most the server puts in one column. The list has the rest */
+const MOST_IN_COLUMN = 500;
+
+/** The open deals: a column for each stage, with the first `count` deals in it. */
+export const useDealBoard = (workspaceSlug: string, filters: TDealFilters, count: number, isNeeded = true) => {
   const canSee = useCanSeeDeals(workspaceSlug);
   return useSWR(
-    canSee && isNeeded ? `${DEALS_KEY}_BOARD_${workspaceSlug}_${JSON.stringify(filters)}` : null,
-    () => dealService.board(workspaceSlug, filters),
+    canSee && isNeeded ? `${DEAL_BOARD_KEY}${workspaceSlug}_${JSON.stringify(filters)}_${count}` : null,
+    () => dealService.board(workspaceSlug, { ...filters, limit: Math.min(count, MOST_IN_COLUMN) }),
     { keepPreviousData: true }
   );
 };
@@ -84,7 +91,11 @@ export const useDeal = (workspaceSlug: string, dealId: string) => {
   const deal = useSWR<TDealDetail, TAnswerError>(
     canSee ? key : null,
     () => dealService.deal(workspaceSlug, dealId),
-    { shouldRetryOnError: (error) => error.status !== NOT_FOUND }
+    {
+      shouldRetryOnError: (error) => error.status !== NOT_FOUND,
+      // A worker changes the deal when it's done
+      refreshInterval: (latest) => (latest?.start_job ? STARTING_REFRESH : 0),
+    }
   );
   const { mutate } = deal;
 
@@ -97,6 +108,17 @@ export const useDeal = (workspaceSlug: string, dealId: string) => {
   );
 
   return { ...deal, canSee, show, isMissing: deal.error?.status === NOT_FOUND };
+};
+
+/** What the form about the start of the work can be filled in with. The amounts of the first month depend on the day. */
+export const useStartChoices = (workspaceSlug: string, dealId: string, startsOn: string | undefined, isNeeded: boolean) => {
+  const canSee = useCanSeeDeals(workspaceSlug);
+  return useSWR<TDealStartChoices, TAnswerError>(
+    canSee && isNeeded ? `${DEALS_KEY}_START_${dealId}_${startsOn ?? ""}` : null,
+    () => dealService.startChoices(workspaceSlug, dealId, startsOn),
+    // Nothing should move under the hands of someone who's answering
+    { keepPreviousData: true, revalidateOnFocus: false }
+  );
 };
 
 export const useDealStages = (workspaceSlug: string) => {

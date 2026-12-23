@@ -19,6 +19,7 @@ export const usePowerKCreationCommands = (): TPowerKCommandConfig[] => {
     optionsList["create_cycle"],
     optionsList["create_module"],
     optionsList["create_project"],
+    optionsList["create_deal"],
     optionsList["create_workspace"],
   ];
 };

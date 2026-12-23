@@ -37,7 +37,8 @@ export class DealService extends AnswersService {
     super(API_BASE_URL);
   }
 
-  board(workspaceSlug: string, params: TDealFilters): Promise<TDealBoard> {
+  /** `limit`: how many deals of each stage. */
+  board(workspaceSlug: string, params: TDealFilters & { limit: number }): Promise<TDealBoard> {
     return this.read(this.get(`/api/workspaces/${workspaceSlug}/deals/board/`, { params }));
   }
 

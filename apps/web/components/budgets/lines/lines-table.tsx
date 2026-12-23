@@ -84,7 +84,7 @@ export function LinesTable(props: Props) {
   const formatDuration = useDuration();
   const formatMoney = useMoney();
   // derived values
-  const canChange = budget.can_edit && budget.state === "active";
+  const canChange = budget.can_edit && budget.state !== "finished";
   const showsMoney = budget.used !== undefined;
   const rows = toRows(budget);
   const digits = getDigits(budget.currency);

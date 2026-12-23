@@ -18,6 +18,7 @@ export interface IBaseLayoutsBaseGroup {
   name: string;
   icon?: ReactNode;
   payload?: Record<string, unknown>;
+  /** All of its items, when only the first ones are here. */
   count?: number;
 }
 
@@ -52,6 +53,8 @@ export interface IGroupHeaderProps extends IGroupHeaderControls {
 
 export interface IGroupRenderProps {
   renderGroupHeader?: (props: IGroupHeaderProps) => ReactNode;
+  /** In place of the text that a group is empty. */
+  renderEmptyGroup?: (group: IBaseLayoutsBaseGroup) => ReactNode;
 }
 
 export interface IRenderProps<T extends IBaseLayoutsBaseItem> extends IItemRenderProps<T>, IGroupRenderProps {}

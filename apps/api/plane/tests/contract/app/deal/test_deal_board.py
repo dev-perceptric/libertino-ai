@@ -74,6 +74,10 @@ class TestTheBoard:
             propose(admin, bakery, name=f"Deal {number}", rough_value=1)
         [column, *_] = admin.ok("get", "deals/board/")["columns"]
         assert (len(column["deals"]), column["count"], column["totals"][0]["amount"]) == (50, 52, "52.00")
+        # "Show more" asks for more of it
+        [column, *_] = admin.ok("get", "deals/board/?limit=100")["columns"]
+        assert (len(column["deals"]), column["count"], column["totals"][0]["amount"]) == (52, 52, "52.00")
+        assert admin.call("get", "deals/board/?limit=501").status_code == 400
 
     def test_it_takes_filters(self, admin, make_client, make_deal):
         harbor = make_client("Harbor")
