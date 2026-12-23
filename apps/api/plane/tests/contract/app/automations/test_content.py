@@ -8,7 +8,7 @@ from uuid import uuid4
 
 import pytest
 
-from plane.db.models import Label, Module, Project, ProjectMember, WorkspaceMember
+from plane.db.models import Label, Module, Project, WorkspaceMember
 from plane.utils.automations.content import clean_content, missing_parts, names_for, warnings
 from plane.utils.automations.errors import ContentError
 
@@ -49,8 +49,8 @@ def refused(clean):
 
 @pytest.fixture
 def missing(ws, tess):
-    def ask(owner=None, **data):
-        rule = add_rule(owner or tess, ws, state="off", **data)
+    def ask(trigger="work_item.created", actions=(), owner=None, **data):
+        rule = add_rule(owner or tess, ws, trigger, actions, state="off", **data)
         return [
             (part["part"], part["index"], part["code"], *([part["path"]] if "path" in part else []))
             for part in missing_parts(rule)
@@ -112,7 +112,14 @@ class TestClean:
         assert set(cleaned) == {"name", "is_everywhere", "project_ids", "trigger", "conditions", "actions"}
 
     def test_an_unfinished_rule_can_be_kept(self, clean):
-        empty = {"name": "New", "is_everywhere": False, "project_ids": [], "trigger": {}, "conditions": {}, "actions": []}
+        empty = {
+            "name": "New",
+            "is_everywhere": False,
+            "project_ids": [],
+            "trigger": {},
+            "conditions": {},
+            "actions": [],
+        }
         assert clean(empty)["trigger"] == {}
         half = content(
             {"key": "clock", "clock": None, "each": {"about": "work_item", "conditions": None, "as": "each"}},
@@ -281,9 +288,7 @@ class TestMissing:
     def test_gone_things(self, missing, ws, web, shop, omar, label, module, acme, bolt):
         done = state(web, "Done")
         actions = [
-            change(
-                state={"id": str(done.id)}, module=str(module.id), labels={"how": "add", "ids": [str(label.id)]}
-            ),
+            change(state={"id": str(done.id)}, module=str(module.id), labels={"how": "add", "ids": [str(label.id)]}),
             {"do": "make_work_item", "project": {"id": str(shop.id)}, "name": "x"},
         ]
         data = {"actions": actions, "projects": [web], "conditions": only(when("client", "is", [str(bolt.id)]))}
@@ -317,8 +322,8 @@ class TestMissing:
 
     def test_what_the_owner_cannot_reach_is_missing(self, missing, ws, web, shop, lena, tess):
         actions = [{"do": "make_work_item", "project": {"id": str(shop.id)}, "name": "x"}]
-        assert missing(tess, actions=actions, projects=[web]) == []
-        assert missing(lena, actions=actions, projects=[web]) == [("then", 0, "project")]
+        assert missing(owner=tess, actions=actions, projects=[web]) == []
+        assert missing(owner=lena, actions=actions, projects=[web]) == [("then", 0, "project")]
 
     def test_a_module_that_is_off(self, missing, monkeypatch):
         monkeypatch.setattr("plane.utils.automations.parts.modules_on", lambda slug: {"projects", "automations"})

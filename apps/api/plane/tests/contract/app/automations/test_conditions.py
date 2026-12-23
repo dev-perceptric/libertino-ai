@@ -439,7 +439,7 @@ class FakePart:
 def test_a_new_module_is_one_file(monkeypatch):
     monkeypatch.setattr(parts, "PARTS", [*parts.PARTS, "plane.tests.contract.app.automations.test_conditions.FakePart"])
     assert "budget.finished" in parts.triggers("northside") and "budget" in parts.abouts("northside")
-    assert [trigger.key for trigger in parts.listening("budget", "finished", "northside")] == ["budget.finished"]
+    assert [trigger.key for trigger in parts.listening("budget", "finished")] == ["budget.finished"]
     monkeypatch.setattr(parts, "modules_on", lambda slug: {"projects", "automations"})
     assert "budget.finished" not in parts.triggers("northside") and "request.created" not in parts.triggers("northside")
     assert "work_item.created" in parts.triggers("northside")

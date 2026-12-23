@@ -127,8 +127,8 @@ class Trigger:
     from_hour: int = 0
     # What it needs to know: days, clock
     needs: tuple = ()
-    # "Changes" can be limited to one field
-    takes_field: bool = False
+    # The fields "changes" can be limited to
+    watches: tuple = ()
     is_money: bool = False
 
 
