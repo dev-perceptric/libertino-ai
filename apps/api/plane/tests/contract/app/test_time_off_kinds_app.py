@@ -26,7 +26,7 @@ def change(client, row, **fields):
 
 @pytest.fixture
 def new_kind():
-    return {"name": "Parental leave", "color": "pink", "icon": "gift_outline", "type": "away", "unit": "days"}
+    return {"name": "Parental leave", "color": "pink", "icon": "gift", "type": "away", "unit": "days"}
 
 
 class TestReading:
@@ -49,7 +49,7 @@ class TestReading:
             "preset": "holiday",
             "name": "",
             "color": "green",
-            "icon": "globe_outline",
+            "icon": "globe",
             "type": "away",
             "unit": "days",
             "is_paid": True,

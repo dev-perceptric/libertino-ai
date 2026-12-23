@@ -132,7 +132,7 @@ class CalendarsBaseView(BaseAPIView):
     def people(self, slug):
         """How many follow each calendar today."""
         workspace, team, today = Workspace.objects.get(slug=slug), team_ids(slug), self.today
-        hours = WorkCalendar(workspace, team, today, today)
+        hours = WorkCalendar(workspace, team, today, today, absences=False)
         return Counter(hours.calendar_id(user_id, today) for user_id in team)
 
     def answer(self, slug, calendar, status_code=status.HTTP_200_OK):
@@ -149,7 +149,8 @@ class HolidayCalendarsEndpoint(CalendarsBaseView):
     def get(self, request, slug):
         if not is_workspace_admin(request.user, slug):
             workspace, today = Workspace.objects.get(slug=slug), self.today
-            followed = WorkCalendar(workspace, [request.user.id], today, today).calendar_id(request.user.id, today)
+            followed = WorkCalendar(workspace, [request.user.id], today, today, absences=False)
+            followed = followed.calendar_id(request.user.id, today)
             rows = list(self.calendars(slug, pk=followed))
             days = self.days(rows, is_removed=False)
             return Response({"can_edit": False, "calendars": [calendar_data(row, days[row.id]) for row in rows]})
@@ -239,7 +240,7 @@ class HolidayCalendarEndpoint(CalendarsBaseView):
     def followers(self, workspace, calendar):
         """People for whom this calendar was picked, today or from a later day on."""
         team, today = team_ids(workspace.slug), self.today
-        hours = WorkCalendar(workspace, team, today, today)
+        hours = WorkCalendar(workspace, team, today, today, absences=False)
         rows = {user_id: hours.calendar_row(user_id, today) for user_id in team}
         people = {user_id for user_id, row in rows.items() if row and row.calendar_id == calendar.id}
         later = WorkingHours.objects.filter(

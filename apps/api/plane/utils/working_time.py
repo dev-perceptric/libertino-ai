@@ -135,4 +135,4 @@ class WorkCalendar:
 
 def minutes_on(user, workspace, day: date) -> int:
     """How long someone works on one day, less public holidays. For many days or people, make a ``WorkCalendar``."""
-    return WorkCalendar(workspace, [user.id], day, day).working(user.id, day)
+    return WorkCalendar(workspace, [user.id], day, day, absences=False).working(user.id, day)

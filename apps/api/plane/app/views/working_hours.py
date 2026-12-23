@@ -149,7 +149,7 @@ class WorkingHoursEndpoint(BaseAPIView):
         workspace, today = Workspace.objects.get(slug=slug), today_of(request.user)
         can_edit = is_workspace_admin(request.user, slug)
         ids = team_ids(slug) if can_edit else [request.user.id]
-        hours = WorkCalendar(workspace, ids, today, date(today.year + 1, 12, 31))
+        hours = WorkCalendar(workspace, ids, today, date(today.year + 1, 12, 31), absences=False)
         found = list(
             WorkingHours.objects.filter(Q(user_id__in=ids) | Q(user=None), workspace=workspace)
             .select_related("confirmed_by")

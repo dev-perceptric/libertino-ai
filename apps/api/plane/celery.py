@@ -106,6 +106,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.approvals_task.remind_admins",
         "schedule": crontab(hour=6, minute=0),  # UTC 06:00
     },
+    "check-every-day-to-open-the-year-of-time-off": {
+        "task": "plane.bgtasks.time_off_task.open_all_years",
+        "schedule": crontab(hour=0, minute=40),  # UTC 00:40
+    },
 }
 
 
