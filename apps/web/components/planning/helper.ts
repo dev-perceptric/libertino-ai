@@ -48,10 +48,19 @@ export const MIN_COLUMN_WIDTHS: Readonly<Record<TPlanLength, number>> = {
   [SIX_MONTHS]: 44,
 };
 
-/** Diagonal lines: for days off in the color of borders, for maybe-bookings in the color of the text. */
+/**
+ * Diagonal lines: for days off in the color of borders, for maybe-bookings in the color of their project. Text on top of
+ * those is `text-primary`, because the project's own color is too hard to read there.
+ */
 export const HATCHED = "bg-[repeating-linear-gradient(135deg,var(--border-subtle)_0_1px,transparent_1px_6px)]";
 export const STRIPED =
   "bg-[repeating-linear-gradient(135deg,color-mix(in_srgb,currentColor_22%,transparent)_0_4px,transparent_4px_8px)]";
+
+/** A line of a list with a maybe-booking on it. */
+export const MAYBE_LINE = `${STRIPED} *:text-primary`;
+
+/** Work that a filter leaves out: lighter than the rest, with text that still reads well. */
+export const FADED = "border-subtle bg-layer-1 text-tertiary";
 
 const PROJECT_COLORS = [
   "border-label-indigo-icon bg-label-indigo-bg text-label-indigo-text",

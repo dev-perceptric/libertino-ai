@@ -31,6 +31,16 @@ type Props = {
   text: TPlanText;
 };
 
+/** "Dec 1, 2026 – Jan 15, 2027", or the one day that's known. Null when the project has no dates. */
+export const useProjectDates = (text: TPlanText) => {
+  const { t } = useTranslation();
+  return ({ first_day: first, last_day: last }: TPlanProject): string | null => {
+    if (first && last) return text.formatRangeWithYear(first, last);
+    if (first) return `${t("planning.fields.first_day")}: ${text.formatRangeWithYear(first, first)}`;
+    return last && `${t("planning.fields.last_day")}: ${text.formatRangeWithYear(last, last)}`;
+  };
+};
+
 /** Where the project's own days are on the board, in columns. Null when they're all somewhere else. */
 const getProjectLine = (project: TPlanProject, first: string, days: number, daysInColumn: number) => {
   if (!project.first_day && !project.last_day) return null;
@@ -45,7 +55,9 @@ export const ProjectRow = memo(function ProjectRow(props: Props) {
   const { project, loads } = group;
   // hooks
   const { t } = useTranslation();
+  const getDates = useProjectDates(text);
   // derived values
+  const about = [project.name, getDates(project)].filter(Boolean).join(", ");
   const isByWeek = span === SIX_MONTHS;
   const line = getProjectLine(project, first, days, isByWeek ? DAYS_IN_WEEK : 1);
   const Chevron = isFolded ? ChevronRightOutline : ChevronDownOutline;
@@ -64,9 +76,9 @@ export const ProjectRow = memo(function ProjectRow(props: Props) {
         role="rowheader"
         aria-colindex={1}
         aria-expanded={!isFolded}
-        aria-label={active === -1 ? activeLabel : undefined}
+        aria-label={active === -1 ? activeLabel : about}
         data-name
-        title={hint}
+        title={`${about}\n${hint}`}
         className={cn(
           "sticky left-0 z-[2] flex w-(--name) shrink-0 cursor-pointer items-center gap-2 border-r border-subtle bg-layer-1 px-3",
           active === -1 && ACTIVE

@@ -29,6 +29,7 @@
       "booked_only": "已安排 {booked}",
       "free": "空閒 {hours}",
       "over": "超出 {hours}",
+      "days_over": "{count, plural, one {# 天超出} other {# 天超出}}",
       "full": "已滿",
       "maybe": "可能：{hours}",
       "off": "非工作日",
@@ -63,6 +64,7 @@
     "empty": {
       "can_book": "在日期上拖曳即可安排人員。",
       "cannot": "有人安排後，會顯示在這裡。",
+      "no_project": "安排需要放在專案中。請先建立一個專案。",
       "filter": "沒有人符合這些篩選條件。",
       "clear": "清除篩選",
       "alone": "邀請您的團隊，每個人都會有一列。",
@@ -93,6 +95,7 @@
       "days": "日期",
       "hours": "小時",
       "hours_required": "請輸入時數，例如 4 或 2.5。",
+      "hours_too_many": "一天最多 24 小時。",
       "too_long": "一項安排不能超過兩年。",
       "note": "備註",
       "work_item": "工作事項（選填）",
@@ -102,6 +105,7 @@
       "total": "合計",
       "sum": "{count, plural, one {# 天} other {# 天}}共 {hours}",
       "over": "{name}在這段時間超出 {hours}。",
+      "days_over": "{name}有{count, plural, one {# 天} other {# 天}}安排過多。",
       "maybe": "可能",
       "maybe_about": "尚未確定。它會以條紋顯示，並分開計算。",
       "repeat": {
@@ -146,8 +150,8 @@
       "delete_about": "您可以復原此操作。",
       "copy_week": "將本週複製到下一週",
       "copied": "{count, plural, one {已複製 # 項安排} other {已複製 # 項安排}}",
-      "copied_none": "本週沒有可複製的內容",
-      "copy_left_out": "{count, plural, one {# 項已延續到下一週，因此未複製。} other {# 項已延續到下一週，因此未複製。}}"
+      "copied_none": "沒有複製任何內容",
+      "copy_left_out": "{count, plural, one {# 項未複製。} other {# 項未複製。}}下一週已有、落在休息日或專案已關閉的安排不會複製。"
     },
     "undo": {
       "action": "復原",
@@ -181,6 +185,7 @@
       "deleted": "已刪除待定人員",
       "give": "交給某人",
       "give_about": "此人會接手{name}的所有安排，待定人員會保留。",
+      "stays": "{count, plural, one {# 項落在休息日，仍留給{name}。} other {# 項落在休息日，仍留給{name}。}}",
       "delete_title": "刪除{name}？",
       "delete_empty": "此操作無法復原。",
       "delete_with": "{count, plural, one {# 項安排也會被刪除。此操作無法復原。} other {# 項安排也會被刪除。此操作無法復原。}}"
@@ -223,6 +228,7 @@
       "week_this": "本週",
       "week_next": "下週",
       "earlier": "本週稍早",
+      "to_log": "{count, plural, one {# 項待登錄} other {# 項待登錄}}",
       "empty_title": "您還沒有安排",
       "empty": "有人安排您後，您的時數會顯示在這裡。",
       "free_day": "尚無安排",

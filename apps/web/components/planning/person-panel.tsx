@@ -7,7 +7,6 @@
 import Link from "next/link";
 import { chunk, sortBy } from "lodash-es";
 // plane imports
-import { Avatar } from "@makeplane/propel/components/avatar";
 import { Button } from "@makeplane/propel/components/button";
 import { Drawer, DrawerPanel, DrawerTitle } from "@makeplane/propel/components/drawer";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -15,15 +14,16 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 import { CloseOutline, CopyOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import type { TBooking, TPlan, TPlanPerson, TPlanPlaceholder } from "@plane/types";
-import { addDays, canBookOn, cn, getDayLoads, getFileURL, sumLoads } from "@plane/utils";
+import { addDays, canBookOn, cn, getDayLoads, sumLoads } from "@plane/utils";
 // components
 import { today, useDuration } from "@/components/time-tracking/helper";
 import { useHoursText } from "@/components/working-hours/helper";
 // hooks
 import { useWorkingHours } from "@/hooks/use-working-hours";
 // local imports
+import { Balance } from "./balance";
 import { DAYS_IN_WEEK, findRow, getProjectColor, getRowId, STRIPED, usePlanText } from "./helper";
-import { getBalance } from "./person-row";
+import { RowPicture } from "./row-picture";
 
 type Props = {
   workspaceSlug: string;
@@ -69,11 +69,18 @@ function PanelContent(props: Props & { row: TPlanPerson | TPlanPlaceholder }) {
   // derived values
   const bookings = plan.bookings.filter((booking) => getRowId(booking) === row.id);
   const loads = getDayLoads({ ...row, room: row.room ?? Array.from({ length: plan.days }, () => 0) }, bookings);
-  const weeks = chunk(loads, DAYS_IN_WEEK).map((week, place) => ({
-    first: addDays(plan.first, place * DAYS_IN_WEEK),
-    load: sumLoads(week),
-    balance: getBalance(week),
-  }));
+  const weeks = chunk(loads, DAYS_IN_WEEK).map((week, place) => {
+    const first = addDays(plan.first, place * DAYS_IN_WEEK);
+    const last = addDays(first, DAYS_IN_WEEK - 1);
+    return {
+      first,
+      last,
+      week,
+      load: sumLoads(week),
+      // Maybe-bookings are copied too
+      canCopy: bookings.some((one) => one.can_change && one.first_day <= last && one.last_day >= first),
+    };
+  });
   const coming = sortBy(
     bookings.filter(({ last_day }) => last_day >= today()),
     "first_day"
@@ -87,9 +94,7 @@ function PanelContent(props: Props & { row: TPlanPerson | TPlanPlaceholder }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <header className="flex items-center gap-3 border-b border-subtle p-4">
-        <span aria-hidden="true">
-          <Avatar size="lg" src={getFileURL(person?.avatar_url ?? "")} alt="" fallback={row.name.charAt(0)} />
-        </span>
+        <RowPicture person={person} placeholder={placeholder} size="lg" />
         <div className="flex min-w-0 grow flex-col">
           <DrawerTitle>{row.name}</DrawerTitle>
           <p className="truncate text-caption-md-regular text-tertiary">
@@ -109,22 +114,20 @@ function PanelContent(props: Props & { row: TPlanPerson | TPlanPlaceholder }) {
         <section className="flex flex-col gap-2">
           <h3 className={heading}>{t("planning.person.per_week")}</h3>
           <ul className="flex flex-col gap-3">
-            {weeks.map(({ first, load: { room, booked }, balance: { free, over } }) => (
+            {weeks.map(({ first, last, week, load: { room, booked }, canCopy }) => (
               <li key={first} className="flex items-center gap-2">
                 <div className="flex min-w-0 grow flex-col gap-1">
                   <div className="flex justify-between gap-2 text-caption-md-regular tabular-nums">
-                    <span className="text-secondary">{text.formatRange(first, addDays(first, DAYS_IN_WEEK - 1))}</span>
-                    <span className={over ? "text-danger-primary" : "text-tertiary"}>
-                      {row.room === null && t("planning.day.booked_only", { booked: formatDuration(booked) })}
-                      {row.room !== null && over > 0 && t("planning.day.over", { hours: formatDuration(over) })}
-                      {row.room !== null &&
-                        !over &&
-                        free > 0 &&
-                        t("planning.day.free", { hours: formatDuration(free) })}
-                      {row.room !== null && !over && !free && t("planning.day.full")}
+                    <span className="text-secondary">{text.formatRange(first, last)}</span>
+                    <span className="text-tertiary">
+                      {row.room === null ? (
+                        t("planning.day.booked_only", { booked: formatDuration(booked) })
+                      ) : (
+                        <Balance loads={week} />
+                      )}
                     </span>
                   </div>
-                  <WeekBar room={room} booked={booked} over={row.room === null ? 0 : over} />
+                  <WeekBar room={room} booked={booked} over={row.room === null ? 0 : Math.max(0, booked - room)} />
                 </div>
                 {canBook && !person?.has_left && (
                   <IconButton
@@ -132,7 +135,7 @@ function PanelContent(props: Props & { row: TPlanPerson | TPlanPlaceholder }) {
                     size="sm"
                     aria-label={t("planning.change.copy_week")}
                     icon={<Icon icon={CopyOutline} />}
-                    disabled={!booked}
+                    disabled={!canCopy}
                     onClick={() => onCopyWeek(row.id, first)}
                   />
                 )}

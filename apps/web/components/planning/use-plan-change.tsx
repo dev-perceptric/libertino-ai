@@ -36,6 +36,8 @@ type TChange = {
   guess?: readonly TBooking[];
   /** What to say when it worked. Undo comes along with it. */
   done?: (answer: TPlanAnswer) => TMessage;
+  /** Someone else was faster, and this is the plan with their change. */
+  onNewPlan?: (plan: TPlan) => void;
 };
 
 const NEW_PLAN_NEEDED: ReadonlySet<TPlanError["code"]> = new Set(["changed", "gone"]);
@@ -48,9 +50,9 @@ export type TPlanChange = {
   /** Null when it didn't happen, because of an error or a no. The reader already knows why. */
   change: (change: TChange) => Promise<TPlanAnswer | null>;
   undo: (id: string) => Promise<void>;
-  reload: () => Promise<unknown>;
+  reload: () => Promise<TPlan | undefined>;
   /** Shows an error of the plan, and the new plan when someone else was faster. */
-  fail: (error: unknown) => void;
+  fail: (error: unknown, onNewPlan?: (plan: TPlan) => void) => void;
 };
 
 /**
@@ -92,14 +94,19 @@ export const usePlanChange = (
       lastToast.current = setToast(message);
     };
 
-    const fail = (error: unknown) => {
+    const loadNewPlan = async (onNewPlan?: (plan: TPlan) => void) => {
+      const newer = await reload();
+      if (newer) onNewPlan?.(newer);
+    };
+
+    const fail = (error: unknown, onNewPlan?: (plan: TPlan) => void) => {
       const { error: message, code } = toPlanError(error);
       tell({
         type: "error",
         title: say("planning.failed"),
         message: message ?? say("client_portal.common.try_again"),
       });
-      if (NEW_PLAN_NEEDED.has(code)) void reload();
+      if (NEW_PLAN_NEEDED.has(code)) void loadNewPlan(onNewPlan);
     };
 
     const undo = async (id: string) => {
@@ -114,7 +121,7 @@ export const usePlanChange = (
       }
     };
 
-    const change = async ({ booking, request, guess, done }: TChange) => {
+    const change = async ({ booking, request, guess, done, onNewPlan }: TChange) => {
       const scope = booking?.series_id ? await askScope() : "one";
       if (!scope) return null;
       const send = (add_people: boolean) =>
@@ -144,7 +151,7 @@ export const usePlanChange = (
           });
         return answer;
       } catch (error) {
-        fail(error);
+        fail(error, onNewPlan);
         return null;
       }
     };

@@ -14,7 +14,7 @@ import { cn, sumLoads } from "@plane/utils";
 import { FillCells, getCellId } from "./fill-cells";
 import type { TPlanText } from "./helper";
 import { ACTIVE, HEADER_HEIGHT, SIX_MONTHS, STRIP_HEIGHTS } from "./helper";
-import { useBalanceText } from "./person-row";
+import { useBalanceText } from "./balance";
 
 export const TEAM_ROW = "team";
 

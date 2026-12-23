@@ -29,6 +29,7 @@
       "booked_only": "{booked} gepland",
       "free": "{hours} vrij",
       "over": "{hours} te veel",
+      "days_over": "{count, plural, one {# dag te vol} other {# dagen te vol}}",
       "full": "Vol",
       "maybe": "Misschien: {hours}",
       "off": "Geen werkdag",
@@ -63,6 +64,7 @@
     "empty": {
       "can_book": "Sleep over een paar dagen om iemand in te plannen.",
       "cannot": "Boekingen verschijnen hier zodra iemand ze plant.",
+      "no_project": "Boekingen horen bij een project. Maak er eerst een.",
       "filter": "Niemand past bij deze filters.",
       "clear": "Filters wissen",
       "alone": "Nodig je team uit, dan krijgt iedereen een rij.",
@@ -93,6 +95,7 @@
       "days": "Dagen",
       "hours": "Uren",
       "hours_required": "Vul uren in, bijvoorbeeld 4 of 2,5.",
+      "hours_too_many": "Een dag heeft hooguit 24 uur.",
       "too_long": "Een boeking kan niet langer zijn dan twee jaar.",
       "note": "Notitie",
       "work_item": "Werkitem (optioneel)",
@@ -102,6 +105,7 @@
       "total": "Totaal",
       "sum": "{hours} op {count, plural, one {# dag} other {# dagen}}",
       "over": "{name} heeft {hours} te veel in deze periode.",
+      "days_over": "{name} heeft te veel op {count, plural, one {# dag} other {# dagen}}.",
       "maybe": "Misschien",
       "maybe_about": "Het is nog niet zeker. Je ziet strepen en het telt apart.",
       "repeat": {
@@ -146,8 +150,8 @@
       "delete_about": "Je kunt dit ongedaan maken.",
       "copy_week": "Kopieer deze week naar de volgende",
       "copied": "{count, plural, one {# boeking gekopieerd} other {# boekingen gekopieerd}}",
-      "copied_none": "Er valt niets te kopiëren in deze week",
-      "copy_left_out": "{count, plural, one {# loopt al door in de volgende week en is niet gekopieerd.} other {# lopen al door in de volgende week en zijn niet gekopieerd.}}"
+      "copied_none": "Er is niets gekopieerd",
+      "copy_left_out": "{count, plural, one {# is niet gekopieerd.} other {# zijn niet gekopieerd.}} Een boeking blijft achter als die al in de volgende week staat, op vrije dagen valt of als het project gesloten is."
     },
     "undo": {
       "action": "Ongedaan maken",
@@ -181,6 +185,7 @@
       "deleted": "Tijdelijke naam verwijderd",
       "give": "Aan iemand geven",
       "give_about": "Diegene krijgt alle boekingen van {name}. De tijdelijke naam blijft.",
+      "stays": "{count, plural, one {# boeking blijft bij {name}, omdat die op vrije dagen valt.} other {# boekingen blijven bij {name}, omdat ze op vrije dagen vallen.}}",
       "delete_title": "{name} verwijderen?",
       "delete_empty": "Dit kan niet ongedaan worden gemaakt.",
       "delete_with": "{count, plural, one {# boeking gaat mee. Dit kan niet ongedaan worden gemaakt.} other {# boekingen gaan mee. Dit kan niet ongedaan worden gemaakt.}}"
@@ -223,6 +228,7 @@
       "week_this": "Deze week",
       "week_next": "Volgende week",
       "earlier": "Eerder deze week",
+      "to_log": "{count, plural, one {# boeking te registreren} other {# boekingen te registreren}}",
       "empty_title": "Er is nog niets voor je gepland",
       "empty": "Je uren verschijnen hier zodra iemand je inplant.",
       "free_day": "Niets gepland",

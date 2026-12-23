@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { observer } from "mobx-react";
 import useSWR from "swr";
@@ -35,7 +35,16 @@ import { CalendarOutline, MoreHorizontalOutline } from "@makeplane/propel/icons"
 import { DateRangeSelect, DateSelect } from "@plane/blocks/property-select";
 import { useTranslation } from "@plane/i18n";
 import type { TActivityValue, TBooking, TBookingDivide, TPlan, TPlanProject } from "@plane/types";
-import { addDays, canBookOn, canBookOthers, dayNumber, getDayLoads, guessBooking } from "@plane/utils";
+import {
+  addDays,
+  canBookOn,
+  canBookOthers,
+  dayNumber,
+  getBalance,
+  getDayLoads,
+  guessBooking,
+  takeOver,
+} from "@plane/utils";
 // components
 import { RecordActivityList } from "@/components/record-activity/record-activity-list";
 import { parseDay, toPayloadDate, useDuration } from "@/components/time-tracking/helper";
@@ -98,9 +107,17 @@ const WEEKS_OF_REPEATS = 12;
 /** What the server lets one booking and one look at the plan be. */
 const MAX_DAYS = 731;
 const MAX_PLAN_DAYS = 189;
+const MAX_DAY_MINUTES = 24 * MINUTES_IN_HOUR;
 const NOTE_LENGTH = 500;
 const SEARCH_AFTER = 300;
 const NEVER_DRAGGING = { current: false };
+
+/** Two people can change the days of one booking, but a mix of both would be days that nobody picked. */
+const TOGETHER: readonly (readonly (keyof TValues)[])[] = [
+  ["first_day", "last_day"],
+  ["divide", "hours"],
+  ["project_id", "issue"],
+];
 
 /** People type "1.5" and "1,5". */
 const toMinutes = (hours: string) => Math.round(Number(hours.trim().replace(",", ".")) * MINUTES_IN_HOUR);
@@ -149,32 +166,35 @@ const getSums = (plan: TPlan, values: TValues, minutes: number | null, own: stri
   const rows = values.ids.flatMap((id) => {
     const row = findRow(plan, id);
     if (!row) return [];
-    const { hours } = guessBooking(
+    const { from, hours } = guessBooking(
       plan,
       { ...how, first_day: values.first_day, last_day: values.last_day } as TBooking,
       isPlaceholder(plan, id) ? { user_id: null, placeholder_id: id } : { user_id: id, placeholder_id: null }
     );
     const others = plan.bookings.filter((booking) => getRowId(booking) === id && booking.id !== own);
-    const loads = getDayLoads({ ...row, room: row.room ?? [] }, others).slice(at, at + days);
-    const over = row.room
-      ? loads.reduce((sum, { room, booked }, place) => sum + Math.max(0, booked + (hours[place] ?? 0) - room), 0)
-      : 0;
-    return [{ name: row.name, hours, over }];
+    const loads = getDayLoads({ ...row, room: row.room ?? [] }, [...others, { from, hours, is_firm: true }]).slice(
+      at,
+      at + days
+    );
+    const { free, daysOver } = row.room ? getBalance(loads) : { free: 0, daysOver: 0 };
+    return [{ name: row.name, hours, over: Math.max(0, -free), daysOver }];
   });
   const worked = Array.from({ length: days }, (_, place) => rows.some(({ hours }) => hours[place]));
   return {
     minutes: rows.reduce((sum, { hours }) => sum + hours.reduce((all, day) => all + day, 0), 0),
+    longest: Math.max(0, ...rows.flatMap(({ hours }) => hours)),
     days: worked.filter(Boolean).length,
     // A maybe doesn't count against anyone's hours
-    over: values.is_firm ? rows.filter(({ over }) => over) : [],
+    over: values.is_firm ? rows.filter(({ over, daysOver }) => over || daysOver) : [],
   };
 };
 
 const BookingFields = observer(function BookingFields(props: Props) {
   const { workspaceSlug, plan, form, changes, defaultDay, onClose, onDelete, onPick } = props;
-  // The plan can have a newer one, after someone else changed it
-  const booking =
-    "booking" in form ? (plan.bookings.find(({ id }) => id === form.booking.id) ?? form.booking) : undefined;
+  // What's in the form comes from this one. Only its version goes along when saving, so a change of someone else in the
+  // meantime is noticed
+  const [booking, setBooking] = useState("booking" in form ? form.booking : undefined);
+  const live = plan.bookings.find(({ id }) => id === booking?.id) ?? booking;
   // store hooks
   const { data: reader } = useUser();
   const { data: userProfile } = useUserProfile();
@@ -186,6 +206,14 @@ const BookingFields = observer(function BookingFields(props: Props) {
   const [isSaving, setIsSaving] = useState(false);
   const [splitOn, setSplitOn] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  // refs
+  const isOpen = useRef(true);
+  useEffect(() => {
+    isOpen.current = true;
+    return () => {
+      isOpen.current = false;
+    };
+  }, []);
   // hooks
   const { contains } = useFilter();
   const { t } = useTranslation();
@@ -193,7 +221,7 @@ const BookingFields = observer(function BookingFields(props: Props) {
   const formatDuration = useDuration();
   const query = useDebounce(search, SEARCH_AFTER);
   // derived values
-  const isReadOnly = Boolean(booking && !booking.can_change);
+  const isReadOnly = Boolean(live && !live.can_change);
   const days = dayNumber(values.last_day) - dayNumber(values.first_day) + 1;
   const minutes = values.divide === "full" || !(toMinutes(values.hours) > 0) ? null : toMinutes(values.hours);
   const isOnBoard = values.first_day >= plan.first && dayNumber(values.last_day) < dayNumber(plan.first) + plan.days;
@@ -230,11 +258,34 @@ const BookingFields = observer(function BookingFields(props: Props) {
     setErrors({});
   };
 
+  /** Someone else changed it first. What was typed stays, and the rest shows what they made of it. */
+  const handleNewPlan = (newer: TPlan) => {
+    if (!isOpen.current || !booking) return;
+    const now = newer.bookings.find(({ id }) => id === booking.id);
+    if (!now) {
+      onClose();
+      return;
+    }
+    setBooking(now);
+    setSplitOn(null);
+    setValues((typed) =>
+      takeOver(typed, toValues({ booking }, defaultDay), toValues({ booking: now }, defaultDay), TOGETHER)
+    );
+  };
+
+  const isDayTooLong =
+    minutes !== null && (values.divide === "per_day" ? minutes : (sums?.longest ?? 0)) > MAX_DAY_MINUTES;
+  const getHoursError = () => {
+    if (values.divide === "full") return undefined;
+    if (!minutes) return t("planning.form.hours_required");
+    return isDayTooLong ? t("planning.form.hours_too_many") : undefined;
+  };
+
   const validate = (): TErrors => ({
     ...(!values.ids.length && { ids: t("planning.form.who_required") }),
     ...(!values.project_id && { project_id: t("planning.form.project_required") }),
     ...(days > MAX_DAYS && { days: t("planning.form.too_long") }),
-    ...(values.divide !== "full" && !minutes && { hours: t("planning.form.hours_required") }),
+    ...(getHoursError() && { hours: getHoursError() }),
   });
 
   const describeNew = (projectName: string) => {
@@ -283,6 +334,7 @@ const BookingFields = observer(function BookingFields(props: Props) {
         title: booking ? t("planning.form.saved") : describeNew(project),
         message: leftOut ? t("planning.form.left_out", { count: leftOut }) : undefined,
       }),
+      onNewPlan: handleNewPlan,
     });
     if (answer) onClose();
     else setIsSaving(false);
@@ -299,6 +351,7 @@ const BookingFields = observer(function BookingFields(props: Props) {
           on: splitOn,
         }),
       done: () => ({ title: t("planning.change.split_done") }),
+      onNewPlan: handleNewPlan,
     });
     if (answer) onClose();
     else setIsSaving(false);
@@ -389,8 +442,8 @@ const BookingFields = observer(function BookingFields(props: Props) {
           </DialogHeading>
         </DialogHeader>
         <DialogBody tabIndex={0}>
-          {isReadOnly && booking ? (
-            <BookingFacts plan={plan} booking={booking} />
+          {isReadOnly && live ? (
+            <BookingFacts plan={plan} booking={live} />
           ) : (
             <div className="flex flex-col gap-5 pb-1">
               {booking ? (
@@ -476,7 +529,7 @@ const BookingFields = observer(function BookingFields(props: Props) {
                     </TabsList>
                   </Tabs>
                   {values.divide !== "full" && (
-                    <div className="w-24">
+                    <div className="w-40">
                       <InputField
                         size="lg"
                         orientation="vertical"
@@ -485,26 +538,23 @@ const BookingFields = observer(function BookingFields(props: Props) {
                         autoComplete="off"
                         aria-label={t(`planning.form.${values.divide}`)}
                         value={values.hours}
-                        aria-invalid={Boolean(errors.hours)}
+                        error={errors.hours}
                         onChange={(event) => change({ hours: event.target.value })}
                       />
                     </div>
                   )}
                 </div>
-                {errors.hours && (
-                  <p role="alert" className="text-caption-md-regular text-danger-primary">
-                    {errors.hours}
-                  </p>
-                )}
                 <div aria-live="polite" className="flex flex-col gap-0.5">
                   {sums && sums.minutes > 0 && (
                     <p className="text-body-xs-regular text-secondary">
                       {t("planning.form.sum", { hours: formatDuration(sums.minutes), count: sums.days })}
                     </p>
                   )}
-                  {sums?.over.map(({ name, over }) => (
+                  {sums?.over.map(({ name, over, daysOver }) => (
                     <p key={name} className="text-body-xs-regular text-danger-primary">
-                      {t("planning.form.over", { name, hours: formatDuration(over) })}
+                      {over
+                        ? t("planning.form.over", { name, hours: formatDuration(over) })
+                        : t("planning.form.days_over", { name, count: daysOver })}
                     </p>
                   ))}
                 </div>
@@ -577,7 +627,7 @@ const BookingFields = observer(function BookingFields(props: Props) {
         </DialogBody>
       </DialogMain>
       <DialogActions>
-        {booking?.can_change && (
+        {booking && !isReadOnly && (
           <span className="mr-auto">
             <Menu>
               <MenuTrigger

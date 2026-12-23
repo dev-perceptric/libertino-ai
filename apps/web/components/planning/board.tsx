@@ -14,6 +14,7 @@ import { addDays, canBookOn, getDayLoads, getFill, guessBooking, previewHours, s
 import RenderIfVisible from "@/components/core/render-if-visible-HOC";
 import { today, useDuration } from "@/components/time-tracking/helper";
 // local imports
+import { useBalanceText } from "./balance";
 import { BoardHeader } from "./board-header";
 import type { TDayDetailsHandle, TDayTarget } from "./day-details";
 import { DayDetails } from "./day-details";
@@ -31,8 +32,8 @@ import {
   usePlanText,
 } from "./helper";
 import type { TRowMarks } from "./person-row";
-import { getRowHeight, PersonRow, useBalanceText } from "./person-row";
-import { PROJECT_HEIGHT, ProjectRow } from "./project-rows";
+import { getRowHeight, PersonRow } from "./person-row";
+import { PROJECT_HEIGHT, ProjectRow, useProjectDates } from "./project-rows";
 import type { TQuickBook } from "./quick-book";
 import { QuickBook } from "./quick-book";
 import { TEAM_ROW, TeamRow } from "./team-row";
@@ -116,6 +117,7 @@ export function Board(props: Props) {
   const text = usePlanText();
   const formatDuration = useDuration();
   const getBalanceText = useBalanceText();
+  const getProjectDates = useProjectDates(text);
   // derived values
   const { span } = view;
   const isByWeek = span === SIX_MONTHS;
@@ -187,6 +189,7 @@ export function Board(props: Props) {
     ghostRef,
     isDragging,
     isEnabled: !isByWeek,
+    first: plan.first,
     columns,
     stripHeight: STRIP_HEIGHTS[span],
     getRow,
@@ -198,14 +201,13 @@ export function Board(props: Props) {
       const { first_day, last_day } = what.move;
       return text.formatRange(first_day, last_day);
     },
-    onPick: (target) => {
+    onStart: () => {
+      // The details would cover the days it's dragged over
+      clearTimeout(hoverTimer.current);
       detailsRef.current?.close();
-      openQuickBook(target, ghostRef.current);
     },
-    onHover: (move) => {
-      detailsRef.current?.close();
-      setHover(move);
-    },
+    onPick: (target) => openQuickBook(target, ghostRef.current),
+    onHover: setHover,
     onMove,
   });
 
@@ -388,7 +390,10 @@ export function Board(props: Props) {
   /** What a screen reader says where the keyboard is. */
   const getActiveLabel = (item: TItem): string => {
     if (!cursor) return "";
-    if (item.kind === "project") return item.group.project.name;
+    if (item.kind === "project") {
+      const { project } = item.group;
+      return [project.name, getProjectDates(project)].filter(Boolean).join(", ");
+    }
     const about = getDetails(item.key);
     if (!about) return "";
     const last = addDays(plan.first, plan.days - 1);

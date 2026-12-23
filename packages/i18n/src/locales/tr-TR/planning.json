@@ -29,6 +29,7 @@
       "booked_only": "{booked} dolu",
       "free": "{hours} boş",
       "over": "{hours} fazla",
+      "days_over": "{count, plural, one {# gün fazla dolu} other {# gün fazla dolu}}",
       "full": "Dolu",
       "maybe": "Belki: {hours}",
       "off": "İş günü değil",
@@ -63,6 +64,7 @@
     "empty": {
       "can_book": "Birini planlamak için birkaç günün üzerinde sürükleyin.",
       "cannot": "Biri planladığında kayıtlar burada görünür.",
+      "no_project": "Planlama bir proje üzerinde yapılır. Önce bir proje oluşturun.",
       "filter": "Bu filtrelere uyan kimse yok.",
       "clear": "Filtreleri temizle",
       "alone": "Ekibinizi davet edin, herkesin bir satırı olsun.",
@@ -93,6 +95,7 @@
       "days": "Günler",
       "hours": "Saat",
       "hours_required": "4 veya 2,5 gibi bir saat girin.",
+      "hours_too_many": "Bir gün en fazla 24 saattir.",
       "too_long": "Bir plan kaydı iki yıldan uzun olamaz.",
       "note": "Not",
       "work_item": "İş öğesi (isteğe bağlı)",
@@ -102,6 +105,7 @@
       "total": "Toplam",
       "sum": "{count, plural, one {# günde} other {# günde}} {hours}",
       "over": "{name} bu sürede {hours} fazla dolu.",
+      "days_over": "{name} {count, plural, one {# gün} other {# gün}} fazla dolu.",
       "maybe": "Belki",
       "maybe_about": "Henüz kesin değil. Çizgili görünür ve ayrı sayılır.",
       "repeat": {
@@ -146,8 +150,8 @@
       "delete_about": "Bunu geri alabilirsiniz.",
       "copy_week": "Bu haftayı sonrakine kopyala",
       "copied": "{count, plural, one {# kayıt kopyalandı} other {# kayıt kopyalandı}}",
-      "copied_none": "Bu haftada kopyalanacak bir şey yok",
-      "copy_left_out": "{count, plural, one {# kayıt zaten sonraki haftaya uzandığı için kopyalanmadı.} other {# kayıt zaten sonraki haftaya uzandığı için kopyalanmadı.}}"
+      "copied_none": "Hiçbir şey kopyalanmadı",
+      "copy_left_out": "{count, plural, one {# kayıt kopyalanmadı.} other {# kayıt kopyalanmadı.}} Sonraki haftada zaten olan, izinli günlere denk gelen veya projesi kapalı olan kayıtlar kopyalanmaz."
     },
     "undo": {
       "action": "Geri al",
@@ -181,6 +185,7 @@
       "deleted": "Kadro silindi",
       "give": "Birine ver",
       "give_about": "Bu kişi {name} için planlanan her şeyi alır, boş kadro kalır.",
+      "stays": "{count, plural, one {# kayıt izinli günlere denk geldiği için {name} üzerinde kalıyor.} other {# kayıt izinli günlere denk geldiği için {name} üzerinde kalıyor.}}",
       "delete_title": "{name} silinsin mi?",
       "delete_empty": "Bu işlem geri alınamaz.",
       "delete_with": "{count, plural, one {# kayıt da silinir. Bu işlem geri alınamaz.} other {# kayıt da silinir. Bu işlem geri alınamaz.}}"
@@ -223,6 +228,7 @@
       "week_this": "Bu hafta",
       "week_next": "Gelecek hafta",
       "earlier": "Bu hafta daha önce",
+      "to_log": "{count, plural, one {Girilecek # kayıt} other {Girilecek # kayıt}}",
       "empty_title": "Sizin için henüz bir plan yok",
       "empty": "Biri sizi planladığında saatleriniz burada görünür.",
       "free_day": "Plan yok",

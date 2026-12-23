@@ -5,11 +5,11 @@
  */
 
 import { useMemo } from "react";
-import { groupBy, sortBy, sum, times } from "lodash-es";
+import { groupBy, sortBy, times } from "lodash-es";
 // plane imports
 import type { TBooking, TDayOff, TPlan, TPlanPerson, TPlanPlaceholder, TPlanProject } from "@plane/types";
 import type { TDayLoad } from "@plane/utils";
-import { addLoads, getDayLoads, placeInLanes, sumLoads } from "@plane/utils";
+import { addLoads, getBalance, getDayLoads, isRunning, placeInLanes, sumLoads } from "@plane/utils";
 // local imports
 import { getRowId } from "./helper";
 import type { TPlanViewState } from "./use-plan-view";
@@ -99,8 +99,6 @@ const getBars = (row: TPlanPerson | TPlanPlaceholder, bookings: readonly TBookin
   return placeInLanes(bars) as TBar[];
 };
 
-const getFree = (row: TPlanRow) => sum(row.loads.map(({ room, booked }) => Math.max(0, room - booked)));
-
 /** Everything the board shows, worked out from the plan and how the reader looks at it. */
 export const getPlanRows = (plan: TPlan, view: TPlanViewState): TPlanRows => {
   const bookingsOf = groupBy(plan.bookings, getRowId);
@@ -136,7 +134,8 @@ export const getPlanRows = (plan: TPlan, view: TPlanViewState): TPlanRows => {
 
   const isPicked = ({ id }: { id: string }) => !view.person_ids.length || view.person_ids.includes(id);
   const hasShown = ({ id }: { id: string }) => !shown || (bookingsOf[id] ?? []).some(isShown);
-  const sorted = (rows: TPlanRow[]) => (view.sort === "free" ? sortBy(rows, (row) => -getFree(row)) : rows);
+  const sorted = (rows: TPlanRow[]) =>
+    view.sort === "free" ? sortBy(rows, (row) => -getBalance(row.loads).free) : rows;
   const everyone = sorted(plan.people.filter(isPicked).map(toRow));
   const standIns = sorted(plan.placeholders.filter(isPicked).map(toRow));
   const people = everyone.filter(hasShown);
@@ -164,8 +163,10 @@ const getGroups = (
 ): TPlanGroup[] => {
   const onProject = groupBy(plan.bookings, "project_id");
   const noRoom = times(plan.days, () => 0);
+  // One that runs now without anyone on it still needs people. With people picked, it's about what those do
+  const needsPeople = (project: TPlanProject) => !view.person_ids.length && project.is_open && isRunning(project, plan);
   return plan.projects
-    .filter(({ id }) => (shown ? shown.has(id) : onProject[id]))
+    .filter((project) => (shown ? shown.has(project.id) : onProject[project.id] || needsPeople(project)))
     .map((project) => {
       const booked = rows.filter(({ bars }) => bars.some(isOn(project.id)));
       const ids = new Set(booked.map(({ id }) => id));
@@ -188,7 +189,9 @@ const getGroups = (
         }),
       };
     })
-    .filter((group) => group.rows.length || view.project_ids.includes(group.project.id));
+    .filter(
+      ({ rows: booked, project }) => booked.length || view.project_ids.includes(project.id) || needsPeople(project)
+    );
 };
 
 export const usePlanRows = (plan: TPlan | undefined, view: TPlanViewState): TPlanRows | undefined =>

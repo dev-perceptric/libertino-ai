@@ -6,19 +6,18 @@
 
 import { memo } from "react";
 // plane imports
-import { Avatar } from "@makeplane/propel/components/avatar";
 import { WarningTriangleOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import type { TPlanLength, TPlanProject } from "@plane/types";
 import type { TDayLoad } from "@plane/utils";
-import { cn, getFileURL } from "@plane/utils";
-// components
-import { useDuration } from "@/components/time-tracking/helper";
+import { cn, getBalance } from "@plane/utils";
 // local imports
+import { Balance, useBalanceText } from "./balance";
 import { BookingBar } from "./booking-bar";
 import { FillCells, getCellId } from "./fill-cells";
 import type { TPlanText } from "./helper";
 import { ACTIVE, HATCHED, LANE_HEIGHT, SIX_MONTHS, STRIP_HEIGHTS, TWO_WEEKS } from "./helper";
+import { RowPicture } from "./row-picture";
 import type { TPlanRow } from "./use-plan-rows";
 import { isSameRow } from "./use-plan-rows";
 
@@ -46,27 +45,6 @@ type Props = TRowMarks & {
   text: TPlanText;
 };
 
-/** Free and over in these days. Hours that are over on one day don't take away from what's free on another. */
-export const getBalance = (loads: readonly TDayLoad[]) => {
-  let free = 0;
-  let over = 0;
-  for (const { room, booked } of loads) {
-    free += Math.max(0, room - booked);
-    over += Math.max(0, booked - room);
-  }
-  return { free, over };
-};
-
-export const useBalanceText = () => {
-  const { t } = useTranslation();
-  const formatDuration = useDuration();
-  return (loads: readonly TDayLoad[]) => {
-    const { free, over } = getBalance(loads);
-    if (over) return t("planning.day.over", { hours: formatDuration(over) });
-    return free ? t("planning.day.free", { hours: formatDuration(free) }) : t("planning.day.full");
-  };
-};
-
 /** The least height keeps the name and the hours below it readable. */
 const MIN_LANES = 1;
 
@@ -81,7 +59,8 @@ function PersonRowView(props: Props) {
   // derived values
   const { person, placeholder, name } = row;
   const loads = preview ?? row.loads;
-  const { over } = getBalance(loads);
+  const { free, daysOver } = getBalance(loads);
+  const showsRole = placeholder?.role && (!row.hasRoom || (free >= 0 && !daysOver));
   const hasBars = span !== SIX_MONTHS;
   const balance = row.hasRoom ? getBalanceText(loads) : t("planning.placeholder_row");
   const picks = chosen ? chosen.split(",") : [];
@@ -107,23 +86,12 @@ function PersonRowView(props: Props) {
           active === -1 && ACTIVE
         )}
       >
-        {placeholder ? (
-          <span
-            aria-hidden="true"
-            className="flex size-6 shrink-0 items-center justify-center rounded-full border border-dashed text-caption-sm-medium text-secondary"
-            style={{ borderColor: placeholder.color }}
-          >
-            {name.charAt(0)}
-          </span>
-        ) : (
-          <span aria-hidden="true" className="shrink-0">
-            <Avatar size="md" src={getFileURL(person?.avatar_url ?? "")} alt="" fallback={name.charAt(0)} />
-          </span>
-        )}
+        <RowPicture person={person} placeholder={placeholder} size="md" />
         <span className="flex min-w-0 flex-col">
           <span className="truncate text-body-xs-medium text-primary">{name}</span>
-          <span className={cn("truncate text-caption-sm-regular", over ? "text-danger-primary" : "text-tertiary")}>
-            {placeholder?.role && !over ? placeholder.role : balance}
+          <span className="truncate text-caption-sm-regular text-tertiary">
+            {showsRole && placeholder?.role}
+            {!showsRole && (row.hasRoom ? <Balance loads={loads} /> : t("planning.placeholder_row"))}
           </span>
         </span>
         {person?.has_left && <WarningTriangleOutline className="ml-auto size-4 shrink-0 text-danger-primary" />}

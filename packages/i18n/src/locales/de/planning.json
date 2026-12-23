@@ -29,6 +29,7 @@
       "booked_only": "{booked} verplant",
       "free": "{hours} frei",
       "over": "{hours} zu viel",
+      "days_over": "{count, plural, one {# Tag zu voll} other {# Tage zu voll}}",
       "full": "Voll",
       "maybe": "Vielleicht: {hours}",
       "off": "Kein Arbeitstag",
@@ -63,6 +64,7 @@
     "empty": {
       "can_book": "Ziehen Sie über ein paar Tage, um jemanden einzuplanen.",
       "cannot": "Sobald jemand Einsätze plant, erscheinen sie hier.",
+      "no_project": "Einsätze gehören zu einem Projekt. Lege zuerst eins an.",
       "filter": "Niemand passt zu diesen Filtern.",
       "clear": "Filter löschen",
       "alone": "Laden Sie Ihr Team ein. Dann bekommt jede Person eine Zeile.",
@@ -93,6 +95,7 @@
       "days": "Tage",
       "hours": "Stunden",
       "hours_required": "Geben Sie Stunden ein, zum Beispiel 4 oder 2,5.",
+      "hours_too_many": "Ein Tag hat höchstens 24 Stunden.",
       "too_long": "Ein Einsatz kann höchstens zwei Jahre dauern.",
       "note": "Notiz",
       "work_item": "Arbeitselement (optional)",
@@ -102,6 +105,7 @@
       "total": "Insgesamt",
       "sum": "{hours} an {count, plural, one {# Tag} other {# Tagen}}",
       "over": "{name} hat in dieser Zeit {hours} zu viel.",
+      "days_over": "{name} hat an {count, plural, one {# Tag} other {# Tagen}} zu viel.",
       "maybe": "Vielleicht",
       "maybe_about": "Noch nicht sicher. Der Einsatz wird gestreift angezeigt und getrennt gezählt.",
       "repeat": {
@@ -146,8 +150,8 @@
       "delete_about": "Sie können das rückgängig machen.",
       "copy_week": "Diese Woche in die nächste kopieren",
       "copied": "{count, plural, one {# Einsatz kopiert} other {# Einsätze kopiert}}",
-      "copied_none": "In dieser Woche gibt es nichts zu kopieren",
-      "copy_left_out": "{count, plural, one {# Einsatz reicht schon in die nächste Woche und wurde nicht kopiert.} other {# Einsätze reichen schon in die nächste Woche und wurden nicht kopiert.}}"
+      "copied_none": "Es wurde nichts kopiert",
+      "copy_left_out": "{count, plural, one {# Einsatz wurde nicht kopiert.} other {# Einsätze wurden nicht kopiert.}} Das passiert, wenn es sie in der nächsten Woche schon gibt, sie auf freie Tage fallen oder das Projekt geschlossen ist."
     },
     "undo": {
       "action": "Rückgängig",
@@ -181,6 +185,7 @@
       "deleted": "Platzhalter gelöscht",
       "give": "An jemanden übergeben",
       "give_about": "Die Person bekommt alle Einsätze von „{name}“. Der Platzhalter bleibt.",
+      "stays": "{count, plural, one {# Einsatz bleibt bei „{name}“, weil er auf freie Tage fällt.} other {# Einsätze bleiben bei „{name}“, weil sie auf freie Tage fallen.}}",
       "delete_title": "„{name}“ löschen?",
       "delete_empty": "Das lässt sich nicht rückgängig machen.",
       "delete_with": "{count, plural, one {# Einsatz wird mit gelöscht. Das lässt sich nicht rückgängig machen.} other {# Einsätze werden mit gelöscht. Das lässt sich nicht rückgängig machen.}}"
@@ -223,6 +228,7 @@
       "week_this": "Diese Woche",
       "week_next": "Nächste Woche",
       "earlier": "Früher in dieser Woche",
+      "to_log": "{count, plural, one {# Einsatz einzutragen} other {# Einsätze einzutragen}}",
       "empty_title": "Für Sie ist noch nichts geplant",
       "empty": "Ihre Stunden erscheinen hier, sobald Sie jemand einplant.",
       "free_day": "Nichts geplant",
