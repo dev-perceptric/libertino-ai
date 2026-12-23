@@ -26,7 +26,7 @@ def _remind(workspace, admins, rules, approval, record):
         pk=approval.pk, state=ApprovalState.WAITING, reminded_at__isnull=True
     ).update(reminded_at=timezone.now()):
         return
-    name, card = person_name(approval.person), rules.card(record, receivers[0])
+    name, card = person_name(approval.person), rules.heading(record, receivers[0])
     subject = f"{name} has waited three days for an answer"
     notify(
         receivers,

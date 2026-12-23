@@ -100,7 +100,7 @@ class TimeOffFileEndpoint(RequestBaseView):
                 return refuse(NO_FILE, status.HTTP_404_NOT_FOUND)
             asset.is_uploaded = True
             asset.save(update_fields=["is_uploaded"])
-            self.put(row, asset)
+            self.replace(row, asset)
             transaction.on_commit(lambda: get_asset_object_metadata.delay(asset_id=str(asset.id)), robust=True)
         return Response(request_data(self.get_row(pk), self.reader))
 
@@ -111,10 +111,10 @@ class TimeOffFileEndpoint(RequestBaseView):
             row = TimeOff.objects.select_for_update().get(pk=pk)
             if row.file_id is None:
                 return refuse(NO_FILE, status.HTTP_404_NOT_FOUND)
-            self.put(row, None)
+            self.replace(row, None)
         return Response(request_data(self.get_row(pk), self.reader))
 
-    def put(self, row: TimeOff, asset: FileAsset | None) -> None:
+    def replace(self, row: TimeOff, asset: FileAsset | None) -> None:
         """The history only says that the file changed."""
         FileAsset.objects.filter(pk=row.file_id).update(is_deleted=True, deleted_at=timezone.now())
         row.file = asset

@@ -129,6 +129,10 @@ TABLE = {
 }
 
 
+def takes_id(name):
+    return name in ("kind", "request", "withdraw", "cancel", "file")
+
+
 def address_of(name, row, base=BASE):
     """The address of an endpoint by the last part of its name, filled in for one request."""
     name, _, query = name.partition("?")
@@ -176,13 +180,11 @@ def test_guests_clients_and_strangers_get_403(other_ws, person, clients, asked, 
     assert getattr(APIClient(), method)(address_of(name, asked), {}, format="json").status_code == 401
 
 
-@pytest.mark.parametrize("method, name", TABLE)
+@pytest.mark.parametrize("method, name", [key for key in TABLE if takes_id(key[1])])
 def test_ids_of_another_workspace_are_404(other_ws, clock, asked, method, name):
     """An admin there asks with the id of a request here."""
     turn_on(other_ws, "time_off")
     set_up(other_ws)
-    if "<uuid:pk>" not in str(next(one.pattern for one in urlpatterns if one.name == f"time-off-{name.split('?')[0]}")):
-        pytest.skip("Takes no id")
     response = getattr(client_for(other_ws.owner), method)(address_of(name, asked, OTHER), {}, format="json")
     assert response.status_code == 404
 
@@ -414,7 +416,6 @@ class TestFiles:
             ("patch", f"{in_project}{asset.id}/"),
             ("delete", f"{in_project}{asset.id}/"),
             ("get", f"{in_project}download/{asset.id}/"),
-            ("get", old),
             ("delete", old),
             ("post", f"{old}restore/"),
             ("get", f"/api/v1/workspaces/northside/assets/{asset.id}/"),
@@ -439,6 +440,8 @@ class TestFiles:
                     format="json",
                 )
                 assert duplicate.status_code in (400, 403, 404)
+                # This one always answers 200
+                assert client.get(old).data == {"error": "Asset key does not exist", "status": False}
                 check = client.get(f"/api/assets/v2/workspaces/northside/check/{asset.id}/")
                 assert check.status_code != 200 or check.data == {"exists": False}
         asset.refresh_from_db()

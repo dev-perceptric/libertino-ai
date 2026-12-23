@@ -80,6 +80,10 @@ class ApprovalKind:
         """
         raise NotImplementedError
 
+    def heading(self, record, reader) -> dict:
+        """``title_key``, ``params`` and ``url`` of the card, for messages. Override it if the facts cost queries."""
+        return self.card(record, reader)
+
     def on_decided(self, record, state, by, note) -> None:
         """Set the record's own state. Runs in the same transaction. ``state`` can also be ``withdrawn``."""
         raise NotImplementedError
@@ -277,7 +281,7 @@ def ask(kind: str, record, *, person, workspace) -> Approval | None:
 
 def _tell(receivers, rules, record, approval, text, *, actor, subject, body, button, url=None):
     # The card as the first receiver sees it. Its title holds nothing private
-    card = rules.card(record, receivers[0]) if receivers else {}
+    card = rules.heading(record, receivers[0]) if receivers else {}
     if not card:
         return
     notify(

@@ -116,15 +116,21 @@ class TimeOffApproval(ApprovalKind):
         return rows
 
     def card(self, record, reader) -> dict:
-        """Only people who decide get the facts. The title also goes into emails, so it names just the days."""
+        """Only people who decide get the facts."""
         facts = getattr(record, "facts", None) or Facts([record])
+        return {
+            **self.heading(record, reader),
+            "facts": self.facts(record, facts),
+            "warnings": self.warnings(record, facts),
+        }
+
+    def heading(self, record, reader) -> dict:
+        """This also goes into emails, so it names just the days."""
         title, params = self.title(record)
         return {
             "title_key": f"time_off.card.{title}",
             "params": params,
             "url": f"/{record.workspace.slug}/time-off/?request={record.id}",
-            "facts": self.facts(record, facts),
-            "warnings": self.warnings(record, facts),
         }
 
     @staticmethod
