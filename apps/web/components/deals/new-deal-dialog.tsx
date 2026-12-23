@@ -171,7 +171,14 @@ const NewDealForm = observer(function NewDealForm(props: Props) {
           label={t("client_portal.common.cancel")}
           onClick={newDealDialog.close}
         />
-        <Button type="submit" variant="primary" size="md" stretch="auto" label={t("deals.new_deal.submit")} loading={isSaving} />
+        <Button
+          type="submit"
+          variant="primary"
+          size="md"
+          stretch="auto"
+          label={t("deals.new_deal.submit")}
+          loading={isSaving}
+        />
       </DialogActions>
     </form>
   );

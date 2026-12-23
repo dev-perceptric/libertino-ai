@@ -147,15 +147,7 @@ export type TDealBoard = { can_create: boolean; columns: TDealBoardColumn[] };
 
 export type TDealCloses = "late" | "this_month" | "next_month" | "this_quarter" | "none";
 
-export type TDealSortField =
-  | "name"
-  | "client"
-  | "value"
-  | "chance"
-  | "owner"
-  | "next_step"
-  | "expected_close"
-  | "days";
+export type TDealSortField = "name" | "client" | "value" | "chance" | "owner" | "next_step" | "expected_close" | "days";
 
 /** With a "-" in front for the other way around */
 export type TDealSort = TDealSortField | `-${TDealSortField}`;

@@ -20,7 +20,7 @@ import { Moment } from "./moment";
 const VERBS = ["created", "updated", "deleted", "started", "joined", "sent", "answered", "person_removed"] as const;
 
 /** The fields that have a name here. Anything else only says that something changed. */
-const FIELDS: readonly string[] = [
+const FIELDS: ReadonlySet<string> = new Set([
   "name",
   "client",
   "owner",
@@ -40,15 +40,16 @@ const FIELDS: readonly string[] = [
   "note",
   "state",
   "stage",
-  "hours_per_month",
+  "website",
+  "monthly_hours",
   "email",
   "company_id",
   "job_title",
   "phone",
-];
+]);
 
 /** These only keep an id or nothing at all, so there's no value to show. */
-const WITHOUT_VALUES: readonly string[] = ["main_contact", "note", "company_id"];
+const WITHOUT_VALUES: ReadonlySet<string> = new Set(["main_contact", "note", "company_id"]);
 
 /** A step that was ticked, or put back */
 const STEP = "step";
@@ -94,8 +95,8 @@ export function EventRow(props: { row: TTimelineEvent }) {
   const name = row.by?.name ?? t("record_activity.someone");
   const verb = VERBS.find((known) => known === row.verb) ?? "updated";
   const step = row.changes.find(({ field }) => field === STEP);
-  const known = row.changes.filter(({ field }) => FIELDS.includes(field));
-  const withValues = known.filter(({ field }) => !WITHOUT_VALUES.includes(field));
+  const known = row.changes.filter(({ field }) => FIELDS.has(field));
+  const withValues = known.filter(({ field }) => !WITHOUT_VALUES.has(field));
 
   const format = (field: string, value: TActivityValue): string => {
     const words = typeof value === "string" ? WORDS[field]?.[value] : undefined;

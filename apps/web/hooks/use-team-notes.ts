@@ -34,8 +34,5 @@ export const useTimeline = (
 /** Reload the timelines after a note was written, changed or deleted. */
 export const useReloadTimelines = () => {
   const { mutate } = useSWRConfig();
-  return useCallback(
-    () => mutate((key) => typeof key === "string" && key.startsWith(`${TIMELINE_KEY}_`)),
-    [mutate]
-  );
+  return useCallback(() => mutate((key) => typeof key === "string" && key.startsWith(`${TIMELINE_KEY}_`)), [mutate]);
 };

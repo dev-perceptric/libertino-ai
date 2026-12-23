@@ -43,8 +43,7 @@ export const useReloadDeals = () => {
   return useCallback(
     (except?: string) =>
       mutate(
-        (key) =>
-          typeof key === "string" && key !== except && FOLLOWS_DEALS.some((start) => key.startsWith(`${start}_`))
+        (key) => typeof key === "string" && key !== except && FOLLOWS_DEALS.some((start) => key.startsWith(`${start}_`))
       ),
     [mutate]
   );
@@ -62,8 +61,7 @@ export const useDeals = (
   const key = `${DEALS_KEY}_LIST_${workspaceSlug}_${JSON.stringify(filters)}_${sort ?? ""}_${count}`;
   return useSWR(
     canSee && isNeeded ? key : null,
-    () =>
-      loadRows(count, (limit, offset) => dealService.deals(workspaceSlug, { ...filters, sort, limit, offset })),
+    () => loadRows(count, (limit, offset) => dealService.deals(workspaceSlug, { ...filters, sort, limit, offset })),
     { keepPreviousData: true }
   );
 };
@@ -88,15 +86,11 @@ export const useDeal = (workspaceSlug: string, dealId: string) => {
   const canSee = useCanSeeDeals(workspaceSlug);
   const reload = useReloadDeals();
   const key = getDealKey(dealId);
-  const deal = useSWR<TDealDetail, TAnswerError>(
-    canSee ? key : null,
-    () => dealService.deal(workspaceSlug, dealId),
-    {
-      shouldRetryOnError: (error) => error.status !== NOT_FOUND,
-      // A worker changes the deal when it's done
-      refreshInterval: (latest) => (latest?.start_job ? STARTING_REFRESH : 0),
-    }
-  );
+  const deal = useSWR<TDealDetail, TAnswerError>(canSee ? key : null, () => dealService.deal(workspaceSlug, dealId), {
+    shouldRetryOnError: (error) => error.status !== NOT_FOUND,
+    // A worker changes the deal when it's done
+    refreshInterval: (latest) => (latest?.start_job ? STARTING_REFRESH : 0),
+  });
   const { mutate } = deal;
 
   const show = useCallback(
@@ -111,7 +105,12 @@ export const useDeal = (workspaceSlug: string, dealId: string) => {
 };
 
 /** What the form about the start of the work can be filled in with. The amounts of the first month depend on the day. */
-export const useStartChoices = (workspaceSlug: string, dealId: string, startsOn: string | undefined, isNeeded: boolean) => {
+export const useStartChoices = (
+  workspaceSlug: string,
+  dealId: string,
+  startsOn: string | undefined,
+  isNeeded: boolean
+) => {
   const canSee = useCanSeeDeals(workspaceSlug);
   return useSWR<TDealStartChoices, TAnswerError>(
     canSee && isNeeded ? `${DEALS_KEY}_START_${dealId}_${startsOn ?? ""}` : null,

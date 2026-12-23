@@ -33,7 +33,13 @@ const MOST_CHANCE = 100;
 const MOST_CONTACTS = 200;
 const NOBODY = "nobody";
 
-function Fact(props: { label: string; hint?: ReactNode; isEditable?: boolean; className?: string; children: ReactNode }) {
+function Fact(props: {
+  label: string;
+  hint?: ReactNode;
+  isEditable?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
   const { label, hint, isEditable, className, children } = props;
   return (
     <div className={cn("flex min-w-0 flex-col", className)}>
@@ -114,7 +120,7 @@ export const DealFacts = observer(function DealFacts(props: Props) {
         <span className="flex flex-wrap items-center gap-x-3">
           <span className="text-body-sm-semibold tabular-nums">{valueText || nothing}</span>
           {isRetainer && canChange && isOpen && (
-            <Button variant="link" size="sm" stretch="auto" label={t("deals.retainer.change")} onClick={onRetainer} />
+            <Button variant="ghost" size="sm" stretch="auto" label={t("deals.retainer.change")} onClick={onRetainer} />
           )}
         </span>
       </Fact>
@@ -172,7 +178,11 @@ export const DealFacts = observer(function DealFacts(props: Props) {
         ) : (
           <span>{day ? formatDay(day) : nothing}</span>
         )}
-        {deal.is_late && <LateText isLate className="text-caption-md-regular">{t("deals.fields.day_passed")}</LateText>}
+        {deal.is_late && (
+          <LateText isLate className="text-caption-md-regular">
+            {t("deals.fields.day_passed")}
+          </LateText>
+        )}
       </Fact>
     );
   };
@@ -182,7 +192,8 @@ export const DealFacts = observer(function DealFacts(props: Props) {
     const known = contacts?.results ?? [];
     // Someone who's gone from the client in the meantime still shows
     const people = contact && !known.some(({ id }) => id === contact.id) ? [contact, ...known] : known;
-    if (!canChange || !people.length) return <Fact label={label}>{contact ? contact.name || contact.email : nothing}</Fact>;
+    if (!canChange || !people.length)
+      return <Fact label={label}>{contact ? contact.name || contact.email : nothing}</Fact>;
     return (
       <Fact label={label} hint={contact?.name ? contact.email : undefined}>
         <span className="-ms-2">
@@ -197,7 +208,8 @@ export const DealFacts = observer(function DealFacts(props: Props) {
             ]}
             value={contact?.id ?? NOBODY}
             onValueChange={(id) => {
-              if (id && id !== (contact?.id ?? NOBODY)) void changes.save({ main_contact_id: id === NOBODY ? null : id });
+              if (id && id !== (contact?.id ?? NOBODY))
+                void changes.save({ main_contact_id: id === NOBODY ? null : id });
             }}
           />
         </span>

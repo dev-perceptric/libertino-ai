@@ -88,6 +88,19 @@ class TestTheBoard:
 
 
 class TestFilters:
+    def test_the_deals_of_a_main_contact(self, admin, bakery, make_deal):
+        """The page of a contact asks for these, won and lost ones too."""
+        noor, sam = [
+            admin.ok("post", "contacts/", {"name": name, "email": f"{name}@bakery.test", "company_id": str(bakery.id)})
+            for name in ("noor", "sam")
+        ]
+        for name, contact in (("One", noor), ("Two", sam)):
+            admin.ok("patch", f"deals/{make_deal(admin, name=name)['id']}/", {"main_contact_id": contact["id"]})
+        make_deal(admin, name="Three")
+        assert names(admin, f"?contact={noor['id']}&state=all") == ["One"]
+        assert names(admin, f"?contact={bakery.id}&state=all") == []
+        assert admin.call("get", "deals/?contact=1").status_code == 400
+
     def test_state_and_stage(self, admin, ws, make_deal):
         new, talking, _, won, lost = stages_of(ws)
         for stage in (new, talking, won, lost):

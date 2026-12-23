@@ -14,12 +14,7 @@ import { InputField } from "@makeplane/propel/components/input-field";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@makeplane/propel/components/menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@makeplane/propel/components/popover";
 import { SelectField } from "@makeplane/propel/components/select-field";
-import {
-  ChevronDownOutline,
-  ChevronUpOutline,
-  DeleteOutline,
-  MoreHorizontalOutline,
-} from "@makeplane/propel/icons";
+import { ChevronDownOutline, ChevronUpOutline, DeleteOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
 import { ColorSwatchPicker, DragHandle, Sortable } from "@plane/blocks/common";
 import { ConfirmDialog } from "@plane/blocks/dialog";
 import { useTranslation } from "@plane/i18n";
@@ -82,7 +77,12 @@ export function Stages(props: { workspaceSlug: string }) {
     if (!data) return;
     // The new order shows at once
     void mutate({ ...data, stages: [...next, ...closed] }, { revalidate: false });
-    await save(dealService.orderStages(workspaceSlug, next.map(({ id }) => id)));
+    await save(
+      dealService.orderStages(
+        workspaceSlug,
+        next.map(({ id }) => id)
+      )
+    );
   };
 
   const handleStep = async (stage: TDealStage, by: 1 | -1): Promise<void> => {

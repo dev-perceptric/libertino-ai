@@ -154,8 +154,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   };
   const tabs = TABS.filter((value) => !isHidden[value]);
   const tab = tabs.find((value) => value === asked) ?? tabs[0] ?? "requests";
-  const setTab = (next: TClientTab): void =>
-    router.replace(`/${workspaceSlug}/clients/${clientId}/?tab=${next}`, { scroll: false });
+  const setTab = (next: TClientTab): void => router.replace(`/${workspaceSlug}/clients/${clientId}/?tab=${next}`);
 
   const isArchived = !!client?.archived_at;
   const isLead = client?.stage === "lead";

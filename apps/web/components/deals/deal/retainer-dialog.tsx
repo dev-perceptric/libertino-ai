@@ -93,7 +93,9 @@ function RetainerForm(props: Omit<Props, "isOpen">) {
       onClose();
     } catch (error) {
       const { field, error: message } = error as TAnswerError;
-      setErrors({ [field === "months" || field === "amount" ? field : "all"]: message ?? t("client_portal.common.try_again") });
+      setErrors({
+        [field === "months" || field === "amount" ? field : "all"]: message ?? t("client_portal.common.try_again"),
+      });
       setIsSaving(false);
     }
   };

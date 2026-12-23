@@ -78,7 +78,6 @@ export const MyDealSteps = observer(function MyDealSteps(props: { workspaceSlug:
           return (
             <li key={step.id} className="flex items-center gap-3 py-2.5">
               <Checkbox
-                size="lg"
                 aria-label={t("deals.steps.tick", { step: text })}
                 checked={ticked === step.id}
                 disabled={Boolean(ticked)}

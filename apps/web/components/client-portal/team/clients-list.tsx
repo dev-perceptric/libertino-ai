@@ -221,7 +221,9 @@ export const ClientsList = observer(function ClientsList(props: { workspaceSlug:
               shownClients.length > 0 ? (
                 <DataTable<TClientCompany> columns={columns} data={shownClients} keyExtractor={(client) => client.id} />
               ) : (
-                <p className="text-body-sm-regular text-tertiary">{t(inTab.length ? "contacts.client.none_in_stage" : "project_closing.archive_client.none_active")}</p>
+                <p className="text-body-sm-regular text-tertiary">
+                  {t(inTab.length ? "contacts.client.none_in_stage" : "project_closing.archive_client.none_active")}
+                </p>
               )
             ) : error ? (
               <PortalLoadError onRetry={() => void mutate()} />

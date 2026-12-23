@@ -80,7 +80,9 @@ export const useValueTexts = (): TValueTexts => {
       };
       const base = kind === "retainer" ? getRetainer() : money;
       const text = isFull && value_comes_from === "rough" ? t("deals.value.rough", { value: base }) : base;
-      return has_open_hours ? t(isFull ? "deals.value.plus_hours" : "deals.value.plus_hours_short", { value: text }) : text;
+      return has_open_hours
+        ? t(isFull ? "deals.value.plus_hours" : "deals.value.plus_hours_short", { value: text })
+        : text;
     };
     return { short: (value) => write(value, false), full: (value) => write(value, true) };
   }, [t, formatMoney]);

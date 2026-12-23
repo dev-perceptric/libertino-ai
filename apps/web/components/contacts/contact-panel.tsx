@@ -171,15 +171,10 @@ export const ContactPanel = observer(function ContactPanel(props: Props) {
             <DrawerHeaderContent>
               <DrawerTitle>{name}</DrawerTitle>
             </DrawerHeaderContent>
-            <DrawerHeaderActions>
+            <DrawerHeaderActions side="end">
               <DrawerClose
                 render={
-                  <IconButton
-                    variant="ghost"
-                    size="md"
-                    aria-label={t("close")}
-                    icon={<Icon icon={CloseOutline} />}
-                  />
+                  <IconButton variant="ghost" size="md" aria-label={t("close")} icon={<Icon icon={CloseOutline} />} />
                 }
               />
             </DrawerHeaderActions>

@@ -91,6 +91,7 @@ export const StepForm = observer(function StepForm(props: Props) {
         <InputField
           ref={inputRef}
           size="md"
+          orientation="vertical"
           name="step"
           autoComplete="off"
           aria-label={t("deals.steps.text")}

@@ -65,12 +65,7 @@ export const BaseKanbanGroup = observer(function BaseKanbanGroup<T extends IBase
         {renderGroupHeader ? (
           renderGroupHeader({ group, itemCount, isCollapsed, onToggleGroup })
         ) : (
-          <GroupHeader
-            group={group}
-            itemCount={itemCount}
-            isCollapsed={isCollapsed}
-            onToggleGroup={onToggleGroup}
-          />
+          <GroupHeader group={group} itemCount={itemCount} isCollapsed={isCollapsed} onToggleGroup={onToggleGroup} />
         )}
       </div>
 

@@ -29,7 +29,7 @@ function LinkedNumber(props: { text: string; onClick?: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="text-body-sm-regular text-secondary underline decoration-subtle underline-offset-4 hover:text-primary"
+      className="decoration-subtle text-body-sm-regular text-secondary underline underline-offset-4 hover:text-primary"
     >
       {text}
     </button>

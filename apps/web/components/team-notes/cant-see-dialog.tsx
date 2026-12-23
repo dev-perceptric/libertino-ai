@@ -60,9 +60,7 @@ export function CantSeeDialog(props: Props) {
         <DialogMain>
           <DialogHeader>
             <DialogHeading>
-              <DialogTitle>
-                {t("team_notes.cant_see.title", { names: getNames(last), count: last.length })}
-              </DialogTitle>
+              <DialogTitle>{t("team_notes.cant_see.title", { names: getNames(last), count: last.length })}</DialogTitle>
             </DialogHeading>
           </DialogHeader>
           <DialogBody>

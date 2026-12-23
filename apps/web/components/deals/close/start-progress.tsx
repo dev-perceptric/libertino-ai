@@ -20,7 +20,7 @@ import { winWizard } from "../opener";
 const templatesService = new ProjectTemplatesService();
 
 const EVERY_SECOND = 1000;
-const RUNNING: readonly string[] = ["waiting", "working"];
+const RUNNING: ReadonlySet<string> = new Set(["waiting", "working"]);
 
 type Props = {
   workspaceSlug: string;
@@ -35,7 +35,7 @@ export function StartProgress(props: Props) {
   const { workspaceSlug, deal, jobId, onEnd } = props;
   // hooks
   const { data: build } = useSWR(`DEAL_BUILD_${jobId}`, () => templatesService.build(workspaceSlug, jobId), {
-    refreshInterval: (latest) => (!latest || RUNNING.includes(latest.state) ? EVERY_SECOND : 0),
+    refreshInterval: (latest) => (!latest || RUNNING.has(latest.state) ? EVERY_SECOND : 0),
   });
   const { t } = useTranslation();
   // derived values

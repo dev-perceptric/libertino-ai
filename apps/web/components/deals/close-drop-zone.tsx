@@ -54,7 +54,7 @@ export function CloseDropZones(props: { onWon: (dealId: string) => void; onLost:
     <div
       aria-hidden="true"
       className={cn(
-        "absolute inset-x-page-x bottom-4 z-10 mx-auto flex max-w-xl gap-3 transition-opacity motion-reduce:transition-none",
+        "inset-x-page-x absolute bottom-4 z-10 mx-auto flex max-w-xl gap-3 transition-opacity motion-reduce:transition-none",
         isDragging ? "opacity-100" : "pointer-events-none opacity-0"
       )}
     >

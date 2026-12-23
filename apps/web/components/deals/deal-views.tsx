@@ -47,7 +47,11 @@ const MAX_NAME = 80;
 type TPart = Pick<TDealViewPayload, "layout" | "filters" | "sort">;
 
 const getPart = ({ layout, filters, sort }: TDealsShown): TPart => ({ layout, filters, sort: sort ?? "" });
-const getSavedPart = ({ layout, filters, sort }: TDealView): TPart => ({ layout, filters: cleanFilters(filters), sort });
+const getSavedPart = ({ layout, filters, sort }: TDealView): TPart => ({
+  layout,
+  filters: cleanFilters(filters),
+  sort,
+});
 
 type TFormProps = {
   workspaceSlug: string;
@@ -165,7 +169,9 @@ export const DealViews = observer(function DealViews(props: Props) {
   // derived values
   const view = views?.find(({ id }) => id === shown.viewId);
   const part = getPart(shown);
-  const isChanged = view ? !isEqual(getSavedPart(view), part) : Object.keys(part.filters).length > 0 || Boolean(part.sort);
+  const isChanged = view
+    ? !isEqual(getSavedPart(view), part)
+    : Object.keys(part.filters).length > 0 || Boolean(part.sort);
 
   const openForm = (form: "new" | "edit"): void => {
     setRun(run + 1);

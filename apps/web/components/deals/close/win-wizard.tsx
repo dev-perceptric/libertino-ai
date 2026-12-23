@@ -141,8 +141,7 @@ const WinSteps = observer(function WinSteps(props: Props) {
               : dealService.win(workspaceSlug, deal.id, start))
           );
         } catch (startError) {
-          refusal =
-            (startError as TAnswerError).error ?? t(deal.isWon ? "deals.win.not_started" : "deals.win.failed");
+          refusal = (startError as TAnswerError).error ?? t(deal.isWon ? "deals.win.not_started" : "deals.win.failed");
           throw startError;
         }
       },
@@ -241,7 +240,11 @@ const WinSteps = observer(function WinSteps(props: Props) {
               title: t("project_templates.new.roles_question"),
               description: t("project_templates.new.roles_description"),
               content: (
-                <RolesField roles={template.roles} value={answers.roles ?? {}} onChange={(roles) => change({ roles })} />
+                <RolesField
+                  roles={template.roles}
+                  value={answers.roles ?? {}}
+                  onChange={(roles) => change({ roles })}
+                />
               ),
             },
           ]

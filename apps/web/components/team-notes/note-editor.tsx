@@ -13,7 +13,7 @@ import { CommentBox } from "@plane/blocks/comment-box";
 import { EIssueCommentAccessSpecifier } from "@plane/constants";
 import type { EditorRefApi } from "@plane/editor";
 import { useTranslation } from "@plane/i18n";
-import type { TCantSee, TTeamNote, TTeamNoteFile, TTeamNotePayload } from "@plane/types";
+import type { TCantSee, TClientFile, TTeamNote, TTeamNotePayload } from "@plane/types";
 import { isCommentEmpty } from "@plane/utils";
 // components
 import { ClientFilePicker } from "@/components/client-portal/common/file-picker";
@@ -48,7 +48,7 @@ export const NoteEditor = observer(function NoteEditor(props: Props) {
   const { workspaceSlug, id, note, onSave, onCancel } = props;
   // states
   const [html, setHtml] = useState(note?.html ?? EMPTY);
-  const [files, setFiles] = useState<TTeamNoteFile[]>(note?.files ?? []);
+  const [files, setFiles] = useState<Pick<TClientFile, "id" | "name" | "size">[]>(note?.files ?? []);
   const [isUploading, setIsUploading] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const [isSaving, setIsSaving] = useState(false);

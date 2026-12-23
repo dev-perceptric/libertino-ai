@@ -87,9 +87,7 @@ export const TeamNote = observer(function TeamNote(props: Props) {
               </Link>
             )}
             <Moment at={row.at} />
-            {note.is_edited && (
-              <span className="text-caption-md-regular text-tertiary">{t("team_notes.edited")}</span>
-            )}
+            {note.is_edited && <span className="text-caption-md-regular text-tertiary">{t("team_notes.edited")}</span>}
           </p>
           {(note.can_edit || note.can_delete) && !isEditing && (
             <Menu>
@@ -151,11 +149,7 @@ export const TeamNote = observer(function TeamNote(props: Props) {
             {note.files.length > 0 && (
               <div className="flex flex-col gap-2 sm:max-w-md">
                 {note.files.map((file) => (
-                  <ClientFileRow
-                    key={file.id}
-                    file={file}
-                    href={teamNoteService.getFileUrl(workspaceSlug, file.id)}
-                  />
+                  <ClientFileRow key={file.id} file={file} href={teamNoteService.getFileUrl(workspaceSlug, file.id)} />
                 ))}
               </div>
             )}

@@ -54,7 +54,9 @@ export const StageBar = observer(function StageBar(props: Props) {
             {isWon ? t("deals.closed.won", { date }) : lostText}
           </span>
           {deal.lost_note && (
-            <span className="text-body-xs-regular break-words whitespace-pre-wrap text-secondary">{deal.lost_note}</span>
+            <span className="text-body-xs-regular break-words whitespace-pre-wrap text-secondary">
+              {deal.lost_note}
+            </span>
           )}
         </span>
         {deal.can_reopen && canMove && (

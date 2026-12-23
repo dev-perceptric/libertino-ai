@@ -42,6 +42,12 @@ const PAGE = 50;
 const TABLE_WIDTH = 760;
 const EVERYONE = "all";
 
+const renderText = (text: string) => (
+  <span className="block max-w-56 truncate text-body-xs-regular text-secondary" title={text || undefined}>
+    {text}
+  </span>
+);
+
 /** Everyone the team talks to, at every client and at none. */
 export const ContactsPage = observer(function ContactsPage(props: { workspaceSlug: string }) {
   const { workspaceSlug } = props;
@@ -88,12 +94,6 @@ export const ContactsPage = observer(function ContactsPage(props: { workspaceSlu
       size="sm"
       label={t(PORTAL_TEXTS[contact.portal])}
     />
-  );
-
-  const renderText = (text: string) => (
-    <span className="block max-w-56 truncate text-body-xs-regular text-secondary" title={text || undefined}>
-      {text}
-    </span>
   );
 
   const columns: DataTableColumn<TContact>[] = [

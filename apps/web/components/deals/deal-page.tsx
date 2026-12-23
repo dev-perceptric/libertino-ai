@@ -28,7 +28,7 @@ import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { Header } from "@plane/blocks/layout";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
-import type { TDealDetail } from "@plane/types";
+import type { TDealDetail, TDealStage } from "@plane/types";
 // components
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
@@ -96,6 +96,11 @@ const DealBody = observer(function DealBody(props: {
     void reload();
   }, [reload]);
 
+  const handleMove = async (stage: TDealStage): Promise<void> => {
+    const isMoved = await changes.run(() => dealService.move(workspaceSlug, deal.id, stage.id));
+    if (isMoved) setAnnouncement(t("deals.move.done", { stage: names.stage(stage) }));
+  };
+
   const handleDelete = async (): Promise<void> => {
     setIsDeleting(true);
     try {
@@ -115,13 +120,17 @@ const DealBody = observer(function DealBody(props: {
         <h1 className="min-w-0 text-h4-semibold break-words text-primary">{deal.name}</h1>
         <p className="text-body-sm-regular break-words text-tertiary">
           {deal.client.can_open ? (
-            <Link href={`/${workspaceSlug}/clients/${deal.client.id}/`} className="hover:text-secondary hover:underline">
+            <Link
+              href={`/${workspaceSlug}/clients/${deal.client.id}/`}
+              className="hover:text-secondary hover:underline"
+            >
               {deal.client.name}
             </Link>
           ) : (
             deal.client.name
           )}
-          {deal.people.length > 0 && ` · ${t("deals.people.with", { names: deal.people.map(({ name }) => name).join(", ") })}`}
+          {deal.people.length > 0 &&
+            ` · ${t("deals.people.with", { names: deal.people.map(({ name }) => name).join(", ") })}`}
         </p>
         {!deal.can_edit && (
           <p className="text-body-sm-regular text-secondary">
@@ -133,7 +142,10 @@ const DealBody = observer(function DealBody(props: {
         <StartProgress workspaceSlug={workspaceSlug} deal={deal} jobId={jobId} onEnd={handleJobEnd} />
       ) : (
         deal.start_job && (
-          <p role="status" className="rounded-lg border border-subtle bg-layer-1 px-4 py-3 text-body-sm-regular text-secondary">
+          <p
+            role="status"
+            className="rounded-lg border border-subtle bg-layer-1 px-4 py-3 text-body-sm-regular text-secondary"
+          >
             {t("deals.starting")}
           </p>
         )
@@ -143,12 +155,7 @@ const DealBody = observer(function DealBody(props: {
           deal={deal}
           stages={stages.stages}
           canMove={canChange}
-          onMove={(stage) =>
-            void changes.run(() => dealService.move(workspaceSlug, deal.id, stage.id)).then((isMoved) => {
-              if (isMoved) setAnnouncement(t("deals.move.done", { stage: names.stage(stage) }));
-              return isMoved;
-            })
-          }
+          onMove={(stage) => void handleMove(stage)}
           onReopen={() => setDialog("reopen")}
         />
       )}

@@ -143,7 +143,10 @@ export function DealList(props: Props) {
   ];
 
   const renderCard = (deal: TDeal) => (
-    <li key={deal.id} className="relative flex flex-col gap-2 p-4 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-accent-strong">
+    <li
+      key={deal.id}
+      className="relative flex flex-col gap-2 p-4 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-accent-strong"
+    >
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-col">
           <Link

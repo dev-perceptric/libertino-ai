@@ -85,7 +85,6 @@ export const DealSteps = observer(function DealSteps(props: Props) {
     return (
       <li key={step.id} className="flex min-h-10 items-center gap-3">
         <Checkbox
-          size="lg"
           aria-label={t(isDone ? "deals.steps.reopen" : "deals.steps.tick", { step: getText(step) })}
           checked={isDone}
           disabled={!step.can_edit || !canTick}
@@ -119,7 +118,9 @@ export const DealSteps = observer(function DealSteps(props: Props) {
               value={step.due_on ? parseDay(step.due_on) : null}
               onChange={(date) =>
                 void changes.run(() =>
-                  dealService.updateStep(workspaceSlug, step.id, { due_on: date ? (toPayloadDate(date) ?? null) : null })
+                  dealService.updateStep(workspaceSlug, step.id, {
+                    due_on: date ? (toPayloadDate(date) ?? null) : null,
+                  })
                 )
               }
               placeholder={t("deals.steps.by_when")}
