@@ -1,0 +1,791 @@
+{
+  "automation_rules": {
+    "title": "Automations",
+    "project_title": "Rules",
+    "description": "Rules that do the small steps for you, such as telling a client when their request is done.",
+    "project_description": "Rules that work in this project. Some of them work in the whole workspace.",
+    "read_only": "Ask a workspace admin or project lead to change a rule.",
+    "new": "New rule",
+    "tabs": {
+      "rules": "Your rules",
+      "recipes": "Ready-made"
+    },
+    "empty": {
+      "title": "No rules yet",
+      "description": "Start with a ready-made one, or make your own.",
+      "read_only": "When an admin adds a rule, you can read here what it does.",
+      "browse": "See ready-made rules"
+    },
+    "state": {
+      "on": "On",
+      "off": "Off",
+      "paused": "Paused",
+      "switch": "Turn {name} on or off"
+    },
+    "row": {
+      "everywhere": "Every project",
+      "hidden": "{count, plural, one {# project you can't open} other {# projects you can't open}}",
+      "owner": "By {name}",
+      "no_owner": "Nobody owns it",
+      "never": "Hasn't run yet",
+      "last_run": {
+        "waiting": "Started {date}",
+        "done": "Last ran {date}",
+        "skipped": "Skipped {date}",
+        "failed": "Failed {date}"
+      },
+      "actions": "What you can do with {name}",
+      "no_project": "No project yet"
+    },
+    "action": {
+      "open": "Open",
+      "copy": "Copy",
+      "rename": "Rename",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "save": "Save",
+      "fix": "Fix it",
+      "turn_on": "Turn on",
+      "turn_on_again": "Turn on again",
+      "take_over": "Take over and turn on",
+      "remove": "Remove",
+      "move_up": "Move up",
+      "move_down": "Move down",
+      "more": "Show more"
+    },
+    "copy_name": "Copy of {name}",
+    "toast": {
+      "on": "This rule is on",
+      "on_description": "It starts from now.",
+      "left_alone": "{count, plural, one {It starts from now, so it leaves # older one alone.} other {It starts from now, so it leaves # older ones alone.}}",
+      "off": "This rule is off",
+      "copied": "Copied. The copy is off, so you can change it first.",
+      "saved": "Rule saved",
+      "deleted": "Rule deleted",
+      "not_changed": "The rule didn't change",
+      "not_saved": "The rule wasn't saved",
+      "not_copied": "The rule wasn't copied",
+      "not_deleted": "The rule wasn't deleted",
+      "missing": "Something is still missing",
+      "missing_description": "Fill it in, then turn the rule on."
+    },
+    "rename": {
+      "title": "Rename this rule",
+      "name": "Name"
+    },
+    "delete": {
+      "title": "Delete {name}?",
+      "description": "It stops right away. What it did stays as it is.",
+      "keep": "Keep it"
+    },
+    "pause_all": {
+      "action": "Pause all rules",
+      "title": "Pause all rules?",
+      "description": "Nothing runs until you start them again. Whatever comes up in the meantime is skipped.",
+      "keep": "Keep them running",
+      "paused": "All rules are paused",
+      "paused_by": "{name} did this on {date}.",
+      "resume": "Start them again",
+      "resumed": "The rules are running again",
+      "failed": "That didn't work"
+    },
+    "paused": {
+      "owner_left": "{name} left, so this rule paused. Take it over to start it again.",
+      "owner_gone": "Its owner left, so this rule paused. Take it over to start it again.",
+      "owner_lost_access": "{name} can't do everything this rule does anymore, so it paused. Take it over to start it again.",
+      "missing": "Something this rule needs is gone or empty, so it paused. Fix it, then turn it on again.",
+      "failing": "It failed ten times in a row, so it paused. Look at what happened, then turn it on again.",
+      "too_many": "It ran 200 times in ten minutes, so we stopped it. Check when it starts, then turn it on again."
+    },
+    "take_over": {
+      "title": "Take over {name}?",
+      "description": "You'll become the owner. Rules act with their owner's access, so this one can then do what you can do."
+    },
+    "sentence": {
+      "title": "How it reads",
+      "where": "Where",
+      "when": "When",
+      "for": "For",
+      "if": "If",
+      "then": "Then",
+      "no_when": "Pick when it starts",
+      "no_then": "Pick what it does",
+      "blank": "…",
+      "unknown": "something you can't open",
+      "always": "Always",
+      "more": "{count, plural, one {and # more} other {and # more}}"
+    },
+    "groups": {
+      "work_item": "Work items",
+      "request": "Requests",
+      "review": "Reviews",
+      "project": "Projects",
+      "client": "Clients",
+      "client_contact": "People at a client",
+      "time_entry": "Time",
+      "clock": "Clock"
+    },
+    "when": {
+      "work_item": {
+        "created": "A work item is made",
+        "changed": "A work item changes",
+        "commented": "Someone comments on a work item",
+        "late": "Work is late"
+      },
+      "request": {
+        "created": "A client sends a request",
+        "accepted": "A request is accepted",
+        "declined": "A request is declined",
+        "finished": "A client's request is done",
+        "waits": "A request waits for an answer"
+      },
+      "review": {
+        "sent": "Work is sent to a client for review",
+        "approved": "A client approves work",
+        "changes": "A client asks for changes",
+        "waits": "A review waits for the client"
+      },
+      "project": {
+        "created": "A project is made",
+        "health_changed": "The health of a project changes"
+      },
+      "client": {
+        "created": "You add a client",
+        "contact_joined": "Someone at a client signs in for the first time"
+      },
+      "time_entry": {
+        "logged": "Someone logs time"
+      },
+      "clock": "At a set time"
+    },
+    "when_days": {
+      "work_item": {
+        "late": "{days, plural, one {Work is late by # day} other {Work is late by # days}}"
+      },
+      "request": {
+        "waits": "{days, plural, one {A request waits for an answer for # day} other {A request waits for an answer for # days}}"
+      },
+      "review": {
+        "waits": "{days, plural, one {A review waits for the client for # day} other {A review waits for the client for # days}}"
+      }
+    },
+    "when_field": "{when}: {field}",
+    "clock": {
+      "day": "Every day at {time}",
+      "week": {
+        "0": "Every Monday at {time}",
+        "1": "Every Tuesday at {time}",
+        "2": "Every Wednesday at {time}",
+        "3": "Every Thursday at {time}",
+        "4": "Every Friday at {time}",
+        "5": "Every Saturday at {time}",
+        "6": "Every Sunday at {time}"
+      },
+      "month": "On day {day} of every month at {time}",
+      "month_end": "On the last day of every month at {time}"
+    },
+    "each": {
+      "work_item": "Every work item",
+      "request": "Every request that waits for an answer",
+      "review": "Every review that waits for the client",
+      "project": "Every project",
+      "client": "Every client"
+    },
+    "each_list": "{each}, in one message",
+    "each_which": "{each} ({which})",
+    "field": {
+      "name": "Name",
+      "project": "Project",
+      "client": "Client",
+      "person": "Assigned to",
+      "made_by": "Made by",
+      "state": "State",
+      "state_group": "Kind of state",
+      "priority": "Priority",
+      "label": "Label",
+      "module": "Module",
+      "start_date": "Start date",
+      "due_date": "Due date",
+      "completed_at": "Finished on",
+      "created_at": "Made on",
+      "is_late": "Late",
+      "is_shared": "Shared with the client",
+      "by_client": "Comment by a client",
+      "request_type": "Kind of request",
+      "version": "Version",
+      "lead": "Lead",
+      "health": "Health",
+      "last_update": "Last update",
+      "minutes": "Time logged",
+      "date": "Day",
+      "is_billable": "Billable",
+      "text": "Text"
+    },
+    "op": {
+      "is": "is",
+      "is_not": "isn't",
+      "contains": "contains",
+      "more": "is more than",
+      "less": "is less than",
+      "after": "is after",
+      "before": "is before",
+      "empty": "is empty",
+      "not_empty": "isn't empty",
+      "changed_from": "changed from",
+      "changed_to": "changed to"
+    },
+    "condition": {
+      "is": "{field} is {value}",
+      "is_not": "{field} isn't {value}",
+      "contains": "{field} contains {value}",
+      "more": "{field} is more than {value}",
+      "less": "{field} is less than {value}",
+      "after": "{field} is after {value}",
+      "before": "{field} is before {value}",
+      "empty": "{field} is empty",
+      "not_empty": "{field} isn't empty",
+      "changed_from": "{field} changed from {value}",
+      "changed_to": "{field} changed to {value}",
+      "yes_no": "{field}: {value}"
+    },
+    "yes": "Yes",
+    "no": "No",
+    "choice": {
+      "urgent": "Urgent",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "none": "None",
+      "backlog": "Backlog",
+      "unstarted": "To do",
+      "started": "Started",
+      "completed": "Done",
+      "cancelled": "Cancelled",
+      "on_track": "On track",
+      "at_risk": "At risk",
+      "off_track": "Off track"
+    },
+    "role": {
+      "assigned": "Whoever is assigned",
+      "made_by": "Whoever made it",
+      "lead": "The project lead",
+      "project_admins": "The project admins",
+      "workspace_admins": "The workspace admins",
+      "sent_by": "Whoever sent the review",
+      "author": "Whoever wrote the last update",
+      "person": "Whoever logged the time"
+    },
+    "day": {
+      "ago": "{days, plural, one {# day ago} other {# days ago}}",
+      "today": "today",
+      "ahead": "{days, plural, one {# day from today} other {# days from today}}",
+      "today_calendar": "{days, plural, one {# day after today} other {# days after today}}",
+      "today_working": "{days, plural, one {# working day after today} other {# working days after today}}",
+      "due_date_calendar": "{days, plural, one {# day after the due date} other {# days after the due date}}",
+      "due_date_working": "{days, plural, one {# working day after the due date} other {# working days after the due date}}",
+      "today_calendar_before": "{days, plural, one {# day before today} other {# days before today}}",
+      "today_working_before": "{days, plural, one {# working day before today} other {# working days before today}}",
+      "due_date_calendar_before": "{days, plural, one {# day before the due date} other {# days before the due date}}",
+      "due_date_working_before": "{days, plural, one {# working day before the due date} other {# working days before the due date}}"
+    },
+    "day_unit": {
+      "today_calendar": "days after today",
+      "today_working": "working days after today",
+      "due_date_calendar": "days after the due date",
+      "due_date_working": "working days after the due date",
+      "due_date_calendar_before": "days before the due date",
+      "due_date_working_before": "working days before the due date"
+    },
+    "do": {
+      "tell": "Tell someone",
+      "email_client": "Email the client",
+      "change": "Change the work item",
+      "make_work_item": "Make a work item",
+      "comment": "Add a comment",
+      "ask_update": "Ask the project lead for an update"
+    },
+    "then": {
+      "tell": "Tell: {people}",
+      "tell_by_email": "Tell, by email too: {people}",
+      "email_client": "Email the client: {subject}",
+      "change": "Change the work item. {changes}",
+      "value": "{field}: {value}",
+      "add_value": "{field}: add {value}",
+      "make_work_item": "Make a work item: {name}",
+      "comment_team": "Add a comment for the team",
+      "comment_client": "Add a comment for the client"
+    },
+    "builder": {
+      "new_title": "New rule",
+      "gone": "This rule isn't here anymore",
+      "gone_description": "Someone deleted it, or you can't open it.",
+      "back": "Back to all rules",
+      "tabs": {
+        "rule": "Rule",
+        "runs": "What happened",
+        "history": "History"
+      },
+      "name": "Name",
+      "name_placeholder": "Such as: Remind clients about reviews",
+      "name_required": "Give your rule a name.",
+      "not_saved": "You have changes that aren't saved yet.",
+      "new_hint": "Save it off, test it, then turn it on.",
+      "undo": "Undo changes",
+      "undo_title": "Undo your changes?",
+      "undo_description": "The rule goes back to how it was last saved.",
+      "leave": "Leave this page? Your changes aren't saved yet.",
+      "save_and_turn_on": "Save and turn on",
+      "missing_title": "Something is still missing",
+      "missing_description": "Fill in the marked parts to turn the rule on.",
+      "became_owner": "You're the owner now",
+      "conflict_title": "{name} changed this rule while you were working on it",
+      "conflict_someone": "Someone changed this rule while you were working on it",
+      "conflict_description": "Load the new version, or copy yours to a new rule first.",
+      "conflict_load": "Load the new version",
+      "conflict_copy": "Copy mine to a new rule",
+      "removed_parts": "Some parts don't fit anymore, so we removed them",
+      "owner": "Acts with the access of {name}",
+      "replace_owner_title": "Save your changes?",
+      "removed_ok": "Got it"
+    },
+    "where": {
+      "title": "Where",
+      "everywhere": "In every project",
+      "everywhere_description": "Every project you work in, new ones too.",
+      "some": "Only in some projects",
+      "projects": "Projects",
+      "pick_projects": "Pick projects",
+      "project": "Project",
+      "pick_project": "Pick a project",
+      "search": "Search projects",
+      "no_projects": "No project with that name",
+      "label": "Where it works"
+    },
+    "when_card": {
+      "title": "When",
+      "description": "What starts the rule",
+      "label": "It starts when",
+      "placeholder": "Pick when it starts",
+      "days": "After how many days",
+      "field": "Which change",
+      "any_field": "Any change",
+      "include_bulk": "Run it for imports and for changes to many at once too",
+      "every": "How often",
+      "every_day": "Every day",
+      "every_week": "Every week",
+      "every_month": "Every month",
+      "weekday": "Day of the week",
+      "month_day": "Day of the month",
+      "last_day": "The last day",
+      "month_day_hint": "Shorter months use their last day.",
+      "time": "Time",
+      "time_hint": "In your workspace's timezone.",
+      "for_label": "What it goes through",
+      "once": "Nothing, do this once",
+      "as_each": "One by one",
+      "as_list": "One message with the whole list",
+      "as_label": "How",
+      "list_title": "Which ones",
+      "list_hint": "Add at least one filter.",
+      "matches": "{total, plural, =0 {None match right now} one {# matches right now} other {# match right now}}",
+      "matches_limit": "The first {limit} are done each time. Add a filter to narrow it down.",
+      "counting": "Counting",
+      "count_failed": "We couldn't count them. Your rule still works."
+    },
+    "if_card": {
+      "title": "If",
+      "description": "Leave this empty to run it every time",
+      "join": "How the conditions work together",
+      "all": "All of these are true",
+      "any": "Any of these is true",
+      "add": "Add a condition",
+      "add_filter": "Add a filter",
+      "add_group": "Add a group",
+      "group": "Group",
+      "field": "What to look at",
+      "op": "How to compare",
+      "value": "Value",
+      "pick_field": "Pick something",
+      "pick_op": "Compare",
+      "pick_value": "Pick a value",
+      "search": "Search",
+      "no_results": "Nothing found",
+      "remove": "Remove this condition",
+      "remove_group": "Remove this group",
+      "one_project": "To use states, labels and modules, pick one project under Where.",
+      "minutes_hint": "In hours, such as 1.5.",
+      "date_kind": "Kind of date",
+      "fixed_date": "A date",
+      "days_ahead": "Days from today",
+      "days_ago": "Days ago",
+      "more_values": "+{count}",
+      "select_all": "Select all",
+      "start_first": "Pick when the rule starts first"
+    },
+    "then_card": {
+      "title": "Then",
+      "description": "What the rule does, from top to bottom",
+      "step": "Step {number}",
+      "add": "Add a step",
+      "limit": "A rule has ten steps at most.",
+      "people": "Who",
+      "pick_people": "Pick people",
+      "search_people": "Search people",
+      "no_people": "Nobody with that name",
+      "roles": "By role",
+      "message": "Message",
+      "message_placeholder": "Type '{' to add a name, a link and more",
+      "by_email": "Send it by email too",
+      "subject": "Subject",
+      "client_note": "It goes to everyone at the client who can open the portal, and only for shared work. A client gets five messages from rules a day at most.",
+      "request_finished_note": "Clients already get a short email when their request is done. This one comes on top.",
+      "change_add": "Add something to change",
+      "change_none": "Pick what to change.",
+      "stays": "Stays as it is",
+      "how": "How",
+      "add_to": "Add to who's there",
+      "replace": "Replace who's there",
+      "add_labels": "Add these labels",
+      "replace_labels": "Replace all labels",
+      "project": "Project",
+      "same_project": "The same project",
+      "client_project": "The client's project",
+      "work_item_name": "Name",
+      "work_item_text": "Description",
+      "no_due_date": "No due date",
+      "days": "Number of days",
+      "count_from": "Counted from",
+      "no_labels": "No labels",
+      "nobody": "Nobody",
+      "comment_for": "Who reads it",
+      "comment_team": "Only the team",
+      "comment_client": "The client too",
+      "ask_update_note": "The project lead gets a message and an email that ask how the project is going.",
+      "doesnt_fit": "This step doesn't fit how the rule starts. Remove it, or pick another start."
+    },
+    "word": {
+      "insert": "Insert",
+      "list_label": "Things that fill themselves in",
+      "none": "Nothing starts with that",
+      "not_for_client": "Stays empty, because clients don't see it: {words}",
+      "unknown": "Stays as you typed it, because we don't know it: {words}",
+      "name": "Name",
+      "key": "Key, such as WEB-4",
+      "link": "Link",
+      "client": "Client",
+      "project": "Project",
+      "state": "State",
+      "priority": "Priority",
+      "due_date": "Due date",
+      "people": "Whoever is assigned",
+      "made_by": "Whoever made it",
+      "lead": "Project lead",
+      "today": "Today's date",
+      "today_later": "5 working days after today",
+      "person": "Whoever logged the time",
+      "minutes": "Minutes",
+      "date": "Day",
+      "version": "Version",
+      "health": "Health",
+      "comment": "The comment",
+      "author": "Whoever wrote the comment",
+      "contact": "Name of the person you write to",
+      "list": "The whole list",
+      "count": "How many there are",
+      "new_item": "The work item an earlier step made",
+      "new_item_link": "Link to that work item"
+    },
+    "preview": {
+      "title": "Preview",
+      "with": "With {name}",
+      "to": "To {names}",
+      "more_people": "{count, plural, one {and # more person} other {and # more people}}",
+      "loading": "Making a preview",
+      "none": "There's nothing to show it with yet.",
+      "failed": "We couldn't make a preview. Check the parts above.",
+      "other": "Show it with"
+    },
+    "test": {
+      "action": "Test",
+      "title": "Test this rule",
+      "description": "Nothing is changed or sent.",
+      "save_first": "Save first, so you test what you see.",
+      "record": "Try it with",
+      "search": "Search",
+      "no_records": "There's nothing to test with yet",
+      "no_records_description": "Make one first, then come back.",
+      "no_results": "Nothing found",
+      "load_failed": "We couldn't load anything to test with",
+      "run": "Test",
+      "failed": "The test didn't work",
+      "matches": "The rule would run",
+      "no_match": "The rule wouldn't run",
+      "no_match_steps": "This is what it would do otherwise.",
+      "conditions": "Conditions",
+      "list_conditions": "In the list",
+      "is_true": "True",
+      "is_false": "Not true",
+      "cannot_tell": "Only a real change can tell",
+      "steps": "Steps",
+      "would": "Would happen",
+      "skipped": "Would be skipped",
+      "error": "Wouldn't work",
+      "send_to_me": "Send the message to me",
+      "sent": "Sent. Check your email.",
+      "not_sent": "The message wasn't sent",
+      "close": "Close"
+    },
+    "change_line": "{field}: from {old} to {new}",
+    "change_new": "{field}: {new}",
+    "change_gone": "{field}: {old} is removed",
+    "runs": {
+      "filter": "Show",
+      "all": "All",
+      "state": {
+        "waiting": "Busy",
+        "done": "Done",
+        "skipped": "Skipped",
+        "failed": "Failed"
+      },
+      "empty": "Nothing yet",
+      "empty_description": "Turn the rule on, and you'll see here what it does.",
+      "empty_on": "The rule is on and waits. You'll see here what it does.",
+      "empty_filter": "Nothing here",
+      "empty_filter_description": "Pick another filter to see the rest.",
+      "kept": "We keep this for 90 days.",
+      "by": "Started by {name}",
+      "by_clock": "Started by the clock",
+      "by_mark": "It passed the line",
+      "whole_list": "The whole list",
+      "retry": "Try again",
+      "retried": "It's trying again",
+      "not_retried": "It couldn't try again",
+      "counts": {
+        "waiting": "{count, plural, one {# busy} other {# busy}}",
+        "done": "{count, plural, one {# done} other {# done}}",
+        "skipped": "{count, plural, one {# skipped} other {# skipped}}",
+        "failed": "{count, plural, one {# failed} other {# failed}}"
+      },
+      "open_record": "Open {name}"
+    },
+    "step_done": {
+      "tell": "Told {names}",
+      "email_client": "Emailed {names}",
+      "change": "Changed the work item",
+      "make_work_item": "Made {name}",
+      "comment": "Added a comment",
+      "ask_update": "Asked {names} for an update"
+    },
+    "reason": {
+      "condition": "Skipped. {field} is {value}.",
+      "condition_plain": "Skipped. This wasn't true: {field}",
+      "none_true": "Skipped, because none of the conditions are true",
+      "three_in_a_row": "Skipped, because three rules already ran one after the other",
+      "itself": "Skipped, because this rule made the change itself",
+      "same_record_again": "Skipped, because it ran for this one five times in ten minutes",
+      "turned_off": "Skipped, because the rule was off by then",
+      "record_gone": "Skipped, because it was deleted by then",
+      "nothing_matched": "Skipped, because nothing matched",
+      "too_late": "Skipped, because it was more than six hours late",
+      "interrupted": "It stopped halfway. Check what was done, then try again.",
+      "step": "One of its steps failed",
+      "only_first": "It did the first {limit} of {total}. Add a filter to narrow it down.",
+      "other": "Something unexpected happened"
+    },
+    "step": {
+      "no_people": "There was nobody to tell",
+      "cannot_open": "Left out, because they can't open this: {names}",
+      "not_on_project": "Left out, because they aren't in the project: {names}",
+      "already_so": "It was like that already",
+      "not_shared": "Not sent, because the client can't see this work item",
+      "no_client": "There's no client here",
+      "two_clients": "This project has more than one client, so we didn't pick one",
+      "no_contacts": "Nobody at {client} was invited yet",
+      "client_limit": "Not sent, because the client already got five messages from rules that day",
+      "heard_today": "Not sent, because the client got a reminder less than a day ago",
+      "no_project": "There's no project to put it in",
+      "waiting_request": "The state stayed as it is, because nobody accepted this request yet",
+      "no_state": "The project has no state of that kind",
+      "no_due_date": "There's no due date to count from",
+      "dates_crossed": "The dates stayed as they are, because it would start on {start} and be due on {due}",
+      "no_lead": "{project} has no lead yet",
+      "not_allowed": "The owner of this rule isn't allowed to do that",
+      "email_failed": "The email couldn't be sent. Check your email settings, then try again.",
+      "step_before_failed": "Skipped, because an earlier step didn't work",
+      "interrupted": "It stopped here. Check if it was done.",
+      "unexpected": "Something went wrong on our side. Try again.",
+      "nothing_matched": "Nothing matches right now, so there's nothing to show."
+    },
+    "missing": {
+      "trigger": "Pick when the rule starts.",
+      "days": "Fill in how many days.",
+      "clock": "Pick a time.",
+      "list_filter": "Add a filter, so it doesn't go through everything.",
+      "where": "Pick a project, or every project.",
+      "project": "Pick a project.",
+      "value": "Finish this condition.",
+      "field": "This doesn't fit anymore. Pick something else.",
+      "person": "Pick who.",
+      "state": "This state is gone. Pick another one.",
+      "label": "This label is gone. Pick another one.",
+      "module": "This module is gone. Pick another one.",
+      "client": "This client is gone. Pick another one.",
+      "text": "Write the text.",
+      "subject": "Write a subject.",
+      "nothing_to_change": "Pick what to change.",
+      "action": "Pick what the rule does.",
+      "other": "Something is missing here."
+    },
+    "warning": {
+      "not_on_projects": "{name} isn't in all of these projects, and won't be told about work there.",
+      "list_filter_soon_full": "{total, number} match right now, and the first 500 are done each time. Add a filter to narrow it down."
+    },
+    "history": {
+      "made": "{name} made this rule",
+      "changed": "{name} changed {parts}",
+      "turned_on": "{name} turned it on",
+      "turned_off": "{name} turned it off",
+      "took_over": "{name} became the owner",
+      "paused": "The rule paused itself",
+      "someone": "Someone",
+      "version": "Version {number}",
+      "part": {
+        "name": "the name",
+        "where": "where it works",
+        "when": "when it starts",
+        "if": "the conditions",
+        "then": "the steps"
+      }
+    },
+    "note": "by the rule {name}",
+    "message": "{text}",
+    "ask_update": "How is {project} going? Write a short update, so everyone knows.",
+    "notices": {
+      "failing_soon": "Your rule {rule} failed three times in a row. Have a look before it pauses.",
+      "failing": "Your rule {rule} failed ten times in a row, so it paused.",
+      "missing": "Your rule {rule} paused, because something it needs is gone.",
+      "too_many": "Your rule {rule} ran more than 200 times in ten minutes, so it paused.",
+      "owner_left": "The rule {rule} paused, because its owner left. Open it to take it over.",
+      "owner_lost_access": "The rule {rule} paused, because its owner can't do everything it does anymore. Open it to take it over."
+    },
+    "recipe": {
+      "description": "Pick one, fill in the blanks, and it's on.",
+      "use": "Use this",
+      "use_name": "Use {name}",
+      "used": "In use",
+      "empty": "No ready-made rules for this",
+      "empty_description": "You can still make your own.",
+      "where": "Where should it work?",
+      "days": "How many days?",
+      "people": "Who should hear about it?",
+      "person": "Who should get it?",
+      "project": "In which project?",
+      "clock": "When should it run?",
+      "hours": "From how many hours?",
+      "subject": "What's the subject of the email?",
+      "text": "What should the email say?",
+      "text_hint": "The words in braces fill themselves in.",
+      "days_required": "Type a number from 1 to 365.",
+      "hours_required": "Type a number from 1 to 24.",
+      "people_required": "Pick at least one person.",
+      "project_required": "Pick a project.",
+      "text_required": "Write something first.",
+      "ready": "Is this what you want?",
+      "ready_description": "You can change it later.",
+      "turn_on": "Turn it on",
+      "done": "Your rule is on",
+      "done_description": "It starts from now.",
+      "open": "Open the rule",
+      "again": "Back to the rules",
+      "save_off": "Save it and open the builder",
+      "save_off_description": "It stays off until you turn it on.",
+      "saved": "Your rule is saved",
+      "saved_description": "It's off, so you can change it first."
+    },
+    "recipes": {
+      "review_waits": {
+        "title": "Remind clients about reviews",
+        "description": "When a review waits for a few days, remind the client.",
+        "subject": "'{name}' is waiting for you",
+        "text": "Hi '{contact}',\n\nHave you had a chance to look at '{name}'? You can approve it or ask for changes here: '{link}'"
+      },
+      "request_new": {
+        "title": "Sort new requests",
+        "description": "When a request comes in, assign it to someone and tell them.",
+        "text": "'{client}' sent a request: '{name}'"
+      },
+      "request_finished": {
+        "title": "Tell clients their request is done",
+        "description": "When a client's request is done, send them your own message.",
+        "subject": "'{name}' is done",
+        "text": "Hi '{contact}',\n\n'{name}' is done. Have a look here: '{link}'"
+      },
+      "work_late": {
+        "title": "Tell the lead about late work",
+        "description": "When work is late by a few days, tell the project lead.",
+        "text": "'{name}' was due on '{due_date}' and isn't done yet."
+      },
+      "work_urgent": {
+        "title": "Tell people about urgent work",
+        "description": "When someone makes an urgent work item, tell the people you pick.",
+        "text": "'{name}' in '{project}' is urgent."
+      },
+      "ask_updates": {
+        "title": "Ask for weekly updates",
+        "description": "Every week, ask the leads of client projects for an update."
+      },
+      "review_changes": {
+        "title": "Act on changes a client asks for",
+        "description": "When a client asks for changes, tell whoever is assigned and make it urgent.",
+        "text": "'{client}' asked for changes to '{name}'."
+      },
+      "review_approved": {
+        "title": "Share good news from clients",
+        "description": "When a client approves work, tell the team.",
+        "text": "'{client}' approved '{name}'."
+      },
+      "health_drops": {
+        "title": "Tell admins about projects at risk",
+        "description": "When a project is at risk or off track, tell the workspace admins.",
+        "text": "'{name}' needs a look. Health: '{health}'"
+      },
+      "client_new": {
+        "title": "Welcome new clients",
+        "description": "When you add a client, make a work item to welcome them.",
+        "name": "Welcome '{client}'"
+      },
+      "contact_joined": {
+        "title": "Know when a client signs in",
+        "description": "When someone at a client signs in for the first time, tell the people you pick.",
+        "text": "'{name}' from '{client}' signed in for the first time."
+      },
+      "late_list": {
+        "title": "Send a list of late work",
+        "description": "Every week, send one message with all late work.",
+        "text": "Late work: '{count}'\n'{list}'"
+      },
+      "monthly_report": {
+        "title": "Plan monthly reports",
+        "description": "Every month, make a report work item for each client.",
+        "name": "Monthly report for '{client}'"
+      },
+      "due_date": {
+        "title": "Give new work a due date",
+        "description": "When work is made without a due date, set one a few working days from now."
+      },
+      "long_entry": {
+        "title": "Check long days",
+        "description": "When someone logs many hours at once, ask them to check it.",
+        "text": "You logged '{minutes}' minutes at once for '{name}'. Is that right?"
+      }
+    },
+    "field_of": {
+      "time_entry": {
+        "person": "Who logged it"
+      },
+      "client_contact": {
+        "name": "Name of the person"
+      }
+    }
+  }
+}
