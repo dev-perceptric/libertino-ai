@@ -8,7 +8,7 @@ import { useState } from "react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { useTranslation } from "@plane/i18n";
-import type { TActivityValue } from "@plane/types";
+import type { TActivityValue, TRecordActivity } from "@plane/types";
 import { Loader } from "@plane/blocks/skeleton";
 // hooks
 import { useRecordActivity } from "@/hooks/use-record-activity";
@@ -21,8 +21,8 @@ type Props = {
   /** Such as "client", from the record types of the server. */
   recordType: string;
   recordId: string;
-  /** The name of a field in the reader's language. */
-  fieldLabel: (field: string) => string;
+  /** The name of a field in the reader's language. The change is for records that say more, such as which line it was. */
+  fieldLabel: (field: string, change: TRecordActivity) => string;
   /** For values that need a unit, such as minutes or money. Return nothing for the rest. */
   formatValue?: (field: string, value: TActivityValue) => string | undefined;
   /** How many changed fields to start with. */

@@ -46,7 +46,8 @@
       "placeholder": "Placeholders",
       "time_off": "Time off",
       "report": "Reports",
-      "automation": "Automations"
+      "automation": "Automations",
+      "budget": "Budgets"
     },
     "webhooks": {
       "title": "More records",

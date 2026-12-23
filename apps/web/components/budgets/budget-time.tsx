@@ -38,7 +38,13 @@ export function BudgetTime(props: Props) {
   // refs
   const headingRef = useRef<HTMLHeadingElement>(null);
   // hooks
-  const { data, error, isValidating, mutate } = useBudgetTime(workspaceSlug, budget.id, "time", limit);
+  const { data, error, isValidating, mutate } = useBudgetTime(
+    workspaceSlug,
+    budget.id,
+    "time",
+    limit,
+    budget.period?.id
+  );
   const { t } = useTranslation();
   const getClientName = () => budget.client_name;
 

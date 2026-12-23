@@ -46,10 +46,11 @@ export class ClientsService extends APIService {
       });
   }
 
+  /** Throws a `TRepricingConflict` when hours that were worked already get another price. */
   async updateClient(
     workspaceSlug: string,
     companyId: string,
-    data: Partial<TClientCompanyPayload>
+    data: Partial<TClientCompanyPayload> & { is_confirmed?: boolean }
   ): Promise<TClientCompany> {
     return this.patch(`/api/workspaces/${workspaceSlug}/clients/${companyId}/`, data)
       .then((response) => response?.data)

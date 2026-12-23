@@ -25,6 +25,7 @@ import { SwitchField } from "@makeplane/propel/components/switch-field";
 import { useTranslation } from "@plane/i18n";
 import type { TClientCompany } from "@plane/types";
 // components
+import { RepricingDialog, useRepricing } from "@/components/budgets/repricing-dialog";
 import { ProjectSelect } from "@/components/dropdowns/project/project-select";
 import { CurrencySelect } from "@/components/global/currency-select";
 // hooks
@@ -63,6 +64,7 @@ const ClientForm = observer(function ClientForm(props: Props) {
   const { seesAll } = useMoneyAccess(workspaceSlug);
   // plane hooks
   const { t } = useTranslation();
+  const { send, question } = useRepricing();
   // New requests land in the first project until someone picks another one
   const requestProject =
     requestProjectId && projectIds.includes(requestProjectId) ? requestProjectId : (projectIds[0] ?? null);
@@ -83,8 +85,8 @@ const ClientForm = observer(function ClientForm(props: Props) {
     if (!isRateValid || !isHoursValid) return;
     setIsSubmitting(true);
     try {
-      onSaved(
-        await clientsService.updateClient(workspaceSlug, client.id, {
+      const answer = await send((is_confirmed) =>
+        clientsService.updateClient(workspaceSlug, client.id, {
           name: name.trim(),
           project_ids: projectIds,
           request_project_id: requestProject,
@@ -94,8 +96,11 @@ const ClientForm = observer(function ClientForm(props: Props) {
           // Without a choice of its own, a client follows the workspace
           ...(currency !== client.currency && { currency }),
           monthly_hours: hours,
+          is_confirmed,
         })
       );
+      if (answer) onSaved(answer.data);
+      else setIsSubmitting(false);
     } catch (error) {
       if ((error as { field?: string } | undefined)?.field === "name")
         setNameError(getErrorMessage(error, t("client_portal.common.try_again")));
@@ -224,6 +229,7 @@ const ClientForm = observer(function ClientForm(props: Props) {
           loading={isSubmitting}
         />
       </DialogActions>
+      <RepricingDialog question={question} of="rate" />
     </form>
   );
 });

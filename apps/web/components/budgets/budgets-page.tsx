@@ -39,8 +39,9 @@ import { useBudgets } from "@/hooks/use-budgets";
 // local imports
 import { AttentionBadge } from "./attention-badge";
 import { BudgetBar } from "./budget-bar";
-import { useDay, useHoursLabel, useMoney, useMoneyLabel } from "./helper";
+import { useDay, useMoney, useMoneyLabel } from "./helper";
 import { NewBudgetWizard } from "./new-budget-wizard";
+import { useBudgetLabel, usePeriodName } from "./retainer/helper";
 
 const ALL = "all";
 const STATES: (TBudgetState | typeof ALL)[] = ["active", "finished", ALL];
@@ -63,8 +64,9 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
   const formatDay = useDay();
   const formatDuration = useDuration();
   const formatMoney = useMoney();
-  const getHoursLabel = useHoursLabel();
+  const getHoursLabel = useBudgetLabel();
   const getMoneyLabel = useMoneyLabel();
+  const getPeriodName = usePeriodName();
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
   // derived values
   const budgets = data?.budgets ?? [];
@@ -111,6 +113,7 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
             <BudgetBar
               used={budget.used_of_planned_minutes}
               total={budget.planned_minutes}
+              nearly={budget.warn_first}
               label={`${budget.name}: ${getHoursLabel(budget)}`}
             />
           )}
@@ -179,9 +182,14 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
       { label: t("budgets.list.name"), value: ({ name }) => name },
       { label: t("budgets.edit.client"), value: ({ client_name }) => client_name },
       { label: t("budgets.edit.project"), value: ({ project_name }) => project_name ?? "" },
+      { label: t("retainers.kind.label"), value: ({ kind }) => t(`retainers.kind.${kind}`) },
       { label: t("budgets.list.state"), value: (budget) => t(`budgets.list.${budget.state}`) },
       { label: t("budgets.list.starts"), value: ({ starts_on }) => starts_on ?? "" },
       { label: t("budgets.list.ends"), value: ({ ends_on }) => ends_on ?? "" },
+      {
+        label: t("retainers.kind.period"),
+        value: ({ period, every }) => (period ? getPeriodName(period, every) : ""),
+      },
       { label: t("budgets.list.planned_hours"), value: ({ planned_minutes }) => toHours(planned_minutes) },
       { label: t("budgets.list.used_hours"), value: ({ used_minutes }) => toHours(used_minutes) },
       { label: t("budgets.list.left_hours"), value: ({ left_minutes }) => toHours(left_minutes) },

@@ -19,7 +19,7 @@ import { CatchUpButton } from "@/components/ai/catch-up-button";
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
 import { CommonProjectBreadcrumbs } from "@/components/breadcrumbs/common";
 import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb-props";
-import { useHoursLabel } from "@/components/budgets/helper";
+import { useBudgetLabel } from "@/components/budgets/retainer/helper";
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { StatTile, StatTiles } from "@/components/common/stat-tiles";
@@ -63,7 +63,7 @@ export const ProjectOverviewPage = observer(function ProjectOverviewPage(props: 
   const { t, currentLocale } = useTranslation();
   const { formatAgo, formatDate } = useDates();
   const formatDuration = useDuration();
-  const getHoursLabel = useHoursLabel();
+  const getHoursLabel = useBudgetLabel();
   const { isOn } = useModules(workspaceSlug);
   // derived values
   const project = getProjectById(projectId);

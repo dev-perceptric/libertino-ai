@@ -53,14 +53,17 @@ export const useBudgets = (workspaceSlug: string) => {
   return { ...budgets, canView };
 };
 
-/** One budget. `save` runs a change, which answers with the whole budget, and shows that. */
-export const useBudget = (workspaceSlug: string, budgetId: string) => {
+/** One budget. `show` puts the answer to a change on screen. `periodId` is a month of a retainer, and without it the
+ * numbers are for the month with today in it. The old month stays until the next one is here. */
+export const useBudget = (workspaceSlug: string, budgetId: string, periodId?: string) => {
   const canView = useCanViewBudgets(workspaceSlug);
-  const reader = useBudgetReader();
+  const ownReader = useBudgetReader();
+  const reader = useMemo(() => (periodId ? { ...ownReader, period: periodId } : ownReader), [ownReader, periodId]);
   const { mutate: mutateAll } = useSWRConfig();
-  const key = `${BUDGET_KEY}_ONE_${budgetId}_${reader.today}_${reader.week_start}`;
+  const key = `${BUDGET_KEY}_ONE_${budgetId}_${reader.today}_${reader.week_start}_${periodId ?? ""}`;
   const budget = useSWR(canView ? key : null, () => budgetService.budget(workspaceSlug, budgetId, reader), {
     revalidateOnFocus: true,
+    keepPreviousData: true,
   });
   const { mutate } = budget;
 
@@ -73,7 +76,9 @@ export const useBudget = (workspaceSlug: string, budgetId: string) => {
     [mutate, mutateAll, key]
   );
 
-  return { ...budget, canView, reader, show };
+  // What's kept can be of another budget
+  const data = budget.data?.id === budgetId ? budget.data : undefined;
+  return { ...budget, data, canView, reader, show };
 };
 
 export const useBudgetTime = (
@@ -81,14 +86,14 @@ export const useBudgetTime = (
   budgetId: string,
   list: "time" | "unplaced",
   limit: number,
-  isShown = true
+  periodId?: string
 ) => {
   const { today: day } = useBudgetReader();
   return useSWR(
-    isShown ? `${BUDGET_KEY}_${list}_${budgetId}_${limit}` : null,
+    `${BUDGET_KEY}_${list}_${budgetId}_${periodId ?? ""}_${limit}`,
     () =>
       readEntries(limit, MAX_PAGE, (page) =>
-        budgetService.time(workspaceSlug, budgetId, list, { ...page, today: day })
+        budgetService.time(workspaceSlug, budgetId, list, { ...page, today: day, period: periodId })
       ),
     { keepPreviousData: true }
   );

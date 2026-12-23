@@ -8,6 +8,7 @@ import Link from "next/link";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Checkbox } from "@makeplane/propel/components/checkbox";
+import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { TTimeEntry } from "@plane/types";
 import { getFileURL, renderFormattedDate } from "@plane/utils";
@@ -22,6 +23,7 @@ import { TimeTrackingService } from "@/services/time-tracking.service";
 import { EntryActions } from "./entry-actions";
 import { showTimeError, useAmounts, useDuration } from "./helper";
 import { numberColumn } from "./report-table";
+import { isUsedUp } from "./used-up";
 
 const timeTrackingService = new TimeTrackingService();
 
@@ -51,7 +53,9 @@ export function TimeEntriesTable(props: Props) {
     try {
       await timeTrackingService.updateEntry(workspaceSlug, entry.id, { is_billable: isBillable });
     } catch (error) {
-      showTimeError(t("time.form.not_saved"), error, t("client_portal.common.try_again"));
+      // There's no room for the question here, and the form has it
+      if (isUsedUp(error)) setToast({ type: "error", title: error.error, message: t("budget_limits.entry.open") });
+      else showTimeError(t("time.form.not_saved"), error, t("client_portal.common.try_again"));
     }
     await reloadTime();
   };

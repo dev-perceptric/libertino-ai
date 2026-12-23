@@ -33,9 +33,30 @@ export type TTimeEntryPayload = {
   billable_minutes?: number;
   /** The line of a budget. Left out: Libertino picks one. Empty: none. */
   service_id?: string | null;
+  /** They saw that the line is used up. */
+  is_confirmed?: boolean;
+  /** What doesn't fit on the line is saved without one. */
+  split?: boolean;
 };
 
-export type TTimeEntry = Required<TTimeEntryPayload> & {
+/** What starting a timer did with the one before it. */
+export type TStartedTimer = {
+  timer: TTimer;
+  saved_without_line_minutes?: number;
+  /** The line that was full, and the minutes that did fit */
+  full_line?: { name: string; minutes: number } | null;
+};
+
+/** A line that's used up. Time goes on it after a yes, or only as far as it fits. */
+export type TUsedUpConflict = {
+  code: "used_up";
+  error: string;
+  can_go_on: boolean;
+  line_name: string;
+  left_minutes: number;
+};
+
+export type TTimeEntry = Required<Omit<TTimeEntryPayload, "is_confirmed" | "split">> & {
   id: string;
   line_name: string | null;
   budget_id: string | null;

@@ -16,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import {
   ChevronDownOutline,
   ChevronUpOutline,
+  ClockOutline,
   DeleteOutline,
   EditOutline,
   LockOutline,
@@ -32,14 +33,19 @@ import type {
   TBudgetSection,
   TPriceUnit,
 } from "@plane/types";
+import { cn } from "@plane/utils";
 // components
-import { useDuration } from "@/components/time-tracking/helper";
+import { today, useDuration } from "@/components/time-tracking/helper";
 // helpers
 import { getDigits } from "@/helpers/currency.helper";
 // services
 import { BudgetService } from "@/services/budget.service";
 // local imports
 import { useMoney, useNumbers } from "../helper";
+import { CorrectionDialog } from "../retainer/correction-dialog";
+import { usePeriodName } from "../retainer/helper";
+import { LineMonthNote } from "../retainer/line-month-note";
+import { isMonthOver } from "../retainer/terms";
 import type { TBudgetChanges, TSaveResult } from "../use-budget-changes";
 import type { TLineRow } from "./arrange";
 import { moveRow, stepRow, toOrder, toRows } from "./arrange";
@@ -54,6 +60,8 @@ const budgetService = new BudgetService();
 type TNumberField = "quantity" | "price" | "discount" | "planned_minutes";
 
 /** The number in a cell as plain text, and nothing when there is none. */
+const canCorrectLine = (line: TBudgetLine) => Boolean(line.month) && line.billing === "hours";
+
 const getNumber = (line: TBudgetLine, field: TNumberField) => {
   if (field === "planned_minutes") return line.planned_minutes === null ? "" : (line.planned_minutes / 60).toFixed(2);
   // No discount looks calmer than a column of zeros
@@ -73,6 +81,7 @@ export function LinesTable(props: Props) {
   const [deleting, setDeleting] = useState<TBudgetLine | undefined>();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
+  const [correcting, setCorrecting] = useState<string | undefined>();
   // refs
   const tableRef = useRef<HTMLDivElement>(null);
   const newLineRef = useRef<HTMLInputElement>(null);
@@ -83,12 +92,20 @@ export function LinesTable(props: Props) {
   const { read, write, edit } = useNumbers();
   const formatDuration = useDuration();
   const formatMoney = useMoney();
+  const getPeriodName = usePeriodName();
   // derived values
-  const canChange = budget.can_edit && budget.state === "active";
+  const canEdit = budget.can_edit && budget.state === "active";
+  // Months that are over keep what was agreed then
+  const isPast = isMonthOver(budget, today());
+  const canChange = canEdit && !isPast;
+  // Only people who see everything set hours by hand, and they can also give a budget to someone else
+  const canCorrect = canEdit && budget.can_set_owner && Boolean(budget.period);
+  const hasMenu = canChange || (canCorrect && budget.lines.some(canCorrectLine));
   const showsMoney = budget.used !== undefined;
+  const isRetainer = budget.kind === "retainer";
   const rows = toRows(budget);
   const digits = getDigits(budget.currency);
-  const columnCount = (showsMoney ? 8 : 5) + (canChange ? 1 : 0);
+  const columnCount = (showsMoney ? 8 : 5) + (hasMenu ? 1 : 0);
 
   // Move on to a line that was just made, or to the one after a line that's gone
   useEffect(() => {
@@ -115,7 +132,9 @@ export function LinesTable(props: Props) {
   };
 
   const checkNumber = (line: TBudgetLine, field: TNumberField, text: string) => {
-    const isRequired = field === "quantity" && line.billing !== "hours" && line.billing !== "not_billed";
+    // A retainer always says how many hours a month it is
+    const isOpen = !isRetainer && (line.billing === "hours" || line.billing === "not_billed");
+    const isRequired = field === "quantity" && !isOpen;
     return (text ? read(text) === undefined : isRequired) ? t("budgets.line.invalid_number") : undefined;
   };
 
@@ -184,6 +203,14 @@ export function LinesTable(props: Props) {
       />
       <MenuSeparator />
     </>
+  );
+
+  const renderCorrect = (line: TBudgetLine) => (
+    <MenuItem
+      icon={<Icon icon={ClockOutline} />}
+      label={t("retainers.correction.action")}
+      onClick={() => setCorrecting(line.id)}
+    />
   );
 
   const renderMenu = (key: string, name: string, items: React.ReactNode) => (
@@ -287,34 +314,43 @@ export function LinesTable(props: Props) {
         {(setHandle) => (
           <>
             <TableCell pinned="none" padding="trigger">
-              <span className="flex min-w-56 items-center">
-                {renderHandle(setHandle)}
-                {canChange ? (
-                  <TextCell
-                    label={`${line.name}: ${t("budgets.line.name")}`}
-                    cellId={`${line.id}:name`}
-                    shown={line.name}
-                    typed={line.name}
-                    isStrong
-                    maxLength={200}
-                    onStart={() => seen.current.set(line.id, line)}
-                    check={(name) => (name ? undefined : t("budgets.line.name_required"))}
-                    onSave={(name) => save(line, { name }, (row) => row.name)}
-                    onDone={() => newLineRef.current?.focus()}
-                  />
-                ) : (
-                  <span className="flex-1 truncate px-3 py-2 text-body-xs-medium text-primary" title={line.name}>
-                    {line.name}
-                  </span>
-                )}
-                {(line.is_closed || line.has_ceiling) && (
-                  <span className="shrink-0 pe-2">
-                    <Badge
-                      variant="neutral"
-                      size="sm"
-                      label={t(line.is_closed ? "budgets.left.closed" : "budgets.line.has_ceiling")}
+              <span className="flex min-w-56 flex-col">
+                <span className="flex items-center">
+                  {renderHandle(setHandle)}
+                  {canChange ? (
+                    <TextCell
+                      label={`${line.name}: ${t("budgets.line.name")}`}
+                      cellId={`${line.id}:name`}
+                      shown={line.name}
+                      typed={line.name}
+                      isStrong
+                      maxLength={200}
+                      onStart={() => seen.current.set(line.id, line)}
+                      check={(name) => (name ? undefined : t("budgets.line.name_required"))}
+                      onSave={(name) => save(line, { name }, (row) => row.name)}
+                      onDone={() => newLineRef.current?.focus()}
                     />
-                  </span>
+                  ) : (
+                    <span className="flex-1 truncate px-3 py-2 text-body-xs-medium text-primary" title={line.name}>
+                      {line.name}
+                    </span>
+                  )}
+                  {(line.is_closed || line.has_ceiling) && (
+                    <span className="shrink-0 pe-2">
+                      <Badge
+                        variant="neutral"
+                        size="sm"
+                        label={t(line.is_closed ? "budgets.left.closed" : "budgets.line.has_ceiling")}
+                      />
+                    </span>
+                  )}
+                </span>
+                {isRetainer && (
+                  <LineMonthNote
+                    budget={budget}
+                    line={line}
+                    className={cn("max-w-80 pe-3 pb-1.5", canChange ? "ps-10 pointer-coarse:ps-3" : "ps-3")}
+                  />
                 )}
               </span>
             </TableCell>
@@ -388,6 +424,13 @@ export function LinesTable(props: Props) {
                 </span>
               </TableCell>
             )}
+            {!canChange &&
+              hasMenu &&
+              (canCorrectLine(line) ? (
+                renderMenu(line.id, line.name, renderCorrect(line))
+              ) : (
+                <TableCell pinned="none" padding="cell" />
+              ))}
             {canChange &&
               renderMenu(
                 line.id,
@@ -398,6 +441,7 @@ export function LinesTable(props: Props) {
                     label={t("budgets.line.details")}
                     onClick={() => setDetailsOf(line.id)}
                   />
+                  {canCorrect && canCorrectLine(line) && renderCorrect(line)}
                   {renderMoves(line.id)}
                   <MenuItem
                     icon={<Icon icon={LockOutline} />}
@@ -436,6 +480,11 @@ export function LinesTable(props: Props) {
 
   return (
     <div ref={tableRef} className="flex flex-col gap-3">
+      {canEdit && isPast && budget.period && (
+        <p className="text-body-sm-regular text-tertiary">
+          {t("retainers.switch.past", { period: getPeriodName(budget.period, budget.every) })}
+        </p>
+      )}
       <Table variant="table">
         <TableHeader>
           <TableRow>
@@ -455,7 +504,7 @@ export function LinesTable(props: Props) {
             )}
             <TableHead pinned="none" align="end" label={t("budgets.line.planned")} />
             {showsMoney && <TableHead pinned="none" align="end" label={t("budgets.line.total")} />}
-            {canChange && <TableHead pinned="none" label="" />}
+            {hasMenu && <TableHead pinned="none" label="" />}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -490,7 +539,7 @@ export function LinesTable(props: Props) {
                   </span>
                 </TableCell>
               )}
-              {canChange && <TableCell pinned="none" padding="cell" />}
+              {hasMenu && <TableCell pinned="none" padding="cell" />}
             </TableRow>
           )}
         </TableBody>
@@ -512,6 +561,13 @@ export function LinesTable(props: Props) {
         line={budget.lines.find(({ id }) => id === detailsOf)}
         changes={changes}
         onClose={() => setDetailsOf(undefined)}
+      />
+      <CorrectionDialog
+        workspaceSlug={workspaceSlug}
+        budget={budget}
+        line={budget.lines.find(({ id }) => id === correcting)}
+        changes={changes}
+        onClose={() => setCorrecting(undefined)}
       />
       <ConfirmDialog
         isOpen={isDeleteOpen}
