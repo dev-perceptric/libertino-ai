@@ -8,6 +8,7 @@ A feature that keeps something about people at clients adds a ``PersonData`` to 
 """
 
 # Python imports
+import re
 from dataclasses import dataclass
 from functools import cached_property
 
@@ -30,8 +31,10 @@ from plane.db.models import (
     FileAsset,
     Issue,
     IssueComment,
+    IssueDescriptionVersion,
     IssueReaction,
     IssueSubscriber,
+    IssueVersion,
     LastVisit,
     Notification,
     ReportSchedule,
@@ -46,8 +49,18 @@ from plane.utils import registry
 from plane.utils.activity import record_activity
 from plane.utils.client_portal import FORMER_CONTACT, PortalError, person_name
 
-# Rows that only exist for one person, or that say what they did in so many words
-THEIRS_ALONE = (IssueSubscriber, IssueReaction, CommentReaction, UserRecentVisit, LastVisit)
+# Rows that are nothing without the person, and copies of work items from when they last touched them
+THEIRS_ALONE = (
+    CommentReaction,
+    IssueDescriptionVersion,
+    IssueReaction,
+    IssueSubscriber,
+    IssueVersion,
+    LastVisit,
+    UserRecentVisit,
+)
+# Where a run of a rule has names in it
+RUN_TEXTS = ("record_name", "started_by", "steps", "reason")
 
 
 @dataclass(frozen=True)
@@ -248,10 +261,8 @@ class TraceData(PersonData):
         here = {"workspace": person.workspace}
         issues = Issue.all_objects.filter(**here).values("id")
         logs = EmailNotificationLog.all_objects.filter(entity_identifier__in=issues)
-        logs.filter(Q(triggered_by=person.user) | Q(receiver=person.user)).delete(soft=False)
-        Notification.all_objects.filter(Q(triggered_by=person.user) | Q(receiver=person.user), **here).delete(
-            soft=False
-        )
+        logs.filter(Q(triggered_by=person.user) | Q(receiver=person.user)).delete()
+        Notification.all_objects.filter(Q(triggered_by=person.user) | Q(receiver=person.user), **here).delete()
         for model in THEIRS_ALONE:
             rows = model._base_manager.filter(**here)
             for field in _links(model, null=False):
@@ -265,22 +276,20 @@ class TraceData(PersonData):
                 QuerySet(model).filter(**here, **{field: person.user}).update(**{field: None})
 
     def _clean_runs(self, person):
-        """What rules did with them: "Emailed Cleo Park"."""
-        contact_ids = [contact.id for contact in person.contacts]
+        """What rules did with them or because of them: "Emailed Cleo Park"."""
+        contacts = [contact.id for contact in person.contacts]
         companies = [contact.company_id for contact in person.contacts if contact.company_id]
-        about_them = Q(record_type=ClientContact.RECORD_TYPE, record_id__in=contact_ids) | Q(client__in=companies)
-        if person.user:
-            about_them |= Q(started_by__actor=str(person.user.id))
-        for run in AutomationRun.all_objects.filter(about_them, workspace=person.workspace):
-            run.record_name = _without(run.record_name, person.names)
-            run.steps, run.reason = _without(run.steps, person.names), _without(run.reason, person.names)
-            if person.user and run.started_by.get("actor") == str(person.user.id):
-                run.started_by = {**run.started_by, "actor": None}
-            run.save(update_fields=["record_name", "steps", "reason", "started_by", "updated_at"])
-        named = Notification.all_objects.filter(workspace=person.workspace).filter(
-            Q(entity_name=ClientContact.RECORD_TYPE, entity_identifier__in=contact_ids)
-        )
-        named.delete(soft=False)
+        items = ClientWorkItem.all_objects.filter(company__in=companies)
+        records = [*contacts, *items.values_list("issue_id", flat=True)]
+        records += ReviewRound.all_objects.filter(client_item__in=items).values_list("id", flat=True)
+        runs = AutomationRun.all_objects.filter(workspace=person.workspace)
+        for run in runs.filter(Q(record_id__in=records) | Q(client__in=companies)):
+            for field in RUN_TEXTS:
+                setattr(run, field, _without(getattr(run, field), person.names))
+            run.save(update_fields=[*RUN_TEXTS, "updated_at"])
+        Notification.all_objects.filter(
+            workspace=person.workspace, entity_name=ClientContact.RECORD_TYPE, entity_identifier__in=contacts
+        ).delete()
 
 
 def _has_workspace(model):
@@ -300,7 +309,8 @@ def _without(value, names):
         return [_without(row, names) for row in value]
     if isinstance(value, str):
         for name in names:
-            value = value.replace(name, FORMER_CONTACT)
+            # Whole names: an "Al" stays out of "Also"
+            value = re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", FORMER_CONTACT, value)
     return value
 
 

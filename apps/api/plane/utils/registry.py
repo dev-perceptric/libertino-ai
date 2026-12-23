@@ -18,6 +18,7 @@ CLOSE_CHECKS = [  # CloseCheck classes
     "plane.utils.closing.OpenTimers",
     "plane.utils.repeating_closing.RepeatingWorkCheck",
     "plane.utils.budget_closing.ClientBudgets",
+    "plane.utils.closing.ClientDeals",
 ]
 TEMPLATE_PARTS = ["plane.utils.milestones.MilestoneTemplatePart"]  # TemplatePart classes
 PORTAL_SECTIONS = [  # fn(companies, contacts) -> str | None

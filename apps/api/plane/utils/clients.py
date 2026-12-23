@@ -15,6 +15,8 @@ from plane.app.permissions import ROLE
 from plane.bgtasks.client_portal_task import client_invitation_email
 from plane.db.models import (
     Budget,
+    BudgetKind,
+    BudgetState,
     ClientCompany,
     ClientCompanyProject,
     ClientContact,
@@ -24,10 +26,19 @@ from plane.db.models import (
     ProjectMember,
     WorkspaceMember,
 )
-from plane.utils.activity import Change, record_activity
+from plane.utils.activity import Change, changes_between, record_activity
+from plane.utils.api import person_ref
+from plane.utils.budget_periods import retainer_periods, today_in
 from plane.utils.client_portal import PortalError, invite_contact, person_name
+from plane.utils.deal_rules import team_of
 from plane.utils.money import Money
-from plane.utils.time_tracking import team_project_ids
+from plane.utils.time_tracking import (
+    ProjectClients,
+    entries_with_client,
+    is_workspace_admin,
+    team_project_ids,
+    total_minutes,
+)
 
 # What a contact may do in the portal
 CONTACT_SWITCHES = ("can_approve", "handles_invoices")
@@ -200,6 +211,66 @@ def _save_contact(contact):
     except IntegrityError:
         place = f" at {contact.company.name}" if contact.company else ""
         raise PortalError(f"{contact.email} is already a contact{place}.", field="email")
+
+
+def change_client(company, *, by, data) -> None:
+    """The details of a client that aren't about their portal. Call it in a transaction."""
+    before = _details(company)
+    if "owner_id" in data:
+        company.owner = None
+        if data["owner_id"]:
+            member = team_of(company.workspace).filter(member_id=data["owner_id"]).select_related("member").first()
+            if member is None:
+                raise PortalError("Pick someone from the team.", field="owner_id")
+            company.owner = member.member
+    for field in ("stage", "website", "phone", "note"):
+        setattr(company, field, data.get(field, getattr(company, field)))
+    company.save()
+    changes = changes_between(before, _details(company))
+    record_activity(
+        # The note is for people who may see money, so the history only says that it changed
+        company,
+        "updated",
+        actor=by,
+        changes=[Change("note", None, None, is_money=True) if row.field == "note" else row for row in changes],
+    )
+
+
+def _details(company):
+    return {
+        "stage": str(company.stage),
+        "website": company.website,
+        "phone": company.phone,
+        "owner": person_ref(company.owner),
+        "note": company.note,
+    }
+
+
+def left_this_month(company, user) -> dict | None:
+    """The hours a client still has: of the retainers this person can open, or else of their hours a month.
+
+    One retainer doesn't make up for another, so what's left and what's over are added up apart.
+    """
+    slug, today = company.workspace.slug, today_in(company.workspace)
+    retainers = Money(user, slug).budgets().filter(client=company, kind=BudgetKind.RETAINER, state=BudgetState.ACTIVE)
+    left = [
+        month.left_minutes
+        for months in retainer_periods(list(retainers.select_related("workspace")), today).values()
+        for month in months
+        if month.period.starts_on <= today <= month.period.ends_on and month.left_minutes is not None
+    ]
+    if not left and company.monthly_hours:
+        clients = ProjectClients(slug)
+        # Someone who sees only part of a client's work would read this wrong
+        if is_workspace_admin(user, slug) or clients.projects_of[company.id] <= team_project_ids(user, slug):
+            month = entries_with_client(slug).filter(date__gte=today.replace(day=1), date__lte=today)
+            left = [company.monthly_hours * 60 - total_minutes(clients.filter(month, company.id))]
+    if not left:
+        return None
+    return {
+        "left_minutes": sum(max(0, minutes) for minutes in left),
+        "over_minutes": sum(max(0, -minutes) for minutes in left),
+    }
 
 
 def make_lead(workspace, name, *, by):

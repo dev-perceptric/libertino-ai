@@ -28,6 +28,7 @@ from plane.db.models import (
     FileAsset,
     Issue,
     IssueComment,
+    IssueVersion,
     Notification,
     RecordActivity,
     Report,
@@ -92,7 +93,7 @@ def cleo(ws, web, bakery, admin, make_deal, make_item):
     contact = join(bakery, ws, user, job_title="Owner", phone="555 0100", note="Call after ten")
     portal = in_portal(user)
     form = portal("get", "")["companies"][0]["request_types"][0]
-    questions = {question["id"]: "Our logo is old" for question in form["questions"] if question["type"] != "file"}
+    questions = {form["questions"][0]["id"]: "Our logo is old"}
     data = {"company_id": str(bakery.id), "request_type_id": form["id"], "name": "New logo", "answers": questions}
     asked = portal("post", "items/", data)
     portal("post", f"items/{asked['id']}/comments/", {"text": "Any news?"})
@@ -101,10 +102,13 @@ def cleo(ws, web, bakery, admin, make_deal, make_item):
         client_item=item, project=web, workspace=ws, decision="approved", comment="Lovely",
         decided_by=user, decided_at=timezone.now(),
     )  # fmt: skip
-    FileAsset.objects.create(
+    FileAsset(
         workspace=ws, project=web, issue=item.issue, attributes={"name": "old-logo.png"}, asset=f"{ws.id}/x.png",
-        size=4821, is_uploaded=True, entity_type="ISSUE_ATTACHMENT", created_by=user,
-    )  # fmt: skip
+        size=4821, is_uploaded=True, entity_type="ISSUE_ATTACHMENT",
+    ).save(created_by_id=user.id)  # fmt: skip
+    IssueVersion.objects.create(
+        issue=item.issue, project=web, workspace=ws, name=item.issue.name, sequence_id=1, owned_by=user
+    )
     deal = make_deal(admin, bakery)
     admin.ok("patch", f"deals/{deal['id']}/", {"main_contact_id": str(contact.id)})
     report = Report.objects.create(workspace=ws, name="Hours", source="time", owner=admin.user)
@@ -115,7 +119,7 @@ def cleo(ws, web, bakery, admin, make_deal, make_item):
     rule = Automation.objects.create(workspace=ws, name="Welcome", owner=admin.user)
     AutomationRun.objects.create(
         workspace=ws, automation=rule, version=1, event_key="1", record_type="client_contact", record_id=contact.id,
-        record_name="Cleo Park", client=bakery, started_by={"kind": "event", "actor": str(user.id)},
+        record_name="Cleo Park", client=bakery, started_by={"kind": "event", "actor": "Cleo Park"},
         steps=[{"do": "email_client", "people": ["Cleo Park"], "to": [ADDRESS]}],
     )  # fmt: skip
     text = {"text": "Cleo Park joined"}
@@ -209,7 +213,7 @@ def tables_with(*words):
 
 
 # Their account isn't the workspace's to remove
-ACCOUNT = {"users", "profiles", "accounts", "sessions"}
+ACCOUNT = {"users", "profiles", "accounts", "sessions", "user_notification_preferences"}
 
 
 class TestBeingForgotten:
@@ -262,6 +266,10 @@ class TestBeingForgotten:
         path = f"projects/{web.id}/issues/{cleo.item.issue_id}/client/"
         item = admin.ok("get", path)["item"]
         assert (item["requested_by"], item["rounds"][0]["decided_by"]) == ("Former contact", "Former contact")
+
+    def test_a_short_name_stays_out_of_other_words(self):
+        said = {"to": ["Al", "Also here"], "count": 2}
+        assert person_data._without(said, ["Al"]) == {"to": ["Former contact", "Also here"], "count": 2}
 
     def test_the_account_stays(self, admin, cleo, other_ws):
         """It may belong to other workspaces, and what they did there isn't ours."""

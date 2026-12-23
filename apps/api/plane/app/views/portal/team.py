@@ -11,18 +11,22 @@ from collections import Counter
 from datetime import timedelta
 
 # Django imports
+from django.core.exceptions import ValidationError
+from django.core.validators import URLValidator
 from django.db import IntegrityError, transaction
 from django.db.models import Max, Q
 from django.utils import timezone
 
 # Third party imports
 from rest_framework import serializers, status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.serializers import ProjectSerializer
 from plane.app.views.base import BaseAPIView
+from plane.app.views.deal.base import ChecksInput
 from plane.app.views.portal.client import default_intake
 from plane.app.views.project.base import set_up_project
 from plane.bgtasks.client_portal_task import client_invitation_email, client_review_email, client_review_reminder_email
@@ -32,6 +36,7 @@ from plane.db.models import (
     ClientCompany,
     ClientCompanyProject,
     ClientContact,
+    ClientStage,
     ClientWorkItem,
     FileAsset,
     Issue,
@@ -46,8 +51,10 @@ from plane.db.models import (
 from plane.db.models.intake import IntakeIssueStatus
 from plane.utils.activity import record_activity
 from plane.utils.ai.gate import keep_left_out
+from plane.utils.api import person_data
 from plane.utils.client_portal import (
     MAX_FILES,
+    ClientStatus,
     PortalError,
     approvers,
     clean_links,
@@ -66,7 +73,16 @@ from plane.utils.client_portal import (
 )
 from plane.utils.budget_repricing import reprice_client
 from plane.utils.client_sharing import SharingRefused, close_comments, share_work_item, subscribe
-from plane.utils.clients import CONTACT_SWITCHES, cant_invite, clean_contact_email, clients_for, send_invitation
+from plane.utils.clients import (
+    CONTACT_SWITCHES,
+    cant_invite,
+    change_client,
+    clean_contact_email,
+    clients_for,
+    left_this_month,
+    make_lead,
+    send_invitation,
+)
 from plane.utils.closing import CantDelete, delete_record
 from plane.utils.host import base_host
 from plane.utils.modules import NeedsModule, module_is_off, module_on
@@ -107,7 +123,7 @@ def contact_data(contact, with_token=False):
     }
 
 
-def company_data(company, is_admin=False, with_money=False, new_requests=None):
+def company_data(company, is_admin=False, with_money=False, new_requests=None, with_note=False):
     return {
         "id": str(company.id),
         "name": company.name,
@@ -124,6 +140,11 @@ def company_data(company, is_admin=False, with_money=False, new_requests=None):
         ),
         "new_requests": (new_requests or {}).get(company.id, 0),
         "contacts": [contact_data(contact, with_token=is_admin) for contact in company.contacts.all()],
+        "stage": company.stage,
+        "website": company.website,
+        "phone": company.phone,
+        "owner": person_data(company.owner),
+        **({"note": company.note} if with_note else {}),
         "created_at": company.created_at,
         "archived_at": company.archived_at,
     }
@@ -147,6 +168,40 @@ class CompanySerializer(serializers.Serializer):
     currency = serializers.RegexField(r"^[A-Z]{3}$", required=False, allow_blank=True)
     # Yes to new amounts for hours that were worked already
     is_confirmed = serializers.BooleanField(required=False)
+
+
+BAD_WEBSITE = "Enter a web address, such as example.com."
+
+
+class DetailsSerializer(serializers.Serializer):
+    """What anyone who sees all the money can change too. The rest is about the portal, and takes an admin."""
+
+    stage = serializers.ChoiceField(
+        choices=ClientStage.choices, required=False, error_messages={"invalid_choice": "Pick lead, client or past."}
+    )
+    website = serializers.CharField(max_length=247, required=False, allow_blank=True)
+    phone = serializers.CharField(max_length=40, required=False, allow_blank=True)
+    owner_id = serializers.UUIDField(
+        required=False, allow_null=True, error_messages={"invalid": "Pick someone from the team."}
+    )
+    note = serializers.CharField(max_length=2000, required=False, allow_blank=True)
+
+    def validate_website(self, value):
+        # It's shown as a link, so nothing but a site gets through
+        if not value:
+            return ""
+        address = value if "://" in value else f"https://{value}"
+        try:
+            URLValidator(schemes=["http", "https"])(address)
+        except ValidationError:
+            raise serializers.ValidationError(BAD_WEBSITE)
+        return address
+
+
+class LeadSerializer(serializers.Serializer):
+    name = serializers.CharField(
+        max_length=80, error_messages=dict.fromkeys(("required", "null", "blank"), "Give the client a name.")
+    )
 
 
 class NewClientSerializer(serializers.Serializer):
@@ -236,17 +291,12 @@ def share_existing_work(company, project):
     )
 
 
-class ClientsBaseView(NeedsModule, BaseAPIView):
+class ClientsBaseView(ChecksInput, NeedsModule, BaseAPIView):
     module = "clients"
 
     def companies(self, slug):
-        companies = clients_for(self.request.user, slug).select_related("workspace")
+        companies = clients_for(self.request.user, slug).select_related("workspace", "owner__avatar_asset")
         return companies.prefetch_related("company_projects", "contacts__user")
-
-    def is_workspace_admin(self, slug):
-        return WorkspaceMember.objects.filter(
-            workspace__slug=slug, member=self.request.user, role=ROLE.ADMIN.value, is_active=True
-        ).exists()
 
     def new_requests(self, slug):
         """How many requests of each client still wait for an answer, in projects the caller works in."""
@@ -259,8 +309,8 @@ class ClientsBaseView(NeedsModule, BaseAPIView):
         return Counter(waiting.values_list("company_id", flat=True))
 
     def company_response(self, slug, company_id, status_code=status.HTTP_200_OK):
-        company = self.companies(slug).get(pk=company_id)
-        data = company_data(company, is_admin=True, with_money=True, new_requests=self.new_requests(slug))
+        company, money = self.companies(slug).get(pk=company_id), Money(self.request.user, slug)
+        data = company_data(company, money.is_admin, money.sees_all, self.new_requests(slug), money.sees_some)
         return Response(data, status=status_code)
 
     def save_company(self, slug, company, data):
@@ -304,10 +354,13 @@ class ClientsBaseView(NeedsModule, BaseAPIView):
 class ClientsEndpoint(ClientsBaseView):
     @allow_permission(TEAM, level="WORKSPACE")
     def get(self, request, slug):
-        is_admin = self.is_workspace_admin(slug)
-        new_requests = self.new_requests(slug)
-        with_money = Money(request.user, slug).sees_all
-        return Response([company_data(company, is_admin, with_money, new_requests) for company in self.companies(slug)])
+        money, new_requests = Money(request.user, slug), self.new_requests(slug)
+        return Response(
+            [
+                company_data(company, money.is_admin, money.sees_all, new_requests, money.sees_some)
+                for company in self.companies(slug)
+            ]
+        )
 
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def post(self, request, slug):
@@ -365,9 +418,28 @@ class ClientsEndpoint(ClientsBaseView):
         return self.company_response(slug, company.id, status.HTTP_201_CREATED)
 
 
+class ClientLeadsEndpoint(ClientsBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug):
+        """A company the agency may work for one day. It gets no project, and nobody is invited."""
+        if not Money(request.user, slug).sees_all:
+            # They couldn't open it afterwards. A deal with a new client works for them
+            raise PermissionDenied("Ask an admin to add this client, or make a deal with them.")
+        name = self.checked(LeadSerializer)["name"]
+        try:
+            lead = make_lead(Workspace.objects.get(slug=slug), name, by=request.user)
+        except PortalError as e:
+            raise PortalError(str(e), field="name")
+        return self.company_response(slug, lead.id, status.HTTP_201_CREATED)
+
+
 class ClientEndpoint(ClientsBaseView):
-    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    @allow_permission(TEAM, level="WORKSPACE")
     def patch(self, request, slug, company_id):
+        money = Money(request.user, slug)
+        if not money.sees_all or (not money.is_admin and set(request.data) - set(DetailsSerializer().fields)):
+            raise PermissionDenied("Ask an admin to change this.")
+        details = self.checked(DetailsSerializer)
         serializer = CompanySerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
@@ -378,6 +450,7 @@ class ClientEndpoint(ClientsBaseView):
                 if repricing.rows and not data.get("is_confirmed"):
                     return Response(repricing.question, status=status.HTTP_409_CONFLICT)
                 self.save_company(slug, company, data)
+                change_client(company, by=request.user, data=details)
                 repricing.record(actor=request.user)
         except IntegrityError:
             return bad_request("You already have a client with this name.", field="name")
@@ -516,6 +589,26 @@ class ClientPageBaseView(NeedsModule, BaseAPIView):
             company_id=company_id,
             is_shared=True,
             project_id__in=visible_project_ids(self.request.user, slug),
+        )
+
+
+class ClientSummaryEndpoint(ClientPageBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def get(self, request, slug, company_id):
+        """What matters now, on top of every tab of a client."""
+        company = clients_for(request.user, slug).select_related("workspace").get(pk=company_id)
+        items = self.shared_items(slug, company_id)
+        waiting = [IntakeIssueStatus.PENDING, IntakeIssueStatus.SNOOZED]
+        reviews = [
+            item for item in items.filter(has_open_round=True) if client_status(item) == ClientStatus.NEEDS_REVIEW
+        ]
+        left = left_this_month(company, request.user) if module_on(slug, "budgets") else None
+        return Response(
+            {
+                "open_requests": items.filter(is_request=True, intake_status__in=waiting).count(),
+                "waiting_reviews": len(reviews),
+                **({"left_this_month": left} if left else {}),
+            }
         )
 
 
