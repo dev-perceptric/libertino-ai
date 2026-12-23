@@ -24,6 +24,10 @@ PORTAL_SECTIONS = [  # fn(companies, contacts) -> str | None
     "plane.utils.shared_pages.documents_section",
     "plane.utils.portal_budget.budget_section",
 ]
+INVOICE_SOURCES = [
+    "plane.utils.invoice_sources.Hours",
+    "plane.utils.invoice_sources.FixedPrice",
+]  # InvoiceSource classes
 PERIOD_CLOSE_CHECKS = []  # fn(period) -> bool: whether this month of a retainer may close
 
 
