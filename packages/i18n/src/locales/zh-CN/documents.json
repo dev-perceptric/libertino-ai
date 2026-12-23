@@ -1,0 +1,60 @@
+{
+  "documents": {
+    "people": {
+      "description": "加入的每个人都能看到该公司的相同请求和文件。可以批准的人还会回复您的审阅。",
+      "add": "添加联系人",
+      "add_title": "添加 {company} 的联系人",
+      "email_question": "对方的邮箱地址是什么？",
+      "invite_question": "现在邀请吗？",
+      "invite_now": "现在邀请",
+      "invite_now_description": "对方会收到一封包含门户链接的邮件。使用验证码登录，无需记住密码。",
+      "save_only": "仅保存",
+      "save_only_description": "不会发送任何内容。您可以稍后邀请。",
+      "save": "保存联系人",
+      "saved": "联系人已保存",
+      "saved_description": "未向 {email} 发送邮件。准备好后，可从列表中邀请。",
+      "not_invited": "未邀请",
+      "not_invited_count": "{count, plural, one {# 人} other {# 人}}未邀请",
+      "invite": "邀请加入门户",
+      "can_approve": "可以批准",
+      "handles_invoices": "负责发票",
+      "not_changed": "未能更改",
+      "nobody_approves": "{company} 没有人可以批准工作，因此审阅会一直处于打开状态",
+      "nobody_approves_admin": "请为已受邀的人开启“可以批准”。",
+      "nobody_approves_member": "请让管理员为已受邀的人开启“可以批准”。",
+      "remove_saved_description": "对方会从此列表中移除。对方从未拥有门户的访问权限，因此不会有其他变化。"
+    },
+    "review": {
+      "ready": "可供审阅",
+      "in_review": "审阅中",
+      "others_answer": "{count, plural, one {{names} 可以回复。} other {{names} 可以回复。}}您可以在下方留下评论。",
+      "nobody_answers": "{company} 还没有人可以批准工作。请让团队为您开启此权限。",
+      "no_approver": "{company} 中可以批准工作的人尚未加入门户，因此还没有人能回复此版本。管理员可以在客户页面上更改。"
+    },
+    "settings": {
+      "title": "文档",
+      "description": "您发送给客户的文档的外观。",
+      "logo": "徽标",
+      "logo_description": "这是您工作区的徽标。",
+      "logo_change": "在常规设置中更改",
+      "logo_missing": "没有徽标时，文档会显示您的名称。",
+      "logo_add": "在常规设置中添加徽标",
+      "color": "强调色",
+      "color_description": "用于线条和表格的首行。",
+      "color_portal": "与您的客户门户相同",
+      "font": "字体",
+      "page_size": "页面大小",
+      "page_size_letter": "Letter",
+      "footer": "页脚",
+      "footer_description": "显示在每页底部，例如您的地址或公司注册号。",
+      "sent_stay": "已发送的文档保持原样。",
+      "saved": "已保存。新文档将使用此外观。",
+      "not_saved": "未能保存",
+      "preview": "预览",
+      "preview_open": "打开预览",
+      "preview_loading": "正在生成预览",
+      "preview_updating": "正在更新…",
+      "preview_failed": "未能生成预览"
+    }
+  }
+}

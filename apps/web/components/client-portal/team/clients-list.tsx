@@ -53,6 +53,12 @@ export const ClientsList = observer(function ClientsList(props: { workspaceSlug:
 
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
 
+  const getPeopleText = (count: { joined: number; invited: number; saved: number }) => {
+    if (count.invited > 0) return t("client_portal.clients.people_with_invited", count);
+    if (count.joined === 0 && count.saved > 0) return t("documents.people.not_invited_count", { count: count.saved });
+    return t("client_portal.clients.people_count", { count: count.joined });
+  };
+
   const columns: DataTableColumn<TClientCompany>[] = [
     {
       key: "name",
@@ -79,14 +85,9 @@ export const ClientsList = observer(function ClientsList(props: { workspaceSlug:
       content: t("client_portal.people.title"),
       tdRender: (client) => {
         const joined = client.contacts.filter((contact) => contact.joined_at).length;
-        const invited = client.contacts.length - joined;
-        return (
-          <span className="text-body-xs-regular text-secondary">
-            {invited > 0
-              ? t("client_portal.clients.people_with_invited", { joined, invited })
-              : t("client_portal.clients.people_count", { count: joined })}
-          </span>
-        );
+        const invited = client.contacts.filter((contact) => contact.invited_at && !contact.joined_at).length;
+        const saved = client.contacts.length - joined - invited;
+        return <span className="text-body-xs-regular text-secondary">{getPeopleText({ joined, invited, saved })}</span>;
       },
     },
     {
