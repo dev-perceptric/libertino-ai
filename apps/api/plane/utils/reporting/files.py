@@ -66,7 +66,7 @@ class Table:
     def group_value(self, key, kind, row, place):
         found = row["keys"][place]
         if found is None:
-            return self.words["none"]
+            return self.words.get(f"none.{kind}", self.words["none"])
         return row["names"][place] or value_word(self.words, kind, found)
 
     def total(self):

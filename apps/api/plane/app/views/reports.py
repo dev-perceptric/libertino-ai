@@ -531,6 +531,9 @@ class ReportScheduleEndpoint(ReportEndpoint):
         problem = outside_problem(data["emails"], report.definition(), report.workspace)
         if problem:
             raise ReportError(problem, "emails")
+        if data["state"] == ReportSchedule.State.OFF:
+            # Nothing goes out while it's paused, and turning it on again asks
+            return None
         if data["confirms_outside"]:
             if data["version"] == report.version():
                 return None
@@ -575,8 +578,8 @@ class ReportScheduleEndpoint(ReportEndpoint):
                 setattr(schedule, field, data[field])
             schedule.owner = request.user
             schedule.stop_reason = ""
-            schedule.confirmed = report.definition() if schedule.emails else {}
             is_on = schedule.state == ReportSchedule.State.ON
+            schedule.confirmed = report.definition() if schedule.emails and is_on else {}
             schedule.next_at = next_time(schedule, timezone.now()) if is_on else None
             schedule.save()
             schedule.people.set(data["people"])

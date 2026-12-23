@@ -430,6 +430,17 @@ class TestOutside:
         self._change(client_for(mona), his, definition={**DEFINITION, "groups": ["person"]})
         assert [message.to for message in send()] == [[tess.email]]
 
+    def test_pausing_asks_nothing_and_turning_it_on_does(self, admin, his, send):
+        books = {"emails": ["books@office.test"]}
+        _saved(admin, his, **books, confirms_outside=True)
+        paused = _put(admin, his, **books, state="off")
+        assert paused.status_code == 200 and paused.json()["needs_confirming"] is False
+        assert self._again(send) == []
+        assert _put(admin, his, **books).json()["code"] == "outside"
+        assert ReportSchedule.objects.get().state == "off"
+        assert _put(admin, his, **books, confirms_outside=True).status_code == 200
+        assert [message.to for message in self._again(send)] == [["books@office.test"]]
+
     def test_a_change_the_admin_has_not_seen_is_not_confirmed(self, admin, member, his):
         seen = admin.get(f"{REPORTS}{his.id}/").json()["version"]
         self._change(member, his, definition={**DEFINITION, "groups": ["person"]})
