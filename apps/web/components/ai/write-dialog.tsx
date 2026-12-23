@@ -146,13 +146,16 @@ function Result(props: TWriteDialogProps & { answer: TAIWriteAnswer }) {
               </Pane>
               <Pane title={t("ai_assistant.write.after")} headingRef={headingRef}>
                 {isPlain ? (
-                  <TextArea
-                    size="lg"
-                    surface="inline"
-                    aria-label={t("ai_assistant.write.after")}
-                    value={text}
-                    onChange={(e) => setText(e.target.value)}
-                  />
+                  <div className="flex">
+                    <TextArea
+                      size="xl"
+                      surface="inline"
+                      autoResize
+                      aria-label={t("ai_assistant.write.after")}
+                      value={text}
+                      onChange={(e) => setText(e.target.value)}
+                    />
+                  </div>
                 ) : isLocked ? (
                   <RichTextEditor
                     {...editorProps}

@@ -197,6 +197,9 @@ export function FirstVersionNotes(props: TNotesProps) {
   );
 }
 
+/** On a small screen the note can start below the edge, and it's why the button is off. */
+const scrollToNote = (note: HTMLDivElement | null) => note?.scrollIntoView({ block: "nearest" });
+
 /** The text was written for other readers. Posting waits until someone looked at that. */
 export function OtherReadersNote(props: { version: TFirstVersion }) {
   const { version } = props;
@@ -207,33 +210,35 @@ export function OtherReadersNote(props: { version: TFirstVersion }) {
   if (!isForOthers) return null;
 
   return (
-    <Banner
-      placement="inline"
-      variant="warning"
-      title={
-        writtenFor
-          ? t("ai_assistant.first_version.written_for_client", { other: writtenFor, client: reader })
-          : t("ai_assistant.first_version.written_for_team", { client: reader })
-      }
-      actions={
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="secondary"
-            size="md"
-            stretch="auto"
-            label={t("ai_assistant.first_version.write_again", { client: reader })}
-            loading={question.status === "asking"}
-            onClick={write}
-          />
-          <Button
-            variant="secondary"
-            size="md"
-            stretch="auto"
-            label={t("ai_assistant.first_version.checked")}
-            onClick={markAsChecked}
-          />
-        </div>
-      }
-    />
+    <div ref={scrollToNote}>
+      <Banner
+        placement="inline"
+        variant="warning"
+        title={
+          writtenFor
+            ? t("ai_assistant.first_version.written_for_client", { other: writtenFor, client: reader })
+            : t("ai_assistant.first_version.written_for_team", { client: reader })
+        }
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="secondary"
+              size="md"
+              stretch="auto"
+              label={t("ai_assistant.first_version.write_again", { client: reader })}
+              loading={question.status === "asking"}
+              onClick={write}
+            />
+            <Button
+              variant="secondary"
+              size="md"
+              stretch="auto"
+              label={t("ai_assistant.first_version.checked")}
+              onClick={markAsChecked}
+            />
+          </div>
+        }
+      />
+    </div>
   );
 }
