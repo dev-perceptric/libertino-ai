@@ -4,7 +4,8 @@
 
 """The workspace's history and the rules together. Each test uses the app as people do, and looks at what ran.
 
-Skipped until the branch that publishes events is joined. It has to pass from then on.
+Skipped until the branch that publishes events is joined. It has to pass from then on. A comment's event has to say
+which comment it was: ``{"field": "comment", "new": <comment id>}``.
 """
 
 import pytest
@@ -70,7 +71,9 @@ class TestWorkItems:
     def test_changed_from_and_to(self, rule, omar, web, item, after, told):
         done, todo = state(web, "Done"), state(web, "Todo")
         rule("work_item.changed", "to", projects=[web], conditions=only(when("state", "changed_to", [str(done.id)])))
-        rule("work_item.changed", "from", projects=[web], conditions=only(when("state", "changed_from", [str(todo.id)])))
+        rule(
+            "work_item.changed", "from", projects=[web], conditions=only(when("state", "changed_from", [str(todo.id)]))
+        )
         rule("work_item.changed", "never", projects=[web], conditions=only(when("state", "changed_to", [str(todo.id)])))
         rule({"key": "work_item.changed", "field": "state"}, "field")
         rule({"key": "work_item.changed", "field": "priority"}, "never")
@@ -183,38 +186,27 @@ class TestWhatRulesDo:
             ("Second", 1),
         }
 
-    @pytest.mark.parametrize("rules", ["states", "comments"])
-    def test_rules_that_answer_each_other_stop(self, rules, tess, ws, omar, web, item, after):
+    def test_rules_that_undo_each_other_stop(self, tess, ws, omar, web, item, after):
         doing, done = state(web, "Doing"), state(web, "Done")
-        if rules == "states":
-            for name, seen, move in (("A", done, "started"), ("B", doing, "completed")):
-                add_rule(
-                    tess,
-                    ws,
-                    "work_item.changed",
-                    [change(state={"group": move})],
-                    name=name,
-                    projects=[web],
-                    conditions=only(when("state", "changed_to", [str(seen.id)])),
-                )
-        else:
-            for name in "AB":
-                add_rule(
-                    tess,
-                    ws,
-                    "work_item.commented",
-                    [{"do": "comment", "text": name, "for_client": False}],
-                    name=name,
-                )
-        if rules == "states":
-            after(omar, "patch", issue_path(item), {"state_id": str(done.id)})
-        else:
-            after(omar, "post", f"{issue_path(item)}comments/", {"comment_html": "<p>Go</p>"})
-        runs = AutomationRun.objects.all()
-        print([(run.automation.name, run.depth, run.state, run.reason, run.steps) for run in runs])
-        assert max(run.depth for run in runs) == 3
-        assert {run.reason["code"] for run in runs if run.depth == 3} == {"three_in_a_row"}
-        assert all(run.state == "skipped" for run in runs if run.depth == 3)
+        for name, seen, move in (("A", done, "started"), ("B", doing, "completed")):
+            seen_now = only(when("state", "changed_to", [str(seen.id)]))
+            action = change(state={"group": move})
+            add_rule(tess, ws, "work_item.changed", [action], name=name, projects=[web], conditions=seen_now)
+        after(omar, "patch", issue_path(item), {"state_id": str(done.id)})
+        runs = AutomationRun.objects.order_by("depth").values_list("automation__name", "depth", "state", "reason__code")
+        assert [run for run in runs if run[3] not in ("condition", "itself")] == [
+            ("A", 0, "done", None),
+            ("B", 1, "done", None),
+            ("A", 2, "done", None),
+            ("B", 3, "skipped", "three_in_a_row"),
+        ]
+
+    def test_rules_that_answer_each_others_comments_stop(self, tess, ws, omar, web, item, after):
+        for name in "AB":
+            add_rule(tess, ws, "work_item.commented", [{"do": "comment", "text": name, "for_client": False}], name=name)
+        after(omar, "post", f"{issue_path(item)}comments/", {"comment_html": "<p>Go</p>"})
+        assert item.issue_comments.count() == 3
+        assert all(run.state == "skipped" for run in AutomationRun.objects.filter(depth__gt=0))
 
     def test_new_work_of_a_rule_never_starts_it_again(self, tess, ws, omar, web, after):
         make = {

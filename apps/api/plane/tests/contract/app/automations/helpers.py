@@ -6,6 +6,9 @@
 
 # Python imports
 import json
+from contextlib import nullcontext
+from importlib.util import find_spec
+from unittest import mock
 from uuid import uuid4
 
 # Django imports
@@ -228,12 +231,20 @@ def work_item_events(kind, rows, issue_id, actor_id, project, requested_data):
     ]
 
 
+def silent_history():
+    """Keep the real history from publishing the same events too, where it's joined already."""
+    if find_spec("plane.bgtasks.event_task"):
+        return mock.patch("plane.bgtasks.event_task.publish_event")
+    return nullcontext()
+
+
 def publish_activity(keep_depth=True, **kwargs):
     """Do what the worker does with an activity on a work item, then send its events to the rules."""
     from plane.db.models import Project
 
     known = set(IssueActivity.objects.values_list("id", flat=True))
-    issue_activity(**kwargs)
+    with silent_history():
+        issue_activity(**kwargs)
     rows = list(IssueActivity.objects.exclude(id__in=known).order_by("created_at"))
     project = Project.objects.select_related("workspace").get(pk=kwargs["project_id"])
     for sent in work_item_events(
