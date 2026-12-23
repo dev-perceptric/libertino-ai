@@ -107,7 +107,9 @@
       "active": "Aktywni",
       "archived": "Zarchiwizowani",
       "filter": "Których klientów pokazać",
-      "none_active": "Wszyscy są zarchiwizowani. Zaproś klienta, aby zacząć od nowa, albo przywróć jednego z nich."
+      "none_active": "Wszyscy są zarchiwizowani. Zaproś klienta, aby zacząć od nowa, albo przywróć jednego z nich.",
+      "refused_deals": "Ten klient ma szanse sprzedaży. Zamiast tego zarchiwizuj go: szanse zostają, a jego osoby tracą dostęp.",
+      "refused_deals_archived": "Ten klient ma szanse sprzedaży. Pozostaje wśród zarchiwizowanych klientów."
     }
   }
 }

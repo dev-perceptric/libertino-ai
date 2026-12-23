@@ -1,0 +1,325 @@
+{
+  "deals": {
+    "title": "Verkaufschancen",
+    "new": "Neue Verkaufschance",
+    "late": "Überfällig",
+    "closes": "Voraussichtlicher Abschluss",
+    "not_saved": "Das wurde nicht gespeichert",
+    "count": "{count, plural, one {# Verkaufschance} other {# Verkaufschancen}}",
+    "days": "{count, plural, one {# Tag} other {# Tage}}",
+    "stage_bar": "Phase",
+    "starting": "Gerade startet jemand die Arbeit an dieser Verkaufschance.",
+    "project": "Die Arbeit läuft in",
+    "reading_only": "Nur {owner} und Admins können diese Verkaufschance ändern.",
+    "reading_only_admins": "Nur Admins können diese Verkaufschance ändern.",
+    "stages": {
+      "new": "Neu",
+      "talking": "Im Gespräch",
+      "sent": "Angebot gesendet",
+      "won": "Gewonnen",
+      "lost": "Verloren"
+    },
+    "reasons": {
+      "price": "Preis",
+      "timing": "Zeitpunkt",
+      "other_agency": "Für jemand anderen entschieden",
+      "no_answer": "Keine Antwort",
+      "other": "Sonstiges"
+    },
+    "value": {
+      "only_hours": "Stunden nach Aufwand",
+      "a_month": "{amount} im Monat",
+      "a_month_open": "{amount} im Monat, ohne Enddatum",
+      "a_month_total": "{amount} im Monat, insgesamt {total}",
+      "rough": "{value}, grob geschätzt",
+      "plus_hours": "{value}, dazu Stunden nach Aufwand",
+      "plus_hours_short": "{value} + Stunden",
+      "add": "Groben Wert hinzufügen",
+      "from_services": "Aus den Leistungen unten.",
+      "replaces": "Aus den Leistungen unten. Das ersetzt den groben Wert von {value}."
+    },
+    "chance": {
+      "of": "{chance} %",
+      "from_stage": "Aus der Phase",
+      "own": "Von Hand eingetragen, bis die Verkaufschance die Phase wechselt",
+      "invalid": "Geben Sie eine ganze Zahl von 0 bis 100 ein."
+    },
+    "closed": {
+      "won": "Gewonnen am {date}",
+      "lost": "Verloren am {date}",
+      "lost_why": "Verloren am {date}: {reason}"
+    },
+    "fields": {
+      "value": "Wert",
+      "chance": "Chance",
+      "client": "Kunde",
+      "owner": "Verantwortlich",
+      "owner_left": "Nicht mehr im Team",
+      "expected_close": "Voraussichtlicher Abschluss",
+      "add_date": "Datum hinzufügen",
+      "day_passed": "Dieser Tag ist vorbei",
+      "main_contact": "Hauptkontakt",
+      "nobody": "Noch niemand",
+      "source": "Woher sie kam",
+      "source_placeholder": "Zum Beispiel eine Empfehlung"
+    },
+    "columns": {
+      "name": "Verkaufschance",
+      "client": "Kunde",
+      "value": "Wert",
+      "chance": "Chance",
+      "owner": "Verantwortlich",
+      "next_step": "Nächster Schritt",
+      "expected_close": "Voraussichtlicher Abschluss",
+      "days": "Tage in der Phase"
+    },
+    "sort": {
+      "label": "Sortieren nach",
+      "newest": "Neueste zuerst",
+      "name": "Name",
+      "client": "Kunde",
+      "value": "Wert",
+      "chance": "Chance",
+      "owner": "Verantwortlich",
+      "next_step": "Nächster Schritt",
+      "expected_close": "Voraussichtlicher Abschluss",
+      "days": "Tage in der Phase"
+    },
+    "layout": {
+      "label": "Anzeigen als",
+      "board": "Board",
+      "list": "Liste"
+    },
+    "board": {
+      "open_end": "Mit Retainern ohne Enddatum, gerechnet mit 12 Monaten.",
+      "empty_stage": "Keine Verkaufschancen hier"
+    },
+    "move": {
+      "label": "{deal} verschieben",
+      "to": "Verschieben nach",
+      "done": "Verschoben nach {stage}",
+      "failed": "{deal} wurde nicht verschoben"
+    },
+    "filters": {
+      "label": "Filter",
+      "search": "Verkaufschancen suchen",
+      "state": "Status",
+      "states": {
+        "open": "Offen",
+        "won": "Gewonnen",
+        "lost": "Verloren",
+        "all": "Alle Verkaufschancen"
+      },
+      "stage": "Phase",
+      "any_stage": "Jede Phase",
+      "any_owner": "Alle Verantwortlichen",
+      "any_client": "Jeder Kunde",
+      "any_close": "Jedes Abschlussdatum",
+      "closes": {
+        "late": "Überfällig",
+        "this_month": "Abschluss in diesem Monat",
+        "next_month": "Abschluss im nächsten Monat",
+        "this_quarter": "Abschluss in diesem Quartal",
+        "none": "Kein Abschlussdatum"
+      },
+      "late_steps": "Überfällige nächste Schritte",
+      "clear": "Filter zurücksetzen"
+    },
+    "views": {
+      "all": "Alle offenen Verkaufschancen",
+      "label": "Ansichten",
+      "shared": "Geteilt",
+      "save": "Als Ansicht speichern",
+      "edit": "Ansicht bearbeiten",
+      "name": "Name",
+      "name_placeholder": "Zum Beispiel Abschluss in diesem Monat",
+      "name_required": "Geben Sie der Ansicht einen Namen.",
+      "share": "Allen zeigen, die Verkaufschancen öffnen können",
+      "save_changes": "Änderungen speichern",
+      "save_as_new": "Als neue Ansicht speichern",
+      "failed": "Die Ansicht wurde nicht gespeichert",
+      "delete": "Ansicht löschen",
+      "delete_title": "{name} löschen?",
+      "delete_text": "Ihre Verkaufschancen bleiben, wie sie sind.",
+      "delete_shared": "Die Ansicht verschwindet für alle. Die Verkaufschancen bleiben, wie sie sind.",
+      "not_deleted": "Die Ansicht wurde nicht gelöscht"
+    },
+    "empty": {
+      "title": "Noch keine Verkaufschancen",
+      "description": "Fügen Sie den nächsten Auftrag hinzu, über den Sie sprechen. Sie sehen, wo jede Verkaufschance steht und was als Nächstes zu tun ist.",
+      "no_match": "Keine Verkaufschance passt zu diesen Filtern."
+    },
+    "missing": {
+      "title": "Diese Verkaufschance gibt es nicht, oder sie wurde nicht mit Ihnen geteilt.",
+      "action": "Zu Ihren Verkaufschancen"
+    },
+    "export": {
+      "action": "Als CSV herunterladen",
+      "failed": "Die Datei wurde nicht heruntergeladen",
+      "kind": "Art",
+      "one_off": "Einmalig",
+      "retainer": "Retainer",
+      "months": "Monate",
+      "total": "Gesamt",
+      "chance": "Chance (%)",
+      "step_due": "Nächster Schritt fällig"
+    },
+    "new_deal": {
+      "client": "Für welchen Kunden ist sie?",
+      "client_placeholder": "Namen eingeben",
+      "add_client": "{name} als neuen Kunden hinzufügen",
+      "is_new": "{name} ist neu und wird als Lead hinzugefügt.",
+      "client_unclear": "Wählen Sie einen Kunden aus der Liste oder fügen Sie diesen als neuen Kunden hinzu.",
+      "client_required": "Geben Sie an, für wen die Verkaufschance ist.",
+      "name": "Wie heißt die Verkaufschance?",
+      "name_placeholder": "Zum Beispiel Neue Website",
+      "name_required": "Geben Sie der Verkaufschance einen Namen.",
+      "owner": "Wer kümmert sich darum?",
+      "submit": "Verkaufschance erstellen"
+    },
+    "edit": {
+      "action": "Bearbeiten",
+      "title": "Verkaufschance bearbeiten",
+      "client_fixed": "An diesen Kunden wurde schon ein Angebot gesendet. Der Kunde bleibt deshalb gleich.",
+      "currency_follows": "Diese Verkaufschance ist jetzt in {currency}, so wie {client} bezahlt."
+    },
+    "people": {
+      "action": "Personen",
+      "title": "Wer arbeitet noch an dieser Verkaufschance?",
+      "description": "Diese Personen können sie öffnen, Notizen schreiben und ihre eigenen nächsten Schritte abhaken.",
+      "none": "In Ihrem Team ist noch niemand sonst.",
+      "with": "mit {names}"
+    },
+    "retainer": {
+      "action": "In einen Retainer umwandeln",
+      "change": "Ändern",
+      "change_title": "Retainer ändern",
+      "description": "Ihr Kunde zahlt jeden Monat denselben Betrag.",
+      "from_services": "Ihre Leistungen ergeben {amount} im Monat.",
+      "amount": "Wie viel ist es im Monat? ({currency})",
+      "months": "Für wie viele Monate?",
+      "months_invalid": "Geben Sie eine ganze Zahl von 1 bis {most} ein.",
+      "no_end": "Kein Enddatum",
+      "preview": "{amount} im Monat für {months, plural, one {# Monat} other {# Monate}}"
+    },
+    "once": {
+      "action": "In einen einmaligen Auftrag umwandeln",
+      "title": "In einen einmaligen Auftrag umwandeln?",
+      "text": "Der Kunde zahlt einmal. Was bisher ein Monat war, wird der Wert der ganzen Verkaufschance."
+    },
+    "remove": {
+      "action": "Löschen",
+      "title": "{name} löschen?",
+      "text": "Leistungen, Notizen und nächste Schritte verschwinden auch.",
+      "done": "{name} wurde gelöscht",
+      "failed": "Die Verkaufschance wurde nicht gelöscht"
+    },
+    "tabs": {
+      "label": "Bereiche dieser Verkaufschance",
+      "services": "Leistungen",
+      "notes": "Notizen",
+      "activity": "Aktivität"
+    },
+    "services": {
+      "empty_title": "Was verkaufen Sie?",
+      "empty_description": "Fügen Sie die erste Leistung hinzu. Ihr Preis wird der Wert dieser Verkaufschance.",
+      "none": "Es wurden keine Leistungen hinzugefügt.",
+      "won": "Diese Verkaufschance ist gewonnen. Änderungen nehmen Sie jetzt im Budget vor.",
+      "open_budget": "Budget öffnen"
+    },
+    "steps": {
+      "title": "Nächste Schritte",
+      "none": "Kein nächster Schritt",
+      "text": "Was ist der nächste Schritt?",
+      "placeholder": "Nächsten Schritt hinzufügen",
+      "text_required": "Geben Sie an, was zu tun ist.",
+      "person": "Wer macht es?",
+      "by_when": "Bis wann?",
+      "add": "Schritt hinzufügen",
+      "whats_next": "Was kommt als Nächstes?",
+      "nothing": "Vorerst nichts",
+      "tick": "Als erledigt markieren: {step}",
+      "reopen": "Doch nicht erledigt: {step}",
+      "more": "Mehr zu {step}",
+      "edit": "Bearbeiten",
+      "delete": "Löschen",
+      "show_done": "{count, plural, one {# erledigten anzeigen} other {# erledigte anzeigen}}",
+      "hide_done": "Erledigte ausblenden",
+      "start_work": "Arbeit starten"
+    },
+    "win": {
+      "title": "{deal} gewinnen",
+      "start_title": "Arbeit an {deal} starten",
+      "project_question": "Wohin kommt die Arbeit?",
+      "no_services": "Diese Verkaufschance hat noch keine Leistungen. Das Budget beginnt deshalb leer.",
+      "pick_project": "Wählen Sie, wohin die Arbeit kommt.",
+      "new_project": "Ein neues Projekt",
+      "from_template": "Ein Projekt aus einer Vorlage",
+      "their_project": "Schon ein Projekt für {client}",
+      "client_sees": "{client} sieht neue Arbeit darin.",
+      "template_question": "Welche Vorlage?",
+      "pick_template": "Wählen Sie eine Vorlage.",
+      "lead_question": "Wer leitet das Projekt?",
+      "lead_keeps": "Lassen Sie das Feld leer, um die Projektleitung zu behalten.",
+      "same_lead": "So lassen",
+      "start_question": "Wann geht es los?",
+      "first_month": "Der erste Monat ist kurz. Wie soll er berechnet werden?",
+      "first_month_days": "Er hat {days} von {all} Tagen.",
+      "first_month_full": "Vollständig, {amount}",
+      "first_month_by_day": "Tagesgenau, {amount}",
+      "invite_question": "Wer soll ins Kundenportal?",
+      "invite_hint": "Diese Personen bekommen direkt danach eine E-Mail. Sie können sie auch später einladen.",
+      "only_mark": "Nur als gewonnen markieren",
+      "only_mark_hint": "Sie können die Arbeit später über die Verkaufschance starten.",
+      "done": "{deal} ist gewonnen",
+      "started": "Die Arbeit an {deal} kann beginnen",
+      "ready": "Das Projekt ist bereit, und das Budget zählt ab {date}.",
+      "failed_title": "Die Verkaufschance ist noch nicht gewonnen",
+      "failed": "Es wurde nichts gespeichert. Die Verkaufschance ist weiter offen.",
+      "not_started": "Es wurde nichts gespeichert. Die Verkaufschance ist gewonnen, und die Arbeit hat noch nicht begonnen."
+    },
+    "lose": {
+      "title": "Als verloren markieren",
+      "reason": "Warum wurde nichts daraus?",
+      "pick": "Wählen Sie einen Grund.",
+      "note": "Möchten Sie etwas festhalten?",
+      "note_hint": "Freiwillig. Es hilft, wenn der Kunde wiederkommt.",
+      "submit": "Als verloren markieren",
+      "done": "{deal} ist als verloren markiert"
+    },
+    "reopen": {
+      "action": "Wieder öffnen",
+      "title": "Diese Verkaufschance wieder aufnehmen?",
+      "won": "Das Budget verschwindet aus der Budgetliste, bis die Verkaufschance wieder gewonnen ist. Das Projekt bleibt.",
+      "lost": "Sie kommt zurück in die Phase, in der sie war."
+    },
+    "settings": {
+      "title": "Vertrieb",
+      "stages": "Phasen",
+      "stages_description": "Die Schritte, die eine Verkaufschance durchläuft. Die Chance zeigt, wie wahrscheinlich eine Verkaufschance in dieser Phase gewonnen wird.",
+      "stage_name": "Name der Phase",
+      "new_stage": "Neue Phase",
+      "add_stage": "Phase hinzufügen",
+      "color": "Farbe von {stage}",
+      "moved": "{stage} ist jetzt {place} von {count}",
+      "remove": "Entfernen",
+      "remove_title": "{stage} entfernen?",
+      "remove_text": "Darin sind keine Verkaufschancen.",
+      "remove_with_deals": "Die Verkaufschancen darin brauchen zuerst eine andere Phase.",
+      "where_to": "{count, plural, one {Wohin soll die Verkaufschance?} other {Wohin sollen die # Verkaufschancen?}}",
+      "pick_stage": "Phase wählen",
+      "not_removed": "Die Phase wurde nicht entfernt",
+      "reasons": "Warum Verkaufschancen enden",
+      "reasons_description": "Einen dieser Gründe wählen Sie, wenn Sie eine Verkaufschance als verloren markieren.",
+      "reason_name": "Name des Grundes",
+      "new_reason": "Neuer Grund",
+      "add_reason": "Grund hinzufügen",
+      "archive": "Archivieren",
+      "bring_back": "Zurückholen"
+    },
+    "notify": {
+      "won": "{actor} hat {deal} als gewonnen markiert",
+      "steps_due": "{count, plural, one {Ein nächster Schritt ist fällig: {text}} other {# nächste Schritte sind fällig, zuerst {text}}}"
+    }
+  }
+}

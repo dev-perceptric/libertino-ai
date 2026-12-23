@@ -46,7 +46,8 @@
       "placeholder": "Вільні місця у плані",
       "time_off": "Відсутності",
       "report": "Звіти",
-      "automation": "Автоматизації"
+      "automation": "Автоматизації",
+      "deal": "Угоди"
     },
     "webhooks": {
       "title": "Інші записи",

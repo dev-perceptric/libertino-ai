@@ -278,6 +278,7 @@
       "more": "{count, plural, one {și încă #} few {și încă #} other {și încă #}}"
     },
     "client_rate_description": "Doar persoanele care văd toate sumele pot vedea acest lucru.",
-    "no_amounts": "Încă nu puteți vedea sumele. Un administrator poate schimba asta în pagina Membri."
+    "no_amounts": "Încă nu puteți vedea sumele. Un administrator poate schimba asta în pagina Membri.",
+    "from_deal": "Vândut prin {deal}"
   }
 }

@@ -1,0 +1,67 @@
+{
+  "team_notes": {
+    "placeholder": "Schrijf een notitie. Typ @ om iemand te vermelden.",
+    "save": "Notitie opslaan",
+    "edit": "Bewerken",
+    "edited": "Bewerkt",
+    "delete": "Verwijderen",
+    "delete_title": "Deze notitie verwijderen?",
+    "delete_text": "De bestanden verdwijnen ook.",
+    "not_saved": "De notitie is niet opgeslagen",
+    "not_deleted": "De notitie is niet verwijderd",
+    "empty": "Nog niets hier. Schrijf op wat u hebt afgesproken.",
+    "empty_reading": "Er is hier nog niets gebeurd.",
+    "former": "Voormalig teamlid",
+    "cant_see": {
+      "title": "{names} kan deze deal niet openen",
+      "can_add": "Voeg ze toe zodat ze uw notitie kunnen lezen. Ze zien dan de hele deal, ook de bedragen.",
+      "no_amounts": "Een beheerder kan {names} op de pagina Leden toegang geven tot bedragen.",
+      "add": "{names} toevoegen en opslaan",
+      "save_without": "Opslaan zonder {names} op de hoogte te brengen"
+    },
+    "events": {
+      "created": "{name} heeft {title} toegevoegd",
+      "updated": "{name} heeft {title} gewijzigd",
+      "deleted": "{name} heeft {title} verwijderd",
+      "started": "{name} heeft het werk aan {title} gestart",
+      "joined": "{title} zit nu in het portaal",
+      "sent": "{name} heeft {title} verstuurd",
+      "answered": "{name} heeft {title} beantwoord",
+      "person_removed": "{name} heeft de gegevens van iemand gewist",
+      "moved": "{name} heeft de deal verplaatst van {from} naar {to}",
+      "step_done": "{name} heeft dit gedaan: {step}",
+      "step_reopened": "{name} heeft deze stap weer geopend: {step}",
+      "changed": "{name} heeft {field} van {title} gewijzigd"
+    },
+    "fields": {
+      "name": "de naam",
+      "client": "de klant",
+      "owner": "de eigenaar",
+      "kind": "de soort",
+      "months": "de maanden",
+      "chance": "de kans",
+      "rough_value": "de ruwe waarde",
+      "expected_close": "de verwachte afsluiting",
+      "source": "de herkomst",
+      "main_contact": "de vaste contactpersoon",
+      "people": "de mensen",
+      "currency": "de valuta",
+      "project": "het project",
+      "starts_on": "de eerste dag",
+      "ends_on": "de laatste dag",
+      "po_number": "het inkoopnummer",
+      "note": "de privénotitie",
+      "state": "de status",
+      "stage": "de fase",
+      "email": "het e-mailadres",
+      "company_id": "het bedrijf",
+      "job_title": "de functie",
+      "phone": "het telefoonnummer",
+      "website": "de website",
+      "monthly_hours": "de uren per maand"
+    },
+    "notify": {
+      "mention": "{actor} heeft u genoemd in een notitie over {record}"
+    }
+  }
+}

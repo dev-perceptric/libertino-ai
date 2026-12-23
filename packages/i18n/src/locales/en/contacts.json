@@ -40,7 +40,6 @@
     "filter": {
       "label": "Where they work",
       "all": "Everyone",
-      "all_clients": "All of them",
       "lead": "Leads",
       "client": "Clients",
       "past": "Past clients",

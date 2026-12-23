@@ -161,6 +161,8 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   const isNobodyInvited = client?.contacts.every(({ invited_at, joined_at }) => !invited_at && !joined_at);
   const projectNames = client?.project_ids.map((id) => getProjectById(id)?.name).filter(Boolean) ?? [];
 
+  const hasWork = !isLead || projectNames.length > 0;
+
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
 
   const closeModal = () => setOpenModal(null);
@@ -421,17 +423,22 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                     <Badge variant="neutral" size="sm" label={t(`contacts.stages.${client.stage}`)} />
                   )}
                 </span>
-                <p className="text-body-xs-regular text-tertiary">
-                  {projectNames.length > 0
-                    ? `${t("client_portal.clients.projects")}: ${projectNames.join(", ")}`
-                    : t("client_portal.clients.no_projects_description")}
-                </p>
-                <ClientHeaderNumbers
-                  workspaceSlug={workspaceSlug}
-                  clientId={clientId}
-                  onRequests={() => setTab("requests")}
-                  onBudgets={isHidden.budgets ? undefined : () => setTab("budgets")}
-                />
+                {/* Sharing work starts once they said yes */}
+                {hasWork && (
+                  <>
+                    <p className="text-body-xs-regular text-tertiary">
+                      {projectNames.length > 0
+                        ? `${t("client_portal.clients.projects")}: ${projectNames.join(", ")}`
+                        : t("client_portal.clients.no_projects_description")}
+                    </p>
+                    <ClientHeaderNumbers
+                      workspaceSlug={workspaceSlug}
+                      clientId={clientId}
+                      onRequests={() => setTab("requests")}
+                      onBudgets={isHidden.budgets ? undefined : () => setTab("budgets")}
+                    />
+                  </>
+                )}
               </div>
               <Tabs variant="underline" value={tab} onValueChange={(value) => setTab(value as TClientTab)}>
                 <TabsList aria-label={client.name}>

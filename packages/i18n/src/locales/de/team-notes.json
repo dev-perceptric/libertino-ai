@@ -1,0 +1,67 @@
+{
+  "team_notes": {
+    "placeholder": "Notiz schreiben. Mit @ erwähnen Sie jemanden.",
+    "save": "Notiz speichern",
+    "edit": "Bearbeiten",
+    "edited": "Bearbeitet",
+    "delete": "Löschen",
+    "delete_title": "Diese Notiz löschen?",
+    "delete_text": "Ihre Dateien verschwinden auch.",
+    "not_saved": "Die Notiz wurde nicht gespeichert",
+    "not_deleted": "Die Notiz wurde nicht gelöscht",
+    "empty": "Hier ist noch nichts. Schreiben Sie auf, was Sie vereinbart haben.",
+    "empty_reading": "Hier ist noch nichts passiert.",
+    "former": "Früheres Teammitglied",
+    "cant_see": {
+      "title": "Kein Zugriff auf diese Verkaufschance: {names}",
+      "can_add": "Mit dem Hinzufügen wird Ihre Notiz lesbar, und auch die ganze Verkaufschance mit allen Beträgen.",
+      "no_amounts": "Ein Admin kann auf der Seite „Mitglieder“ Zugriff auf Beträge geben: {names}.",
+      "add": "{names} hinzufügen und speichern",
+      "save_without": "Speichern, ohne {names} zu benachrichtigen"
+    },
+    "events": {
+      "created": "{name} hat {title} hinzugefügt",
+      "updated": "{name} hat {title} geändert",
+      "deleted": "{name} hat {title} gelöscht",
+      "started": "{name} hat die Arbeit an {title} gestartet",
+      "joined": "{title} ist jetzt im Portal",
+      "sent": "{name} hat {title} gesendet",
+      "answered": "{name} hat {title} beantwortet",
+      "person_removed": "{name} hat die Daten einer Person entfernt",
+      "moved": "{name} hat die Verkaufschance von {from} nach {to} verschoben",
+      "step_done": "{name} hat das erledigt: {step}",
+      "step_reopened": "{name} hat diesen Schritt wieder geöffnet: {step}",
+      "changed": "{name} hat {field} von {title} geändert"
+    },
+    "fields": {
+      "name": "den Namen",
+      "client": "den Kunden",
+      "owner": "die verantwortliche Person",
+      "kind": "die Art",
+      "months": "die Monate",
+      "chance": "die Chance",
+      "rough_value": "den groben Wert",
+      "expected_close": "den voraussichtlichen Abschluss",
+      "source": "die Herkunft",
+      "main_contact": "den Hauptkontakt",
+      "people": "die Personen",
+      "currency": "die Währung",
+      "project": "das Projekt",
+      "starts_on": "den ersten Tag",
+      "ends_on": "den letzten Tag",
+      "po_number": "die Bestellnummer",
+      "note": "die private Notiz",
+      "state": "den Status",
+      "stage": "die Phase",
+      "email": "die E-Mail-Adresse",
+      "company_id": "das Unternehmen",
+      "job_title": "die Position",
+      "phone": "die Telefonnummer",
+      "website": "die Website",
+      "monthly_hours": "die Stunden im Monat"
+    },
+    "notify": {
+      "mention": "{actor} hat Sie in einer Notiz zu {record} erwähnt"
+    }
+  }
+}

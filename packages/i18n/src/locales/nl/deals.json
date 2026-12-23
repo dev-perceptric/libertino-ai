@@ -1,0 +1,325 @@
+{
+  "deals": {
+    "title": "Deals",
+    "new": "Nieuwe deal",
+    "late": "Te laat",
+    "closes": "Verwachte afsluiting",
+    "not_saved": "Dat is niet opgeslagen",
+    "count": "{count, plural, one {# deal} other {# deals}}",
+    "days": "{count, plural, one {# dag} other {# dagen}}",
+    "stage_bar": "Fase",
+    "starting": "Iemand start het werk van deze deal.",
+    "project": "Het werk gebeurt in",
+    "reading_only": "Alleen {owner} en beheerders kunnen deze deal wijzigen.",
+    "reading_only_admins": "Alleen beheerders kunnen deze deal wijzigen.",
+    "stages": {
+      "new": "Nieuw",
+      "talking": "In gesprek",
+      "sent": "Offerte verstuurd",
+      "won": "Gewonnen",
+      "lost": "Verloren"
+    },
+    "reasons": {
+      "price": "Prijs",
+      "timing": "Timing",
+      "other_agency": "Koos voor iemand anders",
+      "no_answer": "Geen antwoord",
+      "other": "Anders"
+    },
+    "value": {
+      "only_hours": "Uren naar gebruik",
+      "a_month": "{amount} per maand",
+      "a_month_open": "{amount} per maand, zonder einddatum",
+      "a_month_total": "{amount} per maand, {total} in totaal",
+      "rough": "{value}, een ruwe waarde",
+      "plus_hours": "{value}, plus uren naar gebruik",
+      "plus_hours_short": "{value} + uren",
+      "add": "Ruwe waarde toevoegen",
+      "from_services": "Uit de diensten hieronder.",
+      "replaces": "Uit de diensten hieronder. Dat vervangt de ruwe waarde van {value}."
+    },
+    "chance": {
+      "of": "{chance}%",
+      "from_stage": "Van de fase",
+      "own": "Zelf ingevuld, tot de deal naar een andere fase gaat",
+      "invalid": "Typ een heel getal van 0 tot 100."
+    },
+    "closed": {
+      "won": "Gewonnen op {date}",
+      "lost": "Verloren op {date}",
+      "lost_why": "Verloren op {date}: {reason}"
+    },
+    "fields": {
+      "value": "Waarde",
+      "chance": "Kans",
+      "client": "Klant",
+      "owner": "Eigenaar",
+      "owner_left": "Niet meer in het team",
+      "expected_close": "Verwachte afsluiting",
+      "add_date": "Datum toevoegen",
+      "day_passed": "Deze dag is voorbij",
+      "main_contact": "Vaste contactpersoon",
+      "nobody": "Nog niemand",
+      "source": "Hoe het binnenkwam",
+      "source_placeholder": "Zoals een aanbeveling"
+    },
+    "columns": {
+      "name": "Deal",
+      "client": "Klant",
+      "value": "Waarde",
+      "chance": "Kans",
+      "owner": "Eigenaar",
+      "next_step": "Volgende stap",
+      "expected_close": "Verwachte afsluiting",
+      "days": "Dagen in fase"
+    },
+    "sort": {
+      "label": "Sorteren op",
+      "newest": "Nieuwste eerst",
+      "name": "Naam",
+      "client": "Klant",
+      "value": "Waarde",
+      "chance": "Kans",
+      "owner": "Eigenaar",
+      "next_step": "Volgende stap",
+      "expected_close": "Verwachte afsluiting",
+      "days": "Dagen in fase"
+    },
+    "layout": {
+      "label": "Weergeven als",
+      "board": "Bord",
+      "list": "Lijst"
+    },
+    "board": {
+      "open_end": "Inclusief retainers zonder einddatum, geteld als 12 maanden.",
+      "empty_stage": "Geen deals hier"
+    },
+    "move": {
+      "label": "{deal} verplaatsen",
+      "to": "Verplaatsen naar",
+      "done": "Verplaatst naar {stage}",
+      "failed": "{deal} is niet verplaatst"
+    },
+    "filters": {
+      "label": "Filters",
+      "search": "Deals zoeken",
+      "state": "Status",
+      "states": {
+        "open": "Open",
+        "won": "Gewonnen",
+        "lost": "Verloren",
+        "all": "Alle deals"
+      },
+      "stage": "Fase",
+      "any_stage": "Elke fase",
+      "any_owner": "Elke eigenaar",
+      "any_client": "Elke klant",
+      "any_close": "Elke afsluitdatum",
+      "closes": {
+        "late": "Te laat",
+        "this_month": "Sluit deze maand",
+        "next_month": "Sluit volgende maand",
+        "this_quarter": "Sluit dit kwartaal",
+        "none": "Geen afsluitdatum"
+      },
+      "late_steps": "Late volgende stappen",
+      "clear": "Filters wissen"
+    },
+    "views": {
+      "all": "Alle open deals",
+      "label": "Weergaven",
+      "shared": "Gedeeld",
+      "save": "Opslaan als weergave",
+      "edit": "Weergave bewerken",
+      "name": "Naam",
+      "name_placeholder": "Zoals Sluit deze maand",
+      "name_required": "Geef de weergave een naam.",
+      "share": "Tonen aan iedereen die deals kan openen",
+      "save_changes": "Wijzigingen opslaan",
+      "save_as_new": "Opslaan als nieuw",
+      "failed": "De weergave is niet opgeslagen",
+      "delete": "Weergave verwijderen",
+      "delete_title": "{name} verwijderen?",
+      "delete_text": "Uw deals blijven zoals ze zijn.",
+      "delete_shared": "De weergave verdwijnt voor iedereen. De deals blijven zoals ze zijn.",
+      "not_deleted": "De weergave is niet verwijderd"
+    },
+    "empty": {
+      "title": "Nog geen deals",
+      "description": "Voeg de volgende klus toe waarover u in gesprek bent. U ziet hoe elke deal ervoor staat en wat u nu moet doen.",
+      "no_match": "Geen deals passen bij deze filters."
+    },
+    "missing": {
+      "title": "Deze deal bestaat niet of is niet met u gedeeld.",
+      "action": "Naar uw deals"
+    },
+    "export": {
+      "action": "Downloaden als CSV",
+      "failed": "Het bestand is niet gedownload",
+      "kind": "Soort",
+      "one_off": "Eenmalig",
+      "retainer": "Retainer",
+      "months": "Maanden",
+      "total": "Totaal",
+      "chance": "Kans (%)",
+      "step_due": "Volgende stap uiterlijk"
+    },
+    "new_deal": {
+      "client": "Voor welke klant is het?",
+      "client_placeholder": "Typ een naam",
+      "add_client": "{name} toevoegen als nieuwe klant",
+      "is_new": "{name} is nieuw, dus we voegen ze toe als lead.",
+      "client_unclear": "Kies een klant uit de lijst of voeg deze toe als nieuwe klant.",
+      "client_required": "Geef aan voor wie de deal is.",
+      "name": "Hoe heet de deal?",
+      "name_placeholder": "Zoals Nieuwe website",
+      "name_required": "Geef de deal een naam.",
+      "owner": "Wie is verantwoordelijk?",
+      "submit": "Deal maken"
+    },
+    "edit": {
+      "action": "Bewerken",
+      "title": "Deal bewerken",
+      "client_fixed": "Er is al een offerte naar deze klant gestuurd, dus de klant blijft hetzelfde.",
+      "currency_follows": "Deze deal is nu in {currency}, zoals {client} betaalt."
+    },
+    "people": {
+      "action": "Mensen",
+      "title": "Wie werkt er nog meer aan deze deal?",
+      "description": "Zij kunnen de deal openen, notities schrijven en hun eigen volgende stappen afvinken.",
+      "none": "Er zit nog niemand anders in uw team.",
+      "with": "met {names}"
+    },
+    "retainer": {
+      "action": "Retainer van maken",
+      "change": "Wijzigen",
+      "change_title": "Retainer wijzigen",
+      "description": "Uw klant betaalt elke maand hetzelfde bedrag.",
+      "from_services": "Uw diensten komen samen op {amount} per maand.",
+      "amount": "Hoeveel is het per maand? ({currency})",
+      "months": "Voor hoeveel maanden?",
+      "months_invalid": "Typ een heel getal van 1 tot {most}.",
+      "no_end": "Geen einddatum",
+      "preview": "{amount} per maand, {months, plural, one {# maand} other {# maanden}} lang"
+    },
+    "once": {
+      "action": "Eenmalig maken",
+      "title": "Een eenmalige klus van maken?",
+      "text": "De klant betaalt één keer. Wat één maand was, wordt de waarde van de hele deal."
+    },
+    "remove": {
+      "action": "Verwijderen",
+      "title": "{name} verwijderen?",
+      "text": "De diensten, notities en volgende stappen verdwijnen ook.",
+      "done": "{name} is verwijderd",
+      "failed": "De deal is niet verwijderd"
+    },
+    "tabs": {
+      "label": "Onderdelen van deze deal",
+      "services": "Diensten",
+      "notes": "Notities",
+      "activity": "Activiteit"
+    },
+    "services": {
+      "empty_title": "Wat verkoopt u?",
+      "empty_description": "Voeg de eerste dienst toe. De prijs wordt de waarde van deze deal.",
+      "none": "Er zijn geen diensten toegevoegd.",
+      "won": "Deze deal is gewonnen. Wijzigingen doet u nu in het budget.",
+      "open_budget": "Budget openen"
+    },
+    "steps": {
+      "title": "Volgende stappen",
+      "none": "Geen volgende stap",
+      "text": "Wat is de volgende stap?",
+      "placeholder": "Volgende stap toevoegen",
+      "text_required": "Vul in wat er moet gebeuren.",
+      "person": "Wie doet het?",
+      "by_when": "Wanneer uiterlijk?",
+      "add": "Stap toevoegen",
+      "whats_next": "Wat nu?",
+      "nothing": "Voorlopig niets",
+      "tick": "Markeren als klaar: {step}",
+      "reopen": "Toch niet klaar: {step}",
+      "more": "Meer voor {step}",
+      "edit": "Bewerken",
+      "delete": "Verwijderen",
+      "show_done": "{count, plural, one {# afgerond tonen} other {# afgerond tonen}}",
+      "hide_done": "Verbergen wat klaar is",
+      "start_work": "Werk starten"
+    },
+    "win": {
+      "title": "{deal} winnen",
+      "start_title": "Werk starten voor {deal}",
+      "project_question": "Waar komt het werk?",
+      "no_services": "Deze deal heeft nog geen diensten, dus het budget begint leeg.",
+      "pick_project": "Kies waar het werk komt.",
+      "new_project": "Een nieuw project",
+      "from_template": "Een project uit een sjabloon",
+      "their_project": "Al een project voor {client}",
+      "client_sees": "{client} ziet nieuw werk daarin.",
+      "template_question": "Welk sjabloon?",
+      "pick_template": "Kies een sjabloon.",
+      "lead_question": "Wie leidt het?",
+      "lead_keeps": "Laat dit leeg om de projectleider te behouden.",
+      "same_lead": "Zo laten",
+      "start_question": "Wanneer begint het?",
+      "first_month": "De eerste maand is kort. Hoe wilt u die berekenen?",
+      "first_month_days": "Die heeft {days} van {all} dagen.",
+      "first_month_full": "Volledig, {amount}",
+      "first_month_by_day": "Per dag, {amount}",
+      "invite_question": "Wie mag in het klantportaal?",
+      "invite_hint": "Zij krijgen direct hierna een e-mail. U kunt ze ook later uitnodigen.",
+      "only_mark": "Alleen markeren als gewonnen",
+      "only_mark_hint": "U kunt het werk later starten vanuit de deal.",
+      "done": "{deal} is gewonnen",
+      "started": "Het werk aan {deal} kan beginnen",
+      "ready": "Het project staat klaar en het budget telt vanaf {date}.",
+      "failed_title": "De deal is nog niet gewonnen",
+      "failed": "Er is niets opgeslagen. De deal staat nog open.",
+      "not_started": "Er is niets opgeslagen. De deal is gewonnen en het werk is nog niet gestart."
+    },
+    "lose": {
+      "title": "Markeren als verloren",
+      "reason": "Waarom ging het niet door?",
+      "pick": "Kies een reden.",
+      "note": "Is er iets om te onthouden?",
+      "note_hint": "Niet verplicht. Handig als ze terugkomen.",
+      "submit": "Markeren als verloren",
+      "done": "{deal} is gemarkeerd als verloren"
+    },
+    "reopen": {
+      "action": "Heropenen",
+      "title": "Deze deal weer oppakken?",
+      "won": "Het budget verdwijnt uit de budgettenlijst tot de deal weer gewonnen is. Het project blijft.",
+      "lost": "De deal gaat terug naar de fase waarin hij was."
+    },
+    "settings": {
+      "title": "Verkoop",
+      "stages": "Fasen",
+      "stages_description": "De stappen die een deal doorloopt. De kans geeft aan hoe waarschijnlijk het is dat een deal in die fase wordt gewonnen.",
+      "stage_name": "Naam van de fase",
+      "new_stage": "Nieuwe fase",
+      "add_stage": "Fase toevoegen",
+      "color": "Kleur van {stage}",
+      "moved": "{stage} is nu {place} van {count}",
+      "remove": "Weghalen",
+      "remove_title": "{stage} weghalen?",
+      "remove_text": "Er zitten geen deals in.",
+      "remove_with_deals": "De deals daarin hebben eerst een andere fase nodig.",
+      "where_to": "{count, plural, one {Waar gaat de deal heen?} other {Waar gaan de # deals heen?}}",
+      "pick_stage": "Kies een fase",
+      "not_removed": "De fase is niet weggehaald",
+      "reasons": "Waarom deals eindigen",
+      "reasons_description": "U kiest hier een van als u een deal markeert als verloren.",
+      "reason_name": "Naam van de reden",
+      "new_reason": "Nieuwe reden",
+      "add_reason": "Reden toevoegen",
+      "archive": "Archiveren",
+      "bring_back": "Terughalen"
+    },
+    "notify": {
+      "won": "{actor} heeft {deal} gemarkeerd als gewonnen",
+      "steps_due": "{count, plural, one {Er is een volgende stap aan de beurt: {text}} other {Er zijn # volgende stappen aan de beurt, eerst {text}}}"
+    }
+  }
+}

@@ -278,6 +278,7 @@
       "more": "{count, plural, one {e mais #} many {e mais #} other {e mais #}}"
     },
     "client_rate_description": "Só quem vê todos os valores pode ver isto.",
-    "no_amounts": "Você ainda não pode ver valores. Um administrador pode mudar isso na página Membros."
+    "no_amounts": "Você ainda não pode ver valores. Um administrador pode mudar isso na página Membros.",
+    "from_deal": "Vendido com {deal}"
   }
 }

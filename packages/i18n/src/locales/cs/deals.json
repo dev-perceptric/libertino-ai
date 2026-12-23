@@ -1,0 +1,325 @@
+{
+  "deals": {
+    "title": "Obchodní případy",
+    "new": "Nový obchodní případ",
+    "late": "Po termínu",
+    "closes": "Očekávané uzavření",
+    "not_saved": "Uložení se nepovedlo",
+    "count": "{count, plural, one {# obchodní případ} few {# obchodní případy} many {# obchodního případu} other {# obchodních případů}}",
+    "days": "{count, plural, one {# den} few {# dny} many {# dne} other {# dní}}",
+    "stage_bar": "Fáze",
+    "starting": "Někdo právě zahajuje práci na tomto obchodním případu.",
+    "project": "Práce probíhá v",
+    "reading_only": "Tento obchodní případ mohou měnit jen {owner} a správci.",
+    "reading_only_admins": "Tento obchodní případ mohou měnit jen správci.",
+    "stages": {
+      "new": "Nový",
+      "talking": "V jednání",
+      "sent": "Nabídka odeslána",
+      "won": "Vyhraný",
+      "lost": "Prohraný"
+    },
+    "reasons": {
+      "price": "Cena",
+      "timing": "Termín",
+      "other_agency": "Vybrali si někoho jiného",
+      "no_answer": "Bez odpovědi",
+      "other": "Jiné"
+    },
+    "value": {
+      "only_hours": "Hodiny podle potřeby",
+      "a_month": "{amount} měsíčně",
+      "a_month_open": "{amount} měsíčně, bez data ukončení",
+      "a_month_total": "{amount} měsíčně, celkem {total}",
+      "rough": "{value}, hrubý odhad",
+      "plus_hours": "{value} a k tomu hodiny podle potřeby",
+      "plus_hours_short": "{value} + hodiny",
+      "add": "Přidat hrubý odhad",
+      "from_services": "Ze služeb níže.",
+      "replaces": "Ze služeb níže. Nahrazuje to hrubý odhad {value}."
+    },
+    "chance": {
+      "of": "{chance} %",
+      "from_stage": "Podle fáze",
+      "own": "Zadáno ručně, dokud se případ nepřesune",
+      "invalid": "Zadejte celé číslo od 0 do 100."
+    },
+    "closed": {
+      "won": "Vyhráno {date}",
+      "lost": "Prohráno {date}",
+      "lost_why": "Prohráno {date}: {reason}"
+    },
+    "fields": {
+      "value": "Hodnota",
+      "chance": "Pravděpodobnost",
+      "client": "Klient",
+      "owner": "Zodpovídá",
+      "owner_left": "Už není v týmu",
+      "expected_close": "Očekávané uzavření",
+      "add_date": "Přidat datum",
+      "day_passed": "Tento den už uplynul",
+      "main_contact": "Hlavní kontakt",
+      "nobody": "Zatím nikdo",
+      "source": "Odkud přišel",
+      "source_placeholder": "Například doporučení"
+    },
+    "columns": {
+      "name": "Obchodní případ",
+      "client": "Klient",
+      "value": "Hodnota",
+      "chance": "Pravděpodobnost",
+      "owner": "Zodpovídá",
+      "next_step": "Další krok",
+      "expected_close": "Očekávané uzavření",
+      "days": "Dny ve fázi"
+    },
+    "sort": {
+      "label": "Řadit podle",
+      "newest": "Od nejnovějších",
+      "name": "Název",
+      "client": "Klient",
+      "value": "Hodnota",
+      "chance": "Pravděpodobnost",
+      "owner": "Zodpovídá",
+      "next_step": "Další krok",
+      "expected_close": "Očekávané uzavření",
+      "days": "Dny ve fázi"
+    },
+    "layout": {
+      "label": "Zobrazit jako",
+      "board": "Nástěnka",
+      "list": "Seznam"
+    },
+    "board": {
+      "open_end": "Včetně paušálů bez data ukončení, počítaných jako 12 měsíců.",
+      "empty_stage": "Žádné obchodní případy"
+    },
+    "move": {
+      "label": "Přesunout {deal}",
+      "to": "Přesunout do",
+      "done": "Přesunuto do fáze {stage}",
+      "failed": "{deal} se nepřesunul"
+    },
+    "filters": {
+      "label": "Filtry",
+      "search": "Hledat obchodní případy",
+      "state": "Stav",
+      "states": {
+        "open": "Otevřené",
+        "won": "Vyhrané",
+        "lost": "Prohrané",
+        "all": "Všechny obchodní případy"
+      },
+      "stage": "Fáze",
+      "any_stage": "Jakákoli fáze",
+      "any_owner": "Kdokoli zodpovídá",
+      "any_client": "Jakýkoli klient",
+      "any_close": "Jakékoli datum uzavření",
+      "closes": {
+        "late": "Po termínu",
+        "this_month": "Uzavření tento měsíc",
+        "next_month": "Uzavření příští měsíc",
+        "this_quarter": "Uzavření toto čtvrtletí",
+        "none": "Bez data uzavření"
+      },
+      "late_steps": "Další kroky po termínu",
+      "clear": "Vymazat filtry"
+    },
+    "views": {
+      "all": "Všechny otevřené případy",
+      "label": "Zobrazení",
+      "shared": "Sdílené",
+      "save": "Uložit jako zobrazení",
+      "edit": "Upravit zobrazení",
+      "name": "Název",
+      "name_placeholder": "Například Uzavření tento měsíc",
+      "name_required": "Pojmenujte zobrazení.",
+      "share": "Ukázat všem, kdo mohou otevřít obchodní případy",
+      "save_changes": "Uložit změny",
+      "save_as_new": "Uložit jako nové",
+      "failed": "Zobrazení se neuložilo",
+      "delete": "Smazat zobrazení",
+      "delete_title": "Smazat {name}?",
+      "delete_text": "Vaše obchodní případy zůstanou beze změny.",
+      "delete_shared": "Zmizí všem. Obchodní případy zůstanou beze změny.",
+      "not_deleted": "Zobrazení se nesmazalo"
+    },
+    "empty": {
+      "title": "Zatím žádné obchodní případy",
+      "description": "Přidejte další zakázku, o které jednáte. Uvidíte, jak na tom každý případ je a co udělat dál.",
+      "no_match": "Těmto filtrům neodpovídá žádný obchodní případ."
+    },
+    "missing": {
+      "title": "Tento obchodní případ neexistuje nebo s vámi není sdílený.",
+      "action": "Přejít na obchodní případy"
+    },
+    "export": {
+      "action": "Stáhnout jako CSV",
+      "failed": "Soubor se nestáhl",
+      "kind": "Druh",
+      "one_off": "Jednorázový",
+      "retainer": "Paušál",
+      "months": "Měsíce",
+      "total": "Celkem",
+      "chance": "Pravděpodobnost (%)",
+      "step_due": "Termín dalšího kroku"
+    },
+    "new_deal": {
+      "client": "Pro kterého klienta je?",
+      "client_placeholder": "Zadejte název",
+      "add_client": "Přidat {name} jako nového klienta",
+      "is_new": "{name} je nový klient, takže ho přidáme jako potenciálního.",
+      "client_unclear": "Vyberte klienta ze seznamu nebo přidejte tohoto jako nového.",
+      "client_required": "Uveďte, pro koho je obchodní případ.",
+      "name": "Jak se obchodní případ jmenuje?",
+      "name_placeholder": "Například Nový web",
+      "name_required": "Pojmenujte obchodní případ.",
+      "owner": "Kdo se o něj stará?",
+      "submit": "Vytvořit obchodní případ"
+    },
+    "edit": {
+      "action": "Upravit",
+      "title": "Upravit obchodní případ",
+      "client_fixed": "Nabídka už byla odeslána, proto klient zůstává stejný.",
+      "currency_follows": "Tento obchodní případ je teď v měně {currency}, ve které {client} platí."
+    },
+    "people": {
+      "action": "Lidé",
+      "title": "Kdo další pracuje na tomto obchodním případu?",
+      "description": "Mohou ho otevřít, psát poznámky a odškrtávat vlastní další kroky.",
+      "none": "Ve vašem týmu zatím nikdo další není.",
+      "with": "spolupracují: {names}"
+    },
+    "retainer": {
+      "action": "Změnit na paušál",
+      "change": "Změnit",
+      "change_title": "Změnit paušál",
+      "description": "Klient platí každý měsíc stejnou částku.",
+      "from_services": "Vaše služby dávají dohromady {amount} měsíčně.",
+      "amount": "Kolik je to měsíčně? ({currency})",
+      "months": "Na kolik měsíců?",
+      "months_invalid": "Zadejte celé číslo od 1 do {most}.",
+      "no_end": "Bez data ukončení",
+      "preview": "{amount} měsíčně po dobu {months, plural, one {# měsíce} few {# měsíců} many {# měsíce} other {# měsíců}}"
+    },
+    "once": {
+      "action": "Změnit na jednorázovou zakázku",
+      "title": "Změnit na jednorázovou zakázku?",
+      "text": "Klient zaplatí jednou. Z dosavadní částky za měsíc se stane hodnota celého obchodního případu."
+    },
+    "remove": {
+      "action": "Smazat",
+      "title": "Smazat {name}?",
+      "text": "Zmizí i jeho služby, poznámky a další kroky.",
+      "done": "Smazáno: {name}",
+      "failed": "Obchodní případ se nesmazal"
+    },
+    "tabs": {
+      "label": "Části tohoto obchodního případu",
+      "services": "Služby",
+      "notes": "Poznámky",
+      "activity": "Aktivita"
+    },
+    "services": {
+      "empty_title": "Co prodáváte?",
+      "empty_description": "Přidejte první službu. Její cena se stane hodnotou tohoto obchodního případu.",
+      "none": "Nebyly přidány žádné služby.",
+      "won": "Tento obchodní případ je vyhraný. Změny teď provádějte v jeho rozpočtu.",
+      "open_budget": "Otevřít rozpočet"
+    },
+    "steps": {
+      "title": "Další kroky",
+      "none": "Žádný další krok",
+      "text": "Jaký je další krok?",
+      "placeholder": "Přidat další krok",
+      "text_required": "Napište, co je potřeba udělat.",
+      "person": "Kdo to udělá?",
+      "by_when": "Do kdy?",
+      "add": "Přidat krok",
+      "whats_next": "Co dál?",
+      "nothing": "Zatím nic",
+      "tick": "Označit jako hotové: {step}",
+      "reopen": "Přece jen není hotové: {step}",
+      "more": "Další možnosti: {step}",
+      "edit": "Upravit",
+      "delete": "Smazat",
+      "show_done": "{count, plural, one {Zobrazit # hotový} few {Zobrazit # hotové} many {Zobrazit # hotového} other {Zobrazit # hotových}}",
+      "hide_done": "Skrýt hotové",
+      "start_work": "Zahájit práci"
+    },
+    "win": {
+      "title": "Vyhráno: {deal}",
+      "start_title": "Zahájit práci: {deal}",
+      "project_question": "Kam práce patří?",
+      "no_services": "Tento obchodní případ zatím nemá služby, takže jeho rozpočet začne prázdný.",
+      "pick_project": "Vyberte, kam práce patří.",
+      "new_project": "Nový projekt",
+      "from_template": "Projekt ze šablony",
+      "their_project": "Už projekt pro klienta {client}",
+      "client_sees": "{client} v něm uvidí novou práci.",
+      "template_question": "Která šablona?",
+      "pick_template": "Vyberte šablonu.",
+      "lead_question": "Kdo ho vede?",
+      "lead_keeps": "Nechte prázdné, pokud má vedoucí projektu zůstat.",
+      "same_lead": "Nechat beze změny",
+      "start_question": "Kdy začíná?",
+      "first_month": "První měsíc je krátký. Jak ho účtovat?",
+      "first_month_days": "Má {days} z {all} dní.",
+      "first_month_full": "Celý, {amount}",
+      "first_month_by_day": "Po dnech, {amount}",
+      "invite_question": "Kdo má mít přístup do klientského portálu?",
+      "invite_hint": "Hned potom dostanou e-mail. Můžete je pozvat i později.",
+      "only_mark": "Jen označit jako vyhraný",
+      "only_mark_hint": "Práci můžete zahájit později z obchodního případu.",
+      "done": "Vyhráno: {deal}",
+      "started": "Práce může začít: {deal}",
+      "ready": "Projekt je připravený a rozpočet se počítá od {date}.",
+      "failed_title": "Obchodní případ zatím není vyhraný",
+      "failed": "Nic se neuložilo. Obchodní případ je stále otevřený.",
+      "not_started": "Nic se neuložilo. Obchodní případ je vyhraný a práce ještě nezačala."
+    },
+    "lose": {
+      "title": "Označit jako prohraný",
+      "reason": "Proč skončil?",
+      "pick": "Vyberte důvod.",
+      "note": "Chcete si něco poznamenat?",
+      "note_hint": "Nepovinné. Hodí se, až se klient vrátí.",
+      "submit": "Označit jako prohraný",
+      "done": "Označeno jako prohrané: {deal}"
+    },
+    "reopen": {
+      "action": "Znovu otevřít",
+      "title": "Vrátit se k tomuto obchodnímu případu?",
+      "won": "Jeho rozpočet zmizí ze seznamu rozpočtů, dokud případ znovu nevyhrajete. Projekt zůstane.",
+      "lost": "Vrátí se do fáze, ve které byl."
+    },
+    "settings": {
+      "title": "Prodej",
+      "stages": "Fáze",
+      "stages_description": "Kroky, kterými obchodní případ prochází. Pravděpodobnost ukazuje, jak velká je šance případ v dané fázi vyhrát.",
+      "stage_name": "Název fáze",
+      "new_stage": "Nová fáze",
+      "add_stage": "Přidat fázi",
+      "color": "Barva fáze {stage}",
+      "moved": "{stage} je teď {place} z {count}",
+      "remove": "Odebrat",
+      "remove_title": "Odebrat {stage}?",
+      "remove_text": "Nejsou v ní žádné obchodní případy.",
+      "remove_with_deals": "Její obchodní případy nejdřív potřebují jinou fázi.",
+      "where_to": "{count, plural, one {Kam přesunout obchodní případ z této fáze?} few {Kam přesunout # obchodní případy z této fáze?} many {Kam přesunout # obchodního případu z této fáze?} other {Kam přesunout # obchodních případů z této fáze?}}",
+      "pick_stage": "Vyberte fázi",
+      "not_removed": "Fáze se neodebrala",
+      "reasons": "Proč obchodní případy končí",
+      "reasons_description": "Jeden z těchto důvodů vyberete, když označíte obchodní případ jako prohraný.",
+      "reason_name": "Název důvodu",
+      "new_reason": "Nový důvod",
+      "add_reason": "Přidat důvod",
+      "archive": "Archivovat",
+      "bring_back": "Vrátit zpět"
+    },
+    "notify": {
+      "won": "{actor} označuje jako vyhrané: {deal}",
+      "steps_due": "{count, plural, one {Je čas na další krok: {text}} few {Je čas na # další kroky, nejdřív {text}} many {Je čas na # dalšího kroku, nejdřív {text}} other {Je čas na # dalších kroků, nejdřív {text}}}"
+    }
+  }
+}

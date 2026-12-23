@@ -54,12 +54,14 @@ export function CloseDropZones(props: { onWon: (dealId: string) => void; onLost:
     <div
       aria-hidden="true"
       className={cn(
-        "inset-x-page-x absolute bottom-4 z-10 mx-auto flex max-w-xl gap-3 transition-opacity motion-reduce:transition-none",
-        isDragging ? "opacity-100" : "pointer-events-none opacity-0"
+        "pointer-events-none absolute inset-x-0 bottom-4 z-10 px-page-x transition-opacity motion-reduce:transition-none",
+        !isDragging && "opacity-0"
       )}
     >
-      <Zone result="won" onDrop={onWon} />
-      <Zone result="lost" onDrop={onLost} />
+      <div className={cn("mx-auto flex max-w-xl gap-3", isDragging && "pointer-events-auto")}>
+        <Zone result="won" onDrop={onWon} />
+        <Zone result="lost" onDrop={onLost} />
+      </div>
     </div>
   );
 }

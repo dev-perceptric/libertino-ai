@@ -22,7 +22,7 @@ export function LateText(props: { isLate: boolean; children: ReactNode; classNam
 
   if (!isLate) return <span className={className}>{children}</span>;
   return (
-    <span className={cn("inline-flex items-center gap-1 text-danger-primary", className)}>
+    <span className={cn("inline-flex items-center gap-1", className, "text-danger-primary")}>
       <Icon icon={OverdueOutline} />
       <span>
         <span className="sr-only">{t("deals.late")}: </span>

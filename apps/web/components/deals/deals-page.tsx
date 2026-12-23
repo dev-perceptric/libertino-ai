@@ -177,28 +177,28 @@ export const DealsPage = observer(function DealsPage(props: { workspaceSlug: str
               </Breadcrumbs>
             </Header.LeftItem>
             <Header.RightItem>
-            {!isNarrow && (
-              <Tabs
-                variant="contained"
-                value={layout}
-                onValueChange={(value) => show({ layout: value as TDealLayout })}
-              >
-                <TabsList aria-label={t("deals.layout.label")}>
-                  <Tab value="board" label={t("deals.layout.board")} />
-                  <Tab value="list" label={t("deals.layout.list")} />
-                </TabsList>
-              </Tabs>
-            )}
-            <IconButton
-              variant="secondary"
-              size="md"
-              aria-label={t("deals.export.action")}
-              title={t("deals.export.action")}
-              icon={<Icon icon={DownloadOutline} />}
-              loading={isExporting}
-              disabled={!total}
-              onClick={() => void handleExport()}
-            />
+              {!isNarrow && (
+                <Tabs
+                  variant="contained"
+                  value={layout}
+                  onValueChange={(value) => show({ layout: value as TDealLayout })}
+                >
+                  <TabsList aria-label={t("deals.layout.label")}>
+                    <Tab value="board" label={t("deals.layout.board")} />
+                    <Tab value="list" label={t("deals.layout.list")} />
+                  </TabsList>
+                </Tabs>
+              )}
+              <IconButton
+                variant="secondary"
+                size="md"
+                aria-label={t("deals.export.action")}
+                title={t("deals.export.action")}
+                icon={<Icon icon={DownloadOutline} />}
+                loading={isExporting}
+                disabled={!total}
+                onClick={() => void handleExport()}
+              />
               <Button
                 variant="primary"
                 size="md"

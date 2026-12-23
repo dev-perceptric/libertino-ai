@@ -200,7 +200,7 @@ export const ClientsList = observer(function ClientsList(props: { workspaceSlug:
                   size="md"
                   aria-label={t("contacts.client.stage")}
                   options={[
-                    { value: EVERYONE, label: t("contacts.filter.all_clients") },
+                    { value: EVERYONE, label: t("time.report.all_clients") },
                     ...STAGES.map((value) => ({ value, label: t(`contacts.filter.${value}`) })),
                   ]}
                   value={stage ?? EVERYONE}

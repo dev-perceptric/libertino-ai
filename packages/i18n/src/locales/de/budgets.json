@@ -278,6 +278,7 @@
       "more": "{count, plural, one {und # weiteres} other {und # weitere}}"
     },
     "client_rate_description": "Das sehen nur Personen, die alle Beträge sehen dürfen.",
-    "no_amounts": "Sie können noch keine Beträge sehen. Ein Admin kann das auf der Seite „Mitglieder“ ändern."
+    "no_amounts": "Sie können noch keine Beträge sehen. Ein Admin kann das auf der Seite „Mitglieder“ ändern.",
+    "from_deal": "Verkauft mit {deal}"
   }
 }

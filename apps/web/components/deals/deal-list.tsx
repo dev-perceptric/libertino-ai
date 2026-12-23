@@ -88,7 +88,11 @@ export function DealList(props: Props) {
         {deal.name}
       </Link>
     ),
-    client: ({ client }) => <span className="block max-w-40 truncate" title={client.name}>{client.name}</span>,
+    client: ({ client }) => (
+      <span className="block max-w-40 truncate" title={client.name}>
+        {client.name}
+      </span>
+    ),
     value: (deal) => <span className="whitespace-nowrap tabular-nums">{valueTexts.short(deal) || "–"}</span>,
     chance: ({ chance }) => <span className="tabular-nums">{t("deals.chance.of", { chance })}</span>,
     owner: ({ owner }) => (owner ? <PersonLabel name={owner.name} avatarUrl={owner.avatar_url} /> : "–"),

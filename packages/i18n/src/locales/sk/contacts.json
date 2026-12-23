@@ -1,0 +1,105 @@
+{
+  "contacts": {
+    "title": "Kontakty",
+    "add": "Pridať kontakt",
+    "edit_title": "Upraviť kontakt",
+    "search": "Hľadať ľudí",
+    "count": "{count, plural, one {# osoba} few {# osoby} many {# osoby} other {# osôb}}",
+    "no_match": "Týmto filtrom nikto nezodpovedá.",
+    "not_saved": "Kontakt sa neuložil",
+    "empty": {
+      "title": "Zatiaľ žiadne kontakty",
+      "description": "Pridajte ľudí, s ktorými jednáte. Kým ich nepozvete, nedostanú žiadny e-mail."
+    },
+    "fields": {
+      "name": "Meno",
+      "email": "E-mail",
+      "company": "Firma",
+      "job_title": "Pracovná pozícia",
+      "phone": "Telefón",
+      "note": "Súkromná poznámka",
+      "portal": "Klientsky portál"
+    },
+    "form": {
+      "no_email_sent": "Táto osoba o tom nedostane e-mail.",
+      "email_invalid": "Zadajte e-mailovú adresu, napríklad meno@firma.sk.",
+      "signs_in": "Touto adresou sa prihlasuje.",
+      "note_hint": "Vidí to len váš tím."
+    },
+    "portal": {
+      "joined": "V portáli",
+      "invited": "Pozvánka odoslaná",
+      "none": "Bez pozvánky"
+    },
+    "stages": {
+      "lead": "Potenciálny klient",
+      "client": "Klient",
+      "past": "Bývalý klient",
+      "none": "Bez firmy"
+    },
+    "filter": {
+      "label": "Kde pracujú",
+      "all": "Všetci ľudia",
+      "lead": "Potenciálni klienti",
+      "client": "Klienti",
+      "past": "Bývalí klienti",
+      "none": "Bez firmy"
+    },
+    "panel": {
+      "invite": "Pozvať do portálu",
+      "edit": "Upraviť",
+      "deals": "Hlavný kontakt pre",
+      "data": "Údaje tejto osoby",
+      "data_text": "Ak sa táto osoba pýta, čo o nej viete, exportujte jej údaje. Ak chce byť zabudnutá, vymažte ju natrvalo.",
+      "export": "Exportovať údaje",
+      "not_exported": "Údaje sa neexportovali"
+    },
+    "delete": {
+      "action": "Odstrániť",
+      "title": "Odstrániť {name}?",
+      "text": "Zmizne z vašich kontaktov a portál už neotvorí. Čo napísala, zostane.",
+      "failed": "Kontakt sa neodstránil"
+    },
+    "remove_person": {
+      "open": "Vymazať osobu natrvalo",
+      "title": "Vymazať natrvalo: {name}?",
+      "goes": "Toto zmizne natrvalo",
+      "contacts": "{count, plural, one {Záznam vo vašich kontaktoch} few {# záznamy vo vašich kontaktoch} many {# záznamu vo vašich kontaktoch} other {# záznamov vo vašich kontaktoch}}",
+      "comments": "{count, plural, one {Meno pri # komentári} few {Meno pri # komentároch} many {Meno pri # komentára} other {Meno pri # komentároch}}",
+      "requests": "{count, plural, one {Meno pri # požiadavke} few {Meno pri # požiadavkách} many {Meno pri # požiadavky} other {Meno pri # požiadavkách}}",
+      "history": "Meno a adresa vo vašej histórii",
+      "stays": "Toto zostane",
+      "documents": "{count, plural, one {# odoslaný dokument zostane, ako je. Možno ho musíte uchovať.} few {# odoslané dokumenty zostanú, ako sú. Možno ich musíte uchovať.} many {# odoslaného dokumentu zostane, ako je. Možno ich musíte uchovať.} other {# odoslaných dokumentov zostane, ako sú. Možno ich musíte uchovať.}}",
+      "colleague": "Účet vo vašom tíme",
+      "own_notes": "Nevieme, ktoré z vašich poznámok sú o tejto osobe, preto si ich prosím prejdite.",
+      "type": "Ak chcete pokračovať, zadajte {email}",
+      "not_same": "To je iná adresa. Zadajte {email}.",
+      "action": "Vymazať natrvalo",
+      "done": "Vymazané: {name}"
+    },
+    "client": {
+      "tabs": {
+        "overview": "Prehľad",
+        "details": "Podrobnosti"
+      },
+      "requests": "{count, plural, one {# otvorená požiadavka} few {# otvorené požiadavky} many {# otvorenej požiadavky} other {# otvorených požiadaviek}}",
+      "reviews": "{count, plural, one {# schválenie čaká} few {# schválenia čakajú} many {# schválenia čaká} other {# schválení čaká}}",
+      "left": "Tento mesiac zostáva {left}",
+      "left_and_over": "Tento mesiac zostáva {left}, {over} navyše",
+      "stage": "Fáza",
+      "owner": "Kto sa oň stará",
+      "website": "Web",
+      "website_placeholder": "Pridať web",
+      "phone": "Telefón",
+      "phone_placeholder": "Pridať telefónne číslo",
+      "monthly_hours": "Hodiny za mesiac",
+      "edit_terms": "Zmeniť sadzbu a hodiny",
+      "note": "Súkromná poznámka",
+      "note_hint": "Môžu to čítať len kolegovia, ktorí vidia sumy. Uloží sa, keď pole opustíte.",
+      "no_deals": "S týmto klientom zatiaľ nie sú žiadne obchodné prípady",
+      "no_budgets": "Pre tohto klienta zatiaľ nie sú žiadne rozpočty",
+      "nobody_invited": "Zatiaľ nikto nie je pozvaný.",
+      "none_in_stage": "Nie sú tu žiadni klienti."
+    }
+  }
+}

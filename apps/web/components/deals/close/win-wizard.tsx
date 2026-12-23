@@ -210,7 +210,7 @@ const WinSteps = observer(function WinSteps(props: Props) {
             {
               id: "template_id",
               title: t("deals.win.template_question"),
-              validate: () => (template ? undefined : t("project_templates.new.pick_one")),
+              validate: () => (template ? undefined : t("deals.win.pick_template")),
               content: (
                 <TemplateChoices
                   templates={templates}
