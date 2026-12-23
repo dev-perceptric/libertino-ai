@@ -41,7 +41,15 @@ from plane.utils.budget_history import budget_facts, record_budget
 from plane.utils.budget_periods import remove_periods, today_in
 from plane.utils.client_portal import person_name
 from plane.utils.clients import clients_for, make_lead
-from plane.utils.deal_rules import CLOSED, DealError, check_open, has_time, people_with_money
+from plane.utils.deal_rules import (
+    CLOSED,
+    DealError,
+    check_client,
+    check_not_starting,
+    check_open,
+    has_time,
+    people_with_money,
+)
 from plane.utils.deal_steps import add_step
 from plane.utils.deal_value import is_priced
 from plane.utils.money import Money
@@ -59,10 +67,18 @@ def can_change(user, deal):
 
 
 def locked_deal(slug, deal_id, user=None):
-    """The deal, held until the end of the transaction. With a ``user``, only one they can open."""
+    """The deal, held until the end of the transaction. With a ``user``, only one they can open.
+
+    While a template is built for it, a ``user`` hears that right away. Without one, this waits its turn.
+    """
     deals = Deal.objects.filter(workspace__slug=slug) if user is None else deals_for(user, slug)
+    if user and deals.filter(pk=deal_id).exists():
+        check_not_starting(deal_id)
     # Without its relations: a row that changed while we waited would no longer match them
     deals.select_for_update(of=("self",)).get(pk=deal_id)
+    if user:
+        # It can have been queued while we waited
+        check_not_starting(deal_id)
     return Deal.objects.select_related(
         "workspace", "stage", "owner", "main_contact", "budget__project", "client__workspace"
     ).get(pk=deal_id)
@@ -318,7 +334,7 @@ def change_deal(deal, *, by, money, data) -> None:
     if is_won and (field := next((field for field in AGREED if field in data), None)):
         raise DealError(CLOSED[StageKind.WON], field=field)
     before = deal_facts(deal)
-    budget = _hold_budget(deal)
+    budget = hold_budget(deal)
     budget_before = budget_facts(budget)
     lines = list(budget.services.all())
     if "owner_id" in data and data["owner_id"] != deal.owner_id:
@@ -354,7 +370,7 @@ def set_kind(deal, *, by, kind, amount=None, months=None) -> None:
     A budget that was agreed stays what it is. This one has no months yet, so it can still change.
     """
     check_open(deal)
-    before, budget = deal_facts(deal), _hold_budget(deal)
+    before, budget = deal_facts(deal), hold_budget(deal)
     lines = list(budget.services.filter(closed_at__isnull=True))
     for line in lines:
         line.budget = budget
@@ -379,7 +395,7 @@ def set_kind(deal, *, by, kind, amount=None, months=None) -> None:
     _record_changes(deal, before, by=by)
 
 
-def _hold_budget(deal):
+def hold_budget(deal):
     """The budget of a deal that's held already, until the end of the transaction."""
     budgets = Budget.objects.select_related("workspace", "client__workspace", "project", "owner")
     deal.budget = budgets.select_for_update(of=("self",)).get(pk=deal.budget_id)
@@ -401,8 +417,7 @@ def _client_for(user, workspace, client_id):
     client = clients_for(user, workspace.slug).select_related("workspace").filter(pk=client_id).first()
     if client is None:
         raise DealError(PICK_A_CLIENT, field="client_id")
-    if client.archived_at:
-        raise DealError(f"{client.name} is archived. Restore the client first.", field="client_id")
+    check_client(client, field="client_id")
     return client
 
 
@@ -486,7 +501,7 @@ def delete_deal(deal, *, by) -> None:
         raise DealError("This deal is won, so it stays.")
     if proposals.client_is_fixed(deal):
         raise DealError("This deal has a proposal that was sent, so it stays. Mark it as lost instead.")
-    budget = _hold_budget(deal)
+    budget = hold_budget(deal)
     record_activity(deal, "deleted", actor=by)
     record_activity(budget, "deleted", actor=by)
     deal.delete()
@@ -498,6 +513,16 @@ def _stage_of_kind(workspace, kind):
     return next(stage for stage in stages_of(workspace) if stage.kind == kind)
 
 
+def check_can_win(deal, *, closes_proposal=False) -> None:
+    if deal.stage.kind == StageKind.WON:
+        raise DealError("This deal is won already.", code="already_won", status=409)
+    check_open(deal)
+    proposal = proposals.open_proposal(deal)
+    if proposal and not closes_proposal:
+        error = "The proposal is still open. Winning the deal closes it."
+        raise DealError(error, code="proposal_open", status=409, proposal=proposal)
+
+
 def win_deal(deal, *, by, source="hand", closes_proposal=False) -> None:
     """The budget counts from now on, with the same services and prices. The caller holds the deal.
 
@@ -505,18 +530,12 @@ def win_deal(deal, *, by, source="hand", closes_proposal=False) -> None:
     on the team wrote it down.
     """
     is_by_hand = source == "hand"
-    if deal.stage.kind == StageKind.WON:
-        if not is_by_hand:
-            return
-        raise DealError("This deal is won already.", code="already_won", status=409)
     if is_by_hand:
-        check_open(deal)
-        proposal = proposals.open_proposal(deal)
-        if proposal and not closes_proposal:
-            error = "The proposal is still open. Winning the deal closes it."
-            raise DealError(error, code="proposal_open", status=409, proposal=proposal)
+        check_can_win(deal, closes_proposal=closes_proposal)
         proposals.close_proposals(deal, by=by)
-    budget = _hold_budget(deal)
+    elif deal.stage.kind == StageKind.WON:
+        return
+    budget = hold_budget(deal)
     before = budget_facts(budget)
     budget.state = BudgetState.ACTIVE
     budget.save(update_fields=["state", "updated_at", "updated_by"])
@@ -567,6 +586,27 @@ def _tell_owner(deal, by):
     )
 
 
+def lose_deal(deal, *, by, reason_id, note="") -> None:
+    """The caller holds the deal. Its budget stays an offer, and its next steps wait in case it's reopened."""
+    if deal.stage.kind == StageKind.LOST:
+        raise DealError("This deal is lost already.")
+    check_open(deal)
+    reasons = LostReason.objects.filter(workspace=deal.workspace, archived_at__isnull=True)
+    reason = reasons.filter(pk=reason_id).first()
+    if reason is None:
+        raise DealError("Pick a reason.", field="reason_id")
+    proposals.close_proposals(deal, by=by)
+    set_stage(
+        deal,
+        _stage_of_kind(deal.workspace, StageKind.LOST),
+        by=by,
+        verb="lost",
+        closed_at=timezone.now(),
+        lost_reason=reason,
+        lost_note=note,
+    )
+
+
 def reopen_deal(deal, *, by) -> None:
     """Back to the open stage it was in last. The caller holds the deal.
 
@@ -593,7 +633,7 @@ def reopen_deal(deal, *, by) -> None:
 
 def _take_back_budget(deal, *, by):
     # Whoever saves time holds the budget too, so nothing lands on it after this
-    budget = _hold_budget(deal)
+    budget = hold_budget(deal)
     if has_time(budget):
         raise DealError("There's already time on this budget, so the deal stays won.")
     before = budget_facts(budget)

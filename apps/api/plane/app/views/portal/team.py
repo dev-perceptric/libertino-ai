@@ -200,14 +200,19 @@ def create_client_project(user, slug, company_name):
     # Project names allow fewer characters than company names, such as "Smith & Sons Ltd."
     name = re.sub(r"[^\w\s]", " ", company_name.replace("&", " and "))
     name = " ".join(name.split()) or "Client"
+    names = Project.objects.filter(workspace=workspace, name__startswith=name).values_list("name", flat=True)
+    return make_project(user, workspace, first_free(name, set(names), " "))
+
+
+def make_project(user, workspace, name):
+    """A project where requests of clients can arrive, with the first free key. The name has to be free."""
     latin = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
     key = re.sub(r"[\W_]", "", latin).upper()[:5] or "CLNT"
-    projects = Project.objects.filter(workspace=workspace)
-    names = set(projects.filter(name__startswith=name).values_list("name", flat=True))
-    keys = set(projects.filter(identifier__startswith=key).values_list("identifier", flat=True))
+    projects = Project.objects.filter(workspace=workspace, identifier__startswith=key)
+    keys = set(projects.values_list("identifier", flat=True))
     serializer = ProjectSerializer(
         data={
-            "name": first_free(name, names, " "),
+            "name": name,
             "identifier": first_free(key, keys),
             "intake_view": True,
             "logo_props": {"in_use": "icon", "icon": {"name": "storefront", "color": "#6d7b8a"}},
