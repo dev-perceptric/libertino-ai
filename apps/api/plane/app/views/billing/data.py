@@ -21,6 +21,7 @@ from plane.utils.invoice_sending import what_is_missing
 from plane.utils.invoice_sources import Ledger, key_of
 from plane.utils.invoices import LiveDraft, LiveLine, follow, stored_line
 from plane.utils.payments import settled
+from plane.utils.portal_invoices import question_data
 
 
 def with_related(invoices):
@@ -117,6 +118,7 @@ def invoice_data(invoice, money, today) -> dict:
         "link": link_path(invoice) if invoice.sent_at and money.sees_all else None,
         "emails": [_email_data(email) for email in invoice.emails.all()] if invoice.sent_at else [],
         "files": content.get("files", []),
+        "questions": [question_data(question) for question in invoice.questions.all()] if invoice.sent_at else [],
         "recipients": [contact_ref(contact) for contact in invoice_contacts(invoice.client)],
     }
 
