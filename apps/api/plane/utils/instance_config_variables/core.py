@@ -226,19 +226,6 @@ llm_config_variables = [
         "category": "AI",
         "is_encrypted": False,
     },
-    {
-        "key": "LLM_MODEL",
-        "value": os.environ.get("LLM_MODEL", "gpt-4o-mini"),
-        "category": "AI",
-        "is_encrypted": False,
-    },
-    # Deprecated, use LLM_MODEL
-    {
-        "key": "GPT_ENGINE",
-        "value": os.environ.get("GPT_ENGINE", "gpt-3.5-turbo"),
-        "category": "AI",
-        "is_encrypted": False,
-    },
 ]
 
 unsplash_config_variables = [
