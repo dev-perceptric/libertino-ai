@@ -29,6 +29,7 @@ from .exporter import urlpatterns as exporter_urls
 from .module_switches import urlpatterns as module_switches_urls
 from .record_activity import urlpatterns as record_activity_urls
 from .notification_switches import urlpatterns as notification_switches_urls
+from .number_series import urlpatterns as number_series_urls
 
 urlpatterns = [
     *analytic_urls,
@@ -58,4 +59,5 @@ urlpatterns = [
     *module_switches_urls,
     *record_activity_urls,
     *notification_switches_urls,
+    *number_series_urls,
 ]

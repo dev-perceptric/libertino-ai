@@ -40,3 +40,16 @@ class NumberSeries(BaseModel):
         verbose_name_plural = "Number Series"
         db_table = "number_series"
         ordering = ("created_at",)
+
+    RECORD_TYPE = "number_series"
+    PUBLISHES_EVENTS = False
+
+    @classmethod
+    def readable_by(cls, user, slug):
+        """Admins only."""
+        return cls.objects.filter(
+            workspace__slug=slug,
+            workspace__workspace_member__member=user,
+            workspace__workspace_member__role=20,
+            workspace__workspace_member__is_active=True,
+        )
