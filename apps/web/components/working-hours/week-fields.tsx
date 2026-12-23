@@ -42,10 +42,11 @@ export function WeekFields(props: Props) {
             inputMode="decimal"
             autoComplete="off"
             maxLength={5}
-            label={weekdays.short[day] ?? ""}
+            label={weekdays[day] ?? ""}
             placeholder="0"
             value={hours[day] ?? ""}
-            aria-invalid={showsErrors && minutes[day] === undefined}
+            // Only the red border. What's wrong stands once below, for all days
+            error={showsErrors && minutes[day] === undefined ? "" : undefined}
             onChange={(e) => onChange(hours.map((old, index) => (index === day ? e.target.value : old)))}
           />
         ))}

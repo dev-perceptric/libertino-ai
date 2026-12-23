@@ -38,12 +38,18 @@ type Props = {
 export function CalendarCard(props: Props) {
   const { workspaceSlug, calendar, startsOpen, onEdit, onChanged } = props;
   // states
+  const [isOpen, setIsOpen] = useState(startsOpen);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | undefined>();
   // hooks
   const { t } = useTranslation();
   const getCountryName = useCountryNames();
+  // derived values
+  const place = [getCountryName(calendar.country), calendar.region_name].filter(
+    // The name often says it already
+    (part) => part && !calendar.name.includes(part)
+  );
 
   const makeDefault = async () => {
     try {
@@ -77,13 +83,7 @@ export function CalendarCard(props: Props) {
             {calendar.is_default && <Badge variant="neutral" size="sm" label={t("working_hours.holidays.default")} />}
           </h4>
           <p className="text-body-xs-regular text-tertiary">
-            {[
-              getCountryName(calendar.country),
-              calendar.region_name,
-              t("working_hours.holidays.people", { count: calendar.people ?? 0 }),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
+            {[...place, t("working_hours.holidays.people", { count: calendar.people ?? 0 })].join(", ")}
           </p>
         </div>
         <Menu>
@@ -121,7 +121,8 @@ export function CalendarCard(props: Props) {
       </div>
       <Collapsible
         hug
-        defaultOpen={startsOpen}
+        open={isOpen}
+        onOpenChange={setIsOpen}
         trigger={
           <>
             <span aria-hidden="true">

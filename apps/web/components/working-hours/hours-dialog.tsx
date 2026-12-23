@@ -15,7 +15,6 @@ import {
   DialogActions,
   DialogBody,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogHeading,
   DialogMain,
@@ -136,7 +135,6 @@ const HoursForm = observer(function HoursForm(props: Props) {
         <DialogHeader>
           <DialogHeading>
             <DialogTitle>{target.title}</DialogTitle>
-            <DialogDescription>{t("working_hours.form.from_hint")}</DialogDescription>
           </DialogHeading>
         </DialogHeader>
         <DialogBody tabIndex={0}>
@@ -151,6 +149,7 @@ const HoursForm = observer(function HoursForm(props: Props) {
                 weekStartsOn={userProfile?.start_of_the_week}
                 icon={<CalendarOutline />}
               />
+              <p className="mt-1.5 text-caption-md-regular text-tertiary">{t("working_hours.form.from_hint")}</p>
             </fieldset>
             <WeekFields
               legend={
@@ -208,8 +207,8 @@ const HoursForm = observer(function HoursForm(props: Props) {
                         </span>
                         <span className="text-caption-md-regular text-tertiary">
                           {[
-                            change.by && t("working_hours.form.by", { name: change.by }),
                             coming.has(change.id) && t("working_hours.form.not_started"),
+                            change.by && t("working_hours.form.by", { name: change.by }),
                           ]
                             .filter(Boolean)
                             .join(", ")}

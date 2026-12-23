@@ -84,7 +84,7 @@ export const RecordNotificationItem = observer(function RecordNotificationItem(p
               onClick={handleOpen}
               className={cn(
                 // The link covers the whole card
-                "line-clamp-2 min-w-0 flex-1 break-words outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-accent-strong focus-visible:after:ring-inset",
+                "line-clamp-3 min-w-0 flex-1 break-words outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-accent-strong focus-visible:after:ring-inset",
                 isUnread ? "text-body-xs-semibold text-primary" : "text-body-xs-regular text-secondary"
               )}
             >

@@ -124,13 +124,15 @@ export function CalendarDays(props: Props) {
   return (
     <div className="flex flex-col gap-2 pt-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Tabs variant="contained" stretch="auto" value={year} onValueChange={(value) => setYear(String(value))}>
-          <TabsList aria-label={t("working_hours.holidays.year")}>
-            {[thisYear, thisYear + 1].map((option) => (
-              <Tab key={option} value={String(option)} label={String(option)} />
-            ))}
-          </TabsList>
-        </Tabs>
+        <div>
+          <Tabs variant="contained" stretch="auto" value={year} onValueChange={(value) => setYear(String(value))}>
+            <TabsList aria-label={t("working_hours.holidays.year")}>
+              {[thisYear, thisYear + 1].map((option) => (
+                <Tab key={option} value={String(option)} label={String(option)} />
+              ))}
+            </TabsList>
+          </Tabs>
+        </div>
         <Button
           variant="secondary"
           size="lg"

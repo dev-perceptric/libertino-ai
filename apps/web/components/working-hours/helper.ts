@@ -62,9 +62,9 @@ export const useHoursText = () => {
 
   const names = useMemo(() => {
     const short = new Intl.DateTimeFormat(locale, { weekday: "short" });
-    const long = new Intl.DateTimeFormat(locale, { weekday: "long" });
-    const days = WEEKDAYS.map((day) => new Date(MONDAY.getFullYear(), MONDAY.getMonth(), MONDAY.getDate() + day));
-    return { short: days.map((day) => short.format(day)), long: days.map((day) => long.format(day)) };
+    return WEEKDAYS.map((day) =>
+      short.format(new Date(MONDAY.getFullYear(), MONDAY.getMonth(), MONDAY.getDate() + day))
+    );
   }, [locale]);
 
   /** What goes into a field: "7.5" or "7,5". */
@@ -97,8 +97,8 @@ export const useHoursText = () => {
         groups.map(({ first, last, minutes }) => {
           const days =
             first === last
-              ? names.short[first]
-              : t("working_hours.days", { first: names.short[first], last: names.short[last] });
+              ? names[first]
+              : t("working_hours.days", { first: names[first], last: names[last] });
           return `${days} ${formatDuration(minutes)}`;
         })
       );
