@@ -4,7 +4,9 @@
  * See the LICENSE file for details.
  */
 
+import { useParams } from "next/navigation";
 import {
+  CalendarOutline,
   CreateFolderOutline,
   CyclesOutline,
   DocumentationOutline,
@@ -20,6 +22,7 @@ import type { TPowerKCommandConfig, TPowerKContext } from "@/components/power-k/
 // hooks
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useProject } from "@/hooks/store/use-project";
+import { useIsModuleOn } from "@/hooks/use-modules";
 import { useUser } from "@/hooks/store/user";
 import { useInstance } from "@/hooks/store/use-instance";
 
@@ -30,12 +33,17 @@ export type TPowerKCreationCommandKeys =
   | "create_cycle"
   | "create_module"
   | "create_project"
-  | "create_workspace";
+  | "create_workspace"
+  | "request_time_off";
 
 /**
  * Creation commands - Create any entity in the app
  */
 export const usePowerKCreationCommandsRecord = (): Record<TPowerKCreationCommandKeys, TPowerKCommandConfig> => {
+  // router params
+  const { workspaceSlug } = useParams();
+  // Never on for guests
+  const isTimeOffOn = useIsModuleOn(workspaceSlug?.toString() ?? "", "time_off");
   // store
   const { config } = useInstance();
   const {
@@ -157,6 +165,18 @@ export const usePowerKCreationCommandsRecord = (): Record<TPowerKCreationCommand
       action: (ctx) => ctx.router.push("/create-workspace"),
       isEnabled: () => Boolean(!isWorkspaceCreationDisabled),
       isVisible: () => Boolean(!isWorkspaceCreationDisabled),
+      closeOnSelect: true,
+    },
+    request_time_off: {
+      id: "request_time_off",
+      type: "action",
+      group: "create",
+      i18n_title: "time_off.ask",
+      icon: CalendarOutline,
+      keySequence: "nt",
+      action: (ctx) => ctx.router.push(`/${ctx.params.workspaceSlug?.toString()}/time-off/?ask=1`),
+      isEnabled: () => isTimeOffOn,
+      isVisible: () => isTimeOffOn,
       closeOnSelect: true,
     },
   };

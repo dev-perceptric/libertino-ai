@@ -32,6 +32,8 @@ export type MemberOption = {
    * keeps an enabled row so the selection can still be removed, and the trigger shows them as usual.
    */
   suspended?: boolean;
+  /** A few words at the end of the row, such as "Away today". The person can still be picked. */
+  hint?: string;
 };
 
 export type MemberSelectVariant = SelectVariant | `avatar-group-${SelectTriggerSize}`;
@@ -254,8 +256,10 @@ export function MemberSelect(props: MemberSelectProps) {
       ),
     // Suspended members cannot be newly picked; an already-selected one stays toggleable so it can be removed.
     getOptionDisabled: (member: MemberOption) => !!member.suspended && !selectedIds.has(member.id),
-    getOptionTrailing: (member: MemberOption) =>
-      member.suspended ? <Badge variant="neutral" size="xs" label={suspendedLabel} /> : undefined,
+    getOptionTrailing: (member: MemberOption) => {
+      const label = member.suspended ? suspendedLabel : member.hint;
+      return label ? <Badge variant="neutral" size="xs" label={label} /> : undefined;
+    },
     renderChip: (member: MemberOption) => (
       <>
         <Avatar alt={memberAvatarAlt(member)} src={member.avatar_url ?? ""} size="2xs" />

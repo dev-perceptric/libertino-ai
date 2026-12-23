@@ -11,6 +11,7 @@ import {
   CalendarOutline,
   ClockOutline,
   ExportOutline,
+  GlobeOutline,
   MembersOutline,
   ModuleOutline,
   NumberedListOutline,
@@ -32,4 +33,5 @@ export const WORKSPACE_SETTINGS_ICONS: Record<TWorkspaceSettingsTabs, IconGlyph 
   "working-hours": ClockOutline,
   holidays: CalendarOutline,
   approvals: ApproverOutline,
+  "time-off": GlobeOutline,
 };

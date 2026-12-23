@@ -42,6 +42,7 @@ export const NAMESPACES = [
   "number-series",
   "record-activity",
   "working-hours",
+  "time-off",
 ] as const;
 
 export type TNamespace = (typeof NAMESPACES)[number];

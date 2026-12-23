@@ -26,6 +26,8 @@ async function openMembers(user: ReturnType<typeof userEvent.setup>, name: strin
   await popup().findByRole("option", { name: /Ada/ });
 }
 
+const multipleLabel = (count: number) => `${count} assignees`;
+
 describe("MemberSelect suspended members", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true });
@@ -71,6 +73,21 @@ describe("MemberSelect suspended members", () => {
       expect(popup().getByRole("option", { name: /Cy/ }).getAttribute("data-highlighted")).not.toBeNull()
     );
     await user.keyboard("{Enter}");
+    expect(onChange).toHaveBeenCalledWith("cy");
+  });
+
+  it("shows a hint and stays pickable", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const withHint = () => Promise.resolve({ results: [ADA, { ...CY, hint: "Away today" }], next_page_results: false });
+    render(<MemberSelect getValues={withHint} value={null} onChange={onChange} variant="pill-sm" placeholder="Lead" />);
+
+    await openMembers(user, "Lead");
+    const row = popup().getByRole("option", { name: /Cy/ });
+    expect(within(row).getByText("Away today")).toBeDefined();
+    expect(within(popup().getByRole("option", { name: /Ada/ })).queryByText("Away today")).toBeNull();
+
+    await user.click(row);
     expect(onChange).toHaveBeenCalledWith("cy");
   });
 
@@ -133,7 +150,6 @@ describe("MemberSelect suspended members", () => {
   });
 
   it("uses the caller's label for a multi-member selection and keeps names for a single member", () => {
-    const multipleLabel = (count: number) => `${count} assignees`;
     const { rerender } = render(
       <MemberSelect
         multiple

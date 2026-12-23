@@ -11,7 +11,7 @@ import { Button } from "@makeplane/propel/components/button";
 import { Checkbox } from "@makeplane/propel/components/checkbox";
 import { WarningTriangleOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
-import type { TApproval, TApprovalDecision } from "@plane/types";
+import type { TApproval, TApprovalDecision, TApprovalFact } from "@plane/types";
 // components
 import { PersonLabel } from "@/components/common/person-label";
 import { useDates } from "@/components/project-overview/helper";
@@ -43,6 +43,8 @@ export function ApprovalRow(props: Props) {
   const { text, params } = useDateText();
   // derived values
   const { card, person } = approval;
+  const getFact = (value: TApprovalFact) =>
+    typeof value === "object" ? t(value.text_key, params(value.params)) : String(text(value));
   const title = t(card.title_key, params(card.params));
 
   return (
@@ -82,7 +84,7 @@ export function ApprovalRow(props: Props) {
               {card.facts.map((fact) => (
                 <div key={fact.label_key} className="flex min-w-0 gap-1.5 text-body-xs-regular">
                   <dt className="text-tertiary">{t(fact.label_key)}</dt>
-                  <dd className="min-w-0 break-words text-primary tabular-nums">{String(text(fact.value))}</dd>
+                  <dd className="min-w-0 break-words text-primary tabular-nums">{getFact(fact.value)}</dd>
                 </div>
               ))}
             </dl>

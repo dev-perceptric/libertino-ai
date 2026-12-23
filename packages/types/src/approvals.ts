@@ -6,12 +6,15 @@
 
 export type TApprovalPerson = { id: string; name: string; avatar_url: string | null };
 
+/** A text, a number, or a text the app has to translate, such as "4 days". */
+export type TApprovalFact = string | number | { text_key: string; params?: Record<string, unknown> };
+
 /** What a request is about. The kind's own module fills this in, with keys from its texts. */
 export type TApprovalCard = {
   title_key: string;
   params: Record<string, unknown>;
   url: string;
-  facts: { label_key: string; value: string }[];
+  facts: { label_key: string; value: TApprovalFact }[];
   warnings: { text_key: string; params: Record<string, unknown> }[];
 };
 

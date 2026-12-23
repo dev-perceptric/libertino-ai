@@ -115,6 +115,7 @@ export const coreRoutes: RouteConfigEntry[] = [
         route(":workspaceSlug/clients", "./(all)/[workspaceSlug]/(projects)/clients/page.tsx"),
         route(":workspaceSlug/clients/:clientId", "./(all)/[workspaceSlug]/(projects)/clients/[clientId]/page.tsx"),
         route(":workspaceSlug/approvals", "./(all)/[workspaceSlug]/(projects)/approvals/page.tsx"),
+        route(":workspaceSlug/time-off", "./(all)/[workspaceSlug]/(projects)/time-off/page.tsx"),
 
         // Stickies
         layout("./(all)/[workspaceSlug]/(projects)/stickies/layout.tsx", [
@@ -323,6 +324,10 @@ export const coreRoutes: RouteConfigEntry[] = [
           route(
             ":workspaceSlug/settings/approvals",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/approvals/page.tsx"
+          ),
+          route(
+            ":workspaceSlug/settings/time-off",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/time-off/page.tsx"
           ),
         ]),
 

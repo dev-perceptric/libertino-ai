@@ -12,6 +12,8 @@ import type { TMentionSection, TMentionSuggestion } from "@plane/editor";
 import type { TSearchEntities, TSearchEntityRequestPayload, TSearchResponse, TUserSearchResponse } from "@plane/types";
 // helpers
 import { getFileURL } from "@plane/utils";
+// components
+import { useAwayHint } from "@/components/time-off/away-hint";
 // plane web hooks
 import { useAdditionalEditorMention } from "@/hooks/use-additional-editor-mention";
 
@@ -26,6 +28,7 @@ export const useEditorMention = (args: TArgs) => {
   const { editorMentionTypes, updateAdditionalSections } = useAdditionalEditorMention({
     enableAdvancedMentions,
   });
+  const getAwayHint = useAwayHint();
   // fetch mentions handler
   const fetchMentions = useCallback(
     async (query: string): Promise<TMentionSection[]> => {
@@ -56,6 +59,7 @@ export const useEditorMention = (args: TArgs) => {
               entity_identifier: user.member__id,
               entity_name: "user_mention",
               title: user.member__display_name,
+              subTitle: getAwayHint(user.member__id),
             }));
             suggestionSections.push({
               key: "users",
@@ -73,7 +77,7 @@ export const useEditorMention = (args: TArgs) => {
         throw error;
       }
     },
-    [editorMentionTypes, searchEntity, updateAdditionalSections]
+    [editorMentionTypes, getAwayHint, searchEntity, updateAdditionalSections]
   );
 
   return {
