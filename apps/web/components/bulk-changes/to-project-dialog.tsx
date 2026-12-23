@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { Banner } from "@makeplane/propel/components/banner";
@@ -43,6 +43,8 @@ type TPlanProps = {
 function Plan(props: TPlanProps) {
   const { preview, kind, project, stateId, onPickState } = props;
   const { left_behind: left, shown_to: shownTo, skipped } = preview;
+  // refs
+  const stateLabelId = useId();
   // plane hooks
   const { t } = useTranslation();
 
@@ -74,8 +76,8 @@ function Plan(props: TPlanProps) {
         </p>
       )}
       {preview.needs_state && (
-        <div className="flex flex-col gap-1.5">
-          <p className="text-body-sm-medium text-primary">
+        <div role="group" aria-labelledby={stateLabelId} className="flex flex-col gap-1.5">
+          <p id={stateLabelId} className="text-body-sm-medium text-primary">
             {t("bulk_changes.project.needs_state", {
               names: namesOf(preview.states_without_match ?? []),
               project: project.name,

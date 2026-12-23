@@ -167,7 +167,7 @@ export const BulkChangeBar = observer(function BulkChangeBar() {
               />
             )}
           </div>
-          <div className="order-last flex w-full flex-wrap items-center gap-2 max-sm:[&_svg]:hidden sm:order-none sm:w-auto">
+          <div className="order-last flex w-full flex-wrap items-center gap-2 max-sm:[&_button>:has(svg)]:hidden sm:order-none sm:w-auto">
             {ACTIONS.map((name) => (
               <Button
                 key={name}

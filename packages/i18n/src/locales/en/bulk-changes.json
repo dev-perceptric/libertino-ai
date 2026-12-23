@@ -97,7 +97,7 @@
       "modules": "Module",
       "estimates": "Estimates",
       "originals": "Comments, files and hours stay with the originals.",
-      "needs_state": "There's no {names} in {project}. Which state should they get?",
+      "needs_state": "Not in {project}: {names}. Which state should that work get?",
       "pick_state": "Pick a state",
       "shown_to": "{client} will see {count, plural, one {# of these} other {# of these}}, because they see all new work.",
       "nothing": "None of these can go to {project}.",
