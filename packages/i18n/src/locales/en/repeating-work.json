@@ -16,6 +16,7 @@
       "number": "How many",
       "less": "One less",
       "more": "One more",
+      "every_range": "Pick a number from 1 to 99.",
       "unit": "Unit",
       "units": {
         "day": "{count, plural, one {day} other {days}}",
@@ -63,6 +64,7 @@
     "state": {
       "next": "Next: {date}",
       "late": "Late. It should show up within the hour.",
+      "waiting": "Waiting until the last one is done",
       "paused": "Paused",
       "ended": "Ended on {date}",
       "stopped": "The original was deleted",
