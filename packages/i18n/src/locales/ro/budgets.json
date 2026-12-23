@@ -86,9 +86,11 @@
     "left": {
       "hours_left": "Rămase: {hours}",
       "hours_over": "{hours} în plus",
+      "over_lines": "{hours} în plus pe linii epuizate",
       "hours_used": "{hours} folosite",
       "hours_used_of": "{used} din {total} folosite",
       "hours_open": "{hours} pe linii fără ore planificate",
+      "included": "Nu se facturează: {used} din {total} folosite",
       "money_left": "Rămași: {amount}",
       "money_over": "{amount} în plus",
       "money_used": "{amount} folosiți",

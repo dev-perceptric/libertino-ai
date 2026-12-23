@@ -46,7 +46,8 @@
       "placeholder": "Свободные места в плане",
       "time_off": "Отсутствия",
       "report": "Отчёты",
-      "automation": "Автоматизации"
+      "automation": "Автоматизации",
+      "budget": "Бюджеты"
     },
     "webhooks": {
       "title": "Другие записи",

@@ -1,0 +1,169 @@
+{
+  "retainers": {
+    "every": {
+      "week": "Her hafta",
+      "month": "Her ay",
+      "quarter": "Her çeyrek",
+      "year": "Her yıl"
+    },
+    "kind": {
+      "label": "Tür",
+      "one_off": "Tek seferlik",
+      "retainer": "Sabit ücretli anlaşma",
+      "period": "Ay"
+    },
+    "wizard": {
+      "retainer": "Her ay belirli saat",
+      "retainer_description": "Müşteri, anlaşılan saat sayısı için her ay aynı ücreti öder.",
+      "pays_question": "{client} ne için ödeme yapıyor?",
+      "pays_agreed": "Kullanılsa da kullanılmasa da anlaşılan saatler için",
+      "pays_agreed_description": "Her ay aynı ücret. Kaç saat kaldığını görürsünüz.",
+      "pays_worked": "Çalıştığınız saatler için",
+      "pays_worked_description": "Sabit bir sayı yok. Müşteri yaptığınız iş kadar öder.",
+      "every_question": "Ne sıklıkta baştan başlar?",
+      "every_description": "Anlaşılan saatler her seferinde yeniden kullanılabilir.",
+      "hours_question": "{every, select, week {Her hafta kaç saat?} month {Her ay kaç saat?} quarter {Her çeyrek kaç saat?} other {Her yıl kaç saat?}}",
+      "hours_description": "{every, select, week {Kullanılmayan saatler haftanın sonunda silinir. Bunu sonra değiştirebilirsiniz.} month {Kullanılmayan saatler ayın sonunda silinir. Bunu sonra değiştirebilirsiniz.} quarter {Kullanılmayan saatler çeyreğin sonunda silinir. Bunu sonra değiştirebilirsiniz.} other {Kullanılmayan saatler yılın sonunda silinir. Bunu sonra değiştirebilirsiniz.}}",
+      "fee": "{every, select, week {Bu, haftada {amount} eder.} month {Bu, ayda {amount} eder.} quarter {Bu, çeyrekte {amount} eder.} other {Bu, yılda {amount} eder.}}",
+      "starts_question": "Ne zaman başlıyor?",
+      "starts_description": "{every, select, week {İlk hafta o gün açılır.} month {İlk ay o gün açılır.} quarter {İlk çeyrek o gün açılır.} other {İlk yıl o gün açılır.}}",
+      "starts_required": "Bir ilk gün seçin.",
+      "first_question": "{every, select, week {İlk hafta için ne öderler?} month {İlk ay için ne öderler?} quarter {İlk çeyrek için ne öderler?} other {İlk yıl için ne öderler?}}",
+      "first_description": "Başlangıç {date} olduğu için {of_days} günün {days} günü var.",
+      "first_full": "Tamamı",
+      "first_by_day": "Güne göre",
+      "first_amount": "{hours}, {amount}",
+      "amounts_failed": "Tutarları hesaplayamadık.",
+      "try_again": "Yeniden dene",
+      "replaces": "Bu, müşterideki aylık {hours} yerine geçer."
+    },
+    "offer": {
+      "title": "{client} için ayda {hours} var. Bunu bütçeye çevirin, iki taraf da ne kaldığını görsün.",
+      "action": "Bütçe oluştur"
+    },
+    "since": "{every, select, week {Her hafta · başlangıç: {date}} month {Her ay · başlangıç: {date}} quarter {Her çeyrek · başlangıç: {date}} other {Her yıl · başlangıç: {date}}}",
+    "badge": {
+      "paused": "Duraklatıldı",
+      "paused_until": "Duraklatıldı, devam: {period}",
+      "pauses": "Duraklama başlangıcı: {period}",
+      "stops": "Son dönem: {period}"
+    },
+    "switch": {
+      "label": "Dönem seçin",
+      "show": "Göster: {period}",
+      "current": "{every, select, week {Bu hafta} month {Bu ay} quarter {Bu çeyrek} other {Bu yıl}}",
+      "past": "{period} bitti, bu yüzden o zaman anlaşılanlar olduğu gibi kalır.",
+      "gone": "O dönem artık yok. İşte en yenisi."
+    },
+    "answer": {
+      "own_current": "{every, select, week {Bu hafta {hours}} month {Bu ay {hours}} quarter {Bu çeyrek {hours}} other {Bu yıl {hours}}}",
+      "own": "{period} için {hours}",
+      "from": "+ {hours} ({period} döneminden)",
+      "taken": "− {hours} ({period} döneminde kullanıldı)",
+      "by_hand": "+ {hours} (elle ayarlandı)",
+      "by_hand_less": "− {hours} (elle ayarlandı)",
+      "used": "{hours} kullanıldı",
+      "nobody_pays": "{hours} ücretsiz verildi",
+      "extra_billed": "+ {hours} fazladan için {amount}",
+      "extra": "+ {amount} ek",
+      "extra_hours": "{hours} fazladan faturalandı",
+      "from_next": "{hours} düşülecek dönem: {period}",
+      "fee": "{period} için {amount}",
+      "not_there": "{period} dönemine dahil değil",
+      "upcoming": "{date} tarihinden itibaren {terms}",
+      "upcoming_price": "{quantity}, birim fiyat {price}",
+      "upcoming_rules": "Kullanılmayan ve fazladan saatlerin kuralları {date} tarihinde değişir"
+    },
+    "state": {
+      "no_start": "{every, select, week {Bir ilk gün seçin, ilk hafta açılsın.} month {Bir ilk gün seçin, ilk ay açılsın.} quarter {Bir ilk gün seçin, ilk çeyrek açılsın.} other {Bir ilk gün seçin, ilk yıl açılsın.}}",
+      "starts": "Başlangıç: {date}.",
+      "paused_until": "{every, select, week {Duraklatıldı. Sonraki hafta {date} tarihinde açılır.} month {Duraklatıldı. Sonraki ay {date} tarihinde açılır.} quarter {Duraklatıldı. Sonraki çeyrek {date} tarihinde açılır.} other {Duraklatıldı. Sonraki yıl {date} tarihinde açılır.}}",
+      "paused": "{every, select, week {Duraklatıldı. Siz devam ettirene kadar yeni hafta açılmaz.} month {Duraklatıldı. Siz devam ettirene kadar yeni ay açılmaz.} quarter {Duraklatıldı. Siz devam ettirene kadar yeni çeyrek açılmaz.} other {Duraklatıldı. Siz devam ettirene kadar yeni yıl açılmaz.}}",
+      "paused_member": "{every, select, week {Duraklatıldı. Şimdilik yeni hafta açılmaz.} month {Duraklatıldı. Şimdilik yeni ay açılmaz.} quarter {Duraklatıldı. Şimdilik yeni çeyrek açılmaz.} other {Duraklatıldı. Şimdilik yeni yıl açılmaz.}}",
+      "closed": "{period} kapandı. Yeni süre satırsız kaydedilir ve bir yönetici onu yerleştirebilir."
+    },
+    "chart": {
+      "title": "Zaman içinde saatler",
+      "bar": "{period}: {available} üzerinden {used}",
+      "bar_open": "{period}: {used}",
+      "available": "Çizgi, var olan saatleri gösterir",
+      "early": "Çerçeve, dönemin erken açıldığını gösterir"
+    },
+    "correction": {
+      "action": "Saatleri düzelt",
+      "title": "Aktarılan saatler: {period}",
+      "hours": "Saat",
+      "hours_hint": "Dönem daha az saatle başlıyorsa eksi işareti kullanın.",
+      "worked_out": "Kaydedilen süreden {hours} hesapladık.",
+      "note": "Neden?",
+      "note_required": "Başkaları sonra anlayabilsin diye nedenini yazın.",
+      "set_by": "{name} elle {hours} olarak ayarladı: {note}",
+      "set_by_only": "{name} elle {hours} olarak ayarladı",
+      "set": "Elle {hours} olarak ayarlandı: {note}",
+      "set_only": "Elle {hours} olarak ayarlandı",
+      "remove": "Hesaplanan sayıyı kullan"
+    },
+    "list": {
+      "left": "{period} için {hours} kaldı",
+      "over": "{period} için {hours} fazla",
+      "used": "{period} için {hours} kullanıldı"
+    },
+    "change": {
+      "title": "Ne zamandan itibaren?",
+      "next": "Başlangıç: {date}",
+      "next_description": "{period} olduğu gibi kalır.",
+      "current": "Başlangıç: {date}",
+      "current_fee": "{period} ücreti {before} yerine {after} olur.",
+      "current_plain": "{period} de değişir.",
+      "save": "Kaydet",
+      "cancel": "İptal",
+      "fee_title": "{period} ücreti değiştirilsin mi?",
+      "fee_description": "{before} yerine {after} olur.",
+      "fee_confirm": "Değiştir",
+      "next_resumed": "Duraklamadan sonra devam ettiğinde",
+      "next_resumed_description": "O zamana kadar her şey olduğu gibi kalır.",
+      "label": "{every, select, week {Bu değişikliğin başladığı haftayı seçin.} month {Bu değişikliğin başladığı ayı seçin.} quarter {Bu değişikliğin başladığı çeyreği seçin.} other {Bu değişikliğin başladığı yılı seçin.}}"
+    },
+    "rules": {
+      "unused": "Kullanmadıkları saatler",
+      "end": "Silinir",
+      "end_description": "{every, select, week {Kalan saatler haftanın sonunda silinir.} month {Kalan saatler ayın sonunda silinir.} quarter {Kalan saatler çeyreğin sonunda silinir.} other {Kalan saatler yılın sonunda silinir.}}",
+      "roll_over": "Aktarılır",
+      "roll_over_description": "{every, select, week {Kalan saatler sonraki haftaya eklenir ve önce en eski saatler kullanılır.} month {Kalan saatler sonraki aya eklenir ve önce en eski saatler kullanılır.} quarter {Kalan saatler sonraki çeyreğe eklenir ve önce en eski saatler kullanılır.} other {Kalan saatler sonraki yıla eklenir ve önce en eski saatler kullanılır.}}",
+      "roll_over_for": "Bir süre aktarılır",
+      "roll_over_for_description": "Kalan saatler yine eklenir, ama yalnızca belirlediğiniz süre boyunca.",
+      "lasts": "Ne kadar geçerli",
+      "lasts_count": "{every, select, week {{count, plural, one {# hafta} other {# hafta}}} month {{count, plural, one {# ay} other {# ay}}} quarter {{count, plural, one {# çeyrek} other {# çeyrek}}} other {{count, plural, one {# yıl} other {# yıl}}}}",
+      "extra": "Sınırı aşan saatler",
+      "given_away": "Ücretsiz verilir",
+      "given_away_description": "Bunlar için kimse ödemez.",
+      "billed": "Fazladan faturalanır",
+      "billed_description": "Müşteri, sabit ücrete ek olarak her saat için öder.",
+      "from_next": "{every, select, week {Sonraki haftadan düşülür} month {Sonraki aydan düşülür} quarter {Sonraki çeyrekten düşülür} other {Sonraki yıldan düşülür}}",
+      "from_next_description": "{every, select, week {Sonraki hafta daha az saatle başlar.} month {Sonraki ay daha az saatle başlar.} quarter {Sonraki çeyrek daha az saatle başlar.} other {Sonraki yıl daha az saatle başlar.}}"
+    },
+    "pause": {
+      "action": "Duraklat",
+      "title": "Bu anlaşma duraklatılsın mı?",
+      "description": "{every, select, week {Duraklama sırasında yeni hafta açılmaz, yani saat de ücret de olmaz.} month {Duraklama sırasında yeni ay açılmaz, yani saat de ücret de olmaz.} quarter {Duraklama sırasında yeni çeyrek açılmaz, yani saat de ücret de olmaz.} other {Duraklama sırasında yeni yıl açılmaz, yani saat de ücret de olmaz.}}",
+      "from": "Ne zamandan itibaren?",
+      "until": "Ne zamana kadar?",
+      "until_resumed": "Ben devam ettirene kadar",
+      "until_end": "{period} sonuna kadar",
+      "resume": "Devam ettir",
+      "undo": "Duraklamayı iptal et"
+    },
+    "stop": {
+      "action": "Durdur",
+      "title": "Bu anlaşma durdurulsun mu?",
+      "question": "{every, select, week {Son hafta hangisi?} month {Son ay hangisi?} quarter {Son çeyrek hangisi?} other {Son yıl hangisi?}}",
+      "description": "Şimdiye kadarki her şey olduğu gibi kalır.",
+      "confirm": "Durdur",
+      "keep_going": "Sürdür"
+    },
+    "open_next": "{every, select, week {Sonraki haftayı aç} month {Sonraki ayı aç} quarter {Sonraki çeyreği aç} other {Sonraki yılı aç}}",
+    "opened": "{period} açıldı",
+    "closes_after": "{every, select, week {Bir haftanın kapanmasına kadar geçen gün} month {Bir ayın kapanmasına kadar geçen gün} quarter {Bir çeyreğin kapanmasına kadar geçen gün} other {Bir yılın kapanmasına kadar geçen gün}}",
+    "closes_after_hint": "Bundan sonra yeni süre satırsız kaydedilir ve bir yönetici onu yerleştirebilir."
+  }
+}

@@ -4,6 +4,7 @@
 
 # Django imports
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
@@ -47,8 +48,32 @@ class BudgetState(models.TextChoices):
     FINISHED = "finished"
 
 
+class BudgetKind(models.TextChoices):
+    ONE_OFF = "one_off"
+    # The same fee every month, or another period, for an agreed number of hours
+    RETAINER = "retainer"
+
+
+class PeriodLength(models.TextChoices):
+    WEEK = "week"
+    MONTH = "month"
+    QUARTER = "quarter"
+    YEAR = "year"
+
+
+class ClientSees(models.TextChoices):
+    NOTHING = "nothing"
+    HOURS = "hours"
+    # Amounts only show to contacts who handle invoices
+    MONEY = "money"
+
+
 class Budget(BaseModel):
     """What was agreed with a client: for how much, and when."""
+
+    RECORD_TYPE = "budget"
+    RECORD_MODULE = "budgets"
+    WEBHOOK_FIELDS = ("name", "state", "client", "project", "starts_on", "ends_on")
 
     workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="budgets")
     client = models.ForeignKey("db.ClientCompany", on_delete=models.CASCADE, related_name="budgets")
@@ -72,6 +97,27 @@ class Budget(BaseModel):
     )
     po_number = models.CharField(max_length=60, blank=True)
     note = models.CharField(max_length=2000, blank=True)
+    # A budget stays what it was made as
+    kind = models.CharField(max_length=20, choices=BudgetKind.choices, default=BudgetKind.ONE_OFF)
+    # How often a retainer starts over. Empty for a one-off budget
+    every = models.CharField(max_length=10, choices=PeriodLength.choices, blank=True)
+    # Whether a retainer that starts halfway a period only counts the days that are left of it
+    is_first_by_day = models.BooleanField(default=False)
+    # The first day of the first period that's left out, and the last day of the last one. Empty: until it's resumed
+    paused_from = models.DateField(null=True, blank=True)
+    paused_until = models.DateField(null=True, blank=True)
+    # How long after its last day a period still takes time
+    closes_after_days = models.PositiveSmallIntegerField(default=10, validators=[MaxValueValidator(60)])
+    # When the owner hears about a line, in percent of its hours
+    warn_first = models.PositiveSmallIntegerField(default=80, validators=[MinValueValidator(1)])
+    warn_second = models.PositiveSmallIntegerField(default=100, validators=[MinValueValidator(1)])
+    client_sees = models.CharField(max_length=10, choices=ClientSees.choices, default=ClientSees.NOTHING)
+    # Whether the client reads who did the work
+    client_sees_names = models.BooleanField(default=False)
+    # The client reads notes on time that was logged after this. Empty: none
+    notes_shared_since = models.DateTimeField(null=True, blank=True)
+    # Whether the client gets an email at the same two percentages
+    tells_client = models.BooleanField(default=False)
 
     class Meta:
         constraints = [
@@ -91,6 +137,31 @@ class Budget(BaseModel):
         if self.hours_per_day is None:
             self.hours_per_day = self.workspace.hours_per_day
         super().save(*args, **kwargs)
+
+    @classmethod
+    def readable_by(cls, user, slug):
+        from plane.utils.money import Money
+
+        return Money(user, slug).budgets().select_related("workspace")
+
+    def shows_money_to(self, user):
+        from plane.utils.money import Money
+
+        return Money(user, self.workspace.slug).sees(self)
+
+    def webhook_data(self):
+        """No amounts, hours or notes."""
+        return {
+            "id": str(self.id),
+            "number": self.number,
+            "name": self.name,
+            "kind": str(self.kind),
+            "state": str(self.state),
+            "client_id": str(self.client_id),
+            "project_id": str(self.project_id) if self.project_id else None,
+            "starts_on": self.starts_on,
+            "ends_on": self.ends_on,
+        }
 
 
 class BudgetSection(BaseModel):
@@ -125,6 +196,32 @@ class PriceUnit(models.TextChoices):
     PIECE = "piece"
 
 
+class UnusedHours(models.TextChoices):
+    # Each period starts fresh
+    END = "end"
+    ROLL_OVER = "roll_over"
+    # They last one, two or three periods
+    ROLL_OVER_FOR = "roll_over_for"
+
+
+class ExtraHours(models.TextChoices):
+    """What happens with hours over the limit. One of the three, so no hour is charged twice."""
+
+    GIVEN_AWAY = "given_away"
+    BILLED = "billed"
+    # They're taken off the next period
+    FROM_NEXT = "from_next"
+
+
+class WhenUsedUp(models.TextChoices):
+    # Work goes on, and the owner gets a message
+    TELL = "tell"
+    # People see it, and can still save
+    ASK = "ask"
+    # New time is refused. It can always be saved without a line
+    STOP = "stop"
+
+
 class Service(BaseModel):
     """One line of a budget. In the app it's called a line."""
 
@@ -147,6 +244,13 @@ class Service(BaseModel):
     discount = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     # Typed in for pieces. Hours and days follow the quantity
     planned_minutes = models.PositiveIntegerField(null=True, blank=True)
+    when_used_up = models.CharField(max_length=10, choices=WhenUsedUp.choices, default=WhenUsedUp.TELL)
+    # In a retainer, these and the price, quantity and discount are what the next period starts with. The ones
+    # that opened already have their own in ServicePeriod
+    unused = models.CharField(max_length=20, choices=UnusedHours.choices, default=UnusedHours.END)
+    # How many periods unused hours last, when they roll over for a while
+    unused_lasts = models.PositiveSmallIntegerField(null=True, blank=True)
+    extra = models.CharField(max_length=20, choices=ExtraHours.choices, default=ExtraHours.GIVEN_AWAY)
     # Takes no new time
     closed_at = models.DateTimeField(null=True, blank=True)
     sort_order = models.PositiveIntegerField(default=0)

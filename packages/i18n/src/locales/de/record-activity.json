@@ -46,7 +46,8 @@
       "placeholder": "Platzhalter",
       "time_off": "Abwesenheit",
       "report": "Berichte",
-      "automation": "Automatisierungen"
+      "automation": "Automatisierungen",
+      "budget": "Budgets"
     },
     "webhooks": {
       "title": "Mehr Einträge",

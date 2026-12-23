@@ -86,9 +86,11 @@
     "left": {
       "hours_left": "Restano {hours}",
       "hours_over": "{hours} in più",
+      "over_lines": "{hours} in più su righe esaurite",
       "hours_used": "{hours} usate",
       "hours_used_of": "{used} di {total} usate",
       "hours_open": "{hours} su righe senza ore previste",
+      "included": "Non fatturato: {used} di {total} usate",
       "money_left": "Restano {amount}",
       "money_over": "{amount} in più",
       "money_used": "{amount} usati",

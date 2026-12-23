@@ -22,6 +22,7 @@ import { PortalListLoader, PortalLoadError } from "@/components/client-portal/po
 import { PageHead } from "@/components/core/page-title";
 import { showTimeError, today, useDuration } from "@/components/time-tracking/helper";
 import { TimeFormDialog } from "@/components/time-tracking/time-form-dialog";
+import { isUsedUp } from "@/components/time-tracking/used-up";
 // hooks
 import { useUserProfile } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
@@ -51,7 +52,7 @@ const getMissing = ({ minutes, logged_minutes: logged }: TMyBooking) => Math.max
 const canBeLogged = (booking: TMyBooking): booking is TProjectBooking =>
   hasProject(booking) && booking.logged_minutes !== null && getMissing(booking) > 0;
 
-/** Logs planned hours on one of the project's work items, for bookings without one. */
+/** Logs planned hours: on a work item someone picks, or when a line of the budget has a question about them. */
 function LogPlannedDialog(props: {
   workspaceSlug: string;
   logging: TLogging | null;
@@ -62,7 +63,7 @@ function LogPlannedDialog(props: {
   const project = logging?.booking.project;
   // states
   const [search, setSearch] = useState("");
-  const [picked, setPicked] = useState<TWorkItem | null>(null);
+  const [chosen, setChosen] = useState<TWorkItem | null>(null);
   const [error, setError] = useState<string | undefined>();
   // hooks
   const query = useDebounce(search, SEARCH_AFTER);
@@ -73,6 +74,7 @@ function LogPlannedDialog(props: {
       projectService.projectIssuesSearch(workspaceSlug, project?.id ?? "", { search: query, workspace_search: false }),
     { keepPreviousData: true }
   );
+  const picked = chosen ?? logging?.booking.work_item ?? null;
   const { data: workItemTime } = useWorkItemTime(workspaceSlug, project?.id ?? "", picked?.id ?? "");
   // derived values
   const results = (found ?? []).map((item) => ({
@@ -81,7 +83,7 @@ function LogPlannedDialog(props: {
   }));
 
   const close = () => {
-    setPicked(null);
+    setChosen(null);
     setSearch("");
     setError(undefined);
     onClose();
@@ -98,6 +100,7 @@ function LogPlannedDialog(props: {
         note: logging?.booking.note ?? "",
         is_billable: true,
       }}
+      place={picked && project ? { workspaceSlug, projectId: project.id, issueId: picked.id } : undefined}
       onClose={close}
       onSave={async (payload) => {
         if (!picked || !project) {
@@ -125,7 +128,7 @@ function LogPlannedDialog(props: {
         }}
         value={picked?.id ?? null}
         onValueChange={(id) => {
-          setPicked(results.find((item) => item.id === id) ?? null);
+          setChosen(results.find((item) => item.id === id) ?? null);
           setError(undefined);
         }}
         error={error}
@@ -274,7 +277,9 @@ export const MyPlan = observer(function MyPlan(props: { workspaceSlug: string })
       });
       reload();
     } catch (logError) {
-      showTimeError(t("time.form.not_saved"), logError, t("client_portal.common.try_again"));
+      // The line can't take all of it, and the form asks what to do with the rest
+      if (isUsedUp(logError)) setLogging({ date, booking });
+      else showTimeError(t("time.form.not_saved"), logError, t("client_portal.common.try_again"));
     } finally {
       setBusy(null);
     }

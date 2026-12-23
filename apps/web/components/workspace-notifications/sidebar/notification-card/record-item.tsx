@@ -12,9 +12,10 @@ import { Avatar } from "@makeplane/propel/components/avatar";
 import { ClockOutline } from "@makeplane/propel/icons";
 import { Row } from "@plane/blocks/layout";
 import { useTranslation } from "@plane/i18n";
-import type { TNotificationRecord } from "@plane/types";
+import type { TEvery, TNotificationRecord } from "@plane/types";
 import { cn, getFileURL } from "@plane/utils";
 // components
+import { usePeriodName } from "@/components/budgets/retainer/helper";
 import { useDates } from "@/components/project-overview/helper";
 import { dayOf } from "@/components/time-tracking/helper";
 // hooks
@@ -30,6 +31,12 @@ export const isAboutRecord = (sender: string | undefined) => Boolean(sender?.sta
 
 const isRecord = (data: unknown): data is TNotificationRecord =>
   typeof data === "object" && data !== null && "text_key" in data && "url" in data;
+
+type TPeriod = { starts_on: string; ends_on: string; every: TEvery };
+
+/** A message about one month of a retainer says which one. */
+const isPeriod = (params: Record<string, unknown>): params is TPeriod =>
+  ["starts_on", "ends_on", "every"].every((name) => typeof params[name] === "string" && params[name]);
 
 const isParams = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
@@ -47,13 +54,17 @@ export const RecordNotificationItem = observer(function RecordNotificationItem(p
   const { t } = useTranslation();
   const { formatAgo, formatDate } = useDates();
   const { params: formatParams } = useDateText();
+  const getPeriodName = usePeriodName();
   // derived values
   const data: unknown = notification.data;
   if (!notification.id || !isRecord(data)) return null;
   const isUnread = notification.read_at === null;
   const actor = notification.triggered_by_details;
   const actorName = actor?.display_name || actor?.first_name || "";
-  const params = formatParams(data.params);
+  const params = {
+    ...formatParams(data.params),
+    ...(isPeriod(data.params) && { period: getPeriodName(data.params, data.params.every, true) }),
+  };
   // What it's about comes from the texts of its module
   const { title_key: titleKey, title_params: titleParams } = data.params;
   const about =

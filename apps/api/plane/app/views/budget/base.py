@@ -8,14 +8,16 @@
 from django.utils import timezone
 
 # Third party imports
-from rest_framework import serializers
+from rest_framework import serializers, status
 from rest_framework.exceptions import PermissionDenied
+from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import ROLE
 from plane.app.views.base import BaseAPIView
-from plane.db.models import BudgetState
-from plane.utils.budget import budget_sums, client_price_of, decimals, round_money
+from plane.db.models import BudgetKind, BudgetState
+from plane.utils.budget import client_price_of, decimals, round_money
+from plane.utils.budget_periods import today_in
 from plane.utils.client_portal import person_name
 from plane.utils.modules import NeedsModule
 from plane.utils.money import Money
@@ -28,6 +30,14 @@ ATTENTION = ["over", "nearly", "past_end", ""]
 
 def refuse(message, **extra):
     raise serializers.ValidationError({"error": message, **extra})
+
+
+class ConflictError(Exception):
+    """Someone has to look before this can be saved."""
+
+    def __init__(self, **payload):
+        super().__init__(payload["error"])
+        self.payload = payload
 
 
 def amount_text(amount, currency):
@@ -45,6 +55,8 @@ class ReaderSerializer(serializers.Serializer):
 
     today = serializers.DateField(required=False)
     week_start = serializers.IntegerField(min_value=0, max_value=6, default=1)
+    # Which month of a retainer to show. Left out: the one with today in it
+    period = serializers.UUIDField(required=False)
 
 
 class BudgetBaseView(NeedsModule, BaseAPIView):
@@ -57,6 +69,12 @@ class BudgetBaseView(NeedsModule, BaseAPIView):
         reader.is_valid(raise_exception=True)
         self.today = reader.validated_data.get("today") or timezone.now().date()
         self.week_start = reader.validated_data["week_start"]
+        self.period_id = reader.validated_data.get("period")
+
+    def handle_exception(self, exc):
+        if isinstance(exc, ConflictError):
+            return Response(exc.payload, status=status.HTTP_409_CONFLICT)
+        return super().handle_exception(exc)
 
     def budgets(self):
         """Budgets this person can open."""
@@ -83,8 +101,10 @@ class BudgetBaseView(NeedsModule, BaseAPIView):
             and (self.money.is_admin or budget.project_id in team_project_ids(self.request.user, self.money.slug))
         )
 
-    def sums_of(self, budget):
-        return budget_sums([budget], self.today)[budget.id]
+    def day_there(self, budget):
+        """The day a change of a retainer counts from. The reader's own, as long as it can be today somewhere."""
+        there = today_in(budget.workspace)
+        return self.today if abs((self.today - there).days) <= 1 else there
 
 
 def hours_data(sums):
@@ -101,6 +121,40 @@ MONEY = ("total", "used", "earned", "left")
 
 def money_data(sums, names=MONEY):
     return {name: amount_text(getattr(sums, name), sums.budget.currency) for name in names}
+
+
+def period_data(sums, with_money):
+    """The month of a retainer that these sums are for."""
+    period = sums.period
+    if period is None:
+        return None
+    return {
+        "id": str(period.id),
+        "starts_on": period.starts_on,
+        "ends_on": period.ends_on,
+        "state": period.state,
+        "is_current": period.starts_on <= sums.today <= period.ends_on,
+        "previous_id": str(sums.previous.id) if sums.previous else None,
+        "next_id": str(sums.next.id) if sums.next else None,
+        "own_minutes": sums.own_minutes,
+        "rolled_minutes": sums.rolled_minutes,
+        "extra_minutes": sums.extra_minutes,
+        **(money_data(sums, ("fee", "extra")) if with_money else {}),
+    }
+
+
+def settings_data(budget):
+    """What only people who can change the budget have to know."""
+    return {
+        "closes_after_days": budget.closes_after_days,
+        "is_first_by_day": budget.is_first_by_day,
+        "warn_first": budget.warn_first,
+        "warn_second": budget.warn_second,
+        "client_sees": budget.client_sees,
+        "client_sees_names": budget.client_sees_names,
+        "client_sees_notes": budget.notes_shared_since is not None,
+        "tells_client": budget.tells_client,
+    }
 
 
 def attention_order(row):
@@ -124,17 +178,27 @@ def budget_data(budget, sums, with_money):
         "ends_on": budget.ends_on,
         "owner_id": str(budget.owner_id) if budget.owner_id else None,
         "owner_name": person_name(budget.owner) if budget.owner else None,
+        "kind": budget.kind,
+        "every": budget.every,
+        "paused_from": budget.paused_from,
+        "paused_until": budget.paused_until,
+        "period": period_data(sums, with_money),
         "attention": sums.attention(with_money),
         "can_edit": with_money,
         **hours_data(sums),
         # What's used in two parts: of the planned hours or the total, and on lines that have none
         "used_of_planned_minutes": sums.used_of_planned_minutes,
         "used_open_minutes": sums.used_open_minutes,
+        # On top of the planned hours, and work that isn't billed
+        "over_minutes": sums.over_minutes,
+        "included_minutes": sums.included_minutes,
+        "included_left_minutes": sums.included_left_minutes,
         **(
             {
                 **money_data(sums, (*MONEY, "used_of_total", "used_open")),
                 "po_number": budget.po_number,
                 "note": budget.note,
+                **settings_data(budget),
             }
             if with_money
             else {}
@@ -142,8 +206,10 @@ def budget_data(budget, sums, with_money):
     }
 
 
-def line_data(sums, with_money):
-    line = sums.line
+def line_data(sums, with_money, upcoming=None):
+    """One line. In a retainer it's how it was agreed for the month that's shown."""
+    line, row = sums.line, getattr(sums, "row", None)
+    price = row.price if row else line.price
     return {
         "id": str(line.id),
         "section_id": str(line.section_id) if line.section_id else None,
@@ -156,17 +222,71 @@ def line_data(sums, with_money):
         "unit": line.unit,
         "is_closed": line.closed_at is not None,
         "version": line.version,
+        "when_used_up": line.when_used_up,
         **hours_data(sums),
         "given_away_minutes": sums.given_away_minutes,
         **(
             {
                 **money_data(sums),
-                "price": amount_text(line.price, sums.currency),
-                # Without a price, it follows what the client usually pays
-                "client_price": amount_text(client_price_of(line), sums.currency),
+                "price": amount_text(price, sums.currency),
+                # Without a price of its own, it follows what the client usually pays
+                "client_price": amount_text(client_price_of(row.service if row else line), sums.currency),
                 "discount": str(line.discount),
             }
             if with_money
             else {}
         ),
+        **(month_data(sums, with_money, upcoming) if sums.budget.kind == BudgetKind.RETAINER else {}),
+    }
+
+
+def month_data(sums, with_money, upcoming):
+    """What a line of a retainer has on top: its rules, where its hours come from, and what it changes to."""
+    line, row = sums.line, sums.row
+    month = row and {
+        "own_minutes": sums.own_minutes,
+        "rolled_minutes": sums.rolled_minutes,
+        "extra_minutes": sums.extra_minutes,
+        "sources": [{"starts_on": starts_on, "minutes": minutes} for starts_on, minutes in sums.sources],
+        "correction": correction_data(row, with_money),
+        "worked_out_minutes": sums.hours.worked_out,
+        **(money_data(sums, ("fee", "extra")) if with_money else {}),
+    }
+    return {
+        "unused": line.unused,
+        "unused_lasts": line.unused_lasts,
+        "extra": line.extra,
+        # Empty: the line isn't in the month that's shown
+        "month": month,
+        "upcoming": upcoming_data(upcoming, sums, with_money),
+    }
+
+
+def correction_data(row, with_money):
+    if row.corrected_minutes is None:
+        return None
+    return {
+        "minutes": row.corrected_minutes,
+        "by": person_name(row.corrected_by) if row.corrected_by else None,
+        "at": row.corrected_at,
+        **({"note": row.correction_note} if with_money else {}),
+    }
+
+
+def upcoming_data(terms, sums, with_money):
+    if terms is None:
+        return None
+    row = sums.row
+    shown = {name: terms[name] for name in ("unused", "unused_lasts", "extra")}
+    quantity = None if terms["quantity"] is None else str(terms["quantity"])
+    if not with_money:
+        # Someone who sees no prices doesn't hear that one changes either
+        is_same = row and quantity == str(row.quantity) and all(getattr(row, name) == shown[name] for name in shown)
+        return None if is_same else {"starts_on": terms["starts_on"], "quantity": quantity, **shown}
+    return {
+        "starts_on": terms["starts_on"],
+        "quantity": quantity,
+        **shown,
+        "price": amount_text(terms["price"], sums.currency),
+        "discount": str(terms["discount"]),
     }

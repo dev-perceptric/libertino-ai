@@ -18,7 +18,7 @@ import { useActivityValue } from "./helper";
 type Props = {
   /** The rows of one change, with at least one. */
   event: TRecordActivity[];
-  fieldLabel: (field: string) => string;
+  fieldLabel: (field: string, change: TRecordActivity) => string;
   formatValue?: (field: string, value: TActivityValue) => string | undefined;
 };
 
@@ -61,7 +61,7 @@ export function ActivityRow(props: Props) {
   const getSentence = () => {
     if (verb !== "updated" || !change) return t(`record_activity.verbs.${verb}`, { name });
     if (changes.length > 1) return t("record_activity.changed_many", { name, count: changes.length });
-    return t("record_activity.changed", { name, field: fieldLabel(change.field) });
+    return t("record_activity.changed", { name, field: fieldLabel(change.field, change) });
   };
 
   const format = (field: string, value: TActivityValue) => formatValue?.(field, value) ?? showValue(value);
@@ -78,14 +78,14 @@ export function ActivityRow(props: Props) {
           if (row.old === null && row.new === null)
             return changes.length > 1 ? (
               <p key={row.id} className="text-body-xs-regular break-words text-tertiary">
-                {fieldLabel(row.field)}
+                {fieldLabel(row.field, row)}
               </p>
             ) : null;
           const values = { old: format(row.field, row.old), new: format(row.field, row.new) };
           return (
             <p key={row.id} className="text-body-xs-regular break-words text-secondary">
               {(changes.length > 1 || verb !== "updated") && (
-                <span className="text-tertiary">{fieldLabel(row.field)}: </span>
+                <span className="text-tertiary">{fieldLabel(row.field, row)}: </span>
               )}
               <span className="sr-only">{t("record_activity.from_to", values)}</span>
               <span aria-hidden="true">

@@ -86,9 +86,11 @@
     "left": {
       "hours_left": "Còn {hours}",
       "hours_over": "Vượt {hours}",
+      "over_lines": "Vượt {hours} ở các dòng đã dùng hết",
       "hours_used": "Đã dùng {hours}",
       "hours_used_of": "Đã dùng {used} trên {total}",
       "hours_open": "{hours} ở các dòng không có số giờ dự kiến",
+      "included": "Không tính phí: đã dùng {used} trên {total}",
       "money_left": "Còn {amount}",
       "money_over": "Vượt {amount}",
       "money_used": "Đã dùng {amount}",

@@ -10,6 +10,7 @@ import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { PlayOutline, StopOutline } from "@makeplane/propel/icons";
 import { ConfirmDialog } from "@plane/blocks/dialog";
+import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 // hooks
 import { getTimerSeconds, useReloadTime, useTimer } from "@/hooks/use-time-tracking";
@@ -39,14 +40,26 @@ export function TimerButton(props: { workspaceSlug: string; projectId: string; i
   const start = async (saveCurrent = false) => {
     setIsStarting(true);
     try {
-      await setTimer(
-        await timeTrackingService.startTimer(workspaceSlug, {
-          project_id: projectId,
-          issue_id: issueId,
-          save_current: saveCurrent,
-          date: today(),
-        })
-      );
+      const started = await timeTrackingService.startTimer(workspaceSlug, {
+        project_id: projectId,
+        issue_id: issueId,
+        save_current: saveCurrent,
+        date: today(),
+      });
+      await setTimer(started.timer);
+      if (started.full_line) {
+        const { name: line, minutes } = started.full_line;
+        const values = {
+          line,
+          left: formatDuration(minutes),
+          rest: formatDuration(started.saved_without_line_minutes ?? 0),
+        };
+        setToast({
+          type: "info",
+          title: t("budget_limits.split.title"),
+          message: t(minutes > 0 ? "budget_limits.split.description" : "budget_limits.split.description_all", values),
+        });
+      }
       if (saveCurrent) void reloadTime();
     } catch (error) {
       showTimeError(t("time.timer.failed"), error, t("client_portal.common.try_again"));

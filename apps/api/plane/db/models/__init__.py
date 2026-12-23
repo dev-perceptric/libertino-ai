@@ -9,13 +9,19 @@ from .base import BaseModel
 from .budget import (
     Billing,
     Budget,
+    BudgetKind,
     BudgetSection,
     BudgetState,
+    ClientSees,
+    ExtraHours,
     KindOfWork,
+    PeriodLength,
     PriceUnit,
     RateCard,
     RateLine,
     Service,
+    UnusedHours,
+    WhenUsedUp,
     WorkItemService,
 )
 from .cycle import Cycle, CycleIssue, CycleUserProperties
@@ -154,3 +160,4 @@ from .time_off import (
     TimeOffType,
     TimeOffUnit,
 )
+from .budget_period import BudgetPeriod, BudgetWarning, PeriodState, ServicePeriod

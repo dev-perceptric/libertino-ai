@@ -82,6 +82,15 @@ export const usePortalMilestones = () => {
   return useSWR(`PORTAL_MILESTONES_${slug}_${preview ?? ""}`, () => portalService.milestones(slug, preview));
 };
 
+/** The first budgets, for Home. Nothing is asked for a client without any. */
+export const usePortalBudgets = (limit: number) => {
+  const { slug, portal, preview } = usePortal();
+  return useSWR(
+    portal.sections.includes("budget") ? `PORTAL_BUDGETS_HOME_${slug}_${limit}_${preview ?? ""}` : null,
+    () => portalService.budgets(slug, 0, limit, preview)
+  );
+};
+
 export const usePortalItem = (itemId: string) => {
   const { slug, preview } = usePortal();
   return useSWR(`PORTAL_ITEM_${itemId}_${preview ?? ""}`, () => portalService.item(slug, itemId, preview), {

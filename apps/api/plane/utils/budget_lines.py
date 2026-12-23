@@ -5,16 +5,62 @@
 """Which line of a budget time lands on."""
 
 # Django imports
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 
 # Module imports
-from plane.db.models import BudgetState, ClientWorkItem, Issue, Service, TimeEntry, WorkItemService
+from plane.db.models import (
+    BudgetKind,
+    BudgetPeriod,
+    BudgetState,
+    ClientWorkItem,
+    Issue,
+    PeriodState,
+    Service,
+    ServicePeriod,
+    TimeEntry,
+    WorkItemService,
+)
 from plane.utils.time_tracking import ProjectClients
 
 
 def covers(budget, day):
     """Whether this day is inside the dates of the budget."""
     return (not budget.starts_on or budget.starts_on <= day) and (not budget.ends_on or day <= budget.ends_on)
+
+
+def states(with_closed):
+    """The months of a retainer that take time. Only an admin can still put some in a closed one."""
+    return [PeriodState.OPEN, PeriodState.CLOSED] if with_closed else [PeriodState.OPEN]
+
+
+def in_a_month(line, day, with_closed=False):
+    """A condition: this line of a retainer was agreed for the month ``day`` is in, and that month takes time."""
+    return Exists(
+        ServicePeriod.objects.filter(
+            service=line,
+            period__starts_on__lte=day,
+            period__ends_on__gte=day,
+            period__state__in=states(with_closed),
+            period__deleted_at__isnull=True,
+        )
+    )
+
+
+def in_any_month(budget, day, with_closed=False):
+    """The same for the whole budget, whichever line it was."""
+    return Exists(
+        BudgetPeriod.objects.filter(budget=budget, starts_on__lte=day, ends_on__gte=day, state__in=states(with_closed))
+    )
+
+
+def takes(line, day, with_closed=False):
+    """Whether time on this day can go on this line. One that was added in July has no June."""
+    if not covers(line.budget, day):
+        return False
+    return (
+        line.budget.kind != BudgetKind.RETAINER
+        or Service.objects.filter(in_a_month(line.pk, day, with_closed), pk=line.pk).exists()
+    )
 
 
 class LinePicker:
@@ -29,8 +75,11 @@ class LinePicker:
         item = ClientWorkItem.objects.filter(issue=issue, company__deleted_at__isnull=True).first()
         return self.clients.client_id(item.company_id if item else None, issue.project_id)
 
-    def lines(self, project_id, client_id, day=None):
-        """Lines that take time for this client in this project, or in none. With a day, only those open on it."""
+    def lines(self, project_id, client_id, day=None, with_closed=False):
+        """Lines that take time for this client in this project, or in none. With a day, only those open on it.
+
+        ``with_closed`` also gives the lines of a retainer for a day in a month that closed already.
+        """
         if not client_id:
             return Service.objects.none()
         lines = Service.objects.filter(
@@ -45,11 +94,12 @@ class LinePicker:
             lines = lines.filter(
                 Q(budget__starts_on__isnull=True) | Q(budget__starts_on__lte=day),
                 Q(budget__ends_on__isnull=True) | Q(budget__ends_on__gte=day),
+                ~Q(budget__kind=BudgetKind.RETAINER) | in_a_month(OuterRef("pk"), day, with_closed),
             )
         return lines.select_related("budget__client__workspace").order_by("budget__number", "sort_order", "created_at")
 
-    def lines_for(self, issue, day=None):
-        return self.lines(issue.project_id, self.client_of(issue), day)
+    def lines_for(self, issue, day=None, with_closed=False):
+        return self.lines(issue.project_id, self.client_of(issue), day, with_closed)
 
     def set_line(self, issue):
         """The line someone gave this work item, or the closest parent that has one, with where it came from."""

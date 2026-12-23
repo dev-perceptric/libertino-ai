@@ -29,6 +29,7 @@ import { BudgetService } from "@/services/budget.service";
 // local imports
 import { useNumbers } from "../helper";
 import { TextCell } from "../lines/text-cell";
+import { RepricingDialog } from "../repricing-dialog";
 import { usePriceChanges } from "./use-price-changes";
 
 const budgetService = new BudgetService();
@@ -102,7 +103,9 @@ function CardTable(props: { workspaceSlug: string; card: TRateCard; onChanged: (
   const tableRef = useRef<HTMLDivElement>(null);
   // hooks
   const { data: kindsOfWork } = useKindsOfWork(workspaceSlug);
-  const { save, read, checkPrice } = usePriceChanges<TRateCard[]>(useCallback((data) => onChanged(data), [onChanged]));
+  const { save, read, checkPrice, question } = usePriceChanges<TRateCard[]>(
+    useCallback((data) => onChanged(data), [onChanged])
+  );
   const { write, edit } = useNumbers();
   const { t } = useTranslation();
   // derived values
@@ -125,7 +128,7 @@ function CardTable(props: { workspaceSlug: string; card: TRateCard; onChanged: (
     if (!name.trim() || amount === undefined) return;
     setIsAdding(true);
     const data = { client_id, name: name.trim(), kind_id: kindId, unit, price: amount };
-    if ((await save(budgetService.createRateLine(workspaceSlug, data))) === "saved") {
+    if ((await save(() => budgetService.createRateLine(workspaceSlug, data))) === "saved") {
       setName("");
       setPrice("");
       setKindId(null);
@@ -138,7 +141,7 @@ function CardTable(props: { workspaceSlug: string; card: TRateCard; onChanged: (
     if (!deleting) return;
     setIsBusy(true);
     const next = lines[lines.indexOf(deleting) + 1];
-    const result = await save(budgetService.deleteRateLine(workspaceSlug, deleting.id));
+    const result = await save(() => budgetService.deleteRateLine(workspaceSlug, deleting.id));
     setIsBusy(false);
     setIsDeleteOpen(false);
     if (result !== "saved") return;
@@ -149,7 +152,7 @@ function CardTable(props: { workspaceSlug: string; card: TRateCard; onChanged: (
     });
   };
 
-  const updateLine = (line: TRateLine, data: Partial<Omit<TRateLine, "id">>) =>
+  const updateLine = (line: TRateLine, data: Partial<Omit<TRateLine, "id">>) => () =>
     budgetService.updateRateLine(workspaceSlug, line.id, data);
 
   return (
@@ -189,7 +192,13 @@ function CardTable(props: { workspaceSlug: string; card: TRateCard; onChanged: (
                     isNumber
                     check={(text) => (text ? checkPrice(text) : undefined)}
                     onSave={(text) =>
-                      save(budgetService.setHourlyRate(workspaceSlug, client_id, text ? (read(text) ?? null) : null))
+                      save((is_confirmed) =>
+                        budgetService.setHourlyRate(workspaceSlug, {
+                          client_id,
+                          hourly_rate: text ? (read(text) ?? null) : null,
+                          is_confirmed,
+                        })
+                      )
                     }
                   />
                 </TableCell>
@@ -318,6 +327,7 @@ function CardTable(props: { workspaceSlug: string; card: TRateCard; onChanged: (
           disabled={!name.trim() || !price.trim()}
         />
       </form>
+      <RepricingDialog question={question} of="rate" />
       <ConfirmDialog
         isOpen={isDeleteOpen}
         title={t("budgets.line.remove_title", { name: deleting?.name ?? "" })}

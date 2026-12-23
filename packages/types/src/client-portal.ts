@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+import type { TBilling, TBudgetKind, TBudgetPeriod, TEvery, TExtraHours, TRetainerMonth } from "./budget";
+
 /** Where work stands, in the words a client sees. */
 export type TClientStatus = "received" | "in_progress" | "needs_review" | "done" | "closed";
 
@@ -158,6 +160,75 @@ export type TPortalRequestPayload = {
   name: string;
   answers: Record<string, TRequestAnswerValue>;
 };
+
+/** Hours of a budget as a client reads them. Costs, plans and hours nobody pays for aren't in it. */
+export type TPortalHours = {
+  /** Empty when the hours aren't counted down. */
+  agreed_minutes: number | null;
+  /** From earlier months */
+  rolled_minutes: number;
+  available_minutes: number | null;
+  /** Of what was available. With what's left it adds up to that */
+  used_minutes: number;
+  left_minutes: number | null;
+  /** On lines without a number of hours */
+  used_open_minutes: number;
+  /** On top of what was available */
+  extra_minutes: number;
+  /** What happens with the extra hours */
+  extra: TExtraHours | null;
+};
+
+export type TPortalBudgetLine = {
+  name: string;
+  billing: TBilling;
+  available_minutes?: number | null;
+  /** Without the extra ones */
+  used_minutes?: number;
+  left_minutes?: number | null;
+  extra_minutes?: number;
+  /** Only for people who handle invoices */
+  money?: { agreed: string | null; used?: string; left?: string | null };
+};
+
+export type TPortalBudget = {
+  id: string;
+  name: string;
+  company_name: string;
+  kind: TBudgetKind;
+  every: TEvery | "";
+  starts_on: string | null;
+  ends_on: string | null;
+  is_finished: boolean;
+  /** Today. Without `paused_until` it stays that way until the team resumes it */
+  is_paused: boolean;
+  paused_until: string | null;
+  updated_at: string;
+  /** The month these numbers are for */
+  period: Pick<TBudgetPeriod, "id" | "starts_on" | "ends_on" | "previous_id" | "next_id"> | null;
+  hours: TPortalHours | null;
+  lines: TPortalBudgetLine[];
+  currency?: string;
+  /** The total also has what lines without a number of hours came to so far */
+  money?: { agreed: string | null; extra: string | null; total: string | null };
+  /** Up to twelve months, the oldest first */
+  periods?: Pick<TRetainerMonth, "id" | "starts_on" | "ends_on" | "used_minutes" | "available_minutes">[];
+};
+
+export type TPortalBudgets = { results: TPortalBudget[]; total: number };
+
+export type TPortalTimeRow = {
+  id: string;
+  date: string;
+  line_name: string;
+  minutes: number;
+  work_item: string | null;
+  item_id: string | null;
+  person?: string;
+  note?: string;
+};
+
+export type TPortalBudgetTime = { results: TPortalTimeRow[]; total: number; total_minutes: number };
 
 // ---------------------------------------------------------------------------
 // The team's side

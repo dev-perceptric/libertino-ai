@@ -86,9 +86,11 @@
     "left": {
       "hours_left": "{hours} übrig",
       "hours_over": "{hours} darüber",
+      "over_lines": "{hours} darüber auf aufgebrauchten Positionen",
       "hours_used": "{hours} verbraucht",
       "hours_used_of": "{used} von {total} verbraucht",
       "hours_open": "{hours} auf Positionen ohne geplante Stunden",
+      "included": "Nicht berechnet: {used} von {total} verbraucht",
       "money_left": "{amount} übrig",
       "money_over": "{amount} darüber",
       "money_used": "{amount} verbraucht",

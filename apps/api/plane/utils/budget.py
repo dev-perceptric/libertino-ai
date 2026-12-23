@@ -16,10 +16,10 @@ from datetime import timedelta
 from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal
 
 # Django imports
-from django.db.models import Sum
+from django.db.models import Q, Sum
 
 # Module imports
-from plane.db.models import Billing, BudgetState, PriceUnit, Service, TimeEntry
+from plane.db.models import Billing, BudgetKind, BudgetState, PriceUnit, Service, TimeEntry
 
 # Currencies without cents
 NO_CENTS = {
@@ -27,8 +27,6 @@ NO_CENTS = {
     *("RWF", "UGX", "UYI", "VND", "VUV", "XAF", "XOF", "XPF"),
 }
 ZERO = Decimal(0)
-# From here on, a budget is nearly used up
-NEARLY = Decimal("0.8")
 # How far back the pace looks, and how much of it is needed to say something about the future
 PACE_DAYS = 28
 PACE_NEEDS_DAYS = 14
@@ -208,8 +206,16 @@ class BudgetSums:
     """The numbers of its lines, added up. Lines without a total or planned hours don't count towards what's left.
 
     So what's used is in two parts: ``total - used_of_total`` is what's left, and ``used_open`` is what was
-    used on lines without a total. The same goes for minutes.
+    used on lines without a total.
+
+    Hours that are over on one line never take from what's left on another, so with minutes these are apart too:
+    ``used_of_planned_minutes`` and ``left_minutes`` make up ``planned_minutes``, and ``over_minutes`` come on top.
+    With nothing left, ``left_minutes`` says how far it's over. Work that isn't billed has its own ``included``
+    numbers, because the client doesn't read about it. That way both read the same hours.
     """
+
+    # The month of a retainer these are for, see ``plane.utils.budget_periods``
+    period = None
 
     def __init__(self, budget, lines, today):
         self.budget = budget
@@ -221,12 +227,23 @@ class BudgetSums:
         self.left = add_up(line.left for line in lines)
         self.worked = sum(line.worked for line in lines)
         self.used_minutes = sum(line.used_minutes for line in lines)
-        self.planned_minutes = add_up(line.planned_minutes for line in lines)
-        self.left_minutes = add_up(line.left_minutes for line in lines)
+        planned = [line for line in lines if line.planned_minutes is not None]
+        billed = [line for line in planned if line.line.billing != Billing.NOT_BILLED]
+        # Without anything to bill, the team's own hours are what the budget is about
+        self.planned_lines = billed or planned
+        included = [line for line in planned if line.line.billing == Billing.NOT_BILLED] if billed else []
+        self.planned_minutes = add_up(line.planned_minutes for line in self.planned_lines)
+        self.over_minutes = sum(max(0, -line.left_minutes) for line in self.planned_lines)
+        self.left_minutes = add_up(max(0, line.left_minutes) for line in self.planned_lines) or (
+            -self.over_minutes if self.planned_lines else None
+        )
+        self.included_minutes = add_up(line.planned_minutes for line in included)
+        self.included_left_minutes = add_up(line.left_minutes for line in included)
+        self.used_included_minutes = sum(line.used_minutes for line in included)
         self.used_of_total = sum((line.used for line in lines if line.total is not None), ZERO)
         self.used_open = self.used - self.used_of_total
-        self.used_of_planned_minutes = sum(line.used_minutes for line in lines if line.planned_minutes is not None)
-        self.used_open_minutes = self.used_minutes - self.used_of_planned_minutes
+        self.used_of_planned_minutes = sum(line.used_minutes for line in self.planned_lines) - self.over_minutes
+        self.used_open_minutes = sum(line.used_minutes for line in lines if line.planned_minutes is None)
 
     @property
     def is_past_end(self):
@@ -238,15 +255,18 @@ class BudgetSums:
         """Why someone should look at this budget: it's over, nearly used up, or past its end date."""
         if self.budget.state != BudgetState.ACTIVE:
             return ""
-        pairs = [(self.planned_minutes, self.left_minutes)]
-        if with_money:
+        used = self.used_of_planned_minutes + self.over_minutes
+        pairs = [(self.planned_minutes, (self.planned_minutes or 0) - used)]
+        # A retainer earns its fee whether the hours are used or not
+        if with_money and self.budget.kind != BudgetKind.RETAINER:
             # Only lines that time uses up. A cost, or a price that goes by the day, isn't a warning
             timed = [line for line in self.lines if line.planned_minutes and line.total]
             pairs.append((sum(line.total for line in timed), sum(line.left for line in timed)))
         pairs = [(total, left) for total, left in pairs if total]
         if any(left < 0 for _, left in pairs):
             return "over"
-        if any(total - left >= NEARLY * total for total, left in pairs):
+        # The same percentage as the first message to the owner
+        if any((total - left) * 100 >= self.budget.warn_first * total for total, left in pairs):
             return "nearly"
         return "past_end" if self.is_past_end else ""
 
@@ -256,41 +276,89 @@ def live_time():
     return TimeEntry.objects.filter(project__deleted_at__isnull=True)
 
 
-def budget_sums(budgets, today):
-    """The sums of each of these budgets, by id. Takes two queries, however many there are."""
+def approved_time():
+    """The time that may be charged and shown to a client. All of it, as long as nobody has to approve time.
+
+    Always use it on a query of time entries, never through a relation.
+    """
+    return Q()
+
+
+def budget_sums(budgets, today, entries=Q()):
+    """The sums of each of these budgets, by id. Of a retainer they're the ones of the month that's shown.
+
+    Takes two queries, and three more with a retainer, however many there are. ``entries`` narrows which
+    time counts.
+    """
     budgets = {budget.id: budget for budget in budgets}
+    retainers = [budget for budget in budgets.values() if budget.kind == BudgetKind.RETAINER]
     minutes = {
         row["service_id"]: (row["worked"], row["billed"])
         for row in live_time()
-        .filter(service__budget__in=budgets)
+        .filter(entries, service__budget__in=set(budgets) - {budget.id for budget in retainers})
         .order_by()
         .values("service_id")
         .annotate(worked=Sum("minutes"), billed=Sum("billable_minutes"))
     }
-    lines = defaultdict(list)
+    services = defaultdict(list)
     for line in Service.objects.filter(budget__in=budgets).select_related("kind"):
         # The budget came with its client and workspace already
         line.budget = budgets[line.budget_id]
-        lines[line.budget_id].append(LineSums(line, *minutes.get(line.id, (0, 0)), today=today))
-    return {budget_id: BudgetSums(budget, lines[budget_id], today) for budget_id, budget in budgets.items()}
+        services[line.budget_id].append(line)
+    sums = {}
+    if retainers:
+        # It builds on the sums in this file
+        from plane.utils.budget_periods import retainer_periods, shown_sums
+
+        periods = retainer_periods(retainers, today, entries)
+        for budget in retainers:
+            sums[budget.id] = shown_sums(budget, periods[budget.id], services[budget.id], today)
+    for budget_id, budget in budgets.items():
+        if budget_id not in sums:
+            lines = [LineSums(line, *minutes.get(line.id, (0, 0)), today=today) for line in services[budget_id]]
+            sums[budget_id] = BudgetSums(budget, lines, today)
+    return sums
 
 
 def line_worths(line_ids, today):
     """What each entry on these lines is worth, by entry id: its currency and the amount.
 
-    It looks at all the time on a line, so any way of grouping it adds up to what the line earned.
+    It looks at all the time on a line, so any way of grouping it adds up to what the line earned. In a
+    retainer that goes for each month. Time outside its months is worth nothing.
     """
     lines = Service.objects.filter(id__in=line_ids).select_related("budget__client__workspace")
     rows = defaultdict(list)
-    entries = live_time().filter(service_id__in=line_ids).order_by("date", "created_at", "id")
-    for line_id, *row in entries.values_list("service_id", "id", "minutes", "billable_minutes"):
+    entries = live_time().filter(approved_time(), service_id__in=line_ids).order_by("date", "created_at", "id")
+    for line_id, *row in entries.values_list("service_id", "date", "id", "minutes", "billable_minutes"):
         rows[line_id].append(row)
     worths = {}
+
+    def share(sums, rows):
+        _, ids, worked, billed = zip(*rows) if rows else ((), (), (), ())
+        amounts = sums.share_out(billed if sums.line.billing == Billing.HOURS else worked)
+        worths.update({entry_id: (sums.currency, amount) for entry_id, amount in zip(ids, amounts)})
+
+    retainers = {line.budget_id: line.budget for line in lines if line.budget.kind == BudgetKind.RETAINER}
+    if retainers:
+        from plane.utils.budget_periods import retainer_periods
+
+        worths.update(
+            {
+                entry_id: (line.budget.currency, ZERO)
+                for line in lines
+                if line.budget_id in retainers
+                for _, entry_id, *_ in rows[line.id]
+            }
+        )
+        for months in retainer_periods(retainers.values(), today).values():
+            for month in months:
+                first, last = month.period.starts_on, month.period.ends_on
+                for sums in month.lines:
+                    share(sums, [row for row in rows.get(sums.line.id, ()) if first <= row[0] <= last])
     for line in lines:
-        ids, worked, billed = zip(*rows[line.id]) if rows[line.id] else ((), (), ())
-        sums = LineSums(line, sum(worked), sum(billed), today)
-        amounts = sums.share_out(billed if line.billing == Billing.HOURS else worked)
-        worths.update({entry_id: (line.budget.currency, amount) for entry_id, amount in zip(ids, amounts)})
+        if line.budget_id not in retainers:
+            _, _, worked, billed = zip(*rows[line.id]) if rows[line.id] else ((), (), (), ())
+            share(LineSums(line, sum(worked), sum(billed), today), rows[line.id])
     return worths
 
 

@@ -31,7 +31,7 @@ export function RequestHistory(props: { workspaceSlug: string; requestId: string
   const formatValue = (field: string, value: TActivityValue): string | undefined => {
     if (typeof value === "boolean") return t(value ? "time.report.yes" : "time.report.no");
     if (field === "minutes" && typeof value === "number") return getAmount(value / MINUTES, "hours");
-    if (field === "kind" && typeof value === "object" && value !== null && !Array.isArray(value)) {
+    if (field === "kind" && typeof value === "object" && value !== null && "name" in value) {
       const preset = getPreset(value);
       return preset ? getName({ preset, name: "" }) : value.name;
     }

@@ -86,9 +86,11 @@
     "left": {
       "hours_left": "{hours} kaldı",
       "hours_over": "{hours} fazla",
+      "over_lines": "Tükenen satırlarda {hours} fazla",
       "hours_used": "{hours} kullanıldı",
       "hours_used_of": "{total} üzerinden {used} kullanıldı",
       "hours_open": "Planlanan saati olmayan satırlarda {hours}",
+      "included": "Faturalanmaz: {total} üzerinden {used} kullanıldı",
       "money_left": "{amount} kaldı",
       "money_over": "{amount} fazla",
       "money_used": "{amount} kullanıldı",
