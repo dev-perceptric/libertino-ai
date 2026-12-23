@@ -41,7 +41,7 @@ def test_speed(admin, web, bakery, ws, spent):
     )
     TimeEntry.objects.bulk_create(
         [
-            TimeEntry(issue=random.choice(items), user=admin.user, date="2026-12-10", minutes=30, service_id=line, **common)
+            TimeEntry(issue=random.choice(items), user=admin.user, date="2026-12-10", minutes=30, billable_minutes=30, service_id=line, **common)
             for _ in range(60_000)
         ],
         batch_size=5000,

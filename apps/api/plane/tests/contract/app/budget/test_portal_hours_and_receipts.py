@@ -16,6 +16,7 @@ from plane.db.models import Budget, ClientContact, ClientWorkItem, Expense, File
 from plane.tests.contract.app.budget.conftest import HOUR, Person
 from plane.tests.contract.app.budget.test_portal_budget import contact  # noqa: F401
 from plane.utils.ai.sources import client_view
+from plane.utils.client_portal import visible_client_items
 from plane.utils.modules import turn_off
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -240,7 +241,7 @@ class TestPlannedHours:
         """Work for Lumen on a line of Bakery, from before it changed hands: Bakery's setting says nothing for Lumen."""
         lumen = make_client("Lumen", web)
         lena = contact(lumen, handles_invoices=True, name="Lena")
-        assert lena.refused_code("get", f"items/{shared.id}/") == 404
+        assert lena.call("get", f"items/{shared.id}/").status_code == 404
         ClientWorkItem.objects.filter(pk=shared.pk).update(company=lumen)
         assert self._planned(lena, shared) is None
         # Also for someone who is with both
@@ -250,6 +251,8 @@ class TestPlannedHours:
         assert self._planned(cleo, shared) is None
 
     def test_the_ai_text_has_no_planned_hours(self, admin, web, ws, shared):
+        # With what the portal reads along
+        [shared] = visible_client_items([shared.company_id])
         before = client_view(shared, ws.slug)
         admin.ok("put", f"projects/{web.id}/issues/{shared.issue_id}/hours/", {"planned_minutes": 77})
         assert client_view(shared, ws.slug) == before

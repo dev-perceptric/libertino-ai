@@ -365,7 +365,7 @@ class TestCostAndProfit:
         profit = admin.ok("get", f"budgets/{budget['id']}/profit/")["total"]
         assert (profit["people_cost"], profit["cost"]) == ("379.10", "790.47")
         # The cost of an hour, of all of them, and what's left after it
-        budget["cost"] = [self.COST, "379.10", "790.47", profit["profit"], profit["margin"]]
+        budget["cost"] = [self.COST, "379.10", "790.47", profit["profit"]]
         return budget
 
     def _walk(self, someone, budget, item):
