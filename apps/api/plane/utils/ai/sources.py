@@ -38,6 +38,10 @@ MAX_CHARACTERS = 120_000
 MAX_CHARACTERS_OPEN = 30_000
 CLOSED = ("completed", "cancelled")
 
+# Long texts of a work item that no question needs
+UNREAD = ("description_json", "description_html", "description_stripped", "description_binary")
+UNREAD_OF_ISSUE = tuple(f"issue__{name}" for name in UNREAD)
+
 # Changes worth telling, and how they're called
 FIELDS = {"state": "state", "assignees": "person", "target_date": "due date", "name": "name"}
 
@@ -171,6 +175,7 @@ def _comments(user, slug, issues, since):
         # A review decision is told by the review itself
         .exclude(external_source=REVIEW_COMMENT_SOURCE)
         .select_related("actor", "issue__project")
+        .defer(*UNREAD_OF_ISSUE)
         .order_by("-created_at")[:MAX_ROWS]
     )
     mentioned = {row for comment in comments for row in mentioned_ids(comment.comment_html)}
@@ -188,6 +193,7 @@ def _changes(slug, issues, since):
             Q(field__in=FIELDS) | Q(field__isnull=True, verb="created"), issue__in=issues, created_at__gte=since
         )
         .select_related("actor", "issue__project")
+        .defer(*UNREAD_OF_ISSUE)
         .order_by("-created_at")[:MAX_ROWS]
     )
     rows = []
@@ -208,6 +214,7 @@ def _reviews(slug, issues, since):
             Q(created_at__gte=since) | Q(decided_at__gte=since) | Q(decision=""), client_item__issue__in=issues
         )
         .select_related("client_item__company", "client_item__issue__project", "sent_by", "decided_by")
+        .defer(*(f"client_item__{name}" for name in UNREAD_OF_ISSUE))
         .order_by("-created_at")[:MAX_ROWS]
     )
     rows = []
@@ -231,6 +238,7 @@ def _requests(slug, issues, since):
     items = (
         ClientWorkItem.objects.filter(is_request=True, issue__in=issues, created_at__gte=since)
         .select_related("company", "requested_by", "issue__project")
+        .defer(*UNREAD_OF_ISSUE)
         .order_by("-created_at")[:MAX_ROWS]
     )
     rows = []
@@ -257,7 +265,9 @@ def _updates(slug, updates, since):
 def _open_work(slug, issues, today):
     """Work as it is today, the oldest due date first."""
     issues = list(
-        issues.select_related("project", "state").order_by(F("target_date").asc(nulls_last=True), "id")[:MAX_OPEN]
+        issues.select_related("project", "state")
+        .defer(*UNREAD)
+        .order_by(F("target_date").asc(nulls_last=True), "id")[:MAX_OPEN]
     )
     people = defaultdict(list)
     for row in IssueAssignee.objects.filter(issue__in=issues).select_related("assignee"):

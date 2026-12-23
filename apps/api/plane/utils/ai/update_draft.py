@@ -20,7 +20,7 @@ from plane.db.models import Issue, Profile, ProjectHealth, ProjectUpdate
 from plane.utils.ai import gate
 from plane.utils.ai.history import save_action
 from plane.utils.ai.providers import AIError, shape
-from plane.utils.ai.sources import CLOSED
+from plane.utils.ai.sources import CLOSED, UNREAD, UNREAD_OF_ISSUE
 from plane.utils.ai.text import links, mask
 from plane.utils.ai.writing import LANGUAGES
 from plane.utils.client_portal import ClientStatus, client_items, client_status, is_waiting, visible_client_items
@@ -57,7 +57,7 @@ def _groups_for_team(slug, project, since, today):
         )
         if client_status(item) == ClientStatus.NEEDS_REVIEW
     }
-    issues = Issue.issue_objects.filter(project=project).select_related("state", "project")
+    issues = Issue.issue_objects.filter(project=project).select_related("state", "project").defer(*UNREAD)
     done = issues.filter(state__group="completed", completed_at__gte=since).order_by("-completed_at")
     opened = issues.exclude(state__group__in=CLOSED).order_by("target_date", "sequence_id")
     return _grouped(
@@ -71,7 +71,7 @@ def _groups_for_client(project, company, since, today):
     """Only what this client sees in the portal."""
     done, opened = [], []
     items = visible_client_items([company.id]).filter(project=project, issue__archived_at__isnull=True)
-    for item in items.order_by("issue__target_date", "issue__sequence_id"):
+    for item in items.defer(*UNREAD_OF_ISSUE).order_by("issue__target_date", "issue__sequence_id"):
         status = client_status(item)
         if status == ClientStatus.DONE:
             if item.issue.completed_at and item.issue.completed_at >= since:

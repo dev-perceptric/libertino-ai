@@ -20,7 +20,7 @@ from plane.db.models import AIAction, ClientWorkItem, Issue, ProjectMember, User
 from plane.utils.ai import gate
 from plane.utils.ai.history import add_to_history, save_action
 from plane.utils.ai.providers import AIError, shape
-from plane.utils.ai.sources import CLOSED, answers_of
+from plane.utils.ai.sources import CLOSED, UNREAD, answers_of
 from plane.utils.ai.text import digits, links, mask, paragraphs
 from plane.utils.client_portal import companies_for_project, person_name
 
@@ -85,6 +85,7 @@ def suggest(settings, user, project, notes, request_issue_id=None):
         .exclude(state__group__in=CLOSED)
         .exclude(pk=request_issue_id)
         .select_related("project")
+        .defer(*UNREAD)
         .order_by("-created_at")[:MAX_KNOWN]
     )
     known = {f"w{number}": issue for number, issue in enumerate(known, start=1)}
