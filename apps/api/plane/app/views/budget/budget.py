@@ -19,7 +19,14 @@ from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import allow_permission
-from plane.app.views.budget.base import TEAM, ConflictError, attention_order, budget_data, refuse
+from plane.app.views.budget.base import (
+    TEAM,
+    ConflictError,
+    attention_order,
+    budget_data,
+    refuse,
+    refuse_proposed,
+)
 from plane.app.views.budget.detail import BudgetDetailView, unplaced_time
 from plane.app.views.budget.line import MAX_LINES, LineSerializer, add_lines
 from plane.app.views.time_tracking import entries_data
@@ -57,6 +64,8 @@ from plane.utils.numbers import next_number
 from plane.utils.reporting.words import duration
 from plane.utils.time_tracking import ProjectClients, entries_with_client, team_project_ids
 
+# A budget is only proposed as long as its deal is open, see ``plane.utils.deals``
+STATES = [BudgetState.ACTIVE, BudgetState.FINISHED]
 MAX_PAGE = 200
 MAX_ENTRIES = 500
 MAX_YEARS_BACK = 3
@@ -84,7 +93,7 @@ class BudgetSerializer(serializers.Serializer):
     owner_id = serializers.UUIDField(required=False, allow_null=True)
     po_number = serializers.CharField(max_length=60, allow_blank=True, required=False)
     note = serializers.CharField(max_length=2000, allow_blank=True, required=False)
-    state = serializers.ChoiceField(choices=BudgetState.choices, required=False)
+    state = serializers.ChoiceField(choices=STATES, required=False)
     warn_first = serializers.IntegerField(min_value=1, max_value=100, required=False)
     warn_second = serializers.IntegerField(min_value=1, max_value=200, required=False)
     client_sees = serializers.ChoiceField(choices=ClientSees.choices, required=False)
@@ -111,7 +120,7 @@ class NewBudgetSerializer(BudgetSerializer):
 
 
 class BudgetFilterSerializer(serializers.Serializer):
-    state = serializers.ChoiceField(choices=BudgetState.choices, required=False)
+    state = serializers.ChoiceField(choices=STATES, required=False)
     client = serializers.UUIDField(required=False, source="client_id")
     project = serializers.UUIDField(required=False, source="project_id")
 
@@ -367,8 +376,11 @@ class BudgetsEndpoint(BudgetDetailView):
         serializer = BudgetFilterSerializer(data=request.query_params)
         serializer.is_valid(raise_exception=True)
         budgets = list(self.budgets().filter(**serializer.validated_data))
-        sums = budget_sums(budgets, self.today)
-        rows = [budget_data(budget, sums[budget.id], self.money.sees(budget)) for budget in budgets]
+        sums, deals = budget_sums(budgets, self.today), self.deals_of(budgets)
+        rows = [
+            budget_data(budget, sums[budget.id], self.money.sees(budget), deal=deals.get(budget.id))
+            for budget in budgets
+        ]
         rows.sort(key=attention_order)
         return Response({"can_create": self.money.sees_some, "budgets": rows})
 
@@ -409,6 +421,7 @@ class BudgetEndpoint(BudgetDetailView):
         is_locked = bool(set(serializer.validated_data) - ALWAYS)
         with transaction.atomic():
             budget = self.budget_to_change(budget_id, is_locked_when_finished=is_locked, for_update=True)
+            refuse_proposed(budget)
             BudgetSaver(request.user, self.money).save(budget, serializer.validated_data)
         return self.detail(budget_id)
 
@@ -417,6 +430,7 @@ class BudgetEndpoint(BudgetDetailView):
         """The hours stay with the project, and can go on another budget."""
         with transaction.atomic():
             budget = self.budget_to_change(budget_id, is_locked_when_finished=False, for_update=True)
+            refuse_proposed(budget)
             TimeEntry.objects.filter(service__budget=budget).update(service=None)
             record_activity(budget, "deleted", actor=request.user)
             budget.delete()
@@ -468,6 +482,7 @@ class BudgetUnplacedEndpoint(BudgetTimeBaseView):
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
             budget = self.budget_to_change(budget_id, for_update=True)
+            refuse_proposed(budget)
             if budget.project_id and not self.can_place_time(budget):
                 raise PermissionDenied("Ask someone in this project to place its time.")
             lines = budget.services.select_for_update()

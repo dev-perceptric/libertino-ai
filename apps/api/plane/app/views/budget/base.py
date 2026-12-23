@@ -15,10 +15,11 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE
 from plane.app.views.base import BaseAPIView
-from plane.db.models import BudgetKind, BudgetState
+from plane.db.models import Budget, BudgetKind, BudgetState, StageKind
 from plane.utils.budget import client_price_of, decimals, round_money
 from plane.utils.budget_periods import today_in
 from plane.utils.client_portal import person_name
+from plane.utils.deals import DealError, locked_deal
 from plane.utils.modules import NeedsModule
 from plane.utils.money import Money
 from plane.utils.time_tracking import team_project_ids
@@ -50,6 +51,12 @@ def check_price(price, currency, field="price"):
         refuse(f"{currency} has no cents. Use a whole number.", field=field)
 
 
+def refuse_proposed(budget):
+    """For what only an agreed budget has, such as time, months and a project."""
+    if budget.state == BudgetState.PROPOSED:
+        refuse("This budget belongs to a deal that's still open. Change it on the deal.")
+
+
 class ReaderSerializer(serializers.Serializer):
     """The reader's own day, and the first day of their week, where Sunday is 0."""
 
@@ -74,24 +81,62 @@ class BudgetBaseView(NeedsModule, BaseAPIView):
     def handle_exception(self, exc):
         if isinstance(exc, ConflictError):
             return Response(exc.payload, status=status.HTTP_409_CONFLICT)
+        if isinstance(exc, DealError):
+            return Response(exc.payload, status=exc.status)
         return super().handle_exception(exc)
 
     def budgets(self):
         """Budgets this person can open."""
-        return self.money.budgets().select_related("workspace", "client__workspace", "project", "owner")
+        return self.with_relations(self.money.budgets())
+
+    @staticmethod
+    def with_relations(budgets):
+        return budgets.select_related("workspace", "client__workspace", "project", "owner")
 
     def get_budget(self, budget_id):
-        return self.budgets().get(pk=budget_id)
+        """Also the one of an open deal, for people who can open that deal."""
+        agreed = self.budgets().filter(pk=budget_id).first()
+        return agreed or self.with_relations(self.money.proposed_budgets()).get(pk=budget_id)
 
     def budget_to_change(self, budget_id, is_locked_when_finished=True, for_update=False):
         """``for_update`` makes others wait, so nobody hands it to someone else between this check and the change."""
         budgets = self.budgets().select_for_update(of=("self",)) if for_update else self.budgets()
-        budget = budgets.get(pk=budget_id)
-        if not self.money.sees(budget):
+        budget = budgets.filter(pk=budget_id).first()
+        if budget is None:
+            return self.proposed_to_change(budget_id, is_locked_when_finished, for_update)
+        if not self.money.changes(budget):
             raise PermissionDenied("Only the owner of this budget and admins can change it.")
         if is_locked_when_finished and budget.state == BudgetState.FINISHED:
             refuse("This budget is finished. Reopen it to change it.")
         return budget
+
+    def proposed_to_change(self, budget_id, is_locked_when_lost, for_update):
+        """The budget of an open deal. ``for_update`` holds the deal first, so nobody wins it in the meantime."""
+        budget = self.with_relations(self.money.proposed_budgets()).get(pk=budget_id)
+        self.check_deal(budget.deal)
+        if for_update:
+            self.check_deal(locked_deal(self.money.slug, budget.deal.id, self.request.user))
+            Budget.objects.select_for_update().get(pk=budget_id)
+            budget = self.get_budget(budget_id)
+            if budget.state != BudgetState.PROPOSED:
+                raise ConflictError(
+                    code="changed",
+                    error="This deal was won a moment ago. Look at its budget before you change it.",
+                    changed_by="",
+                    budget=self.detail_data(budget_id),
+                )
+        if is_locked_when_lost and budget.deal.stage.kind == StageKind.LOST:
+            refuse("This deal is lost. Reopen it first.")
+        return budget
+
+    def check_deal(self, deal):
+        if not self.money.changes_deal(deal):
+            raise PermissionDenied("Only the owner of this deal and admins can change it.")
+
+    def deals_of(self, budgets):
+        """The deals these budgets came from, by budget id, for as far as this person can open them."""
+        deals = self.money.deals().filter(budget__in=budgets).values_list("budget_id", "id", "name")
+        return {budget_id: {"id": str(deal_id), "name": name} for budget_id, deal_id, name in deals}
 
     def can_place_time(self, budget):
         """Putting time on a line takes knowing what it was for, so it's for people in the project."""
@@ -162,8 +207,11 @@ def attention_order(row):
     return row["state"] != BudgetState.ACTIVE, ATTENTION.index(row["attention"])
 
 
-def budget_data(budget, sums, with_money):
-    """One budget. Without access to money, everything about amounts is left out."""
+def budget_data(budget, sums, with_money, can_edit=None, deal=None):
+    """One budget. Without access to money, everything about amounts is left out.
+
+    ``can_edit`` is only another answer than ``with_money`` on the budget of an open deal.
+    """
     return {
         "id": str(budget.id),
         "number": budget.number,
@@ -184,7 +232,8 @@ def budget_data(budget, sums, with_money):
         "paused_until": budget.paused_until,
         "period": period_data(sums, with_money),
         "attention": sums.attention(with_money),
-        "can_edit": with_money,
+        "can_edit": with_money if can_edit is None else can_edit,
+        "deal": deal,
         **hours_data(sums),
         # What's used in two parts: of the planned hours or the total, and on lines that have none
         "used_of_planned_minutes": sums.used_of_planned_minutes,
