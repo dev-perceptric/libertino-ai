@@ -176,7 +176,17 @@ class TestConditions:
         )
         fire(moved(item, "Todo", "Doing"))
         fire(moved(item, "Doing", "Done"))
-        assert runs() == [("skipped", "condition"), ("done", "")]
+        assert runs() == [("skipped", "not_changed_to"), ("done", "")]
+        # What it is now would only confuse: it did change, to something else
+        assert AutomationRun.objects.earliest("created_at").reason["params"] == {"field": "state"}
+
+    def test_days_and_choices_wait_for_the_language_of_the_reader(self, ws, tess, web, item, fire):
+        type(item).objects.filter(pk=item.pk).update(target_date="2026-12-30", priority="high")
+        for asks in (when("due_date", "less", "2026-01-01"), when("priority", "is", ["low"])):
+            add_rule(tess, ws, actions=[tell("workspace_admins")], conditions=only(asks))
+        fire(created(item))
+        shown = [run.reason["params"]["value"] for run in AutomationRun.objects.order_by("automation__created_at")]
+        assert shown == ["2026-12-30", "high"]
 
     def test_a_record_that_is_gone(self, ws, tess, item, django_capture_on_commit_callbacks):
         add_rule(tess, ws, actions=[tell("workspace_admins")])
@@ -240,12 +250,24 @@ class TestLoops:
 
         start, finish = self.undo_each_other(ws, tess)
         item = add_item(web, state_name="Done")
-        with mock.patch.object(
-            issue_activity, "delay", side_effect=lambda **kwargs: publish_activity(keep_depth=False, **kwargs)
+        with (
+            mock.patch("plane.utils.automations.engine.MAX_FOR_RECORD", 5),
+            mock.patch.object(
+                issue_activity, "delay", side_effect=lambda **kwargs: publish_activity(keep_depth=False, **kwargs)
+            ),
         ):
             fire(moved(item, "Todo", "Done"))
         assert AutomationRun.objects.filter(state="done").count() <= 10
         assert AutomationRun.objects.order_by("-created_at").first().reason["code"] == "same_record_again"
+
+    def test_people_who_are_busy_with_one_record_are_all_heard(self, ws, tess, omar, item, fire, told):
+        """Seven short comments, or a day's worth of small changes, aren't rules going round."""
+        comments = add_rule(tess, ws, "work_item.commented", [tell("workspace_admins")])
+        changes = add_rule(tess, ws, "work_item.changed", [tell("workspace_admins")])
+        for number in range(7):
+            fire(event("work_item", "commented", item, actor=omar))
+            fire(updated(item, ("name", str(number), str(number + 1))))
+        assert runs(comments) == runs(changes) == [("done", "")] * 7 and len(told.messages) == 14
 
     def test_a_rule_does_not_start_itself(self, ws, tess, item, fire, history):
         rule = add_rule(tess, ws, "work_item.changed", [change(priority="high"), change(priority="low")])

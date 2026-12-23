@@ -271,8 +271,12 @@ def check(group, about, ctx, record, is_test=False):
         reason = {"code": "none_true", "params": {}}
     else:
         field = about.field(failed["field"])
-        value = field.show(record, ctx) if field.show and not field.is_money else ""
-        reason = {"code": "condition", "params": {"field": field.key, "value": value or ""}}
+        if failed["op"] in CHANGE_OPS:
+            # What it is now says nothing about what changed
+            reason = {"code": f"not_{failed['op']}", "params": {"field": field.key}}
+        else:
+            value = field.show(record, ctx) if field.show and not field.is_money else ""
+            reason = {"code": "condition", "params": {"field": field.key, "value": value or ""}}
     items = [
         {"path": path, "is_true": is_true[tuple(path)], "cannot_tell": cannot_tell}
         for path, _, cannot_tell, _ in questions

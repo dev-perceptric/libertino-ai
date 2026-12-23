@@ -19,17 +19,18 @@ from plane.utils.automations.parts.base import (
     linked,
     on_team,
     on_the_clock,
+    open_to_all,
     own_text,
 )
 from plane.utils.client_portal import person_name
 
 
-def project_names(company):
-    return ", ".join(
-        ClientCompanyProject.objects.filter(company=company, project__deleted_at__isnull=True)
-        .order_by("created_at")
-        .values_list("project__name", flat=True)
-    )
+def project_names(company, ctx, readers):
+    """The client's projects that everyone who reads it is on."""
+    rows = ClientCompanyProject.objects.filter(company=company, project__deleted_at__isnull=True)
+    projects = dict(rows.order_by("created_at").values_list("project_id", "project__name"))
+    open_ids = open_to_all(projects, readers, ctx.slug)
+    return ", ".join(name for project_id, name in projects.items() if project_id in open_ids)
 
 
 def contact_name(contact):
@@ -68,19 +69,14 @@ class ClientAbout(TeamWideAbout):
     fields = [
         Field("name", "text", "name", show=lambda company, ctx: company.name),
         Field("client", "ids", "id", of="client", show=lambda company, ctx: company.name),
-        Field(
-            "project",
-            "ids",
-            match=linked("pk", "company_id", "project_id"),
-            of="project",
-            show=lambda company, ctx: project_names(company),
-        ),
+        # Not shown: everyone on the team reads why a rule was skipped, and a client can have private projects
+        Field("project", "ids", match=linked("pk", "company_id", "project_id"), of="project"),
         Field("created_at", "date", "created_at", is_moment=True),
     ]
     words = [
         Word("name", lambda company, ctx: company.name, for_client=True),
         Word("client", lambda company, ctx: company.name, for_client=True),
-        Word("project", lambda company, ctx: project_names(company)),
+        Word("project", project_names, by_reader=True),
         Word("made_by", lambda company, ctx: person_name(company.created_by)),
     ]
 
@@ -104,19 +100,13 @@ class ContactAbout(TeamWideAbout):
     fields = [
         Field("name", "text", "name", show=lambda contact, ctx: contact_name(contact)),
         Field("client", "ids", "company_id", of="client", show=lambda contact, ctx: contact.company.name),
-        Field(
-            "project",
-            "ids",
-            match=linked("company_id", "company_id", "project_id"),
-            of="project",
-            show=lambda contact, ctx: project_names(contact.company),
-        ),
+        Field("project", "ids", match=linked("company_id", "company_id", "project_id"), of="project"),
         Field("created_at", "date", "created_at", is_moment=True),
     ]
     words = [
         Word("name", lambda contact, ctx: contact_name(contact), for_client=True),
         Word("client", lambda contact, ctx: contact.company.name, for_client=True),
-        Word("project", lambda contact, ctx: project_names(contact.company)),
+        Word("project", lambda contact, ctx, readers: project_names(contact.company, ctx, readers), by_reader=True),
         Word("made_by", lambda contact, ctx: person_name(contact.created_by)),
     ]
 

@@ -18,6 +18,7 @@ from plane.db.models import (
     AutomationMark,
     AutomationRun,
     AutomationSettings,
+    AutomationTrace,
     Issue,
     ProjectMember,
     WorkspaceMember,
@@ -30,11 +31,13 @@ from .helpers import (
     BASE,
     add_client,
     add_item,
+    add_project,
     add_review,
     add_rule,
     api,
     change,
     content,
+    event,
     only,
     share,
     state,
@@ -74,6 +77,13 @@ def tick(django_capture_on_commit_callbacks):
             clock.tick(now or at(10))
 
     return go
+
+
+def add_project_without(workspace, user, key):
+    """A project this person isn't in."""
+    project = add_project(workspace, key)
+    ProjectMember.objects.filter(project=project, member=user).update(is_active=False)
+    return project
 
 
 def codes():
@@ -158,22 +168,92 @@ class TestLate:
         tick()
         assert told.messages == [] and AutomationMark.objects.count() == 0
 
-    def test_many_at_once_do_not_pause_it(self, ws, tess, web, tick):
-        """Two hundred things in ten minutes is a loop for an event. A day that passes isn't one."""
+    def test_too_many_at_once_pause_it(self, ws, tess, web, tick, told):
         rule = add_rule(tess, ws, LATE, [tell("workspace_admins")])
         with mock.patch("plane.utils.automations.engine.MAX_IN_WINDOW", 2):
             for number in range(4):
                 late_item(web, name=f"Late {number}")
             tick()
+            tick()
         rule.refresh_from_db()
-        assert rule.state == "on" and AutomationRun.objects.filter(state="done").count() == 4
+        assert (rule.state, rule.pause_reason) == ("paused", "too_many")
+        # Nothing starts once it's paused, and its owner hears about it once
+        assert AutomationRun.objects.count() == 2 and told.keys.count("too_many") == 1
 
-    def test_a_false_condition_is_skipped(self, ws, tess, web, tick):
+    def test_a_project_that_becomes_visible_starts_with_what_is_new(self, ws, tess, web, tick, told):
+        old = add_project_without(ws, tess, "OLD")
+        for number in range(3):
+            late_item(old, days=100, name=f"Old {number}")
+        rule = add_rule(tess, ws, LATE, [tell("workspace_admins")])
+        tick()
+        ProjectMember.objects.filter(project=old, member=tess).update(is_active=True)
+        # Seen in the night, while the rule itself waits for the morning
+        tick(at(3))
+        tick()
+        assert told.messages == [] and codes() == []
+        late_item(old, name="New")
+        tick()
+        assert told.texts == ["New needs you"]
+        rule.refresh_from_db()
+        assert str(old.id) in rule.seen_projects
+
+    def test_a_project_that_comes_back_from_the_archive(self, ws, tess, web, shop, tick, told):
+        type(shop).objects.filter(pk=shop.pk).update(archived_at=timezone.now())
+        late_item(shop, days=100)
+        rule = add_rule(tess, ws, LATE, [tell("workspace_admins")], state="off", projects=[shop])
+        rules.change(rule, {"state": "on"}, tess)
+        tick()
+        type(shop).objects.filter(pk=shop.pk).update(archived_at=None)
+        tick()
+        assert told.messages == [] and AutomationMark.objects.count() == 1
+        late_item(shop, name="New")
+        tick()
+        assert told.texts == ["New needs you"]
+
+    def test_a_false_condition_is_skipped(self, ws, tess, web, tick, told):
         add_rule(tess, ws, LATE, [tell("workspace_admins")], conditions=only(when("priority", "is", ["high"])))
-        late_item(web)
+        item = late_item(web)
         tick()
         tick()
-        assert codes() == [("skipped", "condition")]
+        assert codes() == [("skipped", "condition")] and told.messages == []
+        # Still late, and now the rule is about it. It never ran for this one, so it does so now
+        Issue.objects.filter(pk=item.pk).update(priority="high")
+        tick()
+        tick()
+        assert codes() == [("skipped", "condition"), ("done", "")] and len(told.messages) == 1
+        # Once is enough until it goes back
+        for priority in ("low", "high"):
+            Issue.objects.filter(pk=item.pk).update(priority=priority)
+            tick()
+        assert len(told.messages) == 1
+
+    def test_new_conditions_leave_what_is_there_alone(self, ws, tess, web, tick, told):
+        late_item(web, name="Old")
+        rule = add_rule(tess, ws, LATE, [tell("workspace_admins")], conditions=only(when("priority", "is", ["high"])))
+        tick()
+        version = rules.change(rule, {"version": 1, "conditions": only()}, tess).version
+        tick()
+        assert told.messages == []
+        # And what doesn't fit yet still gets its turn
+        later = late_item(web, name="Later")
+        rules.change(rule, {"version": version, "conditions": only(when("priority", "is", ["low"]))}, tess)
+        tick()
+        Issue.objects.filter(pk=later.pk).update(priority="low")
+        tick()
+        assert told.texts == ["Later needs you"]
+
+    def test_what_was_left_alone_stays_so_unless_it_starts_to_match(self, ws, tess, web, tick, told):
+        late_item(web, name="Old", priority="high")
+        later = late_item(web, name="Later")
+        rule = add_rule(
+            tess, ws, LATE, [tell("workspace_admins")], conditions=only(when("priority", "is", ["high"])), state="off"
+        )
+        rules.change(rule, {"state": "on"}, tess)
+        tick()
+        assert told.messages == [] and codes() == []
+        Issue.objects.filter(pk=later.pk).update(priority="high")
+        tick()
+        assert told.texts == ["Later needs you"]
 
     def test_other_triggers_wait_for_events(self, ws, tess, web, tick):
         add_rule(tess, ws, "work_item.created", [tell("workspace_admins")])
@@ -197,6 +277,14 @@ def test_a_review_that_waits_three_days(ws, tess, web, acme, tick, mailbox):
     type(review).objects.update(created_at=at(10) - timedelta(days=30))
     tick()
     assert len(mailbox.outbox) == 1
+
+
+def test_a_review_of_cancelled_work_waits_for_nobody(ws, tess, web, acme, tick, mailbox):
+    remind = {"do": "email_client", "subject": "{name} waits", "text": "Hi {contact}"}
+    add_rule(tess, ws, {"key": "review.waits", "days": 3}, [remind])
+    add_review(share(add_item(web, state_name="Cancelled"), acme), created_at=at(10) - timedelta(days=4))
+    tick()
+    assert mailbox.outbox == [] and codes() == []
 
 
 class TestTimes:
@@ -390,6 +478,24 @@ class TestTick:
         assert told.texts in ([], ["Hi"]) and "Late needs you" not in told.texts
         assert saved
 
+    def test_a_module_that_was_off_starts_from_now(self, ws, tess, web, tick, told):
+        """As after a pause: what happened meanwhile is over."""
+        add_rule(tess, ws, LATE, [tell("workspace_admins")])
+        add_rule(tess, ws, every_day("11:00"), [tell("workspace_admins", text="Hi")])
+        tick()
+        with mock.patch("plane.utils.automations.engine.module_on", return_value=False):
+            for number in range(4):
+                late_item(web, name=f"Late {number}")
+            tick(at(11, 30))
+            clock.clean_up()
+        tick(at(12))
+        assert told.messages == [] and AutomationMark.objects.count() == 4
+        late_item(web, name="New")
+        tick(at(12, 5))
+        assert told.texts == ["New needs you"]
+        tick(at(11, 5, days=1))
+        assert told.texts == ["New needs you", "Hi"]
+
     def test_an_owner_who_left(self, ws, tess, lena, web, tick, told):
         rule = add_rule(lena, ws, LATE, [tell("lead")], projects=[web])
         WorkspaceMember.objects.filter(member=lena).update(is_active=False)
@@ -472,6 +578,14 @@ class TestCleanUp:
         rule.refresh_from_db()
         good.refresh_from_db()
         assert (rule.pause_reason, good.state, told.keys) == ("missing", "on", ["missing"])
+
+    def test_what_a_rule_told_leaves_too_and_what_it_changed_stays(self, ws, tess, item, fire, history):
+        add_rule(tess, ws, actions=[tell("workspace_admins"), change(priority="high")])
+        fire(event("work_item", "created", item))
+        assert sorted(AutomationTrace.objects.values_list("do", flat=True)) == ["change", "tell"]
+        AutomationTrace.objects.update(created_at=timezone.now() - timedelta(days=91))
+        clock.clean_up()
+        assert AutomationTrace.all_objects.get().do == "change"
 
     def test_marks_of_a_rule_that_is_off(self, ws, tess, web):
         late_item(web)

@@ -15,9 +15,9 @@ MAX_DAYS = 365
 ONE_DAY = timedelta(days=1)
 
 
-def short_date(day):
-    """22 Dec 2026"""
-    return f"{day.day} {day:%b %Y}" if day else ""
+def as_day(day):
+    """2026-12-22, for the app to write out in its reader's language."""
+    return day.isoformat() if day else ""
 
 
 def add_working_days(day, count, ctx):

@@ -442,6 +442,53 @@ class TestEmailClient:
         assert codes(do(item, self.email())) == [("skipped", "not_shared")] and mailbox.outbox == []
 
 
+class TestNothingToSay:
+    """Words that are left out can leave a message with nothing in it. Nobody gets that."""
+
+    def test_the_client(self, do, web, acme, mailbox):
+        given = share(add_item(web), acme)
+        comment = {"do": "comment", "text": "{state}", "for_client": True}
+        email = {"do": "email_client", "subject": "{state}", "text": "Hi"}
+        steps = do(given.issue, comment, email, {**email, "subject": "Hi", "text": " {priority} "})
+        assert codes(steps) == [("skipped", "nothing_to_say")] * 3
+        assert mailbox.outbox == [] and not IssueComment.objects.exists()
+        assert AutomationRun.objects.get().client_messages == 0
+
+    def test_the_team(self, do, item, tess, told):
+        steps = do(item, tell(tess, text="{due_date}"), {"do": "comment", "text": "{due_date}", "for_client": False})
+        assert codes(steps) == [("skipped", "nothing_to_say")] * 2
+        assert told.messages == [] and not IssueComment.objects.exists()
+
+
+class TestProgressOfRequests:
+    """A client gets an email when their request is done. When a rule does that, it counts as one of the five."""
+
+    @pytest.fixture
+    def accepted(self, web, acme):
+        def make(number=0):
+            request = add_request(web, acme, name=f"Request {number}", status=1, last_notified="accepted")
+            type(request.issue).objects.filter(pk=request.issue_id).update(state=state(web, "Todo"))
+            return request
+
+        return make
+
+    def test_the_sixth_of_the_day_is_not_sent(self, do, accepted, history, mailbox):
+        finish = change(state={"group": "completed"})
+        for number in range(7):
+            (step,) = do(accepted(number), finish, about="request")
+            assert step["state"] == "done"
+            assert list(notes(step)) == (["progress_not_sent"] if number > 4 else [])
+        assert [mail.subject for mail in mailbox.outbox] == [f"Finished: Request {number}" for number in range(5)]
+        assert Issue.objects.filter(state__group="completed").count() == 7
+        assert sum(AutomationRun.objects.values_list("client_messages", flat=True)) == 5
+
+    def test_a_change_the_client_does_not_hear_of_is_free(self, do, accepted, history, mailbox):
+        do(accepted(), change(state={"group": "started"}), about="request")
+        do(accepted(1), change(priority="high"), about="request")
+        assert mailbox.outbox == []
+        assert sum(AutomationRun.objects.values_list("client_messages", flat=True)) == 0
+
+
 class TestAskUpdate:
     def test_the_lead_is_asked(self, do, web, lena, told):
         Project.objects.filter(pk=web.pk).update(project_lead=lena)

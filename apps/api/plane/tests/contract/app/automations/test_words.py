@@ -4,7 +4,9 @@
 
 """What messages fill in, who "whoever is assigned" is, and which day "five working days" lands on."""
 
+import json
 from datetime import date, datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -12,6 +14,7 @@ from django.utils import timezone
 
 from plane.db.models import (
     IssueComment,
+    Profile,
     Project,
     ProjectMember,
     ProjectUpdate,
@@ -20,6 +23,7 @@ from plane.db.models import (
 )
 from plane.utils.automations import parts, people
 from plane.utils.automations.dates import add_working_days, day_after, last_slot
+from plane.utils.automations.languages import CHOICES, short_date
 from plane.utils.automations.parts.base import Ctx, Word
 from plane.utils.automations.words import fill
 
@@ -43,6 +47,27 @@ def say(ctx):
         return fill(text, kind, kind.base("northside").get(pk=record.pk), ctx, **data)
 
     return make
+
+
+class TestLanguage:
+    def test_a_message_is_in_the_language_of_its_writer(self, say, web, tess, ctx):
+        Profile.objects.update_or_create(user=tess, defaults={"language": "de"})
+        item = add_item(web, priority="high", target_date=date(2026, 12, 22))
+        assert say("{priority} bis {due_date}, {today+5}", item)[0] == "Hoch bis 22. Dezember 2026, 29. Dezember 2026"
+
+    def test_every_language_has_its_own_dates(self):
+        for language in CHOICES:
+            assert short_date(date(2026, 12, 22), language) != "22 Dec 2026", language
+        assert short_date(None, "de") == ""
+
+    def test_the_words_are_those_on_screen(self):
+        folder = Path(__file__).parents[7] / "packages/i18n/src/locales"
+        if not folder.exists():
+            pytest.skip("The texts of the app aren't here")
+        assert {path.name for path in folder.iterdir()} == {*CHOICES, "en"}
+        for language, words in CHOICES.items():
+            texts = json.loads((folder / language / "automation-rules.json").read_text())
+            assert words == {key: texts["automation_rules"]["choice"][key] for key in words}, language
 
 
 class TestWords:

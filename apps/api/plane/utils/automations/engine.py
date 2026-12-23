@@ -8,7 +8,8 @@ A rule acts as its owner. Everything it reads goes through what the owner can op
 done in their name (see ``runs.py``). Three locks that don't lean on each other keep rules from going round:
 
 1. At most three rules run one after the other, and a rule never answers to its own change.
-2. A rule runs at most five times in ten minutes for the same record.
+2. A rule runs at most fifty times in ten minutes for the same record. People who are busy with one never get
+   there, and it still stops rules that go round when the count of rules in a row got lost.
 3. A rule that runs more than 200 times in ten minutes pauses.
 """
 
@@ -37,7 +38,7 @@ MODULE = "automations"
 MANY_SOURCES = ("bulk", "import", "template")
 WINDOW = timedelta(minutes=10)
 MAX_DEPTH = 3
-MAX_FOR_RECORD = 5
+MAX_FOR_RECORD = 50
 MAX_IN_WINDOW = 200
 # How the history of a run's own changes is named in an event
 VERB_FIELDS = {"created": {"created"}, "commented": {"comment"}}
@@ -162,8 +163,8 @@ def start_run(automation, *, event_key, about, record, ctx, started_by, depth=0,
     """Queue a run, or write down why there's none. None when this event already started the rule."""
     if record is not None:
         reason = _loop(automation, record, depth, event) or _is_false(automation, about, ctx, record)
-    # A day that passes can be over for many records at once. Only events go round
-    if event and not reason and _is_too_much(automation):
+    # A rule on the clock starts once for its whole list, which has a limit of its own
+    if record is not None and not reason and _is_too_much(automation):
         pause(automation, "too_many")
         return None
     project = about.project(record) if about and record is not None else None

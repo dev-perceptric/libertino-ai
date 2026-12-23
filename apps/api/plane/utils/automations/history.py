@@ -9,20 +9,29 @@ from collections import defaultdict
 
 # Django imports
 from django.db import transaction
-from django.db.models import Count, Max, Q
+from django.db.models import Count, Max
 
 # Module imports
-from plane.db.models import AutomationRun, AutomationState, AutomationVersion, RunState
-from plane.utils.automations.access import visible_automations
+from plane.db.models import (
+    Automation,
+    AutomationRun,
+    AutomationState,
+    AutomationTrace,
+    AutomationVersion,
+    Issue,
+    RunState,
+)
+from plane.utils.automations.access import is_workspace_admin, visible_automations
 from plane.utils.automations.answers import visible_runs
 from plane.utils.automations.engine import is_stopped, queue
 from plane.utils.automations.errors import RuleError
 from plane.utils.automations.parts import Offer
+from plane.utils.time_tracking import team_project_ids
 
 # What a second try depends on. A new name or the switch changes nothing about it
 CONTENT = ["where", "when", "if", "then", "owner"]
 STEP_FIELDS = ("do", "state", "code", "params", "notes")
-MAX_ON_RECORD = 100
+MAX_ON_RECORD = 300
 
 
 def _written_in(automation):
@@ -45,6 +54,7 @@ def runs_data(runs, automation, editor):
     children = visible_runs(editor).filter(parent__in=[run.id for run in runs if run.record_id is None])
     for row in children.order_by().values("parent_id", "state").annotate(total=Count("id")):
         counts[row["parent_id"]][row["state"]] = row["total"]
+    closed = _closed_work(runs, editor)
     return [
         {
             "id": str(run.id),
@@ -57,10 +67,27 @@ def runs_data(runs, automation, editor):
             "reason": run.reason,
             "can_retry": can_edit and run.state == RunState.FAILED and run.version >= written_in,
             "counts": {state: counts[run.id].get(state, 0) for state in RunState.values} if counts[run.id] else None,
-            "steps": [{field: step.get(field) for field in STEP_FIELDS} for step in run.steps],
+            "steps": [_step_data(step, closed) for step in run.steps],
         }
         for run in runs
     ]
+
+
+def _closed_work(runs, editor):
+    """What these runs made in projects this person isn't on, as ids."""
+    ids = {
+        step["item_id"] for run in runs for step in run.steps if step["do"] == "make_work_item" and step.get("item_id")
+    }
+    if not ids:
+        return ids
+    open_work = Issue.all_objects.filter(id__in=ids, project_id__in=editor.open_ids).values_list("id", flat=True)
+    return ids - {str(issue_id) for issue_id in open_work}
+
+
+def _step_data(step, closed):
+    data = {field: step.get(field) for field in STEP_FIELDS}
+    # That something was made is no secret. What it is, is for who can open it
+    return {**data, "params": {}} if step.get("item_id") in closed else data
 
 
 # ----- On the record -----
@@ -71,38 +98,42 @@ def runs_on_record(user, slug, record_type, record_id):
     about = Offer(slug).abouts.get(record_type)
     if about is None or not about.rows(user, slug).filter(pk=record_id).exists():
         return None
-    record_id = str(record_id)
-    runs = (
-        AutomationRun.objects.filter(
-            Q(record_type=record_type, record_id=record_id) | Q(touched__contains=[{"id": record_id}]),
-            automation__in=visible_automations(user, slug),
-        )
-        .exclude(state=RunState.SKIPPED)
-        .select_related("automation")
-        .order_by("-created_at")[:MAX_ON_RECORD]
+    traces = list(
+        AutomationTrace.objects.filter(workspace__slug=slug, record_type=record_type, record_id=record_id).order_by(
+            "-created_at"
+        )[:MAX_ON_RECORD]
     )
-    found = []
-    for run in runs:
-        is_own = run.record_type == record_type and str(run.record_id) == record_id
-        # A step says which work item it changed. Without one it was about the record itself
-        steps = [
-            step
-            for step in run.steps
-            if step["state"] == RunState.DONE and (step["item_id"] == record_id if step.get("item_id") else is_own)
-        ]
-        if steps:
-            found.append(
-                {
-                    "id": str(run.id),
-                    "automation_id": str(run.automation_id),
-                    "name": run.automation.name,
-                    "at": run.created_at,
-                    "epochs": [step["epoch"] for step in steps if step.get("epoch")],
-                    "comment_ids": [step["comment_id"] for step in steps if step.get("comment_id")],
-                    "steps": [step["do"] for step in steps],
-                }
-            )
-    return found
+    ids = {trace.automation_id for trace in traces}
+    names = dict(visible_automations(user, slug).filter(id__in=ids).values_list("id", "name"))
+    alive = set(Automation.objects.filter(id__in=ids).values_list("id", flat=True))
+    is_admin = is_workspace_admin(user, slug)
+    open_ids = {str(project_id) for project_id in team_project_ids(user, slug)}
+    found = {}
+    for trace in reversed(traces):
+        is_gone = trace.automation_id not in alive
+        if is_gone:
+            # Who could see the rule when it did this
+            if not (is_admin or trace.is_everywhere or open_ids & set(trace.project_ids)):
+                continue
+        elif trace.automation_id not in names:
+            continue
+        run = found.setdefault(
+            trace.run_id,
+            {
+                "id": str(trace.run_id),
+                "automation_id": str(trace.automation_id),
+                "name": trace.rule_name if is_gone else names[trace.automation_id],
+                "is_gone": is_gone,
+                "at": trace.created_at,
+                "epochs": [],
+                "comment_ids": [],
+                "steps": [],
+            },
+        )
+        run["steps"].append(trace.do)
+        run["epochs"] += [trace.epoch] if trace.epoch else []
+        run["comment_ids"] += [str(trace.comment_id)] if trace.comment_id else []
+    return list(reversed(found.values()))
 
 
 # ----- Once more -----

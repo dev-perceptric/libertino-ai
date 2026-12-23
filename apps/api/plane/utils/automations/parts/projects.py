@@ -9,7 +9,8 @@ from django.db.models import OuterRef, Subquery
 
 # Module imports
 from plane.db.models import Project, ProjectHealth, ProjectUpdate
-from plane.utils.automations.dates import short_date
+from plane.utils.automations.dates import as_day
+from plane.utils.automations.languages import choice_name, short_date
 from plane.utils.automations.parts.base import (
     About,
     Field,
@@ -17,7 +18,6 @@ from plane.utils.automations.parts.base import (
     Trigger,
     Word,
     all_of,
-    as_text,
     linked,
     on_the_clock,
     own_text,
@@ -68,11 +68,11 @@ class ProjectAbout(About):
             "health",
             choices=tuple(ProjectHealth.values),
             can_change=True,
-            show=lambda project, ctx: as_text(project.health),
+            show=lambda project, ctx: project.health or "",
         ),
         Field("last_update", "date", "last_update", is_moment=True),
-        Field("start_date", "date", "start_date", show=lambda project, ctx: short_date(project.start_date)),
-        Field("due_date", "date", "target_date", show=lambda project, ctx: short_date(project.target_date)),
+        Field("start_date", "date", "start_date", show=lambda project, ctx: as_day(project.start_date)),
+        Field("due_date", "date", "target_date", show=lambda project, ctx: as_day(project.target_date)),
         Field("created_at", "date", "created_at", is_moment=True),
     ]
     words = [
@@ -80,8 +80,8 @@ class ProjectAbout(About):
         Word("client", client_names, for_client=True),
         Word("project", lambda project, ctx: project.name),
         Word("lead", lambda project, ctx: person_name(project.project_lead)),
-        Word("health", lambda project, ctx: as_text(project.health)),
-        Word("due_date", lambda project, ctx: short_date(project.target_date)),
+        Word("health", lambda project, ctx: choice_name(project.health, ctx.language)),
+        Word("due_date", lambda project, ctx: short_date(project.target_date, ctx.language)),
         Word("made_by", lambda project, ctx: person_name(project.created_by)),
     ]
 

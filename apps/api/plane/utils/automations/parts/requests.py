@@ -56,7 +56,10 @@ def request_waits(data, ctx):
 
 
 def review_waits(data, ctx):
-    return Q(decision="", client_item__is_shared=True, created_at__lte=ctx.now - timedelta(days=data["days"]))
+    """The portal shows cancelled work as closed, so nobody waits for an answer there."""
+    since = ctx.now - timedelta(days=data["days"])
+    is_open = ~Q(client_item__issue__state__group="cancelled")
+    return Q(decision="", client_item__is_shared=True, created_at__lte=since) & is_open
 
 
 class RequestAbout(About):

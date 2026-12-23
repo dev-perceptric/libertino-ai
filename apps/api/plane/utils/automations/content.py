@@ -23,16 +23,16 @@ from uuid import UUID
 from django.utils import timezone
 
 # Module imports
-from plane.db.models import ClientCompany, Label, Module, Project, ProjectMember, State
+from plane.db.models import ClientCompany, ClientCompanyProject, Label, Module, Project, ProjectMember, State
 from plane.utils.automations.access import Editor, owner_problems, sees_money
 from plane.utils.automations.conditions import is_group, leaves, ops_for
 from plane.utils.automations.dates import MAX_DAYS
 from plane.utils.automations.errors import ContentError, RuleError
 from plane.utils.automations.matches import MAX_RECORDS, matching
 from plane.utils.automations.parts import CLOCK, Offer
-from plane.utils.automations.parts.base import PRIORITIES, STATE_GROUPS, Ctx, on_team
+from plane.utils.automations.parts.base import PRIORITIES, STATE_GROUPS, Ctx, on_projects, on_team
 from plane.utils.automations.people import MAX_PEOPLE, ROLES, ROLES_WITHOUT_RECORD
-from plane.utils.automations.words import is_for_client, words_for, words_in
+from plane.utils.automations.words import NEW_ITEM_WORDS, is_for_client, words_for, words_in
 from plane.utils.client_portal import person_name
 from plane.utils.time_tracking import team_project_ids
 
@@ -632,18 +632,59 @@ def warnings(automation):
     for index, action in enumerate(automation.actions):
         if action["do"] == "tell":
             result += _people_outside(automation, index, action)
-        if action["do"] == "email_client" or (action["do"] == "comment" and action.get("for_client")):
-            known = {word.key for word in words_for(about, trigger.get("key"))}
-            words = words_in(f"{action.get('subject', '')} {action.get('text', '')}")
-            result += [
-                {"code": "word_not_for_client", "index": index, "word": word}
-                for word in dict.fromkeys(words)
-                if word in known and not is_for_client(word, about)
-            ]
+        known = {word.key for word in words_for(about, trigger.get("key"))}
+        result += [
+            {"code": "word_not_for_client", "index": index, "word": word}
+            for word in dict.fromkeys(words_in(_text_for_client(automation, action)))
+            if word in known and not is_for_client(word, about)
+        ]
+        result += _hidden_new_item(automation, index)
     each = trigger.get("each") or {}
     if trigger.get("key") == CLOCK and automation.owner and about and any(leaves(each.get("conditions") or {})):
         result += _long_list(automation, about, each)
     return result
+
+
+def _text_for_client(automation, action):
+    """What a client can read of this step."""
+    if action["do"] == "email_client" or (action["do"] == "comment" and action.get("for_client")):
+        return f"{action.get('subject') or ''} {action.get('text') or ''}"
+    if action["do"] != "make_work_item":
+        return ""
+    # In a project whose client sees all new work, they read the name of what the rule makes
+    projects = Project.objects.filter(id__in=team_project_ids(automation.owner, automation.workspace.slug))
+    if target := (action.get("project") or {}).get("id"):
+        projects = projects.filter(id=target)
+    elif not automation.is_everywhere:
+        projects = projects.filter(id__in=automation.project_ids)
+    companies = {}
+    for project_id, shares in ClientCompanyProject.objects.filter(
+        project__in=projects, company__deleted_at__isnull=True
+    ).values_list("project_id", "company__shares_new_work"):
+        companies.setdefault(project_id, []).append(shares)
+    return (action.get("name") or "") if [True] in companies.values() else ""
+
+
+def _hidden_new_item(automation, index):
+    """Words about work an earlier step makes in another project. They stay empty for whoever isn't on that one."""
+    actions, action = automation.actions, automation.actions[index]
+    texts = f"{action.get('subject') or ''} {action.get('text') or ''} {action.get('name') or ''}"
+    words = [word for word in dict.fromkeys(words_in(texts)) if word in NEW_ITEM_WORDS]
+    maker = next((step for step in reversed(actions[:index]) if step["do"] == "make_work_item"), None)
+    target = ((maker or {}).get("project") or {}).get("id")
+    if not words or not target or (not automation.is_everywhere and automation.project_ids == [target]):
+        return []
+    if action["do"] == "email_client" or action.get("for_client"):
+        # Never for a client, wherever it is
+        return []
+    if action["do"] == "make_work_item" and (action.get("project") or {}).get("id") == target:
+        return []
+    people = action.get("people") or ()
+    if action["do"] == "tell" and people and all("user" in person for person in people):
+        ids = {person["user"] for person in people}
+        if len(on_projects([target], ids, automation.workspace.slug)) == len(ids):
+            return []
+    return [{"code": "new_item_hidden", "index": index, "word": word} for word in words]
 
 
 def _people_outside(automation, index, action):

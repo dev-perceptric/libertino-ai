@@ -14,6 +14,7 @@ from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from plane.db.models import (
+    Automation,
     AutomationRun,
     AutomationSettings,
     ClientCompanyProject,
@@ -185,11 +186,30 @@ class TestOnTheRecord:
         assert "Secret" not in str(answer)
         assert on_record(omar, source).status_code == 404
 
+    def test_a_rule_that_is_gone_keeps_its_name(self, ws, tess, omar, web, shop, fire, history):
+        """What it did stays as it is, so it still says who did it. Also when its runs are long gone."""
+        hide = add_rule(tess, ws, actions=[change(priority="high")], name="Sorts", projects=[web])
+        item = add_item(web)
+        fire(event("work_item", "created", item))
+        (before,) = on_record(omar, item).data["results"]
+        assert (before["name"], before["is_gone"]) == ("Sorts", False)
+        rules.change(hide, {"version": 1, "name": "Sorts new work"}, tess)
+        assert on_record(omar, item).data["results"][0]["name"] == "Sorts new work"
+        AutomationRun.all_objects.update(created_at=timezone.now() - timedelta(days=91))
+        rules.delete(hide, tess)
+        clock.clean_up()
+        assert not AutomationRun.all_objects.exists()
+        type(hide).all_objects.all().delete()
+        (after,) = on_record(omar, item).data["results"]
+        assert after == {**before, "is_gone": True}
+
     def test_a_rule_you_cannot_see(self, ws, tess, omar, web, shop, fire, history):
         make = {"do": "make_work_item", "project": {"id": str(web.id)}, "name": "Check", "text": "", "people": []}
         add_rule(tess, ws, actions=[make], projects=[shop])
         fire(event("work_item", "created", add_item(shop)))
         made = Issue.objects.get(name="Check")
+        assert on_record(omar, made).data["results"] == [] and len(on_record(tess, made).data["results"]) == 1
+        Automation.objects.all().delete()
         assert on_record(omar, made).data["results"] == [] and len(on_record(tess, made).data["results"]) == 1
 
     def test_only_records_you_can_open(self, ws, tess, omar, gina, web, shop, other, acme):

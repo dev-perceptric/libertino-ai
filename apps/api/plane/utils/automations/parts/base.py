@@ -29,11 +29,12 @@ from plane.db.models import (
     IssueAssignee,
     IssueLabel,
     ModuleIssue,
+    Profile,
     ProjectMember,
     User,
     WorkspaceMember,
 )
-from plane.utils.automations.dates import short_date
+from plane.utils.automations.languages import choice_name, short_date
 from plane.utils.client_portal import person_name
 from plane.utils.time_tracking import ProjectClients, team_project_ids, work_item_client
 
@@ -66,6 +67,11 @@ class Ctx:
         return self.now.astimezone(self.tz).date()
 
     @cached_property
+    def language(self):
+        """What the owner writes in, so dates and choices in a text fit the rest of it."""
+        return Profile.objects.filter(user=self.owner).values_list("language", flat=True).first() or "en"
+
+    @cached_property
     def clients(self):
         return ProjectClients(self.slug)
 
@@ -88,7 +94,8 @@ class Field:
     # What the ids belong to: project, client, person, state, label, module
     of: str = ""
     choices: tuple = ()
-    # show(record, ctx) -> str, for the reason a rule was skipped
+    # show(record, ctx) -> str, for the reason a rule was skipped. A day as 2026-12-22 and a choice as its key: the app
+    # writes those out. Whoever sees the rule reads it, so nothing goes here that only some of them can open
     show: Callable | None = None
     # Holds a time, so a day starts and ends with the workspace's timezone
     is_moment: bool = False
@@ -109,6 +116,8 @@ class Word:
     value: Callable
     for_client: bool = False
     is_money: bool = False
+    # It names things that not everyone can open: ``value(record, ctx, readers)``
+    by_reader: bool = False
     triggers: tuple = ()
 
 
@@ -217,12 +226,7 @@ class About:
         project = self.project(record)
         if project is None:
             return set(on_team(slug).filter(member_id__in=user_ids).values_list("member_id", flat=True))
-        admins = on_team(slug).filter(role=ROLE.ADMIN.value, member_id=OuterRef("member_id"))
-        return set(
-            ProjectMember.objects.filter(project=project, member_id__in=user_ids, is_active=True)
-            .filter(Q(role__gte=ROLE.MEMBER.value) | Exists(admins))
-            .values_list("member_id", flat=True)
-        )
+        return {user_id for _, user_id in on_projects([project.id], user_ids, slug)}
 
     def field(self, key):
         return next((item for item in self.fields if item.key == key), None)
@@ -231,6 +235,32 @@ class About:
 def on_team(slug):
     return WorkspaceMember.objects.filter(
         workspace__slug=slug, role__gte=ROLE.MEMBER.value, is_active=True, member__is_active=True
+    )
+
+
+def on_projects(project_ids, user_ids, slug):
+    """``{(project id, user id)}`` of who is on the team of which project. As ``team_project_ids``, for many at once."""
+    admins = on_team(slug).filter(role=ROLE.ADMIN.value, member_id=OuterRef("member_id"))
+    return set(
+        ProjectMember.objects.filter(project__in=project_ids, member_id__in=user_ids, is_active=True)
+        .filter(Q(role__gte=ROLE.MEMBER.value) | Exists(admins))
+        .values_list("project_id", "member_id")
+    )
+
+
+def open_to_all(project_ids, user_ids, slug):
+    """The projects that every one of these people is on."""
+    user_ids = set(user_ids)
+    found = on_projects(project_ids, user_ids, slug)
+    return {project_id for project_id in project_ids if all((project_id, user_id) in found for user_id in user_ids)}
+
+
+def team_ids(project):
+    """Everyone who works in this project."""
+    return set(
+        ProjectMember.objects.filter(project=project, role__gte=ROLE.MEMBER.value, is_active=True).values_list(
+            "member_id", flat=True
+        )
     )
 
 
@@ -318,16 +348,17 @@ def client_name(about):
     return value
 
 
-def as_text(value):
-    """A choice as people read it: "at_risk" is "At risk"."""
-    return str(value or "").replace("_", " ").capitalize()
-
-
 def work_words(issue_of, client_of):
     """The words every message about a work item can use."""
 
     def of(value):
         return lambda record, ctx: value(issue_of(record))
+
+    def due_date(record, ctx):
+        return short_date(issue_of(record).target_date, ctx.language)
+
+    def priority(record, ctx):
+        return choice_name(issue_of(record).priority, ctx.language)
 
     return [
         Word("name", of(lambda issue: issue.name), for_client=True),
@@ -335,8 +366,8 @@ def work_words(issue_of, client_of):
         Word("client", client_of, for_client=True),
         Word("project", of(lambda issue: issue.project.name)),
         Word("state", of(lambda issue: issue.state.name if issue.state else "")),
-        Word("priority", of(lambda issue: as_text(issue.priority))),
-        Word("due_date", of(lambda issue: short_date(issue.target_date)), for_client=True),
+        Word("priority", priority),
+        Word("due_date", due_date, for_client=True),
         Word("people", of(lambda issue: names(assignees(issue)))),
         Word("lead", of(lambda issue: person_name(issue.project.project_lead))),
     ]
