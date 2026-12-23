@@ -71,7 +71,7 @@ class MilestonesEndpoint(MilestonesBaseView):
         data = clean(MilestoneSerializer(data=request.data))
         milestone = Milestone(project=project)
         with transaction.atomic():
-            save_milestone(milestone, data, actor=request.user, slug=slug)
+            save_milestone(milestone, data, actor=request.user)
         return self.answer(slug, project_id, milestone, status.HTTP_201_CREATED)
 
 
@@ -87,7 +87,7 @@ class MilestoneEndpoint(MilestonesBaseView):
         with transaction.atomic():
             milestone = self.get_locked(slug, project_id, milestone_id)
             data = clean(MilestoneSerializer(data=request.data, partial=True))
-            told = save_milestone(milestone, data, actor=request.user, slug=slug)
+            told = save_milestone(milestone, data, actor=request.user)
         return self.answer(slug, project_id, milestone, told=told)
 
     @allow_permission(TEAM)
