@@ -10,7 +10,9 @@ import type {
   TClientCompany,
   TClientCompanyPayload,
   TClientContactSwitch,
+  TClientDetailsPayload,
   TClientItems,
+  TClientSummary,
   TClientWorkItem,
   TNewClientPayload,
   TPortalFileRow,
@@ -46,10 +48,19 @@ export class ClientsService extends APIService {
       });
   }
 
+  /** The numbers on top of a client's page. */
+  async clientSummary(workspaceSlug: string, companyId: string): Promise<TClientSummary> {
+    return this.get(`/api/workspaces/${workspaceSlug}/clients/${companyId}/summary/`)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
   async updateClient(
     workspaceSlug: string,
     companyId: string,
-    data: Partial<TClientCompanyPayload>
+    data: Partial<TClientCompanyPayload & TClientDetailsPayload>
   ): Promise<TClientCompany> {
     return this.patch(`/api/workspaces/${workspaceSlug}/clients/${companyId}/`, data)
       .then((response) => response?.data)

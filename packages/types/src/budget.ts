@@ -9,7 +9,11 @@ import type { TTimeEntry } from "./time-tracking";
 /** Whose amounts a member sees. Admins always see everything. */
 export type TMoneyAccess = "none" | "own" | "all";
 
-export type TBudgetState = "active" | "finished";
+/** The budget of an open or lost deal is proposed, and only shows on its deal. */
+export type TBudgetState = "proposed" | "active" | "finished";
+
+/** One price for one job, or the same agreement every month. */
+export type TBudgetKind = "one_off" | "retainer";
 
 /** Why a budget needs a look. */
 export type TBudgetAttention = "over" | "nearly" | "past_end" | "";
@@ -42,6 +46,9 @@ export type TBudget = TBudgetHours &
     number: string;
     name: string;
     state: TBudgetState;
+    kind: TBudgetKind;
+    /** The deal it was sold in */
+    deal: { id: string; name: string } | null;
     client_id: string;
     client_name: string;
     /** Empty for work that isn't in a project. */
