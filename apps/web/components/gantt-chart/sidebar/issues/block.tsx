@@ -44,6 +44,8 @@ export const IssuesSidebarBlock = observer(function IssuesSidebarBlock(props: Pr
 
   return (
     <div
+      data-row-id={block.id}
+      data-row-group-id={GANTT_SELECT_GROUP}
       className={cn("group/list-block", {
         "rounded-sm bg-layer-1": isDragging,
         "rounded-l-sm border border-r-0 border-accent-strong": getIsIssuePeeked(block.data.id),
@@ -68,14 +70,10 @@ export const IssuesSidebarBlock = observer(function IssuesSidebarBlock(props: Pr
         {enableSelection && selectionHelpers && (
           <div className="absolute left-1 flex items-center gap-2">
             <MultipleSelectEntityAction
-              className={cn(
-                "pointer-events-none opacity-0 transition-opacity group-hover/list-block:pointer-events-auto group-hover/list-block:opacity-100",
-                {
-                  "pointer-events-auto opacity-100": isIssueSelected,
-                }
-              )}
+              className="pointer-events-none opacity-0 transition-opacity group-hover/list-block:pointer-events-auto group-hover/list-block:opacity-100"
               groupId={GANTT_SELECT_GROUP}
               id={block.id}
+              name={block.data.name}
               selectionHelpers={selectionHelpers}
             />
           </div>

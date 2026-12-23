@@ -192,7 +192,7 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
   const cellRef = useRef(null);
   const menuActionRef = useRef<HTMLButtonElement | null>(null);
   // router
-  const { workspaceSlug, projectId } = useParams();
+  const { workspaceSlug } = useParams();
   // hooks
   const { getProjectIdentifierById } = useProject();
   const { getIsIssuePeeked, peekIssue } = useIssueDetail(isEpic ? EIssueServiceType.EPICS : EIssueServiceType.ISSUES);
@@ -244,7 +244,6 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
 
   const disableUserActions = !canEditProperties(issueDetail.project_id ?? undefined);
   const subIssuesCount = issueDetail?.sub_issues_count ?? 0;
-  const isIssueSelected = selectionHelpers.getIsEntitySelected(issueDetail.id);
   const projectIdentifier = getProjectIdentifierById(issueDetail.project_id);
 
   const canSelectIssues = !disableUserActions && !selectionHelpers.isSelectionDisabled;
@@ -263,6 +262,8 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
       {/* Single sticky column containing both identifier and workitem */}
       <td
         id={`issue-${issueId}`}
+        data-row-id={issueId}
+        data-row-group-id={SPREADSHEET_SELECT_GROUP}
         ref={cellRef}
         tabIndex={0}
         className="group/list-block relative left-0 z-10 max-w-lg overflow-y-clip bg-surface-1 md:sticky nth-last-2:[&_.clickable]:border-r-0"
@@ -309,27 +310,16 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
               })}
             >
               {/* select checkbox */}
-              {projectId && canSelectIssues && (
-                <Tooltip
-                  label="Only work items within the current project can be selected."
-                  layout="stacked"
-                  disabled={issueDetail.project_id === projectId}
-                >
-                  <div className="absolute left-0.5 mr-1 grid w-4 flex-shrink-0 place-items-center">
-                    <MultipleSelectEntityAction
-                      className={cn(
-                        "pointer-events-none opacity-0 transition-opacity group-hover/list-block:pointer-events-auto group-hover/list-block:opacity-100",
-                        {
-                          "pointer-events-auto opacity-100": isIssueSelected,
-                        }
-                      )}
-                      groupId={SPREADSHEET_SELECT_GROUP}
-                      id={issueDetail.id}
-                      selectionHelpers={selectionHelpers}
-                      disabled={issueDetail.project_id !== projectId}
-                    />
-                  </div>
-                </Tooltip>
+              {canSelectIssues && !isEpic && (
+                <div className="absolute left-0.5 mr-1 grid w-4 flex-shrink-0 place-items-center">
+                  <MultipleSelectEntityAction
+                    className="pointer-events-none opacity-0 transition-opacity group-hover/list-block:pointer-events-auto group-hover/list-block:opacity-100"
+                    groupId={SPREADSHEET_SELECT_GROUP}
+                    id={issueDetail.id}
+                    name={issueDetail.name}
+                    selectionHelpers={selectionHelpers}
+                  />
+                </div>
               )}
 
               {/* sub issues indentation */}
@@ -391,6 +381,7 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
               "opacity-0 transition-opacity group-hover/spreadsheet-row:opacity-100 focus-within:opacity-100 has-[[aria-expanded=true]]:opacity-100",
               { "opacity-100": isMenuActive }
             )}
+            role="presentation"
             onClick={(e) => e.stopPropagation()}
           >
             {quickActions({

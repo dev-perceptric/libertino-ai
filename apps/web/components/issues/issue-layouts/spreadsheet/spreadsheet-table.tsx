@@ -122,7 +122,6 @@ export const SpreadsheetTable = observer(function SpreadsheetTable(props: Props)
         displayFilters={displayFilters}
         handleDisplayFilterUpdate={handleDisplayFilterUpdate}
         handleDisplayPropertiesUpdate={handleDisplayPropertiesUpdate}
-        canEditProperties={canEditProperties}
         isEstimateEnabled={isEstimateEnabled}
         spreadsheetColumnsList={spreadsheetColumnsList}
         selectionHelpers={selectionHelpers}
@@ -150,8 +149,8 @@ export const SpreadsheetTable = observer(function SpreadsheetTable(props: Props)
       </tbody>
       {canLoadMoreIssues && (
         <tfoot ref={setIntersectionElement}>
-          {Array.from({ length: 3 }).map((_, index) => (
-            <SpreadsheetIssueRowLoader key={index} columnCount={displayPropertiesCount} withConfigColumn />
+          {["1", "2", "3"].map((key) => (
+            <SpreadsheetIssueRowLoader key={key} columnCount={displayPropertiesCount} withConfigColumn />
           ))}
         </tfoot>
       )}
