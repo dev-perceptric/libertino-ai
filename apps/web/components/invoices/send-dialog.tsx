@@ -145,6 +145,8 @@ function SendForm(props: TFormProps) {
       setMoneyOver(problem.amount ?? "0");
       return;
     }
+    // Whatever else is wrong is fixed in the window itself
+    setMoneyOver(undefined);
     // Hours changed, or someone else was first: the page and this window show how it is now
     if (problem.invoice) show(problem.invoice);
     if (code === "missing") {
