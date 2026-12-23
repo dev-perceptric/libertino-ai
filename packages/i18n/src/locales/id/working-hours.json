@@ -41,7 +41,6 @@
       "hours": "Jam per hari",
       "week_of": "Minggu {date}",
       "week_after": "Minggu berikutnya",
-      "day": "{day}, jam",
       "wrong_hours": "Masukkan 0 sampai 24 jam untuk setiap hari.",
       "calendar": "Kalender hari libur",
       "send": "Kirim",

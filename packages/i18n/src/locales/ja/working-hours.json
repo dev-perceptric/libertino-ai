@@ -41,7 +41,6 @@
       "hours": "1日の時間",
       "week_of": "{date}の週",
       "week_after": "その次の週",
-      "day": "{day}、時間",
       "wrong_hours": "各日に0～24時間を入力してください。",
       "calendar": "祝日カレンダー",
       "send": "送信",

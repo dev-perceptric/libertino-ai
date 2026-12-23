@@ -43,7 +43,6 @@ export function WeekFields(props: Props) {
             autoComplete="off"
             maxLength={5}
             label={weekdays.short[day] ?? ""}
-            aria-label={t("working_hours.form.day", { day: weekdays.long[day] })}
             placeholder="0"
             value={hours[day] ?? ""}
             aria-invalid={showsErrors && minutes[day] === undefined}

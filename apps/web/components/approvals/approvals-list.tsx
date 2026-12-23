@@ -108,7 +108,7 @@ export function ApprovalsList(props: Props) {
       ) : (
         <>
           {results.length > 1 && (
-            <div className="px-4">
+            <div className="px-2">
               <Checkbox
                 label={t("approvals.pick_all")}
                 checked={pickedIds.length === results.length}

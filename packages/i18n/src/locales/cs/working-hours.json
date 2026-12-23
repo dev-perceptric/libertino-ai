@@ -41,7 +41,6 @@
       "hours": "Hodiny denně",
       "week_of": "Týden od {date}",
       "week_after": "Další týden",
-      "day": "{day}, hodiny",
       "wrong_hours": "Zadejte pro každý den 0 až 24 hodin.",
       "calendar": "Kalendář svátků",
       "send": "Odeslat",

@@ -41,7 +41,6 @@
       "hours": "Hodiny denne",
       "week_of": "Týždeň od {date}",
       "week_after": "Ďalší týždeň",
-      "day": "{day}, hodiny",
       "wrong_hours": "Zadajte pre každý deň 0 až 24 hodín.",
       "calendar": "Kalendár sviatkov",
       "send": "Odoslať",

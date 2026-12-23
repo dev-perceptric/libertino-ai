@@ -41,7 +41,6 @@
       "hours": "Số giờ mỗi ngày",
       "week_of": "Tuần {date}",
       "week_after": "Tuần sau đó",
-      "day": "{day}, số giờ",
       "wrong_hours": "Nhập từ 0 đến 24 giờ cho mỗi ngày.",
       "calendar": "Lịch ngày lễ",
       "send": "Gửi",

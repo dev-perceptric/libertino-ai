@@ -41,7 +41,6 @@
       "hours": "Godziny dziennie",
       "week_of": "Tydzień z dniem {date}",
       "week_after": "Tydzień później",
-      "day": "{day}, godziny",
       "wrong_hours": "Proszę wpisać od 0 do 24 godzin dla każdego dnia.",
       "calendar": "Kalendarz świąt",
       "send": "Wyślij",

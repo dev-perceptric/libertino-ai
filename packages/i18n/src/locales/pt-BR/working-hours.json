@@ -41,7 +41,6 @@
       "hours": "Horas por dia",
       "week_of": "Semana de {date}",
       "week_after": "Semana seguinte",
-      "day": "{day}, horas",
       "wrong_hours": "Digite de 0 a 24 horas para cada dia.",
       "calendar": "Calendário de feriados",
       "send": "Enviar",

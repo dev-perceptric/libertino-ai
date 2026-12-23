@@ -41,7 +41,6 @@
       "hours": "Günlük saat",
       "week_of": "{date} haftası",
       "week_after": "Sonraki hafta",
-      "day": "{day}, saat",
       "wrong_hours": "Her gün için 0 ile 24 arasında saat girin.",
       "calendar": "Tatil takvimi",
       "send": "Gönder",

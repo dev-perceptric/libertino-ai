@@ -41,7 +41,6 @@
       "hours": "Ore pe zi",
       "week_of": "Săptămâna din {date}",
       "week_after": "Săptămâna următoare",
-      "day": "{day}, ore",
       "wrong_hours": "Introduceți între 0 și 24 de ore pentru fiecare zi.",
       "calendar": "Calendar de sărbători",
       "send": "Trimite",

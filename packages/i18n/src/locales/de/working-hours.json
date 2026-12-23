@@ -41,7 +41,6 @@
       "hours": "Stunden pro Tag",
       "week_of": "Woche vom {date}",
       "week_after": "Woche danach",
-      "day": "{day}, Stunden",
       "wrong_hours": "Geben Sie für jeden Tag 0 bis 24 Stunden ein.",
       "calendar": "Feiertagskalender",
       "send": "Senden",

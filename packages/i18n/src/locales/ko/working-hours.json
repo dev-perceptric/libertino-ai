@@ -41,7 +41,6 @@
       "hours": "하루 시간",
       "week_of": "{date} 주",
       "week_after": "그다음 주",
-      "day": "{day}, 시간",
       "wrong_hours": "날마다 0~24시간을 입력하세요.",
       "calendar": "공휴일 달력",
       "send": "보내기",

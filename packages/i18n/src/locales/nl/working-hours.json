@@ -41,7 +41,6 @@
       "hours": "Uren per dag",
       "week_of": "Week van {date}",
       "week_after": "Week daarna",
-      "day": "{day}, uren",
       "wrong_hours": "Vul voor elke dag 0 tot 24 uur in.",
       "calendar": "Feestdagenkalender",
       "send": "Versturen",

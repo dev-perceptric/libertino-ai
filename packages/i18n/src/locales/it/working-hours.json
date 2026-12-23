@@ -41,7 +41,6 @@
       "hours": "Ore al giorno",
       "week_of": "Settimana del {date}",
       "week_after": "Settimana dopo",
-      "day": "{day}, ore",
       "wrong_hours": "Inserisca da 0 a 24 ore per ogni giorno.",
       "calendar": "Calendario delle festività",
       "send": "Invia",

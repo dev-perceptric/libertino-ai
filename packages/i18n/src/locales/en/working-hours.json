@@ -41,7 +41,6 @@
       "hours": "Hours per day",
       "week_of": "Week of {date}",
       "week_after": "Week after",
-      "day": "{day}, hours",
       "wrong_hours": "Enter 0 to 24 hours for each day.",
       "calendar": "Holiday calendar",
       "send": "Send",

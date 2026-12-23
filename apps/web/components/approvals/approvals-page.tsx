@@ -127,8 +127,8 @@ export const ApprovalsPage = observer(function ApprovalsPage(props: { workspaceS
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-subtle bg-layer-1 px-4 py-2">
               <p className="min-w-0 text-body-xs-regular break-words text-primary">{getStandInText(standIn)}</p>
               <Button
-                variant="ghost"
-                size="lg"
+                variant="secondary"
+                size="md"
                 stretch="auto"
                 label={t("approvals.away.change")}
                 onClick={() => setIsAwayOpen(true)}

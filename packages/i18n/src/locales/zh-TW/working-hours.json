@@ -41,7 +41,6 @@
       "hours": "每天的時數",
       "week_of": "{date} 那一週",
       "week_after": "下一週",
-      "day": "{day}，時數",
       "wrong_hours": "請為每天輸入 0 到 24 小時。",
       "calendar": "假日行事曆",
       "send": "傳送",
