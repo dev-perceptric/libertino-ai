@@ -15,14 +15,17 @@ from django.utils.functional import cached_property
 from rest_framework import serializers, status
 
 # Module imports
+from plane.app.permissions import ROLE
 from plane.app.views.base import BaseAPIView
-from plane.db.models import TimeOffSettings, Workspace
+from plane.db.models import TimeOffSettings, Workspace, WorkspaceMember
 from plane.utils.api import refuse
+from plane.utils.approvals import ApprovalError
 from plane.utils.modules import NeedsModule
+from plane.utils.time_off.access import Reader
 from plane.utils.time_off.kinds import set_up
+from plane.utils.time_off.requests import NO_KIND, TimeOffError
 
 NOT_ON_THE_TEAM = "Pick someone from your team."
-NO_KIND = "Pick a kind of time off from the list."
 NO_NUMBER = "Fill in a number from 0 to 999."
 FOR_ADMINS = "Only admins can do this."
 
@@ -61,6 +64,25 @@ class TimeOffBaseView(NeedsModule, BaseAPIView):
     def time_off_settings(self) -> TimeOffSettings:
         """Made on the first look, together with the four kinds."""
         return set_up(self.workspace)
+
+    @cached_property
+    def reader(self) -> Reader:
+        return Reader(self.request.user, self.kwargs["slug"])
+
+    def team(self, slug):
+        rows = WorkspaceMember.objects.filter(
+            workspace__slug=slug,
+            role__gte=ROLE.MEMBER.value,
+            is_active=True,
+            member__is_active=True,
+            member__is_bot=False,
+        )
+        return rows.select_related("member__avatar_asset")
+
+    def handle_exception(self, exc):
+        if isinstance(exc, (TimeOffError, ApprovalError)):
+            return refuse(exc.message, exc.status)
+        return super().handle_exception(exc)
 
     @staticmethod
     def no_kind():

@@ -125,19 +125,7 @@ class ShareSerializer(serializers.Serializer):
         return value
 
 
-class AllowanceBaseView(TimeOffBaseView):
-    def team(self, slug):
-        rows = WorkspaceMember.objects.filter(
-            workspace__slug=slug,
-            role__gte=ROLE.MEMBER.value,
-            is_active=True,
-            member__is_active=True,
-            member__is_bot=False,
-        )
-        return rows.select_related("member__avatar_asset")
-
-
-class TimeOffAllowancesEndpoint(AllowanceBaseView):
+class TimeOffAllowancesEndpoint(TimeOffBaseView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
     def get(self, request, slug):
         """Your own sums. Everyone's with ``?scope=team``, for admins."""
@@ -208,7 +196,7 @@ class TimeOffAllowancesEndpoint(AllowanceBaseView):
             row.carried_over = data["carried_over"]
 
 
-class TimeOffShareEndpoint(AllowanceBaseView):
+class TimeOffShareEndpoint(TimeOffBaseView):
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def get(self, request, slug):
         """The part of a year's days for someone who starts on a date, to the nearest half."""

@@ -78,7 +78,9 @@ def waiting_id(row_id):
 
 
 class TestCard:
-    def test_the_manager_gets_it_with_days_left_and_who_else_is_away(self, marco, lena, person, send, time_off, holiday):
+    def test_the_manager_gets_it_with_days_left_and_who_else_is_away(
+        self, marco, lena, person, send, time_off, holiday
+    ):
         holiday()
         for name in ("Nora Lind", "Ivo Kern", "Una Moss", "Bo Falk"):
             time_off(person(name), january(7), january(12))

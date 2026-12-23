@@ -35,7 +35,7 @@ def values(kind):
     """What the form sends. Days are in January 2027 unless they're dates."""
 
     def make(first, last=None, preset="holiday", **fields):
-        first, last = [day if isinstance(day, date) else january(day) for day in (first, last or first)]
+        first, last = [january(day) if isinstance(day, int) else day for day in (first, last or first)]
         return {"kind_id": str(kind(preset).id), "first_day": str(first), "last_day": str(last), **fields}
 
     return make
@@ -150,9 +150,7 @@ class TestPreview:
         assert preview(marco, 5, 6).data["problem"] == (
             "You have time off from January 4, 2027 until January 5, 2027 already."
         )
-        assert preview(marco, 9, 10).data["problem"] == (
-            "There's no work on those days, so you don't need time off."
-        )
+        assert preview(marco, 9, 10).data["problem"] == ("There's no work on those days, so you don't need time off.")
         assert preview(marco, 9, 8).data["problem"] == "The last day can't be before the first."
         assert preview(marco, "soon").status_code == 400
 
@@ -165,6 +163,7 @@ class TestPreview:
 
     def test_below_zero_says_by_how_much(self, ws, marco, preview, admin, kind, time_off, clock, send):
         """25 given and 5 carried, and 28 days after those ended."""
+        client_for(marco).get(f"{URL}allowances/")
         clock(2027, 1, 2, 12)
         time_off(marco, date(2027, 4, 5), date(2027, 5, 7))
         data = preview(marco, date(2027, 6, 7), date(2027, 6, 9)).data
@@ -274,7 +273,13 @@ class TestSending:
         assert (response.status_code, response.data["error"]) == (400, text)
 
     def test_no_days_or_nonsense(self, marco, values):
-        for fields in ({"first_day": None}, {"first_day": "soon"}, {"last_day": ""}, {"kind_id": "x"}, {"minutes": "a"}):
+        for fields in (
+            {"first_day": None},
+            {"first_day": "soon"},
+            {"last_day": ""},
+            {"kind_id": "x"},
+            {"minutes": "a"},
+        ):
             response = client_for(marco).post(REQUESTS, {**values(4), **fields}, format="json")
             assert response.status_code == 400 and set(response.data) == {"error"}
 
@@ -506,9 +511,7 @@ class TestEvents:
         ids = []
         assert self.published(events, lambda: ids.append(send(marco, 4, 8, note="Skiing").data["id"])) == []
         client = client_for(marco)
-        assert (
-            self.published(events, lambda: client.patch(f"{REQUESTS}{ids[0]}/", {"note": "x"}, format="json")) == []
-        )
+        assert self.published(events, lambda: client.patch(f"{REQUESTS}{ids[0]}/", {"note": "x"}, format="json")) == []
         assert self.published(events, lambda: act(marco, ids[0], "withdraw")) == []
         assert self.published(events, lambda: send(ws.owner, 4, 8, person_id=str(marco.id))) == [("approved", [])]
         row = TimeOff.objects.get(state="approved")

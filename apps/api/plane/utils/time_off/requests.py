@@ -43,7 +43,7 @@ from plane.utils.time_off.away import (
     span,
     time_off_rows,
 )
-from plane.utils.time_off.count import collide
+from plane.utils.time_off.count import WHOLE, collide, part_of
 
 DAYS = ("first_day", "last_day", "first_is_half", "last_is_half", "minutes")
 # Values the history leaves out. It only says that they changed
@@ -101,9 +101,16 @@ def others_of(row: TimeOff, states: Iterable[str]) -> list[TimeOff]:
 def in_the_way(row: TimeOff, states: Iterable[str]) -> TimeOff | None:
     """Another absence that needs the same time. Working elsewhere is never in the way."""
     others = others_of(row, states) if row.kind.type == TimeOffType.AWAY else []
+    if not others:
+        return None
     calendar, today = calendar_for(row.workspace, [row, *others]), today_of(row.person)
-    own = span(row, calendar, today)
-    return next((other for other in others if collide(own, span(other, calendar, today))), None)
+    own, spans = span(row, calendar, today), [span(other, calendar, today) for other in others]
+    # Two halves can fill the day where these begin or end
+    full = [day for day in own[:2] if part_of(*own, day) + sum(part_of(*days, day) for days in spans) > WHOLE]
+    for other, days in zip(others, spans):
+        if collide(own, days) or any(part_of(*days, day) for day in full):
+            return other
+    return None
 
 
 def _refuse_overlap(other: TimeOff, actor: User) -> None:
@@ -277,7 +284,10 @@ def sick_now(person: User, workspace) -> TimeOff | None:
         person=person, state=TimeOffState.APPROVED, approved_as=TimeOffApprovedAs.SICK
     )
     today = today_of(person)
-    row = rows.filter(last_day=None).order_by("-first_day").first() or rows.filter(first_day__lte=today, last_day__gt=today).first()
+    row = (
+        rows.filter(last_day=None).order_by("-first_day").first()
+        or rows.filter(first_day__lte=today, last_day__gt=today).first()
+    )
     # An open one is over once other time off began
     return row if row and (row.last_day or counted_until(row, today) >= today) else None
 

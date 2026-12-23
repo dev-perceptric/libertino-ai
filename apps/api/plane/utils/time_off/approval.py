@@ -35,9 +35,10 @@ def asked_afterwards(row: TimeOff) -> bool:
 class Facts:
     """What's around these requests. Loads everything for all of them together, once a card needs it."""
 
-    def __init__(self, rows: list[TimeOff]):
+    def __init__(self, rows: list[TimeOff], balances: Balances | None = None):
         self.rows = rows
         self.workspace = rows[0].workspace
+        self._given = balances
 
     @cached_property
     def calendar(self):
@@ -45,7 +46,7 @@ class Facts:
 
     @cached_property
     def _balances(self) -> Balances:
-        return Balances(self.workspace, list({row.person_id: row.person for row in self.rows}.values()))
+        return self._given or Balances(self.workspace, list({row.person_id: row.person for row in self.rows}.values()))
 
     def days(self, row: TimeOff) -> tuple:
         return row.first_day, counted_until(row, today_of(row.person))

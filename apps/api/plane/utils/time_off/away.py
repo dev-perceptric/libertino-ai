@@ -51,7 +51,10 @@ def _later_absences(first_day, **whose):
 
 
 def time_off_rows(workspace_id=None):
-    """Time off, of one workspace or by id, with what's needed to count it. An open sick day stops where other time off begins."""
+    """Time off with what's needed to count it. An open sick day stops where other time off begins.
+
+    Without a workspace, filter by ids you know are from one.
+    """
     later = _later_absences(
         OuterRef("first_day"), workspace_id=OuterRef("workspace_id"), person_id=OuterRef("person_id")
     )
@@ -311,7 +314,9 @@ def work_data(items: QuerySet[Issue], reader: User) -> dict:
     """Work items as this reader may see them. Those in projects they can't open are only counted."""
     items = list(items)
     # One more query, since visible_issue_q can find an item twice
-    visible = set(Issue.objects.filter(visible_issue_q(reader), id__in=[item.id for item in items]).values_list("id", flat=True))
+    visible = set(
+        Issue.objects.filter(visible_issue_q(reader), id__in=[item.id for item in items]).values_list("id", flat=True)
+    )
     shown = [item for item in items if item.id in visible]
     return {
         "items": [
