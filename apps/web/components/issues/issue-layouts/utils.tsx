@@ -540,6 +540,9 @@ const handleSortOrder = (
 export const getIssueBlockId = (issueId: string | undefined, groupId: string | undefined, subGroupId?: string) =>
   `issue_${issueId}_${groupId}_${subGroupId}`;
 
+/** One column, or one column of a swimlane. A flat board passes "null" as its swimlane. */
+export const getKanbanCellId = (groupId: string, subGroupId: string = "null") => `${groupId}__${subGroupId}`;
+
 /**
  * returns empty Array if groupId is None
  * @param groupId

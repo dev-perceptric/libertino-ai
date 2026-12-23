@@ -4,11 +4,15 @@
  * See the LICENSE file for details.
  */
 
+import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent, RefObject } from "react";
 import { useCallback, useEffect, useMemo } from "react";
+// plane imports
+import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 // hooks
 import { useMultipleSelectStore } from "@/hooks/store/use-multiple-select-store";
-//
-import useReloadConfirmations from "./use-reload-confirmation";
+// store
+import { MAX_BULK_ITEMS } from "@/store/multiple_select.store";
 
 export type TEntityDetails = {
   entityID: string;
@@ -16,374 +20,214 @@ export type TEntityDetails = {
 };
 
 type Props = {
-  containerRef: React.MutableRefObject<HTMLElement | null>;
+  containerRef: RefObject<HTMLElement | null>;
   disabled: boolean;
   entities: Record<string, string[]>; // { groupID: entityIds[] }
-};
-
-export type TSelectionSnapshot = {
-  isSelectionActive: boolean;
-  selectedEntityIds: string[];
+  /** Leaves out what the person can't change. */
+  isSelectable?: (entityID: string) => boolean;
+  /** Columns stand side by side, so the arrow keys and ranges stay in one. */
+  stayInGroup?: boolean;
 };
 
 export type TSelectionHelper = {
   handleClearSelection: () => void;
-  handleEntityClick: (event: React.MouseEvent, entityID: string, groupId: string) => void;
+  handleEntityClick: (event: MouseEvent | ReactKeyboardEvent, entityID: string, groupId: string) => void;
   getIsEntitySelected: (entityID: string) => boolean;
   getIsEntityActive: (entityID: string) => boolean;
   handleGroupClick: (groupID: string) => void;
   isGroupSelected: (groupID: string) => "empty" | "partial" | "complete";
+  isGroupSelectable: (groupID: string) => boolean;
+  /** Once something is selected, every checkbox shows. */
+  getIsSelectionActive: () => boolean;
   isSelectionDisabled: boolean;
 };
 
-export const useMultipleSelect = (props: Props) => {
-  const { containerRef, disabled, entities } = props;
-  // router
-  // const router = useAppRouter();
+const STEPS: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 };
+
+/** Things in a row that use these keys themselves. */
+const OWN_KEYS = "button, input, select, textarea, [contenteditable], [role='checkbox'], [role='combobox']";
+
+/** In a table, the first cell stands for the whole row. */
+const rowOf = (target: EventTarget | null): HTMLElement | null =>
+  target instanceof Element
+    ? (target.closest<HTMLElement>("[data-row-id]") ??
+      target.closest("tr")?.querySelector<HTMLElement>("[data-row-id]") ??
+      null)
+    : null;
+
+const detailsOf = (row: HTMLElement): TEntityDetails => ({
+  entityID: row.dataset.rowId ?? "",
+  groupID: row.dataset.rowGroupId ?? "",
+});
+
+const focusRow = (row: HTMLElement): void => {
+  const target = row.matches("a, td") ? row : row.querySelector("a");
+  target?.focus();
+  target?.scrollIntoView({ block: "nearest" });
+};
+
+export const useMultipleSelect = (props: Props): TSelectionHelper => {
+  const { containerRef, disabled, entities, isSelectable, stayInGroup = false } = props;
   // store hooks
+  const store = useMultipleSelectStore();
   const {
-    selectedEntityIds,
-    updateSelectedEntityDetails,
-    bulkUpdateSelectedEntityDetails,
-    getActiveEntityDetails,
+    selectEntities,
+    deselectEntities,
     updateActiveEntityDetails,
-    getPreviousActiveEntity,
-    updatePreviousActiveEntity,
-    getNextActiveEntity,
-    updateNextActiveEntity,
     getLastSelectedEntityDetails,
     clearSelection,
     getIsEntitySelected,
     getIsEntityActive,
-    getEntityDetailsFromEntityID,
-  } = useMultipleSelectStore();
-
-  useReloadConfirmations(
-    selectedEntityIds && selectedEntityIds.length > 0,
-    "Are you sure you want to leave? Your current bulk operation selections will be lost.",
-    true,
-    () => {
-      clearSelection();
-    }
-  );
-
-  const groups = useMemo(() => Object.keys(entities), [entities]);
+  } = store;
+  // plane hooks
+  const { t } = useTranslation();
 
   const entitiesList: TEntityDetails[] = useMemo(
     () =>
-      groups?.flatMap((groupID) =>
-        entities?.[groupID]?.map((entityID) => ({
-          entityID,
-          groupID,
-        }))
+      Object.entries(entities).flatMap(([groupID, entityIDs]) =>
+        (entityIDs ?? [])
+          .filter((entityID) => !isSelectable || isSelectable(entityID))
+          .map((entityID) => ({ entityID, groupID }))
       ),
-    [entities, groups]
+    [entities, isSelectable]
   );
 
-  const getPreviousAndNextEntities = useCallback(
-    (entityID: string) => {
-      const currentEntityIndex = entitiesList.findIndex((entity) => entity?.entityID === entityID);
-
-      // entity position
-      const isFirstEntity = currentEntityIndex === 0;
-      const isLastEntity = currentEntityIndex === entitiesList.length - 1;
-
-      let previousEntity: TEntityDetails | null = null;
-      let nextEntity: TEntityDetails | null = null;
-
-      if (isLastEntity) {
-        nextEntity = null;
-      } else {
-        nextEntity = entitiesList[currentEntityIndex + 1];
-      }
-
-      if (isFirstEntity) {
-        previousEntity = null;
-      } else {
-        previousEntity = entitiesList[currentEntityIndex - 1];
-      }
-
-      return {
-        previousEntity,
-        nextEntity,
-      };
+  const select = useCallback(
+    (selected: TEntityDetails[]) => {
+      if (selectEntities(selected)) return;
+      setToast({
+        type: "info",
+        title: t("bulk_changes.select.limit_title"),
+        message: t("bulk_changes.select.limit", { max: MAX_BULK_ITEMS }),
+      });
     },
-    [entitiesList]
+    [selectEntities, t]
   );
 
-  const handleActiveEntityChange = useCallback(
-    (entityDetails: TEntityDetails | null, shouldScroll: boolean = true) => {
-      if (disabled) return;
-
-      if (!entityDetails) {
-        updateActiveEntityDetails(null);
-        updatePreviousActiveEntity(null);
-        updateNextActiveEntity(null);
-        return;
-      }
-
-      updateActiveEntityDetails(entityDetails);
-
-      // scroll to get the active element in view
-      const activeElement = document.querySelector(
-        `[data-entity-id="${entityDetails.entityID}"][data-entity-group-id="${entityDetails.groupID}"]`
-      );
-      if (activeElement && containerRef.current && shouldScroll) {
-        const SCROLL_OFFSET = 200;
-        const containerRect = containerRef.current.getBoundingClientRect();
-        const elementRect = activeElement.getBoundingClientRect();
-
-        const isInView =
-          elementRect.top >= containerRect.top + SCROLL_OFFSET &&
-          elementRect.bottom <= containerRect.bottom - SCROLL_OFFSET;
-
-        if (!isInView) {
-          containerRef.current.scrollBy({
-            top: elementRect.top < containerRect.top + SCROLL_OFFSET ? -50 : 50,
-          });
-        }
-      }
-
-      const { previousEntity: previousActiveEntity, nextEntity: nextActiveEntity } = getPreviousAndNextEntities(
-        entityDetails.entityID
-      );
-      updatePreviousActiveEntity(previousActiveEntity);
-      updateNextActiveEntity(nextActiveEntity);
-    },
-    [
-      containerRef,
-      disabled,
-      getPreviousAndNextEntities,
-      updateActiveEntityDetails,
-      updateNextActiveEntity,
-      updatePreviousActiveEntity,
-    ]
-  );
-
-  const handleEntitySelection = useCallback(
-    (
-      entityDetails: TEntityDetails | TEntityDetails[],
-      shouldScroll: boolean = true,
-      forceAction: "force-add" | "force-remove" | null = null
-    ) => {
-      if (disabled) return;
-
-      if (Array.isArray(entityDetails)) {
-        bulkUpdateSelectedEntityDetails(entityDetails, forceAction === "force-add" ? "add" : "remove");
-        if (forceAction === "force-add" && entityDetails.length > 0) {
-          handleActiveEntityChange(entityDetails[entityDetails.length - 1], shouldScroll);
-        }
-        return;
-      }
-
-      if (forceAction) {
-        if (forceAction === "force-add") {
-          updateSelectedEntityDetails(entityDetails, "add");
-          handleActiveEntityChange(entityDetails, shouldScroll);
-        }
-        if (forceAction === "force-remove") {
-          updateSelectedEntityDetails(entityDetails, "remove");
-        }
-        return;
-      }
-
-      const isSelected = getIsEntitySelected(entityDetails.entityID);
-      if (isSelected) {
-        updateSelectedEntityDetails(entityDetails, "remove");
-        handleActiveEntityChange(entityDetails, shouldScroll);
-      } else {
-        updateSelectedEntityDetails(entityDetails, "add");
-        handleActiveEntityChange(entityDetails, shouldScroll);
-      }
-    },
-    [
-      bulkUpdateSelectedEntityDetails,
-      disabled,
-      getIsEntitySelected,
-      handleActiveEntityChange,
-      updateSelectedEntityDetails,
-    ]
+  const toggle = useCallback(
+    (toggled: TEntityDetails[], isSelected: boolean) =>
+      isSelected ? deselectEntities(toggled.map((entity) => entity.entityID)) : select(toggled),
+    [deselectEntities, select]
   );
 
   /**
-   * @description toggle entity selection
-   * @param {React.MouseEvent} event
-   * @param {string} entityID
-   * @param {string} groupID
+   * @description toggle entity selection, or everything since the last one with shift
    */
   const handleEntityClick = useCallback(
-    (e: React.MouseEvent, entityID: string, groupID: string) => {
+    (e: MouseEvent | ReactKeyboardEvent, entityID: string, groupID: string) => {
       if (disabled) return;
-      const lastSelectedEntityDetails = getLastSelectedEntityDetails();
-      if (e.shiftKey && lastSelectedEntityDetails) {
-        const currentEntityIndex = entitiesList.findIndex((entity) => entity?.entityID === entityID);
-
-        const lastEntityIndex = entitiesList.findIndex(
-          (entity) => entity?.entityID === lastSelectedEntityDetails.entityID
-        );
-        if (lastEntityIndex < currentEntityIndex) {
-          for (let i = lastEntityIndex + 1; i <= currentEntityIndex; i++) {
-            const entityDetails = entitiesList[i];
-            if (entityDetails) {
-              handleEntitySelection(entityDetails, false);
-            }
-          }
-        } else if (lastEntityIndex > currentEntityIndex) {
-          for (let i = currentEntityIndex; i <= lastEntityIndex - 1; i++) {
-            const entityDetails = entitiesList[i];
-            if (entityDetails) {
-              handleEntitySelection(entityDetails, false);
-            }
-          }
-        } else {
-          const startIndex = lastEntityIndex + 1;
-          const endIndex = currentEntityIndex;
-          for (let i = startIndex; i <= endIndex; i++) {
-            const entityDetails = entitiesList[i];
-            if (entityDetails) {
-              handleEntitySelection(entityDetails, false);
-            }
-          }
-        }
-        return;
-      }
-
-      handleEntitySelection({ entityID, groupID }, false);
+      const isSelected = getIsEntitySelected(entityID);
+      const last = getLastSelectedEntityDetails();
+      const range = stayInGroup ? entitiesList.filter((entity) => entity.groupID === groupID) : entitiesList;
+      const ends = [last, { entityID, groupID }].map((details) =>
+        range.findIndex((entity) => entity.entityID === details?.entityID && entity.groupID === details?.groupID)
+      );
+      const from = Math.min(...ends);
+      // Work items under another one aren't in the list, so a range can't start or end there
+      const isRange = e.shiftKey && last && from >= 0;
+      toggle(isRange ? range.slice(from, Math.max(...ends) + 1) : [{ entityID, groupID }], isSelected);
     },
-    [disabled, entitiesList, handleEntitySelection, getLastSelectedEntityDetails]
+    [disabled, entitiesList, getIsEntitySelected, getLastSelectedEntityDetails, stayInGroup, toggle]
   );
 
   /**
    * @description check if any entity of the group is selected
    * @param {string} groupID
-   * @returns {boolean}
    */
   const isGroupSelected = useCallback(
     (groupID: string) => {
       const groupEntities = entitiesList.filter((entity) => entity.groupID === groupID);
-      const totalSelected = groupEntities.filter((entity) => getIsEntitySelected(entity?.entityID ?? "")).length;
-      if (totalSelected === 0) return "empty";
-      if (totalSelected === groupEntities.length) return "complete";
-      return "partial";
+      const totalSelected = groupEntities.filter((entity) => getIsEntitySelected(entity.entityID)).length;
+      if (!totalSelected) return "empty";
+      return totalSelected === groupEntities.length ? "complete" : "partial";
     },
     [entitiesList, getIsEntitySelected]
   );
 
+  const isGroupSelectable = useCallback(
+    (groupID: string) => !disabled && entitiesList.some((entity) => entity.groupID === groupID),
+    [disabled, entitiesList]
+  );
+
   /**
-   * @description toggle group selection
+   * @description select the whole group, or nothing of it
    * @param {string} groupID
    */
   const handleGroupClick = useCallback(
     (groupID: string) => {
       if (disabled) return;
-
-      const groupEntities = entitiesList.filter((entity) => entity.groupID === groupID);
-      const groupSelectionStatus = isGroupSelected(groupID);
-      handleEntitySelection(groupEntities, false, groupSelectionStatus === "empty" ? "force-add" : "force-remove");
+      toggle(
+        entitiesList.filter((entity) => entity.groupID === groupID),
+        isGroupSelected(groupID) === "complete"
+      );
     },
-    [disabled, entitiesList, handleEntitySelection, isGroupSelected]
+    [disabled, entitiesList, isGroupSelected, toggle]
   );
 
-  // select entities on shift + arrow up/down key press
+  // Arrow keys go through the rows, with shift they select on the way, and space selects. Menus and dialogs are
+  // outside of the list, so their keys never get here
   useEffect(() => {
-    if (disabled) return;
+    const container = containerRef.current;
+    if (disabled || !container) return;
+
+    const handleFocus = (e: FocusEvent) => {
+      const row = rowOf(e.target);
+      const isKeyboard = e.target instanceof Element && e.target.matches(":focus-visible");
+      updateActiveEntityDetails(row && isKeyboard ? detailsOf(row) : null);
+    };
+    const handleBlur = () => updateActiveEntityDetails(null);
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!e.shiftKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || !(e.target instanceof Element)) return;
+      const row = rowOf(e.target);
+      if (!row || e.target.closest(OWN_KEYS)) return;
+      const details = detailsOf(row);
+      const step = STEPS[e.key];
 
-      const activeEntityDetails = getActiveEntityDetails();
-      const nextActiveEntity = getNextActiveEntity();
-      const previousActiveEntity = getPreviousActiveEntity();
+      if (e.key === " ") {
+        e.preventDefault();
+        if (!isSelectable || isSelectable(details.entityID)) toggle([details], getIsEntitySelected(details.entityID));
+        return;
+      }
+      // The table moves through its cells on its own
+      if (!step || (!e.shiftKey && row.matches("tr"))) return;
 
-      if (e.key === "ArrowDown" && activeEntityDetails) {
-        if (!nextActiveEntity) return;
-        handleEntitySelection(nextActiveEntity);
-      }
-      if (e.key === "ArrowUp" && activeEntityDetails) {
-        if (!previousActiveEntity) return;
-        handleEntitySelection(previousActiveEntity);
-      }
+      const rows = [...container.querySelectorAll<HTMLElement>("[data-row-id]")].filter(
+        (other) => !stayInGroup || other.dataset.rowGroupId === details.groupID
+      );
+      const next = rows[rows.indexOf(row) + step];
+      e.preventDefault();
+      e.stopPropagation();
+      if (!next) return;
+      if (e.shiftKey)
+        select([details, detailsOf(next)].filter(({ entityID }) => !isSelectable || isSelectable(entityID)));
+      focusRow(next);
     };
-    window.addEventListener("keydown", handleKeyDown);
 
+    container.addEventListener("focusin", handleFocus);
+    container.addEventListener("focusout", handleBlur);
+    container.addEventListener("keydown", handleKeyDown);
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
+      container.removeEventListener("focusin", handleFocus);
+      container.removeEventListener("focusout", handleBlur);
+      container.removeEventListener("keydown", handleKeyDown);
+      updateActiveEntityDetails(null);
     };
   }, [
+    containerRef,
     disabled,
-    getActiveEntityDetails,
-    handleEntitySelection,
-    getLastSelectedEntityDetails,
-    getNextActiveEntity,
-    getPreviousActiveEntity,
+    getIsEntitySelected,
+    isSelectable,
+    select,
+    stayInGroup,
+    toggle,
+    updateActiveEntityDetails,
   ]);
-
-  useEffect(() => {
-    if (disabled) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.shiftKey) return;
-      const activeEntityDetails = getActiveEntityDetails();
-      // set active entity id to the first entity
-      if (["ArrowUp", "ArrowDown"].includes(e.key) && !activeEntityDetails) {
-        const firstElementDetails = entitiesList[0];
-        if (!firstElementDetails) return;
-        handleActiveEntityChange(firstElementDetails);
-      }
-
-      if (e.key === "ArrowDown" && activeEntityDetails) {
-        if (!activeEntityDetails) return;
-        const { nextEntity: nextActiveEntity } = getPreviousAndNextEntities(activeEntityDetails.entityID);
-        if (nextActiveEntity) {
-          handleActiveEntityChange(nextActiveEntity);
-        }
-      }
-
-      if (e.key === "ArrowUp" && activeEntityDetails) {
-        if (!activeEntityDetails) return;
-        const { previousEntity: previousActiveEntity } = getPreviousAndNextEntities(activeEntityDetails.entityID);
-        if (previousActiveEntity) {
-          handleActiveEntityChange(previousActiveEntity);
-        }
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [disabled, getActiveEntityDetails, entitiesList, groups, getPreviousAndNextEntities, handleActiveEntityChange]);
-
-  // clear selection on route change
-  // useEffect(() => {
-  //   const handleRouteChange = () => clearSelection();
-
-  //   router.events.on("routeChangeComplete", handleRouteChange);
-
-  //   return () => {
-  //     router.events.off("routeChangeComplete", handleRouteChange);
-  //   };
-  // }, [clearSelection, router.events]);
-
-  // when entities list change, remove entityIds from the selected entities array, which are not present in the new list
-  useEffect(() => {
-    if (disabled) return;
-    selectedEntityIds.map((entityID) => {
-      const isEntityPresent = entitiesList.find((en) => en?.entityID === entityID);
-      if (!isEntityPresent) {
-        const entityDetails = getEntityDetailsFromEntityID(entityID);
-        if (entityDetails) {
-          handleEntitySelection(entityDetails);
-        }
-      }
-    });
-  }, [disabled, entitiesList, getEntityDetailsFromEntityID, handleEntitySelection, selectedEntityIds]);
 
   /**
    * @description helper functions for selection
    */
-  const helpers: TSelectionHelper = useMemo(
+  return useMemo(
     () => ({
       handleClearSelection: clearSelection,
       handleEntityClick,
@@ -391,6 +235,8 @@ export const useMultipleSelect = (props: Props) => {
       getIsEntityActive,
       handleGroupClick,
       isGroupSelected,
+      isGroupSelectable,
+      getIsSelectionActive: () => store.isSelectionActive,
       isSelectionDisabled: disabled,
     }),
     [
@@ -400,9 +246,9 @@ export const useMultipleSelect = (props: Props) => {
       getIsEntitySelected,
       handleEntityClick,
       handleGroupClick,
+      isGroupSelectable,
       isGroupSelected,
+      store,
     ]
   );
-
-  return helpers;
 };

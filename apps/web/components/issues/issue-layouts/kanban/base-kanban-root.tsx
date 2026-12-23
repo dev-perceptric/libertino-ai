@@ -11,12 +11,15 @@ import { autoScrollForElements } from "@atlaskit/pragmatic-drag-and-drop-auto-sc
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import { EIssueFilterType, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
-import type { EIssuesStoreType } from "@plane/types";
+import type { EIssuesStoreType, TGroupedIssues } from "@plane/types";
 import { EIssueServiceType, EIssueLayoutTypes } from "@plane/types";
+// components
+import { MultipleSelectGroup, SelectionContext } from "@/components/core/multiple-select";
 //hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useIssues } from "@/hooks/store/use-issues";
 import { useUserPermissions } from "@/hooks/store/user";
+import { useBulkOperationStatus } from "@/hooks/use-bulk-operation-status";
 import { useGroupIssuesDragNDrop } from "@/hooks/use-group-dragndrop";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { useIssuesActions } from "@/hooks/use-issues-actions";
@@ -26,6 +29,7 @@ import { useIssuesActions } from "@/hooks/use-issues-actions";
 import { DeleteIssueModal } from "../../delete-issue-modal";
 import { IssueLayoutHOC } from "../issue-layout-HOC";
 import type { IQuickActionProps, TRenderQuickActions } from "../list/list-view-types";
+import { getKanbanCellId } from "../utils";
 //components
 import { KanBan } from "./default";
 import { KanbanDeleteDropZone } from "./kanban-delete-drop-zone";
@@ -64,6 +68,8 @@ export const BaseKanBanRoot = observer(function BaseKanBanRoot(props: IBaseKanBa
   } = props;
   // router
   const { workspaceSlug, projectId } = useParams();
+  // hooks
+  const isBulkOperationsEnabled = useBulkOperationStatus();
   // store hooks
   const storeType = useIssueStoreType() as KanbanStoreType;
   const { allowPermissions } = useUserPermissions();
@@ -207,6 +213,17 @@ export const BaseKanBanRoot = observer(function BaseKanBanRoot(props: IBaseKanBa
 
   const collapsedGroups = issuesFilter?.issueFilters?.kanbanFilters || EMPTY_KANBAN_FILTERS;
 
+  const cells: Record<string, string[]> = Object.fromEntries(
+    Object.entries<string[] | TGroupedIssues>(groupedIssueIds ?? {}).flatMap(([groupId, issueIds]) =>
+      Array.isArray(issueIds)
+        ? [[getKanbanCellId(groupId), issueIds]]
+        : Object.entries(issueIds).map(([subGroupId, subIssueIds]) => [
+            getKanbanCellId(groupId, subGroupId),
+            subIssueIds,
+          ])
+    )
+  );
+
   return (
     <>
       <DeleteIssueModal
@@ -218,38 +235,50 @@ export const BaseKanBanRoot = observer(function BaseKanBanRoot(props: IBaseKanBa
       />
       <KanbanDeleteDropZone onRequestDelete={handleRequestDelete} />
       <IssueLayoutHOC layout={EIssueLayoutTypes.KANBAN}>
-        <div
-          className={`horizontal-scrollbar relative scrollbar-sm flex h-full w-full ${sub_group_by ? "vertical-scrollbar overflow-y-auto" : "overflow-x-auto overflow-y-hidden"}`}
-          ref={scrollableContainerRef}
+        <MultipleSelectGroup
+          containerRef={scrollableContainerRef}
+          entities={cells}
+          disabled={!isBulkOperationsEnabled || isEpic}
+          isSelectable={(issueId) => !!canEditProperties(issueMap[issueId]?.project_id ?? undefined)}
+          stayInGroup
         >
-          <div className="relative h-full w-max min-w-full">
-            <div className="h-full w-max">
-              <KanBanView
-                issuesMap={issueMap}
-                groupedIssueIds={groupedIssueIds ?? {}}
-                getGroupIssueCount={issues.getGroupIssueCount}
-                displayProperties={displayProperties}
-                sub_group_by={sub_group_by}
-                group_by={group_by}
-                orderBy={orderBy}
-                updateIssue={updateIssue}
-                quickActions={renderQuickActions}
-                handleCollapsedGroups={handleCollapsedGroups}
-                collapsedGroups={collapsedGroups}
-                enableQuickIssueCreate={enableQuickAdd}
-                showEmptyGroup={userDisplayFilters?.show_empty_groups ?? true}
-                quickAddCallback={quickAddIssue}
-                disableIssueCreation={!enableIssueCreation || !isEditingAllowed || isCompletedCycle}
-                canEditProperties={canEditProperties}
-                addIssuesToView={addIssuesToView}
-                scrollableContainerRef={scrollableContainerRef}
-                handleOnDrop={handleOnDrop}
-                loadMoreIssues={fetchMoreIssues}
-                isEpic={isEpic}
-              />
-            </div>
-          </div>
-        </div>
+          {(helpers) => (
+            <SelectionContext.Provider value={helpers}>
+              <div
+                className={`horizontal-scrollbar relative scrollbar-sm flex h-full w-full ${sub_group_by ? "vertical-scrollbar overflow-y-auto" : "overflow-x-auto overflow-y-hidden"}`}
+                ref={scrollableContainerRef}
+              >
+                <div className="relative h-full w-max min-w-full">
+                  <div className="h-full w-max">
+                    <KanBanView
+                      issuesMap={issueMap}
+                      groupedIssueIds={groupedIssueIds ?? {}}
+                      getGroupIssueCount={issues.getGroupIssueCount}
+                      displayProperties={displayProperties}
+                      sub_group_by={sub_group_by}
+                      group_by={group_by}
+                      orderBy={orderBy}
+                      updateIssue={updateIssue}
+                      quickActions={renderQuickActions}
+                      handleCollapsedGroups={handleCollapsedGroups}
+                      collapsedGroups={collapsedGroups}
+                      enableQuickIssueCreate={enableQuickAdd}
+                      showEmptyGroup={userDisplayFilters?.show_empty_groups ?? true}
+                      quickAddCallback={quickAddIssue}
+                      disableIssueCreation={!enableIssueCreation || !isEditingAllowed || isCompletedCycle}
+                      canEditProperties={canEditProperties}
+                      addIssuesToView={addIssuesToView}
+                      scrollableContainerRef={scrollableContainerRef}
+                      handleOnDrop={handleOnDrop}
+                      loadMoreIssues={fetchMoreIssues}
+                      isEpic={isEpic}
+                    />
+                  </div>
+                </div>
+              </div>
+            </SelectionContext.Provider>
+          )}
+        </MultipleSelectGroup>
       </IssueLayoutHOC>
     </>
   );

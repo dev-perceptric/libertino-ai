@@ -14,6 +14,7 @@ import { EIssueLayoutTypes } from "@plane/types";
 // components
 import { MultipleSelectGroup } from "@/components/core/multiple-select";
 // hooks
+import { useIssues } from "@/hooks/store/use-issues";
 import { useProject } from "@/hooks/store/use-project";
 import { useBulkOperationStatus } from "@/hooks/use-bulk-operation-status";
 // local imports
@@ -63,6 +64,7 @@ export const SpreadsheetView = observer(function SpreadsheetView(props: Props) {
   const portalRef = useRef<HTMLDivElement | null>(null);
   // store hooks
   const { currentProjectDetails } = useProject();
+  const { issueMap } = useIssues();
   // plane web hooks
   const isBulkOperationsEnabled = useBulkOperationStatus();
 
@@ -86,6 +88,7 @@ export const SpreadsheetView = observer(function SpreadsheetView(props: Props) {
           [SPREADSHEET_SELECT_GROUP]: issueIds,
         }}
         disabled={!isBulkOperationsEnabled || isEpic}
+        isSelectable={(issueId) => canEditProperties(issueMap[issueId]?.project_id ?? undefined)}
       >
         {(helpers) => (
           <>

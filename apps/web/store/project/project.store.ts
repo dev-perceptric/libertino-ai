@@ -14,7 +14,7 @@ import { orderProjects, shouldFilterProject } from "@plane/utils";
 // services
 import type { TProject, TPartialProject } from "@plane/types";
 import { IssueLabelService, IssueService } from "@/services/issue";
-import { ProjectService, ProjectStateService, ProjectArchiveService } from "@/services/project";
+import { ProjectService, ProjectStateService } from "@/services/project";
 // store
 import type { CoreRootStore } from "../root.store";
 
@@ -72,8 +72,7 @@ export interface IProjectStore {
   updateProject: (workspaceSlug: string, projectId: string, data: Partial<TProject>) => Promise<TProject>;
   deleteProject: (workspaceSlug: string, projectId: string) => Promise<void>;
   // archive actions
-  archiveProject: (workspaceSlug: string, projectId: string) => Promise<void>;
-  restoreProject: (workspaceSlug: string, projectId: string) => Promise<void>;
+  setProjectArchivedAt: (projectId: string, archivedAt: string | null) => void;
 }
 
 export class ProjectStore implements IProjectStore {
@@ -90,7 +89,6 @@ export class ProjectStore implements IProjectStore {
   rootStore: CoreRootStore;
   // service
   projectService;
-  projectArchiveService;
   issueLabelService;
   issueService;
   stateService;
@@ -139,7 +137,6 @@ export class ProjectStore implements IProjectStore {
     this.rootStore = _rootStore;
     // services
     this.projectService = new ProjectService();
-    this.projectArchiveService = new ProjectArchiveService();
     this.issueService = new IssueService();
     this.issueLabelService = new IssueLabelService();
     this.stateService = new ProjectStateService();
@@ -594,43 +591,12 @@ export class ProjectStore implements IProjectStore {
   };
 
   /**
-   * Archives a project from specific workspace and updates it in the store
-   * @param workspaceSlug
-   * @param projectId
-   * @returns Promise<void>
+   * Closing a project archives it, opening it again brings it back. The server has done it by now.
    */
-  archiveProject = async (workspaceSlug: string, projectId: string) => {
-    await this.projectArchiveService
-      .archiveProject(workspaceSlug, projectId)
-      .then((response) => {
-        runInAction(() => {
-          set(this.projectMap, [projectId, "archived_at"], response.archived_at);
-          this.rootStore.favorite.removeFavoriteFromStore(projectId);
-        });
-      })
-      .catch((error) => {
-        console.log("Failed to archive project from project store");
-        throw error;
-      });
-  };
-
-  /**
-   * Restores a project from specific workspace and updates it in the store
-   * @param workspaceSlug
-   * @param projectId
-   * @returns Promise<void>
-   */
-  restoreProject = async (workspaceSlug: string, projectId: string) => {
-    await this.projectArchiveService
-      .restoreProject(workspaceSlug, projectId)
-      .then(() => {
-        runInAction(() => {
-          set(this.projectMap, [projectId, "archived_at"], null);
-        });
-      })
-      .catch((error) => {
-        console.log("Failed to restore project from project store");
-        throw error;
-      });
+  setProjectArchivedAt = (projectId: string, archivedAt: string | null) => {
+    runInAction(() => {
+      set(this.projectMap, [projectId, "archived_at"], archivedAt);
+      if (archivedAt) this.rootStore.favorite.removeFavoriteFromStore(projectId);
+    });
   };
 }

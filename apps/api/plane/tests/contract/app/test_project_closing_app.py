@@ -9,6 +9,7 @@
 
 from datetime import timedelta
 from unittest import mock
+from uuid import uuid4
 
 import pytest
 from django.core import mail
@@ -23,6 +24,7 @@ from plane.db.models import (
     IntakeIssue,
     Issue,
     IssueComment,
+    Label,
     Project,
     ProjectClosing,
     ReviewRound,
@@ -55,7 +57,9 @@ from plane.tests.northside import (
     web,
     ws,
 )
+from plane.utils import registry
 from plane.utils.bulk_changes import run_bulk_change
+from plane.utils.closing import CloseCheck
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -198,6 +202,80 @@ class TestClosing:
         assert ProjectClosing.objects.count() == 2
 
 
+class LabelCheck(CloseCheck):
+    """What another feature adds: only what the contract asks for."""
+
+    key = "labels"
+
+    def count(self, record, reader):
+        return Label.objects.filter(project=record).count()
+
+    def url(self, record):
+        return "/labels/"
+
+    def resolve(self, record, actor):
+        Label.objects.filter(project=record).update(deleted_at=timezone.now())
+
+
+class ReturningLabelCheck(LabelCheck):
+    def resolve(self, record, actor):
+        names = list(Label.objects.filter(project=record).values_list("name", flat=True))
+        super().resolve(record, actor)
+        return names
+
+    def reopen(self, record, kept, actor):
+        for name in kept:
+            Label.objects.create(name=name, project=record)
+
+
+class CountingCheck(CloseCheck):
+    key = "labels"
+
+    def count(self, record, reader):
+        return 1
+
+    def url(self, record):
+        return "/labels/"
+
+
+class TestChecksOfOtherFeatures:
+    @pytest.fixture(autouse=True)
+    def label(self, web):
+        return Label.objects.create(name="Print", project=web)
+
+    @pytest.fixture
+    def plug_in(self, monkeypatch):
+        """Add a check the way a feature does."""
+        return lambda check: monkeypatch.setattr(registry, "CLOSE_CHECKS", [f"{__name__}.{check.__name__}"])
+
+    def test_a_check_that_only_takes_care_of_it(self, admin, web, plug_in):
+        plug_in(LabelCheck)
+        (row,) = admin.get(_url(web)).data["open"]
+        assert (row["key"], row["count"], row["url"], row["can_resolve"]) == ("labels", 1, "/labels/", True)
+        assert _close(admin, web, resolve=["labels"]).data["open"] == []
+        assert admin.delete(_url(web)).status_code == 200
+        assert not Label.objects.exists()
+
+    def test_a_check_that_puts_things_back(self, admin, web, plug_in):
+        plug_in(ReturningLabelCheck)
+        _close(admin, web, resolve=["labels"])
+        assert not Label.objects.exists()
+        admin.delete(_url(web))
+        assert Label.objects.get().name == "Print"
+
+    def test_nothing_comes_back_that_was_left_as_it_is(self, admin, web, plug_in):
+        plug_in(ReturningLabelCheck)
+        _close(admin, web)
+        admin.delete(_url(web))
+        assert Label.objects.count() == 1
+
+    def test_a_check_that_only_counts(self, admin, web, plug_in):
+        plug_in(CountingCheck)
+        (row,) = admin.get(_url(web)).data["open"]
+        assert row["can_resolve"] is False
+        assert _close(admin, web, resolve=["labels"]).status_code == 400
+
+
 class TestFinishingTheWork:
     @pytest.fixture
     def later(self, django_capture_on_commit_callbacks):
@@ -323,7 +401,10 @@ class TestAccess:
 
     def test_a_secret_project_is_not_given_away(self, web, person):
         Project.objects.filter(pk=web.id).update(network=0)
-        assert client_for(person()).get(_url(web)).status_code == 404
+        outsider = client_for(person())
+        secret, unknown = outsider.get(_url(web)), outsider.get(f"{BASE}/projects/{uuid4()}/close/")
+        assert secret.status_code == unknown.status_code == 404
+        assert secret.data == unknown.data and secret.data["error"]
 
     def test_members_get_a_reason(self, web, person):
         response = _close(client_for(person(projects=[web])), web)

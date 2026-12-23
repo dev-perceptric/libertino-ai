@@ -23,7 +23,6 @@ import type {
   TIssuePaginationData,
   TGroupedIssueCount,
   TPaginationData,
-  TBulkOperationsPayload,
   IBlockUpdateDependencyData,
 } from "@plane/types";
 import { EIssueServiceType, EIssueLayoutTypes } from "@plane/types";
@@ -236,7 +235,6 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
       issueArchive: action.bound,
       removeBulkIssues: action.bound,
       bulkArchiveIssues: action.bound,
-      bulkUpdateProperties: action.bound,
 
       addIssueToCycle: action.bound,
       removeIssueFromCycle: action.bound,
@@ -711,44 +709,6 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
           false
         );
         this.removeIssueFromList(issueId);
-      });
-    });
-  };
-
-  /**
-   * @description bulk update properties of selected issues
-   * @param {TBulkOperationsPayload} data
-   */
-  bulkUpdateProperties = async (workspaceSlug: string, projectId: string, data: TBulkOperationsPayload) => {
-    const issueIds = data.issue_ids;
-    // make request to update issue properties
-    await this.issueService.bulkOperations(workspaceSlug, projectId, data);
-    // update issues in the store
-    runInAction(() => {
-      issueIds.forEach((issueId) => {
-        const issueBeforeUpdate = clone(this.rootIssueStore.issues.getIssueById(issueId));
-        if (!issueBeforeUpdate) throw new Error("Work item not found");
-        Object.keys(data.properties).forEach((key) => {
-          const property = key as keyof TBulkOperationsPayload["properties"];
-          const propertyValue = data.properties[property];
-          // update root issue map properties
-          if (Array.isArray(propertyValue)) {
-            // if property value is array, append it to the existing values
-            const existingValue = issueBeforeUpdate[property];
-            // convert existing value to an array
-            const newExistingValue = Array.isArray(existingValue) ? existingValue : [];
-            this.rootIssueStore.issues.updateIssue(issueId, {
-              [property]: uniq([...newExistingValue, ...propertyValue]),
-            });
-          } else {
-            // if property value is not an array, simply update the value
-            this.rootIssueStore.issues.updateIssue(issueId, {
-              [property]: propertyValue,
-            });
-          }
-        });
-        const issueDetails = this.rootIssueStore.issues.getIssueById(issueId);
-        this.updateIssueList(issueDetails, issueBeforeUpdate);
       });
     });
   };

@@ -122,7 +122,6 @@ export const SpreadsheetTable = observer(function SpreadsheetTable(props: Props)
         displayFilters={displayFilters}
         handleDisplayFilterUpdate={handleDisplayFilterUpdate}
         handleDisplayPropertiesUpdate={handleDisplayPropertiesUpdate}
-        canEditProperties={canEditProperties}
         isEstimateEnabled={isEstimateEnabled}
         spreadsheetColumnsList={spreadsheetColumnsList}
         selectionHelpers={selectionHelpers}

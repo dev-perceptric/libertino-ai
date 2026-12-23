@@ -1,0 +1,91 @@
+{
+  "project_closing": {
+    "menu": "Close project",
+    "title": "Close {project}",
+    "intro": "Here's what's still open. Take care of it now, or leave it as it is.",
+    "steps": {
+      "open": "What's still open",
+      "client": "What the client keeps",
+      "check": "Check and close"
+    },
+    "see_them": "See them",
+    "nothing_open": "Everything's done. You can close it.",
+    "load_failed": "We couldn't load what's still open. Check your connection and try again.",
+    "retry": "Try again",
+    "no_access": "Only project admins can close a project. Ask one of them.",
+    "already_closed": "{name} already closed this project.",
+    "already_archived": "This project is already closed.",
+    "go_to_projects": "Go to projects",
+    "open": {
+      "work_items": {
+        "title": "{count, plural, one {# open work item} other {# open work items}}",
+        "resolve": "Mark as done"
+      },
+      "reviews": {
+        "title": "{count, plural, one {# review waits for the client} other {# reviews wait for the client}}",
+        "resolve": "Take them back"
+      },
+      "requests": {
+        "title": "{count, plural, one {# request needs your answer} other {# requests need your answer}}"
+      }
+    },
+    "client": {
+      "question": "What can {client} still do after you close it?",
+      "keep": "They can still read what you shared",
+      "keep_description": "They can't comment, answer reviews or change anything.",
+      "lose": "They lose access to this project",
+      "lose_description": "It's gone from their portal until you open the project again."
+    },
+    "check_intro": "This is what happens when you close it.",
+    "summary": {
+      "list": "The project leaves your list. Nobody can add work or log hours.",
+      "resolved": "{title}: {resolve}",
+      "left": "{title}: stays as it is",
+      "client_keeps": "{client} can still read what you shared.",
+      "client_loses": "{client} can't see the project anymore.",
+      "hours": "Hours, files and comments stay.",
+      "reopen": "You can open it again whenever you like."
+    },
+    "submit": "Close project",
+    "done": "{project} is closed. You'll find it under archived projects.",
+    "done_title": "Project closed",
+    "failed": "The project wasn't closed",
+    "reopen": {
+      "action": "Open again",
+      "title": "Open {project} again?",
+      "description": "It goes back to your list with everything in it. Work and reviews you wrapped up while closing are open again, and the client can see what they saw before.",
+      "done_title": "Project opened",
+      "done": "{project} is back in your list.",
+      "failed": "The project wasn't opened"
+    },
+    "badge": "Closed",
+    "settings": {
+      "close_description": "Wrap up what's still open and take it off your list. You can open it again whenever you like.",
+      "delete": "Delete project",
+      "delete_description": "Only for projects without hours. Everything in it is deleted."
+    },
+    "delete": {
+      "refused_title": "This project can't be deleted",
+      "failed": "The project wasn't deleted",
+      "cancel": "Cancel"
+    },
+    "archive_client": {
+      "action": "Archive client",
+      "title": "Archive {client}?",
+      "description": "Their people can't open the portal anymore. Projects, hours and files stay with you.",
+      "submit": "Archive client",
+      "done_title": "Client archived",
+      "done": "You'll find {client} under archived clients.",
+      "failed": "The client wasn't archived",
+      "bring_back": "Bring back",
+      "brought_back_title": "Client is back",
+      "brought_back": "The people at {client} can open the portal again.",
+      "bring_back_failed": "The client wasn't brought back",
+      "note": "This client is archived. Their people can't open the portal.",
+      "refused_title": "This client can't be deleted",
+      "active": "Active",
+      "archived": "Archived",
+      "filter": "Which clients to show"
+    }
+  }
+}

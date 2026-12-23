@@ -127,7 +127,7 @@ def is_closed(item):
 
 def refuse_if_closed(item):
     if is_closed(item):
-        raise PermissionDenied("This project is closed. You can still read everything here.")
+        raise PermissionDenied({"error": "This project is closed. You can still read everything here."})
 
 
 def is_waiting(item):

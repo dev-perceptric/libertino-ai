@@ -23,8 +23,9 @@ import { ControlLink } from "@plane/blocks/layout";
 import { DropIndicator } from "@plane/blocks/common";
 import { cn, generateWorkItemLink } from "@plane/utils";
 // components
+import { MultipleSelectEntityAction, useSelection } from "@/components/core/multiple-select";
 import RenderIfVisible from "@/components/core/render-if-visible-HOC";
-import { HIGHLIGHT_CLASS, getIssueBlockId } from "@/components/issues/issue-layouts/utils";
+import { HIGHLIGHT_CLASS, getIssueBlockId, getKanbanCellId } from "@/components/issues/issue-layouts/utils";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
@@ -169,6 +170,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
   const { getIsIssuePeeked } = useIssueDetail(isEpic ? EIssueServiceType.EPICS : EIssueServiceType.ISSUES);
   const { handleRedirection } = useIssuePeekOverviewRedirection(isEpic);
   const { isMobile } = usePlatformOS();
+  const selection = useSelection();
 
   // handlers
   const handleIssuePeekOverview = (issue: TIssue) => handleRedirection(workspaceSlug, issue, isMobile);
@@ -241,11 +243,16 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
 
   if (!issue) return null;
 
+  const cellId = getKanbanCellId(groupId, subGroupId);
+  const isSelected = selection?.getIsEntitySelected(issue.id);
+
   return (
     <>
       <DropIndicator isVisible={!isCurrentBlockDragging && isDraggingOverBlock} />
       <div
         id={`issue-${issueId}`}
+        data-row-id={issueId}
+        data-row-group-id={cellId}
         // make Z-index higher at the beginning of drag, to have a issue drag image of issue block without any overlaps
         className={cn("group/kanban-block relative mb-2", { "z-[1]": isCurrentBlockDragging })}
         onDragStart={() => {
@@ -268,7 +275,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
           className={cn(
             "block w-full rounded-lg border border-subtle-1 bg-layer-2 p-3 text-body-xs-regular outline-[0.5px] outline-transparent transition-all hover:border-strong hover:shadow-raised-200",
             { "hover:cursor-pointer": isDragAllowed },
-            { "border border-accent-strong hover:border-accent-strong": getIsIssuePeeked(issue.id) },
+            { "border border-accent-strong hover:border-accent-strong": getIsIssuePeeked(issue.id) || isSelected },
             { "z-[100] bg-layer-1": isCurrentBlockDragging }
           )}
           onClick={() => handleIssuePeekOverview(issue)}
@@ -293,6 +300,15 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
             />
           </RenderIfVisible>
         </ControlLink>
+        {selection && canEditIssueProperties && !issue.tempId && !isEpic && (
+          <MultipleSelectEntityAction
+            className="pointer-events-none absolute -top-1.5 -left-1.5 rounded-sm bg-surface-1 opacity-0 transition-opacity group-hover/kanban-block:pointer-events-auto group-hover/kanban-block:opacity-100"
+            groupId={cellId}
+            id={issue.id}
+            name={issue.name}
+            selectionHelpers={selection}
+          />
+        )}
       </div>
     </>
   );
