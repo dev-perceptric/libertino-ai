@@ -126,7 +126,7 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                     />
                   }
                 />
-                <Breadcrumbs.Item component={<BreadcrumbLink label={budget?.name ?? ""} isLast />} />
+                {budget && <Breadcrumbs.Item component={<BreadcrumbLink label={budget.name} isLast />} />}
               </Breadcrumbs>
             </Header.LeftItem>
             <Header.RightItem>

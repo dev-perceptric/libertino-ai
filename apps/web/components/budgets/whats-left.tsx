@@ -191,7 +191,7 @@ export function WhatsLeft(props: Props) {
           </p>
         )}
       </div>
-      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <section className="flex flex-col gap-3">
           <h2 className="text-body-md-semibold text-primary">{t("budgets.left.by_line")}</h2>
           <ul className="flex flex-col divide-y divide-subtle rounded-lg border border-subtle">
