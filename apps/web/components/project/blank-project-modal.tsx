@@ -33,7 +33,7 @@ enum EProjectCreationSteps {
   FEATURE_SELECTION = "FEATURE_SELECTION",
 }
 
-export function CreateProjectModal(props: Props) {
+export function BlankProjectModal(props: Props) {
   const { t } = useTranslation();
   const { isOpen, onClose, setToFavorite = false, workspaceSlug, data, templateId } = props;
   // states
