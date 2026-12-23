@@ -10,6 +10,7 @@ import Link from "next/link";
 // plane imports
 import { Badge } from "@makeplane/propel/components/badge";
 import { Button } from "@makeplane/propel/components/button";
+import { Tab, Tabs, TabsList } from "@makeplane/propel/components/tabs";
 import { BuildingOutline } from "@makeplane/propel/icons";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
@@ -36,10 +37,14 @@ import { useClients } from "@/hooks/use-clients";
 import { PortalListLoader, PortalLoadError } from "../portal/load-states";
 import { NewClientWizard } from "./new-client-wizard";
 
+const SHOWN = ["active", "archived"] as const;
+type TShown = (typeof SHOWN)[number];
+
 export const ClientsList = observer(function ClientsList(props: { workspaceSlug: string }) {
   const { workspaceSlug } = props;
   // states
   const [isWizardOpen, setIsWizardOpen] = useState(false);
+  const [shown, setShown] = useState<TShown>("active");
   // store hooks
   const { currentWorkspace } = useWorkspace();
   const { getProjectById } = useProject();
@@ -50,6 +55,10 @@ export const ClientsList = observer(function ClientsList(props: { workspaceSlug:
   // derived values
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
   const canView = isAdmin || allowPermissions([EUserPermissions.MEMBER], EUserPermissionsLevel.WORKSPACE);
+
+  const hasArchived = clients?.some((client) => client.archived_at);
+  const isArchivedShown = hasArchived && shown === "archived";
+  const shownClients = clients?.filter((client) => !!client.archived_at === !!isArchivedShown) ?? [];
 
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
 
@@ -64,7 +73,7 @@ export const ClientsList = observer(function ClientsList(props: { workspaceSlug:
         >
           <WorkspaceLogo logo={undefined} name={client.name} classNames="size-5 text-caption-md-medium" />
           <span className="max-w-72 truncate">{client.name}</span>
-          {client.new_requests > 0 && (
+          {!client.archived_at && client.new_requests > 0 && (
             <Badge
               variant="warning"
               size="sm"
@@ -172,9 +181,22 @@ export const ClientsList = observer(function ClientsList(props: { workspaceSlug:
             }
           />
         ) : (
-          <div className="px-page-x py-6">
+          <div className="flex flex-col gap-4 px-page-x py-6">
+            {hasArchived && (
+              <Tabs variant="contained" value={shown} onValueChange={(value) => setShown(value as TShown)}>
+                <TabsList aria-label={t("project_closing.archive_client.filter")}>
+                  {SHOWN.map((value) => (
+                    <Tab key={value} value={value} label={t(`project_closing.archive_client.${value}`)} />
+                  ))}
+                </TabsList>
+              </Tabs>
+            )}
             {clients ? (
-              <DataTable<TClientCompany> columns={columns} data={clients} keyExtractor={(client) => client.id} />
+              shownClients.length > 0 ? (
+                <DataTable<TClientCompany> columns={columns} data={shownClients} keyExtractor={(client) => client.id} />
+              ) : (
+                <p className="text-body-sm-regular text-tertiary">{t("project_closing.archive_client.none_active")}</p>
+              )
             ) : error ? (
               <PortalLoadError onRetry={() => void mutate()} />
             ) : (

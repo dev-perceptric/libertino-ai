@@ -9,16 +9,19 @@ import { observer } from "mobx-react";
 import Link from "next/link";
 import useSWR, { useSWRConfig } from "swr";
 // plane imports
+import { Banner } from "@makeplane/propel/components/banner";
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@makeplane/propel/components/menu";
 import { Tab, Tabs, TabsList, TabsPanel } from "@makeplane/propel/components/tabs";
 import {
+  ArchiveOutline,
   BuildingOutline,
   DeleteOutline,
   EditOutline,
   MoreHorizontalOutline,
+  RestoreOutline,
   ShowOutline,
 } from "@makeplane/propel/icons";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
@@ -26,7 +29,9 @@ import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { ConfirmDialog } from "@plane/blocks/dialog";
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { Header } from "@plane/blocks/layout";
+import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
+import type { TDeleteRefusal } from "@plane/types";
 import { getFileURL } from "@plane/utils";
 // components
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
@@ -91,8 +96,9 @@ const ClientFiles = observer(function ClientFiles(props: { workspaceSlug: string
 export const ClientDetail = observer(function ClientDetail(props: { workspaceSlug: string; clientId: string }) {
   const { workspaceSlug, clientId } = props;
   // states
-  const [openModal, setOpenModal] = useState<"edit" | "invite" | "delete" | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [openModal, setOpenModal] = useState<"edit" | "invite" | "delete" | "refused" | "archive" | null>(null);
+  const [refusal, setRefusal] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [tab, setTab] = useState<TClientTab>("requests");
   // router
   const router = useAppRouter();
@@ -108,6 +114,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
   const canView = isAdmin || allowPermissions([EUserPermissions.MEMBER], EUserPermissionsLevel.WORKSPACE);
 
+  const isArchived = !!client?.archived_at;
   const projectNames = client?.project_ids.map((id) => getProjectById(id)?.name).filter(Boolean) ?? [];
 
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
@@ -124,14 +131,52 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   };
 
   const handleDelete = async () => {
-    setIsDeleting(true);
+    setIsSubmitting(true);
     try {
       await clientsService.deleteClient(workspaceSlug, clientId);
       router.push(`/${workspaceSlug}/clients/`);
       void mutate();
     } catch (e) {
-      showErrorToast(t("client_portal.clients.not_deleted"), e, t("client_portal.common.try_again"));
-      setIsDeleting(false);
+      const { error: reason, blocked_by: blockedBy } = (e as TDeleteRefusal | undefined) ?? {};
+      if (reason && blockedBy && isArchived) {
+        closeModal();
+        setToast({ type: "info", title: t("project_closing.archive_client.refused_title"), message: reason });
+      } else if (reason && blockedBy) {
+        setRefusal(reason);
+        setOpenModal("refused");
+      } else showErrorToast(t("client_portal.clients.not_deleted"), e, t("client_portal.common.try_again"));
+    }
+    setIsSubmitting(false);
+  };
+
+  const handleArchive = async () => {
+    setIsSubmitting(true);
+    try {
+      await clientsService.archiveClient(workspaceSlug, clientId);
+      await mutate();
+      setToast({
+        type: "success",
+        title: t("project_closing.archive_client.done_title"),
+        message: t("project_closing.archive_client.done", { client: client?.name }),
+      });
+      closeModal();
+    } catch (e) {
+      showErrorToast(t("project_closing.archive_client.failed"), e, t("client_portal.common.try_again"));
+    }
+    setIsSubmitting(false);
+  };
+
+  const handleBringBack = async () => {
+    try {
+      await clientsService.bringBackClient(workspaceSlug, clientId);
+      await mutate();
+      setToast({
+        type: "success",
+        title: t("project_closing.archive_client.brought_back_title"),
+        message: t("project_closing.archive_client.brought_back", { client: client?.name }),
+      });
+    } catch (e) {
+      showErrorToast(t("project_closing.archive_client.bring_back_failed"), e, t("client_portal.common.try_again"));
     }
   };
 
@@ -158,12 +203,35 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
             isOpen={openModal === "delete"}
             handleClose={closeModal}
             handleSubmit={handleDelete}
-            isSubmitting={isDeleting}
+            isSubmitting={isSubmitting}
             title={t("client_portal.clients.delete_title", { name: client.name })}
             content={t("client_portal.clients.delete_description")}
             primaryButtonText={{
               loading: t("client_portal.common.removing"),
               default: t("client_portal.clients.delete"),
+            }}
+          />
+          <ConfirmDialog
+            variant="primary"
+            isOpen={openModal === "refused"}
+            handleClose={closeModal}
+            handleSubmit={() => (isArchived ? closeModal() : setOpenModal("archive"))}
+            isSubmitting={false}
+            title={t("project_closing.archive_client.refused_title")}
+            content={refusal}
+            primaryButtonText={{ default: t("project_closing.archive_client.action") }}
+          />
+          <ConfirmDialog
+            variant="primary"
+            isOpen={openModal === "archive"}
+            handleClose={closeModal}
+            handleSubmit={handleArchive}
+            isSubmitting={isSubmitting}
+            title={t("project_closing.archive_client.title", { client: client.name })}
+            content={t("project_closing.archive_client.description")}
+            primaryButtonText={{
+              loading: t("project_closing.archive_client.submit"),
+              default: t("project_closing.archive_client.submit"),
             }}
           />
         </>
@@ -188,27 +256,31 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
             <Header.RightItem>
               {client && isAdmin && (
                 <>
-                  <span className="hidden sm:block">
-                    <Button
-                      variant="secondary"
-                      size="md"
-                      stretch="auto"
-                      nativeButton={false}
-                      icon={<Icon icon={ShowOutline} />}
-                      label={t("client_portal.preview.open")}
-                      render={<Link href={`/portal/${workspaceSlug}/?preview=${client.id}`} />}
-                    />
-                  </span>
-                  <span className="sm:hidden">
-                    <IconButton
-                      variant="secondary"
-                      size="md"
-                      nativeButton={false}
-                      aria-label={t("client_portal.preview.open")}
-                      icon={<Icon icon={ShowOutline} />}
-                      render={<Link href={`/portal/${workspaceSlug}/?preview=${client.id}`} />}
-                    />
-                  </span>
+                  {!isArchived && (
+                    <>
+                      <span className="hidden sm:block">
+                        <Button
+                          variant="secondary"
+                          size="md"
+                          stretch="auto"
+                          nativeButton={false}
+                          icon={<Icon icon={ShowOutline} />}
+                          label={t("client_portal.preview.open")}
+                          render={<Link href={`/portal/${workspaceSlug}/?preview=${client.id}`} />}
+                        />
+                      </span>
+                      <span className="sm:hidden">
+                        <IconButton
+                          variant="secondary"
+                          size="md"
+                          nativeButton={false}
+                          aria-label={t("client_portal.preview.open")}
+                          icon={<Icon icon={ShowOutline} />}
+                          render={<Link href={`/portal/${workspaceSlug}/?preview=${client.id}`} />}
+                        />
+                      </span>
+                    </>
+                  )}
                   <Menu>
                     <MenuTrigger
                       render={
@@ -226,6 +298,19 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                         label={t("client_portal.clients.edit")}
                         onClick={() => setOpenModal("edit")}
                       />
+                      {isArchived ? (
+                        <MenuItem
+                          icon={<Icon icon={RestoreOutline} />}
+                          label={t("project_closing.archive_client.bring_back")}
+                          onClick={() => void handleBringBack()}
+                        />
+                      ) : (
+                        <MenuItem
+                          icon={<Icon icon={ArchiveOutline} />}
+                          label={t("project_closing.archive_client.action")}
+                          onClick={() => setOpenModal("archive")}
+                        />
+                      )}
                       <MenuSeparator />
                       <MenuItem
                         variant="danger"
@@ -245,6 +330,24 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
         <div className="mx-auto flex w-full max-w-[900px] flex-col gap-5 px-page-x py-8">
           {client ? (
             <>
+              {isArchived && (
+                <Banner
+                  placement="inline"
+                  variant="neutral"
+                  description={t("project_closing.archive_client.note")}
+                  actions={
+                    isAdmin ? (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        stretch="auto"
+                        label={t("project_closing.archive_client.bring_back")}
+                        onClick={() => void handleBringBack()}
+                      />
+                    ) : undefined
+                  }
+                />
+              )}
               <div className="flex flex-col gap-1">
                 <h2 className="text-h4-semibold break-words text-primary">{client.name}</h2>
                 <p className="text-body-xs-regular text-tertiary">
@@ -273,7 +376,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                   <div className="flex flex-col gap-4 pt-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <p className="text-body-xs-regular text-tertiary">{t("client_portal.people.description")}</p>
-                      {isAdmin && (
+                      {isAdmin && !isArchived && (
                         <Button
                           variant="primary"
                           size="md"
