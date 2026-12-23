@@ -25,8 +25,8 @@ const InstanceAIPage = observer(function InstanceAIPage(_props: Route.ComponentP
   return (
     <PageWrapper
       header={{
-        title: "AI features for all your workspaces",
-        description: "Configure your AI API credentials so Libertino AI features are turned on for all your workspaces.",
+        title: "AI key for your workspaces",
+        description: "Offer one key for this server, so workspaces don't each need their own.",
       }}
     >
       {formattedConfig ? (
