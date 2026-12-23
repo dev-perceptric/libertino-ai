@@ -4,7 +4,7 @@
 
 from django.urls import path
 
-from plane.app.views.deal.close import DealReopenEndpoint, DealStartEndpoint, DealWinEndpoint
+from plane.app.views.deal.close import DealLoseEndpoint, DealReopenEndpoint, DealStartEndpoint, DealWinEndpoint
 from plane.app.views.deal.deal import DealBoardEndpoint, DealEndpoint, DealKindEndpoint, DealMoveEndpoint, DealsEndpoint
 from plane.app.views.deal.stage import (
     DealStageEndpoint,
@@ -26,6 +26,7 @@ urlpatterns = [
     path(f"{WORKSPACE}deals/<uuid:deal_id>/kind/", DealKindEndpoint.as_view(), name="deal-kind"),
     path(f"{WORKSPACE}deals/<uuid:deal_id>/win/", DealWinEndpoint.as_view(), name="deal-win"),
     path(f"{WORKSPACE}deals/<uuid:deal_id>/start/", DealStartEndpoint.as_view(), name="deal-start"),
+    path(f"{WORKSPACE}deals/<uuid:deal_id>/lose/", DealLoseEndpoint.as_view(), name="deal-lose"),
     path(f"{WORKSPACE}deals/<uuid:deal_id>/reopen/", DealReopenEndpoint.as_view(), name="deal-reopen"),
     path(f"{WORKSPACE}deals/<uuid:deal_id>/steps/", DealStepsEndpoint.as_view(), name="deal-steps"),
     path(f"{WORKSPACE}deal-steps/mine/", MyDealStepsEndpoint.as_view(), name="my-deal-steps"),

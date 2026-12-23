@@ -586,6 +586,27 @@ def _tell_owner(deal, by):
     )
 
 
+def lose_deal(deal, *, by, reason_id, note="") -> None:
+    """The caller holds the deal. Its budget stays an offer, and its next steps wait in case it's reopened."""
+    if deal.stage.kind == StageKind.LOST:
+        raise DealError("This deal is lost already.")
+    check_open(deal)
+    reasons = LostReason.objects.filter(workspace=deal.workspace, archived_at__isnull=True)
+    reason = reasons.filter(pk=reason_id).first()
+    if reason is None:
+        raise DealError("Pick a reason.", field="reason_id")
+    proposals.close_proposals(deal, by=by)
+    set_stage(
+        deal,
+        _stage_of_kind(deal.workspace, StageKind.LOST),
+        by=by,
+        verb="lost",
+        closed_at=timezone.now(),
+        lost_reason=reason,
+        lost_note=note,
+    )
+
+
 def reopen_deal(deal, *, by) -> None:
     """Back to the open stage it was in last. The caller holds the deal.
 

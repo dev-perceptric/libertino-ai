@@ -38,7 +38,7 @@ from plane.db.models import (
 from plane.utils.activity import record_activity
 from plane.utils.budget_history import budget_facts, record_budget
 from plane.utils.budget_periods import arrange_periods, by_the_day, period_of, today_in
-from plane.utils.client_portal import companies_for_project, invite_contact, person_name
+from plane.utils.client_portal import companies_for_project, invite_contact
 from plane.utils.deal_rules import KEEP_START, DealError, check_client, check_not_started, start_key, team_of
 from plane.utils.deal_value import agreed_total, is_priced, last_day, money_text
 from plane.utils.deals import hold_budget

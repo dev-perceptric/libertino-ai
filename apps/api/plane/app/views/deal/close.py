@@ -110,6 +110,24 @@ class DealStartEndpoint(StartBaseView):
         return self.begin(deal_id, get_ready)
 
 
+class LoseSerializer(serializers.Serializer):
+    reason_id = serializers.UUIDField(error_messages=texts("Pick a reason."))
+    note = serializers.CharField(
+        max_length=1000,
+        allow_blank=True,
+        default="",
+        error_messages={"max_length": "Keep the note under 1,000 characters."},
+    )
+
+
+class DealLoseEndpoint(DealBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug, deal_id):
+        with transaction.atomic():
+            deals.lose_deal(self.deal_to_change(deal_id), by=request.user, **self.checked(LoseSerializer))
+        return self.detail(deal_id)
+
+
 class DealReopenEndpoint(DealBaseView):
     @allow_permission(TEAM, level="WORKSPACE")
     def post(self, request, slug, deal_id):

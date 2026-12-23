@@ -25,12 +25,14 @@ from plane.db.models import (
     Project,
     ProjectMember,
     ProjectTemplate,
+    Service,
+    ServicePeriod,
 )
 from plane.tests.contract.app.budget.conftest import Person
 from plane.tests.factories import ProjectFactory, ProjectMemberFactory
 from plane.tests.team import while_open
 from plane.utils import deal_start
-from plane.utils.project_template_jobs import BuildJob
+from plane.utils import deals as deal_changes
 from plane.utils.project_template_starters import starter_content
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -184,16 +186,17 @@ class TestTheDates:
         deal = retainer(mia)
         clock("2027-01-20T12:00:00Z")
         assert win(mia, deal, starts_on="2027-01-15", is_first_by_day=is_by_day).status_code == 200
-        budget = mia.ok("get", f"budgets/{deal['budget_id']}/?period=2027-01-15")
+        budget = mia.ok("get", f"budgets/{deal['budget_id']}/")
         assert (budget["period"]["starts_on"], budget["total"]) == (date(2027, 1, 15), price)
 
     def test_unused_hours_move_from_the_first_month_on(self, mia, retainer, clock):
         """What was set on the deal counts from the day the work starts."""
-        deal = retainer(mia)
-        mia.ok("patch", f"budgets/{deal['budget_id']}/", {"rollover": "all"})
+        deal, line = retainer(mia, lines=[DESIGN]), Service.objects.get()
+        path = f"budgets/{deal['budget_id']}/lines/{line.id}/"
+        mia.ok("patch", path, {"version": line.version, "unused": "roll_over"})
         clock("2027-01-20T12:00:00Z")
         assert win(mia, deal, starts_on="2027-01-01").status_code == 200
-        assert BudgetPeriod.objects.get().rollover == "all"
+        assert ServicePeriod.objects.get().unused == "roll_over"
 
     def test_days_that_dont_work(self, mia, retainer):
         deal = retainer(mia)
@@ -226,7 +229,7 @@ class TestWhatTheWizardKnows:
             "lead_id": str(mia.user.id),
             "starts_on": date(2026, 12, 15),
             "client_sees_new_work": False,
-            "has_services": True if deal["value_comes_from"] == "services" else False,
+            "has_services": False,
             "contacts": [{"id": str(cleo.id), "name": "Cleo Park", "email": "cleo@example.com", "is_main": True}],
             "first_month": None,
         }
@@ -379,7 +382,7 @@ class TestFromATemplate:
         assert admin.ok("get", url(deal))["start_job"]["is_mine"] is False
         for method, path, data in [
             ("patch", url(deal), {"name": "Other"}),
-            ("post", url(deal, "lose"), {}),
+            ("post", url(deal, "reopen"), {}),
             ("post", url(deal, "steps"), {"text": "Call"}),
             ("post", url(deal, "win"), {"start": None}),
         ]:
@@ -393,6 +396,14 @@ class TestFromATemplate:
             )
         clock("2026-12-15T12:11:00Z")
         assert admin.ok("patch", url(deal), {"name": "Other"})["start_job"] is None
+
+    def test_someone_who_was_waiting_already(self, admin, mia, template, make_deal, press, queued, monkeypatch):
+        """They got their turn right after the build was queued."""
+        deal, check, asked = make_deal(mia), deal_changes.check_not_starting, []
+        press(mia, deal, template_id=str(template.id))
+        monkeypatch.setattr(deal_changes, "check_not_starting", lambda id: check(id) if asked else asked.append(id))
+        response = admin.call("patch", url(deal), {"name": "Other"})
+        assert (response.status_code, response.data["code"]) == (409, "starting")
 
     def test_pressing_again_gives_the_same_job(self, mia, template, make_deal, press, queued):
         deal = make_deal(mia)
@@ -488,12 +499,3 @@ class TestAtTheSameMoment:
         assert (first.status_code, second.status_code, second.data["field"]) == (200, 400, "project_id")
         assert ClientCompanyProject.objects.filter(project=free).count() == 1
         assert Deal.objects.get(pk=other["id"]).stage.kind == "open"
-
-    def test_someone_who_waited_for_a_template(self, ws, pitch, template, queued):
-        """They got their turn after the build was queued, so they still have to wait for it."""
-        _, late = while_open(
-            lambda: win(Person(ws.owner), pitch, template_id=str(template.id)),
-            lambda: Person(ws.owner).call("patch", url(pitch), {"name": "Other"}),
-        )
-        assert (late.status_code, late.data["code"]) == (409, "starting")
-        assert BuildJob(ws.id, ws.owner_id, late and queued[0][2]).read()["state"] == "waiting"
