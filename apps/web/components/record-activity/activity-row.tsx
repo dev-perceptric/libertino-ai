@@ -78,7 +78,7 @@ export function ActivityRow(props: Props) {
           if (row.old === null && row.new === null)
             return changes.length > 1 ? (
               <p key={row.id} className="text-body-xs-regular break-words text-tertiary">
-                {fieldLabel(row.field)}
+                {fieldLabel(row.field, row)}
               </p>
             ) : null;
           const values = { old: format(row.field, row.old), new: format(row.field, row.new) };
