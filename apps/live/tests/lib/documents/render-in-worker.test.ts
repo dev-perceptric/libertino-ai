@@ -20,6 +20,8 @@ it("lets previews fill only a part of the queue", () => {
   for (const [request, most] of [
     [{ template: "sample" }, 10],
     [{ template: "invoice" }, undefined],
+    [{ template: "invoice", data: { is_draft: true } }, 10],
+    [{ template: "invoice", data: null }, undefined],
     [undefined, undefined],
   ] as const) {
     void renderInWorker(request);

@@ -95,7 +95,13 @@ const contrast = (one: string, two: string): number => {
 /** White or dark, whichever reads best on this color. */
 export const readableOn = (color: string): string => (contrast(color, WHITE) >= contrast(color, INK) ? WHITE : INK);
 
-export type TDocumentPageProps = { style: TDocumentStyle; language: TDocumentLanguage; children: ReactNode };
+export type TDocumentPageProps = {
+  style: TDocumentStyle;
+  language: TDocumentLanguage;
+  /** Off for pages that go on with something: they have no logo or name on top. */
+  hasHeader?: boolean;
+  children: ReactNode;
+};
 
 /** Room at the bottom of each page. */
 const footerSpace = (footer: string): number => {
@@ -104,14 +110,16 @@ const footerSpace = (footer: string): number => {
 };
 
 /** Pages with the logo or name on the first one, and the footer and page number on each. */
-export const DocumentPage = ({ style, language, children }: TDocumentPageProps) => (
+export const DocumentPage = ({ style, language, hasHeader = true, children }: TDocumentPageProps) => (
   <Page
     size={style.page_size}
     style={[styles.page, { fontFamily: fontStack(style.font, language), paddingBottom: footerSpace(style.footer) }]}
   >
-    <View style={styles.header}>
-      {style.logo ? <Image src={style.logo} style={styles.logo} /> : <Text style={styles.name}>{style.name}</Text>}
-    </View>
+    {hasHeader ? (
+      <View style={styles.header}>
+        {style.logo ? <Image src={style.logo} style={styles.logo} /> : <Text style={styles.name}>{style.name}</Text>}
+      </View>
+    ) : null}
     <View style={styles.content}>{children}</View>
     <View style={styles.footer} fixed>
       <Text style={styles.footerText}>{style.footer}</Text>
