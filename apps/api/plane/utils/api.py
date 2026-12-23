@@ -30,6 +30,11 @@ def first_error(serializer) -> str:
     return str(error)
 
 
+def person_ref(user) -> dict | None:
+    """A person as the history keeps them."""
+    return {"id": str(user.id), "name": person_name(user)} if user else None
+
+
 def person_data(user) -> dict | None:
     return {"id": str(user.id), "name": person_name(user), "avatar_url": user.avatar_url} if user else None
 

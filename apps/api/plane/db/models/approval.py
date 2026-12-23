@@ -9,6 +9,7 @@ from django.db.models import F, Q
 
 # Module imports
 from .base import BaseModel
+from .record_access import rows_for_admins
 
 
 class ApprovalState(models.TextChoices):
@@ -29,7 +30,7 @@ class Approval(BaseModel):
     kind = models.CharField(max_length=32)
     record_id = models.UUIDField()
     person = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="approvals_person")
-    # Who the record itself names to decide, such as the owner of a budget. Empty: the manager, else the admins
+    # Who the record itself names, such as the owner of a budget. They decide when the person has no manager
     approver = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, related_name="approvals_approver", null=True, blank=True
     )
@@ -81,6 +82,13 @@ class ApprovalSetting(BaseModel):
         db_table = "approval_settings"
         ordering = ("created_at",)
 
+    RECORD_TYPE = "approval_setting"
+    PUBLISHES_EVENTS = False
+
+    @classmethod
+    def readable_by(cls, user, slug):
+        return rows_for_admins(cls, user, slug)
+
 
 class ApprovalStandIn(BaseModel):
     """Who decides for someone while they're away. The first and last day are both included."""
@@ -108,3 +116,11 @@ class ApprovalStandIn(BaseModel):
         verbose_name_plural = "Approval Stand Ins"
         db_table = "approval_stand_ins"
         ordering = ("created_at",)
+
+    RECORD_TYPE = "approval_stand_in"
+    PUBLISHES_EVENTS = False
+
+    @classmethod
+    def readable_by(cls, user, slug):
+        """Admins read everyone's, members their own."""
+        return cls.objects.filter(Q(pk__in=rows_for_admins(cls, user, slug)) | Q(person=user), workspace__slug=slug)

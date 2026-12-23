@@ -277,6 +277,7 @@ class Migration(migrations.Migration):
                 ("restarts_yearly", models.BooleanField(default=False)),
                 ("restarts_from", models.PositiveSmallIntegerField(default=0)),
                 ("next_by_year", models.JSONField(blank=True, default=dict)),
+                ("used_prefixes", models.JSONField(blank=True, default=list)),
                 (
                     "created_by",
                     models.ForeignKey(
@@ -392,7 +393,7 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 ("starts_on", models.DateField()),
-                ("minutes", models.JSONField()),
+                ("minutes", models.JSONField(blank=True, null=True)),
                 (
                     "state",
                     models.CharField(

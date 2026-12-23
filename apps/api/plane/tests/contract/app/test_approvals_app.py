@@ -14,11 +14,19 @@ from django.utils import timezone
 
 from plane.bgtasks.approvals_task import remind_admins
 from plane.bgtasks.notify_task import send_record_emails
-from plane.db.models import Approval, ApprovalSetting, ApprovalStandIn, Notification, WorkspaceMember
+from plane.db.models import (
+    Approval,
+    ApprovalSetting,
+    ApprovalStandIn,
+    Notification,
+    RecordActivity,
+    WorkspaceMember,
+)
 from plane.tests.approval_kinds import OTHER_PATH, PATH, make_sticky
 from plane.tests.team import BASE, OTHER, client_for, member_of
 from plane.utils import registry
 from plane.utils.approvals import ask, decide
+from plane.utils.client_portal import person_name
 from plane.utils.modules import turn_off, turn_on
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -535,3 +543,51 @@ def test_guests_and_others_get_nothing(ws, other_ws, person, marco):
             ("patch", manager),
         ):
             assert getattr(client, method)(url, {}, format="json").status_code == 403, (method, url)
+
+
+class TestHistory:
+    """Who may say yes is itself worth a history."""
+
+    def rows(self, client, kind, record_id):
+        response = client.get(f"{BASE}/activity/{kind}/{record_id}/")
+        assert response.status_code == 200, response.data
+        return [(row["verb"], row["field"], row["old"], row["new"]) for row in response.data["results"]]
+
+    def test_managers(self, ws, admin, lena, marco, person, events):
+        member, nora = member_of(ws, marco), person("Nora Lind")
+        url = f"{BASE}/members/{member.id}/manager/"
+        assert events(lambda: admin.patch(url, {"manager_id": str(nora.id)}, format="json")) == []
+        admin.patch(url, {"manager_id": str(nora.id)}, format="json")
+        admin.patch(url, {"manager_id": None}, format="json")
+        named = {user: {"id": str(user.id), "name": person_name(user)} for user in (lena, nora)}
+        assert self.rows(admin, "workspace_member", member.id) == [
+            ("updated", "manager", named[nora], None),
+            ("updated", "manager", named[lena], named[nora]),
+        ]
+        for client in (client_for(marco), client_for(lena)):
+            assert client.get(f"{BASE}/activity/workspace_member/{member.id}/").status_code == 404
+
+    def test_what_needs_a_yes(self, ws, admin, marco):
+        ApprovalSetting.objects.all().delete()
+        for is_on in (True, True, False):
+            admin.patch(SETTINGS, {"kind": "sticky", "is_on": is_on}, format="json")
+        row = ApprovalSetting.objects.get()
+        assert self.rows(admin, "approval_setting", row.id) == [
+            ("updated", "is_on", True, False),
+            ("updated", "is_on", False, True),
+        ]
+        assert client_for(marco).get(f"{BASE}/activity/approval_setting/{row.id}/").status_code == 404
+
+    def test_stand_ins(self, ws, admin, lena, marco, person):
+        nora, url = person("Nora Lind"), f"{BASE}/approval-stand-in/"
+        client = client_for(lena)
+        data = {"stand_in_id": str(marco.id), "first_day": "2026-12-22", "last_day": "2026-12-24"}
+        client.put(url, data, format="json")
+        client.put(url, {**data, "stand_in_id": str(nora.id)}, format="json")
+        row = ApprovalStandIn.objects.get()
+        named = [{"id": str(user.id), "name": person_name(user)} for user in (marco, nora)]
+        found = [("updated", "stand_in", *named), ("created", "", None, None)]
+        assert self.rows(admin, "approval_stand_in", row.id) == self.rows(client, "approval_stand_in", row.id) == found
+        assert client_for(nora).get(f"{BASE}/activity/approval_stand_in/{row.id}/").status_code == 404
+        client.delete(url)
+        assert RecordActivity.objects.filter(record_id=row.id, verb="deleted").count() == 1

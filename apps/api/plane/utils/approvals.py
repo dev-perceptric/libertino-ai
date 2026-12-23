@@ -69,7 +69,7 @@ class ApprovalKind:
         raise NotImplementedError
 
     def approver(self, record) -> User | None:
-        """Someone who comes before the manager, such as the owner of a budget."""
+        """Who decides when the person has no manager, such as the owner of a budget."""
         return None
 
     def card(self, record, reader) -> dict:
@@ -145,7 +145,7 @@ class Approvers:
     def _choose(self, person, first=None) -> tuple:
         """Whose turn it is, before looking at who's away, and who decides today."""
         own = self.members.get(person.id)
-        for user_id in (first and first.id, own and own.manager_id):
+        for user_id in (own and own.manager_id, first and first.id):
             if user_id is None or user_id == person.id or user_id not in self.members:
                 continue
             in_charge = self._in_charge(user_id, person.id)
@@ -159,7 +159,10 @@ class Approvers:
         return None, list(here.values()) or others
 
     def of(self, person, first=None) -> list[User]:
-        """Who decides about this person's request today: ``first``, their manager, or else all admins."""
+        """Who decides about this person's request today: their manager, ``first``, or else all admins.
+
+        ``first`` is who the record itself names (``ApprovalKind.approver``).
+        """
         return self._choose(person, first)[1]
 
     def can_decide(self, user, approval) -> bool:
@@ -235,23 +238,21 @@ def waiting(workspace_slug: str, keep=lambda approval: True) -> list[tuple[Appro
 def ask(kind: str, record, *, person, workspace) -> Approval | None:
     """Ask for a yes, in the transaction that saves the record.
 
-    None means approvals are off here: treat the record as approved. The answer can also be approved already,
-    when nobody else could decide; ``on_decided`` ran then.
+    None means approvals are off here: treat the record as approved. A record that waits already keeps waiting, also
+    when approvals were turned off since. The answer can also be approved already, when nobody else could decide;
+    ``on_decided`` ran then.
     """
     rules = kinds()[kind]
     if not connection.in_atomic_block:
         raise RuntimeError("Ask in the transaction that saves the record.")
+    same = {"workspace": workspace, "kind": kind, "record_id": record.pk, "state": ApprovalState.WAITING}
+    if waits := Approval.objects.filter(**same).first():
+        return waits
     if not asks(rules, workspace):
         return None
     first = rules.approver(record)
     approvers = approvers_for(person, workspace, first)
-    approval, is_new = Approval.objects.get_or_create(
-        workspace=workspace,
-        kind=kind,
-        record_id=record.pk,
-        state=ApprovalState.WAITING,
-        defaults={"person": person, "approver": first},
-    )
+    approval, is_new = Approval.objects.get_or_create(**same, defaults={"person": person, "approver": first})
     if not is_new:
         return approval
     if rules.alone_is_yes and approvers == [person]:

@@ -13,6 +13,7 @@ from django.db import models
 
 # Module imports
 from .base import BaseModel
+from .record_access import rows_for_admins
 from plane.utils.constants import RESTRICTED_WORKSPACE_SLUGS
 from plane.utils.color import get_random_color
 
@@ -234,6 +235,14 @@ class WorkspaceMember(BaseModel):
         verbose_name_plural = "Workspace Members"
         db_table = "workspace_members"
         ordering = ("-created_at",)
+
+    # The history holds who their manager was
+    RECORD_TYPE = "workspace_member"
+    PUBLISHES_EVENTS = False
+
+    @classmethod
+    def readable_by(cls, user, slug):
+        return rows_for_admins(cls, user, slug)
 
     def __str__(self):
         """Return members of the workspace"""
