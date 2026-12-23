@@ -40,10 +40,13 @@ export const RuleNote = observer(function RuleNote(props: Props) {
 
   if (!run) return null;
 
+  const text = ` ${t("automation_rules.note", { name: run.name })}`;
+  // The rule was deleted. What it did stays, and so does its name
+  if (run.is_gone) return <span className="text-tertiary">{text}</span>;
+
   return (
     <Link href={getBuilderPath(slug, run.automation_id)} className="text-tertiary underline-offset-2 hover:underline">
-      {" "}
-      {t("automation_rules.note", { name: run.name })}
+      {text}
     </Link>
   );
 });

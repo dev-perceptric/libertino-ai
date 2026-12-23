@@ -6,6 +6,8 @@
 
 // plane imports
 import type {
+  TAutomationRule,
+  TChangeAction,
   TRuleAction,
   TRuleActionKind,
   TRuleCondition,
@@ -98,6 +100,15 @@ export const getContent = (rule: TRuleContent): TRuleContent => ({
   actions: rule.actions,
 });
 
+/**
+ * What a copy of a rule says. Someone who can't change the rule itself can't make another one that works in the same
+ * place either, so theirs works in the project they're looking at. Undefined when there's none.
+ */
+export const getCopy = (rule: TAutomationRule, projectId?: string): TRuleContent | undefined => {
+  if (rule.can_edit) return getContent(rule);
+  return projectId ? { ...getContent(rule), is_everywhere: false, project_ids: [projectId] } : undefined;
+};
+
 export const isGroup = (item: TRuleCondition | TRuleInnerGroup): item is TRuleInnerGroup => "items" in item;
 
 export const needsValue = (op: string): boolean => !OPS_WITHOUT_VALUE.has(op);
@@ -147,7 +158,13 @@ export const canUseField = (field: TRuleField, projectId: string | undefined): b
   !field.one_project || Boolean(projectId);
 
 /** What was taken out of a rule, because it no longer fits. */
-export type TRemovedParts = { conditions: TRuleCondition[]; actions: TRuleAction[]; people: TRulePerson[] };
+export type TRemovedParts = {
+  conditions: TRuleCondition[];
+  actions: TRuleAction[];
+  people: TRulePerson[];
+  /** States, labels and modules that were taken out of a step, as a step of their own */
+  changes: TChangeAction[];
+};
 
 type TFit = {
   offer: TRuleOffer | undefined;
@@ -200,6 +217,22 @@ const fitAction = (action: TRuleAction, fit: TFit): TRuleAction => {
   };
 };
 
+/** The state, labels and module a step lost. */
+const getLostChange = (before: TRuleAction, after: TRuleAction): TChangeAction[] => {
+  if (before.do === "make_work_item" && after.do === "make_work_item") {
+    const ids = before.labels ?? [];
+    return ids.length && !after.labels?.length ? [{ do: "change", labels: { how: "set", ids } }] : [];
+  }
+  if (before.do !== "change" || after.do !== "change") return [];
+  const { state, labels, module } = before;
+  const lost = {
+    ...(state && !after.state ? { state } : {}),
+    ...(labels?.ids.length && !after.labels ? { labels } : {}),
+    ...(module && !after.module ? { module } : {}),
+  };
+  return Object.keys(lost).length ? [{ do: "change", ...lost }] : [];
+};
+
 const getPeople = (action: TRuleAction): TRulePerson[] => {
   if (action.do === "change") return action.people?.who ?? [];
   return "people" in action ? (action.people ?? []) : [];
@@ -239,6 +272,7 @@ export const clearWhatNoLongerFits = (
         const left = getPeople(actions[index] ?? action);
         return getPeople(action).filter((person) => !left.includes(person));
       }),
+      changes: kept.flatMap((action, index) => getLostChange(action, actions[index] ?? action)),
     },
   };
 };

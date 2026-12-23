@@ -12,7 +12,7 @@ import type { TAutomationRule, TAutomationRuleDetail, TRuleChange, TRuleContent 
 // components
 import { showErrorToast } from "@/components/client-portal/team/helper";
 // hooks
-import { useRefreshRules } from "@/hooks/use-automation-rules";
+import { useAutomationSettings, useRefreshRules } from "@/hooks/use-automation-rules";
 import { useAppRouter } from "@/hooks/use-app-router";
 // services
 import { AutomationRulesService, RuleError } from "@/services/automation-rules.service";
@@ -26,6 +26,8 @@ export const FIX_PARAM = "fix";
 
 type TRuleActions = {
   isBusy: boolean;
+  /** When a rule that was just turned on starts to work */
+  getStartText: (rule: TAutomationRuleDetail) => string;
   turnOn: (rule: TAutomationRule, takeOver?: boolean) => Promise<TAutomationRuleDetail | undefined>;
   turnOff: (rule: TAutomationRule) => Promise<TAutomationRuleDetail | undefined>;
   rename: (rule: TAutomationRule, name: string) => Promise<TAutomationRuleDetail | undefined>;
@@ -42,6 +44,7 @@ export const useRuleActions = (workspaceSlug: string): TRuleActions => {
   const router = useAppRouter();
   // hooks
   const refresh = useRefreshRules(workspaceSlug);
+  const { data: settings } = useAutomationSettings(workspaceSlug);
   const { t } = useTranslation();
 
   const run = async <TResult>(request: () => Promise<TResult>, title: string): Promise<TResult | undefined> => {
@@ -60,20 +63,18 @@ export const useRuleActions = (workspaceSlug: string): TRuleActions => {
 
   const update = (rule: TAutomationRule, change: TRuleChange) => rulesService.update(workspaceSlug, rule.id, change);
 
-  const sayItIsOn = ({ left_alone }: TAutomationRuleDetail) =>
-    setToast({
-      type: "success",
-      title: t("automation_rules.toast.on"),
-      message: left_alone
-        ? t("automation_rules.toast.left_alone", { count: left_alone })
-        : t("automation_rules.toast.on_description"),
-    });
+  const getStartText = ({ left_alone }: TAutomationRuleDetail) => {
+    if (settings?.is_paused) return t("automation_rules.toast.all_paused");
+    return left_alone
+      ? t("automation_rules.toast.left_alone", { count: left_alone })
+      : t("automation_rules.toast.on_description");
+  };
 
   const turnOn = async (rule: TAutomationRule, takeOver = false) => {
     setIsBusy(true);
     try {
       const saved = await update(rule, { state: "on", ...(takeOver ? { take_over: true as const } : {}) });
-      sayItIsOn(saved);
+      setToast({ type: "success", title: t("automation_rules.toast.on"), message: getStartText(saved) });
       await refresh();
       return saved;
     } catch (error) {
@@ -124,5 +125,5 @@ export const useRuleActions = (workspaceSlug: string): TRuleActions => {
     return Boolean(isRemoved);
   };
 
-  return { isBusy, turnOn, turnOff, rename, copy, remove };
+  return { isBusy, getStartText, turnOn, turnOff, rename, copy, remove };
 };

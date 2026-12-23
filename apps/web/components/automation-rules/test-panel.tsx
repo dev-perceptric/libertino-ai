@@ -157,7 +157,7 @@ const TestSteps = observer(function TestSteps({ rule, about }: Pick<Props, "rule
   const [search, setSearch] = useState("");
   const [recordId, setRecordId] = useState<string>();
   const [isTesting, setIsTesting] = useState(false);
-  const [trial, setTrial] = useState<TRuleTrial>();
+  const [tested, setTested] = useState<{ recordId: string | undefined; trial: TRuleTrial }>();
   const [error, setError] = useState<string>();
   // hooks
   const { t } = useTranslation();
@@ -205,15 +205,17 @@ const TestSteps = observer(function TestSteps({ rule, about }: Pick<Props, "rule
     );
 
   const picked = choice.records.find(({ id }) => id === recordId)?.id ?? choice.records[0]?.id;
-  const testedId = choice.needs_record ? picked : undefined;
+  const pickedId = choice.needs_record ? picked : undefined;
+  // Searching can pick another record. A result only counts for the one it was made with
+  const trial = tested && tested.recordId === pickedId ? tested.trial : undefined;
 
   const handleTest = async () => {
     setIsTesting(true);
     setError(undefined);
     try {
-      setTrial(await rulesService.test(workspaceSlug, rule.id, testedId));
+      setTested({ recordId: pickedId, trial: await rulesService.test(workspaceSlug, rule.id, pickedId) });
     } catch (e) {
-      setTrial(undefined);
+      setTested(undefined);
       setError(getErrorMessage(e, t("client_portal.common.try_again")));
     } finally {
       setIsTesting(false);
@@ -222,7 +224,7 @@ const TestSteps = observer(function TestSteps({ rule, about }: Pick<Props, "rule
 
   const handleSend = async (index: number) => {
     try {
-      await rulesService.sendToMe(workspaceSlug, rule.id, index, testedId);
+      await rulesService.sendToMe(workspaceSlug, rule.id, index, pickedId);
       setToast({ type: "success", title: t("automation_rules.test.sent") });
     } catch (e) {
       showErrorToast(t("automation_rules.test.not_sent"), e, t("client_portal.common.try_again"));
@@ -258,8 +260,6 @@ const TestSteps = observer(function TestSteps({ rule, about }: Pick<Props, "rule
                 value={picked}
                 onValueChange={(id) => {
                   setRecordId(id);
-                  // The result was about the other one
-                  setTrial(undefined);
                   setError(undefined);
                 }}
               >

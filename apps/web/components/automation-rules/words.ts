@@ -18,12 +18,16 @@ export const TODAY_LATER = { key: LATER, label: "today_later" };
 /** A word the way someone types it. */
 export const asWord = (key: string) => `{${key}}`;
 
-/** The words someone used that won't be filled in: unknown ones, and ones a client can't read. */
+/** Words that only some steps have. Everywhere else they stay empty. */
+const STEP_WORDS = new Set(["contact", "list", "count", "new_item", "new_item_link"]);
+
+/** The words someone used that won't be filled in: unknown ones, ones of another step, and ones a client can't read. */
 export const checkWords = (text: string, words: TRuleWord[], isForClient: boolean) => {
   const used = [...new Set([...text.matchAll(WORD_PATTERN)].map((match) => match[1] ?? ""))];
   const find = (key: string) => words.find((word) => word.key === key);
   return {
-    unknown: used.filter((key) => !find(key)).map(asWord),
+    unknown: used.filter((key) => !find(key) && !STEP_WORDS.has(key)).map(asWord),
+    elsewhere: used.filter((key) => !find(key) && STEP_WORDS.has(key)).map(asWord),
     hidden: isForClient ? used.filter((key) => find(key)?.for_client === false).map(asWord) : [],
   };
 };
