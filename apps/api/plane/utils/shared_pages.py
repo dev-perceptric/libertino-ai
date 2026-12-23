@@ -5,15 +5,17 @@
 """Pages shared with a client: who they're shared with, and what the client and the team write about them."""
 
 # Django imports
-from django.db.models import Count, Q
+from django.db.models import Count, Exists, OuterRef, Subquery
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 # Third party imports
 from rest_framework import serializers
 
 # Module imports
-from plane.db.models import Page, PageShare, PageShareComment
+from plane.db.models import ClientCompanyProject, Page, PageShare, PageShareComment, ProjectPage
 from plane.utils.activity import Change, record_activity
+from plane.utils.client_page_html import EMOJI_HOST
 from plane.utils.client_portal import PortalError, person_name
 from plane.utils.milestones import WRONG_ANSWER, WRONG_CLIENT, clean, project_clients, says
 
@@ -55,11 +57,41 @@ def active_shares(page_id):
     return PageShare.objects.filter(page_id=page_id, ended_at__isnull=True, company__deleted_at__isnull=True)
 
 
+def visible_shares(company_ids):
+    """The pages clients of these companies may read now. Checked on every request, so nothing has to be
+    cleaned up when sharing stops, the page goes away or the client leaves the project."""
+    return PageShare.objects.filter(
+        Exists(ClientCompanyProject.objects.filter(company=OuterRef("company"), project=OuterRef("project"))),
+        Exists(ProjectPage.objects.filter(page=OuterRef("page"), project=OuterRef("project"))),
+        company_id__in=company_ids,
+        company__deleted_at__isnull=True,
+        ended_at__isnull=True,
+        page__access=Page.PUBLIC_ACCESS,
+        page__archived_at__isnull=True,
+        page__deleted_at__isnull=True,
+        project__archived_at__isnull=True,
+        project__deleted_at__isnull=True,
+    )
+
+
 def with_details(shares):
     """Shares with everything ``share_data`` reads."""
+    comments = PageShareComment.objects.filter(share=OuterRef("pk")).order_by().values("share")
     return shares.select_related("company", "shared_by").annotate(
-        comment_count=Count("comments", filter=Q(comments__deleted_at__isnull=True))
+        comment_count=Coalesce(Subquery(comments.annotate(count=Count("id")).values("count")), 0)
     )
+
+
+def documents(shares):
+    """Shares with everything ``document_data`` reads, the newest change first. The text loads when it's used."""
+    text = [f"page__{field}" for field in PAGE_TEXT]
+    text += ["project__description", "project__description_text", "project__description_html"]
+    return with_details(shares).select_related("page", "project").defer(*text).order_by("-page__updated_at", "id")
+
+
+def documents_section(companies, contacts):
+    """The portal's menu has Documents once there's one to read."""
+    return "documents" if visible_shares([company.id for company in companies]).exists() else None
 
 
 def share_data(share):
@@ -70,6 +102,33 @@ def share_data(share):
         "can_comment": share.can_comment,
         "shared_by": person_name(share.shared_by),
         "shared_at": share.shared_at,
+        "comment_count": share.comment_count,
+    }
+
+
+def logo_data(logo):
+    """The icon of a page, from the fields it's drawn with."""
+    kind = logo.get("in_use")
+    fields = {"emoji": ("value", "url"), "icon": ("name", "color", "background_color")}.get(kind)
+    if not fields:
+        return {}
+    values = {field: value for field, value in (logo.get(kind) or {}).items() if field in fields}
+    if not str(values.get("url") or "").startswith(EMOJI_HOST):
+        values.pop("url", None)
+    return {"in_use": kind, kind: values}
+
+
+def document_data(share):
+    """A shared page as its client sees it in a list."""
+    return {
+        "id": str(share.id),
+        "name": share.page.name,
+        "logo": logo_data(share.page.logo_props or {}),
+        "project_name": share.project.name,
+        "company_name": share.company.name,
+        "shared_by": person_name(share.shared_by),
+        "updated_at": share.page.updated_at,
+        "can_comment": share.can_comment,
         "comment_count": share.comment_count,
     }
 

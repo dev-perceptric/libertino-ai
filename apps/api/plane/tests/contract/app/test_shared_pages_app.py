@@ -4,6 +4,7 @@
 
 """Pages shared with a client: who may share, what the client reads, and what ends it."""
 
+import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from unittest import mock
@@ -20,12 +21,16 @@ from plane.db.models import (
     ClientCompany,
     ClientCompanyProject,
     ClientContact,
+    ClientWorkItem,
     DeployBoard,
+    FileAsset,
+    Issue,
     Page,
     PageShare,
     PageShareComment,
     Project,
     ProjectPage,
+    State,
 )
 from plane.tests.factories import (
     ProjectFactory,
@@ -549,3 +554,271 @@ class TestAtTheSameMoment:
         assert (shared.status_code == 201) != (private.status_code == 204)
         assert page.access == (Page.PUBLIC_ACCESS if shared.status_code == 201 else Page.PRIVATE_ACCESS)
         assert PageShare.objects.exists() is (shared.status_code == 201)
+
+
+DOCUMENTS = "/api/portal/northside/documents/"
+STORAGE = "plane.app.views.portal.documents.S3Storage"
+
+
+def _document(client, share_url, path="", **query):
+    share_id = share_url.rstrip("/").rsplit("/", 1)[1]
+    return client.get(f"{DOCUMENTS}{share_id}/{path}", query)
+
+
+def _documents(client, **query):
+    response = client.get(DOCUMENTS, query)
+    assert response.status_code == 200, response.data
+    return response.json()
+
+
+def _sections(client, **query):
+    return client.get("/api/portal/northside/", query).json()["sections"]
+
+
+def _write(client, share_url, text="Can we use the blue one?"):
+    share_id = share_url.rstrip("/").rsplit("/", 1)[1]
+    return client.post(f"{DOCUMENTS}{share_id}/comments/", {"text": text}, format="json")
+
+
+def _picture(page, **kwargs):
+    """A picture of a page, also in its text."""
+    picture = FileAsset.objects.create(
+        **{
+            "workspace": page.workspace,
+            "page": page,
+            "asset": f"{page.workspace_id}/{uuid4().hex}-logo.png",
+            "attributes": {"name": "logo.png", "type": "image/png"},
+            "entity_type": "PAGE_DESCRIPTION",
+            "is_uploaded": True,
+            **kwargs,
+        }
+    )
+    page.description_html += f'<image-component src="{picture.id}"></image-component>'
+    page.save()
+    return picture
+
+
+@pytest.fixture
+def storage():
+    with mock.patch(STORAGE) as storage:
+        storage.return_value.generate_presigned_url.return_value = "https://files.test/x"
+        yield storage.return_value
+
+
+@pytest.fixture
+def share_url(admin, url, acme):
+    return _share(admin, url, acme.company)
+
+
+class TestDocumentsInThePortal:
+    def test_exactly_these_fields(self, admin, url, page, acme, share_url):
+        page.logo_props = {
+            "in_use": "emoji",
+            "emoji": {"value": "128161", "url": "https://elsewhere.test/pixel.png"},
+            "note": "Ask Tess about the price",
+        }
+        page.save()
+        _comment(admin, share_url)
+        row = {
+            "id": str(PageShare.objects.get().id),
+            "name": "Brand guide",
+            "logo": {"in_use": "emoji", "emoji": {"value": "128161"}},
+            "project_name": "Website",
+            "company_name": "Acme",
+            "shared_by": "Tess Hill",
+            "updated_at": page.updated_at.isoformat().replace("+00:00", "Z"),
+            "can_comment": True,
+            "comment_count": 1,
+        }
+        assert _documents(acme) == {"results": [row], "total": 1}
+        assert _document(acme, share_url).json() == {**row, "html": "<p>Our colors</p>"}
+
+    def test_two_clients_read_only_their_own(self, admin, base, web, page, url, acme, lumen, storage):
+        prices = _page(web, name="Lumen prices", html="<p>Only for Dana</p>")
+        lumen_url = _share(admin, f"{base}/pages/{prices.id}/share/", lumen.company)
+        acme_url = _share(admin, url, acme.company)
+        pictures = {acme_url: _picture(page), lumen_url: _picture(prices)}
+        for client, own, other in ((acme, acme_url, lumen_url), (lumen, lumen_url, acme_url)):
+            for path in ("", "comments/", f"files/{pictures[other].id}/"):
+                refused = _document(client, other, path)
+                assert refused.status_code == 404, path
+                assert refused.json() == {"error": "This document isn't shared with you anymore."}
+            assert _write(client, other).status_code == 404
+            assert _document(client, own).status_code == 200
+            # Their own document with a picture of the other one
+            assert _document(client, own, f"files/{pictures[other].id}/").status_code == 404
+        assert [row["name"] for row in _documents(acme)["results"]] == ["Brand guide"]
+        assert [row["name"] for row in _documents(lumen)["results"]] == ["Lumen prices"]
+        assert not PageShareComment.objects.exists()
+        storage.generate_presigned_url.assert_not_called()
+
+    def test_two_clients_on_the_same_page_do_not_see_each_other(self, admin, url, acme, lumen):
+        urls = {client: _share(admin, url, client.company) for client in (acme, lumen)}
+        _write(acme, urls[acme], "Words of Acme")
+        _write(lumen, urls[lumen], "Words of Lumen")
+        _comment(admin, urls[lumen], "Dear Dana")
+        for client, texts, hidden in (
+            (acme, ["Words of Acme"], ("Lumen", "Dana")),
+            (lumen, ["Words of Lumen", "Dear Dana"], ("Acme", "Cleo")),
+        ):
+            answers = [
+                _document(client, urls[client], "comments/").json(),
+                _document(client, urls[client]).json(),
+                _documents(client),
+            ]
+            assert [row["text"] for row in answers[0]["results"]] == texts
+            assert (answers[0]["total"], answers[1]["comment_count"]) == (len(texts), len(texts))
+            for word in hidden:
+                assert word not in json.dumps(answers)
+
+    def test_always_the_newest_version(self, admin, base, page, acme, share_url):
+        change = {"name": "Brand guide 2", "description_html": "<p>New colors</p>"}
+        assert admin.patch(f"{base}/pages/{page.id}/", change, format="json").status_code == 200
+        document = _document(acme, share_url).json()
+        assert (document["name"], document["html"]) == ("Brand guide 2", "<p>New colors</p>")
+
+    def test_the_text_is_made_safe_for_this_client(self, web, page, acme, lumen, share_url):
+        """The reader works for both clients, but this document belongs to one of them."""
+        ClientContact.objects.create(company=lumen.company, email="cleo@lumen.test", user=acme.user)
+        state = State.objects.create(name="Todo", group="unstarted", project=web, workspace=web.workspace)
+        issue = Issue.objects.create(project=web, workspace=web.workspace, name="Shop", state=state)
+        ClientWorkItem.objects.create(project=web, issue=issue, company=lumen.company)
+        page.description_html = f'<p><a href="/northside/browse/WEB-{issue.sequence_id}/">Shop</a></p>'
+        page.save()
+        assert _document(acme, share_url).json()["html"] == "<p>Shop</p>"
+
+    def test_the_newest_change_comes_first_and_long_lists_in_parts(self, admin, base, web, acme):
+        for name in ("One", "Two", "Three"):
+            _share(admin, f"{base}/pages/{_page(web, name=name).id}/share/", acme.company)
+        Page.objects.get(name="One").save()
+        assert [row["name"] for row in _documents(acme)["results"]] == ["One", "Three", "Two"]
+        part = _documents(acme, limit=1, offset=1)
+        assert ([row["name"] for row in part["results"]], part["total"]) == (["Three"], 3)
+        assert acme.get(DOCUMENTS, {"limit": 1000}).status_code == 400
+
+    def test_the_list_takes_the_same_queries_for_one_and_many_and_leaves_the_text(self, admin, base, web, acme):
+        def queries():
+            with CaptureQueriesContext(connection) as captured:
+                _documents(acme)
+            [query] = [query["sql"] for query in captured.captured_queries if '"pages"."name"' in query["sql"]]
+            assert "description" not in query
+            return len(captured)
+
+        def add(name):
+            _comment(admin, _share(admin, f"{base}/pages/{_page(web, name=name).id}/share/", acme.company))
+
+        add("First")
+        one = queries()
+        for number in range(5):
+            add(str(number))
+        assert queries() == one
+
+    def test_commenting(self, admin, acme, share_url):
+        written = _write(acme, share_url)
+        assert written.status_code == 201
+        assert written.json() == {
+            "id": str(PageShareComment.objects.get().id),
+            "author": "Cleo Park",
+            "is_client": True,
+            "text": "Can we use the blue one?",
+            "created_at": written.json()["created_at"],
+        }
+        assert admin.get(f"{share_url}comments/").json()["results"] == [written.json()]
+        assert _write(acme, share_url, " ").json() == {"error": "Write a comment of up to 10,000 characters."}
+
+        admin.patch(share_url, {"can_comment": False}, format="json")
+        refused = _write(acme, share_url)
+        assert (refused.status_code, refused.json()) == (403, {"error": "Comments are off for this document."})
+        # What was written stays readable
+        assert _document(acme, share_url, "comments/").json()["total"] == 1
+        assert PageShareComment.objects.count() == 1
+
+    @pytest.mark.parametrize(
+        "end",
+        ["stop", "archive_page", "delete_page", "unlink_page", "private_page", "client_leaves", "archive_project"]
+        + ["delete_project", "delete_client"],
+    )
+    def test_it_is_gone_at_once_with_its_files(self, end, admin, web, page, acme, share_url, storage):
+        picture = _picture(page)
+        paths = ("", "comments/", f"files/{picture.id}/")
+        assert [_document(acme, share_url, path).status_code for path in paths] == [200, 200, 302]
+        now = timezone.now()
+        if end == "stop":
+            admin.delete(share_url)
+        elif end == "archive_page":
+            Page.objects.filter(pk=page.pk).update(archived_at=now)
+        elif end == "delete_page":
+            Page.objects.filter(pk=page.pk).update(deleted_at=now)
+        elif end == "unlink_page":
+            ProjectPage.objects.filter(page=page).delete()
+        elif end == "private_page":
+            Page.objects.filter(pk=page.pk).update(access=Page.PRIVATE_ACCESS)
+        elif end == "client_leaves":
+            ClientCompanyProject.objects.filter(company=acme.company).delete()
+        elif end == "delete_client":
+            ClientCompany.objects.filter(pk=acme.company.pk).update(deleted_at=now)
+        else:
+            field = {"archive_project": "archived_at", "delete_project": "deleted_at"}[end]
+            Project.objects.filter(pk=web.pk).update(**{field: now})
+        assert [_document(acme, share_url, path).status_code for path in paths] == [404, 404, 404]
+        assert _write(acme, share_url).status_code == 404
+        if end != "delete_client":
+            assert _documents(acme) == {"results": [], "total": 0}
+            assert "documents" not in _sections(acme)
+
+    def test_pictures(self, page, acme, share_url, storage):
+        own, removed = _picture(page), _picture(page)
+        waiting, deleted = _picture(page, is_uploaded=False), _picture(page, is_deleted=True)
+        other = _picture(_page(page.projects.get(), name="Prices"))
+        page.description_html = page.description_html.replace(str(removed.id), str(other.id))
+        page.save()
+
+        opened = _document(acme, share_url, f"files/{own.id}/")
+        assert (opened.status_code, opened.url) == (302, "https://files.test/x")
+        storage.generate_presigned_url.assert_called_once_with(
+            object_name=own.asset.name,
+            expiration=60,
+            disposition="inline",
+            filename="logo.png",
+            content_type="image/png",
+        )
+        for picture_id in (removed.id, other.id, waiting.id, deleted.id, uuid4()):
+            assert _document(acme, share_url, f"files/{picture_id}/").status_code == 404
+        storage.generate_presigned_url.assert_called_once()
+
+    def test_the_menu_has_documents_once_there_is_one(self, admin, url, acme, lumen):
+        assert _sections(acme) == ["home", "requests", "files"]
+        _share(admin, url, acme.company)
+        assert _sections(acme) == ["home", "requests", "files", "documents"]
+        assert _sections(admin, preview=str(acme.company.id)) == _sections(acme)
+        assert _sections(lumen) == _sections(admin, preview=str(lumen.company.id)) == ["home", "requests", "files"]
+
+    def test_view_as_client(self, admin, member, page, acme, lumen, share_url, storage):
+        preview = {"preview": str(acme.company.id)}
+        assert _documents(admin, **preview) == _documents(acme)
+        for path, status in (("", 200), ("comments/", 200), (f"files/{_picture(page).id}/", 302)):
+            assert _document(admin, share_url, path, **preview).status_code == status
+            assert _document(admin, share_url, path, preview=str(lumen.company.id)).status_code == 404
+            assert _document(member(20), share_url, path, **preview).status_code == 404
+            assert _document(lumen, share_url, path, **preview).status_code == 404
+        share_id = PageShare.objects.get().id
+        refused = admin.post(
+            f"{DOCUMENTS}{share_id}/comments/?preview={acme.company.id}", {"text": "Hi"}, format="json"
+        )
+        assert refused.status_code == 403
+        assert refused.json()["error"] == "You're viewing this portal as a client. Nothing can be changed here."
+        assert not PageShareComment.objects.exists()
+
+    def test_nobody_else_gets_in(self, admin, member, page, make_client, other_ws_project, share_url, storage):
+        south = make_client("South client", other_ws_project, workspace=other_ws_project.workspace)
+        paths = ("", "comments/", f"files/{_picture(page).id}/")
+        for client in (admin, member(15), south, _client(UserFactory())):
+            assert client.get(DOCUMENTS).status_code == 404
+            assert _write(client, share_url).status_code == 404
+            assert {_document(client, share_url, path).status_code for path in paths} == {404}
+        # A client of another agency, through their own portal
+        share_id = PageShare.objects.get().id
+        for path in paths:
+            assert south.get(f"/api/portal/southbank/documents/{share_id}/{path}").status_code == 404
+        assert APIClient().get(DOCUMENTS).status_code == 401
+        assert {_document(APIClient(), share_url, path).status_code for path in paths} == {401}

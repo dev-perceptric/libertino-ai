@@ -14,7 +14,9 @@ CLOSE_CHECKS = []
 TEMPLATE_PARTS = [
     "plane.utils.milestones.MilestoneTemplatePart",
 ]
-PORTAL_SECTIONS = []
+PORTAL_SECTIONS = [
+    "plane.utils.shared_pages.documents_section",
+]
 
 
 def load(paths):
