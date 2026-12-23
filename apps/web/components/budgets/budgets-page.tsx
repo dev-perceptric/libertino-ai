@@ -130,10 +130,19 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
           {
             key: "money",
             content: t("budgets.list.money"),
-            tdRender: ({ used, left, total, currency, used_of_total, used_open }: TBudget) =>
-              used === undefined ? (
-                <span className="text-body-xs-regular text-tertiary">–</span>
-              ) : (
+            tdRender: ({ used, left, total, currency, used_of_total, used_open, every, period }: TBudget) => {
+              if (used === undefined) return <span className="text-body-xs-regular text-tertiary">–</span>;
+              // The fee of a month is the same however much is used of it
+              if (every && period && total)
+                return (
+                  <span className="text-body-xs-regular text-secondary tabular-nums">
+                    {t("retainers.answer.fee", {
+                      amount: formatMoney(total, currency),
+                      period: getPeriodName(period, every, true),
+                    })}
+                  </span>
+                );
+              return (
                 <span className="flex min-w-36 flex-col tabular-nums">
                   <span className="text-body-xs-regular text-secondary">
                     {getMoneyLabel({ used, left: left ?? null }, currency)}
@@ -152,7 +161,8 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
                     </span>
                   )}
                 </span>
-              ),
+              );
+            },
           },
         ]
       : []),
