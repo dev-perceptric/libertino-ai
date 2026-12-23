@@ -172,6 +172,15 @@ const WeekView = observer(function WeekView(props: TWeekViewProps) {
     await reload();
   };
 
+  /** The cell whose entries are open, as it is now. Hours that were just typed have to be in the week first. */
+  const getOpenPlace = (): TCellPlace | undefined => {
+    if (!openCell) return undefined;
+    const { date } = openCell.place;
+    const place = { row: rows.find(({ key }) => key === openCell.place.row.key) ?? openCell.place.row, date };
+    const draft = saver.drafts[getCellKey(place)];
+    return draft && (COUNTED.has(draft.status) || !getCell(place)) ? undefined : place;
+  };
+
   const view = {
     week,
     rows,
@@ -264,7 +273,7 @@ const WeekView = observer(function WeekView(props: TWeekViewProps) {
         workspaceSlug={workspaceSlug}
         week={week}
         userId={userId}
-        place={openCell?.place}
+        place={getOpenPlace()}
         cellId={openCell?.cellId ?? ""}
         onClose={() => setOpenCell(undefined)}
         onSaved={reload}
