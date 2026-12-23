@@ -98,6 +98,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.exporter_expired_task.delete_old_s3_link",
         "schedule": crontab(hour=3, minute=45),  # UTC 03:45
     },
+    "check-every-hour-to-make-repeating-work": {
+        "task": "plane.bgtasks.repeating_work_task.make_repeating_work",
+        "schedule": crontab(minute=5),  # Every hour, because each project has its own midnight
+    },
 }
 
 
