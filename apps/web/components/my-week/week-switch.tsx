@@ -105,7 +105,7 @@ export const WeekSwitch = observer(function WeekSwitch(props: Props) {
         />
       )}
       {people.length > 0 && (
-        <div className="w-72 max-w-full md:ml-auto">
+        <div className="w-full md:ml-auto md:w-72">
           <ComboboxField<string, Pick<TApprovalPerson, "id" | "name">>
             size="lg"
             aria-label={t("time_weeks.week.whose")}
