@@ -17,6 +17,7 @@ from .base import DynamicBaseSerializer
 from plane.db.models import Webhook, WebhookLog
 from plane.db.models.webhook import validate_domain, validate_schema
 from plane.utils.ip_address import validate_url
+from plane.utils.record_types import event_record_types
 
 logger = logging.getLogger(__name__)
 
@@ -53,6 +54,16 @@ class WebhookSerializer(DynamicBaseSerializer):
 
         if any(hostname == domain or hostname.endswith("." + domain) for domain in disallowed_domains):
             raise serializers.ValidationError({"url": "URL domain or its subdomain is not allowed."})
+
+    def validate_records(self, value):
+        """Types of records from ``event_record_types``, or ["*"] for all of them, new ones included."""
+        # Projects have their own switch
+        known = event_record_types() - {"project"}
+        if value == ["*"]:
+            return value
+        if not isinstance(value, list) or not all(isinstance(row, str) and row in known for row in value):
+            raise serializers.ValidationError("Pick records from the list.")
+        return list(dict.fromkeys(value))
 
     def to_representation(self, instance):
         data = super().to_representation(instance)

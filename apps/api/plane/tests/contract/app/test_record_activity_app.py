@@ -14,7 +14,6 @@ from django.db import transaction
 from plane.bgtasks import event_task
 from plane.bgtasks.event_task import publish_event
 from plane.db.models import ClientCompany, ProjectUpdate, RecordActivity
-from plane.tests.factories import ProjectFactory
 from plane.tests.team import BASE, OTHER, client_for
 from plane.utils import registry
 from plane.utils.activity import Change, changes_between, event_record_types, record_activity, record_model

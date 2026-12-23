@@ -41,12 +41,13 @@ from plane.db.models import (
     WorkspaceMember,
 )
 from plane.db.models.intake import IntakeIssueStatus
+from plane.utils.activity import record_activity
 from plane.utils.host import base_host
 from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_order_by
 
 
-def set_up_project(project, user):
-    """Give a new project its first admin and the default states."""
+def set_up_project(project, user, source="app"):
+    """Give a new project its first admin and the default states, and announce it."""
     ProjectMember.objects.create(project=project, member=user, role=ROLE.ADMIN.value)
     State.objects.bulk_create(
         [
@@ -63,6 +64,7 @@ def set_up_project(project, user):
             for state in DEFAULT_STATES
         ]
     )
+    record_activity(project, "created", actor=user, source=source)
 
 
 class ProjectViewSet(BaseViewSet):

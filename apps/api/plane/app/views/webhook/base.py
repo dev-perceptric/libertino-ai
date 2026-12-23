@@ -55,6 +55,7 @@ class WebhookEndpoint(BaseAPIView):
                     "cycle",
                     "module",
                     "issue_comment",
+                    "records",
                 ),
                 many=True,
             )
@@ -74,6 +75,7 @@ class WebhookEndpoint(BaseAPIView):
                     "cycle",
                     "module",
                     "issue_comment",
+                    "records",
                 ),
             )
             return Response(serializer.data, status=status.HTTP_200_OK)
@@ -97,6 +99,7 @@ class WebhookEndpoint(BaseAPIView):
                 "cycle",
                 "module",
                 "issue_comment",
+                "records",
             ),
         )
         if serializer.is_valid():

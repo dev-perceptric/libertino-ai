@@ -9,6 +9,7 @@ from collections import Counter
 from datetime import timedelta
 
 # Django imports
+from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
 
@@ -21,6 +22,7 @@ from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.app.views.portal.team import REMINDER_PAUSE
 from plane.db.models import ClientContact, Issue, Project, ProjectHealth, ProjectMember, ProjectUpdate
+from plane.utils.activity import changes_between, record_activity
 from plane.utils.client_portal import ClientStatus, client_items, client_status, companies_for_project, person_name
 from plane.utils.modules import modules_on
 from plane.utils.time_tracking import ProjectClients, entries_with_client, is_workspace_admin, team_project_ids
@@ -213,14 +215,29 @@ class ProjectOverviewEndpoint(BaseAPIView):
         }
 
 
+def update_values(update):
+    """An update as its history shows it."""
+    company = update.company
+    return {
+        "health": update.health,
+        "text": update.text,
+        "client": {"id": company.id, "name": company.name} if company else None,
+    }
+
+
 class ProjectUpdatesBaseView(BaseAPIView):
     def save(self, project_id, update, data, partial=False):
         company_ids = {company.id for company in companies_for_project(project_id)}
         serializer = UpdateSerializer(data=data, partial=partial, context={"company_ids": company_ids})
         serializer.is_valid(raise_exception=True)
+        is_new = update._state.adding
+        before = update_values(update)
         for field, value in serializer.validated_data.items():
             setattr(update, field, value)
-        update.save()
+        with transaction.atomic():
+            update.save()
+            changes = [] if is_new else changes_between(before, update_values(update))
+            record_activity(update, "created" if is_new else "updated", actor=self.request.user, changes=changes)
 
     def get_update(self, slug, project_id, update_id):
         updates = ProjectUpdate.objects.filter(project_id=project_id, workspace__slug=slug)
@@ -245,5 +262,8 @@ class ProjectUpdateEndpoint(ProjectUpdatesBaseView):
 
     @allow_permission(TEAM)
     def delete(self, request, slug, project_id, update_id):
-        self.get_update(slug, project_id, update_id).delete()
+        update = self.get_update(slug, project_id, update_id)
+        with transaction.atomic():
+            record_activity(update, "deleted", actor=request.user)
+            update.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
