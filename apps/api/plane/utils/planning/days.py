@@ -87,7 +87,7 @@ class PlanCalendar:
 
     def is_away(self, user_id: UUID | None, day: date) -> bool:
         """A day they'd work, if time off didn't take all of it."""
-        return user_id in self._team and self._work.working(user_id, day) > 0 and self.room(user_id, day) == 0
+        return user_id in self._team and self.room(user_id, day) == 0 and self._work.working(user_id, day) > 0
 
 
 def calendar_for(workspace, bookings, first: date, last: date, *, user_ids=(), placeholders=()) -> PlanCalendar:
