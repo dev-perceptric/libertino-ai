@@ -138,7 +138,7 @@ export function ClientPeople(props: Props) {
                     }
                   />
                   <MenuContent side="bottom" align="end">
-                    {contact.token && (
+                    {contact.token && !client.archived_at && (
                       <>
                         <MenuItem
                           icon={<Icon icon={MailOutline} />}

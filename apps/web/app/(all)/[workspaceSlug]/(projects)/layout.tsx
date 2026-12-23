@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 import { Outlet } from "react-router";
+import { BulkChangeStatus } from "@/components/bulk-changes/status";
 import { ProjectsAppPowerKProvider } from "@/components/power-k/projects-app-provider";
 // plane web components
 import { ProjectAppSidebar } from "./_sidebar";
@@ -22,6 +23,7 @@ function WorkspaceLayout() {
           <ExtendedProjectSidebar />
           <main className="relative flex h-full w-full flex-col overflow-hidden bg-surface-1">
             <Outlet />
+            <BulkChangeStatus />
           </main>
         </div>
       </div>

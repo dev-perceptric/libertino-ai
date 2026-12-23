@@ -29,7 +29,7 @@ export function PortalRequests() {
   const { data: items, error, mutate } = usePortalItems();
   const { t } = useTranslation();
   // derived values
-  const finished = items?.filter((item) => item.status === "done" || item.status === "closed") ?? [];
+  const finished = items?.filter((item) => item.is_closed || item.status === "done" || item.status === "closed") ?? [];
   const open = items?.filter((item) => !finished.includes(item)) ?? [];
   const shown = tab === "open" ? open : finished;
 

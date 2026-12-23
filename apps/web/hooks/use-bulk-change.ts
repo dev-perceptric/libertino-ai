@@ -18,7 +18,7 @@ const bulkChangesService = new BulkChangesService();
 
 const TEAM = [EUserPermissions.ADMIN, EUserPermissions.MEMBER];
 
-const BUSY: readonly TBulkChangeState[] = ["waiting", "running", "undoing"];
+const BUSY: ReadonlySet<TBulkChangeState> = new Set(["waiting", "running", "undoing"]);
 
 /** A change, and when the server told us about it. Its undo seconds count down from there. */
 export type TReceivedBulkChange = TBulkChange & { receivedAt: number };
@@ -34,7 +34,7 @@ type TUseBulkChange = {
 const received = (change: TBulkChange | null): TReceivedBulkChange | null =>
   change && { ...change, receivedAt: Date.now() };
 
-export const isBulkChangeBusy = (change: TBulkChange | null): boolean => !!change && BUSY.includes(change.state);
+export const isBulkChangeBusy = (change: TBulkChange | null): boolean => !!change && BUSY.has(change.state);
 
 /** The person's newest change to many work items. It's the same one on every page, also after a reload. */
 export const useBulkChange = (workspaceSlug: string): TUseBulkChange => {

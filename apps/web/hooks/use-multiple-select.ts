@@ -5,7 +5,7 @@
  */
 
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent, RefObject } from "react";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo } from "react";
 // plane imports
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
@@ -30,7 +30,6 @@ type Props = {
 };
 
 export type TSelectionHelper = {
-  handleClearSelection: () => void;
   handleEntityClick: (event: MouseEvent | ReactKeyboardEvent, entityID: string, groupId: string) => void;
   getIsEntitySelected: (entityID: string) => boolean;
   getIsEntityActive: (entityID: string) => boolean;
@@ -75,7 +74,6 @@ export const useMultipleSelect = (props: Props): TSelectionHelper => {
     deselectEntities,
     updateActiveEntityDetails,
     getLastSelectedEntityDetails,
-    clearSelection,
     getIsEntitySelected,
     getIsEntityActive,
   } = store;
@@ -166,70 +164,61 @@ export const useMultipleSelect = (props: Props): TSelectionHelper => {
 
   // Arrow keys go through the rows, with shift they select on the way, and space selects. Menus and dialogs are
   // outside of the list, so their keys never get here
+  const handleKeyDown = useEffectEvent((e: KeyboardEvent): void => {
+    if (e.ctrlKey || e.metaKey || e.altKey || !(e.target instanceof Element)) return;
+    const row = rowOf(e.target);
+    if (!row || e.target.closest(OWN_KEYS)) return;
+    const details = detailsOf(row);
+    const canSelect = ({ entityID }: TEntityDetails): boolean => !isSelectable || isSelectable(entityID);
+
+    if (e.key === " ") {
+      e.preventDefault();
+      if (canSelect(details)) toggle([details], getIsEntitySelected(details.entityID));
+      return;
+    }
+    const step = STEPS[e.key];
+    // The table moves through its cells on its own
+    if (!step || (!e.shiftKey && row.matches("td"))) return;
+
+    const rows = [...(containerRef.current?.querySelectorAll<HTMLElement>("[data-row-id]") ?? [])].filter(
+      (other) => !stayInGroup || other.dataset.rowGroupId === details.groupID
+    );
+    const next = rows[rows.indexOf(row) + step];
+    e.preventDefault();
+    e.stopPropagation();
+    if (!next) return;
+    if (e.shiftKey) select([details, detailsOf(next)].filter(canSelect));
+    focusRow(next);
+  });
+
   useEffect(() => {
     const container = containerRef.current;
     if (disabled || !container) return;
 
-    const handleFocus = (e: FocusEvent) => {
+    const handleFocus = (e: FocusEvent): void => {
       const row = rowOf(e.target);
       const isKeyboard = e.target instanceof Element && e.target.matches(":focus-visible");
       updateActiveEntityDetails(row && isKeyboard ? detailsOf(row) : null);
     };
-    const handleBlur = () => updateActiveEntityDetails(null);
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || !(e.target instanceof Element)) return;
-      const row = rowOf(e.target);
-      if (!row || e.target.closest(OWN_KEYS)) return;
-      const details = detailsOf(row);
-      const step = STEPS[e.key];
-
-      if (e.key === " ") {
-        e.preventDefault();
-        if (!isSelectable || isSelectable(details.entityID)) toggle([details], getIsEntitySelected(details.entityID));
-        return;
-      }
-      // The table moves through its cells on its own
-      if (!step || (!e.shiftKey && row.matches("tr"))) return;
-
-      const rows = [...container.querySelectorAll<HTMLElement>("[data-row-id]")].filter(
-        (other) => !stayInGroup || other.dataset.rowGroupId === details.groupID
-      );
-      const next = rows[rows.indexOf(row) + step];
-      e.preventDefault();
-      e.stopPropagation();
-      if (!next) return;
-      if (e.shiftKey)
-        select([details, detailsOf(next)].filter(({ entityID }) => !isSelectable || isSelectable(entityID)));
-      focusRow(next);
-    };
+    const handleBlur = (): void => updateActiveEntityDetails(null);
+    const handleKey = (e: KeyboardEvent): void => handleKeyDown(e);
 
     container.addEventListener("focusin", handleFocus);
     container.addEventListener("focusout", handleBlur);
-    container.addEventListener("keydown", handleKeyDown);
+    container.addEventListener("keydown", handleKey);
     return () => {
       container.removeEventListener("focusin", handleFocus);
       container.removeEventListener("focusout", handleBlur);
-      container.removeEventListener("keydown", handleKeyDown);
+      container.removeEventListener("keydown", handleKey);
       updateActiveEntityDetails(null);
     };
-  }, [
-    containerRef,
-    disabled,
-    getIsEntitySelected,
-    isSelectable,
-    select,
-    stayInGroup,
-    toggle,
-    updateActiveEntityDetails,
-  ]);
+  }, [containerRef, disabled, updateActiveEntityDetails]);
 
   /**
    * @description helper functions for selection
    */
   return useMemo(
     () => ({
-      handleClearSelection: clearSelection,
       handleEntityClick,
       getIsEntitySelected,
       getIsEntityActive,
@@ -240,7 +229,6 @@ export const useMultipleSelect = (props: Props): TSelectionHelper => {
       isSelectionDisabled: disabled,
     }),
     [
-      clearSelection,
       disabled,
       getIsEntityActive,
       getIsEntitySelected,

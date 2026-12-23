@@ -12,7 +12,6 @@
     "nothing_open": "Everything's done. You can close it.",
     "load_failed": "We couldn't load what's still open. Check your connection and try again.",
     "retry": "Try again",
-    "no_access": "Only project admins can close a project. Ask one of them.",
     "already_closed": "{name} already closed this project.",
     "already_archived": "This project is already closed.",
     "go_to_projects": "Go to projects",
@@ -38,7 +37,7 @@
     },
     "check_intro": "This is what happens when you close it.",
     "summary": {
-      "list": "The project leaves your list. Nobody can add work or log hours.",
+      "list": "The project moves from your list to archived projects.",
       "resolved": "{title}: {resolve}",
       "left": "{title}: stays as it is",
       "client_keeps": "{client} can still read what you shared.",
@@ -58,7 +57,6 @@
       "done": "{project} is back in your list.",
       "failed": "The project wasn't opened"
     },
-    "badge": "Closed",
     "settings": {
       "close_description": "Wrap up what's still open and take it off your list. You can open it again whenever you like.",
       "delete": "Delete project",
@@ -66,8 +64,7 @@
     },
     "delete": {
       "refused_title": "This project can't be deleted",
-      "failed": "The project wasn't deleted",
-      "cancel": "Cancel"
+      "failed": "The project wasn't deleted"
     },
     "archive_client": {
       "action": "Archive client",
@@ -85,7 +82,8 @@
       "refused_title": "This client can't be deleted",
       "active": "Active",
       "archived": "Archived",
-      "filter": "Which clients to show"
+      "filter": "Which clients to show",
+      "none_active": "Everyone's archived. Invite a client to start again, or bring one back."
     }
   }
 }

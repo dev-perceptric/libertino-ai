@@ -77,6 +77,8 @@
       "request": "Request",
       "received_title": "{portal} has your request",
       "received_description": "You can still change it until they start working on it.",
+      "project_closed": "This project is closed. You can still read everything here.",
+      "project_closed_badge": "Closed",
       "closed_title": "{portal} closed this request",
       "closed_description": "If you still need it, leave a comment and the team will get back to you.",
       "not_found_title": "We couldn't find this request",

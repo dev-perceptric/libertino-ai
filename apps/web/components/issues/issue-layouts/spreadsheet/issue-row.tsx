@@ -381,6 +381,7 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
               "opacity-0 transition-opacity group-hover/spreadsheet-row:opacity-100 focus-within:opacity-100 has-[[aria-expanded=true]]:opacity-100",
               { "opacity-100": isMenuActive }
             )}
+            role="presentation"
             onClick={(e) => e.stopPropagation()}
           >
             {quickActions({

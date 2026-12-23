@@ -56,8 +56,8 @@ export function PortalHome() {
   const { t } = useTranslation();
   // derived values
   const firstName = portal.user.name.split(" ")[0];
-  const waiting = items?.filter((item) => item.status === "needs_review") ?? [];
-  const others = items?.filter((item) => item.status !== "needs_review") ?? [];
+  const waiting = items?.filter((item) => item.status === "needs_review" && !item.is_closed) ?? [];
+  const others = items?.filter((item) => item.status !== "needs_review" || item.is_closed) ?? [];
 
   return (
     <>

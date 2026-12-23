@@ -12,6 +12,7 @@ import { ISSUE_DISPLAY_FILTERS_BY_PAGE } from "@plane/constants";
 import { EIssueLayoutTypes, EIssuesStoreType } from "@plane/types";
 import { Spinner } from "@plane/blocks/spinner";
 // components
+import { BulkChangeBar } from "@/components/bulk-changes/bar";
 import { ProjectLevelWorkItemFiltersHOC } from "@/components/work-item-filters/filters-hoc/project-level";
 import { WorkItemFiltersRow } from "@/components/work-item-filters/filters-row";
 // hooks
@@ -88,6 +89,7 @@ export const ProjectLayoutRoot = observer(function ProjectLayoutRoot() {
               )}
               <ProjectIssueLayout activeLayout={activeLayout} />
             </div>
+            <BulkChangeBar />
             {/* peek overview */}
             <IssuePeekOverview />
           </div>

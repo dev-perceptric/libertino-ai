@@ -14,7 +14,7 @@ import { useClients } from "@/hooks/use-clients";
 export function NewRequestsCount(props: { workspaceSlug: string }) {
   const { data: clients } = useClients(props.workspaceSlug);
   const { t } = useTranslation();
-  const count = clients?.reduce((sum, client) => sum + client.new_requests, 0) ?? 0;
+  const count = clients?.reduce((sum, client) => sum + (client.archived_at ? 0 : client.new_requests), 0) ?? 0;
 
   if (count === 0) return null;
 

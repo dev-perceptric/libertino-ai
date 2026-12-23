@@ -64,11 +64,7 @@ function Field(props: TFieldProps) {
   const leaveLabel = t("bulk_changes.change.leave", { field: label });
 
   return (
-    <div
-      role="group"
-      aria-labelledby={labelId}
-      className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3"
-    >
+    <div role="group" aria-labelledby={labelId} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
       <span id={labelId} className="shrink-0 text-body-xs-medium text-secondary sm:w-24">
         {label}
       </span>
@@ -116,9 +112,7 @@ const ChangeForm = observer(function ChangeForm(props: TBulkDialogProps) {
   // People can only be picked if they're on every one of these projects
   useSWR(projectIds.length > 1 ? `BULK_CHANGE_MEMBERS_${projectIds.join("_")}` : null, () =>
     Promise.all(
-      projectIds
-        .filter((id) => !getProjectMemberIds(id, false))
-        .map((id) => fetchProjectMembers(workspaceSlug, id))
+      projectIds.filter((id) => !getProjectMemberIds(id, false)).map((id) => fetchProjectMembers(workspaceSlug, id))
     )
   );
   const [firstMembers, ...otherMembers] = projectIds.map((id) => getProjectMemberIds(id, false) ?? []);
@@ -308,14 +302,9 @@ const ChangeForm = observer(function ChangeForm(props: TBulkDialogProps) {
           </Field>
         )}
         {projectClients.length > 0 && (
-          <Field
-            label={t("bulk_changes.change.client")}
-            isPicked={"client" in values}
-            onLeave={() => leave("client")}
-          >
+          <Field label={t("bulk_changes.change.client")} isPicked={"client" in values} onLeave={() => leave("client")}>
             <SelectField
               size="lg"
-              label=""
               aria-label={t("bulk_changes.change.client")}
               options={sharingOptions}
               value={sharing}

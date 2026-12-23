@@ -38,7 +38,7 @@ export function ReviewVersionContent(props: Props) {
   );
 }
 
-/** A version the client already answered, with what they said. */
+/** A version the client can't answer anymore, with what they said if they did. */
 export function ReviewVersionAnswer(props: Props) {
   const { round, getFileUrl } = props;
   // plane hooks
@@ -51,11 +51,13 @@ export function ReviewVersionAnswer(props: Props) {
         <span className="text-body-xs-medium text-primary">
           {t("client_portal.review.version", { version: round.version })}
         </span>
-        <Badge
-          variant={isApproved ? "success" : "warning"}
-          size="sm"
-          label={isApproved ? t("client_portal.review.approved") : t("client_portal.review.changes_asked")}
-        />
+        {round.decision && (
+          <Badge
+            variant={isApproved ? "success" : "warning"}
+            size="sm"
+            label={isApproved ? t("client_portal.review.approved") : t("client_portal.review.changes_asked")}
+          />
+        )}
         <span className="text-caption-md-regular text-tertiary">
           {round.decided_by}
           {round.decided_at && ` · ${renderFormattedDate(round.decided_at)}`}

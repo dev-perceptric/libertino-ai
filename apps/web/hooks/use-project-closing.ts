@@ -20,7 +20,8 @@ type TUseProjectClosing = {
   data: TProjectClosing | undefined;
   error: unknown;
   mutate: KeyedMutator<TProjectClosing>;
-  close: (payload: TProjectClosePayload) => Promise<void>;
+  /** The project stays in the lists of this page until `setProjectArchivedAt` is called with the answer. */
+  close: (payload: TProjectClosePayload) => Promise<TProjectClosing | undefined>;
   reopen: () => Promise<void>;
 };
 
@@ -34,24 +35,22 @@ export const useProjectClosing = (workspaceSlug: string, projectId: string | nul
     { revalidateOnFocus: false, revalidateIfStale: true }
   );
 
-  const save = useCallback(
-    async (closing: TProjectClosing): Promise<void> => {
-      if (projectId) setProjectArchivedAt(projectId, closing.closed_at);
-      await mutate(closing, { revalidate: false });
-    },
-    [mutate, projectId, setProjectArchivedAt]
-  );
-
   const close = useCallback(
-    async (payload: TProjectClosePayload): Promise<void> => {
-      if (projectId) await save(await projectClosingService.close(workspaceSlug, projectId, payload));
+    async (payload: TProjectClosePayload): Promise<TProjectClosing | undefined> => {
+      if (!projectId) return undefined;
+      const closing = await projectClosingService.close(workspaceSlug, projectId, payload);
+      await mutate(closing, { revalidate: false });
+      return closing;
     },
-    [projectId, save, workspaceSlug]
+    [mutate, projectId, workspaceSlug]
   );
 
   const reopen = useCallback(async (): Promise<void> => {
-    if (projectId) await save(await projectClosingService.reopen(workspaceSlug, projectId));
-  }, [projectId, save, workspaceSlug]);
+    if (!projectId) return;
+    const closing = await projectClosingService.reopen(workspaceSlug, projectId);
+    await mutate(closing, { revalidate: false });
+    setProjectArchivedAt(projectId, null);
+  }, [mutate, projectId, setProjectArchivedAt, workspaceSlug]);
 
   return { data, error, mutate, close, reopen };
 };

@@ -15,6 +15,7 @@ import type { EIssueLayoutTypes } from "@plane/types";
 import { EIssuesStoreType, STATIC_VIEW_TYPES } from "@plane/types";
 // assets
 // components
+import { BulkChangeBar } from "@/components/bulk-changes/bar";
 import { IssuePeekOverview } from "@/components/issues/peek-overview";
 import { WorkspaceActiveLayout } from "@/components/views/helper";
 import { WorkspaceLevelWorkItemFiltersHOC } from "@/components/work-item-filters/filters-hoc/workspace-level";
@@ -158,6 +159,7 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
                 globalViewsLoading={globalViewsLoading}
                 issuesLoading={issuesLoading}
               />
+              <BulkChangeBar />
             </div>
             {/* peek overview */}
             <IssuePeekOverview />
