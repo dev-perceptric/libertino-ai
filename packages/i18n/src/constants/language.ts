@@ -34,3 +34,14 @@ export const SUPPORTED_LANGUAGES: ILanguageOption[] = [
 ];
 
 export const LANGUAGE_STORAGE_KEY = "userLanguage";
+
+/** i18next writes a language its own way: our "ka-ge" is "ka-GE" there. It skips a language it doesn't know like that. */
+const LANGUAGES_BY_I18NEXT = new Map<string, TLanguage>(
+  SUPPORTED_LANGUAGES.map(({ value }) => [Intl.getCanonicalLocales(value)[0], value])
+);
+
+export const I18NEXT_LANGUAGES: string[] = [...LANGUAGES_BY_I18NEXT.keys()];
+
+/** The way we write a language, from the way i18next does. */
+export const getLanguage = (language: string): TLanguage =>
+  LANGUAGES_BY_I18NEXT.get(language) ?? (language as TLanguage);
