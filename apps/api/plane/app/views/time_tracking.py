@@ -38,7 +38,7 @@ from plane.db.models import (
 from plane.utils.automations.parts.time import time_logged
 from plane.utils.budget import budget_sums, entry_worths
 from plane.utils.budget_limits import budget_changed, check_room
-from plane.utils.budget_lines import LinePicker, takes
+from plane.utils.budget_lines import LinePicker, forget_line, takes
 from plane.utils.budget_periods import at_the_start, open_for, period_name, retainer_periods
 from plane.utils.client_portal import person_name
 from plane.utils.modules import NeedsModule, module_on
@@ -449,7 +449,7 @@ class WorkItemLineEndpoint(NeedsModule, BaseAPIView):
         serializer.is_valid(raise_exception=True)
         line_id = serializer.validated_data["service_id"]
         if line_id is None:
-            WorkItemService.objects.filter(issue=issue).delete()
+            forget_line(WorkItemService.objects.filter(issue=issue))
         else:
             line = LinePicker(slug).lines_for(issue).filter(pk=line_id).first()
             if line is None:

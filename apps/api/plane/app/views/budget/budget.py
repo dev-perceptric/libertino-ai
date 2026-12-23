@@ -36,6 +36,7 @@ from plane.db.models import (
     PeriodState,
     Project,
     TimeEntry,
+    WorkItemService,
     Workspace,
     WorkspaceMember,
 )
@@ -43,7 +44,7 @@ from plane.utils.activity import record_activity
 from plane.utils.budget import budget_sums, entry_worths, live_time, usual_price
 from plane.utils.budget_history import budget_facts, record_budget
 from plane.utils.budget_limits import budget_changed, room_to_place
-from plane.utils.budget_lines import in_a_month
+from plane.utils.budget_lines import forget_line, in_a_month
 from plane.utils.budget_periods import (
     arrange_periods,
     at_the_start,
@@ -457,6 +458,7 @@ class BudgetEndpoint(BudgetDetailView):
         with transaction.atomic():
             budget = self.budget_to_change(budget_id, is_locked_when_finished=False, for_update=True)
             TimeEntry.objects.filter(service__budget=budget).update(service=None)
+            forget_line(WorkItemService.objects.filter(service__budget=budget))
             record_activity(budget, "deleted", actor=request.user)
             budget.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

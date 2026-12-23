@@ -22,6 +22,7 @@ from plane.utils.budget import (
     use_per_week,
     usual_price,
 )
+from plane.utils.expense_sums import ExpenseSums, billed_of, net_of
 
 pytestmark = pytest.mark.unit
 
@@ -275,6 +276,62 @@ class TestAttention:
         ]
         sums = BudgetSums(budget, lines, TODAY)
         assert (sums.attention(with_money=True), sums.attention(with_money=False)) == ("over", "")
+
+
+class TestExpenses:
+    """Without tax, plus the markup, rounded once."""
+
+    @pytest.mark.parametrize(
+        ("amount", "tax", "markup", "currency", "net", "billed"),
+        [
+            ("500", "0", "20", "USD", "500.00", "600.00"),
+            ("121", "21", "10", "EUR", "100.00", "110.00"),
+            ("33.33", "0", "15", "USD", "33.33", "38.33"),
+            ("999", "0", "12.5", "JPY", "999", "1124"),
+            # $108 with $8 tax, and someone typed what it came to in euros
+            ("92.40", "0", "20", "EUR", "92.40", "110.88"),
+        ],
+    )
+    def test_what_the_client_pays(self, amount, tax, markup, currency, net, billed):
+        came_to = net_of(Decimal(amount), Decimal(tax), currency)
+        assert str(came_to) == net
+        assert str(billed_of(came_to, Decimal(markup), "client", currency)) == billed
+
+    @pytest.mark.parametrize("payer", ["included", "us"])
+    def test_only_what_the_client_pays_is_billed(self, payer):
+        assert billed_of(Decimal(500), Decimal(20), payer, "USD") == 0
+
+    def _cost(self, budget=None, billed=600, net=500, **fields):
+        line = _line(budget, **{"billing": "cost", "quantity": 1, "unit": "piece", "price": 800, **fields})
+        return LineSums(line, 120, 120, TODAY, expenses=ExpenseSums(Decimal(billed), Decimal(net)))
+
+    def test_a_cost_line_uses_what_its_expenses_bill(self):
+        sums = self._cost()
+        assert (sums.total, sums.used, sums.earned, sums.left) == (800, 600, 600, 200)
+
+    def test_time_on_a_cost_line_is_worth_nothing(self):
+        assert self._cost().share_out([60, 60]) == [0, 0]
+
+    def test_an_expense_of_our_own_changes_nothing_on_an_hours_line(self):
+        line = _line(quantity=10, price=100)
+        sums = LineSums(line, 60, 60, TODAY, expenses=ExpenseSums(Decimal(0), Decimal(50)))
+        assert _money(sums) == (1000, 100, 100)
+
+    def test_expenses_without_a_line_count_in_the_budget(self):
+        budget = _budget()
+        lines = [LineSums(_line(budget, quantity=10, price=100), 60, 60, TODAY)]
+        before = BudgetSums(budget, lines, TODAY)
+        sums = BudgetSums(budget, lines, TODAY, off_lines=ExpenseSums(Decimal(110), Decimal(100)))
+        assert (sums.used - before.used, sums.earned - before.earned) == (110, 110)
+        assert (sums.total, sums.left, sums.used_of_total, sums.used_open) == (1000, 900, 100, 110)
+
+    def test_a_cost_line_over_its_plan_needs_a_look_with_money(self):
+        sums = BudgetSums(_budget(), [self._cost(price=500)], TODAY)
+        assert (sums.attention(with_money=True), sums.attention(with_money=False)) == ("over", "")
+
+    @pytest.mark.parametrize("fields", [{}, {"planned_minutes": 100 * HOUR}])
+    def test_a_full_cost_line_is_not_nearly(self, fields):
+        assert BudgetSums(_budget(), [self._cost(price=600, **fields)], TODAY).attention(with_money=True) == ""
 
 
 class TestPace:

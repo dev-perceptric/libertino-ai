@@ -43,6 +43,7 @@ from plane.utils.budget_history import (
     term_facts,
 )
 from plane.utils.budget_limits import budget_changed
+from plane.utils.budget_lines import forget_line
 from plane.utils.budget_periods import TERMS, change_terms, planned_change, retainer_periods, start_line, stop_line
 from plane.utils.client_portal import person_name
 
@@ -324,7 +325,7 @@ class BudgetLineEndpoint(BudgetDetailView):
                     f"and its fee stops after this {budget.every}."
                 )
             ServicePeriod.objects.filter(service=line, period__deleted_at__isnull=True).delete()
-            line.work_items.all().delete()
+            forget_line(line.work_items.all())
             line.budget = budget
             record_deleted_line(line, actor=request.user)
             budget_changed(budget.id)

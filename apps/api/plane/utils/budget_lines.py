@@ -6,6 +6,7 @@
 
 # Django imports
 from django.db.models import Exists, OuterRef, Q
+from django.utils import timezone
 
 # Module imports
 from plane.db.models import (
@@ -63,6 +64,12 @@ def takes(line, day, with_closed=False):
     )
 
 
+def forget_line(rows):
+    """Take the line off these work items. The hours that were planned for them stay."""
+    rows.filter(planned_minutes__isnull=True).delete()
+    rows.update(service=None, updated_at=timezone.now())
+
+
 class LinePicker:
     """Finds the lines time can go on. Work for one client never gets a line of another."""
 
@@ -106,7 +113,9 @@ class LinePicker:
         seen = set()
         while issue and issue.id not in seen:
             seen.add(issue.id)
-            row = WorkItemService.objects.filter(issue=issue).select_related("service__budget").first()
+            # A row with only planned hours says nothing about the line
+            rows = WorkItemService.objects.filter(issue=issue, service__isnull=False)
+            row = rows.select_related("service__budget").first()
             if row:
                 return row.service, issue
             issue = Issue.objects.filter(pk=issue.parent_id).first() if issue.parent_id else None

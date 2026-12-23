@@ -18,7 +18,7 @@ from plane.utils.budget_periods import TERMS, first_day_changed
 from plane.utils.client_portal import person_name
 
 # What the budget's own answer hides from people who don't see money, it hides here too
-MONEY_FACTS = {"price", "discount", "note", "po_number", "correction_note"}
+MONEY_FACTS = {"price", "discount", "note", "po_number", "correction_note", "nothing_more_note"}
 
 
 def _named(record, name=None):
@@ -53,6 +53,10 @@ def budget_facts(budget) -> dict:
         "client_sees_names": budget.client_sees_names,
         "client_sees_notes": budget.notes_shared_since is not None,
         "tells_client": budget.tells_client,
+        "client_sees_planned_hours": budget.client_sees_planned_hours,
+        "finished_on": budget.finished_on,
+        "nothing_more_on": budget.nothing_more_on,
+        "nothing_more_note": budget.nothing_more_note,
     }
 
 

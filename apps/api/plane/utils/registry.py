@@ -26,6 +26,8 @@ PORTAL_SECTIONS = [  # fn(companies, contacts) -> str | None
     "plane.utils.portal_budget.budget_section",
 ]
 PERIOD_CLOSE_CHECKS = []  # fn(period) -> bool: whether this month of a retainer may close
+FINISH_CHECKS = []  # FinishCheck classes: what's still open when a budget is finished
+INVOICED = []  # Classes with lines(ids) and expenses(ids), see plane.utils.invoiced
 
 
 def load(paths):

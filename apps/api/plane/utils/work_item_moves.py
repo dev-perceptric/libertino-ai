@@ -51,14 +51,17 @@ from plane.db.models import (
     Project,
     ProjectMember,
     ReviewRound,
+    Service,
     State,
     TimeEntry,
     Timer,
     User,
     UserRecentVisit,
+    WorkItemService,
 )
 from plane.db.models.portal import share_new_work
 from plane.db.models.time_tracking import hold_project
+from plane.utils.budget_lines import forget_line
 from plane.utils.bulk_changes import (
     RELATIONS,
     BulkError,
@@ -395,6 +398,8 @@ class MoveToProject(ToProject):
             by_id[issue.id]["client"] = plain(self.items[issue.id].company_id) if issue.id in self.items else None
         intakes = self.move_requests(by_id)
         bring_along(self.ids, self.target)
+        for issue_id, line_id in leave_lines(self.ids, self.target.id):
+            by_id[issue_id]["line"] = str(line_id)
         for intake_id, issue_id in intakes:
             by_id[issue_id]["intake_id"] = plain(intake_id)
         self.add_labels(planned, by_id)
@@ -541,6 +546,21 @@ class MoveToProject(ToProject):
         IssueRelation.objects.filter(id__in=relations).update(deleted_at=timezone.now())
 
 
+def foreign_lines(issue_ids, project_id):
+    """Rows of these work items with a line of a budget that's for another project."""
+    rows = WorkItemService.objects.filter(issue_id__in=issue_ids, service__budget__project__isnull=False)
+    return rows.exclude(service__budget__project_id=project_id)
+
+
+def leave_lines(issue_ids, project_id):
+    """Take those lines off. Hours that were planned stay. Answers which line each work item had."""
+    rows = foreign_lines(issue_ids, project_id)
+    left = list(rows.values_list("issue_id", "service_id"))
+    if left:
+        forget_line(rows)
+    return left
+
+
 def write_moves(issues, old_keys, actor):
     """Say in the history where a work item came from."""
     now = timezone.now()
@@ -584,6 +604,11 @@ class CopyToProject(ToProject):
         for link in IssueLink.objects.filter(issue_id__in=self.ids).order_by("created_at"):
             links[link.issue_id].append(link)
         rows, results = defaultdict(list), []
+        lines, foreign = {}, set(foreign_lines(self.ids, self.target.id).values_list("id", flat=True))
+        for row in WorkItemService.objects.filter(issue_id__in=self.ids):
+            line_id = None if row.id in foreign else row.service_id
+            if line_id or row.planned_minutes:
+                lines[row.issue_id] = {"service_id": line_id, "planned_minutes": row.planned_minutes}
         for issue, plan in planned:
             copy = self.copy(issue, plan.fields["state"])
             people = [user_id for user_id in self.rows["people"][issue.id] if user_id in self.match.members]
@@ -594,6 +619,8 @@ class CopyToProject(ToProject):
                 self.row(IssueLink, copy, title=link.title, url=link.url, metadata=link.metadata)
                 for link in links[issue.id]
             ]
+            if issue.id in lines:
+                rows[WorkItemService].append(self.row(WorkItemService, copy, **lines[issue.id]))
             results.append({**new_result(issue), "created": [str(copy.id)]})
         for model, new in rows.items():
             model.objects.bulk_create(new)
@@ -666,6 +693,7 @@ def fingerprints(issue_ids):
         "files": (attached, "issue_id", ["id"]),
         "sub_items": (Issue.objects, "parent_id", ["id"]),
         "client": (ClientWorkItem.objects, "issue_id", ["company_id", "is_shared"]),
+        "hours": (WorkItemService.objects, "issue_id", ["service_id", "planned_minutes"]),
     }
     for name, (rows, column, values) in parts.items():
         for issue_id, *value in rows.filter(**{f"{column}__in": issue_ids}).values_list(column, *values):
@@ -768,6 +796,8 @@ class MoveBack:
         for project_id, issue_ids in by_project.items():
             bring_along(issue_ids, self.old_projects[project_id])
             lost |= self.drop_foreign(issue_ids, project_id)
+            leave_lines(issue_ids, project_id)
+        self.bring_back_lines(moved)
         for issue_id in moved:
             result = self.results[issue_id]
             if "intake_id" in result:
@@ -778,6 +808,18 @@ class MoveBack:
                 ).update(parent_id=issue_id)
         write_moves([self.issues[issue_id] for issue_id in moved], old_keys, self.actor)
         return lost
+
+    def bring_back_lines(self, moved):
+        lines = {issue_id: self.results[issue_id]["line"] for issue_id in moved if self.results[issue_id].get("line")}
+        there = set(
+            Service.objects.filter(id__in=lines.values(), budget__deleted_at__isnull=True).values_list("id", flat=True)
+        )
+        for issue_id, line_id in lines.items():
+            if UUID(line_id) in there:
+                WorkItemService.objects.update_or_create(
+                    issue_id=issue_id,
+                    defaults={"service_id": line_id, "project_id": self.old_project(issue_id).id},
+                )
 
     def target_key(self, issue_id):
         target_id = self.results[issue_id]["fields"]["project_id"][1]
