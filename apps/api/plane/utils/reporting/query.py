@@ -510,7 +510,9 @@ class HoursRows(DatabaseRows):
             F("issue__name"),
             output_field=CharField(),
         )
-        return Case(When(self.is_there, then=live), default=F("work_item"), output_field=CharField())
+        # Time without a work item only has its note to go by
+        other = Coalesce(NullIf(F("work_item"), Value("")), F("note"), output_field=CharField())
+        return Case(When(self.is_there, then=live), default=other, output_field=CharField())
 
     @property
     def open_expression(self):
@@ -531,7 +533,7 @@ class HoursRows(DatabaseRows):
             # A deleted work item has only its name left to group by
             return Case(
                 When(self.is_there, then=Cast("issue_id", CharField())),
-                default=F("work_item"),
+                default=NullIf(F("work_item"), Value("")),
                 output_field=CharField(),
             )
         of_the_work = {
@@ -855,9 +857,11 @@ class RecordRows:
             choices = CHOICES.get(kind)
             rows = _sorted(
                 rows,
-                lambda row: choices.index(row[1][sort["column"]])
-                if choices and row[1][sort["column"]]
-                else row[1][sort["column"]],
+                lambda row: (
+                    choices.index(row[1][sort["column"]])
+                    if choices and row[1][sort["column"]]
+                    else row[1][sort["column"]]
+                ),
                 sort["descending"],
             )
         return [

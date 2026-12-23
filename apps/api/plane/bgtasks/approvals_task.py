@@ -59,6 +59,8 @@ def remind_admins() -> None:
             log_exception(e)
             continue
         for rules, approval, record in rows:
+            if not rules.tells_approvers:
+                continue
             try:
                 with transaction.atomic():
                     _remind(workspace, admins, rules, approval, record)

@@ -127,6 +127,7 @@ TABLES = {
 
 def bring_along(issue_ids, project):
     """Put everything that belongs to these work items in the project they're in now."""
+    # Hours only get another project here. Their line, their date and their approval stay, so nothing locks them
     for name, paths in MOVES_ALONG.items():
         # One path at a time: looking for either of two in one query reads the whole table
         for path in paths:

@@ -53,6 +53,8 @@ def _pages(budget, item):
         f"activity/budget/{budget['id']}/",
         *(f"time/?{MONTH}", f"time/entries/?{MONTH}", f"projects/{item.project_id}/overview/"),
         *(f"projects/{item.project_id}/issues/{item.id}/{page}/" for page in ("time", "line")),
+        f"projects/{item.project_id}/time/lines/?date=2026-12-10",
+        *("time/week/?day=2026-12-10", "time/unfinished/", "time/changes/"),
     ]
 
 
@@ -122,6 +124,7 @@ class TestSomeoneWithoutMoney:
             ("post", "rate-lines/", {"name": "Mine", "price": "1"}),
             ("post", "kinds-of-work/", {"name": "Mine"}),
             ("get", "dashboards/chart/?measure=worth", None),
+            ("patch", "time/settings/", {"week_starts_on": 0}),
         ]:
             assert omar.call(method, path, data).status_code == 403, (method, path)
 

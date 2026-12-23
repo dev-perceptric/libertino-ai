@@ -7,7 +7,7 @@
 # Django imports
 from django.utils.module_loading import import_string
 
-APPROVAL_KINDS = []  # ApprovalKind classes
+APPROVAL_KINDS = ["plane.utils.time_approval.TimeWeekKind"]  # ApprovalKind classes
 EVENT_LISTENERS = ["plane.utils.automations.engine.on_event"]  # fn(event: dict) -> None
 ABSENCES = []  # See working_time
 CLOSE_CHECKS = [  # CloseCheck classes
@@ -26,6 +26,9 @@ PORTAL_SECTIONS = [  # fn(companies, contacts) -> str | None
 ]
 # fn(period) -> bool: whether this month of a retainer may close
 PERIOD_CLOSE_CHECKS = ["plane.utils.time_approval.month_is_approved"]
+
+# fn(entries, user) -> dict[entry id, plane.utils.time_locks.Lock]: what keeps time as it is, such as an invoice
+TIME_LOCKS = []
 
 
 def load(paths):
