@@ -22,6 +22,7 @@ from plane.app.views.base import BaseAPIView
 from plane.app.views.portal.team import REMINDER_PAUSE
 from plane.db.models import ClientContact, Issue, Project, ProjectHealth, ProjectMember, ProjectUpdate
 from plane.utils.client_portal import ClientStatus, client_items, client_status, companies_for_project, person_name
+from plane.utils.modules import modules_on
 from plane.utils.time_tracking import ProjectClients, entries_with_client, is_workspace_admin, team_project_ids
 
 TEAM = [ROLE.ADMIN, ROLE.MEMBER]
@@ -103,17 +104,20 @@ class ProjectOverviewEndpoint(BaseAPIView):
         today = serializer.validated_data["today"]
         Project.objects.get(pk=project_id, workspace__slug=slug)
         companies = list(companies_for_project(project_id))
-        waiting = self.waiting(slug, project_id)
+        modules = modules_on(slug)
+        waiting = self.waiting(slug, project_id, can_remind="clients" in modules)
         waiting_ids = {row["issue_id"] for row in waiting}
         attention = waiting + self.due(slug, project_id, today, waiting_ids)
         return Response(
             {
                 "counts": self.counts(slug, project_id, waiting_ids),
-                "clients": [{"id": str(company.id), "name": company.name} for company in companies],
+                "clients": [{"id": str(company.id), "name": company.name} for company in companies]
+                if "clients" in modules
+                else [],
                 "waiting": {"count": len(waiting), "since": waiting[0]["sent_at"] if waiting else None},
                 "attention": attention[:MAX_ATTENTION],
                 "attention_count": len(attention),
-                "time": self.time(slug, project_id, today),
+                "time": self.time(slug, project_id, today) if "time" in modules else None,
                 "updates": updates_data(
                     project_id,
                     {company.id for company in companies},
@@ -124,7 +128,7 @@ class ProjectOverviewEndpoint(BaseAPIView):
         )
 
     @staticmethod
-    def waiting(slug, project_id):
+    def waiting(slug, project_id, can_remind=True):
         """Work the client still has to look at, the longest wait first."""
         items = [
             item
@@ -154,7 +158,10 @@ class ProjectOverviewEndpoint(BaseAPIView):
                     "waiting",
                     sent_at=review.created_at,
                     round_id=str(review.id),
-                    can_remind=item.company_id in joined and not is_reminded and review.created_at <= pause_start,
+                    can_remind=can_remind
+                    and item.company_id in joined
+                    and not is_reminded
+                    and review.created_at <= pause_start,
                     is_reminded=is_reminded,
                 )
             )

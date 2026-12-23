@@ -185,6 +185,11 @@ def share_new_work(issue):
     )[:2]
     if len(companies) != 1 or not companies[0].shares_new_work:
         return
+    from plane.utils.modules import module_on
+
+    # With Clients turned off, the team has no page that tells them who sees what
+    if not module_on(issue.project.workspace.slug, "clients"):
+        return
     company = companies[0]
     if (
         issue.parent_id

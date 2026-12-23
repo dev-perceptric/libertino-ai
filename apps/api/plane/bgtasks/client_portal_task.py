@@ -39,6 +39,7 @@ from plane.utils.client_portal import (
 )
 from plane.utils.email import generate_plain_text_from_html
 from plane.utils.exception_logger import log_exception
+from plane.utils.modules import module_on
 
 logger = logging.getLogger("plane.worker")
 
@@ -173,10 +174,13 @@ def client_request_received(item_id, member_ids):
                 "user_id"
             )
         ).values_list("email", flat=True)
+        # The client's page is gone while Clients is turned off. Intake has the request too
+        has_clients = module_on(issue.workspace.slug, "clients")
+        page = f"clients/{item.company_id}" if has_clients else f"projects/{item.project_id}/intake"
         _send(
             list(emails),
             issue.workspace,
-            path=f"/{issue.workspace.slug}/clients/{item.company_id}/",
+            path=f"/{issue.workspace.slug}/{page}/",
             subject=f"New request from {item.company.name}: {issue.name}",
             heading=f"{client_name} from {item.company.name} sent a request",
             body=f"{issue.name} is waiting for your answer. Accept it to add it to your work, or decline it.",
