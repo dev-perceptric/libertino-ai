@@ -1,0 +1,90 @@
+{
+  "project_closing": {
+    "menu": "Închideți proiectul",
+    "title": "Închideți {project}",
+    "intro": "Iată ce este încă deschis. Rezolvați acum sau lăsați cum este.",
+    "steps": {
+      "open": "Ce este încă deschis",
+      "client": "Ce păstrează clientul",
+      "check": "Verificați și închideți"
+    },
+    "see_them": "Aruncați o privire",
+    "nothing_open": "Totul este gata. Îl puteți închide.",
+    "load_failed": "Nu am putut încărca ce este încă deschis. Verificați conexiunea și încercați din nou.",
+    "retry": "Încercați din nou",
+    "already_closed": "{name} a închis deja acest proiect.",
+    "already_archived": "Acest proiect este deja închis.",
+    "go_to_projects": "Mergeți la proiecte",
+    "open": {
+      "work_items": {
+        "title": "{count, plural, one {# activitate deschisă} few {# activități deschise} other {# de activități deschise}}",
+        "resolve": "Marcați ca finalizate",
+        "resolved": "{count, plural, one {# activitate deschisă va fi marcată ca finalizată.} few {# activități deschise vor fi marcate ca finalizate.} other {# de activități deschise vor fi marcate ca finalizate.}}"
+      },
+      "reviews": {
+        "title": "{count, plural, one {# evaluare așteaptă clientul} few {# evaluări așteaptă clientul} other {# de evaluări așteaptă clientul}}",
+        "resolve": "Retrageți",
+        "resolved": "{count, plural, one {# evaluare deschisă va fi retrasă.} few {# evaluări deschise vor fi retrase.} other {# de evaluări deschise vor fi retrase.}}"
+      },
+      "requests": {
+        "title": "{count, plural, one {# cerere așteaptă răspunsul dvs.} few {# cereri așteaptă răspunsul dvs.} other {# de cereri așteaptă răspunsul dvs.}}"
+      }
+    },
+    "client": {
+      "question": "Ce mai poate face {client} după închidere?",
+      "keep": "Poate citi ce ați partajat",
+      "keep_description": "Nu poate comenta, răspunde la evaluări sau modifica ceva.",
+      "lose": "Pierde accesul la acest proiect",
+      "lose_description": "Dispare din portal până când redeschideți proiectul."
+    },
+    "check_intro": "Iată ce se întâmplă când îl închideți.",
+    "summary": {
+      "list": "Proiectul trece din lista dvs. la proiectele arhivate.",
+      "left": "{title}. Rămâne cum este.",
+      "client_keeps": "{client} poate citi în continuare ce ați partajat.",
+      "client_loses": "{client} nu mai poate vedea proiectul.",
+      "hours": "Orele, fișierele și comentariile rămân.",
+      "reopen": "Îl puteți redeschide oricând."
+    },
+    "submit": "Închideți proiectul",
+    "done": "{project} este închis. Îl găsiți la proiectele arhivate.",
+    "done_title": "Proiect închis",
+    "failed": "Proiectul nu a fost închis",
+    "reopen": {
+      "action": "Redeschideți",
+      "title": "Redeschideți {project}?",
+      "description": "Revine în lista dvs. cu tot ce conține. Activitățile și evaluările rezolvate la închidere sunt din nou deschise, iar clientul vede ce vedea înainte.",
+      "done_title": "Proiect redeschis",
+      "done": "{project} este din nou în lista dvs.",
+      "failed": "Proiectul nu a fost redeschis"
+    },
+    "settings": {
+      "close_description": "Rezolvați ce este încă deschis și scoateți-l din listă. Îl puteți redeschide oricând.",
+      "delete": "Ștergeți proiectul",
+      "delete_description": "Doar pentru proiecte fără ore. Tot ce conține se șterge."
+    },
+    "delete": {
+      "refused_title": "Acest proiect nu poate fi șters",
+      "failed": "Proiectul nu a fost șters"
+    },
+    "archive_client": {
+      "action": "Arhivați clientul",
+      "title": "Arhivați {client}?",
+      "description": "Persoanele lor nu mai pot deschide portalul. Proiectele, orele și fișierele rămân la dvs.",
+      "submit": "Arhivați clientul",
+      "done_title": "Client arhivat",
+      "done": "Găsiți {client} la clienții arhivați.",
+      "failed": "Clientul nu a fost arhivat",
+      "bring_back": "Aduceți înapoi",
+      "brought_back_title": "Clientul a revenit",
+      "brought_back": "Persoanele de la {client} pot deschide din nou portalul.",
+      "bring_back_failed": "Clientul nu a fost adus înapoi",
+      "note": "Acest client este arhivat. Persoanele lor nu pot deschide portalul.",
+      "refused_title": "Acest client nu poate fi șters",
+      "active": "Activi",
+      "archived": "Arhivați",
+      "filter": "Ce clienți să fie afișați",
+      "none_active": "Toți sunt arhivați. Invitați un client ca să începeți din nou sau aduceți unul înapoi."
+    }
+  }
+}

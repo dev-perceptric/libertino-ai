@@ -77,6 +77,8 @@
       "request": "Permintaan",
       "received_title": "{portal} sudah menerima permintaan Anda",
       "received_description": "Anda masih bisa mengubahnya sampai tim mulai mengerjakannya.",
+      "project_closed": "Proyek ini sudah ditutup. Anda masih bisa membaca semuanya di sini.",
+      "project_closed_badge": "Ditutup",
       "closed_title": "{portal} menutup permintaan ini",
       "closed_description": "Jika masih membutuhkannya, tinggalkan komentar dan tim akan menghubungi Anda.",
       "not_found_title": "Permintaan ini tidak ditemukan",

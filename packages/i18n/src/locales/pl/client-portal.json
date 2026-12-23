@@ -77,6 +77,8 @@
       "request": "Zgłoszenie",
       "received_title": "Zespół {portal} ma już to zgłoszenie",
       "received_description": "Można je jeszcze zmienić, dopóki zespół nie zacznie nad nim pracować.",
+      "project_closed": "Ten projekt jest zamknięty. Nadal można tu wszystko przeczytać.",
+      "project_closed_badge": "Zamknięte",
       "closed_title": "Zespół {portal} zamknął to zgłoszenie",
       "closed_description": "Jeśli sprawa jest nadal aktualna, wystarczy zostawić komentarz, a zespół się odezwie.",
       "not_found_title": "Nie znaleźliśmy tego zgłoszenia",

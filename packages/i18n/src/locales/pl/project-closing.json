@@ -1,0 +1,90 @@
+{
+  "project_closing": {
+    "menu": "Zamknij projekt",
+    "title": "Zamknij: {project}",
+    "intro": "Oto, co jest jeszcze otwarte. Można zająć się tym teraz albo zostawić bez zmian.",
+    "steps": {
+      "open": "Co jest jeszcze otwarte",
+      "client": "Co zostaje klientowi",
+      "check": "Sprawdź i zamknij"
+    },
+    "see_them": "Zobacz",
+    "nothing_open": "Wszystko gotowe. Można zamknąć projekt.",
+    "load_failed": "Nie udało się wczytać tego, co jest jeszcze otwarte. Proszę sprawdzić połączenie i spróbować ponownie.",
+    "retry": "Spróbuj ponownie",
+    "already_closed": "Ten projekt został już zamknięty przez: {name}.",
+    "already_archived": "Ten projekt jest już zamknięty.",
+    "go_to_projects": "Przejdź do projektów",
+    "open": {
+      "work_items": {
+        "title": "{count, plural, one {# otwarty element pracy} few {# otwarte elementy pracy} many {# otwartych elementów pracy} other {# otwartego elementu pracy}}",
+        "resolve": "Oznacz jako ukończone",
+        "resolved": "{count, plural, one {# otwarty element pracy zostanie oznaczony jako ukończony.} few {# otwarte elementy pracy zostaną oznaczone jako ukończone.} many {# otwartych elementów pracy zostanie oznaczonych jako ukończone.} other {# otwartego elementu pracy zostanie oznaczone jako ukończone.}}"
+      },
+      "reviews": {
+        "title": "{count, plural, one {# ocena czeka na klienta} few {# oceny czekają na klienta} many {# ocen czeka na klienta} other {# oceny czeka na klienta}}",
+        "resolve": "Wycofaj",
+        "resolved": "{count, plural, one {# otwarta ocena zostanie wycofana.} few {# otwarte oceny zostaną wycofane.} many {# otwartych ocen zostanie wycofanych.} other {# otwartej oceny zostanie wycofane.}}"
+      },
+      "requests": {
+        "title": "{count, plural, one {# zgłoszenie czeka na Twoją odpowiedź} few {# zgłoszenia czekają na Twoją odpowiedź} many {# zgłoszeń czeka na Twoją odpowiedź} other {# zgłoszenia czeka na Twoją odpowiedź}}"
+      }
+    },
+    "client": {
+      "question": "Co {client} będzie mógł robić po zamknięciu?",
+      "keep": "Nadal czytać to, co udostępniono",
+      "keep_description": "Nie może komentować, oceniać ani niczego zmieniać.",
+      "lose": "Straci dostęp do tego projektu",
+      "lose_description": "Zniknie on z portalu do czasu ponownego otwarcia projektu."
+    },
+    "check_intro": "Oto, co się stanie po zamknięciu.",
+    "summary": {
+      "list": "Projekt przejdzie z Twojej listy do zarchiwizowanych projektów.",
+      "left": "{title}. To pozostanie bez zmian.",
+      "client_keeps": "{client} nadal może czytać to, co udostępniono.",
+      "client_loses": "{client} nie zobaczy już projektu.",
+      "hours": "Godziny, pliki i komentarze zostają.",
+      "reopen": "Projekt można w każdej chwili otworzyć ponownie."
+    },
+    "submit": "Zamknij projekt",
+    "done": "Projekt {project} jest zamknięty. Znajdziesz go w zarchiwizowanych projektach.",
+    "done_title": "Projekt zamknięty",
+    "failed": "Projekt nie został zamknięty",
+    "reopen": {
+      "action": "Otwórz ponownie",
+      "title": "Otworzyć ponownie {project}?",
+      "description": "Wróci na Twoją listę z całą zawartością. Praca i oceny załatwione przy zamykaniu będą znów otwarte, a klient zobaczy to, co widział wcześniej.",
+      "done_title": "Projekt otwarty",
+      "done": "{project} jest znów na Twojej liście.",
+      "failed": "Projekt nie został otwarty"
+    },
+    "settings": {
+      "close_description": "Zajmij się tym, co jest jeszcze otwarte, i zdejmij projekt z listy. Można go w każdej chwili otworzyć ponownie.",
+      "delete": "Usuń projekt",
+      "delete_description": "Tylko dla projektów bez godzin. Cała zawartość zostanie usunięta."
+    },
+    "delete": {
+      "refused_title": "Tego projektu nie można usunąć",
+      "failed": "Projekt nie został usunięty"
+    },
+    "archive_client": {
+      "action": "Archiwizuj klienta",
+      "title": "Zarchiwizować klienta {client}?",
+      "description": "Osoby po stronie klienta nie otworzą już portalu. Projekty, godziny i pliki zostają u Ciebie.",
+      "submit": "Archiwizuj klienta",
+      "done_title": "Klient zarchiwizowany",
+      "done": "{client} jest teraz wśród zarchiwizowanych klientów.",
+      "failed": "Klient nie został zarchiwizowany",
+      "bring_back": "Przywróć",
+      "brought_back_title": "Klient przywrócony",
+      "brought_back": "{client}: osoby po stronie klienta mogą znów otwierać portal.",
+      "bring_back_failed": "Klient nie został przywrócony",
+      "note": "Ten klient jest zarchiwizowany. Osoby po jego stronie nie mogą otworzyć portalu.",
+      "refused_title": "Tego klienta nie można usunąć",
+      "active": "Aktywni",
+      "archived": "Zarchiwizowani",
+      "filter": "Których klientów pokazać",
+      "none_active": "Wszyscy są zarchiwizowani. Zaproś klienta, aby zacząć od nowa, albo przywróć jednego z nich."
+    }
+  }
+}

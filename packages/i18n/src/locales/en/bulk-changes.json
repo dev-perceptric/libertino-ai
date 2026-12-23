@@ -69,7 +69,6 @@
       "work_item": "Work item",
       "old": "Now",
       "new": "New",
-      "becomes": "{old} becomes {new}",
       "more": "and {count, number} more",
       "none": "None of these have dates yet. Set them with Change.",
       "nothing": "None of these dates can be moved this far.",

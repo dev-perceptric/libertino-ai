@@ -1,0 +1,90 @@
+{
+  "project_closing": {
+    "menu": "Clôturer le projet",
+    "title": "Clôturer {project}",
+    "intro": "Voici ce qui est encore ouvert. Réglez-le maintenant ou laissez-le tel quel.",
+    "steps": {
+      "open": "Ce qui est encore ouvert",
+      "client": "Ce que garde le client",
+      "check": "Vérifier et clôturer"
+    },
+    "see_them": "Jeter un œil",
+    "nothing_open": "Tout est terminé. Vous pouvez le clôturer.",
+    "load_failed": "Impossible de charger ce qui est encore ouvert. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer",
+    "already_closed": "{name} a déjà clôturé ce projet.",
+    "already_archived": "Ce projet est déjà clôturé.",
+    "go_to_projects": "Aller aux projets",
+    "open": {
+      "work_items": {
+        "title": "{count, plural, one {# élément de travail ouvert} many {# éléments de travail ouverts} other {# éléments de travail ouverts}}",
+        "resolve": "Marquer comme terminé",
+        "resolved": "{count, plural, one {# élément de travail ouvert est marqué comme terminé.} many {# éléments de travail ouverts sont marqués comme terminés.} other {# éléments de travail ouverts sont marqués comme terminés.}}"
+      },
+      "reviews": {
+        "title": "{count, plural, one {# validation attend le client} many {# validations attendent le client} other {# validations attendent le client}}",
+        "resolve": "Retirer",
+        "resolved": "{count, plural, one {# validation ouverte est retirée.} many {# validations ouvertes sont retirées.} other {# validations ouvertes sont retirées.}}"
+      },
+      "requests": {
+        "title": "{count, plural, one {# demande attend votre réponse} many {# demandes attendent votre réponse} other {# demandes attendent votre réponse}}"
+      }
+    },
+    "client": {
+      "question": "Que pourra encore faire {client} après la clôture ?",
+      "keep": "Lire ce que vous avez partagé",
+      "keep_description": "Impossible de commenter, de répondre aux validations ou de modifier quoi que ce soit.",
+      "lose": "Perdre l’accès à ce projet",
+      "lose_description": "Il disparaît de leur portail jusqu’à ce que vous rouvriez le projet."
+    },
+    "check_intro": "Voici ce qui se passe à la clôture.",
+    "summary": {
+      "list": "Le projet passe de votre liste aux projets archivés.",
+      "left": "{title}. Cela reste tel quel.",
+      "client_keeps": "{client} peut encore lire ce que vous avez partagé.",
+      "client_loses": "{client} ne voit plus le projet.",
+      "hours": "Les heures, les fichiers et les commentaires restent.",
+      "reopen": "Vous pouvez le rouvrir quand vous voulez."
+    },
+    "submit": "Clôturer le projet",
+    "done": "{project} est clôturé. Vous le trouverez dans les projets archivés.",
+    "done_title": "Projet clôturé",
+    "failed": "Le projet n’a pas été clôturé",
+    "reopen": {
+      "action": "Rouvrir",
+      "title": "Rouvrir {project} ?",
+      "description": "Il revient dans votre liste avec tout son contenu. Le travail et les validations réglés à la clôture sont de nouveau ouverts, et le client voit la même chose qu’avant.",
+      "done_title": "Projet rouvert",
+      "done": "{project} est de retour dans votre liste.",
+      "failed": "Le projet n’a pas été rouvert"
+    },
+    "settings": {
+      "close_description": "Réglez ce qui est encore ouvert et retirez-le de votre liste. Vous pouvez le rouvrir quand vous voulez.",
+      "delete": "Supprimer le projet",
+      "delete_description": "Seulement pour les projets sans heures. Tout son contenu est supprimé."
+    },
+    "delete": {
+      "refused_title": "Ce projet ne peut pas être supprimé",
+      "failed": "Le projet n’a pas été supprimé"
+    },
+    "archive_client": {
+      "action": "Archiver le client",
+      "title": "Archiver {client} ?",
+      "description": "Leurs contacts ne pourront plus ouvrir le portail. Les projets, les heures et les fichiers restent chez vous.",
+      "submit": "Archiver le client",
+      "done_title": "Client archivé",
+      "done": "Vous trouverez {client} dans les clients archivés.",
+      "failed": "Le client n’a pas été archivé",
+      "bring_back": "Rétablir",
+      "brought_back_title": "Le client est de retour",
+      "brought_back": "Les contacts de {client} peuvent de nouveau ouvrir le portail.",
+      "bring_back_failed": "Le client n’a pas été rétabli",
+      "note": "Ce client est archivé. Ses contacts ne peuvent pas ouvrir le portail.",
+      "refused_title": "Ce client ne peut pas être supprimé",
+      "active": "Actifs",
+      "archived": "Archivés",
+      "filter": "Quels clients afficher",
+      "none_active": "Tous sont archivés. Invitez un client pour recommencer, ou rétablissez-en un."
+    }
+  }
+}

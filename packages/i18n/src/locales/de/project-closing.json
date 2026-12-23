@@ -1,0 +1,90 @@
+{
+  "project_closing": {
+    "menu": "Projekt abschließen",
+    "title": "{project} abschließen",
+    "intro": "Das ist noch offen. Kümmern Sie sich jetzt darum oder lassen Sie es, wie es ist.",
+    "steps": {
+      "open": "Was noch offen ist",
+      "client": "Was der Kunde behält",
+      "check": "Prüfen und abschließen"
+    },
+    "see_them": "Ansehen",
+    "nothing_open": "Alles ist erledigt. Sie können das Projekt abschließen.",
+    "load_failed": "Was noch offen ist, konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es noch einmal.",
+    "retry": "Erneut versuchen",
+    "already_closed": "{name} hat dieses Projekt schon abgeschlossen.",
+    "already_archived": "Dieses Projekt ist schon abgeschlossen.",
+    "go_to_projects": "Zu den Projekten",
+    "open": {
+      "work_items": {
+        "title": "{count, plural, one {# offenes Arbeitselement} other {# offene Arbeitselemente}}",
+        "resolve": "Als erledigt markieren",
+        "resolved": "{count, plural, one {# offenes Arbeitselement wird als erledigt markiert.} other {# offene Arbeitselemente werden als erledigt markiert.}}"
+      },
+      "reviews": {
+        "title": "{count, plural, one {# Prüfung wartet auf den Kunden} other {# Prüfungen warten auf den Kunden}}",
+        "resolve": "Zurücknehmen",
+        "resolved": "{count, plural, one {# offene Prüfung wird zurückgenommen.} other {# offene Prüfungen werden zurückgenommen.}}"
+      },
+      "requests": {
+        "title": "{count, plural, one {# Anfrage wartet auf Ihre Antwort} other {# Anfragen warten auf Ihre Antwort}}"
+      }
+    },
+    "client": {
+      "question": "Was kann {client} nach dem Abschluss noch tun?",
+      "keep": "Weiterhin lesen, was Sie freigegeben haben",
+      "keep_description": "Kommentieren, Prüfungen beantworten oder etwas ändern geht nicht mehr.",
+      "lose": "Der Zugriff auf dieses Projekt endet",
+      "lose_description": "Es verschwindet aus dem Portal, bis Sie das Projekt wieder öffnen."
+    },
+    "check_intro": "Das passiert beim Abschließen.",
+    "summary": {
+      "list": "Das Projekt wandert aus Ihrer Liste zu den archivierten Projekten.",
+      "left": "{title}. Das bleibt, wie es ist.",
+      "client_keeps": "{client} kann weiterhin lesen, was Sie freigegeben haben.",
+      "client_loses": "{client} kann das Projekt nicht mehr sehen.",
+      "hours": "Stunden, Dateien und Kommentare bleiben.",
+      "reopen": "Sie können es jederzeit wieder öffnen."
+    },
+    "submit": "Projekt abschließen",
+    "done": "{project} ist abgeschlossen. Sie finden es bei den archivierten Projekten.",
+    "done_title": "Projekt abgeschlossen",
+    "failed": "Das Projekt wurde nicht abgeschlossen",
+    "reopen": {
+      "action": "Wieder öffnen",
+      "title": "{project} wieder öffnen?",
+      "description": "Es kommt mit allem, was dazugehört, zurück in Ihre Liste. Arbeit und Prüfungen, die Sie beim Abschließen erledigt haben, sind wieder offen, und der Kunde sieht wieder, was er vorher sehen konnte.",
+      "done_title": "Projekt geöffnet",
+      "done": "{project} ist wieder in Ihrer Liste.",
+      "failed": "Das Projekt wurde nicht geöffnet"
+    },
+    "settings": {
+      "close_description": "Kümmern Sie sich um alles, was noch offen ist, und nehmen Sie das Projekt von Ihrer Liste. Sie können es jederzeit wieder öffnen.",
+      "delete": "Projekt löschen",
+      "delete_description": "Nur für Projekte ohne Stunden. Alles darin wird gelöscht."
+    },
+    "delete": {
+      "refused_title": "Dieses Projekt kann nicht gelöscht werden",
+      "failed": "Das Projekt wurde nicht gelöscht"
+    },
+    "archive_client": {
+      "action": "Kunden archivieren",
+      "title": "{client} archivieren?",
+      "description": "Die Personen dort können das Portal nicht mehr öffnen. Projekte, Stunden und Dateien bleiben bei Ihnen.",
+      "submit": "Kunden archivieren",
+      "done_title": "Kunde archiviert",
+      "done": "Sie finden {client} bei den archivierten Kunden.",
+      "failed": "Der Kunde wurde nicht archiviert",
+      "bring_back": "Zurückholen",
+      "brought_back_title": "Der Kunde ist zurück",
+      "brought_back": "Die Personen bei {client} können das Portal wieder öffnen.",
+      "bring_back_failed": "Der Kunde wurde nicht zurückgeholt",
+      "note": "Dieser Kunde ist archiviert. Die Personen dort können das Portal nicht öffnen.",
+      "refused_title": "Dieser Kunde kann nicht gelöscht werden",
+      "active": "Aktiv",
+      "archived": "Archiviert",
+      "filter": "Welche Kunden angezeigt werden",
+      "none_active": "Alle sind archiviert. Laden Sie einen Kunden ein oder holen Sie einen zurück."
+    }
+  }
+}

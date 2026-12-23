@@ -77,6 +77,8 @@
       "request": "请求",
       "received_title": "{portal} 已收到您的请求",
       "received_description": "在对方开始处理之前，您仍可以修改。",
+      "project_closed": "此项目已结束。您仍可以查看这里的所有内容。",
+      "project_closed_badge": "已结束",
       "closed_title": "{portal} 已关闭此请求",
       "closed_description": "如果您仍有需要，请留下评论，团队会回复您。",
       "not_found_title": "找不到此请求",

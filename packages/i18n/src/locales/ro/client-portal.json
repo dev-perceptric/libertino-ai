@@ -77,6 +77,8 @@
       "request": "Cerere",
       "received_title": "Cererea a ajuns la {portal}",
       "received_description": "O mai puteți modifica până când echipa începe să lucreze la ea.",
+      "project_closed": "Acest proiect este închis. Puteți citi în continuare totul aici.",
+      "project_closed_badge": "Închis",
       "closed_title": "{portal} a închis această cerere",
       "closed_description": "Dacă mai aveți nevoie de ea, lăsați un comentariu și echipa vă va răspunde.",
       "not_found_title": "Nu am găsit această cerere",

@@ -77,6 +77,8 @@
       "request": "Talep",
       "received_title": "Talebiniz {portal} ekibine ulaştı",
       "received_description": "Ekip üzerinde çalışmaya başlayana kadar talebinizi değiştirebilirsiniz.",
+      "project_closed": "Bu proje kapatıldı. Buradaki her şeyi okumaya devam edebilirsiniz.",
+      "project_closed_badge": "Kapatıldı",
       "closed_title": "{portal} ekibi bu talebi kapattı",
       "closed_description": "Buna hâlâ ihtiyacınız varsa bir yorum bırakın, ekip size dönüş yapacaktır.",
       "not_found_title": "Bu talebi bulamadık",

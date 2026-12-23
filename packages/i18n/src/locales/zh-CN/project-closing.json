@@ -1,0 +1,90 @@
+{
+  "project_closing": {
+    "menu": "结束项目",
+    "title": "结束{project}",
+    "intro": "以下内容还未完成。您可以现在处理，也可以保持原样。",
+    "steps": {
+      "open": "还未完成的内容",
+      "client": "客户保留的内容",
+      "check": "检查并结束"
+    },
+    "see_them": "查看",
+    "nothing_open": "全部完成了。您可以结束项目。",
+    "load_failed": "未能加载还未完成的内容。请检查网络连接，然后重试。",
+    "retry": "重试",
+    "already_closed": "{name}已经结束了此项目。",
+    "already_archived": "此项目已经结束。",
+    "go_to_projects": "前往项目",
+    "open": {
+      "work_items": {
+        "title": "{count, plural, other {# 个未完成的工作项}}",
+        "resolve": "标记为完成",
+        "resolved": "{count, plural, other {# 个未完成的工作项将标记为完成。}}"
+      },
+      "reviews": {
+        "title": "{count, plural, other {# 个审阅正在等待客户}}",
+        "resolve": "撤回",
+        "resolved": "{count, plural, other {# 个进行中的审阅将撤回。}}"
+      },
+      "requests": {
+        "title": "{count, plural, other {# 个请求需要您答复}}"
+      }
+    },
+    "client": {
+      "question": "结束后，{client}还能做什么？",
+      "keep": "仍可查看您分享的内容",
+      "keep_description": "不能评论、答复审阅或更改任何内容。",
+      "lose": "不再能访问此项目",
+      "lose_description": "在您重新打开项目之前，它不会出现在客户门户中。"
+    },
+    "check_intro": "结束后会发生以下变化。",
+    "summary": {
+      "list": "项目会从您的列表移到已归档项目。",
+      "left": "{title}。保持原样。",
+      "client_keeps": "{client}仍可查看您分享的内容。",
+      "client_loses": "{client}将无法再看到此项目。",
+      "hours": "工时、文件和评论都会保留。",
+      "reopen": "您可以随时重新打开。"
+    },
+    "submit": "结束项目",
+    "done": "{project}已结束。您可以在已归档项目中找到它。",
+    "done_title": "项目已结束",
+    "failed": "项目未能结束",
+    "reopen": {
+      "action": "重新打开",
+      "title": "重新打开{project}？",
+      "description": "项目会连同全部内容回到您的列表。结束时处理的工作和审阅会重新打开，客户也能看到之前看到的内容。",
+      "done_title": "项目已打开",
+      "done": "{project}已回到您的列表。",
+      "failed": "项目未能打开"
+    },
+    "settings": {
+      "close_description": "处理还未完成的内容，并将项目移出列表。您可以随时重新打开。",
+      "delete": "删除项目",
+      "delete_description": "仅适用于没有工时的项目。其中的所有内容都会被删除。"
+    },
+    "delete": {
+      "refused_title": "此项目无法删除",
+      "failed": "项目未能删除"
+    },
+    "archive_client": {
+      "action": "归档客户",
+      "title": "归档{client}？",
+      "description": "客户的联系人将无法再打开门户。项目、工时和文件仍由您保留。",
+      "submit": "归档客户",
+      "done_title": "客户已归档",
+      "done": "您可以在已归档客户中找到{client}。",
+      "failed": "客户未能归档",
+      "bring_back": "恢复",
+      "brought_back_title": "客户已恢复",
+      "brought_back": "{client}的联系人可以重新打开门户。",
+      "bring_back_failed": "客户未能恢复",
+      "note": "此客户已归档。其联系人无法打开门户。",
+      "refused_title": "此客户无法删除",
+      "active": "活跃",
+      "archived": "已归档",
+      "filter": "显示哪些客户",
+      "none_active": "所有客户都已归档。您可以邀请新客户，或恢复一个客户。"
+    }
+  }
+}

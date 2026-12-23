@@ -1,0 +1,90 @@
+{
+  "project_closing": {
+    "menu": "Project afsluiten",
+    "title": "{project} afsluiten",
+    "intro": "Dit staat nog open. Handel het nu af, of laat het zoals het is.",
+    "steps": {
+      "open": "Wat nog openstaat",
+      "client": "Wat de klant houdt",
+      "check": "Controleren en afsluiten"
+    },
+    "see_them": "Bekijken",
+    "nothing_open": "Alles is klaar. Je kunt het project afsluiten.",
+    "load_failed": "We konden niet laden wat nog openstaat. Controleer je verbinding en probeer het opnieuw.",
+    "retry": "Opnieuw proberen",
+    "already_closed": "{name} heeft dit project al afgesloten.",
+    "already_archived": "Dit project is al afgesloten.",
+    "go_to_projects": "Naar projecten",
+    "open": {
+      "work_items": {
+        "title": "{count, plural, one {# open werkitem} other {# open werkitems}}",
+        "resolve": "Als klaar markeren",
+        "resolved": "{count, plural, one {# open werkitem wordt als klaar gemarkeerd.} other {# open werkitems worden als klaar gemarkeerd.}}"
+      },
+      "reviews": {
+        "title": "{count, plural, one {# beoordeling wacht op de klant} other {# beoordelingen wachten op de klant}}",
+        "resolve": "Terugnemen",
+        "resolved": "{count, plural, one {# open beoordeling wordt teruggenomen.} other {# open beoordelingen worden teruggenomen.}}"
+      },
+      "requests": {
+        "title": "{count, plural, one {# verzoek wacht op je antwoord} other {# verzoeken wachten op je antwoord}}"
+      }
+    },
+    "client": {
+      "question": "Wat kan {client} nog doen nadat je het afsluit?",
+      "keep": "Ze kunnen nog lezen wat je hebt gedeeld",
+      "keep_description": "Reageren, beoordelen of iets wijzigen kan niet meer.",
+      "lose": "Ze verliezen de toegang tot dit project",
+      "lose_description": "Het is weg uit hun portaal totdat je het project weer opent."
+    },
+    "check_intro": "Dit gebeurt er als je het afsluit.",
+    "summary": {
+      "list": "Het project gaat van je lijst naar de gearchiveerde projecten.",
+      "left": "{title}. Dat blijft zoals het is.",
+      "client_keeps": "{client} kan nog lezen wat je hebt gedeeld.",
+      "client_loses": "{client} kan het project niet meer zien.",
+      "hours": "Uren, bestanden en reacties blijven.",
+      "reopen": "Je kunt het altijd weer openen."
+    },
+    "submit": "Project afsluiten",
+    "done": "{project} is afgesloten. Je vindt het bij de gearchiveerde projecten.",
+    "done_title": "Project afgesloten",
+    "failed": "Het project is niet afgesloten",
+    "reopen": {
+      "action": "Weer openen",
+      "title": "{project} weer openen?",
+      "description": "Het komt met alles erin terug in je lijst. Werk en beoordelingen die je bij het afsluiten hebt afgehandeld, staan weer open, en de klant ziet weer wat die eerder kon zien.",
+      "done_title": "Project geopend",
+      "done": "{project} staat weer in je lijst.",
+      "failed": "Het project is niet geopend"
+    },
+    "settings": {
+      "close_description": "Handel af wat nog openstaat en haal het van je lijst. Je kunt het altijd weer openen.",
+      "delete": "Project verwijderen",
+      "delete_description": "Alleen voor projecten zonder uren. Alles erin wordt verwijderd."
+    },
+    "delete": {
+      "refused_title": "Dit project kan niet worden verwijderd",
+      "failed": "Het project is niet verwijderd"
+    },
+    "archive_client": {
+      "action": "Klant archiveren",
+      "title": "{client} archiveren?",
+      "description": "Hun mensen kunnen het portaal niet meer openen. Projecten, uren en bestanden blijven bij jou.",
+      "submit": "Klant archiveren",
+      "done_title": "Klant gearchiveerd",
+      "done": "Je vindt {client} bij de gearchiveerde klanten.",
+      "failed": "De klant is niet gearchiveerd",
+      "bring_back": "Terughalen",
+      "brought_back_title": "De klant is terug",
+      "brought_back": "De mensen bij {client} kunnen het portaal weer openen.",
+      "bring_back_failed": "De klant is niet teruggehaald",
+      "note": "Deze klant is gearchiveerd. Hun mensen kunnen het portaal niet openen.",
+      "refused_title": "Deze klant kan niet worden verwijderd",
+      "active": "Actief",
+      "archived": "Gearchiveerd",
+      "filter": "Welke klanten je ziet",
+      "none_active": "Iedereen is gearchiveerd. Nodig een klant uit om opnieuw te beginnen, of haal er een terug."
+    }
+  }
+}

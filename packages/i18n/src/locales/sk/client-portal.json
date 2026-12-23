@@ -77,6 +77,8 @@
       "request": "Požiadavka",
       "received_title": "Tím {portal} má vašu požiadavku",
       "received_description": "Kým na nej tím nezačne pracovať, môžete ju ešte upraviť.",
+      "project_closed": "Tento projekt je uzavretý. Všetko si tu môžete ďalej prečítať.",
+      "project_closed_badge": "Uzavreté",
       "closed_title": "Tím {portal} uzavrel túto požiadavku",
       "closed_description": "Ak je stále aktuálna, napíšte komentár a tím sa vám ozve.",
       "not_found_title": "Túto požiadavku sme nenašli",

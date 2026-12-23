@@ -167,7 +167,7 @@ export const BulkChangeBar = observer(function BulkChangeBar() {
               />
             )}
           </div>
-          <div className="order-last flex w-full flex-wrap items-center gap-2 max-sm:[&_button>:has(svg)]:hidden sm:order-none sm:w-auto">
+          <div className="order-last flex w-full flex-wrap items-center gap-2 sm:order-none sm:w-auto max-sm:[&_button>:has(svg)]:hidden">
             {ACTIONS.map((name) => (
               <Button
                 key={name}
@@ -180,7 +180,8 @@ export const BulkChangeBar = observer(function BulkChangeBar() {
               />
             ))}
           </div>
-          <span className="ml-auto">
+          {/* Next to the rest: the side panel of a cycle or module covers the far end */}
+          <span className="ml-auto sm:ml-0">
             <IconButton
               variant="ghost"
               size="md"

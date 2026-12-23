@@ -77,6 +77,8 @@
       "request": "Demande",
       "received_title": "{portal} a bien reçu votre demande",
       "received_description": "Vous pouvez encore la modifier tant que le travail n’a pas commencé.",
+      "project_closed": "Ce projet est clôturé. Vous pouvez encore tout lire ici.",
+      "project_closed_badge": "Clôturé",
       "closed_title": "{portal} a fermé cette demande",
       "closed_description": "Si vous en avez encore besoin, laissez un commentaire et l’équipe reviendra vers vous.",
       "not_found_title": "Nous n’avons pas trouvé cette demande",
