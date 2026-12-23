@@ -529,7 +529,7 @@ const BookingFields = observer(function BookingFields(props: Props) {
                     </TabsList>
                   </Tabs>
                   {values.divide !== "full" && (
-                    <div className="max-w-64 [&_input]:w-20">
+                    <div className="w-40">
                       <InputField
                         size="lg"
                         orientation="vertical"
