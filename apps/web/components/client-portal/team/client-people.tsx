@@ -32,7 +32,7 @@ import { showErrorToast } from "./helper";
 const clientsService = new ClientsService();
 
 /** The table fits in this width in every language. With less it would hide the switches, so each person gets a card. */
-const TABLE_WIDTH = 840;
+const TABLE_WIDTH = 850;
 
 const SWITCHES: TClientContactSwitch[] = ["can_approve", "handles_invoices"];
 
@@ -234,7 +234,7 @@ export function ClientPeople(props: Props) {
       tdRender: (contact) => (
         <span className="flex min-w-40 items-center gap-2 py-1">
           <ContactAvatar contact={contact} />
-          <ContactName contact={contact} className="max-w-60" />
+          <ContactName contact={contact} className="max-w-56" />
         </span>
       ),
     },
