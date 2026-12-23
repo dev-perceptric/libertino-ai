@@ -44,7 +44,7 @@ ROW = {
 PAGE = ROW | {"content", "style", "credit_notes", "can_ask"}
 CONTENT = {
     *("kind", "number", "date", "due_date", "language", "currency", "seller", "buyer", "reference", "po_number"),
-    *("note", "period", "corrects", "lines", "subtotal", "taxes", "total", "files"),
+    *("note", "period", "corrects", "lines", "subtotal", "taxes", "total", "files", "hours"),
 }
 LINE = {"text", "minutes", "quantity", "unit", "price", "discount", "tax_percent", "amount"}
 GONE = "This link doesn't work anymore. Ask for a new one."
@@ -60,6 +60,7 @@ def _own_throttles(monkeypatch):
 def file_links():
     with mock.patch("plane.app.views.billing.file.S3Storage") as storage:
         storage.return_value.generate_presigned_url.return_value = "https://files.test/terms"
+        storage.return_value.generate_presigned_post.return_value = {"url": "https://files.test", "fields": {}}
         yield storage.return_value
 
 

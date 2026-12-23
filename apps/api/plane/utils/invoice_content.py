@@ -7,12 +7,17 @@
 Of a draft it's made on each read. When it's sent, it's kept on the invoice for good.
 """
 
+# Python imports
+from collections import defaultdict
+
 # Module imports
-from plane.db.models import BillingSettings
+from plane.db.models import BillingSettings, Budget, ClientSees, TimeEntry
 from plane.utils.billing import billing_settings, full_address
 from plane.utils.budget import round_money
+from plane.utils.client_portal import visible_client_items
 from plane.utils.invoice_files import file_refs
 from plane.utils.invoices import LiveDraft
+from plane.utils.portal_budget import client_time_data
 
 
 def plain_number(value) -> str | None:
@@ -95,6 +100,47 @@ def _content(invoice, live, number, date, due_date, settings) -> dict:
         ],
         "total": amount(live.total),
         "files": file_refs(invoice),
+        "hours": None if invoice.is_credit else _hours(invoice, lines),
+    }
+
+
+def _hours(invoice, lines) -> list[dict] | None:
+    """What the hours on it went to, by date. Each budget has its own rules for what a client reads of them.
+
+    Empty when it isn't with the invoice. What's behind a fixed price never is.
+    """
+    lines = [line for line in lines if line.is_hours and line.line.budget_id]
+    budgets = Budget.objects.in_bulk({line.line.budget_id for line in lines})
+    is_shared = all(budget.client_sees != ClientSees.NOTHING for budget in budgets.values())
+    if not budgets or not (is_shared if invoice.shows_hours is None else invoice.shows_hours):
+        return None
+    minutes = defaultdict(int)
+    # An entry that's cut at a ceiling can be on two lines
+    for line in lines:
+        for row in line.rows:
+            if row.entry:
+                minutes[row.entry.id, line.line.budget_id] += row.minutes
+    entries = TimeEntry.objects.select_related("service", "user").in_bulk({entry_id for entry_id, _ in minutes})
+    issue_ids = {entry.issue_id for entry in entries.values() if entry.issue_id}
+    shared = visible_client_items([invoice.client_id]).filter(issue_id__in=issue_ids)
+    items = {item.issue_id: item for item in shared}
+    found = [
+        (entries[entry_id], number, budgets[budget_id])
+        for (entry_id, budget_id), number in minutes.items()
+        if number and entry_id in entries
+    ]
+    found.sort(key=lambda row: (row[0].date, row[0].created_at, row[0].id))
+    return [_hours_row(client_time_data(entry, number, budget, items), budget) for entry, number, budget in found]
+
+
+def _hours_row(data, budget) -> dict:
+    # Names and notes may still be on from when the budget was shared
+    more = () if budget.client_sees == ClientSees.NOTHING else ("person", "note")
+    return {
+        "date": _day(data["date"]),
+        "text": data["work_item"] or "Other work",
+        "minutes": data["minutes"],
+        **{key: data[key] for key in more if key in data},
     }
 
 
