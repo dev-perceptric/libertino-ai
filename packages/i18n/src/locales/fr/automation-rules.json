@@ -492,6 +492,7 @@
       "with": "Avec {name}",
       "to": "À {names}",
       "more_people": "{count, plural, one {et # autre personne} many {et # autres personnes} other {et # autres personnes}}",
+      "left_out": "Reste vide : {words}",
       "loading": "Préparation de l’aperçu",
       "none": "Il n’y a encore rien pour l’afficher.",
       "failed": "Nous n’avons pas pu créer l’aperçu. Vérifiez les parties ci-dessus.",

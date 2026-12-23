@@ -198,7 +198,7 @@ const SavedRule = observer(function SavedRule(props: SavedProps) {
 
   return (
     <RuleThingsProvider value={things}>
-      <div className="@container flex w-full flex-col gap-6">
+      <div className="@container relative flex w-full flex-col gap-6">
         <RuleHead rule={rule} about={about} isDirty={isDirty} onChanged={onChanged} />
         <Tabs variant="contained" stretch="auto" value={tab} onValueChange={(value) => isTab(value) && setTab(value)}>
           <TabsList aria-label={rule.name}>
@@ -296,7 +296,7 @@ export const RulePage = observer(function RulePage(props: Props) {
     if (!list.can_create)
       return <Banner placement="inline" variant="neutral" title={t("automation_rules.read_only")} />;
     return (
-      <div className="@container flex w-full flex-col gap-6">
+      <div className="@container relative flex w-full flex-col gap-6">
         <h2 className="text-h3-medium text-primary">{t("automation_rules.builder.new_title")}</h2>
         <RuleEditor
           workspaceSlug={workspaceSlug}

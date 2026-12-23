@@ -11,6 +11,7 @@ from django.utils.html import strip_tags
 
 _STYLE_OPEN_RE = re.compile(r"<style", re.IGNORECASE)
 _STYLE_CLOSE_RE = re.compile(r"</style>", re.IGNORECASE)
+_BREAK_RE = re.compile(r"<br\s*/?>", re.IGNORECASE)
 
 
 def _remove_style_blocks(html_content):
@@ -48,6 +49,9 @@ def generate_plain_text_from_html(html_content):
     """
     # Remove style tags and their content
     html_content = _remove_style_blocks(html_content)
+
+    # A line break in the message stays one
+    html_content = _BREAK_RE.sub("\n", html_content)
 
     # Strip HTML tags, then decode character references. `strip_tags` re-emits
     # entity refs verbatim, so URLs escaped for the HTML part would otherwise

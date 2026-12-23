@@ -15,7 +15,8 @@ const WORD_PATTERN = /\{([a-z_]+)(?:[+-]\d{1,3}w?)?\}/g;
 const LATER = "today+5w";
 export const TODAY_LATER = { key: LATER, label: "today_later" };
 
-const asWord = (key: string) => `{${key}}`;
+/** A word the way someone types it. */
+export const asWord = (key: string) => `{${key}}`;
 
 /** The words someone used that won't be filled in: unknown ones, and ones a client can't read. */
 export const checkWords = (text: string, words: TRuleWord[], isForClient: boolean) => {

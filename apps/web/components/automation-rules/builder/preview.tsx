@@ -51,6 +51,12 @@ export const ActionPreview = observer(function ActionPreview({ action }: { actio
     { shouldRetryOnError: false, revalidateOnFocus: false }
   );
 
+  // derived values
+  const records = choice?.needs_record ? choice.records : [];
+  const canPick = records.length > 1;
+  const shownId = recordId ?? data?.record?.id;
+  const isPicked = canPick && records.some(({ id }) => id === shownId);
+
   if (!isReady) return null;
 
   const getBody = () => {
@@ -64,7 +70,7 @@ export const ActionPreview = observer(function ActionPreview({ action }: { actio
     const notes = [...(data.code ? [{ code: data.code, params: data.params }] : []), ...data.notes];
     return (
       <>
-        {data.record && (
+        {data.record && !isPicked && (
           <p className="text-caption-md-regular break-words text-tertiary">
             {t("automation_rules.preview.with", { name: data.record.name })}
           </p>
@@ -78,12 +84,12 @@ export const ActionPreview = observer(function ActionPreview({ action }: { actio
   return (
     <div className="flex flex-col gap-2 border-t border-subtle pt-3">
       <h5 className="text-body-xs-medium text-secondary">{t("automation_rules.preview.title")}</h5>
-      {choice?.needs_record && choice.records.length > 1 && (
+      {canPick && (
         <ThingPicker
           isSingle
           label={t("automation_rules.preview.other")}
-          things={choice.records.map(({ id, name }) => ({ id, name }))}
-          value={recordId ? [recordId] : []}
+          things={records.map(({ id, name }) => ({ id, name }))}
+          value={isPicked && shownId ? [shownId] : []}
           onChange={([id]) => setRecordId(id)}
         />
       )}

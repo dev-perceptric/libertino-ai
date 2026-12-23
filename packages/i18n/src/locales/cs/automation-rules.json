@@ -492,6 +492,7 @@
       "with": "Na příkladu: {name}",
       "to": "Komu: {names}",
       "more_people": "{count, plural, one {a # další člověk} few {a # další lidé} many {a # dalšího člověka} other {a # dalších lidí}}",
+      "left_out": "Zůstane prázdné: {words}",
       "loading": "Připravujeme náhled",
       "none": "Zatím není na čem to ukázat.",
       "failed": "Náhled se nepodařilo vytvořit. Zkontrolujte části výše.",

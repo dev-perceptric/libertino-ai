@@ -492,6 +492,7 @@
       "with": "Mit {name}",
       "to": "An {names}",
       "more_people": "{count, plural, one {und # weitere Person} other {und # weitere Personen}}",
+      "left_out": "Bleibt leer: {words}",
       "loading": "Vorschau wird erstellt",
       "none": "Es gibt noch nichts, womit wir sie zeigen können.",
       "failed": "Wir konnten keine Vorschau erstellen. Prüfen Sie die Teile darüber.",

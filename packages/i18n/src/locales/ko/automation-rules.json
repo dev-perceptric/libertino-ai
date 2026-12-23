@@ -492,6 +492,7 @@
       "with": "예시: {name}",
       "to": "받는 사람: {names}",
       "more_people": "{count, plural, one {외 #명} other {외 #명}}",
+      "left_out": "비워집니다: {words}",
       "loading": "미리 보기를 만드는 중",
       "none": "아직 예시로 보여 줄 항목이 없습니다.",
       "failed": "미리 보기를 만들지 못했습니다. 위의 내용을 확인하세요.",

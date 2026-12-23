@@ -25,7 +25,7 @@ import { useRuleRuns } from "@/hooks/use-automation-rules";
 // services
 import { AutomationRulesService } from "@/services/automation-rules.service";
 // local imports
-import { describeReason, describeStart, describeStep, getChanges } from "./notes";
+import { describeReason, describeStart, describeStep, getChanges, getStepNotes } from "./notes";
 import { StepLines } from "./result-parts";
 import { RunStateBadge } from "./rule-state";
 import { useRuleThings } from "./rule-things";
@@ -71,7 +71,7 @@ const RunSteps = observer(function RunSteps({ run }: { run: TRuleRun }) {
               {describeStep(t, writer, step)}
             </span>
           </div>
-          <StepLines notes={step.notes ?? []} changes={getChanges(step)} />
+          <StepLines notes={getStepNotes(step)} changes={getChanges(step)} />
         </li>
       ))}
     </ol>

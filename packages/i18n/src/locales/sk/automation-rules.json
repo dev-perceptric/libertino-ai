@@ -492,6 +492,7 @@
       "with": "Na príklade: {name}",
       "to": "Komu: {names}",
       "more_people": "{count, plural, one {a # ďalší človek} few {a # ďalší ľudia} many {a # ďalšieho človeka} other {a # ďalších ľudí}}",
+      "left_out": "Zostane prázdne: {words}",
       "loading": "Pripravujeme ukážku",
       "none": "Zatiaľ nie je na čom to ukázať.",
       "failed": "Ukážku sa nepodarilo vytvoriť. Skontrolujte časti vyššie.",

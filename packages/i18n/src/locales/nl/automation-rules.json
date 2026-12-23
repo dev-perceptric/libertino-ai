@@ -492,6 +492,7 @@
       "with": "Met {name}",
       "to": "Aan {names}",
       "more_people": "{count, plural, one {en nog # persoon} other {en nog # personen}}",
+      "left_out": "Blijft leeg: {words}",
       "loading": "Voorbeeld wordt gemaakt",
       "none": "Er is nog niets om het mee te laten zien.",
       "failed": "We konden geen voorbeeld maken. Controleer de delen hierboven.",

@@ -492,6 +492,7 @@
       "with": "Với {name}",
       "to": "Gửi đến {names}",
       "more_people": "{count, plural, one {và # người nữa} other {và # người nữa}}",
+      "left_out": "Sẽ để trống: {words}",
       "loading": "Đang tạo bản xem trước",
       "none": "Chưa có gì để minh họa.",
       "failed": "Chúng tôi không tạo được bản xem trước. Hãy kiểm tra các phần ở trên.",

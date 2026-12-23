@@ -492,6 +492,7 @@
       "with": "Con {name}",
       "to": "Para {names}",
       "more_people": "{count, plural, one {y # persona más} other {y # personas más}}",
+      "left_out": "Queda vacío: {words}",
       "loading": "Preparando la vista previa",
       "none": "Aún no hay nada con qué mostrarla.",
       "failed": "No pudimos crear la vista previa. Revise las partes de arriba.",

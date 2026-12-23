@@ -107,10 +107,15 @@ class EmailClient(Action):
                 # The token lets whoever has it in, so a test leaves it out
                 path = f"/portal/{run.slug}/join/{'' if run.is_test else f'?token={contact.token}'}"
                 extra["link"] = full_url(path)
-            subject, _ = run.fill(data["subject"], extra=extra, client=True)
-            text, left_out = run.fill(data["text"], extra=extra, client=True)
+            subject, left_out = run.fill(data["subject"], extra=extra, client=True)
+            text, also_left_out = run.fill(data["text"], extra=extra, client=True)
             plan.messages.append(
-                {"to": contact_name(contact), "subject": " ".join(subject.split()), "text": text, "left_out": left_out}
+                {
+                    "to": contact_name(contact),
+                    "subject": " ".join(subject.split()),
+                    "text": text,
+                    "left_out": list(dict.fromkeys(left_out + also_left_out)),
+                }
             )
             plan.data["paths"].append(path)
         return plan

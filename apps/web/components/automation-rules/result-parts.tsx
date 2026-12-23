@@ -11,6 +11,7 @@ import { cn } from "@plane/utils";
 // local imports
 import { describeChange, describeStepNote } from "./notes";
 import { useRuleThings } from "./rule-things";
+import { asWord } from "./words";
 
 /** Everyone gets the same text most of the time, so a few are enough to show. */
 const SHOWN_MESSAGES = 1;
@@ -70,6 +71,11 @@ export function MessagePreview(props: { messages: TRuleMessage[]; step: string }
             </p>
             {step === WITH_SUBJECT && <p className="text-body-xs-medium break-words text-primary">{message.subject}</p>}
             <p className="text-body-xs-regular break-words whitespace-pre-wrap text-primary">{message.text}</p>
+            {Boolean(message.left_out.length) && (
+              <p className="text-caption-md-regular break-words text-warning-primary">
+                {t("automation_rules.preview.left_out", { words: writer.list(message.left_out.map(asWord)) })}
+              </p>
+            )}
           </div>
         );
       })}

@@ -492,6 +492,7 @@
       "with": "Cu {name}",
       "to": "Către {names}",
       "more_people": "{count, plural, one {și încă # persoană} few {și încă # persoane} other {și încă # de persoane}}",
+      "left_out": "Rămâne gol: {words}",
       "loading": "Se pregătește previzualizarea",
       "none": "Nu există încă nimic cu care să o arătăm.",
       "failed": "Nu am putut crea previzualizarea. Verificați părțile de mai sus.",

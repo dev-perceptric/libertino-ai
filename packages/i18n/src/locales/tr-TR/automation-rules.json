@@ -492,6 +492,7 @@
       "with": "Örnek: {name}",
       "to": "Kime: {names}",
       "more_people": "{count, plural, one {ve # kişi daha} other {ve # kişi daha}}",
+      "left_out": "Boş kalır: {words}",
       "loading": "Önizleme hazırlanıyor",
       "none": "Henüz gösterecek bir örnek yok.",
       "failed": "Önizleme hazırlanamadı. Yukarıdaki kısımları kontrol edin.",

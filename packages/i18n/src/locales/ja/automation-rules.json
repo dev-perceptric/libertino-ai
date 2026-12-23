@@ -492,6 +492,7 @@
       "with": "例：{name}",
       "to": "宛先：{names}",
       "more_people": "{count, plural, one {ほか#人} other {ほか#人}}",
+      "left_out": "空になります：{words}",
       "loading": "プレビューを作成しています",
       "none": "表示に使えるものがまだありません。",
       "failed": "プレビューを作成できませんでした。上の内容を確認してください。",

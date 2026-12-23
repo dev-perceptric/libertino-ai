@@ -492,6 +492,7 @@
       "with": "示例：{name}",
       "to": "收件人：{names}",
       "more_people": "{count, plural, one {以及另外 # 人} other {以及另外 # 人}}",
+      "left_out": "会留空：{words}",
       "loading": "正在生成预览",
       "none": "还没有可用来展示的内容。",
       "failed": "我们无法生成预览。请检查上面的内容。",

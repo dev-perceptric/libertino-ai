@@ -78,8 +78,7 @@ export const getChanges = (step: TRuleRunStep | TRuleTrialStep): TRuleFieldChang
 
 /** One line that says what a step did, or why it didn't. */
 export const describeStep = (t: TTranslate, writer: TRuleWriter, step: TRuleRunStep): string => {
-  if (step.code) return describeStepNote(t, writer, { code: step.code, params: step.params ?? {} });
-  if (step.state === "done") return t(`${ROOT}.step_done.${step.do}`, getParams(step.params, writer));
+  if (step.state === "done" && !step.code) return t(`${ROOT}.step_done.${step.do}`, getParams(step.params, writer));
   return t(`${ROOT}.do.${step.do}`);
 };
 
@@ -107,3 +106,9 @@ export const describePause = (t: TTranslate, rule: TAutomationRule): string => {
 /** Parts of the page, so a missing one can be brought into view. */
 export const getPartId = (part: string, index?: number | null): string =>
   `rule-${part}${typeof index === "number" ? `-${index}` : ""}`;
+
+/** Why a step didn't do all of its work, the main reason first. */
+export const getStepNotes = (step: TRuleRunStep): TRuleNote[] => [
+  ...(step.code ? [{ code: step.code, params: step.params ?? {} }] : []),
+  ...(step.notes ?? []),
+];

@@ -492,6 +492,7 @@
       "with": "Com {name}",
       "to": "Para {names}",
       "more_people": "{count, plural, one {e mais # pessoa} many {e mais # pessoas} other {e mais # pessoas}}",
+      "left_out": "Fica vazio: {words}",
       "loading": "Criando a prévia",
       "none": "Ainda não há nada com que mostrá-la.",
       "failed": "Não conseguimos criar a prévia. Verifique as partes acima.",

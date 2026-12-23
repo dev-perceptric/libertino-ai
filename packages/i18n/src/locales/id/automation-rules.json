@@ -492,6 +492,7 @@
       "with": "Dengan {name}",
       "to": "Kepada {names}",
       "more_people": "{count, plural, one {dan # orang lagi} other {dan # orang lagi}}",
+      "left_out": "Tetap kosong: {words}",
       "loading": "Menyiapkan pratinjau",
       "none": "Belum ada contoh untuk ditampilkan.",
       "failed": "Kami tidak bisa membuat pratinjau. Periksa bagian di atas.",

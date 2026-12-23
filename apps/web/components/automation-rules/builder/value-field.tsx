@@ -137,7 +137,7 @@ function DateValue({ value, onChange }: Props) {
   const toDays = (amount: number, as: string) => ({ days: as === AGO ? -amount : amount });
 
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2">
       <SelectField
         size="lg"
         aria-label={t("automation_rules.if_card.date_kind")}

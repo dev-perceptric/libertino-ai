@@ -89,7 +89,7 @@ export const RulesPage = observer(function RulesPage(props: Props) {
 
   return (
     <RuleThingsProvider value={things}>
-      <div className="@container flex w-full flex-col gap-6">
+      <div className="@container relative flex w-full flex-col gap-6">
         <SettingsHeading
           title={t(projectId ? "automation_rules.project_title" : "automation_rules.title")}
           description={t(projectId ? "automation_rules.project_description" : "automation_rules.description")}
