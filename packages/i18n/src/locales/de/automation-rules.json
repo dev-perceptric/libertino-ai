@@ -121,6 +121,7 @@
       "project": "Projekte",
       "client": "Kunden",
       "client_contact": "Personen beim Kunden",
+      "deal": "Verkaufschancen",
       "time_entry": "Zeit",
       "clock": "Uhr"
     },
@@ -151,6 +152,12 @@
       "client": {
         "created": "Sie fügen einen Kunden hinzu",
         "contact_joined": "Jemand beim Kunden meldet sich zum ersten Mal an"
+      },
+      "deal": {
+        "created": "Eine Verkaufschance wird erstellt",
+        "moved": "Eine Verkaufschance wechselt in eine andere Phase",
+        "won": "Eine Verkaufschance wird gewonnen",
+        "lost": "Eine Verkaufschance geht verloren"
       },
       "time_entry": {
         "logged": "Jemand erfasst Zeit"
@@ -188,7 +195,8 @@
       "request": "Jede Anfrage, die auf eine Antwort wartet",
       "review": "Jede Prüfung, die auf den Kunden wartet",
       "project": "Jedes Projekt",
-      "client": "Jeder Kunde"
+      "client": "Jeder Kunde",
+      "deal": "Jede Verkaufschance"
     },
     "each_list": "{each}, in einer Nachricht",
     "each_which": "{each} ({which})",
@@ -218,7 +226,10 @@
       "minutes": "Erfasste Zeit",
       "date": "Tag",
       "is_billable": "Abrechenbar",
-      "text": "Text"
+      "text": "Text",
+      "owner": "Betreut von",
+      "stage": "Phase",
+      "expected_close": "Voraussichtlicher Abschluss"
     },
     "op": {
       "is": "ist",
@@ -272,7 +283,8 @@
       "workspace_admins": "Die Admins des Arbeitsbereichs",
       "sent_by": "Wer die Prüfung gesendet hat",
       "author": "Wer das letzte Update geschrieben hat",
-      "person": "Wer die Zeit erfasst hat"
+      "person": "Wer die Zeit erfasst hat",
+      "owner": "Wer die Verkaufschance betreut"
     },
     "day": {
       "ago": "{days, plural, one {vor # Tag} other {vor # Tagen}}",
@@ -485,6 +497,9 @@
       "health": "Projektstand",
       "comment": "Der Kommentar",
       "author": "Wer den Kommentar geschrieben hat",
+      "owner": "Wer die Verkaufschance betreut",
+      "stage": "Phase",
+      "expected_close": "Voraussichtliches Abschlussdatum",
       "contact": "Name der Person, an die Sie schreiben",
       "list": "Die ganze Liste",
       "count": "Wie viele es sind",
@@ -766,6 +781,11 @@
         "title": "Erfahren, wenn sich ein Kunde anmeldet",
         "description": "Wenn sich jemand beim Kunden zum ersten Mal anmeldet, den gewählten Personen Bescheid geben.",
         "text": "'{name}' von '{client}' hat sich zum ersten Mal angemeldet."
+      },
+      "deal_won": {
+        "title": "Gewonnene Verkaufschancen teilen",
+        "description": "Wenn eine Verkaufschance gewonnen wird, dem Team Bescheid geben.",
+        "text": "Wir haben eine Verkaufschance gewonnen: '{name}' für '{client}'."
       },
       "late_list": {
         "title": "Liste überfälliger Arbeit senden",

@@ -12,7 +12,7 @@ from plane.db.models import AutomationRun
 from plane.utils.automations import content, words
 from plane.utils.automations.access import sees_money
 from plane.utils.automations.conditions import ops_for
-from plane.utils.automations.parts import CLOCK, Offer
+from plane.utils.automations.parts import CLOCK, Offer, all_abouts
 from plane.utils.client_portal import person_name
 
 LAST_VERSIONS = 50
@@ -25,8 +25,15 @@ def person_data(user):
 
 
 def visible_runs(editor):
-    """Runs for records in projects this person is on, and those without a project."""
-    return AutomationRun.objects.filter(Q(project_id__isnull=True) | Q(project_id__in=editor.open_ids))
+    """Runs for records in projects this person is on. Without a project, those for records they can open."""
+    runs = AutomationRun.objects.filter(Q(project_id__isnull=True) | Q(project_id__in=editor.open_ids))
+    if editor.is_admin:
+        return runs
+    for about in all_abouts():
+        if not about.has_project:
+            open_ids = about.rows(editor.user, editor.slug).order_by().values("pk")
+            runs = runs.filter(~Q(record_type=about.key) | Q(record_id__in=open_ids))
+    return runs
 
 
 def last_runs(automations, editor):

@@ -121,6 +121,7 @@
       "project": "Projekty",
       "client": "Klienti",
       "client_contact": "Lidé u klienta",
+      "deal": "Obchodní případy",
       "time_entry": "Čas",
       "clock": "Hodiny"
     },
@@ -151,6 +152,12 @@
       "client": {
         "created": "Přidáte klienta",
         "contact_joined": "Někdo u klienta se poprvé přihlásí"
+      },
+      "deal": {
+        "created": "Vznikne obchodní případ",
+        "moved": "Obchodní případ přejde do jiné fáze",
+        "won": "Obchodní případ je vyhraný",
+        "lost": "Obchodní případ je prohraný"
       },
       "time_entry": {
         "logged": "Někdo zaznamená čas"
@@ -188,7 +195,8 @@
       "request": "Každý požadavek, který čeká na odpověď",
       "review": "Každá kontrola, která čeká na klienta",
       "project": "Každý projekt",
-      "client": "Každý klient"
+      "client": "Každý klient",
+      "deal": "Každý obchodní případ"
     },
     "each_list": "{each}, v jedné zprávě",
     "each_which": "{each} ({which})",
@@ -218,7 +226,10 @@
       "minutes": "Zaznamenaný čas",
       "date": "Den",
       "is_billable": "Účtované",
-      "text": "Text"
+      "text": "Text",
+      "owner": "Stará se",
+      "stage": "Fáze",
+      "expected_close": "Očekávané uzavření"
     },
     "op": {
       "is": "je",
@@ -272,7 +283,8 @@
       "workspace_admins": "Správci pracovního prostoru",
       "sent_by": "Kdo odeslal ke kontrole",
       "author": "Kdo napsal poslední aktualizaci",
-      "person": "Kdo zaznamenal čas"
+      "person": "Kdo zaznamenal čas",
+      "owner": "Kdo se stará o obchodní případ"
     },
     "day": {
       "ago": "{days, plural, one {před # dnem} few {před # dny} many {před # dne} other {před # dny}}",
@@ -485,6 +497,9 @@
       "health": "Stav projektu",
       "comment": "Komentář",
       "author": "Kdo napsal komentář",
+      "owner": "Kdo se stará o obchodní případ",
+      "stage": "Fáze",
+      "expected_close": "Očekávané datum uzavření",
       "contact": "Jméno člověka, kterému píšete",
       "list": "Celý seznam",
       "count": "Kolik jich je",
@@ -766,6 +781,11 @@
         "title": "Vědět, kdy se klient přihlásí",
         "description": "Když se někdo u klienta poprvé přihlásí, dát vědět vybraným lidem.",
         "text": "'{name}' ('{client}'): první přihlášení."
+      },
+      "deal_won": {
+        "title": "Sdílet vyhrané obchodní případy",
+        "description": "Když je obchodní případ vyhraný, dát vědět týmu.",
+        "text": "Vyhráli jsme obchodní případ: '{name}' ('{client}')."
       },
       "late_list": {
         "title": "Posílat seznam práce po termínu",

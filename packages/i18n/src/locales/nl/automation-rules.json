@@ -121,6 +121,7 @@
       "project": "Projecten",
       "client": "Klanten",
       "client_contact": "Mensen bij een klant",
+      "deal": "Deals",
       "time_entry": "Tijd",
       "clock": "Klok"
     },
@@ -151,6 +152,12 @@
       "client": {
         "created": "Je voegt een klant toe",
         "contact_joined": "Iemand bij een klant logt voor het eerst in"
+      },
+      "deal": {
+        "created": "Er wordt een deal gemaakt",
+        "moved": "Een deal gaat naar een andere fase",
+        "won": "Een deal wordt gewonnen",
+        "lost": "Een deal gaat verloren"
       },
       "time_entry": {
         "logged": "Iemand registreert tijd"
@@ -188,7 +195,8 @@
       "request": "Elk verzoek dat op antwoord wacht",
       "review": "Elke beoordeling die op de klant wacht",
       "project": "Elk project",
-      "client": "Elke klant"
+      "client": "Elke klant",
+      "deal": "Elke deal"
     },
     "each_list": "{each}, in één bericht",
     "each_which": "{each} ({which})",
@@ -218,7 +226,10 @@
       "minutes": "Geregistreerde tijd",
       "date": "Dag",
       "is_billable": "Declarabel",
-      "text": "Tekst"
+      "text": "Tekst",
+      "owner": "Verantwoordelijke",
+      "stage": "Fase",
+      "expected_close": "Verwachte afsluiting"
     },
     "op": {
       "is": "is",
@@ -272,7 +283,8 @@
       "workspace_admins": "De beheerders van de werkruimte",
       "sent_by": "Wie de beoordeling heeft gestuurd",
       "author": "Wie de laatste update heeft geschreven",
-      "person": "Wie de tijd heeft geregistreerd"
+      "person": "Wie de tijd heeft geregistreerd",
+      "owner": "Wie verantwoordelijk is voor de deal"
     },
     "day": {
       "ago": "{days, plural, one {# dag geleden} other {# dagen geleden}}",
@@ -485,6 +497,9 @@
       "health": "Stand van zaken",
       "comment": "De reactie",
       "author": "Wie de reactie heeft geschreven",
+      "owner": "Wie verantwoordelijk is voor de deal",
+      "stage": "Fase",
+      "expected_close": "Verwachte afsluitdatum",
       "contact": "Naam van de persoon aan wie je schrijft",
       "list": "De hele lijst",
       "count": "Hoeveel het er zijn",
@@ -766,6 +781,11 @@
         "title": "Weten wanneer een klant inlogt",
         "description": "Als iemand bij een klant voor het eerst inlogt, de mensen die je kiest een bericht sturen.",
         "text": "'{name}' van '{client}' heeft voor het eerst ingelogd."
+      },
+      "deal_won": {
+        "title": "Gewonnen deals delen",
+        "description": "Als een deal wordt gewonnen, het team een bericht sturen.",
+        "text": "We hebben een deal gewonnen: '{name}' voor '{client}'."
       },
       "late_list": {
         "title": "Een lijst met laat werk sturen",

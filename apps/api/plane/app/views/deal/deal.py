@@ -157,18 +157,20 @@ def filtered(found, filters, today):
 class DealsEndpoint(DealBaseView):
     @allow_permission(TEAM, level="WORKSPACE")
     def get(self, request, slug):
-        """The list. Values are worked out here, so sorting happens after that."""
+        """The list, newest first. Values are worked out here, so any other order needs all deals at once."""
         page = asked_page(request)
         filters = self.checked(ListSerializer, data=request.query_params)
         found = filtered(self.deals(), filters, self.today)
         state = filters.get("state", StageKind.OPEN)
         if state != "all":
             found = found.filter(stage__kind=state)
-        found = list(found)
+        found = found.order_by("-created_at", "-id")
+        total, sort = found.count(), filters.get("sort")
+        found = list(found if sort else found[page])
         rows = DealRows(found, self.money, self.today)
-        if sort := filters.get("sort"):
-            found = self.sort(found, rows, sort)
-        return Response({"results": [rows.row(deal) for deal in found[page]], "total": len(found)})
+        if sort:
+            found = self.sort(found, rows, sort)[page]
+        return Response({"results": [rows.row(deal) for deal in found], "total": total})
 
     def sort(self, found, rows, sort):
         """Deals without a value for this column come last, whichever way it's sorted."""

@@ -79,17 +79,6 @@ def money_text(amount, currency):
     return None if amount is None else str(round_money(amount, currency))
 
 
-def value_data(value) -> dict:
-    return {
-        "currency": value.currency,
-        "amount": money_text(value.amount, value.currency),
-        "total": money_text(value.total, value.currency),
-        "counts_as": money_text(value.counts_as, value.currency),
-        "comes_from": value.comes_from,
-        "has_open_hours": value.has_open_hours,
-    }
-
-
 def column_totals(values, first) -> list[dict]:
     """One amount per currency, with the workspace's own currency first."""
     totals = defaultdict(Decimal)

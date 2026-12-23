@@ -121,6 +121,7 @@
       "project": "Projects",
       "client": "Clients",
       "client_contact": "People at a client",
+      "deal": "Deals",
       "time_entry": "Time",
       "clock": "Clock"
     },
@@ -151,6 +152,12 @@
       "client": {
         "created": "You add a client",
         "contact_joined": "Someone at a client signs in for the first time"
+      },
+      "deal": {
+        "created": "Someone makes a deal",
+        "moved": "A deal moves to another stage",
+        "won": "A deal is won",
+        "lost": "A deal is lost"
       },
       "time_entry": {
         "logged": "Someone logs time"
@@ -188,7 +195,8 @@
       "request": "Every request that waits for an answer",
       "review": "Every review that waits for the client",
       "project": "Every project",
-      "client": "Every client"
+      "client": "Every client",
+      "deal": "Every deal"
     },
     "each_list": "{each}, in one message",
     "each_which": "{each} ({which})",
@@ -218,7 +226,10 @@
       "minutes": "Time logged",
       "date": "Day",
       "is_billable": "Billable",
-      "text": "Text"
+      "text": "Text",
+      "owner": "Looked after by",
+      "stage": "Stage",
+      "expected_close": "Expected to close"
     },
     "op": {
       "is": "is",
@@ -272,7 +283,8 @@
       "workspace_admins": "The workspace admins",
       "sent_by": "Whoever sent the review",
       "author": "Whoever wrote the last update",
-      "person": "Whoever logged the time"
+      "person": "Whoever logged the time",
+      "owner": "Whoever looks after the deal"
     },
     "day": {
       "ago": "{days, plural, one {# day ago} other {# days ago}}",
@@ -485,6 +497,9 @@
       "health": "Health",
       "comment": "The comment",
       "author": "Whoever wrote the comment",
+      "owner": "Whoever looks after the deal",
+      "stage": "Stage",
+      "expected_close": "Expected close date",
       "contact": "Name of the person you write to",
       "list": "The whole list",
       "count": "How many there are",
@@ -766,6 +781,11 @@
         "title": "Know when a client signs in",
         "description": "When someone at a client signs in for the first time, tell the people you pick.",
         "text": "'{name}' from '{client}' signed in for the first time."
+      },
+      "deal_won": {
+        "title": "Share won deals",
+        "description": "When a deal is won, tell the team.",
+        "text": "We won a deal: '{name}' for '{client}'."
       },
       "late_list": {
         "title": "Send a list of late work",

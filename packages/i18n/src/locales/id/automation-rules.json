@@ -121,6 +121,7 @@
       "project": "Proyek",
       "client": "Klien",
       "client_contact": "Orang di pihak klien",
+      "deal": "Peluang",
       "time_entry": "Waktu",
       "clock": "Jam"
     },
@@ -151,6 +152,12 @@
       "client": {
         "created": "Anda menambahkan klien",
         "contact_joined": "Seseorang di pihak klien masuk untuk pertama kali"
+      },
+      "deal": {
+        "created": "Peluang dibuat",
+        "moved": "Peluang pindah ke tahap lain",
+        "won": "Peluang dimenangkan",
+        "lost": "Peluang gagal"
       },
       "time_entry": {
         "logged": "Seseorang mencatat waktu"
@@ -188,7 +195,8 @@
       "request": "Setiap permintaan yang menunggu jawaban",
       "review": "Setiap tinjauan yang menunggu klien",
       "project": "Semua proyek",
-      "client": "Setiap klien"
+      "client": "Setiap klien",
+      "deal": "Setiap peluang"
     },
     "each_list": "{each}, dalam satu pesan",
     "each_which": "{each} ({which})",
@@ -218,7 +226,10 @@
       "minutes": "Waktu tercatat",
       "date": "Hari",
       "is_billable": "Ditagihkan",
-      "text": "Teks"
+      "text": "Teks",
+      "owner": "Ditangani oleh",
+      "stage": "Tahap",
+      "expected_close": "Perkiraan penutupan"
     },
     "op": {
       "is": "adalah",
@@ -272,7 +283,8 @@
       "workspace_admins": "Admin ruang kerja",
       "sent_by": "Orang yang mengirim tinjauan",
       "author": "Orang yang menulis kabar terakhir",
-      "person": "Orang yang mencatat waktu"
+      "person": "Orang yang mencatat waktu",
+      "owner": "Orang yang menangani peluang"
     },
     "day": {
       "ago": "{days, plural, one {# hari lalu} other {# hari lalu}}",
@@ -485,6 +497,9 @@
       "health": "Kondisi",
       "comment": "Komentar",
       "author": "Orang yang menulis komentar",
+      "owner": "Orang yang menangani peluang",
+      "stage": "Tahap",
+      "expected_close": "Perkiraan tanggal penutupan",
       "contact": "Nama orang yang Anda tulisi",
       "list": "Seluruh daftar",
       "count": "Jumlahnya",
@@ -766,6 +781,11 @@
         "title": "Tahu saat klien masuk",
         "description": "Saat seseorang di pihak klien masuk untuk pertama kali, beri tahu orang yang Anda pilih.",
         "text": "'{name}' dari '{client}' masuk untuk pertama kali."
+      },
+      "deal_won": {
+        "title": "Bagikan peluang yang dimenangkan",
+        "description": "Saat peluang dimenangkan, beri tahu tim.",
+        "text": "Kita memenangkan peluang: '{name}' untuk '{client}'."
       },
       "late_list": {
         "title": "Kirim daftar pekerjaan terlambat",

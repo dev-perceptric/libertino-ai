@@ -121,6 +121,7 @@
       "project": "Projets",
       "client": "Clients",
       "client_contact": "Personnes chez un client",
+      "deal": "Affaires",
       "time_entry": "Temps",
       "clock": "Horloge"
     },
@@ -151,6 +152,12 @@
       "client": {
         "created": "Vous ajoutez un client",
         "contact_joined": "Quelqu’un chez un client se connecte pour la première fois"
+      },
+      "deal": {
+        "created": "Une affaire est créée",
+        "moved": "Une affaire passe à une autre étape",
+        "won": "Une affaire est gagnée",
+        "lost": "Une affaire est perdue"
       },
       "time_entry": {
         "logged": "Quelqu’un enregistre du temps"
@@ -188,7 +195,8 @@
       "request": "Chaque demande qui attend une réponse",
       "review": "Chaque validation qui attend le client",
       "project": "Tous les projets",
-      "client": "Chaque client"
+      "client": "Chaque client",
+      "deal": "Chaque affaire"
     },
     "each_list": "{each}, en un seul message",
     "each_which": "{each} ({which})",
@@ -218,7 +226,10 @@
       "minutes": "Temps enregistré",
       "date": "Jour",
       "is_billable": "Facturable",
-      "text": "Texte"
+      "text": "Texte",
+      "owner": "Suivie par",
+      "stage": "Étape",
+      "expected_close": "Clôture prévue"
     },
     "op": {
       "is": "est",
@@ -272,7 +283,8 @@
       "workspace_admins": "Les administrateurs de l’espace de travail",
       "sent_by": "La personne qui a envoyé la validation",
       "author": "La personne qui a écrit le dernier point d’étape",
-      "person": "La personne qui a enregistré le temps"
+      "person": "La personne qui a enregistré le temps",
+      "owner": "La personne qui suit l’affaire"
     },
     "day": {
       "ago": "{days, plural, one {il y a # jour} many {il y a # jours} other {il y a # jours}}",
@@ -485,6 +497,9 @@
       "health": "État du projet",
       "comment": "Le commentaire",
       "author": "La personne qui a écrit le commentaire",
+      "owner": "La personne qui suit l’affaire",
+      "stage": "Étape",
+      "expected_close": "Date de clôture prévue",
       "contact": "Nom de la personne à qui vous écrivez",
       "list": "Toute la liste",
       "count": "Combien il y en a",
@@ -766,6 +781,11 @@
         "title": "Savoir quand un client se connecte",
         "description": "Quand quelqu’un chez un client se connecte pour la première fois, prévenir les personnes de votre choix.",
         "text": "'{name}', de '{client}', s’est connecté pour la première fois."
+      },
+      "deal_won": {
+        "title": "Partager les affaires gagnées",
+        "description": "Quand une affaire est gagnée, prévenir l’équipe.",
+        "text": "Nous avons gagné une affaire : '{name}' pour '{client}'."
       },
       "late_list": {
         "title": "Envoyer la liste du travail en retard",
