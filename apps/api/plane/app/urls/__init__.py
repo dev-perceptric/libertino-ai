@@ -27,6 +27,7 @@ from .workspace import urlpatterns as workspace_urls
 from .timezone import urlpatterns as timezone_urls
 from .exporter import urlpatterns as exporter_urls
 from .project_templates import urlpatterns as project_template_urls
+from .repeating_work import urlpatterns as repeating_work_urls
 
 urlpatterns = [
     *analytic_urls,
@@ -54,4 +55,5 @@ urlpatterns = [
     *timezone_urls,
     *exporter_urls,
     *project_template_urls,
+    *repeating_work_urls,
 ]

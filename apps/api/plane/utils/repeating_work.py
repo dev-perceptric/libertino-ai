@@ -106,6 +106,12 @@ def project_today(project):
     return day_in(project, timezone.now())
 
 
+def date_after_last(rule):
+    """The day after the last date it made something for, deleted or not."""
+    last = RepeatedWorkItem.objects.filter(rule=rule).values_list("date", flat=True).first()
+    return last and last + timedelta(days=1)
+
+
 def running_rules():
     """Rules that still make copies: their work item and project are there, and nobody paused them."""
     return RepeatRule.objects.filter(

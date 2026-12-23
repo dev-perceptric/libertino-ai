@@ -78,8 +78,9 @@ def rule(riverside):
     rule = riverside.rule
     rule.unit, rule.weekdays, rule.month_day, rule.copies = "week", [0], None, list(COPIES)
     rule.starts_on = rule.next_date = date(2027, 1, 4)
-    rule.created_by = riverside.project.project_lead
     rule.save()
+    RepeatRule.objects.update(created_by=riverside.project.project_lead)
+    rule.refresh_from_db()
     return rule
 
 
@@ -497,7 +498,7 @@ class TestEndpoints:
         assert admin.get(url, {"work_item": "x"}).status_code == 400
 
     def test_adding(self, add, ws, riverside):
-        with mock.patch("plane.app.views.repeating_work.record_activity") as record:
+        with mock.patch("plane.utils.repeating_rules.record_activity") as record:
             response = add(unit="week", every=2, weekdays=[3, 0, 3], copies=["text"], due_after=2, waits_for_last=True)
         assert response.status_code == 201, response.data
         rule = RepeatRule.objects.get(pk=response.data["id"])
@@ -551,16 +552,12 @@ class TestEndpoints:
         assert response.status_code == 400 and response.data["error"] == error
         assert RepeatRule.objects.count() == 1
 
-    def test_work_that_cant_repeat(self, add, riverside, ws):
+    def test_work_that_cant_repeat(self, add, riverside):
         error = {"error": "This work item can't repeat. Pick one that's open."}
         draft = Issue.objects.get(name="Request in triage")
         archived = Issue.objects.get(name="Archived item")
-        triage = Issue.objects.create(
-            project=riverside.project, name="Asked",
-            state=State.all_state_objects.create(
-                project=riverside.project, workspace=ws, name="Triage", group="triage", color="#111111"
-            ),
-        )  # fmt: skip
+        state = State.all_state_objects.get(project=riverside.project, group="triage")
+        triage = Issue.objects.create(project=riverside.project, name="Asked", state=state)
         for issue in (draft, archived, triage):
             response = add(work_item=str(issue.id))
             assert response.status_code == 400 and response.data == error
@@ -571,7 +568,7 @@ class TestEndpoints:
         assert response.status_code == 409 and response.data == error
         # Two people add one at the same moment, and neither saw the other's
         assert add().status_code == 201
-        with mock.patch("plane.app.views.repeating_work.already_repeats", return_value=False):
+        with mock.patch("plane.utils.repeating_rules.already_repeats", return_value=False):
             response = add()
         assert response.status_code == 409 and response.data == error
         # Someone removed the first one
@@ -592,6 +589,10 @@ class TestEndpoints:
         admin.patch(f"{url}{rule.id}/", {"unit": "month", "month_day": 31, "next_date": "2027-02-02"}, format="json")
         rule.refresh_from_db()
         assert rule.starts_on == rule.next_date == date(2027, 2, 28) and rule.weekdays == []
+
+    def test_a_colleagues_change_keeps_the_maker(self, url, rule, riverside, make_person, ws):
+        client = client_for(make_person("Jo Lind", riverside.project))
+        assert client.patch(f"{url}{rule.id}/", {"every": 2}, format="json").data["created_by"] == "Tess Hill"
 
     def test_moving_the_end(self, admin, url, rule):
         path = f"{url}{rule.id}/"
