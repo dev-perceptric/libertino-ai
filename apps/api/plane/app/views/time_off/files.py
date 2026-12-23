@@ -47,7 +47,8 @@ class TimeOffFileEndpoint(RequestBaseView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
     def get(self, request, slug, pk):
         """Check access, then redirect to a link that stops working after a few minutes."""
-        asset = self.get_row(pk).file
+        row = self.get_row(pk)
+        asset = row.file if self.reader.knows_all_of(row.person_id) else None
         if asset is None:
             return refuse(NO_FILE, status.HTTP_404_NOT_FOUND)
         return HttpResponseRedirect(

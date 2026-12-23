@@ -89,6 +89,7 @@
       "counting": "正在计算天数…",
       "failed": "无法计算天数。您仍然可以发送申请。",
       "pick": "选择日期，查看需要用掉多少。",
+      "pick_hours": "填写小时数，查看需要用掉多少。",
       "takes": "用掉 {amount}。",
       "left": "之后您还剩 {amount}。",
       "left_person": "之后 {name} 还剩 {amount}。",
@@ -114,6 +115,8 @@
       "planned": "已安排",
       "waiting": "等待批准",
       "next_year": "{day} 获得新的天数",
+      "next_booked": "已安排或已申请",
+      "next_left": "之后剩余",
       "over": "超出 {amount}",
       "left": "剩余 {amount}",
       "changed_by": "由 {name} 更改：{note}"
@@ -202,10 +205,11 @@
       "away": "休假中",
       "this_week": "本周休假",
       "caption": "{month}的休假情况",
+      "legend": "标记的含义",
       "previous": "上个月",
       "next": "下个月",
       "empty_title": "本月没有人休假",
-      "empty_description": "有人申请休假后，会显示在这里。"
+      "empty_description": "已批准的休假会显示在这里。"
     },
     "download": {
       "person": "成员",
@@ -344,7 +348,9 @@
       "no_need": "{span, select, day {{name} 在 {first_day} 休假} other {{name} 在 {first_day} 至 {last_day} 休假}}",
       "elsewhere": "{span, select, day {{name} 在 {first_day} 于其他地点工作} other {{name} 在 {first_day} 至 {last_day} 于其他地点工作}}",
       "sick": "{name} 今天休病假",
+      "sick_undone": "{name} 的病假已撤销",
       "away_today": "{name} 今天休假",
+      "away_undone": "{name} 的休假已撤销",
       "work_due": "{span, select, day {{name} 在 {first_day} 休假。} other {{name} 在 {first_day} 至 {last_day} 休假。}}{count, plural, one {届时有 # 个工作项到期。} other {届时有 # 个工作项到期。}}"
     }
   }

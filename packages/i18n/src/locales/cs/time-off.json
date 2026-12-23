@@ -89,6 +89,7 @@
       "counting": "Počítáme dny…",
       "failed": "Dny se nepodařilo spočítat. Žádost přesto můžete odeslat.",
       "pick": "Vyberte dny a uvidíte, kolik to zabere.",
+      "pick_hours": "Vyplňte hodiny a uvidíte, kolik to zabere.",
       "takes": "Zabere: {amount}.",
       "left": "Potom vám zbude: {amount}.",
       "left_person": "{name}, potom zbude: {amount}.",
@@ -114,6 +115,8 @@
       "planned": "V plánu",
       "waiting": "Čeká na schválení",
       "next_year": "Nové dny od {day}",
+      "next_booked": "Naplánováno nebo zažádáno",
+      "next_left": "Potom zbude",
       "over": "Navíc: {amount}",
       "left": "Zbývá: {amount}",
       "changed_by": "Změna ({name}): {note}"
@@ -202,10 +205,11 @@
       "away": "Nepřítomnost",
       "this_week": "Tento týden chybí",
       "caption": "Kdo chybí: {month}",
+      "legend": "Co znamenají značky",
       "previous": "Předchozí měsíc",
       "next": "Další měsíc",
       "empty_title": "Tento měsíc nikdo nechybí",
-      "empty_description": "Jakmile někdo požádá o volno, objeví se to tady."
+      "empty_description": "Tady se objeví schválené volno."
     },
     "download": {
       "person": "Osoba",
@@ -344,7 +348,9 @@
       "no_need": "{span, select, day {{name} nebude v práci {first_day}} other {{name} nebude v práci od {first_day} do {last_day}}}",
       "elsewhere": "{span, select, day {{name} pracuje odjinud {first_day}} other {{name} pracuje odjinud od {first_day} do {last_day}}}",
       "sick": "{name} má dnes nemocenskou",
+      "sick_undone": "{name} nakonec nemá nemocenskou",
       "away_today": "{name} dnes není v práci",
+      "away_undone": "{name} nakonec nebude chybět",
       "work_due": "{span, select, day {{name} nebude v práci {first_day}.} other {{name} nebude v práci od {first_day} do {last_day}.}} {count, plural, one {Termín má tehdy # pracovní položka.} few {Termín mají tehdy # pracovní položky.} many {Termín má tehdy # pracovní položky.} other {Termín má tehdy # pracovních položek.}}"
     }
   }

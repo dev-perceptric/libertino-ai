@@ -89,6 +89,7 @@
       "counting": "Se numără zilele…",
       "failed": "Zilele nu au putut fi numărate. Puteți trimite cererea oricum.",
       "pick": "Alegeți zilele ca să vedeți cât se consumă.",
+      "pick_hours": "Completați orele ca să vedeți cât se consumă.",
       "takes": "Se consumă: {amount}.",
       "left": "Vă rămân după aceea: {amount}.",
       "left_person": "Îi rămân după aceea ({name}): {amount}.",
@@ -114,6 +115,8 @@
       "planned": "Planificate",
       "waiting": "În așteptarea aprobării",
       "next_year": "Zile noi pe {day}",
+      "next_booked": "Planificate sau cerute",
+      "next_left": "Rămân după aceea",
       "over": "{amount} în plus",
       "left": "Rămase: {amount}",
       "changed_by": "Modificat de {name}: {note}"
@@ -202,10 +205,11 @@
       "away": "În absență",
       "this_week": "Lipsesc săptămâna aceasta",
       "caption": "Cine lipsește în {month}",
+      "legend": "Ce înseamnă marcajele",
       "previous": "Luna anterioară",
       "next": "Luna următoare",
       "empty_title": "Nimeni nu lipsește luna aceasta",
-      "empty_description": "Absențele apar aici imediat ce cineva cere una."
+      "empty_description": "Absențele aprobate apar aici."
     },
     "download": {
       "person": "Persoană",
@@ -344,7 +348,9 @@
       "no_need": "{span, select, day {{name} lipsește pe {first_day}} other {{name} lipsește din {first_day} până pe {last_day}}}",
       "elsewhere": "{span, select, day {{name} lucrează din altă parte pe {first_day}} other {{name} lucrează din altă parte din {first_day} până pe {last_day}}}",
       "sick": "{name} este în concediu medical astăzi",
+      "sick_undone": "{name} nu este totuși în concediu medical",
       "away_today": "{name} lipsește astăzi",
+      "away_undone": "{name} nu lipsește totuși",
       "work_due": "{span, select, day {{name} lipsește pe {first_day}.} other {{name} lipsește din {first_day} până pe {last_day}.}} {count, plural, one {# element de lucru are termen atunci.} few {# elemente de lucru au termen atunci.} other {# de elemente de lucru au termen atunci.}}"
     }
   }

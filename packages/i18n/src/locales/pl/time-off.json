@@ -89,6 +89,7 @@
       "counting": "Liczymy dni…",
       "failed": "Nie udało się policzyć dni. Prośbę i tak można wysłać.",
       "pick": "Wybierz dni, aby zobaczyć, ile to zajmie.",
+      "pick_hours": "Wpisz godziny, aby zobaczyć, ile to zajmie.",
       "takes": "Zajmie: {amount}.",
       "left": "Potem zostanie: {amount}.",
       "left_person": "{name}, potem zostanie: {amount}.",
@@ -114,6 +115,8 @@
       "planned": "Zaplanowane",
       "waiting": "Czeka na zgodę",
       "next_year": "Nowe dni od {day}",
+      "next_booked": "Zaplanowane lub zgłoszone",
+      "next_left": "Potem zostanie",
       "over": "Ponad limit: {amount}",
       "left": "Zostało: {amount}",
       "changed_by": "Zmiana ({name}): {note}"
@@ -202,10 +205,11 @@
       "away": "Poza pracą",
       "this_week": "Nieobecni w tym tygodniu",
       "caption": "Kogo nie ma: {month}",
+      "legend": "Znaczenie oznaczeń",
       "previous": "Poprzedni miesiąc",
       "next": "Następny miesiąc",
       "empty_title": "W tym miesiącu wszyscy są na miejscu",
-      "empty_description": "Nieobecności pojawią się tutaj, gdy ktoś o nie poprosi."
+      "empty_description": "Zatwierdzone nieobecności pojawią się tutaj."
     },
     "download": {
       "person": "Osoba",
@@ -344,7 +348,9 @@
       "no_need": "{span, select, day {{name}: nieobecność {first_day}} other {{name}: nieobecność od {first_day} do {last_day}}}",
       "elsewhere": "{span, select, day {{name}: praca z innego miejsca {first_day}} other {{name}: praca z innego miejsca od {first_day} do {last_day}}}",
       "sick": "{name} choruje dziś",
+      "sick_undone": "{name} jednak nie choruje",
       "away_today": "{name}: dziś poza pracą",
+      "away_undone": "{name}: jednak w pracy",
       "work_due": "{span, select, day {{name}: nieobecność {first_day}.} other {{name}: nieobecność od {first_day} do {last_day}.}} {count, plural, one {# element pracy ma wtedy termin.} few {# elementy pracy mają wtedy termin.} many {# elementów pracy ma wtedy termin.} other {# elementu pracy ma wtedy termin.}}"
     }
   }

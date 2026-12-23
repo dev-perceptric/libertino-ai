@@ -89,6 +89,7 @@
       "counting": "Conteggio dei giorni…",
       "failed": "Non è stato possibile contare i giorni. Può comunque inviare la richiesta.",
       "pick": "Scelga i giorni per vedere quanti ne servono.",
+      "pick_hours": "Inserisca le ore per vedere quante ne servono.",
       "takes": "Servono: {amount}.",
       "left": "Dopo Le restano: {amount}.",
       "left_person": "Dopo restano a {name}: {amount}.",
@@ -114,6 +115,8 @@
       "planned": "Previsti",
       "waiting": "In attesa di approvazione",
       "next_year": "Nuovi giorni il {day}",
+      "next_booked": "Previsti o richiesti",
+      "next_left": "Restano dopo",
       "over": "{amount} di troppo",
       "left": "Restano: {amount}",
       "changed_by": "Modificato da {name}: {note}"
@@ -202,10 +205,11 @@
       "away": "In assenza",
       "this_week": "Assenti questa settimana",
       "caption": "Chi non c'è a {month}",
+      "legend": "Significato dei segni",
       "previous": "Mese precedente",
       "next": "Mese successivo",
       "empty_title": "Questo mese non manca nessuno",
-      "empty_description": "Le assenze compaiono qui appena qualcuno ne chiede una."
+      "empty_description": "Le assenze approvate compaiono qui."
     },
     "download": {
       "person": "Persona",
@@ -344,7 +348,9 @@
       "no_need": "{span, select, day {{name} non ci sarà il {first_day}} other {{name} non ci sarà dal {first_day} al {last_day}}}",
       "elsewhere": "{span, select, day {{name} lavora altrove il {first_day}} other {{name} lavora altrove dal {first_day} al {last_day}}}",
       "sick": "{name} oggi è in malattia",
+      "sick_undone": "{name} non è più in malattia: era un errore",
       "away_today": "{name} oggi non c'è",
+      "away_undone": "{name} è presente: era un errore",
       "work_due": "{span, select, day {{name} non ci sarà il {first_day}.} other {{name} non ci sarà dal {first_day} al {last_day}.}} {count, plural, one {# elemento di lavoro scade in quel periodo.} many {# elementi di lavoro scadono in quel periodo.} other {# elementi di lavoro scadono in quel periodo.}}"
     }
   }

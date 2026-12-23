@@ -89,6 +89,7 @@
       "counting": "Calcul de vos jours…",
       "failed": "Impossible de compter les jours. Vous pouvez quand même envoyer la demande.",
       "pick": "Choisissez vos jours pour voir ce qu’ils décomptent.",
+      "pick_hours": "Indiquez les heures pour voir ce qu’elles décomptent.",
       "takes": "Décompte : {amount}.",
       "left": "Il vous restera {amount}.",
       "left_person": "Il restera {amount} à {name}.",
@@ -114,6 +115,8 @@
       "planned": "À venir",
       "waiting": "En attente d’approbation",
       "next_year": "Nouveaux jours le {day}",
+      "next_booked": "Prévus ou demandés",
+      "next_left": "Reste ensuite",
       "over": "{amount} en trop",
       "left": "Reste {amount}",
       "changed_by": "Modifié par {name} : {note}"
@@ -202,10 +205,11 @@
       "away": "Absence",
       "this_week": "Absents cette semaine",
       "caption": "Qui est absent en {month}",
+      "legend": "Signification des repères",
       "previous": "Mois précédent",
       "next": "Mois suivant",
       "empty_title": "Personne n’est absent ce mois-ci",
-      "empty_description": "Les absences apparaissent ici dès que quelqu’un en demande une."
+      "empty_description": "Les absences approuvées apparaissent ici."
     },
     "download": {
       "person": "Personne",
@@ -344,7 +348,9 @@
       "no_need": "{span, select, day {{name} sera en congé le {first_day}} other {{name} sera en congé du {first_day} au {last_day}}}",
       "elsewhere": "{span, select, day {{name} travaille à distance le {first_day}} other {{name} travaille à distance du {first_day} au {last_day}}}",
       "sick": "{name} est malade aujourd’hui",
+      "sick_undone": "{name} n’est finalement pas malade",
       "away_today": "{name} n’est pas là aujourd’hui",
+      "away_undone": "{name} est finalement là",
       "work_due": "{span, select, day {{name} sera en congé le {first_day}.} other {{name} sera en congé du {first_day} au {last_day}.}} {count, plural, one {# élément de travail arrive à échéance à ce moment-là.} many {# éléments de travail arrivent à échéance à ce moment-là.} other {# éléments de travail arrivent à échéance à ce moment-là.}}"
     }
   }

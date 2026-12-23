@@ -89,6 +89,7 @@
       "counting": "日数を計算しています…",
       "failed": "日数を計算できませんでした。このまま申請を送信できます。",
       "pick": "日付を選ぶと、使う日数が表示されます。",
+      "pick_hours": "時間を入力すると、使う分が表示されます。",
       "takes": "使用: {amount}。",
       "left": "この後の残り: {amount}。",
       "left_person": "{name}さんのこの後の残り: {amount}。",
@@ -114,6 +115,8 @@
       "planned": "予定",
       "waiting": "承認待ち",
       "next_year": "{day}に新しい日数が付与",
+      "next_booked": "予定または申請中",
+      "next_left": "その後の残り",
       "over": "{amount}超過",
       "left": "残り{amount}",
       "changed_by": "{name}さんが変更: {note}"
@@ -202,10 +205,11 @@
       "away": "休暇中",
       "this_week": "今週休みの人",
       "caption": "{month}の休暇",
+      "legend": "マークの意味",
       "previous": "前の月",
       "next": "次の月",
       "empty_title": "今月休む人はいません",
-      "empty_description": "誰かが休暇を申請すると、ここに表示されます。"
+      "empty_description": "承認された休暇がここに表示されます。"
     },
     "download": {
       "person": "名前",
@@ -344,7 +348,9 @@
       "no_need": "{span, select, day {{name}さんは{first_day}に休みます} other {{name}さんは{first_day}から{last_day}まで休みます}}",
       "elsewhere": "{span, select, day {{name}さんは{first_day}に別の場所で勤務します} other {{name}さんは{first_day}から{last_day}まで別の場所で勤務します}}",
       "sick": "{name}さんは今日病欠です",
+      "sick_undone": "{name}さんの病欠は取り消されました",
       "away_today": "{name}さんは今日休みです",
+      "away_undone": "{name}さんの休みは取り消されました",
       "work_due": "{span, select, day {{name}さんは{first_day}に休みます。} other {{name}さんは{first_day}から{last_day}まで休みます。}}{count, plural, one {その間に期限を迎える作業項目が#件あります。} other {その間に期限を迎える作業項目が#件あります。}}"
     }
   }

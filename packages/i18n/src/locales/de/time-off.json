@@ -89,6 +89,7 @@
       "counting": "Ihre Tage werden gezählt…",
       "failed": "Die Tage konnten nicht gezählt werden. Sie können den Antrag trotzdem senden.",
       "pick": "Wählen Sie Ihre Tage aus, dann sehen Sie, wie viele es kostet.",
+      "pick_hours": "Geben Sie die Stunden ein, dann sehen Sie, wie viel es kostet.",
       "takes": "Dauer: {amount}.",
       "left": "Danach übrig: {amount}.",
       "left_person": "Für {name} danach übrig: {amount}.",
@@ -114,6 +115,8 @@
       "planned": "Geplant",
       "waiting": "Wartet auf Genehmigung",
       "next_year": "Neue Tage am {day}",
+      "next_booked": "Geplant oder beantragt",
+      "next_left": "Danach übrig",
       "over": "{amount} zu viel",
       "left": "{amount} übrig",
       "changed_by": "Geändert von {name}: {note}"
@@ -202,10 +205,11 @@
       "away": "Abwesend",
       "this_week": "Diese Woche abwesend",
       "caption": "Wer im {month} weg ist",
+      "legend": "Bedeutung der Markierungen",
       "previous": "Vorheriger Monat",
       "next": "Nächster Monat",
       "empty_title": "In diesem Monat ist niemand weg",
-      "empty_description": "Sobald jemand eine Abwesenheit beantragt, erscheint sie hier."
+      "empty_description": "Genehmigte Abwesenheiten erscheinen hier."
     },
     "download": {
       "person": "Person",
@@ -344,7 +348,9 @@
       "no_need": "{span, select, day {{name} ist am {first_day} abwesend} other {{name} ist vom {first_day} bis {last_day} abwesend}}",
       "elsewhere": "{span, select, day {{name} arbeitet am {first_day} woanders} other {{name} arbeitet vom {first_day} bis {last_day} woanders}}",
       "sick": "{name} ist heute krank",
+      "sick_undone": "{name} ist doch nicht krank",
       "away_today": "{name} ist heute abwesend",
+      "away_undone": "{name} ist doch nicht abwesend",
       "work_due": "{span, select, day {{name} ist am {first_day} abwesend.} other {{name} ist vom {first_day} bis {last_day} abwesend.}} {count, plural, one {# Arbeitselement ist dann fällig.} other {# Arbeitselemente sind dann fällig.}}"
     }
   }

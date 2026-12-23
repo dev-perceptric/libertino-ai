@@ -110,16 +110,3 @@ def part_of(first_day: date, last_day: date, first_is_half: bool, last_is_half: 
         return NOTHING
     is_half = (first_is_half and day == first_day) or (last_is_half and day == last_day)
     return HALF if is_half else WHOLE
-
-
-def collide(a: tuple, b: tuple) -> date | None:
-    """The first day that two requests both need more than half of.
-
-    Both are ``(first_day, last_day, first_is_half, last_is_half)``.
-    """
-    first, last = max(a[0], b[0]), min(a[1], b[1])
-    if first > last:
-        return None
-    # Halves are only at the ends, so a collision after the third shared day started earlier
-    days = sorted({first, min(first + timedelta(days=1), last), last})
-    return next((day for day in days if part_of(*a, day) + part_of(*b, day) > WHOLE), None)

@@ -317,6 +317,44 @@ class TestReasons:
             clock(2026, 12, day, 12)
             assert client_for(nora).get(f"{REQUESTS}{asked.id}/").status_code == expected
 
+    def test_a_stand_in_only_gets_what_waits(self, ws, person, lena, marco, nora, time_off, upload, asked):
+        """They answer for the manager or an admin. The history and the files aren't theirs."""
+        ivo = person("Ivo Kern")
+        for away in (lena, ws.owner):
+            ApprovalStandIn.objects.create(workspace=ws, person=away, stand_in=nora, first_day=TODAY, last_day=TODAY)
+        client = client_for(nora)
+        for user in (marco, ivo):
+            sick = time_off(user, january(11), january(12), preset="sick", note="CANARY-NOTE")
+            assert upload(user, sick.id).status_code == 200
+            for address in (
+                f"{REQUESTS}{sick.id}/",
+                f"{REQUESTS}{sick.id}/file/",
+                f"{BASE}/activity/time_off/{sick.id}/",
+            ):
+                assert client.get(address).status_code == 404
+        team = client.get(f"{REQUESTS}?scope=team").data
+        assert (team["is_decider"], [row["id"] for row in team["results"]]) == (True, [str(asked.id)])
+        waits = client.get(f"{REQUESTS}{asked.id}/").data
+        assert waits["can"]["decide"] is True and waits["file"] is None
+        assert client.get(f"{REQUESTS}{asked.id}/file/").status_code == 404
+        people = client.get(f"{URL}away/?first=2027-01-01&last=2027-01-31").data["people"]
+        assert [row.get("request_id") for row in people] == [str(asked.id), None, None]
+        assert "CANARY" not in text_of(client.get(f"{REQUESTS}?scope=team")) + json.dumps(people, default=str)
+        # The manager and the admin keep all of it, also while they're away
+        for user in (lena, ws.owner):
+            assert client_for(user).get(f"{REQUESTS}?scope=team&person={marco.id}").data["total"] == 2
+            assert client_for(user).get(f"{REQUESTS}{asked.id}/file/").status_code == 302
+
+    def test_a_stand_in_hears_away_and_not_sick(self, ws, lena, marco, nora):
+        ApprovalStandIn.objects.create(workspace=ws, person=lena, stand_in=nora, first_day=TODAY, last_day=TODAY)
+        row_id = client_for(marco).post(f"{URL}sick/").data["id"]
+        [message] = Notification.objects.filter(receiver=nora)
+        assert (message.data["text_key"], message.data["url"]) == (
+            "time_off.notify.away_today",
+            "/northside/time-off/",
+        )
+        assert row_id not in str(message.data)
+
     def test_a_guest_of_the_team_reads_nothing_anymore(self, ws, marco, asked):
         """Someone whose role changed to guest."""
         member = member_of(ws, marco)

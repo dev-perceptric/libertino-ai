@@ -13,6 +13,7 @@ from plane.bgtasks.notify_task import send_record_emails
 from plane.db.models import Issue, IssueAssignee, Notification, Project, State, TimeOff
 from plane.tests.team import client_for, while_open
 from plane.tests.time_off import TODAY, URL, january
+from plane.utils.approvals import decide
 from plane.utils.working_time import WorkCalendar
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -54,7 +55,8 @@ def end(user, last_day, **fields):
 
 
 def told(user):
-    return [row.data["text_key"] for row in Notification.objects.filter(receiver=user)]
+    """What they heard, the latest first."""
+    return [row.data["text_key"] for row in Notification.objects.filter(receiver=user).order_by("-created_at")]
 
 
 class TestCallingIn:
@@ -189,6 +191,70 @@ class TestEnding:
         assert (response.data["state"], response.data["last_day"]) == ("cancelled", TODAY)
         assert client_for(marco).get(SICK).data == {"request": None}
         assert call_in(marco).status_code == 201
+
+    def test_it_runs_on_around_a_later_half_day(self, ws, marco, lena, time_off, clock):
+        """Only the person ends it. What comes in between takes its own part of the day."""
+        call_in(marco)
+        half = time_off(marco, date(2026, 12, 28), date(2026, 12, 28), first_is_half=True)
+        clock(2026, 12, 30, 12)
+        row = client_for(marco).get(SICK).data["request"]
+        # Dec 23, 24, 25, 29 and 30, and half of Dec 28
+        assert (row["last_day"], row["amount"]) == (None, 5.5)
+        team = WorkCalendar(ws, [marco.id], TODAY, january(1))
+        assert [team.room(marco.id, date(2026, 12, day)) for day in (28, 29, 30, 31)] == [0, 0, 0, 480]
+        today = client_for(lena).get(f"{URL}away/").data["people"]
+        assert [(entry["kind"]["preset"], entry["last_day"]) for entry in today] == [("sick", None)]
+        assert call_in(marco).status_code == 409
+        response = end(marco, date(2026, 12, 29))
+        assert (response.status_code, response.data["amount"]) == (200, 4.5)
+        # Without the half day, they were sick all of it
+        half.state = "cancelled"
+        half.save()
+        assert client_for(marco).get(f"{URL}requests/{row['id']}/").data["amount"] == 5
+
+    def test_a_yes_to_other_days_does_not_end_it(self, marco, lena, kind, clock):
+        call_in(marco)
+        data = {"kind_id": str(kind("holiday").id), "first_day": "2026-12-28", "last_day": "2026-12-28"}
+        row = client_for(marco).post(f"{URL}requests/", {**data, "first_is_half": True}, format="json").data
+        decide("time_off", row["id"], by=lena, state="approved")
+        clock(2026, 12, 29, 12)
+        assert client_for(marco).get(SICK).data["request"]["amount"] == 4.5
+
+    def test_a_few_hours_off_leave_the_rest_of_the_day_sick(self, ws, marco, time_off, kind, clock):
+        call_in(marco)
+        kind("unpaid", unit="hours")
+        time_off(marco, date(2026, 12, 24), date(2026, 12, 24), preset="unpaid", minutes=120)
+        clock(2026, 12, 24, 12)
+        assert client_for(marco).get(SICK).data["request"]["amount"] == 1.75
+        assert WorkCalendar(ws, [marco.id], TODAY, january(1)).away(marco.id, date(2026, 12, 24)) == 480
+
+    def test_cancelling_other_days_later_opens_nothing(self, ws, marco, time_off, clock):
+        """Sick, then a holiday, then back: that is over, whatever happens to the holiday."""
+        row_id = call_in(marco).data["id"]
+        holiday = time_off(marco, date(2026, 12, 28), date(2026, 12, 30))
+        clock(2026, 12, 31, 12)
+        assert end(marco, date(2026, 12, 27)).status_code == 200
+        clock(2027, 3, 1, 12)
+        address = f"{URL}requests/{holiday.id}/cancel/"
+        assert client_for(ws.owner).post(address, {"all": True}, format="json").data["state"] == "cancelled"
+        row = client_for(marco).get(f"{URL}requests/{row_id}/").data
+        assert (row["last_day"], row["amount"]) == (date(2026, 12, 27), 3)
+        assert client_for(marco).get(SICK).data == {"request": None}
+        assert WorkCalendar(ws, [marco.id], TODAY, date(2027, 3, 1)).room(marco.id, date(2027, 3, 1)) == 480
+
+    def test_the_end_can_come_after_other_time_off(self, marco, time_off, clock):
+        call_in(marco)
+        time_off(marco, date(2026, 12, 28), date(2026, 12, 30))
+        clock(2027, 1, 5, 12)
+        response = end(marco, january(4))
+        # Three days before the holiday, and Dec 31, Jan 1 and Jan 4
+        assert (response.status_code, response.data["amount"]) == (200, 6)
+
+    def test_a_mistake_is_taken_back_with_everyone_who_heard_it(self, marco, lena, lead):
+        call_in(marco)
+        end(marco, date(2026, 12, 22))
+        assert told(lena) == ["time_off.notify.sick_undone", "time_off.notify.sick"]
+        assert told(lead) == ["time_off.notify.away_undone", "time_off.notify.away_today"]
 
     def test_the_end_stays_before_other_time_off(self, marco, time_off):
         call_in(marco)

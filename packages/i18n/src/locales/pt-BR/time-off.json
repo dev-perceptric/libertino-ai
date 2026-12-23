@@ -89,6 +89,7 @@
       "counting": "Contando seus dias…",
       "failed": "Não foi possível contar os dias. Você pode enviar o pedido mesmo assim.",
       "pick": "Escolha seus dias para ver quanto será usado.",
+      "pick_hours": "Preencha as horas para ver quanto será usado.",
       "takes": "Usa: {amount}.",
       "left": "Restam para você depois: {amount}.",
       "left_person": "Restam para {name} depois: {amount}.",
@@ -114,6 +115,8 @@
       "planned": "Planejado",
       "waiting": "Aguardando aprovação",
       "next_year": "Novos dias em {day}",
+      "next_booked": "Planejados ou pedidos",
+      "next_left": "Restam depois",
       "over": "{amount} a mais",
       "left": "Restam: {amount}",
       "changed_by": "Alterado por {name}: {note}"
@@ -202,10 +205,11 @@
       "away": "De ausência",
       "this_week": "Ausentes esta semana",
       "caption": "Quem está ausente em {month}",
+      "legend": "O que as marcas significam",
       "previous": "Mês anterior",
       "next": "Próximo mês",
       "empty_title": "Ninguém está ausente este mês",
-      "empty_description": "As ausências aparecem aqui assim que alguém pede uma."
+      "empty_description": "As ausências aprovadas aparecem aqui."
     },
     "download": {
       "person": "Pessoa",
@@ -344,7 +348,9 @@
       "no_need": "{span, select, day {{name} estará ausente em {first_day}} other {{name} estará ausente de {first_day} a {last_day}}}",
       "elsewhere": "{span, select, day {{name} trabalha em outro lugar em {first_day}} other {{name} trabalha em outro lugar de {first_day} a {last_day}}}",
       "sick": "{name} está de licença médica hoje",
+      "sick_undone": "{name} não está de licença médica, foi um engano",
       "away_today": "{name} está ausente hoje",
+      "away_undone": "{name} não está ausente, foi um engano",
       "work_due": "{span, select, day {{name} estará ausente em {first_day}.} other {{name} estará ausente de {first_day} a {last_day}.}} {count, plural, one {# item de trabalho tem prazo nesse período.} many {# itens de trabalho têm prazo nesse período.} other {# itens de trabalho têm prazo nesse período.}}"
     }
   }

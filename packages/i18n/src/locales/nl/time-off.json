@@ -89,6 +89,7 @@
       "counting": "Uw dagen worden geteld…",
       "failed": "De dagen konden niet worden geteld. U kunt de aanvraag toch versturen.",
       "pick": "Kies uw dagen om te zien wat ze kosten.",
+      "pick_hours": "Vul de uren in om te zien wat ze kosten.",
       "takes": "Kost {amount}.",
       "left": "U houdt {amount} over.",
       "left_person": "{name} houdt {amount} over.",
@@ -114,6 +115,8 @@
       "planned": "Gepland",
       "waiting": "Wacht op goedkeuring",
       "next_year": "Nieuwe dagen op {day}",
+      "next_booked": "Gepland of aangevraagd",
+      "next_left": "Daarna over",
       "over": "{amount} te veel",
       "left": "{amount} over",
       "changed_by": "Gewijzigd door {name}: {note}"
@@ -202,10 +205,11 @@
       "away": "Afwezig",
       "this_week": "Deze week afwezig",
       "caption": "Wie er weg is in {month}",
+      "legend": "Wat de markeringen betekenen",
       "previous": "Vorige maand",
       "next": "Volgende maand",
       "empty_title": "Niemand is weg deze maand",
-      "empty_description": "Zodra iemand verlof aanvraagt, ziet u het hier."
+      "empty_description": "Goedgekeurd verlof ziet u hier."
     },
     "download": {
       "person": "Persoon",
@@ -344,7 +348,9 @@
       "no_need": "{span, select, day {{name} is afwezig op {first_day}} other {{name} is afwezig van {first_day} tot en met {last_day}}}",
       "elsewhere": "{span, select, day {{name} werkt elders op {first_day}} other {{name} werkt elders van {first_day} tot en met {last_day}}}",
       "sick": "{name} is vandaag ziek",
+      "sick_undone": "{name} is toch niet ziek",
       "away_today": "{name} is vandaag afwezig",
+      "away_undone": "{name} is toch niet afwezig",
       "work_due": "{span, select, day {{name} is afwezig op {first_day}.} other {{name} is afwezig van {first_day} tot en met {last_day}.}} {count, plural, one {# werkitem moet dan af zijn.} other {# werkitems moeten dan af zijn.}}"
     }
   }

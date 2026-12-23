@@ -40,10 +40,13 @@ from plane.utils.time_off.away import (
     between,
     calendar_for,
     counted_until,
+    days_of,
+    minutes_off,
     span,
     time_off_rows,
 )
-from plane.utils.time_off.count import WHOLE, collide, part_of
+from plane.utils.time_off.count import WHOLE, part_of
+from plane.utils.working_time import WorkCalendar
 
 DAYS = ("first_day", "last_day", "first_is_half", "last_is_half", "minutes")
 # Values the history leaves out. It only says that they changed
@@ -95,9 +98,17 @@ def others_of(row: TimeOff, states: Iterable[str]) -> list[TimeOff]:
     rows = time_off_rows(row.workspace_id).filter(
         between(first, last), person_id=row.person_id, state__in=states, kind__type=TimeOffType.AWAY
     )
-    # An open sick day that began earlier ends where these days begin
+    # An open sick day that began earlier makes room for these days
     rows = rows.exclude(last_day=None, first_day__lt=first)
     return list(rows.exclude(pk=row.pk).order_by("first_day"))
+
+
+def _fit(rows: list[TimeOff], day: date, calendar: WorkCalendar, today: date) -> bool:
+    """Whether these absences of one person fit in one day: by the minute once one is in hours, else by halves."""
+    working = calendar.working(rows[0].person_id, day)
+    if working and any(row.minutes is not None for row in rows):
+        return sum(minutes_off(row, day, calendar, today) for row in rows) <= working
+    return sum(part_of(*span(row, calendar, today), day) for row in rows) <= WHOLE
 
 
 def in_the_way(row: TimeOff, states: Iterable[str]) -> TimeOff | None:
@@ -106,12 +117,10 @@ def in_the_way(row: TimeOff, states: Iterable[str]) -> TimeOff | None:
     if not others:
         return None
     calendar, today = calendar_for(row.workspace, [row, *others]), today_of(row.person)
-    own, spans = span(row, calendar, today), [span(other, calendar, today) for other in others]
-    # Two halves can fill the day where these begin or end
-    full = [day for day in own[:2] if part_of(*own, day) + sum(part_of(*days, day) for days in spans) > WHOLE]
-    for other, days in zip(others, spans):
-        if collide(own, days) or any(part_of(*days, day) for day in full):
-            return other
+    for day in days_of(row, today):
+        on_it = [other for other in others if other.first_day <= day <= counted_until(other, today)]
+        if on_it and not _fit([row, *on_it], day, calendar, today):
+            return on_it[0]
     return None
 
 
@@ -119,9 +128,7 @@ def _refuse_overlap(other: TimeOff, actor: User) -> None:
     if actor.id != other.person_id:
         raise TimeOffError(f"{person_name(other.person)} has time off on those days already.", 409)
     first, last = other.first_day, counted_until(other, today_of(other.person))
-    raise TimeOffError(
-        f"You have time off from {messages.day_text(first)} until {messages.day_text(last)} already.", 409
-    )
+    raise TimeOffError(f"You have time off {messages.days_text(first, last)} already.", 409)
 
 
 def check_days(row: TimeOff) -> None:
@@ -240,8 +247,13 @@ def change(row: TimeOff, data: dict, *, actor: User) -> TimeOff:
 
 @transaction.atomic
 def withdraw_request(row: TimeOff, *, by: User) -> TimeOff:
-    """Take back what still waits."""
-    _lock(row.workspace_id, row.person_id)
+    """Take back what still waits, or what came back and isn't wanted anymore."""
+    row = _fresh(row)
+    if row.state == TimeOffState.SENT_BACK:
+        row.state = TimeOffState.WITHDRAWN
+        row.save(update_fields=["state", "updated_at"])
+        remember(row, "withdrawn", actor=by)
+        return row
     try:
         approvals.withdraw("time_off", row.id, by=by)
     except Approval.DoesNotExist:
@@ -282,17 +294,15 @@ def _end_on(row: TimeOff, last_day: date, *, actor: User, is_half=False) -> None
 
 
 def sick_now(person: User, workspace) -> TimeOff | None:
-    """The sick days that run: open, or with an end that lies ahead."""
+    """The sick days that run: open, or with an end that lies ahead. Other time off in between doesn't end them."""
     rows = time_off_rows(workspace.id).filter(
         person=person, state=TimeOffState.APPROVED, approved_as=TimeOffApprovedAs.SICK
     )
     today = today_of(person)
-    row = (
+    return (
         rows.filter(last_day=None).order_by("-first_day").first()
         or rows.filter(first_day__lte=today, last_day__gt=today).first()
     )
-    # An open one is over once other time off began
-    return row if row and (row.last_day or counted_until(row, today) >= today) else None
 
 
 @transaction.atomic
@@ -316,6 +326,15 @@ def call_in_sick(person: User, workspace) -> TimeOff:
     return row
 
 
+def _takes_all_of(row: TimeOff, day: date) -> TimeOff | None:
+    """Other time off that leaves nothing of this day, so it can't be the last sick day."""
+    calendar, today = calendar_for(row.workspace, [row]), today_of(row.person)
+    on_it = [other for other in others_of(row, (TimeOffState.APPROVED,)) if other.first_day <= day <= other.last_day]
+    if not on_it or not calendar.working(row.person_id, day) or minutes_off(row, day, calendar, today):
+        return None
+    return on_it[0]
+
+
 @transaction.atomic
 def end_sick(person: User, workspace, last_day: date, last_is_half: bool) -> TimeOff:
     """Their last sick day. It can lie ahead, as on a doctor's note. Before the first one, it was a mistake."""
@@ -328,12 +347,13 @@ def end_sick(person: User, workspace, last_day: date, last_is_half: bool) -> Tim
         row.last_day, row.state = today, TimeOffState.CANCELLED
         row.save(update_fields=["last_day", "state", "updated_at"])
         remember(row, "cancelled", actor=person)
+        messages.tell_not_sick(row)
         return row
     if last_day - row.first_day >= LONGEST:
         raise TimeOffError("Pick a day within a year.")
     known_until = row.last_day or today
     _end_on(row, last_day, actor=person, is_half=last_is_half)
-    if other := in_the_way(row, (TimeOffState.APPROVED,)):
+    if other := _takes_all_of(row, last_day):
         _refuse_overlap(other, person)
     if last_day > known_until:
         messages.tell_leads(row, actor=person, from_day=known_until + ONE_DAY)

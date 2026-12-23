@@ -12,6 +12,7 @@ import pytest
 from plane.db.models import Issue, IssueAssignee, Notification, RecordActivity, State, TimeOff
 from plane.tests.team import client_for, while_open
 from plane.tests.time_off import NO_FRIDAYS, TODAY, URL, january
+from plane.utils.approvals import decide
 from plane.utils.time_off.kinds import set_up
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -243,6 +244,16 @@ class TestSending:
         assert send(marco, 5, preset="unpaid", minutes=300).status_code == 201
         assert send(marco, 5, first_is_half=True).status_code == 409
 
+    def test_hours_that_fit_together_on_one_day(self, marco, send, kind):
+        kind("unpaid", unit="hours")
+        assert send(marco, 4, preset="unpaid", minutes=300).status_code == 201
+        assert send(marco, 4, preset="unpaid", minutes=180).status_code == 201
+        response = send(marco, 4, preset="unpaid", minutes=1)
+        assert (response.status_code, response.data["error"]) == (
+            409,
+            "You have time off on January 4, 2027 already.",
+        )
+
     def test_time_off_that_is_over_or_taken_back_is_no_overlap(self, marco, send, time_off):
         for state in ("sent_back", "withdrawn", "cancelled"):
             time_off(marco, january(4), january(5), state=state)
@@ -444,6 +455,18 @@ class TestChanging:
         response = act(marco, row_id, "withdraw")
         assert (response.status_code, response.data["error"]) == (409, "Marco Ruiz took it back.")
         assert send(marco, 4, 8).status_code == 201
+
+    def test_what_came_back_can_be_withdrawn(self, ws, marco, lena, send):
+        row_id = send(marco, 4, 8).data["id"]
+        decide("time_off", row_id, by=lena, state="sent_back", note="Can you take Monday instead?")
+        assert client_for(marco).get(f"{REQUESTS}{row_id}/").data["can"]["withdraw"] is True
+        for user in (lena, ws.owner):
+            assert act(user, row_id, "withdraw").status_code == 403
+        response = act(marco, row_id, "withdraw")
+        assert (response.status_code, response.data["state"]) == (200, "withdrawn")
+        assert response.data["can"]["change"] is False
+        assert RecordActivity.objects.filter(record_id=row_id, verb="withdrawn").count() == 1
+        assert act(marco, row_id, "withdraw").status_code == 409
 
 
 class TestCancelling:

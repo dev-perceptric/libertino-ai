@@ -13,7 +13,6 @@ from plane.utils.time_off.count import (
     Year,
     carried,
     change_start,
-    collide,
     on_or_after,
     part_of,
     share,
@@ -153,24 +152,3 @@ def test_half_of_one_day_is_half_however_it_is_marked():
     day = date(2027, 1, 4)
     for halves in ((True, False), (False, True), (True, True)):
         assert part_of(day, day, *halves, day) == D("0.5")
-
-
-def days(first, last, first_half=False, last_half=False):
-    return date(2027, 1, first), date(2027, 1, last), first_half, last_half
-
-
-def test_two_halves_fit_on_one_day():
-    assert collide(days(4, 4, True), days(4, 4, True)) is None
-    assert collide(days(4, 6, False, True), days(6, 8, True)) is None
-
-
-def test_a_half_and_a_whole_collide():
-    assert collide(days(4, 4, True), days(4, 4)) == date(2027, 1, 4)
-    assert collide(days(4, 6, False, True), days(6, 8)) == date(2027, 1, 6)
-    assert collide(days(4, 8), days(6, 12)) == date(2027, 1, 6)
-    assert collide(days(4, 6, False, True), days(5, 8, True)) == date(2027, 1, 5)
-
-
-def test_days_apart_do_not_collide():
-    assert collide(days(4, 5), days(6, 8)) is None
-    assert collide(days(6, 8), days(4, 5)) is None

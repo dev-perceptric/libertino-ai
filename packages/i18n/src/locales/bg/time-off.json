@@ -89,6 +89,7 @@
       "counting": "Броим дните ви…",
       "failed": "Дните не можаха да се преброят. Все пак можете да изпратите заявката.",
       "pick": "Изберете дни, за да видите колко ще отнеме.",
+      "pick_hours": "Попълнете часовете, за да видите колко ще отнеме.",
       "takes": "Отнема: {amount}.",
       "left": "След това ви остават: {amount}.",
       "left_person": "След това за {name} остават: {amount}.",
@@ -114,6 +115,8 @@
       "planned": "Планирано",
       "waiting": "Чака одобрение",
       "next_year": "Нови дни на {day}",
+      "next_booked": "Планирани или заявени",
+      "next_left": "Остават след това",
       "over": "{amount} в повече",
       "left": "Остават: {amount}",
       "changed_by": "Променено от {name}: {note}"
@@ -202,10 +205,11 @@
       "away": "Отсъства",
       "this_week": "Отсъстват тази седмица",
       "caption": "Кой отсъства през {month}",
+      "legend": "Какво означават знаците",
       "previous": "Предишен месец",
       "next": "Следващ месец",
       "empty_title": "Този месец никой не отсъства",
-      "empty_description": "Отсъствията се появяват тук, щом някой поиска такова."
+      "empty_description": "Одобрените отсъствия се появяват тук."
     },
     "download": {
       "person": "Човек",
@@ -344,7 +348,9 @@
       "no_need": "{span, select, day {{name} отсъства на {first_day}} other {{name} отсъства от {first_day} до {last_day}}}",
       "elsewhere": "{span, select, day {{name} работи от другаде на {first_day}} other {{name} работи от другаде от {first_day} до {last_day}}}",
       "sick": "{name} е на болнични днес",
+      "sick_undone": "{name} все пак не е на болнични",
       "away_today": "{name} отсъства днес",
+      "away_undone": "{name} все пак не отсъства",
       "work_due": "{span, select, day {{name} отсъства на {first_day}} other {{name} отсъства от {first_day} до {last_day}}} · {count, plural, one {# работен елемент е със срок тогава.} other {# работни елемента са със срок тогава.}}"
     }
   }
