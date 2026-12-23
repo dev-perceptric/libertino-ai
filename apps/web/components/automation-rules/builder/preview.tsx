@@ -69,7 +69,7 @@ export const ActionPreview = observer(function ActionPreview({ action }: { actio
             {t("automation_rules.preview.with", { name: data.record.name })}
           </p>
         )}
-        <MessagePreview messages={data.messages} />
+        <MessagePreview messages={data.messages} step={action.do} />
         <StepLines notes={notes} changes={data.changes} isWarning />
       </>
     );

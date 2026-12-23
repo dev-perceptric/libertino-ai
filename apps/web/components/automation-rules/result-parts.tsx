@@ -40,8 +40,12 @@ export function StepLines(props: { notes: TRuleNote[]; changes: TRuleFieldChange
   );
 }
 
+/** Messages to the team take their first line as the subject, so showing it would say everything twice. */
+const WITH_SUBJECT = "email_client";
+
 /** A message as it would read, with everyone who gets it. */
-export function MessagePreview({ messages }: { messages: TRuleMessage[] }) {
+export function MessagePreview(props: { messages: TRuleMessage[]; step: string }) {
+  const { messages, step } = props;
   // hooks
   const { t } = useTranslation();
   const { writer } = useRuleThings();
@@ -64,7 +68,7 @@ export function MessagePreview({ messages }: { messages: TRuleMessage[] }) {
             <p className="text-caption-md-regular text-tertiary">
               {t("automation_rules.preview.to", { names: writer.list(group.map(({ to }) => to)) })}
             </p>
-            {message.subject && <p className="text-body-xs-medium break-words text-primary">{message.subject}</p>}
+            {step === WITH_SUBJECT && <p className="text-body-xs-medium break-words text-primary">{message.subject}</p>}
             <p className="text-body-xs-regular break-words whitespace-pre-wrap text-primary">{message.text}</p>
           </div>
         );

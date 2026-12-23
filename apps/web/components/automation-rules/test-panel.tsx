@@ -128,7 +128,7 @@ function TrialStep({ step, onSend }: StepProps) {
         />
       </div>
       <StepLines notes={notes} changes={step.changes} />
-      <MessagePreview messages={step.messages} />
+      <MessagePreview messages={step.messages} step={step.do} />
       {Boolean(step.messages.length) && (
         <div>
           <Button
@@ -339,8 +339,8 @@ export function TestPanel(props: Props) {
   return (
     <Drawer modal open={isOpen} swipeDirection="right" onOpenChange={(open) => !open && onClose()}>
       <DrawerPanel side="end" variant="overlay" size="md" backdrop>
-        <div className="flex h-full min-h-0 flex-col">
-          <div className="flex items-start justify-between gap-4 border-b border-subtle px-5 py-4">
+        <div className="-mx-4 flex min-h-0 flex-1 flex-col md:mx-0">
+          <div className="flex items-start justify-between gap-4 border-b border-subtle pb-4">
             <div className="flex min-w-0 flex-col gap-1">
               <DrawerTitle>{t("automation_rules.test.title")}</DrawerTitle>
               <DrawerDescription>{t("automation_rules.test.description")}</DrawerDescription>
@@ -353,7 +353,7 @@ export function TestPanel(props: Props) {
               onClick={onClose}
             />
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+          <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pt-5">
             <TestSteps rule={rule} about={about} />
           </div>
         </div>
