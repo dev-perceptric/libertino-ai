@@ -22,7 +22,7 @@ export type TBankDetails = Partial<
 >;
 
 /** What we still have to fill in before an invoice can go out. */
-export type TBillingMissing = "legal_name" | "address" | "bank" | "payment_days" | "tax_number";
+export type TBillingMissing = "legal_name" | "address" | "bank" | "payment_days" | "tax" | "tax_number";
 
 export type TBillingSettings = {
   legal_name: string;
@@ -31,6 +31,8 @@ export type TBillingSettings = {
   company_number: string;
   /** Empty until someone picks it */
   payment_days: number | null;
+  /** They told us if they add tax, or have a tax rate */
+  answered_tax: boolean;
   /** The language of invoices, unless a client has their own */
   language: string;
   names_people: boolean;
@@ -55,6 +57,7 @@ export type TBillingSettingsPayload = Partial<
     | "tax_number"
     | "company_number"
     | "payment_days"
+    | "answered_tax"
     | "language"
     | "names_people"
     | "note"

@@ -51,7 +51,7 @@
     },
     "ready": {
       "until": "Work up to",
-      "description": "Everything you haven't invoiced yet, by client.",
+      "description": "Everything you haven't invoiced yet, by client. A fixed price shows up once its budget is finished. Want to bill it earlier? Use New invoice.",
       "select_all": "Select all clients",
       "select": "Select {client}",
       "hours": "{hours} of work",
@@ -74,7 +74,7 @@
       "place": "Put them on a budget",
       "make_budget": "Make a budget",
       "empty_title": "Nothing to bill right now",
-      "empty_description": "Hours and fixed prices show up here as soon as there's work to invoice."
+      "empty_description": "Hours show up here as soon as there's work to invoice, and a fixed price once its budget is finished. You can bill that earlier with New invoice."
     },
     "review": {
       "position": "{position} of {total}",
@@ -263,6 +263,7 @@
       "address": "Your address",
       "bank": "Your bank account",
       "payment_days": "How many days clients have to pay",
+      "tax": "Whether you add tax",
       "tax_number": "Your tax number",
       "client_address": "The client's address",
       "client_tax_number": "The client's tax number",
@@ -304,6 +305,7 @@
       "submit_later": "Plan it",
       "pick_someone": "Pick someone or type an address.",
       "total_changed": "The amounts changed while this was open. Check them, then send it again.",
+      "names_changed": "Some lines had names this client can't see, so we changed the text. Check those lines, then send it again.",
       "sent": "{number} is sent",
       "ready": "{number} is ready to share",
       "planned": "It goes out on {date}",
@@ -315,7 +317,7 @@
       "refund": "Send it back",
       "refund_hint": "You transfer it to them yourself.",
       "credit": "Keep it for their next invoice",
-      "credit_hint": "We take it off the next invoice you send them."
+      "credit_hint": "We remember the amount. For now, you take it off their next invoice yourself."
     },
     "sent": {
       "sent": "Sent",

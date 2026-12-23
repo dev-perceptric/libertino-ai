@@ -10,6 +10,7 @@
       "address": "Tambahkan alamat Anda.",
       "bank": "Tambahkan rekening bank Anda.",
       "payment_days": "Pilih berapa hari waktu klien untuk membayar.",
+      "tax": "Beri tahu kami apakah Anda menambahkan pajak ke faktur.",
       "tax_number": "Tambahkan nomor pajak Anda."
     },
     "go_through": "Jawab pertanyaannya",
@@ -162,6 +163,7 @@
       "tab": "Penagihan",
       "title": "Data penagihan",
       "description": "Yang tercantum di faktur mereka.",
+      "read_only": "Anda bisa melihat detail ini. Orang yang melihat semua jumlah uang bisa mengubahnya.",
       "legal_name": "Nama perusahaan",
       "legal_name_hint": "Kosongkan untuk memakai {name}.",
       "payment_days_ours": "Seperti biasa ({days})",
@@ -177,7 +179,7 @@
       "nobody": "Belum ada. Aktifkan \"Mengurus faktur\" untuk seseorang.",
       "go_to_people": "Buka Orang",
       "credit_title": "Lebih bayar",
-      "credit": "{amount} menunggu faktur berikutnya.",
+      "credit": "Anda menyimpan {amount} untuk faktur berikutnya. Untuk saat ini, Anda sendiri yang menguranginya.",
       "missing": {
         "address": "Tambahkan alamat mereka.",
         "recipient": "Pilih orang yang menerima faktur mereka.",

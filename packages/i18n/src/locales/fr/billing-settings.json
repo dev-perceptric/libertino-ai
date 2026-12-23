@@ -10,6 +10,7 @@
       "address": "Ajoutez votre adresse.",
       "bank": "Ajoutez votre compte bancaire.",
       "payment_days": "Choisissez le délai de paiement de vos clients.",
+      "tax": "Dites-nous si vous ajoutez une taxe à vos factures.",
       "tax_number": "Ajoutez votre numéro fiscal."
     },
     "go_through": "Répondre aux questions",
@@ -162,6 +163,7 @@
       "tab": "Facturation",
       "title": "Informations de facturation",
       "description": "Ce qui figure sur leurs factures.",
+      "read_only": "Vous pouvez consulter ces informations. Une personne qui voit tous les montants peut les modifier.",
       "legal_name": "Nom de l’entreprise",
       "legal_name_hint": "Laissez vide pour utiliser {name}.",
       "payment_days_ours": "Comme d’habitude ({days})",
@@ -177,7 +179,7 @@
       "nobody": "Personne pour l’instant. Activez « Gère les factures » pour quelqu’un.",
       "go_to_people": "Aller à Personnes",
       "credit_title": "Trop-perçu",
-      "credit": "{amount} en attente de leur prochaine facture.",
+      "credit": "Vous gardez {amount} pour leur prochaine facture. Pour l’instant, vous le déduisez vous-même.",
       "missing": {
         "address": "Ajoutez leur adresse.",
         "recipient": "Choisissez une personne qui reçoit leurs factures.",

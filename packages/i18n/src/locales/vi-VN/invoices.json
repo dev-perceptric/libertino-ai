@@ -51,7 +51,7 @@
     },
     "ready": {
       "until": "Công việc đến ngày",
-      "description": "Mọi thứ bạn chưa xuất hóa đơn, theo khách hàng.",
+      "description": "Mọi thứ bạn chưa xuất hóa đơn, theo khách hàng. Giá cố định xuất hiện khi ngân sách của nó hoàn tất. Muốn xuất sớm hơn? Hãy dùng Hóa đơn mới.",
       "select_all": "Chọn mọi khách hàng",
       "select": "Chọn {client}",
       "hours": "{hours} làm việc",
@@ -74,7 +74,7 @@
       "place": "Đưa vào ngân sách",
       "make_budget": "Tạo ngân sách",
       "empty_title": "Hiện không có gì để xuất hóa đơn",
-      "empty_description": "Giờ làm và giá cố định sẽ hiện ở đây ngay khi có việc cần xuất hóa đơn."
+      "empty_description": "Giờ làm hiện ở đây ngay khi có việc cần xuất hóa đơn, còn giá cố định hiện khi ngân sách của nó hoàn tất. Với Hóa đơn mới, bạn có thể xuất sớm hơn."
     },
     "review": {
       "position": "{position} trong {total}",
@@ -263,6 +263,7 @@
       "address": "Địa chỉ của bạn",
       "bank": "Tài khoản ngân hàng của bạn",
       "payment_days": "Số ngày khách hàng có để thanh toán",
+      "tax": "Bạn có cộng thuế hay không",
       "tax_number": "Mã số thuế của bạn",
       "client_address": "Địa chỉ của khách hàng",
       "client_tax_number": "Mã số thuế của khách hàng",
@@ -304,6 +305,7 @@
       "submit_later": "Lên lịch",
       "pick_someone": "Chọn một người hoặc nhập địa chỉ.",
       "total_changed": "Số tiền đã thay đổi trong khi cửa sổ này mở. Hãy kiểm tra rồi gửi lại.",
+      "names_changed": "Một số dòng có tên mà khách hàng này không được xem, nên chúng tôi đã đổi nội dung. Hãy kiểm tra các dòng đó rồi gửi lại.",
       "sent": "Đã gửi {number}",
       "ready": "{number} đã sẵn sàng để chia sẻ",
       "planned": "Sẽ gửi vào {date}",
@@ -315,7 +317,7 @@
       "refund": "Trả lại",
       "refund_hint": "Bạn tự chuyển khoản cho họ.",
       "credit": "Giữ cho hóa đơn tiếp theo",
-      "credit_hint": "Chúng tôi trừ vào hóa đơn tiếp theo bạn gửi cho họ."
+      "credit_hint": "Chúng tôi ghi nhớ số tiền này. Hiện tại, bạn tự trừ vào hóa đơn tiếp theo của họ."
     },
     "sent": {
       "sent": "Đã gửi",

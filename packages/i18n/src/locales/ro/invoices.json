@@ -51,7 +51,7 @@
     },
     "ready": {
       "until": "Munca până la",
-      "description": "Tot ce nu ați facturat încă, pe clienți.",
+      "description": "Tot ce nu ați facturat încă, pe clienți. Un preț fix apare după ce bugetul lui este finalizat. Vreți să îl facturați mai devreme? Folosiți Factură nouă.",
       "select_all": "Selectați toți clienții",
       "select": "Selectați {client}",
       "hours": "{hours} de lucru",
@@ -74,7 +74,7 @@
       "place": "Puneți-le într-un buget",
       "make_budget": "Creați un buget",
       "empty_title": "Nimic de facturat acum",
-      "empty_description": "Orele și prețurile fixe apar aici imediat ce există ceva de facturat."
+      "empty_description": "Orele apar aici imediat ce există ceva de facturat, iar un preț fix după ce bugetul lui este finalizat. Cu Factură nouă îl puteți factura mai devreme."
     },
     "review": {
       "position": "{position} din {total}",
@@ -263,6 +263,7 @@
       "address": "Adresa dvs.",
       "bank": "Contul dvs. bancar",
       "payment_days": "Câte zile au clienții pentru plată",
+      "tax": "Dacă adăugați taxă",
       "tax_number": "Codul dvs. fiscal",
       "client_address": "Adresa clientului",
       "client_tax_number": "Codul fiscal al clientului",
@@ -304,6 +305,7 @@
       "submit_later": "Planifică",
       "pick_someone": "Alegeți pe cineva sau scrieți o adresă.",
       "total_changed": "Sumele s-au schimbat cât timp fereastra era deschisă. Verificați-le, apoi trimiteți din nou.",
+      "names_changed": "Unele rânduri aveau nume pe care acest client nu le poate vedea, așa că am schimbat textul. Verificați acele rânduri, apoi trimiteți din nou.",
       "sent": "{number} a fost trimisă",
       "ready": "{number} este gata de distribuit",
       "planned": "Pleacă la {date}",
@@ -315,7 +317,7 @@
       "refund": "O returnez",
       "refund_hint": "Faceți transferul personal.",
       "credit": "O păstrez pentru factura următoare",
-      "credit_hint": "O scădem din următoarea factură pe care le-o trimiteți."
+      "credit_hint": "Ținem minte suma. Deocamdată o scădeți dvs. din următoarea factură."
     },
     "sent": {
       "sent": "Trimisă",

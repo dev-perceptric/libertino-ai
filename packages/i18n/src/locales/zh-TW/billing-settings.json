@@ -10,6 +10,7 @@
       "address": "新增您的地址。",
       "bank": "新增您的銀行帳戶。",
       "payment_days": "選擇客戶的付款期限。",
+      "tax": "告訴我們您的發票是否加稅。",
       "tax_number": "新增您的稅籍編號。"
     },
     "go_through": "逐步填寫",
@@ -162,6 +163,7 @@
       "tab": "帳單",
       "title": "開立發票資訊",
       "description": "顯示在此客戶發票上的內容。",
+      "read_only": "您可以查看這些資訊。能查看所有金額的人可以更改。",
       "legal_name": "公司名稱",
       "legal_name_hint": "留空則使用 {name}。",
       "payment_days_ours": "預設（{days}）",
@@ -177,7 +179,7 @@
       "nobody": "還沒有人。請為某人開啟「負責發票」。",
       "go_to_people": "前往聯絡人",
       "credit_title": "溢付款項",
-      "credit": "{amount} 將用於其下一張發票。",
+      "credit": "您為其下一張發票保留了 {amount}。目前需要您自己扣除。",
       "missing": {
         "address": "請新增對方地址。",
         "recipient": "請選擇接收發票的人。",

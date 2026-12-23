@@ -10,6 +10,7 @@
       "address": "Adresinizi ekleyin.",
       "bank": "Banka hesabınızı ekleyin.",
       "payment_days": "Müşterilerin kaç gün içinde ödeyeceğini seçin.",
+      "tax": "Faturalarınıza vergi ekleyip eklemediğinizi bize söyleyin.",
       "tax_number": "Vergi numaranızı ekleyin."
     },
     "go_through": "Soruları yanıtlayın",
@@ -162,6 +163,7 @@
       "tab": "Faturalama",
       "title": "Fatura bilgileri",
       "description": "Faturalarında neler yer alır.",
+      "read_only": "Bu bilgilere bakabilirsiniz. Tüm tutarları gören biri bunları değiştirebilir.",
       "legal_name": "Şirket adı",
       "legal_name_hint": "{name} kullanılması için boş bırakın.",
       "payment_days_ours": "Her zamanki gibi ({days})",
@@ -177,7 +179,7 @@
       "nobody": "Henüz kimse. Birisi için “Faturalarla ilgilenir” ayarını açın.",
       "go_to_people": "Kişiler'e git",
       "credit_title": "Fazla ödeme",
-      "credit": "{amount} sonraki faturalarını bekliyor.",
+      "credit": "Sonraki faturaları için {amount} tutuyorsunuz. Şimdilik bu tutarı kendiniz düşersiniz.",
       "missing": {
         "address": "Adreslerini ekleyin.",
         "recipient": "Faturalarını alacak birini seçin.",

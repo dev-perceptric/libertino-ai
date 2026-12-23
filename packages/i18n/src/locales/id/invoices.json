@@ -51,7 +51,7 @@
     },
     "ready": {
       "until": "Pekerjaan sampai",
-      "description": "Semua yang belum Anda tagih, per klien.",
+      "description": "Semua yang belum Anda tagih, per klien. Harga tetap muncul setelah anggarannya selesai. Ingin menagihnya lebih awal? Gunakan Faktur baru.",
       "select_all": "Pilih semua klien",
       "select": "Pilih {client}",
       "hours": "Pekerjaan {hours}",
@@ -74,7 +74,7 @@
       "place": "Masukkan ke anggaran",
       "make_budget": "Buat anggaran",
       "empty_title": "Belum ada yang bisa ditagih sekarang",
-      "empty_description": "Jam dan harga tetap muncul di sini begitu ada pekerjaan untuk ditagih."
+      "empty_description": "Jam muncul di sini begitu ada pekerjaan untuk ditagih, dan harga tetap setelah anggarannya selesai. Anda bisa menagihnya lebih awal dengan Faktur baru."
     },
     "review": {
       "position": "{position} dari {total}",
@@ -263,6 +263,7 @@
       "address": "Alamat Anda",
       "bank": "Rekening bank Anda",
       "payment_days": "Berapa hari waktu klien untuk membayar",
+      "tax": "Apakah Anda menambahkan pajak",
       "tax_number": "Nomor pajak Anda",
       "client_address": "Alamat klien",
       "client_tax_number": "Nomor pajak klien",
@@ -304,6 +305,7 @@
       "submit_later": "Jadwalkan",
       "pick_someone": "Pilih seseorang atau ketik alamat.",
       "total_changed": "Jumlahnya berubah saat jendela ini terbuka. Periksa, lalu kirim lagi.",
+      "names_changed": "Beberapa baris memuat nama yang tidak boleh dilihat klien ini, jadi kami mengubah teksnya. Periksa baris itu, lalu kirim lagi.",
       "sent": "{number} sudah dikirim",
       "ready": "{number} siap dibagikan",
       "planned": "Dikirim pada {date}",
@@ -315,7 +317,7 @@
       "refund": "Kembalikan",
       "refund_hint": "Anda sendiri yang mentransfernya.",
       "credit": "Simpan untuk faktur berikutnya",
-      "credit_hint": "Kami kurangi dari faktur berikutnya yang Anda kirim kepada mereka."
+      "credit_hint": "Kami mengingat jumlahnya. Untuk saat ini, Anda sendiri yang menguranginya dari faktur berikutnya."
     },
     "sent": {
       "sent": "Terkirim",

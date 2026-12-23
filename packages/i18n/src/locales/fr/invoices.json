@@ -51,7 +51,7 @@
     },
     "ready": {
       "until": "Travail jusqu’au",
-      "description": "Tout ce que vous n’avez pas encore facturé, par client.",
+      "description": "Tout ce que vous n’avez pas encore facturé, par client. Un prix fixe apparaît une fois son budget terminé. Vous voulez le facturer plus tôt ? Utilisez Nouvelle facture.",
       "select_all": "Sélectionner tous les clients",
       "select": "Sélectionner {client}",
       "hours": "{hours} de travail",
@@ -74,7 +74,7 @@
       "place": "Les mettre dans un budget",
       "make_budget": "Créer un budget",
       "empty_title": "Rien à facturer pour le moment",
-      "empty_description": "Les heures et les prix fixes apparaissent ici dès qu’il y a du travail à facturer."
+      "empty_description": "Les heures apparaissent ici dès qu’il y a du travail à facturer, et un prix fixe une fois son budget terminé. Avec Nouvelle facture, vous pouvez le facturer plus tôt."
     },
     "review": {
       "position": "{position} sur {total}",
@@ -263,6 +263,7 @@
       "address": "Votre adresse",
       "bank": "Votre compte bancaire",
       "payment_days": "Le délai de paiement de vos clients",
+      "tax": "Si vous ajoutez une taxe",
       "tax_number": "Votre numéro fiscal",
       "client_address": "L’adresse du client",
       "client_tax_number": "Le numéro fiscal du client",
@@ -304,6 +305,7 @@
       "submit_later": "Planifier",
       "pick_someone": "Choisissez quelqu’un ou saisissez une adresse.",
       "total_changed": "Les montants ont changé pendant que cette fenêtre était ouverte. Vérifiez-les, puis envoyez à nouveau.",
+      "names_changed": "Certaines lignes contenaient des noms que ce client ne peut pas voir. Nous avons donc changé leur texte. Vérifiez ces lignes, puis envoyez à nouveau.",
       "sent": "{number} est envoyée",
       "ready": "{number} est prête à partager",
       "planned": "Elle partira le {date}",
@@ -315,7 +317,7 @@
       "refund": "Le rembourser",
       "refund_hint": "Vous faites le virement vous-même.",
       "credit": "Le garder pour sa prochaine facture",
-      "credit_hint": "Nous le déduisons de la prochaine facture que vous lui envoyez."
+      "credit_hint": "Nous gardons le montant en mémoire. Pour l’instant, vous le déduisez vous-même de sa prochaine facture."
     },
     "sent": {
       "sent": "Envoyée",

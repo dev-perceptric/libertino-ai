@@ -55,7 +55,7 @@ function SendForm(props: TFormProps) {
   const [how, setHow] = useState<THow>("email");
   const [contactIds, setContactIds] = useState(() => recipients.map(({ contact_id }) => contact_id));
   const [others, setOthers] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(invoice.email_text);
   const [date, setDate] = useState(invoice.date);
   const [dueDate, setDueDate] = useState(invoice.due_date);
   const [sendOn, setSendOn] = useState<string | null>(null);
@@ -166,7 +166,8 @@ function SendForm(props: TFormProps) {
       setMissing(problem.missing ?? []);
       return;
     }
-    const text = code === "changed" ? t("invoices.send.total_changed") : problem.error;
+    const changed = problem.about === "names" ? "invoices.send.names_changed" : "invoices.send.total_changed";
+    const text = code === "changed" ? t(changed) : problem.error;
     const place = field === "contact_ids" ? "emails" : field;
     const isOurs = place === "emails" || place === "date" || place === "due_date" || place === "send_on";
     setErrors({ [isOurs ? place : "form"]: text ?? t("client_portal.common.try_again") });
@@ -189,7 +190,7 @@ function SendForm(props: TFormProps) {
     onChange: (day: string | null) => void,
     options: { placeholder: string; minDate?: Date; maxDate?: Date; clearable?: boolean }
   ) => (
-    <fieldset className="flex min-w-0 flex-col items-start">
+    <fieldset data-wrong={errors[field] ? "" : undefined} className="flex min-w-0 flex-col items-start">
       <legend className="mb-1.5 text-body-sm-medium text-primary">{label}</legend>
       <DateSelect
         variant="select-md"
@@ -238,6 +239,14 @@ function SendForm(props: TFormProps) {
         submitLabel={getSubmitLabel()}
         isSaving={isSaving}
         error={errors.form}
+        notice={
+          missing.length > 0 && (
+            <div role="alert" className="flex flex-col gap-1.5">
+              <p className="text-body-xs-medium text-danger-primary">{t("invoices.notes.missing_title")}</p>
+              <MissingList workspaceSlug={workspaceSlug} missing={missing} />
+            </div>
+          )
+        }
         onSubmit={() => void handleSubmit()}
         onCancel={onClose}
       >
@@ -348,12 +357,6 @@ function SendForm(props: TFormProps) {
               clearable: true,
             })}
         </div>
-        {missing.length > 0 && (
-          <div role="alert" className="flex flex-col gap-1.5">
-            <p className="text-body-xs-medium text-danger-primary">{t("invoices.notes.missing_title")}</p>
-            <MissingList workspaceSlug={workspaceSlug} missing={missing} />
-          </div>
-        )}
       </DialogForm>
       {dialog}
     </>

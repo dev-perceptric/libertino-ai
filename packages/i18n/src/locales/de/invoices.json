@@ -51,7 +51,7 @@
     },
     "ready": {
       "until": "Arbeit bis",
-      "description": "Alles, was Sie noch nicht abgerechnet haben, nach Kunde.",
+      "description": "Alles, was Sie noch nicht abgerechnet haben, nach Kunde. Ein Festpreis erscheint, sobald sein Budget abgeschlossen ist. Möchten Sie ihn früher abrechnen? Nutzen Sie „Neue Rechnung“.",
       "select_all": "Alle Kunden auswählen",
       "select": "{client} auswählen",
       "hours": "{hours} Arbeit",
@@ -74,7 +74,7 @@
       "place": "Einem Budget zuordnen",
       "make_budget": "Budget anlegen",
       "empty_title": "Gerade gibt es nichts abzurechnen",
-      "empty_description": "Stunden und Festpreise stehen hier, sobald es Arbeit zum Abrechnen gibt."
+      "empty_description": "Stunden stehen hier, sobald es Arbeit zum Abrechnen gibt, und ein Festpreis, sobald sein Budget abgeschlossen ist. Mit „Neue Rechnung“ können Sie ihn früher abrechnen."
     },
     "review": {
       "position": "{position} von {total}",
@@ -263,6 +263,7 @@
       "address": "Ihre Adresse",
       "bank": "Ihr Bankkonto",
       "payment_days": "Wie viele Tage Kunden zum Zahlen haben",
+      "tax": "Ob Sie Steuer berechnen",
       "tax_number": "Ihre Steuernummer",
       "client_address": "Die Adresse des Kunden",
       "client_tax_number": "Die Steuernummer des Kunden",
@@ -304,6 +305,7 @@
       "submit_later": "Planen",
       "pick_someone": "Wählen Sie jemanden, oder geben Sie eine Adresse ein.",
       "total_changed": "Die Beträge haben sich geändert, während das hier offen war. Prüfen Sie sie, und senden Sie dann noch einmal.",
+      "names_changed": "In einigen Zeilen standen Namen, die dieser Kunde nicht sehen kann. Deshalb haben wir den Text geändert. Prüfen Sie diese Zeilen, und senden Sie dann noch einmal.",
       "sent": "{number} ist gesendet",
       "ready": "{number} kann geteilt werden",
       "planned": "Geht am {date} raus",
@@ -315,7 +317,7 @@
       "refund": "Zurückzahlen",
       "refund_hint": "Sie überweisen es selbst.",
       "credit": "Für die nächste Rechnung behalten",
-      "credit_hint": "Wir ziehen es von der nächsten Rechnung ab, die Sie dorthin senden."
+      "credit_hint": "Wir merken uns den Betrag. Vorerst ziehen Sie ihn selbst von der nächsten Rechnung ab."
     },
     "sent": {
       "sent": "Gesendet",

@@ -10,6 +10,7 @@
       "address": "Adicione seu endereço.",
       "bank": "Adicione sua conta bancária.",
       "payment_days": "Escolha quantos dias os clientes têm para pagar.",
+      "tax": "Conte se você adiciona imposto às suas faturas.",
       "tax_number": "Adicione seu número fiscal."
     },
     "go_through": "Responder às perguntas",
@@ -162,6 +163,7 @@
       "tab": "Faturamento",
       "title": "Dados de faturamento",
       "description": "O que aparece nas faturas deles.",
+      "read_only": "Você pode ver estes dados. Alguém que vê todos os valores pode mudá-los.",
       "legal_name": "Nome da empresa",
       "legal_name_hint": "Deixe vazio para usar {name}.",
       "payment_days_ours": "Como de costume ({days})",
@@ -177,7 +179,7 @@
       "nobody": "Ninguém ainda. Ative \"Cuida das faturas\" para alguém.",
       "go_to_people": "Ir para Pessoas",
       "credit_title": "Pago a mais",
-      "credit": "{amount} aguardando a próxima fatura.",
+      "credit": "Você está guardando {amount} para a próxima fatura. Por enquanto, você mesmo desconta o valor.",
       "missing": {
         "address": "Adicione o endereço deles.",
         "recipient": "Escolha quem recebe as faturas deles.",

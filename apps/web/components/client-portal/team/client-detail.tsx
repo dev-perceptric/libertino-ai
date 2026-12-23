@@ -107,7 +107,7 @@ export const ClientDetail = observer(function ClientDetail(props: {
   const [openModal, setOpenModal] = useState<"edit" | "invite" | "delete" | "refused" | "archive" | null>(null);
   const [refusal, setRefusal] = useState<TDeleteRefusal>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [tab, setTab] = useState<TClientTab>(startsOn);
+  const [pickedTab, setTab] = useState<TClientTab>(startsOn);
   // router
   const router = useAppRouter();
   // store hooks
@@ -122,6 +122,9 @@ export const ClientDetail = observer(function ClientDetail(props: {
   // derived values
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
   const canView = isAdmin || allowPermissions([EUserPermissions.MEMBER], EUserPermissionsLevel.WORKSPACE);
+
+  // The address of a tab can be shared with someone who doesn't have it
+  const tab = pickedTab === "billing" && !hasBilling ? "requests" : pickedTab;
 
   const isArchived = !!client?.archived_at;
   const projectNames = client?.project_ids.map((id) => getProjectById(id)?.name).filter(Boolean) ?? [];

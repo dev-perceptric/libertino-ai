@@ -51,7 +51,7 @@
     },
     "ready": {
       "until": "Lavoro fino al",
-      "description": "Tutto ciò che non ha ancora fatturato, per cliente.",
+      "description": "Tutto ciò che non ha ancora fatturato, per cliente. Un prezzo fisso compare quando il suo budget è concluso. Vuole fatturarlo prima? Usi Nuova fattura.",
       "select_all": "Seleziona tutti i clienti",
       "select": "Seleziona {client}",
       "hours": "{hours} di lavoro",
@@ -74,7 +74,7 @@
       "place": "Mettile in un budget",
       "make_budget": "Crea un budget",
       "empty_title": "Niente da fatturare al momento",
-      "empty_description": "Le ore e i prezzi fissi compaiono qui appena c'è lavoro da fatturare."
+      "empty_description": "Le ore compaiono qui appena c'è lavoro da fatturare, e un prezzo fisso quando il suo budget è concluso. Con Nuova fattura può fatturarlo prima."
     },
     "review": {
       "position": "{position} di {total}",
@@ -263,6 +263,7 @@
       "address": "Il Suo indirizzo",
       "bank": "Il Suo conto bancario",
       "payment_days": "Quanti giorni hanno i clienti per pagare",
+      "tax": "Se aggiunge imposte",
       "tax_number": "Il Suo numero fiscale",
       "client_address": "L'indirizzo del cliente",
       "client_tax_number": "Il numero fiscale del cliente",
@@ -304,6 +305,7 @@
       "submit_later": "Programma",
       "pick_someone": "Scelga una persona o scriva un indirizzo.",
       "total_changed": "Gli importi sono cambiati mentre la finestra era aperta. Li controlli, poi invii di nuovo.",
+      "names_changed": "Alcune righe avevano nomi che questo cliente non può vedere, quindi abbiamo cambiato il testo. Controlli quelle righe, poi invii di nuovo.",
       "sent": "{number} è stata inviata",
       "ready": "{number} è pronta da condividere",
       "planned": "Parte il {date}",
@@ -315,7 +317,7 @@
       "refund": "Restituirlo",
       "refund_hint": "Fa Lei il bonifico.",
       "credit": "Tenerlo per la prossima fattura",
-      "credit_hint": "Lo scaliamo dalla prossima fattura che invia loro."
+      "credit_hint": "Teniamo a mente l'importo. Per ora lo scala Lei dalla prossima fattura."
     },
     "sent": {
       "sent": "Inviata",

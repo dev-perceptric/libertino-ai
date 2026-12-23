@@ -51,7 +51,7 @@
     },
     "ready": {
       "until": "Práca do",
-      "description": "Všetko, čo ste zatiaľ nevyfakturovali, podľa klientov.",
+      "description": "Všetko, čo ste zatiaľ nevyfakturovali, podľa klientov. Pevná cena sa objaví, keď bude jej rozpočet dokončený. Chcete ju fakturovať skôr? Použite Nová faktúra.",
       "select_all": "Vybrať všetkých klientov",
       "select": "Vybrať {client}",
       "hours": "{hours} práce",
@@ -74,7 +74,7 @@
       "place": "Pridať do rozpočtu",
       "make_budget": "Vytvoriť rozpočet",
       "empty_title": "Teraz nie je čo fakturovať",
-      "empty_description": "Hodiny a pevné ceny sa tu objavia, hneď ako bude čo fakturovať."
+      "empty_description": "Hodiny sa tu objavia, hneď ako bude čo fakturovať, a pevná cena, keď bude jej rozpočet dokončený. Skôr ju vyfakturujete cez Nová faktúra."
     },
     "review": {
       "position": "{position} z {total}",
@@ -263,6 +263,7 @@
       "address": "Vaša adresa",
       "bank": "Váš bankový účet",
       "payment_days": "Koľko dní majú klienti na zaplatenie",
+      "tax": "Či pridávate daň",
       "tax_number": "Vaše daňové číslo",
       "client_address": "Adresa klienta",
       "client_tax_number": "Daňové číslo klienta",
@@ -304,6 +305,7 @@
       "submit_later": "Naplánovať",
       "pick_someone": "Vyberte niekoho alebo napíšte adresu.",
       "total_changed": "Kým bolo okno otvorené, sumy sa zmenili. Skontrolujte ich a odošlite znova.",
+      "names_changed": "Na niektorých riadkoch boli mená, ktoré tento klient nemôže vidieť, preto sme text zmenili. Skontrolujte tieto riadky a odošlite znova.",
       "sent": "{number}: odoslané",
       "ready": "{number}: pripravené na zdieľanie",
       "planned": "Odíde {date}",
@@ -315,7 +317,7 @@
       "refund": "Vrátiť",
       "refund_hint": "Prevod urobíte sami.",
       "credit": "Nechať na ďalšiu faktúru",
-      "credit_hint": "Odpočítame ho z ďalšej faktúry, ktorú klientovi pošlete."
+      "credit_hint": "Sumu si pamätáme. Zatiaľ ju z ďalšej faktúry odpočítate sami."
     },
     "sent": {
       "sent": "Odoslané",

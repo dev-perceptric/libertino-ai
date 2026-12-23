@@ -59,7 +59,7 @@ const SetupSteps = observer(function SetupSteps(props: TStepsProps) {
   const [companyNumber, setCompanyNumber] = useState(settings.company_number);
   const [address, setAddress] = useState(settings.address);
   const [addsTax, setAddsTax] = useState<"yes" | "no" | undefined>(
-    rate ? "yes" : settings.is_set_up ? "no" : undefined
+    rate ? "yes" : settings.answered_tax ? "no" : undefined
   );
   const [percent, setPercent] = useState(rate?.percent ?? "");
   const [rateName, setRateName] = useState(rate?.name ?? "");
@@ -116,7 +116,8 @@ const SetupSteps = observer(function SetupSteps(props: TStepsProps) {
 
   const removeRate = async () => {
     if (rate) await billingService.updateTaxRate(workspaceSlug, rate.id, { is_archived: true });
-    await Promise.all([mutateRates(), mutateSettings()]);
+    await mutateRates();
+    await saveSettings({ answered_tax: true });
   };
 
   const saveNumbers = async () => {

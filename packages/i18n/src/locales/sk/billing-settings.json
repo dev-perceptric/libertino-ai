@@ -10,6 +10,7 @@
       "address": "Pridajte svoju adresu.",
       "bank": "Pridajte svoj bankový účet.",
       "payment_days": "Vyberte, koľko dní majú klienti na zaplatenie.",
+      "tax": "Povedzte nám, či na faktúry pridávate daň.",
       "tax_number": "Pridajte svoje daňové číslo."
     },
     "go_through": "Prejsť otázky",
@@ -162,6 +163,7 @@
       "tab": "Fakturácia",
       "title": "Fakturačné údaje",
       "description": "Čo je na faktúrach tohto klienta.",
+      "read_only": "Tieto údaje si môžete pozerať. Zmeniť ich môže ten, kto vidí všetky sumy.",
       "legal_name": "Názov firmy",
       "legal_name_hint": "Nechajte prázdne, ak sa má použiť {name}.",
       "payment_days_ours": "Ako obvykle ({days})",
@@ -177,7 +179,7 @@
       "nobody": "Zatiaľ nikto. Zapnite niekomu „Vybavuje faktúry“.",
       "go_to_people": "Prejsť na Ľudí",
       "credit_title": "Preplatok",
-      "credit": "{amount} čaká na ďalšiu faktúru.",
+      "credit": "Na ďalšiu faktúru si nechávate {amount}. Zatiaľ sumu odpočítate sami.",
       "missing": {
         "address": "Pridajte adresu klienta.",
         "recipient": "Vyberte, kto dostáva faktúry.",

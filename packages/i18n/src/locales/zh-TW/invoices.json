@@ -51,7 +51,7 @@
     },
     "ready": {
       "until": "工作截至",
-      "description": "您尚未開立發票的所有內容，依客戶列出。",
+      "description": "您尚未開立發票的所有內容，依客戶列出。固定價格會在其預算完成後顯示。想提前開立？請使用「新增發票」。",
       "select_all": "選擇所有客戶",
       "select": "選擇 {client}",
       "hours": "{hours} 的工作",
@@ -74,7 +74,7 @@
       "place": "歸入預算",
       "make_budget": "建立預算",
       "empty_title": "目前沒有可開立發票的內容",
-      "empty_description": "一有可開立發票的工作，工時和固定價格就會顯示在這裡。"
+      "empty_description": "一有可開立發票的工作，工時就會顯示在這裡；固定價格會在其預算完成後顯示。使用「新增發票」可以提前開立。"
     },
     "review": {
       "position": "第 {position} 張，共 {total} 張",
@@ -263,6 +263,7 @@
       "address": "您的地址",
       "bank": "您的銀行帳戶",
       "payment_days": "客戶的付款天數",
+      "tax": "是否加稅",
       "tax_number": "您的稅籍編號",
       "client_address": "客戶的地址",
       "client_tax_number": "客戶的稅籍編號",
@@ -304,6 +305,7 @@
       "submit_later": "排程寄送",
       "pick_someone": "請選擇收件人或輸入地址。",
       "total_changed": "此視窗開啟期間金額有變動。請核對後重新寄送。",
+      "names_changed": "有些行包含此客戶不能查看的名稱，因此我們更改了文字。請核對這些行後重新寄送。",
       "sent": "{number} 已寄出",
       "ready": "{number} 可以分享了",
       "planned": "將於 {date} 寄出",
@@ -315,7 +317,7 @@
       "refund": "退還",
       "refund_hint": "由您自行轉帳給對方。",
       "credit": "留作下一張發票使用",
-      "credit_hint": "我們會從您寄給對方的下一張發票中扣除。"
+      "credit_hint": "我們會記住這筆金額。目前需要您自己從對方的下一張發票中扣除。"
     },
     "sent": {
       "sent": "已寄出",

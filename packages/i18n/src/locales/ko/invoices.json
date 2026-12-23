@@ -51,7 +51,7 @@
     },
     "ready": {
       "until": "작업 기준일",
-      "description": "아직 청구하지 않은 모든 항목을 고객사별로 표시합니다.",
+      "description": "아직 청구하지 않은 모든 항목을 고객사별로 표시합니다. 고정 금액은 예산이 완료되면 표시됩니다. 더 일찍 청구하려면 새 청구서를 사용하세요.",
       "select_all": "모든 고객사 선택",
       "select": "{client} 선택",
       "hours": "{hours} 작업",
@@ -74,7 +74,7 @@
       "place": "예산에 넣기",
       "make_budget": "예산 만들기",
       "empty_title": "지금은 청구할 항목이 없습니다",
-      "empty_description": "청구할 작업이 생기면 시간과 고정 금액이 여기에 표시됩니다."
+      "empty_description": "시간은 청구할 작업이 생기면, 고정 금액은 예산이 완료되면 여기에 표시됩니다. 새 청구서를 사용하면 고정 금액을 더 일찍 청구할 수 있습니다."
     },
     "review": {
       "position": "{total}개 중 {position}번째",
@@ -263,6 +263,7 @@
       "address": "회사 주소",
       "bank": "회사 은행 계좌",
       "payment_days": "고객의 결제 기한 일수",
+      "tax": "세금 추가 여부",
       "tax_number": "회사 세금 번호",
       "client_address": "고객사 주소",
       "client_tax_number": "고객사 세금 번호",
@@ -304,6 +305,7 @@
       "submit_later": "예약하기",
       "pick_someone": "받을 사람을 선택하거나 주소를 입력하세요.",
       "total_changed": "이 창이 열려 있는 동안 금액이 바뀌었습니다. 확인한 뒤 다시 보내세요.",
+      "names_changed": "이 고객사가 볼 수 없는 이름이 있는 줄이 있어 내용을 바꾸었습니다. 해당 줄을 확인한 뒤 다시 보내세요.",
       "sent": "{number}을(를) 보냈습니다",
       "ready": "{number}을(를) 공유할 수 있습니다",
       "planned": "{date}에 발송됩니다",
@@ -315,7 +317,7 @@
       "refund": "돌려주기",
       "refund_hint": "직접 이체합니다.",
       "credit": "다음 청구서에 사용",
-      "credit_hint": "이 고객사에 보내는 다음 청구서에서 뺍니다."
+      "credit_hint": "금액은 저희가 기억합니다. 지금은 다음 청구서에서 직접 빼야 합니다."
     },
     "sent": {
       "sent": "보냄",

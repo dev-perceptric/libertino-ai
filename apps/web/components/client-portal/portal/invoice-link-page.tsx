@@ -4,14 +4,15 @@
  * See the LICENSE file for details.
  */
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import useSWR from "swr";
 // plane imports
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
-import { useTranslation } from "@plane/i18n";
+import { InLanguage, useTranslation } from "@plane/i18n";
 import type { TPortalInvoice } from "@plane/types";
 // components
 import { PageHead } from "@/components/core/page-title";
+import { getIntlLocale } from "@/components/time-tracking/helper";
 // services
 import type { TInvoiceSource } from "@/services/client-portal/portal-invoice.service";
 // local imports
@@ -22,10 +23,35 @@ import { usePortalAccent } from "./use-portal-accent";
 
 const NOT_FOUND = 404;
 
+type TInvoiceProps = { invoice: TPortalInvoice; source: TInvoiceSource };
+
+/** The invoice with everything around it. It has to be inside `InLanguage`. */
+function LinkedInvoice({ invoice, source }: TInvoiceProps) {
+  const { language } = invoice.content;
+  // hooks
+  const getName = useInvoiceName();
+
+  // So a screen reader and the browser's own translation know what language this is
+  useEffect(() => {
+    const root = document.documentElement;
+    const before = root.lang;
+    root.lang = getIntlLocale(language);
+    return () => {
+      root.lang = before;
+    };
+  }, [language]);
+
+  return (
+    <>
+      <PageHead title={getName(invoice)} />
+      <PortalInvoiceView invoice={invoice} source={source} />
+    </>
+  );
+}
+
 /** One invoice for whoever has its link. It works without an account, and shows nothing else of the portal. */
 export function InvoiceLinkPage({ slug, token }: { slug: string; token: string }) {
   // hooks
-  const getName = useInvoiceName();
   const { t } = useTranslation();
   const source = useMemo<TInvoiceSource>(() => ({ slug, token }), [slug, token]);
   const { data, error, mutate } = useSWR<TPortalInvoice, { status?: number } | undefined>(
@@ -50,15 +76,22 @@ export function InvoiceLinkPage({ slug, token }: { slug: string; token: string }
       </main>
     );
 
-  const renderWaiting = () => (error ? <PortalLoadError onRetry={() => void mutate()} /> : <PortalListLoader />);
+  const waiting = (
+    <div className="mx-auto w-full max-w-4xl">
+      <PageHead title={t("portal_invoices.title")} />
+      {error && !data ? <PortalLoadError onRetry={() => void mutate()} /> : <PortalListLoader />}
+    </div>
+  );
 
   return (
     <main className="size-full overflow-y-auto bg-canvas px-4 py-6 sm:px-6 sm:py-10">
-      <PageHead title={data ? getName(data) : t("portal_invoices.title")} />
       {data ? (
-        <PortalInvoiceView invoice={data} source={source} />
+        // Whoever opens it can be new here, so it reads like the PDF and the email they got
+        <InLanguage language={data.content.language} fallback={waiting}>
+          <LinkedInvoice invoice={data} source={source} />
+        </InLanguage>
       ) : (
-        <div className="mx-auto w-full max-w-4xl">{renderWaiting()}</div>
+        waiting
       )}
     </main>
   );

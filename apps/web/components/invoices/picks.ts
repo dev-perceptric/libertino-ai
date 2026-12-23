@@ -67,14 +67,14 @@ export const toInvoicePick = (
   budget_id: budget.id,
   ...(groupBy && { group_by: groupBy }),
   choices: pick.hasRest
-    ? [{ key: "rest" }]
+    ? [{ key: "rest", until }]
     : [
         ...(pick.hasHours ? [{ key: "hours" as const, until }] : []),
         ...(pick.hasPart ? [{ key: "part" as const, ...(pick.isPercent ? { percent: part } : { amount: part }) }] : []),
         ...budget.choices.flatMap((choice) => {
           if (choice.key !== "month") return [];
           const parts = getMonthParts(choice).filter((name) => pick.months.includes(getMonthKey(choice.month, name)));
-          return parts.length ? [{ key: "month" as const, month: choice.month, parts }] : [];
+          return parts.length ? [{ key: "month" as const, month: choice.month, parts, until }] : [];
         }),
       ],
 });

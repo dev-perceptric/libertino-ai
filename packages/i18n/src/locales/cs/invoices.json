@@ -51,7 +51,7 @@
     },
     "ready": {
       "until": "Práce do",
-      "description": "Vše, co jste zatím nevyfakturovali, podle klientů.",
+      "description": "Vše, co jste zatím nevyfakturovali, podle klientů. Pevná cena se objeví, až bude její rozpočet dokončený. Chcete ji fakturovat dřív? Použijte Nová faktura.",
       "select_all": "Vybrat všechny klienty",
       "select": "Vybrat {client}",
       "hours": "{hours} práce",
@@ -74,7 +74,7 @@
       "place": "Přidat do rozpočtu",
       "make_budget": "Vytvořit rozpočet",
       "empty_title": "Teď není co fakturovat",
-      "empty_description": "Hodiny a pevné ceny se tu objeví, jakmile bude co fakturovat."
+      "empty_description": "Hodiny se tu objeví, jakmile bude co fakturovat, a pevná cena, až bude její rozpočet dokončený. Dřív ji vyfakturujete přes Nová faktura."
     },
     "review": {
       "position": "{position} z {total}",
@@ -263,6 +263,7 @@
       "address": "Vaše adresa",
       "bank": "Váš bankovní účet",
       "payment_days": "Kolik dní mají klienti na zaplacení",
+      "tax": "Jestli přidáváte daň",
       "tax_number": "Vaše daňové číslo",
       "client_address": "Adresa klienta",
       "client_tax_number": "Daňové číslo klienta",
@@ -304,6 +305,7 @@
       "submit_later": "Naplánovat",
       "pick_someone": "Vyberte někoho nebo napište adresu.",
       "total_changed": "Zatímco bylo okno otevřené, částky se změnily. Zkontrolujte je a odešlete znovu.",
+      "names_changed": "Na některých řádcích byla jména, která tento klient nemůže vidět, proto jsme text změnili. Zkontrolujte tyto řádky a odešlete znovu.",
       "sent": "{number}: odesláno",
       "ready": "{number}: připraveno ke sdílení",
       "planned": "Odejde {date}",
@@ -315,7 +317,7 @@
       "refund": "Vrátit",
       "refund_hint": "Převod uděláte sami.",
       "credit": "Nechat na další fakturu",
-      "credit_hint": "Odečteme ho z další faktury, kterou klientovi pošlete."
+      "credit_hint": "Částku si pamatujeme. Zatím ji z další faktury odečtete sami."
     },
     "sent": {
       "sent": "Odesláno",

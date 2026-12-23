@@ -51,7 +51,7 @@
     },
     "ready": {
       "until": "Şu tarihe kadarki iş",
-      "description": "Henüz faturalamadığınız her şey, müşteriye göre.",
+      "description": "Henüz faturalamadığınız her şey, müşteriye göre. Sabit fiyat, bütçesi tamamlanınca görünür. Daha erken faturalamak mı istiyorsunuz? Yeni fatura seçeneğini kullanın.",
       "select_all": "Tüm müşterileri seç",
       "select": "{client} seç",
       "hours": "{hours} iş",
@@ -74,7 +74,7 @@
       "place": "Bir bütçeye koy",
       "make_budget": "Bütçe oluştur",
       "empty_title": "Şu anda faturalanacak bir şey yok",
-      "empty_description": "Faturalanacak iş olur olmaz saatler ve sabit fiyatlar burada görünür."
+      "empty_description": "Saatler faturalanacak iş olur olmaz, sabit fiyat ise bütçesi tamamlanınca burada görünür. Yeni fatura ile onu daha erken faturalayabilirsiniz."
     },
     "review": {
       "position": "{position} / {total}",
@@ -263,6 +263,7 @@
       "address": "Adresiniz",
       "bank": "Banka hesabınız",
       "payment_days": "Müşterilerin ödemek için kaç günü olduğu",
+      "tax": "Vergi ekleyip eklemediğiniz",
       "tax_number": "Vergi numaranız",
       "client_address": "Müşterinin adresi",
       "client_tax_number": "Müşterinin vergi numarası",
@@ -304,6 +305,7 @@
       "submit_later": "Planla",
       "pick_someone": "Birini seçin veya bir adres yazın.",
       "total_changed": "Bu pencere açıkken tutarlar değişti. Kontrol edin, sonra yeniden gönderin.",
+      "names_changed": "Bazı satırlarda bu müşterinin göremeyeceği adlar vardı, bu yüzden metni değiştirdik. O satırları kontrol edin, sonra yeniden gönderin.",
       "sent": "{number} gönderildi",
       "ready": "{number} paylaşılmaya hazır",
       "planned": "{date} tarihinde gider",
@@ -315,7 +317,7 @@
       "refund": "Geri gönder",
       "refund_hint": "Havaleyi siz yaparsınız.",
       "credit": "Sonraki faturası için tut",
-      "credit_hint": "Onlara göndereceğiniz sonraki faturadan düşeriz."
+      "credit_hint": "Tutarı aklımızda tutarız. Şimdilik onu sonraki faturadan kendiniz düşersiniz."
     },
     "sent": {
       "sent": "Gönderildi",

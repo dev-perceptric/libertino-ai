@@ -51,7 +51,7 @@
     },
     "ready": {
       "until": "Trabajo hasta el",
-      "description": "Todo lo que aún no ha facturado, por cliente.",
+      "description": "Todo lo que aún no ha facturado, por cliente. Un precio fijo aparece cuando su presupuesto está terminado. ¿Quiere facturarlo antes? Use Nueva factura.",
       "select_all": "Seleccionar todos los clientes",
       "select": "Seleccionar {client}",
       "hours": "{hours} de trabajo",
@@ -74,7 +74,7 @@
       "place": "Ponerlas en un presupuesto",
       "make_budget": "Crear un presupuesto",
       "empty_title": "Nada que facturar ahora mismo",
-      "empty_description": "Las horas y los precios fijos aparecen aquí en cuanto hay trabajo que facturar."
+      "empty_description": "Las horas aparecen aquí en cuanto hay trabajo que facturar, y un precio fijo cuando su presupuesto está terminado. Con Nueva factura puede facturarlo antes."
     },
     "review": {
       "position": "{position} de {total}",
@@ -263,6 +263,7 @@
       "address": "Su dirección",
       "bank": "Su cuenta bancaria",
       "payment_days": "Cuántos días tienen los clientes para pagar",
+      "tax": "Si añade impuestos",
       "tax_number": "Su número fiscal",
       "client_address": "La dirección del cliente",
       "client_tax_number": "El número fiscal del cliente",
@@ -304,6 +305,7 @@
       "submit_later": "Programarla",
       "pick_someone": "Elija a alguien o escriba una dirección.",
       "total_changed": "Los importes cambiaron mientras esto estaba abierto. Revíselos y vuelva a enviarla.",
+      "names_changed": "Algunas líneas tenían nombres que este cliente no puede ver, así que cambiamos el texto. Revise esas líneas y vuelva a enviarla.",
       "sent": "{number} se ha enviado",
       "ready": "{number} está lista para compartir",
       "planned": "Sale el {date}",
@@ -315,7 +317,7 @@
       "refund": "Devolverlo",
       "refund_hint": "Usted mismo le hace la transferencia.",
       "credit": "Guardarlo para su próxima factura",
-      "credit_hint": "Lo descontamos de la próxima factura que le envíe."
+      "credit_hint": "Recordamos el importe. Por ahora, usted lo descuenta de su próxima factura."
     },
     "sent": {
       "sent": "Enviada",

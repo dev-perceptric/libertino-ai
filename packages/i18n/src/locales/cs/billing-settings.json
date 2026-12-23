@@ -10,6 +10,7 @@
       "address": "Přidejte svou adresu.",
       "bank": "Přidejte svůj bankovní účet.",
       "payment_days": "Vyberte, kolik dní mají klienti na zaplacení.",
+      "tax": "Řekněte nám, jestli na faktury přidáváte daň.",
       "tax_number": "Přidejte své daňové číslo."
     },
     "go_through": "Projít otázky",
@@ -162,6 +163,7 @@
       "tab": "Fakturace",
       "title": "Fakturační údaje",
       "description": "Co je na fakturách tohoto klienta.",
+      "read_only": "Tyto údaje si můžete prohlížet. Změnit je může ten, kdo vidí všechny částky.",
       "legal_name": "Název firmy",
       "legal_name_hint": "Nechte prázdné, pokud se má použít {name}.",
       "payment_days_ours": "Jako obvykle ({days})",
@@ -177,7 +179,7 @@
       "nobody": "Zatím nikdo. Zapněte někomu „Vyřizuje faktury“.",
       "go_to_people": "Přejít na Lidi",
       "credit_title": "Přeplatek",
-      "credit": "{amount} čeká na další fakturu.",
+      "credit": "Na další fakturu si necháváte {amount}. Zatím částku odečtete sami.",
       "missing": {
         "address": "Přidejte adresu klienta.",
         "recipient": "Vyberte, kdo dostává faktury.",

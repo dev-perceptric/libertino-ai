@@ -51,7 +51,7 @@
     },
     "ready": {
       "until": "Werk tot en met",
-      "description": "Alles wat je nog niet hebt gefactureerd, per klant.",
+      "description": "Alles wat je nog niet hebt gefactureerd, per klant. Een vaste prijs verschijnt zodra het budget is afgerond. Wil je die eerder factureren? Gebruik Nieuwe factuur.",
       "select_all": "Selecteer alle klanten",
       "select": "Selecteer {client}",
       "hours": "{hours} werk",
@@ -74,7 +74,7 @@
       "place": "Zet ze in een budget",
       "make_budget": "Maak een budget",
       "empty_title": "Nu niets te factureren",
-      "empty_description": "Uren en vaste prijzen verschijnen hier zodra er werk te factureren is."
+      "empty_description": "Uren verschijnen hier zodra er werk te factureren is, en een vaste prijs zodra het budget is afgerond. Met Nieuwe factuur kun je die eerder factureren."
     },
     "review": {
       "position": "{position} van {total}",
@@ -263,6 +263,7 @@
       "address": "Je adres",
       "bank": "Je bankrekening",
       "payment_days": "Hoeveel dagen klanten hebben om te betalen",
+      "tax": "Of je btw rekent",
       "tax_number": "Je belastingnummer",
       "client_address": "Het adres van de klant",
       "client_tax_number": "Het belastingnummer van de klant",
@@ -304,6 +305,7 @@
       "submit_later": "Inplannen",
       "pick_someone": "Kies iemand of typ een adres.",
       "total_changed": "De bedragen zijn gewijzigd terwijl dit openstond. Controleer ze en verstuur dan opnieuw.",
+      "names_changed": "In sommige regels stonden namen die deze klant niet mag zien, dus we hebben de tekst aangepast. Controleer die regels en verstuur dan opnieuw.",
       "sent": "{number} is verstuurd",
       "ready": "{number} staat klaar om te delen",
       "planned": "Gaat de deur uit op {date}",
@@ -315,7 +317,7 @@
       "refund": "Terugbetalen",
       "refund_hint": "Je maakt het zelf aan ze over.",
       "credit": "Bewaren voor hun volgende factuur",
-      "credit_hint": "We halen het van de volgende factuur af die je ze stuurt."
+      "credit_hint": "We onthouden het bedrag. Voorlopig haal je het zelf van hun volgende factuur af."
     },
     "sent": {
       "sent": "Verstuurd",

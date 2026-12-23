@@ -10,6 +10,7 @@
       "address": "Add your address.",
       "bank": "Add your bank account.",
       "payment_days": "Pick how many days clients have to pay.",
+      "tax": "Tell us if you add tax to your invoices.",
       "tax_number": "Add your tax number."
     },
     "go_through": "Go through the questions",
@@ -162,6 +163,7 @@
       "tab": "Billing",
       "title": "Billing details",
       "description": "What's on their invoices.",
+      "read_only": "You can look at these details. Someone who sees all money can change them.",
       "legal_name": "Company name",
       "legal_name_hint": "Leave it empty to use {name}.",
       "payment_days_ours": "As usual ({days})",
@@ -177,7 +179,7 @@
       "nobody": "Nobody yet. Turn on \"Handles invoices\" for someone.",
       "go_to_people": "Go to People",
       "credit_title": "Paid too much",
-      "credit": "{amount} is waiting for their next invoice.",
+      "credit": "You're keeping {amount} for their next invoice. For now, you take it off yourself.",
       "missing": {
         "address": "Add their address.",
         "recipient": "Pick someone who gets their invoices.",

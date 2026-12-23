@@ -60,12 +60,14 @@ function Total({ invoice }: Pick<TRowProps, "invoice">) {
   const { t } = useTranslation();
   const formatMoney = useMoney();
   // derived values
-  const { total, currency, still_to_pay, state } = invoice;
+  const { total, currency, still_to_pay } = invoice;
+  // Something is paid or credited already
+  const isLess = Number(still_to_pay) > 0 && Number(still_to_pay) !== Number(total);
 
   return (
     <span className="flex flex-col items-end whitespace-nowrap tabular-nums">
       <span className="text-body-xs-medium text-primary">{formatMoney(total, currency)}</span>
-      {state === "partly_paid" && still_to_pay && (
+      {isLess && still_to_pay && (
         <span className="text-caption-md-regular text-tertiary">
           {t("invoices.list.left_to_pay", { amount: formatMoney(still_to_pay, currency) })}
         </span>

@@ -51,7 +51,7 @@
     },
     "ready": {
       "until": "Praca do",
-      "description": "Wszystko, co nie jest jeszcze zafakturowane, według klientów.",
+      "description": "Wszystko, co nie jest jeszcze zafakturowane, według klientów. Stała cena pojawia się, gdy jej budżet jest zakończony. Chcesz zafakturować ją wcześniej? Użyj opcji Nowa faktura.",
       "select_all": "Zaznacz wszystkich klientów",
       "select": "Zaznacz {client}",
       "hours": "{hours} pracy",
@@ -74,7 +74,7 @@
       "place": "Dodaj do budżetu",
       "make_budget": "Utwórz budżet",
       "empty_title": "Teraz nie ma nic do zafakturowania",
-      "empty_description": "Godziny i stałe ceny pojawią się tutaj, gdy będzie praca do zafakturowania."
+      "empty_description": "Godziny pojawią się tutaj, gdy będzie praca do zafakturowania, a stała cena, gdy jej budżet będzie zakończony. Wcześniej zafakturujesz ją przez opcję Nowa faktura."
     },
     "review": {
       "position": "{position} z {total}",
@@ -263,6 +263,7 @@
       "address": "Adres firmy",
       "bank": "Konto bankowe",
       "payment_days": "Ile dni na zapłatę mają klienci",
+      "tax": "Czy doliczasz podatek",
       "tax_number": "Numer podatkowy firmy",
       "client_address": "Adres klienta",
       "client_tax_number": "Numer podatkowy klienta",
@@ -304,6 +305,7 @@
       "submit_later": "Zaplanuj",
       "pick_someone": "Wybierz osobę lub wpisz adres.",
       "total_changed": "Kwoty zmieniły się, gdy to okno było otwarte. Sprawdź je i wyślij jeszcze raz.",
+      "names_changed": "W niektórych wierszach były nazwy, których ten klient nie może zobaczyć, więc zmieniliśmy ich tekst. Sprawdź te wiersze i wyślij jeszcze raz.",
       "sent": "{number}: wysłano",
       "ready": "{number}: gotowe do udostępnienia",
       "planned": "Wyjdzie {date}",
@@ -315,7 +317,7 @@
       "refund": "Zwróć",
       "refund_hint": "Przelew robisz samodzielnie.",
       "credit": "Zostaw na następną fakturę",
-      "credit_hint": "Odejmiemy ją od następnej faktury dla tego klienta."
+      "credit_hint": "Zapamiętamy tę kwotę. Na razie samodzielnie odejmujesz ją od następnej faktury."
     },
     "sent": {
       "sent": "Wysłana",

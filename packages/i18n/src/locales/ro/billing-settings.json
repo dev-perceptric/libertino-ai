@@ -10,6 +10,7 @@
       "address": "Adăugați adresa dvs.",
       "bank": "Adăugați contul dvs. bancar.",
       "payment_days": "Alegeți câte zile au clienții pentru plată.",
+      "tax": "Spuneți-ne dacă adăugați taxă pe facturi.",
       "tax_number": "Adăugați codul dvs. fiscal."
     },
     "go_through": "Parcurgeți întrebările",
@@ -162,6 +163,7 @@
       "tab": "Facturare",
       "title": "Date de facturare",
       "description": "Ce apare pe facturile lor.",
+      "read_only": "Puteți vedea aceste date. Le poate modifica cineva care vede toate sumele.",
       "legal_name": "Numele firmei",
       "legal_name_hint": "Lăsați gol pentru a folosi {name}.",
       "payment_days_ours": "Ca de obicei ({days})",
@@ -177,7 +179,7 @@
       "nobody": "Încă nimeni. Activați „Se ocupă de facturi” pentru cineva.",
       "go_to_people": "Mergeți la Persoane",
       "credit_title": "Plătit în plus",
-      "credit": "{amount} așteaptă următoarea factură.",
+      "credit": "Păstrați {amount} pentru următoarea factură. Deocamdată scădeți suma dvs.",
       "missing": {
         "address": "Adăugați adresa lor.",
         "recipient": "Alegeți cine primește facturile lor.",

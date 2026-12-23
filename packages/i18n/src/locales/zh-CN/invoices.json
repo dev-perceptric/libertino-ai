@@ -51,7 +51,7 @@
     },
     "ready": {
       "until": "工作截至",
-      "description": "您尚未开票的所有内容，按客户列出。",
+      "description": "您尚未开票的所有内容，按客户列出。固定价格会在其预算完成后显示。想提前开票？请使用“新建发票”。",
       "select_all": "选择所有客户",
       "select": "选择 {client}",
       "hours": "{hours} 的工作",
@@ -74,7 +74,7 @@
       "place": "归入预算",
       "make_budget": "创建预算",
       "empty_title": "目前没有可开票的内容",
-      "empty_description": "一有可开票的工作，工时和固定价格就会显示在这里。"
+      "empty_description": "一有可开票的工作，工时就会显示在这里；固定价格会在其预算完成后显示。使用“新建发票”可以提前开票。"
     },
     "review": {
       "position": "第 {position} 张，共 {total} 张",
@@ -263,6 +263,7 @@
       "address": "您的地址",
       "bank": "您的银行账户",
       "payment_days": "客户的付款天数",
+      "tax": "是否加税",
       "tax_number": "您的税号",
       "client_address": "客户的地址",
       "client_tax_number": "客户的税号",
@@ -304,6 +305,7 @@
       "submit_later": "安排发送",
       "pick_someone": "请选择收件人或输入地址。",
       "total_changed": "此窗口打开期间金额发生了变化。请核对后重新发送。",
+      "names_changed": "有些行包含此客户不能查看的名称，因此我们更改了文字。请核对这些行后重新发送。",
       "sent": "{number} 已发送",
       "ready": "{number} 可以分享了",
       "planned": "将于 {date} 发出",
@@ -315,7 +317,7 @@
       "refund": "退还",
       "refund_hint": "由您自行转账给对方。",
       "credit": "留作下一张发票使用",
-      "credit_hint": "我们会从您发给对方的下一张发票中扣除。"
+      "credit_hint": "我们会记住这笔金额。目前需要您自己从对方的下一张发票中扣除。"
     },
     "sent": {
       "sent": "已发送",

@@ -156,6 +156,7 @@ export type TInvoiceMissing = {
     | "address"
     | "bank"
     | "payment_days"
+    | "tax"
     | "tax_number"
     | "client_address"
     | "client_tax_number"
@@ -187,6 +188,8 @@ export type TInvoice = TInvoiceRow & {
   files: TInvoiceFile[];
   questions: TInvoiceQuestion[];
   recipients: TInvoiceRecipient[];
+  /** What the email of a draft starts with, from our settings */
+  email_text: string;
 };
 
 export type TInvoicePayload = {
@@ -346,6 +349,8 @@ export type TInvoiceProblem = {
     | "closed";
   /** With `changed`: the newest version */
   invoice?: TInvoice;
+  /** With `changed`: "names" when we took names off its lines. Otherwise something else is different. */
+  about?: "names";
   missing?: TInvoiceMissing[];
   over?: string;
   amount?: string;

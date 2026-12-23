@@ -10,6 +10,7 @@
       "address": "Añada su dirección.",
       "bank": "Añada su cuenta bancaria.",
       "payment_days": "Elija cuántos días tienen los clientes para pagar.",
+      "tax": "Díganos si añade impuestos a sus facturas.",
       "tax_number": "Añada su número fiscal."
     },
     "go_through": "Responder a las preguntas",
@@ -162,6 +163,7 @@
       "tab": "Facturación",
       "title": "Datos de facturación",
       "description": "Lo que aparece en sus facturas.",
+      "read_only": "Puede ver estos datos. Puede cambiarlos alguien que vea todos los importes.",
       "legal_name": "Nombre de la empresa",
       "legal_name_hint": "Déjelo vacío para usar {name}.",
       "payment_days_ours": "Como siempre ({days})",
@@ -177,7 +179,7 @@
       "nobody": "Nadie todavía. Active «Gestiona facturas» para alguien.",
       "go_to_people": "Ir a Personas",
       "credit_title": "Pagado de más",
-      "credit": "{amount} a la espera de su próxima factura.",
+      "credit": "Guarda {amount} para su próxima factura. Por ahora, usted lo descuenta.",
       "missing": {
         "address": "Añada su dirección.",
         "recipient": "Elija a alguien que reciba sus facturas.",

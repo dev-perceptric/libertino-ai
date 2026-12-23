@@ -38,6 +38,10 @@ import { useNextNumber } from "./use-next-number";
 
 const RECORD_TYPE = "billing_settings";
 
+/** Changes when what's saved changes, such as after the questions. The form then starts again from the new details. */
+const getFormKey = (settings: TBillingSettings, fields: (keyof TBillingSettings)[]): string =>
+  JSON.stringify(fields.map((field) => settings[field]));
+
 type TFormProps = {
   settings: TBillingSettings;
   onSave: (data: TBillingSettingsPayload) => Promise<void>;
@@ -239,6 +243,12 @@ function SettingsHistory(props: { workspaceSlug: string; settingsId: string }) {
     company_number: t("billing_settings.you.company_number"),
     address: t("billing_settings.address_title"),
     bank: t("billing_settings.bank.title"),
+    bank_holder: t("billing_settings.bank.holder"),
+    bank_name: t("billing_settings.bank.bank_name"),
+    bank_bic: t("billing_settings.bank.bic"),
+    bank_code: t("billing_settings.bank.bank_code"),
+    bank_note: `${t("billing_settings.bank.title")}, ${t("billing_settings.bank.note")}`,
+    answered_tax: t("billing_settings.tax.title"),
     payment_days: t("billing_settings.days.title"),
     language: t("billing_settings.texts.language"),
     names_people: t("billing_settings.texts.names_people"),
@@ -254,6 +264,12 @@ function SettingsHistory(props: { workspaceSlug: string; settingsId: string }) {
           recordType={RECORD_TYPE}
           recordId={settingsId}
           fieldLabel={(field) => labels[field] ?? field}
+          formatValue={(field, value) =>
+            // It's only on when they said so themselves. With a tax rate nobody has to
+            field === "answered_tax"
+              ? t(value ? "billing_settings.wizard.tax_none" : "billing_settings.not_filled_in")
+              : undefined
+          }
         />
       </Collapsible>
     </div>
@@ -307,8 +323,12 @@ export const BillingPage = observer(function BillingPage(props: { workspaceSlug:
             }
           />
         )}
-        <CompanyForm settings={settings} onSave={handleSave} />
-        <BankForm settings={settings} onSave={handleSave} />
+        <CompanyForm
+          key={getFormKey(settings, ["legal_name", "tax_number", "company_number", "address"])}
+          settings={settings}
+          onSave={handleSave}
+        />
+        <BankForm key={getFormKey(settings, ["bank"])} settings={settings} onSave={handleSave} />
         <SettingsBox
           id="tax"
           title={t("billing_settings.tax.title")}
@@ -316,7 +336,11 @@ export const BillingPage = observer(function BillingPage(props: { workspaceSlug:
         >
           <TaxRates workspaceSlug={workspaceSlug} canEdit />
         </SettingsBox>
-        <TextsForm settings={settings} onSave={handleSave} />
+        <TextsForm
+          key={getFormKey(settings, ["payment_days", "language", "note", "email_text", "names_people"])}
+          settings={settings}
+          onSave={handleSave}
+        />
         <div className="grid gap-6 sm:grid-cols-2">
           <SettingsBox
             title={t("billing_settings.numbers.title")}

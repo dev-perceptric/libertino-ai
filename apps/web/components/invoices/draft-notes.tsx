@@ -28,18 +28,18 @@ const LINK =
 /** What a draft still needs, with a way to fill in each of them. */
 export function MissingList({ workspaceSlug, missing }: { workspaceSlug: string } & Pick<TInvoice, "missing">) {
   // hooks
-  const { isAdmin } = useInvoiceAccess(workspaceSlug);
+  const { isAdmin, seesAll } = useInvoiceAccess(workspaceSlug);
   const { t } = useTranslation();
 
   return (
     <ul className="flex flex-col gap-1">
       {missing.map(({ key, url }) => {
-        // Only an admin can open those
-        const isOurs = Boolean(url?.includes("/settings/"));
+        // Our own details are for admins, those of a client for whoever sees all money
+        const canFillIn = url?.includes("/settings/") ? isAdmin : seesAll;
         return (
           <li key={key} className="flex flex-wrap gap-x-2 text-body-xs-regular text-secondary">
             <span>{t(`invoices.missing.${key}`)}</span>
-            {url && (!isOurs || isAdmin) && (
+            {url && canFillIn && (
               <Link
                 href={url}
                 className={LINK}
@@ -48,7 +48,7 @@ export function MissingList({ workspaceSlug, missing }: { workspaceSlug: string 
                 {t("invoices.missing.fill_in")}
               </Link>
             )}
-            {isOurs && !isAdmin && <span className="text-tertiary">{t("invoices.missing.ask_admin")}</span>}
+            {url && !canFillIn && <span className="text-tertiary">{t("invoices.missing.ask_admin")}</span>}
           </li>
         );
       })}

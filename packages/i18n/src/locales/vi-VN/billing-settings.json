@@ -10,6 +10,7 @@
       "address": "Thêm địa chỉ của bạn.",
       "bank": "Thêm tài khoản ngân hàng của bạn.",
       "payment_days": "Chọn số ngày khách hàng có để thanh toán.",
+      "tax": "Cho chúng tôi biết bạn có cộng thuế vào hóa đơn không.",
       "tax_number": "Thêm mã số thuế của bạn."
     },
     "go_through": "Trả lời các câu hỏi",
@@ -162,6 +163,7 @@
       "tab": "Hóa đơn",
       "title": "Thông tin xuất hóa đơn",
       "description": "Nội dung trên hóa đơn của khách hàng này.",
+      "read_only": "Bạn có thể xem các thông tin này. Người xem được mọi số tiền có thể thay đổi chúng.",
       "legal_name": "Tên công ty",
       "legal_name_hint": "Để trống để dùng {name}.",
       "payment_days_ours": "Như thường lệ ({days})",
@@ -177,7 +179,7 @@
       "nobody": "Chưa có ai. Hãy bật \"Phụ trách hóa đơn\" cho một người.",
       "go_to_people": "Đi tới Người liên hệ",
       "credit_title": "Trả thừa",
-      "credit": "{amount} đang chờ hóa đơn tiếp theo.",
+      "credit": "Bạn đang giữ {amount} cho hóa đơn tiếp theo của họ. Hiện tại, bạn tự trừ số tiền này.",
       "missing": {
         "address": "Thêm địa chỉ của họ.",
         "recipient": "Chọn người nhận hóa đơn của họ.",

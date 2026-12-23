@@ -19,6 +19,7 @@ import { ListItemLink } from "@makeplane/propel/elements/list";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
+import { useInvoiceAccess } from "@/hooks/use-invoices";
 import { MODULE_OF_PAGE, useModules } from "@/hooks/use-modules";
 import { useWorkspaceNavigationPreferences } from "@/hooks/use-navigation-preferences";
 // components
@@ -68,10 +69,13 @@ export const SidebarItemBase = observer(function SidebarItemBase({
   ];
   const slug = workspaceSlug?.toString() || "";
   const { isOn } = useModules(slug);
+  const { canView: hasInvoices } = useInvoiceAccess(slug);
   const pageModule = MODULE_OF_PAGE[item.key];
 
   if (pageModule && !isOn(pageModule)) return null;
   if (!allowPermissions(item.access, EUserPermissionsLevel.WORKSPACE, slug)) return null;
+  // The page would only say that they can't see any
+  if (item.key === "invoices" && !hasInvoices) return null;
 
   const isPinned = isWorkspaceItemPinned(item.key);
   if (!isPinned && !staticItems.includes(item.key)) return null;

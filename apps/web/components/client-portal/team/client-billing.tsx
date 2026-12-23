@@ -89,7 +89,7 @@ function DetailsForm(props: TFormProps) {
   return (
     <SettingsForm
       title={t("billing_settings.client.title")}
-      description={t("billing_settings.client.description")}
+      description={t(disabled ? "billing_settings.client.read_only" : "billing_settings.client.description")}
       isReadOnly={disabled}
       isChanged={isChanged}
       check={() => (areDaysWrong ? { field: "payment_days", message: t("billing_settings.days.wrong") } : undefined)}

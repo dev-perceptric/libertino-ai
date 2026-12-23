@@ -10,6 +10,7 @@
       "address": "Voeg je adres toe.",
       "bank": "Voeg je bankrekening toe.",
       "payment_days": "Kies hoeveel dagen klanten hebben om te betalen.",
+      "tax": "Laat ons weten of je btw rekent op je facturen.",
       "tax_number": "Voeg je belastingnummer toe."
     },
     "go_through": "Loop de vragen door",
@@ -162,6 +163,7 @@
       "tab": "Facturatie",
       "title": "Factuurgegevens",
       "description": "Wat er op hun facturen staat.",
+      "read_only": "Je kunt deze gegevens bekijken. Iemand die alle bedragen ziet, kan ze wijzigen.",
       "legal_name": "Bedrijfsnaam",
       "legal_name_hint": "Laat het leeg om {name} te gebruiken.",
       "payment_days_ours": "Zoals altijd ({days})",
@@ -177,7 +179,7 @@
       "nobody": "Nog niemand. Zet \"Regelt facturen\" aan voor iemand.",
       "go_to_people": "Naar Personen",
       "credit_title": "Te veel betaald",
-      "credit": "{amount} wacht op hun volgende factuur.",
+      "credit": "Je bewaart {amount} voor hun volgende factuur. Voorlopig haal je het er zelf af.",
       "missing": {
         "address": "Voeg hun adres toe.",
         "recipient": "Kies iemand die hun facturen krijgt.",

@@ -10,6 +10,7 @@
       "address": "Dodaj adres.",
       "bank": "Dodaj konto bankowe.",
       "payment_days": "Wybierz, ile dni na zapłatę mają klienci.",
+      "tax": "Powiedz nam, czy doliczasz podatek do faktur.",
       "tax_number": "Dodaj numer podatkowy."
     },
     "go_through": "Przejdź przez pytania",
@@ -162,6 +163,7 @@
       "tab": "Fakturowanie",
       "title": "Dane do faktury",
       "description": "To, co jest na fakturach tego klienta.",
+      "read_only": "Możesz przeglądać te dane. Zmienić je może ktoś, kto widzi wszystkie kwoty.",
       "legal_name": "Nazwa firmy",
       "legal_name_hint": "Pozostaw puste, aby używać {name}.",
       "payment_days_ours": "Jak zwykle ({days})",
@@ -177,7 +179,7 @@
       "nobody": "Jeszcze nikt. Włącz komuś „Zajmuje się fakturami”.",
       "go_to_people": "Przejdź do osób",
       "credit_title": "Nadpłata",
-      "credit": "{amount} czeka na następną fakturę.",
+      "credit": "Na następną fakturę czeka {amount}. Na razie samodzielnie odejmujesz tę kwotę.",
       "missing": {
         "address": "Dodaj adres klienta.",
         "recipient": "Wybierz osobę, która dostaje faktury.",

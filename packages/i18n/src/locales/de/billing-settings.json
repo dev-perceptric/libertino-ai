@@ -10,6 +10,7 @@
       "address": "Tragen Sie Ihre Adresse ein.",
       "bank": "Tragen Sie Ihr Bankkonto ein.",
       "payment_days": "Wählen Sie, wie viele Tage Kunden zum Zahlen haben.",
+      "tax": "Sagen Sie uns, ob Sie Steuer auf Ihren Rechnungen berechnen.",
       "tax_number": "Tragen Sie Ihre Steuernummer ein."
     },
     "go_through": "Fragen durchgehen",
@@ -162,6 +163,7 @@
       "tab": "Abrechnung",
       "title": "Rechnungsangaben",
       "description": "Was auf den Rechnungen dieses Kunden steht.",
+      "read_only": "Sie können diese Angaben ansehen. Ändern kann sie jemand, der alle Beträge sieht.",
       "legal_name": "Firmenname",
       "legal_name_hint": "Lassen Sie das Feld leer, um {name} zu verwenden.",
       "payment_days_ours": "Wie üblich ({days})",
@@ -177,7 +179,7 @@
       "nobody": "Noch niemand. Schalten Sie „Bekommt Rechnungen“ für jemanden ein.",
       "go_to_people": "Zu Personen",
       "credit_title": "Zu viel bezahlt",
-      "credit": "{amount} wartet auf die nächste Rechnung.",
+      "credit": "Sie behalten {amount} für die nächste Rechnung. Vorerst ziehen Sie den Betrag selbst ab.",
       "missing": {
         "address": "Tragen Sie die Adresse des Kunden ein.",
         "recipient": "Wählen Sie, wer die Rechnungen bekommt.",

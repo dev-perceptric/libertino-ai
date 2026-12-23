@@ -10,6 +10,7 @@
       "address": "添加您的地址。",
       "bank": "添加您的银行账户。",
       "payment_days": "选择客户的付款期限。",
+      "tax": "告诉我们您的发票是否加税。",
       "tax_number": "添加您的税号。"
     },
     "go_through": "逐步填写",
@@ -162,6 +163,7 @@
       "tab": "账单",
       "title": "开票信息",
       "description": "显示在此客户发票上的内容。",
+      "read_only": "您可以查看这些信息。能查看所有金额的人可以更改。",
       "legal_name": "公司名称",
       "legal_name_hint": "留空则使用 {name}。",
       "payment_days_ours": "默认（{days}）",
@@ -177,7 +179,7 @@
       "nobody": "还没有人。请为某人开启“负责发票”。",
       "go_to_people": "前往联系人",
       "credit_title": "多付款项",
-      "credit": "{amount} 将用于其下一张发票。",
+      "credit": "您为其下一张发票保留了 {amount}。目前需要您自己扣除。",
       "missing": {
         "address": "请添加对方地址。",
         "recipient": "请选择接收发票的人。",
