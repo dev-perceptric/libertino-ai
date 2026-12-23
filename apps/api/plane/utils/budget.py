@@ -206,7 +206,12 @@ class BudgetSums:
     """The numbers of its lines, added up. Lines without a total or planned hours don't count towards what's left.
 
     So what's used is in two parts: ``total - used_of_total`` is what's left, and ``used_open`` is what was
-    used on lines without a total. The same goes for minutes.
+    used on lines without a total.
+
+    Hours that are over on one line never take from what's left on another, so with minutes these are apart too:
+    ``used_of_planned_minutes`` and ``left_minutes`` make up ``planned_minutes``, and ``over_minutes`` come on top.
+    With nothing left, ``left_minutes`` says how far it's over. Work that isn't billed has its own ``included``
+    numbers, because the client doesn't read about it. That way both read the same hours.
     """
 
     # The month of a retainer these are for, see ``plane.utils.budget_periods``
@@ -222,12 +227,23 @@ class BudgetSums:
         self.left = add_up(line.left for line in lines)
         self.worked = sum(line.worked for line in lines)
         self.used_minutes = sum(line.used_minutes for line in lines)
-        self.planned_minutes = add_up(line.planned_minutes for line in lines)
-        self.left_minutes = add_up(line.left_minutes for line in lines)
+        planned = [line for line in lines if line.planned_minutes is not None]
+        billed = [line for line in planned if line.line.billing != Billing.NOT_BILLED]
+        # Without anything to bill, the team's own hours are what the budget is about
+        self.planned_lines = billed or planned
+        included = [line for line in planned if line.line.billing == Billing.NOT_BILLED] if billed else []
+        self.planned_minutes = add_up(line.planned_minutes for line in self.planned_lines)
+        self.over_minutes = sum(max(0, -line.left_minutes) for line in self.planned_lines)
+        self.left_minutes = add_up(max(0, line.left_minutes) for line in self.planned_lines) or (
+            -self.over_minutes if self.planned_lines else None
+        )
+        self.included_minutes = add_up(line.planned_minutes for line in included)
+        self.included_left_minutes = add_up(line.left_minutes for line in included)
+        self.used_included_minutes = sum(line.used_minutes for line in included)
         self.used_of_total = sum((line.used for line in lines if line.total is not None), ZERO)
         self.used_open = self.used - self.used_of_total
-        self.used_of_planned_minutes = sum(line.used_minutes for line in lines if line.planned_minutes is not None)
-        self.used_open_minutes = self.used_minutes - self.used_of_planned_minutes
+        self.used_of_planned_minutes = sum(line.used_minutes for line in self.planned_lines) - self.over_minutes
+        self.used_open_minutes = sum(line.used_minutes for line in lines if line.planned_minutes is None)
 
     @property
     def is_past_end(self):
@@ -239,7 +255,8 @@ class BudgetSums:
         """Why someone should look at this budget: it's over, nearly used up, or past its end date."""
         if self.budget.state != BudgetState.ACTIVE:
             return ""
-        pairs = [(self.planned_minutes, self.left_minutes)]
+        used = self.used_of_planned_minutes + self.over_minutes
+        pairs = [(self.planned_minutes, (self.planned_minutes or 0) - used)]
         # A retainer earns its fee whether the hours are used or not
         if with_money and self.budget.kind != BudgetKind.RETAINER:
             # Only lines that time uses up. A cost, or a price that goes by the day, isn't a warning

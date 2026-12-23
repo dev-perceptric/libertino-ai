@@ -32,6 +32,7 @@ from plane.db.models import (
     ExtraHours,
     PeriodLength,
     PeriodState,
+    PriceUnit,
     ServicePeriod,
 )
 from plane.utils.budget import (
@@ -103,9 +104,16 @@ class PeriodSums(LineSums):
         return self.hours.available if self.rolls_over else planned_minutes_of(self.line)
 
     def _total(self):
-        self.fee = (super()._total() or ZERO) if self.period else ZERO
+        self.fee = self._fee() if self.period else ZERO
         self.extra = self._extra_amount()
         return self.fee + self.extra
+
+    def _fee(self):
+        fee = super()._total() or ZERO
+        if self.line.unit != PriceUnit.PIECE or not is_by_the_day(self.budget, self.period.starts_on):
+            return fee
+        # Hours were counted by the day already. Of one piece only the price can be
+        return self._round(by_the_day(fee, self.period.starts_on, self.budget.every))
 
     def _extra_amount(self):
         if not self.rolls_over or self.line.extra != ExtraHours.BILLED:
@@ -312,11 +320,24 @@ def period_of(day: date, every: str) -> tuple[date, date]:
     return date(day.year, month, 1), date(day.year + after // 13, (after - 1) % 12 + 1, 1) - timedelta(days=1)
 
 
-def by_the_day(quantity: Decimal, starts_on: date, every: str) -> Decimal:
-    """How much of a first period that starts halfway counts, when it's charged by the day."""
+def by_the_day(whole: Decimal, starts_on: date, every: str) -> Decimal:
+    """How much of a first period that starts halfway counts, when it's charged by the day. Not rounded yet."""
     first, last = period_of(starts_on, every)
-    share = Decimal(quantity) * ((last - starts_on).days + 1) / ((last - first).days + 1)
-    return share.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return Decimal(whole) * ((last - starts_on).days + 1) / ((last - first).days + 1)
+
+
+def is_by_the_day(budget, starts_on: date) -> bool:
+    """Whether the period that starts on this day is a first one that's charged by the day."""
+    return budget.is_first_by_day and starts_on == budget.starts_on
+
+
+def first_terms(quantity: Decimal, price: Decimal, unit: str, starts_on: date, every: str) -> tuple[Decimal, Decimal]:
+    """The quantity and the fee of a first period by the day. Hours are counted in hundredths, and then they make
+    the fee. A fee without hours is one piece, so there the amount goes by the day."""
+    if unit == PriceUnit.PIECE:
+        return quantity, by_the_day(quantity * price, starts_on, every)
+    quantity = by_the_day(quantity, starts_on, every).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return quantity, quantity * price
 
 
 def period_name(first_day: date, every: str, with_year: bool = False) -> str:
@@ -359,8 +380,8 @@ def terms_for(line, starts_on: date) -> dict:
     terms = {name: getattr(line, name) for name in TERMS}
     if terms["price"] is None:
         terms["price"] = client_price_of(line)
-    if line.budget.is_first_by_day and starts_on == line.budget.starts_on and line.quantity is not None:
-        terms["quantity"] = by_the_day(line.quantity, starts_on, line.budget.every)
+    if is_by_the_day(line.budget, starts_on) and line.quantity is not None:
+        terms["quantity"], _ = first_terms(line.quantity, ZERO, line.unit, starts_on, line.budget.every)
     return terms
 
 
@@ -386,8 +407,8 @@ def arrange_periods(budget, through: date | None = None, skip_missed: bool = Fal
 
     Opens the ones that are missing until today in the workspace, or until ``through``. Periods that ended stay
     as they are, whatever changed since. Ones that don't belong anymore go, unless they have time.
-    ``skip_missed`` is for a budget that's reopened: nothing ran in the meantime, so nobody owes a fee for it.
-    Call it inside a transaction. It takes turns with others who change this budget.
+    ``skip_missed`` is for a budget or a client that comes back: nothing ran in the meantime, so nobody owes a fee
+    for it. Call it inside a transaction. It takes turns with others who change this budget.
     """
     if budget.kind != BudgetKind.RETAINER:
         return
@@ -571,6 +592,15 @@ def start_line(line, applies_from: str, today: date) -> None:
     there = ServicePeriod.objects.filter(service=line).values("period_id")
     periods = line.budget.periods.filter(starts_on__gte=starts_on, state=PeriodState.OPEN).exclude(id__in=there)
     add_to_periods([line], periods)
+
+
+def planned_change(line, today: date) -> dict:
+    """The terms of this line for now that differ from its own, because a later period already has new ones."""
+    row = open_rows(line, first_day_changed(line.budget, "current", today)).first()
+    if row is None or row.period.starts_on > today:
+        return {}
+    own = terms_for(line, row.period.starts_on)
+    return {name: getattr(row, name) for name in TERMS if getattr(row, name) != own[name]}
 
 
 def stop_line(line, today: date) -> None:

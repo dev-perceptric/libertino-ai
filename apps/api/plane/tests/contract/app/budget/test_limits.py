@@ -227,12 +227,27 @@ class TestMonths:
         _use(item, plan, 40, "2026-07-02")
         [message], [(_, subject)] = check(plan)
         assert message["params"]["percent"] == 80
-        assert subject == "Design is 80% used (Care plan)"
+        assert subject == "Design is 80% used for July 2026 (Care plan)"
+        july = BudgetPeriod.objects.get(starts_on="2026-07-01")
+        assert message == {
+            "text_key": "budget_limits.notify.first_in",
+            "params": {
+                **{"line": "Design", "budget": "Care plan", "percent": 80},
+                **{"starts_on": "2026-07-01", "ends_on": "2026-07-31", "every": "month"},
+            },
+            "url": f"/northside/budgets/{plan['id']}/?period={july.id}",
+        }
         assert "That's 40h of 50h for July 2026." in mail.outbox[0].body.replace("\n", " ")
 
     def test_late_time_in_june_warns_about_june(self, item, plan, check):
         _use(item, plan, 40, "2026-06-05")
-        assert _keys(check(plan)[0]) == ["second"]
+        [message], [(_, subject)] = check(plan)
+        june = BudgetPeriod.objects.get(starts_on="2026-06-01")
+        assert (message["text_key"], message["url"]) == (
+            *("budget_limits.notify.second_in", f"/northside/budgets/{plan['id']}/?period={june.id}"),
+        )
+        assert subject == "Design is used up for June 2026 (Care plan)"
+        assert f"?period={june.id}" in str(mail.outbox[0].alternatives)
         assert "for June 2026" in mail.outbox[0].body.replace("\n", " ")
 
     def test_no_message_about_closed_months(self, item, plan, check):
@@ -269,6 +284,24 @@ class TestTheClientHears:
         assert self._to_client(check, budget) == []
         _use(item, budget, 40)
         assert self._to_client(check, budget) == ["You've used all your hours on Website"]
+
+    def test_hours_without_an_end_stay_out(self, admin, web, item, cleo, check):
+        lines = [DESIGN, {"name": "Support", "price": "90"}]
+        budget = admin.make_budget(lines, project_id=str(web.id), client_sees="hours", tells_client=True)
+        _use(item, budget, 35, line=1)
+        _use(item, budget, 31)
+        assert self._to_client(check, budget) == []
+        _use(item, budget, 32)
+        assert self._to_client(check, budget) == ["You've used 80% of your hours on Website"]
+        [email] = [email for email in mail.outbox if email.to == ["cleo@example.com"]]
+        assert "That's 32h of 40h." in email.body.replace("\n", " ")
+
+    def test_extra_hours_do_not_fill_another_line(self, admin, web, item, cleo, check):
+        """The same numbers as on their page: 40h of 60h, and 8h on top."""
+        lines = [DESIGN, {**DESIGN, "name": "Copy", "quantity": "20"}]
+        budget = admin.make_budget(lines, project_id=str(web.id), client_sees="hours", tells_client=True)
+        _use(item, budget, 48)
+        assert self._to_client(check, budget) == []
 
     def test_a_month_of_a_retainer(self, admin, web, item, cleo, check, clock):
         clock("2026-06-10")

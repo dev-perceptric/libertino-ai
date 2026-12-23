@@ -189,6 +189,10 @@ def budget_data(budget, sums, with_money):
         # What's used in two parts: of the planned hours or the total, and on lines that have none
         "used_of_planned_minutes": sums.used_of_planned_minutes,
         "used_open_minutes": sums.used_open_minutes,
+        # On top of the planned hours, and work that isn't billed
+        "over_minutes": sums.over_minutes,
+        "included_minutes": sums.included_minutes,
+        "included_left_minutes": sums.included_left_minutes,
         **(
             {
                 **money_data(sums, (*MONEY, "used_of_total", "used_open")),

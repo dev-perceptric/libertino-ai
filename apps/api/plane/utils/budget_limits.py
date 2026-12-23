@@ -35,7 +35,7 @@ from plane.utils.budget import budget_sums
 from plane.utils.budget_periods import left_on, period_name, retainer_periods, row_on, today_in
 from plane.utils.modules import module_on
 from plane.utils.notify import notify
-from plane.utils.portal_budget import client_periods, hours_lines, visible_budgets
+from plane.utils.portal_budget import client_hours, client_periods, visible_budgets
 from plane.utils.reporting.words import duration
 
 WHAT_HAPPENS = {
@@ -83,9 +83,14 @@ def warn(budget_id) -> None:
         for sums in client_periods([budget], today)[budget.id]:
             if sums.period and not takes_time(sums.period, today):
                 continue
-            lines = [line for line in hours_lines(sums) if line.available is not None]
-            used, available = (sum(getattr(line, name) for line in lines) for name in ("used", "available"))
-            if lines and warnings.reaches(used, available, sums.period):
+            hours = client_hours(sums)
+            if hours is None or hours["available_minutes"] is None:
+                continue
+            used, available = hours["used_minutes"], hours["available_minutes"]
+            if used >= available:
+                # Only then what's on top says that they're past their hours
+                used += hours["extra_minutes"]
+            if warnings.reaches(used, available, sums.period):
                 tell_client(budget, used, available, sums.period, warnings.percent)
 
 
@@ -141,19 +146,24 @@ def tell_owner(budget, line, period, percent) -> None:
     now = how_full(line.used_minutes, line.planned_minutes, percent)
     says = "used up" if now is None else f"{now}% used"
     month = f" for {period_name(period.starts_on, budget.every, with_year=True)}" if period else ""
+    # Someone reads this in the next month too, so it names the one it's about and opens it
+    text_key = f"budget_limits.notify.{'second' if now is None else 'first'}{'_in' if period else ''}"
+    dates = (
+        {"starts_on": str(period.starts_on), "ends_on": str(period.ends_on), "every": budget.every} if period else {}
+    )
     hours = f"That's {duration(line.used_minutes)} of {duration(line.planned_minutes)}{month}."
     notify(
         receivers,
         workspace=workspace,
         module="budgets",
         record=budget,
-        text_key=f"budget_limits.notify.{'second' if now is None else 'first'}",
-        params={"line": name, "budget": budget.name, **({} if now is None else {"percent": now})},
-        url=f"/{workspace.slug}/budgets/{budget.id}/",
+        text_key=text_key,
+        params={"line": name, "budget": budget.name, **({} if now is None else {"percent": now}), **dates},
+        url=f"/{workspace.slug}/budgets/{budget.id}/" + (f"?period={period.id}" if period else ""),
         project_id=budget.project_id,
         email={
-            "subject": f"{name} is {says} ({budget.name})",
-            "heading": f"{name} is {says}",
+            "subject": f"{name} is {says}{month} ({budget.name})",
+            "heading": f"{name} is {says}{month}",
             "body": f"{hours} {WHAT_HAPPENS[line.line.when_used_up]}",
             "button": "Open the budget",
         },
@@ -279,6 +289,7 @@ def _split(entry, line, left) -> TimeEntry | None:
         user=entry.user,
         date=entry.date,
         note=entry.note,
+        note_shared_with_id=entry.note_shared_with_id,
     )
     for part, (minutes, billed) in ((entry, first), (rest, second)):
         part.minutes, part.billable_minutes, part.is_billable = minutes, billed, billed > 0

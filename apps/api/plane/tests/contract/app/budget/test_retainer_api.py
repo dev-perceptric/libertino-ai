@@ -6,6 +6,7 @@
 
 import pytest
 
+from plane.bgtasks.budget_task import run_retainers
 from plane.db.models import Budget, BudgetPeriod, ClientCompany, Service
 from plane.tests.contract.app.budget.conftest import HOUR, Person
 from plane.tests.factories import UserFactory, WorkspaceFactory, WorkspaceMemberFactory
@@ -129,6 +130,11 @@ class TestTheFirstMonth:
         }
         whole = admin.ok("get", self.PATH.replace("06-15", "06-01"))
         assert (whole["is_partial"], whole["by_day"]["quantity"]) == (False, "40.00")
+        # A fee is one piece, and only the amount is rounded
+        fee = self.PATH.replace("unit=hour", "unit=piece").replace("quantity=40", "quantity=1")
+        assert admin.ok("get", fee)["by_day"] == {"quantity": "1.00", "amount": "53.33"}
+        fee = "budgets/first-month/?every=year&starts_on=2026-12-31&quantity=1&unit=piece&price=50000&currency=USD"
+        assert admin.ok("get", fee)["by_day"]["amount"] == "136.99"
         yen = admin.ok("get", self.PATH.replace("USD", "JPY").replace("price=100", "price=10000"))
         assert yen["full"]["amount"] == "400000"
         assert admin.call("get", "budgets/first-month/?every=day").status_code == 400
@@ -141,10 +147,24 @@ class TestTheFirstMonth:
         clock("2026-06-20")
         lines = [DESIGN, HOSTING]
         plan = admin.make_retainer(lines, project_id=str(web.id), starts_on="2026-06-15", is_first_by_day=True)
-        assert [line["month"]["fee"] for line in plan["lines"]] == ["2133.00", "106.00"]
+        assert [line["month"]["fee"] for line in plan["lines"]] == ["2133.00", "106.67"]
+        assert plan["lines"][1]["quantity"] == "1.00"
         assert plan["lines"][0]["upcoming"]["quantity"] == "40.00"
         in_full = admin.ok("patch", _url(plan), {"is_first_by_day": False})
         assert [line["month"]["fee"] for line in in_full["lines"]] == ["4000.00", "200.00"]
+
+    def test_a_fee_of_two_days(self, admin, web, bakery, clock):
+        clock("2026-07-31")
+        line = {**HOSTING, "price": "10000"}
+        plan = admin.make_retainer([line], project_id=str(web.id), starts_on="2026-07-30", is_first_by_day=True)
+        month = plan["lines"][0]["month"]
+        assert (month["fee"], plan["earned"], plan["lines"][0]["quantity"]) == ("645.16", "645.16", "1.00")
+        # New terms for this month are by the day too
+        answer = _change(admin, plan, price="20000", applies_from="current", is_confirmed=True)
+        assert answer.data["lines"][0]["month"]["fee"] == "1290.32"
+        clock("2026-08-01")
+        run_retainers()
+        assert admin.budget(plan)["total"] == "20000.00"
 
 
 class TestChangingTheTerms:
@@ -249,6 +269,54 @@ class TestChangingTheTerms:
             "This line is part of earlier months. Close it instead: it takes no more time, "
             "and its fee stops after this month."
         )
+
+    def test_how_a_line_bills_stays_once_a_month_is_over(self, admin, web, bakery, clock):
+        """Those two aren't kept per month, so a change would rewrite every one of them."""
+        clock("2026-05-10")
+        lines = [DESIGN, HOSTING, {"name": "Calls", "quantity": "5", "price": "10"}]
+        plan = admin.make_retainer(lines, project_id=str(web.id), starts_on="2026-05-01")
+        assert _change(admin, plan, line=1, billing="cost", applies_from="current").status_code == 200
+        plan = _change(admin, admin.budget(plan), line=1, billing="fixed", applies_from="current").data
+        clock("2026-06-20")
+        before = _month(admin, plan, "2026-05-01")
+        error = "This line is part of earlier months. Close it, and add a new line instead."
+        not_billed = {"billing": "not_billed", "unit": "hour"}
+        for line, change in ((1, {"billing": "cost"}), (1, not_billed), (2, {"unit": "day"})):
+            answer = _change(admin, plan, line=line, **change, applies_from="current", is_confirmed=True)
+            assert (answer.status_code, answer.data.get("error")) == (400, error)
+        assert _month(admin, plan, "2026-05-01") == before
+        # Sending what it is already changes nothing
+        assert _change(admin, plan, line=1, billing="fixed", unit="piece", name="Servers").status_code == 200
+
+    def test_bringing_next_months_terms_forward(self, admin, plan):
+        plan = _change(admin, plan, price="120", applies_from="next").data
+        assert plan["lines"][0]["upcoming"]["price"] == "120.00"
+        answer = _change(admin, plan, price="120", applies_from="current")
+        assert (answer.status_code, answer.data["before"], answer.data["after"]) == (409, "4000.00", "4800.00")
+        line = _change(admin, plan, price="120", applies_from="current", is_confirmed=True).data["lines"][0]
+        assert (line["price"], line["month"]["fee"], line["upcoming"]) == ("120.00", "4800.00", None)
+
+    def test_bringing_one_term_forward_leaves_the_others(self, admin, plan):
+        plan = _change(admin, plan, price="120", quantity="50", unused="roll_over", applies_from="next").data
+        line = _change(admin, plan, unused="roll_over", applies_from="current").data["lines"][0]
+        assert (line["unused"], line["price"], line["quantity"]) == ("roll_over", "100.00", "40.00")
+        assert (line["upcoming"]["price"], line["upcoming"]["quantity"]) == ("120.00", "50.00")
+
+    def test_a_change_for_next_month_can_be_taken_back(self, admin, plan):
+        plan = _change(admin, plan, price="120", applies_from="next").data
+        line = _change(admin, plan, price="100", applies_from="next").data["lines"][0]
+        assert (line["price"], line["upcoming"]) == ("100.00", None)
+
+    def test_reopening_a_line_in_this_month_or_the_next(self, admin, plan, item, clock):
+        plan = _change(admin, plan, is_closed=True).data
+        clock("2026-08-10")
+        plan = admin.budget(admin.ok("post", _url(plan, "periods")))
+        later = _change(admin, plan, is_closed=False).data
+        assert (later["lines"][0]["month"], str(later["lines"][0]["upcoming"]["starts_on"])) == (None, "2026-09-01")
+        plan = _change(admin, later, is_closed=True).data
+        now = _change(admin, plan, is_closed=False, applies_from="current", is_confirmed=True).data
+        assert (now["lines"][0]["month"]["fee"], now["total"]) == ("4000.00", "4000.00")
+        assert admin.log(item, date="2026-08-10", service_id=plan["lines"][0]["id"]).status_code == 201
 
 
 class TestPauseStopAndOpenEarly:

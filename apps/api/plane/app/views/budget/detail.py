@@ -130,7 +130,7 @@ class BudgetDetailView(BudgetBaseView):
                 "starts_on": month.period.starts_on,
                 "ends_on": month.period.ends_on,
                 "state": month.period.state,
-                "used_minutes": month.used_minutes,
+                "used_minutes": month.used_minutes - month.used_included_minutes,
                 "available_minutes": month.planned_minutes,
                 "extra_minutes": month.extra_minutes,
             }
@@ -145,7 +145,7 @@ class BudgetDetailView(BudgetBaseView):
     def runs_out_on(self, budget, sums, days):
         """When the hours are used up at this pace. In a retainer that only says something about this month."""
         # Only lines with planned hours can run out
-        planned = {line.line.id for line in sums.lines if line.planned_minutes}
+        planned = {line.line.id for line in sums.planned_lines}
         day = runs_out_on(
             [(day, minutes) for line_id, day, minutes in days if line_id in planned], sums.left_minutes, self.today
         )

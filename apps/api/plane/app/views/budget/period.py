@@ -22,7 +22,7 @@ from plane.utils.budget_history import record_correction, record_period
 from plane.utils.budget_limits import budget_changed
 from plane.utils.budget_periods import (
     arrange_periods,
-    by_the_day,
+    first_terms,
     next_start,
     period_name,
     period_of,
@@ -59,8 +59,11 @@ class FirstMonthEndpoint(BudgetBaseView):
         data = serializer.validated_data
         first, last = period_of(data["starts_on"], data["every"])
 
-        def costs(quantity):
-            return {"quantity": str(quantity), "amount": amount_text(quantity * data["price"], data["currency"])}
+        def costs(quantity, amount):
+            return {"quantity": str(quantity), "amount": amount_text(amount, data["currency"])}
+
+        agreed = [data[name] for name in ("quantity", "price")]
+        by_day = first_terms(*agreed, data["unit"], data["starts_on"], data["every"])
 
         return Response(
             {
@@ -69,8 +72,8 @@ class FirstMonthEndpoint(BudgetBaseView):
                 "is_partial": data["starts_on"] != first,
                 "days": (last - data["starts_on"]).days + 1,
                 "of_days": (last - first).days + 1,
-                "full": costs(data["quantity"]),
-                "by_day": costs(by_the_day(data["quantity"], data["starts_on"], data["every"])),
+                "full": costs(data["quantity"], data["quantity"] * data["price"]),
+                "by_day": costs(*by_day),
             }
         )
 

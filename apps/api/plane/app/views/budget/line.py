@@ -30,18 +30,20 @@ from plane.db.models import (
     UnusedHours,
     WhenUsedUp,
 )
-from plane.utils.budget import LineSums, live_time, usual_price
+from plane.utils.budget import ZERO, LineSums, live_time, usual_price
 from plane.utils.budget_history import (
     line_facts,
     month_changed,
     record_deleted_line,
     record_line,
+    record_moved_lines,
     record_new_lines,
     record_section,
     section_facts,
+    term_facts,
 )
 from plane.utils.budget_limits import budget_changed
-from plane.utils.budget_periods import TERMS, change_terms, retainer_periods, start_line, stop_line
+from plane.utils.budget_periods import TERMS, change_terms, planned_change, retainer_periods, start_line, stop_line
 from plane.utils.client_portal import person_name
 
 MAX_LINES = 200
@@ -173,6 +175,12 @@ def add_lines(budget, rows):
     return lines
 
 
+def earlier_months(line, today):
+    """What this line keeps for the months that are over."""
+    months = ServicePeriod.objects.filter(service=line, period__ends_on__lt=today, period__deleted_at__isnull=True)
+    return months.exclude(period__state=PeriodState.SKIPPED)
+
+
 class BudgetLinesEndpoint(BudgetDetailView):
     @allow_permission(TEAM, level="WORKSPACE")
     def post(self, request, slug, budget_id):
@@ -217,7 +225,11 @@ class BudgetLineEndpoint(BudgetDetailView):
             )
         before = line_facts(line)
         if budget.kind == BudgetKind.RETAINER:
-            self.change_month(budget, line, data)
+            today = self.day_there(budget)
+            # A change that waits for next month is on the line already. In this month's history, this month counts
+            now = planned_change(line, today) if data.get("applies_from") == "current" else {}
+            changed = self.change_month(budget, line, data)
+            before |= term_facts({name: value for name, value in now.items() if name in changed})
         else:
             self.change_one_off(budget, line, data)
         month = month_changed(line, data.get("applies_from", "next"), self.day_there(budget))
@@ -240,27 +252,44 @@ class BudgetLineEndpoint(BudgetDetailView):
         line.save()
 
     def change_month(self, budget, line, data):
-        """New terms start with the next month, or with this one when someone says so. Earlier ones keep theirs."""
+        """New terms start with the next month, or with this one when someone says so. Earlier ones keep theirs.
+
+        Answers which terms changed.
+        """
         today = self.day_there(budget)
         old = {name: getattr(line, name) for name in ("billing", "unit", *TERMS)}
         was_closed = line.closed_at is not None
         before = self.month_of(budget, line, today)
         fill_line(line, budget, data)
-        if (line.billing, line.unit) != (old["billing"], old["unit"]) and line.time_entries.exists():
-            refuse("This line has time on it. Close it, and add a new line instead.")
+        if (line.billing, line.unit) != (old["billing"], old["unit"]):
+            if line.time_entries.exists():
+                refuse("This line has time on it. Close it, and add a new line instead.")
+            # These two aren't kept per month, so they would change what earlier ones came to
+            if earlier_months(line, today).exists():
+                refuse(
+                    f"This line is part of earlier {budget.every}s. Close it, and add a new line instead.",
+                )
+        applies_from = data.get("applies_from", "next")
         line.version += 1
         line.save()
         # A price that's left out follows the client, and what they pay may have changed since. Only typing counts
         changed = {name for name in TERMS if getattr(line, name) != old[name]}
-        change_terms(line, data.get("applies_from", "next"), today, changed)
+        if applies_from == "current":
+            # What was saved for next month is brought forward by typing it again
+            changed |= set(TERMS) & set(data)
+            changed |= {"unused_lasts"} if "unused" in changed else set()
+        change_terms(line, applies_from, today, changed)
         if line.closed_at and not was_closed:
             stop_line(line, today)
         elif was_closed and not line.closed_at:
-            start_line(line, "next", today)
+            start_line(line, applies_from, today)
         after = self.month_of(budget, line, today)
-        if before and after and before.total != after.total:
+        # A line that's back in this month brings its fee
+        total = before.total if before else ZERO
+        if after and (before or was_closed) and total != after.total:
             error = f"This changes the fee of this {budget.every}."
-            self.ask_about_price(budget, before.total, after.total, after.used_minutes, data, error)
+            self.ask_about_price(budget, total, after.total, after.used_minutes, data, error)
+        return changed
 
     @staticmethod
     def month_of(budget, line, today):
@@ -289,17 +318,12 @@ class BudgetLineEndpoint(BudgetDetailView):
             line = Service.objects.select_for_update().get(pk=line_id, budget=budget)
             if TimeEntry.objects.filter(service=line).exists():
                 refuse("This line has time on it. Close it instead, so nobody adds more.")
-            months = ServicePeriod.objects.filter(service=line, period__deleted_at__isnull=True)
-            if (
-                months.filter(period__ends_on__lt=self.day_there(budget))
-                .exclude(period__state=PeriodState.SKIPPED)
-                .exists()
-            ):
+            if earlier_months(line, self.day_there(budget)).exists():
                 refuse(
                     f"This line is part of earlier {budget.every}s. Close it instead: it takes no more time, "
                     f"and its fee stops after this {budget.every}."
                 )
-            months.delete()
+            ServicePeriod.objects.filter(service=line, period__deleted_at__isnull=True).delete()
             line.work_items.all().delete()
             line.budget = budget
             record_deleted_line(line, actor=request.user)
@@ -363,11 +387,16 @@ class BudgetOrderEndpoint(BudgetDetailView):
             for section in sections:
                 section.sort_order = section_places.get(section.id, len(section_places) + section.sort_order)
             BudgetSection.objects.bulk_update(sections, ["sort_order"])
-            known = {section.id for section in sections}
+            known = {section.id: section for section in sections}
+            moved = []
             lines = list(budget.services.select_for_update())
             for line in lines:
                 place, section_id = line_places.get(line.id, (len(line_places) + line.sort_order, line.section_id))
                 line.sort_order = place
-                line.section_id = section_id if section_id in known else None
+                section_id = section_id if section_id in known else None
+                if section_id != line.section_id:
+                    moved.append((line, known.get(line.section_id), known.get(section_id)))
+                line.section_id = section_id
             Service.objects.bulk_update(lines, ["sort_order", "section_id"])
+            record_moved_lines(budget, moved, actor=request.user)
         return self.detail(budget_id)

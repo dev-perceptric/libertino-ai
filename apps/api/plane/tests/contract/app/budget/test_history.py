@@ -157,6 +157,24 @@ class TestALine:
         admin.ok("delete", _url(plan, "sections", section_id))
         assert _newest(admin, plan) == {"section": (all_work, None)}
 
+    def test_dragging_a_line_to_a_section(self, admin, plan):
+        plan = admin.ok("post", _url(plan, "sections"), {"name": "Work"})
+        work, line = {"id": plan["sections"][0]["id"], "name": "Work"}, plan["lines"][0]
+        order = {"sections": [work["id"]], "lines": [{"id": line["id"], "section_id": work["id"]}]}
+        admin.ok("post", _url(plan, "order"), order)
+        about = {"id": line["id"], "name": "Design"}
+        assert _newest(admin, plan) == {"line_section": ({**about, "value": None}, {**about, "value": work})}
+        rows = len(_history(admin, plan))
+        # The order itself isn't in it
+        admin.ok("post", _url(plan, "order"), order)
+        assert len(_history(admin, plan)) == rows
+
+    def test_terms_that_are_brought_forward(self, admin, plan):
+        plan = _change(admin, plan, price="120").data
+        _change(admin, plan, price="120", applies_from="current", is_confirmed=True)
+        about = {"id": plan["lines"][0]["id"], "name": "Design", "month": "2026-06-01"}
+        assert _newest(admin, plan) == {"line_price": ({**about, "value": "100.00"}, {**about, "value": "120.00"})}
+
     def test_corrections(self, admin, plan):
         line = plan["lines"][0]
         path = _url(plan, "periods", plan["period"]["id"], "lines", line["id"], "correction")

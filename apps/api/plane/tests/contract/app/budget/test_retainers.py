@@ -17,7 +17,7 @@ from plane.bgtasks.budget_task import run_retainers
 from plane.db.models import Budget, BudgetPeriod, Service, TimeEntry
 from plane.tests.contract.app.budget.conftest import HOUR
 from plane.utils import budget_periods
-from plane.utils.budget_periods import arrange_periods, by_the_day, period_of, today_in
+from plane.utils.budget_periods import arrange_periods, first_terms, period_of, today_in
 from plane.utils.modules import turn_off, turn_on
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -82,8 +82,10 @@ class TestTheCalendar:
         assert period_of(first, every) == period_of(last, every) == (first, last)
 
     def test_first_month_by_the_day(self, retainer):
-        assert by_the_day(Decimal(40), date(2026, 6, 15), "month") == Decimal("21.33")
-        assert by_the_day(Decimal(1), date(2026, 6, 15), "month") == Decimal("0.53")
+        hours = first_terms(Decimal(40), Decimal(100), "hour", date(2026, 6, 15), "month")
+        assert hours == (Decimal("21.33"), Decimal("2133"))
+        quantity, fee = first_terms(Decimal(1), Decimal(200), "piece", date(2026, 6, 15), "month")
+        assert (quantity, round(fee, 2)) == (1, Decimal("106.67"))
         with freeze_time("2026-07-05"):
             budget = retainer(starts_on=date(2026, 6, 15), is_first_by_day=True)
             in_full = retainer(starts_on=date(2026, 6, 15))
@@ -147,7 +149,8 @@ class TestMonthsOpen:
             run_retainers()
         assert months(budget) == [6, 7, 8]
 
-    def test_an_archived_client(self, retainer, bakery):
+    def test_an_archived_client(self, admin, retainer, bakery):
+        """Nothing ran while they were archived, so nobody owes a fee for it."""
         with freeze_time("2026-06-20"):
             budget = retainer()
         with freeze_time("2026-08-05"):
@@ -155,10 +158,11 @@ class TestMonthsOpen:
             bakery.save()
             run_retainers()
             assert months(budget) == [6]
-            bakery.archived_at = None
-            bakery.save()
+        with freeze_time("2026-12-10"):
+            admin.ok("delete", f"clients/{bakery.id}/archive/")
+            assert (months(budget, *RAN), months(budget, "skipped")) == ([6, 12], [7, 8, 9, 10, 11])
             run_retainers()
-        assert months(budget) == [6, 7, 8]
+        assert months(budget, *RAN) == [6, 12]
 
     def test_one_that_fails_does_not_stop_the_others(self, retainer, monkeypatch):
         with freeze_time("2026-06-20"):
