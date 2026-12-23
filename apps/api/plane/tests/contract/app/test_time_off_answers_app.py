@@ -151,9 +151,10 @@ class TestCard:
         assert admin.get(address).data["total"] == 5
         with CaptureQueriesContext(connection) as few:
             admin.get(address)
+        expected = len(few)
         for _ in range(45):
             send(person())
-        with django_assert_num_queries(len(few)):
+        with django_assert_num_queries(expected):
             assert len(admin.get(address).data["results"]) == 50
 
     def test_the_number_in_the_top_bar_does_not_count_days(self, marco, lena, send, django_assert_max_num_queries):

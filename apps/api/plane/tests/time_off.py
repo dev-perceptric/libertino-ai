@@ -42,7 +42,11 @@ def clock(monkeypatch):
 def off(ws, clock):
     """Time off is on in this workspace, and has its four kinds."""
     turn_on(ws, "time_off")
-    return set_up(ws)
+    settings = set_up(ws)
+    # Whoever a test adds was here before, so they get the full number of days
+    settings.created_at += timedelta(minutes=1)
+    settings.save()
+    return settings
 
 
 @pytest.fixture

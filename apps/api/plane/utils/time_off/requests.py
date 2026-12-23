@@ -95,6 +95,8 @@ def others_of(row: TimeOff, states: Iterable[str]) -> list[TimeOff]:
     rows = time_off_rows(row.workspace_id).filter(
         between(first, last), person_id=row.person_id, state__in=states, kind__type=TimeOffType.AWAY
     )
+    # An open sick day that began earlier ends where these days begin
+    rows = rows.exclude(last_day=None, first_day__lt=first)
     return list(rows.exclude(pk=row.pk).order_by("first_day"))
 
 
