@@ -43,6 +43,8 @@ class KindOfWork(BaseModel):
 
 
 class BudgetState(models.TextChoices):
+    # Offered in a deal nobody agreed to yet. It shows nowhere but on that deal
+    PROPOSED = "proposed"
     ACTIVE = "active"
     # No new time, and its lines are locked
     FINISHED = "finished"

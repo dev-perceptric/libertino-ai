@@ -478,7 +478,7 @@ def claim_client_contacts(user):
     """
     with transaction.atomic():
         # Signed in twice at the same moment, each contact joins once
-        contacts = ClientContact.objects.select_for_update().filter(
+        contacts = ClientContact.objects.select_for_update(of=("self",)).filter(
             email__iexact=user.email, user__isnull=True, invited_at__isnull=False, company__deleted_at__isnull=True
         )
         for contact in contacts:
