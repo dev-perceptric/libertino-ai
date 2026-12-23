@@ -67,7 +67,6 @@
       "no_client": "Fără client",
       "hours": "Ore",
       "worth": "Valoare",
-      "worth_description": "La tariful actual al fiecărui client",
       "worth_no_rate": "Adăugați un tarif orar clienților ca să vedeți valoarea",
       "over": "Peste orele lor",
       "over_none": "Nimeni",
@@ -91,7 +90,6 @@
     },
     "client": {
       "hourly_rate": "Tarif orar ({currency})",
-      "hourly_rate_description": "Doar administratorii văd acest tarif. Puteți schimba moneda în setările spațiului de lucru.",
       "monthly_hours": "Ore pe lună",
       "monthly_hours_description": "Dacă plătește pentru un număr fix de ore, veți vedea câte au mai rămas.",
       "invalid_rate": "Introduceți o sumă, de exemplu 90.",

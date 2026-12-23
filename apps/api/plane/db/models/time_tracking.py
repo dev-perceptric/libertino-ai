@@ -30,6 +30,12 @@ class TimeEntry(ProjectBaseModel):
     note = models.CharField(max_length=500, blank=True)
     # Only counts while the work is for a client
     is_billable = models.BooleanField(default=True)
+    # What the client is billed. The same as ``minutes`` until someone changes it, and zero when it isn't billable
+    billable_minutes = models.PositiveIntegerField()
+    # The line of a budget it counts against. Empty: it isn't on a budget
+    service = models.ForeignKey(
+        "db.Service", on_delete=models.SET_NULL, related_name="time_entries", null=True, blank=True
+    )
 
     class Meta:
         indexes = [
@@ -39,6 +45,11 @@ class TimeEntry(ProjectBaseModel):
         verbose_name_plural = "Time Entries"
         db_table = "time_entries"
         ordering = ("-date", "-created_at")
+
+    def save(self, *args, **kwargs):
+        if self.billable_minutes is None:
+            self.billable_minutes = self.minutes if self.is_billable else 0
+        super().save(*args, **kwargs)
 
 
 class Timer(ProjectBaseModel):

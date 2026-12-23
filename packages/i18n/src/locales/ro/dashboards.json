@@ -81,7 +81,6 @@
     },
     "nobody": "Neatribuit",
     "others": "{count, plural, one {încă #} few {alte #} other {alte #}}",
-    "nothing": "Nu este nimic de afișat acum.",
-    "admins_only": "Doar administratorii pot vedea acest lucru."
+    "nothing": "Nu este nimic de afișat acum."
   }
 }

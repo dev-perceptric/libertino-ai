@@ -61,6 +61,7 @@ from plane.utils.client_portal import (
     portal_settings_data,
 )
 from plane.utils.host import base_host
+from plane.utils.money import Money
 
 TEAM = [ROLE.ADMIN, ROLE.MEMBER]
 # Older work the client can't see is listed so it can be shown, but a project can hold thousands
@@ -94,7 +95,7 @@ def contact_data(contact, with_token=False):
     }
 
 
-def company_data(company, is_admin=False, new_requests=None):
+def company_data(company, is_admin=False, with_money=False, new_requests=None):
     return {
         "id": str(company.id),
         "name": company.name,
@@ -102,9 +103,12 @@ def company_data(company, is_admin=False, new_requests=None):
         "project_ids": [str(row.project_id) for row in company.company_projects.all()],
         "shares_new_work": company.shares_new_work,
         "monthly_hours": company.monthly_hours,
-        # Money is for admins only
+        "currency": company.pays_in,
+        # Only for people who may see money
         **(
-            {"hourly_rate": float(company.hourly_rate) if company.hourly_rate is not None else None} if is_admin else {}
+            {"hourly_rate": float(company.hourly_rate) if company.hourly_rate is not None else None}
+            if with_money
+            else {}
         ),
         "new_requests": (new_requests or {}).get(company.id, 0),
         "contacts": [contact_data(contact, with_token=is_admin) for contact in company.contacts.all()],
@@ -121,6 +125,8 @@ class CompanySerializer(serializers.Serializer):
         max_digits=9, decimal_places=2, min_value=0, required=False, allow_null=True, coerce_to_string=False
     )
     monthly_hours = serializers.IntegerField(min_value=1, max_value=10000, required=False, allow_null=True)
+    # Empty: the workspace's currency
+    currency = serializers.RegexField(r"^[A-Z]{3}$", required=False, allow_blank=True)
 
 
 class NewClientSerializer(serializers.Serializer):
@@ -224,7 +230,8 @@ def share_existing_work(company, project):
 
 class ClientsBaseView(BaseAPIView):
     def companies(self, slug):
-        return ClientCompany.objects.filter(workspace__slug=slug).prefetch_related("company_projects", "contacts__user")
+        companies = ClientCompany.objects.filter(workspace__slug=slug).select_related("workspace")
+        return companies.prefetch_related("company_projects", "contacts__user")
 
     def is_workspace_admin(self, slug):
         return WorkspaceMember.objects.filter(
@@ -243,7 +250,8 @@ class ClientsBaseView(BaseAPIView):
 
     def company_response(self, slug, company_id, status_code=status.HTTP_200_OK):
         company = self.companies(slug).get(pk=company_id)
-        return Response(company_data(company, is_admin=True, new_requests=self.new_requests(slug)), status=status_code)
+        data = company_data(company, is_admin=True, with_money=True, new_requests=self.new_requests(slug))
+        return Response(data, status=status_code)
 
     def save_company(self, slug, company, data):
         """Create or update a company and the projects its work lives in."""
@@ -255,6 +263,7 @@ class ClientsBaseView(BaseAPIView):
             company.shares_new_work = data.get("shares_new_work", company.shares_new_work)
             company.hourly_rate = data.get("hourly_rate", company.hourly_rate)
             company.monthly_hours = data.get("monthly_hours", company.monthly_hours)
+            company.currency = data.get("currency", company.currency)
             if project_ids is not None:
                 # An admin can only open projects they work in to a client
                 allowed = visible_project_ids(self.request.user, slug)
@@ -287,7 +296,8 @@ class ClientsEndpoint(ClientsBaseView):
     def get(self, request, slug):
         is_admin = self.is_workspace_admin(slug)
         new_requests = self.new_requests(slug)
-        return Response([company_data(company, is_admin, new_requests) for company in self.companies(slug)])
+        with_money = Money(request.user, slug).sees_all
+        return Response([company_data(company, is_admin, with_money, new_requests) for company in self.companies(slug)])
 
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def post(self, request, slug):
@@ -359,6 +369,8 @@ class ClientEndpoint(ClientsBaseView):
     def delete(self, request, slug, company_id):
         """Close the client's access. The work items stay with the team."""
         company = ClientCompany.objects.get(pk=company_id, workspace__slug=slug)
+        if company.budgets.exists():
+            return bad_request("This client has budgets. Delete those first, or remove the client's people instead.")
         with transaction.atomic():
             company.contacts.all().delete()
             company.delete()

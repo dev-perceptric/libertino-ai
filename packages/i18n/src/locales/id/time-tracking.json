@@ -67,7 +67,6 @@
       "no_client": "Tanpa klien",
       "hours": "Jam",
       "worth": "Nilai",
-      "worth_description": "Dengan tarif setiap klien saat ini",
       "worth_no_rate": "Tambahkan tarif per jam ke klien Anda untuk melihat ini",
       "over": "Melebihi jatah jam",
       "over_none": "Tidak ada",
@@ -91,7 +90,6 @@
     },
     "client": {
       "hourly_rate": "Tarif per jam ({currency})",
-      "hourly_rate_description": "Hanya admin yang melihat ini. Anda bisa mengubah mata uang di pengaturan ruang kerja.",
       "monthly_hours": "Jam per bulan",
       "monthly_hours_description": "Jika mereka membayar untuk jumlah jam tertentu, Anda akan melihat berapa yang tersisa.",
       "invalid_rate": "Masukkan jumlah, misalnya 90.",

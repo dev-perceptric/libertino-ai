@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import type { TMoneyAccess } from "./budget";
 import type { TPaginationInfo } from "./common";
 import type { ICycle } from "./cycle";
 import type { TUserPermissions } from "./enums";
@@ -36,6 +37,8 @@ export interface IWorkspace {
   timezone: string;
   /** ISO code, for what the team's hours are worth. */
   currency: string;
+  /** What a day counts for in a budget */
+  hours_per_day: string;
 }
 
 export interface IWorkspaceLite {
@@ -94,6 +97,8 @@ export interface IWorkspaceMember {
   display_name?: string;
   last_login_medium?: TLoginMediums;
   is_active?: boolean;
+  /** Only for admins. */
+  money_access?: TMoneyAccess;
 }
 
 export interface IWorkspaceMemberMe {
@@ -109,6 +114,8 @@ export interface IWorkspaceMemberMe {
   view_props: IWorkspaceViewProps;
   workspace: string;
   draft_issue_count: number;
+  /** Whose amounts this person sees */
+  money_access: TMoneyAccess;
 }
 
 export interface ILastActiveWorkspaceDetails {

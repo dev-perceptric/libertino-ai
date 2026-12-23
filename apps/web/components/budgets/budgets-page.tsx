@@ -1,0 +1,274 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import { useState } from "react";
+import { sortBy, uniqBy } from "lodash-es";
+import { observer } from "mobx-react";
+import Link from "next/link";
+// plane imports
+import { Button } from "@makeplane/propel/components/button";
+import { SelectField } from "@makeplane/propel/components/select-field";
+import { PieOutline } from "@makeplane/propel/icons";
+import { Breadcrumbs } from "@plane/blocks/breadcrumb";
+import { EmptyStateDetailed } from "@plane/blocks/empty-state";
+import { Header } from "@plane/blocks/layout";
+import { useTranslation } from "@plane/i18n";
+import type { TBudget, TBudgetState } from "@plane/types";
+// components
+import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
+import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
+import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
+import type { DataTableColumn } from "@/components/common/data-table";
+import { DataTable } from "@/components/common/data-table";
+import { AppHeader } from "@/components/core/app-header";
+import { ContentWrapper } from "@/components/core/content-wrapper";
+import { PageHead } from "@/components/core/page-title";
+import { today } from "@/components/time-tracking/helper";
+// helpers
+import type { TCsvColumn } from "@/helpers/csv.helper";
+import { downloadCsv } from "@/helpers/csv.helper";
+// hooks
+import { useWorkspace } from "@/hooks/store/use-workspace";
+import { useUserPermissions } from "@/hooks/store/user";
+import { useBudgets } from "@/hooks/use-budgets";
+// local imports
+import { AttentionBadge } from "./attention-badge";
+import { BudgetBar } from "./budget-bar";
+import { useDay, useHoursLabel, useMoney, useMoneyLabel } from "./helper";
+import { NewBudgetWizard } from "./new-budget-wizard";
+
+const ALL = "all";
+const STATES: (TBudgetState | typeof ALL)[] = ["active", "finished", ALL];
+
+const toHours = (minutes: number | null) => (minutes === null ? "" : Number((minutes / 60).toFixed(2)));
+
+/** Every budget with what's left, the ones that need a look first. */
+export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug: string }) {
+  const { workspaceSlug } = props;
+  // states
+  const [state, setState] = useState<TBudgetState | typeof ALL>("active");
+  const [client, setClient] = useState(ALL);
+  const [isWizardOpen, setIsWizardOpen] = useState(false);
+  // store hooks
+  const { currentWorkspace } = useWorkspace();
+  const { workspaceUserInfo } = useUserPermissions();
+  // hooks
+  const { data, error, mutate, canView } = useBudgets(workspaceSlug);
+  const { t } = useTranslation();
+  const formatDay = useDay();
+  const formatMoney = useMoney();
+  const getHoursLabel = useHoursLabel();
+  const getMoneyLabel = useMoneyLabel();
+  if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
+  // derived values
+  const budgets = data?.budgets ?? [];
+  const canCreate = Boolean(data?.can_create);
+  const clients = sortBy(uniqBy(budgets, "client_id"), ({ client_name }) => client_name.toLowerCase());
+  const rows = budgets.filter(
+    (budget) => (state === ALL || budget.state === state) && (client === ALL || budget.client_id === client)
+  );
+  const showsMoney = rows.some(({ used }) => used !== undefined);
+  const newBudget = canCreate && (
+    <Button variant="primary" size="md" stretch="auto" label={t("budgets.new")} onClick={() => setIsWizardOpen(true)} />
+  );
+
+  const columns: DataTableColumn<TBudget>[] = [
+    {
+      key: "name",
+      content: t("budgets.list.name"),
+      tdRender: (budget) => (
+        <span className="flex max-w-72 min-w-44 flex-col">
+          <Link
+            href={`/${workspaceSlug}/budgets/${budget.id}/`}
+            className="truncate text-body-xs-medium text-primary hover:underline"
+          >
+            {budget.name}
+          </Link>
+          <span className="truncate text-caption-md-regular text-tertiary">
+            {[`#${budget.number}`, budget.client_name, budget.project_name].filter(Boolean).join(" · ")}
+          </span>
+        </span>
+      ),
+    },
+    {
+      key: "hours",
+      content: t("budgets.list.hours"),
+      tdRender: (budget) => (
+        <span className="flex w-44 flex-col gap-1.5 py-1">
+          <span className="text-body-xs-regular text-secondary tabular-nums">{getHoursLabel(budget)}</span>
+          {budget.planned_minutes !== null && (
+            <BudgetBar
+              used={budget.used_minutes}
+              total={budget.planned_minutes}
+              label={`${budget.name}: ${getHoursLabel(budget)}`}
+            />
+          )}
+        </span>
+      ),
+    },
+    ...(showsMoney
+      ? [
+          {
+            key: "money",
+            content: t("budgets.list.money"),
+            tdRender: ({ used, left, total, currency }: TBudget) =>
+              used === undefined ? (
+                <span className="text-body-xs-regular text-tertiary">–</span>
+              ) : (
+                <span className="flex min-w-36 flex-col tabular-nums">
+                  <span className="text-body-xs-regular text-secondary">
+                    {getMoneyLabel({ used, left: left ?? null }, currency)}
+                  </span>
+                  {total && (
+                    <span className="text-caption-md-regular text-tertiary">
+                      {t("budgets.left.money_used_of", {
+                        used: formatMoney(used, currency),
+                        total: formatMoney(total, currency),
+                      })}
+                    </span>
+                  )}
+                </span>
+              ),
+          },
+        ]
+      : []),
+    {
+      key: "ends",
+      content: t("budgets.list.ends"),
+      tdRender: ({ ends_on }) => (
+        <span className="text-body-xs-regular whitespace-nowrap text-secondary">
+          {ends_on ? formatDay(ends_on) : "–"}
+        </span>
+      ),
+    },
+    {
+      key: "attention",
+      content: "",
+      tdRender: (budget) => (
+        <span className="flex justify-end">
+          <AttentionBadge budget={budget} />
+        </span>
+      ),
+    },
+  ];
+
+  const handleDownload = () => {
+    const csv: TCsvColumn<TBudget>[] = [
+      { label: t("budgets.list.number"), value: ({ number }) => number },
+      { label: t("budgets.list.name"), value: ({ name }) => name },
+      { label: t("budgets.edit.client"), value: ({ client_name }) => client_name },
+      { label: t("budgets.edit.project"), value: ({ project_name }) => project_name ?? "" },
+      { label: t("budgets.list.state"), value: (budget) => t(`budgets.list.${budget.state}`) },
+      { label: t("budgets.list.starts"), value: ({ starts_on }) => starts_on ?? "" },
+      { label: t("budgets.list.ends"), value: ({ ends_on }) => ends_on ?? "" },
+      { label: t("budgets.list.planned_hours"), value: ({ planned_minutes }) => toHours(planned_minutes) },
+      { label: t("budgets.list.used_hours"), value: ({ used_minutes }) => toHours(used_minutes) },
+      { label: t("budgets.list.left_hours"), value: ({ left_minutes }) => toHours(left_minutes) },
+      ...(showsMoney
+        ? [
+            { label: t("budgets.list.currency"), value: ({ currency }: TBudget) => currency },
+            { label: t("budgets.list.total"), value: ({ total }: TBudget) => (total ? Number(total) : "") },
+            { label: t("budgets.list.used_money"), value: ({ used }: TBudget) => (used ? Number(used) : "") },
+            { label: t("budgets.list.left_money"), value: ({ left }: TBudget) => (left ? Number(left) : "") },
+          ]
+        : []),
+    ];
+    downloadCsv(`${workspaceSlug}-budgets-${today()}`, csv, rows);
+  };
+
+  return (
+    <>
+      <PageHead title={currentWorkspace?.name ? `${currentWorkspace.name} - ${t("budgets.title")}` : undefined} />
+      <NewBudgetWizard workspaceSlug={workspaceSlug} isOpen={isWizardOpen} onClose={() => setIsWizardOpen(false)} />
+      <AppHeader
+        header={
+          <Header>
+            <Header.LeftItem>
+              <Breadcrumbs>
+                <Breadcrumbs.Item
+                  component={
+                    <BreadcrumbLink
+                      label={t("budgets.title")}
+                      icon={<PieOutline className="size-4 text-tertiary" />}
+                      isLast
+                    />
+                  }
+                />
+              </Breadcrumbs>
+            </Header.LeftItem>
+            <Header.RightItem>
+              {budgets.length > 0 && (
+                <Button
+                  variant="secondary"
+                  size="md"
+                  stretch="auto"
+                  label={t("budgets.download")}
+                  disabled={rows.length === 0}
+                  onClick={handleDownload}
+                />
+              )}
+              {newBudget}
+            </Header.RightItem>
+          </Header>
+        }
+      />
+      <ContentWrapper>
+        {data && budgets.length === 0 ? (
+          <EmptyStateDetailed
+            align="center"
+            assetKey="estimate"
+            title={t("budgets.list.empty_title")}
+            description={t(canCreate ? "budgets.list.empty_description" : "budgets.list.empty_description_member")}
+            actions={
+              canCreate
+                ? [{ label: t("budgets.new"), variant: "primary", onClick: () => setIsWizardOpen(true) }]
+                : undefined
+            }
+          />
+        ) : (
+          <div className="flex flex-col gap-6 px-page-x py-6">
+            {data ? (
+              <>
+                <div className="flex flex-wrap items-center gap-2">
+                  <SelectField
+                    width="fit"
+                    size="md"
+                    aria-label={t("budgets.list.state")}
+                    options={STATES.map((value) => ({ value, label: t(`budgets.list.${value}`) }))}
+                    value={state}
+                    onValueChange={(value) => setState(value ?? ALL)}
+                  />
+                  {clients.length > 1 && (
+                    <SelectField
+                      width="fit"
+                      size="md"
+                      aria-label={t("budgets.edit.client")}
+                      options={[
+                        { value: ALL, label: t("time.report.all_clients") },
+                        ...clients.map(({ client_id, client_name }) => ({ value: client_id, label: client_name })),
+                      ]}
+                      value={client}
+                      onValueChange={(value) => setClient(value ?? ALL)}
+                    />
+                  )}
+                </div>
+                {rows.length > 0 ? (
+                  <DataTable<TBudget> columns={columns} data={rows} keyExtractor={({ id }) => id} />
+                ) : (
+                  <p className="text-body-sm-regular text-tertiary">{t("budgets.list.nothing")}</p>
+                )}
+              </>
+            ) : error ? (
+              <PortalLoadError onRetry={() => void mutate()} />
+            ) : (
+              <PortalListLoader />
+            )}
+          </div>
+        )}
+      </ContentWrapper>
+    </>
+  );
+});

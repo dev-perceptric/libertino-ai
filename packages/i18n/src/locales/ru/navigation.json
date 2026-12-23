@@ -31,6 +31,12 @@
     "epics": "Эпики",
     "upgrade_plan": "Апгрейд план",
     "plane_pro": "Плейн Про",
-    "business": "Бизнес"
+    "business": "Бизнес",
+    "groups": {
+      "clients": "Клиенты",
+      "work": "Работа",
+      "money": "Деньги",
+      "insights": "Аналитика"
+    }
   }
 }

@@ -81,7 +81,6 @@
     },
     "nobody": "담당자 없음",
     "others": "{count, plural, other {외 #개}}",
-    "nothing": "지금은 표시할 내용이 없습니다.",
-    "admins_only": "관리자만 볼 수 있습니다."
+    "nothing": "지금은 표시할 내용이 없습니다."
   }
 }

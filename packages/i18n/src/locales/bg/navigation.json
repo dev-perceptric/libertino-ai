@@ -31,6 +31,12 @@
     "epics": "Епици",
     "upgrade_plan": "Надграждане на плана",
     "plane_pro": "Libertino Pro",
-    "business": "Business"
+    "business": "Business",
+    "groups": {
+      "clients": "Клиенти",
+      "work": "Работа",
+      "money": "Пари",
+      "insights": "Анализи"
+    }
   }
 }

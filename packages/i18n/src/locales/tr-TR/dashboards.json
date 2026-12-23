@@ -81,7 +81,6 @@
     },
     "nobody": "Atanmamış",
     "others": "{count, plural, one {# diğer} other {# diğer}}",
-    "nothing": "Şu anda gösterilecek bir şey yok.",
-    "admins_only": "Bunu yalnızca yöneticiler görebilir."
+    "nothing": "Şu anda gösterilecek bir şey yok."
   }
 }

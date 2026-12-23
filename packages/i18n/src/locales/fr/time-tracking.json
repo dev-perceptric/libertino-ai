@@ -67,7 +67,6 @@
       "no_client": "Sans client",
       "hours": "Heures",
       "worth": "Valeur",
-      "worth_description": "Au taux horaire actuel de chaque client",
       "worth_no_rate": "Ajoutez un taux horaire à vos clients pour voir ce montant",
       "over": "Heures dépassées",
       "over_none": "Aucun client",
@@ -91,7 +90,6 @@
     },
     "client": {
       "hourly_rate": "Taux horaire ({currency})",
-      "hourly_rate_description": "Seuls les administrateurs voient ce taux. Vous pouvez changer la devise dans les paramètres de votre espace de travail.",
       "monthly_hours": "Heures par mois",
       "monthly_hours_description": "Si ce client paie pour un nombre d’heures fixe, vous verrez combien il en reste.",
       "invalid_rate": "Saisissez un montant, par exemple 90.",

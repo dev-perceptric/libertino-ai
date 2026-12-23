@@ -67,7 +67,6 @@
       "no_client": "Senza cliente",
       "hours": "Ore",
       "worth": "Valore",
-      "worth_description": "Alla tariffa attuale di ogni cliente",
       "worth_no_rate": "Aggiunga una tariffa oraria ai Suoi clienti per vedere questo dato",
       "over": "Oltre le ore previste",
       "over_none": "Nessuno",
@@ -91,7 +90,6 @@
     },
     "client": {
       "hourly_rate": "Tariffa oraria ({currency})",
-      "hourly_rate_description": "Solo gli amministratori la vedono. Può cambiare la valuta nelle impostazioni del Suo spazio di lavoro.",
       "monthly_hours": "Ore al mese",
       "monthly_hours_description": "Se il cliente paga per un numero fisso di ore, vedrà quante ne restano.",
       "invalid_rate": "Inserisca un importo, ad esempio 90.",

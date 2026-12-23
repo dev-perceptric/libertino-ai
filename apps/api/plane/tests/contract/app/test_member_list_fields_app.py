@@ -16,6 +16,8 @@ from plane.tests.factories import UserFactory
 
 ALLOWED = {"id", "member", "role"}
 NON_GUEST_WORKSPACE_FIELDS = ALLOWED | {"is_active", "created_at"}
+# Only admins see who may see money
+ADMIN_WORKSPACE_FIELDS = NON_GUEST_WORKSPACE_FIELDS | {"money_access"}
 PROJECT_LIST_FIELDS = ALLOWED | {"original_role", "created_at"}
 
 
@@ -82,7 +84,7 @@ class TestNonGuestMemberFields:
         assert response.status_code == 200
         assert response.data
         for row in response.data:
-            assert set(row) == NON_GUEST_WORKSPACE_FIELDS
+            assert set(row) == ADMIN_WORKSPACE_FIELDS
 
     def test_workspace_member_retrieve_keeps_is_active_and_created_at(self, session_client, workspace):
         member = WorkspaceMember.objects.filter(workspace=workspace, role=20).first()
@@ -90,7 +92,7 @@ class TestNonGuestMemberFields:
         response = session_client.get(f"/api/workspaces/{workspace.slug}/members/{member.id}/")
 
         assert response.status_code == 200
-        assert set(response.data) == NON_GUEST_WORKSPACE_FIELDS
+        assert set(response.data) == ADMIN_WORKSPACE_FIELDS
 
     def test_project_member_list_keeps_original_role_and_created_at(self, session_client, workspace, create_user):
         project = Project.objects.create(name="P2", identifier="PR2", workspace=workspace, created_by=create_user)

@@ -1,0 +1,162 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import { useState } from "react";
+// plane imports
+import { Button } from "@makeplane/propel/components/button";
+import { SelectField } from "@makeplane/propel/components/select-field";
+import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
+import type { TBudgetDetail } from "@plane/types";
+// components
+import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
+import { TimeEntriesTable } from "@/components/time-tracking/entries-table";
+// hooks
+import { useBudgetTime } from "@/hooks/use-budgets";
+// services
+import { BudgetService } from "@/services/budget.service";
+// local imports
+import type { TBudgetChanges } from "./use-budget-changes";
+
+const budgetService = new BudgetService();
+
+const PAGE = 50;
+
+type Props = { workspaceSlug: string; budget: TBudgetDetail; changes: TBudgetChanges };
+
+/** The time on this budget, and the hours in its project that landed nowhere. */
+export function BudgetTime(props: Props) {
+  const { workspaceSlug, budget } = props;
+  // states
+  const [limit, setLimit] = useState(PAGE);
+  // hooks
+  const { data, error, isLoading, mutate } = useBudgetTime(workspaceSlug, budget.id, "time", limit);
+  const { t } = useTranslation();
+  const getClientName = () => budget.client_name;
+
+  return (
+    <div className="flex flex-col gap-8">
+      {budget.unplaced_minutes > 0 && <UnplacedTime {...props} />}
+      <section className="flex flex-col gap-3">
+        {budget.unplaced_minutes > 0 && (
+          <h2 className="text-body-md-semibold text-primary">{t("budgets.tabs.time")}</h2>
+        )}
+        {data ? (
+          data.entries.length > 0 ? (
+            <TimeEntriesTable
+              workspaceSlug={workspaceSlug}
+              entries={data.entries}
+              getClientName={getClientName}
+              isInBudget
+            />
+          ) : (
+            <p className="text-body-sm-regular text-tertiary">
+              {t(budget.project_id ? "budgets.time.empty" : "budgets.time.empty_no_project")}
+            </p>
+          )
+        ) : error ? (
+          <PortalLoadError onRetry={() => void mutate()} />
+        ) : (
+          <PortalListLoader />
+        )}
+        {data && data.entries.length < data.total && (
+          <span className="self-center">
+            <Button
+              variant="secondary"
+              size="md"
+              stretch="auto"
+              label={t("time.report.show_more")}
+              loading={isLoading}
+              onClick={() => setLimit(limit + PAGE)}
+            />
+          </span>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function UnplacedTime(props: Props) {
+  const { workspaceSlug, budget, changes } = props;
+  // states
+  const [limit, setLimit] = useState(PAGE);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [lineId, setLineId] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  // hooks
+  const { data, isLoading } = useBudgetTime(workspaceSlug, budget.id, "unplaced", limit);
+  const { t } = useTranslation();
+  // derived values
+  const canPlace = budget.can_edit;
+  const lines = budget.lines.filter((line) => !line.is_closed && line.billing !== "cost");
+  const target = lineId ?? (lines.length === 1 ? lines[0].id : null);
+  // Entries that are gone in the meantime don't count
+  const picked = selected.filter((id) => data?.entries.some((entry) => entry.id === id));
+
+  const handlePlace = async () => {
+    if (!target) return;
+    setIsSaving(true);
+    const saved = await changes.run((params) =>
+      budgetService.placeTime(workspaceSlug, budget.id, { service_id: target, entry_ids: picked }, params)
+    );
+    setIsSaving(false);
+    if (!saved) return;
+    setSelected([]);
+    setToast({ type: "success", title: t("budgets.time.placed") });
+  };
+
+  if (!data) return <PortalListLoader />;
+
+  return (
+    <section className="flex flex-col gap-3">
+      <div className="flex flex-col gap-0.5">
+        <h2 className="text-body-md-semibold text-primary">{t("budgets.time.unplaced_title")}</h2>
+        <p className="text-body-sm-regular text-tertiary">{t("budgets.time.unplaced_description")}</p>
+      </div>
+      {canPlace && lines.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <SelectField
+            size="md"
+            width="fit"
+            aria-label={t("budgets.line.label")}
+            placeholder={t("budgets.time.pick_line")}
+            options={lines.map(({ id, name }) => ({ value: id, label: name }))}
+            value={target}
+            onValueChange={setLineId}
+          />
+          <Button
+            variant="primary"
+            size="md"
+            stretch="auto"
+            label={t("budgets.time.place", { count: picked.length })}
+            loading={isSaving}
+            disabled={picked.length === 0 || !target}
+            onClick={() => void handlePlace()}
+          />
+        </div>
+      )}
+      <TimeEntriesTable
+        workspaceSlug={workspaceSlug}
+        entries={data.entries}
+        getClientName={() => budget.client_name}
+        selection={canPlace && lines.length > 0 ? { selected: picked, onChange: setSelected } : undefined}
+        isUnplaced
+      />
+      {data.entries.length < data.total && (
+        <span className="self-center">
+          <Button
+            variant="secondary"
+            size="md"
+            stretch="auto"
+            label={t("time.report.show_more")}
+            loading={isLoading}
+            onClick={() => setLimit(limit + PAGE)}
+          />
+        </span>
+      )}
+    </section>
+  );
+}

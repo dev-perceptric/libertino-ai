@@ -38,6 +38,7 @@ from plane.app.views.workspace.user import _visible_issues_q
 from plane.db.models import (
     Account,
     IssueActivity,
+    MoneyAccess,
     Profile,
     ProjectMember,
     User,
@@ -341,6 +342,7 @@ class UserEndpoint(BaseViewSet):
         for workspace in workspaces:
             if workspace.other_admin_exists > 0 or (workspace.total_members == 1):
                 workspace.is_active = False
+                workspace.money_access = MoneyAccess.NONE
                 workspaces_to_deactivate.append(workspace)
             else:
                 return Response(
@@ -350,7 +352,7 @@ class UserEndpoint(BaseViewSet):
 
         ProjectMember.objects.bulk_update(projects_to_deactivate, ["is_active"], batch_size=100)
 
-        WorkspaceMember.objects.bulk_update(workspaces_to_deactivate, ["is_active"], batch_size=100)
+        WorkspaceMember.objects.bulk_update(workspaces_to_deactivate, ["is_active", "money_access"], batch_size=100)
 
         # Delete all workspace invites
         WorkspaceMemberInvite.objects.filter(email=user.email).delete()

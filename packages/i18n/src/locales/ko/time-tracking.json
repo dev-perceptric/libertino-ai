@@ -67,7 +67,6 @@
       "no_client": "고객사 없음",
       "hours": "시간",
       "worth": "금액",
-      "worth_description": "각 고객사의 현재 시간당 요금 기준",
       "worth_no_rate": "고객사에 시간당 요금을 추가하면 표시됩니다",
       "over": "월 시간을 초과한 고객사",
       "over_none": "없음",
@@ -91,7 +90,6 @@
     },
     "client": {
       "hourly_rate": "시간당 요금({currency})",
-      "hourly_rate_description": "관리자에게만 표시됩니다. 통화는 작업 공간 설정에서 변경할 수 있습니다.",
       "monthly_hours": "월별 시간",
       "monthly_hours_description": "고객사가 정해진 시간만큼 비용을 지불하는 경우, 남은 시간을 확인할 수 있습니다.",
       "invalid_rate": "90과 같이 금액을 입력해 주세요.",

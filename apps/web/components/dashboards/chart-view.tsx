@@ -14,7 +14,7 @@ import { cn } from "@plane/utils";
 // hooks
 import { useChartData } from "@/hooks/use-dashboards";
 // local imports
-import { BarsChart, DonutChart, LineChart, NumberChart } from "./charts";
+import { BarsChart, DonutChart, LineChart, NumberChart, OtherCurrencies } from "./charts";
 
 const CHARTS = { number: NumberChart, bars: BarsChart, donut: DonutChart, line: LineChart };
 
@@ -26,14 +26,18 @@ export const ChartView = observer(function ChartView(props: { workspaceSlug: str
   const { t } = useTranslation();
   const Chart = CHARTS[chart.kind];
 
-  if (isHidden) return <p className="text-body-xs-regular text-tertiary">{t("dashboards.admins_only")}</p>;
+  if (isHidden) return <p className="text-body-xs-regular text-tertiary">{t("budgets.no_amounts")}</p>;
   if (data) {
     // A number says something at zero too
     const isEmpty = chart.kind !== "number" && data.rows.every(({ value }) => !value);
     return isEmpty ? (
       <p className="text-body-xs-regular text-tertiary">{t("dashboards.nothing")}</p>
     ) : (
-      <Chart chart={chart} data={data} />
+      <>
+        <Chart chart={chart} data={data} />
+        {/* The number shows them right below the total */}
+        {chart.kind !== "number" && <OtherCurrencies data={data} />}
+      </>
     );
   }
   if (error)

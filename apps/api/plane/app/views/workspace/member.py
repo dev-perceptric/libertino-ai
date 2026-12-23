@@ -22,7 +22,7 @@ from plane.app.serializers import (
     WorkSpaceMemberSerializer,
 )
 from plane.app.views.base import BaseAPIView
-from plane.db.models import Project, ProjectMember, WorkspaceMember, DraftIssue
+from plane.db.models import MoneyAccess, Project, ProjectMember, WorkspaceMember, DraftIssue
 from plane.utils.cache import invalidate_cache
 
 from .. import BaseViewSet
@@ -45,6 +45,12 @@ def is_sole_admin_of_any_project(slug, user_id):
 
 # Guests only get id/member/role; the web app also reads is_active (suspended state) and created_at (join date).
 NON_GUEST_FIELDS = ("id", "member", "role", "is_active", "created_at")
+
+
+def team_fields(workspace_member):
+    """Only admins see who may see money."""
+    is_admin = workspace_member.role == ROLE.ADMIN.value
+    return (*NON_GUEST_FIELDS, *(["money_access"] if is_admin else []))
 
 
 class WorkSpaceMemberViewSet(BaseViewSet):
@@ -79,7 +85,9 @@ class WorkSpaceMemberViewSet(BaseViewSet):
         # Get all active workspace members
         workspace_members = self.visible_members(workspace_member)
         if workspace_member.role > 5:
-            serializer = WorkspaceMemberAdminSerializer(workspace_members, fields=NON_GUEST_FIELDS, many=True)
+            serializer = WorkspaceMemberAdminSerializer(
+                workspace_members, fields=team_fields(workspace_member), many=True
+            )
         else:
             serializer = WorkSpaceMemberSerializer(workspace_members, fields=("id", "member", "role"), many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
@@ -98,7 +106,7 @@ class WorkSpaceMemberViewSet(BaseViewSet):
             )
 
         if workspace_member.role > ROLE.GUEST.value:
-            serializer = WorkspaceMemberAdminSerializer(member, fields=NON_GUEST_FIELDS)
+            serializer = WorkspaceMemberAdminSerializer(member, fields=team_fields(workspace_member))
         else:
             serializer = WorkSpaceMemberSerializer(member, fields=("id", "member", "role"))
         return Response(serializer.data, status=status.HTTP_200_OK)
@@ -114,17 +122,19 @@ class WorkSpaceMemberViewSet(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # SECURITY: only ``role`` is writable here. Passing other keys through let an
+        # SECURITY: only one of these is writable here. Passing other keys through let an
         # admin move a member row into another workspace via ``workspace``.
-        if not isinstance(request.data, dict) or set(request.data) != {"role"}:
+        if not isinstance(request.data, dict) or set(request.data) not in ({"role"}, {"money_access"}):
             return Response(
-                {"error": "Only the role of a workspace member can be updated"},
+                {"error": "Only the role or the money access of a workspace member can be updated"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         serializer = WorkSpaceMemberSerializer(workspace_member, data=request.data, partial=True)
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        if "money_access" in serializer.validated_data:
+            return self.change_money_access(workspace_member, serializer.validated_data["money_access"])
         role = serializer.validated_data["role"]
 
         # A guest can't hold any other project role, so demoting downgrades every project membership.
@@ -142,10 +152,22 @@ class WorkSpaceMemberViewSet(BaseViewSet):
                 ProjectMember.objects.filter(
                     workspace_id=workspace_member.workspace_id, member_id=workspace_member.member_id
                 ).update(role=ROLE.GUEST.value, updated_at=timezone.now())
+                workspace_member.money_access = MoneyAccess.NONE
             workspace_member.role = role
             # Write only these columns so a concurrent removal or view_props save isn't reverted.
-            workspace_member.save(update_fields=["role", "updated_at", "updated_by"])
+            workspace_member.save(update_fields=["role", "money_access", "updated_at", "updated_by"])
 
+        return Response(WorkSpaceMemberSerializer(workspace_member).data, status=status.HTTP_200_OK)
+
+    def change_money_access(self, workspace_member, money_access):
+        """Which amounts a member sees. Admins see all of them, and guests never do."""
+        if workspace_member.role != ROLE.MEMBER.value:
+            return Response(
+                {"error": "You can only set this for members. Admins see all amounts, and guests see none."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        workspace_member.money_access = money_access
+        workspace_member.save(update_fields=["money_access", "updated_at", "updated_by"])
         return Response(WorkSpaceMemberSerializer(workspace_member).data, status=status.HTTP_200_OK)
 
     @allow_permission(allowed_roles=[ROLE.ADMIN], level="WORKSPACE")
@@ -186,6 +208,8 @@ class WorkSpaceMemberViewSet(BaseViewSet):
         ).update(is_active=False, updated_at=timezone.now())
 
         workspace_member.is_active = False
+        # Whoever invites them again decides about this again
+        workspace_member.money_access = MoneyAccess.NONE
         workspace_member.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -228,6 +252,7 @@ class WorkSpaceMemberViewSet(BaseViewSet):
 
         # # Deactivate the user
         workspace_member.is_active = False
+        workspace_member.money_access = MoneyAccess.NONE
         workspace_member.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
 

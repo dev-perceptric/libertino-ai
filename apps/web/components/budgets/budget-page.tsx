@@ -1,0 +1,263 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import { useState } from "react";
+import { observer } from "mobx-react";
+// plane imports
+import { Button } from "@makeplane/propel/components/button";
+import { Icon } from "@makeplane/propel/components/icon";
+import { IconButton } from "@makeplane/propel/components/icon-button";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
+import { Tab, Tabs, TabsList, TabsPanel } from "@makeplane/propel/components/tabs";
+import { DeleteOutline, EditOutline, MoreHorizontalOutline, PieOutline, TickOutline } from "@makeplane/propel/icons";
+import { Breadcrumbs } from "@plane/blocks/breadcrumb";
+import { ConfirmDialog } from "@plane/blocks/dialog";
+import { Header } from "@plane/blocks/layout";
+import { useTranslation } from "@plane/i18n";
+// components
+import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
+import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
+import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
+import { AppHeader } from "@/components/core/app-header";
+import { ContentWrapper } from "@/components/core/content-wrapper";
+import { PageHead } from "@/components/core/page-title";
+import { showTimeError } from "@/components/time-tracking/helper";
+// hooks
+import { useUserPermissions } from "@/hooks/store/user";
+import { useAppRouter } from "@/hooks/use-app-router";
+import { useBudget, useBudgets } from "@/hooks/use-budgets";
+// services
+import { BudgetService } from "@/services/budget.service";
+// local imports
+import { AttentionBadge } from "./attention-badge";
+import { BudgetFormDialog } from "./budget-form-dialog";
+import { BudgetTime } from "./budget-time";
+import { useDay } from "./helper";
+import { LineQuestionDialog } from "./lines/line-question";
+import { LinesTable } from "./lines/lines-table";
+import { useBudgetChanges } from "./use-budget-changes";
+import { WhatsLeft } from "./whats-left";
+
+const budgetService = new BudgetService();
+
+const TABS = ["left", "lines", "time"] as const;
+type TTab = (typeof TABS)[number];
+
+/** One budget: what's left of it, what was agreed, and the time on it. */
+export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: string; budgetId: string }) {
+  const { workspaceSlug, budgetId } = props;
+  // states
+  const [tab, setTab] = useState<TTab>("left");
+  const [open, setOpen] = useState<"edit" | "finish" | "delete" | undefined>();
+  const [isBusy, setIsBusy] = useState(false);
+  // router
+  const router = useAppRouter();
+  // store hooks
+  const { workspaceUserInfo } = useUserPermissions();
+  // hooks
+  const { data: budget, error, mutate, canView, reader, show } = useBudget(workspaceSlug, budgetId);
+  const { mutate: reloadList } = useBudgets(workspaceSlug);
+  const changes = useBudgetChanges(workspaceSlug, budgetId, reader, show);
+  const { t } = useTranslation();
+  const formatDay = useDay();
+  if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
+  // derived values
+  const isActive = budget?.state === "active";
+  const days = [budget?.starts_on, budget?.ends_on].map((day) => (day ? formatDay(day) : "…"));
+  const facts = budget && [
+    `#${budget.number}`,
+    budget.client_name,
+    budget.project_name ?? t("budgets.list.no_project"),
+    (budget.starts_on || budget.ends_on) && days.join(" – "),
+    budget.po_number && `${t("budgets.edit.po_number")}: ${budget.po_number}`,
+    budget.owner_name,
+  ];
+
+  const setState = async (state: "active" | "finished") => {
+    setIsBusy(true);
+    const saved = await changes.run((params) => budgetService.updateBudget(workspaceSlug, budgetId, { state }, params));
+    setIsBusy(false);
+    if (saved) setOpen(undefined);
+  };
+
+  const handleDelete = async () => {
+    setIsBusy(true);
+    try {
+      await budgetService.deleteBudget(workspaceSlug, budgetId);
+      router.push(`/${workspaceSlug}/budgets/`);
+      void reloadList();
+    } catch (deleteError) {
+      showTimeError(t("budgets.remove.failed"), deleteError, t("client_portal.common.try_again"));
+      setIsBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <PageHead title={budget ? `${budget.name} - ${t("budgets.title")}` : t("budgets.title")} />
+      <AppHeader
+        header={
+          <Header>
+            <Header.LeftItem>
+              <Breadcrumbs>
+                <Breadcrumbs.Item
+                  component={
+                    <BreadcrumbLink
+                      label={t("budgets.title")}
+                      href={`/${workspaceSlug}/budgets/`}
+                      icon={<PieOutline className="size-4 text-tertiary" />}
+                    />
+                  }
+                />
+                <Breadcrumbs.Item component={<BreadcrumbLink label={budget?.name ?? ""} isLast />} />
+              </Breadcrumbs>
+            </Header.LeftItem>
+            <Header.RightItem>
+              {budget?.can_edit && (
+                <>
+                  {isActive ? (
+                    // On a phone it's in the menu
+                    <span className="max-sm:hidden">
+                      <Button
+                        variant="secondary"
+                        size="md"
+                        stretch="auto"
+                        icon={<Icon icon={EditOutline} />}
+                        label={t("budgets.edit.action")}
+                        onClick={() => setOpen("edit")}
+                      />
+                    </span>
+                  ) : (
+                    <Button
+                      variant="secondary"
+                      size="md"
+                      stretch="auto"
+                      label={t("budgets.finish.reopen")}
+                      loading={isBusy}
+                      onClick={() => void setState("active")}
+                    />
+                  )}
+                  <Menu>
+                    <MenuTrigger
+                      render={
+                        <IconButton
+                          variant="ghost"
+                          size="md"
+                          aria-label={t("aria_labels.common.more_actions")}
+                          icon={<Icon icon={MoreHorizontalOutline} />}
+                        />
+                      }
+                    />
+                    <MenuContent side="bottom" align="end">
+                      {isActive && (
+                        <>
+                          <div className="sm:hidden">
+                            <MenuItem
+                              icon={<Icon icon={EditOutline} />}
+                              label={t("budgets.edit.action")}
+                              onClick={() => setOpen("edit")}
+                            />
+                          </div>
+                          <MenuItem
+                            icon={<Icon icon={TickOutline} />}
+                            label={t("budgets.finish.action")}
+                            onClick={() => setOpen("finish")}
+                          />
+                        </>
+                      )}
+                      <MenuItem
+                        variant="danger"
+                        icon={<Icon icon={DeleteOutline} />}
+                        label={t("budgets.remove.action")}
+                        onClick={() => setOpen("delete")}
+                      />
+                    </MenuContent>
+                  </Menu>
+                </>
+              )}
+            </Header.RightItem>
+          </Header>
+        }
+      />
+      <ContentWrapper>
+        <div className="flex flex-col gap-6 px-page-x py-6">
+          {budget && facts ? (
+            <>
+              <div className="flex flex-col gap-1">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <h1 className="min-w-0 text-h4-semibold break-words text-primary">{budget.name}</h1>
+                  <AttentionBadge budget={budget} />
+                </div>
+                <p className="text-body-sm-regular text-tertiary">{facts.filter(Boolean).join(" · ")}</p>
+                {budget.note && (
+                  <p className="mt-1 max-w-prose text-body-sm-regular break-words whitespace-pre-wrap text-secondary">
+                    {budget.note}
+                  </p>
+                )}
+              </div>
+              <Tabs variant="contained" stretch="auto" value={tab} onValueChange={(value) => setTab(value as TTab)}>
+                <TabsList aria-label={t("budgets.tabs.label")}>
+                  {TABS.map((value) => (
+                    <Tab key={value} value={value} label={t(`budgets.tabs.${value}`)} />
+                  ))}
+                </TabsList>
+                <TabsPanel value="left">
+                  <div className="pt-6">
+                    <WhatsLeft budget={budget} onAddLines={() => setTab("lines")} onPlaceTime={() => setTab("time")} />
+                  </div>
+                </TabsPanel>
+                <TabsPanel value="lines">
+                  <div className="pt-6">
+                    <LinesTable workspaceSlug={workspaceSlug} budget={budget} changes={changes} />
+                  </div>
+                </TabsPanel>
+                <TabsPanel value="time">
+                  <div className="pt-6">
+                    <BudgetTime workspaceSlug={workspaceSlug} budget={budget} changes={changes} />
+                  </div>
+                </TabsPanel>
+              </Tabs>
+              <BudgetFormDialog
+                isOpen={open === "edit"}
+                workspaceSlug={workspaceSlug}
+                budget={budget}
+                reader={reader}
+                onSaved={show}
+                onClose={() => setOpen(undefined)}
+              />
+              <LineQuestionDialog question={changes.question} currency={budget.currency} />
+            </>
+          ) : error ? (
+            <PortalLoadError onRetry={() => void mutate()} />
+          ) : (
+            <PortalListLoader />
+          )}
+        </div>
+      </ContentWrapper>
+      <ConfirmDialog
+        isOpen={open === "finish"}
+        variant="primary"
+        title={t("budgets.finish.title")}
+        content={t("budgets.finish.description")}
+        primaryButtonText={{ loading: t("budgets.finish.confirm"), default: t("budgets.finish.confirm") }}
+        secondaryButtonText={t("budgets.cancel")}
+        isSubmitting={isBusy}
+        handleClose={() => setOpen(undefined)}
+        handleSubmit={() => setState("finished")}
+      />
+      <ConfirmDialog
+        isOpen={open === "delete"}
+        title={t("budgets.remove.title")}
+        content={t("budgets.remove.description")}
+        primaryButtonText={{ loading: t("budgets.remove.confirm"), default: t("budgets.remove.confirm") }}
+        secondaryButtonText={t("budgets.cancel")}
+        isSubmitting={isBusy}
+        handleClose={() => setOpen(undefined)}
+        handleSubmit={handleDelete}
+      />
+    </>
+  );
+});

@@ -9,6 +9,7 @@ import {
   BuildingOutline,
   ExportOutline,
   MembersOutline,
+  ReleaseTagOutline,
   RequestOutline,
   WebhooksOutline,
 } from "@makeplane/propel/icons";
@@ -21,5 +22,6 @@ export const WORKSPACE_SETTINGS_ICONS: Record<TWorkspaceSettingsTabs, IconGlyph 
   members: MembersOutline,
   export: ExportOutline,
   "client-portal": RequestOutline,
+  prices: ReleaseTagOutline,
   webhooks: WebhooksOutline,
 };

@@ -20,7 +20,7 @@ import { useReloadTime } from "@/hooks/use-time-tracking";
 import { TimeTrackingService } from "@/services/time-tracking.service";
 // local imports
 import { EntryActions } from "./entry-actions";
-import { showTimeError, useDuration } from "./helper";
+import { showTimeError, useAmounts, useDuration } from "./helper";
 import { numberColumn } from "./report-table";
 
 const timeTrackingService = new TimeTrackingService();
@@ -29,14 +29,23 @@ type Props = {
   workspaceSlug: string;
   entries: TTimeEntry[];
   getClientName: (id: string | null) => string | null;
+  /** On the page of a budget, everything is for the same client. */
+  isInBudget?: boolean;
+  /** None of it is on a budget, so there's no line to show. */
+  isUnplaced?: boolean;
+  /** Adds a checkbox to each row */
+  selection?: { selected: string[]; onChange: (ids: string[]) => void };
 };
 
 export function TimeEntriesTable(props: Props) {
-  const { workspaceSlug, entries, getClientName } = props;
+  const { workspaceSlug, entries, getClientName, isInBudget, isUnplaced, selection } = props;
   // hooks
   const reloadTime = useReloadTime();
   const { t } = useTranslation();
   const formatDuration = useDuration();
+  const formatAmounts = useAmounts();
+  // derived values
+  const showsWorth = entries.some((entry) => entry.worth !== undefined);
 
   const setBillable = async (entry: TTimeEntry, isBillable: boolean) => {
     try {
@@ -48,6 +57,33 @@ export function TimeEntriesTable(props: Props) {
   };
 
   const columns: DataTableColumn<TTimeEntry>[] = [
+    ...(selection
+      ? [
+          {
+            key: "select",
+            content: "",
+            thRender: () => (
+              <Checkbox
+                aria-label={t("budgets.time.select_all")}
+                checked={selection.selected.length === entries.length}
+                indeterminate={selection.selected.length > 0 && selection.selected.length < entries.length}
+                onCheckedChange={(checked) => selection.onChange(checked ? entries.map(({ id }) => id) : [])}
+              />
+            ),
+            tdRender: ({ id, work_item }: TTimeEntry) => (
+              <Checkbox
+                aria-label={t("budgets.time.select", { name: work_item })}
+                checked={selection.selected.includes(id)}
+                onCheckedChange={(checked) =>
+                  selection.onChange(
+                    checked ? [...selection.selected, id] : selection.selected.filter((other) => other !== id)
+                  )
+                }
+              />
+            ),
+          },
+        ]
+      : []),
     {
       key: "day",
       content: t("time.form.day"),
@@ -91,15 +127,39 @@ export function TimeEntriesTable(props: Props) {
         </span>
       ),
     },
-    {
-      key: "client",
-      content: t("time.report.client"),
-      tdRender: (entry) => (
-        <span className="block max-w-48 truncate text-body-xs-regular text-secondary">
-          {getClientName(entry.client_id) ?? "–"}
-        </span>
-      ),
-    },
+    ...(isInBudget || isUnplaced
+      ? []
+      : [
+          {
+            key: "client",
+            content: t("time.report.client"),
+            tdRender: ({ client_id, budget_id, budget_name, line_name }: TTimeEntry) => (
+              <span className="flex max-w-56 flex-col">
+                <span className="truncate text-body-xs-regular text-secondary">{getClientName(client_id) ?? "–"}</span>
+                {budget_id && (
+                  <Link
+                    href={`/${workspaceSlug}/budgets/${budget_id}/`}
+                    title={`${line_name} · ${budget_name}`}
+                    className="truncate text-caption-md-regular text-tertiary hover:underline"
+                  >
+                    {line_name} · {budget_name}
+                  </Link>
+                )}
+              </span>
+            ),
+          },
+        ]),
+    ...(isInBudget
+      ? [
+          {
+            key: "line",
+            content: t("budgets.entry.line"),
+            tdRender: ({ line_name }: TTimeEntry) => (
+              <span className="block max-w-48 truncate text-body-xs-regular text-secondary">{line_name ?? "–"}</span>
+            ),
+          },
+        ]
+      : []),
     {
       key: "billable",
       content: t("time.billable"),
@@ -116,8 +176,22 @@ export function TimeEntriesTable(props: Props) {
         ),
     },
     numberColumn("hours", t("time.report.hours"), (entry) => (
-      <span className="font-medium text-primary">{formatDuration(entry.minutes)}</span>
+      <span className="flex flex-col items-end whitespace-nowrap">
+        <span className="font-medium text-primary">{formatDuration(entry.minutes)}</span>
+        {entry.is_billable && entry.billable_minutes !== entry.minutes && (
+          <span className="text-caption-md-regular text-tertiary">
+            {t("budgets.entry.billed_of", { billed: formatDuration(entry.billable_minutes) })}
+          </span>
+        )}
+      </span>
     )),
+    ...(showsWorth
+      ? [
+          numberColumn<TTimeEntry>("worth", t("time.report.worth"), (entry) =>
+            entry.worth ? formatAmounts([entry.worth]) || "–" : "–"
+          ),
+        ]
+      : []),
     {
       key: "actions",
       content: "",

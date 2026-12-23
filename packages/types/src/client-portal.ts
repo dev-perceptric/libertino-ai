@@ -168,8 +168,10 @@ export type TClientCompany = {
   shares_new_work: boolean;
   /** The hours this client pays for each month. */
   monthly_hours: number | null;
-  /** Only for admins. */
+  /** Only for people who see every amount. */
   hourly_rate?: number | null;
+  /** What this client pays in */
+  currency: string;
   /** Requests nobody answered yet, in projects the reader works in. */
   new_requests: number;
   contacts: TClientContact[];
@@ -183,6 +185,7 @@ export type TClientCompanyPayload = {
   shares_new_work: boolean;
   hourly_rate: number | null;
   monthly_hours: number | null;
+  currency: string;
 };
 
 export type TNewClientPayload = {

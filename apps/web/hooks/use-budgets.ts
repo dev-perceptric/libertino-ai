@@ -1,0 +1,115 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import { useCallback, useMemo } from "react";
+import useSWR, { useSWRConfig } from "swr";
+// plane imports
+import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import type { TBudgetDetail } from "@plane/types";
+// components
+import { today } from "@/components/time-tracking/helper";
+// hooks
+import { useUserPermissions, useUserProfile } from "@/hooks/store/user";
+// services
+import { BudgetService } from "@/services/budget.service";
+
+const budgetService = new BudgetService();
+
+const TEAM = [EUserPermissions.ADMIN, EUserPermissions.MEMBER];
+// Shares its start with the time lists, so budgets follow when someone saves time
+const BUDGET_KEY = "TIME_TRACKING_BUDGETS";
+const PRICES_KEY = "BUDGET_PRICES";
+
+const useCanViewBudgets = (workspaceSlug: string) => {
+  const { allowPermissions } = useUserPermissions();
+  return allowPermissions(TEAM, EUserPermissionsLevel.WORKSPACE, workspaceSlug);
+};
+
+/** The reader's own day and week, which the server counts with. */
+export const useBudgetReader = () => {
+  const { data: userProfile } = useUserProfile();
+  const day = today();
+  const weekStart = userProfile?.start_of_the_week ?? 0;
+  return useMemo(() => ({ today: day, week_start: Number(weekStart) }), [day, weekStart]);
+};
+
+/** All budgets this person can open, the ones that need a look first. Guests never load them. */
+export const useBudgets = (workspaceSlug: string) => {
+  const canView = useCanViewBudgets(workspaceSlug);
+  const reader = useBudgetReader();
+  const budgets = useSWR(
+    canView ? `${BUDGET_KEY}_LIST_${workspaceSlug}_${reader.today}` : null,
+    () => budgetService.budgets(workspaceSlug, reader),
+    { revalidateOnFocus: true }
+  );
+  return { ...budgets, canView };
+};
+
+/** One budget. `save` runs a change, which answers with the whole budget, and shows that. */
+export const useBudget = (workspaceSlug: string, budgetId: string) => {
+  const canView = useCanViewBudgets(workspaceSlug);
+  const reader = useBudgetReader();
+  const { mutate: mutateAll } = useSWRConfig();
+  const key = `${BUDGET_KEY}_ONE_${budgetId}_${reader.today}_${reader.week_start}`;
+  const budget = useSWR(canView ? key : null, () => budgetService.budget(workspaceSlug, budgetId, reader), {
+    revalidateOnFocus: true,
+  });
+  const { mutate } = budget;
+
+  const show = useCallback(
+    (data: TBudgetDetail) => {
+      void mutate(data, { revalidate: false });
+      // Other pages show the same numbers
+      void mutateAll((other) => typeof other === "string" && other.startsWith("TIME_TRACKING") && other !== key);
+    },
+    [mutate, mutateAll, key]
+  );
+
+  return { ...budget, canView, reader, show };
+};
+
+export const useBudgetTime = (
+  workspaceSlug: string,
+  budgetId: string,
+  list: "time" | "unplaced",
+  limit: number,
+  isShown = true
+) => {
+  const { today: day } = useBudgetReader();
+  return useSWR(
+    isShown ? `${BUDGET_KEY}_${list}_${budgetId}_${limit}` : null,
+    () => budgetService.time(workspaceSlug, budgetId, list, { limit, today: day }),
+    { keepPreviousData: true }
+  );
+};
+
+/** Lines to start from, with the client's own prices first. Only for people who can change the budget. */
+export const useLineSuggestions = (workspaceSlug: string, budgetId: string | undefined) =>
+  useSWR(budgetId ? `${PRICES_KEY}_SUGGESTIONS_${budgetId}` : null, () =>
+    budgetService.suggestions(workspaceSlug, budgetId ?? "")
+  );
+
+export const useKindsOfWork = (workspaceSlug: string | undefined) =>
+  useSWR(workspaceSlug ? `${PRICES_KEY}_KINDS_${workspaceSlug}` : null, () =>
+    budgetService.kindsOfWork(workspaceSlug ?? "")
+  );
+
+export const useRateCards = (workspaceSlug: string | undefined) =>
+  useSWR(workspaceSlug ? `${PRICES_KEY}_CARDS_${workspaceSlug}` : null, () =>
+    budgetService.rateCards(workspaceSlug ?? "")
+  );
+
+/** The line of a work item and the ones to choose from. Guests of the project never load it. */
+export const useWorkItemLine = (workspaceSlug: string, projectId: string, issueId: string, date?: string) => {
+  const { allowPermissions } = useUserPermissions();
+  const canView =
+    Boolean(projectId && issueId) && allowPermissions(TEAM, EUserPermissionsLevel.PROJECT, workspaceSlug, projectId);
+  return useSWR(
+    canView ? `TIME_TRACKING_LINE_${issueId}_${date ?? ""}` : null,
+    () => budgetService.workItemLine(workspaceSlug, projectId, issueId, date),
+    { keepPreviousData: true }
+  );
+};

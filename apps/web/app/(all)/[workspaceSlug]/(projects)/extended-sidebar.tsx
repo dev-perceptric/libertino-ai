@@ -4,15 +4,15 @@
  * See the LICENSE file for details.
  */
 
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useRef } from "react";
+import { sortBy } from "lodash-es";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
-import { WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS, EUserPermissionsLevel } from "@plane/constants";
 import type { EUserWorkspaceRoles } from "@plane/types";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
-import { useUserPermissions } from "@/hooks/store/user";
+import { useNavigationGroups } from "@/hooks/use-navigation-groups";
 import { useWorkspaceNavigationPreferences } from "@/hooks/use-navigation-preferences";
 // components
 import { ExtendedSidebarItem } from "@/components/workspace/sidebar/extended-sidebar-item";
@@ -25,42 +25,16 @@ export const ExtendedAppSidebar = observer(function ExtendedAppSidebar() {
   const { workspaceSlug } = useParams();
   // store hooks
   const { isExtendedSidebarOpened, toggleExtendedSidebar } = useAppTheme();
-  const { allowPermissions } = useUserPermissions();
-  const { preferences: workspacePreferences, updateWorkspaceItemSortOrder } = useWorkspaceNavigationPreferences();
+  const { updateWorkspaceItemSortOrder } = useWorkspaceNavigationPreferences();
+  const groups = useNavigationGroups();
 
-  // derived values
-  const currentWorkspaceNavigationPreferences = workspacePreferences.items;
-
-  const sortedNavigationItems = useMemo(() => {
-    const slug = workspaceSlug.toString();
-
-    return (
-      WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS.filter((item) => {
-        // Permission check
-        const hasPermission = allowPermissions(item.access, EUserPermissionsLevel.WORKSPACE, slug);
-
-        return hasPermission;
-      })
-        // oxlint-disable-next-line oxc/no-map-spread
-        .map((item) => {
-          const preference = currentWorkspaceNavigationPreferences?.[item.key];
-          return {
-            ...item,
-            sort_order: preference?.sort_order ?? 0,
-            is_pinned: preference?.is_pinned ?? false,
-          };
-        })
-        // oxlint-disable-next-line unicorn/no-array-sort
-        .sort((a, b) => {
-          // First sort by pinned status (pinned items first)
-          if (a.is_pinned !== b.is_pinned) {
-            return b.is_pinned ? 1 : -1;
-          }
-          // Then sort by sort_order within each group
-          return a.sort_order - b.sort_order;
-        })
-    );
-  }, [workspaceSlug, currentWorkspaceNavigationPreferences, allowPermissions]);
+  // Group by group, the way the menu shows them. Inside a group the pinned ones come first
+  const sortedNavigationItems = groups.flatMap(({ key: group, movable }) =>
+    sortBy(
+      movable.map((item) => ({ ...item, group, sort_order: item.sortOrder })),
+      [(item) => !item.isPinned, "sort_order"]
+    )
+  );
 
   const sortedNavigationItemsKeys = sortedNavigationItems.map((item) => item.key);
 
@@ -108,12 +82,19 @@ export const ExtendedAppSidebar = observer(function ExtendedAppSidebar() {
     if (!sourceId || !destinationId || !workspaceSlug) return;
     if (sourceId === destinationId) return;
 
-    const sourceIndex = sortedNavigationItemsKeys.indexOf(sourceId);
-    const destinationIndex = shouldDropAtEnd
-      ? sortedNavigationItemsKeys.length
-      : sortedNavigationItemsKeys.indexOf(destinationId);
+    // A page stays in its own group. Dropped outside of it, it goes to the nearest end
+    const group = sortedNavigationItems.find(({ key }) => key === sourceId)?.group;
+    const items = sortedNavigationItems.filter((item) => item.group === group);
+    const keys = items.map(({ key }) => key);
+    const isBelow = sortedNavigationItemsKeys.indexOf(destinationId) > sortedNavigationItemsKeys.indexOf(sourceId);
+    const outside = isBelow ? keys.length : 0;
+    const destinationIndex = keys.includes(destinationId)
+      ? shouldDropAtEnd
+        ? keys.length
+        : keys.indexOf(destinationId)
+      : outside;
 
-    const updatedSortOrder = orderNavigationItem(sourceIndex, destinationIndex, sortedNavigationItems);
+    const updatedSortOrder = orderNavigationItem(keys.indexOf(sourceId), destinationIndex, items);
 
     if (updatedSortOrder != undefined) updateWorkspaceItemSortOrder(sourceId, updatedSortOrder);
   };

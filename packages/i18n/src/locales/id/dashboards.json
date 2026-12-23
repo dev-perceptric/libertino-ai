@@ -81,7 +81,6 @@
     },
     "nobody": "Belum ditugaskan",
     "others": "{count, plural, other {# lainnya}}",
-    "nothing": "Belum ada yang bisa ditampilkan saat ini.",
-    "admins_only": "Hanya admin yang dapat melihat ini."
+    "nothing": "Belum ada yang bisa ditampilkan saat ini."
   }
 }

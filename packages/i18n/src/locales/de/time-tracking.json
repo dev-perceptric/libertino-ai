@@ -67,7 +67,6 @@
       "no_client": "Ohne Kunden",
       "hours": "Stunden",
       "worth": "Wert",
-      "worth_description": "Zum aktuellen Stundensatz des jeweiligen Kunden",
       "worth_no_rate": "Hinterlegen Sie bei Ihren Kunden einen Stundensatz, um den Wert zu sehen",
       "over": "Stunden überschritten",
       "over_none": "Niemand",
@@ -91,7 +90,6 @@
     },
     "client": {
       "hourly_rate": "Stundensatz ({currency})",
-      "hourly_rate_description": "Nur Administratoren sehen das. Die Währung können Sie in den Einstellungen Ihres Arbeitsbereichs ändern.",
       "monthly_hours": "Stunden pro Monat",
       "monthly_hours_description": "Wenn der Kunde für eine feste Stundenzahl bezahlt, sehen Sie hier, wie viele Stunden noch übrig sind.",
       "invalid_rate": "Geben Sie einen Betrag ein, zum Beispiel 90.",

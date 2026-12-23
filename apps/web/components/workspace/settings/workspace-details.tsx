@@ -72,6 +72,7 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
       organization_size: formData.organization_size,
       timezone: formData.timezone,
       currency: formData.currency,
+      hours_per_day: String(formData.hours_per_day).replace(",", "."),
     };
 
     try {
@@ -128,7 +129,7 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
   };
 
   useEffect(() => {
-    if (currentWorkspace) reset({ ...currentWorkspace });
+    if (currentWorkspace) reset({ ...currentWorkspace, hours_per_day: String(Number(currentWorkspace.hours_per_day)) });
   }, [currentWorkspace, reset]);
 
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
@@ -195,7 +196,7 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
           </div>
         </div>
         <div className="flex flex-col gap-7">
-          <div className="grid-col grid w-full grid-cols-1 items-center justify-between gap-8 xl:grid-cols-2">
+          <div className="grid-col grid w-full grid-cols-1 items-start justify-between gap-8 xl:grid-cols-2">
             <div className="col-span-1 flex flex-col gap-1.5">
               <Controller
                 control={control}
@@ -296,6 +297,35 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
                 control={control}
                 render={({ field: { value, onChange } }) => (
                   <CurrencySelect label={t("time.currency")} value={value} onChange={onChange} disabled={!isAdmin} />
+                )}
+              />
+            </div>
+            <div className="col-span-1 flex flex-col gap-1.5">
+              <Controller
+                name="hours_per_day"
+                control={control}
+                rules={{
+                  validate: (value) => {
+                    const hours = Number(String(value).replace(",", "."));
+                    return (hours >= 1 && hours <= 24) || t("budgets.hours_per_day_invalid");
+                  },
+                }}
+                render={({ field: { value, onChange, ref } }) => (
+                  <InputField
+                    size="lg"
+                    orientation="vertical"
+                    id="hours_per_day"
+                    name="hours_per_day"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    value={value ?? ""}
+                    onChange={onChange}
+                    ref={ref}
+                    label={t("budgets.hours_per_day")}
+                    hint={t("budgets.hours_per_day_description")}
+                    disabled={!isAdmin}
+                    error={errors.hours_per_day?.message}
+                  />
                 )}
               />
             </div>

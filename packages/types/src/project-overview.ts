@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+import type { TBudget } from "./budget";
+
 export type TProjectHealth = "on_track" | "at_risk" | "off_track";
 
 export type TProjectUpdate = {
@@ -47,6 +49,8 @@ export type TProjectOverview = {
     client: { minutes: number; monthly_hours: number } | null;
   };
   updates: TProjectUpdate[];
+  /** The active ones */
+  budgets: TBudget[];
 };
 
 /** What a client reads in their portal. */

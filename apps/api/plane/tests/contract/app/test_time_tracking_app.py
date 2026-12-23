@@ -214,6 +214,12 @@ class TestLogging:
             soft_delete_related_objects("db", "issue", item.pk)
 
 
+def _dollars(worth):
+    """Nothing in these tests is paid in another currency."""
+    assert {part["currency"] for part in worth} <= {"USD"}
+    return sum(float(part["amount"]) for part in worth)
+
+
 class TestReport:
     def _by_client(self, client, **params):
         report = client.get(f"{BASE}/time/", {**MONTH, **params}).data
@@ -223,7 +229,7 @@ class TestReport:
             name = names.get(row["client_id"])
             totals[name] = tuple(
                 a + b for a, b in zip(
-                    totals.get(name, (0, 0, 0)), (row["minutes"], row["billable_minutes"], row.get("worth", 0))
+                    totals.get(name, (0, 0, 0)), (row["minutes"], row["billable_minutes"], _dollars(row["worth"]))
                 )
             )  # fmt: skip
         return totals
@@ -251,7 +257,7 @@ class TestReport:
 
         assert (count(str(bakery.id)), count(str(coffee.id)), count("none")) == (2, 1, 2)
         worth = [entry["worth"] for entry in admin.get(f"{BASE}/time/entries/", MONTH).data["entries"]]
-        assert worth == [0, 0, 85.5, 0, 135.0]
+        assert [part and _dollars([part]) for part in worth] == [None, None, 85.5, 0, 135.0]
         page = admin.get(f"{BASE}/time/entries/", {**MONTH, "limit": 2, "offset": 4}).data
         assert (page["total"], len(page["entries"])) == (5, 1)
 

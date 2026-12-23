@@ -138,6 +138,8 @@ class Workspace(BaseModel):
     timezone = models.CharField(max_length=255, default="UTC", choices=TIMEZONE_CHOICES)
     background_color = models.CharField(max_length=255, default=get_random_color)
     currency = models.CharField(max_length=3, default="USD")
+    # How long a day is, for prices per day
+    hours_per_day = models.DecimalField(max_digits=4, decimal_places=2, default=8)
 
     def __str__(self):
         """Return name of the Workspace"""
@@ -196,6 +198,14 @@ class WorkspaceBaseModel(BaseModel):
         super(WorkspaceBaseModel, self).save(*args, **kwargs)
 
 
+class MoneyAccess(models.TextChoices):
+    # Hours only
+    NONE = "none"
+    # Prices, what's used and what's left, for the budgets they own
+    OWN = "own"
+    ALL = "all"
+
+
 class WorkspaceMember(BaseModel):
     workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="workspace_member")
     member = models.ForeignKey(
@@ -212,6 +222,8 @@ class WorkspaceMember(BaseModel):
     getting_started_checklist = models.JSONField(default=dict)
     tips = models.JSONField(default=dict)
     explored_features = models.JSONField(default=dict)
+    # Which amounts a member sees. Admins see all of them, guests never do. See plane.utils.money
+    money_access = models.CharField(max_length=10, choices=MoneyAccess.choices, default=MoneyAccess.NONE)
 
     class Meta:
         unique_together = ["workspace", "member", "deleted_at"]

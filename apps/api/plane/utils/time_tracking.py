@@ -7,10 +7,10 @@
 # Python imports
 from collections import defaultdict
 from datetime import timedelta
-from decimal import Decimal
 
 # Django imports
-from django.db.models import OuterRef, Q, Subquery
+from django.db.models import F, OuterRef, Q, Subquery, UUIDField
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 # Module imports
@@ -40,11 +40,14 @@ class ProjectClients:
     """The client behind the work of each project in a workspace.
 
     A work item that was given to a client is for that client. Any other work is for the
-    project's client, as long as there is only one.
+    project's client, as long as there is only one. Time on a budget is for the client of
+    that budget, see ``entries_with_client``.
     """
 
     def __init__(self, slug):
-        self.companies = {row.id: row for row in ClientCompany.objects.filter(workspace__slug=slug)}
+        self.companies = {
+            row.id: row for row in ClientCompany.objects.filter(workspace__slug=slug).select_related("workspace")
+        }
         links = ClientCompanyProject.objects.filter(company__in=self.companies)
         self.projects_of = defaultdict(set)
         clients_of = defaultdict(set)
@@ -66,10 +69,14 @@ class ProjectClients:
 
 def entries_with_client(slug):
     return TimeEntry.objects.filter(workspace__slug=slug, project__deleted_at__isnull=True).annotate(
-        item_client_id=Subquery(
-            ClientWorkItem.objects.filter(issue_id=OuterRef("issue_id"), company__deleted_at__isnull=True).values(
-                "company_id"
-            )[:1]
+        item_client_id=Coalesce(
+            F("service__budget__client_id"),
+            Subquery(
+                ClientWorkItem.objects.filter(issue_id=OuterRef("issue_id"), company__deleted_at__isnull=True).values(
+                    "company_id"
+                )[:1]
+            ),
+            output_field=UUIDField(),
         )
     )
 
@@ -86,13 +93,18 @@ def is_workspace_admin(user, slug):
     ).exists()
 
 
+def admin_project_ids(user, slug):
+    """Projects this person runs. Workspace admins run all of them, whether or not they joined."""
+    return set(
+        ProjectMember.objects.filter(
+            workspace__slug=slug, member=user, role=ROLE.ADMIN.value, is_active=True
+        ).values_list("project_id", flat=True)
+    )
+
+
 def team_project_ids(user, slug):
     """Projects where this person is on the team. Project guests never see time, unless they run the workspace."""
     projects = ProjectMember.objects.filter(member=user, workspace__slug=slug, is_active=True)
     if not is_workspace_admin(user, slug):
         projects = projects.filter(role__gte=ROLE.MEMBER.value)
     return set(projects.values_list("project_id", flat=True))
-
-
-def worth(minutes, rate):
-    return (Decimal(minutes) / 60 * rate).quantize(Decimal("0.01")) if rate else Decimal(0)

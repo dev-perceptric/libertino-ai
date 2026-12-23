@@ -81,7 +81,6 @@
     },
     "nobody": "Nepriradené",
     "others": "{count, plural, one {# ďalší} few {# ďalšie} many {# ďalšieho} other {# ďalších}}",
-    "nothing": "Momentálne tu nie je čo zobraziť.",
-    "admins_only": "Toto vidia iba správcovia."
+    "nothing": "Momentálne tu nie je čo zobraziť."
   }
 }

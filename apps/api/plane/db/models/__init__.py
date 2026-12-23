@@ -6,6 +6,18 @@ from .analytic import AnalyticView
 from .api import APIActivityLog, APIToken
 from .asset import FileAsset
 from .base import BaseModel
+from .budget import (
+    Billing,
+    Budget,
+    BudgetSection,
+    BudgetState,
+    KindOfWork,
+    PriceUnit,
+    RateCard,
+    RateLine,
+    Service,
+    WorkItemService,
+)
 from .cycle import Cycle, CycleIssue, CycleUserProperties
 from .dashboard import Dashboard
 from .deploy_board import DeployBoard
@@ -69,6 +81,7 @@ from .webhook import Webhook, WebhookLog
 from .workspace import (
     Workspace,
     WorkspaceBaseModel,
+    MoneyAccess,
     WorkspaceMember,
     WorkspaceMemberInvite,
     WorkspaceTheme,

@@ -74,6 +74,7 @@ export const LogTimeDialog = observer(function LogTimeDialog(props: {
       title={t("time.form.log")}
       clientName={(picked && workItemTime?.client_name) || null}
       initial={{ minutes: 0, date: today(), note: "", is_billable: true }}
+      place={picked ? { workspaceSlug, projectId: picked.project_id, issueId: picked.id } : undefined}
       onClose={close}
       onSave={async (payload) => {
         if (!picked) {

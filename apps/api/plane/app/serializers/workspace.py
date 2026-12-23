@@ -77,6 +77,11 @@ class WorkSpaceSerializer(DynamicBaseSerializer):
             raise serializers.ValidationError("Use a currency code such as USD.")
         return value
 
+    def validate_hours_per_day(self, value):
+        if not 1 <= value <= 24:
+            raise serializers.ValidationError("A day has between 1 and 24 hours.")
+        return value
+
     def validate_logo_asset(self, value):
         # Only this workspace's own logo asset (or null) can be linked
         if value is not None and (

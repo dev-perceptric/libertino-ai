@@ -1,0 +1,232 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+"""The sums of a budget, down to the last cent. Nothing here needs the database."""
+
+from datetime import date, timedelta
+from decimal import Decimal
+
+import pytest
+
+from plane.db.models import Budget, ClientCompany, Service, Workspace
+from plane.utils.budget import (
+    BudgetSums,
+    LineSums,
+    pace_per_week,
+    round_money,
+    runs_out_on,
+    use_per_week,
+    usual_price,
+)
+
+pytestmark = pytest.mark.unit
+
+HOUR = 60
+TODAY = date(2026, 12, 15)
+
+
+def _budget(currency="USD", rate=None, client_currency="", hours_per_day=8, **fields):
+    workspace = Workspace(currency="USD", hours_per_day=hours_per_day)
+    client = ClientCompany(workspace=workspace, currency=client_currency or currency, hourly_rate=rate)
+    return Budget(workspace=workspace, client=client, currency=currency, **fields)
+
+
+def _line(budget=None, **fields):
+    for field in ("quantity", "price", "discount"):
+        if fields.get(field) is not None:
+            fields[field] = Decimal(str(fields[field]))
+    return Service(budget=budget or _budget(), name="Design", **{"billing": "hours", "unit": "hour", **fields})
+
+
+def _sums(worked=0, billed=None, today=TODAY, **fields):
+    return LineSums(_line(**fields), worked=worked, billed=worked if billed is None else billed, today=today)
+
+
+def _money(sums):
+    return sums.total, sums.used, sums.earned
+
+
+class TestTheExampleInTheSpec:
+    def sums(self, design=10 * HOUR, building=30 * HOUR, **budget_fields):
+        budget = _budget(**budget_fields)
+        lines = [
+            LineSums(_line(budget, quantity=40, price=100), worked=design, billed=design, today=TODAY),
+            LineSums(
+                _line(budget, billing="fixed", unit="piece", quantity=1, price=6000, planned_minutes=60 * HOUR),
+                worked=building,
+                billed=building,
+                today=TODAY,
+            ),
+        ]
+        return lines, BudgetSums(budget, lines, TODAY)
+
+    def test_totals_and_what_is_used(self):
+        (design, building), together = self.sums()
+        assert _money(design) == (4000, 1000, 1000)
+        assert _money(building) == (6000, 3000, 3000)
+        assert _money(together) == (10000, 4000, 4000)
+        assert (together.left, together.left_minutes) == (6000, 60 * HOUR)
+        assert together.attention(with_money=True) == ""
+
+    def test_building_takes_80_hours(self):
+        (_, building), _ = self.sums(building=80 * HOUR)
+        assert building.earned == 6000
+        assert building.used == 8000
+        assert building.left == -2000
+        assert building.left_minutes == -20 * HOUR
+
+    def test_the_rest_of_a_fixed_price_is_earned_when_the_budget_is_finished(self):
+        (design, building), together = self.sums(state="finished")
+        assert (building.used, building.earned) == (3000, 6000)
+        assert design.earned == 1000
+        assert together.earned == 7000
+
+
+class TestRounding:
+    def test_thirds_of_hours_add_up_and_the_last_part_takes_the_leftover_cent(self):
+        sums = _sums(quantity=40, price=100, worked=60)
+        assert sums.used == Decimal("100.00")
+        assert sums.share_out([20, 20, 20]) == [Decimal("33.33"), Decimal("33.33"), Decimal("33.34")]
+
+    def test_every_part_stays_within_a_cent_however_many_there_are(self):
+        sums = _sums(quantity=400, price=100, worked=500 * 20)
+        parts = sums.share_out([20] * 500)
+        assert sum(parts) == sums.used == Decimal("16666.67")
+        assert set(parts) == {Decimal("33.33"), Decimal("33.34")}
+
+    def test_a_currency_without_cents(self):
+        sums = _sums(budget=_budget("JPY"), quantity=10, price=8500, worked=7 * 20)
+        assert sums.used == 19833
+        parts = sums.share_out([20] * 7)
+        assert sum(parts) == 19833
+        assert all(part == part.to_integral_value() for part in parts)
+
+    def test_time_that_is_not_billed_gets_nothing_of_the_leftover(self):
+        sums = _sums(quantity=40, price=100, worked=80, billed=60)
+        assert sums.share_out([20, 20, 20, 0])[-1] == 0
+
+    def test_each_line_is_rounded_before_they_are_added(self):
+        budget = _budget()
+        lines = [
+            LineSums(_line(budget, quantity=10, price="0.99"), worked=20, billed=20, today=TODAY) for _ in range(3)
+        ]
+        # A third of 0.99 is 0.33, and three times that is what people add up by hand
+        assert BudgetSums(budget, lines, TODAY).used == Decimal("0.99")
+        assert round_money(Decimal("2.345"), "USD") == Decimal("2.35")
+        assert round_money(Decimal("2.5"), "JPY") == 3
+
+
+class TestHours:
+    def test_days_with_a_discount(self):
+        sums = _sums(unit="day", quantity=5, price=800, discount=10, worked=12 * HOUR)
+        assert sums.total == 3600
+        assert sums.used == 1080
+        assert (sums.planned_minutes, sums.left_minutes) == (40 * HOUR, 28 * HOUR)
+
+    def test_a_workspace_with_shorter_days(self):
+        budget = _budget(hours_per_day=Decimal("7.5"))
+        sums = _sums(budget=budget, unit="day", quantity=2, price=750, worked=15 * HOUR)
+        assert (sums.used, sums.left, sums.planned_minutes) == (1500, 0, 15 * HOUR)
+
+    def test_a_ceiling_stops_the_billing_and_not_the_work(self):
+        fields = {"quantity": 40, "price": 100, "worked": 50 * HOUR}
+        capped = _sums(has_ceiling=True, **fields)
+        assert _money(capped) == (4000, 5000, 4000)
+        assert (capped.left, capped.given_away_minutes) == (-1000, 10 * HOUR)
+        # The first hours are worth their price, and those past the ceiling nothing
+        assert capped.share_out([30 * HOUR, 15 * HOUR, 5 * HOUR]) == [3000, 1000, 0]
+        assert _money(_sums(**fields)) == (4000, 5000, 5000)
+        assert _sums(**fields).given_away_minutes == 0
+
+    def test_billed_hours_count_and_worked_ones_do_not(self):
+        sums = _sums(quantity=10, price=100, worked=2 * HOUR, billed=90)
+        assert (sums.used, sums.used_minutes, sums.left_minutes) == (150, 90, 510)
+
+    def test_hours_as_we_go_have_no_total(self):
+        sums = _sums(quantity=None, price=100, worked=3 * HOUR)
+        assert (sums.total, sums.left, sums.planned_minutes, sums.left_minutes) == (None, None, None, None)
+        assert (sums.used, sums.earned) == (300, 300)
+
+    def test_without_a_price_only_the_hours_count(self):
+        sums = _sums(budget=_budget(rate=Decimal(90)), quantity=10, worked=HOUR)
+        assert (*_money(sums), sums.left_minutes) == (0, 0, 0, 9 * HOUR)
+
+    def test_a_new_line_starts_with_the_clients_hourly_rate(self):
+        client = _budget(rate=Decimal(90)).client
+        assert [usual_price(client, unit, "USD") for unit in ("hour", "day", "piece")] == [90, 720, None]
+        # A rate in dollars says nothing about euros
+        assert usual_price(client, "hour", "EUR") is None
+        assert usual_price(_budget().client, "hour", "USD") is None
+
+
+class TestOtherLines:
+    def test_a_fixed_price_without_planned_hours_is_earned_day_by_day(self):
+        dates = {"starts_on": date(2026, 12, 1), "ends_on": date(2026, 12, 30)}
+        fixed = {"billing": "fixed", "unit": "piece", "quantity": 1, "price": 3000, "worked": 5 * HOUR}
+        assert _sums(budget=_budget(**dates), **fixed).earned == 1500
+        assert _sums(budget=_budget(**dates), **fixed, today=date(2026, 11, 1)).earned == 0
+        assert _sums(budget=_budget(**dates), **fixed, today=date(2027, 2, 1)).earned == 3000
+        assert _sums(budget=_budget(), **fixed).earned == 0
+        assert _sums(budget=_budget(state="finished"), **fixed).earned == 3000
+        # What's earned is shared out over the hours
+        assert _sums(budget=_budget(**dates), **fixed).share_out([60, 240]) == [300, 1200]
+
+    def test_a_cost_only_has_a_plan_so_far(self):
+        cost = _sums(billing="cost", unit="piece", quantity=2, price=250, worked=HOUR)
+        assert (*_money(cost), cost.left) == (500, 0, 0, 500)
+        assert cost.share_out([60]) == [0]
+
+    def test_work_that_is_not_billed_shows_hours_and_no_amount(self):
+        sums = _sums(billing="not_billed", quantity=10, price=100, worked=4 * HOUR, billed=0)
+        assert _money(sums) == (0, 0, 0)
+        assert (sums.used_minutes, sums.left_minutes) == (4 * HOUR, 6 * HOUR)
+
+
+class TestAttention:
+    def attention(self, worked, with_money=True, today=TODAY, line=None, **fields):
+        budget = _budget(**fields)
+        sums = LineSums(_line(budget, **(line or {"quantity": 10, "price": 100})), worked, worked, today)
+        return BudgetSums(budget, [sums], today).attention(with_money)
+
+    def test_over_nearly_used_up_and_past_its_end(self):
+        assert self.attention(11 * HOUR) == "over"
+        assert self.attention(8 * HOUR) == "nearly"
+        assert self.attention(7 * HOUR) == ""
+        assert self.attention(HOUR, ends_on=TODAY - timedelta(days=1)) == "past_end"
+        assert self.attention(HOUR, ends_on=TODAY) == ""
+        assert self.attention(11 * HOUR, state="finished") == ""
+
+    def test_amounts_never_show_through_for_people_without_them(self):
+        budget = _budget()
+        lines = [
+            LineSums(_line(budget, quantity=1, price=1000), 2 * HOUR, 2 * HOUR, TODAY),
+            LineSums(_line(budget, quantity=9, price=10), 0, 0, TODAY),
+        ]
+        sums = BudgetSums(budget, lines, TODAY)
+        assert (sums.attention(with_money=True), sums.attention(with_money=False)) == ("over", "")
+
+
+class TestPace:
+    def test_the_day_the_hours_run_out(self):
+        days = [(TODAY - timedelta(days=back), 60) for back in range(28)]
+        assert runs_out_on(days, left_minutes=10 * 60, today=TODAY) == TODAY + timedelta(days=10)
+        # Two weeks of time are needed to say something about the next ones
+        assert runs_out_on(days[:10], left_minutes=600, today=TODAY) is None
+        assert runs_out_on(days, left_minutes=0, today=TODAY) is None
+        assert runs_out_on([], left_minutes=600, today=TODAY) is None
+        # Nobody worked on it for a month
+        assert runs_out_on([(TODAY - timedelta(days=60), 60)], left_minutes=600, today=TODAY) is None
+
+    def test_use_per_week_next_to_an_even_pace(self):
+        budget = _budget(starts_on=date(2026, 12, 1), ends_on=date(2026, 12, 28))
+        assert pace_per_week(budget, planned_minutes=40 * HOUR) == 10 * HOUR
+        assert pace_per_week(_budget(), planned_minutes=40 * HOUR) is None
+        days = [(date(2026, 12, 2), 60), (date(2026, 12, 6), 30), (date(2026, 12, 14), 45)]
+        assert use_per_week(days, TODAY, week_start=1) == [
+            {"start": date(2026, 11, 30), "minutes": 90},
+            {"start": date(2026, 12, 7), "minutes": 0},
+            {"start": date(2026, 12, 14), "minutes": 45},
+        ]
+        assert use_per_week(days, TODAY, week_start=0)[0] == {"start": date(2026, 11, 29), "minutes": 60}
+        assert use_per_week([], TODAY, week_start=1) == []

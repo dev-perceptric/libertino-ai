@@ -81,7 +81,6 @@
     },
     "nobody": "未指派",
     "others": "{count, plural, other {其他 # 項}}",
-    "nothing": "目前沒有可顯示的內容。",
-    "admins_only": "只有管理員可以查看。"
+    "nothing": "目前沒有可顯示的內容。"
   }
 }

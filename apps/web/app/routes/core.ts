@@ -112,6 +112,8 @@ export const coreRoutes: RouteConfigEntry[] = [
           "./(all)/[workspaceSlug]/(projects)/dashboards/[dashboardId]/page.tsx"
         ),
         route(":workspaceSlug/time", "./(all)/[workspaceSlug]/(projects)/time/page.tsx"),
+        route(":workspaceSlug/budgets", "./(all)/[workspaceSlug]/(projects)/budgets/page.tsx"),
+        route(":workspaceSlug/budgets/:budgetId", "./(all)/[workspaceSlug]/(projects)/budgets/[budgetId]/page.tsx"),
         route(":workspaceSlug/clients", "./(all)/[workspaceSlug]/(projects)/clients/page.tsx"),
         route(":workspaceSlug/clients/:clientId", "./(all)/[workspaceSlug]/(projects)/clients/[clientId]/page.tsx"),
 
@@ -294,6 +296,10 @@ export const coreRoutes: RouteConfigEntry[] = [
           route(
             ":workspaceSlug/settings/client-portal",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/client-portal/page.tsx"
+          ),
+          route(
+            ":workspaceSlug/settings/prices",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/prices/page.tsx"
           ),
           route(
             ":workspaceSlug/settings/webhooks",

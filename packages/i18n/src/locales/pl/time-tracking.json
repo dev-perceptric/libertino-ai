@@ -67,7 +67,6 @@
       "no_client": "Bez klienta",
       "hours": "Godziny",
       "worth": "Wartość",
-      "worth_description": "Według aktualnej stawki każdego klienta",
       "worth_no_rate": "Wartość pojawi się po dodaniu stawek godzinowych klientów",
       "over": "Ponad limit godzin",
       "over_none": "Nikt",
@@ -91,7 +90,6 @@
     },
     "client": {
       "hourly_rate": "Stawka godzinowa ({currency})",
-      "hourly_rate_description": "Widzą to tylko administratorzy. Walutę można zmienić w ustawieniach przestrzeni roboczej.",
       "monthly_hours": "Godziny miesięcznie",
       "monthly_hours_description": "Jeśli klient płaci za stałą liczbę godzin, będzie tu widać, ile ich zostało.",
       "invalid_rate": "Proszę podać kwotę, na przykład 90.",

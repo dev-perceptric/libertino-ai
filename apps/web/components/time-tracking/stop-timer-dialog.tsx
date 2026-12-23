@@ -47,6 +47,7 @@ export function StopTimerDialog(props: {
       workItem={`${timer.key} ${timer.name}`}
       clientName={timer.client_name}
       initial={{ minutes: toMinutes(getTimerSeconds(timer)), date: startedOn, note: "", is_billable: true }}
+      place={{ workspaceSlug, projectId: timer.project_id, issueId: timer.issue_id }}
       hideDay={startedOn === today()}
       cancelLabel={t("time.timer.keep_going")}
       onClose={onClose}

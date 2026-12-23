@@ -31,6 +31,12 @@
     "epics": "Epice",
     "upgrade_plan": "Actualizare plan",
     "plane_pro": "Libertino Pro",
-    "business": "Business"
+    "business": "Business",
+    "groups": {
+      "clients": "Clienți",
+      "work": "Muncă",
+      "money": "Bani",
+      "insights": "Analize"
+    }
   }
 }
