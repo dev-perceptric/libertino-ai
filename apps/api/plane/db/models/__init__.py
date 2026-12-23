@@ -105,3 +105,12 @@ from .portal import (
 
 from .project_update import ProjectHealth, ProjectUpdate
 from .time_tracking import TimeEntry, Timer
+from .automation import (
+    Automation,
+    AutomationMark,
+    AutomationRun,
+    AutomationSettings,
+    AutomationState,
+    AutomationVersion,
+    RunState,
+)
