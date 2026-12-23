@@ -116,7 +116,7 @@ def hours_data(sums):
     }
 
 
-MONEY = ("total", "used", "earned", "left")
+MONEY = ("total", "used", "earned", "left", "invoiced", "to_invoice", "on_drafts")
 
 
 def money_data(sums, names=MONEY):
@@ -228,6 +228,8 @@ def line_data(sums, with_money, upcoming=None):
                 # Without a price of its own, it follows what the client usually pays
                 "client_price": amount_text(client_price_of(row.service if row else line), sums.currency),
                 "discount": str(line.discount),
+                # Hours past the ceiling that aren't billed
+                "over_minutes": sums.over_minutes,
             }
             if with_money
             else {}

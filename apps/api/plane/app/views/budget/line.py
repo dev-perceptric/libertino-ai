@@ -30,7 +30,7 @@ from plane.db.models import (
     UnusedHours,
     WhenUsedUp,
 )
-from plane.utils.budget import LineSums, live_time, usual_price
+from plane.utils.budget import LineSums, live_time, taken_of, usual_price
 from plane.utils.budget_history import (
     line_facts,
     month_changed,
@@ -227,9 +227,10 @@ class BudgetLineEndpoint(BudgetDetailView):
     def change_one_off(self, budget, line, data):
         time = list(live_time().filter(service=line).values_list("minutes", "billable_minutes"))
         worked, billed = sum(minutes for minutes, _ in time), sum(minutes for _, minutes in time)
-        before = LineSums(line, worked, billed, self.today)
+        taken = taken_of([line.id])[line.id]
+        before = LineSums(line, worked, billed, self.today, taken=taken)
         fill_line(line, budget, data)
-        after = LineSums(line, worked, billed, self.today)
+        after = LineSums(line, worked, billed, self.today, taken=taken)
         # What the client pays for these hours. When that stays the same, what they use up can still change
         amount = "earned" if before.earned != after.earned else "used"
         old, new = getattr(before, amount), getattr(after, amount)

@@ -75,7 +75,10 @@ def shown_minutes(minutes: list[int], limit: int | None) -> list[int]:
 def limit_of(line) -> int | None:
     """Past this many minutes a client reads nothing: their extra hours are given away, or there's a ceiling."""
     is_free = line.line.extra == ExtraHours.GIVEN_AWAY if line.budget.every else line.line.has_ceiling
-    return line.planned_minutes if is_free else None
+    if not is_free or line.planned_minutes is None:
+        return None
+    # Hours past it that were invoiced anyway do show
+    return line.planned_minutes + line.billed_over_minutes
 
 
 class ClientLine:
@@ -121,6 +124,9 @@ def client_line_data(line, with_money) -> dict:
         data |= {"available_minutes": hours.available, "used_minutes": hours.used, "left_minutes": hours.left}
     if with_money:
         data["money"] = {"agreed": _amount(agreed_of(line), line.currency)}
+        # Only once something was, because not everyone sends their invoices from here
+        if line.line.billing == Billing.FIXED and line.was_invoiced:
+            data["money"]["invoiced"] = _amount(line.invoiced, line.currency)
         if is_hours and not line.budget.every:
             left = None if line.total is None else max(ZERO, line.total - line.earned)
             data["money"] |= {"used": _amount(line.earned, line.currency), "left": _amount(left, line.currency)}

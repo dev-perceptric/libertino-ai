@@ -21,6 +21,7 @@ MONTH = "start=2026-12-01&end=2026-12-31"
 MONEY_FIELDS = {
     *("price", "discount", "total", "used", "earned", "left", "worth", "hourly_rate", "po_number", "note"),
     *("used_of_total", "used_open", "client_price", "money_access", "fee"),
+    *("invoiced", "to_invoice", "on_drafts"),
 }
 
 

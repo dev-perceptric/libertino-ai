@@ -339,11 +339,11 @@ class TestFromTheDatabase:
         today = date(2026, 8, 5)
         retainers = [make(number) for number in range(10)]
         one_offs = [make(number, kind="one_off") for number in range(10, 14)]
-        for budgets, queries in ((retainers[:1], 4), (retainers, 4), (retainers + one_offs, 5)):
+        for budgets, queries in ((retainers[:1], 4), (retainers, 4), (retainers + one_offs, 6)):
             with django_assert_num_queries(queries):
                 sums = budget_sums(budgets, today)
             assert {sums[budget.id].used_minutes // HOUR for budget in budgets} <= {0, 85}
-        with django_assert_num_queries(2):
+        with django_assert_num_queries(3):
             budget_sums(one_offs, today)
         with django_assert_num_queries(3):
             retainer_periods(retainers, today)
