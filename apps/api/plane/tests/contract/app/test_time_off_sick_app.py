@@ -10,7 +10,7 @@ import pytest
 from django.core import mail
 
 from plane.bgtasks.notify_task import send_record_emails
-from plane.db.models import Issue, IssueAssignee, Notification, Project, State, TimeOff
+from plane.db.models import Issue, IssueAssignee, Notification, NotificationSwitch, Project, State, TimeOff
 from plane.tests.team import client_for, while_open
 from plane.tests.time_off import TODAY, URL, january
 from plane.utils.approvals import decide
@@ -254,6 +254,35 @@ class TestEnding:
         call_in(marco)
         end(marco, date(2026, 12, 22))
         assert told(lena) == ["time_off.notify.sick_undone", "time_off.notify.sick"]
+        assert told(lead) == ["time_off.notify.away_undone", "time_off.notify.away_today"]
+
+    def test_who_only_gets_emails_hears_it_too(
+        self, ws, marco, lena, lead, monkeypatch, django_capture_on_commit_callbacks
+    ):
+        for user in (lena, lead):
+            NotificationSwitch.objects.create(workspace=ws, user=user, module="time_off", in_app=False, email=True)
+        monkeypatch.setattr(send_record_emails, "delay", send_record_emails)
+        with django_capture_on_commit_callbacks(execute=True):
+            call_in(marco)
+            end(marco, date(2026, 12, 22))
+        emails = [(message.to[0], message.subject) for message in mail.outbox]
+        assert sorted(emails) == sorted(
+            [
+                (lena.email, "Marco Ruiz is sick today"),
+                (lena.email, "Marco Ruiz isn't sick after all"),
+                (lead.email, "Marco Ruiz is away today"),
+                (lead.email, "Marco Ruiz isn't away after all"),
+            ]
+        )
+
+    def test_a_mistake_is_no_news_to_who_never_heard_of_it(self, marco, lead, person, project):
+        """The work got another lead in between, and a new manager was picked."""
+        call_in(marco)
+        new_lead, new_manager = person("Ida Holm", projects=[project]), person("Omar Haddad")
+        Project.objects.filter(pk=project.pk).update(project_lead=new_lead)
+        marco.member_workspace.update(manager=new_manager)
+        end(marco, date(2026, 12, 22))
+        assert told(new_lead) == told(new_manager) == []
         assert told(lead) == ["time_off.notify.away_undone", "time_off.notify.away_today"]
 
     def test_the_end_stays_before_other_time_off(self, marco, time_off):

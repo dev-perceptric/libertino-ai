@@ -206,6 +206,8 @@ class TimeOff(BaseModel):
     file = models.ForeignKey(
         "db.FileAsset", on_delete=models.SET_NULL, related_name="time_off_requests", null=True, blank=True
     )
+    # The ids of everyone who was told about a sick day, so they also hear when it was a mistake
+    told = models.JSONField(default=list, blank=True)
 
     class Meta:
         constraints = [
