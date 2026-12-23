@@ -50,6 +50,7 @@
     "settings": {
       "description": "Legen Sie fest, was genehmigt werden muss und wer entscheidet.",
       "kinds": "Was genehmigt werden muss",
+      "no_kinds": "Bisher muss nichts genehmigt werden. Anfragen zum Genehmigen kommen mit diesen Modulen: {modules}.",
       "kind_on": "Wartet, bis jemand zustimmt.",
       "kind_off": "Gilt sofort, ohne Genehmigung.",
       "kind_always": "Wann gefragt wird, steht in den eigenen Einstellungen.",

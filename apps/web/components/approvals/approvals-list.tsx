@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useRef, useState } from "react";
+import { useId, useState } from "react";
 import type { ReactNode } from "react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
@@ -17,6 +17,7 @@ import { PortalListLoader, PortalLoadError } from "@/components/client-portal/po
 import { showErrorToast } from "@/components/client-portal/team/helper";
 // hooks
 import { useApprovals, useReloadApprovals } from "@/hooks/use-approvals";
+import { getNearest, useFocusNext } from "@/hooks/use-focus-next";
 // services
 import { ApprovalsService } from "@/services/approvals.service";
 // local imports
@@ -36,6 +37,8 @@ type Props = {
   empty: ReactNode;
 };
 
+const getTitleId = (id: string) => `approval-${id}`;
+
 const isDecided = (answer: unknown): answer is TApprovalDecided =>
   typeof answer === "object" && answer !== null && "failed" in answer && Array.isArray(answer.failed);
 
@@ -48,11 +51,11 @@ export function ApprovalsList(props: Props) {
   const [errors, setErrors] = useState<Readonly<Record<string, string>>>({});
   const [busy, setBusy] = useState<{ ids: string[]; state: TApprovalDecision } | undefined>();
   const [toSendBack, setToSendBack] = useState<string[]>([]);
-  // refs
-  const listRef = useRef<HTMLDivElement>(null);
   // hooks
   const { data, error, isValidating, mutate } = useApprovals(workspaceSlug, scope, limit, canView);
   const reload = useReloadApprovals();
+  const focusNext = useFocusNext();
+  const listId = useId();
   const { t } = useTranslation();
 
   if (!data) return error ? <PortalLoadError onRetry={() => void mutate()} /> : <PortalListLoader />;
@@ -89,8 +92,9 @@ export function ApprovalsList(props: Props) {
           title: t("approvals.not_decided", { count: failed.length }),
           message: failed.length === 1 ? failed[0]?.error : t("approvals.not_decided_hint"),
         });
-      // The pressed button left with its row
-      listRef.current?.focus();
+      // The pressed button left with its row. The request that takes its place is next
+      const order = results.map(({ id }) => id);
+      focusNext([...getNearest(order, order.find((id) => ids.includes(id)) ?? "").map(getTitleId), listId]);
     } catch (decideError) {
       showErrorToast(t("approvals.not_saved"), decideError, t("client_portal.common.try_again"));
     } finally {
@@ -102,7 +106,7 @@ export function ApprovalsList(props: Props) {
     setPicked(new Set(isPicked ? [...pickedIds, id] : pickedIds.filter((other) => other !== id)));
 
   return (
-    <div ref={listRef} tabIndex={-1} className="flex flex-col gap-4 outline-none">
+    <div id={listId} tabIndex={-1} className="flex flex-col gap-4 outline-none">
       {results.length === 0 ? (
         empty
       ) : (
@@ -123,6 +127,7 @@ export function ApprovalsList(props: Props) {
               <ApprovalRow
                 key={approval.id}
                 approval={approval}
+                titleId={getTitleId(approval.id)}
                 isPicked={picked.has(approval.id)}
                 busy={busy?.ids.length === 1 && busy.ids[0] === approval.id ? busy.state : undefined}
                 isDisabled={Boolean(busy)}

@@ -10,7 +10,7 @@
     "turn_off": {
       "title": "Disattivare «{module}»?",
       "description": "Scompare dal menu per tutti. Il contenuto resta e torna quando lo riattiva.",
-      "portal": "Per i Suoi clienti il portale continua a funzionare.",
+      "portal": "Per i Suoi clienti il portale continua a funzionare. Il lavoro aggiunto mentre il modulo è disattivato non viene condiviso con loro. Lo condivida Lei quando lo riattiva.",
       "needed_by": "Questi ne hanno bisogno e vengono disattivati insieme: {modules}.",
       "action": "Disattiva"
     },

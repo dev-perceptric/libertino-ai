@@ -10,7 +10,7 @@
     "turn_off": {
       "title": "Desativar “{module}”?",
       "description": "O módulo some do menu para todos. O conteúdo é mantido e volta quando você ativar de novo.",
-      "portal": "O portal continua funcionando para seus clientes.",
+      "portal": "O portal continua funcionando para seus clientes. O trabalho que você adicionar enquanto o módulo estiver desativado não é compartilhado com eles. Compartilhe você mesmo quando ativá-lo de novo.",
       "needed_by": "Estes precisam dele e também serão desativados: {modules}.",
       "action": "Desativar"
     },

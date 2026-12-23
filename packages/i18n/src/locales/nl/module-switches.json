@@ -10,7 +10,7 @@
     "turn_off": {
       "title": "'{module}' uitzetten?",
       "description": "De module verdwijnt voor iedereen uit het menu. Alles wat erin staat blijft bewaard en is terug zodra u de module weer aanzet.",
-      "portal": "Voor uw klanten blijft het portaal werken.",
+      "portal": "Voor uw klanten blijft het portaal werken. Werk dat u toevoegt terwijl de module uit staat, wordt niet met hen gedeeld. Deel het zelf zodra de module weer aan staat.",
       "needed_by": "Deze hebben de module nodig en gaan ook uit: {modules}.",
       "action": "Uitzetten"
     },

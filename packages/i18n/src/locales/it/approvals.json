@@ -50,6 +50,7 @@
     "settings": {
       "description": "Scelga che cosa va approvato e chi lo approva.",
       "kinds": "Che cosa va approvato",
+      "no_kinds": "Per ora nulla va approvato. Le richieste da approvare arrivano con questi moduli: {modules}.",
       "kind_on": "Attende che qualcuno lo approvi.",
       "kind_off": "Va avanti senza approvazione.",
       "kind_always": "Le sue impostazioni dicono quando.",

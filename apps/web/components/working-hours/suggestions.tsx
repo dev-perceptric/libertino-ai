@@ -9,13 +9,16 @@ import { useState } from "react";
 import { Button } from "@makeplane/propel/components/button";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
-import type { THoursChange, TPersonHours } from "@plane/types";
+import type { THoursChange, TPersonHours, TWorkingHours } from "@plane/types";
 // components
 import { showErrorToast } from "@/components/client-portal/team/helper";
 import { useDates } from "@/components/project-overview/helper";
+// hooks
+import { getNearest, useFocusNext } from "@/hooks/use-focus-next";
 // services
 import { WorkingHoursService } from "@/services/working-hours.service";
 // local imports
+import { getNewCalendar, useHoursText } from "./helper";
 import { HoursSummary } from "./hours-summary";
 
 const workingHoursService = new WorkingHoursService();
@@ -23,19 +26,32 @@ const workingHoursService = new WorkingHoursService();
 type Props = {
   workspaceSlug: string;
   people: TPersonHours[];
+  calendars: TWorkingHours["calendars"];
+  /** Gets the keyboard after the last answer. */
+  nextHeadingId: string;
   onChanged: () => Promise<unknown>;
 };
 
-function SuggestionRow(props: Omit<Props, "people"> & { person: TPersonHours; suggestion: THoursChange }) {
-  const { workspaceSlug, person, suggestion, onChanged } = props;
+type TRowProps = Pick<Props, "workspaceSlug" | "calendars" | "onChanged"> & {
+  person: TPersonHours;
+  suggestion: THoursChange;
+  onAnswered: () => void;
+};
+
+const getTextId = (id: string) => `suggestion-${id}`;
+
+function SuggestionRow(props: TRowProps) {
+  const { workspaceSlug, person, suggestion, calendars, onChanged, onAnswered } = props;
   // states
   const [busy, setBusy] = useState<"confirm" | "decline" | undefined>();
   // hooks
   const { t } = useTranslation();
   const { formatDate } = useDates();
+  const { formatTotal } = useHoursText();
   // derived values
   const { name } = person;
   const date = formatDate(suggestion.starts_on);
+  const newCalendar = getNewCalendar(calendars, suggestion, person);
 
   const answer = async (choice: "confirm" | "decline") => {
     setBusy(choice);
@@ -55,16 +71,29 @@ function SuggestionRow(props: Omit<Props, "people"> & { person: TPersonHours; su
       // Someone else may have been faster, so the list has the last word either way
       await onChanged();
       setBusy(undefined);
+      onAnswered();
     }
   };
 
   return (
     <li className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between">
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-body-xs-medium break-words text-primary">
+        <p
+          id={getTextId(suggestion.id)}
+          tabIndex={-1}
+          className="text-body-xs-medium break-words text-primary outline-none"
+        >
           {t("working_hours.suggestion.suggests", { name, date })}
         </p>
         <HoursSummary hours={suggestion} />
+        {newCalendar && (
+          <span className="text-caption-md-regular break-words text-tertiary">
+            {t("working_hours.holidays_of", { calendar: newCalendar })}
+          </span>
+        )}
+        <span className="text-caption-md-regular text-secondary">
+          {t("working_hours.suggestion.now", { hours: formatTotal(person) })}
+        </span>
       </div>
       <div className="flex shrink-0 flex-wrap gap-2">
         <Button
@@ -92,9 +121,11 @@ function SuggestionRow(props: Omit<Props, "people"> & { person: TPersonHours; su
 
 /** Hours people suggested for themselves. An admin confirms them or keeps the old ones. */
 export function HoursSuggestions(props: Props) {
-  const { workspaceSlug, people, onChanged } = props;
+  const { workspaceSlug, people, calendars, nextHeadingId, onChanged } = props;
   const { t } = useTranslation();
+  const focusNext = useFocusNext();
   const waiting = people.filter((person) => person.suggestion);
+  const order = waiting.flatMap(({ suggestion }) => suggestion?.id ?? []);
   if (waiting.length === 0) return null;
 
   return (
@@ -109,7 +140,11 @@ export function HoursSuggestions(props: Props) {
                 workspaceSlug={workspaceSlug}
                 person={person}
                 suggestion={person.suggestion}
+                calendars={calendars}
                 onChanged={onChanged}
+                onAnswered={() =>
+                  focusNext([...getNearest(order, person.suggestion?.id ?? "").map(getTextId), nextHeadingId])
+                }
               />
             )
         )}

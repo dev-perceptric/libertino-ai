@@ -50,6 +50,7 @@
     "settings": {
       "description": "Co wymaga zgody i kto jej udziela.",
       "kinds": "Co wymaga zgody",
+      "no_kinds": "Na razie nic nie wymaga zgody. Prośby o zgodę pojawiają się z tymi modułami: {modules}.",
       "kind_on": "Czeka, aż ktoś wyrazi zgodę.",
       "kind_off": "Przechodzi bez zgody.",
       "kind_always": "Decydują o tym osobne ustawienia.",

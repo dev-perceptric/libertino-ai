@@ -10,7 +10,7 @@
     "turn_off": {
       "title": "Dezactivați „{module}”?",
       "description": "Dispare din meniu pentru toți. Conținutul se păstrează și revine când îl activați din nou.",
-      "portal": "Portalul funcționează în continuare pentru clienții dvs.",
+      "portal": "Portalul funcționează în continuare pentru clienții dvs. Ce adăugați cât timp modulul este dezactivat nu se partajează cu ei. Partajați-le dvs. după ce îl activați din nou.",
       "needed_by": "Acestea au nevoie de el și se dezactivează și ele: {modules}.",
       "action": "Dezactivează"
     },

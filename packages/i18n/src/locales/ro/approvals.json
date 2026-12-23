@@ -50,6 +50,7 @@
     "settings": {
       "description": "Alegeți ce are nevoie de aprobare și cine o dă.",
       "kinds": "Ce are nevoie de aprobare",
+      "no_kinds": "Deocamdată nimic nu are nevoie de aprobare. Cererile de aprobat vin cu aceste module: {modules}.",
       "kind_on": "Așteaptă până când cineva aprobă.",
       "kind_off": "Trece fără aprobare.",
       "kind_always": "Propriile setări spun când.",

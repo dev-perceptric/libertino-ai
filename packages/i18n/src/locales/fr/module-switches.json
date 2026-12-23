@@ -10,7 +10,7 @@
     "turn_off": {
       "title": "Désactiver « {module} » ?",
       "description": "Le module disparaît du menu pour tout le monde. Son contenu est conservé et revient dès que vous le réactivez.",
-      "portal": "Le portail continue de fonctionner pour vos clients.",
+      "portal": "Le portail continue de fonctionner pour vos clients. Le travail ajouté pendant que le module est désactivé n’est pas partagé avec eux. Partagez-le vous-même une fois le module réactivé.",
       "needed_by": "Ces modules en ont besoin et seront désactivés aussi : {modules}.",
       "action": "Désactiver"
     },

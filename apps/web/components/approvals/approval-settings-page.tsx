@@ -13,6 +13,8 @@ import type { TApprovalMember } from "@plane/types";
 // components
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
 import { showErrorToast } from "@/components/client-portal/team/helper";
+import { OpenModulesButton } from "@/components/module-switches/open-modules-button";
+import { useModuleNames } from "@/components/module-switches/use-module-names";
 import { WorkspaceSettingsPageFrame } from "@/components/settings/workspace/page-frame";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
@@ -21,6 +23,7 @@ import { useApprovalSettings, useReloadApprovals } from "@/hooks/use-approvals";
 import { ApprovalsService } from "@/services/approvals.service";
 // local imports
 import { ApprovalKinds } from "./approval-kinds";
+import { APPROVAL_MODULES } from "./helper";
 import { ManagersTable } from "./managers-table";
 
 const approvalsService = new ApprovalsService();
@@ -34,6 +37,7 @@ export const ApprovalSettingsPage = observer(function ApprovalSettingsPage(props
   const { data: settings, error, mutate } = useApprovalSettings(workspaceSlug, isAdmin);
   const reload = useReloadApprovals();
   const { t } = useTranslation();
+  const getNames = useModuleNames();
 
   const showError = (saveError: unknown) => {
     showErrorToast(t("approvals.not_saved"), saveError, t("client_portal.common.try_again"));
@@ -81,7 +85,19 @@ export const ApprovalSettingsPage = observer(function ApprovalSettingsPage(props
     if (!settings) return error ? <PortalLoadError onRetry={() => void mutate()} /> : <PortalListLoader />;
     return (
       <>
-        {settings.kinds.length > 0 && <ApprovalKinds kinds={settings.kinds} onSwitch={switchKind} />}
+        {settings.kinds.length > 0 ? (
+          <ApprovalKinds kinds={settings.kinds} onSwitch={switchKind} />
+        ) : (
+          <section className="flex flex-col items-start gap-3">
+            <div className="flex flex-col gap-0.5">
+              <h4 className="text-body-sm-semibold text-primary">{t("approvals.settings.kinds")}</h4>
+              <p className="text-body-xs-regular text-tertiary">
+                {t("approvals.settings.no_kinds", { modules: getNames(APPROVAL_MODULES) })}
+              </p>
+            </div>
+            <OpenModulesButton workspaceSlug={workspaceSlug} />
+          </section>
+        )}
         <section className="flex flex-col gap-3">
           <div className="flex flex-col gap-0.5">
             <h4 className="text-body-sm-semibold text-primary">{t("approvals.settings.people")}</h4>

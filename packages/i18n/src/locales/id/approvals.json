@@ -50,6 +50,7 @@
     "settings": {
       "description": "Pilih apa yang perlu persetujuan dan siapa yang memberikannya.",
       "kinds": "Yang perlu persetujuan",
+      "no_kinds": "Belum ada yang perlu persetujuan. Permintaan persetujuan datang dari modul ini: {modules}.",
       "kind_on": "Menunggu sampai seseorang setuju.",
       "kind_off": "Berlanjut tanpa persetujuan.",
       "kind_always": "Pengaturannya sendiri yang menentukan kapan.",

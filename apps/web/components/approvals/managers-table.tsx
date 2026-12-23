@@ -87,7 +87,7 @@ export function ManagersTable(props: Props) {
                   size="md"
                   stretch="auto"
                   label={t(person.stand_in ? "approvals.away.change" : "approvals.settings.add")}
-                  aria-label={t("approvals.settings.stand_in_of", { name: person.name })}
+                  aria-label={`${t(person.stand_in ? "approvals.away.change" : "approvals.settings.add")}: ${t("approvals.settings.stand_in_of", { name: person.name })}`}
                   onClick={() => {
                     setAwayId(person.user_id);
                     setIsAwayOpen(true);

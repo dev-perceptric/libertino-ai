@@ -9,7 +9,7 @@ import { useState } from "react";
 import { Button } from "@makeplane/propel/components/button";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
-import type { TPersonHours } from "@plane/types";
+import type { TPersonHours, TWorkingHours } from "@plane/types";
 // components
 import { showErrorToast } from "@/components/client-portal/team/helper";
 import { useDates } from "@/components/project-overview/helper";
@@ -17,6 +17,7 @@ import { useDates } from "@/components/project-overview/helper";
 import { WorkingHoursService } from "@/services/working-hours.service";
 // local imports
 import { ComingHours } from "./coming-hours";
+import { getNewCalendar } from "./helper";
 import { HoursSummary } from "./hours-summary";
 
 const workingHoursService = new WorkingHoursService();
@@ -24,13 +25,14 @@ const workingHoursService = new WorkingHoursService();
 type Props = {
   workspaceSlug: string;
   person: TPersonHours;
+  calendars: TWorkingHours["calendars"];
   onSuggest: () => void;
   onChanged: () => Promise<unknown>;
 };
 
 /** What a member sees: their own week, the next free day, and a way to suggest other hours. */
 export function OwnHours(props: Props) {
-  const { workspaceSlug, person, onSuggest, onChanged } = props;
+  const { workspaceSlug, person, calendars, onSuggest, onChanged } = props;
   // states
   const [isTakingBack, setIsTakingBack] = useState(false);
   // hooks
@@ -38,6 +40,7 @@ export function OwnHours(props: Props) {
   const { formatDate } = useDates();
   // derived values
   const { suggestion, next_holiday: holiday } = person;
+  const newCalendar = suggestion && getNewCalendar(calendars, suggestion, person);
 
   const takeBack = async () => {
     if (!suggestion) return;
@@ -59,7 +62,7 @@ export function OwnHours(props: Props) {
         <div className="flex min-w-0 flex-col gap-2">
           <h4 className="text-body-sm-semibold text-primary">{t("working_hours.own")}</h4>
           <HoursSummary hours={person} />
-          <ComingHours changes={person.changes} />
+          <ComingHours changes={person.changes} calendars={calendars} />
           {holiday && (
             <p className="text-body-xs-regular text-secondary">
               {t(holiday.is_half_day ? "working_hours.next_half_day" : "working_hours.next_day_off", {
@@ -86,6 +89,11 @@ export function OwnHours(props: Props) {
               {t("working_hours.suggestion.yours", { date: formatDate(suggestion.starts_on) })}
             </p>
             <HoursSummary hours={suggestion} />
+            {newCalendar && (
+              <span className="text-caption-md-regular break-words text-tertiary">
+                {t("working_hours.holidays_of", { calendar: newCalendar })}
+              </span>
+            )}
           </div>
           <span className="shrink-0">
             <Button

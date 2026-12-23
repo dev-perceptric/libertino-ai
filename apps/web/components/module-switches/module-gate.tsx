@@ -6,9 +6,7 @@
 
 import type { ReactNode } from "react";
 import { observer } from "mobx-react";
-import Link from "next/link";
 // plane imports
-import { AnchorButton } from "@makeplane/propel/components/anchor-button";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
@@ -20,6 +18,7 @@ import { PageHead } from "@/components/core/page-title";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useModules } from "@/hooks/use-modules";
 // local imports
+import { OpenModulesButton } from "./open-modules-button";
 import { useModuleNames } from "./use-module-names";
 
 type Props = {
@@ -56,16 +55,7 @@ export const ModuleGate = observer(function ModuleGate(props: Props) {
           assetKey="module"
           title={title}
           description={t(isAdmin ? "module_switches.off.admin" : "module_switches.off.member")}
-          customButton={
-            isAdmin && (
-              <AnchorButton
-                variant="primary"
-                size="lg"
-                label={t("module_switches.off.action")}
-                render={<Link href={`/${workspaceSlug}/settings/modules/`} />}
-              />
-            )
-          }
+          customButton={isAdmin && <OpenModulesButton workspaceSlug={workspaceSlug} variant="primary" />}
         />
       </div>
     </>

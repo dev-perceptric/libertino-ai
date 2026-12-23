@@ -50,6 +50,7 @@
     "settings": {
       "description": "Choisissez ce qui demande un accord, et qui le donne.",
       "kinds": "Ce qui demande un accord",
+      "no_kinds": "Rien ne demande d’accord pour l’instant. Les demandes à approuver viennent avec ces modules : {modules}.",
       "kind_on": "Attend que quelqu’un donne son accord.",
       "kind_off": "Passe sans accord.",
       "kind_always": "Ses propres paramètres disent quand.",

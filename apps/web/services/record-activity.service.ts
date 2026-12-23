@@ -15,8 +15,16 @@ export class RecordActivityService extends APIService {
     super(API_BASE_URL);
   }
 
-  async list(workspaceSlug: string, recordType: string, recordId: string, limit: number): Promise<TRecordActivityPage> {
-    return this.get(`/api/workspaces/${workspaceSlug}/activity/${recordType}/${recordId}/`, { params: { limit } })
+  async list(
+    workspaceSlug: string,
+    recordType: string,
+    recordId: string,
+    limit: number,
+    offset: number
+  ): Promise<TRecordActivityPage> {
+    return this.get(`/api/workspaces/${workspaceSlug}/activity/${recordType}/${recordId}/`, {
+      params: { limit, offset },
+    })
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data ?? error;

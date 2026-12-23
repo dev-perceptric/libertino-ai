@@ -21,7 +21,10 @@ type Props = {
   onSendBack: () => void;
 };
 
-/** Answers for everything that's picked. Stays at the bottom while the list scrolls. */
+/**
+ * Answers for everything that's picked. Stays at the bottom while the list scrolls. The buttons are on the left, because
+ * messages show up on the right.
+ */
 export function DecideBar(props: Props) {
   const { workspaceSlug, count, busy, onClear, onApprove, onSendBack } = props;
   // hooks
@@ -31,12 +34,12 @@ export function DecideBar(props: Props) {
   return (
     <div
       className={cn(
-        "sticky bottom-4 flex flex-col gap-3 rounded-lg border border-subtle bg-surface-1 p-3 shadow-raised-200 sm:flex-row sm:items-center sm:justify-between",
+        "sticky bottom-4 flex flex-col gap-3 rounded-lg border border-subtle bg-surface-1 p-3 shadow-raised-200 sm:flex-row sm:items-center",
         // On a phone the timer floats in the corner below
         timer && "max-md:bottom-18"
       )}
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3 sm:contents">
         <p role="status" className="text-body-xs-medium text-primary">
           {t("approvals.picked", { count })}
         </p>

@@ -13,6 +13,7 @@ import { PeopleList } from "@/components/common/people-list";
 import { PersonLabel } from "@/components/common/person-label";
 // local imports
 import { ComingHours } from "./coming-hours";
+import { getCalendar } from "./helper";
 import { HoursSummary } from "./hours-summary";
 
 type Props = {
@@ -26,13 +27,11 @@ export function HoursTable(props: Props) {
   const { people, calendars, onChange } = props;
   // hooks
   const { t } = useTranslation();
-  // derived values
-  const defaultCalendar = calendars.find((calendar) => calendar.is_default);
 
   return (
     <PeopleList people={people} searchLabel={t("working_hours.find")}>
       {(person) => {
-        const calendar = calendars.find(({ id }) => id === person.calendar_id) ?? defaultCalendar;
+        const calendar = calendars.length > 1 && getCalendar(calendars, person.calendar_id);
         return (
           <div className="flex flex-col gap-3 p-4 md:flex-row md:items-center">
             <div className="min-w-0 md:w-48 md:shrink-0">
@@ -40,12 +39,15 @@ export function HoursTable(props: Props) {
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <HoursSummary hours={person} isMuted={!person.is_own} />
-              <span className="text-caption-md-regular break-words text-tertiary">
-                {[!person.is_own && t("working_hours.same"), calendars.length > 1 && calendar?.name]
-                  .filter(Boolean)
-                  .join(", ")}
-              </span>
-              <ComingHours changes={person.changes} />
+              {!person.is_own && (
+                <span className="text-caption-md-regular text-tertiary">{t("working_hours.same")}</span>
+              )}
+              {calendar && (
+                <span className="text-caption-md-regular break-words text-tertiary">
+                  {t("working_hours.holidays_of", { calendar: calendar.name })}
+                </span>
+              )}
+              <ComingHours changes={person.changes} calendars={calendars} />
             </div>
             <span className="shrink-0">
               <Button

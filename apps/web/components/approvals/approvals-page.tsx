@@ -24,6 +24,8 @@ import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
+import { OpenModulesButton } from "@/components/module-switches/open-modules-button";
+import { useModuleNames } from "@/components/module-switches/use-module-names";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useWorkspace } from "@/hooks/store/use-workspace";
@@ -31,6 +33,7 @@ import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { useApprovalCount, useApprovalSettings, useStandIn } from "@/hooks/use-approvals";
 // local imports
 import { ApprovalsList } from "./approvals-list";
+import { APPROVAL_MODULES } from "./helper";
 import { StandInDialog } from "./stand-in-dialog";
 import { useStandInText } from "./use-stand-in-text";
 
@@ -57,9 +60,11 @@ export const ApprovalsPage = observer(function ApprovalsPage(props: { workspaceS
   const { data: settings } = useApprovalSettings(workspaceSlug, isAdmin && !isUsed);
   const { t } = useTranslation();
   const getStandInText = useStandInText("own");
+  const getNames = useModuleNames();
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
 
   const canTurnOn = !isUsed && Boolean(settings?.kinds.some((kind) => kind.can_switch && !kind.is_on));
+  const needsModule = !isUsed && settings?.kinds.length === 0;
   const colleagues = (workspaceMemberIds ?? [])
     .map((id) => getWorkspaceMemberDetails(id))
     .filter((details) => details && details.member?.id !== currentUser?.id && details.role > EUserPermissions.GUEST)
@@ -68,6 +73,16 @@ export const ApprovalsPage = observer(function ApprovalsPage(props: { workspaceS
   const renderEmpty = () => {
     if (scope === "all")
       return <EmptyStateDetailed align="center" assetKey="inbox" title={t("approvals.empty_everyone")} />;
+    if (needsModule)
+      return (
+        <EmptyStateDetailed
+          align="center"
+          assetKey="inbox"
+          title={t("approvals.empty_title")}
+          description={t("approvals.settings.no_kinds", { modules: getNames(APPROVAL_MODULES) })}
+          customButton={<OpenModulesButton workspaceSlug={workspaceSlug} />}
+        />
+      );
     return (
       <EmptyStateDetailed
         align="center"

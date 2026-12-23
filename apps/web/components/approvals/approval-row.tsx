@@ -20,6 +20,8 @@ import { useDateText } from "@/hooks/use-date-text";
 
 type Props = {
   approval: TApproval;
+  /** For the keyboard, after the request above is decided. */
+  titleId: string;
   isPicked: boolean;
   /** What happens to this one right now. */
   busy: TApprovalDecision | undefined;
@@ -34,7 +36,7 @@ type Props = {
 
 /** One request: who asks for what, what's good to know, and the two answers. */
 export function ApprovalRow(props: Props) {
-  const { approval, isPicked, busy, isDisabled, error, showsWaitsFor, onPick, onApprove, onSendBack } = props;
+  const { approval, titleId, isPicked, busy, isDisabled, error, showsWaitsFor, onPick, onApprove, onSendBack } = props;
   // hooks
   const { t } = useTranslation();
   const { formatAgo } = useDates();
@@ -57,6 +59,7 @@ export function ApprovalRow(props: Props) {
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <Link
+              id={titleId}
               href={card.url}
               className="min-w-0 rounded-sm text-body-sm-medium break-words text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong"
             >
