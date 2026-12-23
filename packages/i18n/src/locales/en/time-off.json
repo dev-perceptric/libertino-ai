@@ -219,13 +219,13 @@
     },
     "icons": {
       "globe": "Globe",
-      "callout": "Megaphone",
+      "callout": "Speech bubble",
       "calendar": "Calendar",
       "home": "House",
       "gift": "Gift",
       "moon": "Moon",
       "book_closed": "Book",
-      "briefs": "Briefcase",
+      "briefs": "Cup",
       "rocket": "Rocket",
       "star": "Star"
     },
