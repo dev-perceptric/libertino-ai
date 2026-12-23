@@ -431,6 +431,16 @@ class TestTheList:
         assert count() == one
 
 
+    def test_a_part_of_the_days(self, admin, budget, spent):
+        """A month of a retainer shows what was bought in that month."""
+        for day in ("2026-11-30", "2026-12-01", "2026-12-31", "2027-01-01"):
+            spent(budget, "10", date=day)
+        page = admin.ok("get", "expenses/?since=2026-12-01&until=2026-12-31")
+        assert [str(row["date"]) for row in page["results"]] == ["2026-12-31", "2026-12-01"]
+        assert (page["total"], page["totals"][0]["net_amount"]) == (2, "20.00")
+        assert admin.call("get", "expenses/?since=soon").status_code == 400
+
+
 class TestHistory:
     def test_it_hides_money(self, admin, person, web, budget):
         omar = person(projects=[web])

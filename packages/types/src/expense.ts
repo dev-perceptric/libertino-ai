@@ -46,6 +46,9 @@ export type TExpenseFilters = {
   client?: string;
   person?: string;
   state?: TExpenseState;
+  /** YYYY-MM-DD, both included */
+  since?: string;
+  until?: string;
 };
 
 /** Of the whole list, one for each currency. */

@@ -9,11 +9,13 @@ import { useParams } from "next/navigation";
 import { EUserPermissions, EUserPermissionsLevel, LOGIN_MEDIUM_LABELS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { renderFormattedDate } from "@plane/utils";
+import { CostColumn } from "@/components/profit/cost-column";
 import { MemberHeaderColumn } from "@/components/project/member-header-column";
 import type { RowData } from "@/components/workspace/settings/member-columns";
 import { AccountTypeColumn, MoneyColumn, NameColumn } from "@/components/workspace/settings/member-columns";
 import { useMember } from "@/hooks/store/use-member";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
+import { usePersonCosts } from "@/hooks/use-person-costs";
 import type { IMemberFilters } from "@/store/member/utils";
 
 export const useMemberColumns = () => {
@@ -30,6 +32,8 @@ export const useMemberColumns = () => {
     },
   } = useMember();
   const { t } = useTranslation();
+  // Empty for someone who may not see any cost
+  const { data: costs } = usePersonCosts(workspaceSlug);
 
   // derived values
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
@@ -110,6 +114,18 @@ export const useMemberColumns = () => {
             key: "Money",
             content: t("budgets.money_access.label"),
             tdRender: (rowData: RowData) => <MoneyColumn rowData={rowData} workspaceSlug={workspaceSlug} />,
+          },
+        ]
+      : []),
+
+    ...(costs
+      ? [
+          {
+            key: "Cost",
+            content: t("profit.costs.column"),
+            tdRender: ({ member: { id, display_name } }: RowData) => (
+              <CostColumn workspaceSlug={workspaceSlug} userId={id} name={display_name} />
+            ),
           },
         ]
       : []),

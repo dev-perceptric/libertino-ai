@@ -83,6 +83,14 @@ export const useBudget = (workspaceSlug: string, budgetId: string, periodId?: st
   return { ...budget, data, canView, reader, show };
 };
 
+/** The budget someone picks for an expense or a move, with its lines. Without an id nothing loads. */
+export const usePickedBudget = (workspaceSlug: string, budgetId: string | null | undefined) => {
+  const reader = useBudgetReader();
+  return useSWR(budgetId ? `${BUDGET_KEY}_PICKED_${budgetId}_${reader.today}` : null, () =>
+    budgetService.budget(workspaceSlug, budgetId ?? "", reader)
+  );
+};
+
 export const useBudgetTime = (
   workspaceSlug: string,
   budgetId: string,

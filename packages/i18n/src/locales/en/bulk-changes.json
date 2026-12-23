@@ -141,6 +141,7 @@
       "client_commented": "Their comments were written for another client",
       "client_elsewhere": "They're for a client who isn't on that project. Copy them instead",
       "hours_elsewhere": "Their hours would count for another client. Copy them instead",
+      "wrong_line": "This line isn't for their client or project",
       "unchanged": "These were already right"
     },
     "history": {
