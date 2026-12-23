@@ -166,15 +166,16 @@ const getSums = (plan: TPlan, values: TValues, minutes: number | null, own: stri
   const rows = values.ids.flatMap((id) => {
     const row = findRow(plan, id);
     if (!row) return [];
-    const { hours } = guessBooking(
+    const { from, hours } = guessBooking(
       plan,
       { ...how, first_day: values.first_day, last_day: values.last_day } as TBooking,
       isPlaceholder(plan, id) ? { user_id: null, placeholder_id: id } : { user_id: id, placeholder_id: null }
     );
     const others = plan.bookings.filter((booking) => getRowId(booking) === id && booking.id !== own);
-    const loads = getDayLoads({ ...row, room: row.room ?? [] }, others)
-      .slice(at, at + days)
-      .map((load, place) => ({ ...load, booked: load.booked + (hours[place] ?? 0) }));
+    const loads = getDayLoads({ ...row, room: row.room ?? [] }, [...others, { from, hours, is_firm: true }]).slice(
+      at,
+      at + days
+    );
     const { free, daysOver } = row.room ? getBalance(loads) : { free: 0, daysOver: 0 };
     return [{ name: row.name, hours, over: Math.max(0, -free), daysOver }];
   });
