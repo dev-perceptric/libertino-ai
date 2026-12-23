@@ -1,0 +1,58 @@
+{
+  "project_milestones": {
+    "title": "Míľniky",
+    "add": "Pridať míľnik",
+    "edit": "Upraviť míľnik",
+    "options": "Možnosti: {name}",
+    "empty": {
+      "title": "Zatiaľ žiadne míľniky",
+      "description": "Pridajte dôležité dátumy, napríklad prvý návrh alebo spustenie."
+    },
+    "name": "Názov",
+    "name_placeholder": "Prvý návrh",
+    "name_required": "Pomenujte míľnik.",
+    "date": "Dátum",
+    "date_placeholder": "Vyberte dátum",
+    "date_required": "Vyberte dátum tohto míľnika.",
+    "color": "Farba",
+    "share_one": "Zdieľané: {client}",
+    "share_label": "Zdieľané s",
+    "share_hint": "Klient vidí názov a dátum vo svojom portáli.",
+    "team_only": "Len tím",
+    "work": "Prepojená práca",
+    "work_hint": "Keď bude všetko hotové, opýtame sa vás, či je míľnik splnený.",
+    "link_work": "Prepojiť pracovné položky",
+    "unlink": "Odobrať {name}",
+    "work_done": "Hotovo {done, number} z {total, number}",
+    "done": "Hotovo",
+    "next": "Ďalší",
+    "days_late": "{count, plural, one {# deň po termíne} few {# dni po termíne} many {# dňa po termíne} other {# dní po termíne}}",
+    "mark_done": "Označiť ako hotový",
+    "mark_planned": "Označiť ako plánovaný",
+    "save": "Uložiť míľnik",
+    "question": "Je {name} hotovo?",
+    "question_hint": "Všetka prepojená práca je dokončená.",
+    "yes": "Áno, je hotovo",
+    "not_yet": "Ešte nie",
+    "move": {
+      "title": "Dať klientovi {client} vedieť o novom dátume?",
+      "text": "{name} sa presúva z {from} na {to}. Portál ukáže nový dátum v každom prípade.",
+      "reason": "Dôvod (nepovinné)",
+      "reason_hint": "{client} si to prečíta v e-maile.",
+      "back": "Späť",
+      "silent": "Presunúť bez správy",
+      "tell": "Presunúť a poslať správu",
+      "moved": "Dátum zmenený: {name}",
+      "told": "{count, plural, one {# človek z firmy {client} dostane e-mail.} few {# ľudia z firmy {client} dostanú e-mail.} many {# človeka z firmy {client} dostane e-mail.} other {# ľudí z firmy {client} dostane e-mail.}}"
+    },
+    "delete": {
+      "action": "Odstrániť míľnik",
+      "title": "Odstrániť {name}?",
+      "text": "Zmizne z prehľadu aj z portálu klienta {client}. Prepojená práca zostane.",
+      "text_team": "Zmizne z prehľadu. Prepojená práca zostane."
+    },
+    "load_error": "Míľniky sa nepodarilo načítať.",
+    "save_error": "Míľnik sa nepodarilo uložiť",
+    "delete_error": "Míľnik sa nepodarilo odstrániť"
+  }
+}

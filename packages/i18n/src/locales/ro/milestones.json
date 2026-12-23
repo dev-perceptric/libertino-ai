@@ -1,0 +1,58 @@
+{
+  "project_milestones": {
+    "title": "Jaloane",
+    "add": "Adaugă jalon",
+    "edit": "Editează jalonul",
+    "options": "Opțiuni pentru {name}",
+    "empty": {
+      "title": "Niciun jalon încă",
+      "description": "Adăugați datele importante, cum ar fi prima machetă sau lansarea."
+    },
+    "name": "Nume",
+    "name_placeholder": "Prima machetă",
+    "name_required": "Dați un nume jalonului.",
+    "date": "Dată",
+    "date_placeholder": "Alegeți o dată",
+    "date_required": "Alegeți o dată pentru acest jalon.",
+    "color": "Culoare",
+    "share_one": "Partajat cu {client}",
+    "share_label": "Partajat cu",
+    "share_hint": "Clientul vede numele și data în portal.",
+    "team_only": "Doar echipa",
+    "work": "Activități asociate",
+    "work_hint": "Când toate sunt finalizate, vă întrebăm dacă jalonul este gata.",
+    "link_work": "Asociază activități",
+    "unlink": "Elimină {name}",
+    "work_done": "{done, number} din {total, number} gata",
+    "done": "Gata",
+    "next": "Urmează",
+    "days_late": "{count, plural, one {# zi întârziere} few {# zile întârziere} other {# de zile întârziere}}",
+    "mark_done": "Marchează ca gata",
+    "mark_planned": "Marchează ca planificat",
+    "save": "Salvează jalonul",
+    "question": "{name} este gata?",
+    "question_hint": "Toate activitățile asociate sunt finalizate.",
+    "yes": "Da, este gata",
+    "not_yet": "Încă nu",
+    "move": {
+      "title": "Anunțați {client} despre noua dată?",
+      "text": "{name} se mută de la {from} la {to}. Portalul arată oricum noua dată.",
+      "reason": "Motiv (opțional)",
+      "reason_hint": "{client} va citi asta în e-mail.",
+      "back": "Înapoi",
+      "silent": "Mută fără mesaj",
+      "tell": "Mută și trimite un mesaj",
+      "moved": "{name}: dată mutată",
+      "told": "{count, plural, one {# persoană de la {client} primește un e-mail.} few {# persoane de la {client} primesc un e-mail.} other {# de persoane de la {client} primesc un e-mail.}}"
+    },
+    "delete": {
+      "action": "Șterge jalonul",
+      "title": "Ștergeți {name}?",
+      "text": "Dispare din prezentarea generală și din portalul {client}. Activitățile asociate rămân.",
+      "text_team": "Dispare din prezentarea generală. Activitățile asociate rămân."
+    },
+    "load_error": "Jaloanele nu s-au putut încărca.",
+    "save_error": "Jalonul nu a fost salvat",
+    "delete_error": "Jalonul nu a fost șters"
+  }
+}

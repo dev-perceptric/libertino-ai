@@ -1,0 +1,58 @@
+{
+  "project_milestones": {
+    "title": "マイルストーン",
+    "add": "マイルストーンを追加",
+    "edit": "マイルストーンを編集",
+    "options": "{name}のオプション",
+    "empty": {
+      "title": "マイルストーンはまだありません",
+      "description": "最初のデザインや公開日など、大切な日付を追加しましょう。"
+    },
+    "name": "名前",
+    "name_placeholder": "最初のデザイン",
+    "name_required": "マイルストーンの名前を入力してください。",
+    "date": "日付",
+    "date_placeholder": "日付を選択",
+    "date_required": "このマイルストーンの日付を選んでください。",
+    "color": "色",
+    "share_one": "{client}と共有中",
+    "share_label": "共有先",
+    "share_hint": "クライアントのポータルに名前と日付が表示されます。",
+    "team_only": "チームのみ",
+    "work": "リンクした作業",
+    "work_hint": "すべて完了すると、マイルストーンを完了にするか確認します。",
+    "link_work": "作業項目をリンク",
+    "unlink": "{name}を外す",
+    "work_done": "{total, number}件中{done, number}件完了",
+    "done": "完了",
+    "next": "次",
+    "days_late": "{count, plural, other {#日遅れ}}",
+    "mark_done": "完了にする",
+    "mark_planned": "予定に戻す",
+    "save": "マイルストーンを保存",
+    "question": "{name}は完了しましたか？",
+    "question_hint": "リンクした作業はすべて完了しています。",
+    "yes": "はい、完了です",
+    "not_yet": "まだです",
+    "move": {
+      "title": "新しい日付を{client}に知らせますか？",
+      "text": "{name}を{from}から{to}に変更します。どちらの場合も、ポータルには新しい日付が表示されます。",
+      "reason": "理由（任意）",
+      "reason_hint": "{client}へのメールに記載されます。",
+      "back": "戻る",
+      "silent": "知らせずに変更",
+      "tell": "変更してメッセージを送信",
+      "moved": "{name}の日付を変更しました",
+      "told": "{count, plural, other {{client}の#人にメールが届きます。}}"
+    },
+    "delete": {
+      "action": "マイルストーンを削除",
+      "title": "{name}を削除しますか？",
+      "text": "概要と{client}のポータルから消えます。リンクした作業は残ります。",
+      "text_team": "概要から消えます。リンクした作業は残ります。"
+    },
+    "load_error": "マイルストーンを読み込めませんでした。",
+    "save_error": "マイルストーンを保存できませんでした",
+    "delete_error": "マイルストーンを削除できませんでした"
+  }
+}

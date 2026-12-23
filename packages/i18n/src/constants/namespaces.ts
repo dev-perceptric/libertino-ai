@@ -37,6 +37,8 @@ export const NAMESPACES = [
   "workflow",
   "workspace",
   "workspace-settings",
+  "milestones",
+  "shared-pages",
 ] as const;
 
 export type TNamespace = (typeof NAMESPACES)[number];
