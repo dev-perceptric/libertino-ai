@@ -20,6 +20,7 @@ from plane.db.models import (
     IssueActivity,
     IssueAssignee,
     IssueComment,
+    Project,
     ProjectUpdate,
     ReviewRound,
     User,
@@ -101,12 +102,14 @@ class Source:
 
 def work_item_sources(user, issue, since, today):
     issues = Issue.objects.filter(pk=issue.pk)
-    return _collect(user, issue.workspace, issues, issues, ProjectUpdate.objects.none(), since, today)
+    nothing = Project.objects.none(), ProjectUpdate.objects.none()
+    return _collect(user, issue.workspace, issues, issues, *nothing, since, today)
 
 
 def project_sources(user, project, since, today):
     updates = ProjectUpdate.objects.filter(project=project)
-    return _collect_from(user, project.workspace, Q(project=project), updates, since, today)
+    projects = Project.objects.filter(pk=project.pk)
+    return _collect_from(user, project.workspace, Q(project=project), projects, updates, since, today)
 
 
 def client_sources(user, company, since, today, settings):
@@ -116,26 +119,30 @@ def client_sources(user, company, since, today, settings):
     project_ids = clients.projects_of[company.id] & open_project_ids(user, slug, settings)
     # In a project with more clients, only what was given to this one is theirs
     own_ids = {project_id for project_id in project_ids if clients.only_client.get(project_id) == company.id}
-    is_given = Exists(ClientWorkItem.objects.filter(issue_id=OuterRef("pk"), company=company))
+    # Work given to a client stays theirs when the project isn't anymore, and when they're deleted
+    given = ClientWorkItem.all_objects.filter(issue_id=OuterRef("pk"))
+    is_given = Exists(given.filter(company=company, deleted_at__isnull=True))
+    is_someone_elses = Exists(given.exclude(company=company)) & ~is_given
     updates = ProjectUpdate.objects.filter(
         Q(company=company) | Q(company__isnull=True, project_id__in=own_ids), project_id__in=project_ids
     )
-    scope = Q(project_id__in=own_ids) | Q(is_given, project_id__in=project_ids)
-    return _collect_from(user, settings.workspace, scope, updates, since, today)
+    scope = Q(~Q(is_someone_elses), project_id__in=own_ids) | Q(is_given, project_id__in=project_ids)
+    projects = Project.objects.filter(pk__in=project_ids, archived_at__isnull=True)
+    return _collect_from(user, settings.workspace, scope, projects, updates, since, today)
 
 
-def _collect_from(user, workspace, scope, updates, since, today):
+def _collect_from(user, workspace, scope, projects, updates, since, today):
     # New requests wait in Intake, and the team reads those too
     issues = Issue.objects.filter(scope, is_draft=False, archived_at__isnull=True, project__archived_at__isnull=True)
     open_issues = Issue.issue_objects.filter(scope).exclude(state__group__in=CLOSED)
-    return _collect(user, workspace, issues, open_issues, updates, since, today)
+    return _collect(user, workspace, issues, open_issues, projects, updates, since, today)
 
 
-def _collect(user, workspace, issues, open_issues, updates, since, today):
+def _collect(user, workspace, issues, open_issues, projects, updates, since, today):
     """What happened since then and what's open now, and whether something had to stay out."""
     slug = workspace.slug
     groups = [
-        _comments(user, slug, issues, since),
+        _comments(user, workspace, issues, since),
         _changes(slug, issues, since),
         _reviews(slug, issues, since),
         _requests(slug, issues, since),
@@ -143,9 +150,10 @@ def _collect(user, workspace, issues, open_issues, updates, since, today):
     ]
     rows = [row for group in groups for row in group]
     news = sorted((row for row in rows if row.is_news), key=lambda row: row.at, reverse=True)
-    if not news:
+    waiting = [row for row in rows if not row.is_news]
+    if not (news or waiting or open_issues.exclude(state__group__in=CLOSED).exists()):
         return [], False
-    open_now = [row for row in rows if not row.is_news] + _open_work(slug, open_issues, today)
+    open_now = _deadlines(slug, projects, today) + waiting + _open_work(slug, open_issues, today)
     is_cut = any(len(group) >= MAX_ROWS for group in groups) or any(len(row.text) >= MAX_SOURCE for row in rows)
     kept_open = _fitting(open_now, MAX_CHARACTERS_OPEN)
     kept_news = _fitting(news, MAX_CHARACTERS - sum(len(row.text) for row in kept_open))
@@ -169,7 +177,15 @@ def _source(slug, issue, at, text, *, anchor="", is_news=True):
     return Source(label=key, url=f"/{slug}/browse/{key}/{anchor}", at=at, text=text, is_news=is_news)
 
 
-def _comments(user, slug, issues, since):
+def names_of(html_texts, workspace):
+    """Who's mentioned in these texts. An id of someone from another workspace names nobody."""
+    mentioned = {row for html in html_texts for row in mentioned_ids(html)}
+    people = User.objects.filter(pk__in=mentioned, member_workspace__workspace=workspace).distinct()
+    return {str(person.id): person_name(person) for person in people} if mentioned else {}
+
+
+def _comments(user, workspace, issues, since):
+    slug = workspace.slug
     comments = list(
         IssueComment.objects.filter(visible_comment_q(user.id), issue__in=issues, created_at__gte=since)
         # A review decision is told by the review itself
@@ -178,8 +194,7 @@ def _comments(user, slug, issues, since):
         .defer(*UNREAD_OF_ISSUE)
         .order_by("-created_at")[:MAX_ROWS]
     )
-    mentioned = {row for comment in comments for row in mentioned_ids(comment.comment_html)}
-    names = {str(person.id): person_name(person) for person in User.objects.filter(pk__in=mentioned)}
+    names = names_of((comment.comment_html for comment in comments), workspace)
     rows = []
     for comment in comments:
         text = f"{person_name(comment.actor)} wrote: {words(comment.comment_html, names)}"
@@ -259,6 +274,16 @@ def _updates(slug, updates, since):
         )
         url = f"/{slug}/projects/{update.project_id}/overview/"
         rows.append(Source(label=update.project.name, url=url, at=update.created_at, text=text[:MAX_SOURCE]))
+    return rows
+
+
+def _deadlines(slug, projects, today):
+    rows = []
+    for project in projects.filter(target_date__isnull=False).order_by("target_date", "id")[:MAX_OPEN]:
+        late = ", so it is late" if project.target_date < today else ""
+        text = f"The deadline of the project {mask(project.name)} is {project.target_date.isoformat()}{late}."
+        url = f"/{slug}/projects/{project.id}/overview/"
+        rows.append(Source(label=project.name, url=url, at=project.updated_at, text=text, is_news=False))
     return rows
 
 

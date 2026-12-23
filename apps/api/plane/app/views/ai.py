@@ -49,11 +49,11 @@ PRICES = ("quick_input_price", "quick_output_price", "strong_input_price", "stro
 
 
 class FieldError(ValueError):
-    """A value that can't be used. ``field`` names it."""
+    """A value that can't be used. ``field`` names it, and the web app translates by ``code``."""
 
-    def __init__(self, field, message, code=None, status_code=status.HTTP_400_BAD_REQUEST):
+    def __init__(self, field, message, code="invalid", status_code=status.HTTP_400_BAD_REQUEST, provider=None):
         super().__init__(message)
-        self.payload = {"error": message, "field": field, **({"code": code} if code else {})}
+        self.payload = {"error": message, "field": field, "code": code, **({"provider": provider} if provider else {})}
         self.status = status_code
 
 
@@ -166,7 +166,7 @@ class AISettingsEndpoint(AIBaseView):
             current = AISettings.objects.select_for_update().filter(pk=settings.pk, updated_at=loaded_at)
             if not current.exists():
                 message = "Someone else changed these settings just now. Reload the page and try again."
-                raise FieldError(None, message, status_code=status.HTTP_409_CONFLICT)
+                raise FieldError(None, message, "settings_changed", status.HTTP_409_CONFLICT)
             settings.save()
             for name, rows in lists.items():
                 getattr(settings, name).set(rows)
@@ -186,7 +186,7 @@ class AISettingsEndpoint(AIBaseView):
             ids = set(data[field])
             lists[name] = list(model.objects.filter(pk__in=ids, workspace__slug=slug))
             if len(lists[name]) < len(ids):
-                raise FieldError(field, "One of these isn't in this workspace anymore. Reload the page.")
+                raise FieldError(field, "One of these isn't in this workspace anymore. Reload the page.", "not_here")
         return lists
 
     @staticmethod
@@ -196,7 +196,7 @@ class AISettingsEndpoint(AIBaseView):
         if data.get("uses_server_key"):
             server = providers.server_key()
             if not server:
-                raise FieldError("uses_server_key", "This server doesn't have a key. Add your own.")
+                raise FieldError("uses_server_key", "This server doesn't have a key. Add your own.", "no_server_key")
             provider = server[0]
         if provider != settings.provider:
             settings.provider = provider
@@ -213,7 +213,7 @@ class AISettingsEndpoint(AIBaseView):
             settings.key_added_at = timezone.now() if key else None
             if key and not settings.api_key:
                 message = "We couldn't store the key safely, so it isn't saved. Please try again."
-                raise FieldError("api_key", message, status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
+                raise FieldError("api_key", message, "key_not_stored", status.HTTP_503_SERVICE_UNAVAILABLE)
             if key:
                 settings.uses_server_key = False
         for field in (*MODELS, *PRICES):
@@ -234,7 +234,7 @@ class AISettingsEndpoint(AIBaseView):
         """Try a new key and new models now, so a mistake shows here and not at someone's work."""
         if data.get("api_key"):
             if not settings.provider:
-                raise FieldError("provider", "Pick a provider first.")
+                raise FieldError("provider", "Pick a provider first.", "provider_needed")
             try:
                 providers.list_models(settings.provider, data["api_key"])
             except AIError as error:
@@ -249,7 +249,7 @@ class AISettingsEndpoint(AIBaseView):
             try:
                 provider, key = gate.key_of(settings)
             except AIError:
-                raise FieldError("api_key", "Add a key first.") from None
+                raise FieldError("api_key", "Add a key first.", "key_needed") from None
             try:
                 providers.ask(
                     provider,
@@ -273,30 +273,31 @@ class AISettingsEndpoint(AIBaseView):
         else:
             has_key = bool(decrypt_data(settings.api_key))
         if is_turning_on and not has_key:
-            raise FieldError("api_key", "Add a key first.")
+            raise FieldError("api_key", "Add a key first.", "key_needed")
         for field in MODELS:
             if not getattr(settings, field):
-                raise FieldError(field, "Pick both models first.")
+                raise FieldError(field, "Pick both models first.", "models_needed")
         for field in PRICES:
             if getattr(settings, field) is None:
-                raise FieldError(field, "Add a price for both models. The monthly limit needs them.")
+                message = "Add a price for both models. The monthly limit needs them."
+                raise FieldError(field, message, "prices_needed")
         if settings.monthly_limit <= 0:
-            raise FieldError("monthly_limit", "The monthly limit has to be more than 0.")
+            raise FieldError("monthly_limit", "The monthly limit has to be more than 0.", "limit_needed")
 
 
 def _about(field, error):
     """A provider's error, next to the setting it's about. The person reading it is the admin."""
-    messages = {
-        "bad_key": "The provider didn't accept this key. Check that you copied all of it, and paste it again.",
-        "no_model": "This key can't use this model. Pick another one.",
+    refusals = {
+        "bad_key": (
+            "key_refused",
+            "The provider didn't accept this key. Check that you copied all of it, and paste it again.",
+        ),
+        "no_model": ("model_refused", "This key can't use this model. Pick another one."),
     }
-    is_theirs = error.code in messages
-    return FieldError(
-        field,
-        messages.get(error.code, error.payload["error"]),
-        code=error.code,
-        status_code=status.HTTP_400_BAD_REQUEST if is_theirs else error.status,
-    )
+    if error.code in refusals:
+        code, message = refusals[error.code]
+        return FieldError(field, message, code)
+    return FieldError(field, error.payload["error"], error.code, error.status, error.payload.get("provider"))
 
 
 class AIModelsEndpoint(AIBaseView):
@@ -376,7 +377,7 @@ class AIWriteEndpoint(AIQuestionView):
         issue = Issue.objects.get(pk=data["work_item_id"], project_id=project_id, workspace__slug=slug)
         item = client_items().filter(issue=issue, is_shared=True).first()
         if item is None:
-            raise AIError("empty", message="This work item isn't shared with a client.")
+            raise AIError("not_shared")
         gate.check(request.user, slug, "writing", company_id=item.company_id)
         return Response(writing.answer_client(settings, request.user, item, data["html"]))
 
@@ -485,10 +486,8 @@ class AIAddWorkItemsEndpoint(AIBaseView):
         )
         try:
             made = work_items.add(action, request.user, data["items"], data["show_client"])
-        except work_items.AlreadyAdded as error:
-            return Response({"error": str(error)}, status=status.HTTP_409_CONFLICT)
         except work_items.AddError as error:
-            return Response({"error": str(error), "index": error.index}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(error.payload, status=error.status)
         for issue, fields in made:
             self.tell(request, slug, issue, fields)
         key = action.project.identifier

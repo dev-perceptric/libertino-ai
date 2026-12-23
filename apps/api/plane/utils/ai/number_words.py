@@ -101,7 +101,7 @@ _WORDS = {
     "vi-VN": (
         # On its own "năm" is mostly a year
         r"hai|ba|bốn|sáu|bảy|tám|chín|mười|mươi|trăm|nghìn|ngàn|chục|tá"
-        r"|năm (?=(?:trang|ngày|tuần|tháng|mục|việc|công việc|hạng mục|nhiệm vụ|giờ|người|yêu cầu|bài|bản|ảnh)\b)"
+        r"|năm(?= (?:trang|ngày|tuần|tháng|mục|việc|công việc|hạng mục|nhiệm vụ|giờ|người|yêu cầu|bài|bản|ảnh)\b)"
     ),
 }  # fmt: skip
 

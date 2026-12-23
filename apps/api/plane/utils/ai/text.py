@@ -21,6 +21,7 @@ from django.utils.html import escape
 from bs4 import BeautifulSoup, Comment, NavigableString, Tag
 
 # Module imports
+from plane.utils.ai.dates import calendar_words
 from plane.utils.content_validator import validate_html_content
 
 LEFT_OUT = "[left out]"
@@ -40,11 +41,42 @@ KINDS = {
 
 MARK = re.compile(r"\[\[(\d+)\]\]")
 LINK = re.compile(r"(?:https?://|www\.)[^\s<>\"']+")
-# One space or dash between the characters of an account or card number
-GAP = "[ \u00a0\u202f-]?"
-ACCOUNT_START = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]{2}[0-9]{2}(?=" + GAP + "[A-Za-z0-9])")
+# What people put between the characters of an account or card number: spaces, dots, dashes, or a new line
+SPACES = "[ \\t\u00a0\u202f.-]{0,3}"
+GAP = rf"{SPACES}(?:\r?\n{SPACES})?"
+ACCOUNT_START = re.compile(rf"(?:(?<![A-Za-z0-9])|(?<=IBAN))[A-Za-z]{{2}}[0-9]{{2}}(?={GAP}[A-Za-z0-9])")
 ACCOUNT = re.compile(rf"[A-Za-z]{{2}}[0-9]{{2}}(?:{GAP}[A-Za-z0-9]){{11,30}}")
-CARD = re.compile(rf"(?<![A-Za-z0-9+])[2-6](?:{GAP}[0-9]){{12,18}}(?![0-9])")
+CARD = re.compile(
+    rf"(?<![A-Za-z0-9+])(?:[2-6][0-9]{{3}}(?:{GAP}[0-9]{{4}}){{3}}(?:{GAP}[0-9]{{1,3}})?"
+    rf"|3[0-9]{{3}}{GAP}[0-9]{{6}}{GAP}[0-9]{{4,5}}"
+    "|[2-6](?:[ \u00a0\u202f-]?[0-9]){12,18})(?![0-9])"
+)
+# Other account numbers have no checksum. Only the word in front tells what they are
+ACCOUNT_WORDS = (
+    # English, German, French, Spanish, Italian, Portuguese, Dutch and Indonesian
+    "account|accounts|acct|a/c|sort code|sort-code|routing|routing number|aba|bank code|konto|kontonummer|konto-nr|kto"
+    "|ktonr|blz|bankleitzahl|compte|rib|code banque|code guichet|cuenta|clabe|cbu|conto|conto corrente|c/c|abi|cab"
+    "|conta|agência|rekening|rekeningnummer"
+    # Polish, Czech, Slovak, Romanian, Turkish and Vietnamese
+    "|konta|rachunek|rachunku|účet|účtu|cont|contul|contului|hesap|hesabı|tài khoản|stk"
+    # Bulgarian, Russian, Ukrainian and Georgian
+    "|сметка|сметката|счёт|счет|счёта|счета|р/с|к/с|бик|рахунок|рахунку|мфо|ანგარიში|ანგარიშის"
+)
+ACCOUNT_WORDS_CJK = "口座番号|口座|支店番号|账号|帐号|账户|卡号|賬號|帳號|帳戶|卡號|계좌번호|계좌"
+NUMBER_WORDS = "number|num|no|nr|nummer|numéro|numero|número|numer|numarası|номер|номери|ნომერი|is|ist|est|es|è|é"
+AFTER_WORD = re.compile(
+    rf"(?:(?<!\w)(?:{ACCOUNT_WORDS})(?!\w)|(?:{ACCOUNT_WORDS_CJK}))"
+    rf"(?:[\s:：.,#№°º=()-]|(?:{NUMBER_WORDS})(?!\w)){{0,8}}"
+    # At least six digits, and not a date
+    r"(?P<secret>(?!\d{4}-\d\d-\d\d(?!\d))\d(?:[ \u00a0./-]?\d){5,29})(?!\d)",
+    re.IGNORECASE,
+)
+BANK_CODE = re.compile(
+    r"(?<!\w)(?i:bic|swift)(?i:[\s:：/()-]|(?:bic|swift|code)(?!\w)){0,6}"
+    r"(?P<secret>[A-Z]{6}[A-Z0-9]{2}(?:[A-Z0-9]{3})?)(?!\w)"
+)
+# German writes every noun with a capital, so there only two in a row look like a name
+GERMAN = {"und", "ist", "sind", "nicht", "der", "die", "das", "wir", "ich", "mit", "für", "auf", "dem", "zu", "ob"}
 
 
 @dataclass
@@ -91,9 +123,11 @@ def _secrets(text):
                 found.append((start.start(), end))
                 break
             end -= 1
-    for match in CARD.finditer(text):
-        if _is_card(match.group()) and not any(start <= match.start() < end for start, end in found):
-            found.append(match.span())
+    spans = [match.span() for match in CARD.finditer(text) if _is_card(match.group())]
+    spans += [match.span("secret") for pattern in (AFTER_WORD, BANK_CODE) for match in pattern.finditer(text)]
+    for start, end in spans:
+        if not any(start < other_end and other_start < end for other_start, other_end in found):
+            found.append((start, end))
     return sorted(found)
 
 
@@ -285,6 +319,48 @@ def links(text):
     return Counter(link.rstrip(".,;:!?)") for link in LINK.findall(text))
 
 
+def names_in(text):
+    """What looks like a name: words with a capital inside a sentence. The first word always has one."""
+    is_german = len(GERMAN & set(re.findall(r"\w+", text))) > 1
+    found = []
+    for sentence in re.split(r"(?<=[.!?:;])\s+|\n+", text):
+        run = []
+        for match in list(re.finditer(r"[^\W\d_]\w*", sentence))[1:]:
+            word = match.group()
+            is_name = word[0].isupper() and word != "I" and word.lower() not in calendar_words()
+            if run and is_name and re.fullmatch(r"[ \u00a0'\u2019&-]{1,3}", sentence[run[-1][1] : match.start()]):
+                run[-1] = (run[-1][0], match.end())
+            elif is_name:
+                run.append((match.start(), match.end()))
+        found += [sentence[first:last] for first, last in run]
+    if is_german:
+        found = [name for name in found if " " in name]
+    return list(dict.fromkeys(found))
+
+
+def find_name(name, text, flags=re.IGNORECASE):
+    """Where a name is in a text as whole words. Scripts without capitals put no space around one."""
+    has_case = name.lower() != name.upper()
+    edge = (r"(?<!\w)", r"(?!\w)") if has_case else ("", "")
+    return re.search(rf"{edge[0]}{re.escape(name)}{edge[1]}", text, flags)
+
+
+def _lost_names(old, new, names):
+    """Names of the old text that the new one doesn't have, in the order of the old one."""
+    lost = {}
+    for name in names:
+        match = find_name(name, old) if name.strip() else None
+        if match and not find_name(name, new):
+            lost[match.start()] = max(lost.get(match.start(), ""), match.group(), key=len)
+    spans = [(start, start + len(name)) for start, name in lost.items()]
+    # "Bergmann" says nothing on top of "Hanna Bergmann"
+    return [
+        name
+        for start, name in sorted(lost.items())
+        if not any(first <= start and start + len(name) < last or first < start < last for first, last in spans)
+    ]
+
+
 def changes(old, new, names=()):
     """Numbers, links and names that aren't the same anymore. ``names`` are the ones in the old text."""
     found = []
@@ -292,13 +368,9 @@ def changes(old, new, names=()):
         ("number", digits(LINK.sub("", old)), digits(LINK.sub("", new))),
         ("link", links(old), links(new)),
     ):
-        found += [{"kind": kind, "text": text} for text in [*(before - after), *(after - before)]]
-    lower_old, lower_new = old.casefold(), new.casefold()
-    found += [
-        {"kind": "name", "text": name}
-        for name in dict.fromkeys(names)
-        if name.strip() and name.casefold() in lower_old and name.casefold() not in lower_new
-    ]
+        found += [{"kind": kind, "text": text, "is_new": False} for text in before - after]
+        found += [{"kind": kind, "text": text, "is_new": True} for text in after - before]
+    found += [{"kind": "name", "text": name, "is_new": False} for name in _lost_names(old, new, names)]
     return found[:MAX_CHANGES]
 
 

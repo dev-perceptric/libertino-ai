@@ -18,7 +18,9 @@ from django.utils import formats, timezone, translation
 # Module imports
 from plane.db.models import Issue, Profile, ProjectHealth, ProjectUpdate
 from plane.utils.ai import gate
+from plane.utils.ai.dates import DJANGO_LANGUAGES
 from plane.utils.ai.history import save_action
+from plane.utils.ai.number_words import number_words
 from plane.utils.ai.providers import AIError, shape
 from plane.utils.ai.sources import CLOSED, UNREAD, UNREAD_OF_ISSUE
 from plane.utils.ai.text import links, mask
@@ -33,8 +35,6 @@ MAX_TONE = 3
 MAX_TEXT = 5000
 
 NAME = re.compile(r"\{(\w+)\}")
-# Where Django calls a language something else
-DJANGO_LANGUAGES = {"ua": "uk", "ka-ge": "ka", "tr-TR": "tr", "vi-VN": "vi", "zh-CN": "zh-hans", "zh-TW": "zh-hant"}
 
 RULES = (
     "Write the first version of a short project update, for the project lead to check and change. `reader` says who "
@@ -117,7 +117,7 @@ def draft(settings, user, project, company, today):
     slug = settings.workspace.slug
     found = facts(slug, project, company, today)
     if not found["items"]:
-        raise AIError("empty", message="There's nothing to write about yet. Finish or plan some work first.")
+        raise AIError("nothing_to_write")
     language = Profile.objects.filter(user=user).values_list("language", flat=True).first()
     language = language if language in LANGUAGES else "en"
     deadline = found["deadline"]
@@ -152,15 +152,16 @@ def draft(settings, user, project, company, today):
         ),
         strong=True,
     )
-    values = _values(found, answer.get("language") if answer.get("language") in LANGUAGES else language)
-    text = _joined(_filled(sentence, values) for sentence in _list(answer, "sentences"))
+    language = answer.get("language") if answer.get("language") in LANGUAGES else language
+    values = _values(found, language)
+    text = _joined(_filled(sentence, values, language) for sentence in _list(answer, "sentences"))
     if not text or answer.get("health") not in ProjectHealth.values:
         raise AIError("unusable")
     suggestion = {
         "text": text,
         "company_id": str(company.id) if company else None,
         "health": answer["health"],
-        "reasons": _reasons(_list(answer, "reasons"), found["items"], values, slug),
+        "reasons": _reasons(_list(answer, "reasons"), found["items"], values, language, slug),
     }
     action = save_action(
         settings, user, "updates", "update_draft", suggestion, project_id=project.id, reader_company=company
@@ -181,7 +182,7 @@ def _values(found, language):
         return formats.date_format(day, "j F Y" if language == "en" else "DATE_FORMAT")
 
     values = {name: str(count) for name, count in found["numbers"].items()}
-    with translation.override(DJANGO_LANGUAGES.get(language, language)):
+    with translation.override(DJANGO_LANGUAGES[language]):
         if found["deadline"]:
             values["deadline"] = written(found["deadline"])
         for key, (_, issue) in found["items"].items():
@@ -191,13 +192,13 @@ def _values(found, language):
     return values
 
 
-def _filled(sentence, values):
+def _filled(sentence, values, language):
     """The sentence with its names filled in, or nothing if it holds something of its own."""
     if not isinstance(sentence, str) or not sentence.strip():
         return None
     own_words = NAME.sub("", sentence)
     has_unknown = any(name not in values for name in NAME.findall(sentence))
-    if has_unknown or re.search(r"[\d{}]", own_words) or links(own_words):
+    if has_unknown or re.search(r"[\d{}]", own_words) or links(own_words) or number_words(own_words, language):
         return None
     return NAME.sub(lambda match: values[match.group(1)], sentence).strip()
 
@@ -210,12 +211,12 @@ def _joined(sentences):
     return text
 
 
-def _reasons(rows, items, values, slug):
+def _reasons(rows, items, values, language, slug):
     reasons = []
     for row in rows:
         if not isinstance(row, dict) or row.get("item") not in items:
             continue
-        text = _filled(row.get("text"), values)
+        text = _filled(row.get("text"), values, language)
         if text:
             issue = items[row["item"]][1]
             key = f"{issue.project.identifier}-{issue.sequence_id}"

@@ -118,16 +118,18 @@ class TestWriting:
         make_client("bread & co", web)
         model.says = {"html": "<p>they and web decide</p>", "names": []}
         data = write(html="<p>omar and bread &amp; co decide for project web</p>")
-        assert [row["text"] for row in data["changed"]] == ["project web", "bread & co", "omar"]
+        assert [row["text"] for row in data["changed"]] == ["omar", "bread & co", "project web"]
 
     def test_only_people_of_this_workspace_are_named(self, ai_on, write, model, make_workspace):
         stranger = make_workspace("Elsewhere").owner
         type(stranger).objects.filter(pk=stranger.pk).update(first_name="Zora", last_name="Stranger")
-        mention = f'<mention-component entity_identifier="{stranger.id}" entity_name="user_mention"></mention-component>'
+        mention = (
+            f'<mention-component entity_identifier="{stranger.id}" entity_name="user_mention"></mention-component>'
+        )
         model.says = {"html": "<p>Hello</p>", "names": []}
         assert write(html=f"<p>Hello {mention}</p>")["changed"] == [{"kind": "name", "text": "", "is_new": False}]
 
-    @pytest.mark.parametrize("html", ["", "<p></p>", '<p><b></b></p>'])
+    @pytest.mark.parametrize("html", ["", "<p></p>", "<p><b></b></p>"])
     def test_empty_text_costs_nothing(self, ai_on, write, model, html):
         assert write(400, html=html)["code"] == "empty"
         assert model.calls == []

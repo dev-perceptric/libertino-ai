@@ -28,6 +28,7 @@ from plane.app.views.base import BaseAPIView
 from plane.app.views.portal.client import default_intake
 from plane.app.views.project.base import set_up_project
 from plane.bgtasks.client_portal_task import client_invitation_email, client_review_email, client_review_reminder_email
+from plane.bgtasks.recent_visited_task import remember_visit_task
 from plane.bgtasks.webhook_task import model_activity
 from plane.db.models import (
     ClientCompany,
@@ -47,6 +48,7 @@ from plane.db.models import (
 )
 from plane.db.models.intake import IntakeIssueStatus
 from plane.db.models.portal import get_contact_token
+from plane.utils.ai.gate import keep_left_out
 from plane.utils.client_portal import (
     MAX_FILES,
     PortalError,
@@ -469,6 +471,7 @@ class ClientItemsEndpoint(ClientPageBaseView):
     def get(self, request, slug, company_id):
         """The client's new requests, the work they see, and the latest work they don't see."""
         company = ClientCompany.objects.get(pk=company_id, workspace__slug=slug)
+        remember_visit_task.delay("client", str(company.id), str(request.user.id), slug)
         items = list(self.shared_items(slug, company_id))
         hidden = self.hidden_issues(slug, company)
         return Response(

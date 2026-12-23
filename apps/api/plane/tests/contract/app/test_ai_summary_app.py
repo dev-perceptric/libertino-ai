@@ -58,7 +58,12 @@ def ago(record, **delta):
 
 def visited(workspace, user, record_type, record, **kwargs):
     return LastVisit.objects.create(
-        workspace=workspace, user=user, record_type=record_type, record_id=record.id, visited_at=timezone.now(), **kwargs
+        workspace=workspace,
+        user=user,
+        record_type=record_type,
+        record_id=record.id,
+        visited_at=timezone.now(),
+        **kwargs,
     )
 
 
@@ -507,7 +512,9 @@ class TestWhoReadsWhat:
         stranger = make_workspace("Elsewhere").owner
         type(stranger).objects.filter(pk=stranger.pk).update(first_name="Zora", last_name="Stranger")
         issue = make_issue(web)
-        mention = f'<mention-component entity_identifier="{stranger.id}" entity_name="user_mention"></mention-component>'
+        mention = (
+            f'<mention-component entity_identifier="{stranger.id}" entity_name="user_mention"></mention-component>'
+        )
         comment(issue, ws.owner, f"Ask {mention} about it")
         model.says = says("about it")
         catch_up("work_item", issue)

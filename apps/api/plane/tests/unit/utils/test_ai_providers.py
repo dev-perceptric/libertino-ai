@@ -214,7 +214,10 @@ class TestAsk:
 
     @pytest.mark.parametrize("name", PROVIDERS)
     def test_nothing_is_sent_twice(self, provider, name):
-        for answer in ((529, {"error": {"type": "x", "message": "x", "code": 529, "status": "X"}}), "RemoteProtocolError"):
+        for answer in (
+            (529, {"error": {"type": "x", "message": "x", "code": 529, "status": "X"}}),
+            "RemoteProtocolError",
+        ):
             provider.requests.clear()
             provider.answer = answer
             with pytest.raises(AIError):

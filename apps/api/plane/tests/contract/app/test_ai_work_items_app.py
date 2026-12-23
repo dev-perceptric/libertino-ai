@@ -177,9 +177,7 @@ class TestSuggest:
                 project=web, workspace=web.workspace, name="Triage", group="triage"
             )
             issue = Issue.objects.create(project=web, workspace=web.workspace, name=name, state=triage)
-            IntakeIssue.objects.create(
-                project=web, workspace=web.workspace, intake=intake, issue=issue, status=status
-            )
+            IntakeIssue.objects.create(project=web, workspace=web.workspace, intake=intake, issue=issue, status=status)
             return issue
 
         done, waiting = finished("Send the logo files", 5), request("Make a bread page", -2)

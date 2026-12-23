@@ -12,9 +12,12 @@ from zoneinfo import ZoneInfo
 from django.utils import timezone
 
 # Module imports
-from plane.db.models import AIAction, UserRecentVisit
+from plane.db.models import AIAction, LastVisit
+from plane.bgtasks.recent_visited_task import VISIT_GAP
 from plane.utils.ai import gate
+from plane.utils.ai.dates import DJANGO_LANGUAGES, without_days
 from plane.utils.ai.history import save_action
+from plane.utils.ai.number_words import number_words
 from plane.utils.ai.providers import AIError, shape
 from plane.utils.ai.sources import client_sources, project_sources, work_item_sources
 from plane.utils.ai.text import digits, links
@@ -22,9 +25,8 @@ from plane.utils.ai.text import digits, links
 WORK_ITEM, PROJECT, CLIENT = RECORD_TYPES = ("work_item", "project", "client")
 LAST_VISIT = "last_visit"
 PERIODS = (LAST_VISIT, "7", "30", "90")
-# For someone who was never here before
+# When nobody knows when they were last here
 FIRST_TIME = "30"
-VISITS = {WORK_ITEM: "issue", PROJECT: "project"}
 
 SECTIONS = ("happened", "decided", "open", "waiting", "deadline")
 MAX_SENTENCES = 10
@@ -35,22 +37,19 @@ RULES = (
     "`happened` is what was done, `decided` is what someone decided and who, `open` is what's still to do or to "
     "answer, `waiting` is who waits for whom, and `deadline` is what the sources say about due dates. Leave a "
     "section empty if the sources don't say anything about it. Each sentence stands on its own, and lists the ids "
-    "of the sources it comes from. Don't count or calculate, and don't write ids or keys in the text. Write in the "
-    "language most of the sources are written in."
+    "of the sources it comes from. Don't count or calculate, write each number the way the sources do, and "
+    "don't write ids or keys in the text. Write in the language most of the sources are written in, and give its code "
+    "in `language`."
 )
 
 
 def last_visit(user, workspace, record_type, record_id):
-    """When this person last looked, or last asked. Visits to a client aren't stored."""
-    if record_type in VISITS:
-        visit = UserRecentVisit.objects.filter(
-            workspace=workspace, user=user, entity_name=VISITS[record_type], entity_identifier=record_id
-        ).first()
-        if visit and visit.previous_visited_at:
-            return visit.previous_visited_at
-    asked = AIAction.objects.filter(
-        workspace=workspace, person=user, kind="summary", record_type=record_type, record_id=record_id
-    )
+    """When this person last looked, or last asked. Asking again within half an hour is the same visit."""
+    record = {"workspace": workspace, "record_type": record_type, "record_id": record_id}
+    visit = LastVisit.objects.filter(user=user, **record).first()
+    if visit and visit.previous_visited_at:
+        return visit.previous_visited_at
+    asked = AIAction.objects.filter(person=user, kind="summary", created_at__lt=timezone.now() - VISIT_GAP, **record)
     return asked.order_by("-created_at").values_list("created_at", flat=True).first()
 
 
@@ -105,11 +104,14 @@ def _ask(settings, user, sources, since, today, clock):
         "summary",
         system=RULES,
         data={"today": today.isoformat(), "since": since.astimezone(clock).date().isoformat(), "sources": rows},
-        schema=shape(**{section: {"type": "array", "items": sentence} for section in SECTIONS}),
+        schema=shape(
+            **{section: {"type": "array", "items": sentence} for section in SECTIONS},
+            language={"type": "string", "enum": list(DJANGO_LANGUAGES)},
+        ),
         strong=True,
     )
-    texts = {row["id"]: f"{row['date']} {row['text']}" for row in rows}
-    sections = {section: _proven(answer.get(section), texts) for section in SECTIONS}
+    language = answer.get("language")
+    sections = {section: _proven(answer.get(section), by_id, clock, language) for section in SECTIONS}
     # "Nothing happened" would be wrong here: something did, and none of the answer can be trusted
     if not any(sections.values()):
         raise AIError("unusable")
@@ -120,16 +122,23 @@ def _ask(settings, user, sources, since, today, clock):
     }
 
 
-def _proven(sentences, texts):
+def _proven(sentences, by_id, clock, language):
     """The sentences that name a source we sent, and hold no number or link that's in none of theirs."""
     proven = []
     for row in sentences if isinstance(sentences, list) else []:
         if not isinstance(row, dict) or not isinstance(row.get("text"), str) or not row["text"].strip():
             continue
         named = row.get("sources")
-        keys = [key for key in named if isinstance(key, str) and key in texts] if isinstance(named, list) else []
-        source = "\n".join(texts[key] for key in keys)
-        has_new = digits(row["text"]).keys() - digits(source).keys() or links(row["text"]).keys() - links(source).keys()
+        keys = [key for key in named if isinstance(key, str) and key in by_id] if isinstance(named, list) else []
+        sources = [by_id[key] for key in keys]
+        # The key of a work item says nothing about it, and the day of a source only proves that day
+        source = "\n".join(source.text.removeprefix(source.label) for source in sources)
+        text = without_days(row["text"], {source.at.astimezone(clock).date() for source in sources})
+        has_new = (
+            digits(text).keys() - digits(source).keys()
+            or links(text).keys() - links(source).keys()
+            or number_words(text, language) - number_words(source, language)
+        )
         if keys and not has_new:
             proven.append({"text": row["text"].strip(), "sources": list(dict.fromkeys(keys))})
     return proven[:MAX_SENTENCES]
