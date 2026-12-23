@@ -35,6 +35,8 @@ class SendSerializer(VersionSerializer):
     due_date = serializers.DateField(allow_null=True, default=None)
     send_on = serializers.DateField(allow_null=True, default=None)
     is_confirmed = serializers.BooleanField(default=False)
+    # Send back what was paid too much, or keep it for a next invoice
+    money_over = serializers.ChoiceField(choices=["refund", "credit"], allow_null=True, default=None)
 
 
 class EmailsSerializer(serializers.Serializer):
@@ -93,7 +95,7 @@ class InvoiceSendEndpoint(SendingBaseView):
         if data["send_on"]:
             schedule(invoice.id, by=request.user, send_on=data["send_on"], **fields)
         else:
-            send(invoice.id, by=request.user, on=data["date"], **fields)
+            send(invoice.id, by=request.user, on=data["date"], money_over=data["money_over"], **fields)
         return self.answer(invoice_id)
 
     @allow_permission(TEAM, level="WORKSPACE")

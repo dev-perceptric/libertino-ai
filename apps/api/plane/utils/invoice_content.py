@@ -66,7 +66,7 @@ def _content(invoice, live, number, date, due_date, settings) -> dict:
         "reference": invoice.reference,
         "po_number": invoice.po_number,
         "note": invoice.note,
-        "period": _period(lines),
+        "period": invoice.credits.content.get("period") if invoice.credits else _period(lines),
         "corrects": {"number": invoice.credits.number, "date": _day(invoice.credits.date)} if invoice.credits else None,
         "lines": [
             {

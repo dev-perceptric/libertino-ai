@@ -81,6 +81,8 @@ class Claim:
     usual: Decimal
     # The first day of the period of a retainer
     month: date | None = None
+    # What an hour was sold for. Only when that's settled, because it was invoiced before
+    price: Decimal | None = None
 
 
 @dataclass
@@ -115,6 +117,17 @@ class Share:
         minutes = self.over if is_over else self.inside
         amounts = split_amount(self.over_usual if is_over else self.usual, list(minutes.values()), currency)
         return {entry_id: (part, usual) for (entry_id, part), usual in zip(minutes.items(), amounts)}
+
+
+def entry_of(time: InvoiceTime) -> Entry | None:
+    """The entry behind a row of an invoice whose hours don't change anymore."""
+    entry = time.entry
+    if entry is None:
+        return None
+    return Entry(
+        *(entry.id, time.service_id, entry.date, entry.created_at, time.minutes, True, 0),
+        *(entry.user_id, entry.issue_id),
+    )
 
 
 class Pot:

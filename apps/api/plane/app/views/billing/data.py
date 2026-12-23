@@ -16,6 +16,7 @@ from plane.utils.budget import ZERO, add_up
 from plane.utils.budget_periods import today_in
 from plane.utils.client_portal import person_name
 from plane.utils.invoice_content import draft_content, plain_number
+from plane.utils.invoice_credits import pair_of
 from plane.utils.invoice_sending import what_is_missing
 from plane.utils.invoice_sources import Ledger, key_of
 from plane.utils.invoices import LiveDraft, LiveLine, follow, stored_line
@@ -96,8 +97,13 @@ def invoice_data(invoice, money, today) -> dict:
         content = draft_content(invoice, live, settings)
         missing = what_is_missing(invoice, live, settings)
         warning = date_warning(invoice, today)
+    pair = None if invoice.sent_at else pair_of(invoice)
+    row = _row(invoice, live, stand, money, today)
     return {
-        **_row(invoice, live, stand, money, today),
+        **row,
+        "can_send": row["can_send"] and not (invoice.is_credit and pair),
+        # The other draft of a fix. Sending the new invoice sends both
+        "goes_with": str(pair.id) if pair else None,
         "reference": invoice.reference,
         "po_number": invoice.po_number,
         "note": invoice.note,

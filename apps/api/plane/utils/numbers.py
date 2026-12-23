@@ -72,6 +72,14 @@ def _locked(workspace, series):
     return row
 
 
+def lock_series(workspace, *keys: str) -> None:
+    """Hold more than one series, for documents that go out together. In the order ``change_series`` takes them."""
+    ensure_series(workspace, keys)
+    rows = NumberSeries.objects.select_for_update().filter(workspace=workspace, series__in=keys).order_by("id")
+    # Reading them is what takes the locks
+    list(rows.values_list("id", flat=True))
+
+
 def _counts_alone(row, year) -> bool:
     return row.restarts_yearly and year > row.restarts_from
 

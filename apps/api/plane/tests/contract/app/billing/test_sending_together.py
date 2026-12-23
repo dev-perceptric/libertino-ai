@@ -206,3 +206,45 @@ def test_a_price_that_changes_while_it_goes_out(admin, books, draft):
         assert (invoice.total, row.price) == (Decimal(200), Decimal(100))
     else:
         assert (answers[0].data["code"], invoice.sent_at) == ("changed", None)
+
+
+def test_everything_at_once(admin, many, ws):
+    """Sends, credits, fixes, new number settings and saves of hours, all at the same moment."""
+    drafts = many(5, each=8)
+    waiting, invoices = drafts[:20], [sent(admin, draft) for draft in drafts[20:30]]
+    to_credit = [
+        admin.ok(
+            *("post", f"invoices/{invoice['id']}/credit/"),
+            {"lines": [{"line_id": invoice["lines"][0]["id"], "bill_again": True}]},
+        )
+        for invoice in invoices[:5]
+    ]
+    to_fix = [admin.ok("post", f"invoices/{invoice['id']}/fix/") for invoice in invoices[5:]]
+    entries = list(TimeEntry.objects.values_list("id", flat=True))[::2]
+
+    def someone():
+        return Person(admin.user)
+
+    jobs = [lambda draft=draft: sending(someone(), draft) for draft in [*waiting, *to_credit, *to_fix]]
+    saves = [
+        lambda entry=entry: someone().call("patch", f"time/entries/{entry}/", {"minutes": 60, "note": "x"})
+        for entry in entries
+    ]
+    series = [
+        lambda key=key, has_year=has_year: someone().call(
+            "patch", "number-series/", {"series": key, "has_year": has_year}
+        )
+        for key, has_year in (("invoice", True), ("invoice", False), ("invoice", True))
+    ]
+    mixed = [job for row in zip(jobs, saves) for job in row] + jobs[len(saves) :] + saves[len(jobs) :] + series
+    answers = at_once(mixed)
+    assert all(getattr(answer, "status_code", 500) in (200, 204, 400, 409) for answer in answers), answers
+    out = Invoice.objects.filter(sent_at__isnull=False)
+    # With or without the year in it, they count on
+    taken = sorted(int(number.split("-")[-1]) for number in numbers())
+    assert taken == list(range(1, out.filter(kind="invoice").count() + 1))
+    assert numbers("credit_note") == [f"CN-2026-{number:04}" for number in range(1, len(numbers("credit_note")) + 1)]
+    assert len(numbers("credit_note")) == 10
+    for invoice in out.prefetch_related("lines__times"):
+        rows = [row for line in invoice.lines.all() for row in line.times.all()]
+        assert sum(row.amount for row in rows) == invoice.subtotal == sum(line.amount for line in invoice.lines.all())
