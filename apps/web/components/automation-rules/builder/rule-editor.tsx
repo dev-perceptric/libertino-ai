@@ -266,6 +266,7 @@ export const RuleEditor = observer(function RuleEditor(props: Props) {
           content={t("automation_rules.take_over.description")}
           primaryButtonText={{ loading: saveLabel, default: saveLabel }}
           secondaryButtonText={t("automation_rules.action.cancel")}
+          isSubmitting={false}
           handleClose={() => setAsking(undefined)}
           handleSubmit={() => (asking ? save(asking) : undefined)}
         />
@@ -279,6 +280,7 @@ export const RuleEditor = observer(function RuleEditor(props: Props) {
             default: t("automation_rules.builder.undo"),
           }}
           secondaryButtonText={t("automation_rules.action.cancel")}
+          isSubmitting={false}
           handleClose={() => setIsUndoing(false)}
           handleSubmit={() => {
             setIsUndoing(false);
@@ -373,7 +375,7 @@ export const RuleEditor = observer(function RuleEditor(props: Props) {
             <IfCard />
             <ThenCard />
           </div>
-          <div className="order-first @4xl:sticky @4xl:top-0 @4xl:order-none">
+          <div className="order-first @4xl:sticky @4xl:top-4 @4xl:order-none">
             {renderAside(
               generalWarnings.map((text) => (
                 <p key={text} className="text-body-xs-regular text-warning-primary">

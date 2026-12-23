@@ -74,7 +74,12 @@ export const ConditionsEditor = observer(function ConditionsEditor(props: Props)
     return item && describeMissing(t, item);
   };
 
-  const renderRow = (condition: TRuleCondition, path: number[], set: (item: TRuleCondition) => void, remove: () => void) => (
+  const renderRow = (
+    condition: TRuleCondition,
+    path: number[],
+    set: (item: TRuleCondition) => void,
+    remove: () => void
+  ) => (
     <ConditionRow
       // A comparison has no id of its own, its place is what it is
       key={path.join()}

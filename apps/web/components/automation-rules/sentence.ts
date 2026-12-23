@@ -32,7 +32,7 @@ const ROOT = "automation_rules";
 const LAST_DAY_OF_MONTH = 31;
 const MINUTES = "minutes";
 /** Fields whose values are texts of ours. */
-const FIELDS_WITH_CHOICES = ["priority", "health", "state_group"];
+const FIELDS_WITH_CHOICES = new Set(["priority", "health", "state_group"]);
 
 // A day as the server writes it. Matches "2026-12-23"; rejects "23-12-2026" and "2026-12".
 // https://regex101.com/?flavor=javascript&regex=%5E%5Cd%7B4%7D-%5Cd%7B2%7D-%5Cd%7B2%7D%24&flags=gm&testString=2026-12-23%0A23-12-2026%0A2026-12
@@ -78,7 +78,7 @@ export const createWriter = ({ t, locale, duration, nameOf }: TParts): TRuleWrit
   const field = (key: string, about?: string) =>
     (about ? sayIfKnown(`field_of.${about}.${key}`) : undefined) ?? say(`field.${key}`);
   const value = (key: string, item: string) => {
-    if (!FIELDS_WITH_CHOICES.includes(key)) return item;
+    if (!FIELDS_WITH_CHOICES.has(key)) return item;
     return sayIfKnown(`choice.${item}`) ?? item;
   };
   const named = (id: string) => nameOf(id) ?? say("sentence.unknown");
@@ -94,7 +94,7 @@ export const createWriter = ({ t, locale, duration, nameOf }: TParts): TRuleWrit
 
   const operand = (key: string, item: TRuleConditionValue): string => {
     if (Array.isArray(item)) {
-      const names = item.map((one) => (FIELDS_WITH_CHOICES.includes(key) ? value(key, one) : named(one)));
+      const names = item.map((one) => (FIELDS_WITH_CHOICES.has(key) ? value(key, one) : named(one)));
       return list(names, "any");
     }
     if (typeof item === "boolean") return say(item ? "yes" : "no");

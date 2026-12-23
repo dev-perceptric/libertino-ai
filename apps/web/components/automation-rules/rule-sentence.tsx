@@ -37,9 +37,7 @@ export function RuleSentence(props: Props) {
   ].filter((line) => line.texts.length);
 
   return (
-    <dl
-      className={cn("grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-1 text-body-xs-regular", className)}
-    >
+    <dl className={cn("grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-1 text-body-xs-regular", className)}>
       {lines.map(({ key, texts }) => (
         <div key={key} className="contents">
           <dt className="text-tertiary">{t(`automation_rules.sentence.${key}`)}</dt>

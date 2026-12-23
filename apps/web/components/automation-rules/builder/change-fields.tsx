@@ -206,11 +206,7 @@ export const ChangeFields = observer(function ChangeFields(props: TActionProps<T
             />
             <MenuContent side="bottom" align="start">
               {free.map(({ key, field, start }) => (
-                <MenuItem
-                  key={key}
-                  label={writer.field(field)}
-                  onClick={() => onChange({ ...action, ...start })}
-                />
+                <MenuItem key={key} label={writer.field(field)} onClick={() => onChange({ ...action, ...start })} />
               ))}
             </MenuContent>
           </Menu>

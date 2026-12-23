@@ -307,8 +307,8 @@
       "ask_update": "Ask the project lead for an update"
     },
     "then": {
-      "tell": "Tell {people}",
-      "tell_by_email": "Tell {people}, by email too",
+      "tell": "Tell: {people}",
+      "tell_by_email": "Tell, by email too: {people}",
       "email_client": "Email the client: {subject}",
       "change": "Change the work item. {changes}",
       "value": "{field}: {value}",
@@ -463,8 +463,7 @@
       "comment_team": "Only the team",
       "comment_client": "The client too",
       "ask_update_note": "The project lead gets a message and an email that ask how the project is going.",
-      "doesnt_fit": "This step doesn't fit how the rule starts. Remove it, or pick another start.",
-      "which": "What it does"
+      "doesnt_fit": "This step doesn't fit how the rule starts. Remove it, or pick another start."
     },
     "word": {
       "insert": "Insert",

@@ -143,7 +143,7 @@ export const CommentCardDisplay = observer(function CommentCardDisplay(props: TC
             >
               {calculateTimeAgo(comment.created_at)}
               {comment.edited_at && " (edited)"}
-              <RuleNote issueId={entityId} commentId={comment.id} />
+              <RuleNote issueId={props.entityId} commentId={comment.id} />
             </ActivityTimelineTimestamp>
           }
           actions={

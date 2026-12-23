@@ -32,7 +32,7 @@ export const MAX_TEXT = 2000;
 export const MAX_WORK_ITEM_NAME = 255;
 
 /** Comparisons that need nothing to compare with. */
-const OPS_WITHOUT_VALUE = ["empty", "not_empty"];
+const OPS_WITHOUT_VALUE = new Set(["empty", "not_empty"]);
 
 /** Actions that need a record to work on. Until it's clear when a rule starts, all of them are possible. */
 export const ALL_ACTIONS: TRuleActionKind[] = [
@@ -101,7 +101,7 @@ export const getContent = (rule: TRuleContent): TRuleContent => ({
 
 export const isGroup = (item: TRuleCondition | TRuleInnerGroup): item is TRuleInnerGroup => "items" in item;
 
-export const needsValue = (op: string): boolean => !OPS_WITHOUT_VALUE.includes(op);
+export const needsValue = (op: string): boolean => !OPS_WITHOUT_VALUE.has(op);
 
 export const countConditions = (group: TRuleGroup): number =>
   group.items.reduce((total, item) => total + (isGroup(item) ? item.items.length : 1), 0);
@@ -116,9 +116,8 @@ export const getOnlyProject = (where: TRuleWhere): string | undefined =>
   !where.is_everywhere && where.project_ids.length === 1 ? where.project_ids[0] : undefined;
 
 export const getAbout = (trigger: TRuleTrigger, options: TRuleOptions): string | undefined =>
-  (isClock(trigger)
-    ? trigger.each?.about
-    : options.triggers.find((option) => option.key === trigger.key)?.about) ?? undefined;
+  (isClock(trigger) ? trigger.each?.about : options.triggers.find((option) => option.key === trigger.key)?.about) ??
+  undefined;
 
 /** What the builder can offer for this start. Undefined while there's none, or when its module is off. */
 export const getOffer = (trigger: TRuleTrigger, options: TRuleOptions): TRuleOffer | undefined => {

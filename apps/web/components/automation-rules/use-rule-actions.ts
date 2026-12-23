@@ -100,10 +100,7 @@ export const useRuleActions = (workspaceSlug: string): TRuleActions => {
   };
 
   const rename = async (rule: TAutomationRule, name: string) => {
-    const saved = await run(
-      () => update(rule, { name, version: rule.version }),
-      t("automation_rules.toast.not_saved")
-    );
+    const saved = await run(() => update(rule, { name, version: rule.version }), t("automation_rules.toast.not_saved"));
     if (saved) setToast({ type: "success", title: t("automation_rules.toast.saved") });
     return saved;
   };

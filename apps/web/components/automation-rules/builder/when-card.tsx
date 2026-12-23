@@ -32,7 +32,7 @@ const COUNT_DELAY_MS = 600;
 const ONCE = "once";
 const ANY_FIELD = "any";
 /** These are said at their own field. The rest goes under the whole card. */
-const CODES_WITH_FIELD = ["days", "trigger", "list_filter"];
+const CODES_WITH_FIELD = new Set(["days", "trigger", "list_filter"]);
 
 /** How many records the list has right now. */
 const ListCount = observer(function ListCount({ each }: { each: TRuleEach }) {
@@ -45,7 +45,8 @@ const ListCount = observer(function ListCount({ each }: { each: TRuleEach }) {
   const isReady =
     Boolean(comparisons.length) &&
     comparisons.every(
-      ({ field, op, value }) => field && op && (!needsValue(op) || (Array.isArray(value) ? value.length : value !== null))
+      ({ field, op, value }) =>
+        field && op && (!needsValue(op) || (Array.isArray(value) ? value.length : value !== null))
     );
   const question = JSON.stringify({
     about: each.about,
@@ -101,7 +102,7 @@ export const WhenCard = observer(function WhenCard() {
     const item = missing.find((one) => one.code === code && !one.path);
     return item && describeMissing(t, item);
   };
-  const otherErrors = missing.filter((item) => !item.path && !CODES_WITH_FIELD.includes(item.code));
+  const otherErrors = missing.filter((item) => !item.path && !CODES_WITH_FIELD.has(item.code));
 
   const abouts = [...new Set(options.triggers.map((start) => start.about ?? CLOCK))];
   const starts = abouts.map((about) => ({

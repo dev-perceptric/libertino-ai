@@ -58,11 +58,9 @@ export const useAutomationRule = (workspaceSlug: string, ruleId: string | undefi
 /** What the builder can offer. It only changes when modules are switched on or off. */
 export const useRuleOptions = (workspaceSlug: string) => {
   const { canView } = useRulesAccess(workspaceSlug);
-  return useSWR(
-    canView ? `${getPrefix(workspaceSlug)}_OPTIONS` : null,
-    () => rulesService.options(workspaceSlug),
-    { revalidateOnFocus: false }
-  );
+  return useSWR(canView ? `${getPrefix(workspaceSlug)}_OPTIONS` : null, () => rulesService.options(workspaceSlug), {
+    revalidateOnFocus: false,
+  });
 };
 
 export const useRuleRecipes = (workspaceSlug: string, projectId: string | undefined, canCreate: boolean) =>

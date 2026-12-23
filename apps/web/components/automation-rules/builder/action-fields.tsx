@@ -35,7 +35,7 @@ const PRIORITIES = ["urgent", "high", "medium", "low", "none"];
 /** Stands for "the project it's about" between the projects someone can pick. */
 const SAME_PROJECT = "same";
 const REQUEST_FINISHED = "request.finished";
-const CLIENT_ABOUTS = ["client", "client_contact"];
+const CLIENT_ABOUTS = new Set(["client", "client_contact"]);
 
 export type TActionProps<TAction extends TRuleAction> = {
   action: TAction;
@@ -91,9 +91,7 @@ const EmailClientFields = observer(function EmailClientFields(props: TActionProp
   return (
     <>
       <Hint>{t("automation_rules.then_card.client_note")}</Hint>
-      {content.trigger.key === REQUEST_FINISHED && (
-        <Hint>{t("automation_rules.then_card.request_finished_note")}</Hint>
-      )}
+      {content.trigger.key === REQUEST_FINISHED && <Hint>{t("automation_rules.then_card.request_finished_note")}</Hint>}
       <MessageField
         isOneLine
         isForClient
@@ -128,7 +126,7 @@ const MakeWorkItemFields = observer(function MakeWorkItemFields(props: TActionPr
   const { project } = action;
   const pickedId = project && "id" in project ? project.id : undefined;
   const targetId = pickedId ?? (project ? projectId : undefined);
-  const isAboutClient = CLIENT_ABOUTS.includes(about ?? "");
+  const isAboutClient = CLIENT_ABOUTS.has(about ?? "");
   const sameLabel = t(`automation_rules.then_card.${isAboutClient ? "client_project" : "same_project"}`);
 
   useSWR(targetId ? `AUTOMATION_RULE_LABELS_${workspaceSlug}_${targetId}` : null, () =>
@@ -243,14 +241,15 @@ function AskUpdateFields(_props: TActionProps<TAskUpdateAction>) {
   return <Hint>{t("automation_rules.then_card.ask_update_note")}</Hint>;
 }
 
-const FIELDS: { [TKind in TRuleAction["do"]]: React.ComponentType<TActionProps<Extract<TRuleAction, { do: TKind }>>> } = {
-  tell: TellFields,
-  email_client: EmailClientFields,
-  change: ChangeFields,
-  make_work_item: MakeWorkItemFields,
-  comment: CommentFields,
-  ask_update: AskUpdateFields,
-};
+const FIELDS: { [TKind in TRuleAction["do"]]: React.ComponentType<TActionProps<Extract<TRuleAction, { do: TKind }>>> } =
+  {
+    tell: TellFields,
+    email_client: EmailClientFields,
+    change: ChangeFields,
+    make_work_item: MakeWorkItemFields,
+    comment: CommentFields,
+    ask_update: AskUpdateFields,
+  };
 
 /** What a step needs to know. */
 export function ActionFields(props: TActionProps<TRuleAction>) {

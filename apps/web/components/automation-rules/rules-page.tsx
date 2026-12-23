@@ -109,16 +109,9 @@ export const RulesPage = observer(function RulesPage(props: Props) {
           }
         />
         <AllPausedBanner workspaceSlug={workspaceSlug} />
-        {data && !canCreate && (
-          <p className="text-body-xs-regular text-tertiary">{t("automation_rules.read_only")}</p>
-        )}
+        {data && !canCreate && <p className="text-body-xs-regular text-tertiary">{t("automation_rules.read_only")}</p>}
         {canCreate ? (
-          <Tabs
-            variant="contained"
-            stretch="auto"
-            value={tab}
-            onValueChange={(value) => isTab(value) && setTab(value)}
-          >
+          <Tabs variant="contained" stretch="auto" value={tab} onValueChange={(value) => isTab(value) && setTab(value)}>
             <TabsList aria-label={t("automation_rules.title")}>
               {TABS.map((key) => (
                 <Tab key={key} value={key} label={t(`automation_rules.tabs.${key}`)} />

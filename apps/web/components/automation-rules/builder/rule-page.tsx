@@ -42,7 +42,7 @@ import { RuleEditor } from "./rule-editor";
 
 const NEW = "new";
 const PROJECT_PARAM = "project";
-const GONE_STATUSES = [403, 404];
+const GONE_STATUSES = new Set([403, 404]);
 const TABS = ["rule", "runs", "history"] as const;
 type TTab = (typeof TABS)[number];
 const isTab = (value: unknown): value is TTab => TABS.some((tab) => tab === value);
@@ -71,9 +71,7 @@ const RuleHead = observer(function RuleHead(props: HeadProps) {
   const isPaused = rule.state === "paused";
   const facts = [
     getWhere(rule),
-    rule.owner
-      ? t("automation_rules.builder.owner", { name: rule.owner.name })
-      : t("automation_rules.row.no_owner"),
+    rule.owner ? t("automation_rules.builder.owner", { name: rule.owner.name }) : t("automation_rules.row.no_owner"),
   ];
 
   const handleSwitch = async (isOn: boolean) => {
@@ -272,7 +270,7 @@ export const RulePage = observer(function RulePage(props: Props) {
   const goBack = () => router.push(`/${workspaceSlug}/settings/automations/`);
   const status = (error as { status?: number } | undefined)?.status;
 
-  if (error && !rule && GONE_STATUSES.includes(status ?? 0))
+  if (error && !rule && GONE_STATUSES.has(status ?? 0))
     return (
       <EmptyStateCompact
         assetKey="template"

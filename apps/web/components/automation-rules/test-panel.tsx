@@ -28,7 +28,7 @@ import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { TAutomationRuleDetail, TRuleChecked, TRuleGroup, TRuleTrial, TRuleTrialStep } from "@plane/types";
 // components
-import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
+import { PortalListLoader } from "@/components/client-portal/portal/load-states";
 import { getErrorMessage, showErrorToast } from "@/components/client-portal/team/helper";
 // hooks
 import useDebounce from "@/hooks/use-debounce";
@@ -46,7 +46,12 @@ const SEARCH_DELAY_MS = 300;
 const STEP_VARIANTS = { would: "success", skipped: "neutral", failed: "danger" } as const;
 const STEP_LABELS = { would: "would", skipped: "skipped", failed: "error" } as const;
 
-type CheckedProps = { title: string; checked: TRuleChecked[]; group: TRuleGroup | undefined; about: string | undefined };
+type CheckedProps = {
+  title: string;
+  checked: TRuleChecked[];
+  group: TRuleGroup | undefined;
+  about: string | undefined;
+};
 
 /** Each comparison with a tick or a cross. */
 function CheckedList(props: CheckedProps) {
@@ -278,18 +283,13 @@ const TestSteps = observer(function TestSteps({ rule, about }: Pick<Props, "rule
       </div>
       <div aria-live="polite" className="flex flex-col gap-6">
         {error && (
-          <Banner
-            placement="inline"
-            variant="danger"
-            title={t("automation_rules.test.failed")}
-            description={error}
-          />
+          <Banner placement="inline" variant="danger" title={t("automation_rules.test.failed")} description={error} />
         )}
         {trial && (
           <>
             <Banner
               placement="inline"
-              variant={trial.matches ? "success" : "neutral"}
+              variant={trial.matches ? "info" : "neutral"}
               title={t(`automation_rules.test.${trial.matches ? "matches" : "no_match"}`)}
               description={trial.matches ? undefined : noMatchText}
             />

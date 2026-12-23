@@ -171,10 +171,11 @@ export function MessageField(props: Props) {
             ))}
           </MenuContent>
         </Menu>
-        <div role="status" className="flex min-w-0 flex-1 flex-col gap-1 pt-1 text-body-xs-regular text-warning-primary">
-          {Boolean(hidden.length) && (
-            <p>{t("automation_rules.word.not_for_client", { words: writer.list(hidden) })}</p>
-          )}
+        <div
+          role="status"
+          className="flex min-w-0 flex-1 flex-col gap-1 pt-1 text-body-xs-regular text-warning-primary"
+        >
+          {Boolean(hidden.length) && <p>{t("automation_rules.word.not_for_client", { words: writer.list(hidden) })}</p>}
           {Boolean(unknown.length) && <p>{t("automation_rules.word.unknown", { words: writer.list(unknown) })}</p>}
         </div>
       </div>

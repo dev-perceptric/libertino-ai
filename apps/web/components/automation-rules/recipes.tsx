@@ -36,8 +36,7 @@ export const Recipes = observer(function Recipes(props: Props) {
   const { workspaceSlug } = useRuleThings();
   const { data: recipes, error, mutate } = useRuleRecipes(workspaceSlug, projectId, true);
 
-  if (!recipes || !options)
-    return error ? <PortalLoadError onRetry={() => void mutate()} /> : <PortalListLoader />;
+  if (!recipes || !options) return error ? <PortalLoadError onRetry={() => void mutate()} /> : <PortalListLoader />;
   if (!recipes.length)
     return (
       <EmptyStateCompact

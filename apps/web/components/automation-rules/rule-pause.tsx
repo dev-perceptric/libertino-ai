@@ -19,7 +19,7 @@ import { TakeOverDialog } from "./rule-dialogs";
 import { FIX_PARAM, useRuleActions } from "./use-rule-actions";
 
 /** Whoever turns these on again becomes the owner, because the old one can't be. */
-const NEEDS_NEW_OWNER = ["owner_left", "owner_lost_access"];
+const NEEDS_NEW_OWNER = new Set(["owner_left", "owner_lost_access"]);
 const MISSING = "missing";
 
 type Props = {
@@ -41,7 +41,7 @@ export function RulePause(props: Props) {
   const { t } = useTranslation();
   const { isBusy, turnOn } = useRuleActions(workspaceSlug);
   // derived values
-  const needsNewOwner = NEEDS_NEW_OWNER.includes(rule.pause_reason);
+  const needsNewOwner = NEEDS_NEW_OWNER.has(rule.pause_reason);
   const needsFix = rule.pause_reason === MISSING;
 
   const handleTurnOn = async () => {

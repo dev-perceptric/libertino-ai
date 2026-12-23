@@ -64,9 +64,7 @@ export function MessagePreview({ messages }: { messages: TRuleMessage[] }) {
             <p className="text-caption-md-regular text-tertiary">
               {t("automation_rules.preview.to", { names: writer.list(group.map(({ to }) => to)) })}
             </p>
-            {message.subject && (
-              <p className="text-body-xs-medium break-words text-primary">{message.subject}</p>
-            )}
+            {message.subject && <p className="text-body-xs-medium break-words text-primary">{message.subject}</p>}
             <p className="text-body-xs-regular break-words whitespace-pre-wrap text-primary">{message.text}</p>
           </div>
         );
