@@ -202,13 +202,6 @@
       "po_number": "Numero d’ordine",
       "note": "Nota per il team"
     },
-    "finish": {
-      "action": "Concludi",
-      "title": "Concludere questo budget?",
-      "description": "Le ore restano come sono e nessuno può aggiungerne altre. Può riaprirlo quando serve.",
-      "confirm": "Concludi budget",
-      "reopen": "Riapri"
-    },
     "remove": {
       "action": "Elimina",
       "title": "Eliminare questo budget?",

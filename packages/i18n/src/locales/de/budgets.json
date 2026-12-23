@@ -202,13 +202,6 @@
       "po_number": "Bestellnummer",
       "note": "Notiz für das Team"
     },
-    "finish": {
-      "action": "Abschließen",
-      "title": "Dieses Budget abschließen?",
-      "description": "Die Stunden bleiben, wie sie sind, und niemand kann weitere hinzufügen. Sie können es jederzeit wieder öffnen.",
-      "confirm": "Budget abschließen",
-      "reopen": "Wieder öffnen"
-    },
     "remove": {
       "action": "Löschen",
       "title": "Dieses Budget löschen?",

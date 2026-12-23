@@ -124,7 +124,7 @@ export const useMemberColumns = () => {
             key: "Cost",
             content: t("profit.costs.column"),
             tdRender: ({ member: { id, display_name } }: RowData) => (
-              <CostColumn workspaceSlug={workspaceSlug ?? ""} userId={id} name={display_name} />
+              <CostColumn workspaceSlug={workspaceSlug} userId={id} name={display_name ?? ""} />
             ),
           },
         ]

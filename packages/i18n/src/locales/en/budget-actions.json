@@ -29,7 +29,6 @@
     "why_hint": "For your team. The client doesn't see it.",
     "why_required": "Add a note, so people know why.",
     "finished_on": "Finished on {date}",
-    "finished_day": "Finished",
     "reopen_title": "Reopen {name}?",
     "reopen_about": "Time and expenses can be added again.",
     "many": {
@@ -68,8 +67,7 @@
       "title": "{count, plural, one {Move # entry} other {Move # entries}}",
       "title_expenses": "{count, plural, one {Move # expense} other {Move # expenses}}",
       "this_budget": "{name} (this one)",
-      "no_lines": "This budget has no open line for these. Pick another budget.",
-      "select_all": "Select all"
+      "no_lines": "This budget has no open line for these. Pick another budget."
     },
     "planned_hours": "Show planned hours of work items",
     "never_but_planned": "They never see limits, costs, or hours you gave away.",

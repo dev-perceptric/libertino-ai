@@ -4,7 +4,6 @@
     "add": "Add an expense",
     "add_short": "Add",
     "edit": "Change this expense",
-    "view": "Expense {number}",
     "saved": "Expense saved",
     "deleted": "Expense deleted",
     "fields": {
@@ -53,8 +52,7 @@
       "uploading": "Uploading the receipt",
       "failed": "Saved, but the receipt didn't arrive.",
       "wrong_type": "Use a photo or a PDF.",
-      "too_big": "This file is too big. The limit is {limit}.",
-      "removed": "Receipt removed"
+      "too_big": "This file is too big. The limit is {limit}."
     },
     "delete": {
       "title": "Delete this expense?",
@@ -78,7 +76,6 @@
       "amount": "Amount",
       "billed": "Billed",
       "everyone": "Everyone",
-      "currency": "Currency",
       "without_tax": "Without tax",
       "totals": "{spent} spent, {billed} billed to clients",
       "nothing": "No expenses here. Try another filter.",

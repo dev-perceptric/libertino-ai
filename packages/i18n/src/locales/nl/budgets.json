@@ -202,13 +202,6 @@
       "po_number": "Ordernummer",
       "note": "Notitie voor het team"
     },
-    "finish": {
-      "action": "Afronden",
-      "title": "Dit budget afronden?",
-      "description": "De uren blijven zoals ze zijn en niemand kan er nog bij zetten. Je kunt het altijd weer heropenen.",
-      "confirm": "Budget afronden",
-      "reopen": "Heropenen"
-    },
     "remove": {
       "action": "Verwijderen",
       "title": "Dit budget verwijderen?",

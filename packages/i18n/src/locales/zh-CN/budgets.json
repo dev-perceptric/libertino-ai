@@ -202,13 +202,6 @@
       "po_number": "订单编号",
       "note": "给团队的备注"
     },
-    "finish": {
-      "action": "完成",
-      "title": "要完成此预算吗？",
-      "description": "工时会保持不变，任何人都不能再添加。您可以随时重新打开。",
-      "confirm": "完成预算",
-      "reopen": "重新打开"
-    },
     "remove": {
       "action": "删除",
       "title": "要删除此预算吗？",

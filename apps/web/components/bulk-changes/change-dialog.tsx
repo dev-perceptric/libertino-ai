@@ -310,16 +310,8 @@ const ChangeForm = observer(function ChangeForm(props: TBulkDialogProps) {
           </Field>
         )}
         {lines.length > 0 && (
-          <Field
-            label={t("planned_hours.line")}
-            isPicked={"service_id" in values}
-            onLeave={() => leave("service_id")}
-          >
-            <LineSelect
-              lines={lines}
-              value={values.service_id}
-              onChange={(service_id) => change({ service_id })}
-            />
+          <Field label={t("planned_hours.line")} isPicked={"service_id" in values} onLeave={() => leave("service_id")}>
+            <LineSelect lines={lines} value={values.service_id} onChange={(service_id) => change({ service_id })} />
           </Field>
         )}
         {projectClients.length > 0 && (

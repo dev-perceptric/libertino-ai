@@ -202,13 +202,6 @@
       "po_number": "Numărul comenzii",
       "note": "Notă pentru echipă"
     },
-    "finish": {
-      "action": "Încheiați",
-      "title": "Încheiați acest buget?",
-      "description": "Orele rămân așa cum sunt și nimeni nu mai poate adăuga altele. Îl puteți redeschide oricând.",
-      "confirm": "Încheiați bugetul",
-      "reopen": "Redeschideți"
-    },
     "remove": {
       "action": "Ștergeți",
       "title": "Ștergeți acest buget?",

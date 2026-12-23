@@ -20,7 +20,6 @@
       "title": "What {name} costs",
       "mine": "What I cost",
       "from_start": "From the start",
-      "from": "From {date}",
       "row": "{amount} from {date}",
       "row_start": "{amount} from the start",
       "see_own": "People can see their own cost",
@@ -29,7 +28,6 @@
       "add_new": "Add a new cost",
       "amount": "Cost per hour in {currency}",
       "starts": "When does it start?",
-      "from_day": "On a day",
       "none": "No cost yet, so this time counts as zero.",
       "none_mine": "Nobody has added your cost yet.",
       "edit": "Change {cost}",
@@ -39,7 +37,6 @@
       "saved": "Cost saved",
       "deleted": "Cost deleted",
       "invalid": "Type an amount of zero or more.",
-      "day_required": "Pick the day this cost starts.",
       "work_out": "Work out from a salary",
       "pay": "Salary in {currency}",
       "per": "Per",
@@ -47,7 +44,6 @@
       "month": "Month",
       "weekly_hours": "Hours a week",
       "use": "Use {amount}",
-      "comes_to": "That's {amount} an hour.",
       "work_out_about": "You can add a bit for holidays and taxes. The salary isn't saved."
     }
   }

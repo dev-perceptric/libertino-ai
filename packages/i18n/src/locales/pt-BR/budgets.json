@@ -202,13 +202,6 @@
       "po_number": "Número do pedido",
       "note": "Nota para a equipe"
     },
-    "finish": {
-      "action": "Concluir",
-      "title": "Concluir este orçamento?",
-      "description": "As horas ficam como estão e ninguém pode adicionar mais. Você pode reabri-lo quando precisar.",
-      "confirm": "Concluir orçamento",
-      "reopen": "Reabrir"
-    },
     "remove": {
       "action": "Excluir",
       "title": "Excluir este orçamento?",

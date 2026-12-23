@@ -107,12 +107,14 @@ export class IssueFilterHelperStore implements IIssueFilterHelperStore {
    * @param {TWorkItemFilterExpression} richFilters
    * @param {IIssueDisplayFilterOptions} displayFilters
    * @param {string[]} acceptableParamsByLayout
+   * @param {IIssueDisplayProperties} displayProperties To ask for the hours of a list that shows them
    * @returns {Partial<Record<TIssueParams, string | boolean>>}
    */
   computedFilteredParams = (
     richFilters: TWorkItemFilterExpression,
     displayFilters: IIssueDisplayFilterOptions | undefined,
-    acceptableParamsByLayout: TIssueParams[]
+    acceptableParamsByLayout: TIssueParams[],
+    displayProperties?: IIssueDisplayProperties
   ): Partial<Record<TIssueParams, string | boolean>> => {
     const computedDisplayFilters: Partial<Record<TIssueParams, undefined | string[] | boolean | string>> = {
       group_by: displayFilters?.group_by ? EIssueGroupByToServerOptions[displayFilters.group_by] : undefined,

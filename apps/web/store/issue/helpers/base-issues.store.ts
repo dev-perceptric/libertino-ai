@@ -321,7 +321,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
   /** One page with as many work items as are loaded now, to ask for their hours again. */
   getLoadedPage() {
     const lengths = Object.values(this.groupedIssueIds ?? {})
-      .flatMap((group) => (Array.isArray(group) ? [group] : Object.values(group)))
+      .flatMap((group) => (Array.isArray(group) ? [group] : Object.values<string[]>(group)))
       .map((ids) => ids.length);
     const count = `${Math.min(MAX_PAGE, Math.max(1, ...lengths))}`;
     return { per_page: count, cursor: `${count}:0:0` };
