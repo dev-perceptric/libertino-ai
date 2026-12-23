@@ -355,8 +355,9 @@ class TestQuestions:
             answer = cleo.call("post", f"invoices/{invoice['id']}/questions/", {"text": ASKED["text"]})
         assert answer.status_code == 201
         note = Notification.objects.get(sender="module:billing")
-        assert (note.receiver, note.title) == (admin.user, "billing.notify.question")
+        assert (note.receiver, note.title) == (admin.user, "invoices.notify.question")
         assert note.data["params"] == {"number": "INV-0001", "name": "Cleo Park"}
+        assert note.data["url"] == f"/northside/invoices/{invoice['id']}/"
         [message] = mail.outbox
         assert message.to == [admin.user.email]
         assert "What's <b>Design</b>?" in message.body

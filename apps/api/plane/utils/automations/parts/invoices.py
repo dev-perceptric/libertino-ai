@@ -76,7 +76,7 @@ class InvoiceAbout(About):
         return invoice.number or invoice.client.name
 
     def url(self, invoice, slug):
-        return f"/{slug}/billing/{invoice.id}/"
+        return f"/{slug}/invoices/{invoice.id}/"
 
     def search(self, rows, text):
         return rows.filter(Q(number__icontains=text) | Q(client__name__icontains=text))

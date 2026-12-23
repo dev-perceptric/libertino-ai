@@ -9,21 +9,20 @@ from uuid import UUID
 
 # Django imports
 from django.db import transaction
-from django.db.models import Prefetch, Q
+from django.db.models import Prefetch
 from django.utils import timezone
 
 # Module imports
-from plane.app.permissions import ROLE
 from plane.db.models import (
     Invoice,
     InvoiceKind,
     InvoiceQuestion,
     InvoiceState,
-    MoneyAccess,
     SentDocument,
     WorkspaceMember,
 )
 from plane.utils.activity import record_activity
+from plane.utils.billing import who_answers_for
 from plane.utils.budget import round_money
 from plane.utils.client_portal import person_name
 from plane.utils.documents import document_style
@@ -151,13 +150,13 @@ def ask(invoice, text, *, contact=None, name="", email="") -> InvoiceQuestion:
     with transaction.atomic():
         question = InvoiceQuestion.objects.create(invoice=invoice, contact=contact, name=name, email=email, text=text)
         notify(
-            [invoice.owner] if _is_there(invoice) else _everyone_with_money(invoice.workspace_id),
+            who_answers_for(invoice),
             workspace=invoice.workspace,
             module="billing",
             record=invoice,
-            text_key="billing.notify.question",
+            text_key="invoices.notify.question",
             params={"number": invoice.number, "name": asker},
-            url=f"/{invoice.workspace.slug}/billing/{invoice.id}/",
+            url=f"/{invoice.workspace.slug}/invoices/{invoice.id}/",
             email={
                 "subject": f"{asker} has a question about {invoice.number}",
                 "heading": f"{asker} has a question about {invoice.number}",
@@ -166,20 +165,6 @@ def ask(invoice, text, *, contact=None, name="", email="") -> InvoiceQuestion:
             },
         )
     return question
-
-
-def _team(workspace_id):
-    return WorkspaceMember.objects.filter(workspace=workspace_id, is_active=True, role__gte=ROLE.MEMBER.value)
-
-
-def _is_there(invoice) -> bool:
-    """Whether the owner still works here."""
-    return bool(invoice.owner_id) and _team(invoice.workspace_id).filter(member=invoice.owner_id).exists()
-
-
-def _everyone_with_money(workspace_id) -> list[UUID]:
-    sees_all = Q(role=ROLE.ADMIN.value) | Q(money_access=MoneyAccess.ALL)
-    return list(_team(workspace_id).filter(sees_all).values_list("member_id", flat=True))
 
 
 def question_data(question) -> dict:
