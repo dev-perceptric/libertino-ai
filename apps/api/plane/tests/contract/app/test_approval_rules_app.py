@@ -14,7 +14,7 @@ from django.db import connection, transaction
 from plane.bgtasks.notify_task import send_record_emails
 from plane.db.models import Approval, ApprovalSetting, ApprovalStandIn, Notification
 from plane.tests.approval_kinds import OTHER_PATH, PATH, make_sticky
-from plane.tests.team import member_of
+from plane.tests.team import member_of, while_open
 from plane.utils import registry
 from plane.utils.approvals import (
     AlreadyDecided,
@@ -348,6 +348,16 @@ class TestDecide:
         # The record heard it once, and agrees with the approval
         assert sticky.name == f"new, {Approval.objects.get().state}"
         assert Notification.objects.filter(receiver=marco).count() == 1
+
+    @pytest.mark.django_db(transaction=True)
+    def test_the_second_of_two_at_once_is_told_who_decided(self, tess, lena, marco, request_of):
+        sticky = request_of(marco)
+        _, error = while_open(
+            lambda: decide("sticky", sticky.pk, by=tess, state="approved"),
+            lambda: decide("sticky", sticky.pk, by=lena, state="sent_back", note="No"),
+        )
+        assert isinstance(error, AlreadyDecided)
+        assert str(error) == "Tess Hill already approved it."
 
     @pytest.mark.django_db(transaction=True)
     def test_asked_twice_at_once_waits_once(self, ws, marco, asks):

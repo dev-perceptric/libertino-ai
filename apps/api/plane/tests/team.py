@@ -7,7 +7,11 @@
 They work in every contract test of the app, without an import.
 """
 
+import time
+from threading import Thread
+
 import pytest
+from django.db import connection, transaction
 from rest_framework.test import APIClient
 
 from plane.bgtasks.event_task import publish_event
@@ -32,6 +36,39 @@ def client_for(user):
 
 def member_of(workspace, user):
     return WorkspaceMember.objects.get(workspace=workspace, member=user)
+
+
+def while_open(first, second):
+    """Run ``second`` in a thread while the transaction of ``first`` is still open, and return both answers.
+
+    ``second`` has to run into a lock of ``first``. The test needs ``django_db(transaction=True)``.
+    """
+    answers = []
+
+    def work():
+        try:
+            answers.append(second())
+        except Exception as error:
+            answers.append(error)
+        finally:
+            connection.close()
+
+    thread, until = Thread(target=work), time.monotonic() + 30
+    with transaction.atomic():
+        answer = first()
+        thread.start()
+        with connection.cursor() as cursor:
+            waits = False
+            while not waits and not answers and time.monotonic() < until:
+                time.sleep(0.05)
+                cursor.execute(
+                    "SELECT EXISTS (SELECT 1 FROM pg_stat_activity"
+                    " WHERE datname = current_database() AND wait_event_type = 'Lock')"
+                )
+                [waits] = cursor.fetchone()
+    thread.join(timeout=60)
+    assert waits, f"The second one didn't wait: {answers}"
+    return answer, answers[0]
 
 
 @pytest.fixture
