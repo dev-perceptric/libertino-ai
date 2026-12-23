@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from .base import BaseSerializer
 from plane.db.models import User
+
+from .base import BaseSerializer
 
 
 class UserLiteSerializer(BaseSerializer):

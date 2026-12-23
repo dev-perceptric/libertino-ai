@@ -6,12 +6,12 @@
 from rest_framework import status
 from rest_framework.response import Response
 
-from plane.db.models import UserRecentVisit
+from plane.app.permissions import ROLE, allow_permission
 from plane.app.serializers import WorkspaceRecentVisitSerializer
+from plane.db.models import UserRecentVisit
 
 # Modules imports
 from ..base import BaseViewSet
-from plane.app.permissions import allow_permission, ROLE
 
 
 class UserRecentVisitViewSet(BaseViewSet):

@@ -3,12 +3,13 @@
 # See the LICENSE file for details.
 
 # Python imports
-from uuid import uuid4
 from urllib.parse import urlparse
+from uuid import uuid4
+
+from django.core.exceptions import ValidationError
 
 # Django imports
 from django.db import models
-from django.core.exceptions import ValidationError
 
 # Module imports
 from plane.db.models import BaseModel, ProjectBaseModel

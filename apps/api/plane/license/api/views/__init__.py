@@ -2,26 +2,20 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from .instance import InstanceEndpoint, SignUpScreenVisitedEndpoint
-
-
-from .configuration import (
-    EmailCredentialCheckEndpoint,
-    InstanceConfigurationEndpoint,
-    DisableEmailFeatureEndpoint,
-)
-
-
 from .admin import (
     InstanceAdminEndpoint,
     InstanceAdminSignInEndpoint,
+    InstanceAdminSignOutEndpoint,
     InstanceAdminSignUpEndpoint,
     InstanceAdminUserMeEndpoint,
-    InstanceAdminSignOutEndpoint,
     InstanceAdminUserSessionEndpoint,
 )
-
-
+from .configuration import (
+    DisableEmailFeatureEndpoint,
+    EmailCredentialCheckEndpoint,
+    InstanceConfigurationEndpoint,
+)
+from .instance import InstanceEndpoint, SignUpScreenVisitedEndpoint
 from .workspace import (
     InstanceWorkSpaceAvailabilityCheckEndpoint,
     InstanceWorkSpaceEndpoint,

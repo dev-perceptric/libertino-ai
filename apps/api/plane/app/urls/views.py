@@ -4,14 +4,12 @@
 
 from django.urls import path
 
-
 from plane.app.views import (
-    IssueViewViewSet,
-    WorkspaceViewViewSet,
-    WorkspaceViewIssuesViewSet,
     IssueViewFavoriteViewSet,
+    IssueViewViewSet,
+    WorkspaceViewIssuesViewSet,
+    WorkspaceViewViewSet,
 )
-
 
 urlpatterns = [
     path(

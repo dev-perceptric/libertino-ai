@@ -5,21 +5,20 @@
 from django.urls import path
 
 from plane.app.views import (
-    ProjectViewSet,
     DeployBoardViewSet,
-    ProjectInvitationsViewset,
-    ProjectMemberViewSet,
-    ProjectMemberUserEndpoint,
-    ProjectJoinEndpoint,
-    ProjectUserViewsEndpoint,
-    ProjectIdentifierEndpoint,
+    ProjectArchiveUnarchiveEndpoint,
     ProjectFavoritesViewSet,
+    ProjectIdentifierEndpoint,
+    ProjectInvitationsViewset,
+    ProjectJoinEndpoint,
+    ProjectMemberPreferenceEndpoint,
+    ProjectMemberUserEndpoint,
+    ProjectMemberViewSet,
+    ProjectUserViewsEndpoint,
+    ProjectViewSet,
     UserProjectInvitationsViewset,
     UserProjectRolesEndpoint,
-    ProjectArchiveUnarchiveEndpoint,
-    ProjectMemberPreferenceEndpoint,
 )
-
 
 urlpatterns = [
     path(

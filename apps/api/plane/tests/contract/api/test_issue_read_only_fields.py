@@ -17,7 +17,6 @@ from plane.api.serializers import IssueSerializer
 from plane.db.models import APIToken, Issue, Project, ProjectMember, WorkspaceMember
 from plane.tests.factories import UserFactory
 
-
 READ_ONLY_FIELDS = [
     ("deleted_at", "2020-01-01T00:00:00Z"),
     ("archived_at", "2020-01-01"),

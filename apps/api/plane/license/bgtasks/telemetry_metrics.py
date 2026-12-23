@@ -3,8 +3,8 @@
 # See the LICENSE file for details.
 
 # Python imports
-import os
 import logging
+import os
 from urllib.parse import urlparse
 
 # Third party imports
@@ -15,21 +15,22 @@ from opentelemetry.sdk.metrics import MeterProvider
 from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
 from opentelemetry.sdk.resources import Resource
 
-# Module imports
-from plane.utils.otlp_endpoints import get_otlp_grpc_endpoint, get_otlp_http_metrics_url
-from plane.license.models import Instance
 from plane.db.models import (
-    User,
-    Workspace,
-    Project,
-    Issue,
-    Module,
     Cycle,
     CycleIssue,
+    Issue,
+    Module,
     ModuleIssue,
     Page,
+    Project,
+    User,
+    Workspace,
     WorkspaceMember,
 )
+from plane.license.models import Instance
+
+# Module imports
+from plane.utils.otlp_endpoints import get_otlp_grpc_endpoint, get_otlp_http_metrics_url
 
 logger = logging.getLogger(__name__)
 

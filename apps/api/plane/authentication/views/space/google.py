@@ -7,20 +7,21 @@ import uuid
 
 # Django import
 from django.http import HttpResponseRedirect
-from django.views import View
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views import View
+
+from plane.authentication.adapter.error import (
+    AUTHENTICATION_ERROR_CODES,
+    AuthenticationException,
+)
 
 # Module imports
 from plane.authentication.provider.oauth.google import GoogleOAuthProvider
+from plane.authentication.utils.host import base_host
 from plane.authentication.utils.login import user_login
 from plane.authentication.utils.oauth_state import validate_oauth_state
 from plane.license.models import Instance
-from plane.authentication.utils.host import base_host
-from plane.authentication.adapter.error import (
-    AuthenticationException,
-    AUTHENTICATION_ERROR_CODES,
-)
-from plane.utils.path_validator import get_safe_redirect_url, validate_next_path, get_allowed_hosts
+from plane.utils.path_validator import get_allowed_hosts, get_safe_redirect_url, validate_next_path
 
 
 class GoogleOauthInitiateSpaceEndpoint(View):

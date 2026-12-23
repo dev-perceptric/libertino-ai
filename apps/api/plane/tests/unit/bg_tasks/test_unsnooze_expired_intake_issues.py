@@ -4,7 +4,11 @@
 
 """Lapsed intake snoozes return to PENDING; snoozes are day-granular in the project timezone."""
 
-from datetime import datetime, timedelta, timezone as dt_timezone
+from datetime import (
+    datetime,
+    timedelta,
+    timezone as dt_timezone,
+)
 
 import pytest
 from django.utils import timezone

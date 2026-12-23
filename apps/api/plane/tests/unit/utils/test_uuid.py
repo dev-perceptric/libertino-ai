@@ -3,8 +3,10 @@
 # See the LICENSE file for details.
 
 import uuid
+
 import pytest
-from plane.utils.uuid import is_valid_uuid, convert_uuid_to_integer
+
+from plane.utils.uuid import convert_uuid_to_integer, is_valid_uuid
 
 
 @pytest.mark.unit

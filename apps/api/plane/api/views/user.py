@@ -3,16 +3,16 @@
 # See the LICENSE file for details.
 
 # Third party imports
+from drf_spectacular.utils import OpenApiResponse
 from rest_framework import status
 from rest_framework.response import Response
-from drf_spectacular.utils import OpenApiResponse
 
 # Module imports
 from plane.api.serializers import UserLiteSerializer
 from plane.api.views.base import BaseAPIView
 from plane.db.models import User
-from plane.utils.openapi.decorators import user_docs
 from plane.utils.openapi import USER_EXAMPLE
+from plane.utils.openapi.decorators import user_docs
 
 
 class UserEndpoint(BaseAPIView):

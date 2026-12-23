@@ -11,9 +11,9 @@ and request-scoped context in the Plane application.
 from .dbrouters import ReadReplicaRouter
 from .mixins import ReadReplicaControlMixin
 from .request_scope import (
+    clear_read_replica_context,
     set_use_read_replica,
     should_use_read_replica,
-    clear_read_replica_context,
 )
 
 __all__ = [

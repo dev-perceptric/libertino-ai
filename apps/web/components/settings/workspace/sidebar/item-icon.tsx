@@ -18,6 +18,7 @@ import {
   ReleaseTagOutline,
   RequestOutline,
   TemplatesOutline,
+  TriggerOutline,
   WebhooksOutline,
 } from "@makeplane/propel/icons";
 // plane imports
@@ -38,4 +39,5 @@ export const WORKSPACE_SETTINGS_ICONS: Record<TWorkspaceSettingsTabs, IconGlyph 
   holidays: CalendarOutline,
   approvals: ApproverOutline,
   documents: FileOutline,
+  automations: TriggerOutline,
 };

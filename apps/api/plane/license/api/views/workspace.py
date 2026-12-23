@@ -3,15 +3,15 @@
 # See the LICENSE file for details.
 
 # Third party imports
-from rest_framework.response import Response
-from rest_framework import status
 from django.db import IntegrityError
-from django.db.models import OuterRef, Func, F
+from django.db.models import F, Func, OuterRef
+from rest_framework import status
+from rest_framework.response import Response
 
 # Module imports
 from plane.app.views.base import BaseAPIView
+from plane.db.models import Project, Workspace, WorkspaceMember
 from plane.license.api.permissions import InstanceAdminPermission
-from plane.db.models import Workspace, WorkspaceMember, Project
 from plane.license.api.serializers import WorkspaceSerializer
 from plane.utils.constants import RESTRICTED_WORKSPACE_SLUGS
 

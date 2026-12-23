@@ -5,28 +5,30 @@
 # Python imports
 import json
 
+from django.core.serializers.json import DjangoJSONEncoder
+from django.db.models import F, Func, OuterRef, Prefetch, Q
+
 # Django import
 from django.utils import timezone
-from django.db.models import Q, OuterRef, Func, F, Prefetch
-from django.core.serializers.json import DjangoJSONEncoder
 
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
 
-# Module imports
-from .base import BaseViewSet
-from plane.db.models import IntakeIssue, Issue, IssueLink, FileAsset, DeployBoard, State, StateGroup
 from plane.app.serializers import (
-    IssueSerializer,
     IntakeIssueSerializer,
     IssueCreateSerializer,
+    IssueSerializer,
     IssueStateIntakeSerializer,
 )
+from plane.bgtasks.issue_activities_task import issue_activity
+from plane.db.models import DeployBoard, FileAsset, IntakeIssue, Issue, IssueLink, State, StateGroup
+from plane.db.models.intake import SourceType
 from plane.utils.content_validator import validate_html_content
 from plane.utils.issue_filters import issue_filters
-from plane.bgtasks.issue_activities_task import issue_activity
-from plane.db.models.intake import SourceType
+
+# Module imports
+from .base import BaseViewSet
 
 
 class IntakeIssuePublicViewSet(BaseViewSet):

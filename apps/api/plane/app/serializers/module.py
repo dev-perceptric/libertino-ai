@@ -3,27 +3,26 @@
 # See the LICENSE file for details.
 
 # Third Party imports
+from django.core.exceptions import ValidationError
+
+# Django imports
+from django.core.validators import URLValidator
 from rest_framework import serializers
 
+from plane.db.models import (
+    Module,
+    ModuleIssue,
+    ModuleLink,
+    ModuleMember,
+    ModuleUserProperties,
+    User,
+)
+from plane.utils.content_validator import validate_html_content
 from plane.utils.date_range import validate_range
 
 # Module imports
 from .base import BaseSerializer, DynamicBaseSerializer
 from .project import ProjectLiteSerializer
-
-# Django imports
-from django.core.validators import URLValidator
-from django.core.exceptions import ValidationError
-
-from plane.utils.content_validator import validate_html_content
-from plane.db.models import (
-    User,
-    Module,
-    ModuleMember,
-    ModuleIssue,
-    ModuleLink,
-    ModuleUserProperties,
-)
 
 
 class ModuleWriteSerializer(BaseSerializer):

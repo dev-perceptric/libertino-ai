@@ -3,10 +3,11 @@
 # See the LICENSE file for details.
 
 # Module imports
-from .base import BaseSerializer
 from rest_framework import serializers
 
 from plane.db.models import State, StateGroup
+
+from .base import BaseSerializer
 
 
 class StateSerializer(BaseSerializer):

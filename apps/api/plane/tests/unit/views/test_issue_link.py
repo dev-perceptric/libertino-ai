@@ -19,8 +19,8 @@ from rest_framework.parsers import JSONParser
 from rest_framework.request import Request
 from rest_framework.test import APIRequestFactory
 
-from plane.app.views.issue.link import IssueLinkViewSet
 from plane.api.views.issue import IssueLinkDetailAPIEndpoint
+from plane.app.views.issue.link import IssueLinkViewSet
 
 
 @pytest.mark.unit

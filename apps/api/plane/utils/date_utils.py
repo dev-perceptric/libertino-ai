@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from datetime import datetime, timedelta, date
-from django.utils import timezone
-from typing import Dict, Optional, List, Union, Tuple, Any
+from datetime import date, datetime, timedelta
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 from django.db.models import Q
+from django.utils import timezone
 
 from plane.db.models import ProjectMember, User
 from plane.db.models.project import ROLE

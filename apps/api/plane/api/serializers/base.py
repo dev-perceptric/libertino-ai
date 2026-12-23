@@ -8,7 +8,6 @@ from django.db import models
 # Third party imports
 from rest_framework import serializers
 
-
 # Distinguishes "the instance has no such attribute" from "the attribute is None".
 _MISSING = object()
 
@@ -85,13 +84,13 @@ class BaseSerializer(serializers.ModelSerializer):
                 if expand in self.fields:
                     # Import all the expandable serializers
                     from . import (
-                        IssueSerializer,
+                        EstimatePointSerializer,
                         IssueLiteSerializer,
+                        IssueSerializer,
                         ProjectLiteSerializer,
                         StateLiteSerializer,
                         UserLiteSerializer,
                         WorkspaceLiteSerializer,
-                        EstimatePointSerializer,
                     )
 
                     # Expansion mapper

@@ -107,9 +107,11 @@ def test_one_switch_series_and_stand_in_each(ws, person):
     )
 
 
-def test_registry_starts_empty_and_loads_dotted_paths():
-    assert [registry.APPROVAL_KINDS, registry.EVENT_LISTENERS, registry.ABSENCES] == [[], [], []]
-    assert [registry.CLOSE_CHECKS, registry.TEMPLATE_PARTS, registry.PORTAL_SECTIONS] == [[], [], []]
+def test_everything_in_the_registry_loads():
+    lists = [value for name, value in vars(registry).items() if name.isupper()]
+    assert len(lists) == 6
+    for paths in lists:
+        assert len(registry.load(paths)) == len(paths)
     assert registry.load(["datetime.date"]) == [date]
 
 

@@ -3,9 +3,10 @@
 # See the LICENSE file for details.
 
 # Python imports
-import pytz
-from uuid import uuid4
 from enum import Enum
+from uuid import uuid4
+
+import pytz
 
 # Django imports
 from django.conf import settings
@@ -405,7 +406,7 @@ class ProjectPublicMember(ProjectBaseModel):
 
 
 class ProjectUserProperty(ProjectBaseModel):
-    from .issue import get_default_filters, get_default_display_filters, get_default_display_properties
+    from .issue import get_default_display_filters, get_default_display_properties, get_default_filters
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,

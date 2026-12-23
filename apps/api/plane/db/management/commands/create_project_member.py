@@ -4,15 +4,16 @@
 
 # Django imports
 from typing import Any
+
 from django.core.management import BaseCommand, CommandError
 
 # Module imports
 from plane.db.models import (
+    Project,
+    ProjectMember,
+    ProjectUserProperty,
     User,
     WorkspaceMember,
-    ProjectMember,
-    Project,
-    ProjectUserProperty,
 )
 
 

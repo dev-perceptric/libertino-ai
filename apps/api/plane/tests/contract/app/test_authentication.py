@@ -4,21 +4,22 @@
 
 import json
 import uuid
+from unittest.mock import patch
+
 import pytest
 from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
-from django.test import Client
-from django.core.exceptions import ValidationError
-from unittest.mock import patch
 
 from plane.authentication.provider.credentials.magic_code import MagicCodeProvider
 from plane.authentication.rate_limit import AuthenticationThrottle
 from plane.authentication.utils.host import base_host
 from plane.db.models import User
-from plane.settings.redis import redis_instance
 from plane.license.models import Instance
+from plane.settings.redis import redis_instance
 
 
 def _clear_auth_throttle_keys():

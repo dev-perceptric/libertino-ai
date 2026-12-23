@@ -5,6 +5,8 @@
 # Python imports
 import json
 
+from django.db import models
+
 # Django imports
 from django.db.models import (
     Case,
@@ -15,9 +17,10 @@ from django.db.models import (
     Value,
     When,
 )
-from django.db import models
 from django.db.models.functions import Cast, Concat
 from django.utils import timezone
+
+from plane.bgtasks.issue_activities_task import issue_activity
 
 # Module imports
 from plane.db.models import (
@@ -28,7 +31,6 @@ from plane.db.models import (
 )
 from plane.utils.analytics_plot import burndown_plot
 from plane.utils.estimate import estimate_value_as_float
-from plane.bgtasks.issue_activities_task import issue_activity
 from plane.utils.host import base_host
 
 

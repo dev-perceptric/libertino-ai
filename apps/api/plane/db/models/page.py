@@ -5,10 +5,10 @@
 import uuid
 
 from django.conf import settings
-from django.utils import timezone
 
 # Django imports
 from django.db import models
+from django.utils import timezone
 
 # Module imports
 from plane.utils.html_processor import strip_tags

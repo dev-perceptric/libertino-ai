@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+from django.urls import path
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularRedocView,
     SpectacularSwaggerView,
 )
-from django.urls import path
 
 urlpatterns = [
     path("schema/", SpectacularAPIView.as_view(), name="schema"),

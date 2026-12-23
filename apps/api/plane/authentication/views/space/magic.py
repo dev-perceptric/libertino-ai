@@ -5,8 +5,8 @@
 # Django imports
 from django.core.validators import validate_email
 from django.http import HttpResponseRedirect
-from django.views import View
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views import View
 
 # Third party imports
 from rest_framework import status
@@ -14,22 +14,23 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from plane.authentication.adapter.error import (
+    AUTHENTICATION_ERROR_CODES,
+    AuthenticationException,
+)
+
 # Module imports
 from plane.authentication.provider.credentials.magic_code import MagicCodeProvider
-from plane.authentication.utils.login import user_login
-from plane.bgtasks.magic_link_code_task import magic_link
-from plane.license.models import Instance
-from plane.authentication.utils.host import base_host
-from plane.db.models import User
-from plane.authentication.adapter.error import (
-    AuthenticationException,
-    AUTHENTICATION_ERROR_CODES,
-)
 from plane.authentication.rate_limit import (
     AuthenticationThrottle,
     throttle_auth_redirect,
 )
-from plane.utils.path_validator import get_safe_redirect_url, validate_next_path, get_allowed_hosts
+from plane.authentication.utils.host import base_host
+from plane.authentication.utils.login import user_login
+from plane.bgtasks.magic_link_code_task import magic_link
+from plane.db.models import User
+from plane.license.models import Instance
+from plane.utils.path_validator import get_allowed_hosts, get_safe_redirect_url, validate_next_path
 
 
 class MagicGenerateSpaceEndpoint(APIView):

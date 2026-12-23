@@ -8,6 +8,7 @@ from rest_framework import serializers
 # Module imports
 from plane.db.models import Estimate, EstimatePoint
 from plane.utils.estimate import NON_NUMERIC_ESTIMATE_ERROR, is_numeric_estimate
+
 from .base import BaseSerializer
 
 

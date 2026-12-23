@@ -5,19 +5,19 @@
 from django.urls import path
 
 from plane.api.views import (
-    IssueListCreateAPIEndpoint,
-    IssueDetailAPIEndpoint,
-    IssueLinkListCreateAPIEndpoint,
-    IssueLinkDetailAPIEndpoint,
-    IssueCommentListCreateAPIEndpoint,
-    IssueCommentDetailAPIEndpoint,
-    IssueActivityListAPIEndpoint,
     IssueActivityDetailAPIEndpoint,
-    IssueAttachmentListCreateAPIEndpoint,
+    IssueActivityListAPIEndpoint,
     IssueAttachmentDetailAPIEndpoint,
-    WorkspaceIssueAPIEndpoint,
-    IssueSearchEndpoint,
+    IssueAttachmentListCreateAPIEndpoint,
+    IssueCommentDetailAPIEndpoint,
+    IssueCommentListCreateAPIEndpoint,
+    IssueDetailAPIEndpoint,
+    IssueLinkDetailAPIEndpoint,
+    IssueLinkListCreateAPIEndpoint,
+    IssueListCreateAPIEndpoint,
     IssueRelationListCreateAPIEndpoint,
+    IssueSearchEndpoint,
+    WorkspaceIssueAPIEndpoint,
 )
 
 # Deprecated url patterns

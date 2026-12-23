@@ -17,9 +17,9 @@ from django.db.models import (
     IntegerField,
     OuterRef,
     Q,
+    Subquery,
     Value,
     When,
-    Subquery,
 )
 from django.db.models.fields import DateField
 from django.db.models.functions import Cast, ExtractWeek
@@ -41,9 +41,9 @@ from plane.app.serializers import (
 from plane.app.views.base import BaseAPIView
 from plane.db.models import (
     CycleIssue,
+    FileAsset,
     Issue,
     IssueActivity,
-    FileAsset,
     IssueLink,
     IssueSubscriber,
     Project,
@@ -53,6 +53,7 @@ from plane.db.models import (
     WorkspaceMember,
     WorkspaceUserProperties,
 )
+from plane.utils.filters import ComplexFilterBackend, IssueFilterSet
 from plane.utils.grouper import (
     issue_group_values,
     issue_on_results,
@@ -61,8 +62,6 @@ from plane.utils.grouper import (
 from plane.utils.issue_filters import issue_filters
 from plane.utils.order_queryset import ACTIVITY_ORDER_BY_ALLOWLIST, order_issue_queryset, sanitize_order_by
 from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPaginator
-from plane.utils.filters import ComplexFilterBackend
-from plane.utils.filters import IssueFilterSet
 
 
 def _visible_issues_q(user, prefix=""):

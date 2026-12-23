@@ -11,7 +11,6 @@ to make the generated documentation more helpful and realistic.
 
 from drf_spectacular.utils import OpenApiExample
 
-
 # File Upload Examples
 FILE_UPLOAD_EXAMPLE = OpenApiExample(
     name="File Upload Success",

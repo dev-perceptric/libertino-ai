@@ -3,9 +3,9 @@
 # See the LICENSE file for details.
 
 # Python imports
+from datetime import datetime, time, timedelta
+
 import pytz
-from datetime import datetime, time
-from datetime import timedelta
 
 # Django imports
 from django.utils import timezone

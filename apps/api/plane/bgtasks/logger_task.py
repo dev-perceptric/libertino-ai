@@ -4,15 +4,15 @@
 
 # Python imports
 import logging
-from typing import Dict, Any
+from typing import Any, Dict
 
 # Third party imports
 from celery import shared_task
 
-# Django imports
-from plane.utils.exception_logger import log_exception
 from plane.db.models import APIActivityLog
 
+# Django imports
+from plane.utils.exception_logger import log_exception
 
 logger = logging.getLogger("plane.worker")
 

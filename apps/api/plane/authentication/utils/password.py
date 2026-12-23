@@ -3,10 +3,9 @@
 # See the LICENSE file for details.
 
 # Third party imports
-from zxcvbn import zxcvbn
-
 # Django imports
 from django.core.cache import cache
+from zxcvbn import zxcvbn
 
 # Score at most this many characters from each end of the password, so the cost of
 # scoring stays bounded. The password is strong if either window is strong.

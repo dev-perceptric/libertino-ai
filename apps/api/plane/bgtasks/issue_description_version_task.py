@@ -2,11 +2,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+import json
+from typing import Dict, Optional
+
 from celery import shared_task
 from django.db import transaction
 from django.utils import timezone
-from typing import Optional, Dict
-import json
 
 from plane.db.models import Issue, IssueDescriptionVersion
 from plane.utils.exception_logger import log_exception

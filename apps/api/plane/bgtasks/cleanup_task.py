@@ -3,29 +3,28 @@
 # See the LICENSE file for details.
 
 # Python imports
-from datetime import timedelta
 import logging
+from datetime import timedelta
 from typing import Callable, Iterable
-
-# Django imports
-from django.conf import settings
-from django.utils import timezone
-from django.db.models import F, Window, Subquery
-from django.db.models.functions import RowNumber
 
 # Third party imports
 from celery import shared_task
 
+# Django imports
+from django.conf import settings
+from django.db.models import F, Subquery, Window
+from django.db.models.functions import RowNumber
+from django.utils import timezone
+
 # Module imports
 from plane.db.models import (
-    EmailNotificationLog,
-    PageVersion,
     APIActivityLog,
+    EmailNotificationLog,
     IssueDescriptionVersion,
+    PageVersion,
     WebhookLog,
 )
 from plane.utils.exception_logger import log_exception
-
 
 logger = logging.getLogger("plane.worker")
 BATCH_SIZE = 500

@@ -9,13 +9,13 @@ import re
 import unicodedata
 from uuid import uuid4
 
+# Third party imports
+from crum import impersonate
+
 # Django imports
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.template.defaultfilters import slugify
-
-# Third party imports
-from crum import impersonate
 
 # Module imports
 from plane.app.permissions import ROLE

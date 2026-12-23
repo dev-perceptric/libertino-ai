@@ -7,8 +7,8 @@ Unit tests for Celery task imports configuration.
 """
 
 import pytest
-from django.conf import settings
 from celery import current_app
+from django.conf import settings
 
 
 @pytest.mark.unit

@@ -14,8 +14,8 @@ from plane.app.views import (
     ## User
     UserEndpoint,
     UserIssueCompletedGraphEndpoint,
-    UserWorkspaceDashboardEndpoint,
     UserSessionEndpoint,
+    UserWorkspaceDashboardEndpoint,
     ## End User
     ## Workspaces
     UserWorkSpacesEndpoint,

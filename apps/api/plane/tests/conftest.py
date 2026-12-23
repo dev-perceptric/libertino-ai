@@ -3,14 +3,14 @@
 # See the LICENSE file for details.
 
 import pytest
-from rest_framework.test import APIClient
 from pytest_django.fixtures import django_db_setup
-
-# conftest_external is not a conftest.py, so pytest only sees its fixtures when imported here
-from plane.tests.conftest_external import mock_celery, mock_redis  # noqa: F401
+from rest_framework.test import APIClient
 
 from plane.db.models import User, Workspace, WorkspaceMember
 from plane.db.models.api import APIToken
+
+# conftest_external is not a conftest.py, so pytest only sees its fixtures when imported here
+from plane.tests.conftest_external import mock_celery, mock_redis  # noqa: F401
 
 
 @pytest.fixture(scope="session")
@@ -95,8 +95,9 @@ def create_bot_user(db):
 @pytest.fixture
 def api_token_data():
     """Return sample API token data for testing"""
-    from django.utils import timezone
     from datetime import timedelta
+
+    from django.utils import timezone
 
     return {
         "label": "Test API Token",

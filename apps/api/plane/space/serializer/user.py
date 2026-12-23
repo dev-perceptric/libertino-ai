@@ -3,8 +3,9 @@
 # See the LICENSE file for details.
 
 # Module imports
-from .base import BaseSerializer
 from plane.db.models import User
+
+from .base import BaseSerializer
 
 
 class UserLiteSerializer(BaseSerializer):

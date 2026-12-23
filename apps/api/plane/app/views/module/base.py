@@ -8,26 +8,26 @@ import json
 # Django Imports
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.contrib.postgres.fields import ArrayField
+from django.core.serializers.json import DjangoJSONEncoder
+from django.db import models
 from django.db.models import (
+    Case,
     Count,
     Exists,
     F,
+    FloatField,
     Func,
     IntegerField,
     OuterRef,
     Prefetch,
     Q,
     Subquery,
+    Sum,
     UUIDField,
     Value,
-    Sum,
-    FloatField,
-    Case,
     When,
 )
-from django.db import models
-from django.db.models.functions import Coalesce, Cast, Concat
-from django.core.serializers.json import DjangoJSONEncoder
+from django.db.models.functions import Cast, Coalesce, Concat
 from django.utils import timezone
 
 # Third party imports
@@ -36,12 +36,11 @@ from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import (
+    ROLE,
     ProjectEntityPermission,
     ProjectLitePermission,
     allow_permission,
-    ROLE,
 )
-
 from plane.app.serializers import (
     ModuleDetailSerializer,
     ModuleLinkSerializer,
@@ -51,23 +50,24 @@ from plane.app.serializers import (
 )
 from plane.app.serializers.favorite import get_favorite_entities
 from plane.bgtasks.issue_activities_task import issue_activity
+from plane.bgtasks.recent_visited_task import recent_visited_task
+from plane.bgtasks.webhook_task import model_activity
 from plane.db.models import (
     Issue,
     Module,
-    UserFavorite,
     ModuleIssue,
     ModuleLink,
     ModuleUserProperties,
     Project,
+    UserFavorite,
     UserRecentVisit,
 )
 from plane.utils.analytics_plot import burndown_plot
 from plane.utils.estimate import estimate_value_as_float
-from plane.utils.timezone_converter import user_timezone_converter
-from plane.bgtasks.webhook_task import model_activity
-from .. import BaseAPIView, BaseViewSet
-from plane.bgtasks.recent_visited_task import recent_visited_task
 from plane.utils.host import base_host
+from plane.utils.timezone_converter import user_timezone_converter
+
+from .. import BaseAPIView, BaseViewSet
 
 
 class ModuleViewSet(BaseViewSet):

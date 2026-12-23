@@ -24,7 +24,6 @@ from plane.utils import registry
 from plane.utils.exception_logger import log_exception
 from plane.utils.record_types import record_model
 
-
 SOURCES = ("app", "api", "bulk", "import", "template", "rule")
 # These tell about a change to the work item itself. Reactions, votes, drafts and the like don't
 UPDATES = ("issue.activity.updated", "cycle.", "module.", "link.", "attachment.", "issue_relation.")
@@ -114,7 +113,13 @@ def work_item_events(type, rows, issue_id, actor_id, project, requested_data) ->
         "comment.activity.created": "commented",
     }
     if type in verbs:
-        return [make_event(project_id=project.id, record_id=issue_id, verb=verbs[type], **shared)]
+        # Which comment it was. What it says stays with the comment
+        changes = [
+            {"field": "comment", "old": None, "new": str(row.issue_comment_id), "is_money": False}
+            for row in rows
+            if verbs[type] == "commented" and row.issue_comment_id
+        ]
+        return [make_event(project_id=project.id, record_id=issue_id, verb=verbs[type], changes=changes, **shared)]
     if not type.startswith(UPDATES):
         return []
     changes = {}

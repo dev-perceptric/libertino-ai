@@ -5,16 +5,18 @@
 import os
 from datetime import datetime, timedelta
 from urllib.parse import urlencode, urlparse
+
 import pytz
 import requests
 
-# Module imports
-from plane.authentication.adapter.oauth import OauthAdapter
-from plane.license.utils.instance_value import get_configuration_value
 from plane.authentication.adapter.error import (
     AUTHENTICATION_ERROR_CODES,
     AuthenticationException,
 )
+
+# Module imports
+from plane.authentication.adapter.oauth import OauthAdapter
+from plane.license.utils.instance_value import get_configuration_value
 
 
 class GiteaOAuthProvider(OauthAdapter):

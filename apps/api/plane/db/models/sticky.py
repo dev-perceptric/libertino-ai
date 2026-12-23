@@ -6,11 +6,11 @@
 from django.conf import settings
 from django.db import models
 
-# Module imports
-from .base import BaseModel
-
 # Third party imports
 from plane.utils.html_processor import strip_tags
+
+# Module imports
+from .base import BaseModel
 
 
 class Sticky(BaseModel):

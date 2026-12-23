@@ -5,13 +5,14 @@
 # Third Party Imports
 from rest_framework import serializers
 
-# Module imports
-from .base import BaseSerializer
-from .user import UserLiteSerializer
 from plane.db.models import Workspace
 from plane.utils.constants import RESTRICTED_WORKSPACE_SLUGS
 from plane.utils.content_validator import has_alphanumeric
 from plane.utils.url import contains_url
+
+# Module imports
+from .base import BaseSerializer
+from .user import UserLiteSerializer
 
 
 class WorkspaceSerializer(BaseSerializer):

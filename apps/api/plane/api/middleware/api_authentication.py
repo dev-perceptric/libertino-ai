@@ -3,8 +3,8 @@
 # See the LICENSE file for details.
 
 # Django imports
-from django.utils import timezone
 from django.db.models import Q
+from django.utils import timezone
 
 # Third party imports
 from rest_framework import authentication

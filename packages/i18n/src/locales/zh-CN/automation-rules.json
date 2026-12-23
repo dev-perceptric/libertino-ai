@@ -1,0 +1,799 @@
+{
+  "automation_rules": {
+    "title": "自动化",
+    "project_title": "规则",
+    "description": "规则会替您完成一些小步骤，例如在请求完成时通知客户。",
+    "project_description": "在此项目中运行的规则。有些规则在整个工作区运行。",
+    "read_only": "如需更改规则，请联系工作区或项目管理员。",
+    "new": "新建规则",
+    "tabs": {
+      "rules": "您的规则",
+      "recipes": "现成规则"
+    },
+    "empty": {
+      "title": "还没有规则",
+      "description": "从现成规则开始，或自己创建一条。",
+      "read_only": "管理员添加规则后，您可以在这里查看它的作用。",
+      "browse": "查看现成规则"
+    },
+    "state": {
+      "on": "已开启",
+      "off": "已关闭",
+      "paused": "已暂停",
+      "switch": "开启或关闭 {name}"
+    },
+    "row": {
+      "everywhere": "所有项目",
+      "hidden": "{count, plural, one {# 个您无法打开的项目} other {# 个您无法打开的项目}}",
+      "owner": "所有者：{name}",
+      "no_owner": "没有所有者",
+      "never": "还没有运行过",
+      "last_run": {
+        "waiting": "开始于 {date}",
+        "done": "上次运行：{date}",
+        "skipped": "{date} 已跳过",
+        "failed": "{date} 失败"
+      },
+      "actions": "您可以对 {name} 执行的操作",
+      "no_project": "还没有项目"
+    },
+    "action": {
+      "open": "打开",
+      "copy": "复制",
+      "rename": "重命名",
+      "delete": "删除",
+      "cancel": "取消",
+      "save": "保存",
+      "fix": "修复",
+      "turn_on": "开启",
+      "turn_on_again": "重新开启",
+      "take_over": "接管并开启",
+      "remove": "移除",
+      "move_up": "上移",
+      "move_down": "下移",
+      "more": "显示更多"
+    },
+    "copy_name": "{name} 的副本",
+    "toast": {
+      "on": "此规则已开启",
+      "on_description": "从现在起生效。",
+      "all_paused": "您重新启动所有规则后，它就会运行。",
+      "left_alone": "{count, plural, one {从现在起生效，所以不会影响 # 个更早的项目。} other {从现在起生效，所以不会影响 # 个更早的项目。}}",
+      "off": "此规则已关闭",
+      "copied": "已复制。副本处于关闭状态，方便您先做更改。",
+      "saved": "规则已保存",
+      "deleted": "规则已删除",
+      "not_changed": "规则未更改",
+      "not_saved": "规则未保存",
+      "not_copied": "规则未复制",
+      "not_deleted": "规则未删除",
+      "missing": "还缺少一些内容",
+      "missing_description": "请先填写，然后开启规则。"
+    },
+    "rename": {
+      "title": "重命名此规则",
+      "name": "名称"
+    },
+    "delete": {
+      "title": "删除 {name}？",
+      "description": "规则会立即停止。它已经完成的内容保持不变。",
+      "keep": "保留"
+    },
+    "pause_all": {
+      "action": "暂停所有规则",
+      "title": "暂停所有规则？",
+      "description": "在您重新启动之前，不会运行任何规则。这期间发生的内容会被跳过。",
+      "keep": "保持开启",
+      "paused": "所有规则都已暂停",
+      "paused_by": "{name} 于 {date} 执行了此操作。",
+      "resume": "重新启动",
+      "resumed": "规则已恢复运行",
+      "failed": "操作没有成功"
+    },
+    "paused": {
+      "owner_left": "{name} 已离开，所以此规则已暂停。接管后即可重新启动。",
+      "owner_gone": "所有者已离开，所以此规则已暂停。接管后即可重新启动。",
+      "owner_lost_access": "{name} 不再能执行此规则的所有操作，所以规则已暂停。接管后即可重新启动。",
+      "missing": "此规则需要的内容已不存在或为空，所以规则已暂停。请修复后重新开启。",
+      "failing": "规则连续失败十次，所以已暂停。请查看发生了什么，然后重新开启。",
+      "too_many": "规则在十分钟内运行了 200 次，所以我们停止了它。请检查它何时开始，然后重新开启。"
+    },
+    "take_over": {
+      "title": "接管 {name}？",
+      "description": "您将成为所有者。规则使用所有者的权限运行，所以此规则可以执行您能执行的操作。"
+    },
+    "sentence": {
+      "title": "规则内容",
+      "when": "当",
+      "for": "针对",
+      "if": "如果",
+      "then": "则",
+      "no_when": "选择何时开始",
+      "no_then": "选择要做什么",
+      "blank": "…",
+      "unknown": "您无法打开的内容",
+      "more": "{count, plural, one {以及另外 # 项} other {以及另外 # 项}}"
+    },
+    "groups": {
+      "work_item": "工作项",
+      "request": "请求",
+      "review": "审阅",
+      "project": "项目",
+      "client": "客户",
+      "client_contact": "客户联系人",
+      "time_entry": "时间",
+      "clock": "定时"
+    },
+    "when": {
+      "work_item": {
+        "created": "创建工作项时",
+        "changed": "工作项发生更改时",
+        "commented": "有人评论工作项时",
+        "late": "工作逾期时"
+      },
+      "request": {
+        "created": "客户发送请求时",
+        "accepted": "请求被接受时",
+        "declined": "请求被拒绝时",
+        "finished": "客户的请求完成时",
+        "waits": "请求等待答复时"
+      },
+      "review": {
+        "sent": "工作发送给客户审阅时",
+        "approved": "客户批准工作时",
+        "changes": "客户要求修改时",
+        "waits": "审阅等待客户时"
+      },
+      "project": {
+        "created": "创建项目时",
+        "health_changed": "项目状况发生变化时"
+      },
+      "client": {
+        "created": "您添加客户时",
+        "contact_joined": "客户联系人首次登录时"
+      },
+      "time_entry": {
+        "logged": "有人记录时间时"
+      },
+      "clock": "在设定的时间"
+    },
+    "when_days": {
+      "work_item": {
+        "late": "{days, plural, one {工作逾期 # 天时} other {工作逾期 # 天时}}"
+      },
+      "request": {
+        "waits": "{days, plural, one {请求等待答复 # 天时} other {请求等待答复 # 天时}}"
+      },
+      "review": {
+        "waits": "{days, plural, one {审阅等待客户 # 天时} other {审阅等待客户 # 天时}}"
+      }
+    },
+    "when_field": "{when}: {field}",
+    "clock": {
+      "day": "每天 {time}",
+      "week": {
+        "0": "每周一 {time}",
+        "1": "每周二 {time}",
+        "2": "每周三 {time}",
+        "3": "每周四 {time}",
+        "4": "每周五 {time}",
+        "5": "每周六 {time}",
+        "6": "每周日 {time}"
+      },
+      "month": "每月 {day} 日 {time}",
+      "month_end": "每月最后一天 {time}"
+    },
+    "each": {
+      "work_item": "每个工作项",
+      "request": "每个等待答复的请求",
+      "review": "每个等待客户的审阅",
+      "project": "所有项目",
+      "client": "每个客户"
+    },
+    "each_list": "{each}，合并为一条消息",
+    "each_which": "{each} ({which})",
+    "field": {
+      "name": "名称",
+      "project": "项目",
+      "client": "客户",
+      "person": "负责人",
+      "made_by": "创建者",
+      "state": "状态",
+      "state_group": "状态类型",
+      "priority": "优先级",
+      "label": "标签",
+      "module": "模块",
+      "start_date": "开始日期",
+      "due_date": "截止日期",
+      "completed_at": "完成日期",
+      "created_at": "创建日期",
+      "is_late": "已逾期",
+      "is_shared": "已与客户共享",
+      "by_client": "客户评论",
+      "request_type": "请求类型",
+      "version": "版本",
+      "lead": "项目负责人",
+      "health": "项目状况",
+      "last_update": "最近动态",
+      "minutes": "记录的时间",
+      "date": "日期",
+      "is_billable": "计费",
+      "text": "文本"
+    },
+    "op": {
+      "is": "是",
+      "is_not": "不是",
+      "contains": "包含",
+      "more": "多于",
+      "less": "少于",
+      "after": "晚于",
+      "before": "早于",
+      "empty": "为空",
+      "not_empty": "不为空",
+      "changed_from": "更改自",
+      "changed_to": "更改为"
+    },
+    "condition": {
+      "is": "{field}是 {value}",
+      "is_not": "{field}不是 {value}",
+      "contains": "{field}包含 {value}",
+      "more": "{field}多于 {value}",
+      "less": "{field}少于 {value}",
+      "after": "{field}晚于 {value}",
+      "before": "{field}早于 {value}",
+      "empty": "{field}为空",
+      "not_empty": "{field}不为空",
+      "changed_from": "{field}更改自 {value}",
+      "changed_to": "{field}更改为 {value}",
+      "yes_no": "{field}: {value}"
+    },
+    "yes": "是",
+    "no": "否",
+    "choice": {
+      "urgent": "紧急",
+      "high": "高",
+      "medium": "中",
+      "low": "低",
+      "none": "无",
+      "backlog": "待办",
+      "unstarted": "未开始",
+      "started": "已开始",
+      "completed": "已完成",
+      "cancelled": "已取消",
+      "on_track": "进展顺利",
+      "at_risk": "有风险",
+      "off_track": "遇到问题"
+    },
+    "role": {
+      "assigned": "负责人",
+      "made_by": "创建者",
+      "lead": "项目负责人",
+      "project_admins": "项目管理员",
+      "workspace_admins": "工作区管理员",
+      "sent_by": "发送审阅的人",
+      "author": "撰写最近动态的人",
+      "person": "记录时间的人"
+    },
+    "day": {
+      "ago": "{days, plural, one {# 天前} other {# 天前}}",
+      "today": "今天",
+      "ahead": "{days, plural, one {# 天后} other {# 天后}}",
+      "today_calendar": "{days, plural, one {今天之后 # 天} other {今天之后 # 天}}",
+      "today_working": "{days, plural, one {今天之后 # 个工作日} other {今天之后 # 个工作日}}",
+      "due_date_calendar": "{days, plural, one {截止日期之后 # 天} other {截止日期之后 # 天}}",
+      "due_date_working": "{days, plural, one {截止日期之后 # 个工作日} other {截止日期之后 # 个工作日}}",
+      "today_calendar_before": "{days, plural, one {今天之前 # 天} other {今天之前 # 天}}",
+      "today_working_before": "{days, plural, one {今天之前 # 个工作日} other {今天之前 # 个工作日}}",
+      "due_date_calendar_before": "{days, plural, one {截止日期之前 # 天} other {截止日期之前 # 天}}",
+      "due_date_working_before": "{days, plural, one {截止日期之前 # 个工作日} other {截止日期之前 # 个工作日}}"
+    },
+    "day_unit": {
+      "today_calendar": "天（今天之后）",
+      "today_working": "个工作日（今天之后）",
+      "due_date_calendar": "天（截止日期之后）",
+      "due_date_working": "个工作日（截止日期之后）",
+      "due_date_calendar_before": "天（截止日期之前）",
+      "due_date_working_before": "个工作日（截止日期之前）"
+    },
+    "do": {
+      "tell": "通知某人",
+      "email_client": "给客户发送邮件",
+      "change": "更改工作项",
+      "make_work_item": "创建工作项",
+      "comment": "添加评论",
+      "ask_update": "请项目负责人提供动态"
+    },
+    "then": {
+      "tell": "通知：{people}",
+      "tell_by_email": "通知并发送邮件：{people}",
+      "email_client": "给客户发送邮件：{subject}",
+      "change": "更改工作项。{changes}",
+      "value": "{field}: {value}",
+      "add_value": "{field}：添加 {value}",
+      "make_work_item": "创建工作项：{name}",
+      "comment_team": "为团队添加评论",
+      "comment_client": "为客户添加评论"
+    },
+    "builder": {
+      "new_title": "新建规则",
+      "gone": "此规则已不存在",
+      "gone_description": "有人删除了它，或者您无法打开它。",
+      "back": "返回所有规则",
+      "tabs": {
+        "rule": "规则",
+        "runs": "运行记录",
+        "history": "历史记录"
+      },
+      "name": "名称",
+      "name_placeholder": "例如：提醒客户审阅",
+      "name_required": "为规则命名。",
+      "not_saved": "您有尚未保存的更改。",
+      "new_hint": "先保存并测试，然后开启。",
+      "undo": "撤销更改",
+      "undo_title": "撤销您的更改？",
+      "undo_description": "规则会恢复到上次保存的状态。",
+      "leave": "离开此页面？您的更改尚未保存。",
+      "save_and_turn_on": "保存并开启",
+      "missing_title": "还缺少一些内容",
+      "missing_description": "填写标出的部分，然后即可开启规则。",
+      "conflict_title": "您编辑时，{name} 更改了此规则",
+      "conflict_someone": "您编辑时，有人更改了此规则",
+      "conflict_description": "加载新版本，或先将您的版本复制到新规则。",
+      "conflict_load": "加载新版本",
+      "conflict_copy": "将我的版本复制到新规则",
+      "removed_parts": "有些部分已不适用，我们已将其移除",
+      "owner": "使用 {name} 的权限运行",
+      "replace_owner_title": "保存您的更改？",
+      "removed_ok": "知道了"
+    },
+    "where": {
+      "title": "位置",
+      "everywhere": "所有项目",
+      "everywhere_description": "您参与的所有项目，包括新项目。",
+      "some": "仅部分项目",
+      "projects": "项目",
+      "pick_projects": "选择项目",
+      "project": "项目",
+      "pick_project": "选择一个项目",
+      "search": "搜索项目",
+      "no_projects": "没有该名称的项目",
+      "label": "运行位置"
+    },
+    "when_card": {
+      "title": "当",
+      "description": "什么会启动规则",
+      "label": "开始时机",
+      "placeholder": "选择何时开始",
+      "project_created_note": "它适用于您参与的项目。如果有人创建了没有您的项目，规则不会运行。",
+      "days": "多少天之后",
+      "field": "哪项更改",
+      "any_field": "任何更改",
+      "include_bulk": "导入和批量更改多个项目时也运行",
+      "every": "频率",
+      "every_day": "每天",
+      "every_week": "每周",
+      "every_month": "每月",
+      "weekday": "星期几",
+      "month_day": "每月几号",
+      "last_day": "最后一天",
+      "month_day_hint": "在较短的月份中，使用最后一天。",
+      "time": "时间",
+      "time_hint": "使用您工作区的时区。",
+      "for_label": "检查范围",
+      "once": "无，只运行一次",
+      "as_each": "逐个处理",
+      "as_list": "用一条消息发送整个列表",
+      "as_label": "方式",
+      "list_title": "哪些",
+      "list_hint": "请至少添加一个筛选条件。",
+      "matches": "{total, plural, =0 {目前没有匹配项} one {目前有 # 个匹配项} other {目前有 # 个匹配项}}",
+      "matches_limit": "每次处理前 {limit} 个。添加筛选条件可缩小范围。",
+      "counting": "正在计数",
+      "count_failed": "我们无法计算数量。您的规则仍会运行。"
+    },
+    "if_card": {
+      "title": "如果",
+      "description": "留空则每次都运行",
+      "join": "条件的组合方式",
+      "all": "全部满足",
+      "any": "至少满足一个",
+      "add": "添加条件",
+      "add_filter": "添加筛选条件",
+      "add_group": "添加分组",
+      "group": "分组",
+      "field": "检查内容",
+      "op": "比较方式",
+      "value": "值",
+      "pick_field": "选择一项",
+      "pick_op": "比较",
+      "pick_value": "选择一个值",
+      "search": "搜索",
+      "no_results": "未找到任何内容",
+      "remove": "移除此条件",
+      "remove_group": "移除此分组",
+      "one_project": "要使用状态、标签和模块，请在“位置”中选择一个项目。",
+      "minutes_hint": "以小时为单位，例如 1.5。",
+      "date_kind": "日期类型",
+      "fixed_date": "日期",
+      "days_ahead": "从今天起的天数",
+      "days_ago": "多少天前",
+      "more_values": "+{count}",
+      "select_all": "全选",
+      "start_first": "请先选择规则何时开始"
+    },
+    "then_card": {
+      "title": "则",
+      "description": "规则要做什么，从上到下执行",
+      "add": "添加步骤",
+      "limit": "一条规则最多有十个步骤。",
+      "moved": "“{step}”现在是第 {position} 步，共 {total} 步",
+      "people": "谁",
+      "pick_people": "选择人员",
+      "search_people": "搜索人员",
+      "no_people": "没有该名称的人员",
+      "message": "消息",
+      "message_placeholder": "输入 '{' 可添加名称、链接等内容",
+      "by_email": "同时发送邮件",
+      "subject": "主题",
+      "client_note": "会发送给客户方所有能打开门户的人，且仅限已共享的工作。每个客户每天最多收到五条规则消息。",
+      "request_finished_note": "请求完成时，客户已经会收到一封简短邮件。他们也会收到这一封。",
+      "change_add": "添加要更改的内容",
+      "how": "方式",
+      "add_to": "添加到现有人员",
+      "replace": "替换现有人员",
+      "add_labels": "添加这些标签",
+      "replace_labels": "替换所有标签",
+      "project": "项目",
+      "same_project": "同一项目",
+      "client_project": "客户的项目",
+      "work_item_name": "名称",
+      "work_item_text": "描述",
+      "no_due_date": "无截止日期",
+      "days": "天数",
+      "count_from": "起算日期",
+      "no_labels": "无标签",
+      "nobody": "无人",
+      "comment_for": "谁能阅读",
+      "comment_team": "仅团队",
+      "comment_client": "客户也可以",
+      "ask_update_note": "项目负责人会收到一条消息和一封邮件，询问项目进展如何。",
+      "doesnt_fit": "此步骤不适用于规则的开始方式。请移除它，或选择其他开始方式。"
+    },
+    "word": {
+      "insert": "插入",
+      "list_label": "自动填写的信息",
+      "not_for_client": "客户看不到这些内容，所以会留空：{words}",
+      "not_here": "此步骤没有这些内容，所以会留空：{words}",
+      "unknown": "我们无法识别这些内容，所以会保留您输入的文字：{words}",
+      "name": "名称",
+      "key": "编号，例如 WEB-4",
+      "link": "链接",
+      "client": "客户",
+      "project": "项目",
+      "state": "状态",
+      "priority": "优先级",
+      "due_date": "截止日期",
+      "people": "负责人",
+      "made_by": "创建者",
+      "lead": "项目负责人",
+      "today": "今天的日期",
+      "today_later": "今天之后 5 个工作日",
+      "person": "记录时间的人",
+      "minutes": "分钟数",
+      "date": "日期",
+      "version": "版本",
+      "health": "项目状况",
+      "comment": "评论",
+      "author": "评论者",
+      "contact": "收件人的姓名",
+      "list": "整个列表",
+      "count": "数量",
+      "new_item": "前面步骤中创建的工作项",
+      "new_item_link": "该工作项的链接"
+    },
+    "preview": {
+      "title": "预览",
+      "with": "示例：{name}",
+      "to": "收件人：{names}",
+      "for_team": "面向团队",
+      "more_people": "{count, plural, one {以及另外 # 人} other {以及另外 # 人}}",
+      "left_out": "会留空：{words}",
+      "loading": "正在生成预览",
+      "none": "还没有可用来展示的内容。",
+      "failed": "我们无法生成预览。请检查上面的内容。",
+      "other": "展示示例"
+    },
+    "test": {
+      "action": "测试",
+      "title": "测试此规则",
+      "description": "不会更改或发送任何内容。",
+      "save_first": "请先保存，这样测试的就是您看到的内容。",
+      "record": "测试对象",
+      "search": "搜索",
+      "no_records": "还没有可用来测试的内容",
+      "no_records_description": "请先创建一些内容，然后再回来。",
+      "no_results": "未找到任何内容",
+      "load_failed": "我们无法加载可用来测试的内容",
+      "run": "测试",
+      "failed": "测试没有成功",
+      "matches": "规则会运行",
+      "no_match": "规则不会运行",
+      "no_match_steps": "如果运行，它会执行以下操作。",
+      "conditions": "条件",
+      "list_conditions": "在列表中",
+      "is_true": "满足",
+      "is_false": "不满足",
+      "cannot_tell": "只有真正发生更改时才能判断",
+      "steps": "步骤",
+      "would": "会执行",
+      "skipped": "会跳过",
+      "error": "不会成功",
+      "send_to_me": "把消息发给我",
+      "sent": "已发送。请查看您的邮箱。",
+      "not_sent": "消息未发送",
+      "close": "关闭"
+    },
+    "change_line": "{field}：从 {old} 改为 {new}",
+    "change_new": "{field}: {new}",
+    "change_gone": "{field}：移除 {old}",
+    "runs": {
+      "filter": "显示",
+      "all": "全部",
+      "state": {
+        "waiting": "进行中",
+        "done": "已完成",
+        "skipped": "已跳过",
+        "failed": "失败"
+      },
+      "empty": "还没有记录",
+      "empty_description": "开启规则后，您可以在这里查看它做了什么。",
+      "empty_on": "规则已开启。您可以在这里查看它做了什么。",
+      "empty_filter": "这里没有内容",
+      "empty_filter_description": "选择其他筛选条件可查看其余记录。",
+      "kept": "我们会将这些记录保留 90 天。",
+      "by": "由 {name} 启动",
+      "by_clock": "由定时启动",
+      "by_mark": "达到您设定的上限时启动",
+      "whole_list": "整个列表",
+      "retry": "重试",
+      "retried": "正在重试",
+      "not_retried": "无法重试",
+      "counts": {
+        "waiting": "{count, plural, one {# 个进行中} other {# 个进行中}}",
+        "done": "{count, plural, one {# 个已完成} other {# 个已完成}}",
+        "skipped": "{count, plural, one {# 个已跳过} other {# 个已跳过}}",
+        "failed": "{count, plural, one {# 个失败} other {# 个失败}}"
+      },
+      "open_record": "打开 {name}"
+    },
+    "step_done": {
+      "tell": "已通知 {names}",
+      "email_client": "已给 {names} 发送邮件",
+      "change": "已更改工作项",
+      "make_work_item": "已创建 {name}",
+      "make_work_item_hidden": "已在您无法打开的项目中创建工作项",
+      "comment": "已添加评论",
+      "ask_update": "已请 {names} 提供动态"
+    },
+    "reason": {
+      "condition": "已跳过。{field}是 {value}。",
+      "condition_plain": "已跳过。未满足：{field}",
+      "not_changed_to": "已跳过，因为以下内容没有变为您选择的值：{field}",
+      "not_changed_from": "已跳过，因为以下内容不是从您选择的值变更的：{field}",
+      "none_true": "已跳过，因为没有满足任何条件",
+      "three_in_a_row": "已跳过，因为已有三条规则连续运行",
+      "itself": "已跳过，因为此更改由该规则自己做出",
+      "same_record_again": "已跳过，因为它在十分钟内已对此项运行五十次",
+      "turned_off": "已跳过，因为规则当时已关闭",
+      "record_gone": "已跳过，因为该项已被删除",
+      "nothing_matched": "已跳过，因为没有匹配项",
+      "too_late": "已跳过，因为延迟超过六小时",
+      "interrupted": "运行到一半停止了。请检查已完成的内容，然后重试。",
+      "step": "其中一个步骤失败",
+      "only_first": "已处理 {total} 个中的前 {limit} 个。添加筛选条件可缩小范围。",
+      "other": "发生了意外情况"
+    },
+    "step": {
+      "no_people": "没有可通知的人",
+      "nothing_to_say": "未发送，因为没有剩余文字",
+      "nothing_to_say_to": "未包括以下人员，因为没有可发给他们的文字：{names}",
+      "left_out": "并非所有读者都能看到这些内容，所以会留空：{words}",
+      "cannot_open": "未包括以下人员，因为他们无法打开此内容：{names}",
+      "not_on_project": "未包括以下人员，因为他们不在项目中：{names}",
+      "already_so": "原本就是这样",
+      "not_shared": "未发送，因为客户看不到此工作项",
+      "no_client": "这里没有客户",
+      "two_clients": "此项目有多个客户，所以我们没有选择其中任何一个",
+      "no_contacts": "{client} 还没有人受到邀请",
+      "client_limit": "未发送，因为客户当天已收到五条规则消息",
+      "progress_not_sent": "客户没有收到相关电子邮件，因为当天已收到五条规则消息",
+      "heard_today": "未发送，因为距客户上次收到提醒不到一天",
+      "no_project": "没有可放置它的项目",
+      "hidden_project": "它会进入您无法打开的项目，因此这里不显示项目名称",
+      "waiting_request": "状态保持不变，因为还没有人接受此请求",
+      "no_state": "项目没有该类型的状态",
+      "no_due_date": "没有可用来起算的截止日期",
+      "dates_crossed": "日期保持不变，因为开始日期会是 {start}，而截止日期会是 {due}",
+      "no_lead": "{project} 还没有项目负责人",
+      "not_allowed": "此规则的所有者没有权限执行此操作",
+      "email_failed": "无法发送邮件。请检查您的邮件设置，然后重试。",
+      "step_before_failed": "已跳过，因为前面的步骤没有成功",
+      "interrupted": "在这里停止了。请检查此操作是否已完成。",
+      "unexpected": "我们这边出了问题。请重试。",
+      "nothing_matched": "目前没有匹配项，所以没有可显示的内容。"
+    },
+    "missing": {
+      "trigger": "选择规则何时开始。",
+      "days": "填写天数。",
+      "clock": "选择时间。",
+      "list_filter": "添加筛选条件，以免处理所有内容。",
+      "where": "选择一个项目或所有项目。",
+      "project": "选择一个项目。",
+      "value": "完成此条件。",
+      "field": "此项已不适用。请选择其他内容。",
+      "person": "选择人员。",
+      "state": "此状态已不存在。请选择其他状态。",
+      "label": "此标签已不存在。请选择其他标签。",
+      "module": "此模块已不存在。请选择其他模块。",
+      "client": "此客户已不存在。请选择其他客户。",
+      "text": "填写文本。",
+      "subject": "填写主题。",
+      "nothing_to_change": "选择要更改的内容。",
+      "action": "选择规则要做什么。",
+      "other": "这里缺少内容。"
+    },
+    "warning": {
+      "not_on_projects": "{name} 没有参与所有这些项目，不会收到相关工作的通知。",
+      "new_item_hidden": "对于无法打开新工作项所在项目的人，{word} 会留空。",
+      "name_for_client": "客户可以看到该处新工作的名称，所以 {word} 会留空。",
+      "list_filter_soon_full": "目前有 {total, number} 个匹配项，每次处理前 500 个。添加筛选条件可缩小范围。"
+    },
+    "history": {
+      "made": "{name} 创建了此规则",
+      "changed": "{name} 更改了{parts}",
+      "turned_on": "{name} 开启了规则",
+      "turned_off": "{name} 关闭了规则",
+      "took_over": "{name} 成为所有者",
+      "paused": "规则自行暂停了",
+      "someone": "某人",
+      "part": {
+        "name": "名称",
+        "where": "运行位置",
+        "when": "开始时机",
+        "if": "条件",
+        "then": "步骤"
+      }
+    },
+    "note": "由规则 {name} 执行",
+    "message": "{text}",
+    "ask_update": "{project} 进展如何？请写一条简短动态，让大家都了解。",
+    "notices": {
+      "failing_soon": "您的规则 {rule} 已连续失败三次。请在它暂停之前查看一下。",
+      "failing": "您的规则 {rule} 连续失败十次，所以已暂停。",
+      "missing": "您的规则 {rule} 已暂停，因为它需要的内容已不存在。",
+      "too_many": "您的规则 {rule} 在十分钟内运行超过 200 次，所以已暂停。",
+      "owner_left": "规则 {rule} 已暂停，因为所有者已离开。打开规则即可接管。",
+      "owner_lost_access": "规则 {rule} 已暂停，因为所有者不再能执行它的所有操作。打开规则即可接管。"
+    },
+    "recipe": {
+      "description": "选择一条，填好空白处，规则就会开启。",
+      "use": "使用",
+      "use_name": "使用 {name}",
+      "used": "使用中",
+      "empty": "没有适用于此处的现成规则",
+      "empty_description": "您仍可以自己创建一条。",
+      "where": "规则在哪里运行？",
+      "one_project": "仅一个项目",
+      "days": "多少天？",
+      "people": "应通知谁？",
+      "person": "分配给谁？",
+      "project": "在哪个项目？",
+      "clock": "何时运行？",
+      "hours": "从多少小时起？",
+      "subject": "邮件主题是什么？",
+      "text": "邮件内容是什么？",
+      "text_hint": "大括号中的文字会自动填写。",
+      "days_required": "请输入 1 到 365 之间的数字。",
+      "hours_required": "请输入 1 到 24 之间的数字。",
+      "people_required": "请至少选择一个人。",
+      "project_required": "选择一个项目。",
+      "text_required": "请先填写内容。",
+      "ready": "这是您想要的吗？",
+      "ready_description": "您之后可以更改。",
+      "turn_on": "开启",
+      "done": "您的规则已开启",
+      "done_description": "从现在起生效。",
+      "open": "打开规则",
+      "again": "返回规则",
+      "save_off": "保存并在编辑器中打开",
+      "save_off_description": "在您开启之前，它会保持关闭。",
+      "saved": "您的规则已保存",
+      "saved_description": "规则处于关闭状态，方便您先做更改。"
+    },
+    "recipes": {
+      "review_waits": {
+        "title": "提醒客户审阅",
+        "description": "审阅等待数天后，提醒客户。",
+        "subject": "'{name}' 正在等待您审阅",
+        "text": "'{contact}'，您好！\n\n您看过 '{name}' 了吗？您可以在这里批准或要求修改：'{link}'"
+      },
+      "request_new": {
+        "title": "分配新请求",
+        "description": "收到请求时，将其分配给某人并通知对方。",
+        "text": "'{client}' 发送了一个请求：'{name}'"
+      },
+      "request_finished": {
+        "title": "告诉客户请求已完成",
+        "description": "客户的请求完成时，向他们发送您自己的消息。",
+        "subject": "'{name}' 已完成",
+        "text": "'{contact}'，您好！\n\n'{name}' 已完成。您可以在这里查看：'{link}'"
+      },
+      "work_late": {
+        "title": "通知项目负责人工作逾期",
+        "description": "工作逾期数天后，通知项目负责人。",
+        "text": "'{name}' 的截止日期是 '{due_date}'，目前尚未完成。"
+      },
+      "work_urgent": {
+        "title": "通知紧急工作",
+        "description": "有人创建紧急工作项时，通知您选择的人员。",
+        "text": "'{project}' 中的 '{name}' 很紧急。"
+      },
+      "ask_updates": {
+        "title": "每周请求动态",
+        "description": "每周请客户项目的负责人提供动态。"
+      },
+      "review_changes": {
+        "title": "客户要求修改时采取行动",
+        "description": "客户要求修改时，通知负责人并将工作设为紧急。",
+        "text": "'{client}' 要求修改 '{name}'。"
+      },
+      "review_approved": {
+        "title": "分享客户的好消息",
+        "description": "客户批准工作时，通知团队。",
+        "text": "'{client}' 批准了 '{name}'。"
+      },
+      "health_drops": {
+        "title": "通知管理员项目有风险",
+        "description": "项目有风险或遇到问题时，通知工作区管理员。",
+        "text": "'{name}' 需要关注。项目状况：'{health}'"
+      },
+      "client_new": {
+        "title": "欢迎新客户",
+        "description": "您添加客户时，创建一个用于欢迎他们的工作项。",
+        "name": "欢迎 '{client}'"
+      },
+      "contact_joined": {
+        "title": "了解客户何时登录",
+        "description": "客户联系人首次登录时，通知您选择的人员。",
+        "text": "'{client}' 的 '{name}' 首次登录了。"
+      },
+      "late_list": {
+        "title": "发送逾期工作列表",
+        "description": "每周发送一条包含所有逾期工作的消息。",
+        "text": "逾期工作：'{count}'\n'{list}'"
+      },
+      "monthly_report": {
+        "title": "规划月度报告",
+        "description": "每月为每个客户的报告创建一个工作项。",
+        "name": "'{client}' 的月度报告"
+      },
+      "due_date": {
+        "title": "为新工作设置截止日期",
+        "description": "创建没有截止日期的工作时，将截止日期设为几个工作日之后。"
+      },
+      "long_entry": {
+        "title": "检查长时间记录",
+        "description": "有人一次记录很多小时时，请对方检查。",
+        "text": "您一次为 '{name}' 记录了 '{minutes}' 分钟。这正确吗？"
+      }
+    },
+    "field_of": {
+      "time_entry": {
+        "person": "记录时间的人"
+      },
+      "client_contact": {
+        "name": "对方的姓名"
+      }
+    }
+  }
+}

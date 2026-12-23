@@ -8,8 +8,8 @@ from plane.app.views.time_tracking import (
     StopTimerEndpoint,
     TimeEntriesEndpoint,
     TimeEntryEndpoint,
-    TimeReportEndpoint,
     TimerEndpoint,
+    TimeReportEndpoint,
     WorkItemLineEndpoint,
     WorkItemTimeEndpoint,
 )

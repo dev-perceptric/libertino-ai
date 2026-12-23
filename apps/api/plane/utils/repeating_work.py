@@ -12,15 +12,15 @@ from datetime import date, timedelta
 from itertools import count
 from uuid import uuid4
 
+# Third party imports
+import pytz
+from crum import impersonate
+
 # Django imports
 from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils import timezone
-
-# Third party imports
-import pytz
-from crum import impersonate
 
 # Module imports
 from plane.bgtasks.issue_activities_task import issue_activity

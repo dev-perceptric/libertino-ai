@@ -3,17 +3,18 @@
 # See the LICENSE file for details.
 
 # Python imports
-import boto3
 from datetime import timedelta
 
-# Django imports
-from django.conf import settings
-from django.utils import timezone
-from django.db.models import Q
+import boto3
+from botocore.client import Config
 
 # Third party imports
 from celery import shared_task
-from botocore.client import Config
+
+# Django imports
+from django.conf import settings
+from django.db.models import Q
+from django.utils import timezone
 
 # Module imports
 from plane.db.models import ExporterHistory

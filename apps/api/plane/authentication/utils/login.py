@@ -3,8 +3,8 @@
 # See the LICENSE file for details.
 
 # Django imports
-from django.contrib.auth import login
 from django.conf import settings
+from django.contrib.auth import login
 
 # Module imports
 from plane.utils.host import base_host

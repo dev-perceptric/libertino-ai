@@ -3,13 +3,13 @@
 # See the LICENSE file for details.
 
 # Django imports
-from django.views import View
 from django.contrib.auth import logout
 from django.http import HttpResponseRedirect
 from django.utils import timezone
+from django.views import View
 
 # Module imports
-from plane.authentication.utils.host import user_ip, base_host
+from plane.authentication.utils.host import base_host, user_ip
 from plane.db.models import User
 
 

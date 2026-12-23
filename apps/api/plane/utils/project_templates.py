@@ -12,11 +12,11 @@ import re
 from collections import Counter, defaultdict
 from datetime import timedelta
 
-# Django imports
-from django.db.models import Min
-
 # Third party imports
 import pytz
+
+# Django imports
+from django.db.models import Min
 
 # Module imports
 from plane.db.models import (

@@ -4,10 +4,7 @@
 
 from django.urls import path
 
-
-from plane.app.views import UnsplashEndpoint
-from plane.app.views import GPTIntegrationEndpoint, WorkspaceGPTIntegrationEndpoint
-
+from plane.app.views import GPTIntegrationEndpoint, UnsplashEndpoint, WorkspaceGPTIntegrationEndpoint
 
 urlpatterns = [
     path("unsplash/", UnsplashEndpoint.as_view(), name="unsplash"),

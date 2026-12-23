@@ -3,13 +3,14 @@
 # See the LICENSE file for details.
 
 # Third Party imports
-from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+
+from plane.db.models import DeployBoard, Label
 
 # Module imports
 from .base import BaseAPIView
-from plane.db.models import DeployBoard, Label
 
 
 class ProjectLabelsEndpoint(BaseAPIView):

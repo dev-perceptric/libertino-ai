@@ -7,53 +7,52 @@ import hmac
 import json
 import logging
 import uuid
+from typing import Any, Dict, List, Optional, Union
 
 import requests
-from typing import Any, Dict, List, Optional, Union
 
 # Third party imports
 from celery import shared_task
 
 # Django imports
 from django.conf import settings
-from django.db.models import Prefetch
+from django.core.exceptions import ObjectDoesNotExist
 from django.core.mail import EmailMultiAlternatives, get_connection
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db.models import Prefetch
 from django.template.loader import render_to_string
-from django.core.exceptions import ObjectDoesNotExist
 
 # Module imports
 from plane.api.serializers import (
     CycleIssueSerializer,
     CycleSerializer,
+    IntakeIssueSerializer,
     IssueCommentSerializer,
     IssueExpandSerializer,
     ModuleIssueSerializer,
     ModuleSerializer,
     ProjectSerializer,
     UserLiteSerializer,
-    IntakeIssueSerializer,
 )
 from plane.db.models import (
     Cycle,
     CycleIssue,
+    IntakeIssue,
     Issue,
+    IssueAssignee,
     IssueComment,
+    IssueLabel,
     Module,
     ModuleIssue,
     Project,
     User,
     Webhook,
     WebhookLog,
-    IntakeIssue,
-    IssueLabel,
-    IssueAssignee,
 )
 from plane.license.utils.instance_value import get_email_configuration
 from plane.utils.email import generate_plain_text_from_html
 from plane.utils.exception_logger import log_exception
 from plane.utils.url_security import pinned_fetch, read_capped_body
-
 
 SERIALIZER_MAPPER = {
     "project": ProjectSerializer,

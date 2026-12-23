@@ -8,34 +8,50 @@ import json
 # Django imports
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.contrib.postgres.fields import ArrayField
-from django.db.models.functions import Coalesce, JSONObject
 from django.core.serializers.json import DjangoJSONEncoder
-from django.utils import timezone
 from django.db.models import (
+    Case,
+    CharField,
     Exists,
     F,
-    Q,
-    Prefetch,
-    UUIDField,
-    Case,
-    When,
-    JSONField,
-    Value,
-    OuterRef,
     Func,
-    CharField,
+    JSONField,
+    OuterRef,
+    Prefetch,
+    Q,
     Subquery,
+    UUIDField,
+    Value,
+    When,
 )
-from django.db.models.functions import Cast, Concat
-
-# Third Party imports
-from rest_framework.response import Response
+from django.db.models.functions import Cast, Coalesce, Concat, JSONObject
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 
+# Third Party imports
+from rest_framework.response import Response
 
-# Module imports
-from .base import BaseAPIView, BaseViewSet
+from plane.app.serializers import (
+    CommentReactionSerializer,
+    IssueCommentSerializer,
+    IssueReactionSerializer,
+    IssueVoteSerializer,
+)
+from plane.bgtasks.issue_activities_task import issue_activity
+from plane.db.models import (
+    CommentReaction,
+    CycleIssue,
+    DeployBoard,
+    FileAsset,
+    Issue,
+    IssueComment,
+    IssueLink,
+    IssueReaction,
+    IssueVote,
+    ProjectMember,
+    ProjectPublicMember,
+)
 
 # fetch the space app grouper function separately
 from plane.space.serializer.issue import IssueVoteListPublicSerializer
@@ -44,31 +60,12 @@ from plane.space.utils.grouper import (
     issue_on_results,
     issue_queryset_grouper,
 )
-
-
+from plane.utils.issue_filters import issue_filters
 from plane.utils.order_queryset import order_issue_queryset
 from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPaginator
-from plane.app.serializers import (
-    CommentReactionSerializer,
-    IssueCommentSerializer,
-    IssueReactionSerializer,
-    IssueVoteSerializer,
-)
-from plane.db.models import (
-    Issue,
-    IssueComment,
-    IssueLink,
-    IssueReaction,
-    ProjectMember,
-    CommentReaction,
-    DeployBoard,
-    IssueVote,
-    ProjectPublicMember,
-    FileAsset,
-    CycleIssue,
-)
-from plane.bgtasks.issue_activities_task import issue_activity
-from plane.utils.issue_filters import issue_filters
+
+# Module imports
+from .base import BaseAPIView, BaseViewSet
 
 
 # Public Spaces board writes must bind caller-supplied object ids to the board's

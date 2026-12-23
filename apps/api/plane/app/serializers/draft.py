@@ -8,28 +8,29 @@ from django.utils import timezone
 # Third Party imports
 from rest_framework import serializers
 
-# Module imports
-from .base import BaseSerializer
+from plane.app.permissions import ROLE
 from plane.db.models import (
-    User,
-    Issue,
-    Label,
-    State,
+    Cycle,
     DraftIssue,
     DraftIssueAssignee,
-    DraftIssueLabel,
     DraftIssueCycle,
+    DraftIssueLabel,
     DraftIssueModule,
-    ProjectMember,
-    Cycle,
-    Module,
     EstimatePoint,
+    Issue,
+    Label,
+    Module,
+    ProjectMember,
+    State,
+    User,
 )
 from plane.utils.content_validator import (
-    validate_html_content,
     validate_binary_data,
+    validate_html_content,
 )
-from plane.app.permissions import ROLE
+
+# Module imports
+from .base import BaseSerializer
 
 
 class DraftIssueCreateSerializer(BaseSerializer):

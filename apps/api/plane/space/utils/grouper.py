@@ -3,13 +3,12 @@
 # See the LICENSE file for details.
 
 # Django imports
+from typing import Any, Dict, List, Optional, Union
+
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.contrib.postgres.fields import ArrayField
-from django.db.models import Q, UUIDField, Value, F, Case, When, JSONField, CharField
-from django.db.models.functions import Cast, Coalesce, JSONObject, Concat
-from django.db.models import QuerySet
-
-from typing import List, Optional, Dict, Any, Union
+from django.db.models import Case, CharField, F, JSONField, Q, QuerySet, UUIDField, Value, When
+from django.db.models.functions import Cast, Coalesce, Concat, JSONObject
 
 # Module imports
 from plane.db.models import (

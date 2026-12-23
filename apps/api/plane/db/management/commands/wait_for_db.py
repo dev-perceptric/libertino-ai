@@ -3,9 +3,10 @@
 # See the LICENSE file for details.
 
 import time
+
+from django.core.management import BaseCommand
 from django.db import connections
 from django.db.utils import OperationalError
-from django.core.management import BaseCommand
 
 
 class Command(BaseCommand):

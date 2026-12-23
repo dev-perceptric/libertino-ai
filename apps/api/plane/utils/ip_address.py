@@ -10,7 +10,6 @@ from urllib.parse import urlparse
 # Django imports
 from django.conf import settings
 
-
 # Networks that must never be reachable as an outbound request target but which
 # the stdlib ``ipaddress`` flags (is_private/is_loopback/...) do NOT reliably
 # classify on every Python version. Listed explicitly so the verdict is

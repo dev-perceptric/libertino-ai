@@ -6,11 +6,13 @@
 from rest_framework import status
 from rest_framework.response import Response
 
+from plane.app.permissions import ProjectPagePermission
+from plane.app.serializers import PageVersionDetailSerializer, PageVersionSerializer
+
 # Module imports
 from plane.db.models import PageVersion
+
 from ..base import BaseAPIView
-from plane.app.serializers import PageVersionSerializer, PageVersionDetailSerializer
-from plane.app.permissions import ProjectPagePermission
 
 
 class PageVersionEndpoint(BaseAPIView):

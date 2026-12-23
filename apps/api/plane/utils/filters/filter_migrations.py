@@ -14,7 +14,6 @@ from typing import Any, Dict, Tuple
 
 from .converters import LegacyToRichFiltersConverter
 
-
 logger = logging.getLogger("plane.api.filters.migration")
 
 

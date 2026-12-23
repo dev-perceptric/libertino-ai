@@ -8,21 +8,17 @@
 import ipaddress
 import logging
 import os
-from urllib.parse import parse_qs
-from urllib.parse import urlparse
-from urllib.parse import urljoin
+from urllib.parse import parse_qs, urljoin, urlparse
 
 # Third party imports
 import dj_database_url
+from corsheaders.defaults import default_headers
 
 # Django imports
 from django.core.management.utils import get_random_secret_key
-from corsheaders.defaults import default_headers
-
 
 # Module imports
 from plane.utils.url import is_valid_url
-
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -433,6 +429,7 @@ CELERY_IMPORTS = (
     "plane.bgtasks.shared_pages_task",
     "plane.bgtasks.bulk_change_task",
     "plane.bgtasks.report_task",
+    "plane.bgtasks.automations_task",
 )
 
 FILE_SIZE_LIMIT = int(os.environ.get("FILE_SIZE_LIMIT", 5242880))

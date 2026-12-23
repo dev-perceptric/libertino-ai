@@ -2,10 +2,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from .base import BaseSerializer
-from plane.db.models import APIToken, APIActivityLog
-from rest_framework import serializers
 from django.utils import timezone
+from rest_framework import serializers
+
+from plane.db.models import APIActivityLog, APIToken
+
+from .base import BaseSerializer
 
 
 class APITokenSerializer(BaseSerializer):

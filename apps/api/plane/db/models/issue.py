@@ -5,24 +5,27 @@
 # Python import
 from uuid import uuid4
 
+from django import apps
+
 # Django imports
 from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
-from django.db import models, transaction, connection
-from django.utils import timezone
+from django.db import connection, models, transaction
 from django.db.models import Q
-from django import apps
+from django.utils import timezone
+
+from plane.db.mixins import ChangeTrackerMixin, SoftDeletionManager
+from plane.utils.exception_logger import log_exception
 
 # Module imports
 from plane.utils.html_processor import strip_tags
 from plane.utils.path_validator import sanitize_filename
-from plane.db.mixins import SoftDeletionManager, ChangeTrackerMixin
-from plane.utils.exception_logger import log_exception
-from .project import ProjectBaseModel
 from plane.utils.uuid import convert_uuid_to_integer
+
 from .description import Description
+from .project import ProjectBaseModel
 from .state import State, StateGroup
 
 

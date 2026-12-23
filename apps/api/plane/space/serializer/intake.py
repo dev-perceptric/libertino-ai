@@ -5,13 +5,14 @@
 # Third Party imports
 from rest_framework import serializers
 
+from plane.db.models import IntakeIssue, Issue
+
 # Module imports
 from .base import BaseSerializer
-from .user import UserLiteSerializer
-from .state import StateLiteSerializer
-from .project import ProjectLiteSerializer
 from .issue import IssueFlatSerializer, LabelLiteSerializer
-from plane.db.models import Issue, IntakeIssue
+from .project import ProjectLiteSerializer
+from .state import StateLiteSerializer
+from .user import UserLiteSerializer
 
 
 class IntakeIssueSerializer(BaseSerializer):

@@ -4,16 +4,17 @@
 
 # Django imports
 from django.db.models import Exists, OuterRef
-
-# Third Party imports
-from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 
+# Third Party imports
+from rest_framework.response import Response
+
+from plane.app.serializers import DeployBoardSerializer
+from plane.db.models import DeployBoard, Project, ProjectMember
+
 # Module imports
 from .base import BaseAPIView
-from plane.app.serializers import DeployBoardSerializer
-from plane.db.models import Project, DeployBoard, ProjectMember
 
 
 class ProjectDeployBoardPublicSettingsEndpoint(BaseAPIView):

@@ -128,6 +128,14 @@ export const WORKSPACE_SETTINGS: Record<TWorkspaceSettingsTabs, TWorkspaceSettin
     access: [EUserWorkspaceRoles.ADMIN],
     highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/documents/`,
   },
+  automations: {
+    key: "automations",
+    i18n_label: "automation_rules.title",
+    href: `/settings/automations`,
+    access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
+    module: "automations",
+    highlight: (pathname: string, baseUrl: string) => pathname.startsWith(`${baseUrl}/settings/automations/`),
+  },
 };
 
 export const WORKSPACE_SETTINGS_ACCESS = Object.fromEntries(
@@ -151,6 +159,6 @@ export const GROUPED_WORKSPACE_SETTINGS: Record<WORKSPACE_SETTINGS_CATEGORY, TWo
     WORKSPACE_SETTINGS["holidays"],
     WORKSPACE_SETTINGS["approvals"],
   ],
-  [WORKSPACE_SETTINGS_CATEGORY.SETUP]: [WORKSPACE_SETTINGS["project-templates"]],
+  [WORKSPACE_SETTINGS_CATEGORY.SETUP]: [WORKSPACE_SETTINGS["project-templates"], WORKSPACE_SETTINGS["automations"]],
   [WORKSPACE_SETTINGS_CATEGORY.CONNECTIONS]: [WORKSPACE_SETTINGS["webhooks"], WORKSPACE_SETTINGS["export"]],
 };

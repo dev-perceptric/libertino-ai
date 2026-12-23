@@ -7,18 +7,19 @@ import uuid
 
 # Django imports
 from django.conf import settings
-from django.http import HttpResponseRedirect
-from django.utils import timezone
 from django.db import IntegrityError
 from django.db.models import Exists, OuterRef, Q
+from django.http import HttpResponseRedirect
+from django.utils import timezone
 
 # Third party imports
 from rest_framework import status
-from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
 
-# Module imports
-from ..base import BaseAPIView
+from plane.app.permissions import ROLE, allow_permission
+from plane.app.permissions.base import issue_hidden_from_guest_user
+from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
 from plane.db.models import (
     DraftIssue,
     FileAsset,
@@ -33,12 +34,12 @@ from plane.db.models import (
     WorkspaceMember,
 )
 from plane.settings.storage import S3Storage
-from plane.app.permissions import allow_permission, ROLE
-from plane.app.permissions.base import issue_hidden_from_guest_user
+from plane.throttles.asset import AssetRateThrottle, AssetUserRateThrottle
 from plane.utils.cache import invalidate_cache_directly
 from plane.utils.path_validator import sanitize_filename
-from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
-from plane.throttles.asset import AssetRateThrottle, AssetUserRateThrottle
+
+# Module imports
+from ..base import BaseAPIView
 
 
 def get_owning_project_ids(asset):

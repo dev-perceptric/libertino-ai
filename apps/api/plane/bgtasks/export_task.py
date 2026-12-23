@@ -6,17 +6,18 @@
 import io
 import zipfile
 from typing import List
+from uuid import UUID
+
 import boto3
 from botocore.client import Config
-from uuid import UUID
 
 # Third party imports
 from celery import shared_task
 
 # Django imports
 from django.conf import settings
-from django.utils import timezone
 from django.db.models import Prefetch, Q
+from django.utils import timezone
 
 # Module imports
 from plane.app.permissions import ROLE, visible_comment_q, visible_relation_prefetches

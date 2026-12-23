@@ -5,8 +5,9 @@
 from django.conf import settings
 from rest_framework import serializers
 
-from .base import BaseSerializer
 from plane.db.models import FileAsset
+
+from .base import BaseSerializer
 
 
 def validate_uploaded_file(file):

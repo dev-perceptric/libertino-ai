@@ -5,19 +5,19 @@
 from django.urls import path
 
 from plane.license.api.views import (
+    DisableEmailFeatureEndpoint,
     EmailCredentialCheckEndpoint,
     InstanceAdminEndpoint,
     InstanceAdminSignInEndpoint,
-    InstanceAdminSignUpEndpoint,
-    InstanceConfigurationEndpoint,
-    DisableEmailFeatureEndpoint,
-    InstanceEndpoint,
-    SignUpScreenVisitedEndpoint,
-    InstanceAdminUserMeEndpoint,
     InstanceAdminSignOutEndpoint,
+    InstanceAdminSignUpEndpoint,
+    InstanceAdminUserMeEndpoint,
     InstanceAdminUserSessionEndpoint,
+    InstanceConfigurationEndpoint,
+    InstanceEndpoint,
     InstanceWorkSpaceAvailabilityCheckEndpoint,
     InstanceWorkSpaceEndpoint,
+    SignUpScreenVisitedEndpoint,
 )
 
 urlpatterns = [

@@ -20,7 +20,6 @@ from plane.db.models.project import ProjectNetwork
 from plane.utils.activity import record_activity
 from plane.utils.closing import ClosingError, close_project, closing_data, is_lead, reopen_project
 
-
 EVERYONE = [ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST]
 
 

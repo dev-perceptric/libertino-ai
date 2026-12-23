@@ -5,8 +5,8 @@
 from django.urls import path
 
 from plane.api.views import (
-    ProjectMemberListCreateAPIEndpoint,
     ProjectMemberDetailAPIEndpoint,
+    ProjectMemberListCreateAPIEndpoint,
     ProjectMemberLiteAPIEndpoint,
     WorkspaceMemberAPIEndpoint,
     WorkspaceMemberLiteAPIEndpoint,

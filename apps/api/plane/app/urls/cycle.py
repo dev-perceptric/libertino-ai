@@ -4,19 +4,17 @@
 
 from django.urls import path
 
-
 from plane.app.views import (
-    CycleViewSet,
-    CycleIssueViewSet,
+    CycleAnalyticsEndpoint,
+    CycleArchiveUnarchiveEndpoint,
     CycleDateCheckEndpoint,
     CycleFavoriteViewSet,
+    CycleIssueViewSet,
     CycleProgressEndpoint,
-    CycleAnalyticsEndpoint,
-    TransferCycleIssueEndpoint,
     CycleUserPropertiesEndpoint,
-    CycleArchiveUnarchiveEndpoint,
+    CycleViewSet,
+    TransferCycleIssueEndpoint,
 )
-
 
 urlpatterns = [
     path(

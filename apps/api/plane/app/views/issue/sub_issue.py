@@ -4,39 +4,41 @@
 
 # Python imports
 import json
+from collections import defaultdict
+
+from django.contrib.postgres.aggregates import ArrayAgg
+from django.contrib.postgres.fields import ArrayField
+from django.db.models import Count, F, IntegerField, OuterRef, Subquery, UUIDField, Value
+from django.db.models.functions import Coalesce
 
 # Django imports
 from django.utils import timezone
-from django.db.models import OuterRef, F, Value, UUIDField, Subquery, Count, IntegerField
 from django.utils.decorators import method_decorator
 from django.views.decorators.gzip import gzip_page
-from django.contrib.postgres.aggregates import ArrayAgg
-from django.contrib.postgres.fields import ArrayField
-from django.db.models.functions import Coalesce
+from rest_framework import status
 
 # Third Party imports
 from rest_framework.response import Response
-from rest_framework import status
 
-# Module imports
-from .. import BaseAPIView
+from plane.app.permissions import ROLE, ProjectEntityPermission, issue_hidden_from_guest
 from plane.app.serializers import IssueSerializer
-from plane.app.permissions import ProjectEntityPermission, issue_hidden_from_guest, ROLE
+from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import (
-    Issue,
-    IssueLink,
-    FileAsset,
     CycleIssue,
-    IssueLabel,
+    FileAsset,
+    Issue,
     IssueAssignee,
+    IssueLabel,
+    IssueLink,
     ModuleIssue,
     ProjectMember,
 )
-from plane.bgtasks.issue_activities_task import issue_activity
-from plane.utils.timezone_converter import user_timezone_converter
-from collections import defaultdict
 from plane.utils.host import base_host
 from plane.utils.order_queryset import order_issue_queryset
+from plane.utils.timezone_converter import user_timezone_converter
+
+# Module imports
+from .. import BaseAPIView
 
 
 class SubIssuesEndpoint(BaseAPIView):

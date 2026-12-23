@@ -5,51 +5,25 @@
 # Python imports
 import json
 
+from django.core.serializers.json import DjangoJSONEncoder
+
 # Django imports
 from django.db import IntegrityError, transaction
-from django.db.models import Exists, F, Func, OuterRef, Prefetch, Q, Subquery, Count
+from django.db.models import Count, Exists, F, Func, OuterRef, Prefetch, Q, Subquery
 from django.db.models.functions import Coalesce
 from django.utils import timezone
-from django.core.serializers.json import DjangoJSONEncoder
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, OpenApiRequest, OpenApiResponse
 
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.serializers import ValidationError
-from drf_spectacular.utils import OpenApiResponse, OpenApiRequest, OpenApiParameter
-from drf_spectacular.types import OpenApiTypes
 
-
-# Module imports
-from plane.db.models import (
-    Cycle,
-    Intake,
-    Module,
-    Project,
-    DeployBoard,
-    ProjectMember,
-    State,
-    DEFAULT_STATES,
-    Workspace,
-    WorkspaceMember,
-    UserFavorite,
-    Label,
-    Issue,
-    StateGroup,
-    IntakeIssue,
-    ProjectPage,
-)
-from plane.bgtasks.webhook_task import model_activity, webhook_activity
-from plane.utils.closing import AlreadyOpen, CantDelete, ClosingError, delete_record, reopen_project
-from plane.utils.exception_logger import log_exception
-from .base import BaseAPIView
-from plane.utils.activity import record_activity
-from plane.utils.host import base_host
-from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_order_by
 from plane.api.serializers import (
-    ProjectSerializer,
-    ProjectLiteSerializer,
     ProjectCreateSerializer,
+    ProjectLiteSerializer,
+    ProjectSerializer,
     ProjectUpdateSerializer,
 )
 from plane.app.permissions import (
@@ -58,28 +32,56 @@ from plane.app.permissions import (
     ProjectBasePermission,
     WorkSpaceAdminPermission,
 )
+from plane.bgtasks.webhook_task import model_activity, webhook_activity
+
+# Module imports
+from plane.db.models import (
+    DEFAULT_STATES,
+    Cycle,
+    DeployBoard,
+    Intake,
+    IntakeIssue,
+    Issue,
+    Label,
+    Module,
+    Project,
+    ProjectMember,
+    ProjectPage,
+    State,
+    StateGroup,
+    UserFavorite,
+    Workspace,
+    WorkspaceMember,
+)
+from plane.utils.activity import record_activity
+from plane.utils.closing import AlreadyOpen, CantDelete, ClosingError, delete_record, reopen_project
+from plane.utils.exception_logger import log_exception
+from plane.utils.host import base_host
 from plane.utils.openapi import (
-    project_docs,
-    PROJECT_ID_PARAMETER,
-    PROJECT_PK_PARAMETER,
+    ARCHIVED_RESPONSE,
     CURSOR_PARAMETER,
-    PER_PAGE_PARAMETER,
-    ORDER_BY_PARAMETER,
-    FIELDS_PARAMETER,
+    DELETED_RESPONSE,
     EXPAND_PARAMETER,
-    create_paginated_response,
+    FIELDS_PARAMETER,
+    ORDER_BY_PARAMETER,
+    PER_PAGE_PARAMETER,
     # Request Examples
     PROJECT_CREATE_EXAMPLE,
-    PROJECT_UPDATE_EXAMPLE,
     # Response Examples
     PROJECT_EXAMPLE,
-    PROJECT_NOT_FOUND_RESPONSE,
-    WORKSPACE_NOT_FOUND_RESPONSE,
+    PROJECT_ID_PARAMETER,
     PROJECT_NAME_TAKEN_RESPONSE,
-    DELETED_RESPONSE,
-    ARCHIVED_RESPONSE,
+    PROJECT_NOT_FOUND_RESPONSE,
+    PROJECT_PK_PARAMETER,
+    PROJECT_UPDATE_EXAMPLE,
     UNARCHIVED_RESPONSE,
+    WORKSPACE_NOT_FOUND_RESPONSE,
+    create_paginated_response,
+    project_docs,
 )
+from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_order_by
+
+from .base import BaseAPIView
 
 
 def has_workspace_role(user, **role):

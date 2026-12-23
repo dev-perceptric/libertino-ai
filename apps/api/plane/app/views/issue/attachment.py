@@ -6,27 +6,29 @@
 import json
 import uuid
 
+from django.conf import settings
+from django.core.serializers.json import DjangoJSONEncoder
+from django.http import HttpResponseRedirect
+
 # Django imports
 from django.utils import timezone
-from django.core.serializers.json import DjangoJSONEncoder
-from django.conf import settings
-from django.http import HttpResponseRedirect
+from rest_framework import status
+from rest_framework.parsers import FormParser, MultiPartParser
 
 # Third Party imports
 from rest_framework.response import Response
-from rest_framework import status
-from rest_framework.parsers import MultiPartParser, FormParser
+
+from plane.app.permissions import ROLE, allow_permission, issue_hidden_from_guest
+from plane.app.serializers import IssueAttachmentSerializer
+from plane.bgtasks.issue_activities_task import issue_activity
+from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
+from plane.db.models import FileAsset, Issue, Workspace
+from plane.settings.storage import S3Storage
+from plane.utils.host import base_host
+from plane.utils.path_validator import sanitize_filename
 
 # Module imports
 from .. import BaseAPIView
-from plane.app.serializers import IssueAttachmentSerializer
-from plane.db.models import FileAsset, Issue, Workspace
-from plane.bgtasks.issue_activities_task import issue_activity
-from plane.app.permissions import allow_permission, issue_hidden_from_guest, ROLE
-from plane.settings.storage import S3Storage
-from plane.utils.path_validator import sanitize_filename
-from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
-from plane.utils.host import base_host
 
 
 class IssueAttachmentEndpoint(BaseAPIView):

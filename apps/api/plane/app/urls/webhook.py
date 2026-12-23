@@ -10,7 +10,6 @@ from plane.app.views import (
     WebhookSecretRegenerateEndpoint,
 )
 
-
 urlpatterns = [
     path("workspaces/<str:slug>/webhooks/", WebhookEndpoint.as_view(), name="webhooks"),
     path(

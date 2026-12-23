@@ -6,13 +6,12 @@
 import pytz
 from rest_framework import serializers
 
+from plane.db.models import Cycle, CycleIssue, Project, ProjectMember, User
 from plane.utils.date_range import validate_range
+from plane.utils.timezone_converter import convert_to_utc
 
 # Module imports
 from .base import BaseSerializer
-from plane.db.models import Cycle, CycleIssue, Project, ProjectMember, User
-from plane.utils.timezone_converter import convert_to_utc
-
 
 # Well inside the range where ranks stay distinct after adding or subtracting 10000
 MAX_SORT_ORDER = 1e9

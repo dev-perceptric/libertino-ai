@@ -3,8 +3,8 @@
 # See the LICENSE file for details.
 
 # Python imports
-import zoneinfo
 import logging
+import zoneinfo
 
 # Django imports
 from django.conf import settings
@@ -15,19 +15,18 @@ from django.utils import timezone
 
 # Third party imports
 from rest_framework import status
+from rest_framework.exceptions import APIException, ParseError
+from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
-from rest_framework.exceptions import APIException, ParseError
-from rest_framework.generics import GenericAPIView
 
 # Module imports
 from plane.api.middleware.api_authentication import APIKeyAuthentication
 from plane.api.rate_limit import ApiKeyRateThrottle
+from plane.utils.core.mixins import ReadReplicaControlMixin
 from plane.utils.exception_logger import log_exception
 from plane.utils.paginator import BasePaginator
-from plane.utils.core.mixins import ReadReplicaControlMixin
-
 
 logger = logging.getLogger("plane.api")
 

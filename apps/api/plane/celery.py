@@ -3,15 +3,15 @@
 # See the LICENSE file for details.
 
 # Python imports
-import os
 import logging
+import os
 from datetime import timedelta
 
 # Third party imports
 from celery import Celery
-from pythonjsonlogger.json import JsonFormatter
-from celery.signals import after_setup_logger, after_setup_task_logger
 from celery.schedules import crontab, schedule
+from celery.signals import after_setup_logger, after_setup_task_logger
+from pythonjsonlogger.json import JsonFormatter
 
 # Module imports
 from plane.settings.redis import redis_instance
@@ -117,6 +117,14 @@ app.conf.beat_schedule = {
     "check-every-hour-to-make-repeating-work": {
         "task": "plane.bgtasks.repeating_work_task.make_repeating_work",
         "schedule": crontab(minute=5),  # Every hour, because each project has its own midnight
+    },
+    "check-every-five-minutes-for-rules-that-are-due": {
+        "task": "plane.bgtasks.automations_task.tick",
+        "schedule": crontab(minute="*/5"),
+    },
+    "check-every-day-to-clean-up-rules": {
+        "task": "plane.bgtasks.automations_task.clean_up",
+        "schedule": crontab(hour=3, minute=50),  # UTC 03:50
     },
 }
 

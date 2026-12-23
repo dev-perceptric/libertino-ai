@@ -5,7 +5,6 @@
 # Python imports
 import json
 
-
 # Third party imports
 from celery import shared_task
 

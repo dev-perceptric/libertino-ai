@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from .instance import InstanceSerializer
-
+from .admin import InstanceAdminMeSerializer, InstanceAdminSerializer
 from .configuration import InstanceConfigurationSerializer
-from .admin import InstanceAdminSerializer, InstanceAdminMeSerializer
+from .instance import InstanceSerializer
 from .workspace import WorkspaceSerializer

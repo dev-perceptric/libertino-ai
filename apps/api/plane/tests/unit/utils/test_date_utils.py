@@ -2,7 +2,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from datetime import date, datetime, timedelta, timezone as dt_timezone
+from datetime import (
+    date,
+    datetime,
+    timedelta,
+    timezone as dt_timezone,
+)
 from unittest.mock import patch
 
 import pytest

@@ -8,9 +8,10 @@ import uuid
 # Django imports
 from django.db import models
 
+from plane.db.mixins import AuditModel
+
 # Module imports
 from plane.db.models import BaseModel
-from plane.db.mixins import AuditModel
 
 
 class Integration(AuditModel):

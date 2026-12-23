@@ -5,7 +5,6 @@
 # Python imports
 import json
 
-
 # Third Party imports
 from celery import shared_task
 
@@ -13,16 +12,16 @@ from celery import shared_task
 from django.core.serializers.json import DjangoJSONEncoder
 from django.utils import timezone
 
-
 # Module imports
 from plane.app.serializers import IssueActivitySerializer
-from plane.bgtasks.notification_task import notifications
 from plane.bgtasks.client_portal_task import client_work_item_changed
 from plane.bgtasks.event_task import publish_event, work_item_events
+from plane.bgtasks.notification_task import notifications
 from plane.db.models import (
     ClientWorkItem,
     CommentReaction,
     Cycle,
+    EstimatePoint,
     Issue,
     IssueActivity,
     IssueComment,
@@ -33,7 +32,6 @@ from plane.db.models import (
     Project,
     State,
     User,
-    EstimatePoint,
 )
 from plane.settings.redis import redis_instance
 from plane.utils.exception_logger import log_exception

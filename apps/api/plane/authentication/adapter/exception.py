@@ -3,14 +3,13 @@
 # See the LICENSE file for details.
 
 # Third party imports
+from rest_framework.exceptions import NotAuthenticated, Throttled
 from rest_framework.views import exception_handler
-from rest_framework.exceptions import NotAuthenticated
-from rest_framework.exceptions import Throttled
 
 # Module imports
 from plane.authentication.adapter.error import (
-    AuthenticationException,
     AUTHENTICATION_ERROR_CODES,
+    AuthenticationException,
 )
 
 

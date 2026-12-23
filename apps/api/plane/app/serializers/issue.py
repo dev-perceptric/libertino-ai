@@ -3,52 +3,54 @@
 # See the LICENSE file for details.
 
 # Django imports
-from django.utils import timezone
-from django.core.validators import URLValidator
 from django.core.exceptions import ValidationError
+from django.core.validators import URLValidator
 from django.db import IntegrityError
+from django.utils import timezone
 
 # Third Party imports
 from rest_framework import serializers
-from plane.utils.content_validator import validate_reaction_value
+
+from plane.db.models import (
+    CommentReaction,
+    Cycle,
+    CycleIssue,
+    EstimatePoint,
+    FileAsset,
+    Issue,
+    IssueActivity,
+    IssueAssignee,
+    IssueComment,
+    IssueDescriptionVersion,
+    IssueLabel,
+    IssueLink,
+    IssueReaction,
+    IssueRelation,
+    IssueSubscriber,
+    IssueVersion,
+    IssueVote,
+    Label,
+    Module,
+    ModuleIssue,
+    ProjectMember,
+    ProjectUserProperty,
+    State,
+    User,
+)
+from plane.utils.content_validator import (
+    validate_binary_data,
+    validate_html_content,
+    validate_reaction_value,
+)
+
+from .asset import validate_uploaded_file
 
 # Module imports
 from .base import BaseSerializer, DynamicBaseSerializer
-from .asset import validate_uploaded_file
-from .user import UserLiteSerializer
-from .state import StateLiteSerializer
 from .project import ProjectLiteSerializer
+from .state import StateLiteSerializer
+from .user import UserLiteSerializer
 from .workspace import WorkspaceLiteSerializer
-from plane.db.models import (
-    User,
-    Issue,
-    IssueActivity,
-    IssueComment,
-    ProjectUserProperty,
-    IssueAssignee,
-    IssueSubscriber,
-    IssueLabel,
-    Label,
-    CycleIssue,
-    Cycle,
-    Module,
-    ModuleIssue,
-    IssueLink,
-    FileAsset,
-    IssueReaction,
-    CommentReaction,
-    IssueVote,
-    IssueRelation,
-    State,
-    IssueVersion,
-    IssueDescriptionVersion,
-    ProjectMember,
-    EstimatePoint,
-)
-from plane.utils.content_validator import (
-    validate_html_content,
-    validate_binary_data,
-)
 
 
 class IssueFlatSerializer(BaseSerializer):

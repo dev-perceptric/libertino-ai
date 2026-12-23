@@ -10,16 +10,17 @@ from urllib.parse import urlencode
 from django.http import HttpResponseRedirect
 from django.views import View
 
-# Module imports
-from plane.authentication.provider.oauth.gitea import GiteaOAuthProvider
-from plane.authentication.utils.login import user_login
-from plane.authentication.utils.oauth_state import validate_oauth_state
-from plane.license.models import Instance
-from plane.authentication.utils.host import base_host
 from plane.authentication.adapter.error import (
     AUTHENTICATION_ERROR_CODES,
     AuthenticationException,
 )
+
+# Module imports
+from plane.authentication.provider.oauth.gitea import GiteaOAuthProvider
+from plane.authentication.utils.host import base_host
+from plane.authentication.utils.login import user_login
+from plane.authentication.utils.oauth_state import validate_oauth_state
+from plane.license.models import Instance
 from plane.utils.path_validator import validate_next_path
 
 

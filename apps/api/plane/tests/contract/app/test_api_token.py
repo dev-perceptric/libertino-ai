@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-import pytest
 from datetime import timedelta
 from uuid import uuid4
+
+import pytest
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status

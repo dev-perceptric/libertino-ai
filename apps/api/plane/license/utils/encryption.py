@@ -4,8 +4,9 @@
 
 import base64
 import hashlib
-from django.conf import settings
+
 from cryptography.fernet import Fernet
+from django.conf import settings
 
 from plane.utils.exception_logger import log_exception
 

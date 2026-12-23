@@ -3,11 +3,10 @@
 # See the LICENSE file for details.
 
 # Third Party imports
-from rest_framework.permissions import BasePermission, SAFE_METHODS
+from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 # Module imports
 from plane.db.models import WorkspaceMember
-
 
 # Permission Mappings
 Admin = 20

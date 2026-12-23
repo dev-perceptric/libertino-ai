@@ -63,6 +63,9 @@ class TestGeneratePlainTextFromHtml:
         assert text_content.startswith("\n\n")
         assert text_content.endswith("\n\n")
 
+    def test_keeps_line_breaks(self):
+        assert "Hi Ana,\n\nIt's done" in generate_plain_text_from_html("<p>Hi Ana,<br><BR />It's done</p>")
+
     @pytest.mark.parametrize(
         "html_content",
         [

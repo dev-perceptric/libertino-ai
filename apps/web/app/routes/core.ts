@@ -346,6 +346,14 @@ export const coreRoutes: RouteConfigEntry[] = [
             ":workspaceSlug/settings/approvals",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/approvals/page.tsx"
           ),
+          route(
+            ":workspaceSlug/settings/automations",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/automations/page.tsx"
+          ),
+          route(
+            ":workspaceSlug/settings/automations/:automationId",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/automations/[automationId]/page.tsx"
+          ),
         ]),
 
         // --------------------------------------------------------------------
@@ -409,6 +417,11 @@ export const coreRoutes: RouteConfigEntry[] = [
                 "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/automations/page.tsx"
               ),
             ]),
+            // Project rules
+            route(
+              ":workspaceSlug/settings/projects/:projectId/automation-rules",
+              "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/automation-rules/page.tsx"
+            ),
           ]),
         ]),
       ]),

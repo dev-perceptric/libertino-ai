@@ -3,14 +3,15 @@
 # See the LICENSE file for details.
 
 # Third party imports
-from rest_framework.response import Response
 from rest_framework import status
+from rest_framework.response import Response
+
+from plane.app.permissions import ROLE, allow_permission
+from plane.app.serializers import StickySerializer
 
 # Module imports
 from plane.app.views.base import BaseViewSet
-from plane.app.permissions import ROLE, allow_permission
 from plane.db.models import Sticky, Workspace
-from plane.app.serializers import StickySerializer
 
 
 class WorkspaceStickyViewSet(BaseViewSet):

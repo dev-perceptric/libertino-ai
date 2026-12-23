@@ -3,11 +3,10 @@
 # See the LICENSE file for details.
 
 # Python imports
-from django.utils import timezone
-from django.db import DatabaseError
-
 # Third party imports
 from celery import shared_task
+from django.db import DatabaseError
+from django.utils import timezone
 
 # Module imports
 from plane.db.models import UserRecentVisit, Workspace

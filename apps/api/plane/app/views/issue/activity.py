@@ -9,23 +9,25 @@ from itertools import chain
 from django.db.models import Prefetch, Q
 from django.utils.decorators import method_decorator
 from django.views.decorators.gzip import gzip_page
+from rest_framework import status
 
 # Third Party imports
 from rest_framework.response import Response
-from rest_framework import status
 
-# Module imports
-from .. import BaseAPIView
-from .relation import issue_in_project
-from plane.app.serializers import IssueActivitySerializer, IssueCommentSerializer
 from plane.app.permissions import (
+    ROLE,
     ProjectEntityPermission,
     allow_permission,
     issue_hidden_from_guest,
     visible_comment_q,
-    ROLE,
 )
-from plane.db.models import IssueActivity, IssueComment, CommentReaction, IntakeIssue
+from plane.app.serializers import IssueActivitySerializer, IssueCommentSerializer
+from plane.db.models import CommentReaction, IntakeIssue, IssueActivity, IssueComment
+
+from .relation import issue_in_project
+
+# Module imports
+from .. import BaseAPIView
 
 
 class IssueActivityEndpoint(BaseAPIView):

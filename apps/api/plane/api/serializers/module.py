@@ -5,19 +5,19 @@
 # Third party imports
 from rest_framework import serializers
 
+from plane.db.models import (
+    Module,
+    ModuleIssue,
+    ModuleLink,
+    ModuleMember,
+    Project,
+    ProjectMember,
+    User,
+)
 from plane.utils.date_range import validate_range
 
 # Module imports
 from .base import BaseSerializer
-from plane.db.models import (
-    User,
-    Module,
-    ModuleLink,
-    ModuleMember,
-    ModuleIssue,
-    ProjectMember,
-    Project,
-)
 
 
 class ModuleCreateSerializer(BaseSerializer):

@@ -4,9 +4,10 @@
 
 # wait_for_migrations.py
 import time
+
 from django.core.management.base import BaseCommand
+from django.db import DEFAULT_DB_ALIAS, connections
 from django.db.migrations.executor import MigrationExecutor
-from django.db import connections, DEFAULT_DB_ALIAS
 
 
 class Command(BaseCommand):

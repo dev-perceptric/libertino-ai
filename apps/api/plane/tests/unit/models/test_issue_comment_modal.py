@@ -4,7 +4,7 @@
 
 import pytest
 
-from plane.db.models import IssueComment, Description, Project, Issue, Workspace, State
+from plane.db.models import Description, Issue, IssueComment, Project, State, Workspace
 
 
 @pytest.fixture

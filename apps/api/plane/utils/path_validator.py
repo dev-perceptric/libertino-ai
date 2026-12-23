@@ -3,12 +3,12 @@
 # See the LICENSE file for details.
 
 # Django imports
-from django.utils.http import url_has_allowed_host_and_scheme
-from django.conf import settings
-
 # Python imports
 import os
 from urllib.parse import unquote, urlparse
+
+from django.conf import settings
+from django.utils.http import url_has_allowed_host_and_scheme
 
 
 def sanitize_filename(filename):

@@ -7,13 +7,13 @@
 # Python imports
 from uuid import UUID
 
+# Third party imports
+import pytz
+
 # Django imports
 from django.db import transaction
 from django.db.models import Count, Exists, F, OuterRef, Prefetch, Q
 from django.utils import timezone
-
-# Third party imports
-import pytz
 from rest_framework import serializers
 
 # Module imports

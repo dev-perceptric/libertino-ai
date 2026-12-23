@@ -4,8 +4,7 @@
 
 from django.urls import path
 
-from plane.api.views import LabelListCreateAPIEndpoint, LabelDetailAPIEndpoint
-
+from plane.api.views import LabelDetailAPIEndpoint, LabelListCreateAPIEndpoint
 
 urlpatterns = [
     path(

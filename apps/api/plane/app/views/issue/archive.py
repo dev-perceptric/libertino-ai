@@ -8,7 +8,7 @@ import json
 
 # Django imports
 from django.core.serializers.json import DjangoJSONEncoder
-from django.db.models import OuterRef, Q, Prefetch, Exists, Subquery, Count
+from django.db.models import Count, Exists, OuterRef, Prefetch, Q, Subquery
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.decorators.gzip import gzip_page
@@ -17,37 +17,35 @@ from django.views.decorators.gzip import gzip_page
 from rest_framework import status
 from rest_framework.response import Response
 
-from plane.app.permissions import ProjectEntityPermission
+from plane.app.permissions import ROLE, ProjectEntityPermission, allow_permission, visible_relation_prefetches
 from plane.app.serializers import (
+    IssueDetailSerializer,
     IssueFlatSerializer,
     IssueSerializer,
-    IssueDetailSerializer,
 )
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import (
-    Issue,
-    FileAsset,
-    IssueLink,
-    IssueSubscriber,
-    IssueReaction,
     CycleIssue,
+    FileAsset,
+    Issue,
+    IssueLink,
+    IssueReaction,
+    IssueSubscriber,
 )
+from plane.utils.error_codes import ERROR_CODES
+from plane.utils.filters import ComplexFilterBackend, IssueFilterSet
 from plane.utils.grouper import (
     issue_group_values,
     issue_on_results,
     issue_queryset_grouper,
 )
+from plane.utils.host import base_host
 from plane.utils.issue_filters import issue_filters
 from plane.utils.order_queryset import order_issue_queryset
 from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPaginator
-from plane.app.permissions import allow_permission, ROLE, visible_relation_prefetches
-from plane.utils.error_codes import ERROR_CODES
-from plane.utils.host import base_host
 
 # Module imports
-from .. import BaseViewSet, BaseAPIView
-from plane.utils.filters import ComplexFilterBackend
-from plane.utils.filters import IssueFilterSet
+from .. import BaseAPIView, BaseViewSet
 
 
 class IssueArchiveViewSet(BaseViewSet):

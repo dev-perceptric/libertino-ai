@@ -2,20 +2,18 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from typing import Dict, Any, Tuple, Optional, List, Union
-
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 # Django imports
 from django.db.models import (
+    Aggregate,
     Count,
     F,
     QuerySet,
-    Aggregate,
 )
-
-from plane.db.models import Issue
 from rest_framework.exceptions import ValidationError
 
+from plane.db.models import Issue
 
 x_axis_mapper = {
     "STATES": "STATES",

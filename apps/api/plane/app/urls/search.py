@@ -4,9 +4,7 @@
 
 from django.urls import path
 
-
 from plane.app.views import GlobalSearchEndpoint, IssueSearchEndpoint, SearchEndpoint
-
 
 urlpatterns = [
     path(

@@ -6,18 +6,18 @@
 import os
 from functools import wraps
 
-# Third party imports
-from rest_framework.throttling import SimpleRateThrottle, UserRateThrottle
+# Django imports
+from django.http import HttpResponseRedirect
 from rest_framework import status
 from rest_framework.response import Response
 
-# Django imports
-from django.http import HttpResponseRedirect
+# Third party imports
+from rest_framework.throttling import SimpleRateThrottle, UserRateThrottle
 
 # Module imports
 from plane.authentication.adapter.error import (
-    AuthenticationException,
     AUTHENTICATION_ERROR_CODES,
+    AuthenticationException,
 )
 from plane.authentication.utils.host import base_host
 from plane.utils.path_validator import get_safe_redirect_url

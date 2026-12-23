@@ -9,13 +9,13 @@ import json
 import logging
 from collections import Counter
 
+# Third party imports
+from celery import shared_task
+
 # Django imports
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
-
-# Third party imports
-from celery import shared_task
 
 # Module imports
 from plane.bgtasks.issue_activities_task import issue_activity

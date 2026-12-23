@@ -5,14 +5,15 @@
 # Python imports
 import json
 
-# Django imports
-from django.utils import timezone
-from django.core import serializers
-from django.core.serializers.json import DjangoJSONEncoder
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.contrib.postgres.fields import ArrayField
-from django.db.models import Q, UUIDField, Value, Subquery, OuterRef
+from django.core import serializers
+from django.core.serializers.json import DjangoJSONEncoder
+from django.db.models import OuterRef, Q, Subquery, UUIDField, Value
 from django.db.models.functions import Coalesce
+
+# Django imports
+from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.decorators.gzip import gzip_page
 
@@ -21,29 +22,30 @@ from rest_framework import status
 from rest_framework.response import Response
 
 # Module imports
-from plane.app.permissions import allow_permission, ROLE
+from plane.app.permissions import ROLE, allow_permission
 from plane.app.serializers import (
-    IssueCreateSerializer,
     DraftIssueCreateSerializer,
-    DraftIssueSerializer,
     DraftIssueDetailSerializer,
+    DraftIssueSerializer,
+    IssueCreateSerializer,
 )
+from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import (
-    Issue,
-    DraftIssue,
     CycleIssue,
-    ModuleIssue,
+    DraftIssue,
     DraftIssueCycle,
-    Workspace,
     FileAsset,
+    Issue,
+    ModuleIssue,
     ProjectMember,
+    Workspace,
     WorkspaceMember,
 )
-from .. import BaseViewSet
-from plane.bgtasks.issue_activities_task import issue_activity
 from plane.utils.closing import refuse_new_work
-from plane.utils.issue_filters import issue_filters
 from plane.utils.host import base_host
+from plane.utils.issue_filters import issue_filters
+
+from .. import BaseViewSet
 
 
 def can_write_project(user, slug, project_id):

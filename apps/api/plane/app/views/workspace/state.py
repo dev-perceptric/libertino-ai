@@ -3,15 +3,17 @@
 # See the LICENSE file for details.
 
 # Third party modules
+from collections import defaultdict
+
 from rest_framework import status
 from rest_framework.response import Response
+
+from plane.app.permissions import WorkspaceEntityPermission
 
 # Module imports
 from plane.app.serializers import StateSerializer
 from plane.app.views.base import BaseAPIView
 from plane.db.models import State
-from plane.app.permissions import WorkspaceEntityPermission
-from collections import defaultdict
 
 
 class WorkspaceStatesEndpoint(BaseAPIView):

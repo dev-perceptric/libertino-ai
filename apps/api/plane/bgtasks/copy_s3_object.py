@@ -3,20 +3,21 @@
 # See the LICENSE file for details.
 
 # Python imports
-import uuid
 import base64
+import uuid
+
 import requests
 from bs4 import BeautifulSoup
+from celery import shared_task
 
 # Django imports
 from django.conf import settings
 from django.db.models import Q
 
 # Module imports
-from plane.db.models import FileAsset, Page, Issue
-from plane.utils.exception_logger import log_exception
+from plane.db.models import FileAsset, Issue, Page
 from plane.settings.storage import S3Storage
-from celery import shared_task
+from plane.utils.exception_logger import log_exception
 from plane.utils.url import normalize_url_path
 from plane.utils.uuid import is_valid_uuid
 

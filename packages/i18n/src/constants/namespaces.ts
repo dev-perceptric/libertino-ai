@@ -9,6 +9,7 @@ export const NAMESPACES = [
   "auth",
   "automation",
   "budgets",
+  "automation-rules",
   "client-portal",
   "common",
   "cycle",

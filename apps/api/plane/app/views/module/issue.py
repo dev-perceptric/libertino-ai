@@ -17,30 +17,30 @@ from django.views.decorators.gzip import gzip_page
 from rest_framework import status
 from rest_framework.response import Response
 
-from plane.app.permissions import allow_permission, ROLE
+from plane.app.permissions import ROLE, allow_permission
 from plane.app.serializers import ModuleIssueSerializer
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import (
-    Issue,
+    CycleIssue,
     FileAsset,
+    Issue,
     IssueLink,
     Module,
     ModuleIssue,
     Project,
-    CycleIssue,
 )
+from plane.utils.filters import ComplexFilterBackend, IssueFilterSet
 from plane.utils.grouper import (
     issue_group_values,
     issue_on_results,
     issue_queryset_grouper,
 )
+from plane.utils.host import base_host
 from plane.utils.issue_filters import issue_filters
 from plane.utils.order_queryset import order_issue_queryset
 from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPaginator
-from plane.utils.filters import ComplexFilterBackend
-from plane.utils.filters import IssueFilterSet
+
 from .. import BaseViewSet
-from plane.utils.host import base_host
 
 
 class ModuleIssueViewSet(BaseViewSet):

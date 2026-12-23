@@ -350,6 +350,7 @@ class ClientsEndpoint(ClientsBaseView):
                     share_existing_work(company, project)
                 contact = ClientContact.objects.create(company=company, email=email)
                 invite_contact(contact)
+                record_activity(company, "created", actor=request.user)
         except IntegrityError:
             return bad_request("You already have a client with this name.", field="name")
         if new_project:

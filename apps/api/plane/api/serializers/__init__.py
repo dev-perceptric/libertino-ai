@@ -2,69 +2,69 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from .user import UserLiteSerializer
-from .workspace import WorkspaceLiteSerializer
-from .project import (
-    ProjectSerializer,
-    ProjectLiteSerializer,
-    ProjectCreateSerializer,
-    ProjectUpdateSerializer,
+from .asset import (
+    AssetUpdateSerializer,
+    FileAssetSerializer,
+    GenericAssetUpdateSerializer,
+    GenericAssetUploadSerializer,
+    UserAssetUploadSerializer,
 )
+from .cycle import (
+    CycleCreateSerializer,
+    CycleIssueRequestSerializer,
+    CycleIssueSerializer,
+    CycleLiteSerializer,
+    CycleSerializer,
+    CycleUpdateSerializer,
+    TransferCycleIssueRequestSerializer,
+)
+from .estimate import EstimatePointSerializer, EstimateSerializer
+from .intake import (
+    IntakeIssueCreateSerializer,
+    IntakeIssueSerializer,
+    IntakeIssueUpdateSerializer,
+)
+from .invite import WorkspaceInviteSerializer
 from .issue import (
-    IssueSerializer,
-    LabelCreateUpdateSerializer,
-    LabelSerializer,
-    IssueLinkSerializer,
-    IssueCommentSerializer,
-    IssueAttachmentSerializer,
     IssueActivitySerializer,
-    IssueExpandSerializer,
-    IssueLiteSerializer,
+    IssueAttachmentSerializer,
     IssueAttachmentUploadSerializer,
-    IssueSearchSerializer,
     IssueCommentCreateSerializer,
+    IssueCommentSerializer,
+    IssueExpandSerializer,
     IssueLinkCreateSerializer,
+    IssueLinkSerializer,
     IssueLinkUpdateSerializer,
+    IssueLiteSerializer,
     IssueRelationCreateSerializer,
     IssueRelationResponseSerializer,
     IssueRelationSerializer,
+    IssueSearchSerializer,
+    IssueSerializer,
+    LabelCreateUpdateSerializer,
+    LabelSerializer,
     RelatedIssueSerializer,
 )
-from .state import StateLiteSerializer, StateSerializer
-from .cycle import (
-    CycleSerializer,
-    CycleIssueSerializer,
-    CycleLiteSerializer,
-    CycleIssueRequestSerializer,
-    TransferCycleIssueRequestSerializer,
-    CycleCreateSerializer,
-    CycleUpdateSerializer,
-)
-from .module import (
-    ModuleSerializer,
-    ModuleIssueSerializer,
-    ModuleLiteSerializer,
-    ModuleIssueRequestSerializer,
-    ModuleCreateSerializer,
-    ModuleUpdateSerializer,
-)
-from .intake import (
-    IntakeIssueSerializer,
-    IntakeIssueCreateSerializer,
-    IntakeIssueUpdateSerializer,
-)
-from .estimate import EstimateSerializer, EstimatePointSerializer
-from .asset import (
-    UserAssetUploadSerializer,
-    AssetUpdateSerializer,
-    GenericAssetUploadSerializer,
-    GenericAssetUpdateSerializer,
-    FileAssetSerializer,
-)
-from .invite import WorkspaceInviteSerializer
 from .member import (
+    ProjectMemberLiteAPISerializer,
     ProjectMemberSerializer,
     WorkspaceMemberLiteAPISerializer,
-    ProjectMemberLiteAPISerializer,
 )
+from .module import (
+    ModuleCreateSerializer,
+    ModuleIssueRequestSerializer,
+    ModuleIssueSerializer,
+    ModuleLiteSerializer,
+    ModuleSerializer,
+    ModuleUpdateSerializer,
+)
+from .project import (
+    ProjectCreateSerializer,
+    ProjectLiteSerializer,
+    ProjectSerializer,
+    ProjectUpdateSerializer,
+)
+from .state import StateLiteSerializer, StateSerializer
 from .sticky import StickySerializer
+from .user import UserLiteSerializer
+from .workspace import WorkspaceLiteSerializer

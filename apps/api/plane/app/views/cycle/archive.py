@@ -12,25 +12,26 @@ from django.db.models import (
     Count,
     Exists,
     F,
+    FloatField,
     Func,
     OuterRef,
     Prefetch,
     Q,
+    Subquery,
+    Sum,
     UUIDField,
     Value,
     When,
-    Subquery,
-    Sum,
-    FloatField,
 )
-from django.db.models.functions import Coalesce, Cast, Concat
+from django.db.models.functions import Cast, Coalesce, Concat
 from django.utils import timezone
 
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
-from plane.app.permissions import allow_permission, ROLE
-from plane.db.models import Cycle, UserFavorite, Issue, Label, User, Project
+
+from plane.app.permissions import ROLE, allow_permission
+from plane.db.models import Cycle, Issue, Label, Project, User, UserFavorite
 from plane.utils.analytics_plot import burndown_plot
 from plane.utils.estimate import estimate_value_as_float
 

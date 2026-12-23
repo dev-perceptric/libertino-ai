@@ -4,6 +4,7 @@
 
 from django.db import models
 from django.utils.html import strip_tags
+
 from .workspace import WorkspaceBaseModel
 
 

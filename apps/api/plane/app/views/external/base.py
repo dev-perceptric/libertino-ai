@@ -4,12 +4,12 @@
 
 # Python import
 import os
-from typing import List, Dict, Tuple
+from typing import Dict, List, Tuple
+
+import requests
 
 # Third party import
 from openai import OpenAI
-import requests
-
 from rest_framework import status
 from rest_framework.response import Response
 

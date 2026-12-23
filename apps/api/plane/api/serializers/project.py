@@ -4,18 +4,18 @@
 
 # Third party imports
 import random
-from rest_framework import serializers
-
 
 # Python imports
 import re
 
-# Module imports
-from plane.db.models import Project, ProjectIdentifier, WorkspaceMember, State, Estimate
+from rest_framework import serializers
 
+# Module imports
+from plane.db.models import Estimate, Project, ProjectIdentifier, State, WorkspaceMember
 from plane.utils.content_validator import (
     validate_html_content,
 )
+
 from .base import BaseSerializer
 
 

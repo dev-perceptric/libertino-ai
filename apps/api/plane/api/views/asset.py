@@ -5,47 +5,49 @@
 # Python Imports
 import uuid
 
+from django.conf import settings
+
 # Django Imports
 from django.utils import timezone
-from django.conf import settings
+from drf_spectacular.utils import OpenApiExample, OpenApiRequest
 
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
-from drf_spectacular.utils import OpenApiExample, OpenApiRequest
+
+from plane.api.serializers import (
+    AssetUpdateSerializer,
+    GenericAssetUpdateSerializer,
+    GenericAssetUploadSerializer,
+    UserAssetUploadSerializer,
+)
+from plane.api.views.base import BaseAPIView
+from plane.app.permissions import WorkspaceUserPermission
+from plane.app.views.asset.v2 import can_modify_asset
 
 # Module Imports
 from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
-from plane.settings.storage import S3Storage
-from plane.utils.path_validator import sanitize_filename
 from plane.db.models import FileAsset, Project, ProjectMember, User, Workspace
-from plane.app.permissions import WorkspaceUserPermission
-from plane.api.views.base import BaseAPIView
-from plane.app.views.asset.v2 import can_modify_asset
-from plane.api.serializers import (
-    UserAssetUploadSerializer,
-    AssetUpdateSerializer,
-    GenericAssetUploadSerializer,
-    GenericAssetUpdateSerializer,
-)
+from plane.settings.storage import S3Storage
+from plane.utils.exception_logger import log_exception
 from plane.utils.openapi import (
+    ASSET_CONFLICT_RESPONSE,
+    ASSET_DELETED_RESPONSE,
+    ASSET_DOWNLOAD_ERROR_RESPONSE,
+    ASSET_DOWNLOAD_SUCCESS_RESPONSE,
     ASSET_ID_PARAMETER,
-    WORKSPACE_SLUG_PARAMETER,
-    PRESIGNED_URL_SUCCESS_RESPONSE,
+    ASSET_NOT_FOUND_RESPONSE,
+    ASSET_UPDATED_RESPONSE,
     GENERIC_ASSET_UPLOAD_SUCCESS_RESPONSE,
     GENERIC_ASSET_VALIDATION_ERROR_RESPONSE,
-    ASSET_CONFLICT_RESPONSE,
-    ASSET_DOWNLOAD_SUCCESS_RESPONSE,
-    ASSET_DOWNLOAD_ERROR_RESPONSE,
-    ASSET_UPDATED_RESPONSE,
-    ASSET_DELETED_RESPONSE,
-    VALIDATION_ERROR_RESPONSE,
-    ASSET_NOT_FOUND_RESPONSE,
     NOT_FOUND_RESPONSE,
+    PRESIGNED_URL_SUCCESS_RESPONSE,
     UNAUTHORIZED_RESPONSE,
+    VALIDATION_ERROR_RESPONSE,
+    WORKSPACE_SLUG_PARAMETER,
     asset_docs,
 )
-from plane.utils.exception_logger import log_exception
+from plane.utils.path_validator import sanitize_filename
 
 
 class UserAssetEndpoint(BaseAPIView):

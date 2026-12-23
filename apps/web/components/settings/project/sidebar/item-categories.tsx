@@ -21,6 +21,7 @@ import { SettingsSidebarItem } from "@/components/settings/sidebar/item";
 import { SettingsSidebarSectionHeading } from "@/components/settings/sidebar/section-heading";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
+import { useModules } from "@/hooks/use-modules";
 // local imports
 import { PROJECT_SETTINGS_ICONS } from "./item-icon";
 
@@ -37,6 +38,7 @@ export const ProjectSettingsSidebarItemCategories = observer(function ProjectSet
   const pathname = usePathname();
   // store hooks
   const { allowPermissions } = useUserPermissions();
+  const { isOn } = useModules(workspaceSlug ?? "");
   // translation
   const { t } = useTranslation();
 
@@ -44,8 +46,10 @@ export const ProjectSettingsSidebarItemCategories = observer(function ProjectSet
     <div className="mt-1.5 flex flex-col divide-y divide-subtle px-3 pb-2">
       {PROJECT_SETTINGS_CATEGORIES.map((category) => {
         const categoryItems = GROUPED_PROJECT_SETTINGS[category];
-        const accessibleItems = categoryItems.filter((item) =>
-          allowPermissions(item.access, EUserPermissionsLevel.PROJECT, workspaceSlug, projectId)
+        const accessibleItems = categoryItems.filter(
+          (item) =>
+            (!item.module || isOn(item.module)) &&
+            allowPermissions(item.access, EUserPermissionsLevel.PROJECT, workspaceSlug, projectId)
         );
 
         if (accessibleItems.length === 0) return null;

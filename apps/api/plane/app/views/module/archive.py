@@ -4,37 +4,37 @@
 
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.contrib.postgres.fields import ArrayField
+from django.db import models
 from django.db.models import (
+    Case,
     Count,
     Exists,
     F,
+    FloatField,
     Func,
     IntegerField,
     OuterRef,
     Prefetch,
     Q,
     Subquery,
+    Sum,
     UUIDField,
     Value,
-    Sum,
-    FloatField,
-    Case,
     When,
 )
-from django.db.models.functions import Coalesce, Cast, Concat
+from django.db.models.functions import Cast, Coalesce, Concat
 from django.utils import timezone
-from django.db import models
 
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
+
 from plane.app.permissions import ProjectEntityPermission
 from plane.app.serializers import ModuleDetailSerializer
-from plane.db.models import Issue, Module, ModuleLink, UserFavorite, Project
+from plane.db.models import Issue, Module, ModuleLink, Project, UserFavorite
 from plane.utils.analytics_plot import burndown_plot
 from plane.utils.estimate import estimate_value_as_float
 from plane.utils.timezone_converter import user_timezone_converter
-
 
 # Module imports
 from .. import BaseAPIView

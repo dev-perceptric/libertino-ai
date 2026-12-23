@@ -4,9 +4,10 @@
 
 from rest_framework import serializers
 
-from .base import BaseSerializer
 from plane.db.models import Sticky
-from plane.utils.content_validator import validate_html_content, validate_binary_data
+from plane.utils.content_validator import validate_binary_data, validate_html_content
+
+from .base import BaseSerializer
 
 
 class StickySerializer(BaseSerializer):

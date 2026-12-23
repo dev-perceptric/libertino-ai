@@ -5,7 +5,7 @@
 import pytest
 
 from plane.api.serializers.issue import IssueSerializer
-from plane.db.models import Project, ProjectMember, Label, User
+from plane.db.models import Label, Project, ProjectMember, User
 
 
 @pytest.mark.unit

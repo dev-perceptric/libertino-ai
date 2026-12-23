@@ -10,12 +10,11 @@ Verifies that API activity logs past the retention window are hard-deleted
 """
 
 from datetime import timedelta
+from uuid import uuid4
 
 import pytest
 from django.conf import settings
 from django.utils import timezone
-
-from uuid import uuid4
 
 from plane.bgtasks.cleanup_task import (
     delete_api_logs,

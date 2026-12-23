@@ -3,9 +3,8 @@
 # See the LICENSE file for details.
 
 # Module imports
+from plane.app.serializers import BaseSerializer, UserAdminLiteSerializer
 from plane.license.models import Instance
-from plane.app.serializers import BaseSerializer
-from plane.app.serializers import UserAdminLiteSerializer
 
 
 class InstanceSerializer(BaseSerializer):

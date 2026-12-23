@@ -3,15 +3,15 @@
 # See the LICENSE file for details.
 
 # Python imports
-from typing import Optional
 import logging
-
-# Django imports
-from django.utils import timezone
-from django.db import transaction
+from typing import Optional
 
 # Third party imports
 from celery import shared_task
+from django.db import transaction
+
+# Django imports
+from django.utils import timezone
 
 # Module imports
 from plane.db.models import Issue, IssueDescriptionVersion, ProjectMember

@@ -5,9 +5,10 @@
 # Third party imports
 from rest_framework import serializers
 
+from plane.db.models import FileAsset
+
 # Module imports
 from .base import BaseSerializer
-from plane.db.models import FileAsset
 
 
 class UserAssetUploadSerializer(serializers.Serializer):

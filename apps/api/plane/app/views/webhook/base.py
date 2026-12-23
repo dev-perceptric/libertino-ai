@@ -9,12 +9,14 @@ from django.db import IntegrityError
 from rest_framework import status
 from rest_framework.response import Response
 
+from plane.app.permissions import ROLE, allow_permission
+from plane.app.serializers import WebhookLogSerializer, WebhookSerializer
+
 # Module imports
 from plane.db.models import Webhook, WebhookLog, Workspace
 from plane.db.models.webhook import generate_token
+
 from ..base import BaseAPIView
-from plane.app.permissions import allow_permission, ROLE
-from plane.app.serializers import WebhookSerializer, WebhookLogSerializer
 
 
 class WebhookEndpoint(BaseAPIView):

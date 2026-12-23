@@ -14,18 +14,26 @@ fail with ``TypeError: 'Exception' object is not a valid HTTP response``.
 See: https://github.com/makeplane/plane/issues/9157
 """
 
-import pytest
 from unittest.mock import patch
 
+import pytest
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.test import APIRequestFactory
 
-from plane.api.views.base import BaseAPIView as ApiBaseAPIView, BaseViewSet as ApiBaseViewSet
-from plane.app.views.base import BaseAPIView as AppBaseAPIView, BaseViewSet as AppBaseViewSet
+from plane.api.views.base import (
+    BaseAPIView as ApiBaseAPIView,
+    BaseViewSet as ApiBaseViewSet,
+)
+from plane.app.views.base import (
+    BaseAPIView as AppBaseAPIView,
+    BaseViewSet as AppBaseViewSet,
+)
 from plane.license.api.views.base import BaseAPIView as LicenseBaseAPIView
-from plane.space.views.base import BaseAPIView as SpaceBaseAPIView, BaseViewSet as SpaceBaseViewSet
-
+from plane.space.views.base import (
+    BaseAPIView as SpaceBaseAPIView,
+    BaseViewSet as SpaceBaseViewSet,
+)
 
 # Every shared base view that wraps ``super().dispatch()`` in a try/except.
 VIEW_CLASSES = [

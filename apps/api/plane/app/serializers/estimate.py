@@ -3,12 +3,12 @@
 # See the LICENSE file for details.
 
 # Module imports
-from .base import BaseSerializer
+from rest_framework import serializers
 
 from plane.db.models import Estimate, EstimatePoint
 from plane.utils.estimate import NON_NUMERIC_ESTIMATE_ERROR, is_numeric_estimate
 
-from rest_framework import serializers
+from .base import BaseSerializer
 
 
 class EstimateSerializer(BaseSerializer):

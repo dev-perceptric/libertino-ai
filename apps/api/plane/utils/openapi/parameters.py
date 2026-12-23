@@ -9,9 +9,8 @@ This module provides reusable parameter definitions that can be shared
 across multiple API endpoints to ensure consistency.
 """
 
-from drf_spectacular.utils import OpenApiParameter, OpenApiExample
 from drf_spectacular.types import OpenApiTypes
-
+from drf_spectacular.utils import OpenApiExample, OpenApiParameter
 
 # Path Parameters
 WORKSPACE_SLUG_PARAMETER = OpenApiParameter(

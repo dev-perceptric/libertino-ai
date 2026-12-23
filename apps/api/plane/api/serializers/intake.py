@@ -3,11 +3,13 @@
 # See the LICENSE file for details.
 
 # Module imports
-from .base import BaseSerializer
-from .issue import IssueExpandSerializer
+from rest_framework import serializers
+
 from plane.db.models import IntakeIssue, Issue, State, StateGroup
 from plane.utils.timezone_converter import snooze_day_start
-from rest_framework import serializers
+
+from .base import BaseSerializer
+from .issue import IssueExpandSerializer
 
 
 class IssueForIntakeSerializer(BaseSerializer):

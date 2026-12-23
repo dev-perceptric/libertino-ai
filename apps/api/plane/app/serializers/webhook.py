@@ -6,18 +6,19 @@
 import logging
 from urllib.parse import urlparse
 
-# Third party imports
-from rest_framework import serializers
-
 # Django imports
 from django.conf import settings
 
-# Module imports
-from .base import DynamicBaseSerializer
+# Third party imports
+from rest_framework import serializers
+
 from plane.db.models import Webhook, WebhookLog
 from plane.db.models.webhook import validate_domain, validate_schema
 from plane.utils.ip_address import validate_url
 from plane.utils.record_types import event_record_types
+
+# Module imports
+from .base import DynamicBaseSerializer
 
 logger = logging.getLogger(__name__)
 

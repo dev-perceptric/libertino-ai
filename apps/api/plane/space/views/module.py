@@ -7,9 +7,10 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
+from plane.db.models import DeployBoard, Module
+
 # Module imports
 from .base import BaseAPIView
-from plane.db.models import DeployBoard, Module
 
 
 class ProjectModulesEndpoint(BaseAPIView):

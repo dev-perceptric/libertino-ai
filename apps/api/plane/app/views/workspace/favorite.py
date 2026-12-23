@@ -3,19 +3,20 @@
 # See the LICENSE file for details.
 
 # Third party modules
-from rest_framework import status
-from rest_framework.response import Response
+from django.db import IntegrityError
 
 # Django modules
 from django.db.models import Q
-from django.db import IntegrityError
+from rest_framework import status
+from rest_framework.response import Response
+
+from plane.app.permissions import ROLE, allow_permission
+from plane.app.serializers import UserFavoriteSerializer
+from plane.app.serializers.favorite import get_entity_model_and_serializer, get_favorite_entities
 
 # Module imports
 from plane.app.views.base import BaseAPIView
 from plane.db.models import UserFavorite, Workspace
-from plane.app.serializers import UserFavoriteSerializer
-from plane.app.serializers.favorite import get_entity_model_and_serializer, get_favorite_entities
-from plane.app.permissions import allow_permission, ROLE
 
 
 class WorkspaceFavoriteEndpoint(BaseAPIView):

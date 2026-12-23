@@ -6,9 +6,10 @@
 from django.conf import settings
 from django.db import models
 
+from plane.utils.issue_filters import issue_filters
+
 # Module import
 from .workspace import WorkspaceBaseModel
-from plane.utils.issue_filters import issue_filters
 
 
 def get_default_filters():

@@ -5,9 +5,10 @@
 # Python imports
 from enum import Enum
 
+from django.conf import settings
+
 # Django imports
 from django.db import models
-from django.conf import settings
 
 # Module imports
 from plane.db.models import BaseModel

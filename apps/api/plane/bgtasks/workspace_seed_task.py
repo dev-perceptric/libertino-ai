@@ -3,45 +3,45 @@
 # See the LICENSE file for details.
 
 # Python imports
-import os
 import json
+import logging
+import os
 import time
 import uuid
-from typing import Dict
-import logging
 from datetime import timedelta
+from typing import Dict
 from urllib.parse import urlparse
-
-# Django imports
-from django.conf import settings
-from django.utils import timezone
-from django.contrib.auth.hashers import make_password
 
 # Third party imports
 from celery import shared_task
 
+# Django imports
+from django.conf import settings
+from django.contrib.auth.hashers import make_password
+from django.utils import timezone
+
 # Module imports
 from plane.db.models import (
-    Workspace,
-    WorkspaceMember,
-    Project,
-    ProjectMember,
-    ProjectUserProperty,
-    State,
-    Label,
+    BotTypeEnum,
+    Cycle,
+    CycleIssue,
     Issue,
+    IssueActivity,
     IssueLabel,
     IssueSequence,
-    IssueActivity,
-    Page,
-    ProjectPage,
-    Cycle,
-    Module,
-    CycleIssue,
-    ModuleIssue,
     IssueView,
+    Label,
+    Module,
+    ModuleIssue,
+    Page,
+    Project,
+    ProjectMember,
+    ProjectPage,
+    ProjectUserProperty,
+    State,
     User,
-    BotTypeEnum,
+    Workspace,
+    WorkspaceMember,
 )
 
 logger = logging.getLogger("plane.worker")

@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from .base import BaseSerializer
 from plane.license.models import InstanceConfiguration
 from plane.license.utils.encryption import decrypt_data
+
+from .base import BaseSerializer
 
 
 class InstanceConfigurationSerializer(BaseSerializer):

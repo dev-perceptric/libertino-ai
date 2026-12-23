@@ -5,18 +5,18 @@
 # Python imports
 import os
 import uuid
-
-# Django imports
-from django.conf import settings
+from urllib.parse import quote
 
 # Third party imports
 import boto3
 from botocore.exceptions import BotoCoreError, ClientError
-from urllib.parse import quote
+
+# Django imports
+from django.conf import settings
+from storages.backends.s3boto3 import S3Boto3Storage
 
 # Module imports
 from plane.utils.exception_logger import log_exception
-from storages.backends.s3boto3 import S3Boto3Storage
 
 
 class S3Storage(S3Boto3Storage):

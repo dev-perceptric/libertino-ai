@@ -31,8 +31,6 @@ from plane.db.models import (
     Project,
     State,
 )
-from plane.utils.milestones import move_milestone
-from plane.utils.registry import TEMPLATE_PARTS, load
 from plane.tests.factories import (
     ProjectFactory,
     ProjectMemberFactory,
@@ -40,6 +38,8 @@ from plane.tests.factories import (
     WorkspaceFactory,
     WorkspaceMemberFactory,
 )
+from plane.utils.milestones import move_milestone
+from plane.utils.registry import TEMPLATE_PARTS, load
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 

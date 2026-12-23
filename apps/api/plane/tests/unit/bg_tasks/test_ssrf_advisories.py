@@ -33,15 +33,15 @@ OAuth avatar (the still-unresolved family this change adds)
   * GHSA-hx79-5pj5-qh42  Gitea OAuth SSRF (avatar hop)                 -> TestOAuthAvatarSSRF
 """
 
-import pytest
-import requests
 from unittest.mock import MagicMock, patch
 
+import pytest
+import requests
 from bs4 import BeautifulSoup
 
-from plane.utils.ip_address import validate_url
-from plane.bgtasks.work_item_link_task import fetch_and_encode_favicon, DEFAULT_FAVICON
 from plane.authentication.adapter.base import Adapter
+from plane.bgtasks.work_item_link_task import DEFAULT_FAVICON, fetch_and_encode_favicon
+from plane.utils.ip_address import validate_url
 
 
 def _addr(ip):

@@ -5,33 +5,35 @@
 # Python imports
 import json
 
-# Django imports
-from django.utils import timezone
-from django.db.models import Q, OuterRef, F, Func, UUIDField, Value, CharField, Subquery
-from django.core.serializers.json import DjangoJSONEncoder
-from django.db.models.functions import Coalesce
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.contrib.postgres.fields import ArrayField
+from django.core.serializers.json import DjangoJSONEncoder
+from django.db.models import CharField, F, Func, OuterRef, Q, Subquery, UUIDField, Value
+from django.db.models.functions import Coalesce
+
+# Django imports
+from django.utils import timezone
+from rest_framework import status
 
 # Third Party imports
 from rest_framework.response import Response
-from rest_framework import status
+
+from plane.app.permissions import ProjectEntityPermission, issue_hidden_from_guest, visible_issue_q
+from plane.app.serializers import IssueRelationSerializer, RelatedIssueSerializer
+from plane.bgtasks.issue_activities_task import issue_activity
+from plane.db.models import (
+    CycleIssue,
+    FileAsset,
+    Issue,
+    IssueLink,
+    IssueRelation,
+    Project,
+)
+from plane.utils.host import base_host
+from plane.utils.issue_relation_mapper import get_actual_relation
 
 # Module imports
 from .. import BaseViewSet
-from plane.app.serializers import IssueRelationSerializer, RelatedIssueSerializer
-from plane.app.permissions import ProjectEntityPermission, issue_hidden_from_guest, visible_issue_q
-from plane.db.models import (
-    Project,
-    IssueRelation,
-    Issue,
-    FileAsset,
-    IssueLink,
-    CycleIssue,
-)
-from plane.bgtasks.issue_activities_task import issue_activity
-from plane.utils.issue_relation_mapper import get_actual_relation
-from plane.utils.host import base_host
 
 
 def issue_in_project(issue_id, slug, project_id, *, include_archived=False):

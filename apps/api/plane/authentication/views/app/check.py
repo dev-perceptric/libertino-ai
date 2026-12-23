@@ -5,9 +5,10 @@
 # Python imports
 import os
 
+from django.core.exceptions import ValidationError
+
 # Django imports
 from django.core.validators import validate_email
-from django.core.exceptions import ValidationError
 
 # Third party imports
 from rest_framework import status
@@ -15,14 +16,15 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from plane.authentication.adapter.error import (
+    AUTHENTICATION_ERROR_CODES,
+    AuthenticationException,
+)
+from plane.authentication.rate_limit import AuthenticationThrottle
+
 ## Module imports
 from plane.db.models import User
 from plane.license.models import Instance
-from plane.authentication.adapter.error import (
-    AuthenticationException,
-    AUTHENTICATION_ERROR_CODES,
-)
-from plane.authentication.rate_limit import AuthenticationThrottle
 from plane.license.utils.instance_value import get_configuration_value
 
 
