@@ -58,7 +58,7 @@ export function TextCell(props: Props) {
   });
 
   /** Answers with whether it's fine to move on. What the server says comes later. */
-  const save = (): boolean => {
+  const save = (isEnter = false): boolean => {
     const text = draft?.trim();
     if (text === undefined || text === typed) {
       setDraft(undefined);
@@ -69,11 +69,11 @@ export function TextCell(props: Props) {
     const problem = check?.(text);
     setError(problem);
     if (problem) return false;
-    void send(text);
+    void send(text, isEnter);
     return true;
   };
 
-  const send = async (text: string) => {
+  const send = async (text: string, isEnter: boolean) => {
     saving.current = text;
     const result = await onSave(text);
     saving.current = undefined;
@@ -83,10 +83,11 @@ export function TextCell(props: Props) {
       return;
     }
     setError(t("budgets.failed"));
-    // Back to what needs fixing, unless they're busy somewhere else
+    // Enter moved them on, so back to what needs fixing, unless they started on something else. After Tab they stay where
+    // they went, or a server that keeps refusing would hold them here
     const active = document.activeElement;
-    if (!active || active === document.body || (active instanceof HTMLInputElement && !active.value))
-      inputRef.current?.focus();
+    const isIdle = !active || active === document.body || (active instanceof HTMLInputElement && !active.value);
+    if (isEnter && isIdle) inputRef.current?.focus();
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -98,7 +99,7 @@ export function TextCell(props: Props) {
       isStarting.current = draft !== typed;
       setDraft(typed);
       setError(undefined);
-    } else if (save()) onDone?.();
+    } else if (save(true)) onDone?.();
   };
 
   return (
@@ -134,7 +135,7 @@ export function TextCell(props: Props) {
           setDraft(e.target.value);
           setError(undefined);
         }}
-        onBlur={save}
+        onBlur={() => save()}
         onKeyDown={handleKeyDown}
         className={cn(
           "h-10 w-full min-w-0 rounded-sm bg-transparent px-3 text-body-xs-regular text-ellipsis text-primary -outline-offset-2 outline-none placeholder:text-placeholder hover:bg-layer-transparent-hover focus:bg-transparent focus:outline-2 focus:outline-accent-strong focus:outline-solid",

@@ -30,11 +30,13 @@ export const useNavigationGroups = () => {
         const allowed = items.filter(({ access }) => allowPermissions(access, EUserPermissionsLevel.WORKSPACE, slug));
         const movable = allowed
           .filter((item) => canHideNavigationItem(item.key))
-          .map((item) => ({
-            ...item,
-            isPinned: preferences.items[item.key]?.is_pinned ?? false,
-            sortOrder: preferences.items[item.key]?.sort_order ?? 0,
-          }));
+          .map((item) => {
+            const preference = preferences.items[item.key];
+            return Object.assign({}, item, {
+              isPinned: preference?.is_pinned ?? false,
+              sortOrder: preference?.sort_order ?? 0,
+            });
+          });
         return {
           key,
           labelTranslationKey,
