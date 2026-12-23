@@ -19,6 +19,7 @@ from plane.app.views.budget.base import TEAM, BudgetBaseView, amount_text, refus
 from plane.app.views.budget.detail import MAX_AHEAD, BudgetDetailView
 from plane.db.models import Billing, BudgetKind, PeriodLength, PeriodState, PriceUnit, ServicePeriod
 from plane.utils.budget_history import record_correction, record_period
+from plane.utils.budget_limits import budget_changed
 from plane.utils.budget_periods import (
     arrange_periods,
     by_the_day,
@@ -131,6 +132,7 @@ class CorrectionEndpoint(BudgetDetailView):
         row.save(update_fields=[*fields, "updated_at", "updated_by"])
         row.service.budget = budget
         record_correction(row, before, actor=self.request.user)
+        budget_changed(budget.id)
 
     @allow_permission(TEAM, level="WORKSPACE")
     def put(self, request, slug, budget_id, period_id, line_id):

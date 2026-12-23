@@ -40,6 +40,7 @@ from plane.utils.budget_history import (
     record_section,
     section_facts,
 )
+from plane.utils.budget_limits import budget_changed
 from plane.utils.budget_periods import TERMS, change_terms, retainer_periods, start_line, stop_line
 from plane.utils.client_portal import person_name
 
@@ -187,6 +188,7 @@ class BudgetLinesEndpoint(BudgetDetailView):
                 for line in lines:
                     start_line(line, applies_from, today)
             record_new_lines(budget, lines, actor=request.user, month=month_changed(lines[0], applies_from, today))
+            budget_changed(budget.id)
         return self.detail(budget_id, status.HTTP_201_CREATED)
 
 
@@ -220,6 +222,7 @@ class BudgetLineEndpoint(BudgetDetailView):
             self.change_one_off(budget, line, data)
         month = month_changed(line, data.get("applies_from", "next"), self.day_there(budget))
         record_line(line, before, actor=self.request.user, month=month)
+        budget_changed(budget.id)
 
     def change_one_off(self, budget, line, data):
         time = list(live_time().filter(service=line).values_list("minutes", "billable_minutes"))
@@ -300,6 +303,7 @@ class BudgetLineEndpoint(BudgetDetailView):
             line.work_items.all().delete()
             line.budget = budget
             record_deleted_line(line, actor=request.user)
+            budget_changed(budget.id)
             line.delete()
         return self.detail(budget_id)
 

@@ -442,6 +442,10 @@ def arrange_periods(budget, through: date | None = None, skip_missed: bool = Fal
         for line in lines:
             line.budget = budget
         add_to_periods(lines, opening)
+        # It builds on this file
+        from plane.utils.budget_limits import budget_changed
+
+        budget_changed(budget.id)
 
 
 def remove_periods(periods) -> None:

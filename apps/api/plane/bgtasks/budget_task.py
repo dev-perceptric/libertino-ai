@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Opens and closes the months of retainers."""
+"""Opens and closes the months of retainers, and says when a budget is nearly used up."""
 
 # Django imports
 from django.db import transaction
@@ -13,6 +13,7 @@ from celery import shared_task
 # Module imports
 from plane.db.models import BudgetPeriod, PeriodState, Workspace
 from plane.utils import budget_periods
+from plane.utils.budget_limits import warn
 from plane.utils.exception_logger import log_exception
 from plane.utils.modules import module_on
 from plane.utils.time_tracking import latest_date
@@ -47,3 +48,13 @@ def run_retainers():
                 budget_periods.close_periods(workspace)
         except Exception as error:
             log_exception(error)
+
+
+@shared_task
+def check_budget(budget_id):
+    """Tell the owner and the client when enough of a budget is used. Runs after every change of its numbers."""
+    try:
+        with transaction.atomic():
+            warn(budget_id)
+    except Exception as error:
+        log_exception(error)
