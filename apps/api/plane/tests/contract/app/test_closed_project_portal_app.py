@@ -16,7 +16,6 @@ from django.utils import timezone
 from plane.db.models import (
     ClientCompanyProject,
     ClientWorkItem,
-    FileAsset,
     Intake,
     IntakeIssue,
     IssueComment,
@@ -164,8 +163,7 @@ class TestWriting:
         assert request.issue.name == "New menu" and mail.outbox == []
 
     def test_an_upload_that_was_under_way_is_refused(self, admin, portal, web, cleo, shared):
-        asset = add_file(shared.issue, cleo, "late.png")
-        FileAsset.objects.filter(pk=asset.id).update(is_uploaded=False)
+        asset = add_file(shared.issue, cleo, "late.png", is_uploaded=False)
         _close(admin, web, True)
         assert portal.patch(f"{PORTAL}/files/{asset.id}/").status_code == 403
         assert ClientWorkItem.objects.get(pk=shared.id).client_files == []

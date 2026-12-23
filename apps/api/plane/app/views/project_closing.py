@@ -46,6 +46,9 @@ class ProjectCloseEndpoint(BaseAPIView):
         is_public = project.network == ProjectNetwork.PUBLIC.value
         return role == ROLE.ADMIN.value or (role == ROLE.MEMBER.value and is_public)
 
+    def respond(self, slug, project_id):
+        return Response(closing_data(self.get_project(slug, project_id), self.request.user))
+
     def handle_exception(self, exc):
         if isinstance(exc, ClosingError):
             return Response({"error": str(exc)}, status=exc.status)
@@ -53,7 +56,7 @@ class ProjectCloseEndpoint(BaseAPIView):
 
     @allow_permission(EVERYONE, level="WORKSPACE")
     def get(self, request, slug, project_id):
-        return Response(closing_data(self.get_project(slug, project_id), request.user))
+        return self.respond(slug, project_id)
 
     @allow_permission(EVERYONE, level="WORKSPACE")
     def post(self, request, slug, project_id):
@@ -67,12 +70,12 @@ class ProjectCloseEndpoint(BaseAPIView):
             client_keeps_access=keeps_access,
             resolve=request.data.get("resolve", []),
         )
-        return self.get(request, slug, project_id=project_id)
+        return self.respond(slug, project_id)
 
     @allow_permission(EVERYONE, level="WORKSPACE")
     def delete(self, request, slug, project_id):
         reopen_project(self.get_project(slug, project_id), actor=request.user)
-        return self.get(request, slug, project_id=project_id)
+        return self.respond(slug, project_id)
 
 
 class ClientArchiveEndpoint(ClientsBaseView):

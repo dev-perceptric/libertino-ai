@@ -11,13 +11,15 @@ import pytest
 from django.utils import timezone
 
 from plane.db.models import (
+    FileAsset,
     Intake,
     IntakeIssue,
+    Issue,
     IssueComment,
-    FileAsset,
     Project,
     ProjectClosing,
     ReviewRound,
+    State,
     TimeEntry,
     Timer,
     UserFavorite,
@@ -72,12 +74,8 @@ def busy(web, bakery, cleo, item, ws):
     review = send_review(share(add_item(web, "Menu", "started"), bakery), sent_by=ws.owner)
     # A request that waits in Intake is no open work yet
     request = _add_request(web, bakery, cleo)
-    request.issue.state.__class__.all_state_objects.create(
-        name="Triage", group="triage", project=web, workspace=ws, color="#000"
-    )
-    request.issue.__class__.objects.filter(pk=request.issue_id).update(
-        state=request.issue.state.__class__.triage_objects.get(project=web)
-    )
+    triage = State.all_state_objects.create(name="Triage", group="triage", project=web, workspace=ws, color="#000")
+    Issue.objects.filter(pk=request.issue_id).update(state=triage)
     log_hours(item)
     return review
 
@@ -118,7 +116,7 @@ class TestClosing:
         UserFavorite.objects.create(
             user=ws.owner, workspace=ws, project=web, entity_type="project", entity_identifier=web.id
         )
-        states = set(web.project_issue.values_list("id", "state_id"))
+        states = set(Issue.objects.filter(project=web).values_list("id", "state_id"))
         response = _close(admin, web, client_keeps_access=False)
         assert response.status_code == 200, response.data
         data = response.data
@@ -126,7 +124,7 @@ class TestClosing:
         web.refresh_from_db()
         assert web.archived_at is not None
         assert TimeEntry.objects.count() == 1 and IssueComment.objects.count() == 1 and FileAsset.objects.count() == 1
-        assert set(web.project_issue.values_list("id", "state_id")) == states
+        assert set(Issue.objects.filter(project=web).values_list("id", "state_id")) == states
         assert ReviewRound.objects.filter(decision="").count() == 1
         # As with archiving
         assert not UserFavorite.objects.exists()
