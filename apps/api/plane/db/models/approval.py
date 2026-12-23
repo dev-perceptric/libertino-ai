@@ -52,6 +52,8 @@ class Approval(BaseModel):
         ]
         indexes = [
             models.Index(fields=["workspace", "state"], name="approval_workspace_state_idx"),
+            # A module answers by its record, without the workspace
+            models.Index(fields=["record_id"], name="approval_record_idx"),
         ]
         verbose_name = "Approval"
         verbose_name_plural = "Approvals"
