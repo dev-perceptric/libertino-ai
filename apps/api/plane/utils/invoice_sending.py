@@ -1,0 +1,385 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+"""Sending an invoice: it gets its number, and from then on nothing on it changes.
+
+Everything between the locks and the commit is sums and saves. The PDF is made and mailed afterwards, see
+``plane.bgtasks.invoice_task``, so a slow mail server never holds anybody's invoice.
+"""
+
+# Python imports
+import re
+import secrets
+from collections import defaultdict
+from dataclasses import asdict, dataclass
+from datetime import date, timedelta
+from decimal import Decimal
+
+# Django imports
+from django.db import transaction
+from django.utils import timezone
+
+# Module imports
+from plane.bgtasks.invoice_task import TEMPLATE, deliver_invoice
+from plane.db.models import (
+    ClientCompany,
+    Invoice,
+    InvoiceEmail,
+    InvoiceKind,
+    InvoiceLine,
+    InvoiceState,
+    InvoiceTime,
+    TaxRate,
+    TimeEntry,
+)
+from plane.utils.activity import Change, record_activity
+from plane.utils.billing import billing_settings, missing_for
+from plane.utils.budget import ZERO, decimals
+from plane.utils.budget_limits import budget_changed
+from plane.utils.budget_periods import day_name, today_in
+from plane.utils.client_portal import person_name
+from plane.utils.documents import DocumentError, UnsupportedLetters, render_pdf
+from plane.utils.invoice_content import draft_content, frozen_content
+from plane.utils.invoices import (
+    InvoiceConflict,
+    InvoiceRefusal,
+    LiveDraft,
+    OverAgreed,
+    follow_one,
+    lock_budgets,
+    money_words,
+    save_live,
+)
+from plane.utils.numbers import next_number
+from plane.utils.payments import settle
+
+CHANGED = "Someone changed this draft while you were working. Here's the newest version."
+MOST_RECIPIENTS = 10
+
+
+@dataclass(frozen=True)
+class Recipient:
+    email: str
+    name: str = ""
+
+
+@dataclass(frozen=True)
+class Plan:
+    """What someone chose in the Send window."""
+
+    version: int
+    total: Decimal
+    # "email", or "self" for who sends it themselves
+    how: str
+    recipients: tuple[Recipient, ...] = ()
+    message: str = ""
+    on: date | None = None
+    due_date: date | None = None
+    # More of a fixed price than was agreed is fine
+    is_confirmed: bool = False
+
+
+def send(
+    invoice_id,
+    *,
+    by,
+    version,
+    total,
+    how,
+    recipients=(),
+    message="",
+    on=None,
+    due_date=None,
+    is_confirmed=False,
+) -> Invoice:
+    """Send a draft. ``version`` and ``total`` are what the sender saw. Without ``by`` it goes out by itself."""
+    plan = Plan(version, total, how, tuple(recipients), message.strip(), on, due_date, is_confirmed)
+    check_letters(invoice_id)
+    with transaction.atomic():
+        draft = hold(invoice_id)
+        if draft.state == InvoiceState.SCHEDULED:
+            raise InvoiceConflict("scheduled", f"This goes out by itself on {day_name(draft.send_on)}.")
+        live = _checked(draft, plan, today_in(draft.workspace))
+        return _send(draft, live, plan, by)
+
+
+def check_letters(invoice_id) -> None:
+    """Find letters the PDF can't show before there's a number. That takes seconds, so nothing is locked yet."""
+    draft = _with_related(Invoice.objects).filter(pk=invoice_id, sent_at__isnull=True).first()
+    if draft is None:
+        return
+    content = draft_content(draft, follow_one(draft))
+    try:
+        render_pdf(draft.workspace, TEMPLATE, content, language=content["language"])
+    except UnsupportedLetters as error:
+        raise InvoiceRefusal(str(error))
+    except DocumentError:
+        # Nobody can tell just now. The invoice goes out, and its PDF is tried again after that
+        pass
+
+
+def _with_related(invoices):
+    return invoices.select_related("workspace", "client__workspace", "client__tax_rate", "owner", "credits", "replaces")
+
+
+def hold(invoice_id) -> Invoice:
+    """Lock a draft with everything it's made from, in the order everyone takes them."""
+    client_id = Invoice.objects.values_list("client_id", flat=True).get(pk=invoice_id)
+    ClientCompany.objects.select_for_update(no_key=True, of=("self",)).get(pk=client_id)
+    draft = _with_related(Invoice.objects.select_for_update(no_key=True, of=("self",))).get(pk=invoice_id)
+    if draft.sent_at:
+        who = person_name(draft.sent_by) if draft.sent_by else ""
+        raise InvoiceConflict("sent", f"{who} already sent this." if who else "This went out already.")
+    times = InvoiceTime.objects.filter(line__invoice=draft)
+    lines = InvoiceLine.objects.filter(invoice=draft)
+    lock_budgets(set(lines.filter(budget__isnull=False).values_list("budget_id", flat=True)))
+    entries = TimeEntry.objects.filter(id__in=times.filter(entry__isnull=False).values("entry_id"))
+    rates = TaxRate.objects.filter(id__in=lines.filter(tax_rate__isnull=False).values("tax_rate_id"))
+    for rows in (entries, rates):
+        list(rows.select_for_update(no_key=True, of=("self",)).order_by("id").values_list("id", flat=True))
+    return draft
+
+
+# Before it goes
+
+
+def _checked(draft, plan, today) -> LiveDraft:
+    """What it comes to now, or why it can't go out."""
+    live = follow_one(draft)
+    if draft.version != plan.version:
+        raise InvoiceConflict("changed", CHANGED)
+    if live.total != plan.total:
+        total = money_words(live.total, draft.currency)
+        text = f"The total is now {total}, because hours changed. Check it, and send it again."
+        raise InvoiceConflict("changed", text)
+    settings = billing_settings(draft.workspace)
+    missing = what_is_missing(draft, live, settings, has_recipient=plan.how == "self" or bool(plan.recipients))
+    if missing:
+        raise InvoiceConflict("missing", "Something's still missing. Fill it in, and send it again.", missing=missing)
+    check_message(plan.message, settings.bank)
+    if not plan.is_confirmed:
+        check_agreed(draft, live)
+    sent_on = plan.on or draft.date or today
+    due_date = plan.due_date or draft.due_date
+    if due_date and due_date < sent_on:
+        raise InvoiceRefusal("It can't be due before its own date.", field="due_date")
+    return live
+
+
+def what_is_missing(draft, live, settings, has_recipient=None) -> list[dict]:
+    """``has_recipient`` None: whether the client has someone who handles invoices."""
+    missing = missing_for(draft.client, settings, live.rates, with_recipient=has_recipient is None)
+    if has_recipient is False:
+        missing.append({"key": "recipient", "url": None})
+    if all(line.is_empty for line in live.lines):
+        missing.append({"key": "lines", "url": None})
+    return missing
+
+
+def _only_characters(text) -> str:
+    return re.sub(r"[^A-Z0-9]", "", text.upper())
+
+
+def check_message(message, bank) -> None:
+    """Keep the bank account out of an email, however it's spaced."""
+    written = _only_characters(message)
+    iban = _only_characters(bank.get("iban", ""))
+    # Also the account inside the IBAN, without its country and check digits
+    numbers = [iban, iban[4:], iban[8:], _only_characters(bank.get("account_number", ""))]
+    if any(len(number) >= 5 and number in written for number in numbers):
+        text = "Leave your bank details out of the message. They're on the invoice, so a fake email is easier to spot."
+        raise InvoiceRefusal(text, field="message")
+
+
+def check_agreed(draft, live) -> None:
+    """Another invoice may have gone out since, with a part of the same fixed price."""
+    if not live.ledger:
+        return
+    here, confirmed = defaultdict(lambda: ZERO), set()
+    for line in live.lines:
+        for row in line.rows if line.line.budget_id and not line.is_hours else ():
+            key = (row.row.service_id, line.line.month)
+            here[key] += row.usual
+            if line.line.is_over:
+                confirmed.add(key)
+    over = ZERO
+    for key, usual in here.items():
+        sums = live.ledger.lines.get(key)
+        if sums and key not in confirmed:
+            left = sums.fee_left if key[1] else sums.to_invoice
+            over += max(ZERO, usual - left)
+    if over:
+        raise OverAgreed(over, draft.currency)
+
+
+# Going
+
+
+def _send(draft, live, plan, by) -> Invoice:
+    """The caller holds the draft, and checked it."""
+    settings = billing_settings(draft.workspace)
+    sent_on = plan.on or draft.date or today_in(draft.workspace)
+    draft.due_date = plan.due_date or draft.due_date or _due(draft.client, settings, sent_on)
+    draft.date = sent_on
+    _freeze_lines(live)
+    InvoiceEmail.objects.bulk_create(
+        InvoiceEmail(invoice=draft, email=row.email, name=row.name, message=plan.message)
+        for row in (plan.recipients if plan.how == "email" else ())
+    )
+    # As late as it can be: whoever sends another invoice waits for its number until this is saved
+    draft.number = next_number(draft.workspace, draft.kind, on=sent_on)
+    draft.content = frozen_content(draft, live, draft.number, draft.date, draft.due_date, settings)
+    _save_sent(draft, live, by)
+    budget_changed(*{line.line.budget_id for line in live.lines})
+    transaction.on_commit(lambda: deliver_invoice.delay(str(draft.id)), robust=True)
+    return draft
+
+
+def _due(client, settings, sent_on) -> date:
+    days = client.payment_days if client.payment_days is not None else settings.payment_days
+    return sent_on + timedelta(days=days or 0)
+
+
+def _freeze_lines(live) -> None:
+    """Keep what each line takes, at the price it has today."""
+    empty = [line for line in live.lines if line.is_empty]
+    live.lines = [line for line in live.lines if not line.is_empty]
+    if empty:
+        InvoiceLine.objects.filter(id__in=[line.line.id for line in empty]).delete(soft=False)
+    save_live(live)
+    priced = []
+    for line in live.lines:
+        # Someone typed the amount, so there's no price to show
+        if line.is_hours and line.line.is_custom:
+            line.line.price = None
+        for row in line.rows if line.is_hours else ():
+            if row.row.price is None:
+                row.row.price = live.ledger.lines[row.row.service_id, line.line.month].price
+                priced.append(row.row)
+    InvoiceTime.objects.bulk_update(priced, ["price"])
+    InvoiceLine.objects.bulk_update([line.line for line in live.lines], ["price"])
+
+
+def new_token() -> str:
+    """Whoever has it opens the invoice, so nobody can guess it."""
+    return secrets.token_urlsafe(32)
+
+
+def _save_sent(draft, live, by) -> None:
+    draft.subtotal, draft.tax, draft.total = live.subtotal, live.tax, live.total
+    draft.link_token = new_token()
+    draft.send_on, draft.send_plan = None, {}
+    draft.sent_by, draft.sent_at = by, timezone.now()
+    draft.state = InvoiceState.SENT
+    draft.version += 1
+    draft.save(disable_auto_set_user=by is None)
+    if draft.kind == InvoiceKind.INVOICE:
+        settle(draft)
+    record_activity(draft, "sent", actor=by, changes=[Change("number", None, draft.number)])
+
+
+# On another day
+
+
+def _snapshot(live) -> list:
+    """What the sender saw of each line."""
+    return [
+        [str(line.line.id), line.minutes, str(line.price) if line.price is not None else None, str(line.usual)]
+        for line in live.lines
+        if not line.is_empty
+    ]
+
+
+def _looks_the_same(before, now, currency) -> bool:
+    """Whether the hours and prices are still what the sender saw. A cent from rounding isn't a change."""
+    cent = Decimal(1).scaleb(-decimals(currency))
+    return len(before) == len(now) and all(
+        old[:3] == new[:3] and abs(Decimal(old[3]) - Decimal(new[3])) <= cent for old, new in zip(before, now)
+    )
+
+
+def schedule(
+    invoice_id, *, by, send_on, version, total, how, recipients=(), message="", due_date=None, is_confirmed=False
+):
+    """Let a draft go out by itself, in the morning of a day that's still to come."""
+    plan = Plan(version, total, how, tuple(recipients), message.strip(), send_on, due_date, is_confirmed)
+    check_letters(invoice_id)
+    with transaction.atomic():
+        draft = hold(invoice_id)
+        if draft.state == InvoiceState.SCHEDULED:
+            raise InvoiceConflict("scheduled", f"This goes out by itself on {day_name(draft.send_on)}.")
+        if send_on <= today_in(draft.workspace):
+            raise InvoiceRefusal("Pick a day that's still to come.", field="send_on")
+        if draft.is_credit or draft.replaces_id:
+            raise InvoiceRefusal("This one goes out right away. Leave the day empty.", field="send_on")
+        live = _checked(draft, plan, today_in(draft.workspace))
+        # The document has the hours and prices of today, so they count as seen
+        save_live(live)
+        draft.state, draft.send_on = InvoiceState.SCHEDULED, send_on
+        draft.send_plan = {
+            "how": how,
+            "recipients": [asdict(row) for row in plan.recipients],
+            "message": plan.message,
+            "due_date": due_date.isoformat() if due_date else None,
+            "is_confirmed": is_confirmed,
+            "by": str(by.id) if by else None,
+            "lines": _snapshot(live),
+        }
+        draft.version += 1
+        draft.save()
+        record_activity(draft, "scheduled", actor=by, changes=[Change("send_on", None, send_on)])
+    return draft
+
+
+def unschedule(invoice_id, *, by) -> Invoice:
+    """Make it a draft again."""
+    with transaction.atomic():
+        draft = hold(invoice_id)
+        if draft.state == InvoiceState.SCHEDULED:
+            _back_to_draft(draft, by)
+    return draft
+
+
+def _back_to_draft(draft, by):
+    before = draft.send_on
+    draft.state, draft.send_on, draft.send_plan = InvoiceState.DRAFT, None, {}
+    draft.version += 1
+    draft.save(disable_auto_set_user=by is None)
+    record_activity(draft, "updated", actor=by, changes=[Change("send_on", before, None)])
+
+
+@transaction.atomic
+def send_planned(invoice_id) -> tuple[Invoice, str] | None:
+    """Send one that was planned for today. When something changed since, it's a draft again.
+
+    Returns that draft and why, in words for its owner, or None when it went out.
+    """
+    draft = hold(invoice_id)
+    if draft.state != InvoiceState.SCHEDULED:
+        return None
+    today, planned = today_in(draft.workspace), draft.send_plan
+    live, reason = follow_one(draft), None
+    if today - draft.send_on > timedelta(days=2):
+        reason = "It's more than two days late"
+    elif not _looks_the_same(planned["lines"], _snapshot(live), draft.currency):
+        reason = f"The hours or prices on {draft.client.name}'s invoice changed"
+    due_date = date.fromisoformat(planned["due_date"]) if planned["due_date"] else None
+    recipients = tuple(Recipient(**row) for row in planned["recipients"])
+    plan = Plan(
+        *(draft.version, live.total, planned["how"], recipients, planned["message"], draft.send_on, due_date),
+        is_confirmed=planned["is_confirmed"],
+    )
+    if reason is None:
+        try:
+            live = _checked(draft, plan, today)
+        except InvoiceConflict as conflict:
+            reason = "Something's still missing on it" if conflict.detail["code"] == "missing" else None
+            reason = reason or "It bills more than you agreed"
+        except InvoiceRefusal as refusal:
+            reason = refusal.detail["error"].rstrip(".")
+    if reason:
+        _back_to_draft(draft, None)
+        return draft, reason
+    _send(draft, live, plan, None)
+    return None

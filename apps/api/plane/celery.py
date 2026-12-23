@@ -134,6 +134,14 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.budget_task.run_retainers",
         "schedule": crontab(minute="*/15"),  # Midnight is on the quarter hour in every timezone
     },
+    "check-every-hour-to-send-planned-invoices": {
+        "task": "plane.bgtasks.invoice_task.send_scheduled_invoices",
+        "schedule": crontab(minute=5),  # Every hour, because each workspace has its own morning
+    },
+    "check-every-ten-minutes-for-invoices-on-their-way": {
+        "task": "plane.bgtasks.invoice_task.finish_deliveries",
+        "schedule": crontab(minute="*/10"),
+    },
 }
 
 

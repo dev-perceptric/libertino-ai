@@ -46,7 +46,8 @@ def _first(errors, field=None):
     while isinstance(errors, (list, dict)):
         if isinstance(errors, dict):
             name, errors = next(iter(errors.items()))
-            field = field if name == "non_field_errors" else name
+            # In a list it's the position, which says less than the name of the list
+            field = field if name == "non_field_errors" or isinstance(name, int) else name
         else:
             errors = next(row for row in errors if row)
     return str(errors), field
