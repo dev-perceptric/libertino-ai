@@ -15,10 +15,14 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE
 from plane.app.views.base import BaseAPIView
+from plane.app.views.billing.data import invoice_data, with_related
 from plane.app.views.budget.base import ConflictError, refuse
 from plane.app.views.plain_errors import PlainErrors
-from plane.db.models import Budget, ClientCompany, Workspace
-from plane.utils.budget_periods import today_in
+from plane.db.models import Budget, ClientCompany, Invoice, InvoiceState, Workspace
+from plane.db.models.invoice import SENT_STAYS
+from plane.utils.activity import record_activity
+from plane.utils.budget_periods import day_name, today_in
+from plane.utils.invoices import InvoiceConflict, Pick
 from plane.utils.modules import NeedsModule
 from plane.utils.money import Money
 
@@ -29,6 +33,12 @@ class ReaderSerializer(serializers.Serializer):
     """The reader's own day."""
 
     today = serializers.DateField(required=False)
+
+
+class VersionSerializer(serializers.Serializer):
+    """The version of the draft someone was looking at."""
+
+    version = serializers.IntegerField(min_value=1)
 
 
 def _first(errors, field=None):
@@ -91,3 +101,49 @@ class BillingBaseView(PlainErrors, NeedsModule, BaseAPIView):
         client = clients.select_related("tax_rate").get(pk=company_id)
         client.workspace = self.workspace
         return client
+
+    def picks(self, budgets) -> list[Pick]:
+        """What was picked, of budgets this person can bill."""
+        own = self.own_budgets().in_bulk([row["budget_id"] for row in budgets])
+        if len(own) < len(budgets):
+            raise Budget.DoesNotExist
+        return [Pick(own[row["budget_id"]], row["choices"], row["group_by"]) for row in budgets]
+
+    def invoices(self):
+        """Invoices this person can open."""
+        return Invoice.readable_by(self.request.user, self.kwargs["slug"])
+
+    def get_invoice(self, invoice_id):
+        return with_related(self.invoices()).get(pk=invoice_id)
+
+    def answer(self, invoice_id, status_code=status.HTTP_200_OK):
+        return Response(self.data_of(invoice_id), status=status_code)
+
+    def data_of(self, invoice_id):
+        return invoice_data(self.get_invoice(invoice_id), self.money, self.today)
+
+    def draft_to_change(self, invoice_id, needs_version=True):
+        """Hold a draft until this is saved, and see that they looked at the newest version of it."""
+        invoices = Invoice.objects.filter(pk__in=self.invoices().filter(pk=invoice_id).values("pk"))
+        draft = (
+            invoices.select_for_update(no_key=True, of=("self",))
+            .select_related("workspace", "client__workspace", "client__tax_rate", "owner", "credits")
+            .get()
+        )
+        # Someone may have put another budget on it while this waited
+        if not self.money.sees_all and not self.invoices().filter(pk=draft.pk).exists():
+            raise Invoice.DoesNotExist
+        if draft.sent_at:
+            raise InvoiceConflict("sent", SENT_STAYS)
+        if draft.state == InvoiceState.SCHEDULED:
+            text = f"This goes out by itself on {day_name(draft.send_on)}. Make it a draft again to change it."
+            raise InvoiceConflict("scheduled", text)
+        if needs_version and checked(VersionSerializer, self.request.data)["version"] != draft.version:
+            text = "Someone changed this draft while you were working. Here's the newest version."
+            raise InvoiceConflict("changed", text, invoice=self.data_of(invoice_id))
+        return draft
+
+    def save_draft(self, draft, changes=()):
+        draft.version += 1
+        draft.save()
+        record_activity(draft, "updated", actor=self.request.user, changes=changes)

@@ -557,7 +557,7 @@ class TestChanging:
         admin.ok("delete", f"invoices/{again['id']}/")
         # Nothing holds on to the client when they're removed for good
         soft_delete_related_objects("db", "clientcompany", bakery.pk)
-        ClientCompany.objects.filter(pk=bakery.pk).update(deleted_at=timezone.now() - timedelta(days=100))
+        ClientCompany.all_objects.filter(pk=bakery.pk).update(deleted_at=timezone.now() - timedelta(days=100))
         Budget.all_objects.update(deleted_at=timezone.now() - timedelta(days=100))
         hard_delete()
         assert not ClientCompany.all_objects.filter(pk=bakery.pk).exists()

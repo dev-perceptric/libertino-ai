@@ -18,8 +18,8 @@ from plane.tests.contract.app.budget.conftest import (  # noqa: F401
     make_project,
     person,
     web,
+    ws as budget_ws,  # noqa: F401
 )
-from plane.tests.contract.app.budget.conftest import ws as budget_ws  # noqa: F401
 from plane.tests.contract.app.budget.test_portal_budget import contact  # noqa: F401
 from plane.utils.modules import turn_on
 

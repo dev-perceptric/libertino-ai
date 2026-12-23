@@ -15,7 +15,7 @@ number series. Each kind goes by id.
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import timedelta
 from decimal import Decimal
 from uuid import UUID
 
@@ -28,7 +28,6 @@ from rest_framework.exceptions import APIException
 
 # Module imports
 from plane.db.models import (
-    Billing,
     Budget,
     ClientCompany,
     Invoice,
@@ -37,12 +36,11 @@ from plane.db.models import (
     InvoiceTime,
     PriceUnit,
     Service,
-    TaxRate,
     TimeEntry,
 )
 from plane.utils.activity import Change, record_activity
 from plane.utils.billing import billing_settings, rate_for
-from plane.utils.budget import ZERO, decimals, price_of, round_money, unit_minutes
+from plane.utils.budget import ZERO, decimals, round_money, unit_minutes
 from plane.utils.budget_periods import day_name, today_in
 from plane.utils.client_portal import person_name, visible_client_items
 from plane.utils.invoice_sources import Entry, Ledger, Work, claims_of
@@ -236,8 +234,7 @@ def _live_line(line, rows, shares) -> LiveLine:
     if not line.budget_id:
         return stored_line(line)
     if not line.group_by:
-        live = stored_line(line, [LiveRow(row, 0, row.usual) for row in rows])
-        return live
+        return stored_line(line, [LiveRow(row, 0, row.usual) for row in rows])
     rows = [shares.of(row, line.is_over) for row in rows]
     minutes, usual = sum(row.minutes for row in rows), sum((row.usual for row in rows), ZERO)
     quantity, price = (None, None) if line.is_custom else _unit_price(rows, shares.ledger)
@@ -372,7 +369,13 @@ def add_picks(draft, picks, budgets, *, until=None, is_confirmed=False) -> list[
                 continue
             past = max(ZERO, claim.usual - work.left(ledger.lines[claim.service.id]))
             over += past
-            group = Group(claim.service.name, claim.service.budget, claim.service, "", [(claim.service, None, 0, claim.usual)])
+            group = Group(
+                line_text(claim.service),
+                claim.service.budget,
+                claim.service,
+                "",
+                [(claim.service, None, 0, claim.usual)],
+            )
             made.append(_new_line(draft, group, rate, order + len(made), is_over=past > 0))
     if over and not is_confirmed:
         raise OverAgreed(over, draft.currency)
@@ -485,7 +488,9 @@ def _unit(group):
 def regroup(draft, budget, by, *, actor) -> None:
     """Make new lines of the hours of one budget. Texts and amounts that were typed go."""
     live = follow_one(draft)
-    old = [found for found in live.lines if found.line.budget_id == budget.id and found.is_hours and not found.line.is_over]
+    old = [
+        found for found in live.lines if found.line.budget_id == budget.id and found.is_hours and not found.line.is_over
+    ]
     if not old:
         raise InvoiceRefusal("There are no hours of this budget on it.", field="budget_id")
     services = {line.line.id: line.line for line in live.ledger.sums[budget.id].lines}
@@ -521,7 +526,7 @@ def put_in_order(lines) -> None:
 
 
 def bill_over(draft, service, *, actor) -> None:
-    """Bill the hours past the ceiling of this line too. They get a line of their own, also when there are more later."""
+    """Bill the hours past the ceiling of this line too. More of them later go on the same line."""
     live = follow_one(draft)
     pot = live.ledger.pots.get(service.id) if live.ledger else None
     minutes = pot.unbilled(draft.id, today_in(draft.workspace)) if pot else {}
@@ -543,20 +548,14 @@ def bill_over(draft, service, *, actor) -> None:
     record_activity(draft, "updated", actor=actor, changes=[change])
 
 
-def fixed_left(live, line) -> Decimal:
-    """What's left of a fixed price for this line, with the rest of the drafts taken off."""
-    sums = live.ledger.lines[line.line.service_id]
-    return max(ZERO, live.ledger.left(sums) + line.usual)
+def fixed_left(draft, line) -> Decimal:
+    """What this line of a draft can bill of a fixed price before it goes past what was agreed."""
+    budgets = Budget.objects.filter(pk=line.budget_id).select_related("client__workspace")
+    ledger = Ledger(budgets, today_in(draft.workspace))
+    sums = ledger.lines[line.service_id]
+    return max(ZERO, ledger.left(sums) + line.usual)
 
 
 def can_take_budgets(draft) -> bool:
     """An invoice that replaces another, and a credit note, have what's on the one they're about."""
     return draft.kind == InvoiceKind.INVOICE and not draft.replaces_id
-
-
-def is_priced(service) -> bool:
-    return service.billing == Billing.FIXED or bool(price_of(service))
-
-
-def valid_rate(workspace, rate_id) -> TaxRate | None:
-    return TaxRate.objects.filter(workspace=workspace, pk=rate_id).first()

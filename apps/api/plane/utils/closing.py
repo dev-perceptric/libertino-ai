@@ -54,6 +54,9 @@ CANT_DELETE = {
         ClientCompany: "This client has budgets, so they can't be deleted. "
         "Archive them instead: the budgets stay, and their people lose access.",
     },
+    "invoices": {
+        ClientCompany: "This client has invoices, so they can't be deleted. Archive them instead.",
+    },
     "timers": {
         Project: "Someone still has a timer on this project, so it can't be deleted. "
         "Ask them to save or discard it first, or close the project instead.",
@@ -69,6 +72,9 @@ CANT_DELETE_ARCHIVED = {
     },
     "budgets": {
         ClientCompany: "This client has budgets, so they can't be deleted. They stay with your archived clients.",
+    },
+    "invoices": {
+        ClientCompany: "This client has invoices, so they can't be deleted. They stay with your archived clients.",
     },
     "timers": {
         Project: "Someone still has a timer on this project, so it can't be deleted. "

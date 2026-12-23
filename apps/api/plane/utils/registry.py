@@ -18,16 +18,17 @@ CLOSE_CHECKS = [  # CloseCheck classes
     "plane.utils.closing.OpenTimers",
     "plane.utils.repeating_closing.RepeatingWorkCheck",
     "plane.utils.budget_closing.ClientBudgets",
+    "plane.utils.invoice_closing.ClientInvoices",
 ]
 TEMPLATE_PARTS = ["plane.utils.milestones.MilestoneTemplatePart"]  # TemplatePart classes
 PORTAL_SECTIONS = [  # fn(companies, contacts) -> str | None
     "plane.utils.shared_pages.documents_section",
     "plane.utils.portal_budget.budget_section",
 ]
-INVOICE_SOURCES = [
+INVOICE_SOURCES = [  # InvoiceSource classes
     "plane.utils.invoice_sources.Hours",
     "plane.utils.invoice_sources.FixedPrice",
-]  # InvoiceSource classes
+]
 PERIOD_CLOSE_CHECKS = []  # fn(period) -> bool: whether this month of a retainer may close
 
 
