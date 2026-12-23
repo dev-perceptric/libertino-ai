@@ -363,7 +363,8 @@
       "note": "Proč",
       "note_hint": "Klient to uvidí na dobropisu.",
       "pick_line": "Vyberte aspoň jednu položku.",
-      "create": "Vytvořit dobropis"
+      "create": "Vytvořit dobropis",
+      "part_hint": "Práce zůstane vyfakturovaná. Chcete-li ji fakturovat znovu, dobropisujte celou položku."
     },
     "fix": {
       "action": "Opravit chybu",

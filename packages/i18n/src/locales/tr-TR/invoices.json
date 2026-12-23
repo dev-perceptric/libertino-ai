@@ -363,7 +363,8 @@
       "note": "Neden",
       "note_hint": "Müşteriniz bunu alacak dekontunda okur.",
       "pick_line": "En az bir satır seçin.",
-      "create": "Alacak dekontunu oluştur"
+      "create": "Alacak dekontunu oluştur",
+      "part_hint": "İş faturalanmış kalır. Yeniden faturalamak için satırın tamamını alacaklandırın."
     },
     "fix": {
       "action": "Hatayı düzelt",

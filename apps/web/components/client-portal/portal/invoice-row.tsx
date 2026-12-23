@@ -53,6 +53,8 @@ export function PortalInvoiceItem({ invoice }: { invoice: TPortalInvoiceRow }) {
   const { t } = useTranslation();
   // derived values
   const isOpen = state === "to_pay" || state === "partly_paid";
+  // Something is paid or credited already
+  const isLess = isOpen && Number(still_to_pay) !== Number(total);
   const details = [
     formatDay(date),
     portal.companies.length > 1 && company_name,
@@ -72,13 +74,13 @@ export function PortalInvoiceItem({ invoice }: { invoice: TPortalInvoiceRow }) {
             {details.filter(Boolean).join(" · ")}
           </span>
         </span>
-        <span className="flex items-center gap-3">
+        <span className="ms-auto flex items-center gap-3">
           <PortalInvoiceBadge invoice={invoice} />
           <span className="flex flex-col items-end">
             <span className="text-body-sm-medium whitespace-nowrap text-primary tabular-nums">
               {formatMoney(total, currency)}
             </span>
-            {state === "partly_paid" && still_to_pay && (
+            {isLess && still_to_pay && (
               <span className="text-caption-md-regular whitespace-nowrap text-tertiary tabular-nums">
                 {t("portal_invoices.to_pay", { amount: formatMoney(still_to_pay, currency) })}
               </span>

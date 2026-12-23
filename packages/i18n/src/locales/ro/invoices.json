@@ -363,7 +363,8 @@
       "note": "Motiv",
       "note_hint": "Clientul citește asta pe nota de credit.",
       "pick_line": "Alegeți cel puțin o linie.",
-      "create": "Creează nota de credit"
+      "create": "Creează nota de credit",
+      "part_hint": "Munca rămâne facturată. Pentru a o factura din nou, creditați toată linia."
     },
     "fix": {
       "action": "Corectează o greșeală",

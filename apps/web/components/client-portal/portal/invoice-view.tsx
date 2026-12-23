@@ -61,7 +61,7 @@ export function PortalInvoiceView({ invoice, source, getInvoicePath }: Props) {
   const pdf = usePdf(() => portalInvoiceService.pdf(source), invoice.number);
   const { t } = useTranslation();
   // derived values
-  const { state, company_name, corrects_number, credit_notes, currency, can_ask } = invoice;
+  const { state, corrects_number, credit_notes, currency, can_ask } = invoice;
   const isOpen = state === "to_pay" || state === "partly_paid";
   // The team looking along isn't the client who opened it
   const isPreview = source.token === undefined && Boolean(source.preview);
@@ -154,7 +154,12 @@ export function PortalInvoiceView({ invoice, source, getInvoicePath }: Props) {
         </section>
       )}
       <InvoiceDocument content={invoice.content} style={invoice.style} onOpenFile={(file) => void openFile(file)} />
-      <AskDialog source={source} companyName={company_name} isOpen={isAsking} onClose={() => setIsAsking(false)} />
+      <AskDialog
+        source={source}
+        companyName={invoice.content.seller.name}
+        isOpen={isAsking}
+        onClose={() => setIsAsking(false)}
+      />
     </div>
   );
 }

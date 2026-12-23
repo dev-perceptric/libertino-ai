@@ -9,7 +9,7 @@ import { PDFParse } from "pdf-parse";
 import { describe, expect, it } from "vitest";
 import { formatFor, LANGUAGES } from "@/lib/documents/format";
 import type { TDocumentLanguage } from "@/lib/documents/format";
-import { addressLines, formatPercent, formatQuantity } from "@/lib/documents/invoice-format";
+import { addressLines, formatHours, formatPercent, formatQuantity } from "@/lib/documents/invoice-format";
 import { renderDocument } from "@/lib/documents/render";
 import { INVOICE_TEXTS } from "@/lib/documents/texts/invoice";
 
@@ -264,5 +264,13 @@ describe("the words around an invoice", () => {
     expect(formatQuantity("38", "hour", "en")).toBe("38 hr");
     expect(formatQuantity("1.25", "piece", "de")).toBe("1,25");
     expect(formatQuantity("2", "day", "en")).toBe("2 days");
+  });
+
+  it.each([
+    [2280, "38 hr"],
+    [665, "11 hr 5 min"],
+    [45, "45 min"],
+  ])("writes %i minutes as hours and minutes", (minutes, text) => {
+    expect(formatHours(minutes, "en")).toBe(text);
   });
 });

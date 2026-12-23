@@ -363,7 +363,8 @@
       "note": "Waarom",
       "note_hint": "Je klant leest dit op de creditnota.",
       "pick_line": "Kies minstens één regel.",
-      "create": "Maak de creditnota"
+      "create": "Maak de creditnota",
+      "part_hint": "Het werk blijft gefactureerd. Wil je het opnieuw factureren, crediteer dan de hele regel."
     },
     "fix": {
       "action": "Fout herstellen",

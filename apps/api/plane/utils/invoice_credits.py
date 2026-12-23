@@ -55,7 +55,7 @@ def _hold(invoice_id) -> Invoice:
 def make_credit(invoice_id, picks: list[CreditPick], *, by, note="") -> Invoice:
     """Make a draft credit note for these lines of a sent invoice."""
     invoice = _hold(invoice_id)
-    lines, left = invoice.lines.select_related("tax_rate").in_bulk(), _left_of(invoice)
+    lines, left = invoice.lines.select_related("tax_rate").in_bulk(), left_of(invoice)
     if any(pick.line_id not in lines for pick in picks):
         raise InvoiceLine.DoesNotExist
     picked = {pick.line_id: pick for pick in picks}
@@ -126,7 +126,7 @@ def _rows_by_line(invoice) -> dict[UUID, list[InvoiceTime]]:
     return rows
 
 
-def _left_of(invoice) -> dict[UUID, Decimal]:
+def left_of(invoice) -> dict[UUID, Decimal]:
     """What's left to credit on each line."""
     left = dict(invoice.lines.values_list("id", "amount"))
     credited = InvoiceLine.objects.filter(credits_line__invoice=invoice, invoice__sent_at__isnull=False)

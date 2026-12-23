@@ -363,7 +363,8 @@
       "note": "Motivo",
       "note_hint": "Seu cliente lê isto na nota de crédito.",
       "pick_line": "Escolha pelo menos uma linha.",
-      "create": "Criar a nota de crédito"
+      "create": "Criar a nota de crédito",
+      "part_hint": "O trabalho continua faturado. Para faturá-lo de novo, credite a linha inteira."
     },
     "fix": {
       "action": "Corrigir um erro",

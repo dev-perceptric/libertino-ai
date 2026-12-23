@@ -303,7 +303,7 @@ function SendForm(props: TFormProps) {
               maxLength={2000}
               label={t("invoices.send.message")}
               placeholder={t("invoices.send.message_placeholder")}
-              description={t("invoices.send.message_hint")}
+              description={isInvoice ? t("invoices.send.message_hint") : undefined}
               value={message}
               onChange={(e) => {
                 setMessage(e.target.value);
@@ -318,10 +318,16 @@ function SendForm(props: TFormProps) {
                 placeholder: t("invoices.send.pick_day"),
                 minDate: getTomorrow(),
               })
-            : renderDay("date", t("invoices.send.date"), date ?? today(), setDate, {
-                placeholder: t("invoices.send.pick_day"),
-                maxDate: parseDay(today()),
-              })}
+            : renderDay(
+                "date",
+                t(isInvoice ? "invoices.send.date" : "invoices.document.date"),
+                date ?? today(),
+                setDate,
+                {
+                  placeholder: t("invoices.send.pick_day"),
+                  maxDate: parseDay(today()),
+                }
+              )}
           {isInvoice &&
             renderDay("due_date", t("invoices.send.due_date"), dueDate, setDueDate, {
               placeholder: t("invoices.edit.after_days", { count: days ?? 0 }),

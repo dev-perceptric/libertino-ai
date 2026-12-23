@@ -17,7 +17,7 @@ type TStep = { key: string; label: string; note: string; isDone: boolean };
 
 /** Sent, opened, paid: how far an invoice got. */
 export function InvoiceTimeline({ invoice }: { invoice: TInvoice }) {
-  const { kind, state, sent_at, opened_at, still_to_pay, currency } = invoice;
+  const { kind, state, sent_at, opened_at, still_to_pay, total, currency } = invoice;
   // hooks
   const { formatAgo } = useDates();
   const formatMoney = useMoney();
@@ -25,9 +25,11 @@ export function InvoiceTimeline({ invoice }: { invoice: TInvoice }) {
 
   const getPaidNote = (): string => {
     if (state === "credited") return t("invoices.sent.credited");
-    if (state === "partly_paid")
-      return t("invoices.sent.partly_paid", { amount: formatMoney(still_to_pay ?? "0", currency) });
-    return state === "paid" ? "" : t("invoices.sent.not_paid");
+    if (state === "paid") return "";
+    // Partly paid, or partly credited
+    if (still_to_pay && Number(still_to_pay) !== Number(total))
+      return t("invoices.sent.partly_paid", { amount: formatMoney(still_to_pay, currency) });
+    return t("invoices.sent.not_paid");
   };
 
   const steps: TStep[] = [

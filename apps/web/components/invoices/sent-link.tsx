@@ -15,7 +15,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TInvoice } from "@plane/types";
 import { copyUrlToClipboard } from "@plane/utils";
 // hooks
-import { invoiceService } from "@/hooks/use-invoices";
+import { invoiceService, useInvoiceAccess } from "@/hooks/use-invoices";
 // local imports
 import { useShowProblem } from "./helper";
 
@@ -23,11 +23,12 @@ type Props = { workspaceSlug: string; invoice: TInvoice; show: (invoice: TInvoic
 
 /** The link that opens it without signing in. A new one stops the old one, for when it went to the wrong person. */
 export function SentLink({ workspaceSlug, invoice, show }: Props) {
-  const { link, can_send } = invoice;
+  const { link } = invoice;
   // states
   const [isAsking, setIsAsking] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   // hooks
+  const { seesAll } = useInvoiceAccess(workspaceSlug);
   const showProblem = useShowProblem();
   const { t } = useTranslation();
   if (!link) return null;
@@ -68,7 +69,7 @@ export function SentLink({ workspaceSlug, invoice, show }: Props) {
           label={t("invoices.sent.copy_link")}
           onClick={() => void handleCopy()}
         />
-        {can_send && (
+        {seesAll && (
           <Button
             variant="tertiary"
             size="md"

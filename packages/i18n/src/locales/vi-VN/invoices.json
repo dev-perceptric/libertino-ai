@@ -363,7 +363,8 @@
       "note": "Lý do",
       "note_hint": "Khách hàng đọc nội dung này trên phiếu ghi có.",
       "pick_line": "Chọn ít nhất một dòng.",
-      "create": "Tạo phiếu ghi có"
+      "create": "Tạo phiếu ghi có",
+      "part_hint": "Công việc vẫn coi là đã xuất hóa đơn. Để tính lại, hãy ghi có toàn bộ dòng."
     },
     "fix": {
       "action": "Sửa sai sót",

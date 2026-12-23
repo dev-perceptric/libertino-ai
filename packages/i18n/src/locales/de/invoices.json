@@ -363,7 +363,8 @@
       "note": "Grund",
       "note_hint": "Ihr Kunde liest das auf der Gutschrift.",
       "pick_line": "Wählen Sie mindestens eine Position.",
-      "create": "Gutschrift erstellen"
+      "create": "Gutschrift erstellen",
+      "part_hint": "Die Arbeit bleibt abgerechnet. Um sie erneut abzurechnen, schreiben Sie die ganze Position gut."
     },
     "fix": {
       "action": "Fehler beheben",

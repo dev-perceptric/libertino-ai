@@ -78,6 +78,7 @@ function InvoiceView({ workspaceSlug, invoice, show: showInvoice }: TViewProps) 
     void reloadHistory();
   };
   const draft = useDraft(workspaceSlug, invoice, show);
+  const { seesAll } = useInvoiceAccess(workspaceSlug);
   const showProblem = useShowProblem();
   const getTitle = useInvoiceTitle();
   const { t } = useTranslation();
@@ -88,7 +89,9 @@ function InvoiceView({ workspaceSlug, invoice, show: showInvoice }: TViewProps) 
   const isDraft = state === "draft";
   // The two drafts of a fix are sent from the new invoice
   const canSend = isDraft && can_send && !(invoice.kind === "credit_note" && invoice.goes_with);
-  const canCredit = isSent && can_send && invoice.kind === "invoice" && state !== "credited";
+  const canCredit = isSent && seesAll && invoice.kind === "invoice" && state !== "credited";
+  // A fix credits all of it, so nothing can be credited yet
+  const canFix = canCredit && !invoice.credit_notes.some((note) => note.state !== "draft");
   const pdf = usePdf(() => invoiceService.pdf(workspaceSlug, invoice.id), title);
   const review = readReview(hash);
   const position = review.indexOf(invoice.id);
@@ -200,19 +203,19 @@ function InvoiceView({ workspaceSlug, invoice, show: showInvoice }: TViewProps) 
                     label={pdfLabel}
                     onClick={() => void pdf.download()}
                   />
+                  {canFix && (
+                    <MenuItem
+                      icon={<Icon icon={EditOutline} />}
+                      label={t("invoices.fix.action")}
+                      onClick={() => setOpen("fix")}
+                    />
+                  )}
                   {canCredit && (
-                    <>
-                      <MenuItem
-                        icon={<Icon icon={EditOutline} />}
-                        label={t("invoices.fix.action")}
-                        onClick={() => setOpen("fix")}
-                      />
-                      <MenuItem
-                        icon={<Icon icon={UndoOutline} />}
-                        label={t("invoices.credit.action")}
-                        onClick={() => setOpen("credit")}
-                      />
-                    </>
+                    <MenuItem
+                      icon={<Icon icon={UndoOutline} />}
+                      label={t("invoices.credit.action")}
+                      onClick={() => setOpen("credit")}
+                    />
                   )}
                   {isDraft && can_edit && (
                     <MenuItem
