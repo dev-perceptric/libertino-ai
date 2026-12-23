@@ -26,32 +26,23 @@ import { SharePageDialog } from "./share-dialog";
 
 type Props = { page: TPageInstance };
 
-/** In the bar above a page, for admins. The line above the text says who reads along. */
-export const PageSharingControl = observer(function PageSharingControl(props: Props) {
-  const { page } = props;
+/** For admins, when the project has a client. `open` is missing for everyone else. */
+export const useSharePageDialog = (page: TPageInstance): { open?: () => void; dialog: React.ReactNode } => {
   // states
   const [isOpen, setIsOpen] = useState(false);
   // hooks
   const { workspaceSlug, projectId } = useParams();
   const { data, refresh } = usePageShare(workspaceSlug?.toString(), projectId?.toString(), page.id);
-  const { t } = useTranslation();
 
-  if (!data?.can_share || !data.clients.length || !page.id || page.archived_at) return null;
+  if (!data?.can_share || !data.clients.length || !page.id || page.archived_at) return { dialog: null };
 
-  return (
-    <>
-      <Button
-        variant="secondary"
-        size="sm"
-        stretch="auto"
-        icon={<Icon icon={ShareOutline} />}
-        label={t("shared_pages.share.action")}
-        onClick={() => {
-          // Someone may have made the page private or public in the meantime
-          void refresh();
-          setIsOpen(true);
-        }}
-      />
+  return {
+    open: () => {
+      // Someone may have made the page private or public in the meantime
+      void refresh();
+      setIsOpen(true);
+    },
+    dialog: (
       <SharePageDialog
         isOpen={isOpen}
         workspaceSlug={workspaceSlug?.toString() ?? ""}
@@ -61,7 +52,31 @@ export const PageSharingControl = observer(function PageSharingControl(props: Pr
         onClose={() => setIsOpen(false)}
         onChanged={refresh}
       />
-    </>
+    ),
+  };
+};
+
+/** In the bar above a page. A phone has no room for it there, the page's menu has it too. */
+export const PageSharingControl = observer(function PageSharingControl(props: Props) {
+  const { page } = props;
+  // hooks
+  const { open, dialog } = useSharePageDialog(page);
+  const { t } = useTranslation();
+
+  if (!open) return null;
+
+  return (
+    <div className="hidden md:flex">
+      <Button
+        variant="secondary"
+        size="sm"
+        stretch="auto"
+        icon={<Icon icon={ShareOutline} />}
+        label={t("shared_pages.share.action")}
+        onClick={open}
+      />
+      {dialog}
+    </div>
   );
 });
 
