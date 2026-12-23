@@ -130,6 +130,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.ai_task.clear_old_suggestions",
         "schedule": crontab(hour=4, minute=0),  # UTC 04:00
     },
+    "check-every-fifteen-minutes-to-open-and-close-months": {
+        "task": "plane.bgtasks.budget_task.run_retainers",
+        "schedule": crontab(minute="*/15"),  # Midnight is on the quarter hour in every timezone
+    },
 }
 
 

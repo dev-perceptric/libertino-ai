@@ -21,6 +21,7 @@ CLOSE_CHECKS = [  # CloseCheck classes
 ]
 TEMPLATE_PARTS = ["plane.utils.milestones.MilestoneTemplatePart"]  # TemplatePart classes
 PORTAL_SECTIONS = ["plane.utils.shared_pages.documents_section"]  # fn(companies, contacts) -> str | None
+PERIOD_CLOSE_CHECKS = []  # fn(period) -> bool: whether this month of a retainer may close
 
 
 def load(paths):

@@ -3,6 +3,7 @@
 # See the LICENSE file for details.
 
 import pytest
+from freezegun import freeze_time
 from rest_framework.test import APIClient
 
 from plane.db.models import ClientCompany, ClientCompanyProject, ClientWorkItem, Issue, TimeEntry
@@ -23,6 +24,9 @@ HOUR = 60
 class Person(APIClient):
     """Someone who is signed in, with short ways to do what people do on the budget pages."""
 
+    # The day it is for whoever is reading. The ``clock`` moves it
+    today = TODAY
+
     def __init__(self, user, base=BASE):
         super().__init__()
         self.user = user
@@ -31,7 +35,7 @@ class Person(APIClient):
 
     def call(self, method, path, data=None):
         mark = "&" if "?" in path else "?"
-        return getattr(self, method)(f"{self.base}/{path}{mark}today={TODAY}", data, format="json")
+        return getattr(self, method)(f"{self.base}/{path}{mark}today={self.today}", data, format="json")
 
     def ok(self, method, path, data=None):
         response = self.call(method, path, data)
@@ -41,8 +45,19 @@ class Person(APIClient):
     def make_budget(self, lines=(), **fields):
         return self.ok("post", "budgets/", {"name": "Website", "lines": list(lines), **fields})
 
-    def budget(self, budget):
-        return self.ok("get", f"budgets/{budget['id']}/")
+    def budget(self, budget, period=None):
+        return self.ok("get", f"budgets/{budget['id']}/" + (f"?period={period}" if period else ""))
+
+    def make_retainer(self, lines=({"name": "Design", "quantity": "40", "price": "100"},), **fields):
+        """A care plan by the month, since June 1 unless ``fields`` say otherwise."""
+        fields = {"kind": "retainer", "every": "month", "starts_on": "2026-06-01", "name": "Care plan", **fields}
+        return self.make_budget(lines, **fields)
+
+    def refused(self, method, path, data=None):
+        """The text of a 400, and the field it's about."""
+        response = self.call(method, path, data)
+        assert response.status_code == 400, (response.status_code, response.data)
+        return response.data["error"], response.data.get("field")
 
     def log(self, item, minutes=60, date="2026-12-10", **fields):
         path = f"projects/{item.project_id}/issues/{item.id}/time/"
@@ -50,10 +65,28 @@ class Person(APIClient):
 
     def logged(self, item, **fields):
         """The entry that was saved."""
+        # By id, because on a clock that stands still they're all as new
+        there = {str(entry_id) for entry_id in TimeEntry.objects.values_list("id", flat=True)}
         response = self.log(item, **fields)
         assert response.status_code == 201, response.data
-        newest = str(TimeEntry.objects.latest("created_at").id)
-        return next(entry for entry in response.data["entries"] if entry["id"] == newest)
+        return next(entry for entry in response.data["entries"] if entry["id"] not in there)
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """Sets the time, for the server and for whoever is reading."""
+    running = []
+
+    def set_to(moment):
+        while running:
+            running.pop().stop()
+        running.append(freeze_time(moment))
+        running[0].start()
+        monkeypatch.setattr(Person, "today", moment[:10])
+
+    yield set_to
+    while running:
+        running.pop().stop()
 
 
 @pytest.fixture
