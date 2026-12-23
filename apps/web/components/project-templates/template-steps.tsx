@@ -40,6 +40,7 @@ export function TemplateChoices(props: TemplateChoicesProps) {
   // plane hooks
   const { t } = useTranslation();
   // derived values
+  const hasSearch = templates.length >= SEARCH_FROM;
   const search = query.trim().toLowerCase();
   const matches = templates.filter((template) =>
     `${template.name} ${template.description}`.toLowerCase().includes(search)
@@ -53,9 +54,10 @@ export function TemplateChoices(props: TemplateChoicesProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      {templates.length >= SEARCH_FROM && (
+      {hasSearch && (
         <InputField
           type="search"
+          data-wizard-focus=""
           size="lg"
           orientation="vertical"
           aria-label={t("project_templates.new.search")}
@@ -79,9 +81,15 @@ export function TemplateChoices(props: TemplateChoicesProps) {
           ...matches.map((template) => ({
             value: template.id,
             label: template.name,
-            description: describe(template),
+            description: (
+              <>
+                {template.description && <span className="line-clamp-2 wrap-anywhere">{template.description}</span>}
+                <span className="block">{describe(template)}</span>
+              </>
+            ),
           })),
         ]}
+        hasLetters={!hasSearch}
         value={value}
         onChange={onChange}
       />

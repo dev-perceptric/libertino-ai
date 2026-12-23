@@ -1,7 +1,7 @@
 {
   "project_templates": {
     "title": "Modelos de projeto",
-    "description": "Comece projetos com o trabalho já no lugar.",
+    "description": "Comece projetos com o trabalho já no lugar. Para criar o seu próprio modelo, abra o menu de um projeto e escolha \"Salvar como modelo\".",
     "admins_only": "Só administradores deste projeto podem fazer isso.",
     "load_failed": "Não conseguimos carregar este projeto",
     "count": {
@@ -63,6 +63,7 @@
       "roles_description": "As pessoas viram funções que você preenche na próxima vez. Mesma função, mesmo nome. Deixe vazio para tirar a pessoa.",
       "role_of": "Função de {name}",
       "role_placeholder": "Designer, por exemplo",
+      "person": "Pessoa {number}",
       "start_question": "Qual dia é o dia 1?",
       "start_description": "Todas as outras datas contam a partir daqui.",
       "moves_weekends": "Mover datas de fim de semana para segunda-feira",

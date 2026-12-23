@@ -12,7 +12,7 @@ import { SelectField } from "@makeplane/propel/components/select-field";
 import type { TWizardStep } from "@plane/blocks/wizard";
 import { Wizard, WizardChoices, WizardInput } from "@plane/blocks/wizard";
 import { useTranslation } from "@plane/i18n";
-import type { TProjectPartKey, TProjectTemplateKind } from "@plane/types";
+import type { TProjectPartKey, TProjectPerson, TProjectTemplateKind } from "@plane/types";
 // hooks
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useClients } from "@/hooks/use-clients";
@@ -30,6 +30,12 @@ const templatesService = new ProjectTemplatesService();
 
 const NEW_TEMPLATE = "new";
 const MAX_NAME_LENGTH = 255;
+
+/** People without a job title are "Person 1" and so on, so nobody's work gets lost by pressing Continue. */
+const nameEveryRole = (people: readonly TProjectPerson[], getName: (number: number) => string): TProjectPerson[] => {
+  const nameless = people.filter(({ role }) => !role);
+  return people.map((person) => (person.role ? person : { ...person, role: getName(nameless.indexOf(person) + 1) }));
+};
 
 type Props = {
   workspaceSlug: string;
@@ -83,6 +89,7 @@ export const SaveTemplateWizard = observer(function SaveTemplateWizard(props: Pr
   const replaced = replaceable.find((row) => row.id === templateId);
   const hasClient = clients?.some((client) => client.project_ids.includes(projectId));
   const parts = getPickedParts(project?.parts ?? [], left);
+  const people = nameEveryRole(project?.people ?? [], (number) => t("project_templates.save.person", { number }));
   const answers = {
     name: name ?? replaced?.name ?? project?.name ?? "",
     kind: kind ?? replaced?.kind ?? (hasClient ? "client" : "internal"),
@@ -150,13 +157,13 @@ export const SaveTemplateWizard = observer(function SaveTemplateWizard(props: Pr
           validate: () => (parts.length ? undefined : t("project_templates.save.parts_required")),
           content: <PartsField parts={project.parts} left={left} onChange={setLeft} />,
         },
-        ...(project.people.length && parts.includes("work_items")
+        ...(people.length && parts.includes("work_items")
           ? [
               {
                 id: "roles",
                 title: t("project_templates.save.roles_question"),
                 description: t("project_templates.save.roles_description"),
-                content: <RoleNamesField people={project.people} value={roles} onChange={setRoles} />,
+                content: <RoleNamesField people={people} value={roles} onChange={setRoles} />,
               },
             ]
           : []),
@@ -177,7 +184,7 @@ export const SaveTemplateWizard = observer(function SaveTemplateWizard(props: Pr
 
   const handleSubmit = async () => {
     try {
-      const names = (project?.people ?? []).map(({ id, role }): [string, string] => [id, (roles[id] ?? role).trim()]);
+      const names = people.map(({ id, role }): [string, string] => [id, (roles[id] ?? role).trim()]);
       await templatesService.save(workspaceSlug, projectId, {
         name: answers.name.trim(),
         description: replaced?.description ?? "",

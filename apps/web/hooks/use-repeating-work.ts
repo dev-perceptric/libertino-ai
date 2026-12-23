@@ -20,6 +20,8 @@ const repeatingWorkService = new RepeatingWorkService();
 const TEAM = [EUserPermissions.ADMIN, EUserPermissions.MEMBER];
 // Everything that lists rules shares this start, so a change can refresh all of it
 const RULES_KEY = "REPEAT_RULES";
+/** Few at first, because the list is one part of a page. */
+const FIRST_PAGE = 5;
 const PAGE = 50;
 /** The most rules the server sends at once. */
 const MAX_PAGE = 200;
@@ -58,7 +60,7 @@ export const useWorkItemRepeat = (
 
 type TProjectRules = SWRResponse<TRepeatRuleList> & { showMore: () => void };
 
-/** A project's rules, fifty at first. */
+/** A project's rules, a few at first. */
 export const useProjectRules = (workspaceSlug: string, projectId: string): TProjectRules => {
   // states
   const [pages, setPages] = useState(1);
@@ -68,7 +70,11 @@ export const useProjectRules = (workspaceSlug: string, projectId: string): TProj
     async () => {
       const loaded = await Promise.all(
         Array.from({ length: pages }, (_, page) =>
-          repeatingWorkService.rules(workspaceSlug, projectId, { limit: PAGE, offset: page * PAGE })
+          repeatingWorkService.rules(
+            workspaceSlug,
+            projectId,
+            page ? { limit: PAGE, offset: FIRST_PAGE + (page - 1) * PAGE } : { limit: FIRST_PAGE }
+          )
         )
       );
       return { results: loaded.flatMap(({ results }) => results), total: loaded[0].total };

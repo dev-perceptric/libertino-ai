@@ -1,7 +1,7 @@
 {
   "project_templates": {
     "title": "Templat proyek",
-    "description": "Mulai proyek dengan pekerjaan yang sudah siap.",
+    "description": "Mulai proyek dengan pekerjaan yang sudah siap. Untuk membuat templat sendiri, buka menu proyek dan pilih \"Simpan sebagai templat\".",
     "admins_only": "Hanya admin proyek ini yang bisa melakukannya.",
     "load_failed": "Kami tidak bisa memuat proyek ini",
     "count": {
@@ -63,6 +63,7 @@
       "roles_description": "Orang menjadi peran yang Anda isi lain kali. Peran sama, nama sama. Kosongkan untuk menghapus orangnya.",
       "role_of": "Peran {name}",
       "role_placeholder": "Desainer, misalnya",
+      "person": "Orang {number}",
       "start_question": "Hari mana yang menjadi hari 1?",
       "start_description": "Semua tanggal lain dihitung dari sini.",
       "moves_weekends": "Pindahkan tanggal akhir pekan ke hari Senin",

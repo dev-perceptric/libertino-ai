@@ -146,7 +146,8 @@ const NewProjectSteps = observer(function NewProjectSteps(props: Props & { onRes
   return (
     <Wizard
       isOpen={isOpen}
-      title={props.template?.name ?? t("project_templates.new.title")}
+      // Says what's picked, for whoever picked the wrong one
+      title={[t("project_templates.new.title"), template?.name].filter(Boolean).join(" · ")}
       // Until something's picked the number of questions is a guess, and an empty project has its own form
       steps={[...(props.template ? [] : [kindStep]), ...(templateId === EMPTY_PROJECT ? [] : templateSteps)]}
       submitLabel={t(templateId === EMPTY_PROJECT ? "wizard.continue" : "project_templates.new.submit")}

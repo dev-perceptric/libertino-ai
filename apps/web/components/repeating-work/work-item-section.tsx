@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 // plane imports
@@ -17,6 +17,7 @@ import type { TRepeatRule } from "@plane/types";
 // components
 import { IssueDetailSidebarGroup } from "@/components/issues/issue-detail/sidebar-group";
 // hooks
+import { keepFocus } from "@/hooks/keep-focus";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import { useWorkItemRepeat } from "@/hooks/use-repeating-work";
@@ -26,10 +27,17 @@ import { repeatDialog } from "./opener";
 import { StopDialog } from "./stop-dialog";
 import { useRuleActions } from "./use-rule-actions";
 
-type RuleProps = { workspaceSlug: string; projectId: string; name: string; rule: TRepeatRule; onChange: () => void };
+type RuleProps = {
+  workspaceSlug: string;
+  projectId: string;
+  name: string;
+  rule: TRepeatRule;
+  onChange: () => void;
+  onStopped: () => void;
+};
 
 const WorkItemRule = observer(function WorkItemRule(props: RuleProps) {
-  const { workspaceSlug, projectId, name, rule, onChange } = props;
+  const { workspaceSlug, projectId, name, rule, onChange, onStopped } = props;
   // states
   const [isStopping, setIsStopping] = useState(false);
   // store hooks
@@ -81,8 +89,9 @@ const WorkItemRule = observer(function WorkItemRule(props: RuleProps) {
         isSubmitting={isBusy}
         onClose={() => setIsStopping(false)}
         onStop={async () => {
-          await stop(rule);
+          const isGone = await stop(rule);
           setIsStopping(false);
+          if (isGone) onStopped();
         }}
       />
     </>
@@ -94,6 +103,8 @@ type Props = { workspaceSlug: string; projectId: string; issueId: string; disabl
 /** When a work item repeats, or where it was copied from. Guests don't see it. */
 export const WorkItemRepeatSection = observer(function WorkItemRepeatSection(props: Props) {
   const { workspaceSlug, projectId, issueId, disabled } = props;
+  // refs
+  const contentRef = useRef<HTMLDivElement>(null);
   // store hooks
   const { getProjectIdentifierById } = useProject();
   const {
@@ -110,7 +121,9 @@ export const WorkItemRepeatSection = observer(function WorkItemRepeatSection(pro
   // Work that can't be changed and never repeated has nothing to show here
   if (!canView || (data && disabled && !rule && !original)) return null;
 
-  const openDialog = (): void => repeatDialog.open({ projectId, issueId, name });
+  // "Repeat" and "Change" take each other's place, so the keyboard goes from one to the other
+  const focusFirstAction = (): void => keepFocus(() => contentRef.current?.querySelector("button"));
+  const openDialog = (): void => repeatDialog.open({ projectId, issueId, name, onSaved: focusFirstAction });
 
   const getContent = () => {
     if (rule)
@@ -121,6 +134,7 @@ export const WorkItemRepeatSection = observer(function WorkItemRepeatSection(pro
           name={name}
           rule={rule}
           onChange={openDialog}
+          onStopped={focusFirstAction}
         />
       );
     if (data)
@@ -168,7 +182,9 @@ export const WorkItemRepeatSection = observer(function WorkItemRepeatSection(pro
           {t("repeating_work.made_from", { name: original.name })}
         </Link>
       )}
-      {getContent()}
+      <div ref={contentRef} className="flex flex-col gap-2 empty:hidden">
+        {getContent()}
+      </div>
     </IssueDetailSidebarGroup>
   );
 });

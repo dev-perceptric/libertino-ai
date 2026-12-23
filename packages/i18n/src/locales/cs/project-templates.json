@@ -1,7 +1,7 @@
 {
   "project_templates": {
     "title": "Šablony projektů",
-    "description": "Začínejte projekty s prací, která už je připravená.",
+    "description": "Začínejte projekty s prací, která už je připravená. Vlastní šablonu vytvoříte tak, že otevřete nabídku projektu a vyberete „Uložit jako šablonu“.",
     "admins_only": "Tohle mohou jen správci tohoto projektu.",
     "load_failed": "Tento projekt se nepodařilo načíst",
     "count": {
@@ -63,6 +63,7 @@
       "roles_description": "Z lidí se stanou role, které příště obsadíte. Stejná role, stejný název. Když pole necháte prázdné, osoba se vynechá.",
       "role_of": "Role: {name}",
       "role_placeholder": "Například designér",
+      "person": "Osoba {number}",
       "start_question": "Který den je den 1?",
       "start_description": "Všechna ostatní data se počítají odtud.",
       "moves_weekends": "Přesouvat víkendová data na pondělí",

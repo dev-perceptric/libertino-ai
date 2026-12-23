@@ -1,7 +1,7 @@
 {
   "project_templates": {
     "title": "Projektvorlagen",
-    "description": "Starten Sie Projekte, in denen die Arbeit schon angelegt ist.",
+    "description": "Starten Sie Projekte, in denen die Arbeit schon angelegt ist. Für eine eigene Vorlage öffnen Sie das Menü eines Projekts und wählen „Als Vorlage speichern“.",
     "admins_only": "Das können nur Admins dieses Projekts.",
     "load_failed": "Wir konnten dieses Projekt nicht laden",
     "count": {
@@ -63,6 +63,7 @@
       "roles_description": "Aus Personen werden Rollen, die Sie beim nächsten Mal besetzen. Gleicher Name, gleiche Rolle. Lassen Sie das Feld leer, fällt die Person weg.",
       "role_of": "Rolle von {name}",
       "role_placeholder": "Zum Beispiel Design",
+      "person": "Person {number}",
       "start_question": "Welcher Tag ist Tag 1?",
       "start_description": "Alle anderen Termine zählen ab hier.",
       "moves_weekends": "Termine am Wochenende auf Montag verschieben",

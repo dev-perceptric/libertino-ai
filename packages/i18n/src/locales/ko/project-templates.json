@@ -1,7 +1,7 @@
 {
   "project_templates": {
     "title": "프로젝트 템플릿",
-    "description": "작업이 이미 준비된 상태로 프로젝트를 시작하세요.",
+    "description": "작업이 이미 준비된 상태로 프로젝트를 시작하세요. 직접 만들려면 프로젝트 메뉴를 열고 \"템플릿으로 저장\"을 선택하세요.",
     "admins_only": "이 프로젝트의 관리자만 할 수 있습니다.",
     "load_failed": "이 프로젝트를 불러오지 못했습니다",
     "count": {
@@ -63,6 +63,7 @@
       "roles_description": "사람은 다음에 채울 역할로 바뀝니다. 같은 역할이면 같은 이름을 쓰세요. 비워 두면 그 사람은 빠집니다.",
       "role_of": "{name}의 역할",
       "role_placeholder": "예: 디자이너",
+      "person": "담당자 {number}",
       "start_question": "1일 차는 언제인가요?",
       "start_description": "다른 모든 날짜는 여기서부터 계산됩니다.",
       "moves_weekends": "주말 날짜를 월요일로 옮기기",

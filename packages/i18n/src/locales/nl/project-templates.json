@@ -1,7 +1,7 @@
 {
   "project_templates": {
     "title": "Projectsjablonen",
-    "description": "Start projecten met het werk al op zijn plek.",
+    "description": "Start projecten met het werk al op zijn plek. Zelf een sjabloon maken? Open het menu van een project en kies 'Opslaan als sjabloon'.",
     "admins_only": "Alleen beheerders van dit project kunnen dit.",
     "load_failed": "We konden dit project niet laden",
     "count": {
@@ -63,6 +63,7 @@
       "roles_description": "Mensen worden rollen die je de volgende keer invult. Zelfde rol, zelfde naam. Laat het leeg om de persoon weg te laten.",
       "role_of": "Rol van {name}",
       "role_placeholder": "Bijvoorbeeld ontwerper",
+      "person": "Persoon {number}",
       "start_question": "Welke dag is dag 1?",
       "start_description": "Alle andere datums tellen vanaf hier.",
       "moves_weekends": "Datums in het weekend verplaatsen naar maandag",

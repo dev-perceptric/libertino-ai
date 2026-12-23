@@ -1,7 +1,7 @@
 {
   "project_templates": {
     "title": "Modèles de projet",
-    "description": "Démarrez vos projets avec le travail déjà en place.",
+    "description": "Démarrez vos projets avec le travail déjà en place. Pour créer votre propre modèle, ouvrez le menu d’un projet et choisissez « Enregistrer comme modèle ».",
     "admins_only": "Seuls les administrateurs de ce projet peuvent faire cela.",
     "load_failed": "Nous n’avons pas pu charger ce projet",
     "count": {
@@ -63,6 +63,7 @@
       "roles_description": "Les personnes deviennent des rôles à attribuer la prochaine fois. Même rôle, même nom. Laissez vide pour retirer la personne.",
       "role_of": "Rôle de {name}",
       "role_placeholder": "Designer, par exemple",
+      "person": "Personne {number}",
       "start_question": "Quel jour est le jour 1 ?",
       "start_description": "Toutes les autres dates comptent à partir de là.",
       "moves_weekends": "Déplacer les dates du week-end au lundi",

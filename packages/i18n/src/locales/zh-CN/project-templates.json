@@ -1,7 +1,7 @@
 {
   "project_templates": {
     "title": "项目模板",
-    "description": "开始项目时，工作已经安排就绪。",
+    "description": "开始项目时，工作已经安排就绪。要创建自己的模板，请打开项目菜单，然后选择“保存为模板”。",
     "admins_only": "只有此项目的管理员可以这样做。",
     "load_failed": "我们无法加载此项目",
     "count": {
@@ -63,6 +63,7 @@
       "roles_description": "人员会变成角色，供您下次填写。相同角色请用相同名称。留空则移除此人。",
       "role_of": "{name} 的角色",
       "role_placeholder": "例如：设计师",
+      "person": "人员 {number}",
       "start_question": "哪一天是第 1 天？",
       "start_description": "其他所有日期都从这里算起。",
       "moves_weekends": "将周末日期移到周一",

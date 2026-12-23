@@ -1,7 +1,7 @@
 {
   "project_templates": {
     "title": "Project templates",
-    "description": "Start projects with the work already in place.",
+    "description": "Start projects with the work already in place. To make your own, open a project's menu and pick Save as template.",
     "admins_only": "Only admins of this project can do this.",
     "load_failed": "We couldn't load this project",
     "count": {
@@ -63,6 +63,7 @@
       "roles_description": "People become roles you fill in next time. Same role, same name. Leave it empty to drop the person.",
       "role_of": "Role of {name}",
       "role_placeholder": "Designer, for example",
+      "person": "Person {number}",
       "start_question": "Which day is day 1?",
       "start_description": "Every other date counts from here.",
       "moves_weekends": "Move weekend dates to Monday",

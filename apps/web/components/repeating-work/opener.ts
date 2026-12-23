@@ -7,7 +7,13 @@
 // hooks
 import { createOpener } from "@/hooks/create-opener";
 
-type TRepeatTarget = { projectId: string; issueId: string; name: string };
+type TRepeatTarget = {
+  projectId: string;
+  issueId: string;
+  name: string;
+  /** Runs once the lists show the new rule. */
+  onSaved?: () => void;
+};
 
 /** Asks when a work item repeats. Also changes a rule that's there. */
 export const repeatDialog = createOpener<TRepeatTarget>();

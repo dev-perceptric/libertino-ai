@@ -1,7 +1,7 @@
 {
   "project_templates": {
     "title": "Proje şablonları",
-    "description": "Projelere, işler yerli yerindeyken başlayın.",
+    "description": "Projelere, işler yerli yerindeyken başlayın. Kendi şablonunuzu oluşturmak için bir projenin menüsünü açıp \"Şablon olarak kaydet\" seçeneğini seçin.",
     "admins_only": "Bunu yalnızca bu projenin yöneticileri yapabilir.",
     "load_failed": "Bu projeyi yükleyemedik",
     "count": {
@@ -63,6 +63,7 @@
       "roles_description": "Kişiler, bir dahaki sefere dolduracağınız rollere dönüşür. Aynı rol, aynı ad. Kişiyi çıkarmak için boş bırakın.",
       "role_of": "{name} için rol",
       "role_placeholder": "Örneğin tasarımcı",
+      "person": "Kişi {number}",
       "start_question": "1. gün hangisi?",
       "start_description": "Diğer tüm tarihler buradan sayılır.",
       "moves_weekends": "Hafta sonu tarihlerini pazartesiye taşı",

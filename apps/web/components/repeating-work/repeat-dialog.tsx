@@ -25,10 +25,10 @@ import { useReloadRules, useWorkItemRepeat } from "@/hooks/use-repeating-work";
 import { repeatDialog } from "./opener";
 import { RepeatForm } from "./repeat-form";
 
-type Props = { workspaceSlug: string; projectId: string; issueId: string; name: string };
+type Props = { workspaceSlug: string; projectId: string; issueId: string; name: string; onSaved?: () => void };
 
 const RepeatContent = observer(function RepeatContent(props: Props) {
-  const { workspaceSlug, projectId, issueId, name } = props;
+  const { workspaceSlug, projectId, issueId, name, onSaved } = props;
   // hooks
   const { t } = useTranslation();
   const { data, error, mutate } = useWorkItemRepeat(workspaceSlug, projectId, issueId);
@@ -45,7 +45,8 @@ const RepeatContent = observer(function RepeatContent(props: Props) {
           issueId={issueId}
           rule={rule}
           onClose={repeatDialog.close}
-          onChanged={() => void reloadRules()}
+          onSaved={() => void reloadRules().then(onSaved)}
+          onFailed={() => void reloadRules()}
         />
       );
     }

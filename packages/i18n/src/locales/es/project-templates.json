@@ -1,7 +1,7 @@
 {
   "project_templates": {
     "title": "Plantillas de proyecto",
-    "description": "Empiece los proyectos con el trabajo ya preparado.",
+    "description": "Empiece los proyectos con el trabajo ya preparado. Para crear su propia plantilla, abra el menú de un proyecto y elija «Guardar como plantilla».",
     "admins_only": "Solo los administradores de este proyecto pueden hacerlo.",
     "load_failed": "No hemos podido cargar este proyecto",
     "count": {
@@ -63,6 +63,7 @@
       "roles_description": "Las personas pasan a ser roles que se asignan la próxima vez. Mismo rol, mismo nombre. Déjelo vacío para quitar a la persona.",
       "role_of": "Rol de {name}",
       "role_placeholder": "Diseño, por ejemplo",
+      "person": "Persona {number}",
       "start_question": "¿Qué día es el día 1?",
       "start_description": "Las demás fechas cuentan desde aquí.",
       "moves_weekends": "Pasar las fechas de fin de semana al lunes",
