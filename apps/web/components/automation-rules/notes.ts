@@ -37,7 +37,10 @@ const DAYS: Record<string, string | undefined> = { start: "start_date", due: "du
 const WORDS = "words";
 
 /** Names and words come as a list, days as "2026-12-23", and everything else as it is. */
-const getParams = (params: Record<string, unknown> | null | undefined, writer: TRuleWriter): Record<string, unknown> => {
+const getParams = (
+  params: Record<string, unknown> | null | undefined,
+  writer: TRuleWriter
+): Record<string, unknown> => {
   const write = (key: string, value: unknown) => {
     if (Array.isArray(value)) {
       const texts = value.filter(isText);

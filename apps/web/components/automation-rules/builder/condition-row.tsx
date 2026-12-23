@@ -73,7 +73,10 @@ export const ConditionRow = observer(function ConditionRow(props: Props) {
               size="lg"
               aria-label={t("automation_rules.if_card.op")}
               placeholder={t("automation_rules.if_card.pick_op")}
-              options={field.ops.map((op) => ({ value: op, label: t(`automation_rules.op.${getOpName(op, field.kind === "date")}`) }))}
+              options={field.ops.map((op) => ({
+                value: op,
+                label: t(`automation_rules.op.${getOpName(op, field.kind === "date")}`),
+              }))}
               value={condition.op || null}
               onValueChange={(op) =>
                 op && onChange({ ...condition, op, value: needsValue(op) ? condition.value : null })

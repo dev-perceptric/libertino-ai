@@ -258,6 +258,8 @@ export type TRecordRun = {
   id: string;
   automation_id: string;
   name: string;
+  /** The rule was deleted, so there's nothing to open */
+  is_gone: boolean;
   at: string;
   epochs: number[];
   comment_ids: string[];

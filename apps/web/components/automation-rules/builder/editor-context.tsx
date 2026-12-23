@@ -19,7 +19,7 @@ export type TRuleEditor = {
   missing: TRuleMissing[];
   /** Only for the rule as it was saved */
   warnings: TRuleWarning[];
-  /** Set once the rule is saved and still starts with the same kind of record */
+  /** Set once the rule is saved, and still starts the same way in the same place */
   ruleId?: string;
   /** The record that previews are made with. Without one it's the newest. */
   recordId?: string;

@@ -247,7 +247,10 @@ const TestSteps = observer(function TestSteps({ rule, about }: Pick<Props, "rule
             placeholder={t("automation_rules.test.search")}
             startIcon={<Icon icon={SearchOutline} tint="tertiary" />}
             value={search}
-            onChange={({ target }) => setSearch(target.value)}
+            onChange={({ target }) => {
+              setSearch(target.value);
+              setError(undefined);
+            }}
           />
           {choice.records.length ? (
             // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex

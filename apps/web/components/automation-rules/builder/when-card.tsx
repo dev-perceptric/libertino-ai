@@ -32,6 +32,8 @@ const rulesService = new AutomationRulesService();
 const DEFAULT_DAYS = 2;
 const COUNT_DELAY_MS = 600;
 const ONCE = "once";
+/** Rules see what their owner sees, and someone else can make a project without them. */
+const PROJECT_CREATED = "project.created";
 const ANY_FIELD = "any";
 /** These are said at their own field. The rest goes under the whole card. */
 const CODES_WITH_FIELD = new Set(["days", "trigger", "list_filter"]);
@@ -151,6 +153,9 @@ export const WhenCard = observer(function WhenCard() {
         onValueChange={pickTrigger}
         error={errorOf("trigger")}
       />
+      {trigger.key === PROJECT_CREATED && (
+        <p className="text-body-xs-regular text-tertiary">{t("automation_rules.when_card.project_created_note")}</p>
+      )}
       {option?.needs.includes("days") && (
         <InputField
           size="lg"
