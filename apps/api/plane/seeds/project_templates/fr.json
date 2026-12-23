@@ -1,0 +1,78 @@
+{
+  "roles": {
+    "lead": "Chef de projet",
+    "designer": "Designer",
+    "developer": "Développeur",
+    "copywriter": "Concepteur-rédacteur",
+    "writer": "Rédacteur",
+    "strategist": "Stratège"
+  },
+  "website": {
+    "name": "Site web",
+    "description": "Du premier appel à la mise en ligne",
+    "modules": {
+      "discovery": "Découverte",
+      "design": "Design",
+      "build": "Développement",
+      "launch": "Lancement"
+    },
+    "work_items": {
+      "kickoff": "Appel de lancement",
+      "sitemap": "Plan du site",
+      "texts": "Textes de toutes les pages",
+      "first_design": "Première maquette",
+      "homepage": "Page d’accueil",
+      "other_pages": "Autres pages",
+      "phone": "Version mobile",
+      "changes": "Modifications du design",
+      "build": "Développer les pages",
+      "test": "Tester sur téléphones et navigateurs",
+      "checklist": "Liste de contrôle avant lancement",
+      "live": "Mettre en ligne"
+    },
+    "checklist": [
+      "Tous les liens fonctionnent",
+      "Tous les formulaires envoient leur message",
+      "Chaque page a un titre et une description",
+      "Les anciennes adresses mènent aux nouvelles pages",
+      "Le client a approuvé toutes les pages"
+    ]
+  },
+  "monthly_content": {
+    "name": "Contenu mensuel",
+    "description": "Un mois de publications, du plan au rapport",
+    "modules": {
+      "plan": "Planification",
+      "produce": "Production",
+      "publish": "Publication"
+    },
+    "work_items": {
+      "plan": "Plan de contenu",
+      "posts": "Rédiger les publications",
+      "visuals": "Créer les visuels",
+      "review": "Envoyer pour validation",
+      "schedule": "Programmer les publications",
+      "report": "Rapport mensuel"
+    }
+  },
+  "brand_identity": {
+    "name": "Identité de marque",
+    "description": "Du premier atelier à la charte graphique terminée",
+    "modules": {
+      "research": "Recherche",
+      "concept": "Concept",
+      "delivery": "Livraison"
+    },
+    "work_items": {
+      "workshop": "Atelier de marque",
+      "competitors": "Tour d’horizon des concurrents",
+      "moodboards": "Planches d’inspiration",
+      "concepts": "Propositions de logo",
+      "direction": "Choisir une direction",
+      "logo": "Finaliser le logo",
+      "colors": "Couleurs et typographie",
+      "guide": "Charte graphique",
+      "handover": "Remettre les fichiers"
+    }
+  }
+}

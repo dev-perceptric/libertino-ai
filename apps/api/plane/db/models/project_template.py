@@ -26,6 +26,8 @@ class ProjectTemplate(BaseModel):
     kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.CLIENT)
     # What collect_content makes. Empty: a starter nobody replaced
     content = models.JSONField(default=dict)
+    # Roles, counts and length of the content, so a list doesn't have to load it
+    summary = models.JSONField(default=dict)
     # Whether a date on a weekend moves to Monday
     moves_weekends = models.BooleanField(default=True)
     # Which of the ready-made templates this is

@@ -138,7 +138,7 @@ def start_build(
         "name": clean_name(name, workspace),
         "start": start,
         "moves_weekends": moves_weekends,
-        "roles": _clean_people(roles or {}, workspace),
+        "roles": _clean_people({row["id"]: (roles or {}).get(row["id"]) for row in content["roles"]}, workspace),
         "client_id": str(client.id) if client else None,
         "template_id": str(template_id) if template_id else None,
         "project_id": str(project_id) if project_id else None,
@@ -159,7 +159,7 @@ def clean_name(name, workspace):
     if len(name) > 255:
         raise TemplateError("Keep the name under 255 characters.", field="name")
     if re.search(r"[\r\n]", name) or re.match(Project.FORBIDDEN_IDENTIFIER_CHARS_PATTERN, name):
-        raise TemplateError("Project names can't have characters like & or /. Try it without them.", field="name")
+        raise TemplateError("Project names can't have characters like & or %. Try it without them.", field="name")
     if Project.objects.filter(workspace=workspace, name=name).exists():
         raise name_taken(name)
     return name

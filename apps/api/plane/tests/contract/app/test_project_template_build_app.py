@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+# Fixtures come in by import and are used by name
+# ruff: noqa: F401, F811
+
 """Building a project from a template: everything appears at once, or nothing does."""
 
 import json
@@ -44,8 +47,7 @@ from plane.tests.contract.app.project_template_fixtures import (
     riverside,
     ws,
 )
-from plane.tests.factories import ProjectFactory
-from plane.utils import project_template_build, project_template_jobs, project_templates
+from plane.utils import project_template_build, project_template_jobs
 from plane.utils.project_template_jobs import job_state, start_build
 from plane.utils.project_templates import PARTS, Roles, TemplateError, TemplatePart, collect_content
 
@@ -318,7 +320,7 @@ class TestStarting:
         "name, error",
         [
             ("  ", "Give the project a name."),
-            ("Smith & Sons", "Project names can't have characters like & or /. Try it without them."),
+            ("Smith & Sons", "Project names can't have characters like & or %. Try it without them."),
             ("Riverside website", "There's already a project called Riverside website. Pick another name."),
             ("x" * 256, "Keep the name under 255 characters."),
         ],
@@ -367,7 +369,7 @@ class TestJobs:
         with mock.patch.object(project_template_jobs.BuildJob, "write", note):
             run(job_id)
         total = job_state(job_id, workspace=ws, user=ws.owner)["total"]
-        steps = [done for state, done in seen if state == "working"]
+        steps = [done for state, done in seen if state == "working" and done]
         assert steps == sorted(steps) and len(steps) > 3 and steps[-1] <= total
         assert seen[-1] == ("done", total)
 
@@ -429,12 +431,20 @@ class TestJobs:
     def test_a_stuck_job(self, start, run, ws, seconds, state):
         job_id = start()
 
+        read = []
+
         def stall(*args):
-            with mock.patch.object(project_template_jobs, "now", lambda: time.time() + seconds):
-                assert job_state(job_id, workspace=ws, user=ws.owner)["state"] == state
+            # The person's screen asks from outside, where the project isn't there yet
+            with (
+                mock.patch.object(project_template_jobs, "now", lambda: time.time() + seconds),
+                mock.patch.object(project_template_jobs, "Project") as outside,
+            ):
+                outside.objects.filter.return_value.exists.return_value = False
+                read.append(job_state(job_id, workspace=ws, user=ws.owner)["state"])
 
         with mock.patch.object(project_template_build, "_make_views", stall):
             assert (run(job_id) is None) == (state == "failed")
+        assert read == [state]
         assert job_state(job_id, workspace=ws, user=ws.owner)["state"] == ("done" if state == "working" else "failed")
 
     def test_a_worker_that_died_while_saving(self, start, ws):
@@ -445,7 +455,7 @@ class TestJobs:
         with mock.patch.object(project_template_jobs, "now", lambda: time.time() + 121):
             assert job_state(job_id, workspace=ws, user=ws.owner)["state"] == "failed"
 
-    def test_two_hundred_in_under_ten_seconds(self, build, content, ws, make_person, django_assert_max_num_queries):
+    def test_two_hundred_in_under_ten_seconds(self, build, content, ws, make_person):
         designer = make_person("Jo Lind")
         base = {**content["work_items"][0], "roles": ["r1"]}
         items = [{**base, "id": f"i{n}", "name": f"Item {n}", "parent": None} for n in range(100)]

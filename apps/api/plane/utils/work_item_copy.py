@@ -84,12 +84,14 @@ def _copy_of(old, **fields):
     attributes = {key: old.attributes.get(key) for key in ("name", "type", "size")}
     name = (sanitize_filename(str(attributes["name"] or "")) or "file")[-200:]
     return FileAsset(
-        attributes=attributes,
-        asset=f"{old.workspace_id}/{uuid4().hex}-{name}",
-        size=old.size,
-        workspace_id=old.workspace_id,
-        storage_metadata=old.storage_metadata,
-        **fields,
+        **{
+            **fields,
+            "attributes": attributes,
+            "asset": f"{old.workspace_id}/{uuid4().hex}-{name}",
+            "size": old.size,
+            "workspace_id": old.workspace_id,
+            "storage_metadata": old.storage_metadata,
+        }
     )
 
 

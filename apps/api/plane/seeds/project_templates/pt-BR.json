@@ -1,0 +1,78 @@
+{
+  "roles": {
+    "lead": "Líder do projeto",
+    "designer": "Designer",
+    "developer": "Desenvolvedor",
+    "copywriter": "Copywriter",
+    "writer": "Redator",
+    "strategist": "Estrategista"
+  },
+  "website": {
+    "name": "Site",
+    "description": "Da primeira conversa à publicação",
+    "modules": {
+      "discovery": "Descoberta",
+      "design": "Design",
+      "build": "Desenvolvimento",
+      "launch": "Lançamento"
+    },
+    "work_items": {
+      "kickoff": "Reunião inicial",
+      "sitemap": "Mapa do site",
+      "texts": "Textos de todas as páginas",
+      "first_design": "Primeiro design",
+      "homepage": "Página inicial",
+      "other_pages": "Outras páginas",
+      "phone": "Versão para celular",
+      "changes": "Alterações no design",
+      "build": "Desenvolver as páginas",
+      "test": "Testar em celulares e navegadores",
+      "checklist": "Lista de verificação do lançamento",
+      "live": "Publicar o site"
+    },
+    "checklist": [
+      "Todos os links funcionam",
+      "Todos os formulários enviam a mensagem",
+      "Todas as páginas têm título e descrição",
+      "Os endereços antigos levam às novas páginas",
+      "O cliente aprovou todas as páginas"
+    ]
+  },
+  "monthly_content": {
+    "name": "Conteúdo mensal",
+    "description": "Um mês de posts, do plano ao relatório",
+    "modules": {
+      "plan": "Planejamento",
+      "produce": "Produção",
+      "publish": "Publicação"
+    },
+    "work_items": {
+      "plan": "Plano de conteúdo",
+      "posts": "Escrever os posts",
+      "visuals": "Criar as imagens",
+      "review": "Enviar para revisão",
+      "schedule": "Agendar os posts",
+      "report": "Relatório mensal"
+    }
+  },
+  "brand_identity": {
+    "name": "Identidade de marca",
+    "description": "Do primeiro workshop ao manual da marca pronto",
+    "modules": {
+      "research": "Pesquisa",
+      "concept": "Conceito",
+      "delivery": "Entrega"
+    },
+    "work_items": {
+      "workshop": "Workshop de marca",
+      "competitors": "Visão geral dos concorrentes",
+      "moodboards": "Moodboards",
+      "concepts": "Conceitos de logotipo",
+      "direction": "Escolher uma direção",
+      "logo": "Desenvolver o logotipo",
+      "colors": "Cores e tipografia",
+      "guide": "Manual da marca",
+      "handover": "Entregar os arquivos"
+    }
+  }
+}

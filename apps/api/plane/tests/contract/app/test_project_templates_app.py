@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+# Fixtures come in by import and are used by name
+# ruff: noqa: F401, F811
+
 """Project templates: saving, using, copying, and who may do what."""
 
 import json

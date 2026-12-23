@@ -1,0 +1,78 @@
+{
+  "roles": {
+    "lead": "Projectleider",
+    "designer": "Designer",
+    "developer": "Ontwikkelaar",
+    "copywriter": "Copywriter",
+    "writer": "Schrijver",
+    "strategist": "Strateeg"
+  },
+  "website": {
+    "name": "Website",
+    "description": "Van het eerste gesprek tot de livegang",
+    "modules": {
+      "discovery": "Verkenning",
+      "design": "Ontwerp",
+      "build": "Bouw",
+      "launch": "Lancering"
+    },
+    "work_items": {
+      "kickoff": "Startgesprek",
+      "sitemap": "Sitemap",
+      "texts": "Teksten voor elke pagina",
+      "first_design": "Eerste ontwerp",
+      "homepage": "Homepage",
+      "other_pages": "Andere pagina's",
+      "phone": "Versie voor telefoons",
+      "changes": "Wijzigingen in het ontwerp",
+      "build": "Pagina's bouwen",
+      "test": "Testen op telefoons en in browsers",
+      "checklist": "Checklist voor de lancering",
+      "live": "Website live zetten"
+    },
+    "checklist": [
+      "Elke link werkt",
+      "Elk formulier verstuurt zijn bericht",
+      "Elke pagina heeft een titel en een beschrijving",
+      "Oude adressen leiden naar de nieuwe pagina's",
+      "De klant heeft elke pagina goedgekeurd"
+    ]
+  },
+  "monthly_content": {
+    "name": "Maandelijkse content",
+    "description": "Een maand aan berichten, van plan tot rapport",
+    "modules": {
+      "plan": "Plannen",
+      "produce": "Maken",
+      "publish": "Publiceren"
+    },
+    "work_items": {
+      "plan": "Contentplan",
+      "posts": "Berichten schrijven",
+      "visuals": "Beelden ontwerpen",
+      "review": "Ter controle versturen",
+      "schedule": "Berichten inplannen",
+      "report": "Maandrapport"
+    }
+  },
+  "brand_identity": {
+    "name": "Merkidentiteit",
+    "description": "Van de eerste workshop tot een compleet merkhandboek",
+    "modules": {
+      "research": "Onderzoek",
+      "concept": "Concept",
+      "delivery": "Oplevering"
+    },
+    "work_items": {
+      "workshop": "Merkworkshop",
+      "competitors": "Overzicht van concurrenten",
+      "moodboards": "Moodboards",
+      "concepts": "Logoconcepten",
+      "direction": "Een richting kiezen",
+      "logo": "Logo uitwerken",
+      "colors": "Kleuren en lettertypen",
+      "guide": "Merkhandboek",
+      "handover": "Bestanden overdragen"
+    }
+  }
+}

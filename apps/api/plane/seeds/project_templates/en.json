@@ -1,0 +1,78 @@
+{
+  "roles": {
+    "lead": "Project lead",
+    "designer": "Designer",
+    "developer": "Developer",
+    "copywriter": "Copywriter",
+    "writer": "Writer",
+    "strategist": "Strategist"
+  },
+  "website": {
+    "name": "Website",
+    "description": "From the first call to going live",
+    "modules": {
+      "discovery": "Discovery",
+      "design": "Design",
+      "build": "Build",
+      "launch": "Launch"
+    },
+    "work_items": {
+      "kickoff": "Kickoff call",
+      "sitemap": "Sitemap",
+      "texts": "Texts for every page",
+      "first_design": "First design",
+      "homepage": "Homepage",
+      "other_pages": "Other pages",
+      "phone": "Phone version",
+      "changes": "Design changes",
+      "build": "Build the pages",
+      "test": "Test on phones and browsers",
+      "checklist": "Launch checklist",
+      "live": "Go live"
+    },
+    "checklist": [
+      "Every link works",
+      "Every form sends its message",
+      "Every page has a title and a description",
+      "Old addresses lead to the new pages",
+      "The client approved every page"
+    ]
+  },
+  "monthly_content": {
+    "name": "Monthly content",
+    "description": "A month of posts, from plan to report",
+    "modules": {
+      "plan": "Plan",
+      "produce": "Produce",
+      "publish": "Publish"
+    },
+    "work_items": {
+      "plan": "Content plan",
+      "posts": "Write posts",
+      "visuals": "Design visuals",
+      "review": "Send for review",
+      "schedule": "Schedule posts",
+      "report": "Monthly report"
+    }
+  },
+  "brand_identity": {
+    "name": "Brand identity",
+    "description": "From the first workshop to a finished brand guide",
+    "modules": {
+      "research": "Research",
+      "concept": "Concept",
+      "delivery": "Delivery"
+    },
+    "work_items": {
+      "workshop": "Brand workshop",
+      "competitors": "Competitor overview",
+      "moodboards": "Moodboards",
+      "concepts": "Logo concepts",
+      "direction": "Pick a direction",
+      "logo": "Work out the logo",
+      "colors": "Colors and type",
+      "guide": "Brand guide",
+      "handover": "Hand over files"
+    }
+  }
+}

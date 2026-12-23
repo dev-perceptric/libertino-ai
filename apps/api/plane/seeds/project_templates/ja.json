@@ -1,0 +1,78 @@
+{
+  "roles": {
+    "lead": "プロジェクトリーダー",
+    "designer": "デザイナー",
+    "developer": "開発者",
+    "copywriter": "コピーライター",
+    "writer": "ライター",
+    "strategist": "ストラテジスト"
+  },
+  "website": {
+    "name": "ウェブサイト",
+    "description": "最初の打ち合わせから公開まで",
+    "modules": {
+      "discovery": "調査",
+      "design": "デザイン",
+      "build": "制作",
+      "launch": "公開"
+    },
+    "work_items": {
+      "kickoff": "キックオフミーティング",
+      "sitemap": "サイトマップ",
+      "texts": "全ページの文章",
+      "first_design": "最初のデザイン",
+      "homepage": "ホームページ",
+      "other_pages": "その他のページ",
+      "phone": "スマートフォン版",
+      "changes": "デザインの修正",
+      "build": "ページの制作",
+      "test": "スマートフォンとブラウザーでの確認",
+      "checklist": "公開前チェックリスト",
+      "live": "サイトの公開"
+    },
+    "checklist": [
+      "すべてのリンクが正しく動く",
+      "すべてのフォームからメッセージが届く",
+      "すべてのページにタイトルと説明がある",
+      "以前のアドレスから新しいページへ移動できる",
+      "すべてのページがクライアントに承認されている"
+    ]
+  },
+  "monthly_content": {
+    "name": "月間コンテンツ",
+    "description": "計画からレポートまで、1か月分の投稿",
+    "modules": {
+      "plan": "計画",
+      "produce": "制作",
+      "publish": "公開"
+    },
+    "work_items": {
+      "plan": "コンテンツ計画",
+      "posts": "投稿の執筆",
+      "visuals": "画像のデザイン",
+      "review": "確認の依頼",
+      "schedule": "投稿の予約",
+      "report": "月次レポート"
+    }
+  },
+  "brand_identity": {
+    "name": "ブランドアイデンティティ",
+    "description": "最初のワークショップからブランドガイドの完成まで",
+    "modules": {
+      "research": "調査",
+      "concept": "コンセプト",
+      "delivery": "納品"
+    },
+    "work_items": {
+      "workshop": "ブランドワークショップ",
+      "competitors": "競合の概要",
+      "moodboards": "ムードボード",
+      "concepts": "ロゴ案",
+      "direction": "方向性の決定",
+      "logo": "ロゴの仕上げ",
+      "colors": "配色と書体",
+      "guide": "ブランドガイド",
+      "handover": "ファイルの納品"
+    }
+  }
+}
