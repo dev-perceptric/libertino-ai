@@ -20,7 +20,7 @@ import useDebounce from "@/hooks/use-debounce";
 import { AutomationRulesService } from "@/services/automation-rules.service";
 // local imports
 import { ClockFields, DEFAULT_CLOCK } from "../clock-fields";
-import { CLOCK, countConditions, getNoConditions, isClock, isGroup, MAX_DAYS, needsValue } from "../content";
+import { CLOCK, countConditions, getNoConditions, hasPlace, isClock, isGroup, MAX_DAYS, needsValue } from "../content";
 import { describeMissing } from "../notes";
 import { useRuleThings } from "../rule-things";
 import { ConditionsEditor } from "./conditions-editor";
@@ -47,6 +47,7 @@ const ListCount = observer(function ListCount({ each }: { each: TRuleEach }) {
   // derived values
   const comparisons = each.conditions.items.flatMap((item) => (isGroup(item) ? item.items : [item]));
   const isReady =
+    hasPlace(content) &&
     Boolean(comparisons.length) &&
     comparisons.every(
       ({ field, op, value }) =>

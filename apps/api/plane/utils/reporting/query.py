@@ -67,8 +67,8 @@ from plane.db.models import (
 )
 from plane.utils.client_portal import person_name
 from plane.utils.dashboard import ChartData
-from plane.utils.reporting.clients import with_client
 from plane.utils.modules import modules_on
+from plane.utils.reporting.clients import with_client
 from plane.utils.reporting.catalog import CHOICES, SOURCES, TIME_GROUPS
 from plane.utils.reporting.definition import NO_ACCESS
 from plane.utils.reporting.periods import (
@@ -78,7 +78,7 @@ from plane.utils.reporting.periods import (
     period_days,
     week_of,
 )
-from plane.utils.time_tracking import ProjectClients, is_workspace_admin, team_project_ids
+from plane.utils.time_tracking import IS_BILLED, ProjectClients, is_workspace_admin, team_project_ids
 
 # More lowest rows than this don't fit on a page
 MAX_ROWS = 50_000
@@ -480,12 +480,12 @@ class HoursRows(DatabaseRows):
     numbers = {
         "minutes": lambda self: F("minutes"),
         "billable_minutes": lambda self: Case(
-            When(self.is_billable, then=F("minutes")), default=Value(0), output_field=IntegerField()
+            When(self.is_billable, then=F("billable_minutes")), default=Value(0), output_field=IntegerField()
         ),
         "entries": lambda self: Value(1, output_field=IntegerField()),
     }
     # Without a client there is nobody to bill
-    is_billable = Q(is_billable=True, client_key__isnull=False)
+    is_billable = Q(is_billable=True, client_key__isnull=False) & IS_BILLED
 
     def base(self):
         entries = TimeEntry.objects.filter(workspace=self.reader.workspace, project__deleted_at__isnull=True)

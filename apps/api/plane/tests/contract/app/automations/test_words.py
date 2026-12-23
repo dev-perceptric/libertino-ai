@@ -140,12 +140,11 @@ class TestWords:
             ["new_item"],
         )
 
-    def test_amounts_are_left_out(self, say, item, monkeypatch, tess):
+    def test_amounts_are_left_out(self, say, item, monkeypatch, tess, omar):
         about = parts.abouts("northside")["work_item"]
         margin = Word("margin", lambda record, ctx: "12 percent", is_money=True)
         monkeypatch.setattr(type(about), "words", [*about.words, margin])
-        assert say("Margin {margin}", item, reader=tess) == ("Margin ", ["margin"])
-        monkeypatch.setattr("plane.utils.automations.words.sees_money", lambda user, slug: user == tess)
+        assert say("Margin {margin}", item, reader=omar) == ("Margin ", ["margin"])
         assert say("Margin {margin}", item, reader=tess) == ("Margin 12 percent", [])
         # Without a reader nobody checked, so nobody sees it
         assert say("Margin {margin}", item) == ("Margin ", ["margin"])

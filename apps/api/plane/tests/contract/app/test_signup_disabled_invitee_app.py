@@ -95,7 +95,7 @@ class TestSignUpDisabledInvitee:
     @pytest.mark.parametrize("archived_at, error", [(None, None), (timezone.now(), "5015")])
     def test_the_invitation_of_an_archived_client_does_not_count(self, workspace, archived_at, error):
         company = ClientCompany.objects.create(workspace=workspace, name="Bakery", archived_at=archived_at)
-        contact = ClientContact.objects.create(company=company, email=INVITEE_EMAIL)
+        contact = ClientContact.objects.create(company=company, email=INVITEE_EMAIL, invited_at=timezone.now())
         response = _password_sign_up(INVITEE_EMAIL, f"/portal/{workspace.slug}/join?token={contact.token}")
 
         assert _error_code(response) == error

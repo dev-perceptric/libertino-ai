@@ -15,6 +15,7 @@ import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { Header } from "@plane/blocks/layout";
 import { useTranslation } from "@plane/i18n";
 // components
+import { CatchUpButton } from "@/components/ai/catch-up-button";
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
 import { CommonProjectBreadcrumbs } from "@/components/breadcrumbs/common";
 import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb-props";
@@ -171,6 +172,13 @@ export const ProjectOverviewPage = observer(function ProjectOverviewPage(props: 
               </Breadcrumbs>
             </Header.LeftItem>
             <Header.RightItem>
+              <CatchUpButton
+                workspaceSlug={workspaceSlug}
+                projectId={projectId}
+                recordType="project"
+                recordId={projectId}
+                name={project.name}
+              />
               {overview && !project.archived_at && (
                 <Button
                   variant="primary"

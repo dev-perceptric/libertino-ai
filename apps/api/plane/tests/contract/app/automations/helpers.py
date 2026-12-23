@@ -81,7 +81,12 @@ def add_client(workspace, name, *projects, contact=None):
         first, last = contact.split(" ")
         user = UserFactory(first_name=first, last_name=last, display_name=first.lower())
         ClientContact.objects.create(
-            company=company, email=user.email, user=user, name=contact, joined_at=timezone.now()
+            company=company,
+            invited_at=timezone.now(),
+            email=user.email,
+            user=user,
+            name=contact,
+            joined_at=timezone.now(),
         )
     return company
 

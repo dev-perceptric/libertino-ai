@@ -226,8 +226,9 @@ class TestClean:
 
         about_trigger = triggers("northside")["work_item.created"]
         monkeypatch.setitem(about_trigger.__dict__, "is_money", True)
-        assert refused(content()) == ("when", None)
-        monkeypatch.setattr("plane.utils.automations.content.sees_money", lambda user, slug: True)
+        with monkeypatch.context() as patch:
+            patch.setattr("plane.utils.automations.content.sees_money", lambda user, slug: False)
+            assert refused(content()) == ("when", None)
         clean(content())
 
 

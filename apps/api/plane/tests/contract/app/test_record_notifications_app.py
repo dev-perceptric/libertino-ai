@@ -220,12 +220,17 @@ class TestList:
 class TestSwitches:
     def test_everything_is_on_to_begin(self, admin):
         response = admin.get(SWITCHES)
-        assert response.data == {"switches": [{"module": "workspace", "in_app": True, "email": True}]}
+        assert response.data == {
+            "switches": [
+                {"module": "workspace", "in_app": True, "email": True},
+                {"module": "projects", "in_app": True, "email": True},
+            ]
+        }
 
     def test_change_your_own(self, ws, admin, person):
         lena = person("Lena Berg")
         response = client_for(lena).patch(SWITCHES, {"module": "workspace", "email": False}, format="json")
-        assert response.data == {"switches": [{"module": "workspace", "in_app": True, "email": False}]}
+        assert response.data["switches"][0] == {"module": "workspace", "in_app": True, "email": False}
         # The other half stays as it was
         response = client_for(lena).patch(SWITCHES, {"module": "workspace", "in_app": False}, format="json")
         assert response.data["switches"][0] == {"module": "workspace", "in_app": False, "email": False}

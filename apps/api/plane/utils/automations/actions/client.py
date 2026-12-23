@@ -10,12 +10,15 @@ from datetime import datetime, time, timedelta
 # Django imports
 from django.db import transaction
 from django.db.models import Q, Sum
-from django.utils import timezone
 from django.template.defaultfilters import linebreaksbr
+from django.utils import timezone
 
 # Module imports
-from plane.bgtasks.client_portal_task import _contact_emails, progress_of
-from plane.bgtasks.client_portal_task import _send as send_portal_email
+from plane.bgtasks.client_portal_task import (
+    _contact_emails,
+    _send as send_portal_email,
+    progress_of,
+)
 from plane.db.models import AutomationRun, ClientCompany, ClientContact, ClientWorkItem, ReviewRound
 from plane.utils.automations.actions.base import Action, Fail, Plan, Skip
 from plane.utils.automations.parts.base import full_url

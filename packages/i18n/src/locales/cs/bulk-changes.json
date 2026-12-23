@@ -145,6 +145,9 @@
     },
     "history": {
       "moved": "přesouvá tuto položku z {from} do {to}."
+    },
+    "notify": {
+      "assigned": "{count, plural, one {Nově máte na starosti # pracovní položku} few {Nově máte na starosti # pracovní položky} many {Nově máte na starosti # pracovní položky} other {Nově máte na starosti # pracovních položek}}"
     }
   }
 }

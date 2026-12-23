@@ -12,6 +12,8 @@ import { RightSidePaneOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
 // components
+import { markAsTaken } from "@/components/ai/text";
+import { WriteButton } from "@/components/ai/write-button";
 import { PageToolbar } from "@/components/pages/editor/toolbar";
 // hooks
 import { usePageFilters } from "@/hooks/use-page-filters";
@@ -22,10 +24,12 @@ type Props = {
   handleOpenNavigationPane: () => void;
   isNavigationPaneOpen: boolean;
   page: TPageInstance;
+  projectId?: string;
+  workspaceSlug: string;
 };
 
 export const PageEditorToolbarRoot = observer(function PageEditorToolbarRoot(props: Props) {
-  const { handleOpenNavigationPane, isNavigationPaneOpen, page } = props;
+  const { handleOpenNavigationPane, isNavigationPaneOpen, page, projectId, workspaceSlug } = props;
   // translation
   const { t } = useTranslation();
   // derived values
@@ -37,6 +41,20 @@ export const PageEditorToolbarRoot = observer(function PageEditorToolbarRoot(pro
   const { isStickyToolbarEnabled } = usePageFilters();
   // derived values
   const shouldHideToolbar = !isStickyToolbarEnabled || !isContentEditable;
+
+  const writeButton = editorRef && isContentEditable && projectId && (
+    <WriteButton
+      workspaceSlug={workspaceSlug}
+      projectId={projectId}
+      place="page"
+      look="text"
+      getHtml={() => editorRef.getSelectedText() ?? ""}
+      onTake={(html, actionId) => {
+        editorRef.insertText(html);
+        if (page.id) void markAsTaken(workspaceSlug, actionId, "page", page.id);
+      }}
+    />
+  );
 
   return (
     <>
@@ -51,6 +69,7 @@ export const PageEditorToolbarRoot = observer(function PageEditorToolbarRoot(pro
           <div className="flex w-full max-w-full items-center justify-between">
             <div className="flex-1">{editorRef && <PageToolbar editorRef={editorRef} />}</div>
             <div className="flex -translate-y-px items-center gap-2">
+              {!shouldHideToolbar && writeButton}
               {!isNavigationPaneOpen && (
                 <IconButton
                   type="button"
@@ -67,7 +86,8 @@ export const PageEditorToolbarRoot = observer(function PageEditorToolbarRoot(pro
         </div>
       </div>
       {shouldHideToolbar && (
-        <div className="absolute top-3 right-0 z-10 flex h-6 items-center px-page-x">
+        <div className="absolute top-3 right-0 z-10 flex h-6 items-center gap-2 px-page-x">
+          {writeButton}
           {!isNavigationPaneOpen && (
             <IconButton
               type="button"

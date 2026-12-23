@@ -16,6 +16,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TProjectOverview, TProjectUpdate } from "@plane/types";
 import { getFileURL } from "@plane/utils";
 // components
+import { AIMark } from "@/components/ai/ai-mark";
 import { showTimeError } from "@/components/time-tracking/helper";
 // services
 import { ProjectOverviewService } from "@/services/project/project-overview.service";
@@ -101,6 +102,7 @@ export function UpdateCard(props: Props) {
           ? t("project_overview.updates.client_sees", { client: client.name })
           : t("project_overview.updates.team_only")}
       </span>
+      {update.written_with_ai && <AIMark />}
       <UpdateDialog
         isOpen={open === "edit"}
         workspaceSlug={workspaceSlug}

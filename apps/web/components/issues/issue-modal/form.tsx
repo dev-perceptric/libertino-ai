@@ -59,6 +59,7 @@ export interface IssueFormProps {
   issueTitleRef: React.MutableRefObject<HTMLInputElement | null>;
   isCreateMoreToggleEnabled: boolean;
   onAssetUpload: (assetId: string) => void;
+  onTakeAIText: (actionId: string) => void;
   onCreateMoreToggleChange: (value: boolean) => void;
   onChange?: (formData: Partial<TIssue> | null) => void;
   onClose: () => void;
@@ -85,6 +86,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
     data,
     issueTitleRef,
     onAssetUpload,
+    onTakeAIText,
     onChange,
     onClose,
     onSubmit,
@@ -104,7 +106,6 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   } = props;
 
   // states
-  const [gptAssistantModal, setGptAssistantModal] = useState(false);
   const [isMoving, setIsMoving] = useState<boolean>(false);
 
   // refs
@@ -246,7 +247,6 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
 
     await onSubmit(submitData, is_draft_issue)
       .then(() => {
-        setGptAssistantModal(false);
         if (isCreateMoreToggleEnabled && workItemTemplateId) {
           handleTemplateChange({
             workspaceSlug: workspaceSlug?.toString(),
@@ -398,20 +398,17 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
               <IssueDescriptionEditor
                 control={control}
                 isDraft={isDraft}
-                issueName={watch("name")}
                 issueId={data?.id}
                 descriptionHtmlData={data?.description_html}
                 editorRef={editorRef}
                 submitBtnRef={submitBtnRef}
-                gptAssistantModal={gptAssistantModal}
                 workspaceSlug={workspaceSlug?.toString()}
                 projectId={projectId}
                 handleFormChange={handleFormChange}
                 handleDescriptionHTMLDataChange={(description_html) =>
                   setValue<"description_html">("description_html", description_html)
                 }
-                setGptAssistantModal={setGptAssistantModal}
-                handleGptAssistantClose={() => reset(getValues())}
+                onTakeAIText={onTakeAIText}
                 onAssetUpload={onAssetUpload}
                 onClose={onClose}
               />

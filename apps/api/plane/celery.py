@@ -126,6 +126,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.automations_task.clean_up",
         "schedule": crontab(hour=3, minute=50),  # UTC 03:50
     },
+    "clear-old-ai-suggestions": {
+        "task": "plane.bgtasks.ai_task.clear_old_suggestions",
+        "schedule": crontab(hour=4, minute=0),  # UTC 04:00
+    },
 }
 
 

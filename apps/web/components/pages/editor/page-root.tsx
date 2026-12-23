@@ -177,6 +177,8 @@ export const PageRoot = observer(function PageRoot(props: TPageRootProps) {
             handleOpenNavigationPane={handleOpenNavigationPane}
             isNavigationPaneOpen={isNavigationPaneOpen}
             page={page}
+            projectId={projectId}
+            workspaceSlug={workspaceSlug}
           />
           <PageEditorBody
             config={config}

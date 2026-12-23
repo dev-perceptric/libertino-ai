@@ -145,6 +145,9 @@
     },
     "history": {
       "moved": "が{from}から{to}に移動しました。"
+    },
+    "notify": {
+      "assigned": "{count, plural, other {#件の作業項目があなたの担当になりました}}"
     }
   }
 }

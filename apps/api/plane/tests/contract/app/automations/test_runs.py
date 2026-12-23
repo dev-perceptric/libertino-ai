@@ -244,7 +244,7 @@ class TestRetry:
     def test_a_contact_who_got_it_does_not_get_it_twice(self, ws, tess, web, acme, fire, retry):
         from plane.db.models import ClientContact
 
-        ClientContact.objects.create(company=acme, email="nia@acme.test", name="Nia Bell")
+        ClientContact.objects.create(company=acme, invited_at=timezone.now(), email="nia@acme.test", name="Nia Bell")
         item = add_item(web)
         share(item, acme)
         add_rule(tess, ws, actions=[WRITE])

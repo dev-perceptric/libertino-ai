@@ -10,14 +10,12 @@ import { observer } from "mobx-react";
 // plane imports
 import type { TWizardStep } from "@plane/blocks/wizard";
 import { useWizardRun, Wizard, WizardChoices, WizardInput, WizardTextArea } from "@plane/blocks/wizard";
-import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import type { TAutomationRuleDetail, TRuleClock, TRuleOptions, TRulePerson, TRuleRecipe } from "@plane/types";
 // components
 import { getErrorMessage } from "@/components/client-portal/team/helper";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
-import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useAutomationSettings, useRefreshRules } from "@/hooks/use-automation-rules";
 // services
@@ -27,15 +25,13 @@ import { ClockFields, DEFAULT_CLOCK } from "./clock-fields";
 import { getBuilderPath, getOffer, MAX_DAYS, MAX_SUBJECT, MAX_TEXT } from "./content";
 import { PeoplePicker, ThingPicker } from "./pickers";
 import { fillRecipe, getFirstAnswers } from "./recipe-content";
+import { EVERYWHERE, getPlace, RecipeWhere } from "./recipe-where";
 import { RuleSentence } from "./rule-sentence";
 import { useRuleThings } from "./rule-things";
+import { usePlaces } from "./use-places";
 
 const rulesService = new AutomationRulesService();
 
-const EVERYWHERE = "everywhere";
-/** Between a few projects someone picks at a glance. With more of them, they search. */
-const MAX_SHOWN_PROJECTS = 8;
-const ONE_PROJECT = "one";
 const MINUTES_IN_HOUR = 60;
 const HOURS_IN_DAY = 24;
 
@@ -70,16 +66,17 @@ const RecipeSteps = observer(function RecipeSteps(props: Props & { onRestart: ()
   const refresh = useRefreshRules(workspaceSlug);
   const { data: settings } = useAutomationSettings(workspaceSlug);
   const { getProjectById } = useProject();
-  const { allowPermissions } = useUserPermissions();
+  const { isAdmin } = usePlaces(workspaceSlug);
   // states
   // A project, everywhere, or nothing while someone still has to pick a project
-  const [where, setWhere] = useState(projectId ?? EVERYWHERE);
+  const [where, setWhere] = useState(projectId ?? (isAdmin ? EVERYWHERE : ""));
   const [answers, setAnswers] = useState(() => getFirstAnswers(recipe, t));
   const [hasChanges, setHasChanges] = useState(false);
   const [picked, setPicked] = useState("on");
   const [saved, setSaved] = useState<TAutomationRuleDetail>();
   // derived values
-  const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
+  // In the settings of a project, whoever runs it can only make rules for that one
+  const asksWhere = isAdmin || !projectId;
   const roles = getOffer(recipe.trigger, options)?.roles ?? [];
   const title = t(`automation_rules.recipes.${recipe.key}.title`);
 
@@ -188,44 +185,12 @@ const RecipeSteps = observer(function RecipeSteps(props: Props & { onRestart: ()
     setHasChanges(true);
   };
 
-  const askWhere = (): TQuestion => {
-    const projects = getThings("project");
-    const hasMany = projects.length > MAX_SHOWN_PROJECTS;
-    const isEverywhere = where === EVERYWHERE;
-    return {
-      title: t("automation_rules.recipe.where"),
-      shortcut: "mod-enter",
-      validate: () => (where ? undefined : t("automation_rules.recipe.project_required")),
-      content: (
-        <div className="flex flex-col gap-4">
-          <WizardChoices
-            options={[
-              {
-                value: EVERYWHERE,
-                label: t("automation_rules.where.everywhere"),
-                description: t("automation_rules.where.everywhere_description"),
-              },
-              ...(hasMany
-                ? [{ value: ONE_PROJECT, label: t("automation_rules.recipe.one_project") }]
-                : projects.map(({ id, name }) => ({ value: id, label: name }))),
-            ]}
-            value={hasMany && !isEverywhere ? ONE_PROJECT : where}
-            onChange={(value) => pickWhere(value === ONE_PROJECT ? "" : value)}
-          />
-          {hasMany && !isEverywhere && (
-            <ThingPicker
-              isSingle
-              label={t("automation_rules.where.project")}
-              placeholder={t("automation_rules.where.pick_project")}
-              things={projects}
-              value={where ? [where] : []}
-              onChange={([id]) => pickWhere(id ?? "")}
-            />
-          )}
-        </div>
-      ),
-    };
-  };
+  const askWhere = (): TQuestion => ({
+    title: t("automation_rules.recipe.where"),
+    shortcut: "mod-enter",
+    validate: () => (where ? undefined : t("automation_rules.recipe.project_required")),
+    content: <RecipeWhere value={where} onChange={pickWhere} />,
+  });
 
   const questions: Record<string, ((key: string) => TQuestion) | undefined> = {
     days: (key) => askNumber(key, MAX_DAYS),
@@ -241,15 +206,10 @@ const RecipeSteps = observer(function RecipeSteps(props: Props & { onRestart: ()
   const canFinishHere = recipe.blanks.every(({ key }) => questions[key]);
   const next = canFinishHere ? picked : "off";
 
-  const content = fillRecipe(
-    recipe,
-    { is_everywhere: where === EVERYWHERE, project_ids: where === EVERYWHERE || !where ? [] : [where] },
-    answers,
-    t
-  );
+  const content = fillRecipe(recipe, getPlace(where), answers, t);
 
   const steps: TWizardStep[] = [
-    ...(isAdmin ? [{ id: "where", ...askWhere() }] : []),
+    ...(asksWhere ? [{ id: "where", ...askWhere() }] : []),
     ...recipe.blanks.flatMap(({ key }) => {
       const question = questions[key]?.(key);
       return question ? [{ id: key, ...question }] : [];
@@ -308,7 +268,7 @@ const RecipeSteps = observer(function RecipeSteps(props: Props & { onRestart: ()
   return (
     <Wizard
       isOpen={isOpen}
-      title={projectId && !isAdmin ? `${title}, ${getProjectById(projectId)?.name ?? ""}` : title}
+      title={asksWhere ? title : `${title}, ${getProjectById(projectId)?.name ?? ""}`}
       steps={steps}
       submitLabel={t(`automation_rules.recipe.${next === "on" ? "turn_on" : "save_off"}`)}
       onSubmit={handleSubmit}

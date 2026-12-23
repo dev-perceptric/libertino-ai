@@ -15,6 +15,8 @@ import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import type { TBaseIssue, TIssue } from "@plane/types";
 import { EIssuesStoreType } from "@plane/types";
+// components
+import { markAsTaken } from "@/components/ai/text";
 // hooks
 import { useIssueModal } from "@/hooks/context/use-issue-modal";
 import { useCycle } from "@/hooks/store/use-cycle";
@@ -60,6 +62,8 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
   }
   // ref
   const issueTitleRef = useRef<HTMLInputElement>(null);
+  // The description AI helped with, until the work item is saved
+  const aiActionId = useRef<string>(undefined);
   // states
   const [changesMade, setChangesMade] = useState<Partial<TIssue> | null>(null);
   const [createMore, setCreateMore] = useState(false);
@@ -149,6 +153,12 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
     setCreateMore(value);
   };
 
+  const markAITextAsSaved = (issueId: string) => {
+    if (workspaceSlug && aiActionId.current)
+      void markAsTaken(workspaceSlug.toString(), aiActionId.current, "work_item", issueId);
+    aiActionId.current = undefined;
+  };
+
   const handleClose = (saveAsDraft?: boolean) => {
     if (changesMade && saveAsDraft && !data) {
       handleCreateIssue(changesMade, true);
@@ -156,6 +166,7 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
 
     setActiveProjectId(null);
     setChangesMade(null);
+    aiActionId.current = undefined;
     onClose();
     handleDuplicateIssueModal(false);
   };
@@ -199,6 +210,7 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
       }
 
       if (!response) throw new Error();
+      if (!is_draft_issue) markAITextAsSaved(response.id);
 
       // check if we should add issue to cycle/module
       if (!is_draft_issue) {
@@ -326,7 +338,10 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
 
     try {
       if (isDraft) await draftIssues.updateIssue(workspaceSlug.toString(), data.id, payload);
-      else if (updateIssue) await updateIssue(payload.project_id, data.id, payload);
+      else if (updateIssue) {
+        await updateIssue(payload.project_id, data.id, payload);
+        markAITextAsSaved(data.id);
+      }
 
       // Run cycle, module, and property changes sequentially to avoid
       // optimistic store writes from racing against each other.
@@ -394,6 +409,9 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
       module_ids: data?.module_ids ? data?.module_ids : moduleId ? [moduleId.toString()] : null,
     },
     onAssetUpload: handleUpdateUploadedAssetIds,
+    onTakeAIText: (actionId) => {
+      aiActionId.current = actionId;
+    },
     onClose: handleClose,
     onSubmit: (payload) => handleFormSubmit(payload, isDraft),
     projectId: activeProjectId,

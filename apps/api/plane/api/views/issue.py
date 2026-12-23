@@ -65,6 +65,7 @@ from plane.app.permissions import (
     ProjectEntityPermission,
     ProjectLitePermission,
     ProjectMemberPermission,
+    visible_activity_q,
     visible_comment_q,
     visible_issue_q,
 )
@@ -1875,6 +1876,7 @@ class IssueActivityListAPIEndpoint(BaseAPIView):
             IssueActivity.objects.filter(issue_id=issue_id, workspace__slug=slug, project_id=project_id)
             .filter(
                 ~Q(field__in=["comment", "vote", "reaction", "draft"]),
+                visible_activity_q(self.request.user.id),
                 project__project_projectmember__member=self.request.user,
                 project__project_projectmember__is_active=True,
             )
@@ -1939,6 +1941,7 @@ class IssueActivityDetailAPIEndpoint(BaseAPIView):
                 IssueActivity.objects.filter(issue_id=issue_id, workspace__slug=slug, project_id=project_id, id=pk)
                 .filter(
                     ~Q(field__in=["comment", "vote", "reaction", "draft"]),
+                    visible_activity_q(self.request.user.id),
                     project__project_projectmember__member=self.request.user,
                     project__project_projectmember__is_active=True,
                 )

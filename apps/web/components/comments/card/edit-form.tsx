@@ -15,6 +15,8 @@ import { useTranslation } from "@plane/i18n";
 import type { TCommentsOperations, TIssueComment } from "@plane/types";
 import { isCommentEmpty } from "@plane/utils";
 // components
+import { markAsTaken } from "@/components/ai/text";
+import { WriteButton } from "@/components/ai/write-button";
 import { LiteTextEditor } from "@/components/editor/lite-text";
 import { IssueCommentToolbar } from "@/components/editor/lite-text/toolbar";
 
@@ -43,6 +45,7 @@ export const CommentCardEditForm = observer(function CommentCardEditForm(props: 
   const { t } = useTranslation();
   // refs
   const editorRef = useRef<EditorRefApi>(null);
+  const aiActionId = useRef<string>(undefined);
   // states
   const [isEditorReady, setIsEditorReady] = useState(false);
   // form info
@@ -67,6 +70,8 @@ export const CommentCardEditForm = observer(function CommentCardEditForm(props: 
     setIsEditing(false);
 
     await activityOperations.updateComment(comment.id, formData);
+    if (aiActionId.current) void markAsTaken(workspaceSlug, aiActionId.current, "comment", comment.id);
+    aiActionId.current = undefined;
 
     editorRef.current?.setEditorValue(formData?.comment_html ?? "<p></p>");
     readOnlyEditorRef?.setEditorValue(formData?.comment_html ?? "<p></p>");
@@ -74,6 +79,7 @@ export const CommentCardEditForm = observer(function CommentCardEditForm(props: 
 
   const handleCancel = () => {
     setIsEditing(false);
+    aiActionId.current = undefined;
     editorRef.current?.setEditorValue(comment.comment_html ?? "<p></p>");
   };
 
@@ -107,6 +113,20 @@ export const CommentCardEditForm = observer(function CommentCardEditForm(props: 
               showAccessSpecifier={false}
               showSubmitButton={false}
               editorRef={isEditorReady ? editorRef.current : null}
+              extra={
+                projectId && (
+                  <WriteButton
+                    workspaceSlug={workspaceSlug}
+                    projectId={projectId}
+                    place="comment"
+                    getHtml={() => commentHTML ?? ""}
+                    onTake={(html, actionId) => {
+                      aiActionId.current = actionId;
+                      editorRef.current?.setEditorValue(html, true);
+                    }}
+                  />
+                )
+              }
             />
           </div>
           <Button

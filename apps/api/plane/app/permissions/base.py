@@ -175,6 +175,16 @@ def visible_issue_q(user):
     )
 
 
+def _team_projects(user_id):
+    """Projects this person is on the team of: any role above GUEST, or a workspace admin in the project."""
+    is_workspace_admin = WorkspaceMember.objects.filter(
+        member_id=user_id, workspace_id=OuterRef("workspace_id"), role=ROLE.ADMIN.value, is_active=True
+    )
+    return ProjectMember.objects.filter(
+        Q(role__gt=ROLE.GUEST.value) | Exists(is_workspace_admin), member_id=user_id, is_active=True
+    ).values("project_id")
+
+
 def visible_comment_q(user_id):
     """Comment filter for the comments `user_id` may read, across projects.
 
@@ -182,13 +192,12 @@ def visible_comment_q(user_id):
     reads every comment. A guest, usually a client, reads only public (EXTERNAL)
     comments and the ones they wrote. This comes on top of the issue-level rule
     (``issue_hidden_from_guest``), which decides whether they see the issue at all."""
-    is_workspace_admin = WorkspaceMember.objects.filter(
-        member_id=user_id, workspace_id=OuterRef("workspace_id"), role=ROLE.ADMIN.value, is_active=True
-    )
-    team_projects = ProjectMember.objects.filter(
-        Q(role__gt=ROLE.GUEST.value) | Exists(is_workspace_admin), member_id=user_id, is_active=True
-    ).values("project_id")
-    return Q(access="EXTERNAL") | Q(actor_id=user_id) | Q(project_id__in=team_projects)
+    return Q(access="EXTERNAL") | Q(actor_id=user_id) | Q(project_id__in=_team_projects(user_id))
+
+
+def visible_activity_q(user_id):
+    """History filter for the rows `user_id` may read. Where AI helped is for the team, never for guests."""
+    return ~Q(field="ai") | Q(project_id__in=_team_projects(user_id))
 
 
 def comment_hidden_from_user(user_id, comment_id):

@@ -117,5 +117,11 @@ def test_a_deactivated_or_deleted_account_leaves(rules, tess):
     assert owner_problem(rules["all"]) == "owner_left"
 
 
-def test_nobody_uses_amounts_yet(ws, tess):
-    assert sees_money(tess, "northside") is False
+def test_only_people_who_see_every_amount_use_them(ws, tess, omar):
+    assert sees_money(tess, "northside") is True
+    assert sees_money(omar, "northside") is False
+    # Their own budgets aren't enough, because a rule can meet any of them
+    WorkspaceMember.objects.filter(member=omar).update(money_access="own")
+    assert sees_money(omar, "northside") is False
+    WorkspaceMember.objects.filter(member=omar).update(money_access="all")
+    assert sees_money(omar, "northside") is True

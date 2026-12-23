@@ -6,7 +6,7 @@
 
 import type { HocuspocusProvider } from "@hocuspocus/provider";
 import type { Editor } from "@tiptap/core";
-import { DOMSerializer } from "@tiptap/pm/model";
+import { DOMParser, DOMSerializer } from "@tiptap/pm/model";
 import * as Y from "yjs";
 // plane imports
 import { convertHTMLToMarkdown } from "@plane/utils";
@@ -156,37 +156,30 @@ export const getEditorRefHelpers = (args: TArgs): EditorRefApi => {
       return editor.getAttributes(attribute);
     },
     getSelectedText: () => {
-      if (!editor) return null;
-
-      const { state } = editor;
-      const { from, to, empty } = state.selection;
-
-      if (empty) return null;
-
-      const nodesArray: string[] = [];
-      state.doc.nodesBetween(from, to, (node, _pos, parent) => {
-        if (parent === state.doc && editor) {
-          const serializer = DOMSerializer.fromSchema(editor.schema);
-          const dom = serializer.serializeNode(node);
-          const tempDiv = document.createElement("div");
-          tempDiv.appendChild(dom);
-          nodesArray.push(tempDiv.innerHTML);
-        }
-      });
-      const selection = nodesArray.join("");
-      return selection;
+      if (!editor || editor.state.selection.empty) return null;
+      const { doc, schema, selection } = editor.state;
+      const container = document.createElement("div");
+      // Only what's selected. A part of a paragraph comes without the rest of it
+      container.appendChild(
+        DOMSerializer.fromSchema(schema).serializeFragment(doc.slice(selection.from, selection.to).content)
+      );
+      return container.innerHTML;
     },
-    insertText: (contentHTML, insertOnNextLine) => {
-      if (!editor) return;
-      const { from, to, empty } = editor.state.selection;
-      if (empty) return;
-      if (insertOnNextLine) {
-        // move cursor to the end of the selection and insert a new line
-        editor.chain().focus().setTextSelection(to).insertContent("<br />").insertContent(contentHTML).run();
-      } else {
-        // replace selected text with the content provided
-        editor.chain().focus().deleteRange({ from, to }).insertContent(contentHTML).run();
-      }
+    insertText: (contentHTML) => {
+      if (!editor || editor.state.selection.empty) return;
+      // In a document of its own nothing in the HTML can run or load
+      const container = document.implementation.createHTMLDocument("").body;
+      container.innerHTML = contentHTML;
+      const slice = DOMParser.fromSchema(editor.schema).parseSlice(container, { preserveWhitespace: true });
+      // Fits in like pasted text, so a replaced part stays in its own paragraph
+      editor
+        .chain()
+        .focus()
+        .command(({ tr }) => {
+          tr.replaceSelection(slice);
+          return true;
+        })
+        .run();
     },
     isEditorReadyToDiscard: () => editor?.storage?.utility?.uploadInProgress === false,
     isMenuItemActive: (props) => {

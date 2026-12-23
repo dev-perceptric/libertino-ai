@@ -4,11 +4,17 @@
 
 """Trying a rule on a real record, and reading a message before anyone gets it. Nothing changes and nothing is sent."""
 
-from datetime import date, datetime, timedelta, timezone as tz
+from datetime import (
+    date,
+    datetime,
+    timedelta,
+    timezone as tz,
+)
 from unittest import mock
 
 import pytest
 from django.apps import apps
+from django.utils import timezone
 
 from plane.db.models import (
     AutomationRun,
@@ -226,7 +232,9 @@ class TestTry:
 
     def test_an_invitation_stays_a_secret(self, ws, tess, web, acme):
         """The link in an invitation lets its reader in as the client."""
-        ClientContact.objects.create(company=acme, email="new@acme.test", name="Nia Bell", token="s3cr3t")
+        ClientContact.objects.create(
+            company=acme, invited_at=timezone.now(), email="new@acme.test", name="Nia Bell", token="s3cr3t"
+        )
         item = add_item(web)
         share(item, acme)
         rule = add_rule(tess, ws, actions=[WRITE])

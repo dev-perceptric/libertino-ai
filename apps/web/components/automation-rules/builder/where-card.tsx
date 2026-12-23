@@ -7,14 +7,12 @@
 import { observer } from "mobx-react";
 // plane imports
 import { RadioGroupField, RadioGroupFieldOption } from "@makeplane/propel/components/radio-group-field";
-import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-// hooks
-import { useUserPermissions } from "@/hooks/store/user";
 // local imports
 import { describeMissing } from "../notes";
 import { ThingPicker } from "../pickers";
 import { useRuleThings } from "../rule-things";
+import { usePlaces } from "../use-places";
 import { useMissing, useRuleEditor } from "./editor-context";
 import { PartCard } from "./part-card";
 
@@ -26,14 +24,11 @@ export const WhereCard = observer(function WhereCard() {
   // hooks
   const { t } = useTranslation();
   const { workspaceSlug, getThings } = useRuleThings();
-  const { content, change } = useRuleEditor();
-  const { allowPermissions } = useUserPermissions();
+  const { content, change, whereError } = useRuleEditor();
+  const { isAdmin, getOwn } = usePlaces(workspaceSlug);
   const [missing] = useMissing("where");
   // derived values
-  const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
-  const runsProject = ({ id }: { id: string }) =>
-    isAdmin || allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT, workspaceSlug, id);
-  const error = missing && describeMissing(t, missing);
+  const error = whereError ?? (missing && describeMissing(t, missing));
   const setProjects = (project_ids: string[]) => change({ ...content, is_everywhere: false, project_ids }, false);
 
   return (
@@ -60,7 +55,7 @@ export const WhereCard = observer(function WhereCard() {
           isSingle={!isAdmin}
           label={t(`automation_rules.where.${isAdmin ? "projects" : "project"}`)}
           placeholder={t(`automation_rules.where.${isAdmin ? "pick_projects" : "pick_project"}`)}
-          things={getThings("project").filter(runsProject)}
+          things={getOwn(getThings("project"))}
           value={content.project_ids}
           onChange={setProjects}
           error={error}

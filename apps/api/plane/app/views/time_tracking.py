@@ -29,6 +29,7 @@ from plane.utils.client_portal import person_name
 from plane.utils.modules import NeedsModule, module_on
 from plane.utils.money import Money
 from plane.utils.time_tracking import (
+    IS_BILLED,
     MAX_MINUTES,
     ProjectClients,
     admin_project_ids,
@@ -42,8 +43,6 @@ from plane.utils.time_tracking import (
 
 TEAM = [ROLE.ADMIN, ROLE.MEMBER]
 MAX_PAGE = 1000
-# Nobody pays for work that's included in a budget
-IS_BILLED = Q(service__isnull=True) | ~Q(service__billing=Billing.NOT_BILLED)
 
 
 class EntrySerializer(serializers.Serializer):

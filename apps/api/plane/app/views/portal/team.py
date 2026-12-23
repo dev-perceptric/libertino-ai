@@ -28,6 +28,7 @@ from plane.app.views.base import BaseAPIView
 from plane.app.views.portal.client import default_intake
 from plane.app.views.project.base import set_up_project
 from plane.bgtasks.client_portal_task import client_invitation_email, client_review_email, client_review_reminder_email
+from plane.bgtasks.recent_visited_task import remember_visit_task
 from plane.bgtasks.webhook_task import model_activity
 from plane.db.models import (
     ClientCompany,
@@ -46,6 +47,7 @@ from plane.db.models import (
 )
 from plane.db.models.intake import IntakeIssueStatus
 from plane.utils.activity import record_activity
+from plane.utils.ai.gate import keep_left_out
 from plane.utils.client_portal import (
     MAX_FILES,
     PortalError,
@@ -291,6 +293,7 @@ class ClientsBaseView(NeedsModule, BaseAPIView):
                 kept = [project_id for project_id in project_ids if project_id in projects]
                 company.request_project = projects.get(requested) or (projects[kept[0]] if kept else None)
                 company.save()
+                keep_left_out(company, linked - set(kept))
                 ClientCompanyProject.objects.filter(company=company).exclude(project_id__in=kept).delete()
                 for project_id in kept:
                     if project_id not in linked:
@@ -384,7 +387,10 @@ class ClientEndpoint(ClientsBaseView):
         """Close the client's access. The work items stay with the team."""
         company = ClientCompany.objects.get(pk=company_id, workspace__slug=slug)
         try:
-            delete_record(company, before=lambda: (close_comments(company), company.contacts.all().delete()))
+            delete_record(
+                company,
+                before=lambda: (keep_left_out(company), close_comments(company), company.contacts.all().delete()),
+            )
         except CantDelete as e:
             return Response(e.payload, status=status.HTTP_400_BAD_REQUEST)
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -529,6 +535,7 @@ class ClientItemsEndpoint(ClientPageBaseView):
     def get(self, request, slug, company_id):
         """The client's new requests, the work they see, and the latest work they don't see."""
         company = ClientCompany.objects.get(pk=company_id, workspace__slug=slug)
+        remember_visit_task.delay("client", str(company.id), str(request.user.id), slug)
         items = list(self.shared_items(slug, company_id))
         hidden = self.hidden_issues(slug, company)
         return Response(

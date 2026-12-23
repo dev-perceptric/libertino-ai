@@ -380,9 +380,11 @@ class TestEmailClient:
 
     def test_who_works_there(self, do, ws, web, acme, mailbox):
         assert codes(do(add_client(ws, "Empty"), self.email(), about="client")) == [("skipped", "no_contacts")]
-        invited = ClientContact.objects.create(company=acme, email="new@example.com", name="Nils New")
+        invited = ClientContact.objects.create(
+            company=acme, invited_at=timezone.now(), email="new@example.com", name="Nils New"
+        )
         left = add_person(ws, "Gone Contact", role=5)
-        ClientContact.objects.create(company=acme, email=left.email, user=left, name="Gone")
+        ClientContact.objects.create(company=acme, invited_at=timezone.now(), email=left.email, user=left, name="Gone")
         type(left).objects.filter(pk=left.pk).update(is_active=False)
         do(acme, self.email(), about="client")
         assert {mail.to[0] for mail in mailbox.outbox} == {acme.contacts.first().email, "new@example.com"}
@@ -392,7 +394,7 @@ class TestEmailClient:
         assert "/portal/northside/requests" not in to_invited.alternatives[0][0]
 
     def test_someone_who_joined_is_the_only_one(self, do, acme, mailbox):
-        ClientContact.objects.create(company=acme, email="new@example.com", name="Nils New")
+        ClientContact.objects.create(company=acme, invited_at=timezone.now(), email="new@example.com", name="Nils New")
         do(acme.contacts.get(name="Cleo Park"), self.email(), about="client_contact")
         assert len(mailbox.outbox) == 1 and mailbox.outbox[0].subject == "About Cleo Park"
 
@@ -418,7 +420,9 @@ class TestEmailClient:
         assert timezone.now() - review.reminded_at < timedelta(minutes=1)
 
     def test_an_email_that_fails(self, do, web, acme, mailbox):
-        ClientContact.objects.create(company=acme, email="second@example.com", name="Sam Second")
+        ClientContact.objects.create(
+            company=acme, invited_at=timezone.now(), email="second@example.com", name="Sam Second"
+        )
         given = share(add_item(web), acme)
         sent = []
 

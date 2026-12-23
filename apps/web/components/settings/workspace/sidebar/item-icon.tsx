@@ -7,6 +7,7 @@
 import type { IconGlyph } from "@makeplane/propel/components/icon";
 import {
   ApproverOutline,
+  AiStar1Outline,
   BuildingOutline,
   CalendarOutline,
   ClockOutline,
@@ -32,6 +33,7 @@ export const WORKSPACE_SETTINGS_ICONS: Record<TWorkspaceSettingsTabs, IconGlyph 
   "client-portal": RequestOutline,
   prices: ReleaseTagOutline,
   "project-templates": TemplatesOutline,
+  ai: AiStar1Outline,
   webhooks: WebhooksOutline,
   modules: ModuleOutline,
   numbers: NumberedListOutline,

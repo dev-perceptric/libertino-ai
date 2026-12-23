@@ -11,12 +11,13 @@ import { useParams } from "next/navigation";
 import { EUserPermissions, EUserPermissionsLevel, SPACE_BASE_PATH, SPACE_BASE_URL } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/elements/button";
-import { NewTabOutline, WorkItemsOutline } from "@makeplane/propel/icons";
+import { AddOutline, NewTabOutline, WorkItemsOutline } from "@makeplane/propel/icons";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { EIssuesStoreType } from "@plane/types";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { Header } from "@plane/blocks/layout";
 // components
+import { NotesButton } from "@/components/ai/notes-button";
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { CountChip } from "@/components/common/count-chip";
 // constants
@@ -38,7 +39,7 @@ export const IssuesHeader = observer(function IssuesHeader() {
   const projectCrumb = useProjectCrumbProps(workspaceSlug?.toString(), projectId?.toString());
   // store hooks
   const {
-    issues: { getGroupIssueCount },
+    issues: { getGroupIssueCount, fetchIssuesWithExistingPagination },
   } = useIssues(EIssuesStoreType.PROJECT);
   // i18n
   const { t } = useTranslation();
@@ -117,6 +118,15 @@ export const IssuesHeader = observer(function IssuesHeader() {
             canUserCreateIssue={canUserCreateIssue}
           />
         </div>
+        {canUserCreateIssue && workspaceSlug && projectId && (
+          <NotesButton
+            workspaceSlug={workspaceSlug.toString()}
+            projectId={projectId.toString()}
+            onAdded={() =>
+              void fetchIssuesWithExistingPagination(workspaceSlug.toString(), projectId.toString(), "mutation")
+            }
+          />
+        )}
         {canUserCreateIssue && (
           <Button
             variant="primary"
@@ -127,8 +137,8 @@ export const IssuesHeader = observer(function IssuesHeader() {
               toggleCreateIssueModal(true, EIssuesStoreType.PROJECT);
             }}
           >
-            <div className="block sm:hidden">{t("issue.label", { count: 1 })}</div>
-            <div className="hidden sm:block">{t("issue.add.label")}</div>
+            <AddOutline className="h-4 w-4 sm:hidden" aria-hidden />
+            <span className="max-sm:sr-only">{t("issue.add.label")}</span>
           </Button>
         )}
       </Header.RightItem>

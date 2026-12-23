@@ -145,6 +145,9 @@
     },
     "history": {
       "moved": "moved this from {from} to {to}."
+    },
+    "notify": {
+      "assigned": "{count, plural, one {# work item is now yours} other {# work items are now yours}}"
     }
   }
 }

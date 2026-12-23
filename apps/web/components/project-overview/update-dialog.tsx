@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
@@ -26,6 +26,14 @@ import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { TProjectHealth, TProjectOverview, TProjectUpdate } from "@plane/types";
 // components
+import {
+  FirstVersionButton,
+  FirstVersionNotes,
+  OtherReadersNote,
+  useFirstVersion,
+} from "@/components/ai/first-version";
+import { htmlToText, markAsTaken, textToHtml } from "@/components/ai/text";
+import { WriteButton } from "@/components/ai/write-button";
 import { showTimeError } from "@/components/time-tracking/helper";
 // services
 import { ProjectOverviewService } from "@/services/project/project-overview.service";
@@ -58,8 +66,27 @@ function UpdateForm(props: Props) {
   const [companyId, setCompanyId] = useState(update ? update.company_id : (onlyClient?.id ?? null));
   const [error, setError] = useState<string | undefined>();
   const [isSaving, setIsSaving] = useState(false);
+  // refs
+  const textRef = useRef(text);
+  const aiActionId = useRef<string>(undefined);
   // hooks
   const { t } = useTranslation();
+
+  const changeText = (next: string, actionId?: string) => {
+    textRef.current = next;
+    setText(next);
+    setError(undefined);
+    if (actionId) aiActionId.current = actionId;
+  };
+
+  const version = useFirstVersion({
+    workspaceSlug,
+    projectId,
+    clients,
+    readerId: companyId,
+    readText: () => textRef.current,
+    onText: changeText,
+  });
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -67,11 +94,15 @@ function UpdateForm(props: Props) {
       setError(t("project_overview.form.text_required"));
       return;
     }
+    if (version.isForOthers) return;
     setIsSaving(true);
     const data = { health, text: text.trim(), company_id: companyId };
     try {
-      if (update) await projectOverviewService.editUpdate(workspaceSlug, projectId, update.id, data);
-      else await projectOverviewService.postUpdate(workspaceSlug, projectId, data);
+      let savedId = update?.id;
+      if (savedId) await projectOverviewService.editUpdate(workspaceSlug, projectId, savedId, data);
+      else savedId = (await projectOverviewService.postUpdate(workspaceSlug, projectId, data)).id;
+      // The card shows the mark, so it has to be there before the updates load again
+      if (aiActionId.current) await markAsTaken(workspaceSlug, aiActionId.current, "project_update", savedId);
       const client = clients.find(({ id }) => id === companyId);
       setToast({
         type: "success",
@@ -110,20 +141,36 @@ function UpdateForm(props: Props) {
                 ))}
               </TabsList>
             </Tabs>
-            <TextAreaField
-              size="lg"
-              name="text"
-              label={t("project_overview.form.text")}
-              placeholder={t("project_overview.form.text_placeholder")}
-              rows={5}
-              maxLength={5000}
-              value={text}
-              error={error}
-              onChange={(e) => {
-                setText(e.target.value);
-                setError(undefined);
-              }}
-            />
+            {!update && <FirstVersionButton workspaceSlug={workspaceSlug} projectId={projectId} version={version} />}
+            <div className="flex flex-col gap-1.5">
+              <TextAreaField
+                size="lg"
+                name="text"
+                label={t("project_overview.form.text")}
+                placeholder={t("project_overview.form.text_placeholder")}
+                rows={5}
+                maxLength={5000}
+                value={text}
+                error={error}
+                onChange={(e) => {
+                  changeText(e.target.value);
+                  if (e.target.value.trim()) return;
+                  aiActionId.current = undefined;
+                  version.clear();
+                }}
+              />
+              <div className="self-end">
+                <WriteButton
+                  workspaceSlug={workspaceSlug}
+                  projectId={projectId}
+                  place="update"
+                  look="text"
+                  getHtml={() => textToHtml(text)}
+                  onTake={(html, actionId) => changeText(htmlToText(html), actionId)}
+                />
+              </div>
+            </div>
+            {!update && <FirstVersionNotes version={version} health={health} onHealth={setHealth} />}
             {onlyClient ? (
               <CheckboxField
                 size="lg"
@@ -147,6 +194,7 @@ function UpdateForm(props: Props) {
                 />
               )
             )}
+            <OtherReadersNote version={version} />
           </div>
         </DialogBody>
       </DialogMain>
@@ -159,6 +207,7 @@ function UpdateForm(props: Props) {
           stretch="auto"
           label={t(update ? "project_overview.form.save" : "project_overview.form.post")}
           loading={isSaving}
+          disabled={version.isForOthers}
         />
       </DialogActions>
     </form>
