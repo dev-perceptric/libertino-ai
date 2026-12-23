@@ -89,7 +89,8 @@ function ReportName(props: TRowProps) {
   const { workspaceSlug, report } = props;
 
   return (
-    <span className="flex min-w-0 flex-col">
+    // A table grows with a long name, and then the other columns leave the screen
+    <span className="flex max-w-80 min-w-0 flex-col">
       <Link
         href={getReportUrl(workspaceSlug, report.id)}
         className="truncate rounded-xs text-body-sm-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong"

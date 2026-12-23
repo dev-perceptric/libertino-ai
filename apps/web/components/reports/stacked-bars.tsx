@@ -7,13 +7,19 @@
 import { sortBy } from "lodash-es";
 // plane imports
 import { useTranslation } from "@plane/i18n";
-import type { TReportBar } from "@plane/types";
+import type { TReportBar, TReportRest } from "@plane/types";
 import { cn } from "@plane/utils";
 // components
-import { REST_COLOR, SLICE_COLORS } from "@/components/dashboards/charts";
+import { EarlierNote, MoreNote, REST_COLOR, SLICE_COLORS } from "@/components/dashboards/charts";
 
 type TProps = {
   rows: TReportBar[];
+  /** What the server left out */
+  rest: TReportRest | null;
+  /** The rows are dates, from old to new */
+  isOverTime: boolean;
+  /** Shares can't be added up */
+  isShare?: boolean;
   formatValue: (value: number | null) => string;
   getLabel: (row: TReportBar, isShort?: boolean) => string;
   getPartLabel: (part: TReportBar) => string;
@@ -21,9 +27,11 @@ type TProps = {
   onPick?: (row: TReportBar, part?: TReportBar) => void;
 };
 
-type TSeries = { key: string; label: string; color: string; total: number };
+type TSeries = { key: string; label: string; color: string; total: number; count: number };
 
 const MAX_ROWS = 24;
+// All the days of a month
+const MAX_TIME_ROWS = 31;
 const REST = "rest";
 
 const keyOf = (part: Pick<TReportBar, "key">) => String(part.key ?? "none");
@@ -31,7 +39,7 @@ const keyOf = (part: Pick<TReportBar, "key">) => String(part.key ?? "none");
 /** The parts with the most in them get a color of their own. The others share one. */
 const useSeries = ({ rows, getPartLabel }: Pick<TProps, "rows" | "getPartLabel">): TSeries[] => {
   const { t } = useTranslation();
-  const found = new Map<string, Omit<TSeries, "color">>();
+  const found = new Map<string, Pick<TSeries, "key" | "label" | "total">>();
   rows.forEach(({ parts }) =>
     parts?.forEach((part) => {
       const key = keyOf(part);
@@ -46,13 +54,14 @@ const useSeries = ({ rows, getPartLabel }: Pick<TProps, "rows" | "getPartLabel">
   const named = all.length > SLICE_COLORS.length ? all.slice(0, SLICE_COLORS.length) : all;
   const rest = all.slice(named.length);
   return [
-    ...named.map(({ key, label, total }, index) => ({ key, label, total, color: SLICE_COLORS[index] })),
+    ...named.map(({ key, label, total }, index) => ({ key, label, total, count: 1, color: SLICE_COLORS[index] })),
     ...(rest.length > 0
       ? [
           {
             key: REST,
             label: t("reports.chart.others", { count: rest.length }),
             color: REST_COLOR,
+            count: rest.length,
             total: rest.reduce((sum, { total }) => sum + total, 0),
           },
         ]
@@ -92,17 +101,21 @@ const describe = (row: TReportBar, series: TSeries[], formatValue: TProps["forma
 
 /** One bar for each row, split into its parts. */
 export function StackedBarsChart(props: TProps) {
-  const { rows, formatValue, getLabel, onPick } = props;
+  const { rows, rest, isOverTime, formatValue, getLabel, onPick } = props;
   // hooks
   const { t } = useTranslation();
-  const series = useSeries(props);
   // derived values
-  const shown = rows.slice(0, MAX_ROWS);
+  const first = isOverTime ? Math.max(rows.length - MAX_TIME_ROWS, 0) : 0;
+  const shown = isOverTime ? rows.slice(first) : rows.slice(0, MAX_ROWS);
+  const left = isOverTime ? [] : rows.slice(MAX_ROWS);
+  // The colors are about the bars that are there
+  const series = useSeries({ ...props, rows: shown });
   const highest = Math.max(...shown.map(({ value }) => value ?? 0)) || 1;
 
   return (
     <div className="flex flex-col gap-4">
       <Legend series={series} />
+      <EarlierNote count={first} />
       <ul className="grid grid-cols-[minmax(0,auto)_minmax(3rem,1fr)_auto] gap-x-3 gap-y-2 text-body-xs-regular">
         {shown.map((row) => {
           const label = getLabel(row);
@@ -151,11 +164,11 @@ export function StackedBarsChart(props: TProps) {
           );
         })}
       </ul>
-      {rows.length > shown.length && (
-        <p className="text-body-xs-regular text-tertiary">
-          {t("reports.chart.more_in_table", { count: rows.length - shown.length })}
-        </p>
-      )}
+      <MoreNote
+        count={left.length + (rest?.count ?? 0)}
+        value={left.reduce((sum, { value }) => sum + (value ?? 0), rest?.value ?? 0)}
+        formatValue={formatValue}
+      />
     </div>
   );
 }
@@ -165,12 +178,15 @@ const MAX_DATES = 12;
 
 /** One line for each part, over time. */
 export function ManyLinesChart(props: TProps) {
-  const { rows, formatValue, getLabel, onPick } = props;
+  const { rows, isShare, formatValue, getLabel, onPick } = props;
   // hooks
   const { t } = useTranslation();
-  const series = useSeries(props);
+  const all = useSeries(props);
   // derived values
-  const values = series.map((item) => rows.map((row) => getSeriesValue(row, item, series)));
+  // Added up, the small ones would push the big ones down to the axis
+  const series = all.filter(({ key }) => key !== REST);
+  const others = all.find(({ key }) => key === REST);
+  const values = series.map((item) => rows.map((row) => getSeriesValue(row, item, all)));
   const highest = Math.max(...values.flat()) || 1;
   const step = Math.ceil(rows.length / MAX_DATES);
   const getX = (index: number) => ((index + 0.5) / rows.length) * 100;
@@ -218,10 +234,12 @@ export function ManyLinesChart(props: TProps) {
                 <button
                   type="button"
                   disabled={!onPick}
-                  title={`${getLabel(row)}: ${describe(row, series, formatValue) || formatValue(row.value)}`}
+                  title={`${getLabel(row)}: ${describe(row, isShare ? series : all, formatValue) || formatValue(row.value)}`}
                   aria-label={t("dashboards.behind", {
                     name: getLabel(row),
-                    value: [formatValue(row.value), describe(row, series, formatValue)].filter(Boolean).join(". "),
+                    value: [formatValue(row.value), describe(row, isShare ? series : all, formatValue)]
+                      .filter(Boolean)
+                      .join(". "),
                   })}
                   onClick={() => onPick?.(row)}
                   className="absolute inset-0 rounded-sm outline-none hover:bg-layer-transparent-hover focus-visible:ring-2 focus-visible:ring-accent-strong"
@@ -231,6 +249,7 @@ export function ManyLinesChart(props: TProps) {
           })}
         </ol>
       </div>
+      {others && <MoreNote count={others.count} value={isShare ? null : others.total} formatValue={formatValue} />}
     </div>
   );
 }

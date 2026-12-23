@@ -8,6 +8,7 @@ import { observer } from "mobx-react";
 import { useSearchParams } from "next/navigation";
 // plane imports
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
+import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // components
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
@@ -36,11 +37,12 @@ export const ReportBuilderPage = observer(function ReportBuilderPage(props: Prop
   const { t } = useTranslation();
   const router = useAppRouter();
   const params = useSearchParams();
-  const { workspaceUserInfo } = useUserPermissions();
+  const { workspaceUserInfo, allowPermissions } = useUserPermissions();
   const canView = useCanSeeReports(workspaceSlug);
   const { data: report, error: reportError, mutate: setReport } = useReport(workspaceSlug, reportId);
   const { data: catalog, error: catalogError, mutate: reloadCatalog } = useReportSources(workspaceSlug);
   // derived values
+  const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
   // A link to a start that's gone still opens a report
   const source = catalog?.sources.find(({ key }) => key === params.get("source")) ?? catalog?.sources[0];
   const start = source?.starts.find(({ key }) => key === params.get("start")) ?? source?.starts[0];
@@ -85,6 +87,7 @@ export const ReportBuilderPage = observer(function ReportBuilderPage(props: Prop
         <ReportBuilder
           workspaceSlug={workspaceSlug}
           catalog={catalog}
+          isAdmin={isAdmin}
           report={report}
           startName={start ? t(`reports.start.${start.key}`) : t("reports.new")}
           saved={saved}
