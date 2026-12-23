@@ -86,9 +86,11 @@
     "left": {
       "hours_left": "Sisa {hours}",
       "hours_over": "Lebih {hours}",
+      "over_lines": "Lebih {hours} di baris yang sudah habis",
       "hours_used": "Terpakai {hours}",
       "hours_used_of": "Terpakai {used} dari {total}",
       "hours_open": "{hours} di baris tanpa jam yang direncanakan",
+      "included": "Tidak ditagihkan: terpakai {used} dari {total}",
       "money_left": "Sisa {amount}",
       "money_over": "Lebih {amount}",
       "money_used": "Terpakai {amount}",

@@ -1,8 +1,10 @@
 {
   "budget_limits": {
     "notify": {
-      "first": "{line} ({budget}): využité {percent} %",
-      "second": "{line} ({budget}): vyčerpané"
+      "first": "{line}: využité {percent} % ({budget})",
+      "first_in": "{line}: využité {percent} %, {period} ({budget})",
+      "second": "{line}: vyčerpané ({budget})",
+      "second_in": "{line}: vyčerpané, {period} ({budget})"
     },
     "when": {
       "label": "Keď sa vyčerpá",
@@ -53,6 +55,7 @@
       "title": "Čo môže {client} vidieť?",
       "nothing": "Nič",
       "nothing_description": "Tento rozpočet nie je v portáli klienta.",
+      "starts_over": "{client} z tohto rozpočtu nič neuvidí, kým ho nezdieľate.",
       "hours": "Hodiny",
       "hours_description": "Čo je dohodnuté, čo je využité a na čo.",
       "money": "Hodiny a sumy",
@@ -61,7 +64,7 @@
       "notes": "Zdieľať poznámky k zaznamenanému času",
       "notes_description": "Len poznámky napísané od tejto chvíle.",
       "emails": "Poslať e-mail pri {first} % a {second} %",
-      "emails_description": "Keď položka dôjde tak ďaleko.",
+      "emails_description": "Keď využijú toľko zo všetkých svojich hodín.",
       "never": "Klient nikdy nevidí plánované hodiny, limity, náklady ani hodiny zadarmo.",
       "preview": "Zobraziť ako {client}",
       "nobody": "Z firmy {client} sa k portálu zatiaľ nikto nepripojil.",

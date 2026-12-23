@@ -14,8 +14,7 @@ import type { TPortalBudget } from "@plane/types";
 // components
 import { BudgetBar } from "@/components/budgets/budget-bar";
 import { useDay } from "@/components/budgets/helper";
-import { usePeriodName } from "@/components/budgets/retainer/helper";
-import { addDays, getPeriodOf } from "@/components/budgets/retainer/period-name";
+import { usePauseLabel, usePeriodName } from "@/components/budgets/retainer/helper";
 import { LoadErrorRow } from "@/components/common/load-error-row";
 import { today, useDuration } from "@/components/time-tracking/helper";
 // local imports
@@ -31,14 +30,11 @@ export const useBudgetAnswer = () => {
   const { t } = useTranslation();
   const formatDay = useDay();
   const formatDuration = useDuration();
+  const getPauseLabel = usePauseLabel();
   const getPeriodName = usePeriodName();
   return useCallback(
     ({ starts_on, period, every, hours, is_finished, is_paused, paused_until }: TPortalBudget) => {
-      if (is_paused && isLastMonth(period)) {
-        if (!paused_until || !every) return t("retainers.badge.paused");
-        const next = getPeriodOf(addDays(paused_until, 1), every);
-        return t("retainers.badge.paused_until", { period: getPeriodName(next, every, true) });
-      }
+      if (is_paused && every && isLastMonth(period)) return getPauseLabel(every, paused_until);
       if (starts_on && starts_on > today() && !is_finished)
         return t("portal_budget.starts", { date: formatDay(starts_on) });
       if (every && !period && !is_finished) return t("portal_budget.not_started");
@@ -53,7 +49,7 @@ export const useBudgetAnswer = () => {
       if (left <= 0) return t(period ? "portal_budget.used_up_in" : "portal_budget.used_up", values);
       return t(period ? "portal_budget.left_in" : "portal_budget.left", { ...values, hours: formatDuration(left) });
     },
-    [t, formatDay, formatDuration, getPeriodName]
+    [t, formatDay, formatDuration, getPauseLabel, getPeriodName]
   );
 };
 

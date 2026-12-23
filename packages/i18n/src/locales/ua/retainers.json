@@ -65,6 +65,7 @@
       "used": "Використано {hours}",
       "nobody_pays": "{hours} безкоштовно",
       "extra_billed": "+ {amount} за {hours} понад",
+      "extra": "+ {amount} понад",
       "extra_hours": "{hours} оплачуються додатково",
       "from_next": "{hours} віднімемо: {period}",
       "fee": "{amount} ({period})",

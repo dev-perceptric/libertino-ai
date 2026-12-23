@@ -192,7 +192,9 @@ export function LinesTable(props: Props) {
   /** In a retainer the fee, with what the client pays for extra hours under it. */
   const renderTotal = (total: string | null | undefined, extra: string | undefined, isStrong = false) => (
     <span className="flex flex-col items-end text-body-xs-medium text-primary tabular-nums">
-      <span className={cn(isStrong && "text-body-xs-semibold")}>{total ? formatMoney(total, budget.currency) : "–"}</span>
+      <span className={cn(isStrong && "text-body-xs-semibold")}>
+        {total ? formatMoney(total, budget.currency) : "–"}
+      </span>
       {Number(extra ?? 0) > 0 && (
         <span className="text-caption-md-regular text-tertiary">
           {t("retainers.answer.extra", { amount: formatMoney(extra ?? 0, budget.currency) })}

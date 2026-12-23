@@ -86,9 +86,11 @@
     "left": {
       "hours_left": "Остават {hours}",
       "hours_over": "{hours} над бюджета",
+      "over_lines": "{hours} над планираното по изчерпани редове",
       "hours_used": "Използвани {hours}",
       "hours_used_of": "Използвани {used} от {total}",
       "hours_open": "{hours} по редове без планирани часове",
+      "included": "Не се таксува: използвани {used} от {total}",
       "money_left": "Остават {amount}",
       "money_over": "{amount} над бюджета",
       "money_used": "Използвани {amount}",

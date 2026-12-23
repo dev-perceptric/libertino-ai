@@ -132,7 +132,7 @@ class TestTheFirstMonth:
         assert (whole["is_partial"], whole["by_day"]["quantity"]) == (False, "40.00")
         # A fee is one piece, and only the amount is rounded
         fee = self.PATH.replace("unit=hour", "unit=piece").replace("quantity=40", "quantity=1")
-        assert admin.ok("get", fee)["by_day"] == {"quantity": "1", "amount": "53.33"}
+        assert admin.ok("get", fee)["by_day"] == {"quantity": "1.00", "amount": "53.33"}
         fee = "budgets/first-month/?every=year&starts_on=2026-12-31&quantity=1&unit=piece&price=50000&currency=USD"
         assert admin.ok("get", fee)["by_day"]["amount"] == "136.99"
         yen = admin.ok("get", self.PATH.replace("USD", "JPY").replace("price=100", "price=10000"))
@@ -280,7 +280,8 @@ class TestChangingTheTerms:
         clock("2026-06-20")
         before = _month(admin, plan, "2026-05-01")
         error = "This line is part of earlier months. Close it, and add a new line instead."
-        for line, change in ((1, {"billing": "cost"}), (1, {"billing": "not_billed"}), (2, {"unit": "day"})):
+        not_billed = {"billing": "not_billed", "unit": "hour"}
+        for line, change in ((1, {"billing": "cost"}), (1, not_billed), (2, {"unit": "day"})):
             answer = _change(admin, plan, line=line, **change, applies_from="current", is_confirmed=True)
             assert (answer.status_code, answer.data.get("error")) == (400, error)
         assert _month(admin, plan, "2026-05-01") == before

@@ -1,8 +1,10 @@
 {
   "budget_limits": {
     "notify": {
-      "first": "{budget} 中的 {line} 已使用 {percent}%",
-      "second": "{budget} 中的 {line} 已用完"
+      "first": "{line} 已使用 {percent}%（{budget}）",
+      "first_in": "{period} {line} 已使用 {percent}%（{budget}）",
+      "second": "{line} 已用完（{budget}）",
+      "second_in": "{period} {line} 已用完（{budget}）"
     },
     "when": {
       "label": "用完時",
@@ -53,6 +55,7 @@
       "title": "{client} 可以看到什麼？",
       "nothing": "無",
       "nothing_description": "此預算不會顯示在客戶入口網站中。",
+      "starts_over": "在您分享之前，{client} 看不到此預算的任何內容。",
       "hours": "工時",
       "hours_description": "約定的工時、已用工時及其用途。",
       "money": "工時和金額",
@@ -61,7 +64,7 @@
       "notes": "分享時間記錄的備註",
       "notes_description": "僅限從現在起寫的備註。",
       "emails": "在 {first}% 和 {second}% 時傳送電子郵件",
-      "emails_description": "當項目達到該比例時。",
+      "emails_description": "當客戶用掉全部工時的這個比例時。",
       "never": "客戶永遠看不到計畫工時、上限、成本或您贈送的工時。",
       "preview": "以 {client} 的身分檢視",
       "nobody": "{client} 還沒有人加入入口網站。",

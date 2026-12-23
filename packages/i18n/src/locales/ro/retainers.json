@@ -65,6 +65,7 @@
       "used": "{hours} folosite",
       "nobody_pays": "{hours} oferite gratuit",
       "extra_billed": "+ {amount} pentru {hours} în plus",
+      "extra": "+ {amount} în plus",
       "extra_hours": "{hours} facturate în plus",
       "from_next": "{hours} se scad din {period}",
       "fee": "{amount} pentru {period}",

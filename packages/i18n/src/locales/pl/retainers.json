@@ -65,6 +65,7 @@
       "used": "Wykorzystano {hours}",
       "nobody_pays": "{hours} gratis",
       "extra_billed": "+ {amount} za dodatkowe {hours}",
+      "extra": "+ {amount} dodatkowo",
       "extra_hours": "{hours} rozliczone dodatkowo",
       "from_next": "{hours} do odjęcia: {period}",
       "fee": "{amount} ({period})",

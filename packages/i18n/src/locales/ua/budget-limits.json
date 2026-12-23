@@ -1,8 +1,10 @@
 {
   "budget_limits": {
     "notify": {
-      "first": "{line} ({budget}): використано {percent}%",
-      "second": "{line} ({budget}): усе використано"
+      "first": "{line}: використано {percent}% ({budget})",
+      "first_in": "{line}: використано {percent}%, {period} ({budget})",
+      "second": "{line}: усе використано ({budget})",
+      "second_in": "{line}: усе використано, {period} ({budget})"
     },
     "when": {
       "label": "Коли все вичерпано",
@@ -53,6 +55,7 @@
       "title": "Що може бачити {client}?",
       "nothing": "Нічого",
       "nothing_description": "Цього бюджету немає в порталі клієнта.",
+      "starts_over": "{client} нічого не побачить із цього бюджету, доки ви не відкриєте доступ.",
       "hours": "Години",
       "hours_description": "Що погоджено, скільки використано й на що.",
       "money": "Години й суми",
@@ -61,7 +64,7 @@
       "notes": "Ділитися нотатками до записів часу",
       "notes_description": "Лише нотатки, написані відтепер.",
       "emails": "Надсилати лист при {first}% і {second}%",
-      "emails_description": "Коли рядок доходить до цього рівня.",
+      "emails_description": "Коли використано таку частину всіх годин.",
       "never": "Клієнт ніколи не бачить запланованих годин, лімітів, витрат і безкоштовних годин.",
       "preview": "Переглянути як {client}",
       "nobody": "З компанії {client} ще ніхто не ввійшов у портал.",

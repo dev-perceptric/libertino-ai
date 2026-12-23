@@ -60,10 +60,13 @@ export const getFeeChange = (
   return after === before ? undefined : { before, after };
 };
 
+/** What says whether a retainer runs. */
+export type TRunning = Pick<TBudget, "every" | "state" | "starts_on" | "ends_on" | "paused_from" | "paused_until">;
+
 export type TRetainerState = { kind: "no_start" | "paused" } | { kind: "starts" | "paused_until"; date: string };
 
 /** Why no month is running today. Nothing when one is, or when it's over. */
-export const getRetainerState = (budget: TBudget, today: string): TRetainerState | undefined => {
+export const getRetainerState = (budget: TRunning, today: string): TRetainerState | undefined => {
   const { every, starts_on, ends_on, paused_from, paused_until, state } = budget;
   if (!every || state !== "active" || (ends_on && ends_on < today)) return undefined;
   if (!starts_on) return { kind: "no_start" };
@@ -73,7 +76,7 @@ export const getRetainerState = (budget: TBudget, today: string): TRetainerState
 };
 
 /** Whether a retainer is paused today, so nothing that's left of its last month counts anymore. */
-export const isPausedOn = (budget: TBudget, today: string) =>
+export const isPausedOn = (budget: TRunning, today: string) =>
   ["paused", "paused_until"].includes(getRetainerState(budget, today)?.kind ?? "");
 
 /** Whether there's anything to draw. A retainer with only fixed prices has no hours. */

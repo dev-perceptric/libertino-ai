@@ -1,8 +1,10 @@
 {
   "budget_limits": {
     "notify": {
-      "first": "{line} di {budget} sudah terpakai {percent}%",
-      "second": "{line} di {budget} sudah habis"
+      "first": "{line} sudah terpakai {percent}% ({budget})",
+      "first_in": "{line} sudah terpakai {percent}% untuk {period} ({budget})",
+      "second": "{line} sudah habis ({budget})",
+      "second_in": "{line} sudah habis untuk {period} ({budget})"
     },
     "when": {
       "label": "Saat sudah habis",
@@ -53,6 +55,7 @@
       "title": "Apa yang bisa dilihat {client}?",
       "nothing": "Tidak ada",
       "nothing_description": "Anggaran ini tidak ada di portal mereka.",
+      "starts_over": "{client} tidak melihat apa pun dari anggaran ini sampai Anda membagikannya.",
       "hours": "Jam",
       "hours_description": "Apa yang disepakati, apa yang terpakai, dan untuk apa.",
       "money": "Jam dan jumlah uang",
@@ -61,7 +64,7 @@
       "notes": "Bagikan catatan pada entri waktu",
       "notes_description": "Hanya catatan yang ditulis mulai sekarang.",
       "emails": "Kirim email pada {first}% dan {second}%",
-      "emails_description": "Saat sebuah baris sampai di sana.",
+      "emails_description": "Saat mereka sudah memakai sebanyak itu dari semua jamnya.",
       "never": "Mereka tidak pernah melihat jam yang direncanakan, batas, biaya internal, atau jam yang Anda gratiskan.",
       "preview": "Lihat sebagai {client}",
       "nobody": "Belum ada orang dari {client} yang bergabung ke portal.",

@@ -205,9 +205,7 @@ const BudgetForm = observer(function BudgetForm(props: Props) {
               options={choices.map(({ id, name }) => ({ value: id, label: name }))}
               value={values.client_id}
               error={errors.client_id}
-              hint={
-                stopsSharing ? t("budget_limits.client.starts_over", { client: client?.name ?? "" }) : undefined
-              }
+              hint={stopsSharing ? t("budget_limits.client.starts_over", { client: client?.name ?? "" }) : undefined}
               onValueChange={(id) => id && change({ client_id: id, project_id: null })}
             />
             <SelectField

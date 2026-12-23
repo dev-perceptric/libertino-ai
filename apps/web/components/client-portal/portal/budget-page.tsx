@@ -124,10 +124,14 @@ function AgreedLines(props: { budget: TPortalBudget }) {
     const { available_minutes: available, used_minutes: used = 0, left_minutes: left = 0 } = line;
     if (available == null) return t("portal_budget.so_far", { hours: formatDuration(used) });
     const isUsedUp = (left ?? 0) <= 0;
+    const extra = line.extra_minutes ?? 0;
     return [
       t("portal_budget.used_of", { used: formatDuration(used), total: formatDuration(Math.max(0, available)) }),
       isUsedUp ? t("portal_budget.line_used_up") : t("portal_budget.line_left", { hours: formatDuration(left ?? 0) }),
-    ].join(" · ");
+      extra > 0 && t("portal_budget.extra", { hours: formatDuration(extra) }),
+    ]
+      .filter(Boolean)
+      .join(" · ");
   };
   const renderAmount = (amount: string | null | undefined) =>
     currency && amount ? (

@@ -65,6 +65,7 @@
       "used": "{hours}使用",
       "nobody_pays": "{hours}は無償",
       "extra_billed": "+ {amount}（追加{hours}分）",
+      "extra": "+ 追加{amount}",
       "extra_hours": "{hours}は追加で請求",
       "from_next": "{hours}を{period}から差し引きます",
       "fee": "{period}：{amount}",

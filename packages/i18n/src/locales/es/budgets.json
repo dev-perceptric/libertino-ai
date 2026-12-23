@@ -86,9 +86,11 @@
     "left": {
       "hours_left": "Quedan {hours}",
       "hours_over": "{hours} de más",
+      "over_lines": "{hours} de más en líneas agotadas",
       "hours_used": "{hours} usadas",
       "hours_used_of": "{used} de {total} usadas",
       "hours_open": "{hours} en líneas sin horas previstas",
+      "included": "No se factura: {used} de {total} usadas",
       "money_left": "Quedan {amount}",
       "money_over": "{amount} de más",
       "money_used": "{amount} usados",

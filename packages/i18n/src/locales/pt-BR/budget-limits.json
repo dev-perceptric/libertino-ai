@@ -1,8 +1,10 @@
 {
   "budget_limits": {
     "notify": {
-      "first": "{line} de {budget}: {percent}% usado",
-      "second": "{line} de {budget}: esgotou"
+      "first": "{line}: {percent}% usado ({budget})",
+      "first_in": "{line}: {percent}% usado em {period} ({budget})",
+      "second": "{line}: esgotou ({budget})",
+      "second_in": "{line}: esgotou em {period} ({budget})"
     },
     "when": {
       "label": "Quando esgotar",
@@ -53,6 +55,7 @@
       "title": "O que {client} pode ver?",
       "nothing": "Nada",
       "nothing_description": "Este orçamento não está no portal deles.",
+      "starts_over": "{client} não vê nada deste orçamento até você compartilhar.",
       "hours": "Horas",
       "hours_description": "O que foi combinado, o que foi usado e em quê.",
       "money": "Horas e valores",
@@ -61,7 +64,7 @@
       "notes": "Compartilhar as notas dos registros de tempo",
       "notes_description": "Só as notas escritas a partir de agora.",
       "emails": "Enviar e-mail em {first}% e {second}%",
-      "emails_description": "Quando uma linha chega a esse ponto.",
+      "emails_description": "Quando eles tiverem usado essa parte de todas as horas.",
       "never": "Eles nunca veem horas planejadas, limites, custos nem horas de cortesia.",
       "preview": "Ver como {client}",
       "nobody": "Ninguém de {client} entrou no portal ainda.",

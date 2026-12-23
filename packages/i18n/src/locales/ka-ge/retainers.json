@@ -65,6 +65,7 @@
       "used": "გამოყენებულია {hours}",
       "nobody_pays": "{hours} უფასოდ",
       "extra_billed": "+ {amount}, დამატებით {hours}",
+      "extra": "+ {amount} დამატებით",
       "extra_hours": "{hours} დამატებით ანგარიშდება",
       "from_next": "{hours} გამოაკლდება: {period}",
       "fee": "{amount} ({period})",

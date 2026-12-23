@@ -42,7 +42,7 @@ HOURS = {
     *("used_open_minutes", "extra_minutes", "extra"),
 }
 LINE = {"name", "billing"}
-LINE_HOURS = {"available_minutes", "used_minutes", "left_minutes"}
+LINE_HOURS = {"available_minutes", "used_minutes", "left_minutes", "extra_minutes"}
 ROW = {"id", "date", "line_name", "minutes", "work_item", "item_id"}
 
 
@@ -237,7 +237,8 @@ class TestTheNumbers:
         self, admin, web, bakery, item, contact, clock, django_capture_on_commit_callbacks
     ):
         clock("2026-06-10")
-        plan = admin.make_retainer([DESIGN], project_id=str(web.id), client_sees="hours")
+        line = {**DESIGN, "extra": "given_away"}
+        plan = admin.make_retainer([line], project_id=str(web.id), client_sees="hours")
         entries = [admin.logged(item, minutes=20 * HOUR, date=f"2026-06-0{day}") for day in (1, 2, 3)]
         cleo, path = contact(bakery), f"budgets/{plan['id']}/"
         assert cleo.ok("get", path)["hours"]["left_minutes"] == 0
@@ -616,9 +617,7 @@ class TestAnotherClient:
     def lumen(self, make_client, web):
         return make_client("Lumen", web, hourly_rate=90)
 
-    def test_work_of_the_first_client_never_goes_along(
-        self, admin, web, bakery, lumen, make_item, contact, django_capture_on_commit_callbacks
-    ):
+    def test_work_of_the_first_client_never_goes_along(self, admin, web, bakery, lumen, make_item, contact):
         budget = admin.make_budget([DESIGN], project_id=str(web.id), client_id=str(bakery.id), **self.SHARED)
         entry = admin.logged(make_item(web, bakery), minutes=90, note="Bakery's secret launch in May")
         assert entry["budget_id"] == budget["id"]

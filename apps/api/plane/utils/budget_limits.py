@@ -87,7 +87,7 @@ def warn(budget_id) -> None:
             if hours is None or hours["available_minutes"] is None:
                 continue
             used, available = hours["used_minutes"], hours["available_minutes"]
-            if used == available:
+            if used >= available:
                 # Only then what's on top says that they're past their hours
                 used += hours["extra_minutes"]
             if warnings.reaches(used, available, sums.period):

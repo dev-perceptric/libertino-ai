@@ -65,6 +65,7 @@
       "used": "已用 {hours}",
       "nobody_pays": "免費贈送 {hours}",
       "extra_billed": "+ 額外 {hours}，{amount}",
+      "extra": "+ 額外 {amount}",
       "extra_hours": "{hours} 作為額外工時計費",
       "from_next": "從 {period} 扣除 {hours}",
       "fee": "{period} {amount}",

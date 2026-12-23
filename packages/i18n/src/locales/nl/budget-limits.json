@@ -1,8 +1,10 @@
 {
   "budget_limits": {
     "notify": {
-      "first": "{line} van {budget} is voor {percent}% gebruikt",
-      "second": "{line} van {budget} is op"
+      "first": "{line} is voor {percent}% gebruikt ({budget})",
+      "first_in": "{line} is voor {percent}% gebruikt in {period} ({budget})",
+      "second": "{line} is op ({budget})",
+      "second_in": "{line} is op voor {period} ({budget})"
     },
     "when": {
       "label": "Als hij op is",
@@ -53,6 +55,7 @@
       "title": "Wat kan {client} zien?",
       "nothing": "Niets",
       "nothing_description": "Dit budget staat niet in hun portaal.",
+      "starts_over": "{client} ziet niets van dit budget tot je het deelt.",
       "hours": "Uren",
       "hours_description": "Wat is afgesproken, wat is gebruikt en waarvoor.",
       "money": "Uren en bedragen",
@@ -61,7 +64,7 @@
       "notes": "Notities bij tijd delen",
       "notes_description": "Alleen notities die vanaf nu worden geschreven.",
       "emails": "E-mail sturen bij {first}% en {second}%",
-      "emails_description": "Als een regel zover is.",
+      "emails_description": "Als ze zoveel van al hun uren hebben gebruikt.",
       "never": "Ze zien nooit geplande uren, limieten, kosten of uren die je weggaf.",
       "preview": "Bekijken als {client}",
       "nobody": "Nog niemand van {client} zit in het portaal.",

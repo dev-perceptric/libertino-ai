@@ -125,6 +125,7 @@ export function TextCell(props: Props) {
         value={draft ?? shown}
         onFocus={(e) => {
           onStart?.();
+          if (draft === undefined) hasTyped.current = false;
           setDraft((current) => current ?? typed);
           if (isNumber) {
             const input = e.currentTarget;

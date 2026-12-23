@@ -65,6 +65,7 @@
       "used": "Đã dùng {hours}",
       "nobody_pays": "{hours} miễn phí",
       "extra_billed": "+ {amount} cho {hours} thêm",
+      "extra": "+ {amount} thêm",
       "extra_hours": "{hours} tính phí thêm",
       "from_next": "{hours} sẽ trừ vào {period}",
       "fee": "{amount} cho {period}",

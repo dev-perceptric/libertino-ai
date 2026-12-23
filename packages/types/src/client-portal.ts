@@ -183,8 +183,10 @@ export type TPortalBudgetLine = {
   name: string;
   billing: TBilling;
   available_minutes?: number | null;
+  /** Without the extra ones */
   used_minutes?: number;
   left_minutes?: number | null;
+  extra_minutes?: number;
   /** Only for people who handle invoices */
   money?: { agreed: string | null; used?: string; left?: string | null };
 };

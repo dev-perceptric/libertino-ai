@@ -1,8 +1,10 @@
 {
   "budget_limits": {
     "notify": {
-      "first": "{line} on {budget} is {percent}% used",
-      "second": "{line} on {budget} is used up"
+      "first": "{line} is {percent}% used ({budget})",
+      "first_in": "{line} is {percent}% used for {period} ({budget})",
+      "second": "{line} is used up ({budget})",
+      "second_in": "{line} is used up for {period} ({budget})"
     },
     "when": {
       "label": "When it's used up",
@@ -53,6 +55,7 @@
       "title": "What can {client} see?",
       "nothing": "Nothing",
       "nothing_description": "This budget isn't in their portal.",
+      "starts_over": "{client} sees nothing of this budget until you share it.",
       "hours": "Hours",
       "hours_description": "What was agreed, what's used, and what it went to.",
       "money": "Hours and money",
@@ -61,7 +64,7 @@
       "notes": "Share notes on time entries",
       "notes_description": "Only notes written from now on.",
       "emails": "Email them at {first}% and {second}%",
-      "emails_description": "When a line gets that far.",
+      "emails_description": "When they've used that much of all their hours.",
       "never": "They never see planned hours, limits, costs, or hours you gave away.",
       "preview": "See it as {client}",
       "nobody": "Nobody at {client} has joined the portal yet.",
