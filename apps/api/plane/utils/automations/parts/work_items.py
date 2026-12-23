@@ -13,13 +13,15 @@ from django.db.models import Exists, OuterRef, Q
 # Module imports
 from plane.db.models import ClientContact, ClientWorkItem, Issue, IssueComment, IssueLabel
 from plane.utils.automations.parts.base import (
-    CLOSED_GROUPS,
-    PRIORITIES,
-    STATE_GROUPS,
     About,
+    CLOSED_GROUPS,
     Field,
+    PRIORITIES,
+    Recipe,
+    STATE_GROUPS,
     Trigger,
     Word,
+    all_of,
     as_text,
     assigned_to,
     assignees,
@@ -30,6 +32,8 @@ from plane.utils.automations.parts.base import (
     issue_client,
     issue_url,
     names,
+    on_the_clock,
+    own_text,
     work_words,
 )
 from plane.utils.automations.dates import short_date
@@ -191,4 +195,31 @@ triggers = [
     Trigger("work_item.commented", "work_item", listens=(("work_item", "commented"),)),
     Trigger("work_item.late", "work_item", over=late_by, needs=("days",), from_hour=8),
 ]
-recipes = []
+recipes = [
+    Recipe(
+        "work_late",
+        {"key": "work_item.late", "days": 2},
+        ({"do": "tell", "people": [{"role": "lead"}], "text": own_text("work_late"), "by_email": False},),
+        blanks={"days": (("trigger", "days"),)},
+    ),
+    Recipe(
+        "work_urgent",
+        {"key": "work_item.created"},
+        ({"do": "tell", "people": [], "text": own_text("work_urgent"), "by_email": False},),
+        conditions=all_of(("priority", "is", ["urgent"])),
+        blanks={"people": (("actions", 0, "people"),)},
+    ),
+    Recipe(
+        "late_list",
+        on_the_clock("week", "work_item", all_of(("is_late", "is", True)), send="list"),
+        ({"do": "tell", "people": [], "text": own_text("late_list"), "by_email": True},),
+        blanks={"people": (("actions", 0, "people"),), "clock": (("trigger", "clock"),)},
+    ),
+    Recipe(
+        "due_date",
+        {"key": "work_item.created"},
+        ({"do": "change", "due_date": {"days": 5, "unit": "working", "from": "today"}},),
+        conditions=all_of(("due_date", "empty", None)),
+        blanks={"days": (("actions", 0, "due_date", "days"),)},
+    ),
+]

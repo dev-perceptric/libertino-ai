@@ -37,7 +37,7 @@ class Offer:
     """What rules can use in one workspace: only the records of modules that are on."""
 
     def __init__(self, slug):
-        modules = modules_on(slug)
+        self.modules = modules = modules_on(slug)
         self.abouts = {about.key: about for part in _parts() for about in part.abouts if about.module in modules}
         self.triggers = {
             trigger.key: trigger for part in _parts() for trigger in part.triggers if trigger.about in self.abouts
@@ -49,6 +49,10 @@ class Offer:
             return self.abouts.get((trigger.get("each") or {}).get("about"))
         known = self.triggers.get(trigger.get("key"))
         return self.abouts[known.about] if known else None
+
+    def actions(self, about):
+        """What a rule can do with this kind of record. Clients get nothing while their portal is off."""
+        return tuple(key for key in about.actions if key != "email_client" or "clients" in self.modules)
 
 
 def abouts(slug):

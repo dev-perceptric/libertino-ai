@@ -10,7 +10,18 @@ from django.db.models import OuterRef, Subquery
 # Module imports
 from plane.db.models import Project, ProjectHealth, ProjectUpdate
 from plane.utils.automations.dates import short_date
-from plane.utils.automations.parts.base import About, Field, Trigger, Word, as_text, linked
+from plane.utils.automations.parts.base import (
+    About,
+    Field,
+    Recipe,
+    Trigger,
+    Word,
+    all_of,
+    as_text,
+    linked,
+    on_the_clock,
+    own_text,
+)
 from plane.utils.client_portal import companies_for_project, person_name
 
 
@@ -100,4 +111,25 @@ triggers = [
     Trigger("project.created", "project", listens=(("project", "created"),)),
     Trigger("project.health_changed", "project", listens=(("project_update", "created"),), find=new_health),
 ]
-recipes = []
+recipes = [
+    Recipe(
+        "ask_updates",
+        on_the_clock("week", "project", all_of(("client", "not_empty", None)), weekday=4),
+        ({"do": "ask_update"},),
+        blanks={"clock": (("trigger", "clock"),)},
+        modules=("clients",),
+    ),
+    Recipe(
+        "health_drops",
+        {"key": "project.health_changed"},
+        (
+            {
+                "do": "tell",
+                "people": [{"role": "workspace_admins"}],
+                "text": own_text("health_drops"),
+                "by_email": False,
+            },
+        ),
+        conditions=all_of(("health", "is", ["at_risk", "off_track"])),
+    ),
+]

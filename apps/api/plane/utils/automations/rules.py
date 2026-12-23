@@ -16,7 +16,7 @@ from plane.utils.automations.access import Editor
 from plane.utils.automations.content import CONTENT_FIELDS, clean_content, content_of, missing_parts, problems
 from plane.utils.automations.errors import RuleError
 from plane.utils.automations.marks import seed
-from plane.utils.automations.parts import Offer
+from plane.utils.automations.parts import Offer, recipes
 from plane.utils.client_portal import person_name
 
 # How the history names the fields of a rule
@@ -60,6 +60,14 @@ def _read_state(data):
     return state
 
 
+def _read_recipe(data):
+    """The ready-made rule it's made from."""
+    key = data.get("recipe") or ""
+    if key and key not in [recipe.key for recipe in recipes()]:
+        raise RuleError("We can't find this ready-made rule. Pick another one.")
+    return key
+
+
 def check_complete(automation):
     """A rule only runs when nothing is missing and its owner can do all of it."""
     offer = Offer(automation.workspace.slug)
@@ -81,10 +89,7 @@ def _turn_on(automation):
 def create(data, user, workspace):
     """A new rule of this person. Off, unless ``state`` says "on"."""
     state = _read_state(data)
-    recipe = data.get("recipe")
-    automation = Automation(
-        workspace=workspace, owner=user, recipe=recipe[:40] if isinstance(recipe, str) else "", version=1
-    )
+    automation = Automation(workspace=workspace, owner=user, recipe=_read_recipe(data), version=1)
     _fill(automation, clean_content(data, user, workspace))
     if state == AutomationState.ON:
         check_complete(automation)

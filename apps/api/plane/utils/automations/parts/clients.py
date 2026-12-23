@@ -9,7 +9,18 @@ from django.db.models import Exists, OuterRef
 
 # Module imports
 from plane.db.models import ClientCompany, ClientCompanyProject, ClientContact
-from plane.utils.automations.parts.base import About, Field, Trigger, Word, linked, on_team
+from plane.utils.automations.parts.base import (
+    About,
+    Field,
+    Recipe,
+    Trigger,
+    Word,
+    all_of,
+    linked,
+    on_team,
+    on_the_clock,
+    own_text,
+)
 from plane.utils.client_portal import person_name
 
 
@@ -131,4 +142,30 @@ triggers = [
     Trigger("client.created", "client", listens=(("client", "created"),)),
     Trigger("client.contact_joined", "client_contact", listens=(("client_contact", "joined"),)),
 ]
-recipes = []
+recipes = [
+    Recipe(
+        "client_new",
+        {"key": "client.created"},
+        ({"do": "make_work_item", "project": None, "name": own_text("client_new", "name"), "people": []},),
+        blanks={"project": (("actions", 0, "project"),), "person": (("actions", 0, "people"),)},
+    ),
+    Recipe(
+        "contact_joined",
+        {"key": "client.contact_joined"},
+        ({"do": "tell", "people": [], "text": own_text("contact_joined"), "by_email": False},),
+        blanks={"people": (("actions", 0, "people"),)},
+    ),
+    Recipe(
+        "monthly_report",
+        on_the_clock("month", "client", all_of(("project", "not_empty", None))),
+        (
+            {
+                "do": "make_work_item",
+                "project": {"same": True},
+                "name": own_text("monthly_report", "name"),
+                "people": [],
+            },
+        ),
+        blanks={"person": (("actions", 0, "people"),), "clock": (("trigger", "clock"),)},
+    ),
+]
