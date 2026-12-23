@@ -212,6 +212,14 @@ class WorkspaceMember(BaseModel):
     getting_started_checklist = models.JSONField(default=dict)
     tips = models.JSONField(default=dict)
     explored_features = models.JSONField(default=dict)
+    # Who decides on this person's requests. Empty: the admins
+    manager = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name="workspace_members_manager",
+        null=True,
+        blank=True,
+    )
 
     class Meta:
         unique_together = ["workspace", "member", "deleted_at"]

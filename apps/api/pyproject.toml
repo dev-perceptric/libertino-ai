@@ -43,6 +43,8 @@ dependencies = [
     "slack-sdk==3.27.1",
     # apm
     "scout-apm==3.5.3",
+    # public holidays per country
+    "holidays==0.111",
     # xlsx generation
     "openpyxl==3.1.2",
     # logging
