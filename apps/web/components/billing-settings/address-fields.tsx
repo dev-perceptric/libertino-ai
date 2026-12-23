@@ -42,7 +42,7 @@ export function AddressFields(props: Props) {
   const getCountryName = useCountryNames();
   const countries = useMemo(
     () =>
-      COUNTRIES.map((code) => ({ code, name: getCountryName(code) })).toSorted((one, other) =>
+      COUNTRIES.map((code) => ({ code, name: getCountryName(code) })).sort((one, other) =>
         one.name.localeCompare(other.name, getIntlLocale(currentLocale))
       ),
     [getCountryName, currentLocale]

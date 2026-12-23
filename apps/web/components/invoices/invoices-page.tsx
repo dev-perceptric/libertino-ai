@@ -100,6 +100,7 @@ function AllTab(props: { workspaceSlug: string; onNew: () => void }) {
       <div className="flex flex-wrap items-center gap-2">
         <span className="w-full sm:w-72">
           <InputField
+            orientation="vertical"
             size="md"
             type="search"
             name="search"

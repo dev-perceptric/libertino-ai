@@ -181,7 +181,7 @@ function TextsForm({ settings, onSave }: TFormProps) {
             label={t("billing_settings.texts.language")}
             hint={t("billing_settings.texts.language_hint")}
             options={SUPPORTED_LANGUAGES}
-            value={language}
+            value={SUPPORTED_LANGUAGES.find(({ value }) => value === language)?.value}
             onValueChange={(value) => setLanguage(value ?? language)}
           />
           <TextAreaField

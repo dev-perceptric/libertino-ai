@@ -242,7 +242,7 @@ export function ReadyTab(props: { workspaceSlug: string }) {
           <legend className="float-left text-body-xs-regular text-secondary">{t("invoices.ready.until")}</legend>
           <DateSelect
             variant="select-md"
-            value={until}
+            value={parseDay(until)}
             onChange={(date) => date && setUntil(toPayloadDate(date))}
             weekStartsOn={profile?.start_of_the_week}
             placeholder={t("invoices.ready.until")}

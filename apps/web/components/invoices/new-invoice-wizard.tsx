@@ -17,7 +17,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TInvoice, TInvoiceGroup, TInvoiceProblem, TNewInvoice } from "@plane/types";
 // components
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
-import { today, toPayloadDate } from "@/components/time-tracking/helper";
+import { parseDay, today, toPayloadDate } from "@/components/time-tracking/helper";
 // hooks
 import { useUserProfile } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
@@ -210,7 +210,7 @@ function NewInvoiceSteps(props: Props & { onRestart: () => void }) {
                     <legend className="mb-1.5 text-body-sm-medium text-primary">{t("invoices.wizard.until")}</legend>
                     <DateSelect
                       variant="select-md"
-                      value={until}
+                      value={parseDay(until)}
                       onChange={(date) => date && setUntil(toPayloadDate(date))}
                       weekStartsOn={profile?.start_of_the_week}
                       placeholder={t("invoices.wizard.until")}

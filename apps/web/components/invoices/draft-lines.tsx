@@ -75,7 +75,7 @@ export function DraftLines({ draft }: { draft: TDraft }) {
   const { t } = useTranslation();
   // derived values
   const isTable = width === undefined || width >= TABLE_MIN_WIDTH;
-  const rows = order ? lines.toSorted((a, b) => order.indexOf(a.id) - order.indexOf(b.id)) : lines;
+  const rows = order ? [...lines].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)) : lines;
 
   const update = (line: TInvoiceLine, data: TInvoiceLinePayload): Promise<TDraftResult> =>
     save((version, isConfirmed) =>
