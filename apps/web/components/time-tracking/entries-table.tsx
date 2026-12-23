@@ -87,17 +87,19 @@ export function TimeEntriesTable(props: Props) {
             ),
             tdRender: (entry: TTimeEntry) =>
               pickable.includes(entry.id) ? (
-                <Checkbox
-                  aria-label={t("budgets.time.select", { name: getLabel(entry) })}
-                  checked={selection.selected.includes(entry.id)}
-                  onCheckedChange={(checked) =>
-                    selection.onChange(
-                      checked
-                        ? [...selection.selected, entry.id]
-                        : selection.selected.filter((other) => other !== entry.id)
-                    )
-                  }
-                />
+                <span className="flex">
+                  <Checkbox
+                    aria-label={t("budgets.time.select", { name: getLabel(entry) })}
+                    checked={selection.selected.includes(entry.id)}
+                    onCheckedChange={(checked) =>
+                      selection.onChange(
+                        checked
+                          ? [...selection.selected, entry.id]
+                          : selection.selected.filter((other) => other !== entry.id)
+                      )
+                    }
+                  />
+                </span>
               ) : null,
           },
         ]
@@ -203,12 +205,14 @@ export function TimeEntriesTable(props: Props) {
       content: t("time.billable"),
       tdRender: (entry) =>
         entry.client_id ? (
-          <Checkbox
-            aria-label={`${t("time.billable")}: ${getLabel(entry)}, ${formatDuration(entry.minutes)}`}
-            checked={entry.is_billable}
-            disabled={!entry.can_edit || entry.locked !== null}
-            onCheckedChange={(checked) => void setBillable(entry, checked)}
-          />
+          <span className="flex">
+            <Checkbox
+              aria-label={`${t("time.billable")}: ${getLabel(entry)}, ${formatDuration(entry.minutes)}`}
+              checked={entry.is_billable}
+              disabled={!entry.can_edit || entry.locked !== null}
+              onCheckedChange={(checked) => void setBillable(entry, checked)}
+            />
+          </span>
         ) : (
           <span className="text-body-xs-regular text-tertiary">–</span>
         ),

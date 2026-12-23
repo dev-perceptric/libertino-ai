@@ -12,7 +12,7 @@
     "hours": {
       "placeholder": "Par exemple 1:30",
       "try": "Essayez 1:30, 1,5, 45m ou 9-10:30.",
-      "ask": "{minutes, plural, one {# minute ?} many {# minutes ?} other {# minutes ?}}",
+      "ask": "{minutes, plural, one {# minute ?} many {# minutes ?} other {# minutes ?}}",
       "yes": "Oui",
       "needed": "Saisissez d’abord les heures, par exemple 1:30.",
       "hour_words": "h, heure, heures, hour, hours",
@@ -25,7 +25,7 @@
       "no_project_found": "Aucun projet trouvé",
       "project_required": "Choisissez le projet concerné.",
       "no_projects": "Vous n’êtes dans aucun projet pour l’instant. Demandez à un administrateur de vous ajouter.",
-      "who": "Qui y a travaillé ?",
+      "who": "Qui y a travaillé ?",
       "find_person": "Rechercher par nom",
       "two_clients": "Ce projet concerne deux clients. Choisissez une ligne, ou enregistrez sans ligne."
     },
@@ -33,12 +33,12 @@
       "line_can_change": "Vous pouvez encore modifier le projet, l’élément de travail et la ligne."
     },
     "timer": {
-      "what": "Sur quoi travaillez-vous ?",
+      "what": "Sur quoi travaillez-vous ?",
       "say_what": "Indiquer sur quoi vous travaillez",
-      "note": "Que faites-vous ?",
+      "note": "Que faites-vous ?",
       "still_running": "L’enregistrement a échoué. Votre chrono tourne toujours.",
       "still_there": "L’enregistrement a échoué. Votre chrono est toujours là.",
-      "switch_to_finish": "Votre chrono affiche {duration} sans projet. Nous gardons ce temps dans « À terminer » et lançons un nouveau chrono ici."
+      "switch_to_finish": "Votre chrono affiche {duration} sans projet. Nous gardons ce temps dans « À terminer » et lançons un nouveau chrono ici."
     },
     "to_finish": {
       "label": "À terminer",
@@ -49,11 +49,11 @@
       "finish": "Terminer",
       "finish_name": "Terminer {name}, {hours}",
       "delete_name": "Supprimer {name}, {hours}",
-      "title": "C’était pour quoi ?",
+      "title": "C’était pour quoi ?",
       "delete_description": "{hours} seront perdues. Vous ne pourrez pas revenir en arrière."
     },
     "stopped": {
-      "label": "Quand avez-vous arrêté ?",
+      "label": "Quand avez-vous arrêté ?",
       "started": "Votre chrono a démarré le {date} à {time}.",
       "started_today": "Votre chrono a démarré aujourd’hui à {time}.",
       "on_day": "Le {date}. Cela fait {hours}.",
@@ -64,7 +64,7 @@
       "no_note": "Aucune note",
       "added_by": "Ajouté par {name}",
       "added_by_title": "Ajouté par",
-      "to_change": "À modifier : {note}",
+      "to_change": "À modifier : {note}",
       "waiting_info": "Cette saisie attend une approbation. La personne qui l’approuve voit les nouvelles heures.",
       "sent_back_info": "Enregistrez vos modifications, puis renvoyez votre semaine.",
       "after_approval": "Après approbation"
@@ -79,7 +79,7 @@
     "change": {
       "label": "Modifier les saisies choisies",
       "action": "Modifier",
-      "picked": "Sélection : {count}",
+      "picked": "Sélection : {count}",
       "pick_all": "Tout sélectionner sur cette période ({count, number})",
       "pick_failed": "Nous n’avons pas pu tout sélectionner",
       "limit": "Seules les {max, number} premières peuvent être modifiées en une fois.",
@@ -95,7 +95,7 @@
       "lines_failed": "Les lignes ne se sont pas chargées. Fermez cette fenêtre et réessayez.",
       "billed_hint": "Laissez vide pour facturer les heures travaillées.",
       "as_worked": "Comme travaillé",
-      "delete_title": "{count, plural, one {Supprimer # saisie ?} many {Supprimer # saisies ?} other {Supprimer # saisies ?}}",
+      "delete_title": "{count, plural, one {Supprimer # saisie ?} many {Supprimer # saisies ?} other {Supprimer # saisies ?}}",
       "delete_description": "Les heures disparaissent aussi des budgets et des rapports. Vous ne pourrez pas revenir en arrière.",
       "changed": "{count, plural, one {# modifiée} many {# modifiées} other {# modifiées}}",
       "deleted": "{count, plural, one {# supprimée} many {# supprimées} other {# supprimées}}",
@@ -120,7 +120,7 @@
       "billed": "{count, plural, one {Heures facturées de # saisie fixées à {hours}} many {Heures facturées de # saisies fixées à {hours}} other {Heures facturées de # saisies fixées à {hours}}}",
       "billable": "{count, plural, one {# saisie rendue facturable} many {# saisies rendues facturables} other {# saisies rendues facturables}}",
       "not_billable": "{count, plural, one {# saisie rendue non facturable} many {# saisies rendues non facturables} other {# saisies rendues non facturables}}",
-      "was": "Avant : {before}"
+      "was": "Avant : {before}"
     },
     "week": {
       "caption": "Heures par jour. Chaque case s’enregistre quand vous la quittez.",
@@ -130,7 +130,7 @@
       "time_off": "Absence",
       "days": "Jours de cette semaine",
       "mine": "Ma semaine",
-      "whose": "La semaine de qui ?",
+      "whose": "La semaine de qui ?",
       "before": "Semaine précédente",
       "after": "Semaine suivante",
       "day_before": "Jour précédent",
@@ -139,7 +139,7 @@
       "entries": "{count, plural, one {# saisie} many {# saisies} other {# saisies}}",
       "has_note": "Avec une note",
       "saving": "Enregistrement",
-      "open_entries": "Heures et notes : {name}",
+      "open_entries": "Heures et notes : {name}",
       "open": "Ouvrir",
       "add_note": "Ajouter une note",
       "delete_entry": "Supprimer la saisie {number}",
@@ -150,8 +150,8 @@
       "no_connection": "Impossible de joindre Libertino. Vérifiez votre connexion et réessayez.",
       "try_again": "Réessayer",
       "save_anyway": "Enregistrer quand même",
-      "leave": "Certaines heures ne sont pas encore enregistrées. Quitter quand même ?",
-      "delete_title": "Supprimer ces heures et leur note ?",
+      "leave": "Certaines heures ne sont pas encore enregistrées. Quitter quand même ?",
+      "delete_title": "Supprimer ces heures et leur note ?",
       "delete_description": "{hours} sur {name}, {date}.",
       "empty": "Rien ici pour l’instant. Reprenez les lignes de la semaine dernière, ou ajoutez-en une.",
       "empty_first": "Rien ici pour l’instant. Ajoutez une ligne pour commencer.",
@@ -173,10 +173,10 @@
     },
     "send": {
       "open": "Envoyer ma semaine",
-      "title": "Envoyer la semaine ({dates}) ?",
+      "title": "Envoyer la semaine ({dates}) ?",
       "total": "{hours} au total.",
       "total_of": "{hours} sur {room}.",
-      "short_days": "Peu ou pas de temps :",
+      "short_days": "Peu ou pas de temps :",
       "timer": "Votre chrono tourne encore.",
       "unfinished": "{count, plural, one {# chrono attend encore un projet.} many {# chronos attendent encore un projet.} other {# chronos attendent encore un projet.}}",
       "not_yet": "Pas encore",
@@ -193,7 +193,7 @@
       "failed": "Votre semaine n’a pas été renvoyée"
     },
     "review": {
-      "billed": "{percent} % facturé",
+      "billed": "{percent} % facturé",
       "less": "{hours} de moins que d’habitude",
       "more": "{hours} de plus que d’habitude",
       "nothing": "rien",
@@ -212,7 +212,7 @@
       "approve_some": "En approuver {approved, number}, en renvoyer {sent_back, number}",
       "send_back": "{count, plural, one {Renvoyer # saisie} many {Renvoyer # saisies} other {Renvoyer # saisies}}",
       "keep": "Ne pas renvoyer",
-      "note": "Que faut-il modifier ?",
+      "note": "Que faut-il modifier ?",
       "note_missing": "Ajoutez une note pour dire ce qu’il faut modifier.",
       "change_line": "Changer de ligne de budget",
       "hears": "{name} en sera informé(e).",
@@ -224,16 +224,16 @@
       "last": "C’était la dernière.",
       "to_inbox": "Aller aux approbations",
       "empty": "{name} a envoyé cette semaine sans heures.",
-      "own": "C’est votre propre semaine : quelqu’un d’autre l’approuve.",
+      "own": "C’est votre propre semaine : quelqu’un d’autre l’approuve.",
       "not_yours": "Cette semaine attend quelqu’un d’autre.",
       "history": "Historique"
     },
     "reopen": {
       "action": "Rouvrir",
-      "week_title": "Rouvrir cette semaine ?",
-      "entry_title": "Rouvrir ces heures ?",
+      "week_title": "Rouvrir cette semaine ?",
+      "entry_title": "Rouvrir ces heures ?",
       "description": "{name} pourra modifier les heures, puis vous les renverra.",
-      "why": "Pourquoi ?",
+      "why": "Pourquoi ?",
       "week_done": "La semaine de {name} est de nouveau ouverte",
       "entry_done": "{name} peut de nouveau modifier ces heures",
       "left": "{count, plural, one {# saisie est sur une facture et reste approuvée.} many {# saisies sont sur une facture et restent approuvées.} other {# saisies sont sur une facture et restent approuvées.}}",
@@ -245,7 +245,7 @@
     },
     "budget": {
       "waiting": "{hours} pas encore approuvées",
-      "send_back_title": "Renvoyer {hours} à {name} ?",
+      "send_back_title": "Renvoyer {hours} à {name} ?",
       "sent_back": "{name} saura quoi modifier",
       "not_sent_back": "Le renvoi a échoué"
     },
@@ -260,13 +260,13 @@
       "no_note": "{count, plural, one {# saisie n’a pas de note} many {# saisies n’ont pas de note} other {# saisies n’ont pas de note}}"
     },
     "notify": {
-      "added": "{name} a ajouté {hours} à votre temps du {date} : {what}",
-      "changed": "{name} a modifié votre temps du {date} : {what}",
-      "removed": "{name} a supprimé {hours} de votre temps du {date} : {what}",
+      "added": "{name} a ajouté {hours} à votre temps du {date} : {what}",
+      "changed": "{name} a modifié votre temps du {date} : {what}",
+      "removed": "{name} a supprimé {hours} de votre temps du {date} : {what}",
       "changed_many": "{count, plural, one {{name} a modifié # de vos saisies de temps} many {{name} a modifié # de vos saisies de temps} other {{name} a modifié # de vos saisies de temps}}",
       "removed_many": "{count, plural, one {{name} a supprimé # de vos saisies de temps} many {{name} a supprimé # de vos saisies de temps} other {{name} a supprimé # de vos saisies de temps}}",
-      "reopened": "{name} a rouvert votre semaine du {first} au {last} : {note}",
-      "sent_back": "{name} a renvoyé des heures du {first} au {last} : {note}",
+      "reopened": "{name} a rouvert votre semaine du {first} au {last} : {note}",
+      "sent_back": "{name} a renvoyé des heures du {first} au {last} : {note}",
       "missing": "Vous avez saisi {hours} sur {room} du {first} au {last}",
       "to_approve": "{count, plural, one {# semaine attend votre approbation} many {# semaines attendent votre approbation} other {# semaines attendent votre approbation}}",
       "timer": "Votre chrono tourne depuis {time}"
@@ -277,7 +277,7 @@
       "week_start_about": "Les semaines s’affichent ainsi dans Ma semaine, et c’est ainsi qu’elles sont envoyées.",
       "week_start_fixed": "Quelqu’un a déjà envoyé une semaine, ce réglage ne peut donc plus changer.",
       "remind": "Rappeler les heures manquantes",
-      "remind_about": "Seules les personnes sous 80 % de leurs heures de travail reçoivent un message.",
+      "remind_about": "Seules les personnes sous 80 % de leurs heures de travail reçoivent un message.",
       "last_week": "Le {day} à {time}, sur la semaine précédente.",
       "this_week": "Le {day} à {time}, sur la semaine en cours.",
       "no_hours": "Aucun horaire de travail n’est encore renseigné, il n’y a donc rien à comparer.",
@@ -289,7 +289,7 @@
       "approval_on": "Activé. Chacun envoie sa semaine, et quelqu’un l’approuve.",
       "approval_off": "Désactivé. Les heures comptent dès qu’elles sont saisies.",
       "not_saved": "L’enregistrement a échoué",
-      "turn_on_title": "Approuver les heures chaque semaine ?",
+      "turn_on_title": "Approuver les heures chaque semaine ?",
       "turn_on_about": "Tout ce qui précède cette semaine est considéré comme approuvé. À partir de cette semaine, chacun envoie ses heures et quelqu’un les approuve.",
       "turn_on": "Activer",
       "notifications_about": "Heures manquantes, chronos oubliés, semaines à approuver et modifications de vos heures."

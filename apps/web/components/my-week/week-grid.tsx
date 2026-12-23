@@ -133,7 +133,7 @@ export function WeekGrid(props: Props) {
           </tbody>
           <tfoot className="border-t border-subtle bg-layer-1">
             <tr>
-              <th scope="row" className={cn(HEAD, "px-4 text-left align-top")}>
+              <th scope="row" className={cn(HEAD, "px-4 text-left align-top leading-6")}>
                 {t("time_weeks.week.per_day")}
               </th>
               {week.days.map((shown) => (

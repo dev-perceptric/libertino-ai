@@ -116,7 +116,7 @@ export const TimerPill = observer(function TimerPill(props: { workspaceSlug: str
             <Tooltip label={name || t("time_weeks.timer.say_what")} side="bottom">
               <button type="button" className={cn(NAME, "cursor-pointer")} onClick={() => setOpen("work")}>
                 {icon}
-                <span className="max-w-40 truncate">{name || t("time_weeks.timer.what")}</span>
+                <span className="max-w-48 truncate">{name || t("time_weeks.timer.what")}</span>
                 <TimerClock timer={timer} />
               </button>
             </Tooltip>
