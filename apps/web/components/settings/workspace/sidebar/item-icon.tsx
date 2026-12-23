@@ -6,6 +6,7 @@
 
 import type { IconGlyph } from "@makeplane/propel/components/icon";
 import {
+  AiStar1Outline,
   BuildingOutline,
   ExportOutline,
   MembersOutline,
@@ -21,5 +22,6 @@ export const WORKSPACE_SETTINGS_ICONS: Record<TWorkspaceSettingsTabs, IconGlyph 
   members: MembersOutline,
   export: ExportOutline,
   "client-portal": RequestOutline,
+  ai: AiStar1Outline,
   webhooks: WebhooksOutline,
 };

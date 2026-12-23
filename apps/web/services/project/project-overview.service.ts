@@ -24,7 +24,7 @@ export class ProjectOverviewService extends APIService {
       });
   }
 
-  async postUpdate(workspaceSlug: string, projectId: string, data: TProjectUpdatePayload): Promise<void> {
+  async postUpdate(workspaceSlug: string, projectId: string, data: TProjectUpdatePayload): Promise<{ id: string }> {
     return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/updates/`, data)
       .then((response) => response?.data)
       .catch((error) => {
