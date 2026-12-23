@@ -26,6 +26,7 @@ import { invoiceService } from "@/hooks/use-invoices";
 import { MissingList } from "./draft-notes";
 import { MOST_ADDRESSES, readEmails } from "./emails";
 import { DialogForm, FormDialog } from "./form-dialog";
+import { useShowProblem } from "./helper";
 import { MoneyOverForm } from "./money-over-form";
 import { useOverAgreed } from "./use-over-agreed";
 
@@ -68,6 +69,7 @@ function SendForm(props: TFormProps) {
   const { data: profile } = useUserProfile();
   const days = usePaymentDays(workspaceSlug, invoice.client_id);
   const { ask, dialog } = useOverAgreed();
+  const showProblem = useShowProblem();
   const formatMoney = useMoney();
   const formatDay = useDay();
   const { t } = useTranslation();
@@ -143,6 +145,17 @@ function SendForm(props: TFormProps) {
     }
     if (code === "money_over") {
       setMoneyOver(problem.amount ?? "0");
+      return;
+    }
+    if (code === "sent") {
+      // Someone else was first, so there's nothing left to send here
+      setToast({ type: "info", title: problem.error ?? "" });
+      onSent();
+      try {
+        show(await invoiceService.invoice(workspaceSlug, invoice.id, today()));
+      } catch (error) {
+        showProblem(error);
+      }
       return;
     }
     // Whatever else is wrong is fixed in the window itself

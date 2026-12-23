@@ -29,52 +29,36 @@ export const useReadPart = () => {
   };
 };
 
-type TPart = Extract<TInvoiceChoice, { key: "part" }>;
-
-function PartFields(props: {
-  budget: TInvoiceChoiceBudget;
-  choice: TPart;
-  pick: TBudgetPick;
-  onChange: (pick: TBudgetPick) => void;
-}) {
-  const { budget, choice, pick, onChange } = props;
+function PartFields(props: { budget: TInvoiceChoiceBudget; pick: TBudgetPick; onChange: (pick: TBudgetPick) => void }) {
+  const { budget, pick, onChange } = props;
   // hooks
   const { t } = useTranslation();
-  const formatMoney = useMoney();
 
   return (
-    <div className="flex flex-col gap-1.5 ps-7">
-      <div className="flex flex-wrap items-end gap-2">
-        <span className="w-32">
-          <InputField
-            size="lg"
-            orientation="vertical"
-            inputMode="decimal"
-            autoComplete="off"
-            maxLength={16}
-            label={t("invoices.wizard.part_how")}
-            value={pick.part}
-            onChange={(e) => onChange({ ...pick, part: e.target.value })}
-          />
-        </span>
-        <SelectField
+    <div className="flex flex-wrap items-end gap-2 ps-7">
+      <span className="w-32">
+        <InputField
           size="lg"
-          width="fit"
-          aria-label={`${budget.name}: ${t("invoices.wizard.part_how")}`}
-          options={[
-            { value: "percent", label: t("invoices.wizard.percent") },
-            { value: "amount", label: `${t("invoices.wizard.amount")} (${budget.currency})` },
-          ]}
-          value={pick.isPercent ? "percent" : "amount"}
-          onValueChange={(value) => onChange({ ...pick, isPercent: value === "percent" })}
+          orientation="vertical"
+          inputMode="decimal"
+          autoComplete="off"
+          maxLength={16}
+          label={t("invoices.wizard.part_how")}
+          value={pick.part}
+          onChange={(e) => onChange({ ...pick, part: e.target.value })}
         />
-      </div>
-      <p className="text-body-xs-regular text-tertiary">
-        {t("invoices.wizard.part_left", {
-          left: formatMoney(choice.left, budget.currency),
-          agreed: formatMoney(choice.agreed, budget.currency),
-        })}
-      </p>
+      </span>
+      <SelectField
+        size="lg"
+        width="fit"
+        aria-label={`${budget.name}: ${t("invoices.wizard.part_how")}`}
+        options={[
+          { value: "percent", label: t("invoices.wizard.percent") },
+          { value: "amount", label: `${t("invoices.wizard.amount")} (${budget.currency})` },
+        ]}
+        value={pick.isPercent ? "percent" : "amount"}
+        onValueChange={(value) => onChange({ ...pick, isPercent: value === "percent" })}
+      />
     </div>
   );
 }
@@ -156,7 +140,7 @@ export function BudgetChoices(props: Props) {
           pick.hasPart,
           { hasPart: !pick.hasPart, hasRest: false }
         ),
-        pick.hasPart && <PartFields key="part_how" budget={budget} choice={choice} pick={pick} onChange={onChange} />,
+        pick.hasPart && <PartFields key="part_how" budget={budget} pick={pick} onChange={onChange} />,
       ];
     if (choice.key === "rest")
       return renderTick(
