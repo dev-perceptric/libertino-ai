@@ -44,6 +44,7 @@ from .bulk_changes import urlpatterns as bulk_changes_urls
 from .reports import urlpatterns as report_urls
 from .ai import urlpatterns as ai_urls
 from .planning import urlpatterns as planning_urls
+from .time_off import urlpatterns as time_off_urls
 
 urlpatterns = [
     *analytic_urls,
@@ -88,4 +89,5 @@ urlpatterns = [
     *report_urls,
     *ai_urls,
     *planning_urls,
+    *time_off_urls,
 ]

@@ -14,6 +14,8 @@ import type { SelectPaginationParams, SelectTooltip, SelectTooltipOverride } fro
 import { useTranslation } from "@plane/i18n";
 import type { TPaginatedResponse } from "@plane/types";
 import { getFileURL } from "@plane/utils";
+// components
+import { useAwayHint } from "@/components/time-off/away-hint";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUser } from "@/hooks/store/user";
@@ -106,6 +108,7 @@ export const MemberSelect = observer(function MemberSelect(props: MemberSelectWe
   }, [tooltip, t]);
   const excludeSet = useMemo(() => (excludeIds?.length ? new Set(excludeIds) : undefined), [excludeIds]);
   const youLabel = t("you");
+  const getAwayHint = useAwayHint();
 
   // Resolves an id to a MemberOption — the current user carries a "(You)" suffix everywhere it is
   // shown: trigger label, option rows and read-only display. `name` keeps the plain name for the avatar.
@@ -119,9 +122,10 @@ export const MemberSelect = observer(function MemberSelect(props: MemberSelectWe
         name,
         avatar_url: getFileURL(member?.avatar_url ?? ""),
         suspended: !!slug && isUserSuspended(id, slug),
+        hint: getAwayHint(id),
       };
     },
-    [getUserDetails, currentUser?.id, youLabel, slug, isUserSuspended]
+    [getUserDetails, currentUser?.id, youLabel, slug, isUserSuspended, getAwayHint]
   );
 
   const getValues = useCallback(
