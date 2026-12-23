@@ -47,6 +47,7 @@ import {
 } from "@plane/utils";
 // components
 import { RecordActivityList } from "@/components/record-activity/record-activity-list";
+import { useAwayHint } from "@/components/time-off/away-hint";
 import { parseDay, toPayloadDate, useDuration } from "@/components/time-tracking/helper";
 // hooks
 import { useUser, useUserProfile } from "@/hooks/store/user";
@@ -55,6 +56,7 @@ import { usePlan } from "@/hooks/use-planning";
 // services
 import { ProjectService } from "@/services/project";
 // local imports
+import { AwayOnDays } from "./away-on-days";
 import type { TNewBooking } from "./board";
 import {
   DAYS_IN_WEEK,
@@ -218,6 +220,7 @@ const BookingFields = observer(function BookingFields(props: Props) {
   const { contains } = useFilter();
   const { t } = useTranslation();
   const text = usePlanText();
+  const getAwayHint = useAwayHint();
   const formatDuration = useDuration();
   const query = useDebounce(search, SEARCH_AFTER);
   // derived values
@@ -236,6 +239,10 @@ const BookingFields = observer(function BookingFields(props: Props) {
     ...plan.people.filter(({ id, has_left: hasLeft }) => !hasLeft || values.ids.includes(id)),
     ...plan.placeholders,
   ].filter(({ id }) => canBookOn(plan, id, reader?.id) || values.ids.includes(id));
+  const getPersonProps = ({ id }: { id: string }) => {
+    const hint = getAwayHint(id);
+    return hint ? { trailing: <span className="text-caption-md-regular text-tertiary">{hint}</span> } : {};
+  };
   const bookable = getBookableProjects(plan, values.ids, reader?.id);
   const own = plan.projects.find(({ id }) => id === booking?.project_id);
   const projects = own && !bookable.includes(own) ? [own, ...bookable] : bookable;
@@ -455,6 +462,7 @@ const BookingFields = observer(function BookingFields(props: Props) {
                   onValueChange={(id) => id && change({ ids: [id] })}
                   getItemValue={(person) => person.id}
                   getItemLabel={(person) => person.name}
+                  getItemProps={getPersonProps}
                   filter={(person, typed) => contains(person.name, typed)}
                   empty={t("common.search.no_matches_found")}
                   searchLabel={t("planning.form.find")}
@@ -471,6 +479,7 @@ const BookingFields = observer(function BookingFields(props: Props) {
                   onValueChange={(ids) => change({ ids })}
                   getItemValue={(person) => person.id}
                   getItemLabel={(person) => person.name}
+                  getItemProps={getPersonProps}
                   filter={(person, typed) => contains(person.name, typed)}
                   empty={t("common.search.no_matches_found")}
                   searchLabel={t("planning.form.find")}
@@ -512,6 +521,12 @@ const BookingFields = observer(function BookingFields(props: Props) {
                     {errors.days}
                   </p>
                 )}
+                <AwayOnDays
+                  workspaceSlug={workspaceSlug}
+                  personIds={values.ids}
+                  first={values.first_day}
+                  last={values.last_day}
+                />
               </fieldset>
               <div className="flex flex-col gap-2">
                 <span className="text-body-sm-medium text-primary">{t("planning.form.hours")}</span>

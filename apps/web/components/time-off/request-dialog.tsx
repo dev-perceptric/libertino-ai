@@ -234,6 +234,7 @@ const RequestForm = observer(function RequestForm(props: Props & { kinds: TTimeO
               hasFailed={Boolean(previewError)}
               needsHours={Boolean(form.firstDay && !days)}
               personName={person?.name}
+              personId={person?.id ?? currentUser?.id}
             />
             {error && (
               <p role="alert" className="text-body-xs-regular text-danger-primary">

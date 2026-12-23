@@ -119,7 +119,8 @@
       "saved": "Boeking opgeslagen",
       "read_only": "Alleen wie dit project leidt, kan dit wijzigen.",
       "more": "Meer voor deze boeking",
-      "history": "Geschiedenis"
+      "history": "Geschiedenis",
+      "away": "{name} is afwezig ({days})"
     },
     "series": {
       "title": "Deze boeking herhaalt zich",

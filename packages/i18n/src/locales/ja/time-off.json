@@ -106,6 +106,11 @@
       "hidden": "{count, plural, one {開けないプロジェクトに作業項目が#件あります} other {開けないプロジェクトに作業項目が#件あります}}",
       "hidden_too": "{count, plural, one {ほか、開けないプロジェクトに#件} other {ほか、開けないプロジェクトに#件}}"
     },
+    "booked": {
+      "title": "この期間の予定",
+      "hidden": "開けないプロジェクトの予定があります",
+      "stays": "計画は自動では変わりません。予定を選ぶと、計画で確認できます。"
+    },
     "sums": {
       "given": "今年分",
       "carried": "昨年からの繰り越し",
@@ -340,7 +345,8 @@
       "note": "メモ",
       "over": "{amount, plural, one {残りを#超過} other {残りを#超過}}",
       "past": "事後の申請",
-      "work_due": "{count, plural, one {この期間が期限の作業項目が#件} other {この期間が期限の作業項目が#件}}"
+      "work_due": "{count, plural, one {この期間が期限の作業項目が#件} other {この期間が期限の作業項目が#件}}",
+      "booked": "この期間の予定"
     },
     "notify": {
       "added": "{span, select, day {{name}さんがあなたの休暇（{first_day}）を追加しました} other {{name}さんがあなたの休暇（{first_day}～{last_day}）を追加しました}}",

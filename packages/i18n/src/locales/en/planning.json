@@ -119,7 +119,8 @@
       "saved": "Booking saved",
       "read_only": "Only people who run this project can change it.",
       "more": "More for this booking",
-      "history": "History"
+      "history": "History",
+      "away": "{name} is away ({days})"
     },
     "series": {
       "title": "This booking repeats",

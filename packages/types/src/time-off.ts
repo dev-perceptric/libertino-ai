@@ -122,6 +122,19 @@ export type TTimeOffWork = {
   hidden: number;
 };
 
+/** What someone is planned on while they're away. */
+export type TTimeOffBooked = {
+  items: {
+    id: string;
+    project: { id: string; name: string };
+    first_day: string;
+    last_day: string;
+    is_firm: boolean;
+  }[];
+  /** There's more, in projects the reader can't know about. */
+  hidden: boolean;
+};
+
 export type TTimeOffAwayToo = { person: TTimeOffPerson; first_day: string; last_day: string };
 
 export type TTimeOffRequestDetail = TTimeOffRequest & {
@@ -132,6 +145,7 @@ export type TTimeOffRequestDetail = TTimeOffRequest & {
   years: TTimeOffYear[];
   away_too: TTimeOffAwayToo[];
   work: TTimeOffWork;
+  booked: TTimeOffBooked;
 };
 
 export type TTimeOffPayload = {
@@ -166,6 +180,7 @@ export type TTimeOffPreview = {
   /** Why it can't be sent like this. */
   problem: string | null;
   work: TTimeOffWork;
+  booked: TTimeOffBooked;
   away_too: TTimeOffAwayToo[];
 };
 

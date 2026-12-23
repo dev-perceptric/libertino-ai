@@ -119,7 +119,8 @@
       "saved": "Einsatz gespeichert",
       "read_only": "Nur wer dieses Projekt leitet, kann das ändern.",
       "more": "Mehr zu diesem Einsatz",
-      "history": "Verlauf"
+      "history": "Verlauf",
+      "away": "{name} ist abwesend ({days})"
     },
     "series": {
       "title": "Dieser Einsatz wiederholt sich",

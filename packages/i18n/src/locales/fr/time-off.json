@@ -106,6 +106,11 @@
       "hidden": "{count, plural, one {# élément de travail dans des projets que vous ne pouvez pas ouvrir} many {# éléments de travail dans des projets que vous ne pouvez pas ouvrir} other {# éléments de travail dans des projets que vous ne pouvez pas ouvrir}}",
       "hidden_too": "{count, plural, one {et # dans des projets que vous ne pouvez pas ouvrir} many {et # dans des projets que vous ne pouvez pas ouvrir} other {et # dans des projets que vous ne pouvez pas ouvrir}}"
     },
+    "booked": {
+      "title": "Réservations ces jours-là",
+      "hidden": "Réservation sur un projet que vous ne pouvez pas ouvrir",
+      "stays": "Le planning ne change pas tout seul. Sélectionnez une réservation pour l’y voir."
+    },
     "sums": {
       "given": "Cette année",
       "carried": "De l’année dernière",
@@ -340,7 +345,8 @@
       "note": "Note",
       "over": "{amount, plural, one {# de plus que le solde} many {# de plus que le solde} other {# de plus que le solde}}",
       "past": "Demandée après coup",
-      "work_due": "{count, plural, one {# élément de travail arrive à échéance ces jours-là} many {# éléments de travail arrivent à échéance ces jours-là} other {# éléments de travail arrivent à échéance ces jours-là}}"
+      "work_due": "{count, plural, one {# élément de travail arrive à échéance ces jours-là} many {# éléments de travail arrivent à échéance ces jours-là} other {# éléments de travail arrivent à échéance ces jours-là}}",
+      "booked": "Réservations ces jours-là"
     },
     "notify": {
       "added": "{span, select, day {{name} a ajouté une absence pour vous le {first_day}} other {{name} a ajouté une absence pour vous du {first_day} au {last_day}}}",

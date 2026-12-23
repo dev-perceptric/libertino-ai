@@ -106,6 +106,11 @@
       "hidden": "{count, plural, one {# werkitem in projecten die u niet kunt openen} other {# werkitems in projecten die u niet kunt openen}}",
       "hidden_too": "{count, plural, one {en # in projecten die u niet kunt openen} other {en # in projecten die u niet kunt openen}}"
     },
+    "booked": {
+      "title": "Ingepland op die dagen",
+      "hidden": "Ingepland op iets dat je niet kunt openen",
+      "stays": "De planning verandert niet vanzelf. Kies een boeking om die daar te bekijken."
+    },
     "sums": {
       "given": "Dit jaar",
       "carried": "Van vorig jaar",
@@ -340,7 +345,8 @@
       "note": "Notitie",
       "over": "{amount, plural, one {# meer dan beschikbaar} other {# meer dan beschikbaar}}",
       "past": "Achteraf aangevraagd",
-      "work_due": "{count, plural, one {# werkitem moet op die dagen af zijn} other {# werkitems moeten op die dagen af zijn}}"
+      "work_due": "{count, plural, one {# werkitem moet op die dagen af zijn} other {# werkitems moeten op die dagen af zijn}}",
+      "booked": "Ingepland op die dagen"
     },
     "notify": {
       "added": "{span, select, day {{name} heeft voor u verlof toegevoegd op {first_day}} other {{name} heeft voor u verlof toegevoegd van {first_day} tot en met {last_day}}}",

@@ -119,7 +119,8 @@
       "saved": "Rezervace uložena",
       "read_only": "Změnit ji mohou jen lidé, kteří projekt vedou.",
       "more": "Další možnosti rezervace",
-      "history": "Historie"
+      "history": "Historie",
+      "away": "{name}: nepřítomnost ({days})"
     },
     "series": {
       "title": "Tato rezervace se opakuje",

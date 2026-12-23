@@ -119,7 +119,8 @@
       "saved": "Jadwal disimpan",
       "read_only": "Hanya orang yang mengelola proyek ini yang bisa mengubahnya.",
       "more": "Pilihan lain untuk jadwal ini",
-      "history": "Riwayat"
+      "history": "Riwayat",
+      "away": "{name} tidak masuk ({days})"
     },
     "series": {
       "title": "Jadwal ini berulang",
