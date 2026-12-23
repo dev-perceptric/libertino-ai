@@ -19,7 +19,7 @@ from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import allow_permission
-from plane.app.views.budget.base import TEAM, attention_order, budget_data, refuse
+from plane.app.views.budget.base import TEAM, ConflictError, attention_order, budget_data, refuse
 from plane.app.views.budget.detail import BudgetDetailView, unplaced_time
 from plane.app.views.budget.line import MAX_LINES, LineSerializer, add_lines
 from plane.app.views.time_tracking import entries_data
@@ -51,6 +51,7 @@ from plane.utils.budget_periods import (
     remove_periods,
     today_in,
 )
+from plane.utils.budget_repricing import Repricing
 from plane.utils.numbers import next_number
 from plane.utils.reporting.words import duration
 from plane.utils.time_tracking import ProjectClients, entries_with_client, team_project_ids
@@ -90,6 +91,8 @@ class BudgetSerializer(serializers.Serializer):
     # Only notes that are written from now on
     client_sees_notes = serializers.BooleanField(required=False)
     tells_client = serializers.BooleanField(required=False)
+    # Yes to another client, who pays something else for hours that were worked already
+    is_confirmed = serializers.BooleanField(required=False)
     # It stays what it was made as
     kind = serializers.ChoiceField(choices=BudgetKind.choices, required=False)
     every = serializers.ChoiceField(choices=PeriodLength.choices, allow_blank=True, required=False)
@@ -128,6 +131,7 @@ class BudgetSaver:
     def __init__(self, user, money):
         self.user = user
         self.money = money
+        self.repricing = None
 
     def save(self, budget, data):
         is_new = budget._state.adding
@@ -167,6 +171,8 @@ class BudgetSaver:
             # A new budget gets its months after its lines
             arrange_periods(budget, skip_missed=is_reopening)
         record_budget(budget, before, actor=self.user)
+        if self.repricing:
+            self.repricing.record(actor=self.user)
 
     @staticmethod
     def set_kind(budget, data):
@@ -212,7 +218,13 @@ class BudgetSaver:
         currency = data.get("currency", usual)
         if has_lines and currency != budget.currency:
             refuse("The currency can't change once there are lines.", field="currency")
-        budget.client, budget.project_id, budget.currency = client, project_id, currency
+
+        def change():
+            budget.client, budget.project_id, budget.currency = client, project_id, currency
+
+        self.repricing = Repricing([] if budget._state.adding else [budget], change)
+        if self.repricing.rows and not data.get("is_confirmed"):
+            raise ConflictError(**self.repricing.question)
 
     def check_project(self, budget, project_id):
         projects = Project.objects.filter(workspace=budget.workspace, archived_at__isnull=True)
