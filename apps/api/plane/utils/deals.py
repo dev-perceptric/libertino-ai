@@ -9,12 +9,41 @@ The client and the project come last.
 """
 
 # Django imports
-from django.db import transaction
+from django.db import connection, transaction
 from django.utils import timezone
 
+# Third party imports
+from rest_framework.exceptions import PermissionDenied
+
 # Module imports
-from plane.db.models import Deal, DealMove, DealStage, LostReason, StageKind, Workspace
+from plane.app.permissions import ROLE
+from plane.db.models import (
+    Budget,
+    BudgetKind,
+    BudgetState,
+    ClientContact,
+    Deal,
+    DealMove,
+    DealStage,
+    ExtraHours,
+    LostReason,
+    MoneyAccess,
+    PeriodLength,
+    StageKind,
+    UnusedHours,
+    Workspace,
+    WorkspaceMember,
+)
+from plane.utils import proposals
+from plane.utils.activity import Change, changes_between, record_activity
+from plane.utils.budget import decimals
+from plane.utils.budget_history import budget_facts, record_budget
+from plane.utils.budget_periods import today_in
+from plane.utils.client_portal import person_name
+from plane.utils.clients import clients_for, make_lead
+from plane.utils.deal_value import is_priced
 from plane.utils.money import Money
+from plane.utils.numbers import next_number
 
 
 class DealError(Exception):
@@ -220,3 +249,278 @@ def remove_reason(reason):
         change_reason(reason, {"is_archived": True})
     else:
         reason.delete()
+
+
+# Deals
+CLOSED = {StageKind.WON: "This deal is won.", StageKind.LOST: "This deal is lost. Reopen it first."}
+# What was agreed doesn't change on a won deal
+AGREED = ("client_id", "currency", "rough_value", "chance")
+PLAIN = ("name", "chance", "rough_value", "expected_close", "source")
+
+
+def check_open(deal):
+    if deal.stage.kind != StageKind.OPEN:
+        raise DealError(CLOSED[deal.stage.kind])
+
+
+def deal_facts(deal) -> dict:
+    """What can change on a deal, with the values people read. A contact is only kept by id, so nothing about
+    a person stays behind in the history."""
+    owner = deal.owner
+    return {
+        "name": deal.name,
+        "client": {"id": str(deal.client_id), "name": deal.client.name},
+        "owner": {"id": str(owner.id), "name": person_name(owner)} if owner else None,
+        "kind": deal.budget.kind,
+        "months": deal.months,
+        "chance": deal.chance,
+        "rough_value": None if deal.rough_value is None else f"{deal.rough_value:.2f}",
+        "expected_close": deal.expected_close,
+        "source": deal.source,
+        "main_contact": str(deal.main_contact_id) if deal.main_contact_id else None,
+    }
+
+
+def _record_changes(deal, before, *, by):
+    changes = changes_between(before, deal_facts(deal), money={"rough_value"})
+    record_activity(deal, "updated", actor=by, changes=changes)
+
+
+@transaction.atomic
+def create_deal(*, by, workspace, money, data) -> Deal:
+    """A deal with its own proposed budget. A ``client_name`` makes a new client that's still a lead."""
+    if not money.sees_some:
+        raise PermissionDenied("Ask an admin if you need to make deals.")
+    owner = _owner_for(workspace, money, data["owner_id"]) if "owner_id" in data else by
+    if "stage_id" in data:
+        stage = _open_stage(workspace, data["stage_id"])
+    else:
+        stage = open_stages_of(workspace)[0]
+    if data.get("client_id"):
+        client = _client_for(by, workspace, data["client_id"])
+    elif data.get("client_name"):
+        client = make_lead(workspace, data["client_name"], by=by)
+    else:
+        raise DealError(PICK_A_CLIENT, field="client_id")
+    today = today_in(workspace)
+    budget = Budget(
+        workspace=workspace,
+        client=client,
+        owner=owner,
+        name=data["name"],
+        number=next_number(workspace, "budget", today),
+        currency=client.pays_in,
+        state=BudgetState.PROPOSED,
+    )
+    budget.save()
+    deal = Deal(workspace=workspace, client=client, budget=budget, owner=owner, stage=stage, opened_on=today)
+    for field in PLAIN:
+        setattr(deal, field, data.get(field, getattr(deal, field)))
+    _check_cents(deal)
+    _keep_stage(stage)
+    deal.save()
+    _move_row(deal, None, stage, by, timezone.now()).save()
+    record_budget(budget, None, actor=by)
+    record_activity(deal, "created", actor=by)
+    return deal
+
+
+def change_deal(deal, *, by, money, data) -> None:
+    """The caller holds the deal. Its budget follows until the deal is won, and is on its own after that."""
+    is_won = deal.stage.kind == StageKind.WON
+    if is_won and (field := next((field for field in AGREED if field in data), None)):
+        raise DealError(CLOSED[StageKind.WON], field=field)
+    before = deal_facts(deal)
+    budget = _hold_budget(deal)
+    budget_before = budget_facts(budget)
+    lines = list(budget.services.all())
+    if "owner_id" in data and data["owner_id"] != deal.owner_id:
+        deal.owner = _owner_for(deal.workspace, money, data["owner_id"])
+    if "client_id" in data and data["client_id"] != deal.client_id:
+        _set_client(deal, by, data["client_id"], has_lines=bool(lines))
+    if data.get("currency", budget.currency) != budget.currency:
+        if lines:
+            raise DealError("The currency can't change once there are lines.", field="currency")
+        budget.currency = data["currency"]
+    if "rough_value" in data and data["rough_value"] != deal.rough_value:
+        for line in lines:
+            line.budget = budget
+        if any(is_priced(line) for line in lines):
+            raise DealError("The services decide the value now.", field="rough_value")
+    if "main_contact_id" in data:
+        deal.main_contact = _contact_at(deal.client, data["main_contact_id"])
+    for field in PLAIN:
+        setattr(deal, field, data.get(field, getattr(deal, field)))
+    if {"rough_value", "currency"} & set(data):
+        _check_cents(deal)
+    deal.save()
+    if not is_won:
+        budget.name, budget.owner = deal.name, deal.owner
+        budget.save()
+        record_budget(budget, budget_before, actor=by)
+    _record_changes(deal, before, by=by)
+
+
+def set_kind(deal, *, by, kind, amount=None, months=None) -> None:
+    """Sell it once, or by the month. ``months`` empty is a retainer with an open end.
+
+    A budget that was agreed stays what it is. This one has no months yet, so it can still change.
+    """
+    check_open(deal)
+    before, budget = deal_facts(deal), _hold_budget(deal)
+    lines = list(budget.services.filter(closed_at__isnull=True))
+    for line in lines:
+        line.budget = budget
+    if amount is not None:
+        if any(is_priced(line) for line in lines):
+            raise DealError("The services decide the value now.", field="amount")
+        deal.rough_value = amount
+        _check_cents(deal, field="amount")
+    is_retainer = kind == BudgetKind.RETAINER
+    if is_retainer:
+        without = next((line for line in lines if line.quantity is None), None)
+        if without:
+            raise DealError(f"{without.name} has no number of hours yet. A retainer needs one.", field="kind")
+        # The same as ``fill_line`` does with a line that's typed in later
+        budget.services.update(has_ceiling=False)
+    else:
+        budget.services.update(unused=UnusedHours.END, unused_lasts=None, extra=ExtraHours.GIVEN_AWAY)
+    budget.kind, budget.every = kind, PeriodLength.MONTH if is_retainer else ""
+    budget.save(update_fields=["kind", "every", "updated_at", "updated_by"])
+    deal.months = months if is_retainer else None
+    deal.save(update_fields=["months", "rough_value", "updated_at", "updated_by"])
+    _record_changes(deal, before, by=by)
+
+
+def _hold_budget(deal):
+    """The budget of a deal that's held already, until the end of the transaction."""
+    budgets = Budget.objects.select_related("workspace", "client__workspace", "project", "owner")
+    deal.budget = budgets.select_for_update(of=("self",)).get(pk=deal.budget_id)
+    return deal.budget
+
+
+def _owner_for(workspace, money, user_id):
+    if user_id == money.user.id:
+        return money.user
+    if not money.is_admin:
+        raise PermissionDenied("Ask an admin to give this deal to someone else.")
+    return people_with_money(workspace, [user_id], field="owner_id")[0]
+
+
+def people_with_money(workspace, user_ids, *, field):
+    """These people, if each of them is on the team and sees amounts. Otherwise the deal wouldn't open for them."""
+    members = WorkspaceMember.objects.filter(
+        workspace=workspace,
+        member_id__in=[user_id for user_id in user_ids if user_id],
+        role__gte=ROLE.MEMBER.value,
+        is_active=True,
+        member__is_active=True,
+        member__is_bot=False,
+    ).select_related("member")
+    found = {member.member_id: member for member in members}
+    if set(found) != set(user_ids):
+        raise DealError("Pick someone from the team.", field=field)
+    for member in found.values():
+        if member.role != ROLE.ADMIN.value and member.money_access == MoneyAccess.NONE:
+            name = person_name(member.member)
+            raise DealError(f"{name} can't see amounts yet. An admin can change that on the Members page.", field=field)
+    return [found[user_id].member for user_id in user_ids]
+
+
+PICK_A_CLIENT = "Pick a client, or type a new name."
+
+
+def _client_for(user, workspace, client_id):
+    client = clients_for(user, workspace.slug).select_related("workspace").filter(pk=client_id).first()
+    if client is None:
+        raise DealError(PICK_A_CLIENT, field="client_id")
+    if client.archived_at:
+        raise DealError(f"{client.name} is archived. Restore the client first.", field="client_id")
+    return client
+
+
+def _set_client(deal, by, client_id, *, has_lines):
+    if proposals.client_is_fixed(deal):
+        raise DealError(
+            f"A proposal went out to {deal.client.name}, so the client stays. Make a new deal instead.",
+            field="client_id",
+        )
+    budget = deal.budget
+    deal.client = budget.client = _client_for(by, deal.workspace, client_id)
+    # These belong to the client it had
+    deal.main_contact = budget.project = None
+    if not has_lines:
+        budget.currency = deal.client.pays_in
+
+
+def _contact_at(client, contact_id):
+    if contact_id is None:
+        return None
+    contact = ClientContact.objects.select_related("user").filter(pk=contact_id, company=client).first()
+    if contact is None:
+        raise DealError(f"Pick someone who works at {client.name}.", field="main_contact_id")
+    return contact
+
+
+def _check_cents(deal, field="rough_value"):
+    value, currency = deal.rough_value, deal.budget.currency
+    if value is not None and not decimals(currency) and value != value.to_integral_value():
+        raise DealError(f"{currency} has no cents. Use a whole number.", field=field)
+
+
+def _open_stage(workspace, stage_id):
+    stage = next((stage for stage in open_stages_of(workspace) if stage.id == stage_id), None)
+    if stage is None:
+        raise DealError("Pick one of the open stages.", field="stage_id")
+    return stage
+
+
+def _keep_stage(stage):
+    """An admin can be removing this stage right now, see ``remove_stage``. This waits for that, and keeps the
+    stage until the deal is saved. A foreign key alone isn't checked before the end of the transaction."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT 1 FROM deal_stages WHERE id = %s AND deleted_at IS NULL FOR KEY SHARE", [str(stage.pk)])
+        if cursor.fetchone() is None:
+            raise DealError("This stage was removed a moment ago. Pick another one.", field="stage_id")
+
+
+def set_stage(deal, stage, *, by, verb, changes=(), source="app", **fields):
+    """Every way a deal gets to another stage ends here. The caller holds the deal."""
+    old, now = deal.stage, timezone.now()
+    _keep_stage(stage)
+    deal.stage, deal.chance = stage, None
+    for field, value in fields.items():
+        setattr(deal, field, value)
+    deal.save(update_fields=["stage", "chance", *fields, "updated_at"])
+    _move_row(deal, old, stage, by, now).save()
+    names = [{"id": str(row.id), "name": title_of(row)} for row in (old, stage)]
+    record_activity(deal, verb, actor=by, changes=[Change("stage", *names), *changes], source=source)
+
+
+def move_deal(deal, stage_id, *, by) -> None:
+    check_open(deal)
+    stage = _open_stage(deal.workspace, stage_id)
+    if stage.id != deal.stage_id:
+        set_stage(deal, stage, by=by, verb="moved")
+
+
+def move_to_sent_stage(deal, *, by) -> None:
+    """A proposal went out. The deal moves along, unless it's further already."""
+    stages = open_stages_of(deal.workspace)
+    places = [stage.id for stage in stages]
+    target = next((stage for stage in stages if stage.takes_sent), None)
+    if target and deal.stage_id in places and places.index(deal.stage_id) < places.index(target.id):
+        set_stage(deal, target, by=by, verb="moved")
+
+
+def delete_deal(deal, *, by) -> None:
+    """Nobody agreed to it, so its budget goes along. The history of both stays."""
+    if deal.stage.kind == StageKind.WON:
+        raise DealError("This deal is won, so it stays.")
+    if proposals.client_is_fixed(deal):
+        raise DealError("This deal has a proposal that was sent, so it stays. Mark it as lost instead.")
+    budget = _hold_budget(deal)
+    record_activity(deal, "deleted", actor=by)
+    record_activity(budget, "deleted", actor=by)
+    deal.delete()
+    budget.delete()

@@ -12,7 +12,7 @@ from datetime import date
 import pytest
 from django.db import transaction
 
-from plane.db.models import Budget, Deal, DealStage, Service
+from plane.db.models import Budget, Deal, Service
 from plane.tests.contract.app.budget.conftest import (  # noqa: F401
     admin,
     bakery,
@@ -25,6 +25,7 @@ from plane.tests.contract.app.budget.conftest import (  # noqa: F401
     web,
 )
 from plane.tests.contract.app.budget.conftest import ws as budget_ws  # noqa: F401
+from plane.utils.deals import stages_of
 from plane.utils.modules import turn_on
 from plane.utils.numbers import next_number
 
@@ -49,10 +50,7 @@ def propose(ws):
         )
         for position, line in enumerate(lines, start=1):
             Service.objects.create(budget=budget, sort_order=position, **line)
-        stage = DealStage.objects.filter(workspace=ws, kind="open").first() or DealStage.objects.create(
-            workspace=ws, key="new", kind="open", chance=10
-        )
-        fields = {"stage": stage, "opened_on": date(2026, 12, 1), **fields}
+        fields = {"stage": stages_of(ws)[0], "opened_on": date(2026, 12, 1), **fields}
         return Deal.objects.create(workspace=ws, client=client, budget=budget, owner=owner.user, name=name, **fields)
 
     return make

@@ -149,6 +149,11 @@ class Budget(BaseModel):
         return cls.objects.filter(found).select_related("workspace")
 
     @property
+    def has_months(self):
+        """A retainer that was agreed. One in an open deal is only what a month would be."""
+        return self.kind == BudgetKind.RETAINER and self.state != BudgetState.PROPOSED
+
+    @property
     def PUBLISHES_EVENTS(self):
         """Nobody outside hears about a budget that's only offered. Its history is kept."""
         return self.state != BudgetState.PROPOSED
