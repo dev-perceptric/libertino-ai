@@ -14,6 +14,7 @@ from plane.bgtasks.holidays_task import fill_holidays
 from plane.db.models import Holiday, HolidayCalendar, WorkingHours
 from plane.tests.team import BASE, OTHER, client_for, while_open
 from plane.utils.public_holidays import change_country, countries, days_of, fill, regions
+from plane.utils.working_time import minutes_on
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -88,6 +89,34 @@ class TestDays:
         assert day_of(row, date(2027, 3, 29)).is_removed
         assert day_of(row, date(2028, 4, 17)).is_removed
         assert not day_of(row, date(2028, 1, 6)).is_removed
+
+    def test_days_with_the_same_name_keep_their_own_marks(self, calendar):
+        """Turkey gives the three days of Ramazan Bayramı one name."""
+        row = calendar("TR")
+
+        def feast(year):
+            rows = Holiday.objects.filter(calendar=row, date__year=year, name="Ramazan Bayramı").order_by("date")
+            return [(day.is_removed, day.is_half_day) for day in rows]
+
+        first, second, last = Holiday.objects.filter(
+            calendar=row, date__year=2027, name="Ramazan Bayramı"
+        ).values_list("pk", flat=True)
+        Holiday.objects.filter(pk=first).update(is_removed=True)
+        Holiday.objects.filter(pk=last).update(is_half_day=True)
+        fill(row, 2028)
+        assert feast(2028) == [(True, False), (False, False), (False, True)]
+        change_country(row, "TR", "", TODAY)
+        assert feast(2027) == feast(2028) == [(True, False), (False, False), (False, True)]
+
+    def test_all_days_of_a_name_removed_stay_removed_when_there_are_more(self, calendar):
+        """2033 has the feast twice, in January and in December."""
+        row = calendar("TR", years=(2031, 2032))
+        name = "Ramazan Bayramı"
+        Holiday.objects.filter(calendar=row, name=name).update(is_removed=True)
+        fill(row, 2033)
+        days = Holiday.objects.filter(calendar=row, date__year=2033, name=name)
+        assert days.count() > 3
+        assert all(day.is_removed for day in days)
 
     def test_a_half_day_stays_half_next_year(self, calendar):
         row = calendar()
@@ -288,6 +317,57 @@ class TestEndpoints:
         assert not Holiday.objects.filter(pk=own.id).exists()
         response = admin.patch(f"{url}{epiphany.id}/", {"is_half_day": True, "name": "Kings"}, format="json")
         assert (response.data["is_half_day"], response.data["name"]) == (True, "Kings")
+
+    def test_a_change_this_year_reaches_the_years_that_are_filled(self, admin, calendar):
+        """The next year is filled already when someone removes a day of this one."""
+        row = calendar(years=(2026, 2027, 2028))
+        url = f"{URL}{row.id}/days/"
+
+        def marks(month, day):
+            rows = Holiday.objects.filter(calendar=row, date__month=month, date__day=day).order_by("date")
+            return [(one.is_removed, one.is_half_day) for one in rows]
+
+        august = day_of(row, date(2026, 8, 15))
+        admin.delete(f"{url}{august.id}/")
+        assert marks(8, 15) == [(True, False)] * 3
+        fill(row, 2029)
+        assert marks(8, 15) == [(True, False)] * 4
+        # Easter Monday is on another date each year
+        admin.delete(f"{url}{day_of(row, date(2026, 4, 6)).id}/")
+        assert day_of(row, date(2027, 3, 29)).is_removed and day_of(row, date(2028, 4, 17)).is_removed
+
+        admin.patch(f"{url}{august.id}/", {"is_removed": False}, format="json")
+        assert marks(8, 15) == [(False, False)] * 4
+        admin.patch(f"{url}{august.id}/", {"is_half_day": True}, format="json")
+        assert marks(8, 15) == [(False, True)] * 4
+        # Brought back by adding it again
+        admin.delete(f"{url}{august.id}/")
+        admin.post(url, {"date": "2026-08-15", "name": "Feast"}, format="json")
+        assert marks(8, 15) == [(False, False)] * 4
+        assert day_of(row, date(2027, 8, 15)).name != "Feast"
+        assert not Holiday.objects.filter(calendar=row, date__month=11, is_removed=True).exists()
+
+    def test_a_change_next_year_leaves_this_year_alone(self, admin, calendar):
+        row = calendar()
+        url = f"{URL}{row.id}/days/"
+        admin.delete(f"{url}{day_of(row, date(2027, 8, 15)).id}/")
+        assert not day_of(row, date(2026, 8, 15)).is_removed
+        # Another name for this year's day doesn't bring next year's back
+        admin.patch(f"{url}{day_of(row, date(2026, 8, 15)).id}/", {"name": "Feast"}, format="json")
+        assert day_of(row, date(2027, 8, 15)).is_removed
+
+    def test_a_calendar_of_earlier_weeks_stays(self, ws, admin, person, calendar):
+        """Marco followed it until November. Without it, his weeks back then would change."""
+        germany, poland, marco = calendar("DE", "BY"), calendar("PL", is_default=False), person()
+        for starts_on, followed in ((date(2026, 1, 1), poland), (date(2026, 12, 1), germany)):
+            WorkingHours.objects.create(
+                workspace=ws, user=marco, starts_on=starts_on, minutes=[480] * 7, calendar=followed
+            )
+        assert minutes_on(marco, ws, date(2026, 11, 11)) == 0
+        response = admin.delete(f"{URL}{poland.id}/")
+        text = "People followed this calendar before, and their earlier weeks still need its days. You can rename it."
+        assert (response.status_code, response.data) == (400, {"error": text})
+        assert minutes_on(marco, ws, date(2026, 11, 11)) == 0
 
     @pytest.mark.django_db(transaction=True)
     def test_two_admins_at_once(self, admin, person):

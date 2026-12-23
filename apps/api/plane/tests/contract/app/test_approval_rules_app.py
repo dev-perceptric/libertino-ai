@@ -150,9 +150,11 @@ class TestAsk:
 
 @pytest.mark.usefixtures("noon")
 class TestApprovers:
-    def test_order_first_manager_admins(self, ws, tess, lena, marco, person):
-        nora = person("Nora Lind", role=20)
-        assert names(approvers_for(marco, ws, first=nora)) == ["Nora"]
+    def test_order_manager_first_admins(self, ws, tess, lena, marco, person):
+        """``first`` is who the record names, such as the owner of a budget. The manager comes before them."""
+        nora, bo = person("Nora Lind", role=20), person("Bo Falk")
+        assert names(approvers_for(marco, ws, first=nora)) == ["Lena"]
+        assert names(approvers_for(bo, ws, first=lena)) == ["Lena"]
         assert names(approvers_for(marco, ws)) == ["Lena"]
         assert sorted(names(approvers_for(lena, ws))) == ["Nora", "Tess"]
         assert names(approvers_for(tess, ws)) == ["Nora"]
@@ -395,6 +397,8 @@ class TestDecide:
         asks.save()
         assert state_of(sticky) == "waiting"
         assert ask("sticky", make_sticky(marco, ws), person=marco, workspace=ws) is None
+        # Someone edits what still waits, so the module asks again
+        assert ask("sticky", sticky, person=marco, workspace=ws) == Approval.objects.get(record_id=sticky.pk)
         assert decide("sticky", sticky.pk, by=lena, state="approved").state == "approved"
 
     def test_asked_again_after_sent_back_keeps_both(self, ws, lena, marco, request_of):

@@ -59,7 +59,7 @@ function SendBackForm(props: Props) {
             <DialogTitle>{t("approvals.back.title")}</DialogTitle>
           </DialogHeading>
         </DialogHeader>
-        <DialogBody tabIndex={0}>
+        <DialogBody>
           <div className="pb-1">
             <TextAreaField
               size="lg"

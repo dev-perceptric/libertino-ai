@@ -230,6 +230,20 @@ class TestSettings:
         # Proposals have no row yet, and will start with these letters
         assert _set(admin, prefix="PRO").data == {"error": "Proposals already use PRO. Pick other letters."}
 
+    def test_letters_with_numbers_stay_with_their_series(self, ws, admin, in_use):
+        """Otherwise the budgets would hand out INV-0001 a second time."""
+        with transaction.atomic():
+            given = next_number(ws, "invoice", TODAY)
+        assert (given, _set(admin, prefix="FAC").status_code) == ("INV-0001", 200)
+        response = _set(admin, "budget", prefix="INV")
+        text = "Invoices already have numbers with INV. Pick other letters."
+        assert (response.status_code, response.data) == (400, {"error": text})
+        # FAC never had a number, so once it's free anyone can have it, and invoices can go back
+        assert _set(admin, prefix="INV").status_code == 200
+        assert _set(admin, "budget", prefix="FAC").status_code == 200
+        with transaction.atomic():
+            assert next_number(ws, "invoice", TODAY) == "INV-0002"
+
     def test_a_change_is_in_the_history(self, ws, admin, in_use, person, events):
         [row] = [row for row in admin.get(URL).data["series"] if row["series"] == "invoice"]
         assert events(lambda: _set(admin, next_number=100, prefix="RE")) == []
