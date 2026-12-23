@@ -239,6 +239,13 @@
       "comment": "Comentariu scris cu IA, verificat de {name}",
       "description": "Descriere scrisă cu IA, verificată de {name}",
       "work_item": "Creat cu IA din notițe, verificat de {name}"
+    },
+    "server": {
+      "title": "Cheie IA pentru spațiile de lucru",
+      "description": "Oferiți o singură cheie pentru acest server, ca să nu fie nevoie de una pentru fiecare spațiu de lucru.",
+      "who_pays": "Spațiile de lucru pot folosi această cheie după ce administratorul lor activează IA. Costurile sunt suportate de dumneavoastră.",
+      "saved": "Spațiile de lucru pot alege această cheie în setările IA.",
+      "pick_provider": "Alegeți un furnizor"
     }
   }
 }

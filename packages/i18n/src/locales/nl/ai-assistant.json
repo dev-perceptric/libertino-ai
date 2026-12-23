@@ -239,6 +239,13 @@
       "comment": "Reactie met AI geschreven, gecontroleerd door {name}",
       "description": "Beschrijving met AI geschreven, gecontroleerd door {name}",
       "work_item": "Met AI uit notities gemaakt, gecontroleerd door {name}"
+    },
+    "server": {
+      "title": "AI-sleutel voor je werkruimtes",
+      "description": "Bied één sleutel aan voor deze server, dan heeft niet elke werkruimte een eigen sleutel nodig.",
+      "who_pays": "Werkruimtes kunnen deze sleutel gebruiken zodra hun beheerder AI aanzet. Jij betaalt voor hun gebruik.",
+      "saved": "Werkruimtes kunnen deze sleutel kiezen in hun AI-instellingen.",
+      "pick_provider": "Kies een aanbieder"
     }
   }
 }

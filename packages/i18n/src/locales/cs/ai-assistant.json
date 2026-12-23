@@ -239,6 +239,13 @@
       "comment": "Komentář napsaný s AI, kontrola: {name}",
       "description": "Popis napsaný s AI, kontrola: {name}",
       "work_item": "Vytvořeno s AI z poznámek, kontrola: {name}"
+    },
+    "server": {
+      "title": "Klíč AI pro vaše pracovní prostory",
+      "description": "Nabídněte jeden klíč pro tento server, ať každý pracovní prostor nepotřebuje vlastní.",
+      "who_pays": "Pracovní prostory mohou klíč používat, jakmile jejich správce zapne AI. Jejich využití platíte vy.",
+      "saved": "Pracovní prostory si tento klíč mohou vybrat v nastavení AI.",
+      "pick_provider": "Vyberte poskytovatele"
     }
   }
 }
