@@ -53,14 +53,21 @@ def _is_the_day(schedule, day):
 # People outside the team
 
 
+def contact_companies(workspace):
+    """The clients of each contact, by the address they were invited with and the one they sign in with."""
+    companies = {}
+    contacts = ClientContact.objects.filter(company__workspace=workspace, company__deleted_at__isnull=True)
+    for contact in contacts.select_related("company", "user").order_by("company__name"):
+        for email in {contact.email, contact.user.email if contact.user else None} - {None, ""}:
+            companies.setdefault(email.lower(), {})[str(contact.company_id)] = contact.company.name
+    return companies
+
+
 def outside_problem(emails, definition, workspace):
     """Why this report can't go to one of these addresses, or None when it can."""
     members = WorkspaceMember.objects.filter(workspace=workspace, is_active=True).select_related("member")
     roles = {member.member.email.lower(): member.role for member in members if member.member.email}
-    companies = {}
-    contacts = ClientContact.objects.filter(company__workspace=workspace, company__deleted_at__isnull=True)
-    for contact in contacts.select_related("company").order_by("company__name"):
-        companies.setdefault(contact.email.lower(), {})[str(contact.company_id)] = contact.company.name
+    companies = contact_companies(workspace)
     only = _only_client(definition)
     for email in emails:
         if email in roles:
@@ -80,9 +87,24 @@ def outside_problem(emails, definition, workspace):
                 f"{email} is a contact at {names}. Filter this report to {names} first, "
                 "so they can't see other clients' work."
             )
-        if "note" in definition["columns"] or any(row["field"] == "note" for row in definition["filters"]):
+        fields = {*definition["columns"], *definition["groups"], *(row["field"] for row in definition["filters"])}
+        if "note" in fields:
             return f"{email} is a contact at {names}. Take the notes out of this report first. They're for your team."
+        if definition["source"] == "work_items" and not _is_shared_only(definition):
+            return (
+                f"{email} is a contact at {names}, and this report can hold work you haven't shared with them. "
+                "Add the filter “Shared with the client: Yes” first."
+            )
+        if definition["source"] == "hours" and "work_item" in fields:
+            return (
+                f"{email} is a contact at {names}, and this report can name work you haven't shared with them. "
+                "Take the work items out of it first."
+            )
     return None
+
+
+def _is_shared_only(definition):
+    return any(row["field"] == "is_shared" and row["value"] is True for row in definition["filters"])
 
 
 def _only_client(definition):
@@ -93,19 +115,51 @@ def _only_client(definition):
     return None
 
 
+def agreement(report, emails):
+    """What someone says yes to when they send a report outside the team. See ``ReportSchedule.confirmed``."""
+    companies = contact_companies(report.workspace)
+    return {
+        "definition": report.definition(),
+        "name": report.name,
+        "emails": {email: list(companies.get(email, {}).values()) for email in emails},
+    }
+
+
 def needs_confirming(schedule):
     """Whether the report changed since its owner agreed to send it outside the team."""
-    is_on = schedule.state == schedule.State.ON
-    return is_on and bool(schedule.emails) and schedule.confirmed != schedule.report.definition()
+    if schedule.state != schedule.State.ON or not schedule.emails:
+        return False
+    confirmed, report = schedule.confirmed, schedule.report
+    return (
+        confirmed.get("definition") != report.definition()
+        or confirmed.get("name") != report.name
+        or not set(schedule.emails) <= set(confirmed.get("emails", {}))
+    )
+
+
+def _former_contact_problem(schedule):
+    """Someone was a contact when this was agreed to, and isn't one now."""
+    companies = contact_companies(schedule.workspace)
+    for email in schedule.emails:
+        names = schedule.confirmed["emails"][email]
+        if names and email not in companies:
+            return (
+                f"{email} isn't a contact at {' and '.join(names)} anymore. Take this address out, "
+                "or save how it's sent once more if they should still get it."
+            )
+    return None
 
 
 def why_not_outside(schedule):
     """Why nothing goes outside the team this time, in words for the owner. None when all is well."""
     if not is_workspace_admin(schedule.owner, schedule.workspace.slug):
         return "Only admins can send reports to people outside the team, and you aren't one anymore."
+    if not schedule.confirmed:
+        return "Someone turned this on again. Take a look, then save how it's sent once more."
     if needs_confirming(schedule):
         return "Someone changed this report since you set this up. Take a look, then save how it's sent once more."
-    return outside_problem(schedule.emails, schedule.report.definition(), schedule.workspace)
+    problem = outside_problem(schedule.emails, schedule.report.definition(), schedule.workspace)
+    return problem or _former_contact_problem(schedule)
 
 
 # Sending

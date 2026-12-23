@@ -5,6 +5,7 @@
 """Reports people make themselves."""
 
 # Python imports
+from dataclasses import replace
 from datetime import date, timedelta
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
@@ -47,7 +48,7 @@ from plane.utils.reporting.export import download_link, file_or_export
 from plane.utils.reporting.files import CONTENT_TYPES
 from plane.utils.reporting.periods import COMPARES, ReportError
 from plane.utils.reporting.query import Reader
-from plane.utils.reporting.schedule import needs_confirming, next_time, outside_problem
+from plane.utils.reporting.schedule import agreement, needs_confirming, next_time, outside_problem
 from plane.utils.time_tracking import is_workspace_admin, team_project_ids
 
 TEAM = [ROLE.ADMIN, ROLE.MEMBER]
@@ -220,6 +221,24 @@ def tracked(report):
     }
 
 
+# Everyone who can open a report reads its history. Who gets it is between its maker and admins
+COUNTED = {
+    "people": "people_count",
+    "schedule.people": "schedule.people_count",
+    "schedule.emails": "schedule.emails_count",
+}
+
+
+def told_changes(before, after):
+    """What changed, with a number in place of the people and addresses."""
+    return [
+        replace(change, field=COUNTED[change.field], old=len(change.old or ()), new=len(change.new or ()))
+        if change.field in COUNTED
+        else change
+        for change in changes_between(before, after)
+    ]
+
+
 class ReportSourcesEndpoint(ReportsBaseView):
     @allow_permission(TEAM, level="WORKSPACE")
     def get(self, request, slug):
@@ -351,7 +370,7 @@ class ReportsEndpoint(ReportsBaseView):
         report.save()
         if people is not None:
             report.people.set(people)
-        changes = changes_between(before, tracked(report))
+        changes = told_changes(before, tracked(report))
         if changes:
             record_activity(
                 report, "updated" if before else "created", actor=self.request.user, changes=changes if before else ()
@@ -422,12 +441,18 @@ class ReportEndpoint(ReportsEndpoint):
             Report.objects.filter(pk=report.pk).update(last_opened_at=now)
         return Response(self.one(slug, report.id))
 
-    def keep_confirmed(self, report, before, is_chosen):
+    def keep_confirmed(self, report, before, sent):
         """Who sends a report outside the team agrees to their own changes, and never to someone else's."""
         schedule = report.schedules.filter(owner=self.request.user).first()
-        if schedule and schedule.emails and (is_chosen or schedule.confirmed == before):
-            schedule.confirmed = report.definition()
-            schedule.save(update_fields=["confirmed", "updated_at"])
+        if not schedule or not schedule.confirmed:
+            return
+        after = {"definition": report.definition(), "name": report.name}
+        # Both decide what's counted. Someone else may have changed the one that isn't sent along
+        is_chosen = {"definition": {"definition", "project_id"} <= sent, "name": "name" in sent}
+        for part, value in after.items():
+            if is_chosen[part] or schedule.confirmed[part] == before[part]:
+                schedule.confirmed[part] = value
+        schedule.save(update_fields=["confirmed", "updated_at"])
 
     @allow_permission(TEAM, level="WORKSPACE")
     def patch(self, request, slug, report_id):
@@ -435,11 +460,9 @@ class ReportEndpoint(ReportsEndpoint):
             report = self.editable_report(slug, report_id)
             serializer = ReportSerializer(data=request.data, partial=True)
             serializer.is_valid(raise_exception=True)
-            before = report.definition()
+            before = {"definition": report.definition(), "name": report.name}
             self.save_report(report, serializer.validated_data, kept=report.own_definition())
-            # Both decide what's counted. Someone else may have changed the one that isn't sent along
-            is_chosen = {"definition", "project_id"} <= serializer.validated_data.keys()
-            self.keep_confirmed(report, before, is_chosen)
+            self.keep_confirmed(report, before, serializer.validated_data.keys())
         return Response(self.one(slug, report.id))
 
     @allow_permission(TEAM, level="WORKSPACE")
@@ -517,17 +540,33 @@ class ReportScheduleEndpoint(ReportEndpoint):
             "timezone": schedule.workspace.timezone,
         }
 
-    def check_receivers(self, report, data):
+    def leaves_outside_alone(self, schedule, data):
+        """Whether someone who isn't an admin only changes the rest, such as the time or a pause.
+
+        The admin who agreed stays its owner then, and it goes out with their numbers.
+        """
+        slug = self.kwargs["slug"]
+        return (
+            bool(data["emails"])
+            and data["emails"] == schedule.emails
+            and not is_workspace_admin(self.request.user, slug)
+            and schedule.owner is not None
+            and schedule.owner.is_active
+            and is_workspace_admin(schedule.owner, slug)
+        )
+
+    def check_receivers(self, report, schedule, data):
         """A response when it can't be saved like this."""
         slug = self.kwargs["slug"]
         if not data["people"] and not data["emails"]:
             raise ReportError("Pick at least one person to send this to.", "people")
         if not set(data["people"]) <= team_ids(slug):
             raise ReportError("Some of these people aren't on your team anymore. Take them out.", "people")
-        if not data["emails"]:
+        if not data["emails"] or self.leaves_outside_alone(schedule, data):
             return None
         if not is_workspace_admin(self.request.user, slug):
-            raise ReportError("Only admins can send reports to people outside the team.", "emails", status=403)
+            message = "Only admins can send reports to people outside the team. Ask an admin to save this one."
+            raise ReportError(message, "emails", status=403)
         problem = outside_problem(data["emails"], report.definition(), report.workspace)
         if problem:
             raise ReportError(problem, "emails")
@@ -563,27 +602,32 @@ class ReportScheduleEndpoint(ReportEndpoint):
 
     @allow_permission(TEAM, level="WORKSPACE")
     def put(self, request, slug, report_id):
-        """Whoever saves it becomes its owner, so an admin takes over by saving it."""
+        """Whoever saves it becomes its owner, so an admin takes over by saving it.
+
+        Only an admin's yes sends it outside the team, so a member who changes the rest leaves the owner as it is.
+        """
         with transaction.atomic():
             report = self.editable_report(slug, report_id)
             serializer = ScheduleSerializer(data=request.data)
             serializer.is_valid(raise_exception=True)
             data = serializer.validated_data
-            refusal = self.check_receivers(report, data)
+            schedule = report.schedules.first() or ReportSchedule(report=report, workspace=report.workspace)
+            refusal = self.check_receivers(report, schedule, data)
             if refusal:
                 return refusal
-            schedule = report.schedules.first() or ReportSchedule(report=report, workspace=report.workspace)
+            leaves_outside_alone = self.leaves_outside_alone(schedule, data)
             before = self.tracked_schedule(schedule)
             for field in ("every", "weekday", "day", "time", "emails", "format", "skips_empty", "state"):
                 setattr(schedule, field, data[field])
-            schedule.owner = request.user
             schedule.stop_reason = ""
             is_on = schedule.state == ReportSchedule.State.ON
-            schedule.confirmed = report.definition() if schedule.emails and is_on else {}
+            if not leaves_outside_alone:
+                schedule.owner = request.user
+                schedule.confirmed = agreement(report, schedule.emails) if schedule.emails and is_on else {}
             schedule.next_at = next_time(schedule, timezone.now()) if is_on else None
             schedule.save()
             schedule.people.set(data["people"])
-            changes = changes_between(before, self.tracked_schedule(schedule))
+            changes = told_changes(before, self.tracked_schedule(schedule))
             if changes:
                 record_activity(report, "updated", actor=request.user, changes=changes)
         return Response(self.schedule_data(schedule))
@@ -604,7 +648,7 @@ class ReportScheduleEndpoint(ReportEndpoint):
                 before = self.tracked_schedule(schedule)
                 schedule.delete()
                 record_activity(
-                    report, "updated", actor=request.user, changes=changes_between(before, dict.fromkeys(before))
+                    report, "updated", actor=request.user, changes=told_changes(before, dict.fromkeys(before))
                 )
         return Response(status=status.HTTP_204_NO_CONTENT)
 

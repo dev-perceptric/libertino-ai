@@ -291,6 +291,66 @@ class TestReportsOnDashboards:
         Report.objects.filter(pk=report.pk).update(sharing="team")
         assert _rows(run(member).json()["chart"]) == {"Omar Reyes": 60}
 
+    def _ask(self, who, source, columns, groups=(), **page):
+        definition = {
+            "source": source,
+            "date": "date",
+            "period": {"key": "this_month"},
+            "groups": list(groups),
+            "columns": columns,
+        }
+        body = {"definition": definition, "today": TODAY.isoformat(), "week_start": 1, "page": page}
+        response = who.post(f"{REPORTS}run/", body, format="json")
+        assert response.status_code == 200, response.data
+        return response.json()
+
+    def test_reports_about_clients_and_projects_follow_every_filter(self, admin, ws, tess, web, shop):
+        both, other = make_company(ws, "Both", web, shop), make_company(ws, "Other", web)
+        log_time(make_issue(shop), tess, 600)
+        # Given to someone who isn't a client of the shop itself
+        lent = make_issue(shop, name="Lent")
+        give_to_client(lent, other)
+        log_time(lent, tess, 7)
+        ours, theirs = make_issue(web, name="Ours"), make_issue(web, name="Theirs")
+        give_to_client(ours, both)
+        give_to_client(theirs, other)
+        log_time(ours, tess, 60)
+        log_time(theirs, tess, 45)
+
+        columns = ["minutes", "open_count"]
+        for page, minutes, count in (({"project": [str(web.id)]}, 105, 2), ({"project": [str(shop.id)]}, 607, 2)):
+            clients = self._ask(admin, "clients", ["client", *columns], **page)
+            assert clients["totals"] == {"minutes": minutes, "open_count": count}
+            assert self._ask(admin, "hours", ["minutes"], ["client"], **page)["totals"]["minutes"] == minutes
+        for company, minutes, count in ((other, 52, 2), (both, 660, 2)):
+            page = {"client": [str(company.id)]}
+            projects = self._ask(admin, "projects", ["project", *columns], **page)
+            assert projects["totals"] == {"minutes": minutes, "open_count": count} and projects["ignored"] == []
+            assert self._ask(admin, "hours", ["minutes"], ["project"], **page)["totals"]["minutes"] == minutes
+
+        # And so does the list behind a number
+        page = {"project": [str(web.id)]}
+        answer = self._ask(admin, "clients", ["client", "minutes"], **page)
+        [row] = [row for row in answer["rows"] if row["names"] == ["Both"]]
+        body = {
+            "definition": {
+                "source": "clients",
+                "period": {"key": "this_month"},
+                "columns": ["client", "minutes"],
+            },
+            "page": page,
+            "keys": row["keys"],
+            "column": "minutes",
+            "today": TODAY.isoformat(),
+        }
+        records = admin.post(f"{REPORTS}records/", body, format="json").json()
+        assert records["value"] == row["values"]["minutes"] == 60 and records["total"] == 1
+
+    def test_a_table_says_it_is_not_compared(self, admin, work):
+        page = {"period": {"key": "this_month"}, "compare": "previous"}
+        answer = self._ask(admin, "hours", ["minutes"], ["client"], **page)
+        assert answer["compare"] is None and answer["ignored"] == ["compare"]
+
     def test_only_reports_you_can_open(self, admin, member, ws, report):
         assert self._save(member, report.id).status_code == 400
         assert self._save(admin, uuid4()).status_code == 400

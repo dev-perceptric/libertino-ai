@@ -227,13 +227,16 @@ def with_page(definition, page):
     for field in PAGE_FILTERS:
         if not page.get(field):
             continue
-        if source.filter(field):
-            definition["filters"] = [
-                *definition["filters"],
-                {"field": field, "op": "is", "value": [value and str(value) for value in page[field]]},
-            ]
-        else:
+        if not source.filter(field):
             ignored.append(field)
-    if page.get("compare") and not follows:
+            continue
+        # A client has hours in more than one project, so there it's the hours that have to follow
+        limits_numbers = source.counts_by and source.counts_by != field
+        part = "page_filters" if limits_numbers else "filters"
+        definition[part] = [
+            *definition.get(part, []),
+            {"field": field, "op": "is", "value": [value and str(value) for value in page[field]]},
+        ]
+    if page.get("compare") and (not follows or definition["chart"]["kind"] == "table"):
         ignored.append("compare")
     return definition, ignored
