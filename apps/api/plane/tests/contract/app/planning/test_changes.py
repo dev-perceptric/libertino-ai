@@ -4,6 +4,7 @@
 
 """Changing several bookings together: move, hand over, delete, split, and copy a week."""
 
+from datetime import date
 from uuid import uuid4
 
 import pytest
@@ -51,6 +52,13 @@ class TestMove:
     def test_bad_days(self, admin, ana, book, days):
         response = change(admin, "move", book(ana), days=days)
         assert (response.status_code, response.data) == (400, {"error": "Pick how many days to move them."})
+
+    def test_not_out_of_this_century(self, admin, ana, book):
+        """Ten years at a time, someone would get to a year that no calendar has."""
+        booking = book(ana, first=date(2095, 1, 3), last=date(2095, 1, 4))
+        response = change(admin, "move", booking, days=3654)
+        assert (response.status_code, response.data) == (400, {"error": "Pick days between 2000 and 2099."})
+        assert values("first_day") == [(date(2095, 1, 3),)]
 
     def test_picked_ones_leave_their_repeat(self, admin, ana, book):
         """Unless all of it moves."""
