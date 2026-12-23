@@ -46,7 +46,8 @@
       "placeholder": "Posti da assegnare",
       "time_off": "Assenze",
       "report": "Report",
-      "automation": "Automazioni"
+      "automation": "Automazioni",
+      "budget": "Budget"
     },
     "webhooks": {
       "title": "Altri elementi",

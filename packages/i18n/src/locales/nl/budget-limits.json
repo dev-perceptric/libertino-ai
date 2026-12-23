@@ -1,0 +1,80 @@
+{
+  "budget_limits": {
+    "notify": {
+      "first": "{line} van {budget} is voor {percent}% gebruikt",
+      "second": "{line} van {budget} is op"
+    },
+    "when": {
+      "label": "Als hij op is",
+      "tell": "De eigenaar een bericht sturen",
+      "tell_description": "Het werk gaat door.",
+      "ask": "Eerst vragen",
+      "ask_description": "Mensen zien dat hij op is en kunnen toch opslaan.",
+      "stop": "Stoppen",
+      "stop_description": "Nieuwe tijd wordt geweigerd. Mensen kunnen die zonder regel opslaan."
+    },
+    "warn": {
+      "label": "Waarschuwen bij",
+      "first": "Eerste waarschuwing (%)",
+      "second": "Tweede waarschuwing (%)",
+      "hint": "De eigenaar krijgt elke keer een bericht als een regel zover is.",
+      "invalid": "Vul een heel getal in van {min} tot en met {max}."
+    },
+    "entry": {
+      "left": "Nog {hours} over",
+      "left_in": "Nog {hours} over in {period}",
+      "used_up": "Deze regel is op.",
+      "used_up_in": "Deze regel is op voor {period}.",
+      "shares_notes": "{client} kan deze notitie lezen.",
+      "shares_notes_plain": "De klant kan deze notitie lezen.",
+      "open": "Bewerk de registratie om te kiezen wat ermee gebeurt."
+    },
+    "question": {
+      "left": "{line} heeft nog {left} over, en dit is {minutes}.",
+      "left_in": "{line} heeft in {period} nog {left} over, en dit is {minutes}.",
+      "none": "{line} is op.",
+      "none_in": "{line} is op voor {period}.",
+      "save_anyway": "Toch opslaan",
+      "save_without": "Opslaan zonder regel",
+      "split": "Splitsen: {left} hier, de rest zonder regel",
+      "save_all_without": "Alles opslaan zonder regel"
+    },
+    "split": {
+      "title": "Een deel van deze tijd staat niet op een budget",
+      "description": "{left} staat op {line}. De andere {rest} staat nog niet op een budget.",
+      "description_all": "{line} is op, dus {rest} staat nog niet op een budget."
+    },
+    "client": {
+      "row": "{client} ziet: {what}",
+      "row_nothing": "niets",
+      "row_hours": "uren",
+      "row_money": "uren en bedragen",
+      "change": "Wijzigen",
+      "title": "Wat kan {client} zien?",
+      "nothing": "Niets",
+      "nothing_description": "Dit budget staat niet in hun portaal.",
+      "hours": "Uren",
+      "hours_description": "Wat is afgesproken, wat is gebruikt en waarvoor.",
+      "money": "Uren en bedragen",
+      "money_description": "Alleen contacten die facturen regelen, zien bedragen.",
+      "names": "Laten zien wie het werk deed",
+      "notes": "Notities bij tijd delen",
+      "notes_description": "Alleen notities die vanaf nu worden geschreven.",
+      "emails": "E-mail sturen bij {first}% en {second}%",
+      "emails_description": "Als een regel zover is.",
+      "never": "Ze zien nooit geplande uren, limieten, kosten of uren die je weggaf.",
+      "preview": "Bekijken als {client}",
+      "nobody": "Nog niemand van {client} zit in het portaal.",
+      "people": "Iemand uitnodigen",
+      "label": "In hun portaal"
+    },
+    "repricing": {
+      "title": "Dit verandert uren die al gewerkt zijn",
+      "description": "{count, plural, one {Eén budget krijgt een ander bedrag.} other {# budgetten krijgen een ander bedrag.}}",
+      "row": "{hours} gaat van {before} naar {after}",
+      "confirm_rate": "Tarief wijzigen",
+      "confirm_client": "Klant wijzigen",
+      "cancel": "Zo laten"
+    }
+  }
+}

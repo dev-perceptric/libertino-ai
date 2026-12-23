@@ -1,0 +1,168 @@
+{
+  "retainers": {
+    "every": {
+      "week": "每周",
+      "month": "每月",
+      "quarter": "每季度",
+      "year": "每年"
+    },
+    "kind": {
+      "label": "类型",
+      "one_off": "一次性",
+      "retainer": "定期服务",
+      "period": "月份"
+    },
+    "wizard": {
+      "retainer": "每月固定工时",
+      "retainer_description": "客户每月为约定的工时支付相同的费用。",
+      "pays_question": "{client} 为什么付费？",
+      "pays_agreed": "约定的工时，无论是否用完",
+      "pays_agreed_description": "每月费用相同。您可以看到剩余工时。",
+      "pays_worked": "实际工作的工时",
+      "pays_worked_description": "没有固定数量。客户按您完成的工作付费。",
+      "every_question": "多久重新开始一次？",
+      "every_description": "每次都会重新获得约定的工时。",
+      "hours_question": "{every, select, week {每周多少小时？} month {每月多少小时？} quarter {每季度多少小时？} other {每年多少小时？}}",
+      "hours_description": "{every, select, week {未使用的工时在每周结束时作废。您以后可以更改。} month {未使用的工时在每月结束时作废。您以后可以更改。} quarter {未使用的工时在每季度结束时作废。您以后可以更改。} other {未使用的工时在每年结束时作废。您以后可以更改。}}",
+      "fee": "{every, select, week {即每周 {amount}。} month {即每月 {amount}。} quarter {即每季度 {amount}。} other {即每年 {amount}。}}",
+      "starts_question": "什么时候开始？",
+      "starts_description": "{every, select, week {第一周从那天开始。} month {第一个月从那天开始。} quarter {第一个季度从那天开始。} other {第一年从那天开始。}}",
+      "starts_required": "请选择第一天。",
+      "first_question": "{every, select, week {第一周收多少费用？} month {第一个月收多少费用？} quarter {第一个季度收多少费用？} other {第一年收多少费用？}}",
+      "first_description": "因为从 {date} 开始，所以 {of_days} 天中只有 {days} 天。",
+      "first_full": "全额",
+      "first_by_day": "按天计算",
+      "first_amount": "{hours}，{amount}",
+      "amounts_failed": "无法计算金额。",
+      "try_again": "重试",
+      "replaces": "这将取代客户上设置的每月 {hours}。"
+    },
+    "offer": {
+      "title": "{client} 每月有 {hours}。将其设为预算，双方都能看到剩余多少。",
+      "action": "创建预算"
+    },
+    "since": "{every, select, week {每周 · 自 {date} 起} month {每月 · 自 {date} 起} quarter {每季度 · 自 {date} 起} other {每年 · 自 {date} 起}}",
+    "badge": {
+      "paused": "已暂停",
+      "paused_until": "已暂停，{period} 恢复",
+      "pauses": "从 {period} 起暂停",
+      "stops": "{period} 后停止"
+    },
+    "switch": {
+      "label": "选择时段",
+      "show": "显示 {period}",
+      "current": "{every, select, week {本周} month {本月} quarter {本季度} other {今年}}",
+      "past": "{period} 已结束，当时的约定保持不变。",
+      "gone": "该时段已不存在。这是最新的时段。"
+    },
+    "answer": {
+      "own_current": "{every, select, week {本周 {hours}} month {本月 {hours}} quarter {本季度 {hours}} other {今年 {hours}}}",
+      "own": "{period} {hours}",
+      "from": "+ 来自 {period} 的 {hours}",
+      "taken": "− {period} 已提前使用的 {hours}",
+      "by_hand": "+ 手动设置的 {hours}",
+      "by_hand_less": "− 手动设置的 {hours}",
+      "used": "已用 {hours}",
+      "nobody_pays": "免费赠送 {hours}",
+      "extra_billed": "+ 额外 {hours}，{amount}",
+      "extra_hours": "{hours} 作为额外工时计费",
+      "from_next": "从 {period} 扣除 {hours}",
+      "fee": "{period} {amount}",
+      "not_there": "不属于 {period}",
+      "upcoming": "从 {date} 起 {terms}",
+      "upcoming_price": "{quantity}，单价 {price}",
+      "upcoming_rules": "未使用和额外工时的处理方式将于 {date} 更改"
+    },
+    "state": {
+      "no_start": "{every, select, week {选择第一天后，第一周就会开始。} month {选择第一天后，第一个月就会开始。} quarter {选择第一天后，第一个季度就会开始。} other {选择第一天后，第一年就会开始。}}",
+      "starts": "从 {date} 开始。",
+      "paused_until": "{every, select, week {已暂停。下一周将于 {date} 开始。} month {已暂停。下个月将于 {date} 开始。} quarter {已暂停。下个季度将于 {date} 开始。} other {已暂停。下一年将于 {date} 开始。}}",
+      "paused": "{every, select, week {已暂停。在您恢复之前，不会开始新的一周。} month {已暂停。在您恢复之前，不会开始新的一个月。} quarter {已暂停。在您恢复之前，不会开始新的一个季度。} other {已暂停。在您恢复之前，不会开始新的一年。}}",
+      "paused_member": "{every, select, week {已暂停。目前不会开始新的一周。} month {已暂停。目前不会开始新的一个月。} quarter {已暂停。目前不会开始新的一个季度。} other {已暂停。目前不会开始新的一年。}}",
+      "closed": "{period} 已关闭。新的时间将不计入条目，管理员可以进行分配。"
+    },
+    "chart": {
+      "title": "工时变化",
+      "bar": "{period}：已用 {used}，共 {available}",
+      "bar_open": "{period}：{used}",
+      "available": "横线表示当时可用的工时",
+      "early": "只有轮廓的柱形表示提前开启"
+    },
+    "correction": {
+      "action": "更正工时",
+      "title": "转入 {period} 的工时",
+      "hours": "工时",
+      "hours_hint": "如果起始工时更少，请使用负号。",
+      "worked_out": "根据记录的时间，我们算出 {hours}。",
+      "note": "原因",
+      "note_required": "请说明原因，方便其他人以后了解。",
+      "set_by": "{name} 手动设为 {hours}：{note}",
+      "set_by_only": "{name} 手动设为 {hours}",
+      "set": "手动设为 {hours}：{note}",
+      "set_only": "手动设为 {hours}",
+      "remove": "使用计算出的数值"
+    },
+    "list": {
+      "left": "{period} 剩余 {hours}",
+      "over": "{period} 超出 {hours}",
+      "used": "{period} 已用 {hours}"
+    },
+    "change": {
+      "title": "从什么时候开始？",
+      "next": "从 {date} 起",
+      "next_description": "{period} 保持不变。",
+      "current": "从 {date} 起",
+      "current_fee": "{period} 的费用将从 {before} 变为 {after}。",
+      "current_plain": "{period} 也会更改。",
+      "save": "保存",
+      "cancel": "取消",
+      "fee_title": "更改 {period} 的费用？",
+      "fee_description": "费用将从 {before} 变为 {after}。",
+      "fee_confirm": "更改",
+      "next_resumed": "暂停后恢复时",
+      "next_resumed_description": "在此之前一切保持不变。",
+      "label": "{every, select, week {选择此更改从哪一周开始。} month {选择此更改从哪个月开始。} quarter {选择此更改从哪个季度开始。} other {选择此更改从哪一年开始。}}"
+    },
+    "rules": {
+      "unused": "未使用的工时",
+      "end": "作废",
+      "end_description": "{every, select, week {剩余工时在每周结束时作废。} month {剩余工时在每月结束时作废。} quarter {剩余工时在每季度结束时作废。} other {剩余工时在每年结束时作废。}}",
+      "roll_over": "结转",
+      "roll_over_description": "{every, select, week {剩余工时会加到下一周，并优先使用最早的工时。} month {剩余工时会加到下个月，并优先使用最早的工时。} quarter {剩余工时会加到下个季度，并优先使用最早的工时。} other {剩余工时会加到下一年，并优先使用最早的工时。}}",
+      "roll_over_for": "在一段时间内结转",
+      "roll_over_for_description": "剩余工时同样会累加，但仅在您设定的期限内有效。",
+      "lasts": "有效期限",
+      "lasts_count": "{every, select, week {{count, plural, one {# 周} other {# 周}}} month {{count, plural, one {# 个月} other {# 个月}}} quarter {{count, plural, one {# 个季度} other {# 个季度}}} other {{count, plural, one {# 年} other {# 年}}}}",
+      "extra": "超出上限的工时",
+      "given_away": "免费赠送",
+      "given_away_description": "无需任何人付费。",
+      "billed": "作为额外工时计费",
+      "billed_description": "客户在固定费用之外按小时付费。",
+      "from_next": "{every, select, week {从下一周扣除} month {从下个月扣除} quarter {从下个季度扣除} other {从下一年扣除}}",
+      "from_next_description": "{every, select, week {下一周的起始工时会更少。} month {下个月的起始工时会更少。} quarter {下个季度的起始工时会更少。} other {下一年的起始工时会更少。}}"
+    },
+    "pause": {
+      "action": "暂停",
+      "title": "暂停此定期服务？",
+      "description": "{every, select, week {暂停期间不会开始新的一周，因此没有工时，也没有费用。} month {暂停期间不会开始新的一个月，因此没有工时，也没有费用。} quarter {暂停期间不会开始新的一个季度，因此没有工时，也没有费用。} other {暂停期间不会开始新的一年，因此没有工时，也没有费用。}}",
+      "from": "从什么时候开始？",
+      "until": "到什么时候？",
+      "until_resumed": "直到我恢复",
+      "until_end": "直到 {period} 结束",
+      "resume": "恢复",
+      "undo": "取消暂停"
+    },
+    "stop": {
+      "action": "停止",
+      "title": "停止此定期服务？",
+      "question": "{every, select, week {最后一周是哪个？} month {最后一个月是哪个？} quarter {最后一个季度是哪个？} other {最后一年是哪个？}}",
+      "description": "到目前为止的一切保持不变。",
+      "confirm": "停止",
+      "keep_going": "继续进行"
+    },
+    "open_next": "{every, select, week {开启下一周} month {开启下个月} quarter {开启下个季度} other {开启下一年}}",
+    "opened": "{period} 已开启",
+    "closes_after": "{every, select, week {一周结束后多少天关闭} month {一个月结束后多少天关闭} quarter {一个季度结束后多少天关闭} other {一年结束后多少天关闭}}",
+    "closes_after_hint": "之后，新的时间将不计入条目，管理员可以进行分配。"
+  }
+}

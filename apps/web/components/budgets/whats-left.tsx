@@ -110,16 +110,16 @@ export function WhatsLeft(props: Props) {
     return <p className="text-caption-md-regular text-tertiary tabular-nums">{notes.join(" · ")}</p>;
   };
 
-  const getMoney = (line: TBudgetLine, used: string) => {
+  const getMoney = (line: TBudgetLine, amount: string) => {
     // The fee is the same however much is used of it
     if (every && period && line.total)
       return t("retainers.answer.fee", {
         amount: formatMoney(line.total, currency),
         period: getPeriodName(period, every, true),
       });
-    if (!line.total) return t("budgets.left.money_used", { amount: formatMoney(used, currency) });
+    if (!line.total) return t("budgets.left.money_used", { amount: formatMoney(amount, currency) });
     return t("budgets.left.money_used_of", {
-      used: formatMoney(used, currency),
+      used: formatMoney(amount, currency),
       total: formatMoney(line.total, currency),
     });
   };

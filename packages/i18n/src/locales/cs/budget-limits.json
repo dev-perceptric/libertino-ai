@@ -1,0 +1,80 @@
+{
+  "budget_limits": {
+    "notify": {
+      "first": "{line} ({budget}): využito {percent} %",
+      "second": "{line} ({budget}): vyčerpáno"
+    },
+    "when": {
+      "label": "Když se vyčerpá",
+      "tell": "Upozornit zodpovědnou osobu",
+      "tell_description": "Práce pokračuje.",
+      "ask": "Nejdřív se zeptat",
+      "ask_description": "Lidé uvidí, že je vyčerpáno, a přesto mohou čas uložit.",
+      "stop": "Zastavit",
+      "stop_description": "Nový čas se odmítne. Lidé ho mohou uložit bez položky."
+    },
+    "warn": {
+      "label": "Upozornit při",
+      "first": "První upozornění (%)",
+      "second": "Druhé upozornění (%)",
+      "hint": "Zodpovědná osoba dostane zprávu pokaždé, když položka dojde tak daleko.",
+      "invalid": "Zadejte celé číslo od {min} do {max}."
+    },
+    "entry": {
+      "left": "Zbývá {hours}",
+      "left_in": "Zbývá {hours} ({period})",
+      "used_up": "Tato položka je vyčerpaná.",
+      "used_up_in": "Tato položka je vyčerpaná ({period}).",
+      "shares_notes": "{client} si může tuto poznámku přečíst.",
+      "shares_notes_plain": "Klient si může tuto poznámku přečíst.",
+      "open": "Upravte záznam a vyberte, co se s ním stane."
+    },
+    "question": {
+      "left": "{line}: zbývá {left} a tento záznam má {minutes}.",
+      "left_in": "{line} ({period}): zbývá {left} a tento záznam má {minutes}.",
+      "none": "{line}: vyčerpáno.",
+      "none_in": "{line} ({period}): vyčerpáno.",
+      "save_anyway": "Přesto uložit",
+      "save_without": "Uložit bez položky",
+      "split": "Rozdělit: {left} sem, zbytek bez položky",
+      "save_all_without": "Uložit všechno bez položky"
+    },
+    "split": {
+      "title": "Část tohoto času není v rozpočtu",
+      "description": "{line}: uloženo {left}. Zbylých {rest} zatím není v rozpočtu.",
+      "description_all": "{line}: vyčerpáno, takže {rest} zatím není v rozpočtu."
+    },
+    "client": {
+      "row": "{client} vidí: {what}",
+      "row_nothing": "nic",
+      "row_hours": "hodiny",
+      "row_money": "hodiny a částky",
+      "change": "Změnit",
+      "title": "Co může {client} vidět?",
+      "nothing": "Nic",
+      "nothing_description": "Tento rozpočet není v portálu klienta.",
+      "hours": "Hodiny",
+      "hours_description": "Co je dohodnuto, co je využito a na co.",
+      "money": "Hodiny a částky",
+      "money_description": "Částky vidí jen kontakty, které řeší faktury.",
+      "names": "Ukázat, kdo práci udělal",
+      "notes": "Sdílet poznámky k zaznamenanému času",
+      "notes_description": "Jen poznámky napsané od této chvíle.",
+      "emails": "Poslat e-mail při {first} % a {second} %",
+      "emails_description": "Když položka dojde tak daleko.",
+      "never": "Klient nikdy nevidí plánované hodiny, limity, náklady ani hodiny zdarma.",
+      "preview": "Zobrazit jako {client}",
+      "nobody": "Z firmy {client} se k portálu zatím nikdo nepřipojil.",
+      "people": "Někoho pozvat",
+      "label": "V portálu klienta"
+    },
+    "repricing": {
+      "title": "Změní to hodiny, které už jsou odpracované",
+      "description": "{count, plural, one {Změní se částka jednoho rozpočtu.} few {Změní se částka # rozpočtů.} many {Změní se částka # rozpočtu.} other {Změní se částka # rozpočtů.}}",
+      "row": "{hours}: z {before} na {after}",
+      "confirm_rate": "Změnit sazbu",
+      "confirm_client": "Změnit klienta",
+      "cancel": "Nechat, jak je"
+    }
+  }
+}

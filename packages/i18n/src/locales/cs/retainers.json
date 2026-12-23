@@ -1,0 +1,168 @@
+{
+  "retainers": {
+    "every": {
+      "week": "Každý týden",
+      "month": "Každý měsíc",
+      "quarter": "Každé čtvrtletí",
+      "year": "Každý rok"
+    },
+    "kind": {
+      "label": "Druh",
+      "one_off": "Jednorázový",
+      "retainer": "Paušál",
+      "period": "Měsíc"
+    },
+    "wizard": {
+      "retainer": "Hodiny každý měsíc",
+      "retainer_description": "Klient platí každý měsíc stejnou částku za dohodnutý počet hodin.",
+      "pays_question": "Za co {client} platí?",
+      "pays_agreed": "Za dohodnuté hodiny, využité i nevyužité",
+      "pays_agreed_description": "Každý měsíc stejná částka. Uvidíte, kolik hodin zbývá.",
+      "pays_worked": "Za hodiny, které odpracujete",
+      "pays_worked_description": "Bez pevného počtu. Klient platí za to, co uděláte.",
+      "every_question": "Jak často se začíná znovu?",
+      "every_description": "Dohodnuté hodiny jsou pokaždé znovu k dispozici.",
+      "hours_question": "{every, select, week {Kolik hodin každý týden?} month {Kolik hodin každý měsíc?} quarter {Kolik hodin každé čtvrtletí?} other {Kolik hodin každý rok?}}",
+      "hours_description": "{every, select, week {Nevyužité hodiny propadnou na konci týdne. Později to můžete změnit.} month {Nevyužité hodiny propadnou na konci měsíce. Později to můžete změnit.} quarter {Nevyužité hodiny propadnou na konci čtvrtletí. Později to můžete změnit.} other {Nevyužité hodiny propadnou na konci roku. Později to můžete změnit.}}",
+      "fee": "{every, select, week {To je {amount} týdně.} month {To je {amount} měsíčně.} quarter {To je {amount} čtvrtletně.} other {To je {amount} ročně.}}",
+      "starts_question": "Kdy se začíná?",
+      "starts_description": "{every, select, week {První týden se otevře v tento den.} month {První měsíc se otevře v tento den.} quarter {První čtvrtletí se otevře v tento den.} other {První rok se otevře v tento den.}}",
+      "starts_required": "Vyberte první den.",
+      "first_question": "{every, select, week {Kolik klient zaplatí za první týden?} month {Kolik klient zaplatí za první měsíc?} quarter {Kolik klient zaplatí za první čtvrtletí?} other {Kolik klient zaplatí za první rok?}}",
+      "first_description": "Má {days} z {of_days} dní, protože začínáte {date}.",
+      "first_full": "Celou částku",
+      "first_by_day": "Podle dní",
+      "first_amount": "{hours}, {amount}",
+      "amounts_failed": "Částky se nepodařilo spočítat.",
+      "try_again": "Zkusit znovu",
+      "replaces": "Nahradí to {hours} měsíčně nastavené u klienta."
+    },
+    "offer": {
+      "title": "{client} má {hours} měsíčně. Udělejte z toho rozpočet a obě strany uvidí, kolik zbývá.",
+      "action": "Vytvořit rozpočet"
+    },
+    "since": "{every, select, week {Každý týden · od {date}} month {Každý měsíc · od {date}} quarter {Každé čtvrtletí · od {date}} other {Každý rok · od {date}}}",
+    "badge": {
+      "paused": "Pozastaveno",
+      "paused_until": "Pozastaveno, pokračuje: {period}",
+      "pauses": "Pozastaveno od: {period}",
+      "stops": "Poslední období: {period}"
+    },
+    "switch": {
+      "label": "Vyberte období",
+      "show": "Zobrazit: {period}",
+      "current": "{every, select, week {Tento týden} month {Tento měsíc} quarter {Toto čtvrtletí} other {Tento rok}}",
+      "past": "{period}: období skončilo, takže tehdejší dohoda zůstává, jak je.",
+      "gone": "Toto období už neexistuje. Tady je nejnovější."
+    },
+    "answer": {
+      "own_current": "{every, select, week {{hours} tento týden} month {{hours} tento měsíc} quarter {{hours} toto čtvrtletí} other {{hours} tento rok}}",
+      "own": "{hours} ({period})",
+      "from": "+ {hours} z období {period}",
+      "taken": "− {hours} vybráno dříve ({period})",
+      "by_hand": "+ {hours} nastaveno ručně",
+      "by_hand_less": "− {hours} nastaveno ručně",
+      "used": "Využito {hours}",
+      "nobody_pays": "{hours} zdarma",
+      "extra_billed": "+ {amount} za {hours} navíc",
+      "extra_hours": "{hours} účtováno navíc",
+      "from_next": "{hours} se odečte ({period})",
+      "fee": "{amount} ({period})",
+      "not_there": "Není součástí období {period}",
+      "upcoming": "{terms} od {date}",
+      "upcoming_price": "{quantity} za {price}",
+      "upcoming_rules": "Pravidla pro nevyužité hodiny a hodiny navíc se změní {date}"
+    },
+    "state": {
+      "no_start": "{every, select, week {Vyberte první den a otevře se první týden.} month {Vyberte první den a otevře se první měsíc.} quarter {Vyberte první den a otevře se první čtvrtletí.} other {Vyberte první den a otevře se první rok.}}",
+      "starts": "Začíná {date}.",
+      "paused_until": "{every, select, week {Pozastaveno. Další týden se otevře {date}.} month {Pozastaveno. Další měsíc se otevře {date}.} quarter {Pozastaveno. Další čtvrtletí se otevře {date}.} other {Pozastaveno. Další rok se otevře {date}.}}",
+      "paused": "{every, select, week {Pozastaveno. Dokud neobnovíte běh, nový týden se neotevře.} month {Pozastaveno. Dokud neobnovíte běh, nový měsíc se neotevře.} quarter {Pozastaveno. Dokud neobnovíte běh, nové čtvrtletí se neotevře.} other {Pozastaveno. Dokud neobnovíte běh, nový rok se neotevře.}}",
+      "paused_member": "{every, select, week {Pozastaveno. Nový týden se zatím neotevře.} month {Pozastaveno. Nový měsíc se zatím neotevře.} quarter {Pozastaveno. Nové čtvrtletí se zatím neotevře.} other {Pozastaveno. Nový rok se zatím neotevře.}}",
+      "closed": "{period}: období je uzavřené. Nový čas se uloží bez položky a správce ho může přiřadit."
+    },
+    "chart": {
+      "title": "Hodiny v čase",
+      "bar": "{period}: {used} z {available}",
+      "bar_open": "{period}: {used}",
+      "available": "Čárka ukazuje, kolik hodin bylo k dispozici",
+      "early": "Obrys znamená, že se období otevřelo dříve"
+    },
+    "correction": {
+      "action": "Opravit hodiny",
+      "title": "Převedené hodiny: {period}",
+      "hours": "Hodiny",
+      "hours_hint": "Pokud období začíná s méně hodinami, použijte znaménko minus.",
+      "worked_out": "Ze zaznamenaného času vychází {hours}.",
+      "note": "Proč?",
+      "note_required": "Napište proč, ať to ostatní později pochopí.",
+      "set_by": "{name}: ručně nastaveno na {hours}. {note}",
+      "set_by_only": "{name}: ručně nastaveno na {hours}",
+      "set": "Ručně nastaveno na {hours}: {note}",
+      "set_only": "Ručně nastaveno na {hours}",
+      "remove": "Použít vypočtené číslo"
+    },
+    "list": {
+      "left": "Zbývá {hours} ({period})",
+      "over": "{hours} přes plán ({period})",
+      "used": "Využito {hours} ({period})"
+    },
+    "change": {
+      "title": "Odkdy?",
+      "next": "Od {date}",
+      "next_description": "{period}: beze změny.",
+      "current": "Od {date}",
+      "current_fee": "Částka za období {period} se změní z {before} na {after}.",
+      "current_plain": "{period}: změní se také.",
+      "save": "Uložit",
+      "cancel": "Zrušit",
+      "fee_title": "Změnit částku za období {period}?",
+      "fee_description": "Změní se z {before} na {after}.",
+      "fee_confirm": "Změnit",
+      "next_resumed": "Až se po pauze začne znovu",
+      "next_resumed_description": "Do té doby zůstává všechno, jak je.",
+      "label": "{every, select, week {Vyberte týden, od kterého změna platí.} month {Vyberte měsíc, od kterého změna platí.} quarter {Vyberte čtvrtletí, od kterého změna platí.} other {Vyberte rok, od kterého změna platí.}}"
+    },
+    "rules": {
+      "unused": "Nevyužité hodiny",
+      "end": "Propadnou",
+      "end_description": "{every, select, week {Co zbude, propadne na konci týdne.} month {Co zbude, propadne na konci měsíce.} quarter {Co zbude, propadne na konci čtvrtletí.} other {Co zbude, propadne na konci roku.}}",
+      "roll_over": "Převedou se",
+      "roll_over_description": "{every, select, week {Co zbude, přičte se k dalšímu týdnu a nejstarší hodiny se využijí jako první.} month {Co zbude, přičte se k dalšímu měsíci a nejstarší hodiny se využijí jako první.} quarter {Co zbude, přičte se k dalšímu čtvrtletí a nejstarší hodiny se využijí jako první.} other {Co zbude, přičte se k dalšímu roku a nejstarší hodiny se využijí jako první.}}",
+      "roll_over_for": "Převedou se na určitou dobu",
+      "roll_over_for_description": "Co zbude, se také přičte, ale jen na dobu, kterou určíte.",
+      "lasts": "Jak dlouho platí",
+      "lasts_count": "{every, select, week {{count, plural, one {# týden} few {# týdny} many {# týdne} other {# týdnů}}} month {{count, plural, one {# měsíc} few {# měsíce} many {# měsíce} other {# měsíců}}} quarter {{count, plural, one {# čtvrtletí} few {# čtvrtletí} many {# čtvrtletí} other {# čtvrtletí}}} other {{count, plural, one {# rok} few {# roky} many {# roku} other {# let}}}}",
+      "extra": "Hodiny nad limit",
+      "given_away": "Zdarma",
+      "given_away_description": "Nikdo za ně neplatí.",
+      "billed": "Účtované navíc",
+      "billed_description": "Klient platí za každou hodinu nad rámec pevné částky.",
+      "from_next": "{every, select, week {Odečtou se z dalšího týdne} month {Odečtou se z dalšího měsíce} quarter {Odečtou se z dalšího čtvrtletí} other {Odečtou se z dalšího roku}}",
+      "from_next_description": "{every, select, week {Další týden začne s méně hodinami.} month {Další měsíc začne s méně hodinami.} quarter {Další čtvrtletí začne s méně hodinami.} other {Další rok začne s méně hodinami.}}"
+    },
+    "pause": {
+      "action": "Pozastavit",
+      "title": "Pozastavit tento paušál?",
+      "description": "{every, select, week {Během pauzy se neotevře nový týden, takže nejsou žádné hodiny ani platba.} month {Během pauzy se neotevře nový měsíc, takže nejsou žádné hodiny ani platba.} quarter {Během pauzy se neotevře nové čtvrtletí, takže nejsou žádné hodiny ani platba.} other {Během pauzy se neotevře nový rok, takže nejsou žádné hodiny ani platba.}}",
+      "from": "Odkdy?",
+      "until": "Dokdy?",
+      "until_resumed": "Dokud neobnovím běh",
+      "until_end": "Do konce období {period}",
+      "resume": "Obnovit",
+      "undo": "Zrušit pauzu"
+    },
+    "stop": {
+      "action": "Ukončit",
+      "title": "Ukončit tento paušál?",
+      "question": "{every, select, week {Který týden bude poslední?} month {Který měsíc bude poslední?} quarter {Které čtvrtletí bude poslední?} other {Který rok bude poslední?}}",
+      "description": "Všechno dosavadní zůstává, jak je.",
+      "confirm": "Ukončit",
+      "keep_going": "Pokračovat dál"
+    },
+    "open_next": "{every, select, week {Otevřít další týden} month {Otevřít další měsíc} quarter {Otevřít další čtvrtletí} other {Otevřít další rok}}",
+    "opened": "{period}: období je otevřené",
+    "closes_after": "{every, select, week {Počet dní do uzavření týdne} month {Počet dní do uzavření měsíce} quarter {Počet dní do uzavření čtvrtletí} other {Počet dní do uzavření roku}}",
+    "closes_after_hint": "Potom se nový čas uloží bez položky a správce ho může přiřadit."
+  }
+}

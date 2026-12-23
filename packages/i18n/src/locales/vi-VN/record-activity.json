@@ -46,7 +46,8 @@
       "placeholder": "Vị trí trống",
       "time_off": "Nghỉ phép",
       "report": "Báo cáo",
-      "automation": "Tự động hóa"
+      "automation": "Tự động hóa",
+      "budget": "Ngân sách"
     },
     "webhooks": {
       "title": "Các bản ghi khác",

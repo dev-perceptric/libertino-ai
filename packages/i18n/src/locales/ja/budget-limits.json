@@ -1,0 +1,80 @@
+{
+  "budget_limits": {
+    "notify": {
+      "first": "{budget}の{line}は{percent}%使用されています",
+      "second": "{budget}の{line}は使い切りました"
+    },
+    "when": {
+      "label": "使い切ったとき",
+      "tell": "担当者に知らせる",
+      "tell_description": "作業は続けられます。",
+      "ask": "先に確認する",
+      "ask_description": "使い切ったことが表示されますが、保存はできます。",
+      "stop": "止める",
+      "stop_description": "新しい時間は受け付けません。項目なしで保存できます。"
+    },
+    "warn": {
+      "label": "お知らせする割合",
+      "first": "1回目のお知らせ（%）",
+      "second": "2回目のお知らせ（%）",
+      "hint": "項目がこの割合に達するたびに、担当者に届きます。",
+      "invalid": "{min}から{max}までの整数を入力してください。"
+    },
+    "entry": {
+      "left": "残り{hours}",
+      "left_in": "{period}の残り{hours}",
+      "used_up": "この項目は使い切りました。",
+      "used_up_in": "この項目の{period}分は使い切りました。",
+      "shares_notes": "{client}はこのメモを読めます。",
+      "shares_notes_plain": "クライアントはこのメモを読めます。",
+      "open": "記録を編集して、どうするか選択してください。"
+    },
+    "question": {
+      "left": "{line}の残りは{left}で、今回は{minutes}です。",
+      "left_in": "{line}の{period}の残りは{left}で、今回は{minutes}です。",
+      "none": "{line}は使い切りました。",
+      "none_in": "{line}の{period}分は使い切りました。",
+      "save_anyway": "このまま保存",
+      "save_without": "項目なしで保存",
+      "split": "分ける：{left}はここへ、残りは項目なし",
+      "save_all_without": "すべて項目なしで保存"
+    },
+    "split": {
+      "title": "この時間の一部は予算に入っていません",
+      "description": "{left}は{line}に入りました。残りの{rest}はまだ予算に入っていません。",
+      "description_all": "{line}は使い切ったため、{rest}はまだ予算に入っていません。"
+    },
+    "client": {
+      "row": "{client}に見えるもの：{what}",
+      "row_nothing": "なし",
+      "row_hours": "時間",
+      "row_money": "時間と金額",
+      "change": "変更",
+      "title": "{client}に何を見せますか？",
+      "nothing": "なし",
+      "nothing_description": "この予算はポータルに表示されません。",
+      "hours": "時間",
+      "hours_description": "決めた時間、使った時間、その内容。",
+      "money": "時間と金額",
+      "money_description": "金額は、請求書を担当する連絡先にだけ表示されます。",
+      "names": "作業した人を表示する",
+      "notes": "時間の記録のメモを共有する",
+      "notes_description": "これから書くメモだけです。",
+      "emails": "{first}%と{second}%でメールを送る",
+      "emails_description": "項目がその割合に達したとき。",
+      "never": "予定時間、上限、コスト、無償にした時間は決して表示されません。",
+      "preview": "{client}として表示",
+      "nobody": "{client}のポータルにはまだ誰も参加していません。",
+      "people": "招待する",
+      "label": "クライアントポータルでの表示"
+    },
+    "repricing": {
+      "title": "すでに働いた時間の金額が変わります",
+      "description": "{count, plural, one {#件の予算の金額が変わります。} other {#件の予算の金額が変わります。}}",
+      "row": "{hours}：{before}から{after}へ",
+      "confirm_rate": "単価を変更する",
+      "confirm_client": "クライアントを変更する",
+      "cancel": "このままにする"
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "budget_limits": {
+    "notify": {
+      "first": "{line} in {budget} ist zu {percent} % verbraucht",
+      "second": "{line} in {budget} ist aufgebraucht"
+    },
+    "when": {
+      "label": "Wenn sie aufgebraucht ist",
+      "tell": "Verantwortliche Person benachrichtigen",
+      "tell_description": "Die Arbeit geht weiter.",
+      "ask": "Erst fragen",
+      "ask_description": "Alle sehen, dass sie aufgebraucht ist, und können trotzdem speichern.",
+      "stop": "Stoppen",
+      "stop_description": "Neue Zeit wird abgelehnt. Sie lässt sich ohne Position speichern."
+    },
+    "warn": {
+      "label": "Warnen bei",
+      "first": "Erste Warnung (%)",
+      "second": "Zweite Warnung (%)",
+      "hint": "Die verantwortliche Person bekommt jedes Mal eine Nachricht, wenn eine Position so weit ist.",
+      "invalid": "Geben Sie eine ganze Zahl von {min} bis {max} ein."
+    },
+    "entry": {
+      "left": "Noch {hours} übrig",
+      "left_in": "Noch {hours} übrig für {period}",
+      "used_up": "Diese Position ist aufgebraucht.",
+      "used_up_in": "Diese Position ist für {period} aufgebraucht.",
+      "shares_notes": "{client} kann diese Notiz lesen.",
+      "shares_notes_plain": "Der Kunde kann diese Notiz lesen.",
+      "open": "Bearbeiten Sie den Eintrag und entscheiden Sie dort, was damit passiert."
+    },
+    "question": {
+      "left": "{line} hat noch {left}, und das hier sind {minutes}.",
+      "left_in": "{line} hat für {period} noch {left}, und das hier sind {minutes}.",
+      "none": "{line} ist aufgebraucht.",
+      "none_in": "{line} ist für {period} aufgebraucht.",
+      "save_anyway": "Trotzdem speichern",
+      "save_without": "Ohne Position speichern",
+      "split": "Aufteilen: {left} hier, der Rest ohne Position",
+      "save_all_without": "Alles ohne Position speichern"
+    },
+    "split": {
+      "title": "Ein Teil dieser Zeit ist keinem Budget zugeordnet",
+      "description": "{left} gingen auf {line}. Die anderen {rest} sind noch keinem Budget zugeordnet.",
+      "description_all": "{line} ist aufgebraucht, daher sind {rest} noch keinem Budget zugeordnet."
+    },
+    "client": {
+      "row": "{client} sieht: {what}",
+      "row_nothing": "nichts",
+      "row_hours": "Stunden",
+      "row_money": "Stunden und Beträge",
+      "change": "Ändern",
+      "title": "Was kann {client} sehen?",
+      "nothing": "Nichts",
+      "nothing_description": "Dieses Budget ist nicht im Kundenportal.",
+      "hours": "Stunden",
+      "hours_description": "Was vereinbart ist, was verbraucht ist und wofür.",
+      "money": "Stunden und Beträge",
+      "money_description": "Beträge sehen nur Kontakte, die sich um Rechnungen kümmern.",
+      "names": "Zeigen, wer die Arbeit gemacht hat",
+      "notes": "Notizen zu Zeiteinträgen teilen",
+      "notes_description": "Nur Notizen, die ab jetzt geschrieben werden.",
+      "emails": "E-Mail bei {first} % und {second} % senden",
+      "emails_description": "Wenn eine Position so weit ist.",
+      "never": "Der Kunde sieht nie geplante Stunden, Limits, Kosten oder verschenkte Stunden.",
+      "preview": "Als {client} ansehen",
+      "nobody": "Bei {client} ist noch niemand im Portal.",
+      "people": "Jemanden einladen",
+      "label": "Im Kundenportal"
+    },
+    "repricing": {
+      "title": "Das ändert Stunden, die schon gearbeitet wurden",
+      "description": "{count, plural, one {Ein Budget bekommt einen anderen Betrag.} other {# Budgets bekommen einen anderen Betrag.}}",
+      "row": "{hours} ändern sich von {before} auf {after}",
+      "confirm_rate": "Satz ändern",
+      "confirm_client": "Kunden ändern",
+      "cancel": "So lassen"
+    }
+  }
+}

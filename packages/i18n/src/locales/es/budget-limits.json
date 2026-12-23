@@ -1,0 +1,80 @@
+{
+  "budget_limits": {
+    "notify": {
+      "first": "{line} de {budget}: {percent} % usado",
+      "second": "{line} de {budget}: se ha agotado"
+    },
+    "when": {
+      "label": "Cuando se agota",
+      "tell": "Avisar al responsable",
+      "tell_description": "El trabajo sigue.",
+      "ask": "Preguntar primero",
+      "ask_description": "Las personas ven que se ha agotado y pueden guardar igualmente.",
+      "stop": "Detener",
+      "stop_description": "No se acepta tiempo nuevo. Se puede guardar sin línea."
+    },
+    "warn": {
+      "label": "Avisar al llegar a",
+      "first": "Primer aviso (%)",
+      "second": "Segundo aviso (%)",
+      "hint": "El responsable recibe un mensaje cada vez que una línea llega a ese punto.",
+      "invalid": "Escriba un número entero de {min} a {max}."
+    },
+    "entry": {
+      "left": "Quedan {hours}",
+      "left_in": "Quedan {hours} en {period}",
+      "used_up": "Esta línea se ha agotado.",
+      "used_up_in": "Esta línea se ha agotado para {period}.",
+      "shares_notes": "{client} puede leer esta nota.",
+      "shares_notes_plain": "El cliente puede leer esta nota.",
+      "open": "Edite la entrada para elegir qué pasa con ella."
+    },
+    "question": {
+      "left": "A {line} le quedan {left}, y esto son {minutes}.",
+      "left_in": "A {line} le quedan {left} en {period}, y esto son {minutes}.",
+      "none": "{line} se ha agotado.",
+      "none_in": "{line} se ha agotado para {period}.",
+      "save_anyway": "Guardar igualmente",
+      "save_without": "Guardar sin línea",
+      "split": "Dividir: {left} aquí y el resto sin línea",
+      "save_all_without": "Guardar todo sin línea"
+    },
+    "split": {
+      "title": "Parte de este tiempo no está en ningún presupuesto",
+      "description": "{left} fueron a {line}. Las otras {rest} aún no están en un presupuesto.",
+      "description_all": "{line} se ha agotado, así que {rest} aún no están en un presupuesto."
+    },
+    "client": {
+      "row": "{client} ve: {what}",
+      "row_nothing": "nada",
+      "row_hours": "horas",
+      "row_money": "horas e importes",
+      "change": "Cambiar",
+      "title": "¿Qué puede ver {client}?",
+      "nothing": "Nada",
+      "nothing_description": "Este presupuesto no está en su portal.",
+      "hours": "Horas",
+      "hours_description": "Lo acordado, lo usado y en qué se usó.",
+      "money": "Horas e importes",
+      "money_description": "Los importes solo los ven los contactos que gestionan facturas.",
+      "names": "Mostrar quién hizo el trabajo",
+      "notes": "Compartir las notas del tiempo registrado",
+      "notes_description": "Solo las notas escritas a partir de ahora.",
+      "emails": "Enviar un correo al {first} % y al {second} %",
+      "emails_description": "Cuando una línea llega a ese punto.",
+      "never": "Nunca ven las horas previstas, los límites, los costes ni las horas regaladas.",
+      "preview": "Ver como {client}",
+      "nobody": "Nadie de {client} se ha unido al portal todavía.",
+      "people": "Invitar a alguien",
+      "label": "En su portal"
+    },
+    "repricing": {
+      "title": "Esto cambia horas que ya se trabajaron",
+      "description": "{count, plural, one {Un presupuesto cambia de importe.} many {# presupuestos cambian de importe.} other {# presupuestos cambian de importe.}}",
+      "row": "{hours} pasan de {before} a {after}",
+      "confirm_rate": "Cambiar la tarifa",
+      "confirm_client": "Cambiar el cliente",
+      "cancel": "Dejarlo así"
+    }
+  }
+}

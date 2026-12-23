@@ -1,0 +1,80 @@
+{
+  "budget_limits": {
+    "notify": {
+      "first": "{budget} 中的 {line} 已使用 {percent}%",
+      "second": "{budget} 中的 {line} 已用完"
+    },
+    "when": {
+      "label": "用完時",
+      "tell": "通知負責人",
+      "tell_description": "工作繼續進行。",
+      "ask": "先詢問",
+      "ask_description": "大家會看到已用完，但仍可儲存。",
+      "stop": "停止",
+      "stop_description": "不再接受新的時間。可以不計入項目儲存。"
+    },
+    "warn": {
+      "label": "提醒時機",
+      "first": "第一次提醒 (%)",
+      "second": "第二次提醒 (%)",
+      "hint": "每當項目達到此比例時，負責人都會收到訊息。",
+      "invalid": "請輸入 {min} 到 {max} 之間的整數。"
+    },
+    "entry": {
+      "left": "剩餘 {hours}",
+      "left_in": "{period} 剩餘 {hours}",
+      "used_up": "此項目已用完。",
+      "used_up_in": "此項目在 {period} 的工時已用完。",
+      "shares_notes": "{client} 可以看到這則備註。",
+      "shares_notes_plain": "客戶可以看到這則備註。",
+      "open": "編輯該記錄，選擇如何處理。"
+    },
+    "question": {
+      "left": "{line} 剩餘 {left}，而本次為 {minutes}。",
+      "left_in": "{line} 在 {period} 剩餘 {left}，而本次為 {minutes}。",
+      "none": "{line} 已用完。",
+      "none_in": "{line} 在 {period} 的工時已用完。",
+      "save_anyway": "仍要儲存",
+      "save_without": "不計入項目儲存",
+      "split": "拆分：{left} 計入此處，其餘不計入項目",
+      "save_all_without": "全部不計入項目儲存"
+    },
+    "split": {
+      "title": "這段時間有一部分未計入預算",
+      "description": "{left} 已計入 {line}。其餘 {rest} 尚未計入預算。",
+      "description_all": "{line} 已用完，因此 {rest} 尚未計入預算。"
+    },
+    "client": {
+      "row": "{client} 可以看到：{what}",
+      "row_nothing": "無",
+      "row_hours": "工時",
+      "row_money": "工時和金額",
+      "change": "變更",
+      "title": "{client} 可以看到什麼？",
+      "nothing": "無",
+      "nothing_description": "此預算不會顯示在客戶入口網站中。",
+      "hours": "工時",
+      "hours_description": "約定的工時、已用工時及其用途。",
+      "money": "工時和金額",
+      "money_description": "只有負責發票的聯絡人才能看到金額。",
+      "names": "顯示由誰完成工作",
+      "notes": "分享時間記錄的備註",
+      "notes_description": "僅限從現在起寫的備註。",
+      "emails": "在 {first}% 和 {second}% 時傳送電子郵件",
+      "emails_description": "當項目達到該比例時。",
+      "never": "客戶永遠看不到計畫工時、上限、成本或您贈送的工時。",
+      "preview": "以 {client} 的身分檢視",
+      "nobody": "{client} 還沒有人加入入口網站。",
+      "people": "邀請成員",
+      "label": "在客戶入口網站中"
+    },
+    "repricing": {
+      "title": "這會變更已完成工時的金額",
+      "description": "{count, plural, one {# 個預算的金額將會改變。} other {# 個預算的金額將會改變。}}",
+      "row": "{hours}：從 {before} 變為 {after}",
+      "confirm_rate": "變更費率",
+      "confirm_client": "變更客戶",
+      "cancel": "維持不變"
+    }
+  }
+}

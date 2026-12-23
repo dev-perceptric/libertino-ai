@@ -1,0 +1,80 @@
+{
+  "budget_limits": {
+    "notify": {
+      "first": "{budget}의 {line} 항목을 {percent}% 사용했습니다",
+      "second": "{budget}의 {line} 항목을 모두 사용했습니다"
+    },
+    "when": {
+      "label": "모두 사용했을 때",
+      "tell": "담당자에게 알리기",
+      "tell_description": "작업은 계속됩니다.",
+      "ask": "먼저 묻기",
+      "ask_description": "모두 사용했다고 표시되지만 저장할 수 있습니다.",
+      "stop": "중단",
+      "stop_description": "새로운 시간을 받지 않습니다. 항목 없이 저장할 수 있습니다."
+    },
+    "warn": {
+      "label": "알림 시점",
+      "first": "첫 번째 알림(%)",
+      "second": "두 번째 알림(%)",
+      "hint": "항목이 이 비율에 도달할 때마다 담당자가 메시지를 받습니다.",
+      "invalid": "{min}부터 {max}까지의 정수를 입력하세요."
+    },
+    "entry": {
+      "left": "{hours} 남음",
+      "left_in": "{period} {hours} 남음",
+      "used_up": "이 항목은 모두 사용했습니다.",
+      "used_up_in": "이 항목은 {period} 시간을 모두 사용했습니다.",
+      "shares_notes": "{client} 고객이 이 메모를 읽을 수 있습니다.",
+      "shares_notes_plain": "고객이 이 메모를 읽을 수 있습니다.",
+      "open": "기록을 편집하여 어떻게 할지 선택하세요."
+    },
+    "question": {
+      "left": "{line} 항목에 {left} 남았는데, 이 기록은 {minutes}입니다.",
+      "left_in": "{line} 항목에 {period} {left} 남았는데, 이 기록은 {minutes}입니다.",
+      "none": "{line} 항목을 모두 사용했습니다.",
+      "none_in": "{line} 항목의 {period} 시간을 모두 사용했습니다.",
+      "save_anyway": "그래도 저장",
+      "save_without": "항목 없이 저장",
+      "split": "나누기: 여기에 {left}, 나머지는 항목 없이",
+      "save_all_without": "전부 항목 없이 저장"
+    },
+    "split": {
+      "title": "이 시간의 일부가 예산에 없습니다",
+      "description": "{line} 항목에 {left}을 기록했습니다. 나머지 {rest}은 아직 예산에 없습니다.",
+      "description_all": "{line} 항목을 모두 사용해서 {rest}은 아직 예산에 없습니다."
+    },
+    "client": {
+      "row": "{client} 고객에게 보이는 것: {what}",
+      "row_nothing": "없음",
+      "row_hours": "시간",
+      "row_money": "시간과 금액",
+      "change": "변경",
+      "title": "{client} 고객이 무엇을 볼 수 있나요?",
+      "nothing": "없음",
+      "nothing_description": "이 예산은 고객 포털에 없습니다.",
+      "hours": "시간",
+      "hours_description": "합의한 시간, 사용한 시간, 사용한 곳.",
+      "money": "시간과 금액",
+      "money_description": "금액은 청구서를 담당하는 연락처에만 표시됩니다.",
+      "names": "작업한 사람 표시",
+      "notes": "시간 기록의 메모 공유",
+      "notes_description": "지금부터 작성하는 메모만 공유됩니다.",
+      "emails": "{first}%와 {second}%일 때 이메일 보내기",
+      "emails_description": "항목이 그 비율에 도달했을 때.",
+      "never": "계획된 시간, 한도, 비용, 무상으로 제공한 시간은 절대 표시되지 않습니다.",
+      "preview": "{client} 고객으로 보기",
+      "nobody": "아직 {client} 고객의 누구도 포털에 참여하지 않았습니다.",
+      "people": "초대하기",
+      "label": "고객 포털에서"
+    },
+    "repricing": {
+      "title": "이미 일한 시간의 금액이 바뀝니다",
+      "description": "{count, plural, one {예산 #개의 금액이 바뀝니다.} other {예산 #개의 금액이 바뀝니다.}}",
+      "row": "{hours}: {before}에서 {after}(으)로",
+      "confirm_rate": "단가 변경",
+      "confirm_client": "고객 변경",
+      "cancel": "그대로 두기"
+    }
+  }
+}
