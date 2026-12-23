@@ -28,7 +28,15 @@ type TOptions = {
   mostWaiting?: number;
   /** Without documents for this long, the worker gives its memory back */
   idleMs?: number;
+  /** Whether the server is about to run out of memory */
+  isMemoryLow?: () => boolean;
+  memoryCheckMs?: number;
 };
+
+const SPARE_BYTES = 48 * 1024 * 1024;
+
+/** Whether little is left of the memory this server may use. A limit of 0 means there is none. */
+export const isNearLimit = (used: number, limit: number): boolean => limit > 0 && used > limit - SPARE_BYTES;
 
 /**
  * Draws documents one at a time in a worker, so a long one doesn't hold up people who are typing.
@@ -40,10 +48,19 @@ export class RenderQueue {
   private current: TJob | undefined;
   private worker: Worker | undefined;
   private timer: NodeJS.Timeout | undefined;
+  private memoryTimer: NodeJS.Timeout | undefined;
   private lastId = 0;
 
   constructor(options: TOptions) {
-    this.options = { drawingMs: 20_000, answerMs: 25_000, mostWaiting: 20, idleMs: 10 * 60_000, ...options };
+    this.options = {
+      drawingMs: 20_000,
+      answerMs: 25_000,
+      mostWaiting: 20,
+      idleMs: 10 * 60_000,
+      isMemoryLow: () => false,
+      memoryCheckMs: 100,
+      ...options,
+    };
   }
 
   draw(request: unknown): Promise<Buffer> {
@@ -62,6 +79,7 @@ export class RenderQueue {
   /** Stops the worker. */
   async close(): Promise<void> {
     clearTimeout(this.timer);
+    clearInterval(this.memoryTimer);
     const { worker } = this;
     this.worker = undefined;
     await worker?.terminate();
@@ -77,18 +95,16 @@ export class RenderQueue {
     }
     this.current = job;
     const left = job.answerBy - Date.now();
-    const { drawingMs } = this.options;
+    const { drawingMs, isMemoryLow, memoryCheckMs } = this.options;
     if (left <= 0) {
       this.finish(new DocumentError("busy"));
       return;
     }
-    this.timer = setTimeout(
-      () => {
-        void this.close();
-        this.finish(new DocumentError(left < drawingMs ? "busy" : "too_long"));
-      },
-      Math.min(left, drawingMs)
-    );
+    this.timer = setTimeout(() => void this.stop(left < drawingMs ? "busy" : "too_long"), Math.min(left, drawingMs));
+    const wasLow = isMemoryLow();
+    this.memoryTimer = setInterval(() => {
+      if (isMemoryLow()) void this.stop(wasLow ? "busy" : "too_long");
+    }, memoryCheckMs);
     this.worker ??= this.start();
     // oxlint-disable-next-line unicorn/require-post-message-target-origin -- a worker, not a window
     this.worker.postMessage({ id: job.id, request: job.request });
@@ -97,8 +113,17 @@ export class RenderQueue {
   private finish(result: Buffer | DocumentError): void {
     const job = this.current;
     this.current = undefined;
+    clearInterval(this.memoryTimer);
     job?.finish(result);
-    this.next();
+    // What a long document used stays with the worker until it ends
+    if (this.options.isMemoryLow()) void this.close().then(() => this.next());
+    else this.next();
+  }
+
+  /** Gives up on the current document. The next one starts once the memory of this one is free. */
+  private async stop(code: TDocumentErrorCode): Promise<void> {
+    await this.close();
+    this.finish(new DocumentError(code));
   }
 
   private start(): Worker {
@@ -111,7 +136,7 @@ export class RenderQueue {
       if (this.current) this.finish(new DocumentError(code));
     };
     worker.on("message", ({ id, file, code, characters }: TWorkerAnswer) => {
-      if (id !== this.current?.id) return;
+      if (worker !== this.worker || id !== this.current?.id) return;
       this.finish(
         file
           ? Buffer.from(file.buffer, file.byteOffset, file.byteLength)
