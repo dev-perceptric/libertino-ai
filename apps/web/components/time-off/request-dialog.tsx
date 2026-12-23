@@ -90,7 +90,8 @@ const RequestForm = observer(function RequestForm(props: Props & { kinds: TTimeO
   const uploadFile = useUploadFile(workspaceSlug);
   const moreId = useId();
   const problemId = useId();
-  const noteRef = useRef<HTMLTextAreaElement>(null);
+  // Propel types its text area as an input
+  const noteRef = useRef<HTMLInputElement>(null);
   // derived values
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
   const others = team.filter(({ id }) => id !== currentUser?.id);
