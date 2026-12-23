@@ -6,6 +6,7 @@
 
 from threading import Barrier, Thread
 from unittest import mock
+from uuid import UUID
 
 import pytest
 from django.core import mail
@@ -13,6 +14,7 @@ from django.db import connections
 from django.utils import timezone
 
 from plane.bgtasks.budget_task import check_budget
+from plane.bgtasks.event_task import publish_event
 from plane.celery import app
 from plane.db.models import (
     BudgetPeriod,
@@ -513,9 +515,12 @@ class TestNewTime:
 
     def test_a_split_makes_two(self, admin, item, make_line, django_capture_on_commit_callbacks):
         budget = make_line("stop", 75)
-        with mock.patch("plane.app.views.time_tracking.time_logged") as logged:
+        with mock.patch.object(publish_event, "delay") as told, django_capture_on_commit_callbacks(execute=True):
             assert admin.log(item, minutes=180, note="Icons", split=True).status_code == 201
-        assert [call.args[0].minutes for call in logged.call_args_list] == [75, 105]
+        events = [call.args[0] for call in told.call_args_list]
+        assert [event["verb"] for event in events] == ["created", "created"]
+        minutes = dict(TimeEntry.objects.values_list("id", "minutes"))
+        assert [minutes[UUID(event["record_id"])] for event in events] == [75, 105]
         parts = TimeEntry.objects.filter(date="2026-12-10")
         assert {(part.minutes, part.billable_minutes, bool(part.service_id), part.note) for part in parts} == {
             (75, 75, True, "Icons"),

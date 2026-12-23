@@ -11,16 +11,66 @@ export type TAmount = {
 };
 
 export type TTimer = {
-  issue_id: string;
-  project_id: string;
-  key: string;
-  name: string;
+  /** Empty while nobody said what it's for. */
+  issue_id: string | null;
+  project_id: string | null;
+  project_name: string | null;
+  key: string | null;
+  name: string | null;
   /** Without a client there is nobody to bill. */
   client_name: string | null;
-  /** How much it counted when the server answered. */
+  note: string;
+  /** Up to the moment the server answered. */
   seconds: number;
+  /** Without the stretch since `running_since` */
+  seconds_before: number;
+  running_since: string | null;
   is_running: boolean;
   started_at: string;
+};
+
+/** What a timer is for. All of it can be filled in later. */
+export type TTimerWork = { project_id?: string | null; issue_id?: string | null; note?: string };
+
+/** What starting a timer did with the one before it. */
+export type TStartedTimer = {
+  timer: TTimer;
+  saved_without_line_minutes?: number;
+  /** The line that was full, and the minutes that did fit */
+  full_line?: { name: string; minutes: number } | null;
+  /** The one before had no project, so it waits under To finish. */
+  is_to_finish?: boolean;
+};
+
+/** A line that's used up. */
+export type TUsedUpConflict = {
+  code: "used_up";
+  error: string;
+  /** Time can still go on it, after a yes. */
+  can_go_on: boolean;
+  line_name: string;
+  left_minutes: number;
+};
+
+/** "open": nobody asked for a yes yet. */
+export type TEntryApproval = "open" | "waiting" | "approved" | "sent_back";
+
+/** Why the hours stay as they are, and what would change that. */
+export type TTimeLock = {
+  reason: string;
+  /** Why, and what the reader can do about it. In English, for locks without keys. */
+  text: string;
+  opens: string;
+  text_key: string;
+  opens_key: string;
+  /** What the keys fill in. Days as YYYY-MM-DD. */
+  params: {
+    name?: string;
+    date?: string;
+    first?: string;
+    last?: string;
+    every?: "week" | "month" | "quarter" | "year";
+  };
 };
 
 export type TTimeEntryPayload = {
@@ -39,23 +89,6 @@ export type TTimeEntryPayload = {
   split?: boolean;
 };
 
-/** What starting a timer did with the one before it. */
-export type TStartedTimer = {
-  timer: TTimer;
-  saved_without_line_minutes?: number;
-  /** The line that was full, and the minutes that did fit */
-  full_line?: { name: string; minutes: number } | null;
-};
-
-/** A line that's used up. Time goes on it after a yes, or only as far as it fits. */
-export type TUsedUpConflict = {
-  code: "used_up";
-  error: string;
-  can_go_on: boolean;
-  line_name: string;
-  left_minutes: number;
-};
-
 export type TTimeEntry = Required<Omit<TTimeEntryPayload, "is_confirmed" | "split">> & {
   id: string;
   line_name: string | null;
@@ -69,12 +102,18 @@ export type TTimeEntry = Required<Omit<TTimeEntryPayload, "is_confirmed" | "spli
   is_hidden: boolean;
   /** What the client is billed. Nothing without a client, or for work that's included in a budget. */
   billed_minutes: number;
-  /** Key and name */
+  /** Key and name. Empty without a work item. */
   work_item: string;
   client_id: string | null;
   user_id: string;
   user_name: string;
   user_avatar: string | null;
+  approval: TEntryApproval;
+  /** What has to change. Only for people who can edit it. */
+  sent_back_note: string;
+  /** Who logged it, when that was someone else. */
+  added_by: string | null;
+  locked: TTimeLock | null;
   can_edit: boolean;
   /** This person can bill other hours than were worked. */
   can_bill: boolean;
@@ -99,6 +138,8 @@ export type TTimeReportRow = {
 };
 
 export type TTimeReport = {
+  /** Hours need a yes in this workspace. */
+  asks_approval: boolean;
   rows: TTimeReportRow[];
   /** `monthly_hours` is empty for someone who can't see all of the client's work. */
   clients: { id: string; name: string; monthly_hours: number | null; currency: string }[];

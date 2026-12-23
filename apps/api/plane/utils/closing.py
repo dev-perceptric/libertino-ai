@@ -255,11 +255,12 @@ class OpenTimers(CloseCheck):
     asks_on_close = False
 
     def count(self, record, reader=None):
-        # The timer of a deleted work item can't be saved anymore
+        # The timer of a deleted work item can't be saved anymore. One without a work item can
+        can_be_saved = Q(issue__isnull=True) | Q(issue__deleted_at__isnull=True)
         if isinstance(record, Project):
-            return Timer.objects.filter(project=record, issue__deleted_at__isnull=True).count()
+            return Timer.objects.filter(can_be_saved, project=record).count()
         slug = record.workspace.slug
-        timers = with_client(Timer, slug).filter(issue__deleted_at__isnull=True)
+        timers = with_client(Timer, slug).filter(can_be_saved)
         return ProjectClients(slug).filter(timers, record.id).count()
 
 

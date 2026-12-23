@@ -49,6 +49,7 @@ const RECORD_EVENTS: Partial<Record<(typeof WEBHOOK_RECORDS)[number], string>> =
   review: "record_activity.webhooks.review",
   client_contact: "record_activity.webhooks.client_contact",
   time_off: "time_off.webhook",
+  time_week: "record_activity.webhooks.time_week",
 };
 
 type Props = {

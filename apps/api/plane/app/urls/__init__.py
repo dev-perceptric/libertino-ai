@@ -19,6 +19,7 @@ from .page import urlpatterns as page_urls
 from .portal import urlpatterns as portal_urls
 from .project_overview import urlpatterns as project_overview_urls
 from .time_tracking import urlpatterns as time_tracking_urls
+from .time_weeks import urlpatterns as time_weeks_urls
 from .project import urlpatterns as project_urls
 from .search import urlpatterns as search_urls
 from .state import urlpatterns as state_urls
@@ -63,6 +64,7 @@ urlpatterns = [
     *portal_urls,
     *project_overview_urls,
     *time_tracking_urls,
+    *time_weeks_urls,
     *project_urls,
     *search_urls,
     *state_urls,

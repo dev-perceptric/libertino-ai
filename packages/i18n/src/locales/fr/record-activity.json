@@ -47,13 +47,16 @@
       "time_off": "Absences",
       "report": "Rapports",
       "automation": "Automatisations",
-      "budget": "Budgets"
+      "budget": "Budgets",
+      "time_entry": "Saisies de temps",
+      "time_week": "Semaines"
     },
     "webhooks": {
       "title": "Autres éléments",
       "default": "Création, modification ou suppression",
       "review": "Envoi à un client, ou réponse",
-      "client_contact": "Arrivée sur le portail"
+      "client_contact": "Arrivée sur le portail",
+      "time_week": "Envoyées, approuvées ou renvoyées"
     }
   }
 }

@@ -122,6 +122,7 @@
       "client": "Clientes",
       "client_contact": "Pessoas de um cliente",
       "time_entry": "Tempo",
+      "time_week": "Semanas de horas",
       "clock": "Relógio"
     },
     "when": {
@@ -154,6 +155,10 @@
       },
       "time_entry": {
         "logged": "Alguém registra tempo"
+      },
+      "time_week": {
+        "sent": "Alguém envia a semana para aprovação",
+        "approved": "Uma semana de horas é aprovada"
       },
       "clock": "Em um horário definido"
     },
@@ -217,6 +222,7 @@
       "last_update": "Última atualização",
       "minutes": "Tempo registrado",
       "date": "Dia",
+      "first_day": "Primeiro dia da semana",
       "is_billable": "Faturável",
       "text": "Texto"
     },
@@ -481,6 +487,7 @@
       "person": "Quem registrou o tempo",
       "minutes": "Minutos",
       "date": "Dia",
+      "first_day": "Primeiro dia da semana",
       "version": "Versão",
       "health": "Situação",
       "comment": "O comentário",
@@ -790,6 +797,9 @@
     "field_of": {
       "time_entry": {
         "person": "Quem registrou"
+      },
+      "time_week": {
+        "person": "De quem é a semana"
       },
       "client_contact": {
         "name": "Nome da pessoa"

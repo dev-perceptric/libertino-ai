@@ -5,9 +5,10 @@
  */
 
 import { useCallback, useMemo } from "react";
+import { sumBy } from "lodash-es";
 // plane imports
 import { useTranslation } from "@plane/i18n";
-import type { TBudget, TBudgetHours } from "@plane/types";
+import type { TBudget, TBudgetHours, TBudgetLine } from "@plane/types";
 // components
 import { getIntlLocale, parseDay, useDuration } from "@/components/time-tracking/helper";
 // helpers
@@ -108,6 +109,14 @@ export const useIncludedLabel = () => {
 /** What fills the bar. Hours that are over only show in it once nothing is left on any line. */
 export const getBarMinutes = ({ used_of_planned_minutes, over_minutes, left_minutes }: TBarMinutes) =>
   used_of_planned_minutes + ((left_minutes ?? 0) < 0 ? over_minutes : 0);
+
+/** How many of the hours in the bar still need a yes. Hours on lines without a plan aren't in it. */
+export const getWaitingInBar = (lines: Pick<TBudgetLine, "billing" | "planned_minutes" | "waiting_minutes">[]) => {
+  const planned = lines.filter(({ planned_minutes }) => planned_minutes !== null);
+  const billed = planned.filter(({ billing }) => billing !== "not_billed");
+  // Without anything to bill, the team's own hours are what the budget is about
+  return sumBy(billed.length > 0 ? billed : planned, "waiting_minutes");
+};
 
 /** The same for money. */
 export const useMoneyLabel = () => {

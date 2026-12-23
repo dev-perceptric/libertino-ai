@@ -4,12 +4,8 @@
 
 """Hours people log."""
 
-# Python imports
-from uuid import uuid4
-
 # Django imports
-from django.db import transaction
-from django.utils import timezone
+from django.db.models import Q
 
 # Module imports
 from plane.db.models import TimeEntry
@@ -29,27 +25,6 @@ from plane.utils.automations.parts.base import (
 )
 from plane.utils.client_portal import person_name
 from plane.utils.time_tracking import work_item_client, work_item_label
-
-
-def time_logged(entry, actor):
-    """Tell the rules that someone logged time. Hours keep no history of their own, so nothing else does."""
-    from plane.bgtasks.automations_task import hear
-
-    event = {
-        "id": str(uuid4()),
-        "workspace_id": str(entry.workspace_id),
-        "slug": entry.workspace.slug,
-        "project_id": str(entry.project_id),
-        "record_type": "time_entry",
-        "record_id": str(entry.id),
-        "verb": "created",
-        "changes": [],
-        "actor_id": str(actor.id),
-        "at": timezone.now().isoformat(),
-        "source": "app",
-        "depth": 0,
-    }
-    transaction.on_commit(lambda: hear.delay(event), robust=True)
 
 
 def open_item(entry):
@@ -89,14 +64,14 @@ class TimeEntryAbout(About):
 
     def name(self, entry):
         item = open_item(entry)
-        return work_item_label(item) if item else entry.work_item
+        return work_item_label(item) if item else entry.work_item or entry.note
 
     def url(self, entry, slug):
         item = open_item(entry)
         return issue_url(item, slug) if item else f"/{slug}/time/"
 
     def search(self, rows, text):
-        return rows.filter(work_item__icontains=text)
+        return rows.filter(Q(work_item__icontains=text) | Q(work_item="", note__icontains=text))
 
 
 TimeEntryAbout.words = [

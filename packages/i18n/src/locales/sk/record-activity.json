@@ -47,13 +47,16 @@
       "time_off": "Neprítomnosti",
       "report": "Reporty",
       "automation": "Automatizácie",
-      "budget": "Rozpočty"
+      "budget": "Rozpočty",
+      "time_entry": "Záznamy času",
+      "time_week": "Týždne"
     },
     "webhooks": {
       "title": "Ďalšie záznamy",
       "default": "Vytvorenie, zmena alebo zmazanie",
       "review": "Odoslanie klientovi alebo odpoveď",
-      "client_contact": "Pripojenie k portálu"
+      "client_contact": "Pripojenie k portálu",
+      "time_week": "Odoslané, schválené alebo vrátené"
     }
   }
 }

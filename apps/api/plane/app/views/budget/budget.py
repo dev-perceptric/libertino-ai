@@ -57,6 +57,7 @@ from plane.utils.budget_periods import (
 from plane.utils.budget_repricing import Repricing
 from plane.utils.numbers import next_number
 from plane.utils.reporting.words import duration
+from plane.utils.time_locks import check_locks, locks_for
 from plane.utils.time_tracking import ProjectClients, entries_with_client, team_project_ids
 
 MAX_PAGE = 200
@@ -456,7 +457,8 @@ class BudgetEndpoint(BudgetDetailView):
         """The hours stay with the project, and can go on another budget."""
         with transaction.atomic():
             budget = self.budget_to_change(budget_id, is_locked_when_finished=False, for_update=True)
-            TimeEntry.objects.filter(service__budget=budget).update(service=None)
+            # Only the line goes. Approved hours stay approved, so nobody has to look at them again
+            TimeEntry.objects.filter(service__budget=budget).update(service=None, updated_at=timezone.now())
             record_activity(budget, "deleted", actor=request.user)
             budget.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -517,8 +519,11 @@ class BudgetUnplacedEndpoint(BudgetTimeBaseView):
             if budget.kind == BudgetKind.RETAINER:
                 # A line that was added in July has no June
                 entries = entries.filter(in_a_month(line, OuterRef("date"), with_closed=self.money.is_admin))
-            entries = list(entries.values_list("id", "date", "minutes", "billable_minutes"))
-            TimeEntry.objects.filter(id__in=[entry_id for entry_id, *_ in entries]).update(
+            rows = list(entries.select_related("workspace", "approved_by", "service__budget"))
+            for lock in locks_for(rows, request.user).values():
+                check_locks([lock], {"service_id"})
+            entries = [(entry.id, entry.date, entry.minutes, entry.billable_minutes) for entry in rows]
+            TimeEntry.objects.filter(id__in=[entry.id for entry in rows]).update(
                 service=line, updated_at=timezone.now()
             )
             line.budget = budget

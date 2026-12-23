@@ -70,6 +70,8 @@ export type TBudgetHours = {
   /** Empty without a number of hours to plan for. */
   planned_minutes: number | null;
   left_minutes: number | null;
+  /** Used, and not approved yet. Nothing in a workspace that doesn't approve hours. */
+  waiting_minutes: number;
 };
 
 /** Text with the cents of the currency. All of it is missing for someone who can't see amounts. */

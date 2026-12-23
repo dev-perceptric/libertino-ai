@@ -47,13 +47,16 @@
       "time_off": "Abwesenheit",
       "report": "Berichte",
       "automation": "Automatisierungen",
-      "budget": "Budgets"
+      "budget": "Budgets",
+      "time_entry": "Zeiteinträge",
+      "time_week": "Wochen"
     },
     "webhooks": {
       "title": "Mehr Einträge",
       "default": "Erstellt, geändert oder gelöscht",
       "review": "An Kunden gesendet oder beantwortet",
-      "client_contact": "Dem Portal beigetreten"
+      "client_contact": "Dem Portal beigetreten",
+      "time_week": "Gesendet, genehmigt oder zurückgegeben"
     }
   }
 }

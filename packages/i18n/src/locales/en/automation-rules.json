@@ -122,6 +122,7 @@
       "client": "Clients",
       "client_contact": "People at a client",
       "time_entry": "Time",
+      "time_week": "Weeks of hours",
       "clock": "Clock"
     },
     "when": {
@@ -154,6 +155,10 @@
       },
       "time_entry": {
         "logged": "Someone logs time"
+      },
+      "time_week": {
+        "sent": "Someone sends their week for approval",
+        "approved": "A week of hours is approved"
       },
       "clock": "At a set time"
     },
@@ -217,6 +222,7 @@
       "last_update": "Last update",
       "minutes": "Time logged",
       "date": "Day",
+      "first_day": "First day of the week",
       "is_billable": "Billable",
       "text": "Text"
     },
@@ -481,6 +487,7 @@
       "person": "Whoever logged the time",
       "minutes": "Minutes",
       "date": "Day",
+      "first_day": "First day of the week",
       "version": "Version",
       "health": "Health",
       "comment": "The comment",
@@ -790,6 +797,9 @@
     "field_of": {
       "time_entry": {
         "person": "Who logged it"
+      },
+      "time_week": {
+        "person": "Whose week it is"
       },
       "client_contact": {
         "name": "Name of the person"

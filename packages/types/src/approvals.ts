@@ -26,6 +26,8 @@ export type TApproval = {
   is_late: boolean;
   person: TApprovalPerson;
   waits_for: string[];
+  /** Changes along with the record, so nobody approves what they didn't see. Empty when it can't change. */
+  version: string;
   card: TApprovalCard;
 };
 

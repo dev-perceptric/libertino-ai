@@ -47,13 +47,16 @@
       "time_off": "Time off",
       "report": "Reports",
       "automation": "Automations",
-      "budget": "Budgets"
+      "budget": "Budgets",
+      "time_entry": "Time entries",
+      "time_week": "Weeks"
     },
     "webhooks": {
       "title": "More records",
       "default": "Created, changed or deleted",
       "review": "Sent to a client, or answered",
-      "client_contact": "Joined the portal"
+      "client_contact": "Joined the portal",
+      "time_week": "Sent, approved or sent back"
     }
   }
 }

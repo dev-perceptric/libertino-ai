@@ -268,7 +268,7 @@ def _send(report, user, day, to, format, *, is_outside, skips_empty):
     with timezone.override(user.user_timezone):
         send_report(
             report.definition(),
-            Reader(user, report.workspace, date.fromisoformat(day), week_start or 0),
+            Reader(user, report.workspace, date.fromisoformat(day), week_start or 0, is_outside=is_outside),
             name=report.name,
             to=to,
             format=format,

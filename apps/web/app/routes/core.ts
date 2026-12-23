@@ -126,6 +126,7 @@ export const coreRoutes: RouteConfigEntry[] = [
         route(":workspaceSlug/reports/new", "./(all)/[workspaceSlug]/(projects)/reports/new/page.tsx"),
         route(":workspaceSlug/reports/:reportId", "./(all)/[workspaceSlug]/(projects)/reports/[reportId]/page.tsx"),
         route(":workspaceSlug/time", "./(all)/[workspaceSlug]/(projects)/time/page.tsx"),
+        route(":workspaceSlug/time/weeks/:weekId", "./(all)/[workspaceSlug]/(projects)/time/weeks/[weekId]/page.tsx"),
         route(":workspaceSlug/budgets", "./(all)/[workspaceSlug]/(projects)/budgets/page.tsx"),
         route(":workspaceSlug/budgets/:budgetId", "./(all)/[workspaceSlug]/(projects)/budgets/[budgetId]/page.tsx"),
         route(":workspaceSlug/clients", "./(all)/[workspaceSlug]/(projects)/clients/page.tsx"),
@@ -350,6 +351,10 @@ export const coreRoutes: RouteConfigEntry[] = [
           route(
             ":workspaceSlug/settings/holidays",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/holidays/page.tsx"
+          ),
+          route(
+            ":workspaceSlug/settings/time",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/time/page.tsx"
           ),
           route(
             ":workspaceSlug/settings/approvals",

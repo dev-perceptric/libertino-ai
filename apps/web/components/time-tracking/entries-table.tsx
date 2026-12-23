@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
@@ -11,7 +12,7 @@ import { Checkbox } from "@makeplane/propel/components/checkbox";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { TTimeEntry } from "@plane/types";
-import { getFileURL, renderFormattedDate } from "@plane/utils";
+import { cn, getFileURL, renderFormattedDate } from "@plane/utils";
 // components
 import type { DataTableColumn } from "@/components/common/data-table";
 import { DataTable } from "@/components/common/data-table";
@@ -20,10 +21,10 @@ import { useReloadTime } from "@/hooks/use-time-tracking";
 // services
 import { TimeTrackingService } from "@/services/time-tracking.service";
 // local imports
+import { ApprovalBadge } from "./approval-badge";
 import { EntryActions } from "./entry-actions";
-import { showTimeError, useAmounts, useDuration } from "./helper";
+import { getEntryName, isUsedUp, showTimeError, useAmounts, useDuration } from "./helper";
 import { numberColumn } from "./report-table";
-import { isUsedUp } from "./used-up";
 
 const timeTrackingService = new TimeTrackingService();
 
@@ -35,12 +36,16 @@ type Props = {
   isInBudget?: boolean;
   /** None of it is on a budget, so there's no line to show. */
   isUnplaced?: boolean;
-  /** Adds a checkbox to each row */
-  selection?: { selected: string[]; onChange: (ids: string[]) => void };
+  /** Adds a checkbox to each row, or only to the ones someone can change. */
+  selection?: { selected: string[]; onChange: (ids: string[]) => void; onlyEditable?: boolean };
+  /** Hours need a yes in this workspace, so each row says how far it is. */
+  asksApproval?: boolean;
+  /** More to do with an entry, for people who can't change it themselves. */
+  renderExtra?: (entry: TTimeEntry) => ReactNode;
 };
 
 export function TimeEntriesTable(props: Props) {
-  const { workspaceSlug, entries, getClientName, isInBudget, isUnplaced, selection } = props;
+  const { workspaceSlug, entries, getClientName, isInBudget, isUnplaced, selection, asksApproval, renderExtra } = props;
   // hooks
   const reloadTime = useReloadTime();
   const { t } = useTranslation();
@@ -48,6 +53,12 @@ export function TimeEntriesTable(props: Props) {
   const formatAmounts = useAmounts();
   // derived values
   const showsWorth = entries.some((entry) => entry.worth !== undefined);
+  const pickable = entries.filter((entry) => !selection?.onlyEditable || entry.can_edit).map(({ id }) => id);
+  const pickedHere = pickable.filter((id) => selection?.selected.includes(id)).length;
+  const getLabel = (entry: TTimeEntry) => {
+    if (entry.is_hidden) return t("budgets.time.hidden");
+    return getEntryName(entry) || t("time_weeks.entry.no_note");
+  };
 
   const setBillable = async (entry: TTimeEntry, isBillable: boolean) => {
     try {
@@ -69,22 +80,30 @@ export function TimeEntriesTable(props: Props) {
             thRender: () => (
               <Checkbox
                 aria-label={t("budgets.time.select_all")}
-                checked={selection.selected.length === entries.length}
-                indeterminate={selection.selected.length > 0 && selection.selected.length < entries.length}
-                onCheckedChange={(checked) => selection.onChange(checked ? entries.map(({ id }) => id) : [])}
-              />
-            ),
-            tdRender: ({ id, work_item }: TTimeEntry) => (
-              <Checkbox
-                aria-label={t("budgets.time.select", { name: work_item || t("budgets.time.hidden") })}
-                checked={selection.selected.includes(id)}
+                checked={pickable.length > 0 && pickedHere === pickable.length}
+                indeterminate={pickedHere > 0 && pickedHere < pickable.length}
+                disabled={pickable.length === 0}
                 onCheckedChange={(checked) =>
-                  selection.onChange(
-                    checked ? [...selection.selected, id] : selection.selected.filter((other) => other !== id)
-                  )
+                  selection.onChange(checked ? [...new Set([...selection.selected, ...pickable])] : [])
                 }
               />
             ),
+            tdRender: (entry: TTimeEntry) =>
+              pickable.includes(entry.id) ? (
+                <span className="flex">
+                  <Checkbox
+                    aria-label={t("budgets.time.select", { name: getLabel(entry) })}
+                    checked={selection.selected.includes(entry.id)}
+                    onCheckedChange={(checked) =>
+                      selection.onChange(
+                        checked
+                          ? [...selection.selected, entry.id]
+                          : selection.selected.filter((other) => other !== entry.id)
+                      )
+                    }
+                  />
+                </span>
+              ) : null,
           },
         ]
       : []),
@@ -106,7 +125,14 @@ export function TimeEntriesTable(props: Props) {
             src={getFileURL(entry.user_avatar ?? "")}
             size="xs"
           />
-          <span className="max-w-40 truncate">{entry.user_name}</span>
+          <span className="flex max-w-40 flex-col">
+            <span className="truncate">{entry.user_name}</span>
+            {entry.added_by && (
+              <span className="truncate text-caption-md-regular text-tertiary">
+                {t("time_weeks.entry.added_by", { name: entry.added_by })}
+              </span>
+            )}
+          </span>
         </span>
       ),
     },
@@ -114,7 +140,7 @@ export function TimeEntriesTable(props: Props) {
       key: "work",
       content: t("time.report.entry"),
       tdRender: (entry) => (
-        <span className="flex max-w-96 min-w-48 flex-col">
+        <span className="flex max-w-56 min-w-40 flex-col 2xl:max-w-96">
           {entry.issue_id ? (
             <Link
               href={`/${workspaceSlug}/browse/${entry.work_item.split(" ")[0]}/`}
@@ -124,12 +150,23 @@ export function TimeEntriesTable(props: Props) {
             </Link>
           ) : entry.is_hidden ? (
             <span className="truncate text-body-xs-regular text-tertiary">{t("budgets.time.hidden")}</span>
-          ) : (
+          ) : entry.work_item ? (
             <span className="truncate text-body-xs-medium text-tertiary" title={t("time.deleted_work_item")}>
               {entry.work_item}
             </span>
+          ) : (
+            <span
+              className={cn(
+                "truncate",
+                entry.note ? "text-body-xs-medium text-primary" : "text-body-xs-regular text-tertiary"
+              )}
+            >
+              {entry.note || t("time_weeks.entry.no_note")}
+            </span>
           )}
-          {entry.note && <span className="truncate text-caption-md-regular text-tertiary">{entry.note}</span>}
+          {entry.note && entry.work_item && (
+            <span className="truncate text-caption-md-regular text-tertiary">{entry.note}</span>
+          )}
         </span>
       ),
     },
@@ -171,12 +208,14 @@ export function TimeEntriesTable(props: Props) {
       content: t("time.billable"),
       tdRender: (entry) =>
         entry.client_id ? (
-          <Checkbox
-            aria-label={`${t("time.billable")}: ${entry.work_item || t("budgets.time.hidden")}, ${formatDuration(entry.minutes)}`}
-            checked={entry.is_billable}
-            disabled={!entry.can_edit}
-            onCheckedChange={(checked) => void setBillable(entry, checked)}
-          />
+          <span className="flex">
+            <Checkbox
+              aria-label={`${t("time.billable")}: ${getLabel(entry)}, ${formatDuration(entry.minutes)}`}
+              checked={entry.is_billable}
+              disabled={!entry.can_edit || entry.locked !== null}
+              onCheckedChange={(checked) => void setBillable(entry, checked)}
+            />
+          </span>
         ) : (
           <span className="text-body-xs-regular text-tertiary">–</span>
         ),
@@ -189,21 +228,26 @@ export function TimeEntriesTable(props: Props) {
             {t("budgets.entry.billed_of", { billed: formatDuration(entry.billed_minutes) })}
           </span>
         )}
+        {asksApproval && <ApprovalBadge approval={entry.approval} />}
       </span>
     )),
     ...(showsWorth
       ? [
-          numberColumn<TTimeEntry>("worth", t("time.report.worth"), (entry) =>
-            entry.worth ? formatAmounts([entry.worth]) || "–" : "–"
-          ),
+          numberColumn<TTimeEntry>("worth", t("time.report.worth"), (entry) => {
+            if (asksApproval && entry.approval !== "approved" && entry.billed_minutes > 0)
+              return <span className="whitespace-nowrap text-tertiary">{t("time_weeks.entry.after_approval")}</span>;
+            return entry.worth ? formatAmounts([entry.worth]) || "–" : "–";
+          }),
         ]
       : []),
     {
       key: "actions",
       content: "",
+      pinned: "end",
       tdRender: (entry) => (
         <span className="flex justify-end">
           <EntryActions workspaceSlug={workspaceSlug} entry={entry} clientName={getClientName(entry.client_id)} />
+          {renderExtra?.(entry)}
         </span>
       ),
     },

@@ -47,13 +47,16 @@
       "time_off": "休假",
       "report": "報告",
       "automation": "自動化",
-      "budget": "預算"
+      "budget": "預算",
+      "time_entry": "工時紀錄",
+      "time_week": "週工時"
     },
     "webhooks": {
       "title": "更多記錄",
       "default": "建立、變更或刪除",
       "review": "傳送給客戶，或客戶已答覆",
-      "client_contact": "加入入口網站"
+      "client_contact": "加入入口網站",
+      "time_week": "已送出、已核准或已退回"
     }
   }
 }

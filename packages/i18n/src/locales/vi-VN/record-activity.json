@@ -47,13 +47,16 @@
       "time_off": "Nghỉ phép",
       "report": "Báo cáo",
       "automation": "Tự động hóa",
-      "budget": "Ngân sách"
+      "budget": "Ngân sách",
+      "time_entry": "Bản ghi thời gian",
+      "time_week": "Tuần"
     },
     "webhooks": {
       "title": "Các bản ghi khác",
       "default": "Được tạo, thay đổi hoặc xóa",
       "review": "Được gửi cho khách hàng hoặc được trả lời",
-      "client_contact": "Tham gia cổng khách hàng"
+      "client_contact": "Tham gia cổng khách hàng",
+      "time_week": "Đã gửi, đã duyệt hoặc bị trả lại"
     }
   }
 }

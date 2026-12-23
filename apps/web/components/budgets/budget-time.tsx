@@ -15,6 +15,7 @@ import type { TBudgetDetail } from "@plane/types";
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
 import { TimeEntriesTable } from "@/components/time-tracking/entries-table";
 import { MoreEntries } from "@/components/time-tracking/more-entries";
+import { SendBack, useCanSendBack } from "@/components/week-review/send-back";
 // hooks
 import { useBudgetTime } from "@/hooks/use-budgets";
 // services
@@ -47,6 +48,8 @@ export function BudgetTime(props: Props) {
   );
   const { t } = useTranslation();
   const getClientName = () => budget.client_name;
+  // derived values
+  const canSendBack = useCanSendBack(workspaceSlug, budget.owner_id);
 
   return (
     <div className="flex flex-col gap-8">
@@ -63,6 +66,10 @@ export function BudgetTime(props: Props) {
               entries={data.entries}
               getClientName={getClientName}
               isInBudget
+              asksApproval={budget.waiting_minutes > 0}
+              renderExtra={(entry) =>
+                canSendBack && entry.approval === "waiting" && <SendBack workspaceSlug={workspaceSlug} entry={entry} />
+              }
             />
           ) : (
             <p className="text-body-sm-regular text-tertiary">

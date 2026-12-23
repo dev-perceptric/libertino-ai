@@ -122,6 +122,7 @@
       "client": "客戶",
       "client_contact": "客戶聯絡人",
       "time_entry": "時間",
+      "time_week": "每週工時",
       "clock": "定時"
     },
     "when": {
@@ -154,6 +155,10 @@
       },
       "time_entry": {
         "logged": "有人記錄時間時"
+      },
+      "time_week": {
+        "sent": "有人提交一週工時審核時",
+        "approved": "一週工時獲得核准時"
       },
       "clock": "在設定的時間"
     },
@@ -217,6 +222,7 @@
       "last_update": "最近動態",
       "minutes": "記錄的時間",
       "date": "日期",
+      "first_day": "一週的第一天",
       "is_billable": "計費",
       "text": "文字"
     },
@@ -481,6 +487,7 @@
       "person": "記錄時間的人",
       "minutes": "分鐘數",
       "date": "日期",
+      "first_day": "一週的第一天",
       "version": "版本",
       "health": "專案狀況",
       "comment": "留言",
@@ -790,6 +797,9 @@
     "field_of": {
       "time_entry": {
         "person": "記錄時間的人"
+      },
+      "time_week": {
+        "person": "誰的一週"
       },
       "client_contact": {
         "name": "對方的姓名"

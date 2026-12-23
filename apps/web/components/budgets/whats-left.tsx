@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { sumBy } from "lodash-es";
 // plane imports
 import { Badge } from "@makeplane/propel/components/badge";
 import { Banner } from "@makeplane/propel/components/banner";
@@ -17,7 +18,15 @@ import { useDuration } from "@/components/time-tracking/helper";
 // local imports
 import { Answer } from "./answer";
 import { BudgetBar } from "./budget-bar";
-import { getBarMinutes, useDay, useHoursLabel, useIncludedLabel, useMoney, useMoneyLabel } from "./helper";
+import {
+  getBarMinutes,
+  getWaitingInBar,
+  useDay,
+  useHoursLabel,
+  useIncludedLabel,
+  useMoney,
+  useMoneyLabel,
+} from "./helper";
 import { usePeriodName } from "./retainer/helper";
 import { LineMonthNote } from "./retainer/line-month-note";
 import { MonthAnswer } from "./retainer/month-answer";
@@ -26,6 +35,8 @@ import type { TRetainerState } from "./retainer/terms";
 import { getRetainerState, hasHours } from "./retainer/terms";
 import { useExtraHours, useWhereFrom } from "./retainer/where-from";
 import { WeeksChart } from "./weeks-chart";
+
+const join = (parts: (string | false)[]) => parts.filter(Boolean).join(" · ");
 
 type Props = {
   budget: TBudgetDetail;
@@ -75,6 +86,10 @@ export function WhatsLeft(props: Props) {
     const isForMember = state.kind === "paused" && !budget.can_edit;
     return t(`retainers.state.${isForMember ? "paused_member" : state.kind}`, { every: length, date });
   };
+  const waiting = getWaitingInBar(lines);
+
+  const getWaiting = (minutes: number) =>
+    minutes > 0 && t("time_weeks.budget.waiting", { hours: formatDuration(minutes) });
 
   if (lines.length === 0)
     return (
@@ -156,17 +171,21 @@ export function WhatsLeft(props: Props) {
           used={line.used_minutes}
           total={line.planned_minutes}
           nearly={budget.warn_first}
-          label={`${line.name}: ${getHoursLabel(line)}`}
+          waitingMinutes={line.waiting_minutes}
+          label={`${line.name}: ${join([getHoursLabel(line), getWaiting(line.waiting_minutes)])}`}
         />
       )}
       <div className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 text-caption-md-regular text-tertiary tabular-nums">
         <span>
           {line.billing !== "cost" &&
-            line.planned_minutes !== null &&
-            t("budgets.left.hours_used_of", {
-              used: formatDuration(line.used_minutes),
-              total: formatDuration(line.planned_minutes),
-            })}
+            join([
+              line.planned_minutes !== null &&
+                t("budgets.left.hours_used_of", {
+                  used: formatDuration(line.used_minutes),
+                  total: formatDuration(line.planned_minutes),
+                }),
+              getWaiting(line.waiting_minutes),
+            ])}
         </span>
         {line.used !== undefined && line.billing !== "not_billed" && <span>{getMoney(line, line.used)}</span>}
       </div>
@@ -218,7 +237,7 @@ export function WhatsLeft(props: Props) {
               notes={[
                 planned_minutes === null
                   ? t(isOpen ? "budgets.left.as_we_go" : "budgets.left.nothing_planned")
-                  : [
+                  : join([
                       t("budgets.left.hours_used_of", {
                         used: formatDuration(budget.used_of_planned_minutes),
                         total: formatDuration(planned_minutes),
@@ -226,9 +245,8 @@ export function WhatsLeft(props: Props) {
                       used_open_minutes > 0 &&
                         t("budgets.left.hours_open", { hours: formatDuration(used_open_minutes) }),
                       isPartlyOver && t("budgets.left.over_lines", { hours: formatDuration(budget.over_minutes) }),
-                    ]
-                      .filter(Boolean)
-                      .join(" · "),
+                      getWaiting(budget.waiting_minutes),
+                    ]),
                 getIncluded(budget),
               ]}
             >
@@ -238,7 +256,8 @@ export function WhatsLeft(props: Props) {
                   used={getBarMinutes(budget)}
                   total={planned_minutes}
                   nearly={budget.warn_first}
-                  label={getHoursLabel(budget)}
+                  waitingMinutes={waiting}
+                  label={join([getHoursLabel(budget), getWaiting(waiting)])}
                 />
               )}
             </Answer>
