@@ -253,6 +253,43 @@ class TestStyle:
             assert send(url).status_code == 403
 
 
+class TestFooterLetters:
+    """A footer the PDF can't show would stop every later document, far from where it was typed."""
+
+    REFUSED = (422, {"error": "unsupported_characters", "characters": "נור"})
+    TEXT = "The PDF can't show these letters in the footer: נ ו ר. Change them and try again."
+
+    def test_it_is_not_saved(self, team, live):
+        team.patch(STYLE_URL, {"footer": "Main Street 1"}, format="json")
+        assert live.bodies() == []  # Plain letters always work
+        live.answer = self.REFUSED
+        response = team.patch(STYLE_URL, {"footer": "נור", "font": "source_serif"}, format="json")
+        assert response.status_code == 400
+        assert response.json() == {"error": self.TEXT, "field": "footer"}
+        style = DocumentStyle.objects.get()
+        assert (style.footer, style.font) == ("Main Street 1", "inter")
+
+    def test_only_the_footer_is_checked(self, team, ws, live, files):
+        """A name or logo that can't be shown isn't what's being changed here."""
+        PortalSettings.objects.create(workspace=ws, name="סטודיו")
+        _stored_logo(ws, files)
+        assert team.patch(STYLE_URL, {"footer": "Straße 1"}, format="json").status_code == 200
+        [body] = live.bodies()
+        assert (body["style"]["footer"], body["style"]["name"], body["style"]["logo"]) == ("Straße 1", "", "")
+        assert team.patch(STYLE_URL, {"font": "source_serif"}, format="json").status_code == 200
+        assert len(live.bodies()) == 1 and live.logo_calls() == []
+
+    @pytest.mark.parametrize("answer", [requests.ConnectionError(), requests.Timeout(), (503, {"error": "busy"})])
+    def test_saving_works_when_nobody_can_check(self, team, live, answer):
+        live.answer = answer
+        assert team.patch(STYLE_URL, {"footer": "Straße 1"}, format="json").status_code == 200
+        assert DocumentStyle.objects.get().footer == "Straße 1"
+
+    def test_saving_works_without_the_live_app(self, team, live, settings):
+        settings.LIVE_URL = None
+        assert team.patch(STYLE_URL, {"footer": "Straße 1"}, format="json").status_code == 200
+
+
 @pytest.mark.django_db(transaction=True)
 class TestSavingAtTheSameMoment:
     def test_one_look_per_workspace(self, ws):
@@ -481,7 +518,15 @@ def _store(record, **kwargs):
     from plane.utils.documents import store_document
 
     return store_document(
-        record, **{"template": "sample", "data": SAMPLE, "filename": "Sample.pdf", "sent_by": None, **kwargs}
+        record,
+        **{
+            "template": "sample",
+            "data": SAMPLE,
+            "filename": "Sample.pdf",
+            "sent_by": None,
+            "language": "en",
+            **kwargs,
+        },
     )
 
 
@@ -519,6 +564,36 @@ class TestDrawing:
 
         render_pdf(ws, "sample", {"amount": Decimal("12345678901234.50"), "date": date(2026, 12, 23)})
         assert live.bodies()[0]["data"] == {"amount": "12345678901234.50", "date": "2026-12-23"}
+
+    @pytest.mark.parametrize(
+        "amount, text",
+        [
+            (Decimal("1200.00").normalize(), "1200"),
+            (Decimal("0.00") * Decimal("0.00000001"), "0.0000000000"),
+            (Decimal("-1E+3"), "-1000"),
+        ],
+    )
+    def test_no_amount_is_written_with_an_exponent(self, record, live, amount, text):
+        """The live app takes plain digits only."""
+        document = _store(record, data={"amount": amount})
+        assert live.bodies()[0]["data"] == document.data == {"amount": text}
+
+    def test_it_says_where_the_letters_are(self, ws, live, files):
+        from plane.utils.documents import DocumentError, render_pdf
+
+        PortalSettings.objects.create(workspace=ws, name="סטודיו")
+        live.answer = (422, {"error": "unsupported_characters", "characters": "סט"})
+        with pytest.raises(DocumentError) as error:
+            render_pdf(ws, "sample", SAMPLE)
+        assert str(error.value) == (
+            "The PDF can't show these letters in the name of your workspace or portal: ס ט. "
+            "Add a logo in the general settings, and it's shown in place of the name."
+        )
+        # With a logo the name isn't on the page, so the letters are somewhere else
+        _stored_logo(ws, files)
+        with pytest.raises(DocumentError) as error:
+            render_pdf(ws, "sample", SAMPLE)
+        assert str(error.value) == "The PDF can't show these letters: ס ט. Change them and try again."
 
     @pytest.mark.parametrize(
         "answer, text",
@@ -615,6 +690,13 @@ class TestStoring:
         assert file.asset.name.startswith(f"{ws.id}/documents/")
         assert (file.entity_type, file.workspace, file.size) == (SENT_DOCUMENT_ENTITY, ws, len(PDF))
         assert file.is_uploaded and file.project is None and file.created_by is None
+
+    def test_the_language_is_never_forgotten(self, record, live):
+        """A German client would get an English invoice, and nobody would see it before it's sent."""
+        from plane.utils.documents import store_document
+
+        with pytest.raises(TypeError, match="language"):
+            store_document(record, template="sample", data=SAMPLE, filename="Sample.pdf", sent_by=None)
 
     def test_the_file_has_no_owner_inside_a_request(self, ws, record, live):
         """Older file addresses open a file for whoever made it."""
@@ -815,6 +897,21 @@ class TestPreview:
     def test_a_strange_language_becomes_english(self, team, live, language):
         assert team.post(PREVIEW_URL, {"language": language}, format="json").status_code == 200
         assert live.bodies()[0]["language"] == "en"
+
+    def test_it_shows_the_currency_of_the_workspace(self, team, ws, live):
+        ws.currency = "EUR"
+        ws.save()
+        team.post(PREVIEW_URL, {}, format="json")
+        assert live.bodies()[0]["data"]["currency"] == "EUR"
+
+    def test_nobody_fills_the_queue_for_everyone(self, team, ws, other, live):
+        """All workspaces share it, so one person gets a limited number a minute."""
+        statuses = [team.post(PREVIEW_URL, {}, format="json").status_code for _ in range(31)]
+        assert statuses == [200] * 30 + [429]
+        # Saving and other people go on
+        assert team.patch(STYLE_URL, {"footer": "Straße 1"}, format="json").status_code == 200
+        theirs = PREVIEW_URL.replace("northside", "southside")
+        assert _client(other.owner).post(theirs, {}, format="json").status_code == 200
 
     def test_when_it_cannot_be_drawn(self, team, live):
         live.answer = (503, {"error": "busy"})

@@ -144,6 +144,11 @@ def approvers(*company_ids):
     ).select_related("user")
 
 
+def approver_names(company_id):
+    """Their names, once for someone who's on the list with two addresses."""
+    return list({contact.user_id: person_name(contact.user) for contact in approvers(company_id)}.values())
+
+
 def portal_settings_data(workspace):
     row = PortalSettings.objects.filter(workspace=workspace).first() or PortalSettings()
     return {
@@ -449,17 +454,18 @@ def claim_client_contacts(user):
 def invite_contact(contact):
     """Let a contact into the portal, with a new link. The caller sends the email.
 
-    The first person invited at a client can approve work and handles invoices, until an admin changes it.
+    The first person ever invited at a client handles invoices, until an admin changes it. People who have left
+    the list count too: whoever comes after them doesn't get to see amounts by accident.
     """
     with transaction.atomic():
         # Of two invitations at once, one is the first
         ClientCompany.objects.select_for_update().get(pk=contact.company_id)
         contact.refresh_from_db()
-        if not ClientContact.objects.filter(company_id=contact.company_id, invited_at__isnull=False).exists():
-            contact.can_approve = contact.handles_invoices = True
+        if not ClientContact.all_objects.filter(company_id=contact.company_id, invited_at__isnull=False).exists():
+            contact.handles_invoices = True
         contact.token = get_contact_token()
         contact.invited_at = contact.invited_at or timezone.now()
-        contact.save(update_fields=["token", "invited_at", "can_approve", "handles_invoices"])
+        contact.save(update_fields=["token", "invited_at", "handles_invoices"])
 
 
 def companies_for_project(project_id):

@@ -61,7 +61,7 @@ from plane.utils.client_portal import (
     REVIEW_COMMENT_SOURCE,
     PortalError,
     active_contacts,
-    approvers,
+    approver_names,
     can_open_file,
     clean_answers,
     comment_data,
@@ -136,13 +136,15 @@ class PortalBaseView(BaseAPIView):
         except ValueError:
             return []
 
-    def contact_for(self, company_id):
-        """The reader as a contact of this company, with their switches. None in a preview."""
-        return next((contact for contact in self.contacts if contact.company_id == company_id), None)
+    def has_switch(self, company_id, switch):
+        """Whether ``can_approve`` or ``handles_invoices`` is on for the reader at this company. Never in a preview.
+
+        One person can be on the list with two addresses, then either one counts.
+        """
+        return any(getattr(contact, switch) for contact in self.contacts if contact.company_id == company_id)
 
     def can_answer(self, item):
-        contact = self.contact_for(item.company_id)
-        return contact is not None and contact.can_approve
+        return self.has_switch(item.company_id, "can_approve")
 
     @property
     def items(self):
@@ -160,7 +162,7 @@ class PortalBaseView(BaseAPIView):
             {
                 **item_detail_data(item, self.workspace.slug),
                 "can_answer": self.can_answer(item),
-                "approvers": [person_name(contact.user) for contact in approvers(item.company_id)],
+                "approvers": approver_names(item.company_id),
             },
             status=status_code,
         )
@@ -483,7 +485,7 @@ class PortalReviewEndpoint(PortalBaseView):
         """Approve a version or ask for changes. The first answer counts and can't be changed."""
         item = self.get_item(item_id)
         if not self.can_answer(item):
-            names = [person_name(contact.user) for contact in approvers(item.company_id)]
+            names = approver_names(item.company_id)
             message = (
                 f"{' or '.join(names)} can answer this. You can leave a comment."
                 if names
