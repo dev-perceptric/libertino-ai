@@ -293,3 +293,41 @@ def test_every_change_is_recorded(admin):
     assert [call.args[1] for call in record.call_args_list] == ["created", "updated", "deleted"]
     [change] = record.call_args_list[1].kwargs["changes"]
     assert (change.field, change.old, change.new) == ("name", "Hours by project", "Other name")
+
+
+def test_the_history_never_says_who_gets_it(admin, omar, mia):
+    """Everyone who can open a report can read its history."""
+    with mock.patch("plane.app.views.reports.record_activity") as record:
+        saved = _save(admin, sharing="people", people=[str(omar.id)])
+        _patch(admin, saved, people=[str(mia.id)])
+        daily = {"every": "day", "time": "09:00", "format": "csv", "people": [str(omar.id)]}
+        path = f"{REPORTS}{saved['id']}/schedule/"
+        assert admin.put(path, daily, format="json").status_code == 200
+        outside = {**daily, "emails": ["books@office.test"], "confirms_outside": True, "version": saved["version"]}
+        assert admin.put(path, outside, format="json").status_code == 200
+        admin.delete(path)
+    changes = [change for call in record.call_args_list for change in call.kwargs.get("changes", ())]
+    told = str([(change.field, change.old, change.new) for change in changes])
+    for secret in (str(omar.id), str(mia.id), "books@office.test"):
+        assert secret not in told
+    # That it changed is still there, also when one person takes the place of another
+    [shared] = record.call_args_list[1].kwargs["changes"]
+    assert (shared.field, shared.old, shared.new) == ("people_count", 1, 1)
+    [sent] = record.call_args_list[3].kwargs["changes"]
+    assert (sent.field, sent.old, sent.new) == ("schedule.emails_count", 0, 1)
+
+
+def test_a_report_goes_with_its_project(admin, eager, tess, web, shop, django_capture_on_commit_callbacks):
+    """Without its project it would count every other one."""
+    log_time(make_issue(web), tess, 60)
+    log_time(make_issue(shop), tess, 600)
+    placed, own = _save(admin, project_id=str(web.id), sharing="team"), _save(admin, name="Everything")
+    schedule = {"every": "day", "time": "09:00", "format": "csv", "people": [str(tess.id)]}
+    assert admin.put(f"{REPORTS}{placed['id']}/schedule/", schedule, format="json").status_code == 200
+    with django_capture_on_commit_callbacks(execute=True):
+        assert admin.delete(f"/api/workspaces/northside/projects/{web.id}/").status_code == 204
+    assert _names(admin) == ["Everything"]
+    body = {"report_id": placed["id"], "today": TODAY.isoformat()}
+    assert admin.post(f"{REPORTS}run/", body, format="json").status_code == 404
+    assert not ReportSchedule.objects.exists()
+    assert admin.get(f"{REPORTS}{own['id']}/").status_code == 200

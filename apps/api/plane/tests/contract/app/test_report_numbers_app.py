@@ -5,7 +5,7 @@
 """The numbers in a report: the same as elsewhere in the app, and the same as the list behind them."""
 
 from dataclasses import replace
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 from django.utils import timezone as django_timezone
@@ -528,6 +528,88 @@ class TestCharts:
             ("2026-12-01", 60),
         ]
         assert len(rows) == 12
+
+    def test_a_line_keeps_every_day_of_a_year(self, ws, tess, web):
+        issue = make_issue(web)
+        for back in range(360):
+            log_time(issue, tess, 10, day=TODAY - timedelta(days=back))
+        chart = {"kind": "line", "column": "minutes"}
+        definition = _define("hours", ["minutes"], ["day"], chart=chart, period={"key": "last_12_months"})
+        chart = _run(definition, tess, ws)["chart"]
+        assert (len(chart["rows"]), chart["rows"][-1]["key"]) == (365, "2026-12-22")
+        assert sum(row["value"] for row in chart["rows"]) == chart["total"] == 3600
+        assert chart["is_too_long"] is False
+
+    def test_too_many_dates_say_so(self, ws, tess, web):
+        log_time(make_issue(web), tess, 10)
+        period = {"key": "custom", "start": "2020-01-01", "end": "2026-12-31"}
+        for kind in ("line", "bars"):
+            chart = {"kind": kind, "column": "minutes"}
+            answer = _run(_define("hours", ["minutes"], ["day"], chart=chart, period=period), tess, ws)
+            assert answer["chart"] == {"total": 10, "rows": [], "rest": None, "is_too_long": True}
+            # The table has them
+            assert answer["total"] == 1
+
+    @pytest.mark.parametrize("kind", ["bars", "donut"])
+    def test_what_does_not_fit_is_added_up(self, agency, tess, monkeypatch, kind):
+        monkeypatch.setattr("plane.utils.reporting.query.MAX_CHART_ROWS", 2)
+        chart = {"kind": kind, "column": "minutes"}
+        found = _run(_define("hours", ["minutes"], ["project"], chart=chart), tess, agency)["chart"]
+        values = [row["value"] for row in found["rows"]]
+        assert len(values) == 2 and found["rest"]["count"] == 4
+        assert sum(values) + found["rest"]["value"] == found["total"] == 423
+
+    def test_shares_are_never_added_up(self, agency, tess, monkeypatch):
+        monkeypatch.setattr("plane.utils.reporting.query.MAX_CHART_ROWS", 2)
+        chart = {"kind": "bars", "column": "billable_share"}
+        found = _run(_define("hours", ["billable_share"], ["project"], chart=chart), tess, agency)["chart"]
+        assert found["rest"] == {"count": 4, "value": None}
+
+    def test_the_other_period_has_the_same_rows(self, agency, tess, monkeypatch):
+        """Also when they'd be too small there to make it."""
+        monkeypatch.setattr("plane.utils.reporting.query.MAX_CHART_ROWS", 1)
+        chart = {"kind": "bars", "column": "minutes"}
+        definition = _define("hours", ["minutes"], ["person"], chart=chart, period={"key": "last_30_days"})
+        answer = _run(definition, tess, agency, compare="previous")
+        [row], [before] = answer["chart"]["rows"], answer["compare"]["rows"]
+        # Omar worked most now, and Tess had 15 minutes to his none before
+        assert row["name"] == "Omar Reyes" and before["name"] == "Omar Reyes"
+
+    def test_bars_over_time_have_no_holes_and_keep_their_order(self, ws, tess, web):
+        issue = make_issue(web)
+        for day, minutes in ((date(2026, 11, 3), 5), (date(2026, 11, 17), 6), (date(2026, 12, 15), 90)):
+            log_time(issue, tess, minutes, day=day)
+        log_time(issue, tess, 30, day=date(2026, 12, 21))
+        sort = {"column": "minutes", "descending": True}
+        for kind in ("bars", "line"):
+            chart = {"kind": kind, "column": "minutes"}
+            definition = _define("hours", ["minutes"], ["week"], chart=chart, sort=sort)
+            answer = _run(definition, tess, ws, compare="previous")
+            # The table is sorted, and the chart goes from old to new
+            assert [row["values"]["minutes"] for row in answer["rows"]] == [90, 30]
+            assert [(row["key"], row["value"]) for row in answer["chart"]["rows"]] == [
+                ("2026-11-30", 0),
+                ("2026-12-07", 0),
+                ("2026-12-14", 90),
+                ("2026-12-21", 30),
+            ]
+            assert [row["value"] for row in answer["compare"]["rows"]] == [0, 5, 0, 6]
+
+    def test_bars_start_with_the_highest(self, agency, tess, monkeypatch):
+        """Whatever the table is sorted by, unless that's the number in the chart."""
+
+        def values(definition):
+            return [row["value"] for row in _run(definition, tess, agency)["chart"]["rows"]]
+
+        chart = {"kind": "bars", "column": "minutes"}
+        clients = _define("clients", ["client", "minutes"], chart=chart)
+        assert values(clients) == [167, 146] == sorted(values(clients), reverse=True)
+        by_name = {"column": "client", "descending": False}
+        assert values({**clients, "sort": by_name}) == [167, 146]
+        up = {"column": "minutes", "descending": False}
+        assert values({**clients, "sort": up}) == [146, 167]
+        by_project = _define("hours", ["entries", "minutes"], ["project"], chart=chart)
+        assert values(by_project) == sorted(values(by_project), reverse=True)
 
     def test_a_table_has_no_chart(self, agency, tess):
         assert _run(_define("hours", ["minutes"], ["client"]), tess, agency)["chart"] is None

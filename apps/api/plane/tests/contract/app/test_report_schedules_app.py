@@ -20,6 +20,7 @@ from plane.tests.contract.app.report_fixtures import *  # noqa: F403
 from plane.tests.contract.app.report_fixtures import (
     REPORTS,
     client_for,
+    give_to_client,
     log_time,
     make_issue,
     make_member,
@@ -295,6 +296,87 @@ class TestSaving:
         assert _put(admin, report, emails=["cleo@both.test"], confirms_outside=True).status_code == 200
 
 
+    @pytest.fixture
+    def cleo(self, riverside):
+        user = UserFactory(email="cleo@old.test")
+        return ClientContact.objects.create(company=riverside, name="Cleo", email="cleo@old.test", user=user)
+
+    def _only(self, company):
+        return [{"field": "client", "op": "is", "value": [str(company.id)]}]
+
+    def test_a_contact_stays_one_with_another_sign_in_address(self, admin, tess, cleo, riverside, report, send):
+        cleo.user.email = "Cleo@New.test"
+        cleo.user.save()
+        for email in ("cleo@old.test", "cleo@new.test"):
+            response = _put(admin, report, emails=[email], confirms_outside=True)
+            assert response.status_code == 400 and "contact at Riverside" in response.json()["error"]
+        # It was fine when it was set up, and she took this address later
+        cleo.user.email = "cleo@old.test"
+        cleo.user.save()
+        _saved(admin, report, emails=["cleo@new.test"], confirms_outside=True)
+        cleo.user.email = "cleo@new.test"
+        cleo.user.save()
+        [note] = send()
+        assert note.to == [tess.email] and "contact at Riverside" in _html(note)
+
+    @pytest.mark.parametrize("by_sign_in", [False, True])
+    def test_someone_who_is_no_contact_anymore_gets_nothing(
+        self, admin, tess, cleo, riverside, report, send, by_sign_in
+    ):
+        if by_sign_in:
+            cleo.user.email = "cleo@new.test"
+            cleo.user.save()
+        email = cleo.user.email
+        Report.objects.filter(pk=report.pk).update(filters=self._only(riverside))
+        _saved(admin, report, emails=[email], confirms_outside=True)
+        assert [message.to for message in send()] == [[email]]
+        path = f"/api/workspaces/northside/clients/{riverside.id}/contacts/{cleo.id}/"
+        assert admin.delete(path).status_code in (200, 204)
+        ReportSchedule.objects.update(next_at=DUE)
+        [note] = send()
+        assert note.to == [tess.email]
+        assert f"{email} isn&#x27;t a contact at Riverside anymore" in _html(note)
+        # Long after, when nothing of her is left
+        ClientContact.all_objects.all().delete()
+        ReportSchedule.objects.update(next_at=DUE)
+        assert [message.to for message in send()] == [[tess.email]]
+        # An admin can still say yes, such as for a bookkeeper who left the client
+        _saved(admin, report, emails=[email], confirms_outside=True)
+        assert [message.to for message in send()] == [[email]]
+
+    def test_a_contact_never_gets_work_that_is_not_shared(self, admin, tess, web, riverside, cleo, report, send):
+        shared, hidden = make_issue(web, name="Homepage"), make_issue(web, name="Our mistake")
+        give_to_client(shared, riverside)
+        give_to_client(hidden, riverside, is_shared=False)
+        log_time(hidden, tess, 5, day=date(2026, 11, 5))
+
+        def put(**definition):
+            Report.objects.filter(pk=report.pk).update(**{**DEFINITION, "groups": [], **definition})
+            return _put(admin, report, emails=[cleo.email], confirms_outside=True)
+
+        only = self._only(riverside)
+        work = {"source": "work_items", "date": "", "period": {}, "columns": ["work_item", "is_shared", "person"]}
+        is_shared = {"field": "is_shared", "op": "is", "value": True}
+        named = {"field": "work_item", "op": "contains", "value": "mistake"}
+        for refused in (
+            {**work, "filters": only},
+            {**work, "filters": [*only, {**is_shared, "value": False}]},
+            {"filters": only, "columns": ["work_item", "minutes"]},
+            {"filters": only, "columns": ["minutes"], "groups": ["work_item"]},
+            {"filters": [*only, named], "columns": ["minutes"]},
+        ):
+            response = put(**refused)
+            assert response.status_code == 400, refused
+            assert "shared" in response.json()["error"]
+        assert put(**work, filters=[*only, is_shared]).status_code == 200
+        ReportSchedule.objects.update(next_at=DUE)
+        [message] = send()
+        assert "Homepage" in _html(message) and "Our mistake" not in _html(message)
+        assert b"Our mistake" not in message.attachments[0][1]
+        # Hours without titles are fine
+        assert put(filters=only, columns=["date", "minutes"]).status_code == 200
+
+
 class TestSending:
     def test_each_person_gets_their_own_numbers(self, admin, tess, omar, report, send):
         _saved(admin, report, people=[str(tess.id), str(omar.id)], emails=["books@office.test"], confirms_outside=True)
@@ -448,11 +530,58 @@ class TestOutside:
             response = _put(admin, his, emails=["books@office.test"], confirms_outside=True, version=version)
             assert response.status_code == 409 and response.json()["code"] == "changed"
         assert not ReportSchedule.objects.exists()
-        # A new name leaves the numbers alone
+        # The name is on the email too
         seen = admin.get(f"{REPORTS}{his.id}/").json()["version"]
         self._change(member, his, name="Still his")
         response = _put(admin, his, emails=["books@office.test"], confirms_outside=True, version=seen)
-        assert response.status_code == 200, response.data
+        assert response.status_code == 409 and response.json()["code"] == "changed"
+        self._change(member, his, text="For Mondays")
+        assert _put(admin, his, emails=["books@office.test"], confirms_outside=True).status_code == 200
+
+    def test_a_name_someone_else_gave_it_waits(self, admin, member, tess, his, send):
+        _saved(admin, his, emails=["books@office.test"], confirms_outside=True)
+        self._change(member, his, name="Harbor pays 95 an hour")
+        assert admin.get(_path(his)).json()["needs_confirming"] is True
+        assert [message.to for message in send()] == [[tess.email]]
+        # Changing what it counts says nothing about the name
+        by_person = {**DEFINITION, "groups": ["person"]}
+        self._change(admin, his, definition=by_person, project_id=None)
+        assert [message.to for message in self._again(send)] == [[tess.email]]
+        self._change(admin, his, name="Hours")
+        [message] = self._again(send)
+        assert message.to == ["books@office.test"] and message.subject.startswith("Hours, ")
+
+    def test_its_maker_changes_when_it_goes_and_leaves_the_addresses(self, admin, member, tess, omar, his, send):
+        books = {"emails": ["books@office.test"]}
+        _saved(admin, his, **books, confirms_outside=True)
+        later = _put(member, his, **books, time="10:00", people=[str(omar.id)])
+        assert later.status_code == 200, later.data
+        # It still goes out with the numbers of the admin who agreed
+        assert (later.json()["time"], later.json()["owner_name"]) == ("10:00", "Tess Hill")
+        assert {message.to[0] for message in self._again(send)} == {omar.email, "books@office.test"}
+        assert _put(member, his, **books, state="off").status_code == 200
+        assert self._again(send) == []
+        assert _put(member, his, **books).json()["needs_confirming"] is False
+        assert [message.to for message in self._again(send)] == [["books@office.test"]]
+        for emails in (["other@office.test"], ["books@office.test", "other@office.test"]):
+            assert _put(member, his, emails=emails, confirms_outside=True).status_code == 403
+        # What he changes in the report still waits for the admin, also after he saves this again
+        self._change(member, his, definition={**DEFINITION, "groups": ["person"]})
+        assert _put(member, his, **books).json()["needs_confirming"] is True
+        assert [message.to for message in self._again(send)] == [[tess.email]]
+
+    def test_a_member_cannot_turn_on_what_an_admin_paused(self, admin, member, tess, his, send):
+        books = {"emails": ["books@office.test"]}
+        _saved(admin, his, **books, confirms_outside=True)
+        assert _put(admin, his, **books, state="off").status_code == 200
+        assert _put(member, his, **books).json()["needs_confirming"] is True
+        assert [message.to for message in self._again(send)] == [[tess.email]]
+
+    def test_a_member_cannot_keep_addresses_nobody_answers_for(self, admin, member, tess, ws, his):
+        books = {"emails": ["books@office.test"]}
+        _saved(admin, his, **books, confirms_outside=True)
+        ws.workspace_member.filter(member=tess).update(role=15)
+        assert _put(member, his, **books, time="10:00").status_code == 403
 
     def test_a_project_someone_else_took_out_waits(self, admin, mona, tess, his, web, send):
         self._change(admin, his, project_id=str(web.id))
