@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { observer } from "mobx-react";
 // plane imports
@@ -60,11 +60,13 @@ const CorrectForm = observer(function CorrectForm(props: Props & { row: TTimeOff
   // states
   const [kindId, setKindId] = useState(row.sums[0]?.kind.id ?? "");
   const [numbers, setNumbers] = useState(() => getNumbers(row.sums[0]));
-  /** The day they started, and the yearly number their share was worked out with. */
-  const [start, setStart] = useState<{ day: string; own: string } | null>(null);
+  /** The day they started, and the yearly number their share was worked out with. None while that didn't work. */
+  const [start, setStart] = useState<{ day: string; own?: string } | null>(null);
   const [note, setNote] = useState("");
   const [errors, setErrors] = useState<{ numbers?: string; note?: string }>({});
   const [isSaving, setIsSaving] = useState(false);
+  /** The share that's being worked out. Its amount, or nothing when that didn't work. */
+  const nextShare = useRef<Promise<string | undefined> | null>(null);
   // hooks
   const { data: userProfile } = useUserProfile();
   const reload = useReloadAll(workspaceSlug);
@@ -78,35 +80,51 @@ const CorrectForm = observer(function CorrectForm(props: Props & { row: TTimeOff
   const change = (changes: Partial<TNumbers>) => {
     setNumbers({ ...numbers, ...changes });
     setErrors({ ...errors, numbers: undefined });
+    // A number they type themselves counts more than the share
+    if (changes.amount !== undefined) {
+      nextShare.current = null;
+      if (start) setStart({ ...start, own: numbers.own });
+    }
+  };
+
+  const getShare = async (day: string): Promise<string | undefined> => {
+    try {
+      return String(await timeOffService.share(workspaceSlug, kindId, day, toDays(numbers.own)));
+    } catch (error) {
+      setErrors({ numbers: getErrorMessage(error, t("client_portal.common.try_again")) });
+      return undefined;
+    }
   };
 
   /** Their share from that day on: of their own number, or else of everyone's. */
   const fillShare = async (day: string) => {
+    const share = getShare(day);
+    nextShare.current = share;
     setStart({ day, own: numbers.own });
-    try {
-      const amount = await timeOffService.share(workspaceSlug, kindId, day, toDays(numbers.own));
-      setNumbers((current) => ({ ...current, amount: String(amount) }));
-    } catch (error) {
-      setErrors({ numbers: getErrorMessage(error, t("client_portal.common.try_again")) });
-    }
+    const amount = await share;
+    // Another day, number or kind was picked in the meantime
+    if (nextShare.current !== share) return;
+    nextShare.current = null;
+    if (amount === undefined) setStart({ day });
+    else setNumbers((current) => ({ ...current, amount }));
   };
 
   const handleStart = (date: Date | null) => {
     if (date) void fillShare(toPayloadDate(date));
   };
 
-  const handleOwnBlur = () => {
+  const refreshShare = () => {
     if (start && start.own !== numbers.own) void fillShare(start.day);
   };
 
   /** Only what changed, or nothing when a number doesn't work. */
-  const getChanges = (): Partial<TTimeOffCorrection> | undefined => {
-    const amount = toDays(numbers.amount);
+  const getChanges = (given = numbers.amount): Partial<TTimeOffCorrection> | undefined => {
+    const amount = toDays(given);
     const carried = toDays(numbers.carried);
     const own = numbers.own.trim() ? toDays(numbers.own) : null;
     if (amount === undefined || carried === undefined || own === undefined) return undefined;
     return {
-      ...(numbers.amount === before.amount ? {} : { amount }),
+      ...(given === before.amount ? {} : { amount }),
       ...(numbers.carried === before.carried ? {} : { carried_over: carried }),
       ...(numbers.own === before.own ? {} : { own_per_year: own }),
     };
@@ -114,7 +132,7 @@ const CorrectForm = observer(function CorrectForm(props: Props & { row: TTimeOff
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const changes = getChanges();
+    let changes = getChanges();
     const found = {
       numbers: changes ? undefined : t("time_off.kinds.number_required"),
       note: note.trim() ? undefined : t("time_off.people.note_required"),
@@ -122,6 +140,16 @@ const CorrectForm = observer(function CorrectForm(props: Props & { row: TTimeOff
     setErrors(found);
     if (!changes || found.note) return;
     setIsSaving(true);
+    // Enter, or a quick click on Save, comes before the new share is there
+    refreshShare();
+    if (nextShare.current) {
+      const share = await nextShare.current;
+      changes = share === undefined ? undefined : getChanges(share);
+    }
+    if (!changes) {
+      setIsSaving(false);
+      return;
+    }
     try {
       await timeOffService.correct(workspaceSlug, {
         ...changes,
@@ -151,7 +179,7 @@ const CorrectForm = observer(function CorrectForm(props: Props & { row: TTimeOff
       hint={hint}
       value={numbers[name]}
       onChange={(e) => change({ [name]: e.target.value })}
-      onBlur={name === "own" ? handleOwnBlur : undefined}
+      onBlur={name === "own" ? refreshShare : undefined}
     />
   );
 
@@ -173,6 +201,7 @@ const CorrectForm = observer(function CorrectForm(props: Props & { row: TTimeOff
                   setKindId(id);
                   setNumbers(getNumbers(sums.find(({ kind }) => kind.id === id)));
                   setStart(null);
+                  nextShare.current = null;
                 }}
                 options={sums.map(({ kind }) => ({ value: kind.id, label: getName(kind) }))}
               />
