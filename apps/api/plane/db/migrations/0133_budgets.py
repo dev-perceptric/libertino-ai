@@ -8,7 +8,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("db", "0132_dashboard"),
     ]
@@ -48,15 +47,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -157,15 +152,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -226,15 +217,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -250,9 +237,7 @@ class Migration(migrations.Migration):
                 ("name", models.CharField(max_length=80)),
                 (
                     "price",
-                    models.DecimalField(
-                        blank=True, decimal_places=2, max_digits=14, null=True
-                    ),
+                    models.DecimalField(blank=True, decimal_places=2, max_digits=14, null=True),
                 ),
                 ("archived_at", models.DateTimeField(blank=True, null=True)),
                 (
@@ -300,15 +285,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -376,15 +357,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -463,15 +440,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -502,9 +475,7 @@ class Migration(migrations.Migration):
                 ("has_ceiling", models.BooleanField(default=False)),
                 (
                     "quantity",
-                    models.DecimalField(
-                        blank=True, decimal_places=2, max_digits=10, null=True
-                    ),
+                    models.DecimalField(blank=True, decimal_places=2, max_digits=10, null=True),
                 ),
                 (
                     "unit",
@@ -516,9 +487,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "price",
-                    models.DecimalField(
-                        blank=True, decimal_places=2, max_digits=14, null=True
-                    ),
+                    models.DecimalField(blank=True, decimal_places=2, max_digits=14, null=True),
                 ),
                 (
                     "discount",
@@ -604,15 +573,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -687,9 +652,7 @@ class Migration(migrations.Migration):
         ),
         migrations.AddIndex(
             model_name="budget",
-            index=models.Index(
-                fields=["project", "client", "state"], name="budget_project_client_idx"
-            ),
+            index=models.Index(fields=["project", "client", "state"], name="budget_project_client_idx"),
         ),
         migrations.AddConstraint(
             model_name="budget",
@@ -710,9 +673,7 @@ class Migration(migrations.Migration):
         migrations.AddConstraint(
             model_name="ratecard",
             constraint=models.UniqueConstraint(
-                condition=models.Q(
-                    ("client__isnull", False), ("deleted_at__isnull", True)
-                ),
+                condition=models.Q(("client__isnull", False), ("deleted_at__isnull", True)),
                 fields=("workspace", "client"),
                 name="rate_card_unique_client_when_deleted_at_null",
             ),
@@ -720,9 +681,7 @@ class Migration(migrations.Migration):
         migrations.AddConstraint(
             model_name="ratecard",
             constraint=models.UniqueConstraint(
-                condition=models.Q(
-                    ("client__isnull", True), ("deleted_at__isnull", True)
-                ),
+                condition=models.Q(("client__isnull", True), ("deleted_at__isnull", True)),
                 fields=("workspace",),
                 name="rate_card_one_for_workspace_when_deleted_at_null",
             ),
