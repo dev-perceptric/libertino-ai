@@ -4,6 +4,10 @@
 
 """The dates of a project that matter, the work behind them, and which client sees them."""
 
+# Python imports
+from datetime import timedelta
+from uuid import UUID
+
 # Django imports
 from django.db import transaction
 from django.db.models import Count, Exists, F, OuterRef, Prefetch, Q
@@ -24,6 +28,7 @@ from plane.db.models import (
 )
 from plane.utils.activity import changes_between, record_activity
 from plane.utils.client_portal import PortalError, companies_for_project
+from plane.utils.project_templates import TemplatePart
 
 MAX_WORK_ITEMS = 200
 WRONG_CLIENT = "This client isn't in this project."
@@ -236,7 +241,7 @@ def link_work_items(milestone, issue_ids):
     )
 
 
-def save_milestone(milestone, data, *, actor):
+def save_milestone(milestone, data, *, actor, source="app"):
     """Save checked input (see ``MilestoneSerializer``). Returns how many people at the client get a message.
 
     Call it in a transaction, and lock a milestone that exists already.
@@ -259,12 +264,12 @@ def save_milestone(milestone, data, *, actor):
     if "work_item_ids" in data:
         link_work_items(milestone, data["work_item_ids"])
     if is_new:
-        record_activity(milestone, "created", actor=actor)
+        record_activity(milestone, "created", actor=actor, source=source)
         return 0
     changes = changes_between(before, history_values(milestone))
     if changes:
         is_reached = any(change.field == "state" and change.new == MilestoneState.DONE for change in changes)
-        record_activity(milestone, "reached" if is_reached else "updated", actor=actor, changes=changes)
+        record_activity(milestone, "reached" if is_reached else "updated", actor=actor, changes=changes, source=source)
     if not data.get("tell_client") or milestone.company_id != old_company_id:
         return 0
     return tell_about_new_date(milestone, old_date, data.get("reason", ""))
@@ -296,3 +301,39 @@ def move_milestone(milestone, day, *, actor, tell_client=False, reason=""):
     with transaction.atomic():
         locked = Milestone.objects.select_for_update().get(pk=milestone.pk)
         return save_milestone(locked, {"date": day, "tell_client": tell_client, "reason": reason}, actor=actor)
+
+
+class MilestoneTemplatePart(TemplatePart):
+    """Milestones in a project template: days from the start, and never which client they were for."""
+
+    key = "milestones"
+
+    def collect(self, project, start):
+        return [
+            {
+                "name": milestone.name,
+                "days": (milestone.date - start).days,
+                "color": milestone.color,
+                "is_shared": milestone.is_shared,
+                "work_item_ids": [str(link.issue_id) for link in milestone.links.all()],
+            }
+            for milestone in team_milestones(project.id, project.workspace.slug)
+        ]
+
+    def create(self, project, items, ids, start, actor):
+        new_ids = {str(old): str(new) for old, new in ids.items()}
+        known = set(
+            map(str, Issue.issue_objects.filter(project=project, id__in=new_ids.values()).values_list("id", flat=True))
+        )
+        for item in items:
+            work = [new_ids[old] for old in item["work_item_ids"] if new_ids.get(old) in known]
+            data = {
+                "name": item["name"],
+                "date": start + timedelta(days=item["days"]),
+                "color": item["color"],
+                "work_item_ids": [UUID(issue_id) for issue_id in work],
+                # Shared ones go to the only client of the new project, if there is one
+                **({} if item["is_shared"] else {"company_id": None}),
+            }
+            with transaction.atomic():
+                save_milestone(Milestone(project=project), data, actor=actor, source="template")

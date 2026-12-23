@@ -31,6 +31,7 @@ from plane.db.models import (
     State,
 )
 from plane.utils.milestones import move_milestone
+from plane.utils.registry import TEMPLATE_PARTS, load
 from plane.tests.factories import (
     ProjectFactory,
     ProjectMemberFactory,
@@ -806,3 +807,77 @@ class TestMilestonesInThePortal:
         for _ in range(5):
             _add(admin, base)
         assert queries() == one
+
+
+class TestMilestonesInATemplate:
+    START, NEW_START = date(2027, 1, 4), date(2027, 3, 1)
+
+    @pytest.fixture
+    def part(self):
+        [part] = [part for part in load(TEMPLATE_PARTS) if part.key == "milestones"]
+        return part()
+
+    @pytest.fixture
+    def collected(self, part, admin, base, web, make_client):
+        """What a template keeps of a project with a milestone that's shared, done and linked to work."""
+        make_client("Acme", web)
+        self.old = _issue(web)
+        url = _add(admin, base, work_item_ids=[str(self.old.id)])
+        admin.patch(url, {"state": "done"}, format="json")
+        return part.collect(web, self.START)
+
+    def test_it_keeps_distances_and_no_client(self, collected):
+        assert collected == [
+            {
+                "name": "First design",
+                "days": 8,
+                "color": "#1d4ed8",
+                "is_shared": True,
+                "work_item_ids": [str(self.old.id)],
+            }
+        ]
+        assert "Acme" not in json.dumps(collected)
+
+    def test_a_new_project_gets_its_own_dates_work_and_client(
+        self, part, collected, admin, make_project, make_client, ws
+    ):
+        project = make_project("NEW")
+        lumen = make_client("Lumen", project)
+        new = _issue(project)
+        part.create(project, collected, {str(self.old.id): str(new.id)}, self.NEW_START, admin.user)
+        milestone = Milestone.objects.get(project=project)
+        assert (milestone.date, milestone.state, milestone.company) == (date(2027, 3, 9), "planned", lumen.company)
+        [row] = _listed(admin, f"/api/workspaces/northside/projects/{project.id}")
+        assert [item["id"] for item in row["items"]] == [str(new.id)]
+        assert _names(lumen) == ["First design"]
+
+    def test_with_no_client_or_several_nobody_is_picked(self, part, collected, admin, make_project, make_client):
+        alone, two = make_project("ALONE"), make_project("TWO")
+        make_client("Lumen", two), make_client("Dental", two)
+        for project in (alone, two):
+            part.create(project, collected, {}, self.NEW_START, admin.user)
+            assert Milestone.objects.get(project=project).company is None
+
+    def test_what_was_for_the_team_stays_with_the_team(self, part, admin, base, web, make_project, make_client):
+        make_client("Acme", web)
+        _add(admin, base, company_id=None)
+        [kept] = part.collect(web, self.START)
+        assert kept["is_shared"] is False
+        project = make_project("NEW")
+        make_client("Lumen", project)
+        part.create(project, [kept], {}, self.NEW_START, admin.user)
+        assert Milestone.objects.get(project=project).company is None
+
+    def test_work_that_did_not_come_along_is_left_out(self, part, collected, admin, make_project, other_ws_project):
+        project = make_project("NEW")
+        # Also when the list of new work names something that isn't in the new project
+        for ids in ({}, {str(self.old.id): str(_issue(other_ws_project).id)}):
+            part.create(project, collected, ids, self.NEW_START, admin.user)
+        assert Milestone.objects.filter(project=project).count() == 2
+        assert not MilestoneWorkItem.objects.filter(project=project).exists()
+
+    def test_the_history_says_it_came_from_a_template(self, part, collected, admin, make_project):
+        with mock.patch("plane.utils.milestones.record_activity") as record:
+            part.create(make_project("NEW"), collected, {}, self.NEW_START, admin.user)
+        [call] = record.call_args_list
+        assert (call.args[1], call.kwargs["source"], call.kwargs["actor"]) == ("created", "template", admin.user)

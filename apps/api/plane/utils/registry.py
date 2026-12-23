@@ -11,7 +11,9 @@ APPROVAL_KINDS = []
 EVENT_LISTENERS = []
 ABSENCES = []
 CLOSE_CHECKS = []
-TEMPLATE_PARTS = []
+TEMPLATE_PARTS = [
+    "plane.utils.milestones.MilestoneTemplatePart",
+]
 PORTAL_SECTIONS = []
 
 
