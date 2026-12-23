@@ -362,7 +362,7 @@
     "delete": {
       "action": "Sil",
       "title": "{name} silinsin mi?",
-      "description": "Paylaşılan herkes için kaybolur ve artık e-postayla gönderilmez. Onu gösteren panolar bu grafiği kaybeder.",
+      "description": "Paylaşılan herkes için kaybolur ve artık e-postayla gönderilmez. Onu gösteren dashbordlar bu grafiği kaybeder.",
       "failed": "Rapor silinemedi",
       "done": "{name} silindi"
     },

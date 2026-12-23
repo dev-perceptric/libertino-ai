@@ -295,7 +295,6 @@ class TestSaving:
         Report.objects.filter(pk=report.pk).update(filters=filters)
         assert _put(admin, report, emails=["cleo@both.test"], confirms_outside=True).status_code == 200
 
-
     @pytest.fixture
     def cleo(self, riverside):
         user = UserFactory(email="cleo@old.test")

@@ -362,7 +362,7 @@
     "delete": {
       "action": "Excluir",
       "title": "Excluir {name}?",
-      "description": "Ele some para todas as pessoas com quem está compartilhado e não será mais enviado por e-mail. Os painéis que o mostram perdem este gráfico.",
+      "description": "Ele some para todas as pessoas com quem está compartilhado e não será mais enviado por e-mail. Os dashboards que o mostram perdem este gráfico.",
       "failed": "O relatório não foi excluído",
       "done": "{name} foi excluído"
     },

@@ -108,7 +108,7 @@ export function ReportChartView(props: Props) {
           getBefore={
             compare
               ? ({ key }, index) =>
-                  // Dates never match, so the first one goes with the first one. Both have every date
+                  // Dates never match, so the first one goes with the first one
                   isTimeGroup(definition.groups[0])
                     ? compare.rows[index]?.value
                     : compare.rows.find((row) => row.key === key)?.value

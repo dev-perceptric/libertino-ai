@@ -362,7 +362,7 @@
     "delete": {
       "action": "Eliminar",
       "title": "¿Eliminar {name}?",
-      "description": "Desaparecerá para todas las personas con quienes está compartido y dejará de enviarse por correo. Los paneles que lo muestran perderán este gráfico.",
+      "description": "Desaparecerá para todas las personas con quienes está compartido y dejará de enviarse por correo. Los tableros que lo muestran perderán este gráfico.",
       "failed": "El informe no se eliminó",
       "done": "{name} se eliminó"
     },

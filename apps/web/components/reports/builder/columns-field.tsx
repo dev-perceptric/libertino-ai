@@ -13,7 +13,6 @@ import { useTranslation } from "@plane/i18n";
 import type { TReportSource } from "@plane/types";
 // local imports
 import { MAX_COLUMNS, useFieldLabel } from "../helper";
-import { useNextFocus } from "./use-next-focus";
 
 type Props = {
   source: TReportSource;
@@ -24,16 +23,12 @@ type Props = {
   onChange: (columns: string[]) => void;
 };
 
-/** A button that can't do more, such as move up at the top. It keeps the keyboard, which a disabled one drops. */
-const getOff = (isOff: boolean) => (isOff ? { "aria-disabled": true, className: "cursor-default opacity-50" } : {});
-
 /** Which columns the table has, and in what order. */
 export function ColumnsField(props: Props) {
   const { source, isSplit, columns, error, onChange } = props;
   // hooks
   const { t } = useTranslation();
   const getFieldLabel = useFieldLabel();
-  const { box, focusNext } = useNextFocus<HTMLOListElement>();
   // derived values
   const items = source.columns.filter(({ is_number }) => is_number || !isSplit).map(({ key }) => key);
 
@@ -44,12 +39,6 @@ export function ColumnsField(props: Props) {
         return index === other ? columns[place] : column;
       })
     );
-
-  const handleRemove = (place: number) => {
-    const next = Math.min(place, columns.length - 2);
-    focusNext((list) => [...(list.children[next]?.querySelectorAll("button") ?? [])].at(-1));
-    onChange(columns.filter((_, index) => index !== place));
-  };
 
   const handlePick = (picked: string[]) => {
     // New ones come last, so the order someone made stays
@@ -79,12 +68,9 @@ export function ColumnsField(props: Props) {
         empty={t("reports.filter.no_match")}
         error={error}
       />
-      <ol ref={box} className="flex flex-col">
+      <ol className="flex flex-col">
         {columns.map((column, index) => {
           const name = getFieldLabel(column);
-          const isFirst = index === 0;
-          const isLast = index === columns.length - 1;
-          const isOnly = columns.length === 1;
           return (
             <li key={column} className="flex items-center gap-1 py-0.5">
               <span className="min-w-0 flex-1 truncate text-body-sm-regular text-secondary" title={name}>
@@ -95,24 +81,24 @@ export function ColumnsField(props: Props) {
                 size="sm"
                 aria-label={t("reports.settings.move_up", { name })}
                 icon={<Icon icon={TopArrowOutline} />}
-                {...getOff(isFirst)}
-                onClick={() => !isFirst && swap(index, index - 1)}
+                disabled={index === 0}
+                onClick={() => swap(index, index - 1)}
               />
               <IconButton
                 variant="ghost"
                 size="sm"
                 aria-label={t("reports.settings.move_down", { name })}
                 icon={<Icon icon={ArrowDownOutline} />}
-                {...getOff(isLast)}
-                onClick={() => !isLast && swap(index, index + 1)}
+                disabled={index === columns.length - 1}
+                onClick={() => swap(index, index + 1)}
               />
               <IconButton
                 variant="ghost"
                 size="sm"
                 aria-label={t("reports.settings.remove_column", { name })}
                 icon={<Icon icon={CloseOutline} />}
-                {...getOff(isOnly)}
-                onClick={() => !isOnly && handleRemove(index)}
+                disabled={columns.length === 1}
+                onClick={() => onChange(columns.filter((item) => item !== column))}
               />
             </li>
           );

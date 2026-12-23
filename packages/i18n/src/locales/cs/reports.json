@@ -362,7 +362,7 @@
     "delete": {
       "action": "Smazat",
       "title": "Smazat {name}?",
-      "description": "Zmizí všem, se kterými je sdílený, a přestane se posílat e-mailem. Nástěnky, které ho zobrazují, o tento graf přijdou.",
+      "description": "Zmizí všem, se kterými je sdílený, a přestane se posílat e-mailem. Dashboardy, které ho zobrazují, o tento graf přijdou.",
       "failed": "Report se nepodařilo smazat",
       "done": "Smazáno: {name}"
     },

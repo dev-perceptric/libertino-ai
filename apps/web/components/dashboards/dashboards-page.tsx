@@ -33,7 +33,6 @@ import { showTimeError } from "@/components/time-tracking/helper";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 import { useDashboards } from "@/hooks/use-dashboards";
-import { useBackConfirmation } from "@/hooks/use-back-confirmation";
 import useReloadConfirmations from "@/hooks/use-reload-confirmation";
 // services
 import { TeamDashboardService } from "@/services/team-dashboard.service";
@@ -74,7 +73,6 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
   const { workspaceUserInfo } = useUserPermissions();
   const { data: dashboards, error, mutate, isAdmin, canView } = useDashboards(workspaceSlug);
   const { setShowAlert } = useReloadConfirmations(true, t("dashboards.discard.leave"));
-  useBackConfirmation(isEditing && isChanged, t("dashboards.discard.leave"));
   // derived values
   const saved = dashboards?.find(({ id }) => id === dashboardId) ?? dashboards?.[0];
   const dashboard = draft ?? saved;

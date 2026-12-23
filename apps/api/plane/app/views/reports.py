@@ -565,7 +565,8 @@ class ReportScheduleEndpoint(ReportEndpoint):
         if not data["emails"] or self.leaves_outside_alone(schedule, data):
             return None
         if not is_workspace_admin(self.request.user, slug):
-            raise ReportError("Only admins can send reports to people outside the team. Ask an admin to save this one.", "emails", status=403)
+            message = "Only admins can send reports to people outside the team. Ask an admin to save this one."
+            raise ReportError(message, "emails", status=403)
         problem = outside_problem(data["emails"], report.definition(), report.workspace)
         if problem:
             raise ReportError(problem, "emails")

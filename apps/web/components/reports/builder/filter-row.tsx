@@ -26,7 +26,6 @@ import type {
 // local imports
 import { isAboutNothing, isFilterComplete, MAX_FILTERS, useFieldLabel, useFilterText } from "../helper";
 import { FilterValue } from "./filter-value";
-import { useNextFocus } from "./use-next-focus";
 
 const DAY_OPS: Partial<Record<TReportFilterOp, string>> = { more: "after", less: "before" };
 const NUMBER_OPS: Partial<Record<TReportFilterOp, string>> = { more: "more_than", less: "less_than" };
@@ -119,25 +118,15 @@ export function FilterRow(props: Props) {
   // hooks
   const { t } = useTranslation();
   const getFieldLabel = useFieldLabel();
-  const { box, focusNext } = useNextFocus<HTMLDivElement>();
 
   const replace = (place: number, ...next: TReportFilter[]) =>
     onChange([...filters.slice(0, place), ...next, ...filters.slice(place + 1)]);
-
-  const handleRemove = (place: number) => {
-    // The next filter, or the button that adds one
-    focusNext((row) => {
-      const next = row.children[place];
-      return next?.matches("button") ? (next as HTMLElement) : next?.querySelector("button");
-    });
-    replace(place);
-  };
 
   const handleAdd = ({ key, kind, ops }: TReportField) =>
     onChange([...filters, { field: key, op: ops[0], value: kind === "bool" ? true : null }]);
 
   return (
-    <div ref={box} role="group" aria-label={t("reports.filter.label")} className="flex flex-wrap items-center gap-2">
+    <div role="group" aria-label={t("reports.filter.label")} className="flex flex-wrap items-center gap-2">
       {filters.map((filter, index) => {
         const field = source.filters.find(({ key }) => key === filter.field);
         return (
@@ -150,7 +139,7 @@ export function FilterRow(props: Props) {
               filter={filter}
               values={values}
               onChange={(next) => replace(index, next)}
-              onRemove={() => handleRemove(index)}
+              onRemove={() => replace(index)}
             />
           )
         );

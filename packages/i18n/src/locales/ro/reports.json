@@ -362,7 +362,7 @@
     "delete": {
       "action": "Ștergeți",
       "title": "Ștergeți {name}?",
-      "description": "Va dispărea pentru toți cei cu care este partajat și nu va mai fi trimis prin e-mail. Tablourile de bord care îl afișează vor pierde acest grafic.",
+      "description": "Va dispărea pentru toți cei cu care este partajat și nu va mai fi trimis prin e-mail. Dashboardurile care îl afișează vor pierde acest grafic.",
       "failed": "Raportul nu a fost șters",
       "done": "{name} a fost șters"
     },

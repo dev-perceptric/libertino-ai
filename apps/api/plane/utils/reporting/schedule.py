@@ -54,7 +54,7 @@ def _is_the_day(schedule, day):
 
 
 def contact_companies(workspace):
-    """The clients each contact belongs to, by address: the one they were invited with, and the one they sign in with."""
+    """The clients of each contact, by the address they were invited with and the one they sign in with."""
     companies = {}
     contacts = ClientContact.objects.filter(company__workspace=workspace, company__deleted_at__isnull=True)
     for contact in contacts.select_related("company", "user").order_by("company__name"):

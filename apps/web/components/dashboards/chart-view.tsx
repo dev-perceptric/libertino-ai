@@ -20,9 +20,6 @@ import { useChartValue, useRowLabel, useShortChartValue } from "./helper";
 
 const CHARTS = { number: NumberChart, bars: BarsChart, donut: DonutChart, line: LineChart };
 
-// A quarter can touch this many
-const MAX_WEEKS = 14;
-
 // The same as the progress bar on a project's overview
 const STATUS_COLORS: Record<string, string> = {
   todo: "text-placeholder",
@@ -67,8 +64,6 @@ export const ChartView = observer(function ChartView(props: {
             getLabel={getLabel}
             getColor={chart.split === "status" ? getStatusColor : undefined}
             getBefore={compare && getBefore}
-            isOverTime={chart.split === "week"}
-            maxBars={chart.split === "week" ? MAX_WEEKS : undefined}
           />
         )}
         {compare && (

@@ -362,7 +362,7 @@
     "delete": {
       "action": "Zmazať",
       "title": "Odstrániť {name}?",
-      "description": "Zmizne všetkým, s ktorými je zdieľaný, a prestane sa posielať e-mailom. Nástenky, ktoré ho zobrazujú, o tento graf prídu.",
+      "description": "Zmizne všetkým, s ktorými je zdieľaný, a prestane sa posielať e-mailom. Dešbordy, ktoré ho zobrazujú, o tento graf prídu.",
       "failed": "Report sa nepodarilo odstrániť",
       "done": "Odstránené: {name}"
     },

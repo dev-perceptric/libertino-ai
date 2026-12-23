@@ -30,13 +30,12 @@ import { showTimeError } from "@/components/time-tracking/helper";
 // hooks
 import { useAppRouter } from "@/hooks/use-app-router";
 import useDebounce from "@/hooks/use-debounce";
-import { useBackConfirmation } from "@/hooks/use-back-confirmation";
 import useReloadConfirmations from "@/hooks/use-reload-confirmation";
 import { useReloadReports, useReportResult } from "@/hooks/use-reports";
 // services
 import { ReportsService } from "@/services/reports.service";
 // local imports
-import { changeDefinition, getFinished, getReportUrl, isSameDefinition, useStartedName } from "../helper";
+import { changeDefinition, getFinished, getReportUrl, isSameDefinition } from "../helper";
 import { DeleteReportDialog, useCopyReport } from "../report-actions";
 import { SaveDialog } from "../save-dialog";
 import { ScheduleDialog } from "../schedule-dialog";
@@ -60,11 +59,9 @@ type TDialog = "details" | "sharing" | "delete" | "send" | "save" | "save_to_sen
 type Props = {
   workspaceSlug: string;
   catalog: TReportSources;
-  /** Only admins say yes to sending it outside the team */
-  isAdmin: boolean;
   /** Not there until it's saved */
   report?: TReport;
-  /** What it's called before it has a name, as long as it's still about the same */
+  /** What it's called before it has a name */
   startName: string;
   /** The report as it was saved, or the start someone picked */
   saved: TReportDefinition;
@@ -73,11 +70,10 @@ type Props = {
 
 /** A report and everything you can change about it. Each change shows its numbers right away. */
 export function ReportBuilder(props: Props) {
-  const { workspaceSlug, catalog, isAdmin, report, startName, saved, onSaved } = props;
+  const { workspaceSlug, catalog, report, startName, saved, onSaved } = props;
   // hooks
   const { t } = useTranslation();
   const router = useAppRouter();
-  const getStartedName = useStartedName();
   const opens = useSearchParams().get("open");
   // states
   const [draft, setDraft] = useState(saved);
@@ -89,7 +85,7 @@ export function ReportBuilder(props: Props) {
   const source = catalog.sources.find(({ key }) => key === draft.source) ?? catalog.sources[0];
   const finished = getFinished(draft);
   const isChanged = !isSameDefinition(finished, saved);
-  const name = report?.name ?? getStartedName(finished, { name: startName, definition: saved });
+  const name = report?.name ?? startName;
   const project = catalog.values.project.find(({ id }) => id === report?.project_id);
   const asked = useDebounce(JSON.stringify(finished), ASK_AFTER);
   const question = {
@@ -99,7 +95,6 @@ export function ReportBuilder(props: Props) {
   // more hooks
   const numbers = useReportResult(workspaceSlug, question, limit);
   const { setShowAlert } = useReloadConfirmations(true, t("reports.leave"));
-  useBackConfirmation(isChanged, t("reports.leave"));
   const reloadReports = useReloadReports();
   const copyReport = useCopyReport(workspaceSlug);
 
@@ -213,17 +208,15 @@ export function ReportBuilder(props: Props) {
                 variant="warning"
                 placement="inline"
                 title={t("reports.send.waits")}
-                description={t(isAdmin ? "reports.send.needs_confirming" : "reports.send.admin_confirms")}
+                description={t("reports.send.needs_confirming")}
                 actions={
-                  isAdmin && (
-                    <Button
-                      variant="secondary"
-                      size="md"
-                      stretch="auto"
-                      label={t("reports.send.check")}
-                      onClick={() => setDialog(SEND)}
-                    />
-                  )
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    stretch="auto"
+                    label={t("reports.send.check")}
+                    onClick={() => setDialog(SEND)}
+                  />
                 }
               />
             )}
@@ -298,7 +291,7 @@ export function ReportBuilder(props: Props) {
         workspaceSlug={workspaceSlug}
         part="all"
         definition={finished}
-        startName={name}
+        startName={startName}
         note={dialog === "save_to_send" ? t("reports.send.save_first") : undefined}
         isOpen={dialog === "save" || dialog === "save_to_send"}
         onClose={() => setDialog(undefined)}

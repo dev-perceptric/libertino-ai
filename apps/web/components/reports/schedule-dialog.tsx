@@ -22,7 +22,6 @@ import {
 } from "@makeplane/propel/components/dialog";
 import { InputField } from "@makeplane/propel/components/input-field";
 import { SelectField } from "@makeplane/propel/components/select-field";
-import { ConfirmDialog } from "@plane/blocks/dialog";
 import { setToast } from "@plane/blocks/toast";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
@@ -97,7 +96,6 @@ const ScheduleForm = observer(function ScheduleForm(props: Props & { schedule: T
   const [errors, setErrors] = useState<TErrors>({});
   const [busy, setBusy] = useState<"save" | "test" | "stop" | undefined>();
   const [outside, setOutside] = useState<string[] | undefined>();
-  const [isStopping, setIsStopping] = useState(false);
   // derived values
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
   const timeZone = schedule?.timezone ?? currentWorkspace?.timezone ?? "UTC";
@@ -148,11 +146,7 @@ const ScheduleForm = observer(function ScheduleForm(props: Props & { schedule: T
       void setSchedule(result, { revalidate: false });
       void reloadReport();
       void reloadReports();
-      setToast({
-        type: "success",
-        title: t(isPaused ? "reports.send.saved_paused" : "reports.send.saved"),
-        message: result.needs_confirming ? t("reports.send.admin_confirms") : undefined,
-      });
+      setToast({ type: "success", title: t(isPaused ? "reports.send.saved_paused" : "reports.send.saved") });
       onSaved();
       onClose();
     } catch (error) {
@@ -161,7 +155,7 @@ const ScheduleForm = observer(function ScheduleForm(props: Props & { schedule: T
       if (code === "outside") return;
       // Someone agrees to the numbers they've seen, so the changed ones have to show first
       if (code === "changed") void reloadReport();
-      if (field === "people" || (field === "emails" && isAdmin)) setErrors({ [field]: reason });
+      if (field === "people" || field === "emails") setErrors({ [field]: reason });
       else showError("reports.send.failed", error);
     } finally {
       setBusy(undefined);
@@ -195,7 +189,6 @@ const ScheduleForm = observer(function ScheduleForm(props: Props & { schedule: T
       onSaved();
       onClose();
     } catch (error) {
-      setIsStopping(false);
       showError("reports.send.stop_failed", error);
       setBusy(undefined);
     }
@@ -209,7 +202,7 @@ const ScheduleForm = observer(function ScheduleForm(props: Props & { schedule: T
 
   const getSubmitLabel = () => {
     if (!schedule || schedule.state === "stopped") return "reports.send.submit";
-    return schedule.needs_confirming && isAdmin ? "reports.send.confirm" : "reports.send.update";
+    return schedule.needs_confirming ? "reports.send.confirm" : "reports.send.update";
   };
 
   return (
@@ -231,9 +224,7 @@ const ScheduleForm = observer(function ScheduleForm(props: Props & { schedule: T
           <DialogBody tabIndex={0}>
             <div className="flex flex-col gap-5">
               {schedule?.needs_confirming && (
-                <p className="text-body-sm-regular text-secondary">
-                  {t(isAdmin ? "reports.send.needs_confirming" : "reports.send.admin_confirms")}
-                </p>
+                <p className="text-body-sm-regular text-secondary">{t("reports.send.needs_confirming")}</p>
               )}
               {/* On its own a select is wider than half of this */}
               <div className="grid grid-cols-1 gap-x-3 gap-y-5 sm:grid-cols-2 [&_button]:min-w-0">
@@ -294,11 +285,6 @@ const ScheduleForm = observer(function ScheduleForm(props: Props & { schedule: T
                 value={form.people}
                 onChange={(people) => change({ people })}
               />
-              {!isAdmin && emails && (
-                <p className="text-body-sm-regular break-words text-secondary">
-                  {t("reports.send.also_to", { emails })}
-                </p>
-              )}
               {isAdmin && (
                 <InputField
                   size="lg"
@@ -361,7 +347,8 @@ const ScheduleForm = observer(function ScheduleForm(props: Props & { schedule: T
                     size="md"
                     stretch="auto"
                     label={t("reports.send.stop")}
-                    onClick={() => setIsStopping(true)}
+                    loading={busy === "stop"}
+                    onClick={() => void handleStop()}
                   />
                 )}
               </div>
@@ -385,16 +372,6 @@ const ScheduleForm = observer(function ScheduleForm(props: Props & { schedule: T
         isSending={busy === "save"}
         onClose={() => setOutside(undefined)}
         onConfirm={() => void save(true)}
-      />
-      <ConfirmDialog
-        isOpen={isStopping}
-        title={t("reports.send.stop_title")}
-        content={t("reports.send.stop_description")}
-        primaryButtonText={{ loading: t("reports.send.stop"), default: t("reports.send.stop") }}
-        secondaryButtonText={t("reports.send.outside_back")}
-        isSubmitting={busy === "stop"}
-        handleClose={() => setIsStopping(false)}
-        handleSubmit={handleStop}
       />
     </>
   );

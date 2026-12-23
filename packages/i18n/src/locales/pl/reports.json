@@ -362,7 +362,7 @@
     "delete": {
       "action": "Usuń",
       "title": "Usunąć {name}?",
-      "description": "Zniknie u wszystkich, którym go udostępniono, i nie będzie już wysyłany e-mailem. Pulpity, które go pokazują, stracą ten wykres.",
+      "description": "Zniknie u wszystkich, którym go udostępniono, i nie będzie już wysyłany e-mailem. Daszbordy, które go pokazują, stracą ten wykres.",
       "failed": "Nie udało się usunąć raportu",
       "done": "Usunięto {name}"
     },
