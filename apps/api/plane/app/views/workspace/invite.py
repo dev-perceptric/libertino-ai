@@ -97,7 +97,9 @@ class WorkspaceInvitationsViewset(BaseViewSet):
             return Response(
                 {
                     "error": "Some users are already member of workspace",
-                    "workspace_users": WorkSpaceMemberSerializer(workspace_members, many=True).data,
+                    "workspace_users": WorkSpaceMemberSerializer(
+                        workspace_members, fields=("id", "member", "role"), many=True
+                    ).data,
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )

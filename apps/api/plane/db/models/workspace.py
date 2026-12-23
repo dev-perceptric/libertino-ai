@@ -138,7 +138,7 @@ class Workspace(BaseModel):
     timezone = models.CharField(max_length=255, default="UTC", choices=TIMEZONE_CHOICES)
     background_color = models.CharField(max_length=255, default=get_random_color)
     currency = models.CharField(max_length=3, default="USD")
-    # How long a day is, for prices per day
+    # How long a day is, for prices per day. A new budget copies it
     hours_per_day = models.DecimalField(max_digits=4, decimal_places=2, default=8)
 
     def __str__(self):

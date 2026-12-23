@@ -60,6 +60,17 @@ class EntrySerializer(serializers.Serializer):
         return value
 
 
+class DaySerializer(serializers.Serializer):
+    # The reader's own day, which a fixed price is earned by. Left out: the server's
+    today = serializers.DateField(required=False)
+
+    @classmethod
+    def read(cls, request):
+        serializer = cls(data=request.query_params)
+        serializer.is_valid(raise_exception=True)
+        return serializer.validated_data.get("today") or timezone.now().date()
+
+
 class ReportSerializer(serializers.Serializer):
     start = serializers.DateField()
     end = serializers.DateField()
@@ -172,9 +183,16 @@ def check_not_finished(line):
         refuse("This budget is finished, so its hours stay as they are. Reopen the budget to change them.")
 
 
-def entry_data(entry, client, can_edit, can_bill, worth):
+def billed_minutes(entry, client):
+    """What the client is billed. Nothing without a client, or for work that's included in a budget."""
+    is_included = entry.service is not None and entry.service.billing == Billing.NOT_BILLED
+    return 0 if client is None or is_included else entry.billable_minutes
+
+
+def entry_data(entry, client, can_edit, can_bill, worth, is_hidden=False):
+    """``is_hidden`` leaves out what the work was, for someone who isn't in its project."""
     is_open = entry.issue is not None and entry.issue.deleted_at is None
-    return {
+    data = {
         "id": str(entry.id),
         "issue_id": str(entry.issue_id) if is_open else None,
         "project_id": str(entry.project_id),
@@ -188,15 +206,18 @@ def entry_data(entry, client, can_edit, can_bill, worth):
         "note": entry.note,
         "is_billable": entry.is_billable,
         "billable_minutes": entry.billable_minutes,
+        "billed_minutes": billed_minutes(entry, client),
         "service_id": str(entry.service_id) if entry.service_id else None,
         "line_name": entry.service.name if entry.service else None,
         "budget_id": str(entry.service.budget_id) if entry.service else None,
         "budget_name": entry.service.budget.name if entry.service else None,
         "can_edit": can_edit,
         "can_bill": can_edit and can_bill,
+        "is_hidden": is_hidden,
         # Only for people who may see money
         **({"worth": worth_data(*worth) if worth else None} if worth is not False else {}),
     }
+    return {**data, "work_item": "", "note": "", "issue_id": None, "project_id": None} if is_hidden else data
 
 
 def worth_data(currency, amount):
@@ -210,6 +231,7 @@ def entries_data(entries, clients, user, slug, worths=None):
         editable_entries(user, slug).filter(id__in=[entry.id for entry in entries]).values_list("id", flat=True)
     )
     saver = EntrySaver(user, slug)
+    projects = None if saver.money.is_admin else team_project_ids(user, slug)
     return [
         entry_data(
             entry,
@@ -217,17 +239,18 @@ def entries_data(entries, clients, user, slug, worths=None):
             entry.id in editable_ids,
             saver.can_bill(entry.project_id),
             False if worths is None else worths.get(entry.id),
+            is_hidden=projects is not None and entry.project_id not in projects,
         )
         for entry in entries
     ]
 
 
-def worths_for(user, slug, entries, clients):
+def worths_for(user, slug, entries, clients, today):
     """What these entries are worth, or None for someone who sees no amounts."""
-    return entry_worths(entries, clients, timezone.now().date()) if Money(user, slug).sees_all else None
+    return entry_worths(entries, clients, today) if Money(user, slug).sees_all else None
 
 
-def work_item_time(issue, user, slug):
+def work_item_time(issue, user, slug, today):
     clients = ProjectClients(slug)
     client = work_item_client(issue, clients)
     entries = entries_with_client(slug).filter(issue=issue)
@@ -235,7 +258,7 @@ def work_item_time(issue, user, slug):
         # Without a client there is nobody to bill
         "client_name": client.name if client else None,
         "minutes": entries.aggregate(total=Sum("minutes"))["total"] or 0,
-        "entries": entries_data(entries, clients, user, slug, worths_for(user, slug, entries, clients)),
+        "entries": entries_data(entries, clients, user, slug, worths_for(user, slug, entries, clients, today)),
     }
 
 
@@ -243,15 +266,16 @@ class WorkItemTimeEndpoint(BaseAPIView):
     @allow_permission(TEAM)
     def get(self, request, slug, project_id, issue_id):
         issue = Issue.objects.get(pk=issue_id, project_id=project_id, workspace__slug=slug)
-        return Response(work_item_time(issue, request.user, slug))
+        return Response(work_item_time(issue, request.user, slug, DaySerializer.read(request)))
 
     @allow_permission(TEAM)
     def post(self, request, slug, project_id, issue_id):
         issue = Issue.objects.select_related("project").get(pk=issue_id, project_id=project_id, workspace__slug=slug)
         serializer = EntrySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        today = DaySerializer.read(request)
         add_time(issue, request.user, slug, serializer.validated_data)
-        return Response(work_item_time(issue, request.user, slug), status=status.HTTP_201_CREATED)
+        return Response(work_item_time(issue, request.user, slug, today), status=status.HTTP_201_CREATED)
 
 
 def add_time(issue, user, slug, data):
@@ -292,6 +316,7 @@ class WorkItemLineEndpoint(BaseAPIView):
                         "name": line.name,
                         "budget_id": str(line.budget_id),
                         "budget_name": line.budget.name,
+                        "budget_number": line.budget.number,
                         "left_minutes": left.get(line.id),
                     }
                     for line in lines
@@ -418,7 +443,7 @@ class TimeReportEndpoint(TimeReportBaseView):
 
     def worths(self, slug, entries, clients):
         """What the time is worth per client, project and person, in each currency."""
-        worths = worths_for(self.request.user, slug, entries, clients)
+        worths = worths_for(self.request.user, slug, entries, clients, DaySerializer.read(self.request))
         if worths is None:
             return None
         totals = defaultdict(lambda: defaultdict(Decimal))
@@ -439,7 +464,7 @@ class TimeEntriesEndpoint(TimeReportBaseView):
         if "client" in query:
             entries = clients.filter(entries, query["client"])
         page = entries.order_by("-date", "-created_at", "id")[query["offset"] : query["offset"] + query["limit"]]
-        worths = worths_for(request.user, slug, entries, clients)
+        worths = worths_for(request.user, slug, entries, clients, DaySerializer.read(request))
         return Response({"total": entries.count(), "entries": entries_data(page, clients, request.user, slug, worths)})
 
 

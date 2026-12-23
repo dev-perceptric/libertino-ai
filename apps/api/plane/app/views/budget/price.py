@@ -264,6 +264,8 @@ class LineSuggestionsEndpoint(PriceBaseView):
         budget = self.budget_to_change(budget_id, is_locked_when_finished=False)
         client = budget.client
         kinds = list(self.kinds(slug).filter(archived_at__isnull=True))
+        kind_ids = {kind.id for kind in kinds}
+        by_name = {kind.name.lower(): kind.id for kind in kinds}
         cards = {
             card.client_id: list(card.lines.all())
             for card in RateCard.objects.filter(workspace=budget.workspace).prefetch_related("lines")
@@ -281,6 +283,8 @@ class LineSuggestionsEndpoint(PriceBaseView):
             if name.lower() in names:
                 continue
             names.add(name.lower())
+            # A price called "Design" is for that kind of work, also when nobody said so
+            kind_id = kind_id if kind_id in kind_ids else by_name.get(name.lower())
             suggestions.append(
                 {
                     "name": name,

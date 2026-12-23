@@ -19,7 +19,7 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
-from plane.app.views.budget.base import budget_data
+from plane.app.views.budget.base import attention_order, budget_data
 from plane.app.views.portal.team import REMINDER_PAUSE
 from plane.db.models import BudgetState, ClientContact, Issue, Project, ProjectHealth, ProjectMember, ProjectUpdate
 from plane.utils.budget import budget_sums
@@ -198,7 +198,8 @@ class ProjectOverviewEndpoint(BaseAPIView):
             .select_related("workspace", "client__workspace", "project", "owner")
         )
         sums = budget_sums(budgets, today)
-        return [budget_data(budget, sums[budget.id], money.sees(budget)) for budget in budgets]
+        rows = [budget_data(budget, sums[budget.id], money.sees(budget)) for budget in budgets]
+        return sorted(rows, key=attention_order)
 
     def time(self, slug, project_id, today):
         """This month's hours, next to what the client pays for when it's the project's only one."""

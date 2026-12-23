@@ -9,6 +9,7 @@ from .base import BaseModel
 from .budget import (
     Billing,
     Budget,
+    BudgetCounter,
     BudgetSection,
     BudgetState,
     KindOfWork,

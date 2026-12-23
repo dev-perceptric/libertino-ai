@@ -46,7 +46,7 @@ class LinePicker:
                 Q(budget__starts_on__isnull=True) | Q(budget__starts_on__lte=day),
                 Q(budget__ends_on__isnull=True) | Q(budget__ends_on__gte=day),
             )
-        return lines.select_related("budget").order_by("budget__number", "sort_order", "created_at")
+        return lines.select_related("budget__client__workspace").order_by("budget__number", "sort_order", "created_at")
 
     def lines_for(self, issue, day=None):
         return self.lines(issue.project_id, self.client_of(issue), day)

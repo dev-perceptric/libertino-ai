@@ -5,8 +5,10 @@
 """Who sees amounts. Every answer is searched for them, so a new field can't slip through."""
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 
-from plane.db.models import WorkspaceMember
+from plane.db.models import ClientCompanyProject, ProjectMember, WorkspaceMember
 from plane.tests.contract.app.budget.conftest import HOUR
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -18,7 +20,7 @@ NOTE, ORDER = "Agreed on the phone", "PO-5566"
 MONTH = "start=2026-12-01&end=2026-12-31"
 MONEY_FIELDS = {
     *("price", "discount", "total", "used", "earned", "left", "worth", "hourly_rate", "po_number", "note"),
-    "money_access",
+    *("used_of_total", "used_open", "client_price", "money_access"),
 }
 
 
@@ -140,11 +142,95 @@ class TestSomeoneWithTheirOwnBudgets:
         answer = mia.call("post", "budgets/", {"name": "Peek", "project_id": str(hidden.id)})
         assert (answer.status_code, answer.data["field"]) == (400, "project_id")
 
+    def test_a_client_they_do_not_work_for_never_shows_its_prices(
+        self, admin, web, bakery, person, make_project, make_client
+    ):
+        """Without a project, any client could be picked, and a new line would copy their rate."""
+        secret = make_client("Secret", make_project("HID"), hourly_rate=RATE)
+        loose = make_client("Loose", hourly_rate=RATE)
+        mia = person(money="own", projects=[web])
+        for client in (secret, loose):
+            data = {"name": "Peek", "client_id": str(client.id), "lines": [{"name": "Peek"}]}
+            answer = mia.call("post", "budgets/", data)
+            assert (answer.status_code, answer.data["field"]) == (400, "client_id")
+        # Their own client is fine without a project
+        mine = mia.make_budget([{"name": "Calls"}], client_id=str(bakery.id))
+        assert mine["lines"][0]["price"] == "90.00"
+        url = f"budgets/{mine['id']}/"
+        in_project = mia.make_budget(project_id=str(web.id))
+        for change in ({"client_id": str(secret.id)}, {"client_id": str(secret.id), "project_id": None}):
+            for path in (url, f"budgets/{in_project['id']}/"):
+                assert mia.call("patch", path, change).status_code == 400
+        # An admin can still pick anybody, and what's there already stays
+        moved = admin.ok("patch", url, {"client_id": str(secret.id)})
+        assert moved["client_name"] == "Secret"
+        assert mia.ok("patch", url, {"project_id": None, "name": "Calls"})["client_name"] == "Secret"
+
+    def test_a_budget_that_changes_hands_at_the_same_moment(self, web, bakery, person):
+        """Whoever changes it takes turns with others, and a note never writes an old owner back."""
+        mia = person(money="own", projects=[web])
+        mine = mia.make_budget(project_id=str(web.id))
+        for method, data in (("patch", {"note": "x"}), ("delete", None)):
+            with CaptureQueriesContext(connection) as queries:
+                mia.ok(method, f"budgets/{mine['id']}/", data)
+            sql = [query["sql"] for query in queries if '"budgets"' in query["sql"]]
+            # Loaded with a lock, so the check who owns it still holds when it's saved
+            assert "FOR UPDATE" in sql[0], sql[0]
+            saved = [row for row in sql if row.startswith('UPDATE "budgets"')]
+            assert saved
+            assert method == "delete" or not [row for row in saved if '"owner_id" =' in row or '"name" =' in row]
+
+
+class TestTimeInProjectsTheyAreNotIn:
+    """A budget can hold time from a project the reader isn't in. Its hours count, and its work stays private."""
+
+    PRIVATE = ("work_item", "note", "issue_id", "project_id")
+
+    @pytest.fixture
+    def secret(self, admin, bakery, make_project, make_item, web):
+        hidden = make_project("PRV")
+        ClientCompanyProject.objects.create(company=bakery, project=hidden)
+        budget = admin.make_budget([LINE], client_id=str(bakery.id))
+        line_id = budget["lines"][0]["id"]
+        admin.logged(make_item(hidden), minutes=30, note="private note", service_id=line_id)
+        admin.logged(make_item(web), minutes=60, note="public note", service_id=line_id)
+        return admin.ok("patch", f"budgets/{budget['id']}/", {"project_id": str(web.id)})
+
+    def test_the_hours_count_and_the_work_stays_private(self, admin, secret, web, person):
+        url = f"budgets/{secret['id']}/time/"
+        for reader in (person(projects=[web]), person(money="all", projects=[web])):
+            answer = reader.ok("get", url)
+            hidden = next(entry for entry in answer["entries"] if entry["minutes"] == 30)
+            assert [hidden[field] for field in self.PRIVATE] == ["", "", None, None]
+            assert (hidden["is_hidden"], hidden["can_edit"]) == (True, False)
+            shown = next(entry for entry in answer["entries"] if entry["minutes"] == 60)
+            assert (shown["note"], shown["is_hidden"]) == ("public note", False)
+            assert "private note" not in str(answer) and "PRV" not in str(answer)
+        assert "private note" in str(admin.ok("get", url))
+
+    def test_an_owner_who_left_the_project(self, admin, web, item, person):
+        mia = person(money="own", projects=[web])
+        budget = mia.make_budget([LINE, {"name": "Rest"}], project_id=str(web.id))
+        assert budget["can_place_time"] is True
+        ProjectMember.objects.filter(member=mia.user).update(is_active=False)
+        entry = admin.logged(item, note="private note", service_id=None)
+        admin.logged(item, note="private note", service_id=budget["lines"][0]["id"])
+        for page in ("time", "unplaced"):
+            answer = mia.ok("get", f"budgets/{budget['id']}/{page}/")
+            assert (answer["total"], answer["entries"][0]["work_item"]) == (1, "")
+            assert "private note" not in str(answer)
+        # They can't tell what it is, so someone in the project places it
+        assert mia.budget(budget)["can_place_time"] is False
+        data = {"service_id": budget["lines"][0]["id"], "entry_ids": [entry["id"]]}
+        assert mia.call("post", f"budgets/{budget['id']}/unplaced/", data).status_code == 403
+        assert admin.ok("post", f"budgets/{budget['id']}/unplaced/", data)["unplaced_minutes"] == 0
+
 
 class TestSomeoneWithEverything:
     def test_sees_what_admins_see(self, admin, budget, item, person):
         lena = person(money="all")
-        assert lena.budget(budget) == admin.budget(budget)
+        # She isn't in the project, so placing its time is for someone who is
+        assert lena.budget(budget) == {**admin.budget(budget), "can_place_time": False}
         assert lena.ok("get", "rate-cards/") == admin.ok("get", "rate-cards/")
         assert lena.ok("get", "clients/")[0]["hourly_rate"] == float(RATE)
         assert "worth" in _fields(lena.ok("get", f"budgets/{budget['id']}/time/"))
@@ -173,6 +259,24 @@ class TestTheSetting:
         assert self._set(admin, omar, "some").status_code == 400
         both = {"money_access": "all", "role": 20}
         assert admin.call("patch", f"members/{_member(omar).id}/", both).status_code == 400
+
+    def test_inviting_someone_who_is_here_does_not_tell(self, person):
+        omar, lena = person(), person(money="all")
+        answer = omar.call("post", "invitations/", {"emails": [{"email": lena.user.email, "role": 5}]})
+        assert answer.status_code == 400
+        assert [set(row) for row in answer.data["workspace_users"]] == [{"id", "member", "role"}]
+
+    def test_saving_a_view_never_puts_it_back(self, person, monkeypatch):
+        lena = person(money="all")
+        real = WorkspaceMember.save
+
+        def after_an_admin_took_it_away(member, *args, **kwargs):
+            WorkspaceMember.objects.filter(pk=member.pk).update(money_access="none")
+            return real(member, *args, **kwargs)
+
+        monkeypatch.setattr(WorkspaceMember, "save", after_an_admin_took_it_away)
+        assert lena.call("post", "workspace-views/", {"view_props": {"x": 1}}).status_code == 204
+        assert (_member(lena).money_access, _member(lena).view_props) == ("none", {"x": 1})
 
     def test_admins_see_who_has_it(self, admin, person):
         omar = person(money="own")
