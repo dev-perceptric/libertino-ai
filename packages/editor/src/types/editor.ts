@@ -127,8 +127,10 @@ export type CoreEditorRefApi = {
   getHeadings: () => IMarking[];
   getMarkDown: () => string;
   copyMarkdownToClipboard: () => void;
+  /** The selected content as HTML, or null when nothing is selected. */
   getSelectedText: () => string | null;
-  insertText: (contentHTML: string, insertOnNextLine?: boolean) => void;
+  /** Puts this HTML in the place of what's selected. */
+  insertText: (contentHTML: string) => void;
   isAnyDropbarOpen: () => boolean;
   isEditorReadyToDiscard: () => boolean;
   isMenuItemActive: <T extends TEditorCommands>(props: TCommandWithPropsWithItemKey<T>) => boolean;
