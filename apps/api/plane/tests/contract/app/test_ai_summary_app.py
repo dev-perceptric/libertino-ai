@@ -495,7 +495,7 @@ class TestWhoReadsWhat:
         assert not ai_on.left_out_projects.exists()
 
     def test_a_client_who_was_here_before_you(self, ai_on, ws, web, admin, model, catch_up, make_client):
-        (acme, anna), (bakery, _) = make_client("Acme", web), make_client("Bakery", web)
+        (acme, _), (bakery, _) = make_client("Acme", web), make_client("Bakery", web)
         for company in (acme, bakery):
             issue = make_issue(web, f"Page of {company.name}")
             share(issue, company)
