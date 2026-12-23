@@ -91,10 +91,13 @@ def dates_from(rule, first):
         return
 
 
-def first_fit(rule, wish):
-    """The first day from ``wish`` on that is one of the days picked. The rhythm then counts from there."""
+def first_fit(rule, wish, first=None):
+    """The first day from ``wish`` on that is one of the days picked. The rhythm then counts from there.
+
+    ``first`` is a later day it can't be before, for a wish that passed: a yearly rule then stays in its month.
+    """
     fields = {"unit": rule.unit, "every": 1, "weekdays": rule.weekdays, "month_day": rule.month_day}
-    return next(dates_from(RepeatRule(**fields, starts_on=wish), wish), None)
+    return next(dates_from(RepeatRule(**fields, starts_on=wish), first or wish), None)
 
 
 def day_in(project, moment):
