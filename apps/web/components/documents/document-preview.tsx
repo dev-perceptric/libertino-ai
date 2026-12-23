@@ -61,15 +61,18 @@ export function DocumentPreview(props: Props) {
         />
       ) : canShowInPage ? (
         url ? (
-          // A sandboxed frame can't show a PDF in Chrome. The file is ours, drawn by our own server.
-          // oxlint-disable-next-line react/iframe-missing-sandbox
-          <iframe
-            // A new frame for each file: changing the address of one adds a step to the Back button
-            key={url}
-            src={`${url}#toolbar=0&navpanes=0&view=Fit`}
-            title={t("documents.settings.preview")}
-            className={sheet}
-          />
+          <div className={cn(sheet, "relative")}>
+            {/* A sandboxed frame can't show a PDF in Chrome. The file is ours, drawn by our own server. */}
+            {/* oxlint-disable-next-line react/iframe-missing-sandbox */}
+            <iframe
+              // A new frame for each file: changing the address of one adds a step to the Back button
+              key={url}
+              src={`${url}#toolbar=0&navpanes=0&view=Fit`}
+              title={t("documents.settings.preview")}
+              // A little bigger than the sheet, which hides the dark edge a PDF viewer draws around a page
+              className="absolute -inset-1.5 size-[calc(100%+0.75rem)] max-w-none"
+            />
+          </div>
         ) : (
           <Loader className={sheet}>
             <Loader.Item height="100%" width="100%" />
