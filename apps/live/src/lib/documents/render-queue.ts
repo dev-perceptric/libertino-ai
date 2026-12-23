@@ -33,6 +33,11 @@ type TOptions = {
   memoryCheckMs?: number;
 };
 
+const SPARE_BYTES = 48 * 1024 * 1024;
+
+/** Whether little is left of the memory this server may use. A limit of 0 means there is none. */
+export const isNearLimit = (used: number, limit: number): boolean => limit > 0 && used > limit - SPARE_BYTES;
+
 /**
  * Draws documents one at a time in a worker, so a long one doesn't hold up people who are typing.
  * A worker that hangs, crashes or fills its memory is replaced, and the next document goes on.

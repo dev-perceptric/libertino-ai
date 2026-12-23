@@ -51,13 +51,13 @@ function HomeSection(props: { title: string; items: TPortalItem[]; showAll?: boo
 
 export function PortalHome() {
   // hooks
-  const { portal, preview } = usePortal();
+  const { portal, preview, isTheirsToAnswer } = usePortal();
   const { data: items, error, mutate } = usePortalItems();
   const { t } = useTranslation();
   // derived values
   const firstName = portal.user.name.split(" ")[0];
-  const waiting = items?.filter((item) => item.status === "needs_review") ?? [];
-  const others = items?.filter((item) => item.status !== "needs_review") ?? [];
+  const waiting = items?.filter((item) => item.status === "needs_review" && isTheirsToAnswer(item)) ?? [];
+  const others = items?.filter((item) => !waiting.includes(item)) ?? [];
 
   return (
     <>

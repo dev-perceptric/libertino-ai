@@ -108,6 +108,8 @@ export type TPortalItem = {
   created_at: string;
   decline_reason: string;
   can_edit: boolean;
+  /** The reader may answer reviews of this company. Always off in a preview. */
+  can_answer: boolean;
 };
 
 export type TPortalComment = {
@@ -124,6 +126,8 @@ export type TPortalItemDetail = TPortalItem & {
   files: TClientFile[];
   rounds: TReviewRound[];
   comments: TPortalComment[];
+  /** The names of the people who can answer reviews. */
+  approvers: string[];
 };
 
 export type TPortalFileRow = TClientFile & {
@@ -154,10 +158,17 @@ export type TClientContact = {
   email: string;
   avatar_url: string | null;
   joined_at: string | null;
-  invited_at: string;
-  /** Only for admins, and only until the person joins. */
+  /** Empty for someone who's only saved. They can't open the portal. */
+  invited_at: string | null;
+  /** Answers reviews. */
+  can_approve: boolean;
+  handles_invoices: boolean;
+  /** Only for admins, and only between the invitation and joining. */
   token?: string;
 };
+
+/** What an admin turns on or off for a person at a client. */
+export type TClientContactSwitch = "can_approve" | "handles_invoices";
 
 export type TClientCompany = {
   id: string;
@@ -236,6 +247,8 @@ export type TWorkItemClient = {
     | (TClientRequest & {
         decline_reason: string;
         rounds: TReviewRound[];
+        /** Someone at the client joined and can answer reviews. */
+        has_approver: boolean;
       })
     | null;
 };

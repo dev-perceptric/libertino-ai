@@ -13,6 +13,8 @@ type Props = {
   status: TClientStatus;
   /** The team waits for the client's answer; the client reads that the answer is theirs to give. */
   audience: "client" | "team";
+  /** Someone else at the client answers the review, so it isn't the reader's to do. */
+  isForOthers?: boolean;
 };
 
 const VARIANTS: Record<TClientStatus, React.ComponentProps<typeof Badge>["variant"]> = {
@@ -24,9 +26,12 @@ const VARIANTS: Record<TClientStatus, React.ComponentProps<typeof Badge>["varian
 };
 
 export function ClientStatusBadge(props: Props) {
-  const { status, audience } = props;
+  const { status, audience, isForOthers = false } = props;
   // plane hooks
   const { t } = useTranslation();
+
+  if (status === "needs_review" && isForOthers)
+    return <Badge variant="info" size="sm" label={t("documents.review.in_review")} />;
 
   const label =
     status === "needs_review" && audience === "team"

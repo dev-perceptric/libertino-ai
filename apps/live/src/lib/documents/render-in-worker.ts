@@ -5,15 +5,14 @@
  */
 
 import { Worker } from "node:worker_threads";
-import { RenderQueue } from "./render-queue";
+import { isNearLimit, RenderQueue } from "./render-queue";
 
 // Setting --max-old-space-size in NODE_OPTIONS turns this limit off: V8 then uses that one for every thread.
 const WORKER_MEMORY_MB = 256;
 
 // That limit only counts JavaScript objects. Most of a long document is outside of them, in layout and fonts, so
 // the memory of the whole server is watched too: a document may fail, people who are editing may not.
-const SPARE_BYTES = 48 * 1024 * 1024;
-const isMemoryLow = (): boolean => process.memoryUsage.rss() > process.constrainedMemory() - SPARE_BYTES;
+const isMemoryLow = (): boolean => isNearLimit(process.memoryUsage.rss(), process.constrainedMemory());
 
 const queue = new RenderQueue({
   isMemoryLow,
