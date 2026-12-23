@@ -55,12 +55,13 @@ export function AIConnect(props: TAISettingsCardProps) {
     if (isTyping) keyRef.current?.focus();
   }, [isTyping]);
 
-  // The form disappears with the button that had the focus, once the new settings are here
+  // The form disappears with the button that had the focus. The new settings can arrive before or after `closeForm`,
+  // so every render looks whether it's time
   useEffect(() => {
     if (!goesToStatus.current || showsForm) return;
     goesToStatus.current = false;
     statusRef.current?.focus();
-  }, [showsForm]);
+  });
 
   const reset = () => {
     setKey("");

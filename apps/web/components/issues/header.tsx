@@ -11,7 +11,7 @@ import { useParams } from "next/navigation";
 import { EUserPermissions, EUserPermissionsLevel, SPACE_BASE_PATH, SPACE_BASE_URL } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/elements/button";
-import { NewTabOutline, PlusOutline, WorkItemsOutline } from "@makeplane/propel/icons";
+import { AddOutline, NewTabOutline, WorkItemsOutline } from "@makeplane/propel/icons";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { EIssuesStoreType } from "@plane/types";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
@@ -137,7 +137,7 @@ export const IssuesHeader = observer(function IssuesHeader() {
               toggleCreateIssueModal(true, EIssuesStoreType.PROJECT);
             }}
           >
-            <PlusOutline className="h-4 w-4 sm:hidden" aria-hidden />
+            <AddOutline className="h-4 w-4 sm:hidden" aria-hidden />
             <span className="max-sm:sr-only">{t("issue.add.label")}</span>
           </Button>
         )}
