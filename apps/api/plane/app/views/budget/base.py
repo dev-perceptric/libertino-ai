@@ -178,6 +178,7 @@ def budget_data(budget, sums, with_money):
         "currency": budget.currency,
         "starts_on": budget.starts_on,
         "ends_on": budget.ends_on,
+        "finished_on": budget.finished_on,
         "owner_id": str(budget.owner_id) if budget.owner_id else None,
         "owner_name": person_name(budget.owner) if budget.owner else None,
         "kind": budget.kind,
@@ -200,6 +201,8 @@ def budget_data(budget, sums, with_money):
                 **money_data(sums, (*MONEY, "used_of_total", "used_open")),
                 "po_number": budget.po_number,
                 "note": budget.note,
+                "nothing_more_on": budget.nothing_more_on,
+                "nothing_more_note": budget.nothing_more_note,
                 **settings_data(budget),
             }
             if with_money

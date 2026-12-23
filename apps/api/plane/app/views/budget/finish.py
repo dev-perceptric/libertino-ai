@@ -24,6 +24,7 @@ from plane.utils.finishing import (
     open_checks,
     open_things,
     rest_of,
+    total_without_more,
 )
 from plane.utils.invoiced import knows_invoices
 
@@ -89,6 +90,11 @@ class FinishBudgetEndpoint(FinishingView):
                 "can_finish": not any(row["blocks"] for row in opened),
                 "rest": amount_text(rest_of(budget, on), budget.currency),
                 "can_stop_invoicing": knows_invoices(),
+                **(
+                    {"total_without_more": amount_text(total_without_more(budget, on), budget.currency)}
+                    if knows_invoices()
+                    else {}
+                ),
                 "open": opened,
             }
         )

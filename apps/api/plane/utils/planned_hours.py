@@ -20,7 +20,7 @@ from django.db.models.functions import Cast
 from django.utils import timezone
 
 # Module imports
-from plane.db.models import ClientWorkItem, WorkItemService
+from plane.db.models import ClientWorkItem, Issue, WorkItemService
 from plane.utils.budget_lines import LinePicker
 
 MAX_MINUTES = 10_000 * 60
@@ -176,6 +176,15 @@ ROWS = """
 """
 
 
+def _path(item_id, parents):
+    """The work item, its parent, and so on. Two that are each other's parent end it."""
+    seen = set()
+    while item_id is not None and item_id not in seen:
+        seen.add(item_id)
+        yield item_id
+        item_id = parents.get(item_id)
+
+
 class ProjectHours:
     """The hours of every work item in these projects, read in one query."""
 
@@ -189,12 +198,8 @@ class ProjectHours:
         self.own = {item_id: (planned, int(worked)) for item_id, _, planned, worked in rows if planned or worked}
 
     def path(self, item_id):
-        """The work item, its parent, and so on. Two that are each other's parent end it."""
-        seen = set()
-        while item_id is not None and item_id not in seen:
-            seen.add(item_id)
-            yield item_id
-            item_id = self.parents.get(item_id)
+        """The work item, its parent, and so on."""
+        return _path(item_id, self.parents)
 
     def totals(self) -> dict[UUID, list[int]]:
         """Planned and worked minutes of each work item with its sub-items, like ``tree_hours``."""
@@ -247,9 +252,18 @@ class FromMap(Func):
         )
 
 
-def _line_names(project_ids) -> dict[UUID, str]:
+def line_names(project_ids) -> dict[UUID, str]:
+    """The name of the line that each work item, or else its closest parent, has. Without one it isn't in here."""
     rows = WorkItemService.objects.filter(project__in=project_ids, service__deleted_at__isnull=True)
-    return dict(rows.exclude(service=None).values_list("issue_id", "service__name"))
+    own = dict(rows.exclude(service=None).values_list("issue_id", "service__name"))
+    if not own:
+        return {}
+    items = Issue.objects.filter(project__in=project_ids)
+    parents = dict(items.exclude(parent=None).values_list("id", "parent_id"))
+    names = {
+        item_id: next((own[place] for place in _path(item_id, parents) if place in own), None) for item_id in parents
+    }
+    return {**own, **{item_id: name for item_id, name in names.items() if name is not None}}
 
 
 def order_by_hours(queryset, order_by_param, project_ids):
@@ -260,7 +274,7 @@ def order_by_hours(queryset, order_by_param, project_ids):
     """
     name = (order_by_param or "").removeprefix("-")
     if name == "budget_line":
-        value = FromMap(_line_names(project_ids))
+        value = FromMap(line_names(project_ids))
     elif name in ("planned_minutes", "worked_minutes"):
         place = 0 if name == "planned_minutes" else 1
         totals = ProjectHours(project_ids).totals()
