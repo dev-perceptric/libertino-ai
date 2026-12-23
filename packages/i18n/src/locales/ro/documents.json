@@ -1,7 +1,7 @@
 {
   "documents": {
     "people": {
-      "description": "Toți cei care se alătură văd aceleași cereri și fișiere ale acestei companii. Cine poate aproba răspunde și la verificările trimise de dvs.",
+      "description": "Toți cei care se alătură văd aceleași cereri și fișiere ale acestei companii. Cine poate aproba răspunde și la verificările trimise de dvs. Doar cine se ocupă de facturi va vedea facturile dvs. și alte sume.",
       "add": "Adăugați o persoană",
       "add_title": "Adăugați o persoană de la {company}",
       "email_question": "Care este adresa de e-mail?",

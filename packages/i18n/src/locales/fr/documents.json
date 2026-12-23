@@ -1,7 +1,7 @@
 {
   "documents": {
     "people": {
-      "description": "Toutes les personnes qui rejoignent le portail voient les mêmes demandes et fichiers de cette entreprise. Celles qui peuvent approuver répondent aussi à vos demandes de validation.",
+      "description": "Toutes les personnes qui rejoignent le portail voient les mêmes demandes et fichiers de cette entreprise. Celles qui peuvent approuver répondent aussi à vos demandes de validation. Seules celles qui gèrent les factures verront vos factures et les autres montants.",
       "add": "Ajouter une personne",
       "add_title": "Ajouter une personne de {company}",
       "email_question": "Quelle est son adresse e-mail ?",

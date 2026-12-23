@@ -1,7 +1,7 @@
 {
   "documents": {
     "people": {
-      "description": "Mọi người tham gia đều thấy cùng các yêu cầu và tệp của công ty này. Người có thể phê duyệt cũng trả lời các bản bạn gửi duyệt.",
+      "description": "Mọi người tham gia đều thấy cùng các yêu cầu và tệp của công ty này. Người có thể phê duyệt cũng trả lời các bản bạn gửi duyệt. Chỉ người phụ trách hóa đơn mới thấy hóa đơn của bạn và các khoản tiền khác.",
       "add": "Thêm người",
       "add_title": "Thêm người của {company}",
       "email_question": "Địa chỉ email của người này là gì?",

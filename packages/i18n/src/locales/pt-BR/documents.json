@@ -1,7 +1,7 @@
 {
   "documents": {
     "people": {
-      "description": "Todos que entram veem as mesmas solicitações e os mesmos arquivos desta empresa. Quem pode aprovar também responde às suas revisões.",
+      "description": "Todos que entram veem as mesmas solicitações e os mesmos arquivos desta empresa. Quem pode aprovar também responde às suas revisões. Só quem cuida das faturas verá suas faturas e outros valores.",
       "add": "Adicionar pessoa",
       "add_title": "Adicionar alguém de {company}",
       "email_question": "Qual é o e-mail dessa pessoa?",

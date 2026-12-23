@@ -1,7 +1,7 @@
 {
   "documents": {
     "people": {
-      "description": "Chi entra nel portale vede le stesse richieste e gli stessi file di questa azienda. Chi può approvare risponde anche alle Sue revisioni.",
+      "description": "Chi entra nel portale vede le stesse richieste e gli stessi file di questa azienda. Chi può approvare risponde anche alle Sue revisioni. Solo chi gestisce le fatture vedrà le Sue fatture e gli altri importi.",
       "add": "Aggiungi una persona",
       "add_title": "Aggiungi una persona di {company}",
       "email_question": "Qual è il suo indirizzo email?",

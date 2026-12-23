@@ -1,7 +1,7 @@
 {
   "documents": {
     "people": {
-      "description": "Semua yang bergabung melihat permintaan dan file yang sama untuk perusahaan ini. Orang yang dapat menyetujui juga menjawab tinjauan Anda.",
+      "description": "Semua yang bergabung melihat permintaan dan file yang sama untuk perusahaan ini. Orang yang dapat menyetujui juga menjawab tinjauan Anda. Hanya orang yang mengurus faktur yang akan melihat faktur Anda dan nominal lainnya.",
       "add": "Tambahkan orang",
       "add_title": "Tambahkan orang dari {company}",
       "email_question": "Apa alamat emailnya?",

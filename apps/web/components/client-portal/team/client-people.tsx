@@ -18,12 +18,12 @@ import { ConfirmDialog } from "@plane/blocks/dialog";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { TClientCompany, TClientContact, TClientContactSwitch } from "@plane/types";
-import { copyUrlToClipboard, getFileURL, renderFormattedDate } from "@plane/utils";
+import { cn, copyUrlToClipboard, getFileURL, renderFormattedDate } from "@plane/utils";
 // components
 import type { DataTableColumn } from "@/components/common/data-table";
 import { DataTable } from "@/components/common/data-table";
 // hooks
-import useSize from "@/hooks/use-window-size";
+import { useElementWidth } from "@/hooks/use-element-width";
 // services
 import { ClientsService } from "@/services/client-portal";
 // local imports
@@ -31,8 +31,8 @@ import { showErrorToast } from "./helper";
 
 const clientsService = new ClientsService();
 
-/** Tailwind's `md`. Below it the table would hide the switches, so each person gets a card. */
-const WIDE_SCREEN = 768;
+/** The table fits in this width in every language. With less it would hide the switches, so each person gets a card. */
+const TABLE_WIDTH = 840;
 
 const SWITCHES: TClientContactSwitch[] = ["can_approve", "handles_invoices"];
 
@@ -48,6 +48,23 @@ function ContactAvatar(props: { contact: TClientContact }) {
       src={getFileURL(contact.avatar_url ?? "")}
       size="xs"
     />
+  );
+}
+
+function ContactName(props: { contact: TClientContact; className?: string }) {
+  const { contact, className } = props;
+
+  return (
+    <span className={cn("flex min-w-0 flex-col", className)}>
+      <span className="truncate text-body-xs-medium text-primary" title={contact.name || contact.email}>
+        {contact.name || contact.email}
+      </span>
+      {contact.name && (
+        <span className="truncate text-body-xs-regular text-secondary" title={contact.email}>
+          {contact.email}
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -91,7 +108,7 @@ export function ClientPeople(props: Props) {
   const [saving, setSaving] = useState<TSwitchChange[]>([]);
   // hooks
   const { t } = useTranslation();
-  const [screenWidth] = useSize();
+  const { ref, width = 0 } = useElementWidth();
 
   // derived values
   const canSomeoneApprove = client.contacts.some((contact) => contact.invited_at && contact.can_approve);
@@ -169,7 +186,7 @@ export function ClientPeople(props: Props) {
           <IconButton
             variant="ghost"
             size="sm"
-            aria-label={t("aria_labels.common.more_actions")}
+            aria-label={`${t("aria_labels.common.more_actions")}: ${contact.name || contact.email}`}
             icon={<Icon icon={MoreHorizontalOutline} />}
           />
         }
@@ -215,17 +232,10 @@ export function ClientPeople(props: Props) {
       key: "name",
       content: t("client_portal.people.person"),
       tdRender: (contact) => (
-        <span className="flex min-w-40 items-center gap-2 text-body-xs-medium text-primary">
+        <span className="flex min-w-40 items-center gap-2 py-1">
           <ContactAvatar contact={contact} />
-          <span className="max-w-60 truncate">{contact.name || contact.email}</span>
+          <ContactName contact={contact} className="max-w-60" />
         </span>
-      ),
-    },
-    {
-      key: "email",
-      content: t("client_portal.people.email"),
-      tdRender: (contact) => (
-        <span className="block max-w-72 truncate text-body-xs-regular text-secondary">{contact.email}</span>
       ),
     },
     {
@@ -250,6 +260,9 @@ export function ClientPeople(props: Props) {
       : []),
   ];
 
+  // Only a switch has something to press
+  const SwitchLine = isAdmin ? "label" : "div";
+
   return (
     <>
       <ConfirmDialog
@@ -268,35 +281,7 @@ export function ClientPeople(props: Props) {
           default: t("client_portal.people.remove"),
         }}
       />
-      {screenWidth < WIDE_SCREEN ? (
-        <ul className="flex flex-col divide-y divide-subtle rounded-lg border border-subtle bg-layer-2">
-          {client.contacts.map((contact) => (
-            <li key={contact.id} className="flex flex-col gap-3 p-3">
-              <div className="flex items-start gap-2">
-                <ContactAvatar contact={contact} />
-                <div className="flex min-w-0 grow flex-col items-start gap-1">
-                  <span className="max-w-full truncate text-body-xs-medium text-primary">
-                    {contact.name || contact.email}
-                  </span>
-                  {contact.name && (
-                    <span className="max-w-full truncate text-body-xs-regular text-secondary">{contact.email}</span>
-                  )}
-                  <ContactStatus contact={contact} />
-                </div>
-                {isAdmin && renderMenu(contact)}
-              </div>
-              {SWITCHES.map((field) => (
-                <div key={field} className="flex items-center justify-between gap-2 pl-7">
-                  <span className="text-body-xs-regular text-secondary">{t(`documents.people.${field}`)}</span>
-                  {renderSwitch(contact, field)}
-                </div>
-              ))}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <DataTable<TClientContact> columns={columns} data={client.contacts} keyExtractor={(contact) => contact.id} />
-      )}
+      {/* Above the list, which can be long */}
       {isPortalInUse && !canSomeoneApprove && (
         <Banner
           placement="inline"
@@ -307,6 +292,38 @@ export function ClientPeople(props: Props) {
           }
         />
       )}
+      <div ref={ref} className="@container w-full">
+        {width >= TABLE_WIDTH ? (
+          <DataTable<TClientContact> columns={columns} data={client.contacts} keyExtractor={(contact) => contact.id} />
+        ) : (
+          <ul className="flex flex-col divide-y divide-subtle rounded-lg border border-subtle bg-layer-2">
+            {client.contacts.map((contact) => (
+              <li key={contact.id} className="flex flex-col gap-1 p-3">
+                <div className="flex items-start gap-2">
+                  <ContactAvatar contact={contact} />
+                  <div className="flex min-w-0 grow flex-col items-start gap-1">
+                    <ContactName contact={contact} className="max-w-full" />
+                    <ContactStatus contact={contact} />
+                  </div>
+                  {isAdmin && renderMenu(contact)}
+                </div>
+                <div className="flex flex-col pl-7 @lg:flex-row @lg:gap-8">
+                  {SWITCHES.map((field) => (
+                    // The whole line works, a switch alone is too small for a finger
+                    <SwitchLine
+                      key={field}
+                      className="flex min-h-11 items-center justify-between gap-3 text-body-xs-regular text-secondary @lg:justify-start"
+                    >
+                      {t(`documents.people.${field}`)}
+                      {renderSwitch(contact, field)}
+                    </SwitchLine>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </>
   );
 }

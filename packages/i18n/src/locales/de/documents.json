@@ -1,7 +1,7 @@
 {
   "documents": {
     "people": {
-      "description": "Alle, die beitreten, sehen dieselben Anfragen und Dateien dieses Unternehmens. Wer freigeben kann, beantwortet auch Ihre Prüfungen.",
+      "description": "Alle, die beitreten, sehen dieselben Anfragen und Dateien dieses Unternehmens. Wer freigeben kann, beantwortet auch Ihre Prüfungen. Ihre Rechnungen und andere Beträge sehen nur Personen, die Rechnungen bekommen.",
       "add": "Person hinzufügen",
       "add_title": "Person von {company} hinzufügen",
       "email_question": "Wie lautet die E-Mail-Adresse?",
