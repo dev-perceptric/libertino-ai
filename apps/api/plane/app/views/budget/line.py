@@ -31,6 +31,15 @@ from plane.db.models import (
     WhenUsedUp,
 )
 from plane.utils.budget import LineSums, live_time, usual_price
+from plane.utils.budget_history import (
+    line_facts,
+    month_changed,
+    record_deleted_line,
+    record_line,
+    record_new_lines,
+    record_section,
+    section_facts,
+)
 from plane.utils.budget_periods import TERMS, change_terms, retainer_periods, start_line, stop_line
 from plane.utils.client_portal import person_name
 
@@ -171,9 +180,13 @@ class BudgetLinesEndpoint(BudgetDetailView):
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
             budget = self.budget_to_change(budget_id, for_update=True)
-            for line in add_lines(budget, serializer.validated_data["lines"]):
-                if budget.kind == BudgetKind.RETAINER:
-                    start_line(line, serializer.validated_data["applies_from"], self.day_there(budget))
+            lines, applies_from = serializer.validated_data["lines"], serializer.validated_data["applies_from"]
+            today = self.day_there(budget)
+            lines = add_lines(budget, lines)
+            if budget.kind == BudgetKind.RETAINER:
+                for line in lines:
+                    start_line(line, applies_from, today)
+            record_new_lines(budget, lines, actor=request.user, month=month_changed(lines[0], applies_from, today))
         return self.detail(budget_id, status.HTTP_201_CREATED)
 
 
@@ -200,10 +213,13 @@ class BudgetLineEndpoint(BudgetDetailView):
                 changed_by=person_name(line.updated_by or line.created_by),
                 budget=self.detail_data(budget.id),
             )
+        before = line_facts(line)
         if budget.kind == BudgetKind.RETAINER:
             self.change_month(budget, line, data)
         else:
             self.change_one_off(budget, line, data)
+        month = month_changed(line, data.get("applies_from", "next"), self.day_there(budget))
+        record_line(line, before, actor=self.request.user, month=month)
 
     def change_one_off(self, budget, line, data):
         time = list(live_time().filter(service=line).values_list("minutes", "billable_minutes"))
@@ -282,6 +298,8 @@ class BudgetLineEndpoint(BudgetDetailView):
                 )
             months.delete()
             line.work_items.all().delete()
+            line.budget = budget
+            record_deleted_line(line, actor=request.user)
             line.delete()
         return self.detail(budget_id)
 
@@ -294,7 +312,8 @@ class BudgetSectionsEndpoint(BudgetDetailView):
         with transaction.atomic():
             budget = self.budget_to_change(budget_id, for_update=True)
             last = budget.sections.aggregate(last=Max("sort_order"))["last"] or 0
-            BudgetSection.objects.create(budget=budget, sort_order=last + 1, **serializer.validated_data)
+            section = BudgetSection.objects.create(budget=budget, sort_order=last + 1, **serializer.validated_data)
+            record_section(budget, None, section_facts(section), actor=request.user)
         return self.detail(budget_id, status.HTTP_201_CREATED)
 
 
@@ -304,18 +323,23 @@ class BudgetSectionEndpoint(BudgetDetailView):
         serializer = SectionSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
-            section = self.budget_to_change(budget_id, for_update=True).sections.get(pk=section_id)
+            budget = self.budget_to_change(budget_id, for_update=True)
+            section = budget.sections.get(pk=section_id)
+            before = section_facts(section)
             for field, value in serializer.validated_data.items():
                 setattr(section, field, value)
             section.save()
+            record_section(budget, before, section_facts(section), actor=request.user)
         return self.detail(budget_id)
 
     @allow_permission(TEAM, level="WORKSPACE")
     def delete(self, request, slug, budget_id, section_id):
         """Its lines stay, without a heading."""
         with transaction.atomic():
-            section = self.budget_to_change(budget_id, for_update=True).sections.get(pk=section_id)
+            budget = self.budget_to_change(budget_id, for_update=True)
+            section = budget.sections.get(pk=section_id)
             section.services.update(section=None)
+            record_section(budget, section_facts(section), None, actor=request.user)
             section.delete()
         return self.detail(budget_id)
 

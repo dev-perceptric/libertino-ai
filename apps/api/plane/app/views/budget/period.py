@@ -18,6 +18,7 @@ from plane.app.permissions import allow_permission
 from plane.app.views.budget.base import TEAM, BudgetBaseView, amount_text, refuse
 from plane.app.views.budget.detail import MAX_AHEAD, BudgetDetailView
 from plane.db.models import Billing, BudgetKind, PeriodLength, PeriodState, PriceUnit, ServicePeriod
+from plane.utils.budget_history import record_correction, record_period
 from plane.utils.budget_periods import (
     arrange_periods,
     by_the_day,
@@ -88,6 +89,9 @@ class BudgetPeriodsEndpoint(BudgetDetailView):
             if starts_on is None:
                 refuse(self.why_not(budget))
             arrange_periods(budget, through=starts_on)
+            opened = budget.periods.get(starts_on=starts_on)
+            opened.budget = budget
+            record_period(opened, actor=request.user)
         return self.detail(budget_id, status.HTTP_201_CREATED)
 
     @staticmethod
@@ -121,9 +125,12 @@ class CorrectionEndpoint(BudgetDetailView):
         )
         if row.service.billing != Billing.HOURS:
             refuse("Only hours can be carried on.")
+        before = (row.corrected_minutes, row.correction_note)
         for name, value in fields.items():
             setattr(row, name, value)
         row.save(update_fields=[*fields, "updated_at", "updated_by"])
+        row.service.budget = budget
+        record_correction(row, before, actor=self.request.user)
 
     @allow_permission(TEAM, level="WORKSPACE")
     def put(self, request, slug, budget_id, period_id, line_id):

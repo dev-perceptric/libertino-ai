@@ -71,6 +71,10 @@ class ClientSees(models.TextChoices):
 class Budget(BaseModel):
     """What was agreed with a client: for how much, and when."""
 
+    RECORD_TYPE = "budget"
+    RECORD_MODULE = "budgets"
+    WEBHOOK_FIELDS = ("name", "state", "client", "project", "starts_on", "ends_on")
+
     workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="budgets")
     client = models.ForeignKey("db.ClientCompany", on_delete=models.CASCADE, related_name="budgets")
     # Empty: work that isn't in a project
@@ -133,6 +137,31 @@ class Budget(BaseModel):
         if self.hours_per_day is None:
             self.hours_per_day = self.workspace.hours_per_day
         super().save(*args, **kwargs)
+
+    @classmethod
+    def readable_by(cls, user, slug):
+        from plane.utils.money import Money
+
+        return Money(user, slug).budgets().select_related("workspace")
+
+    def shows_money_to(self, user):
+        from plane.utils.money import Money
+
+        return Money(user, self.workspace.slug).sees(self)
+
+    def webhook_data(self):
+        """No amounts, hours or notes."""
+        return {
+            "id": str(self.id),
+            "number": self.number,
+            "name": self.name,
+            "kind": str(self.kind),
+            "state": str(self.state),
+            "client_id": str(self.client_id),
+            "project_id": str(self.project_id) if self.project_id else None,
+            "starts_on": self.starts_on,
+            "ends_on": self.ends_on,
+        }
 
 
 class BudgetSection(BaseModel):

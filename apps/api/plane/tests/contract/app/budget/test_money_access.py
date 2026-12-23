@@ -50,6 +50,7 @@ def _pages(budget, item):
     base = f"budgets/{budget['id']}"
     return [
         *("budgets/", f"{base}/", f"{base}/time/", f"{base}/unplaced/", "kinds-of-work/", "clients/", "members/"),
+        f"activity/budget/{budget['id']}/",
         *(f"time/?{MONTH}", f"time/entries/?{MONTH}", f"projects/{item.project_id}/overview/"),
         *(f"projects/{item.project_id}/issues/{item.id}/{page}/" for page in ("time", "line")),
     ]
@@ -62,7 +63,7 @@ class TestSomeoneWithoutMoney:
             response = omar.call("get", page)
             assert response.status_code == 200, page
             # A list of time has a note on each entry, and says how many there are
-            harmless = {"note", "total"} if "time" in page or "unplaced" in page else set()
+            harmless = {"note", "total"} if any(word in page for word in ("time", "unplaced", "activity")) else set()
             found = _fields(response.data) & (MONEY_FIELDS - harmless)
             assert not found, (page, found)
             text = response.content.decode()
@@ -86,7 +87,7 @@ class TestSomeoneWithoutMoney:
         for page in [*_pages(plan, item), f"budgets/{plan['id']}/?period={period}"]:
             response = omar.call("get", page)
             assert response.status_code == 200, page
-            harmless = {"note", "total"} if "time" in page or "unplaced" in page else set()
+            harmless = {"note", "total"} if any(word in page for word in ("time", "unplaced", "activity")) else set()
             assert not _fields(response.data) & (MONEY_FIELDS - harmless), page
             for secret in (RATE, PRICE, "654.32", "Between us", NOTE, ORDER):
                 assert secret not in response.content.decode(), (page, secret)
