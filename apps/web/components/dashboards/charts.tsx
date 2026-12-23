@@ -258,6 +258,8 @@ export function DonutChart(props: TChartProps) {
 
 // More dates than this don't fit next to each other
 const MAX_DATES = 12;
+// More dots than this run into each other and hide the line
+const MAX_DOTS = 62;
 // From here on, a phone has no room for every other date either
 const ROOMY_DATES = 8;
 
@@ -327,7 +329,9 @@ export function LineChart(props: TChartProps) {
                     "absolute left-1/2 -translate-x-1/2 translate-y-1/2 rounded-full bg-accent-primary",
                     data.rows.length > MAX_DATES
                       ? "size-1.5"
-                      : "size-2.5 border-2 border-[color:var(--background-color-surface-1)]"
+                      : "size-2.5 border-2 border-[color:var(--background-color-surface-1)]",
+                    data.rows.length > MAX_DOTS &&
+                      "invisible group-focus-within/point:visible group-hover/point:visible"
                   )}
                   style={{ bottom: height }}
                 />
