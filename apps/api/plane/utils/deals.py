@@ -19,14 +19,18 @@ from rest_framework.exceptions import PermissionDenied
 from plane.app.permissions import ROLE
 from plane.db.models import (
     Budget,
+    BudgetKind,
     BudgetState,
     ClientContact,
     Deal,
     DealMove,
     DealStage,
+    ExtraHours,
     LostReason,
     MoneyAccess,
+    PeriodLength,
     StageKind,
+    UnusedHours,
     Workspace,
     WorkspaceMember,
 )
@@ -267,6 +271,8 @@ def deal_facts(deal) -> dict:
         "name": deal.name,
         "client": {"id": str(deal.client_id), "name": deal.client.name},
         "owner": {"id": str(owner.id), "name": person_name(owner)} if owner else None,
+        "kind": deal.budget.kind,
+        "months": deal.months,
         "chance": deal.chance,
         "rough_value": None if deal.rough_value is None else f"{deal.rough_value:.2f}",
         "expected_close": deal.expected_close,
@@ -355,6 +361,37 @@ def change_deal(deal, *, by, money, data) -> None:
     _record_changes(deal, before, by=by)
 
 
+def set_kind(deal, *, by, kind, amount=None, months=None) -> None:
+    """Sell it once, or by the month. ``months`` empty is a retainer with an open end.
+
+    A budget that was agreed stays what it is. This one has no months yet, so it can still change.
+    """
+    check_open(deal)
+    before, budget = deal_facts(deal), _hold_budget(deal)
+    lines = list(budget.services.filter(closed_at__isnull=True))
+    for line in lines:
+        line.budget = budget
+    if amount is not None:
+        if any(is_priced(line) for line in lines):
+            raise DealError("The services decide the value now.", field="amount")
+        deal.rough_value = amount
+        _check_cents(deal, field="amount")
+    is_retainer = kind == BudgetKind.RETAINER
+    if is_retainer:
+        without = next((line for line in lines if line.quantity is None), None)
+        if without:
+            raise DealError(f"{without.name} has no number of hours yet. A retainer needs one.", field="kind")
+        # The same as ``fill_line`` does with a line that's typed in later
+        budget.services.update(has_ceiling=False)
+    else:
+        budget.services.update(unused=UnusedHours.END, unused_lasts=None, extra=ExtraHours.GIVEN_AWAY)
+    budget.kind, budget.every = kind, PeriodLength.MONTH if is_retainer else ""
+    budget.save(update_fields=["kind", "every", "updated_at", "updated_by"])
+    deal.months = months if is_retainer else None
+    deal.save(update_fields=["months", "rough_value", "updated_at", "updated_by"])
+    _record_changes(deal, before, by=by)
+
+
 def _hold_budget(deal):
     """The budget of a deal that's held already, until the end of the transaction."""
     budgets = Budget.objects.select_related("workspace", "client__workspace", "project", "owner")
@@ -425,10 +462,10 @@ def _contact_at(client, contact_id):
     return contact
 
 
-def _check_cents(deal):
+def _check_cents(deal, field="rough_value"):
     value, currency = deal.rough_value, deal.budget.currency
     if value is not None and not decimals(currency) and value != value.to_integral_value():
-        raise DealError(f"{currency} has no cents. Use a whole number.", field="rough_value")
+        raise DealError(f"{currency} has no cents. Use a whole number.", field=field)
 
 
 def _open_stage(workspace, stage_id):

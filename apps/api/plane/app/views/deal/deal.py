@@ -19,7 +19,7 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import allow_permission
 from plane.app.views.deal.base import TEAM, DealBaseView
-from plane.db.models import DealStep, StageKind
+from plane.db.models import BudgetKind, DealStep, StageKind
 from plane.utils import deals
 from plane.utils.api import asked_page
 from plane.utils.deal_data import DealRows, step_order
@@ -28,6 +28,8 @@ from plane.utils.deal_value import column_totals
 COLUMN_LENGTH = 50
 SORTS = ("name", "client", "value", "chance", "owner", "next_step", "expected_close", "days")
 BAD_AMOUNT = "Use an amount of 0 or more."
+BAD_KIND = "Pick one-off or by the month."
+BAD_MONTHS = "Pick between 1 and 120 months, or leave it empty."
 BAD_CHANCE = "Use a chance between 0 and 100."
 
 
@@ -74,6 +76,21 @@ class DealSerializer(DealFieldsSerializer):
 
 class MoveSerializer(serializers.Serializer):
     stage_id = serializers.UUIDField(error_messages=texts("Pick one of the open stages."))
+
+
+class KindSerializer(serializers.Serializer):
+    kind = serializers.ChoiceField(
+        choices=BudgetKind.choices, error_messages=texts(BAD_KIND, "required", "null", "invalid_choice")
+    )
+    # Of a retainer it's one month. Only as long as no service has a price
+    amount = DealFieldsSerializer().fields["rough_value"]
+    months = serializers.IntegerField(
+        min_value=1,
+        max_value=120,
+        required=False,
+        allow_null=True,
+        error_messages=texts(BAD_MONTHS, "invalid", "min_value", "max_value"),
+    )
 
 
 class FilterSerializer(serializers.Serializer):
@@ -247,4 +264,13 @@ class DealMoveEndpoint(DealBaseView):
         with transaction.atomic():
             deal = self.deal_to_change(deal_id)
             deals.move_deal(deal, self.checked(MoveSerializer)["stage_id"], by=request.user)
+        return self.detail(deal_id)
+
+
+class DealKindEndpoint(DealBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def put(self, request, slug, deal_id):
+        with transaction.atomic():
+            deal = self.deal_to_change(deal_id)
+            deals.set_kind(deal, by=request.user, **self.checked(KindSerializer))
         return self.detail(deal_id)

@@ -80,7 +80,7 @@ class BudgetDetailView(BudgetBaseView):
 
     def months_of(self, budget):
         """Every month of a retainer. A one-off budget has none."""
-        if budget.kind != BudgetKind.RETAINER:
+        if not budget.has_months:
             return []
         return retainer_periods([budget], self.today)[budget.id]
 
@@ -93,7 +93,7 @@ class BudgetDetailView(BudgetBaseView):
 
     def sums_of(self, budget, months):
         """The numbers to show: of a retainer, those of the month someone asked for or the one with today in it."""
-        if budget.kind != BudgetKind.RETAINER:
+        if not budget.has_months:
             if self.period_id:
                 self.asked_month([])
             return budget_sums([budget], self.today)[budget.id]
@@ -109,7 +109,7 @@ class BudgetDetailView(BudgetBaseView):
         """The lines in their order, also the ones that aren't in this month."""
         lines = [*sums.lines, *getattr(sums, "absent", ())]
         upcoming = {}
-        if budget.kind == BudgetKind.RETAINER:
+        if budget.has_months:
             lines.sort(key=lambda line: (line.line.sort_order, line.line.created_at))
             day = self.day_there(budget)
             for line in lines:
@@ -156,7 +156,7 @@ class BudgetDetailView(BudgetBaseView):
 
     def detail_data(self, budget_id):
         budget = self.get_budget(budget_id)
-        is_retainer = budget.kind == BudgetKind.RETAINER
+        is_retainer = budget.has_months
         months = self.months_of(budget)
         sums = self.sums_of(budget, months)
         with_money = self.money.sees(budget)

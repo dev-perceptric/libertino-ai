@@ -287,7 +287,7 @@ def line_data(sums, with_money, upcoming=None):
 
 def month_data(sums, with_money, upcoming):
     """What a line of a retainer has on top: its rules, where its hours come from, and what it changes to."""
-    line, row = sums.line, sums.row
+    line, row = sums.line, getattr(sums, "row", None)
     month = row and {
         "own_minutes": sums.own_minutes,
         "rolled_minutes": sums.rolled_minutes,
