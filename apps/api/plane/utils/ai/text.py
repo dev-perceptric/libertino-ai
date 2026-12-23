@@ -12,6 +12,7 @@ details stay here, with a mark such as ``[[1]]`` in their place, and are put bac
 import re
 from collections import Counter
 from dataclasses import dataclass, field
+from uuid import UUID
 
 # Django imports
 from django.utils.html import escape
@@ -260,6 +261,19 @@ def plain(html, names=None):
         tag.insert_after("\n")
     lines = (" ".join(line.split()) for line in soup.get_text().split("\n"))
     return "\n".join(line for line in lines if line)
+
+
+def mentioned_ids(html):
+    """Ids of the people mentioned in some HTML."""
+    if "mention-component" not in (html or ""):
+        return set()
+    found = set()
+    for tag in BeautifulSoup(html, "html.parser").find_all("mention-component"):
+        try:
+            found.add(UUID(tag.get("entity_identifier", "")))
+        except ValueError:
+            continue
+    return found
 
 
 def digits(text):

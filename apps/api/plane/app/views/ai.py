@@ -31,7 +31,7 @@ from plane.db.models import (
 )
 from plane.license.utils.encryption import decrypt_data, encrypt_data
 from plane.throttles.ai import AIRateThrottle
-from plane.utils.ai import gate, history, providers, writing
+from plane.utils.ai import gate, history, providers, summary, writing
 from plane.utils.ai.providers import AIError
 from plane.utils.client_portal import client_items, person_name
 from plane.utils.modules import NeedsModule
@@ -373,6 +373,34 @@ class AIWriteEndpoint(AIQuestionView):
             raise AIError("empty", message="This work item isn't shared with a client.")
         gate.check(request.user, slug, "writing", company_id=item.company_id)
         return Response(writing.answer_client(settings, request.user, item, data["html"]))
+
+
+class SummarySerializer(serializers.Serializer):
+    record_type = serializers.ChoiceField(choices=summary.RECORD_TYPES)
+    record_id = serializers.UUIDField()
+    period = serializers.ChoiceField(choices=summary.PERIODS, default=summary.LAST_VISIT)
+
+
+class AISummaryEndpoint(AIQuestionView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug):
+        data = checked(SummarySerializer(data=request.data))
+        record_type, record_id = data["record_type"], data["record_id"]
+        record, place = self.record(slug, record_type, record_id)
+        settings = gate.check(request.user, slug, "summary", **place)
+        return Response(summary.summarize(settings, request.user, record_type, record, data["period"]))
+
+    @staticmethod
+    def record(slug, record_type, record_id):
+        """The record, and where it is. The gate checks who may open that."""
+        if record_type == summary.CLIENT:
+            return ClientCompany.objects.get(pk=record_id, workspace__slug=slug), {"company_id": record_id}
+        if record_type == summary.PROJECT:
+            project = Project.objects.select_related("workspace").get(pk=record_id, workspace__slug=slug)
+            return project, {"project_id": project.id}
+        issues = Issue.objects.filter(workspace__slug=slug, is_draft=False).select_related("workspace")
+        issue = issues.get(pk=record_id)
+        return issue, {"project_id": issue.project_id}
 
 
 class RecordSerializer(serializers.Serializer):

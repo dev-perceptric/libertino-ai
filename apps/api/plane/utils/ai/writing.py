@@ -6,7 +6,6 @@
 
 # Python imports
 import json
-from uuid import UUID
 
 # Module imports
 from plane.db.models import User
@@ -23,6 +22,7 @@ from plane.utils.ai.text import (
     has_text,
     links,
     mask,
+    mentioned_ids,
     paragraphs,
     plain,
     protect,
@@ -97,7 +97,8 @@ def rewrite(settings, user, action, html, language, project_id):
     names = answer.get("names")
     names = [name for name in names if isinstance(name, str)] if isinstance(names, list) else []
     # Marks hold numbers of their own, which aren't part of the text
-    changed = changes(MARK.sub("", plain(protected.html)), MARK.sub("", plain(new_html)), names) + _with_names(lost)
+    before, after = (MARK.sub("", plain(text)) for text in (protected.html, new_html))
+    changed = changes(before, after, names) + _with_names(lost, html)
     lost_kinds = {row["kind"] for row in lost}
     return _save(
         settings,
@@ -112,21 +113,10 @@ def rewrite(settings, user, action, html, language, project_id):
     )
 
 
-def _with_names(lost):
+def _with_names(lost, html):
     """What was lost, with the name of a person instead of their id."""
-    ids = [row["text"] for row in lost if row["kind"] == "mention"]
-    people = {str(user.id): person_name(user) for user in User.objects.filter(pk__in=_uuids(ids))} if ids else {}
+    people = {str(user.id): person_name(user) for user in User.objects.filter(pk__in=mentioned_ids(html))}
     return [{"kind": "name", "text": people.get(row["text"], "")} if row["kind"] == "mention" else row for row in lost]
-
-
-def _uuids(values):
-    found = []
-    for value in values:
-        try:
-            found.append(UUID(value))
-        except ValueError:
-            continue
-    return found
 
 
 def answer_client(settings, user, item, html):

@@ -9,6 +9,7 @@ from plane.app.views.ai import (
     AIActionsEndpoint,
     AIModelsEndpoint,
     AISettingsEndpoint,
+    AISummaryEndpoint,
     AIUsageEndpoint,
     AIWriteEndpoint,
 )
@@ -20,6 +21,7 @@ urlpatterns = [
     path(f"{AI}models/", AIModelsEndpoint.as_view(), name="ai-models"),
     path(f"{AI}usage/", AIUsageEndpoint.as_view(), name="ai-usage"),
     path(f"{AI}write/", AIWriteEndpoint.as_view(), name="ai-write"),
+    path(f"{AI}summary/", AISummaryEndpoint.as_view(), name="ai-summary"),
     path(f"{AI}actions/", AIActionsEndpoint.as_view(), name="ai-actions"),
     path(f"{AI}actions/<uuid:action_id>/", AIActionEndpoint.as_view(), name="ai-action"),
 ]
