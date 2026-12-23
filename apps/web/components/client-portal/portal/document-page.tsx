@@ -65,12 +65,14 @@ export function PortalDocumentPage(props: { documentId: string }) {
           assetKey="page"
           title={t("shared_pages.documents.not_shared")}
           customButton={
-            <AnchorButton
-              variant="secondary"
-              size="md"
-              label={t("shared_pages.documents.see_all")}
-              render={<Link href={getPath("documents")} />}
-            />
+            <div className="flex justify-center">
+              <AnchorButton
+                variant="secondary"
+                size="md"
+                label={t("shared_pages.documents.see_all")}
+                render={<Link href={getPath("documents")} />}
+              />
+            </div>
           }
           rootClassName="py-10"
         />

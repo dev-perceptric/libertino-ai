@@ -39,11 +39,13 @@ type TShareCommentsProps = {
   pageId: string;
   share: TPageShare;
   canShare: boolean;
+  /** Whether someone at the client has joined, so a reply reaches them by email. */
+  hasReaders: boolean;
   onChanged: () => Promise<void>;
 };
 
 function ShareComments(props: TShareCommentsProps) {
-  const { workspaceSlug, projectId, pageId, share, canShare, onChanged } = props;
+  const { workspaceSlug, projectId, pageId, share, canShare, hasReaders, onChanged } = props;
   // states
   const [isAllowing, setIsAllowing] = useState(false);
   // hooks
@@ -93,7 +95,11 @@ function ShareComments(props: TShareCommentsProps) {
       {renderComments()}
       {share.can_comment ? (
         <PageCommentForm
-          label={t("shared_pages.comments.reply_placeholder", { client: share.company_name })}
+          label={
+            hasReaders
+              ? t("shared_pages.comments.reply_placeholder", { client: share.company_name })
+              : t("shared_pages.comments.placeholder")
+          }
           onSend={(text) => sharedPagesService.comment(workspaceSlug, projectId, pageId, share.id, text)}
           onSent={() => {
             showLast();
@@ -156,6 +162,7 @@ export const ClientCommentsPane = observer(function ClientCommentsPane(props: IN
             pageId={page.id ?? ""}
             share={openShare}
             canShare={data.can_share}
+            hasReaders={data.clients.some(({ id, people }) => id === openShare.company_id && people > 0)}
             onChanged={refresh}
           />
         </>

@@ -23,11 +23,10 @@ import type { TPageInstance } from "@/store/pages/base-page";
 // local imports
 import { CLIENT_COMMENTS_TAB, PAGE_TAB_PARAM } from "./helper";
 import { SharePageDialog } from "./share-dialog";
-import { SharedPageBadge } from "./shared-badge";
 
 type Props = { page: TPageInstance };
 
-/** In the bar above a page: who reads along, and for admins the button that changes it. */
+/** In the bar above a page, for admins. The line above the text says who reads along. */
 export const PageSharingControl = observer(function PageSharingControl(props: Props) {
   const { page } = props;
   // states
@@ -37,36 +36,31 @@ export const PageSharingControl = observer(function PageSharingControl(props: Pr
   const { data, refresh } = usePageShare(workspaceSlug?.toString(), projectId?.toString(), page.id);
   const { t } = useTranslation();
 
-  if (!data || !page.id) return null;
+  if (!data?.can_share || !data.clients.length || !page.id || page.archived_at) return null;
 
   return (
     <>
-      <SharedPageBadge clients={data.shares.map(({ company_name }) => company_name)} />
-      {data.can_share && !page.archived_at && data.clients.length > 0 && (
-        <>
-          <Button
-            variant="secondary"
-            size="sm"
-            stretch="auto"
-            icon={<Icon icon={ShareOutline} />}
-            label={t("shared_pages.share.action")}
-            onClick={() => {
-              // Someone may have made the page private or public in the meantime
-              void refresh();
-              setIsOpen(true);
-            }}
-          />
-          <SharePageDialog
-            isOpen={isOpen}
-            workspaceSlug={workspaceSlug?.toString() ?? ""}
-            projectId={projectId?.toString() ?? ""}
-            pageId={page.id}
-            data={data}
-            onClose={() => setIsOpen(false)}
-            onChanged={refresh}
-          />
-        </>
-      )}
+      <Button
+        variant="secondary"
+        size="sm"
+        stretch="auto"
+        icon={<Icon icon={ShareOutline} />}
+        label={t("shared_pages.share.action")}
+        onClick={() => {
+          // Someone may have made the page private or public in the meantime
+          void refresh();
+          setIsOpen(true);
+        }}
+      />
+      <SharePageDialog
+        isOpen={isOpen}
+        workspaceSlug={workspaceSlug?.toString() ?? ""}
+        projectId={projectId?.toString() ?? ""}
+        pageId={page.id}
+        data={data}
+        onClose={() => setIsOpen(false)}
+        onChanged={refresh}
+      />
     </>
   );
 });

@@ -5,9 +5,9 @@
  */
 
 // plane imports
-import { Badge } from "@makeplane/propel/components/badge";
 import { Icon } from "@makeplane/propel/components/icon";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
+import { Badge, BadgeLabel } from "@makeplane/propel/elements/badge";
 import { ShareOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 
@@ -21,13 +21,14 @@ export function SharedPageBadge(props: { clients: string[] | undefined }) {
 
   return (
     <Tooltip label={clients.join(", ")} layout="stacked">
-      <span className="flex max-w-48 min-w-0">
-        <Badge
-          variant="brand"
-          size="sm"
-          startIcon={<Icon icon={ShareOutline} />}
-          label={t("shared_pages.badge", { count: clients.length, client: clients[0] })}
-        />
+      <span className="flex shrink-0">
+        <Badge variant="brand" size="sm">
+          <Icon icon={ShareOutline} />
+          {/* A client's name can be long, and the badge itself never gets shorter */}
+          <BadgeLabel render={<span className="max-w-24 truncate md:max-w-44" />}>
+            {t("shared_pages.badge", { count: clients.length, client: clients[0] })}
+          </BadgeLabel>
+        </Badge>
       </span>
     </Tooltip>
   );
