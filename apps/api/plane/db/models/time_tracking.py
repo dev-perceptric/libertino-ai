@@ -27,6 +27,15 @@ def hold_project(project_id):
             raise Project.DoesNotExist("This project was deleted.")
 
 
+def hold_projects(project_ids):
+    """``hold_project`` for several, always in the same order. Those that are gone already are left out."""
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT 1 FROM projects WHERE id = ANY(%s::uuid[]) AND deleted_at IS NULL ORDER BY id FOR KEY SHARE",
+            [[str(project_id) for project_id in project_ids]],
+        )
+
+
 class TimeEntry(ProjectBaseModel):
     """Time someone spent on a work item.
 

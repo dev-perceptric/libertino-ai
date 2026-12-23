@@ -48,6 +48,7 @@ from plane.db.models import (
     StateGroup,
     User,
 )
+from plane.db.models.time_tracking import hold_projects
 from plane.utils.client_portal import shared_client_items
 from plane.utils.client_sharing import (
     SharingRefused,
@@ -193,6 +194,14 @@ def split_items(ids, user, slug, *, needs_member=False, lock=False):
         else:
             allowed.append(issue)
     return by_depth(allowed), skipped
+
+
+def needs_member(kind, request):
+    """Whether guests can't make this change, not even to work of their own.
+
+    Moving takes the team's internal comments and hours along to where a guest may be a member.
+    """
+    return kind == BulkChangeKind.MOVE or bool({"modules", "cycle_id", "client"} & set(request.get("values", {})))
 
 
 def closing_items(ids, project_id):
@@ -357,7 +366,6 @@ class SetFields:
     def __init__(self, request, actor):
         self.values = request.get("values", {})
         self.actor = actor
-        self.needs_member = bool({"modules", "cycle_id", "client"} & set(self.values))
         state_id = self.values.get("state_id")
         self.state = State.objects.get(pk=state_id) if state_id else None
 
@@ -531,7 +539,9 @@ class SetFields:
                 continue
             item = self.items.get(issue.id)
             if plan.client is False:
-                result["client_fields"]["is_shared"] = [True, False]
+                # The versions that are taken back are for this client only
+                company_id = plain(item.company_id)
+                result["client_fields"] = {"is_shared": [True, False], "company_id": [company_id, company_id]}
                 if open_rounds[item.id]:
                     result["removed"]["ReviewRound"] = [str(round_id) for round_id in open_rounds[item.id]]
                 continue
@@ -706,6 +716,13 @@ def tell_clients_later(change):
 def run_chunk(change, handler, ids):
     """Change the next few work items. False when the change was stopped meanwhile."""
     with transaction.atomic():
+        # Before the work items, in the same order as someone who closes the project. New rows need it at the end
+        hold_projects(
+            {
+                *Issue.objects.filter(id__in=ids).order_by().values_list("project_id", flat=True).distinct(),
+                *filter(None, [change.request.get("project_id")]),
+            }
+        )
         current = BulkChange.objects.select_for_update().get(pk=change.pk)
         if current.state != BulkChangeState.RUNNING:
             return False
@@ -713,9 +730,8 @@ def run_chunk(change, handler, ids):
         if "closing_project" in change.request:
             issues, gone = closing_items(ids, change.request["closing_project"]), []
         else:
-            issues, gone = split_items(
-                ids, change.actor, change.workspace.slug, needs_member=handler.needs_member, lock=True
-            )
+            for_members = needs_member(change.kind, change.request)
+            issues, gone = split_items(ids, change.actor, change.workspace.slug, needs_member=for_members, lock=True)
         planned, skipped = plan_items(handler, issues)
         issue_ids = [issue.id for issue, _ in planned]
         before = snapshot(issue_ids)
@@ -812,6 +828,11 @@ class Undo:
     def __init__(self, change, results):
         self.change = change
         self.actor = User.objects.get(pk=change.request.get("undone_by", change.actor_id))
+        self.kept = set()
+        if change.kind == BulkChangeKind.COPY:
+            # The work items themselves didn't change, so what happened to them doesn't matter
+            self.results = results
+            return
         issues = (
             Issue.objects.select_for_update(of=("self",))
             .filter(id__in=[result["id"] for result in results], project__deleted_at__isnull=True)
@@ -819,20 +840,30 @@ class Undo:
             .order_by("id")
         )
         self.issues = {str(issue.id): issue for issue in issues}
-        self.kept = set()
+        not_theirs = self.out_of_reach()
         self.results = []
         for result in results:
             issue = self.issues.get(result["id"])
             # Deleted since, or in a project that was closed since
-            if issue is None or why_untouched(issue) == "archived":
+            if issue is None or why_untouched(issue) == "archived" or result["id"] in not_theirs:
                 self.kept.add(result["id"])
             else:
                 self.results.append(result)
 
+    def out_of_reach(self):
+        """Work items this person can't change anymore. Whoever opens a project again may do so for all of it."""
+        if "closing_project" in self.change.request:
+            return set()
+        for_members = needs_member(self.change.kind, self.change.request)
+        _, skipped = split_items(list(self.issues), self.actor, self.change.workspace.slug, needs_member=for_members)
+        return {row["id"] for row in skipped if row["reason"] in ("gone", "no_access")}
+
     def run(self):
+        if self.change.kind == BulkChangeKind.COPY:
+            self.remove_copies()
+            return len(self.kept)
         ids = [UUID(result["id"]) for result in self.results]
         if ids:
-            self.remove_copies()
             back = self.moves_back()
             ids = [UUID(result["id"]) for result in self.results]
             before = snapshot(ids)
@@ -855,19 +886,18 @@ class Undo:
             take_progress(item)
 
     def remove_copies(self):
-        """Delete the copies nobody used yet."""
+        """Delete the copies nobody used or changed yet, where this person still can."""
         from plane.utils.work_item_moves import copies_to_keep
 
-        made = {UUID(issue_id): result["id"] for result in self.results for issue_id in result["created"]}
-        if not made:
-            return
-        used, gone = copies_to_keep(list(made)), []
-        for issue in Issue.objects.filter(id__in=made).select_related("project__workspace", "state"):
-            if issue.id in used:
-                self.kept.add(made[issue.id])
-            else:
+        made = {issue_id: result for result in self.results for issue_id in result["created"]}
+        copies, _ = split_items(list(made), self.actor, self.change.workspace.slug, lock=True)
+        used, gone = copies_to_keep({UUID(issue_id): result.get("copy") for issue_id, result in made.items()}), []
+        for issue in copies:
+            if issue.id not in used:
                 issue.delete()
                 gone.append(str(issue.id))
+        left = Issue.objects.filter(id__in=made).values_list("id", flat=True)
+        self.kept |= {made[str(issue_id)]["id"] for issue_id in left}
         send_copies(self.change, self.actor, gone, "deleted")
 
     def moves_back(self):
@@ -903,6 +933,11 @@ class Undo:
                     if "project_id" not in fields or old is None:
                         continue
                 back[key] = old
+            start, due = (back.get(key, plain(getattr(issue, key))) for key in DATES)
+            if any(key in back for key in DATES) and start and due and start > due:
+                # Someone changed the other one since, and only one of them can go back
+                self.kept.add(result["id"])
+                back = {key: value for key, value in back.items() if key not in DATES}
             if "state_id" in back and "completed_at" in fields:
                 back["completed_at"] = fields["completed_at"][0]
             for key, value in back.items():
@@ -1230,7 +1265,7 @@ def preview_data(handler, planned, skipped, user):
         "total": len(planned) + len(skipped),
         "will_change": len(planned),
         "skipped": skipped_data(skipped, user),
-        **(handler.preview(planned) if handler else {}),
+        **(handler.preview(planned) if planned else {}),
     }
 
 

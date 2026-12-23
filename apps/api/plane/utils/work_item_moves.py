@@ -10,8 +10,13 @@ in a project where another client could see it or pay for it.
 """
 
 # Python imports
+import json
 from collections import Counter, defaultdict
+from hashlib import sha256
 from uuid import UUID, uuid4
+
+# Third party imports
+from bs4 import BeautifulSoup
 
 # Django imports
 from django.apps import apps
@@ -28,6 +33,7 @@ from plane.db.models import (
     ClientCompanyProject,
     ClientWorkItem,
     CycleIssue,
+    FileAsset,
     Intake,
     IntakeIssue,
     Issue,
@@ -52,7 +58,7 @@ from plane.db.models import (
     UserRecentVisit,
 )
 from plane.db.models.portal import share_new_work
-from plane.db.models.time_tracking import hold_project
+from plane.db.models.time_tracking import hold_project, hold_projects
 from plane.utils.bulk_changes import (
     RELATIONS,
     BulkError,
@@ -582,6 +588,9 @@ class CopyToProject(ToProject):
             results.append({**new_result(issue), "created": [str(copy.id)]})
         for model, new in rows.items():
             model.objects.bulk_create(new)
+        fresh = fingerprints([result["created"][0] for result in results])
+        for result in results:
+            result["copy"] = fresh[UUID(result["created"][0])]
         return results
 
     def copy(self, issue, state):
@@ -622,9 +631,61 @@ class CopyToProject(ToProject):
 # Undoing it
 
 
-def copies_to_keep(issue_ids):
-    """Copies someone used already: their hours and comments can't go."""
+def fingerprints(issue_ids):
+    """``{id: text}`` that is different once someone changed a work item, or put something in it."""
+    fields = (
+        "name", "priority", "start_date", "target_date", "state_id", "estimate_point_id", "parent_id", "project_id",
+        "archived_at",
+    )  # fmt: skip
+    found = {}
+    for row in Issue.objects.filter(id__in=issue_ids).values("id", "description_html", *fields):
+        found[row["id"]] = {
+            "fields": [row[key] for key in fields],
+            "description": without_pictures(row["description_html"]),
+        }
+    attached = FileAsset.objects.filter(
+        entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT, is_uploaded=True, is_deleted=False
+    )
+    parts = {
+        "people": (IssueAssignee.objects, "issue_id", ["assignee_id"]),
+        "labels": (IssueLabel.objects, "issue_id", ["label_id"]),
+        "links": (IssueLink.objects, "issue_id", ["url", "title"]),
+        "cycles": (CycleIssue.objects, "issue_id", ["cycle_id"]),
+        "modules": (ModuleIssue.objects, "issue_id", ["module_id"]),
+        "relations": (IssueRelation.objects, "issue_id", ["related_issue_id"]),
+        "related": (IssueRelation.objects, "related_issue_id", ["issue_id"]),
+        "files": (attached, "issue_id", ["id"]),
+        "sub_items": (Issue.objects, "parent_id", ["id"]),
+        "client": (ClientWorkItem.objects, "issue_id", ["company_id", "is_shared"]),
+    }
+    for name, (rows, column, values) in parts.items():
+        for issue_id, *value in rows.filter(**{f"{column}__in": issue_ids}).values_list(column, *values):
+            if issue_id in found:
+                found[issue_id].setdefault(name, []).append(sorted(map(str, value)))
     return {
+        issue_id: sha256(
+            json.dumps({key: sorted(row[key]) if key in parts else row[key] for key in row}, default=str).encode()
+        ).hexdigest()
+        for issue_id, row in found.items()
+    }
+
+
+def without_pictures(html):
+    """The pictures of a copy are made again after it's saved, which gives them another id."""
+    if "image-component" not in (html or ""):
+        return html
+    soup = BeautifulSoup(html, "html.parser")
+    for picture in soup.find_all("image-component"):
+        del picture["src"]
+    return str(soup)
+
+
+def copies_to_keep(made):
+    """Copies someone used or changed already. ``made`` has what each looked like when it was made."""
+    issue_ids = list(made)
+    now = fingerprints(issue_ids)
+    return {
+        *(issue_id for issue_id in issue_ids if now.get(issue_id) != made[issue_id]),
         *TimeEntry.objects.filter(issue_id__in=issue_ids).values_list("issue_id", flat=True),
         *Timer.objects.filter(issue_id__in=issue_ids).values_list("issue_id", flat=True),
         *IssueComment.objects.filter(issue_id__in=issue_ids).values_list("issue_id", flat=True),
@@ -640,19 +701,18 @@ class MoveBack:
     def __init__(self, change, results, issues, actor):
         self.change, self.actor = change, actor
         self.results = {UUID(result["id"]): result for result in results}
-        for project_id in sorted({result["fields"]["project_id"][0] for result in results}):
-            try:
-                # Wait for someone who closes or deletes it right now
-                hold_project(project_id)
-            except Project.DoesNotExist:
-                continue
         self.issues = {issue.id: issue for issue in issues.values() if issue.id in self.results}
-        self.old_projects = {
-            project.id: project
-            for project in Project.objects.filter(
-                id__in={result["fields"]["project_id"][0] for result in results}, archived_at__isnull=True
-            )
-        }
+        self.old_projects = {}
+        project_ids = {result["fields"]["project_id"][0] for result in results}
+        # Wait for someone who closes or deletes one of them right now
+        hold_projects(project_ids)
+        for project_id in project_ids:
+            try:
+                project = find_target(actor, change.workspace.slug, project_id)
+            except BulkError:
+                # Closed, or this person can't add work there anymore
+                continue
+            self.old_projects[project.id] = project
 
     def old_project(self, issue_id):
         return self.old_projects.get(UUID(self.results[issue_id]["fields"]["project_id"][0]))

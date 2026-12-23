@@ -28,6 +28,7 @@ from plane.tests.northside import (
     brand,
     cleo,
     client_for,
+    dana,
     eager,
     item,
     log_hours,
@@ -94,6 +95,32 @@ class TestArchive:
         assert client_for(None).get(url).status_code == 200
         admin.post(_url(bakery))
         assert client_for(None).get(url).status_code == 404
+
+    def test_nobody_is_invited(self, admin, bakery, eager):
+        waiting = ClientContact.objects.create(company=bakery, email="new@bakery.test")
+        admin.post(_url(bakery))
+        contacts = f"{BASE}/clients/{bakery.id}/contacts/"
+        for url, data in ((contacts, {"email": "more@bakery.test"}), (f"{contacts}{waiting.id}/", {})):
+            response = admin.post(url, data, format="json")
+            assert response.status_code == 400
+            assert response.data["error"] == "Bakery is archived. Bring them back to invite people."
+        assert mail.outbox == [] and ClientContact.objects.count() == 1
+        token = waiting.token
+        waiting.refresh_from_db()
+        assert waiting.token == token
+        admin.delete(_url(bakery))
+        assert admin.post(contacts, {"email": "more@bakery.test"}, format="json").status_code == 201
+
+    def test_the_portal_says_why_it_is_closed(self, admin, ws, cleo, bakery, item):
+        admin.post(_url(bakery))
+        response = client_for(cleo).get(f"{PORTAL}/")
+        assert response.status_code == 404
+        assert response.data == {"detail": "Portal not found", "closed_for": "Bakery", "workspace_name": ws.name}
+
+    def test_strangers_do_not_hear_about_it(self, admin, person, dana, bakery):
+        admin.post(_url(bakery))
+        for user in (dana, person(role=5)):
+            assert "Bakery" not in str(client_for(user).get(f"{PORTAL}/").data)
 
     def test_hours_keep_their_client(self, admin, bakery, item):
         log_hours(item, minutes=90)

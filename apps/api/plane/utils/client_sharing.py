@@ -61,16 +61,24 @@ def public_comments_on(issue_ids):
     return IssueComment.objects.filter(issue_id__in=issue_ids, access="EXTERNAL")
 
 
-def bring_back_rounds(round_ids):
-    """Open versions again that were taken back. Those with a newer version stay as they are.
+def close_comments(company):
+    """What was said between the team and a client who leaves for good stays with the team, whoever is next."""
+    items = ClientWorkItem.objects.filter(company=company)
+    public_comments_on(items.values("issue_id")).update(access="INTERNAL")
 
-    Returns the ones that were left alone.
-    """
+
+def can_open_again(review, **shared_with):
+    """Whether the client can get back a version that was taken back: they still see the work, and nothing newer."""
+    item = ClientWorkItem.objects.filter(pk=review.client_item_id, is_shared=True, **shared_with)
+    newer = ReviewRound.objects.filter(client_item=review.client_item_id, created_at__gt=review.created_at)
+    return item.exists() and not newer.exists()
+
+
+def bring_back_rounds(round_ids):
+    """Open versions again that were taken back a moment ago. Returns the ones that were left alone."""
     left = []
     for review in ReviewRound.all_objects.filter(id__in=round_ids, deleted_at__isnull=False):
-        item = ClientWorkItem.objects.filter(pk=review.client_item_id, is_shared=True)
-        newer = ReviewRound.objects.filter(client_item=review.client_item_id, created_at__gt=review.created_at)
-        if item.exists() and not newer.exists():
+        if can_open_again(review):
             ReviewRound.all_objects.filter(pk=review.pk).update(deleted_at=None)
         else:
             left.append(review)
@@ -100,6 +108,9 @@ def share_work_item(issue, *, is_shared, company_id=None, user):
             # Someone else shared it a moment ago
             return
     else:
+        if issue.project.archived_at and item.company_id != company.id:
+            # Versions that were taken back when it closed are still for the client it has now
+            raise SharingRefused("archived", "This project is closed. Open it again to pick another client.")
         check_company(item, company, bool(item.rounds.all()), public_comments_on([issue.id]).exists())
         ClientWorkItem.objects.filter(pk=item.pk).update(is_shared=True, company=company)
     subscribe(issue, user)

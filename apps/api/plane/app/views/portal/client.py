@@ -113,7 +113,17 @@ class PortalBaseView(BaseAPIView):
         else:
             self.companies = list(companies.filter(id__in=active_contacts(request.user).values("company_id")))
         if not self.companies:
-            raise NotFound("Portal not found")
+            raise NotFound({"detail": "Portal not found", **self.why_closed(request.user)})
+
+    def why_closed(self, user):
+        """For people of an archived client: signing in with another address won't help them."""
+        contact = None
+        if not self.is_preview:
+            contacts = ClientContact.objects.filter(
+                user=user, company__workspace=self.workspace, company__deleted_at__isnull=True
+            )
+            contact = contacts.select_related("company").first()
+        return {"closed_for": contact.company.name, "workspace_name": self.workspace.name} if contact else {}
 
     def _preview_companies(self, request, companies, preview):
         is_admin = WorkspaceMember.objects.filter(

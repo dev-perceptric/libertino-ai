@@ -60,7 +60,7 @@ from plane.utils.client_portal import (
     person_name,
     portal_settings_data,
 )
-from plane.utils.client_sharing import SharingRefused, share_work_item, subscribe
+from plane.utils.client_sharing import SharingRefused, close_comments, share_work_item, subscribe
 from plane.utils.closing import CantDelete, delete_record
 from plane.utils.host import base_host
 
@@ -363,16 +363,23 @@ class ClientEndpoint(ClientsBaseView):
         """Close the client's access. The work items stay with the team."""
         company = ClientCompany.objects.get(pk=company_id, workspace__slug=slug)
         try:
-            delete_record(company, before=company.contacts.all().delete)
+            delete_record(company, before=lambda: (close_comments(company), company.contacts.all().delete()))
         except CantDelete as e:
             return Response(e.payload, status=status.HTTP_400_BAD_REQUEST)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def cant_invite(company):
+    """The link in the email wouldn't open anything."""
+    return f"{company.name} is archived. Bring them back to invite people." if company.archived_at else None
 
 
 class ClientContactsEndpoint(ClientsBaseView):
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def post(self, request, slug, company_id):
         company = ClientCompany.objects.get(pk=company_id, workspace__slug=slug)
+        if refusal := cant_invite(company):
+            return bad_request(refusal)
         name = str(request.data.get("name") or "").strip()[:255]
         try:
             email = clean_contact_email(slug, request.data.get("email"))
@@ -397,6 +404,8 @@ class ClientContactEndpoint(ClientsBaseView):
         contact = self.get_contact(slug, company_id, contact_id)
         if contact.user_id:
             return bad_request("This person already joined.")
+        if refusal := cant_invite(contact.company):
+            return bad_request(refusal)
         contact.token = get_contact_token()
         contact.save(update_fields=["token"])
         client_invitation_email.delay(str(contact.id), str(request.user.id))
