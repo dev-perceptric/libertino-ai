@@ -239,7 +239,7 @@ export function ReadyTab(props: { workspaceSlug: string }) {
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <p className="min-w-0 flex-1 basis-64 text-body-sm-regular text-tertiary">{t("invoices.ready.description")}</p>
         <fieldset className="flex items-center gap-3" disabled={isBusy}>
-          <legend className="float-left text-body-xs-regular text-secondary">{t("invoices.ready.until")}</legend>
+          <legend className="float-left text-body-xs-regular whitespace-nowrap text-secondary">{t("invoices.ready.until")}</legend>
           <DateSelect
             variant="select-md"
             value={parseDay(until)}

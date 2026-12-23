@@ -179,7 +179,7 @@
       "credit_title": "Lebih bayar",
       "credit": "{amount} menunggu faktur berikutnya.",
       "missing": {
-        "address": "Tambahkan alamat mereka sebelum mengirim faktur.",
+        "address": "Tambahkan alamat mereka.",
         "recipient": "Pilih orang yang menerima faktur mereka.",
         "tax_number": "Tambahkan nomor pajak mereka. Nomor ini harus ada di faktur dengan tarif pajak ini."
       },

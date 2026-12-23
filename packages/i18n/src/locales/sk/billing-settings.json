@@ -179,7 +179,7 @@
       "credit_title": "Preplatok",
       "credit": "{amount} čaká na ďalšiu faktúru.",
       "missing": {
-        "address": "Pred odoslaním faktúry pridajte adresu klienta.",
+        "address": "Pridajte adresu klienta.",
         "recipient": "Vyberte, kto dostáva faktúry.",
         "tax_number": "Pridajte daňové číslo klienta. Na faktúrach s touto sadzbou musí byť."
       },

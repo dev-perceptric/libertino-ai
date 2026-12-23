@@ -179,7 +179,7 @@
       "credit_title": "多付款项",
       "credit": "{amount} 将用于其下一张发票。",
       "missing": {
-        "address": "发送发票前请添加对方地址。",
+        "address": "请添加对方地址。",
         "recipient": "请选择接收发票的人。",
         "tax_number": "请添加对方税号。使用此税率的发票必须有税号。"
       },

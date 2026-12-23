@@ -179,7 +179,7 @@
       "credit_title": "Pago a mais",
       "credit": "{amount} aguardando a próxima fatura.",
       "missing": {
-        "address": "Adicione o endereço deles antes de enviar uma fatura.",
+        "address": "Adicione o endereço deles.",
         "recipient": "Escolha quem recebe as faturas deles.",
         "tax_number": "Adicione o número fiscal deles. Ele precisa estar em faturas com esta taxa."
       },

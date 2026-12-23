@@ -179,7 +179,7 @@
       "credit_title": "Přeplatek",
       "credit": "{amount} čeká na další fakturu.",
       "missing": {
-        "address": "Před odesláním faktury přidejte adresu klienta.",
+        "address": "Přidejte adresu klienta.",
         "recipient": "Vyberte, kdo dostává faktury.",
         "tax_number": "Přidejte daňové číslo klienta. Na fakturách s touto sazbou musí být."
       },

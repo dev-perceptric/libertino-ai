@@ -179,7 +179,7 @@
       "credit_title": "Nadpłata",
       "credit": "{amount} czeka na następną fakturę.",
       "missing": {
-        "address": "Dodaj adres klienta przed wysłaniem faktury.",
+        "address": "Dodaj adres klienta.",
         "recipient": "Wybierz osobę, która dostaje faktury.",
         "tax_number": "Dodaj numer podatkowy klienta. Musi być na fakturach z tą stawką."
       },

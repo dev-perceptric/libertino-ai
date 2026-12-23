@@ -179,7 +179,7 @@
       "credit_title": "Paid too much",
       "credit": "{amount} is waiting for their next invoice.",
       "missing": {
-        "address": "Add their address before you send an invoice.",
+        "address": "Add their address.",
         "recipient": "Pick someone who gets their invoices.",
         "tax_number": "Add their tax number. It has to be on invoices with this tax rate."
       },
