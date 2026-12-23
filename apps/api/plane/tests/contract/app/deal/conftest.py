@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+# The fixtures of the budget tests work here too, and a fixture that uses one repeats its name
+# ruff: noqa: F811
+
 """Fixtures of the budget tests, with Sales turned on."""
 
 from datetime import date
@@ -50,8 +53,38 @@ def propose(ws):
             workspace=ws, key="new", kind="open", chance=10
         )
         fields = {"stage": stage, "opened_on": date(2026, 12, 1), **fields}
-        return Deal.objects.create(
-            workspace=ws, client=client, budget=budget, owner=owner.user, name=name, **fields
-        )
+        return Deal.objects.create(workspace=ws, client=client, budget=budget, owner=owner.user, name=name, **fields)
+
+    return make
+
+
+@pytest.fixture
+def mia(person, web):
+    return person(money="own", projects=[web], name="Mia")
+
+
+@pytest.fixture
+def noor(person, web):
+    return person(money="own", projects=[web], name="Noor")
+
+
+@pytest.fixture
+def no_money(person, web):
+    """Works on the project, and sees hours only."""
+    return person(projects=[web], name="Nina")
+
+
+@pytest.fixture
+def make_deal(bakery):
+    """A deal through the API, with services on its budget. Returns the page of the deal."""
+
+    def make(person, client=bakery, lines=(), **fields):
+        if client is not None:
+            fields["client_id"] = str(client.id)
+        deal = person.ok("post", "deals/", {"name": "New website", **fields})
+        if lines:
+            person.ok("post", f"budgets/{deal['budget_id']}/lines/", {"lines": list(lines)})
+            deal = person.ok("get", f"deals/{deal['id']}/")
+        return deal
 
     return make

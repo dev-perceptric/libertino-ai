@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 
 # Module imports
 from plane.db.models import Billing, BudgetKind
-from plane.utils.budget import LineSums, add_up, client_price_of, decimals, round_money
+from plane.utils.budget import LineSums, add_up, client_price_of, round_money
 
 # What a retainer without an end counts as in totals and sorting
 OPEN_END_MONTHS = 12
@@ -50,7 +50,9 @@ def agreed_total(lines, today):
 
 def deal_value(deal, today) -> DealValue:
     budget = deal.budget
-    lines = [line for line in budget.services.all() if line.closed_at is None]
+    is_retainer = budget.kind == BudgetKind.RETAINER
+    # A line that stopped has no fee in the months to come. In a one-off budget it still counts
+    lines = [line for line in budget.services.all() if not (is_retainer and line.closed_at)]
     for line in lines:
         # The budget came with its client and workspace already
         line.budget = budget
@@ -59,7 +61,7 @@ def deal_value(deal, today) -> DealValue:
         amount, comes_from = deal.rough_value, "rough" if deal.rough_value is not None else ""
         amount = None if amount is None else round_money(amount, budget.currency)
     total = counts_as = amount
-    if budget.kind == BudgetKind.RETAINER and amount is not None:
+    if is_retainer and amount is not None:
         total = amount * deal.months if deal.months else None
         counts_as = amount * (deal.months or OPEN_END_MONTHS)
     return DealValue(
@@ -73,7 +75,8 @@ def deal_value(deal, today) -> DealValue:
 
 
 def money_text(amount, currency):
-    return None if amount is None else f"{amount:.{decimals(currency)}f}"
+    """Amounts travel as text with the cents of their currency."""
+    return None if amount is None else str(round_money(amount, currency))
 
 
 def value_data(value) -> dict:

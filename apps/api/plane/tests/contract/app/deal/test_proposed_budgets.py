@@ -39,16 +39,6 @@ ON_THE_DEAL = "This budget belongs to a deal that's still open. Change it on the
 
 
 @pytest.fixture
-def mia(person, web):
-    return person(money="own", projects=[web], name="Mia")
-
-
-@pytest.fixture
-def noor(person, web):
-    return person(money="own", projects=[web], name="Noor")
-
-
-@pytest.fixture
 def pitch(propose, mia, bakery):
     return propose(mia, bakery, LINE)
 

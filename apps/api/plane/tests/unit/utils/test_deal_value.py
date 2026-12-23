@@ -29,7 +29,9 @@ def deal_of(lines=(), rough="10000.00", currency="USD", rate=None, kind="one_off
     budget = Budget(client=client, currency=currency, hours_per_day=Decimal(8), kind=kind, state="proposed")
     services = []
     for line in lines:
-        line = {key: number(value) if key in ("quantity", "price", "discount") else value for key, value in line.items()}
+        line = {
+            key: number(value) if key in ("quantity", "price", "discount") else value for key, value in line.items()
+        }
         services.append(Service(budget=budget, **line))
     budget._prefetched_objects_cache = {"services": services}
     return Deal(client=client, budget=budget, rough_value=number(rough), months=months)
@@ -65,7 +67,9 @@ def value_of(*args, **fields):
 def test_a_one_off_deal(lines, fields, amount, comes_from, has_open_hours):
     value = value_of(lines, **fields)
     # As text, so 8333 and 8333.00 aren't the same
-    assert [None if part is None else str(part) for part in (value.amount, value.total, value.counts_as)] == [amount] * 3
+    assert [None if part is None else str(part) for part in (value.amount, value.total, value.counts_as)] == [
+        amount
+    ] * 3
     assert (value.comes_from, value.has_open_hours) == (comes_from, has_open_hours)
 
 
@@ -86,9 +90,10 @@ def test_a_retainer(lines, fields, months, amount, total, counts_as):
     assert shown == [amount, total, counts_as]
 
 
-def test_a_line_that_was_closed_has_no_fee_next_month():
+def test_a_line_that_stopped_has_no_fee_next_month():
     lines = [{"quantity": 30, "price": 100}, {"quantity": 5, "price": 100, "closed_at": datetime(2026, 12, 1)}]
     assert value_of(lines, kind="retainer").amount == 3000
+    assert value_of(lines).amount == 3500
 
 
 def test_rounding_happens_per_line():
@@ -99,7 +104,13 @@ def test_the_top_of_a_column():
     def value(currency, counts_as):
         return DealValue(currency, None, None, number(counts_as), "rough", False)
 
-    values = [value("USD", 12000), value("USD", 36000), value("JPY", 99996), value("EUR", "5000.50"), value("USD", None)]
+    values = [
+        value("USD", 12000),
+        value("USD", 36000),
+        value("JPY", 99996),
+        value("EUR", "5000.50"),
+        value("USD", None),
+    ]
     assert column_totals(values, "USD") == [
         {"currency": "USD", "amount": "48000.00"},
         {"currency": "EUR", "amount": "5000.50"},
