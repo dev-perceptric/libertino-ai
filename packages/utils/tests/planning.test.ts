@@ -5,13 +5,16 @@
  */
 
 import { afterEach, describe, expect, it } from "vitest";
+import type { TBooking, TPlan } from "@plane/types";
 import {
   addDays,
+  applyPlanAnswer,
   dayNumber,
   dragDays,
   getDayLoads,
   getFill,
   getWeekStart,
+  guessBooking,
   placeInLanes,
   previewHours,
   spread,
@@ -70,10 +73,10 @@ describe("getDayLoads and sumLoads", () => {
   });
 
   it("adds private work and starts bookings where they begin", () => {
-    const loads = getDayLoads(
-      { room: ANA, busy: [60, 0, 0, 0, 0, 0, 0], busy_maybe: [0, 30, 0, 0, 0, 0, 0] },
-      [booking([120], true, 1), booking([240, 0], false, 3)]
-    );
+    const loads = getDayLoads({ room: ANA, busy: [60, 0, 0, 0, 0, 0, 0], busy_maybe: [0, 30, 0, 0, 0, 0, 0] }, [
+      booking([120], true, 1),
+      booking([240, 0], false, 3),
+    ]);
     expect(loads.slice(0, 4)).toEqual([
       { room: 480, booked: 60, maybe: 0 },
       { room: 480, booked: 120, maybe: 30 },
@@ -174,5 +177,94 @@ describe("days", () => {
       first_day: addDays(first, 7),
       last_day: addDays(last, 7),
     });
+  });
+});
+
+describe("the plan after a change", () => {
+  const ana = { id: "ana", name: "Ana", avatar_url: null, has_left: false, busy: [], busy_maybe: [], off: [] };
+  const first: TBooking = {
+    id: "first",
+    version: "1",
+    user_id: "ana",
+    placeholder_id: null,
+    project_id: "web",
+    work_item: null,
+    first_day: "2027-01-04",
+    last_day: "2027-01-05",
+    divide: "full",
+    minutes: null,
+    all_minutes: 960,
+    is_firm: true,
+    note: "",
+    series_id: null,
+    can_change: true,
+    from: 0,
+    hours: [480, 480],
+    away_days: 0,
+  };
+  const other: TBooking = { ...first, id: "other" };
+  const plan: TPlan = {
+    first: "2027-01-04",
+    days: 7,
+    can: { book: true, book_self: false, manage: true },
+    settings: { can_book_self: false, shows_maybe: true },
+    people: [{ ...ana, room: ANA }],
+    placeholders: [
+      {
+        id: "designer",
+        name: "Designer",
+        role: "",
+        color: "",
+        minutes_per_week: null,
+        room: null,
+        busy: [],
+        busy_maybe: [],
+      },
+    ],
+    projects: [],
+    clients: [],
+    bookings: [first, other],
+    undo: null,
+  };
+  const undo = { id: "undo", action: "move", count: 1 } as const;
+
+  it("puts in what changed and leaves the rest alone", () => {
+    const moved = { ...first, from: 1 };
+    const added = { ...first, id: "added" };
+    const next = applyPlanAnswer(plan, { bookings: [moved, added], removed: [], undo });
+    expect(next.bookings.map(({ id }) => id)).toEqual(["first", "other", "added"]);
+    expect(next.bookings[0]).toBe(moved);
+    expect(next.bookings[1]).toBe(other);
+    expect(next.undo).toBe(undo);
+  });
+
+  it("drops what was deleted or moved out of sight", () => {
+    const gone = { ...first, hours: [] };
+    expect(applyPlanAnswer(plan, { bookings: [gone], removed: ["other"], undo }).bookings).toEqual([]);
+  });
+
+  it.each([
+    {
+      name: "later, over a holiday",
+      guess: { first_day: "2027-01-05", last_day: "2027-01-07" },
+      from: 1,
+      hours: [480, 0, 480],
+    },
+    {
+      name: "into sight from before",
+      guess: { first_day: "2027-01-01", last_day: "2027-01-04" },
+      from: 0,
+      hours: [480],
+    },
+    { name: "out of sight", guess: { first_day: "2027-02-01", last_day: "2027-02-02" }, from: 28, hours: [] },
+    { name: "to a placeholder", guess: { user_id: null, placeholder_id: "designer" }, from: 0, hours: [480, 480] },
+    {
+      name: "to a placeholder over a weekend",
+      guess: { user_id: null, placeholder_id: "designer", first_day: "2027-01-08", last_day: "2027-01-12" },
+      from: 4,
+      hours: [480, 0, 0],
+    },
+  ])("guesses $name", ({ guess, from, hours }) => {
+    expect(guessBooking(plan, first, guess)).toMatchObject({ ...guess, from, hours });
   });
 });

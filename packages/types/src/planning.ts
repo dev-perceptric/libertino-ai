@@ -92,15 +92,7 @@ export type TPlanProject = {
   team_ids: string[];
 };
 
-export type TPlanUndoAction =
-  | "book"
-  | "repeat"
-  | "change"
-  | "delete"
-  | "move"
-  | "hand_over"
-  | "split"
-  | "copy_week";
+export type TPlanUndoAction = "book" | "repeat" | "change" | "delete" | "move" | "hand_over" | "split" | "copy_week";
 
 /** The reader's latest change that can be undone. */
 export type TPlanUndo = { id: string; action: TPlanUndoAction; count: number };
