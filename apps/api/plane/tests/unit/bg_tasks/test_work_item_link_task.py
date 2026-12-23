@@ -3,11 +3,10 @@
 # See the LICENSE file for details.
 
 import ipaddress
-from unittest.mock import MagicMock, patch
 
 import pytest
 import requests
-
+from unittest.mock import patch, MagicMock
 from plane.bgtasks.work_item_link_task import safe_get, validate_url_ip
 from plane.utils.ip_address import validate_url
 

@@ -3,24 +3,23 @@
 # See the LICENSE file for details.
 
 # Python imports
-from collections import defaultdict
 from itertools import groupby
+from collections import defaultdict
 
 # Django imports
 from django.db.models import Case, Value, When
 from django.db.utils import IntegrityError
-from rest_framework import status
 
 # Third party imports
 from rest_framework.response import Response
-
-from plane.app.permissions import ROLE, allow_permission
-from plane.app.serializers import StateSerializer
-from plane.db.models import Issue, State
-from plane.utils.cache import invalidate_cache
+from rest_framework import status
 
 # Module imports
-from .. import BaseAPIView, BaseViewSet
+from .. import BaseViewSet, BaseAPIView
+from plane.app.serializers import StateSerializer
+from plane.app.permissions import ROLE, allow_permission
+from plane.db.models import State, Issue
+from plane.utils.cache import invalidate_cache
 
 
 class StateViewSet(BaseViewSet):

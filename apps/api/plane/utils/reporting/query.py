@@ -67,9 +67,9 @@ from plane.db.models import (
 )
 from plane.utils.client_portal import person_name
 from plane.utils.dashboard import ChartData
+from plane.utils.reporting.clients import with_client
 from plane.utils.modules import modules_on
 from plane.utils.reporting.catalog import CHOICES, SOURCES, TIME_GROUPS
-from plane.utils.reporting.clients import with_client
 from plane.utils.reporting.definition import NO_ACCESS
 from plane.utils.reporting.periods import (
     ReportError,

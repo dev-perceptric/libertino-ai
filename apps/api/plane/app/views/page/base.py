@@ -5,50 +5,45 @@
 # Python imports
 import json
 from datetime import datetime
-
-from django.contrib.postgres.aggregates import ArrayAgg
-from django.contrib.postgres.fields import ArrayField
 from django.core.serializers.json import DjangoJSONEncoder
 
 # Django imports
 from django.db import transaction
 from django.db.models import (
-    Case,
-    Count,
     Exists,
-    IntegerField,
     OuterRef,
     Q,
-    UUIDField,
     Value,
+    UUIDField,
+    Count,
+    Case,
     When,
+    IntegerField,
 )
-from django.db.models.functions import Coalesce
 from django.http import StreamingHttpResponse
+from django.contrib.postgres.aggregates import ArrayAgg
+from django.contrib.postgres.fields import ArrayField
+from django.db.models.functions import Coalesce
 
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
 
 # Module imports
-from plane.app.permissions import ROLE, ProjectPagePermission, allow_permission
+from plane.app.permissions import allow_permission, ROLE
 from plane.app.serializers import (
-    PageBinaryUpdateSerializer,
-    PageDetailSerializer,
     PageSerializer,
+    PageDetailSerializer,
+    PageBinaryUpdateSerializer,
 )
 from plane.app.serializers.favorite import get_favorite_entities
-from plane.bgtasks.copy_s3_object import copy_s3_objects_of_description_and_assets
-from plane.bgtasks.page_transaction_task import page_transaction
-from plane.bgtasks.page_version_task import track_page_version
-from plane.bgtasks.recent_visited_task import recent_visited_task
 from plane.db.models import (
     Page,
     PageLog,
-    Project,
+    UserFavorite,
     ProjectMember,
     ProjectPage,
-    UserFavorite,
+    Project,
     UserRecentVisit,
 )
 from plane.utils.error_codes import ERROR_CODES
@@ -57,6 +52,11 @@ from plane.utils.shared_pages import private_page_error
 
 # Local imports
 from ..base import BaseAPIView, BaseViewSet
+from plane.bgtasks.page_transaction_task import page_transaction
+from plane.bgtasks.page_version_task import track_page_version
+from plane.bgtasks.recent_visited_task import recent_visited_task
+from plane.bgtasks.copy_s3_object import copy_s3_objects_of_description_and_assets
+from plane.app.permissions import ProjectPagePermission
 
 
 class PageViewSet(BaseViewSet):

@@ -7,37 +7,36 @@ from django.utils import timezone
 
 # Third Party imports
 from rest_framework import serializers
-
-from plane.db.models import (
-    CommentReaction,
-    CycleIssue,
-    FileAsset,
-    Issue,
-    IssueAssignee,
-    IssueComment,
-    IssueLabel,
-    IssueLink,
-    IssueReaction,
-    IssueRelation,
-    IssueVote,
-    Label,
-    ModuleIssue,
-    User,
-)
-from plane.utils.content_validator import (
-    validate_binary_data,
-    validate_html_content,
-    validate_reaction_value,
-)
+from plane.utils.content_validator import validate_reaction_value
 
 # Module imports
 from .base import BaseSerializer
+from .user import UserLiteSerializer
+from .state import StateSerializer, StateLiteSerializer
+from .project import ProjectLiteSerializer
 from .cycle import CycleBaseSerializer
 from .module import ModuleBaseSerializer
-from .project import ProjectLiteSerializer
-from .state import StateLiteSerializer, StateSerializer
-from .user import UserLiteSerializer
 from .workspace import WorkspaceLiteSerializer
+from plane.db.models import (
+    User,
+    Issue,
+    IssueComment,
+    IssueAssignee,
+    IssueLabel,
+    Label,
+    CycleIssue,
+    ModuleIssue,
+    IssueLink,
+    FileAsset,
+    IssueReaction,
+    CommentReaction,
+    IssueVote,
+    IssueRelation,
+)
+from plane.utils.content_validator import (
+    validate_html_content,
+    validate_binary_data,
+)
 
 
 class IssueStateFlatSerializer(BaseSerializer):

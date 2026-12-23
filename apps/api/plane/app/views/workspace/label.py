@@ -6,12 +6,11 @@
 from rest_framework import status
 from rest_framework.response import Response
 
-from plane.app.permissions import WorkspaceViewerPermission
-
 # Module imports
 from plane.app.serializers import LabelSerializer
 from plane.app.views.base import BaseAPIView
 from plane.db.models import Label
+from plane.app.permissions import WorkspaceViewerPermission
 from plane.utils.cache import cache_response
 
 

@@ -2,10 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from uuid import uuid4
-
 import pytest
 from rest_framework import status
+from uuid import uuid4
 
 from plane.db.models import Label, Project, ProjectMember
 

@@ -5,10 +5,9 @@
 # Django imports
 from django.core.management.base import BaseCommand, CommandError
 
-from plane.db.models import User
-
 # Module imports
 from plane.license.models import Instance, InstanceAdmin
+from plane.db.models import User
 
 
 class Command(BaseCommand):

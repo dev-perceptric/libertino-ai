@@ -24,6 +24,7 @@ from plane.utils import registry
 from plane.utils.exception_logger import log_exception
 from plane.utils.record_types import record_model
 
+
 SOURCES = ("app", "api", "bulk", "import", "template", "rule")
 # These tell about a change to the work item itself. Reactions, votes, drafts and the like don't
 UPDATES = ("issue.activity.updated", "cycle.", "module.", "link.", "attachment.", "issue_relation.")

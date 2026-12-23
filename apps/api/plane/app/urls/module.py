@@ -4,14 +4,16 @@
 
 from django.urls import path
 
+
 from plane.app.views import (
-    ModuleArchiveUnarchiveEndpoint,
-    ModuleFavoriteViewSet,
+    ModuleViewSet,
     ModuleIssueViewSet,
     ModuleLinkViewSet,
+    ModuleFavoriteViewSet,
     ModuleUserPropertiesEndpoint,
-    ModuleViewSet,
+    ModuleArchiveUnarchiveEndpoint,
 )
+
 
 urlpatterns = [
     path(

@@ -3,39 +3,37 @@
 # See the LICENSE file for details.
 
 # Python imports
-from datetime import datetime
-
 import jwt
-from django.conf import settings
+from datetime import datetime
 
 # Django imports
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
+from django.conf import settings
 from django.utils import timezone
-from rest_framework import status
-from rest_framework.permissions import AllowAny
 
 # Third Party imports
 from rest_framework.response import Response
+from rest_framework import status
+from rest_framework.permissions import AllowAny
 
-from plane.app.permissions import ROLE, allow_permission
+# Module imports
+from .base import BaseViewSet, BaseAPIView
 from plane.app.serializers import (
-    ProjectMemberInvitePublicSerializer,
     ProjectMemberInviteSerializer,
+    ProjectMemberInvitePublicSerializer,
 )
+from plane.app.permissions import allow_permission, ROLE
 from plane.db.models import (
-    Project,
     ProjectMember,
-    ProjectMemberInvite,
-    ProjectUserProperty,
     Workspace,
+    ProjectMemberInvite,
     WorkspaceMember,
+    Project,
+    ProjectUserProperty,
 )
 from plane.db.models.project import ProjectNetwork
 from plane.utils.host import base_host
-
-# Module imports
-from .base import BaseAPIView, BaseViewSet
 
 
 class ProjectInvitationsViewset(BaseViewSet):

@@ -2,19 +2,18 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-import base64
 import uuid
-from unittest.mock import MagicMock, patch
 
 import pytest
-
+from plane.db.models import Project, ProjectMember, Issue, FileAsset
+from unittest.mock import patch, MagicMock
 from plane.bgtasks.copy_s3_object import (
-    copy_assets,
-    copy_s3_objects_of_description_and_assets,
     extract_asset_ids,
+    copy_s3_objects_of_description_and_assets,
+    copy_assets,
     sync_with_external_service,
 )
-from plane.db.models import FileAsset, Issue, Project, ProjectMember
+import base64
 
 
 @pytest.mark.unit

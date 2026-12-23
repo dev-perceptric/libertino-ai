@@ -8,20 +8,19 @@ from django.core.validators import validate_email
 from django.http import HttpResponseRedirect
 from django.views import View
 
-from plane.authentication.adapter.error import (
-    AUTHENTICATION_ERROR_CODES,
-    AuthenticationException,
-)
-
 # Module imports
 from plane.authentication.provider.credentials.email import EmailProvider
-from plane.authentication.rate_limit import throttle_auth_redirect
-from plane.authentication.utils.host import base_host
 from plane.authentication.utils.login import user_login
+from plane.authentication.rate_limit import throttle_auth_redirect
+from plane.license.models import Instance
+from plane.authentication.utils.host import base_host
 from plane.authentication.utils.redirection_path import get_redirection_path
 from plane.authentication.utils.user_auth_workflow import post_user_auth_workflow
 from plane.db.models import User
-from plane.license.models import Instance
+from plane.authentication.adapter.error import (
+    AuthenticationException,
+    AUTHENTICATION_ERROR_CODES,
+)
 from plane.utils.path_validator import get_safe_redirect_url
 
 

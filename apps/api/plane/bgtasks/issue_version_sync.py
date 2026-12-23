@@ -4,28 +4,28 @@
 
 # Python imports
 import json
-import logging
-from itertools import groupby
-from typing import Dict, List, Optional
+from typing import Optional, List, Dict
 from uuid import UUID
-
-# Third party imports
-from celery import shared_task
-from django.db import transaction
+from itertools import groupby
+import logging
 
 # Django imports
 from django.utils import timezone
+from django.db import transaction
+
+# Third party imports
+from celery import shared_task
 
 # Module imports
 from plane.db.models import (
-    CycleIssue,
     Issue,
+    IssueVersion,
+    ProjectMember,
+    CycleIssue,
+    ModuleIssue,
     IssueActivity,
     IssueAssignee,
     IssueLabel,
-    IssueVersion,
-    ModuleIssue,
-    ProjectMember,
 )
 from plane.utils.exception_logger import log_exception
 

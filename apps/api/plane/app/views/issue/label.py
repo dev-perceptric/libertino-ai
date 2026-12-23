@@ -7,18 +7,17 @@ import random
 
 # Django imports
 from django.db import IntegrityError
-from rest_framework import status
 
 # Third Party imports
 from rest_framework.response import Response
-
-from plane.app.permissions import ROLE, ProjectBasePermission, allow_permission
-from plane.app.serializers import LabelSerializer
-from plane.db.models import Label, Project
-from plane.utils.cache import invalidate_cache
+from rest_framework import status
 
 # Module imports
-from .. import BaseAPIView, BaseViewSet
+from .. import BaseViewSet, BaseAPIView
+from plane.app.serializers import LabelSerializer
+from plane.app.permissions import allow_permission, ProjectBasePermission, ROLE
+from plane.db.models import Project, Label
+from plane.utils.cache import invalidate_cache
 
 
 class LabelViewSet(BaseViewSet):

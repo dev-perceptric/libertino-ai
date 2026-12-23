@@ -12,12 +12,11 @@ from urllib.parse import parse_qs, urlparse
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
+from plane.utils.url_security import pinned_fetch_following_redirects
 
 # Django imports
 from django.utils import timezone
 
-from plane.authentication.utils.account_claim import end_unverified_access
-from plane.authentication.utils.password import is_password_strong
 from plane.bgtasks.user_activation_email_task import user_activation_email
 
 # Module imports
@@ -28,7 +27,8 @@ from plane.settings.storage import S3Storage
 from plane.utils.exception_logger import log_exception
 from plane.utils.host import base_host
 from plane.utils.ip_address import get_client_ip
-from plane.utils.url_security import pinned_fetch_following_redirects
+from plane.authentication.utils.account_claim import end_unverified_access
+from plane.authentication.utils.password import is_password_strong
 
 from .error import AUTHENTICATION_ERROR_CODES, AuthenticationException
 

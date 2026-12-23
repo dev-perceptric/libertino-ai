@@ -4,7 +4,9 @@
 
 from django.urls import path
 
-from plane.app.views import IntakeStateEndpoint, StateViewSet
+
+from plane.app.views import StateViewSet, IntakeStateEndpoint
+
 
 urlpatterns = [
     path(

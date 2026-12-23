@@ -4,13 +4,12 @@
 
 # Python imports
 import json
-import re
 import uuid
-
-from django.conf import settings
+import re
 
 # Django imports
 from django.core.serializers.json import DjangoJSONEncoder
+from django.http import HttpResponseRedirect
 from django.db import IntegrityError
 from django.db.models import (
     Case,
@@ -21,47 +20,47 @@ from django.db.models import (
     Max,
     OuterRef,
     Q,
-    Subquery,
     Value,
     When,
+    Subquery,
 )
-from django.http import HttpResponseRedirect
-from django.utils import timezone
 
-# drf-spectacular imports
-from drf_spectacular.utils import (
-    OpenApiExample,
-    OpenApiRequest,
-    OpenApiResponse,
-    extend_schema,
-)
+from django.utils import timezone
+from django.conf import settings
 
 # Third party imports
 from rest_framework import status
 from rest_framework.permissions import SAFE_METHODS
 from rest_framework.response import Response
 
+# drf-spectacular imports
+from drf_spectacular.utils import (
+    extend_schema,
+    OpenApiResponse,
+    OpenApiExample,
+    OpenApiRequest,
+)
+
 # Module imports
 from plane.api.serializers import (
-    IssueActivitySerializer,
     IssueAttachmentSerializer,
-    IssueAttachmentUploadSerializer,
-    IssueCommentCreateSerializer,
+    IssueActivitySerializer,
     IssueCommentSerializer,
-    IssueLinkCreateSerializer,
     IssueLinkSerializer,
-    IssueLinkUpdateSerializer,
     IssueRelationCreateSerializer,
     IssueRelationResponseSerializer,
     IssueRelationSerializer,
-    IssueSearchSerializer,
     IssueSerializer,
-    LabelCreateUpdateSerializer,
     LabelSerializer,
+    IssueAttachmentUploadSerializer,
+    IssueSearchSerializer,
+    IssueCommentCreateSerializer,
+    IssueLinkCreateSerializer,
+    IssueLinkUpdateSerializer,
+    LabelCreateUpdateSerializer,
     RelatedIssueSerializer,
 )
 from plane.app.permissions import (
-    ROLE,
     ProjectAdminPermission,
     ProjectEntityPermission,
     ProjectLitePermission,
@@ -70,104 +69,104 @@ from plane.app.permissions import (
     visible_issue_q,
 )
 from plane.bgtasks.issue_activities_task import issue_activity
-from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
-from plane.bgtasks.webhook_task import model_activity
-from plane.bgtasks.work_item_link_task import crawl_work_item_link_title
 from plane.db.models import (
-    CycleIssue,
-    FileAsset,
     Issue,
     IssueActivity,
+    FileAsset,
     IssueComment,
     IssueLink,
     IssueRelation,
     Label,
     Project,
     ProjectMember,
+    CycleIssue,
     Workspace,
     WorkspaceMember,
 )
 from plane.settings.storage import S3Storage
-from plane.utils.closing import refuse_new_work
-from plane.utils.host import base_host
-from plane.utils.issue_delete import detach_sub_issues_not_created_by
-from plane.utils.issue_relation_mapper import get_actual_relation
-from plane.utils.openapi import (
-    ACTIVITY_ID_PARAMETER,
-    ADMIN_ONLY_RESPONSE,
-    ATTACHMENT_ID_PARAMETER,
-    ATTACHMENT_NOT_FOUND_RESPONSE,
-    ATTACHMENT_UPLOAD_CONFIRM_EXAMPLE,
-    BAD_SEARCH_REQUEST_RESPONSE,
-    COMMENT_ID_PARAMETER,
-    COMMENT_NOT_FOUND_RESPONSE,
-    CURSOR_PARAMETER,
-    DELETED_RESPONSE,
-    EXPAND_PARAMETER,
-    EXTERNAL_ID_EXISTS_RESPONSE,
-    EXTERNAL_ID_PARAMETER,
-    EXTERNAL_SOURCE_PARAMETER,
-    FIELDS_PARAMETER,
-    FORBIDDEN_RESPONSE,
-    INVALID_REQUEST_RESPONSE,
-    ISSUE_ATTACHMENT_EXAMPLE,
-    ISSUE_ATTACHMENT_NOT_UPLOADED_EXAMPLE,
-    ISSUE_ATTACHMENT_UPLOAD_EXAMPLE,
-    ISSUE_COMMENT_CREATE_EXAMPLE,
-    ISSUE_COMMENT_EXAMPLE,
-    ISSUE_COMMENT_UPDATE_EXAMPLE,
-    # Request Examples
-    ISSUE_CREATE_EXAMPLE,
-    # Response Examples
-    ISSUE_EXAMPLE,
-    ISSUE_ID_PARAMETER,
-    ISSUE_IDENTIFIER_PARAMETER,
-    ISSUE_LINK_CREATE_EXAMPLE,
-    ISSUE_LINK_EXAMPLE,
-    ISSUE_LINK_UPDATE_EXAMPLE,
-    ISSUE_NOT_FOUND_RESPONSE,
-    ISSUE_SEARCH_EXAMPLE,
-    ISSUE_UPDATE_EXAMPLE,
-    ISSUE_UPSERT_EXAMPLE,
-    LABEL_CREATE_EXAMPLE,
-    LABEL_EXAMPLE,
-    LABEL_ID_PARAMETER,
-    LABEL_NAME_EXISTS_RESPONSE,
-    LABEL_NOT_FOUND_RESPONSE,
-    LABEL_UPDATE_EXAMPLE,
-    LIMIT_PARAMETER,
-    LINK_ID_PARAMETER,
-    LINK_NOT_FOUND_RESPONSE,
-    ORDER_BY_PARAMETER,
-    PER_PAGE_PARAMETER,
-    PROJECT_ID_PARAMETER,
-    PROJECT_ID_QUERY_PARAMETER,
-    PROJECT_IDENTIFIER_PARAMETER,
-    PROJECT_NOT_FOUND_RESPONSE,
-    SEARCH_PARAMETER_REQUIRED,
-    UNAUTHORIZED_RESPONSE,
-    WORK_ITEM_NOT_FOUND_RESPONSE,
-    WORKSPACE_NOT_FOUND_RESPONSE,
-    WORKSPACE_SEARCH_PARAMETER,
-    WORKSPACE_SLUG_PARAMETER,
-    create_paginated_response,
-    issue_activity_docs,
-    issue_attachment_docs,
-    issue_comment_docs,
-    issue_link_docs,
-    label_docs,
-    work_item_docs,
-    work_item_relation_docs,
-)
+from plane.utils.path_validator import sanitize_filename
 from plane.utils.order_queryset import (
     ACTIVITY_ORDER_BY_ALLOWLIST,
     ISSUE_ORDER_BY_ALLOWLIST,
     sanitize_order_by,
 )
-from plane.utils.path_validator import sanitize_filename
-from plane.utils.serializers import writable_data
-
+from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
 from .base import BaseAPIView
+from plane.utils.closing import refuse_new_work
+from plane.utils.host import base_host
+from plane.utils.issue_delete import detach_sub_issues_not_created_by
+from plane.utils.serializers import writable_data
+from plane.utils.issue_relation_mapper import get_actual_relation
+from plane.bgtasks.webhook_task import model_activity
+from plane.app.permissions import ROLE
+from plane.utils.openapi import (
+    work_item_docs,
+    work_item_relation_docs,
+    label_docs,
+    issue_link_docs,
+    issue_comment_docs,
+    issue_activity_docs,
+    issue_attachment_docs,
+    WORKSPACE_SLUG_PARAMETER,
+    PROJECT_IDENTIFIER_PARAMETER,
+    ISSUE_IDENTIFIER_PARAMETER,
+    PROJECT_ID_PARAMETER,
+    ISSUE_ID_PARAMETER,
+    LABEL_ID_PARAMETER,
+    COMMENT_ID_PARAMETER,
+    LINK_ID_PARAMETER,
+    ATTACHMENT_ID_PARAMETER,
+    ACTIVITY_ID_PARAMETER,
+    PROJECT_ID_QUERY_PARAMETER,
+    CURSOR_PARAMETER,
+    PER_PAGE_PARAMETER,
+    EXTERNAL_ID_PARAMETER,
+    EXTERNAL_SOURCE_PARAMETER,
+    ORDER_BY_PARAMETER,
+    SEARCH_PARAMETER_REQUIRED,
+    LIMIT_PARAMETER,
+    WORKSPACE_SEARCH_PARAMETER,
+    FIELDS_PARAMETER,
+    EXPAND_PARAMETER,
+    create_paginated_response,
+    # Request Examples
+    ISSUE_CREATE_EXAMPLE,
+    ISSUE_UPDATE_EXAMPLE,
+    ISSUE_UPSERT_EXAMPLE,
+    LABEL_CREATE_EXAMPLE,
+    LABEL_UPDATE_EXAMPLE,
+    ISSUE_LINK_CREATE_EXAMPLE,
+    ISSUE_LINK_UPDATE_EXAMPLE,
+    ISSUE_COMMENT_CREATE_EXAMPLE,
+    ISSUE_COMMENT_UPDATE_EXAMPLE,
+    ISSUE_ATTACHMENT_UPLOAD_EXAMPLE,
+    ATTACHMENT_UPLOAD_CONFIRM_EXAMPLE,
+    # Response Examples
+    ISSUE_EXAMPLE,
+    LABEL_EXAMPLE,
+    ISSUE_LINK_EXAMPLE,
+    ISSUE_COMMENT_EXAMPLE,
+    ISSUE_ATTACHMENT_EXAMPLE,
+    ISSUE_ATTACHMENT_NOT_UPLOADED_EXAMPLE,
+    ISSUE_SEARCH_EXAMPLE,
+    WORK_ITEM_NOT_FOUND_RESPONSE,
+    ISSUE_NOT_FOUND_RESPONSE,
+    PROJECT_NOT_FOUND_RESPONSE,
+    EXTERNAL_ID_EXISTS_RESPONSE,
+    DELETED_RESPONSE,
+    ADMIN_ONLY_RESPONSE,
+    LABEL_NOT_FOUND_RESPONSE,
+    LABEL_NAME_EXISTS_RESPONSE,
+    INVALID_REQUEST_RESPONSE,
+    LINK_NOT_FOUND_RESPONSE,
+    COMMENT_NOT_FOUND_RESPONSE,
+    ATTACHMENT_NOT_FOUND_RESPONSE,
+    BAD_SEARCH_REQUEST_RESPONSE,
+    UNAUTHORIZED_RESPONSE,
+    FORBIDDEN_RESPONSE,
+    WORKSPACE_NOT_FOUND_RESPONSE,
+)
+from plane.bgtasks.work_item_link_task import crawl_work_item_link_title
 
 
 def user_has_issue_permission(user_id, project_id, allowed_roles=None):

@@ -6,10 +6,9 @@
 from django.db import models
 from django.db.models import Q
 
-from .base import BaseModel
-
 # Module imports
 from .project import ProjectBaseModel
+from .base import BaseModel
 
 
 class IssueType(BaseModel):

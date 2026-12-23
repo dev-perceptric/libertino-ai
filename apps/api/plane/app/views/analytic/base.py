@@ -3,33 +3,37 @@
 # See the LICENSE file for details.
 
 # Django imports
-from django.db import models
-from django.db.models import Case, Count, F, Func, OuterRef, Q, Sum, Value, When
-from django.db.models.functions import Cast, Concat, ExtractMonth
+from django.db.models import Count, F, Sum, Q
+from django.db.models.functions import ExtractMonth
 from django.utils import timezone
+from django.db.models.functions import Cast, Concat
+from django.db.models import Case, When, Value, OuterRef, Func
+from django.db import models
 
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
 
 # Module imports
-from plane.app.permissions import ROLE, WorkSpaceAdminPermission, allow_permission
-from plane.app.permissions.base import visible_issue_q
+from plane.app.permissions import WorkSpaceAdminPermission
 from plane.app.serializers import AnalyticViewSerializer
 from plane.app.views.base import BaseAPIView, BaseViewSet
 from plane.bgtasks.analytic_plot_export import analytic_export_task
 from plane.db.models import (
     AnalyticView,
-    Cycle,
     Issue,
-    Module,
-    Project,
-    ProjectMember,
     Workspace,
     WorkspaceMember,
+    Project,
+    ProjectMember,
+    Cycle,
+    Module,
 )
-from plane.utils.analytics_plot import VALID_ANALYTICS_FIELDS, VALID_YAXIS, build_graph_plot
+
+from plane.utils.analytics_plot import build_graph_plot, VALID_ANALYTICS_FIELDS, VALID_YAXIS
 from plane.utils.issue_filters import issue_filters
+from plane.app.permissions import allow_permission, ROLE
+from plane.app.permissions.base import visible_issue_q
 
 
 class AnalyticsEndpoint(BaseAPIView):

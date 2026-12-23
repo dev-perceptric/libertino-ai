@@ -4,10 +4,8 @@
 
 import os
 from unittest.mock import Mock, patch
-
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
-
 from plane.settings.storage import S3Storage
 
 

@@ -5,22 +5,21 @@
 # Python imports
 import re
 
-from django.contrib.postgres.aggregates import ArrayAgg
-from django.contrib.postgres.fields import ArrayField
-
 # Django imports
 from django.db import models
 from django.db.models import (
-    Case,
-    CharField,
     Exists,
-    OuterRef,
     Q,
+    OuterRef,
     Subquery,
-    UUIDField,
     Value,
+    UUIDField,
+    CharField,
     When,
+    Case,
 )
+from django.contrib.postgres.aggregates import ArrayAgg
+from django.contrib.postgres.fields import ArrayField
 from django.db.models.functions import Cast, Coalesce, Concat
 from django.utils import timezone
 
@@ -28,20 +27,19 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.response import Response
 
-from plane.app.permissions import ROLE, WorkspaceUserPermission
-
 # Module imports
 from plane.app.views.base import BaseAPIView
+from plane.app.permissions import ROLE, WorkspaceUserPermission
 from plane.db.models import (
-    Cycle,
+    Workspace,
+    Project,
     Issue,
-    IssueView,
+    Cycle,
     Module,
     Page,
-    Project,
+    IssueView,
     ProjectMember,
     ProjectPage,
-    Workspace,
     WorkspaceMember,
 )
 

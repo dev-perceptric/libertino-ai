@@ -4,22 +4,24 @@
 
 from django.urls import path
 
+
 from plane.app.views import (
-    AssetCheckEndpoint,
-    AssetRestoreEndpoint,
-    DuplicateAssetEndpoint,
     FileAssetEndpoint,
-    FileAssetViewSet,
-    ProjectAssetDownloadEndpoint,
-    ProjectAssetEndpoint,
-    ProjectBulkAssetEndpoint,
-    StaticFileAssetEndpoint,
     UserAssetsEndpoint,
-    UserAssetsV2Endpoint,
-    WorkspaceAssetDownloadEndpoint,
+    FileAssetViewSet,
     # V2 Endpoints
     WorkspaceFileAssetEndpoint,
+    UserAssetsV2Endpoint,
+    StaticFileAssetEndpoint,
+    AssetRestoreEndpoint,
+    ProjectAssetEndpoint,
+    ProjectBulkAssetEndpoint,
+    AssetCheckEndpoint,
+    DuplicateAssetEndpoint,
+    WorkspaceAssetDownloadEndpoint,
+    ProjectAssetDownloadEndpoint,
 )
+
 
 urlpatterns = [
     path(

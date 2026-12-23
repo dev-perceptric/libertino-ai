@@ -2,63 +2,73 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from .asset import GenericAssetEndpoint, UserAssetEndpoint, UserServerAssetEndpoint
+from .project import (
+    ProjectListCreateAPIEndpoint,
+    ProjectListLiteAPIEndpoint,
+    ProjectDetailAPIEndpoint,
+    ProjectArchiveUnarchiveAPIEndpoint,
+    ProjectSummaryAPIEndpoint,
+)
+
+from .state import (
+    StateListCreateAPIEndpoint,
+    StateDetailAPIEndpoint,
+)
+
+from .issue import (
+    WorkspaceIssueAPIEndpoint,
+    IssueListCreateAPIEndpoint,
+    IssueDetailAPIEndpoint,
+    LabelListCreateAPIEndpoint,
+    LabelDetailAPIEndpoint,
+    IssueLinkListCreateAPIEndpoint,
+    IssueLinkDetailAPIEndpoint,
+    IssueCommentListCreateAPIEndpoint,
+    IssueCommentDetailAPIEndpoint,
+    IssueActivityListAPIEndpoint,
+    IssueActivityDetailAPIEndpoint,
+    IssueAttachmentListCreateAPIEndpoint,
+    IssueAttachmentDetailAPIEndpoint,
+    IssueSearchEndpoint,
+    IssueRelationListCreateAPIEndpoint,
+)
+
 from .cycle import (
-    CycleArchiveUnarchiveAPIEndpoint,
-    CycleDetailAPIEndpoint,
-    CycleIssueDetailAPIEndpoint,
-    CycleIssueListCreateAPIEndpoint,
     CycleListCreateAPIEndpoint,
     CycleListLiteAPIEndpoint,
+    CycleDetailAPIEndpoint,
+    CycleIssueListCreateAPIEndpoint,
+    CycleIssueDetailAPIEndpoint,
     TransferCycleIssueAPIEndpoint,
+    CycleArchiveUnarchiveAPIEndpoint,
 )
-from .intake import (
-    IntakeIssueDetailAPIEndpoint,
-    IntakeIssueListCreateAPIEndpoint,
+
+from .module import (
+    ModuleListCreateAPIEndpoint,
+    ModuleListLiteAPIEndpoint,
+    ModuleDetailAPIEndpoint,
+    ModuleIssueListCreateAPIEndpoint,
+    ModuleIssueDetailAPIEndpoint,
+    ModuleArchiveUnarchiveAPIEndpoint,
 )
-from .invite import WorkspaceInvitationsViewset
-from .issue import (
-    IssueActivityDetailAPIEndpoint,
-    IssueActivityListAPIEndpoint,
-    IssueAttachmentDetailAPIEndpoint,
-    IssueAttachmentListCreateAPIEndpoint,
-    IssueCommentDetailAPIEndpoint,
-    IssueCommentListCreateAPIEndpoint,
-    IssueDetailAPIEndpoint,
-    IssueLinkDetailAPIEndpoint,
-    IssueLinkListCreateAPIEndpoint,
-    IssueListCreateAPIEndpoint,
-    IssueRelationListCreateAPIEndpoint,
-    IssueSearchEndpoint,
-    LabelDetailAPIEndpoint,
-    LabelListCreateAPIEndpoint,
-    WorkspaceIssueAPIEndpoint,
-)
+
 from .member import (
-    ProjectMemberDetailAPIEndpoint,
     ProjectMemberListCreateAPIEndpoint,
+    ProjectMemberDetailAPIEndpoint,
     ProjectMemberLiteAPIEndpoint,
     WorkspaceMemberAPIEndpoint,
     WorkspaceMemberLiteAPIEndpoint,
 )
-from .module import (
-    ModuleArchiveUnarchiveAPIEndpoint,
-    ModuleDetailAPIEndpoint,
-    ModuleIssueDetailAPIEndpoint,
-    ModuleIssueListCreateAPIEndpoint,
-    ModuleListCreateAPIEndpoint,
-    ModuleListLiteAPIEndpoint,
+
+from .intake import (
+    IntakeIssueListCreateAPIEndpoint,
+    IntakeIssueDetailAPIEndpoint,
 )
-from .project import (
-    ProjectArchiveUnarchiveAPIEndpoint,
-    ProjectDetailAPIEndpoint,
-    ProjectListCreateAPIEndpoint,
-    ProjectListLiteAPIEndpoint,
-    ProjectSummaryAPIEndpoint,
-)
-from .state import (
-    StateDetailAPIEndpoint,
-    StateListCreateAPIEndpoint,
-)
-from .sticky import StickyViewSet
+
+from .asset import UserAssetEndpoint, UserServerAssetEndpoint, GenericAssetEndpoint
+
 from .user import UserEndpoint
+
+from .invite import WorkspaceInvitationsViewset
+
+from .sticky import StickyViewSet

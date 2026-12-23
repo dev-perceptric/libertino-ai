@@ -3,20 +3,18 @@
 # See the LICENSE file for details.
 
 # Python import
-from typing import Optional
 from uuid import uuid4
-
-from rest_framework import status
-from rest_framework.request import Request
+from typing import Optional
 
 # Third party
 from rest_framework.response import Response
-
-from plane.app.serializers import APITokenReadSerializer, APITokenSerializer
-from plane.db.models import APIToken
+from rest_framework.request import Request
+from rest_framework import status
 
 # Module import
 from .base import BaseAPIView
+from plane.db.models import APIToken
+from plane.app.serializers import APITokenSerializer, APITokenReadSerializer
 
 
 class ApiTokenEndpoint(BaseAPIView):

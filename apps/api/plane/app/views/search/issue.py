@@ -9,12 +9,11 @@ from django.db.models import Q, QuerySet
 from rest_framework import status
 from rest_framework.response import Response
 
+# Module imports
+from .base import BaseAPIView
 from plane.app.permissions import ROLE, visible_issue_q
 from plane.db.models import Issue, IssueRelation
 from plane.utils.issue_search import search_issues
-
-# Module imports
-from .base import BaseAPIView
 
 
 class IssueSearchEndpoint(BaseAPIView):

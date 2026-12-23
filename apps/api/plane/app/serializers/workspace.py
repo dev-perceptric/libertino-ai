@@ -3,44 +3,44 @@
 # See the LICENSE file for details.
 
 # Third party imports
-import re
-
-from django.core.exceptions import ValidationError
-from django.core.validators import URLValidator
-
-# Django imports
-from django.db.models import Exists, Q
 from rest_framework import serializers
+
+# Module imports
+from .base import BaseSerializer, DynamicBaseSerializer
+from .user import UserLiteSerializer, UserAdminLiteSerializer
+from .favorite import get_favorite_entities
+
 
 from plane.db.models import (
     FileAsset,
+    Workspace,
+    WorkspaceMember,
+    WorkspaceMemberInvite,
+    WorkspaceTheme,
+    WorkspaceUserProperties,
+    WorkspaceUserLink,
+    UserRecentVisit,
     Issue,
     Page,
     Project,
     ProjectMember,
-    Sticky,
-    UserRecentVisit,
-    Workspace,
     WorkspaceHomePreference,
-    WorkspaceMember,
-    WorkspaceMemberInvite,
-    WorkspaceTheme,
-    WorkspaceUserLink,
+    Sticky,
     WorkspaceUserPreference,
-    WorkspaceUserProperties,
 )
 from plane.utils.constants import RESTRICTED_WORKSPACE_SLUGS
-from plane.utils.content_validator import (
-    has_alphanumeric,
-    validate_binary_data,
-    validate_html_content,
-)
 from plane.utils.url import contains_url
+from plane.utils.content_validator import (
+    validate_html_content,
+    validate_binary_data,
+    has_alphanumeric,
+)
 
-# Module imports
-from .base import BaseSerializer, DynamicBaseSerializer
-from .favorite import get_favorite_entities
-from .user import UserAdminLiteSerializer, UserLiteSerializer
+# Django imports
+from django.db.models import Exists, Q
+from django.core.validators import URLValidator
+from django.core.exceptions import ValidationError
+import re
 
 
 class WorkSpaceSerializer(DynamicBaseSerializer):

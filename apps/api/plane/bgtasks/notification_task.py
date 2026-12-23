@@ -7,30 +7,31 @@ import json
 import uuid
 from uuid import UUID
 
-from bs4 import BeautifulSoup
-
-# Third Party imports
-from celery import shared_task
-from django.db.models import Subquery
 
 # Module imports
 from plane.app.permissions import comment_hidden_from_user, issue_hidden_from_guest_user
+from plane.utils.exception_logger import log_exception
 from plane.db.models import (
-    EmailNotificationLog,
-    Issue,
-    IssueActivity,
-    IssueAssignee,
-    IssueComment,
     IssueMention,
     IssueSubscriber,
-    Notification,
     Project,
-    ProjectMember,
-    State,
     User,
+    IssueAssignee,
+    Issue,
+    State,
+    EmailNotificationLog,
+    Notification,
+    IssueComment,
+    IssueActivity,
     UserNotificationPreference,
+    ProjectMember,
 )
-from plane.utils.exception_logger import log_exception
+from django.db.models import Subquery
+
+# Third Party imports
+from celery import shared_task
+from bs4 import BeautifulSoup
+
 
 # =========== Issue Description Html Parsing and notification Functions ======================
 

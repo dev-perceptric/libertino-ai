@@ -2,22 +2,23 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from drf_spectacular.utils import OpenApiRequest, OpenApiResponse
-from rest_framework import status
 from rest_framework.response import Response
+from rest_framework import status
 
-from plane.api.serializers import StickySerializer
 from plane.api.views.base import BaseViewSet
 from plane.app.permissions import WorkspaceUserPermission
 from plane.db.models import Sticky, Workspace
-from plane.utils.openapi import (
-    DELETED_RESPONSE,
-    STICKY_EXAMPLE,
-    create_paginated_response,
-)
+from plane.api.serializers import StickySerializer
 
 # OpenAPI imports
 from plane.utils.openapi.decorators import sticky_docs
+
+from drf_spectacular.utils import OpenApiRequest, OpenApiResponse
+from plane.utils.openapi import (
+    STICKY_EXAMPLE,
+    create_paginated_response,
+    DELETED_RESPONSE,
+)
 
 
 class StickyViewSet(BaseViewSet):

@@ -4,13 +4,14 @@
 
 from django.urls import path
 
+
 from plane.app.views import (
-    PageDuplicateEndpoint,
+    PageViewSet,
     PageFavoriteViewSet,
-    PageLiveAccessEndpoint,
     PagesDescriptionViewSet,
     PageVersionEndpoint,
-    PageViewSet,
+    PageDuplicateEndpoint,
+    PageLiveAccessEndpoint,
 )
 
 urlpatterns = [

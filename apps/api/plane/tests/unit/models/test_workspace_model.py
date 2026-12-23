@@ -2,9 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from uuid import uuid4
-
 import pytest
+from uuid import uuid4
 
 from plane.db.models import Workspace, WorkspaceMember
 

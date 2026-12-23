@@ -3,11 +3,10 @@
 # See the LICENSE file for details.
 
 # Python imports
-import json
 import os
-
 import boto3
 from botocore.exceptions import ClientError
+import json
 
 # Django imports
 from django.core.management import BaseCommand

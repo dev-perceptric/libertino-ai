@@ -4,12 +4,11 @@
 
 # Django imports
 from django.db import transaction
-from rest_framework import serializers
-
-from plane.db.models import State, StateGroup
 
 # Module imports
 from .base import BaseSerializer
+from plane.db.models import State, StateGroup
+from rest_framework import serializers
 
 
 class StateSerializer(BaseSerializer):

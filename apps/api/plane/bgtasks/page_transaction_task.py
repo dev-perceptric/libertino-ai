@@ -5,15 +5,14 @@
 # Python imports
 import logging
 
+# Django imports
+from django.utils import timezone
+
 # Third-party imports
 from bs4 import BeautifulSoup
 
 # App imports
 from celery import shared_task
-
-# Django imports
-from django.utils import timezone
-
 from plane.db.models import Page, PageLog
 from plane.utils.exception_logger import log_exception
 

@@ -2,24 +2,32 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from .asset import AssetRestoreEndpoint, EntityAssetEndpoint, EntityBulkAssetEndpoint
-from .cycle import ProjectCyclesEndpoint
-from .intake import IntakeIssuePublicViewSet
-from .issue import (
-    CommentReactionPublicViewSet,
-    IssueCommentPublicViewSet,
-    IssueReactionPublicViewSet,
-    IssueRetrievePublicEndpoint,
-    IssueVotePublicViewSet,
-    ProjectIssuesPublicEndpoint,
-)
-from .label import ProjectLabelsEndpoint
-from .meta import ProjectMetaDataEndpoint
-from .module import ProjectModulesEndpoint
 from .project import (
     ProjectDeployBoardPublicSettingsEndpoint,
-    ProjectMembersEndpoint,
-    WorkspaceProjectAnchorEndpoint,
     WorkspaceProjectDeployBoardEndpoint,
+    WorkspaceProjectAnchorEndpoint,
+    ProjectMembersEndpoint,
 )
+
+from .issue import (
+    IssueCommentPublicViewSet,
+    IssueReactionPublicViewSet,
+    CommentReactionPublicViewSet,
+    IssueVotePublicViewSet,
+    IssueRetrievePublicEndpoint,
+    ProjectIssuesPublicEndpoint,
+)
+
+from .intake import IntakeIssuePublicViewSet
+
+from .cycle import ProjectCyclesEndpoint
+
+from .module import ProjectModulesEndpoint
+
 from .state import ProjectStatesEndpoint
+
+from .label import ProjectLabelsEndpoint
+
+from .asset import EntityAssetEndpoint, AssetRestoreEndpoint, EntityBulkAssetEndpoint
+
+from .meta import ProjectMetaDataEndpoint

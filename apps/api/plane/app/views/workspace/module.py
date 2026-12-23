@@ -5,19 +5,18 @@
 # Django imports
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.contrib.postgres.fields import ArrayField
-from django.db.models import Count, Prefetch, Q, UUIDField, Value
+from django.db.models import Prefetch, Q, Count, UUIDField, Value
 from django.db.models.functions import Coalesce
 
 # Third party modules
 from rest_framework import status
 from rest_framework.response import Response
 
-from plane.app.permissions import WorkspaceViewerPermission
-from plane.app.serializers.module import ModuleSerializer
-
 # Module imports
 from plane.app.views.base import BaseAPIView
 from plane.db.models import Module, ModuleLink
+from plane.app.permissions import WorkspaceViewerPermission
+from plane.app.serializers.module import ModuleSerializer
 
 
 class WorkspaceModulesEndpoint(BaseAPIView):

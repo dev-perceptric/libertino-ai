@@ -4,38 +4,37 @@
 
 # Django imports
 from django.db import IntegrityError
-from drf_spectacular.utils import OpenApiRequest, OpenApiResponse
 
 # Third party imports
 from rest_framework import status
 from rest_framework.permissions import SAFE_METHODS
 from rest_framework.response import Response
+from drf_spectacular.utils import OpenApiResponse, OpenApiRequest
 
 # Module imports
 from plane.api.serializers import StateSerializer
 from plane.app.permissions import ProjectAdminPermission, ProjectEntityPermission
 from plane.db.models import Issue, State
+from .base import BaseAPIView
 from plane.utils.openapi import (
+    state_docs,
+    STATE_ID_PARAMETER,
     CURSOR_PARAMETER,
-    DELETED_RESPONSE,
-    EXPAND_PARAMETER,
-    EXTERNAL_ID_EXISTS_RESPONSE,
-    FIELDS_PARAMETER,
-    INVALID_REQUEST_RESPONSE,
     PER_PAGE_PARAMETER,
-    STATE_CANNOT_DELETE_RESPONSE,
+    FIELDS_PARAMETER,
+    EXPAND_PARAMETER,
+    create_paginated_response,
     # Request Examples
     STATE_CREATE_EXAMPLE,
+    STATE_UPDATE_EXAMPLE,
     # Response Examples
     STATE_EXAMPLE,
-    STATE_ID_PARAMETER,
+    INVALID_REQUEST_RESPONSE,
     STATE_NAME_EXISTS_RESPONSE,
-    STATE_UPDATE_EXAMPLE,
-    create_paginated_response,
-    state_docs,
+    DELETED_RESPONSE,
+    STATE_CANNOT_DELETE_RESPONSE,
+    EXTERNAL_ID_EXISTS_RESPONSE,
 )
-
-from .base import BaseAPIView
 
 
 class StateListCreateAPIEndpoint(BaseAPIView):

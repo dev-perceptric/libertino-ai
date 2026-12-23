@@ -5,11 +5,10 @@
 # Third party imports
 from rest_framework import serializers
 
-from plane.db.models import IssueView
-from plane.utils.issue_filters import issue_filters
-
 # Module imports
 from .base import DynamicBaseSerializer
+from plane.db.models import IssueView
+from plane.utils.issue_filters import issue_filters
 
 
 class ViewIssueListSerializer(serializers.Serializer):

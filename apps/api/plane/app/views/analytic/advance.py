@@ -2,27 +2,25 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from typing import Any, Dict, List
-
-from django.db.models import Count, Q, QuerySet
-from django.db.models.functions import TruncMonth
-from django.http import HttpRequest
-from django.utils import timezone
-from rest_framework import status
 from rest_framework.response import Response
-
-from plane.app.permissions import ROLE, allow_permission
+from rest_framework import status
+from typing import Dict, List, Any
+from django.db.models import QuerySet, Q, Count
+from django.http import HttpRequest
+from django.db.models.functions import TruncMonth
+from django.utils import timezone
 from plane.app.views.base import BaseAPIView
+from plane.app.permissions import ROLE, allow_permission
 from plane.db.models import (
-    Cycle,
-    Issue,
-    IssueView,
-    Module,
+    WorkspaceMember,
     Project,
-    ProjectMember,
+    Issue,
+    Cycle,
+    Module,
+    IssueView,
     ProjectPage,
     Workspace,
-    WorkspaceMember,
+    ProjectMember,
 )
 from plane.utils.build_chart import build_analytics_chart
 from plane.utils.date_utils import (

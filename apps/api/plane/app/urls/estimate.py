@@ -4,11 +4,13 @@
 
 from django.urls import path
 
+
 from plane.app.views import (
+    ProjectEstimatePointEndpoint,
     BulkEstimatePointEndpoint,
     EstimatePointEndpoint,
-    ProjectEstimatePointEndpoint,
 )
+
 
 urlpatterns = [
     path(

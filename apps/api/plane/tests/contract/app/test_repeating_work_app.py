@@ -9,12 +9,7 @@
 
 import json
 from contextlib import contextmanager
-from datetime import (
-    date,
-    datetime,
-    timedelta,
-    timezone as tz,
-)
+from datetime import date, datetime, timedelta, timezone as tz
 from threading import Barrier, Thread
 from unittest import mock
 from uuid import uuid4
@@ -22,6 +17,7 @@ from uuid import uuid4
 import pytest
 from django.db import connection
 from django.utils import timezone
+
 
 from plane.bgtasks.repeating_work_task import make_repeating_work
 from plane.db.models import (

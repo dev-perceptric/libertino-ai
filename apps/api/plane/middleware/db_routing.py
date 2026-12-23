@@ -14,8 +14,8 @@ from typing import Callable, Optional
 from django.http import HttpRequest, HttpResponse
 
 from plane.utils.core import (
-    clear_read_replica_context,
     set_use_read_replica,
+    clear_read_replica_context,
 )
 
 logger = logging.getLogger("plane.api")

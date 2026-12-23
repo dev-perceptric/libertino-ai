@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from html.parser import HTMLParser
 from io import StringIO
+from html.parser import HTMLParser
 
 
 class MLStripper(HTMLParser):

@@ -3,46 +3,44 @@
 # See the LICENSE file for details.
 
 # Python imports
-import uuid
 from urllib.parse import urlencode, urljoin
-
-from django.contrib.auth import logout
-from django.contrib.auth.hashers import make_password
-from django.core.exceptions import ValidationError
-from django.core.validators import validate_email
-from django.db import transaction
+import uuid
 
 # Django imports
 from django.http import HttpResponseRedirect
-from django.utils import timezone
 from django.views import View
-from rest_framework import status
-from rest_framework.permissions import AllowAny
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
+from django.utils import timezone
+from django.contrib.auth.hashers import make_password
+from django.contrib.auth import logout
+from django.db import transaction
 
 # Third party imports
 from rest_framework.response import Response
+from rest_framework import status
+from rest_framework.permissions import AllowAny
 
-from plane.authentication.adapter.error import (
-    AUTHENTICATION_ERROR_CODES,
-    AuthenticationException,
-)
-from plane.authentication.rate_limit import throttle_auth_redirect
-from plane.authentication.utils.host import base_host, user_ip
-from plane.authentication.utils.login import user_login
-from plane.authentication.utils.password import is_password_strong
-from plane.db.models import Profile, User
+# Module imports
+from .base import BaseAPIView
 from plane.license.api.permissions import InstanceAdminPermission
 from plane.license.api.serializers import (
     InstanceAdminMeSerializer,
     InstanceAdminSerializer,
 )
 from plane.license.models import Instance, InstanceAdmin
+from plane.db.models import User, Profile
 from plane.utils.cache import cache_response, invalidate_cache
+from plane.authentication.utils.login import user_login
+from plane.authentication.utils.host import base_host, user_ip
+from plane.authentication.rate_limit import throttle_auth_redirect
+from plane.authentication.utils.password import is_password_strong
+from plane.authentication.adapter.error import (
+    AUTHENTICATION_ERROR_CODES,
+    AuthenticationException,
+)
 from plane.utils.ip_address import get_client_ip
 from plane.utils.path_validator import get_safe_redirect_url
-
-# Module imports
-from .base import BaseAPIView
 
 
 class InstanceAdminEndpoint(BaseAPIView):

@@ -5,57 +5,55 @@
 # Python imports
 import json
 
-from django.contrib.postgres.aggregates import ArrayAgg
-from django.contrib.postgres.fields import ArrayField
-
 # Django imports
 from django.core.serializers.json import DjangoJSONEncoder
-from django.db.models import Q, UUIDField, Value
-from django.db.models.functions import Coalesce
 from django.utils import timezone
-from drf_spectacular.utils import OpenApiRequest, OpenApiResponse
+from django.db.models import Q, Value, UUIDField
+from django.db.models.functions import Coalesce
+from django.contrib.postgres.aggregates import ArrayAgg
+from django.contrib.postgres.fields import ArrayField
 
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
+from drf_spectacular.utils import OpenApiResponse, OpenApiRequest
 
 # Module imports
 from plane.api.serializers import (
-    IntakeIssueCreateSerializer,
     IntakeIssueSerializer,
-    IntakeIssueUpdateSerializer,
     IssueSerializer,
+    IntakeIssueCreateSerializer,
+    IntakeIssueUpdateSerializer,
 )
 from plane.app.permissions import ProjectLitePermission
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import Intake, IntakeIssue, Issue, Project, ProjectMember, State, StateGroup, WorkspaceMember
-from plane.db.models.intake import SourceType
 from plane.utils.closing import refuse_new_work
-from plane.utils.content_validator import validate_html_content
 from plane.utils.host import base_host
-from plane.utils.openapi import (
-    CURSOR_PARAMETER,
-    DELETED_RESPONSE,
-    EXPAND_PARAMETER,
-    FIELDS_PARAMETER,
-    # Request Examples
-    INTAKE_ISSUE_CREATE_EXAMPLE,
-    # Response Examples
-    INTAKE_ISSUE_EXAMPLE,
-    INTAKE_ISSUE_UPDATE_EXAMPLE,
-    INVALID_REQUEST_RESPONSE,
-    ISSUE_ID_PARAMETER,
-    PER_PAGE_PARAMETER,
-    PROJECT_ID_PARAMETER,
-    WORKSPACE_SLUG_PARAMETER,
-    create_paginated_response,
-    intake_docs,
-)
 from plane.utils.request_history import request_answer
 from plane.utils.serializers import writable_data
-
+from plane.utils.content_validator import validate_html_content
 from .base import BaseAPIView
 from .issue import is_restricted_guest
+from plane.db.models.intake import SourceType
+from plane.utils.openapi import (
+    intake_docs,
+    WORKSPACE_SLUG_PARAMETER,
+    PROJECT_ID_PARAMETER,
+    ISSUE_ID_PARAMETER,
+    CURSOR_PARAMETER,
+    PER_PAGE_PARAMETER,
+    FIELDS_PARAMETER,
+    EXPAND_PARAMETER,
+    create_paginated_response,
+    # Request Examples
+    INTAKE_ISSUE_CREATE_EXAMPLE,
+    INTAKE_ISSUE_UPDATE_EXAMPLE,
+    # Response Examples
+    INTAKE_ISSUE_EXAMPLE,
+    INVALID_REQUEST_RESPONSE,
+    DELETED_RESPONSE,
+)
 
 
 class IntakeIssueListCreateAPIEndpoint(BaseAPIView):

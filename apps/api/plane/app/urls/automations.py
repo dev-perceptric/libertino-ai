@@ -11,9 +11,9 @@ from plane.app.views.automations import (
     AutomationPreviewEndpoint,
     AutomationRecipesEndpoint,
     AutomationRunsEndpoint,
-    AutomationsEndpoint,
     AutomationSettingsEndpoint,
     AutomationTestEndpoint,
+    AutomationsEndpoint,
     RecordRunsEndpoint,
     RunRetryEndpoint,
 )

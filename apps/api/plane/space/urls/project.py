@@ -4,16 +4,17 @@
 
 from django.urls import path
 
+
 from plane.space.views import (
-    ProjectCyclesEndpoint,
     ProjectDeployBoardPublicSettingsEndpoint,
     ProjectIssuesPublicEndpoint,
+    WorkspaceProjectAnchorEndpoint,
+    ProjectCyclesEndpoint,
+    ProjectModulesEndpoint,
+    ProjectStatesEndpoint,
     ProjectLabelsEndpoint,
     ProjectMembersEndpoint,
     ProjectMetaDataEndpoint,
-    ProjectModulesEndpoint,
-    ProjectStatesEndpoint,
-    WorkspaceProjectAnchorEndpoint,
 )
 
 urlpatterns = [

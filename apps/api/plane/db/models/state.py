@@ -4,14 +4,12 @@
 
 # Django imports
 from django.db import models
-from django.db.models import Q
 from django.template.defaultfilters import slugify
-
-from plane.db.mixins import SoftDeletionManager
+from django.db.models import Q
 
 # Module imports
 from .project import ProjectBaseModel
-
+from plane.db.mixins import SoftDeletionManager
 
 class StateGroup(models.TextChoices):
     BACKLOG = "backlog", "Backlog"

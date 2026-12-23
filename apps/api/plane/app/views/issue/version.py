@@ -6,24 +6,22 @@
 from rest_framework import status
 from rest_framework.response import Response
 
-from plane.app.permissions import ROLE, allow_permission, issue_hidden_from_guest
-from plane.app.serializers import (
-    IssueDescriptionVersionDetailSerializer,
-    IssueVersionDetailSerializer,
-)
-
 # Module imports
 from plane.db.models import (
-    Issue,
-    IssueDescriptionVersion,
     IssueVersion,
+    IssueDescriptionVersion,
     Project,
     ProjectMember,
+    Issue,
 )
+from ..base import BaseAPIView
+from plane.app.serializers import (
+    IssueVersionDetailSerializer,
+    IssueDescriptionVersionDetailSerializer,
+)
+from plane.app.permissions import allow_permission, issue_hidden_from_guest, ROLE
 from plane.utils.global_paginator import paginate
 from plane.utils.timezone_converter import user_timezone_converter
-
-from ..base import BaseAPIView
 
 
 class IssueVersionEndpoint(BaseAPIView):

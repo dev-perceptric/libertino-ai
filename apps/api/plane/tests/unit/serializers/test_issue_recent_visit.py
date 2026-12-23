@@ -3,18 +3,18 @@
 # See the LICENSE file for details.
 
 import pytest
-from django.utils import timezone
 
-from plane.app.serializers.workspace import IssueRecentVisitSerializer
 from plane.db.models import (
-    Issue,
-    IssueAssignee,
-    Project,
-    ProjectMember,
-    User,
     Workspace,
+    Project,
+    Issue,
+    User,
+    IssueAssignee,
     WorkspaceMember,
+    ProjectMember,
 )
+from plane.app.serializers.workspace import IssueRecentVisitSerializer
+from django.utils import timezone
 
 
 @pytest.mark.unit

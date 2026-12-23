@@ -4,10 +4,12 @@
 
 from django.urls import path
 
+
 from plane.space.views import (
     IntakeIssuePublicViewSet,
     WorkspaceProjectDeployBoardEndpoint,
 )
+
 
 urlpatterns = [
     path(

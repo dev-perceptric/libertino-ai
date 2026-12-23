@@ -4,14 +4,10 @@
 
 import pytest
 
-from plane.app.serializers import (
-    CommentReactionSerializer as AppCommentReactionSerializer,
-    IssueReactionSerializer as AppIssueReactionSerializer,
-)
-from plane.space.serializer.issue import (
-    CommentReactionSerializer as SpaceCommentReactionSerializer,
-    IssueReactionSerializer as SpaceIssueReactionSerializer,
-)
+from plane.app.serializers import CommentReactionSerializer as AppCommentReactionSerializer
+from plane.app.serializers import IssueReactionSerializer as AppIssueReactionSerializer
+from plane.space.serializer.issue import CommentReactionSerializer as SpaceCommentReactionSerializer
+from plane.space.serializer.issue import IssueReactionSerializer as SpaceIssueReactionSerializer
 
 SERIALIZERS = [
     AppIssueReactionSerializer,

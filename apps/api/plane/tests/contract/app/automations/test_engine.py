@@ -245,9 +245,8 @@ class TestLoops:
 
     def test_a_lost_depth_still_stops(self, ws, tess, web, fire):
         """If the count of rules in a row gets lost on the way, the same record still can't go round forever."""
-        from plane.bgtasks.issue_activities_task import issue_activity
-
         from .helpers import publish_activity
+        from plane.bgtasks.issue_activities_task import issue_activity
 
         start, finish = self.undo_each_other(ws, tess)
         item = add_item(web, state_name="Done")

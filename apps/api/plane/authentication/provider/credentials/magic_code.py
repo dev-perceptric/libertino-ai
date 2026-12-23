@@ -7,16 +7,17 @@ import json
 import os
 import secrets
 
+
 # Module imports
 from plane.authentication.adapter.credential import CredentialAdapter
+from plane.license.utils.instance_value import get_configuration_value
+from plane.settings.redis import redis_instance
 from plane.authentication.adapter.error import (
     AUTHENTICATION_ERROR_CODES,
     AuthenticationException,
 )
-from plane.authentication.rate_limit import AuthenticationThrottle
 from plane.db.models import User
-from plane.license.utils.instance_value import get_configuration_value
-from plane.settings.redis import redis_instance
+from plane.authentication.rate_limit import AuthenticationThrottle
 
 
 class MagicCodeProvider(CredentialAdapter):

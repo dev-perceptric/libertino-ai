@@ -4,14 +4,12 @@
 
 # Python imports
 import base64
+import nh3
+from plane.utils.exception_logger import log_exception
+from bs4 import BeautifulSoup
+from collections import defaultdict
 import logging
 import re
-from collections import defaultdict
-
-import nh3
-from bs4 import BeautifulSoup
-
-from plane.utils.exception_logger import log_exception
 
 logger = logging.getLogger("plane.api")
 

@@ -3,9 +3,8 @@
 # See the LICENSE file for details.
 
 import pytest
-
 from plane.app.serializers import LabelSerializer
-from plane.db.models import Label, Project
+from plane.db.models import Project, Label
 
 
 @pytest.mark.unit

@@ -12,7 +12,6 @@ from django.db.models import Exists, OuterRef, Q
 
 # Module imports
 from plane.db.models import ClientContact, ClientWorkItem, Issue, IssueComment, IssueLabel
-from plane.utils.automations.dates import as_day
 from plane.utils.automations.parts.base import (
     CLOSED_GROUPS,
     PRIORITIES,
@@ -36,6 +35,7 @@ from plane.utils.automations.parts.base import (
     own_text,
     work_words,
 )
+from plane.utils.automations.dates import as_day
 from plane.utils.client_portal import person_name
 from plane.utils.time_tracking import work_item_label
 

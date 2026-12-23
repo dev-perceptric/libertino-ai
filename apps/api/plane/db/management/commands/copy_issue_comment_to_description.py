@@ -7,7 +7,8 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 # Module imports
-from plane.db.models import Description, IssueComment
+from plane.db.models import Description
+from plane.db.models import IssueComment
 
 
 class Command(BaseCommand):

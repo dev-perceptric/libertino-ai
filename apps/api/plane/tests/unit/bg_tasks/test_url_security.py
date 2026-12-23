@@ -11,10 +11,10 @@ SSRF-protection tests for the webhook + link-unfurling clusters (advisories A/B/
 """
 
 import ipaddress
-from unittest.mock import MagicMock, patch
 
 import pytest
 import requests
+from unittest.mock import MagicMock, patch
 
 from plane.utils.ip_address import is_blocked_ip, resolve_and_validate, validate_url
 from plane.utils.url_security import (

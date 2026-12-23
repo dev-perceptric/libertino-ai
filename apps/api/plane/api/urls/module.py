@@ -5,12 +5,12 @@
 from django.urls import path
 
 from plane.api.views import (
-    ModuleArchiveUnarchiveAPIEndpoint,
-    ModuleDetailAPIEndpoint,
-    ModuleIssueDetailAPIEndpoint,
-    ModuleIssueListCreateAPIEndpoint,
     ModuleListCreateAPIEndpoint,
     ModuleListLiteAPIEndpoint,
+    ModuleDetailAPIEndpoint,
+    ModuleIssueListCreateAPIEndpoint,
+    ModuleIssueDetailAPIEndpoint,
+    ModuleArchiveUnarchiveAPIEndpoint,
 )
 
 urlpatterns = [

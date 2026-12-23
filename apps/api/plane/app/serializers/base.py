@@ -5,6 +5,7 @@
 from django.db import models
 from rest_framework import serializers
 
+
 # Distinguishes "the instance has no such attribute" from "the attribute is None".
 _MISSING = object()
 
@@ -42,19 +43,19 @@ def get_expansion_mapper():
     Imports stay inside the function because the serializers import this module.
     """
     from . import (
-        CycleIssueSerializer,
-        IntakeIssueLiteSerializer,
-        IssueLinkLiteSerializer,
-        IssueLiteSerializer,
-        IssueReactionLiteSerializer,
-        IssueRelationSerializer,
+        WorkspaceLiteSerializer,
+        ProjectLiteSerializer,
+        UserLiteSerializer,
+        StateLiteSerializer,
         IssueSerializer,
         LabelSerializer,
-        ProjectLiteSerializer,
+        CycleIssueSerializer,
+        IssueLiteSerializer,
+        IssueRelationSerializer,
+        IntakeIssueLiteSerializer,
+        IssueReactionLiteSerializer,
+        IssueLinkLiteSerializer,
         RelatedIssueSerializer,
-        StateLiteSerializer,
-        UserLiteSerializer,
-        WorkspaceLiteSerializer,
     )
 
     return {
@@ -171,7 +172,6 @@ class DynamicBaseSerializer(BaseSerializer):
             if "issue_attachments" in self.fields or "issue_attachments" in self.expand:
                 # Import the model here to avoid circular imports
                 from plane.db.models import FileAsset
-
                 from . import IssueAttachmentLiteSerializer
 
                 issue_id = getattr(instance, "id", None)

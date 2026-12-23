@@ -3,19 +3,18 @@
 # See the LICENSE file for details.
 
 # Python imports
-import os
 import secrets
-
+import os
 import requests
 
 # Django imports
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
-from plane.license.bgtasks.telemetry_metrics import push_instance_metrics
 
 # Module imports
 from plane.license.models import Instance, InstanceEdition
+from plane.license.bgtasks.telemetry_metrics import push_instance_metrics
 
 
 class Command(BaseCommand):

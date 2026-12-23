@@ -3,23 +3,22 @@
 # See the LICENSE file for details.
 
 # Third party imports
-from drf_spectacular.utils import (
-    OpenApiParameter,
-    OpenApiRequest,
-    OpenApiResponse,
-    OpenApiTypes,
-    extend_schema,
-)
-from rest_framework import status
 from rest_framework.response import Response
-
-from plane.api.serializers import WorkspaceInviteSerializer
+from rest_framework import status
+from drf_spectacular.utils import (
+    extend_schema,
+    OpenApiResponse,
+    OpenApiRequest,
+    OpenApiParameter,
+    OpenApiTypes,
+)
 
 # Module imports
 from plane.api.views.base import BaseViewSet
-from plane.db.models import Workspace, WorkspaceMemberInvite
-from plane.utils.openapi.parameters import WORKSPACE_SLUG_PARAMETER
+from plane.db.models import WorkspaceMemberInvite, Workspace
+from plane.api.serializers import WorkspaceInviteSerializer
 from plane.utils.permissions import WorkspaceOwnerPermission
+from plane.utils.openapi.parameters import WORKSPACE_SLUG_PARAMETER
 
 
 class WorkspaceInvitationsViewset(BaseViewSet):

@@ -9,10 +9,10 @@ This module provides reusable response definitions for common HTTP status codes
 and scenarios that occur across multiple API endpoints.
 """
 
-from drf_spectacular.utils import OpenApiExample, OpenApiResponse, inline_serializer
+from drf_spectacular.utils import OpenApiResponse, OpenApiExample, inline_serializer
 from rest_framework import serializers
-
 from .examples import get_sample_for_schema
+
 
 # Authentication & Authorization Responses
 UNAUTHORIZED_RESPONSE = OpenApiResponse(

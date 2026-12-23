@@ -5,15 +5,16 @@
 # Python imports
 import logging
 
-# Third party imports
-from celery import shared_task
+# Django imports
+from django.utils import timezone
 from django.apps import apps
 from django.conf import settings
 from django.db import models
 from django.db.models.fields.related import OneToOneRel
 
-# Django imports
-from django.utils import timezone
+
+# Third party imports
+from celery import shared_task
 
 logger = logging.getLogger("plane.worker")
 
@@ -117,24 +118,24 @@ def restore_related_objects(app_label, model_name, instance_pk, using=None):
 @shared_task
 def hard_delete():
     from plane.db.models import (
+        Workspace,
+        Project,
         Cycle,
-        CycleIssue,
-        Estimate,
-        EstimatePoint,
+        Module,
         Issue,
+        Page,
+        IssueView,
+        Label,
+        State,
         IssueActivity,
         IssueComment,
         IssueLink,
         IssueReaction,
-        IssueView,
-        Label,
-        Module,
-        ModuleIssue,
-        Page,
-        Project,
-        State,
         UserFavorite,
-        Workspace,
+        ModuleIssue,
+        CycleIssue,
+        Estimate,
+        EstimatePoint,
     )
 
     days = settings.HARD_DELETE_AFTER_DAYS

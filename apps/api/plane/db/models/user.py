@@ -18,9 +18,8 @@ from django.utils import timezone
 
 # Module imports
 from plane.db.models import FileAsset
-from plane.utils.color import get_random_color
-
 from ..mixins import TimeAuditModel
+from plane.utils.color import get_random_color
 
 
 def get_default_onboarding():

@@ -5,10 +5,9 @@
 # Python imports
 from uuid import uuid4
 
-from django.conf import settings
-
 # Django imports
 from django.db import models
+from django.conf import settings
 
 from .base import BaseModel
 

@@ -2,13 +2,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from enum import Enum
+from plane.db.models import WorkspaceMember, ProjectMember
 from functools import wraps
-
-from rest_framework import status
 from rest_framework.response import Response
+from rest_framework import status
 
-from plane.db.models import ProjectMember, WorkspaceMember
+from enum import Enum
 
 
 class ROLE(Enum):

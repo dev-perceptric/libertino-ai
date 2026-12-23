@@ -29,8 +29,8 @@ from plane.db.models import (
     WorkspaceMember,
 )
 from plane.utils.budget import budget_sums, entry_worths, usual_price
-from plane.utils.numbers import next_number
 from plane.utils.time_tracking import ProjectClients, entries_with_client, team_project_ids
+from plane.utils.numbers import next_number
 
 MAX_PAGE = 200
 MAX_ENTRIES = 500

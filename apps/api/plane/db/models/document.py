@@ -8,10 +8,9 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
-from .base import BaseModel
-
 # Module imports
 from ..mixins import SoftDeletionQuerySet
+from .base import BaseModel
 
 # The kind of file a sent document has. It isn't in ``FileAsset.EntityTypeContext`` on purpose: the upload
 # endpoints accept every value of that list, so anyone could make such a file.

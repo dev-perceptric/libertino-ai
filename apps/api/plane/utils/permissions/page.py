@@ -2,10 +2,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from rest_framework.permissions import SAFE_METHODS, BasePermission
-
+from plane.db.models import ProjectMember, Page, Project
 from plane.app.permissions import ROLE
-from plane.db.models import Page, Project, ProjectMember
+
+
+from rest_framework.permissions import BasePermission, SAFE_METHODS
+
 
 # Permission Mappings for workspace members
 ADMIN = ROLE.ADMIN.value

@@ -8,17 +8,21 @@
 import ipaddress
 import logging
 import os
-from urllib.parse import parse_qs, urljoin, urlparse
+from urllib.parse import parse_qs
+from urllib.parse import urlparse
+from urllib.parse import urljoin
 
 # Third party imports
 import dj_database_url
-from corsheaders.defaults import default_headers
 
 # Django imports
 from django.core.management.utils import get_random_secret_key
+from corsheaders.defaults import default_headers
+
 
 # Module imports
 from plane.utils.url import is_valid_url
+
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

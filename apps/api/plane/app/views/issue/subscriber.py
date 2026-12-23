@@ -3,16 +3,15 @@
 # See the LICENSE file for details.
 
 # Third Party imports
+from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.exceptions import PermissionDenied, ValidationError
-from rest_framework.response import Response
-
-from plane.app.permissions import ProjectEntityPermission, ProjectLitePermission, issue_hidden_from_guest
-from plane.app.serializers import IssueSubscriberSerializer, ProjectMemberLiteSerializer
-from plane.db.models import Issue, IssueSubscriber, ProjectMember
 
 # Module imports
 from .. import BaseViewSet
+from plane.app.serializers import IssueSubscriberSerializer, ProjectMemberLiteSerializer
+from plane.app.permissions import ProjectEntityPermission, ProjectLitePermission, issue_hidden_from_guest
+from plane.db.models import Issue, IssueSubscriber, ProjectMember
 
 
 class IssueSubscriberViewSet(BaseViewSet):

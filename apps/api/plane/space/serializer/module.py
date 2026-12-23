@@ -3,9 +3,8 @@
 # See the LICENSE file for details.
 
 # Module imports
-from plane.db.models import Module
-
 from .base import BaseSerializer
+from plane.db.models import Module
 
 
 class ModuleBaseSerializer(BaseSerializer):

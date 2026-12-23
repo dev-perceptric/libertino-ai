@@ -20,11 +20,8 @@ from django.utils import timezone
 
 # Module imports
 from plane.db.models import Issue, Project
+from plane.utils.estimate import estimate_to_float as _estimate_to_float, estimate_value_as_float
 from plane.utils.date_range import clamp_end
-from plane.utils.estimate import (
-    estimate_to_float as _estimate_to_float,
-    estimate_value_as_float,
-)
 
 VALID_ANALYTICS_FIELDS = [
     "state_id",

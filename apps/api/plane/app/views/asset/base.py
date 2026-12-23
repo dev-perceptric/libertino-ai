@@ -4,18 +4,16 @@
 
 # Third party imports
 from rest_framework import status
-from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-
-from plane.app.permissions import WorkspaceMemberPermission
-from plane.app.serializers import FileAssetSerializer
-from plane.db.models import FileAsset, Workspace
-
-from .v2 import can_modify_asset
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 
 # Module imports
 from ..base import BaseAPIView, BaseViewSet
+from plane.app.permissions import WorkspaceMemberPermission
+from plane.db.models import FileAsset, Workspace
+from plane.app.serializers import FileAssetSerializer
+from .v2 import can_modify_asset
 
 
 class FileAssetEndpoint(BaseAPIView):

@@ -5,9 +5,9 @@
 from django.urls import path
 
 from plane.api.views import (
-    GenericAssetEndpoint,
     UserAssetEndpoint,
     UserServerAssetEndpoint,
+    GenericAssetEndpoint,
 )
 
 urlpatterns = [

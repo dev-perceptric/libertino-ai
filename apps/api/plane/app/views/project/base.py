@@ -5,9 +5,10 @@
 # Python imports
 import json
 
+
 # Django imports
 from django.core.serializers.json import DjangoJSONEncoder
-from django.db.models import Count, Exists, F, OuterRef, Prefetch, Q, Subquery
+from django.db.models import Exists, F, OuterRef, Prefetch, Q, Subquery, Count
 from django.utils import timezone
 
 # Third Party imports
@@ -26,7 +27,7 @@ from plane.app.views.base import BaseAPIView, BaseViewSet
 from plane.bgtasks.recent_visited_task import recent_visited_task
 from plane.bgtasks.webhook_task import model_activity, webhook_activity
 from plane.db.models import (
-    DEFAULT_STATES,
+    UserFavorite,
     DeployBoard,
     Intake,
     Project,
@@ -35,7 +36,7 @@ from plane.db.models import (
     ProjectNetwork,
     ProjectUserProperty,
     State,
-    UserFavorite,
+    DEFAULT_STATES,
     Workspace,
     WorkspaceMember,
 )

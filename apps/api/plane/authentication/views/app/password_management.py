@@ -6,6 +6,12 @@
 import os
 from urllib.parse import urlencode, urljoin
 
+# Third party imports
+from rest_framework import status
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
 # Django imports
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.core.exceptions import ValidationError
@@ -15,26 +21,19 @@ from django.utils.encoding import DjangoUnicodeDecodeError, smart_bytes, smart_s
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.views import View
 
-# Third party imports
-from rest_framework import status
-from rest_framework.permissions import AllowAny
-from rest_framework.response import Response
-from rest_framework.views import APIView
-
-from plane.authentication.adapter.error import (
-    AUTHENTICATION_ERROR_CODES,
-    AuthenticationException,
-)
-from plane.authentication.rate_limit import AuthenticationThrottle, throttle_auth_redirect
-from plane.authentication.utils.account_claim import end_unverified_access
-from plane.authentication.utils.host import base_host
-from plane.authentication.utils.password import forgot_password_email_allowed, is_password_strong
-
 # Module imports
 from plane.bgtasks.forgot_password_task import forgot_password
-from plane.db.models import User
 from plane.license.models import Instance, InstanceAdmin
+from plane.db.models import User
 from plane.license.utils.instance_value import get_configuration_value
+from plane.authentication.utils.host import base_host
+from plane.authentication.utils.account_claim import end_unverified_access
+from plane.authentication.utils.password import forgot_password_email_allowed, is_password_strong
+from plane.authentication.adapter.error import (
+    AuthenticationException,
+    AUTHENTICATION_ERROR_CODES,
+)
+from plane.authentication.rate_limit import AuthenticationThrottle, throttle_auth_redirect
 
 
 def generate_password_token(user):

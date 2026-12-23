@@ -3,7 +3,6 @@
 # See the LICENSE file for details.
 
 # Django imports
-from django.middleware.csrf import get_token
 from django.shortcuts import render
 
 # Third party imports
@@ -14,16 +13,17 @@ from rest_framework.views import APIView
 
 ## Module imports
 from plane.app.serializers import UserSerializer
-from plane.authentication.adapter.error import (
-    AUTHENTICATION_ERROR_CODES,
-    AuthenticationException,
-)
-from plane.authentication.rate_limit import AuthenticationThrottle
-from plane.authentication.utils.host import base_host
 from plane.authentication.utils.login import user_login
 from plane.authentication.utils.password import is_password_strong
 from plane.db.models import User
+from plane.authentication.adapter.error import (
+    AuthenticationException,
+    AUTHENTICATION_ERROR_CODES,
+)
+from django.middleware.csrf import get_token
 from plane.utils.cache import invalidate_cache
+from plane.authentication.utils.host import base_host
+from plane.authentication.rate_limit import AuthenticationThrottle
 
 
 class CSRFTokenEndpoint(APIView):

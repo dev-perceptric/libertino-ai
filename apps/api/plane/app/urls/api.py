@@ -3,7 +3,6 @@
 # See the LICENSE file for details.
 
 from django.urls import path
-
 from plane.app.views import ApiTokenEndpoint
 
 urlpatterns = [

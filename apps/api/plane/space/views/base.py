@@ -4,7 +4,6 @@
 
 # Python imports
 import zoneinfo
-
 from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.db import IntegrityError
@@ -24,12 +23,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 
-from plane.authentication.session import BaseSessionAuthentication
-
 # Module imports
 from plane.db.models import DeployBoard
 from plane.utils.exception_logger import log_exception
 from plane.utils.paginator import BasePaginator
+from plane.authentication.session import BaseSessionAuthentication
 
 
 class TimezoneMixin:

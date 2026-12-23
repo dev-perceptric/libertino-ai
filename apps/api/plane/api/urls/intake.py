@@ -5,9 +5,10 @@
 from django.urls import path
 
 from plane.api.views import (
-    IntakeIssueDetailAPIEndpoint,
     IntakeIssueListCreateAPIEndpoint,
+    IntakeIssueDetailAPIEndpoint,
 )
+
 
 urlpatterns = [
     path(

@@ -6,12 +6,12 @@
 import os
 from datetime import timedelta
 
-# Third party imports
-from celery import shared_task
-from django.db.models import Q
-
 # Django imports
 from django.utils import timezone
+from django.db.models import Q
+
+# Third party imports
+from celery import shared_task
 
 # Module imports
 from plane.db.models import FileAsset

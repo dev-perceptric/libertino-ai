@@ -21,8 +21,8 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE, WorkSpaceAdminPermission
 from plane.app.serializers import (
-    WorkSpaceMemberInvitePublicSerializer,
     WorkSpaceMemberInviteSerializer,
+    WorkSpaceMemberInvitePublicSerializer,
     WorkSpaceMemberSerializer,
 )
 from plane.app.views.base import BaseAPIView
@@ -31,7 +31,6 @@ from plane.bgtasks.workspace_invitation_task import workspace_invitation
 from plane.db.models import User, Workspace, WorkspaceMember, WorkspaceMemberInvite
 from plane.utils.cache import invalidate_cache, invalidate_cache_directly
 from plane.utils.host import base_host
-
 from .. import BaseViewSet
 
 

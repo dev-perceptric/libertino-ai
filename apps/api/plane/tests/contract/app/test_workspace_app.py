@@ -2,11 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from unittest.mock import patch
-
 import pytest
 from django.urls import reverse
 from rest_framework import status
+from unittest.mock import patch
 
 from plane.db.models import Workspace, WorkspaceMember
 

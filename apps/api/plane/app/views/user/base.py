@@ -3,27 +3,26 @@
 # See the LICENSE file for details.
 
 # Python imports
+import uuid
 import json
 import logging
 import secrets
-import uuid
-
-from django.contrib.auth import logout
-from django.core.cache import cache
-from django.core.validators import validate_email
 
 # Django imports
 from django.db import transaction
 from django.db.models import Case, Count, IntegerField, Q, When
+from django.contrib.auth import logout
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_control
 from django.views.decorators.vary import vary_on_cookie
+from django.core.validators import validate_email
+from django.core.cache import cache
 
 # Third party imports
 from rest_framework import status
-from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.permissions import AllowAny
 
 # Module imports
 from plane.app.serializers import (
@@ -36,26 +35,27 @@ from plane.app.serializers import (
 )
 from plane.app.views.base import BaseAPIView, BaseViewSet
 from plane.app.views.workspace.user import _visible_issues_q
-from plane.authentication.provider.credentials.magic_code import MagicCodeProvider
-from plane.authentication.rate_limit import AuthenticationThrottle, EmailVerificationThrottle
-from plane.authentication.utils.host import user_ip
-from plane.bgtasks.user_deactivation_email_task import user_deactivation_email
-from plane.bgtasks.user_email_update_task import send_email_update_confirmation, send_email_update_magic_code
 from plane.db.models import (
     Account,
     IssueActivity,
     MoneyAccess,
     Profile,
     ProjectMember,
-    Session,
     User,
     WorkspaceMember,
     WorkspaceMemberInvite,
+    Session,
 )
 from plane.license.models import Instance, InstanceAdmin
-from plane.utils.host import base_host
-from plane.utils.order_queryset import ACTIVITY_ORDER_BY_ALLOWLIST, sanitize_order_by
 from plane.utils.paginator import BasePaginator
+from plane.utils.order_queryset import ACTIVITY_ORDER_BY_ALLOWLIST, sanitize_order_by
+from plane.authentication.utils.host import user_ip
+from plane.bgtasks.user_deactivation_email_task import user_deactivation_email
+from plane.utils.host import base_host
+from plane.bgtasks.user_email_update_task import send_email_update_magic_code, send_email_update_confirmation
+from plane.authentication.rate_limit import AuthenticationThrottle, EmailVerificationThrottle
+from plane.authentication.provider.credentials.magic_code import MagicCodeProvider
+
 
 logger = logging.getLogger("plane")
 

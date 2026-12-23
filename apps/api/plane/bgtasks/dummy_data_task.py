@@ -3,40 +3,40 @@
 # See the LICENSE file for details.
 
 # Python imports
-import random
 import uuid
+import random
 from datetime import datetime, timedelta
-
-# Third party imports
-from celery import shared_task
 
 # Django imports
 from django.db.models import Max
+
+# Third party imports
+from celery import shared_task
 from faker import Faker
 
 # Module imports
 from plane.db.models import (
-    Cycle,
-    CycleIssue,
-    Intake,
-    IntakeIssue,
-    Issue,
-    IssueActivity,
-    IssueAssignee,
-    IssueLabel,
-    IssueSequence,
-    Label,
-    Module,
-    ModuleIssue,
-    Page,
-    PageLabel,
+    Workspace,
+    User,
     Project,
     ProjectMember,
-    ProjectPage,
     State,
     StateGroup,
-    User,
-    Workspace,
+    Label,
+    Cycle,
+    Module,
+    Issue,
+    IssueSequence,
+    IssueAssignee,
+    IssueLabel,
+    IssueActivity,
+    CycleIssue,
+    ModuleIssue,
+    Page,
+    ProjectPage,
+    PageLabel,
+    Intake,
+    IntakeIssue,
 )
 from plane.db.models.intake import SourceType
 

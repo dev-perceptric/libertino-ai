@@ -6,10 +6,10 @@
 from rest_framework import serializers
 
 # Module imports
-from plane.db.models import ProjectMember, User, WorkspaceMember
-from plane.utils.permissions import ROLE
-
+from plane.db.models import ProjectMember, WorkspaceMember
 from .base import BaseSerializer
+from plane.db.models import User
+from plane.utils.permissions import ROLE
 
 
 class ProjectMemberSerializer(BaseSerializer):

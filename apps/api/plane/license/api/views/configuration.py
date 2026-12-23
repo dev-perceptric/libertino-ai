@@ -13,21 +13,20 @@ from smtplib import (
 
 # Django imports
 from django.core.mail import BadHeaderError, EmailMultiAlternatives, get_connection
-from django.db.models import Case, Q, Value, When
+from django.db.models import Q, Case, When, Value
 
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
 
-from plane.license.api.permissions import InstanceAdminPermission
-from plane.license.api.serializers import InstanceConfigurationSerializer
-from plane.license.models import InstanceConfiguration
-from plane.license.utils.encryption import encrypt_data
-from plane.license.utils.instance_value import get_email_configuration
-from plane.utils.cache import cache_response, invalidate_cache
-
 # Module imports
 from .base import BaseAPIView
+from plane.license.api.permissions import InstanceAdminPermission
+from plane.license.models import InstanceConfiguration
+from plane.license.api.serializers import InstanceConfigurationSerializer
+from plane.license.utils.encryption import encrypt_data
+from plane.utils.cache import cache_response, invalidate_cache
+from plane.license.utils.instance_value import get_email_configuration
 
 
 class InstanceConfigurationEndpoint(BaseAPIView):

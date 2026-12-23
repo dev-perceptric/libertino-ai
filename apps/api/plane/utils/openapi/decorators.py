@@ -10,9 +10,8 @@ parameters, responses, and tags to API endpoints based on their context.
 """
 
 from drf_spectacular.utils import extend_schema
-
-from .parameters import PROJECT_ID_PARAMETER, WORKSPACE_SLUG_PARAMETER
-from .responses import FORBIDDEN_RESPONSE, NOT_FOUND_RESPONSE, UNAUTHORIZED_RESPONSE
+from .parameters import WORKSPACE_SLUG_PARAMETER, PROJECT_ID_PARAMETER
+from .responses import UNAUTHORIZED_RESPONSE, FORBIDDEN_RESPONSE, NOT_FOUND_RESPONSE
 
 
 def _merge_schema_options(defaults, kwargs):

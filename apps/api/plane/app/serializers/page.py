@@ -3,25 +3,23 @@
 # See the LICENSE file for details.
 
 # Third party imports
+from rest_framework import serializers
 import base64
 
-from rest_framework import serializers
-
-from plane.db.models import (
-    Label,
-    Page,
-    PageLabel,
-    PageVersion,
-    Project,
-    ProjectPage,
-)
+# Module imports
+from .base import BaseSerializer
 from plane.utils.content_validator import (
     validate_binary_data,
     validate_html_content,
 )
-
-# Module imports
-from .base import BaseSerializer
+from plane.db.models import (
+    Page,
+    PageLabel,
+    Label,
+    ProjectPage,
+    Project,
+    PageVersion,
+)
 
 
 class PageSerializer(BaseSerializer):

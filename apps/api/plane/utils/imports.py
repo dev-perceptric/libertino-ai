@@ -3,7 +3,6 @@
 # See the LICENSE file for details.
 
 import pkgutil
-
 import six
 
 

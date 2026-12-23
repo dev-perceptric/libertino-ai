@@ -5,33 +5,31 @@
 # Python imports
 import json
 
-from django.core.serializers.json import DjangoJSONEncoder
-
 # Django imports
 from django.db.models import Count, F, Func, OuterRef, Prefetch, Q
 from django.utils import timezone
-from drf_spectacular.utils import OpenApiRequest, OpenApiResponse
+from django.core.serializers.json import DjangoJSONEncoder
 
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
+from drf_spectacular.utils import OpenApiResponse, OpenApiRequest
 
 # Module imports
 from plane.api.serializers import (
     IssueSerializer,
-    ModuleCreateSerializer,
-    ModuleIssueRequestSerializer,
     ModuleIssueSerializer,
-    ModuleLiteSerializer,
     ModuleSerializer,
+    ModuleLiteSerializer,
+    ModuleIssueRequestSerializer,
+    ModuleCreateSerializer,
     ModuleUpdateSerializer,
 )
 from plane.app.permissions import ProjectEntityPermission
 from plane.bgtasks.issue_activities_task import issue_activity
-from plane.bgtasks.webhook_task import model_activity
 from plane.db.models import (
-    FileAsset,
     Issue,
+    FileAsset,
     IssueLink,
     Module,
     ModuleIssue,
@@ -40,40 +38,41 @@ from plane.db.models import (
     ProjectMember,
     UserFavorite,
 )
-from plane.utils.host import base_host
-from plane.utils.openapi import (
-    ADMIN_ONLY_RESPONSE,
-    CANNOT_ARCHIVE_RESPONSE,
-    CURSOR_PARAMETER,
-    DELETED_RESPONSE,
-    EXPAND_PARAMETER,
-    EXTERNAL_ID_EXISTS_RESPONSE,
-    FIELDS_PARAMETER,
-    INVALID_REQUEST_RESPONSE,
-    ISSUE_ID_PARAMETER,
-    # Request Examples
-    MODULE_CREATE_EXAMPLE,
-    # Response Examples
-    MODULE_EXAMPLE,
-    MODULE_ID_PARAMETER,
-    MODULE_ISSUE_EXAMPLE,
-    MODULE_ISSUE_NOT_FOUND_RESPONSE,
-    MODULE_ISSUE_REQUEST_EXAMPLE,
-    MODULE_NOT_FOUND_RESPONSE,
-    MODULE_PK_PARAMETER,
-    MODULE_UPDATE_EXAMPLE,
-    ORDER_BY_PARAMETER,
-    PER_PAGE_PARAMETER,
-    PROJECT_NOT_FOUND_RESPONSE,
-    REQUIRED_FIELDS_RESPONSE,
-    create_paginated_response,
-    module_docs,
-    module_issue_docs,
-)
-from plane.utils.order_queryset import ISSUE_ORDER_BY_ALLOWLIST, MODULE_ORDER_BY_ALLOWLIST, sanitize_order_by
 
 from .base import BaseAPIView
 from .issue import guest_cannot_view_issue, is_restricted_guest
+from plane.bgtasks.webhook_task import model_activity
+from plane.utils.host import base_host
+from plane.utils.order_queryset import ISSUE_ORDER_BY_ALLOWLIST, MODULE_ORDER_BY_ALLOWLIST, sanitize_order_by
+from plane.utils.openapi import (
+    module_docs,
+    module_issue_docs,
+    MODULE_ID_PARAMETER,
+    MODULE_PK_PARAMETER,
+    ISSUE_ID_PARAMETER,
+    CURSOR_PARAMETER,
+    PER_PAGE_PARAMETER,
+    ORDER_BY_PARAMETER,
+    FIELDS_PARAMETER,
+    EXPAND_PARAMETER,
+    create_paginated_response,
+    # Request Examples
+    MODULE_CREATE_EXAMPLE,
+    MODULE_UPDATE_EXAMPLE,
+    MODULE_ISSUE_REQUEST_EXAMPLE,
+    # Response Examples
+    MODULE_EXAMPLE,
+    MODULE_ISSUE_EXAMPLE,
+    INVALID_REQUEST_RESPONSE,
+    PROJECT_NOT_FOUND_RESPONSE,
+    EXTERNAL_ID_EXISTS_RESPONSE,
+    MODULE_NOT_FOUND_RESPONSE,
+    DELETED_RESPONSE,
+    ADMIN_ONLY_RESPONSE,
+    REQUIRED_FIELDS_RESPONSE,
+    MODULE_ISSUE_NOT_FOUND_RESPONSE,
+    CANNOT_ARCHIVE_RESPONSE,
+)
 
 
 class ModuleListCreateAPIEndpoint(BaseAPIView):

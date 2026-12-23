@@ -54,12 +54,12 @@ from plane.db.models import (
     IssueLink,
     IssueReaction,
     IssueSubscriber,
+    ProjectUserProperty,
     ModuleIssue,
     Project,
     ProjectMember,
-    ProjectUserProperty,
-    UserRecentVisit,
     WorkspaceMember,
+    UserRecentVisit,
 )
 from plane.utils.closing import refuse_new_work
 from plane.utils.filters import ComplexFilterBackend, IssueFilterSet
@@ -71,10 +71,10 @@ from plane.utils.grouper import (
 )
 from plane.utils.host import base_host
 from plane.utils.issue_delete import detach_sub_issues_not_created_by
+from plane.utils.serializers import writable_data
 from plane.utils.issue_filters import issue_filters
 from plane.utils.order_queryset import order_issue_queryset
 from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPaginator
-from plane.utils.serializers import writable_data
 from plane.utils.timezone_converter import user_timezone_converter
 
 from .. import BaseAPIView, BaseViewSet

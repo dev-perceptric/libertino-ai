@@ -5,57 +5,56 @@
 # Python imports
 import json
 
-from django.contrib.postgres.aggregates import ArrayAgg
-from django.contrib.postgres.fields import ArrayField
-from django.core.serializers.json import DjangoJSONEncoder
-from django.db.models import Count, F, Func, OuterRef, Prefetch, Q, Subquery, UUIDField, Value
-from django.db.models.functions import Coalesce
-
 # Django import
 from django.utils import timezone
+from django.db.models import Q, Count, OuterRef, Func, F, Prefetch, Subquery
+from django.core.serializers.json import DjangoJSONEncoder
+from django.contrib.postgres.aggregates import ArrayAgg
+from django.contrib.postgres.fields import ArrayField
+from django.db.models import Value, UUIDField
+from django.db.models.functions import Coalesce
 
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
 
-from plane.app.permissions import ROLE, allow_permission
-from plane.app.serializers import (
-    IntakeIssueDetailSerializer,
-    IntakeIssueSerializer,
-    IntakeSerializer,
-    IssueCreateSerializer,
-    IssueDescriptionVersionDetailSerializer,
-    IssueDetailSerializer,
-)
-from plane.app.views.base import BaseAPIView
-from plane.bgtasks.issue_activities_task import issue_activity
-from plane.bgtasks.issue_description_version_task import issue_description_version_task
+# Module imports
+from ..base import BaseViewSet
+from plane.app.permissions import allow_permission, ROLE
 from plane.db.models import (
-    CycleIssue,
-    FileAsset,
     Intake,
     IntakeIssue,
     Issue,
-    IssueDescriptionVersion,
-    IssueLink,
-    Project,
-    ProjectMember,
     State,
     StateGroup,
+    IssueLink,
+    FileAsset,
+    Project,
+    ProjectMember,
+    CycleIssue,
+    IssueDescriptionVersion,
     WorkspaceMember,
 )
-from plane.db.models.intake import SourceType
+from plane.app.serializers import (
+    IssueCreateSerializer,
+    IssueDetailSerializer,
+    IntakeSerializer,
+    IntakeIssueSerializer,
+    IntakeIssueDetailSerializer,
+    IssueDescriptionVersionDetailSerializer,
+)
 from plane.utils.closing import refuse_new_work
-from plane.utils.global_paginator import paginate
-from plane.utils.host import base_host
 from plane.utils.issue_filters import issue_filters
 from plane.utils.order_queryset import INTAKE_ISSUE_ORDER_BY_ALLOWLIST, sanitize_order_by
+from plane.bgtasks.issue_activities_task import issue_activity
+from plane.bgtasks.issue_description_version_task import issue_description_version_task
+from plane.app.views.base import BaseAPIView
+from plane.utils.timezone_converter import user_timezone_converter
+from plane.utils.global_paginator import paginate
+from plane.utils.host import base_host
 from plane.utils.request_history import request_answer
 from plane.utils.serializers import writable_data
-from plane.utils.timezone_converter import user_timezone_converter
-
-# Module imports
-from ..base import BaseViewSet
+from plane.db.models.intake import SourceType
 
 
 class IntakeViewSet(BaseViewSet):

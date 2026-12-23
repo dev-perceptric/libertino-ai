@@ -7,8 +7,6 @@ import os
 
 # Django imports
 from django.conf import settings
-from django.utils.decorators import method_decorator
-from django.views.decorators.cache import cache_control
 
 # Third party imports
 from rest_framework import status
@@ -23,6 +21,8 @@ from plane.license.api.serializers import InstanceSerializer
 from plane.license.models import Instance
 from plane.license.utils.instance_value import get_configuration_value
 from plane.utils.cache import cache_response, invalidate_cache
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import cache_control
 
 
 class InstanceEndpoint(BaseAPIView):

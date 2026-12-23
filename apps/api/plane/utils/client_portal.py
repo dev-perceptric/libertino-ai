@@ -17,12 +17,12 @@ from uuid import UUID
 # Third party imports
 import nh3
 from bs4 import BeautifulSoup
+from rest_framework.exceptions import PermissionDenied
 
 # Django imports
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Prefetch, Q, Subquery
 from django.utils import timezone
-from rest_framework.exceptions import PermissionDenied
 
 # Module imports
 from plane.db.models import (

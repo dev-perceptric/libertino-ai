@@ -3,8 +3,8 @@
 # See the LICENSE file for details.
 
 # Python imports
-import hashlib
 import uuid
+import hashlib
 
 
 def is_valid_uuid(uuid_str):

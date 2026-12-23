@@ -5,10 +5,10 @@
 from django.urls import path
 
 from plane.api.views import (
-    ProjectArchiveUnarchiveAPIEndpoint,
-    ProjectDetailAPIEndpoint,
     ProjectListCreateAPIEndpoint,
     ProjectListLiteAPIEndpoint,
+    ProjectDetailAPIEndpoint,
+    ProjectArchiveUnarchiveAPIEndpoint,
     ProjectSummaryAPIEndpoint,
 )
 

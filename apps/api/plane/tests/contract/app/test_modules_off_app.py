@@ -8,8 +8,8 @@ import json
 from uuid import uuid4
 
 import pytest
-from django.core import mail
 from django.utils import timezone
+from django.core import mail
 
 from plane.bgtasks.client_portal_task import client_request_received
 from plane.db.models import (

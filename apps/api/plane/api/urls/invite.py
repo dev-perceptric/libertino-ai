@@ -3,13 +3,14 @@
 # See the LICENSE file for details.
 
 # Django imports
-from django.urls import include, path
+from django.urls import path, include
 
 # Third party imports
 from rest_framework.routers import DefaultRouter
 
 # Module imports
 from plane.api.views import WorkspaceInvitationsViewset
+
 
 # Create router with just the invitations prefix (no workspace slug)
 router = DefaultRouter()

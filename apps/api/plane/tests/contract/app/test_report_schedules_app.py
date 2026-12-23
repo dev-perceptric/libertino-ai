@@ -6,13 +6,8 @@
 
 import threading
 import time as clock
-from datetime import (
-    date,
-    datetime,
-    time,
-    timedelta,
-    timezone as dt_timezone,
-)
+from datetime import date, datetime, time, timedelta
+from datetime import timezone as dt_timezone
 from unittest import mock
 
 import pytest

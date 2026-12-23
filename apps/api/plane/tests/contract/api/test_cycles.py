@@ -2,12 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+import pytest
+from rest_framework import status
+from django.utils import timezone
 from datetime import timedelta
 from uuid import uuid4
-
-import pytest
-from django.utils import timezone
-from rest_framework import status
 
 from plane.db.models import Cycle, Project, ProjectMember
 

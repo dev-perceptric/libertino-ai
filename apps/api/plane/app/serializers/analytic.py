@@ -2,10 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+from .base import BaseSerializer
 from plane.db.models import AnalyticView
 from plane.utils.issue_filters import issue_filters
-
-from .base import BaseSerializer
 
 
 class AnalyticViewSerializer(BaseSerializer):

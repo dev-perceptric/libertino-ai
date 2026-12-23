@@ -6,14 +6,14 @@ from django.db.models import Exists, OuterRef, Q
 from rest_framework import serializers
 
 from plane.db.models import (
+    UserFavorite,
     Cycle,
+    Module,
     Issue,
     IssueView,
-    Module,
     Page,
     Project,
     ProjectMember,
-    UserFavorite,
     WorkspaceMember,
 )
 

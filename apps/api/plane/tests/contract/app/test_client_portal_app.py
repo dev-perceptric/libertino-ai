@@ -35,6 +35,7 @@ from plane.db.models import (
     State,
     WorkspaceMember,
 )
+from plane.utils.client_portal import visible_client_items
 from plane.tests.factories import (
     ProjectFactory,
     ProjectMemberFactory,
@@ -42,7 +43,6 @@ from plane.tests.factories import (
     WorkspaceFactory,
     WorkspaceMemberFactory,
 )
-from plane.utils.client_portal import visible_client_items
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 

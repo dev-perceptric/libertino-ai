@@ -7,8 +7,8 @@ from django.urls import path
 
 # Module imports
 from plane.space.views import (
-    AssetRestoreEndpoint,
     EntityAssetEndpoint,
+    AssetRestoreEndpoint,
     EntityBulkAssetEndpoint,
 )
 

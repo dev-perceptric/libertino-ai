@@ -3,7 +3,6 @@
 # See the LICENSE file for details.
 
 from typing import Dict, List, Union
-
 from .formatters import BaseFormatter, CSVFormatter, JSONFormatter, XLSXFormatter
 
 

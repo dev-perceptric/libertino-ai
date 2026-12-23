@@ -5,15 +5,14 @@
 # Third party frameworks
 from rest_framework import serializers
 
-from plane.db.models import Intake, IntakeIssue, Issue, State, StateGroup
-from plane.utils.timezone_converter import snooze_day_start
-
 # Module imports
 from .base import BaseSerializer
-from .issue import IssueDetailSerializer, IssueIntakeSerializer, LabelLiteSerializer
+from .issue import IssueIntakeSerializer, LabelLiteSerializer, IssueDetailSerializer
 from .project import ProjectLiteSerializer
 from .state import StateLiteSerializer
 from .user import UserLiteSerializer
+from plane.db.models import Intake, IntakeIssue, Issue, StateGroup, State
+from plane.utils.timezone_converter import snooze_day_start
 
 
 class IntakeSerializer(BaseSerializer):

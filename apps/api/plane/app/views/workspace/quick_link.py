@@ -6,13 +6,11 @@
 from rest_framework import status
 from rest_framework.response import Response
 
-from plane.app.permissions import ROLE, allow_permission
-from plane.app.serializers import WorkspaceUserLinkSerializer
-
 # Module imports
-from plane.db.models import Workspace, WorkspaceUserLink
-
+from plane.db.models import WorkspaceUserLink, Workspace
+from plane.app.serializers import WorkspaceUserLinkSerializer
 from ..base import BaseViewSet
+from plane.app.permissions import allow_permission, ROLE
 
 
 class QuickLinkViewSet(BaseViewSet):

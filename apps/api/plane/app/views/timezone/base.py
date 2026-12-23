@@ -3,9 +3,8 @@
 # See the LICENSE file for details.
 
 # Python imports
-from datetime import datetime
-
 import pytz
+from datetime import datetime
 
 # Django imports
 from django.utils.decorators import method_decorator
@@ -13,8 +12,8 @@ from django.views.decorators.cache import cache_page
 
 # Third party imports
 from rest_framework import status
-from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
 
 

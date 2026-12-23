@@ -3,14 +3,13 @@
 # See the LICENSE file for details.
 
 # Django imports
-from django.db.models import BooleanField, Case, Exists, OuterRef, Q, When
+from django.db.models import Exists, OuterRef, Q, Case, When, BooleanField
 from django.utils import timezone
 
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
 
-from plane.app.permissions import ROLE, allow_permission
 from plane.app.serializers import (
     NotificationSerializer,
     UserNotificationPreferenceSerializer,
@@ -24,8 +23,9 @@ from plane.db.models import (
     WorkspaceMember,
 )
 from plane.utils.notify import hidden_senders
-from plane.utils.order_queryset import NOTIFICATION_ORDER_BY_ALLOWLIST, sanitize_order_by
 from plane.utils.paginator import BasePaginator
+from plane.utils.order_queryset import NOTIFICATION_ORDER_BY_ALLOWLIST, sanitize_order_by
+from plane.app.permissions import allow_permission, ROLE
 
 # Module imports
 from ..base import BaseAPIView, BaseViewSet

@@ -5,9 +5,9 @@
 from django.urls import path
 
 from plane.api.views.estimate import (
-    EstimatePointDetailAPIEndpoint,
-    EstimatePointListCreateAPIEndpoint,
     ProjectEstimateAPIEndpoint,
+    EstimatePointListCreateAPIEndpoint,
+    EstimatePointDetailAPIEndpoint,
 )
 
 urlpatterns = [

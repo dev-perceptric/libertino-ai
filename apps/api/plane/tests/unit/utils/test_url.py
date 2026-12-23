@@ -3,7 +3,6 @@
 # See the LICENSE file for details.
 
 import pytest
-
 from plane.utils.url import (
     contains_url,
     is_valid_url,

@@ -3,14 +3,14 @@
 # See the LICENSE file for details.
 
 # third party
-from rest_framework import status
 from rest_framework.permissions import AllowAny
+from rest_framework import status
 from rest_framework.response import Response
 
 from plane.db.models import DeployBoard, Project
-from plane.space.serializer.project import ProjectLiteSerializer
 
 from .base import BaseAPIView
+from plane.space.serializer.project import ProjectLiteSerializer
 
 
 class ProjectMetaDataEndpoint(BaseAPIView):

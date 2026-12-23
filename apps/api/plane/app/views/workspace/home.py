@@ -3,17 +3,15 @@
 # See the LICENSE file for details.
 
 # Module imports
-from rest_framework import status
+from ..base import BaseAPIView
+from plane.db.models.workspace import WorkspaceHomePreference
+from plane.app.permissions import allow_permission, ROLE
+from plane.db.models import Workspace
+from plane.app.serializers.workspace import WorkspaceHomePreferenceSerializer
 
 # Third party imports
 from rest_framework.response import Response
-
-from plane.app.permissions import ROLE, allow_permission
-from plane.app.serializers.workspace import WorkspaceHomePreferenceSerializer
-from plane.db.models import Workspace
-from plane.db.models.workspace import WorkspaceHomePreference
-
-from ..base import BaseAPIView
+from rest_framework import status
 
 
 class WorkspaceHomePreferenceViewSet(BaseAPIView):

@@ -3,8 +3,8 @@
 # See the LICENSE file for details.
 
 # Django imports
-from django.conf import settings
 from django.db import models
+from django.conf import settings
 
 # Module imports
 from .workspace import WorkspaceBaseModel

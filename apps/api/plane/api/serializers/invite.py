@@ -7,12 +7,10 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from rest_framework import serializers
 
-from plane.app.permissions.base import ROLE
-
 # Module imports
 from plane.db.models import WorkspaceMemberInvite
-
 from .base import BaseSerializer
+from plane.app.permissions.base import ROLE
 
 
 class WorkspaceInviteSerializer(BaseSerializer):

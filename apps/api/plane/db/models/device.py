@@ -3,9 +3,8 @@
 # See the LICENSE file for details.
 
 # models.py
-from django.conf import settings
 from django.db import models
-
+from django.conf import settings
 from .base import BaseModel
 
 

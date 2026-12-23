@@ -4,11 +4,12 @@
 
 from django.urls import path
 
+
 from plane.space.views import (
-    CommentReactionPublicViewSet,
+    IssueRetrievePublicEndpoint,
     IssueCommentPublicViewSet,
     IssueReactionPublicViewSet,
-    IssueRetrievePublicEndpoint,
+    CommentReactionPublicViewSet,
     IssueVotePublicViewSet,
 )
 

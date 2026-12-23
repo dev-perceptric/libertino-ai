@@ -5,12 +5,12 @@
 # Python imports
 import logging
 
-# Third party imports
-from celery import shared_task
-
 # Django imports
 from django.core.mail import EmailMultiAlternatives, get_connection
 from django.template.loader import render_to_string
+
+# Third party imports
+from celery import shared_task
 
 # Module imports
 from plane.db.models import User

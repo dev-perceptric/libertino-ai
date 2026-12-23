@@ -3,19 +3,18 @@
 # See the LICENSE file for details.
 
 # Python imports
-import base64
-import ipaddress
 import logging
 import socket
-from typing import Any, Dict, Optional, Tuple
-from urllib.parse import urljoin, urlparse
-
-import requests
-from bs4 import BeautifulSoup
 
 # Third party imports
 from celery import shared_task
-
+import requests
+from bs4 import BeautifulSoup
+from urllib.parse import urlparse, urljoin
+import base64
+import ipaddress
+from typing import Dict, Any, Tuple
+from typing import Optional
 from plane.db.models import IssueLink
 from plane.utils.exception_logger import log_exception
 from plane.utils.ip_address import is_blocked_ip

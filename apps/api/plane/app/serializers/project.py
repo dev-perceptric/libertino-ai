@@ -3,31 +3,30 @@
 # See the LICENSE file for details.
 
 # Third party imports
+from rest_framework import serializers
+
 # Python imports
 import re
 
+# Module imports
+from .base import BaseSerializer, DynamicBaseSerializer
 from django.db.models import Max
-from rest_framework import serializers
-
-from plane.app.serializers.user import UserAdminLiteSerializer, UserLiteSerializer
 from plane.app.serializers.workspace import WorkspaceLiteSerializer
+from plane.app.serializers.user import UserLiteSerializer, UserAdminLiteSerializer
 from plane.db.models import (
-    DeployBoard,
     FileAsset,
-    IssueSequence,
     Project,
-    ProjectIdentifier,
     ProjectMember,
     ProjectMemberInvite,
+    ProjectIdentifier,
+    DeployBoard,
     ProjectPublicMember,
+    IssueSequence,
     WorkspaceMember,
 )
 from plane.utils.content_validator import (
     validate_html_content,
 )
-
-# Module imports
-from .base import BaseSerializer, DynamicBaseSerializer
 
 
 class ProjectSerializer(BaseSerializer):

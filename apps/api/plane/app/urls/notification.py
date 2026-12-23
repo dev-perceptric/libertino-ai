@@ -4,12 +4,14 @@
 
 from django.urls import path
 
+
 from plane.app.views import (
-    MarkAllReadNotificationViewSet,
     NotificationViewSet,
     UnreadNotificationEndpoint,
+    MarkAllReadNotificationViewSet,
     UserNotificationPreferenceEndpoint,
 )
+
 
 urlpatterns = [
     path(

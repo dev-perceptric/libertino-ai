@@ -5,24 +5,25 @@
 # Third Party imports
 import uuid
 
-from django.db.models import Min
-from rest_framework import status
 from rest_framework.response import Response
-
-from plane.app.permissions import WorkspaceUserPermission
-from plane.app.permissions.base import ROLE, allow_permission
-from plane.app.serializers import (
-    ProjectMemberAdminSerializer,
-    ProjectMemberPreferenceSerializer,
-    ProjectMemberRoleSerializer,
-    ProjectMemberSerializer,
-)
-from plane.bgtasks.project_add_user_email_task import project_add_user_email
-from plane.db.models import Project, ProjectMember, ProjectUserProperty, WorkspaceMember
-from plane.utils.host import base_host
+from rest_framework import status
+from django.db.models import Min
 
 # Module imports
-from .base import BaseAPIView, BaseViewSet
+from .base import BaseViewSet, BaseAPIView
+from plane.app.serializers import (
+    ProjectMemberSerializer,
+    ProjectMemberAdminSerializer,
+    ProjectMemberRoleSerializer,
+    ProjectMemberPreferenceSerializer,
+)
+
+from plane.app.permissions import WorkspaceUserPermission
+
+from plane.db.models import Project, ProjectMember, ProjectUserProperty, WorkspaceMember
+from plane.bgtasks.project_add_user_email_task import project_add_user_email
+from plane.utils.host import base_host
+from plane.app.permissions.base import allow_permission, ROLE
 
 # Personal fields of a membership row, only returned to the member who owns it
 PERSONAL_MEMBER_FIELDS = ("preferences", "view_props", "default_props")

@@ -5,8 +5,9 @@
 """WEB-10023 / SEC-055: the legacy ``FileAssetEndpoint.post`` must not let the
 client set identity/state fields (project, issue, entity_type, is_uploaded...)."""
 
-import json
 from uuid import uuid4
+
+import json
 
 import pytest
 from django.core.files.storage import FileSystemStorage

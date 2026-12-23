@@ -7,6 +7,7 @@ import json
 
 # Django imports
 from django.core import serializers
+from django.utils import timezone
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db.models import (
     Count,
@@ -16,68 +17,66 @@ from django.db.models import (
     Q,
     Sum,
 )
-from django.utils import timezone
-from drf_spectacular.utils import OpenApiRequest, OpenApiResponse
 
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
+from drf_spectacular.utils import OpenApiRequest, OpenApiResponse
 
 # Module imports
 from plane.api.serializers import (
-    CycleCreateSerializer,
-    CycleIssueRequestSerializer,
     CycleIssueSerializer,
-    CycleLiteSerializer,
     CycleSerializer,
+    CycleLiteSerializer,
+    CycleIssueRequestSerializer,
+    TransferCycleIssueRequestSerializer,
+    CycleCreateSerializer,
     CycleUpdateSerializer,
     IssueSerializer,
-    TransferCycleIssueRequestSerializer,
 )
 from plane.app.permissions import ProjectAdminPermission, ProjectEntityPermission
 from plane.bgtasks.issue_activities_task import issue_activity
-from plane.bgtasks.webhook_task import model_activity
 from plane.db.models import (
     Cycle,
     CycleIssue,
-    FileAsset,
     Issue,
-    IssueLink,
     Project,
+    FileAsset,
+    IssueLink,
     UserFavorite,
 )
 from plane.utils.cycle_transfer_issues import transfer_cycle_issues
+from plane.utils.order_queryset import CYCLE_ORDER_BY_ALLOWLIST, ISSUE_ORDER_BY_ALLOWLIST, sanitize_order_by
 from plane.utils.host import base_host
+from .base import BaseAPIView
+from .issue import guest_cannot_view_issue, is_restricted_guest
+from plane.bgtasks.webhook_task import model_activity
+from plane.utils.openapi.decorators import cycle_docs
 from plane.utils.openapi import (
-    ARCHIVED_RESPONSE,
     CURSOR_PARAMETER,
-    CYCLE_CANNOT_ARCHIVE_RESPONSE,
+    PER_PAGE_PARAMETER,
+    CYCLE_VIEW_PARAMETER,
+    ORDER_BY_PARAMETER,
+    FIELDS_PARAMETER,
+    EXPAND_PARAMETER,
+    create_paginated_response,
     # Request Examples
     CYCLE_CREATE_EXAMPLE,
+    CYCLE_UPDATE_EXAMPLE,
+    CYCLE_ISSUE_REQUEST_EXAMPLE,
+    TRANSFER_CYCLE_ISSUE_EXAMPLE,
     # Response Examples
     CYCLE_EXAMPLE,
     CYCLE_ISSUE_EXAMPLE,
-    CYCLE_ISSUE_REQUEST_EXAMPLE,
-    CYCLE_UPDATE_EXAMPLE,
-    CYCLE_VIEW_PARAMETER,
-    DELETED_RESPONSE,
-    EXPAND_PARAMETER,
-    FIELDS_PARAMETER,
-    ORDER_BY_PARAMETER,
-    PER_PAGE_PARAMETER,
-    REQUIRED_FIELDS_RESPONSE,
-    TRANSFER_CYCLE_COMPLETED_ERROR_EXAMPLE,
-    TRANSFER_CYCLE_ISSUE_ERROR_EXAMPLE,
-    TRANSFER_CYCLE_ISSUE_EXAMPLE,
     TRANSFER_CYCLE_ISSUE_SUCCESS_EXAMPLE,
+    TRANSFER_CYCLE_ISSUE_ERROR_EXAMPLE,
+    TRANSFER_CYCLE_COMPLETED_ERROR_EXAMPLE,
+    DELETED_RESPONSE,
+    ARCHIVED_RESPONSE,
+    CYCLE_CANNOT_ARCHIVE_RESPONSE,
     UNARCHIVED_RESPONSE,
-    create_paginated_response,
+    REQUIRED_FIELDS_RESPONSE,
 )
-from plane.utils.openapi.decorators import cycle_docs
-from plane.utils.order_queryset import CYCLE_ORDER_BY_ALLOWLIST, ISSUE_ORDER_BY_ALLOWLIST, sanitize_order_by
-
-from .base import BaseAPIView
-from .issue import guest_cannot_view_issue, is_restricted_guest
 
 
 class CycleListCreateAPIEndpoint(BaseAPIView):

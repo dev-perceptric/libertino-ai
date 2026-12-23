@@ -5,13 +5,13 @@
 # Third party imports
 from rest_framework import serializers
 
-from plane.db.models import Cycle, CycleIssue, CycleUserProperties
 from plane.utils.date_range import validate_range
-from plane.utils.timezone_converter import convert_to_utc
 
 # Module imports
 from .base import BaseSerializer
 from .issue import IssueStateSerializer
+from plane.db.models import Cycle, CycleIssue, CycleUserProperties
+from plane.utils.timezone_converter import convert_to_utc
 
 
 class CycleWriteSerializer(BaseSerializer):

@@ -3,27 +3,26 @@
 # See the LICENSE file for details.
 
 # Django imports
-from typing import Any, Dict, List, Optional, Tuple, Union
-
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.contrib.postgres.fields import ArrayField
-from django.db.models import OuterRef, Q, QuerySet, Subquery, UUIDField, Value
+from django.db.models import Q, UUIDField, Value, QuerySet, OuterRef, Subquery
 from django.db.models.functions import Coalesce
 
 # Module imports
 from plane.db.models import (
     Cycle,
     Issue,
-    IssueAssignee,
-    IssueLabel,
     Label,
     Module,
-    ModuleIssue,
     Project,
     ProjectMember,
     State,
     WorkspaceMember,
+    IssueAssignee,
+    ModuleIssue,
+    IssueLabel,
 )
+from typing import Optional, Dict, Tuple, Any, Union, List
 
 
 def issue_queryset_grouper(

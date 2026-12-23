@@ -3,15 +3,15 @@
 # See the LICENSE file for details.
 
 # Python imports
-import logging
 import os
+import logging
 from datetime import timedelta
 
 # Third party imports
 from celery import Celery
-from celery.schedules import crontab, schedule
-from celery.signals import after_setup_logger, after_setup_task_logger
 from pythonjsonlogger.json import JsonFormatter
+from celery.signals import after_setup_logger, after_setup_task_logger
+from celery.schedules import crontab, schedule
 
 # Module imports
 from plane.settings.redis import redis_instance

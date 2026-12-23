@@ -4,20 +4,22 @@
 
 from django.urls import path
 
+
 from plane.app.views import (
-    AdvanceAnalyticsChartEndpoint,
-    AdvanceAnalyticsEndpoint,
-    AdvanceAnalyticsStatsEndpoint,
     AnalyticsEndpoint,
     AnalyticViewViewset,
-    DefaultAnalyticsEndpoint,
+    SavedAnalyticEndpoint,
     ExportAnalyticsEndpoint,
-    ProjectAdvanceAnalyticsChartEndpoint,
+    AdvanceAnalyticsEndpoint,
+    AdvanceAnalyticsStatsEndpoint,
+    AdvanceAnalyticsChartEndpoint,
+    DefaultAnalyticsEndpoint,
+    ProjectStatsEndpoint,
     ProjectAdvanceAnalyticsEndpoint,
     ProjectAdvanceAnalyticsStatsEndpoint,
-    ProjectStatsEndpoint,
-    SavedAnalyticEndpoint,
+    ProjectAdvanceAnalyticsChartEndpoint,
 )
+
 
 urlpatterns = [
     path(

@@ -3,18 +3,17 @@
 # See the LICENSE file for details.
 
 # Django imports
-from django.db.models import Count, Q
+from django.db.models import Q, Count
 
 # Third party modules
 from rest_framework import status
 from rest_framework.response import Response
 
-from plane.app.permissions import WorkspaceViewerPermission
-from plane.app.serializers.cycle import CycleSerializer
-
 # Module imports
 from plane.app.views.base import BaseAPIView
 from plane.db.models import Cycle
+from plane.app.permissions import WorkspaceViewerPermission
+from plane.app.serializers.cycle import CycleSerializer
 
 
 class WorkspaceCyclesEndpoint(BaseAPIView):
