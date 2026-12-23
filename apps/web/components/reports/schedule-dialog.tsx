@@ -109,8 +109,8 @@ const ScheduleForm = observer(function ScheduleForm(props: Props & { schedule: T
   };
 
   // Both are written as UTC, so no other clock comes in between
-  const formatTime = (time: string) =>
-    new Intl.DateTimeFormat(locale, { timeStyle: "short", timeZone: "UTC" }).format(new Date(`2024-01-01T${time}Z`));
+  const clock = new Intl.DateTimeFormat(locale, { timeStyle: "short", timeZone: "UTC" });
+  const formatTime = (time: string) => clock.format(new Date(`2024-01-01T${time}Z`));
   const formatMoment = (moment: Date) =>
     new Intl.DateTimeFormat(locale, {
       weekday: "long",
