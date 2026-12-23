@@ -4,7 +4,7 @@
 
 """The history of records, and the events that notifications, webhooks and automations listen to.
 
-A model takes part with two members, and five more if it needs them:
+A model takes part with two members, and six more if it needs them:
 
 - ``RECORD_TYPE = "milestone"``: its name in the history and in events.
 - ``readable_by(cls, user, slug) -> QuerySet``: the records this person can open. They can read their history.
@@ -12,6 +12,8 @@ A model takes part with two members, and five more if it needs them:
 - ``WEBHOOK_FIELDS = ("name", "date")``: the fields whose old and new values webhooks may send. None without it.
 - ``shows_money_to(self, user) -> bool``: who reads its money changes. Without it, workspace admins do.
 - ``RECORD_MODULE = "planning"``: the history is gone while this module is off.
+- ``history_for(self, user)``: when someone who opens the record may not read all of its history. What it returns has
+  ``visible(rows) -> QuerySet`` for the rows they may read, and ``clean(rows)`` to take values out of a page of them.
 - ``PUBLISHES_EVENTS = False``: keeps a history without publishing events.
 """
 

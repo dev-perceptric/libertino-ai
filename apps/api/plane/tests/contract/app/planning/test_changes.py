@@ -254,7 +254,7 @@ class TestCopyWeek:
         book(ana, first=jan(11), last=jan(12), note="Next week")
         book(marco)
         response = self.copy(admin, user_id=str(ana.id))
-        assert (response.status_code, response.data["left_out"], response.data["already_there"]) == (200, 0, 1)
+        assert (response.status_code, response.data["left_out"]) == (200, 1)
         [copied] = response.data["bookings"]
         assert (copied["first_day"], copied["last_day"], copied["note"]) == (jan(11), jan(13), "Design")
         assert copied["series_id"] is None
@@ -272,7 +272,7 @@ class TestCopyWeek:
         away(ana, jan(11))
         response = self.copy(admin, user_id=str(ana.id))
         assert (response.status_code, response.data["bookings"], response.data["left_out"]) == (200, [], 1)
-        assert (response.data["already_there"], response.data["undo"]) == (0, None)
+        assert response.data["undo"] is None
 
     def test_a_repeat_that_comes_back_next_week(self, admin, ana, book):
         """Its hours are there already, so a copy would count them twice. The last one has none after it."""
@@ -281,11 +281,11 @@ class TestCopyWeek:
             book(ana, first=jan(day), last=jan(day), series=series)
         book(ana, first=jan(5), last=jan(5), note="Once")
         response = self.copy(admin, user_id=str(ana.id))
-        assert (response.data["already_there"], response.data["left_out"]) == (1, 0)
+        assert response.data["left_out"] == 1
         assert [row["note"] for row in response.data["bookings"]] == ["Once"]
         assert values("first_day") == [(jan(4),), (jan(5),), (jan(11),), (jan(12),)]
         response = change(admin, "copy_week", first_day="2027-01-11", user_id=str(ana.id))
-        assert (response.data["already_there"], len(response.data["bookings"])) == (0, 2)
+        assert (response.data["left_out"], len(response.data["bookings"])) == (0, 2)
 
     def test_a_total_that_does_not_fit_next_week(self, admin, ana, book, away):
         """30 hours on two days would all fall on one."""

@@ -62,9 +62,12 @@ class PlanAccess:
 
     def sees_maybe(self, booking: Booking) -> bool:
         """An admin can hide bookings that aren't certain."""
+        return booking.is_firm or self.would_see_as_maybe(booking)
+
+    def would_see_as_maybe(self, booking: Booking) -> bool:
+        """Whether they'd still see it if it weren't certain."""
         return (
-            booking.is_firm
-            or self.settings.shows_maybe
+            self.settings.shows_maybe
             or self.is_admin
             or booking.project_id in self._runs
             or booking.created_by_id == self.user.id

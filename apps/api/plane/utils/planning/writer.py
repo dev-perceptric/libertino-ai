@@ -17,6 +17,7 @@ from django.utils import timezone
 from plane.db.models import Booking, Issue, Placeholder, Project, User
 from plane.utils.activity import Change, record_activity
 from plane.utils.api import person_ref
+from plane.utils.planning.access import PRIVATE
 from plane.utils.planning.messages import note_changes
 from plane.utils.planning.undo import SNAPSHOT_FIELDS
 
@@ -24,8 +25,8 @@ NOT_CONTENT = {"id", "stamp", "series"}
 CONTENT = [name for name in SNAPSHOT_FIELDS if name not in NOT_CONTENT]
 
 
-def _is_private(booking):
-    return booking.project.network == 0
+def _is_private(record):
+    return record.project.network == PRIVATE
 
 
 def _person(booking):
@@ -39,8 +40,8 @@ def _project(booking):
 
 
 def _work_item(booking):
-    """By its key. Not everyone who reads the plan can open it."""
-    if not booking.issue_id or _is_private(booking):
+    """By its key. Not everyone who reads the plan can open it, and it can be in another project by now."""
+    if not booking.issue_id or _is_private(booking) or _is_private(booking.issue):
         return None
     return {"id": str(booking.issue_id), "name": f"{booking.issue.project.identifier}-{booking.issue.sequence_id}"}
 
@@ -50,7 +51,8 @@ def _note(booking):
 
 
 # What the history shows of a booking: the columns behind a field, and how people read it. What belongs to a private
-# project stays empty, because a booking that moves to another project takes its history along
+# project stays empty, because a booking that moves to another project takes its history along. What became private
+# later is taken out in ``history.py``
 HISTORY = {
     "person": (("user_id", "placeholder_id"), _person),
     "project": (("project_id",), _project),
