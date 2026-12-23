@@ -420,7 +420,7 @@ class TestTick:
                 started_at=started,
                 **data,
             )
-            AutomationRun.objects.filter(pk=run.pk).update(created_at=created)
+            AutomationRun.objects.filter(pk=run.pk).update(created_at=created, updated_at=created)
             return run
 
         return make

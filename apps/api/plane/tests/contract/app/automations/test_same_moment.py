@@ -199,3 +199,21 @@ def test_the_same_rule_saved_twice_at_once(ws, tess, web):
         *[lambda: api(tess).post(f"{BASE}/automations/", content(actions=[tell(tess)]), format="json").status_code] * 2
     )
     assert answers == [201, 201] and Issue.objects.count() == 0
+
+
+def test_two_people_retry_the_same_run(ws, tess, item, told):
+    rule = add_rule(tess, ws, actions=[tell("workspace_admins")])
+    run = AutomationRun.objects.create(
+        automation=rule,
+        workspace=ws,
+        version=1,
+        event_key="x",
+        record_type="work_item",
+        record_id=item.id,
+        project_id=item.project_id,
+        state="failed",
+        attempts=1,
+    )
+    path = f"{BASE}/automation-runs/{run.id}/retry/"
+    answers = together(*[lambda: api(tess).post(path).status_code] * 3)
+    assert sorted(answers) == [200, 400, 400] and len(told.messages) == 1

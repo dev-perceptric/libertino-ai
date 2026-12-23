@@ -333,6 +333,9 @@ class TestDoors:
             ("post", f"{BASE}/automations/preview/", {"trigger": {}}),
             ("get", f"{url(rule)}test/", None),
             ("post", f"{url(rule)}test/", {"record_id": None}),
+            ("get", f"{url(rule)}runs/", None),
+            ("get", f"{BASE}/automation-runs/?record_type=client&record_id={rule.id}", None),
+            ("post", f"{BASE}/automation-runs/{rule.id}/retry/", None),
         ]
 
     def ask(self, user, method, path, body):

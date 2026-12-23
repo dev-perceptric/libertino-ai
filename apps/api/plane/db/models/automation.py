@@ -4,6 +4,7 @@
 
 # Django imports
 from django.conf import settings
+from django.contrib.postgres.indexes import GinIndex
 from django.db import models
 from django.db.models import Q
 
@@ -139,6 +140,8 @@ class AutomationRun(BaseModel):
             models.Index(fields=["automation", "created_at"], name="automation_run_created_idx"),
             models.Index(fields=["record_type", "record_id"], name="automation_run_record_idx"),
             models.Index(fields=["workspace", "created_at"], name="automation_run_workspace_idx"),
+            # For the history of a work item, which asks which runs changed it
+            GinIndex(fields=["touched"], opclasses=["jsonb_path_ops"], name="automation_run_touched_idx"),
             # Looked through every few minutes, and nearly always empty
             models.Index(fields=["created_at"], condition=Q(state=RunState.WAITING), name="automation_run_waiting_idx"),
         ]

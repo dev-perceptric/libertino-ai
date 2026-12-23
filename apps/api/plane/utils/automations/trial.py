@@ -169,8 +169,6 @@ def send_to_me(automation, user, record_id, index):
             [user.email],
             automation.workspace,
             path=path or f"/{automation.workspace.slug}/",
-            if "paths" in plan.data
-            else plan.data.get("url", f"/{automation.workspace.slug}/"),
             subject=subject,
             heading=subject,
             body=linebreaksbr(message["text"]),
@@ -211,4 +209,3 @@ def preview(data, user, workspace):
         transaction.set_rollback(True)
     step = _step(planned)
     return {**answer, **{key: step[key] for key in ("code", "params", "notes", "changes", "messages")}}
-
