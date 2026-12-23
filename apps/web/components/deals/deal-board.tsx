@@ -125,7 +125,12 @@ export function DealBoard(props: Props) {
           <p className="px-3 py-6 text-center text-body-xs-regular text-tertiary">{t("deals.board.empty_stage")}</p>
         )}
         renderItem={(deal) => (
-          <DealCard workspaceSlug={workspaceSlug} deal={deal} stages={stages} onMove={(stage) => handleMenuMove(deal, stage)} />
+          <DealCard
+            workspaceSlug={workspaceSlug}
+            deal={deal}
+            stages={stages}
+            onMove={(stage) => handleMenuMove(deal, stage)}
+          />
         )}
       />
       <CloseDropZones onWon={handleWon} onLost={handleLost} />

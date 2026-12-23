@@ -42,6 +42,7 @@ from plane.utils.client_portal import companies_for_project, invite_contact
 from plane.utils.deal_rules import KEEP_START, DealError, check_client, check_not_started, start_key, team_of
 from plane.utils.deal_value import agreed_total, is_priced, last_day, money_text
 from plane.utils.deals import hold_budget
+from plane.utils.modules import module_on
 from plane.utils.project_template_jobs import BROKEN, clean_name, make_job
 from plane.utils.project_template_store import content_of, language_of
 from plane.utils.project_templates import TemplateError
@@ -137,6 +138,8 @@ def _run_by(user, workspace):
 
 def invitable(client):
     """Contacts who aren't in the portal yet. Someone from the team already sees more than a client."""
+    if not module_on(client.workspace.slug, "clients"):
+        return ClientContact.objects.none()
     team = team_of(client.workspace).values("member__email")
     contacts = ClientContact.objects.filter(company=client, invited_at__isnull=True, user__isnull=True)
     return contacts.exclude(email__in=team).order_by("created_at")

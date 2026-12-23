@@ -77,7 +77,12 @@ export const DealFacts = observer(function DealFacts(props: Props) {
   const { data: userProfile } = useUserProfile();
   const team = useTeam();
   // hooks
-  const { data: contacts } = useContacts(workspaceSlug, { company: deal.client.id }, MOST_CONTACTS, canChange);
+  const { data: contacts, canView: hasContacts } = useContacts(
+    workspaceSlug,
+    { company: deal.client.id },
+    MOST_CONTACTS,
+    canChange
+  );
   const { read, edit } = useNumbers();
   const formatMoney = useDealMoney();
   const formatDay = useDay();
@@ -192,7 +197,8 @@ export const DealFacts = observer(function DealFacts(props: Props) {
     const known = contacts?.results ?? [];
     // Someone who's gone from the client in the meantime still shows
     const people = contact && !known.some(({ id }) => id === contact.id) ? [contact, ...known] : known;
-    if (!canChange) return <Fact label={label}>{contact ? contact.name || contact.email : nothing}</Fact>;
+    if (!canChange || !hasContacts)
+      return <Fact label={label}>{contact ? contact.name || contact.email : nothing}</Fact>;
     if (!people.length)
       return (
         <Fact label={label}>
