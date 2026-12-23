@@ -436,3 +436,120 @@ def test_ten_budgets_take_as_many_queries_as_one(admin, web, bakery, item, conta
         budget = admin.make_retainer([DESIGN, HOSTING], project_id=str(web.id), client_sees="money")
         _log(admin, item, budget["lines"][0]["id"], ("2026-07-05", 3))
     assert count("budgets/") == one
+
+
+class TestNotes:
+    """A note reaches the client when it was written on a line that shares them, and never otherwise."""
+
+    @pytest.fixture
+    def shared(self, admin, web, bakery, clock):
+        clock("2026-12-10T08:00:00Z")
+        fields = {"client_sees": "hours", "client_sees_notes": True}
+        lines = [{**DESIGN, "unused": "end", "extra": "given_away"}, HOSTING]
+        budget = admin.make_budget(lines, project_id=str(web.id), **fields)
+        clock("2026-12-10T09:00:00Z")
+        return budget
+
+    def _notes(self, client, budget):
+        rows = client.ok("get", f"budgets/{budget['id']}/time/")["results"]
+        return {row["note"] for row in rows}
+
+    def _line(self, budget, index=0):
+        return budget["lines"][index]["id"]
+
+    def test_written_while_the_budget_was_hidden(self, admin, item, shared, bakery, contact):
+        cleo, path = contact(bakery), f"budgets/{shared['id']}/"
+        admin.logged(item, note="First sketches", service_id=self._line(shared))
+        admin.ok("patch", path, {"client_sees": "nothing"})
+        admin.logged(item, note="Impossible to work with", service_id=self._line(shared))
+        admin.ok("patch", path, {"client_sees": "hours"})
+        assert self._notes(cleo, shared) == {"First sketches", ""}
+
+    def test_placed_later(self, admin, item, shared, bakery, contact):
+        entry = admin.logged(item, note="Fixing Marco's mistake", service_id=None)
+        data = {"service_id": self._line(shared), "entry_ids": [entry["id"]]}
+        admin.ok("post", f"budgets/{shared['id']}/unplaced/", data)
+        cleo = contact(bakery)
+        assert self._notes(cleo, shared) == {""}
+        # Whoever saves the note again reads that the client can see it
+        admin.ok("patch", f"time/entries/{entry['id']}/", {"note": "Fixing a mistake"})
+        assert self._notes(cleo, shared) == {"Fixing a mistake"}
+
+    def test_the_second_part_of_a_split(self, admin, item, shared, bakery, contact, clock):
+        cleo, line = contact(bakery), shared["lines"][0]
+        path = f"budgets/{shared['id']}/"
+        shared = admin.ok("patch", f"{path}lines/{line['id']}/", {"version": 1, "when_used_up": "stop"})
+        admin.ok("patch", path, {"client_sees_notes": False})
+        entries = [
+            admin.logged(item, minutes=20 * HOUR, date=day, note="Old private", service_id=line["id"])
+            for day in ("2026-12-08", "2026-12-09")
+        ]
+        clock("2026-12-10T10:00:00Z")
+        admin.ok("patch", path, {"client_sees_notes": True})
+        clock("2026-12-10T11:00:00Z")
+        admin.ok("patch", f"time/entries/{entries[0]['id']}/", {"minutes": 21 * HOUR, "split": True})
+        rest = TimeEntry.objects.get(service=None)
+        version = shared["lines"][0]["version"]
+        admin.ok("patch", f"{path}lines/{line['id']}/", {"version": version, "quantity": "80"})
+        admin.ok("post", f"{path}unplaced/", {"service_id": line["id"], "entry_ids": [str(rest.id)]})
+        assert self._notes(cleo, shared) == {""}
+        # One that was written for the client stays that way in both parts
+        admin.ok("patch", f"{path}lines/{line['id']}/", {"version": version + 1, "quantity": "45"})
+        admin.logged(item, minutes=6 * HOUR, note="Last sketches", service_id=line["id"], split=True)
+        admin.ok("patch", f"{path}lines/{line['id']}/", {"version": version + 2, "quantity": "80"})
+        rest = TimeEntry.objects.get(service=None)
+        admin.ok("post", f"{path}unplaced/", {"service_id": line["id"], "entry_ids": [str(rest.id)]})
+        rows = cleo.ok("get", f"{path}time/")["results"]
+        assert [row["note"] for row in rows].count("Last sketches") == 2
+
+    def test_on_a_line_that_bills_hours_later(self, admin, item, shared, bakery, contact):
+        hosting = shared["lines"][1]
+        admin.logged(item, note="They never read this", service_id=hosting["id"])
+        change = {"version": 1, "billing": "hours", "unit": "hour", "quantity": "10"}
+        admin.ok("patch", f"budgets/{shared['id']}/lines/{hosting['id']}/", change)
+        assert self._notes(contact(bakery), shared) == {""}
+
+
+class TestAnotherClient:
+    """A budget can go to another client. What was for the first one doesn't go along."""
+
+    SHARED = {"client_sees": "hours", "client_sees_names": True, "client_sees_notes": True, "tells_client": True}
+
+    @pytest.fixture
+    def lumen(self, make_client, web):
+        return make_client("Lumen", web, hourly_rate=90)
+
+    def test_work_of_the_first_client_never_goes_along(
+        self, admin, web, bakery, lumen, make_item, contact, django_capture_on_commit_callbacks
+    ):
+        budget = admin.make_budget([DESIGN], project_id=str(web.id), client_id=str(bakery.id), **self.SHARED)
+        entry = admin.logged(make_item(web, bakery), minutes=90, note="Bakery's secret launch in May")
+        assert entry["budget_id"] == budget["id"]
+        path = f"budgets/{budget['id']}/"
+        error, field = admin.refused("patch", path, {"client_id": str(lumen.id)})
+        assert (error, field) == (
+            "This budget has 1h 30m on work items of Bakery. Make a new budget for Lumen, or take that time off first.",
+            "client_id",
+        )
+        assert contact(lumen).ok("get", "budgets/")["total"] == 0
+        admin.ok("patch", f"time/entries/{entry['id']}/", {"service_id": None})
+        assert admin.ok("patch", path, {"client_id": str(lumen.id)})["client_name"] == "Lumen"
+
+    def test_the_new_client_sees_nothing_until_someone_shares_it(self, admin, web, bakery, lumen, item, contact):
+        budget = admin.make_budget([DESIGN], project_id=str(web.id), client_id=str(bakery.id), **self.SHARED)
+        # In a project with two clients nobody said who this work is for
+        entry = admin.logged(item, note="Bakery's secret launch in May", service_id=None)
+        TimeEntry.objects.filter(pk=entry["id"]).update(service=budget["lines"][0]["id"], note_shared_with=bakery)
+        dana, path = contact(lumen), f"budgets/{budget['id']}/"
+        assert contact(bakery).ok("get", f"{path}time/")["results"][0]["note"] == "Bakery's secret launch in May"
+        moved = admin.ok("patch", path, {"client_id": str(lumen.id)})
+        assert {name: moved[name] for name in self.SHARED} == {
+            **{"client_sees": "nothing", "client_sees_names": False, "client_sees_notes": False},
+            "tells_client": False,
+        }
+        assert dana.call("get", f"{path}time/").status_code == 404
+        # Saying it again in the same change counts, and the note was still for the other one
+        moved = admin.ok("patch", path, {"client_id": str(bakery.id), **self.SHARED})
+        assert moved["client_sees"] == "hours"
+        admin.ok("patch", path, {"client_id": str(lumen.id), **self.SHARED})
+        assert "secret" not in json.dumps(_pages(dana, budget), default=str)
