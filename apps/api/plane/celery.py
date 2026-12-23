@@ -106,6 +106,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.approvals_task.remind_admins",
         "schedule": crontab(hour=6, minute=0),  # UTC 06:00
     },
+    "check-every-five-minutes-to-tell-people-about-their-plan": {
+        "task": "plane.bgtasks.planning_task.tell_people_about_their_plan",
+        "schedule": crontab(minute="*/5"),
+    },
 }
 
 
