@@ -19,13 +19,19 @@ import type { TAIAdminSettings, TAIModel, TAIModelKind, TAISettingsPayload } fro
 // services
 import { AIService } from "@/services/ai.service";
 // local imports
-import { parseAmount, showAmount, toAIError } from "../helper";
+import { useAIErrorText } from "../ai-error";
+import { parseAmount, showAmount, twoReadings } from "../amount";
+import { isReady, toAIError } from "../helper";
 import { AI_PROVIDERS } from "../providers";
 import { AISettingsCard } from "./card";
 import type { TAISettingsCardProps } from "./use-save-settings";
 import { useSaveSettings } from "./use-save-settings";
 
 const aiService = new AIService();
+
+/** Where a link to the monthly limit goes. Without a list of models only the card is there. */
+export const LIMIT_FIELD_ID = "ai-monthly-limit";
+export const MODELS_CARD_ID = "ai-models";
 
 const KINDS: readonly TAIModelKind[] = ["quick", "strong"];
 const SIDES = ["input", "output"] as const;
@@ -58,6 +64,7 @@ export function AIModels(props: TAISettingsCardProps) {
   const [mistakes, setMistakes] = useState<Partial<Record<TField, string>>>({});
   // hooks
   const { t } = useTranslation();
+  const textOf = useAIErrorText();
   const { save, isSaving, errorOf, clearError } = useSaveSettings({ workspaceSlug, onSaved });
   const { data, error, isLoading, mutate } = useSWR(
     // Another key can have other models
@@ -68,6 +75,7 @@ export function AIModels(props: TAISettingsCardProps) {
   // derived values
   const values = { ...savedValues, ...changes };
   const changedFields = FIELDS.filter((field) => values[field] !== savedValues[field]);
+  const canTurnOn = isReady(settings) && !settings.is_on && !changedFields.length;
 
   const change = (next: Partial<Record<TField, string>>) => {
     clearError();
@@ -91,13 +99,19 @@ export function AIModels(props: TAISettingsCardProps) {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const found: Partial<Record<TField, string>> = {};
+    const mistakeIn = (field: TField, message: string) => {
+      const readings = twoReadings(values[field]);
+      return readings ? t("ai_assistant.settings.models.two_amounts", readings) : message;
+    };
     KINDS.forEach((kind) => {
       if (!values[`${kind}_model`]) found[`${kind}_model`] = t("ai_assistant.settings.models.pick");
     });
     PRICE_FIELDS.forEach((field) => {
-      if (parseAmount(values[field]) === undefined) found[field] = t("ai_assistant.settings.models.not_a_price");
+      if (parseAmount(values[field]) === undefined)
+        found[field] = mistakeIn(field, t("ai_assistant.settings.models.not_a_price"));
     });
-    if (!parseAmount(values.monthly_limit)) found.monthly_limit = t("ai_assistant.settings.models.not_a_limit");
+    if (!parseAmount(values.monthly_limit))
+      found.monthly_limit = mistakeIn("monthly_limit", t("ai_assistant.settings.models.not_a_limit"));
     setMistakes(found);
     if (Object.keys(found).length) return;
     // Only what changed goes along, because every model in there gets a test question
@@ -117,6 +131,7 @@ export function AIModels(props: TAISettingsCardProps) {
     <InputField
       size="lg"
       orientation="vertical"
+      id={field === "monthly_limit" ? LIMIT_FIELD_ID : undefined}
       name={field}
       inputMode="decimal"
       autoComplete="off"
@@ -132,6 +147,7 @@ export function AIModels(props: TAISettingsCardProps) {
 
   return (
     <AISettingsCard
+      id={MODELS_CARD_ID}
       title={t("ai_assistant.settings.models.title")}
       description={t("ai_assistant.settings.models.description")}
     >
@@ -145,7 +161,7 @@ export function AIModels(props: TAISettingsCardProps) {
           placement="inline"
           variant="danger"
           title={t("ai_assistant.settings.models.load_failed")}
-          description={toAIError(error).error ?? t("ai_assistant.common.failed_description")}
+          description={textOf(toAIError(error))}
           actions={
             <Button
               variant="secondary"
@@ -216,7 +232,23 @@ export function AIModels(props: TAISettingsCardProps) {
               loading={isSaving}
               disabled={!changedFields.length}
             />
-            <p className="text-caption-md-regular text-tertiary">{t("ai_assistant.settings.models.test")}</p>
+            {canTurnOn ? (
+              <>
+                <Button
+                  variant="primary"
+                  size="md"
+                  stretch="auto"
+                  label={t("ai_assistant.settings.turn_on_now")}
+                  loading={isSaving}
+                  onClick={() => void save({ is_on: true })}
+                />
+                <p role="status" className="text-body-xs-regular text-secondary">
+                  {t("ai_assistant.settings.still_off")}
+                </p>
+              </>
+            ) : (
+              <p className="text-caption-md-regular text-tertiary">{t("ai_assistant.settings.models.test")}</p>
+            )}
           </div>
         </form>
       )}

@@ -5,6 +5,7 @@
  */
 
 import { useState } from "react";
+import { truncate } from "lodash-es";
 import { observer } from "mobx-react";
 // plane imports
 import { Banner } from "@makeplane/propel/components/banner";
@@ -197,6 +198,9 @@ export function FirstVersionNotes(props: TNotesProps) {
   );
 }
 
+/** A button cuts off what doesn't fit, and in some languages that's the part that says what it does. */
+const MAX_NAME_IN_BUTTON = 20;
+
 /** On a small screen the note can start below the edge, and it's why the button is off. */
 const scrollToNote = (note: HTMLDivElement | null) => note?.scrollIntoView({ block: "nearest" });
 
@@ -225,7 +229,9 @@ export function OtherReadersNote(props: { version: TFirstVersion }) {
               variant="secondary"
               size="md"
               stretch="auto"
-              label={t("ai_assistant.first_version.write_again", { client: reader })}
+              label={t("ai_assistant.first_version.write_again", {
+                client: truncate(reader, { length: MAX_NAME_IN_BUTTON, omission: "\u2026" }),
+              })}
               loading={question.status === "asking"}
               onClick={write}
             />

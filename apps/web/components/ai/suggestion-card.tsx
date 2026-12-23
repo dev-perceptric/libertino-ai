@@ -74,6 +74,8 @@ export const SuggestionCard = observer(function SuggestionCard(props: Props) {
       {sameAs && (
         <p className="text-body-xs-regular break-words text-secondary">
           {t("ai_assistant.notes.looks_like")} <SourceLink url={sameAs.url} label={`${sameAs.key} ${sameAs.name}`} />
+          {sameAs.is === "done" && <> {t("ai_assistant.notes.is_done")}</>}
+          {sameAs.is === "waiting" && <> {t("ai_assistant.notes.is_waiting")}</>}
         </p>
       )}
       {isKept && (

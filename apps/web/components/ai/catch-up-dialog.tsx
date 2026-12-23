@@ -33,8 +33,10 @@ const SECTIONS: readonly TAISummarySection[] = ["happened", "decided", "open", "
 
 const DAYS = ["7", "30", "90"] as const satisfies readonly TAISummaryPeriod[];
 
-/** On a first visit there's nothing to go by, so the server looks back this far. */
-const FIRST_VISIT: TAISummaryPeriod = "30";
+/** When nobody knows their last visit, the server looks back this far. */
+const UNKNOWN_VISIT: TAISummaryPeriod = "30";
+
+const LONGEST: TAISummaryPeriod = "90";
 
 function Summary(props: { summary: TAISummary; period: TAISummaryPeriod }) {
   const { summary, period } = props;
@@ -45,7 +47,7 @@ function Summary(props: { summary: TAISummary; period: TAISummaryPeriod }) {
   const { formatDate } = useDates();
   // derived values
   const since = formatDate(dayOf(summary.since));
-  const isFirstVisit = period === "last_visit" && summary.since_is === FIRST_VISIT;
+  const isUnknown = period === "last_visit" && summary.since_is === UNKNOWN_VISIT;
   const isEmpty = SECTIONS.every((section) => !summary.sections[section].length);
 
   useEffect(() => resultRef.current?.focus(), []);
@@ -56,7 +58,9 @@ function Summary(props: { summary: TAISummary; period: TAISummaryPeriod }) {
         <p ref={resultRef} tabIndex={-1} className="text-body-sm-medium text-primary outline-none">
           {t("ai_assistant.catch_up.nothing", { date: since })}
         </p>
-        <p className="text-body-xs-regular text-tertiary">{t("ai_assistant.catch_up.nothing_description")}</p>
+        {period !== LONGEST && (
+          <p className="text-body-xs-regular text-tertiary">{t("ai_assistant.catch_up.nothing_description")}</p>
+        )}
       </div>
     );
 
@@ -64,7 +68,7 @@ function Summary(props: { summary: TAISummary; period: TAISummaryPeriod }) {
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1 text-body-xs-regular text-tertiary">
         <p ref={resultRef} tabIndex={-1} className="outline-none">
-          {isFirstVisit ? t("ai_assistant.catch_up.first_time") : t("ai_assistant.catch_up.since", { date: since })}
+          {isUnknown ? t("ai_assistant.catch_up.first_time") : t("ai_assistant.catch_up.since", { date: since })}
         </p>
         {summary.is_partial && <p>{t("ai_assistant.catch_up.partial")}</p>}
       </div>

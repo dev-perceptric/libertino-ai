@@ -124,7 +124,7 @@ class TestAccess:
         turn_on(ws)
         ws.ai_settings.left_out_clients.add(place["company"])
         for body in bodies(place)[name]:
-            assert ask(admin, name, body).json()["code"] == "left_out"
+            assert ask(admin, name, body).json()["code"].startswith("left_out")
         assert model.calls == []
 
     def test_no_amount_for_members(self, ai_on, admin, model, place, add_person):

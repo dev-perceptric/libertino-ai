@@ -66,23 +66,55 @@ export type TAISettingsPayload = Partial<
 export type TAIModel = { id: string; name: string };
 
 export type TAIErrorCode =
+  // Asking something
   | "off"
   | "feature_off"
   | "left_out"
+  | "left_out_client"
   | "limit_reached"
   | "empty"
+  | "only_kept"
+  | "not_shared"
+  | "nothing_to_write"
   | "too_long"
   | "refused"
   | "too_fast"
   | "bad_key"
+  | "no_key"
   | "no_model"
   | "no_credit"
   | "busy"
   | "unreachable"
-  | "unusable";
+  | "too_slow"
+  | "unusable"
+  // Adding suggested work items
+  | "already_added"
+  | "client_changed"
+  | "person_gone"
+  // Settings
+  | "invalid"
+  | "settings_changed"
+  | "not_here"
+  | "no_server_key"
+  | "key_not_stored"
+  | "provider_needed"
+  | "key_needed"
+  | "models_needed"
+  | "prices_needed"
+  | "limit_needed"
+  | "key_refused"
+  | "model_refused";
 
-/** What every AI endpoint answers when it can't help. `error` is written for the reader. */
-export type TAIError = { error?: string; code?: TAIErrorCode; field?: string; index?: number };
+/** What every AI endpoint answers when it can't help. `error` is the same in English, for a code nobody knows here. */
+export type TAIError = {
+  error?: string;
+  code?: TAIErrorCode;
+  field?: string;
+  index?: number;
+  /** The names that belong in the text */
+  provider?: string;
+  person?: string;
+};
 
 export type TAIUsageRow = {
   person_id: string | null;
@@ -126,8 +158,8 @@ export type TAIKeptKind = "table" | "image" | "checklist" | "code" | "work_item"
 export type TAIWriteAnswer = {
   id: string;
   html: string;
-  /** What the new text says differently: numbers, links and names, and whole parts that went missing */
-  changed: { kind: "number" | "link" | "name" | "text" | TAIKeptKind; text: string }[];
+  /** Numbers, links, names and whole parts that went missing, or that weren't there before */
+  changed: { kind: "number" | "link" | "name" | "text" | TAIKeptKind; text: string; is_new: boolean }[];
   kept_as_is: TAIKeptKind[];
 };
 
@@ -140,7 +172,7 @@ export type TAISummarySection = "happened" | "decided" | "open" | "waiting" | "d
 export type TAISummary = {
   id: string | null;
   since: string;
-  /** What the period turned out to be. It's "30" on a first visit. */
+  /** What the period turned out to be. It's "30" when nobody knows their last visit. */
   since_is: TAISummaryPeriod;
   is_partial: boolean;
   sections: Record<TAISummarySection, { text: string; sources: string[] }[]>;
@@ -162,7 +194,8 @@ export type TAISuggestion = {
   person_words: string;
   target_date: string | null;
   date_words: string;
-  same_as: { key: string; name: string; url: string } | null;
+  /** Work that looks like it. It can be done, or a request nobody accepted yet. */
+  same_as: { key: string; name: string; url: string; is: "open" | "done" | "waiting" } | null;
 };
 
 export type TAISuggestions = {

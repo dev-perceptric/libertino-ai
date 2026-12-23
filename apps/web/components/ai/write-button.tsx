@@ -106,7 +106,8 @@ export const WriteButton = observer(function WriteButton(props: TWriteButtonProp
           {clientName && (
             <>
               <MenuItem
-                label={t("ai_assistant.write.answer_client", { client: clientName })}
+                label={t("ai_assistant.write.answer_the_client")}
+                description={clientName}
                 onClick={() => pick("answer_client")}
               />
               <MenuSeparator />

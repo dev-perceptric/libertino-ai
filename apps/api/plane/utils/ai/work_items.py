@@ -289,7 +289,7 @@ def _check_client(project_id, suggestion):
     if client and str(client.id) != named.get("id"):
         raise AddError(
             "client_changed",
-            "Someone changed which client sees new work in this project. Close this, and look for work items again.",
+            "Another client sees new work in this project now. You can still add these without showing them.",
         )
 
 

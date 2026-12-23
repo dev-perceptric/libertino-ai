@@ -9,6 +9,7 @@ from datetime import date, datetime, timedelta, timezone as tz
 import pytest
 from django.utils import timezone
 
+from plane.bgtasks.recent_visited_task import remember_visit_task
 from plane.db.models import (
     AIAction,
     AIUsage,
@@ -309,7 +310,8 @@ class TestPeriods:
                 data = catch_up(record_type, record, period="last_visit")
                 assert data["since_is"] == "30" and data["sections"]["happened"][0]["text"] == "News"
 
-    def test_a_visit_to_a_client_counts(self, ai_on, ws, web, admin, model, catch_up, make_client):
+    def test_a_visit_to_a_client_counts(self, ai_on, ws, web, admin, model, catch_up, make_client, monkeypatch):
+        monkeypatch.setattr("plane.app.views.portal.team.remember_visit_task.delay", remember_visit_task)
         bakery, _ = make_client("Bakery", web)
         comment(make_issue(web), ws.owner, "News")
         model.says = says("News")
