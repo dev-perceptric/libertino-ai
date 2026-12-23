@@ -20,10 +20,12 @@ import { useTranslation } from "@plane/i18n";
 import type { TBudgetDetail, TBudgetLinePayload, TLineSuggestion } from "@plane/types";
 // hooks
 import { useLineSuggestions } from "@/hooks/use-budgets";
+// helpers
+import { getDigits } from "@/helpers/currency.helper";
 // services
 import { BudgetService } from "@/services/budget.service";
 // local imports
-import { getDigits, useMoney, useNumbers } from "../helper";
+import { useMoney, useNumbers } from "../helper";
 import { readPastedLines } from "../numbers";
 import type { TBudgetChanges } from "../use-budget-changes";
 
@@ -123,7 +125,8 @@ export function NewLine(props: Props) {
           billing: "hours",
           unit: "hour",
           quantity: quantity ?? null,
-          ...(price ? { price } : {}),
+          // Left out: the client's hourly rate
+          price,
         };
       })
     );
@@ -147,12 +150,13 @@ export function NewLine(props: Props) {
         >
           <BaseAutocomplete.Input
             ref={inputRef}
+            data-cell="new"
             aria-label={t("budgets.line.add")}
             placeholder={t("budgets.line.add")}
             maxLength={200}
             onKeyDown={handleKeyDown}
             onPaste={(e) => void handlePaste(e)}
-            className="h-10 w-full max-w-md min-w-0 rounded-sm bg-transparent px-3 text-body-xs-regular text-primary -outline-offset-2 outline-none placeholder:text-placeholder focus:outline-2 focus:outline-accent-strong"
+            className="h-10 w-full max-w-md min-w-0 rounded-sm bg-transparent px-3 text-body-xs-regular text-primary -outline-offset-2 outline-none placeholder:text-placeholder focus:outline-2 focus:outline-accent-strong focus:outline-solid"
           />
           {Boolean(suggestions?.length) && (
             <AutocompleteContent>

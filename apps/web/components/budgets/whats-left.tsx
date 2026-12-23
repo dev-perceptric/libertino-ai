@@ -36,7 +36,7 @@ export function WhatsLeft(props: Props) {
   const getHoursLabel = useHoursLabel();
   const getMoneyLabel = useMoneyLabel();
   // derived values
-  const { currency, lines, used, used_minutes, planned_minutes, left_minutes } = budget;
+  const { currency, lines, used, used_minutes, planned_minutes, left_minutes, used_open_minutes } = budget;
   const isActive = budget.state === "active";
   const canChange = budget.can_edit && isActive;
   const total = budget.total ?? null;
@@ -115,7 +115,7 @@ export function WhatsLeft(props: Props) {
           placement="inline"
           title={t("budgets.left.unplaced", { hours: formatDuration(budget.unplaced_minutes) })}
           actions={
-            canChange && (
+            budget.can_place_time && (
               <Button
                 variant="secondary"
                 size="sm"
@@ -135,16 +135,21 @@ export function WhatsLeft(props: Props) {
             note={
               planned_minutes === null
                 ? t(isOpen ? "budgets.left.as_we_go" : "budgets.left.nothing_planned")
-                : t("budgets.left.hours_used_of", {
-                    used: formatDuration(planned_minutes - (left_minutes ?? 0)),
-                    total: formatDuration(planned_minutes),
-                  })
+                : [
+                    t("budgets.left.hours_used_of", {
+                      used: formatDuration(budget.used_of_planned_minutes),
+                      total: formatDuration(planned_minutes),
+                    }),
+                    used_open_minutes > 0 && t("budgets.left.hours_open", { hours: formatDuration(used_open_minutes) }),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")
             }
           >
             {planned_minutes !== null && (
               <BudgetBar
                 size="md"
-                used={planned_minutes - (left_minutes ?? 0)}
+                used={budget.used_of_planned_minutes}
                 total={planned_minutes}
                 label={getHoursLabel(budget)}
               />
@@ -157,9 +162,12 @@ export function WhatsLeft(props: Props) {
               note={[
                 total !== null &&
                   t("budgets.left.money_used_of", {
-                    used: formatMoney(used, currency),
+                    used: formatMoney(budget.used_of_total ?? 0, currency),
                     total: formatMoney(total, currency),
                   }),
+                total !== null &&
+                  Number(budget.used_open) > 0 &&
+                  t("budgets.left.money_open", { amount: formatMoney(budget.used_open ?? 0, currency) }),
                 budget.earned !== undefined &&
                   t("budgets.left.earned", { amount: formatMoney(budget.earned, currency) }),
               ]
@@ -169,7 +177,7 @@ export function WhatsLeft(props: Props) {
               {total !== null && (
                 <BudgetBar
                   size="md"
-                  used={Number(used)}
+                  used={Number(budget.used_of_total)}
                   total={Number(total)}
                   label={getMoneyLabel({ used, left }, currency)}
                 />

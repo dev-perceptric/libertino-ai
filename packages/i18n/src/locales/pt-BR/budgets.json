@@ -37,13 +37,19 @@
       "past_end": "Passou da data final",
       "finished": "Concluído"
     },
+    "missing": {
+      "title": "Não encontramos este orçamento",
+      "description": "Ele pode ter sido excluído, ou você pode não ter acesso a ele.",
+      "action": "Ir para Orçamentos"
+    },
     "wizard": {
       "client_question": "Para quem é este orçamento?",
       "client_description": "O tempo deste cliente pode entrar aqui.",
       "no_clients": "Você precisa de um cliente primeiro.",
+      "pick_client": "Escolha um cliente para continuar.",
       "go_to_clients": "Adicione um na página Clientes",
       "project_question": "Para qual projeto é?",
-      "project_description": "O tempo deste projeto entra sozinho no orçamento.",
+      "project_description": "O tempo deste projeto pode entrar no orçamento.",
       "no_project": "Sem projeto",
       "no_project_description": "Para trabalho fora de um projeto. Você coloca o tempo manualmente.",
       "start_question": "O que vocês combinaram?",
@@ -61,9 +67,12 @@
       "rate_question": "Quanto você cobra por hora?",
       "rate_description": "Em {currency}, sem impostos. Se o valor do cliente mudar depois, este orçamento continua igual.",
       "rate_required": "Informe um valor, por exemplo, 90.",
+      "name_question": "Como você quer chamá-lo?",
+      "name_description": "As pessoas veem este nome ao registrar o tempo.",
       "create": "Criar o orçamento",
       "done_title": "Seu orçamento está pronto",
       "done_description": "O tempo registrado a partir de agora entra nele.",
+      "done_pick": "Escolha uma das linhas ao registrar o tempo. Na próxima vez, ela será escolhida para você.",
       "open_budget": "Abrir o orçamento",
       "another": "Criar outro"
     },
@@ -78,10 +87,12 @@
       "hours_over": "{hours} a mais",
       "hours_used": "{hours} usadas",
       "hours_used_of": "{used} de {total} usadas",
+      "hours_open": "{hours} em linhas sem horas planejadas",
       "money_left": "Restam {amount}",
       "money_over": "{amount} a mais",
       "money_used": "{amount} usados",
       "money_used_of": "{used} de {total} usados",
+      "money_open": "{amount} em linhas sem total",
       "earned": "{amount} ganhos até agora",
       "as_we_go": "Sem número fixo de horas. O cliente paga pelo que você trabalhar.",
       "nothing_planned": "Adicione horas planejadas a uma linha para ver quantas restam.",
@@ -135,6 +146,8 @@
       "close": "Fechar linha",
       "reopen": "Reabrir linha",
       "delete": "Excluir linha",
+      "remove_title": "Excluir {name}?",
+      "remove_description": "O preço e as horas planejadas serão perdidos. Não é possível desfazer esta ação.",
       "move_up": "Mover para cima",
       "move_down": "Mover para baixo",
       "add_section": "Adicionar uma seção",
@@ -161,12 +174,16 @@
       "empty": "Ainda não há tempo neste orçamento. O tempo do projeto chega aqui sozinho.",
       "empty_no_project": "Ainda não há tempo neste orçamento. Escolha uma das linhas ao registrar o tempo.",
       "unplaced_title": "Ainda fora de um orçamento",
-      "unplaced_description": "Estas horas são deste cliente, neste projeto. Escolha as que entram aqui.",
+      "unplaced_description": "Estas horas são deste cliente, neste projeto.",
+      "unplaced_pick": "Escolha as que entram aqui.",
+      "unplaced_no_lines": "Primeiro adicione uma linha ou reabra uma, e então você poderá colocá-las aqui.",
+      "unplaced_ask": "Alguém deste projeto que possa alterar o orçamento pode colocá-las aqui.",
       "select_all": "Selecionar tudo",
       "select": "Selecionar {name}",
       "pick_line": "Escolha uma linha",
       "place": "{count, plural, one {Colocar # registro} many {Colocar # registros} other {Colocar # registros}}",
-      "placed": "O tempo agora está no orçamento"
+      "placed": "O tempo agora está no orçamento",
+      "hidden": "Trabalho em um projeto do qual você não participa"
     },
     "edit": {
       "action": "Editar orçamento",
@@ -199,6 +216,7 @@
     "entry": {
       "line": "Linha do orçamento",
       "none": "Fora de um orçamento",
+      "pick_hint": "Escolha uma, ou este tempo não contará em nenhum orçamento. Na próxima vez, ela será escolhida para você.",
       "option": "{budget}, restam {hours}",
       "option_over": "{budget}, {hours} a mais",
       "billed_hours": "Horas cobradas",
@@ -213,8 +231,11 @@
     "money_access": {
       "label": "Dinheiro",
       "none": "Nada",
+      "none_description": "Vê somente as horas.",
       "own": "Os próprios orçamentos",
+      "own_description": "Os valores dos próprios orçamentos. Também pode criar novos.",
       "all": "Tudo",
+      "all_description": "Todos os orçamentos, preços e tarifas.",
       "failed": "Isso não foi alterado"
     },
     "prices": {
@@ -232,6 +253,7 @@
       "day": "Dia",
       "piece": "Unidade",
       "delete": "Excluir {name}",
+      "remove_description": "Novas linhas de orçamento não começarão mais com este preço. As linhas que já existem mantêm o delas.",
       "kinds": "Tipos de trabalho",
       "kinds_description": "Dê um nome ao que você faz, como design ou redação, e um preço habitual.",
       "kind_price": "Preço habitual por hora",
@@ -246,7 +268,7 @@
       "merge_action": "Juntar"
     },
     "hours_per_day": "Horas em um dia de trabalho",
-    "hours_per_day_description": "Quanto um dia conta em um orçamento.",
+    "hours_per_day_description": "Quanto um dia conta em novos orçamentos.",
     "hours_per_day_invalid": "Informe um número entre 1 e 24.",
     "client_currency": "Paga em",
     "client_currency_description": "Novos orçamentos deste cliente começam nesta moeda.",

@@ -37,13 +37,19 @@
       "past_end": "Date de fin dépassée",
       "finished": "Terminé"
     },
+    "missing": {
+      "title": "Nous n’avons pas trouvé ce budget",
+      "description": "Il a peut-être été supprimé, ou vous n’y avez pas accès.",
+      "action": "Aller aux budgets"
+    },
     "wizard": {
       "client_question": "Pour qui est ce budget ?",
       "client_description": "Le temps passé pour ce client peut y être compté.",
       "no_clients": "Il vous faut d’abord un client.",
+      "pick_client": "Choisissez un client pour continuer.",
       "go_to_clients": "Ajoutez-en un sur la page Clients",
       "project_question": "Pour quel projet ?",
-      "project_description": "Le temps passé sur ce projet va tout seul sur le budget.",
+      "project_description": "Le temps passé sur ce projet peut aller sur le budget.",
       "no_project": "Aucun projet",
       "no_project_description": "Pour du travail hors projet. Vous y placez le temps vous-même.",
       "start_question": "Qu’avez-vous convenu ?",
@@ -61,9 +67,12 @@
       "rate_question": "Combien facturez-vous l’heure ?",
       "rate_description": "En {currency}, hors taxes. Si le taux du client change plus tard, ce budget ne bouge pas.",
       "rate_required": "Saisissez un montant, par exemple 90.",
+      "name_question": "Comment voulez-vous l’appeler ?",
+      "name_description": "C’est le nom que chacun voit en saisissant du temps.",
       "create": "Créer le budget",
       "done_title": "Votre budget est prêt",
       "done_description": "Le temps saisi à partir de maintenant y sera compté.",
+      "done_pick": "Choisissez une de ses lignes quand vous saisissez du temps. La prochaine fois, elle sera choisie pour vous.",
       "open_budget": "Ouvrir le budget",
       "another": "En créer un autre"
     },
@@ -78,10 +87,12 @@
       "hours_over": "{hours} de trop",
       "hours_used": "{hours} utilisées",
       "hours_used_of": "{used} utilisées sur {total}",
+      "hours_open": "{hours} sur des lignes sans heures prévues",
       "money_left": "Reste {amount}",
       "money_over": "{amount} de trop",
       "money_used": "{amount} utilisés",
       "money_used_of": "{used} utilisés sur {total}",
+      "money_open": "{amount} sur des lignes sans total",
       "earned": "{amount} gagnés à ce jour",
       "as_we_go": "Aucun nombre d’heures fixé. Le client paie ce que vous faites.",
       "nothing_planned": "Ajoutez des heures prévues à une ligne pour voir combien il en reste.",
@@ -135,6 +146,8 @@
       "close": "Fermer la ligne",
       "reopen": "Rouvrir la ligne",
       "delete": "Supprimer la ligne",
+      "remove_title": "Supprimer {name} ?",
+      "remove_description": "Son prix et ses heures prévues disparaîtront. Cette action est irréversible.",
       "move_up": "Monter",
       "move_down": "Descendre",
       "add_section": "Ajouter une section",
@@ -161,12 +174,16 @@
       "empty": "Pas encore de temps sur ce budget. Le temps passé sur son projet arrive ici tout seul.",
       "empty_no_project": "Pas encore de temps sur ce budget. Choisissez une de ses lignes quand vous saisissez du temps.",
       "unplaced_title": "Pas encore sur un budget",
-      "unplaced_description": "Ces heures sont pour ce client, dans ce projet. Choisissez celles qui vont ici.",
+      "unplaced_description": "Ces heures sont pour ce client, dans ce projet.",
+      "unplaced_pick": "Choisissez celles qui vont ici.",
+      "unplaced_no_lines": "Ajoutez d’abord une ligne ou rouvrez-en une, puis vous pourrez les placer.",
+      "unplaced_ask": "Une personne de ce projet qui peut modifier le budget peut les placer.",
       "select_all": "Tout sélectionner",
       "select": "Sélectionner {name}",
       "pick_line": "Choisir une ligne",
       "place": "{count, plural, one {Placer # saisie} many {Placer # saisies} other {Placer # saisies}}",
-      "placed": "Le temps est maintenant sur le budget"
+      "placed": "Le temps est maintenant sur le budget",
+      "hidden": "Travail dans un projet dont vous ne faites pas partie"
     },
     "edit": {
       "action": "Modifier le budget",
@@ -199,6 +216,7 @@
     "entry": {
       "line": "Ligne de budget",
       "none": "Sur aucun budget",
+      "pick_hint": "Choisissez-en une, sinon ce temps ne comptera sur aucun budget. La prochaine fois, elle sera choisie pour vous.",
       "option": "{budget}, reste {hours}",
       "option_over": "{budget}, {hours} de trop",
       "billed_hours": "Heures facturées",
@@ -213,8 +231,11 @@
     "money_access": {
       "label": "Argent",
       "none": "Rien",
+      "none_description": "Voit seulement les heures.",
       "own": "Ses budgets",
+      "own_description": "Les montants de ses propres budgets. Peut aussi en créer.",
       "all": "Tout",
+      "all_description": "Tous les budgets, prix et tarifs.",
       "failed": "La modification n’a pas fonctionné"
     },
     "prices": {
@@ -232,6 +253,7 @@
       "day": "Jour",
       "piece": "Pièce",
       "delete": "Supprimer {name}",
+      "remove_description": "Les nouvelles lignes de budget ne partiront plus de ce prix. Celles qui existent gardent le leur.",
       "kinds": "Types de travail",
       "kinds_description": "Nommez ce que vous faites, comme le design ou la rédaction, et donnez-lui un prix habituel.",
       "kind_price": "Prix habituel par heure",
@@ -246,7 +268,7 @@
       "merge_action": "Fusionner"
     },
     "hours_per_day": "Heures par journée de travail",
-    "hours_per_day_description": "Ce que compte une journée dans un budget.",
+    "hours_per_day_description": "Ce que compte une journée dans les nouveaux budgets.",
     "hours_per_day_invalid": "Saisissez un nombre entre 1 et 24.",
     "client_currency": "Paie en",
     "client_currency_description": "Les nouveaux budgets de ce client démarrent dans cette devise.",

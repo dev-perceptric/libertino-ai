@@ -63,7 +63,11 @@ export const TimePage = observer(function TimePage(props: { workspaceSlug: strin
   // hooks
   const { start, end, isMonth } = usePeriodDays(period);
   const filters = { start, end, today: today(), ...(client === ALL_CLIENTS ? {} : { client }) };
-  const { data: report, error, mutate } = useTimeReport(canView ? workspaceSlug : undefined, {
+  const {
+    data: report,
+    error,
+    mutate,
+  } = useTimeReport(canView ? workspaceSlug : undefined, {
     start,
     end,
     today: today(),

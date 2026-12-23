@@ -22,12 +22,14 @@ import type { TKindOfWork, TKindsOfWork } from "@plane/types";
 // components
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
 import { SettingsHeading } from "@/components/settings/heading";
+// helpers
+import { getDigits } from "@/helpers/currency.helper";
 // hooks
 import { useKindsOfWork } from "@/hooks/use-budgets";
 // services
 import { BudgetService } from "@/services/budget.service";
 // local imports
-import { getDigits, useNumbers } from "../helper";
+import { useNumbers } from "../helper";
 import { TextCell } from "../lines/text-cell";
 import { usePriceChanges } from "./use-price-changes";
 
@@ -45,7 +47,7 @@ export function KindsOfWork(props: { workspaceSlug: string; currency: string }) 
   const [into, setInto] = useState<string | null>(null);
   // hooks
   const { data, error, mutate } = useKindsOfWork(workspaceSlug);
-  const { save, readPrice } = usePriceChanges<TKindsOfWork>(
+  const { save, read, checkPrice } = usePriceChanges<TKindsOfWork>(
     useCallback((saved) => void mutate(saved, { revalidate: false }), [mutate])
   );
   const { write, edit } = useNumbers();
@@ -111,10 +113,8 @@ export function KindsOfWork(props: { workspaceSlug: string; currency: string }) 
                         typed={edit(kind.price)}
                         placeholder="–"
                         isNumber
-                        onSave={async (text) => {
-                          const price = text ? readPrice(text) : null;
-                          return price === undefined ? "failed" : update(kind, { price });
-                        }}
+                        check={(text) => (text ? checkPrice(text) : undefined)}
+                        onSave={(text) => update(kind, { price: text ? read(text) : null })}
                       />
                     </TableCell>
                     <TableCell pinned="none" padding="cell">

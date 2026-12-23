@@ -10,6 +10,7 @@ import { SelectField } from "@makeplane/propel/components/select-field";
 import { PieOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 // components
+import { getBudgetLabel } from "@/components/budgets/helper";
 import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/property-list-item";
 // hooks
 import { useWorkItemLine } from "@/hooks/use-budgets";
@@ -63,7 +64,7 @@ export const WorkItemLine = observer(function WorkItemLine(props: {
           aria-label={t("budgets.entry.line")}
           options={[
             { value: AUTOMATIC, label: automatic },
-            ...lines.map(({ id, name, budget_name }) => ({ value: id, label: name, description: budget_name })),
+            ...lines.map((row) => ({ value: row.id, label: row.name, description: getBudgetLabel(row, lines) })),
             // Its line doesn't take new time anymore
             ...(own && !lines.some(({ id }) => id === own.id)
               ? [{ value: own.id, label: own.name, description: own.budget_name }]

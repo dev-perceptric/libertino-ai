@@ -85,7 +85,9 @@ export const useBudgetTime = (
   return useSWR(
     isShown ? `${BUDGET_KEY}_${list}_${budgetId}_${limit}` : null,
     () =>
-      readEntries(limit, MAX_PAGE, (page) => budgetService.time(workspaceSlug, budgetId, list, { ...page, today: day })),
+      readEntries(limit, MAX_PAGE, (page) =>
+        budgetService.time(workspaceSlug, budgetId, list, { ...page, today: day })
+      ),
     { keepPreviousData: true }
   );
 };

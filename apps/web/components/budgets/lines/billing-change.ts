@@ -19,11 +19,7 @@ export const UNITS: Record<TBilling, TPriceUnit[]> = {
 };
 
 /** Bill a line another way, and keep the hours and the total where that makes sense. */
-export const changeBilling = (
-  line: TBudgetLine,
-  billing: TBilling,
-  currency: string
-): Partial<TBudgetLinePayload> => {
+export const changeBilling = (line: TBudgetLine, billing: TBilling, currency: string): Partial<TBudgetLinePayload> => {
   const change: Partial<TBudgetLinePayload> = { billing };
   if (UNITS[billing].includes(line.unit)) {
     if (billing !== "fixed") return change;

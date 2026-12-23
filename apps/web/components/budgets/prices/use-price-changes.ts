@@ -7,7 +7,6 @@
 import { useCallback } from "react";
 import { useSWRConfig } from "swr";
 // plane imports
-import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 // components
 import { showTimeError } from "@/components/time-tracking/helper";
@@ -37,16 +36,11 @@ export const usePriceChanges = <T>(show: (data: T) => void) => {
     [show, mutate, t]
   );
 
-  /** What someone typed as a price. `undefined`, with a message on screen, when it isn't one. */
-  const readPrice = useCallback(
-    (text: string) => {
-      const price = read(text);
-      if (price === undefined)
-        setToast({ type: "error", title: t("budgets.failed"), message: t("budgets.line.invalid_number") });
-      return price;
-    },
+  /** What's wrong with a price someone typed, in words. */
+  const checkPrice = useCallback(
+    (text: string) => (read(text) === undefined ? t("budgets.line.invalid_number") : undefined),
     [read, t]
   );
 
-  return { save, readPrice };
+  return { save, read, checkPrice };
 };

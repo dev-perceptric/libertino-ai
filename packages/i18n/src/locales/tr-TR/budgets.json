@@ -37,13 +37,19 @@
       "past_end": "Bitiş tarihi geçti",
       "finished": "Bitti"
     },
+    "missing": {
+      "title": "Bu bütçeyi bulamadık",
+      "description": "Silinmiş olabilir veya erişiminiz olmayabilir.",
+      "action": "Bütçelere git"
+    },
     "wizard": {
       "client_question": "Bu bütçe kimin için?",
       "client_description": "Bu müşterinin süresi buraya yazılabilir.",
       "no_clients": "Önce bir müşteri gerekiyor.",
+      "pick_client": "Devam etmek için bir müşteri seçin.",
       "go_to_clients": "Müşteriler sayfasından ekleyin",
       "project_question": "Hangi proje için?",
-      "project_description": "Bu projedeki süre kendiliğinden bütçeye yazılır.",
+      "project_description": "Bu projedeki süre bütçeye yazılabilir.",
       "no_project": "Proje yok",
       "no_project_description": "Projede olmayan işler için. Süreyi elle eklersiniz.",
       "start_question": "Ne üzerinde anlaştınız?",
@@ -61,9 +67,12 @@
       "rate_question": "Bir saat için ne alıyorsunuz?",
       "rate_description": "{currency} olarak, vergi hariç. Müşterinin ücreti sonra değişirse bu bütçe aynı kalır.",
       "rate_required": "Bir tutar girin, örneğin 90.",
+      "name_question": "Adı ne olsun?",
+      "name_description": "İnsanlar süre kaydederken bu adı görür.",
       "create": "Bütçeyi oluştur",
       "done_title": "Bütçeniz hazır",
       "done_description": "Bundan sonra kaydedilen süre buraya yazılır.",
+      "done_pick": "Süre kaydederken satırlarından birini seçin. Bir dahaki sefere sizin için seçilir.",
       "open_budget": "Bütçeyi aç",
       "another": "Bir tane daha oluştur"
     },
@@ -78,10 +87,12 @@
       "hours_over": "{hours} fazla",
       "hours_used": "{hours} kullanıldı",
       "hours_used_of": "{total} üzerinden {used} kullanıldı",
+      "hours_open": "Planlanan saati olmayan satırlarda {hours}",
       "money_left": "{amount} kaldı",
       "money_over": "{amount} fazla",
       "money_used": "{amount} kullanıldı",
       "money_used_of": "{total} üzerinden {used} kullanıldı",
+      "money_open": "Toplamı olmayan satırlarda {amount}",
       "earned": "Şimdiye kadar {amount} kazanıldı",
       "as_we_go": "Belirli bir saat sayısı yok. Müşteri çalıştığınız kadar öder.",
       "nothing_planned": "Kaç saat kaldığını görmek için bir satıra planlanan saat ekleyin.",
@@ -135,6 +146,8 @@
       "close": "Satırı kapat",
       "reopen": "Satırı yeniden aç",
       "delete": "Satırı sil",
+      "remove_title": "{name} silinsin mi?",
+      "remove_description": "Fiyatı ve planlanan saatleri silinir. Bu işlem geri alınamaz.",
       "move_up": "Yukarı taşı",
       "move_down": "Aşağı taşı",
       "add_section": "Bölüm ekle",
@@ -161,12 +174,16 @@
       "empty": "Bu bütçede henüz süre yok. Projesindeki süre buraya kendiliğinden gelir.",
       "empty_no_project": "Bu bütçede henüz süre yok. Süre kaydederken satırlarından birini seçin.",
       "unplaced_title": "Henüz bir bütçede değil",
-      "unplaced_description": "Bu saatler bu müşteri için, bu projede. Buraya ait olanları seçin.",
+      "unplaced_description": "Bu saatler bu müşteri için, bu projede.",
+      "unplaced_pick": "Buraya ait olanları seçin.",
+      "unplaced_no_lines": "Önce bir satır ekleyin veya birini yeniden açın, sonra saatleri yerleştirebilirsiniz.",
+      "unplaced_ask": "Bu projede olan ve bütçeyi değiştirebilen biri bunları yerleştirebilir.",
       "select_all": "Tümünü seç",
       "select": "{name} seç",
       "pick_line": "Bir satır seçin",
       "place": "{count, plural, one {# kaydı yerleştir} other {# kaydı yerleştir}}",
-      "placed": "Süre artık bütçede"
+      "placed": "Süre artık bütçede",
+      "hidden": "İçinde olmadığınız bir projedeki iş"
     },
     "edit": {
       "action": "Bütçeyi düzenle",
@@ -199,6 +216,7 @@
     "entry": {
       "line": "Bütçe satırı",
       "none": "Bir bütçede değil",
+      "pick_hint": "Birini seçin, yoksa bu süre hiçbir bütçeye sayılmaz. Bir dahaki sefere sizin için seçilir.",
       "option": "{budget}, {hours} kaldı",
       "option_over": "{budget}, {hours} fazla",
       "billed_hours": "Faturalanan saat",
@@ -213,8 +231,11 @@
     "money_access": {
       "label": "Para",
       "none": "Hiçbiri",
+      "none_description": "Yalnızca saatleri görür.",
       "own": "Kendi bütçeleri",
+      "own_description": "Kendi bütçelerindeki tutarlar. Yeni bütçe de oluşturabilir.",
       "all": "Her şey",
+      "all_description": "Tüm bütçeler, fiyatlar ve ücretler.",
       "failed": "Bu değişmedi"
     },
     "prices": {
@@ -232,6 +253,7 @@
       "day": "Gün",
       "piece": "Adet",
       "delete": "{name} sil",
+      "remove_description": "Yeni bütçe satırları artık bu fiyatla başlamaz. Mevcut satırlar kendi fiyatlarını korur.",
       "kinds": "İş türleri",
       "kinds_description": "Yaptığınız işe tasarım veya yazı gibi bir ad ve olağan bir fiyat verin.",
       "kind_price": "Saat başına olağan fiyat",
@@ -246,7 +268,7 @@
       "merge_action": "Birleştir"
     },
     "hours_per_day": "Bir iş günündeki saat",
-    "hours_per_day_description": "Bir gün bütçede kaç saat sayılır.",
+    "hours_per_day_description": "Bir gün yeni bütçelerde kaç saat sayılır.",
     "hours_per_day_invalid": "1 ile 24 arasında bir sayı girin.",
     "client_currency": "Ödeme para birimi",
     "client_currency_description": "Bu müşterinin yeni bütçeleri bu para birimiyle başlar.",

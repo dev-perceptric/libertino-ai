@@ -218,7 +218,11 @@ export const MoneyColumn = observer(function MoneyColumn(props: AccountTypeProps
       size="md"
       width="fit"
       aria-label={`${display_name}: ${t("budgets.money_access.label")}`}
-      options={MONEY_ACCESS.map((value) => ({ value, label: t(`budgets.money_access.${value}`) }))}
+      options={MONEY_ACCESS.map((value) => ({
+        value,
+        label: t(`budgets.money_access.${value}`),
+        description: t(`budgets.money_access.${value}_description`),
+      }))}
       value={rowData.money_access ?? "none"}
       onValueChange={(value) => void handleChange(value)}
     />

@@ -19,8 +19,7 @@ import { getSeparators, readNumber } from "./numbers";
 export const useMoney = () => {
   const { currentLocale } = useTranslation();
   return useCallback(
-    (amount: string | number, currency: string) =>
-      formatCurrency(amount, currency, getIntlLocale(currentLocale)),
+    (amount: string | number, currency: string) => formatCurrency(amount, currency, getIntlLocale(currentLocale)),
     [currentLocale]
   );
 };
@@ -49,6 +48,17 @@ export const useNumbers = () => {
     };
   }, [currentLocale]);
 };
+
+type TNamedLine = { name: string; budget_id: string; budget_name: string; budget_number: number };
+
+/** The name of a line's budget, with its number when another one looks just the same: "Website #12". */
+export const getBudgetLabel = <T extends TNamedLine>(line: T, lines: T[]) =>
+  lines.some(
+    ({ name, budget_id, budget_name }) =>
+      name === line.name && budget_name === line.budget_name && budget_id !== line.budget_id
+  )
+    ? `${line.budget_name} #${line.budget_number}`
+    : line.budget_name;
 
 /** A day in the reader's language, such as "Mar 14, 2027". */
 export const useDay = () => {

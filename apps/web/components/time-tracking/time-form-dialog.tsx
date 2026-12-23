@@ -28,6 +28,8 @@ import { DateSelect } from "@plane/blocks/property-select";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { TTimeEntry, TTimeEntryPayload } from "@plane/types";
+// components
+import { getBudgetLabel } from "@/components/budgets/helper";
 // hooks
 import { useUserProfile } from "@/hooks/store/user";
 import { useWorkItemLine } from "@/hooks/use-budgets";
@@ -97,22 +99,27 @@ const TimeForm = observer(function TimeForm(props: Props) {
   const currentLineId = initial.service_id === undefined ? choices?.picked_id : initial.service_id;
   const lineOptions = [
     { value: NO_LINE, label: t("budgets.entry.none") },
-    ...lines.map(({ id, name, budget_name, left_minutes }) => ({
-      value: id,
-      label: name,
-      description:
-        left_minutes === null
-          ? budget_name
-          : t(left_minutes < 0 ? "budgets.entry.option_over" : "budgets.entry.option", {
-              budget: budget_name,
-              hours: formatDuration(Math.abs(left_minutes)),
-            }),
-    })),
+    ...lines.map((line) => {
+      const { id, name, left_minutes } = line;
+      const budget = getBudgetLabel(line, lines);
+      return {
+        value: id,
+        label: name,
+        description:
+          left_minutes === null
+            ? budget
+            : t(left_minutes < 0 ? "budgets.entry.option_over" : "budgets.entry.option", {
+                budget,
+                hours: formatDuration(Math.abs(left_minutes)),
+              }),
+      };
+    }),
     // It's on a line that takes no new time, such as one of a finished budget
     ...(initial.service_id && initial.line_name && !lines.some(({ id }) => id === initial.service_id)
       ? [{ value: initial.service_id, label: initial.line_name, description: initial.budget_name ?? "" }]
       : []),
   ];
+  const shownLineId = (lineId === undefined ? currentLineId : lineId) ?? NO_LINE;
   const showsBilled = Boolean(clientName && isBillable && choices?.can_bill);
 
   const handleSubmit = async (e: FormEvent) => {
@@ -252,7 +259,8 @@ const TimeForm = observer(function TimeForm(props: Props) {
                 size="lg"
                 label={t("budgets.entry.line")}
                 options={lineOptions}
-                value={(lineId === undefined ? currentLineId : lineId) ?? NO_LINE}
+                value={shownLineId}
+                hint={lines.length > 0 && shownLineId === NO_LINE ? t("budgets.entry.pick_hint") : undefined}
                 onValueChange={(value) =>
                   setPicked({ issueId: place.issueId, lineId: !value || value === NO_LINE ? null : value })
                 }

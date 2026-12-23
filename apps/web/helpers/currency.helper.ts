@@ -7,8 +7,23 @@
 // The same list as NO_CENTS in apps/api/plane/utils/budget.py, and a test there compares them. Browsers have their own
 // idea of this for some currencies, such as three digits for KWD, and then amounts would look different from the sums
 const NO_CENTS = new Set([
-  ...["BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG"],
-  ...["RWF", "UGX", "UYI", "VND", "VUV", "XAF", "XOF", "XPF"],
+  "BIF",
+  "CLP",
+  "DJF",
+  "GNF",
+  "ISK",
+  "JPY",
+  "KMF",
+  "KRW",
+  "PYG",
+  "RWF",
+  "UGX",
+  "UYI",
+  "VND",
+  "VUV",
+  "XAF",
+  "XOF",
+  "XPF",
 ]);
 
 /** How many digits an amount in this currency has after the point. */

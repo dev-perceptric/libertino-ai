@@ -17,7 +17,7 @@ import type { TBudgetDetail, TBudgetLinePayload } from "@plane/types";
 import { useProject } from "@/hooks/store/use-project";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useAppRouter } from "@/hooks/use-app-router";
-import { useBudgetReader } from "@/hooks/use-budgets";
+import { useBudgetReader, useBudgets } from "@/hooks/use-budgets";
 import { useClients } from "@/hooks/use-clients";
 // services
 import { BudgetService } from "@/services/budget.service";
@@ -41,6 +41,7 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
   const [price, setPrice] = useState("");
   const [hours, setHours] = useState("");
   const [rate, setRate] = useState<string | undefined>();
+  const [ownName, setOwnName] = useState<string | undefined>();
   const [budget, setBudget] = useState<TBudgetDetail | undefined>();
   // router
   const router = useAppRouter();
@@ -49,6 +50,7 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
   const { currentWorkspace } = useWorkspace();
   // hooks
   const { data: clients } = useClients(workspaceSlug);
+  const { data: list } = useBudgets(workspaceSlug);
   const reader = useBudgetReader();
   const { mutate } = useSWRConfig();
   const { read, edit } = useNumbers();
@@ -56,21 +58,30 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
   // derived values
   const client = clients?.find(({ id }) => id === clientId);
   const projects = (client?.project_ids ?? []).flatMap((id) => getProjectById(id) ?? []);
+  const pickedId = projectId ?? projects[0]?.id ?? NO_PROJECT;
+  const project = projects.find(({ id }) => id === pickedId);
   const currency = client?.currency ?? currentWorkspace?.currency ?? "USD";
   // Starts with what this client usually pays
   const hourlyRate = rate ?? edit(client?.hourly_rate ? String(client.hourly_rate) : "");
+  // A second budget for the same work gets a number, so people can tell them apart when they log time
+  const baseName = (project?.name ?? client?.name ?? "").slice(0, 110);
+  const taken = new Set(list?.budgets.map((other) => other.name.toLowerCase()));
+  let freeName = baseName;
+  for (let count = 2; taken.has(freeName.toLowerCase()); count++) freeName = `${baseName} ${count}`;
+  const name = (ownName ?? freeName).trim();
 
   const steps: TWizardStep[] = [
     {
       id: "client_id",
       title: t("budgets.wizard.client_question"),
-      description: clients?.length ? t("budgets.wizard.client_description") : undefined,
+      description: clients && t(clients.length ? "budgets.wizard.client_description" : "budgets.wizard.no_clients"),
       shortcut: "mod-enter",
-      validate: () => (client ? undefined : t("budgets.wizard.no_clients")),
+      validate: () =>
+        client ? undefined : t(clients?.length ? "budgets.wizard.pick_client" : "budgets.wizard.no_clients"),
       isBusy: !clients,
       content: clients?.length ? (
         <WizardChoices
-          options={clients.map(({ id, name }) => ({ value: id, label: name }))}
+          options={clients.map((row) => ({ value: row.id, label: row.name }))}
           value={clientId}
           onChange={(id) => {
             setClientId(id);
@@ -96,14 +107,14 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
       content: (
         <WizardChoices
           options={[
-            ...projects.map(({ id, name }) => ({ value: id, label: name })),
+            ...projects.map((row) => ({ value: row.id, label: row.name })),
             {
               value: NO_PROJECT,
               label: t("budgets.wizard.no_project"),
               description: t("budgets.wizard.no_project_description"),
             },
           ]}
-          value={projectId ?? projects[0]?.id ?? NO_PROJECT}
+          value={pickedId}
           onChange={setProjectId}
         />
       ),
@@ -161,13 +172,18 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
             ),
           },
         ]),
+    {
+      id: "name",
+      title: t("budgets.wizard.name_question"),
+      description: t("budgets.wizard.name_description"),
+      shortcut: "enter",
+      validate: () => (name ? undefined : t("budgets.edit.name_required")),
+      content: <WizardInput name="name" maxLength={120} value={ownName ?? freeName} onChange={setOwnName} />,
+    },
   ];
 
   const handleSubmit = async () => {
-    if (!client) return { message: t("budgets.wizard.no_clients"), stepId: "client_id" };
-    const pickedId = projectId ?? projects[0]?.id ?? NO_PROJECT;
-    const project = projects.find(({ id }) => id === pickedId);
-    const name = (project?.name ?? client.name).slice(0, 120);
+    if (!client) return { message: t("budgets.wizard.pick_client"), stepId: "client_id" };
     const plannedHours = read(hours);
     const line: TBudgetLinePayload =
       start === "open"
@@ -203,10 +219,11 @@ const NewBudgetSteps = observer(function NewBudgetSteps(props: Props & { onResta
       onSubmit={handleSubmit}
       onClose={onClose}
       onClosed={onRestart}
-      hasChanges={Boolean(clientId || price || hours)}
+      hasChanges={Boolean(clientId || price || hours || ownName)}
       done={{
         title: t("budgets.wizard.done_title"),
-        description: budget?.project_id ? t("budgets.wizard.done_description") : undefined,
+        description:
+          budget && t(budget.gets_time_by_itself ? "budgets.wizard.done_description" : "budgets.wizard.done_pick"),
         primaryAction: {
           label: t("budgets.wizard.open_budget"),
           onClick: () => {

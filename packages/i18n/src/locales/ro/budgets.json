@@ -37,13 +37,19 @@
       "past_end": "Trecut de data de sfârșit",
       "finished": "Încheiat"
     },
+    "missing": {
+      "title": "Nu am găsit acest buget",
+      "description": "Este posibil să fi fost șters sau să nu aveți acces la el.",
+      "action": "Mergeți la Bugete"
+    },
     "wizard": {
       "client_question": "Pentru cine este acest buget?",
       "client_description": "Timpul pentru acest client poate intra aici.",
       "no_clients": "Mai întâi aveți nevoie de un client.",
+      "pick_client": "Alegeți un client pentru a continua.",
       "go_to_clients": "Adăugați unul în pagina Clienți",
       "project_question": "Pentru ce proiect este?",
-      "project_description": "Timpul din acest proiect intră singur în buget.",
+      "project_description": "Timpul din acest proiect poate intra în buget.",
       "no_project": "Fără proiect",
       "no_project_description": "Pentru munca din afara unui proiect. Timpul îl adăugați manual.",
       "start_question": "Ce ați convenit?",
@@ -61,9 +67,12 @@
       "rate_question": "Cât cereți pe oră?",
       "rate_description": "În {currency}, fără taxe. Dacă tariful clientului se schimbă mai târziu, acest buget rămâne la fel.",
       "rate_required": "Introduceți o sumă, de exemplu 90.",
+      "name_question": "Cum doriți să se numească?",
+      "name_description": "Acest nume apare când cineva înregistrează timp.",
       "create": "Creați bugetul",
       "done_title": "Bugetul este gata",
       "done_description": "Timpul înregistrat de acum înainte intră în el.",
+      "done_pick": "Alegeți una dintre liniile lui când înregistrați timp. Data viitoare va fi aleasă automat.",
       "open_budget": "Deschideți bugetul",
       "another": "Creați încă unul"
     },
@@ -78,10 +87,12 @@
       "hours_over": "{hours} în plus",
       "hours_used": "{hours} folosite",
       "hours_used_of": "{used} din {total} folosite",
+      "hours_open": "{hours} pe linii fără ore planificate",
       "money_left": "Rămași: {amount}",
       "money_over": "{amount} în plus",
       "money_used": "{amount} folosiți",
       "money_used_of": "{used} din {total} folosiți",
+      "money_open": "{amount} pe linii fără total",
       "earned": "{amount} câștigați până acum",
       "as_we_go": "Fără un număr fix de ore. Clientul plătește ce lucrați.",
       "nothing_planned": "Adăugați ore planificate la o linie ca să vedeți câte au rămas.",
@@ -135,6 +146,8 @@
       "close": "Închideți linia",
       "reopen": "Redeschideți linia",
       "delete": "Ștergeți linia",
+      "remove_title": "Ștergeți {name}?",
+      "remove_description": "Prețul și orele planificate vor dispărea. Această acțiune nu poate fi anulată.",
       "move_up": "Mutați în sus",
       "move_down": "Mutați în jos",
       "add_section": "Adăugați o secțiune",
@@ -161,12 +174,16 @@
       "empty": "Încă nu există timp în acest buget. Timpul din proiectul lui ajunge aici singur.",
       "empty_no_project": "Încă nu există timp în acest buget. Alegeți una dintre liniile lui când înregistrați timp.",
       "unplaced_title": "Încă în afara unui buget",
-      "unplaced_description": "Aceste ore sunt pentru acest client, în acest proiect. Alegeți-le pe cele care țin de acest buget.",
+      "unplaced_description": "Aceste ore sunt pentru acest client, în acest proiect.",
+      "unplaced_pick": "Alegeți-le pe cele care țin de acest buget.",
+      "unplaced_no_lines": "Mai întâi adăugați o linie sau redeschideți una, apoi le puteți repartiza.",
+      "unplaced_ask": "Le poate repartiza cineva din acest proiect care poate modifica bugetul.",
       "select_all": "Selectați tot",
       "select": "Selectați {name}",
       "pick_line": "Alegeți o linie",
       "place": "{count, plural, one {Repartizați # înregistrare} few {Repartizați # înregistrări} other {Repartizați # de înregistrări}}",
-      "placed": "Timpul este acum în buget"
+      "placed": "Timpul este acum în buget",
+      "hidden": "Lucru într-un proiect din care nu faceți parte"
     },
     "edit": {
       "action": "Editați bugetul",
@@ -199,6 +216,7 @@
     "entry": {
       "line": "Linie de buget",
       "none": "În afara unui buget",
+      "pick_hint": "Alegeți una, altfel acest timp nu va conta în niciun buget. Data viitoare va fi aleasă automat.",
       "option": "{budget}, rămase: {hours}",
       "option_over": "{budget}, {hours} în plus",
       "billed_hours": "Ore facturate",
@@ -213,8 +231,11 @@
     "money_access": {
       "label": "Bani",
       "none": "Nimic",
+      "none_description": "Vede doar orele.",
       "own": "Bugetele proprii",
+      "own_description": "Sumele din bugetele proprii. Poate crea și altele noi.",
       "all": "Tot",
+      "all_description": "Toate bugetele, prețurile și tarifele.",
       "failed": "Nu s-a schimbat"
     },
     "prices": {
@@ -232,6 +253,7 @@
       "day": "Zi",
       "piece": "Bucată",
       "delete": "Ștergeți {name}",
+      "remove_description": "Liniile noi de buget nu vor mai porni de la acest preț. Liniile existente îl păstrează pe al lor.",
       "kinds": "Tipuri de muncă",
       "kinds_description": "Dați un nume la ceea ce faceți, de exemplu design sau texte, și un preț obișnuit.",
       "kind_price": "Preț obișnuit pe oră",
@@ -246,7 +268,7 @@
       "merge_action": "Combinați"
     },
     "hours_per_day": "Ore într-o zi de lucru",
-    "hours_per_day_description": "Cât contează o zi într-un buget.",
+    "hours_per_day_description": "Cât contează o zi în bugetele noi.",
     "hours_per_day_invalid": "Introduceți un număr între 1 și 24.",
     "client_currency": "Plătește în",
     "client_currency_description": "Bugetele noi pentru acest client pornesc în această monedă.",

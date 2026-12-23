@@ -37,13 +37,19 @@
       "past_end": "Enddatum überschritten",
       "finished": "Abgeschlossen"
     },
+    "missing": {
+      "title": "Wir konnten dieses Budget nicht finden",
+      "description": "Vielleicht wurde es gelöscht, oder Sie haben keinen Zugriff darauf.",
+      "action": "Zu den Budgets"
+    },
     "wizard": {
       "client_question": "Für wen ist dieses Budget?",
       "client_description": "Zeit für diesen Kunden kann darauf laufen.",
       "no_clients": "Sie brauchen zuerst einen Kunden.",
+      "pick_client": "Wählen Sie einen Kunden aus, um fortzufahren.",
       "go_to_clients": "Auf der Seite „Kunden“ hinzufügen",
       "project_question": "Für welches Projekt ist es?",
-      "project_description": "Zeit in diesem Projekt läuft von selbst auf das Budget.",
+      "project_description": "Zeit in diesem Projekt kann auf das Budget laufen.",
       "no_project": "Kein Projekt",
       "no_project_description": "Für Arbeit, die zu keinem Projekt gehört. Sie ordnen die Zeit selbst zu.",
       "start_question": "Was haben Sie vereinbart?",
@@ -61,9 +67,12 @@
       "rate_question": "Was berechnen Sie pro Stunde?",
       "rate_description": "In {currency}, ohne Steuern. Spätere Änderungen am Stundensatz des Kunden wirken sich nicht auf dieses Budget aus.",
       "rate_required": "Geben Sie einen Betrag ein, zum Beispiel 90.",
+      "name_question": "Wie soll es heißen?",
+      "name_description": "Diesen Namen sehen alle, wenn sie Zeit erfassen.",
       "create": "Budget anlegen",
       "done_title": "Ihr Budget ist fertig",
       "done_description": "Zeit, die ab jetzt erfasst wird, läuft darauf.",
+      "done_pick": "Wählen Sie beim Erfassen von Zeit eine seiner Positionen aus. Beim nächsten Mal wird sie automatisch gewählt.",
       "open_budget": "Budget öffnen",
       "another": "Noch eines anlegen"
     },
@@ -78,10 +87,12 @@
       "hours_over": "{hours} darüber",
       "hours_used": "{hours} verbraucht",
       "hours_used_of": "{used} von {total} verbraucht",
+      "hours_open": "{hours} auf Positionen ohne geplante Stunden",
       "money_left": "{amount} übrig",
       "money_over": "{amount} darüber",
       "money_used": "{amount} verbraucht",
       "money_used_of": "{used} von {total} verbraucht",
+      "money_open": "{amount} auf Positionen ohne Gesamtbetrag",
       "earned": "Bisher {amount} verdient",
       "as_we_go": "Keine feste Stundenzahl. Der Kunde zahlt, was Sie arbeiten.",
       "nothing_planned": "Tragen Sie bei einer Position geplante Stunden ein, um zu sehen, wie viele übrig sind.",
@@ -135,6 +146,8 @@
       "close": "Position schließen",
       "reopen": "Position wieder öffnen",
       "delete": "Position löschen",
+      "remove_title": "{name} löschen?",
+      "remove_description": "Der Preis und die geplanten Stunden gehen verloren. Das lässt sich nicht rückgängig machen.",
       "move_up": "Nach oben",
       "move_down": "Nach unten",
       "add_section": "Abschnitt hinzufügen",
@@ -161,12 +174,16 @@
       "empty": "Noch keine Zeit auf diesem Budget. Zeit im zugehörigen Projekt landet von selbst hier.",
       "empty_no_project": "Noch keine Zeit auf diesem Budget. Wählen Sie beim Erfassen eine seiner Positionen aus.",
       "unplaced_title": "Noch keinem Budget zugeordnet",
-      "unplaced_description": "Diese Stunden sind für diesen Kunden, in diesem Projekt. Wählen Sie aus, welche hierher gehören.",
+      "unplaced_description": "Diese Stunden sind für diesen Kunden, in diesem Projekt.",
+      "unplaced_pick": "Wählen Sie aus, welche hierher gehören.",
+      "unplaced_no_lines": "Fügen Sie zuerst eine Position hinzu oder öffnen Sie eine wieder. Dann können Sie die Stunden zuordnen.",
+      "unplaced_ask": "Zuordnen kann sie jemand aus diesem Projekt, der das Budget ändern darf.",
       "select_all": "Alle auswählen",
       "select": "{name} auswählen",
       "pick_line": "Position auswählen",
       "place": "{count, plural, one {# Eintrag zuordnen} other {# Einträge zuordnen}}",
-      "placed": "Die Zeit ist jetzt dem Budget zugeordnet"
+      "placed": "Die Zeit ist jetzt dem Budget zugeordnet",
+      "hidden": "Arbeit in einem Projekt, in dem Sie nicht sind"
     },
     "edit": {
       "action": "Budget bearbeiten",
@@ -199,6 +216,7 @@
     "entry": {
       "line": "Budgetposition",
       "none": "Keinem Budget zugeordnet",
+      "pick_hint": "Wählen Sie eine Position aus, sonst zählt diese Zeit zu keinem Budget. Beim nächsten Mal wird sie automatisch gewählt.",
       "option": "{budget}, {hours} übrig",
       "option_over": "{budget}, {hours} darüber",
       "billed_hours": "Berechnete Stunden",
@@ -213,8 +231,11 @@
     "money_access": {
       "label": "Geld",
       "none": "Nichts",
+      "none_description": "Sieht nur Stunden.",
       "own": "Eigene Budgets",
+      "own_description": "Beträge der eigenen Budgets. Kann auch neue anlegen.",
       "all": "Alles",
+      "all_description": "Alle Budgets, Preise und Sätze.",
       "failed": "Das wurde nicht geändert"
     },
     "prices": {
@@ -232,6 +253,7 @@
       "day": "Tag",
       "piece": "Stück",
       "delete": "{name} löschen",
+      "remove_description": "Neue Budgetpositionen starten nicht mehr mit diesem Preis. Bestehende Positionen behalten ihren.",
       "kinds": "Arten der Arbeit",
       "kinds_description": "Benennen Sie, was Sie tun, zum Beispiel Design oder Text, und legen Sie einen üblichen Preis fest.",
       "kind_price": "Üblicher Preis pro Stunde",
@@ -246,7 +268,7 @@
       "merge_action": "Zusammenführen"
     },
     "hours_per_day": "Stunden pro Arbeitstag",
-    "hours_per_day_description": "So viele Stunden zählt ein Tag in einem Budget.",
+    "hours_per_day_description": "So viele Stunden zählt ein Tag in neuen Budgets.",
     "hours_per_day_invalid": "Geben Sie eine Zahl von 1 bis 24 ein.",
     "client_currency": "Zahlt in",
     "client_currency_description": "Neue Budgets für diesen Kunden starten in dieser Währung.",

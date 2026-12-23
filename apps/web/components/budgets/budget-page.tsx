@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
@@ -15,6 +15,7 @@ import { Tab, Tabs, TabsList, TabsPanel } from "@makeplane/propel/components/tab
 import { DeleteOutline, EditOutline, MoreHorizontalOutline, PieOutline, TickOutline } from "@makeplane/propel/icons";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { ConfirmDialog } from "@plane/blocks/dialog";
+import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { Header } from "@plane/blocks/layout";
 import { useTranslation } from "@plane/i18n";
 // components
@@ -53,13 +54,15 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
   const [tab, setTab] = useState<TTab>("left");
   const [open, setOpen] = useState<"edit" | "finish" | "delete" | undefined>();
   const [isBusy, setIsBusy] = useState(false);
+  // refs
+  const tabsRef = useRef<HTMLDivElement>(null);
   // router
   const router = useAppRouter();
   // store hooks
   const { workspaceUserInfo } = useUserPermissions();
   // hooks
   const { data: budget, error, mutate, canView, reader, show } = useBudget(workspaceSlug, budgetId);
-  const { mutate: reloadList } = useBudgets(workspaceSlug);
+  const { data: list, mutate: reloadList } = useBudgets(workspaceSlug);
   const changes = useBudgetChanges(workspaceSlug, budgetId, reader, show);
   const { t } = useTranslation();
   const formatDay = useDay();
@@ -75,6 +78,17 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
     budget.po_number && `${t("budgets.edit.po_number")}: ${budget.po_number}`,
     budget.owner_name,
   ];
+
+  // The list has every budget this person can open
+  const isMissing = error && list && !list.budgets.some(({ id }) => id === budgetId);
+
+  /** A button on one tab opens another. It disappears with its tab, so the focus goes to the new one. */
+  const goTo = (next: TTab) => {
+    setTab(next);
+    requestAnimationFrame(() =>
+      tabsRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus()
+    );
+  };
 
   const setState = async (state: "active" | "finished") => {
     setIsBusy(true);
@@ -198,28 +212,30 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                   </p>
                 )}
               </div>
-              <Tabs variant="contained" stretch="auto" value={tab} onValueChange={(value) => setTab(value as TTab)}>
-                <TabsList aria-label={t("budgets.tabs.label")}>
-                  {TABS.map((value) => (
-                    <Tab key={value} value={value} label={t(`budgets.tabs.${value}`)} />
-                  ))}
-                </TabsList>
-                <TabsPanel value="left">
-                  <div className="pt-6">
-                    <WhatsLeft budget={budget} onAddLines={() => setTab("lines")} onPlaceTime={() => setTab("time")} />
-                  </div>
-                </TabsPanel>
-                <TabsPanel value="lines">
-                  <div className="pt-6">
-                    <LinesTable workspaceSlug={workspaceSlug} budget={budget} changes={changes} />
-                  </div>
-                </TabsPanel>
-                <TabsPanel value="time">
-                  <div className="pt-6">
-                    <BudgetTime workspaceSlug={workspaceSlug} budget={budget} changes={changes} />
-                  </div>
-                </TabsPanel>
-              </Tabs>
+              <div ref={tabsRef}>
+                <Tabs variant="contained" stretch="auto" value={tab} onValueChange={(value) => setTab(value as TTab)}>
+                  <TabsList aria-label={t("budgets.tabs.label")}>
+                    {TABS.map((value) => (
+                      <Tab key={value} value={value} label={t(`budgets.tabs.${value}`)} />
+                    ))}
+                  </TabsList>
+                  <TabsPanel value="left">
+                    <div className="pt-6">
+                      <WhatsLeft budget={budget} onAddLines={() => goTo("lines")} onPlaceTime={() => goTo("time")} />
+                    </div>
+                  </TabsPanel>
+                  <TabsPanel value="lines">
+                    <div className="pt-6">
+                      <LinesTable workspaceSlug={workspaceSlug} budget={budget} changes={changes} />
+                    </div>
+                  </TabsPanel>
+                  <TabsPanel value="time">
+                    <div className="pt-6">
+                      <BudgetTime workspaceSlug={workspaceSlug} budget={budget} changes={changes} />
+                    </div>
+                  </TabsPanel>
+                </Tabs>
+              </div>
               <BudgetFormDialog
                 isOpen={open === "edit"}
                 workspaceSlug={workspaceSlug}
@@ -230,6 +246,20 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
               />
               <LineQuestionDialog question={changes.question} currency={budget.currency} />
             </>
+          ) : isMissing ? (
+            <EmptyStateCompact
+              assetKey="estimate"
+              title={t("budgets.missing.title")}
+              description={t("budgets.missing.description")}
+              actions={[
+                {
+                  label: t("budgets.missing.action"),
+                  variant: "secondary",
+                  onClick: () => router.push(`/${workspaceSlug}/budgets/`),
+                },
+              ]}
+              rootClassName="py-10"
+            />
           ) : error ? (
             <PortalLoadError onRetry={() => void mutate()} />
           ) : (

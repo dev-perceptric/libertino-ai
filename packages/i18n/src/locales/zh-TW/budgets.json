@@ -37,13 +37,19 @@
       "past_end": "已過結束日期",
       "finished": "已完成"
     },
+    "missing": {
+      "title": "我們找不到此預算",
+      "description": "它可能已被刪除，或者您沒有存取權限。",
+      "action": "前往預算"
+    },
     "wizard": {
       "client_question": "這個預算是為誰準備的？",
       "client_description": "為該客戶花費的時間可以計入這裡。",
       "no_clients": "您需要先有一個客戶。",
+      "pick_client": "請選擇一個客戶以繼續。",
       "go_to_clients": "在「客戶」頁面新增",
       "project_question": "它屬於哪個專案？",
-      "project_description": "該專案中的時間會自動計入預算。",
+      "project_description": "該專案中的時間可以計入預算。",
       "no_project": "沒有專案",
       "no_project_description": "用於不屬於任何專案的工作。時間由您手動計入。",
       "start_question": "你們是怎麼談定的？",
@@ -61,9 +67,12 @@
       "rate_question": "您每小時收費多少？",
       "rate_description": "以 {currency} 計，不含稅。之後變更客戶的費率不會影響這個預算。",
       "rate_required": "請輸入金額，例如 90。",
+      "name_question": "您想怎麼命名？",
+      "name_description": "大家登錄時間時會看到這個名稱。",
       "create": "建立預算",
       "done_title": "您的預算已準備好",
       "done_description": "從現在起登錄的時間會計入這裡。",
+      "done_pick": "登錄時間時，請選擇它的一個項目。下次會自動選擇。",
       "open_budget": "開啟預算",
       "another": "再建立一個"
     },
@@ -78,10 +87,12 @@
       "hours_over": "超出 {hours}",
       "hours_used": "已用 {hours}",
       "hours_used_of": "已用 {used}，共 {total}",
+      "hours_open": "{hours} 在沒有計畫工時的項目上",
       "money_left": "剩餘 {amount}",
       "money_over": "超出 {amount}",
       "money_used": "已用 {amount}",
       "money_used_of": "已用 {used}，共 {total}",
+      "money_open": "{amount} 在沒有總額的項目上",
       "earned": "目前已賺取 {amount}",
       "as_we_go": "沒有固定工時。客戶依您的實際工作付費。",
       "nothing_planned": "為項目加上計畫工時，即可看到還剩多少。",
@@ -135,6 +146,8 @@
       "close": "關閉項目",
       "reopen": "重新開啟項目",
       "delete": "刪除項目",
+      "remove_title": "刪除 {name}？",
+      "remove_description": "它的價格和計畫工時將會消失。此操作無法復原。",
       "move_up": "上移",
       "move_down": "下移",
       "add_section": "新增區段",
@@ -161,12 +174,16 @@
       "empty": "此預算還沒有時間。所屬專案中的時間會自動計入這裡。",
       "empty_no_project": "此預算還沒有時間。登錄時間時，請選擇它的一個項目。",
       "unplaced_title": "尚未計入預算",
-      "unplaced_description": "這些工時屬於此專案中的該客戶。請選擇應計入這裡的工時。",
+      "unplaced_description": "這些工時屬於此專案中的該客戶。",
+      "unplaced_pick": "請選擇應計入這裡的工時。",
+      "unplaced_no_lines": "請先新增一個項目或重新開啟一個項目，然後即可計入這些工時。",
+      "unplaced_ask": "此專案中可以變更預算的成員可以計入這些工時。",
       "select_all": "全選",
       "select": "選擇 {name}",
       "pick_line": "選擇項目",
       "place": "{count, plural, other {計入 # 筆紀錄}}",
-      "placed": "時間已計入預算"
+      "placed": "時間已計入預算",
+      "hidden": "您未參與的專案中的工作"
     },
     "edit": {
       "action": "編輯預算",
@@ -199,6 +216,7 @@
     "entry": {
       "line": "預算項目",
       "none": "不計入預算",
+      "pick_hint": "請選擇一個項目，否則這段時間不會計入任何預算。下次會自動選擇。",
       "option": "{budget}，剩餘 {hours}",
       "option_over": "{budget}，超出 {hours}",
       "billed_hours": "計費工時",
@@ -213,8 +231,11 @@
     "money_access": {
       "label": "金額",
       "none": "無",
+      "none_description": "只能看到工時。",
       "own": "自己的預算",
+      "own_description": "自己負責的預算的金額，也可以建立新預算。",
       "all": "全部",
+      "all_description": "所有預算、價格和費率。",
       "failed": "未能變更"
     },
     "prices": {
@@ -232,6 +253,7 @@
       "day": "天",
       "piece": "件",
       "delete": "刪除 {name}",
+      "remove_description": "新的預算項目將不再以此價格開始。已有的項目保留各自的價格。",
       "kinds": "工作類型",
       "kinds_description": "為您的工作命名，例如設計或寫作，並設定通常的價格。",
       "kind_price": "通常每小時價格",
@@ -246,7 +268,7 @@
       "merge_action": "合併"
     },
     "hours_per_day": "每個工作日的時數",
-    "hours_per_day_description": "一天在預算中以多少小時計算。",
+    "hours_per_day_description": "一天在新預算中以多少小時計算。",
     "hours_per_day_invalid": "請輸入 1 到 24 之間的數字。",
     "client_currency": "付款貨幣",
     "client_currency_description": "該客戶的新預算以此貨幣開始。",

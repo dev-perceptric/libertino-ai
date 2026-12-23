@@ -37,13 +37,19 @@
       "past_end": "종료일 지남",
       "finished": "완료됨"
     },
+    "missing": {
+      "title": "이 예산을 찾을 수 없습니다",
+      "description": "삭제되었거나 접근 권한이 없을 수 있습니다.",
+      "action": "예산으로 이동"
+    },
     "wizard": {
       "client_question": "누구를 위한 예산인가요?",
       "client_description": "이 고객사의 시간을 여기에 넣을 수 있습니다.",
       "no_clients": "먼저 고객사가 필요합니다.",
+      "pick_client": "계속하려면 고객사를 선택하세요.",
       "go_to_clients": "고객사 페이지에서 추가하기",
       "project_question": "어떤 프로젝트의 예산인가요?",
-      "project_description": "이 프로젝트의 시간은 자동으로 예산에 들어갑니다.",
+      "project_description": "이 프로젝트의 시간을 예산에 넣을 수 있습니다.",
       "no_project": "프로젝트 없음",
       "no_project_description": "프로젝트에 속하지 않은 업무용입니다. 시간은 직접 넣습니다.",
       "start_question": "어떻게 합의하셨나요?",
@@ -61,9 +67,12 @@
       "rate_question": "한 시간에 얼마를 받으시나요?",
       "rate_description": "{currency} 기준, 세금 제외입니다. 나중에 고객사의 요금이 바뀌어도 이 예산은 그대로입니다.",
       "rate_required": "90과 같이 금액을 입력해 주세요.",
+      "name_question": "이름을 무엇으로 할까요?",
+      "name_description": "시간을 기록할 때 이 이름이 표시됩니다.",
       "create": "예산 만들기",
       "done_title": "예산이 준비되었습니다",
       "done_description": "지금부터 기록하는 시간이 여기에 들어갑니다.",
+      "done_pick": "시간을 기록할 때 이 예산의 항목을 선택하세요. 다음부터는 자동으로 선택됩니다.",
       "open_budget": "예산 열기",
       "another": "하나 더 만들기"
     },
@@ -78,10 +87,12 @@
       "hours_over": "{hours} 초과",
       "hours_used": "{hours} 사용",
       "hours_used_of": "{total} 중 {used} 사용",
+      "hours_open": "계획 시간이 없는 항목에 {hours}",
       "money_left": "{amount} 남음",
       "money_over": "{amount} 초과",
       "money_used": "{amount} 사용",
       "money_used_of": "{total} 중 {used} 사용",
+      "money_open": "합계가 없는 항목에 {amount}",
       "earned": "지금까지 {amount} 수익",
       "as_we_go": "정해진 시간이 없습니다. 고객사는 일한 만큼 지불합니다.",
       "nothing_planned": "항목에 계획 시간을 추가하면 남은 시간을 볼 수 있습니다.",
@@ -135,6 +146,8 @@
       "close": "항목 닫기",
       "reopen": "항목 다시 열기",
       "delete": "항목 삭제",
+      "remove_title": "{name}을(를) 삭제할까요?",
+      "remove_description": "단가와 계획 시간이 사라집니다. 이 작업은 되돌릴 수 없습니다.",
       "move_up": "위로 이동",
       "move_down": "아래로 이동",
       "add_section": "섹션 추가",
@@ -161,12 +174,16 @@
       "empty": "이 예산에는 아직 시간이 없습니다. 프로젝트의 시간은 자동으로 여기에 들어옵니다.",
       "empty_no_project": "이 예산에는 아직 시간이 없습니다. 시간을 기록할 때 이 예산의 항목을 선택하세요.",
       "unplaced_title": "아직 예산에 없는 시간",
-      "unplaced_description": "이 프로젝트에서 이 고객사를 위해 쓴 시간입니다. 여기에 속하는 시간을 선택하세요.",
+      "unplaced_description": "이 프로젝트에서 이 고객사를 위해 쓴 시간입니다.",
+      "unplaced_pick": "여기에 속하는 시간을 선택하세요.",
+      "unplaced_no_lines": "먼저 항목을 추가하거나 닫힌 항목을 다시 열면 시간을 넣을 수 있습니다.",
+      "unplaced_ask": "이 프로젝트에 참여하고 예산을 변경할 수 있는 사람이 넣을 수 있습니다.",
       "select_all": "모두 선택",
       "select": "{name} 선택",
       "pick_line": "항목 선택",
       "place": "{count, plural, other {기록 #개 넣기}}",
-      "placed": "시간이 예산에 들어갔습니다"
+      "placed": "시간이 예산에 들어갔습니다",
+      "hidden": "참여하지 않는 프로젝트의 작업"
     },
     "edit": {
       "action": "예산 편집",
@@ -199,6 +216,7 @@
     "entry": {
       "line": "예산 항목",
       "none": "예산에 없음",
+      "pick_hint": "항목을 선택하지 않으면 이 시간은 예산에 포함되지 않습니다. 다음부터는 자동으로 선택됩니다.",
       "option": "{budget}, {hours} 남음",
       "option_over": "{budget}, {hours} 초과",
       "billed_hours": "청구 시간",
@@ -213,8 +231,11 @@
     "money_access": {
       "label": "금액",
       "none": "없음",
+      "none_description": "시간만 볼 수 있습니다.",
       "own": "본인 예산",
+      "own_description": "본인이 담당하는 예산의 금액을 볼 수 있습니다. 새 예산도 만들 수 있습니다.",
       "all": "전체",
+      "all_description": "모든 예산, 단가, 요금을 볼 수 있습니다.",
       "failed": "변경되지 않았습니다"
     },
     "prices": {
@@ -232,6 +253,7 @@
       "day": "일",
       "piece": "개",
       "delete": "{name} 삭제",
+      "remove_description": "새 예산 항목은 더 이상 이 요금으로 시작하지 않습니다. 이미 있는 항목은 기존 요금을 유지합니다.",
       "kinds": "업무 종류",
       "kinds_description": "디자인이나 글쓰기처럼 하는 일에 이름을 붙이고 평소 요금을 정하세요.",
       "kind_price": "시간당 평소 요금",
@@ -246,7 +268,7 @@
       "merge_action": "합치기"
     },
     "hours_per_day": "하루 근무 시간",
-    "hours_per_day_description": "예산에서 하루를 몇 시간으로 계산할지 정합니다.",
+    "hours_per_day_description": "새 예산에서 하루를 몇 시간으로 계산할지 정합니다.",
     "hours_per_day_invalid": "1에서 24 사이의 숫자를 입력해 주세요.",
     "client_currency": "결제 통화",
     "client_currency_description": "이 고객사의 새 예산은 이 통화로 시작합니다.",

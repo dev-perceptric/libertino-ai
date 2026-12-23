@@ -10,8 +10,10 @@ import { observer } from "mobx-react";
 import Link from "next/link";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
+import { Icon } from "@makeplane/propel/components/icon";
+import { IconButton } from "@makeplane/propel/components/icon-button";
 import { SelectField } from "@makeplane/propel/components/select-field";
-import { PieOutline } from "@makeplane/propel/icons";
+import { DownloadOutline, PieOutline } from "@makeplane/propel/icons";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { Header } from "@plane/blocks/layout";
@@ -26,7 +28,7 @@ import { DataTable } from "@/components/common/data-table";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
-import { today } from "@/components/time-tracking/helper";
+import { today, useDuration } from "@/components/time-tracking/helper";
 // helpers
 import type { TCsvColumn } from "@/helpers/csv.helper";
 import { downloadCsv } from "@/helpers/csv.helper";
@@ -59,6 +61,7 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
   const { data, error, mutate, canView } = useBudgets(workspaceSlug);
   const { t } = useTranslation();
   const formatDay = useDay();
+  const formatDuration = useDuration();
   const formatMoney = useMoney();
   const getHoursLabel = useHoursLabel();
   const getMoneyLabel = useMoneyLabel();
@@ -90,6 +93,11 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
           <span className="truncate text-caption-md-regular text-tertiary">
             {[`#${budget.number}`, budget.client_name, budget.project_name].filter(Boolean).join(" · ")}
           </span>
+          {/* On a phone the other columns are out of sight, and this is what people come for */}
+          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 sm:hidden">
+            <span className="text-body-xs-regular text-secondary tabular-nums">{getHoursLabel(budget)}</span>
+            <AttentionBadge budget={budget} />
+          </span>
         </span>
       ),
     },
@@ -101,10 +109,15 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
           <span className="text-body-xs-regular text-secondary tabular-nums">{getHoursLabel(budget)}</span>
           {budget.planned_minutes !== null && (
             <BudgetBar
-              used={budget.used_minutes}
+              used={budget.used_of_planned_minutes}
               total={budget.planned_minutes}
               label={`${budget.name}: ${getHoursLabel(budget)}`}
             />
+          )}
+          {budget.planned_minutes !== null && budget.used_open_minutes > 0 && (
+            <span className="text-caption-md-regular text-tertiary tabular-nums">
+              {t("budgets.left.hours_open", { hours: formatDuration(budget.used_open_minutes) })}
+            </span>
           )}
         </span>
       ),
@@ -114,7 +127,7 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
           {
             key: "money",
             content: t("budgets.list.money"),
-            tdRender: ({ used, left, total, currency }: TBudget) =>
+            tdRender: ({ used, left, total, currency, used_of_total, used_open }: TBudget) =>
               used === undefined ? (
                 <span className="text-body-xs-regular text-tertiary">–</span>
               ) : (
@@ -125,9 +138,14 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
                   {total && (
                     <span className="text-caption-md-regular text-tertiary">
                       {t("budgets.left.money_used_of", {
-                        used: formatMoney(used, currency),
+                        used: formatMoney(used_of_total ?? 0, currency),
                         total: formatMoney(total, currency),
                       })}
+                    </span>
+                  )}
+                  {total && Number(used_open) > 0 && (
+                    <span className="text-caption-md-regular text-tertiary">
+                      {t("budgets.left.money_open", { amount: formatMoney(used_open ?? 0, currency) })}
                     </span>
                   )}
                 </span>
@@ -148,7 +166,7 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
       key: "attention",
       content: "",
       tdRender: (budget) => (
-        <span className="flex justify-end">
+        <span className="flex justify-end max-sm:hidden">
           <AttentionBadge budget={budget} />
         </span>
       ),
@@ -201,14 +219,28 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
             </Header.LeftItem>
             <Header.RightItem>
               {budgets.length > 0 && (
-                <Button
-                  variant="secondary"
-                  size="md"
-                  stretch="auto"
-                  label={t("budgets.download")}
-                  disabled={rows.length === 0}
-                  onClick={handleDownload}
-                />
+                <>
+                  <span className="max-sm:hidden">
+                    <Button
+                      variant="secondary"
+                      size="md"
+                      stretch="auto"
+                      label={t("budgets.download")}
+                      disabled={rows.length === 0}
+                      onClick={handleDownload}
+                    />
+                  </span>
+                  <span className="sm:hidden">
+                    <IconButton
+                      variant="secondary"
+                      size="md"
+                      aria-label={t("budgets.download")}
+                      icon={<Icon icon={DownloadOutline} />}
+                      disabled={rows.length === 0}
+                      onClick={handleDownload}
+                    />
+                  </span>
+                </>
               )}
               {newBudget}
             </Header.RightItem>

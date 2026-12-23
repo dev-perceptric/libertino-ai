@@ -37,13 +37,19 @@
       "past_end": "Po datu ukončení",
       "finished": "Dokončeno"
     },
+    "missing": {
+      "title": "Tento rozpočet jsme nenašli",
+      "description": "Možná byl smazán, nebo k němu nemáte přístup.",
+      "action": "Přejít na rozpočty"
+    },
     "wizard": {
       "client_question": "Pro koho je tento rozpočet?",
       "client_description": "Čas pro tohoto klienta sem může spadat.",
       "no_clients": "Nejdřív potřebujete klienta.",
+      "pick_client": "Pokračujte výběrem klienta.",
       "go_to_clients": "Přidejte ho na stránce Klienti",
       "project_question": "Pro který projekt je?",
-      "project_description": "Čas v tomto projektu jde do rozpočtu sám.",
+      "project_description": "Čas v tomto projektu může jít do rozpočtu.",
       "no_project": "Bez projektu",
       "no_project_description": "Pro práci mimo projekt. Čas přidáte ručně.",
       "start_question": "Na čem jste se dohodli?",
@@ -61,9 +67,12 @@
       "rate_question": "Kolik si účtujete za hodinu?",
       "rate_description": "V {currency}, bez daně. Pozdější změny sazby klienta tento rozpočet neovlivní.",
       "rate_required": "Zadejte částku, například 90.",
+      "name_question": "Jak se má jmenovat?",
+      "name_description": "Tento název lidé uvidí při zápisu času.",
       "create": "Vytvořit rozpočet",
       "done_title": "Váš rozpočet je připravený",
       "done_description": "Čas zapsaný od této chvíle do něj bude spadat.",
+      "done_pick": "Při zápisu času vyberte jednu z jeho položek. Příště se vybere automaticky.",
       "open_budget": "Otevřít rozpočet",
       "another": "Vytvořit další"
     },
@@ -78,10 +87,12 @@
       "hours_over": "{hours} navíc",
       "hours_used": "Využito {hours}",
       "hours_used_of": "Využito {used} z {total}",
+      "hours_open": "{hours} u položek bez plánovaných hodin",
       "money_left": "Zbývá {amount}",
       "money_over": "{amount} navíc",
       "money_used": "Využito {amount}",
       "money_used_of": "Využito {used} z {total}",
+      "money_open": "{amount} u položek bez celkové částky",
       "earned": "Zatím vyděláno {amount}",
       "as_we_go": "Bez pevného počtu hodin. Klient platí za to, co odpracujete.",
       "nothing_planned": "Přidejte k položce plánované hodiny a uvidíte, kolik jich zbývá.",
@@ -135,6 +146,8 @@
       "close": "Uzavřít položku",
       "reopen": "Znovu otevřít položku",
       "delete": "Smazat položku",
+      "remove_title": "Smazat {name}?",
+      "remove_description": "Cena a plánované hodiny zmizí. Tuto akci nelze vrátit zpět.",
       "move_up": "Posunout nahoru",
       "move_down": "Posunout dolů",
       "add_section": "Přidat oddíl",
@@ -161,12 +174,16 @@
       "empty": "V tomto rozpočtu zatím není žádný čas. Čas z jeho projektu sem přijde sám.",
       "empty_no_project": "V tomto rozpočtu zatím není žádný čas. Při zápisu času vyberte jednu z jeho položek.",
       "unplaced_title": "Zatím mimo rozpočet",
-      "unplaced_description": "Tyto hodiny jsou pro tohoto klienta v tomto projektu. Vyberte ty, které sem patří.",
+      "unplaced_description": "Tyto hodiny jsou pro tohoto klienta v tomto projektu.",
+      "unplaced_pick": "Vyberte ty, které sem patří.",
+      "unplaced_no_lines": "Nejdřív přidejte položku nebo některou znovu otevřete, potom je můžete přiřadit.",
+      "unplaced_ask": "Přiřadit je může někdo z tohoto projektu, kdo smí rozpočet měnit.",
       "select_all": "Vybrat vše",
       "select": "Vybrat: {name}",
       "pick_line": "Vyberte položku",
       "place": "{count, plural, one {Přiřadit # záznam} few {Přiřadit # záznamy} many {Přiřadit # záznamu} other {Přiřadit # záznamů}}",
-      "placed": "Čas je teď v rozpočtu"
+      "placed": "Čas je teď v rozpočtu",
+      "hidden": "Práce v projektu, ve kterém nejste"
     },
     "edit": {
       "action": "Upravit rozpočet",
@@ -199,6 +216,7 @@
     "entry": {
       "line": "Položka rozpočtu",
       "none": "Mimo rozpočet",
+      "pick_hint": "Vyberte položku, jinak se tento čas do žádného rozpočtu nezapočítá. Příště se vybere automaticky.",
       "option": "{budget}, zbývá {hours}",
       "option_over": "{budget}, {hours} navíc",
       "billed_hours": "Účtované hodiny",
@@ -213,8 +231,11 @@
     "money_access": {
       "label": "Peníze",
       "none": "Nic",
+      "none_description": "Vidí jen hodiny.",
       "own": "Vlastní rozpočty",
+      "own_description": "Částky ve vlastních rozpočtech. Může také vytvářet nové.",
       "all": "Všechno",
+      "all_description": "Všechny rozpočty, ceny a sazby.",
       "failed": "Nepodařilo se to změnit"
     },
     "prices": {
@@ -232,6 +253,7 @@
       "day": "Den",
       "piece": "Kus",
       "delete": "Smazat: {name}",
+      "remove_description": "Nové položky rozpočtů už nebudou začínat s touto cenou. Položky, které už máte, si nechají svou.",
       "kinds": "Druhy práce",
       "kinds_description": "Pojmenujte, co děláte, například design nebo texty, a zadejte obvyklou cenu.",
       "kind_price": "Obvyklá cena za hodinu",
@@ -246,7 +268,7 @@
       "merge_action": "Sloučit"
     },
     "hours_per_day": "Hodin v pracovním dni",
-    "hours_per_day_description": "Kolik hodin se v rozpočtu počítá za den.",
+    "hours_per_day_description": "Kolik hodin se v nových rozpočtech počítá za den.",
     "hours_per_day_invalid": "Zadejte číslo od 1 do 24.",
     "client_currency": "Platí v",
     "client_currency_description": "Nové rozpočty tohoto klienta začínají v této měně.",
