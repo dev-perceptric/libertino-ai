@@ -219,7 +219,8 @@ export const ContactsPage = observer(function ContactsPage(props: { workspaceSlu
         {isEmpty ? (
           <EmptyStateDetailed
             align="center"
-            assetKey="members"
+            assetKey="customer"
+            rootClassName="px-page-x"
             title={t("contacts.empty.title")}
             description={t("contacts.empty.description")}
             actions={
