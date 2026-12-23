@@ -34,7 +34,7 @@ from plane.db.models import (
     Webhook,
 )
 from plane.tests.factories import UserFactory, WorkspaceMemberFactory
-from plane.tests.team import BASE, OTHER, client_for, member_of
+from plane.tests.team import BASE, OTHER, client_for, member_of, while_open
 from plane.tests.time_off import TODAY, URL, january
 from plane.utils.modules import turn_off, turn_on
 from plane.utils.time_off.kinds import set_up
@@ -347,6 +347,20 @@ class TestFiles:
         client.post(f"{REQUESTS}{row.id}/file/", PDF, format="json")
         assert client.get(f"{REQUESTS}{row.id}/").data["file"] is None
         assert client.get(f"{REQUESTS}{row.id}/file/").status_code == 404
+
+    @pytest.mark.django_db(transaction=True)
+    def test_changing_the_days_at_the_same_moment_keeps_the_file(self, marco, kind, upload):
+        client = client_for(marco)
+        data = {"kind_id": str(kind("holiday").id), "first_day": "2027-01-04", "last_day": "2027-01-08"}
+        address = f"{REQUESTS}{client.post(REQUESTS, data, format='json').data['id']}/"
+        with patch("plane.app.views.time_off.files.get_asset_object_metadata"):
+            file, days = while_open(
+                lambda: upload(marco, address.split("/")[-2]),
+                lambda: client.patch(address, {"last_day": "2027-01-07"}, format="json"),
+            )
+        assert (file.status_code, days.status_code) == (200, 200)
+        row = client.get(address).data
+        assert (row["last_day"], row["file"]["name"]) == (january(7), "CANARY-FILE.pdf")
 
     def test_a_doctors_note_can_come_later(self, ws, marco, lena, clock, upload):
         row_id = client_for(marco).post(f"{URL}sick/").data["id"]
