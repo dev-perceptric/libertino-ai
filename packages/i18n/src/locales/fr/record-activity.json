@@ -28,7 +28,10 @@
       "approved": "{name} a approuvé ceci",
       "sent_back": "{name} a renvoyé ceci",
       "withdrawn": "{name} a retiré ceci",
-      "cancelled": "{name} a annulé ceci"
+      "cancelled": "{name} a annulé ceci",
+      "opened": "{name} a ouvert ceci",
+      "credited": "{name} a crédité ceci",
+      "scheduled": "{name} a planifié l’envoi"
     },
     "types": {
       "work_item": "Éléments de travail",
@@ -46,13 +49,15 @@
       "placeholder": "Postes à pourvoir",
       "time_off": "Absences",
       "report": "Rapports",
-      "automation": "Automatisations"
+      "automation": "Automatisations",
+      "invoice": "Factures"
     },
     "webhooks": {
       "title": "Autres éléments",
       "default": "Création, modification ou suppression",
       "review": "Envoi à un client, ou réponse",
-      "client_contact": "Arrivée sur le portail"
+      "client_contact": "Arrivée sur le portail",
+      "invoice": "Créée, envoyée ou ouverte par un client"
     }
   }
 }

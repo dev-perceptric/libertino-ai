@@ -1,0 +1,45 @@
+{
+  "portal_invoices": {
+    "title": "Faktúry",
+    "due_title": "Na zaplatenie",
+    "empty_title": "Zatiaľ žiadne faktúry",
+    "empty_description": "Uvidíte ich tu, hneď ako vám {name} nejakú pošle.",
+    "pay_by": "Zaplatiť do {date}",
+    "to_pay_by": "{amount}, zaplatiť do {date}",
+    "to_pay": "Zostáva zaplatiť {amount}",
+    "late_by": "{amount}, splatnosť bola {date}",
+    "states": {
+      "to_pay": "Na zaplatenie",
+      "partly_paid": "Čiastočne zaplatené",
+      "paid": "Zaplatené",
+      "credited": "Dobropisované",
+      "late": "Po splatnosti"
+    },
+    "paid": "Zaplatené. Ďakujeme.",
+    "credited": "Dobropisované, takže nie je čo platiť.",
+    "credit_of": "Dobropis na {amount}",
+    "how_to_pay": "Bankové údaje sú na faktúre.",
+    "credit_note": "Dobropis {number}",
+    "for_invoice": "K faktúre {number}",
+    "credit_notes": "Dobropisy k tejto faktúre",
+    "file_failed": "Tento súbor sa nepodarilo otvoriť",
+    "missing_title": "Túto faktúru sme nenašli",
+    "missing_description": "Vráťte sa na svoje faktúry a uvidíte všetky.",
+    "missing_action": "Prejsť na faktúry",
+    "link_missing_title": "Tento odkaz už nefunguje",
+    "link_missing": "O nový požiadajte toho, kto vám ho poslal.",
+    "ask": {
+      "title": "Opýtať sa",
+      "description": "Odovzdáme to: {name}. Odpoveď príde e-mailom.",
+      "question": "Vaša otázka",
+      "question_required": "Napíšte svoju otázku.",
+      "name": "Vaše meno",
+      "email": "Vaša e-mailová adresa",
+      "email_required": "Zadajte svoju e-mailovú adresu, aby vám mohli odpovedať.",
+      "send": "Odoslať otázku",
+      "failed": "Vaša otázka nebola odoslaná",
+      "sent_title": "Vaša otázka je na ceste",
+      "sent": "{name} odpovie e-mailom."
+    }
+  }
+}

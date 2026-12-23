@@ -28,7 +28,10 @@
       "approved": "{name} a aprobat acest element",
       "sent_back": "{name} a trimis înapoi acest element",
       "withdrawn": "{name} a retras acest element",
-      "cancelled": "{name} a anulat acest element"
+      "cancelled": "{name} a anulat acest element",
+      "opened": "{name} a deschis acest element",
+      "credited": "{name} a creditat acest element",
+      "scheduled": "{name} a programat trimiterea"
     },
     "types": {
       "work_item": "Activități",
@@ -46,13 +49,15 @@
       "placeholder": "Locuri de ocupat",
       "time_off": "Absențe",
       "report": "Rapoarte",
-      "automation": "Automatizări"
+      "automation": "Automatizări",
+      "invoice": "Facturi"
     },
     "webhooks": {
       "title": "Mai multe înregistrări",
       "default": "Creare, modificare sau ștergere",
       "review": "Trimitere către un client sau răspuns",
-      "client_contact": "Intrare în portal"
+      "client_contact": "Intrare în portal",
+      "invoice": "Creată, trimisă sau deschisă de un client"
     }
   }
 }

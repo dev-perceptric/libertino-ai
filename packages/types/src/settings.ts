@@ -26,7 +26,8 @@ export type TWorkspaceSettingsTabs =
   | "documents"
   | "project-templates"
   | "automations"
-  | "ai";
+  | "ai"
+  | "billing";
 export type TWorkspaceSettingsItem = {
   key: TWorkspaceSettingsTabs;
   i18n_label: string;

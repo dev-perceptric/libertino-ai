@@ -28,7 +28,10 @@
       "approved": "{name} 核准了此項",
       "sent_back": "{name} 退回了此項",
       "withdrawn": "{name} 收回了此項",
-      "cancelled": "{name} 取消了此項"
+      "cancelled": "{name} 取消了此項",
+      "opened": "{name} 開啟了此項",
+      "credited": "{name} 沖銷了此項",
+      "scheduled": "{name} 安排了寄送日期"
     },
     "types": {
       "work_item": "工作事項",
@@ -46,13 +49,15 @@
       "placeholder": "待定人員",
       "time_off": "休假",
       "report": "報告",
-      "automation": "自動化"
+      "automation": "自動化",
+      "invoice": "發票"
     },
     "webhooks": {
       "title": "更多記錄",
       "default": "建立、變更或刪除",
       "review": "傳送給客戶，或客戶已答覆",
-      "client_contact": "加入入口網站"
+      "client_contact": "加入入口網站",
+      "invoice": "已建立、已寄出或由客戶開啟"
     }
   }
 }

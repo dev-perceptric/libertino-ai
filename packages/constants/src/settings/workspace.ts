@@ -136,6 +136,14 @@ export const WORKSPACE_SETTINGS: Record<TWorkspaceSettingsTabs, TWorkspaceSettin
     access: [EUserWorkspaceRoles.ADMIN],
     highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/documents/`,
   },
+  billing: {
+    key: "billing",
+    i18n_label: "billing_settings.title",
+    href: `/settings/billing`,
+    access: [EUserWorkspaceRoles.ADMIN],
+    module: "billing",
+    highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/billing/`,
+  },
   automations: {
     key: "automations",
     i18n_label: "automation_rules.title",
@@ -161,6 +169,7 @@ export const GROUPED_WORKSPACE_SETTINGS: Record<WORKSPACE_SETTINGS_CATEGORY, TWo
     WORKSPACE_SETTINGS["prices"],
     WORKSPACE_SETTINGS["numbers"],
     WORKSPACE_SETTINGS["documents"],
+    WORKSPACE_SETTINGS["billing"],
   ],
   [WORKSPACE_SETTINGS_CATEGORY.TEAM]: [
     WORKSPACE_SETTINGS["working-hours"],

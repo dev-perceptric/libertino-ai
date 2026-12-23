@@ -107,7 +107,9 @@
       "active": "Aktiv",
       "archived": "Archiviert",
       "filter": "Welche Kunden angezeigt werden",
-      "none_active": "Alle sind archiviert. Laden Sie einen Kunden ein oder holen Sie einen zurück."
+      "none_active": "Alle sind archiviert. Laden Sie einen Kunden ein oder holen Sie einen zurück.",
+      "refused_invoices": "Für diesen Kunden gibt es Rechnungen. Archivieren Sie ihn stattdessen: Die Rechnungen bleiben, und die Personen dort verlieren den Zugriff.",
+      "refused_invoices_archived": "Für diesen Kunden gibt es Rechnungen. Sie bleiben bei Ihren archivierten Kunden."
     }
   }
 }

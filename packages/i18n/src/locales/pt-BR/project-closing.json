@@ -107,7 +107,9 @@
       "active": "Ativos",
       "archived": "Arquivados",
       "filter": "Quais clientes mostrar",
-      "none_active": "Todos estão arquivados. Convide um cliente para recomeçar ou traga um de volta."
+      "none_active": "Todos estão arquivados. Convide um cliente para recomeçar ou traga um de volta.",
+      "refused_invoices": "Há faturas para este cliente. Arquive em vez de excluir: as faturas ficam e as pessoas deles perdem o acesso.",
+      "refused_invoices_archived": "Há faturas para este cliente. Elas ficam com seus clientes arquivados."
     }
   }
 }

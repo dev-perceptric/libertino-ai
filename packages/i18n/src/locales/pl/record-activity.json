@@ -28,7 +28,10 @@
       "approved": "{name}: zatwierdzono",
       "sent_back": "{name}: odesłano",
       "withdrawn": "{name}: wycofano",
-      "cancelled": "{name}: anulowano"
+      "cancelled": "{name}: anulowano",
+      "opened": "{name}: otwarto",
+      "credited": "{name}: skorygowano",
+      "scheduled": "{name}: zaplanowano wysyłkę"
     },
     "types": {
       "work_item": "Elementy pracy",
@@ -46,13 +49,15 @@
       "placeholder": "Wolne miejsca w planie",
       "time_off": "Nieobecności",
       "report": "Raporty",
-      "automation": "Automatyzacje"
+      "automation": "Automatyzacje",
+      "invoice": "Faktury"
     },
     "webhooks": {
       "title": "Więcej danych",
       "default": "Utworzenie, zmiana lub usunięcie",
       "review": "Wysłanie do klienta lub odpowiedź",
-      "client_contact": "Dołączenie do portalu"
+      "client_contact": "Dołączenie do portalu",
+      "invoice": "Utworzenie, wysłanie lub otwarcie przez klienta"
     }
   }
 }

@@ -1,0 +1,45 @@
+{
+  "portal_invoices": {
+    "title": "Hóa đơn",
+    "due_title": "Cần thanh toán",
+    "empty_title": "Chưa có hóa đơn nào",
+    "empty_description": "Bạn sẽ thấy hóa đơn ở đây ngay khi {name} gửi cho bạn.",
+    "pay_by": "Thanh toán trước {date}",
+    "to_pay_by": "{amount}, thanh toán trước {date}",
+    "to_pay": "Còn phải trả {amount}",
+    "late_by": "{amount}, đã đến hạn ngày {date}",
+    "states": {
+      "to_pay": "Cần thanh toán",
+      "partly_paid": "Đã trả một phần",
+      "paid": "Đã thanh toán",
+      "credited": "Đã ghi có",
+      "late": "Trễ hạn"
+    },
+    "paid": "Đã thanh toán. Xin cảm ơn.",
+    "credited": "Đã được ghi có nên không cần thanh toán.",
+    "credit_of": "Ghi có {amount}",
+    "how_to_pay": "Thông tin ngân hàng có trên hóa đơn.",
+    "credit_note": "Phiếu ghi có {number}",
+    "for_invoice": "Cho hóa đơn {number}",
+    "credit_notes": "Phiếu ghi có của hóa đơn này",
+    "file_failed": "Không thể mở tệp đó",
+    "missing_title": "Không tìm thấy hóa đơn này",
+    "missing_description": "Quay lại danh sách hóa đơn để xem tất cả.",
+    "missing_action": "Đi tới Hóa đơn",
+    "link_missing_title": "Liên kết này không còn hoạt động",
+    "link_missing": "Hãy xin liên kết mới từ người đã gửi cho bạn.",
+    "ask": {
+      "title": "Đặt câu hỏi",
+      "description": "Chúng tôi sẽ chuyển tới {name}. Họ sẽ trả lời qua email.",
+      "question": "Câu hỏi của bạn",
+      "question_required": "Hãy viết câu hỏi của bạn.",
+      "name": "Tên của bạn",
+      "email": "Địa chỉ email của bạn",
+      "email_required": "Nhập địa chỉ email để họ có thể trả lời bạn.",
+      "send": "Gửi câu hỏi",
+      "failed": "Câu hỏi của bạn chưa được gửi",
+      "sent_title": "Câu hỏi của bạn đã được gửi đi",
+      "sent": "{name} sẽ trả lời qua email."
+    }
+  }
+}

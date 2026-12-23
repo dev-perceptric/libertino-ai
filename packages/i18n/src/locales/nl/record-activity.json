@@ -28,7 +28,10 @@
       "approved": "{name} heeft dit goedgekeurd",
       "sent_back": "{name} heeft dit teruggestuurd",
       "withdrawn": "{name} heeft dit ingetrokken",
-      "cancelled": "{name} heeft dit geannuleerd"
+      "cancelled": "{name} heeft dit geannuleerd",
+      "opened": "{name} heeft dit geopend",
+      "credited": "{name} heeft dit gecrediteerd",
+      "scheduled": "{name} heeft de verzending gepland"
     },
     "types": {
       "work_item": "Werkitems",
@@ -46,13 +49,15 @@
       "placeholder": "Tijdelijke plekken",
       "time_off": "Verlof",
       "report": "Rapporten",
-      "automation": "Automatiseringen"
+      "automation": "Automatiseringen",
+      "invoice": "Facturen"
     },
     "webhooks": {
       "title": "Meer onderdelen",
       "default": "Gemaakt, gewijzigd of verwijderd",
       "review": "Naar een klant gestuurd of beantwoord",
-      "client_contact": "Lid geworden van het portaal"
+      "client_contact": "Lid geworden van het portaal",
+      "invoice": "Gemaakt, verstuurd of geopend door een klant"
     }
   }
 }

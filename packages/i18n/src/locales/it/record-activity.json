@@ -28,7 +28,10 @@
       "approved": "{name} ha dato l'approvazione",
       "sent_back": "{name} ha rimandato indietro l'elemento",
       "withdrawn": "{name} ha ritirato l'elemento",
-      "cancelled": "{name} ha annullato l'elemento"
+      "cancelled": "{name} ha annullato l'elemento",
+      "opened": "{name} ha aperto l'elemento",
+      "credited": "{name} ha stornato l'elemento",
+      "scheduled": "{name} ha programmato l'invio"
     },
     "types": {
       "work_item": "Elementi di lavoro",
@@ -46,13 +49,15 @@
       "placeholder": "Posti da assegnare",
       "time_off": "Assenze",
       "report": "Report",
-      "automation": "Automazioni"
+      "automation": "Automazioni",
+      "invoice": "Fatture"
     },
     "webhooks": {
       "title": "Altri elementi",
       "default": "Creazione, modifica o eliminazione",
       "review": "Invio a un cliente o risposta",
-      "client_contact": "Accesso al portale"
+      "client_contact": "Accesso al portale",
+      "invoice": "Creata, inviata o aperta da un cliente"
     }
   }
 }

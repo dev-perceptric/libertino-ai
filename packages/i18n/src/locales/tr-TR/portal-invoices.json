@@ -1,0 +1,45 @@
+{
+  "portal_invoices": {
+    "title": "Faturalar",
+    "due_title": "Ödenecek",
+    "empty_title": "Henüz fatura yok",
+    "empty_description": "{name} size bir fatura gönderir göndermez burada göreceksiniz.",
+    "pay_by": "Son ödeme: {date}",
+    "to_pay_by": "{amount}, son ödeme: {date}",
+    "to_pay": "Ödenecek: {amount}",
+    "late_by": "{amount}, son ödeme tarihi {date} idi",
+    "states": {
+      "to_pay": "Ödenecek",
+      "partly_paid": "Kısmen ödendi",
+      "paid": "Ödendi",
+      "credited": "Alacaklandırıldı",
+      "late": "Gecikti"
+    },
+    "paid": "Ödendi. Teşekkür ederiz.",
+    "credited": "Alacaklandırıldı, bu yüzden ödenecek bir şey yok.",
+    "credit_of": "{amount} alacak",
+    "how_to_pay": "Banka bilgileri faturanın üzerinde.",
+    "credit_note": "Alacak dekontu {number}",
+    "for_invoice": "{number} numaralı fatura için",
+    "credit_notes": "Bu faturanın alacak dekontları",
+    "file_failed": "Bu dosyayı açamadık",
+    "missing_title": "Bu faturayı bulamadık",
+    "missing_description": "Hepsini görmek için faturalarınıza dönün.",
+    "missing_action": "Faturalara git",
+    "link_missing_title": "Bu bağlantı artık çalışmıyor",
+    "link_missing": "Size gönderen kişiden yenisini isteyin.",
+    "ask": {
+      "title": "Soru sorun",
+      "description": "Sorunuzu {name} tarafına ileteceğiz. Yanıt e-postayla gelecek.",
+      "question": "Sorunuz",
+      "question_required": "Sorunuzu yazın.",
+      "name": "Adınız",
+      "email": "E-posta adresiniz",
+      "email_required": "Yanıt alabilmek için e-posta adresinizi girin.",
+      "send": "Soruyu gönder",
+      "failed": "Sorunuz gönderilmedi",
+      "sent_title": "Sorunuz yolda",
+      "sent": "{name} e-postayla yanıt verecek."
+    }
+  }
+}

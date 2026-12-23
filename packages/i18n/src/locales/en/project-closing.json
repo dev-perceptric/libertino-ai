@@ -107,7 +107,9 @@
       "active": "Active",
       "archived": "Archived",
       "filter": "Which clients to show",
-      "none_active": "Everyone's archived. Invite a client to start again, or bring one back."
+      "none_active": "Everyone's archived. Invite a client to start again, or bring one back.",
+      "refused_invoices": "There are invoices for them. Archive them instead: the invoices stay, and their people lose access.",
+      "refused_invoices_archived": "There are invoices for them. They stay with your archived clients."
     }
   }
 }
