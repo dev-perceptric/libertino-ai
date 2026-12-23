@@ -11,7 +11,7 @@ from django.conf import settings
 
 # Third party imports
 import boto3
-from botocore.exceptions import ClientError
+from botocore.exceptions import BotoCoreError, ClientError
 from urllib.parse import quote
 
 # Module imports
@@ -207,6 +207,14 @@ class S3Storage(S3Boto3Storage):
         except ClientError as e:
             log_exception(e)
             return False
+
+    def read_file(self, object_name) -> bytes | None:
+        """The whole file, or None when it isn't there or storage doesn't answer."""
+        try:
+            return self.s3_client.get_object(Bucket=self.aws_storage_bucket_name, Key=object_name)["Body"].read()
+        except (ClientError, BotoCoreError) as e:
+            log_exception(e)
+            return None
 
     def delete_files(self, object_names):
         """Delete an S3 object"""

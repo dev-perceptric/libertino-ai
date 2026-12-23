@@ -7,7 +7,9 @@
 import importlib
 import json
 import uuid
+from datetime import timedelta
 from pathlib import Path
+from threading import Barrier, Thread
 from unittest import mock
 from urllib.parse import parse_qs, urlparse
 
@@ -15,14 +17,29 @@ import pytest
 from django.apps import apps
 from django.core import mail
 from django.core.cache import cache
+from django.db import connection
 from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from plane.bgtasks.client_portal_task import client_invitation_email
+from plane.bgtasks.client_portal_task import (
+    client_invitation_email,
+    client_review_email,
+    client_review_reminder_email,
+    client_work_item_changed,
+)
 from plane.celery import app as celery_app
-from plane.db.models import ClientCompany, ClientCompanyProject, ClientContact, State, User
+from plane.db.models import (
+    ClientCompany,
+    ClientCompanyProject,
+    ClientContact,
+    ClientWorkItem,
+    Issue,
+    ReviewRound,
+    State,
+    User,
+)
 from plane.license.models import Instance
 from plane.settings.redis import redis_instance
 from plane.tests.factories import (
@@ -240,7 +257,9 @@ class TestOnlyInvitedContactsGetIn:
     @staticmethod
     def _sign_up_with_code(email):
         ri = redis_instance()
-        ri.delete(f"magic_{email}", f"magic_{email}:issued")
+        # The limit on codes per address outlives a test run
+        for key in ri.scan_iter(f"magic_{email}*"):
+            ri.delete(key)
         with mock.patch("plane.bgtasks.magic_link_code_task.magic_link.delay"):
             Client().post(reverse("magic-generate"), {"email": email}, content_type="application/json")
         code = json.loads(ri.get(f"magic_{email}"))["token"]
@@ -279,3 +298,384 @@ class TestOnlyInvitedContactsGetIn:
             assert row.invited_at == row.created_at
             assert (row.can_approve, row.handles_invoices) == (True, False)
         assert ClientContact.objects.get(pk=known.pk).invited_at == invited_at
+
+
+def _contacts_url(company, contact=None):
+    return f"{CLIENTS}{company.id}/contacts/" + (f"{contact.id}/" if contact else "")
+
+
+def _switches(company):
+    rows = ClientContact.objects.filter(company=company).order_by("created_at")
+    return [(row.can_approve, row.handles_invoices) for row in rows]
+
+
+class TestSavingAndInviting:
+    def test_saving_sends_nothing(self, team, acme, eager):
+        response = team.post(
+            _contacts_url(acme), {"name": "Cleo Park", "email": "Cleo@Acme.test", "invite": False}, format="json"
+        )
+
+        assert response.status_code == 201, response.data
+        [contact] = response.json()["contacts"]
+        assert contact == {
+            "id": contact["id"],
+            "name": "Cleo Park",
+            "email": "cleo@acme.test",
+            "avatar_url": None,
+            "joined_at": None,
+            "invited_at": None,
+            "can_approve": True,
+            "handles_invoices": False,
+        }
+        assert mail.outbox == []
+
+    @pytest.mark.parametrize("invite", ["false", 0, None])
+    def test_only_a_real_no_saves_without_inviting(self, team, acme, invite, eager):
+        """Something unclear neither invites nor saves, since an email can't be taken back."""
+        response = team.post(_contacts_url(acme), {"email": "cleo@acme.test", "invite": invite}, format="json")
+        assert response.status_code == 400 and response.json()["field"] == "invite"
+        assert not acme.contacts.exists() and mail.outbox == []
+
+    def test_adding_someone_invites_them_unless_told_otherwise(self, team, acme, eager):
+        response = team.post(_contacts_url(acme), {"email": "cleo@acme.test"}, format="json")
+        [contact] = response.json()["contacts"]
+        assert contact["invited_at"] and contact["token"]
+        assert [message.to for message in mail.outbox] == [["cleo@acme.test"]]
+
+    def test_inviting_a_saved_person(self, team, acme, eager):
+        contact = _saved(acme)
+        old_token = contact.token
+
+        response = team.post(_contacts_url(acme, contact))
+
+        assert response.status_code == 200
+        contact.refresh_from_db()
+        assert contact.invited_at and contact.token != old_token
+        [message] = mail.outbox
+        assert message.to == [contact.email] and contact.token in message.alternatives[0][0]
+
+    def test_inviting_again_keeps_the_first_date(self, team, acme, eager):
+        contact = _saved(acme)
+        team.post(_contacts_url(acme, contact))
+        contact.refresh_from_db()
+        first_date, old_token = contact.invited_at, contact.token
+
+        assert team.post(_contacts_url(acme, contact)).status_code == 200
+
+        contact.refresh_from_db()
+        assert contact.invited_at == first_date and len(mail.outbox) == 2
+        join = "/api/portal/northside/join/?token="
+        assert APIClient().get(join + old_token).status_code == 404
+        assert APIClient().get(join + contact.token).status_code == 200
+
+    def test_someone_who_joined_is_not_invited_again(self, team, acme, eager):
+        contact = _joined(acme)
+        response = team.post(_contacts_url(acme, contact))
+        assert response.status_code == 400 and response.json()["error"] == "This person already joined."
+        assert mail.outbox == []
+
+    def test_the_first_invited_gets_both_later_ones_one(self, team, acme):
+        _saved(acme, "saved@acme.test")
+        for email in ("first@acme.test", "second@acme.test"):
+            team.post(_contacts_url(acme), {"email": email}, format="json")
+        assert _switches(acme) == [(True, False), (True, True), (True, False)]
+
+        team.post(CLIENTS, {"name": "Diner", "email": "ed@diner.test"}, format="json")
+        assert _switches(ClientCompany.objects.get(name="Diner")) == [(True, True)]
+
+    def test_being_first_gives_both_switches_back(self, team, acme):
+        """Someone saved with both switches off still gets them when they're the first to be invited."""
+        contact = _saved(acme, can_approve=False)
+        team.post(_contacts_url(acme, contact))
+        assert _switches(acme) == [(True, True)]
+
+    def test_inviting_again_leaves_the_switches_alone(self, team, acme):
+        contact = _saved(acme, invited_at=timezone.now(), can_approve=False)
+        team.post(_contacts_url(acme, contact))
+        assert _switches(acme) == [(False, False)]
+
+    def test_first_again_after_everyone_is_removed(self, team, acme):
+        gone = _joined(acme)
+        assert team.delete(_contacts_url(acme, gone)).status_code == 200
+        team.post(_contacts_url(acme), {"email": "next@acme.test"}, format="json")
+        assert _switches(acme) == [(True, True)]
+
+    def test_inviting_someone_who_became_a_member(self, team, ws, acme, eager):
+        contact = _saved(acme)
+        WorkspaceMemberFactory(workspace=ws, member=UserFactory(email=contact.email), role=15)
+
+        response = team.post(_contacts_url(acme, contact))
+
+        assert response.status_code == 400 and response.json()["field"] == "email"
+        contact.refresh_from_db()
+        assert contact.invited_at is None and mail.outbox == []
+
+    def test_double_address_says_what_to_do(self, team, acme):
+        _saved(acme, "saved@acme.test")
+        _saved(acme, "invited@acme.test", invited_at=timezone.now())
+        for email, text in (
+            ("saved@acme.test", "This person is already on the list. Invite them from there."),
+            ("invited@acme.test", "You already invited this person."),
+        ):
+            response = team.post(_contacts_url(acme), {"email": email}, format="json")
+            assert response.status_code == 400
+            assert response.json() == {"error": text, "field": "email"}
+
+    def test_the_same_email_at_two_clients(self, team, acme, bakery):
+        for company in (acme, bakery):
+            assert team.post(_contacts_url(company), {"email": "cleo@both.test"}, format="json").status_code == 201
+
+
+class TestSwitches:
+    def test_each_switch_on_its_own(self, team, acme):
+        contact = _saved(acme)
+        response = team.patch(_contacts_url(acme, contact), {"can_approve": False}, format="json")
+        assert response.status_code == 200
+        assert response.json()["contacts"][0]["can_approve"] is False
+        assert _switches(acme) == [(False, False)]
+
+        team.patch(_contacts_url(acme, contact), {"handles_invoices": True}, format="json")
+        assert _switches(acme) == [(False, True)]
+        team.patch(_contacts_url(acme, contact), {"can_approve": True, "handles_invoices": False}, format="json")
+        assert _switches(acme) == [(True, False)]
+
+    @pytest.mark.parametrize("value", ["yes", "true", 1, 0, None, [], {}])
+    @pytest.mark.parametrize("field", ["can_approve", "handles_invoices"])
+    def test_only_on_or_off(self, team, acme, field, value):
+        contact = _saved(acme)
+        response = team.patch(_contacts_url(acme, contact), {field: value}, format="json")
+        assert response.status_code == 400
+        assert response.json() == {"error": "Turn this on or off.", "field": field}
+        assert _switches(acme) == [(True, False)]
+
+    def test_nothing_else_can_be_changed(self, team, acme, bakery):
+        contact = _saved(acme, name="Cleo Park")
+        before = ClientContact.objects.filter(pk=contact.pk).values().get()
+        data = {"email": "x@x.test", "name": "X", "invited_at": "2026-01-01", "company": str(bakery.id), "user": 1}
+        assert team.patch(_contacts_url(acme, contact), data, format="json").status_code == 200
+        after = ClientContact.objects.filter(pk=contact.pk).values().get()
+        assert {k: v for k, v in after.items() if k not in ("updated_at", "updated_by_id")} == {
+            k: v for k, v in before.items() if k not in ("updated_at", "updated_by_id")
+        }
+
+
+class TestWhoChangesContacts:
+    @pytest.mark.parametrize("role", ["member", "guest", "client", "outsider"])
+    def test_only_admins(self, ws, acme, role, eager):
+        contact = _saved(acme)
+        user = _joined(acme).user if role == "client" else UserFactory()
+        if role in ("member", "guest"):
+            WorkspaceMemberFactory(workspace=ws, member=user, role=15 if role == "member" else 5)
+        client = _client(user)
+        before = ClientContact.objects.count()
+
+        assert client.post(_contacts_url(acme), {"email": "a@b.test"}, format="json").status_code == 403
+        assert client.post(_contacts_url(acme, contact)).status_code == 403
+        assert client.patch(_contacts_url(acme, contact), {"can_approve": False}, format="json").status_code == 403
+        assert client.delete(_contacts_url(acme, contact)).status_code == 403
+        assert ClientContact.objects.count() == before
+        contact.refresh_from_db()
+        assert contact.invited_at is None and contact.can_approve and mail.outbox == []
+
+        listed = client.get(CLIENTS)
+        assert listed.status_code == (200 if role == "member" else 403)
+        if role == "member":
+            assert "token" not in json.dumps(listed.json())
+
+    def test_ids_of_another_workspace(self, team, acme, bakery, eager):
+        theirs = _company(_workspace("Southside", "southside"), "Diner")
+        for contact in (_saved(theirs, "ed@diner.test"), _saved(bakery, "bo@bakery.test")):
+            # Under a client of ours it isn't on, and under its own client when that isn't ours
+            companies = [acme] + ([theirs] if contact.company_id == theirs.id else [])
+            for url in (_contacts_url(company, contact) for company in companies):
+                assert team.post(url).status_code == 404, url
+                assert team.patch(url, {"can_approve": False}, format="json").status_code == 404, url
+                assert team.delete(url).status_code == 404, url
+            contact.refresh_from_db()
+            assert contact.invited_at is None and contact.can_approve and contact.deleted_at is None
+        assert team.post(_contacts_url(theirs), {"email": "a@b.test"}, format="json").status_code == 404
+        assert mail.outbox == []
+
+
+@pytest.mark.django_db(transaction=True)
+class TestInvitingAtTheSameMoment:
+    def test_only_one_of_two_is_the_first(self, ws, acme):
+        """Both people get in, and one of them handles invoices."""
+        contacts = [_saved(acme, f"person{number}@acme.test") for number in range(4)]
+        _at_once([lambda contact=contact: _invite(ws.owner, acme, contact) for contact in contacts])
+        assert sorted(_switches(acme)) == [(True, False)] * 3 + [(True, True)]
+        assert all(contact.invited_at for contact in acme.contacts.all())
+
+
+def _invite(user, company, contact):
+    with mock.patch("plane.app.views.portal.team.client_invitation_email"):
+        assert _client(user).post(_contacts_url(company, contact)).status_code == 200
+
+
+def _at_once(calls):
+    """Run the calls at the same moment, each on its own connection."""
+    start, errors = Barrier(len(calls)), []
+
+    def run(call):
+        try:
+            start.wait()
+            call()
+        except BaseException as e:
+            errors.append(e)
+        finally:
+            connection.close()
+
+    threads = [Thread(target=run, args=(call,)) for call in calls]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert not errors, errors
+
+
+def _review(company, name="Homepage", days=0, **kwargs):
+    """Work of this client that waits for a yes."""
+    project = company.workspace.workspace_project.first()
+    issue = Issue.objects.create(
+        project=project, workspace=project.workspace, name=name, state=State.objects.get(project=project, name="Doing")
+    )
+    item = ClientWorkItem.objects.create(project=project, issue=issue, company=company, **kwargs)
+    review = ReviewRound.objects.create(
+        project=project, client_item=item, note="Have a look", sent_by=project.workspace.owner
+    )
+    ReviewRound.objects.filter(pk=review.pk).update(created_at=timezone.now() - timedelta(days=days))
+    return review
+
+
+def _item_url(review, tail=""):
+    return f"/api/portal/northside/items/{review.client_item_id}/{tail}"
+
+
+def _answer(client, review, decision="approved"):
+    return client.post(_item_url(review, f"reviews/{review.id}/"), {"decision": decision}, format="json")
+
+
+class TestWhoCanApprove:
+    def test_who_cannot_approve_gets_403(self, acme):
+        cleo, dana = _joined(acme), _joined(acme, name="Dana Lee", can_approve=False)
+        review, client = _review(acme), _client(dana.user)
+
+        response = _answer(client, review)
+
+        assert response.status_code == 403
+        assert response.json() == {"error": "Cleo Park can answer this. You can leave a comment."}
+        review.refresh_from_db()
+        assert review.decision == "" and review.decided_by is None
+        assert client.post(_item_url(review, "comments/"), {"text": "Looks good"}, format="json").status_code == 201
+        assert _answer(_client(cleo.user), review).status_code == 200
+
+    def test_nobody_can_approve(self, acme):
+        dana = _joined(acme, can_approve=False)
+        # Not in the portal, so they can't answer either
+        _saved(acme, "saved@acme.test")
+        _saved(acme, "invited@acme.test", invited_at=timezone.now())
+        response = _answer(_client(dana.user), _review(acme))
+        assert response.status_code == 403
+        assert response.json() == {"error": "Nobody at Acme can approve work yet. Ask the team to turn it on for you."}
+
+    def test_the_switch_counts_per_client(self, acme, bakery):
+        cleo = _joined(acme).user
+        _joined(bakery, cleo, can_approve=False)
+        client = _client(cleo)
+        assert _answer(client, _review(bakery, "Menu")).status_code == 403
+        assert _answer(client, _review(acme, "Homepage")).status_code == 200
+
+    def test_a_change_counts_right_away(self, team, acme):
+        contact = _joined(acme)
+        review, client = _review(acme), _client(contact.user)
+        team.patch(_contacts_url(acme, contact), {"can_approve": False}, format="json")
+        assert _answer(client, review).status_code == 403
+        team.patch(_contacts_url(acme, contact), {"can_approve": True}, format="json")
+        assert _answer(client, review).status_code == 200
+
+    def test_the_item_says_who_can_answer(self, acme):
+        cleo, dana = _joined(acme), _joined(acme, name="Dana Lee", can_approve=False)
+        _joined(acme, name="Ed Moss")
+        review = _review(acme)
+        for contact, can_answer in ((cleo, True), (dana, False)):
+            client = _client(contact.user)
+            detail = client.get(_item_url(review)).json()
+            assert (detail["can_answer"], detail["approvers"]) == (can_answer, ["Cleo Park", "Ed Moss"])
+            [listed] = client.get("/api/portal/northside/items/").json()
+            assert listed["can_answer"] is can_answer
+        assert _answer(_client(dana.user), review).json()["error"].startswith("Cleo Park or Ed Moss can answer this.")
+
+    def test_two_clients_never_see_each_other(self, acme, bakery):
+        cleo, bo = _joined(acme), _joined(bakery, name="Bo Baker")
+        reviews = {cleo: _review(acme, "Homepage"), bo: _review(bakery, "Menu")}
+        for contact, other in ((cleo, bo), (bo, cleo)):
+            client = _client(contact.user)
+            detail, listed = client.get(_item_url(reviews[contact])), client.get("/api/portal/northside/items/")
+            for response in (detail, listed):
+                assert other.name not in json.dumps(response.json())
+            assert detail.json()["approvers"] == [contact.name]
+            assert [item["id"] for item in listed.json()] == [str(reviews[contact].client_item_id)]
+            assert client.get(_item_url(reviews[other])).status_code == 404
+            assert _answer(client, reviews[other]).status_code == 404
+
+    def test_a_round_of_another_item_is_not_found(self, acme, bakery):
+        client = _client(_joined(acme).user)
+        ours, theirs = _review(acme, "Homepage"), _review(bakery, "Menu")
+        url = _item_url(ours, f"reviews/{theirs.id}/")
+        assert client.post(url, {"decision": "approved"}, format="json").status_code == 404
+        theirs.refresh_from_db()
+        assert theirs.decision == ""
+
+    def test_review_emails_go_to_approvers(self, acme, eager):
+        cleo, dana = _joined(acme), _joined(acme, name="Dana Lee", can_approve=False)
+        review = _review(acme)
+        for send in (client_review_email, client_review_reminder_email):
+            mail.outbox.clear()
+            send(str(review.id))
+            assert [message.to for message in mail.outbox] == [[cleo.email]]
+
+        # Hearing how it goes isn't a matter of who may approve
+        mail.outbox.clear()
+        item = review.client_item
+        ClientWorkItem.objects.filter(pk=item.pk).update(is_request=True)
+        ReviewRound.objects.filter(pk=review.pk).update(decision="approved")
+        Issue.objects.filter(pk=item.issue_id).update(state=State.objects.get(project=item.project, name="Done"))
+        client_work_item_changed("issue.activity.updated", str(item.issue_id), str(acme.workspace.owner_id))
+        assert sorted(message.to[0] for message in mail.outbox) == sorted([cleo.email, dana.email])
+
+    def test_a_reminder_needs_an_approver(self, team, acme):
+        dana = _joined(acme, can_approve=False)
+        review = _review(acme, days=2)
+        issue = review.client_item.issue
+        project_url = f"/api/workspaces/northside/projects/{issue.project_id}/"
+        remind = f"{project_url}issues/{issue.id}/client/reviews/{review.id}/remind/"
+
+        def can_remind():
+            return team.get(f"{project_url}overview/", {"today": "2026-12-23"}).json()["attention"][0]["can_remind"]
+
+        assert can_remind() is False
+        response = team.post(remind)
+        assert response.status_code == 400
+        assert response.json() == {"error": "Nobody who can approve work at Acme has joined the portal yet."}
+
+        ClientContact.objects.filter(pk=dana.pk).update(can_approve=True)
+        assert can_remind() is True
+        assert team.post(remind).status_code == 204
+
+    def test_a_preview_answers_nothing(self, team, acme):
+        _joined(acme)
+        review, preview = _review(acme), f"?preview={acme.id}"
+        detail = team.get(_item_url(review) + preview).json()
+        assert (detail["can_answer"], detail["approvers"]) == (False, ["Cleo Park"])
+        assert team.get(f"/api/portal/northside/items/{preview}").json()[0]["can_answer"] is False
+        answer = team.post(
+            _item_url(review, f"reviews/{review.id}/") + preview, {"decision": "approved"}, format="json"
+        )
+        assert answer.status_code == 403 and "viewing this portal as a client" in json.dumps(answer.json())
+
+    def test_the_list_stays_fast(self, acme, django_assert_max_num_queries):
+        client = _client(_joined(acme).user)
+        for number in range(6):
+            _review(acme, f"Page {number}")
+        with django_assert_max_num_queries(6):
+            assert len(client.get("/api/portal/northside/items/").json()) == 6

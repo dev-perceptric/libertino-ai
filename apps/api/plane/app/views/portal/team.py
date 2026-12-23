@@ -49,6 +49,7 @@ from plane.db.models.intake import IntakeIssueStatus
 from plane.utils.client_portal import (
     MAX_FILES,
     PortalError,
+    approvers,
     clean_links,
     clean_questions,
     client_items,
@@ -67,6 +68,7 @@ TEAM = [ROLE.ADMIN, ROLE.MEMBER]
 MAX_HIDDEN_ITEMS = 50
 # A client hears about the same review once a day at most
 REMINDER_PAUSE = timedelta(days=1)
+CONTACT_SWITCHES = ("can_approve", "handles_invoices")
 
 
 def bad_request(message, **extra):
@@ -372,7 +374,11 @@ class ClientEndpoint(ClientsBaseView):
 class ClientContactsEndpoint(ClientsBaseView):
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def post(self, request, slug, company_id):
+        """Add a person and invite them. With ``"invite": false`` they're only saved, and nothing is sent."""
         company = ClientCompany.objects.get(pk=company_id, workspace__slug=slug)
+        invite = request.data.get("invite", True)
+        if not isinstance(invite, bool):
+            return bad_request("Choose if you want to invite this person now.", field="invite")
         name = str(request.data.get("name") or "").strip()[:255]
         try:
             email = clean_contact_email(slug, request.data.get("email"))
@@ -381,10 +387,14 @@ class ClientContactsEndpoint(ClientsBaseView):
         try:
             with transaction.atomic():
                 contact = ClientContact.objects.create(company=company, email=email, name=name)
-                invite_contact(contact)
+                if invite:
+                    invite_contact(contact)
         except IntegrityError:
+            if ClientContact.objects.filter(company=company, email=email, invited_at__isnull=True).exists():
+                return bad_request("This person is already on the list. Invite them from there.", field="email")
             return bad_request("You already invited this person.", field="email")
-        client_invitation_email.delay(str(contact.id), str(request.user.id))
+        if invite:
+            client_invitation_email.delay(str(contact.id), str(request.user.id))
         return self.company_response(slug, company_id, status.HTTP_201_CREATED)
 
 
@@ -394,12 +404,30 @@ class ClientContactEndpoint(ClientsBaseView):
 
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def post(self, request, slug, company_id, contact_id):
-        """Send the invitation again, with a new link."""
+        """Invite someone who was only saved, or send the invitation again with a new link."""
         contact = self.get_contact(slug, company_id, contact_id)
         if contact.user_id:
             return bad_request("This person already joined.")
+        try:
+            # They may have joined the team since they were added
+            clean_contact_email(slug, contact.email)
+        except PortalError as e:
+            return Response(e.payload, status=status.HTTP_400_BAD_REQUEST)
         invite_contact(contact)
         client_invitation_email.delay(str(contact.id), str(request.user.id))
+        return self.company_response(slug, company_id)
+
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def patch(self, request, slug, company_id, contact_id):
+        """Choose what this person may do. It works for saved people too, who may only get invoices by email."""
+        contact = self.get_contact(slug, company_id, contact_id)
+        changes = {field: request.data[field] for field in CONTACT_SWITCHES if field in request.data}
+        for field, value in changes.items():
+            if not isinstance(value, bool):
+                return bad_request("Turn this on or off.", field=field)
+            setattr(contact, field, value)
+        if changes:
+            contact.save(update_fields=[*changes, "updated_at", "updated_by"])
         return self.company_response(slug, company_id)
 
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
@@ -766,8 +794,8 @@ class WorkItemReviewReminderEndpoint(WorkItemClientEndpoint):
         item = self.get_item(slug, project_id, issue_id)
         if item is None or not item.is_shared:
             return bad_request("Share this work item with a client first.")
-        if not ClientContact.objects.filter(company=item.company, user__isnull=False).exists():
-            return bad_request(f"Nobody from {item.company.name} has joined the portal yet.")
+        if not approvers(item.company_id).exists():
+            return bad_request(f"Nobody who can approve work at {item.company.name} has joined the portal yet.")
         now = timezone.now()
         # Of two people who remind at once, one gets to update the row and send
         reminded = (

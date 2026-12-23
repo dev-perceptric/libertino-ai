@@ -19,6 +19,7 @@ import nh3
 from bs4 import BeautifulSoup
 
 # Django imports
+from django.db import transaction
 from django.db.models import Exists, OuterRef, Prefetch, Subquery
 from django.utils import timezone
 
@@ -130,6 +131,17 @@ def active_contacts(user):
         company__deleted_at__isnull=True,
         company__workspace__deleted_at__isnull=True,
     )
+
+
+def approvers(*company_ids):
+    """The people at these clients who can answer a review today."""
+    return ClientContact.objects.filter(
+        company_id__in=company_ids,
+        can_approve=True,
+        invited_at__isnull=False,
+        user__isnull=False,
+        user__is_active=True,
+    ).select_related("user")
 
 
 def portal_settings_data(workspace):
@@ -435,10 +447,19 @@ def claim_client_contacts(user):
 
 
 def invite_contact(contact):
-    """Let a contact into the portal, with a new link. The caller sends the email."""
-    contact.token = get_contact_token()
-    contact.invited_at = contact.invited_at or timezone.now()
-    contact.save(update_fields=["token", "invited_at"])
+    """Let a contact into the portal, with a new link. The caller sends the email.
+
+    The first person invited at a client can approve work and handles invoices, until an admin changes it.
+    """
+    with transaction.atomic():
+        # Of two invitations at once, one is the first
+        ClientCompany.objects.select_for_update().get(pk=contact.company_id)
+        contact.refresh_from_db()
+        if not ClientContact.objects.filter(company_id=contact.company_id, invited_at__isnull=False).exists():
+            contact.can_approve = contact.handles_invoices = True
+        contact.token = get_contact_token()
+        contact.invited_at = contact.invited_at or timezone.now()
+        contact.save(update_fields=["token", "invited_at", "can_approve", "handles_invoices"])
 
 
 def companies_for_project(project_id):
