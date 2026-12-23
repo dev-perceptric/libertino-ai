@@ -51,7 +51,10 @@
       "split": "Dividi per",
       "kind": "Mostra come",
       "change": "Modifichi la dashboard",
-      "change_description": "Prema la matita su un grafico per modificarlo. Può anche trascinare un grafico per spostarlo o tirarne il bordo destro per cambiare la larghezza."
+      "change_description": "Prema la matita su un grafico per modificarlo. Può anche trascinare un grafico per spostarlo o tirarne il bordo destro per cambiare la larghezza.",
+      "from": "Origine dei numeri",
+      "from_count": "Un conteggio",
+      "from_report": "Un report salvato"
     },
     "actions": {
       "move_back": "Sposta {name} in avanti",
@@ -81,7 +84,50 @@
     },
     "nobody": "Non assegnato",
     "others": "{count, plural, one {# altro} many {# altri} other {# altri}}",
+    "behind": "{name}: {value}. Veda cosa c'è dietro",
     "nothing": "Al momento non c'è nulla da mostrare.",
-    "admins_only": "Solo gli amministratori possono vederlo."
+    "admins_only": "Solo gli amministratori possono vederlo.",
+    "in_period": {
+      "done": "Elementi di lavoro completati",
+      "hours": "Ore",
+      "worth": "Valore del tempo fatturabile"
+    },
+    "bar": {
+      "title": "Periodo e filtri",
+      "open_count": "Periodo e filtri ({count})",
+      "own_period": "Il periodo di ogni grafico",
+      "compare": "Confronta con",
+      "no_compare": "Non confrontare",
+      "nothing": "Niente",
+      "previous": "Il periodo precedente",
+      "last_year": "Lo stesso periodo dell'anno scorso",
+      "all_client": "Tutti i clienti",
+      "all_project": "Tutti i progetti",
+      "all_person": "Tutti",
+      "reset": "Reimposta"
+    },
+    "compare": {
+      "change": "{change} rispetto a {before}, {days}",
+      "same": "Come {days}",
+      "new": "Nuovo, niente in {days}",
+      "nothing": "Niente neanche in {days}",
+      "was": "Prima: {before}, {days}"
+    },
+    "ignored": {
+      "period": "Situazione attuale",
+      "compare": "Non si può confrontare con un altro periodo.",
+      "client": "Questo report non si può filtrare per cliente.",
+      "project": "Questo report non si può filtrare per progetto.",
+      "person": "Questo report non si può filtrare per persona."
+    },
+    "report": {
+      "title": "Report",
+      "open": "Apri il report",
+      "all_rows": "Vedi tutte le {count} righe",
+      "missing": "Questo report è stato eliminato o non è condiviso con Lei.",
+      "gone": "Un report che non può aprire",
+      "private": "Solo Lei e gli amministratori vedete questo grafico. Condivida il report per mostrarlo a tutti.",
+      "people": "Solo le persone con cui è condiviso questo report vedono questo grafico."
+    }
   }
 }

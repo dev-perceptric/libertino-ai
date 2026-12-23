@@ -51,7 +51,10 @@
       "split": "分組方式",
       "kind": "顯示為",
       "change": "變更儀表板",
-      "change_description": "點選圖表上的鉛筆即可變更。您也可以拖曳圖表來移動，或拉動右側邊緣來調整寬度。"
+      "change_description": "點選圖表上的鉛筆即可變更。您也可以拖曳圖表來移動，或拉動右側邊緣來調整寬度。",
+      "from": "數字來源",
+      "from_count": "計數",
+      "from_report": "已儲存的報告"
     },
     "actions": {
       "move_back": "將{name}往前移",
@@ -81,7 +84,50 @@
     },
     "nobody": "未指派",
     "others": "{count, plural, other {其他 # 項}}",
+    "behind": "{name}：{value}。檢視明細",
     "nothing": "目前沒有可顯示的內容。",
-    "admins_only": "只有管理員可以查看。"
+    "admins_only": "只有管理員可以查看。",
+    "in_period": {
+      "done": "已完成的工作事項",
+      "hours": "小時",
+      "worth": "計費工時的金額"
+    },
+    "bar": {
+      "title": "期間和篩選條件",
+      "open_count": "期間和篩選條件（{count}）",
+      "own_period": "各圖表自己的期間",
+      "compare": "比較",
+      "no_compare": "不比較",
+      "nothing": "無",
+      "previous": "上一個期間",
+      "last_year": "去年同期",
+      "all_client": "所有客戶",
+      "all_project": "所有專案",
+      "all_person": "所有人",
+      "reset": "重設"
+    },
+    "compare": {
+      "change": "與 {days} 的 {before} 相比 {change}",
+      "same": "與 {days} 相同",
+      "new": "新增，{days} 沒有內容",
+      "nothing": "{days} 也沒有內容",
+      "was": "{days} 為 {before}"
+    },
+    "ignored": {
+      "period": "目前情況",
+      "compare": "無法與其他期間比較。",
+      "client": "這份報告無法依客戶篩選。",
+      "project": "這份報告無法依專案篩選。",
+      "person": "這份報告無法依成員篩選。"
+    },
+    "report": {
+      "title": "報告",
+      "open": "開啟報告",
+      "all_rows": "檢視全部 {count} 列",
+      "missing": "這份報告已被刪除，或沒有分享給您。",
+      "gone": "您無法開啟的報告",
+      "private": "只有您和管理員能看到這個圖表。分享報告後所有人都能看到。",
+      "people": "只有獲得這份報告分享的人能看到這個圖表。"
+    }
   }
 }

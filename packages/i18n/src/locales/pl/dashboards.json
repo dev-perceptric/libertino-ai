@@ -51,7 +51,10 @@
       "split": "Podział według",
       "kind": "Pokaż jako",
       "change": "Zmień swój daszbord",
-      "change_description": "Kliknij ołówek na wykresie, żeby go zmienić. Możesz też przeciągnąć wykres w inne miejsce albo pociągnąć za prawą krawędź, żeby zmienić szerokość."
+      "change_description": "Kliknij ołówek na wykresie, żeby go zmienić. Możesz też przeciągnąć wykres w inne miejsce albo pociągnąć za prawą krawędź, żeby zmienić szerokość.",
+      "from": "Źródło liczb",
+      "from_count": "Zliczanie",
+      "from_report": "Zapisany raport"
     },
     "actions": {
       "move_back": "Przesuń {name} do przodu",
@@ -81,7 +84,50 @@
     },
     "nobody": "Nieprzypisane",
     "others": "{count, plural, one {# inny} few {# inne} many {# innych} other {# innego}}",
+    "behind": "{name}: {value}. Zobacz, co się za tym kryje",
     "nothing": "Na razie nie ma tu nic do pokazania.",
-    "admins_only": "Widzą to tylko administratorzy."
+    "admins_only": "Widzą to tylko administratorzy.",
+    "in_period": {
+      "done": "Ukończone elementy pracy",
+      "hours": "Godziny",
+      "worth": "Wartość płatnego czasu"
+    },
+    "bar": {
+      "title": "Okres i filtry",
+      "open_count": "Okres i filtry ({count})",
+      "own_period": "Własny okres każdego wykresu",
+      "compare": "Porównaj z",
+      "no_compare": "Nie porównuj",
+      "nothing": "Nic",
+      "previous": "Poprzedni okres",
+      "last_year": "Ten sam okres rok temu",
+      "all_client": "Wszyscy klienci",
+      "all_project": "Wszystkie projekty",
+      "all_person": "Wszyscy",
+      "reset": "Resetuj"
+    },
+    "compare": {
+      "change": "{change} względem {before}, {days}",
+      "same": "Tyle samo co {days}",
+      "new": "Nowe, nic w okresie {days}",
+      "nothing": "W okresie {days} też nic",
+      "was": "Wcześniej {before}, {days}"
+    },
+    "ignored": {
+      "period": "Stan na teraz",
+      "compare": "Tego nie można porównać z innym okresem.",
+      "client": "Tego raportu nie można filtrować według klienta.",
+      "project": "Tego raportu nie można filtrować według projektu.",
+      "person": "Tego raportu nie można filtrować według osoby."
+    },
+    "report": {
+      "title": "Raport",
+      "open": "Otwórz raport",
+      "all_rows": "Pokaż wszystkie wiersze ({count})",
+      "missing": "Ten raport został usunięty albo nie masz do niego dostępu.",
+      "gone": "Raport, którego nie możesz otworzyć",
+      "private": "Ten wykres widzisz tylko Ty i administratorzy. Udostępnij raport, aby pokazać go wszystkim.",
+      "people": "Ten wykres widzą tylko osoby, którym udostępniono raport."
+    }
   }
 }

@@ -51,7 +51,10 @@
       "split": "Répartir par",
       "kind": "Afficher en",
       "change": "Modifier votre tableau de bord",
-      "change_description": "Cliquez sur le crayon d’un graphique pour le modifier. Vous pouvez aussi faire glisser un graphique pour le déplacer, ou tirer son bord droit pour changer sa largeur."
+      "change_description": "Cliquez sur le crayon d’un graphique pour le modifier. Vous pouvez aussi faire glisser un graphique pour le déplacer, ou tirer son bord droit pour changer sa largeur.",
+      "from": "Origine des chiffres",
+      "from_count": "Un décompte",
+      "from_report": "Un rapport enregistré"
     },
     "actions": {
       "move_back": "Déplacer {name} vers l’avant",
@@ -81,7 +84,50 @@
     },
     "nobody": "Non attribué",
     "others": "{count, plural, one {# autre} many {# autres} other {# autres}}",
+    "behind": "{name} : {value}. Voir le détail",
     "nothing": "Rien à afficher pour le moment.",
-    "admins_only": "Seuls les admins peuvent voir cela."
+    "admins_only": "Seuls les admins peuvent voir cela.",
+    "in_period": {
+      "done": "Éléments de travail terminés",
+      "hours": "Heures",
+      "worth": "Valeur du temps facturable"
+    },
+    "bar": {
+      "title": "Période et filtres",
+      "open_count": "Période et filtres ({count})",
+      "own_period": "Période de chaque graphique",
+      "compare": "Comparer avec",
+      "no_compare": "Ne pas comparer",
+      "nothing": "Rien",
+      "previous": "La période précédente",
+      "last_year": "La même période l’année dernière",
+      "all_client": "Tous les clients",
+      "all_project": "Tous les projets",
+      "all_person": "Tout le monde",
+      "reset": "Réinitialiser"
+    },
+    "compare": {
+      "change": "{change} par rapport à {before}, {days}",
+      "same": "Comme {days}",
+      "new": "Nouveau, rien pour {days}",
+      "nothing": "Rien non plus pour {days}",
+      "was": "C’était {before}, {days}"
+    },
+    "ignored": {
+      "period": "Situation actuelle",
+      "compare": "Impossible de comparer avec une autre période.",
+      "client": "Ce rapport ne peut pas être filtré par client.",
+      "project": "Ce rapport ne peut pas être filtré par projet.",
+      "person": "Ce rapport ne peut pas être filtré par personne."
+    },
+    "report": {
+      "title": "Rapport",
+      "open": "Ouvrir le rapport",
+      "all_rows": "Voir les {count} lignes",
+      "missing": "Ce rapport a été supprimé, ou il n’est pas partagé avec vous.",
+      "gone": "Un rapport que vous ne pouvez pas ouvrir",
+      "private": "Seuls vous et les administrateurs voyez ce graphique. Partagez le rapport pour que tout le monde le voie.",
+      "people": "Seules les personnes avec qui ce rapport est partagé voient ce graphique."
+    }
   }
 }

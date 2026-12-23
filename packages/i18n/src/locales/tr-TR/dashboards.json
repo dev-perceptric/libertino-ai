@@ -51,7 +51,10 @@
       "split": "Şuna göre ayır",
       "kind": "Görünüm",
       "change": "Dashbordunuzu değiştirin",
-      "change_description": "Bir grafiği değiştirmek için üzerindeki kaleme tıklayın. Grafiği sürükleyerek taşıyabilir veya sağ kenarından çekerek genişliğini değiştirebilirsiniz."
+      "change_description": "Bir grafiği değiştirmek için üzerindeki kaleme tıklayın. Grafiği sürükleyerek taşıyabilir veya sağ kenarından çekerek genişliğini değiştirebilirsiniz.",
+      "from": "Sayıların kaynağı",
+      "from_count": "Bir sayım",
+      "from_report": "Kayıtlı bir rapor"
     },
     "actions": {
       "move_back": "Öne taşı: {name}",
@@ -81,7 +84,50 @@
     },
     "nobody": "Atanmamış",
     "others": "{count, plural, one {# diğer} other {# diğer}}",
+    "behind": "{name}: {value}. Arkasında ne olduğunu görün",
     "nothing": "Şu anda gösterilecek bir şey yok.",
-    "admins_only": "Bunu yalnızca yöneticiler görebilir."
+    "admins_only": "Bunu yalnızca yöneticiler görebilir.",
+    "in_period": {
+      "done": "Biten iş öğeleri",
+      "hours": "Saat",
+      "worth": "Faturalandırılır zamanın değeri"
+    },
+    "bar": {
+      "title": "Dönem ve filtreler",
+      "open_count": "Dönem ve filtreler ({count})",
+      "own_period": "Her grafiğin kendi dönemi",
+      "compare": "Karşılaştır",
+      "no_compare": "Karşılaştırma",
+      "nothing": "Hiçbir şey",
+      "previous": "Önceki dönem",
+      "last_year": "Geçen yılın aynı dönemi",
+      "all_client": "Tüm müşteriler",
+      "all_project": "Tüm projeler",
+      "all_person": "Herkes",
+      "reset": "Sıfırla"
+    },
+    "compare": {
+      "change": "{before} değerine göre {change}, {days}",
+      "same": "{days} ile aynı",
+      "new": "Yeni, {days} döneminde bir şey yok",
+      "nothing": "{days} döneminde de bir şey yok",
+      "was": "Önceki: {before}, {days}"
+    },
+    "ignored": {
+      "period": "Şu anki durum",
+      "compare": "Bu, başka bir dönemle karşılaştırılamaz.",
+      "client": "Bu rapor müşteriye göre filtrelenemez.",
+      "project": "Bu rapor projeye göre filtrelenemez.",
+      "person": "Bu rapor kişiye göre filtrelenemez."
+    },
+    "report": {
+      "title": "Rapor",
+      "open": "Raporu aç",
+      "all_rows": "Tüm satırları gör ({count})",
+      "missing": "Bu rapor silinmiş ya da sizinle paylaşılmamış.",
+      "gone": "Açamadığınız bir rapor",
+      "private": "Bu grafiği yalnızca siz ve yöneticiler görür. Herkese göstermek için raporu paylaşın.",
+      "people": "Bu grafiği yalnızca raporun paylaşıldığı kişiler görür."
+    }
   }
 }
