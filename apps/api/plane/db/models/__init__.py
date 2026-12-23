@@ -115,6 +115,7 @@ from .portal import (
     ClientCompany,
     ClientCompanyProject,
     ClientContact,
+    ClientStage,
     ClientWorkItem,
     PortalSettings,
     RequestType,
@@ -150,3 +151,16 @@ from .automation import (
 )
 from .ai import AI_FEATURES, AIAction, AIProvider, AISettings, AIUsage, LastVisit
 from .budget_period import BudgetPeriod, BudgetWarning, PeriodState, ServicePeriod
+from .deal import (
+    START_WORK,
+    Deal,
+    DealLayout,
+    DealMember,
+    DealMove,
+    DealStage,
+    DealStep,
+    DealView,
+    LostReason,
+    StageKind,
+)
+from .team_note import TEAM_NOTE_FILE, TeamNote
