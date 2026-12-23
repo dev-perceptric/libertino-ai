@@ -2,6 +2,7 @@
   "time_off": {
     "title": "Abwesenheit",
     "ask": "Abwesenheit beantragen",
+    "ask_short": "Beantragen",
     "settings_description": "Legen Sie fest, was man beantragen kann und wie viele Tage es gibt.",
     "who_decides": "Zuerst entscheidet die Führungskraft. Gibt es keine, kann das jeder Admin.",
     "webhook": "Eine Abwesenheit wurde genehmigt, geändert oder storniert.",
@@ -249,7 +250,7 @@
       "works": "Zählt als Arbeitstag",
       "shows_where": "Im Team zeigen, wo die Person ist",
       "paid": "Bezahlt",
-      "unpaid": "Unbezahlt",
+      "unpaid": "Ohne Bezahlung",
       "has_limit": "Begrenzt pro Jahr",
       "has_limit_hint": "Alle sehen, wie viel sie noch haben.",
       "per_year": "{amount} pro Jahr",

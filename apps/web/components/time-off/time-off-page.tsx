@@ -85,7 +85,13 @@ export const TimeOffPage = observer(function TimeOffPage(props: { workspaceSlug:
               <span className="hidden md:block">
                 <SickButton workspaceSlug={workspaceSlug} />
               </span>
-              <Button variant="primary" size="md" stretch="auto" label={t("time_off.ask")} onClick={ask} />
+              <span className="hidden sm:block">
+                <Button variant="primary" size="md" stretch="auto" label={t("time_off.ask")} onClick={ask} />
+              </span>
+              {/* A phone only has room for one word next to the title */}
+              <span className="sm:hidden">
+                <Button variant="primary" size="md" stretch="auto" label={t("time_off.ask_short")} onClick={ask} />
+              </span>
             </Header.RightItem>
           </Header>
         }

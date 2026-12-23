@@ -2,6 +2,7 @@
   "time_off": {
     "title": "Time off",
     "ask": "Ask for time off",
+    "ask_short": "Ask",
     "settings_description": "Choose what people can ask for and how many days they get.",
     "who_decides": "Each person's manager says yes. Without a manager, any admin can.",
     "webhook": "Someone's time off got a yes, changed or was canceled.",

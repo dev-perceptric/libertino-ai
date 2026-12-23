@@ -2,6 +2,7 @@
   "time_off": {
     "title": "Absences",
     "ask": "Demander une absence",
+    "ask_short": "Demander",
     "settings_description": "Choisissez ce que l’on peut demander et combien de jours chacun reçoit.",
     "who_decides": "Le responsable décide en premier. Sans responsable, n’importe quel administrateur peut le faire.",
     "webhook": "Une absence a été approuvée, modifiée ou annulée.",

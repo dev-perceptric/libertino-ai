@@ -2,6 +2,7 @@
   "time_off": {
     "title": "Verlof",
     "ask": "Verlof aanvragen",
+    "ask_short": "Aanvragen",
     "settings_description": "Kies wat mensen kunnen aanvragen en hoeveel dagen ze krijgen.",
     "who_decides": "Eerst beslist de leidinggevende. Is die er niet, dan kan elke beheerder dat doen.",
     "webhook": "Iemands verlof is goedgekeurd, gewijzigd of geannuleerd.",
