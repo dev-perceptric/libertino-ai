@@ -8,6 +8,9 @@
 from rest_framework import serializers, status
 from rest_framework.response import Response
 
+# Module imports
+from plane.utils.client_portal import person_name
+
 
 def refuse(message, status_code=status.HTTP_400_BAD_REQUEST, **extra):
     """An error people can read: what went wrong and what to do."""
@@ -25,6 +28,10 @@ def first_error(serializer) -> str:
     while isinstance(error, (list, dict)):
         error = next(iter(error.values())) if isinstance(error, dict) else next(row for row in error if row)
     return str(error)
+
+
+def person_data(user) -> dict | None:
+    return {"id": str(user.id), "name": person_name(user), "avatar_url": user.avatar_url} if user else None
 
 
 class PageSerializer(serializers.Serializer):

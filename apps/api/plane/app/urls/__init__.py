@@ -27,6 +27,7 @@ from .workspace import urlpatterns as workspace_urls
 from .timezone import urlpatterns as timezone_urls
 from .exporter import urlpatterns as exporter_urls
 from .module_switches import urlpatterns as module_switches_urls
+from .record_activity import urlpatterns as record_activity_urls
 
 urlpatterns = [
     *analytic_urls,
@@ -54,4 +55,5 @@ urlpatterns = [
     *timezone_urls,
     *exporter_urls,
     *module_switches_urls,
+    *record_activity_urls,
 ]

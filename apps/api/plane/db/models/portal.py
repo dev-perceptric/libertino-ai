@@ -19,6 +19,12 @@ def get_contact_token():
     return secrets.token_urlsafe(32)
 
 
+def _team_projects(user, slug):
+    from plane.utils.time_tracking import team_project_ids
+
+    return team_project_ids(user, slug)
+
+
 class PortalSettings(BaseModel):
     """How the client portal of a workspace looks. The logo is the workspace logo."""
 
@@ -67,6 +73,17 @@ class ClientCompany(BaseModel):
         verbose_name_plural = "Client Companies"
         db_table = "client_companies"
         ordering = ("name",)
+
+    RECORD_TYPE = "client"
+    RECORD_MODULE = "clients"
+
+    @classmethod
+    def readable_by(cls, user, slug):
+        """Every admin and member sees all clients today."""
+        return cls.objects.filter(workspace__slug=slug)
+
+    def webhook_data(self):
+        return {"name": self.name}
 
     def __str__(self):
         return self.name
@@ -118,6 +135,20 @@ class ClientContact(BaseModel):
         verbose_name_plural = "Client Contacts"
         db_table = "client_contacts"
         ordering = ("created_at",)
+
+    RECORD_TYPE = "client_contact"
+    RECORD_MODULE = "clients"
+
+    @property
+    def workspace(self):
+        return self.company.workspace
+
+    @classmethod
+    def readable_by(cls, user, slug):
+        return cls.objects.filter(company__workspace__slug=slug, company__deleted_at__isnull=True)
+
+    def webhook_data(self):
+        return {"name": self.name, "company_id": self.company_id, "joined_at": self.joined_at}
 
 
 class RequestType(BaseModel):
@@ -172,6 +203,16 @@ class ClientWorkItem(ProjectBaseModel):
         verbose_name_plural = "Client Work Items"
         db_table = "client_work_items"
         ordering = ("-created_at",)
+
+    RECORD_TYPE = "request"
+
+    @classmethod
+    def readable_by(cls, user, slug):
+        """What clients asked for, in the projects this person works in."""
+        return cls.objects.filter(is_request=True, project_id__in=_team_projects(user, slug))
+
+    def webhook_data(self):
+        return {"issue_id": self.issue_id, "company_id": self.company_id}
 
 
 def share_new_work(issue):
@@ -244,3 +285,17 @@ class ReviewRound(ProjectBaseModel):
         verbose_name_plural = "Review Rounds"
         db_table = "review_rounds"
         ordering = ("version",)
+
+    RECORD_TYPE = "review"
+
+    @classmethod
+    def readable_by(cls, user, slug):
+        return cls.objects.filter(project_id__in=_team_projects(user, slug))
+
+    def webhook_data(self):
+        return {
+            "issue_id": self.client_item.issue_id,
+            "version": self.version,
+            "decision": self.decision,
+            "decided_at": self.decided_at,
+        }

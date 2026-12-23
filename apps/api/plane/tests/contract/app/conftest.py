@@ -4,4 +4,4 @@
 
 """Pytest finds the shared fixtures here."""
 
-from plane.tests.team import admin, other_ws, person, project, ws  # noqa: F401
+from plane.tests.team import admin, events, other_ws, person, project, ws  # noqa: F401

@@ -169,6 +169,18 @@ class Project(ChangeTrackerMixin, BaseModel):
         db_table = "projects"
         ordering = ("-created_at",)
 
+    RECORD_TYPE = "project"
+
+    @classmethod
+    def readable_by(cls, user, slug):
+        """The projects this person is in."""
+        return cls.objects.filter(
+            workspace__slug=slug, project_projectmember__member=user, project_projectmember__is_active=True
+        ).distinct()
+
+    def webhook_data(self):
+        return {"name": self.name, "identifier": self.identifier}
+
     def _retime_intake_snoozes(self, old_timezone):
         """Move open intake snoozes to the same day's midnight in the new timezone.
 
