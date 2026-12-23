@@ -34,7 +34,7 @@ import { getBudgetLabel } from "@/components/budgets/helper";
 // hooks
 import { useUserProfile } from "@/hooks/store/user";
 // local imports
-import { parseDay, showTimeError, toHoursText, toPayloadDate, useDuration } from "./helper";
+import { parseDay, showTimeError, toHoursText, toPayloadDate, useDuration, useLockWords } from "./helper";
 import { HoursField } from "./hours-field";
 import { StoppedAtField } from "./stopped-at-field";
 import type { TEntryPlace } from "./use-entry-place";
@@ -113,6 +113,7 @@ const TimeForm = observer(function TimeForm(props: Props) {
   // hooks
   const { t } = useTranslation();
   const formatDuration = useDuration();
+  const getLockWords = useLockWords();
   const { choices, client, hasTwoClients } = useEntryPlace(place, date);
   // derived values
   const lines = choices?.lines ?? [];
@@ -146,6 +147,7 @@ const TimeForm = observer(function TimeForm(props: Props) {
   const clientName = givenClient ?? client ?? lines.find(({ id }) => id === shownLineId)?.client_name ?? null;
   const showsBilled = Boolean(clientName && isBillable && choices?.can_bill);
   const isApproved = locked?.reason === "approved";
+  const lock = locked && getLockWords(locked);
   const areHoursLocked = Boolean(locked);
   const lineHint = t(hasTwoClients ? "time_weeks.work.two_clients" : "budgets.entry.pick_hint");
 
@@ -243,9 +245,9 @@ const TimeForm = observer(function TimeForm(props: Props) {
         <DialogBody tabIndex={0}>
           <div className="flex flex-col gap-5">
             {children}
-            {locked && (
+            {lock && (
               <p className="rounded-lg border border-subtle bg-layer-1 px-3 py-2.5 text-body-xs-regular text-secondary">
-                {locked.text} {isApproved ? t("time_weeks.lock.line_can_change") : locked.opens}
+                {lock.text} {isApproved ? t("time_weeks.lock.line_can_change") : lock.opens}
               </p>
             )}
             {forgotten && (

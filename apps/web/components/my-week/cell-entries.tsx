@@ -18,7 +18,7 @@ import { DeleteOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import type { TTimeWeek, TWeekEntry } from "@plane/types";
 // components
-import { getTimeError, toHoursText } from "@/components/time-tracking/helper";
+import { getTimeError, toHoursText, useLockWords } from "@/components/time-tracking/helper";
 import { HoursField } from "@/components/time-tracking/hours-field";
 import { saveNewEntry } from "@/components/time-tracking/save-new-entry";
 import { SentBackNote } from "@/components/time-tracking/sent-back-note";
@@ -79,6 +79,7 @@ function EntriesForm(props: Props) {
   const done = useRef(new Set<string>());
   // hooks
   const { t } = useTranslation();
+  const getLockWords = useLockWords();
   const { choices, client } = useEntryPlace(
     { workspaceSlug, projectId: row.project_id, issueId: row.issue_id, userId },
     date
@@ -156,12 +157,13 @@ function EntriesForm(props: Props) {
         {entries.map((entry, index) => {
           const { before } = entry;
           const isFixed = Boolean(before && (before.locked || !before.can_edit));
+          const lock = before?.locked && getLockWords(before.locked);
           return (
             <li key={entry.id} className="flex flex-col gap-3 px-0.5 py-4 first:pt-0.5 last:pb-0.5">
               {before?.sent_back_note && <SentBackNote note={before.sent_back_note} />}
-              {before?.locked && (
+              {lock && (
                 <p className="text-caption-md-regular text-secondary">
-                  {before.locked.text} {before.locked.opens}
+                  {lock.text} {lock.opens}
                 </p>
               )}
               <div className="flex items-start gap-2">

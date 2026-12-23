@@ -9,7 +9,7 @@ import { sortBy } from "lodash-es";
 // plane imports
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
-import type { TAmount, TTimer, TUsedUpConflict } from "@plane/types";
+import type { TAmount, TTimeLock, TTimer, TUsedUpConflict } from "@plane/types";
 import { getDate, renderFormattedPayloadDate } from "@plane/utils";
 // helpers
 import { formatCurrency, getDigits } from "@/helpers/currency.helper";
@@ -52,6 +52,36 @@ export const useClock = () => {
     const clock = new Intl.DateTimeFormat(getIntlLocale(currentLocale), { timeStyle: "short" });
     return (moment: string) => clock.format(new Date(moment));
   }, [currentLocale]);
+};
+
+const PERIOD_FORMATS: Record<NonNullable<TTimeLock["params"]["every"]>, Intl.DateTimeFormatOptions> = {
+  week: { month: "long", day: "numeric", year: "numeric" },
+  month: { month: "long", year: "numeric" },
+  quarter: { month: "long", year: "numeric" },
+  year: { year: "numeric" },
+};
+
+/** Why hours stay as they are, and what the reader can do about it. */
+export const useLockWords = () => {
+  const { t, currentLocale } = useTranslation();
+  return useCallback(
+    ({ text, opens, text_key, opens_key, params }: TTimeLock) => {
+      const locale = getIntlLocale(currentLocale);
+      const { name, date, first, last, every } = params;
+      const period =
+        first && last && every
+          ? new Intl.DateTimeFormat(locale, PERIOD_FORMATS[every]).formatRange(parseDay(first), parseDay(last))
+          : "";
+      const words = {
+        name,
+        date: date && new Intl.DateTimeFormat(locale, { month: "long", day: "numeric" }).format(parseDay(date)),
+        // It starts the sentence
+        period: period.charAt(0).toLocaleUpperCase(locale) + period.slice(1),
+      };
+      return { text: text_key ? t(text_key, words) : text, opens: opens_key ? t(opens_key, words) : opens };
+    },
+    [t, currentLocale]
+  );
 };
 
 /** 00:42:17 */
