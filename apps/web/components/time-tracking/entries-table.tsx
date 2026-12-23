@@ -45,7 +45,6 @@ export function TimeEntriesTable(props: Props) {
   const formatDuration = useDuration();
   const formatAmounts = useAmounts();
   // derived values
-  const showsLine = !isUnplaced && (isInBudget || entries.some((entry) => entry.budget_id));
   const showsWorth = entries.some((entry) => entry.worth !== undefined);
 
   const setBillable = async (entry: TTimeEntry, isBillable: boolean) => {
@@ -134,30 +133,29 @@ export function TimeEntriesTable(props: Props) {
           {
             key: "client",
             content: t("time.report.client"),
-            tdRender: (entry: TTimeEntry) => (
-              <span className="block max-w-48 truncate text-body-xs-regular text-secondary">
-                {getClientName(entry.client_id) ?? "–"}
+            tdRender: ({ client_id, budget_id, budget_name, line_name }: TTimeEntry) => (
+              <span className="flex max-w-56 flex-col">
+                <span className="truncate text-body-xs-regular text-secondary">{getClientName(client_id) ?? "–"}</span>
+                {budget_id && (
+                  <Link
+                    href={`/${workspaceSlug}/budgets/${budget_id}/`}
+                    title={`${line_name} · ${budget_name}`}
+                    className="truncate text-caption-md-regular text-tertiary hover:underline"
+                  >
+                    {line_name} · {budget_name}
+                  </Link>
+                )}
               </span>
             ),
           },
         ]),
-    ...(showsLine
+    ...(isInBudget
       ? [
           {
             key: "line",
             content: t("budgets.entry.line"),
-            tdRender: ({ budget_id, budget_name, line_name }: TTimeEntry) => (
-              <span className="flex max-w-48 flex-col text-body-xs-regular text-secondary">
-                <span className="truncate">{line_name ?? "–"}</span>
-                {budget_id && !isInBudget && (
-                  <Link
-                    href={`/${workspaceSlug}/budgets/${budget_id}/`}
-                    className="truncate text-caption-md-regular text-tertiary hover:underline"
-                  >
-                    {budget_name}
-                  </Link>
-                )}
-              </span>
+            tdRender: ({ line_name }: TTimeEntry) => (
+              <span className="block max-w-48 truncate text-body-xs-regular text-secondary">{line_name ?? "–"}</span>
             ),
           },
         ]
