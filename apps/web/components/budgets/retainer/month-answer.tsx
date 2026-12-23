@@ -9,7 +9,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TBudgetDetail, TBudgetPeriod, TEvery, TExtraHours } from "@plane/types";
 import { cn } from "@plane/utils";
 // components
-import { useDuration } from "@/components/time-tracking/helper";
+import { today, useDuration } from "@/components/time-tracking/helper";
 // local imports
 import { Answer } from "../answer";
 import { BudgetBar } from "../budget-bar";
@@ -80,7 +80,10 @@ export function MonthAnswer(props: { budget: TBudgetDetail; period: TBudgetPerio
                 amount: formatMoney(period.extra ?? 0, currency),
                 hours: formatDuration(billed.minutes),
               }),
-            budget.earned !== undefined && t("budgets.left.earned", { amount: formatMoney(budget.earned, currency) }),
+            // Once it's over, all of it is earned
+            period.ends_on >= today() &&
+              budget.earned !== undefined &&
+              t("budgets.left.earned", { amount: formatMoney(budget.earned, currency) }),
           ]}
         />
       )}

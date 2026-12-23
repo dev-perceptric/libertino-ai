@@ -58,6 +58,7 @@ import { usePeriodName } from "./retainer/helper";
 import { MonthDialog } from "./retainer/month-dialogs";
 import { MonthSwitch } from "./retainer/month-switch";
 import { RetainerBadges } from "./retainer/retainer-badge";
+import { isMonthOver } from "./retainer/terms";
 import { LineQuestionDialog } from "./lines/line-question";
 import { LinesTable } from "./lines/lines-table";
 import { useBudgetChanges } from "./use-budget-changes";
@@ -123,12 +124,13 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
   const hasMonth = Boolean(every && period) && tab !== "history";
   const isPaused = Boolean(budget?.paused_from && !(budget.paused_until && budget.paused_until < reader.today));
   const days = [budget?.starts_on, budget?.ends_on].map((day) => (day ? formatDay(day) : "…"));
+  const hasStarted = Boolean(budget?.starts_on && budget.starts_on <= reader.today);
   const facts = budget && [
     budget.number,
     budget.client_name,
     budget.project_name ?? t("budgets.list.no_project"),
-    every && budget.starts_on && t("retainers.since", { every, date: formatDay(budget.starts_on) }),
-    every && !budget.starts_on && t(`retainers.every.${every}`),
+    every && hasStarted && budget.starts_on && t("retainers.since", { every, date: formatDay(budget.starts_on) }),
+    every && !hasStarted && t(`retainers.every.${every}`),
     !isRetainer && (budget.starts_on || budget.ends_on) && days.join(" – "),
     budget.po_number && `${t("budgets.edit.po_number")}: ${budget.po_number}`,
     budget.owner_name,
@@ -310,7 +312,7 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
               <div className="flex flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <h1 className="min-w-0 text-h4-semibold break-words text-primary">{budget.name}</h1>
-                  <AttentionBadge budget={budget} />
+                  {!isMonthOver(budget, reader.today) && <AttentionBadge budget={budget} />}
                   <RetainerBadges budget={budget} today={reader.today} />
                 </div>
                 <p className="text-body-sm-regular text-tertiary">{facts.filter(Boolean).join(" · ")}</p>
@@ -341,7 +343,11 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                   )}
                   <div
                     aria-busy={isLoading}
-                    className={cn(hasMonth && "-mt-2", "transition-opacity", isLoading && "opacity-60")}
+                    className={cn(
+                      hasMonth && "-mt-2",
+                      "w-full transition-opacity motion-reduce:transition-none",
+                      isLoading && "opacity-60"
+                    )}
                   >
                     <TabsPanel value="left">
                       <div className="pt-6">

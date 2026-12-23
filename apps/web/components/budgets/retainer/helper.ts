@@ -11,7 +11,7 @@ import type { TBudget, TEvery } from "@plane/types";
 // components
 import { getIntlLocale, parseDay, today, useDuration } from "@/components/time-tracking/helper";
 // local imports
-import { useHoursLabel } from "../helper";
+import { useDay, useHoursLabel } from "../helper";
 import type { TPeriodDates } from "./period-name";
 import { getPeriodName as writePeriodName } from "./period-name";
 
@@ -34,12 +34,14 @@ export const usePeriodName = () => {
 export const useBudgetLabel = () => {
   const { t } = useTranslation();
   const formatDuration = useDuration();
+  const formatDay = useDay();
   const getHoursLabel = useHoursLabel();
   const getPeriodName = usePeriodName();
   return useCallback(
-    (budget: Pick<TBudget, "every" | "period" | "used_minutes" | "left_minutes">) => {
-      const { every, period, used_minutes, left_minutes } = budget;
-      if (!every || !period) return getHoursLabel(budget);
+    (budget: Pick<TBudget, "every" | "period" | "starts_on" | "used_minutes" | "left_minutes">) => {
+      const { every, period, starts_on, used_minutes, left_minutes } = budget;
+      if (!every) return getHoursLabel(budget);
+      if (!period) return starts_on ? t("retainers.state.starts", { date: formatDay(starts_on) }) : "–";
       const month = getPeriodName(period, every, true);
       if (left_minutes === null)
         return t("retainers.list.used", { hours: formatDuration(used_minutes), period: month });
@@ -48,6 +50,6 @@ export const useBudgetLabel = () => {
         period: month,
       });
     },
-    [t, formatDuration, getHoursLabel, getPeriodName]
+    [t, formatDay, formatDuration, getHoursLabel, getPeriodName]
   );
 };

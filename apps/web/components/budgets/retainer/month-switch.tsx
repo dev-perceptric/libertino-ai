@@ -61,7 +61,11 @@ export function MonthSwitch(props: Props) {
   };
 
   return (
-    <div role="group" aria-label={t("retainers.switch.label")} className="flex min-h-8 flex-wrap items-center gap-1">
+    <div
+      role="group"
+      aria-label={t("retainers.switch.label")}
+      className="-ms-1.5 flex min-h-8 flex-wrap items-center gap-1"
+    >
       {renderStep(steps.previous)}
       <h2 aria-live="polite" className="min-w-28 text-center text-body-md-semibold text-primary">
         {getPeriodName(period, every)}

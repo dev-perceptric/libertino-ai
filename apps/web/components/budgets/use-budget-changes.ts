@@ -44,6 +44,9 @@ export type TLineQuestion =
   | (TYesOrNo & { answer: (goesOn: boolean) => void })
   | (TFromWhen & { answer: (appliesFrom: TAppliesFrom | undefined) => void });
 
+/** The line with the terms of its next month, which is where most changes go. */
+const withUpcoming = (line: TBudgetLine): TBudgetLine => ({ ...line, ...line.upcoming });
+
 type TRequest = (params: TBudgetReader) => Promise<TBudgetDetail>;
 
 /** Saves changes to one budget, one after another, and shows the budget the server answers with. */
@@ -177,9 +180,9 @@ export const useBudgetChanges = (
             show(conflict.budget);
             const latest = conflict.budget.lines.find(({ id }) => id === seen.id);
             if (!latest) return "dropped";
-            const theirs = getText(latest);
+            const theirs = getText(withUpcoming(latest));
             // They changed something else on this line, so both can stay
-            const isSame = theirs === getText(base);
+            const isSame = theirs === getText(withUpcoming(base));
             const yours = getText({ ...latest, ...change } as TBudgetLine);
             if (!isSame && !(await ask({ kind: "changed", name: conflict.changed_by, yours, theirs })))
               return "dropped";

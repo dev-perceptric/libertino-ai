@@ -1,7 +1,6 @@
 {
   "retainers": {
     "every": {
-      "label": "How often",
       "week": "Every week",
       "month": "Every month",
       "quarter": "Every quarter",
