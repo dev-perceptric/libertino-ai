@@ -258,5 +258,5 @@ def pause(automation, reason, **detail):
         rule.state, rule.pause_reason, rule.pause_detail = AutomationState.PAUSED, reason, detail
         rule.version += 1
         rule.save()
-        write_version(rule, ["off"], None)
+        write_version(rule, ["off"], None, was=AutomationState.ON.value)
         transaction.on_commit(lambda: say_about(rule, reason))

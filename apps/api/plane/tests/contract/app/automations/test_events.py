@@ -19,6 +19,7 @@ from plane.db.models import (
     TimeEntry,
     Timer,
 )
+from plane.utils.automations.engine import pause
 
 from .helpers import (
     BASE,
@@ -26,6 +27,7 @@ from .helpers import (
     add_request,
     add_rule,
     api,
+    content,
     tell,
 )
 
@@ -155,3 +157,40 @@ def test_a_new_client_is_recorded(ws, tess, web, after):
         after(tess, "post", "/clients/", {"name": "Dune", "email": "di@dune.test", "project_id": str(web.id)}, 201)
     company = ClientCompany.objects.get(name="Dune")
     recorded.assert_called_once_with(company, "created", actor=tess)
+
+
+class TestHistoryOfRules:
+    """Whatever happens to a rule is in the workspace's history: that it changed and where, never what it says."""
+
+    @pytest.fixture
+    def recorded(self):
+        with mock.patch("plane.utils.automations.rules.record_activity") as patched:
+            yield lambda: [
+                (
+                    call.args[1],
+                    call.kwargs["actor"],
+                    [(change.field, change.old, change.new) for change in call.kwargs.get("changes", ())],
+                )
+                for call in patched.call_args_list
+            ]
+
+    def test_from_made_to_deleted(self, tess, after, recorded):
+        body = content("work_item.created", [tell(tess)])
+        made = after(tess, "post", "/automations/", body, 201).data
+        path = f"/automations/{made['id']}/"
+        after(tess, "patch", path, {"name": "Better", "actions": [tell(tess, text="Hi")], "version": 1})
+        after(tess, "patch", path, {"state": "on"})
+        after(tess, "patch", path, {"state": "on"})
+        after(tess, "patch", path, {"state": "off"})
+        after(tess, "delete", path, status=204)
+        assert recorded() == [
+            ("created", tess, []),
+            ("updated", tess, [("name", None, None), ("then", None, None)]),
+            ("updated", tess, [("state", "off", "on")]),
+            ("updated", tess, [("state", "on", "off")]),
+            ("deleted", tess, []),
+        ]
+
+    def test_a_rule_that_pauses_itself(self, tess, ws, recorded):
+        pause(add_rule(tess, ws, actions=[tell(tess)]), "failing")
+        assert recorded() == [("updated", None, [("state", "on", "paused")])]
