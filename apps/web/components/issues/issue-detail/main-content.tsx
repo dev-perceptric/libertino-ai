@@ -15,6 +15,9 @@ import { useTranslation } from "@plane/i18n";
 import type { TNameDescriptionLoader } from "@plane/types";
 import { EFileAssetType, EIssueServiceType } from "@plane/types";
 // components
+import { CatchUpButton } from "@/components/ai/catch-up-button";
+import { markAsTaken } from "@/components/ai/text";
+import { WriteButton } from "@/components/ai/write-button";
 import { ClientRequestAnswersCard } from "@/components/client-portal/team/request-answers-card";
 import { DescriptionVersionsRoot } from "@/components/core/description-versions";
 import { DescriptionInput } from "@/components/editor/rich-text/description-input";
@@ -126,6 +129,13 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
             </div>
             <div className="flex shrink-0 items-center gap-3">
               <NameDescriptionUpdateStatus isSubmitting={isSubmitting} />
+              <CatchUpButton
+                workspaceSlug={workspaceSlug}
+                projectId={issue.project_id}
+                recordType="work_item"
+                recordId={issue.id}
+                name={issue.name}
+              />
             </div>
           </div>
 
@@ -204,6 +214,22 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
               currentUser={currentUser}
               disabled={isArchived}
             />
+          )}
+          {isEditable && !isArchived && descriptionState === "loaded" && (
+            <div className="mr-auto">
+              <WriteButton
+                workspaceSlug={workspaceSlug}
+                projectId={issue.project_id}
+                place="description"
+                workItemId={issue.id}
+                look="text"
+                getHtml={() => editorRef.current?.getDocument().html ?? ""}
+                onTake={(html, actionId) => {
+                  editorRef.current?.setEditorValue(html, true);
+                  void markAsTaken(workspaceSlug, actionId, "work_item", issue.id);
+                }}
+              />
+            </div>
           )}
           {isEditable && (
             <DescriptionVersionsRoot

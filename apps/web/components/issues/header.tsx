@@ -17,6 +17,7 @@ import { EIssuesStoreType } from "@plane/types";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { Header } from "@plane/blocks/layout";
 // components
+import { NotesButton } from "@/components/ai/notes-button";
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { CountChip } from "@/components/common/count-chip";
 // constants
@@ -38,7 +39,7 @@ export const IssuesHeader = observer(function IssuesHeader() {
   const projectCrumb = useProjectCrumbProps(workspaceSlug?.toString(), projectId?.toString());
   // store hooks
   const {
-    issues: { getGroupIssueCount },
+    issues: { getGroupIssueCount, fetchIssuesWithExistingPagination },
   } = useIssues(EIssuesStoreType.PROJECT);
   // i18n
   const { t } = useTranslation();
@@ -117,6 +118,15 @@ export const IssuesHeader = observer(function IssuesHeader() {
             canUserCreateIssue={canUserCreateIssue}
           />
         </div>
+        {canUserCreateIssue && workspaceSlug && projectId && (
+          <NotesButton
+            workspaceSlug={workspaceSlug.toString()}
+            projectId={projectId.toString()}
+            onAdded={() =>
+              void fetchIssuesWithExistingPagination(workspaceSlug.toString(), projectId.toString(), "mutation")
+            }
+          />
+        )}
         {canUserCreateIssue && (
           <Button
             variant="primary"
