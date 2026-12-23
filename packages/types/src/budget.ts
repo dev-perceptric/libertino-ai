@@ -112,6 +112,11 @@ export type TBudget = TBudgetHours &
     /** What's used in two parts: of the planned hours or the total, and on lines that have none */
     used_of_planned_minutes: number;
     used_open_minutes: number;
+    /** On lines that are used up, on top of the planned hours. It never comes off what's left on other lines */
+    over_minutes: number;
+    /** Work that isn't billed. The client doesn't read about it, so it isn't in the planned hours */
+    included_minutes: number | null;
+    included_left_minutes: number | null;
     used_of_total?: string;
     used_open?: string;
     po_number?: string;

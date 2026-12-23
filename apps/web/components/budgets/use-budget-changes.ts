@@ -28,8 +28,9 @@ import { getFeeChange, getMonthsToChange, hasTerms } from "./retainer/terms";
 
 const budgetService = new BudgetService();
 
-/** `failed` keeps what someone typed on screen. `dropped` means they chose to leave the line as it is. */
-export type TSaveResult = "saved" | "dropped" | "failed";
+/** `failed` keeps what someone typed on screen. `cancelled` means they went back at a question, so a form stays open.
+ * With `dropped` there's nothing left to save: they kept what someone else wrote, or the line is gone. */
+export type TSaveResult = "saved" | "cancelled" | "dropped" | "failed";
 
 type TYesOrNo =
   | { kind: "changed"; name: string; yours: string; theirs: string }
@@ -45,7 +46,7 @@ export type TLineQuestion =
   | (TFromWhen & { answer: (appliesFrom: TAppliesFrom | undefined) => void });
 
 /** The line with the terms of its next month, which is where most changes go. */
-const withUpcoming = (line: TBudgetLine): TBudgetLine => ({ ...line, ...line.upcoming });
+export const withUpcoming = (line: TBudgetLine): TBudgetLine => ({ ...line, ...line.upcoming });
 
 type TRequest = (params: TBudgetReader) => Promise<TBudgetDetail>;
 
@@ -146,8 +147,10 @@ export const useBudgetChanges = (
       const isWholeLine = "billing" in change || "unit" in change;
       const fee = isRetainer ? getFeeChange(budget, seen, change) : undefined;
       let appliesFrom: TAppliesFrom | undefined = isWholeLine ? "current" : "next";
-      if (isRetainer && !isWholeLine && hasTerms(change)) appliesFrom = await askFromWhen(fee);
-      if (!appliesFrom) return "dropped";
+      // A line that comes back can also wait for the next month, unless it's still in this one
+      const isBack = change.is_closed === false && !seen.month;
+      if (isRetainer && !isWholeLine && (hasTerms(change) || isBack)) appliesFrom = await askFromWhen(fee);
+      if (!appliesFrom) return "cancelled";
 
       const send = () =>
         enqueue(async (params) => {
@@ -189,7 +192,7 @@ export const useBudgetChanges = (
             base = latest;
             isConfirmed = false;
           } else if (conflict?.code === "price_change") {
-            if (!(await askAboutPrice(conflict))) return "dropped";
+            if (!(await askAboutPrice(conflict))) return "cancelled";
             isConfirmed = true;
           } else {
             showTimeError(t("budgets.failed"), error, t("client_portal.common.try_again"));

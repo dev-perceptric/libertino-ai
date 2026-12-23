@@ -39,9 +39,11 @@ import { useBudgets } from "@/hooks/use-budgets";
 // local imports
 import { AttentionBadge } from "./attention-badge";
 import { BudgetBar } from "./budget-bar";
-import { useDay, useMoney, useMoneyLabel } from "./helper";
+import { getBarMinutes, useDay, useMoney, useMoneyLabel } from "./helper";
 import { NewBudgetWizard } from "./new-budget-wizard";
 import { useBudgetLabel, usePeriodName } from "./retainer/helper";
+import { RetainerBadges } from "./retainer/retainer-badge";
+import { isPausedOn } from "./retainer/terms";
 
 const ALL = "all";
 const STATES: (TBudgetState | typeof ALL)[] = ["active", "finished", ALL];
@@ -80,6 +82,11 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
     <Button variant="primary" size="md" stretch="auto" label={t("budgets.new")} onClick={() => setIsWizardOpen(true)} />
   );
 
+  const day = today();
+  /** In a pause nothing is left to use, whatever the last month ended with. */
+  const renderHours = (budget: TBudget) =>
+    isPausedOn(budget, day) ? <RetainerBadges budget={budget} today={day} /> : getHoursLabel(budget);
+
   const columns: DataTableColumn<TBudget>[] = [
     {
       key: "name",
@@ -97,7 +104,7 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
           </span>
           {/* On a phone the other columns are out of sight, and this is what people come for */}
           <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 sm:hidden">
-            <span className="text-body-xs-regular text-secondary tabular-nums">{getHoursLabel(budget)}</span>
+            <span className="text-body-xs-regular text-secondary tabular-nums">{renderHours(budget)}</span>
             <AttentionBadge budget={budget} />
           </span>
         </span>
@@ -108,12 +115,12 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
       content: t("budgets.list.hours"),
       tdRender: (budget) => (
         <span className="flex w-44 flex-col gap-1.5 py-1">
-          <span className="text-body-xs-regular whitespace-normal text-secondary tabular-nums">
-            {getHoursLabel(budget)}
+          <span className="flex flex-wrap gap-1 text-body-xs-regular whitespace-normal text-secondary tabular-nums">
+            {renderHours(budget)}
           </span>
-          {budget.planned_minutes !== null && (
+          {budget.planned_minutes !== null && !isPausedOn(budget, day) && (
             <BudgetBar
-              used={budget.used_of_planned_minutes}
+              used={getBarMinutes(budget)}
               total={budget.planned_minutes}
               nearly={budget.warn_first}
               label={`${budget.name}: ${getHoursLabel(budget)}`}
@@ -135,13 +142,20 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
             tdRender: ({ used, left, total, currency, used_of_total, used_open, every, period }: TBudget) => {
               if (used === undefined) return <span className="text-body-xs-regular text-tertiary">–</span>;
               // The fee of a month is the same however much is used of it
-              if (every && period && total)
+              if (every && period?.fee)
                 return (
-                  <span className="text-body-xs-regular text-secondary tabular-nums">
-                    {t("retainers.answer.fee", {
-                      amount: formatMoney(total, currency),
-                      period: getPeriodName(period, every, true),
-                    })}
+                  <span className="flex min-w-36 flex-col whitespace-normal tabular-nums">
+                    <span className="text-body-xs-regular text-secondary">
+                      {t("retainers.answer.fee", {
+                        amount: formatMoney(period.fee, currency),
+                        period: getPeriodName(period, every, true),
+                      })}
+                    </span>
+                    {Number(period.extra) > 0 && (
+                      <span className="text-caption-md-regular text-tertiary">
+                        {t("retainers.answer.extra", { amount: formatMoney(period.extra ?? 0, currency) })}
+                      </span>
+                    )}
                   </span>
                 );
               return (

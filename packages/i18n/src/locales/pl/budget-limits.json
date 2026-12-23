@@ -1,8 +1,10 @@
 {
   "budget_limits": {
     "notify": {
-      "first": "{line} ({budget}): wykorzystano {percent}%",
-      "second": "{line} ({budget}): wszystko wykorzystane"
+      "first": "{line}: wykorzystano {percent}% ({budget})",
+      "first_in": "{line}: wykorzystano {percent}%, {period} ({budget})",
+      "second": "{line}: wszystko wykorzystane ({budget})",
+      "second_in": "{line}: wszystko wykorzystane, {period} ({budget})"
     },
     "when": {
       "label": "Gdy się wyczerpie",
@@ -53,6 +55,7 @@
       "title": "Co może zobaczyć {client}?",
       "nothing": "Nic",
       "nothing_description": "Tego budżetu nie ma w portalu klienta.",
+      "starts_over": "{client} nie zobaczy nic z tego budżetu, dopóki go nie udostępnisz.",
       "hours": "Godziny",
       "hours_description": "Co uzgodniono, ile wykorzystano i na co.",
       "money": "Godziny i kwoty",
@@ -61,7 +64,7 @@
       "notes": "Udostępnij notatki do wpisów czasu",
       "notes_description": "Tylko notatki napisane od teraz.",
       "emails": "Wyślij e-mail przy {first}% i {second}%",
-      "emails_description": "Gdy pozycja osiągnie ten poziom.",
+      "emails_description": "Gdy klient wykorzysta taką część wszystkich swoich godzin.",
       "never": "Klient nigdy nie widzi planowanych godzin, limitów, kosztów ani godzin gratis.",
       "preview": "Zobacz jako {client}",
       "nobody": "Nikt z firmy {client} nie dołączył jeszcze do portalu.",

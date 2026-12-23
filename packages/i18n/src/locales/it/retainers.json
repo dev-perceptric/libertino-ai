@@ -65,6 +65,7 @@
       "used": "{hours} usate",
       "nobody_pays": "{hours} regalate",
       "extra_billed": "+ {amount} per {hours} extra",
+      "extra": "+ {amount} extra",
       "extra_hours": "{hours} fatturate come extra",
       "from_next": "{hours} si tolgono da {period}",
       "fee": "{amount} per {period}",

@@ -23,6 +23,7 @@ import { useMoney } from "@/components/budgets/helper";
 import { usePeriodName } from "@/components/budgets/retainer/helper";
 import { MonthSwitch } from "@/components/budgets/retainer/month-switch";
 import { MonthsChart } from "@/components/budgets/retainer/months-chart";
+import { hasHours } from "@/components/budgets/retainer/terms";
 import { addDays, getPeriodOf } from "@/components/budgets/retainer/period-name";
 import { LoadErrorRow } from "@/components/common/load-error-row";
 import { PageHead } from "@/components/core/page-title";
@@ -96,6 +97,8 @@ function BudgetAnswer(props: { budget: TPortalBudget }) {
               }),
               getOwn(),
               getExtra(),
+              hours.used_open_minutes > 0 &&
+                t("portal_budget.used_open", { hours: formatDuration(hours.used_open_minutes) }),
             ]
       }
     >
@@ -108,7 +111,7 @@ function BudgetAnswer(props: { budget: TPortalBudget }) {
 
 /** What was agreed, line by line, with amounts for people who handle invoices. */
 function AgreedLines(props: { budget: TPortalBudget }) {
-  const { lines, period, every, currency, money } = props.budget;
+  const { lines, period, every, currency, money, is_paused } = props.budget;
   // hooks
   const { t } = useTranslation();
   const formatDuration = useDuration();
@@ -121,10 +124,18 @@ function AgreedLines(props: { budget: TPortalBudget }) {
     const { available_minutes: available, used_minutes: used = 0, left_minutes: left = 0 } = line;
     if (available == null) return t("portal_budget.so_far", { hours: formatDuration(used) });
     const isUsedUp = (left ?? 0) <= 0;
+    const extra = line.extra_minutes ?? 0;
     return [
       t("portal_budget.used_of", { used: formatDuration(used), total: formatDuration(Math.max(0, available)) }),
-      isUsedUp ? t("portal_budget.line_used_up") : t("portal_budget.line_left", { hours: formatDuration(left ?? 0) }),
-    ].join(" · ");
+      isUsedUp && t("portal_budget.line_used_up"),
+      // In a pause the hours of the last month can't be used anymore
+      !isUsedUp &&
+        !(is_paused && !period?.next_id) &&
+        t("portal_budget.line_left", { hours: formatDuration(left ?? 0) }),
+      extra > 0 && t("portal_budget.extra", { hours: formatDuration(extra) }),
+    ]
+      .filter(Boolean)
+      .join(" · ");
   };
   const renderAmount = (amount: string | null | undefined) =>
     currency && amount ? (
@@ -245,7 +256,7 @@ export function PortalBudgetPage(props: { budgetId: string; isOnly?: boolean }) 
               )}
               <BudgetAnswer budget={budget} />
             </div>
-            {every && period && periods && periods.length > 1 && (
+            {every && period && periods && periods.length > 1 && budget.hours && hasHours(periods) && (
               <MonthsChart
                 title={t("portal_budget.months")}
                 periods={periods}

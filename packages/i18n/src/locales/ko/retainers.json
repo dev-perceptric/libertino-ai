@@ -65,6 +65,7 @@
       "used": "{hours} 사용",
       "nobody_pays": "{hours} 무상 제공",
       "extra_billed": "+ 추가 {hours}에 {amount}",
+      "extra": "+ 추가 {amount}",
       "extra_hours": "{hours} 추가 청구",
       "from_next": "{period}에서 {hours} 차감",
       "fee": "{period} {amount}",

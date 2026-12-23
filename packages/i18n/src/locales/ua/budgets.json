@@ -86,9 +86,11 @@
     "left": {
       "hours_left": "Залишилося {hours}",
       "hours_over": "{hours} понад бюджет",
+      "over_lines": "{hours} понад план у вичерпаних рядках",
       "hours_used": "Використано {hours}",
       "hours_used_of": "Використано {used} із {total}",
       "hours_open": "{hours} у рядках без запланованих годин",
+      "included": "Не оплачується: використано {used} із {total}",
       "money_left": "Залишилося {amount}",
       "money_over": "{amount} понад бюджет",
       "money_used": "Використано {amount}",

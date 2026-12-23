@@ -1,8 +1,10 @@
 {
   "budget_limits": {
     "notify": {
-      "first": "{line} in {budget} ist zu {percent} % verbraucht",
-      "second": "{line} in {budget} ist aufgebraucht"
+      "first": "{line} ist zu {percent} % verbraucht ({budget})",
+      "first_in": "{line} ist für {period} zu {percent} % verbraucht ({budget})",
+      "second": "{line} ist aufgebraucht ({budget})",
+      "second_in": "{line} ist für {period} aufgebraucht ({budget})"
     },
     "when": {
       "label": "Wenn sie aufgebraucht ist",
@@ -53,6 +55,7 @@
       "title": "Was kann {client} sehen?",
       "nothing": "Nichts",
       "nothing_description": "Dieses Budget ist nicht im Kundenportal.",
+      "starts_over": "{client} sieht nichts von diesem Budget, bis Sie es teilen.",
       "hours": "Stunden",
       "hours_description": "Was vereinbart ist, was verbraucht ist und wofür.",
       "money": "Stunden und Beträge",
@@ -61,7 +64,7 @@
       "notes": "Notizen zu Zeiteinträgen teilen",
       "notes_description": "Nur Notizen, die ab jetzt geschrieben werden.",
       "emails": "E-Mail bei {first} % und {second} % senden",
-      "emails_description": "Wenn eine Position so weit ist.",
+      "emails_description": "Wenn so viel von allen Stunden verbraucht ist.",
       "never": "Der Kunde sieht nie geplante Stunden, Limits, Kosten oder verschenkte Stunden.",
       "preview": "Als {client} ansehen",
       "nobody": "Bei {client} ist noch niemand im Portal.",

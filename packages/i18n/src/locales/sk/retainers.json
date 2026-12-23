@@ -65,6 +65,7 @@
       "used": "Využité {hours}",
       "nobody_pays": "{hours} zadarmo",
       "extra_billed": "+ {amount} za {hours} navyše",
+      "extra": "+ {amount} navyše",
       "extra_hours": "{hours} účtované navyše",
       "from_next": "{hours} sa odpočíta ({period})",
       "fee": "{amount} ({period})",

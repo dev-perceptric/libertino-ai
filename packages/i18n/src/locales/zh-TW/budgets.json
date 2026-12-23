@@ -86,9 +86,11 @@
     "left": {
       "hours_left": "剩餘 {hours}",
       "hours_over": "超出 {hours}",
+      "over_lines": "已用完的項目超出 {hours}",
       "hours_used": "已用 {hours}",
       "hours_used_of": "已用 {used}，共 {total}",
       "hours_open": "{hours} 在沒有計畫工時的項目上",
+      "included": "不計費：已用 {used}，共 {total}",
       "money_left": "剩餘 {amount}",
       "money_over": "超出 {amount}",
       "money_used": "已用 {amount}",

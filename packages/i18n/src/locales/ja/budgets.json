@@ -86,9 +86,11 @@
     "left": {
       "hours_left": "残り{hours}",
       "hours_over": "{hours}超過",
+      "over_lines": "使い切った項目で{hours}超過",
       "hours_used": "{hours}使用",
       "hours_used_of": "{total}中{used}使用",
       "hours_open": "予定時間のない項目に{hours}",
+      "included": "請求しない：{total}中{used}使用",
       "money_left": "残り{amount}",
       "money_over": "{amount}超過",
       "money_used": "{amount}使用",

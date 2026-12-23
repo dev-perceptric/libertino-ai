@@ -1,8 +1,10 @@
 {
   "budget_limits": {
     "notify": {
-      "first": "{line} trong {budget} đã dùng {percent}%",
-      "second": "{line} trong {budget} đã dùng hết"
+      "first": "{line} đã dùng {percent}% ({budget})",
+      "first_in": "{line} đã dùng {percent}% cho {period} ({budget})",
+      "second": "{line} đã dùng hết ({budget})",
+      "second_in": "{line} đã dùng hết cho {period} ({budget})"
     },
     "when": {
       "label": "Khi đã dùng hết",
@@ -53,6 +55,7 @@
       "title": "{client} có thể thấy gì?",
       "nothing": "Không gì cả",
       "nothing_description": "Ngân sách này không có trong cổng thông tin của họ.",
+      "starts_over": "{client} không thấy gì về ngân sách này cho đến khi bạn chia sẻ.",
       "hours": "Số giờ",
       "hours_description": "Những gì đã thỏa thuận, đã dùng và dùng vào việc gì.",
       "money": "Số giờ và số tiền",
@@ -61,7 +64,7 @@
       "notes": "Chia sẻ ghi chú của các mục thời gian",
       "notes_description": "Chỉ những ghi chú viết từ bây giờ.",
       "emails": "Gửi email ở mức {first}% và {second}%",
-      "emails_description": "Khi một dòng đạt đến mức đó.",
+      "emails_description": "Khi họ đã dùng chừng đó trong tổng số giờ của mình.",
       "never": "Họ không bao giờ thấy số giờ dự kiến, giới hạn, chi phí hoặc giờ bạn làm miễn phí.",
       "preview": "Xem với tư cách {client}",
       "nobody": "Chưa có ai ở {client} tham gia cổng thông tin.",

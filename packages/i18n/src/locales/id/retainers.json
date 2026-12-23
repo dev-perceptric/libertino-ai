@@ -65,6 +65,7 @@
       "used": "{hours} terpakai",
       "nobody_pays": "{hours} digratiskan",
       "extra_billed": "+ {amount} untuk {hours} tambahan",
+      "extra": "+ {amount} tambahan",
       "extra_hours": "{hours} ditagih sebagai tambahan",
       "from_next": "{hours} dikurangi dari {period}",
       "fee": "{amount} untuk {period}",

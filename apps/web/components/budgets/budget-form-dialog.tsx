@@ -92,6 +92,8 @@ const BudgetForm = observer(function BudgetForm(props: Props) {
   // derived values
   const isRetainer = budget.kind === "retainer";
   const client = clients?.find(({ id }) => id === values.client_id);
+  // What the first client could see doesn't go along to the next one
+  const stopsSharing = values.client_id !== budget.client_id && (budget.client_sees ?? "nothing") !== "nothing";
   const choices = clients?.filter(({ id, archived_at }) => !archived_at || id === budget.client_id) ?? [
     { id: budget.client_id, name: budget.client_name },
   ];
@@ -203,6 +205,7 @@ const BudgetForm = observer(function BudgetForm(props: Props) {
               options={choices.map(({ id, name }) => ({ value: id, label: name }))}
               value={values.client_id}
               error={errors.client_id}
+              hint={stopsSharing ? t("budget_limits.client.starts_over", { client: client?.name ?? "" }) : undefined}
               onValueChange={(id) => id && change({ client_id: id, project_id: null })}
             />
             <SelectField

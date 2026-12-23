@@ -86,9 +86,11 @@
     "left": {
       "hours_left": "{hours} left",
       "hours_over": "{hours} over",
+      "over_lines": "{hours} over on lines that are used up",
       "hours_used": "{hours} used",
       "hours_used_of": "{used} of {total} used",
       "hours_open": "{hours} on lines without planned hours",
+      "included": "Not billed: {used} of {total} used",
       "money_left": "{amount} left",
       "money_over": "{amount} over",
       "money_used": "{amount} used",

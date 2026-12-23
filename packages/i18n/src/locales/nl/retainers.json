@@ -65,6 +65,7 @@
       "used": "{hours} gebruikt",
       "nobody_pays": "{hours} weggegeven",
       "extra_billed": "+ {amount} voor {hours} extra",
+      "extra": "+ {amount} extra",
       "extra_hours": "{hours} extra in rekening gebracht",
       "from_next": "{hours} gaan af van {period}",
       "fee": "{amount} voor {period}",

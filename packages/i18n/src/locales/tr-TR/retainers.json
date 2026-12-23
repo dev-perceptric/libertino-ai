@@ -65,6 +65,7 @@
       "used": "{hours} kullanıldı",
       "nobody_pays": "{hours} ücretsiz verildi",
       "extra_billed": "+ {hours} fazladan için {amount}",
+      "extra": "+ {amount} ek",
       "extra_hours": "{hours} fazladan faturalandı",
       "from_next": "{hours} düşülecek dönem: {period}",
       "fee": "{period} için {amount}",

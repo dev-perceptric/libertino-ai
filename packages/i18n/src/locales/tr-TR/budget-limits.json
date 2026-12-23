@@ -1,8 +1,10 @@
 {
   "budget_limits": {
     "notify": {
-      "first": "{line} ({budget}): %{percent} kullanıldı",
-      "second": "{line} ({budget}): tamamı kullanıldı"
+      "first": "{line}: %{percent} kullanıldı ({budget})",
+      "first_in": "{line}: {period} için %{percent} kullanıldı ({budget})",
+      "second": "{line}: tamamı kullanıldı ({budget})",
+      "second_in": "{line}: {period} için tamamı kullanıldı ({budget})"
     },
     "when": {
       "label": "Tükendiğinde",
@@ -53,6 +55,7 @@
       "title": "{client} ne görebilir?",
       "nothing": "Hiçbir şey",
       "nothing_description": "Bu bütçe müşterinin portalında yok.",
+      "starts_over": "Siz paylaşana kadar {client} bu bütçeden hiçbir şey görmez.",
       "hours": "Saatler",
       "hours_description": "Ne anlaşıldı, ne kullanıldı ve neye harcandı.",
       "money": "Saatler ve tutarlar",
@@ -61,7 +64,7 @@
       "notes": "Süre kayıtlarındaki notları paylaş",
       "notes_description": "Yalnızca bundan sonra yazılan notlar.",
       "emails": "%{first} ve %{second} olduğunda e-posta gönder",
-      "emails_description": "Bir satır o noktaya geldiğinde.",
+      "emails_description": "Tüm saatlerinin bu kadarını kullandıklarında.",
       "never": "Planlanan saatleri, sınırları, maliyetleri veya ücretsiz verdiğiniz saatleri asla görmezler.",
       "preview": "{client} olarak gör",
       "nobody": "{client} tarafından henüz kimse portala katılmadı.",

@@ -1,8 +1,10 @@
 {
   "budget_limits": {
     "notify": {
-      "first": "{line} din {budget}: {percent}% folosit",
-      "second": "{line} din {budget}: s-a epuizat"
+      "first": "{line}: {percent}% folosit ({budget})",
+      "first_in": "{line}: {percent}% folosit pentru {period} ({budget})",
+      "second": "{line}: s-a epuizat ({budget})",
+      "second_in": "{line}: s-a epuizat pentru {period} ({budget})"
     },
     "when": {
       "label": "Când se epuizează",
@@ -53,6 +55,7 @@
       "title": "Ce poate vedea {client}?",
       "nothing": "Nimic",
       "nothing_description": "Acest buget nu este în portalul clientului.",
+      "starts_over": "{client} nu vede nimic din acest buget până nu îl partajați.",
       "hours": "Ore",
       "hours_description": "Ce s-a stabilit, ce s-a folosit și pentru ce.",
       "money": "Ore și sume",
@@ -61,7 +64,7 @@
       "notes": "Partajați notele de la înregistrările de timp",
       "notes_description": "Doar notele scrise de acum înainte.",
       "emails": "Trimiteți un e-mail la {first}% și {second}%",
-      "emails_description": "Când o linie ajunge acolo.",
+      "emails_description": "Când au folosit atât din toate orele lor.",
       "never": "Clientul nu vede niciodată orele planificate, limitele, costurile sau orele oferite gratuit.",
       "preview": "Vedeți ca {client}",
       "nobody": "Nimeni de la {client} nu s-a alăturat încă portalului.",

@@ -86,9 +86,11 @@
     "left": {
       "hours_left": "Осталось {hours}",
       "hours_over": "{hours} сверх бюджета",
+      "over_lines": "{hours} сверх плана в израсходованных строках",
       "hours_used": "Использовано {hours}",
       "hours_used_of": "Использовано {used} из {total}",
       "hours_open": "{hours} в строках без запланированных часов",
+      "included": "Не оплачивается: использовано {used} из {total}",
       "money_left": "Осталось {amount}",
       "money_over": "{amount} сверх бюджета",
       "money_used": "Использовано {amount}",

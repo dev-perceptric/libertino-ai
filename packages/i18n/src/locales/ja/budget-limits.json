@@ -1,8 +1,10 @@
 {
   "budget_limits": {
     "notify": {
-      "first": "{budget}の{line}は{percent}%使用されています",
-      "second": "{budget}の{line}は使い切りました"
+      "first": "{line}は{percent}%使用されています（{budget}）",
+      "first_in": "{period}の{line}は{percent}%使用されています（{budget}）",
+      "second": "{line}は使い切りました（{budget}）",
+      "second_in": "{period}の{line}は使い切りました（{budget}）"
     },
     "when": {
       "label": "使い切ったとき",
@@ -53,6 +55,7 @@
       "title": "{client}に何を見せますか？",
       "nothing": "なし",
       "nothing_description": "この予算はポータルに表示されません。",
+      "starts_over": "共有するまで、{client}にはこの予算が表示されません。",
       "hours": "時間",
       "hours_description": "決めた時間、使った時間、その内容。",
       "money": "時間と金額",
@@ -61,7 +64,7 @@
       "notes": "時間の記録のメモを共有する",
       "notes_description": "これから書くメモだけです。",
       "emails": "{first}%と{second}%でメールを送る",
-      "emails_description": "項目がその割合に達したとき。",
+      "emails_description": "すべての時間のうち、その割合を使ったとき。",
       "never": "予定時間、上限、コスト、無償にした時間は決して表示されません。",
       "preview": "{client}として表示",
       "nobody": "{client}のポータルにはまだ誰も参加していません。",

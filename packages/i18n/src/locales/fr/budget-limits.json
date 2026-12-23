@@ -1,8 +1,10 @@
 {
   "budget_limits": {
     "notify": {
-      "first": "{line} ({budget}) : {percent} % utilisés",
-      "second": "{line} ({budget}) : tout est utilisé"
+      "first": "{line} : {percent} % utilisés ({budget})",
+      "first_in": "{line} : {percent} % utilisés pour {period} ({budget})",
+      "second": "{line} : tout est utilisé ({budget})",
+      "second_in": "{line} : tout est utilisé pour {period} ({budget})"
     },
     "when": {
       "label": "Quand tout est utilisé",
@@ -53,6 +55,7 @@
       "title": "Que peut voir {client} ?",
       "nothing": "Rien",
       "nothing_description": "Ce budget n’est pas dans son portail.",
+      "starts_over": "{client} ne verra rien de ce budget tant que vous ne le partagez pas.",
       "hours": "Les heures",
       "hours_description": "Ce qui a été convenu, ce qui est utilisé et à quoi cela a servi.",
       "money": "Les heures et les montants",
@@ -61,7 +64,7 @@
       "notes": "Partager les notes des entrées de temps",
       "notes_description": "Seulement les notes écrites à partir de maintenant.",
       "emails": "Envoyer un e-mail à {first} % et {second} %",
-      "emails_description": "Quand une ligne atteint ce niveau.",
+      "emails_description": "Quand cette part de toutes ses heures est utilisée.",
       "never": "Le client ne voit jamais les heures prévues, les limites, les coûts ni les heures offertes.",
       "preview": "Voir comme {client}",
       "nobody": "Personne chez {client} n’a encore rejoint le portail.",

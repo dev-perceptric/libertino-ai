@@ -356,7 +356,13 @@ const TimeForm = observer(function TimeForm(props: Props) {
       </DialogMain>
       <DialogActions>
         {full && (
-          <UsedUpActions full={full} busy={busy === "save"} onSave={(data, isSplit) => void save(data, isSplit)} />
+          <UsedUpActions
+            full={full}
+            busy={busy === "save"}
+            onSave={(data, isSplit) => void save(data, isSplit)}
+            cancelLabel={cancelLabel ?? t("time.form.cancel")}
+            onCancel={onClose}
+          />
         )}
         {!full && onThrowAway && (
           <span className="mr-auto">
