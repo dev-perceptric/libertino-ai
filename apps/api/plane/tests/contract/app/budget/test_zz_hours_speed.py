@@ -69,6 +69,7 @@ def test_speed(admin, web, bakery, ws, spent):
     ):
         for _ in range(2):
             _timed(name, lambda: admin.ok("get", url + more))
+    _timed("workspace, plain", lambda: admin.ok("get", "issues/?per_page=100"))
     _timed("workspace", lambda: admin.ok("get", "issues/?per_page=100&with_hours=true"))
     base = f"budgets/{budget['id']}/"
     for path in ("budgets/?with_profit=true", base, f"{base}profit/", f"{base}finish/", "expenses/", "expenses/?state=to_bill"):
