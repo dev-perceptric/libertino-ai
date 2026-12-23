@@ -46,7 +46,8 @@
       "placeholder": "待定人员",
       "time_off": "休假",
       "report": "报告",
-      "automation": "自动化"
+      "automation": "自动化",
+      "deal": "商机"
     },
     "webhooks": {
       "title": "更多记录",

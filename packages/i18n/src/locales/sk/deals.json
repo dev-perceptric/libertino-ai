@@ -27,12 +27,12 @@
       "other": "Iné"
     },
     "value": {
-      "only_hours": "Hodiny podľa potreby",
+      "only_hours": "Hodiny priebežne",
       "a_month": "{amount} mesačne",
       "a_month_open": "{amount} mesačne, bez dátumu ukončenia",
       "a_month_total": "{amount} mesačne, spolu {total}",
       "rough": "{value}, hrubý odhad",
-      "plus_hours": "{value} a k tomu hodiny podľa potreby",
+      "plus_hours": "{value} a k tomu hodiny priebežne",
       "plus_hours_short": "{value} + hodiny",
       "add": "Pridať hrubý odhad",
       "from_services": "Zo služieb nižšie.",

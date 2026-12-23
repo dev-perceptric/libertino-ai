@@ -27,12 +27,12 @@
       "other": "Другое"
     },
     "value": {
-      "only_hours": "Часы по мере надобности",
+      "only_hours": "Часы по факту",
       "a_month": "{amount} в месяц",
       "a_month_open": "{amount} в месяц, без даты окончания",
       "a_month_total": "{amount} в месяц, всего {total}",
       "rough": "{value}, примерная сумма",
-      "plus_hours": "{value} и часы по мере надобности",
+      "plus_hours": "{value} и часы по факту",
       "plus_hours_short": "{value} + часы",
       "add": "Добавить примерную сумму",
       "from_services": "Из услуг ниже.",

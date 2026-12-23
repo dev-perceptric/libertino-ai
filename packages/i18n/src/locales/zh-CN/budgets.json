@@ -278,6 +278,7 @@
       "more": "{count, plural, other {另有 # 个}}"
     },
     "client_rate_description": "只有能查看所有金额的人才能看到此项。",
-    "no_amounts": "您目前无法查看金额。管理员可以在“成员”页面更改。"
+    "no_amounts": "您目前无法查看金额。管理员可以在“成员”页面更改。",
+    "from_deal": "通过 {deal} 售出"
   }
 }

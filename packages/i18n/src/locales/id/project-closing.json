@@ -107,7 +107,9 @@
       "active": "Aktif",
       "archived": "Diarsipkan",
       "filter": "Klien yang ditampilkan",
-      "none_active": "Semua klien diarsipkan. Undang klien untuk memulai lagi atau kembalikan salah satunya."
+      "none_active": "Semua klien diarsipkan. Undang klien untuk memulai lagi atau kembalikan salah satunya.",
+      "refused_deals": "Ada peluang dengan klien ini. Arsipkan saja: peluangnya tetap ada, dan orang-orangnya kehilangan akses.",
+      "refused_deals_archived": "Ada peluang dengan klien ini. Klien ini tetap berada di klien yang diarsipkan."
     }
   }
 }

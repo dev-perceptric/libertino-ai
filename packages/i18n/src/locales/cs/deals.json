@@ -27,12 +27,12 @@
       "other": "Jiné"
     },
     "value": {
-      "only_hours": "Hodiny podle potřeby",
+      "only_hours": "Hodiny průběžně",
       "a_month": "{amount} měsíčně",
       "a_month_open": "{amount} měsíčně, bez data ukončení",
       "a_month_total": "{amount} měsíčně, celkem {total}",
       "rough": "{value}, hrubý odhad",
-      "plus_hours": "{value} a k tomu hodiny podle potřeby",
+      "plus_hours": "{value} a k tomu hodiny průběžně",
       "plus_hours_short": "{value} + hodiny",
       "add": "Přidat hrubý odhad",
       "from_services": "Ze služeb níže.",

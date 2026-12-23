@@ -21,6 +21,9 @@ type Props = {
   onMove: (stage: TDealStage) => void;
 };
 
+/** Where the menu of a card is, for the board that gives it the focus back */
+export const getMenuId = (dealId: string): string => `deal-menu-${dealId}`;
+
 /** A deal on the board. The whole card opens it, and the menu lies on top. */
 export function DealCard(props: Props) {
   const { workspaceSlug, deal, stages, onMove } = props;
@@ -50,7 +53,7 @@ export function DealCard(props: Props) {
           <span className="truncate text-caption-md-regular text-tertiary">{deal.client.name}</span>
         </div>
         {deal.can_edit && (
-          <span className="relative z-1 -mt-1 -mr-1 shrink-0">
+          <span id={getMenuId(deal.id)} className="relative z-1 -mt-1 -mr-1 shrink-0">
             <MoveMenu deal={deal} stages={stages} onMove={onMove} />
           </span>
         )}

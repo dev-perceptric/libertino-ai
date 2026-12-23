@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 // plane imports
 import { useTranslation } from "@plane/i18n";
 import type { IBaseLayoutsBaseGroup, TDeal, TDealBoard, TDealStage } from "@plane/types";
@@ -12,7 +12,7 @@ import type { IBaseLayoutsBaseGroup, TDeal, TDealBoard, TDealStage } from "@plan
 import { BaseKanbanLayout } from "@/components/base-layouts/kanban/layout";
 // local imports
 import { CloseDropZones } from "./close-drop-zone";
-import { DealCard } from "./deal-card";
+import { DealCard, getMenuId } from "./deal-card";
 import { useDealNames, useTotalsText } from "./helper";
 import { StageDot } from "./move-menu";
 import { loseDialog, winWizard } from "./opener";
@@ -31,6 +31,8 @@ const hasOpenEnd = ({ kind, months, amount }: TDeal): boolean =>
 /** The open deals, a column for each stage. */
 export function DealBoard(props: Props) {
   const { workspaceSlug, board, stages, onMove, onShowMore } = props;
+  // refs
+  const movedByMenu = useRef<string>(undefined);
   // hooks
   const names = useDealNames();
   const getTotalsText = useTotalsText();
@@ -54,10 +56,23 @@ export function DealBoard(props: Props) {
     count,
   }));
 
+  // A card that changes column is drawn anew, so someone on the keyboard would lose their place
+  useEffect(() => {
+    if (!movedByMenu.current) return;
+    const place = document.getElementById(getMenuId(movedByMenu.current));
+    movedByMenu.current = undefined;
+    place?.querySelector("button")?.focus();
+  }, [board]);
+
   const handleDrop = async (dealId: string, _before: string | null, _from: string, stageId: string): Promise<void> => {
     const deal = deals[dealId];
     const stage = stages.find(({ id }) => id === stageId);
     if (deal && stage) onMove(deal, stage);
+  };
+
+  const handleMenuMove = (deal: TDeal, stage: TDealStage): void => {
+    movedByMenu.current = deal.id;
+    onMove(deal, stage);
   };
 
   const handleWon = useCallback(
@@ -110,7 +125,7 @@ export function DealBoard(props: Props) {
           <p className="px-3 py-6 text-center text-body-xs-regular text-tertiary">{t("deals.board.empty_stage")}</p>
         )}
         renderItem={(deal) => (
-          <DealCard workspaceSlug={workspaceSlug} deal={deal} stages={stages} onMove={(stage) => onMove(deal, stage)} />
+          <DealCard workspaceSlug={workspaceSlug} deal={deal} stages={stages} onMove={(stage) => handleMenuMove(deal, stage)} />
         )}
       />
       <CloseDropZones onWon={handleWon} onLost={handleLost} />

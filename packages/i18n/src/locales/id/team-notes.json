@@ -1,0 +1,67 @@
+{
+  "team_notes": {
+    "placeholder": "Tulis catatan. Ketik @ untuk menyebut seseorang.",
+    "save": "Simpan catatan",
+    "edit": "Edit",
+    "edited": "Diedit",
+    "delete": "Hapus",
+    "delete_title": "Hapus catatan ini?",
+    "delete_text": "File-filenya juga hilang.",
+    "not_saved": "Catatan tidak tersimpan",
+    "not_deleted": "Catatan tidak terhapus",
+    "empty": "Belum ada apa-apa di sini. Tuliskan apa yang sudah disepakati.",
+    "empty_reading": "Belum ada yang terjadi di sini.",
+    "former": "Mantan rekan tim",
+    "cant_see": {
+      "title": "{names} tidak dapat membuka peluang ini",
+      "can_add": "Tambahkan mereka agar dapat membaca catatan Anda. Mereka akan melihat seluruh peluang, termasuk jumlah uangnya.",
+      "no_amounts": "Admin dapat memberi {names} akses ke jumlah uang di halaman Anggota.",
+      "add": "Tambahkan {names} dan simpan",
+      "save_without": "Simpan tanpa memberi tahu {names}"
+    },
+    "events": {
+      "created": "{name} menambahkan {title}",
+      "updated": "{name} mengubah {title}",
+      "deleted": "{name} menghapus {title}",
+      "started": "{name} memulai pekerjaan {title}",
+      "joined": "{title} bergabung ke portal",
+      "sent": "{name} mengirim {title}",
+      "answered": "{name} menjawab {title}",
+      "person_removed": "{name} menghapus data seseorang",
+      "moved": "{name} memindahkan peluang dari {from} ke {to}",
+      "step_done": "{name} menyelesaikan ini: {step}",
+      "step_reopened": "{name} membuka lagi langkah ini: {step}",
+      "changed": "{name} mengubah {field} pada {title}"
+    },
+    "fields": {
+      "name": "nama",
+      "client": "klien",
+      "owner": "penanggung jawab",
+      "kind": "jenis",
+      "months": "jumlah bulan",
+      "chance": "kemungkinan",
+      "rough_value": "nilai perkiraan",
+      "expected_close": "perkiraan penutupan",
+      "source": "asal",
+      "main_contact": "kontak utama",
+      "people": "orang",
+      "currency": "mata uang",
+      "project": "proyek",
+      "starts_on": "hari pertama",
+      "ends_on": "hari terakhir",
+      "po_number": "nomor PO",
+      "note": "catatan pribadi",
+      "state": "status",
+      "stage": "tahap",
+      "email": "alamat email",
+      "company_id": "perusahaan",
+      "job_title": "jabatan",
+      "phone": "nomor telepon",
+      "website": "situs web",
+      "monthly_hours": "jam per bulan"
+    },
+    "notify": {
+      "mention": "{actor} menyebut Anda dalam catatan tentang {record}"
+    }
+  }
+}

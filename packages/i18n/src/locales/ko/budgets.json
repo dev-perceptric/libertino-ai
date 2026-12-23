@@ -278,6 +278,7 @@
       "more": "{count, plural, other {외 #개}}"
     },
     "client_rate_description": "모든 금액을 볼 수 있는 사람만 볼 수 있습니다.",
-    "no_amounts": "아직 금액을 볼 수 없습니다. 관리자가 멤버 페이지에서 변경할 수 있습니다."
+    "no_amounts": "아직 금액을 볼 수 없습니다. 관리자가 멤버 페이지에서 변경할 수 있습니다.",
+    "from_deal": "{deal} 거래로 판매됨"
   }
 }

@@ -27,12 +27,12 @@
       "other": "Otro"
     },
     "value": {
-      "only_hours": "Horas según se necesiten",
+      "only_hours": "Horas según se trabaje",
       "a_month": "{amount} al mes",
       "a_month_open": "{amount} al mes, sin fecha de fin",
       "a_month_total": "{amount} al mes, {total} en total",
       "rough": "{value}, un valor aproximado",
-      "plus_hours": "{value}, más las horas que se necesiten",
+      "plus_hours": "{value}, más las horas que se trabajen",
       "plus_hours_short": "{value} + horas",
       "add": "Agregar un valor aproximado",
       "from_services": "De los servicios de abajo.",

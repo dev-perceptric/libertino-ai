@@ -27,12 +27,12 @@
       "other": "Anders"
     },
     "value": {
-      "only_hours": "Uren naar gebruik",
+      "only_hours": "Uren naar behoefte",
       "a_month": "{amount} per maand",
       "a_month_open": "{amount} per maand, zonder einddatum",
       "a_month_total": "{amount} per maand, {total} in totaal",
       "rough": "{value}, een ruwe waarde",
-      "plus_hours": "{value}, plus uren naar gebruik",
+      "plus_hours": "{value}, plus uren naar behoefte",
       "plus_hours_short": "{value} + uren",
       "add": "Ruwe waarde toevoegen",
       "from_services": "Uit de diensten hieronder.",
@@ -140,18 +140,18 @@
       "failed": "De weergave is niet opgeslagen",
       "delete": "Weergave verwijderen",
       "delete_title": "{name} verwijderen?",
-      "delete_text": "Uw deals blijven zoals ze zijn.",
+      "delete_text": "Je deals blijven zoals ze zijn.",
       "delete_shared": "De weergave verdwijnt voor iedereen. De deals blijven zoals ze zijn.",
       "not_deleted": "De weergave is niet verwijderd"
     },
     "empty": {
       "title": "Nog geen deals",
-      "description": "Voeg de volgende klus toe waarover u in gesprek bent. U ziet hoe elke deal ervoor staat en wat u nu moet doen.",
+      "description": "Voeg de volgende klus toe waarover je in gesprek bent. Je ziet hoe elke deal ervoor staat en wat je nu moet doen.",
       "no_match": "Geen deals passen bij deze filters."
     },
     "missing": {
-      "title": "Deze deal bestaat niet of is niet met u gedeeld.",
-      "action": "Naar uw deals"
+      "title": "Deze deal bestaat niet of is niet met jou gedeeld.",
+      "action": "Naar je deals"
     },
     "export": {
       "action": "Downloaden als CSV",
@@ -187,15 +187,15 @@
       "action": "Mensen",
       "title": "Wie werkt er nog meer aan deze deal?",
       "description": "Zij kunnen de deal openen, notities schrijven en hun eigen volgende stappen afvinken.",
-      "none": "Er zit nog niemand anders in uw team.",
+      "none": "Er zit nog niemand anders in je team.",
       "with": "met {names}"
     },
     "retainer": {
       "action": "Retainer van maken",
       "change": "Wijzigen",
       "change_title": "Retainer wijzigen",
-      "description": "Uw klant betaalt elke maand hetzelfde bedrag.",
-      "from_services": "Uw diensten komen samen op {amount} per maand.",
+      "description": "Je klant betaalt elke maand hetzelfde bedrag.",
+      "from_services": "Je diensten komen samen op {amount} per maand.",
       "amount": "Hoeveel is het per maand? ({currency})",
       "months": "Voor hoeveel maanden?",
       "months_invalid": "Typ een heel getal van 1 tot {most}.",
@@ -221,10 +221,10 @@
       "activity": "Activiteit"
     },
     "services": {
-      "empty_title": "Wat verkoopt u?",
+      "empty_title": "Wat verkoop je?",
       "empty_description": "Voeg de eerste dienst toe. De prijs wordt de waarde van deze deal.",
       "none": "Er zijn geen diensten toegevoegd.",
-      "won": "Deze deal is gewonnen. Wijzigingen doet u nu in het budget.",
+      "won": "Deze deal is gewonnen. Wijzigingen doe je nu in het budget.",
       "open_budget": "Budget openen"
     },
     "steps": {
@@ -263,14 +263,14 @@
       "lead_keeps": "Laat dit leeg om de projectleider te behouden.",
       "same_lead": "Zo laten",
       "start_question": "Wanneer begint het?",
-      "first_month": "De eerste maand is kort. Hoe wilt u die berekenen?",
+      "first_month": "De eerste maand is kort. Hoe wil je die berekenen?",
       "first_month_days": "Die heeft {days} van {all} dagen.",
       "first_month_full": "Volledig, {amount}",
       "first_month_by_day": "Per dag, {amount}",
       "invite_question": "Wie mag in het klantportaal?",
-      "invite_hint": "Zij krijgen direct hierna een e-mail. U kunt ze ook later uitnodigen.",
+      "invite_hint": "Zij krijgen direct hierna een e-mail. Je kunt ze ook later uitnodigen.",
       "only_mark": "Alleen markeren als gewonnen",
-      "only_mark_hint": "U kunt het werk later starten vanuit de deal.",
+      "only_mark_hint": "Je kunt het werk later starten vanuit de deal.",
       "done": "{deal} is gewonnen",
       "started": "Het werk aan {deal} kan beginnen",
       "ready": "Het project staat klaar en het budget telt vanaf {date}.",
@@ -310,7 +310,7 @@
       "pick_stage": "Kies een fase",
       "not_removed": "De fase is niet weggehaald",
       "reasons": "Waarom deals eindigen",
-      "reasons_description": "U kiest hier een van als u een deal markeert als verloren.",
+      "reasons_description": "Je kiest hier een van als je een deal markeert als verloren.",
       "reason_name": "Naam van de reden",
       "new_reason": "Nieuwe reden",
       "add_reason": "Reden toevoegen",

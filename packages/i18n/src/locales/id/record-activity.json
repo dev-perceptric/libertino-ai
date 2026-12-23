@@ -46,7 +46,8 @@
       "placeholder": "Posisi kosong",
       "time_off": "Cuti",
       "report": "Laporan",
-      "automation": "Otomatisasi"
+      "automation": "Otomatisasi",
+      "deal": "Peluang"
     },
     "webhooks": {
       "title": "Catatan lainnya",

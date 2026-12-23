@@ -27,12 +27,12 @@
       "other": "Інше"
     },
     "value": {
-      "only_hours": "Години за потреби",
+      "only_hours": "Години за фактом",
       "a_month": "{amount} на місяць",
       "a_month_open": "{amount} на місяць, без дати завершення",
       "a_month_total": "{amount} на місяць, разом {total}",
       "rough": "{value}, приблизна сума",
-      "plus_hours": "{value} і години за потреби",
+      "plus_hours": "{value} і години за фактом",
       "plus_hours_short": "{value} + години",
       "add": "Додати приблизну суму",
       "from_services": "З послуг нижче.",

@@ -46,7 +46,8 @@
       "placeholder": "빈자리",
       "time_off": "휴가",
       "report": "보고서",
-      "automation": "자동화"
+      "automation": "자동화",
+      "deal": "거래"
     },
     "webhooks": {
       "title": "다른 기록",

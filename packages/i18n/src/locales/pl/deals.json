@@ -27,12 +27,12 @@
       "other": "Inny"
     },
     "value": {
-      "only_hours": "Godziny według potrzeb",
+      "only_hours": "Godziny na bieżąco",
       "a_month": "{amount} miesięcznie",
       "a_month_open": "{amount} miesięcznie, bez daty końcowej",
       "a_month_total": "{amount} miesięcznie, łącznie {total}",
       "rough": "{value}, wartość orientacyjna",
-      "plus_hours": "{value} oraz godziny według potrzeb",
+      "plus_hours": "{value} oraz godziny na bieżąco",
       "plus_hours_short": "{value} + godziny",
       "add": "Dodaj wartość orientacyjną",
       "from_services": "Z usług poniżej.",

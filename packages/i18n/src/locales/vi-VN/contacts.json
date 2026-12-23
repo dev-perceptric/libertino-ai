@@ -1,0 +1,105 @@
+{
+  "contacts": {
+    "title": "Danh bạ",
+    "add": "Thêm người liên hệ",
+    "edit_title": "Chỉnh sửa người liên hệ",
+    "search": "Tìm người",
+    "count": "{count, plural, one {# người} other {# người}}",
+    "no_match": "Không có ai khớp với bộ lọc này.",
+    "not_saved": "Chưa lưu được người liên hệ",
+    "empty": {
+      "title": "Chưa có người liên hệ nào",
+      "description": "Thêm những người bạn trao đổi cùng. Không ai nhận email cho đến khi bạn mời họ."
+    },
+    "fields": {
+      "name": "Tên",
+      "email": "Email",
+      "company": "Công ty",
+      "job_title": "Chức danh",
+      "phone": "Điện thoại",
+      "note": "Ghi chú riêng",
+      "portal": "Cổng khách hàng"
+    },
+    "form": {
+      "no_email_sent": "Người này không nhận email về việc này.",
+      "email_invalid": "Nhập một địa chỉ email, ví dụ ten@congty.com.",
+      "signs_in": "Người này đăng nhập bằng địa chỉ này.",
+      "note_hint": "Chỉ nhóm của bạn thấy điều này."
+    },
+    "portal": {
+      "joined": "Đã vào cổng",
+      "invited": "Đã mời",
+      "none": "Chưa mời"
+    },
+    "stages": {
+      "lead": "Khách tiềm năng",
+      "client": "Khách hàng",
+      "past": "Khách hàng cũ",
+      "none": "Không có công ty"
+    },
+    "filter": {
+      "label": "Nơi họ làm việc",
+      "all": "Tất cả mọi người",
+      "lead": "Khách tiềm năng",
+      "client": "Khách hàng",
+      "past": "Khách hàng cũ",
+      "none": "Không có công ty"
+    },
+    "panel": {
+      "invite": "Mời vào cổng",
+      "edit": "Chỉnh sửa",
+      "deals": "Người liên hệ chính của",
+      "data": "Dữ liệu của người này",
+      "data_text": "Nếu người này hỏi bạn biết gì về họ, hãy xuất dữ liệu. Nếu họ muốn được quên đi, hãy gỡ bỏ họ.",
+      "export": "Xuất dữ liệu",
+      "not_exported": "Chưa xuất được dữ liệu"
+    },
+    "delete": {
+      "action": "Xóa",
+      "title": "Xóa {name}?",
+      "text": "Người này rời khỏi danh bạ của bạn và không mở được cổng nữa. Những gì họ đã viết vẫn còn.",
+      "failed": "Chưa xóa được người liên hệ"
+    },
+    "remove_person": {
+      "open": "Gỡ bỏ người này",
+      "title": "Gỡ bỏ {name}?",
+      "goes": "Những mục này mất vĩnh viễn",
+      "contacts": "{count, plural, one {Mục của họ trong danh bạ} other {# mục của họ trong danh bạ}}",
+      "comments": "{count, plural, one {Tên của họ trên # bình luận} other {Tên của họ trên # bình luận}}",
+      "requests": "{count, plural, one {Tên của họ trên # yêu cầu} other {Tên của họ trên # yêu cầu}}",
+      "history": "Tên và địa chỉ của họ trong lịch sử của bạn",
+      "stays": "Những mục này vẫn còn",
+      "documents": "{count, plural, one {# tài liệu đã gửi vẫn giữ nguyên. Có thể bạn phải lưu giữ tài liệu này.} other {# tài liệu đã gửi vẫn giữ nguyên. Có thể bạn phải lưu giữ các tài liệu này.}}",
+      "colleague": "Tài khoản của họ trong nhóm của bạn",
+      "own_notes": "Chúng tôi không biết ghi chú nào của bạn nói về người này, nên bạn hãy tự xem lại.",
+      "type": "Nhập {email} để tiếp tục",
+      "not_same": "Đó là một địa chỉ khác. Hãy nhập {email}.",
+      "action": "Gỡ bỏ vĩnh viễn",
+      "done": "Đã gỡ bỏ {name}"
+    },
+    "client": {
+      "tabs": {
+        "overview": "Tổng quan",
+        "details": "Chi tiết"
+      },
+      "requests": "{count, plural, one {# yêu cầu đang mở} other {# yêu cầu đang mở}}",
+      "reviews": "{count, plural, one {# mục chờ duyệt} other {# mục chờ duyệt}}",
+      "left": "Tháng này còn {left}",
+      "left_and_over": "Tháng này còn {left}, vượt {over}",
+      "stage": "Giai đoạn",
+      "owner": "Người phụ trách khách hàng",
+      "website": "Trang web",
+      "website_placeholder": "Thêm trang web",
+      "phone": "Điện thoại",
+      "phone_placeholder": "Thêm số điện thoại",
+      "monthly_hours": "Số giờ mỗi tháng",
+      "edit_terms": "Thay đổi đơn giá và số giờ",
+      "note": "Ghi chú riêng",
+      "note_hint": "Chỉ đồng đội xem được số tiền mới đọc được. Nội dung được lưu khi bạn rời khỏi ô.",
+      "no_deals": "Chưa có cơ hội nào với khách hàng này",
+      "no_budgets": "Chưa có ngân sách nào cho khách hàng này",
+      "nobody_invited": "Chưa có ai được mời.",
+      "none_in_stage": "Không có khách hàng nào ở đây."
+    }
+  }
+}

@@ -27,7 +27,7 @@
       "other": "Autre"
     },
     "value": {
-      "only_hours": "Heures au fil de l’eau",
+      "only_hours": "Des heures au fil de l’eau",
       "a_month": "{amount} par mois",
       "a_month_open": "{amount} par mois, sans date de fin",
       "a_month_total": "{amount} par mois, {total} au total",

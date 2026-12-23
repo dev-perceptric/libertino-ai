@@ -9,12 +9,12 @@
     "delete_text": "De bestanden verdwijnen ook.",
     "not_saved": "De notitie is niet opgeslagen",
     "not_deleted": "De notitie is niet verwijderd",
-    "empty": "Nog niets hier. Schrijf op wat u hebt afgesproken.",
+    "empty": "Nog niets hier. Schrijf op wat je hebt afgesproken.",
     "empty_reading": "Er is hier nog niets gebeurd.",
     "former": "Voormalig teamlid",
     "cant_see": {
       "title": "{names} kan deze deal niet openen",
-      "can_add": "Voeg ze toe zodat ze uw notitie kunnen lezen. Ze zien dan de hele deal, ook de bedragen.",
+      "can_add": "Voeg ze toe zodat ze je notitie kunnen lezen. Ze zien dan de hele deal, ook de bedragen.",
       "no_amounts": "Een beheerder kan {names} op de pagina Leden toegang geven tot bedragen.",
       "add": "{names} toevoegen en opslaan",
       "save_without": "Opslaan zonder {names} op de hoogte te brengen"
@@ -61,7 +61,7 @@
       "monthly_hours": "de uren per maand"
     },
     "notify": {
-      "mention": "{actor} heeft u genoemd in een notitie over {record}"
+      "mention": "{actor} heeft je genoemd in een notitie over {record}"
     }
   }
 }

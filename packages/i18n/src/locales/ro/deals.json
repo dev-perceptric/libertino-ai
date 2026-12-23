@@ -27,12 +27,12 @@
       "other": "Altul"
     },
     "value": {
-      "only_hours": "Ore după nevoie",
+      "only_hours": "Ore după cât se lucrează",
       "a_month": "{amount} pe lună",
       "a_month_open": "{amount} pe lună, fără dată de sfârșit",
       "a_month_total": "{amount} pe lună, {total} în total",
       "rough": "{value}, o valoare aproximativă",
-      "plus_hours": "{value}, plus ore după nevoie",
+      "plus_hours": "{value}, plus ore după cât se lucrează",
       "plus_hours_short": "{value} + ore",
       "add": "Adăugați o valoare aproximativă",
       "from_services": "Din serviciile de mai jos.",
