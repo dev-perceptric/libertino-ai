@@ -43,6 +43,7 @@ import { DEFAULT_TAB_KEY, getTabUrl } from "@/components/navigation/tab-navigati
 import { useTabPreferences } from "@/components/navigation/use-tab-preferences";
 import { LeaveProjectModal } from "@/components/project/leave-project-modal";
 import { PublishProjectModal } from "@/components/project/publish-project/modal";
+import { ProjectCopyMenuItems } from "@/components/project-templates/project-copy-menu-items";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
@@ -402,6 +403,7 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
                         />
                       )}
                       <MenuItem icon={<Icon icon={LinkOutline} />} label={t("copy_link")} onClick={handleCopyText} />
+                      {isAdmin && <ProjectCopyMenuItems projectId={project.id} />}
                       {isAuthorized && (
                         <MenuItem
                           icon={<Icon icon={ArchiveOutline} />}

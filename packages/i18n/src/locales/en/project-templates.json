@@ -62,7 +62,7 @@
       "roles_question": "Who does what?",
       "roles_description": "People become roles you fill in next time. Same role, same name. Leave it empty to drop the person.",
       "role_of": "Role of {name}",
-      "role_placeholder": "Designer",
+      "role_placeholder": "Designer, for example",
       "start_question": "Which day is day 1?",
       "start_description": "Every other date counts from here.",
       "moves_weekends": "Move weekend dates to Monday",
