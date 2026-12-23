@@ -29,7 +29,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.response import Response
 
-from plane.app.permissions import ROLE, WorkspaceEntityPermission, WorkspaceViewerPermission
+from plane.app.permissions import ROLE, WorkspaceEntityPermission, WorkspaceViewerPermission, visible_activity_q
 
 # Module imports
 from plane.app.serializers import (
@@ -416,6 +416,7 @@ class WorkspaceUserActivityEndpoint(BaseAPIView):
 
         queryset = IssueActivity.objects.filter(
             ~Q(field__in=["comment", "vote", "reaction", "draft"]),
+            visible_activity_q(request.user.id),
             _visible_issues_q(request.user, prefix="issue__"),
             workspace__slug=slug,
             project__archived_at__isnull=True,

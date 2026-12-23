@@ -263,8 +263,8 @@ def plain(html, names=None):
 
 
 def digits(text):
-    """How often each group of digits is in a text. 1,000.50 and 1.000,50 are the same."""
-    return Counter(re.findall(r"\d+", text))
+    """How often each group of digits is in a text. 1,000.50 and 1.000,50 are the same, and so are 08 and 8."""
+    return Counter(group.lstrip("0") or "0" for group in re.findall(r"\d+", text))
 
 
 def links(text):

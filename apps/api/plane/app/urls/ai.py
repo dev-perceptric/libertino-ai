@@ -4,7 +4,14 @@
 
 from django.urls import path
 
-from plane.app.views.ai import AIModelsEndpoint, AISettingsEndpoint, AIUsageEndpoint
+from plane.app.views.ai import (
+    AIActionEndpoint,
+    AIActionsEndpoint,
+    AIModelsEndpoint,
+    AISettingsEndpoint,
+    AIUsageEndpoint,
+    AIWriteEndpoint,
+)
 
 AI = "workspaces/<str:slug>/ai/"
 
@@ -12,4 +19,7 @@ urlpatterns = [
     path(f"{AI}settings/", AISettingsEndpoint.as_view(), name="ai-settings"),
     path(f"{AI}models/", AIModelsEndpoint.as_view(), name="ai-models"),
     path(f"{AI}usage/", AIUsageEndpoint.as_view(), name="ai-usage"),
+    path(f"{AI}write/", AIWriteEndpoint.as_view(), name="ai-write"),
+    path(f"{AI}actions/", AIActionsEndpoint.as_view(), name="ai-actions"),
+    path(f"{AI}actions/<uuid:action_id>/", AIActionEndpoint.as_view(), name="ai-action"),
 ]

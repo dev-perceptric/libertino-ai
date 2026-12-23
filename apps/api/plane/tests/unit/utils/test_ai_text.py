@@ -25,8 +25,8 @@ CARD = "4111 1111 1111 1111"
 class TestThereAndBack:
     def test_mentions_links_and_tables_come_back_exactly(self):
         html = (
-            f'<p class="block">Hi {MENTION}, see <a target="_blank" href="https://acme.test/a?b=1&amp;c=2">the draft</a>'
-            f" now.</p>{TABLE}<p>Thanks</p>"
+            f'<p class="block">Hi {MENTION}, see <a target="_blank" href="https://acme.test/a?b=1&amp;c=2">the '
+            f"draft</a> now.</p>{TABLE}<p>Thanks</p>"
         )
         protected = protect(html)
         assert ANA not in protected.html and "acme.test" not in protected.html and "Fixed price" not in protected.html
