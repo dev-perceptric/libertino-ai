@@ -27,6 +27,7 @@ from plane.utils.deal_steps import step_order
 from plane.utils.deal_value import column_totals
 
 COLUMN_LENGTH = 50
+MAX_COLUMN_LENGTH = 500
 SORTS = ("name", "client", "value", "chance", "owner", "next_step", "expected_close", "days")
 BAD_AMOUNT = "Use an amount of 0 or more."
 BAD_KIND = "Pick one-off or by the month."
@@ -119,6 +120,13 @@ class FilterSerializer(serializers.Serializer):
 
 class ListSerializer(FilterSerializer):
     sort = serializers.ChoiceField(choices=[*SORTS, *(f"-{sort}" for sort in SORTS)], required=False)
+    # Whose main contact this person is. The page of a contact asks for it, and no saved view does
+    contact = serializers.UUIDField(required=False)
+
+
+class BoardSerializer(FilterSerializer):
+    # How many deals of each stage. "Show more" on the board asks for more of them
+    limit = serializers.IntegerField(min_value=1, max_value=MAX_COLUMN_LENGTH, required=False)
 
 
 def _months(day, first, count):
@@ -164,6 +172,8 @@ class DealsEndpoint(DealBaseView):
         state = filters.get("state", StageKind.OPEN)
         if state != "all":
             found = found.filter(stage__kind=state)
+        if "contact" in filters:
+            found = found.filter(main_contact_id=filters["contact"])
         found = found.order_by("-created_at", "-id")
         total, sort = found.count(), filters.get("sort")
         found = list(found if sort else found[page])
@@ -221,7 +231,7 @@ class DealBoardEndpoint(DealBaseView):
         """A column for each open stage, with what's in it added up per currency."""
         if not self.money.sees_some:
             return Response({"can_create": False, "columns": []})
-        filters = self.checked(FilterSerializer, data=request.query_params)
+        filters = self.checked(BoardSerializer, data=request.query_params)
         found = list(filtered(self.deals(), filters, self.today).filter(stage__kind=StageKind.OPEN))
         rows, columns = DealRows(found, self.money, self.today), defaultdict(list)
         for deal in found:
@@ -230,12 +240,13 @@ class DealBoardEndpoint(DealBaseView):
             {
                 "can_create": True,
                 "columns": [
-                    self.column(stage, columns[stage.id], rows) for stage in deals.open_stages_of(self.workspace)
+                    self.column(stage, columns[stage.id], rows, filters.get("limit", COLUMN_LENGTH))
+                    for stage in deals.open_stages_of(self.workspace)
                 ],
             }
         )
 
-    def column(self, stage, found, rows):
+    def column(self, stage, found, rows, limit):
         def urgency(deal):
             step = rows.next_steps[deal.id]
             return (step is None, *(step_order(step) if step else (deal.created_at,)))
@@ -245,7 +256,7 @@ class DealBoardEndpoint(DealBaseView):
             "stage_id": str(stage.id),
             "count": len(found),
             "totals": column_totals([rows.values[deal.id] for deal in found], self.workspace.currency),
-            "deals": [rows.row(deal) for deal in found[:COLUMN_LENGTH]],
+            "deals": [rows.row(deal) for deal in found[:limit]],
         }
 
 
