@@ -408,6 +408,14 @@ def clean_content(data, user, workspace, before=None):
     return Cleaner(user, workspace, before).clean(data)
 
 
+def draft_content(data, user, workspace):
+    """A rule that isn't there yet, for a question the builder asks along the way."""
+    where = {"is_everywhere": data.get("is_everywhere") or False, "project_ids": data.get("project_ids")}
+    return clean_content(
+        {"name": "Draft", **where, **{key: data.get(key) for key in ("trigger", "actions")}}, user, workspace
+    )
+
+
 # ----- Looking a rule over -----
 
 
@@ -575,6 +583,12 @@ def missing_parts(automation, offer=None):
     return missing
 
 
+def unfinished_list(content, offer):
+    """What's still empty in the filter of a list, so it can't be counted yet."""
+    looks = [look for look in _walk(content, offer) if look.part == "when" and not look.id]
+    return [_part(look) for look in looks if look.code != "clock"]
+
+
 def names_for(automations, reader, slug):
     """``{id: name}`` of everything these rules refer to. Whatever the reader can't open is left out."""
     automations = list(automations)
@@ -661,21 +675,10 @@ def _long_list(automation, about, each):
 
 def matches_data(data, user, workspace):
     """How many records a list would hold, and the first few of them. Someone sees only what they can open."""
-    each = {"about": data["about"], "conditions": data["conditions"], "as": "each"}
-    content = clean_content(
-        {
-            "name": "List",
-            "is_everywhere": data["is_everywhere"] or False,
-            "project_ids": data["project_ids"],
-            "trigger": {"key": CLOCK, "each": each},
-        },
-        user,
-        workspace,
-    )
+    each = {"about": data.get("about"), "conditions": data.get("conditions"), "as": "each"}
+    content = draft_content({**data, "trigger": {"key": CLOCK, "each": each}}, user, workspace)
     offer = Offer(workspace.slug)
-    missing = [_part(look) for look in _walk(content, offer) if look.part == "when" and not look.id]
-    missing = [part for part in missing if part["code"] != "clock"]
-    if missing:
+    if missing := unfinished_list(content, offer):
         raise RuleError("Fill in the filter first.", missing=missing)
     about = offer.about(content["trigger"])
     ctx = Ctx(workspace=workspace, owner=user, now=timezone.now())

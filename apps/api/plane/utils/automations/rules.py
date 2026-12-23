@@ -60,7 +60,7 @@ def _read_state(data):
     return state
 
 
-def _check_complete(automation):
+def check_complete(automation):
     """A rule only runs when nothing is missing and its owner can do all of it."""
     offer = Offer(automation.workspace.slug)
     if problem := problems([automation], offer)[automation.id]:
@@ -87,7 +87,7 @@ def create(data, user, workspace):
     )
     _fill(automation, clean_content(data, user, workspace))
     if state == AutomationState.ON:
-        _check_complete(automation)
+        check_complete(automation)
         _turn_on(automation)
     automation.save()
     write_version(automation, ["on"] if state == AutomationState.ON else [], user)
@@ -117,7 +117,7 @@ def change(automation, data, user):
         changed.append("off")
     is_on = state == AutomationState.ON or (was_on and automation.state == AutomationState.ON)
     if is_on and (not was_on or changed):
-        _check_complete(automation)
+        check_complete(automation)
     if is_on and not was_on:
         _turn_on(automation)
         changed.append("on")

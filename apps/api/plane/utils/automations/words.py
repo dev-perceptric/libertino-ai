@@ -44,11 +44,11 @@ def is_for_client(key, about):
     return bool(word and word.for_client)
 
 
-def fill(text, about, record, ctx, *, reader=None, client=False, extra=None):
+def fill(text, about, record, ctx, *, reader=None, asker=None, client=False, extra=None):
     """The text with its words filled in, and the words that were left out.
 
     One pass: a work item called "{client}" stays a work item called "{client}". Whatever the reader may not
-    see is left out. ``client`` says that someone outside the team reads it.
+    see is left out. ``client`` says that someone outside the team reads it. ``asker`` reads along in a test.
     """
     known = {word.key: word for word in words_for(about)}
     extra = extra or {}
@@ -68,7 +68,7 @@ def fill(text, about, record, ctx, *, reader=None, client=False, extra=None):
         # A message about a whole list has no single record to take words from
         is_hidden = (word is not None and record is None) or (client and not is_for_client(key, about))
         if word and word.is_money and not is_hidden:
-            is_hidden = reader is None or not sees_money(reader, ctx.slug)
+            is_hidden = reader is None or not all(sees_money(user, ctx.slug) for user in {reader, asker or reader})
         if is_hidden or (word is None and key != "link" and key not in extra):
             if key not in left_out:
                 left_out.append(key)

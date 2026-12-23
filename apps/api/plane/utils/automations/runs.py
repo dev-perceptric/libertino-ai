@@ -6,6 +6,7 @@
 
 # Python imports
 from collections import Counter
+from contextlib import contextmanager
 
 # Third party imports
 from crum import impersonate
@@ -132,12 +133,19 @@ def _child(parent, about, record):
     )
 
 
+@contextmanager
+def as_owner(ctx):
+    """Whatever is saved here is saved by the owner of the rule, on the workspace's day."""
+    with impersonate(ctx.owner), timezone.override(ctx.tz):
+        yield
+
+
 def run_steps(work):
     """Every step in its turn. A step that fails stops only the ones that need it."""
     run, automation = work.run, work.automation
     done_before = run.steps or []
     run.steps = list(done_before)
-    with impersonate(automation.owner), timezone.override(work.ctx.tz):
+    with as_owner(work.ctx):
         for index, action in enumerate(automation.actions):
             before = done_before[index] if index < len(done_before) else {}
             if before.get("state") == RunState.DONE:
@@ -193,6 +201,8 @@ def _do_step(work, index, action, step):
 def _carry_out(doing, work, action, step):
     plan = doing.plan(action, work)
     result = doing.do(plan, work)
+    if doing.changes_record:
+        work.refresh()
     step |= {"state": RunState.DONE, "code": "", "notes": plan.notes, **result}
 
 

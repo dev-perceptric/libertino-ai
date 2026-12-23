@@ -62,7 +62,7 @@ def _plain(value):
     return value
 
 
-def _is_uuid(value):
+def is_uuid(value):
     try:
         UUID(str(value))
     except ValueError:
@@ -83,7 +83,7 @@ def event_changes(event):
     ]
     moved = next((change for change in changes if change["field"] == "state"), None)
     if moved:
-        ids = [value for value in (moved["old"], moved["new"]) if _is_uuid(value)]
+        ids = [value for value in (moved["old"], moved["new"]) if is_uuid(value)]
         states = State.all_state_objects.filter(workspace_id=event["workspace_id"], id__in=ids)
         groups = {str(state_id): group for state_id, group in states.values_list("id", "group")}
         old, new = groups.get(str(moved["old"])), groups.get(str(moved["new"]))
