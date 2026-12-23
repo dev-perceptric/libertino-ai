@@ -59,7 +59,7 @@ export function DraftLines({ draft }: { draft: TDraft }) {
   const { workspaceSlug, invoice, save } = draft;
   const { lines, currency } = invoice;
   // states
-  const [order, setOrder] = useState<string[] | undefined>();
+  const [order, setOrder] = useState<readonly string[]>([]);
   const [edited, setEdited] = useState<TInvoiceLine | undefined>();
   const [removed, setRemoved] = useState<TInvoiceLine | undefined>();
   const [open, setOpen] = useState<"line" | "budget" | "remove" | undefined>();
@@ -75,7 +75,10 @@ export function DraftLines({ draft }: { draft: TDraft }) {
   const { t } = useTranslation();
   // derived values
   const isTable = width === undefined || width >= TABLE_MIN_WIDTH;
-  const rows = order ? [...lines].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)) : lines;
+  const rows = [
+    ...order.flatMap((id) => lines.filter((line) => line.id === id)),
+    ...lines.filter(({ id }) => !order.includes(id)),
+  ];
 
   const update = (line: TInvoiceLine, data: TInvoiceLinePayload): Promise<TDraftResult> =>
     save((version, isConfirmed) =>
@@ -100,7 +103,7 @@ export function DraftLines({ draft }: { draft: TDraft }) {
     await saveOrTell((version) =>
       invoiceService.saveOrder(workspaceSlug, invoice.id, { line_ids: lineIds, version }, today())
     );
-    setOrder(undefined);
+    setOrder([]);
   };
 
   const handleRemove = async () => {
