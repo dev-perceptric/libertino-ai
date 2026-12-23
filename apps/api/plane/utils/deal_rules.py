@@ -4,10 +4,17 @@
 
 """What every change of a deal checks first."""
 
+# Python imports
+from typing import NamedTuple
+
+# Django imports
+from django.core.cache import cache
+
 # Module imports
 from plane.app.permissions import ROLE
 from plane.db.models import MoneyAccess, StageKind, TimeEntry, WorkspaceMember
 from plane.utils.client_portal import person_name
+from plane.utils.project_template_jobs import BuildJob
 
 CLOSED = {StageKind.WON: "This deal is won.", StageKind.LOST: "This deal is lost. Reopen it first."}
 
@@ -25,6 +32,54 @@ class DealError(Exception):
 def check_open(deal):
     if deal.stage.kind != StageKind.OPEN:
         raise DealError(CLOSED[deal.stage.kind])
+
+
+def check_client(client, field=None):
+    if client.archived_at:
+        raise DealError(f"{client.name} is archived. Restore the client first.", field=field)
+
+
+# While a template is built for a deal, nobody changes the deal
+KEEP_START = 15 * 60
+
+
+class RunningStart(NamedTuple):
+    workspace_id: str
+    job_id: str
+    user_id: str
+
+
+def start_key(deal_id):
+    return f"deal-start:{deal_id}"
+
+
+def running_start(deal_id) -> RunningStart | None:
+    """The job that's starting the work on this deal. One that failed or got stuck doesn't count."""
+    found = cache.get(start_key(deal_id))
+    if found is None:
+        return None
+    running = RunningStart(*found)
+    job = BuildJob(running.workspace_id, running.user_id, running.job_id)
+    row = job.read()
+    return running if row and row["state"] in ("waiting", "working") and not job.is_stuck(row) else None
+
+
+def forget_start(deal_id, job_id):
+    found = cache.get(start_key(deal_id))
+    if found and RunningStart(*found).job_id == str(job_id):
+        cache.delete(start_key(deal_id))
+
+
+def check_not_starting(deal_id):
+    if running_start(deal_id):
+        raise DealError(
+            "Someone is starting the work on this deal. Try again in a moment.", code="starting", status=409
+        )
+
+
+def check_not_started(deal):
+    if deal.started_at:
+        raise DealError("The work on this deal has started already.", code="already_started", status=409)
 
 
 def has_time(budget):

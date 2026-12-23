@@ -22,6 +22,7 @@ from plane.db.models import (
     Notification,
     Service,
     TimeEntry,
+    WorkItemService,
 )
 from plane.tests.contract.app.budget.conftest import Person
 from plane.tests.factories import WorkspaceMemberFactory
@@ -272,7 +273,8 @@ class TestAtTheSameMoment:
 
     def test_reopening_while_someone_logs_time(self, ws, web, bakery, pitch, make_item):
         """Time never ends up on a budget that's only offered."""
-        admin, item = Person(ws.owner), make_item(web)
+        admin, item = Person(ws.owner), make_item(web, bakery)
+        WorkItemService.objects.create(issue=item, project=web, service=Service.objects.get())
         win(admin, pitch)
         reopened, logged = while_open(
             lambda: admin.call("post", url(pitch, "reopen")), lambda: Person(ws.owner).log(item)

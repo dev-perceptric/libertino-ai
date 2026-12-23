@@ -72,9 +72,12 @@ class DealBaseView(ChecksInput, NeedsModule, BaseAPIView):
     def deal_to_change(self, deal_id):
         """The deal, held until the end of the transaction."""
         deal = locked_deal(self.money.slug, deal_id, self.request.user)
+        self.check_change(deal)
+        return deal
+
+    def check_change(self, deal):
         if not self.money.changes_deal(deal):
             raise PermissionDenied("Only the owner of this deal and admins can change it.")
-        return deal
 
     def detail(self, deal_id, status=200):
         return Response(self.page(deal_id), status=status)

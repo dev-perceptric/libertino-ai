@@ -19,7 +19,7 @@ from plane.utils import proposals
 from plane.utils.api import person_data, person_ref
 from plane.utils.client_portal import person_name
 from plane.utils.clients import clients_for
-from plane.utils.deal_rules import has_time
+from plane.utils.deal_rules import has_time, running_start
 from plane.utils.deal_steps import DealTeam, next_step, step_order
 from plane.utils.deal_value import days_since, deal_value, money_text
 
@@ -153,11 +153,16 @@ class DealRows:
             "lost_reason": reason and {"id": str(reason.id), "key": reason.key, "name": reason.name},
             "lost_note": deal.lost_note,
             "client_is_fixed": proposals.client_is_fixed(deal),
-            "start_job": None,
+            "start_job": self._start_job(deal),
             "can_set_owner": self.money.is_admin,
             "can_reopen": self.can_reopen(deal),
             "budget_can_open": self._can_open_budget(deal),
         }
+
+    def _start_job(self, deal):
+        """A template that's being built for this deal. Only whoever started it can follow the job."""
+        running = running_start(deal.id)
+        return running and {"id": running.job_id, "is_mine": running.user_id == str(self.money.user.id)}
 
     def can_reopen(self, deal):
         if deal.stage.kind == StageKind.OPEN or not self.money.changes_deal(deal):
