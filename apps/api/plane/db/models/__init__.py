@@ -123,7 +123,7 @@ from .portal import (
 )
 
 from .project_update import ProjectHealth, ProjectUpdate
-from .time_tracking import TimeEntry, Timer
+from .time_tracking import EntryApproval, EntrySource, TimeEntry, Timer
 from .workspace_module import WorkspaceModule
 from .record_activity import RecordActivity
 from .approval import Approval, ApprovalSetting, ApprovalStandIn, ApprovalState
@@ -150,3 +150,4 @@ from .automation import (
 )
 from .ai import AI_FEATURES, AIAction, AIProvider, AISettings, AIUsage, LastVisit
 from .budget_period import BudgetPeriod, BudgetWarning, PeriodState, ServicePeriod
+from .time_week import ChangeKind, ReminderKind, TimeChange, TimeReminder, TimeSettings, TimeWeek, WeekState
