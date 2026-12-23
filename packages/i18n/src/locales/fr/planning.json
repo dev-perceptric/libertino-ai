@@ -29,6 +29,7 @@
       "booked_only": "{booked} réservées",
       "free": "{hours} libres",
       "over": "{hours} en trop",
+      "days_over": "{count, plural, one {# jour trop chargé} many {# jours trop chargés} other {# jours trop chargés}}",
       "full": "Complet",
       "maybe": "Peut-être : {hours}",
       "off": "Jour non travaillé",
@@ -63,6 +64,7 @@
     "empty": {
       "can_book": "Faites glisser sur quelques jours pour réserver quelqu’un.",
       "cannot": "Les réservations s’affichent ici dès que quelqu’un les planifie.",
+      "no_project": "Les réservations se font sur un projet. Créez-en un d’abord.",
       "filter": "Personne ne correspond à ces filtres.",
       "clear": "Effacer les filtres",
       "alone": "Invitez votre équipe, et chacun aura sa ligne.",
@@ -93,6 +95,7 @@
       "days": "Jours",
       "hours": "Heures",
       "hours_required": "Saisissez des heures, par exemple 4 ou 2,5.",
+      "hours_too_many": "Une journée compte 24 heures au maximum.",
       "too_long": "Une réservation ne peut pas dépasser deux ans.",
       "note": "Note",
       "work_item": "Élément de travail (facultatif)",
@@ -102,6 +105,7 @@
       "total": "Total",
       "sum": "{hours} sur {count, plural, one {# jour} many {# jours} other {# jours}}",
       "over": "{name} a {hours} en trop sur cette période.",
+      "days_over": "{name} a trop de travail sur {count, plural, one {# jour} many {# jours} other {# jours}}.",
       "maybe": "Peut-être",
       "maybe_about": "Ce n’est pas encore certain. Elle est rayée et comptée à part.",
       "repeat": {
@@ -146,8 +150,8 @@
       "delete_about": "Vous pourrez annuler.",
       "copy_week": "Copier cette semaine sur la suivante",
       "copied": "{count, plural, one {# réservation copiée} many {# réservations copiées} other {# réservations copiées}}",
-      "copied_none": "Il n’y a rien à copier dans cette semaine",
-      "copy_left_out": "{count, plural, one {# continue déjà la semaine suivante et n’a pas été copiée.} many {# continuent déjà la semaine suivante et n’ont pas été copiées.} other {# continuent déjà la semaine suivante et n’ont pas été copiées.}}"
+      "copied_none": "Rien n’a été copié",
+      "copy_left_out": "{count, plural, one {# n’a pas été copiée.} many {# n’ont pas été copiées.} other {# n’ont pas été copiées.}} Une réservation n’est pas copiée si elle est déjà dans la semaine suivante, tombe sur des jours non travaillés ou si son projet est fermé."
     },
     "undo": {
       "action": "Annuler",
@@ -181,6 +185,7 @@
       "deleted": "Poste supprimé",
       "give": "Confier à quelqu’un",
       "give_about": "Cette personne reçoit toutes les réservations de {name}, et le poste reste.",
+      "stays": "{count, plural, one {# réservation reste à {name}, car elle tombe sur des jours non travaillés.} many {# réservations restent à {name}, car elles tombent sur des jours non travaillés.} other {# réservations restent à {name}, car elles tombent sur des jours non travaillés.}}",
       "delete_title": "Supprimer {name} ?",
       "delete_empty": "Vous ne pourrez pas annuler.",
       "delete_with": "{count, plural, one {# réservation sera aussi supprimée. Vous ne pourrez pas annuler.} many {# réservations seront aussi supprimées. Vous ne pourrez pas annuler.} other {# réservations seront aussi supprimées. Vous ne pourrez pas annuler.}}"
@@ -223,6 +228,7 @@
       "week_this": "Cette semaine",
       "week_next": "La semaine prochaine",
       "earlier": "Plus tôt cette semaine",
+      "to_log": "{count, plural, one {# réservation à saisir} many {# réservations à saisir} other {# réservations à saisir}}",
       "empty_title": "Rien n’est encore prévu pour vous",
       "empty": "Vos heures s’affichent ici dès que quelqu’un vous réserve.",
       "free_day": "Rien de prévu",

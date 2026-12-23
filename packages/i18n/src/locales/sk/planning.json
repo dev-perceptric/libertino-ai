@@ -29,6 +29,7 @@
       "booked_only": "Obsadené {booked}",
       "free": "Voľné {hours}",
       "over": "O {hours} viac",
+      "days_over": "{count, plural, one {# deň cez} few {# dni cez} many {# dňa cez} other {# dní cez}}",
       "full": "Plné",
       "maybe": "Možno: {hours}",
       "off": "Nie je pracovný deň",
@@ -63,6 +64,7 @@
     "empty": {
       "can_book": "Potiahnutím cez niekoľko dní niekoho naplánujete.",
       "cannot": "Rezervácie sa tu objavia, keď ich niekto naplánuje.",
+      "no_project": "Rezervácie patria k projektu. Najprv nejaký vytvorte.",
       "filter": "Týmto filtrom nikto nezodpovedá.",
       "clear": "Vymazať filtre",
       "alone": "Pozvite svoj tím a každý dostane svoj riadok.",
@@ -93,6 +95,7 @@
       "days": "Dni",
       "hours": "Hodiny",
       "hours_required": "Zadajte hodiny, napríklad 4 alebo 2,5.",
+      "hours_too_many": "Deň má najviac 24 hodín.",
       "too_long": "Rezervácia nemôže byť dlhšia ako dva roky.",
       "note": "Poznámka",
       "work_item": "Pracovná položka (voliteľné)",
@@ -102,6 +105,7 @@
       "total": "Spolu",
       "sum": "{hours} na {count, plural, one {# deň} few {# dni} many {# dní} other {# dní}}",
       "over": "{name} má v tomto čase o {hours} viac.",
+      "days_over": "{name} má priveľa práce na {count, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}.",
       "maybe": "Možno",
       "maybe_about": "Zatiaľ to nie je isté. Zobrazí sa s pruhmi a počíta sa zvlášť.",
       "repeat": {
@@ -146,8 +150,8 @@
       "delete_about": "Môžete to vrátiť späť.",
       "copy_week": "Skopírovať tento týždeň do ďalšieho",
       "copied": "{count, plural, one {Skopírovaná # rezervácia} few {Skopírované # rezervácie} many {Skopírovaných # rezervácií} other {Skopírovaných # rezervácií}}",
-      "copied_none": "V tomto týždni nie je čo kopírovať",
-      "copy_left_out": "{count, plural, one {# už zasahuje do ďalšieho týždňa, preto sa neskopírovala.} few {# už zasahujú do ďalšieho týždňa, preto sa neskopírovali.} many {# už zasahuje do ďalšieho týždňa, preto sa neskopírovalo.} other {# už zasahuje do ďalšieho týždňa, preto sa neskopírovalo.}}"
+      "copied_none": "Nič sa neskopírovalo",
+      "copy_left_out": "{count, plural, one {# sa neskopírovala.} few {# sa neskopírovali.} many {# sa neskopírovalo.} other {# sa neskopírovalo.}} Nekopírujú sa rezervácie, ktoré už v ďalšom týždni sú, pripadajú na voľné dni alebo majú uzavretý projekt."
     },
     "undo": {
       "action": "Vrátiť späť",
@@ -181,6 +185,7 @@
       "deleted": "Miesto odstránené",
       "give": "Odovzdať niekomu",
       "give_about": "Dostane všetky rezervácie z „{name}“ a voľné miesto zostane.",
+      "stays": "{count, plural, one {# rezervácia zostáva pri „{name}“, lebo pripadá na voľné dni.} few {# rezervácie zostávajú pri „{name}“, lebo pripadajú na voľné dni.} many {# rezervácie zostáva pri „{name}“, lebo pripadá na voľné dni.} other {# rezervácií zostáva pri „{name}“, lebo pripadajú na voľné dni.}}",
       "delete_title": "Odstrániť „{name}“?",
       "delete_empty": "Nedá sa to vrátiť späť.",
       "delete_with": "{count, plural, one {Odstráni sa aj # rezervácia. Nedá sa to vrátiť späť.} few {Odstránia sa aj # rezervácie. Nedá sa to vrátiť späť.} many {Odstráni sa aj # rezervácií. Nedá sa to vrátiť späť.} other {Odstráni sa aj # rezervácií. Nedá sa to vrátiť späť.}}"
@@ -223,6 +228,7 @@
       "week_this": "Tento týždeň",
       "week_next": "Budúci týždeň",
       "earlier": "Skôr tento týždeň",
+      "to_log": "{count, plural, one {# rezervácia na zapísanie} few {# rezervácie na zapísanie} many {# rezervácie na zapísanie} other {# rezervácií na zapísanie}}",
       "empty_title": "Zatiaľ pre vás nie je nič naplánované",
       "empty": "Vaše hodiny sa tu objavia, keď vás niekto naplánuje.",
       "free_day": "Nič naplánované",

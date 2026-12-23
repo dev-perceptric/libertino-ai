@@ -30,6 +30,7 @@ import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
 import { today } from "@/components/time-tracking/helper";
 // hooks
+import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import useLocalStorage from "@/hooks/use-local-storage";
@@ -91,6 +92,7 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
   const { currentWorkspace } = useWorkspace();
   const { data: reader } = useUser();
   const { allowPermissions } = useUserPermissions();
+  const { toggleCreateProjectModal } = useCommandPalette();
   // hooks
   const { t } = useTranslation();
   const [width = 0] = useSize();
@@ -176,13 +178,20 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
           ...(isOther && booked),
           add_people,
         }),
-      done: () => ({
-        title: isOther
-          ? t("planning.change.handed_over", { count: 1, name: findRow(plan, to)?.name ?? "" })
-          : t("planning.change.moved", { count: 1 }),
-      }),
+      done: ({ bookings, left_out: leftOut }) => {
+        const count = Math.max(1, bookings.length);
+        return {
+          title: isOther
+            ? t("planning.change.handed_over", { count, name: findRow(plan, to)?.name ?? "" })
+            : t("planning.change.moved", { count }),
+          message: describeLeftOut(leftOut),
+        };
+      },
     });
   };
+
+  /** What a repeat couldn't do, because those days are off. */
+  const describeLeftOut = (count: number) => (count ? t("planning.form.left_out", { count }) : undefined);
 
   const handlePick = (booking: TBooking, row: TPlanRow | null) => {
     const next = new Set(picked);
@@ -238,8 +247,9 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
           user_id: to.id,
           add_people,
         }),
-      done: ({ undo }) => ({
-        title: t("planning.change.handed_over", { count: undo?.count ?? 1, name: to.name }),
+      done: ({ bookings, left_out: leftOut }) => ({
+        title: t("planning.change.handed_over", { count: bookings.length, name: to.name }),
+        message: leftOut ? t("planning.placeholder.stays", { count: leftOut, name: placeholder.name }) : undefined,
       }),
     });
     if (answer) setRowId(null);
@@ -333,9 +343,23 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
   const staying = plan?.people.filter((person) => !person.has_left) ?? [];
   const isFiltered = countFilters(view) > 0;
   const isEmpty = Boolean(rows && !(rows.groups ?? rows.rows).length);
+  const needsProject = Boolean(isAdmin && plan && !plan.projects.some((project) => project.is_open));
 
   const renderHint = () => {
     if (!plan) return null;
+    if (needsProject)
+      return (
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          {t("planning.empty.no_project")}
+          <Button
+            variant="secondary"
+            size="md"
+            stretch="auto"
+            label={t("create_project")}
+            onClick={() => toggleCreateProjectModal(true)}
+          />
+        </span>
+      );
     if (plan.people.length === 1 && isAdmin)
       return (
         <>
@@ -396,7 +420,7 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
         onMove={(move) => void handleMove(move)}
         onPick={handlePick}
       >
-        {plan.can.manage && (
+        {plan.can.manage && view.by === "person" && (
           <div className="p-2">
             <Button
               variant="ghost"
@@ -468,12 +492,16 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
         <div className="relative flex h-full min-h-0 flex-col">
           {isPhone && !(error && !plan) ? (
             <PhonePlan
+              workspaceSlug={workspaceSlug}
               plan={plan}
               rows={rows}
-              first={view.first}
+              view={view}
               startsOn={startsOn}
               canBook={canBookAnyone}
-              onChangeWeek={(first) => setView({ first })}
+              hint={hint}
+              picked={picked}
+              onChange={setView}
+              onPick={(booking) => handlePick(booking, null)}
               onOpenBooking={openBooking}
               onOpenRow={setRowId}
               onBook={() => openNew(null)}
@@ -491,10 +519,10 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
                   onOpenSettings={() => setOpen({ kind: "settings" })}
                 />
               )}
-              {hint && !isEmpty && (
-                <p className="shrink-0 border-b border-subtle bg-layer-1 px-page-x py-2 text-body-xs-regular text-secondary">
+              {hint && (!isEmpty || needsProject) && (
+                <div className="shrink-0 border-b border-subtle bg-layer-1 px-page-x py-2 text-body-xs-regular text-secondary">
                   {hint}
-                </p>
+                </div>
               )}
               {renderBoard()}
             </>

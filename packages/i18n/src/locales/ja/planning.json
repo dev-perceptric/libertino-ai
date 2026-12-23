@@ -29,6 +29,7 @@
       "booked_only": "{booked}が予定済み",
       "free": "空き{hours}",
       "over": "{hours}超過",
+      "days_over": "{count, plural, one {#日超過} other {#日超過}}",
       "full": "空きなし",
       "maybe": "未確定：{hours}",
       "off": "稼働日ではありません",
@@ -63,6 +64,7 @@
     "empty": {
       "can_book": "日付の上をドラッグすると、予定を入れられます。",
       "cannot": "予定が入ると、ここに表示されます。",
+      "no_project": "予定はプロジェクトに入れます。まずプロジェクトを作成してください。",
       "filter": "このフィルターに合う人はいません。",
       "clear": "フィルターをクリア",
       "alone": "チームを招待すると、1人に1行ずつ表示されます。",
@@ -93,6 +95,7 @@
       "days": "日付",
       "hours": "時間",
       "hours_required": "4や2.5のように時間を入力してください。",
+      "hours_too_many": "1日は最大24時間です。",
       "too_long": "予定は2年までです。",
       "note": "メモ",
       "work_item": "作業項目（任意）",
@@ -102,6 +105,7 @@
       "total": "合計",
       "sum": "{hours}（{count, plural, one {#日間} other {#日間}}）",
       "over": "この期間、{name}は{hours}超過しています。",
+      "days_over": "{name}は{count, plural, one {#日} other {#日}}で予定が多すぎます。",
       "maybe": "未確定",
       "maybe_about": "まだ確定していません。しま模様で表示され、別に集計されます。",
       "repeat": {
@@ -146,8 +150,8 @@
       "delete_about": "この操作は元に戻せます。",
       "copy_week": "この週を翌週にコピー",
       "copied": "{count, plural, one {#件の予定をコピーしました} other {#件の予定をコピーしました}}",
-      "copied_none": "この週にコピーする予定はありません",
-      "copy_left_out": "{count, plural, one {#件はすでに翌週まで続いているため、コピーしませんでした。} other {#件はすでに翌週まで続いているため、コピーしませんでした。}}"
+      "copied_none": "何もコピーしませんでした",
+      "copy_left_out": "{count, plural, one {#件はコピーしませんでした。} other {#件はコピーしませんでした。}}すでに翌週にある予定、休みの日に当たる予定、終了したプロジェクトの予定はコピーされません。"
     },
     "undo": {
       "action": "元に戻す",
@@ -181,6 +185,7 @@
       "deleted": "仮の担当を削除しました",
       "give": "ほかの人に渡す",
       "give_about": "{name}の予定をすべて渡します。仮の担当は残ります。",
+      "stays": "{count, plural, one {#件は休みの日に当たるため、{name}に残ります。} other {#件は休みの日に当たるため、{name}に残ります。}}",
       "delete_title": "{name}を削除しますか？",
       "delete_empty": "この操作は元に戻せません。",
       "delete_with": "{count, plural, one {#件の予定も削除されます。この操作は元に戻せません。} other {#件の予定も削除されます。この操作は元に戻せません。}}"
@@ -223,6 +228,7 @@
       "week_this": "今週",
       "week_next": "来週",
       "earlier": "今週のこれまで",
+      "to_log": "{count, plural, one {未記録の予定#件} other {未記録の予定#件}}",
       "empty_title": "まだ計画はありません",
       "empty": "予定が入ると、あなたの時間がここに表示されます。",
       "free_day": "計画はありません",

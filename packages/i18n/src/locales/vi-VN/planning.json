@@ -29,6 +29,7 @@
       "booked_only": "Đã xếp {booked}",
       "free": "Còn trống {hours}",
       "over": "Vượt {hours}",
+      "days_over": "{count, plural, one {# ngày quá tải} other {# ngày quá tải}}",
       "full": "Kín lịch",
       "maybe": "Có thể: {hours}",
       "off": "Không phải ngày làm việc",
@@ -63,6 +64,7 @@
     "empty": {
       "can_book": "Kéo qua vài ngày để xếp lịch cho ai đó.",
       "cannot": "Lịch xuất hiện ở đây khi có người xếp.",
+      "no_project": "Lịch được xếp theo dự án. Hãy tạo dự án trước.",
       "filter": "Không ai khớp với các bộ lọc này.",
       "clear": "Xóa bộ lọc",
       "alone": "Hãy mời nhóm của bạn, mỗi người sẽ có một hàng.",
@@ -93,6 +95,7 @@
       "days": "Ngày",
       "hours": "Giờ",
       "hours_required": "Nhập số giờ, ví dụ 4 hoặc 2,5.",
+      "hours_too_many": "Một ngày có tối đa 24 giờ.",
       "too_long": "Một lịch không thể dài hơn hai năm.",
       "note": "Ghi chú",
       "work_item": "Mục công việc (không bắt buộc)",
@@ -102,6 +105,7 @@
       "total": "Tổng cộng",
       "sum": "{hours} trong {count, plural, one {# ngày} other {# ngày}}",
       "over": "{name} vượt {hours} trong thời gian này.",
+      "days_over": "{name} có quá nhiều việc trong {count, plural, one {# ngày} other {# ngày}}.",
       "maybe": "Có thể",
       "maybe_about": "Lịch này chưa chắc chắn. Nó hiện bằng sọc và được tính riêng.",
       "repeat": {
@@ -146,8 +150,8 @@
       "delete_about": "Bạn có thể hoàn tác việc này.",
       "copy_week": "Sao chép tuần này sang tuần sau",
       "copied": "{count, plural, one {Đã sao chép # lịch} other {Đã sao chép # lịch}}",
-      "copied_none": "Tuần này không có gì để sao chép",
-      "copy_left_out": "{count, plural, one {# lịch đã kéo sang tuần sau nên không được sao chép.} other {# lịch đã kéo sang tuần sau nên không được sao chép.}}"
+      "copied_none": "Không có gì được sao chép",
+      "copy_left_out": "{count, plural, one {# lịch không được sao chép.} other {# lịch không được sao chép.}} Lịch đã có trong tuần sau, rơi vào ngày nghỉ hoặc thuộc dự án đã đóng sẽ không được sao chép."
     },
     "undo": {
       "action": "Hoàn tác",
@@ -181,6 +185,7 @@
       "deleted": "Đã xóa vị trí",
       "give": "Giao cho ai đó",
       "give_about": "Người đó nhận mọi lịch của {name}, còn vị trí trống vẫn được giữ lại.",
+      "stays": "{count, plural, one {# lịch vẫn ở {name} vì rơi vào ngày nghỉ.} other {# lịch vẫn ở {name} vì rơi vào ngày nghỉ.}}",
       "delete_title": "Xóa {name}?",
       "delete_empty": "Bạn không thể hoàn tác việc này.",
       "delete_with": "{count, plural, one {# lịch cũng bị xóa. Bạn không thể hoàn tác việc này.} other {# lịch cũng bị xóa. Bạn không thể hoàn tác việc này.}}"
@@ -223,6 +228,7 @@
       "week_this": "Tuần này",
       "week_next": "Tuần sau",
       "earlier": "Đầu tuần này",
+      "to_log": "{count, plural, one {# lịch cần ghi giờ} other {# lịch cần ghi giờ}}",
       "empty_title": "Chưa có kế hoạch nào cho bạn",
       "empty": "Giờ của bạn xuất hiện ở đây khi có người xếp lịch cho bạn.",
       "free_day": "Chưa có kế hoạch",

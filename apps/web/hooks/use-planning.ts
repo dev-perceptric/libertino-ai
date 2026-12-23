@@ -80,7 +80,7 @@ export const usePlanWriter = (workspaceSlug: string, plan: TPlan | undefined) =>
   return useMemo(() => {
     const getSpan = (): TPlanSpan => ({ first: latest.current?.first ?? "", days: latest.current?.days ?? 0 });
 
-    const reload = () => mutate(getPlanKey(workspaceSlug, getSpan()));
+    const reload = () => mutate<TPlan>(getPlanKey(workspaceSlug, getSpan()));
 
     const save: TSavePlan = async (request, guess) => {
       const span = getSpan();

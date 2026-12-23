@@ -9,12 +9,12 @@ import { memo } from "react";
 import { FileOutline, RepeatOutline, WarningTriangleOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import type { TBooking, TPlanProject } from "@plane/types";
-import { cn } from "@plane/utils";
+import { cn, getCutEnds } from "@plane/utils";
 // components
 import { useDuration } from "@/components/time-tracking/helper";
 // local imports
 import type { TPlanText } from "./helper";
-import { getProjectColor, LANE_HEIGHT, STRIPED } from "./helper";
+import { FADED, getProjectColor, LANE_HEIGHT, STRIPED } from "./helper";
 import type { TBar } from "./use-plan-rows";
 
 /** From this many days on, a bar has room for its hours too. */
@@ -59,6 +59,7 @@ function Booking(props: Omit<Props, "bar"> & { bar: TBar; booking: TBooking }) {
     booking.note,
     booking.away_days > 0 && t("planning.booked_while_away", { count: booking.away_days }),
   ].filter(Boolean);
+  const cut = getCutEnds(booking, { first, days });
   const isLong = bar.last - bar.first + 1 >= DAYS_FOR_HOURS;
 
   return (
@@ -68,24 +69,26 @@ function Booking(props: Omit<Props, "bar"> & { bar: TBar; booking: TBooking }) {
       title={title.join("\n")}
       className={cn(
         "group/bar absolute flex cursor-pointer items-center gap-1 overflow-hidden rounded-sm border-l-[3px] px-1.5 text-caption-sm-medium select-none hover:brightness-95 dark:hover:brightness-110",
-        getProjectColor(booking.project_id),
+        isFaded ? FADED : getProjectColor(booking.project_id),
         !booking.is_firm && STRIPED,
-        booking.first_day < first && "rounded-l-none border-l-0",
-        bar.last === days - 1 && "rounded-r-none",
-        (isFaded || isMoving) && "opacity-40",
+        cut.start && "rounded-l-none border-l-0",
+        cut.end && "rounded-r-none",
+        isMoving && "opacity-40",
         isPicked && "ring-2 ring-accent-strong"
       )}
       style={getPlace(bar)}
     >
       {booking.away_days > 0 && <WarningTriangleOutline className="size-3 shrink-0 text-danger-primary" />}
-      <span className="truncate">{isNamed ? name : hours}</span>
-      {isNamed && isLong && <span className="font-normal shrink-0 opacity-80">{hours}</span>}
+      <span className={cn("truncate", !booking.is_firm && "text-primary")}>{isNamed ? name : hours}</span>
+      {isNamed && isLong && (
+        <span className={cn("font-normal shrink-0", !booking.is_firm && "text-primary")}>{hours}</span>
+      )}
       {booking.series_id && <RepeatOutline className="size-3 shrink-0" />}
       {booking.note && <FileOutline className="size-3 shrink-0" />}
       {booking.can_change && (
         <>
-          <span data-edge="start" className="absolute inset-y-0 left-0 w-1.5 cursor-ew-resize" />
-          <span data-edge="end" className="absolute inset-y-0 right-0 w-1.5 cursor-ew-resize" />
+          {!cut.start && <span data-edge="start" className="absolute inset-y-0 left-0 w-1.5 cursor-ew-resize" />}
+          {!cut.end && <span data-edge="end" className="absolute inset-y-0 right-0 w-1.5 cursor-ew-resize" />}
         </>
       )}
     </div>

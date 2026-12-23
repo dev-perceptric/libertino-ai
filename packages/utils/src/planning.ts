@@ -4,9 +4,9 @@
  * See the LICENSE file for details.
  */
 
-import { sortBy, sum, times, unzipWith } from "lodash-es";
+import { isEqual, mapValues, sortBy, sum, times, unzipWith } from "lodash-es";
 // plane imports
-import type { TBooking, TBookingDays, TPlan, TPlanAnswer } from "@plane/types";
+import type { TBooking, TBookingDays, TPlan, TPlanAnswer, TPlanProject, TPlanSpan } from "@plane/types";
 
 const MS_IN_DAY = 24 * 60 * 60 * 1000;
 const DAYS_IN_WEEK = 7;
@@ -79,6 +79,42 @@ export const getFill = ({ room, booked }: TDayLoad): TFill => {
   if (!booked) return "free";
   return booked === room ? "full" : "part";
 };
+
+/** What's free over all of these days together, where below zero is over, and how many days have too much by themselves. */
+export const getBalance = (loads: readonly TDayLoad[]): { free: number; daysOver: number } => {
+  const { room, booked } = sumLoads(loads);
+  return { free: room - booked, daysOver: loads.filter((load) => getFill(load) === "over").length };
+};
+
+const getLastDay = ({ first, days }: TPlanSpan) => addDays(first, days - 1);
+
+/** Which ends of a booking lie outside of the days on screen. Those can't be dragged, because nobody sees them. */
+export const getCutEnds = (booking: TBookingDays, span: TPlanSpan): { start: boolean; end: boolean } => ({
+  start: booking.first_day < span.first,
+  end: booking.last_day > getLastDay(span),
+});
+
+/** Whether any of the project's own days are on screen. With one date missing, it goes on in that direction. */
+export const isRunning = (project: Pick<TPlanProject, "first_day" | "last_day">, span: TPlanSpan): boolean =>
+  Boolean(project.first_day ?? project.last_day) &&
+  (project.first_day ?? span.first) <= getLastDay(span) &&
+  (project.last_day ?? span.first) >= span.first;
+
+/**
+ * Moves a form on to a newer version of what it was filled from: what someone typed stays, the rest is new. Fields that
+ * only make sense together, such as a first and a last day, stay together.
+ */
+export const takeOver = <TValues extends object>(
+  typed: TValues,
+  before: TValues,
+  now: TValues,
+  groups: readonly (readonly (keyof TValues)[])[] = []
+): TValues =>
+  mapValues(typed, (_, name) => {
+    const key = name as keyof TValues;
+    const together = groups.find((group) => group.includes(key)) ?? [key];
+    return together.every((one) => isEqual(typed[one], before[one])) ? now[key] : typed[key];
+  }) as TValues;
 
 /** Gives every bar the first line where nothing is in its way. */
 export const placeInLanes = <TBar extends { first: number; last: number }>(

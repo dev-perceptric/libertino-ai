@@ -10,6 +10,8 @@ import useSWR from "swr";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { ComboboxField } from "@makeplane/propel/components/combobox-field";
+import { Icon } from "@makeplane/propel/components/icon";
+import { ChevronRightOutline } from "@makeplane/propel/icons";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
@@ -30,7 +32,7 @@ import { useReloadTime, useWorkItemTime } from "@/hooks/use-time-tracking";
 import { ProjectService } from "@/services/project";
 import { TimeTrackingService } from "@/services/time-tracking.service";
 // local imports
-import { DAYS_IN_WEEK, getProjectColor, STRIPED, usePlanText } from "./helper";
+import { DAYS_IN_WEEK, getProjectColor, MAYBE_LINE, usePlanText } from "./helper";
 
 const projectService = new ProjectService();
 const timeTrackingService = new TimeTrackingService();
@@ -45,6 +47,9 @@ const hasProject = (booking: TMyBooking): booking is TProjectBooking => booking.
 
 /** What's planned and isn't logged yet. */
 const getMissing = ({ minutes, logged_minutes: logged }: TMyBooking) => Math.max(0, minutes - (logged ?? 0));
+
+const canBeLogged = (booking: TMyBooking): booking is TProjectBooking =>
+  hasProject(booking) && booking.logged_minutes !== null && getMissing(booking) > 0;
 
 /** Logs planned hours on one of the project's work items, for bookings without one. */
 function LogPlannedDialog(props: {
@@ -175,7 +180,7 @@ function PlanDay(props: DayProps) {
               className={cn(
                 "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border-l-[3px] px-3 py-2",
                 booking.project ? getProjectColor(booking.project.id) : "border-strong bg-layer-3 text-secondary",
-                !booking.is_firm && STRIPED
+                !booking.is_firm && MAYBE_LINE
               )}
             >
               <span className="w-14 shrink-0 text-body-xs-semibold tabular-nums">
@@ -196,7 +201,7 @@ function PlanDay(props: DayProps) {
                   {t("planning.my.logged", { hours: formatDuration(booking.logged_minutes ?? 0) })}
                 </span>
               )}
-              {canLog && booking.logged_minutes !== null && missing > 0 && hasProject(booking) && (
+              {canLog && canBeLogged(booking) && (
                 <Button
                   variant="secondary"
                   size="md"
@@ -279,6 +284,7 @@ export const MyPlan = observer(function MyPlan(props: { workspaceSlug: string })
   const days = plan.days.filter((day) => day.room || day.off || day.bookings.length);
   const next = addDays(plan.first, DAYS_IN_WEEK);
   const earlier = days.filter(({ date }) => date < now);
+  const toLog = earlier.flatMap(({ bookings }) => bookings.filter(canBeLogged)).length;
   const isEmpty = plan.days.every(({ bookings }) => !bookings.length);
 
   const renderDays = (shown: readonly TMyPlanDay[]) => (
@@ -317,7 +323,16 @@ export const MyPlan = observer(function MyPlan(props: { workspaceSlug: string })
                     variant="ghost"
                     size="md"
                     stretch="auto"
-                    label={t("planning.my.earlier")}
+                    icon={
+                      <span className={cn("inline-flex transition-transform", isEarlierOpen && "rotate-90")}>
+                        <Icon icon={ChevronRightOutline} />
+                      </span>
+                    }
+                    label={
+                      toLog
+                        ? `${t("planning.my.earlier")}, ${t("planning.my.to_log", { count: toLog })}`
+                        : t("planning.my.earlier")
+                    }
                     aria-expanded={isEarlierOpen}
                     onClick={() => setIsEarlierOpen(!isEarlierOpen)}
                   />

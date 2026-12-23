@@ -29,6 +29,7 @@
       "booked_only": "{booked} rezervate",
       "free": "{hours} libere",
       "over": "{hours} în plus",
+      "days_over": "{count, plural, one {# zi depășită} few {# zile depășite} other {# de zile depășite}}",
       "full": "Complet",
       "maybe": "Poate: {hours}",
       "off": "Nu este zi lucrătoare",
@@ -63,6 +64,7 @@
     "empty": {
       "can_book": "Trageți peste câteva zile pentru a rezerva pe cineva.",
       "cannot": "Rezervările apar aici după ce le planifică cineva.",
+      "no_project": "Rezervările țin de un proiect. Creați mai întâi unul.",
       "filter": "Nimeni nu corespunde acestor filtre.",
       "clear": "Șterge filtrele",
       "alone": "Invitați echipa și fiecare va avea un rând.",
@@ -93,6 +95,7 @@
       "days": "Zile",
       "hours": "Ore",
       "hours_required": "Introduceți orele, de exemplu 4 sau 2,5.",
+      "hours_too_many": "O zi are cel mult 24 de ore.",
       "too_long": "O rezervare nu poate dura mai mult de doi ani.",
       "note": "Notă",
       "work_item": "Activitate (opțional)",
@@ -102,6 +105,7 @@
       "total": "Total",
       "sum": "{hours} în {count, plural, one {# zi} few {# zile} other {# de zile}}",
       "over": "{name} are {hours} în plus în această perioadă.",
+      "days_over": "{name} are prea mult de lucru în {count, plural, one {# zi} few {# zile} other {# de zile}}.",
       "maybe": "Poate",
       "maybe_about": "Încă nu este sigur. Apare cu dungi și se numără separat.",
       "repeat": {
@@ -146,8 +150,8 @@
       "delete_about": "Puteți anula acest lucru.",
       "copy_week": "Copiază această săptămână în următoarea",
       "copied": "{count, plural, one {# rezervare copiată} few {# rezervări copiate} other {# de rezervări copiate}}",
-      "copied_none": "Nu este nimic de copiat în această săptămână",
-      "copy_left_out": "{count, plural, one {# continuă deja în săptămâna următoare, așa că nu a fost copiată.} few {# continuă deja în săptămâna următoare, așa că nu au fost copiate.} other {# continuă deja în săptămâna următoare, așa că nu au fost copiate.}}"
+      "copied_none": "Nu s-a copiat nimic",
+      "copy_left_out": "{count, plural, one {# nu a fost copiată.} few {# nu au fost copiate.} other {# nu au fost copiate.}} Nu se copiază rezervările care sunt deja în săptămâna următoare, cad în zile libere sau țin de un proiect închis."
     },
     "undo": {
       "action": "Anulează",
@@ -181,6 +185,7 @@
       "deleted": "Loc șters",
       "give": "Dă cuiva",
       "give_about": "Persoana primește toate rezervările de la „{name}”, iar locul rămâne.",
+      "stays": "{count, plural, one {# rezervare rămâne la „{name}”, pentru că pică în zile libere.} few {# rezervări rămân la „{name}”, pentru că pică în zile libere.} other {# de rezervări rămân la „{name}”, pentru că pică în zile libere.}}",
       "delete_title": "Ștergeți „{name}”?",
       "delete_empty": "Acest lucru nu poate fi anulat.",
       "delete_with": "{count, plural, one {Se șterge și # rezervare. Acest lucru nu poate fi anulat.} few {Se șterg și # rezervări. Acest lucru nu poate fi anulat.} other {Se șterg și # de rezervări. Acest lucru nu poate fi anulat.}}"
@@ -223,6 +228,7 @@
       "week_this": "Săptămâna aceasta",
       "week_next": "Săptămâna viitoare",
       "earlier": "Mai devreme în această săptămână",
+      "to_log": "{count, plural, one {# rezervare de înregistrat} few {# rezervări de înregistrat} other {# de rezervări de înregistrat}}",
       "empty_title": "Încă nu este nimic planificat pentru dvs.",
       "empty": "Orele dvs. apar aici după ce vă rezervă cineva.",
       "free_day": "Nimic planificat",

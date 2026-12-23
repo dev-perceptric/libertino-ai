@@ -9,7 +9,7 @@ import type { RefObject } from "react";
 // plane imports
 import type { TBooking } from "@plane/types";
 import type { TDragKind } from "@plane/utils";
-import { dragDays } from "@plane/utils";
+import { dayNumber, dragDays } from "@plane/utils";
 // hooks
 import { useAutoScroller } from "@/hooks/use-auto-scroller";
 // local imports
@@ -44,6 +44,8 @@ type TOptions = {
   ghostRef: RefObject<HTMLDivElement | null>;
   isDragging: RefObject<boolean>;
   isEnabled: boolean;
+  /** The first day on the board. */
+  first: string;
   columns: number;
   stripHeight: number;
   getRow: (key: string) => TPlanRow | undefined;
@@ -53,6 +55,7 @@ type TOptions = {
   /** Whether the booking can go to this row. */
   canDrop: (booking: TBooking, from: TPlanRow, to: TPlanRow) => boolean;
   describe: (what: { target: TDayTarget } | { move: TBookingMove }) => string;
+  onStart: () => void;
   onPick: (target: TDayTarget) => void;
   /** Hears about every new place while dragging, and null when it's over. */
   onHover: (move: TBookingMove | null) => void;
@@ -133,17 +136,15 @@ export const useBoardDrag = (options: TOptions) => {
       const rowId = getRow(goalKey)?.id ?? getRowId(booking);
       if (move?.row === goalKey && move.first_day === days.first_day && move.last_day === days.last_day) return;
       move = { booking, ...days, rowId, row: goalKey };
-      const shift = at - drag.start.at;
-      const from = booking.from + (kind === "end" ? 0 : shift);
-      const until = booking.from + booking.hours.length - 1 + (kind === "start" ? 0 : shift);
+      const dayZero = dayNumber(latest.current.first);
       const element =
         goalKey === drag.start.key ? drag.start.row : box.querySelector<HTMLElement>(`[data-row="${goalKey}"]`);
       if (element) {
         const lane = row.bars.find(({ key }) => key === booking.id)?.lane ?? 0;
         const top = stripHeight + (goalKey === row.key ? lane * LANE_HEIGHT : 0) + 1;
-        const first = clamp(kind === "start" ? Math.min(from, until) : from, columns - 1);
-        const last = clamp(kind === "end" ? Math.max(from, until) : until, columns - 1);
-        placeGhost(element, first, Math.max(first, last), top, LANE_HEIGHT - 3, describe({ move }));
+        const first = clamp(dayNumber(days.first_day) - dayZero, columns - 1);
+        const last = clamp(dayNumber(days.last_day) - dayZero, columns - 1);
+        placeGhost(element, first, last, top, LANE_HEIGHT - 3, describe({ move }));
       }
       onHover(move);
     };
@@ -185,6 +186,7 @@ export const useBoardDrag = (options: TOptions) => {
         if (Math.hypot(pointer.x - drag.x, pointer.y - drag.y) < DRAG_AFTER) return;
         drag.hasStarted = true;
         latest.current.isDragging.current = true;
+        latest.current.onStart();
         setIsActive(true);
       }
       follow();

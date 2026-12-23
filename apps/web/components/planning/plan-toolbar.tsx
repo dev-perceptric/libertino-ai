@@ -31,6 +31,24 @@ const SPANS = [
   { days: SIX_MONTHS, text_key: "planning.span.months_6" },
 ] as const;
 
+/** By name, or "Who's free?". */
+export function PlanSort(props: { value: TPlanSort; size?: "md" | "lg"; onChange: (sort: TPlanSort) => void }) {
+  const { value, size = "md", onChange } = props;
+  // hooks
+  const { t } = useTranslation();
+
+  return (
+    <SelectField
+      width="fit"
+      size={size}
+      aria-label={t("planning.sort.label")}
+      options={SORTS.map((sort) => ({ value: sort, label: t(`planning.sort.${sort}`) }))}
+      value={value}
+      onValueChange={(sort) => sort && onChange(sort as TPlanSort)}
+    />
+  );
+}
+
 type Props = {
   workspaceSlug: string;
   plan: TPlan | undefined;
@@ -104,14 +122,7 @@ export function PlanToolbar(props: Props) {
             if (span) onChange({ span });
           }}
         />
-        <SelectField
-          width="fit"
-          size="md"
-          aria-label={t("planning.sort.label")}
-          options={SORTS.map((sort) => ({ value: sort, label: t(`planning.sort.${sort}`) }))}
-          value={view.sort}
-          onValueChange={(sort) => sort && onChange({ sort: sort as TPlanSort })}
-        />
+        <PlanSort value={view.sort} onChange={(sort) => onChange({ sort })} />
         {plan && <PlanFilters workspaceSlug={workspaceSlug} plan={plan} view={view} onChange={onChange} />}
         <ViewsMenu workspaceSlug={workspaceSlug} view={view} changes={changes} onOpen={onChange} />
         {plan?.can.manage && (

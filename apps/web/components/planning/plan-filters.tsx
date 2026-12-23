@@ -25,12 +25,13 @@ type Props = {
   workspaceSlug: string;
   plan: TPlan;
   view: TPlanViewSettings;
+  size?: "md" | "lg";
   onChange: (filters: Partial<TFilters>) => void;
 };
 
 /** Which people, projects and clients are on the board. */
 export function PlanFilters(props: Props) {
-  const { workspaceSlug, plan, view, onChange } = props;
+  const { workspaceSlug, plan, view, size = "md", onChange } = props;
   // hooks
   const { contains } = useFilter();
   const { t } = useTranslation();
@@ -68,7 +69,7 @@ export function PlanFilters(props: Props) {
         render={
           <Button
             variant="secondary"
-            size="md"
+            size={size}
             stretch="auto"
             icon={<Icon icon={FilterOutline} />}
             label={count ? t("planning.filter.active", { count }) : t("planning.filter.action")}

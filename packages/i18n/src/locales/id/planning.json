@@ -29,6 +29,7 @@
       "booked_only": "{booked} terisi",
       "free": "{hours} kosong",
       "over": "Lebih {hours}",
+      "days_over": "{count, plural, one {# hari berlebih} other {# hari berlebih}}",
       "full": "Penuh",
       "maybe": "Mungkin: {hours}",
       "off": "Bukan hari kerja",
@@ -63,6 +64,7 @@
     "empty": {
       "can_book": "Seret beberapa hari untuk menjadwalkan seseorang.",
       "cannot": "Jadwal muncul di sini setelah ada yang membuatnya.",
+      "no_project": "Jadwal dibuat pada proyek. Buat proyek dulu.",
       "filter": "Tidak ada yang cocok dengan filter ini.",
       "clear": "Hapus filter",
       "alone": "Undang tim Anda, dan setiap orang mendapat satu baris.",
@@ -93,6 +95,7 @@
       "days": "Hari",
       "hours": "Jam",
       "hours_required": "Masukkan jam, misalnya 4 atau 2,5.",
+      "hours_too_many": "Satu hari paling banyak 24 jam.",
       "too_long": "Jadwal tidak bisa lebih dari dua tahun.",
       "note": "Catatan",
       "work_item": "Item kerja (opsional)",
@@ -102,6 +105,7 @@
       "total": "Total",
       "sum": "{hours} dalam {count, plural, one {# hari} other {# hari}}",
       "over": "{name} kelebihan {hours} pada waktu ini.",
+      "days_over": "{name} terlalu penuh pada {count, plural, one {# hari} other {# hari}}.",
       "maybe": "Mungkin",
       "maybe_about": "Ini belum pasti. Tampil dengan garis-garis dan dihitung terpisah.",
       "repeat": {
@@ -146,8 +150,8 @@
       "delete_about": "Anda bisa mengurungkannya.",
       "copy_week": "Salin minggu ini ke minggu berikutnya",
       "copied": "{count, plural, one {# jadwal disalin} other {# jadwal disalin}}",
-      "copied_none": "Tidak ada yang bisa disalin pada minggu ini",
-      "copy_left_out": "{count, plural, one {# sudah berlanjut ke minggu berikutnya, jadi tidak disalin.} other {# sudah berlanjut ke minggu berikutnya, jadi tidak disalin.}}"
+      "copied_none": "Tidak ada yang disalin",
+      "copy_left_out": "{count, plural, one {# tidak disalin.} other {# tidak disalin.}} Jadwal tidak disalin jika sudah ada di minggu berikutnya, jatuh pada hari libur, atau proyeknya sudah ditutup."
     },
     "undo": {
       "action": "Urungkan",
@@ -181,6 +185,7 @@
       "deleted": "Posisi dihapus",
       "give": "Berikan kepada seseorang",
       "give_about": "Orang itu mendapat semua jadwal {name}, dan posisi kosongnya tetap ada.",
+      "stays": "{count, plural, one {# jadwal tetap di {name} karena jatuh pada hari libur.} other {# jadwal tetap di {name} karena jatuh pada hari libur.}}",
       "delete_title": "Hapus {name}?",
       "delete_empty": "Ini tidak bisa diurungkan.",
       "delete_with": "{count, plural, one {# jadwal ikut dihapus. Ini tidak bisa diurungkan.} other {# jadwal ikut dihapus. Ini tidak bisa diurungkan.}}"
@@ -223,6 +228,7 @@
       "week_this": "Minggu ini",
       "week_next": "Minggu depan",
       "earlier": "Sebelumnya minggu ini",
+      "to_log": "{count, plural, one {# jadwal belum dicatat} other {# jadwal belum dicatat}}",
       "empty_title": "Belum ada rencana untuk Anda",
       "empty": "Jam Anda muncul di sini setelah ada yang menjadwalkan Anda.",
       "free_day": "Belum ada rencana",
