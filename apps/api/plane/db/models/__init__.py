@@ -105,3 +105,5 @@ from .portal import (
 
 from .project_update import ProjectHealth, ProjectUpdate
 from .time_tracking import TimeEntry, Timer
+from .milestone import Milestone, MilestoneState, MilestoneWorkItem
+from .page_share import PageShare, PageShareComment
