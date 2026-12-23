@@ -130,9 +130,12 @@ function AgreedLines(props: { budget: TPortalBudget }) {
     currency && amount ? (
       <span className="shrink-0 text-body-sm-medium text-primary tabular-nums">{formatMoney(amount, currency)}</span>
     ) : null;
+  const hasExtra = Number(money?.extra) > 0;
   const sums = money && [
-    ...(lines.length > 1 && money.agreed ? [{ label: t("portal_budget.total"), amount: money.agreed }] : []),
-    ...(Number(money.extra) > 0 ? [{ label: t("portal_budget.extra_amount"), amount: money.extra }] : []),
+    ...(hasExtra ? [{ label: t("portal_budget.extra_amount"), amount: money.extra }] : []),
+    ...(money.agreed && (hasExtra || lines.length > 1)
+      ? [{ label: t("portal_budget.total"), amount: String(Number(money.agreed) + Number(money.extra)) }]
+      : []),
   ];
 
   return (

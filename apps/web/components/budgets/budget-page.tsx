@@ -124,12 +124,13 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
   const hasMonth = Boolean(every && period) && tab !== "history";
   const isPaused = Boolean(budget?.paused_from && !(budget.paused_until && budget.paused_until < reader.today));
   const days = [budget?.starts_on, budget?.ends_on].map((day) => (day ? formatDay(day) : "…"));
+  const hasStarted = Boolean(budget?.starts_on && budget.starts_on <= reader.today);
   const facts = budget && [
     budget.number,
     budget.client_name,
     budget.project_name ?? t("budgets.list.no_project"),
-    every && budget.starts_on && t("retainers.since", { every, date: formatDay(budget.starts_on) }),
-    every && !budget.starts_on && t(`retainers.every.${every}`),
+    every && hasStarted && budget.starts_on && t("retainers.since", { every, date: formatDay(budget.starts_on) }),
+    every && !hasStarted && t(`retainers.every.${every}`),
     !isRetainer && (budget.starts_on || budget.ends_on) && days.join(" – "),
     budget.po_number && `${t("budgets.edit.po_number")}: ${budget.po_number}`,
     budget.owner_name,

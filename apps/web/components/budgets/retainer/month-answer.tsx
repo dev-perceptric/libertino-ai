@@ -15,7 +15,6 @@ import { Answer } from "../answer";
 import { BudgetBar } from "../budget-bar";
 import { useHoursLabel, useMoney } from "../helper";
 import { usePeriodName } from "./helper";
-import { isMonthOver } from "./terms";
 import { useExtraHours, useWhereFrom } from "./where-from";
 
 const RULES: TExtraHours[] = ["given_away", "billed", "from_next"];
@@ -82,7 +81,7 @@ export function MonthAnswer(props: { budget: TBudgetDetail; period: TBudgetPerio
                 hours: formatDuration(billed.minutes),
               }),
             // Once it's over, all of it is earned
-            !isMonthOver(budget, today()) &&
+            period.ends_on >= today() &&
               budget.earned !== undefined &&
               t("budgets.left.earned", { amount: formatMoney(budget.earned, currency) }),
           ]}
