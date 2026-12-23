@@ -138,7 +138,7 @@ def start_build(
         "name": clean_name(name, workspace),
         "start": start,
         "moves_weekends": moves_weekends,
-        "roles": _clean_people(roles or {}, workspace),
+        "roles": _clean_people({row["id"]: (roles or {}).get(row["id"]) for row in content["roles"]}, workspace),
         "client_id": str(client.id) if client else None,
         "template_id": str(template_id) if template_id else None,
         "project_id": str(project_id) if project_id else None,

@@ -249,7 +249,7 @@ def describe_project(project):
     content = ProjectContent(project)
     tree = content.item_tree()
     top_level = sum(parent is None for parent in tree.values())
-    modules = list(content.modules().values("id", "lead_id", "start_date", "target_date"))
+    modules = list(content.modules().values("id", "lead_id"))
     counts = {
         "states": content.states().count(),
         "labels": content.labels().count(),
@@ -262,7 +262,7 @@ def describe_project(project):
         "settings": 1,
         "repeating_work": content.rules(tree).count(),
     }
-    start = _first_day(project, content, modules)
+    start = first_day(project)
     for part in registered_parts():
         counts[part.key] = len(part.collect(project, start))
     return {
@@ -273,12 +273,15 @@ def describe_project(project):
     }
 
 
-def _first_day(project, content, modules):
+def first_day(project):
+    """Where its work begins, for projects without a start date too."""
     if project.start_date:
         return project.start_date
-    dates = [day for row in modules for day in (row["start_date"], row["target_date"])]
-    for row in content.work_items().values_list("start_date", "target_date"):
-        dates.extend(row)
+    content = ProjectContent(project)
+    dates = []
+    for rows in (content.modules(), content.work_items()):
+        for row in rows.values_list("start_date", "target_date"):
+            dates.extend(row)
     return min(filter(None, dates), default=None) or project_day(project, project.created_at)
 
 
