@@ -48,6 +48,7 @@ from plane.db.models import (
     StateGroup,
     User,
 )
+from plane.utils.client_portal import shared_client_items
 from plane.utils.client_sharing import (
     SharingRefused,
     bring_back_rounds,
@@ -192,6 +193,17 @@ def split_items(ids, user, slug, *, needs_member=False, lock=False):
         else:
             allowed.append(issue)
     return by_depth(allowed), skipped
+
+
+def closing_items(ids, project_id):
+    """The work that's still open in a project that was just closed. Closing it was allowed, so this is too."""
+    issues = Issue.objects.filter(id__in=ids, project_id=project_id, archived_at__isnull=True)
+    return list(
+        issues.exclude(state__group__in=["completed", "cancelled", "triage"])
+        .select_for_update(of=("self",))
+        .order_by("id")
+        .select_related("project__workspace", "state")
+    )
 
 
 def why_untouched(issue):
@@ -698,9 +710,12 @@ def run_chunk(change, handler, ids):
         if current.state != BulkChangeState.RUNNING:
             return False
         # Work items and access can be different by the time it's their turn
-        issues, gone = split_items(
-            ids, change.actor, change.workspace.slug, needs_member=handler.needs_member, lock=True
-        )
+        if "closing_project" in change.request:
+            issues, gone = closing_items(ids, change.request["closing_project"]), []
+        else:
+            issues, gone = split_items(
+                ids, change.actor, change.workspace.slug, needs_member=handler.needs_member, lock=True
+            )
         planned, skipped = plan_items(handler, issues)
         issue_ids = [issue.id for issue, _ in planned]
         before = snapshot(issue_ids)
@@ -825,10 +840,19 @@ class Undo:
             for model, column in [*RELATIONS.values(), (IssueSubscriber, "subscriber_id")]:
                 self.restore_rows(model, column, ids)
             self.restore_clients(ids)
+            if self.change.clients_told_at:
+                self.expect_news(ids)
             if back:
                 self.kept |= {str(issue_id) for issue_id in back.finish(ids)}
             send_history(self.change, self.actor, before, snapshot(ids))
         return len(self.kept)
+
+    def expect_news(self, issue_ids):
+        """Clients heard that these are finished. When they are again, that's news again."""
+        from plane.bgtasks.client_portal_task import take_progress
+
+        for item in shared_client_items().filter(issue_id__in=issue_ids, is_request=True):
+            take_progress(item)
 
     def remove_copies(self):
         """Delete the copies nobody used yet."""
@@ -1159,9 +1183,15 @@ def undo_seconds_left(change):
     return max(0, ceil(UNDO_SECONDS - (timezone.now() - change.finished_at).total_seconds()))
 
 
+def own_changes(user, slug):
+    """Without the ones that closing a project started: those are undone by opening it again."""
+    changes = BulkChange.objects.filter(workspace__slug=slug, actor=user)
+    return changes.exclude(request__has_key="closing_project").select_related("workspace")
+
+
 def current_change(user, slug):
     """The change this person is waiting for, or can still undo."""
-    change = BulkChange.objects.filter(workspace__slug=slug, actor=user).select_related("workspace").first()
+    change = own_changes(user, slug).first()
     if change is None:
         return None
     settle(change)

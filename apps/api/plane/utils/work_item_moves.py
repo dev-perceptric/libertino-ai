@@ -642,6 +642,12 @@ class MoveBack:
     def __init__(self, change, results, issues, actor):
         self.change, self.actor = change, actor
         self.results = {UUID(result["id"]): result for result in results}
+        for project_id in sorted({result["fields"]["project_id"][0] for result in results}):
+            try:
+                # Wait for someone who closes or deletes it right now
+                hold_project(project_id)
+            except Project.DoesNotExist:
+                continue
         self.issues = {issue.id: issue for issue in issues.values() if issue.id in self.results}
         self.old_projects = {
             project.id: project

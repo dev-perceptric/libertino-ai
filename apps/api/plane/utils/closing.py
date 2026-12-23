@@ -12,6 +12,9 @@ from django.utils import timezone
 # Module imports
 from plane.app.permissions import ROLE
 from plane.db.models import (
+    BulkChange,
+    BulkChangeKind,
+    BulkChangeState,
     ClientCompany,
     ClientWorkItem,
     IntakeIssue,
@@ -20,12 +23,15 @@ from plane.db.models import (
     ProjectClosing,
     ProjectMember,
     ReviewRound,
+    State,
+    StateGroup,
     TimeEntry,
     UserFavorite,
 )
 from plane.db.models.intake import IntakeIssueStatus
 from plane.utils import registry
 from plane.utils.activity import record_activity
+from plane.utils.bulk_changes import StillRunning, start_bulk_change, undo_bulk_change
 from plane.utils.client_portal import person_name
 from plane.utils.client_sharing import bring_back_rounds
 from plane.utils.time_tracking import ProjectClients, entries_with_client, is_workspace_admin
@@ -92,6 +98,7 @@ class CloseCheck:
 
 class OpenWork(CloseCheck):
     key = "work_items"
+    can_resolve = True
 
     def items(self, project):
         # Not ``issue_objects``: that leaves out everything in an archived project
@@ -106,6 +113,35 @@ class OpenWork(CloseCheck):
 
     def url(self, record):
         return f"/{record.workspace.slug}/projects/{record.id}/issues/"
+
+    def resolve(self, record, closing, actor):
+        """Mark the open work as done, through a bulk change that opening the project again undoes."""
+        issues = list(self.items(record).select_related("project"))
+        if not issues:
+            return
+        state = State.objects.filter(project=record, group=StateGroup.COMPLETED.value).order_by("sequence").first()
+        if state is None:
+            raise ClosingError("This project has no state for finished work. Add one, then close it.")
+        change = start_bulk_change(
+            workspace=record.workspace,
+            actor=actor,
+            kind=BulkChangeKind.SET,
+            request={"values": {"state_id": str(state.id)}, "closing_project": str(record.id)},
+            issues=issues,
+            skipped=[],
+        )
+        if change.state == BulkChangeState.FAILED:
+            raise ClosingError("We couldn't mark the open work as done. Try again.")
+        closing.kept[self.key] = str(change.id)
+
+    def reopen(self, record, closing, actor):
+        change = BulkChange.objects.filter(pk=closing.kept.get(self.key)).first()
+        if change is None:
+            return
+        try:
+            undo_bulk_change(change, actor=actor, within_time=False)
+        except StillRunning:
+            raise ClosingError("We're still marking its work as done. Try again in a moment.")
 
 
 class OpenReviews(CloseCheck):
