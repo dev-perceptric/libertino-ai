@@ -10,16 +10,20 @@ from datetime import datetime, time, timedelta
 
 # Django imports
 from django.db import models
-from django.db.models import Count, OuterRef, Subquery, Sum
+from django.db.models import Count, Exists, OuterRef, Q, Subquery, Sum
 from django.utils import timezone
 
 # Module imports
 from plane.db.models import ClientWorkItem, Issue, IssueAssignee, Project, User
 from plane.utils.client_portal import ClientStatus, client_items, client_status, person_name
+from plane.utils.reporting.clients import with_client
+from plane.utils.reporting.periods import ReportError, period_before, week_of
 from plane.utils.time_tracking import ProjectClients, entries_with_client, is_workspace_admin, team_project_ids
 
 # How far back a chart by week goes, this week included
 WEEKS = 5
+# A year can touch this many
+MAX_WEEKS = 54
 
 
 class Measure(models.TextChoices):
@@ -40,6 +44,8 @@ class Split(models.TextChoices):
 
 
 TIME_MEASURES = {Measure.HOURS, Measure.WORTH}
+# These are about now, whatever the period
+NOW_MEASURES = {Measure.OPEN, Measure.WAITING, Measure.LATE}
 
 
 def can_split(measure, split):
@@ -79,14 +85,38 @@ class ChartData:
     """The numbers for one chart, from the projects this person works in.
 
     ``today`` is the reader's own day and ``week_start`` the first day of their week, where Sunday is 0.
+    ``period`` and ``filters`` are those of the whole dashboard. Without them a chart has its own dates.
     """
 
-    def __init__(self, user, slug, today, week_start):
+    def __init__(self, user, slug, today, week_start, period=None, filters=None):
         self.user = user
         self.slug = slug
         self.today = today
         first_day = today - timedelta(days=(today.isoweekday() - week_start) % 7)
         self.weeks = [first_day - timedelta(weeks=back) for back in reversed(range(WEEKS))]
+        self.week_start = week_start
+        self.period = period
+        self.filters = filters or {}
+        if period:
+            first, last = week_of(period.start, week_start), max(period.start, min(period.end, today))
+            self.weeks = [first + timedelta(weeks=ahead) for ahead in range((last - first).days // 7 + 1)]
+
+    def answer(self, measure, split, period_key="", compare=""):
+        """What ``get`` gives, with the real dates, another period to compare with, and what a chart can't follow."""
+        if measure in NOW_MEASURES or not self.period:
+            ignored = [name for name, asked in (("period", self.period), ("compare", compare)) if asked]
+            return {**self.get(measure, split), **({"ignored": ignored} if ignored else {})}
+        if split == Split.WEEK and len(self.weeks) > MAX_WEEKS:
+            raise ReportError("Pick a period of up to a year for charts by week.", "period")
+        answer = {**self.get(measure, split), "period": self.period_data()}
+        if compare:
+            before = period_before(self.period, period_key, self.today, compare)
+            other = ChartData(self.user, self.slug, self.today, self.week_start, before, self.filters)
+            answer["compare"] = {**other.period_data(), **other.get(measure, split)}
+        return answer
+
+    def period_data(self):
+        return {"start": self.period.start.isoformat(), "end": self.period.end.isoformat()}
 
     def get(self, measure, split):
         """The total, and a row for each part. A row without a key has no client, or nobody assigned."""
@@ -121,7 +151,24 @@ class ChartData:
         return self._clients
 
     def first_day(self, split):
+        if self.period:
+            return self.period.start
         return self.weeks[0] if split == Split.WEEK else self.today.replace(day=1)
+
+    @property
+    def last_day(self):
+        return self.period.end if self.period else self.today
+
+    def filtered(self, rows, path, has_person):
+        """Only work for the picked clients, projects and people. None stands for nobody."""
+        if self.filters.get("client"):
+            of_client = with_client(rows.model.objects.filter(workspace__slug=self.slug), self.clients, path)
+            rows = rows.filter(id__in=of_client.filter(_picked("client_key", self.filters["client"])).values("id"))
+        if self.filters.get("project"):
+            rows = rows.filter(_picked("project_id", self.filters["project"]))
+        if self.filters.get("person"):
+            rows = rows.filter(has_person(self.filters["person"]))
+        return rows
 
     def week_of(self, day):
         return max(week for week in self.weeks if week <= day)
@@ -137,13 +184,14 @@ class ChartData:
 
     def work(self, measure, split, projects):
         issues = Issue.issue_objects.filter(workspace__slug=self.slug, project_id__in=projects)
+        issues = self.filtered(issues, "client_items", _assigned_to)
         if measure == Measure.WAITING:
             return issues.filter(id__in=self.waiting_ids(projects))
         if measure == Measure.DONE:
             # The day follows the reader's timezone, which the view turned on
             start, end = (
                 timezone.make_aware(datetime.combine(day, time.min))
-                for day in (self.first_day(split), self.today + timedelta(days=1))
+                for day in (self.first_day(split), self.last_day + timedelta(days=1))
             )
             return issues.filter(state__group="completed", completed_at__gte=start, completed_at__lt=end)
         issues = issues.exclude(state__group__in=["completed", "cancelled"])
@@ -185,27 +233,44 @@ class ChartData:
     # Time
 
     def count_time(self, measure, split):
-        """Minutes, or what they're worth. Admins see everyone's time here, as they do on the Time page."""
-        entries = entries_with_client(self.slug).filter(date__gte=self.first_day(split), date__lte=self.today)
-        if not is_workspace_admin(self.user, self.slug):
-            entries = entries.filter(project_id__in=team_project_ids(self.user, self.slug))
+        """Minutes, or what they're worth."""
+        fields = ["item_client_id", "project_id", "user_id", *(["date"] if split == Split.WEEK else [])]
+        entries = self.time(split)
         if measure == Measure.WORTH:
             entries = entries.filter(is_billable=True)
-        fields = ["item_client_id", "project_id", "user_id", *(["date"] if split == Split.WEEK else [])]
         parts = defaultdict(int)
         total = 0
         for row in entries.order_by().values(*fields).annotate(minutes=Sum("minutes")):
-            client_id = self.clients.client_id(row["item_client_id"], row["project_id"])
             value = row["minutes"]
             if measure == Measure.WORTH:
+                client_id = self.clients.client_id(row["item_client_id"], row["project_id"])
                 rate = self.clients.companies[client_id].hourly_rate if client_id else None
                 value = float(value * (rate or 0) / 60)
-            key = {
-                Split.CLIENT: client_id,
-                Split.PERSON: row["user_id"],
-                Split.PROJECT: row["project_id"],
-                Split.WEEK: self.week_of(row["date"]) if split == Split.WEEK else None,
-            }.get(split)
-            parts[key] += value
+            parts[self.time_key(split, row)] += value
             total += value
         return total, parts
+
+    def time(self, split):
+        """Admins see everyone's time here, as they do on the Time page."""
+        entries = entries_with_client(self.slug).filter(date__gte=self.first_day(split), date__lte=self.last_day)
+        if not is_workspace_admin(self.user, self.slug):
+            entries = entries.filter(project_id__in=team_project_ids(self.user, self.slug))
+        return self.filtered(entries, "issue__client_items", lambda people: _picked("user_id", people))
+
+    def time_key(self, split, row):
+        if split == Split.CLIENT:
+            return self.clients.client_id(row["item_client_id"], row["project_id"])
+        if split == Split.WEEK:
+            return self.week_of(row["date"])
+        return {Split.PERSON: row["user_id"], Split.PROJECT: row["project_id"]}.get(split)
+
+
+def _picked(field, ids):
+    found = Q(**{f"{field}__in": [id for id in ids if id]})
+    return found | Q(**{f"{field}__isnull": True}) if None in ids else found
+
+
+def _assigned_to(people):
+    assigned = IssueAssignee.objects.filter(issue_id=OuterRef("pk"))
+    found = Q(Exists(assigned.filter(assignee_id__in=[id for id in people if id])))
+    return found | ~Exists(assigned) if None in people else found

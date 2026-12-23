@@ -30,7 +30,6 @@ from django.db.models import (
     Q,
     Subquery,
     Sum,
-    UUIDField,
     Value,
     When,
     Window,
@@ -68,6 +67,7 @@ from plane.db.models import (
 )
 from plane.utils.client_portal import person_name
 from plane.utils.dashboard import ChartData
+from plane.utils.reporting.clients import with_client
 from plane.utils.reporting.catalog import CHOICES, SOURCES, TIME_GROUPS
 from plane.utils.reporting.definition import NO_ACCESS
 from plane.utils.reporting.periods import (
@@ -171,29 +171,6 @@ class Reader:
             "label": by_name(labels.order_by().values_list("name", flat=True).distinct()),
             "state": by_name(states.order_by().values_list("name", flat=True).distinct()),
         }
-
-
-def with_client(rows, clients, path):
-    """Adds whose work a row is: the client the work item was given to, or else the project's only client.
-
-    The same rule as ``ProjectClients.client_id``. It joins, because asking per row is ten times slower.
-    """
-    projects_of = defaultdict(list)
-    for project_id, company_id in clients.only_client.items():
-        projects_of[company_id].append(project_id)
-    return rows.annotate(
-        client_link=FilteredRelation(path, condition=Q(**{f"{path}__deleted_at__isnull": True}))
-    ).annotate(
-        client_key=Case(
-            When(client_link__company_id__in=list(clients.companies), then=F("client_link__company_id")),
-            *(
-                When(project_id__in=projects, then=Value(company_id, output_field=UUIDField()))
-                for company_id, projects in projects_of.items()
-            ),
-            default=None,
-            output_field=UUIDField(),
-        )
-    )
 
 
 def _yes(condition):
