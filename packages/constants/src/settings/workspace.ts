@@ -9,21 +9,27 @@ import type { TWorkspaceSettingsItem, TWorkspaceSettingsTabs } from "@plane/type
 import { EUserWorkspaceRoles } from "@plane/types";
 
 export enum WORKSPACE_SETTINGS_CATEGORY {
-  ADMINISTRATION = "administration",
-  FEATURES = "features",
-  DEVELOPER = "developer",
+  WORKSPACE = "workspace",
+  MONEY = "money",
+  TEAM = "team",
+  SETUP = "setup",
+  CONNECTIONS = "connections",
 }
 
 export const WORKSPACE_SETTINGS_CATEGORIES: WORKSPACE_SETTINGS_CATEGORY[] = [
-  WORKSPACE_SETTINGS_CATEGORY.ADMINISTRATION,
-  WORKSPACE_SETTINGS_CATEGORY.FEATURES,
-  WORKSPACE_SETTINGS_CATEGORY.DEVELOPER,
+  WORKSPACE_SETTINGS_CATEGORY.WORKSPACE,
+  WORKSPACE_SETTINGS_CATEGORY.MONEY,
+  WORKSPACE_SETTINGS_CATEGORY.TEAM,
+  WORKSPACE_SETTINGS_CATEGORY.SETUP,
+  WORKSPACE_SETTINGS_CATEGORY.CONNECTIONS,
 ];
 
 export const WORKSPACE_SETTINGS_CATEGORY_LABELS: Record<WORKSPACE_SETTINGS_CATEGORY, string> = {
-  [WORKSPACE_SETTINGS_CATEGORY.ADMINISTRATION]: "common.administration",
-  [WORKSPACE_SETTINGS_CATEGORY.FEATURES]: "common.features",
-  [WORKSPACE_SETTINGS_CATEGORY.DEVELOPER]: "common.developer",
+  [WORKSPACE_SETTINGS_CATEGORY.WORKSPACE]: "module_switches.groups.workspace",
+  [WORKSPACE_SETTINGS_CATEGORY.MONEY]: "module_switches.groups.money",
+  [WORKSPACE_SETTINGS_CATEGORY.TEAM]: "module_switches.groups.team",
+  [WORKSPACE_SETTINGS_CATEGORY.SETUP]: "module_switches.groups.setup",
+  [WORKSPACE_SETTINGS_CATEGORY.CONNECTIONS]: "module_switches.groups.connections",
 };
 
 export const WORKSPACE_SETTINGS: Record<TWorkspaceSettingsTabs, TWorkspaceSettingsItem> = {
@@ -53,6 +59,7 @@ export const WORKSPACE_SETTINGS: Record<TWorkspaceSettingsTabs, TWorkspaceSettin
     i18n_label: "client_portal.settings.title",
     href: `/settings/client-portal`,
     access: [EUserWorkspaceRoles.ADMIN],
+    module: "clients",
     highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/client-portal/`,
   },
   webhooks: {
@@ -62,6 +69,42 @@ export const WORKSPACE_SETTINGS: Record<TWorkspaceSettingsTabs, TWorkspaceSettin
     access: [EUserWorkspaceRoles.ADMIN],
     highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/webhooks/`,
   },
+  modules: {
+    key: "modules",
+    i18n_label: "module_switches.title",
+    href: `/settings/modules`,
+    access: [EUserWorkspaceRoles.ADMIN],
+    highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/modules/`,
+  },
+  numbers: {
+    key: "numbers",
+    i18n_label: "number_series.title",
+    href: `/settings/numbers`,
+    access: [EUserWorkspaceRoles.ADMIN],
+    module: "budgets",
+    highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/numbers/`,
+  },
+  "working-hours": {
+    key: "working-hours",
+    i18n_label: "working_hours.title",
+    href: `/settings/working-hours`,
+    access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
+    highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/working-hours/`,
+  },
+  holidays: {
+    key: "holidays",
+    i18n_label: "working_hours.holidays.title",
+    href: `/settings/holidays`,
+    access: [EUserWorkspaceRoles.ADMIN],
+    highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/holidays/`,
+  },
+  approvals: {
+    key: "approvals",
+    i18n_label: "approvals.title",
+    href: `/settings/approvals`,
+    access: [EUserWorkspaceRoles.ADMIN],
+    highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/approvals/`,
+  },
 };
 
 export const WORKSPACE_SETTINGS_ACCESS = Object.fromEntries(
@@ -69,11 +112,19 @@ export const WORKSPACE_SETTINGS_ACCESS = Object.fromEntries(
 );
 
 export const GROUPED_WORKSPACE_SETTINGS: Record<WORKSPACE_SETTINGS_CATEGORY, TWorkspaceSettingsItem[]> = {
-  [WORKSPACE_SETTINGS_CATEGORY.ADMINISTRATION]: [
+  [WORKSPACE_SETTINGS_CATEGORY.WORKSPACE]: [
     WORKSPACE_SETTINGS["general"],
     WORKSPACE_SETTINGS["members"],
-    WORKSPACE_SETTINGS["export"],
+    WORKSPACE_SETTINGS["modules"],
+    WORKSPACE_SETTINGS["client-portal"],
   ],
-  [WORKSPACE_SETTINGS_CATEGORY.FEATURES]: [WORKSPACE_SETTINGS["client-portal"]],
-  [WORKSPACE_SETTINGS_CATEGORY.DEVELOPER]: [WORKSPACE_SETTINGS["webhooks"]],
+  [WORKSPACE_SETTINGS_CATEGORY.MONEY]: [WORKSPACE_SETTINGS["numbers"]],
+  [WORKSPACE_SETTINGS_CATEGORY.TEAM]: [
+    WORKSPACE_SETTINGS["working-hours"],
+    WORKSPACE_SETTINGS["holidays"],
+    WORKSPACE_SETTINGS["approvals"],
+  ],
+  // Empty groups stay out of the menu
+  [WORKSPACE_SETTINGS_CATEGORY.SETUP]: [],
+  [WORKSPACE_SETTINGS_CATEGORY.CONNECTIONS]: [WORKSPACE_SETTINGS["webhooks"], WORKSPACE_SETTINGS["export"]],
 };

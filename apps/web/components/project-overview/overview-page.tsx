@@ -109,17 +109,19 @@ export const ProjectOverviewPage = observer(function ProjectOverviewPage(props: 
             {waiting.since && t("project_overview.waiting.since", { count: -daysUntil(dayOf(waiting.since)) })}
           </StatTile>
         )}
-        <StatTile
-          label={t("project_overview.time.label")}
-          value={formatDuration(time.minutes)}
-          isAlert={Boolean(time.client && time.client.minutes > time.client.monthly_hours * 60)}
-        >
-          {time.client &&
-            t("project_overview.time.of_client", {
-              used: formatDuration(time.client.minutes),
-              total: formatDuration(time.client.monthly_hours * 60),
-            })}
-        </StatTile>
+        {time && (
+          <StatTile
+            label={t("project_overview.time.label")}
+            value={formatDuration(time.minutes)}
+            isAlert={Boolean(time.client && time.client.minutes > time.client.monthly_hours * 60)}
+          >
+            {time.client &&
+              t("project_overview.time.of_client", {
+                used: formatDuration(time.client.minutes),
+                total: formatDuration(time.client.monthly_hours * 60),
+              })}
+          </StatTile>
+        )}
       </StatTiles>
     );
   };

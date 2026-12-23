@@ -1,0 +1,66 @@
+{
+  "module_switches": {
+    "title": "Modules",
+    "description": "Turn on what your agency uses. Turning something off hides it and keeps everything in it.",
+    "always_on": "Always on",
+    "needs": "Needs {module}, so that's turned on too.",
+    "turned_on": "Turned on: {modules}",
+    "turned_off": "Turned off: {modules}",
+    "failed": "That didn't change",
+    "turn_off": {
+      "title": "Turn off {module}?",
+      "description": "It disappears from the menu for everyone. Everything in it stays and comes back when you turn it on again.",
+      "portal": "The portal keeps working for your clients.",
+      "needed_by": "These need it and are turned off too: {modules}.",
+      "action": "Turn off"
+    },
+    "off": {
+      "title": "{module} is turned off",
+      "admin": "Turn it on in the settings and everything is back.",
+      "member": "Ask an admin of your workspace to turn it on.",
+      "action": "Open modules"
+    },
+    "names": {
+      "projects": "Projects",
+      "clients": "Clients",
+      "time": "Time",
+      "budgets": "Budgets",
+      "billing": "Billing",
+      "sales": "Sales",
+      "planning": "Planning",
+      "time_off": "Time off",
+      "reports": "Reports",
+      "automations": "Automations",
+      "ai": "AI"
+    },
+    "about": {
+      "projects": "Work items, pages and files for every project.",
+      "clients": "Who you work for, their requests, and what they see in the portal.",
+      "time": "A timer and the hours behind every work item.",
+      "budgets": "What was sold, what's used and what's left.",
+      "billing": "Invoices from your budgets, card payments and reminders.",
+      "sales": "Deals and proposals that turn into budgets.",
+      "planning": "Who works on what in the coming weeks.",
+      "time_off": "Holidays and sick days, asked for and approved in one place.",
+      "reports": "Your numbers, saved and sent on a schedule.",
+      "automations": "Rules that do the repeating work for you.",
+      "ai": "Help with writing, summaries and plans."
+    },
+    "groups": {
+      "workspace": "Workspace",
+      "money": "Money",
+      "team": "Team",
+      "setup": "Setup",
+      "connections": "Connections"
+    },
+    "notifications": {
+      "title": "In {workspace}",
+      "workspace": "Workspace",
+      "in_app": "In the app",
+      "email": "By email",
+      "working_hours": "Working hours",
+      "working_hours_about": "When someone suggests new hours, and when yours are confirmed.",
+      "module_about": "Messages about what happens there."
+    }
+  }
+}

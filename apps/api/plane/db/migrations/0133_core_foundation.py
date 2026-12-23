@@ -8,7 +8,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("db", "0132_dashboard"),
     ]
@@ -39,15 +38,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -110,15 +105,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -189,15 +180,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -266,15 +253,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -354,9 +337,7 @@ class Migration(migrations.Migration):
                 ("source", models.CharField(default="app", max_length=10)),
                 (
                     "created_at",
-                    models.DateTimeField(
-                        default=django.utils.timezone.now, editable=False
-                    ),
+                    models.DateTimeField(default=django.utils.timezone.now, editable=False),
                 ),
                 (
                     "actor",
@@ -393,15 +374,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -502,15 +479,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -570,15 +543,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -675,13 +644,12 @@ class Migration(migrations.Migration):
                     models.Index(
                         fields=["workspace", "state"],
                         name="approval_workspace_state_idx",
-                    )
+                    ),
+                    models.Index(fields=["record_id"], name="approval_record_idx"),
                 ],
                 "constraints": [
                     models.UniqueConstraint(
-                        condition=models.Q(
-                            ("deleted_at__isnull", True), ("state", "waiting")
-                        ),
+                        condition=models.Q(("deleted_at__isnull", True), ("state", "waiting")),
                         fields=("workspace", "kind", "record_id"),
                         name="approval_one_waiting_when_deleted_at_null",
                     )
@@ -697,15 +665,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -772,15 +736,11 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "updated_at",
-                    models.DateTimeField(
-                        auto_now=True, verbose_name="Last Modified At"
-                    ),
+                    models.DateTimeField(auto_now=True, verbose_name="Last Modified At"),
                 ),
                 (
                     "deleted_at",
-                    models.DateTimeField(
-                        blank=True, null=True, verbose_name="Deleted At"
-                    ),
+                    models.DateTimeField(blank=True, null=True, verbose_name="Deleted At"),
                 ),
                 (
                     "id",
@@ -893,9 +853,7 @@ class Migration(migrations.Migration):
         migrations.AddConstraint(
             model_name="numberseries",
             constraint=models.CheckConstraint(
-                condition=models.Q(
-                    ("restarts_yearly", False), ("has_year", True), _connector="OR"
-                ),
+                condition=models.Q(("restarts_yearly", False), ("has_year", True), _connector="OR"),
                 name="number_series_restart_needs_year",
             ),
         ),
@@ -909,9 +867,7 @@ class Migration(migrations.Migration):
         migrations.AddConstraint(
             model_name="workinghours",
             constraint=models.UniqueConstraint(
-                condition=models.Q(
-                    ("deleted_at__isnull", True), ("state", "confirmed")
-                ),
+                condition=models.Q(("deleted_at__isnull", True), ("state", "confirmed")),
                 fields=("workspace", "user", "starts_on"),
                 name="working_hours_unique_start_when_deleted_at_null",
                 nulls_distinct=False,
@@ -920,9 +876,7 @@ class Migration(migrations.Migration):
         migrations.AddConstraint(
             model_name="workinghours",
             constraint=models.UniqueConstraint(
-                condition=models.Q(
-                    ("deleted_at__isnull", True), ("state", "suggested")
-                ),
+                condition=models.Q(("deleted_at__isnull", True), ("state", "suggested")),
                 fields=("workspace", "user"),
                 name="working_hours_one_suggestion_when_deleted_at_null",
             ),

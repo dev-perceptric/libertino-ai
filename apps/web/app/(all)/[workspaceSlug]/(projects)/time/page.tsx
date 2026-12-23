@@ -4,9 +4,14 @@
  * See the LICENSE file for details.
  */
 
+import { ModuleGate } from "@/components/module-switches/module-gate";
 import { TimePage } from "@/components/time-tracking/time-page";
 import type { Route } from "./+types/page";
 
 export default function WorkspaceTimePage({ params }: Route.ComponentProps) {
-  return <TimePage workspaceSlug={params.workspaceSlug} />;
+  return (
+    <ModuleGate workspaceSlug={params.workspaceSlug} module="time">
+      <TimePage workspaceSlug={params.workspaceSlug} />
+    </ModuleGate>
+  );
 }

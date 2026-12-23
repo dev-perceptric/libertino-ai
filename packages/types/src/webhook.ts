@@ -13,6 +13,8 @@ export interface IWebhook {
   issue_comment: boolean;
   module: boolean;
   project: boolean;
+  /** More records it hears about, or ["*"] for all of them, later ones included. */
+  records: string[];
   secret_key?: string;
   updated_at: string;
   url: string;

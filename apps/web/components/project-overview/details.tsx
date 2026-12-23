@@ -26,6 +26,7 @@ import { parseDay, showTimeError, toPayloadDate } from "@/components/time-tracki
 import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions, useUserProfile } from "@/hooks/store/user";
+import { useModules } from "@/hooks/use-modules";
 // local imports
 import { useDates } from "./helper";
 
@@ -47,6 +48,7 @@ export const ProjectDetails = observer(function ProjectDetails(props: Props) {
   const { allowPermissions } = useUserPermissions();
   const { data: userProfile } = useUserProfile();
   // hooks
+  const { isOn } = useModules(workspaceSlug);
   const { t } = useTranslation();
   const { formatDate } = useDates();
   // derived values
@@ -90,6 +92,7 @@ export const ProjectDetails = observer(function ProjectDetails(props: Props) {
     <section className="flex flex-col gap-3">
       <h2 className="text-body-sm-semibold text-primary">{t("project_overview.details.title")}</h2>
       <div className="flex flex-col">
+        {isOn("clients") && (
         <SidebarPropertyListItem icon={BuildingOutline} label={t("project_overview.details.client")}>
           {clients.length > 0
             ? clients.map((client) => (
@@ -103,6 +106,7 @@ export const ProjectDetails = observer(function ProjectDetails(props: Props) {
               ))
             : none}
         </SidebarPropertyListItem>
+        )}
         <SidebarPropertyListItem icon={LeadOutline} label={t("project_overview.details.lead")}>
           {leadId ? (
             <span className="flex min-w-0 items-center gap-1.5 text-body-xs-regular text-primary">

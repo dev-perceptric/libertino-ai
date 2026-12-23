@@ -266,13 +266,16 @@ class HolidaysEndpoint(CalendarsBaseView):
 
 class HolidayEndpoint(CalendarsBaseView):
     def find(self, slug, pk, day_id):
-        return Holiday.objects.filter(calendar__workspace__slug=slug, calendar_id=pk, pk=day_id).first()
+        """The day, locked, so two changes at the same moment both stay."""
+        rows = Holiday.objects.select_for_update().filter(calendar_id=pk, workspace__slug=slug, pk=day_id)
+        return rows.filter(calendar__in=self.calendars(slug)).first()
 
     @staticmethod
     def day_not_found():
         return refuse("This day isn't there anymore.", status.HTTP_404_NOT_FOUND)
 
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    @transaction.atomic
     def patch(self, request, slug, pk, day_id):
         day = self.find(slug, pk, day_id)
         if day is None:
@@ -286,6 +289,7 @@ class HolidayEndpoint(CalendarsBaseView):
         return Response(day_data(day))
 
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    @transaction.atomic
     def delete(self, request, slug, pk, day_id):
         """A day of the country is only marked, so it doesn't come back next year."""
         day = self.find(slug, pk, day_id)

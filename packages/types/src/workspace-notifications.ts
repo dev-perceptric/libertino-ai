@@ -40,6 +40,13 @@ export type TNotificationData = {
   };
 };
 
+/** What a message about any other record says. Its `entity_name` is the record's type. */
+export type TNotificationRecord = {
+  text_key: string;
+  params: Record<string, unknown>;
+  url: string;
+};
+
 export type TNotification = {
   id: string;
   title: string | undefined;

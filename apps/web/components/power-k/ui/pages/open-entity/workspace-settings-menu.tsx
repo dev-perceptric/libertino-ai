@@ -14,6 +14,7 @@ import { PowerKSettingsMenu } from "@/components/power-k/menus/settings";
 import { WORKSPACE_SETTINGS_ICONS } from "@/components/settings/workspace/sidebar/item-icon";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
+import { useModules } from "@/hooks/use-modules";
 
 type Props = {
   context: TPowerKContext;
@@ -26,11 +27,13 @@ export const PowerKOpenWorkspaceSettingsMenu = observer(function PowerKOpenWorks
   const { t } = useTranslation();
   // store hooks
   const { allowPermissions } = useUserPermissions();
+  const { isOn } = useModules(context.params.workspaceSlug?.toString() ?? "");
   // derived values
   const settingsList = Object.values(WORKSPACE_SETTINGS).filter(
     (setting) =>
       context.params.workspaceSlug &&
-      allowPermissions(setting.access, EUserPermissionsLevel.WORKSPACE, context.params.workspaceSlug?.toString())
+      allowPermissions(setting.access, EUserPermissionsLevel.WORKSPACE, context.params.workspaceSlug?.toString()) &&
+      (!setting.module || isOn(setting.module))
   );
   const settingsListWithIcons = settingsList.map((setting) => ({
     ...setting,

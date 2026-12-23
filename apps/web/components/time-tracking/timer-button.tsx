@@ -21,14 +21,14 @@ import { StopTimerDialog } from "./stop-timer-dialog";
 
 const timeTrackingService = new TimeTrackingService();
 
-/** Starts the timer on a work item, or stops it there. A timer on other work is saved first. */
+/** Starts the timer on a work item, or stops it there. A timer on other work is saved first. Hidden while Time is off. */
 export function TimerButton(props: { workspaceSlug: string; projectId: string; issueId: string }) {
   const { workspaceSlug, projectId, issueId } = props;
   // states
   const [open, setOpen] = useState<"stop" | "switch" | undefined>();
   const [isStarting, setIsStarting] = useState(false);
   // hooks
-  const { timer, setTimer, reloadTimer } = useTimer(workspaceSlug);
+  const { canTrack, timer, setTimer, reloadTimer } = useTimer(workspaceSlug);
   const reloadTime = useReloadTime();
   const { t } = useTranslation();
   const formatDuration = useDuration();
@@ -57,6 +57,8 @@ export function TimerButton(props: { workspaceSlug: string; projectId: string; i
       close();
     }
   };
+
+  if (!canTrack) return null;
 
   return (
     <>

@@ -302,6 +302,14 @@ class TestEndpoints:
         assert first.status_code == 201
         assert (second.status_code, second.data) == (409, {"error": "Closed is on that day already."})
 
+    @pytest.mark.django_db(transaction=True)
+    def test_two_changes_to_a_day_at_once_both_stay(self, admin, person, calendar):
+        row, ada = calendar(), client_for(person("Ada Boss", role=20))
+        url = f"{URL}{row.id}/days/{day_of(row, date(2027, 1, 6)).id}/"
+        while_open(lambda: admin.delete(url), lambda: ada.patch(url, {"name": "Kings"}, format="json"))
+        day = day_of(row, date(2027, 1, 6))
+        assert (day.is_removed, day.name) == (True, "Kings")
+
     def test_bad_days(self, admin, calendar):
         url = f"{URL}{calendar().id}/days/"
         for fields in ({"date": "x"}, {"date": None}, {"name": " "}, {"is_half_day": "maybe"}):
