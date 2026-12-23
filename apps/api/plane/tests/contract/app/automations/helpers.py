@@ -6,6 +6,9 @@
 
 # Python imports
 import json
+from contextlib import nullcontext
+from importlib.util import find_spec
+from unittest import mock
 from uuid import uuid4
 
 # Django imports
@@ -31,6 +34,7 @@ from plane.db.models import (
     State,
 )
 from plane.tests.factories import ProjectFactory, ProjectMemberFactory, UserFactory, WorkspaceMemberFactory
+from plane.utils import modules
 from plane.utils.automations.engine import on_event
 
 BASE = "/api/workspaces/northside"
@@ -42,6 +46,12 @@ def api(user):
     client = APIClient()
     client.force_authenticate(user=user)
     return client
+
+
+def turn_on_modules(workspace):
+    """Rules are off until a workspace turns them on. Without the switches, everything is on."""
+    if hasattr(modules, "turn_on"):
+        modules.turn_on(workspace, "automations")
 
 
 def add_person(workspace, name, role=15, **projects):
@@ -221,12 +231,20 @@ def work_item_events(kind, rows, issue_id, actor_id, project, requested_data):
     ]
 
 
+def silent_history():
+    """Keep the real history from publishing the same events too, where it's joined already."""
+    if find_spec("plane.bgtasks.event_task"):
+        return mock.patch("plane.bgtasks.issue_activities_task.publish_event")
+    return nullcontext()
+
+
 def publish_activity(keep_depth=True, **kwargs):
     """Do what the worker does with an activity on a work item, then send its events to the rules."""
     from plane.db.models import Project
 
     known = set(IssueActivity.objects.values_list("id", flat=True))
-    issue_activity(**kwargs)
+    with silent_history():
+        issue_activity(**kwargs)
     rows = list(IssueActivity.objects.exclude(id__in=known).order_by("created_at"))
     project = Project.objects.select_related("workspace").get(pk=kwargs["project_id"])
     for sent in work_item_events(

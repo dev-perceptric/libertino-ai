@@ -17,7 +17,7 @@ from plane.celery import app as celery_app
 from plane.tests.factories import ProjectMemberFactory, UserFactory, WorkspaceFactory, WorkspaceMemberFactory
 from plane.utils.automations.engine import on_event
 
-from .helpers import add_client, add_item, add_person, add_project, add_rule, publish_activity
+from .helpers import add_client, add_item, add_person, add_project, add_rule, publish_activity, turn_on_modules
 
 
 @pytest.fixture(autouse=True)
@@ -76,6 +76,7 @@ def ws(db):
     owner = UserFactory(first_name="Tess", last_name="Hill", display_name="tess")
     workspace = WorkspaceFactory(name="Northside", slug="northside", owner=owner)
     WorkspaceMemberFactory(workspace=workspace, member=owner, role=20)
+    turn_on_modules(workspace)
     return workspace
 
 
@@ -126,6 +127,7 @@ def other(db):
     owner = UserFactory(first_name="Uma", last_name="Stone", display_name="uma")
     workspace = WorkspaceFactory(name="Southside", slug="southside", owner=owner)
     WorkspaceMemberFactory(workspace=workspace, member=owner, role=20)
+    turn_on_modules(workspace)
     workspace.project = add_project(workspace, "SEA")
     workspace.client = add_client(workspace, "Coral", workspace.project, contact="Cora Finn")
     workspace.item = add_item(workspace.project, "Pier")
