@@ -19,6 +19,7 @@ import nh3
 from bs4 import BeautifulSoup
 
 # Django imports
+from django.db import transaction
 from django.db.models import Exists, OuterRef, Prefetch, Subquery
 from django.utils import timezone
 
@@ -38,6 +39,7 @@ from plane.db.models import (
     User,
 )
 from plane.db.models.intake import IntakeIssueStatus
+from plane.db.models.portal import get_contact_token
 
 DEFAULT_ACCENT_COLOR = "#006399"
 QUESTION_TYPES = ("short_text", "long_text", "choice", "date", "file")
@@ -122,8 +124,12 @@ def client_status(item):
 
 
 def active_contacts(user):
+    """The contacts that let this person into a portal."""
     return ClientContact.objects.filter(
-        user=user, company__deleted_at__isnull=True, company__workspace__deleted_at__isnull=True
+        user=user,
+        invited_at__isnull=False,
+        company__deleted_at__isnull=True,
+        company__workspace__deleted_at__isnull=True,
     )
 
 
@@ -420,10 +426,29 @@ def clean_links(links):
 
 
 def claim_client_contacts(user):
-    """Connect the open client invitations sent to a user's verified email."""
-    ClientContact.objects.filter(email__iexact=user.email, user__isnull=True, company__deleted_at__isnull=True).update(
-        user=user, joined_at=timezone.now()
-    )
+    """Connect the open client invitations sent to a user's verified email.
+
+    People who are only saved as a contact stay unconnected, or they'd get a portal nobody invited them to.
+    """
+    ClientContact.objects.filter(
+        email__iexact=user.email, user__isnull=True, invited_at__isnull=False, company__deleted_at__isnull=True
+    ).update(user=user, joined_at=timezone.now())
+
+
+def invite_contact(contact):
+    """Let a contact into the portal, with a new link. The caller sends the email.
+
+    The first person invited at a client can approve work and handles invoices, until an admin changes it.
+    """
+    with transaction.atomic():
+        # Of two invitations at once, one is the first
+        ClientCompany.objects.select_for_update().get(pk=contact.company_id)
+        contact.refresh_from_db()
+        if not ClientContact.objects.filter(company_id=contact.company_id, invited_at__isnull=False).exists():
+            contact.can_approve = contact.handles_invoices = True
+        contact.token = get_contact_token()
+        contact.invited_at = contact.invited_at or timezone.now()
+        contact.save(update_fields=["token", "invited_at", "can_approve", "handles_invoices"])
 
 
 def companies_for_project(project_id):
