@@ -5,6 +5,7 @@
 """Starting the work of a won deal: a project, the dates of the budget and the invitations, in one go."""
 
 from datetime import date
+from decimal import Decimal
 from unittest import mock
 
 import pytest
@@ -132,7 +133,7 @@ class TestEverythingAtOnce:
         assert not Project.objects.filter(name="Another").exists()
 
     @pytest.mark.parametrize(
-        "broken", ["_link", "arrange_periods", "invite_contact", "record_activity", "make_project"]
+        "broken", ["_link", "rearrange_periods", "invite_contact", "record_activity", "make_project"]
     )
     def test_any_failure_saves_nothing(
         self, broken, mia, retainer, cleo, invitations, monkeypatch, django_capture_on_commit_callbacks
@@ -199,6 +200,62 @@ class TestTheDates:
         assert win(mia, deal, starts_on="2027-01-01").status_code == 200
         assert ServicePeriod.objects.get().unused == "roll_over"
 
+    def test_a_month_that_was_open_already(self, mia, retainer, clock):
+        """The first day was picked on the budget before the work was started, so its month is there."""
+        deal = retainer(mia, lines=[DESIGN])
+        clock("2027-01-20T12:00:00Z")
+        mia.ok("post", url(deal, "win"), {"start": None})
+        mia.ok("patch", f"budgets/{deal['budget_id']}/", {"starts_on": "2027-01-15"})
+        assert ServicePeriod.objects.get().quantity == 30
+        mia.ok("post", url(deal, "start"), answers(starts_on="2027-01-15", is_first_by_day=True))
+        assert ServicePeriod.objects.get().quantity == Decimal("16.45")
+
+    def test_a_retainer_that_has_time_already(self, mia, web, item, retainer, clock):
+        deal = retainer(mia, lines=[DESIGN])
+        clock("2027-01-20T12:00:00Z")
+        mia.ok("post", url(deal, "win"), {"start": None})
+        path = f"budgets/{deal['budget_id']}/"
+        dates = {"starts_on": "2027-01-15", "ends_on": "2027-06-30", "is_first_by_day": True}
+        mia.ok("patch", path, {**dates, "project_id": str(web.id)})
+        line = Service.objects.get()
+        mia.logged(item, date="2027-01-18", service_id=str(line.id))
+        for query in ("", "?starts_on=2027-02-01"):
+            choices = mia.ok("get", url(deal, "start") + query)
+            assert (choices["starts_on"], choices["is_first_day_fixed"], choices["first_month"]) == (
+                *(date(2027, 1, 15), True),
+                None,
+            )
+        start = {"project_id": str(web.id), "project_name": ""}
+        assert mia.refused("post", url(deal, "start"), answers(**start, starts_on="2027-02-01")) == (
+            "This retainer has already started, so its first day stays as it is.",
+            "starts_on",
+        )
+        started = mia.ok("post", url(deal, "start"), answers(**start, starts_on="2027-01-15"))
+        assert started["started_at"] is not None
+        budget = Budget.objects.get()
+        # What was agreed on the budget in the meantime stays
+        assert (budget.starts_on, budget.ends_on, budget.is_first_by_day) == (
+            *(date(2027, 1, 15), date(2027, 6, 30)),
+            True,
+        )
+        assert ServicePeriod.objects.get().quantity == Decimal("16.45")
+
+    def test_the_first_day_of_the_budget_is_suggested(self, mia, retainer):
+        deal = retainer(mia)
+        mia.ok("post", url(deal, "win"), {"start": None})
+        dates = {"starts_on": "2027-02-10", "is_first_by_day": True}
+        mia.ok("patch", f"budgets/{deal['budget_id']}/", dates)
+        choices = mia.ok("get", url(deal, "start"))
+        assert (choices["starts_on"], choices["is_first_day_fixed"], choices["is_first_by_day"]) == (
+            *(date(2027, 2, 10), False),
+            True,
+        )
+        assert choices["first_month"]["days"] == 19
+        assert mia.ok("get", url(deal, "start") + "?starts_on=2027-03-01")["starts_on"] == date(2027, 3, 1)
+        # Nobody worked on it yet, so another day still works
+        mia.ok("post", url(deal, "start"), answers(starts_on="2027-03-01"))
+        assert Budget.objects.get().ends_on == date(2028, 2, 29)
+
     def test_days_that_dont_work(self, mia, retainer):
         deal = retainer(mia)
         for day, error in [
@@ -229,6 +286,8 @@ class TestWhatTheWizardKnows:
             "project_id": None,
             "lead_id": str(mia.user.id),
             "starts_on": date(2026, 12, 15),
+            "is_first_day_fixed": False,
+            "is_first_by_day": False,
             "client_sees_new_work": False,
             "has_services": False,
             "contacts": [{"id": str(cleo.id), "name": "Cleo Park", "email": "cleo@example.com", "is_main": True}],

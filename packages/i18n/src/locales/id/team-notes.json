@@ -31,7 +31,10 @@
       "moved": "{name} memindahkan peluang dari {from} ke {to}",
       "step_done": "{name} menyelesaikan ini: {step}",
       "step_reopened": "{name} membuka lagi langkah ini: {step}",
-      "changed": "{name} mengubah {field} pada {title}"
+      "changed": "{name} mengubah {field} pada {title}",
+      "line_added": "{name} menambahkan {line} ke {title}",
+      "line_removed": "{name} menghapus {line} dari {title}",
+      "line_changed": "{name} mengubah {line} di {title}"
     },
     "fields": {
       "name": "nama",

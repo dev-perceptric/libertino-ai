@@ -54,11 +54,20 @@ const WITHOUT_VALUES: ReadonlySet<string> = new Set(["main_contact", "note", "co
 /** A step that was ticked, or put back */
 const STEP = "step";
 
+/** A service that was added or removed. Changes to one are "line_price" and so on, about `{ name, value }`. */
+const LINE = "line";
+const LINE_FIELD = `${LINE}_`;
+
 /** The values of these are keys the app has words for. */
 const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   kind: { one_off: "deals.export.one_off", retainer: "deals.export.retainer" },
   stage: { lead: "contacts.stages.lead", client: "contacts.stages.client", past: "contacts.stages.past" },
 };
+
+const getName = (value: TActivityValue): string | undefined =>
+  typeof value === "object" && value !== null && "name" in value && typeof value.name === "string"
+    ? value.name
+    : undefined;
 
 type RowProps = { by: TTimelineEvent["by"]; at: string; children: ReactNode; details?: ReactNode };
 
@@ -96,6 +105,9 @@ export function EventRow(props: { row: TTimelineEvent }) {
   const verb = VERBS.find((known) => known === row.verb) ?? "updated";
   const step = row.changes.find(({ field }) => field === STEP);
   const known = row.changes.filter(({ field }) => FIELDS.has(field));
+  const added = row.changes.filter(({ field, old }) => field === LINE && old === null);
+  const removed = row.changes.filter(({ field, old }) => field === LINE && old !== null);
+  const changed = row.changes.filter(({ field }) => field.startsWith(LINE_FIELD));
   const withValues = known.filter(({ field }) => !WITHOUT_VALUES.has(field));
 
   const format = (field: string, value: TActivityValue): string => {
@@ -111,6 +123,14 @@ export function EventRow(props: { row: TTimelineEvent }) {
       return step.new === null
         ? t("team_notes.events.step_reopened", { name, step: showValue(step.old) })
         : t("team_notes.events.step_done", { name, step: showValue(step.new) });
+    // Only the names: what a service costs is in the history of its budget
+    const lines = [...new Set([...added, ...removed, ...changed].map(({ old, new: next }) => getName(next ?? old)))]
+      .filter(Boolean)
+      .join(", ");
+    if (lines && !known.length) {
+      if (added.length) return t("team_notes.events.line_added", { name, title, line: lines });
+      return t(`team_notes.events.${removed.length ? "line_removed" : "line_changed"}`, { name, title, line: lines });
+    }
     const [first, ...others] = known;
     if (verb === "updated" && first && !others.length)
       return t("team_notes.events.changed", { name, title, field: t(`team_notes.fields.${first.field}`) });

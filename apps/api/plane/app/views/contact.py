@@ -8,7 +8,8 @@
 from functools import cached_property
 
 # Django imports
-from django.db.models import Q
+from django.db.models import Case, F, Q, Value, When
+from django.db.models.functions import Coalesce, Concat, NullIf, Trim
 from django.http import JsonResponse
 
 # Third party imports
@@ -37,6 +38,13 @@ from plane.utils.money import Money
 from plane.utils.person_data import export_person, person_of, remove_person, what_goes
 
 TEAM = [ROLE.ADMIN, ROLE.MEMBER]
+# People who joined go by the name of their account, the same as ``person_name``
+SHOWN_NAME = Case(
+    When(user__isnull=True, then=F("name")),
+    default=Coalesce(
+        NullIf(Trim(Concat("user__first_name", Value(" "), "user__last_name")), Value("")), F("user__display_name")
+    ),
+)
 
 
 class ContactSerializer(serializers.Serializer):
@@ -121,17 +129,17 @@ class ContactsEndpoint(ContactsBaseView):
     @allow_permission(TEAM, level="WORKSPACE")
     def get(self, request, slug):
         page, query = asked_page(request), self.checked(ContactQuerySerializer, data=request.query_params)
-        contacts = self.contacts()
+        contacts = self.contacts().annotate(shown_name=SHOWN_NAME)
         for word in query.get("search", "").split():
             contacts = contacts.filter(
-                Q(name__icontains=word) | Q(email__icontains=word) | Q(company__name__icontains=word)
+                Q(shown_name__icontains=word) | Q(email__icontains=word) | Q(company__name__icontains=word)
             )
         if stages := set(filter(None, query.get("stage", "").split(","))):
             at_none = Q(company__isnull=True) if "none" in stages else Q()
             contacts = contacts.filter(Q(company__stage__in=stages & set(ClientStage.values)) | at_none)
         if "company" in query:
             contacts = contacts.filter(company_id=query["company"])
-        rows = contacts.order_by("name", "email", "id")[page]
+        rows = contacts.order_by("shown_name", "email", "id")[page]
         return Response(
             {"results": [self.row(row) for row in rows], "total": contacts.count(), "can_add": self.money.sees_some}
         )

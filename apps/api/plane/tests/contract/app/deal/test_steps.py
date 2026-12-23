@@ -283,6 +283,30 @@ class TestTheMorning:
         hour()
         assert [email.to for email in mailoutbox] == [[mia.user.email]]
 
+    def test_each_admin_hears_it_in_their_own_morning(self, admin, mia, person, make_deal, hour, clock, mailoutbox):
+        far = person(role=20, name="Ada")
+        far.user.user_timezone = "America/New_York"
+        far.user.save()
+        add(mia, make_deal(mia), due_on="2026-12-15")
+        leave(mia)
+        for moment in ("15T08", "15T09", "15T13", "15T14", "16T08", "16T13"):
+            clock(f"2026-12-{moment}:00:00Z")
+            hour()
+        assert [email.to for email in mailoutbox] == [[admin.user.email], [far.user.email]]
+
+    def test_an_admin_who_is_free_today_hears_it_later(self, admin, mia, person, make_deal, hour, clock, mailoutbox):
+        """Whoever heard it already isn't asked again while the others still wait for their morning."""
+        far = person(role=20, name="Ada")
+        # Friday evening for one is Saturday morning for the other
+        far.user.user_timezone = "Pacific/Auckland"
+        far.user.save()
+        add(mia, make_deal(mia), due_on="2026-12-18")
+        leave(mia)
+        for moment in ("18T08", "18T19", "19T08", "20T19", "21T08"):
+            clock(f"2026-12-{moment}:00:00Z")
+            hour()
+        assert sorted(email.to[0] for email in mailoutbox) == sorted([admin.user.email, far.user.email])
+
     def test_nothing_for_closed_deals_done_steps_or_with_sales_off(self, ws, mia, make_deal, hour, mailoutbox):
         deal = make_deal(mia)
         done = add(mia, deal, "Done", due_on="2026-12-15")

@@ -108,7 +108,7 @@ def change_step(step, *, by, can_change_all, data) -> None:
         step.person = deal.owner
     step.text = data.get("text", step.text)
     if data.get("due_on", step.due_on) != step.due_on:
-        step.due_on, step.reminded_at = data["due_on"], None
+        step.due_on, step.reminded_at, step.reminded = data["due_on"], None, []
     was_done = step.done_at is not None
     if data.get("is_done", was_done) != was_done:
         step.done_at, step.done_by = (None, None) if was_done else (timezone.now(), by)
@@ -131,7 +131,8 @@ def _person_for(deal, user_id):
 def remind(workspace, now) -> None:
     """Email everyone here for whom it's morning on a working day, if a step of theirs became due.
 
-    Each step makes one email. That one names everything that's due by then, so it's never a list of many emails.
+    Each person hears about a step once. Their email names everything that's due by then, so it's never a list of
+    many emails.
     """
     team = DealTeam(workspace)
     days = {}
@@ -153,16 +154,23 @@ def remind(workspace, now) -> None:
     )
     if not new:
         return
-    theirs, sent = defaultdict(list), set()
+    theirs, waiting_for, changed = defaultdict(list), {}, {}
     for step in due.select_related("person", "deal__owner", "deal__client").prefetch_related(MEMBERS):
-        for person in team.people_for(step, step.deal):
+        people = team.people_for(step, step.deal)
+        waiting_for[step.id] = {person.id for person in people} - set(step.reminded) if step.id in new else set()
+        for person in people:
             if step.due_on <= days.get(person.id, date.min):
                 theirs[person].append(step)
     for person, steps in theirs.items():
-        if new & {step.id for step in steps}:
-            sent |= {step.id for step in steps}
+        # The email names the ones they heard about before too
+        if unheard := [step for step in steps if person.id in waiting_for[step.id]]:
             _tell(workspace, person, sorted(steps, key=step_order))
-    DealStep.objects.filter(id__in=sent & new).update(reminded_at=now)
+            for step in unheard:
+                waiting_for[step.id].discard(person.id)
+                step.reminded.append(person.id)
+                step.reminded_at = None if waiting_for[step.id] else now
+                changed[step.id] = step
+    DealStep.objects.bulk_update(changed.values(), ["reminded", "reminded_at"])
 
 
 def _tell(workspace, person, steps):

@@ -31,7 +31,10 @@
       "moved": "{name} moveu a negociação de {from} para {to}",
       "step_done": "{name} fez isto: {step}",
       "step_reopened": "{name} reabriu este passo: {step}",
-      "changed": "{name} alterou {field} de {title}"
+      "changed": "{name} alterou {field} de {title}",
+      "line_added": "{name} adicionou {line} a {title}",
+      "line_removed": "{name} removeu {line} de {title}",
+      "line_changed": "{name} alterou {line} em {title}"
     },
     "fields": {
       "name": "o nome",

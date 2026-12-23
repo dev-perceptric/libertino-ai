@@ -451,6 +451,14 @@ def arrange_periods(budget, through: date | None = None, skip_missed: bool = Fal
         budget_changed(budget.id)
 
 
+def rearrange_periods(budget, moved, skip_missed: bool = False) -> None:
+    """The same, after someone changed its dates. ``moved`` names the fields that are different now."""
+    if "is_first_by_day" in moved:
+        # The hours of the first period are worked out again
+        remove_periods(budget.periods.filter(starts_on=budget.starts_on))
+    arrange_periods(budget, skip_missed=skip_missed)
+
+
 def remove_periods(periods) -> None:
     ServicePeriod.objects.filter(period__in=periods).delete()
     BudgetPeriod.objects.filter(id__in=[period.id for period in periods]).delete()

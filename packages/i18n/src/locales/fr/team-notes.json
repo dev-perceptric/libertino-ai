@@ -31,7 +31,10 @@
       "moved": "{name} a déplacé l’affaire de {from} vers {to}",
       "step_done": "{name} a fait ceci : {step}",
       "step_reopened": "{name} a rouvert cette étape : {step}",
-      "changed": "{name} a modifié {field} de {title}"
+      "changed": "{name} a modifié {field} de {title}",
+      "line_added": "{name} a ajouté {line} à {title}",
+      "line_removed": "{name} a retiré {line} de {title}",
+      "line_changed": "{name} a modifié {line} dans {title}"
     },
     "fields": {
       "name": "le nom",

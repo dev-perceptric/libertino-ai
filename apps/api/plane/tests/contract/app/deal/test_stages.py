@@ -7,7 +7,7 @@
 import pytest
 from django.utils import timezone
 
-from plane.db.models import Deal, DealMove, DealStage, LostReason
+from plane.db.models import Deal, DealMember, DealMove, DealStage, LostReason
 from plane.tests.contract.app.budget.conftest import Person
 from plane.tests.team import while_open
 from plane.utils.deals import reasons_of, stages_of
@@ -69,6 +69,13 @@ class TestTheStandardOnes:
         deal(), deal(), deal("new")
         deal().delete()
         assert [row["count"] for row in admin.ok("get", "deal-stages/")["stages"]] == [1, 2, 0, 0, 0]
+
+    def test_others_only_count_the_deals_they_can_open(self, ws, mia, noor, bakery, propose, deal):
+        deal(), deal("won")
+        theirs = propose(mia, bakery, stage=stages_of(ws)[1])
+        DealMember.objects.create(deal=theirs, user=noor.user)
+        for reader in (mia, noor):
+            assert [row["count"] for row in reader.ok("get", "deal-stages/")["stages"]] == [0, 1, 0, 0, 0]
 
 
 @pytest.mark.django_db(transaction=True)
@@ -160,7 +167,7 @@ class TestRemovingAStage:
         moved.refresh_from_db()
         assert (moved.stage_id, moved.chance) == (stages["new"].id, None)
         move = DealMove.objects.get(deal=moved)
-        assert (move.from_name, move.to_name, move.moved_by) == ("In conversation", "New", admin.user)
+        assert (move.from_name, move.to_name, move.moved_by) == ("Talking", "New", admin.user)
 
     def test_an_empty_one_just_goes(self, admin, stages):
         assert _keys(admin.ok("delete", f"deal-stages/{stages['talking'].id}/")) == ["new", "sent", "won", "lost"]

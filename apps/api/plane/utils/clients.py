@@ -79,14 +79,15 @@ def readers_of(company, user_ids) -> set:
 
 
 def contacts_for(user, slug):
-    """The people at the clients someone sees. With access to money, also the ones they added themselves."""
+    """The people at the clients someone sees. With access to money, also the ones they added who are at no client."""
     money = Money(user, slug)
     contacts = ClientContact.objects.filter(workspace__slug=slug)
     if money.sees_all:
         return contacts.filter(Q(company__isnull=True) | Q(company__deleted_at__isnull=True))
     found = Q(company__in=clients_for(user, slug))
     if money.sees_some:
-        found |= Q(created_by=user, company__isnull=True) | Q(created_by=user, company__deleted_at__isnull=True)
+        # At a client they go with the client, so someone who stops working there loses them too
+        found |= Q(created_by=user, company__isnull=True)
     return contacts.filter(found)
 
 
@@ -154,9 +155,10 @@ def change_contact(contact, *, by, data) -> None:
                 )
             contact.company = _company_for(by, contact.workspace, data["company_id"])
             _leave_deals(contact)
-        if "email" in data:
+        # The form sends the address along, also when it stays
+        if "email" in data and data["email"].strip().lower() != contact.email.lower():
             email = clean_contact_email(contact.workspace.slug, data["email"])
-            if contact.invited_at and email != contact.email.lower():
+            if contact.invited_at:
                 raise PortalError(
                     f"{_known_as(contact)} was invited at {contact.email}, so the address stays. "
                     "Add them again with the new one.",

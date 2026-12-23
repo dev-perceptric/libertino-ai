@@ -37,11 +37,13 @@ from plane.db.models import (
     IssueVersion,
     LastVisit,
     Notification,
+    PageShareComment,
     ReportSchedule,
     ReviewRound,
     SentDocument,
     User,
     UserRecentVisit,
+    WebhookLog,
     Workspace,
     WorkspaceMember,
 )
@@ -170,10 +172,15 @@ class CommentData(PersonData):
     def collect(self, person):
         if person.user is None:
             return []
-        rows = IssueComment.all_objects.filter(workspace=person.workspace, actor=person.user)
+        on_items = IssueComment.all_objects.filter(workspace=person.workspace, actor=person.user)
+        on_pages = PageShareComment.all_objects.filter(workspace=person.workspace, author=person.user)
+        rows = [
+            *((row.issue.name, row.comment_stripped, row.created_at) for row in on_items.select_related("issue")),
+            *((row.share.page.name, row.text, row.created_at) for row in on_pages.select_related("share__page")),
+        ]
         return [
-            {"on": row.issue.name, "text": row.comment_stripped, "written_at": row.created_at}
-            for row in rows.select_related("issue").order_by("created_at")
+            {"on": name, "text": text, "written_at": written_at}
+            for name, text, written_at in sorted(rows, key=lambda row: row[2])
         ]
 
 
@@ -240,13 +247,14 @@ class DocumentData(PersonData):
 
     def rows(self, person):
         rows = SentDocument.all_objects.annotate(text=Cast("data", TextField()))
-        return rows.filter(workspace=person.workspace, text__icontains=person.email)
+        rows = rows.filter(workspace=person.workspace, text__icontains=person.email).order_by("sent_at")
+        return [row for row in rows if _names(row.data, person.email)]
 
     def collect(self, person):
-        return [{"name": row.filename, "sent_at": row.sent_at} for row in self.rows(person).order_by("sent_at")]
+        return [{"name": row.filename, "sent_at": row.sent_at} for row in self.rows(person)]
 
     def stays(self, person):
-        return self.rows(person).count()
+        return len(self.rows(person))
 
 
 class TraceData(PersonData):
@@ -256,6 +264,7 @@ class TraceData(PersonData):
 
     def erase(self, person):
         self._clean_runs(person)
+        self._delete_webhook_logs(person)
         if person.user is None or person.is_colleague:
             return
         here = {"workspace": person.workspace}
@@ -291,6 +300,19 @@ class TraceData(PersonData):
             workspace=person.workspace, entity_name=ClientContact.RECORD_TYPE, entity_identifier__in=contacts
         ).delete()
 
+    def _delete_webhook_logs(self, person):
+        """Copies of what went to webhooks. They're only kept for a few days, to see why a message didn't arrive."""
+        about = [str(contact.id) for contact in person.contacts]
+        if not person.is_colleague:
+            about += [str(person.user.id)] if person.user else []
+            about.append(person.email)
+        found = Q()
+        for word in about:
+            found |= Q(request_body__icontains=word)
+        logs = WebhookLog.all_objects.filter(found, workspace=person.workspace).values_list("id", "request_body")
+        gone = [log_id for log_id, body in logs if any(_names(body, word) for word in about)]
+        WebhookLog.all_objects.filter(id__in=gone).delete()
+
 
 def _has_workspace(model):
     return any(field.name == "workspace" for field in model._meta.fields)
@@ -302,6 +324,22 @@ def _links(model, *, null):
     return [field.name for field in fields if field.remote_field and field.related_model is User and field.null is null]
 
 
+def _whole(name):
+    """Finds a name that stands on its own: an "Al" stays out of "Also", and ann@x.com out of jo.ann@x.com."""
+    if "@" in name:
+        return re.compile(rf"(?<![\w.+-]){re.escape(name)}(?![\w-]|\.\w)", re.IGNORECASE)
+    return re.compile(rf"(?<!\w){re.escape(name)}(?!\w)")
+
+
+def _names(value, name):
+    """Whether this name or address is somewhere in a text, a list or the values of a dict."""
+    if isinstance(value, dict):
+        return any(_names(row, name) for row in value.values())
+    if isinstance(value, list):
+        return any(_names(row, name) for row in value)
+    return isinstance(value, str) and _whole(name).search(value) is not None
+
+
 def _without(value, names):
     if isinstance(value, dict):
         return {key: _without(row, names) for key, row in value.items()}
@@ -309,8 +347,7 @@ def _without(value, names):
         return [_without(row, names) for row in value]
     if isinstance(value, str):
         for name in names:
-            # Whole names: an "Al" stays out of "Also"
-            value = re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", FORMER_CONTACT, value)
+            value = _whole(name).sub(FORMER_CONTACT, value)
     return value
 
 

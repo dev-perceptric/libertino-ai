@@ -31,7 +31,10 @@
       "moved": "{name} a mutat oportunitatea din {from} în {to}",
       "step_done": "{name} a făcut asta: {step}",
       "step_reopened": "{name} a redeschis acest pas: {step}",
-      "changed": "{name} a modificat {field} pentru {title}"
+      "changed": "{name} a modificat {field} pentru {title}",
+      "line_added": "{name} a adăugat {line} la {title}",
+      "line_removed": "{name} a eliminat {line} din {title}",
+      "line_changed": "{name} a modificat {line} în {title}"
     },
     "fields": {
       "name": "numele",

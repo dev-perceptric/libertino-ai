@@ -31,7 +31,10 @@
       "moved": "{name} přesouvá obchodní případ z {from} do {to}",
       "step_done": "{name} dokončuje krok: {step}",
       "step_reopened": "{name} znovu otevírá krok: {step}",
-      "changed": "{name} mění {field}: {title}"
+      "changed": "{name} mění {field}: {title}",
+      "line_added": "{name} přidává {line}: {title}",
+      "line_removed": "{name} odebírá {line}: {title}",
+      "line_changed": "{name} mění {line}: {title}"
     },
     "fields": {
       "name": "název",

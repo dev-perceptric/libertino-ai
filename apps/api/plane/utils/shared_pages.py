@@ -26,7 +26,7 @@ from plane.db.models import (
 from plane.db.models.project import ROLE
 from plane.utils.activity import Change, record_activity
 from plane.utils.client_page_html import EMOJI_HOST
-from plane.utils.client_portal import PortalError, closings, person_name
+from plane.utils.client_portal import FORMER_CONTACT, PortalError, closings, person_name
 from plane.utils.milestones import WRONG_ANSWER, WRONG_CLIENT, clean, joined_emails, project_clients, says
 from plane.utils.notify import notify
 
@@ -231,7 +231,7 @@ def private_page_error(page):
 def comment_data(comment):
     return {
         "id": str(comment.id),
-        "author": person_name(comment.author),
+        "author": person_name(comment.author) or (FORMER_CONTACT if comment.is_client else ""),
         "is_client": comment.is_client,
         "text": comment.text,
         "created_at": comment.created_at,

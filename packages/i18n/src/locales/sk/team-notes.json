@@ -31,7 +31,10 @@
       "moved": "{name} presúva obchodný prípad z {from} do {to}",
       "step_done": "{name} dokončuje krok: {step}",
       "step_reopened": "{name} znova otvára krok: {step}",
-      "changed": "{name} mení {field}: {title}"
+      "changed": "{name} mení {field}: {title}",
+      "line_added": "{name} pridáva {line}: {title}",
+      "line_removed": "{name} odstraňuje {line}: {title}",
+      "line_changed": "{name} mení {line}: {title}"
     },
     "fields": {
       "name": "názov",

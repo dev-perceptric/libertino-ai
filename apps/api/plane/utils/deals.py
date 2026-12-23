@@ -32,6 +32,7 @@ from plane.db.models import (
     LostReason,
     PeriodLength,
     StageKind,
+    TeamNote,
     UnusedHours,
     User,
     Workspace,
@@ -99,7 +100,7 @@ REASONS = ("price", "timing", "other_agency", "no_answer", "other")
 # The web app has these in every language. Emails and the history use English
 TITLES = {
     "new": "New",
-    "talking": "In conversation",
+    "talking": "Talking",
     "sent": "Proposal sent",
     "won": "Won",
     "lost": "Lost",
@@ -338,7 +339,7 @@ def change_deal(deal, *, by, money, data) -> None:
         raise DealError(CLOSED[StageKind.WON], field=field)
     before = deal_facts(deal)
     budget = hold_budget(deal)
-    budget_before = budget_facts(budget)
+    budget_before, currency_before = budget_facts(budget), budget.currency
     lines = list(budget.services.all())
     if "owner_id" in data and data["owner_id"] != deal.owner_id:
         deal.owner = _owner_for(deal.workspace, money, data["owner_id"])
@@ -357,7 +358,7 @@ def change_deal(deal, *, by, money, data) -> None:
         deal.main_contact = _contact_at(deal.client, data["main_contact_id"])
     for field in PLAIN:
         setattr(deal, field, data.get(field, getattr(deal, field)))
-    if {"rough_value", "currency"} & set(data):
+    if "rough_value" in data or budget.currency != currency_before:
         _check_cents(deal)
     deal.save()
     if not is_won:
@@ -434,6 +435,7 @@ def _set_client(deal, by, client_id, *, has_lines):
     deal.client = budget.client = _client_for(by, deal.workspace, client_id)
     # These belong to the client it had
     deal.main_contact = budget.project = None
+    TeamNote.objects.filter(deal=deal).update(client=deal.client)
     if not has_lines:
         budget.currency = deal.client.pays_in
 

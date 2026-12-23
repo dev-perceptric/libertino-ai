@@ -31,7 +31,10 @@
       "moved": "{name} przenosi szansę z etapu {from} na etap {to}",
       "step_done": "{name} kończy krok: {step}",
       "step_reopened": "{name} otwiera ponownie krok: {step}",
-      "changed": "{name} zmienia {field}: {title}"
+      "changed": "{name} zmienia {field}: {title}",
+      "line_added": "{name} dodaje {line}: {title}",
+      "line_removed": "{name} usuwa {line}: {title}",
+      "line_changed": "{name} zmienia {line}: {title}"
     },
     "fields": {
       "name": "nazwę",

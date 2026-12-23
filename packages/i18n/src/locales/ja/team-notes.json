@@ -31,7 +31,10 @@
       "moved": "{name} が商談を {from} から {to} に移動しました",
       "step_done": "{name} が完了しました：{step}",
       "step_reopened": "{name} がステップを未完了に戻しました：{step}",
-      "changed": "{name} が {title} の{field}を変更しました"
+      "changed": "{name} が {title} の{field}を変更しました",
+      "line_added": "{name} が {title} に {line} を追加しました",
+      "line_removed": "{name} が {title} から {line} を削除しました",
+      "line_changed": "{name} が {title} の {line} を変更しました"
     },
     "fields": {
       "name": "名前",
