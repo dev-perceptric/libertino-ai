@@ -122,7 +122,8 @@
       "client": "Klienci",
       "client_contact": "Osoby u klienta",
       "time_entry": "Czas",
-      "clock": "Zegar"
+      "clock": "Zegar",
+      "invoice": "Faktury"
     },
     "when": {
       "work_item": {
@@ -155,7 +156,12 @@
       "time_entry": {
         "logged": "Ktoś rejestruje czas"
       },
-      "clock": "O ustalonej porze"
+      "clock": "O ustalonej porze",
+      "invoice": {
+        "created": "Powstaje faktura",
+        "sent": "Faktura zostaje wysłana",
+        "opened": "Klient otwiera fakturę"
+      }
     },
     "when_days": {
       "work_item": {
@@ -218,7 +224,10 @@
       "minutes": "Zarejestrowany czas",
       "date": "Dzień",
       "is_billable": "Płatne",
-      "text": "Tekst"
+      "text": "Tekst",
+      "invoice_kind": "Rodzaj dokumentu",
+      "invoice_state": "Stan",
+      "total": "Razem"
     },
     "op": {
       "is": "to",
@@ -262,7 +271,15 @@
       "cancelled": "Anulowane",
       "on_track": "Zgodnie z planem",
       "at_risk": "Zagrożony",
-      "off_track": "Niezgodnie z planem"
+      "off_track": "Niezgodnie z planem",
+      "invoice": "Faktura",
+      "credit_note": "Faktura korygująca",
+      "draft": "Wersja robocza",
+      "scheduled": "Zaplanowana",
+      "sent": "Wysłana",
+      "partly_paid": "Częściowo opłacona",
+      "paid": "Opłacona",
+      "credited": "Skorygowana"
     },
     "role": {
       "assigned": "Osoby przypisane",
@@ -272,7 +289,8 @@
       "workspace_admins": "Administratorzy przestrzeni roboczej",
       "sent_by": "Osoba, która wysłała do sprawdzenia",
       "author": "Osoba, która napisała ostatnią aktualizację",
-      "person": "Osoba, która zarejestrowała czas"
+      "person": "Osoba, która zarejestrowała czas",
+      "owner": "Osoba odpowiedzialna za fakturę"
     },
     "day": {
       "ago": "{days, plural, one {# dzień temu} few {# dni temu} many {# dni temu} other {# dnia temu}}",
@@ -489,7 +507,9 @@
       "list": "Cała lista",
       "count": "Ile ich jest",
       "new_item": "Element pracy utworzony we wcześniejszym kroku",
-      "new_item_link": "Link do tego elementu pracy"
+      "new_item_link": "Link do tego elementu pracy",
+      "number": "Numer faktury",
+      "total": "Razem"
     },
     "preview": {
       "title": "Podgląd",
@@ -785,6 +805,11 @@
         "title": "Sprawdzaj długie dni",
         "description": "Gdy ktoś rejestruje wiele godzin naraz, poproś o sprawdzenie.",
         "text": "Zarejestrowano naraz '{minutes}' min dla: '{name}'. Czy to się zgadza?"
+      },
+      "invoice_opened": {
+        "title": "Dowiedz się, gdy klient otworzy fakturę",
+        "description": "Gdy klient otworzy fakturę, powiadom osobę odpowiedzialną.",
+        "text": "'{client}' otwiera fakturę '{number}'."
       }
     },
     "field_of": {
@@ -793,6 +818,9 @@
       },
       "client_contact": {
         "name": "Imię i nazwisko osoby"
+      },
+      "invoice": {
+        "date": "Data faktury"
       }
     }
   }

@@ -122,7 +122,8 @@
       "client": "Klien",
       "client_contact": "Orang di pihak klien",
       "time_entry": "Waktu",
-      "clock": "Jam"
+      "clock": "Jam",
+      "invoice": "Faktur"
     },
     "when": {
       "work_item": {
@@ -155,7 +156,12 @@
       "time_entry": {
         "logged": "Seseorang mencatat waktu"
       },
-      "clock": "Pada waktu tertentu"
+      "clock": "Pada waktu tertentu",
+      "invoice": {
+        "created": "Faktur dibuat",
+        "sent": "Faktur dikirim",
+        "opened": "Klien membuka faktur"
+      }
     },
     "when_days": {
       "work_item": {
@@ -218,7 +224,10 @@
       "minutes": "Waktu tercatat",
       "date": "Hari",
       "is_billable": "Ditagihkan",
-      "text": "Teks"
+      "text": "Teks",
+      "invoice_kind": "Jenis dokumen",
+      "invoice_state": "Status",
+      "total": "Total"
     },
     "op": {
       "is": "adalah",
@@ -262,7 +271,15 @@
       "cancelled": "Dibatalkan",
       "on_track": "Sesuai rencana",
       "at_risk": "Berisiko",
-      "off_track": "Bermasalah"
+      "off_track": "Bermasalah",
+      "invoice": "Faktur",
+      "credit_note": "Nota kredit",
+      "draft": "Draf",
+      "scheduled": "Dijadwalkan",
+      "sent": "Terkirim",
+      "partly_paid": "Dibayar sebagian",
+      "paid": "Lunas",
+      "credited": "Dikreditkan"
     },
     "role": {
       "assigned": "Orang yang ditugaskan",
@@ -272,7 +289,8 @@
       "workspace_admins": "Admin ruang kerja",
       "sent_by": "Orang yang mengirim tinjauan",
       "author": "Orang yang menulis kabar terakhir",
-      "person": "Orang yang mencatat waktu"
+      "person": "Orang yang mencatat waktu",
+      "owner": "Penanggung jawab faktur"
     },
     "day": {
       "ago": "{days, plural, one {# hari lalu} other {# hari lalu}}",
@@ -489,7 +507,9 @@
       "list": "Seluruh daftar",
       "count": "Jumlahnya",
       "new_item": "Item kerja yang dibuat di langkah sebelumnya",
-      "new_item_link": "Tautan ke item kerja itu"
+      "new_item_link": "Tautan ke item kerja itu",
+      "number": "Nomor faktur",
+      "total": "Total"
     },
     "preview": {
       "title": "Pratinjau",
@@ -785,6 +805,11 @@
         "title": "Periksa hari yang panjang",
         "description": "Saat seseorang mencatat banyak jam sekaligus, minta orang itu memeriksanya.",
         "text": "Anda mencatat '{minutes}' menit sekaligus untuk '{name}'. Apakah benar?"
+      },
+      "invoice_opened": {
+        "title": "Tahu saat klien membuka faktur",
+        "description": "Saat klien membuka faktur, beri tahu penanggung jawabnya.",
+        "text": "'{client}' membuka faktur '{number}'."
       }
     },
     "field_of": {
@@ -793,6 +818,9 @@
       },
       "client_contact": {
         "name": "Nama orangnya"
+      },
+      "invoice": {
+        "date": "Tanggal faktur"
       }
     }
   }

@@ -122,7 +122,8 @@
       "client": "고객사",
       "client_contact": "고객사 담당자",
       "time_entry": "시간",
-      "clock": "시계"
+      "clock": "시계",
+      "invoice": "청구서"
     },
     "when": {
       "work_item": {
@@ -155,7 +156,12 @@
       "time_entry": {
         "logged": "누군가 시간을 기록할 때"
       },
-      "clock": "정해진 시각"
+      "clock": "정해진 시각",
+      "invoice": {
+        "created": "청구서가 생성될 때",
+        "sent": "청구서가 전송될 때",
+        "opened": "고객사가 청구서를 열 때"
+      }
     },
     "when_days": {
       "work_item": {
@@ -218,7 +224,10 @@
       "minutes": "기록한 시간",
       "date": "날짜",
       "is_billable": "청구 대상",
-      "text": "텍스트"
+      "text": "텍스트",
+      "invoice_kind": "문서 종류",
+      "invoice_state": "상태",
+      "total": "합계"
     },
     "op": {
       "is": "다음과 같음",
@@ -262,7 +271,15 @@
       "cancelled": "취소됨",
       "on_track": "순조로움",
       "at_risk": "지연 우려",
-      "off_track": "문제 있음"
+      "off_track": "문제 있음",
+      "invoice": "청구서",
+      "credit_note": "대변표",
+      "draft": "초안",
+      "scheduled": "예약됨",
+      "sent": "전송됨",
+      "partly_paid": "일부 결제됨",
+      "paid": "결제됨",
+      "credited": "취소 처리됨"
     },
     "role": {
       "assigned": "담당자",
@@ -272,7 +289,8 @@
       "workspace_admins": "작업 공간 관리자",
       "sent_by": "검토를 보낸 사람",
       "author": "최근 업데이트를 쓴 사람",
-      "person": "시간을 기록한 사람"
+      "person": "시간을 기록한 사람",
+      "owner": "청구서 담당자"
     },
     "day": {
       "ago": "{days, plural, one {#일 전} other {#일 전}}",
@@ -489,7 +507,9 @@
       "list": "전체 목록",
       "count": "개수",
       "new_item": "이전 단계에서 만든 작업 항목",
-      "new_item_link": "그 작업 항목의 링크"
+      "new_item_link": "그 작업 항목의 링크",
+      "number": "청구서 번호",
+      "total": "합계"
     },
     "preview": {
       "title": "미리 보기",
@@ -785,6 +805,11 @@
         "title": "긴 하루 확인하기",
         "description": "누군가 한 번에 많은 시간을 기록하면 확인을 요청합니다.",
         "text": "'{name}'에 한 번에 '{minutes}'분을 기록했습니다. 맞나요?"
+      },
+      "invoice_opened": {
+        "title": "고객사가 청구서를 열면 알기",
+        "description": "고객사가 청구서를 열면 담당자에게 알립니다.",
+        "text": "'{client}'에서 청구서 '{number}'을(를) 열었습니다."
       }
     },
     "field_of": {
@@ -793,6 +818,9 @@
       },
       "client_contact": {
         "name": "그 사람의 이름"
+      },
+      "invoice": {
+        "date": "청구서 날짜"
       }
     }
   }
