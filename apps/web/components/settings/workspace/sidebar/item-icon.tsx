@@ -16,6 +16,7 @@ import {
   MembersOutline,
   ModuleOutline,
   NumberedListOutline,
+  ReceiptOutline,
   ReleaseTagOutline,
   RequestOutline,
   TemplatesOutline,
@@ -42,4 +43,5 @@ export const WORKSPACE_SETTINGS_ICONS: Record<TWorkspaceSettingsTabs, IconGlyph 
   approvals: ApproverOutline,
   documents: FileOutline,
   automations: TriggerOutline,
+  billing: ReceiptOutline,
 };

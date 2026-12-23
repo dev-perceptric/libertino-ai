@@ -53,6 +53,9 @@ export const NAMESPACES = [
   "bulk-changes",
   "project-closing",
   "ai-assistant",
+  "invoices",
+  "billing-settings",
+  "portal-invoices",
 ] as const;
 
 export type TNamespace = (typeof NAMESPACES)[number];

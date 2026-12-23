@@ -45,6 +45,8 @@ export const coreRoutes: RouteConfigEntry[] = [
 
   // Client Portal - for an agency's clients, who are in no workspace
   route("portal/:workspaceSlug/join", "./(all)/portal/join/page.tsx"),
+  // One invoice, for whoever has the link from the email
+  route("portal/:workspaceSlug/invoice/:token", "./(all)/portal/invoice/page.tsx"),
   layout("./(all)/portal/[workspaceSlug]/layout.tsx", [
     route("portal/:workspaceSlug", "./(all)/portal/[workspaceSlug]/page.tsx"),
     route("portal/:workspaceSlug/requests", "./(all)/portal/[workspaceSlug]/requests/page.tsx"),
@@ -56,6 +58,8 @@ export const coreRoutes: RouteConfigEntry[] = [
       "portal/:workspaceSlug/documents/:documentId",
       "./(all)/portal/[workspaceSlug]/documents/[documentId]/page.tsx"
     ),
+    route("portal/:workspaceSlug/invoices", "./(all)/portal/[workspaceSlug]/invoices/page.tsx"),
+    route("portal/:workspaceSlug/invoices/:invoiceId", "./(all)/portal/[workspaceSlug]/invoices/[invoiceId]/page.tsx"),
   ]),
 
   // ========================================================================
@@ -122,8 +126,14 @@ export const coreRoutes: RouteConfigEntry[] = [
         route(":workspaceSlug/time", "./(all)/[workspaceSlug]/(projects)/time/page.tsx"),
         route(":workspaceSlug/budgets", "./(all)/[workspaceSlug]/(projects)/budgets/page.tsx"),
         route(":workspaceSlug/budgets/:budgetId", "./(all)/[workspaceSlug]/(projects)/budgets/[budgetId]/page.tsx"),
+        route(":workspaceSlug/invoices", "./(all)/[workspaceSlug]/(projects)/invoices/page.tsx"),
+        route(":workspaceSlug/invoices/:invoiceId", "./(all)/[workspaceSlug]/(projects)/invoices/[invoiceId]/page.tsx"),
         route(":workspaceSlug/clients", "./(all)/[workspaceSlug]/(projects)/clients/page.tsx"),
         route(":workspaceSlug/clients/:clientId", "./(all)/[workspaceSlug]/(projects)/clients/[clientId]/page.tsx"),
+        route(
+          ":workspaceSlug/clients/:clientId/billing",
+          "./(all)/[workspaceSlug]/(projects)/clients/[clientId]/billing/page.tsx"
+        ),
         route(":workspaceSlug/approvals", "./(all)/[workspaceSlug]/(projects)/approvals/page.tsx"),
 
         // Stickies
@@ -314,6 +324,10 @@ export const coreRoutes: RouteConfigEntry[] = [
           route(
             ":workspaceSlug/settings/documents",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/documents/page.tsx"
+          ),
+          route(
+            ":workspaceSlug/settings/billing",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/billing/page.tsx"
           ),
           route(
             ":workspaceSlug/settings/project-templates",

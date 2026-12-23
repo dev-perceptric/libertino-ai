@@ -114,6 +114,32 @@ function Building({ job, onClose = vi.fn() }: { job: Promise<TWizardError | unde
   );
 }
 
+/** Two questions, where the first answer is saved on its own. */
+function Saving({ save }: { save: () => Promise<string | undefined> }) {
+  const [name, setName] = useState("");
+
+  return (
+    <Wizard
+      isOpen
+      title="Add a thing"
+      steps={[
+        {
+          id: "name",
+          title: "What's the name?",
+          onContinue: save,
+          content: <WizardInput value={name} onChange={setName} />,
+        },
+        { id: "note", title: "Anything to add?", content: <button type="button">Note</button> },
+      ]}
+      submitLabel="Finish"
+      onSubmit={async () => undefined}
+      onClose={vi.fn()}
+      hasChanges={false}
+      done={{ title: "All sent", primaryAction: { label: "Open it" } }}
+    />
+  );
+}
+
 const question = (name: string) => screen.findByRole("heading", { name });
 const field = (name: string) => screen.findByRole("textbox", { name });
 
@@ -332,6 +358,21 @@ describe("Wizard", () => {
     await user.keyboard("{Escape}");
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("saves an answer before the next question, and stays when that fails", async () => {
+    const user = userEvent.setup();
+    const save = vi
+      .fn<() => Promise<string | undefined>>()
+      .mockResolvedValueOnce("That name is taken.")
+      .mockResolvedValueOnce(undefined);
+    render(<Saving save={save} />);
+    await user.type(await field("What's the name?"), "Oak{Enter}");
+    expect((await screen.findByRole("alert")).textContent).toBe("That name is taken.");
+    expect(screen.queryByRole("heading", { name: "Anything to add?" })).toBeNull();
+    await user.type(await field("What's the name?"), "s{Enter}");
+    expect(await question("Anything to add?")).toBeDefined();
+    expect(save).toHaveBeenCalledTimes(2);
   });
 
   it("brings the answers back when a long job fails", async () => {

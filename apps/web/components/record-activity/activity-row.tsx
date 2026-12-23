@@ -39,6 +39,9 @@ const VERBS = [
   "sent_back",
   "withdrawn",
   "cancelled",
+  "opened",
+  "credited",
+  "scheduled",
 ] as const;
 
 /** One change: who, what, from what to what, and when. */

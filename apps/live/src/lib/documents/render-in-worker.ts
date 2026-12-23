@@ -26,7 +26,11 @@ const queue = new RenderQueue({
 // Half of the queue, so there's always room for a document that goes to a client
 const MOST_PREVIEWS_WAITING = 10;
 
-const isPreview = (request: unknown): boolean => (request as { template?: unknown } | undefined)?.template === "sample";
+/** Something to look at first: the sample, or the draft of an invoice. */
+const isPreview = (request: unknown): boolean => {
+  const { template, data } = (request ?? {}) as { template?: unknown; data?: { is_draft?: unknown } };
+  return template === "sample" || data?.is_draft === true;
+};
 
 /** Draws a document in the background. Fails with a `DocumentError`. */
 export const renderInWorker = (request: unknown): Promise<Buffer> =>

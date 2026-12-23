@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { invoice } from "./invoice";
 import { sample } from "./sample";
 import type { TDocumentTemplate } from "./types";
 
@@ -11,4 +12,5 @@ import type { TDocumentTemplate } from "./types";
 // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- each template has data of its own
 export const TEMPLATES: Record<string, TDocumentTemplate<any>> = {
   sample,
+  invoice,
 };
