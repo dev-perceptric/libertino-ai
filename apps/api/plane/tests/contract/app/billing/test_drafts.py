@@ -86,6 +86,7 @@ class TestMaking:
         assert {**budget, "id": None} == {
             **{"id": None, "name": "Website", "agreed": "4000.00", "invoiced": "0.00", "this_invoice": "200.00"},
             **{"left": "3800.00", "over_minutes": 0, "service_ids_over": [], "waiting_minutes": 0, "group_by": "line"},
+            "not_extra_anymore": 0,
         }
         assert [row["key"] for row in draft["missing"]] == [
             *("legal_name", "address", "bank", "payment_days", "client_address", "recipient")

@@ -39,7 +39,8 @@ class ChoicesSerializer(serializers.Serializer):
 
 
 def choice_data(choice, currency):
-    return {key: amount_text(value, currency) if key in AMOUNTS else value for key, value in choice.items()}
+    data = {key: amount_text(value, currency) if key in AMOUNTS else value for key, value in choice.items()}
+    return {**data, "month": data["month"].isoformat()} if "month" in data else data
 
 
 class InvoiceChoicesEndpoint(BillingBaseView):
@@ -60,7 +61,7 @@ class InvoiceChoicesEndpoint(BillingBaseView):
             budgets = list(budgets.filter(client=client).order_by("created_at"))
         rows = []
         for work in work_of(budgets, self.today, until).values():
-            choices, unpriced = choices_of(work), [line.line.name for line in work.unpriced]
+            choices, unpriced = choices_of(work), work.unpriced
             if choices or unpriced or "budget" in asked:
                 rows.append(self.budget_data(work.budget, choices, unpriced))
         return Response(
@@ -86,15 +87,20 @@ class InvoiceChoicesEndpoint(BillingBaseView):
 
 
 class ChoiceSerializer(serializers.Serializer):
-    key = serializers.ChoiceField(choices=["hours", "part", "rest"])
+    key = serializers.ChoiceField(choices=["hours", "part", "rest", "month"])
     until = serializers.DateField(required=False)
     percent = serializers.DecimalField(max_digits=5, decimal_places=2, required=False, max_value=100)
     amount = serializers.DecimalField(max_digits=14, decimal_places=2, required=False)
+    # Of a retainer: the first day of the period, and what to bill of it
+    month = serializers.DateField(required=False)
+    parts = serializers.MultipleChoiceField(choices=["fee", "extra"], allow_empty=False, required=False)
 
     def validate(self, data):
         given = [data[name] for name in ("percent", "amount") if name in data]
         if data["key"] == "part" and len(given) != 1:
             raise serializers.ValidationError({"amount": "Say how much of it: a percentage or an amount."})
+        if data["key"] == "month" and "month" not in data:
+            raise serializers.ValidationError({"month": "Pick a month."})
         if any(value <= 0 for value in given):
             raise serializers.ValidationError({"amount": "Use a number above zero."})
         return data
@@ -106,10 +112,10 @@ class PickSerializer(serializers.Serializer):
     choices = ChoiceSerializer(many=True, allow_empty=False)
 
     def validate_choices(self, choices):
-        keys = [choice["key"] for choice in choices]
+        keys = [(choice["key"], choice.get("month")) for choice in choices]
         if len(set(keys)) != len(keys):
             raise serializers.ValidationError("Pick each of these once.")
-        if "rest" in keys and len(keys) > 1:
+        if any(key == "rest" for key, _ in keys) and len(keys) > 1:
             raise serializers.ValidationError("The rest has everything already. Pick only that.")
         return choices
 

@@ -6,6 +6,9 @@
 
 import pytest
 
+# Loaded before any test sets the clock, or throttles would keep the clock of that test
+import rest_framework.throttling  # noqa: F401
+
 from plane.tests.contract.app.budget.conftest import (  # noqa: F401
     HOUR,
     Person,

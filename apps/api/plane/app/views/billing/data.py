@@ -11,10 +11,11 @@ from django.db.models import Prefetch
 from plane.app.views.budget.base import amount_text
 from plane.db.models import Budget, Invoice, InvoiceLine, InvoiceState
 from plane.utils.billing import billing_settings, contact_ref, invoice_contacts, missing_for
-from plane.utils.budget import ZERO, budget_sums
+from plane.utils.budget import ZERO, add_up
 from plane.utils.budget_periods import today_in
 from plane.utils.client_portal import person_name
 from plane.utils.invoice_content import draft_content, plain_number
+from plane.utils.invoice_sources import Ledger, key_of
 from plane.utils.invoices import LiveDraft, LiveLine, follow, stored_line
 from plane.utils.payments import settled
 
@@ -180,10 +181,10 @@ def _budgets_data(invoice, live) -> list[dict]:
         if line.line.budget_id:
             lines.setdefault(line.line.budget_id, []).append(line)
     if live.ledger:
-        sums = live.ledger.sums
+        ledger = live.ledger
     else:
         budgets = Budget.objects.filter(id__in=lines).select_related("client__workspace")
-        sums = budget_sums(budgets, today_in(invoice.workspace)) if lines else {}
+        ledger = Ledger(budgets, today_in(invoice.workspace)) if lines else None
     # What the others came to. An invoice that replaces another takes the place of that one
     counted = [invoice.id] if invoice.sent_at else []
     counted += [invoice.replaces_id] if invoice.replaces_id and not invoice.sent_at else []
@@ -192,34 +193,41 @@ def _budgets_data(invoice, live) -> list[dict]:
         for line in InvoiceLine.objects.filter(invoice__in=counted, budget__in=lines):
             own[line.budget_id] = own.get(line.budget_id, ZERO) + line.amount
     return [
-        _budget_data(sums[budget_id], rows, own.get(budget_id, ZERO), invoice, live)
+        _budget_data(ledger, budget_id, rows, own.get(budget_id, ZERO), invoice, live)
         for budget_id, rows in lines.items()
-        if budget_id in sums
+        if ledger.sums.get(budget_id)
     ]
 
 
-def _budget_data(sums, lines, own, invoice, live) -> dict:
-    currency = invoice.currency
+def _budget_data(ledger, budget_id, lines, own, invoice, live) -> dict:
+    """Of a retainer, it's about the periods that are on the invoice."""
+    currency, budget = invoice.currency, ledger.budgets[budget_id]
+    months = {line.line.month for line in lines}
+    sums = [found for found in ledger.sums[budget_id] if found.period is None or found.period.starts_on in months]
+    agreed = add_up(found.total for found in sums)
     here = sum((line.amount for line in lines), ZERO)
-    invoiced = sums.invoiced - own
+    invoiced = sum((found.invoiced for found in sums), ZERO) - own
+    budget_lines = [line for found in sums for line in found.lines]
     over = {}
     if live.ledger:
         today = today_in(invoice.workspace)
-        for line in sums.lines:
-            pot = live.ledger.pots.get(line.line.id)
+        for line in budget_lines:
+            pot = ledger.pots.get(key_of(line))
             minutes = sum(pot.unbilled(invoice.id, today).values()) if pot else 0
             if minutes:
                 over[str(line.line.id)] = minutes
     return {
-        "id": str(sums.budget.id),
-        "name": sums.budget.name,
-        "agreed": amount_text(sums.total, currency),
+        "id": str(budget_id),
+        "name": budget.name,
+        "agreed": amount_text(agreed, currency),
         "invoiced": amount_text(invoiced, currency),
         "this_invoice": amount_text(here, currency),
-        "left": None if sums.total is None else amount_text(sums.total - invoiced - here, currency),
+        "left": None if agreed is None else amount_text(agreed - invoiced - here, currency),
         # Hours past a ceiling that nobody bills yet, and the lines they're on
         "over_minutes": sum(over.values()),
         "service_ids_over": list(over),
-        "waiting_minutes": sum(line.waiting_minutes for line in sums.lines),
+        "waiting_minutes": sum(line.waiting_minutes for line in budget_lines),
+        # Hours a retainer billed on top of its fee, which fit in the month since. Time for a credit
+        "not_extra_anymore": sum(getattr(line, "not_extra_anymore", 0) for line in budget_lines),
         "group_by": next((line.line.group_by for line in lines if line.is_hours and not line.line.is_over), None),
     }

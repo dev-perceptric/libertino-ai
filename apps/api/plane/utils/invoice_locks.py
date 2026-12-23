@@ -9,6 +9,7 @@ Hours that were credited to bill again are free again. Hours that were given awa
 
 # Python imports
 from collections import defaultdict
+from datetime import date
 from uuid import UUID
 
 # Django imports
@@ -53,6 +54,25 @@ def check_not_invoiced(entries, money) -> None:
         number = found[entry.id].number
         refuse(f"These hours are on invoice {number}, so they stay as they are. Credit it first if they're wrong.")
     refuse("These hours are on an invoice, so they stay as they are. Ask an admin if they're wrong.")
+
+
+def invoiced_months(budget, service=None) -> dict[date, bool]:
+    """The first day of each period of a retainer with something on an invoice, and whether that was sent.
+
+    A period that was credited to bill again isn't in it.
+    """
+    rows = InvoiceTime.objects.filter(
+        service__budget=budget,
+        line__month__isnull=False,
+        **({"service": service} if service else {}),
+    )
+    drafts = rows.filter(line__invoice__sent_at__isnull=True).order_by().values_list("line__month", flat=True)
+    found = {month: False for month in drafts.distinct()}
+    sent = rows.filter(line__invoice__sent_at__isnull=False).order_by().values_list("line__month")
+    for month, minutes, usual in sent.annotate(Sum("minutes"), Sum("usual")):
+        if minutes or usual:
+            found[month] = True
+    return found
 
 
 def _check_drafts(lines) -> None:

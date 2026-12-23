@@ -21,8 +21,9 @@ from django.db.models import BooleanField, ExpressionWrapper, F, Q, Sum, Value
 from django.db.models.functions import Coalesce
 
 # Module imports
-from plane.db.models import Billing, Budget, BudgetKind, BudgetState, InvoiceKind, InvoiceTime, Service
+from plane.db.models import Billing, Budget, BudgetKind, BudgetState, ExtraHours, InvoiceKind, InvoiceTime, Service
 from plane.utils.budget import ZERO, LineSums, approved_time, budget_sums, client_price_of, live_time, round_money
+from plane.utils.budget_periods import MonthSums, PeriodSums, retainer_periods
 from plane.utils.invoice_sums import split_amount
 from plane.utils.registry import INVOICE_SOURCES, load
 
@@ -40,10 +41,13 @@ class Entry:
     sent: int
     user_id: UUID
     issue_id: UUID | None
+    # In a retainer: how much of it is charged on top of the fee
+    extra: int | None = None
 
     @property
     def free(self):
-        return max(0, self.billed - self.sent) if self.is_approved else 0
+        chargeable = self.billed if self.extra is None else self.extra
+        return max(0, chargeable - self.sent) if self.is_approved else 0
 
 
 @dataclass(frozen=True)
@@ -54,7 +58,7 @@ class Claim:
     entry: Entry | None
     minutes: int
     usual: Decimal
-    is_over: bool = False
+    # The first day of the period of a retainer
     month: date | None = None
 
 
@@ -146,18 +150,37 @@ class Pot:
         return sum(entry.billed for entry in self.entries.values() if not entry.is_approved and entry.date <= until)
 
 
-def find_entries(only_open=False, **fields) -> list[Entry]:
-    """Time with what was invoiced of it, in order of date. ``only_open`` leaves out what's invoiced in full."""
+def with_extra(sums: PeriodSums, entries: list[Entry]) -> list[Entry]:
+    """Say which hours of a period are past what the fee covers: the last ones.
+
+    Hours that are added later can move that point, so together they never offer more than there's still to charge.
+    """
+    approved = [entry for entry in entries if entry.is_approved]
+    left, parts = max(0, sum(entry.billed for entry in approved) - sums.hours.available), {}
+    for entry in reversed(approved):
+        parts[entry.id] = min(entry.billed, left)
+        left -= parts[entry.id]
+    found, free = [], sums.free_minutes
+    for entry in entries:
+        own = min(max(0, parts.get(entry.id, 0) - entry.sent), free)
+        free -= own
+        found.append(replace(entry, extra=entry.sent + own))
+    return found
+
+
+def find_entries(service_ids, in_full=()) -> list[Entry]:
+    """The time on these budget lines that isn't invoiced in full, in order of date. Of the lines in ``in_full`` it's
+    all of it."""
     approved = approved_time()
     is_sent = Q(invoice_times__line__invoice__sent_at__isnull=False, invoice_times__deleted_at__isnull=True)
     rows = (
         live_time()
-        .filter(**fields)
+        .filter(service__in=[*service_ids, *in_full])
         .annotate(
             is_approved=ExpressionWrapper(approved, output_field=BooleanField()) if approved else Value(True),
             sent=Coalesce(Sum("invoice_times__minutes", filter=is_sent), 0),
         )
-        .filter(**({"billable_minutes__gt": F("sent")} if only_open else {}))
+        .filter(Q(billable_minutes__gt=F("sent")) | Q(service__in=in_full))
         .order_by("date", "created_at", "id")
         .values_list(
             *("id", "service_id", "date", "created_at", "billable_minutes", "is_approved", "sent"),
@@ -188,28 +211,58 @@ class Ledger:
     """What these budgets have to bill, and who took what of it. Takes as many queries for one as for all."""
 
     def __init__(self, budgets, today):
-        self.sums = budget_sums(budgets, today)
-        lines = [line for found in self.sums.values() for line in found.lines if is_billed(line)]
-        self.lines = {line.line.id: line for line in lines}
-        self.rows = draft_rows(self.lines)
+        self.budgets = {budget.id: budget for budget in budgets}
+        retainers = [budget for budget in self.budgets.values() if budget.kind == BudgetKind.RETAINER]
+        one_offs = [budget for budget in self.budgets.values() if budget.kind == BudgetKind.ONE_OFF]
+        # The sums of a one-off budget, and those of each period of a retainer that began
+        self.sums = (
+            {budget_id: [found] for budget_id, found in budget_sums(one_offs, today).items()} if one_offs else {}
+        )
+        for budget_id, months in retainer_periods(retainers, today).items() if retainers else ():
+            self.sums[budget_id] = [month for month in months if month.period.starts_on <= today]
+        lines = [line for found in self.sums.values() for sums in found for line in sums.lines if is_billed(line)]
+        # By budget line and the first day of the period
+        self.lines = {key_of(line): line for line in lines}
+        self.rows = draft_rows({line_id for line_id, _ in self.lines})
         holds = defaultdict(lambda: defaultdict(Hold))
-        # What drafts took of each fixed price, before their discounts
+        # What drafts took of each fixed price and fee, before their discounts
         self.on_drafts = defaultdict(lambda: ZERO)
         for row in self.rows:
-            if row.line.group_by and row.entry_id:
-                hold = holds[row.service_id][row.line.invoice_id]
+            key = (row.service_id, row.line.month)
+            if not row.line.group_by:
+                self.on_drafts[key] += row.usual
+            elif row.entry_id:
+                hold = holds[key][row.line.invoice_id]
                 (hold.over if row.line.is_over else hold.inside).add(row.entry_id)
-            elif not row.line.group_by:
-                self.on_drafts[row.service_id] += row.usual
-        hours = [line_id for line_id, line in self.lines.items() if line.line.billing == Billing.HOURS]
-        entries = defaultdict(list)
-        for entry in find_entries(only_open=True, service__in=hours) if hours else ():
-            entries[entry.service_id].append(entry)
-        self.pots = {line_id: Pot(self.lines[line_id], entries[line_id], holds[line_id]) for line_id in hours}
+        hours = {key: line for key, line in self.lines.items() if line.line.billing == Billing.HOURS}
+        entries = self._entries(hours)
+        self.pots = {key: Pot(line, entries.get(key, []), holds[key]) for key, line in hours.items()}
+
+    @staticmethod
+    def _entries(hours) -> dict[tuple, list[Entry]]:
+        """The time of each line. In a retainer that's only what's charged on top of the fee."""
+        if not hours:
+            return {}
+        months = {key: line for key, line in hours.items() if key[1] and line.line.extra == ExtraHours.BILLED}
+        by_line = defaultdict(list)
+        in_full = {line_id for line_id, _ in months}
+        for entry in find_entries({line_id for line_id, month in hours if not month}, in_full=in_full):
+            by_line[entry.service_id].append(entry)
+        found = {(line_id, None): rows for line_id, rows in by_line.items()}
+        for (line_id, month), sums in months.items():
+            last = sums.period.ends_on
+            found[line_id, month] = with_extra(sums, [row for row in by_line[line_id] if month <= row.date <= last])
+        return found
 
     def left(self, line) -> Decimal:
-        """What's left of a fixed price once the drafts are sent. Below zero, they go past it."""
-        return line.to_invoice - self.on_drafts[line.line.id]
+        """What's left of a fixed price or a fee once the drafts are sent. Below zero, they go past it."""
+        left = line.fee_left if isinstance(line, PeriodSums) else line.to_invoice
+        return left - self.on_drafts[key_of(line)]
+
+
+def key_of(line: LineSums) -> tuple[UUID, date | None]:
+    """How the ledger names a budget line. A retainer has it once for each period."""
+    return line.line.id, line.period.starts_on if isinstance(line, PeriodSums) else None
 
 
 @dataclass(frozen=True)
@@ -221,21 +274,37 @@ class Work:
     until: date
 
     @property
-    def sums(self):
-        return self.ledger.sums[self.budget.id]
+    def is_retainer(self):
+        return self.budget.kind == BudgetKind.RETAINER
+
+    @property
+    def months(self) -> list[MonthSums]:
+        """The periods of a retainer that began by then."""
+        sums = self.ledger.sums[self.budget.id] if self.is_retainer else []
+        return [month for month in sums if month.period.starts_on <= self.until]
+
+    @property
+    def lines(self) -> list[LineSums]:
+        """The lines of a one-off budget."""
+        return [] if self.is_retainer else self.ledger.sums[self.budget.id][0].lines
 
     @property
     def priced(self) -> list[LineSums]:
-        return [line for line in self.sums.lines if is_billed(line) and has_price(line)]
+        return [line for line in self.lines if is_billed(line) and has_price(line)]
 
     @property
-    def unpriced(self) -> list[LineSums]:
-        """Lines that can't be billed, because nobody said what they cost."""
-        return [line for line in self.sums.lines if is_billed(line) and not has_price(line)]
+    def unpriced(self) -> list[str]:
+        """The lines that can't be billed, because nobody said what they cost."""
+        lines = [line for month in self.months for line in month.lines if line.row.price is None]
+        lines += [line for line in self.lines if not has_price(line)]
+        return list(dict.fromkeys(line.line.name for line in lines if is_billed(line)))
 
     @property
     def pots(self) -> list[Pot]:
-        return [self.ledger.pots[line.line.id] for line in self.priced if line.line.billing == Billing.HOURS]
+        return [self.pot(line) for line in self.priced if line.line.billing == Billing.HOURS]
+
+    def pot(self, line) -> Pot | None:
+        return self.ledger.pots.get(key_of(line))
 
     def left(self, line) -> Decimal:
         return max(ZERO, self.ledger.left(line))
@@ -251,7 +320,6 @@ def has_price(line) -> bool:
 
 def work_of(budgets, today, until) -> dict[UUID, Work]:
     """What there's to bill on each of these budgets."""
-    budgets = [budget for budget in budgets if budget.kind == BudgetKind.ONE_OFF]
     ledger = Ledger(budgets, today)
     return {budget.id: Work(budget, ledger, until) for budget in budgets}
 
@@ -270,8 +338,18 @@ class InvoiceSource:
         return []
 
     def rest(self, work: Work) -> list[Claim]:
-        """Everything it has left."""
+        """Everything it has left, for a budget that ends."""
         return []
+
+
+def claim_hours(pot: Pot, until, month=None) -> list[Claim]:
+    """The hours nobody took yet, under the ceiling if there is one."""
+    parts = pot.offer(until).split(False, pot.sums.currency)
+    return [
+        Claim(pot.sums.line, pot.entries[entry_id], minutes, usual, month)
+        for entry_id, (minutes, usual) in parts.items()
+        if minutes
+    ]
 
 
 class Hours(InvoiceSource):
@@ -299,15 +377,7 @@ class Hours(InvoiceSource):
 
     def claim(self, work, choice):
         work = replace(work, until=choice.get("until") or work.until)
-        claims = []
-        for pot in work.pots:
-            parts = pot.offer(work.until).split(False, pot.sums.currency)
-            claims += [
-                Claim(pot.sums.line, pot.entries[entry_id], minutes, usual)
-                for entry_id, (minutes, usual) in parts.items()
-                if minutes
-            ]
-        return claims
+        return [claim for pot in work.pots for claim in claim_hours(pot, work.until)]
 
     def rest(self, work):
         return self.claim(work, {})
@@ -350,6 +420,47 @@ class FixedPrice(InvoiceSource):
         return [Claim(line.line, None, 0, amount) for line, amount in zip(lines, amounts) if amount]
 
 
+class Month(InvoiceSource):
+    """A period of a retainer: its fee, and the hours past it when those are billed."""
+
+    keys = ("month",)
+
+    def choices(self, work):
+        found = []
+        for month in work.months:
+            lines = [line for line in month.lines if is_billed(line)]
+            fee = sum((work.left(line) for line in lines), ZERO)
+            offers = [pot.offer(work.until) for line in lines if (pot := work.pot(line))]
+            minutes = sum(offer.minutes for offer in offers)
+            waiting = sum(line.waiting_minutes for line in lines)
+            if fee or minutes or waiting:
+                found.append(
+                    {
+                        "key": "month",
+                        "month": month.period.starts_on,
+                        "fee": fee,
+                        "extra_minutes": minutes,
+                        "extra_amount": sum((offer.usual for offer in offers), ZERO),
+                        "waiting_minutes": waiting,
+                        "is_suggested": bool(fee or minutes),
+                    }
+                )
+        return found
+
+    def claim(self, work, choice):
+        month = next((month for month in work.months if month.period.starts_on == choice["month"]), None)
+        parts, claims = choice.get("parts", ("fee", "extra")), []
+        for line in month.lines if month else ():
+            if not is_billed(line):
+                continue
+            left, pot = work.left(line), work.pot(line)
+            if "fee" in parts and left:
+                claims.append(Claim(line.line, None, 0, left, choice["month"]))
+            if "extra" in parts and pot:
+                claims += claim_hours(pot, work.until, choice["month"])
+        return claims
+
+
 def sources() -> list[InvoiceSource]:
     return [source() for source in load(INVOICE_SOURCES)]
 
@@ -357,7 +468,7 @@ def sources() -> list[InvoiceSource]:
 def choices_of(work: Work) -> list[dict]:
     """What someone can pick on this budget, with what makes sense today marked. ``rest`` joins what all have left."""
     found = sources()
-    choices = [{**choice, "is_suggested": False} for source in found for choice in source.choices(work)]
+    choices = [{"is_suggested": False, **choice} for source in found for choice in source.choices(work)]
     rest = [claim for source in found for claim in source.rest(work)]
     if not rest:
         return choices

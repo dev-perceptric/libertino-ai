@@ -15,7 +15,7 @@ number series. Each kind goes by id.
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 from uuid import UUID
 
@@ -41,9 +41,9 @@ from plane.db.models import (
 from plane.utils.activity import Change, record_activity
 from plane.utils.billing import billing_settings, rate_for
 from plane.utils.budget import ZERO, decimals, round_money, unit_minutes
-from plane.utils.budget_periods import day_name, today_in
+from plane.utils.budget_periods import day_name, period_name, today_in
 from plane.utils.client_portal import person_name, visible_client_items
-from plane.utils.invoice_sources import Entry, Ledger, Work, claims_of
+from plane.utils.invoice_sources import Claim, Entry, Ledger, Work, claims_of
 from plane.utils.invoice_sums import TaxTotal, discounted, split_amount, tax_totals
 
 GROUPS = ("line", "work_item", "person", "week", "total")
@@ -173,7 +173,7 @@ def stored_line(line, rows=()) -> LiveLine:
 def follow(drafts: Iterable[Invoice]) -> dict[UUID, LiveDraft]:
     """What these invoices of one workspace come to now, by id.
 
-    Takes six queries however many there are, three more with retainers, and never writes.
+    Takes six queries however many there are, four more with retainers, and never writes.
     """
     drafts = {draft.id: draft for draft in drafts}
     lines = defaultdict(list)
@@ -218,11 +218,12 @@ class _Shares:
         self.parts = {}
 
     def of(self, row, is_over) -> LiveRow:
-        pot = self.ledger.pots.get(row.service_id)
+        key = (row.service_id, row.line.month)
+        pot = self.ledger.pots.get(key)
         entry = pot.entries.get(row.entry_id) if pot else None
         if entry is None:
             return LiveRow(row, 0, ZERO, is_gone=True)
-        key = (row.service_id, is_over)
+        key = (*key, is_over)
         if key not in self.parts:
             self.parts[key] = pot.shares[self.draft.id].split(is_over, self.draft.currency)
         minutes, usual = self.parts[key].get(row.entry_id, (0, ZERO))
@@ -251,10 +252,10 @@ def amount_of(line, usual, currency) -> Decimal:
 def _unit_price(rows, ledger) -> tuple[Decimal | None, Decimal | None]:
     """How many units at what price, when all hours are of one budget line. The document only says both when they
     make the amount, so not for a price with parts of a cent."""
-    services = {row.row.service_id for row in rows if row.minutes}
-    if len(services) != 1:
+    keys = {(row.row.service_id, row.row.line.month) for row in rows if row.minutes}
+    if len(keys) != 1:
         return None, None
-    sums = ledger.lines[services.pop()]
+    sums = ledger.lines[keys.pop()]
     if round_money(sums.price, sums.currency) != sums.price:
         return None, None
     minutes = sum(row.minutes for row in rows)
@@ -361,22 +362,18 @@ def add_picks(draft, picks, budgets, *, until=None, is_confirmed=False) -> list[
     for pick in picks:
         work = Work(budgets[pick.budget.id], ledger, until or today)
         claims = [claim for choice in pick.choices for claim in claims_of(work, choice)]
-        parts = [(claim.service, claim.entry, claim.minutes, claim.usual) for claim in claims if claim.entry]
-        for group in group_hours(parts, pick.group_by, draft, budgets[pick.budget.id]):
-            made.append(_new_line(draft, group, rate, order + len(made)))
-        for claim in claims:
-            if claim.entry:
-                continue
-            past = max(ZERO, claim.usual - work.left(ledger.lines[claim.service.id]))
-            over += past
-            group = Group(
-                line_text(claim.service),
-                claim.service.budget,
-                claim.service,
-                "",
-                [(claim.service, None, 0, claim.usual)],
-            )
-            made.append(_new_line(draft, group, rate, order + len(made), is_over=past > 0))
+        for month in dict.fromkeys(claim.month for claim in claims):
+            own = [claim for claim in claims if claim.month == month]
+            hours = [claim for claim in own if claim.entry]
+            groups = group_hours(hours, pick.group_by, draft, work.budget)
+            parts = [claim for claim in own if not claim.entry]
+            past = [max(ZERO, claim.usual - work.left(ledger.lines[claim.service.id, month])) for claim in parts]
+            over += sum(past, ZERO)
+            fixed = [(_part(claim), more > 0) for claim, more in zip(parts, past)]
+            hours = [(group, False) for group in groups]
+            # The hours past a fee go below it
+            for group, is_over in fixed + hours if month else hours + fixed:
+                made.append(_new_line(draft, group, rate, order + len(made), is_over=is_over))
     if over and not is_confirmed:
         raise OverAgreed(over, draft.currency)
     if made:
@@ -389,14 +386,28 @@ def add_picks(draft, picks, budgets, *, until=None, is_confirmed=False) -> list[
 
 @dataclass
 class Group:
-    """Hours that make one line of an invoice, as ``(service, entry, minutes, usual)``."""
+    """What makes one line of an invoice."""
 
     text: str
     budget: Budget
     # Empty: hours of more than one budget line
     service: Service | None
     by: str
-    parts: list[tuple]
+    parts: list[Claim]
+    month: date | None = None
+
+
+def _part(claim) -> Group:
+    """A line for a part of a fixed price, or for the fee of a month."""
+    service = claim.service
+    text = line_text(service)
+    if claim.month:
+        text = f"{service.name}, {_month_name(claim)}"
+    return Group(text, service.budget, service, "", [claim], claim.month)
+
+
+def _month_name(claim) -> str:
+    return period_name(claim.month, claim.service.budget.every, with_year=True)
 
 
 def group_hours(parts, by, draft, budget) -> list[Group]:
@@ -404,40 +415,44 @@ def group_hours(parts, by, draft, budget) -> list[Group]:
     if by == "person" and not billing_settings(draft.workspace).names_people:
         text = "Names are switched off for invoices. An admin can change that in Billing."
         raise InvoiceRefusal(text, field="group_by")
-    key_of = _keys(parts, by, draft, budget)
+    name_of = _names(parts, by, draft, budget)
     groups = defaultdict(list)
     for part in parts:
-        groups[key_of(part)].append(part)
+        groups[part.month, *name_of(part)].append(part)
     keys = list(groups)
     if by == "week":
-        keys.sort()
+        keys.sort(key=lambda key: key[1])
     elif by == "work_item":
         # What has no name goes last
-        keys.sort(key=lambda key: key[1] == OTHER_WORK)
+        keys.sort(key=lambda key: key[2] == OTHER_WORK)
     found = []
     for key in keys:
-        services = {service.id: service for service, *_ in groups[key]}
+        month, _, text = key
+        services = {part.service.id: part.service for part in groups[key]}
         service = next(iter(services.values())) if len(services) == 1 else None
-        found.append(Group(key[1], budget, service, by, groups[key]))
+        if month and by != "week":
+            extra = "extra hours, " if by in ("line", "total") else ""
+            text = f"{text}, {extra}{_month_name(groups[key][0])}"
+        found.append(Group(text, budget, service, by, groups[key], month))
     return found
 
 
-def _keys(parts, by, draft, budget):
+def _names(parts, by, draft, budget):
     """How to tell the groups apart: a key, and the text on the invoice."""
     if by == "work_item":
-        names = client_item_names(draft.client_id, {entry.issue_id for _, entry, *_ in parts})
+        names = client_item_names(draft.client_id, {part.entry.issue_id for part in parts})
         return lambda part: (
-            (part[1].issue_id, names[part[1].issue_id]) if part[1].issue_id in names else (None, OTHER_WORK)
+            (part.entry.issue_id, names[part.entry.issue_id]) if part.entry.issue_id in names else (None, OTHER_WORK)
         )
     if by == "person":
-        entries = TimeEntry.objects.filter(id__in=[entry.id for _, entry, *_ in parts]).select_related("user")
+        entries = TimeEntry.objects.filter(id__in=[part.entry.id for part in parts]).select_related("user")
         names = {entry.user_id: person_name(entry.user) for entry in entries}
-        return lambda part: (part[1].user_id, names[part[1].user_id])
+        return lambda part: (part.entry.user_id, names[part.entry.user_id])
     if by == "week":
-        return lambda part: _week(part[1].date)
+        return lambda part: _week(part.entry.date)
     if by == "total":
         return lambda part: (budget.id, budget.name)
-    return lambda part: (part[0].id, line_text(part[0]))
+    return lambda part: (part.service.id, part.service.name if part.month else line_text(part.service))
 
 
 def _week(day):
@@ -456,13 +471,14 @@ def client_item_names(client_id, issue_ids) -> dict[UUID, str]:
 
 
 def _new_line(draft, group, rate, order, is_over=False, discount=ZERO) -> InvoiceLine:
-    usual = sum((usual for *_, usual in group.parts), ZERO)
+    usual = sum((part.usual for part in group.parts), ZERO)
     line = InvoiceLine.objects.create(
         invoice=draft,
         budget=group.budget,
         service=group.service,
+        month=group.month,
         text=group.text,
-        minutes=sum(minutes for _, _, minutes, _ in group.parts),
+        minutes=sum(part.minutes for part in group.parts),
         unit=_unit(group),
         discount=discount,
         tax_rate=rate,
@@ -473,8 +489,14 @@ def _new_line(draft, group, rate, order, is_over=False, discount=ZERO) -> Invoic
         sort_order=order,
     )
     InvoiceTime.objects.bulk_create(
-        InvoiceTime(line=line, service=service, entry_id=entry.id if entry else None, minutes=minutes, usual=usual)
-        for service, entry, minutes, usual in group.parts
+        InvoiceTime(
+            line=line,
+            service=part.service,
+            entry_id=part.entry.id if part.entry else None,
+            minutes=part.minutes,
+            usual=part.usual,
+        )
+        for part in group.parts
     )
     return line
 
@@ -493,15 +515,21 @@ def regroup(draft, budget, by, *, actor) -> None:
     ]
     if not old:
         raise InvoiceRefusal("There are no hours of this budget on it.", field="budget_id")
-    services = {line.line.id: line.line for line in live.ledger.sums[budget.id].lines}
-    order = list(services)
+    order = list(live.ledger.lines)
     parts = [
-        (services[row.row.service_id], row.entry, row.minutes, row.usual)
+        Claim(live.ledger.lines[key].line, row.entry, row.minutes, row.usual, key[1])
         for found in old
         for row in found.rows
-        if not row.is_gone
+        if not row.is_gone and (key := (row.row.service_id, found.line.month))
     ]
-    parts.sort(key=lambda part: (order.index(part[0].id), part[1].date, part[1].created_at, part[1].id))
+    parts.sort(
+        key=lambda part: (
+            order.index((part.service.id, part.month)),
+            part.entry.date,
+            part.entry.created_at,
+            part.entry.id,
+        )
+    )
     discounts, rates = {found.line.discount for found in old}, {found.line.tax_rate for found in old}
     discount = discounts.pop() if len(discounts) == 1 else ZERO
     rate = rates.pop() if len(rates) == 1 else rate_for(draft.client)
@@ -528,7 +556,7 @@ def put_in_order(lines) -> None:
 def bill_over(draft, service, *, actor) -> None:
     """Bill the hours past the ceiling of this line too. More of them later go on the same line."""
     live = follow_one(draft)
-    pot = live.ledger.pots.get(service.id) if live.ledger else None
+    pot = live.ledger.pots.get((service.id, None)) if live.ledger else None
     minutes = pot.unbilled(draft.id, today_in(draft.workspace)) if pot else {}
     if not minutes:
         raise InvoiceRefusal("There are no hours over what was agreed.", field="service_id")
@@ -552,7 +580,7 @@ def fixed_left(draft, line) -> Decimal:
     """What this line of a draft can bill of a fixed price before it goes past what was agreed."""
     budgets = Budget.objects.filter(pk=line.budget_id).select_related("client__workspace")
     ledger = Ledger(budgets, today_in(draft.workspace))
-    sums = ledger.lines[line.service_id]
+    sums = ledger.lines[line.service_id, line.month]
     return max(ZERO, ledger.left(sums) + line.usual)
 
 

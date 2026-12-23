@@ -28,8 +28,11 @@ PORTAL_SECTIONS = [  # fn(companies, contacts) -> str | None
 INVOICE_SOURCES = [  # InvoiceSource classes
     "plane.utils.invoice_sources.Hours",
     "plane.utils.invoice_sources.FixedPrice",
+    "plane.utils.invoice_sources.Month",
 ]
-PERIOD_CLOSE_CHECKS = []  # fn(period) -> bool: whether this month of a retainer may close
+PERIOD_CLOSE_CHECKS = [  # fn(period) -> bool: whether this month of a retainer may close
+    "plane.utils.invoice_closing.fee_is_invoiced",
+]
 
 
 def load(paths):
