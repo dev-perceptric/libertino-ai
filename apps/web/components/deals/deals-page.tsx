@@ -150,33 +150,7 @@ export const DealsPage = observer(function DealsPage(props: { workspaceSlug: str
   const body = (
     <>
       <div className="flex flex-col gap-3 px-page-x pt-5 pb-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <DealViews workspaceSlug={workspaceSlug} shown={shown} onShow={show} />
-          <div className="ms-auto flex items-center gap-2">
-            {!isNarrow && (
-              <Tabs
-                variant="contained"
-                value={layout}
-                onValueChange={(value) => show({ layout: value as TDealLayout })}
-              >
-                <TabsList aria-label={t("deals.layout.label")}>
-                  <Tab value="board" label={t("deals.layout.board")} />
-                  <Tab value="list" label={t("deals.layout.list")} />
-                </TabsList>
-              </Tabs>
-            )}
-            <IconButton
-              variant="secondary"
-              size="md"
-              aria-label={t("deals.export.action")}
-              title={t("deals.export.action")}
-              icon={<Icon icon={DownloadOutline} />}
-              loading={isExporting}
-              disabled={!total}
-              onClick={() => void handleExport()}
-            />
-          </div>
-        </div>
+        <DealViews workspaceSlug={workspaceSlug} shown={shown} onShow={show} />
         <DealFilterBar workspaceSlug={workspaceSlug} filters={filters} isBoard={isBoard} onChange={changeFilters} />
       </div>
       {isBoard && isReady && total ? renderBody() : <div className="px-page-x pt-2 pb-6">{renderBody()}</div>}
@@ -203,6 +177,28 @@ export const DealsPage = observer(function DealsPage(props: { workspaceSlug: str
               </Breadcrumbs>
             </Header.LeftItem>
             <Header.RightItem>
+              {!isNarrow && (
+                <Tabs
+                  variant="contained"
+                  value={layout}
+                  onValueChange={(value) => show({ layout: value as TDealLayout })}
+                >
+                  <TabsList aria-label={t("deals.layout.label")}>
+                    <Tab value="board" label={t("deals.layout.board")} />
+                    <Tab value="list" label={t("deals.layout.list")} />
+                  </TabsList>
+                </Tabs>
+              )}
+              <IconButton
+                variant="secondary"
+                size="md"
+                aria-label={t("deals.export.action")}
+                title={t("deals.export.action")}
+                icon={<Icon icon={DownloadOutline} />}
+                loading={isExporting}
+                disabled={!total}
+                onClick={() => void handleExport()}
+              />
               <Button
                 variant="primary"
                 size="md"

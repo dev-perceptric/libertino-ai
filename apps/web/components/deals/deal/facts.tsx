@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { observer } from "mobx-react";
 // plane imports
@@ -17,6 +18,7 @@ import { cn } from "@plane/utils";
 // components
 import { useDay, useNumbers } from "@/components/budgets/helper";
 import { TextCell } from "@/components/budgets/lines/text-cell";
+import { ContactDialog } from "@/components/contacts/contact-dialog";
 import { parseDay, toPayloadDate } from "@/components/time-tracking/helper";
 // hooks
 import { useUserProfile } from "@/hooks/store/user";
@@ -69,6 +71,8 @@ type Props = {
 /** What everyone wants to know about a deal. Whoever can change it types right here. */
 export const DealFacts = observer(function DealFacts(props: Props) {
   const { workspaceSlug, deal, canChange, changes, onRetainer } = props;
+  // states
+  const [isAddingContact, setIsAddingContact] = useState(false);
   // store hooks
   const { data: userProfile } = useUserProfile();
   const team = useTeam();
@@ -107,15 +111,13 @@ export const DealFacts = observer(function DealFacts(props: Props) {
         </Fact>
       );
     const replaced = deal.value_comes_from === "services" && deal.rough_value;
+    // Once it's won, the services are on the budget
+    const comesFrom = deal.value_comes_from === "services" && deal.state !== "won" && t("deals.value.from_services");
     return (
       <Fact
         label={label}
         className="col-span-2"
-        hint={
-          replaced
-            ? t("deals.value.replaces", { value: formatMoney(replaced, currency) })
-            : deal.value_comes_from === "services" && t("deals.value.from_services")
-        }
+        hint={comesFrom && replaced ? t("deals.value.replaces", { value: formatMoney(replaced, currency) }) : comesFrom}
       >
         <span className="flex flex-wrap items-center gap-x-3">
           <span className="text-body-sm-semibold tabular-nums">{valueText || nothing}</span>
@@ -162,9 +164,12 @@ export const DealFacts = observer(function DealFacts(props: Props) {
     if (!isOpen) return null;
     const day = deal.expected_close;
     return (
-      <Fact label={t("deals.fields.expected_close")}>
+      <Fact
+        label={t("deals.fields.expected_close")}
+        hint={deal.is_late && <LateText isLate>{t("deals.fields.day_passed")}</LateText>}
+      >
         {canChange ? (
-          <span className={cn("-ms-2", deal.is_late && "text-danger-primary")}>
+          <span className="-ms-2">
             <DateSelect
               variant="select-ghost-md"
               value={day ? parseDay(day) : null}
@@ -178,11 +183,6 @@ export const DealFacts = observer(function DealFacts(props: Props) {
         ) : (
           <span>{day ? formatDay(day) : nothing}</span>
         )}
-        {deal.is_late && (
-          <LateText isLate className="text-caption-md-regular">
-            {t("deals.fields.day_passed")}
-          </LateText>
-        )}
       </Fact>
     );
   };
@@ -192,8 +192,21 @@ export const DealFacts = observer(function DealFacts(props: Props) {
     const known = contacts?.results ?? [];
     // Someone who's gone from the client in the meantime still shows
     const people = contact && !known.some(({ id }) => id === contact.id) ? [contact, ...known] : known;
-    if (!canChange || !people.length)
-      return <Fact label={label}>{contact ? contact.name || contact.email : nothing}</Fact>;
+    if (!canChange) return <Fact label={label}>{contact ? contact.name || contact.email : nothing}</Fact>;
+    if (!people.length)
+      return (
+        <Fact label={label}>
+          <span className="-ms-2">
+            <Button
+              variant="ghost"
+              size="md"
+              stretch="auto"
+              label={t("contacts.add")}
+              onClick={() => setIsAddingContact(true)}
+            />
+          </span>
+        </Fact>
+      );
     return (
       <Fact label={label} hint={contact?.name ? contact.email : undefined}>
         <span className="-ms-2">
@@ -268,13 +281,22 @@ export const DealFacts = observer(function DealFacts(props: Props) {
   };
 
   return (
-    <dl className="grid grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-4">
-      {renderValue()}
-      {renderChance()}
-      {renderClose()}
-      {renderContact()}
-      {renderOwner()}
-      {renderSource()}
-    </dl>
+    <>
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-4">
+        {renderValue()}
+        {renderChance()}
+        {renderClose()}
+        {renderContact()}
+        {renderOwner()}
+        {renderSource()}
+      </dl>
+      <ContactDialog
+        workspaceSlug={workspaceSlug}
+        companyId={deal.client.id}
+        isOpen={isAddingContact}
+        onSaved={(added) => void changes.save({ main_contact_id: added.id })}
+        onClose={() => setIsAddingContact(false)}
+      />
+    </>
   );
 });

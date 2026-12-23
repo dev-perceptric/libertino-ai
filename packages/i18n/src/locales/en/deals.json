@@ -258,6 +258,7 @@
       "their_project": "Already a project for {client}",
       "client_sees": "{client} sees new work in it.",
       "template_question": "Which template?",
+      "pick_template": "Pick a template.",
       "lead_question": "Who leads it?",
       "lead_keeps": "Leave it empty to keep the project's lead.",
       "same_lead": "Keep it as it is",
