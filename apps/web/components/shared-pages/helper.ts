@@ -9,7 +9,3 @@ export const PAGE_TAB_PARAM = "paneTab";
 
 /** Emails about a client's comment link here. */
 export const CLIENT_COMMENTS_TAB = "client";
-
-/** The editor keeps the Tab key, so the focus is moved past it: to the comments and back to the link that opens them. */
-export const CLIENT_COMMENTS_HEADING_ID = "client-comments-heading";
-export const CLIENT_COMMENTS_LINK_ID = "client-comments-link";

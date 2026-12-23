@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Badge } from "@makeplane/propel/components/badge";
@@ -90,12 +90,8 @@ type TFormProps = {
 
 export function PageCommentForm(props: TFormProps) {
   const { label, onSend, onSent, onRefused } = props;
-  // refs
-  // The type the field's `ref` takes, for a textarea too
-  const textRef = useRef<HTMLInputElement>(null);
   // states
   const [text, setText] = useState("");
-  const [isSent, setIsSent] = useState(false);
   const [isSending, setIsSending] = useState(false);
   // hooks
   const { t } = useTranslation();
@@ -106,9 +102,6 @@ export function PageCommentForm(props: TFormProps) {
     try {
       await onSend(text.trim());
       setText("");
-      setIsSent(true);
-      // The button turns off without a text, and would take the focus with it
-      textRef.current?.focus();
       onSent();
     } catch (error) {
       showTimeError(t("shared_pages.comments.not_sent"), error, t("client_portal.common.try_again"));
@@ -128,7 +121,6 @@ export function PageCommentForm(props: TFormProps) {
     >
       <div className="w-full">
         <TextAreaField
-          ref={textRef}
           size="lg"
           autoResize
           rows={3}
@@ -137,10 +129,7 @@ export function PageCommentForm(props: TFormProps) {
           aria-label={label}
           placeholder={label}
           value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            setIsSent(false);
-          }}
+          onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void handleSend();
           }}
@@ -155,9 +144,6 @@ export function PageCommentForm(props: TFormProps) {
         loading={isSending}
         disabled={!text.trim()}
       />
-      <p role="status" className="sr-only">
-        {isSent && t("shared_pages.comments.sent")}
-      </p>
     </form>
   );
 }

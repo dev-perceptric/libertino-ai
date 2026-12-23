@@ -30,7 +30,6 @@ from plane.utils.shared_pages import (
     active_shares,
     add_comment,
     change_share,
-    clients_by_page,
     comment_data,
     comment_page,
     share_data,
@@ -155,4 +154,7 @@ class ProjectPageSharesEndpoint(PlainErrors, BaseAPIView):
             company__deleted_at__isnull=True,
             page__deleted_at__isnull=True,
         )
-        return Response({"pages": clients_by_page(shares)})
+        pages = {}
+        for page_id, name in shares.order_by("company__name").values_list("page_id", "company__name"):
+            pages.setdefault(str(page_id), []).append(name)
+        return Response({"pages": pages})

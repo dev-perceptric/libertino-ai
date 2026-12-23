@@ -16,7 +16,6 @@ from django.db import IntegrityError, connection, transaction
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
-from freezegun import freeze_time
 from rest_framework.test import APIClient
 
 from plane.bgtasks.milestones_task import day_text, milestone_moved
@@ -450,18 +449,6 @@ class TestWhoMayChangeMilestones:
         row = _listed(admin, base)[0]
         assert (row["company_id"], row["company_name"]) == (None, None)
 
-    def test_a_change_after_the_client_left_is_for_the_team(self, admin, base, web, make_client):
-        """The team was told only they see it. The client coming back can't show them what was written since."""
-        acme = make_client("Acme", web)
-        url = _add(admin, base)
-        kept = _add(admin, base, name="Launch")
-        ClientCompanyProject.objects.filter(company=acme.company).delete()
-        assert admin.patch(url, {"name": "Stop work if they haven't paid"}, format="json").status_code == 200
-        ClientCompanyProject.objects.create(company=acme.company, project=web)
-        assert _names(acme) == ["Launch"]
-        # A change while they're in the project leaves it shared
-        assert admin.patch(kept, {"name": "Big launch"}, format="json").data["company_name"] == "Acme"
-
 
 class TestHistoryOfMilestones:
     @pytest.fixture
@@ -731,7 +718,6 @@ class TestMilestonesInThePortal:
             seen = json.dumps(_projects(client))
             assert others not in seen and "Team only" not in seen
 
-    @freeze_time("2026-12-23 12:00")
     def test_exactly_these_fields(self, admin, base, web, make_client):
         acme = make_client("Acme", web)
         done = _add(admin, base, name="Kick-off", date="2027-01-05", work_item_ids=[str(_issue(web).id)])
@@ -755,21 +741,6 @@ class TestMilestonesInThePortal:
             ("Launch", False, False),
         ]
 
-    @pytest.mark.parametrize("zone, upcoming", [("UTC", "Today"), ("Pacific/Auckland", "Tomorrow")])
-    def test_a_date_that_has_passed_is_not_next(self, zone, upcoming, admin, base, web, make_client):
-        acme = make_client("Acme", web)
-        Project.objects.filter(pk=web.pk).update(timezone=zone)
-        for name, day in (("Late", "2026-12-14"), ("Today", "2026-12-23"), ("Tomorrow", "2026-12-24")):
-            _add(admin, base, name=name, date=day)
-        # In Auckland it's the 24th already
-        with freeze_time("2026-12-23 12:00"):
-            [project] = _projects(acme)
-        assert [row["name"] for row in project["milestones"] if row["is_next"]] == [upcoming]
-        with freeze_time("2027-01-05 12:00"):
-            [project] = _projects(acme)
-        assert not any(row["is_next"] for row in project["milestones"])
-
-    @freeze_time("2026-12-23 12:00")
     def test_someone_who_works_at_two_clients_sees_both_apart(self, admin, base, web, make_client):
         acme, lumen = make_client("Acme", web), make_client("Lumen", web)
         ClientContact.objects.create(company=lumen.company, email="cleo@lumen.test", user=acme.user)

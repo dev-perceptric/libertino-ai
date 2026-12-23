@@ -48,7 +48,7 @@ export const BlockItemAction = observer(function BlockItemAction(props: Props) {
 
   return (
     <>
-      <SharedPageBadge clients={shares?.pages[page.id ?? ""]?.readers} />
+      <SharedPageBadge clients={shares?.pages[page.id ?? ""]} />
       {/* page access */}
       <div className="grid size-(--control-height-sm) cursor-default place-items-center text-icon-secondary [--node-size:var(--control-glyph-sm)]">
         <Tooltip label={access === 0 ? "Public" : "Private"}>

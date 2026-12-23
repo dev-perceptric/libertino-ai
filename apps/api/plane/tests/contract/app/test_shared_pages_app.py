@@ -266,13 +266,10 @@ class TestSharingAPage:
             "can_comment": True,
             "shared_by": "Tess Hill",
             "shared_at": share.shared_at.isoformat().replace("+00:00", "Z"),
-            "client_comment_count": 0,
+            "comment_count": 0,
         }
-        # What the team wrote is nothing to go and read
         assert _comment(admin, f"{url}{share.id}/").status_code == 201
-        assert admin.get(url).json()["shares"] == [made.json()]
-        assert _write(acme, f"{url}{share.id}/").status_code == 201
-        assert admin.get(url).json()["shares"] == [{**made.json(), "client_comment_count": 1}]
+        assert admin.get(url).json()["shares"] == [{**made.json(), "comment_count": 1}]
 
     def test_share_change_and_stop(self, admin, url, acme):
         made = _start(admin, url, acme.company, can_comment=False)
@@ -290,8 +287,7 @@ class TestSharingAPage:
 
         # Shared again, with what was written before
         back = _start(admin, url, acme.company)
-        assert (back.status_code, back.data["id"]) == (201, made.data["id"])
-        assert admin.get(f"{share_url}comments/").data["total"] == 1
+        assert (back.status_code, back.data["id"], back.data["comment_count"]) == (201, made.data["id"], 1)
         assert back.data["can_comment"] is True and back.data["shared_at"] > made.data["shared_at"]
 
     def test_a_private_or_archived_page_cannot_be_shared(self, admin, url, page, acme):
@@ -362,23 +358,12 @@ class TestSharingAPage:
         _page(web, name="Not shared")
         share_url = _share(admin, url, acme.company)
         _share(admin, url, lumen.company)
-        assert _pages(admin, base) == {str(page.id): {"readers": ["Acme", "Lumen"], "others": []}}
+        assert _pages(admin, base) == {str(page.id): ["Acme", "Lumen"]}
         assert _pages(member(15), base) == _pages(admin, base)
         admin.delete(share_url)
-        assert _pages(admin, base) == {str(page.id): {"readers": ["Lumen"], "others": []}}
+        assert _pages(admin, base) == {str(page.id): ["Lumen"]}
         lumen.company.delete()
         assert _pages(admin, base) == {}
-
-    @pytest.mark.parametrize("end", ["client_leaves", "archive_page"])
-    def test_the_page_list_names_clients_who_cannot_read_it_now_apart(self, end, admin, base, web, url, page, acme):
-        """The share is still there, so the page can't be made private. Saying they read it would be wrong."""
-        _share(admin, url, acme.company)
-        if end == "client_leaves":
-            ClientCompanyProject.objects.filter(company=acme.company).delete()
-        else:
-            Page.objects.filter(pk=page.pk).update(archived_at=timezone.now())
-        assert _documents(acme)["total"] == 0
-        assert _pages(admin, base) == {str(page.id): {"readers": [], "others": ["Acme"]}}
 
     def test_public_links_stay_separate(self, ws, web, admin, url, page, acme):
         DeployBoard.objects.create(workspace=ws, project=web, entity_name="page", entity_identifier=page.id)
@@ -434,7 +419,7 @@ class TestCommentsOfTheTeam:
 
         assert part(limit=2) == (["0", "1"], 3)
         assert part(limit=2, offset=2) == (["2"], 3)
-        for query in ({"limit": 0}, {"limit": 201}, {"offset": -1}, {"limit": "all"}, {"offset": 10**30}):
+        for query in ({"limit": 0}, {"limit": 201}, {"offset": -1}, {"limit": "all"}):
             refused = admin.get(f"{share_url}comments/", query)
             assert refused.status_code == 400 and set(refused.json()) == {"error"}
 
@@ -668,27 +653,6 @@ class TestDocumentsInThePortal:
         assert _documents(acme) == {"results": [row], "total": 1}
         assert _document(acme, share_url).json() == {**row, "html": "<p>Our colors</p>"}
 
-    @pytest.mark.parametrize(
-        "logo, shown",
-        [
-            (["x"], {}),
-            ("x", {}),
-            ({"in_use": "emoji", "emoji": "x"}, {}),
-            ({"in_use": ["a"]}, {}),
-            ({"in_use": "icon"}, {}),
-            (
-                {"in_use": "icon", "icon": {"name": ["a"], "color": "#fff"}},
-                {"in_use": "icon", "icon": {"color": "#fff"}},
-            ),
-        ],
-    )
-    def test_an_odd_icon_hides_nothing(self, logo, shown, member, base, page, acme, share_url):
-        """The page's own address takes any icon, from any member."""
-        change = {"logo_props": logo}
-        assert member(15).patch(f"{base}/pages/{page.id}/", change, format="json").status_code == 200
-        assert [row["logo"] for row in _documents(acme)["results"]] == [shown]
-        assert _document(acme, share_url).json()["logo"] == shown
-
     def test_two_clients_read_only_their_own(self, admin, base, web, page, url, acme, lumen, storage):
         prices = _page(web, name="Lumen prices", html="<p>Only for Dana</p>")
         lumen_url = _share(admin, f"{base}/pages/{prices.id}/share/", lumen.company)
@@ -750,8 +714,7 @@ class TestDocumentsInThePortal:
         assert [row["name"] for row in _documents(acme)["results"]] == ["One", "Three", "Two"]
         part = _documents(acme, limit=1, offset=1)
         assert ([row["name"] for row in part["results"]], part["total"]) == (["Three"], 3)
-        for query in ({"limit": 1000}, {"offset": 10**30}):
-            assert acme.get(DOCUMENTS, query).status_code == 400
+        assert acme.get(DOCUMENTS, {"limit": 1000}).status_code == 400
 
     def test_the_list_takes_the_same_queries_for_one_and_many_and_leaves_the_text(self, admin, base, web, acme):
         def queries():

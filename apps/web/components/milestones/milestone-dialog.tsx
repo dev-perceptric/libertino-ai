@@ -389,7 +389,7 @@ const MilestoneForm = observer(function MilestoneForm(props: Props) {
                 <SelectField
                   size="lg"
                   label={t("project_milestones.share_label")}
-                  hint={companyId ? t("project_milestones.share_hint") : undefined}
+                  hint={t("project_milestones.share_hint")}
                   options={[
                     { value: TEAM_ONLY, label: t("project_milestones.team_only") },
                     ...clients.map((client) => ({ value: client.id, label: client.name })),

@@ -21,12 +21,12 @@ import { usePageShare } from "@/hooks/use-shared-pages";
 // store
 import type { TPageInstance } from "@/store/pages/base-page";
 // local imports
-import { CLIENT_COMMENTS_HEADING_ID, CLIENT_COMMENTS_LINK_ID, CLIENT_COMMENTS_TAB, PAGE_TAB_PARAM } from "./helper";
+import { CLIENT_COMMENTS_TAB, PAGE_TAB_PARAM } from "./helper";
 import { SharePageDialog } from "./share-dialog";
 
 type Props = { page: TPageInstance };
 
-/** For admins, when the project has a client or had one who still has a share. `open` is missing for everyone else. */
+/** For admins, when the project has a client. `open` is missing for everyone else. */
 export const useSharePageDialog = (page: TPageInstance): { open?: () => void; dialog: React.ReactNode } => {
   // states
   const [isOpen, setIsOpen] = useState(false);
@@ -34,12 +34,7 @@ export const useSharePageDialog = (page: TPageInstance): { open?: () => void; di
   const { workspaceSlug, projectId } = useParams();
   const { data, refresh } = usePageShare(workspaceSlug?.toString(), projectId?.toString(), page.id);
 
-  const canOpen =
-    data?.can_share && Boolean(data.clients.length || data.shares.length) && Boolean(page.id) && !page.archived_at;
-  // Once the last share of a client who left is stopped, there's nothing to choose. It can't come back by itself later
-  if (isOpen && data && !canOpen) setIsOpen(false);
-
-  if (!canOpen || !page.id) return { dialog: null };
+  if (!data?.can_share || !data.clients.length || !page.id || page.archived_at) return { dialog: null };
 
   return {
     open: () => {
@@ -94,27 +89,21 @@ export const SharedPageBanner = observer(function SharedPageBanner(props: Props)
   const { updateQueryParams } = useQueryParams();
   const { t } = useTranslation();
 
-  // Clients who left the project can't read it, and neither can anyone while it's archived
-  const readers = data?.shares.filter(({ company_id }) => data.clients.some(({ id }) => id === company_id)) ?? [];
+  if (!data?.shares.length) return null;
 
-  if (!readers.length || page.archived_at) return null;
-
-  const commentCount = readers.reduce((total, share) => total + share.client_comment_count, 0);
+  const commentCount = data.shares.reduce((total, share) => total + share.comment_count, 0);
 
   return (
     <Banner
       placement="page"
       variant="info"
-      title={t("shared_pages.banner", { count: readers.length, client: readers[0].company_name })}
+      title={t("shared_pages.banner", { count: data.shares.length, client: data.shares[0].company_name })}
       actions={
         <AnchorButton
-          id={CLIENT_COMMENTS_LINK_ID}
           variant="secondary"
           size="sm"
           label={t("shared_pages.comments.open", { count: commentCount })}
           render={<Link href={updateQueryParams({ paramsToAdd: { [PAGE_TAB_PARAM]: CLIENT_COMMENTS_TAB } })} />}
-          // With the comments open already, there's nothing new that takes the focus
-          onClick={() => document.getElementById(CLIENT_COMMENTS_HEADING_ID)?.focus()}
         />
       }
     />

@@ -14,7 +14,7 @@ import {
   PAGE_NAVIGATION_PANE_VERSION_QUERY_PARAM,
 } from "@/components/pages/navigation-pane";
 import { ClientCommentsPane } from "@/components/shared-pages/comments-pane";
-import { CLIENT_COMMENTS_LINK_ID, CLIENT_COMMENTS_TAB } from "@/components/shared-pages/helper";
+import { CLIENT_COMMENTS_TAB } from "@/components/shared-pages/helper";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useQueryParams } from "@/hooks/use-query-params";
 import { usePageShare } from "@/hooks/use-shared-pages";
@@ -70,9 +70,7 @@ export const usePagesPaneExtensions = (params: TPageExtensionHookParams) => {
       paramsToRemove: [PAGE_NAVIGATION_PANE_TABS_QUERY_PARAM, PAGE_NAVIGATION_PANE_VERSION_QUERY_PARAM],
     });
     router.push(updatedRoute);
-    if (searchParams.get(PAGE_NAVIGATION_PANE_TABS_QUERY_PARAM) === CLIENT_COMMENTS_TAB)
-      document.getElementById(CLIENT_COMMENTS_LINK_ID)?.focus();
-  }, [router, updateQueryParams, searchParams]);
+  }, [router, updateQueryParams]);
 
   return {
     editorExtensionHandlers,

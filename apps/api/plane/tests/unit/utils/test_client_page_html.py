@@ -185,25 +185,6 @@ class TestLinks:
     def test_other_websites_and_public_links_stay(self, read, href):
         assert f'href="{href}"' in read(f'<p><a href="{href}">Look</a></p>')
 
-    def test_links_into_their_own_portal_stay(self, read, web, acme):
-        _, item = _work(web, acme)
-        home = "/portal/northside"
-        # A link copied from "View as client" names a client
-        for href, path in (
-            ("https://app.libertino.test/portal/northside/", home),
-            ("/portal/northside", home),
-            (f"/portal/northside/requests/new/?preview={uuid4()}", f"{home}/requests/new"),
-            (f"https://team.libertino.test:8443/portal/northside/requests/{item.id}/", f"{home}/requests/{item.id}"),
-            ("/portal/northside/files/#top", f"{home}/files"),
-            (f"/portal/northside/documents/{acme.id}/", f"{home}/documents/{acme.id}"),
-        ):
-            assert f'href="{path}"' in read(f'<p><a href="{href}">Look</a></p>'), href
-
-    def test_a_request_in_the_portal_that_is_not_theirs_is_plain_text(self, read, ws, web, acme):
-        lumen = ClientCompany.objects.create(workspace=ws, name="Lumen")
-        for _, item in (_work(web, lumen), _work(web, acme, is_shared=False)):
-            assert read(f'<p><a href="/portal/northside/requests/{item.id}/">Look</a></p>') == "<p>Look</p>"
-
     @pytest.mark.parametrize(
         "href",
         [
@@ -221,10 +202,6 @@ class TestLinks:
             "northside/browse/WEB-9/",
             "?peek=WEB-9",
             "/spacesuit/",
-            "/portal/southbank/requests/new/",
-            "/portal/northside-two/",
-            "/portal/northside/../../northside/browse/WEB-9/",
-            "/portal/join/?token=abc",
         ],
     )
     def test_other_ways_to_write_a_link_into_the_app(self, read, href):

@@ -43,11 +43,8 @@ export const usePageShare = (
 ) => {
   const { mutate: mutateKey } = useSWRConfig();
   const isOnTeam = useIsOnTeam(workspaceSlug, projectId);
-  const shares = useSWR(
-    isOnTeam && pageId ? `PAGE_SHARE_${workspaceSlug}_${projectId}_${pageId}` : null,
-    () => sharedPagesService.shares(workspaceSlug ?? "", projectId ?? "", pageId ?? ""),
-    // Someone may share it while another person is writing in it
-    { refreshInterval: 60_000 }
+  const shares = useSWR(isOnTeam && pageId ? `PAGE_SHARE_${workspaceSlug}_${projectId}_${pageId}` : null, () =>
+    sharedPagesService.shares(workspaceSlug ?? "", projectId ?? "", pageId ?? "")
   );
 
   /** Everything on screen that says who can read the page. */
