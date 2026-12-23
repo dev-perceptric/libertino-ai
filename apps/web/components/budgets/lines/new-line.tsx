@@ -15,6 +15,7 @@ import {
   AutocompleteList,
 } from "@makeplane/propel/components/autocomplete";
 import { Button } from "@makeplane/propel/components/button";
+import { InputField } from "@makeplane/propel/components/input-field";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { TBudgetDetail, TBudgetLinePayload, TLineSuggestion } from "@plane/types";
@@ -45,26 +46,33 @@ export function NewLine(props: Props) {
   const { workspaceSlug, budget, changes, inputRef, onContinue } = props;
   // states
   const [name, setName] = useState("");
+  const [hours, setHours] = useState("");
+  const [hoursError, setHoursError] = useState<string | undefined>();
   const [isSaving, setIsSaving] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   // refs
+  const hoursRef = useRef<HTMLInputElement>(null);
   const highlighted = useRef<TLineSuggestion | undefined>(undefined);
   // hooks
   const { data: suggestions } = useLineSuggestions(workspaceSlug, budget.id);
-  const { separators } = useNumbers();
+  const { separators, read } = useNumbers();
   const formatMoney = useMoney();
   const { t } = useTranslation();
+
+  const isRetainer = budget.kind === "retainer";
 
   const add = async (rows: TBudgetLinePayload[]) => {
     const section_id = budget.sections.at(-1)?.id ?? null;
     const before = new Set(budget.lines.map(({ id }) => id));
-    setIsSaving(true);
     setIsOpen(false);
+    const applies_from = isRetainer ? await changes.askFromWhen() : undefined;
+    if (isRetainer && !applies_from) return undefined;
+    setIsSaving(true);
     const saved = await changes.run((params) =>
       budgetService.addLines(
         workspaceSlug,
         budget.id,
-        rows.map((row) => ({ ...row, section_id })),
+        { lines: rows.map((row) => ({ ...row, section_id })), applies_from },
         params
       )
     );
@@ -76,7 +84,19 @@ export function NewLine(props: Props) {
     const typed = (picked?.name ?? name).trim();
     if (!typed || isSaving) return undefined;
     const suggestion = picked ?? suggestions?.find((item) => item.name.toLowerCase() === typed.toLowerCase());
+    const quantity = isRetainer ? read(hours) : undefined;
+    if (isRetainer && suggestion?.unit !== "piece" && quantity === undefined) {
+      setName(typed);
+      setIsOpen(false);
+      // Their first try, so nothing is wrong yet
+      setHoursError(
+        hours.trim() || document.activeElement === hoursRef.current ? t("budgets.line.invalid_number") : ""
+      );
+      requestAnimationFrame(() => hoursRef.current?.focus());
+      return undefined;
+    }
     setName("");
+    setHours("");
     const added = await add([
       {
         name: typed,
@@ -86,14 +106,17 @@ export function NewLine(props: Props) {
           : {
               billing: "hours",
               unit: suggestion?.unit ?? "hour",
-              quantity: null,
+              quantity: quantity ?? null,
               // Left out: the client's hourly rate
               ...(suggestion?.price ? { price: suggestion.price } : {}),
             }),
       },
     ]);
     // It wasn't saved, so nobody has to type it again
-    if (!added) setName((current) => current || typed);
+    if (!added) {
+      setName((current) => current || typed);
+      setHours((current) => current || hours);
+    }
     return added?.at(-1)?.id;
   };
 
@@ -182,6 +205,29 @@ export function NewLine(props: Props) {
             </AutocompleteContent>
           )}
         </Autocomplete>
+        {isRetainer && name.trim() && (
+          <InputField
+            ref={hoursRef}
+            size="md"
+            orientation="vertical"
+            name="new_hours"
+            inputMode="decimal"
+            autoComplete="off"
+            aria-label={t("retainers.wizard.hours_question", { every: budget.every })}
+            placeholder={t("budgets.unit.hour")}
+            value={hours}
+            error={hoursError || undefined}
+            onChange={(e) => {
+              setHours(e.target.value);
+              setHoursError(undefined);
+            }}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+              e.preventDefault();
+              void addNamed().then((id) => id && inputRef.current?.focus());
+            }}
+          />
+        )}
         {(name.trim() || isSaving) && (
           <Button
             variant="secondary"
@@ -189,7 +235,7 @@ export function NewLine(props: Props) {
             stretch="auto"
             label={t("budgets.line.add")}
             loading={isSaving}
-            onClick={() => void addNamed().then(() => inputRef.current?.focus())}
+            onClick={() => void addNamed().then((id) => (id || !isRetainer) && inputRef.current?.focus())}
           />
         )}
       </div>

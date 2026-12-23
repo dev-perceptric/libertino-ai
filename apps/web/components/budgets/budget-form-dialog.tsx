@@ -38,6 +38,9 @@ import { useClients } from "@/hooks/use-clients";
 // services
 import type { TBudgetReader } from "@/services/budget.service";
 import { BudgetService } from "@/services/budget.service";
+// local imports
+import { WarnAtFields } from "./limits";
+import { RepricingDialog, useRepricing } from "./repricing-dialog";
 
 const budgetService = new BudgetService();
 
@@ -51,7 +54,12 @@ type Props = {
   onClose: () => void;
 };
 
-type TValues = Required<Omit<TBudgetPayload, "state">>;
+// Typed as text, so nothing disappears while someone is typing
+const NUMBERS = { closes_after_days: [0, 60], warn_first: [1, 100], warn_second: [1, 200] } as const;
+type TNumber = keyof typeof NUMBERS;
+
+type TText = "name" | "client_id" | "project_id" | "currency" | "starts_on" | "ends_on" | "owner_id" | "po_number";
+type TValues = Required<Pick<TBudgetPayload, TText | "note">> & Record<TNumber, string>;
 
 const BudgetForm = observer(function BudgetForm(props: Props) {
   const { workspaceSlug, budget, reader, onSaved, onClose } = props;
@@ -66,6 +74,9 @@ const BudgetForm = observer(function BudgetForm(props: Props) {
     owner_id: budget.owner_id,
     po_number: budget.po_number ?? "",
     note: budget.note ?? "",
+    closes_after_days: String(budget.closes_after_days ?? ""),
+    warn_first: String(budget.warn_first ?? ""),
+    warn_second: String(budget.warn_second ?? ""),
   });
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState<Partial<Record<keyof TValues, string>>>({});
@@ -77,7 +88,9 @@ const BudgetForm = observer(function BudgetForm(props: Props) {
   // hooks
   const { data: clients } = useClients(workspaceSlug);
   const { t } = useTranslation();
+  const { send, question } = useRepricing();
   // derived values
+  const isRetainer = budget.kind === "retainer";
   const client = clients?.find(({ id }) => id === values.client_id);
   const choices = clients?.filter(({ id, archived_at }) => !archived_at || id === budget.client_id) ?? [
     { id: budget.client_id, name: budget.client_name },
@@ -103,13 +116,32 @@ const BudgetForm = observer(function BudgetForm(props: Props) {
       setErrors({ name: t("budgets.edit.name_required") });
       return;
     }
+    const invalid = (Object.keys(NUMBERS) as TNumber[]).find((field) => {
+      const [from, to] = NUMBERS[field];
+      const number = Number(values[field].trim() || Number.NaN);
+      return !(Number.isInteger(number) && number >= from && number <= to);
+    });
+    if (invalid) {
+      setErrors({ [invalid]: t("budget_limits.warn.invalid", { min: NUMBERS[invalid][0], max: NUMBERS[invalid][1] }) });
+      return;
+    }
     const changed = Object.fromEntries(
-      Object.entries(values).filter(([field, value]) => value !== initial[field as keyof TValues])
+      Object.entries(values)
+        .filter(([field, value]) => value !== initial[field as keyof TValues])
+        .map(([field, value]) => [field, field in NUMBERS ? Number(value) : value])
     ) as Partial<TBudgetPayload>;
     setIsSaving(true);
     try {
-      if (Object.keys(changed).length > 0)
-        onSaved(await budgetService.updateBudget(workspaceSlug, budget.id, changed, reader));
+      if (Object.keys(changed).length > 0) {
+        const answer = await send((is_confirmed) =>
+          budgetService.updateBudget(workspaceSlug, budget.id, { ...changed, is_confirmed }, reader)
+        );
+        if (!answer) {
+          setIsSaving(false);
+          return;
+        }
+        onSaved(answer.data);
+      }
       onClose();
     } catch (error) {
       const { field, error: message } = (error ?? {}) as { field?: keyof TValues; error?: string };
@@ -189,8 +221,24 @@ const BudgetForm = observer(function BudgetForm(props: Props) {
             />
             <div className="grid grid-cols-2 gap-3">
               {renderDay("starts_on")}
-              {renderDay("ends_on")}
+              {/* A retainer stops at the end of a month, see StopDialog */}
+              {!isRetainer && renderDay("ends_on")}
             </div>
+            {isRetainer && (
+              <InputField
+                size="lg"
+                orientation="vertical"
+                name="closes_after_days"
+                inputMode="numeric"
+                autoComplete="off"
+                label={t("retainers.closes_after", { every: budget.every })}
+                hint={t("retainers.closes_after_hint")}
+                value={values.closes_after_days}
+                error={errors.closes_after_days}
+                onChange={(e) => change({ closes_after_days: e.target.value })}
+              />
+            )}
+            <WarnAtFields values={values} errors={errors} onChange={change} />
             {budget.can_set_owner && (
               <SelectField
                 size="lg"
@@ -234,6 +282,7 @@ const BudgetForm = observer(function BudgetForm(props: Props) {
         <Button variant="secondary" size="md" stretch="auto" label={t("budgets.cancel")} onClick={onClose} />
         <Button type="submit" variant="primary" size="md" stretch="auto" label={t("budgets.save")} loading={isSaving} />
       </DialogActions>
+      <RepricingDialog question={question} of="client" />
     </form>
   );
 });

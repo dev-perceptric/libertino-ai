@@ -1,0 +1,78 @@
+{
+  "budget_limits": {
+    "notify": {
+      "first": "{line} on {budget} is {percent}% used",
+      "second": "{line} on {budget} is used up"
+    },
+    "when": {
+      "label": "When it's used up",
+      "tell": "Tell the owner",
+      "tell_description": "Work goes on.",
+      "ask": "Ask first",
+      "ask_description": "People see it's used up, and can still save.",
+      "stop": "Stop",
+      "stop_description": "New time is refused. People can save it without a line."
+    },
+    "warn": {
+      "label": "Warn at",
+      "first": "First warning (%)",
+      "second": "Second warning (%)",
+      "hint": "The owner gets a message each time a line gets this far.",
+      "invalid": "Enter a whole number from {min} to {max}."
+    },
+    "entry": {
+      "left": "{hours} left",
+      "left_in": "{hours} left in {period}",
+      "used_up": "This line is used up.",
+      "used_up_in": "This line is used up for {period}.",
+      "shares_notes": "{client} can read this note.",
+      "shares_notes_plain": "The client can read this note."
+    },
+    "question": {
+      "left": "{line} has {left} left, and this is {minutes}.",
+      "left_in": "{line} has {left} left in {period}, and this is {minutes}.",
+      "none": "{line} is used up.",
+      "none_in": "{line} is used up for {period}.",
+      "save_anyway": "Save it anyway",
+      "save_without": "Save without a line",
+      "split": "Split it: {left} here, the rest without a line",
+      "save_all_without": "Save all of it without a line"
+    },
+    "split": {
+      "title": "Some of this time isn't on a budget",
+      "description": "{left} went on {line}. The other {rest} isn't on a budget yet.",
+      "description_all": "{line} is used up, so {rest} isn't on a budget yet."
+    },
+    "client": {
+      "row": "{client} sees: {what}",
+      "row_nothing": "nothing",
+      "row_hours": "hours",
+      "row_money": "hours and money",
+      "change": "Change",
+      "title": "What can {client} see?",
+      "nothing": "Nothing",
+      "nothing_description": "This budget isn't in their portal.",
+      "hours": "Hours",
+      "hours_description": "What was agreed, what's used, and what it went to.",
+      "money": "Hours and money",
+      "money_description": "Amounts only show to contacts who handle invoices.",
+      "names": "Show who did the work",
+      "notes": "Share notes on time entries",
+      "notes_description": "Only notes written from now on.",
+      "emails": "Email them at {first}% and {second}%",
+      "emails_description": "When a line gets that far.",
+      "never": "They never see planned hours, limits, costs, or hours you gave away.",
+      "preview": "See it as {client}",
+      "nobody": "Nobody at {client} has joined the portal yet.",
+      "people": "Invite someone"
+    },
+    "repricing": {
+      "title": "This changes hours that were worked already",
+      "description": "{count, plural, one {One budget gets another amount.} other {# budgets get another amount.}}",
+      "row": "{hours} go from {before} to {after}",
+      "confirm_rate": "Change the rate",
+      "confirm_client": "Change the client",
+      "cancel": "Leave it"
+    }
+  }
+}

@@ -7,15 +7,19 @@
 // plane imports
 import { API_BASE_URL } from "@plane/constants";
 import type {
+  TAppliesFrom,
   TBudget,
   TBudgetDetail,
   TBudgetLinePayload,
   TBudgetPayload,
   TBudgetSection,
   TBudgetTime,
+  TEvery,
+  TFirstMonth,
   TKindOfWork,
   TKindsOfWork,
   TLineSuggestion,
+  TNewBudgetPayload,
   TRateCard,
   TRateLine,
   TWorkItemLine,
@@ -23,8 +27,9 @@ import type {
 // services
 import { APIService } from "@/services/api.service";
 
-/** The reader's own day and the first day of their week, where Sunday is 0. */
-export type TBudgetReader = { today: string; week_start: number };
+/** The reader's own day and the first day of their week, where Sunday is 0. `period` is the month of a retainer they
+ * look at. Left out: the one with today in it. */
+export type TBudgetReader = { today: string; week_start: number; period?: string };
 
 type TResponse<T> = Promise<{ data: T }>;
 
@@ -46,18 +51,23 @@ export class BudgetService extends APIService {
     return this.read(this.get(`/api/workspaces/${workspaceSlug}/budgets/`, { params }));
   }
 
-  createBudget(
-    workspaceSlug: string,
-    data: TBudgetPayload & { lines: TBudgetLinePayload[] },
-    params: TBudgetReader
-  ): Promise<TBudgetDetail> {
+  createBudget(workspaceSlug: string, data: TNewBudgetPayload, params: TBudgetReader): Promise<TBudgetDetail> {
     return this.read(this.post(`/api/workspaces/${workspaceSlug}/budgets/`, data, { params }));
+  }
+
+  /** What a first month that starts halfway comes to. */
+  firstMonth(
+    workspaceSlug: string,
+    params: { every: TEvery; starts_on: string; quantity: string; unit: "hour"; price: string; currency: string }
+  ): Promise<TFirstMonth> {
+    return this.read(this.get(`/api/workspaces/${workspaceSlug}/budgets/first-month/`, { params }));
   }
 
   budget(workspaceSlug: string, budgetId: string, params: TBudgetReader): Promise<TBudgetDetail> {
     return this.read(this.get(`/api/workspaces/${workspaceSlug}/budgets/${budgetId}/`, { params }));
   }
 
+  /** Throws a `TRepricingConflict` when another client pays something else for hours that were worked already. */
   updateBudget(
     workspaceSlug: string,
     budgetId: string,
@@ -71,12 +81,39 @@ export class BudgetService extends APIService {
     return this.read(this.delete(`/api/workspaces/${workspaceSlug}/budgets/${budgetId}/`));
   }
 
+  /** Opens the next month of a retainer now, to plan it. */
+  openNextPeriod(workspaceSlug: string, budgetId: string, params: TBudgetReader): Promise<TBudgetDetail> {
+    return this.read(this.post(`/api/workspaces/${workspaceSlug}/budgets/${budgetId}/periods/`, {}, { params }));
+  }
+
+  /** Sets the hours a line carries into a month by hand. */
+  correctHours(
+    workspaceSlug: string,
+    budgetId: string,
+    { periodId, lineId, ...data }: { periodId: string; lineId: string; minutes: number; note: string },
+    params: TBudgetReader
+  ): Promise<TBudgetDetail> {
+    const url = `/api/workspaces/${workspaceSlug}/budgets/${budgetId}/periods/${periodId}/lines/${lineId}/correction/`;
+    return this.read(this.put(url, data, { params }));
+  }
+
+  /** Goes back to the hours that were worked out from the time. */
+  removeCorrection(
+    workspaceSlug: string,
+    budgetId: string,
+    { periodId, lineId }: { periodId: string; lineId: string },
+    params: TBudgetReader
+  ): Promise<TBudgetDetail> {
+    const url = `/api/workspaces/${workspaceSlug}/budgets/${budgetId}/periods/${periodId}/lines/${lineId}/correction/`;
+    return this.read(this.delete(url, undefined, { params }));
+  }
+
   /** Time on this budget, or time in its project that isn't on any. */
   time(
     workspaceSlug: string,
     budgetId: string,
     list: "time" | "unplaced",
-    params: { limit: number; offset: number; today: string }
+    params: { limit: number; offset: number; today: string; period?: string }
   ): Promise<TBudgetTime> {
     return this.read(this.get(`/api/workspaces/${workspaceSlug}/budgets/${budgetId}/${list}/`, { params }));
   }
@@ -97,10 +134,10 @@ export class BudgetService extends APIService {
   addLines(
     workspaceSlug: string,
     budgetId: string,
-    lines: TBudgetLinePayload[],
+    data: { lines: TBudgetLinePayload[]; applies_from?: TAppliesFrom },
     params: TBudgetReader
   ): Promise<TBudgetDetail> {
-    return this.read(this.post(`/api/workspaces/${workspaceSlug}/budgets/${budgetId}/lines/`, { lines }, { params }));
+    return this.read(this.post(`/api/workspaces/${workspaceSlug}/budgets/${budgetId}/lines/`, data, { params }));
   }
 
   /** Throws a `TBudgetLineConflict` when someone has to look first. */
@@ -108,7 +145,7 @@ export class BudgetService extends APIService {
     workspaceSlug: string,
     budgetId: string,
     lineId: string,
-    data: Partial<TBudgetLinePayload> & { version: number; is_confirmed?: boolean },
+    data: Partial<TBudgetLinePayload> & { version: number; is_confirmed?: boolean; applies_from?: TAppliesFrom },
     params: TBudgetReader
   ): Promise<TBudgetDetail> {
     return this.read(
@@ -188,8 +225,12 @@ export class BudgetService extends APIService {
     return this.read(this.get(`/api/workspaces/${workspaceSlug}/rate-cards/`));
   }
 
-  setHourlyRate(workspaceSlug: string, client_id: string, hourly_rate: string | null): Promise<TRateCard[]> {
-    return this.read(this.patch(`/api/workspaces/${workspaceSlug}/rate-cards/`, { client_id, hourly_rate }));
+  /** Throws a `TRepricingConflict` when hours that were worked already get another price. */
+  setHourlyRate(
+    workspaceSlug: string,
+    data: { client_id: string; hourly_rate: string | null; is_confirmed?: boolean }
+  ): Promise<TRateCard[]> {
+    return this.read(this.patch(`/api/workspaces/${workspaceSlug}/rate-cards/`, data));
   }
 
   createRateLine(

@@ -251,23 +251,24 @@ def retainer_periods(budgets, today: date, entries: Q = Q()) -> dict[UUID, list[
 def _minutes_by_period(rows, entries):
     """What was worked, billed and approved on each line in each period. Time finds its period by its date."""
     minutes = defaultdict(lambda: defaultdict(lambda: (0, 0, 0)))
-    days = (
+    found = (
         live_time()
         .filter(entries, service__in=rows)
+        .filter(
+            service__periods__in=[row.id for line_rows in rows.values() for row in line_rows],
+            service__periods__period__starts_on__lte=F("date"),
+            service__periods__period__ends_on__gte=F("date"),
+        )
         .order_by()
-        .values("service_id", "date")
+        .values_list("service_id", "service__periods__period_id")
         .annotate(
             worked=Sum("minutes"),
             billed=Sum("billable_minutes"),
             approved=Sum("billable_minutes", filter=approved_time(), default=0),
         )
     )
-    for day in days:
-        row = row_on(rows[day["service_id"]], day["date"])
-        if row:
-            so_far = minutes[row.service_id][row.period_id]
-            added = (day["worked"], day["billed"], day["approved"])
-            minutes[row.service_id][row.period_id] = tuple(map(sum, zip(so_far, added)))
+    for service_id, period_id, *counts in found:
+        minutes[service_id][period_id] = tuple(counts)
     return minutes
 
 

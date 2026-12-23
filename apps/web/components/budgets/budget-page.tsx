@@ -63,7 +63,7 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
   // hooks
   const { data: budget, error, mutate, canView, reader, show } = useBudget(workspaceSlug, budgetId);
   const { data: list, mutate: reloadList } = useBudgets(workspaceSlug);
-  const changes = useBudgetChanges(workspaceSlug, budgetId, reader, show);
+  const changes = useBudgetChanges(workspaceSlug, budgetId, reader, show, budget);
   const { t } = useTranslation();
   const formatDay = useDay();
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;

@@ -7,23 +7,42 @@
 import { useCallback, useRef, useState } from "react";
 // plane imports
 import { useTranslation } from "@plane/i18n";
-import type { TBudgetDetail, TBudgetLine, TBudgetLineConflict, TBudgetLinePayload } from "@plane/types";
+import type {
+  TAppliesFrom,
+  TBudgetDetail,
+  TBudgetLine,
+  TBudgetLineConflict,
+  TBudgetLinePayload,
+  TEvery,
+} from "@plane/types";
 // components
 import { showTimeError } from "@/components/time-tracking/helper";
 // services
 import type { TBudgetReader } from "@/services/budget.service";
 import { BudgetService } from "@/services/budget.service";
+// local imports
+import type { TPeriodDates } from "./retainer/period-name";
+import { getPeriodOf } from "./retainer/period-name";
+import type { TFeeChange } from "./retainer/terms";
+import { getFeeChange, getMonthsToChange, hasTerms } from "./retainer/terms";
 
 const budgetService = new BudgetService();
 
 /** `failed` keeps what someone typed on screen. `dropped` means they chose to leave the line as it is. */
 export type TSaveResult = "saved" | "dropped" | "failed";
 
-/** Something to decide before a line can be saved. */
-export type TLineQuestion = { answer: (goesOn: boolean) => void } & (
+type TYesOrNo =
   | { kind: "changed"; name: string; yours: string; theirs: string }
   | { kind: "price_change"; minutes: number; before: string; after: string }
-);
+  | ({ kind: "fee_change"; period: TPeriodDates; every: TEvery } & TFeeChange);
+
+/** In a retainer: which month a change starts in. Without `next` it goes on after a pause. */
+type TFromWhen = { kind: "from_when"; current: TPeriodDates; next?: string; every: TEvery; fee?: TFeeChange };
+
+/** Something to decide before a line can be saved. */
+export type TLineQuestion =
+  | (TYesOrNo & { answer: (goesOn: boolean) => void })
+  | (TFromWhen & { answer: (appliesFrom: TAppliesFrom | undefined) => void });
 
 type TRequest = (params: TBudgetReader) => Promise<TBudgetDetail>;
 
@@ -32,7 +51,8 @@ export const useBudgetChanges = (
   workspaceSlug: string,
   budgetId: string,
   reader: TBudgetReader,
-  show: (data: TBudgetDetail) => void
+  show: (data: TBudgetDetail) => void,
+  budget: TBudgetDetail | undefined
 ) => {
   // states
   const [question, setQuestion] = useState<TLineQuestion>();
@@ -69,6 +89,45 @@ export const useBudgetChanges = (
     [enqueue, t]
   );
 
+  const ask = useCallback(
+    (details: TYesOrNo) =>
+      new Promise<boolean>((resolve) => {
+        setQuestion({
+          ...details,
+          answer: (goesOn) => {
+            setQuestion(undefined);
+            resolve(goesOn);
+          },
+        });
+      }),
+    []
+  );
+
+  /** Which month of a retainer a change starts in. Only asks when there are two to choose from. */
+  const askFromWhen = useCallback(
+    (fee?: TFeeChange) => {
+      const months = budget && getMonthsToChange(budget, reader.today);
+      if (!budget?.every || !months) return Promise.resolve<TAppliesFrom>("next");
+      if (months.isLast) return Promise.resolve<TAppliesFrom>("current");
+      const { current, next } = months;
+      const every = budget.every;
+      return new Promise<TAppliesFrom | undefined>((resolve) => {
+        setQuestion({
+          kind: "from_when",
+          current,
+          next,
+          every,
+          fee,
+          answer: (appliesFrom) => {
+            setQuestion(undefined);
+            resolve(appliesFrom);
+          },
+        });
+      });
+    },
+    [budget, reader.today]
+  );
+
   /** `seen` is the line as this person saw it when they started typing. `getText` says what they changed in words. */
   const saveLine = useCallback(
     async (
@@ -79,32 +138,32 @@ export const useBudgetChanges = (
       const steps = ownSteps.current;
       let base = seen;
       let isConfirmed = false;
+      const isRetainer = budget?.kind === "retainer";
+      // Another way to bill has no month of its own. It's for the whole line, so its price is too
+      const isWholeLine = "billing" in change || "unit" in change;
+      const fee = isRetainer ? getFeeChange(budget, seen, change) : undefined;
+      let appliesFrom: TAppliesFrom | undefined = isWholeLine ? "current" : "next";
+      if (isRetainer && !isWholeLine && hasTerms(change)) appliesFrom = await askFromWhen(fee);
+      if (!appliesFrom) return "dropped";
 
       const send = () =>
         enqueue(async (params) => {
           let version = base.version;
           for (let next = steps.get(`${seen.id}:${version}`); next; next = steps.get(`${seen.id}:${version}`))
             version = next;
-          const data = { ...change, version, is_confirmed: isConfirmed };
-          const budget = await budgetService.updateLine(workspaceSlug, budgetId, seen.id, data, params);
-          const saved = budget.lines.find(({ id }) => id === seen.id);
+          const data = { ...change, version, is_confirmed: isConfirmed, applies_from: appliesFrom };
+          const answer = await budgetService.updateLine(workspaceSlug, budgetId, seen.id, data, params);
+          const saved = answer.lines.find(({ id }) => id === seen.id);
           if (saved) steps.set(`${seen.id}:${version}`, saved.version);
-          return budget;
+          return answer;
         });
-      const ask = (
-        details:
-          | Omit<Extract<TLineQuestion, { kind: "changed" }>, "answer">
-          | Omit<Extract<TLineQuestion, { kind: "price_change" }>, "answer">
-      ) =>
-        new Promise<boolean>((resolve) => {
-          setQuestion({
-            ...details,
-            answer: (goesOn) => {
-              setQuestion(undefined);
-              resolve(goesOn);
-            },
-          });
-        });
+      const askAboutPrice = ({ minutes, before, after }: Extract<TBudgetLineConflict, { code: "price_change" }>) => {
+        if (!budget?.every) return ask({ kind: "price_change", minutes, before, after });
+        // They read these amounts when they picked this month
+        if (fee && fee.before === before && fee.after === after) return Promise.resolve(true);
+        const period = getPeriodOf(reader.today, budget.every);
+        return ask({ kind: "fee_change", period, every: budget.every, before, after });
+      };
 
       // Each round needs the answer of the one before
       /* eslint-disable no-await-in-loop */
@@ -127,8 +186,7 @@ export const useBudgetChanges = (
             base = latest;
             isConfirmed = false;
           } else if (conflict?.code === "price_change") {
-            const { minutes, before, after } = conflict;
-            if (!(await ask({ kind: "price_change", minutes, before, after }))) return "dropped";
+            if (!(await askAboutPrice(conflict))) return "dropped";
             isConfirmed = true;
           } else {
             showTimeError(t("budgets.failed"), error, t("client_portal.common.try_again"));
@@ -138,10 +196,10 @@ export const useBudgetChanges = (
       }
       /* eslint-enable no-await-in-loop */
     },
-    [enqueue, show, workspaceSlug, budgetId, t]
+    [enqueue, show, workspaceSlug, budgetId, t, budget, reader.today, ask, askFromWhen]
   );
 
-  return { run, saveLine, question };
+  return { run, saveLine, askFromWhen, question };
 };
 
 export type TBudgetChanges = ReturnType<typeof useBudgetChanges>;

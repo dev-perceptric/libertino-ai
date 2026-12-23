@@ -12,6 +12,7 @@ import { useTranslation } from "@plane/i18n";
 import { showTimeError } from "@/components/time-tracking/helper";
 // local imports
 import { useNumbers } from "../helper";
+import { useRepricing } from "../repricing-dialog";
 import type { TSaveResult } from "../use-budget-changes";
 
 /** Saves a change to the prices, shows the list the server answers with, and says so when it didn't work. */
@@ -20,11 +21,15 @@ export const usePriceChanges = <T>(show: (data: T) => void) => {
   const { mutate } = useSWRConfig();
   const { read } = useNumbers();
   const { t } = useTranslation();
+  const { send, question } = useRepricing();
 
+  /** The request can run a second time, after someone saw what it does to hours that were worked already. */
   const save = useCallback(
-    async (request: Promise<T>): Promise<TSaveResult> => {
+    async (request: (isConfirmed: boolean) => Promise<T>): Promise<TSaveResult> => {
       try {
-        show(await request);
+        const answer = await send(request);
+        if (!answer) return "dropped";
+        show(answer.data);
         // New lines on a budget start with these prices
         void mutate((key) => typeof key === "string" && key.startsWith("BUDGET_PRICES_SUGGESTIONS"));
         return "saved";
@@ -33,7 +38,7 @@ export const usePriceChanges = <T>(show: (data: T) => void) => {
         return "failed";
       }
     },
-    [show, mutate, t]
+    [send, show, mutate, t]
   );
 
   /** What's wrong with a price someone typed, in words. */
@@ -42,5 +47,5 @@ export const usePriceChanges = <T>(show: (data: T) => void) => {
     [read, t]
   );
 
-  return { save, read, checkPrice };
+  return { save, read, checkPrice, question };
 };

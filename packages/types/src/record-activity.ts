@@ -4,7 +4,19 @@
  * See the LICENSE file for details.
  */
 
-export type TActivityValue = string | number | boolean | null | { id: string; name: string } | TActivityValue[];
+export type TActivityValue = string | number | boolean | null | TActivityObject | TActivityPeriod | TActivityValue[];
+
+export type TActivityObject = {
+  id: string;
+  name: string;
+  /** The value itself, when `name` says what it belongs to, such as the price of a line. A new one starts in that
+   * month. */
+  value?: TActivityValue;
+  month?: string;
+};
+
+/** A month of a retainer that somebody opened. */
+export type TActivityPeriod = { starts_on: string; ends_on: string };
 
 export type TRecordActivity = {
   id: string;
