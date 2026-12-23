@@ -20,7 +20,7 @@ function PortalItemRow(props: { item: TPortalItem }) {
   // refs
   const rowRef = useRef<HTMLDivElement>(null);
   // hooks
-  const { portal, getPath } = usePortal();
+  const { portal, getPath, isTheirsToAnswer } = usePortal();
   const { t } = useTranslation();
   // derived values
   const details = [
@@ -43,7 +43,7 @@ function PortalItemRow(props: { item: TPortalItem }) {
               {details.join(" · ")}
             </span>
           )}
-          <ClientStatusBadge status={item.status} audience="client" />
+          <ClientStatusBadge status={item.status} audience="client" isForOthers={!isTheirsToAnswer(item)} />
         </>
       }
     />

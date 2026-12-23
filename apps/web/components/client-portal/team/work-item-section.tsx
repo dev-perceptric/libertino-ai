@@ -9,6 +9,7 @@ import { orderBy } from "lodash-es";
 import { observer } from "mobx-react";
 import { useSWRConfig } from "swr";
 // plane imports
+import { Banner } from "@makeplane/propel/components/banner";
 import { Button } from "@makeplane/propel/components/button";
 import { SelectField } from "@makeplane/propel/components/select-field";
 import { Switch } from "@makeplane/propel/components/switch";
@@ -144,6 +145,14 @@ export const WorkItemClientSection = observer(function WorkItemClientSection(pro
                     })}
                   </span>
                 </div>
+                {!item.has_approver && (
+                  <Banner
+                    placement="inline"
+                    size="sm"
+                    variant="warning"
+                    description={t("documents.review.no_approver", { company: item.company_name })}
+                  />
+                )}
                 <ReviewVersionContent round={openRound} getFileUrl={getFileUrl} />
                 {!disabled && (
                   <div>
@@ -186,6 +195,7 @@ export const WorkItemClientSection = observer(function WorkItemClientSection(pro
           projectId={projectId}
           issueId={issueId}
           companyName={item.company_name}
+          hasApprover={item.has_approver}
           version={(rounds.at(-1)?.version ?? 0) + 1}
           isOpen={isReviewWizardOpen}
           onClose={() => setIsReviewWizardOpen(false)}

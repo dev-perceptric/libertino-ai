@@ -37,6 +37,8 @@ type Props = {
   projectId: string;
   issueId: string;
   companyName: string;
+  /** Someone there joined and can answer it. */
+  hasApprover: boolean;
   version: number;
   isOpen: boolean;
   onClose: () => void;
@@ -46,7 +48,8 @@ type Props = {
 type TDraftLink = { id: number; url: string; title: string };
 
 const SendReviewSteps = observer(function SendReviewSteps(props: Props & { onRestart: () => void }) {
-  const { workspaceSlug, projectId, issueId, companyName, version, isOpen, onClose, onSent, onRestart } = props;
+  const { workspaceSlug, projectId, issueId, companyName, hasApprover, version, isOpen, onClose, onSent, onRestart } =
+    props;
   // refs
   const inputRef = useRef<HTMLInputElement>(null);
   const lastLinkId = useRef(0);
@@ -260,7 +263,9 @@ const SendReviewSteps = observer(function SendReviewSteps(props: Props & { onRes
       hasChanges={!isEmpty}
       done={{
         title: t("client_portal.review.sent_toast", { version: sentVersion ?? version }),
-        description: t("client_portal.review.sent_toast_message", { company: companyName }),
+        description: hasApprover
+          ? t("client_portal.review.sent_toast_message", { company: companyName })
+          : t("documents.review.no_approver", { company: companyName }),
         primaryAction: { label: t("wizard.done"), onClick: onClose },
       }}
     />

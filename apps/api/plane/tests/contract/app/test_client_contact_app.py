@@ -651,7 +651,9 @@ class TestWhoCanApprove:
         remind = f"{project_url}issues/{issue.id}/client/reviews/{review.id}/remind/"
 
         def can_remind():
-            return team.get(f"{project_url}overview/", {"today": "2026-12-23"}).json()["attention"][0]["can_remind"]
+            return team.get(f"{project_url}overview/", {"today": timezone.localdate().isoformat()}).json()["attention"][
+                0
+            ]["can_remind"]
 
         assert can_remind() is False
         response = team.post(remind)
@@ -661,6 +663,17 @@ class TestWhoCanApprove:
         ClientContact.objects.filter(pk=dana.pk).update(can_approve=True)
         assert can_remind() is True
         assert team.post(remind).status_code == 204
+
+    def test_the_team_sees_if_anyone_can_answer(self, team, acme, bakery):
+        _joined(bakery)
+        dana = _joined(acme, can_approve=False)
+        # Can approve, but hasn't opened the portal yet
+        _saved(acme, "invited@acme.test", invited_at=timezone.now())
+        issue = _review(acme).client_item.issue
+        url = f"/api/workspaces/northside/projects/{issue.project_id}/issues/{issue.id}/client/"
+        assert team.get(url).json()["item"]["has_approver"] is False
+        ClientContact.objects.filter(pk=dana.pk).update(can_approve=True)
+        assert team.get(url).json()["item"]["has_approver"] is True
 
     def test_a_preview_answers_nothing(self, team, acme):
         _joined(acme)

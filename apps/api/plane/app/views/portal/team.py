@@ -643,6 +643,8 @@ class WorkItemClientEndpoint(BaseAPIView):
             **team_item_data(item),
             **team_request_data(item),
             "decline_reason": item.decline_reason,
+            # Without anyone, a review reaches nobody
+            "has_approver": approvers(item.company_id).exists(),
             "rounds": [
                 {
                     "id": str(review.id),
