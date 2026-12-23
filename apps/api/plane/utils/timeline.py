@@ -30,6 +30,7 @@ from plane.utils.deals import title_of
 from plane.utils.team_notes import NoteRows
 
 NOTE, MOVE, EVENT, MONEY_EVENT = "note", "move", "event", "money_event"
+COLUMNS = ("at", "row_id", "about", "about_id", "kind")
 # The move to another stage says these already
 SAID_BY_A_MOVE = ("moved", "won", "lost", "reopened")
 
@@ -47,10 +48,11 @@ def timeline(reader, *, deals, client=None, only_notes=False, limit=50, offset=0
     ids = defaultdict(list)
     for row in page:
         ids[row["kind"]].append(row["row_id"])
+    events = [row for row in page if row["kind"] in (EVENT, MONEY_EVENT)]
     rows = {
         **NoteRows(reader).by_id(TeamNote.objects.filter(pk__in=ids[NOTE])),
         **_move_rows(ids[MOVE]),
-        **_event_rows(reader, ids[EVENT], ids[MONEY_EVENT]),
+        **_event_rows(reader, events, ids[EVENT], ids[MONEY_EVENT]),
     }
     return [rows[row["row_id"]] for row in page if row["row_id"] in rows], everything.count()
 
@@ -84,8 +86,8 @@ def _sources(reader, deals, client):
 
 def _part(rows, at, row_id, kind):
     # Without the order of the model, which a union can't have
-    rows = rows.order_by().annotate(at=at, row_id=row_id, kind=Value(kind, output_field=CharField()))
-    return rows.values("at", "row_id", "kind")
+    texts = {"about": Value("", output_field=CharField()), "kind": Value(kind, output_field=CharField())}
+    return rows.order_by().annotate(at=at, row_id=row_id, about_id=F("id"), **texts).values(*COLUMNS)
 
 
 def _events(reader, deals, model, records, with_money):
@@ -100,9 +102,10 @@ def _events(reader, deals, model, records, with_money):
         # It's made along with its deal, which says so already
         rows = rows.exclude(verb="created", record_id__in=deals.order_by().values("budget_id"))
     # The fields of one change are one row in the list
-    events = rows.order_by().values("event_id").annotate(at=Max("created_at"))
+    events = rows.order_by().values("event_id", "record_id", "record_type").annotate(at=Max("created_at"))
     kind = Value(MONEY_EVENT if with_money else EVENT, output_field=CharField())
-    return events.annotate(row_id=F("event_id"), kind=kind).values("at", "row_id", "kind")
+    about = {"about": F("record_type"), "about_id": F("record_id")}
+    return events.annotate(row_id=F("event_id"), kind=kind, **about).values(*COLUMNS)
 
 
 def _move_rows(ids):
@@ -129,9 +132,15 @@ def _stage(stage, name):
     return {"key": key, "name": "" if key else name}
 
 
-def _event_rows(reader, ids, money_ids):
+def _event_rows(reader, events, ids, money_ids):
     found = Q(event_id__in=ids, is_money=False) | Q(event_id__in=money_ids)
-    changes = RecordActivity.objects.filter(found, workspace__slug=reader.slug).select_related("actor__avatar_asset")
+    # The index of the history goes by record, and nothing finds an event on its own
+    history = RecordActivity.objects.filter(
+        workspace__slug=reader.slug,
+        record_type__in={event["about"] for event in events},
+        record_id__in={event["about_id"] for event in events},
+    )
+    changes = history.filter(found).select_related("actor__avatar_asset")
     rows, records = {}, defaultdict(set)
     for change in changes.order_by("-created_at"):
         records[change.record_type].add(change.record_id)
