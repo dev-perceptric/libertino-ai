@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { observer } from "mobx-react";
 import useSWR from "swr";
 // plane imports
 import { GROUP_CHOICES } from "@plane/constants";
@@ -12,6 +13,7 @@ import type { IUserStateDistribution, TStateGroups } from "@plane/types";
 import { ContentWrapper } from "@plane/blocks/layout";
 // components
 import { PageHead } from "@/components/core/page-title";
+import { MyDealSteps } from "@/components/deals/my-steps";
 import { ProfileActivity } from "@/components/profile/overview/activity";
 import { ProfilePriorityDistribution } from "@/components/profile/overview/priority-distribution";
 import { ProfileStateDistribution } from "@/components/profile/overview/state-distribution";
@@ -19,15 +21,18 @@ import { ProfileStats } from "@/components/profile/overview/stats";
 import { ProfileWorkload } from "@/components/profile/overview/workload";
 // constants
 import { USER_PROFILE_DATA } from "@plane/constants";
+// hooks
+import { useUser } from "@/hooks/store/user";
 // services
 import { UserService } from "@/services/user.service";
 import type { Route } from "./+types/page";
 const userService = new UserService();
 
-export default function ProfileOverviewPage({ params }: Route.ComponentProps) {
+function ProfileOverviewPage({ params }: Route.ComponentProps) {
   const { workspaceSlug, userId } = params;
 
   const { t } = useTranslation();
+  const { data: user } = useUser();
   const { data: userProfile } = useSWR(USER_PROFILE_DATA(workspaceSlug, userId), () =>
     userService.getUserProfileData(workspaceSlug, userId)
   );
@@ -43,6 +48,8 @@ export default function ProfileOverviewPage({ params }: Route.ComponentProps) {
     <>
       <PageHead title={t("profile.page_label")} />
       <ContentWrapper className="space-y-7">
+        {/* Only their own: nobody ticks off the steps of someone else */}
+        {user?.id === userId && <MyDealSteps workspaceSlug={workspaceSlug} />}
         <ProfileStats userProfile={userProfile} />
         <ProfileWorkload stateDistribution={stateDistribution} />
         <div className="grid grid-cols-1 items-stretch gap-5 xl:grid-cols-2">
@@ -54,3 +61,5 @@ export default function ProfileOverviewPage({ params }: Route.ComponentProps) {
     </>
   );
 }
+
+export default observer(ProfileOverviewPage);

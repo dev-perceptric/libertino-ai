@@ -7,8 +7,10 @@
 import { useState } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import useSWR, { useSWRConfig } from "swr";
 // plane imports
+import { Badge } from "@makeplane/propel/components/badge";
 import { Banner } from "@makeplane/propel/components/banner";
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -41,17 +43,26 @@ import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
 import { getRefusalText } from "@/components/project-closing/refusal";
+import { ContactDialog } from "@/components/contacts/contact-dialog";
+import { Timeline } from "@/components/team-notes/timeline";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useClients } from "@/hooks/use-clients";
+import { useCanSeeDeals } from "@/hooks/use-deals";
+import { useIsModuleOn } from "@/hooks/use-modules";
+import { useMoneyAccess } from "@/hooks/use-money-access";
 // services
 import { ClientsService } from "@/services/client-portal";
 // local imports
 import { ClientFilesTable } from "../common/files-table";
 import { PortalListLoader, PortalLoadError } from "../portal/load-states";
+import { ClientBudgets } from "./client-budgets";
+import { ClientDeals } from "./client-deals";
+import { ClientDetails } from "./client-details";
+import { ClientHeaderNumbers } from "./client-header-numbers";
 import { ClientModal } from "./client-modal";
 import { ClientPeople } from "./client-people";
 import { ClientWork } from "./client-work";
@@ -60,7 +71,19 @@ import { InviteWizard } from "./invite-wizard";
 
 const clientsService = new ClientsService();
 
-type TClientTab = "requests" | "files" | "people";
+/** In the order of the page. The ones about money only show to people who see amounts. */
+const TABS = ["overview", "requests", "deals", "budgets", "files", "people", "details"] as const;
+type TClientTab = (typeof TABS)[number];
+
+const TAB_LABELS: Readonly<Record<TClientTab, string>> = {
+  overview: "contacts.client.tabs.overview",
+  requests: "client_portal.requests.title",
+  deals: "deals.title",
+  budgets: "budgets.title",
+  files: "client_portal.files.title",
+  people: "client_portal.people.title",
+  details: "contacts.client.tabs.details",
+};
 
 const ClientFiles = observer(function ClientFiles(props: { workspaceSlug: string; clientId: string }) {
   const { workspaceSlug, clientId } = props;
@@ -101,9 +124,11 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   const [openModal, setOpenModal] = useState<"edit" | "invite" | "delete" | "refused" | "archive" | null>(null);
   const [refusal, setRefusal] = useState<TDeleteRefusal>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [tab, setTab] = useState<TClientTab>("requests");
+  const [isAddingContact, setIsAddingContact] = useState(false);
   // router
   const router = useAppRouter();
+  // The tab is part of the address, so a link can point to it
+  const asked = useSearchParams().get("tab");
   // store hooks
   const { getProjectById } = useProject();
   const { workspaceUserInfo, allowPermissions } = useUserPermissions();
@@ -116,7 +141,24 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
   const canView = isAdmin || allowPermissions([EUserPermissions.MEMBER], EUserPermissionsLevel.WORKSPACE);
 
+  const { seesSome, seesAll } = useMoneyAccess(workspaceSlug);
+  const canSeeDeals = useCanSeeDeals(workspaceSlug);
+  const isBudgetsOn = useIsModuleOn(workspaceSlug, "budgets");
+  // Admins have "Add a person", which also invites
+  const canAddContacts = seesSome && !isAdmin;
+  const isHidden: Partial<Record<TClientTab, boolean>> = {
+    overview: !seesSome,
+    deals: !canSeeDeals,
+    budgets: !seesSome || !isBudgetsOn,
+    details: !seesSome,
+  };
+  const tabs = TABS.filter((value) => !isHidden[value]);
+  const tab = tabs.find((value) => value === asked) ?? tabs[0] ?? "requests";
+  const setTab = (next: TClientTab): void => router.replace(`/${workspaceSlug}/clients/${clientId}/?tab=${next}`);
+
   const isArchived = !!client?.archived_at;
+  const isLead = client?.stage === "lead";
+  const isNobodyInvited = client?.contacts.every(({ invited_at, joined_at }) => !invited_at && !joined_at);
   const projectNames = client?.project_ids.map((id) => getProjectById(id)?.name).filter(Boolean) ?? [];
 
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
@@ -209,6 +251,12 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
             onClose={closeModal}
             onSaved={handleClientChange}
           />
+          <ContactDialog
+            workspaceSlug={workspaceSlug}
+            companyId={client.id}
+            isOpen={isAddingContact}
+            onClose={() => setIsAddingContact(false)}
+          />
           <ConfirmDialog
             isOpen={openModal === "delete"}
             handleClose={closeModal}
@@ -274,7 +322,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
               )}
               {client && isAdmin && (
                 <>
-                  {!isArchived && (
+                  {!isArchived && !isLead && (
                     <>
                       <span className="hidden sm:block">
                         <Button
@@ -367,19 +415,69 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                 />
               )}
               <div className="flex flex-col gap-1">
-                <h2 className="text-h4-semibold break-words text-primary">{client.name}</h2>
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <h2 className="min-w-0 text-h4-semibold break-words text-primary">{client.name}</h2>
+                  {client.stage !== "client" && (
+                    <Badge variant="neutral" size="sm" label={t(`contacts.stages.${client.stage}`)} />
+                  )}
+                </span>
                 <p className="text-body-xs-regular text-tertiary">
                   {projectNames.length > 0
                     ? `${t("client_portal.clients.projects")}: ${projectNames.join(", ")}`
                     : t("client_portal.clients.no_projects_description")}
                 </p>
+                <ClientHeaderNumbers
+                  workspaceSlug={workspaceSlug}
+                  clientId={clientId}
+                  onRequests={() => setTab("requests")}
+                  onBudgets={isHidden.budgets ? undefined : () => setTab("budgets")}
+                />
               </div>
               <Tabs variant="underline" value={tab} onValueChange={(value) => setTab(value as TClientTab)}>
                 <TabsList aria-label={client.name}>
-                  <Tab value="requests" label={t("client_portal.requests.title")} />
-                  <Tab value="files" label={t("client_portal.files.title")} />
-                  <Tab value="people" label={t("client_portal.people.title")} />
+                  {tabs.map((value) => (
+                    <Tab key={value} value={value} label={t(TAB_LABELS[value])} />
+                  ))}
                 </TabsList>
+                {!isHidden.overview && (
+                  <TabsPanel value="overview">
+                    <div className="pt-5">
+                      <Timeline
+                        workspaceSlug={workspaceSlug}
+                        subject={{ type: "clients", id: clientId }}
+                        canWrite={!isArchived}
+                      />
+                    </div>
+                  </TabsPanel>
+                )}
+                {!isHidden.deals && (
+                  <TabsPanel value="deals">
+                    <div className="pt-5">
+                      <ClientDeals workspaceSlug={workspaceSlug} client={client} />
+                    </div>
+                  </TabsPanel>
+                )}
+                {!isHidden.budgets && (
+                  <TabsPanel value="budgets">
+                    <div className="pt-5">
+                      <ClientBudgets workspaceSlug={workspaceSlug} clientId={clientId} />
+                    </div>
+                  </TabsPanel>
+                )}
+                {!isHidden.details && (
+                  <TabsPanel value="details">
+                    <div className="pt-5">
+                      <ClientDetails
+                        key={client.id}
+                        workspaceSlug={workspaceSlug}
+                        client={client}
+                        canEdit={seesAll}
+                        onChange={handleClientChange}
+                        onEditTerms={isAdmin ? () => setOpenModal("edit") : undefined}
+                      />
+                    </div>
+                  </TabsPanel>
+                )}
                 <TabsPanel value="requests">
                   <div className="pt-5">
                     <ClientWork workspaceSlug={workspaceSlug} client={client} />
@@ -394,16 +492,31 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                   <div className="flex flex-col gap-4 pt-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <p className="min-w-0 flex-1 basis-64 text-body-xs-regular text-tertiary">
-                        {t("documents.people.description")}
+                        {client.contacts.length > 0 && isNobodyInvited
+                          ? t("contacts.client.nobody_invited")
+                          : t("documents.people.description")}
                       </p>
-                      {isAdmin && !isArchived && (
-                        <Button
-                          variant="primary"
-                          size="md"
-                          stretch="auto"
-                          label={t("documents.people.add")}
-                          onClick={() => setOpenModal("invite")}
-                        />
+                      {!isArchived && (
+                        <span className="flex flex-wrap gap-2">
+                          {canAddContacts && (
+                            <Button
+                              variant="secondary"
+                              size="md"
+                              stretch="auto"
+                              label={t("contacts.add")}
+                              onClick={() => setIsAddingContact(true)}
+                            />
+                          )}
+                          {isAdmin && (
+                            <Button
+                              variant="primary"
+                              size="md"
+                              stretch="auto"
+                              label={t("documents.people.add")}
+                              onClick={() => setOpenModal("invite")}
+                            />
+                          )}
+                        </span>
                       )}
                     </div>
                     {client.contacts.length > 0 ? (
