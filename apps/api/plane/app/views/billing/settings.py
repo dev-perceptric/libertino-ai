@@ -32,7 +32,9 @@ from plane.utils.billing import (
     rate_for,
     tell_admins_about_bank,
 )
+from plane.utils.documents import document_style
 from plane.utils.payments import client_credit
+from plane.utils.portal_invoices import page_style
 
 OURS = ("legal_name", "tax_number", "company_number", "payment_days", "language", "names_people", "note", "email_text")
 CLIENTS = ("legal_name", "tax_number", "company_number", "payment_days", "bills_per_budget", "language")
@@ -121,6 +123,10 @@ class BillingSettingsEndpoint(BillingBaseView):
                 "missing": our_missing(settings, has_rates),
                 "can_edit": self.money.is_admin,
                 "is_set_up": not settings._state.adding,
+                # Whose history to ask for
+                "id": None if settings._state.adding else str(settings.id),
+                # For the sample
+                "style": page_style(document_style(self.workspace)),
             }
         )
 

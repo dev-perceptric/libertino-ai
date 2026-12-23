@@ -97,6 +97,8 @@ class TestOurDetails:
             "missing": ["legal_name", "address", "bank", "payment_days"],
             "can_edit": True,
             "is_set_up": False,
+            "id": None,
+            "style": {"name": "Northside", "logo": "", "accent_color": "#006399", "font": "inter", "footer": ""},
         }
         assert not BillingSettings.objects.exists()
 
@@ -202,8 +204,7 @@ class TestTheBankChanges:
         assert sent(lambda: admin.ok("patch", "billing-settings/", again)) == []
 
     def test_the_history_is_for_admins(self, admin, person):
-        admin.ok("patch", "billing-settings/", OURS)
-        path = f"activity/billing_settings/{BillingSettings.objects.get().id}/"
+        path = f"activity/billing_settings/{admin.ok('patch', 'billing-settings/', OURS)['id']}/"
         assert "•••• 4300" in json.dumps(admin.ok("get", path), default=str, ensure_ascii=False)
         assert person(money="all").call("get", path).status_code == 404
 

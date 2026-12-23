@@ -21,7 +21,7 @@ from plane.utils.invoice_sending import what_is_missing
 from plane.utils.invoice_sources import Ledger, key_of
 from plane.utils.invoices import LiveDraft, LiveLine, follow, stored_line
 from plane.utils.payments import settled
-from plane.utils.portal_invoices import question_data
+from plane.utils.portal_invoices import invoice_style, question_data
 
 
 def with_related(invoices):
@@ -110,6 +110,7 @@ def invoice_data(invoice, money, today) -> dict:
         "note": invoice.note,
         "shows_hours": invoice.shows_hours,
         "content": content,
+        "style": invoice_style(invoice),
         "lines": [line_data(line, invoice.currency) for line in live.lines],
         "budgets": _budgets_data(invoice, live),
         "missing": missing,
