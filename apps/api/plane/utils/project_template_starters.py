@@ -16,9 +16,12 @@ from django.db import transaction
 # Module imports
 from plane.db.models import ProjectTemplate, Workspace
 from plane.db.models.repeating_work import COPIES
+from plane.utils.project_templates import project_icon
 
 FOLDER = Path(settings.BASE_DIR) / "seeds" / "project_templates"
 STARTERS = ("website", "monthly_content", "brand_identity")
+
+ICONS = {"website": "language", "monthly_content": "newspaper", "brand_identity": "palette"}
 
 # Work items per module: (work item, role, first day, last day). Day 1 is the start of the project
 PLANS = {
@@ -155,7 +158,7 @@ def starter_content(key, language):
     return {
         "version": 1,
         "lead": roles["lead"],
-        "settings": {},
+        "settings": {"logo_props": project_icon(ICONS[key])},
         "states": [],
         "labels": [],
         "modules": modules,

@@ -51,7 +51,7 @@ from plane.db.models import (
 from plane.db.models.state import DEFAULT_STATES, StateGroup
 from plane.utils.activity import record_activity
 from plane.utils.project_template_jobs import BROKEN, name_taken
-from plane.utils.project_templates import SETTINGS, TemplateError, map_filters, real_day, registered_parts
+from plane.utils.project_templates import SETTINGS, TemplateError, map_filters, project_icon, real_day, registered_parts
 from plane.utils.repeating_work import dates_from, first_fit, project_today
 from plane.utils.work_item_copy import fresh_text, plan_image_copies, swap_images
 
@@ -131,6 +131,7 @@ def _make_project(build):
     deadline = build.day(settings.get("deadline"))
     data = {
         **{field: settings[field] for field in SETTINGS if field in settings},
+        "logo_props": settings.get("logo_props") or project_icon("work"),
         "name": job["name"],
         "start_date": build.start,
         "target_date": deadline if deadline and deadline >= build.start else None,
@@ -298,7 +299,7 @@ def _link_client(build):
     # Someone can have removed the client since the job was started
     company = ClientCompany.objects.filter(pk=build.job["client_id"]).first()
     if company is None:
-        raise TemplateError("The client you picked isn't there anymore. Pick another one.")
+        raise TemplateError("The client you picked isn't there anymore. Pick another one.", field="client_id")
     ClientCompanyProject.objects.create(company=company, project=build.project)
     if company.request_project_id is None:
         company.request_project = build.project

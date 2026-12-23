@@ -189,6 +189,8 @@ class TestBuilding:
         project = build(content=content)
         states = State.objects.filter(project=project)
         assert states.count() == 5 and _issue(project, "Homepage").state == states.get(default=True)
+        # Its own icon stayed behind with the settings
+        assert project.logo_props["icon"]["name"] == "work"
 
     def test_what_a_part_needs_is_switched_on(self, build, riverside):
         content = collect_content(riverside.project, parts=("modules", "views"), start=START, roles=Roles({}))
@@ -412,6 +414,15 @@ class TestJobs:
         state = job_state(job_id, workspace=ws, user=ws.owner)
         assert state["error"] == "There's already a project called Lakeside. Pick another name."
         assert state["field"] == "name"
+
+    def test_the_client_was_removed_meanwhile(self, start, run, ws):
+        company = ClientCompany.objects.create(workspace=ws, name="Bakery")
+        job_id = start(client_id=str(company.id))
+        company.delete()
+        assert run(job_id) is None
+        state = job_state(job_id, workspace=ws, user=ws.owner)
+        assert state["error"] == "The client you picked isn't there anymore. Pick another one."
+        assert state["field"] == "client_id"
 
     def test_running_twice_makes_one_project(self, start, run, ws):
         job_id = start()
