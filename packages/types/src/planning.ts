@@ -116,7 +116,7 @@ export type TPlan = TPlanSpan & {
 export type TPlanAnswer = {
   bookings: TBooking[];
   removed: string[];
-  /** Repeats and copies that weren't made, because they fall on days off or run on into the next week. */
+  /** What stayed as it was or wasn't made, such as repeats on days off and copies that are there already. */
   left_out: number;
   undo: TPlanUndo | null;
 };

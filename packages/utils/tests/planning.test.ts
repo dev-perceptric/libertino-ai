@@ -12,14 +12,18 @@ import {
   canBookOn,
   dayNumber,
   dragDays,
+  getBalance,
+  getCutEnds,
   getDayLoads,
   getFill,
   getWeekStart,
   guessBooking,
+  isRunning,
   placeInLanes,
   previewHours,
   spread,
   sumLoads,
+  takeOver,
 } from "../src/planning";
 
 const DAY = 480;
@@ -109,6 +113,64 @@ describe("getFill", () => {
 
   it("is only free while just maybe-bookings are there", () => {
     expect(getFill({ booked: 0, room: 480, maybe: 480 })).toBe("free");
+  });
+});
+
+describe("getBalance", () => {
+  const week = [DAY, DAY, DAY, DAY, DAY, 0, 0];
+
+  it.each([
+    { name: "24 hours on Monday leave 16 in the week", hours: [1440], free: 960, daysOver: 1 },
+    { name: "20 hours leave 20", hours: [240, 240, 240, 240, 240], free: 1200, daysOver: 0 },
+    { name: "a full week", hours: [480, 480, 480, 480, 480], free: 0, daysOver: 0 },
+    { name: "less than nothing is over", hours: [600, 600, 480, 480, 480], free: -240, daysOver: 2 },
+    { name: "work on a day off", hours: [0, 0, 0, 0, 0, 60], free: 2340, daysOver: 1 },
+  ])("$name", ({ hours, free, daysOver }) => {
+    expect(getBalance(getDayLoads({ room: week }, [booking(hours)]))).toEqual({ free, daysOver });
+  });
+
+  it("doesn't count maybe-bookings", () => {
+    expect(getBalance(getDayLoads({ room: week }, [booking([1440], false)]))).toEqual({ free: 2400, daysOver: 0 });
+  });
+});
+
+describe("what's on screen", () => {
+  const span = { first: "2027-01-18", days: 14 };
+
+  it.each([
+    { first_day: "2027-01-04", last_day: "2027-01-22", start: true, end: false },
+    { first_day: "2027-01-18", last_day: "2027-01-31", start: false, end: false },
+    { first_day: "2027-01-31", last_day: "2027-02-01", start: false, end: true },
+    { first_day: "2027-01-01", last_day: "2027-03-01", start: true, end: true },
+  ])("$first_day to $last_day is cut off: $start, $end", ({ first_day, last_day, start, end }) => {
+    expect(getCutEnds({ first_day, last_day }, span)).toEqual({ start, end });
+  });
+
+  it.each([
+    { first_day: "2027-01-04", last_day: "2027-01-18", runs: true },
+    { first_day: "2027-01-31", last_day: "2027-04-01", runs: true },
+    { first_day: "2027-01-04", last_day: "2027-01-17", runs: false },
+    { first_day: "2027-02-01", last_day: null, runs: false },
+    { first_day: "2026-12-01", last_day: null, runs: true },
+    { first_day: null, last_day: "2027-01-20", runs: true },
+    { first_day: null, last_day: null, runs: false },
+  ])("a project from $first_day to $last_day runs: $runs", ({ first_day, last_day, runs }) => {
+    expect(isRunning({ first_day, last_day }, span)).toBe(runs);
+  });
+});
+
+describe("takeOver", () => {
+  const before = { ids: ["ana"], first_day: "2027-01-04", last_day: "2027-01-08", note: "a" };
+  const now = { ...before, ids: ["ana"], first_day: "2027-01-11", last_day: "2027-01-15", note: "b" };
+
+  it("keeps what was typed and takes the rest from the newer one", () => {
+    expect(takeOver({ ...before, note: "typed" }, before, now)).toEqual({ ...now, note: "typed" });
+    expect(takeOver({ ...before, ids: ["marco"] }, before, now)).toEqual({ ...now, ids: ["marco"] });
+  });
+
+  it("doesn't mix what belongs together", () => {
+    const typed = { ...before, last_day: "2027-01-06" };
+    expect(takeOver(typed, before, now, [["first_day", "last_day"]])).toEqual({ ...typed, note: "b" });
   });
 });
 
