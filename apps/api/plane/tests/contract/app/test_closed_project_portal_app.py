@@ -140,10 +140,10 @@ class TestDocuments:
     def document(self, admin, ws, web, bakery):
         page = Page.objects.create(name="Plan", owned_by=ws.owner, workspace=ws, description_html="<p>Hello</p>")
         ProjectPage.objects.create(page=page, project=web, workspace=ws)
-        path = f"{BASE}/projects/{web.id}/pages/{page.id}/shares/"
+        path = f"{BASE}/projects/{web.id}/pages/{page.id}/share/"
         response = admin.post(path, {"company_id": str(bakery.id), "can_comment": True}, format="json")
-        assert response.status_code == 201, response.data
-        return f"{PORTAL}/documents/{response.data['id']}/"
+        assert response.status_code == 201
+        return f"{PORTAL}/documents/{response.json()['id']}/"
 
     def test_they_stay_to_read_when_the_client_keeps_access(self, admin, portal, web, document):
         assert portal.get(document).data["is_closed"] is False

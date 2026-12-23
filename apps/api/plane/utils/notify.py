@@ -71,7 +71,7 @@ def notify(
             receiver_id=user_id,
             triggered_by=actor,
             sender=f"module:{module}",
-            entity_name="work_item" if isinstance(record, Issue) else record.RECORD_TYPE,
+            entity_name=_record_name(record),
             entity_identifier=record.pk,
             title=text_key,
             data={"text_key": text_key, "params": params, "url": url},
@@ -84,6 +84,13 @@ def notify(
             lambda: send_record_emails.delay(mailed, str(workspace.id), url, **email),
             robust=True,
         )
+
+
+def _record_name(record):
+    if isinstance(record, Issue):
+        return "work_item"
+    # A bulk change has no history of its own
+    return getattr(record, "RECORD_TYPE", record._meta.model_name)
 
 
 def hidden_senders(slug: str) -> list[str]:

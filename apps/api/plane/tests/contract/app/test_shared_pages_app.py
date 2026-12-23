@@ -959,7 +959,9 @@ class TestMessagesAboutComments:
         mail.outbox.clear()
         _write(_client(colleague), share_url)
         _write(_client(colleague), share_url, "And one more thing")
-        assert mail.outbox == []
+        # Those go to the team
+        assert {email.to[0] for email in mail.outbox} == {admin.user.email}
+        mail.outbox.clear()
         _comment(admin, share_url)
         assert [email.to for email in mail.outbox] == [[colleague.email]]
         # Once they've left the company, the others there hear about it

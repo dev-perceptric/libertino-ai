@@ -28,6 +28,7 @@ import { PageHead } from "@/components/core/page-title";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
+import { useModules } from "@/hooks/use-modules";
 import { useTimeEntries, useTimeReport } from "@/hooks/use-time-tracking";
 // local imports
 import { TimeEntriesTable } from "./entries-table";
@@ -81,6 +82,7 @@ export const TimePage = observer(function TimePage(props: { workspaceSlug: strin
   const intlLocale = getIntlLocale(currentLocale);
   const formatDuration = useDuration();
   const formatAmounts = useAmounts();
+  const { isOn } = useModules(workspaceSlug);
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
 
   const rows = (report?.rows ?? []).filter((row) => client === ALL_CLIENTS || (row.client_id ?? NO_CLIENT) === client);

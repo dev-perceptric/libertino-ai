@@ -9,6 +9,7 @@
 
 import pytest
 from django.core import mail
+from django.utils import timezone
 
 from plane.db.models import (
     ClientCompany,
@@ -90,7 +91,7 @@ class TestArchive:
         assert [row["name"] for row in portal.get(f"{PORTAL}/").data["companies"]] == ["Lumen"]
 
     def test_open_invitations_stop_working(self, admin, bakery):
-        contact = ClientContact.objects.create(company=bakery, email="new@bakery.test")
+        contact = ClientContact.objects.create(company=bakery, email="new@bakery.test", invited_at=timezone.now())
         url = f"{PORTAL}/join/?token={contact.token}"
         assert client_for(None).get(url).status_code == 200
         admin.post(_url(bakery))
