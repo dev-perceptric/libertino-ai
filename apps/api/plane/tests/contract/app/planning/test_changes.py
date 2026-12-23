@@ -164,6 +164,31 @@ class TestHandOver:
         assert set(Booking.objects.filter(user=ana).values_list("id", flat=True)) == {rows[0].id, rows[1].id}
         assert response.data["undo"]["count"] == 2
 
+    @pytest.mark.parametrize("given, alone", [([1], True), ([0, 1, 2], False)])
+    def test_part_of_a_repeat_leaves_it(self, admin, ana, marco, book, given, alone):
+        """Else a change of Ana's repeat would change what Marco has now."""
+        series = uuid4()
+        rows = [book(ana, first=jan(day), last=jan(day), series=series) for day in (4, 11, 18)]
+        response = change(admin, "hand_over", *(rows[at] for at in given), user_id=str(marco.id))
+        assert response.status_code == 200, response.data
+        found = {row.user_id: row.series for row in Booking.objects.all()}
+        assert found == ({ana.id: series, marco.id: None} if alone else {marco.id: series})
+
+    def test_part_of_a_placeholders_repeat_leaves_it(self, admin, ana, designer, book, holiday):
+        """What stays with the placeholder is still a repeat. A repeat that goes as a whole stays one."""
+        holiday(jan(18))
+        parted, whole = uuid4(), uuid4()
+        for day in (4, 11, 18, 25):
+            book(placeholder=designer, first=jan(day), last=jan(day), series=parted)
+        for day in (5, 12):
+            book(placeholder=designer, first=jan(day), last=jan(day), series=whole)
+        response = change(admin, "hand_over", from_placeholder_id=str(designer.id), user_id=str(ana.id))
+        assert (len(response.data["bookings"]), response.data["left_out"]) == (5, 1)
+        assert {row.first_day.day: row.series for row in Booking.objects.all()} == {
+            **{4: None, 11: None, 18: parted, 25: None},
+            **{5: whole, 12: whole},
+        }
+
     def test_nothing_of_a_placeholder(self, admin, ana, designer):
         response = change(admin, "hand_over", from_placeholder_id=str(designer.id), user_id=str(ana.id))
         assert (response.status_code, response.data) == (400, {"error": "Designer has no bookings to hand over."})
@@ -229,7 +254,7 @@ class TestCopyWeek:
         book(ana, first=jan(11), last=jan(12), note="Next week")
         book(marco)
         response = self.copy(admin, user_id=str(ana.id))
-        assert (response.status_code, response.data["left_out"]) == (200, 1)
+        assert (response.status_code, response.data["left_out"], response.data["already_there"]) == (200, 0, 1)
         [copied] = response.data["bookings"]
         assert (copied["first_day"], copied["last_day"], copied["note"]) == (jan(11), jan(13), "Design")
         assert copied["series_id"] is None
@@ -247,7 +272,29 @@ class TestCopyWeek:
         away(ana, jan(11))
         response = self.copy(admin, user_id=str(ana.id))
         assert (response.status_code, response.data["bookings"], response.data["left_out"]) == (200, [], 1)
-        assert response.data["undo"] is None
+        assert (response.data["already_there"], response.data["undo"]) == (0, None)
+
+    def test_a_repeat_that_comes_back_next_week(self, admin, ana, book):
+        """Its hours are there already, so a copy would count them twice. The last one has none after it."""
+        series = uuid4()
+        for day in (4, 11):
+            book(ana, first=jan(day), last=jan(day), series=series)
+        book(ana, first=jan(5), last=jan(5), note="Once")
+        response = self.copy(admin, user_id=str(ana.id))
+        assert (response.data["already_there"], response.data["left_out"]) == (1, 0)
+        assert [row["note"] for row in response.data["bookings"]] == ["Once"]
+        assert values("first_day") == [(jan(4),), (jan(5),), (jan(11),), (jan(12),)]
+        response = change(admin, "copy_week", first_day="2027-01-11", user_id=str(ana.id))
+        assert (response.data["already_there"], len(response.data["bookings"])) == (0, 2)
+
+    def test_a_total_that_does_not_fit_next_week(self, admin, ana, book, away):
+        """30 hours on two days would all fall on one."""
+        book(ana, last=jan(5), divide="total", minutes=1800)
+        book(ana, first=jan(6), last=jan(6))
+        away(ana, jan(12))
+        response = self.copy(admin, user_id=str(ana.id))
+        assert (response.status_code, response.data["left_out"]) == (200, 1)
+        assert [row["first_day"] for row in response.data["bookings"]] == [jan(13)]
 
     def test_of_a_placeholder(self, admin, designer, book):
         book(placeholder=designer)

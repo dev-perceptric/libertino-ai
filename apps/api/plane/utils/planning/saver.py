@@ -62,11 +62,14 @@ PLANNED = ("project_id", "user_id", "placeholder_id", "first_day", "last_day", "
 
 @dataclass
 class Saved:
-    """What a change did. ``left_out`` counts what it couldn't do, such as repeats on days off."""
+    """What a change did, and what it couldn't do."""
 
     bookings: list[Booking] = field(default_factory=list)
     removed: list[UUID] = field(default_factory=list)
+    # Repeats and copies on days off
     left_out: int = 0
+    # Not copied to the next week, because it runs or comes back there already
+    already_there: int = 0
 
 
 def names_of(names: list[str]) -> str:
@@ -161,6 +164,7 @@ class BookingSaver:
         rows = self._pick(picked)
         self._look_up_one(user_id, placeholder_id)
         self._give(rows, user_id, placeholder_id)
+        self._leave_repeats(rows)
         self._check(rows, add_people)
         return self._write("hand_over", rows)
 
@@ -176,6 +180,7 @@ class BookingSaver:
         self._give(rows, user_id, placeholder_id)
         self._check_team(rows)
         kept, idle = self._with_hours(rows)
+        self._leave_repeats(kept)
         self._check(kept or rows, add_people)
         return self._write("hand_over", kept, left_out=len(idle))
 
@@ -206,7 +211,8 @@ class BookingSaver:
     def copy_week(self, *, first_day: date, user_id=None, placeholder_id=None, add_people=False) -> Saved:
         """Copy what someone has in these seven days to the next seven.
 
-        Left out and counted: bookings that run into the next week already, and those that would fall on days off.
+        Left out and counted: bookings that run or repeat into the next week already, and those that would fall on
+        days off.
         """
         self._look_up_one(user_id, placeholder_id)
         last_day, week = first_day + timedelta(days=6), timedelta(days=7)
@@ -221,7 +227,10 @@ class BookingSaver:
         if not allowed:
             self._allow(rows)
         self._check_team(allowed)
-        inside = [row for row in allowed if row.last_day <= last_day and row.project.archived_at is None]
+        coming_back = self._series_in(last_day + timedelta(days=1), last_day + week, allowed)
+        there = [row for row in allowed if row.last_day > last_day or row.series in coming_back]
+        closed = [row for row in allowed if row not in there and row.project.archived_at]
+        inside = [row for row in allowed if row not in there and row not in closed]
         hours, copies = self._hours(inside), []
         for row in inside:
             minutes = sum(amount for day, amount in hours[row.id] if day >= first_day)
@@ -230,9 +239,9 @@ class BookingSaver:
                 copies.append(self._copy(row, **days))
                 if row.divide == BookingDivide.TOTAL:
                     copies[-1].minutes = minutes
-        kept, idle = self._with_hours(copies)
+        kept, left_out = self._that_fit(copies)
         self._check(kept, add_people)
-        return self._write("copy_week", kept, left_out=len(allowed) - len(inside) + len(idle))
+        return self._write("copy_week", kept, left_out=len(left_out), already_there=len(there))
 
     @transaction.atomic
     def undo(self, change_id: UUID) -> Saved:

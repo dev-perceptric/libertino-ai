@@ -50,6 +50,15 @@ class TestTableE:
         assert [row.first_day.month for row in rows()] == [1, 2, 3, 5, 6]
         assert response.data["undo"] == {"id": str(PlanChange.objects.get().id), "action": "repeat", "count": 5}
 
+    def test_no_day_gets_more_than_24_hours(self, admin, ana, project, holiday):
+        """30 hours on two days. A holiday on one of them would leave them all on the other."""
+        holiday(jan(12))
+        fields = {"last_day": "2027-01-05", "divide": "total", "minutes": 1800}
+        response = post(admin, new(project, ana, **fields, repeat=WEEKLY))
+        assert (response.status_code, response.data["left_out"]) == (201, 1)
+        assert [row.first_day for row in rows()] == [jan(4), jan(18), jan(25), date(2027, 2, 1)]
+        assert patch(admin, rows()[0], scope="all", minutes=1860).status_code == 200
+
     def test_the_last_one_can_be_on_the_last_day(self, series):
         assert [row.first_day for row in series] == [jan(4), jan(11), jan(18), jan(25), date(2027, 2, 1)]
         assert len({row.series for row in series}) == 1 and series[0].series

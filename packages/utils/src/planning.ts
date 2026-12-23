@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { sortBy, sum, times, zipWith } from "lodash-es";
+import { sortBy, sum, times, unzipWith } from "lodash-es";
 // plane imports
 import type { TBooking, TBookingDays, TPlan, TPlanAnswer } from "@plane/types";
 
@@ -68,8 +68,8 @@ export const sumLoads = (loads: readonly TDayLoad[]): TDayLoad => ({
 });
 
 /** The same days of several people as one row. */
-export const addLoads = (rows: readonly TDayLoad[][]): TDayLoad[] =>
-  rows.length ? zipWith(...rows, (...day: TDayLoad[]) => sumLoads(day)) : [];
+export const addLoads = (rows: readonly (readonly TDayLoad[])[]): TDayLoad[] =>
+  unzipWith([...rows], (...day: TDayLoad[]) => sumLoads(day));
 
 export type TFill = "off" | "free" | "part" | "full" | "over";
 
@@ -144,3 +144,12 @@ export const guessBooking = (plan: TPlan, booking: TBooking, guess: TBookingGues
   const until = Math.min(plan.days, dayNumber(next.last_day) - dayNumber(plan.first) + 1);
   return { ...next, from, hours: previewHours(next, getRoom(plan, next).slice(from, Math.max(from, until))) };
 };
+
+type TPlanRights = Pick<TPlan, "can" | "projects">;
+
+/** Someone who may only book themselves has projects to book on too, so `can.book` alone doesn't tell. */
+export const canBookOthers = (plan: TPlanRights): boolean =>
+  plan.projects.some((project) => project.can_book && project.is_open && !project.only_self);
+
+export const canBookOn = (plan: TPlanRights, rowId: string, readerId: string | undefined): boolean =>
+  rowId === readerId ? plan.can.book || plan.can.book_self : canBookOthers(plan);

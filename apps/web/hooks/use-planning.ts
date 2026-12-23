@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
 import type { RefObject } from "react";
 import useSWR, { useSWRConfig } from "swr";
 // plane imports
@@ -73,7 +73,9 @@ export const usePlanWriter = (workspaceSlug: string, plan: TPlan | undefined) =>
   const { mutate } = useSWRConfig();
   // The writer stays the same function while the plan changes, or every row would be drawn again
   const latest = useRef(plan);
-  latest.current = plan;
+  useLayoutEffect(() => {
+    latest.current = plan;
+  }, [plan]);
 
   return useMemo(() => {
     const getSpan = (): TPlanSpan => ({ first: latest.current?.first ?? "", days: latest.current?.days ?? 0 });

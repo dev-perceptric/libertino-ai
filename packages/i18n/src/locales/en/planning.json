@@ -19,7 +19,6 @@
     "board": "Plan from {first} to {last}",
     "keys": "Move with the arrow keys. Pick days with Shift and the arrows. Press Enter for details and B to book.",
     "week_of": "Week of {date}",
-    "open_week": "Open the week of {date}",
     "team": "Whole team",
     "team_some": "{count, plural, one {# person} other {# people}}",
     "placeholder_row": "Placeholder",
@@ -37,7 +36,7 @@
       "part_off": "{name}, {hours}",
       "placeholders": "{hours} for placeholders isn't in this sum.",
       "nothing": "Nothing booked",
-      "book": "Book these days"
+      "book": "{count, plural, one {Book this day} other {Book these days}}"
     },
     "maybe": "Maybe",
     "busy": "Busy",
@@ -77,7 +76,7 @@
       "pick_project": "Which project?",
       "no_project": "No project found",
       "more": "More choices",
-      "adds": "Adds {name} to the project",
+      "adds": "Adds them to the project",
       "adds_title": "Add {names} to the project?",
       "adds_about": "They'll see its work and get its updates.",
       "adds_confirm": "Add and book",
@@ -129,7 +128,7 @@
       "split": "Split",
       "split_on": "The second part starts on",
       "split_done": "Split in two",
-      "pick": "Pick",
+      "pick": "Pick several",
       "move": "Move",
       "moved": "{count, plural, one {Moved} other {# bookings moved}}",
       "hand_over": "Hand over",
@@ -191,9 +190,7 @@
       "coming": "Coming up",
       "nothing": "Nothing booked from today on.",
       "days_off": "Days off",
-      "normal_week": "Normal week",
-      "profile": "Open profile",
-      "actions": "More for {name}"
+      "profile": "Open profile"
     },
     "views": {
       "title": "Views",
