@@ -111,8 +111,14 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
             <BudgetBar
               used={budget.used_of_planned_minutes}
               total={budget.planned_minutes}
+              waitingMinutes={budget.waiting_minutes}
               label={`${budget.name}: ${getHoursLabel(budget)}`}
             />
+          )}
+          {budget.waiting_minutes > 0 && (
+            <span className="text-caption-md-regular whitespace-normal text-tertiary tabular-nums">
+              {t("time_weeks.budget.waiting", { hours: formatDuration(budget.waiting_minutes) })}
+            </span>
           )}
           {budget.planned_minutes !== null && budget.used_open_minutes > 0 && (
             <span className="text-caption-md-regular whitespace-normal text-tertiary tabular-nums">
