@@ -26,6 +26,8 @@
     "work_done": "{total, number}件中{done, number}件完了",
     "done": "完了",
     "next": "次",
+    "state": "状態",
+    "planned": "予定",
     "days_late": "{count, plural, other {#日遅れ}}",
     "mark_done": "完了にする",
     "mark_planned": "予定に戻す",

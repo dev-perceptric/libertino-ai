@@ -26,6 +26,8 @@
     "work_done": "{done, number} dari {total, number} selesai",
     "done": "Selesai",
     "next": "Berikutnya",
+    "state": "Status",
+    "planned": "Direncanakan",
     "days_late": "{count, plural, other {Terlambat # hari}}",
     "mark_done": "Tandai selesai",
     "mark_planned": "Tandai sebagai rencana",

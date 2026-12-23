@@ -134,6 +134,9 @@
       "save": "儲存變更",
       "saved": "範本已儲存",
       "not_saved": "範本未儲存"
+    },
+    "notify": {
+      "added": "{count, plural, other {你在 {project} 中有 # 個工作事項}}"
     }
   }
 }

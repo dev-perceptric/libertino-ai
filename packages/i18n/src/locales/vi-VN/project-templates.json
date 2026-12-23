@@ -134,6 +134,9 @@
       "save": "Lưu thay đổi",
       "saved": "Đã lưu mẫu",
       "not_saved": "Chưa lưu được mẫu"
+    },
+    "notify": {
+      "added": "{count, plural, other {Bạn có # mục công việc trong {project}}}"
     }
   }
 }

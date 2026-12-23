@@ -134,6 +134,9 @@
       "save": "Änderungen speichern",
       "saved": "Vorlage gespeichert",
       "not_saved": "Die Vorlage ist nicht gespeichert"
+    },
+    "notify": {
+      "added": "{count, plural, one {Sie haben # Arbeitselement in {project}} other {Sie haben # Arbeitselemente in {project}}}"
     }
   }
 }

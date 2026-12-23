@@ -36,6 +36,12 @@
       "requests": {
         "title": "{count, plural, one {# cerere așteaptă răspunsul dvs.} few {# cereri așteaptă răspunsul dvs.} other {# de cereri așteaptă răspunsul dvs.}}",
         "left": "{count, plural, one {# cerere rămâne fără răspuns.} few {# cereri rămân fără răspuns.} other {# de cereri rămân fără răspuns.}}"
+      },
+      "repeating_work": {
+        "title": "{count, plural, one {# activitate se repetă} few {# activități se repetă} other {# de activități se repetă}}",
+        "resolve": "Puneți pe pauză",
+        "resolved": "{count, plural, one {# activitate recurentă va fi pusă pe pauză.} few {# activități recurente vor fi puse pe pauză.} other {# de activități recurente vor fi puse pe pauză.}}",
+        "left": "{count, plural, one {# activitate se repetă în continuare.} few {# activități se repetă în continuare.} other {# de activități se repetă în continuare.}}"
       }
     },
     "client": {
@@ -96,6 +102,8 @@
       "refused_hours_archived": "Există ore pentru acest client. Rămâne printre clienții dvs. arhivați.",
       "refused_timers": "Cineva mai are un cronometru pe o activitate pentru acest client. Rugați persoana să îl salveze sau să renunțe la el mai întâi, ori arhivați clientul.",
       "refused_timers_archived": "Cineva mai are un cronometru pe o activitate pentru acest client. Rugați persoana să îl salveze sau să renunțe la el mai întâi.",
+      "refused_budgets": "Există bugete pentru acest client. Arhivați-l în schimb: bugetele rămân, iar persoanele lor pierd accesul.",
+      "refused_budgets_archived": "Există bugete pentru acest client. Rămâne printre clienții dvs. arhivați.",
       "active": "Activi",
       "archived": "Arhivați",
       "filter": "Ce clienți să fie afișați",

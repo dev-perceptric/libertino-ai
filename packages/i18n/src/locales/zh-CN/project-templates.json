@@ -134,6 +134,9 @@
       "save": "保存更改",
       "saved": "模板已保存",
       "not_saved": "模板未保存"
+    },
+    "notify": {
+      "added": "{count, plural, other {你在 {project} 中有 # 个工作项}}"
     }
   }
 }

@@ -36,6 +36,12 @@
       "requests": {
         "title": "{count, plural, one {# demande attend votre réponse} many {# demandes attendent votre réponse} other {# demandes attendent votre réponse}}",
         "left": "{count, plural, one {# demande reste sans réponse.} many {# demandes restent sans réponse.} other {# demandes restent sans réponse.}}"
+      },
+      "repeating_work": {
+        "title": "{count, plural, one {# élément de travail se répète} many {# éléments de travail se répètent} other {# éléments de travail se répètent}}",
+        "resolve": "Mettre en pause",
+        "resolved": "{count, plural, one {# élément de travail récurrent est mis en pause.} many {# éléments de travail récurrents sont mis en pause.} other {# éléments de travail récurrents sont mis en pause.}}",
+        "left": "{count, plural, one {# élément de travail continue de se répéter.} many {# éléments de travail continuent de se répéter.} other {# éléments de travail continuent de se répéter.}}"
       }
     },
     "client": {
@@ -96,6 +102,8 @@
       "refused_hours_archived": "Des heures sont enregistrées pour ce client. Il reste avec vos clients archivés.",
       "refused_timers": "Quelqu’un a encore un chrono sur du travail pour ce client. Demandez-lui d’abord de l’enregistrer ou de l’abandonner, ou archivez plutôt le client.",
       "refused_timers_archived": "Quelqu’un a encore un chrono sur du travail pour ce client. Demandez-lui d’abord de l’enregistrer ou de l’abandonner.",
+      "refused_budgets": "Ce client a des budgets. Archivez-le plutôt : les budgets restent et ses contacts perdent l’accès.",
+      "refused_budgets_archived": "Ce client a des budgets. Il reste avec vos clients archivés.",
       "active": "Actifs",
       "archived": "Archivés",
       "filter": "Quels clients afficher",

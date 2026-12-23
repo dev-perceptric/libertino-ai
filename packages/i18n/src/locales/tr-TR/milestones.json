@@ -26,6 +26,8 @@
     "work_done": "{done, number} / {total, number} tamamlandı",
     "done": "Bitti",
     "next": "Sıradaki",
+    "state": "Durum",
+    "planned": "Planlandı",
     "days_late": "{count, plural, one {# gün gecikti} other {# gün gecikti}}",
     "mark_done": "Bitti olarak işaretle",
     "mark_planned": "Planlandı olarak işaretle",

@@ -36,6 +36,12 @@
       "requests": {
         "title": "{count, plural, one {# zgłoszenie czeka na Twoją odpowiedź} few {# zgłoszenia czekają na Twoją odpowiedź} many {# zgłoszeń czeka na Twoją odpowiedź} other {# zgłoszenia czeka na Twoją odpowiedź}}",
         "left": "{count, plural, one {# zgłoszenie pozostanie bez odpowiedzi.} few {# zgłoszenia pozostaną bez odpowiedzi.} many {# zgłoszeń pozostanie bez odpowiedzi.} other {# zgłoszenia pozostanie bez odpowiedzi.}}"
+      },
+      "repeating_work": {
+        "title": "{count, plural, one {# element pracy się powtarza} few {# elementy pracy się powtarzają} many {# elementów pracy się powtarza} other {# elementu pracy się powtarza}}",
+        "resolve": "Wstrzymaj",
+        "resolved": "{count, plural, one {# cykliczny element pracy zostanie wstrzymany.} few {# cykliczne elementy pracy zostaną wstrzymane.} many {# cyklicznych elementów pracy zostanie wstrzymanych.} other {# cyklicznego elementu pracy zostanie wstrzymane.}}",
+        "left": "{count, plural, one {# element pracy nadal będzie się powtarzać.} few {# elementy pracy nadal będą się powtarzać.} many {# elementów pracy nadal będzie się powtarzać.} other {# elementu pracy nadal będzie się powtarzać.}}"
       }
     },
     "client": {
@@ -96,6 +102,8 @@
       "refused_hours_archived": "Ten klient ma zapisane godziny. Zostaje wśród Twoich zarchiwizowanych klientów.",
       "refused_timers": "Ktoś ma jeszcze stoper przy pracy dla tego klienta. Poproś tę osobę, żeby najpierw go zapisała lub odrzuciła, albo zarchiwizuj klienta.",
       "refused_timers_archived": "Ktoś ma jeszcze stoper przy pracy dla tego klienta. Poproś tę osobę, żeby najpierw go zapisała lub odrzuciła.",
+      "refused_budgets": "Ten klient ma budżety. Zamiast tego zarchiwizuj go: budżety zostaną, a osoby po jego stronie stracą dostęp.",
+      "refused_budgets_archived": "Ten klient ma budżety. Zostaje wśród Twoich zarchiwizowanych klientów.",
       "active": "Aktywni",
       "archived": "Zarchiwizowani",
       "filter": "Których klientów pokazać",

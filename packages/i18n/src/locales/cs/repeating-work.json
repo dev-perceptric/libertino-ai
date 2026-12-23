@@ -102,6 +102,9 @@
         "paused": "Pozastaveno",
         "ended": "Skončilo"
       }
+    },
+    "notify": {
+      "left": "{person} už v projektu není, takže {work_item} potřebuje někoho nového"
     }
   }
 }

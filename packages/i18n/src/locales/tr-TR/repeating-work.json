@@ -102,6 +102,9 @@
         "paused": "Duraklatıldı",
         "ended": "Bitti"
       }
+    },
+    "notify": {
+      "left": "{person} artık projede değil, bu yüzden {work_item} için yeni biri gerekiyor"
     }
   }
 }

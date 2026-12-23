@@ -36,6 +36,12 @@
       "requests": {
         "title": "{count, plural, other {# 个请求需要您答复}}",
         "left": "{count, plural, other {# 个请求将没有答复。}}"
+      },
+      "repeating_work": {
+        "title": "{count, plural, other {# 个重复的工作项}}",
+        "resolve": "暂停",
+        "resolved": "{count, plural, other {# 个重复的工作项将暂停。}}",
+        "left": "{count, plural, other {# 个工作项将继续重复。}}"
       }
     },
     "client": {
@@ -96,6 +102,8 @@
       "refused_hours_archived": "此客户有工时。它会保留在已归档的客户中。",
       "refused_timers": "还有人在为此客户的工作计时。请先让对方保存或放弃计时，或者改为归档客户。",
       "refused_timers_archived": "还有人在为此客户的工作计时。请先让对方保存或放弃计时。",
+      "refused_budgets": "此客户有预算。请改为归档：预算会保留，其联系人将失去访问权限。",
+      "refused_budgets_archived": "此客户有预算。它会保留在已归档的客户中。",
       "active": "活跃",
       "archived": "已归档",
       "filter": "显示哪些客户",

@@ -12,6 +12,7 @@ from uuid import uuid4
 
 import pytest
 from django.core import mail
+from django.utils import timezone
 from django.db import connection
 from rest_framework.test import APIClient
 

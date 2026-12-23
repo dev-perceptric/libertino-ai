@@ -26,6 +26,8 @@
     "work_done": "Hotovo {done, number} z {total, number}",
     "done": "Hotovo",
     "next": "Ďalší",
+    "state": "Stav",
+    "planned": "Naplánované",
     "days_late": "{count, plural, one {# deň po termíne} few {# dni po termíne} many {# dňa po termíne} other {# dní po termíne}}",
     "mark_done": "Označiť ako hotový",
     "mark_planned": "Označiť ako plánovaný",

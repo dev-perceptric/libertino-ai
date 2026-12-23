@@ -36,6 +36,12 @@
       "requests": {
         "title": "{count, plural, other {返事を待っているリクエストが#件}}",
         "left": "{count, plural, other {リクエスト#件は返事をしないまま残ります。}}"
+      },
+      "repeating_work": {
+        "title": "{count, plural, other {繰り返しの作業項目が#件}}",
+        "resolve": "一時停止",
+        "resolved": "{count, plural, other {繰り返しの作業項目#件を一時停止します。}}",
+        "left": "{count, plural, other {作業項目#件は繰り返しを続けます。}}"
       }
     },
     "client": {
@@ -96,6 +102,8 @@
       "refused_hours_archived": "このクライアントには時間が記録されています。アーカイブ済みのクライアントに残ります。",
       "refused_timers": "このクライアントの作業でまだタイマーを使っている人がいます。先に保存するか破棄するよう依頼するか、代わりにクライアントをアーカイブしてください。",
       "refused_timers_archived": "このクライアントの作業でまだタイマーを使っている人がいます。先に保存するか破棄するよう依頼してください。",
+      "refused_budgets": "このクライアントには予算があります。代わりにアーカイブしてください。予算は残り、担当者はアクセスできなくなります。",
+      "refused_budgets_archived": "このクライアントには予算があります。アーカイブ済みのクライアントに残ります。",
       "active": "アクティブ",
       "archived": "アーカイブ済み",
       "filter": "表示するクライアント",

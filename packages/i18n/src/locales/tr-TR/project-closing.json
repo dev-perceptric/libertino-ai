@@ -36,6 +36,12 @@
       "requests": {
         "title": "{count, plural, one {# talep yanıtınızı bekliyor} other {# talep yanıtınızı bekliyor}}",
         "left": "{count, plural, one {# talep yanıtsız kalır.} other {# talep yanıtsız kalır.}}"
+      },
+      "repeating_work": {
+        "title": "{count, plural, one {# iş öğesi yineleniyor} other {# iş öğesi yineleniyor}}",
+        "resolve": "Duraklat",
+        "resolved": "{count, plural, one {# yinelenen iş öğesi duraklatılacak.} other {# yinelenen iş öğesi duraklatılacak.}}",
+        "left": "{count, plural, one {# iş öğesi yinelenmeye devam eder.} other {# iş öğesi yinelenmeye devam eder.}}"
       }
     },
     "client": {
@@ -96,6 +102,8 @@
       "refused_hours_archived": "Bu müşteri için saat kaydı var. Arşivlenmiş müşterilerinizde kalır.",
       "refused_timers": "Birinin bu müşterinin işinde hâlâ zamanlayıcısı var. Önce kaydetmesini veya silmesini isteyin ya da bunun yerine müşteriyi arşivleyin.",
       "refused_timers_archived": "Birinin bu müşterinin işinde hâlâ zamanlayıcısı var. Önce kaydetmesini veya silmesini isteyin.",
+      "refused_budgets": "Bu müşterinin bütçeleri var. Bunun yerine arşivleyin: Bütçeler kalır, müşterinin kişileri erişimini kaybeder.",
+      "refused_budgets_archived": "Bu müşterinin bütçeleri var. Arşivlenmiş müşterilerinizde kalır.",
       "active": "Aktif",
       "archived": "Arşivlenen",
       "filter": "Hangi müşteriler gösterilsin",

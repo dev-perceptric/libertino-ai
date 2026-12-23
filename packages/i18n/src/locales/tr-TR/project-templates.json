@@ -134,6 +134,9 @@
       "save": "Değişiklikleri kaydet",
       "saved": "Şablon kaydedildi",
       "not_saved": "Şablon kaydedilmedi"
+    },
+    "notify": {
+      "added": "{count, plural, one {{project} projesinde # iş öğeniz var} other {{project} projesinde # iş öğeniz var}}"
     }
   }
 }

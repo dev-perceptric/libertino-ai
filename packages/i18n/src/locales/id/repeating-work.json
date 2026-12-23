@@ -102,6 +102,9 @@
         "paused": "Dijeda",
         "ended": "Berakhir"
       }
+    },
+    "notify": {
+      "left": "{person} sudah keluar dari proyek, jadi {work_item} perlu orang baru"
     }
   }
 }

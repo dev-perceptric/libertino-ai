@@ -134,6 +134,9 @@
       "save": "変更を保存",
       "saved": "テンプレートを保存しました",
       "not_saved": "テンプレートは保存されていません"
+    },
+    "notify": {
+      "added": "{count, plural, other {{project}に作業項目が#件あります}}"
     }
   }
 }

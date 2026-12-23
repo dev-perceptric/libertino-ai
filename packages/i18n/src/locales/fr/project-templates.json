@@ -134,6 +134,9 @@
       "save": "Enregistrer les modifications",
       "saved": "Modèle enregistré",
       "not_saved": "Le modèle n’est pas enregistré"
+    },
+    "notify": {
+      "added": "{count, plural, one {Vous avez # élément de travail dans {project}} many {Vous avez # éléments de travail dans {project}} other {Vous avez # éléments de travail dans {project}}}"
     }
   }
 }

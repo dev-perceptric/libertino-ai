@@ -102,6 +102,9 @@
         "paused": "일시 중지됨",
         "ended": "종료됨"
       }
+    },
+    "notify": {
+      "left": "{person} 님이 프로젝트를 떠나 {work_item}에 새 담당자가 필요합니다"
     }
   }
 }

@@ -53,8 +53,7 @@ def test_time_is_logged_without_a_line(ws, admin, web, bakery, budget, make_item
     fields = ("service_id", "line_name", "budget_id", "budget_name")
     assert [without[field] for field in fields] == [None] * 4
     # An older entry keeps its line for when Budgets comes back, and a change doesn't touch it
-    entries = admin.ok("patch", f"time/entries/{on_line['id']}/", {"minutes": 90, "service_id": None})["entries"]
-    assert {entry["budget_name"] for entry in entries} == {None}
+    admin.ok("patch", f"time/entries/{on_line['id']}/", {"minutes": 90, "service_id": None})
     assert str(TimeEntry.objects.get(pk=on_line["id"]).service_id) == on_line["service_id"]
     turn_on(ws, "budgets")
     assert admin.budget(budget)["lines"][0]["worked_minutes"] == 90

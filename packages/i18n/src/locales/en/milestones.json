@@ -26,6 +26,8 @@
     "work_done": "{done, number} of {total, number} done",
     "done": "Done",
     "next": "Next",
+    "state": "State",
+    "planned": "Planned",
     "days_late": "{count, plural, one {# day late} other {# days late}}",
     "mark_done": "Mark as done",
     "mark_planned": "Mark as planned",

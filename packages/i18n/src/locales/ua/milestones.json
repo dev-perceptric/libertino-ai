@@ -26,6 +26,8 @@
     "work_done": "Готово {done, number} з {total, number}",
     "done": "Готово",
     "next": "Наступна",
+    "state": "Стан",
+    "planned": "Заплановано",
     "days_late": "{count, plural, one {Прострочено на # день} few {Прострочено на # дні} many {Прострочено на # днів} other {Прострочено на # дня}}",
     "mark_done": "Позначити як готову",
     "mark_planned": "Позначити як заплановану",

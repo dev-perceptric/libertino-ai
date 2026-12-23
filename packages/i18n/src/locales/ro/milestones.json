@@ -26,6 +26,8 @@
     "work_done": "{done, number} din {total, number} gata",
     "done": "Gata",
     "next": "Urmează",
+    "state": "Stare",
+    "planned": "Planificat",
     "days_late": "{count, plural, one {# zi întârziere} few {# zile întârziere} other {# de zile întârziere}}",
     "mark_done": "Marchează ca gata",
     "mark_planned": "Marchează ca planificat",

@@ -102,6 +102,9 @@
         "paused": "Gepauzeerd",
         "ended": "Afgelopen"
       }
+    },
+    "notify": {
+      "left": "{person} zit niet meer in het project, dus {work_item} heeft iemand anders nodig"
     }
   }
 }

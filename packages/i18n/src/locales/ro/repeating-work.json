@@ -102,6 +102,9 @@
         "paused": "În pauză",
         "ended": "Încheiată"
       }
+    },
+    "notify": {
+      "left": "{person} nu mai este în proiect, așa că {work_item} are nevoie de altcineva"
     }
   }
 }

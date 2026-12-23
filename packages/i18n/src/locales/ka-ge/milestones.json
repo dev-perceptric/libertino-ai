@@ -26,6 +26,8 @@
     "work_done": "{total, number}-დან {done, number} დასრულებულია",
     "done": "მზადაა",
     "next": "შემდეგი",
+    "state": "მდგომარეობა",
+    "planned": "დაგეგმილი",
     "days_late": "{count, plural, one {ვადას გადასცდა # დღით} other {ვადას გადასცდა # დღით}}",
     "mark_done": "მონიშვნა მზად",
     "mark_planned": "მონიშვნა დაგეგმილად",

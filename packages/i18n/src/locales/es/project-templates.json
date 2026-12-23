@@ -134,6 +134,9 @@
       "save": "Guardar cambios",
       "saved": "Plantilla guardada",
       "not_saved": "La plantilla no se ha guardado"
+    },
+    "notify": {
+      "added": "{count, plural, one {Tiene # elemento de trabajo en {project}} many {Tiene # elementos de trabajo en {project}} other {Tiene # elementos de trabajo en {project}}}"
     }
   }
 }

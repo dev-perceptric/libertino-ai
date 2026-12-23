@@ -134,6 +134,9 @@
       "save": "변경 사항 저장",
       "saved": "템플릿을 저장했습니다",
       "not_saved": "템플릿이 저장되지 않았습니다"
+    },
+    "notify": {
+      "added": "{count, plural, other {{project}에 작업 항목 #개가 있습니다}}"
     }
   }
 }

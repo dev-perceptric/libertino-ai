@@ -102,6 +102,9 @@
         "paused": "已暫停",
         "ended": "已結束"
       }
+    },
+    "notify": {
+      "left": "{person} 已離開專案，{work_item} 需要新的負責人"
     }
   }
 }
