@@ -53,6 +53,7 @@ from plane.utils.budget_periods import (
     today_in,
 )
 from plane.utils.budget_repricing import Repricing
+from plane.utils.invoice_locks import check_can_change_client, check_can_delete_budget
 from plane.utils.numbers import next_number
 from plane.utils.reporting.words import duration
 from plane.utils.time_tracking import ProjectClients, entries_with_client, team_project_ids
@@ -220,6 +221,8 @@ class BudgetSaver:
         currency = data.get("currency", usual)
         if has_lines and currency != budget.currency:
             refuse("The currency can't change once there are lines.", field="currency")
+        if not budget._state.adding and (client.id, currency) != (budget.client_id, budget.currency):
+            check_can_change_client(budget, "currency" if client.id == budget.client_id else "client_id")
 
         def change():
             budget.client, budget.project_id, budget.currency = client, project_id, currency
@@ -417,6 +420,7 @@ class BudgetEndpoint(BudgetDetailView):
         """The hours stay with the project, and can go on another budget."""
         with transaction.atomic():
             budget = self.budget_to_change(budget_id, is_locked_when_finished=False, for_update=True)
+            check_can_delete_budget(budget)
             TimeEntry.objects.filter(service__budget=budget).update(service=None)
             record_activity(budget, "deleted", actor=request.user)
             budget.delete()

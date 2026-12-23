@@ -15,7 +15,7 @@ from django.utils import timezone
 
 # Third party imports
 from rest_framework import serializers, status
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import APIException, PermissionDenied
 from rest_framework.response import Response
 
 # Module imports
@@ -41,6 +41,7 @@ from plane.utils.budget_limits import budget_changed, check_room
 from plane.utils.budget_lines import LinePicker, takes
 from plane.utils.budget_periods import at_the_start, open_for, period_name, retainer_periods
 from plane.utils.client_portal import person_name
+from plane.utils.invoice_locks import check_not_invoiced, invoiced_on
 from plane.utils.modules import NeedsModule, module_on
 from plane.utils.money import Money
 from plane.utils.time_tracking import (
@@ -135,6 +136,21 @@ def editable_entries(user, slug):
     )
 
 
+class EntryMoved(APIException):
+    """Someone changed this entry between looking at it and saving it."""
+
+    status_code = status.HTTP_409_CONFLICT
+
+    def __init__(self):
+        self.detail = {"code": "changed", "error": "Someone changed these hours just now. Look again."}
+
+
+def lock_entry(entry):
+    """The entry as it is now. Nobody changes or invoices it until this is saved."""
+    entries = TimeEntry.objects.select_for_update(no_key=True, of=("self",)).select_related("service__budget")
+    return entries.get(pk=entry.pk)
+
+
 class EntrySaver:
     """Fills in an entry: the line it lands on and what the client is billed."""
 
@@ -154,6 +170,14 @@ class EntrySaver:
 
         Answers the minutes that ended up without a line because their line was full.
         """
+        try:
+            return self._save(entry, data)
+        except EntryMoved:
+            # What was checked was about the old numbers, so all of it starts again
+            entry = TimeEntry.objects.select_related("issue", "user", "service__budget").get(pk=entry.pk)
+            return self._save(entry, data)
+
+    def _save(self, entry, data):
         with transaction.atomic():
             is_new = entry._state.adding
             before, old_line, old_date = self.what_counts(entry), entry.service, entry.date
@@ -173,6 +197,12 @@ class EntrySaver:
                 check_can_change(old_line, old_date, self.money.user)
             line = entry.service
             rest = check_room(entry, before, data) if self.has_lines else None
+            if not is_new:
+                stored = lock_entry(entry)
+                if self.what_counts(stored) != before:
+                    raise EntryMoved()
+                if self.what_counts(entry) != before:
+                    check_not_invoiced([stored], self.money)
             entry.save()
             if rest:
                 rest.save()
@@ -250,7 +280,7 @@ def billed_minutes(entry, client):
     return 0 if client is None or is_included else entry.billable_minutes
 
 
-def entry_data(entry, client, can_edit, can_bill, worth, is_hidden=False, has_lines=True):
+def entry_data(entry, client, can_edit, can_bill, worth, is_hidden=False, has_lines=True, invoice=None):
     """``is_hidden`` leaves out what the work was, for someone who isn't in its project."""
     line = entry.service if has_lines else None
     is_open = entry.issue is not None and entry.issue.deleted_at is None
@@ -276,10 +306,20 @@ def entry_data(entry, client, can_edit, can_bill, worth, is_hidden=False, has_li
         "can_edit": can_edit,
         "can_bill": can_edit and can_bill,
         "is_hidden": is_hidden,
+        # Only its note can still change
+        "is_invoiced": invoice is not None,
         # Only for people who may see money
-        **({"worth": worth_data(*worth) if worth else None} if worth is not False else {}),
+        **(
+            {"worth": worth_data(*worth) if worth else None, "invoice": invoice_ref(invoice)}
+            if worth is not False
+            else {}
+        ),
     }
     return {**data, "work_item": "", "note": "", "issue_id": None, "project_id": None} if is_hidden else data
+
+
+def invoice_ref(invoice):
+    return {"id": str(invoice.id), "number": invoice.number} if invoice else None
 
 
 def worth_data(currency, amount):
@@ -294,6 +334,7 @@ def entries_data(entries, clients, user, slug, worths=None):
     )
     saver = EntrySaver(user, slug)
     projects = None if saver.money.is_admin else team_project_ids(user, slug)
+    invoices = invoiced_on(entries)
     return [
         entry_data(
             entry,
@@ -303,6 +344,7 @@ def entries_data(entries, clients, user, slug, worths=None):
             False if worths is None else worths.get(entry.id),
             is_hidden=projects is not None and entry.project_id not in projects,
             has_lines=saver.has_lines,
+            invoice=invoices.get(entry.id),
         )
         for entry in entries
     ]
@@ -456,9 +498,11 @@ class TimeEntryEndpoint(NeedsModule, BaseAPIView):
 
     @allow_permission(TEAM, level="WORKSPACE")
     def delete(self, request, slug, entry_id):
-        entry = editable_entries(request.user, slug).select_related("service__budget").get(pk=entry_id)
-        check_can_change(entry.service, entry.date, request.user)
+        entry = editable_entries(request.user, slug).get(pk=entry_id)
         with transaction.atomic():
+            entry = lock_entry(entry)
+            check_can_change(entry.service, entry.date, request.user)
+            check_not_invoiced([entry], Money(request.user, slug))
             entry.delete()
             budget_changed(entry.service and entry.service.budget_id)
         return Response(status=status.HTTP_204_NO_CONTENT)

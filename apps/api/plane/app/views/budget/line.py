@@ -43,6 +43,7 @@ from plane.utils.budget_history import (
 from plane.utils.budget_limits import budget_changed
 from plane.utils.budget_periods import TERMS, change_terms, retainer_periods, start_line, stop_line
 from plane.utils.client_portal import person_name
+from plane.utils.invoice_locks import check_can_bill_otherwise, check_can_delete_line
 
 MAX_LINES = 200
 MAX_PLANNED_MINUTES = 60 * 100_000
@@ -216,6 +217,8 @@ class BudgetLineEndpoint(BudgetDetailView):
                 budget=self.detail_data(budget.id),
             )
         before = line_facts(line)
+        if any(data.get(name, getattr(line, name)) != getattr(line, name) for name in ("billing", "unit")):
+            check_can_bill_otherwise(line)
         if budget.kind == BudgetKind.RETAINER:
             self.change_month(budget, line, data)
         else:
@@ -288,6 +291,7 @@ class BudgetLineEndpoint(BudgetDetailView):
         with transaction.atomic():
             budget = self.budget_to_change(budget_id, for_update=True)
             line = Service.objects.select_for_update().get(pk=line_id, budget=budget)
+            check_can_delete_line(line)
             if TimeEntry.objects.filter(service=line).exists():
                 refuse("This line has time on it. Close it instead, so nobody adds more.")
             months = ServicePeriod.objects.filter(service=line, period__deleted_at__isnull=True)
