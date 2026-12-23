@@ -46,13 +46,16 @@
       "placeholder": "Boş yerler",
       "time_off": "İzinler",
       "report": "Raporlar",
-      "automation": "Otomasyonlar"
+      "automation": "Otomasyonlar",
+      "time_entry": "Süre kayıtları",
+      "time_week": "Haftalar"
     },
     "webhooks": {
       "title": "Diğer kayıtlar",
       "default": "Oluşturuldu, değiştirildi veya silindi",
       "review": "Müşteriye gönderildi veya yanıtlandı",
-      "client_contact": "Portala katıldı"
+      "client_contact": "Portala katıldı",
+      "time_week": "Gönderildi, onaylandı veya geri gönderildi"
     }
   }
 }
