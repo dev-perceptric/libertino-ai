@@ -55,9 +55,12 @@ function ClientRow(props: Omit<Props, "isOpen" | "onClose" | "data"> & { client:
     } catch (error) {
       showTimeError(t("shared_pages.share.not_saved"), error, t("client_portal.common.try_again"));
     }
-    // After a refusal too: someone else may have changed it first
-    await onChanged();
-    setIsSaving(false);
+    try {
+      // After a refusal too: someone else may have changed it first
+      await onChanged();
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleShare = () =>
