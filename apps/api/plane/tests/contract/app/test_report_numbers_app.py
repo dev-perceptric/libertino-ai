@@ -742,6 +742,11 @@ class TestAccess:
             assert error.value.status == 403
 
 
+def _with_a_list(source):
+    """Not what work costs and what's left of it: those have tests of their own in ``test_profit_matches.py``."""
+    return [number.key for number in SOURCES[source].numbers if number.who != "cost"]
+
+
 def _every_report():
     for source in SOURCES.values():
         for key, definition in source.starts:
@@ -764,9 +769,9 @@ def _every_report():
     ]
     many += [
         _define("work_items", work, ["month", "person"], date="created_at", period={"key": "last_12_months"}),
-        _define("projects", [number.key for number in SOURCES["projects"].numbers], ["health"]),
-        _define("projects", [number.key for number in SOURCES["projects"].numbers], **quarter),
-        _define("clients", [number.key for number in SOURCES["clients"].numbers], **quarter),
+        _define("projects", _with_a_list("projects"), ["health"]),
+        _define("projects", _with_a_list("projects"), **quarter),
+        _define("clients", _with_a_list("clients"), **quarter),
         _define("hours", ["minutes", "billable_minutes", "billable_share", "entries"]),
         _define("work_items", work),
     ]

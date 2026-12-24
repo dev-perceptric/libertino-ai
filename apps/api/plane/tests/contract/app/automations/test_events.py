@@ -162,7 +162,10 @@ def test_a_new_client_is_recorded(ws, tess, web, after):
     ):
         after(tess, "post", "/clients/", {"name": "Dune", "email": "di@dune.test", "project_id": str(web.id)}, 201)
     company = ClientCompany.objects.get(name="Dune")
-    recorded.assert_called_once_with(company, "created", actor=tess)
+    assert recorded.mock_calls == [
+        mock.call(company, "created", actor=tess),
+        mock.call(company.contacts.get(), "created", actor=tess),
+    ]
 
 
 class TestHistoryOfRules:

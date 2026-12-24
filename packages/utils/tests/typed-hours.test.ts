@@ -5,9 +5,9 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { readHours, writeHours } from "../src/typed-hours";
+import { readPlannedHours, writePlannedHours } from "../src/typed-hours";
 
-describe("readHours", () => {
+describe("readPlannedHours", () => {
   it.each([
     ["8", 480],
     ["7.5", 450],
@@ -24,21 +24,21 @@ describe("readHours", () => {
     ["1.25h", 75],
     ["0", 0],
   ])("reads %s as %i minutes", (text, minutes) => {
-    expect(readHours(text)).toBe(minutes);
+    expect(readPlannedHours(text)).toBe(minutes);
   });
 
   it.each(["", "eight", "-3", "7h 75m", "1,000", "1.5h 30m", "7 8 9", "h"])("doesn't guess what %j means", (text) => {
-    expect(readHours(text)).toBeUndefined();
+    expect(readPlannedHours(text)).toBeUndefined();
   });
 });
 
-describe("writeHours", () => {
+describe("writePlannedHours", () => {
   it.each([
     [480, "8"],
     [450, "7h 30m"],
     [45, "45m"],
   ])("writes %i minutes as %s, which can be read again", (minutes, text) => {
-    expect(writeHours(minutes)).toBe(text);
-    expect(readHours(text)).toBe(minutes);
+    expect(writePlannedHours(minutes)).toBe(text);
+    expect(readPlannedHours(text)).toBe(minutes);
   });
 });
