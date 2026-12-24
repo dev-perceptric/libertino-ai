@@ -62,6 +62,7 @@ def send(invoice_id):
     """Out it goes, without the checks on addresses."""
     invoice = Invoice.objects.get(pk=invoice_id)
     invoice.sent_at, invoice.state = "2026-12-22T12:00:00Z", "sent"
+    invoice.total = sum(line.amount for line in invoice.lines.all())
     invoice.save()
     return invoice
 

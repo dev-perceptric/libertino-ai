@@ -13,7 +13,7 @@ import {
   DocumentationOutline,
   ModuleOutline,
   PlusSquareOutline,
-  ReceiptOutline,
+  CardOutline,
   WorkItemsOutline,
 } from "@makeplane/propel/icons";
 // plane imports
@@ -204,7 +204,7 @@ export const usePowerKCreationCommandsRecord = (): Record<TPowerKCreationCommand
       type: "action",
       group: "create",
       i18n_title: "expenses.add",
-      icon: ReceiptOutline,
+      icon: CardOutline,
       keySequence: "ne",
       action: (ctx) => ctx.router.push(`/${ctx.params.workspaceSlug?.toString()}/expenses/?ask=1`),
       isEnabled: () => isBudgetsOn,
