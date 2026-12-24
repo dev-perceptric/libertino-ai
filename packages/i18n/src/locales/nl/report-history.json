@@ -1,0 +1,45 @@
+{
+  "report_history": {
+    "fields": {
+      "name": "Naam",
+      "text": "Waar het voor is",
+      "source": "Waar het over gaat",
+      "date": "Welke datum telt",
+      "period": "Periode",
+      "filters": "Filters",
+      "groups": "Verdeling",
+      "columns": "Kolommen",
+      "sort": "Volgorde",
+      "chart": "Weergave",
+      "project_id": "Project",
+      "sharing": "Wie het kan openen",
+      "people_count": "Met wie het is gedeeld",
+      "other": "Iets anders"
+    },
+    "schedule": {
+      "every": "Hoe vaak het wordt verstuurd",
+      "weekday": "Verzenddag",
+      "day": "Dag van de maand waarop het wordt verstuurd",
+      "time": "Tijd van verzending",
+      "people_count": "Wie de e-mail krijgt",
+      "emails_count": "Andere e-mailadressen",
+      "format": "Soort bestand",
+      "skips_empty": "Lege overslaan",
+      "state": "Verzending",
+      "owner_name": "Wiens cijfers worden verstuurd"
+    },
+    "filters": "{count, plural, =0 {geen filters} one {# filter} other {# filters}}",
+    "people": "{count, plural, =0 {niemand} one {# persoon} other {# mensen}}",
+    "addresses": "{count, plural, =0 {geen} one {# adres} other {# adressen}}",
+    "not_split": "niet verdeeld",
+    "no_order": "de gewone volgorde",
+    "highest_first": "{column}, hoogste eerst",
+    "lowest_first": "{column}, laagste eerst",
+    "hidden_column": "een kolom die je niet kunt zien",
+    "state": {
+      "on": "aan",
+      "off": "gepauzeerd",
+      "stopped": "gestopt"
+    }
+  }
+}

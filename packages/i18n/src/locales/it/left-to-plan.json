@@ -1,0 +1,49 @@
+{
+  "left_to_plan": {
+    "line": {
+      "label": "Riga del budget",
+      "none": "Nessuna riga del budget",
+      "other": "Un'altra riga del budget",
+      "left": "{hours} ancora da pianificare",
+      "all_planned": "Tutto pianificato",
+      "over": "{hours} in più",
+      "uses": "Usa {uses}. Poi ne restano {left}.",
+      "uses_in": "{period}: usa {uses}. Poi ne restano {left}.",
+      "uses_only": "Usa {uses}.",
+      "uses_only_in": "{period}: usa {uses}.",
+      "uses_each": "Usa {uses} a ogni ripetizione.",
+      "too_much": "{hours} in più di quanto venduto. Può comunque prenotare.",
+      "too_much_in": "{period}: {hours} in più di quanto venduto. Può comunque prenotare.",
+      "runs_until": "Questo budget dura fino al {date}. Può comunque prenotare.",
+      "not_started": "Questo budget inizia più tardi. Può comunque prenotare."
+    },
+    "bar": {
+      "left": "{left} rimaste su {planned}",
+      "all_planned": "Tutte le {planned} pianificate",
+      "over": "{hours} in più",
+      "sold": "{hours} vendute",
+      "worked": "{hours} lavorate",
+      "booked": "{hours} prenotate",
+      "maybe": "{hours} da confermare",
+      "to_plan": "{hours} ancora da pianificare",
+      "without_line": "{hours} prenotate senza riga del budget",
+      "hidden": "Una parte riguarda progetti di cui non fa parte."
+    },
+    "list": {
+      "title": "Non ancora pianificato",
+      "about": "Lavoro venduto per cui non è ancora prenotato nessuno. In alto c'è ciò che finisce prima.",
+      "count": "{count, plural, one {# riga del budget non è ancora pianificata} many {# righe del budget non sono ancora pianificate} other {# righe del budget non sono ancora pianificate}}",
+      "total": "{hours} in {count, plural, one {# riga del budget} many {# righe del budget} other {# righe del budget}}",
+      "until": "fino al {date}",
+      "on_placeholders": "{hours} su {names}",
+      "book": "Prenota",
+      "book_line": "Prenota qualcuno per {name}",
+      "all_clients": "Tutti i clienti",
+      "all_projects": "Tutti i progetti",
+      "empty": "Tutto ciò che ha venduto ha qualcuno assegnato.",
+      "empty_filter": "Qui non resta nulla da pianificare.",
+      "show_more": "Mostra altro",
+      "failed": "Non siamo riusciti a caricare ciò che resta da pianificare"
+    }
+  }
+}

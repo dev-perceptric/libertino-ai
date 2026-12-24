@@ -54,8 +54,11 @@ const STATES: (TInvoiceState | "overdue")[] = [
 
 function AllTab(props: { workspaceSlug: string; onNew: () => void }) {
   const { workspaceSlug, onNew } = props;
+  // router
+  const asked = useSearchParams().get("state");
   // states
-  const [state, setState] = useState(ALL);
+  // A link, such as the one to late invoices, can pick one
+  const [state, setState] = useState<string>(STATES.find((value) => value === asked) ?? ALL);
   const [client, setClient] = useState(ALL);
   const [search, setSearch] = useState("");
   const debounced = useDebounce(search.trim(), SEARCH_DELAY_MS);

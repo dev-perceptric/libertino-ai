@@ -1,0 +1,174 @@
+{
+  "answers": {
+    "title": "Snelle antwoorden",
+    "group": {
+      "money": "Geld",
+      "clients": "Klanten en werk",
+      "team": "Team"
+    },
+    "question": {
+      "budgets": "Welke budgetten zitten in de knel?",
+      "ready": "Wat kunnen we vandaag factureren?",
+      "owes": "Wie heeft nog niet betaald, en hoe lang al?",
+      "longer": "Welke projecten duurden langer dan gepland?",
+      "client_hours": "Waar gingen de uren van een klant naartoe?",
+      "client_work": "Wat hebben we deze maand voor een klant gedaan?",
+      "workload": "Wie heeft te veel of te weinig te doen?",
+      "billed": "Hoeveel van onze tijd wordt gefactureerd?",
+      "missing": "Van wie ontbreken er uren?",
+      "own_time": "Waar gaat onze eigen tijd naartoe?"
+    },
+    "sentence": {
+      "budgets": {
+        "over": "{count, plural, one {# budget vraagt} other {# budgetten vragen}} aandacht. {name} zit er {hours} overheen.",
+        "over_amount": "{count, plural, one {# budget vraagt} other {# budgetten vragen}} aandacht. {name} zit er {amount} overheen.",
+        "nearly": "{count, plural, one {# budget vraagt} other {# budgetten vragen}} aandacht. {name} is bijna op.",
+        "past_end": "{count, plural, one {# budget vraagt} other {# budgetten vragen}} aandacht. {name} eindigde op {date} en is nog niet afgerond.",
+        "fine": "Met al je budgetten gaat het goed."
+      },
+      "ready": {
+        "some": "Je kunt vandaag {amount} factureren, voor {count, plural, one {# klant} other {# klanten}}.",
+        "none": "Er is nu niets te factureren."
+      },
+      "owes": {
+        "late": "{count, plural, one {# factuur is} other {# facturen zijn}} te laat, samen {amount}. De oudste is van {client}, {days, plural, one {# dag} other {# dagen}} te laat.",
+        "on_time": "Er moet nog {amount} binnenkomen, en niets is te laat.",
+        "none": "Iedereen heeft betaald."
+      },
+      "longer": {
+        "some": "{count, plural, one {# project duurde} other {# projecten duurden}} langer dan gepland. {name} ging er {hours} overheen.",
+        "no_plans": "Geen van je budgetten heeft al geplande uren, dus er valt niets te vergelijken.",
+        "none": "Geen enkel project duurde langer dan gepland."
+      },
+      "client_hours": {
+        "some": "{client} kostte {hours}. Het meeste ging naar {name}: {most}.",
+        "none": "Niemand schreef in deze periode uren voor {client}."
+      },
+      "client_work": {
+        "some": "Jullie hebben {count, plural, one {# werkitem} other {# werkitems}} afgerond voor {client}, in {hours}.",
+        "none": "Er is in deze periode niets afgerond voor {client}."
+      },
+      "workload": {
+        "both": "{over} heeft {over_hours} te veel, en {free} heeft {free_hours} vrij.",
+        "over": "{over} heeft {over_hours} te veel.",
+        "free": "{free} heeft {free_hours} vrij.",
+        "fine": "De uren van iedereen passen."
+      },
+      "billed": {
+        "team": "Samen hebben jullie {billed} van {room} gefactureerd, dat is {percent} procent.",
+        "own": "Je hebt {billed} van je {room} gefactureerd, dat is {percent} procent.",
+        "no_room": "Stel eerst werktijden in, dan zie je hoeveel daarvan wordt gefactureerd."
+      },
+      "missing": {
+        "some": "Bij {count, plural, one {# persoon} other {# mensen}} ontbreken uren voor {first} tot en met {last}, samen {hours}.",
+        "none": "De uren van iedereen zijn binnen."
+      },
+      "own_time": {
+        "some": "{hours} gingen naar jullie eigen werk, {percent} procent van alles wat jullie schreven. Het meeste ging naar {name}.",
+        "none": "Al je uren gingen naar klanten."
+      }
+    },
+    "note": {
+      "waiting": "{hours} wachten nog op goedkeuring en tellen daarom niet mee in wat jullie verdienden.",
+      "no_budget": "{hours} voor klanten staan nog niet op een budget en leverden hier daarom niets op.",
+      "drafts": "Er zit nog {amount} in {count, plural, one {# concept} other {# concepten}}.",
+      "now": "Stand van vandaag."
+    },
+    "note_action": {
+      "waiting": "Bekijk de uren",
+      "no_budget": "Bekijk de uren",
+      "drafts": "{count, plural, one {Bekijk het concept} other {Bekijk de concepten}}"
+    },
+    "scope": "Je ziet {seen} van {all} projecten.",
+    "action": {
+      "make_invoices": "Facturen maken",
+      "remind": "Stuur een herinnering",
+      "make_client_report": "Klantrapport maken",
+      "open_plan": "Open de planning",
+      "see_time": "Bekijk hun tijd"
+    },
+    "column": {
+      "budget": "Budget",
+      "client": "Klant",
+      "project": "Project",
+      "person": "Persoon",
+      "work": "Werk",
+      "people": "Mensen",
+      "used_minutes": "Gebruikte uren",
+      "planned_minutes": "Geplande uren",
+      "left_minutes": "Uren over",
+      "reason": "Waarom",
+      "problem": "Wat ontbreekt er",
+      "total": "Budgetbedrag",
+      "used": "Gebruikt bedrag",
+      "minutes": "Uren",
+      "billable_minutes": "Declarabel",
+      "amount": "Bedrag",
+      "number": "Factuur",
+      "due": "Vervaldatum",
+      "days_late": "Dagen te laat",
+      "left": "Te betalen",
+      "planned": "Gepland",
+      "worked": "Gewerkt",
+      "over": "Eroverheen",
+      "finished": "Voltooid op",
+      "room": "Werktijden",
+      "booked": "Ingepland",
+      "maybe": "Misschien",
+      "free": "Vrij",
+      "share": "Aandeel",
+      "missing": "Ontbreekt",
+      "date": "Voltooid op"
+    },
+    "ages": {
+      "title": "Hoe laat het is",
+      "not_late": "Niet te laat",
+      "up_to_30": "1 tot 30 dagen te laat",
+      "31_to_60": "31 tot 60 dagen te laat",
+      "more_than_60": "Meer dan 60 dagen te laat"
+    },
+    "reason": {
+      "over": "Over budget",
+      "nearly": "Bijna op",
+      "past_end": "Einddatum voorbij",
+      "address": "Adres ontbreekt",
+      "recipient": "Niemand om het naar te sturen"
+    },
+    "flag": {
+      "over": "Te veel",
+      "free": "Vrije tijd"
+    },
+    "client": {
+      "label": "Klant",
+      "pick": "Kies een klant",
+      "pick_about": "Dan zie je hier het antwoord.",
+      "none": "Voeg eerst een klant toe",
+      "none_about": "Deze vraag gaat over één klant, dus er moet er wel een zijn.",
+      "add": "Klant toevoegen"
+    },
+    "room_line": "De dunne lijn toont hun werktijden.",
+    "reviews": "Wat ze hebben goedgekeurd",
+    "milestones": "Behaalde mijlpalen",
+    "change": "Wijzigen",
+    "download": "CSV exporteren",
+    "download_failed": "We konden het bestand niet maken",
+    "back": "Terug naar rapporten",
+    "total": "Totaal",
+    "currency": "Valuta",
+    "records": {
+      "hidden": "{count, plural, one {# registratie} other {# registraties}} van projecten waar je niet op zit",
+      "hidden_with": "{sum} in {count, plural, one {# registratie} other {# registraties}} van projecten waar je niet op zit",
+      "source": {
+        "fee": "Afgesproken bedrag",
+        "invoice": "Al gefactureerd",
+        "rest": "Niet uitgesplitst"
+      },
+      "empty": "Er zit niets achter dit cijfer."
+    },
+    "refused": "Je hebt geen toegang tot dit getal",
+    "refused_about": "Vraag een beheerder als je het nodig hebt.",
+    "missing": "Deze vraag is hier niet",
+    "missing_about": "Misschien is er een module voor nodig die uitstaat.",
+    "failed": "We konden de snelle antwoorden niet laden"
+  }
+}

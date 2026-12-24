@@ -1,0 +1,49 @@
+{
+  "left_to_plan": {
+    "line": {
+      "label": "Linha do orçamento",
+      "none": "Sem linha do orçamento",
+      "other": "Outra linha do orçamento",
+      "left": "{hours} por planejar",
+      "all_planned": "Tudo planejado",
+      "over": "{hours} a mais",
+      "uses": "Usa {uses}. Depois restam {left}.",
+      "uses_in": "{period}: usa {uses}. Depois restam {left}.",
+      "uses_only": "Usa {uses}.",
+      "uses_only_in": "{period}: usa {uses}.",
+      "uses_each": "Usa {uses} a cada repetição.",
+      "too_much": "{hours} a mais do que foi vendido. Você ainda pode reservar.",
+      "too_much_in": "{period}: {hours} a mais do que foi vendido. Você ainda pode reservar.",
+      "runs_until": "Este orçamento vai até {date}. Você ainda pode reservar.",
+      "not_started": "Este orçamento começa mais tarde. Você ainda pode reservar."
+    },
+    "bar": {
+      "left": "Restam {left} de {planned}",
+      "all_planned": "Todas as {planned} planejadas",
+      "over": "{hours} a mais",
+      "sold": "{hours} vendidas",
+      "worked": "{hours} trabalhadas",
+      "booked": "{hours} reservadas",
+      "maybe": "{hours} a confirmar",
+      "to_plan": "{hours} por planejar",
+      "without_line": "{hours} reservadas sem linha do orçamento",
+      "hidden": "Parte disso é de projetos dos quais você não participa."
+    },
+    "list": {
+      "title": "Ainda não planejado",
+      "about": "Trabalho vendido para o qual ninguém foi reservado ainda. O que termina primeiro fica no topo.",
+      "count": "{count, plural, one {# linha do orçamento ainda não planejada} many {# linhas do orçamento ainda não planejadas} other {# linhas do orçamento ainda não planejadas}}",
+      "total": "{hours} em {count, plural, one {# linha do orçamento} many {# linhas do orçamento} other {# linhas do orçamento}}",
+      "until": "até {date}",
+      "on_placeholders": "{hours} em {names}",
+      "book": "Reservar",
+      "book_line": "Reservar alguém para {name}",
+      "all_clients": "Todos os clientes",
+      "all_projects": "Todos os projetos",
+      "empty": "Tudo o que você vendeu tem gente cuidando.",
+      "empty_filter": "Não resta nada para planejar aqui.",
+      "show_more": "Mostrar mais",
+      "failed": "Não conseguimos carregar o que falta planejar"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "report_history": {
+    "fields": {
+      "name": "Name",
+      "text": "Wofür er ist",
+      "source": "Worum es geht",
+      "date": "Welches Datum zählt",
+      "period": "Zeitraum",
+      "filters": "Filter",
+      "groups": "Aufteilung",
+      "columns": "Spalten",
+      "sort": "Reihenfolge",
+      "chart": "Darstellung",
+      "project_id": "Projekt",
+      "sharing": "Wer ihn öffnen kann",
+      "people_count": "Mit wem er geteilt ist",
+      "other": "Etwas anderes"
+    },
+    "schedule": {
+      "every": "Wie oft er gesendet wird",
+      "weekday": "Tag des Versands",
+      "day": "Tag des Monats für den Versand",
+      "time": "Uhrzeit des Versands",
+      "people_count": "Wer die E-Mail bekommt",
+      "emails_count": "Andere E-Mail-Adressen",
+      "format": "Dateiart",
+      "skips_empty": "Leere überspringen",
+      "state": "Versand",
+      "owner_name": "Wessen Zahlen gesendet werden"
+    },
+    "filters": "{count, plural, =0 {keine Filter} one {# Filter} other {# Filter}}",
+    "people": "{count, plural, =0 {niemand} one {# Person} other {# Personen}}",
+    "addresses": "{count, plural, =0 {keine} one {# Adresse} other {# Adressen}}",
+    "not_split": "nicht aufgeteilt",
+    "no_order": "übliche Reihenfolge",
+    "highest_first": "{column}, höchste zuerst",
+    "lowest_first": "{column}, niedrigste zuerst",
+    "hidden_column": "eine Spalte, die Sie nicht sehen können",
+    "state": {
+      "on": "an",
+      "off": "pausiert",
+      "stopped": "beendet"
+    }
+  }
+}
