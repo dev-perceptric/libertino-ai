@@ -44,9 +44,7 @@ class TestRecords:
         ProposalRecipient.objects.create(proposal=proposal, contact=cleo, name=cleo.name, email=cleo.email)
         refused(lambda: ProposalRecipient.objects.create(proposal=proposal, contact=cleo, name="", email="x@x.test"))
 
-    def test_a_draft_publishes_no_events(
-        self, admin, bakery, propose, version_of, django_capture_on_commit_callbacks
-    ):
+    def test_a_draft_publishes_no_events(self, admin, bakery, propose, version_of, django_capture_on_commit_callbacks):
         draft = version_of(propose(admin, bakery), 1)
         sent = version_of(propose(admin, bakery), 1, state="sent", number="PRO-0001")
         with mock.patch("plane.utils.activity.publish_event.delay") as published:
