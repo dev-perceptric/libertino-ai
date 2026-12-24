@@ -6,6 +6,7 @@
 
 # Python imports
 from datetime import date
+from decimal import Decimal
 from email.utils import formataddr, parseaddr
 
 # Django imports
@@ -81,7 +82,9 @@ def send_report(definition, reader, *, name, to, format, url, is_outside, skips_
     is_pdf = format == "pdf"
     file, lines, table = None, [], {}
     ask = f"Ask {person_name(reader.user)} for the file." if is_outside else "Open the report to download it."
-    too_long_for_pdf = f"This one is too long for a PDF. {ask if is_outside else 'Open the report to download it as Excel.'}"
+    too_long_for_pdf = (
+        f"This one is too long for a PDF. {ask if is_outside else 'Open the report to download it as Excel.'}"
+    )
     try:
         with limited_time(FILE_JOB_SECONDS):
             answer = run_report(short, reader, limit=MAX_SHOWN)
@@ -171,4 +174,6 @@ def _text(key, kind, value):
         return value
     if kind == "minutes":
         return duration(value)
+    if kind == "money":
+        return ", ".join(f"{Decimal(row['amount']):,} {row['currency']}" for row in value)
     return f"{value * 100:.0f}%" if kind == "share" else f"{value:,}"

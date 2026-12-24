@@ -41,6 +41,7 @@ from plane.db.models import (
 from plane.utils.activity import changes_between, record_activity
 from plane.utils.client_portal import person_name
 from plane.utils.modules import NeedsModule
+from plane.utils.money import Money
 from plane.utils.reporting.answers import asked_definition, job_key, records_answer, run_or_start_job
 from plane.utils.reporting.catalog import catalog_for
 from plane.utils.reporting.definition import MAX_VALUES, clean_definition
@@ -541,18 +542,18 @@ class ReportScheduleEndpoint(ReportEndpoint):
         }
 
     def leaves_outside_alone(self, schedule, data):
-        """Whether someone who isn't an admin only changes the rest, such as the time or a pause.
+        """Whether someone who doesn't see all money only changes the rest, such as the time or a pause.
 
-        The admin who agreed stays its owner then, and it goes out with their numbers.
+        Whoever agreed stays its owner then, and it goes out with their numbers.
         """
         slug = self.kwargs["slug"]
         return (
             bool(data["emails"])
             and data["emails"] == schedule.emails
-            and not is_workspace_admin(self.request.user, slug)
+            and not Money(self.request.user, slug).sees_all
             and schedule.owner is not None
             and schedule.owner.is_active
-            and is_workspace_admin(schedule.owner, slug)
+            and Money(schedule.owner, slug).sees_all
         )
 
     def check_receivers(self, report, schedule, data):
@@ -564,8 +565,11 @@ class ReportScheduleEndpoint(ReportEndpoint):
             raise ReportError("Some of these people aren't on your team anymore. Take them out.", "people")
         if not data["emails"] or self.leaves_outside_alone(schedule, data):
             return None
-        if not is_workspace_admin(self.request.user, slug):
-            message = "Only admins can send reports to people outside the team. Ask an admin to save this one."
+        if not Money(self.request.user, slug).sees_all:
+            message = (
+                "Only people who see all money can send reports to people outside the team. "
+                "Ask an admin to save this one."
+            )
             raise ReportError(message, "emails", status=403)
         problem = outside_problem(data["emails"], report.definition(), report.workspace)
         if problem:
@@ -604,7 +608,7 @@ class ReportScheduleEndpoint(ReportEndpoint):
     def put(self, request, slug, report_id):
         """Whoever saves it becomes its owner, so an admin takes over by saving it.
 
-        Only an admin's yes sends it outside the team, so a member who changes the rest leaves the owner as it is.
+        It takes someone who sees all money to send it outside the team, so whoever else changes the rest leaves the owner as it is.
         """
         with transaction.atomic():
             report = self.editable_report(slug, report_id)
