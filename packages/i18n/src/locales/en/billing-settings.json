@@ -179,7 +179,7 @@
       "nobody": "Nobody yet. Turn on \"Handles invoices\" for someone.",
       "go_to_people": "Go to People",
       "credit_title": "Paid too much",
-      "credit": "You're keeping {amount} for their next invoice. For now, you take it off yourself.",
+      "credit": "You're keeping {amount}. We take it off their next invoice.",
       "missing": {
         "address": "Add their address.",
         "recipient": "Pick someone who gets their invoices.",

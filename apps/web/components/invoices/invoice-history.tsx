@@ -48,6 +48,19 @@ export function InvoiceHistory({ workspaceSlug, invoiceId, currency }: Props) {
     number: t("invoices.history.number"),
     send_on: t("invoices.history.send_on"),
     credit_note: t("invoices.history.credit_note"),
+    uses_credit: t("payments.draft.credit"),
+    amount: t("payments.history.amount"),
+    refund_answer: t("payments.history.refund_answer"),
+    reminders_paused: t("payments.history.reminders_paused"),
+  };
+  const answers: Record<string, string> = {
+    credit: t("payments.card.answers.credit"),
+    to_pay: t("payments.card.answers.to_pay"),
+  };
+  const pauses: Record<string, string> = {
+    person: t("payments.history.paused_by.person"),
+    refund: t("payments.history.paused_by.refund"),
+    dispute: t("payments.history.paused_by.dispute"),
   };
   const groups: Record<TInvoiceGroup, string> = {
     line: t("invoices.group.line"),
@@ -65,6 +78,9 @@ export function InvoiceHistory({ workspaceSlug, invoiceId, currency }: Props) {
     line_discount: formatNumber(formatPercent),
     discount: formatNumber(formatPercent),
     group_by: (value) => groups[value as TInvoiceGroup],
+    amount: formatNumber((value) => formatMoney(value, currency)),
+    refund_answer: (value) => answers[String(value)],
+    reminders_paused: (value) => pauses[String(value)],
   };
 
   return (

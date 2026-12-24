@@ -38,7 +38,7 @@
       "clients": "Who you work for, their requests, and what they see in the portal.",
       "time": "A timer and the hours behind every work item.",
       "budgets": "What was sold, what's used and what's left.",
-      "billing": "Invoices from your budgets, and credit notes.",
+      "billing": "Invoices from your budgets, card payments and reminders.",
       "sales": "Deals that turn into budgets.",
       "planning": "Who works on what in the coming weeks.",
       "time_off": "Holidays and sick days, asked for and approved in one place.",

@@ -56,6 +56,8 @@ type Props = {
   /** What this wizard is for. Shown at the top, and read out when it opens. */
   title: string;
   steps: TWizardStep[];
+  /** The question to open with, for people who were halfway. The first one without it. */
+  startAt?: string;
   submitLabel: string;
   /** Finish. Resolves with an error to show, or with nothing when all went well. */
   onSubmit: () => Promise<TWizardError | undefined>;
@@ -107,12 +109,17 @@ function DoneMark() {
 function WizardContent(
   props: Omit<Props, "isOpen" | "onClose" | "onClosed"> & { isDone: boolean; onDone: () => void; onLeave: () => void }
 ) {
-  const { title, steps, submitLabel, onSubmit, wait, done, isDone, onDone, onLeave } = props;
+  const { title, steps, startAt, submitLabel, onSubmit, wait, done, isDone, onDone, onLeave } = props;
   // refs
   const stepRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   // states
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() =>
+    Math.max(
+      0,
+      steps.findIndex(({ id: stepId }) => stepId === startAt)
+    )
+  );
   const [direction, setDirection] = useState<1 | -1>(1);
   const [isLeaving, setIsLeaving] = useState(false);
   const [isChecked, setIsChecked] = useState(false);

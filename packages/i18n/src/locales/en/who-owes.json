@@ -1,0 +1,63 @@
+{
+  "who_owes": {
+    "drafts": "Drafts",
+    "open": "Open",
+    "overdue": "Overdue",
+    "paid": "Paid",
+    "paid_period": "Paid this period",
+    "all": "All",
+    "totals": "What's open and paid",
+    "totals_in": "Invoices in {currency}",
+    "count": "{count, plural, one {# invoice} other {# invoices}}",
+    "tab": "{name}, {count, plural, one {# invoice} other {# invoices}}",
+    "totals_failed": "The totals didn't load.",
+    "ages": "How long it's open",
+    "age": {
+      "not_due": "Not due yet",
+      "up_to_30": "1 to 30 days late",
+      "up_to_60": "31 to 60 days late",
+      "older": "More than 60 days late"
+    },
+    "show_age": "Show invoices: {name}, {amount}",
+    "period": "Period",
+    "periods": {
+      "all": "All time",
+      "this_month": "This month",
+      "last_month": "Last month",
+      "this_quarter": "This quarter",
+      "last_quarter": "Last quarter",
+      "this_year": "This year",
+      "last_year": "Last year",
+      "own": "Own dates"
+    },
+    "from": "From",
+    "to": "To",
+    "pick_day": "Pick a day",
+    "clear": "Clear filters",
+    "nothing": "Nothing here for this period.",
+    "nothing_filtered": "No invoices fit these filters.",
+    "empty_title": "No invoices yet",
+    "empty_description": "Budgets with something to bill show up under Ready to invoice.",
+    "left": "Left",
+    "amount": "Amount",
+    "on_its_way": "On its way",
+    "on_its_way_amount": "{amount} on its way",
+    "question": "What was this refund?",
+    "export": {
+      "action": "Export for the bookkeeper",
+      "title": "Export for the bookkeeper",
+      "description": "A file with your invoices, payments and PDFs of the time you pick.",
+      "make": "Make the file",
+      "dates_required": "Pick both days.",
+      "making": "Making your file",
+      "making_hint": "You can leave this page. Come back here to download it.",
+      "ready": "Your file is ready",
+      "ready_count": "{count, plural, =0 {No invoices from {from} to {to}} one {# invoice from {from} to {to}} other {# invoices from {from} to {to}}}",
+      "kept": "We keep it for a week.",
+      "download": "Download",
+      "again": "Make another one",
+      "failed": "We couldn't make your file. Try again.",
+      "gone": "That file isn't there anymore. Make a new one."
+    }
+  }
+}

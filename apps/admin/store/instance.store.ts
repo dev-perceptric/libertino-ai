@@ -38,7 +38,7 @@ export interface IInstanceStore {
   updateInstanceInfo: (data: Partial<IInstance>) => Promise<IInstance | undefined>;
   fetchInstanceAdmins: () => Promise<IInstanceAdmin[] | undefined>;
   fetchInstanceConfigurations: () => Promise<IInstanceConfiguration[] | undefined>;
-  updateInstanceConfigurations: (data: Partial<IFormattedInstanceConfiguration>) => Promise<IInstanceConfiguration[]>;
+  updateInstanceConfigurations: (data: TConfigurationChange) => Promise<IInstanceConfiguration[]>;
   disableEmail: () => Promise<void>;
 }
 
@@ -179,7 +179,7 @@ export class InstanceStore implements IInstanceStore {
    * @description updating instance configurations
    * @param data
    */
-  updateInstanceConfigurations = async (data: Partial<IFormattedInstanceConfiguration>) => {
+  updateInstanceConfigurations = async (data: TConfigurationChange) => {
     try {
       const response = await this.instanceService.updateConfigurations(data);
       runInAction(() => {

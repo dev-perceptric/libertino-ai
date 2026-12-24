@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 // plane imports
 import { Banner } from "@makeplane/propel/components/banner";
 import { Button } from "@makeplane/propel/components/button";
@@ -19,6 +20,7 @@ import { SUPPORTED_LANGUAGES, useTranslation } from "@plane/i18n";
 import type { TBillingSettings, TBillingSettingsPayload } from "@plane/types";
 // components
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
+import { AFTER_ONLINE } from "@/components/payments/account/from-setup";
 import { RecordActivityList } from "@/components/record-activity/record-activity-list";
 import { WorkspaceSettingsPageFrame } from "@/components/settings/workspace/page-frame";
 // hooks
@@ -282,6 +284,10 @@ export const BillingPage = observer(function BillingPage(props: { workspaceSlug:
   // states
   const [isSampleOpen, setIsSampleOpen] = useState(false);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
+  // router
+  const router = useRouter();
+  // Back from Stripe, in the middle of the questions
+  const isHalfway = useSearchParams().has("setup");
   // store hooks
   const { currentWorkspace } = useWorkspace();
   // hooks
@@ -404,7 +410,15 @@ export const BillingPage = observer(function BillingPage(props: { workspaceSlug:
       }
     >
       {renderContent()}
-      <SetupWizard workspaceSlug={workspaceSlug} isOpen={isWizardOpen} onClose={() => setIsWizardOpen(false)} />
+      <SetupWizard
+        workspaceSlug={workspaceSlug}
+        isOpen={isWizardOpen || isHalfway}
+        startAt={isHalfway ? AFTER_ONLINE : undefined}
+        onClose={() => {
+          setIsWizardOpen(false);
+          if (isHalfway) router.replace(`/${workspaceSlug}/settings/billing/`);
+        }}
+      />
     </WorkspaceSettingsPageFrame>
   );
 });

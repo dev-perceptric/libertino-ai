@@ -17,10 +17,12 @@ import type { TBillingSettings, TClientCompany, TNumberSeries, TTaxRate } from "
 import { PortalListLoader } from "@/components/client-portal/portal/load-states";
 import { getErrorMessage, looksLikeEmail } from "@/components/client-portal/team/helper";
 import { getNumberExample, PREFIX, WHOLE_NUMBER } from "@/components/number-series/helper";
+import { AFTER_ONLINE, rememberSetup } from "@/components/payments/account/from-setup";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { billingService, useBillingSettings, useTaxRates } from "@/hooks/use-billing";
 import { useClients } from "@/hooks/use-clients";
+import { paymentsService, usePaymentAccount } from "@/hooks/use-payments";
 // services
 import { ClientsService } from "@/services/client-portal";
 import { NumberSeriesService } from "@/services/number-series.service";
@@ -41,7 +43,13 @@ const numberSeriesService = new NumberSeriesService();
 const OTHER_DAYS = "other";
 const DEFAULT_DAYS = "30";
 
-type TProps = { workspaceSlug: string; isOpen: boolean; onClose: () => void };
+type TProps = {
+  workspaceSlug: string;
+  isOpen: boolean;
+  onClose: () => void;
+  /** The question to go on with, for someone who was at Stripe in between */
+  startAt?: string;
+};
 
 type TStepsProps = TProps & {
   settings: TBillingSettings;
@@ -49,11 +57,13 @@ type TStepsProps = TProps & {
   series: TNumberSeries;
   year: number;
   clients: TClientCompany[];
+  /** This server has Stripe keys, and nobody connected an account yet */
+  canConnect: boolean;
   onRestart: () => void;
 };
 
 const SetupSteps = observer(function SetupSteps(props: TStepsProps) {
-  const { workspaceSlug, isOpen, onClose, onRestart, settings, rate, series, year, clients } = props;
+  const { workspaceSlug, isOpen, onClose, onRestart, startAt, settings, rate, series, year, clients, canConnect } = props;
   // states
   const [legalName, setLegalName] = useState(settings.legal_name);
   const [companyNumber, setCompanyNumber] = useState(settings.company_number);
@@ -71,6 +81,7 @@ const SetupSteps = observer(function SetupSteps(props: TStepsProps) {
   const [prefix, setPrefix] = useState(series.prefix);
   const [nextNumber, setNextNumber] = useState(String(series.next_number));
   const [picks, setPicks] = useState<Record<string, TPersonPick>>({});
+  const [online, setOnline] = useState<"connect" | "later" | undefined>();
   // store hooks
   const { currentWorkspace } = useWorkspace();
   // hooks
@@ -151,6 +162,19 @@ const SetupSteps = observer(function SetupSteps(props: TStepsProps) {
       }
     } finally {
       await mutateClients();
+    }
+  };
+
+  const goToStripe = async (): Promise<string | undefined> => {
+    try {
+      const { url } = await paymentsService.connect(workspaceSlug);
+      if (!url) return undefined;
+      rememberSetup(workspaceSlug);
+      window.location.assign(url);
+      // The page goes away, so the button stays busy until then
+      return await new Promise(() => undefined);
+    } catch (problem) {
+      return getErrorMessage(problem, tryAgain);
     }
   };
 
@@ -351,8 +375,29 @@ const SetupSteps = observer(function SetupSteps(props: TStepsProps) {
           },
         ]
       : []),
+    ...(canConnect
+      ? [
+          {
+            id: "online",
+            title: t("payments.wizard.question"),
+            description: t("payments.wizard.description"),
+            canSkip: !online,
+            onContinue: online === "connect" ? goToStripe : undefined,
+            content: (
+              <WizardChoices
+                options={[
+                  { value: "connect", label: t("payments.account.connect") },
+                  { value: "later", label: t("payments.wizard.later"), description: t("payments.wizard.later_hint") },
+                ]}
+                value={online}
+                onChange={(value) => setOnline(value === "connect" ? "connect" : "later")}
+              />
+            ),
+          },
+        ]
+      : []),
     {
-      id: "numbers",
+      id: AFTER_ONLINE,
       title: t("billing_settings.wizard.numbers_question"),
       description: t("billing_settings.wizard.numbers_description"),
       shortcut: "enter",
@@ -431,6 +476,7 @@ const SetupSteps = observer(function SetupSteps(props: TStepsProps) {
       isOpen={isOpen}
       title={t("billing_settings.wizard.title")}
       steps={steps}
+      startAt={startAt}
       submitLabel={t("billing_settings.wizard.finish")}
       onSubmit={() => Promise.resolve(undefined)}
       onClose={onClose}
@@ -464,15 +510,17 @@ const SetupSteps = observer(function SetupSteps(props: TStepsProps) {
 
 /** The questions to answer before the first invoice. Every answer is kept, so people can stop halfway and go on later. */
 export const SetupWizard = observer(function SetupWizard(props: TProps) {
-  const { workspaceSlug, isOpen, onClose } = props;
+  const { workspaceSlug, isOpen, onClose, startAt } = props;
   // hooks
   const { run, restart } = useWizardRun();
   const { data: settings } = useBillingSettings(workspaceSlug);
   const { data: rates } = useTaxRates(workspaceSlug);
   const { series, year } = useNextNumber(workspaceSlug, true);
   const { data: clients } = useClients(workspaceSlug);
+  const { data: account, error: accountError } = usePaymentAccount(workspaceSlug);
 
-  if (!settings || !rates || !series) return isOpen ? <PortalListLoader /> : null;
+  // Without an answer about Stripe the other questions still work
+  if (!settings || !rates || !series || !(account || accountError)) return isOpen ? <PortalListLoader /> : null;
   return (
     <SetupSteps
       key={run}
@@ -480,6 +528,8 @@ export const SetupWizard = observer(function SetupWizard(props: TProps) {
       isOpen={isOpen}
       onClose={onClose}
       onRestart={restart}
+      startAt={startAt}
+      canConnect={Boolean(account?.is_offered && !account.state)}
       settings={settings}
       rate={rates.find(({ is_default }) => is_default)}
       series={series}

@@ -160,6 +160,23 @@ export const WORKSPACE_SETTINGS: Record<TWorkspaceSettingsTabs, TWorkspaceSettin
     module: "billing",
     highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/billing/`,
   },
+  "online-payments": {
+    key: "online-payments",
+    i18n_label: "payments.account.title",
+    href: `/settings/online-payments`,
+    access: [EUserWorkspaceRoles.ADMIN],
+    module: "billing",
+    highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/online-payments/`,
+  },
+  reminders: {
+    key: "reminders",
+    i18n_label: "invoice_reminders.title",
+    href: `/settings/reminders`,
+    // Members need access to every amount as well
+    access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
+    module: "billing",
+    highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/reminders/`,
+  },
   automations: {
     key: "automations",
     i18n_label: "automation_rules.title",
@@ -195,6 +212,8 @@ export const GROUPED_WORKSPACE_SETTINGS: Record<WORKSPACE_SETTINGS_CATEGORY, TWo
     WORKSPACE_SETTINGS["numbers"],
     WORKSPACE_SETTINGS["documents"],
     WORKSPACE_SETTINGS["billing"],
+    WORKSPACE_SETTINGS["online-payments"],
+    WORKSPACE_SETTINGS["reminders"],
   ],
   [WORKSPACE_SETTINGS_CATEGORY.TEAM]: [
     WORKSPACE_SETTINGS["working-hours"],

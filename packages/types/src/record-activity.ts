@@ -30,7 +30,7 @@ export type TRecordActivity = {
   /** Empty when nobody did it, such as a daily task. */
   actor: { id: string; name: string; avatar_url: string | null } | null;
   at: string;
-  source: "app" | "api" | "bulk" | "import" | "template" | "rule";
+  source: "app" | "api" | "bulk" | "import" | "template" | "rule" | "schedule";
 };
 
 export type TRecordActivityPage = { total: number; results: TRecordActivity[] };

@@ -283,7 +283,10 @@ def pay_state(invoice) -> dict:
     that's only ours."""
     currency, stand = invoice.currency, settled([invoice])[invoice.id]
     account, least = account_of(invoice.workspace), stripe_gate.smallest(currency)
-    waiting = _payments(invoice, kind=PaymentKind.PAYMENT, state=PaymentState.WAITING).order_by("created_at").first()
+    tries = list(_payments(invoice, kind=PaymentKind.PAYMENT).order_by("created_at"))
+    waiting = next((row for row in tries if row.state == PaymentState.WAITING), None)
+    # Only the last one. After another payment it's old news
+    failed = tries[-1] if tries and tries[-1].state == PaymentState.FAILED else None
     left = stand.still_to_pay
     if stand.state == InvoiceState.CREDITED:
         why_not = "credited"
@@ -316,6 +319,7 @@ def pay_state(invoice) -> dict:
             for row in done.order_by("date", "created_at")
         ],
         "on_its_way": waiting and {"amount": amount(waiting.amount), "date": waiting.date.isoformat()},
+        "failed": failed and {"amount": amount(failed.amount), "date": failed.date.isoformat()},
         "agency": portal_settings_data(invoice.workspace)["name"],
     }
 
