@@ -93,7 +93,7 @@ export const useAnswerCell = () => {
   );
 };
 
-const NUMBERS: readonly TAnswerColumnKind[] = new Set(["minutes", "number", "percent", "money"]);
+const NUMBERS: ReadonlySet<TAnswerColumnKind> = new Set(["minutes", "number", "percent", "money"]);
 
 export const isNumberColumn = ({ kind }: TAnswerColumn): boolean => NUMBERS.has(kind);
 

@@ -21,6 +21,7 @@ import { useTranslation } from "@plane/i18n";
 import { AnswersGrid } from "@/components/answers/answers-grid";
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
+import { ClientReportsLink } from "@/components/client-reports/reports-link";
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
@@ -187,6 +188,7 @@ export const ReportsPage = observer(function ReportsPage(props: { workspaceSlug:
       <ContentWrapper>
         <div className="flex min-h-full flex-col gap-6 px-page-x py-6">
           <AnswersGrid workspaceSlug={workspaceSlug} />
+          <ClientReportsLink workspaceSlug={workspaceSlug} />
           {isFirstTime ? (
             <EmptyStateDetailed
               align="center"

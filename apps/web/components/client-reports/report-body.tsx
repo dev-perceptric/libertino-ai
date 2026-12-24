@@ -182,22 +182,26 @@ function HoursLine({ line, currency, isMonth }: { line: TClientReportLine; curre
       {isHours && typeof available === "number" && (
         <BudgetBar used={soFar + (extra ?? 0)} total={available} label={`${name}: ${hours}`} />
       )}
-      <span className="text-caption-md-regular text-tertiary tabular-nums">{[hours, ...amounts].join(" · ")}</span>
+      <span className="flex flex-col gap-0.5 text-caption-md-regular text-tertiary tabular-nums">
+        <span>{hours}</span>
+        {amounts.length > 0 && <span>{amounts.join(" · ")}</span>}
+      </span>
     </li>
   );
 }
 
 type THoursPart = Extract<TClientReportPart, { key: "hours" }>;
 
+/** A retainer has a row for each of its months. */
+const getBudgetKey = ({ id, first }: TClientReportBudget) => `${id}:${first ?? ""}`;
+
 function HoursRows({ part, ...shared }: TShared & { part: THoursPart }) {
   // hooks
   const getSpanName = useSpanName();
 
-  const getKey = ({ id, first }: TClientReportBudget) => `${id}:${first ?? ""}`;
-
   return part.budgets.map((budget) => (
     <ReportRow
-      key={getKey(budget)}
+      key={getBudgetKey(budget)}
       {...shared}
       part={part}
       row={budget}
@@ -298,7 +302,7 @@ export function ReportBody(props: Props) {
         (text && <p className="text-body-md-regular wrap-anywhere whitespace-pre-wrap text-primary">{text}</p>)}
       {parts.map((part) => (
         <section key={part.key} className="flex flex-col gap-1">
-          <h2 className="text-body-md-semibold break-after-avoid text-primary">
+          <h2 className="break-after-avoid text-body-md-semibold text-primary">
             {t(`client_reports.part.${part.key}`)}
           </h2>
           {part.key === "invoices" && asOf && (
