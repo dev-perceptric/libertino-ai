@@ -1,0 +1,115 @@
+{
+  "invoice_reminders": {
+    "title": "Przypomnienia",
+    "description": "E-maile do klientów z niezapłaconymi fakturami. Kończą się, gdy tylko faktura jest opłacona.",
+    "ask_admin": "Aby zmienić przypomnienia, należy poprosić administratora.",
+    "changes_count": "Zmiany obowiązują dla faktur wysłanych od teraz.",
+    "plan": {
+      "add": "Dodaj plan",
+      "title_new": "Nowy plan",
+      "title_change": "Zmień {name}",
+      "change": "Zmień",
+      "delete": "Usuń",
+      "delete_title": "Usunąć {name}?",
+      "delete_description": "Klienci z tym planem otrzymają zwykły plan od następnej faktury.",
+      "usual": "Zwykły plan",
+      "make_usual": "Ustaw jako zwykły plan",
+      "make_usual_hint": "Otrzymuje go każdy klient bez własnego planu.",
+      "clients": "{count, plural, =0 {Brak klientów} one {# klient} few {# klientów} many {# klientów} other {# klienta}}",
+      "name": "Nazwa",
+      "name_required": "Proszę podać nazwę.",
+      "asks_first": "Pokaż mi każde przypomnienie przed wysłaniem",
+      "asks_first_hint": "Czekają na stronie Faktury, aż zostaną wysłane.",
+      "asks_first_on": "Każde przypomnienie jest widoczne przed wysłaniem",
+      "step": "Przypomnienie {number}",
+      "days": "Dni",
+      "side": "Przed lub po",
+      "before": "dni przed terminem płatności",
+      "after": "dni po terminie płatności",
+      "days_wrong": "Proszę wpisać liczbę całkowitą, do 30 przed lub 120 po.",
+      "subject": "Temat",
+      "subject_required": "Proszę wpisać temat.",
+      "text": "Treść",
+      "text_required": "Proszę wpisać temat i treść.",
+      "body_required": "Proszę wpisać treść.",
+      "words": "Można użyć {words}. Wstawimy prawdziwe dane.",
+      "add_step": "Dodaj przypomnienie",
+      "remove_step": "Usuń przypomnienie {number}",
+      "preview": "Jak to wygląda",
+      "sample_client": "Państwa klient",
+      "saved": "Plan jest zapisany",
+      "failed": "Nie zapisano zmian",
+      "weekend": "W weekend lub święto przypomnienie wychodzi w następny dzień roboczy, o 9:00 czasu klienta."
+    },
+    "client": {
+      "title": "Przypomnienia",
+      "description": "Co otrzymuje klient, gdy faktura pozostaje niezapłacona.",
+      "plan": "Plan przypomnień",
+      "usual": "Jak zwykle ({name})",
+      "none": "Bez przypomnień",
+      "timezone": "Strefa czasowa",
+      "timezone_ours": "Taka jak Państwa ({timezone})",
+      "timezone_hint": "Dzięki temu przypomnienia docierają tam rano.",
+      "timezone_other": "Inna strefa czasowa"
+    },
+    "invoice": {
+      "title": "Przypomnienia",
+      "next": "Następne przypomnienie: {date}",
+      "waiting": "Przypomnienie czeka na Państwa decyzję od {date}",
+      "none": "Brak zaplanowanych przypomnień.",
+      "off": "Bez przypomnień dla {client}",
+      "skip": "Pomiń",
+      "skip_title": "Pominąć przypomnienie z {date}?",
+      "skip_description": "Kolejne i tak zostaną wysłane.",
+      "send": "Wyślij",
+      "send_now": "Wyślij jedno teraz",
+      "pause": "Wstrzymaj",
+      "resume": "Wznów",
+      "paused": {
+        "person": "Wstrzymane. Nic nie wyjdzie do czasu wznowienia.",
+        "refund": "Wstrzymane do czasu podania, czego dotyczył zwrot.",
+        "dispute": "Wstrzymane, dopóki bank klienta bada płatność."
+      },
+      "all": "Wszystkie przypomnienia",
+      "sent_on": "Wysłano {date}",
+      "sent_amount": "Wysłano {date}, na kwotę {amount}",
+      "skipped": {
+        "person": "Pominięto ręcznie",
+        "paid": "Pominięto, faktura była opłacona",
+        "on_its_way": "Pominięto, płatność była w drodze",
+        "credited": "Pominięto, faktura została skorygowana",
+        "paused": "Pominięto, przypomnienia były wstrzymane",
+        "passed": "Pominięto, termin już minął",
+        "no_address": "Pominięto, nikt tam nie otrzymuje faktur"
+      },
+      "failed": "Nie udało się",
+      "sent": "Przypomnienie zostało wysłane"
+    },
+    "now": {
+      "title": "Wyślij przypomnienie teraz",
+      "to": "Trafi do: {addresses}",
+      "nobody": "Nikt w {client} nie otrzymuje jeszcze faktur.",
+      "send": "Wyślij"
+    },
+    "send": {
+      "planned": "Przypomnienia: {dates}",
+      "none": "Bez przypomnień dla {client}",
+      "all_passed": "Bez przypomnień. Ich terminy już minęły."
+    },
+    "waiting": {
+      "read": "Przeczytaj",
+      "title": "{count, plural, one {# przypomnienie czeka na wysłanie} few {# przypomnienia czekają na wysłanie} many {# przypomnień czeka na wysłanie} other {# przypomnienia czeka na wysłanie}}",
+      "row": "{client}, do zapłaty {amount}",
+      "send": "Wyślij przypomnienie o {number}",
+      "skip": "Pomiń przypomnienie o {number}",
+      "skip_title": "Pominąć przypomnienie o {number}?",
+      "skipped": "Przypomnienie zostało pominięte",
+      "none": "Żadne przypomnienia nie czekają."
+    },
+    "moment": {
+      "on": "W dniu terminu płatności",
+      "before": "{count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} przed terminem płatności",
+      "after": "{count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} po terminie płatności"
+    }
+  }
+}

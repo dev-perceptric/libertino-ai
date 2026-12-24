@@ -6,7 +6,7 @@
 
 // plane imports
 import { API_BASE_URL } from "@plane/constants";
-import type { TPortalInvoice, TPortalInvoiceRow } from "@plane/types";
+import type { TClientPaymentPlan, TClientPay, TPortalInvoice, TPortalInvoiceListRow } from "@plane/types";
 // helpers
 import { readApi } from "@/helpers/api-answer.helper";
 // services
@@ -38,8 +38,26 @@ export class PortalInvoiceService extends APIService {
   invoices(
     slug: string,
     params: { offset: number; limit: number; due?: 1; preview?: string }
-  ): Promise<{ results: TPortalInvoiceRow[]; total: number }> {
+  ): Promise<{ results: TPortalInvoiceListRow[]; total: number }> {
     return readApi(this.get(`/api/portal/${slug}/invoices/`, { params }));
+  }
+
+  /** When and what they pay for fixed prices in parts. */
+  plans(slug: string, preview?: string): Promise<{ results: TClientPaymentPlan[]; total: number }> {
+    return readApi(this.get(`/api/portal/${slug}/payment-plans/`, { params: { preview } }));
+  }
+
+  /** What they can pay online now. Back from the payment page it asks Stripe first. */
+  payState(source: TInvoiceSource, isBack = false): Promise<TClientPay> {
+    const { params, ...config } = { params: {}, ...this.config(source) };
+    return readApi(
+      this.get(this.at(source, "pay/"), { ...config, params: { ...params, returned: isBack ? 1 : undefined } })
+    );
+  }
+
+  /** The address of the payment page. Without an amount it's for everything that's left. */
+  pay(source: TInvoiceSource, amount?: string): Promise<{ url: string }> {
+    return readApi(this.post(this.at(source, "pay/"), amount ? { amount } : {}, this.config(source)));
   }
 
   invoice(source: TInvoiceSource): Promise<TPortalInvoice> {

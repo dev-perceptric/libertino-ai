@@ -28,7 +28,7 @@ from plane.utils.documents import DocumentError, document_response
 from plane.utils.invoice_files import files_of
 from plane.utils.invoices import InvoiceConflict
 from plane.utils.modules import module_on
-from plane.utils.payments import settled
+from plane.utils.online_payments import payable
 from plane.utils.portal_invoices import (
     ask,
     client_invoice_data,
@@ -37,6 +37,7 @@ from plane.utils.portal_invoices import (
     linked_invoice,
     mark_opened,
     readable_companies,
+    standings,
     still_due,
 )
 
@@ -76,7 +77,7 @@ class ClientInvoiceViews(PlainErrors):
 
     def page(self):
         invoice = self.get_invoice()
-        stand = None if invoice.is_credit else settled([invoice])[invoice.id]
+        stand = None if invoice.is_credit else standings([invoice])[invoice.id]
         is_preview = getattr(self, "is_preview", False)
         today = today_in(invoice.workspace)
         return Response(
@@ -131,8 +132,12 @@ class PortalInvoicesEndpoint(PortalInvoiceBaseView):
             # What has to be paid first comes first
             invoices = still_due(invoices).order_by("due_date", "sent_at", "id")
         page, today = list(invoices[asked_page(request)]), today_in(self.workspace)
-        stands = settled([invoice for invoice in page if not invoice.is_credit])
-        rows = [client_row(invoice, stands.get(invoice.id), today) for invoice in page]
+        to_pay = [invoice for invoice in page if not invoice.is_credit]
+        stands = standings(to_pay)
+        can_pay = payable(self.workspace, to_pay, {key: stand.settled for key, stand in stands.items()})
+        rows = [
+            {**client_row(invoice, stands.get(invoice.id), today), "can_pay": invoice.id in can_pay} for invoice in page
+        ]
         return Response({"results": rows, "total": invoices.count()})
 
 

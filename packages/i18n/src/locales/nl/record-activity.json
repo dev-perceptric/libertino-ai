@@ -32,6 +32,16 @@
       "opened": "{name} heeft dit geopend",
       "credited": "{name} heeft dit gecrediteerd",
       "scheduled": "{name} heeft de verzending gepland",
+      "payment_recorded": "{name} heeft een betaling vastgelegd",
+      "payment_changed": "{name} heeft een betaling gewijzigd",
+      "payment_removed": "{name} heeft een betaling verwijderd",
+      "refund_answered": "{name} heeft gezegd waar de terugbetaling voor was",
+      "refunded": "Er ging geld terug naar de klant",
+      "credit_used": "Er is tegoed gebruikt om dit te betalen",
+      "written_off": "{name} heeft de rest afgeschreven",
+      "paid": "Dit is betaald",
+      "failed": "Een betaling is niet gelukt",
+      "late": "Dit is nu te laat",
       "reminded": "{name} heeft een herinnering gestuurd",
       "accepted": "{name} heeft dit geaccepteerd",
       "declined": "{name} heeft dit afgewezen",
@@ -73,6 +83,7 @@
       "time_week": "Verstuurd, goedgekeurd of teruggestuurd",
       "proposal": "Verstuurd, geopend of beantwoord door een klant",
       "client_report": "Gemaakt, gewijzigd of gepubliceerd"
-    }
+    },
+    "by_schedule": "vanzelf"
   }
 }

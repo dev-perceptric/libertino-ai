@@ -7,6 +7,7 @@
 // plane imports
 import {
   AiStarFourOutline,
+  CardOutline,
   ImageOutline,
   LockOutline,
   MailOutline,
@@ -16,7 +17,7 @@ import {
 // types
 import type { TSidebarMenuItem } from "./types";
 
-export type TCoreSidebarMenuKey = "general" | "email" | "workspace" | "authentication" | "ai" | "image";
+export type TCoreSidebarMenuKey = "general" | "email" | "workspace" | "authentication" | "ai" | "payments" | "image";
 
 export const coreSidebarMenuLinks: Record<TCoreSidebarMenuKey, TSidebarMenuItem> = {
   general: {
@@ -49,6 +50,13 @@ export const coreSidebarMenuLinks: Record<TCoreSidebarMenuKey, TSidebarMenuItem>
     // i18n-ignore: this whole menu is only in English
     description: "Offer a key that workspaces can use.",
     href: `/ai/`,
+  },
+  payments: {
+    Icon: CardOutline,
+    name: "Payments",
+    // i18n-ignore: this whole menu is only in English
+    description: "Let clients pay invoices online.",
+    href: `/payments/`,
   },
   image: {
     Icon: ImageOutline,

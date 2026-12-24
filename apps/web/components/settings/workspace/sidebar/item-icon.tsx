@@ -8,8 +8,10 @@ import type { IconGlyph } from "@makeplane/propel/components/icon";
 import {
   ApproverOutline,
   AiStar1Outline,
+  AutoReminderOutline,
   BuildingOutline,
   CalendarOutline,
+  CardOutline,
   ClockOutline,
   DollarOutline,
   ExportOutline,
@@ -50,4 +52,6 @@ export const WORKSPACE_SETTINGS_ICONS: Record<TWorkspaceSettingsTabs, IconGlyph 
   automations: TriggerOutline,
   "time-off": GlobeOutline,
   billing: ReceiptOutline,
+  "online-payments": CardOutline,
+  reminders: AutoReminderOutline,
 };

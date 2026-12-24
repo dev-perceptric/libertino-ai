@@ -15,6 +15,7 @@ import type { TPortalItem } from "@plane/types";
 // components
 import { LoadErrorRow } from "@/components/common/load-error-row";
 import { PageHead } from "@/components/core/page-title";
+import { PortalPaymentPlans } from "@/components/payments/client/payment-plans";
 import { AcceptedNotice } from "@/components/proposals/portal/accepted";
 import { useOpenProposals } from "@/components/proposals/portal/use-portal-proposals";
 import { OpenProposals } from "@/components/proposals/portal/waiting";
@@ -106,6 +107,8 @@ export function PortalHome() {
               {proposals.others?.length ? <OpenProposals proposals={proposals.others} /> : undefined}
             </HomeSection>
           )}
+          {/* With invoices, it's next to them */}
+          {!portal.sections.includes("invoices") && <PortalPaymentPlans />}
           <PortalUpdates />
           {isLoading ? (
             <PortalListLoader />

@@ -32,6 +32,16 @@
       "opened": "{name} hat das geöffnet",
       "credited": "{name} hat das gutgeschrieben",
       "scheduled": "{name} hat den Versand geplant",
+      "payment_recorded": "{name} hat eine Zahlung erfasst",
+      "payment_changed": "{name} hat eine Zahlung geändert",
+      "payment_removed": "{name} hat eine Zahlung entfernt",
+      "refund_answered": "{name} hat angegeben, wofür die Rückzahlung war",
+      "refunded": "Geld ging an den Kunden zurück",
+      "credit_used": "Guthaben wurde zum Bezahlen verwendet",
+      "written_off": "{name} hat den Rest abgeschrieben",
+      "paid": "Das ist bezahlt",
+      "failed": "Eine Zahlung ist nicht durchgegangen",
+      "late": "Das ist jetzt überfällig",
       "reminded": "{name} hat eine Erinnerung gesendet",
       "accepted": "{name} hat das angenommen",
       "declined": "{name} hat das abgelehnt",
@@ -73,6 +83,7 @@
       "time_week": "Gesendet, genehmigt oder zurückgegeben",
       "proposal": "Gesendet, geöffnet oder von einem Kunden beantwortet",
       "client_report": "Erstellt, geändert oder veröffentlicht"
-    }
+    },
+    "by_schedule": "von selbst"
   }
 }

@@ -311,13 +311,12 @@ class TestRefunds:
         """Table A, row 17."""
         credit(admin, invoice, 200, "refund")
         assert where(invoice) == ("0.00", "paid", "0.00")
-        promised = Payment.objects.get(kind="refund")
         refund = stripe.give_back(paid, 200, state="waiting")
         tell(REFUND, refund)
         # It counts already while Stripe's is on its way
         assert where(invoice) == ("0.00", "paid", "0.00")
-        promised.refresh_from_db()
-        assert (promised.stripe_id, promised.state, open_question(invoice)) == (refund, "done", None)
+        row = Payment.objects.get(kind="refund")
+        assert (row.stripe_id, row.state, open_question(invoice)) == (refund, "done", None)
         stripe.give_back(paid, 200, refund=refund)
         tell("refund.updated", refund)
         assert Payment.objects.filter(kind="refund").count() == 1
@@ -329,8 +328,10 @@ class TestRefunds:
     def test_a_promised_refund_of_another_amount(self, admin, invoice, stripe, tell, paid):
         credit(admin, invoice, 200, "refund")
         tell(REFUND, stripe.give_back(paid, 150))
-        assert Payment.objects.filter(kind="refund").count() == 2
-        assert (open_question(invoice).amount, where(invoice)[0]) == (150, "150.00")
+        # The rest is still to do
+        found = Payment.objects.filter(kind="refund").order_by("amount").values_list("amount", "stripe_id")
+        assert [(amount, bool(stripe_id)) for amount, stripe_id in found] == [(50, False), (150, True)]
+        assert (open_question(invoice), where(invoice)) == (None, ("0.00", "paid", "0.00"))
 
     def test_never_more_than_was_paid(self, invoice, stripe, tell, paid):
         tell(REFUND, stripe.give_back(paid, 900))

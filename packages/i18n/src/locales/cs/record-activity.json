@@ -32,6 +32,16 @@
       "opened": "{name}: otevřeno",
       "credited": "{name}: dobropisováno",
       "scheduled": "{name}: odeslání naplánováno",
+      "payment_recorded": "{name}: zaznamenána platba",
+      "payment_changed": "{name}: změněna platba",
+      "payment_removed": "{name}: odebrána platba",
+      "refund_answered": "{name}: uvedeno, za co byly peníze vráceny",
+      "refunded": "Peníze se vrátily klientovi",
+      "credit_used": "K zaplacení byl použit kredit",
+      "written_off": "{name}: odepsán zbytek",
+      "paid": "Je zaplaceno",
+      "failed": "Platba neprošla",
+      "late": "Je po splatnosti",
       "reminded": "{name}: odeslána připomínka",
       "accepted": "{name}: přijato",
       "declined": "{name}: odmítnuto",
@@ -73,6 +83,7 @@
       "time_week": "Odeslané, schválené nebo vrácené",
       "proposal": "Odeslání, otevření nebo odpověď klienta",
       "client_report": "Vytvoření, změna nebo zveřejnění"
-    }
+    },
+    "by_schedule": "automaticky"
   }
 }

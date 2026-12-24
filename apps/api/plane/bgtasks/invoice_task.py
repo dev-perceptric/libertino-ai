@@ -137,7 +137,7 @@ def _mail(invoice, email, attachments):
     from plane.utils.invoices import money_words
 
     workspace, us = invoice.workspace, portal_settings_data(invoice.workspace)["name"]
-    # Credit came off already
+    # Credit came off already, and what was paid on an invoice this one replaces
     to_pay = Decimal(invoice.content.get("to_pay") or invoice.total)
     amount = money_words(abs(to_pay), invoice.currency)
     if invoice.is_credit:
@@ -150,7 +150,8 @@ def _mail(invoice, email, attachments):
         due = invoice.due_date
         body = f"{amount}, to pay by {day_name(due)}, {due.year}." if to_pay else f"{amount}, nothing to pay."
         if invoice.total and not to_pay:
-            body = f"{money_words(invoice.total, invoice.currency)}, paid with your credit. There's nothing to pay."
+            how = "already paid" if invoice.replaces else "paid with your credit"
+            body = f"{money_words(invoice.total, invoice.currency)}, {how}. There's nothing to pay."
         if invoice.replaces:
             body += f" It takes the place of invoice {invoice.replaces.number}, which is credited."
     _send(

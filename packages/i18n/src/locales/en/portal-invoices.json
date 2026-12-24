@@ -8,12 +8,16 @@
     "to_pay_by": "{amount}, to pay by {date}",
     "to_pay": "{amount} to pay",
     "late_by": "{amount}, was due on {date}",
+    "on_its_way": "{amount} is on its way",
+    "on_hold": "Some of your payment was given back",
     "states": {
       "to_pay": "To pay",
       "partly_paid": "Partly paid",
       "paid": "Paid",
       "credited": "Credited",
-      "late": "Late"
+      "late": "Late",
+      "on_its_way": "On its way",
+      "refund": "Refund"
     },
     "paid": "Paid. Thank you.",
     "credited": "Credited, so there's nothing to pay.",

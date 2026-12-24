@@ -1,0 +1,115 @@
+{
+  "invoice_reminders": {
+    "title": "Reminders",
+    "description": "Emails to clients whose invoices are still open. They stop as soon as it's paid.",
+    "ask_admin": "Ask an admin if you need to change reminders.",
+    "changes_count": "Changes count for invoices you send from now on.",
+    "plan": {
+      "add": "Add a plan",
+      "title_new": "New plan",
+      "title_change": "Change {name}",
+      "change": "Change",
+      "delete": "Delete",
+      "delete_title": "Delete {name}?",
+      "delete_description": "Clients who have it get the usual plan from their next invoice on.",
+      "usual": "Usual plan",
+      "make_usual": "Make this the usual plan",
+      "make_usual_hint": "Every client without their own plan gets it.",
+      "clients": "{count, plural, =0 {No clients} one {# client} other {# clients}}",
+      "name": "Name",
+      "name_required": "Give it a name.",
+      "asks_first": "Show me each reminder before it goes",
+      "asks_first_hint": "They wait on the Invoices page until you send them.",
+      "asks_first_on": "You see each one before it goes",
+      "step": "Reminder {number}",
+      "days": "Days",
+      "side": "Before or after",
+      "before": "days before the due date",
+      "after": "days after the due date",
+      "days_wrong": "Fill in a whole number, up to 30 before or 120 after.",
+      "subject": "Subject",
+      "subject_required": "Fill in a subject.",
+      "text": "Text",
+      "text_required": "Fill in a subject and a text.",
+      "body_required": "Fill in a text.",
+      "words": "You can use {words}. We fill in the real ones.",
+      "add_step": "Add a reminder",
+      "remove_step": "Remove reminder {number}",
+      "preview": "How it looks",
+      "sample_client": "Your client",
+      "saved": "Your plan is saved",
+      "failed": "That wasn't saved",
+      "weekend": "On a weekend or holiday it goes out the next working day, at 9:00 their time."
+    },
+    "client": {
+      "title": "Reminders",
+      "description": "What they get when an invoice stays open.",
+      "plan": "Reminder plan",
+      "usual": "As usual ({name})",
+      "none": "No reminders",
+      "timezone": "Timezone",
+      "timezone_ours": "Like yours ({timezone})",
+      "timezone_hint": "So reminders arrive in their morning.",
+      "timezone_other": "Another timezone"
+    },
+    "invoice": {
+      "title": "Reminders",
+      "next": "Next reminder: {date}",
+      "waiting": "A reminder waits for you since {date}",
+      "none": "No reminders planned.",
+      "off": "No reminders for {client}",
+      "skip": "Skip",
+      "skip_title": "Skip the reminder of {date}?",
+      "skip_description": "The ones after it still go out.",
+      "send": "Send",
+      "send_now": "Send one now",
+      "pause": "Pause",
+      "resume": "Resume",
+      "paused": {
+        "person": "Paused. Nothing goes out until you resume.",
+        "refund": "Paused until you've said what the refund was.",
+        "dispute": "Paused while their bank looks into the payment."
+      },
+      "all": "All reminders",
+      "sent_on": "Sent on {date}",
+      "sent_amount": "Sent on {date}, for {amount}",
+      "skipped": {
+        "person": "Skipped by hand",
+        "paid": "Skipped, it was paid",
+        "on_its_way": "Skipped, a payment was on its way",
+        "credited": "Skipped, it was credited",
+        "paused": "Skipped, reminders were paused",
+        "passed": "Skipped, its day had passed",
+        "no_address": "Skipped, nobody there gets invoices"
+      },
+      "failed": "That didn't work",
+      "sent": "The reminder is sent"
+    },
+    "now": {
+      "title": "Send a reminder now",
+      "to": "Goes to {addresses}",
+      "nobody": "Nobody at {client} gets invoices yet.",
+      "send": "Send it"
+    },
+    "send": {
+      "planned": "Reminders: {dates}",
+      "none": "No reminders for {client}",
+      "all_passed": "No reminders. Their days have passed already."
+    },
+    "waiting": {
+      "read": "Read it",
+      "title": "{count, plural, one {# reminder waits for you} other {# reminders wait for you}}",
+      "row": "{client}, {amount} open",
+      "send": "Send the reminder for {number}",
+      "skip": "Skip the reminder for {number}",
+      "skip_title": "Skip the reminder for {number}?",
+      "skipped": "The reminder is skipped",
+      "none": "No reminders are waiting for you."
+    },
+    "moment": {
+      "on": "On the due date",
+      "before": "{count, plural, one {# day} other {# days}} before the due date",
+      "after": "{count, plural, one {# day} other {# days}} after the due date"
+    }
+  }
+}

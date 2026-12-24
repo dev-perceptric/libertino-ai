@@ -179,7 +179,7 @@
       "nobody": "還沒有人。請為某人開啟「負責發票」。",
       "go_to_people": "前往聯絡人",
       "credit_title": "溢付款項",
-      "credit": "您為其下一張發票保留了 {amount}。目前需要您自己扣除。",
+      "credit": "您持有 {amount}。我們會從下一張發票中扣除。",
       "missing": {
         "address": "請新增對方地址。",
         "recipient": "請選擇接收發票的人。",

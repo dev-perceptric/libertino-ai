@@ -1,0 +1,70 @@
+{
+  "who_owes": {
+    "drafts": "Borradores",
+    "open": "Pendientes",
+    "overdue": "Atrasadas",
+    "paid": "Pagadas",
+    "paid_period": "Pagadas en este periodo",
+    "all": "Todas",
+    "totals": "Lo pendiente y lo pagado",
+    "totals_in": "Facturas en {currency}",
+    "count": "{count, plural, one {# factura} other {# facturas}}",
+    "totals_failed": "Los totales no se han cargado.",
+    "ages": "Cuánto tiempo lleva pendiente",
+    "age": {
+      "not_due": "Aún no vence",
+      "up_to_30": "De 1 a 30 días de retraso",
+      "up_to_60": "De 31 a 60 días de retraso",
+      "older": "Más de 60 días de retraso"
+    },
+    "show_age": "Mostrar facturas: {name}, {amount}",
+    "period": "Periodo",
+    "periods": {
+      "all": "Todas las fechas",
+      "this_month": "Este mes",
+      "last_month": "El mes pasado",
+      "this_quarter": "Este trimestre",
+      "last_quarter": "El trimestre pasado",
+      "this_year": "Este año",
+      "last_year": "El año pasado",
+      "own": "Fechas a elegir"
+    },
+    "from": "Desde",
+    "to": "Hasta",
+    "pick_day": "Elija un día",
+    "clear": "Quitar los filtros",
+    "nothing": "Nada aquí en este periodo.",
+    "nothing_filtered": "Ninguna factura encaja con estos filtros.",
+    "empty_title": "Aún no hay facturas",
+    "empty_description": "Los presupuestos con algo que facturar aparecen en Por facturar.",
+    "left": "Pendiente",
+    "left_of": "pendientes de {total}",
+    "amount": "Importe",
+    "on_its_way": "En camino",
+    "on_its_way_amount": "{amount} en camino",
+    "question": "¿Por qué fue este reembolso?",
+    "export": {
+      "action": "Exportar para contabilidad",
+      "title": "Exportar para contabilidad",
+      "description": "Un archivo con sus facturas, pagos y PDF del periodo que elija.",
+      "make": "Crear el archivo",
+      "dates_required": "Elija los dos días.",
+      "making": "Creando su archivo",
+      "making_hint": "Puede salir de esta página. Vuelva aquí para descargarlo.",
+      "ready": "Su archivo está listo",
+      "ready_count": "{count, plural, =0 {Ninguna factura del {from} al {to}} one {# factura del {from} al {to}} other {# facturas del {from} al {to}}}",
+      "kept": "Lo guardamos una semana.",
+      "download": "Descargar",
+      "again": "Crear otro",
+      "failed": "No pudimos crear su archivo. Inténtelo de nuevo.",
+      "gone": "Ese archivo ya no existe. Cree uno nuevo."
+    },
+    "none": {
+      "all": "Aún no hay facturas.",
+      "drafts": "No hay borradores.",
+      "open": "No hay facturas pendientes.",
+      "overdue": "No hay nada atrasado.",
+      "paid": "Aún no hay facturas pagadas."
+    }
+  }
+}

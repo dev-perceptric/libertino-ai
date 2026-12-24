@@ -32,6 +32,16 @@
       "opened": "{name}: otwarto",
       "credited": "{name}: skorygowano",
       "scheduled": "{name}: zaplanowano wysyłkę",
+      "payment_recorded": "{name}: zapisano płatność",
+      "payment_changed": "{name}: zmieniono płatność",
+      "payment_removed": "{name}: usunięto płatność",
+      "refund_answered": "{name}: podano, czego dotyczył zwrot",
+      "refunded": "Pieniądze wróciły do klienta",
+      "credit_used": "Do zapłaty użyto środków klienta",
+      "written_off": "{name}: spisano pozostałą kwotę",
+      "paid": "Zapłacono w całości",
+      "failed": "Płatność nie powiodła się",
+      "late": "Minął termin płatności",
       "reminded": "{name}: wysłano przypomnienie",
       "accepted": "{name}: zaakceptowano",
       "declined": "{name}: odrzucono",
@@ -73,6 +83,7 @@
       "time_week": "Wysłane, zatwierdzone lub odesłane",
       "proposal": "Wysłanie, otwarcie lub odpowiedź klienta",
       "client_report": "Utworzenie, zmiana lub publikacja"
-    }
+    },
+    "by_schedule": "automatycznie"
   }
 }

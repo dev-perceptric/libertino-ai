@@ -7,6 +7,7 @@
 import type { IUserLite } from "../users";
 import type {
   TInstanceAIConfigurationKeys,
+  TInstancePaymentsConfigurationKeys,
   TInstanceEmailConfigurationKeys,
   TInstanceImageConfigurationKeys,
   TInstanceAuthenticationKeys,
@@ -79,6 +80,7 @@ export interface IInstanceAdmin {
 
 export type TInstanceConfigurationKeys =
   | TInstanceAIConfigurationKeys
+  | TInstancePaymentsConfigurationKeys
   | TInstanceEmailConfigurationKeys
   | TInstanceImageConfigurationKeys
   | TInstanceAuthenticationKeys
@@ -90,6 +92,8 @@ export interface IInstanceConfiguration {
   updated_at: string;
   key: TInstanceConfigurationKeys;
   value: string;
+  /** Only for a secret that nobody can read back */
+  is_filled_in?: boolean;
   created_by: string | null;
   updated_by: string | null;
 }
@@ -97,5 +101,8 @@ export interface IInstanceConfiguration {
 export type IFormattedInstanceConfiguration = {
   [key in TInstanceConfigurationKeys]: string;
 };
+
+/** What an admin sends. Nothing takes a stored value away, and empty text on a secret leaves it as it is. */
+export type TConfigurationChange = Partial<Record<TInstanceConfigurationKeys, string | null>>;
 
 export type TLoginMediums = TCoreLoginMediums | TExtendedLoginMediums;

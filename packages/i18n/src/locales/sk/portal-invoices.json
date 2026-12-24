@@ -8,12 +8,16 @@
     "to_pay_by": "{amount}, zaplatiť do {date}",
     "to_pay": "Zostáva zaplatiť {amount}",
     "late_by": "{amount}, splatnosť bola {date}",
+    "on_its_way": "{amount} je na ceste",
+    "on_hold": "Časť vašej platby bola vrátená",
     "states": {
       "to_pay": "Na zaplatenie",
       "partly_paid": "Čiastočne zaplatené",
       "paid": "Zaplatené",
       "credited": "Dobropisované",
-      "late": "Po splatnosti"
+      "late": "Po splatnosti",
+      "on_its_way": "Na ceste",
+      "refund": "Vrátenie peňazí"
     },
     "paid": "Zaplatené. Ďakujeme.",
     "credited": "Dobropisované, takže nie je čo platiť.",

@@ -1,0 +1,115 @@
+{
+  "invoice_reminders": {
+    "title": "Rappels",
+    "description": "E-mails aux clients dont les factures sont encore à payer. Ils s’arrêtent dès que c’est payé.",
+    "ask_admin": "Demandez à un administrateur si vous devez modifier les rappels.",
+    "changes_count": "Les changements valent pour les factures que vous envoyez à partir de maintenant.",
+    "plan": {
+      "add": "Ajouter un plan",
+      "title_new": "Nouveau plan",
+      "title_change": "Modifier {name}",
+      "change": "Modifier",
+      "delete": "Supprimer",
+      "delete_title": "Supprimer {name} ?",
+      "delete_description": "Les clients qui l’ont reçoivent le plan habituel à partir de leur prochaine facture.",
+      "usual": "Plan habituel",
+      "make_usual": "En faire le plan habituel",
+      "make_usual_hint": "Chaque client sans plan à lui le reçoit.",
+      "clients": "{count, plural, =0 {Aucun client} one {# client} many {# clients} other {# clients}}",
+      "name": "Nom",
+      "name_required": "Donnez-lui un nom.",
+      "asks_first": "Me montrer chaque rappel avant son départ",
+      "asks_first_hint": "Ils attendent sur la page Factures jusqu’à ce que vous les envoyiez.",
+      "asks_first_on": "Vous voyez chaque rappel avant son départ",
+      "step": "Rappel {number}",
+      "days": "Jours",
+      "side": "Avant ou après",
+      "before": "jours avant l’échéance",
+      "after": "jours après l’échéance",
+      "days_wrong": "Indiquez un nombre entier, jusqu’à 30 avant ou 120 après.",
+      "subject": "Objet",
+      "subject_required": "Indiquez un objet.",
+      "text": "Texte",
+      "text_required": "Indiquez un objet et un texte.",
+      "body_required": "Indiquez un texte.",
+      "words": "Vous pouvez utiliser {words}. Nous mettons les vraies valeurs.",
+      "add_step": "Ajouter un rappel",
+      "remove_step": "Retirer le rappel {number}",
+      "preview": "Ce que cela donne",
+      "sample_client": "Votre client",
+      "saved": "Votre plan est enregistré",
+      "failed": "Cela n’a pas été enregistré",
+      "weekend": "Le week-end ou un jour férié, il part le jour ouvré suivant, à 9 h, heure du client."
+    },
+    "client": {
+      "title": "Rappels",
+      "description": "Ce que le client reçoit quand une facture reste à payer.",
+      "plan": "Plan de rappels",
+      "usual": "Comme d’habitude ({name})",
+      "none": "Aucun rappel",
+      "timezone": "Fuseau horaire",
+      "timezone_ours": "Comme le vôtre ({timezone})",
+      "timezone_hint": "Pour que les rappels arrivent le matin chez lui.",
+      "timezone_other": "Un autre fuseau horaire"
+    },
+    "invoice": {
+      "title": "Rappels",
+      "next": "Prochain rappel : {date}",
+      "waiting": "Un rappel vous attend depuis le {date}",
+      "none": "Aucun rappel prévu.",
+      "off": "Aucun rappel pour {client}",
+      "skip": "Ignorer",
+      "skip_title": "Ignorer le rappel du {date} ?",
+      "skip_description": "Les suivants partent quand même.",
+      "send": "Envoyer",
+      "send_now": "En envoyer un maintenant",
+      "pause": "Suspendre",
+      "resume": "Reprendre",
+      "paused": {
+        "person": "Suspendus. Rien ne part tant que vous ne reprenez pas.",
+        "refund": "Suspendus jusqu’à ce que vous disiez à quoi correspondait le remboursement.",
+        "dispute": "Suspendus pendant que la banque du client examine le paiement."
+      },
+      "all": "Tous les rappels",
+      "sent_on": "Envoyé le {date}",
+      "sent_amount": "Envoyé le {date}, pour {amount}",
+      "skipped": {
+        "person": "Ignoré à la main",
+        "paid": "Ignoré, c’était payé",
+        "on_its_way": "Ignoré, un paiement était en route",
+        "credited": "Ignoré, la facture a été créditée",
+        "paused": "Ignoré, les rappels étaient suspendus",
+        "passed": "Ignoré, son jour était passé",
+        "no_address": "Ignoré, personne n’y reçoit les factures"
+      },
+      "failed": "Cela n’a pas fonctionné",
+      "sent": "Le rappel est envoyé"
+    },
+    "now": {
+      "title": "Envoyer un rappel maintenant",
+      "to": "Va à {addresses}",
+      "nobody": "Personne chez {client} ne reçoit encore les factures.",
+      "send": "Envoyer"
+    },
+    "send": {
+      "planned": "Rappels : {dates}",
+      "none": "Aucun rappel pour {client}",
+      "all_passed": "Aucun rappel. Leurs jours sont déjà passés."
+    },
+    "waiting": {
+      "read": "Lire",
+      "title": "{count, plural, one {# rappel vous attend} many {# rappels vous attendent} other {# rappels vous attendent}}",
+      "row": "{client}, {amount} à payer",
+      "send": "Envoyer le rappel pour {number}",
+      "skip": "Ignorer le rappel pour {number}",
+      "skip_title": "Ignorer le rappel pour {number} ?",
+      "skipped": "Le rappel est ignoré",
+      "none": "Aucun rappel ne vous attend."
+    },
+    "moment": {
+      "on": "Le jour de l’échéance",
+      "before": "{count, plural, one {# jour} many {# jours} other {# jours}} avant l’échéance",
+      "after": "{count, plural, one {# jour} many {# jours} other {# jours}} après l’échéance"
+    }
+  }
+}

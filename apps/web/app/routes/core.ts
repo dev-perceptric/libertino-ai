@@ -353,6 +353,14 @@ export const coreRoutes: RouteConfigEntry[] = [
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/billing/page.tsx"
           ),
           route(
+            ":workspaceSlug/settings/online-payments",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/online-payments/page.tsx"
+          ),
+          route(
+            ":workspaceSlug/settings/reminders",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/reminders/page.tsx"
+          ),
+          route(
             ":workspaceSlug/settings/project-templates",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/project-templates/page.tsx"
           ),

@@ -32,6 +32,16 @@
       "opened": "{name} 打开了此项",
       "credited": "{name} 冲销了此项",
       "scheduled": "{name} 安排了发送日期",
+      "payment_recorded": "{name} 记录了一笔付款",
+      "payment_changed": "{name} 更改了一笔付款",
+      "payment_removed": "{name} 移除了一笔付款",
+      "refund_answered": "{name} 说明了退款原因",
+      "refunded": "款项已退回给客户",
+      "credit_used": "已使用余额支付",
+      "written_off": "{name} 核销了其余部分",
+      "paid": "此项已全部付清",
+      "failed": "一笔付款未成功",
+      "late": "此项已逾期",
       "reminded": "{name} 发送了提醒",
       "accepted": "{name} 接受了此项",
       "declined": "{name} 拒绝了此项",
@@ -73,6 +83,7 @@
       "time_week": "已提交、已批准或已退回",
       "proposal": "发送、打开，或客户已答复",
       "client_report": "创建、更改或发布"
-    }
+    },
+    "by_schedule": "自动"
   }
 }

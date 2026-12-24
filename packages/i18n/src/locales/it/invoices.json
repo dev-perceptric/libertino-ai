@@ -322,7 +322,7 @@
       "refund": "Restituirlo",
       "refund_hint": "Fa Lei il bonifico.",
       "credit": "Tenerlo per la prossima fattura",
-      "credit_hint": "Teniamo a mente l'importo. Per ora lo scala Lei dalla prossima fattura."
+      "credit_hint": "Lo scaliamo dalla prossima fattura."
     },
     "sent": {
       "sent": "Inviata",

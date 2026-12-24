@@ -1,0 +1,115 @@
+{
+  "invoice_reminders": {
+    "title": "Recordatorios",
+    "description": "Correos a clientes cuyas facturas siguen pendientes. Se detienen en cuanto se paga.",
+    "ask_admin": "Pida ayuda a un administrador si necesita cambiar los recordatorios.",
+    "changes_count": "Los cambios valen para las facturas que envíe a partir de ahora.",
+    "plan": {
+      "add": "Añadir un plan",
+      "title_new": "Nuevo plan",
+      "title_change": "Cambiar {name}",
+      "change": "Cambiar",
+      "delete": "Eliminar",
+      "delete_title": "¿Eliminar {name}?",
+      "delete_description": "Los clientes que lo tienen reciben el plan habitual desde su próxima factura.",
+      "usual": "Plan habitual",
+      "make_usual": "Convertirlo en el plan habitual",
+      "make_usual_hint": "Lo recibe cada cliente sin plan propio.",
+      "clients": "{count, plural, =0 {Ningún cliente} one {# cliente} other {# clientes}}",
+      "name": "Nombre",
+      "name_required": "Póngale un nombre.",
+      "asks_first": "Mostrarme cada recordatorio antes de que salga",
+      "asks_first_hint": "Esperan en la página Facturas hasta que usted los envíe.",
+      "asks_first_on": "Usted ve cada uno antes de que salga",
+      "step": "Recordatorio {number}",
+      "days": "Días",
+      "side": "Antes o después",
+      "before": "días antes del vencimiento",
+      "after": "días después del vencimiento",
+      "days_wrong": "Escriba un número entero, hasta 30 antes o 120 después.",
+      "subject": "Asunto",
+      "subject_required": "Escriba un asunto.",
+      "text": "Texto",
+      "text_required": "Escriba un asunto y un texto.",
+      "body_required": "Escriba un texto.",
+      "words": "Puede usar {words}. Nosotros ponemos los datos reales.",
+      "add_step": "Añadir un recordatorio",
+      "remove_step": "Quitar el recordatorio {number}",
+      "preview": "Cómo se ve",
+      "sample_client": "Su cliente",
+      "saved": "Su plan está guardado",
+      "failed": "Eso no se ha guardado",
+      "weekend": "Si cae en fin de semana o festivo, sale el siguiente día laborable, a las 9:00 de la hora del cliente."
+    },
+    "client": {
+      "title": "Recordatorios",
+      "description": "Lo que recibe el cliente cuando una factura sigue pendiente.",
+      "plan": "Plan de recordatorios",
+      "usual": "Como siempre ({name})",
+      "none": "Sin recordatorios",
+      "timezone": "Zona horaria",
+      "timezone_ours": "Como la suya ({timezone})",
+      "timezone_hint": "Para que los recordatorios lleguen por la mañana allí.",
+      "timezone_other": "Otra zona horaria"
+    },
+    "invoice": {
+      "title": "Recordatorios",
+      "next": "Próximo recordatorio: {date}",
+      "waiting": "Un recordatorio le espera desde el {date}",
+      "none": "No hay recordatorios previstos.",
+      "off": "Sin recordatorios para {client}",
+      "skip": "Omitir",
+      "skip_title": "¿Omitir el recordatorio del {date}?",
+      "skip_description": "Los siguientes saldrán igualmente.",
+      "send": "Enviar",
+      "send_now": "Enviar uno ahora",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "paused": {
+        "person": "En pausa. No sale nada hasta que lo reanude.",
+        "refund": "En pausa hasta que diga por qué fue el reembolso.",
+        "dispute": "En pausa mientras el banco del cliente revisa el pago."
+      },
+      "all": "Todos los recordatorios",
+      "sent_on": "Enviado el {date}",
+      "sent_amount": "Enviado el {date}, por {amount}",
+      "skipped": {
+        "person": "Omitido a mano",
+        "paid": "Omitido, ya estaba pagada",
+        "on_its_way": "Omitido, había un pago en camino",
+        "credited": "Omitido, la factura se abonó",
+        "paused": "Omitido, los recordatorios estaban en pausa",
+        "passed": "Omitido, su día ya había pasado",
+        "no_address": "Omitido, allí nadie recibe facturas"
+      },
+      "failed": "No ha funcionado",
+      "sent": "El recordatorio está enviado"
+    },
+    "now": {
+      "title": "Enviar un recordatorio ahora",
+      "to": "Va a {addresses}",
+      "nobody": "En {client} nadie recibe facturas todavía.",
+      "send": "Enviarlo"
+    },
+    "send": {
+      "planned": "Recordatorios: {dates}",
+      "none": "Sin recordatorios para {client}",
+      "all_passed": "Sin recordatorios. Sus días ya han pasado."
+    },
+    "waiting": {
+      "read": "Leerlo",
+      "title": "{count, plural, one {# recordatorio le espera} other {# recordatorios le esperan}}",
+      "row": "{client}, {amount} pendiente",
+      "send": "Enviar el recordatorio de {number}",
+      "skip": "Omitir el recordatorio de {number}",
+      "skip_title": "¿Omitir el recordatorio de {number}?",
+      "skipped": "El recordatorio está omitido",
+      "none": "No hay recordatorios esperándole."
+    },
+    "moment": {
+      "on": "El día del vencimiento",
+      "before": "{count, plural, one {# día} other {# días}} antes del vencimiento",
+      "after": "{count, plural, one {# día} other {# días}} después del vencimiento"
+    }
+  }
+}

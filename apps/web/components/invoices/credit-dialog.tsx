@@ -23,6 +23,8 @@ import { HasDraft } from "./has-draft";
 type TFormProps = {
   workspaceSlug: string;
   invoice: TInvoice;
+  /** How much to credit, tax included, when that's known. It fills in the lines */
+  amount?: string;
   /** Gets the id of the draft */
   onMade: (invoiceId: string) => void;
   onClose: () => void;
@@ -30,21 +32,36 @@ type TFormProps = {
 
 type TAgain = "yes" | "no";
 
-function CreditForm({ workspaceSlug, invoice, onMade, onClose }: TFormProps) {
+/** Lines from the top until they come to this amount. Lines are without tax. */
+const pickLines = ({ lines, content }: TInvoice, amount: string | undefined): { id: string; amount: string }[] => {
+  if (!amount || !Number(content.total)) return [];
+  let rest = Number(((Number(amount) * Number(content.subtotal)) / Number(content.total)).toFixed(2));
+  return lines.flatMap(({ id, left }) => {
+    const credited = Math.min(rest, Number(left));
+    if (credited <= 0) return [];
+    rest = Number((rest - credited).toFixed(2));
+    // A whole line needs no amount
+    return [{ id, amount: credited === Number(left) ? "" : credited.toFixed(2) }];
+  });
+};
+
+function CreditForm({ workspaceSlug, invoice, amount: known, onMade, onClose }: TFormProps) {
   const { number, currency } = invoice;
   const lines = invoice.lines.filter(({ left }) => Number(left));
+  // hooks
+  const formatMoney = useMoney();
+  const { read, edit } = useNumbers();
+  const { t } = useTranslation();
   // states
-  const [ids, setIds] = useState<string[]>([]);
-  const [amounts, setAmounts] = useState<Record<string, string>>({});
+  const [ids, setIds] = useState(() => pickLines(invoice, known).map(({ id }) => id));
+  const [amounts, setAmounts] = useState<Record<string, string>>(() =>
+    Object.fromEntries(pickLines(invoice, known).map(({ id, amount }) => [id, edit(amount)]))
+  );
   const [again, setAgain] = useState<TAgain>("yes");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | undefined>();
   const [draftId, setDraftId] = useState<string | undefined>();
   const [isSaving, setIsSaving] = useState(false);
-  // hooks
-  const formatMoney = useMoney();
-  const { read } = useNumbers();
-  const { t } = useTranslation();
   // derived values
   const picked = lines.filter(({ id }) => ids.includes(id));
   const getAmount = (id: string) => amounts[id]?.trim() ?? "";

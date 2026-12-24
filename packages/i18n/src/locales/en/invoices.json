@@ -322,7 +322,7 @@
       "refund": "Send it back",
       "refund_hint": "You transfer it to them yourself.",
       "credit": "Keep it for their next invoice",
-      "credit_hint": "We remember the amount. For now, you take it off their next invoice yourself."
+      "credit_hint": "We take it off their next invoice."
     },
     "sent": {
       "sent": "Sent",

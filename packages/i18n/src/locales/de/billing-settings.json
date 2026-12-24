@@ -179,7 +179,7 @@
       "nobody": "Noch niemand. Schalten Sie „Bekommt Rechnungen“ für jemanden ein.",
       "go_to_people": "Zu Personen",
       "credit_title": "Zu viel bezahlt",
-      "credit": "Sie behalten {amount} für die nächste Rechnung. Vorerst ziehen Sie den Betrag selbst ab.",
+      "credit": "Sie behalten {amount}. Wir ziehen den Betrag von der nächsten Rechnung ab.",
       "missing": {
         "address": "Tragen Sie die Adresse des Kunden ein.",
         "recipient": "Wählen Sie, wer die Rechnungen bekommt.",

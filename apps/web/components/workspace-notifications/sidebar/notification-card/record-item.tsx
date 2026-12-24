@@ -15,6 +15,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TEvery, TNotificationRecord } from "@plane/types";
 import { cn, getFileURL } from "@plane/utils";
 // components
+import { useMoney } from "@/components/budgets/helper";
 import { usePeriodName } from "@/components/budgets/retainer/helper";
 import { useDates } from "@/components/project-overview/helper";
 import { dayOf } from "@/components/time-tracking/helper";
@@ -38,6 +39,9 @@ type TPeriod = { starts_on: string; ends_on: string; every: TEvery };
 const isPeriod = (params: Record<string, unknown>): params is TPeriod =>
   ["starts_on", "ends_on", "every"].every((name) => typeof params[name] === "string" && params[name]);
 
+/** An amount with its currency, such as what a client paid. */
+const AMOUNTS = ["amount", "over", "left", "parts", "price"];
+
 const isParams = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
 /** A message about a record such as working hours or an approval. It's a link to that record. */
@@ -55,14 +59,24 @@ export const RecordNotificationItem = observer(function RecordNotificationItem(p
   const { formatAgo, formatDate } = useDates();
   const { params: formatParams } = useDateText();
   const getPeriodName = usePeriodName();
+  const formatMoney = useMoney();
   // derived values
   const data: unknown = notification.data;
   if (!notification.id || !isRecord(data)) return null;
   const isUnread = notification.read_at === null;
   const actor = notification.triggered_by_details;
   const actorName = actor?.display_name || actor?.first_name || "";
+  const { currency } = data.params;
+  const amounts =
+    typeof currency === "string"
+      ? AMOUNTS.flatMap((key) => {
+          const amount = data.params[key];
+          return typeof amount === "string" ? [[key, formatMoney(amount, currency)]] : [];
+        })
+      : [];
   const params = {
     ...formatParams(data.params),
+    ...Object.fromEntries(amounts),
     ...(isPeriod(data.params) && { period: getPeriodName(data.params, data.params.every, true) }),
   };
   // What it's about comes from the texts of its module

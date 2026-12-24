@@ -22,6 +22,7 @@ import {
   EditOutline,
   LockOutline,
   MoreHorizontalOutline,
+  ReceiptOutline,
 } from "@makeplane/propel/icons";
 import { DragHandle } from "@plane/blocks/common";
 import { ConfirmDialog } from "@plane/blocks/dialog";
@@ -36,9 +37,13 @@ import type {
 } from "@plane/types";
 import { cn } from "@plane/utils";
 // components
+import { PlanDialog } from "@/components/planned-invoices/plan-dialog";
+import { canHavePlan } from "@/components/planned-invoices/plan-list";
 import { today, useDuration } from "@/components/time-tracking/helper";
 // helpers
 import { getDigits } from "@/helpers/currency.helper";
+// hooks
+import { useInvoiceAccess } from "@/hooks/use-invoices";
 // services
 import { BudgetService } from "@/services/budget.service";
 // local imports
@@ -86,6 +91,7 @@ export function LinesTable(props: Props) {
   const [isBusy, setIsBusy] = useState(false);
   const [correcting, setCorrecting] = useState<string | undefined>();
   const [moving, setMoving] = useState<string | undefined>();
+  const [planning, setPlanning] = useState<string | undefined>();
   // refs
   const tableRef = useRef<HTMLDivElement>(null);
   const newLineRef = useRef<HTMLInputElement>(null);
@@ -102,6 +108,7 @@ export function LinesTable(props: Props) {
   // Months that are over keep what was agreed then
   const isPast = isMonthOver(budget, today());
   const canChange = canEdit && !isPast;
+  const { canView: canSeeInvoices } = useInvoiceAccess(workspaceSlug);
   // Only people who see everything set hours by hand, and they can also give a budget to someone else
   const canCorrect = canEdit && budget.can_set_owner && Boolean(budget.period);
   const hasMenu = canChange || (canCorrect && budget.lines.some(canCorrectLine));
@@ -459,6 +466,13 @@ export function LinesTable(props: Props) {
                     onClick={() => setDetailsOf(line.id)}
                   />
                   {canCorrect && canCorrectLine(line) && renderCorrect(line)}
+                  {showsMoney && canSeeInvoices && !isRetainer && canHavePlan(line) && (
+                    <MenuItem
+                      icon={<Icon icon={ReceiptOutline} />}
+                      label={t("planned_invoices.plan.action")}
+                      onClick={() => setPlanning(line.id)}
+                    />
+                  )}
                   {renderMoves(line.id)}
                   {/* What was agreed for a month of a retainer stays with it */}
                   {budget.kind !== "retainer" && (
@@ -590,6 +604,12 @@ export function LinesTable(props: Props) {
         budget={budget}
         line={budget.lines.find(({ id }) => id === moving)}
         onClose={() => setMoving(undefined)}
+      />
+      <PlanDialog
+        workspaceSlug={workspaceSlug}
+        budget={budget}
+        line={budget.lines.find(({ id }) => id === planning)}
+        onClose={() => setPlanning(undefined)}
       />
       <CorrectionDialog
         workspaceSlug={workspaceSlug}

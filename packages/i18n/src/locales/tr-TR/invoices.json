@@ -322,7 +322,7 @@
       "refund": "Geri gönder",
       "refund_hint": "Havaleyi siz yaparsınız.",
       "credit": "Sonraki faturası için tut",
-      "credit_hint": "Tutarı aklımızda tutarız. Şimdilik onu sonraki faturadan kendiniz düşersiniz."
+      "credit_hint": "Bunu sonraki faturadan düşeriz."
     },
     "sent": {
       "sent": "Gönderildi",

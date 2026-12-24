@@ -10,6 +10,7 @@ import { Button } from "@makeplane/propel/components/button";
 import { useTranslation } from "@plane/i18n";
 // components
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
+import { Totals } from "@/components/who-owes/totals";
 // hooks
 import { useInvoices } from "@/hooks/use-invoices";
 // local imports
@@ -55,6 +56,7 @@ export function ClientInvoices(props: { workspaceSlug: string; clientId: string;
           />
         )}
       </div>
+      <Totals workspaceSlug={workspaceSlug} filters={{ client: clientId }} />
       {renderList()}
       <NewInvoiceWizard
         workspaceSlug={workspaceSlug}

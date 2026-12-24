@@ -20,6 +20,9 @@ import { usePeriodName } from "./retainer/helper";
 import { getPeriodOf } from "./retainer/period-name";
 
 const LINE = "line_";
+const PAYMENT_PLAN = "line_payment_plan";
+/** How a retainer makes its invoices. */
+const INVOICING_FIELDS = ["bills_at", "bills_as", "bills_from", "approval_wait_days"] as const;
 
 const BUDGET_FIELDS = [
   "name",
@@ -113,6 +116,9 @@ export function BudgetHistory(props: { workspaceSlug: string; budget: TBudgetDet
   const getLabel = (field: string, { old, new: next }: TRecordActivity) => {
     const subject = getSubject(next) ?? getSubject(old);
     const name = subject?.name ?? "";
+    if (field === PAYMENT_PLAN) return t("payments.history.line_payment_plan", { line: name });
+    const invoicing = INVOICING_FIELDS.find((item) => item === field);
+    if (invoicing) return t(`payments.history.${invoicing}`);
     if (!field.startsWith(LINE)) {
       const known = BUDGET_FIELDS.find((item) => item === field) ?? "other";
       return t(`budget_history.budget.${known}`, { name, every });
@@ -137,6 +143,11 @@ export function BudgetHistory(props: { workspaceSlug: string; budget: TBudgetDet
     warn_first: asPercent,
     warn_second: asPercent,
     client_sees: (value) => t(`budget_limits.client.row_${value as "nothing" | "hours" | "money"}`),
+    bills_at: (value) =>
+      t(value === "end" ? "planned_invoices.retainer.at_end" : "planned_invoices.retainer.at_start", { every }),
+    bills_as: (value) => t(value === "send" ? "planned_invoices.retainer.send" : "planned_invoices.retainer.draft"),
+    bills_from: (value) => getMonth(String(value)),
+    approval_wait_days: (value) => t("budget_history.days", { count: Number(value) }),
     period: (value) =>
       value && typeof value === "object" && "starts_on" in value ? getPeriodName(value, every) : showValue(value),
   };

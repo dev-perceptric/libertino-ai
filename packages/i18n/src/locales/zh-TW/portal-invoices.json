@@ -8,12 +8,16 @@
     "to_pay_by": "{amount}，請於 {date} 前付款",
     "to_pay": "待付 {amount}",
     "late_by": "{amount}，應於 {date} 前付清",
+    "on_its_way": "{amount} 正在處理",
+    "on_hold": "您的部分付款已退回",
     "states": {
       "to_pay": "待付款",
       "partly_paid": "部分已付",
       "paid": "已付款",
       "credited": "已沖銷",
-      "late": "逾期"
+      "late": "逾期",
+      "on_its_way": "處理中",
+      "refund": "退款"
     },
     "paid": "已付款，謝謝。",
     "credited": "已沖銷，無須付款。",

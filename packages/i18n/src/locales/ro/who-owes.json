@@ -1,0 +1,70 @@
+{
+  "who_owes": {
+    "drafts": "Ciorne",
+    "open": "Deschise",
+    "overdue": "Întârziate",
+    "paid": "Plătite",
+    "paid_period": "Plătite în această perioadă",
+    "all": "Toate",
+    "totals": "Ce este deschis și plătit",
+    "totals_in": "Facturi în {currency}",
+    "count": "{count, plural, one {# factură} few {# facturi} other {# de facturi}}",
+    "totals_failed": "Totalurile nu s-au încărcat.",
+    "ages": "De când este deschis",
+    "age": {
+      "not_due": "Încă nescadent",
+      "up_to_30": "1–30 de zile întârziere",
+      "up_to_60": "31–60 de zile întârziere",
+      "older": "Peste 60 de zile întârziere"
+    },
+    "show_age": "Afișați facturile: {name}, {amount}",
+    "period": "Perioadă",
+    "periods": {
+      "all": "Toată perioada",
+      "this_month": "Luna aceasta",
+      "last_month": "Luna trecută",
+      "this_quarter": "Trimestrul acesta",
+      "last_quarter": "Trimestrul trecut",
+      "this_year": "Anul acesta",
+      "last_year": "Anul trecut",
+      "own": "Date proprii"
+    },
+    "from": "De la",
+    "to": "Până la",
+    "pick_day": "Alegeți o zi",
+    "clear": "Ștergeți filtrele",
+    "nothing": "Nimic aici pentru această perioadă.",
+    "nothing_filtered": "Nicio factură nu se potrivește cu aceste filtre.",
+    "empty_title": "Încă nu există facturi",
+    "empty_description": "Bugetele cu ceva de facturat apar la De facturat.",
+    "left": "Rămas",
+    "left_of": "rămași din {total}",
+    "amount": "Sumă",
+    "on_its_way": "Pe drum",
+    "on_its_way_amount": "{amount} pe drum",
+    "question": "Pentru ce a fost această rambursare?",
+    "export": {
+      "action": "Export pentru contabil",
+      "title": "Export pentru contabil",
+      "description": "Un fișier cu facturile, plățile și PDF-urile din perioada aleasă.",
+      "make": "Creați fișierul",
+      "dates_required": "Alegeți ambele zile.",
+      "making": "Se creează fișierul dvs.",
+      "making_hint": "Puteți părăsi această pagină. Reveniți aici pentru a-l descărca.",
+      "ready": "Fișierul dvs. este gata",
+      "ready_count": "{count, plural, =0 {Nicio factură din {from} până în {to}} one {# factură din {from} până în {to}} few {# facturi din {from} până în {to}} other {# de facturi din {from} până în {to}}}",
+      "kept": "Îl păstrăm o săptămână.",
+      "download": "Descărcați",
+      "again": "Creați altul",
+      "failed": "Nu am putut crea fișierul. Încercați din nou.",
+      "gone": "Acest fișier nu mai există. Creați unul nou."
+    },
+    "none": {
+      "all": "Încă nu există facturi.",
+      "drafts": "Nicio ciornă.",
+      "open": "Nicio factură nu este deschisă.",
+      "overdue": "Nimic nu este întârziat.",
+      "paid": "Încă nu există facturi plătite."
+    }
+  }
+}

@@ -8,12 +8,16 @@
     "to_pay_by": "{amount}, à payer avant le {date}",
     "to_pay": "{amount} à payer",
     "late_by": "{amount}, à payer depuis le {date}",
+    "on_its_way": "{amount} en route",
+    "on_hold": "Une partie de votre paiement a été rendue",
     "states": {
       "to_pay": "À payer",
       "partly_paid": "Payée en partie",
       "paid": "Payée",
       "credited": "Créditée",
-      "late": "En retard"
+      "late": "En retard",
+      "on_its_way": "En route",
+      "refund": "Remboursement"
     },
     "paid": "Payée. Merci.",
     "credited": "Créditée, il n’y a donc rien à payer.",

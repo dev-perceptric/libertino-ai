@@ -8,12 +8,16 @@
     "to_pay_by": "{amount}, {date}까지 결제",
     "to_pay": "결제할 금액 {amount}",
     "late_by": "{amount}, 결제일은 {date}이었습니다",
+    "on_its_way": "{amount} 진행 중",
+    "on_hold": "결제 금액의 일부가 환불되었습니다",
     "states": {
       "to_pay": "결제 전",
       "partly_paid": "일부 결제됨",
       "paid": "결제됨",
       "credited": "취소 처리됨",
-      "late": "연체"
+      "late": "연체",
+      "on_its_way": "진행 중",
+      "refund": "환불"
     },
     "paid": "결제되었습니다. 감사합니다.",
     "credited": "크레딧 노트로 취소되어 결제할 금액이 없습니다.",

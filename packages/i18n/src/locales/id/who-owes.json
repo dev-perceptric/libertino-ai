@@ -1,0 +1,70 @@
+{
+  "who_owes": {
+    "drafts": "Draf",
+    "open": "Terbuka",
+    "overdue": "Terlambat",
+    "paid": "Dibayar",
+    "paid_period": "Dibayar dalam periode ini",
+    "all": "Semua",
+    "totals": "Yang terbuka dan yang dibayar",
+    "totals_in": "Faktur dalam {currency}",
+    "count": "{count, plural, one {# faktur} other {# faktur}}",
+    "totals_failed": "Totalnya tidak termuat.",
+    "ages": "Sudah berapa lama terbuka",
+    "age": {
+      "not_due": "Belum jatuh tempo",
+      "up_to_30": "Terlambat 1 sampai 30 hari",
+      "up_to_60": "Terlambat 31 sampai 60 hari",
+      "older": "Terlambat lebih dari 60 hari"
+    },
+    "show_age": "Tampilkan faktur: {name}, {amount}",
+    "period": "Periode",
+    "periods": {
+      "all": "Sepanjang waktu",
+      "this_month": "Bulan ini",
+      "last_month": "Bulan lalu",
+      "this_quarter": "Kuartal ini",
+      "last_quarter": "Kuartal lalu",
+      "this_year": "Tahun ini",
+      "last_year": "Tahun lalu",
+      "own": "Tanggal sendiri"
+    },
+    "from": "Dari",
+    "to": "Sampai",
+    "pick_day": "Pilih hari",
+    "clear": "Hapus filter",
+    "nothing": "Tidak ada apa-apa di periode ini.",
+    "nothing_filtered": "Tidak ada faktur yang cocok dengan filter ini.",
+    "empty_title": "Belum ada faktur",
+    "empty_description": "Anggaran yang bisa ditagih muncul di Siap ditagih.",
+    "left": "Sisa",
+    "left_of": "sisa dari {total}",
+    "amount": "Jumlah",
+    "on_its_way": "Dalam proses",
+    "on_its_way_amount": "{amount} dalam proses",
+    "question": "Untuk apa pengembalian dana ini?",
+    "export": {
+      "action": "Ekspor untuk akuntan",
+      "title": "Ekspor untuk akuntan",
+      "description": "File berisi faktur, pembayaran, dan PDF Anda untuk periode yang Anda pilih.",
+      "make": "Buat file",
+      "dates_required": "Pilih kedua hari.",
+      "making": "Membuat file Anda",
+      "making_hint": "Anda bisa meninggalkan halaman ini. Kembali ke sini untuk mengunduhnya.",
+      "ready": "File Anda sudah siap",
+      "ready_count": "{count, plural, =0 {Tidak ada faktur dari {from} sampai {to}} one {# faktur dari {from} sampai {to}} other {# faktur dari {from} sampai {to}}}",
+      "kept": "Kami menyimpannya selama seminggu.",
+      "download": "Unduh",
+      "again": "Buat lagi",
+      "failed": "Kami tidak bisa membuat file Anda. Coba lagi.",
+      "gone": "File itu sudah tidak ada. Buat yang baru."
+    },
+    "none": {
+      "all": "Belum ada faktur.",
+      "drafts": "Tidak ada draf.",
+      "open": "Tidak ada faktur yang terbuka.",
+      "overdue": "Tidak ada yang terlambat.",
+      "paid": "Belum ada faktur yang dibayar."
+    }
+  }
+}

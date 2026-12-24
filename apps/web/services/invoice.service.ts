@@ -29,11 +29,16 @@ import { APIService } from "@/services/api.service";
 import { FileUploadService } from "@/services/file-upload.service";
 
 export type TInvoiceFilters = {
-  /** One or more, with commas */
+  /** One or more, with commas. Also `open` and `overdue` */
   state?: string;
   client?: string;
   budget?: string;
   search?: string;
+  /** YYYY-MM-DD */
+  from?: string;
+  to?: string;
+  /** How long it's late */
+  age?: string;
 };
 
 /**

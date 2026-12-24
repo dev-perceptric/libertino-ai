@@ -67,6 +67,7 @@ export function PortalInvoicePage({ invoiceId }: { invoiceId: string }) {
         <PortalInvoiceView
           invoice={invoice}
           source={source}
+          onChange={() => void mutate()}
           getInvoicePath={(otherId) => getPath(`invoices/${otherId}`)}
         />
       );
