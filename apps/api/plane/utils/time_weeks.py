@@ -150,6 +150,12 @@ class Grid:
         for entry in entries:
             minutes[entry.date] += entry.minutes
         shown = days.data(minutes)
+        # Without working hours there's no room to say so, but a holiday or a day off is still free
+        to_check = [
+            (day["date"], day["minutes"], day["room_minutes"])
+            for day in shown
+            if day["room_minutes"] is not None or not (day["holiday"] or day["away_minutes"])
+        ]
         asks_approval = approval_is_on(workspace.id)
         week = (
             TimeWeek.objects.filter(workspace=workspace, user=user, first_day=first_day)
@@ -179,7 +185,7 @@ class Grid:
             "rows": self.rows(entries),
             "suggested_rows": self.suggested_rows() if can_edit and not entries else [],
             "check": {
-                "short_days": short_days([(day["date"], day["minutes"], day["room_minutes"]) for day in shown], today),
+                "short_days": short_days(to_check, today),
                 # What isn't saved yet is only for its owner
                 "timer_is_running": self.is_own
                 and running_timers(user, workspace.slug).filter(running_since__isnull=False).exists(),
