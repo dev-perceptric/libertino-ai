@@ -66,4 +66,7 @@ export type TWaitingReminder = {
   left: string;
   currency: string;
   days: number;
+  /** What the client reads, with the real number, amount and date in it. */
+  subject: string;
+  text: string;
 };

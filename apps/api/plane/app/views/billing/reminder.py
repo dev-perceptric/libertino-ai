@@ -410,6 +410,8 @@ class WaitingRemindersEndpoint(ReminderBaseView):
                         "left": amount_text(found[row.invoice_id][1], row.invoice.currency),
                         "currency": row.invoice.currency,
                         "days": row.days,
+                        "subject": fill_in(row.subject, row.invoice, found[row.invoice_id][1]),
+                        "text": fill_in(row.text, row.invoice, found[row.invoice_id][1]),
                     }
                     for row in rows
                 ],

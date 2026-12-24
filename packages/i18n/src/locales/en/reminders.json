@@ -95,6 +95,7 @@
       "all_passed": "No reminders. Their days have passed already."
     },
     "waiting": {
+      "read": "Read it",
       "title": "{count, plural, one {# reminder waits for you} other {# reminders wait for you}}",
       "row": "{client}, {amount} open",
       "send": "Send the reminder for {number}",
