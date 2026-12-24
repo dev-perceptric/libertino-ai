@@ -73,6 +73,7 @@ export const usePay = (source: TInvoiceSource, isInvoice: boolean, onArrived: ()
   // refs
   const isHandled = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const isGone = useRef(false);
   // router
   const router = useRouter();
   const pathname = usePathname();
@@ -93,6 +94,8 @@ export const usePay = (source: TInvoiceSource, isInvoice: boolean, onArrived: ()
       } catch {
         // The next look can still work
       }
+      // They went to another page, which this shouldn't take them away from
+      if (isGone.current) return;
       const isThere = found && hasNews(found, paidBefore);
       if (!isThere && turn < MOST_LOOKS) {
         timer.current = setTimeout(() => void look(turn + 1, paidBefore), LOOK_EVERY_MS);
@@ -116,7 +119,13 @@ export const usePay = (source: TInvoiceSource, isInvoice: boolean, onArrived: ()
     void look(1, stored === null ? undefined : Number(stored));
   }, [isBack, source, look]);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    isGone.current = false;
+    return () => {
+      isGone.current = true;
+      clearTimeout(timer.current);
+    };
+  }, []);
 
   return { ...state, wait };
 };

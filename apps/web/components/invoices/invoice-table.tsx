@@ -84,13 +84,14 @@ function CardAmount({ invoice }: { invoice: TInvoiceRow }) {
   const { t } = useTranslation();
   const formatMoney = useMoney();
   // derived values
-  const isPart = Number(still_to_pay) > 0 && Number(still_to_pay) !== Number(total);
+  const left = Number(still_to_pay);
+  const isPart = left > 0 && left !== Number(total);
   if (on_its_way) return <Left invoice={invoice} />;
 
   return (
     <span className="flex shrink-0 flex-col items-end tabular-nums">
       <span className="text-body-xs-medium whitespace-nowrap text-primary">
-        {formatMoney(isPart ? still_to_pay : total, currency)}
+        {formatMoney(isPart ? left : total, currency)}
       </span>
       {isPart && (
         <span className="text-caption-md-regular text-tertiary">
