@@ -33,6 +33,7 @@
     "reopen_about": "Time and expenses can be added again.",
     "many": {
       "title": "{count, plural, one {Finish # budget?} other {Finish # budgets?}}",
+      "about": "Nobody can add time or expenses to them after this. You can reopen them whenever you need to.",
       "action": "Finish",
       "done": "{count, number} finished",
       "select_all": "Select all budgets",
@@ -59,6 +60,8 @@
       "pick": "Pick a budget",
       "none": "There's no other open budget for {client} in {currency}.",
       "along": "{entries, plural, one {# entry} other {# entries}} ({hours}) and {expenses, plural, one {# expense} other {# expenses}} move along.",
+      "along_entries": "{count, plural, one {# entry ({hours}) moves} other {# entries ({hours}) move}} along.",
+      "along_expenses": "{count, plural, one {# expense moves} other {# expenses move}} along.",
       "along_nothing": "There's nothing on this line yet, so only the line moves.",
       "outside": "{count, plural, one {# entry is outside the dates of {budget}. It moves too.} other {# entries are outside the dates of {budget}. They move too.}}",
       "unlinked": "{count, plural, one {# work item loses this line} other {# work items lose this line}}, because {budget} is for another project."

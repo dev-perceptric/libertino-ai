@@ -18,6 +18,7 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
+import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { TFinishedBudgets } from "@plane/types";
 // components
@@ -69,7 +70,12 @@ export function FinishManyDialog(props: Props) {
         total.finished.push(...answer.finished);
         total.refused.push(...answer.refused);
       }
-      setResult(total);
+      // With nothing to read, a message is enough
+      if (total.refused.length) setResult(total);
+      else {
+        setToast({ type: "success", title: t("budget_actions.many.done", { count: total.finished.length }) });
+        onClose();
+      }
       onFinished(total.refused.map(({ id }) => id));
     } catch (error) {
       showTimeError(t("budgets.failed"), error, t("client_portal.common.try_again"));
@@ -79,8 +85,8 @@ export function FinishManyDialog(props: Props) {
   };
 
   /** A reason from another part of the app may have no words here. */
-  const getReason = (key: string) => {
-    const text = t(key);
+  const getReason = ({ text_key: key, count }: TFinishedBudgets["refused"][number]["reasons"][number]) => {
+    const text = t(key, { count: count ?? 0 });
     return text === key ? t("budget_actions.refused.other") : text;
   };
 
@@ -101,13 +107,13 @@ export function FinishManyDialog(props: Props) {
               <DialogTitle>
                 {result
                   ? t("budget_actions.many.done", { count: finished })
-                  : t("budget_actions.many.title", { count: budgets.length })}
+                  : t("budget_actions.many.title", { count: budgets.length || Object.keys(names).length })}
               </DialogTitle>
             </DialogHeading>
           </DialogHeader>
           <DialogBody tabIndex={0}>
             <div role="status" className="flex flex-col gap-3">
-              {!result && <p className="text-body-sm-regular text-secondary">{t("budget_actions.finish_about")}</p>}
+              {!result && <p className="text-body-sm-regular text-secondary">{t("budget_actions.many.about")}</p>}
               {result && !finished && (
                 <p className="text-body-sm-regular text-secondary">{t("budget_actions.many.none")}</p>
               )}

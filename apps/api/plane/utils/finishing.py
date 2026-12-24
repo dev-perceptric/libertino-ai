@@ -52,9 +52,10 @@ class CantFinish(Exception):
         self.open = open
 
     @property
-    def reasons(self) -> list[str]:
-        blocking = [row["text_key"] for row in self.open or () if row["blocks"]]
-        return blocking or [self.reason]
+    def reasons(self) -> list[dict]:
+        """As ``{"text_key", "count"}``. Only something that's open has a count."""
+        blocking = [{"text_key": row["text_key"], "count": row["count"]} for row in self.open or () if row["blocks"]]
+        return blocking or [{"text_key": self.reason}]
 
 
 class AlreadyFinished(CantFinish):

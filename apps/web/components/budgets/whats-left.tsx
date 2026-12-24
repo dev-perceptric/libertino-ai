@@ -161,6 +161,14 @@ export function WhatsLeft(props: Props) {
           label={`${line.name}: ${getHoursLabel(line)}`}
         />
       )}
+      {line.billing === "cost" && line.used !== undefined && Number(line.total ?? 0) > 0 && (
+        <BudgetBar
+          used={Number(line.used)}
+          total={Number(line.total)}
+          nearly={budget.warn_first}
+          label={`${line.name}: ${getMoney(line, line.used)}`}
+        />
+      )}
       <div className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 text-caption-md-regular text-tertiary tabular-nums">
         <span>
           {line.billing !== "cost" &&
@@ -172,14 +180,6 @@ export function WhatsLeft(props: Props) {
         </span>
         {line.used !== undefined && line.billing !== "not_billed" && <span>{getMoney(line, line.used)}</span>}
       </div>
-      {line.billing === "cost" && line.used !== undefined && Number(line.total ?? 0) > 0 && (
-        <BudgetBar
-          used={Number(line.used)}
-          total={Number(line.total)}
-          nearly={budget.warn_first}
-          label={`${line.name}: ${getMoney(line, line.used)}`}
-        />
-      )}
       {(line.over_sold_minutes ?? 0) > 0 && (
         <p className="text-caption-md-regular text-secondary">
           {t("planned_hours.over_sold", { hours: formatDuration(line.over_sold_minutes ?? 0) })}

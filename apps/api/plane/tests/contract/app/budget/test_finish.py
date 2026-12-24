@@ -322,19 +322,19 @@ class TestManyAtOnce:
         answer = admin.ok("post", "budgets/finish/", {"ids": ids})
         assert answer["finished"] == [{"id": one["id"], "name": "One"}, {"id": two["id"], "name": "Two"}]
         assert answer["refused"] == [
-            {"id": busy["id"], "name": "Busy", "reasons": ["budget_actions.open.timers"]},
-            {"id": southside.plan["id"], "reasons": ["budget_actions.refused.gone"]},
+            {"id": busy["id"], "name": "Busy", "reasons": [{"text_key": "budget_actions.open.timers", "count": 1}]},
+            {"id": southside.plan["id"], "reasons": [{"text_key": "budget_actions.refused.gone"}]},
         ]
         assert Budget.objects.get(pk=southside.plan["id"]).state == "active"
         again = admin.ok("post", "budgets/finish/", {"ids": [one["id"]]})
-        assert again["refused"][0]["reasons"] == ["budget_actions.refused.finished"]
+        assert again["refused"][0]["reasons"] == [{"text_key": "budget_actions.refused.finished"}]
 
     def test_only_what_they_look_after(self, admin, person, web, building):
         omar = person(money="own", projects=[web])
         own = omar.make_budget([DESIGN], project_id=str(web.id))
         answer = omar.ok("post", "budgets/finish/", {"ids": [building["id"], own["id"]]})
         assert [row["id"] for row in answer["finished"]] == [own["id"]]
-        assert answer["refused"][0]["reasons"] == ["budget_actions.refused.denied"]
+        assert answer["refused"][0]["reasons"] == [{"text_key": "budget_actions.refused.denied"}]
 
     @pytest.mark.parametrize("ids", [[], None, "x", ["x"], [str(date.today())] * 101])
     def test_nonsense(self, admin, ws, ids):

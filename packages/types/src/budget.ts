@@ -265,8 +265,8 @@ export type TFinishPayload = {
 
 export type TFinishedBudgets = {
   finished: { id: string; name: string }[];
-  /** `reasons` are keys of texts. */
-  refused: { id: string; name?: string; reasons: string[] }[];
+  /** Something that's still open says how many there are. */
+  refused: { id: string; name?: string; reasons: { text_key: string; count?: number }[] }[];
 };
 
 /** What goes along when a line moves to another budget. */

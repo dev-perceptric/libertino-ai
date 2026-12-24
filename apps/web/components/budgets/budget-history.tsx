@@ -11,7 +11,7 @@ import type { TActivityObject, TActivityValue, TBudgetDetail, TEvery, TRecordAct
 // components
 import { useActivityValue } from "@/components/record-activity/helper";
 import { RecordActivityList } from "@/components/record-activity/record-activity-list";
-import { useDuration } from "@/components/time-tracking/helper";
+import { getIntlLocale, useDuration } from "@/components/time-tracking/helper";
 // hooks
 import { useReloadHistory } from "@/hooks/use-record-activity";
 // local imports
@@ -91,7 +91,8 @@ export function BudgetHistory(props: { workspaceSlug: string; budget: TBudgetDet
   const seen = useRef(budget);
   // hooks
   const reload = useReloadHistory(workspaceSlug, "budget", budget.id);
-  const { t } = useTranslation();
+  const { t, currentLocale } = useTranslation();
+  const locale = getIntlLocale(currentLocale);
   const showValue = useActivityValue();
   const formatDuration = useDuration();
   const formatDay = useDay();
@@ -130,10 +131,6 @@ export function BudgetHistory(props: { workspaceSlug: string; budget: TBudgetDet
   const asPercent: TWrite = (value) => t("budget_history.percent", { number: write(String(value)) || "0" });
   /** Values that are more than the text or number they're saved as. The rest reads fine by itself. */
   const budgetValues: Record<string, TWrite> = {
-    moved_time: (value) => {
-      const moved = getSubject(value)?.value as unknown as TMoved | undefined;
-      return moved ? t("budget_history.moved", { ...moved, hours: formatDuration(moved.minutes) }) : "";
-    },
     nothing_more_on: (value) => t("budget_history.nothing_more", { date: formatDay(String(value)) }),
     state: (value) => t(`budgets.list.${value === "finished" ? "finished" : "active"}`),
     closes_after_days: (value) => t("budget_history.days", { count: Number(value) }),
@@ -174,6 +171,23 @@ export function BudgetHistory(props: { workspaceSlug: string; budget: TBudgetDet
     return (lineValues[name] ?? showValue)(own);
   };
 
+  /** Something that came or went. It has no value from before to compare with. */
+  const describe = (name: string, { field, old, new: next }: TRecordActivity) => {
+    const subject = getSubject(next) ?? getSubject(old);
+    if (!subject) return undefined;
+    const line = subject.name ?? "";
+    if (field === "line" && !(old && next))
+      return t(next ? "budget_history.line_added" : "budget_history.line_removed", { name, line });
+    const moved = field === "moved_time" ? (subject.value as unknown as TMoved | undefined) : undefined;
+    if (!moved) return undefined;
+    const { entries, minutes, expenses } = moved;
+    const things = [
+      ...(entries ? [t("budget_history.moved_entries", { count: entries, hours: formatDuration(minutes) })] : []),
+      ...(expenses ? [t("budget_history.moved_expenses", { count: expenses })] : []),
+    ];
+    return t("budget_history.moved", { name, line, things: new Intl.ListFormat(locale).format(things) });
+  };
+
   return (
     <RecordActivityList
       workspaceSlug={workspaceSlug}
@@ -181,6 +195,7 @@ export function BudgetHistory(props: { workspaceSlug: string; budget: TBudgetDet
       recordId={budget.id}
       fieldLabel={getLabel}
       formatValue={formatValue}
+      describe={describe}
     />
   );
 }

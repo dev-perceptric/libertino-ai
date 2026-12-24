@@ -67,7 +67,9 @@ const MoveForm = observer(function MoveForm(props: Props) {
   // derived values
   const target = isElsewhere ? other : budget;
   const lines = target?.lines.filter(({ is_closed }) => !is_closed);
-  const lineId = pickedLine ?? (lines?.length === 1 ? lines[0].id : null);
+  // Expenses belong on a line for costs, so the only one there is picked already
+  const fitting = kind === "expenses" ? lines?.filter(({ billing }) => billing === "cost") : lines;
+  const lineId = pickedLine ?? (fitting?.length === 1 ? fitting[0].id : null);
   const line = lines?.find(({ id }) => id === lineId);
   const budgets = (data?.budgets ?? []).filter(
     ({ id, can_edit, state, client_id, currency }) =>

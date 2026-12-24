@@ -70,9 +70,9 @@ export const HoursProperty = observer(function HoursProperty(props: Props) {
 
   return (
     <SidebarPropertyListItem icon={ClockOutline} label={t("planned_hours.title")}>
-      <div className="flex min-w-0 grow flex-col gap-1">
+      <div className="-mt-1 flex min-w-0 grow flex-col gap-1">
         {disabled ? (
-          <span className="flex min-h-8 items-center px-3 text-body-xs-regular text-primary tabular-nums">{shown}</span>
+          <span className="flex h-10 items-center px-3 text-body-xs-regular text-primary tabular-nums">{shown}</span>
         ) : (
           <TextCell
             label={t("planned_hours.title")}

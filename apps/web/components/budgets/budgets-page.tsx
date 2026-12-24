@@ -137,7 +137,7 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
       key: "name",
       content: t("budgets.list.name"),
       tdRender: (budget) => (
-        <span className="flex max-w-72 min-w-44 flex-col">
+        <span className="flex max-w-64 min-w-44 flex-col">
           <Link
             href={`/${workspaceSlug}/budgets/${budget.id}/`}
             className="truncate text-body-xs-medium text-primary hover:underline"
@@ -159,7 +159,7 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
       key: "hours",
       content: t("budgets.list.hours"),
       tdRender: (budget) => (
-        <span className="flex w-44 flex-col gap-1.5 py-1">
+        <span className="flex w-36 flex-col gap-1.5 py-1">
           <span className="flex flex-wrap gap-1 text-body-xs-regular whitespace-normal text-secondary tabular-nums">
             {renderHours(budget)}
           </span>
@@ -189,7 +189,7 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
               // The fee of a month is the same however much is used of it
               if (every && period?.fee)
                 return (
-                  <span className="flex min-w-36 flex-col whitespace-normal tabular-nums">
+                  <span className="flex min-w-36 flex-col tabular-nums">
                     <span className="text-body-xs-regular text-secondary">
                       {t("retainers.answer.fee", {
                         amount: formatMoney(period.fee, currency),
@@ -204,7 +204,7 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
                   </span>
                 );
               return (
-                <span className="flex min-w-36 flex-col whitespace-normal tabular-nums">
+                <span className="flex min-w-36 flex-col tabular-nums">
                   <span className="text-body-xs-regular text-secondary">
                     {getMoneyLabel({ used, left: left ?? null }, currency)}
                   </span>
