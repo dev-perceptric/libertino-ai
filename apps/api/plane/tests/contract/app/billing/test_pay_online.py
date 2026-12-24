@@ -220,6 +220,53 @@ class TestOnePage:
         assert (len(stripe.pages), Payment.objects.get().amount) == (1, 1000)
 
 
+class TestNothingToDo:
+    """The money is on its way, or some of it went back. Nobody has to pay now, so nothing says they do."""
+
+    @staticmethod
+    def about(client, invoice):
+        rows = {row["id"]: row for row in client.ok("get", "invoices/")["results"]}
+        page = client.ok("get", f"invoices/{invoice.id}/")
+        keys = ("on_its_way", "is_on_hold", "is_overdue")
+        found = [rows[str(invoice.id)][key] for key in keys]
+        assert found == [page[key] for key in keys]
+        return found
+
+    @staticmethod
+    def due(client):
+        found = client.ok("get", "invoices/?due=true")
+        assert found["total"] == len(found["results"])
+        return found["total"]
+
+    def test_on_its_way(self, admin, cleo, invoice, stripe, account, clock):
+        assert (self.about(cleo, invoice), self.due(cleo)) == ([None, False, False], 1)
+        page = opened(cleo, invoice)
+        stripe.pay(page, slow=True)
+        look(cleo, invoice, returned=True)
+        clock("2027-03-01")
+        assert (self.about(cleo, invoice), self.due(cleo)) == (["1000.00", False, False], 0)
+        stripe.bank_says(page, is_fine=False)
+        look(cleo, invoice, returned=True)
+        assert (self.about(cleo, invoice), self.due(cleo)) == ([None, False, True], 1)
+
+    def test_a_part_on_its_way(self, admin, cleo, invoice, stripe, account, clock):
+        admin.ok("patch", "payment-account/", {"allows_part": True})
+        stripe.pay(opened(cleo, invoice, "400"), slow=True)
+        look(cleo, invoice, returned=True)
+        clock("2027-03-01")
+        # The other 600 is still to pay
+        assert (self.about(cleo, invoice), self.due(cleo)) == (["400.00", False, True], 1)
+
+    def test_some_went_back(self, admin, cleo, invoice, clock):
+        path = f"invoices/{invoice.id}/payments/"
+        admin.ok("post", path, typed("1000"))
+        refund = admin.ok("post", path, typed("200", kind="refund"))["question"]["payment_id"]
+        clock("2027-03-01")
+        assert (self.about(cleo, invoice), self.due(cleo)) == ([None, True, False], 0)
+        admin.ok("post", f"{path}{refund}/answer/", {"answer": "to_pay"})
+        assert (self.about(cleo, invoice), self.due(cleo)) == ([None, False, True], 1)
+
+
 class TestWhenItCannot:
     def test_slow_bank_payment(self, cleo, invoice, stripe, account):
         page = opened(cleo, invoice)
