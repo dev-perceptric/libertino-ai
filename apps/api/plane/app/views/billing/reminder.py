@@ -46,6 +46,7 @@ from plane.utils.reminders import (
     send_waiting,
     skip_reminder,
     stop_reminders,
+    without_link,
 )
 
 MANAGE = "change reminders"
@@ -298,6 +299,8 @@ class InvoiceRemindersBaseView(ReminderBaseView):
         texts = {name: getattr(row, name) for name in ("subject", "text")}
         if row.state != ReminderState.SENT:
             texts = {name: fill_in(text, invoice, left) for name, text in texts.items()}
+        else:
+            texts["text"] = without_link(texts["text"])
         return {
             "id": str(row.id) if row.created_at else None,
             "days": row.days,
