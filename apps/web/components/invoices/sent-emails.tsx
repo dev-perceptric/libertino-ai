@@ -110,7 +110,7 @@ export function SentEmails({ workspaceSlug, invoice, show }: Props) {
           {emails.map((email) => (
             <li key={email.id} className="flex min-w-0 flex-col text-body-xs-regular">
               <span className="break-words text-primary">
-                {email.name ? `${email.name} (${email.email})` : email.email}
+                {[email.name, email.name && email.email ? `(${email.email})` : email.email].filter(Boolean).join(" ")}
               </span>
               <span className={cn("break-words", email.state === "failed" ? "text-danger-primary" : "text-tertiary")}>
                 {getState(email)}
