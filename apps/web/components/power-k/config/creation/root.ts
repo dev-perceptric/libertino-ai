@@ -22,5 +22,6 @@ export const usePowerKCreationCommands = (): TPowerKCommandConfig[] => {
     optionsList["create_deal"],
     optionsList["create_workspace"],
     optionsList["request_time_off"],
+    optionsList["add_expense"],
   ];
 };

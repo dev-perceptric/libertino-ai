@@ -22,6 +22,7 @@ import { useUserPermissions } from "@/hooks/store/user";
 import { useBulkOperationStatus } from "@/hooks/use-bulk-operation-status";
 import { useGroupIssuesDragNDrop } from "@/hooks/use-group-dragndrop";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
+import { useListHours } from "@/hooks/use-planned-hours";
 import { useIssuesActions } from "@/hooks/use-issues-actions";
 // store
 // ui
@@ -72,6 +73,7 @@ export const BaseKanBanRoot = observer(function BaseKanBanRoot(props: IBaseKanBa
   const isBulkOperationsEnabled = useBulkOperationStatus();
   // store hooks
   const storeType = useIssueStoreType() as KanbanStoreType;
+  useListHours(storeType);
   const { allowPermissions } = useUserPermissions();
   const { issueMap, issuesFilter, issues } = useIssues(storeType);
   const {

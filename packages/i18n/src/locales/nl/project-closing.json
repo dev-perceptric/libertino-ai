@@ -48,6 +48,10 @@
         "resolve": "Uit de planning halen",
         "resolved": "{count, plural, one {# boeking wordt uit de planning gehaald.} other {# boekingen worden uit de planning gehaald.}}",
         "left": "{count, plural, one {# boeking blijft in de planning.} other {# boekingen blijven in de planning.}}"
+      },
+      "open_budgets": {
+        "title": "{count, plural, one {# open budget} other {# open budgetten}}",
+        "left": "{count, plural, one {# budget blijft open.} other {# budgetten blijven open.}}"
       }
     },
     "client": {
@@ -88,6 +92,8 @@
       "refused_hours_archived": "Er staan uren op. Het blijft bij je gearchiveerde projecten.",
       "refused_timers": "Iemand heeft hier nog een timer. Vraag die persoon om hem eerst op te slaan of weg te gooien, of sluit het project af.",
       "refused_timers_archived": "Iemand heeft hier nog een timer. Vraag die persoon om hem eerst op te slaan of weg te gooien.",
+      "refused_budgets": "Er zijn budgetten voor. Sluit het in plaats daarvan af: de budgetten blijven en het gaat van je lijst.",
+      "refused_budgets_archived": "Er zijn budgetten voor. Het blijft bij je gearchiveerde projecten.",
       "failed": "Het project is niet verwijderd"
     },
     "archive_client": {

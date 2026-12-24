@@ -33,9 +33,9 @@ export enum EIssueGroupByToServerOptions {
   "cycle" = "cycle_id",
   "module" = "issue_module__module_id",
   "target_date" = "target_date",
+  // oxlint-disable-next-line typescript-eslint/no-duplicate-enum-values
   "project" = "project_id",
   "created_by" = "created_by",
-  // eslint-disable-next-line @typescript-eslint/no-duplicate-enum-values
   "team_project" = "project_id",
 }
 
@@ -137,7 +137,14 @@ export const ISSUE_ORDER_BY_OPTIONS: {
   { key: "start_date", titleTranslationKey: "common.order_by.start_date" },
   { key: "target_date", titleTranslationKey: "common.order_by.due_date" },
   { key: "-priority", titleTranslationKey: "common.priority" },
+  { key: "-planned_minutes", titleTranslationKey: "planned_hours.order.planned" },
+  { key: "-worked_minutes", titleTranslationKey: "planned_hours.order.worked" },
+  { key: "budget_line", titleTranslationKey: "planned_hours.order.line" },
 ];
+
+/** For the team, while Budgets is on */
+export const HOURS_ORDER_BY_OPTIONS: TIssueOrderByOptions[] = ["-planned_minutes", "-worked_minutes", "budget_line"];
+export const HOURS_DISPLAY_PROPERTIES: (keyof IIssueDisplayProperties)[] = ["hours", "budget_line"];
 
 export const ISSUE_DISPLAY_PROPERTIES_KEYS: (keyof IIssueDisplayProperties)[] = [
   "assignee",
@@ -156,6 +163,8 @@ export const ISSUE_DISPLAY_PROPERTIES_KEYS: (keyof IIssueDisplayProperties)[] = 
   "modules",
   "cycle",
   "issue_type",
+  "hours",
+  "budget_line",
 ];
 
 export const SUB_ISSUES_DISPLAY_PROPERTIES_KEYS: (keyof IIssueDisplayProperties)[] = [
@@ -208,6 +217,8 @@ export const ISSUE_DISPLAY_PROPERTIES: {
   },
   { key: "modules", titleTranslationKey: "common.module" },
   { key: "cycle", titleTranslationKey: "common.cycle" },
+  { key: "hours", titleTranslationKey: "planned_hours.title" },
+  { key: "budget_line", titleTranslationKey: "planned_hours.line" },
 ];
 
 export const SPREADSHEET_PROPERTY_LIST: (keyof IIssueDisplayProperties)[] = [
@@ -220,6 +231,8 @@ export const SPREADSHEET_PROPERTY_LIST: (keyof IIssueDisplayProperties)[] = [
   "start_date",
   "due_date",
   "estimate",
+  "hours",
+  "budget_line",
   "created_on",
   "updated_on",
   "link",
@@ -268,6 +281,22 @@ export const SPREADSHEET_PROPERTY_DETAILS: {
     descendingOrderKey: "-estimate_point__key",
     descendingOrderTitle: "High",
     icon: "EstimatePropertyIcon",
+  },
+  hours: {
+    i18n_title: "planned_hours.title",
+    ascendingOrderKey: "-planned_minutes",
+    ascendingOrderTitle: "Most",
+    descendingOrderKey: "planned_minutes",
+    descendingOrderTitle: "Least",
+    icon: "HoursPropertyIcon",
+  },
+  budget_line: {
+    i18n_title: "planned_hours.line",
+    ascendingOrderKey: "budget_line",
+    ascendingOrderTitle: "A",
+    descendingOrderKey: "-budget_line",
+    descendingOrderTitle: "Z",
+    icon: "BudgetLinePropertyIcon",
   },
   labels: {
     i18n_title: "common.labels",

@@ -202,13 +202,6 @@
       "po_number": "Číslo objednávky",
       "note": "Poznámka pre tím"
     },
-    "finish": {
-      "action": "Dokončiť",
-      "title": "Dokončiť tento rozpočet?",
-      "description": "Hodiny zostanú, ako sú, a nikto nemôže pridať ďalšie. Kedykoľvek ho môžete znova otvoriť.",
-      "confirm": "Dokončiť rozpočet",
-      "reopen": "Znova otvoriť"
-    },
     "remove": {
       "action": "Odstrániť",
       "title": "Odstrániť tento rozpočet?",

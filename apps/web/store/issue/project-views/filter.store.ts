@@ -122,7 +122,8 @@ export class ProjectViewIssuesFilter extends IssueFilterHelperStore implements I
     const filteredRouteParams: Partial<Record<TIssueParams, string | boolean>> = this.computedFilteredParams(
       userFilters?.richFilters,
       userFilters?.displayFilters,
-      filteredParams
+      filteredParams,
+      userFilters?.displayProperties
     );
 
     return filteredRouteParams;
@@ -290,6 +291,14 @@ export class ProjectViewIssuesFilter extends IssueFilterHelperStore implements I
               );
             });
           });
+
+          if (this.getShouldLoadHours(updatedDisplayProperties))
+            void this.rootIssueStore.projectViewIssues.fetchIssuesWithExistingPagination(
+              workspaceSlug,
+              projectId,
+              viewId,
+              "mutation"
+            );
 
           break;
         }

@@ -1,0 +1,21 @@
+{
+  "planned_hours": {
+    "title": "予定時間",
+    "of": "{planned}中{worked}",
+    "worked": "作業済み{worked}",
+    "over": "{hours}超過",
+    "split": "この項目{own}、サブ作業項目{rest}",
+    "over_sold": "作業項目の予定が、販売した時間を{hours}上回っています",
+    "add": "追加",
+    "invalid": "8、7.5、7h 30mのように時間を入力してください。",
+    "too_many": "10,000時間以内で入力してください。",
+    "label": "予定{planned}のうち{worked}作業済み",
+    "order": {
+      "planned": "予定時間",
+      "worked": "作業時間",
+      "line": "予算項目"
+    },
+    "line": "予算項目",
+    "totals": "すべての作業項目"
+  }
+}

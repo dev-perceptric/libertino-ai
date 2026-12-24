@@ -48,6 +48,10 @@
         "resolve": "Hapus dari rencana",
         "resolved": "{count, plural, other {# jadwal dihapus dari rencana.}}",
         "left": "{count, plural, other {# jadwal tetap ada di rencana.}}"
+      },
+      "open_budgets": {
+        "title": "{count, plural, other {# anggaran terbuka}}",
+        "left": "{count, plural, other {# anggaran tetap terbuka.}}"
       }
     },
     "client": {
@@ -88,6 +92,8 @@
       "refused_hours_archived": "Ada jam yang tercatat di sini. Proyek tetap ada di proyek arsip Anda.",
       "refused_timers": "Masih ada yang punya timer di sini. Minta orang itu menyimpan atau membuangnya dulu, atau tutup saja proyeknya.",
       "refused_timers_archived": "Masih ada yang punya timer di sini. Minta orang itu menyimpan atau membuangnya dulu.",
+      "refused_budgets": "Proyek ini punya anggaran. Sebaiknya tutup saja: anggarannya tetap ada, dan proyek keluar dari daftar Anda.",
+      "refused_budgets_archived": "Proyek ini punya anggaran. Proyek tetap ada di proyek arsip Anda.",
       "failed": "Proyek belum dihapus"
     },
     "archive_client": {

@@ -1,0 +1,104 @@
+{
+  "expenses": {
+    "title": "Expenses",
+    "add": "Add an expense",
+    "add_short": "Add",
+    "edit": "Change this expense",
+    "saved": "Expense saved",
+    "deleted": "Expense deleted",
+    "fields": {
+      "text": "What was it?",
+      "text_placeholder": "Such as photos for the homepage",
+      "vendor": "Shop",
+      "amount": "Amount on the receipt",
+      "tax": "Tax in it",
+      "date": "Date",
+      "person": "Who bought it?",
+      "net": "What it came to in {currency}, without tax",
+      "markup": "Markup in percent",
+      "markup_result": "Your client pays {amount}",
+      "show_client": "Show the receipt to the client",
+      "show_client_about": "The receipt shows what you paid, so your client can see your markup."
+    },
+    "where": {
+      "label": "What's it for?",
+      "client": "Client",
+      "later": "Later",
+      "later_about": "You can put it on a budget whenever you know."
+    },
+    "payer": {
+      "label": "Who pays for it?",
+      "client": "Bill it to the client",
+      "client_about": "It goes on top of what you agreed.",
+      "included": "It's included",
+      "included_about": "Your price covers it.",
+      "us": "Our own cost",
+      "us_about": "The client never pays for it."
+    },
+    "state": {
+      "all": "All expenses",
+      "unplaced": "Not on a budget",
+      "to_bill": "To bill",
+      "not_billed": "Not billed",
+      "invoiced": "Invoiced"
+    },
+    "receipt": {
+      "label": "Receipt",
+      "add": "Take a photo or pick a file",
+      "replace": "Use another one",
+      "remove": "Remove",
+      "open": "Open the receipt",
+      "hint": "A photo or a PDF, up to {limit}",
+      "uploading": "Uploading the receipt",
+      "failed": "Saved, but the receipt didn't arrive.",
+      "wrong_type": "Use a photo or a PDF.",
+      "too_big": "This file is too big. The limit is {limit}."
+    },
+    "delete": {
+      "title": "Delete this expense?",
+      "about": "The receipt goes too.",
+      "failed": "The expense wasn't deleted"
+    },
+    "errors": {
+      "text": "Say what it was.",
+      "amount": "Type an amount above zero.",
+      "tax": "Type the tax, or 0.",
+      "markup": "Type a markup between 0 and 1,000 percent."
+    },
+    "locked": {
+      "invoiced": "It's on an invoice, so it stays as it is.",
+      "finished": "Its budget is finished. Reopen the budget to change this."
+    },
+    "list": {
+      "number": "Number",
+      "what": "Expense",
+      "person": "Bought by",
+      "amount": "Amount",
+      "billed": "Client pays",
+      "everyone": "Everyone",
+      "without_tax": "Without tax",
+      "totals": "{spent} spent, {billed} for clients to pay",
+      "nothing": "No expenses here. Try another filter.",
+      "empty_title": "No expenses yet",
+      "empty": "Add what you buy, so every budget shows what it really cost.",
+      "empty_billing": "Add what you buy for a client, and it's on their next invoice.",
+      "empty_tab": "No expenses here yet.",
+      "only_yours": "You see the expenses you added.",
+      "open": "Open {name}"
+    },
+    "lines": {
+      "none": "Not on a line",
+      "no_cost_lines": "This budget has no line for costs yet, so this counts next to its lines.",
+      "put": "Put on a line"
+    },
+    "place": {
+      "action": "Put on a budget",
+      "title": "{count, plural, one {Put # expense on a budget} other {Put # expenses on a budget}}",
+      "by_itself": "If the budget has one line for costs, they go there by themselves.",
+      "done": "{count, plural, one {# expense is on {budget} now} other {# expenses are on {budget} now}}",
+      "refused": "{count, plural, one {# expense stayed where it was} other {# expenses stayed where they were}}",
+      "pick": "Pick a budget"
+    },
+    "picked": "{count, number} picked"
+  }
+}

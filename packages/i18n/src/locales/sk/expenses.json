@@ -1,0 +1,104 @@
+{
+  "expenses": {
+    "title": "Výdavky",
+    "add": "Pridať výdavok",
+    "add_short": "Pridať",
+    "edit": "Upraviť výdavok",
+    "saved": "Výdavok je uložený",
+    "deleted": "Výdavok je vymazaný",
+    "fields": {
+      "text": "Čo to bolo?",
+      "text_placeholder": "Napríklad fotky na úvodnú stránku",
+      "vendor": "Obchod",
+      "amount": "Suma na účtenke",
+      "tax": "Z toho daň",
+      "date": "Dátum",
+      "person": "Kto to kúpil?",
+      "net": "Koľko to bolo v mene {currency} bez dane",
+      "markup": "Prirážka v percentách",
+      "markup_result": "Klient zaplatí {amount}",
+      "show_client": "Ukázať účtenku klientovi",
+      "show_client_about": "Na účtenke je, koľko ste zaplatili, takže klient môže zistiť vašu prirážku."
+    },
+    "where": {
+      "label": "Na čo to je?",
+      "client": "Klient",
+      "later": "Neskôr",
+      "later_about": "K rozpočtu ho môžete priradiť, keď to budete vedieť."
+    },
+    "payer": {
+      "label": "Kto to platí?",
+      "client": "Vyúčtovať klientovi",
+      "client_about": "Pripočíta sa k tomu, čo ste dohodli.",
+      "included": "Je to v cene",
+      "included_about": "Vaša cena to pokrýva.",
+      "us": "Náš vlastný náklad",
+      "us_about": "Klient to nikdy neplatí."
+    },
+    "state": {
+      "all": "Všetky výdavky",
+      "unplaced": "Bez rozpočtu",
+      "to_bill": "Na vyúčtovanie",
+      "not_billed": "Neúčtuje sa",
+      "invoiced": "Vyfakturované"
+    },
+    "receipt": {
+      "label": "Účtenka",
+      "add": "Odfoťte ju alebo vyberte súbor",
+      "replace": "Použiť inú",
+      "remove": "Odstrániť",
+      "open": "Otvoriť účtenku",
+      "hint": "Fotka alebo PDF, najviac {limit}",
+      "uploading": "Účtenka sa nahráva",
+      "failed": "Uložené, ale účtenka nedorazila.",
+      "wrong_type": "Použite fotku alebo PDF.",
+      "too_big": "Súbor je príliš veľký. Limit je {limit}."
+    },
+    "delete": {
+      "title": "Vymazať tento výdavok?",
+      "about": "Vymaže sa aj účtenka.",
+      "failed": "Výdavok sa nepodarilo vymazať"
+    },
+    "errors": {
+      "text": "Napíšte, čo to bolo.",
+      "amount": "Zadajte sumu väčšiu ako nula.",
+      "tax": "Zadajte daň alebo 0.",
+      "markup": "Zadajte prirážku od 0 do 1 000 percent."
+    },
+    "locked": {
+      "invoiced": "Je na faktúre, takže ostane, ako je.",
+      "finished": "Jeho rozpočet je dokončený. Ak ho chcete upraviť, rozpočet znova otvorte."
+    },
+    "list": {
+      "number": "Číslo",
+      "what": "Výdavok",
+      "person": "Kúpil(a)",
+      "amount": "Suma",
+      "billed": "Klient zaplatí",
+      "everyone": "Všetci",
+      "without_tax": "Bez dane",
+      "totals": "Minuté {spent}, z toho klienti zaplatia {billed}",
+      "nothing": "Žiadne výdavky. Skúste iný filter.",
+      "empty_title": "Zatiaľ žiadne výdavky",
+      "empty": "Pridávajte, čo kupujete, a každý rozpočet ukáže, koľko naozaj stál.",
+      "empty_billing": "Pridajte, čo kupujete pre klienta, a bude to na jeho ďalšej faktúre.",
+      "empty_tab": "Zatiaľ tu nie sú žiadne výdavky.",
+      "only_yours": "Vidíte výdavky, ktoré ste pridali.",
+      "open": "Otvoriť: {name}"
+    },
+    "lines": {
+      "none": "Bez položky",
+      "no_cost_lines": "Tento rozpočet zatiaľ nemá položku na náklady, preto sa to počíta mimo položiek.",
+      "put": "Priradiť k položke"
+    },
+    "place": {
+      "action": "Priradiť k rozpočtu",
+      "title": "{count, plural, one {Priradiť # výdavok k rozpočtu} few {Priradiť # výdavky k rozpočtu} many {Priradiť # výdavku k rozpočtu} other {Priradiť # výdavkov k rozpočtu}}",
+      "by_itself": "Ak má rozpočet jedinú položku na náklady, zaradia sa tam samy.",
+      "done": "{count, plural, one {# výdavok} few {# výdavky} many {# výdavku} other {# výdavkov}} po novom v rozpočte {budget}",
+      "refused": "{count, plural, one {# výdavok ostal, kde bol} few {# výdavky ostali, kde boli} many {# výdavku ostalo, kde bolo} other {# výdavkov ostalo, kde bolo}}",
+      "pick": "Vyberte rozpočet"
+    },
+    "picked": "Vybrané: {count, number}"
+  }
+}

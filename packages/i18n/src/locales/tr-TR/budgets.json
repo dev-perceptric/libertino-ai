@@ -202,13 +202,6 @@
       "po_number": "Sipariş numarası",
       "note": "Ekip için not"
     },
-    "finish": {
-      "action": "Bitir",
-      "title": "Bu bütçe bitirilsin mi?",
-      "description": "Saatler olduğu gibi kalır ve kimse yenisini ekleyemez. İhtiyaç duyduğunuzda yeniden açabilirsiniz.",
-      "confirm": "Bütçeyi bitir",
-      "reopen": "Yeniden aç"
-    },
     "remove": {
       "action": "Sil",
       "title": "Bu bütçe silinsin mi?",

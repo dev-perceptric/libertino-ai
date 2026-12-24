@@ -44,6 +44,7 @@ from plane.bgtasks.issue_activities_task import issue_activity
 from plane.bgtasks.issue_description_version_task import issue_description_version_task
 from plane.bgtasks.recent_visited_task import recent_visited_task
 from plane.bgtasks.webhook_task import model_activity
+from plane.app.views.issue.list_hours import HoursMixin
 from plane.db.models import (
     CycleIssue,
     FileAsset,
@@ -208,7 +209,7 @@ class IssueListEndpoint(BaseAPIView):
         return Response(issues, status=status.HTTP_200_OK)
 
 
-class IssueViewSet(BaseViewSet):
+class IssueViewSet(HoursMixin, BaseViewSet):
     model = Issue
     webhook_event = "issue"
     search_fields = ["name"]
@@ -293,7 +294,7 @@ class IssueViewSet(BaseViewSet):
 
         # Issue queryset
         issue_queryset, order_by_param = order_issue_queryset(
-            issue_queryset=issue_queryset, order_by_param=order_by_param
+            issue_queryset=issue_queryset, order_by_param=order_by_param, with_hours=self.hours_projects()
         )
 
         # Group by
@@ -985,7 +986,7 @@ class IssuePaginatedViewSet(BaseViewSet):
         return Response(paginated_data, status=status.HTTP_200_OK)
 
 
-class IssueDetailEndpoint(BaseAPIView):
+class IssueDetailEndpoint(HoursMixin, BaseAPIView):
     filter_backends = (ComplexFilterBackend,)
     filterset_class = IssueFilterSet
 
@@ -1090,7 +1091,9 @@ class IssueDetailEndpoint(BaseAPIView):
         order_by_param = request.GET.get("order_by", "-created_at")
 
         # Issue queryset
-        issue, order_by_param = order_issue_queryset(issue_queryset=issue, order_by_param=order_by_param)
+        issue, order_by_param = order_issue_queryset(
+            issue_queryset=issue, order_by_param=order_by_param, with_hours=self.hours_projects()
+        )
         return self.paginate(
             request=request,
             order_by=order_by_param,

@@ -34,6 +34,7 @@ from plane.utils.budget import approved_time, first_day_of_week, live_time
 from plane.utils.budget_limits import budget_changed
 from plane.utils.budget_periods import today_in
 from plane.utils.client_portal import person_name
+from plane.utils.finishing import FinishCheck
 from plane.utils.time_errors import Conflict, refuse
 from plane.utils.time_locks import HOURS, approval_is_on
 from plane.utils.time_summary import Summaries
@@ -51,6 +52,19 @@ def month_is_approved(period) -> bool:
     days = (period.starts_on, period.ends_on)
     entries = live_time().filter(service__budget_id=period.budget_id, date__range=days)
     return not entries.filter(~approved_time()).exists()
+
+
+class HoursToApprove(FinishCheck):
+    """Time on a budget that still waits for a yes. Finishing it would lock that time as it is."""
+
+    key = "hours_to_approve"
+    blocks = True
+
+    def count(self, budget, on):
+        return live_time().filter(service__budget=budget, date__lte=on).filter(~approved_time()).count()
+
+    def url(self, budget):
+        return f"{super().url(budget)}?tab=time"
 
 
 class TimeWeekKind(ApprovalKind):

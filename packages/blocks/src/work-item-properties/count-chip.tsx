@@ -13,7 +13,8 @@ import { Pill as PillElement, PillLabel } from "@makeplane/propel/elements/pill"
 export type WorkItemPropertyCountChipProps = {
   /** The property glyph, e.g. `SubWorkItemsOutline`; rendered at the chip's icon size. */
   icon: React.ComponentProps<typeof Icon>["icon"];
-  count: number;
+  /** A number, or a short text such as "3h of 8h" */
+  count: number | string;
   /** Translated property name, e.g. "Attachments". Tooltip and accessible name read "<label>: <count>". */
   label: string;
   /** Makes the chip a button. Omit for a display-only chip (e.g. public boards). */

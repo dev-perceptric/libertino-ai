@@ -20,6 +20,8 @@ type Props = {
   event: TRecordActivity[];
   fieldLabel: (field: string, change: TRecordActivity) => string;
   formatValue?: (field: string, value: TActivityValue) => string | undefined;
+  /** The whole sentence, for a change that reads better without the values from before and after. */
+  describe?: (name: string, change: TRecordActivity) => string | undefined;
 };
 
 const VERBS = [
@@ -46,7 +48,7 @@ const VERBS = [
 
 /** One change: who, what, from what to what, and when. */
 export function ActivityRow(props: Props) {
-  const { event, fieldLabel, formatValue } = props;
+  const { event, fieldLabel, formatValue, describe } = props;
   // hooks
   const { t, currentLocale } = useTranslation();
   const { formatAgo } = useDates();
@@ -61,7 +63,10 @@ export function ActivityRow(props: Props) {
   // A verb from a newer server still reads as a change
   const verb = VERBS.find((known) => known === first.verb) ?? "updated";
 
+  const ownSentence = changes.length === 1 && verb === "updated" && change ? describe?.(name, change) : undefined;
+
   const getSentence = () => {
+    if (ownSentence) return ownSentence;
     if (verb !== "updated" || !change) return t(`record_activity.verbs.${verb}`, { name });
     if (changes.length > 1) return t("record_activity.changed_many", { name, count: changes.length });
     return t("record_activity.changed", { name, field: fieldLabel(change.field, change) });
@@ -76,7 +81,7 @@ export function ActivityRow(props: Props) {
       </span>
       <div className="flex min-w-0 flex-col gap-1">
         <p className="text-body-xs-regular break-words text-primary">{getSentence()}</p>
-        {changes.map((row) => {
+        {(ownSentence ? [] : changes).map((row) => {
           // Private texts and files only say that they changed
           if (row.old === null && row.new === null)
             return changes.length > 1 || verb !== "updated" ? (

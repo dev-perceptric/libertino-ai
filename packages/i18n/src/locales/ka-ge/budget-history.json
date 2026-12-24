@@ -31,6 +31,11 @@
       "section": "სექცია",
       "section_text": "სექციის ტექსტი: {name}",
       "line": "სტრიქონი: {name}",
+      "moved_time": "დრო სტრიქონზე {name}",
+      "finished_on": "დასრულების დღე",
+      "nothing_more_on": "კიდევ გაიცემა თუ არა ინვოისი",
+      "nothing_more_note": "რატომ აღარ გაიცემა ინვოისი",
+      "client_sees_planned_hours": "კლიენტი ხედავს დაგეგმილ საათებს",
       "other": "სხვა რამ"
     },
     "line": {
@@ -53,6 +58,12 @@
       "is_closed": "დროის ჩაწერა: {name}",
       "correction": "გადმოტანილი საათები: {name}, {period}",
       "correction_note": "შესწორების მიზეზი: {name}, {period}"
-    }
+    },
+    "line_added": "{name}: დამატებულია სტრიქონი {line}",
+    "line_removed": "{name}: სტრიქონი {line} ამოღებულია ამ ბიუჯეტიდან",
+    "moved": "{name}: {things} გადატანილია სტრიქონზე {line}",
+    "moved_entries": "{count, plural, one {# ჩანაწერი} other {# ჩანაწერი}} ({hours})",
+    "moved_expenses": "{count, plural, one {# ხარჯი} other {# ხარჯი}}",
+    "nothing_more": "მეტი არაფერი, თარიღიდან {date}"
   }
 }

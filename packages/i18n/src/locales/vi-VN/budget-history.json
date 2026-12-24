@@ -31,6 +31,11 @@
       "section": "phần",
       "section_text": "nội dung của phần {name}",
       "line": "dòng {name}",
+      "moved_time": "thời gian ở dòng {name}",
+      "finished_on": "ngày kết thúc",
+      "nothing_more_on": "việc còn xuất hóa đơn hay không",
+      "nothing_more_note": "lý do không xuất hóa đơn nữa",
+      "client_sees_planned_hours": "việc khách hàng thấy số giờ dự kiến",
       "other": "điều khác"
     },
     "line": {
@@ -53,6 +58,12 @@
       "is_closed": "việc ghi thời gian vào {name}",
       "correction": "số giờ của {name} chuyển sang {period}",
       "correction_note": "lý do sửa {name} cho {period}"
-    }
+    },
+    "line_added": "{name} đã thêm dòng {line}",
+    "line_removed": "{name} đã bỏ dòng {line} khỏi ngân sách này",
+    "moved": "{name} đã chuyển {things} sang dòng {line}",
+    "moved_entries": "{count, plural, other {# mục thời gian}} ({hours})",
+    "moved_expenses": "{count, plural, other {# khoản chi}}",
+    "nothing_more": "không còn gì từ {date}"
   }
 }

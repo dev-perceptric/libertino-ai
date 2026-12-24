@@ -54,7 +54,13 @@ export type TIssueOrderByOptions =
   | "attachment_count"
   | "-attachment_count"
   | "sub_issues_count"
-  | "-sub_issues_count";
+  | "-sub_issues_count"
+  | "planned_minutes"
+  | "-planned_minutes"
+  | "worked_minutes"
+  | "-worked_minutes"
+  | "budget_line"
+  | "-budget_line";
 
 export type TIssueGroupingFilters = "active" | "backlog";
 
@@ -86,7 +92,8 @@ export type TIssueParams =
   | "issue_type"
   | "layout"
   | "expand"
-  | "filters";
+  | "filters"
+  | "with_hours";
 
 export type TCalendarLayouts = "month" | "week";
 
@@ -175,6 +182,8 @@ export interface IIssueDisplayProperties {
   modules?: boolean;
   cycle?: boolean;
   issue_type?: boolean;
+  hours?: boolean;
+  budget_line?: boolean;
 }
 
 export type TIssueKanbanFilters = {

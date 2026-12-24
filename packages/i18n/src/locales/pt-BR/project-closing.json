@@ -48,6 +48,10 @@
         "resolve": "Tirar do plano",
         "resolved": "{count, plural, one {# reserva sai do plano.} many {# reservas saem do plano.} other {# reservas saem do plano.}}",
         "left": "{count, plural, one {# reserva continua no plano.} many {# reservas continuam no plano.} other {# reservas continuam no plano.}}"
+      },
+      "open_budgets": {
+        "title": "{count, plural, one {# orçamento aberto} many {# orçamentos abertos} other {# orçamentos abertos}}",
+        "left": "{count, plural, one {# orçamento continua aberto.} many {# orçamentos continuam abertos.} other {# orçamentos continuam abertos.}}"
       }
     },
     "client": {
@@ -88,6 +92,8 @@
       "refused_hours_archived": "Ele tem horas registradas. Continua com seus projetos arquivados.",
       "refused_timers": "Alguém ainda tem um cronômetro nele. Peça para salvar ou descartar primeiro, ou encerre o projeto.",
       "refused_timers_archived": "Alguém ainda tem um cronômetro nele. Peça para salvar ou descartar primeiro.",
+      "refused_budgets": "Ele tem orçamentos. Encerre em vez de excluir: os orçamentos ficam e ele sai da sua lista.",
+      "refused_budgets_archived": "Ele tem orçamentos. Continua com seus projetos arquivados.",
       "failed": "O projeto não foi excluído"
     },
     "archive_client": {

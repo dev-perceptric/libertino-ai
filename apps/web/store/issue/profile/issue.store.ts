@@ -145,6 +145,9 @@ export class ProfileIssues extends BaseIssuesStore implements IProfileIssues {
       const response = await this.userService.getUserProfileIssues(workspaceSlug, userId, params, {
         signal: this.controller.signal,
       });
+      this.hours.readWith(() =>
+        this.userService.getUserProfileIssues(workspaceSlug, userId, { ...params, ...this.getLoadedPage() })
+      );
 
       // after fetching issues, call the base method to process the response further
       this.onfetchIssues(response, options, workspaceSlug, undefined, undefined, !isExistingPaginationOptions);

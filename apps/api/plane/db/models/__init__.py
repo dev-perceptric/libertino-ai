@@ -191,3 +191,5 @@ from .invoice import (
     PaymentKind,
     PaymentState,
 )
+from .expense import Expense, Payer
+from .person_cost import CostSettings, PersonCost

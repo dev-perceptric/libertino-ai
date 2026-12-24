@@ -202,13 +202,6 @@
       "po_number": "Numéro de commande",
       "note": "Note pour l’équipe"
     },
-    "finish": {
-      "action": "Terminer",
-      "title": "Terminer ce budget ?",
-      "description": "Ses heures restent telles quelles et personne ne peut en ajouter. Vous pouvez le rouvrir quand vous voulez.",
-      "confirm": "Terminer le budget",
-      "reopen": "Rouvrir"
-    },
     "remove": {
       "action": "Supprimer",
       "title": "Supprimer ce budget ?",

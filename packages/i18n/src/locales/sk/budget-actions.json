@@ -1,0 +1,85 @@
+{
+  "budget_actions": {
+    "finish": "Dokončiť rozpočet",
+    "reopen": "Znova otvoriť",
+    "check_again": "Skontrolovať znova",
+    "still_open": "Ešte otvorené",
+    "blocks": "Najprv vyriešte toto",
+    "nothing_open": "Nič neostáva otvorené.",
+    "open_more": "a ďalšie: {count, number}",
+    "open_all": "Zobraziť všetko",
+    "open": {
+      "timers": "{count, plural, one {Beží # časovač} few {Bežia # časovače} many {Beží # časovača} other {Beží # časovačov}}",
+      "expenses": "{count, plural, one {# výdavok ešte nie je vyúčtovaný} few {# výdavky ešte nie sú vyúčtované} many {# výdavku ešte nie je vyúčtovaných} other {# výdavkov ešte nie je vyúčtovaných}}",
+      "other": "{count, plural, one {# vec potrebuje} few {# veci potrebujú} many {# veci potrebuje} other {# vecí potrebuje}} pozornosť"
+    },
+    "finish_about": "Potom už nikto nepridá čas ani výdavky. Znova ho môžete otvoriť kedykoľvek.",
+    "day": "Posledný deň",
+    "rest": "{amount} z pevnej ceny sa k tomuto dňu počíta ako zarobené.",
+    "resolve": {
+      "label": "Čo s tým?",
+      "remove": "Odstrániť",
+      "keep": "Ponechať",
+      "required": "Najprv vyberte, čo sa má stať."
+    },
+    "nothing_more": "Už nie je čo fakturovať",
+    "nothing_more_about": "Pre prácu, ktorá sa skončila skôr, alebo malý zvyšok, ktorý oželiete.",
+    "nothing_more_total": "Spolu klesne na {amount}, teda na to, čo ste vyfakturovali.",
+    "why": "Prečo?",
+    "why_hint": "Pre váš tím. Klient to neuvidí.",
+    "why_required": "Pridajte poznámku, nech všetci poznajú dôvod.",
+    "finished_on": "Dokončené {date}",
+    "reopen_title": "Znova otvoriť {name}?",
+    "reopen_about": "Opäť sa bude dať pridávať čas a výdavky.",
+    "many": {
+      "title": "{count, plural, one {Dokončiť # rozpočet?} few {Dokončiť # rozpočty?} many {Dokončiť # rozpočtu?} other {Dokončiť # rozpočtov?}}",
+      "about": "Potom k nim už nikto nepridá čas ani výdavky. Znova ich môžete otvoriť kedykoľvek.",
+      "action": "Dokončiť",
+      "done": "Dokončené: {count, number}",
+      "select_all": "Vybrať všetky rozpočty",
+      "none": "Žiadny z nich sa nepodarilo dokončiť."
+    },
+    "refused": {
+      "gone": "Už neexistuje alebo ho nemôžete otvoriť.",
+      "denied": "Dokončiť ho môže len zodpovedná osoba a správcovia.",
+      "finished": "Už je dokončený.",
+      "day": "Po tomto dni sa ešte pracovalo.",
+      "open": "Niečo treba najprv vyriešiť.",
+      "bookings": "Po tomto dni sú rezervácie. Dokončite ho na jeho stránke a vyberte, čo sa s nimi stane.",
+      "note": "Treba poznámku s dôvodom.",
+      "invoices": "Nie sú tu žiadne faktúry.",
+      "other": "Dôvod uvidíte po otvorení."
+    },
+    "move": "Presunúť do iného rozpočtu",
+    "moved": "Presunuté do: {name}",
+    "move_action": "Presunúť",
+    "move_failed": "Presun sa nepodaril",
+    "move_line": {
+      "title": "Presunúť: {name}",
+      "about": "Položka prejde do druhého rozpočtu so všetkým, čo k nej patrí.",
+      "pick": "Vyberte rozpočet",
+      "none": "{client}: žiadny ďalší otvorený rozpočet v mene {currency}.",
+      "along": "Presunie sa aj {entries, plural, one {# záznam} few {# záznamy} many {# záznamu} other {# záznamov}} ({hours}) a {expenses, plural, one {# výdavok} few {# výdavky} many {# výdavku} other {# výdavkov}}.",
+      "along_entries": "Presunie sa aj {count, plural, one {# záznam} few {# záznamy} many {# záznamu} other {# záznamov}} ({hours}).",
+      "along_expenses": "Presunie sa aj {count, plural, one {# výdavok} few {# výdavky} many {# výdavku} other {# výdavkov}}.",
+      "along_nothing": "Na tejto položke zatiaľ nič nie je, presunie sa teda len ona.",
+      "outside": "{count, plural, one {# záznam je mimo obdobia rozpočtu {budget}. Presunie sa tiež.} few {# záznamy sú mimo obdobia rozpočtu {budget}. Presunú sa tiež.} many {# záznamu je mimo obdobia rozpočtu {budget}. Presunie sa tiež.} other {# záznamov je mimo obdobia rozpočtu {budget}. Presunú sa tiež.}}",
+      "unlinked": "{count, plural, one {# pracovná položka príde} few {# pracovné položky prídu} many {# pracovnej položky príde} other {# pracovných položiek príde}} o túto položku rozpočtu, lebo {budget} patrí k inému projektu."
+    },
+    "move_entries": {
+      "title": "{count, plural, one {Presunúť # záznam} few {Presunúť # záznamy} many {Presunúť # záznamu} other {Presunúť # záznamov}}",
+      "title_expenses": "{count, plural, one {Presunúť # výdavok} few {Presunúť # výdavky} many {Presunúť # výdavku} other {Presunúť # výdavkov}}",
+      "this_budget": "{name} (tento)",
+      "no_lines": "Tento rozpočet pre ne nemá otvorenú položku. Vyberte iný."
+    },
+    "planned_hours": "Zobraziť plánované hodiny pracovných položiek",
+    "never_but_planned": "Klient nikdy nevidí limity, náklady ani hodiny zadarmo.",
+    "client": {
+      "costs": "Náklady, účtované priebežne",
+      "receipts": "Účtenky",
+      "open": "Otvoriť",
+      "open_receipt": "Otvoriť účtenku: {name}",
+      "planned": "Plánované hodiny"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "planned_hours": {
+    "title": "Ore previste",
+    "of": "{worked} di {planned}",
+    "worked": "{worked} lavorate",
+    "over": "{hours} in più",
+    "split": "{own} qui, {rest} nei sotto-elementi di lavoro",
+    "over_sold": "Gli elementi di lavoro prevedono {hours} in più di quanto venduto",
+    "add": "Aggiungi",
+    "invalid": "Inserisca le ore, per esempio 8, 7.5 o 7h 30m.",
+    "too_many": "Inserisca al massimo 10.000 ore.",
+    "label": "{worked} lavorate di {planned} previste",
+    "order": {
+      "planned": "Ore previste",
+      "worked": "Ore lavorate",
+      "line": "Riga di budget"
+    },
+    "line": "Riga di budget",
+    "totals": "Tutti gli elementi di lavoro"
+  }
+}

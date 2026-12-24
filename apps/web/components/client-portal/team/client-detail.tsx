@@ -23,6 +23,7 @@ import {
   DeleteOutline,
   EditOutline,
   MoreHorizontalOutline,
+  ReceiptOutline,
   RestoreOutline,
   ShowOutline,
 } from "@makeplane/propel/icons";
@@ -42,6 +43,7 @@ import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
+import { ClientExpenses } from "@/components/expenses/client-expenses";
 import { getRefusalText } from "@/components/project-closing/refusal";
 import { ContactDialog } from "@/components/contacts/contact-dialog";
 import { Timeline } from "@/components/team-notes/timeline";
@@ -51,10 +53,14 @@ import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useClients } from "@/hooks/use-clients";
+<<<<<<< HEAD
 import { useCanSeeDeals } from "@/hooks/use-deals";
 import { useInvoiceAccess } from "@/hooks/use-invoices";
 import { useIsModuleOn } from "@/hooks/use-modules";
 import { useMoneyAccess } from "@/hooks/use-money-access";
+=======
+import { useIsModuleOn } from "@/hooks/use-modules";
+>>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
 // services
 import { ClientsService } from "@/services/client-portal";
 // local imports
@@ -74,6 +80,7 @@ import { InviteWizard } from "./invite-wizard";
 
 const clientsService = new ClientsService();
 
+<<<<<<< HEAD
 /** In the order of the page. The ones about money only show to people who see amounts. */
 const TABS = ["overview", "requests", "deals", "budgets", "billing", "files", "people", "details"] as const;
 type TClientTab = (typeof TABS)[number];
@@ -88,6 +95,10 @@ const TAB_LABELS: Readonly<Record<TClientTab, string>> = {
   people: "client_portal.people.title",
   details: "contacts.client.tabs.details",
 };
+=======
+const LINKED_TABS = ["people", "expenses"] as const;
+type TClientTab = "requests" | "files" | (typeof LINKED_TABS)[number];
+>>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
 
 const ClientFiles = observer(function ClientFiles(props: { workspaceSlug: string; clientId: string }) {
   const { workspaceSlug, clientId } = props;
@@ -128,7 +139,13 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   const [openModal, setOpenModal] = useState<"edit" | "invite" | "delete" | "refused" | "archive" | null>(null);
   const [refusal, setRefusal] = useState<TDeleteRefusal>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+<<<<<<< HEAD
   const [isAddingContact, setIsAddingContact] = useState(false);
+=======
+  const [isAddingExpense, setIsAddingExpense] = useState(false);
+  const askedTab = useSearchParams().get("tab");
+  const [pickedTab, setTab] = useState<TClientTab>(LINKED_TABS.find((value) => value === askedTab) ?? "requests");
+>>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
   // router
   const router = useAppRouter();
   // The tab is part of the address, so a link can point to it
@@ -143,6 +160,8 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   const client = clients?.find((row) => row.id === clientId);
   const { t } = useTranslation();
   // derived values
+  const isBudgetsOn = useIsModuleOn(workspaceSlug, "budgets");
+  const tab = pickedTab === "expenses" && !isBudgetsOn ? "requests" : pickedTab;
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
   const canView = isAdmin || allowPermissions([EUserPermissions.MEMBER], EUserPermissionsLevel.WORKSPACE);
 
@@ -372,6 +391,16 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                         label={t("client_portal.clients.edit")}
                         onClick={() => setOpenModal("edit")}
                       />
+                      {isBudgetsOn && !isArchived && (
+                        <MenuItem
+                          icon={<Icon icon={ReceiptOutline} />}
+                          label={t("expenses.add")}
+                          onClick={() => {
+                            setTab("expenses");
+                            setIsAddingExpense(true);
+                          }}
+                        />
+                      )}
                       {isArchived ? (
                         <MenuItem
                           icon={<Icon icon={RestoreOutline} />}
@@ -449,9 +478,16 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
               <BudgetOffer workspaceSlug={workspaceSlug} client={client} onCreated={() => void mutate()} />
               <Tabs variant="underline" value={tab} onValueChange={(value) => setTab(value as TClientTab)}>
                 <TabsList aria-label={client.name}>
+<<<<<<< HEAD
                   {tabs.map((value) => (
                     <Tab key={value} value={value} label={t(TAB_LABELS[value])} />
                   ))}
+=======
+                  <Tab value="requests" label={t("client_portal.requests.title")} />
+                  <Tab value="files" label={t("client_portal.files.title")} />
+                  {isBudgetsOn && <Tab value="expenses" label={t("expenses.title")} />}
+                  <Tab value="people" label={t("client_portal.people.title")} />
+>>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
                 </TabsList>
                 {!isHidden.overview && (
                   // A note that isn't saved yet waits there while someone looks at another tab
@@ -503,6 +539,20 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                     <ClientFiles workspaceSlug={workspaceSlug} clientId={clientId} />
                   </div>
                 </TabsPanel>
+                {isBudgetsOn && (
+                  <TabsPanel value="expenses">
+                    <div className="pt-5">
+                      <ClientExpenses
+                        workspaceSlug={workspaceSlug}
+                        clientId={clientId}
+                        canAdd={!isArchived}
+                        isAdding={isAddingExpense}
+                        onAdd={() => setIsAddingExpense(true)}
+                        onClose={() => setIsAddingExpense(false)}
+                      />
+                    </div>
+                  </TabsPanel>
+                )}
                 <TabsPanel value="people">
                   <div className="flex flex-col gap-4 pt-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">

@@ -21,6 +21,8 @@ import { useBudgetTime } from "@/hooks/use-budgets";
 // services
 import { BudgetService } from "@/services/budget.service";
 // local imports
+import { MoveEntriesDialog } from "./move-entries-dialog";
+import { PickedBar } from "./picked-bar";
 import type { TBudgetChanges } from "./use-budget-changes";
 
 const budgetService = new BudgetService();
@@ -36,6 +38,8 @@ export function BudgetTime(props: Props) {
   const { workspaceSlug, budget } = props;
   // states
   const [limit, setLimit] = useState(PAGE);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [isMoving, setIsMoving] = useState(false);
   // refs
   const headingRef = useRef<HTMLHeadingElement>(null);
   // hooks
@@ -47,9 +51,16 @@ export function BudgetTime(props: Props) {
     budget.period?.id
   );
   const { t } = useTranslation();
+  // derived values
   const getClientName = () => budget.client_name;
+<<<<<<< HEAD
   // derived values
   const canSendBack = useCanSendBack(workspaceSlug, budget.owner_id);
+=======
+  const canMove = budget.can_edit && budget.state === "active";
+  // Entries that are gone in the meantime don't count
+  const picked = selected.filter((id) => data?.entries.some((entry) => entry.id === id));
+>>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
 
   return (
     <div className="flex flex-col gap-8">
@@ -59,12 +70,22 @@ export function BudgetTime(props: Props) {
         <h2 ref={headingRef} tabIndex={-1} className="text-body-md-semibold text-primary outline-none">
           {t("budgets.tabs.time")}
         </h2>
+        <PickedBar count={picked.length} onClear={() => setSelected([])}>
+          <Button
+            variant="primary"
+            size="md"
+            stretch="auto"
+            label={t("budget_actions.move_action")}
+            onClick={() => setIsMoving(true)}
+          />
+        </PickedBar>
         {data ? (
           data.entries.length > 0 ? (
             <TimeEntriesTable
               workspaceSlug={workspaceSlug}
               entries={data.entries}
               getClientName={getClientName}
+              selection={canMove ? { selected: picked, onChange: setSelected } : undefined}
               isInBudget
               asksApproval={budget.waiting_minutes > 0}
               renderExtra={(entry) =>
@@ -91,6 +112,19 @@ export function BudgetTime(props: Props) {
           />
         )}
       </section>
+      <MoveEntriesDialog
+        workspaceSlug={workspaceSlug}
+        budget={budget}
+        kind="time"
+        ids={picked}
+        isOpen={isMoving}
+        onMoved={() => {
+          setSelected([]);
+          // The button that opened it is gone
+          headingRef.current?.focus();
+        }}
+        onClose={() => setIsMoving(false)}
+      />
     </div>
   );
 }
@@ -106,7 +140,7 @@ function UnplacedTime(props: Props & { onPlaced: () => void }) {
   const { data, error, isValidating, mutate } = useBudgetTime(workspaceSlug, budget.id, "unplaced", limit);
   const { t } = useTranslation();
   // derived values
-  const lines = budget.lines.filter((line) => !line.is_closed && line.billing !== "cost");
+  const lines = budget.lines.filter((line) => !line.is_closed);
   const canPlace = budget.can_place_time && lines.length > 0;
   const nextStep = canPlace ? "unplaced_pick" : budget.can_place_time ? "unplaced_no_lines" : "unplaced_ask";
   const target = lineId ?? (lines.length === 1 ? lines[0].id : null);

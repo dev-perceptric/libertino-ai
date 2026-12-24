@@ -103,6 +103,7 @@ export type TBudget = TBudgetHours &
     /** YYYY-MM-DD, both days included */
     starts_on: string | null;
     ends_on: string | null;
+    finished_on?: string | null;
     owner_id: string | null;
     owner_name: string | null;
     attention: TBudgetAttention;
@@ -127,6 +128,14 @@ export type TBudget = TBudgetHours &
     used_open?: string;
     po_number?: string;
     note?: string;
+    /** It was finished without invoicing the rest, and why. */
+    nothing_more_on?: string | null;
+    nothing_more_note?: string;
+    /** Only in the list, and only when someone who sees all money asks for it. Margin is in percent. */
+    cost?: string;
+    profit?: string | null;
+    margin?: string | null;
+    other_costs?: { currency: string; amount: string }[];
   } & Partial<TBudgetSettings>;
 
 /** Only there for people who can change the budget. */
@@ -140,6 +149,7 @@ export type TBudgetSettings = {
   client_sees_names: boolean;
   client_sees_notes: boolean;
   tells_client: boolean;
+  client_sees_planned_hours: boolean;
 };
 
 export type TBudgetSection = {
@@ -166,8 +176,13 @@ export type TBudgetLine = TBudgetHours &
     version: number;
     /** Hours past the ceiling, which nobody pays for */
     given_away_minutes: number;
+<<<<<<< HEAD
     /** Hours past the ceiling that aren't billed or given away yet. Only with invoices turned on. */
     over_minutes?: number;
+=======
+    /** What its work items plan on top of what was sold */
+    over_sold_minutes?: number;
+>>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
     price?: string | null;
     /** What an hours line without a price of its own counts with: the client's rate */
     client_price?: string | null;
@@ -223,11 +238,65 @@ export type TBudgetDetail = TBudget & {
   /** Up to twelve months, the oldest first, and the ones that were opened early */
   periods: TRetainerMonth[];
   can_open_next: boolean;
+<<<<<<< HEAD
   /** What went out on invoices, waits on drafts, and is still to come. Only with money, and with invoices turned on. */
   invoiced?: string;
   on_drafts?: string;
   to_invoice?: string;
+=======
+  /** Billed expenses that aren't on a line */
+  off_lines?: { used: string } | null;
+>>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
 };
+
+/** What has to be looked at before a budget is finished. */
+export type TOpenThing = {
+  key: string;
+  text_key: string;
+  /** It can't be finished before this is done. */
+  blocks: boolean;
+  can_resolve: boolean;
+  count: number;
+  amount: string | null;
+  url: string | null;
+  items: { label: string; url: string | null }[];
+};
+
+export type TFinishCheck = {
+  /** YYYY-MM-DD */
+  on: string;
+  can_finish: boolean;
+  /** What's earned on that day because the budget is done */
+  rest: string;
+  can_stop_invoicing: boolean;
+  /** What the budget comes to when nothing more is invoiced. Only when it knows about invoices */
+  total_without_more?: string;
+  open: TOpenThing[];
+};
+
+export type TFinishPayload = {
+  on?: string;
+  nothing_more?: boolean;
+  note?: string;
+  remove_bookings?: boolean | null;
+};
+
+export type TFinishedBudgets = {
+  finished: { id: string; name: string }[];
+  /** Something that's still open says how many there are. */
+  refused: { id: string; name?: string; reasons: { text_key: string; count?: number }[] }[];
+};
+
+/** What goes along when a line moves to another budget. */
+export type TMovePreview = {
+  entries: number;
+  minutes: number;
+  expenses: number;
+  outside_dates: number;
+  unlinked_work_items: number;
+};
+
+export type TMoveEntriesPayload = { service_id: string; entry_ids: string[]; expense_ids: string[] };
 
 export type TBudgetPayload = {
   name: string;

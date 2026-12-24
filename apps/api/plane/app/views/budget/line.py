@@ -43,11 +43,13 @@ from plane.utils.budget_history import (
     term_facts,
 )
 from plane.utils.budget_limits import budget_changed
+from plane.utils.budget_lines import forget_line
 from plane.utils.budget_periods import TERMS, change_terms, planned_change, retainer_periods, start_line, stop_line
 from plane.utils.client_portal import person_name
 from plane.utils.invoice_locks import check_can_bill_otherwise, check_can_delete_line
 
 MAX_LINES = 200
+HAS_EXPENSES = "This line has expenses on it. Move them first."
 MAX_PLANNED_MINUTES = 60 * 100_000
 TYPED = (
     *("name", "text", "billing", "has_ceiling", "quantity", "unit", "price", "discount", "planned_minutes"),
@@ -224,6 +226,8 @@ class BudgetLineEndpoint(BudgetDetailView):
                 changed_by=person_name(line.updated_by or line.created_by),
                 budget=self.detail_data(budget.id),
             )
+        if data.get("billing", line.billing) != line.billing and line.expenses.exists():
+            refuse(HAS_EXPENSES, field="billing")
         before = line_facts(line)
         if any(data.get(name, getattr(line, name)) != getattr(line, name) for name in ("billing", "unit")):
             check_can_bill_otherwise(line)
@@ -323,13 +327,15 @@ class BudgetLineEndpoint(BudgetDetailView):
             check_can_delete_line(line)
             if TimeEntry.objects.filter(service=line).exists():
                 refuse("This line has time on it. Close it instead, so nobody adds more.")
+            if line.expenses.exists():
+                refuse(HAS_EXPENSES)
             if earlier_months(line, self.day_there(budget)).exists():
                 refuse(
                     f"This line is part of earlier {budget.every}s. Close it instead: it takes no more time, "
                     f"and its fee stops after this {budget.every}."
                 )
             ServicePeriod.objects.filter(service=line, period__deleted_at__isnull=True).delete()
-            line.work_items.all().delete()
+            forget_line(line.work_items.all())
             line.budget = budget
             record_deleted_line(line, actor=request.user)
             budget_changed(budget.id)

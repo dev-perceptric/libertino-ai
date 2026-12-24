@@ -20,6 +20,7 @@ from rest_framework.response import Response
 from plane.app.permissions import allow_permission, ROLE
 from plane.app.serializers import ModuleIssueSerializer
 from plane.bgtasks.issue_activities_task import issue_activity
+from plane.app.views.issue.list_hours import HoursMixin
 from plane.db.models import (
     Issue,
     FileAsset,
@@ -43,7 +44,7 @@ from .. import BaseViewSet
 from plane.utils.host import base_host
 
 
-class ModuleIssueViewSet(BaseViewSet):
+class ModuleIssueViewSet(HoursMixin, BaseViewSet):
     serializer_class = ModuleIssueSerializer
     model = ModuleIssue
     webhook_event = "module_issue"
@@ -114,7 +115,7 @@ class ModuleIssueViewSet(BaseViewSet):
 
         # Issue queryset
         issue_queryset, order_by_param = order_issue_queryset(
-            issue_queryset=issue_queryset, order_by_param=order_by_param
+            issue_queryset=issue_queryset, order_by_param=order_by_param, with_hours=self.hours_projects()
         )
 
         # Group by

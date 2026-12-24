@@ -25,6 +25,7 @@ import { getCurrentDateTimeInISO, convertToISODateString } from "@plane/utils";
 // services
 import workspaceDraftService from "@/services/issue/workspace_draft.service";
 // types
+import { IssueHours } from "../hours.store";
 import type { IIssueRootStore } from "../root.store";
 
 export type TDraftIssuePaginationType = EDraftIssuePaginationType;
@@ -35,6 +36,8 @@ export interface IWorkspaceDraftIssues {
   paginationInfo: Omit<TWorkspaceDraftPaginationInfo<TWorkspaceDraftIssue>, "results"> | undefined;
   issuesMap: Record<string, TWorkspaceDraftIssue>; // issue_id -> issue;
   issueMapIds: Record<string, string[]>; // workspace_id -> issue_ids;
+  /** Always empty: drafts have no hours yet */
+  hours: IssueHours;
   // computed
   issueIds: string[];
   // computed functions
@@ -118,6 +121,7 @@ export class WorkspaceDraftIssues implements IWorkspaceDraftIssues {
   paginationInfo: Omit<TWorkspaceDraftPaginationInfo<TWorkspaceDraftIssue>, "results"> | undefined = undefined;
   issuesMap: Record<string, TWorkspaceDraftIssue> = {};
   issueMapIds: Record<string, string[]> = {};
+  hours = new IssueHours();
 
   constructor(public issueStore: IIssueRootStore) {
     makeObservable(this, {

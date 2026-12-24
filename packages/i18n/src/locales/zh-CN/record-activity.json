@@ -53,6 +53,7 @@
       "invoice": "发票",
       "deal": "商机",
       "budget": "预算",
+      "expense": "支出",
       "time_entry": "工时记录",
       "time_week": "周工时"
     },

@@ -202,13 +202,6 @@
       "po_number": "Nomor pesanan",
       "note": "Catatan untuk tim"
     },
-    "finish": {
-      "action": "Selesaikan",
-      "title": "Selesaikan anggaran ini?",
-      "description": "Jamnya tetap seperti sekarang dan tidak ada yang bisa menambah lagi. Anda bisa membukanya kembali kapan pun perlu.",
-      "confirm": "Selesaikan anggaran",
-      "reopen": "Buka kembali"
-    },
     "remove": {
       "action": "Hapus",
       "title": "Hapus anggaran ini?",

@@ -120,6 +120,13 @@ class Budget(BaseModel):
     notes_shared_since = models.DateTimeField(null=True, blank=True)
     # Whether the client gets an email at the same two percentages
     tells_client = models.BooleanField(default=False)
+    # Whether the client reads how many hours are planned for the work that's shared with them
+    client_sees_planned_hours = models.BooleanField(default=False)
+    # The day the rest of a fixed price was earned. Empty: not finished, or finished before this was kept
+    finished_on = models.DateField(null=True, blank=True)
+    # Work stopped early, or a small leftover: the budget comes to what was invoiced
+    nothing_more_on = models.DateField(null=True, blank=True)
+    nothing_more_note = models.TextField(blank=True)
 
     class Meta:
         constraints = [
@@ -282,10 +289,15 @@ class Service(BaseModel):
 
 
 class WorkItemService(ProjectBaseModel):
-    """The line a work item belongs to. Its sub-items follow it, unless they have their own."""
+    """The line a work item belongs to, and the hours that are planned for it. It has at least one of the two.
+
+    Its sub-items follow the line, unless they have their own.
+    """
 
     issue = models.ForeignKey("db.Issue", on_delete=models.CASCADE, related_name="budget_lines")
-    service = models.ForeignKey(Service, on_delete=models.CASCADE, related_name="work_items")
+    service = models.ForeignKey(Service, on_delete=models.CASCADE, related_name="work_items", null=True, blank=True)
+    # For the work item itself. Those of its sub-items come on top
+    planned_minutes = models.PositiveIntegerField(null=True, blank=True)
 
     class Meta:
         constraints = [

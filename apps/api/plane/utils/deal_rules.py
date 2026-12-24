@@ -90,6 +90,8 @@ def why_it_stays_won(budget) -> str:
     """Once someone worked on it or billed it, a won deal can't be reopened."""
     if has_time(budget):
         return "There's already time on this budget, so the deal stays won."
+    if budget.expenses.exists():
+        return "There's already an expense on this budget, so the deal stays won."
     if InvoiceLine.objects.filter(budget=budget).exists():
         return "This budget is on an invoice, so the deal stays won."
     return ""

@@ -8,7 +8,7 @@
 from datetime import date
 
 # Django imports
-from django.db.models import Sum
+from django.db.models import Q, Sum
 
 # Third party imports
 from rest_framework import serializers
@@ -28,7 +28,7 @@ def invoiced_months(budget, service=None) -> dict[date, bool]:
     A period that was credited to bill again isn't in it.
     """
     rows = InvoiceTime.objects.filter(
-        service__budget=budget,
+        Q(service__budget=budget) | Q(expense__budget=budget),
         line__month__isnull=False,
         **({"service": service} if service else {}),
     )

@@ -53,6 +53,7 @@
       "invoice": "Faktur",
       "deal": "Peluang",
       "budget": "Anggaran",
+      "expense": "Pengeluaran",
       "time_entry": "Entri waktu",
       "time_week": "Minggu"
     },

@@ -53,6 +53,7 @@
       "invoice": "Facturas",
       "deal": "Oportunidades",
       "budget": "Presupuestos",
+      "expense": "Gastos",
       "time_entry": "Registros de tiempo",
       "time_week": "Semanas"
     },

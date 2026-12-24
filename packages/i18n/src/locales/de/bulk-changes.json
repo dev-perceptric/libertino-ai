@@ -40,6 +40,7 @@
       "leave": "Nicht ändern: {field}",
       "clear_date": "Datum entfernen",
       "no_date": "Kein Datum",
+      "no_line": "Keine Budgetposition",
       "nobody": "Alle entfernen",
       "no_labels": "Alle Labels entfernen",
       "no_modules": "Aus allen Modulen nehmen",
@@ -141,6 +142,7 @@
       "client_commented": "Die Kommentare darin sind für einen anderen Kunden geschrieben",
       "client_elsewhere": "Sie sind für einen Kunden, der nicht zu diesem Projekt gehört. Kopieren Sie sie stattdessen",
       "hours_elsewhere": "Ihre Stunden würden für einen anderen Kunden zählen. Kopieren Sie sie stattdessen",
+      "wrong_line": "Diese Position gehört nicht zu ihrem Kunden oder Projekt",
       "unchanged": "Hier passte schon alles"
     },
     "history": {

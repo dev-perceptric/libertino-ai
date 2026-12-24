@@ -53,6 +53,7 @@
       "invoice": "請求書",
       "deal": "商談",
       "budget": "予算",
+      "expense": "経費",
       "time_entry": "時間の記録",
       "time_week": "週"
     },

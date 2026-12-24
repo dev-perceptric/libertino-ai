@@ -2,6 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+# Python imports
+from decimal import Decimal
+from uuid import UUID
+
 import pytest
 
 # It keeps the clock it finds when it loads. In a test with ``clock`` that would be the stopped one, for good
@@ -9,7 +13,7 @@ import rest_framework.throttling  # noqa: F401
 from freezegun import freeze_time
 from rest_framework.test import APIClient
 
-from plane.db.models import ClientCompany, ClientCompanyProject, ClientWorkItem, Issue, TimeEntry
+from plane.db.models import ClientCompany, ClientCompanyProject, ClientWorkItem, Expense, Issue, PersonCost, TimeEntry
 from plane.tests.factories import (
     ProjectFactory,
     ProjectMemberFactory,
@@ -17,6 +21,7 @@ from plane.tests.factories import (
     WorkspaceFactory,
     WorkspaceMemberFactory,
 )
+from plane.utils import registry
 from plane.utils.modules import turn_on
 
 BASE = "/api/workspaces/northside"
@@ -61,6 +66,11 @@ class Person(APIClient):
         response = self.call(method, path, data)
         assert response.status_code == 400, (response.status_code, response.data)
         return response.data["error"], response.data.get("field")
+
+    def refused_code(self, method, path, data=None):
+        response = self.call(method, path, data)
+        assert "error" in response.data, response.data
+        return response.status_code
 
     def log(self, item, minutes=60, date="2026-12-10", **fields):
         path = f"projects/{item.project_id}/issues/{item.id}/time/"
@@ -143,7 +153,7 @@ def make_client(ws):
 @pytest.fixture
 def make_item(ws):
     def make(project, client=None, **fields):
-        item = Issue.objects.create(name="Homepage", project=project, workspace=ws, **fields)
+        item = Issue.objects.create(**{"name": "Homepage", "project": project, "workspace": ws, **fields})
         if client:
             ClientWorkItem.objects.create(issue=item, project=project, company=client, is_shared=False)
         return item
@@ -164,3 +174,81 @@ def bakery(make_client, web):
 @pytest.fixture
 def item(make_item, web, bakery):
     return make_item(web)
+
+
+@pytest.fixture
+def worked(item):
+    """Hours straight into the database, because a day has at most 24."""
+
+    def add(line_id, hours, person, date="2026-12-10", **fields):
+        minutes = round(hours * HOUR)
+        fields = {"issue": item, "work_item": "WEB-1 Homepage", "minutes": minutes, **fields}
+        return TimeEntry.objects.create(
+            **{"workspace": item.workspace, "project": item.project},
+            **{"user": person.user, "date": date, "service_id": line_id, **fields},
+        )
+
+    return add
+
+
+@pytest.fixture
+def costs(ws):
+    """What an hour of someone costs."""
+
+    def cost(person, amount, currency="USD", starts_on=None):
+        fields = {"amount": amount, "currency": currency, "starts_on": starts_on}
+        return PersonCost.objects.create(workspace=ws, person=person.user, **fields)
+
+    return cost
+
+
+@pytest.fixture
+def spent(ws):
+    """An expense straight into the database. ``billed`` is what the client pays for it."""
+
+    def add(budget, amount, line_id=None, billed=None, date="2026-12-10", **fields):
+        fields = {"payer": "us" if billed is None else "client", "text": "Photos", **fields}
+        return Expense.objects.create(
+            **{"workspace": ws, "number": f"EXP-T{Expense.all_objects.count()}"},
+            **{"budget_id": budget["id"], "service_id": line_id, "date": date, "amount": amount, "currency": "USD"},
+            **{"net_amount": amount, "billable_amount": billed or 0, **fields},
+        )
+
+    return add
+
+
+class Invoices:
+    """Stands in for Billing. What's in here is on an invoice: the id of a line or an expense, and the amount."""
+
+    on_lines, on_expenses = {}, {}
+
+    def lines(self, ids):
+        return {UUID(key): Decimal(amount) for key, amount in self.on_lines.items() if UUID(key) in ids}
+
+    def expenses(self, ids):
+        return {UUID(key): Decimal(amount) for key, amount in self.on_expenses.items() if UUID(key) in ids}
+
+
+@pytest.fixture
+def invoices(monkeypatch):
+    monkeypatch.setattr(registry, "INVOICED", ["plane.tests.contract.app.budget.conftest.Invoices"])
+    monkeypatch.setattr(Invoices, "on_lines", {})
+    monkeypatch.setattr(Invoices, "on_expenses", {})
+    return Invoices
+
+
+@pytest.fixture
+def southside(db):
+    """Another workspace, with a client, a budget with a cost line, an expense and someone who runs it."""
+    owner = UserFactory(first_name="Sven")
+    workspace = WorkspaceFactory(name="Southside", slug="southside", owner=owner)
+    WorkspaceMemberFactory(workspace=workspace, member=owner, role=20)
+    turn_on(workspace, "budgets")
+    project = ProjectFactory(workspace=workspace, name="Project SOU", identifier="SOU")
+    ProjectMemberFactory(project=project, workspace=workspace, member=owner, role=20)
+    client = ClientCompany.objects.create(workspace=workspace, name="Lumen")
+    ClientCompanyProject.objects.create(company=client, project=project)
+    sven = Person(owner, "/api/workspaces/southside")
+    sven.client, sven.project = client, project
+    sven.plan = sven.make_budget([{"name": "Prints", "billing": "cost", "price": "100"}], project_id=str(project.id))
+    return sven

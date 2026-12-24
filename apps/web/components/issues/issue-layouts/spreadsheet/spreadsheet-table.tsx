@@ -21,6 +21,7 @@ import type { TRenderQuickActions } from "../list/list-view-types";
 import { getDisplayPropertiesCount } from "../utils";
 import { SpreadsheetIssueRow } from "./issue-row";
 import { SpreadsheetHeader } from "./spreadsheet-header";
+import { SpreadsheetTotals } from "./spreadsheet-totals";
 
 type Props = {
   displayProperties: IIssueDisplayProperties;
@@ -66,7 +67,7 @@ export const SpreadsheetTable = observer(function SpreadsheetTable(props: Props)
   const [intersectionElement, setIntersectionElement] = useState<HTMLTableSectionElement | null>(null);
 
   const {
-    issues: { getIssueLoader },
+    issues: { getIssueLoader, hours },
   } = useIssuesStore();
 
   const handleScroll = useCallback(() => {
@@ -147,6 +148,13 @@ export const SpreadsheetTable = observer(function SpreadsheetTable(props: Props)
           />
         ))}
       </tbody>
+      {hours.total && spreadsheetColumnsList.includes("hours") && displayProperties.hours && (
+        <SpreadsheetTotals
+          columns={spreadsheetColumnsList.filter(
+            (property) => displayProperties[property] && (property !== "estimate" || isEstimateEnabled)
+          )}
+        />
+      )}
       {canLoadMoreIssues && (
         <tfoot ref={setIntersectionElement}>
           {["1", "2", "3"].map((key) => (

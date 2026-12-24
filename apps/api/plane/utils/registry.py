@@ -24,6 +24,7 @@ CLOSE_CHECKS = [  # CloseCheck classes
     "plane.utils.budget_closing.ClientBudgets",
     "plane.utils.closing.ClientDeals",
     "plane.utils.invoice_closing.ClientInvoices",
+    "plane.utils.budget_closing.OpenBudgets",
 ]
 TEMPLATE_PARTS = ["plane.utils.milestones.MilestoneTemplatePart"]  # TemplatePart classes
 PORTAL_SECTIONS = [  # fn(companies, contacts) -> str | None
@@ -35,6 +36,7 @@ INVOICE_SOURCES = [  # InvoiceSource classes
     "plane.utils.invoice_sources.Hours",
     "plane.utils.invoice_sources.FixedPrice",
     "plane.utils.invoice_sources.Month",
+    "plane.utils.invoice_sources.Expenses",
 ]
 PERIOD_CLOSE_CHECKS = [  # fn(period) -> bool: whether this month of a retainer may close
     "plane.utils.time_approval.month_is_approved",
@@ -54,6 +56,12 @@ PERSON_DATA = [  # PersonData classes: what's kept about people outside the team
     "plane.utils.person_data.DocumentData",
     "plane.utils.person_data.InvoiceData",
     "plane.utils.person_data.TraceData",
+]
+FINISH_CHECKS = [  # FinishCheck classes: what's still open when a budget is finished
+    "plane.utils.finishing.RunningTimers",
+    "plane.utils.time_approval.HoursToApprove",
+    "plane.utils.finishing.ExpensesToBill",
+    "plane.utils.finishing.MoneyToInvoice",
 ]
 
 

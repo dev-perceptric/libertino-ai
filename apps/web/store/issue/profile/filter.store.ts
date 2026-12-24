@@ -115,7 +115,8 @@ export class ProfileIssuesFilter extends IssueFilterHelperStore implements IProf
     const filteredRouteParams: Partial<Record<TIssueParams, string | boolean>> = this.computedFilteredParams(
       userFilters?.richFilters,
       userFilters?.displayFilters,
-      filteredParams
+      filteredParams,
+      userFilters?.displayProperties
     );
 
     return filteredRouteParams;
@@ -250,6 +251,9 @@ export class ProfileIssuesFilter extends IssueFilterHelperStore implements IProf
               );
             });
           });
+
+          if (this.getShouldLoadHours(updatedDisplayProperties))
+            void this.rootIssueStore.profileIssues.fetchIssuesWithExistingPagination(workspaceSlug, userId, "mutation");
 
           this.handleIssuesLocalFilters.set(EIssuesStoreType.PROFILE, type, workspaceSlug, userId, undefined, {
             display_properties: _filters.displayProperties,

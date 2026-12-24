@@ -48,6 +48,10 @@
         "resolve": "Retirer du planning",
         "resolved": "{count, plural, one {# réservation est retirée du planning.} many {# réservations sont retirées du planning.} other {# réservations sont retirées du planning.}}",
         "left": "{count, plural, one {# réservation reste dans le planning.} many {# réservations restent dans le planning.} other {# réservations restent dans le planning.}}"
+      },
+      "open_budgets": {
+        "title": "{count, plural, one {# budget ouvert} many {# budgets ouverts} other {# budgets ouverts}}",
+        "left": "{count, plural, one {# budget reste ouvert.} many {# budgets restent ouverts.} other {# budgets restent ouverts.}}"
       }
     },
     "client": {
@@ -88,6 +92,8 @@
       "refused_hours_archived": "Des heures y sont enregistrées. Il reste avec vos projets archivés.",
       "refused_timers": "Quelqu’un y a encore un chrono. Demandez-lui d’abord de l’enregistrer ou de l’abandonner, ou clôturez plutôt le projet.",
       "refused_timers_archived": "Quelqu’un y a encore un chrono. Demandez-lui d’abord de l’enregistrer ou de l’abandonner.",
+      "refused_budgets": "Il a des budgets. Clôturez-le plutôt : les budgets restent et il quitte votre liste.",
+      "refused_budgets_archived": "Il a des budgets. Il reste avec vos projets archivés.",
       "failed": "Le projet n’a pas été supprimé"
     },
     "archive_client": {

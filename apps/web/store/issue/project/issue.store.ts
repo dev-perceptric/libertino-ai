@@ -109,6 +109,9 @@ export class ProjectIssues extends BaseIssuesStore implements IProjectIssues {
       const response = await this.issueService.getIssues(workspaceSlug, projectId, params, {
         signal: this.controller.signal,
       });
+      this.hours.readWith(() =>
+        this.issueService.getIssues(workspaceSlug, projectId, { ...params, ...this.getLoadedPage() })
+      );
 
       // after fetching issues, call the base method to process the response further
       this.onfetchIssues(response, options, workspaceSlug, projectId, undefined, !isExistingPaginationOptions);

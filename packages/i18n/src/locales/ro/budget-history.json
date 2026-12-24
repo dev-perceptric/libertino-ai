@@ -31,6 +31,11 @@
       "section": "Secțiune",
       "section_text": "Textul secțiunii {name}",
       "line": "Linia {name}",
+      "moved_time": "Timp pe linia {name}",
+      "finished_on": "Ziua încheierii",
+      "nothing_more_on": "Dacă se mai facturează ceva",
+      "nothing_more_note": "De ce nu se mai facturează nimic",
+      "client_sees_planned_hours": "Clientul vede orele planificate",
       "other": "Altceva"
     },
     "line": {
@@ -53,6 +58,12 @@
       "is_closed": "Înregistrarea timpului: {name}",
       "correction": "Ore reportate în {period}: {name}",
       "correction_note": "Motivul corecției pentru {period}: {name}"
-    }
+    },
+    "line_added": "{name} a adăugat linia {line}",
+    "line_removed": "{name} a scos linia {line} din acest buget",
+    "moved": "{name} a mutat {things} pe linia {line}",
+    "moved_entries": "{count, plural, one {# înregistrare} few {# înregistrări} other {# de înregistrări}} ({hours})",
+    "moved_expenses": "{count, plural, one {# cheltuială} few {# cheltuieli} other {# de cheltuieli}}",
+    "nothing_more": "nimic în plus din {date}"
   }
 }

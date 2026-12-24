@@ -29,10 +29,11 @@ from plane.app.views.budget.base import (
     refuse_proposed,
 )
 from plane.app.views.budget.detail import BudgetDetailView, unplaced_time
+from plane.app.views.budget.finish import FinishingView
 from plane.app.views.budget.line import MAX_LINES, LineSerializer, add_lines
+from plane.app.views.budget.profit import profit_columns
 from plane.app.views.time_tracking import entries_data
 from plane.db.models import (
-    Billing,
     Budget,
     BudgetKind,
     BudgetState,
@@ -44,14 +45,15 @@ from plane.db.models import (
     PeriodState,
     Project,
     TimeEntry,
+    WorkItemService,
     Workspace,
     WorkspaceMember,
 )
 from plane.utils.activity import record_activity
-from plane.utils.budget import budget_sums, entry_worths, live_time, usual_price
+from plane.utils.budget import budget_sums, entry_worths, live_time
 from plane.utils.budget_history import budget_facts, record_budget
 from plane.utils.budget_limits import budget_changed, room_to_place
-from plane.utils.budget_lines import in_a_month
+from plane.utils.budget_lines import forget_line, in_a_month
 from plane.utils.budget_periods import (
     arrange_periods,
     at_the_start,
@@ -64,6 +66,8 @@ from plane.utils.budget_periods import (
 )
 from plane.utils.budget_repricing import Repricing
 from plane.utils.clients import clients_for
+from plane.utils.expenses import let_go
+from plane.utils.finishing import finish_budget, reopen_budget
 from plane.utils.invoice_locks import check_can_change_client, check_can_delete_budget, invoiced_months
 from plane.utils.numbers import next_number
 from plane.utils.reporting.words import duration
@@ -76,12 +80,16 @@ MAX_PAGE = 200
 MAX_ENTRIES = 500
 MAX_YEARS_BACK = 3
 FIELDS = (
-    *("name", "starts_on", "ends_on", "po_number", "note", "state"),
+    *("name", "starts_on", "ends_on", "po_number", "note"),
     *("warn_first", "warn_second", "client_sees", "client_sees_names", "tells_client"),
+    "client_sees_planned_hours",
     *("paused_from", "paused_until", "closes_after_days", "is_first_by_day"),
 )
 # What still changes on a finished budget: reopening, notes, and what the client reads
-ALWAYS = {"state", "note", "po_number", "client_sees", "client_sees_names", "client_sees_notes", "is_confirmed"}
+ALWAYS = {
+    *("state", "note", "po_number", "is_confirmed"),
+    *("client_sees", "client_sees_names", "client_sees_notes", "client_sees_planned_hours"),
+}
 # These say when the months of a retainer are
 MONTH_FIELDS = ("starts_on", "ends_on", "paused_from", "paused_until", "is_first_by_day")
 
@@ -104,6 +112,8 @@ class BudgetSerializer(serializers.Serializer):
     warn_second = serializers.IntegerField(min_value=1, max_value=200, required=False)
     client_sees = serializers.ChoiceField(choices=ClientSees.choices, required=False)
     client_sees_names = serializers.BooleanField(required=False)
+    # On work items that are shared with them
+    client_sees_planned_hours = serializers.BooleanField(required=False)
     # Only notes that are written from now on
     client_sees_notes = serializers.BooleanField(required=False)
     tells_client = serializers.BooleanField(required=False)
@@ -131,6 +141,10 @@ class BudgetFilterSerializer(serializers.Serializer):
     project = serializers.UUIDField(required=False, source="project_id")
 
 
+class WithProfitSerializer(serializers.Serializer):
+    with_profit = serializers.BooleanField(default=False)
+
+
 class PageSerializer(serializers.Serializer):
     limit = serializers.IntegerField(min_value=1, max_value=MAX_PAGE, default=50)
     offset = serializers.IntegerField(min_value=0, default=0)
@@ -152,8 +166,6 @@ class BudgetSaver:
     def save(self, budget, data):
         is_new = budget._state.adding
         before = None if is_new else budget_facts(budget)
-        is_finishing = data.get("state") == BudgetState.FINISHED and budget.state != BudgetState.FINISHED
-        is_reopening = data.get("state") == BudgetState.ACTIVE and budget.state == BudgetState.FINISHED
         old = {field: getattr(budget, field) for field in MONTH_FIELDS}
         old_client_id = budget.client_id
         changed = [field for field in FIELDS if field in data]
@@ -166,6 +178,9 @@ class BudgetSaver:
                 changed += self.stop_sharing(budget)
         for field in FIELDS:
             setattr(budget, field, data.get(field, getattr(budget, field)))
+        if budget.client_sees == ClientSees.NOTHING and budget.client_sees_planned_hours:
+            budget.client_sees_planned_hours = False
+            changed.append("client_sees_planned_hours")
         if budget.starts_on and budget.ends_on and budget.ends_on < budget.starts_on:
             refuse("The last day is before the first one.", field="ends_on")
         if budget.warn_second <= budget.warn_first:
@@ -181,11 +196,9 @@ class BudgetSaver:
         if self.set_owner(budget, data):
             changed.append("owner")
         budget.save(**({} if is_new else {"update_fields": [*changed, "updated_at", "updated_by"]}))
-        if is_finishing:
-            self.keep_prices(budget)
-        if not is_new and (moved or is_finishing or is_reopening):
+        if not is_new and moved:
             # A new budget gets its months after its lines
-            rearrange_periods(budget, moved, skip_missed=is_reopening)
+            rearrange_periods(budget, moved)
         record_budget(budget, before, actor=self.user)
         if self.repricing:
             self.repricing.record(actor=self.user)
@@ -209,19 +222,16 @@ class BudgetSaver:
         return budget._state.adding
 
     @staticmethod
-    def keep_prices(budget):
-        """A finished budget stays as it is, so lines that followed the client's rate get today's as their own."""
-        for line in budget.services.filter(billing=Billing.HOURS, price__isnull=True):
-            line.price = usual_price(budget, line.unit)
-            line.version += 1
-            line.save(update_fields=["price", "version", "updated_at", "updated_by"])
-
-    @staticmethod
     def stop_sharing(budget):
         """What the first client could see says nothing about the next one. Answers what was set."""
         budget.client_sees, budget.client_sees_names = ClientSees.NOTHING, False
         budget.notes_shared_since, budget.tells_client = None, False
-        return ["client_sees", "client_sees_names", "notes_shared_since", "tells_client"]
+        budget.client_sees_planned_hours = False
+        budget.expenses.filter(show_client=True).update(show_client=False, updated_at=timezone.now())
+        return [
+            *("client_sees", "client_sees_names", "notes_shared_since", "tells_client"),
+            "client_sees_planned_hours",
+        ]
 
     def set_client(self, budget, data):
         project_id = data.get("project_id", budget.project_id)
@@ -238,12 +248,12 @@ class BudgetSaver:
             self.check_client(client)
             if not budget._state.adding:
                 self.check_time_of_others(budget, client)
-        has_lines = not budget._state.adding and budget.services.exists()
+        has_lines = not budget._state.adding and (budget.services.exists() or budget.expenses.exists())
         # A client's currency is copied. Prices that were agreed stay in the currency they're in
         usual = client.pays_in if client.id != budget.client_id and not has_lines else budget.currency
         currency = data.get("currency", usual)
         if has_lines and currency != budget.currency:
-            refuse("The currency can't change once there are lines.", field="currency")
+            refuse("The currency can't change once there are lines or expenses.", field="currency")
         if not budget._state.adding and (client.id, currency) != (budget.client_id, budget.currency):
             check_can_change_client(budget, "currency" if client.id == budget.client_id else "client_id")
 
@@ -423,16 +433,22 @@ class RetainerDates:
                 )
 
 
-class BudgetsEndpoint(BudgetDetailView):
+class BudgetsEndpoint(FinishingView):
     @allow_permission(TEAM, level="WORKSPACE")
     def get(self, request, slug):
         """Budgets with what's left, the ones that need a look first."""
         serializer = BudgetFilterSerializer(data=request.query_params)
         serializer.is_valid(raise_exception=True)
         budgets = list(self.budgets().filter(**serializer.validated_data))
-        sums, deals = budget_sums(budgets, self.today), self.deals_of(budgets)
+        asked = WithProfitSerializer(data=request.query_params)
+        asked.is_valid(raise_exception=True)
+        with_profit = asked.validated_data["with_profit"] and self.money.sees_all
+        sums, deals = budget_sums(budgets, self.today, with_cost=with_profit), self.deals_of(budgets)
         rows = [
-            budget_data(budget, sums[budget.id], self.money.sees(budget), deal=deals.get(budget.id))
+            {
+                **budget_data(budget, sums[budget.id], self.money.sees(budget), deal=deals.get(budget.id)),
+                **(profit_columns(sums[budget.id]) if with_profit else {}),
+            }
             for budget in budgets
         ]
         rows.sort(key=attention_order)
@@ -453,6 +469,8 @@ class BudgetsEndpoint(BudgetDetailView):
             arrange_periods(budget)
             if data.get("from_monthly_hours"):
                 self.replace_monthly_hours(budget)
+            if data.get("state") == BudgetState.FINISHED:
+                finish_budget(budget.id, money=self.money)
         return self.detail(budget.id, status.HTTP_201_CREATED)
 
     def replace_monthly_hours(self, budget):
@@ -463,7 +481,7 @@ class BudgetsEndpoint(BudgetDetailView):
         budget.client.save(update_fields=["monthly_hours", "updated_at", "updated_by"])
 
 
-class BudgetEndpoint(BudgetDetailView):
+class BudgetEndpoint(FinishingView):
     @allow_permission(TEAM, level="WORKSPACE")
     def get(self, request, slug, budget_id):
         return self.detail(budget_id)
@@ -472,11 +490,20 @@ class BudgetEndpoint(BudgetDetailView):
     def patch(self, request, slug, budget_id):
         serializer = BudgetSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
-        is_locked = bool(set(serializer.validated_data) - ALWAYS)
+        data = serializer.validated_data
+        is_locked = bool(set(data) - ALWAYS)
+        # It has its own checks, here as well as in finish/
+        state = data.pop("state", None)
         with transaction.atomic():
             budget = self.budget_to_change(budget_id, is_locked_when_finished=is_locked, for_update=True)
             refuse_proposed(budget)
-            BudgetSaver(request.user, self.money).save(budget, serializer.validated_data)
+            if state == BudgetState.ACTIVE and budget.state != state:
+                reopen_budget(budget.id, money=self.money)
+                budget = self.get_budget(budget_id)
+            if data:
+                BudgetSaver(request.user, self.money).save(budget, data)
+            if state == BudgetState.FINISHED and budget.state != state:
+                finish_budget(budget.id, money=self.money)
         return self.detail(budget_id)
 
     @allow_permission(TEAM, level="WORKSPACE")
@@ -489,6 +516,8 @@ class BudgetEndpoint(BudgetDetailView):
             check_can_delete_budget(budget)
             # Only the line goes. Approved hours stay approved, so nobody has to look at them again
             TimeEntry.objects.filter(service__budget=budget).update(service=None, updated_at=timezone.now())
+            forget_line(WorkItemService.objects.filter(service__budget=budget))
+            let_go(budget)
             record_activity(budget, "deleted", actor=request.user)
             budget.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

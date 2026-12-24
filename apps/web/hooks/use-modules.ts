@@ -28,6 +28,7 @@ export const MODULE_OF_PAGE: Record<string, TModuleKey | undefined> = {
   contacts: "clients",
   time: "time",
   budgets: "budgets",
+  expenses: "budgets",
   reports: "reports",
   planning: "planning",
   time_off: "time_off",

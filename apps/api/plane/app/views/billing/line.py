@@ -142,6 +142,8 @@ class InvoiceLineEndpoint(LineBaseView):
                 line.discount = data["discount"]
             if line.group_by:
                 self.change_hours(draft, line, data)
+            elif line.times.filter(expense__isnull=False).exists():
+                self.change_expense(draft, line, data)
             elif line.budget_id:
                 self.change_part(draft, line, data)
             else:
@@ -205,6 +207,19 @@ class InvoiceLineEndpoint(LineBaseView):
             line.usual = amount
         line.amount = discounted(line.usual, line.discount, draft.currency)
         line.times.update(usual=line.usual, amount=line.amount)
+
+    @staticmethod
+    def change_expense(draft, line, data):
+        """All of the expense goes on the invoice, for what it came to or for what someone types."""
+        if data.keys() & {"quantity", "price"}:
+            refuse("This is an expense. Change the amount instead.")
+        if "amount" in data:
+            line.price, line.is_custom = data["amount"], data["amount"] is not None
+            if line.is_custom and "discount" not in data:
+                line.discount = ZERO
+        amount = line.price if line.is_custom else line.usual
+        line.amount = discounted(amount, line.discount, draft.currency)
+        line.times.update(amount=line.amount)
 
     def change_typed(self, draft, line, data):
         if data.get("amount") is not None:

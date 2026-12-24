@@ -40,6 +40,7 @@
       "leave": "Değiştirme: {field}",
       "clear_date": "Tarihi kaldır",
       "no_date": "Tarih yok",
+      "no_line": "Bütçe satırı yok",
       "nobody": "Herkesi kaldır",
       "no_labels": "Tüm etiketleri kaldır",
       "no_modules": "Tüm modüllerden çıkar",
@@ -141,6 +142,7 @@
       "client_commented": "Yorumları başka bir müşteri için yazılmış",
       "client_elsewhere": "O projede olmayan bir müşteri içinler. Bunları kopyalayabilirsiniz",
       "hours_elsewhere": "Saatleri başka bir müşteriye sayılırdı. Bunları kopyalayabilirsiniz",
+      "wrong_line": "Bu satır onların müşterisi veya projesi için değil",
       "unchanged": "Bunlar zaten doğruydu"
     },
     "history": {

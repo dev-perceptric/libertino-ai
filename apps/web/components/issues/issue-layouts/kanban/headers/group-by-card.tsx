@@ -22,6 +22,7 @@ import { CreateUpdateIssueModal } from "@/components/issues/issue-modal/modal";
 // constants
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { CreateUpdateEpicModal } from "@/components/epic-modal";
+import { GroupHours } from "@/components/planned-hours/hours-text";
 
 interface IHeaderGroupByCard {
   sub_group_by: TIssueGroupByOptions | undefined;
@@ -134,11 +135,15 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
           {icon ? icon : <CircleOutline width={16} height={16} />}
         </div>
 
-        <div className="relative flex w-full flex-row items-baseline gap-1 overflow-hidden">
-          <div className="line-clamp-1 inline-block truncate overflow-hidden text-body-sm-medium text-primary">
-            {title}
+        <div className="relative flex w-full flex-row flex-wrap items-baseline gap-x-3 overflow-hidden">
+          <div className="flex max-w-full flex-row items-baseline gap-1">
+            <div className="line-clamp-1 inline-block truncate overflow-hidden text-body-sm-medium text-primary">
+              {title}
+            </div>
+            <div className="flex-shrink-0 pl-2 text-body-xs-medium text-tertiary">{count || 0}</div>
           </div>
-          <div className="flex-shrink-0 pl-2 text-body-xs-medium text-tertiary">{count || 0}</div>
+          {/* Next to the title, or under it when they don't fit together */}
+          <GroupHours groupId={column_id} />
         </div>
 
         <IconButton

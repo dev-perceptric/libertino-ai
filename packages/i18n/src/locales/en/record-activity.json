@@ -53,6 +53,7 @@
       "invoice": "Invoices",
       "deal": "Deals",
       "budget": "Budgets",
+      "expense": "Expenses",
       "time_entry": "Time entries",
       "time_week": "Weeks"
     },

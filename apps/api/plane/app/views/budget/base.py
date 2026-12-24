@@ -68,11 +68,12 @@ class ReaderSerializer(serializers.Serializer):
 
 class BudgetBaseView(NeedsModule, BaseAPIView):
     module = "budgets"
+    reader_class = ReaderSerializer
 
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
         self.money = Money(request.user, kwargs["slug"])
-        reader = ReaderSerializer(data=request.query_params)
+        reader = self.reader_class(data=request.query_params)
         reader.is_valid(raise_exception=True)
         self.today = reader.validated_data.get("today") or timezone.now().date()
         self.week_start = reader.validated_data["week_start"]
@@ -200,6 +201,7 @@ def settings_data(budget):
         "client_sees": budget.client_sees,
         "client_sees_names": budget.client_sees_names,
         "client_sees_notes": budget.notes_shared_since is not None,
+        "client_sees_planned_hours": budget.client_sees_planned_hours,
         "tells_client": budget.tells_client,
     }
 
@@ -226,6 +228,7 @@ def budget_data(budget, sums, with_money, can_edit=None, deal=None):
         "currency": budget.currency,
         "starts_on": budget.starts_on,
         "ends_on": budget.ends_on,
+        "finished_on": budget.finished_on,
         "owner_id": str(budget.owner_id) if budget.owner_id else None,
         "owner_name": person_name(budget.owner) if budget.owner else None,
         "kind": budget.kind,
@@ -249,6 +252,8 @@ def budget_data(budget, sums, with_money, can_edit=None, deal=None):
                 **money_data(sums, (*MONEY, "used_of_total", "used_open")),
                 "po_number": budget.po_number,
                 "note": budget.note,
+                "nothing_more_on": budget.nothing_more_on,
+                "nothing_more_note": budget.nothing_more_note,
                 **settings_data(budget),
             }
             if with_money

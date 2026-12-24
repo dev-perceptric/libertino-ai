@@ -31,6 +31,11 @@
       "section": "Bölüm",
       "section_text": "Bölüm metni: {name}",
       "line": "Satır: {name}",
+      "moved_time": "{name} satırındaki zaman",
+      "finished_on": "Bittiği gün",
+      "nothing_more_on": "Başka fatura kesilip kesilmeyeceği",
+      "nothing_more_note": "Neden başka fatura kesilmediği",
+      "client_sees_planned_hours": "Müşteri planlanan saatleri görür",
       "other": "Başka bir şey"
     },
     "line": {
@@ -53,6 +58,12 @@
       "is_closed": "Süre kaydı: {name}",
       "correction": "Aktarılan saatler: {name}, {period}",
       "correction_note": "Düzeltme nedeni: {name}, {period}"
-    }
+    },
+    "line_added": "{name}, {line} satırını ekledi",
+    "line_removed": "{name}, {line} satırını bu bütçeden çıkardı",
+    "moved": "{name}, {line} satırına taşıdı: {things}",
+    "moved_entries": "{count, plural, one {# kayıt} other {# kayıt}} ({hours})",
+    "moved_expenses": "{count, plural, one {# gider} other {# gider}}",
+    "nothing_more": "{date} tarihinden itibaren başka yok"
   }
 }

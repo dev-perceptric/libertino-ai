@@ -1,0 +1,85 @@
+{
+  "budget_actions": {
+    "finish": "예산 완료",
+    "reopen": "다시 열기",
+    "check_again": "다시 확인",
+    "still_open": "아직 남은 항목",
+    "blocks": "먼저 처리해 주세요",
+    "nothing_open": "남은 항목이 없습니다.",
+    "open_more": "외 {count, number}개",
+    "open_all": "모두 보기",
+    "open": {
+      "timers": "타이머 {count, plural, other {#개}} 실행 중",
+      "expenses": "아직 청구하지 않은 비용 {count, plural, other {#건}}",
+      "other": "확인이 필요한 항목 {count, plural, other {#개}}"
+    },
+    "finish_about": "완료하면 아무도 시간이나 비용을 추가할 수 없습니다. 필요할 때 언제든 다시 열 수 있습니다.",
+    "day": "마지막 날",
+    "rest": "고정 금액 중 {amount}이 이날 매출로 잡힙니다.",
+    "resolve": {
+      "label": "이 항목을 어떻게 할까요?",
+      "remove": "삭제",
+      "keep": "유지",
+      "required": "먼저 처리 방법을 선택하세요."
+    },
+    "nothing_more": "더 청구할 내용 없음",
+    "nothing_more_about": "일찍 끝난 작업이나 받지 않기로 한 적은 잔액에 사용합니다.",
+    "nothing_more_total": "합계가 청구한 금액인 {amount}(으)로 줄어듭니다.",
+    "why": "이유",
+    "why_hint": "팀용 메모입니다. 고객에게는 보이지 않습니다.",
+    "why_required": "이유를 알 수 있도록 메모를 추가하세요.",
+    "finished_on": "{date}에 완료됨",
+    "reopen_title": "{name}을(를) 다시 열까요?",
+    "reopen_about": "시간과 비용을 다시 추가할 수 있습니다.",
+    "many": {
+      "title": "예산 {count, plural, other {#개}}를 완료할까요?",
+      "about": "완료하면 아무도 시간이나 비용을 추가할 수 없습니다. 필요할 때 언제든 다시 열 수 있습니다.",
+      "action": "완료",
+      "done": "{count, number}개 완료됨",
+      "select_all": "모든 예산 선택",
+      "none": "완료된 예산이 없습니다."
+    },
+    "refused": {
+      "gone": "삭제되었거나 더 이상 열 수 없습니다.",
+      "denied": "담당자와 관리자만 완료할 수 있습니다.",
+      "finished": "이미 완료되었습니다.",
+      "day": "이날 이후의 작업이 있습니다.",
+      "open": "먼저 확인할 항목이 있습니다.",
+      "bookings": "이날 이후의 예약이 있습니다. 예산 페이지에서 완료하면 예약을 어떻게 할지 선택할 수 있습니다.",
+      "note": "이유를 적은 메모가 필요합니다.",
+      "invoices": "여기에는 청구서가 없습니다.",
+      "other": "열어서 이유를 확인하세요."
+    },
+    "move": "다른 예산으로 이동",
+    "moved": "{name}(으)로 이동했습니다",
+    "move_action": "이동",
+    "move_failed": "이동하지 못했습니다",
+    "move_line": {
+      "title": "{name} 이동",
+      "about": "이 항목은 포함된 모든 내용과 함께 다른 예산으로 옮겨집니다.",
+      "pick": "예산 선택",
+      "none": "{client}에 {currency}로 된 다른 진행 중인 예산이 없습니다.",
+      "along": "기록 {entries, plural, other {#건}}({hours})과 비용 {expenses, plural, other {#건}}이 함께 이동합니다.",
+      "along_entries": "기록 {count, plural, other {#건}}({hours})이 함께 이동합니다.",
+      "along_expenses": "비용 {count, plural, other {#건}}이 함께 이동합니다.",
+      "along_nothing": "이 항목에는 아직 내용이 없어 항목만 이동합니다.",
+      "outside": "기록 {count, plural, other {#건}}이 {budget}의 기간을 벗어납니다. 이 기록도 이동합니다.",
+      "unlinked": "{budget}은(는) 다른 프로젝트의 예산이므로 작업 항목 {count, plural, other {#개}}에서 이 예산 항목이 해제됩니다."
+    },
+    "move_entries": {
+      "title": "기록 {count, plural, other {#건}} 이동",
+      "title_expenses": "비용 {count, plural, other {#건}} 이동",
+      "this_budget": "{name}(현재 예산)",
+      "no_lines": "이 예산에는 사용할 수 있는 항목이 없습니다. 다른 예산을 선택하세요."
+    },
+    "planned_hours": "작업 항목의 계획된 시간 표시",
+    "never_but_planned": "한도, 비용, 무상으로 제공한 시간은 절대 표시되지 않습니다.",
+    "client": {
+      "costs": "발생하는 대로 청구하는 비용",
+      "receipts": "영수증",
+      "open": "열기",
+      "open_receipt": "{name} 영수증 열기",
+      "planned": "계획된 시간"
+    }
+  }
+}

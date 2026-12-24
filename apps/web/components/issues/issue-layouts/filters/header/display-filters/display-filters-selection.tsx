@@ -6,7 +6,9 @@
 
 import { isEmpty } from "lodash-es";
 import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 import { MenuSeparator } from "@makeplane/propel/components/menu";
+import { HOURS_DISPLAY_PROPERTIES, HOURS_ORDER_BY_OPTIONS } from "@plane/constants";
 import type {
   IIssueDisplayFilterOptions,
   IIssueDisplayProperties,
@@ -21,6 +23,8 @@ import {
   FilterOrderBy,
   FilterSubGroupBy,
 } from "@/components/issues/issue-layouts/filters";
+// hooks
+import { useCanSeeHours } from "@/hooks/use-planned-hours";
 
 type Props = {
   displayFilters: IIssueDisplayFilterOptions | undefined;
@@ -46,6 +50,10 @@ export const DisplayFiltersSelection = observer(function DisplayFiltersSelection
     moduleViewDisabled = false,
     isEpic = false,
   } = props;
+  // router
+  const { workspaceSlug, projectId } = useParams();
+  // hooks
+  const canSeeHours = useCanSeeHours(workspaceSlug?.toString() ?? "", projectId?.toString());
 
   const isDisplayFilterEnabled = (displayFilter: keyof IIssueDisplayFilterOptions) =>
     Object.keys(layoutDisplayFiltersOptions?.display_filters ?? {}).includes(displayFilter);
@@ -75,7 +83,9 @@ export const DisplayFiltersSelection = observer(function DisplayFiltersSelection
       {showDisplayProperties && (
         <FilterDisplayProperties
           displayProperties={displayProperties}
-          displayPropertiesToRender={layoutDisplayFiltersOptions.display_properties}
+          displayPropertiesToRender={layoutDisplayFiltersOptions.display_properties.filter(
+            (property) => canSeeHours || !HOURS_DISPLAY_PROPERTIES.includes(property)
+          )}
           handleUpdate={handleDisplayPropertiesUpdate}
           cycleViewDisabled={cycleViewDisabled}
           moduleViewDisabled={moduleViewDisabled}
@@ -122,7 +132,9 @@ export const DisplayFiltersSelection = observer(function DisplayFiltersSelection
               order_by: val,
             })
           }
-          orderByOptions={layoutDisplayFiltersOptions?.display_filters.order_by ?? []}
+          orderByOptions={(layoutDisplayFiltersOptions?.display_filters.order_by ?? []).filter(
+            (order) => canSeeHours || !HOURS_ORDER_BY_OPTIONS.includes(order)
+          )}
         />
       )}
 

@@ -27,6 +27,7 @@ from plane.app.permissions import ROLE
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.bgtasks.webhook_task import model_activity
 from plane.db.models import (
+    BudgetState,
     BulkChange,
     BulkChangeKind,
     BulkChangeState,
@@ -44,11 +45,14 @@ from plane.db.models import (
     ModuleIssue,
     ProjectMember,
     ReviewRound,
+    Service,
     State,
     StateGroup,
     User,
+    WorkItemService,
 )
 from plane.db.models.time_tracking import hold_projects
+from plane.utils.budget_lines import LinePicker, forget_line
 from plane.utils.client_portal import shared_client_items
 from plane.utils.client_sharing import (
     SharingRefused,
@@ -59,6 +63,7 @@ from plane.utils.client_sharing import (
     public_comments_on,
 )
 from plane.utils.exception_logger import log_exception
+from plane.utils.modules import module_on
 from plane.utils.notify import notify
 from plane.utils.time_tracking import is_workspace_admin
 
@@ -201,7 +206,9 @@ def needs_member(kind, request):
 
     Moving takes the team's internal comments and hours along to where a guest may be a member.
     """
-    return kind == BulkChangeKind.MOVE or bool({"modules", "cycle_id", "client"} & set(request.get("values", {})))
+    return kind == BulkChangeKind.MOVE or bool(
+        {"modules", "cycle_id", "client", "service_id"} & set(request.get("values", {}))
+    )
 
 
 def closing_items(ids, project_id):
@@ -254,7 +261,7 @@ def clean_date(value):
 def clean_set(data, issues, slug):
     """What to set, after checking every id in it. Raises ``BulkError``."""
     values = data.get("values")
-    known = {*FIELDS, *RELATIONS, "client"}
+    known = {*FIELDS, *RELATIONS, "client", *(["service_id"] if module_on(slug, "budgets") else [])}
     if not isinstance(values, dict) or not values or set(values) - known:
         raise BulkError("Pick what you'd like to change.")
     project_ids = {issue.project_id for issue in issues}
@@ -297,6 +304,8 @@ def clean_set(data, issues, slug):
         cleaned["cycle_id"] = clean_cycle(values["cycle_id"], issues)
     if "client" in values:
         cleaned["client"] = clean_client(values["client"], project_ids, slug)
+    if "service_id" in values:
+        cleaned["service_id"] = clean_line(values["service_id"], slug)
     return {"values": cleaned}
 
 
@@ -330,6 +339,18 @@ def clean_client(value, project_ids, slug):
     return {"is_shared": True, "company_id": str(company.id)}
 
 
+def clean_line(value, slug):
+    """Which work items it can take is up to each of them."""
+    if value is None:
+        return None
+    line = Service.objects.filter(
+        pk=as_uuid(value), budget__workspace__slug=slug, budget__deleted_at__isnull=True, closed_at__isnull=True
+    )
+    if not line.filter(budget__state=BudgetState.ACTIVE).exists():
+        raise BulkError("Pick a budget line that's open.")
+    return str(line.get().id)
+
+
 def members_of(project_ids):
     """Who can be given work in each project."""
     members = defaultdict(set)
@@ -354,6 +375,8 @@ class Plan:
     remove: dict = field(default_factory=dict)
     # False to stop sharing, else the company to share with
     client: object = None
+    # The budget line before and after. None in it: no line
+    line: tuple | None = None
 
 
 def new_result(issue):
@@ -390,6 +413,22 @@ class SetFields:
             self.members = members_of({issue.project_id for issue in issues})
         if "client" in self.values:
             self.load_clients(issues, ids)
+        if "service_id" in self.values and issues:
+            self.load_lines(issues, ids)
+
+    def load_lines(self, issues, ids):
+        """The line each of them has, and in which projects and for which client the new one is."""
+        self.lines = dict(WorkItemService.objects.filter(issue_id__in=ids).values_list("issue_id", "service_id"))
+        self.line_id = as_uuid(self.values["service_id"]) if self.values["service_id"] else None
+        if self.line_id is None:
+            return
+        self.picker = LinePicker(issues[0].project.workspace.slug)
+        given = ClientWorkItem.objects.filter(issue_id__in=ids, company__deleted_at__isnull=True)
+        self.given = dict(given.values_list("issue_id", "company_id"))
+        line = Service.objects.select_related("budget").filter(pk=self.line_id).first()
+        # It can be closed or gone since the change was asked for
+        lines = self.picker.lines(line.budget.project_id, line.budget.client_id) if line else Service.objects.none()
+        self.budget = line.budget if lines.filter(pk=self.line_id).exists() else None
 
     def load_clients(self, issues, ids):
         items = ClientWorkItem.objects.filter(issue_id__in=ids, company__deleted_at__isnull=True)
@@ -419,7 +458,9 @@ class SetFields:
                 self.plan_client(plan, issue)
             except SharingRefused as e:
                 raise Skip(e.reason)
-        if not plan.fields and not plan.add and not plan.remove and plan.client is None:
+        if "service_id" in self.values:
+            self.plan_line(plan, issue)
+        if not plan.fields and not plan.add and not plan.remove and plan.client is None and plan.line is None:
             raise Skip("unchanged")
         return plan
 
@@ -453,6 +494,22 @@ class SetFields:
         check_company(item, company, bool(item and item.id in self.reviewed), issue.id in self.commented)
         if item is None or not item.is_shared or item.company_id != company.id:
             plan.client = company
+
+    def plan_line(self, plan, issue):
+        before = self.lines.get(issue.id)
+        if before == self.line_id:
+            return
+        if self.line_id:
+            # The one it gets in the same change counts
+            company_id = plan.client.id if plan.client else self.given.get(issue.id)
+            client_id = self.picker.clients.client_id(company_id, issue.project_id)
+            if (
+                self.budget is None
+                or client_id != self.budget.client_id
+                or self.budget.project_id not in (None, issue.project_id)
+            ):
+                raise Skip("wrong_line")
+        plan.line = (before, self.line_id)
 
     def preview(self, planned):
         """What to show next to the numbers before anything changes."""
@@ -493,6 +550,7 @@ class SetFields:
                 result["removed"][model.__name__] = [str(row_id) for row_id in ids]
             results.append(result)
         self.apply_clients(planned, results, new_rows)
+        self.apply_lines(planned, results, new_rows)
         now = timezone.now()
         for model, ids in old_rows.items():
             model.objects.filter(id__in=ids).update(deleted_at=now)
@@ -500,6 +558,26 @@ class SetFields:
             # Someone else can add the same thing at the same moment
             model.objects.bulk_create(rows, ignore_conflicts=True)
         return results
+
+    def apply_lines(self, planned, results, new_rows):
+        """The planned hours of a work item stay, whatever line it gets."""
+        changed = {issue.id: issue for issue, plan in planned if plan.line}
+        for (_, plan), result in zip(planned, results):
+            if plan.line:
+                result["line"] = [plain(value) for value in plan.line]
+        if not changed:
+            return
+        rows = WorkItemService.objects.filter(issue_id__in=changed)
+        if self.line_id is None:
+            forget_line(rows)
+            return
+        there = set(rows.values_list("issue_id", flat=True))
+        rows.update(service_id=self.line_id, updated_at=timezone.now())
+        new_rows[WorkItemService] += [
+            self.row(WorkItemService, issue, service_id=self.line_id)
+            for issue_id, issue in changed.items()
+            if issue_id not in there
+        ]
 
     def save_fields(self, issue, fields, result):
         for key, value in fields.items():
@@ -874,6 +952,7 @@ class Undo:
             for model, column in [*RELATIONS.values(), (IssueSubscriber, "subscriber_id")]:
                 self.restore_rows(model, column, ids)
             self.restore_clients(ids)
+            self.restore_lines(ids)
             if self.change.clients_told_at:
                 self.expect_news(ids)
             if back:
@@ -1009,6 +1088,27 @@ class Undo:
         if taken_back:
             by_item = {item.id: issue_id for issue_id, item in items.items()}
             self.kept.update(by_item[review.client_item_id] for review in bring_back_rounds(taken_back))
+
+    def restore_lines(self, issue_ids):
+        """The line from before, for the ones that still have the new one."""
+        touched = [result for result in self.results if result.get("line")]
+        if not touched:
+            return
+        rows = WorkItemService.objects.select_for_update().filter(issue_id__in=issue_ids)
+        now_on = {str(issue_id): plain(line_id) for issue_id, line_id in rows.values_list("issue_id", "service_id")}
+        old = {result["line"][0] for result in touched} - {None}
+        there = set(map(str, Service.objects.filter(id__in=old).values_list("id", flat=True)))
+        for result in touched:
+            before, after = result["line"]
+            if now_on.get(result["id"]) != after or (before and before not in there):
+                self.kept.add(result["id"])
+            elif before is None:
+                forget_line(WorkItemService.objects.filter(issue_id=result["id"]))
+            else:
+                project_id = self.issues[result["id"]].project_id
+                WorkItemService.objects.update_or_create(
+                    issue_id=result["id"], defaults={"service_id": before, "project_id": project_id}
+                )
 
 
 # Telling others
