@@ -28,6 +28,8 @@ export type TInvoicePayment = {
   /** What a refund was for, once someone said so */
   answer: "credit" | "to_pay" | "";
   can_change: boolean;
+  /** Whether the answer about a refund can still be another one */
+  can_answer: boolean;
   /** Money we still have to give back */
   is_promised: boolean;
   is_dispute: boolean;
@@ -74,6 +76,9 @@ export type TPaymentPayload = {
 /** A line of a bank statement. Nothing else of the file goes to the server. */
 export type TBankLine = { date: string; amount: string; text: string };
 
+/** One of several lines that say exactly the same. The first is 1. */
+type TCountedLine = { nth: number };
+
 export type TBankMatch = {
   invoice_id: string;
   number: string;
@@ -85,11 +90,17 @@ export type TBankMatch = {
 };
 
 export type TBankMatches = {
-  lines: { index: number; is_recorded: boolean; matches: TBankMatch[] }[];
+  lines: (TCountedLine & { index: number; is_recorded: boolean; matches: TBankMatch[] })[];
   skipped: number;
 };
 
-export type TBankPayment = { invoice_id: string; amount: string; date: string; note: string; line: TBankLine };
+export type TBankPayment = {
+  invoice_id: string;
+  amount: string;
+  date: string;
+  note: string;
+  line: TBankLine & TCountedLine;
+};
 
 export type TBankRecorded = { recorded: number; failed: { index: number; error: string }[] };
 
@@ -100,6 +111,8 @@ export type TPaymentAccount = {
   state: TPaymentAccountState | null;
   /** False when the server has no Stripe keys */
   is_offered: boolean;
+  /** The record that has the history of connecting and stopping. Empty when that never happened */
+  history_id: string | null;
   /** Whose keys the server has: of a platform that connects accounts, or of one account */
   keys?: "connect" | "own";
   is_live?: boolean;

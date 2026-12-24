@@ -7,19 +7,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 // plane imports
+import { Collapsible } from "@makeplane/propel/components/collapsible";
 import { useTranslation } from "@plane/i18n";
 import type { TPaymentAccount } from "@plane/types";
 // components
 import { SettingsBox } from "@/components/billing-settings/section";
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
 import { useShowProblem } from "@/components/invoices/helper";
+import { RecordActivityList } from "@/components/record-activity/record-activity-list";
 import { WorkspaceSettingsPageFrame } from "@/components/settings/workspace/page-frame";
 // hooks
 import { paymentsService, usePaymentAccount } from "@/hooks/use-payments";
+import { useReloadHistory } from "@/hooks/use-record-activity";
 // local imports
 import { ConnectCard } from "./connect-card";
 import { cameFromSetup } from "./from-setup";
 import { StateCard } from "./state-card";
+
+const RECORD_TYPE = "payment_account";
 
 /** Connect Stripe, see how it stands, and stop. For admins. */
 export function AccountPage(props: { workspaceSlug: string }) {
@@ -41,7 +46,15 @@ export function AccountPage(props: { workspaceSlug: string }) {
   const isExpired = searchParams.has("again");
   const isLoaded = Boolean(account);
 
-  const show = useCallback((next: TPaymentAccount) => void mutate(next, { revalidate: false }), [mutate]);
+  const reloadHistory = useReloadHistory(workspaceSlug, RECORD_TYPE, account?.history_id ?? "");
+
+  const show = useCallback(
+    (next: TPaymentAccount) => {
+      void mutate(next, { revalidate: false });
+      void reloadHistory();
+    },
+    [mutate, reloadHistory]
+  );
 
   const open = useCallback(async () => {
     setIsOpening(true);
@@ -50,11 +63,12 @@ export function AccountPage(props: { workspaceSlug: string }) {
       // The button stays busy until Stripe is there
       if (url) return window.location.assign(url);
       await mutate();
+      void reloadHistory();
     } catch (problem) {
       showProblem(problem, t("payments.account.failed"));
     }
     setIsOpening(false);
-  }, [workspaceSlug, mutate, showProblem, t]);
+  }, [workspaceSlug, mutate, reloadHistory, showProblem, t]);
 
   const look = useCallback(async () => {
     setIsLooking(true);
@@ -111,6 +125,18 @@ export function AccountPage(props: { workspaceSlug: string }) {
         )}
       </div>
       {renderContent()}
+      {account?.history_id && (
+        <div className="rounded-lg border border-subtle p-4">
+          <Collapsible trigger={t("record_activity.title")}>
+            <RecordActivityList
+              workspaceSlug={workspaceSlug}
+              recordType={RECORD_TYPE}
+              recordId={account.history_id}
+              fieldLabel={() => t("payments.account.title")}
+            />
+          </Collapsible>
+        </div>
+      )}
     </WorkspaceSettingsPageFrame>
   );
 }

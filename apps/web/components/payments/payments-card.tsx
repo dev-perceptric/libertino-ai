@@ -73,8 +73,8 @@ export function PaymentsCard({ workspaceSlug, invoice }: Props) {
   };
 
   const renderMenu = (payment: TInvoicePayment) => {
-    const { kind, state, how, answer, can_change, is_promised, stripe_url } = payment;
-    const canAnswer = data?.can_record && kind === "refund" && state === "done" && how && answer && !is_promised;
+    const { answer, can_change, stripe_url } = payment;
+    const canAnswer = data?.can_record && payment.can_answer;
     const other = answer === "credit" ? "to_pay" : "credit";
     if (!can_change && !stripe_url && !canAnswer) return null;
     return (
@@ -198,7 +198,14 @@ export function PaymentsCard({ workspaceSlug, invoice }: Props) {
         <ConfirmDialog
           isOpen={Boolean(removing)}
           title={t("payments.card.remove_title")}
-          content={t("payments.card.remove_description")}
+          content={
+            removing?.is_promised
+              ? t("payments.card.remove_promised", {
+                  amount: formatMoney(removing.amount, currency),
+                  client: invoice.client_name,
+                })
+              : t("payments.card.remove_description")
+          }
           primaryButtonText={{ loading: t("client_portal.common.removing"), default: t("payments.card.remove") }}
           secondaryButtonText={t("client_portal.common.cancel")}
           isSubmitting={isBusy}

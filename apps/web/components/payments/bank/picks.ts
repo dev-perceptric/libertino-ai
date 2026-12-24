@@ -16,13 +16,14 @@ export type TBankPicks = Record<number, TPick[]>;
 export const getFirstPicks = ({ lines }: TBankMatches): TBankPicks =>
   Object.fromEntries(lines.map(({ index, matches }) => [index, matches.filter(({ why }) => why === "number")]));
 
-export const toBankPayments = (lines: TBankLine[], picks: TBankPicks): TBankPayment[] =>
-  lines.flatMap((line, index) =>
+/** The matches number lines that are the same, so each of them counts once. */
+export const toBankPayments = (lines: TBankLine[], matches: TBankMatches, picks: TBankPicks): TBankPayment[] =>
+  matches.lines.flatMap(({ index, nth }) =>
     (picks[index] ?? []).map(({ invoice_id, amount }) => ({
       invoice_id,
       amount,
-      date: line.date,
-      note: line.text,
-      line,
+      date: lines[index].date,
+      note: lines[index].text,
+      line: { ...lines[index], nth },
     }))
   );

@@ -249,7 +249,7 @@ function BankSteps({ workspaceSlug, isOpen, onClose, onRestart }: Props & { onRe
         ]
       : []),
   ];
-  const payments = found ? toBankPayments(found.lines, picks) : [];
+  const payments = found && matched ? toBankPayments(found.lines, matched.matches, picks) : [];
   const steps: TWizardStep[] = [
     // Whatever comes right before the matches looks them up
     ...questions.slice(0, -1),
