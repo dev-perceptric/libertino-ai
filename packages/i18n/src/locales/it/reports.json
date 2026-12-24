@@ -143,6 +143,10 @@
       "projects": "Progetti",
       "worth": "Valore",
       "earned": "Guadagnato",
+      "cost": "Costo",
+      "profit": "Utile",
+      "margin": "Margine",
+      "price_per_hour": "Prezzo all'ora",
       "invoiced": "Fatturato",
       "to_invoice": "Da fatturare",
       "unpaid": "Ancora da pagare"
@@ -296,6 +300,7 @@
       "overlap_label": "Il lavoro con due etichette conta per entrambe, quindi la somma delle righe può superare il totale.",
       "hidden": "Non ha accesso a questo numero",
       "hidden_amounts": "{count, plural, one {Questo report contiene un importo che non può vedere.} many {Questo report contiene # importi che non può vedere.} other {Questo report contiene # importi che non può vedere.}}",
+      "no_result": "Un trattino significa che non c'è nulla con cui calcolarlo, o che c'è più di una valuta.",
       "behind": "{name}, {column}: {value}. Veda cosa c'è dietro",
       "rows": "{shown} di {count, plural, one {# riga} many {# righe} other {# righe}}",
       "show_more": "Mostra altro",

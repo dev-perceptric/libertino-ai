@@ -18,6 +18,7 @@ import { useUserPermissions, useUserProfile } from "@/hooks/store/user";
 import type { TLoadRecords } from "@/hooks/use-answers";
 import { useMoneyAccess } from "@/hooks/use-money-access";
 // services
+import type { TChartRecordsQuery } from "@/services/team-dashboard.service";
 import { TeamDashboardService } from "@/services/team-dashboard.service";
 
 const dashboardService = new TeamDashboardService();
@@ -60,7 +61,7 @@ export const useChartData = (
     // Shares its start with the time lists, so it follows when someone saves time
     isHidden || !choices
       ? null
-      : `TIME_TRACKING_CHART_${workspaceSlug}_${measure}_${split}_${reader.today}_${reader.week_start}${chosen}`,
+      : `TIME_TRACKING_CHART_${workspaceSlug}_${measure as string}_${split}_${reader.today}_${reader.week_start}${chosen}`,
     () => dashboardService.chart(workspaceSlug, { measure, split, ...reader }, picked),
     { revalidateOnFocus: true }
   );
@@ -74,7 +75,7 @@ export const useChartRecords = (
   choices: TReportPage
 ) => {
   const getReader = useChartReader();
-  return (part: { key?: string | null; currency?: string }): TLoadRecords =>
+  return (part: Pick<TChartRecordsQuery, "key" | "part" | "currency">): TLoadRecords =>
     (page) =>
       dashboardService.records(workspaceSlug, { measure, split, ...part, ...getReader(), ...page }, choices);
 };

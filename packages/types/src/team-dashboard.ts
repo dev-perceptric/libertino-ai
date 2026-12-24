@@ -15,6 +15,11 @@ export type TChartMeasure =
   | "hours"
   | "worth"
   | "earned"
+  | "cost"
+  | "profit"
+  | "margin"
+  | "price_per_hour"
+  | "earned_and_cost"
   | "invoiced"
   | "to_invoice"
   | "unpaid"
@@ -27,7 +32,7 @@ export type TChartMeasure =
 /** Empty: one number. */
 export type TChartSplit = "" | "client" | "person" | "project" | "status" | "week" | "budget" | "month";
 
-export type TChartKind = "number" | "bars" | "donut" | "line" | "list";
+export type TChartKind = "number" | "bars" | "columns" | "donut" | "line" | "list";
 
 export type TDashboardChart = {
   id: string;
@@ -66,7 +71,10 @@ export type TChartRow = {
   /** The id of a client, person, project or budget, a status, or the first day of a week or month. Empty: none of them. */
   key: string | null;
   name: string | null;
-  value: number;
+  /** Null: nobody can work it out, such as the margin of a month without work */
+  value: number | null;
+  /** The two columns of what was earned and what it cost */
+  parts?: TChartRow[];
   /** Why a budget needs a look, and its page */
   reason?: string;
   url?: string;
@@ -83,8 +91,17 @@ export type TDashboardChartData = {
   has_budgets?: boolean;
   /** The real dates, when the whole dashboard has a period */
   period?: TReportDays;
-  compare?: TReportDays & { total: number | null; rows: TChartRow[] };
+  compare?: TReportDays & { total: number | null; cost_total?: number; rows: TChartRow[] };
   ignored?: TReportIgnored[];
   /** Time that earns nothing yet, because nobody approved it */
   waiting_minutes?: number;
+  /** Why there's no total: there's more than one currency in it */
+  problem?: "currencies";
+  /** Parts without a bar, because of other currencies */
+  left_out?: Pick<TChartRow, "key" | "name">[];
+  /** Whose hours count as nothing, because nobody knows what they cost */
+  people_without?: { user_id: string; name: string; minutes: number }[];
+  /** Of earned and cost: the second one, and what it is in other currencies */
+  cost_total?: number;
+  other_costs?: TAmount[];
 };

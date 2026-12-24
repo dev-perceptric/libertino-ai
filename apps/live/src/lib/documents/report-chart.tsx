@@ -197,20 +197,30 @@ type TColumnsProps = TChartProps & {
   inOrder: (parts: TPart[], value: number | null) => { color: string; value: number }[];
 };
 
+/** Where the axis is and how high a value goes, with room below it for a loss. */
+const scaleOf = (most: number, least: number, height: number) => {
+  const range = most - Math.min(least, 0) || 1;
+  return { axis: (most / range) * height, heightOf: (value: number) => (value / range) * height };
+};
+
+const leastOf = (chart: TChart): number => Math.min(...chart.bars.map(({ value }) => value ?? 0), 0);
+
 /** Standing bars, one for each day, week or month. */
 const Columns = ({ series, most, inOrder, ...props }: TColumnsProps) => {
   const { chart, width, language, text } = props;
   const room = width / Math.max(chart.bars.length, 1);
   const gap = Math.min(room * 0.25, 8);
+  // Only what isn't split into parts can be below zero
+  const { axis, heightOf } = scaleOf(most, series ? 0 : leastOf(chart), HEIGHT);
   return (
     <View wrap={false}>
       <Text style={[styles.muted, { fontSize: 8 }]}>{formatNumber(most, chart.unit, language, chart.currency)}</Text>
       <Svg width={width} height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`}>
         {chart.bars.flatMap(({ parts, value }, index) => {
-          let top = HEIGHT;
+          let top = axis;
           return inOrder(parts, value).map((part, at) => {
-            const height = most > 0 ? (part.value / most) * (HEIGHT - 2) : 0;
-            top -= height;
+            const height = Math.abs(heightOf(part.value));
+            if (part.value > 0) top -= height;
             return (
               <Rect
                 key={`${index}-${at}`}
@@ -223,7 +233,7 @@ const Columns = ({ series, most, inOrder, ...props }: TColumnsProps) => {
             );
           });
         })}
-        <Line x1={0} y1={HEIGHT} x2={width} y2={HEIGHT} stroke={AXIS} strokeWidth={1} />
+        <Line x1={0} y1={axis} x2={width} y2={axis} stroke={AXIS} strokeWidth={1} />
       </Svg>
       <Axis {...props} />
       {series?.length ? <Legend labels={series} text={text} /> : null}
@@ -241,18 +251,17 @@ const Lines = (props: TChartProps) => {
       }))
     : [{ color: accent, values: chart.bars.map(({ value }) => value ?? 0) }];
   const most = Math.max(...lines.flatMap(({ values }) => values), 0);
+  const { axis, heightOf } = scaleOf(most, Math.min(...lines.flatMap(({ values }) => values), 0), HEIGHT - 4);
   const step = width / Math.max(chart.bars.length - 1, 1);
   return (
     <View wrap={false}>
       <Text style={[styles.muted, { fontSize: 8 }]}>{formatNumber(most, chart.unit, language, chart.currency)}</Text>
       <Svg width={width} height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`}>
-        <Line x1={0} y1={HEIGHT} x2={width} y2={HEIGHT} stroke={AXIS} strokeWidth={1} />
+        <Line x1={0} y1={axis + 2} x2={width} y2={axis + 2} stroke={AXIS} strokeWidth={1} />
         {lines.map(({ color, values }, index) => (
           <Polyline
             key={index}
-            points={values
-              .map((value, at) => `${at * step},${HEIGHT - 2 - (most ? (value / most) * (HEIGHT - 6) : 0)}`)
-              .join(" ")}
+            points={values.map((value, at) => `${at * step},${axis + 2 - heightOf(value)}`).join(" ")}
             stroke={color}
             strokeWidth={1.75}
             fill="none"

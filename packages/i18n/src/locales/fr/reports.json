@@ -143,6 +143,10 @@
       "projects": "Projets",
       "worth": "Valeur",
       "earned": "Gagné",
+      "cost": "Coût",
+      "profit": "Bénéfice",
+      "margin": "Marge",
+      "price_per_hour": "Prix par heure",
       "invoiced": "Facturé",
       "to_invoice": "À facturer",
       "unpaid": "Reste à payer"
@@ -296,6 +300,7 @@
       "overlap_label": "Le travail avec deux étiquettes compte pour les deux, donc la somme des lignes peut dépasser le total.",
       "hidden": "Vous n’avez pas accès à ce chiffre",
       "hidden_amounts": "{count, plural, one {Ce rapport contient un montant que vous ne pouvez pas voir.} many {Ce rapport contient # montants que vous ne pouvez pas voir.} other {Ce rapport contient # montants que vous ne pouvez pas voir.}}",
+      "no_result": "Un tiret signifie qu’il n’y a rien pour le calculer, ou qu’il y a plus d’une devise.",
       "behind": "{name}, {column} : {value}. Voir le détail",
       "rows": "{shown} sur {count, plural, one {# ligne} many {# lignes} other {# lignes}}",
       "show_more": "Afficher plus",

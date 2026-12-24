@@ -7,6 +7,8 @@
       "team": "Team"
     },
     "question": {
+      "profit": "Machen wir Gewinn?",
+      "client_profit": "Mit welchen Kunden machen wir Gewinn?",
       "budgets": "Bei welchen Budgets wird es eng?",
       "ready": "Was können wir heute abrechnen?",
       "owes": "Wer hat noch nicht bezahlt, und seit wann?",
@@ -19,6 +21,25 @@
       "own_time": "Wohin geht unsere eigene Zeit?"
     },
     "sentence": {
+      "profit": {
+        "made": "Sie haben {earned} verdient und {spent} ausgegeben, davon sind {margin} Prozent Gewinn.",
+        "small": "Sie haben {earned} verdient und {spent} ausgegeben, übrig bleiben {profit}.",
+        "lost": "Sie haben {earned} verdient und {spent} ausgegeben, also {lost} Verlust gemacht.",
+        "nothing_earned": "Sie haben in diesem Zeitraum {spent} ausgegeben und nichts verdient.",
+        "nothing": "In diesem Zeitraum wurde nichts verdient und nichts ausgegeben.",
+        "no_costs": "Sie haben {earned} verdient. Tragen Sie ein, was Ihre Leute kosten, dann sehen Sie, ob Sie Gewinn machen.",
+        "currencies": "Sie haben {earned} verdient und {spent} ausgegeben. Das sind verschiedene Währungen, deshalb gibt es hier keinen Gewinn."
+      },
+      "client_profit": {
+        "some": "Am meisten verdienen Sie mit {best}, {amount}, und am wenigsten mit {worst}, {least}.",
+        "loss": "Am meisten verdienen Sie mit {best}, {amount}. Am meisten verlieren Sie mit {worst}, {loss}.",
+        "one": "Mit {best} haben Sie {amount} Gewinn gemacht.",
+        "one_loss": "Mit {worst} haben Sie {loss} verloren.",
+        "all_lost": "Sie haben mit keinem Kunden Gewinn gemacht. Am meisten verloren haben Sie mit {worst}, {loss}.",
+        "none": "In diesem Zeitraum wurde für Kunden nichts verdient und nichts ausgegeben.",
+        "no_costs": "Tragen Sie zuerst ein, was Ihre Leute kosten, dann sehen Sie, mit welchen Kunden Sie Gewinn machen.",
+        "currencies": "Verdienst und Ausgaben sind hier in verschiedenen Währungen, deshalb gibt es keinen Gewinn zu vergleichen."
+      },
       "budgets": {
         "over": "{count, plural, one {# Budget braucht} other {# Budgets brauchen}} einen Blick. {name} liegt {hours} darüber.",
         "over_amount": "{count, plural, one {# Budget braucht} other {# Budgets brauchen}} einen Blick. {name} liegt {amount} darüber.",
@@ -78,6 +99,9 @@
       "waiting": "{hours} warten noch auf Genehmigung und zählen deshalb nicht zu Ihrem Verdienst.",
       "no_budget": "{hours} für Kunden sind noch keinem Budget zugeordnet und haben hier deshalb nichts eingebracht.",
       "drafts": "Weitere {amount} stecken in {count, plural, one {# Entwurf} other {# Entwürfen}}.",
+      "no_cost": "Für {names} sind keine Kosten hinterlegt, die Zeit zählt deshalb als null.",
+      "other_currencies": "{count, plural, one {# Kunde wird} other {# Kunden werden}} wegen anderer Währungen nicht verglichen.",
+      "on_its_way": "{amount} sind schon unterwegs, für {count, plural, one {# Rechnung} other {# Rechnungen}}.",
       "now": "Stand heute."
     },
     "note_action": {
@@ -94,7 +118,9 @@
       "see_time": "Zeiten ansehen",
       "see_own_time": "Ihre Zeiten ansehen",
       "make_budget": "Budget anlegen",
-      "set_hours": "Arbeitszeiten festlegen"
+      "set_hours": "Arbeitszeiten festlegen",
+      "set_costs": "Kosten festlegen",
+      "see_budgets": "Budgets ansehen"
     },
     "column": {
       "budget": "Budget",
@@ -117,6 +143,7 @@
       "due": "Fällig",
       "days_late": "Tage überfällig",
       "left": "Zu zahlen",
+      "on_its_way": "Unterwegs",
       "planned": "Geplant",
       "worked": "Gearbeitet",
       "over": "Darüber",
@@ -127,7 +154,12 @@
       "free": "Frei",
       "share": "Anteil",
       "missing": "Fehlt",
-      "date": "Abgeschlossen am"
+      "date": "Abgeschlossen am",
+      "earned": "Verdient",
+      "cost": "Kosten",
+      "profit": "Gewinn",
+      "margin": "Marge",
+      "price_per_hour": "Preis pro Stunde"
     },
     "ages": {
       "title": "Wie überfällig",
@@ -141,7 +173,8 @@
       "nearly": "Fast aufgebraucht",
       "past_end": "Enddatum überschritten",
       "address": "Adresse fehlt",
-      "recipient": "Kein Empfänger"
+      "recipient": "Kein Empfänger",
+      "currencies": "Verschiedene Währungen"
     },
     "flag": {
       "over": "Zu viel",
@@ -170,7 +203,11 @@
       "source": {
         "fee": "Vereinbartes Honorar",
         "invoice": "Bereits abgerechnet",
-        "rest": "Nicht aufgeteilt"
+        "rest": "Nicht aufgeteilt",
+        "expense": "Abgerechnete Ausgabe",
+        "finish": "Beim Abschluss verdient",
+        "spent": "Ausgabe",
+        "people": "Kosten der Stunden"
       },
       "empty": "Hinter dieser Zahl steckt nichts."
     },

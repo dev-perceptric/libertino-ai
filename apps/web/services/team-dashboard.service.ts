@@ -27,6 +27,8 @@ export type TChartRecordsQuery = {
   today: string;
   week_start: number;
   key?: string | null;
+  /** Which of the two columns of a month */
+  part?: "earned" | "cost";
   currency?: string;
   limit: number;
   offset: number;

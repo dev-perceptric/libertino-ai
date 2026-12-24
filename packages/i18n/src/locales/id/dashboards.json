@@ -19,6 +19,11 @@
       "hours": "Jam bulan ini",
       "worth": "Nilai waktu yang ditagihkan bulan ini",
       "earned": "Pendapatan bulan ini",
+      "cost": "Biaya bulan ini",
+      "profit": "Laba bulan ini",
+      "margin": "Margin bulan ini",
+      "price_per_hour": "Harga per jam bulan ini",
+      "earned_and_cost": "Pendapatan dan biaya",
       "invoiced": "Ditagih bulan ini",
       "to_invoice": "Siap ditagih",
       "unpaid": "Masih harus dibayar",
@@ -48,6 +53,11 @@
     },
     "by_month": {
       "earned": "Pendapatan per bulan",
+      "cost": "Biaya per bulan",
+      "profit": "Laba per bulan",
+      "margin": "Margin per bulan",
+      "price_per_hour": "Harga per jam per bulan",
+      "earned_and_cost": "Pendapatan dan biaya per bulan",
       "invoiced": "Ditagih per bulan"
     },
     "split": {
@@ -62,6 +72,7 @@
     },
     "kind": {
       "bars": "Batang",
+      "columns": "Kolom",
       "donut": "Donat",
       "line": "Garis"
     },
@@ -115,11 +126,18 @@
     "behind": "{name}: {value}. Lihat rinciannya",
     "billed_time": "Jam yang ditagihkan",
     "nothing": "Belum ada yang bisa ditampilkan saat ini.",
+    "currencies": "Ada lebih dari satu mata uang di sini, jadi tidak ada satu angka.",
+    "left_out": "Tidak ditampilkan karena mata uang lain: {names}",
     "in_period": {
       "done": "Item kerja selesai",
       "hours": "Jam",
       "worth": "Nilai waktu yang ditagihkan",
       "earned": "Pendapatan",
+      "cost": "Biaya",
+      "profit": "Laba",
+      "margin": "Margin",
+      "price_per_hour": "Harga per jam",
+      "earned_and_cost": "Pendapatan dan biaya",
       "invoiced": "Ditagih",
       "busy": "Porsi waktu yang ditagih"
     },

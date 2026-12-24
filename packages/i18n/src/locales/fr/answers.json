@@ -7,6 +7,8 @@
       "team": "Équipe"
     },
     "question": {
+      "profit": "Faisons-nous un bénéfice ?",
+      "client_profit": "Avec quels clients faisons-nous un bénéfice ?",
       "budgets": "Quels budgets posent problème ?",
       "ready": "Que pouvons-nous facturer aujourd’hui ?",
       "owes": "Qui n’a pas payé, et depuis combien de temps ?",
@@ -19,6 +21,25 @@
       "own_time": "Où passe notre propre temps ?"
     },
     "sentence": {
+      "profit": {
+        "made": "Vous avez gagné {earned} et dépensé {spent}, soit {margin} pour cent de bénéfice.",
+        "small": "Vous avez gagné {earned} et dépensé {spent}, il reste donc {profit}.",
+        "lost": "Vous avez gagné {earned} et dépensé {spent}, vous avez donc perdu {lost}.",
+        "nothing_earned": "Vous avez dépensé {spent} et rien gagné sur cette période.",
+        "nothing": "Rien n’a été gagné ni dépensé sur cette période.",
+        "no_costs": "Vous avez gagné {earned}. Ajoutez ce que coûte votre équipe pour voir si vous faites un bénéfice.",
+        "currencies": "Vous avez gagné {earned} et dépensé {spent}. Ce sont des devises différentes, donc il n’y a pas de bénéfice à afficher."
+      },
+      "client_profit": {
+        "some": "Vous gagnez le plus avec {best}, {amount}, et le moins avec {worst}, {least}.",
+        "loss": "Vous gagnez le plus avec {best}, {amount}. Vous perdez le plus avec {worst}, {loss}.",
+        "one": "Vous avez gagné {amount} avec {best}.",
+        "one_loss": "Vous avez perdu {loss} avec {worst}.",
+        "all_lost": "Vous n’avez fait de bénéfice avec aucun client. Vous avez perdu le plus avec {worst}, {loss}.",
+        "none": "Rien n’a été gagné ni dépensé pour des clients sur cette période.",
+        "no_costs": "Ajoutez d’abord ce que coûte votre équipe pour voir avec quels clients vous faites un bénéfice.",
+        "currencies": "Ce que vous avez gagné et dépensé ici est dans des devises différentes, donc il n’y a pas de bénéfice à comparer."
+      },
       "budgets": {
         "over": "{count, plural, one {# budget mérite} many {# budgets méritent} other {# budgets méritent}} un coup d’œil. {name} dépasse de {hours}.",
         "over_amount": "{count, plural, one {# budget mérite} many {# budgets méritent} other {# budgets méritent}} un coup d’œil. {name} dépasse de {amount}.",
@@ -78,6 +99,9 @@
       "waiting": "{hours} attendent encore une approbation et ne comptent donc pas dans ce que vous avez gagné.",
       "no_budget": "{hours} pour des clients ne sont pas encore sur un budget et n’ont donc rien rapporté ici.",
       "drafts": "{amount} de plus attendent dans {count, plural, one {# brouillon} many {# brouillons} other {# brouillons}}.",
+      "no_cost": "{names} {count, plural, one {n’a} many {n’ont} other {n’ont}} pas de coût défini, donc leur temps compte pour zéro.",
+      "other_currencies": "{count, plural, one {# client n’est pas comparé} many {# clients ne sont pas comparés} other {# clients ne sont pas comparés}}, à cause d’autres devises.",
+      "on_its_way": "{amount} sont déjà en route, pour {count, plural, one {# facture} many {# factures} other {# factures}}.",
       "now": "À ce jour."
     },
     "note_action": {
@@ -94,7 +118,9 @@
       "see_time": "Voir leur temps",
       "see_own_time": "Voir votre temps",
       "make_budget": "Créer un budget",
-      "set_hours": "Définir les horaires"
+      "set_hours": "Définir les horaires",
+      "set_costs": "Définir les coûts",
+      "see_budgets": "Voir les budgets"
     },
     "column": {
       "budget": "Budget",
@@ -117,6 +143,7 @@
       "due": "Échéance",
       "days_late": "Jours de retard",
       "left": "À payer",
+      "on_its_way": "En route",
       "planned": "Prévu",
       "worked": "Travaillé",
       "over": "Dépassement",
@@ -127,7 +154,12 @@
       "free": "Libre",
       "share": "Part",
       "missing": "Manquant",
-      "date": "Terminé le"
+      "date": "Terminé le",
+      "earned": "Gagné",
+      "cost": "Coût",
+      "profit": "Bénéfice",
+      "margin": "Marge",
+      "price_per_hour": "Prix par heure"
     },
     "ages": {
       "title": "Ampleur du retard",
@@ -141,7 +173,8 @@
       "nearly": "Presque épuisé",
       "past_end": "Date de fin dépassée",
       "address": "Adresse manquante",
-      "recipient": "Personne à qui l’envoyer"
+      "recipient": "Personne à qui l’envoyer",
+      "currencies": "Devises différentes"
     },
     "flag": {
       "over": "Trop",
@@ -170,7 +203,11 @@
       "source": {
         "fee": "Forfait convenu",
         "invoice": "Déjà facturé",
-        "rest": "Non réparti"
+        "rest": "Non réparti",
+        "expense": "Dépense facturée",
+        "finish": "Gagné à la clôture",
+        "spent": "Dépense",
+        "people": "Coût des heures"
       },
       "empty": "Il n’y a rien derrière ce chiffre."
     },

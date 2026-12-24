@@ -21,7 +21,16 @@ import type {
 } from "@plane/types";
 import { cn } from "@plane/utils";
 // local imports
-import { getColumn, isAmounts, NOTHING, useAmountTexts, useCellText, useFieldLabel, useRowNames } from "./helper";
+import {
+  getColumn,
+  hasRecords,
+  isAmounts,
+  NOTHING,
+  useAmountTexts,
+  useCellText,
+  useFieldLabel,
+  useRowNames,
+} from "./helper";
 
 // How far a row moves in for each split above it
 const INDENTS: Record<number, string> = { 1: "", 2: "ps-4", 3: "ps-8" };
@@ -67,7 +76,9 @@ export function ResultTable(props: Props) {
   const { groups, columns, rows, totals } = result;
   const isSplit = groups.length > 0;
   // An amount this person can't see isn't in the source, and still keeps its place
-  const numbers = columns.filter(({ key, kind }) => kind === "money" || getColumn(source, key)?.is_number);
+  const numbers = columns.filter(
+    ({ key, kind }) => kind === "money" || kind === "share" || getColumn(source, key)?.is_number
+  );
   // The column that says which record a row is, and opens it
   const nameColumn = columns.find(({ kind }) => kind === NAME_KINDS[source.key]) ?? columns[0];
   // A record of hours or work is its own number, so there's nothing behind it
@@ -97,7 +108,9 @@ export function ResultTable(props: Props) {
     const text = getCellText(column.kind, value);
     // One line for each currency
     const shown = isAmounts(value) && value.length > 1 ? <AmountLines texts={getAmountTexts(value)} /> : text;
-    if (!value || text === NOTHING || (row && !canPickRows)) return <span className="tabular-nums">{shown}</span>;
+    const isLoss = isAmounts(value) ? value.some(({ amount }) => Number(amount) < 0) : Number(value) < 0;
+    if (!value || text === NOTHING || (row && !canPickRows) || !hasRecords(column.key))
+      return <span className={cn("tabular-nums", isLoss && "text-danger-primary")}>{shown}</span>;
     const names = getNames(row);
     return (
       <button
@@ -108,7 +121,7 @@ export function ResultTable(props: Props) {
           value: text,
         })}
         onClick={() => onPick(row?.keys ?? [], names, column.key)}
-        className={NUMBER_CLASS_NAME}
+        className={cn(NUMBER_CLASS_NAME, isLoss && "text-danger-primary")}
       >
         {shown}
       </button>

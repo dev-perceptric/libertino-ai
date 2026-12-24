@@ -19,6 +19,11 @@
       "hours": "Ore luna aceasta",
       "worth": "Valoarea timpului facturabil luna aceasta",
       "earned": "Câștigat luna aceasta",
+      "cost": "Cost luna aceasta",
+      "profit": "Profit luna aceasta",
+      "margin": "Marjă luna aceasta",
+      "price_per_hour": "Preț pe oră luna aceasta",
+      "earned_and_cost": "Câștigat și cost",
       "invoiced": "Facturat luna aceasta",
       "to_invoice": "De facturat",
       "unpaid": "Încă de plătit",
@@ -48,6 +53,11 @@
     },
     "by_month": {
       "earned": "Câștigat pe lună",
+      "cost": "Cost pe lună",
+      "profit": "Profit pe lună",
+      "margin": "Marjă pe lună",
+      "price_per_hour": "Preț pe oră pe lună",
+      "earned_and_cost": "Câștigat și cost pe lună",
       "invoiced": "Facturat pe lună"
     },
     "split": {
@@ -62,6 +72,7 @@
     },
     "kind": {
       "bars": "Bare",
+      "columns": "Coloane",
       "donut": "Inel",
       "line": "Linie"
     },
@@ -115,11 +126,18 @@
     "behind": "{name}: {value}. Vedeți ce se află în spate",
     "billed_time": "Ore facturate",
     "nothing": "Nu este nimic de afișat acum.",
+    "currencies": "Aici sunt mai multe monede, deci nu există un singur număr.",
+    "left_out": "Nu apare din cauza altor monede: {names}",
     "in_period": {
       "done": "Activități finalizate",
       "hours": "Ore",
       "worth": "Valoarea timpului facturabil",
       "earned": "Câștigat",
+      "cost": "Cost",
+      "profit": "Profit",
+      "margin": "Marjă",
+      "price_per_hour": "Preț pe oră",
+      "earned_and_cost": "Câștigat și cost",
       "invoiced": "Facturat",
       "busy": "Ponderea timpului facturat"
     },

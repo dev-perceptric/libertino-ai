@@ -8,7 +8,8 @@
 import { useTranslation } from "@plane/i18n";
 import type { TAnswerChart, TReportBar } from "@plane/types";
 // components
-import { BarsChart } from "@/components/dashboards/charts";
+import { BarsChart, ColumnsChart } from "@/components/dashboards/charts";
+import { useRowLabel } from "@/components/dashboards/helper";
 import { OtherCurrencies } from "@/components/dashboards/other-currencies";
 // local imports
 import { useAnswerCell } from "./helper";
@@ -17,6 +18,7 @@ import { useAnswerCell } from "./helper";
 const FEWEST_BARS = 2;
 const MOST_BARS = 12;
 const ROOM = "room";
+const FRAME = "@container flex flex-col gap-3 rounded-lg border border-subtle p-4";
 
 /** The longest ones as bars. With working hours next to them, those are the thin line below each bar. */
 export function AnswerChart(props: {
@@ -28,24 +30,51 @@ export function AnswerChart(props: {
   // hooks
   const { t } = useTranslation();
   const getCellText = useAnswerCell();
+  const getMonth = useRowLabel("month");
   // derived values
   const { unit, currency, series } = chart;
   const [main] = series;
   const room = series.find(({ key }) => key === ROOM);
-  if (!main || main.points.length < FEWEST_BARS) return null;
+  if (!main) return null;
 
   const formatValue = (value: number | null) =>
     getCellText(unit, unit === "money" && currency ? { amount: String(value ?? 0), currency } : value);
+  if (chart.kind === "columns")
+    return (
+      <div className={FRAME}>
+        <ColumnsChart
+          rows={main.points.map(({ key, value }, index) => ({
+            key,
+            name: null,
+            value: Number(value),
+            parts: series.map((part) => ({ key: part.key, name: null, value: Number(part.points[index]?.value ?? 0) })),
+          }))}
+          series={series.map(({ key, points }) => ({
+            key,
+            label: t(`answers.column.${key}`),
+            total: formatValue(points.reduce((sum, { value }) => sum + Number(value), 0)),
+          }))}
+          formatValue={formatValue}
+          formatShortValue={formatValue}
+          getLabel={getMonth}
+        />
+        <OtherCurrencies others={chart.others} />
+      </div>
+    );
+  if (main.points.length < FEWEST_BARS) return null;
   // The only bars without a name are hours that aren't on a work item
   const rows = main.points.map(({ key, name, value }) => ({
     key,
     name: name || t("time_weeks.work.no_item"),
     value: Number(value),
   }));
-  const getBefore = (row: TReportBar) => room?.points.find(({ key }) => key === row.key)?.value;
+  const getBefore = (row: TReportBar) => {
+    const found = room?.points.find(({ key }) => key === row.key);
+    return found && Number(found.value);
+  };
 
   return (
-    <div className="@container flex flex-col gap-3 rounded-lg border border-subtle p-4">
+    <div className={FRAME}>
       <BarsChart
         data={{ total: null, rows }}
         maxBars={MOST_BARS}

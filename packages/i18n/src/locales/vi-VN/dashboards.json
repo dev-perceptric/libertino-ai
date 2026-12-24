@@ -19,6 +19,11 @@
       "hours": "Số giờ tháng này",
       "worth": "Giá trị thời gian tính phí tháng này",
       "earned": "Kiếm được tháng này",
+      "cost": "Chi phí tháng này",
+      "profit": "Lợi nhuận tháng này",
+      "margin": "Biên lợi nhuận tháng này",
+      "price_per_hour": "Giá mỗi giờ tháng này",
+      "earned_and_cost": "Kiếm được và chi phí",
       "invoiced": "Đã xuất hóa đơn tháng này",
       "to_invoice": "Sẵn sàng xuất hóa đơn",
       "unpaid": "Còn phải thanh toán",
@@ -48,6 +53,11 @@
     },
     "by_month": {
       "earned": "Kiếm được theo tháng",
+      "cost": "Chi phí theo tháng",
+      "profit": "Lợi nhuận theo tháng",
+      "margin": "Biên lợi nhuận theo tháng",
+      "price_per_hour": "Giá mỗi giờ theo tháng",
+      "earned_and_cost": "Kiếm được và chi phí theo tháng",
       "invoiced": "Đã xuất hóa đơn theo tháng"
     },
     "split": {
@@ -62,6 +72,7 @@
     },
     "kind": {
       "bars": "Thanh",
+      "columns": "Cột",
       "donut": "Vòng",
       "line": "Đường"
     },
@@ -115,11 +126,18 @@
     "behind": "{name}: {value}. Xem chi tiết phía sau",
     "billed_time": "Số giờ tính phí",
     "nothing": "Hiện chưa có gì để hiển thị.",
+    "currencies": "Ở đây có nhiều loại tiền tệ, nên không có một con số chung.",
+    "left_out": "Không hiển thị vì tiền tệ khác: {names}",
     "in_period": {
       "done": "Mục công việc đã hoàn thành",
       "hours": "Giờ",
       "worth": "Giá trị thời gian tính phí",
       "earned": "Kiếm được",
+      "cost": "Chi phí",
+      "profit": "Lợi nhuận",
+      "margin": "Biên lợi nhuận",
+      "price_per_hour": "Giá mỗi giờ",
+      "earned_and_cost": "Kiếm được và chi phí",
       "invoiced": "Đã xuất hóa đơn",
       "busy": "Tỷ lệ thời gian được tính tiền"
     },

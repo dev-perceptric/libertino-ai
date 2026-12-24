@@ -19,6 +19,11 @@
       "hours": "Uren deze maand",
       "worth": "Waarde van declarabele tijd deze maand",
       "earned": "Deze maand verdiend",
+      "cost": "Kosten deze maand",
+      "profit": "Winst deze maand",
+      "margin": "Marge deze maand",
+      "price_per_hour": "Prijs per uur deze maand",
+      "earned_and_cost": "Verdiend en kosten",
       "invoiced": "Deze maand gefactureerd",
       "to_invoice": "Klaar om te factureren",
       "unpaid": "Nog te betalen",
@@ -48,6 +53,11 @@
     },
     "by_month": {
       "earned": "Verdiend per maand",
+      "cost": "Kosten per maand",
+      "profit": "Winst per maand",
+      "margin": "Marge per maand",
+      "price_per_hour": "Prijs per uur per maand",
+      "earned_and_cost": "Verdiend en kosten per maand",
       "invoiced": "Gefactureerd per maand"
     },
     "split": {
@@ -62,6 +72,7 @@
     },
     "kind": {
       "bars": "Balken",
+      "columns": "Kolommen",
       "donut": "Ring",
       "line": "Lijn"
     },
@@ -115,11 +126,18 @@
     "behind": "{name}: {value}. Bekijk wat erachter zit",
     "billed_time": "Gefactureerde uren",
     "nothing": "Er is nu niets om te tonen.",
+    "currencies": "Hier zit meer dan één valuta in, dus er is niet één getal.",
+    "left_out": "Niet getoond vanwege andere valuta's: {names}",
     "in_period": {
       "done": "Afgeronde werkitems",
       "hours": "Uren",
       "worth": "Waarde van declarabele tijd",
       "earned": "Verdiend",
+      "cost": "Kosten",
+      "profit": "Winst",
+      "margin": "Marge",
+      "price_per_hour": "Prijs per uur",
+      "earned_and_cost": "Verdiend en kosten",
       "invoiced": "Gefactureerd",
       "busy": "Gefactureerd deel van de tijd"
     },

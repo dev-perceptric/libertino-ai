@@ -143,6 +143,10 @@
       "projects": "Projecten",
       "worth": "Waarde",
       "earned": "Verdiend",
+      "cost": "Kosten",
+      "profit": "Winst",
+      "margin": "Marge",
+      "price_per_hour": "Prijs per uur",
       "invoiced": "Gefactureerd",
       "to_invoice": "Klaar om te factureren",
       "unpaid": "Nog te betalen"
@@ -296,6 +300,7 @@
       "overlap_label": "Werk met twee labels telt voor allebei, dus de rijen kunnen samen meer zijn dan het totaal.",
       "hidden": "Je hebt geen toegang tot dit getal",
       "hidden_amounts": "{count, plural, one {In dit rapport staat een bedrag dat je niet kunt zien.} other {In dit rapport staan # bedragen die je niet kunt zien.}}",
+      "no_result": "Een streepje betekent dat er niets is om het mee uit te rekenen, of dat er meer dan één valuta in zit.",
       "behind": "{name}, {column}: {value}. Bekijk wat erachter zit",
       "rows": "{shown} van {count, plural, one {# rij} other {# rijen}}",
       "show_more": "Meer tonen",

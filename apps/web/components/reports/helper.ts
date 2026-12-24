@@ -18,6 +18,7 @@ import type {
   TReportFilterOp,
   TReportKey,
   TReportPeriodKey,
+  TReportResult,
   TReportRow,
   TReportSource,
   TReportValues,
@@ -51,11 +52,33 @@ export const PERIODS: TReportPeriodKey[] = [
 
 const DEFAULT_PERIOD: TReportPeriodKey = "this_month";
 /** Only for people who see every amount */
-const AMOUNTS = new Set(["worth", "earned", "invoiced", "to_invoice", "unpaid"]);
+const AMOUNTS = new Set([
+  "worth",
+  "earned",
+  "invoiced",
+  "to_invoice",
+  "unpaid",
+  "cost",
+  "profit",
+  "margin",
+  "price_per_hour",
+]);
+/** What's left can be less than nothing, so it's no part of a whole */
+const BELOW_ZERO = new Set(["profit"]);
+/** These are divided by something else, so there's no list that adds up to them */
+const DIVIDED = new Set(["margin", "price_per_hour"]);
 const TIME_GROUPS = new Set(["day", "week", "month", "quarter", "year"]);
 const CHOICE_KINDS = new Set<TReportFieldKind>(["priority", "state_group", "health"]);
 
 export const isTimeGroup = (group: string | undefined) => TIME_GROUPS.has(group ?? "");
+
+export const hasRecords = (column: string) => !DIVIDED.has(column);
+
+/** Whether there's a number nobody can work out: nothing to divide by, or more than one currency. */
+export const hasUnknown = ({ columns, rows, totals }: Pick<TReportResult, "columns" | "rows" | "totals">): boolean =>
+  columns
+    .filter(({ key, is_hidden }) => !is_hidden && (BELOW_ZERO.has(key) || DIVIDED.has(key)))
+    .some(({ key }) => totals[key] === null || rows.some(({ values }) => values[key] === null));
 
 export const hasAmounts = ({ columns }: Pick<TReportDefinition, "columns">): boolean =>
   columns.some((column) => AMOUNTS.has(column));
@@ -79,14 +102,14 @@ export const getGroups = (source: TReportSource, date: string) =>
 export const getCharts = (source: TReportSource, groups: string[], column: string | undefined): TReportChartKind[] => {
   if (!column) return ["table"];
   const [first, second] = groups;
-  const addsUp = !getColumn(source, column)?.is_share;
+  const hasParts = !getColumn(source, column)?.is_share && !BELOW_ZERO.has(column);
   const fits: Record<TReportChartKind, boolean> = {
     table: true,
     number: true,
     bars: Boolean(first) || source.names_rows,
     line: isTimeGroup(first),
-    stacked: Boolean(second) && addsUp && !hasMany(source, second),
-    donut: Boolean(first) && addsUp && !isTimeGroup(first) && !hasMany(source, first),
+    stacked: Boolean(second) && hasParts && !hasMany(source, second),
+    donut: Boolean(first) && hasParts && !isTimeGroup(first) && !hasMany(source, first),
   };
   return source.charts.filter((kind) => fits[kind]);
 };
@@ -247,7 +270,7 @@ export const useShortNumberText = () => {
     (kind: TReportFieldKind, value: number | null | undefined) => {
       if (value && kind === "minutes" && value >= HOUR) return shortHours.format(value / HOUR);
       if (value && kind === "count" && value >= 10_000) return compact.format(value);
-      if (value && kind === "money" && value >= 10_000) return shortMoney.format(value);
+      if (value && kind === "money" && Math.abs(value) >= 10_000) return shortMoney.format(value);
       return getNumberText(kind, value);
     },
     [compact, getNumberText, shortHours, shortMoney]
@@ -481,7 +504,7 @@ const FIELDS = [
   "date client project person project_lead made_by work_item note is_billable is_late is_shared is_archived",
   "state state_group priority label health start_date due_date created_at completed_at monthly_hours",
   "day week month quarter year minutes billable_minutes billable_share entries open_count done_count done_share",
-  "late_count waiting_count worth earned invoiced to_invoice unpaid",
+  "late_count waiting_count worth earned cost profit margin price_per_hour invoiced to_invoice unpaid",
 ]
   .join(" ")
   .split(" ");

@@ -13,6 +13,7 @@
       "expenses": "{count, plural, other {# khoản chi}} chưa được tính tiền",
       "money": "Công việc chưa xuất hóa đơn",
       "hours_to_approve": "{count, plural, other {# mục thời gian}} vẫn đang chờ duyệt",
+      "bookings": "{count, plural, other {# lịch đặt}} được lên kế hoạch sau ngày này",
       "other": "{count, plural, other {# mục}} cần xem lại"
     },
     "finish_about": "Sau đó không ai có thể thêm thời gian hay chi phí. Bạn có thể mở lại bất cứ khi nào cần.",
@@ -21,6 +22,7 @@
     "resolve": {
       "label": "Bạn muốn làm gì với những mục này?",
       "remove": "Xóa",
+      "remove_about": "Lịch đặt đang chạy sẽ kết thúc vào ngày cuối, và lịch sau đó sẽ bị xóa.",
       "keep": "Giữ lại",
       "required": "Hãy chọn cách xử lý trước."
     },
@@ -66,7 +68,10 @@
       "along_expenses": "{count, plural, other {# khoản chi}} được chuyển theo.",
       "along_nothing": "Dòng này chưa có gì, nên chỉ chuyển dòng.",
       "outside": "{count, plural, other {# mục thời gian}} nằm ngoài khoảng ngày của {budget}. Chúng cũng được chuyển.",
-      "unlinked": "{count, plural, other {# mục công việc}} mất dòng này, vì {budget} thuộc dự án khác."
+      "unlinked": "{count, plural, other {# mục công việc}} mất dòng này, vì {budget} thuộc dự án khác.",
+      "bookings": "{count, plural, other {# lịch đặt}} từ hôm nay được chuyển theo.",
+      "people_added": "{names} sẽ được thêm vào {project}.",
+      "others_added": "{count, plural, other {# người}} mà bạn không xem được lịch đặt cũng sẽ được thêm vào {project}."
     },
     "move_entries": {
       "title": "Chuyển {count, plural, other {# mục thời gian}}",

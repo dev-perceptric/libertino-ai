@@ -19,6 +19,11 @@
       "hours": "Horas este mes",
       "worth": "Valor del tiempo facturable este mes",
       "earned": "Ganado este mes",
+      "cost": "Coste este mes",
+      "profit": "Beneficio este mes",
+      "margin": "Margen este mes",
+      "price_per_hour": "Precio por hora este mes",
+      "earned_and_cost": "Ganado y coste",
       "invoiced": "Facturado este mes",
       "to_invoice": "Por facturar",
       "unpaid": "Pendiente de pago",
@@ -48,6 +53,11 @@
     },
     "by_month": {
       "earned": "Ganado por mes",
+      "cost": "Coste por mes",
+      "profit": "Beneficio por mes",
+      "margin": "Margen por mes",
+      "price_per_hour": "Precio por hora por mes",
+      "earned_and_cost": "Ganado y coste por mes",
       "invoiced": "Facturado por mes"
     },
     "split": {
@@ -62,6 +72,7 @@
     },
     "kind": {
       "bars": "Barras",
+      "columns": "Columnas",
       "donut": "Anillo",
       "line": "Línea"
     },
@@ -115,11 +126,18 @@
     "behind": "{name}: {value}. Ver qué hay detrás",
     "billed_time": "Horas facturadas",
     "nothing": "No hay nada que mostrar por ahora.",
+    "currencies": "Aquí hay más de una moneda, así que no hay un solo número.",
+    "left_out": "No se muestra por otras monedas: {names}",
     "in_period": {
       "done": "Elementos de trabajo terminados",
       "hours": "Horas",
       "worth": "Valor del tiempo facturable",
       "earned": "Ganado",
+      "cost": "Coste",
+      "profit": "Beneficio",
+      "margin": "Margen",
+      "price_per_hour": "Precio por hora",
+      "earned_and_cost": "Ganado y coste",
       "invoiced": "Facturado",
       "busy": "Parte del tiempo facturada"
     },

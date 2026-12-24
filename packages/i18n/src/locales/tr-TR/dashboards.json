@@ -19,6 +19,11 @@
       "hours": "Bu ayki saatler",
       "worth": "Bu ayki faturalandırılır sürenin tutarı",
       "earned": "Bu ay kazanılan",
+      "cost": "Bu ay maliyet",
+      "profit": "Bu ay kâr",
+      "margin": "Bu ay kâr marjı",
+      "price_per_hour": "Bu ay saatlik fiyat",
+      "earned_and_cost": "Kazanılan ve maliyet",
       "invoiced": "Bu ay faturalanan",
       "to_invoice": "Faturalanmaya hazır",
       "unpaid": "Hâlâ ödenecek",
@@ -48,6 +53,11 @@
     },
     "by_month": {
       "earned": "Aylara göre kazanılan",
+      "cost": "Maliyet (aya göre)",
+      "profit": "Kâr (aya göre)",
+      "margin": "Kâr marjı (aya göre)",
+      "price_per_hour": "Saatlik fiyat (aya göre)",
+      "earned_and_cost": "Kazanılan ve maliyet (aya göre)",
       "invoiced": "Aylara göre faturalanan"
     },
     "split": {
@@ -62,6 +72,7 @@
     },
     "kind": {
       "bars": "Çubuklar",
+      "columns": "Sütunlar",
       "donut": "Halka",
       "line": "Çizgi"
     },
@@ -115,11 +126,18 @@
     "behind": "{name}: {value}. Arkasında ne olduğunu görün",
     "billed_time": "Faturalanan saat",
     "nothing": "Şu anda gösterilecek bir şey yok.",
+    "currencies": "Burada birden fazla para birimi var, bu yüzden tek bir sayı yok.",
+    "left_out": "Başka para birimleri yüzünden gösterilmiyor: {names}",
     "in_period": {
       "done": "Biten iş öğeleri",
       "hours": "Saat",
       "worth": "Faturalandırılır zamanın değeri",
       "earned": "Kazanılan",
+      "cost": "Maliyet",
+      "profit": "Kâr",
+      "margin": "Kâr marjı",
+      "price_per_hour": "Saatlik fiyat",
+      "earned_and_cost": "Kazanılan ve maliyet",
       "invoiced": "Faturalanan",
       "busy": "Faturalanan zaman payı"
     },

@@ -17,6 +17,7 @@ import {
   isTimeGroup,
   useChartName,
   useFieldLabel,
+  hasRecords,
   useKeyText,
   useNumberText,
   useShortNumberText,
@@ -42,7 +43,7 @@ type Props = {
 
 /** The picture itself, without a frame. */
 export function ReportPicture(props: Props) {
-  const { source, definition, result, onPick, getBefore } = props;
+  const { source, definition, result, getBefore } = props;
   // hooks
   const { t } = useTranslation();
   const getNumberText = useNumberText();
@@ -56,6 +57,7 @@ export function ReportPicture(props: Props) {
   if (data.is_too_long) return <p className={NOTE}>{t("dashboards.too_long")}</p>;
 
   const column = chart.column;
+  const onPick = hasRecords(column) ? props.onPick : undefined;
   const { kind = "count", is_share: isShare } = getColumn(source, column) ?? {};
   const isOverTime = isTimeGroup(groups[0]);
   // Without a split each bar is a record, which has its name along

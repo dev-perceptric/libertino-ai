@@ -289,6 +289,12 @@ export type TMovePreview = {
   expenses: number;
   outside_dates: number;
   unlinked_work_items: number;
+  /** From today on, when the other budget is for another project */
+  bookings: number;
+  /** Who joins that project, because they're booked on this line */
+  people_added: { id: string; name: string }[];
+  /** People who join too, and whose bookings this person can't open */
+  others_added: number;
 };
 
 export type TMoveEntriesPayload = { service_id: string; entry_ids: string[]; expense_ids: string[] };

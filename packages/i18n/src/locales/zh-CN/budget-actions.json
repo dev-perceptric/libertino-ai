@@ -13,6 +13,7 @@
       "expenses": "{count, plural, other {# 笔支出}}尚未计费",
       "money": "尚未开票的工作",
       "hours_to_approve": "{count, plural, other {# 条工时记录}}仍在等待批准",
+      "bookings": "这一天之后还有 {count, plural, other {# 个预订}}",
       "other": "{count, plural, other {# 项内容}}需要查看"
     },
     "finish_about": "完成后，任何人都不能再添加工时或支出。您可以随时重新打开。",
@@ -21,6 +22,7 @@
     "resolve": {
       "label": "如何处理这些内容？",
       "remove": "移除",
+      "remove_about": "进行中的预订会在最后一天结束，之后的预订会被删除。",
       "keep": "保留",
       "required": "请先选择如何处理。"
     },
@@ -66,7 +68,10 @@
       "along_expenses": "{count, plural, other {# 笔支出}}将一起移动。",
       "along_nothing": "该条目下还没有内容，因此只移动条目本身。",
       "outside": "{count, plural, other {# 条记录}}不在 {budget} 的日期范围内，也会一起移动。",
-      "unlinked": "{count, plural, other {# 个工作项}}将失去此条目，因为 {budget} 属于另一个项目。"
+      "unlinked": "{count, plural, other {# 个工作项}}将失去此条目，因为 {budget} 属于另一个项目。",
+      "bookings": "从今天起的 {count, plural, other {# 个预订}}将一起移动。",
+      "people_added": "{names}将被添加到 {project}。",
+      "others_added": "还有 {count, plural, other {# 人}}（您看不到其预订）也将被添加到 {project}。"
     },
     "move_entries": {
       "title": "移动 {count, plural, other {# 条记录}}",

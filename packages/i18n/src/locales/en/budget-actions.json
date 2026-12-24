@@ -13,6 +13,7 @@
       "expenses": "{count, plural, one {# expense isn't} other {# expenses aren't}} billed yet",
       "money": "Work that isn't invoiced yet",
       "hours_to_approve": "{count, plural, one {# time entry still waits} other {# time entries still wait}} for approval",
+      "bookings": "{count, plural, one {# booking is} other {# bookings are}} planned after this day",
       "other": "{count, plural, one {# thing needs} other {# things need}} a look"
     },
     "finish_about": "Nobody can add time or expenses after this. You can reopen it whenever you need to.",
@@ -21,6 +22,7 @@
     "resolve": {
       "label": "What should happen with this?",
       "remove": "Remove them",
+      "remove_about": "Bookings that are running end on the last day, and later ones are deleted.",
       "keep": "Keep them",
       "required": "Choose what happens first."
     },
@@ -66,7 +68,10 @@
       "along_expenses": "{count, plural, one {# expense moves} other {# expenses move}} along.",
       "along_nothing": "There's nothing on this line yet, so only the line moves.",
       "outside": "{count, plural, one {# entry is outside the dates of {budget}. It moves too.} other {# entries are outside the dates of {budget}. They move too.}}",
-      "unlinked": "{count, plural, one {# work item loses this line} other {# work items lose this line}}, because {budget} is for another project."
+      "unlinked": "{count, plural, one {# work item loses this line} other {# work items lose this line}}, because {budget} is for another project.",
+      "bookings": "{count, plural, one {# booking from today on moves} other {# bookings from today on move}} along.",
+      "people_added": "{names} will be added to {project}.",
+      "others_added": "{count, plural, one {# person whose bookings you can't see} other {# people whose bookings you can't see}} will be added to {project} too."
     },
     "move_entries": {
       "title": "{count, plural, one {Move # entry} other {Move # entries}}",

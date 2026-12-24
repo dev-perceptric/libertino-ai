@@ -13,6 +13,7 @@
       "expenses": "{count, plural, other {# 筆支出}}尚未計費",
       "money": "尚未開立發票的工作",
       "hours_to_approve": "{count, plural, other {# 筆工時記錄}}仍在等待核准",
+      "bookings": "這一天之後還有 {count, plural, other {# 個預訂}}",
       "other": "{count, plural, other {# 項內容}}需要查看"
     },
     "finish_about": "完成後，任何人都不能再新增工時或支出。您可以隨時重新開啟。",
@@ -21,6 +22,7 @@
     "resolve": {
       "label": "要如何處理這些內容？",
       "remove": "移除",
+      "remove_about": "進行中的預訂會在最後一天結束，之後的預訂會被刪除。",
       "keep": "保留",
       "required": "請先選擇如何處理。"
     },
@@ -66,7 +68,10 @@
       "along_expenses": "{count, plural, other {# 筆支出}}將一起移動。",
       "along_nothing": "該項目下還沒有內容，因此只移動項目本身。",
       "outside": "{count, plural, other {# 筆紀錄}}不在 {budget} 的日期範圍內，也會一起移動。",
-      "unlinked": "{count, plural, other {# 個工作事項}}將失去此項目，因為 {budget} 屬於另一個專案。"
+      "unlinked": "{count, plural, other {# 個工作事項}}將失去此項目，因為 {budget} 屬於另一個專案。",
+      "bookings": "從今天起的 {count, plural, other {# 個預訂}}將一起移動。",
+      "people_added": "{names}將加入 {project}。",
+      "others_added": "還有 {count, plural, other {# 人}}（您看不到其預訂）也將加入 {project}。"
     },
     "move_entries": {
       "title": "移動 {count, plural, other {# 筆紀錄}}",

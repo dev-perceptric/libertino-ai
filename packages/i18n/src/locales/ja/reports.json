@@ -143,6 +143,10 @@
       "projects": "プロジェクト",
       "worth": "金額",
       "earned": "稼いだ金額",
+      "cost": "コスト",
+      "profit": "利益",
+      "margin": "利益率",
+      "price_per_hour": "1時間あたりの単価",
       "invoiced": "請求した金額",
       "to_invoice": "請求できるもの",
       "unpaid": "未払いの金額"
@@ -296,6 +300,7 @@
       "overlap_label": "ラベルが2つある作業は両方に数えるため、行の合計が全体の合計を上回ることがあります。",
       "hidden": "この数字を見る権限がありません",
       "hidden_amounts": "{count, plural, one {このレポートには、あなたが見られない金額が # 件あります。} other {このレポートには、あなたが見られない金額が # 件あります。}}",
+      "no_result": "ダッシュは、計算のもとになるものがないか、複数の通貨が含まれることを示します。",
       "behind": "{name}、{column}：{value}。内訳を見る",
       "rows": "{count, plural, other {#行}}中{shown}行",
       "show_more": "もっと見る",

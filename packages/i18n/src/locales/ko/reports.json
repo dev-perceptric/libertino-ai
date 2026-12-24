@@ -143,6 +143,10 @@
       "projects": "프로젝트",
       "worth": "금액",
       "earned": "번 금액",
+      "cost": "원가",
+      "profit": "이익",
+      "margin": "이익률",
+      "price_per_hour": "시간당 단가",
       "invoiced": "청구한 금액",
       "to_invoice": "청구할 수 있음",
       "unpaid": "아직 지불할 금액"
@@ -296,6 +300,7 @@
       "overlap_label": "레이블이 두 개인 작업은 양쪽에 모두 집계되므로, 행의 합이 전체 합계보다 클 수 있습니다.",
       "hidden": "이 숫자를 볼 권한이 없습니다",
       "hidden_amounts": "{count, plural, one {이 보고서에는 볼 수 없는 금액이 #개 있습니다.} other {이 보고서에는 볼 수 없는 금액이 #개 있습니다.}}",
+      "no_result": "줄표는 계산할 내용이 없거나 통화가 둘 이상이라는 뜻입니다.",
       "behind": "{name}, {column}: {value}. 자세한 내역 보기",
       "rows": "{count, plural, other {#개 행}} 중 {shown}개",
       "show_more": "더 보기",

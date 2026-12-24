@@ -25,6 +25,7 @@ import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { TBudgetDetail, TBudgetLine, TMovePreview } from "@plane/types";
 // components
+import { useNamesText } from "@/components/dashboards/helper";
 import { showTimeError, useDuration } from "@/components/time-tracking/helper";
 // hooks
 import { useAppRouter } from "@/hooks/use-app-router";
@@ -57,6 +58,7 @@ const MoveLineForm = observer(function MoveLineForm(props: Props & { onNew: () =
   );
   const { t } = useTranslation();
   const formatDuration = useDuration();
+  const getNamesText = useNamesText();
   // derived values
   const targets = data?.budgets.filter(
     (other) =>
@@ -103,9 +105,17 @@ const MoveLineForm = observer(function MoveLineForm(props: Props & { onNew: () =
 
   const getEffects = () => {
     if (!preview || !target) return [];
-    const { outside_dates, unlinked_work_items } = preview;
+    const { entries, expenses, outside_dates, unlinked_work_items, bookings, people_added, others_added } = preview;
+    const project = target.project_name ?? target.name;
     return [
-      getAlong(preview),
+      (entries > 0 || expenses > 0 || !bookings) && getAlong(preview),
+      bookings > 0 && t("budget_actions.move_line.bookings", { count: bookings }),
+      people_added.length > 0 &&
+        t("budget_actions.move_line.people_added", {
+          names: getNamesText(people_added.map(({ name }) => name)),
+          project,
+        }),
+      others_added > 0 && t("budget_actions.move_line.others_added", { count: others_added, project }),
       outside_dates > 0 && t("budget_actions.move_line.outside", { count: outside_dates, budget: target.name }),
       unlinked_work_items > 0 &&
         t("budget_actions.move_line.unlinked", { count: unlinked_work_items, budget: target.name }),

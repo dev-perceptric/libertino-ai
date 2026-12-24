@@ -143,6 +143,10 @@
       "projects": "Projects",
       "worth": "Worth",
       "earned": "Earned",
+      "cost": "Cost",
+      "profit": "Profit",
+      "margin": "Margin",
+      "price_per_hour": "Price per hour",
       "invoiced": "Invoiced",
       "to_invoice": "Ready to invoice",
       "unpaid": "Still to be paid"
@@ -296,6 +300,7 @@
       "overlap_label": "Work with two labels counts for both, so the rows can add up to more than the total.",
       "hidden": "You don't have access to this number",
       "hidden_amounts": "{count, plural, one {This report has an amount you can't see.} other {This report has # amounts you can't see.}}",
+      "no_result": "A dash means there's nothing to work it out from, or there's more than one currency in it.",
       "behind": "{name}, {column}: {value}. See what's behind it",
       "rows": "{shown} of {count, plural, one {# row} other {# rows}}",
       "show_more": "Show more",

@@ -13,6 +13,7 @@
       "expenses": "{count, plural, one {# cheltuială nu este facturată} few {# cheltuieli nu sunt facturate} other {# de cheltuieli nu sunt facturate}} încă",
       "money": "Muncă nefacturată încă",
       "hours_to_approve": "{count, plural, one {# înregistrare de timp așteaptă} few {# înregistrări de timp așteaptă} other {# de înregistrări de timp așteaptă}} încă aprobarea",
+      "bookings": "{count, plural, one {# rezervare este planificată} few {# rezervări sunt planificate} other {# de rezervări sunt planificate}} după această zi",
       "other": "{count, plural, one {# lucru trebuie verificat} few {# lucruri trebuie verificate} other {# de lucruri trebuie verificate}}"
     },
     "finish_about": "După aceasta, nimeni nu mai poate adăuga timp sau cheltuieli. Îl puteți redeschide oricând.",
@@ -21,6 +22,7 @@
     "resolve": {
       "label": "Ce facem cu acestea?",
       "remove": "Eliminați-le",
+      "remove_about": "Rezervările în curs se încheie în ultima zi, iar cele de după se șterg.",
       "keep": "Păstrați-le",
       "required": "Alegeți întâi ce se întâmplă."
     },
@@ -66,7 +68,10 @@
       "along_expenses": "Se mută și {count, plural, one {# cheltuială} few {# cheltuieli} other {# de cheltuieli}}.",
       "along_nothing": "Pe această linie nu este încă nimic, deci se mută doar linia.",
       "outside": "{count, plural, one {# înregistrare este în afara datelor bugetului {budget}. Se mută și ea.} few {# înregistrări sunt în afara datelor bugetului {budget}. Se mută și ele.} other {# de înregistrări sunt în afara datelor bugetului {budget}. Se mută și ele.}}",
-      "unlinked": "{count, plural, one {# activitate pierde} few {# activități pierd} other {# de activități pierd}} această linie, pentru că {budget} este pentru alt proiect."
+      "unlinked": "{count, plural, one {# activitate pierde} few {# activități pierd} other {# de activități pierd}} această linie, pentru că {budget} este pentru alt proiect.",
+      "bookings": "Se mută și {count, plural, one {# rezervare} few {# rezervări} other {# de rezervări}} de azi înainte.",
+      "people_added": "În {project} vor fi adăugați: {names}.",
+      "others_added": "În {project} {count, plural, one {va fi adăugată și # persoană ale cărei} few {vor fi adăugate și # persoane ale căror} other {vor fi adăugate și # de persoane ale căror}} rezervări nu le vedeți."
     },
     "move_entries": {
       "title": "{count, plural, one {Mutați # înregistrare} few {Mutați # înregistrări} other {Mutați # de înregistrări}}",

@@ -7,6 +7,8 @@
       "team": "Team"
     },
     "question": {
+      "profit": "Maken we winst?",
+      "client_profit": "Op welke klanten maken we winst?",
       "budgets": "Welke budgetten zitten in de knel?",
       "ready": "Wat kunnen we vandaag factureren?",
       "owes": "Wie heeft nog niet betaald, en hoe lang al?",
@@ -19,6 +21,25 @@
       "own_time": "Waar gaat onze eigen tijd naartoe?"
     },
     "sentence": {
+      "profit": {
+        "made": "Jullie verdienden {earned} en gaven {spent} uit, dus {margin} procent is winst.",
+        "small": "Jullie verdienden {earned} en gaven {spent} uit, dus er blijft {profit} over.",
+        "lost": "Jullie verdienden {earned} en gaven {spent} uit, dus jullie verloren {lost}.",
+        "nothing_earned": "Jullie gaven {spent} uit en verdienden niets in deze periode.",
+        "nothing": "Er is in deze periode niets verdiend of uitgegeven.",
+        "no_costs": "Jullie verdienden {earned}. Vul in wat je mensen kosten, dan zie je of jullie winst maken.",
+        "currencies": "Jullie verdienden {earned} en gaven {spent} uit. Dat zijn verschillende valuta's, dus hier staat geen winst."
+      },
+      "client_profit": {
+        "some": "Het meest verdienen jullie aan {best}, {amount}, en het minst aan {worst}, {least}.",
+        "loss": "Het meest verdienen jullie aan {best}, {amount}. Het meest verliezen jullie op {worst}, {loss}.",
+        "one": "Jullie verdienden {amount} aan {best}.",
+        "one_loss": "Jullie verloren {loss} op {worst}.",
+        "all_lost": "Jullie maakten op geen enkele klant winst. Het meest verloren jullie op {worst}, {loss}.",
+        "none": "Er is in deze periode niets verdiend of uitgegeven voor klanten.",
+        "no_costs": "Vul eerst in wat je mensen kosten, dan zie je op welke klanten jullie winst maken.",
+        "currencies": "Wat jullie hier verdienden en uitgaven is in verschillende valuta's, dus er is geen winst om te vergelijken."
+      },
       "budgets": {
         "over": "{count, plural, one {# budget vraagt} other {# budgetten vragen}} aandacht. {name} zit er {hours} overheen.",
         "over_amount": "{count, plural, one {# budget vraagt} other {# budgetten vragen}} aandacht. {name} zit er {amount} overheen.",
@@ -78,6 +99,9 @@
       "waiting": "{hours} wachten nog op goedkeuring en tellen daarom niet mee in wat jullie verdienden.",
       "no_budget": "{hours} voor klanten staan nog niet op een budget en leverden hier daarom niets op.",
       "drafts": "Er zit nog {amount} in {count, plural, one {# concept} other {# concepten}}.",
+      "no_cost": "Voor {names} zijn geen kosten ingevuld, dus hun tijd telt als nul.",
+      "other_currencies": "{count, plural, one {# klant wordt} other {# klanten worden}} niet vergeleken vanwege andere valuta's.",
+      "on_its_way": "{amount} is al onderweg, voor {count, plural, one {# factuur} other {# facturen}}.",
       "now": "Stand van vandaag."
     },
     "note_action": {
@@ -94,7 +118,9 @@
       "see_time": "Bekijk hun tijd",
       "see_own_time": "Bekijk je tijd",
       "make_budget": "Budget maken",
-      "set_hours": "Werktijden instellen"
+      "set_hours": "Werktijden instellen",
+      "set_costs": "Kosten instellen",
+      "see_budgets": "Budgetten bekijken"
     },
     "column": {
       "budget": "Budget",
@@ -117,6 +143,7 @@
       "due": "Vervaldatum",
       "days_late": "Dagen te laat",
       "left": "Te betalen",
+      "on_its_way": "Onderweg",
       "planned": "Gepland",
       "worked": "Gewerkt",
       "over": "Eroverheen",
@@ -127,7 +154,12 @@
       "free": "Vrij",
       "share": "Aandeel",
       "missing": "Ontbreekt",
-      "date": "Voltooid op"
+      "date": "Voltooid op",
+      "earned": "Verdiend",
+      "cost": "Kosten",
+      "profit": "Winst",
+      "margin": "Marge",
+      "price_per_hour": "Prijs per uur"
     },
     "ages": {
       "title": "Hoe laat het is",
@@ -141,7 +173,8 @@
       "nearly": "Bijna op",
       "past_end": "Einddatum voorbij",
       "address": "Adres ontbreekt",
-      "recipient": "Niemand om het naar te sturen"
+      "recipient": "Niemand om het naar te sturen",
+      "currencies": "Verschillende valuta's"
     },
     "flag": {
       "over": "Te veel",
@@ -170,7 +203,11 @@
       "source": {
         "fee": "Afgesproken bedrag",
         "invoice": "Al gefactureerd",
-        "rest": "Niet uitgesplitst"
+        "rest": "Niet uitgesplitst",
+        "expense": "Gefactureerde uitgave",
+        "finish": "Verdiend bij het afronden",
+        "spent": "Uitgave",
+        "people": "Kosten van de uren"
       },
       "empty": "Er zit niets achter dit cijfer."
     },

@@ -143,6 +143,10 @@
       "projects": "项目",
       "worth": "金额",
       "earned": "收入",
+      "cost": "成本",
+      "profit": "利润",
+      "margin": "利润率",
+      "price_per_hour": "每小时价格",
       "invoiced": "开票",
       "to_invoice": "可开票",
       "unpaid": "仍待付款"
@@ -296,6 +300,7 @@
       "overlap_label": "带有两个标签的工作会各计一次，因此各行相加可能大于合计。",
       "hidden": "您无权查看这个数字",
       "hidden_amounts": "{count, plural, one {这份报告有 # 个您无法查看的金额。} other {这份报告有 # 个您无法查看的金额。}}",
+      "no_result": "短横线表示还没有可计算的内容，或者包含多种货币。",
       "behind": "{name}，{column}：{value}。查看明细",
       "rows": "{shown} / {count, plural, other {# 行}}",
       "show_more": "显示更多",
