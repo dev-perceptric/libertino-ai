@@ -8,7 +8,7 @@ import { observer } from "mobx-react";
 // plane imports
 import { ClockOutline, WarningTriangleOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
-import { readHours, writeHours } from "@plane/utils";
+import { readPlannedHours, writePlannedHours } from "@plane/utils";
 // components
 import { BudgetBar } from "@/components/budgets/budget-bar";
 import { TextCell } from "@/components/budgets/lines/text-cell";
@@ -45,7 +45,7 @@ export const HoursProperty = observer(function HoursProperty(props: Props) {
 
   const handleSave = async (text: string): Promise<TSaveResult> => {
     try {
-      const saved = await plannedHoursService.plan(workspaceSlug, projectId, issueId, readHours(text) || null);
+      const saved = await plannedHoursService.plan(workspaceSlug, projectId, issueId, readPlannedHours(text) || null);
       await mutate(saved, { revalidate: false });
       // The budget and the item above count these hours too
       void reloadTime();
@@ -58,7 +58,7 @@ export const HoursProperty = observer(function HoursProperty(props: Props) {
 
   const check = (text: string) => {
     if (!text) return undefined;
-    const minutes = readHours(text);
+    const minutes = readPlannedHours(text);
     if (minutes === undefined) return t("planned_hours.invalid");
     return minutes > MAX_MINUTES ? t("planned_hours.too_many") : undefined;
   };
@@ -75,7 +75,7 @@ export const HoursProperty = observer(function HoursProperty(props: Props) {
           <TextCell
             label={t("planned_hours.title")}
             shown={shown}
-            typed={own ? writeHours(own) : ""}
+            typed={own ? writePlannedHours(own) : ""}
             placeholder={t("planned_hours.add")}
             check={check}
             onSave={handleSave}

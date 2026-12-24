@@ -4,7 +4,8 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useImperativeHandle, useState } from "react";
+import type { Ref } from "react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { InputField } from "@makeplane/propel/components/input-field";
@@ -19,7 +20,13 @@ import { getDigits } from "@/helpers/currency.helper";
 
 const PERIODS: TSalaryPer[] = ["year", "month"];
 
+export type TCostCalculatorHandle = {
+  /** What it comes to, or undefined when something is missing */
+  getResult: () => string | undefined;
+};
+
 type Props = {
+  ref?: Ref<TCostCalculatorHandle>;
   currency: string;
   /** In a usual week */
   weeklyHours: number;
@@ -29,7 +36,7 @@ type Props = {
 
 /** What an hour costs, worked out from a salary. The salary stays in this window. */
 export function CostCalculator(props: Props) {
-  const { currency, weeklyHours, onUse } = props;
+  const { ref, currency, weeklyHours, onUse } = props;
   // hooks
   const { read, edit } = useNumbers();
   const formatMoney = useMoney();
@@ -45,6 +52,8 @@ export function CostCalculator(props: Props) {
     weeklyHours: Number(read(hours)),
     digits: getDigits(currency),
   });
+
+  useImperativeHandle(ref, () => ({ getResult: () => (cost === undefined ? undefined : String(cost)) }));
 
   return (
     <div className="flex flex-col gap-3 rounded-lg bg-layer-1 p-4 [&_.min-w-72]:min-w-0">

@@ -4,7 +4,8 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import {
@@ -34,6 +35,7 @@ import { usePersonCosts } from "@/hooks/use-person-costs";
 // services
 import { ProfitService } from "@/services/profit.service";
 // local imports
+import type { TCostFormHandle } from "./cost-form";
 import { CostForm } from "./cost-form";
 
 const profitService = new ProfitService();
@@ -50,6 +52,11 @@ function CostDialogBody(props: Props & { onClose: () => void }) {
   const [isSwitching, setIsSwitching] = useState(false);
   // A new form after each cost that was added
   const [added, setAdded] = useState(0);
+  const [isClosing, setIsClosing] = useState(false);
+  // refs
+  const editFormRef = useRef<TCostFormHandle>(null);
+  const addFormRef = useRef<TCostFormHandle>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   // hooks
   const { data, error, mutate, show } = usePersonCosts(workspaceSlug);
   const formatMoney = useMoney();
@@ -72,9 +79,30 @@ function CostDialogBody(props: Props & { onClose: () => void }) {
     setToast({ type: "success", title: t("profit.costs.saved") });
   };
 
+  // Each of these takes away the button that was pressed, so the focus goes to what's there next
   const handleAdd = async (payload: TPersonCostPayload) => {
     await save(profitService.addCost(workspaceSlug, { ...payload, user_id: userId }));
-    setAdded((count) => count + 1);
+    flushSync(() => setAdded((count) => count + 1));
+    addFormRef.current?.focus();
+  };
+
+  const startEdit = (id: string) => {
+    flushSync(() => setEditedId(id));
+    editFormRef.current?.focus();
+  };
+
+  const stopEdit = (id: string) => {
+    flushSync(() => setEditedId(undefined));
+    listRef.current?.querySelector<HTMLButtonElement>(`[data-cost="${id}"] button`)?.focus();
+  };
+
+  /** What's typed is meant to count, also without a press on "Add". */
+  const handleDone = async () => {
+    setIsClosing(true);
+    const isSaved =
+      ((await editFormRef.current?.saveIfTyped()) ?? true) && ((await addFormRef.current?.saveIfTyped()) ?? true);
+    setIsClosing(false);
+    if (isSaved) onClose();
   };
 
   const handleDelete = async () => {
@@ -110,27 +138,28 @@ function CostDialogBody(props: Props & { onClose: () => void }) {
         </p>
       );
     return (
-      <ul className="flex flex-col divide-y divide-subtle rounded-lg border border-subtle">
+      <ul ref={listRef} className="flex flex-col divide-y divide-subtle rounded-lg border border-subtle">
         {costs.map((cost) => {
           const text = describe(cost);
           if (cost.id === editedId)
             return (
               <li key={cost.id} className="p-4">
                 <CostForm
+                  ref={editFormRef}
                   currency={data?.currency ?? cost.currency}
                   weeklyHours={person?.weekly_hours ?? 0}
                   cost={cost}
                   isFirst={false}
                   onSave={async (payload) => {
                     await save(profitService.updateCost(workspaceSlug, cost.id, payload));
-                    setEditedId(undefined);
+                    stopEdit(cost.id);
                   }}
-                  onCancel={() => setEditedId(undefined)}
+                  onCancel={() => stopEdit(cost.id)}
                 />
               </li>
             );
           return (
-            <li key={cost.id} className="flex min-h-11 items-center gap-1 py-1 pr-2 pl-4">
+            <li key={cost.id} data-cost={cost.id} className="flex min-h-11 items-center gap-1 py-1 pr-2 pl-4">
               <span className="min-w-0 flex-1 text-body-sm-regular break-words text-primary tabular-nums">{text}</span>
               {canEdit && (
                 <>
@@ -139,7 +168,7 @@ function CostDialogBody(props: Props & { onClose: () => void }) {
                     size="md"
                     aria-label={t("profit.costs.edit", { cost: text })}
                     icon={<Icon icon={EditOutline} />}
-                    onClick={() => setEditedId(cost.id)}
+                    onClick={() => startEdit(cost.id)}
                   />
                   <IconButton
                     variant="ghost"
@@ -178,6 +207,7 @@ function CostDialogBody(props: Props & { onClose: () => void }) {
                 )}
                 <CostForm
                   key={added}
+                  ref={addFormRef}
                   currency={data.currency}
                   weeklyHours={person?.weekly_hours ?? 0}
                   isFirst={!costs.length}
@@ -200,7 +230,14 @@ function CostDialogBody(props: Props & { onClose: () => void }) {
         </DialogBody>
       </DialogMain>
       <DialogActions>
-        <Button variant="secondary" size="md" stretch="auto" label={t("dashboards.done")} onClick={onClose} />
+        <Button
+          variant="secondary"
+          size="md"
+          stretch="auto"
+          label={t("dashboards.done")}
+          loading={isClosing}
+          onClick={() => void handleDone()}
+        />
       </DialogActions>
       <ConfirmDialog
         isOpen={isAsking}

@@ -344,7 +344,8 @@ class TestWhenItCannotChange:
         admin.ok("delete", f"budgets/{euros['id']}/")
         row = admin.ok("get", f"expenses/{saved['id']}/")
         assert (row["state"], row["client"]["name"], row["budget"], row["line"]) == ("unplaced", "Bakery", None, None)
-        assert (row["net_amount"], row["billable_amount"], row["markup"]) == ("100.00", "0.00", "20.00")
+        # The markup was for that budget
+        assert (row["net_amount"], row["billable_amount"], row["markup"]) == ("100.00", "0.00", "0.00")
 
     def test_the_currency_stays_while_there_are_expenses(self, admin, web, make_client, bakery):
         budget = admin.make_budget(project_id=str(web.id))

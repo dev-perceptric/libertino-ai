@@ -19,8 +19,11 @@ const MINUTE_UNIT = /^(?:[mмх分분წ]|dk|ph)/iu;
 // https://regex101.com/?flavor=javascript&regex=%5B.%2C%5D%5Cd%7B3%7D%24&flags=gm&testString=1%2C000%0A7.5%0A1.25
 const UNCLEAR = /[.,]\d{3}$/;
 
-/** Minutes for hours as people type them: "8", "7.5", "7,5", "7h 30m" or "45m". Undefined when it isn't clear. */
-export const readHours = (text: string): number | undefined => {
+/**
+ * Minutes for a plan as people type it: "8", "7.5", "7,5", "7h 30m" or "45m". Undefined when it isn't clear. A plan can
+ * be far more than a day. For the hours of one day there's `readHours`.
+ */
+export const readPlannedHours = (text: string): number | undefined => {
   const [, first, unit, minutes] = TYPED.exec(text.trim()) ?? [];
   if (!first || UNCLEAR.test(first)) return undefined;
   const amount = Number(first.replace(",", "."));
@@ -32,7 +35,7 @@ export const readHours = (text: string): number | undefined => {
 };
 
 /** What someone starts typing with, for the minutes that are saved. */
-export const writeHours = (total: number): string => {
+export const writePlannedHours = (total: number): string => {
   const hours = Math.floor(total / HOUR);
   const minutes = total % HOUR;
   if (!minutes) return `${hours}`;

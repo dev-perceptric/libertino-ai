@@ -21,6 +21,7 @@
     "agreed_for": "{period} için ne anlaşıldı",
     "total": "Toplam",
     "extra_amount": "Fazladan saatler",
+    "extra_expenses": "Fazladan giderler",
     "fixed": "Sabit fiyat",
     "line_left": "{hours} kaldı",
     "line_used_up": "Tükendi",

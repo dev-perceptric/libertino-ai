@@ -3,6 +3,7 @@
     "title": "Số giờ dự kiến",
     "of": "{worked} trên {planned}",
     "worked": "Đã làm {worked}",
+    "sums": "Dự kiến {planned}, đã làm {worked}",
     "over": "Vượt {hours}",
     "split": "{own} ở đây, {rest} ở mục công việc con",
     "over_sold": "Các mục công việc dự kiến nhiều hơn {hours} so với đã bán",

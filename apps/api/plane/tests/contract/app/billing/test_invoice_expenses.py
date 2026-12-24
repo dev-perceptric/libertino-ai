@@ -116,13 +116,16 @@ class TestOnADraft:
         assert choices(budget) == {}
         [line] = made["lines"]
         assert (line["service_id"], line["amount"], line["is_hours"]) == (None, "120.00", False)
-        admin.ok("delete", f"invoices/{made['id']}/lines/{line['id']}/?version={made['version']}")
+        admin.ok("delete", f"invoices/{made['id']}/lines/{line['id']}/", {"version": made["version"]})
         assert choices(budget)["expenses"]["amount"] == 120
 
     def test_what_it_comes_to_stays(self, admin, budget, buy):
         expense = buy(budget, 120, budget["lines"][0]["id"])
         draft(admin, budget)
-        path, text = f"expenses/{expense.id}/", "This expense is on a draft invoice for Bakery. Take it off the draft first."
+        path, text = (
+            f"expenses/{expense.id}/",
+            "This expense is on a draft invoice for Bakery. Take it off the draft first.",
+        )
         assert admin.refused("patch", path, {"amount": "10"})[0] == text
         assert admin.refused("delete", path)[0] == text
         # Words can change

@@ -234,7 +234,7 @@ class TestSomeOfIt:
         invoices.line(_line(website), 1000, minutes=10 * HOUR, entry=entry)
         for data in ({"entry_ids": [str(entry.id)]}, {"expense_ids": [str(expense.id)]}):
             text, field = admin.refused("post", _some(website), {"service_id": _line(phase_two), **data})
-            assert ("on an invoice" in text, field) == (True, next(iter(data)))
+            assert ("invoice" in text, field) == (True, next(iter(data)))
 
     @pytest.mark.parametrize("which", ["website", "phase_two"])
     def test_a_finished_budget(self, admin, website, phase_two, which):

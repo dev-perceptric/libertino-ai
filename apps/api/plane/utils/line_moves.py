@@ -223,5 +223,4 @@ def tell_client_page(budget, entries) -> None:
         for entry in entries
         if entry.billable_minutes
     }
-    for entry in seen.values():
-        time_taken_off(entry.service, entry.date)
+    time_taken_off([(entry.service, entry.date) for entry in seen.values()])

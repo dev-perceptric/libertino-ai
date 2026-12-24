@@ -3,6 +3,7 @@
     "title": "Jam yang direncanakan",
     "of": "{worked} dari {planned}",
     "worked": "{worked} dikerjakan",
+    "sums": "{planned} direncanakan, {worked} dikerjakan",
     "over": "Lebih {hours}",
     "split": "{own} di sini, {rest} di sub-item kerja",
     "over_sold": "Item kerja merencanakan {hours} lebih banyak daripada yang dijual",

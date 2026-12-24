@@ -21,6 +21,7 @@
     "agreed_for": "{period}の取り決め",
     "total": "合計",
     "extra_amount": "追加の時間",
+    "extra_expenses": "追加の経費",
     "fixed": "固定料金",
     "line_left": "残り{hours}",
     "line_used_up": "使い切りました",

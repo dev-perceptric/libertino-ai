@@ -364,11 +364,11 @@ def test_ten_budgets_take_as_many_queries_as_one(books):
 
     books.budget(HOURS).work(5 * HOUR)
     books.bill(2 * HOUR)
-    assert count() == 3
+    assert count() == 4
     for _ in range(9):
         books.budget(HOURS).work(5 * HOUR)
         books.bill(2 * HOUR)
-    assert count() == 3
+    assert count() == 4
 
 
 class TestQuestionsAboutAPrice:

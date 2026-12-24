@@ -39,7 +39,7 @@
       "all": "Toate cheltuielile",
       "unplaced": "Fără buget",
       "to_bill": "De facturat",
-      "not_billed": "Nefacturată",
+      "not_billed": "Clientul nu plătește",
       "invoiced": "Facturată"
     },
     "receipt": {
@@ -77,7 +77,8 @@
       "billed": "Clientul plătește",
       "everyone": "Toată lumea",
       "without_tax": "Fără taxă",
-      "totals": "{spent} cheltuiți, {billed} de plătit de clienți",
+      "net": "{amount} fără taxă",
+      "totals": "{spent} cheltuiți, {billed} de plătit de clienți, fără taxă",
       "nothing": "Nicio cheltuială aici. Încercați alt filtru.",
       "empty_title": "Nicio cheltuială încă",
       "empty": "Adăugați ce cumpărați, iar fiecare buget arată cât a costat de fapt.",

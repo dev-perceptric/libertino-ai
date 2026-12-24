@@ -192,7 +192,7 @@ def test_ten_budgets_take_as_many_queries_as_one(admin, ws, web, item):
         with CaptureQueriesContext(connection) as queries:
             assert all(sums.waiting_minutes == 60 for sums in budget_sums(budgets, date(2026, 12, 15)).values())
         counts.append(len(queries))
-    assert counts == [3, 3]
+    assert counts == [4, 4]
 
 
 def test_a_month_with_a_waiting_entry_stays_open(admin, ws, web, item, clock):

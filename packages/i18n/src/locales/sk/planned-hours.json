@@ -3,6 +3,7 @@
     "title": "Plánované hodiny",
     "of": "{worked} z {planned}",
     "worked": "Odpracované {worked}",
+    "sums": "Naplánované {planned}, odpracované {worked}",
     "over": "{hours} navyše",
     "split": "{own} tu, {rest} v podriadených položkách",
     "over_sold": "Pracovné položky majú v pláne o {hours} viac, ako sa predalo",

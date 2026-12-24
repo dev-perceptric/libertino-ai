@@ -116,15 +116,21 @@ export function ExpensesTable(props: Props) {
       </a>
     );
 
-  /** In the currency of the budget too, when it's another one. */
-  const renderAmount = ({ amount, currency, net_amount, budget }: TExpense): ReactNode => (
-    <span className="flex flex-col items-end whitespace-nowrap">
-      <span className="text-primary">{formatMoney(amount, currency)}</span>
-      {budget && budget.currency !== currency && (
-        <span className="text-caption-md-regular text-tertiary">{formatMoney(net_amount, budget.currency)}</span>
-      )}
-    </span>
-  );
+  /** With what counts under it, when that's another number: without tax, and in the currency of the budget. */
+  const renderAmount = ({ amount, tax, currency, net_amount, budget }: TExpense): ReactNode => {
+    const net = formatMoney(net_amount, budget?.currency ?? currency);
+    const hasTax = Number(tax) > 0;
+    return (
+      <span className="flex flex-col items-end whitespace-nowrap">
+        <span className="text-primary">{formatMoney(amount, currency)}</span>
+        {(hasTax || (budget && budget.currency !== currency)) && (
+          <span className="text-caption-md-regular text-tertiary">
+            {hasTax ? t("expenses.list.net", { amount: net }) : net}
+          </span>
+        )}
+      </span>
+    );
+  };
 
   const getBilled = ({ payer, budget, billable_amount: billed }: TExpense) =>
     payer === "client" && budget && billed !== undefined ? formatMoney(billed, budget.currency) : undefined;
@@ -142,7 +148,7 @@ export function ExpensesTable(props: Props) {
       key: "what",
       content: t("expenses.list.what"),
       tdRender: (expense) => (
-        <span className="flex max-w-64 min-w-44 flex-col items-start">
+        <span className="flex max-w-50 min-w-44 flex-col items-start 2xl:max-w-64">
           <span className="flex max-w-full items-center gap-1">
             {renderName(expense, "truncate text-body-xs-medium")}
             {renderReceipt(expense)}
@@ -159,11 +165,11 @@ export function ExpensesTable(props: Props) {
       content: t(isInBudget ? "budgets.entry.line" : "budgets.list.name"),
       tdRender: ({ budget, line, client }) =>
         isInBudget ? (
-          <span className="block max-w-48 truncate text-body-xs-regular text-secondary">
+          <span className="block max-w-36 truncate text-body-xs-regular text-secondary 2xl:max-w-48">
             {line?.name ?? t("expenses.lines.none")}
           </span>
         ) : (
-          <span className="flex max-w-48 flex-col">
+          <span className="flex max-w-36 flex-col 2xl:max-w-48">
             {budget?.can_open ? (
               <Link
                 href={`/${workspaceSlug}/budgets/${budget.id}/?tab=expenses`}
@@ -184,7 +190,9 @@ export function ExpensesTable(props: Props) {
       key: "person",
       content: t("expenses.list.person"),
       tdRender: ({ person }) => (
-        <span className="block max-w-40 truncate text-body-xs-regular text-secondary">{person?.name ?? "–"}</span>
+        <span className="block max-w-28 truncate text-body-xs-regular text-secondary 2xl:max-w-40">
+          {person?.name ?? "–"}
+        </span>
       ),
     },
     numberColumn<TExpense>("amount", t("expenses.list.amount"), renderAmount),

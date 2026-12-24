@@ -96,10 +96,11 @@ class Expense(BaseModel):
         return is_own(self, user) or sees_billing(Money(user, self.workspace.slug), self)
 
     def history_for(self, user):
-        from plane.utils.expenses import ExpenseHistory, sees_billing
+        from plane.utils.expenses import ExpenseHistory
         from plane.utils.money import Money
 
-        return None if sees_billing(Money(user, self.workspace.slug), self) else ExpenseHistory()
+        money = Money(user, self.workspace.slug)
+        return None if money.sees_all else ExpenseHistory(money, self)
 
     def webhook_data(self):
         return {

@@ -39,7 +39,7 @@
       "all": "All expenses",
       "unplaced": "Not on a budget",
       "to_bill": "To bill",
-      "not_billed": "Not billed",
+      "not_billed": "Client doesn't pay",
       "invoiced": "Invoiced"
     },
     "receipt": {
@@ -77,7 +77,8 @@
       "billed": "Client pays",
       "everyone": "Everyone",
       "without_tax": "Without tax",
-      "totals": "{spent} spent, {billed} for clients to pay",
+      "net": "{amount} without tax",
+      "totals": "{spent} spent and {billed} for clients to pay, without tax",
       "nothing": "No expenses here. Try another filter.",
       "empty_title": "No expenses yet",
       "empty": "Add what you buy, so every budget shows what it really cost.",

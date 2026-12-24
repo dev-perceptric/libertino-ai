@@ -136,6 +136,8 @@ export type TBudget = TBudgetHours &
     profit?: string | null;
     margin?: string | null;
     other_costs?: { currency: string; amount: string }[];
+    /** How many people have no cost set, so their time counts as zero */
+    people_without_cost?: number;
   } & Partial<TBudgetSettings>;
 
 /** Only there for people who can change the budget. */

@@ -21,6 +21,7 @@
     "agreed_for": "Wat is afgesproken voor {period}",
     "total": "Totaal",
     "extra_amount": "Extra uren",
+    "extra_expenses": "Extra uitgaven",
     "fixed": "Vaste prijs",
     "line_left": "Nog {hours} over",
     "line_used_up": "Op",

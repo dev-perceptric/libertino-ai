@@ -168,7 +168,7 @@ class TestTheNumbers:
         assert (hours["used_minutes"], hours["left_minutes"], hours["extra"]) == (40 * HOUR, 0, None)
         assert [row["minutes"] // HOUR for row in time["results"]] == [10, 30]
         assert page["lines"][0]["money"] == {"agreed": "4000.00", "used": "4000.00", "left": "0.00"}
-        assert page["money"] == {"agreed": "4000.00", "extra": "0.00", "total": "4000.00"}
+        assert page["money"] == {"agreed": "4000.00", "extra": "0.00", "expenses": "0.00", "total": "4000.00"}
         assert (page["period"], page["periods"], page["every"]) == (None, [], "")
 
     def test_a_line_without_an_end(self, admin, web, bakery, item, contact):
@@ -192,7 +192,8 @@ class TestTheNumbers:
         ]
         budget = admin.make_budget(lines, project_id=str(web.id), client_sees="money")
         cleo = contact(bakery, handles_invoices=True)
-        assert _pages(cleo, budget)[1]["money"] == {"agreed": "4000.00", "extra": "0.00", "total": "4000.00"}
+        money = {"agreed": "4000.00", "extra": "0.00", "expenses": "0.00", "total": "4000.00"}
+        assert _pages(cleo, budget)[1]["money"] == money
         design, support, checks = (line["id"] for line in budget["lines"])
         _log(admin, item, design, ("2026-12-01", 45))
         _log(admin, item, support, ("2026-12-02", 35))
@@ -200,7 +201,7 @@ class TestTheNumbers:
         listed, page, _ = _pages(cleo, budget)
         # Support has no number of hours, so what it comes to so far is what's on its row
         assert [line["money"]["agreed"] or line["money"]["used"] for line in page["lines"]] == ["4000.00", "3150.00"]
-        assert page["money"] == {"agreed": "4000.00", "extra": "500.00", "total": "7650.00"}
+        assert page["money"] == {"agreed": "4000.00", "extra": "500.00", "expenses": "0.00", "total": "7650.00"}
         assert listed["results"][0]["money"] == page["money"]
 
     def test_the_team_and_the_client_read_the_same(self, admin, web, bakery, item, contact, clock):
@@ -562,7 +563,7 @@ class TestOnlyNamedFieldsLeave:
             # Its order changed too, so the fee is first now
             assert [set(line) for line in budget["lines"]] == [LINE | extra, LINE | LINE_HOURS | extra]
             if with_money:
-                assert set(budget["money"]) == {"agreed", "extra", "total"}
+                assert set(budget["money"]) == {"agreed", "extra", "expenses", "total"}
                 assert [set(line["money"]) for line in budget["lines"]] == [{"agreed"}, {"agreed"}]
         assert {frozenset(row) for row in page["periods"]} == {
             frozenset({"id", "starts_on", "ends_on", "available_minutes", "used_minutes"})
@@ -577,19 +578,22 @@ class TestOnlyNamedFieldsLeave:
         }
 
 
-@pytest.mark.parametrize(("billed", "extra"), [(600, "0.00"), (900, "100.00")])
-def test_what_was_bought_reads_as_what_it_costs_the_client(admin, web, bakery, contact, spent, billed, extra):
+@pytest.mark.parametrize(("billed", "over"), [(600, "0.00"), (900, "100.00")])
+def test_what_was_bought_reads_as_what_it_costs_the_client(admin, web, bakery, contact, spent, billed, over):
     photos = {"name": "Photos", "billing": "cost", "price": "800"}
     budget = admin.make_budget([photos], project_id=str(web.id), client_sees="money")
     spent(budget, "511.37", budget["lines"][0]["id"], billed=billed, vendor="Pixel Shop", markup="17.33")
     client = contact(bakery, handles_invoices=True)
     page = client.ok("get", f"budgets/{budget['id']}/")
     assert page["lines"][0]["money"] == {"agreed": "800.00", "used": f"{billed}.00"}
-    assert page["money"] == {"agreed": "800.00", "extra": extra, "total": f"{max(800, billed)}.00"}
+    # Extra hours are something else
+    total = f"{max(800, billed)}.00"
+    assert page["money"] == {"agreed": "800.00", "extra": "0.00", "expenses": over, "total": total}
     # On none of the lines
     spent(budget, "41.77", billed=50)
     page = client.ok("get", f"budgets/{budget['id']}/")
     assert float(page["money"]["total"]) == max(800, billed) + 50
+    assert (page["money"]["extra"], float(page["money"]["expenses"])) == ("0.00", float(over) + 50)
     for secret in ("511.37", "41.77", "Pixel Shop", "17.33"):
         assert secret not in json.dumps(_pages(client, budget), default=str)
     assert "money" not in contact(bakery, name="Sam").ok("get", f"budgets/{budget['id']}/")

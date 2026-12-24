@@ -3,6 +3,7 @@
     "title": "Planned hours",
     "of": "{worked} of {planned}",
     "worked": "{worked} worked",
+    "sums": "{planned} planned, {worked} worked",
     "over": "{hours} over",
     "split": "{own} here, {rest} in sub-work items",
     "over_sold": "Work items plan {hours} more than was sold",

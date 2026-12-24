@@ -367,7 +367,7 @@ class TestFromTheDatabase:
         for budgets in (one_offs[:1], one_offs):
             with django_assert_num_queries(4):
                 budget_sums(budgets, today)
-        with django_assert_num_queries(4):
+        with django_assert_num_queries(5):
             retainer_periods(retainers, today)
 
     def _spend(self, budget, line, day, amount, **fields):
