@@ -44,6 +44,7 @@ from plane.utils.budget import (
     approved_time,
     client_price_of,
     fee_rows,
+    finish_rows,
     left_of,
     live_time,
     loose_rows,
@@ -163,6 +164,8 @@ class PeriodSums(LineSums):
 
     def _total(self):
         self.fee = self.fee_left = self.extra = self.extra_left = ZERO
+        # What the fee and the extra hours came to before ``settle`` changed them
+        self.fee_before = self.extra_before = ZERO
         if self.period is None:
             return ZERO
         if self.is_cost:
@@ -175,6 +178,7 @@ class PeriodSums(LineSums):
         self.fee = sum((part.amount for part in sent_fee), self.fee_left)
         self.extra_left = self._round(self._reached(self.free_minutes))
         self.extra = sum((part.amount for part in self.sent_extra), self.extra_left)
+        self.fee_before, self.extra_before = self.fee, self.extra
         return self.fee + self.extra
 
     def _agreed_fee(self):
@@ -249,9 +253,10 @@ class PeriodSums(LineSums):
         of this period. Whatever was invoiced on them is in what's extra already."""
         if self.line.billing in (Billing.COST, Billing.NOT_BILLED):
             return []
-        ends_on = min(self.period.ends_on, self.today)
+        ends_on = min(self.period.ends_on, self._last_day)
         rows = list(fee_rows(spans, self.period.starts_on, ends_on, self._reached_by_the_day))
-        if not self.extra:
+        rows += self.finish_rows(spans)
+        if not self.extra_before:
             return rows
         left, extra = self.hours.available, []
         for day, entry_id, minutes, *_ in entries:
@@ -263,11 +268,11 @@ class PeriodSums(LineSums):
         if not everything:
             # They were invoiced, and are gone or fit in the period since
             day, invoice_id = max(((day, invoice_id) for day, invoice_id, _ in loose), default=(self.today, None))
-            return rows + loose_rows(spans, [(day, invoice_id, self.extra)])
+            return rows + loose_rows(spans, [(day, invoice_id, self.extra_before)])
         amounts = share_out(
             [minutes for *_, minutes in extra],
-            self.extra,
-            lambda so_far: self.extra * so_far / everything,
+            self.extra_before,
+            lambda so_far: self.extra_before * so_far / everything,
             self.currency,
         )
         for (day, entry_id, minutes), amount in zip(extra, amounts):
@@ -276,11 +281,18 @@ class PeriodSums(LineSums):
                 rows.append(Earned(span, day, amount, "extra", entry_id, minutes))
         return rows
 
+    def day_inside(self, day):
+        """The same day, or the last one of the period. So what happened later still counts in its period."""
+        return day if self.period.starts_on <= day <= self.period.ends_on else self.period.ends_on
+
+    def finish_rows(self, spans):
+        return finish_rows(spans, self.day_inside(self._last_day), self.earned_at_finish)
+
     def _reached_by_the_day(self, day):
-        if day >= self.today:
-            return self.earned - self.extra
+        if day >= self._last_day:
+            return self.earned_before - self.extra_before
         days = (self.period.ends_on - self.period.starts_on).days + 1
-        return self._round(self.fee * min(max((day - self.period.starts_on).days + 1, 0), days) / days)
+        return self._round(self.fee_before * min(max((day - self.period.starts_on).days + 1, 0), days) / days)
 
 
 class MonthSums(BudgetSums):
