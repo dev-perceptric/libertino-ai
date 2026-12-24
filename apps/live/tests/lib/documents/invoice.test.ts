@@ -183,6 +183,13 @@ describe("the invoice", () => {
     for (const missing of ["Pay to", "NL91", "Pay by", "Total to pay"]) expect(page).not.toContain(missing);
   });
 
+  it("takes the client's credit off below the total", async () => {
+    const [page] = await read(await draw({ total: "800.00", credit_used: "200.00", to_pay: "600.00" }));
+    const text = plain(page);
+    for (const part of ["Your credit-$200.00", "Total to pay$600.00", "Total$800.00"])
+      expect(text).toContain(plain(part));
+  });
+
   it("says why there's no tax, and shows no empty columns", async () => {
     const [page] = await read(
       await draw({

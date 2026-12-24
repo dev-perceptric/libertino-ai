@@ -83,6 +83,9 @@ const schema = z.strictObject({
     })
   ),
   total: decimalSchema,
+  // Credit of the client that came off, and what's left then. Without credit neither is there
+  credit_used: decimalSchema.optional(),
+  to_pay: decimalSchema.optional(),
   files: z.array(z.strictObject({ id: z.string(), name: z.string(), size: z.number() })),
   hours: z
     .array(
@@ -272,6 +275,18 @@ const Hours = ({ data, rows, isFirst, style, language, format, text }: THoursPro
   );
 };
 
+/** What it comes to. With credit it's three rows: the total, the credit, and what's still to pay. */
+const totalRows = ({ data, format, text }: TPart): { label: string; amount: string; strong?: boolean }[] => {
+  const { kind, total, credit_used, to_pay, currency } = data;
+  const label = kind === "invoice" ? text.total : text.credit_total;
+  if (!credit_used || to_pay === undefined) return [{ label, amount: format.money(total, currency), strong: true }];
+  return [
+    { label: text.total_before, amount: format.money(total, currency) },
+    { label: text.credit_used, amount: format.money(`-${credit_used}`, currency) },
+    { label, amount: format.money(to_pay, currency), strong: true },
+  ];
+};
+
 const titleOf = ({ kind, number }: TInvoiceData, text: TInvoiceTexts): string =>
   [kind === "invoice" ? text.invoice : text.credit_note, number].filter(Boolean).join(" ");
 
@@ -315,11 +330,7 @@ const Body = ({ data, style, language, format }: TBody) => {
               }),
               amount: format.money(amount, data.currency),
             })),
-            {
-              label: data.kind === "invoice" ? text.total : text.credit_total,
-              amount: format.money(data.total, data.currency),
-              strong: true,
-            },
+            ...totalRows(part),
           ]}
         />
         {taxNotes.length ? <Note>{taxNotes.join("\n")}</Note> : null}
