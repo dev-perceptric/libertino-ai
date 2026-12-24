@@ -29,6 +29,8 @@ export function ChartField(props: Props) {
   const numbers = getNumbers(source, columns);
   const column = chart.column ?? numbers[0];
   const kinds = getCharts(source, groups, column);
+  // An amount someone else put in the chart, and this person can't pick
+  const offered = column && !numbers.includes(column) ? [...numbers, column] : numbers;
 
   if (kinds.length < 2) return null;
 
@@ -46,12 +48,12 @@ export function ChartField(props: Props) {
         }}
         error={error}
       />
-      {chart.kind !== "table" && numbers.length > 1 && (
+      {chart.kind !== "table" && offered.length > 1 && (
         <SelectField
-          key={numbers.join()}
+          key={offered.join()}
           size="lg"
           label={t("reports.settings.chart_number")}
-          options={numbers.map((number) => ({ value: number, label: getFieldLabel(number) }))}
+          options={offered.map((number) => ({ value: number, label: getFieldLabel(number) }))}
           value={column}
           onValueChange={(value) => value && onChange({ ...chart, column: value })}
         />
