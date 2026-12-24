@@ -256,7 +256,8 @@ class TestWhatStopsIt:
         assert missing(archived) == (one, [("client_archived", [])])
         type(riverside).objects.filter(pk=riverside.pk).update(archived_at=None)
         type(cleo).objects.filter(pk=cleo.pk).update(can_approve=False)
-        assert missing(offer(FIXED, **of_mia)) == (one, [("contact", [])])
+        # They're there, so adding someone isn't what helps
+        assert missing(offer(FIXED, **of_mia)) == (one, [("approver", [])])
 
     def test_a_closed_deal(self, ws, mia, deal, draft, press):
         type(deal).objects.update(stage=next(stage for stage in stages_of(ws) if stage.kind == "lost"))
@@ -388,6 +389,44 @@ class TestSomeoneLater:
             assert (answer.status_code, answer.data["error"], answer.data["field"]) == (400, text, "contact_id")
         assert run(mia, "post", url(proposal, "recipients"), {}).status_code == 400
         assert ProposalRecipient.objects.count() == 1
+
+    def test_a_corrected_address(self, clock, mia, deal, sent, riverside, make_contact, run):
+        """The wrong address loses everything, and the right one gets what it would have had."""
+        clock("2026-12-22T10:00:00+00:00")
+        rita = make_contact(riverside, "Rita Moss", email="rita@wrong-company.test")
+        proposal = sent(deal, [rita])
+        mail.outbox.clear()
+        mia.ok("patch", f"contacts/{rita.id}/", {"email": "rita@riverside.test"})
+        clock("2026-12-24T10:00:00+00:00")
+        answer = run(mia, "post", url(proposal, "remind"))
+        text = "Nobody it was sent to is at the client with that address anymore. Add someone first."
+        assert (answer.status_code, answer.data["error"]) == (400, text)
+        answer = run(mia, "post", url(proposal, "recipients"), {"contact_id": str(rita.id)})
+        [row] = answer.data["recipients"]
+        assert (row["name"], row["email"]) == ("Rita Moss", "rita@riverside.test")
+        assert row["added_at"].isoformat().startswith("2026-12-24T10:00:00")
+        assert [message.to for message in mail.outbox] == [["rita@riverside.test"]]
+        answer = run(mia, "post", url(proposal, "recipients"), {"contact_id": str(rita.id)})
+        assert (answer.status_code, answer.data["error"]) == (400, "Rita Moss has this already.")
+
+    def test_a_corrected_address_before_the_email_went_out(self, clock, mia, deal, sent, cleo, run):
+        clock("2026-12-22T10:00:00+00:00")
+        proposal = sent(deal, [cleo])
+        ProposalRecipient.objects.update(emailed_at=None)
+        type(cleo).objects.filter(pk=cleo.pk).update(email="park@riverside.test")
+        mail.outbox.clear()
+        clock("2026-12-22T10:11:00+00:00")
+        data = {"recipient_id": str(ProposalRecipient.objects.get().id)}
+        assert run(mia, "post", url(proposal, "emails"), data).status_code == 200
+        assert [message.to for message in mail.outbox] == [["park@riverside.test"]]
+
+    def test_when_someone_was_added(self, clock, mia, deal, sent, cleo, ada, run):
+        clock("2026-12-22T10:00:00+00:00")
+        proposal = sent(deal, [cleo])
+        clock("2026-12-23T10:00:00+00:00")
+        answer = run(mia, "post", url(proposal, "recipients"), {"contact_id": str(ada.id)})
+        days = [row["added_at"].date().isoformat() for row in answer.data["recipients"]]
+        assert days == ["2026-12-22", "2026-12-23"]
 
     @pytest.mark.parametrize("state", ["accepted", "declined", "changes", "closed", "replaced"])
     def test_only_while_its_sent(self, mia, deal, sent, cleo, ada, run, state):

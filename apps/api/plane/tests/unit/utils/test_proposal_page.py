@@ -381,8 +381,10 @@ class TestWhatsMissing:
     def test_a_title_a_price_and_someone_who_can_say_yes(self):
         deal = offer({"name": "Us", "billing": "not_billed"})
         ClientContact.objects.create(company=deal.client, email="ben@riverside.test", can_approve=False)
-        codes = [{"code": code, "names": []} for code in ("title", "price", "contact")]
+        codes = [{"code": code, "names": []} for code in ("title", "price", "approver")]
         assert self.codes(deal, title=" ") == codes
+        ClientContact.objects.all().delete()
+        assert self.codes(deal, title=" ")[-1] == {"code": "contact", "names": []}
 
     def test_a_line_without_a_price(self):
         deal = offer(HOURS, {"name": "Copywriting", "quantity": "10"}, {"name": "Hosting", "billing": "fixed"})

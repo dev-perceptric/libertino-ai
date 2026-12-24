@@ -94,11 +94,8 @@ def proposals_section(companies, contacts) -> str | None:
 
 # Who's reading
 def person_at(proposal, recipient) -> ClientContact | None:
-    """The contact behind a name it was sent to, if they're still at this client."""
-    contact = recipient and recipient.contact
-    if contact is None or contact.deleted_at or contact.company_id != proposal.deal.client_id:
-        return None
-    return contact
+    """The contact behind a name it was sent to, if they're still at this client with that address."""
+    return recipient.person_at(proposal.deal.client_id) if recipient else None
 
 
 @dataclass(frozen=True)

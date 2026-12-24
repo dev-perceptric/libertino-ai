@@ -110,25 +110,29 @@ def link_path(proposal) -> str:
     return f"/portal/{proposal.workspace.slug}/proposal/{proposal.link_token}"
 
 
-def reply_address(proposal) -> str | None:
-    """Where the client's answer to an email goes: whoever looks after the deal, else who sent it."""
+def _can_open(proposal, person) -> bool:
+    """Someone can still work here, and not see amounts anymore."""
     # It builds on the sums, which reach this file when a proposal is sent
     from plane.utils.deal_rules import team_of
 
-    people = [person for person in (proposal.deal.owner, proposal.sent_by) if person]
-    there = set(team_of(proposal.workspace).filter(member__in=people).values_list("member_id", flat=True))
-    return next((person.email for person in people if person.id in there), None)
+    if person is None or not team_of(proposal.workspace).filter(member=person).exists():
+        return False
+    return Proposal.readable_by(person, proposal.workspace.slug).filter(pk=proposal.pk).exists()
+
+
+def reply_address(proposal) -> str | None:
+    """Where the client's answer to an email goes: whoever looks after the deal, else who sent it."""
+    people = (proposal.deal.owner, proposal.sent_by)
+    return next((person.email for person in people if _can_open(proposal, person)), None)
 
 
 def who_hears(proposal) -> list:
     """Who gets the messages about it: whoever looks after the deal, or the admins once nobody does."""
     from plane.utils.deal_rules import team_of
 
-    team = team_of(proposal.workspace)
-    owner = proposal.deal.owner_id
-    if owner and team.filter(member=owner).exists():
-        return [owner]
-    return list(team.filter(role=ROLE.ADMIN.value).values_list("member_id", flat=True))
+    if _can_open(proposal, proposal.deal.owner):
+        return [proposal.deal.owner_id]
+    return list(team_of(proposal.workspace).filter(role=ROLE.ADMIN.value).values_list("member_id", flat=True))
 
 
 def long_day(iso: str) -> str:
@@ -139,20 +143,25 @@ def long_day(iso: str) -> str:
     return f"{day_name(day)}, {day.year}"
 
 
-def _there(proposal):
-    """Everyone it was sent to who's still at this client."""
-    return proposal.recipients.filter(contact__company=proposal.deal.client_id, contact__deleted_at__isnull=True)
+def still_there(proposal) -> list:
+    """Everyone it was sent to who's still at this client with that address."""
+    rows = proposal.recipients.select_related("contact")
+    return [row for row in rows if row.person_at(proposal.deal.client_id)]
 
 
 def _once(row, mark, send) -> bool:
-    """Mail something, unless ``mark`` says that was done. Answers whether nothing is left to do."""
+    """Mail something, unless ``mark`` says that was done. Answers whether nothing is left to do.
+
+    ``send`` gets the row as it is by then.
+    """
     rows = type(row).objects
     try:
         with transaction.atomic():
             # Whoever holds the row sends it, so two workers never both do. Only this row: the proposal can be busy
-            if rows.select_for_update().filter(pk=row.pk, **{f"{mark}__isnull": True}).first() is None:
+            held = rows.select_for_update().filter(pk=row.pk, **{f"{mark}__isnull": True}).first()
+            if held is None:
                 return True
-            send()
+            send(held)
             now = timezone.now()
             rows.filter(pk=row.pk).update(**{mark: now, "updated_at": now})
     except Exception as error:
@@ -174,17 +183,16 @@ def _mail(proposal, email, **texts):
     )
 
 
-def _mail_first(recipient) -> bool:
+def _mail_first(proposal, recipient) -> bool:
     """The email that says it's there."""
-    proposal = recipient.proposal
     page = proposal.content
     until = f" until {long_day(page['valid_until'])}" if page["valid_until"] else ""
     return _once(
         recipient,
         "emailed_at",
-        lambda: _mail(
+        lambda held: _mail(
             proposal,
-            recipient.email,
+            held.email,
             subject=f"{portal_settings_data(proposal.workspace)['name']} sent you a proposal: {proposal.title}",
             heading=proposal.title,
             body=(
@@ -195,10 +203,12 @@ def _mail_first(recipient) -> bool:
     )
 
 
-def _deliver(task, recipients, proposal):
+def _deliver(task, proposal, is_for):
+    """``is_for`` says who of the people it was sent to gets the email."""
     try:
         document_of(proposal)
-        is_done = all([_mail_first(recipient) for recipient in recipients])
+        # Drawing takes seconds, and by now someone can be gone
+        is_done = all([_mail_first(proposal, recipient) for recipient in still_there(proposal) if is_for(recipient)])
     except Exception as error:
         log_exception(error)
         is_done = False
@@ -223,16 +233,14 @@ def deliver_proposal(self, proposal_id):
     if proposal := _sent_proposal(proposal_id):
         # Once it's answered or replaced, nobody has to read it anymore
         is_open = proposal.state == ProposalState.SENT
-        waiting = _recipients(pk__in=_there(proposal), emailed_at__isnull=True) if is_open else ()
-        _deliver(self, waiting, proposal)
+        _deliver(self, proposal, lambda recipient: is_open and recipient.emailed_at is None)
 
 
 @shared_task(bind=True, max_retries=len(WAITS))
 def proposal_email(self, recipient_id):
     """The same email for one person: someone who was added later, or whose email didn't go out."""
     if recipient := _recipients(pk=recipient_id, proposal__sent_at__isnull=False).first():
-        is_there = _there(recipient.proposal).filter(pk=recipient.pk).exists()
-        _deliver(self, [recipient] if is_there else (), recipient.proposal)
+        _deliver(self, recipient.proposal, lambda one: one.pk == recipient.pk)
 
 
 @shared_task
@@ -263,7 +271,7 @@ def proposal_reminder_email(proposal_id):
     if proposal is None or proposal.state != ProposalState.SENT:
         return
     until = proposal.content["valid_until"]
-    for recipient in _there(proposal):
+    for recipient in still_there(proposal):
         try:
             _mail(
                 proposal,
@@ -277,16 +285,20 @@ def proposal_reminder_email(proposal_id):
 
 
 # After an answer
-def _client_texts(answer, has_file) -> dict:
-    proposal = answer.proposal
-    title, us = proposal.title, portal_settings_data(proposal.workspace)["name"]
+SAID = {AnswerKind.ACCEPTED: "accepted", AnswerKind.CHANGES: "asked for changes to", AnswerKind.DECLINED: "declined"}
+
+
+def _client_texts(answer, contact_id, has_file) -> dict:
+    """For whoever answered, or for someone else it was sent to."""
+    proposal, is_theirs = answer.proposal, contact_id == answer.contact_id
+    us = portal_settings_data(proposal.workspace)["name"]
+    subject = f"{'You' if is_theirs else answer.name} {SAID[answer.answer]} {proposal.title}"
     if answer.answer == AnswerKind.CHANGES:
-        subject, body = f"You asked for changes to {title}", f"{us} will get back to you with a new version."
+        body = f"{us} will get back to you with a new version." if is_theirs else f"{us} will send a new version."
     elif answer.answer == AnswerKind.DECLINED:
-        subject, body = f"You declined {title}", f"Thanks for letting {us} know."
+        body = f"Thanks for letting {us} know." if is_theirs else f"{us} knows, so you don't have to do anything."
     else:
         day = answer.answered_at.astimezone(ZoneInfo(proposal.workspace.timezone)).date()
-        subject = f"You accepted {title}"
         body = f"{answer.name} accepted it on {long_day(day.isoformat())}. {us} will be in touch about the start. " + (
             "The signed copy is attached." if has_file else "You can download it from the proposal's page."
         )
@@ -294,8 +306,7 @@ def _client_texts(answer, has_file) -> dict:
 
 
 def team_title(answer) -> str:
-    said = {AnswerKind.ACCEPTED: "accepted", AnswerKind.CHANGES: "asked for changes to"}
-    return f"{answer.proposal.deal.client.name} {said.get(answer.answer, 'declined')} {answer.proposal.title}"
+    return f"{answer.proposal.deal.client.name} {SAID[answer.answer]} {answer.proposal.title}"
 
 
 def _team_emails(answer) -> list[str]:
@@ -327,38 +338,48 @@ def _mail_team(answer, attachments) -> None:
     )
 
 
+def _told_apart(answer, recipients):
+    """Who said a recorded yes, if the proposal never went to them. Then they aren't among the recipients."""
+    contact = answer.contact
+    if not answer.recorded_by_id or contact is None or contact.deleted_at:
+        return None
+    if contact.company_id != answer.proposal.deal.client_id:
+        return None
+    return None if any(row.contact_id == contact.id for row in recipients) else contact
+
+
 @shared_task(bind=True, max_retries=len(WAITS))
 def answer_given(self, answer_id, tells_client=True):
-    """Tell both sides, with the signed copy after a yes. Everyone gets one email, however often this runs.
+    """Tell both sides, with the PDF: the signed copy after a yes. Everyone gets one email, however often this runs.
 
     When the PDF can't be made after four tries, the emails go out without it. It's made once someone asks for it.
     """
     answers = ProposalAnswer.objects.select_related(
         *("proposal__workspace", "proposal__sent_by", "proposal__deal__owner", "proposal__deal__client"),
-        *("recorded_by", "signed_document__file"),
+        *("recorded_by", "contact", "signed_document__file"),
     )
     answer = answers.filter(pk=answer_id).first()
     if answer is None:
         return
     tries, files = self.request.retries, []
-    if answer.answer == AnswerKind.ACCEPTED:
-        try:
-            document = signed_copy_of(answer)
-            files = [(document.filename, document_bytes(document), "application/pdf")]
-        except DocumentError as error:
-            log_exception(error)
-            if tries < len(WAITS):
-                raise self.retry(countdown=WAITS[tries])
-    texts = _client_texts(answer, bool(files))
-    done = [_once(answer, "team_emailed_at", lambda: _mail_team(answer, files))]
-    for recipient in _there(answer.proposal) if tells_client else ():
-        email = recipient.email
-        done.append(
-            _once(
-                recipient,
-                "answer_emailed_at",
-                lambda: _mail(answer.proposal, email, attachments=files, **texts),
-            )
-        )
+    try:
+        is_yes = answer.answer == AnswerKind.ACCEPTED
+        document = signed_copy_of(answer) if is_yes else document_of(answer.proposal)
+        files = [(document.filename, document_bytes(document), "application/pdf")]
+    except DocumentError as error:
+        log_exception(error)
+        if tries < len(WAITS):
+            raise self.retry(countdown=WAITS[tries])
+
+    def mail_client(email, contact_id):
+        _mail(answer.proposal, email, attachments=files, **_client_texts(answer, contact_id, bool(files)))
+
+    done = [_once(answer, "team_emailed_at", lambda _: _mail_team(answer, files))]
+    if tells_client:
+        recipients = still_there(answer.proposal)
+        for recipient in recipients:
+            done.append(_once(recipient, "answer_emailed_at", lambda held: mail_client(held.email, held.contact_id)))
+        if contact := _told_apart(answer, recipients):
+            done.append(_once(answer, "contact_emailed_at", lambda _: mail_client(contact.email, contact.id)))
     if not all(done) and tries < len(WAITS):
         raise self.retry(countdown=WAITS[tries])
