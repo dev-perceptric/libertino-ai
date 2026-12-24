@@ -126,6 +126,7 @@ export const ReportsPage = observer(function ReportsPage(props: { workspaceSlug:
     if (list.total === 0)
       return (
         <EmptyStateCompact
+          assetKey="chart"
           title={t(`reports.${EMPTY_TEXTS[tab]}.title`)}
           description={t(`reports.${EMPTY_TEXTS[tab]}.description`)}
           rootClassName="py-16"
@@ -192,7 +193,7 @@ export const ReportsPage = observer(function ReportsPage(props: { workspaceSlug:
           {isFirstTime ? (
             <EmptyStateDetailed
               align="center"
-              assetKey="dashboard"
+              assetKey="chart"
               title={t("reports.empty.title")}
               description={t("reports.empty.description")}
               actions={[{ label: t("reports.new"), variant: "primary", onClick: () => setIsMaking(true) }]}

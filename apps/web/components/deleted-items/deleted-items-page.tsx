@@ -143,6 +143,7 @@ export const DeletedItemsPage = observer(function DeletedItemsPage(props: { work
         <p className="text-body-sm-regular text-tertiary">{t("deleted_items.none_of_kind")}</p>
       ) : (
         <EmptyStateCompact
+          assetKey="archive"
           title={t("deleted_items.empty.title")}
           description={t("deleted_items.empty.description")}
           rootClassName="py-10"

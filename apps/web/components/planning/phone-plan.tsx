@@ -296,6 +296,7 @@ export function PhonePlan(props: Props) {
       <div ref={listRef} className={cn("min-h-0 grow overflow-y-auto px-page-x", isPicking ? "pb-36" : "pb-4")}>
         {isNobody && (
           <EmptyStateCompact
+            assetKey="search"
             title={t("planning.empty.filter")}
             actions={[{ label: t("planning.empty.clear"), variant: "secondary", onClick: () => onChange(NO_FILTERS) }]}
             rootClassName="py-16"

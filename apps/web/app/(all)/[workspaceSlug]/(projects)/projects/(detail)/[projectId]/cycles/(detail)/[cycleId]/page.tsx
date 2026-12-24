@@ -37,7 +37,7 @@ function CycleDetailPage({ params }: Route.ComponentProps) {
     cycleId,
   });
   // derived values
-  const isSidebarCollapsed = storedValue ? (storedValue === true ? true : false) : false;
+  const isSidebarCollapsed = storedValue === true;
   const cycle = getCycleById(cycleId);
   const project = getProjectById(projectId);
   const pageTitle = project?.name && cycle?.name ? `${project?.name} - ${cycle?.name}` : undefined;
@@ -55,7 +55,6 @@ function CycleDetailPage({ params }: Route.ComponentProps) {
         <EmptyStateDetailed
           align="center"
           assetKey="cycle"
-          assetClassName="size-40"
           title="Cycle does not exist"
           description="The cycle you are looking for does not exist or has been deleted."
           actions={[

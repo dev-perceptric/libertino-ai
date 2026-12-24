@@ -93,6 +93,7 @@ export const DealsPage = observer(function DealsPage(props: { workspaceSlug: str
   const renderEmpty = () =>
     isFiltered ? (
       <EmptyStateCompact
+        assetKey="search"
         title={t("deals.empty.no_match")}
         actions={[{ label: t("deals.filters.clear"), variant: "secondary", onClick: () => changeFilters({}) }]}
         rootClassName="py-10"
@@ -100,7 +101,7 @@ export const DealsPage = observer(function DealsPage(props: { workspaceSlug: str
     ) : (
       <EmptyStateDetailed
         align="center"
-        assetKey="project"
+        assetKey="deal"
         title={t("deals.empty.title")}
         description={t("deals.empty.description")}
         actions={[{ label: t("deals.new"), variant: "primary", onClick: () => newDealDialog.open({}) }]}

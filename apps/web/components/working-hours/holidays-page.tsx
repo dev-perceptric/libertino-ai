@@ -47,6 +47,7 @@ export const HolidaysPage = observer(function HolidaysPage(props: { workspaceSlu
     if (calendars.length === 0)
       return (
         <EmptyStateCompact
+          assetKey="calendar"
           title={t("working_hours.holidays.empty_title")}
           description={t("working_hours.holidays.empty_description")}
           actions={[{ label: t("working_hours.holidays.add"), variant: "primary", onClick: () => openDialog() }]}

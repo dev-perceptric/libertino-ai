@@ -89,6 +89,7 @@ export const ExtendedProjectSidebar = observer(function ExtendedProjectSidebar()
   const handleClose = useCallback(() => toggleExtendedProjectSidebar(false), [toggleExtendedProjectSidebar]);
 
   const handleCopyText = (projectId: string) => {
+    // oxlint-disable-next-line promise/always-return
     copyUrlToClipboard(`${workspaceSlug}/projects/${projectId}/issues`).then(() => {
       setToast({
         type: "success",
@@ -140,6 +141,7 @@ export const ExtendedProjectSidebar = observer(function ExtendedProjectSidebar()
                 type="text"
                 placeholder={t("search")}
                 value={searchQuery}
+                // oxlint-disable-next-line jsx-a11y/no-autofocus
                 autoFocus
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -151,8 +153,7 @@ export const ExtendedProjectSidebar = observer(function ExtendedProjectSidebar()
             <EmptyStateCompact
               title={t("common_empty_state.search.title")}
               description={t("common_empty_state.search.description")}
-              assetKey="search-compact"
-              assetClassName="size-20"
+              assetKey="search"
               align="center"
             />
           </div>

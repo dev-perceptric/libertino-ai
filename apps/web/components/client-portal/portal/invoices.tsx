@@ -38,7 +38,7 @@ export function PortalInvoices() {
     if (!list.results.length)
       return (
         <EmptyStateCompact
-          assetKey="estimate"
+          assetKey="invoice"
           title={t("portal_invoices.empty_title")}
           description={t("portal_invoices.empty_description", { name: portal.name })}
           rootClassName="py-10"

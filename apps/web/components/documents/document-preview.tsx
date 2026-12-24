@@ -55,6 +55,7 @@ export function DocumentPreview(props: Props) {
       </div>
       {error && !isLoading ? (
         <EmptyStateCompact
+          assetKey="invalid-link"
           title={t("documents.settings.preview_failed")}
           description={errorText}
           actions={[{ label: t("client_portal.common.retry"), variant: "secondary", onClick: retry }]}

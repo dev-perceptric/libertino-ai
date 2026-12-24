@@ -85,7 +85,6 @@ function UseProfileLayout({ params }: Route.ComponentProps) {
                   <EmptyStateDetailed
                     align="center"
                     assetKey="no-access"
-                    assetClassName="size-40"
                     title={t("you_do_not_have_the_permission_to_access_this_page")}
                   />
                 )}

@@ -309,7 +309,7 @@ export const InvoicePage = observer(function InvoicePage(props: { workspaceSlug:
     if (isMissing)
       return (
         <EmptyStateCompact
-          assetKey="estimate"
+          assetKey="invoice"
           title={t("invoices.list.missing_title")}
           description={t("invoices.list.missing_description")}
           actions={[

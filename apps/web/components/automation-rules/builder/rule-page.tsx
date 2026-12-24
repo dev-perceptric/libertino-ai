@@ -275,7 +275,7 @@ export const RulePage = observer(function RulePage(props: Props) {
   if (error && !rule && GONE_STATUSES.has(status ?? 0))
     return (
       <EmptyStateCompact
-        assetKey="template"
+        assetKey="automation"
         title={t("automation_rules.builder.gone")}
         description={t("automation_rules.builder.gone_description")}
         actions={[{ label: t("automation_rules.builder.back"), variant: "secondary", onClick: goBack }]}

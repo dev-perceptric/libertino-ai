@@ -248,7 +248,7 @@ export function PortalBudgetPage(props: { budgetId: string; isOnly?: boolean }) 
     if (isMissing && !periodId)
       return (
         <EmptyStateCompact
-          assetKey="estimate"
+          assetKey="budget"
           title={t("portal_budget.gone")}
           description={t("portal_budget.gone_description")}
           customButton={

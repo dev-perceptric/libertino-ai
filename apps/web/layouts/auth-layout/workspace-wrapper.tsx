@@ -174,7 +174,6 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
             <EmptyStateDetailed
               align="center"
               assetKey="invalid-link"
-              assetClassName="size-40"
               title="Workspace not found"
               description="No workspace found with the URL. It may not exist or you lack authorization to view it."
               customButton={

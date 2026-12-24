@@ -36,7 +36,6 @@ function ProjectViewIssuesPage({ params }: Route.ComponentProps) {
       <EmptyStateDetailed
         align="center"
         assetKey="view"
-        assetClassName="size-40"
         title="View does not exist"
         description="The view you are looking for does not exist or you don't have permission to view it."
         actions={[

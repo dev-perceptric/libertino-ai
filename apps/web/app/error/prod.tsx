@@ -34,7 +34,6 @@ export function ProdErrorComponent({ onGoHome, onReload }: ProdErrorComponentPro
         <EmptyStateDetailed
           align="center"
           assetKey="server-error"
-          assetClassName="size-40"
           title="🚧 Looks like something went wrong!"
           description="We track these errors automatically and working on getting things back up and running. If the problem persists feel free to contact us. In the meantime, try refreshing."
           customButton={

@@ -46,7 +46,7 @@ export function PortalInvoicePage({ invoiceId }: { invoiceId: string }) {
     if (isGone)
       return (
         <EmptyStateCompact
-          assetKey="estimate"
+          assetKey="invoice"
           title={t("portal_invoices.missing_title")}
           description={t("portal_invoices.missing_description")}
           customButton={

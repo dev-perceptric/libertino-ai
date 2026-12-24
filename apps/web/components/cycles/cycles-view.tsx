@@ -39,7 +39,7 @@ export const CyclesView = observer(function CyclesView(props: ICyclesView) {
     return (
       <div className="vertical-scrollbar scrollbar-lg grid h-full w-full place-items-center overflow-y-auto">
         <EmptyStateCompact
-          assetKey="search-compact"
+          assetKey="search"
           title={t("project_cycles.no_matching_cycles")}
           description={
             searchQuery.trim() === ""

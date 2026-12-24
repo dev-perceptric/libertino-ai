@@ -4,13 +4,14 @@
  * See the LICENSE file for details.
  */
 
-import { Suspense } from "react";
+import type { ReactNode } from "react";
 // local imports
 import { EmptyStateActionButton } from "./action-button";
 import { cn } from "@plane/utils";
 import type { Align } from "../utils/placement";
-import { getDetailedAsset } from "./assets/asset-registry";
-import type { CompactAssetType, DetailedAssetType } from "./assets/asset-types";
+import type { EmptyStateAssetKey } from "./figures/figure-by-asset";
+import { FIGURE_BY_ASSET } from "./figures/figure-by-asset";
+import { HairlineFigure } from "./figures/hairline-figure";
 import type { ActionButton } from "./types";
 
 export type EmptyStateDetailedProps = {
@@ -18,29 +19,22 @@ export type EmptyStateDetailedProps = {
   actions?: ActionButton[];
   className?: string;
   rootClassName?: string;
-  assetClassName?: string;
   description?: string;
-  assetKey?: CompactAssetType | DetailedAssetType;
-  asset?: React.ReactNode;
+  assetKey?: EmptyStateAssetKey;
   align?: Align;
-  customButton?: React.ReactNode;
+  customButton?: ReactNode;
 };
 
 export function EmptyStateDetailed({
-  asset,
   assetKey,
   title,
   description,
   actions,
   className,
   rootClassName,
-  assetClassName,
   customButton,
   align = "start",
 }: EmptyStateDetailedProps) {
-  // Determine which asset to use: assetKey takes precedence, fallback to custom asset
-  const resolvedAsset = assetKey ? getDetailedAsset(assetKey as DetailedAssetType, assetClassName) : asset;
-
   return (
     <div className={cn("flex size-full items-center justify-center", rootClassName)}>
       <div
@@ -52,10 +46,9 @@ export function EmptyStateDetailed({
           className
         )}
       >
-        {resolvedAsset && (
-          <div className="flex max-w-40 items-center">
-            <Suspense fallback={null}>{resolvedAsset}</Suspense>
-          </div>
+        {assetKey && (
+          // The drawings have air around them, so at the start they move out to line up with the text.
+          <HairlineFigure name={FIGURE_BY_ASSET[assetKey]} className={cn("w-48", { "-ml-5": align === "start" })} />
         )}
 
         <div

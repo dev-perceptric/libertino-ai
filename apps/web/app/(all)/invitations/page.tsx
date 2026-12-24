@@ -76,13 +76,16 @@ function UserInvitationsPage() {
 
     workspaceService
       .joinWorkspaces({ invitations: invitationsRespond })
+      // oxlint-disable-next-line promise/always-return
       .then(() => {
         mutate(USER_WORKSPACES_LIST);
         const firstInviteId = invitationsRespond[0];
         const redirectWorkspace = invitations?.find((i) => i.id === firstInviteId)?.workspace;
         updateUserProfile({ last_workspace_id: redirectWorkspace?.id })
+          // oxlint-disable-next-line promise/always-return
           .then(() => {
             setIsJoiningWorkspaces(false);
+            // oxlint-disable-next-line promise/always-return
             fetchWorkspaces().then(() => {
               router.push(`/${redirectWorkspace?.slug}`);
             });
@@ -191,7 +194,6 @@ function UserInvitationsPage() {
               <EmptyStateDetailed
                 align="center"
                 assetKey="inbox"
-                assetClassName="size-40"
                 title={t("no_pending_invites")}
                 description={t("you_can_see_here_if_someone_invites_you_to_a_workspace")}
                 actions={[{ label: t("back_to_home"), variant: "primary", onClick: () => router.push("/") }]}

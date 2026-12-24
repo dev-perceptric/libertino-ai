@@ -77,7 +77,7 @@ export function PortalBudgets() {
     if (list)
       return (
         <EmptyStateCompact
-          assetKey="estimate"
+          assetKey="budget"
           title={t("portal_budget.none", { team: portal.name })}
           rootClassName="py-10"
         />

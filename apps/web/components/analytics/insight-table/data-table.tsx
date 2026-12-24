@@ -130,15 +130,14 @@ export function DataTable<TData, TValue>({ columns, data, searchPlaceholder, act
                 <TableCell colSpan={columns.length} variant="table" pinned="none" padding="trigger">
                   {searchValue.trim() !== "" ? (
                     <EmptyStateCompact
-                      assetKey="search-compact"
+                      assetKey="search"
                       rootClassName="px-5 py-10 md:px-20 md:py-20"
                       title={t("common_empty_state.search.title")}
                       description={t("common_empty_state.search.description")}
                     />
                   ) : (
                     <EmptyStateCompact
-                      assetKey="unknown"
-                      assetClassName="size-20"
+                      assetKey="chart"
                       rootClassName="px-5 py-10 md:px-20 md:py-20"
                       title={t("workspace_empty_state.analytics_work_items.title")}
                     />

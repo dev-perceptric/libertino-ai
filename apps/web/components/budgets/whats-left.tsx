@@ -98,7 +98,7 @@ export function WhatsLeft(props: Props) {
   if (lines.length === 0)
     return (
       <EmptyStateCompact
-        assetKey="estimate"
+        assetKey="budget"
         title={t("budgets.left.no_lines")}
         actions={
           canChange ? [{ label: t("budgets.left.add_lines"), variant: "primary", onClick: onAddLines }] : undefined
@@ -111,7 +111,7 @@ export function WhatsLeft(props: Props) {
   if (every && state && !period)
     return (
       <EmptyStateCompact
-        assetKey="estimate"
+        assetKey="budget"
         title={getStateText(state, every)}
         actions={
           state.kind === "no_start" && canChange

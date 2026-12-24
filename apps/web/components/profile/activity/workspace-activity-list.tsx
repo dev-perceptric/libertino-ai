@@ -59,12 +59,7 @@ export function WorkspaceActivityListPage(props: Props) {
 
   if (isFirstPage && userProfileActivity?.results.length === 0)
     return (
-      <EmptyStateCompact
-        assetKey="activity"
-        title={t("activity_empty_state.no_activity")}
-        assetClassName="size-20"
-        rootClassName="py-10"
-      />
+      <EmptyStateCompact assetKey="activity" title={t("activity_empty_state.no_activity")} rootClassName="py-10" />
     );
 
   return <ActivityList activity={userProfileActivity} />;

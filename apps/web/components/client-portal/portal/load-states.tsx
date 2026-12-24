@@ -26,6 +26,7 @@ export function PortalLoadError(props: { onRetry: () => void }) {
 
   return (
     <EmptyStateCompact
+      assetKey="invalid-link"
       title={t("client_portal.common.load_failed")}
       description={t("client_portal.common.load_failed_description")}
       actions={[{ label: t("client_portal.common.retry"), variant: "secondary", onClick: onRetry }]}

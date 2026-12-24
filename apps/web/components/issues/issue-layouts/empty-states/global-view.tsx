@@ -34,7 +34,6 @@ export const GlobalViewEmptyState = observer(function GlobalViewEmptyState() {
         title={t("workspace_projects.empty_state.no_projects.title")}
         description={t("workspace_projects.empty_state.no_projects.description")}
         assetKey="project"
-        assetClassName="size-40"
         actions={[
           {
             label: t("workspace_projects.empty_state.no_projects.primary_button.text"),
@@ -54,7 +53,6 @@ export const GlobalViewEmptyState = observer(function GlobalViewEmptyState() {
       title={t(`workspace_empty_state.views.title`)}
       description={t(`workspace_empty_state.views.description`)}
       assetKey="project"
-      assetClassName="size-40"
       actions={[
         {
           label: t(`workspace_empty_state.views.cta_primary`),

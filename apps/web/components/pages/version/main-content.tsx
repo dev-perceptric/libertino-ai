@@ -63,6 +63,7 @@ export const PageVersionsMainContent = observer(function PageVersionsMainContent
     if (!restoreEnabled) return;
     setIsRestoring(true);
     await handleRestore(versionDetails?.description_html ?? "<p></p>")
+      // oxlint-disable-next-line promise/always-return
       .then(() => {
         setToast({
           type: "success",
@@ -91,7 +92,7 @@ export const PageVersionsMainContent = observer(function PageVersionsMainContent
     <div className="flex flex-grow flex-col overflow-hidden">
       {versionDetailsError ? (
         <EmptyStateCompact
-          assetKey="unknown"
+          assetKey="page"
           rootClassName="grow"
           title={t("common.something_went_wrong")}
           description={t("page_navigation_pane.tabs.version_history.load_error_description")}

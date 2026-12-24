@@ -70,6 +70,7 @@ export const ReportBuilderPage = observer(function ReportBuilderPage(props: Prop
     if (isMissing)
       return (
         <EmptyStateCompact
+          assetKey="error-404"
           title={t("reports.missing.title")}
           description={t("reports.missing.description")}
           actions={[

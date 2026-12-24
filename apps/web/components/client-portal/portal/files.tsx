@@ -37,7 +37,7 @@ export function PortalFiles() {
             />
           ) : (
             <EmptyStateCompact
-              assetKey="project"
+              assetKey="file"
               title={t("client_portal.files.empty_title")}
               description={t("client_portal.files.empty_description")}
               rootClassName="py-10"

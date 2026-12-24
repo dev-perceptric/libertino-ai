@@ -80,7 +80,7 @@ export function MyTimeOff(props: Props) {
       {total === 0 ? (
         <EmptyStateDetailed
           align="center"
-          assetKey="cycle"
+          assetKey="calendar"
           title={t("time_off.mine.empty_title")}
           description={
             sums.asks.length === 1

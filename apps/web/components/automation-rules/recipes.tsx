@@ -40,7 +40,7 @@ export const Recipes = observer(function Recipes(props: Props) {
   if (!recipes.length)
     return (
       <EmptyStateCompact
-        assetKey="template"
+        assetKey="automation"
         title={t("automation_rules.recipe.empty")}
         description={t("automation_rules.recipe.empty_description")}
         rootClassName="rounded-lg border border-subtle bg-surface-1 py-10"

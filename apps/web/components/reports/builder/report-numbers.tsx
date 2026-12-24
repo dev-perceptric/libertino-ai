@@ -75,7 +75,12 @@ export function ReportNumbers(props: Props) {
 
   if (error)
     return error.error ? (
-      <EmptyStateCompact title={t("reports.result.refused")} description={error.error} rootClassName="py-10" />
+      <EmptyStateCompact
+        assetKey="no-access"
+        title={t("reports.result.refused")}
+        description={error.error}
+        rootClassName="py-10"
+      />
     ) : (
       <PortalLoadError onRetry={onRetry} />
     );
@@ -93,6 +98,7 @@ export function ReportNumbers(props: Props) {
       </p>
       {result.rows.length === 0 ? (
         <EmptyStateCompact
+          assetKey="chart"
           title={t(hasDate ? "reports.result.empty" : "reports.result.empty_now")}
           description={getEmptyDescription()}
           actions={

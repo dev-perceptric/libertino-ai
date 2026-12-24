@@ -23,6 +23,7 @@ catalog:
   "@hocuspocus/provider": "3.4.4"
   "@hocuspocus/server": "3.4.4"
   "@hypermod/utils": "^0.7.1"
+  "@lucasmarkes/hairline": "0.5.1"
   "@makeplane/propel": "0.9.7"
   "@radix-ui/react-scroll-area": "^1.2.3"
   "@react-pdf/renderer": "^4.8.1"

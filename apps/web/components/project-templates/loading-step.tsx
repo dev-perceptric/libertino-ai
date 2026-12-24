@@ -29,6 +29,7 @@ export const useLoadingStep = (title: string, error: TTemplateError | undefined,
     content: (
       <div role="alert">
         <EmptyStateCompact
+          assetKey="invalid-link"
           align="start"
           title={t(isForbidden ? "project_templates.admins_only" : "project_templates.load_failed")}
           actions={

@@ -78,11 +78,7 @@ export function ProfileStateDistribution({ stateDistribution, userProfile }: Pro
             </div>
           </div>
         ) : (
-          <EmptyStateCompact
-            assetKey="priority"
-            assetClassName="size-20"
-            title={t("workspace_empty_state.your_work_by_priority.title")}
-          />
+          <EmptyStateCompact assetKey="priority" title={t("workspace_empty_state.your_work_by_priority.title")} />
         )}
       </Card>
     </div>

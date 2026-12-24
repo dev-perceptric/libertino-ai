@@ -197,7 +197,7 @@ const TestSteps = observer(function TestSteps({ rule, about }: Pick<Props, "rule
   if (choice.needs_record && !choice.records.length && !query)
     return (
       <EmptyStateCompact
-        assetKey="template"
+        assetKey="automation"
         title={t("automation_rules.test.no_records")}
         description={t("automation_rules.test.no_records_description")}
         rootClassName="py-10"

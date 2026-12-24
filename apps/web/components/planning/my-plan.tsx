@@ -283,7 +283,7 @@ export const MyPlan = observer(function MyPlan(props: { workspaceSlug: string })
       {isEmpty ? (
         <EmptyStateDetailed
           align="center"
-          assetKey="worklog"
+          assetKey="calendar"
           title={t("planning.my.empty_title")}
           description={t("planning.my.empty")}
         />

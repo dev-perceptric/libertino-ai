@@ -186,7 +186,7 @@ export function ReadyTab(props: { workspaceSlug: string }) {
     if (!clients.length)
       return (
         <EmptyStateCompact
-          assetKey="estimate"
+          assetKey="invoice"
           title={t("invoices.ready.empty_title")}
           description={t("invoices.ready.empty_description")}
           rootClassName="rounded-lg border border-subtle py-10"

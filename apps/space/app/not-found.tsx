@@ -13,7 +13,6 @@ function NotFound() {
       <EmptyStateDetailed
         align="center"
         assetKey="error-404"
-        assetClassName="size-40"
         title="That didn't work"
         description="Check the URL you are entering in the browser's address bar and try again."
       />

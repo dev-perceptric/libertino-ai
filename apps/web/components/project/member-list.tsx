@@ -126,7 +126,7 @@ export const ProjectMemberList = observer(function ProjectMemberList(props: TPro
           )}
           {searchedProjectMembers.length === 0 && (
             <EmptyStateCompact
-              assetKey="search-compact"
+              assetKey="search"
               title={t("no_matching_members")}
               rootClassName="rounded-lg border border-subtle py-10"
             />

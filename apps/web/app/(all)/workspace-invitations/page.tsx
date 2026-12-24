@@ -79,12 +79,7 @@ function WorkspaceInvitationPage() {
       <div className="flex h-full w-full flex-col items-center justify-center px-3">
         {invitationDetail && !invitationDetail.responded_at ? (
           error ? (
-            <EmptyStateDetailed
-              align="center"
-              assetKey="invalid-link"
-              assetClassName="size-40"
-              title="INVITATION NOT FOUND"
-            />
+            <EmptyStateDetailed align="center" assetKey="invalid-link" title="INVITATION NOT FOUND" />
           ) : (
             <EmptyStateDetailed
               align="center"

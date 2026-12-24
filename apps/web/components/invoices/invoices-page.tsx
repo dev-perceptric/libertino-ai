@@ -130,7 +130,7 @@ function InvoiceList({ workspaceSlug, filters, onNew }: TListProps) {
     return (
       <EmptyStateDetailed
         align="center"
-        assetKey="estimate"
+        assetKey="invoice"
         title={t("who_owes.empty_title")}
         description={t("who_owes.empty_description")}
         actions={[{ label: t("invoices.new"), variant: "primary", onClick: onNew }]}
@@ -186,7 +186,7 @@ export const InvoicesPage = observer(function InvoicesPage(props: { workspaceSlu
   const renderSetup = () => (
     <EmptyStateDetailed
       align="center"
-      assetKey="estimate"
+      assetKey="invoice"
       title={t(isAdmin ? "invoices.set_up" : "invoices.list.empty_title")}
       description={t(isAdmin ? "invoices.set_up_description" : "invoices.needs_setup")}
       actions={

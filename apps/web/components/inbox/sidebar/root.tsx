@@ -143,10 +143,9 @@ export const InboxSidebar = observer(function InboxSidebar(props: IInboxSidebarP
               <div className="flex h-full w-full items-center justify-center">
                 {getAppliedFiltersCount > 0 ? (
                   <EmptyStateCompact
-                    assetKey="search-compact"
+                    assetKey="search"
                     title={t("common_empty_state.search.title")}
                     description={t("common_empty_state.search.description")}
-                    assetClassName="size-20"
                     rootClassName="px-page-x"
                   />
                 ) : currentTab === EInboxIssueCurrentTab.OPEN ? (
@@ -154,7 +153,6 @@ export const InboxSidebar = observer(function InboxSidebar(props: IInboxSidebarP
                     assetKey="intake"
                     title={t("project_empty_state.intake_sidebar.title")}
                     description={t("project_empty_state.intake_sidebar.description")}
-                    assetClassName="size-20"
                     actions={[
                       {
                         label: t("project_empty_state.intake_sidebar.cta_primary"),
@@ -170,7 +168,6 @@ export const InboxSidebar = observer(function InboxSidebar(props: IInboxSidebarP
                     assetKey="intake"
                     title="No request closed yet"
                     description="All the work items whether accepted or declined can be found here."
-                    assetClassName="size-20"
                     className="px-10"
                   />
                 )}

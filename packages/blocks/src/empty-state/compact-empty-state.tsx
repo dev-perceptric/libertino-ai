@@ -4,12 +4,13 @@
  * See the LICENSE file for details.
  */
 
-import React, { Suspense } from "react";
+import type { ReactNode } from "react";
 import { EmptyStateActionButton } from "./action-button";
 import { cn } from "@plane/utils";
 import type { Align } from "../utils/placement";
-import { getCompactAsset } from "./assets/asset-registry";
-import type { CompactAssetType, DetailedAssetType } from "./assets/asset-types";
+import type { EmptyStateAssetKey } from "./figures/figure-by-asset";
+import { FIGURE_BY_ASSET } from "./figures/figure-by-asset";
+import { HairlineFigure } from "./figures/hairline-figure";
 import type { ActionButton } from "./types";
 
 export type EmptyStateCompactProps = {
@@ -17,29 +18,22 @@ export type EmptyStateCompactProps = {
   actions?: ActionButton[];
   className?: string;
   rootClassName?: string;
-  assetClassName?: string;
   description?: string;
-  assetKey?: CompactAssetType | DetailedAssetType;
-  asset?: React.ReactNode;
+  assetKey?: EmptyStateAssetKey;
   align?: Align;
-  customButton?: React.ReactNode;
+  customButton?: ReactNode;
 };
 
 export function EmptyStateCompact({
-  asset,
   assetKey,
   title,
   description,
   actions,
   className,
   rootClassName,
-  assetClassName,
   align = "center",
   customButton,
 }: EmptyStateCompactProps) {
-  // Determine which asset to use: assetKey takes precedence, fallback to custom asset
-  const resolvedAsset = assetKey ? getCompactAsset(assetKey as CompactAssetType, assetClassName) : asset;
-
   const rootAlignClasses = align === "center" ? "items-center" : "items-start";
   const containerAlignClasses = align === "center" ? "items-center text-center" : "items-start text-left";
 
@@ -48,11 +42,7 @@ export function EmptyStateCompact({
       <div
         className={cn("flex size-full max-w-[25rem] flex-col justify-center gap-3", containerAlignClasses, className)}
       >
-        {resolvedAsset && (
-          <div className="flex max-w-40 items-center">
-            <Suspense fallback={null}>{resolvedAsset}</Suspense>
-          </div>
-        )}
+        {assetKey && <HairlineFigure name={FIGURE_BY_ASSET[assetKey]} />}
 
         <div className="flex flex-col gap-4">
           {title && description ? (

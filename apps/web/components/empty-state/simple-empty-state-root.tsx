@@ -6,27 +6,15 @@
 
 import { observer } from "mobx-react";
 // utils
+import type { EmptyStateAssetKey } from "@plane/blocks/empty-state";
+import { FIGURE_BY_ASSET, HairlineFigure } from "@plane/blocks/empty-state";
 import { cn } from "@plane/utils";
-
-type EmptyStateSize = "sm" | "lg";
 
 type Props = {
   title: string;
   description?: string;
-  assetPath?: string;
-  size?: EmptyStateSize;
+  assetKey?: EmptyStateAssetKey;
 };
-
-const sizeConfig = {
-  sm: {
-    container: "size-24",
-    dimensions: 78,
-  },
-  lg: {
-    container: "size-28",
-    dimensions: 96,
-  },
-} as const;
 
 const getTitleClassName = (hasDescription: boolean) =>
   cn("font-medium whitespace-pre-line", {
@@ -35,15 +23,11 @@ const getTitleClassName = (hasDescription: boolean) =>
   });
 
 export const SimpleEmptyState = observer(function SimpleEmptyState(props: Props) {
-  const { title, description, size = "sm", assetPath } = props;
+  const { title, description, assetKey } = props;
 
   return (
     <div className="flex flex-col items-center gap-2.5 text-center">
-      {assetPath && (
-        <div className={sizeConfig[size].container}>
-          <img src={assetPath} alt={title} className="h-full w-full object-contain" />
-        </div>
-      )}
+      {assetKey && <HairlineFigure name={FIGURE_BY_ASSET[assetKey]} />}
 
       <h3 className={getTitleClassName(!!description)}>{title}</h3>
 

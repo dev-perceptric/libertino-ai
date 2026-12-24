@@ -407,6 +407,7 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
     if (isEmpty)
       return (
         <EmptyStateCompact
+          assetKey={isFiltered ? "search" : "calendar"}
           title={t(isFiltered ? "planning.empty.filter" : "planning.empty.projects")}
           actions={[
             isFiltered

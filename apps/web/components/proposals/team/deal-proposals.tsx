@@ -180,7 +180,7 @@ export const DealProposals = observer(function DealProposals(props: { workspaceS
   if (!list.versions.length)
     return (
       <EmptyStateCompact
-        assetKey="page"
+        assetKey="proposal"
         title={t("proposals.team.empty_title")}
         description={t(canMake ? "proposals.team.empty_text" : "proposals.team.empty_reading")}
         actions={

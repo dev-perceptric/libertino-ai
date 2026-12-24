@@ -55,7 +55,7 @@ export const ClientExpenses = observer(function ClientExpenses(props: Props) {
         onOpen={(expense) => setOpened({ expense })}
         empty={
           <EmptyStateCompact
-            assetKey="estimate"
+            assetKey="expense"
             title={t("expenses.list.empty_title")}
             rootClassName="rounded-lg border border-subtle py-8"
           />

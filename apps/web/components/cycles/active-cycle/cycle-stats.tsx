@@ -7,7 +7,6 @@
 import { useCallback, useRef, useState } from "react";
 import { isEmpty } from "lodash-es";
 import { observer } from "mobx-react";
-import { useTheme } from "next-themes";
 import { CompletedAtOutline } from "@makeplane/propel/icons";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
@@ -22,12 +21,6 @@ import { EIssuesStoreType } from "@plane/types";
 import { Loader } from "@plane/blocks/skeleton";
 import { renderFormattedDate, renderFormattedDateWithoutYear, getFileURL } from "@plane/utils";
 // assets
-import darkAssigneeAsset from "@/app/assets/empty-state/active-cycle/assignee-dark.webp?url";
-import lightAssigneeAsset from "@/app/assets/empty-state/active-cycle/assignee-light.webp?url";
-import darkLabelAsset from "@/app/assets/empty-state/active-cycle/label-dark.webp?url";
-import lightLabelAsset from "@/app/assets/empty-state/active-cycle/label-light.webp?url";
-import darkPriorityAsset from "@/app/assets/empty-state/active-cycle/priority-dark.webp?url";
-import lightPriorityAsset from "@/app/assets/empty-state/active-cycle/priority-light.webp?url";
 import userImage from "@/app/assets/user.png?url";
 // components
 import { SingleProgressStats } from "@/components/core/sidebar/single-progress-stats";
@@ -59,14 +52,9 @@ export const ActiveCycleStats = observer(function ActiveCycleStats(props: Active
   const issuesContainerRef = useRef<HTMLDivElement | null>(null);
   // states
   const [issuesLoaderElement, setIssueLoaderElement] = useState<HTMLDivElement | null>(null);
-  // theme hook
-  const { resolvedTheme } = useTheme();
   // plane hooks
   const { t } = useTranslation();
   // derived values
-  const priorityResolvedPath = resolvedTheme === "light" ? lightPriorityAsset : darkPriorityAsset;
-  const assigneesResolvedPath = resolvedTheme === "light" ? lightAssigneeAsset : darkAssigneeAsset;
-  const labelsResolvedPath = resolvedTheme === "light" ? lightLabelAsset : darkLabelAsset;
 
   const {
     issues: { fetchNextActiveCycleIssues },
@@ -120,6 +108,7 @@ export const ActiveCycleStats = observer(function ActiveCycleStats(props: Active
                       if (!issue) return null;
 
                       return (
+                        // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
                         <div
                           key={issue.id}
                           className="group flex cursor-pointer items-center justify-between gap-2 rounded-md p-1 hover:bg-layer-1"
@@ -179,10 +168,7 @@ export const ActiveCycleStats = observer(function ActiveCycleStats(props: Active
                   </>
                 ) : (
                   <div className="flex h-full w-full items-center justify-center">
-                    <SimpleEmptyState
-                      title={t("active_cycle.empty_state.priority_issue.title")}
-                      assetPath={priorityResolvedPath}
-                    />
+                    <SimpleEmptyState title={t("active_cycle.empty_state.priority_issue.title")} assetKey="priority" />
                   </div>
                 )
               ) : (
@@ -227,6 +213,7 @@ export const ActiveCycleStats = observer(function ActiveCycleStats(props: Active
                   else
                     return (
                       <SingleProgressStats
+                        // oxlint-disable-next-line react/no-array-index-key
                         key={`unassigned-${index}`}
                         title={
                           <div className="flex items-center gap-2">
@@ -243,10 +230,7 @@ export const ActiveCycleStats = observer(function ActiveCycleStats(props: Active
                 })
               ) : (
                 <div className="flex h-full w-full items-center justify-center">
-                  <SimpleEmptyState
-                    title={t("active_cycle.empty_state.assignee.title")}
-                    assetPath={assigneesResolvedPath}
-                  />
+                  <SimpleEmptyState title={t("active_cycle.empty_state.assignee.title")} assetKey="members" />
                 </div>
               )
             ) : (
@@ -261,6 +245,7 @@ export const ActiveCycleStats = observer(function ActiveCycleStats(props: Active
               cycle?.distribution?.labels && cycle.distribution.labels.length > 0 ? (
                 cycle.distribution.labels?.map((label, index) => (
                   <SingleProgressStats
+                    // oxlint-disable-next-line react/no-array-index-key
                     key={label.label_id ?? `no-label-${index}`}
                     title={
                       <div className="flex items-center gap-2 truncate">
@@ -290,7 +275,7 @@ export const ActiveCycleStats = observer(function ActiveCycleStats(props: Active
                 ))
               ) : (
                 <div className="flex h-full w-full items-center justify-center">
-                  <SimpleEmptyState title={t("active_cycle.empty_state.label.title")} assetPath={labelsResolvedPath} />
+                  <SimpleEmptyState title={t("active_cycle.empty_state.label.title")} assetKey="label" />
                 </div>
               )
             ) : (

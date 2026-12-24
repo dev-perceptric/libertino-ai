@@ -32,7 +32,7 @@ export const ClientBudgets = observer(function ClientBudgets(props: Props) {
   if (!budgets.length)
     return (
       <EmptyStateCompact
-        assetKey="estimate"
+        assetKey="budget"
         title={t("contacts.client.no_budgets")}
         rootClassName="rounded-lg border border-subtle py-8"
       />

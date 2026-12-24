@@ -5,8 +5,6 @@
  */
 
 import type { IconElement } from "../types/icon";
-import type { Align } from "../utils/placement";
-import type { CompactAssetType, DetailedAssetType } from "./assets/asset-types";
 
 /**
  * propel: kept verbatim from the deleted in-repo Propel button so `EmptyState`'s public action
@@ -32,23 +30,3 @@ export type ActionButton = Omit<React.ComponentPropsWithoutRef<"button">, "child
   loading?: boolean;
   [key: `data-${string}`]: string | undefined;
 };
-
-/** @deprecated Use EmptyStateCompactProps, EmptyStateDetailedProps, or EmptyStateProps instead. */
-export type EmptyStateCommonConfig = {
-  title?: string;
-  actions?: ActionButton[];
-  /** CSS classes for the content wrapper */
-  className?: string;
-  /** CSS classes for the root container */
-  rootClassName?: string;
-  /** CSS classes for the asset wrapper */
-  assetClassName?: string;
-  description?: string;
-  assetKey?: CompactAssetType | DetailedAssetType;
-  asset?: React.ReactNode;
-  align?: Align;
-  customButton?: React.ReactNode;
-};
-
-/** @deprecated Use EmptyStateCompactProps, EmptyStateDetailedProps, or EmptyStateProps instead. */
-export type BaseEmptyStateCommonProps = EmptyStateCommonConfig;

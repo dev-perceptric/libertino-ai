@@ -360,6 +360,7 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
                 </div>
               ) : (
                 <EmptyStateCompact
+                  assetKey="dashboard"
                   title={t("dashboards.empty.title")}
                   description={t(isEditing ? "dashboards.empty.editing" : "dashboards.empty.description")}
                   actions={

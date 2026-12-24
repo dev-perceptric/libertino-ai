@@ -9,6 +9,7 @@ import { observer } from "mobx-react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { useTranslation } from "@plane/i18n";
+import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import type { TBudgetDetail, TProfitLine, TProfitSums } from "@plane/types";
 import { cn } from "@plane/utils";
 // components
@@ -143,7 +144,7 @@ export const ProfitTab = observer(function ProfitTab(props: Props) {
       )}
       <PeopleWithoutCost workspaceSlug={workspaceSlug} people={data.people_without_cost} />
       {isEmpty ? (
-        <p className="text-body-sm-regular text-tertiary">{t("profit.empty")}</p>
+        <EmptyStateCompact assetKey="chart" title={t("profit.empty")} rootClassName="py-16" />
       ) : (
         <>
           <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">

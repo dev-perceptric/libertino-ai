@@ -183,7 +183,7 @@ export const RequestTypes = observer(function RequestTypes(props: { workspaceSlu
           />
         ) : (
           <EmptyStateCompact
-            assetKey="template"
+            assetKey="request-form"
             title={t("client_portal.request_types.empty_title")}
             description={t("client_portal.request_types.empty_description")}
             rootClassName="rounded-lg border border-subtle bg-surface-1 py-10"

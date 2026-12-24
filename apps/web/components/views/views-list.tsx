@@ -42,7 +42,7 @@ export const ProjectViewsList = observer(function ProjectViewsList() {
   if (filteredProjectViews.length === 0 && projectViews.length > 0) {
     return (
       <EmptyStateCompact
-        assetKey="search-compact"
+        assetKey="search"
         title={t("common_empty_state.search.title")}
         description={t("common_empty_state.search.description")}
       />

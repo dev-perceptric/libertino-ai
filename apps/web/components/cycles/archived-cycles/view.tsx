@@ -36,7 +36,7 @@ export const ArchivedCyclesView = observer(function ArchivedCyclesView(props: IA
     return (
       <div className="vertical-scrollbar scrollbar-lg grid h-full w-full place-items-center overflow-y-auto">
         <EmptyStateCompact
-          assetKey="search-compact"
+          assetKey="search"
           title={t("project_cycles.no_matching_cycles")}
           description={
             archivedCyclesSearchQuery.trim() === ""

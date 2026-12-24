@@ -13,7 +13,6 @@ export function SomethingWentWrongError() {
       <EmptyStateDetailed
         align="center"
         assetKey="server-error"
-        assetClassName="size-40"
         title="Oops! Something went wrong."
         description="The public board does not exist. Please check the URL."
       />

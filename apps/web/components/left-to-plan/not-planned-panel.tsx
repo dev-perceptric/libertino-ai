@@ -23,6 +23,7 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 import { SelectField } from "@makeplane/propel/components/select-field";
 import { CloseOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
+import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import type { TNotPlanned, TPlan } from "@plane/types";
 // components
 import { useDay } from "@/components/budgets/helper";
@@ -179,7 +180,7 @@ function PanelContent(props: Omit<Props, "onClose">) {
     if (!data.has_sold)
       return (
         <div className="flex flex-col items-center gap-3 py-6">
-          <p className="text-center text-body-sm-regular text-tertiary">{t("left_to_plan.list.no_budgets")}</p>
+          <EmptyStateCompact assetKey="budget" title={t("left_to_plan.list.no_budgets")} />
           {seesSome && (
             <Button
               variant="secondary"

@@ -143,6 +143,7 @@ export const AnswerPage = observer(function AnswerPage({ workspaceSlug, question
 
   const renderEmpty = (emptyTitle: string, description: string, action: { label: string; url: string }) => (
     <EmptyStateCompact
+      assetKey="chart"
       title={emptyTitle}
       description={description}
       actions={[{ label: action.label, variant: "secondary", onClick: () => router.push(action.url) }]}
@@ -189,6 +190,7 @@ export const AnswerPage = observer(function AnswerPage({ workspaceSlug, question
     if (isAboutClient(data))
       return data.clients.length ? (
         <EmptyStateCompact
+          assetKey="customer"
           title={t("answers.client.pick")}
           description={t("answers.client.pick_about")}
           rootClassName="py-16"

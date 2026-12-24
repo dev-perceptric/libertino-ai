@@ -72,12 +72,12 @@ export const ApprovalsPage = observer(function ApprovalsPage(props: { workspaceS
 
   const renderEmpty = () => {
     if (scope === "all")
-      return <EmptyStateDetailed align="center" assetKey="inbox" title={t("approvals.empty_everyone")} />;
+      return <EmptyStateDetailed align="center" assetKey="approval" title={t("approvals.empty_everyone")} />;
     if (needsModule)
       return (
         <EmptyStateDetailed
           align="center"
-          assetKey="inbox"
+          assetKey="approval"
           title={t("approvals.empty_title")}
           description={t("approvals.settings.no_kinds", { modules: getNames(APPROVAL_MODULES) })}
           customButton={<OpenModulesButton workspaceSlug={workspaceSlug} />}
@@ -86,7 +86,7 @@ export const ApprovalsPage = observer(function ApprovalsPage(props: { workspaceS
     return (
       <EmptyStateDetailed
         align="center"
-        assetKey="inbox"
+        assetKey="approval"
         title={t("approvals.empty_title")}
         description={t(canTurnOn ? "approvals.off_description" : "approvals.empty_description")}
         customButton={

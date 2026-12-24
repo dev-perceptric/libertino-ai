@@ -4,7 +4,6 @@
  * See the LICENSE file for details.
  */
 
-import { useTheme } from "next-themes";
 // plane imports
 import { useTranslation } from "@plane/i18n";
 // components
@@ -17,16 +16,14 @@ type TEstimateEmptyScreen = {
 export function EstimateEmptyScreen(props: TEstimateEmptyScreen) {
   // props
   const { onButtonClick } = props;
-  const { resolvedTheme } = useTheme();
 
   const { t } = useTranslation();
 
-  const resolvedPath = `/empty-state/project-settings/estimates-${resolvedTheme === "light" ? "light" : "dark"}.png`;
   return (
     <DetailedEmptyState
       title={""}
       description={""}
-      assetPath={resolvedPath}
+      assetKey="estimate"
       className="w-full p-0!"
       primaryButton={{
         text: t("project_settings.empty_state.estimates.primary_button"),

@@ -49,7 +49,6 @@ export default function IssueDetailsPage({ loaderData }: Route.ComponentProps) {
         <EmptyStateDetailed
           align="center"
           assetKey="work-item"
-          assetClassName="size-40"
           title={t("issue.empty_state.issue_detail.title")}
           description={t("issue.empty_state.issue_detail.description")}
           actions={[

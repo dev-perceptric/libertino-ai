@@ -71,7 +71,7 @@ export const RulesPage = observer(function RulesPage(props: Props) {
     if (!data.automations.length)
       return (
         <EmptyStateCompact
-          assetKey="template"
+          assetKey="automation"
           title={t("automation_rules.empty.title")}
           description={t(`automation_rules.empty.${canCreate ? "description" : "read_only"}`)}
           actions={

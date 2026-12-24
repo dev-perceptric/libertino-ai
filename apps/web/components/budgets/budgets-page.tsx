@@ -17,7 +17,7 @@ import { SelectField } from "@makeplane/propel/components/select-field";
 import { SwitchField } from "@makeplane/propel/components/switch-field";
 import { DownloadOutline, PieOutline } from "@makeplane/propel/icons";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
-import { EmptyStateDetailed } from "@plane/blocks/empty-state";
+import { EmptyStateCompact, EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { Header } from "@plane/blocks/layout";
 import { useTranslation } from "@plane/i18n";
 import type { TBudget, TBudgetState } from "@plane/types";
@@ -380,7 +380,7 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
         {data && budgets.length === 0 ? (
           <EmptyStateDetailed
             align="center"
-            assetKey="estimate"
+            assetKey="budget"
             title={t("budgets.list.empty_title")}
             description={t(canCreate ? "budgets.list.empty_description" : "budgets.list.empty_description_member")}
             actions={
@@ -437,7 +437,7 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
                 {rows.length > 0 ? (
                   <DataTable<TBudget> columns={columns} data={rows} keyExtractor={({ id }) => id} />
                 ) : (
-                  <p className="text-body-sm-regular text-tertiary">{t("budgets.list.nothing")}</p>
+                  <EmptyStateCompact assetKey="search" title={t("budgets.list.nothing")} rootClassName="py-16" />
                 )}
               </>
             ) : error ? (

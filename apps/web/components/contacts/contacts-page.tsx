@@ -13,7 +13,7 @@ import { Button } from "@makeplane/propel/components/button";
 import { SelectField } from "@makeplane/propel/components/select-field";
 import { MembersOutline } from "@makeplane/propel/icons";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
-import { EmptyStateDetailed } from "@plane/blocks/empty-state";
+import { EmptyStateCompact, EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { Header } from "@plane/blocks/layout";
 import { useTranslation } from "@plane/i18n";
 import type { TContact } from "@plane/types";
@@ -169,16 +169,12 @@ export const ContactsPage = observer(function ContactsPage(props: { workspaceSlu
     if (!data) return error ? <PortalLoadError onRetry={() => void mutate()} /> : <PortalListLoader />;
     if (!data.results.length)
       return (
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="text-body-sm-regular text-tertiary">{t("contacts.no_match")}</p>
-          <Button
-            variant="secondary"
-            size="sm"
-            stretch="auto"
-            label={t("deals.filters.clear")}
-            onClick={() => filter({})}
-          />
-        </div>
+        <EmptyStateCompact
+          assetKey="search"
+          title={t("contacts.no_match")}
+          actions={[{ label: t("deals.filters.clear"), variant: "secondary", onClick: () => filter({}) }]}
+          rootClassName="py-16"
+        />
       );
     return (
       <>
@@ -236,7 +232,7 @@ export const ContactsPage = observer(function ContactsPage(props: { workspaceSlu
         {isEmpty ? (
           <EmptyStateDetailed
             align="center"
-            assetKey="customer"
+            assetKey="contact"
             rootClassName="px-page-x"
             title={t("contacts.empty.title")}
             description={t("contacts.empty.description")}

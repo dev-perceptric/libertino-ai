@@ -324,7 +324,7 @@ export const TeamMonth = observer(function TeamMonth(props: { workspaceSlug: str
       return (
         <EmptyStateDetailed
           align="center"
-          assetKey="members"
+          assetKey="calendar"
           title={t("time_off.team.empty_title")}
           description={t("time_off.team.empty_description")}
         />

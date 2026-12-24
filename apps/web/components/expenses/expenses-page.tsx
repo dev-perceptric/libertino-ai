@@ -14,7 +14,7 @@ import { SelectField } from "@makeplane/propel/components/select-field";
 import { DownloadOutline, BillingsOutline } from "@makeplane/propel/icons";
 import { EUserPermissions } from "@plane/constants";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
-import { EmptyStateDetailed } from "@plane/blocks/empty-state";
+import { EmptyStateCompact, EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { Header } from "@plane/blocks/layout";
 import { useTranslation } from "@plane/i18n";
 import type { TExpense, TExpenseFilters, TPlacedExpenses } from "@plane/types";
@@ -218,7 +218,7 @@ export const ExpensesPage = observer(function ExpensesPage(props: { workspaceSlu
         {isEmpty ? (
           <EmptyStateDetailed
             align="center"
-            assetKey="estimate"
+            assetKey="expense"
             title={t("expenses.list.empty_title")}
             description={t(isBillingOn ? "expenses.list.empty_billing" : "expenses.list.empty")}
             actions={[{ label: t("expenses.add"), variant: "primary", onClick: add }]}
@@ -286,7 +286,7 @@ export const ExpensesPage = observer(function ExpensesPage(props: { workspaceSlu
               selection={canPlace ? { selected, onChange: setSelected } : undefined}
               problems={Object.fromEntries(refused.map(({ id, error }) => [id, error]))}
               onOpen={(expense) => setOpened({ expense })}
-              empty={<p className="text-body-sm-regular text-tertiary">{t("expenses.list.nothing")}</p>}
+              empty={<EmptyStateCompact assetKey="search" title={t("expenses.list.nothing")} rootClassName="py-16" />}
             />
           </div>
         )}

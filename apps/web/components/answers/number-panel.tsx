@@ -7,6 +7,7 @@
 // plane imports
 import { DrawerBody, DrawerFooter } from "@makeplane/propel/components/drawer";
 import { useTranslation } from "@plane/i18n";
+import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import type { TAmount, TAnswerRecords } from "@plane/types";
 // components
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
@@ -63,7 +64,9 @@ function NumberRecords({ id, about, load }: TOpenNumber) {
       );
     }
     if (!records.results.length)
-      return records.hidden ? null : <p className="text-body-sm-regular text-tertiary">{t("answers.records.empty")}</p>;
+      return records.hidden ? null : (
+        <EmptyStateCompact assetKey="page" title={t("answers.records.empty")} rootClassName="py-10" />
+      );
     return (
       <RecordsList
         records={records.results.map((record) => ({

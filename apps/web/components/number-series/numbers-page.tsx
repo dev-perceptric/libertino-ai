@@ -30,7 +30,7 @@ export const NumbersPage = observer(function NumbersPage(props: { workspaceSlug:
   const renderSeries = () => {
     if (!allSeries) return error ? <PortalLoadError onRetry={() => void mutate()} /> : <PortalListLoader />;
     if (allSeries.length === 0)
-      return <EmptyStateCompact assetKey="unknown" title={t("number_series.empty")} rootClassName="py-10" />;
+      return <EmptyStateCompact assetKey="invoice" title={t("number_series.empty")} rootClassName="py-10" />;
     return allSeries.map((series) => (
       <SeriesForm
         key={series.id}

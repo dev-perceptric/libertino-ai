@@ -9,6 +9,8 @@ import { observer } from "mobx-react";
 // ui
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
+import type { EmptyStateAssetKey } from "@plane/blocks/empty-state";
+import { FIGURE_BY_ASSET, HairlineFigure } from "@plane/blocks/empty-state";
 // utils
 import { cn } from "@plane/utils";
 
@@ -25,7 +27,7 @@ type ButtonConfig = {
 type Props = {
   title: string;
   description?: string;
-  assetPath?: string;
+  assetKey?: EmptyStateAssetKey;
   size?: EmptyStateSize;
   primaryButton?: ButtonConfig;
   secondaryButton?: ButtonConfig;
@@ -84,7 +86,7 @@ export const DetailedEmptyState = observer(function DetailedEmptyState(props: Pr
     secondaryButton,
     customPrimaryButton,
     customSecondaryButton,
-    assetPath,
+    assetKey,
     className,
   } = props;
 
@@ -98,12 +100,12 @@ export const DetailedEmptyState = observer(function DetailedEmptyState(props: Pr
       )}
     >
       <div className={cn("flex flex-col gap-5", sizeClasses[size])}>
-        <div className="flex shrink-0 flex-col gap-1.5">
+        {assetKey && <HairlineFigure name={FIGURE_BY_ASSET[assetKey]} className="w-48 self-center" />}
+
+        <div className="flex shrink-0 flex-col gap-1.5 text-center">
           <h3 className={cn("text-h5-semibold", { "font-medium": !description })}>{title}</h3>
           {description && <p className="text-body-xs-regular">{description}</p>}
         </div>
-
-        {assetPath && <img src={assetPath} alt={title} className="h-auto w-full" loading="lazy" />}
 
         {hasButtons && (
           <div className="relative flex w-full flex-shrink-0 items-center justify-center gap-2">

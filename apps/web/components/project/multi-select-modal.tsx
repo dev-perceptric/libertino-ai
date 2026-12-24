@@ -7,7 +7,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { xor } from "lodash-es";
 import { observer } from "mobx-react";
-import { useTheme } from "next-themes";
 import { Combobox, ComboboxItem, ComboboxList, ComboboxSearch } from "@makeplane/propel/components/combobox";
 // plane ui
 import { useTranslation } from "@plane/i18n";
@@ -15,9 +14,6 @@ import { Button } from "@makeplane/propel/components/button";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
 import { CloseOutline } from "@makeplane/propel/icons";
 import { Dialog, DialogActions, DialogContent, DialogMain, DialogTitle } from "@makeplane/propel/components/dialog";
-// assets
-import darkProjectAsset from "@/app/assets/empty-state/search/project-dark.webp?url";
-import lightProjectAsset from "@/app/assets/empty-state/search/project-light.webp?url";
 // components
 import { SimpleEmptyState } from "@/components/empty-state/simple-empty-state-root";
 // hooks
@@ -39,8 +35,6 @@ export const ProjectMultiSelectModal = observer(function ProjectMultiSelectModal
   const [isSubmitting, setIsSubmitting] = useState(false);
   // refs
   const moveButtonRef = useRef<HTMLButtonElement>(null);
-  // theme hook
-  const { resolvedTheme } = useTheme();
   // plane hooks
   const { t } = useTranslation();
   // store hooks
@@ -56,7 +50,6 @@ export const ProjectMultiSelectModal = observer(function ProjectMultiSelectModal
     const projectQuery = `${project?.identifier} ${project?.name}`.toLowerCase();
     return projectQuery.includes(searchTerm.toLowerCase());
   });
-  const filteredProjectResolvedPath = resolvedTheme === "light" ? lightProjectAsset : darkProjectAsset;
 
   useEffect(() => {
     if (isOpen) setSelectedProjectIds(selectedProjectIdsProp);
@@ -149,7 +142,7 @@ export const ProjectMultiSelectModal = observer(function ProjectMultiSelectModal
                   <SimpleEmptyState
                     title={t("workspace_projects.empty_state.filter.title")}
                     description={t("workspace_projects.empty_state.filter.description")}
-                    assetPath={filteredProjectResolvedPath}
+                    assetKey="search"
                   />
                 </div>
               ) : (

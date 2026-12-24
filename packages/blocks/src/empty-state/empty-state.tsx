@@ -4,10 +4,9 @@
  * See the LICENSE file for details.
  */
 
-import React from "react";
-import type { CompactAssetType, DetailedAssetType } from "./assets/asset-types";
 import { EmptyStateCompact } from "./compact-empty-state";
 import { EmptyStateDetailed } from "./detailed-empty-state";
+import type { EmptyStateAssetKey } from "./figures/figure-by-asset";
 import type { ActionButton } from "./types";
 
 /**
@@ -22,54 +21,44 @@ import type { ActionButton } from "./types";
 type EmptyStateType = "detailed" | "simple";
 
 export type EmptyStateProps = {
-  /** @deprecated Use assetKey instead */
-  asset?: React.ReactNode;
   title?: string;
   description?: string;
   actions?: ActionButton[];
   className?: string;
   rootClassName?: string;
-  assetClassName?: string;
   type?: EmptyStateType;
-  /** Type-safe asset key (use instead of asset) */
-  assetKey?: CompactAssetType | DetailedAssetType;
+  assetKey?: EmptyStateAssetKey;
 };
 
 export function EmptyState({
   type = "detailed",
-  asset,
   assetKey,
   title,
   description,
   actions,
   className,
   rootClassName,
-  assetClassName,
 }: EmptyStateProps) {
   if (type === "simple") {
     return (
       <EmptyStateCompact
-        asset={asset}
         assetKey={assetKey}
         title={title || description} // For simple type, use description as title if no title
         actions={actions}
         className={className}
         rootClassName={rootClassName}
-        assetClassName={assetClassName}
       />
     );
   }
 
   return (
     <EmptyStateDetailed
-      asset={asset}
       assetKey={assetKey}
       title={title}
       description={description}
       actions={actions}
       className={className}
       rootClassName={rootClassName}
-      assetClassName={assetClassName}
     />
   );
 }

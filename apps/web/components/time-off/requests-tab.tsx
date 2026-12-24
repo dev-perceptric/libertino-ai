@@ -61,7 +61,7 @@ export function RequestsTab(props: { workspaceSlug: string; address: ReturnType<
       return (
         <EmptyStateDetailed
           align="center"
-          assetKey="inbox"
+          assetKey="calendar"
           title={t(isNew || state === "waiting" ? "time_off.requests.empty_waiting" : "time_off.requests.empty_filter")}
           description={t(
             isNew || state === "waiting" ? "time_off.requests.empty_description" : "time_off.requests.empty_filter_hint"

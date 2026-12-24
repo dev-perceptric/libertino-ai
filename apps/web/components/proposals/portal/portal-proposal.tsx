@@ -70,7 +70,7 @@ export function PortalProposal({ proposalId }: { proposalId: string }) {
     if (isGone)
       return (
         <EmptyStateCompact
-          assetKey="page"
+          assetKey="proposal"
           title={t("proposals.portal.missing_title")}
           description={t("proposals.portal.missing_text")}
           customButton={

@@ -90,7 +90,6 @@ export const IssueDetailsPage = observer(function IssueDetailsPage({ params }: R
       <EmptyStateDetailed
         align="center"
         assetKey="no-access"
-        assetClassName="size-40"
         title={t("issue.empty_state.no_access.title")}
         description={t("issue.empty_state.no_access.description")}
         actions={[
@@ -109,7 +108,6 @@ export const IssueDetailsPage = observer(function IssueDetailsPage({ params }: R
       <EmptyStateDetailed
         align="center"
         assetKey="work-item"
-        assetClassName="size-40"
         title={t("issue.empty_state.issue_detail.title")}
         description={t("issue.empty_state.issue_detail.description")}
         actions={[

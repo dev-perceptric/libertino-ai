@@ -75,7 +75,7 @@ export const ClientDeals = observer(function ClientDeals(props: Props) {
   if (!data.total)
     return (
       <EmptyStateCompact
-        assetKey="project"
+        assetKey="deal"
         title={t("contacts.client.no_deals")}
         actions={isArchived ? undefined : [{ label: t("deals.new"), variant: "secondary", onClick: openDialog }]}
         rootClassName="rounded-lg border border-subtle py-8"

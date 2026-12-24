@@ -540,7 +540,7 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
             </>
           ) : isMissing ? (
             <EmptyStateCompact
-              assetKey="estimate"
+              assetKey="budget"
               title={t("budgets.missing.title")}
               description={t("budgets.missing.description")}
               actions={[

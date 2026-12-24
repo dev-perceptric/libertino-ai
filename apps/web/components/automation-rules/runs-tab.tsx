@@ -245,7 +245,7 @@ export const RunsTab = observer(function RunsTab({ rule }: { rule: TAutomationRu
         state={filter}
         empty={
           <EmptyStateCompact
-            assetKey="template"
+            assetKey="automation"
             title={t(`automation_rules.runs.${filter ? "empty_filter" : "empty"}`)}
             description={t(`automation_rules.runs.${filter ? "empty_filter_description" : emptyKey}`)}
             rootClassName="rounded-lg border border-subtle bg-surface-1 px-4 py-10"

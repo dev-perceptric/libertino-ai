@@ -36,7 +36,7 @@ export const ClientProposals = observer(function ClientProposals(props: { worksp
   if (!list.results.length)
     return (
       <EmptyStateCompact
-        assetKey="page"
+        assetKey="proposal"
         title={t("proposals.team.client_empty")}
         description={t("proposals.team.client_empty_text")}
         rootClassName="rounded-lg border border-subtle py-8"

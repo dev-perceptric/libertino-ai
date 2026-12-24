@@ -5,24 +5,18 @@
  */
 
 import { observer } from "mobx-react";
-import { useTheme } from "next-themes";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
-// assets
-import ProjectDarkEmptyState from "@/app/assets/empty-state/project-settings/no-projects-dark.png?url";
-import ProjectLightEmptyState from "@/app/assets/empty-state/project-settings/no-projects-light.png?url";
+import { FIGURE_BY_ASSET, HairlineFigure } from "@plane/blocks/empty-state";
 // hooks
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
 
 function ProjectSettingsPage() {
   // store hooks
-  const { resolvedTheme } = useTheme();
   const { toggleCreateProjectModal } = useCommandPalette();
-  // derived values
-  const resolvedPath = resolvedTheme === "dark" ? ProjectDarkEmptyState : ProjectLightEmptyState;
   return (
     <div className="mx-auto flex h-full max-w-[480px] flex-col items-center justify-center gap-4">
-      <img src={resolvedPath} alt="No projects yet" />
+      <HairlineFigure name={FIGURE_BY_ASSET.project} className="w-48" />
       <div className="text-body-md-semibold text-tertiary">No projects yet</div>
       <div className="text-center text-body-xs-regular text-tertiary">
         Projects act as the foundation for goal-driven work. They let you manage your teams, tasks, and everything you

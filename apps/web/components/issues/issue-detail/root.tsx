@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-shadow */
 import { useMemo } from "react";
 import { observer } from "mobx-react";
 // plane imports
@@ -12,8 +13,6 @@ import { useTranslation } from "@plane/i18n";
 import { setPromiseToast, setToast } from "@plane/blocks/toast";
 import type { TIssue } from "@plane/types";
 import { EIssuesStoreType } from "@plane/types";
-// assets
-import emptyIssue from "@/app/assets/empty-state/issue.svg?url";
 // components
 import { EmptyState } from "@/components/common/empty-state";
 // hooks
@@ -229,7 +228,7 @@ export const IssueDetailRoot = observer(function IssueDetailRoot(props: TIssueDe
     <>
       {!issue ? (
         <EmptyState
-          image={emptyIssue}
+          assetKey="work-item"
           title={t("issue.empty_state.issue_detail.title")}
           description={t("issue.empty_state.issue_detail.description")}
           primaryButton={{

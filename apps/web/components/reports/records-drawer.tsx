@@ -8,6 +8,7 @@ import { useState } from "react";
 // plane imports
 import { DrawerBody, DrawerFooter } from "@makeplane/propel/components/drawer";
 import { useTranslation } from "@plane/i18n";
+import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import type {
   TReportAmountRecord,
   TReportKey,
@@ -104,7 +105,9 @@ function RecordList(props: Omit<Props, "onClose">) {
         <PortalListLoader />
       );
     if (data.results.length === 0)
-      return hidden ? null : <p className="text-body-sm-regular text-tertiary">{t("reports.records.empty")}</p>;
+      return hidden ? null : (
+        <EmptyStateCompact assetKey="page" title={t("reports.records.empty")} rootClassName="py-10" />
+      );
     return (
       <RecordsList
         records={data.results.map((record) => ({
