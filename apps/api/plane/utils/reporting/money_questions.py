@@ -217,6 +217,8 @@ class WhoOwes(Question):
             if invoice.due_date:
                 cells["due"] = invoice.due_date.isoformat()
             cells.update(days_late=row.days_late, left=money_data(row.left, invoice.currency))
+            if row.on_its_way:
+                cells["on_its_way"] = money_data(row.on_its_way, invoice.currency)
             rows.append(
                 Row(str(invoice.id), cells, f"/{slug}/invoices/{invoice.id}/", "late" if row.days_late else None)
             )
@@ -225,12 +227,19 @@ class WhoOwes(Question):
         if not found and not has_sent_invoices(reader):
             actions = [Action("make_invoices", f"/{slug}/invoices/?tab=ready")]
         columns = [Column("client", "text"), Column("number", "text"), Column("due", "date")]
+        columns += [Column("days_late", "number"), Column("left", "money")]
+        coming, notes = [row for row in found if row.on_its_way], []
+        if coming:
+            columns.append(Column("on_its_way", "money"))
+            together = amounts(((row.invoice.currency, row.on_its_way) for row in coming), reader)
+            notes.append(Note("on_its_way", {"amount": together, "count": len(coming)}))
         open_amounts = [(row.invoice.currency, row.left) for row in found]
         overdue = add_up((row.invoice.currency, row.left) for row in late)
         return Answer(
             self.sentence(reader, found, late),
-            [*columns, Column("days_late", "number"), Column("left", "money")],
+            columns,
             rows,
+            notes=notes,
             totals=[
                 {"left": row, "late": money_data(overdue[row["currency"]], row["currency"])}
                 for row in amounts(open_amounts, reader)

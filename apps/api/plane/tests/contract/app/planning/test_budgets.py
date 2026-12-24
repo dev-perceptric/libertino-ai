@@ -212,8 +212,9 @@ class TestMoving:
         assert Booking.objects.count() == 1
         assert move(boss, line, target).status_code == 200
         before, after = Booking.objects.order_by("first_day")
-        assert (before.project, before.first_day, before.last_day, before.minutes) == (project, jan(4), jan(5), 16 * HOUR)
-        assert (after.project, after.first_day, after.last_day, after.minutes) == (shop, jan(6), jan(8), 24 * HOUR)
+        assert (before.project, before.first_day, before.last_day) == (project, jan(4), jan(5))
+        assert (after.project, after.first_day, after.last_day) == (shop, jan(6), jan(8))
+        assert (before.minutes, after.minutes) == (16 * HOUR, 24 * HOUR)
         assert before.service_id == after.service_id == line.id
 
     def test_a_part_without_working_days_is_not_made(self, boss, shop, project, line, target, book, clock, monkeypatch):

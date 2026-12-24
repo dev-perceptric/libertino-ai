@@ -24,6 +24,7 @@ from plane.db.models import (
     ServicePeriod,
     TimeEntry,
 )
+from plane.tests.contract.app.budget.conftest import southside  # noqa: F401
 from plane.tests.contract.app.reporting.test_money_rows import BY_HOUR, DECEMBER, NOVEMBER, budgets
 from plane.utils.reporting.money_rows import MoneyRow, cells, currencies_of, earned_rows, profit_of, spent_rows
 
@@ -197,7 +198,7 @@ def test_one_row_for_each_line(agency_with_costs, person, costs, log):
     assert [(str(row.amount), row.minutes, row.source_id) for row in rows] == [("331.00", 0, None)]
 
 
-def test_another_workspace(agency_with_costs, southside):
+def test_another_workspace(agency_with_costs, southside):  # noqa: F811
     assert spent_rows("southside", [DECEMBER], TODAY).rows == []
     before = spent_rows("northside", [DECEMBER], TODAY)
     entry = TimeEntry.objects.filter(service=None).get()

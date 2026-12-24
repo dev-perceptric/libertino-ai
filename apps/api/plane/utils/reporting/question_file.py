@@ -38,6 +38,7 @@ WORDS = {
     "minutes": "Hours",
     "missing": "Missing",
     "number": "Number",
+    "on_its_way": "On its way",
     "over": "Over",
     "people": "People",
     "person": "Person",

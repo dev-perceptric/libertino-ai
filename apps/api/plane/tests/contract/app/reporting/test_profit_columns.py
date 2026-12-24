@@ -12,7 +12,7 @@ from datetime import date
 import pytest
 from openpyxl import load_workbook
 
-from plane.db.models import Project, ProjectUpdate, Report, ReportSchedule
+from plane.db.models import Budget, Project, ProjectUpdate, Report, ReportSchedule
 from plane.tests.contract.app.budget.conftest import Person
 from plane.tests.contract.app.reporting.conftest import HOUR
 from plane.tests.contract.app.reporting.test_money_charts import DECEMBER, chart
@@ -320,12 +320,15 @@ class TestCostStaysInTheTeam:
         assert "that stays in your team" in sent[admin.user.email].alternatives[0][0]
 
     def test_the_team_gets_it_in_an_email(self, admin, person, report, send):
+        """Ben looks after the budgets, so he sees what they earned and nothing about the cost."""
         ben = person("own", name="Ben")
+        Budget.objects.update(owner=ben.user)
         self.save(admin, report, people=[str(admin.user.id), str(ben.user.id)])
         sent = send()
         assert "Margin" in sent[admin.user.email].alternatives[0][0]
         for text in (sent[ben.user.email].alternatives[0][0], sent[ben.user.email].attachments[0][1]):
-            assert "Margin" not in text and "USD" not in text
+            assert "Earned" in text and "USD" in text
+            assert not any(word in text for word in ("Margin", "Cost", "Profit", "Price per hour", "1670", "1,670"))
 
     def test_a_reader_outside(self, ws, admin, agency_with_costs):
         source = SOURCES["clients"]

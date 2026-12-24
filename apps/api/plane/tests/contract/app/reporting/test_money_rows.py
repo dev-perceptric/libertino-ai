@@ -92,9 +92,8 @@ class TestTableA:
         assert total([row for row in rows if row.span == 1], "Website") == D("3200.00")
         [photos] = [row for row in rows if row.source == "expense"]
         assert (photos.day, photos.amount, photos.minutes) == (date(2026, 12, 10), D("600.00"), 0)
-        assert (photos.source_id, photos.line_id) == (
-            *(agency_with_costs.photos.id, agency_with_costs.photos.service_id),
-        )
+        bought = agency_with_costs.photos
+        assert (str(photos.source_id), str(photos.line_id)) == (str(bought.id), str(bought.service_id))
 
 
 @pytest.fixture
@@ -249,9 +248,9 @@ def test_an_invoiced_expense_that_is_gone_counts_on_the_invoice(make):
     book = make(BUYING)
     _bought_and_gone(book)
     rows = earned_rows(budgets(), [(date(2026, 10, 1), date(2026, 12, 31))], date(2026, 12, 31))
-    assert sorted((row.day.isoformat(), row.source, str(row.amount)) for row in rows) == [
-        *(("2026-11-02", "invoice", "600.00"), ("2026-11-19", "expense", "80.00")),
-    ]
+    # What it was billed for comes off what's open, so the $80 isn't there, on the budget either
+    assert [(row.day.isoformat(), row.source, str(row.amount)) for row in rows] == [("2026-11-02", "invoice", "600.00")]
+    assert book.sums.earned == D("600.00")
 
 
 def test_waiting_hours(ws, make):
