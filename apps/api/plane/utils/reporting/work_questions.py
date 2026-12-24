@@ -392,9 +392,9 @@ class Billed(Question):
         names = reader.names("person")
         rows, all_room, all_billed = [], 0, 0
         for user_id in ids:
-            row = logged.get(user_id, {"minutes": 0, "billable": 0, "first": last, "last": first})
+            row = logged.get(user_id) or {"minutes": 0, "billable": 0, "first": people[user_id]}
             # They can have filled in time from before they came. Of someone who left, only what they worked counts
-            since = min(people[user_id], row["first"]) if user_id in people else row["first"]
+            since = min(people.get(user_id, row["first"]), row["first"])
             until = last if user_id in people else row["last"]
             days = [day for day in each_day(max(first, since), until) if calendar.row(user_id, day)]
             room = sum(calendar.room(user_id, day) for day in days)
