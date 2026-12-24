@@ -15,6 +15,7 @@ from django.conf import settings
 from django.db.models import Prefetch
 
 # Module imports
+from plane.bgtasks.proposal_task import link_path
 from plane.db.models import BudgetKind, ClientContact, Proposal, ProposalAnswer, ProposalState, Service
 from plane.utils.client_portal import person_name
 from plane.utils.deal_value import deal_value, money_text
@@ -81,11 +82,6 @@ def row(proposal, today) -> dict:
         "answered_at": answer.answered_at if answer else None,
         "answered_by": answer.name if answer else "",
     }
-
-
-def link_path(proposal) -> str:
-    """Opens this one proposal without signing in."""
-    return f"/portal/{proposal.workspace.slug}/proposal/{proposal.link_token}"
 
 
 def _link(proposal) -> dict:
