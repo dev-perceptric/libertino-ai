@@ -263,7 +263,7 @@ class TestAccess:
         "measure, split",
         [
             *(("busy", "client"), ("earned", "person"), ("unpaid", "month"), ("attention", "client")),
-            *(("cost", ""), ("profit", ""), ("open", "month"), ("hours", "budget")),
+            *(("cost", "person"), ("profit", "person"), ("open", "month"), ("hours", "budget")),
         ],
     )
     def test_what_does_not_fit(self, admin, agency, measure, split):
@@ -278,8 +278,8 @@ class TestTheMoneyDashboard:
         assert self.names(admin) == ["agency", "money"]
         [_, money] = admin.ok("get", "dashboards/")
         assert [(row["measure"], row["split"], row["kind"], row["width"]) for row in money["charts"]] == [
-            *(("earned", "month", "bars", 4), ("attention", "budget", "list", 2), ("earned", "client", "bars", 2)),
-            *(("to_invoice", "client", "bars", 2), ("overdue", "client", "bars", 2)),
+            *(("earned_and_cost", "month", "columns", 4), ("attention", "budget", "list", 2)),
+            *(("profit", "client", "bars", 2), ("to_invoice", "client", "bars", 2), ("overdue", "client", "bars", 2)),
         ]
         # What comes with the workspace can be saved the way it is
         admin.ok("patch", f"dashboards/{money['id']}/", {"charts": money["charts"]})
@@ -291,7 +291,7 @@ class TestTheMoneyDashboard:
         turn_off(ws, "billing")
         [_, money] = admin.ok("get", "dashboards/")
         measures = [row["measure"] for row in money["charts"]]
-        assert measures == ["earned", "attention", "earned", "to_invoice", "overdue"]
+        assert measures == ["earned_and_cost", "attention", "profit", "to_invoice", "overdue"]
 
     def test_with_budgets_off(self, ws, admin):
         turn_off(ws, "budgets")

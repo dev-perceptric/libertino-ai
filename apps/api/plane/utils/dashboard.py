@@ -20,7 +20,7 @@ from plane.db.models import ClientWorkItem, Issue, IssueAssignee, Project, User,
 from plane.utils.budget import entry_worths
 from plane.utils.client_portal import ClientStatus, client_items, client_status, person_name
 from plane.utils.reporting.clients import with_client
-from plane.utils.reporting.measures import MEASURES, picked
+from plane.utils.reporting.measures import CHART_KINDS, MEASURES, picked
 from plane.utils.reporting.money_rows import months
 from plane.utils.reporting.periods import ReportError, period_before, week_of
 from plane.utils.time_tracking import ProjectClients, entries_with_client, is_workspace_admin, team_project_ids
@@ -40,6 +40,11 @@ class Measure(models.TextChoices):
     WORTH = "worth"
     # About money and the team, see plane.utils.reporting.measures
     EARNED = "earned"
+    COST = "cost"
+    PROFIT = "profit"
+    MARGIN = "margin"
+    PRICE_PER_HOUR = "price_per_hour"
+    EARNED_AND_COST = "earned_and_cost"
     INVOICED = "invoiced"
     TO_INVOICE = "to_invoice"
     UNPAID = "unpaid"
@@ -67,12 +72,24 @@ NOW_MEASURES = {Measure.OPEN, Measure.WAITING, Measure.LATE, *(key for key, row 
 
 def can_split(measure, split):
     if measure in MEASURES:
-        return not split or split in MEASURES[measure].splits
+        return split in MEASURES[measure].splits if split else MEASURES[measure].can_be_whole
     if split == Split.STATUS:
         return measure == Measure.OPEN
     if split == Split.WEEK:
         return measure in {Measure.DONE, *TIME_MEASURES}
     return split not in {Split.BUDGET, Split.MONTH}
+
+
+def fitting_kinds(measure, split):
+    """The ways to draw this measure, split like this."""
+    if not split:
+        by_split = ("number",)
+    elif split in (Split.WEEK, Split.MONTH):
+        by_split = ("line", "bars", "columns")
+    else:
+        by_split = ("bars", "donut", "list")
+    kinds = MEASURES[measure].kinds if measure in MEASURES else CHART_KINDS
+    return [kind for kind in by_split if kind in kinds]
 
 
 def ready_made_charts():
@@ -162,6 +179,7 @@ class ChartData:
         rows = [
             {"key": str(key) if key else None, "name": names.get(key), "value": value}
             for key, value in parts.items()
+            # Neither a zero nor what nobody can work out has a bar
             if value
         ]
         return sorted(rows, key=lambda row: (-row["value"], row["name"] or ""))
