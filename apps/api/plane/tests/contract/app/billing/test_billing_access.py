@@ -70,6 +70,8 @@ def scene(admin, item, bakery, ready, ws, account):
     plan = f"budgets/{site['id']}/lines/{site['lines'][0]['id']}/payment-plan/"
     part = admin.ok("put", plan, {"equal": 2})["parts"][0]["id"]
     planned = {"plan": plan, "click": f"budgets/{site['id']}/payment-plan-parts/{part}/draft/"}
+    care = admin.make_retainer([{**HOURS, "price": "43.21"}], project_id=web, starts_on="2026-12-01")
+    planned |= {"invoicing": f"budgets/{care['id']}/invoicing/", "period": care["period"]["id"]}
     return {**found, "paid": paid, "export": export, **planned}
 
 
@@ -134,6 +136,9 @@ def calls(scene):
         ("get", f"invoice-exports/{scene['export'].id}/file/", None),
         ("post", "payments/match/", {"currency": "USD", "lines": [bank_line]}),
         ("post", "payments/bulk/", {"payments": [{**bank_line, "invoice_id": scene["sent"]["id"], "line": bank_line}]}),
+        ("get", scene["invoicing"], None),
+        ("patch", scene["invoicing"], {"bills_at": "end", "bills_from": "2026-12-01"}),
+        ("post", f"{scene['invoicing']}draft/", {"period_id": scene["period"]}),
         ("get", scene["plan"], None),
         ("put", scene["plan"], {"parts": [{"text": "All of it", "share": "100"}]}),
         ("delete", scene["plan"], None),

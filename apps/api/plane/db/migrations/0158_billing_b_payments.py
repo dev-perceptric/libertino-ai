@@ -186,6 +186,16 @@ class Migration(migrations.Migration):
             field=models.DateField(blank=True, null=True),
         ),
         migrations.AddField(
+            model_name="budget",
+            name="billed_on",
+            field=models.DateField(blank=True, null=True),
+        ),
+        migrations.AddField(
+            model_name="budgetperiod",
+            name="told_too_much",
+            field=models.DecimalField(blank=True, decimal_places=2, max_digits=14, null=True),
+        ),
+        migrations.AddField(
             model_name="clientcompany",
             name="gets_reminders",
             field=models.BooleanField(default=True),

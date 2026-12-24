@@ -1,12 +1,5 @@
-import pytest
-from plane.app.views.billing import payment_plan as v
-from plane.app.views.budget.base import BudgetBaseView
-from plane.tests.contract.app.billing.test_payment_plans import *  # noqa
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
 
-
-@pytest.mark.django_db
-def test_it(site, monkeypatch):
-    def loud(self, exc):
-        raise exc
-    monkeypatch.setattr(v.PaymentPlanEndpoint, "handle_exception", loud)
-    site.admin.call("put", site.path, {"parts": PARTS})
+"""Nothing in here. This was a scratch file that got committed by mistake, and it can go."""

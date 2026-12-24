@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 from celery import shared_task
 
 # Django imports
+from django.db.models import Q
 from django.utils import timezone
 
 # Module imports
@@ -29,12 +30,16 @@ FIRST_HOUR = 6
 def make_planned_invoices():
     """Runs every quarter of an hour. What was made already isn't made again, so a run that got lost does no harm."""
     from plane.utils.payment_plans import bill_due_parts, workspaces_with_plans
+    from plane.utils.planned_invoices import bill_retainers, billing_retainers
 
-    for workspace in Workspace.objects.filter(id__in=workspaces_with_plans()).order_by("id"):
+    retainers = billing_retainers().order_by().values("workspace_id")
+    workspaces = Workspace.objects.filter(Q(id__in=workspaces_with_plans()) | Q(id__in=retainers))
+    for workspace in workspaces.order_by("id"):
         try:
             if timezone.now().astimezone(ZoneInfo(workspace.timezone)).hour < FIRST_HOUR:
                 continue
             if module_on(workspace.slug, "billing"):
                 bill_due_parts(workspace)
+                bill_retainers(workspace)
         except Exception as error:
             log_exception(error)
