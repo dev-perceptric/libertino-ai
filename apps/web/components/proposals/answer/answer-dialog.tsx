@@ -126,7 +126,7 @@ function AnswerForm(props: Props) {
     if (!status) {
       // Their answer can have arrived all the same, so first see what the page says
       const now = await onReload();
-      if (now?.answer) return onClose();
+      if (now?.answer) return onAnswered(now);
     }
     if (status === CONFLICT) {
       await onReload();

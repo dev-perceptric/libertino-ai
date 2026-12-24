@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import { Button } from "@makeplane/propel/components/button";
 import { useTranslation } from "@plane/i18n";
 import type { TProposalPage, TProposalReply } from "@plane/types";
+import { cn } from "@plane/utils";
 // components
 import { useDay } from "@/components/budgets/helper";
 import { dayOf } from "@/components/time-tracking/helper";
@@ -17,7 +18,7 @@ import { dayOf } from "@/components/time-tracking/helper";
 import type { TProposalSource } from "@/services/client-portal/portal-proposal.service";
 // local imports
 import { AnswerDialog, useAcceptLabel, useAnswerProblem } from "./answer-dialog";
-import { NO_WORDS, portalProposalService } from "./helper";
+import { NO_WORDS, isSameName, portalProposalService } from "./helper";
 import type { TWords } from "./helper";
 
 type Props = {
@@ -158,6 +159,12 @@ export function AnswerPanel({ page, source, onAnswered, onReload }: Props) {
     setIsOpen(true);
   };
 
+  const notice = refusal && (
+    <p role="alert" className="text-body-sm-medium break-words text-primary">
+      {refusal}
+    </p>
+  );
+
   const renderAnswers = () => {
     if (you && !you.can_answer && !isPreview && !isSomeoneElse)
       return (
@@ -181,8 +188,9 @@ export function AnswerPanel({ page, source, onAnswered, onReload }: Props) {
         aria-label={t("proposals.answer.label")}
         className="flex flex-col gap-3 rounded-lg border border-subtle bg-surface-1 p-3 shadow-raised-200 sm:p-4"
       >
+        {notice}
         {isPreview && <p className="text-body-sm-regular text-secondary">{t("proposals.answer.preview", facts)}</p>}
-        <div className="flex flex-wrap gap-2 max-sm:[&>*]:flex-1 max-sm:[&>*:first-child]:basis-full">
+        <div className="grid grid-cols-2 gap-2 max-sm:[&>*:first-child]:col-span-2 sm:flex sm:flex-wrap sm:[&>*]:w-auto!">
           <Button
             variant="primary"
             size="lg"
@@ -220,15 +228,9 @@ export function AnswerPanel({ page, source, onAnswered, onReload }: Props) {
   };
 
   return (
-    <div className={canAnswer ? "sticky bottom-0 z-10 flex flex-col gap-3" : "flex flex-col gap-3"}>
-      {refusal && (
-        <p
-          role="alert"
-          className="rounded-lg border border-warning-strong bg-surface-1 p-4 text-body-sm-medium break-words text-primary"
-        >
-          {refusal}
-        </p>
-      )}
+    // Always in view while there's something to answer. The page around it has room below, so it goes a bit lower
+    <div className={cn("flex flex-col gap-3", canAnswer && "sticky -bottom-6 z-10 sm:-bottom-3")}>
+      {!canAnswer && notice}
       <div ref={resultRef} tabIndex={-1} className="outline-none">
         {renderContent()}
       </div>
@@ -241,7 +243,8 @@ export function AnswerPanel({ page, source, onAnswered, onReload }: Props) {
           words={words}
           onWords={(change) => setWords((before) => ({ ...before, ...change }))}
           onAnswered={(answered) => {
-            setHasAnswered(true);
+            // After a lost connection it can be the answer of someone else
+            setHasAnswered(isSameName(answered.answer?.name ?? "", words.name));
             onAnswered(answered);
             showResult();
           }}

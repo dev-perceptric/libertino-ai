@@ -112,7 +112,7 @@ export function PortalProposal({ proposalId }: { proposalId: string }) {
         href={getPath()}
         current={page ? page.title : t("proposals.proposal")}
       />
-      <div className="min-h-0 flex-1 overflow-y-auto bg-canvas px-page-x py-6">{renderContent()}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-page-x py-6">{renderContent()}</div>
     </>
   );
 }
