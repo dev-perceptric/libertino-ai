@@ -42,9 +42,11 @@ type TRequest = { action: TAIWriteAction; html: string; language?: string };
 
 export type TWriteButtonProps = {
   workspaceSlug: string;
-  projectId: string;
+  projectId?: string;
   place: TAIWritePlace;
   workItemId?: string;
+  /** In place of a project. Nothing is marked as taken there */
+  proposal?: { id: string; clientId: string };
   /** Adds "Answer {client}". Only for a comment this client is going to read. */
   clientName?: string;
   /** With its name next to the icon, or the icon alone. */
@@ -60,7 +62,8 @@ export const isWriteHelpOpen = (): boolean => !!document.querySelector("[data-ai
 
 /** "Help with writing": a menu, and a dialog that shows the old and the new text before anything changes. */
 export const WriteButton = observer(function WriteButton(props: TWriteButtonProps) {
-  const { workspaceSlug, projectId, place, workItemId, clientName, look = "icon", getHtml, onTake } = props;
+  const { workspaceSlug, projectId, place, workItemId, proposal, clientName, look = "icon" } = props;
+  const { getHtml, onTake } = props;
   // refs
   const triggerRef = useRef<HTMLButtonElement>(null);
   // states
@@ -76,12 +79,20 @@ export const WriteButton = observer(function WriteButton(props: TWriteButtonProp
   const name = t("ai_assistant.write.button");
   const icon = <Icon icon={AiStar1Outline} />;
 
-  if (!can("writing", { projectId })) return null;
+  if (!can("writing", { projectId, clientId: proposal?.clientId })) return null;
 
   const send = (next: TRequest) => {
     setRequest(next);
     setIsOpen(true);
-    void ask(() => aiService.write(workspaceSlug, { ...next, place, project_id: projectId, work_item_id: workItemId }));
+    void ask(() =>
+      aiService.write(workspaceSlug, {
+        ...next,
+        place,
+        project_id: projectId,
+        work_item_id: workItemId,
+        proposal_id: proposal?.id,
+      })
+    );
   };
 
   const pick = (action: TAIWriteAction, language?: string) => send({ action, html, language });

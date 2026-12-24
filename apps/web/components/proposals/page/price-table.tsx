@@ -121,7 +121,7 @@ function Sums({ price, taxName }: { price: TProposalPrice; taxName: string }) {
           {t("proposals.page.total")}
         </th>
         <td className={cn(AMOUNT, "pt-3 align-top text-primary")}>
-          <span className="block text-h5-semibold">
+          <span className="block text-h5-semibold whitespace-nowrap">
             {per ? t("proposals.page.a_month", { amount: formatMoney(total, currency) }) : formatMoney(total, currency)}
           </span>
           {inAll && months && (

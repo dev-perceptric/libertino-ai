@@ -66,7 +66,7 @@ const blockFiles = (event: SyntheticEvent, files: DataTransfer | null) => {
 
 type TWriteDialogProps = {
   workspaceSlug: string;
-  projectId: string;
+  projectId?: string;
   place: TAIWritePlace;
   title: string;
   before: string;

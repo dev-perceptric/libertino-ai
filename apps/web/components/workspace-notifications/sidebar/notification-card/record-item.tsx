@@ -9,7 +9,7 @@ import { observer } from "mobx-react";
 import Link from "next/link";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
-import { ClockOutline } from "@makeplane/propel/icons";
+import { ClockOutline, InboxOutline } from "@makeplane/propel/icons";
 import { Row } from "@plane/blocks/layout";
 import { useTranslation } from "@plane/i18n";
 import type { TEvery, TNotificationRecord } from "@plane/types";
@@ -84,8 +84,10 @@ export const RecordNotificationItem = observer(function RecordNotificationItem(p
       )}
       <div className="flex w-full min-w-0 gap-2">
         <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-layer-1">
-          {actor && (
+          {actor ? (
             <Avatar alt="" fallback={actorName.charAt(0).toUpperCase()} src={getFileURL(actor.avatar_url)} size="xl" />
+          ) : (
+            <InboxOutline aria-hidden="true" className="size-5 text-tertiary" />
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">

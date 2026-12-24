@@ -142,14 +142,16 @@ export type TAIMark = { kind: string; person: string; accepted_at: string };
 
 export type TAIWriteAction = "shorter" | "clearer" | "friendlier" | "fix" | "translate" | "answer_client";
 
-export type TAIWritePlace = "comment" | "description" | "page" | "update";
+export type TAIWritePlace = "comment" | "description" | "page" | "update" | "proposal";
 
 export type TAIWritePayload = {
   action: TAIWriteAction;
   html: string;
   language?: string;
   place: TAIWritePlace;
-  project_id: string;
+  /** Not for a proposal, which has no project */
+  project_id?: string;
+  proposal_id?: string;
   work_item_id?: string;
 };
 

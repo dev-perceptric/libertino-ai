@@ -15,6 +15,8 @@ import type { TPortalDocument } from "@plane/types";
 import { LoadErrorRow } from "@/components/common/load-error-row";
 import { PageHead } from "@/components/core/page-title";
 import { useDates } from "@/components/project-overview/helper";
+import { Agreements } from "@/components/proposals/portal/accepted";
+import { useAgreements } from "@/components/proposals/portal/use-portal-proposals";
 // hooks
 import { usePagedList } from "@/hooks/use-paged-list";
 // local imports
@@ -73,10 +75,16 @@ export function PortalDocuments() {
     { pageSize: DOCUMENTS_PER_PAGE }
   );
 
+  const agreements = useAgreements();
+  const hasAgreements = Boolean(agreements.list?.results.length);
+
   const renderContent = () => {
     if (list?.results.length)
       return (
         <div className="flex flex-col items-start gap-3">
+          {hasAgreements && (
+            <h2 className="text-body-sm-semibold text-tertiary">{t("shared_pages.documents.title")}</h2>
+          )}
           <ul className="flex w-full flex-col divide-y divide-subtle overflow-hidden rounded-lg border border-subtle">
             {list.results.map((document) => (
               <DocumentRow key={document.id} document={document} />
@@ -94,6 +102,8 @@ export function PortalDocuments() {
           )}
         </div>
       );
+    // The agreements say enough, or are still on their way
+    if (list && (hasAgreements || agreements.isLoading || agreements.error)) return null;
     if (list)
       return (
         <EmptyStateCompact
@@ -114,7 +124,10 @@ export function PortalDocuments() {
         icon={<PagesOutline className="size-4 text-tertiary" />}
         label={t("shared_pages.documents.title")}
       />
-      <div className="min-h-0 flex-1 overflow-y-auto px-page-x py-6">{renderContent()}</div>
+      <div className="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto px-page-x py-6">
+        <Agreements agreements={agreements} />
+        {renderContent()}
+      </div>
     </>
   );
 }

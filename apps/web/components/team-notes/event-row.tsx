@@ -17,7 +17,22 @@ import { useActivityValue } from "@/components/record-activity/helper";
 // local imports
 import { Moment } from "./moment";
 
-const VERBS = ["created", "updated", "deleted", "started", "joined", "sent", "answered", "person_removed"] as const;
+const VERBS = [
+  "created",
+  "updated",
+  "deleted",
+  "started",
+  "joined",
+  "sent",
+  "answered",
+  "person_removed",
+  "opened",
+  "reminded",
+  "accepted",
+  "declined",
+  "changes_asked",
+  "closed",
+] as const;
 
 /** The fields that have a name here. Anything else only says that something changed. */
 const FIELDS: ReadonlySet<string> = new Set([
@@ -46,7 +61,22 @@ const FIELDS: ReadonlySet<string> = new Set([
   "company_id",
   "job_title",
   "phone",
+  "total",
 ]);
+
+/** What a client does with a proposal. Nobody on the team did it, so there's no name with it. */
+const BY_CLIENT: ReadonlySet<string> = new Set(["opened", "accepted", "declined", "changes_asked"]);
+
+/** Changes of a proposal that have a sentence of their own, by what the field became. */
+const PROPOSAL = "proposal";
+const LINK_EVENTS: Readonly<Record<string, string>> = { off: "link_off", on: "link_on", new: "link_new" };
+
+const getProposalEvent = ({ record_type, verb, changes }: TTimelineEvent): string | undefined => {
+  if (record_type !== PROPOSAL || verb !== "updated") return undefined;
+  const link = changes.find(({ field }) => field === "link");
+  if (link) return LINK_EVENTS[String(link.new)];
+  return changes.some(({ field }) => field === "contact") ? "sent_to_another" : undefined;
+};
 
 /** These only keep an id or nothing at all, so there's no value to show. */
 const WITHOUT_VALUES: ReadonlySet<string> = new Set(["main_contact", "note", "company_id"]);
@@ -102,7 +132,9 @@ export function EventRow(props: { row: TTimelineEvent }) {
   const showValue = useActivityValue();
   // derived values
   const { title } = row;
-  const name = row.by?.name ?? t("record_activity.someone");
+  const isByClient = row.record_type === PROPOSAL && BY_CLIENT.has(row.verb);
+  const name = row.by?.name ?? t(isByClient ? "team_notes.the_client" : "record_activity.someone");
+  const proposalEvent = getProposalEvent(row);
   const verb = VERBS.find((known) => known === row.verb) ?? "updated";
   const step = row.changes.find(({ field }) => field === STEP);
   const known = row.changes.filter(({ field }) => FIELDS.has(field));
@@ -115,11 +147,12 @@ export function EventRow(props: { row: TTimelineEvent }) {
     const words = typeof value === "string" ? WORDS[field]?.[value] : undefined;
     if (words) return t(words);
     if (field === "chance" && value !== null) return t("deals.chance.of", { chance: Number(value) });
-    if (field === "rough_value" && typeof value === "string") return write(value);
+    if ((field === "rough_value" || field === "total") && typeof value === "string") return write(value);
     return showValue(value);
   };
 
   const getSentence = (): string => {
+    if (proposalEvent) return t(`team_notes.events.${proposalEvent}`, { name, title });
     if (step)
       return step.new === null
         ? t("team_notes.events.step_reopened", { name, step: showValue(step.old) })
@@ -146,7 +179,9 @@ export function EventRow(props: { row: TTimelineEvent }) {
         const values = { old: format(field, old), new: format(field, next) };
         return (
           <p key={field} className="text-body-xs-regular break-words text-secondary">
-            {known.length > 1 && <span className="text-tertiary">{t(`team_notes.fields.${field}`)}: </span>}
+            {(known.length > 1 || field === "total") && (
+              <span className="text-tertiary">{t(`team_notes.fields.${field}`)}: </span>
+            )}
             <span className="sr-only">{t("record_activity.from_to", values)}</span>
             <span aria-hidden="true">
               {values.old} <span className="inline-block rtl:rotate-180">→</span> {values.new}
