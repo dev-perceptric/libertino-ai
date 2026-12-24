@@ -34,6 +34,7 @@ from plane.tests.contract.app.deal.test_proposal_answers import said
 from plane.tests.contract.app.deal.test_proposals import of_deal, price_of, url
 from plane.tests.deals import HOURS, offer
 from plane.utils.budget_periods import today_in
+from plane.utils.deals import locked_deal
 from plane.utils.documents import document_bytes
 from plane.utils.modules import turn_off, turn_on
 from plane.utils.proposal_snapshot import take
@@ -311,6 +312,23 @@ class TestTheYes:
             make_planned_invoices()
         [line] = InvoiceLine.objects.all()
         assert (line.amount, line.invoice.state, line.invoice.sent_at) == (Decimal(4000), "draft", None)
+
+    @pytest.mark.parametrize("method", ["put", "delete"])
+    def test_a_plan_saved_a_moment_too_late(self, mia, shop, monkeypatch, method):
+        """The yes came between opening the plan and saving it."""
+        plan(mia, shop)
+
+        def won_while_waiting(*args):
+            deal = locked_deal(*args)
+            Budget.objects.filter(pk=deal.budget_id).update(state="active")
+            return deal
+
+        monkeypatch.setattr("plane.app.views.budget.base.locked_deal", won_while_waiting)
+        answer = mia.call(method, path_of(shop), parts_of((("All of it", "100"),)))
+        assert (answer.status_code, answer.data["error"]) == (
+            *(409, "This deal was won a moment ago. Look at its budget before you change it."),
+        )
+        assert amounts() == FIRST
 
     def test_other_answers_leave_the_plan(self, mia, shop, cleo, sent, signed_in):
         plan(mia, shop)
