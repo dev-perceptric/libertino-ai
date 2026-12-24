@@ -317,7 +317,7 @@
       "refund": "Devolver",
       "refund_hint": "Você mesmo faz a transferência.",
       "credit": "Guardar para a próxima fatura",
-      "credit_hint": "Nós guardamos o valor. Por enquanto, você mesmo o desconta da próxima fatura."
+      "credit_hint": "Nós descontamos da próxima fatura."
     },
     "sent": {
       "sent": "Enviada",

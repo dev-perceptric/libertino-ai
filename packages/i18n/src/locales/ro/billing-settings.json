@@ -179,7 +179,7 @@
       "nobody": "Încă nimeni. Activați „Se ocupă de facturi” pentru cineva.",
       "go_to_people": "Mergeți la Persoane",
       "credit_title": "Plătit în plus",
-      "credit": "Păstrați {amount} pentru următoarea factură. Deocamdată scădeți suma dvs.",
+      "credit": "Păstrați {amount}. Îi scădem din următoarea factură.",
       "missing": {
         "address": "Adăugați adresa lor.",
         "recipient": "Alegeți cine primește facturile lor.",

@@ -123,7 +123,10 @@ export const PlansPage = observer(function PlansPage(props: { workspaceSlug: str
       <ol className="flex flex-col">
         {plan.steps.map(({ days, subject, text }) => (
           <li key={days} className="group/step relative flex gap-3 pb-3 last:pb-0">
-            <span aria-hidden="true" className="absolute start-[4.5px] top-5 -bottom-4 w-px bg-layer-3 group-last/step:hidden" />
+            <span
+              aria-hidden="true"
+              className="absolute start-[4.5px] top-5 -bottom-4 w-px bg-layer-3 group-last/step:hidden"
+            />
             <span aria-hidden="true" className="z-[1] mt-3.5 size-2.5 shrink-0 rounded-full bg-accent-primary" />
             <div className="min-w-0 flex-1">
               <Collapsible trigger={getMoment(days)}>

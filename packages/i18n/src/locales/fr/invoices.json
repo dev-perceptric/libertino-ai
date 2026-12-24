@@ -317,7 +317,7 @@
       "refund": "Le rembourser",
       "refund_hint": "Vous faites le virement vous-même.",
       "credit": "Le garder pour sa prochaine facture",
-      "credit_hint": "Nous gardons le montant en mémoire. Pour l’instant, vous le déduisez vous-même de sa prochaine facture."
+      "credit_hint": "Nous le déduisons de sa prochaine facture."
     },
     "sent": {
       "sent": "Envoyée",

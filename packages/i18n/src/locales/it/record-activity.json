@@ -31,7 +31,17 @@
       "cancelled": "{name} ha annullato l'elemento",
       "opened": "{name} ha aperto l'elemento",
       "credited": "{name} ha stornato l'elemento",
-      "scheduled": "{name} ha programmato l'invio"
+      "scheduled": "{name} ha programmato l'invio",
+      "payment_recorded": "{name} ha registrato un pagamento",
+      "payment_changed": "{name} ha modificato un pagamento",
+      "payment_removed": "{name} ha rimosso un pagamento",
+      "refund_answered": "{name} ha indicato per che cosa era il rimborso",
+      "refunded": "Del denaro è tornato al cliente",
+      "credit_used": "È stato usato del credito per pagare",
+      "written_off": "{name} ha stralciato il resto",
+      "paid": "Ora è pagata",
+      "failed": "Un pagamento non è riuscito",
+      "late": "Ora è in ritardo"
     },
     "types": {
       "work_item": "Elementi di lavoro",
@@ -63,6 +73,7 @@
       "client_contact": "Accesso al portale",
       "invoice": "Creata, inviata o aperta da un cliente",
       "time_week": "Inviate, approvate o rimandate indietro"
-    }
+    },
+    "by_schedule": "da solo"
   }
 }

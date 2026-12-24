@@ -31,7 +31,17 @@
       "cancelled": "{name} cancelou isto",
       "opened": "{name} abriu isto",
       "credited": "{name} creditou isto",
-      "scheduled": "{name} programou o envio"
+      "scheduled": "{name} programou o envio",
+      "payment_recorded": "{name} registrou um pagamento",
+      "payment_changed": "{name} alterou um pagamento",
+      "payment_removed": "{name} removeu um pagamento",
+      "refund_answered": "{name} disse qual foi o motivo do reembolso",
+      "refunded": "O dinheiro voltou para o cliente",
+      "credit_used": "Um crédito foi usado para pagar isto",
+      "written_off": "{name} baixou o resto como perda",
+      "paid": "Isto está pago",
+      "failed": "Um pagamento não foi concluído",
+      "late": "Isto está atrasado agora"
     },
     "types": {
       "work_item": "Itens de trabalho",
@@ -63,6 +73,7 @@
       "client_contact": "Entrada no portal",
       "invoice": "Criada, enviada ou aberta por um cliente",
       "time_week": "Enviadas, aprovadas ou devolvidas"
-    }
+    },
+    "by_schedule": "sozinho"
   }
 }
