@@ -147,7 +147,9 @@ def percent_words(budget, ctx):
 
 def hours_left_words(budget, ctx):
     left = BudgetLook.at(budget, ctx).left_minutes.get(budget.pk)
-    return "" if left is None else duration(max(left, 0))
+    if left is None:
+        return ""
+    return duration(left) if left > 0 else "0h"
 
 
 def margin_words(budget, ctx):

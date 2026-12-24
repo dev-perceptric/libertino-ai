@@ -327,7 +327,7 @@ class TestAPercentage:
         later("2026-12-15T10:05")
         set_hours(entry, 45)
         later("2026-12-15T10:10")
-        assert [text for _, text in told] == ["99, 6m", "112, 0m"]
+        assert [text for _, text in told] == ["99, 6m", "112, 0h"]
 
     def test_it_fires_again_after_it_went_back(self, admin, website, nearly, worked, told, later):
         entry = worked(line_of(website), 32, admin)
@@ -815,7 +815,7 @@ class TestEveryOneOfThem:
         trigger = self.weekly(when("left_minutes", "less", 600))
         add_rule(admin.user, ws, trigger, [tell("budget_owner", text="{name}, {hours_left}")])
         later("2026-12-21T09:00")
-        assert sorted(text for _, text in told) == ["Nine, 9h", "Over, 0m"]
+        assert sorted(text for _, text in told) == ["Nine, 9h", "Over, 0h"]
 
     def test_finished_ones_are_not_in_it(self, admin, ws, three, told, later, finish):
         finish(admin, three[0])

@@ -23,7 +23,7 @@ def test_speed(admin, ws, web, bakery):
     budgets, services, entries = [], [], []
     for number in range(500):
         b = Budget.objects.get(pk=budget.pk)
-        b.pk, b.name, b._state.adding = uuid.uuid4(), f"B{number}", True
+        b.pk, b.name, b.number, b._state.adding = uuid.uuid4(), f"B{number}", number + 100, True
         budgets.append(b)
         s = Service.objects.get(pk=service.pk)
         s.pk, s.budget, s._state.adding = uuid.uuid4(), b, True
