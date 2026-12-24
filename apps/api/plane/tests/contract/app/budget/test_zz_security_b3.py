@@ -133,3 +133,15 @@ def test_duplicate_asset_refuses_a_receipt(admin, person, web, budget):
             answer = getattr(someone, method)(f"/api/assets/file-assets/{asset.asset.name}/")
             assert answer.status_code in (400, 403, 404), (method, answer.status_code)
     assert Expense.objects.get().receipt_id == asset.id and Issue.objects.count() == 0
+
+
+def test_someone_without_money_wipes_the_markup(admin, person, web, budget):
+    omar = person(projects=[web])
+    own = _add(omar, budget)
+    path = f"expenses/{own['id']}/"
+    admin.ok("patch", path, {"markup": "20"})
+    omar.ok("patch", path, {"payer": "us"})
+    omar.ok("patch", path, {"payer": "client"})
+    row = admin.ok("get", path)
+    print("WIPED", row["markup"], row["billable_amount"])
+    assert row["billable_amount"] == "600.00"
