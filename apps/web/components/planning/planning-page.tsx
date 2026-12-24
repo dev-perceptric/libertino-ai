@@ -23,6 +23,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TBooking, TPlanPerson, TPlanPlaceholder } from "@plane/types";
 import { addDays, guessBooking } from "@plane/utils";
 // components
+import { NotPlannedButton, NotPlannedPanel } from "@/components/left-to-plan/not-planned-panel";
 import { PortalLoadError } from "@/components/client-portal/portal/load-states";
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { AppHeader } from "@/components/core/app-header";
@@ -34,6 +35,7 @@ import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useProject } from "@/hooks/store/use-project";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
+import { useProjectBars } from "@/hooks/use-left-to-plan";
 import useLocalStorage from "@/hooks/use-local-storage";
 import { usePlan } from "@/hooks/use-planning";
 import useSize from "@/hooks/use-window-size";
@@ -42,7 +44,7 @@ import { PlanningService } from "@/services/planning.service";
 // local imports
 import type { TNewBooking } from "./board";
 import { Board } from "./board";
-import type { TBookingForm } from "./booking-dialog";
+import type { TBookingForm, TStartBooking } from "./booking-dialog";
 import { BookingDialog } from "./booking-dialog";
 import { exportPlan } from "./export-plan";
 import { HandOverDialog, MoveDialog } from "./hand-over-dialog";
@@ -65,6 +67,7 @@ const PHONE_WIDTH = 768;
 const LOADING_ROWS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
 const NO_PICKS: ReadonlySet<string> = new Set();
 const NOTHING_FOLDED: string[] = [];
+const NO_PROJECTS: string[] = [];
 const TYPING = "input, textarea, select, [contenteditable=true], [role=dialog]";
 
 type TOpen =
@@ -84,6 +87,7 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
   // states
   const [open, setOpen] = useState<TOpen | null>(null);
   const [rowId, setRowId] = useState<string | null>(null);
+  const [isNotPlannedOpen, setIsNotPlannedOpen] = useState(false);
   const [picked, setPicked] = useState(NO_PICKS);
   const [isDeleting, setIsDeleting] = useState(false);
   // refs
@@ -113,6 +117,10 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
   // A list on a phone has its own way to group
   const shownView = useMemo(() => (isPhone ? { ...view, by: "person" as const } : view), [isPhone, view]);
   const rows = usePlanRows(plan, shownView);
+  const { data: projectBars } = useProjectBars(
+    workspaceSlug,
+    rows?.groups?.map(({ project }) => project.id) ?? NO_PROJECTS
+  );
   const foldedProjects = useMemo(() => new Set(folded ?? NOTHING_FOLDED), [folded]);
   const needsProject = Boolean(isAdmin && plan && !plan.projects.some((project) => project.is_open));
   const projectCount = workspaceProjectIds?.length;
@@ -146,7 +154,7 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
     (booking) => !plan?.projects.find(({ id }) => id === booking.project_id)?.only_self
   );
   const openBooking = (booking: TBooking) => setOpen({ kind: "booking", form: { booking } });
-  const openNew = (initial: TNewBooking | null) => setOpen({ kind: "booking", form: { initial } });
+  const openNew = (initial: TStartBooking | null) => setOpen({ kind: "booking", form: { initial } });
   const close = () => setOpen(null);
 
   const handleBook = async ({ rowId: id, project_id, first_day, last_day }: TNewBooking & { project_id: string }) => {
@@ -413,6 +421,7 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
         plan={plan}
         view={view}
         rows={rows}
+        bars={projectBars}
         readerId={reader?.id}
         isDragging={isDragging}
         picked={picked}
@@ -483,6 +492,7 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
                   onClick={handleDownload}
                 />
               )}
+              <NotPlannedButton workspaceSlug={workspaceSlug} onClick={() => setIsNotPlannedOpen(true)} />
               {canBookAnyone && !isPhone && (
                 <Button
                   variant="primary"
@@ -564,6 +574,13 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
             onClose={close}
             onDelete={(booking) => void deleteOne(booking)}
             onPick={(booking) => handlePick(booking, null)}
+          />
+          <NotPlannedPanel
+            isOpen={isNotPlannedOpen}
+            workspaceSlug={workspaceSlug}
+            plan={plan}
+            onBook={({ project_id, line_id }) => openNew({ project_id: project_id ?? undefined, service_id: line_id })}
+            onClose={() => setIsNotPlannedOpen(false)}
           />
           <PersonPanel
             workspaceSlug={workspaceSlug}

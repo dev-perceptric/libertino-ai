@@ -1,0 +1,45 @@
+{
+  "report_history": {
+    "fields": {
+      "name": "tên",
+      "text": "mục đích",
+      "source": "nội dung",
+      "date": "ngày được tính",
+      "period": "khoảng thời gian",
+      "filters": "bộ lọc",
+      "groups": "cách chia nhỏ",
+      "columns": "các cột",
+      "sort": "thứ tự",
+      "chart": "cách hiển thị",
+      "project_id": "dự án",
+      "sharing": "ai có thể mở",
+      "people_count": "những người được chia sẻ",
+      "other": "điều khác"
+    },
+    "schedule": {
+      "every": "tần suất gửi",
+      "weekday": "ngày gửi",
+      "day": "ngày gửi trong tháng",
+      "time": "giờ gửi",
+      "people_count": "ai nhận email",
+      "emails_count": "các địa chỉ email khác",
+      "format": "loại tệp",
+      "skips_empty": "bỏ qua báo cáo trống",
+      "state": "việc gửi",
+      "owner_name": "gửi số liệu của ai"
+    },
+    "filters": "{count, plural, =0 {không có bộ lọc} one {# bộ lọc} other {# bộ lọc}}",
+    "people": "{count, plural, =0 {không ai} one {# người} other {# người}}",
+    "addresses": "{count, plural, =0 {không có} one {# địa chỉ} other {# địa chỉ}}",
+    "not_split": "không chia nhỏ",
+    "no_order": "thứ tự thông thường",
+    "highest_first": "{column}, từ cao xuống thấp",
+    "lowest_first": "{column}, từ thấp lên cao",
+    "hidden_column": "một cột bạn không thể xem",
+    "state": {
+      "on": "bật",
+      "off": "tạm dừng",
+      "stopped": "đã dừng"
+    }
+  }
+}

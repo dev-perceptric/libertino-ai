@@ -13,7 +13,15 @@ from plane.utils.billing import has_address
 from plane.utils.budget import ZERO
 from plane.utils.invoice_sources import unplaced_hours
 from plane.utils.reporting.behind import not_there, ready_behind
-from plane.utils.reporting.money_now import AGES, budgets_to_look_at, open_invoices, ready_now, waiting_drafts
+from plane.utils.reporting.money_now import (
+    AGES,
+    budgets_to_look_at,
+    has_active_budgets,
+    has_sent_invoices,
+    open_invoices,
+    ready_now,
+    waiting_drafts,
+)
 from plane.utils.reporting.questions import (
     MAX_BARS,
     Action,
@@ -59,7 +67,8 @@ def money_bars(reader, key: str, found) -> Chart | None:
         {"key": str(part), "name": names[part], "value": money_data(amount, shown)["amount"]}
         for part, amount in rows[:MAX_BARS]
     ]
-    return Chart("bars", "money", [{"key": key, "points": points}], shown)
+    others = amounts(((currency, amount) for (currency, _), amount in parts.items() if currency != shown), reader)
+    return Chart("bars", "money", [{"key": key, "points": points}], shown, others)
 
 
 class BudgetsToLookAt(Question):
@@ -82,7 +91,10 @@ class BudgetsToLookAt(Question):
             if look.percent
         ]
         chart = Chart("bars", "percent", [{"key": "used", "points": over[:MAX_BARS]}]) if over else None
-        return Answer(self.sentence(looks), columns, rows, chart=chart)
+        if looks or has_active_budgets(reader):
+            return Answer(self.sentence(looks), columns, rows, chart=chart)
+        make = [Action("make_budget", f"/{reader.workspace.slug}/budgets/")] if reader.money.sees_some else []
+        return Answer(Sentence("no_budgets"), columns, rows, actions=make)
 
     @staticmethod
     def row(look, slug):
@@ -184,7 +196,7 @@ class ReadyToInvoice(Question):
         drafts = waiting_drafts(reader)
         if drafts:
             together = amounts(((draft.currency, amount) for draft, amount in drafts), reader)
-            notes.append(Note("drafts", {"amount": together, "count": len(drafts)}, f"/{slug}/invoices/?state=draft"))
+            notes.append(Note("drafts", {"amount": together, "count": len(drafts)}, f"/{slug}/invoices/?tab=drafts"))
         return notes
 
 
@@ -209,6 +221,9 @@ class WhoOwes(Question):
                 Row(str(invoice.id), cells, f"/{slug}/invoices/{invoice.id}/", "late" if row.days_late else None)
             )
         late = [row for row in found if row.days_late]
+        actions = [Action("see_late", f"/{slug}/invoices/?tab=overdue")] if late else []
+        if not found and not has_sent_invoices(reader):
+            actions = [Action("make_invoices", f"/{slug}/invoices/?tab=ready")]
         columns = [Column("client", "text"), Column("number", "text"), Column("due", "date")]
         open_amounts = [(row.invoice.currency, row.left) for row in found]
         overdue = add_up((row.invoice.currency, row.left) for row in late)
@@ -225,14 +240,14 @@ class WhoOwes(Question):
                 "left",
                 ((row.invoice.client_id, row.invoice.client.name, row.invoice.currency, row.left) for row in found),
             ),
-            actions=[Action("remind", f"/{slug}/invoices/?state=overdue")] if late else [],
+            actions=actions,
             more={"ages": self.ages(reader, found)},
         )
 
     @staticmethod
     def sentence(reader, found, late):
         if not found:
-            return Sentence("none")
+            return Sentence("none" if has_sent_invoices(reader) else "no_invoices")
         if not late:
             return Sentence("on_time", {"amount": amounts(((row.invoice.currency, row.left) for row in found), reader)})
         oldest = late[0]

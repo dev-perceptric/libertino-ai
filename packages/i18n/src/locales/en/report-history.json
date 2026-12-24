@@ -1,0 +1,45 @@
+{
+  "report_history": {
+    "fields": {
+      "name": "the name",
+      "text": "what it's for",
+      "source": "what it's about",
+      "date": "which date counts",
+      "period": "the period",
+      "filters": "the filters",
+      "groups": "how it's split",
+      "columns": "the columns",
+      "sort": "the order",
+      "chart": "how it's shown",
+      "project_id": "the project",
+      "sharing": "who can open it",
+      "people_count": "the people it's shared with",
+      "other": "something else"
+    },
+    "schedule": {
+      "every": "how often it's sent",
+      "weekday": "the day it's sent",
+      "day": "the day of the month it's sent",
+      "time": "the time it's sent",
+      "people_count": "who gets the email",
+      "emails_count": "the other email addresses",
+      "format": "the kind of file",
+      "skips_empty": "skipping empty ones",
+      "state": "sending it",
+      "owner_name": "whose numbers are sent"
+    },
+    "filters": "{count, plural, =0 {no filters} one {# filter} other {# filters}}",
+    "people": "{count, plural, =0 {nobody} one {# person} other {# people}}",
+    "addresses": "{count, plural, =0 {none} one {# address} other {# addresses}}",
+    "not_split": "not split",
+    "no_order": "the usual order",
+    "highest_first": "{column}, highest first",
+    "lowest_first": "{column}, lowest first",
+    "hidden_column": "a column you can't see",
+    "state": {
+      "on": "on",
+      "off": "paused",
+      "stopped": "stopped"
+    }
+  }
+}

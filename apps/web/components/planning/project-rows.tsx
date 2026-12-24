@@ -9,8 +9,10 @@ import { chunk } from "lodash-es";
 // plane imports
 import { ChevronDownOutline, ChevronRightOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
-import type { TPlanLength, TPlanProject } from "@plane/types";
+import type { TPlanLength, TPlanProject, TProjectBar } from "@plane/types";
 import { cn, dayNumber, sumLoads } from "@plane/utils";
+// components
+import { ProjectBar, useBarDetails } from "@/components/left-to-plan/project-bar";
 // local imports
 import { getCellId } from "./fill-cells";
 import type { TPlanText } from "./helper";
@@ -29,6 +31,8 @@ type Props = {
   active?: number;
   activeLabel?: string;
   text: TPlanText;
+  /** What's left of its hours that were sold. */
+  bar: TProjectBar | undefined;
 };
 
 /** "Dec 1, 2026 – Jan 15, 2027", or the one day that's known. Null when the project has no dates. */
@@ -51,13 +55,15 @@ const getProjectLine = (project: TPlanProject, first: string, days: number, days
 
 /** The head of a project: its name, when it runs, and its hours per week. */
 export const ProjectRow = memo(function ProjectRow(props: Props) {
-  const { group, index, first, days, span, isFolded, active, activeLabel, text } = props;
+  const { group, index, first, days, span, isFolded, active, activeLabel, text, bar } = props;
   const { project, loads } = group;
   // hooks
   const { t } = useTranslation();
   const getDates = useProjectDates(text);
+  const getBarDetails = useBarDetails();
   // derived values
   const about = [project.name, getDates(project)].filter(Boolean).join(", ");
+  const details = getBarDetails(bar);
   const isByWeek = span === SIX_MONTHS;
   const line = getProjectLine(project, first, days, isByWeek ? DAYS_IN_WEEK : 1);
   const Chevron = isFolded ? ChevronRightOutline : ChevronDownOutline;
@@ -76,9 +82,9 @@ export const ProjectRow = memo(function ProjectRow(props: Props) {
         role="rowheader"
         aria-colindex={1}
         aria-expanded={!isFolded}
-        aria-label={active === -1 ? activeLabel : about}
+        aria-label={active === -1 ? activeLabel : [about, ...details].join(", ")}
         data-name
-        title={`${about}\n${hint}`}
+        title={[about, ...details, hint].join("\n")}
         className={cn(
           "sticky left-0 z-[2] flex w-(--name) shrink-0 cursor-pointer items-center gap-2 border-r border-subtle bg-layer-1 px-3",
           active === -1 && ACTIVE
@@ -89,7 +95,10 @@ export const ProjectRow = memo(function ProjectRow(props: Props) {
           aria-hidden="true"
           className={cn("size-2.5 shrink-0 rounded-full border-4 border-solid", getProjectColor(project.id))}
         />
-        <span className="truncate text-body-xs-semibold text-primary">{project.name}</span>
+        <span className="flex min-w-0 grow flex-col">
+          <span className="truncate text-body-xs-semibold text-primary">{project.name}</span>
+          {bar && <ProjectBar bar={bar} />}
+        </span>
       </div>
       <div role="presentation" className="relative flex">
         {chunk(loads, DAYS_IN_WEEK).map((week, at) => {

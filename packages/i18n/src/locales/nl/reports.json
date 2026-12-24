@@ -140,7 +140,12 @@
       "done_share": "Deel klaar",
       "late_count": "Te laat",
       "waiting_count": "Wacht op de klant",
-      "projects": "Projecten"
+      "projects": "Projecten",
+      "worth": "Waarde",
+      "earned": "Verdiend",
+      "invoiced": "Gefactureerd",
+      "to_invoice": "Klaar om te factureren",
+      "unpaid": "Nog te betalen"
     },
     "values": {
       "none": "Geen",
@@ -200,6 +205,7 @@
       "add_split": "Nog een toevoegen",
       "remove_split": "Verdeling per {name} verwijderen",
       "columns": "Kolommen",
+      "money": "Geld",
       "move_up": "{name} omhoog",
       "move_down": "{name} omlaag",
       "remove_column": "{name} verwijderen",
@@ -289,6 +295,7 @@
       "overlap": "Werk dat twee mensen delen telt voor allebei, dus de rijen kunnen samen meer zijn dan het totaal.",
       "overlap_label": "Werk met twee labels telt voor allebei, dus de rijen kunnen samen meer zijn dan het totaal.",
       "hidden": "Je hebt geen toegang tot dit getal",
+      "hidden_amounts": "{count, plural, one {In dit rapport staat een bedrag dat je niet kunt zien.} other {In dit rapport staan # bedragen die je niet kunt zien.}}",
       "behind": "{name}, {column}: {value}. Bekijk wat erachter zit",
       "rows": "{shown} van {count, plural, one {# rij} other {# rijen}}",
       "show_more": "Meer tonen",
@@ -347,6 +354,7 @@
     },
     "download": {
       "action": "Downloaden",
+      "pdf": "PDF",
       "xlsx": "Excel",
       "csv": "CSV",
       "failed": "Het bestand is niet gemaakt",
@@ -409,6 +417,7 @@
       "stop_failed": "Het wordt nog steeds verstuurd",
       "outside_title": "Dit buiten je team versturen?",
       "outside_description": "De cijfers die jij kunt zien gaan naar {emails}, ook het werk voor alle klanten in dit rapport. Een e-mail kun je niet terughalen.",
+      "outside_amounts": "In dit rapport staan bedragen. Iedereen naar wie je het stuurt, ziet ze.",
       "outside_action": "Naar hen versturen",
       "outside_back": "Terug",
       "needs_confirming": "Iemand heeft het sindsdien gewijzigd. Controleer de cijfers en bevestig dan dat ze weg mogen.",
@@ -416,8 +425,8 @@
       "unsaved_changes": "Je laatste wijzigingen zijn niet opgeslagen, dus ze staan nog niet in de e-mail.",
       "waits": "Dit rapport wordt nu niet buiten je team verstuurd",
       "check": "Controleren en bevestigen",
-      "admin_confirms": "Een beheerder moet de cijfers controleren en bevestigen voordat het weer buiten je team gaat.",
-      "also_to": "Het gaat ook naar {emails}. Alleen beheerders kunnen deze adressen wijzigen.",
+      "admin_confirms": "Iemand die alle bedragen ziet, zoals een beheerder, moet de cijfers controleren en bevestigen voordat het weer buiten je team gaat.",
+      "also_to": "Het gaat ook naar {emails}. Alleen mensen die alle bedragen zien, kunnen deze adressen wijzigen.",
       "stop_title": "Stoppen met dit rapport versturen?",
       "stop_description": "Hoe vaak het weggaat en wie het krijgt, wordt gewist. Pauzeer het als je later weer verder wilt."
     },

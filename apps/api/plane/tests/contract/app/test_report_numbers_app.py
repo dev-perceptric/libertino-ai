@@ -28,7 +28,7 @@ from plane.tests.factories import ProjectMemberFactory, UserFactory
 from plane.utils.reporting.catalog import SOURCES
 from plane.utils.reporting.definition import clean_definition
 from plane.utils.reporting.periods import ReportError
-from plane.utils.reporting.query import Reader, all_rows, count_rows, report_records, run_report
+from plane.utils.reporting.query import Reader, ReportRun, all_rows, count_rows, report_records, run_report
 from plane.utils.reporting.words import WORDS
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -505,14 +505,14 @@ class TestRows:
     def test_all_rows_are_the_lowest_level(self, agency, tess):
         reader = Reader(tess, agency, TODAY, 1)
         definition = clean_definition(_define("hours", ["minutes"], ["client", "person"]), reader)
-        rows = list(all_rows(definition, reader))
+        rows = list(all_rows(ReportRun(definition, reader)))
         assert rows == [row for row in run_report(definition, reader, limit=200)["rows"] if row["level"] == 2]
         assert count_rows(definition, reader) == len(rows) == 6
         plain = clean_definition(_define("hours", ["date", "label", "minutes"]), reader)
-        assert list(all_rows(plain, reader)) == run_report(plain, reader, limit=200)["rows"]
+        assert list(all_rows(ReportRun(plain, reader))) == run_report(plain, reader, limit=200)["rows"]
         assert count_rows(plain, reader) == 11
         projects = clean_definition(_define("projects", ["project", "minutes"]), reader)
-        assert count_rows(projects, reader) == len(list(all_rows(projects, reader))) == 5
+        assert count_rows(projects, reader) == len(list(all_rows(ReportRun(projects, reader)))) == 5
 
 
 class TestCharts:
@@ -706,14 +706,20 @@ class TestAccess:
             assert not re.search(r"\b600\b", text)
 
     def test_a_hidden_number_never_shapes_the_answer(self, agency, tess, monkeypatch):
-        """Money comes later. The rule that hides it is here already."""
+        """For someone who doesn't see all money."""
+        agency.workspace_member.filter(member=tess).update(role=15)
         source = SOURCES["hours"]
         numbers = tuple(
             replace(number, who="money") if number.key == "minutes" else number for number in source.numbers
         )
         plain = _define("hours", ["minutes", "entries"], ["client"], chart={"kind": "bars", "column": "minutes"})
         monkeypatch.setitem(SOURCES, "hours", replace(source, numbers=numbers))
-        answer = _run({**plain, "sort": {"column": "minutes", "descending": False}}, tess, agency)
+        plain = {**plain, "sort": {"column": "minutes", "descending": False}}
+        # An order would tell too. A report that was saved like that still opens
+        with pytest.raises(ReportError, match="numbers you don't have access to"):
+            _run(plain, tess, agency)
+        reader = Reader(tess, agency, TODAY, 1)
+        answer = run_report(clean_definition(plain, reader, kept=plain), reader)
         assert [(column["key"], column["is_hidden"]) for column in answer["columns"]] == [
             ("minutes", True),
             ("entries", False),
@@ -727,7 +733,6 @@ class TestAccess:
         share = _run(_define("hours", ["billable_share"], ["client"]), tess, agency)
         assert share["columns"][0]["is_hidden"] and share["totals"] == {}
         assert _run(_define("projects", ["minutes"]), tess, agency)["columns"][0]["is_hidden"]
-        reader = Reader(tess, agency, TODAY, 1)
         for call in (
             lambda: _run(_define("hours", ["entries"], filters=[("minutes", "more", 60)]), tess, agency),
             lambda: report_records(plain, reader, [], "minutes"),
@@ -774,7 +779,9 @@ class TestWhatIsBehindIt:
     def test_each_cell_matches_the_sum_of_its_list(self, agency, tess, definition):
         reader = Reader(tess, agency, TODAY, 1)
         definition = clean_definition({**definition}, reader)
-        numbers = {number.key: number for number in SOURCES[definition["source"]].numbers}
+        # Amounts have tests of their own in ``test_money_columns.py``
+        source = SOURCES[definition["source"]]
+        numbers = {number.key: number for number in source.numbers if number.kind != "money"}
         answer = run_report(definition, reader, limit=200)
         cells = [([], answer["totals"])] + [(row["keys"], row["values"]) for row in answer["rows"][:40]]
         checked = 0

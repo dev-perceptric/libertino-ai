@@ -33,7 +33,6 @@ from plane.utils.budget_periods import today_in
 from plane.utils.client_portal import ClientStatus, client_status, portal_settings_data, visible_client_items
 from plane.utils.milestones import visible_milestones
 from plane.utils.modules import module_on
-from plane.utils.payments import settled
 from plane.utils.portal_budget import (
     ClientLine,
     client_line_data,
@@ -43,7 +42,7 @@ from plane.utils.portal_budget import (
     shown_minutes,
     visible_budgets,
 )
-from plane.utils.portal_invoices import client_invoices, client_row
+from plane.utils.portal_invoices import client_invoices, client_row, standings
 
 PARTS = ("done", "coming", "milestones", "reviews", "hours", "invoices")
 # Only for people at the client who handle invoices
@@ -235,13 +234,14 @@ class Contents:
             ours = Q(budget__in=self.report.budget_ids)
             invoices = invoices.filter(Exists(lines.filter(ours)), ~Exists(lines.exclude(ours)))
         invoices = list(invoices.order_by("date", "number"))
-        paid = settled([invoice for invoice in invoices if invoice.kind == InvoiceKind.INVOICE])
+        stands = standings([invoice for invoice in invoices if invoice.kind == InvoiceKind.INVOICE])
         named = ("id", "kind", "number", "date", "due_date", "currency", "total", "still_to_pay", "state")
+        # Only when it's so: a payment on its way, or one that went back and isn't explained yet
+        sometimes = ("corrects_number", "on_its_way", "is_on_hold")
         rows = []
         for invoice in invoices:
-            row = client_row(invoice, paid.get(invoice.id), self.today)
-            row = {**{key: row[key] for key in named}, "corrects_number": row["corrects_number"]}
-            rows.append({key: value for key, value in row.items() if value is not None})
+            row = client_row(invoice, stands.get(invoice.id), self.today)
+            rows.append({key: row[key] for key in (*named, *sometimes) if row[key] not in (None, False)})
         return rows
 
 

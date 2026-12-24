@@ -8,7 +8,6 @@ import { useCallback } from "react";
 // plane imports
 import { useTranslation } from "@plane/i18n";
 import type {
-  TChartKind,
   TChartMeasure,
   TChartSplit,
   TDashboardChart,
@@ -20,13 +19,13 @@ import type {
 import { getIntlLocale, parseDay, useDuration } from "@/components/time-tracking/helper";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
+// local imports
+import { MEASURES, getKinds } from "./measures";
 
 const NOTHING = "–";
 
 export const COLUMNS = 4;
 export const MAX_CHARTS = 30;
-
-export const MEASURES: TChartMeasure[] = ["open", "waiting", "late", "done", "hours", "worth"];
 
 export const isReportChart = (chart: TDashboardItem): chart is TDashboardReportChart => "report_id" in chart;
 
@@ -39,26 +38,13 @@ export const NEW_CHART: Omit<TDashboardChart, "id"> = {
   width: 2,
 };
 
-/** What a count can be split by. The server refuses the rest. */
-export const getSplits = (measure: TChartMeasure): TChartSplit[] => [
-  "",
-  "client",
-  "person",
-  "project",
-  ...(measure === "open" ? (["status"] as const) : []),
-  ...(measure === "done" || measure === "hours" || measure === "worth" ? (["week"] as const) : []),
-];
-
-export const getKinds = (split: TChartSplit): TChartKind[] => {
-  if (!split) return ["number"];
-  return split === "week" ? ["line", "bars"] : ["bars", "donut"];
-};
+export const getSplits = (measure: TChartMeasure): TChartSplit[] => ["", ...MEASURES[measure].splits];
 
 /** The chart after a change, with the choices that don't fit anymore replaced by ones that do. */
 export const changeChart = (chart: TDashboardChart, change: Partial<TDashboardChart>): TDashboardChart => {
   const next = { ...chart, ...change };
   if (!getSplits(next.measure).includes(next.split)) next.split = "";
-  const kinds = getKinds(next.split);
+  const kinds = getKinds(next.measure, next.split);
   if (!kinds.includes(next.kind)) next.kind = kinds[0];
   return next;
 };
@@ -74,8 +60,9 @@ export const moveChart = (charts: TDashboardItem[], id: string, targetId: string
   return [...rest.slice(0, position), chart, ...rest.slice(position)];
 };
 
-// These count this month, unless the whole dashboard has a period
-const DATED = new Set<TChartMeasure>(["done", "hours", "worth"]);
+/** The words for what a chart counts. "This month" is only right when there's no other period. */
+export const getCountKey = (measure: TChartMeasure, hasPeriod: boolean): string =>
+  `dashboards.${hasPeriod && MEASURES[measure].isDated ? "in_period" : "measure"}.${measure}`;
 
 /** The name someone gave a chart, or else what it counts. */
 export const useChartTitle = () => {
@@ -83,9 +70,10 @@ export const useChartTitle = () => {
   return useCallback(
     ({ name, measure, split }: Pick<TDashboardChart, "name" | "measure" | "split">, hasPeriod = false) => {
       if (name.trim()) return name;
-      const count = `dashboards.${hasPeriod && DATED.has(measure) ? "in_period" : "measure"}.${measure}`;
-      if (!split) return t(count);
-      if (split === "week") return t(`dashboards.by_week.${measure}`);
+      const count = getCountKey(measure, hasPeriod);
+      // The list is called what it counts
+      if (!split || measure === "attention") return t(count);
+      if (split === "week" || split === "month") return t(`dashboards.by_${split}.${measure}`);
       return t("dashboards.title_split", {
         // "Waiting for client by client" would read oddly
         measure: t(measure === "waiting" ? "dashboards.waiting_work" : count),
@@ -96,22 +84,26 @@ export const useChartTitle = () => {
   );
 };
 
-/** Hours, money or a plain number, in the reader's language. */
+/** Hours, money, a percentage or a plain number, in the reader's language. */
 export const useChartValue = (measure: TChartMeasure) => {
   const { currentLocale } = useTranslation();
   const { currentWorkspace } = useWorkspace();
   const formatDuration = useDuration();
   const currency = currentWorkspace?.currency ?? "USD";
+  const { unit } = MEASURES[measure];
   return useCallback(
     (value: number | null) => {
       if (value === null) return NOTHING;
-      if (measure === "hours") return formatDuration(value);
+      if (unit === "minutes") return formatDuration(value);
+      const locale = getIntlLocale(currentLocale);
+      if (unit === "percent")
+        return new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(value / 100);
       return new Intl.NumberFormat(
-        getIntlLocale(currentLocale),
-        measure === "worth" ? { style: "currency", currency, maximumFractionDigits: 0 } : {}
+        locale,
+        unit === "money" ? { style: "currency", currency, maximumFractionDigits: 0 } : {}
       ).format(value);
     },
-    [measure, formatDuration, currentLocale, currency]
+    [unit, formatDuration, currentLocale, currency]
   );
 };
 
@@ -121,18 +113,19 @@ export const useShortChartValue = (measure: TChartMeasure) => {
   const formatValue = useChartValue(measure);
   const { currentWorkspace } = useWorkspace();
   const currency = currentWorkspace?.currency ?? "USD";
+  const { unit } = MEASURES[measure];
   return useCallback(
     (value: number | null) => {
       if (value === null) return NOTHING;
       const locale = getIntlLocale(currentLocale);
-      if (measure === "hours" && (value === 0 || value >= 60))
+      if (unit === "minutes" && (value === 0 || value >= 60))
         return new Intl.NumberFormat(locale, {
           style: "unit",
           unit: "hour",
           unitDisplay: "narrow",
           maximumFractionDigits: 1,
         }).format(value / 60);
-      if (measure === "worth" && value >= 10000)
+      if (unit === "money" && value >= 10000)
         return new Intl.NumberFormat(locale, {
           style: "currency",
           currency,
@@ -141,7 +134,7 @@ export const useShortChartValue = (measure: TChartMeasure) => {
         }).format(value);
       return formatValue(value);
     },
-    [measure, formatValue, currentLocale, currency]
+    [unit, formatValue, currentLocale, currency]
   );
 };
 
@@ -150,12 +143,14 @@ export const useRowLabel = (split: TChartSplit) => {
   const { t, currentLocale } = useTranslation();
   return useCallback(
     ({ key, name }: Pick<TReportBar, "key" | "name">) => {
-      if (split === "week")
-        return new Intl.DateTimeFormat(getIntlLocale(currentLocale), { day: "numeric", month: "short" }).format(
-          parseDay(String(key ?? ""))
-        );
+      if (split === "week" || split === "month")
+        return new Intl.DateTimeFormat(
+          getIntlLocale(currentLocale),
+          split === "week" ? { day: "numeric", month: "short" } : { month: "short", year: "numeric" }
+        ).format(parseDay(String(key ?? "")));
       if (split === "status") return t(`project_overview.progress.${key}`);
       if (key) return name ?? "";
+      if (split === "project") return t("budgets.list.no_project");
       return split === "person" ? t("dashboards.nobody") : t("time.report.no_client");
     },
     [split, t, currentLocale]

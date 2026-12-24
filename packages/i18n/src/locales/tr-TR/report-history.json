@@ -1,0 +1,45 @@
+{
+  "report_history": {
+    "fields": {
+      "name": "Ad",
+      "text": "Ne işe yaradığı",
+      "source": "Neyle ilgili olduğu",
+      "date": "Hangi tarihin sayıldığı",
+      "period": "Dönem",
+      "filters": "Filtreler",
+      "groups": "Döküm",
+      "columns": "Sütunlar",
+      "sort": "Sıralama",
+      "chart": "Nasıl gösterildiği",
+      "project_id": "Proje",
+      "sharing": "Kimlerin açabildiği",
+      "people_count": "Paylaşılan kişiler",
+      "other": "Başka bir şey"
+    },
+    "schedule": {
+      "every": "Ne sıklıkla gönderildiği",
+      "weekday": "Gönderim günü",
+      "day": "Ayın gönderim günü",
+      "time": "Gönderim saati",
+      "people_count": "E-postayı kimlerin aldığı",
+      "emails_count": "Diğer e-posta adresleri",
+      "format": "Dosya türü",
+      "skips_empty": "Boş olanları atlama",
+      "state": "Gönderim",
+      "owner_name": "Kimin sayılarının gönderildiği"
+    },
+    "filters": "{count, plural, =0 {filtre yok} one {# filtre} other {# filtre}}",
+    "people": "{count, plural, =0 {kimse} one {# kişi} other {# kişi}}",
+    "addresses": "{count, plural, =0 {yok} one {# adres} other {# adres}}",
+    "not_split": "bölünmemiş",
+    "no_order": "her zamanki sıra",
+    "highest_first": "{column}, en yüksekten başlayarak",
+    "lowest_first": "{column}, en düşükten başlayarak",
+    "hidden_column": "göremediğiniz bir sütun",
+    "state": {
+      "on": "açık",
+      "off": "duraklatıldı",
+      "stopped": "durduruldu"
+    }
+  }
+}

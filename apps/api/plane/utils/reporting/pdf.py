@@ -18,7 +18,7 @@ TOO_MANY_ROWS = f"A PDF holds {MAX_PDF_ROWS:,} rows. Pick Excel or CSV for all o
 TOO_LONG_FOR_PDF = "This report is too long for a PDF. Pick Excel or CSV."
 NOT_NOW = "We can't make a PDF right now. Pick Excel or CSV, or try again in a while."
 
-KINDS = {"count": "number", "hours": "number", "minutes": "minutes", "share": "share", "date": "date", "time": "time"}
+KINDS = {"count": "number", "hours": "number", **{kind: kind for kind in ("minutes", "share", "money", "date", "time")}}
 
 
 def draw_report(workspace, data, language):
@@ -44,7 +44,8 @@ def report_data(run, name, words):
         "first": run.period and run.period.start,
         "last": run.period and run.period.end,
         "today": run.reader.today,
-        "filters": [_filter_data(run, row, words) for row in run.definition["filters"]],
+        # They can name another client, which nobody outside the team may read
+        "filters": [_filter_data(run, row, words) for row in run.definition["filters"] if not run.reader.is_outside],
         "chart": _chart_data(run, run.chart(tree), words),
         "columns": _columns(run, table),
         "rows": [_cells(table.row(row)) for row in rows],
@@ -62,7 +63,7 @@ def _columns(run, table):
 
 
 def _cells(values):
-    return [value if value is None or isinstance(value, (str, int, float)) else float(value) for value in values]
+    return [value if value is None or isinstance(value, (str, int, float, list)) else float(value) for value in values]
 
 
 def _filter_data(run, row, words):
@@ -104,6 +105,10 @@ def _chart_data(run, chart, words):
         "total": chart["total"],
         "bars": [{**bar(row), "parts": [bar(part, 1) for part in row["parts"]]} for row in chart["rows"]],
     }
+    if number.kind == "money":
+        data["currency"] = run.own_currency
+        if chart.get("others"):
+            data["others"] = chart["others"]
     if kinds[0][1] == "time":
         data["time"] = kinds[0][0]
     if chart["rest"]:

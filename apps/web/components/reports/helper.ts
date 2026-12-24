@@ -8,6 +8,7 @@ import { useCallback, useMemo } from "react";
 // plane imports
 import { useTranslation } from "@plane/i18n";
 import type {
+  TAmount,
   TReportCell,
   TReportChartKind,
   TReportDays,
@@ -23,6 +24,10 @@ import type {
 } from "@plane/types";
 // components
 import { getIntlLocale, parseDay, useDuration } from "@/components/time-tracking/helper";
+// hooks
+import { useWorkspace } from "@/hooks/store/use-workspace";
+// helpers
+import { formatCurrency } from "@/helpers/currency.helper";
 
 export const MAX_GROUPS = 3;
 export const MAX_COLUMNS = 12;
@@ -45,10 +50,15 @@ export const PERIODS: TReportPeriodKey[] = [
 ];
 
 const DEFAULT_PERIOD: TReportPeriodKey = "this_month";
+/** Only for people who see every amount */
+const AMOUNTS = new Set(["worth", "earned", "invoiced", "to_invoice", "unpaid"]);
 const TIME_GROUPS = new Set(["day", "week", "month", "quarter", "year"]);
 const CHOICE_KINDS = new Set<TReportFieldKind>(["priority", "state_group", "health"]);
 
 export const isTimeGroup = (group: string | undefined) => TIME_GROUPS.has(group ?? "");
+
+export const hasAmounts = ({ columns }: Pick<TReportDefinition, "columns">): boolean =>
+  columns.some((column) => AMOUNTS.has(column));
 
 // Definitions
 
@@ -162,6 +172,8 @@ export const useFieldLabel = () => {
 
 const useFormats = () => {
   const { currentLocale } = useTranslation();
+  const { currentWorkspace } = useWorkspace();
+  const currency = currentWorkspace?.currency ?? "USD";
   return useMemo(() => {
     const locale = getIntlLocale(currentLocale);
     const inWords = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, options);
@@ -183,8 +195,15 @@ const useFormats = () => {
         maximumFractionDigits: 1,
       }),
       compact: new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }),
+      money: new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 0 }),
+      shortMoney: new Intl.NumberFormat(locale, {
+        style: "currency",
+        currency,
+        notation: "compact",
+        maximumFractionDigits: 0,
+      }),
     };
-  }, [currentLocale]);
+  }, [currentLocale, currency]);
 };
 
 /** "November 1 – 30, 2026" */
@@ -204,32 +223,46 @@ export const useDayText = () => {
 
 const HOUR = 60;
 
-/** A number the way its kind is written: hours, a share or a count. */
+/** A number the way its kind is written: hours, a share, a count, or money in the workspace's own currency. */
 export const useNumberText = () => {
-  const { number, percent } = useFormats();
+  const { number, percent, money } = useFormats();
   const formatDuration = useDuration();
   return useCallback(
     (kind: TReportFieldKind, value: number | null | undefined) => {
       if (value === null || value === undefined) return NOTHING;
       if (kind === "minutes") return formatDuration(value);
       if (kind === "hours") return formatDuration(value * HOUR);
+      if (kind === "money") return money.format(value);
       return (kind === "share" ? percent : number).format(value);
     },
-    [formatDuration, number, percent]
+    [formatDuration, money, number, percent]
   );
 };
 
 /** The same for tight spots in a chart: "10.5h", "1.2K". */
 export const useShortNumberText = () => {
-  const { shortHours, compact } = useFormats();
+  const { shortHours, compact, shortMoney } = useFormats();
   const getNumberText = useNumberText();
   return useCallback(
     (kind: TReportFieldKind, value: number | null | undefined) => {
       if (value && kind === "minutes" && value >= HOUR) return shortHours.format(value / HOUR);
       if (value && kind === "count" && value >= 10_000) return compact.format(value);
+      if (value && kind === "money" && value >= 10_000) return shortMoney.format(value);
       return getNumberText(kind, value);
     },
-    [compact, getNumberText, shortHours]
+    [compact, getNumberText, shortHours, shortMoney]
+  );
+};
+
+export const isAmounts = (value: unknown): value is TAmount[] =>
+  Array.isArray(value) && value.every((item) => typeof item === "object" && item !== null && "currency" in item);
+
+/** An amount in each currency, because different ones are never added up. */
+export const useAmountTexts = () => {
+  const { locale } = useFormats();
+  return useCallback(
+    (amounts: TAmount[]) => amounts.map(({ amount, currency }) => formatCurrency(amount, currency, locale)),
+    [locale]
   );
 };
 
@@ -238,16 +271,18 @@ export const useCellText = () => {
   const { t } = useTranslation();
   const { date } = useFormats();
   const getNumberText = useNumberText();
+  const getAmountTexts = useAmountTexts();
   return useCallback(
     (kind: TReportFieldKind, value: TReportCell | undefined): string => {
       if (value === null || value === undefined || value === "") return NOTHING;
+      if (isAmounts(value)) return getAmountTexts(value).join(" + ") || NOTHING;
       if (Array.isArray(value)) return value.join(", ") || NOTHING;
       if (typeof value === "boolean") return t(value ? "reports.values.yes" : "reports.values.no");
       if (typeof value === "number") return getNumberText(kind, value);
       if (kind === "date") return date.format(parseDay(value));
       return CHOICE_KINDS.has(kind) ? t(`reports.values.${kind}.${value}`) : value;
     },
-    [t, date, getNumberText]
+    [t, date, getAmountTexts, getNumberText]
   );
 };
 
@@ -446,7 +481,7 @@ const FIELDS = [
   "date client project person project_lead made_by work_item note is_billable is_late is_shared is_archived",
   "state state_group priority label health start_date due_date created_at completed_at monthly_hours",
   "day week month quarter year minutes billable_minutes billable_share entries open_count done_count done_share",
-  "late_count waiting_count",
+  "late_count waiting_count worth earned invoiced to_invoice unpaid",
 ]
   .join(" ")
   .split(" ");
@@ -469,6 +504,8 @@ export const useFileWords = (): Record<string, string> => {
         ),
         ...Object.entries(NOTHING_LABELS).map(([kind, label = ""]) => [`none.${kind}`, t(label)]),
         ...["none", "yes", "no", "total"].map((key) => [key, t(`reports.values.${key}`)]),
+        // For a filter by something this person can't see
+        ...THINGS.map((kind) => [`hidden.${kind}`, t(`reports.filter.hidden_${kind}`)]),
       ]),
     [t]
   );

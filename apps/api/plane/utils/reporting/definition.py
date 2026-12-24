@@ -35,8 +35,8 @@ def clean_definition(data, reader, kept=None):
         "filters": _filters(data, source, reader, kept or {}),
         "groups": groups,
         "columns": columns,
-        "sort": _sort(data, source, columns),
-        "chart": _chart(data, source, groups, columns),
+        "sort": _sort(data, source, reader, columns, kept or {}),
+        "chart": _chart(data, source, reader, groups, columns, kept or {}),
     }
 
 
@@ -98,13 +98,20 @@ def _columns(data, source, groups):
     return columns
 
 
-def _sort(data, source, columns):
+def _may_use(source, reader, column, kept):
+    """An order or a chart says something about a number too. What was saved like that stays, and doesn't show."""
+    return kept.get("column") == column or reader.sees(source, source.column(column))
+
+
+def _sort(data, source, reader, columns, kept):
     sort = data.get("sort") or {}
     if not sort:
         return {}
     column = sort.get("column") if isinstance(sort, dict) else None
     if column not in columns:
         raise ReportError("Sort by one of the columns in your report.", "sort")
+    if not _may_use(source, reader, column, kept.get("sort") or {}):
+        raise ReportError(NO_ACCESS, "sort", status=403)
     descending = sort.get("descending", True)
     if not isinstance(descending, bool):
         raise ReportError("Pick which way to sort.", "sort")
@@ -114,7 +121,7 @@ def _sort(data, source, columns):
     return {"column": column, "descending": descending}
 
 
-def _chart(data, source, groups, columns):
+def _chart(data, source, reader, groups, columns, kept):
     chart = data.get("chart") or {"kind": "table"}
     kind = chart.get("kind") if isinstance(chart, dict) else None
     if kind == "table":
@@ -124,6 +131,8 @@ def _chart(data, source, groups, columns):
     column = chart.get("column")
     if column not in columns or source.number(column) is None:
         raise ReportError("Pick the number to show. It has to be a column in your report.", "chart")
+    if not _may_use(source, reader, column, kept.get("chart") or {}):
+        raise ReportError(NO_ACCESS, "chart", status=403)
     if kind not in charts_for(source, groups, column):
         raise ReportError("This chart doesn't fit your report. Pick another one.", "chart")
     return {"kind": kind, "column": column}
@@ -218,6 +227,8 @@ def with_page(definition, page):
     ignored = []
     definition = {**definition}
     chart_number = source.number(definition["chart"].get("column") or "")
+    shown = [chart_number] if chart_number else [source.number(key) for key in definition["columns"]]
+    amounts = [number for number in shown if number and number.kind == "money"]
     follows = bool(definition["date"]) and not (chart_number and is_about_now(source, chart_number))
     if page.get("period"):
         if definition["date"]:
@@ -237,6 +248,8 @@ def with_page(definition, page):
             *definition.get(part, []),
             {"field": field, "op": "is", "value": [value and str(value) for value in page[field]]},
         ]
+        if limits_numbers and any(field not in number.follows for number in amounts):
+            ignored.append(field)
     if page.get("compare") and (not follows or definition["chart"]["kind"] == "table"):
         ignored.append("compare")
     return definition, ignored

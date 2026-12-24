@@ -34,7 +34,14 @@ const FOOTER_GAP = 24;
 const PAGE_NUMBER_WIDTH = 110;
 
 const styles = StyleSheet.create({
-  page: { paddingTop: 48, paddingHorizontal: 48, fontSize: TEXT_SIZE, color: INK },
+  page: {
+    paddingTop: 48,
+    paddingHorizontal: 48,
+    fontSize: TEXT_SIZE,
+    color: INK,
+    // Every digit as wide as the others. By itself Inter pulls the comma of 27,159.00 under the 7
+    fontFeatureSettings: ["tnum"],
+  },
   // A line height counts from the font size beside it, never from an inherited one
   content: { fontSize: TEXT_SIZE, lineHeight: 1.45 },
   header: { flexDirection: "row", marginBottom: 28 },

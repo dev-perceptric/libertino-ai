@@ -140,7 +140,12 @@
       "done_share": "Quota completata",
       "late_count": "In ritardo",
       "waiting_count": "In attesa del cliente",
-      "projects": "Progetti"
+      "projects": "Progetti",
+      "worth": "Valore",
+      "earned": "Guadagnato",
+      "invoiced": "Fatturato",
+      "to_invoice": "Da fatturare",
+      "unpaid": "Ancora da pagare"
     },
     "values": {
       "none": "Nessuno",
@@ -200,6 +205,7 @@
       "add_split": "Aggiungi un'altra",
       "remove_split": "Rimuovi la suddivisione per {name}",
       "columns": "Colonne",
+      "money": "Denaro",
       "move_up": "Sposta su {name}",
       "move_down": "Sposta giù {name}",
       "remove_column": "Rimuovi {name}",
@@ -289,6 +295,7 @@
       "overlap": "Il lavoro condiviso da due persone conta per entrambe, quindi la somma delle righe può superare il totale.",
       "overlap_label": "Il lavoro con due etichette conta per entrambe, quindi la somma delle righe può superare il totale.",
       "hidden": "Non ha accesso a questo numero",
+      "hidden_amounts": "{count, plural, one {Questo report contiene un importo che non può vedere.} many {Questo report contiene # importi che non può vedere.} other {Questo report contiene # importi che non può vedere.}}",
       "behind": "{name}, {column}: {value}. Veda cosa c'è dietro",
       "rows": "{shown} di {count, plural, one {# riga} many {# righe} other {# righe}}",
       "show_more": "Mostra altro",
@@ -347,6 +354,7 @@
     },
     "download": {
       "action": "Scarica",
+      "pdf": "PDF",
       "xlsx": "Excel",
       "csv": "CSV",
       "failed": "Il file non è stato creato",
@@ -409,6 +417,7 @@
       "stop_failed": "Viene ancora inviato",
       "outside_title": "Inviare fuori dal Suo team?",
       "outside_description": "I numeri che Lei può vedere arriveranno a {emails}, compreso il lavoro per tutti i clienti di questo report. Un'email inviata non si può riprendere.",
+      "outside_amounts": "Questo report contiene importi. Li vedranno tutte le persone a cui lo invia.",
       "outside_action": "Invia a loro",
       "outside_back": "Indietro",
       "needs_confirming": "Qualcuno lo ha modificato da quando è stato approvato. Controlli i numeri, poi confermi che possono partire.",
@@ -416,8 +425,8 @@
       "unsaved_changes": "Le ultime modifiche non sono salvate, quindi non sono ancora nell'email.",
       "waits": "Al momento questo report non viene inviato fuori dal Suo team",
       "check": "Controlla e conferma",
-      "admin_confirms": "Un amministratore deve controllare i numeri e confermare prima che esca di nuovo dal Suo team.",
-      "also_to": "Viene inviato anche a {emails}. Solo gli amministratori possono modificare questi indirizzi.",
+      "admin_confirms": "Qualcuno che vede tutti gli importi, come un amministratore, deve controllare i numeri e confermare prima che esca di nuovo dal Suo team.",
+      "also_to": "Viene inviato anche a {emails}. Solo chi vede tutti gli importi può modificare questi indirizzi.",
       "stop_title": "Interrompere l'invio di questo report?",
       "stop_description": "La frequenza di invio e i destinatari andranno persi. Lo metta in pausa se vuole riprendere più avanti."
     },

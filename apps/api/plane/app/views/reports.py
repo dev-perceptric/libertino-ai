@@ -41,10 +41,11 @@ from plane.db.models import (
 from plane.utils.activity import changes_between, record_activity
 from plane.utils.client_portal import person_name
 from plane.utils.modules import NeedsModule
+from plane.utils.money import Money
 from plane.utils.reporting.answers import asked_definition, job_key, records_answer, run_or_start_job
 from plane.utils.reporting.catalog import catalog_for
 from plane.utils.reporting.definition import MAX_VALUES, clean_definition
-from plane.utils.reporting.export import download_link, file_or_export
+from plane.utils.reporting.export import download_link, file_or_export, sees_file
 from plane.utils.reporting.files import CONTENT_TYPES
 from plane.utils.reporting.periods import COMPARES, ReportError
 from plane.utils.reporting.query import Reader
@@ -236,6 +237,8 @@ def told_changes(before, after):
         if change.field in COUNTED
         else change
         for change in changes_between(before, after)
+        # A first schedule without addresses changes nothing about them
+        if change.field not in COUNTED or change.old or change.new
     ]
 
 
@@ -504,11 +507,16 @@ class ReportDownloadEndpoint(ReportsBaseView):
     def get(self, request, slug, export_id):
         """The file of a finished export, for the person who asked."""
         exports = ReportExport.objects.filter(workspace__slug=slug, owner=request.user)
-        export = exports.select_related("asset").get(pk=export_id)
+        export = exports.select_related("asset", "owner", "workspace").get(pk=export_id)
         if export.state == ReportExport.State.WAITING:
             return Response({"state": export.state}, status=status.HTTP_202_ACCEPTED)
         if export.state == ReportExport.State.FAILED:
             raise ReportError("We couldn't make this file. Download the report again.")
+        if not sees_file(export):
+            raise ReportError(
+                "This file has numbers you can't see anymore. Download the report again.",
+                status=status.HTTP_403_FORBIDDEN,
+            )
         link = download_link(export, request) if export.asset and export.expires_at > timezone.now() else None
         if link is None:
             raise ReportError(
@@ -541,18 +549,18 @@ class ReportScheduleEndpoint(ReportEndpoint):
         }
 
     def leaves_outside_alone(self, schedule, data):
-        """Whether someone who isn't an admin only changes the rest, such as the time or a pause.
+        """Whether someone who doesn't see all money only changes the rest, such as the time or a pause.
 
-        The admin who agreed stays its owner then, and it goes out with their numbers.
+        Whoever agreed stays its owner then, and it goes out with their numbers.
         """
         slug = self.kwargs["slug"]
         return (
             bool(data["emails"])
             and data["emails"] == schedule.emails
-            and not is_workspace_admin(self.request.user, slug)
+            and not Money(self.request.user, slug).sees_all
             and schedule.owner is not None
             and schedule.owner.is_active
-            and is_workspace_admin(schedule.owner, slug)
+            and Money(schedule.owner, slug).sees_all
         )
 
     def check_receivers(self, report, schedule, data):
@@ -564,8 +572,11 @@ class ReportScheduleEndpoint(ReportEndpoint):
             raise ReportError("Some of these people aren't on your team anymore. Take them out.", "people")
         if not data["emails"] or self.leaves_outside_alone(schedule, data):
             return None
-        if not is_workspace_admin(self.request.user, slug):
-            message = "Only admins can send reports to people outside the team. Ask an admin to save this one."
+        if not Money(self.request.user, slug).sees_all:
+            message = (
+                "Only people who see all money can send reports to people outside the team. "
+                "Ask an admin to save this one."
+            )
             raise ReportError(message, "emails", status=403)
         problem = outside_problem(data["emails"], report.definition(), report.workspace)
         if problem:
@@ -604,7 +615,8 @@ class ReportScheduleEndpoint(ReportEndpoint):
     def put(self, request, slug, report_id):
         """Whoever saves it becomes its owner, so an admin takes over by saving it.
 
-        Only an admin's yes sends it outside the team, so a member who changes the rest leaves the owner as it is.
+        It takes someone who sees all money to send it outside the team. Anyone else who changes the rest leaves the
+        owner as it is.
         """
         with transaction.atomic():
             report = self.editable_report(slug, report_id)

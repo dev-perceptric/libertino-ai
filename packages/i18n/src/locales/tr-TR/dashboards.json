@@ -2,6 +2,7 @@
   "dashboards": {
     "title": "Dashbordlar",
     "ready_made": "Ajansa genel bakış",
+    "ready_made_money": "Para",
     "new": "Yeni dashbord",
     "edit": "Düzenle",
     "done": "Bitti",
@@ -16,18 +17,38 @@
       "late": "Geciken iş öğeleri",
       "done": "Bu ay tamamlananlar",
       "hours": "Bu ayki saatler",
-      "worth": "Bu ayki faturalandırılır sürenin tutarı"
+      "worth": "Bu ayki faturalandırılır sürenin tutarı",
+      "earned": "Bu ay kazanılan",
+      "invoiced": "Bu ay faturalanan",
+      "to_invoice": "Faturalanmaya hazır",
+      "unpaid": "Hâlâ ödenecek",
+      "overdue": "Geciken ödemeler",
+      "busy": "Bu ay faturalanan zaman payı",
+      "hours_left": "Kalan planlı saatler",
+      "attention": "Bakılması gereken bütçeler",
+      "open_deals": "Açık fırsatlar"
+    },
+    "group": {
+      "work": "İş",
+      "time": "Zaman",
+      "money": "Para"
     },
     "by": {
       "client": "müşteriye göre",
       "person": "kişiye göre",
       "project": "projeye göre",
-      "status": "duruma göre"
+      "status": "duruma göre",
+      "budget": "bütçeye göre"
     },
     "by_week": {
       "done": "Haftaya göre tamamlanan iş öğeleri",
       "hours": "Haftaya göre saatler",
-      "worth": "Haftaya göre faturalandırılır sürenin tutarı"
+      "worth": "Haftaya göre faturalandırılır sürenin tutarı",
+      "busy": "Haftalara göre faturalanan zaman payı"
+    },
+    "by_month": {
+      "earned": "Aylara göre kazanılan",
+      "invoiced": "Aylara göre faturalanan"
     },
     "split": {
       "none": "Tek sayı",
@@ -35,7 +56,9 @@
       "person": "Kişi",
       "project": "Proje",
       "status": "Durum",
-      "week": "Hafta"
+      "week": "Hafta",
+      "budget": "Bütçe",
+      "month": "Ay"
     },
     "kind": {
       "bars": "Çubuklar",
@@ -80,7 +103,8 @@
       "title": "{name} silinsin mi?",
       "description": "Tüm ekibiniz için kaybolur. Bu işlem geri alınamaz.",
       "last": "Tüm ekibiniz için kaybolur. Bu son dashbordunuz olduğundan hazır olan geri gelir.",
-      "failed": "Dashbord silinemedi"
+      "failed": "Dashbord silinemedi",
+      "money": "Bütün ekibiniz için kaybolur ve kendiliğinden geri gelmez."
     },
     "nobody": "Atanmamış",
     "others": "{count, plural, one {# diğer} other {# diğer}}",
@@ -89,11 +113,15 @@
     "earlier": "{count, plural, one {Daha eski # tarih gösterilmiyor.} other {Daha eski # tarih gösterilmiyor.}} Çizgi grafikte hepsine yer var.",
     "too_long": "Bu, tek bir grafik için fazla tarih. Haftayı veya ayı ya da daha kısa bir dönem seçin.",
     "behind": "{name}: {value}. Arkasında ne olduğunu görün",
+    "billed_time": "Faturalanan saat",
     "nothing": "Şu anda gösterilecek bir şey yok.",
     "in_period": {
       "done": "Biten iş öğeleri",
       "hours": "Saat",
-      "worth": "Faturalandırılır zamanın değeri"
+      "worth": "Faturalandırılır zamanın değeri",
+      "earned": "Kazanılan",
+      "invoiced": "Faturalanan",
+      "busy": "Faturalanan zaman payı"
     },
     "bar": {
       "title": "Dönem ve filtreler",
@@ -117,11 +145,16 @@
       "was": "Önceki: {before}, {days}"
     },
     "ignored": {
-      "period": "Şu anki durum",
+      "period": "Bugün itibarıyla",
       "compare": "Bu, başka bir dönemle karşılaştırılamaz.",
       "client": "Bu rapor müşteriye göre filtrelenemez.",
       "project": "Bu rapor projeye göre filtrelenemez.",
       "person": "Bu rapor kişiye göre filtrelenemez."
+    },
+    "ignored_number": {
+      "client": "Bu sayı müşteriye göre filtrelenemez.",
+      "project": "Bu sayı projeye göre filtrelenemez.",
+      "person": "Bu sayı kişiye göre filtrelenemez."
     },
     "report": {
       "title": "Rapor",

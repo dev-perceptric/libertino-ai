@@ -9,7 +9,7 @@ import { documentLanguage, formatFor, LANGUAGES } from "./format";
 import { formatHours, formatPercent } from "./invoice-format";
 import { currencySchema, daySchema, decimalSchema } from "./types";
 
-const amountSchema = z.strictObject({ currency: currencySchema, amount: decimalSchema });
+export const amountSchema = z.strictObject({ currency: currencySchema, amount: decimalSchema });
 
 /** What a cell holds: words, a day, a number, or an amount for each currency. */
 export const cellSchema = z.union([z.string(), z.number(), z.array(amountSchema), z.null()]);

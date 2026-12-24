@@ -10,6 +10,7 @@ from datetime import date, timedelta
 
 # Django imports
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 # Third party imports
@@ -20,7 +21,6 @@ from plane.app.permissions import ROLE
 from plane.bgtasks.client_report_task import store_client_report
 from plane.db.models import (
     Budget,
-    BudgetState,
     ClientCompany,
     ClientContact,
     ClientReport,
@@ -87,7 +87,7 @@ class Scope:
 
 def report_scopes(user, slug, **only) -> list[Scope]:
     """The clients this person can make a report for, by name. An admin's covers all of it, a member's the budgets
-    they own."""
+    they own, see ``ClientReport.budgets_of``."""
     money = Money(user, slug)
     if not money.sees_some:
         return []
@@ -97,7 +97,7 @@ def report_scopes(user, slug, **only) -> list[Scope]:
     if money.is_admin:
         return [Scope(client, True) for client in clients.order_by("name")]
     owned = {}
-    budgets = Budget.objects.filter(workspace__slug=slug, owner=user).exclude(state=BudgetState.PROPOSED)
+    budgets = ClientReport.budgets_of(user, slug)
     for client_id, budget_id in budgets.order_by("created_at", "id").values_list("client_id", "id"):
         owned.setdefault(client_id, []).append(str(budget_id))
     return [Scope(client, False, owned[client.id]) for client in clients.filter(pk__in=owned).order_by("name")]
@@ -113,7 +113,7 @@ def scope_for(user, slug, client_id) -> Scope:
         raise ReportProblem("This client is still a lead.")
     scope = next(iter(report_scopes(user, slug, pk=client.pk)), None)
     if scope is None:
-        message = "You can make a report about budgets you own. Ask an admin for this one."
+        message = "You can make a report about budgets you own, in projects you're on. Ask an admin for this one."
         raise ReportProblem(message, status.HTTP_403_FORBIDDEN)
     return scope
 
@@ -196,6 +196,16 @@ def same_reports(scope, first_day, last_day, by):
         return reports.filter(is_whole_client=True)
     # A report about budgets that someone else has now isn't theirs anymore, and they can't open it
     return ClientReport.readable_by(by, scope.client.workspace.slug).filter(pk__in=reports, is_whole_client=False)
+
+
+def had_report(scope, first_day, last_day, by) -> bool:
+    """Whether the report that ``by`` would make was ever there, also when it was deleted. One about other budgets, or
+    about the whole client when this isn't, is another report."""
+    reports = ClientReport.all_objects.filter(client=scope.client, first_day=first_day, last_day=last_day)
+    if scope.is_whole_client:
+        return reports.filter(is_whole_client=True).exists()
+    about = Q(budget_ids__contained_by=scope.budget_ids) & ~Q(budget_ids=[])
+    return reports.filter(Q(owner=by) | about, is_whole_client=False).exists()
 
 
 # Writing in one

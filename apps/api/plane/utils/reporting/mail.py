@@ -6,6 +6,7 @@
 
 # Python imports
 from datetime import date
+from decimal import Decimal
 from email.utils import formataddr, parseaddr
 
 # Django imports
@@ -173,4 +174,6 @@ def _text(key, kind, value):
         return value
     if kind == "minutes":
         return duration(value)
+    if kind == "money":
+        return ", ".join(f"{Decimal(row['amount']):,} {row['currency']}" for row in value)
     return f"{value * 100:.0f}%" if kind == "share" else f"{value:,}"

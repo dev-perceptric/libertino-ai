@@ -24,7 +24,6 @@ import { InputField } from "@makeplane/propel/components/input-field";
 import { SelectField } from "@makeplane/propel/components/select-field";
 import { ConfirmDialog } from "@plane/blocks/dialog";
 import { setToast } from "@plane/blocks/toast";
-import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import type { TReportEvery, TReportFormat, TReportSchedule, TReportSchedulePayload } from "@plane/types";
 // components
@@ -34,14 +33,15 @@ import { useDates } from "@/components/project-overview/helper";
 import { getIntlLocale, showTimeError } from "@/components/time-tracking/helper";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
-import { useUser, useUserPermissions } from "@/hooks/store/user";
+import { useUser } from "@/hooks/store/user";
+import { useMoneyAccess } from "@/hooks/use-money-access";
 import { useReloadReports, useReport, useReportSchedule } from "@/hooks/use-reports";
 // services
 import type { TReportError } from "@/services/reports.service";
 import { ReportsService } from "@/services/reports.service";
 // local imports
 import { FORMATS } from "./download-menu";
-import { useWeekday } from "./helper";
+import { hasAmounts, useWeekday } from "./helper";
 import { getNextTime } from "./next-time";
 import { OutsideWarning } from "./outside-warning";
 import { PeopleField } from "./people-field";
@@ -75,7 +75,6 @@ const ScheduleForm = observer(function ScheduleForm(props: Props & { schedule: T
   // hooks
   const { t, currentLocale } = useTranslation();
   const { data: user } = useUser();
-  const { allowPermissions } = useUserPermissions();
   const { currentWorkspace } = useWorkspace();
   const { data: saved, mutate: reloadReport } = useReport(workspaceSlug, report.id);
   const { mutate: setSchedule } = useReportSchedule(workspaceSlug, report.id);
@@ -99,7 +98,8 @@ const ScheduleForm = observer(function ScheduleForm(props: Props & { schedule: T
   const [outside, setOutside] = useState<string[] | undefined>();
   const [isStopping, setIsStopping] = useState(false);
   // derived values
-  const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
+  // Only someone who sees every amount sends numbers outside the team
+  const { seesAll } = useMoneyAccess(workspaceSlug);
   const timeZone = schedule?.timezone ?? currentWorkspace?.timezone ?? "UTC";
   const locale = getIntlLocale(currentLocale);
   const next = getNextTime(form, timeZone);
@@ -161,7 +161,7 @@ const ScheduleForm = observer(function ScheduleForm(props: Props & { schedule: T
       if (code === "outside") return;
       // Someone agrees to the numbers they've seen, so the changed ones have to show first
       if (code === "changed") void reloadReport();
-      if (field === "people" || (field === "emails" && isAdmin)) setErrors({ [field]: reason });
+      if (field === "people" || (field === "emails" && seesAll)) setErrors({ [field]: reason });
       else showError("reports.send.failed", error);
     } finally {
       setBusy(undefined);
@@ -209,7 +209,7 @@ const ScheduleForm = observer(function ScheduleForm(props: Props & { schedule: T
 
   const getSubmitLabel = () => {
     if (!schedule || schedule.state === "stopped") return "reports.send.submit";
-    return schedule.needs_confirming && isAdmin ? "reports.send.confirm" : "reports.send.update";
+    return schedule.needs_confirming && seesAll ? "reports.send.confirm" : "reports.send.update";
   };
 
   return (
@@ -232,7 +232,7 @@ const ScheduleForm = observer(function ScheduleForm(props: Props & { schedule: T
             <div className="flex flex-col gap-5">
               {schedule?.needs_confirming && (
                 <p className="text-body-sm-regular text-secondary">
-                  {t(isAdmin ? "reports.send.needs_confirming" : "reports.send.admin_confirms")}
+                  {t(seesAll ? "reports.send.needs_confirming" : "reports.send.admin_confirms")}
                 </p>
               )}
               {/* On its own a select is wider than half of this */}
@@ -294,12 +294,12 @@ const ScheduleForm = observer(function ScheduleForm(props: Props & { schedule: T
                 value={form.people}
                 onChange={(people) => change({ people })}
               />
-              {!isAdmin && emails && (
+              {!seesAll && emails && (
                 <p className="text-body-sm-regular break-words text-secondary">
                   {t("reports.send.also_to", { emails })}
                 </p>
               )}
-              {isAdmin && (
+              {seesAll && (
                 <InputField
                   size="lg"
                   orientation="vertical"
@@ -382,6 +382,7 @@ const ScheduleForm = observer(function ScheduleForm(props: Props & { schedule: T
       </form>
       <OutsideWarning
         emails={outside}
+        hasAmounts={saved ? hasAmounts(saved.definition) : false}
         isSending={busy === "save"}
         onClose={() => setOutside(undefined)}
         onConfirm={() => void save(true)}

@@ -22,6 +22,7 @@ const STYLE = {
 };
 
 const FULL = {
+  as_of: "2027-01-04",
   agency: "Northside",
   client: "Bakery",
   first_day: "2026-12-01",
@@ -113,6 +114,16 @@ const read = async (pdf: Buffer) => {
 };
 
 describe("a report for a client", () => {
+  it("says which parts are about the day it was made", async () => {
+    const text = (await read(await draw())).join("\n");
+    // What's coming, reviews, hours and invoices. What was finished in the period doesn't change
+    expect(text.match(/As of January 4, 2027/g)).toHaveLength(4);
+    const done = text.slice(text.indexOf("What we finished"), text.indexOf("What's coming"));
+    expect(done).not.toContain("As of");
+    const { as_of: _day, ...without } = FULL;
+    expect((await read(await draw(without))).join("\n")).not.toContain("As of");
+  });
+
   it("has every part of the full copy", async () => {
     const text = (await read(await draw())).join("\n");
     for (const part of [

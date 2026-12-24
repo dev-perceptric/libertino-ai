@@ -20,11 +20,12 @@ from plane.db.models import ClientContact, Profile, ReportSchedule, User, Worksp
 from plane.utils.client_portal import person_name
 from plane.utils.exception_logger import log_exception
 from plane.utils.modules import module_on
+from plane.utils.money import Money
 from plane.utils.notify import notify
 from plane.utils.reporting.answers import is_on_team
+from plane.utils.reporting.catalog import SOURCES
 from plane.utils.reporting.mail import send_note, send_report
 from plane.utils.reporting.query import Reader
-from plane.utils.time_tracking import is_workspace_admin
 
 ON, OFF, STOPPED = ReportSchedule.State.ON, ReportSchedule.State.OFF, ReportSchedule.State.STOPPED
 AT_ONCE = 100
@@ -77,6 +78,11 @@ def outside_problem(emails, definition, workspace):
         if email not in companies:
             continue
         names = " and ".join(companies[email].values())
+        if _has_amounts(definition):
+            return (
+                f"This report has amounts, and {email} is a contact at {names}. "
+                "Take the amounts out, or make a client report."
+            )
         if definition["source"] == "projects":
             return (
                 f"{email} is a contact at {names}. A report about projects can show other clients' work too. "
@@ -101,6 +107,11 @@ def outside_problem(emails, definition, workspace):
                 "Take the work items out of it first."
             )
     return None
+
+
+def _has_amounts(definition):
+    source = SOURCES[definition["source"]]
+    return any(source.column(key) and source.column(key).kind == "money" for key in definition["columns"])
 
 
 def _is_shared_only(definition):
@@ -152,8 +163,8 @@ def _former_contact_problem(schedule):
 
 def why_not_outside(schedule):
     """Why nothing goes outside the team this time, in words for the owner. None when all is well."""
-    if not is_workspace_admin(schedule.owner, schedule.workspace.slug):
-        return "Only admins can send reports to people outside the team, and you aren't one anymore."
+    if not Money(schedule.owner, schedule.workspace.slug).sees_all:
+        return "Only people who see all money can send reports to people outside the team, and you don't anymore."
     if not schedule.confirmed:
         return "Someone turned this on again. Take a look, then save how it's sent once more."
     if needs_confirming(schedule):

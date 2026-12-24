@@ -23,6 +23,7 @@ import { usePagedList } from "@/hooks/use-paged-list";
 import { portalService, usePortal } from "./context";
 import { DocumentLogo } from "./document-logo";
 import { PortalHeader } from "./header";
+import { PortalReportGroup, usePortalReports } from "./latest-report";
 import { PortalListLoader } from "./load-states";
 
 const DOCUMENTS_PER_PAGE = 50;
@@ -74,6 +75,8 @@ export function PortalDocuments() {
     (offset, limit) => portalService.documents(slug, offset, limit, preview),
     { pageSize: DOCUMENTS_PER_PAGE }
   );
+  const reports = usePortalReports();
+  const hasReports = Boolean(reports.list?.results.length);
 
   const agreements = useAgreements();
   const hasAgreements = Boolean(agreements.list?.results.length);
@@ -82,7 +85,7 @@ export function PortalDocuments() {
     if (list?.results.length)
       return (
         <div className="flex flex-col items-start gap-3">
-          {hasAgreements && (
+          {(hasAgreements || hasReports) && (
             <h2 className="text-body-sm-semibold text-tertiary">{t("shared_pages.documents.title")}</h2>
           )}
           <ul className="flex w-full flex-col divide-y divide-subtle overflow-hidden rounded-lg border border-subtle">
@@ -102,9 +105,9 @@ export function PortalDocuments() {
           )}
         </div>
       );
-    // The agreements say enough, or are still on their way
-    if (list && (hasAgreements || agreements.isLoading || agreements.error)) return null;
-    if (list)
+    // The agreements and the reports say enough, or are still on their way
+    if (list && (hasAgreements || hasReports || agreements.isLoading || agreements.error)) return null;
+    if (list && (reports.list || reports.error))
       return (
         <EmptyStateCompact
           assetKey="page"
@@ -126,6 +129,7 @@ export function PortalDocuments() {
       />
       <div className="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto px-page-x py-6">
         <Agreements agreements={agreements} />
+        <PortalReportGroup reports={reports} />
         {renderContent()}
       </div>
     </>

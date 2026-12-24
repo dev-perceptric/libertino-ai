@@ -2,6 +2,7 @@
   "dashboards": {
     "title": "Tableaux de bord",
     "ready_made": "Vue d’ensemble de l’agence",
+    "ready_made_money": "Argent",
     "new": "Nouveau tableau de bord",
     "edit": "Modifier",
     "done": "Terminé",
@@ -16,18 +17,38 @@
       "late": "Éléments de travail en retard",
       "done": "Terminés ce mois-ci",
       "hours": "Heures ce mois-ci",
-      "worth": "Valeur du temps facturable ce mois-ci"
+      "worth": "Valeur du temps facturable ce mois-ci",
+      "earned": "Gagné ce mois-ci",
+      "invoiced": "Facturé ce mois-ci",
+      "to_invoice": "À facturer",
+      "unpaid": "Reste à payer",
+      "overdue": "Paiements en retard",
+      "busy": "Part du temps facturée ce mois-ci",
+      "hours_left": "Heures prévues restantes",
+      "attention": "Budgets à regarder de près",
+      "open_deals": "Affaires en cours"
+    },
+    "group": {
+      "work": "Travail",
+      "time": "Temps",
+      "money": "Argent"
     },
     "by": {
       "client": "par client",
       "person": "par personne",
       "project": "par projet",
-      "status": "par statut"
+      "status": "par statut",
+      "budget": "par budget"
     },
     "by_week": {
       "done": "Éléments de travail terminés par semaine",
       "hours": "Heures par semaine",
-      "worth": "Valeur du temps facturable par semaine"
+      "worth": "Valeur du temps facturable par semaine",
+      "busy": "Part du temps facturée par semaine"
+    },
+    "by_month": {
+      "earned": "Gagné par mois",
+      "invoiced": "Facturé par mois"
     },
     "split": {
       "none": "Un seul chiffre",
@@ -35,7 +56,9 @@
       "person": "Personne",
       "project": "Projet",
       "status": "Statut",
-      "week": "Semaine"
+      "week": "Semaine",
+      "budget": "Budget",
+      "month": "Mois"
     },
     "kind": {
       "bars": "Barres",
@@ -80,7 +103,8 @@
       "title": "Supprimer {name} ?",
       "description": "Il disparaîtra pour toute votre équipe. Vous ne pourrez pas revenir en arrière.",
       "last": "Il disparaîtra pour toute votre équipe. Comme c’est votre dernier tableau de bord, vous retrouverez celui fourni au départ.",
-      "failed": "Le tableau de bord n’a pas été supprimé"
+      "failed": "Le tableau de bord n’a pas été supprimé",
+      "money": "Il disparaîtra pour toute votre équipe et ne reviendra pas de lui-même."
     },
     "nobody": "Non attribué",
     "others": "{count, plural, one {# autre} many {# autres} other {# autres}}",
@@ -89,11 +113,15 @@
     "earlier": "{count, plural, one {# date plus ancienne n’est pas affichée.} many {# dates plus anciennes ne sont pas affichées.} other {# dates plus anciennes ne sont pas affichées.}} Un graphique en courbes peut toutes les montrer.",
     "too_long": "Cela fait trop de dates pour un seul graphique. Choisissez la semaine ou le mois, ou une période plus courte.",
     "behind": "{name} : {value}. Voir le détail",
+    "billed_time": "Heures facturées",
     "nothing": "Rien à afficher pour le moment.",
     "in_period": {
       "done": "Éléments de travail terminés",
       "hours": "Heures",
-      "worth": "Valeur du temps facturable"
+      "worth": "Valeur du temps facturable",
+      "earned": "Gagné",
+      "invoiced": "Facturé",
+      "busy": "Part du temps facturée"
     },
     "bar": {
       "title": "Période et filtres",
@@ -117,11 +145,16 @@
       "was": "C’était {before}, {days}"
     },
     "ignored": {
-      "period": "Situation actuelle",
+      "period": "À ce jour",
       "compare": "Impossible de comparer avec une autre période.",
       "client": "Ce rapport ne peut pas être filtré par client.",
       "project": "Ce rapport ne peut pas être filtré par projet.",
       "person": "Ce rapport ne peut pas être filtré par personne."
+    },
+    "ignored_number": {
+      "client": "Ce chiffre ne peut pas être filtré par client.",
+      "project": "Ce chiffre ne peut pas être filtré par projet.",
+      "person": "Ce chiffre ne peut pas être filtré par personne."
     },
     "report": {
       "title": "Rapport",

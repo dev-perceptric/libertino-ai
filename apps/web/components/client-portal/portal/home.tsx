@@ -25,6 +25,7 @@ import { usePortal, usePortalItems, usePortalMilestones } from "./context";
 import { DueInvoices } from "./due-invoices";
 import { PortalHeader } from "./header";
 import { PortalItemList } from "./item-list";
+import { LatestReport } from "./latest-report";
 import { PortalListLoader, PortalLoadError } from "./load-states";
 import { PortalMilestonesSection } from "./milestones";
 import { NewRequestButton } from "./new-request-button";
@@ -101,6 +102,7 @@ export function PortalHome() {
             </HomeSection>
           )}
           <DueInvoices />
+          <LatestReport />
           <AcceptedNotice />
           {!isLoading && (
             <HomeSection title={t("proposals.title")} items={[]}>

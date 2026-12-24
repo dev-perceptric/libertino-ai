@@ -8,10 +8,11 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent, ReactNode, RefObject } from "react";
 // plane imports
 import { useTranslation } from "@plane/i18n";
-import type { TBooking, TPlan, TPlanProject } from "@plane/types";
+import type { TBooking, TPlan, TPlanProject, TProjectBar } from "@plane/types";
 import { addDays, canBookOn, getDayLoads, getFill, guessBooking, previewHours, sumLoads } from "@plane/utils";
 // components
 import RenderIfVisible from "@/components/core/render-if-visible-HOC";
+import { useBarDetails } from "@/components/left-to-plan/project-bar";
 import { today, useDuration } from "@/components/time-tracking/helper";
 // local imports
 import { useBalanceText } from "./balance";
@@ -48,6 +49,8 @@ type Props = {
   plan: TPlan;
   view: TPlanViewState;
   rows: TPlanRows;
+  /** What's left of the hours that were sold, by project. */
+  bars: Readonly<Record<string, TProjectBar>> | undefined;
   readerId: string | undefined;
   /** The plan waits for this before it shows changes of others. */
   isDragging: RefObject<boolean>;
@@ -99,7 +102,7 @@ const NO_MARKS: TRowMarks = { chosen: "" };
 
 /** Who works on what: a line per person, a column per day. */
 export function Board(props: Props) {
-  const { plan, view, rows, readerId, isDragging, picked, foldedProjects, children } = props;
+  const { plan, view, rows, bars, readerId, isDragging, picked, foldedProjects, children } = props;
   const { onFold, onOpenWeek, onOpenRow, onOpenBooking, onBook, onBookMore, onMove, onPick } = props;
   // states
   const [cursor, setCursor] = useState<TCursor | null>(null);
@@ -118,6 +121,7 @@ export function Board(props: Props) {
   const formatDuration = useDuration();
   const getBalanceText = useBalanceText();
   const getProjectDates = useProjectDates(text);
+  const getBarDetails = useBarDetails();
   // derived values
   const { span } = view;
   const isByWeek = span === SIX_MONTHS;
@@ -392,7 +396,7 @@ export function Board(props: Props) {
     if (!cursor) return "";
     if (item.kind === "project") {
       const { project } = item.group;
-      return [project.name, getProjectDates(project)].filter(Boolean).join(", ");
+      return [project.name, getProjectDates(project), ...getBarDetails(bars?.[project.id])].filter(Boolean).join(", ");
     }
     const about = getDetails(item.key);
     if (!about) return "";
@@ -461,6 +465,7 @@ export function Board(props: Props) {
               active={isActive ? cursor.at : undefined}
               activeLabel={isActive ? getActiveLabel(item) : undefined}
               text={text}
+              bar={bars?.[item.group.project.id]}
             />
           ) : (
             <PersonRow

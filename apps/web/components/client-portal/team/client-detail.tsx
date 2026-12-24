@@ -48,12 +48,14 @@ import { ClientExpenses } from "@/components/expenses/client-expenses";
 import { ClientProposals } from "@/components/proposals/team/client-proposals";
 import { getRefusalText } from "@/components/project-closing/refusal";
 import { ContactDialog } from "@/components/contacts/contact-dialog";
+import { ClientReportsTab } from "@/components/client-reports/client-tab";
 import { Timeline } from "@/components/team-notes/timeline";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
+import { useCanMakeClientReports } from "@/hooks/use-client-reports";
 import { useClients } from "@/hooks/use-clients";
 import { useCanSeeDeals } from "@/hooks/use-deals";
 import { useInvoiceAccess } from "@/hooks/use-invoices";
@@ -87,6 +89,7 @@ const TABS = [
   "budgets",
   "expenses",
   "billing",
+  "reports",
   "files",
   "people",
   "details",
@@ -101,6 +104,7 @@ const TAB_LABELS: Readonly<Record<TClientTab, string>> = {
   budgets: "budgets.title",
   expenses: "expenses.title",
   billing: "billing_settings.client.tab",
+  reports: "client_reports.title",
   files: "client_portal.files.title",
   people: "client_portal.people.title",
   details: "contacts.client.tabs.details",
@@ -150,7 +154,10 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   // router
   const router = useAppRouter();
   // The tab is part of the address, so a link can point to it
-  const asked = useSearchParams().get("tab");
+  const search = useSearchParams();
+  // An answer about this client links to making a report of it
+  const isMakingReport = search.get("make") === "report";
+  const asked = isMakingReport ? "reports" : search.get("tab");
   // store hooks
   const { getProjectById } = useProject();
   const { workspaceUserInfo, allowPermissions } = useUserPermissions();
@@ -168,6 +175,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
 
   const { seesSome, seesAll } = useMoneyAccess(workspaceSlug);
   const canSeeDeals = useCanSeeDeals(workspaceSlug);
+  const canMakeReports = useCanMakeClientReports(workspaceSlug);
   const isBudgetsOn = useIsModuleOn(workspaceSlug, "budgets");
   // Admins have "Add a person", which also invites
   const canAddContacts = seesSome && !isAdmin;
@@ -178,6 +186,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
     budgets: !seesSome || !isBudgetsOn,
     expenses: !isBudgetsOn,
     billing: !hasBilling,
+    reports: !canMakeReports,
     details: !seesSome,
   };
   const tabs = TABS.filter((value) => !isHidden[value]);
@@ -609,6 +618,23 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                     )}
                   </div>
                 </TabsPanel>
+                {!isHidden.reports && (
+                  <TabsPanel value="reports">
+                    <div className="pt-5">
+                      <ClientReportsTab
+                        workspaceSlug={workspaceSlug}
+                        clientId={clientId}
+                        isAdmin={isAdmin}
+                        isMaking={isMakingReport}
+                        onMake={(isOpen) =>
+                          router.replace(
+                            `/${workspaceSlug}/clients/${clientId}/?${isOpen ? "make=report" : "tab=reports"}`
+                          )
+                        }
+                      />
+                    </div>
+                  </TabsPanel>
+                )}
                 {!isHidden.billing && (
                   <TabsPanel value="billing">
                     <div className="pt-5">

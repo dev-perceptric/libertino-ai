@@ -6,9 +6,31 @@
 
 // plane imports
 import { API_BASE_URL } from "@plane/constants";
-import type { TDashboardChartData, TChartMeasure, TChartSplit, TDashboard, TDashboardPayload } from "@plane/types";
+import type {
+  TAnswerRecords,
+  TChartMeasure,
+  TChartSplit,
+  TDashboard,
+  TDashboardChartData,
+  TDashboardPayload,
+  TReportPage,
+} from "@plane/types";
+// helpers
+import { readApi } from "@/helpers/api-answer.helper";
 // services
 import { APIService } from "@/services/api.service";
+
+/** The part of a chart that was clicked. Without a key it's the whole number. */
+export type TChartRecordsQuery = {
+  measure: TChartMeasure;
+  split: TChartSplit;
+  today: string;
+  week_start: number;
+  key?: string | null;
+  currency?: string;
+  limit: number;
+  offset: number;
+};
 
 export class TeamDashboardService extends APIService {
   constructor() {
@@ -62,5 +84,22 @@ export class TeamDashboardService extends APIService {
       .catch((error) => {
         throw error?.response?.data;
       });
+  }
+
+  /** What a bar or a number is made of. */
+  records(
+    workspaceSlug: string,
+    data: TChartRecordsQuery,
+    { period, compare: _compare, ...filters }: TReportPage
+  ): Promise<TAnswerRecords> {
+    const { key, start, end } = period ?? {};
+    return readApi(
+      this.post(`/api/workspaces/${workspaceSlug}/dashboards/chart/records/`, {
+        ...data,
+        ...filters,
+        ...(key ? { period: key } : {}),
+        ...(start && end ? { start, end } : {}),
+      })
+    );
   }
 }

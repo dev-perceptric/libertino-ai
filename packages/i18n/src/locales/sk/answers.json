@@ -1,0 +1,183 @@
+{
+  "answers": {
+    "title": "Rýchle odpovede",
+    "group": {
+      "money": "Peniaze",
+      "clients": "Klienti a práca",
+      "team": "Tím"
+    },
+    "question": {
+      "budgets": "Ktoré rozpočty majú problémy?",
+      "ready": "Čo môžeme dnes vyfakturovať?",
+      "owes": "Kto nezaplatil a ako dlho?",
+      "longer": "Ktoré projekty trvali dlhšie, než bolo v pláne?",
+      "client_hours": "Kam išli hodiny klienta?",
+      "client_work": "Čo sme tento mesiac urobili pre klienta?",
+      "workload": "Kto má priveľa alebo primálo práce?",
+      "billed": "Koľko nášho času sa účtuje?",
+      "missing": "Komu chýbajú hodiny?",
+      "own_time": "Kam ide náš vlastný čas?"
+    },
+    "sentence": {
+      "budgets": {
+        "over": "{count, plural, one {# rozpočet potrebuje} few {# rozpočty potrebujú} many {# rozpočtu potrebuje} other {# rozpočtov potrebuje}} pozornosť. {name} presahuje o {hours}.",
+        "over_amount": "{count, plural, one {# rozpočet potrebuje} few {# rozpočty potrebujú} many {# rozpočtu potrebuje} other {# rozpočtov potrebuje}} pozornosť. {name} presahuje o {amount}.",
+        "nearly": "{count, plural, one {# rozpočet potrebuje} few {# rozpočty potrebujú} many {# rozpočtu potrebuje} other {# rozpočtov potrebuje}} pozornosť. {name} je takmer vyčerpaný.",
+        "past_end": "{count, plural, one {# rozpočet potrebuje} few {# rozpočty potrebujú} many {# rozpočtu potrebuje} other {# rozpočtov potrebuje}} pozornosť. {name} sa skončil {date} a ešte nie je uzavretý.",
+        "fine": "Všetky vaše rozpočty sú v poriadku.",
+        "no_budgets": "Teraz nebeží žiadny rozpočet."
+      },
+      "ready": {
+        "some": "Dnes môžete vyfakturovať {amount}, pre {count, plural, one {# klienta} few {# klientov} many {# klienta} other {# klientov}}.",
+        "none": "Teraz nie je čo fakturovať."
+      },
+      "owes": {
+        "late": "{count, plural, one {# faktúra je po splatnosti} few {# faktúry sú po splatnosti} many {# faktúry je po splatnosti} other {# faktúr je po splatnosti}}, spolu {amount}. Najstaršia je od {client}, {days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}} po splatnosti.",
+        "on_time": "Ešte má prísť {amount} a nič nie je po splatnosti.",
+        "none": "Všetci zaplatili.",
+        "no_invoices": "Zatiaľ neodišla žiadna faktúra."
+      },
+      "longer": {
+        "some": "{count, plural, one {# projekt trval} few {# projekty trvali} many {# projektu trvalo} other {# projektov trvalo}} dlhšie, než bolo v pláne. {name} presiahol plán o {hours}.",
+        "no_plans": "Žiadny z vašich rozpočtov zatiaľ nemá naplánované hodiny, takže nie je čo porovnať.",
+        "none": "Žiadny projekt netrval dlhšie, než bolo v pláne."
+      },
+      "client_hours": {
+        "some": "{client}: {hours}. Najviac išlo na {name}: {most}.",
+        "none": "V tomto období nikto nezapísal čas pre {client}."
+      },
+      "client_work": {
+        "some": "Dokončili ste {count, plural, one {# pracovnú položku} few {# pracovné položky} many {# pracovnej položky} other {# pracovných položiek}} pre {client}, za {hours}.",
+        "none": "V tomto období sa pre {client} nič nedokončilo."
+      },
+      "workload": {
+        "both": "{over_count, plural, =1 {{over} má o {over_hours} priveľa.} few {# ľudia majú priveľa práce. Najviac má {over}: {over_hours}.} other {# ľudí má priveľa práce. Najviac má {over}: {over_hours}.}} {free_count, plural, =1 {{free} má {free_hours} voľno.} few {# ľudia majú voľný čas. Najviac ho má {free}: {free_hours}.} other {# ľudí má voľný čas. Najviac ho má {free}: {free_hours}.}}",
+        "over": "{over_count, plural, =1 {{over} má o {over_hours} priveľa.} few {# ľudia majú priveľa práce. Najviac má {over}: {over_hours}.} other {# ľudí má priveľa práce. Najviac má {over}: {over_hours}.}}",
+        "free": "{free_count, plural, =1 {{free} má {free_hours} voľno.} few {# ľudia majú voľný čas. Najviac ho má {free}: {free_hours}.} other {# ľudí má voľný čas. Najviac ho má {free}: {free_hours}.}}",
+        "fine": "Hodiny všetkých sa zmestia."
+      },
+      "billed": {
+        "team": "Spolu ste účtovali {billed} z {room}, to je {percent} percent.",
+        "own": "Účtovali ste {billed} zo svojich {room}, to je {percent} percent.",
+        "no_room": "Najprv nastavte pracovný čas a uvidíte, koľko sa z neho účtuje.",
+        "no_days": "V tomto období zatiaľ nie sú žiadne pracovné dni."
+      },
+      "missing": {
+        "some": "{count, plural, one {# človeku chýbajú} few {# ľuďom chýbajú} many {# človeka chýbajú} other {# ľuďom chýbajú}} hodiny za {first} až {last}, spolu {hours}.",
+        "none": "Hodiny všetkých sú zapísané.",
+        "no_room": "Najprv nastavte pracovný čas a uvidíte, čie hodiny chýbajú.",
+        "no_days": "V tomto období zatiaľ nie sú žiadne pracovné dni."
+      },
+      "own_time": {
+        "some": "{hours} išlo na vašu vlastnú prácu, {percent} percent všetkého zapísaného. Najviac išlo na {name}.",
+        "none": "Všetky vaše hodiny išli klientom.",
+        "no_time": "V tomto období nikto nezapísal čas."
+      }
+    },
+    "note": {
+      "waiting": "{hours} ešte čaká na schválenie, takže sa nepočíta do toho, čo ste zarobili.",
+      "no_budget": "{hours} pre klientov zatiaľ nie je v žiadnom rozpočte, takže tu nič nezarobilo.",
+      "drafts": "Ďalších {amount} čaká v {count, plural, one {# koncepte} few {# konceptoch} many {# konceptu} other {# konceptoch}}.",
+      "now": "Stav k dnešku."
+    },
+    "note_action": {
+      "waiting": "Zobraziť hodiny",
+      "no_budget": "Zobraziť hodiny",
+      "drafts": "{count, plural, one {Zobraziť koncept} few {Zobraziť koncepty} many {Zobraziť koncepty} other {Zobraziť koncepty}}"
+    },
+    "scope": "Vidíte {seen} z {all} projektov.",
+    "action": {
+      "make_invoices": "Vytvoriť faktúry",
+      "see_late": "Zobraziť faktúry po splatnosti",
+      "make_client_report": "Vytvoriť report pre klienta",
+      "open_plan": "Otvoriť plán",
+      "see_time": "Zobraziť ich čas",
+      "see_own_time": "Zobraziť svoj čas",
+      "make_budget": "Vytvoriť rozpočet",
+      "set_hours": "Nastaviť pracovný čas"
+    },
+    "column": {
+      "budget": "Rozpočet",
+      "client": "Klient",
+      "project": "Projekt",
+      "person": "Osoba",
+      "work": "Práca",
+      "people": "Ľudia",
+      "used_minutes": "Využité hodiny",
+      "planned_minutes": "Plánované hodiny",
+      "left_minutes": "Zostávajúce hodiny",
+      "reason": "Prečo",
+      "problem": "Čo chýba",
+      "total": "Suma rozpočtu",
+      "used": "Využitá suma",
+      "minutes": "Hodiny",
+      "billable_minutes": "Účtované",
+      "amount": "Suma",
+      "number": "Faktúra",
+      "due": "Splatnosť",
+      "days_late": "Dni po splatnosti",
+      "left": "Na zaplatenie",
+      "planned": "Plánované",
+      "worked": "Odpracované",
+      "over": "Navyše",
+      "finished": "Dokončené dňa",
+      "room": "Pracovný čas",
+      "booked": "Obsadené",
+      "maybe": "Možno",
+      "free": "Voľné",
+      "share": "Podiel",
+      "missing": "Chýba",
+      "date": "Dokončené dňa"
+    },
+    "ages": {
+      "title": "Ako dlho po splatnosti",
+      "not_late": "V splatnosti",
+      "up_to_30": "1 až 30 dní po splatnosti",
+      "31_to_60": "31 až 60 dní po splatnosti",
+      "more_than_60": "Viac ako 60 dní po splatnosti"
+    },
+    "reason": {
+      "over": "Rozpočet prekročený",
+      "nearly": "Takmer vyčerpaný",
+      "past_end": "Po dátume ukončenia",
+      "address": "Chýba adresa",
+      "recipient": "Nie je komu ju poslať"
+    },
+    "flag": {
+      "over": "Priveľa práce",
+      "free": "Voľný čas"
+    },
+    "client": {
+      "label": "Klient",
+      "pick": "Vyberte klienta",
+      "pick_about": "Potom tu uvidíte odpoveď.",
+      "none": "Najprv pridajte klienta",
+      "none_about": "Táto otázka sa týka jedného klienta, takže nejaký musí byť.",
+      "add": "Pridať klienta"
+    },
+    "room_line": "Tenká čiara ukazuje pracovný čas.",
+    "reviews": "Čaká na ich kontrolu",
+    "milestones": "Dosiahnuté míľniky",
+    "change": "Zmeniť",
+    "download": "Exportovať CSV",
+    "download_failed": "Súbor sa nepodarilo vytvoriť",
+    "back": "Späť na reporty",
+    "total": "Spolu",
+    "currency": "Mena",
+    "records": {
+      "hidden": "{count, plural, one {# záznam} few {# záznamy} many {# záznamu} other {# záznamov}} z projektov, v ktorých nie ste",
+      "hidden_with": "{sum} v {count, plural, one {# zázname} few {# záznamoch} many {# záznamu} other {# záznamoch}} z projektov, v ktorých nie ste",
+      "source": {
+        "fee": "Dohodnutá odmena",
+        "invoice": "Už vyfakturované",
+        "rest": "Nerozdelené"
+      },
+      "empty": "Za týmto číslom nič nie je."
+    },
+    "refused": "K tomuto číslu nemáte prístup",
+    "refused_about": "Ak ho potrebujete, požiadajte správcu.",
+    "missing": "Táto otázka tu nie je",
+    "missing_about": "Možno potrebuje modul, ktorý je vypnutý.",
+    "failed": "Rýchle odpovede sa nepodarilo načítať"
+  }
+}

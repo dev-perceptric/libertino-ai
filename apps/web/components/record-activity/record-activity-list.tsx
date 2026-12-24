@@ -27,13 +27,15 @@ type Props = {
   formatValue?: (field: string, value: TActivityValue) => string | undefined;
   /** The whole sentence, for a change that reads better without the values from before and after. */
   describe?: (name: string, change: TRecordActivity) => string | undefined;
+  /** Leaves out rows of one change that say nothing here. At least one has to stay. */
+  tidyEvent?: (event: TRecordActivity[]) => TRecordActivity[];
   /** How many changed fields to start with. */
   limit?: number;
 };
 
 /** Who changed what on a record, newest first. Works for every record with a history. */
 export function RecordActivityList(props: Props) {
-  const { workspaceSlug, recordType, recordId, fieldLabel, formatValue, describe, limit = 20 } = props;
+  const { workspaceSlug, recordType, recordId, fieldLabel, formatValue, describe, tidyEvent, limit = 20 } = props;
   // states
   const [pages, setPages] = useState(1);
   // hooks
@@ -71,7 +73,7 @@ export function RecordActivityList(props: Props) {
         {groupByEvent(data.results).map((event) => (
           <ActivityRow
             key={event[0]?.event_id}
-            event={event}
+            event={tidyEvent?.(event) ?? event}
             fieldLabel={fieldLabel}
             formatValue={formatValue}
             describe={describe}

@@ -199,7 +199,8 @@ export function PaymentsCard({ workspaceSlug, invoice }: Props) {
           isOpen={Boolean(removing)}
           title={t("payments.card.remove_title")}
           content={
-            removing?.is_promised
+            // A refund without a way is what a credit note promised, and nobody said yet that it went out
+            removing && (removing.is_promised || (removing.kind === "refund" && !removing.how))
               ? t("payments.card.remove_promised", {
                   amount: formatMoney(removing.amount, currency),
                   client: invoice.client_name,

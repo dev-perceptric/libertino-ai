@@ -16,7 +16,7 @@ from django.utils import timezone
 from openpyxl import load_workbook
 
 from plane.bgtasks.report_task import delete_old_exports, export_report
-from plane.db.models import FileAsset, Report, ReportExport
+from plane.db.models import ClientCompany, FileAsset, Report, ReportExport
 from plane.tests.contract.app.report_fixtures import *  # noqa: F403
 from plane.tests.contract.app.report_fixtures import (
     REPORTS,
@@ -30,6 +30,7 @@ from plane.tests.contract.app.report_fixtures import (
     make_workspace,
 )
 from plane.tests.factories import UserFactory
+from plane.utils.modules import turn_on
 from plane.utils.reporting.limits import TooSlow
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -210,6 +211,35 @@ class TestLongFiles:
         ReportExport.objects.update(expires_at=timezone.now() + timedelta(days=1))
         ws.workspace_member.filter(member=tess).update(is_active=False)
         assert admin.get(path).status_code == 403
+
+    def test_someone_who_may_not_see_the_amounts_anymore(
+        self, ws, web, riverside, entries, eager, storage, monkeypatch
+    ):
+        """Asking for a file takes the access they have now, and so does getting it."""
+        monkeypatch.setattr("plane.utils.reporting.export.MAX_DIRECT", 0)
+        turn_on(ws, "budgets")
+        ClientCompany.objects.filter(pk=riverside.pk).update(hourly_rate="123.00")
+        mia = make_member(ws, "Mia", projects=[web])
+        client, mine = client_for(mia), ws.workspace_member.filter(member=mia)
+
+        def ask(money):
+            mine.update(money_access=money)
+            definition = {**EVERY_ENTRY, "columns": [*EVERY_ENTRY["columns"], "worth"]}
+            response = _export(client, definition=definition, name=f"Money {money}")
+            assert response.status_code == 202, response.content
+            return f"{REPORTS}exports/{response.json()['id']}/"
+
+        without, with_amounts = ask("none"), ask("all")
+        assert [b"184.50" in content for content in storage.files.values()] == [False, True]
+        assert client.get(with_amounts).status_code == 302
+        mine.update(money_access="none")
+        refused = client.get(with_amounts)
+        assert (refused.status_code, refused.json()["error"]) == (
+            403,
+            "This file has numbers you can't see anymore. Download the report again.",
+        )
+        # That one never had them
+        assert client.get(without).status_code == 302
 
     def test_the_file_is_closed_everywhere_else(self, admin, tess, ws, web, entries, eager, storage):
         self._ask(admin)

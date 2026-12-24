@@ -14,9 +14,12 @@ import { CloseOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import type { TChartKind, TChartMeasure, TChartSplit, TDashboardChart, TDashboardItem } from "@plane/types";
 // hooks
+import { useModules } from "@/hooks/use-modules";
+import { useMoneyAccess } from "@/hooks/use-money-access";
 import { useReport, useReports } from "@/hooks/use-reports";
 // local imports
-import { MEASURES, NEW_CHART, changeChart, getKinds, getSplits, isReportChart, useChartTitle } from "./helper";
+import { NEW_CHART, changeChart, getSplits, isReportChart, useChartTitle } from "./helper";
+import { GROUPS, canSeeMeasure, getKinds, isMeasureOn } from "./measures";
 
 // A select can't hold an empty value
 const NO_SPLIT = "none";
@@ -29,8 +32,6 @@ const MAX_REPORTS = 200;
 type Props = {
   workspaceSlug: string;
   chart: TDashboardItem;
-  /** Whether this person sees what time is worth */
-  seesWorth: boolean;
   onChange: (chart: TDashboardItem) => void;
   onClose: () => void;
 };
@@ -84,22 +85,32 @@ function SourceFields(props: Pick<Props, "workspaceSlug" | "chart" | "onChange">
 }
 
 function CountFields(
-  props: Pick<Props, "seesWorth"> & { chart: TDashboardChart; onChange: (change: Partial<TDashboardChart>) => void }
+  props: Pick<Props, "workspaceSlug"> & {
+    chart: TDashboardChart;
+    onChange: (change: Partial<TDashboardChart>) => void;
+  }
 ) {
-  const { chart, seesWorth, onChange } = props;
+  const { workspaceSlug, chart, onChange } = props;
   // hooks
   const { t } = useTranslation();
+  const { isOn } = useModules(workspaceSlug);
+  const access = useMoneyAccess(workspaceSlug);
   // derived values
-  const kinds = getKinds(chart.split);
-  // Someone else may have added worth to a dashboard they share
-  const measures = MEASURES.filter((measure) => measure !== "worth" || seesWorth || chart.measure === "worth");
+  const kinds = getKinds(chart.measure, chart.split);
+  // Someone else may have added a number to a dashboard they share that this person can't see
+  const isOffered = (measure: TChartMeasure) =>
+    measure === chart.measure || (canSeeMeasure(measure, access) && isMeasureOn(measure, isOn));
 
   return (
     <>
       <SelectField
         size="lg"
         label={t("dashboards.settings.measure")}
-        options={measures.map((value) => ({ value, label: t(`dashboards.measure.${value}`) }))}
+        options={GROUPS.map(({ key, measures }) => ({
+          key,
+          label: t(`dashboards.group.${key}`),
+          options: measures.filter(isOffered).map((value) => ({ value, label: t(`dashboards.measure.${value}`) })),
+        }))}
         value={chart.measure}
         onValueChange={(value) => value && onChange({ measure: value as TChartMeasure })}
       />
@@ -138,7 +149,7 @@ function CountFields(
 
 /** What a chart shows, what it's split by and how it looks. */
 export function ChartSettings(props: Props) {
-  const { workspaceSlug, chart, seesWorth, onChange, onClose } = props;
+  const { workspaceSlug, chart, onChange, onClose } = props;
   // hooks
   const { t } = useTranslation();
   const getTitle = useChartTitle();
@@ -169,7 +180,11 @@ export function ChartSettings(props: Props) {
       />
       <SourceFields workspaceSlug={workspaceSlug} chart={chart} onChange={onChange} />
       {!isReportChart(chart) && (
-        <CountFields chart={chart} seesWorth={seesWorth} onChange={(change) => onChange(changeChart(chart, change))} />
+        <CountFields
+          workspaceSlug={workspaceSlug}
+          chart={chart}
+          onChange={(change) => onChange(changeChart(chart, change))}
+        />
       )}
     </div>
   );

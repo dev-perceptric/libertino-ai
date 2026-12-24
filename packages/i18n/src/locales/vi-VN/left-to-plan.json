@@ -1,0 +1,50 @@
+{
+  "left_to_plan": {
+    "line": {
+      "label": "Dòng ngân sách",
+      "none": "Không có dòng ngân sách",
+      "other": "Dòng ngân sách khác",
+      "left": "Còn {hours} cần xếp lịch",
+      "all_planned": "Đã xếp lịch hết",
+      "over": "Vượt {hours}",
+      "uses": "Dùng {uses}. Sau đó còn {left}.",
+      "uses_in": "{period}: dùng {uses}. Sau đó còn {left}.",
+      "uses_only": "Dùng {uses}.",
+      "uses_only_in": "{period}: dùng {uses}.",
+      "uses_each": "Dùng {uses} mỗi lần lặp lại.",
+      "too_much": "Nhiều hơn số đã bán {hours}. Bạn vẫn có thể xếp lịch.",
+      "too_much_in": "{period}: nhiều hơn số đã bán {hours}. Bạn vẫn có thể xếp lịch.",
+      "runs_until": "Ngân sách này kéo dài đến {date}. Bạn vẫn có thể xếp lịch.",
+      "not_started": "Ngân sách này bắt đầu sau. Bạn vẫn có thể xếp lịch."
+    },
+    "bar": {
+      "left": "Còn {left} trong {planned}",
+      "all_planned": "Đã xếp lịch hết {planned}",
+      "over": "Vượt {hours}",
+      "sold": "Đã bán {hours}",
+      "worked": "Đã làm {hours}",
+      "booked": "Đã xếp lịch {hours}",
+      "maybe": "Chưa chắc chắn {hours}",
+      "to_plan": "Còn {hours} cần xếp lịch",
+      "without_line": "Đã xếp lịch {hours} không có dòng ngân sách",
+      "hidden": "Một phần thuộc các dự án bạn không tham gia."
+    },
+    "list": {
+      "title": "Chưa xếp lịch",
+      "about": "Công việc đã bán nhưng chưa xếp lịch cho ai. Việc kết thúc sớm nhất nằm trên cùng.",
+      "count": "{count, plural, one {# dòng ngân sách} other {# dòng ngân sách}} chưa được xếp lịch",
+      "total": "{hours} trong {count, plural, one {# dòng ngân sách} other {# dòng ngân sách}}",
+      "until": "đến {date}",
+      "on_placeholders": "{hours} cho {names}",
+      "book": "Xếp lịch",
+      "book_line": "Xếp lịch cho ai đó làm {name}",
+      "all_clients": "Tất cả khách hàng",
+      "all_projects": "Tất cả dự án",
+      "empty": "Mọi việc bạn đã bán đều có người làm.",
+      "empty_filter": "Không còn gì cần xếp lịch ở đây.",
+      "show_more": "Xem thêm",
+      "failed": "Chúng tôi không tải được phần còn cần xếp lịch",
+      "no_budgets": "Chưa có ngân sách nào để xếp lịch. Khi có ngân sách có giờ, giờ sẽ hiện ở đây."
+    }
+  }
+}
