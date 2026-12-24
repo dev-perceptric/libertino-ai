@@ -222,7 +222,7 @@ class PeriodSums(LineSums):
     def _settle(self):
         super()._settle()
         if not self.is_cost:
-            self.extra = amount_of(self._sent_extra)
+            self.extra = amount_of(self.sent_extra)
             self.fee = self.invoiced - self.extra
             self.fee_left = self.extra_left = ZERO
 

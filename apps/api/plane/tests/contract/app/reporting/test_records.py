@@ -76,7 +76,7 @@ def test_the_old_ready_made_dashboard_is_the_agency_one(ws):
     ready_made = Dashboard.objects.create(workspace=ws, charts=[])
     named = Dashboard.objects.create(workspace=ws, charts=[], name="Mine")
     owned = Dashboard.objects.create(workspace=ws, charts=[], owner=ws.owner)
-    migration = importlib.import_module("plane.db.migrations.0159_reports_money_ready_made")
+    migration = importlib.import_module("plane.db.migrations.0162_reports_money_ready_made")
     migration.name_ready_made(apps, None)
     found = dict(Dashboard.objects.values_list("id", "ready_made"))
     assert found == {ready_made.id: "agency", named.id: "", owned.id: ""}

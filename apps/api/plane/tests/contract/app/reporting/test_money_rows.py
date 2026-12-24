@@ -226,6 +226,17 @@ def _finish(book):
     Budget.objects.filter(pk=book.line.budget_id).update(state="finished")
 
 
+def _stop(book):
+    """Nothing more gets invoiced, so it's worth what was."""
+    day = date(2026, 12, 20)
+    Budget.objects.filter(pk=book.line.budget_id).update(state="finished", finished_on=day, nothing_more_on=day)
+
+
+def _stop_after_an_invoice(book):
+    dated(book.bill(9 * HOUR), date(2026, 11, 2))
+    _stop(book)
+
+
 def _all_deleted(book):
     TimeEntry.objects.filter(service=book.line).delete()
     _finish(book)
@@ -254,6 +265,10 @@ LINES = {
     "invoiced_by_hand": (BY_HOUR, {}, _by_hand),
     "invoiced_without_entry": (BY_HOUR, {}, _without_entry),
     "credited": (BY_HOUR, {}, _credited),
+    "stopped": (BY_HOUR, {}, _stop_after_an_invoice),
+    "stopped_with_nothing_invoiced": (BY_HOUR, {}, _stop),
+    "stopped_by_day": (SHOP, DAYS, _stop),
+    "stopped_retainer": (CARE, {"retainer": True}, _stop),
 }
 
 
@@ -273,7 +288,7 @@ def test_months_add_up_to_the_budget(make, name):
         assert [D(amount) for amount in by_span(spans, today)] == [month.earned for month in periods]
     else:
         everything = budget_sums([budget], today)[budget.id].earned
-    assert everything > 0
+    assert everything > 0 or happens is _stop
     first, last = date(2026, 6, 1), date(2027, 6, 30)
     days = [first + timedelta(days=number) for number in range((last - first).days + 1)]
     weeks = [(day, min(day + timedelta(days=6), last)) for day in days[::7]]
