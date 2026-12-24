@@ -255,6 +255,7 @@
       "person": "사람",
       "project": "프로젝트",
       "work_item": "작업 항목",
+      "line": "예산 항목",
       "first_day": "첫날",
       "last_day": "마지막 날",
       "divide": "시간 배분",

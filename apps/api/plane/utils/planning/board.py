@@ -29,6 +29,7 @@ from plane.utils.time_tracking import ProjectClients, work_item_label
 BOOKING_FIELDS = (
     *("project", "user", "placeholder", "created_by", "first_day", "last_day", "divide", "minutes"),
     *("is_firm", "note", "series", "stamp"),
+    *("service", "service__deleted_at"),
     *("issue__name", "issue__sequence_id", "issue__project", "issue__deleted_at"),
 )
 
@@ -56,6 +57,7 @@ def booking_data(booking, access, calendar, first: date, days: int) -> dict:
         "placeholder_id": str(booking.placeholder_id) if booking.placeholder_id else None,
         "project_id": str(booking.project_id),
         "work_item": work_item_data(booking, access),
+        "service_id": str(booking.service_id) if booking.service and not booking.service.deleted_at else None,
         "first_day": booking.first_day,
         "last_day": booking.last_day,
         "divide": booking.divide,
@@ -165,7 +167,7 @@ def _found_bookings(access, projects, people, placeholders, first, last) -> list
         access.all_bookings()
         .filter(first_day__lte=last, last_day__gte=first)
         .filter(Q(user_id__in=people) | Q(placeholder__in=placeholders))
-        .select_related("issue")
+        .select_related("issue", "service")
         .only(*BOOKING_FIELDS)
         .order_by("first_day", "created_at")
     )

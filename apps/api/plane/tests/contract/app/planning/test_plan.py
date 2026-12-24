@@ -111,6 +111,7 @@ def test_the_example(ws, admin, ana, project, secret, book, holiday, away):
             "placeholder_id": None,
             "project_id": str(project.id),
             "work_item": {"id": str(item.id), "label": "WEB-1 Homepage design"},
+            "service_id": None,
             "first_day": jan(4),
             "last_day": jan(8),
             "divide": "per_day",

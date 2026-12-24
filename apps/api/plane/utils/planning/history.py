@@ -37,7 +37,7 @@ class BookingHistory:
             for row in rows:
                 if row.event_id == self._became_firm.event_id and row.field != "is_firm":
                     row.old_value = None
-        self._clean_projects([row for row in rows if row.field in {"project", "work_item", "note"}])
+        self._clean_projects([row for row in rows if row.field in {"project", "work_item", "line", "note"}])
 
     def _clean_projects(self, rows) -> None:
         # A row knows the project after the change. The one before is only written down when it changed too

@@ -14,7 +14,7 @@ from copy import copy
 from django.utils import timezone
 
 # Module imports
-from plane.db.models import Booking, Issue, Placeholder, Project, User
+from plane.db.models import Booking, Issue, Placeholder, Project, Service, User
 from plane.utils.activity import Change, record_activity
 from plane.utils.api import person_ref
 from plane.utils.planning.access import PRIVATE
@@ -46,6 +46,13 @@ def _work_item(booking):
     return {"id": str(booking.issue_id), "name": f"{booking.issue.project.identifier}-{booking.issue.sequence_id}"}
 
 
+def _line(booking):
+    """The name only. Not everyone who reads the plan can open the budget."""
+    if not booking.service_id or _is_private(booking):
+        return None
+    return {"id": str(booking.service_id), "name": booking.service.name}
+
+
 def _note(booking):
     return None if _is_private(booking) else booking.note
 
@@ -57,6 +64,7 @@ HISTORY = {
     "person": (("user_id", "placeholder_id"), _person),
     "project": (("project_id",), _project),
     "work_item": (("issue_id",), _work_item),
+    "line": (("service_id",), _line),
     **{name: ((name,), lambda booking, name=name: getattr(booking, name)) for name in ("first_day", "last_day")},
     **{name: ((name,), lambda booking, name=name: getattr(booking, name)) for name in ("divide", "minutes", "is_firm")},
     "note": (("note",), _note),
@@ -81,7 +89,7 @@ class Writer:
     def __init__(self, workspace, actor, *, source="app", depth=0):
         self.workspace, self.actor, self.source, self.depth = workspace, actor, source, depth
         self._before = {}
-        self._related = {model: {} for model in (Project, User, Placeholder, Issue)}
+        self._related = {model: {} for model in (Project, User, Placeholder, Issue, Service)}
 
     def lock(self, bookings) -> list[Booking]:
         """These rows as they are now, held until the transaction ends. Always in the same order, so nobody blocks.
@@ -116,12 +124,14 @@ class Writer:
         users = self._find(User, {row.user_id for row in bookings})
         placeholders = self._find(Placeholder, {row.placeholder_id for row in bookings})
         issues = self._find(Issue, {row.issue_id for row in bookings})
+        lines = self._find(Service, {row.service_id for row in bookings})
         for row in bookings:
             row.workspace = self.workspace
             row.project = projects[row.project_id]
             row.user = users.get(row.user_id)
             row.placeholder = placeholders.get(row.placeholder_id)
             row.issue = issues.get(row.issue_id)
+            row.service = lines.get(row.service_id)
 
     def write(self, saved=(), removed=(), *, keep_stamps=False) -> list[Booking]:
         """Save new and changed bookings and delete the removed ones. Returns the ones that really changed."""
