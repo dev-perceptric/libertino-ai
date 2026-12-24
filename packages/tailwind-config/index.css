@@ -16,6 +16,21 @@
 @import "@makeplane/propel/styles";
 @source "../**/*.{ts,tsx}";
 
+/* Motion. The built-in curves start slowly; these answer right away. Every `ease-out` and `ease-in-out` uses them. */
+@theme {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --animate-mark: mark-turn 1.2s var(--ease-in-out) infinite;
+
+  /* The mark looks the same after a quarter turn, so it can loop without a jump. */
+  @keyframes mark-turn {
+    60%,
+    100% {
+      rotate: 90deg;
+    }
+  }
+}
+
 * {
   -webkit-text-size-adjust: 100%;
   -ms-text-size-adjust: 100%;
@@ -134,6 +149,20 @@ body {
 }
 
 @layer base {
+  /* Digits of one width, so amounts and hours line up and don't jump when they change */
+  :where(table, [role="table"], [role="grid"]) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(h1, h2, h3) {
+    text-wrap: balance;
+  }
+
+  /* No single word alone on the last line. Text that's being typed stays as it is, or lines would jump. */
+  :where(p:not([contenteditable="true"] *)) {
+    text-wrap: pretty;
+  }
+
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
@@ -142,5 +171,29 @@ body {
   input::placeholder,
   textarea::placeholder {
     @apply text-placeholder;
+  }
+}
+
+/* Buttons give a little when they're pressed. The design system's buttons are what matches. */
+@layer utilities {
+  @media (prefers-reduced-motion: no-preference) {
+    button[class*="h-(--control-height-"][class*="transition-all"]:active:not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-busy="true"]
+      ),
+    a[class*="h-(--control-height-"][class*="transition-all"]:active:not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-busy="true"]
+      ) {
+      scale: 0.97;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-mark {
+      animation: none;
+    }
   }
 }

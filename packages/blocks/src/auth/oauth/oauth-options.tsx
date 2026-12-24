@@ -34,13 +34,7 @@ export function OAuthOptions(props: OAuthOptionsProps) {
 
   return (
     <div className={cn("w-full", containerClassName)}>
-      <div
-        className={cn(
-          "flex gap-4 transition-all duration-500 ease-in-out",
-          compact ? "flex-row" : "flex-col",
-          className
-        )}
-      >
+      <div className={cn("flex gap-4", compact ? "flex-row" : "flex-col", className)}>
         {enabledOptions.map((option) => (
           <div key={option.id} className={compact ? "min-w-0 flex-1" : undefined}>
             <OAuthButton text={option.text} icon={option.icon} onClick={option.onClick} compact={compact} />
@@ -49,12 +43,10 @@ export function OAuthOptions(props: OAuthOptionsProps) {
       </div>
 
       {showDivider && (
-        <div className="mt-4 flex items-center transition-all duration-300">
-          <hr className="w-full border-strong transition-colors duration-300" />
-          <p className="mx-3 flex-shrink-0 text-center text-body-xs-regular text-placeholder transition-colors duration-300">
-            or
-          </p>
-          <hr className="w-full border-strong transition-colors duration-300" />
+        <div className="mt-4 flex items-center">
+          <hr className="w-full border-strong" />
+          <p className="mx-3 flex-shrink-0 text-center text-body-xs-regular text-placeholder">or</p>
+          <hr className="w-full border-strong" />
         </div>
       )}
     </div>

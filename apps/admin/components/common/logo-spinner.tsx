@@ -4,18 +4,22 @@
  * See the LICENSE file for details.
  */
 
-import { useTheme } from "next-themes";
-import LogoSpinnerDark from "@/app/assets/images/logo-spinner-dark.gif?url";
-import LogoSpinnerLight from "@/app/assets/images/logo-spinner-light.gif?url";
-
+/** The Libertino mark, turning a quarter at a time. It follows the text color, so it fits every theme. */
 export function LogoSpinner() {
-  const { resolvedTheme } = useTheme();
-
-  const logoSrc = resolvedTheme === "dark" ? LogoSpinnerLight : LogoSpinnerDark;
-
   return (
-    <div className="flex items-center justify-center">
-      <img src={logoSrc} alt="logo" className="h-6 w-auto sm:h-11" />
+    <div className="flex items-center justify-center text-primary">
+      <svg className="size-9 animate-mark" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+        <rect
+          x="8"
+          y="8"
+          width="36"
+          height="36"
+          rx="9"
+          transform="rotate(45 26 26)"
+          stroke="currentColor"
+          strokeWidth="5"
+        />
+      </svg>
     </div>
   );
 }

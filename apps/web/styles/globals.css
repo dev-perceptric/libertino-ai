@@ -55,7 +55,7 @@
 }
 
 .animate-fade-out {
-  animation: fadeOut 500ms ease-in 100ms forwards;
+  animation: fadeOut 250ms ease-out forwards;
 }
 
 @keyframes highlight {

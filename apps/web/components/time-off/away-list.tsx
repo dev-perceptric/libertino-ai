@@ -104,7 +104,7 @@ export function AwayList({ workspaceSlug }: { workspaceSlug: string }) {
       <h2>
         <Link
           href={href}
-          className="rounded-sm text-body-sm-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong"
+          className="rounded-sm text-body-sm-semibold text-tertiary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong"
         >
           {t("time_off.home.title")}
         </Link>

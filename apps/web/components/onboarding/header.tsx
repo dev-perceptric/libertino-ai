@@ -72,8 +72,8 @@ export const OnboardingHeader = observer(function OnboardingHeader(props: Onboar
       <div className="h-1.5 w-full cursor-pointer overflow-hidden rounded-t-lg bg-surface-1">
         <Tooltip label={`${currentStepNumber}/${totalSteps}`} side="bottom" align="end">
           <div
-            className="h-full bg-accent-primary transition-all duration-700 ease-out"
-            style={{ width: `${(currentStepNumber / totalSteps) * 100}%` }}
+            className="h-full origin-left bg-accent-primary transition-transform duration-300 ease-out motion-reduce:transition-none rtl:origin-right"
+            style={{ transform: `scaleX(${currentStepNumber / totalSteps})` }}
           />
         </Tooltip>
       </div>
