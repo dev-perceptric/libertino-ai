@@ -13,6 +13,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date
 
 # Module imports
+from plane.app.permissions import ROLE
 from plane.bgtasks.client_portal_task import _send
 from plane.db.models import Proposal, ProposalRecipient, ProposalState, SentDocument
 from plane.utils.client_portal import portal_settings_data
@@ -57,6 +58,17 @@ def reply_address(proposal) -> str | None:
     people = [person for person in (proposal.deal.owner, proposal.sent_by) if person]
     there = set(team_of(proposal.workspace).filter(member__in=people).values_list("member_id", flat=True))
     return next((person.email for person in people if person.id in there), None)
+
+
+def who_hears(proposal) -> list:
+    """Who gets the messages about it: whoever looks after the deal, or the admins once nobody does."""
+    from plane.utils.deal_rules import team_of
+
+    team = team_of(proposal.workspace)
+    owner = proposal.deal.owner_id
+    if owner and team.filter(member=owner).exists():
+        return [owner]
+    return list(team.filter(role=ROLE.ADMIN.value).values_list("member_id", flat=True))
 
 
 def long_day(iso: str) -> str:
@@ -146,6 +158,28 @@ def proposal_email(self, recipient_id):
     """The same email for one person: someone who was added later, or whose email didn't go out."""
     if recipient := _recipients(pk=recipient_id, proposal__sent_at__isnull=False).first():
         _deliver(self, [recipient], recipient.proposal)
+
+
+@shared_task
+def proposal_code_email(recipient_id, code):
+    """Without a button: the page is open already, and that would open a second one."""
+    try:
+        recipient = _recipients(pk=recipient_id).get()
+        proposal = recipient.proposal
+        _send(
+            [recipient.email],
+            proposal.workspace,
+            path="",
+            subject=f"Your code for {proposal.title}",
+            heading=f"Your code is {code}",
+            body=(
+                "Type it on the proposal's page to confirm it's you. It works for 10 minutes. "
+                "If you didn't ask for it, you can leave this email alone."
+            ),
+            button="",
+        )
+    except Exception as error:
+        log_exception(error)
 
 
 @shared_task

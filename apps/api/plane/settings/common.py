@@ -143,6 +143,7 @@ REST_FRAMEWORK = {
         "ai": "20/minute",
         "invoice_link": "120/minute",
         "invoice_question": "5/hour",
+        "proposal_link": "120/minute",
     },
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "DEFAULT_RENDERER_CLASSES": ("rest_framework.renderers.JSONRenderer",),
@@ -226,7 +227,7 @@ CORS_ALLOWED_ORIGINS, CORS_ALLOW_ALL_ORIGINS, CORS_ALLOW_CREDENTIALS = _cors_set
     [os.environ.get(name) for name in ("WEB_URL", "APP_BASE_URL", "ADMIN_BASE_URL", "SPACE_BASE_URL", "LIVE_BASE_URL")],
 )
 
-CORS_ALLOW_HEADERS = [*default_headers, "X-API-Key", "X-Invoice-Link"]
+CORS_ALLOW_HEADERS = [*default_headers, "X-API-Key", "X-Invoice-Link", "X-Proposal-Link"]
 
 # Application Settings
 WSGI_APPLICATION = "plane.wsgi.application"
