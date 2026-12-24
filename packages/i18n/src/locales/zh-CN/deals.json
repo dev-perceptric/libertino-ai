@@ -217,6 +217,7 @@
     "tabs": {
       "label": "此商机的内容",
       "services": "服务",
+      "proposal": "提案",
       "notes": "备注",
       "activity": "动态"
     },

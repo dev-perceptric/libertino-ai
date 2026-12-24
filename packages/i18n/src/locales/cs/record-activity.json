@@ -31,7 +31,11 @@
       "cancelled": "{name}: zrušeno",
       "opened": "{name}: otevřeno",
       "credited": "{name}: dobropisováno",
-      "scheduled": "{name}: odeslání naplánováno"
+      "scheduled": "{name}: odeslání naplánováno",
+      "reminded": "{name}: odeslána připomínka",
+      "accepted": "{name}: přijato",
+      "declined": "{name}: odmítnuto",
+      "changes_asked": "{name}: žádost o změny"
     },
     "types": {
       "work_item": "Pracovní položky",
@@ -52,6 +56,7 @@
       "automation": "Automatizace",
       "invoice": "Faktury",
       "deal": "Obchodní případy",
+      "proposal": "Nabídky",
       "budget": "Rozpočty",
       "time_entry": "Záznamy času",
       "time_week": "Týdny"
@@ -62,7 +67,8 @@
       "review": "Odeslání klientovi nebo odpověď",
       "client_contact": "Připojení k portálu",
       "invoice": "Vytvoření, odeslání nebo otevření klientem",
-      "time_week": "Odeslané, schválené nebo vrácené"
+      "time_week": "Odeslané, schválené nebo vrácené",
+      "proposal": "Odeslání, otevření nebo odpověď klienta"
     }
   }
 }

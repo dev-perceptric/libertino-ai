@@ -31,7 +31,11 @@
       "cancelled": "{name} a anulat acest element",
       "opened": "{name} a deschis acest element",
       "credited": "{name} a creditat acest element",
-      "scheduled": "{name} a programat trimiterea"
+      "scheduled": "{name} a programat trimiterea",
+      "reminded": "{name} a trimis un memento",
+      "accepted": "{name} a acceptat acest element",
+      "declined": "{name} a refuzat acest element",
+      "changes_asked": "{name} a cerut modificări"
     },
     "types": {
       "work_item": "Activități",
@@ -52,6 +56,7 @@
       "automation": "Automatizări",
       "invoice": "Facturi",
       "deal": "Oportunități",
+      "proposal": "Oferte",
       "budget": "Bugete",
       "time_entry": "Înregistrări de timp",
       "time_week": "Săptămâni"
@@ -62,7 +67,8 @@
       "review": "Trimitere către un client sau răspuns",
       "client_contact": "Intrare în portal",
       "invoice": "Creată, trimisă sau deschisă de un client",
-      "time_week": "Trimise, aprobate sau trimise înapoi"
+      "time_week": "Trimise, aprobate sau trimise înapoi",
+      "proposal": "Trimitere, deschidere sau răspuns de la un client"
     }
   }
 }

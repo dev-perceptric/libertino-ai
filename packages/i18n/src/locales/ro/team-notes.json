@@ -12,6 +12,7 @@
     "empty": "Nimic aici încă. Notați ce ați stabilit.",
     "empty_reading": "Încă nu s-a întâmplat nimic aici.",
     "former": "Fost membru al echipei",
+    "the_client": "Clientul",
     "cant_see": {
       "title": "Fără acces la această oportunitate: {names}",
       "can_add": "Adăugați aceste persoane ca să vă poată citi nota. Vor vedea întreaga oportunitate, inclusiv sumele.",
@@ -34,7 +35,17 @@
       "changed": "{name} a modificat {field} pentru {title}",
       "line_added": "{name} a adăugat {line} la {title}",
       "line_removed": "{name} a eliminat {line} din {title}",
-      "line_changed": "{name} a modificat {line} în {title}"
+      "line_changed": "{name} a modificat {line} în {title}",
+      "opened": "{name} a deschis {title}",
+      "reminded": "{name} a trimis un memento pentru {title}",
+      "accepted": "{name} a acceptat {title}",
+      "declined": "{name} a refuzat {title}",
+      "changes_asked": "{name} a cerut modificări la {title}",
+      "closed": "{name} a închis {title}",
+      "link_off": "{name} a oprit linkul către {title}",
+      "link_on": "{name} a pornit din nou linkul către {title}",
+      "link_new": "{name} a creat un link nou către {title}",
+      "sent_to_another": "{name} a trimis {title} încă unei persoane"
     },
     "fields": {
       "name": "numele",
@@ -61,7 +72,8 @@
       "job_title": "funcția",
       "phone": "numărul de telefon",
       "website": "site-ul web",
-      "monthly_hours": "orele pe lună"
+      "monthly_hours": "orele pe lună",
+      "total": "suma"
     },
     "notify": {
       "mention": "{actor} v-a menționat într-o notă despre {record}"

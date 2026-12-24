@@ -71,6 +71,7 @@
       "history": "Numele și adresa din istoricul dvs.",
       "stays": "Acestea rămân",
       "documents": "{count, plural, one {# document trimis rămâne așa cum este. Poate trebuie să îl păstrați.} few {# documente trimise rămân așa cum sunt. Poate trebuie să le păstrați.} other {# de documente trimise rămân așa cum sunt. Poate trebuie să le păstrați.}}",
+      "proposals": "{count, plural, one {# ofertă la care a răspuns rămâne așa cum este, cu numele persoanei.} few {# oferte la care a răspuns rămân așa cum sunt, cu numele persoanei.} other {# de oferte la care a răspuns rămân așa cum sunt, cu numele persoanei.}}",
       "colleague": "Contul din echipa dvs.",
       "own_notes": "Nu putem ști care dintre notele dvs. sunt despre această persoană, așa că parcurgeți-le chiar dvs.",
       "type": "Introduceți {email} pentru a continua",

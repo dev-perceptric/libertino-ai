@@ -125,9 +125,15 @@
       "time_entry": "Zeit",
       "time_week": "Wochen mit Stunden",
       "clock": "Uhr",
-      "invoice": "Rechnungen"
+      "invoice": "Rechnungen",
+      "proposal": "Angebote"
     },
     "when": {
+      "proposal": {
+        "opened": "Ein Kunde öffnet ein Angebot",
+        "accepted": "Ein Kunde nimmt ein Angebot an",
+        "declined": "Ein Kunde lehnt ein Angebot ab"
+      },
       "work_item": {
         "created": "Ein Arbeitselement wird erstellt",
         "changed": "Ein Arbeitselement ändert sich",
@@ -530,7 +536,7 @@
       "count": "Wie viele es sind",
       "new_item": "Das Arbeitselement aus einem früheren Schritt",
       "new_item_link": "Link zu diesem Arbeitselement",
-      "number": "Rechnungsnummer",
+      "number": "Nummer",
       "total": "Summe"
     },
     "preview": {

@@ -31,7 +31,11 @@
       "cancelled": "{name}さんがキャンセルしました",
       "opened": "{name}さんが開きました",
       "credited": "{name}さんがクレジットノートで取り消しました",
-      "scheduled": "{name}さんが送信日を設定しました"
+      "scheduled": "{name}さんが送信日を設定しました",
+      "reminded": "{name}さんがリマインダーを送信しました",
+      "accepted": "{name}さんが承認しました",
+      "declined": "{name}さんが辞退しました",
+      "changes_asked": "{name}さんが修正を依頼しました"
     },
     "types": {
       "work_item": "作業項目",
@@ -52,6 +56,7 @@
       "automation": "自動化",
       "invoice": "請求書",
       "deal": "商談",
+      "proposal": "提案書",
       "budget": "予算",
       "time_entry": "時間の記録",
       "time_week": "週"
@@ -62,7 +67,8 @@
       "review": "クライアントへの送信、または回答",
       "client_contact": "ポータルへの参加",
       "invoice": "作成、送信、またはクライアントによる開封",
-      "time_week": "提出、承認、差し戻し"
+      "time_week": "提出、承認、差し戻し",
+      "proposal": "送付、開封、またはクライアントの回答"
     }
   }
 }

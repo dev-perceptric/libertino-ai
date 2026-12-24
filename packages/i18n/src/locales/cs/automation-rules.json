@@ -125,9 +125,15 @@
       "time_entry": "Čas",
       "time_week": "Týdny s hodinami",
       "clock": "Hodiny",
-      "invoice": "Faktury"
+      "invoice": "Faktury",
+      "proposal": "Nabídky"
     },
     "when": {
+      "proposal": {
+        "opened": "Klient otevře nabídku",
+        "accepted": "Klient přijme nabídku",
+        "declined": "Klient odmítne nabídku"
+      },
       "work_item": {
         "created": "Vznikne pracovní položka",
         "changed": "Pracovní položka se změní",
@@ -530,7 +536,7 @@
       "count": "Kolik jich je",
       "new_item": "Pracovní položka z dřívějšího kroku",
       "new_item_link": "Odkaz na tuto pracovní položku",
-      "number": "Číslo faktury",
+      "number": "Číslo",
       "total": "Celkem"
     },
     "preview": {

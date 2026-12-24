@@ -12,6 +12,7 @@
     "empty": "這裡還沒有內容。寫下您達成的約定。",
     "empty_reading": "這裡還沒有任何動態。",
     "former": "前團隊成員",
+    "the_client": "客戶",
     "cant_see": {
       "title": "{names} 無法開啟此商機",
       "can_add": "新增他們，以便他們閱讀您的備註。他們將看到整個商機，包括金額。",
@@ -34,7 +35,17 @@
       "changed": "{name} 變更了 {title} 的{field}",
       "line_added": "{name} 在 {title} 中新增了 {line}",
       "line_removed": "{name} 從 {title} 中刪除了 {line}",
-      "line_changed": "{name} 變更了 {title} 的 {line}"
+      "line_changed": "{name} 變更了 {title} 的 {line}",
+      "opened": "{name} 開啟了 {title}",
+      "reminded": "{name} 傳送了關於 {title} 的提醒",
+      "accepted": "{name} 接受了 {title}",
+      "declined": "{name} 拒絕了 {title}",
+      "changes_asked": "{name} 要求修改 {title}",
+      "closed": "{name} 關閉了 {title}",
+      "link_off": "{name} 關閉了 {title} 的連結",
+      "link_on": "{name} 重新開啟了 {title} 的連結",
+      "link_new": "{name} 為 {title} 建立了新連結",
+      "sent_to_another": "{name} 將 {title} 又傳送給了一個人"
     },
     "fields": {
       "name": "名稱",
@@ -61,7 +72,8 @@
       "job_title": "職稱",
       "phone": "電話號碼",
       "website": "網站",
-      "monthly_hours": "每月工時"
+      "monthly_hours": "每月工時",
+      "total": "金額"
     },
     "notify": {
       "mention": "{actor} 在關於 {record} 的備註中提到了您"

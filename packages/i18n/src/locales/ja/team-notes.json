@@ -12,6 +12,7 @@
     "empty": "まだ何もありません。決まったことを書き留めてください。",
     "empty_reading": "まだ何も起きていません。",
     "former": "以前のチームメンバー",
+    "the_client": "クライアント",
     "cant_see": {
       "title": "{names} はこの商談を開けません",
       "can_add": "メモを読めるように、商談に追加してください。金額を含む商談全体が見えるようになります。",
@@ -34,7 +35,17 @@
       "changed": "{name} が {title} の{field}を変更しました",
       "line_added": "{name} が {title} に {line} を追加しました",
       "line_removed": "{name} が {title} から {line} を削除しました",
-      "line_changed": "{name} が {title} の {line} を変更しました"
+      "line_changed": "{name} が {title} の {line} を変更しました",
+      "opened": "{name} が {title} を開きました",
+      "reminded": "{name} が {title} のリマインダーを送りました",
+      "accepted": "{name} が {title} を承認しました",
+      "declined": "{name} が {title} を辞退しました",
+      "changes_asked": "{name} が {title} の修正を依頼しました",
+      "closed": "{name} が {title} を終了しました",
+      "link_off": "{name} が {title} のリンクをオフにしました",
+      "link_on": "{name} が {title} のリンクを再びオンにしました",
+      "link_new": "{name} が {title} の新しいリンクを作成しました",
+      "sent_to_another": "{name} が {title} をもう1人に送付しました"
     },
     "fields": {
       "name": "名前",
@@ -61,7 +72,8 @@
       "job_title": "役職",
       "phone": "電話番号",
       "website": "ウェブサイト",
-      "monthly_hours": "月の時間"
+      "monthly_hours": "月の時間",
+      "total": "金額"
     },
     "notify": {
       "mention": "{actor} が {record} のメモであなたをメンションしました"

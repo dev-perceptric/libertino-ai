@@ -71,6 +71,7 @@
       "history": "Il suo nome e indirizzo nella Sua cronologia",
       "stays": "Questo resta",
       "documents": "{count, plural, one {# documento inviato resta com'è. Potrebbe doverlo conservare.} many {# documenti inviati restano come sono. Potrebbe doverli conservare.} other {# documenti inviati restano come sono. Potrebbe doverli conservare.}}",
+      "proposals": "{count, plural, one {# proposta a cui ha risposto resta com'è, con il suo nome.} many {# proposte a cui ha risposto restano come sono, con il suo nome.} other {# proposte a cui ha risposto restano come sono, con il suo nome.}}",
       "colleague": "Il suo account nel Suo team",
       "own_notes": "Non possiamo sapere quali delle Sue note parlano di questa persona, quindi le controlli di persona.",
       "type": "Scriva {email} per continuare",

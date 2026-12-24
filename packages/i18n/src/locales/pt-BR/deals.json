@@ -217,6 +217,7 @@
     "tabs": {
       "label": "Partes desta negociação",
       "services": "Serviços",
+      "proposal": "Proposta",
       "notes": "Notas",
       "activity": "Atividade"
     },
