@@ -16,6 +16,8 @@ from django.core.cache.backends.locmem import LocMemCache
 from django.db import transaction
 from django.utils import timezone
 
+from rest_framework.test import APIClient
+
 from plane.db.models import Budget, ClientContact, Deal, Proposal, Service
 from plane.tests.contract.app.budget.conftest import (  # noqa: F401
     admin,
@@ -221,8 +223,31 @@ def sent(pdf, eager, django_capture_on_commit_callbacks):  # noqa: F811
 
 @pytest.fixture
 def calm(monkeypatch):
-    """Counts of throttles that nobody else has touched."""
+    """Throttles start at zero. What comes back does that again, between the cases of one test."""
     from rest_framework.throttling import SimpleRateThrottle
 
-    monkeypatch.setattr(SimpleRateThrottle, "cache", LocMemCache("proposals", {}))
-    SimpleRateThrottle.cache.clear()
+    cache = LocMemCache("proposals", {})
+    monkeypatch.setattr(SimpleRateThrottle, "cache", cache)
+    cache.clear()
+    return cache.clear
+
+
+class LinkReader(APIClient):
+    """Someone who opens a proposal with the link from the email. With a ``user`` they're signed in too."""
+
+    def __init__(self, token, user=None, slug="northside", ip="203.0.113.7"):
+        super().__init__(HTTP_X_PROPOSAL_LINK=token, REMOTE_ADDR=ip, HTTP_USER_AGENT="Firefox 140 on macOS")
+        self.base = f"/api/portal/{slug}/proposal-link/"
+        if user:
+            self.force_authenticate(user=user)
+
+    def call(self, method, path="", data=None):
+        return getattr(self, method)(self.base + path, data, format="json")
+
+
+@pytest.fixture
+def link(calm):
+    def make(proposal, user=None, **fields):
+        return LinkReader(proposal.link_token, user, **fields)
+
+    return make

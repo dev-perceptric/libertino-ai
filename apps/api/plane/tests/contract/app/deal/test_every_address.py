@@ -27,7 +27,8 @@ NOBODY = str(uuid4())
 # About one deal: (address, what's sent) for every method. {step}, {note} and {proposal} belong to the deal
 READS = [
     *("deals/{deal}/", "deals/{deal}/start/", "deals/{deal}/timeline/", "activity/deal/{deal}/"),
-    *("deals/{deal}/proposals/", "proposals/{proposal}/", "activity/proposal/{proposal}/"),
+    *("deals/{deal}/proposals/", "proposals/{proposal}/", "proposals/{proposal}/pdf/", "activity/proposal/{proposal}/"),
+    "proposals/{proposal}/files/{asset}/",
 ]
 WRITES = [
     ("patch", "deals/{deal}/", {"name": "Mine"}),
@@ -51,6 +52,11 @@ WRITES = [
     ("post", "proposals/{proposal}/recipients/", {"contact_id": NOBODY}),
     ("patch", "proposals/{proposal}/link/", {"is_on": False}),
     ("post", "proposals/{proposal}/link/", None),
+    ("post", "proposals/{proposal}/files/", {"name": "Yes.pdf", "type": "application/pdf", "size": 10}),
+    (
+        *("post", "proposals/{proposal}/record-yes/"),
+        {"contact_id": NOBODY, "note": "On the phone", "tells_client": False},
+    ),
 ]
 # Whoever opens the deal can write notes on it, and only change their own
 NOTES = [
@@ -68,7 +74,7 @@ def pitch(mia, make_deal):
     mia.ok("post", f"deals/{page['id']}/notes/", {"html": "<p>They have 9876 to spend</p>"})
     mia.ok("post", f"deals/{page['id']}/proposals/")
     made = {"step": DealStep, "note": TeamNote, "proposal": Proposal}
-    return {"deal": page["id"], **{name: str(model.objects.get().id) for name, model in made.items()}}
+    return {"deal": page["id"], "asset": NOBODY, **{name: str(model.objects.get().id) for name, model in made.items()}}
 
 
 class TestWhoCantOpenIt:

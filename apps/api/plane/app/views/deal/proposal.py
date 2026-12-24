@@ -7,21 +7,29 @@
 # Django imports
 from django.db import transaction
 from django.db.models import OuterRef, Subquery
+from django.http import HttpResponseRedirect
 
 # Third party imports
 from rest_framework import serializers, status
+from rest_framework.exceptions import NotFound
 from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import allow_permission
+from plane.app.views.billing.file import InvoiceFilesEndpoint, new_key
 from plane.app.views.deal.base import TEAM, DealBaseView
 from plane.app.views.deal.deal import texts
-from plane.db.models import PriceShows, Proposal, ProposalState
-from plane.utils import proposal_sending
+from plane.bgtasks.proposal_task import document_of, signed_copy_of
+from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
+from plane.db.models import AnswerKind, FileAsset, PriceShows, Proposal, ProposalAnswer, ProposalState
+from plane.settings.storage import S3Storage
+from plane.utils import proposal_answers, proposal_sending
 from plane.utils.api import asked_page
 from plane.utils.billing import LANGUAGES
 from plane.utils.clients import clients_for
 from plane.utils.content_validator import validate_html_content
+from plane.utils.deal_rules import DealError
+from plane.utils.documents import DocumentError, document_response
 from plane.utils.proposal_page import PARTS
 from plane.utils.proposal_sending import PICK_LAST_DAY, PICK_SOMEONE
 from plane.utils.proposal_rows import of_deals, proposal_data, proposals_with_relations, row
@@ -30,6 +38,12 @@ MOST_HTML = 200_000
 MOST_MESSAGE = 5000
 TOO_LONG_TITLE = "Keep the title under 200 characters."
 TOO_LONG_MESSAGE = "Keep the message under 5,000 characters."
+# Private: it only opens through its proposal
+PRIVATE_PROPOSAL_ANSWER = "PRIVATE_PROPOSAL_ANSWER"
+DOWNLOAD_LINK_SECONDS = 300
+NO_NOTE = "Say how they agreed, for example on the phone."
+NO_FILE = "Pick the file again."
+NO_COPY = "There's no signed copy of this version."
 RELOAD = "Something's wrong with the parts of this proposal. Reload the page and try again."
 
 
@@ -103,6 +117,36 @@ class RecipientSerializer(serializers.Serializer):
 
 class LinkSerializer(serializers.Serializer):
     is_on = serializers.BooleanField(error_messages=ids("Say if the link should be on or off."))
+
+
+class RecordSerializer(serializers.Serializer):
+    contact_id = serializers.UUIDField(error_messages=ids("Pick who agreed."))
+    note = serializers.CharField(
+        max_length=MOST_MESSAGE,
+        error_messages={
+            **texts(NO_NOTE, "required", "null", "blank", "invalid"),
+            "max_length": "Keep the note under 5,000 characters.",
+        },
+    )
+    file_id = serializers.UUIDField(required=False, allow_null=True, error_messages=texts(NO_FILE, "invalid"))
+    tells_client = serializers.BooleanField(error_messages=ids("Say if the client gets the signed copy."))
+
+
+def pdf_answer(proposal, request, *, can_be_signed=True):
+    """The PDF as it was sent, or with who accepted it. The caller checked who may read this proposal."""
+    document = document_of
+    if can_be_signed and request.query_params.get("copy") == "signed":
+        answers = ProposalAnswer.objects.select_related(
+            "proposal__workspace", "proposal__sent_by", "recorded_by", "signed_document__file"
+        )
+        given = answers.filter(proposal=proposal, answer=AnswerKind.ACCEPTED).first()
+        if given is None:
+            raise NotFound(NO_COPY)
+        document, proposal = signed_copy_of, given
+    try:
+        return document_response(document(proposal), inline=bool(request.query_params.get("inline")))
+    except DocumentError:
+        raise DealError(proposal_answers.NOT_READY, status=503)
 
 
 class ProposalBaseView(DealBaseView):
@@ -234,3 +278,95 @@ class ProposalLinkEndpoint(ProposalBaseView):
         with transaction.atomic():
             proposal_sending.renew_link(self.to_change(proposal_id), by=request.user)
         return self.answer(proposal_id)
+
+
+class ProposalPdfEndpoint(ProposalBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def get(self, request, slug, proposal_id):
+        proposals = self.proposals().select_related("workspace", "sent_by", "deal")
+        proposal = proposals.get(pk=proposal_id)
+        if proposal.sent_at is None:
+            raise DealError(proposal_sending.NOT_SENT)
+        return pdf_answer(proposal, request)
+
+
+# A yes from a call or on paper
+class ProposalFilesEndpoint(ProposalBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug, proposal_id):
+        """Start the upload of what they signed. It belongs to the answer once that's recorded."""
+        proposal = self.proposals().select_related("deal").get(pk=proposal_id)
+        self.check_change(proposal.deal)
+        proposal_answers.check_can_record(proposal)
+        name, file_type, size = InvoiceFilesEndpoint.checked_file(request.data)
+        asset = FileAsset.objects.create(
+            attributes={"name": name, "type": file_type, "size": size},
+            asset=new_key(self.workspace, name),
+            size=size,
+            workspace=self.workspace,
+            created_by=request.user,
+            entity_type=PRIVATE_PROPOSAL_ANSWER,
+            entity_identifier=str(proposal.id),
+        )
+        upload_data = S3Storage(request=request).generate_presigned_post(
+            object_name=asset.asset.name, file_type=file_type, file_size=size
+        )
+        return Response({"upload_data": upload_data, "asset_id": str(asset.id)}, status=status.HTTP_201_CREATED)
+
+
+class ProposalFileEndpoint(ProposalBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def get(self, request, slug, proposal_id, asset_id):
+        """Check access, then redirect to a link that stops working after five minutes."""
+        answers = ProposalAnswer.objects.filter(proposal__in=self.proposals(), proposal=proposal_id, file=asset_id)
+        answer = answers.select_related("file").first()
+        if answer is None:
+            raise NotFound("File not found")
+        file = answer.file
+        return HttpResponseRedirect(
+            S3Storage(request=request).generate_presigned_url(
+                object_name=file.asset.name,
+                expiration=DOWNLOAD_LINK_SECONDS,
+                disposition="attachment",
+                filename=file.attributes.get("name"),
+                content_type=file.attributes.get("type"),
+            )
+        )
+
+
+class ProposalRecordYesEndpoint(ProposalBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug, proposal_id):
+        proposal = self.proposals().select_related("workspace", "sent_by", "deal").get(pk=proposal_id)
+        self.check_change(proposal.deal)
+        choices = self.checked(RecordSerializer)
+        proposal_answers.check_can_record(proposal)
+        file_id = choices.pop("file_id", None)
+        file, first = self.arrived(proposal, file_id) if file_id else (None, None)
+        proposal_answers.record_yes(proposal, by=request.user, file=file, **choices)
+        if file:
+            get_asset_object_metadata.delay(asset_id=str(file.id))
+            S3Storage(request=request).delete_files([first])
+        return self.answer(proposal_id)
+
+    def arrived(self, proposal, file_id):
+        """The file under its own key, and the key it had. Nothing is saved yet.
+
+        The address of an upload works for an hour, also after the yes was recorded. So what's kept is a copy.
+        """
+        file = FileAsset.objects.filter(
+            pk=file_id,
+            workspace=self.workspace,
+            entity_type=PRIVATE_PROPOSAL_ANSWER,
+            entity_identifier=str(proposal.id),
+            created_by=self.request.user,
+            is_uploaded=False,
+            is_deleted=False,
+        ).first()
+        if file is None:
+            raise DealError(NO_FILE, field="file_id")
+        first, kept = file.asset.name, new_key(self.workspace, file.attributes["name"])
+        if S3Storage(request=self.request).copy_object(first, kept) is None:
+            raise DealError("The file didn't arrive. Try it again.", field="file_id")
+        file.asset = kept
+        return file, first

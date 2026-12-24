@@ -323,8 +323,8 @@ class PortalEndpoint(PortalBaseView):
         return Response(
             {
                 **portal_settings_data(self.workspace),
-                # The pages in the menu. The last ones are there once they have something in them.
-                "sections": ["home", "requests", "files", *filter(None, more)],
+                # The pages in the menu. The last ones are there once they have something in them, each once.
+                "sections": list(dict.fromkeys(["home", "requests", "files", *filter(None, more)])),
                 "is_preview": self.is_preview,
                 "user": {
                     "name": "" if self.is_preview else person_name(request.user),

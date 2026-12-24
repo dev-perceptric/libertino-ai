@@ -55,6 +55,7 @@ from plane.utils.modules import module_on
 from plane.utils.project_template_jobs import BROKEN, clean_name, make_job
 from plane.utils.project_template_store import content_of, language_of
 from plane.utils.project_templates import TemplateError
+from plane.utils.proposals import agreed_start
 from plane.utils.time_tracking import admin_project_ids, is_workspace_admin, team_project_ids
 
 MAX_YEARS_AHEAD = 10
