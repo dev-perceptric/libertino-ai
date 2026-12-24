@@ -26,6 +26,8 @@ from plane.tests.contract.app.budget.conftest import (  # noqa: F401
     web,
 )
 from plane.tests.contract.app.budget.conftest import ws as budget_ws  # noqa: F401
+from plane.tests.deals import FIXED, HOURS, offer
+from plane.tests.factories import UserFactory
 from plane.utils.deals import stages_of
 from plane.utils.modules import turn_on
 from plane.utils.numbers import next_number
@@ -116,3 +118,42 @@ def version_of():
         )
 
     return make
+
+
+@pytest.fixture
+def riverside(make_client):
+    return make_client("Riverside Coffee")
+
+
+@pytest.fixture
+def cleo(riverside, make_contact):
+    """Decides at Riverside, and is in the portal."""
+    return make_contact(riverside, "Cleo Park", UserFactory(first_name="Cleo", last_name="Park"))
+
+
+@pytest.fixture
+def ben(riverside, make_contact):
+    """Reads along, and can't say yes."""
+    return make_contact(riverside, "Ben Ode", UserFactory(first_name="Ben", last_name="Ode"), can_approve=False)
+
+
+@pytest.fixture
+def ada(riverside, make_contact):
+    """Pays the invoices."""
+    return make_contact(riverside, "Ada Lind", UserFactory(first_name="Ada", last_name="Lind"), handles_invoices=True)
+
+
+@pytest.fixture
+def lumen(make_client):
+    return make_client("Lumen")
+
+
+@pytest.fixture
+def dana(lumen, make_contact):
+    return make_contact(lumen, "Dana Lee", UserFactory(first_name="Dana", last_name="Lee"), handles_invoices=True)
+
+
+@pytest.fixture
+def deal(riverside, mia, cleo):
+    """Mia's deal with Riverside: 40 hours at $100 and a homepage for $6,000."""
+    return offer(HOURS, FIXED, client=riverside, owner=mia.user)

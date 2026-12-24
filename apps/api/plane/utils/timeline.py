@@ -21,6 +21,7 @@ from plane.db.models import (
     ClientContact,
     Deal,
     DealMove,
+    Proposal,
     RecordActivity,
     TeamNote,
 )
@@ -77,6 +78,8 @@ def _sources(reader, deals, client):
     agreed = reader.budgets().filter(Q(client=client) if client else Q(deal__in=deals))
     yield Deal, deals, True
     yield Budget, offers, True
+    # The drafts that were deleted too: what happened to them is still there
+    yield Proposal, Proposal.all_objects.filter(deal__in=deals), True
     if reader.sees_all:
         yield Budget, agreed, True
     else:

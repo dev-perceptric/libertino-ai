@@ -11,8 +11,8 @@ from uuid import uuid4
 
 import pytest
 
-from plane.app.urls import contact, deal, team_note
-from plane.db.models import DealMember, DealStep, TeamNote
+from plane.app.urls import contact, deal, proposal, team_note
+from plane.db.models import DealMember, DealStep, Proposal, TeamNote
 from plane.tests.contract.app.budget.conftest import Person
 from plane.tests.contract.app.budget.test_money_access import _fields
 from plane.tests.factories import UserFactory, WorkspaceFactory, WorkspaceMemberFactory
@@ -24,8 +24,11 @@ LINE = {"name": "Design", "quantity": "40", "price": "123.45"}
 MONEY = {"value", "amount", "rough_value", "counts_as", "weighted", "price", "total", "totals", "chance", "note"}
 NOBODY = str(uuid4())
 
-# About one deal: (address, what's sent) for every method. {step} and {note} belong to the deal
-READS = ["deals/{deal}/", "deals/{deal}/start/", "deals/{deal}/timeline/", "activity/deal/{deal}/"]
+# About one deal: (address, what's sent) for every method. {step}, {note} and {proposal} belong to the deal
+READS = [
+    *("deals/{deal}/", "deals/{deal}/start/", "deals/{deal}/timeline/", "activity/deal/{deal}/"),
+    *("deals/{deal}/proposals/", "proposals/{proposal}/", "activity/proposal/{proposal}/"),
+]
 WRITES = [
     ("patch", "deals/{deal}/", {"name": "Mine"}),
     ("delete", "deals/{deal}/", None),
@@ -39,6 +42,9 @@ WRITES = [
     ("post", "deals/{deal}/steps/", {"text": "Call them"}),
     ("patch", "deal-steps/{step}/", {"is_done": True}),
     ("delete", "deal-steps/{step}/", None),
+    ("post", "deals/{deal}/proposals/", None),
+    ("patch", "proposals/{proposal}/", {"revision": 1, "title": "Mine"}),
+    ("delete", "proposals/{proposal}/", None),
 ]
 # Whoever opens the deal can write notes on it, and only change their own
 NOTES = [
@@ -54,7 +60,9 @@ def pitch(mia, make_deal):
     page = make_deal(mia, name="Secret pitch", lines=[LINE], rough_value="9876.00")
     mia.ok("post", f"deals/{page['id']}/steps/", {"text": "Send the plan"})
     mia.ok("post", f"deals/{page['id']}/notes/", {"html": "<p>They have 9876 to spend</p>"})
-    return {"deal": page["id"], "step": str(DealStep.objects.get().id), "note": str(TeamNote.objects.get().id)}
+    mia.ok("post", f"deals/{page['id']}/proposals/")
+    made = {"step": DealStep, "note": TeamNote, "proposal": Proposal}
+    return {"deal": page["id"], **{name: str(model.objects.get().id) for name, model in made.items()}}
 
 
 class TestWhoCantOpenIt:
@@ -117,10 +125,19 @@ class TestWithoutMoney:
 class TestSalesOff:
     def test_every_address_is_gone(self, ws, admin, pitch):
         turn_off(ws, "sales")
-        ids = {**pitch, "deal_id": pitch["deal"], "step_id": pitch["step"]}
-        for route in deal.urlpatterns:
+        ids = {f"{name}_id": value for name, value in pitch.items()}
+        for route in [*deal.urlpatterns, *proposal.urlpatterns]:
             path = str(route.pattern).partition("<str:slug>/")[2]
-            for name in ("deal_id", "step_id", "stage_id", "reason_id", "view_id"):
+            for name in (
+                "deal_id",
+                "step_id",
+                "stage_id",
+                "reason_id",
+                "view_id",
+                "proposal_id",
+                "company_id",
+                "asset_id",
+            ):
                 path = path.replace(f"<uuid:{name}>", ids.get(name, NOBODY))
             for method in ("get", "post", "patch", "put", "delete"):
                 if hasattr(route.callback.view_class, method):
@@ -133,7 +150,9 @@ def test_every_address_is_in_a_list():
     """So a new one gets the same questions."""
     listed = {path.replace("{", "<uuid:").replace("}", "_id>") for path in READS}
     listed |= {path.replace("{", "<uuid:").replace("}", "_id>") for _, path, _ in WRITES + NOTES}
-    routes = [*contact.urlpatterns, *deal.urlpatterns, *team_note.urlpatterns]
+    routes = [*contact.urlpatterns, *deal.urlpatterns, *proposal.urlpatterns, *team_note.urlpatterns]
     paths = {str(route.pattern).partition("<str:slug>/")[2] for route in routes}
-    about_one = {path for path in paths if any(name in path for name in ("deal_id", "step_id", "note_id"))}
+    about_one = {
+        path for path in paths if any(name in path for name in ("deal_id", "step_id", "note_id", "proposal_id"))
+    }
     assert about_one <= listed, about_one - listed

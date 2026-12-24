@@ -27,7 +27,9 @@ def add_lines(budget, lines, sections=None):
     sections = {} if sections is None else sections
     made = []
     for position, line in enumerate(lines, start=budget.services.count() + 1):
-        line = {key: number(value) if key in ("quantity", "price", "discount") else value for key, value in line.items()}
+        line = {
+            key: number(value) if key in ("quantity", "price", "discount") else value for key, value in line.items()
+        }
         name = line.pop("section", None)
         if name and name not in sections:
             sections[name] = BudgetSection.objects.create(budget=budget, name=name, sort_order=len(sections) + 1)

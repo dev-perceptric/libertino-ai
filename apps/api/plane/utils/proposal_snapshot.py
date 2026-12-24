@@ -90,7 +90,7 @@ def lines_of(snapshot, budget) -> list[Service]:
     return [line for line in lines if not (then.kind == BudgetKind.RETAINER and line.closed_at)]
 
 
-def _differ(then: dict, now: dict) -> bool:
+def differ(then: dict, now: dict) -> bool:
     """Whether anything isn't what it was. A column that's newer than the snapshot says nothing."""
     if any({**now[name], **then[name]} != now[name] for name in ("budget", "deal")):
         return True
@@ -192,4 +192,4 @@ def restore(deal, snapshot, *, by) -> dict | None:
     _restore_budget(deal, budget, snapshot, by=by)
     sections = _restore_sections(budget, snapshot["sections"], by=by)
     _restore_lines(budget, lines, sections, kinds, by=by)
-    return now if _differ(snapshot, now) else None
+    return now if differ(snapshot, now) else None

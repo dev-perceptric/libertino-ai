@@ -136,13 +136,13 @@ def test_added_deleted_and_moved_lines():
 def test_what_was_cleaned_up_for_good_comes_back():
     """Deleted rows are removed for real after a while, and an offer can be open longer than that."""
     deal = offer({**HOURS, "section": "Design"})
-    line, section = Service.objects.get(), BudgetSection.objects.get()
     snapshot = take(fresh(deal))
-    line.delete(soft=False)
-    section.delete(soft=False)
+    line_id, section_id = Service.objects.get().id, BudgetSection.objects.get().id
+    Service.objects.get().delete(soft=False)
+    BudgetSection.objects.get().delete(soft=False)
     assert put_back(deal, snapshot)["lines"] == []
     again = Service.objects.get()
-    assert (again.id, again.section_id, again.price, again.version) == (line.id, section.id, Decimal("100.00"), 1)
+    assert (again.id, again.section_id, again.price, again.version) == (line_id, section_id, Decimal("100.00"), 1)
 
 
 def test_nothing_changed_returns_none():
