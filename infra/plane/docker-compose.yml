@@ -38,6 +38,8 @@ x-app-env: &app-env
   DEBUG: "0"
   GUNICORN_WORKERS: "2"
   SECRET_KEY: ${SECRET_KEY}
+  # Makes the PDFs of invoices, proposals and reports
+  LIVE_BASE_URL: http://live:3000
   LIVE_SERVER_SECRET_KEY: ${LIVE_SERVER_SECRET_KEY}
   DATABASE_URL: postgresql://plane:${POSTGRES_PASSWORD}@plane-db:5432/plane
   AMQP_URL: amqp://plane:${RABBITMQ_PASSWORD}@plane-mq:5672/plane
@@ -116,7 +118,7 @@ services:
     image: ghcr.io/dev-perceptric/libertino-plane-live:latest
     restart: unless-stopped
     stop_grace_period: 30s
-    mem_limit: 512m
+    mem_limit: 1g
     environment:
       <<: *redis-env
       API_BASE_URL: http://api:8000
