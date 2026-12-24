@@ -83,7 +83,8 @@ export function EditorSide({ draft, missing, links, onTitle, missingRef }: Props
         <h2
           ref={missingRef}
           tabIndex={-1}
-          className="w-fit rounded-xs text-body-sm-medium text-primary outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+          // Pressing Send brings you here, so the ring shows after a click too
+          className="w-fit rounded-xs text-body-sm-medium text-primary outline-none focus:ring-2 focus:ring-accent-strong"
         >
           {missing.length
             ? t("proposals.editor.missing_count", { count: missing.length })
