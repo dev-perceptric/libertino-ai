@@ -163,8 +163,13 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
           </span>
           {showsProfit && (
             <span className="mt-1 flex flex-col gap-0.5 whitespace-normal sm:hidden">
-              <span className="text-body-xs-regular text-secondary tabular-nums">
-                {t("profit.profit")}: {renderProfit(budget)} · {t("profit.margin")}: {formatMargin(budget.margin)}
+              <span className="flex flex-wrap gap-x-3 text-body-xs-regular whitespace-nowrap text-secondary tabular-nums">
+                <span>
+                  {t("profit.profit")}: {renderProfit(budget)}
+                </span>
+                <span>
+                  {t("profit.margin")}: {formatMargin(budget.margin)}
+                </span>
               </span>
               {getProfitDoubt(budget) && (
                 <span className="text-caption-md-regular text-warning-primary">{getProfitDoubt(budget)}</span>
