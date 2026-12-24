@@ -75,7 +75,14 @@ from plane.utils.money import Money
 from plane.utils.reporting.clients import with_client
 from plane.utils.reporting.catalog import CHOICES, SOURCES, TIME_GROUPS
 from plane.utils.reporting.definition import NO_ACCESS
-from plane.utils.reporting.money_columns import Amounts, HoursMoney, RecordMoney, amount_in, others_than
+from plane.utils.reporting.money_columns import (
+    Amounts,
+    HoursMoney,
+    RecordMoney,
+    Result,
+    amount_in,
+    others_than,
+)
 from plane.utils.reporting.periods import (
     ReportError,
     add_months,
@@ -128,7 +135,9 @@ class Reader:
         """Whether this person may know a column. A number made of others needs all of them."""
         if not self.has(source):
             return False
-        if column.who == "money":
+        if column.who == "cost" and self.is_outside:
+            return False
+        if column.who in ("money", "cost"):
             return self.money.sees_all and all(module in self.modules for module in column.needs)
         share_of, borrowed = getattr(column, "share_of", None), getattr(column, "borrowed", None)
         if share_of and not all(self.sees(source, source.number(key)) for key in share_of):
@@ -870,6 +879,9 @@ class RecordRows:
             number = self.source.number(key)
             if number.borrowed:
                 asked[(number.borrowed.source, number.borrowed.by, number.borrowed.date)].append(number)
+            elif number.who == "cost":
+                for item in self.items:
+                    item["numbers"][key] = self.money.results.get(item["id"]) or Result()
             elif number.kind == "money":
                 found = self.money.amounts(key)
                 for item in self.items:
@@ -927,6 +939,8 @@ class RecordRows:
                     values[key] = share(*(item["numbers"][name] for name in shares[key]))
                 else:
                     value = item["numbers"][key] if self.source.number(key) else item["values"][key]
+                    if isinstance(value, Result):
+                        value = value.value(key, own)
                     values[key] = value.data(own) if isinstance(value, Amounts) else value
             rows.append((item, values))
         if sort:
@@ -1165,6 +1179,8 @@ class ReportRun:
         def finished(number):
             if number.share_of:
                 return share(*(raw[key] for key in number.share_of))
+            if number.who == "cost":
+                return (raw[number.key] or Result()).value(number.key, self.own_currency)
             if number.kind == "money":
                 return (raw[number.key] or Amounts()).data(self.own_currency)
             return raw[number.key]
@@ -1306,7 +1322,7 @@ class ReportRun:
         total = self.totals[column]
         answer = {"total": self.drawn(total), "rows": [], "rest": None, "is_too_long": False}
         if self.is_money(column):
-            answer["others"] = others_than(self.own_currency, total)
+            answer["others"] = others_than(self.own_currency, total or [])
         if chart["kind"] == "number":
             return answer
         rows = self.bars(tree, column)
@@ -1324,7 +1340,7 @@ class ReportRun:
             return {**answer, "rows": [row for row in rows if row["key"] in keys]}
         left = rows[MAX_CHART_ROWS:]
         if left:
-            adds_up = self.source.number(column).share_of is None
+            adds_up = self.source.number(column).adds_up
             answer["rest"] = {"count": len(left), "value": _add(row["value"] for row in left) if adds_up else None}
         return {**answer, "rows": rows[:MAX_CHART_ROWS]}
 
@@ -1363,7 +1379,7 @@ class ReportRun:
         None when there are too many to draw.
         """
         found = {row["key"]: row for row in rows}
-        nothing = None if self.source.number(column).share_of else 0
+        nothing = 0 if self.source.number(column).adds_up else None
         ahead = self.definition["date"] in ("start_date", "due_date")
         end = self.period.end if ahead else max(min(self.period.end, self.reader.today), self.period.start)
         filled = []
@@ -1490,7 +1506,7 @@ def report_records(definition, reader, keys, column, *, limit=50, offset=0):
         run.rows.items = [item for item in run.rows.items if item["id"] == keys[0]]
     elif keys:
         run.rows.rows = run.rows.rows.filter(pk=keys[0])
-    if number.kind == "money":
+    if number.who in ("money", "cost"):
         # The lists behind amounts need the rows from here
         from plane.utils.reporting.money_records import money_records
 

@@ -14,7 +14,17 @@ from django.db.models import QuerySet
 from django.test.utils import CaptureQueriesContext
 
 from plane.bgtasks.budget_task import run_retainers
-from plane.db.models import ApprovalSetting, Budget, ClientCompany, Invoice, Service, TimeEntry
+from plane.db.models import (
+    ApprovalSetting,
+    Budget,
+    ClientCompany,
+    Expense,
+    Invoice,
+    InvoiceLine,
+    InvoiceTime,
+    Service,
+    TimeEntry,
+)
 from plane.tests.contract.app.billing.test_budget_invoiced import Books
 from plane.utils.budget import budget_sums
 from plane.utils.budget_periods import retainer_periods
@@ -77,6 +87,15 @@ class TestTableA:
         assert (extra.source, extra.minutes, extra.amount) == ("extra", 4 * HOUR, D("400.00"))
 
 
+    def test_expenses_earn_on_their_own_day(self, agency_with_costs):
+        rows = earned_rows(budgets(), [NOVEMBER, DECEMBER], date(2026, 12, 31))
+        assert total([row for row in rows if row.span == 1], "Website") == D("3200.00")
+        [photos] = [row for row in rows if row.source == "expense"]
+        assert (photos.day, photos.amount, photos.minutes) == (date(2026, 12, 10), D("600.00"), 0)
+        bought = agency_with_costs.photos
+        assert (str(photos.source_id), str(photos.line_id)) == (str(bought.id), str(bought.service_id))
+
+
 @pytest.fixture
 def make(ws, admin, item, clock):
     """One budget with one line, the entries on it, and a day to look from."""
@@ -100,9 +119,9 @@ def make(ws, admin, item, clock):
 
 def add(book, day, minutes, **fields):
     line = book.line
-    values = {"minutes": minutes, "billable_minutes": minutes, "service": line, "date": day, **fields}
+    values = {"minutes": minutes, "billable_minutes": minutes, "service": line, "date": day, "user": book.admin.user}
     return TimeEntry.objects.create(
-        user=book.admin.user, project=book.item.project, workspace=line.budget.workspace, **values
+        project=book.item.project, workspace=line.budget.workspace, **{**values, **fields}
     )
 
 
@@ -178,6 +197,62 @@ class TestTableB:
         assert (rows[0].client_id, rows[0].source, rows[0].currency) == (bakery.id, "invoice", "USD")
 
 
+TEN_AND_20 = [(date(2026, 11, 10), 10), (date(2026, 12, 5), 20)]
+
+
+@pytest.mark.parametrize(
+    "line, entries, fields, finished_on, happens, expected",
+    [
+        (
+            *(PLANNED, TEN_AND_20, {}, 15, None),
+            [("11-10", "time", "1000.00"), ("12-05", "time", "2000.00"), ("12-15", "finish", "3000.00")],
+        ),
+        (
+            *(SHOP, [], {"starts_on": "2026-12-01", "ends_on": "2026-12-31"}, 10, None),
+            [("12-01", "fee", "1935.48"), ("12-10", "finish", "4064.52")],
+        ),
+        (
+            *(PLANNED, [(date(2026, 11, 10), 10), (date(2026, 12, 5), 40)], {}, 15, "deposit"),
+            [("11-10", "time", "1000.00"), ("12-05", "time", "4000.00"), ("12-15", "finish", "-2000.00")],
+        ),
+        (
+            *({**SHOP, "price": "3100"}, [], {"starts_on": "2026-12-01", "retainer": True}, 10, None),
+            [("12-01", "fee", "1000.00"), ("12-10", "finish", "2100.00")],
+        ),
+    ],
+)
+def test_the_day_it_was_finished(make, line, entries, fields, finished_on, happens, expected):
+    """The rest of a fixed price is earned on that day. With nothing more to invoice, what's too much goes off."""
+    book, day = make(line, entries, **fields), date(2026, 12, finished_on)
+    values = {"state": "finished", "finished_on": day}
+    if happens:
+        dated(book.bill_part("3000"), date(2026, 12, 6))
+        values["nothing_more_on"] = day
+    Budget.objects.update(**values)
+    rows = earned_rows(budgets(), [NOVEMBER, DECEMBER], date(2026, 12, 31))
+    assert sorted((f"{row.day:%m-%d}", row.source, str(row.amount)) for row in rows) == expected
+    assert {row.line_id for row in rows} == {book.line.id}
+
+
+def test_what_was_left_over_on_no_line(make):
+    book = make(BY_HOUR)
+    _off_lines_stopped(book)
+    rows = earned_rows(budgets(), [NOVEMBER, DECEMBER], date(2026, 12, 31))
+    assert [(row.day.isoformat(), row.source, str(row.amount), row.line_id) for row in rows] == [
+        *(("2026-11-09", "expense", "60.00", None), ("2026-12-10", "expense", "600.00", None)),
+        ("2026-12-20", "finish", "-720.50", None),
+    ]
+
+
+def test_an_invoiced_expense_that_is_gone_counts_on_the_invoice(make):
+    book = make(BUYING)
+    _bought_and_gone(book)
+    rows = earned_rows(budgets(), [(date(2026, 10, 1), date(2026, 12, 31))], date(2026, 12, 31))
+    # What it was billed for comes off what's open, so the $80 isn't there, on the budget either
+    assert [(row.day.isoformat(), row.source, str(row.amount)) for row in rows] == [("2026-11-02", "invoice", "600.00")]
+    assert book.sums.earned == D("600.00")
+
+
 def test_waiting_hours(ws, make):
     """Time earns something once it's approved."""
     book = make(BY_HOUR, [(date(2026, 12, 1), 10)])
@@ -242,11 +317,90 @@ def _all_deleted(book):
     _finish(book)
 
 
+def _finish_that_day(book):
+    Budget.objects.filter(pk=book.line.budget_id).update(state="finished", finished_on=date(2026, 12, 20))
+
+
+def _late_stop_after_an_invoice(book):
+    dated(book.bill(2 * HOUR), date(2026, 11, 2))
+    _stop(book)
+
+
+# An expense straight into the database, and on an invoice
+
+
+def buy(book, day, billed, *, is_on_line=True):
+    budget = book.line.budget
+    number = Expense.all_objects.count()
+    return Expense.objects.create(
+        **{"workspace": budget.workspace, "budget": budget, "service": book.line if is_on_line else None},
+        **{"number": f"EXP-R{number}", "date": day, "amount": 50, "net_amount": 50, "currency": budget.currency},
+        **{"payer": "client", "billable_amount": billed, "text": f"Photos {number}"},
+    )
+
+
+def bill_expense(book, expense, day, amount=None, usual=None, **fields):
+    budget, usual = expense.budget, D(expense.billable_amount if usual is None else usual)
+    amounts = {"usual": usual, "amount": usual if amount is None else D(amount)}
+    invoice = Invoice.objects.create(
+        workspace=budget.workspace, client=budget.client, currency=budget.currency, date=day, **fields
+    )
+    line = InvoiceLine.objects.create(invoice=invoice, budget=budget, service=expense.service, **amounts)
+    InvoiceTime.objects.create(line=line, service=expense.service, expense=expense, **amounts)
+    return book.send(invoice)
+
+
+def _bought(book, is_on_line=True):
+    buy(book, date(2026, 10, 9), "120.50", is_on_line=is_on_line)
+    buy(book, date(2026, 12, 10), 600, is_on_line=is_on_line)
+
+
+def _bought_off_lines(book):
+    _bought(book, is_on_line=False)
+
+
+def _bought_with_discount(book):
+    expense = buy(book, date(2026, 10, 9), 600)
+    buy(book, date(2026, 11, 19), 80)
+    bill_expense(book, expense, date(2026, 11, 2), amount=500)
+
+
+def _bought_and_gone(book):
+    expense = buy(book, date(2026, 10, 9), 600)
+    buy(book, date(2026, 11, 19), 80)
+    bill_expense(book, expense, date(2026, 11, 2))
+    expense.delete()
+
+
+def _bought_and_credited(book):
+    expense = buy(book, date(2026, 10, 9), 600)
+    invoice = bill_expense(book, expense, date(2026, 11, 2))
+    bill_expense(
+        book, expense, date(2026, 12, 3), amount=-600, usual=-600, kind="credit_note", credits=invoice
+    )
+
+
+def _off_lines(book):
+    _bought(book, is_on_line=False)
+    bill_expense(book, buy(book, date(2026, 11, 9), 70, is_on_line=False), date(2026, 12, 2), amount=60)
+
+
+def _off_lines_stopped(book):
+    _off_lines(book)
+    _stop(book)
+
+
+def _bought_and_stopped(book):
+    _bought_with_discount(book)
+    _stop(book)
+
+
 def _yen(book):
     ClientCompany.objects.update(currency="JPY")
 
 
 DAYS = {"starts_on": "2026-10-01", "ends_on": "2026-12-20"}
+BUYING = {"name": "Photos", "billing": "cost", "price": "800"}
 CARE = {**BY_HOUR, "quantity": "7", "extra": "billed", "unused": "roll_over"}
 LINES = {
     "hours": (BY_HOUR, {}, None),
@@ -269,6 +423,19 @@ LINES = {
     "stopped_with_nothing_invoiced": (BY_HOUR, {}, _stop),
     "stopped_by_day": (SHOP, DAYS, _stop),
     "stopped_retainer": (CARE, {"retainer": True}, _stop),
+    "stopped_after_a_small_invoice": (BY_HOUR, {}, _late_stop_after_an_invoice),
+    "finished_on": (PLANNED, {}, _finish_that_day),
+    "finished_on_by_day": (SHOP, {**DAYS, "ends_on": "2027-01-31"}, _finish_that_day),
+    "finished_on_retainer": (CARE, {"retainer": True}, _finish_that_day),
+    "bought": (BUYING, {}, _bought),
+    "bought_with_discount": (BUYING, {}, _bought_with_discount),
+    "bought_and_gone": (BUYING, {}, _bought_and_gone),
+    "bought_and_credited": (BUYING, {}, _bought_and_credited),
+    "bought_and_stopped": (BUYING, {}, _bought_and_stopped),
+    "bought_in_a_retainer": (BUYING, {"retainer": True}, _bought),
+    "off_lines": (BY_HOUR, {}, _off_lines),
+    "off_lines_stopped": (BY_HOUR, {}, _off_lines_stopped),
+    "off_lines_retainer": (CARE, {"retainer": True}, _bought_off_lines),
 }
 
 
@@ -302,13 +469,18 @@ def test_twenty_budgets_take_as_many_queries_as_one(admin, make, item):
             earned_rows(rows, [DECEMBER], date(2026, 12, 31))
         return len(queries)
 
-    make(BY_HOUR, [(date(2026, 12, 1), 10)])
-    make(CARE, [(date(2026, 12, 1), 10)], retainer=True, starts_on="2026-12-01")
+    def two():
+        for book in (
+            make(BY_HOUR, [(date(2026, 12, 1), 10)]),
+            make(CARE, [(date(2026, 12, 1), 10)], retainer=True, starts_on="2026-12-01"),
+        ):
+            bill_expense(book, buy(book, date(2026, 12, 9), 70, is_on_line=False), date(2026, 12, 12))
+
+    two()
     rows = budgets()
     one = count()
     for number in range(10):
-        make(BY_HOUR, [(date(2026, 12, 1), 10)])
-        make(CARE, [(date(2026, 12, 1), 10)], retainer=True, starts_on="2026-12-01")
+        two()
     rows = budgets()
     assert len(rows) == 22
     assert count() == one

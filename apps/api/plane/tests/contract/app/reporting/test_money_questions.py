@@ -177,6 +177,24 @@ class TestOwes:
         left = {row["cells"]["number"]: row["cells"]["left"]["amount"] for row in ask(admin, "owes")["rows"]}
         assert (left["INV-0"], left["INV-1"]) == ("1000.00", "1500.00")
 
+    def test_money_on_its_way(self, ws, admin, bakery, make_invoice):
+        """A bank payment takes a few days. Until it's there, the invoice is as late as it was."""
+        late = make_invoice(bakery, "INV-1", "2026-12-05", due_date=date(2026, 12, 19))
+        without = ask(admin, "owes")
+        assert "on_its_way" not in str(without)
+        coming = Payment.objects.create(
+            workspace=ws, invoice=late, kind="payment", amount="4840.00", date=date(2026, 12, 30), state="waiting"
+        )
+        answer = ask(admin, "owes")
+        assert [column["key"] for column in answer["columns"]][-2:] == ["left", "on_its_way"]
+        assert answer["rows"][0]["cells"] == {**without["rows"][0]["cells"], "on_its_way": usd("4840.00")}
+        assert answer["rows"][0]["cells"]["left"] == usd("4840.00")
+        [note] = answer["notes"]
+        assert (note["key"], note["params"]) == ("on_its_way", {"amount": [usd("4840.00")], "count": 1})
+        assert (answer["totals"], answer["sentence"]) == (without["totals"], without["sentence"])
+        Payment.objects.filter(pk=coming.pk).update(state="done")
+        assert ask(admin, "owes")["rows"] == []
+
     def test_two_currencies(self, admin, table_d, make_client, make_invoice):
         fjord = make_client("Fjord", currency="EUR")
         make_invoice(fjord, "INV-9", "2026-12-01", total="800.00", currency="EUR", due_date=date(2027, 2, 1))
@@ -203,10 +221,10 @@ class TestAccess:
 
     def test_the_list_follows_access_and_modules(self, ws, admin, person):
         own, nothing = person("own"), person("none")
-        assert self.keys(admin)[:3] == ["budgets", "ready", "owes"]
-        assert [len(self.keys(who)) for who in (admin, own, nothing)] == [10, 10, 8]
+        assert self.keys(admin)[:4] == ["profit", "budgets", "ready", "owes"]
+        assert [len(self.keys(who)) for who in (admin, own, nothing)] == [12, 10, 8]
         turn_off(ws, "billing")
-        assert len(self.keys(admin)) == 8
+        assert len(self.keys(admin)) == 10
 
     @pytest.mark.parametrize("key", ["ready", "owes"])
     def test_a_question_they_cannot_open(self, person, agency, key):
@@ -214,10 +232,6 @@ class TestAccess:
         assert (refused.status_code, refused.data["error"]) == (403, "You don't have access to this number.")
         guest = person("all", role=5)
         assert guest.call("get", f"{QUESTIONS}{key}/").status_code == 403
-
-    def test_those_that_need_costs_are_not_there_yet(self, admin):
-        for key in ("profit", "client_profit"):
-            assert admin.call("get", f"{QUESTIONS}{key}/").status_code == 404
 
     def test_two_workspaces(self, agency, make_invoice, bakery, stranger):
         make_invoice(bakery, "INV-1", "2026-12-22")

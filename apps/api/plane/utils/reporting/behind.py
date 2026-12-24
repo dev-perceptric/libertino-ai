@@ -9,15 +9,17 @@ list adds up and never names work they can't open.
 """
 
 # Python imports
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from decimal import Decimal
 
 # Django imports
 from django.db.models import Count, F, Sum
 
 # Module imports
-from plane.db.models import Invoice, Service, TimeEntry
+from plane.db.models import Budget, Expense, Invoice, Project, Service, TimeEntry
 from plane.utils.budget import ZERO
 from plane.utils.reporting.clients import with_client
+from plane.utils.reporting.money_rows import currencies_of, profit_of
 from plane.utils.reporting.periods import ReportError
 from plane.utils.reporting.query import HoursRows
 from plane.utils.reporting.questions import money_data
@@ -158,7 +160,7 @@ def _invoices(reader, ids) -> dict:
 
 
 def earned_behind(reader, rows, currency: str) -> Behind:
-    """``rows`` are those of ``earned_rows``: time, fees by the day, and what was invoiced on its own."""
+    """``rows`` are those of ``earned_rows``: time, fees by the day, expenses, and what was invoiced on its own."""
     rows = [row for row in rows if row.currency == currency]
     hidden_ids = _hidden_entries(reader, rows)
     shown = [row for row in rows if row.source_id not in hidden_ids]
@@ -195,7 +197,9 @@ def _hidden_entries(reader, rows) -> set:
 
 def _earned_data(reader, rows) -> list[dict]:
     lines = Service.objects.select_related("budget__client", "budget__project")
-    lines = lines.in_bulk({row.line_id for row in rows})
+    lines = lines.in_bulk({row.line_id for row in rows if row.line_id})
+    budgets = Budget.objects.select_related("client", "project")
+    budgets = budgets.in_bulk({row.budget_id for row in rows if not row.line_id})
     timed = TimeEntry.objects.filter(id__in=[row.source_id for row in rows if _is_time(row)])
     entries = {}
     if timed:
@@ -203,18 +207,31 @@ def _earned_data(reader, rows) -> list[dict]:
         page = found.record_page(found.rows.annotate(part=F("minutes")))
         entries = {row["id"]: row for row in found.record_data(page)}
     invoices = _invoices(reader, [row.source_id for row in rows if row.source == "invoice"])
-    return [_earned_row(reader, row, lines[row.line_id], entries, invoices) for row in rows]
+    texts = _texts(reader, [row.source_id for row in rows if row.source == "expense"])
+    return [
+        _earned_row(reader, row, lines.get(row.line_id), budgets.get(row.budget_id), entries, invoices, texts)
+        for row in rows
+    ]
 
 
-def _earned_row(reader, row, line, entries, invoices) -> dict:
-    budget, slug = line.budget, reader.workspace.slug
+def _texts(reader, ids) -> dict:
+    """What the expenses this person can open are, by id."""
+    if not ids:
+        return {}
+    expenses = Expense.readable_by(reader.user, reader.workspace.slug).filter(id__in=ids)
+    return dict(expenses.values_list("id", "text"))
+
+
+def _earned_row(reader, row, line, budget, entries, invoices, texts) -> dict:
+    budget, slug = line.budget if line else budget, reader.workspace.slug
     data = {
-        "id": f"{row.line_id}:{row.source}:{row.source_id or row.day.isoformat()}",
-        # time, fee, invoice, or rest for a finished price nobody worked on
+        "id": f"{row.line_id or row.budget_id}:{row.source}:{row.source_id or row.day.isoformat()}",
+        # time, fee, invoice, expense, finish for what finishing the budget did, or rest for a finished price nobody
+        # worked on
         "source": "time" if _is_time(row) else row.source,
         "date": row.day.isoformat(),
-        "name": line.name,
-        "line": line.name,
+        "name": line.name if line else budget.name,
+        **({"line": line.name} if line else {}),
         "budget": budget.name,
         "client": budget.client.name,
         "project": budget.project.name if budget.project_id else None,
@@ -224,6 +241,8 @@ def _earned_row(reader, row, line, entries, invoices) -> dict:
     }
     if row.source == "fee":
         data["last"] = row.last.isoformat()
+    elif row.source == "expense":
+        data.update(name=texts.get(row.source_id, data["name"]), url=_expenses_url(slug, budget.id))
     elif row.source == "invoice":
         # One they can't open has no number here
         invoice = invoices.get(row.source_id)
@@ -233,3 +252,113 @@ def _earned_row(reader, row, line, entries, invoices) -> dict:
             name=entry["work_item"], person=entry["person"], project=entry["project"], url=entry["url"] or data["url"]
         )
     return data
+
+
+def _expenses_url(slug, budget_id) -> str:
+    return f"/{slug}/expenses/" + (f"?budget={budget_id}" if budget_id else "")
+
+
+# What was spent. Nothing here says who worked or how long, because together with an amount that's what someone costs
+
+
+def spent_behind(reader, spent, currency: str) -> Behind:
+    """``spent`` is a ``Spent``: one row for what the hours on a line cost, one for each expense, and one for each
+    project with work without a budget."""
+    rows, hidden = _spent_parts(reader, spent, currency)
+    return _with_hidden(
+        Behind(
+            "money",
+            money_data(sum((row.amount for row in rows + hidden), ZERO), currency),
+            len(rows),
+            lambda start, end: _spent_data(reader, rows[start:end]),
+        ),
+        hidden,
+        currency,
+    )
+
+
+def profit_behind(reader, earned, spent, currency: str) -> Behind:
+    """What was earned, and what was spent below zero. With two currencies there's no profit, so it has no value."""
+    earned_list = earned_behind(reader, earned, currency)
+    costs, hidden = _spent_parts(reader, spent, currency, sign=-1)
+    profit = profit_of(earned, spent, currency)
+
+    def page(start, end):
+        rows = earned_list.page(start, end) if start < earned_list.total else []
+        for row in rows:
+            # Who worked how long stands behind what was earned
+            row.pop("minutes")
+            row.pop("person", None)
+        first, last = max(0, start - earned_list.total), max(0, end - earned_list.total)
+        return rows + _spent_data(reader, costs[first:last])
+
+    value = None if len(currencies_of(earned, spent)) > 1 else money_data(profit.profit, currency)
+    behind = _with_hidden(Behind("money", value, earned_list.total + len(costs), page), hidden, currency)
+    if earned_list.hidden:
+        both = [part for part in (earned_list.hidden, behind.hidden) if part]
+        behind.hidden = {
+            "count": sum(part["count"] for part in both),
+            "amount": money_data(sum(Decimal(part["amount"]["amount"]) for part in both), currency),
+        }
+    return behind
+
+
+def _with_hidden(behind, hidden, currency) -> Behind:
+    if hidden:
+        amount = money_data(sum((row.amount for row in hidden), ZERO), currency)
+        behind.hidden = {"count": len(hidden), "amount": amount}
+    return behind
+
+
+def _spent_parts(reader, spent, currency, sign=1):
+    """The rows of one currency, the highest amount first, and those this person can't open. The hours on a line are
+    one row, however many months there are."""
+    people, rows = {}, []
+    for row in spent.rows:
+        if row.currency != currency:
+            continue
+        if row.source == "expense":
+            rows.append(replace(row, amount=sign * row.amount))
+            continue
+        place = (row.budget_id, row.line_id, row.client_id, row.project_id)
+        so_far = people[place].amount if place in people else ZERO
+        people[place] = replace(row, amount=so_far + sign * row.amount)
+    rows += people.values()
+    rows.sort(key=lambda row: (-abs(row.amount), str(row.line_id), str(row.project_id), str(row.source_id)))
+    readable = _texts(reader, [row.source_id for row in rows if row.source == "expense"])
+    shown, hidden = [], []
+    for row in rows:
+        if row.source == "expense":
+            can_open = row.source_id in readable
+        else:
+            can_open = row.budget_id or row.project_id in reader.projects
+        (shown if can_open else hidden).append(row)
+    return shown, hidden
+
+
+def _spent_data(reader, rows) -> list[dict]:
+    slug = reader.workspace.slug
+    lines = Service.objects.in_bulk({row.line_id for row in rows if row.line_id})
+    budgets = Budget.objects.in_bulk({row.budget_id for row in rows if row.budget_id})
+    projects = Project.objects.in_bulk({row.project_id for row in rows if row.project_id})
+    texts = _texts(reader, [row.source_id for row in rows if row.source == "expense"])
+    found = []
+    for row in rows:
+        names = {
+            "line": row.line_id and lines[row.line_id].name,
+            "budget": row.budget_id and budgets[row.budget_id].name,
+            "client": reader.clients.companies[row.client_id].name if row.client_id else None,
+            "project": row.project_id and projects[row.project_id].name,
+        }
+        if row.source == "expense":
+            data = {"id": f"spent:{row.source_id}", "source": "spent", "name": texts[row.source_id]}
+            data.update(date=row.day.isoformat(), url=_expenses_url(slug, row.budget_id))
+        else:
+            place = row.line_id or f"{row.project_id}:{row.client_id}"
+            data = {"id": f"people:{place}", "source": "people", "name": names["line"] or names["project"]}
+            data["url"] = f"/{slug}/budgets/{row.budget_id}/"
+            if not row.budget_id:
+                data["url"] = f"/{slug}/projects/{row.project_id}/overview/"
+        named = {key: name for key, name in names.items() if name}
+        found.append({**data, **named, **in_currency(row.amount, row.currency)})
+    return found

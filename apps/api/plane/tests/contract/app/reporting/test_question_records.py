@@ -134,6 +134,11 @@ def test_the_list_matches_the_bar(admin, agency, measure, split):
     assert float(number(behind["value"])) == sum(row["value"] for row in answer["rows"])
 
 
+@pytest.mark.parametrize("split", ["client", "project", "budget", "month"])
+def test_expenses_are_in_the_list_too(admin, agency_with_costs, split):
+    test_the_list_matches_the_bar(admin, agency_with_costs, "earned", split)
+
+
 def test_invoices_behind_a_bar(admin, bakery, make_client, make_invoice):
     mill = make_client("Mill")
     late = make_invoice(bakery, "INV-1", "2026-12-01", total="1000.00", subtotal="800.00", due_date=date(2026, 12, 16))
@@ -201,6 +206,7 @@ def test_a_row_of_another_workspace(agency, stranger):
     line = agency.lines["design"]
     for path in (
         f"ready/records/?column=amount&row={agency.bakery.id}:USD",
+        *(f"{key}/records/?column=cost&{MONTH}&row={agency.bakery.id}:USD" for key in ("profit", "client_profit")),
         f"longer/records/?column=worked&row={agency.web.id}",
         f"own_time/records/?column=minutes&{MONTH}&row={agency.own.id}:item:",
         f"own_time/records/?column=minutes&{MONTH}&row=nonsense",
@@ -208,8 +214,9 @@ def test_a_row_of_another_workspace(agency, stranger):
     ):
         assert stranger.call("get", f"{QUESTIONS}{path}").status_code == 404
     for split, key in (("client", agency.bakery.id), ("budget", agency.launch["id"]), ("month", "2026-02-01")):
-        data = {"measure": "earned", "split": split, "key": str(key), "today": "2026-12-31"}
-        assert stranger.call("post", "dashboards/chart/records/", data).status_code == 404
+        for measure in ("earned", "cost", "profit"):
+            data = {"measure": measure, "split": split, "key": str(key), "today": "2026-12-31"}
+            assert stranger.call("post", "dashboards/chart/records/", data).status_code == 404
 
 
 def file_of(who, key, **data):

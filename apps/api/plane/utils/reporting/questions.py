@@ -11,7 +11,7 @@ numbers always give the same words. What each question works out is in ``work_qu
 # Python imports
 from dataclasses import dataclass, field
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from functools import cache
 
 # Module imports
@@ -41,7 +41,8 @@ def percent_text(part, whole) -> str | None:
 
 
 def whole_percent(part, whole) -> int:
-    return round(Decimal(part) * 100 / Decimal(whole)) if whole else 0
+    """Half a percent goes up."""
+    return int((Decimal(part) * 100 / Decimal(whole)).quantize(Decimal(1), ROUND_HALF_UP)) if whole else 0
 
 
 @dataclass
@@ -156,9 +157,10 @@ class Question:
 @cache
 def all_questions() -> dict[str, Question]:
     from plane.utils.reporting.money_questions import MONEY_QUESTIONS
+    from plane.utils.reporting.profit_questions import PROFIT_QUESTIONS
     from plane.utils.reporting.work_questions import WORK_QUESTIONS
 
-    found = {question.key: question() for question in (*MONEY_QUESTIONS, *WORK_QUESTIONS)}
+    found = {question.key: question() for question in (*MONEY_QUESTIONS, *PROFIT_QUESTIONS, *WORK_QUESTIONS)}
     return {key: found[key] for key in ORDER if key in found}
 
 

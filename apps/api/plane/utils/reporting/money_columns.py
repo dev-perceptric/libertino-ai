@@ -12,6 +12,7 @@ as the dashboards and the questions, so they can't disagree. ``Reader.sees`` say
 from collections import defaultdict
 from dataclasses import dataclass
 from decimal import Decimal
+from functools import cached_property
 
 # Django imports
 from django.db.models import DateField
@@ -20,9 +21,10 @@ from django.db.models.functions import Cast
 # Module imports
 from plane.db.models import Invoice
 from plane.utils.budget import ZERO, approved_time, line_worths, round_money, unplaced_worth
-from plane.utils.reporting.catalog import TIME_GROUPS
+from plane.utils.profit import add_profit
+from plane.utils.reporting.catalog import DIVIDED, TIME_GROUPS
 from plane.utils.reporting.money_now import open_invoices, ready_now
-from plane.utils.reporting.money_rows import earned_rows, invoiced_rows
+from plane.utils.reporting.money_rows import cells, currencies_of, earned_rows, invoiced_rows, profit_of, spent_rows
 
 
 class Amounts(dict):
@@ -48,6 +50,43 @@ class Amounts(dict):
             for currency, amount in sorted(self.items(), key=lambda row: (row[0] != first, row[0]))
             if amount
         ]
+
+
+class Result(dict):
+    """What something earned and cost, as a ``Profit`` for each currency in it. A total is worked out from these too,
+    so a margin is always that of everything together."""
+
+    @classmethod
+    def of(cls, earned, spent):
+        return cls({currency: profit_of(earned, spent, currency) for currency in currencies_of(earned, spent)})
+
+    def __add__(self, other):
+        return Result(
+            {
+                currency: add_profit(currency, [part[currency] for part in (self, other) if currency in part])
+                for currency in {**self, **other}
+            }
+        )
+
+    def __radd__(self, start):
+        # What ``sum`` starts with
+        return self
+
+    def value(self, key, first):
+        """As people get it. ``first`` is the workspace's own currency. None: there's more than one currency, or
+        nothing to divide by."""
+        if key == "cost":
+            return Amounts({currency: numbers.cost for currency, numbers in self.items()}).data(first)
+        if len(self) > 1:
+            return None
+        if not self:
+            return None if key in DIVIDED else []
+        [(currency, numbers)] = self.items()
+        if key == "margin":
+            # A part of one, as every share
+            return None if numbers.margin is None else float(numbers.margin / 100)
+        amount = numbers.profit if key == "profit" else numbers.hour_brought_in
+        return None if amount is None else [{"currency": currency, "amount": str(round_money(amount, currency))}]
 
 
 def amount_in(currency, value) -> Decimal | None:
@@ -160,6 +199,23 @@ class RecordMoney:
             ]
         return self.known[key]
 
+    @cached_property
+    def results(self) -> dict:
+        """What each of them earned and cost."""
+        return {id: Result.of(earned, spent) for id, (earned, spent) in self.result_cells.items()}
+
+    @cached_property
+    def result_cells(self) -> dict:
+        """The rows they're made of. Only for someone with ``Money.sees_all``."""
+        earned = [piece.row for piece in self.pieces("earned")]
+        ids, by = {item["id"] for item in self.records.items}, f"{self.by}_id"
+        follows = self.records.source.number("cost").follows
+        filters = [row for row in self.records.page_filters if row["field"] in follows]
+        spent = spent_rows(self.reader.workspace.slug, self.spans, self.reader.today).only(
+            lambda row: getattr(row, by) in ids and all(_fits(row, one) for one in filters)
+        )
+        return cells(earned, spent, lambda row: getattr(row, by))
+
     def place(self, piece):
         return getattr(piece, f"{self.by}_id")
 
@@ -170,6 +226,9 @@ class RecordMoney:
         return found
 
     def currencies(self, key) -> set:
+        if self.records.source.number(key).who == "cost":
+            values = (result.value(key, self.reader.workspace.currency) or [] for result in self.results.values())
+            return {row["currency"] for value in values for row in value}
         return {piece.currency for piece in self.pieces(key)}
 
     # The columns

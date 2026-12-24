@@ -70,6 +70,7 @@ FINISH_CHECKS = [  # FinishCheck classes: what's still open when a budget is fin
     "plane.utils.time_approval.HoursToApprove",
     "plane.utils.finishing.ExpensesToBill",
     "plane.utils.finishing.MoneyToInvoice",
+    "plane.utils.planning.budgets.LineBookings",
 ]
 
 

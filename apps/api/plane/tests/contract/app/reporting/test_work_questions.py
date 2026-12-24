@@ -147,6 +147,13 @@ class TestLongerThanPlanned:
         Budget.objects.update(state="proposed")
         assert ask(admin, "longer", "")["rows"] == []
 
+    def test_the_day_it_was_finished_comes_first(self, admin, late):
+        """It was planned until the end of the year, and was done on the first day."""
+        Budget.objects.update(state="finished", finished_on=date(2026, 10, 1), ends_on=dec(31))
+        assert ask(admin, "longer", "")["sentence"]["key"] == "longer.no_plans"
+        Budget.objects.update(finished_on=dec(10))
+        assert ask(admin, "longer", "")["rows"][0]["cells"]["finished"] == "2026-12-10"
+
     def test_a_retainer_never(self, admin, web, bakery, ana, work):
         admin.make_retainer(project_id=str(web.id), starts_on="2026-12-01")
         work(ana, 20, service=Service.objects.get())
@@ -528,8 +535,7 @@ class TestWhoSeesWhat:
         assert stranger.call("get", f"{QUESTIONS}client_hours/?{MONTH}&client={bakery.id}").status_code == 404
 
     def test_a_question_that_is_not_there(self, admin):
-        for key in ("nothing", "profit", "client_profit"):
-            assert admin.call("get", f"{QUESTIONS}{key}/?{MONTH}").status_code == 404
+        assert admin.call("get", f"{QUESTIONS}nothing/?{MONTH}").status_code == 404
 
     def test_modules_off(self, ws, admin):
         turn_off(ws, "planning")

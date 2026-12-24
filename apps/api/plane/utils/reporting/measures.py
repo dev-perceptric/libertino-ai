@@ -16,9 +16,10 @@ from decimal import Decimal
 from django.db.models import Case, F, Q, Sum, When
 
 # Module imports
-from plane.db.models import Billing, Invoice, StageKind
-from plane.utils.budget import ZERO, approved_time, live_time
+from plane.db.models import Billing, Invoice, StageKind, User
+from plane.utils.budget import ZERO, approved_time, live_time, round_money
 from plane.utils.client_portal import person_name
+from plane.utils.profit import Profit
 from plane.utils.reporting.money_now import (
     active_sums,
     budgets_to_look_at,
@@ -26,10 +27,20 @@ from plane.utils.reporting.money_now import (
     open_invoices,
     ready_now,
 )
-from plane.utils.reporting.money_rows import EARNING, earned_rows, invoiced_rows
+from plane.utils.reporting.money_rows import (
+    EARNING,
+    cells,
+    currencies_of,
+    earned_rows,
+    invoiced_rows,
+    profit_of,
+    spent_rows,
+)
+from plane.utils.reporting.questions import money_data
 
 CLIENT, PERSON, PROJECT, BUDGET = "client", "person", "project", "budget"
 WEEK, MONTH = "week", "month"
+CHART_KINDS = ("number", "bars", "donut", "line")
 
 
 def picked(field: str, ids) -> Q:
@@ -47,6 +58,10 @@ class Measure:
     is_now = False
     # Which filters of a dashboard it can follow
     filters: tuple[str, ...] = (CLIENT, PROJECT)
+    # How it can be drawn, as far as its split allows
+    kinds: tuple[str, ...] = CHART_KINDS
+    # Without a split it's one number
+    can_be_whole = True
 
     def may_see(self, money) -> bool:
         return money.sees_some
@@ -78,14 +93,17 @@ def amounts_data(data, split, found, names) -> dict:
     }
 
 
-class Earned(Measure):
-    key = "earned"
+class BudgetMeasure(Measure):
     needs = ("budgets",)
     splits = (CLIENT, PROJECT, BUDGET, MONTH)
 
     def budgets(self, data):
         budgets = data.reader.money_budgets().select_related("client__workspace", "project")
         return list(self.narrowed(data, budgets))
+
+
+class Earned(BudgetMeasure):
+    key = "earned"
 
     def chart(self, data, split):
         budgets, spans = self.budgets(data), data.spans(split)
@@ -118,6 +136,167 @@ def waiting_minutes(budgets, spans) -> int:
     )
     minutes = Case(When(service__billing=Billing.HOURS, then=F("billable_minutes")), default=F("minutes"))
     return entries.aggregate(total=Sum(minutes, default=0))["total"]
+
+
+class ResultMeasure(BudgetMeasure):
+    """What work costs, and what's left of what it earned. Only for people who see all money, and never by person:
+    someone who works alone on something would have their cost on a page."""
+
+    def may_see(self, money):
+        return money.sees_all
+
+    def spent(self, data, split):
+        """Also of work without a budget."""
+        spent = spent_rows(data.slug, data.spans(split), data.today)
+        asked = [(f"{name}_id", data.filters[name]) for name in self.filters if data.filters.get(name)]
+        return spent.only(lambda row: all(getattr(row, name) in ids for name, ids in asked)) if asked else spent
+
+    def rows(self, data, split):
+        """What was earned, and what was spent."""
+        earned = earned_rows(self.budgets(data), data.spans(split), data.today)
+        return earned, self.spent(data, split)
+
+    @staticmethod
+    def key_of(data, split):
+        """A project this person isn't on, with work on no budget, has no name for them."""
+        key = key_of(data, split)
+        if split != PROJECT:
+            return key
+        known = data.reader.projects
+        return lambda row: key(row) if row.budget_id or key(row) in known else None
+
+    @staticmethod
+    def names(data, split):
+        if split == PROJECT:
+            budgets = data.reader.money_budgets().filter(project__isnull=False)
+            return {**dict(budgets.values_list("project_id", "project__name")), **data.reader.names(PROJECT)}
+        if split == BUDGET:
+            return dict(data.reader.money_budgets().values_list("id", "name"))
+        return data.client_names if split == CLIENT else {}
+
+    @staticmethod
+    def people_without(spent) -> list[dict]:
+        """People whose hours count as nothing, by name."""
+        minutes = defaultdict(int)
+        for row in spent.without:
+            minutes[row.user_id] += row.minutes
+        people = User.objects.filter(id__in=minutes)
+        rows = [{"user_id": str(user.id), "name": person_name(user), "minutes": minutes[user.id]} for user in people]
+        return sorted(rows, key=lambda row: row["name"])
+
+
+class Cost(ResultMeasure):
+    key = "cost"
+
+    def chart(self, data, split):
+        spent, key = self.spent(data, split), self.key_of(data, split)
+        found = ((key(row), row.currency, row.amount) for row in spent.rows)
+        answer = amounts_data(data, split, found, self.names(data, split))
+        return {**answer, "people_without": self.people_without(spent)}
+
+
+class ProfitMade(ResultMeasure):
+    """Worked out from everything in it, and only when all of that is in one currency."""
+
+    key = "profit"
+    # A part of a whole can't be below zero
+    kinds = ("number", "bars", "line")
+    is_amount = True
+
+    def value(self, numbers) -> float | None:
+        return float(numbers.profit)
+
+    def chart(self, data, split):
+        earned, spent = self.rows(data, split)
+        own = data.reader.workspace.currency
+        answer = {"total": None, "rows": [], "others": []}
+        found = currencies_of(earned, spent) or {own}
+        if len(found) > 1:
+            answer["problem"] = "currencies"
+        else:
+            [currency] = found
+            value = self.value(profit_of(earned, spent, currency))
+            if currency == own or not self.is_amount:
+                answer["total"] = value
+            elif value is not None:
+                answer["others"] = [money_data(Decimal(str(value)), currency)]
+        if split:
+            answer.update(self.parts(data, split, earned, spent, own))
+        answer["people_without"] = self.people_without(spent)
+        answer["waiting_minutes"] = waiting_minutes(self.budgets(data), data.spans(split))
+        return answer
+
+    def parts(self, data, split, earned, spent, own) -> dict:
+        names, values, left_out = self.names(data, split), {}, []
+        if split == MONTH:
+            # A month without anything has no margin, and a zero would say that it has
+            nothing = self.value(Profit(own))
+            values = {first.replace(day=1): nothing for first, _ in data.months}
+        for key, cell in cells(earned, spent, self.key_of(data, split)).items():
+            found = currencies_of(*cell) or {own}
+            if len(found) > 1 or (self.is_amount and found != {own}):
+                values[key] = None
+                name = None if split == MONTH else names.get(key)
+                # A month is a date, which reads the same as its key in the rows
+                left_out.append({"key": str(key) if key else None, "name": name})
+            else:
+                values[key] = self.value(profit_of(*cell, *found))
+        rows = data.rows(split, values, names)
+        left_out.sort(key=lambda row: (row["name"] or "", row["key"] or ""))
+        return {"rows": rows, **({"left_out": left_out} if left_out else {})}
+
+
+class Margin(ProfitMade):
+    key = "margin"
+    is_amount = False
+
+    def value(self, numbers):
+        return None if numbers.margin is None else float(numbers.margin)
+
+
+class PricePerHour(ProfitMade):
+    """What an hour of work brought in, without expenses. Hours on no budget have no price, so they aren't in it."""
+
+    key = "price_per_hour"
+
+    def value(self, numbers):
+        hour = numbers.hour_brought_in
+        return None if hour is None else float(round_money(hour, numbers.currency))
+
+
+class EarnedAndCost(ResultMeasure):
+    """Two columns for each month."""
+
+    key = "earned_and_cost"
+    splits = (MONTH,)
+    kinds = ("columns",)
+    can_be_whole = False
+
+    def chart(self, data, split):
+        earned, spent = self.rows(data, split)
+        key = key_of(data, split)
+        both = [
+            amounts_data(data, split, ((key(row), row.currency, row.amount) for row in rows), {})
+            for rows in (earned, spent.rows)
+        ]
+        return {
+            "total": both[0]["total"],
+            "cost_total": both[1]["total"],
+            "rows": [
+                {
+                    **month,
+                    "parts": [
+                        {"key": name, "name": None, "value": part["value"]}
+                        for name, part in (("earned", month), ("cost", cost))
+                    ],
+                }
+                for month, cost in zip(both[0]["rows"], both[1]["rows"])
+            ],
+            "others": both[0]["others"],
+            "other_costs": both[1]["others"],
+            "people_without": self.people_without(spent),
+            "waiting_minutes": waiting_minutes(self.budgets(data), data.spans(split)),
+        }
 
 
 class Invoiced(Measure):
@@ -224,6 +403,7 @@ class Attention(NowMeasure):
     key = "attention"
     needs = ("budgets",)
     splits = (BUDGET,)
+    kinds = ("number", "list")
 
     def may_see(self, money):
         return True
@@ -321,7 +501,8 @@ def _percent(part, whole) -> float | None:
 MEASURES = {
     measure.key: measure
     for measure in (
-        *(Earned(), Invoiced(), ToInvoice(), Unpaid(), Overdue()),
+        *(Earned(), Cost(), ProfitMade(), Margin(), PricePerHour(), EarnedAndCost()),
+        *(Invoiced(), ToInvoice(), Unpaid(), Overdue()),
         *(Busy(), HoursLeft(), Attention(), OpenDeals()),
     )
 }
@@ -331,9 +512,9 @@ def money_charts() -> list[dict]:
     """The dashboard about money that comes with a workspace. The page leaves out charts of modules that are off, so
     they're there when someone turns one on later."""
     charts = [
-        ("earned", MONTH, "bars", 4),
+        ("earned_and_cost", MONTH, "columns", 4),
         ("attention", BUDGET, "list", 2),
-        ("earned", CLIENT, "bars", 2),
+        ("profit", CLIENT, "bars", 2),
         ("to_invoice", CLIENT, "bars", 2),
         ("overdue", CLIENT, "bars", 2),
     ]

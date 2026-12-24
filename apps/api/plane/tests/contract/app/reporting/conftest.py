@@ -32,11 +32,13 @@ from plane.tests.contract.app.budget.conftest import (  # noqa: F401
     admin,
     bakery,
     clock,
+    costs,
     item,
     make_client,
     make_item,
     make_project,
     person,
+    spent,
     web,
     ws as budget_ws,
 )
@@ -196,6 +198,16 @@ def agency(ws, admin, web, bakery, make_client, make_project, log, clock):  # no
         **{"web": web, "care": care, "sea": sea, "own": own, "bakery": bakery, "lumen": lumen, "harbor": harbor},
         **{"website": website, "care_plan": care_plan, "launch": launch, "lines": line_of},
     )
+
+
+@pytest.fixture
+def agency_with_costs(agency, admin, costs, spent):  # noqa: F811
+    """Table A with $45 for each hour, and photos the bakery pays 20% more for than they cost."""
+    costs(admin, 45)
+    path = f"budgets/{agency.website['id']}/lines/"
+    line = admin.ok("post", path, {"lines": [{"name": "Photos", "billing": "cost", "price": "800"}]})["lines"][-1]
+    agency.photos = spent(agency.website, 500, line["id"], billed=600)
+    return agency
 
 
 @pytest.fixture

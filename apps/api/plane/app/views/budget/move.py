@@ -83,7 +83,7 @@ class MoveLineEndpoint(MoveBaseView):
             line = Service.objects.select_for_update().get(pk=line_id, budget=source)
             line.budget = source
             if data["preview"]:
-                return Response(preview_move(line, target))
+                return Response(preview_move(line, target, actor=request.user))
             move_line(line, target, actor=request.user)
         return Response({"budget": self.detail(target.id).data})
 

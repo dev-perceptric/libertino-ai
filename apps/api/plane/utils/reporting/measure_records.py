@@ -18,7 +18,9 @@ from plane.utils.reporting.behind import (
     listed,
     not_there,
     open_behind,
+    profit_behind,
     ready_behind,
+    spent_behind,
 )
 from plane.utils.reporting.measures import MEASURES, MONTH, PERSON, WEEK, key_of
 from plane.utils.reporting.money_rows import earned_rows
@@ -51,6 +53,21 @@ def only(key, rows, part_of) -> list:
 def _earned(measure, data, split, key, currency):
     rows = earned_rows(measure.budgets(data), data.spans(split), data.today)
     return earned_behind(data.reader, only(key, rows, key_of(data, split)), currency)
+
+
+def _only_of(measure, data, split, key, spent):
+    part_of = measure.key_of(data, split)
+    return spent if key is ALL else spent.only(lambda row: bool(only(key, [row], part_of)))
+
+
+def _cost(measure, data, split, key, currency):
+    return spent_behind(data.reader, _only_of(measure, data, split, key, measure.spent(data, split)), currency)
+
+
+def _profit(measure, data, split, key, currency):
+    earned, spent = measure.rows(data, split)
+    earned = only(key, earned, measure.key_of(data, split))
+    return profit_behind(data.reader, earned, _only_of(measure, data, split, key, spent), currency)
 
 
 def _invoiced(measure, data, split, key, currency):
@@ -103,9 +120,11 @@ def _open_deals(measure, data, split, key, currency):
     return listed("deals", rows, len(rows))
 
 
-# Not here: the budgets that need a look, which are the list themselves
+# Not here: the budgets that need a look, which are the list themselves, and numbers that are divided by another
 LISTS = {
     "earned": ("amount", _earned),
+    "cost": ("amount", _cost),
+    "profit": ("amount", _profit),
     "invoiced": ("amount", _invoiced),
     "to_invoice": ("amount", _to_invoice),
     "unpaid": ("left", _unpaid),
