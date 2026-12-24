@@ -58,7 +58,18 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 ("on", models.DateField(blank=True, null=True)),
-                ("told", models.CharField(blank=True, max_length=60)),
+                (
+                    "told",
+                    models.CharField(
+                        blank=True,
+                        choices=[
+                            ("billed", "Billed"),
+                            ("does_not_fit", "Does Not Fit"),
+                            ("no_milestone", "No Milestone"),
+                        ],
+                        max_length=60,
+                    ),
+                ),
                 ("sort_order", models.FloatField(default=0)),
             ],
             options={
@@ -729,6 +740,17 @@ class Migration(migrations.Migration):
                 null=True,
                 on_delete=django.db.models.deletion.SET_NULL,
                 related_name="plan_parts",
+                to="db.invoiceline",
+            ),
+        ),
+        migrations.AddField(
+            model_name="paymentplanpart",
+            name="earlier_line",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name="+",
                 to="db.invoiceline",
             ),
         ),

@@ -23,6 +23,7 @@ from plane.app.views.billing.payment import (
     PaymentsEndpoint,
     UseCreditEndpoint,
 )
+from plane.app.views.billing.payment_plan import PaymentPlanDraftEndpoint, PaymentPlanEndpoint
 from plane.app.views.billing.payment_account import PaymentAccountCheckEndpoint, PaymentAccountEndpoint
 from plane.app.views.billing.ready import ReadyDraftsEndpoint, ReadyEndpoint
 from plane.app.views.billing.send import (
@@ -45,6 +46,7 @@ from plane.app.views.billing.who_owes import (
 )
 
 WORKSPACE = "workspaces/<str:slug>/"
+BUDGET = f"{WORKSPACE}budgets/<uuid:budget_id>/"
 INVOICE = f"{WORKSPACE}invoices/<uuid:invoice_id>/"
 PAYMENT = f"{INVOICE}payments/<uuid:payment_id>/"
 
@@ -87,5 +89,11 @@ urlpatterns = [
     path(f"{WORKSPACE}payments/match/", MatchEndpoint.as_view(), name="payments-match"),
     path(f"{WORKSPACE}payments/bulk/", BulkPaymentsEndpoint.as_view(), name="payments-bulk"),
     path(f"{WORKSPACE}payment-account/", PaymentAccountEndpoint.as_view(), name="payment-account"),
+    path(f"{BUDGET}lines/<uuid:line_id>/payment-plan/", PaymentPlanEndpoint.as_view(), name="payment-plan"),
+    path(
+        f"{BUDGET}payment-plan-parts/<uuid:part_id>/draft/",
+        PaymentPlanDraftEndpoint.as_view(),
+        name="payment-plan-draft",
+    ),
     path(f"{WORKSPACE}payment-account/check/", PaymentAccountCheckEndpoint.as_view(), name="payment-account-check"),
 ]

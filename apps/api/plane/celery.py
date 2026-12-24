@@ -166,6 +166,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.stripe_task.look_after_payments",
         "schedule": crontab(minute="*/15"),
     },
+    "check-every-fifteen-minutes-for-planned-invoices": {
+        "task": "plane.bgtasks.planned_invoices_task.make_planned_invoices",
+        "schedule": crontab(minute="*/15"),  # Every workspace has its own six o'clock
+    },
 }
 
 

@@ -11,7 +11,10 @@ APPROVAL_KINDS = [  # ApprovalKind classes
     "plane.utils.time_approval.TimeWeekKind",
     "plane.utils.time_off.approval.TimeOffApproval",
 ]
-EVENT_LISTENERS = ["plane.utils.automations.engine.on_event"]  # fn(event: dict) -> None
+EVENT_LISTENERS = [  # fn(event: dict) -> None
+    "plane.utils.automations.engine.on_event",
+    "plane.utils.payment_plans.on_milestone",
+]
 ABSENCES = ["plane.utils.time_off.away.absences"]  # See working_time
 CLOSE_CHECKS = [  # CloseCheck classes
     "plane.utils.closing.OpenWork",
@@ -34,6 +37,7 @@ PORTAL_SECTIONS = [  # fn(companies, contacts) -> str | None
 INVOICE_SOURCES = [  # InvoiceSource classes
     "plane.utils.invoice_sources.Hours",
     "plane.utils.invoice_sources.FixedPrice",
+    "plane.utils.payment_plans.PlanParts",
     "plane.utils.invoice_sources.Month",
 ]
 PERIOD_CLOSE_CHECKS = [  # fn(period) -> bool: whether this month of a retainer may close

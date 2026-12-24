@@ -136,9 +136,9 @@ def contact_ref(contact) -> dict:
     return {"contact_id": str(contact.id), "name": name, "email": contact.email}
 
 
-def _team_of(invoice):
+def _team_of(record):
     return WorkspaceMember.objects.filter(
-        workspace=invoice.workspace_id, is_active=True, role__gte=ROLE.MEMBER.value, member__is_active=True
+        workspace=record.workspace_id, is_active=True, role__gte=ROLE.MEMBER.value, member__is_active=True
     )
 
 
@@ -155,8 +155,21 @@ def who_answers_for(invoice) -> list:
     if invoice.owner_id and team.filter(member=invoice.owner_id).exists():
         if Invoice.readable_by(invoice.owner, invoice.workspace.slug).filter(pk=invoice.pk).exists():
             return [invoice.owner_id]
+    return _who_sees_all(team)
+
+
+def _who_sees_all(team) -> list:
     sees_all = Q(role=ROLE.ADMIN.value) | Q(money_access=MoneyAccess.ALL)
     return list(team.filter(sees_all).values_list("member_id", flat=True))
+
+
+def who_answers_for_budget(budget) -> list:
+    """The same for a budget: its owner, as long as they see its amounts."""
+    from plane.utils.money import Money
+
+    if budget.owner and Money(budget.owner, budget.workspace.slug).sees(budget):
+        return [budget.owner_id]
+    return _who_sees_all(_team_of(budget))
 
 
 def settings_url(workspace) -> str:

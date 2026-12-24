@@ -197,5 +197,5 @@ from .invoice import (
 )
 from .payment_account import AccountKeys, AccountState, PageState, PaymentAccount, PaymentPage, StripeMessage
 from .reminder import InvoiceReminder, ReminderPlan, ReminderReason, ReminderState
-from .payment_plan import PartWhen, PaymentPlanPart
+from .payment_plan import PartTold, PartWhen, PaymentPlanPart
 from .invoice_export import ExportState, InvoiceExport
