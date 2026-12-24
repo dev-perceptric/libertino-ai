@@ -1,0 +1,104 @@
+{
+  "expenses": {
+    "title": "Výdaje",
+    "add": "Přidat výdaj",
+    "add_short": "Přidat",
+    "edit": "Upravit výdaj",
+    "saved": "Výdaj je uložený",
+    "deleted": "Výdaj je smazaný",
+    "fields": {
+      "text": "Co to bylo?",
+      "text_placeholder": "Například fotky na úvodní stránku",
+      "vendor": "Obchod",
+      "amount": "Částka na účtence",
+      "tax": "Z toho daň",
+      "date": "Datum",
+      "person": "Kdo to koupil?",
+      "net": "Kolik to bylo v měně {currency} bez daně",
+      "markup": "Přirážka v procentech",
+      "markup_result": "Klient zaplatí {amount}",
+      "show_client": "Ukázat účtenku klientovi",
+      "show_client_about": "Na účtence je, kolik jste zaplatili, takže klient může poznat vaši přirážku."
+    },
+    "where": {
+      "label": "Na co to je?",
+      "client": "Klient",
+      "later": "Později",
+      "later_about": "K rozpočtu ho můžete přiřadit, až to budete vědět."
+    },
+    "payer": {
+      "label": "Kdo to platí?",
+      "client": "Vyúčtovat klientovi",
+      "client_about": "Přičte se k tomu, co jste dohodli.",
+      "included": "Je to v ceně",
+      "included_about": "Vaše cena to pokrývá.",
+      "us": "Náš vlastní náklad",
+      "us_about": "Klient to nikdy neplatí."
+    },
+    "state": {
+      "all": "Všechny výdaje",
+      "unplaced": "Bez rozpočtu",
+      "to_bill": "K vyúčtování",
+      "not_billed": "Neúčtuje se",
+      "invoiced": "Vyfakturováno"
+    },
+    "receipt": {
+      "label": "Účtenka",
+      "add": "Vyfoťte ji nebo vyberte soubor",
+      "replace": "Použít jinou",
+      "remove": "Odebrat",
+      "open": "Otevřít účtenku",
+      "hint": "Fotka nebo PDF, nejvýš {limit}",
+      "uploading": "Účtenka se nahrává",
+      "failed": "Uloženo, ale účtenka nedorazila.",
+      "wrong_type": "Použijte fotku nebo PDF.",
+      "too_big": "Soubor je příliš velký. Limit je {limit}."
+    },
+    "delete": {
+      "title": "Smazat tento výdaj?",
+      "about": "Smaže se i účtenka.",
+      "failed": "Výdaj se nepodařilo smazat"
+    },
+    "errors": {
+      "text": "Napište, co to bylo.",
+      "amount": "Zadejte částku větší než nula.",
+      "tax": "Zadejte daň, nebo 0.",
+      "markup": "Zadejte přirážku od 0 do 1 000 procent."
+    },
+    "locked": {
+      "invoiced": "Je na faktuře, takže zůstane, jak je.",
+      "finished": "Jeho rozpočet je dokončený. Pro úpravu ho znovu otevřete."
+    },
+    "list": {
+      "number": "Číslo",
+      "what": "Výdaj",
+      "person": "Koupil(a)",
+      "amount": "Částka",
+      "billed": "Klient zaplatí",
+      "everyone": "Všichni",
+      "without_tax": "Bez daně",
+      "totals": "Utraceno {spent}, z toho klienti zaplatí {billed}",
+      "nothing": "Žádné výdaje. Zkuste jiný filtr.",
+      "empty_title": "Zatím žádné výdaje",
+      "empty": "Přidávejte, co kupujete, a každý rozpočet ukáže, kolik opravdu stál.",
+      "empty_billing": "Přidejte, co kupujete pro klienta, a bude to na jeho další faktuře.",
+      "empty_tab": "Zatím tu nejsou žádné výdaje.",
+      "only_yours": "Vidíte výdaje, které jste přidali.",
+      "open": "Otevřít: {name}"
+    },
+    "lines": {
+      "none": "Bez položky",
+      "no_cost_lines": "Tento rozpočet zatím nemá položku pro náklady, proto se to počítá mimo položky.",
+      "put": "Přiřadit k položce"
+    },
+    "place": {
+      "action": "Přiřadit k rozpočtu",
+      "title": "{count, plural, one {Přiřadit # výdaj k rozpočtu} few {Přiřadit # výdaje k rozpočtu} many {Přiřadit # výdaje k rozpočtu} other {Přiřadit # výdajů k rozpočtu}}",
+      "by_itself": "Má-li rozpočet jedinou položku pro náklady, zařadí se tam samy.",
+      "done": "{count, plural, one {# výdaj} few {# výdaje} many {# výdaje} other {# výdajů}} nově v rozpočtu {budget}",
+      "refused": "{count, plural, one {# výdaj zůstal, kde byl} few {# výdaje zůstaly, kde byly} many {# výdaje zůstalo, kde bylo} other {# výdajů zůstalo, kde bylo}}",
+      "pick": "Vyberte rozpočet"
+    },
+    "picked": "Vybráno: {count, number}"
+  }
+}

@@ -43,7 +43,7 @@ from plane.utils.activity import record_activity
 from plane.utils.approvals import Approvers
 from plane.utils.budget import budget_sums, entry_worths
 from plane.utils.budget_limits import budget_changed, check_room
-from plane.utils.budget_lines import LinePicker, takes
+from plane.utils.budget_lines import LinePicker, forget_line, takes
 from plane.utils.budget_periods import open_for, retainer_periods
 from plane.utils.client_portal import person_name
 from plane.utils.modules import NeedsModule, module_on
@@ -181,6 +181,9 @@ def lock_entry(entry):
     return entries.get(pk=entry.pk)
 
 
+CANT_TAKE_IT = "This line can't take this time. Pick another line, or save the time without one."
+
+
 class EntrySaver:
     """Fills in an entry: the line it lands on and what the client is billed."""
 
@@ -245,10 +248,14 @@ class EntrySaver:
                     entry.service = self.picker.pick(entry.issue, entry.user, entry.date, entry.project_id)
             elif is_elsewhere and entry.service and not self.is_for_them(entry):
                 entry.service = None
-            if entry.service and entry.service != old_line and not still_takes_time(entry.service.budget_id):
-                if "service_id" in data:
-                    refuse(CANT_TAKE_IT, field="service_id")
-                entry.service = None
+            if self.what_counts(entry) != before:
+                # Whoever finishes a budget waits for this, or this waits for them
+                budget_ids = {line.budget_id for line in (old_line, entry.service) if line}
+                still_open = {budget_id for budget_id in sorted(budget_ids) if still_takes_time(budget_id)}
+                if entry.service and entry.service != old_line and entry.service.budget_id not in still_open:
+                    if "service_id" in data:
+                        refuse(CANT_TAKE_IT, field="service_id")
+                    entry.service = None
             changed = {field for field, value in self.lockable(entry).items() if value != old_fields[field]}
             check_locks(old_locks, changed)
             held.mark(entry, changed)
@@ -286,6 +293,8 @@ class EntrySaver:
             held = Held(self.workspace, [entry], [], by=user)
             if held:
                 read_again(entry, held)
+            if entry.service:
+                still_takes_time(entry.service.budget_id)
             entry = lock_entry(entry)
             check_unlocked(entry, {"delete"}, user)
             record_activity(entry, "deleted", actor=user)
@@ -382,7 +391,8 @@ class EntrySaver:
 
 
 def still_takes_time(budget_id):
-    """Holds the budget until the time is saved. A deal that's reopened right now takes its budget back."""
+    """Holds the budget until the time is saved, so nobody finishes it in the meantime. A deal that's reopened right
+    now takes its budget back."""
     budgets = Budget.objects.select_for_update(no_key=True).filter(pk=budget_id, state=BudgetState.ACTIVE)
     return budgets.values_list("id").first() is not None
 
@@ -592,7 +602,7 @@ class WorkItemLineEndpoint(NeedsModule, BaseAPIView):
         serializer.is_valid(raise_exception=True)
         line_id = serializer.validated_data["service_id"]
         if line_id is None:
-            WorkItemService.objects.filter(issue=issue).delete()
+            forget_line(WorkItemService.objects.filter(issue=issue))
         else:
             line = LinePicker(slug).lines_for(issue).filter(pk=line_id).first()
             if line is None:

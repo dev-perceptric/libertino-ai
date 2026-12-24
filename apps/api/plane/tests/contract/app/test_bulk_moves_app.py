@@ -19,6 +19,7 @@ from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from plane.db.models import (
+    Budget,
     BulkChange,
     ClientCompany,
     ClientCompanyProject,
@@ -44,8 +45,10 @@ from plane.db.models import (
     Notification,
     Project,
     ReviewRound,
+    Service,
     TimeEntry,
     Timer,
+    WorkItemService,
 )
 from plane.tests.factories import ProjectMemberFactory
 from plane.tests.northside import (
@@ -684,6 +687,75 @@ class TestCopying:
         with mock.patch("plane.utils.bulk_changes.notify") as notify:
             send(admin, "copy", [issue], brand)
         assert notify.call_args.args == ([ana],)
+
+
+class TestPlannedHoursAndTheLine:
+    """Hours planned for a work item go along. Its line only does when that's for the other project too."""
+
+    @pytest.fixture
+    def line_of(self, ws, bakery):
+        def make(project):
+            budget = Budget.objects.create(
+                workspace=ws, client=bakery, project=project, name="Website", number=f"B-{project}", currency="USD"
+            )
+            return Service.objects.create(budget=budget, name="Design")
+
+        return make
+
+    @staticmethod
+    def _plan(issue, line=None, minutes=240):
+        return WorkItemService.objects.create(issue=issue, project=issue.project, service=line, planned_minutes=minutes)
+
+    @staticmethod
+    def _rows(project):
+        rows = WorkItemService.objects.filter(issue__project=project).order_by("issue__name")
+        return [(row.issue.name, row.service_id, row.planned_minutes) for row in rows]
+
+    def test_moving_and_back(self, admin, send, undo, web, ops, line_of):
+        there, anywhere = line_of(web), line_of(None)
+        items = [add_item(web, name) for name in ("A", "B", "C", "D")]
+        self._plan(items[0], there)
+        self._plan(items[1], anywhere)
+        self._plan(items[2], there, minutes=None)
+        self._plan(items[3], None)
+        before = self._rows(web)
+        moved = send(admin, "move", items, ops)
+        assert self._rows(ops) == [("A", None, 240), ("B", anywhere.id, 240), ("D", None, 240)]
+        assert undo(admin, moved).data["change"]["kept"] == 0
+        assert self._rows(web) == before
+
+    def test_a_line_that_is_gone_stays_gone(self, admin, send, undo, web, ops, line_of):
+        issue, line = add_item(web), line_of(web)
+        self._plan(issue, line)
+        moved = send(admin, "move", [issue], ops)
+        line.delete()
+        undo(admin, moved)
+        assert [row[1:] for row in self._rows(web)] == [(None, 240)]
+
+    def test_a_line_someone_picked_since_goes_off_when_it_goes_back(self, admin, send, undo, web, ops, line_of):
+        issue = add_item(web)
+        moved = send(admin, "move", [issue], ops)
+        self._plan(issue, line_of(ops))
+        undo(admin, moved)
+        assert [row[1:] for row in self._rows(web)] == [(None, 240)]
+
+    def test_copying_and_back(self, admin, send, undo, web, ops, line_of):
+        there, anywhere = line_of(web), line_of(None)
+        items = [add_item(web, name) for name in ("A", "B", "C")]
+        self._plan(items[0], there)
+        self._plan(items[1], anywhere)
+        self._plan(items[2], there, minutes=None)
+        copied = send(admin, "copy", items, ops)
+        assert self._rows(ops) == [("A", None, 240), ("B", anywhere.id, 240)]
+        assert len(self._rows(web)) == 3
+        assert undo(admin, copied).data["change"]["kept"] == 0
+        assert not Issue.objects.filter(project=ops).exists()
+
+    def test_a_copy_someone_planned_since_stays(self, admin, send, undo, web, ops):
+        copied = send(admin, "copy", [add_item(web)], ops)
+        self._plan(Issue.objects.get(project=ops), minutes=60)
+        assert undo(admin, copied).data["change"]["kept"] == 1
+        assert Issue.objects.filter(project=ops).exists()
 
 
 class TestAccess:

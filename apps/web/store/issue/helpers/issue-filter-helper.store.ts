@@ -11,6 +11,7 @@ import {
   EIssueGroupByToServerOptions,
   EServerGroupByToFilterOptions,
   ENABLE_ISSUE_DEPENDENCIES,
+  HOURS_DISPLAY_PROPERTIES,
 } from "@plane/constants";
 import type {
   EIssuesStoreType,
@@ -52,7 +53,8 @@ export interface IIssueFilterHelperStore {
   computedFilteredParams(
     richFilters: TWorkItemFilterExpression,
     displayFilters: IIssueDisplayFilterOptions | undefined,
-    acceptableParamsByLayout: TIssueParams[]
+    acceptableParamsByLayout: TIssueParams[],
+    displayProperties?: IIssueDisplayProperties
   ): Partial<Record<TIssueParams, string | boolean>>;
   computedFilters(filters: IIssueFilterOptions): IIssueFilterOptions;
   getFilterConditionBasedOnViews: (
@@ -65,6 +67,24 @@ export interface IIssueFilterHelperStore {
   ): IIssueDisplayFilterOptions;
   computedDisplayProperties(filters: IIssueDisplayProperties): IIssueDisplayProperties;
 }
+
+const LAYOUTS_WITH_HOURS = new Set<EIssueLayoutTypes | undefined>([
+  EIssueLayoutTypes.LIST,
+  EIssueLayoutTypes.KANBAN,
+  EIssueLayoutTypes.SPREADSHEET,
+]);
+
+/** Whether a list needs hours, and the names of budget lines with them. Someone who may not see them never gets them. */
+const getHoursParam = (
+  displayFilters: IIssueDisplayFilterOptions | undefined,
+  displayProperties: IIssueDisplayProperties | undefined
+): "line" | "true" | undefined => {
+  if (!LAYOUTS_WITH_HOURS.has(displayFilters?.layout)) return undefined;
+  const orderBy = displayFilters?.order_by ?? "";
+  if (displayProperties?.budget_line || orderBy.endsWith("budget_line")) return "line";
+  const isSorted = orderBy.endsWith("planned_minutes") || orderBy.endsWith("worked_minutes");
+  return displayProperties?.hours || isSorted ? "true" : undefined;
+};
 
 export class IssueFilterHelperStore implements IIssueFilterHelperStore {
   // oxlint-disable-next-line no-useless-constructor
@@ -87,12 +107,14 @@ export class IssueFilterHelperStore implements IIssueFilterHelperStore {
    * @param {TWorkItemFilterExpression} richFilters
    * @param {IIssueDisplayFilterOptions} displayFilters
    * @param {string[]} acceptableParamsByLayout
+   * @param {IIssueDisplayProperties} displayProperties To ask for the hours of a list that shows them
    * @returns {Partial<Record<TIssueParams, string | boolean>>}
    */
   computedFilteredParams = (
     richFilters: TWorkItemFilterExpression,
     displayFilters: IIssueDisplayFilterOptions | undefined,
-    acceptableParamsByLayout: TIssueParams[]
+    acceptableParamsByLayout: TIssueParams[],
+    displayProperties?: IIssueDisplayProperties
   ): Partial<Record<TIssueParams, string | boolean>> => {
     const computedDisplayFilters: Partial<Record<TIssueParams, undefined | string[] | boolean | string>> = {
       group_by: displayFilters?.group_by ? EIssueGroupByToServerOptions[displayFilters.group_by] : undefined,
@@ -118,6 +140,9 @@ export class IssueFilterHelperStore implements IIssueFilterHelperStore {
     if (richFilters) issueFiltersParams.filters = JSON.stringify(richFilters);
 
     if (displayFilters?.layout) issueFiltersParams.layout = displayFilters?.layout;
+
+    const withHours = getHoursParam(displayFilters, displayProperties);
+    if (withHours) issueFiltersParams.with_hours = withHours;
 
     if (ENABLE_ISSUE_DEPENDENCIES && displayFilters?.layout === EIssueLayoutTypes.GANTT)
       issueFiltersParams["expand"] = "issue_relation,issue_related";
@@ -258,6 +283,10 @@ export class IssueFilterHelperStore implements IIssueFilterHelperStore {
       storage.set("issue_local_filters", JSON.stringify(storageFilters));
     },
   };
+
+  /** Hours and lines aren't in a list until someone wants to see them. */
+  getShouldLoadHours = (displayProperties: IIssueDisplayProperties) =>
+    HOURS_DISPLAY_PROPERTIES.some((key) => displayProperties[key]);
 
   /**
    * This Method returns true if the display properties changed requires a server side update

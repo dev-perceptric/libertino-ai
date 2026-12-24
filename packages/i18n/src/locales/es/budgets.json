@@ -202,13 +202,6 @@
       "po_number": "Número de pedido",
       "note": "Nota para el equipo"
     },
-    "finish": {
-      "action": "Terminar",
-      "title": "¿Terminar este presupuesto?",
-      "description": "Sus horas se quedan como están y nadie puede añadir más. Puede reabrirlo cuando lo necesite.",
-      "confirm": "Terminar presupuesto",
-      "reopen": "Reabrir"
-    },
     "remove": {
       "action": "Eliminar",
       "title": "¿Eliminar este presupuesto?",

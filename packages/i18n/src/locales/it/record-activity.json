@@ -53,6 +53,7 @@
       "invoice": "Fatture",
       "deal": "Trattative",
       "budget": "Budget",
+      "expense": "Spese",
       "time_entry": "Registrazioni di tempo",
       "time_week": "Settimane"
     },

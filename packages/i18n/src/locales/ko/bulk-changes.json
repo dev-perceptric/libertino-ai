@@ -40,6 +40,7 @@
       "leave": "변경하지 않기: {field}",
       "clear_date": "날짜 지우기",
       "no_date": "날짜 없음",
+      "no_line": "예산 항목 없음",
       "nobody": "모두 제외",
       "no_labels": "레이블 모두 제거",
       "no_modules": "모든 모듈에서 제외",
@@ -141,6 +142,7 @@
       "client_commented": "다른 고객사를 위해 작성된 댓글이 있습니다",
       "client_elsewhere": "그 프로젝트에 없는 고객사의 항목입니다. 대신 복사해 주세요",
       "hours_elsewhere": "시간이 다른 고객사에 집계됩니다. 대신 복사해 주세요",
+      "wrong_line": "이 항목은 해당 고객이나 프로젝트용이 아닙니다",
       "unchanged": "이미 맞게 설정되어 있습니다"
     },
     "history": {

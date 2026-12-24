@@ -152,7 +152,7 @@ class TestSentStays:
     def test_every_field_is_in_the_list(self):
         """A new field is either frozen and tested above, or free on purpose."""
         links = {"id", "workspace", "client", "credits", "replaces", "sent_by", "owner", "invoice", "budget", "service"}
-        links |= {"created_at", "tax_rate", "credits_line", "line", "entry", "send_on", "send_plan"}
+        links |= {"created_at", "tax_rate", "credits_line", "line", "entry", "expense", "send_on", "send_plan"}
         for model, fields in ((Invoice, INVOICE_FIELDS), (InvoiceLine, LINE_FIELDS), (InvoiceTime, TIME_FIELDS)):
             names = {field.name for field in model._meta.concrete_fields}
             assert names - model.MAY_CHANGE - links == set(fields)

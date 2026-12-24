@@ -1,0 +1,21 @@
+{
+  "planned_hours": {
+    "title": "Plánované hodiny",
+    "of": "{worked} z {planned}",
+    "worked": "Odpracováno {worked}",
+    "over": "{hours} navíc",
+    "split": "{own} tady, {rest} v podřízených položkách",
+    "over_sold": "Pracovní položky mají v plánu o {hours} víc, než se prodalo",
+    "add": "Přidat",
+    "invalid": "Zadejte hodiny, například 8, 7.5 nebo 7h 30m.",
+    "too_many": "Zadejte nejvýš 10 000 hodin.",
+    "label": "Odpracováno {worked} z plánovaných {planned}",
+    "order": {
+      "planned": "Plánované hodiny",
+      "worked": "Odpracované hodiny",
+      "line": "Položka rozpočtu"
+    },
+    "line": "Položka rozpočtu",
+    "totals": "Všechny pracovní položky"
+  }
+}

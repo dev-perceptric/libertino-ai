@@ -15,79 +15,95 @@ STATE_ORDER = ["backlog", "unstarted", "started", "completed", "cancelled"]
 # Prevents ORM order_by injection via user-supplied query params.
 # ---------------------------------------------------------------------------
 
-ISSUE_ORDER_BY_ALLOWLIST = frozenset({
-    "created_at",
-    "updated_at",
-    "sequence_id",
-    "sort_order",
-    "target_date",
-    "start_date",
-    "completed_at",
-    "archived_at",
-    "priority",
-    "state__name",
-    "state__group",
-    "assignees__first_name",
-    "labels__name",
-    "issue_module__module__name",
-})
+ISSUE_ORDER_BY_ALLOWLIST = frozenset(
+    {
+        "created_at",
+        "updated_at",
+        "sequence_id",
+        "sort_order",
+        "target_date",
+        "start_date",
+        "completed_at",
+        "archived_at",
+        "priority",
+        "state__name",
+        "state__group",
+        "assignees__first_name",
+        "labels__name",
+        "issue_module__module__name",
+    }
+)
 
 # IntakeIssue queryset — fields are prefixed with `issue__` for the join.
-INTAKE_ISSUE_ORDER_BY_ALLOWLIST = frozenset({
-    "issue__created_at",
-    "issue__updated_at",
-    "issue__sequence_id",
-    "issue__sort_order",
-    "issue__target_date",
-    "issue__start_date",
-    "issue__priority",
-    "issue__state__name",
-    "created_at",
-    "updated_at",
-    "status",
-})
+INTAKE_ISSUE_ORDER_BY_ALLOWLIST = frozenset(
+    {
+        "issue__created_at",
+        "issue__updated_at",
+        "issue__sequence_id",
+        "issue__sort_order",
+        "issue__target_date",
+        "issue__start_date",
+        "issue__priority",
+        "issue__state__name",
+        "created_at",
+        "updated_at",
+        "status",
+    }
+)
 
 # IssueActivity queryset (user activity, workspace member activity).
-ACTIVITY_ORDER_BY_ALLOWLIST = frozenset({
-    "created_at",
-    "updated_at",
-})
+ACTIVITY_ORDER_BY_ALLOWLIST = frozenset(
+    {
+        "created_at",
+        "updated_at",
+    }
+)
 
 # Project list queryset.
-PROJECT_ORDER_BY_ALLOWLIST = frozenset({
-    "created_at",
-    "updated_at",
-    "name",
-    "network",
-    "sort_order",
-})
+PROJECT_ORDER_BY_ALLOWLIST = frozenset(
+    {
+        "created_at",
+        "updated_at",
+        "name",
+        "network",
+        "sort_order",
+    }
+)
 
 # Saved view (IssueView) list queryset.
-VIEW_ORDER_BY_ALLOWLIST = frozenset({
-    "created_at",
-    "updated_at",
-    "name",
-})
+VIEW_ORDER_BY_ALLOWLIST = frozenset(
+    {
+        "created_at",
+        "updated_at",
+        "name",
+    }
+)
 
 # Notification queryset.
-NOTIFICATION_ORDER_BY_ALLOWLIST = frozenset({
-    "created_at",
-    "updated_at",
-})
+NOTIFICATION_ORDER_BY_ALLOWLIST = frozenset(
+    {
+        "created_at",
+        "updated_at",
+    }
+)
 
 # Page list queryset.
-PAGE_ORDER_BY_ALLOWLIST = frozenset({
-    "created_at",
-    "updated_at",
-    "name",
-    "sort_order",
-})
+PAGE_ORDER_BY_ALLOWLIST = frozenset(
+    {
+        "created_at",
+        "updated_at",
+        "name",
+        "sort_order",
+    }
+)
 
 # ExporterHistory (export history) queryset.
-EXPORTER_HISTORY_ORDER_BY_ALLOWLIST = frozenset({
-    "created_at",
-    "updated_at",
-})
+EXPORTER_HISTORY_ORDER_BY_ALLOWLIST = frozenset(
+    {
+        "created_at",
+        "updated_at",
+    }
+)
 
 # ---------------------------------------------------------------------------
 # group_by / sub_group_by allowlist for Issue querysets — used by
@@ -96,40 +112,46 @@ EXPORTER_HISTORY_ORDER_BY_ALLOWLIST = frozenset({
 # Window partition_by. Prevents unauthenticated ORM field-name injection via
 # user-supplied query params.
 # ---------------------------------------------------------------------------
-ISSUE_GROUP_BY_ALLOWLIST = frozenset({
-    "state_id",
-    "state__group",
-    "priority",
-    "labels__id",
-    "assignees__id",
-    "issue_module__module_id",
-    "cycle_id",
-    "project_id",
-    "created_by",
-    "target_date",
-    "start_date",
-})
+ISSUE_GROUP_BY_ALLOWLIST = frozenset(
+    {
+        "state_id",
+        "state__group",
+        "priority",
+        "labels__id",
+        "assignees__id",
+        "issue_module__module_id",
+        "cycle_id",
+        "project_id",
+        "created_by",
+        "target_date",
+        "start_date",
+    }
+)
 
 # Cycle list queryset.
-CYCLE_ORDER_BY_ALLOWLIST = frozenset({
-    "created_at",
-    "updated_at",
-    "name",
-    "start_date",
-    "end_date",
-    "sort_order",
-})
+CYCLE_ORDER_BY_ALLOWLIST = frozenset(
+    {
+        "created_at",
+        "updated_at",
+        "name",
+        "start_date",
+        "end_date",
+        "sort_order",
+    }
+)
 
 # Module list queryset.
-MODULE_ORDER_BY_ALLOWLIST = frozenset({
-    "created_at",
-    "updated_at",
-    "name",
-    "start_date",
-    "target_date",
-    "status",
-    "sort_order",
-})
+MODULE_ORDER_BY_ALLOWLIST = frozenset(
+    {
+        "created_at",
+        "updated_at",
+        "name",
+        "start_date",
+        "target_date",
+        "status",
+        "sort_order",
+    }
+)
 
 
 def sanitize_order_by(value, allowed_fields, default="-created_at"):
@@ -156,7 +178,14 @@ def sanitize_order_by(value, allowed_fields, default="-created_at"):
     return f"-{bare}" if is_desc else bare
 
 
-def order_issue_queryset(issue_queryset, order_by_param="-created_at"):
+def order_issue_queryset(issue_queryset, order_by_param="-created_at", *, with_hours=()):
+    """``with_hours`` are the projects whose hours the reader may see. Only then a list can be sorted by them."""
+    if with_hours:
+        # It needs the budgets, which not everything that sorts work items does
+        from plane.utils.planned_hours import order_by_hours
+
+        if ordered := order_by_hours(issue_queryset, order_by_param, with_hours):
+            return ordered
     # Reject any field that is not in the allowlist before building the queryset.
     # An unrecognised value is silently replaced with the safe default so callers
     # receive consistent output rather than an ORM error or data leak.

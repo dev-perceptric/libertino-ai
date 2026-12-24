@@ -41,7 +41,10 @@ const CHOICES: TClientSees[] = ["nothing", "hours", "money"];
 const LINK =
   "rounded-sm text-body-sm-medium text-accent-primary outline-none hover:underline focus-visible:outline-2 focus-visible:outline-accent-strong focus-visible:outline-solid";
 
-type TShared = Pick<TBudgetSettings, "client_sees" | "client_sees_names" | "client_sees_notes" | "tells_client">;
+type TShared = Pick<
+  TBudgetSettings,
+  "client_sees" | "client_sees_names" | "client_sees_notes" | "client_sees_planned_hours" | "tells_client"
+>;
 type Props = {
   workspaceSlug: string;
   budget: TBudgetDetail;
@@ -57,6 +60,7 @@ function ClientSeesForm(props: Props & { onClose: () => void }) {
     client_sees: budget.client_sees ?? "nothing",
     client_sees_names: budget.client_sees_names ?? false,
     client_sees_notes: budget.client_sees_notes ?? false,
+    client_sees_planned_hours: budget.client_sees_planned_hours ?? false,
     tells_client: budget.tells_client ?? false,
   });
   const [values, setValues] = useState(initial);
@@ -131,6 +135,12 @@ function ClientSeesForm(props: Props & { onClose: () => void }) {
                 />
                 <CheckboxField
                   size="lg"
+                  label={t("budget_actions.planned_hours")}
+                  checked={values.client_sees_planned_hours}
+                  onCheckedChange={(isOn) => change({ client_sees_planned_hours: isOn })}
+                />
+                <CheckboxField
+                  size="lg"
                   label={t("budget_limits.client.emails", {
                     first: budget.warn_first ?? 0,
                     second: budget.warn_second ?? 0,
@@ -141,7 +151,13 @@ function ClientSeesForm(props: Props & { onClose: () => void }) {
                 />
               </div>
             )}
-            <p className="text-body-xs-regular text-tertiary">{t("budget_limits.client.never")}</p>
+            <p className="text-body-xs-regular text-tertiary">
+              {t(
+                values.client_sees !== "nothing" && values.client_sees_planned_hours
+                  ? "budget_actions.never_but_planned"
+                  : "budget_limits.client.never"
+              )}
+            </p>
           </div>
         </DialogBody>
       </DialogMain>

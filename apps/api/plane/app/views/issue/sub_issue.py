@@ -22,6 +22,7 @@ from rest_framework import status
 from .. import BaseAPIView
 from plane.app.serializers import IssueSerializer
 from plane.app.permissions import ProjectEntityPermission, issue_hidden_from_guest, ROLE
+from plane.app.views.issue.list_hours import HoursMixin
 from plane.db.models import (
     Issue,
     IssueLink,
@@ -37,9 +38,10 @@ from plane.utils.timezone_converter import user_timezone_converter
 from collections import defaultdict
 from plane.utils.host import base_host
 from plane.utils.order_queryset import order_issue_queryset
+from plane.utils.planned_hours import list_hours
 
 
-class SubIssuesEndpoint(BaseAPIView):
+class SubIssuesEndpoint(HoursMixin, BaseAPIView):
     permission_classes = [ProjectEntityPermission]
 
     @method_decorator(gzip_page)
@@ -56,9 +58,7 @@ class SubIssuesEndpoint(BaseAPIView):
         # in it, so an unscoped filter leaks sub-issue metadata across projects in the
         # same workspace.
         sub_issues = (
-            Issue.issue_objects.filter(
-                parent_id=issue_id, workspace__slug=slug, project_id=project_id
-            )
+            Issue.issue_objects.filter(parent_id=issue_id, workspace__slug=slug, project_id=project_id)
             .annotate(
                 cycle_id=Subquery(
                     CycleIssue.objects.filter(issue=OuterRef("id"), deleted_at__isnull=True).values("cycle_id")[:1]
@@ -169,8 +169,11 @@ class SubIssuesEndpoint(BaseAPIView):
         group_by = request.GET.get("group_by", False)
 
         if order_by_param:
-            sub_issues, order_by_param = order_issue_queryset(sub_issues, order_by_param)
+            sub_issues, order_by_param = order_issue_queryset(
+                sub_issues, order_by_param, with_hours=self.hours_projects()
+            )
 
+        listed = sub_issues
         sub_issues = list(
             sub_issues.values(
                 "id",
@@ -202,6 +205,12 @@ class SubIssuesEndpoint(BaseAPIView):
             )
         )
 
+        # Not in groups: this list is always short, and each row has its own hours
+        hours = {}
+        if projects := self.hours_projects():
+            items = self.hours_of_items([row["id"] for row in sub_issues])
+            hours = {"hours": {"items": items, **list_hours(listed, project_ids=projects)}}
+
         # create's a dict with state group name with their respective issue id's
         result = defaultdict(list)
         for sub_issue in sub_issues:
@@ -226,11 +235,11 @@ class SubIssuesEndpoint(BaseAPIView):
                     result_dict[str(issue[group_by])].append(issue)
 
             return Response(
-                {"sub_issues": result_dict, "state_distribution": result},
+                {"sub_issues": result_dict, "state_distribution": result, **hours},
                 status=status.HTTP_200_OK,
             )
         return Response(
-            {"sub_issues": sub_issues, "state_distribution": result},
+            {"sub_issues": sub_issues, "state_distribution": result, **hours},
             status=status.HTTP_200_OK,
         )
 
@@ -239,9 +248,7 @@ class SubIssuesEndpoint(BaseAPIView):
         # SECURITY: bind the parent issue to the URL workspace + project. A bare
         # pk lookup let any project member re-parent issues under a parent in a
         # different project/workspace.
-        parent_issue = Issue.issue_objects.filter(
-            pk=issue_id, workspace__slug=slug, project_id=project_id
-        ).first()
+        parent_issue = Issue.issue_objects.filter(pk=issue_id, workspace__slug=slug, project_id=project_id).first()
         if parent_issue is None:
             return Response(
                 {"error": "Parent issue not found"},
@@ -256,9 +263,7 @@ class SubIssuesEndpoint(BaseAPIView):
             )
 
         # Scope to workspace + project to prevent cross-project/cross-tenant IDOR
-        sub_issues = Issue.issue_objects.filter(
-            id__in=sub_issue_ids, workspace__slug=slug, project_id=project_id
-        )
+        sub_issues = Issue.issue_objects.filter(id__in=sub_issue_ids, workspace__slug=slug, project_id=project_id)
 
         for sub_issue in sub_issues:
             sub_issue.parent = parent_issue

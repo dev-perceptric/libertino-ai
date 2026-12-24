@@ -1,0 +1,21 @@
+{
+  "planned_hours": {
+    "title": "Geplante Stunden",
+    "of": "{worked} von {planned}",
+    "worked": "{worked} gearbeitet",
+    "over": "{hours} darüber",
+    "split": "{own} hier, {rest} in untergeordneten Arbeitselementen",
+    "over_sold": "In den Arbeitselementen sind {hours} mehr geplant als verkauft",
+    "add": "Hinzufügen",
+    "invalid": "Geben Sie Stunden ein, zum Beispiel 8, 7.5 oder 7h 30m.",
+    "too_many": "Geben Sie höchstens 10.000 Stunden ein.",
+    "label": "{worked} gearbeitet von {planned} geplant",
+    "order": {
+      "planned": "Geplante Stunden",
+      "worked": "Gearbeitete Stunden",
+      "line": "Budgetposition"
+    },
+    "line": "Budgetposition",
+    "totals": "Alle Arbeitselemente"
+  }
+}

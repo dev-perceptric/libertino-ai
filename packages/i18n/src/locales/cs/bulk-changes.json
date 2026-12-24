@@ -40,6 +40,7 @@
       "leave": "Neměnit: {field}",
       "clear_date": "Odebrat datum",
       "no_date": "Bez data",
+      "no_line": "Bez položky rozpočtu",
       "nobody": "Odebrat všechny",
       "no_labels": "Odebrat všechny štítky",
       "no_modules": "Vyřadit ze všech modulů",
@@ -141,6 +142,7 @@
       "client_commented": "Komentáře v nich jsou psané pro jiného klienta",
       "client_elsewhere": "Jsou pro klienta, který v tom projektu není. Můžete je zkopírovat",
       "hours_elsewhere": "Jejich hodiny by se počítaly jinému klientovi. Můžete je zkopírovat",
+      "wrong_line": "Tato položka není pro jejich klienta nebo projekt",
       "unchanged": "Tady už bylo všechno v pořádku"
     },
     "history": {

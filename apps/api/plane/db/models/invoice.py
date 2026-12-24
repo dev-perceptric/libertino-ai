@@ -308,8 +308,8 @@ class InvoiceLine(GuardedModel):
 class InvoiceTime(GuardedModel):
     """What a line takes from a line of a budget. Budgets read what's invoiced here, and nowhere else.
 
-    A fixed price and a fee have a row without an entry, and so do hours that were deleted since. A credit note
-    has rows with everything below zero.
+    A fixed price and a fee have a row without an entry, and so do hours that were deleted since. An expense that
+    isn't on a line of its budget has one without a ``service``. A credit note has rows with everything below zero.
     """
 
     line = models.ForeignKey(InvoiceLine, on_delete=models.CASCADE, related_name="times")
@@ -318,6 +318,9 @@ class InvoiceTime(GuardedModel):
     )
     entry = models.ForeignKey(
         "db.TimeEntry", on_delete=models.SET_NULL, related_name="invoice_times", null=True, blank=True
+    )
+    expense = models.ForeignKey(
+        "db.Expense", on_delete=models.SET_NULL, related_name="invoice_times", null=True, blank=True
     )
     minutes = models.IntegerField(default=0)
     # For one unit, after the discount of the budget line. Empty on a draft: today's

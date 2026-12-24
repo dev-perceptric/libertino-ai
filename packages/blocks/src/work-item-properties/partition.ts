@@ -12,6 +12,9 @@ export const WORK_ITEM_PROPERTY_HIDE_ORDER = [
   "state",
   "priority",
   "assignee",
+  // These two are off until somebody asks for them, so they stay longer than what's always there
+  "hours",
+  "budget_line",
   "labels",
   "date_range",
   "due_date",

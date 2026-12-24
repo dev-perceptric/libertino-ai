@@ -26,6 +26,7 @@ from rest_framework.response import Response
 from plane.app.permissions import allow_permission, ROLE
 from plane.app.serializers import IssueViewSerializer, ViewIssueListSerializer
 from plane.app.serializers.favorite import get_favorite_entities
+from plane.app.views.issue.list_hours import HoursMixin
 from plane.db.models import (
     Issue,
     FileAsset,
@@ -172,7 +173,7 @@ class WorkspaceViewViewSet(BaseViewSet):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class WorkspaceViewIssuesViewSet(BaseViewSet):
+class WorkspaceViewIssuesViewSet(HoursMixin, BaseViewSet):
     filter_backends = (ComplexFilterBackend,)
     filterset_class = IssueFilterSet
 
@@ -277,7 +278,7 @@ class WorkspaceViewIssuesViewSet(BaseViewSet):
 
         # Issue queryset
         issue_queryset, order_by_param = order_issue_queryset(
-            issue_queryset=issue_queryset, order_by_param=order_by_param
+            issue_queryset=issue_queryset, order_by_param=order_by_param, with_hours=self.hours_projects()
         )
 
         # List Paginate

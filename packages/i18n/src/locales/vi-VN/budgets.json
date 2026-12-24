@@ -202,13 +202,6 @@
       "po_number": "Số đơn hàng",
       "note": "Ghi chú cho nhóm"
     },
-    "finish": {
-      "action": "Kết thúc",
-      "title": "Kết thúc ngân sách này?",
-      "description": "Số giờ giữ nguyên và không ai có thể thêm nữa. Bạn có thể mở lại bất cứ khi nào cần.",
-      "confirm": "Kết thúc ngân sách",
-      "reopen": "Mở lại"
-    },
     "remove": {
       "action": "Xóa",
       "title": "Xóa ngân sách này?",

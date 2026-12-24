@@ -10,9 +10,11 @@ import { observer } from "mobx-react";
 import Link from "next/link";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
+import { Checkbox } from "@makeplane/propel/components/checkbox";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { SelectField } from "@makeplane/propel/components/select-field";
+import { SwitchField } from "@makeplane/propel/components/switch-field";
 import { DownloadOutline, PieOutline } from "@makeplane/propel/icons";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
@@ -28,7 +30,9 @@ import { DataTable } from "@/components/common/data-table";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
+import { useMargin } from "@/components/profit/profit-tab";
 import { today, useDuration } from "@/components/time-tracking/helper";
+import { numberColumn } from "@/components/time-tracking/report-table";
 // helpers
 import type { TCsvColumn } from "@/helpers/csv.helper";
 import { downloadCsv } from "@/helpers/csv.helper";
@@ -36,11 +40,15 @@ import { downloadCsv } from "@/helpers/csv.helper";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useBudgets } from "@/hooks/use-budgets";
+import useLocalStorage from "@/hooks/use-local-storage";
+import { useMoneyAccess } from "@/hooks/use-money-access";
 // local imports
 import { AttentionBadge } from "./attention-badge";
 import { BudgetBar } from "./budget-bar";
+import { FinishManyDialog } from "./finish-many-dialog";
 import { getBarMinutes, useDay, useMoney, useMoneyLabel } from "./helper";
 import { NewBudgetWizard } from "./new-budget-wizard";
+import { PickedBar } from "./picked-bar";
 import { useBudgetLabel, usePeriodName } from "./retainer/helper";
 import { RetainerBadges } from "./retainer/retainer-badge";
 import { isPausedOn } from "./retainer/terms";
@@ -50,6 +58,8 @@ const STATES: (TBudgetState | typeof ALL)[] = ["active", "finished", ALL];
 
 const toHours = (minutes: number | null) => (minutes === null ? "" : Number((minutes / 60).toFixed(2)));
 
+const canFinish = ({ can_edit, state }: TBudget) => can_edit && state === "active";
+
 /** Every budget with what's left, the ones that need a look first. */
 export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug: string }) {
   const { workspaceSlug } = props;
@@ -57,11 +67,16 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
   const [state, setState] = useState<TBudgetState | typeof ALL>("active");
   const [client, setClient] = useState(ALL);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [isFinishing, setIsFinishing] = useState(false);
   // store hooks
   const { currentWorkspace } = useWorkspace();
   const { workspaceUserInfo } = useUserPermissions();
   // hooks
-  const { data, error, mutate, canView } = useBudgets(workspaceSlug);
+  const { seesAll } = useMoneyAccess(workspaceSlug);
+  const { storedValue: wantsProfit, setValue: setWantsProfit } = useLocalStorage("budgets_show_profit", false);
+  const showsProfit = seesAll && Boolean(wantsProfit);
+  const { data, error, mutate, canView } = useBudgets(workspaceSlug, showsProfit);
   const { t } = useTranslation();
   const formatDay = useDay();
   const formatDuration = useDuration();
@@ -69,6 +84,7 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
   const getHoursLabel = useBudgetLabel();
   const getMoneyLabel = useMoneyLabel();
   const getPeriodName = usePeriodName();
+  const formatMargin = useMargin();
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
   // derived values
   const budgets = data?.budgets ?? [];
@@ -78,6 +94,9 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
     (budget) => (state === ALL || budget.state === state) && (client === ALL || budget.client_id === client)
   );
   const showsMoney = rows.some(({ used }) => used !== undefined);
+  const open = rows.filter(canFinish);
+  // Only what's on screen counts
+  const picked = open.filter(({ id }) => selected.includes(id));
   const newBudget = canCreate && (
     <Button variant="primary" size="md" stretch="auto" label={t("budgets.new")} onClick={() => setIsWizardOpen(true)} />
   );
@@ -88,11 +107,37 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
     isPausedOn(budget, day) ? <RetainerBadges budget={budget} today={day} /> : getHoursLabel(budget);
 
   const columns: DataTableColumn<TBudget>[] = [
+    ...(open.length > 0
+      ? [
+          {
+            key: "select",
+            content: "",
+            thRender: () => (
+              <Checkbox
+                aria-label={t("budget_actions.many.select_all")}
+                checked={picked.length === open.length}
+                indeterminate={picked.length > 0 && picked.length < open.length}
+                onCheckedChange={(isOn) => setSelected(isOn ? open.map(({ id }) => id) : [])}
+              />
+            ),
+            tdRender: (budget: TBudget) =>
+              canFinish(budget) && (
+                <Checkbox
+                  aria-label={t("budgets.time.select", { name: budget.name })}
+                  checked={selected.includes(budget.id)}
+                  onCheckedChange={(isOn) =>
+                    setSelected(isOn ? [...selected, budget.id] : selected.filter((id) => id !== budget.id))
+                  }
+                />
+              ),
+          },
+        ]
+      : []),
     {
       key: "name",
       content: t("budgets.list.name"),
       tdRender: (budget) => (
-        <span className="flex max-w-72 min-w-44 flex-col">
+        <span className="flex max-w-[min(16rem,56vw)] min-w-44 flex-col">
           <Link
             href={`/${workspaceSlug}/budgets/${budget.id}/`}
             className="truncate text-body-xs-medium text-primary hover:underline"
@@ -114,7 +159,7 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
       key: "hours",
       content: t("budgets.list.hours"),
       tdRender: (budget) => (
-        <span className="flex w-44 flex-col gap-1.5 py-1">
+        <span className="flex w-36 flex-col gap-1.5 py-1">
           <span className="flex flex-wrap gap-1 text-body-xs-regular whitespace-normal text-secondary tabular-nums">
             {renderHours(budget)}
           </span>
@@ -150,7 +195,7 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
               // The fee of a month is the same however much is used of it
               if (every && period?.fee)
                 return (
-                  <span className="flex min-w-36 flex-col whitespace-normal tabular-nums">
+                  <span className="flex min-w-36 flex-col tabular-nums">
                     <span className="text-body-xs-regular text-secondary">
                       {t("retainers.answer.fee", {
                         amount: formatMoney(period.fee, currency),
@@ -165,7 +210,7 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
                   </span>
                 );
               return (
-                <span className="flex min-w-36 flex-col whitespace-normal tabular-nums">
+                <span className="flex min-w-36 flex-col tabular-nums">
                   <span className="text-body-xs-regular text-secondary">
                     {getMoneyLabel({ used, left: left ?? null }, currency)}
                   </span>
@@ -186,6 +231,20 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
               );
             },
           },
+        ]
+      : []),
+    ...(showsProfit
+      ? [
+          numberColumn<TBudget>("profit", t("profit.profit"), ({ profit, currency }) =>
+            profit ? (
+              <span className={Number(profit) < 0 ? "text-danger-primary" : undefined}>
+                {formatMoney(profit, currency)}
+              </span>
+            ) : (
+              "–"
+            )
+          ),
+          numberColumn<TBudget>("margin", t("profit.margin"), ({ margin }) => formatMargin(margin)),
         ]
       : []),
     {
@@ -231,6 +290,12 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
             { label: t("budgets.list.total"), value: ({ total }: TBudget) => (total ? Number(total) : "") },
             { label: t("budgets.list.used_money"), value: ({ used }: TBudget) => (used ? Number(used) : "") },
             { label: t("budgets.list.left_money"), value: ({ left }: TBudget) => (left ? Number(left) : "") },
+          ]
+        : []),
+      ...(showsProfit
+        ? [
+            { label: t("profit.profit"), value: ({ profit }: TBudget) => (profit ? Number(profit) : "") },
+            { label: t("profit.margin"), value: ({ margin }: TBudget) => (margin ? Number(margin) : "") },
           ]
         : []),
     ];
@@ -326,7 +391,25 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
                       onValueChange={(value) => setClient(value ?? ALL)}
                     />
                   )}
+                  {seesAll && (
+                    <SwitchField
+                      size="md"
+                      switchSize="sm"
+                      label={t("profit.show")}
+                      checked={showsProfit}
+                      onCheckedChange={(isOn) => setWantsProfit(isOn)}
+                    />
+                  )}
                 </div>
+                <PickedBar count={picked.length} onClear={() => setSelected([])}>
+                  <Button
+                    variant="primary"
+                    size="md"
+                    stretch="auto"
+                    label={t("budget_actions.many.action")}
+                    onClick={() => setIsFinishing(true)}
+                  />
+                </PickedBar>
                 {rows.length > 0 ? (
                   <DataTable<TBudget> columns={columns} data={rows} keyExtractor={({ id }) => id} />
                 ) : (
@@ -341,6 +424,13 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
           </div>
         )}
       </ContentWrapper>
+      <FinishManyDialog
+        workspaceSlug={workspaceSlug}
+        budgets={picked}
+        isOpen={isFinishing}
+        onFinished={setSelected}
+        onClose={() => setIsFinishing(false)}
+      />
     </>
   );
 });

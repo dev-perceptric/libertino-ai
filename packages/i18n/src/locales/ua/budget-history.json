@@ -31,6 +31,11 @@
       "section": "Розділ",
       "section_text": "Текст розділу {name}",
       "line": "Рядок {name}",
+      "moved_time": "Час у рядку {name}",
+      "finished_on": "День завершення",
+      "nothing_more_on": "Чи буде ще щось виставлено",
+      "nothing_more_note": "Чому більше нічого не виставляється",
+      "client_sees_planned_hours": "Клієнт бачить заплановані години",
       "other": "Щось інше"
     },
     "line": {
@@ -53,6 +58,12 @@
       "is_closed": "Запис часу: {name}",
       "correction": "Перенесені години: {name}, {period}",
       "correction_note": "Причина виправлення: {name}, {period}"
-    }
+    },
+    "line_added": "{name}: додано рядок {line}",
+    "line_removed": "{name}: рядок {line} прибрано з цього бюджету",
+    "moved": "{name}: {things} перенесено в рядок {line}",
+    "moved_entries": "{count, plural, one {# запис} few {# записи} many {# записів} other {# запису}} ({hours})",
+    "moved_expenses": "{count, plural, one {# витрата} few {# витрати} many {# витрат} other {# витрати}}",
+    "nothing_more": "нічого більше з {date}"
   }
 }

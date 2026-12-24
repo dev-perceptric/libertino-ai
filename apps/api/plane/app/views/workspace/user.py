@@ -39,6 +39,7 @@ from plane.app.serializers import (
     WorkspaceUserPropertiesSerializer,
 )
 from plane.app.views.base import BaseAPIView
+from plane.app.views.issue.list_hours import HoursMixin
 from plane.db.models import (
     CycleIssue,
     Issue,
@@ -112,7 +113,7 @@ class UserLastProjectWithWorkspaceEndpoint(BaseAPIView):
         )
 
 
-class WorkspaceUserProfileIssuesEndpoint(BaseAPIView):
+class WorkspaceUserProfileIssuesEndpoint(HoursMixin, BaseAPIView):
     permission_classes = [WorkspaceViewerPermission]
 
     filter_backends = (ComplexFilterBackend,)
@@ -176,7 +177,7 @@ class WorkspaceUserProfileIssuesEndpoint(BaseAPIView):
 
         # Issue queryset
         issue_queryset, order_by_param = order_issue_queryset(
-            issue_queryset=issue_queryset, order_by_param=order_by_param
+            issue_queryset=issue_queryset, order_by_param=order_by_param, with_hours=self.hours_projects()
         )
 
         # Group by

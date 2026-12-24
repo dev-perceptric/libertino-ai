@@ -1,0 +1,87 @@
+{
+  "budget_actions": {
+    "finish": "Kết thúc ngân sách",
+    "reopen": "Mở lại",
+    "check_again": "Kiểm tra lại",
+    "still_open": "Còn đang mở",
+    "blocks": "Hãy xử lý việc này trước",
+    "nothing_open": "Không còn gì đang mở.",
+    "open_more": "và {count, number} mục khác",
+    "open_all": "Xem tất cả",
+    "open": {
+      "timers": "{count, plural, other {# bộ đếm giờ}} đang chạy",
+      "expenses": "{count, plural, other {# khoản chi}} chưa được tính tiền",
+      "money": "Công việc chưa xuất hóa đơn",
+      "hours_to_approve": "{count, plural, other {# mục thời gian}} vẫn đang chờ duyệt",
+      "other": "{count, plural, other {# mục}} cần xem lại"
+    },
+    "finish_about": "Sau đó không ai có thể thêm thời gian hay chi phí. Bạn có thể mở lại bất cứ khi nào cần.",
+    "day": "Ngày cuối",
+    "rest": "{amount} trong giá cố định được tính là thu vào ngày này.",
+    "resolve": {
+      "label": "Bạn muốn làm gì với những mục này?",
+      "remove": "Xóa",
+      "keep": "Giữ lại",
+      "required": "Hãy chọn cách xử lý trước."
+    },
+    "nothing_more": "Không còn gì để xuất hóa đơn",
+    "nothing_more_about": "Dành cho công việc dừng sớm, hoặc phần nhỏ còn lại mà bạn bỏ qua.",
+    "nothing_more_total": "Tổng giảm xuống {amount}, đúng bằng số bạn đã xuất hóa đơn.",
+    "why": "Vì sao?",
+    "why_hint": "Dành cho nhóm của bạn. Khách hàng không thấy.",
+    "why_required": "Hãy thêm ghi chú để mọi người biết lý do.",
+    "finished_on": "Đã kết thúc ngày {date}",
+    "reopen_title": "Mở lại {name}?",
+    "reopen_about": "Có thể thêm lại thời gian và chi phí.",
+    "many": {
+      "title": "Kết thúc {count, plural, other {# ngân sách}}?",
+      "about": "Sau đó không ai có thể thêm thời gian hay chi phí vào chúng. Bạn có thể mở lại bất cứ khi nào cần.",
+      "action": "Kết thúc",
+      "done": "Đã kết thúc {count, number}",
+      "select_all": "Chọn tất cả ngân sách",
+      "none": "Không kết thúc được ngân sách nào."
+    },
+    "refused": {
+      "gone": "Ngân sách không còn, hoặc bạn không thể mở nữa.",
+      "denied": "Chỉ người phụ trách và quản trị viên có thể kết thúc.",
+      "finished": "Ngân sách đã kết thúc rồi.",
+      "day": "Có công việc sau ngày này.",
+      "open": "Có mục cần xem lại trước.",
+      "bookings": "Có lịch đặt sau ngày này. Hãy kết thúc ở trang của ngân sách để chọn cách xử lý.",
+      "note": "Cần một ghi chú nêu lý do.",
+      "invoices": "Ở đây không có hóa đơn.",
+      "other": "Mở ra để xem lý do."
+    },
+    "move": "Chuyển sang ngân sách khác",
+    "moved": "Đã chuyển sang {name}",
+    "move_action": "Chuyển",
+    "move_failed": "Không chuyển được",
+    "move_line": {
+      "title": "Chuyển {name}",
+      "about": "Dòng này sẽ sang ngân sách kia cùng mọi thứ trong đó.",
+      "pick": "Chọn ngân sách",
+      "none": "{client} không có ngân sách nào khác đang mở bằng {currency}.",
+      "along": "{entries, plural, other {# mục thời gian}} ({hours}) và {expenses, plural, other {# khoản chi}} được chuyển theo.",
+      "along_entries": "{count, plural, other {# mục thời gian}} ({hours}) được chuyển theo.",
+      "along_expenses": "{count, plural, other {# khoản chi}} được chuyển theo.",
+      "along_nothing": "Dòng này chưa có gì, nên chỉ chuyển dòng.",
+      "outside": "{count, plural, other {# mục thời gian}} nằm ngoài khoảng ngày của {budget}. Chúng cũng được chuyển.",
+      "unlinked": "{count, plural, other {# mục công việc}} mất dòng này, vì {budget} thuộc dự án khác."
+    },
+    "move_entries": {
+      "title": "Chuyển {count, plural, other {# mục thời gian}}",
+      "title_expenses": "Chuyển {count, plural, other {# khoản chi}}",
+      "this_budget": "{name} (ngân sách này)",
+      "no_lines": "Ngân sách này không có dòng mở phù hợp. Hãy chọn ngân sách khác."
+    },
+    "planned_hours": "Hiện số giờ dự kiến của mục công việc",
+    "never_but_planned": "Họ không bao giờ thấy giới hạn, chi phí hoặc giờ bạn làm miễn phí.",
+    "client": {
+      "costs": "Chi phí, tính theo phát sinh",
+      "receipts": "Biên lai",
+      "open": "Mở",
+      "open_receipt": "Mở biên lai của {name}",
+      "planned": "Số giờ dự kiến"
+    }
+  }
+}

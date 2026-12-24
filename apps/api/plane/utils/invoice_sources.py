@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""What can be billed: hours, and parts of a fixed price. Each way to fill an invoice is an ``InvoiceSource``.
+"""What can be billed: hours, parts of a fixed price, and expenses. Each way to fill an invoice is an ``InvoiceSource``.
 
 An hour goes to whoever took it first: an invoice that was sent, then the drafts in the order they were made. A
 second draft only gets what the first one leaves, also under a ceiling. That's worked out each time from the
@@ -19,6 +19,7 @@ from uuid import UUID
 # Django imports
 from django.db.models import BooleanField, Count, ExpressionWrapper, F, Max, Min, Q, Sum, Value
 from django.db.models.functions import Coalesce
+from django.utils.functional import cached_property
 
 # Module imports
 from plane.db.models import (
@@ -27,9 +28,11 @@ from plane.db.models import (
     BudgetKind,
     BudgetState,
     ClientCompany,
+    Expense,
     ExtraHours,
     InvoiceKind,
     InvoiceTime,
+    Payer,
     Service,
 )
 from plane.utils.budget import (
@@ -73,9 +76,10 @@ class Entry:
 
 @dataclass(frozen=True)
 class Claim:
-    """Part of a budget line that goes on an invoice. Without an entry it's a part of a fixed price."""
+    """Part of a budget that goes on an invoice. Without an entry or an expense it's a part of a fixed price."""
 
-    service: Service
+    # Empty for an expense that's on none of the lines
+    service: Service | None
     entry: Entry | None
     minutes: int
     usual: Decimal
@@ -83,6 +87,7 @@ class Claim:
     month: date | None = None
     # What an hour was sold for. Only when that's settled, because it was invoiced before
     price: Decimal | None = None
+    expense: Expense | None = None
 
 
 @dataclass
@@ -224,14 +229,14 @@ def find_entries(service_ids, in_full=()) -> list[Entry]:
     return [Entry(*row) for row in rows]
 
 
-def draft_rows(service_ids) -> list[InvoiceTime]:
-    """What drafts took from these budget lines, in the order the drafts were made.
+def draft_rows(service_ids, budget_ids) -> list[InvoiceTime]:
+    """What drafts took from these budget lines, and the expenses of these budgets, in the order they were made.
 
     A credit note takes nothing, and an invoice that replaces another has the hours of that one.
     """
     return list(
         InvoiceTime.objects.filter(
-            service__in=service_ids,
+            Q(service__in=service_ids) | Q(expense__budget__in=budget_ids),
             line__invoice__sent_at__isnull=True,
             line__invoice__kind=InvoiceKind.INVOICE,
             line__invoice__replaces__isnull=True,
@@ -257,11 +262,13 @@ class Ledger:
         lines = [line for found in self.sums.values() for sums in found for line in sums.lines if is_billed(line)]
         # By budget line and the first day of the period
         self.lines = {key_of(line): line for line in lines}
-        self.rows = draft_rows({line_id for line_id, _ in self.lines})
+        self.rows = draft_rows({line_id for line_id, _ in self.lines}, set(self.budgets))
         holds = defaultdict(lambda: defaultdict(Hold))
         # What drafts took of each fixed price and fee, before their discounts
         self.on_drafts = defaultdict(lambda: ZERO)
         for row in self.rows:
+            if row.expense_id:
+                continue
             key = (row.service_id, row.line.month)
             if not row.line.group_by:
                 self.on_drafts[key] += row.usual
@@ -286,6 +293,24 @@ class Ledger:
         for (line_id, month), sums in months.items():
             last = sums.period.ends_on
             found[line_id, month] = with_extra(sums, [row for row in by_line[line_id] if month <= row.date <= last])
+        return found
+
+    @cached_property
+    def expenses(self) -> dict[UUID, list[Expense]]:
+        """What the client still pays for, by budget: everything that isn't on an invoice or a draft yet."""
+        is_sent = Q(invoice_times__line__invoice__sent_at__isnull=False, invoice_times__deleted_at__isnull=True)
+        rows = (
+            Expense.objects.filter(budget__in=self.budgets, payer=Payer.CLIENT)
+            .exclude(billable_amount=0)
+            .exclude(id__in=[row.expense_id for row in self.rows if row.expense_id])
+            .annotate(sent=Coalesce(Sum("invoice_times__usual", filter=is_sent), ZERO))
+            .filter(sent=0)
+            .select_related("service")
+            .order_by("date", "created_at", "id")
+        )
+        found = defaultdict(list)
+        for expense in rows:
+            found[expense.budget_id].append(expense)
         return found
 
     def left(self, line) -> Decimal:
@@ -496,27 +521,71 @@ class Month(InvoiceSource):
         return claims
 
 
+class Expenses(InvoiceSource):
+    """What the agency bought and the client pays for. Each goes on the invoice whole, on its own line."""
+
+    keys = ("expenses",)
+
+    @staticmethod
+    def found(work) -> list[tuple[Expense, date | None]]:
+        """With the first day of the period each is in. In a retainer, one from outside its periods stays."""
+        expenses = [expense for expense in work.ledger.expenses[work.budget.id] if expense.date <= work.until]
+        if not work.is_retainer:
+            return [(expense, None) for expense in expenses]
+        periods = [month.period for month in work.months]
+        return [
+            (expense, period.starts_on)
+            for expense in expenses
+            for period in periods
+            if period.starts_on <= expense.date <= period.ends_on
+        ]
+
+    def choices(self, work):
+        found = [expense for expense, _ in self.found(work)]
+        if not found:
+            return []
+        amount = sum((expense.billable_amount for expense in found), ZERO)
+        return [{"key": "expenses", "count": len(found), "minutes": 0, "amount": amount, "is_suggested": True}]
+
+    def claim(self, work, choice):
+        work = replace(work, until=choice.get("until") or work.until)
+        return [
+            Claim(expense.service, None, 0, expense.billable_amount, month, expense=expense)
+            for expense, month in self.found(work)
+        ]
+
+    def rest(self, work):
+        return [] if work.is_retainer else self.claim(work, {})
+
+
 def sources() -> list[InvoiceSource]:
     return [source() for source in load(INVOICE_SOURCES)]
 
 
 def choices_of(work: Work) -> list[dict]:
     """What someone can pick on this budget, with what makes sense today marked. ``rest`` joins what all have left."""
+    if work.budget.nothing_more_on:
+        return []
     found = sources()
     choices = [{"is_suggested": False, **choice} for source in found for choice in source.choices(work)]
     rest = [claim for source in found for claim in source.rest(work)]
     if not rest:
         return choices
     # The rest of a fixed price is for when the work is done
-    is_done = work.budget.state == BudgetState.FINISHED and any(claim.entry is None for claim in rest)
+    is_done = work.budget.state == BudgetState.FINISHED and any(
+        claim.entry is None and claim.expense is None for claim in rest
+    )
     for choice in choices:
-        choice["is_suggested"] = choice["key"] == "hours" and bool(choice["minutes"]) and not is_done
+        has_work = choice["key"] == "expenses" or (choice["key"] == "hours" and bool(choice["minutes"]))
+        choice["is_suggested"] = has_work and not is_done
     amount = sum((claim.usual for claim in rest), ZERO)
     minutes = sum(claim.minutes for claim in rest)
     return [*choices, {"key": "rest", "minutes": minutes, "amount": amount, "is_suggested": is_done}]
 
 
 def claims_of(work: Work, choice: dict) -> list[Claim]:
+    if work.budget.nothing_more_on:
+        return []
     if choice["key"] == "rest":
         work = replace(work, until=choice.get("until") or work.until)
         return [claim for source in sources() for claim in source.rest(work)]

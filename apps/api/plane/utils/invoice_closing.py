@@ -28,9 +28,10 @@ def fee_is_invoiced(period) -> bool:
     from plane.utils.budget_periods import retainer_periods, today_in
 
     budget = period.budget
-    if not module_on(budget.workspace.slug, "billing"):
+    if budget.nothing_more_on or not module_on(budget.workspace.slug, "billing"):
         return True
-    if not InvoiceTime.objects.filter(service__budget=budget, line__invoice__sent_at__isnull=False).exists():
+    sent = InvoiceTime.objects.filter(service__budget=budget, line__invoice__sent_at__isnull=False)
+    if not sent.filter(expense__isnull=True).exists():
         return True
     months = retainer_periods([budget], today_in(budget.workspace))[budget.id]
     month = next((month for month in months if month.period.id == period.id), None)

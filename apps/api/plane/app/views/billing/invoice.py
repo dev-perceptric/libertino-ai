@@ -89,7 +89,7 @@ class InvoiceChoicesEndpoint(BillingBaseView):
 
 
 class ChoiceSerializer(serializers.Serializer):
-    key = serializers.ChoiceField(choices=["hours", "part", "rest", "month"])
+    key = serializers.ChoiceField(choices=["hours", "part", "rest", "month", "expenses"])
     until = serializers.DateField(required=False)
     percent = serializers.DecimalField(max_digits=5, decimal_places=2, required=False, max_value=100)
     amount = serializers.DecimalField(max_digits=14, decimal_places=2, required=False)

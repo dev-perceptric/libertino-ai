@@ -88,3 +88,6 @@ export * from "./planning";
 export * from "./time-off";
 export * from "./billing";
 export * from "./invoice";
+export * from "./expense";
+export * from "./profit";
+export * from "./planned-hours";

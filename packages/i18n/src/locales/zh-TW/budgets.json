@@ -202,13 +202,6 @@
       "po_number": "訂單編號",
       "note": "給團隊的備註"
     },
-    "finish": {
-      "action": "完成",
-      "title": "要完成此預算嗎？",
-      "description": "工時會維持不變，任何人都不能再新增。您可以隨時重新開啟。",
-      "confirm": "完成預算",
-      "reopen": "重新開啟"
-    },
     "remove": {
       "action": "刪除",
       "title": "要刪除此預算嗎？",

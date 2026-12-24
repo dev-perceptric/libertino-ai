@@ -62,6 +62,7 @@ export const SidebarItemBase = observer(function SidebarItemBase({
     "reports",
     "time",
     "budgets",
+    "expenses",
     "planning",
     "time_off",
     "invoices",

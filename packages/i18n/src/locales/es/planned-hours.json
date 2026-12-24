@@ -1,0 +1,21 @@
+{
+  "planned_hours": {
+    "title": "Horas previstas",
+    "of": "{worked} de {planned}",
+    "worked": "{worked} trabajadas",
+    "over": "{hours} de más",
+    "split": "{own} aquí, {rest} en subelementos de trabajo",
+    "over_sold": "Los elementos de trabajo prevén {hours} más de lo vendido",
+    "add": "Añadir",
+    "invalid": "Escriba las horas, por ejemplo 8, 7.5 o 7h 30m.",
+    "too_many": "Escriba 10 000 horas como máximo.",
+    "label": "{worked} trabajadas de {planned} previstas",
+    "order": {
+      "planned": "Horas previstas",
+      "worked": "Horas trabajadas",
+      "line": "Línea de presupuesto"
+    },
+    "line": "Línea de presupuesto",
+    "totals": "Todos los elementos de trabajo"
+  }
+}

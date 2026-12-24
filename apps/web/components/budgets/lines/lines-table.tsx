@@ -15,6 +15,7 @@ import { SelectField } from "@makeplane/propel/components/select-field";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@makeplane/propel/components/table";
 import {
   ChevronDownOutline,
+  ArrowNarrowRightOutline,
   ChevronUpOutline,
   ClockOutline,
   DeleteOutline,
@@ -43,6 +44,7 @@ import { BudgetService } from "@/services/budget.service";
 // local imports
 import { useMoney, useNumbers } from "../helper";
 import { CorrectionDialog } from "../retainer/correction-dialog";
+import { MoveLineDialog } from "../move-line-dialog";
 import { usePeriodName } from "../retainer/helper";
 import { LineMonthNote } from "../retainer/line-month-note";
 import { isMonthOver } from "../retainer/terms";
@@ -83,6 +85,7 @@ export function LinesTable(props: Props) {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [correcting, setCorrecting] = useState<string | undefined>();
+  const [moving, setMoving] = useState<string | undefined>();
   // refs
   const tableRef = useRef<HTMLDivElement>(null);
   const newLineRef = useRef<HTMLInputElement>(null);
@@ -457,6 +460,14 @@ export function LinesTable(props: Props) {
                   />
                   {canCorrect && canCorrectLine(line) && renderCorrect(line)}
                   {renderMoves(line.id)}
+                  {/* What was agreed for a month of a retainer stays with it */}
+                  {budget.kind !== "retainer" && (
+                    <MenuItem
+                      icon={<Icon icon={ArrowNarrowRightOutline} />}
+                      label={t("budget_actions.move")}
+                      onClick={() => setMoving(line.id)}
+                    />
+                  )}
                   <MenuItem
                     icon={<Icon icon={LockOutline} />}
                     label={t(line.is_closed ? "budgets.line.reopen" : "budgets.line.close")}
@@ -573,6 +584,12 @@ export function LinesTable(props: Props) {
         line={budget.lines.find(({ id }) => id === detailsOf)}
         changes={changes}
         onClose={() => setDetailsOf(undefined)}
+      />
+      <MoveLineDialog
+        workspaceSlug={workspaceSlug}
+        budget={budget}
+        line={budget.lines.find(({ id }) => id === moving)}
+        onClose={() => setMoving(undefined)}
       />
       <CorrectionDialog
         workspaceSlug={workspaceSlug}

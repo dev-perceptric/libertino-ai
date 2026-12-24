@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -43,6 +43,7 @@ import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
 import { BudgetInvoices } from "@/components/invoices/budget-invoices";
 import { NewInvoiceWizard } from "@/components/invoices/new-invoice-wizard";
+import { ProfitTab } from "@/components/profit/profit-tab";
 import { showTimeError } from "@/components/time-tracking/helper";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
@@ -50,14 +51,17 @@ import { useAppRouter } from "@/hooks/use-app-router";
 import { useBudget, useBudgets } from "@/hooks/use-budgets";
 import { useCanSeeDeals } from "@/hooks/use-deals";
 import { useInvoiceAccess } from "@/hooks/use-invoices";
+import { useMoneyAccess } from "@/hooks/use-money-access";
 // services
 import { BudgetService } from "@/services/budget.service";
 // local imports
 import { AttentionBadge } from "./attention-badge";
-import { BudgetHistory } from "./budget-history";
+import { BudgetExpenses } from "./budget-expenses";
 import { BudgetFormDialog } from "./budget-form-dialog";
+import { BudgetHistory } from "./budget-history";
 import { BudgetTime } from "./budget-time";
 import { ClientSees } from "./client-sees";
+import { FinishDialog } from "./finish-dialog";
 import { useDay } from "./helper";
 import { usePeriodName } from "./retainer/helper";
 import { MonthDialog } from "./retainer/month-dialogs";
@@ -74,27 +78,34 @@ const budgetService = new BudgetService();
 /** The server said why. Without a connection there's nothing to read. */
 const isMessage = (error: unknown) => typeof (error as { error?: unknown } | undefined)?.error === "string";
 
-const TABS = ["left", "lines", "time", "invoices", "history"] as const;
-const OTHER_TAB_LABELS: Partial<Record<string, string>> = {
+const TABS = ["left", "lines", "time", "expenses", "invoices", "profit", "history"] as const;
+type TTab = (typeof TABS)[number];
+/** Tabs with texts of their own. The others are in `budgets.tabs`. */
+const TAB_LABELS: Partial<Record<TTab, string>> = {
+  expenses: "expenses.title",
   invoices: "invoices.budget.tab",
+  profit: "profit.tab",
   history: "budget_history.tab",
 };
-type TTab = (typeof TABS)[number];
 
 /** One budget: what's left of it, what was agreed, and the time on it. */
 export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: string; budgetId: string }) {
   const { workspaceSlug, budgetId } = props;
   // states
-  // A link can open one of the others, such as "?tab=time"
-  const asked = useSearchParams().get("tab");
-  const [tab, setTab] = useState<TTab>(TABS.find((value) => value === asked) ?? "left");
-  const [open, setOpen] = useState<"edit" | "finish" | "delete" | "pause" | "stop" | "invoice" | undefined>();
+  const [open, setOpen] = useState<
+    "edit" | "finish" | "reopen" | "delete" | "pause" | "stop" | "invoice" | undefined
+  >();
+  // Every month of a retainer together, on the tab with the profit
+  const [showsAllMonths, setShowsAllMonths] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   // refs
   const tabsRef = useRef<HTMLDivElement>(null);
+  const shouldFocusTab = useRef(false);
   // router
   const router = useAppRouter();
-  const periodId = useSearchParams().get("period") ?? undefined;
+  const params = useSearchParams();
+  const periodId = params.get("period") ?? undefined;
+  const wantedTab = TABS.find((value) => value === params.get("tab")) ?? "left";
   // store hooks
   const { workspaceUserInfo } = useUserPermissions();
   // hooks
@@ -109,14 +120,32 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
   } = useBudget(workspaceSlug, budgetId, periodId);
   const { data: list, mutate: reloadList } = useBudgets(workspaceSlug);
   const invoices = useInvoiceAccess(workspaceSlug);
+  const { seesAll } = useMoneyAccess(workspaceSlug);
   const changes = useBudgetChanges(workspaceSlug, budgetId, reader, show, budget);
   const { t } = useTranslation();
   const formatDay = useDay();
   const getPeriodName = usePeriodName();
 
+  // The server only tells it to people who see the money of this budget
+  const canInvoice = invoices.canView && budget?.invoiced !== undefined;
+  const isHidden: Partial<Record<TTab, boolean>> = { invoices: !canInvoice, profit: !seesAll };
+  const tabs = TABS.filter((value) => !isHidden[value]);
+  // Someone who doesn't see one of them can still get a link to it
+  const tab = isHidden[wantedTab] ? "left" : wantedTab;
+
+  const showAddress = useCallback(
+    (nextTab: TTab, nextPeriod?: string) => {
+      const query = new URLSearchParams({
+        ...(nextPeriod && { period: nextPeriod }),
+        ...(nextTab !== "left" && { tab: nextTab }),
+      });
+      router.replace(`/${workspaceSlug}/budgets/${budgetId}/${query.size ? `?${query.toString()}` : ""}`);
+    },
+    [router, workspaceSlug, budgetId]
+  );
+  const setTab = (next: TTab) => showAddress(next, periodId);
   /** Shows a month of a retainer. Without one it's the month with today in it. */
-  const showMonth = (id?: string) =>
-    router.replace(`/${workspaceSlug}/budgets/${budgetId}/${id ? `?period=${id}` : ""}`);
+  const showMonth = (id?: string) => showAddress(tab, id);
 
   // A month can go, for example when the first day changes. The one from the address is over then
   const isGone = Boolean(periodId && isMessage(error));
@@ -135,17 +164,22 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
   useEffect(() => {
     if (replacedBy) router.replace(replacedBy);
   }, [replacedBy, router]);
+
+  useEffect(() => {
+    if (!shouldFocusTab.current) return;
+    shouldFocusTab.current = false;
+    tabsRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus();
+  }, [tab]);
+
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
   // derived values
   const isActive = budget?.state === "active";
   const isRetainer = budget?.kind === "retainer";
   const { every, period } = budget ?? {};
   // The history and the invoices have every month in them
-  const hasMonth = Boolean(every && period) && tab !== "history" && tab !== "invoices";
+  const hasMonth =
+    Boolean(every && period) && tab !== "history" && tab !== "invoices" && !(tab === "profit" && showsAllMonths);
   const isPaused = Boolean(budget?.paused_from && !(budget.paused_until && budget.paused_until < reader.today));
-  // The server only tells it to people who see the money of this budget
-  const canInvoice = invoices.canView && budget?.invoiced !== undefined;
-  const tabs = TABS.filter((value) => value !== "invoices" || canInvoice);
   const days = [budget?.starts_on, budget?.ends_on].map((day) => (day ? formatDay(day) : "…"));
   const hasStarted = Boolean(budget?.starts_on && budget.starts_on <= reader.today);
   const facts = budget && [
@@ -164,21 +198,21 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
 
   /** A button on one tab opens another. It disappears with its tab, so the focus goes to the new one. */
   const goTo = (next: TTab) => {
+    shouldFocusTab.current = true;
     setTab(next);
-    requestAnimationFrame(() =>
-      tabsRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus()
-    );
   };
 
-  const setState = async (state: "active" | "finished") => {
+  const handleReopen = async () => {
     setIsBusy(true);
-    const saved = await changes.run((params) => budgetService.updateBudget(workspaceSlug, budgetId, { state }, params));
+    const saved = await changes.run((asked) =>
+      budgetService.updateBudget(workspaceSlug, budgetId, { state: "active" }, asked)
+    );
     setIsBusy(false);
     if (saved) setOpen(undefined);
   };
 
   const handleOpenNext = async () => {
-    const saved = await changes.run((params) => budgetService.openNextPeriod(workspaceSlug, budgetId, params));
+    const saved = await changes.run((asked) => budgetService.openNextPeriod(workspaceSlug, budgetId, asked));
     const opened = saved?.periods[saved.periods.length - 1];
     if (!opened || !every) return;
     setToast({ type: "success", title: t("retainers.opened", { period: getPeriodName(opened, every) }) });
@@ -186,7 +220,7 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
   };
 
   const setDates = (data: Pick<TBudgetPayload, "paused_from" | "ends_on">) =>
-    changes.run((params) => budgetService.updateBudget(workspaceSlug, budgetId, data, params));
+    changes.run((asked) => budgetService.updateBudget(workspaceSlug, budgetId, data, asked));
 
   const handleDelete = async () => {
     setIsBusy(true);
@@ -252,9 +286,8 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                       variant="secondary"
                       size="md"
                       stretch="auto"
-                      label={t("budgets.finish.reopen")}
-                      loading={isBusy}
-                      onClick={() => void setState("active")}
+                      label={t("budget_actions.reopen")}
+                      onClick={() => setOpen("reopen")}
                     />
                   )}
                   <Menu>
@@ -321,7 +354,7 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                           )}
                           <MenuItem
                             icon={<Icon icon={TickOutline} />}
-                            label={t("budgets.finish.action")}
+                            label={t("budget_actions.finish")}
                             onClick={() => setOpen("finish")}
                           />
                         </>
@@ -356,6 +389,16 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                     {t("budgets.from_deal", { deal: deal.name })}
                   </Link>
                 )}
+                {budget.finished_on && !isActive && (
+                  <p className="text-body-sm-medium text-primary">
+                    {t("budget_actions.finished_on", { date: formatDay(budget.finished_on) })}
+                  </p>
+                )}
+                {budget.nothing_more_on && (
+                  <p className="max-w-prose text-body-sm-regular break-words whitespace-pre-wrap text-secondary">
+                    {[t("budget_actions.nothing_more"), budget.nothing_more_note].filter(Boolean).join(": ")}
+                  </p>
+                )}
                 {budget.note && (
                   <p className="mt-1 max-w-prose text-body-sm-regular break-words whitespace-pre-wrap text-secondary">
                     {budget.note}
@@ -366,15 +409,10 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                 )}
               </div>
               <div ref={tabsRef}>
-                <Tabs
-                  variant="contained"
-                  stretch="auto"
-                  value={tabs.includes(tab) ? tab : "left"}
-                  onValueChange={(value) => setTab(value as TTab)}
-                >
+                <Tabs variant="contained" stretch="auto" value={tab} onValueChange={(value) => setTab(value as TTab)}>
                   <TabsList aria-label={t("budgets.tabs.label")}>
                     {tabs.map((value) => (
-                      <Tab key={value} value={value} label={t(OTHER_TAB_LABELS[value] ?? `budgets.tabs.${value}`)} />
+                      <Tab key={value} value={value} label={t(TAB_LABELS[value] ?? `budgets.tabs.${value}`)} />
                     ))}
                   </TabsList>
                   {hasMonth && every && period && (
@@ -399,6 +437,7 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                           onEdit={() => setOpen("edit")}
                           onAddLines={() => goTo("lines")}
                           onPlaceTime={() => goTo("time")}
+                          onPlaceExpenses={() => goTo("expenses")}
                         />
                       </div>
                     </TabsPanel>
@@ -412,6 +451,11 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                         <BudgetTime workspaceSlug={workspaceSlug} budget={budget} changes={changes} />
                       </div>
                     </TabsPanel>
+                    <TabsPanel value="expenses">
+                      <div className="pt-6">
+                        <BudgetExpenses key={budget.id} workspaceSlug={workspaceSlug} budget={budget} />
+                      </div>
+                    </TabsPanel>
                     {canInvoice && (
                       <TabsPanel value="invoices">
                         <div className="pt-6">
@@ -419,6 +463,19 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                             workspaceSlug={workspaceSlug}
                             budgetId={budgetId}
                             onMake={() => setOpen("invoice")}
+                          />
+                        </div>
+                      </TabsPanel>
+                    )}
+                    {seesAll && (
+                      <TabsPanel value="profit">
+                        <div className="pt-6">
+                          <ProfitTab
+                            key={budget.id}
+                            workspaceSlug={workspaceSlug}
+                            budget={budget}
+                            isAll={showsAllMonths}
+                            onShowAll={setShowsAllMonths}
                           />
                         </div>
                       </TabsPanel>
@@ -455,6 +512,14 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                   onClose={() => setOpen(undefined)}
                 />
               )}
+              <FinishDialog
+                isOpen={open === "finish"}
+                workspaceSlug={workspaceSlug}
+                budget={budget}
+                reader={reader}
+                onSaved={show}
+                onClose={() => setOpen(undefined)}
+              />
               <LineQuestionDialog question={changes.question} currency={budget.currency} />
             </>
           ) : isMissing ? (
@@ -479,15 +544,15 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
         </div>
       </ContentWrapper>
       <ConfirmDialog
-        isOpen={open === "finish"}
+        isOpen={open === "reopen"}
         variant="primary"
-        title={t("budgets.finish.title")}
-        content={t("budgets.finish.description")}
-        primaryButtonText={{ loading: t("budgets.finish.confirm"), default: t("budgets.finish.confirm") }}
+        title={t("budget_actions.reopen_title", { name: budget?.name ?? "" })}
+        content={t("budget_actions.reopen_about")}
+        primaryButtonText={{ loading: t("budget_actions.reopen"), default: t("budget_actions.reopen") }}
         secondaryButtonText={t("budgets.cancel")}
         isSubmitting={isBusy}
         handleClose={() => setOpen(undefined)}
-        handleSubmit={() => setState("finished")}
+        handleSubmit={handleReopen}
       />
       <ConfirmDialog
         isOpen={open === "delete"}

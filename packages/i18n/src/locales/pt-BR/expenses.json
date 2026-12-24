@@ -1,0 +1,104 @@
+{
+  "expenses": {
+    "title": "Despesas",
+    "add": "Adicionar despesa",
+    "add_short": "Adicionar",
+    "edit": "Alterar esta despesa",
+    "saved": "Despesa salva",
+    "deleted": "Despesa excluída",
+    "fields": {
+      "text": "O que foi?",
+      "text_placeholder": "Por exemplo, fotos para a página inicial",
+      "vendor": "Loja",
+      "amount": "Valor do recibo",
+      "tax": "Imposto incluído",
+      "date": "Data",
+      "person": "Quem comprou?",
+      "net": "Quanto custou em {currency}, sem imposto",
+      "markup": "Acréscimo em porcentagem",
+      "markup_result": "Seu cliente paga {amount}",
+      "show_client": "Mostrar o recibo ao cliente",
+      "show_client_about": "O recibo mostra quanto você pagou, então o cliente pode ver o seu acréscimo."
+    },
+    "where": {
+      "label": "Para que é?",
+      "client": "Cliente",
+      "later": "Mais tarde",
+      "later_about": "Você pode colocar em um orçamento quando souber."
+    },
+    "payer": {
+      "label": "Quem paga?",
+      "client": "Cobrar do cliente",
+      "client_about": "Soma ao que foi combinado.",
+      "included": "Está incluído",
+      "included_about": "Seu preço já cobre.",
+      "us": "Custo nosso",
+      "us_about": "O cliente nunca paga por isso."
+    },
+    "state": {
+      "all": "Todas as despesas",
+      "unplaced": "Sem orçamento",
+      "to_bill": "A cobrar",
+      "not_billed": "Não cobrado",
+      "invoiced": "Faturado"
+    },
+    "receipt": {
+      "label": "Recibo",
+      "add": "Tire uma foto ou escolha um arquivo",
+      "replace": "Usar outro",
+      "remove": "Remover",
+      "open": "Abrir o recibo",
+      "hint": "Uma foto ou um PDF, até {limit}",
+      "uploading": "Enviando o recibo",
+      "failed": "Salvo, mas o recibo não chegou.",
+      "wrong_type": "Use uma foto ou um PDF.",
+      "too_big": "Este arquivo é grande demais. O limite é {limit}."
+    },
+    "delete": {
+      "title": "Excluir esta despesa?",
+      "about": "O recibo também é excluído.",
+      "failed": "A despesa não foi excluída"
+    },
+    "errors": {
+      "text": "Diga o que foi.",
+      "amount": "Digite um valor acima de zero.",
+      "tax": "Digite o imposto, ou 0.",
+      "markup": "Digite um acréscimo entre 0 e 1.000%."
+    },
+    "locked": {
+      "invoiced": "Ela está em uma fatura, então fica como está.",
+      "finished": "O orçamento dela está concluído. Reabra o orçamento para alterar."
+    },
+    "list": {
+      "number": "Número",
+      "what": "Despesa",
+      "person": "Comprado por",
+      "amount": "Valor",
+      "billed": "Cliente paga",
+      "everyone": "Todos",
+      "without_tax": "Sem imposto",
+      "totals": "{spent} gastos, {billed} para os clientes pagarem",
+      "nothing": "Nenhuma despesa aqui. Tente outro filtro.",
+      "empty_title": "Nenhuma despesa ainda",
+      "empty": "Adicione o que você compra, e cada orçamento mostra quanto custou de verdade.",
+      "empty_billing": "Adicione o que você compra para um cliente, e entra na próxima fatura dele.",
+      "empty_tab": "Nenhuma despesa aqui ainda.",
+      "only_yours": "Você vê as despesas que adicionou.",
+      "open": "Abrir {name}"
+    },
+    "lines": {
+      "none": "Sem linha",
+      "no_cost_lines": "Este orçamento ainda não tem linha para custos, então isto conta à parte das linhas.",
+      "put": "Colocar em uma linha"
+    },
+    "place": {
+      "action": "Colocar em um orçamento",
+      "title": "{count, plural, one {Colocar # despesa em um orçamento} many {Colocar # despesas em um orçamento} other {Colocar # despesas em um orçamento}}",
+      "by_itself": "Se o orçamento tem uma única linha para custos, elas vão para lá sozinhas.",
+      "done": "{count, plural, one {# despesa agora está em {budget}} many {# despesas agora estão em {budget}} other {# despesas agora estão em {budget}}}",
+      "refused": "{count, plural, one {# despesa ficou onde estava} many {# despesas ficaram onde estavam} other {# despesas ficaram onde estavam}}",
+      "pick": "Escolha um orçamento"
+    },
+    "picked": "Selecionados: {count, number}"
+  }
+}

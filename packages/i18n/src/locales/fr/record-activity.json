@@ -53,6 +53,7 @@
       "invoice": "Factures",
       "deal": "Affaires",
       "budget": "Budgets",
+      "expense": "Dépenses",
       "time_entry": "Saisies de temps",
       "time_week": "Semaines"
     },

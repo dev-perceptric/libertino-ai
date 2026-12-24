@@ -48,6 +48,10 @@
         "resolve": "Odebrat z plánu",
         "resolved": "{count, plural, one {# rezervace se odebere z plánu.} few {# rezervace se odeberou z plánu.} many {# rezervace se odebere z plánu.} other {# rezervací se odebere z plánu.}}",
         "left": "{count, plural, one {# rezervace zůstane v plánu.} few {# rezervace zůstanou v plánu.} many {# rezervace zůstane v plánu.} other {# rezervací zůstane v plánu.}}"
+      },
+      "open_budgets": {
+        "title": "{count, plural, one {# otevřený rozpočet} few {# otevřené rozpočty} many {# otevřeného rozpočtu} other {# otevřených rozpočtů}}",
+        "left": "{count, plural, one {# rozpočet zůstane otevřený.} few {# rozpočty zůstanou otevřené.} many {# rozpočtu zůstane otevřeno.} other {# rozpočtů zůstane otevřených.}}"
       }
     },
     "client": {
@@ -88,6 +92,8 @@
       "refused_hours_archived": "Jsou na něm hodiny. Zůstane mezi vašimi archivovanými projekty.",
       "refused_timers": "Někdo tu má ještě časovač. Požádejte ho, ať ho nejdřív uloží nebo zahodí, nebo raději projekt uzavřete.",
       "refused_timers_archived": "Někdo tu má ještě časovač. Požádejte ho, ať ho nejdřív uloží nebo zahodí.",
+      "refused_budgets": "Má rozpočty. Raději ho uzavřete: rozpočty zůstanou a projekt zmizí z vašeho seznamu.",
+      "refused_budgets_archived": "Má rozpočty. Zůstane mezi vašimi archivovanými projekty.",
       "failed": "Projekt se nepodařilo smazat"
     },
     "archive_client": {

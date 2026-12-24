@@ -58,7 +58,6 @@ class TestABudget:
             ({"note": "Agreed"}, {"note": ("", "Agreed")}),
             ({"po_number": "PO-1", "name": "Care plan"}, {"po_number": ("", "PO-1")}),
             ({"ends_on": "2026-08-31"}, {"ends_on": (None, "2026-08-31")}),
-            ({"state": "finished"}, {"state": ("active", "finished")}),
             (
                 {"paused_from": "2026-07-01", "paused_until": "2026-07-31"},
                 {"paused_from": (None, "2026-07-01"), "paused_until": (None, "2026-07-31")},
@@ -77,6 +76,14 @@ class TestABudget:
         admin.ok("patch", _url(plan), data)
         assert _newest(admin, plan) == changes
         assert _history(admin, plan)[0]["verb"] == "updated"
+
+    def test_finishing_and_opening_again(self, admin, plan):
+        admin.ok("patch", _url(plan), {"state": "finished"})
+        assert _history(admin, plan)[0]["verb"] == "closed"
+        assert _newest(admin, plan) == {"state": ("active", "finished"), "finished_on": (None, "2026-06-10")}
+        admin.ok("patch", _url(plan), {"state": "active"})
+        assert _history(admin, plan)[0]["verb"] == "reopened"
+        assert _newest(admin, plan) == {"state": ("finished", "active"), "finished_on": ("2026-06-10", None)}
 
     def test_people_and_clients_have_a_name(self, admin, plan, web, bakery, person, make_client):
         omar = person(projects=[web])

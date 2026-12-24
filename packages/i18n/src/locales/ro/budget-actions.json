@@ -1,0 +1,87 @@
+{
+  "budget_actions": {
+    "finish": "Încheiați bugetul",
+    "reopen": "Redeschideți",
+    "check_again": "Verificați din nou",
+    "still_open": "Încă deschis",
+    "blocks": "Rezolvați întâi asta",
+    "nothing_open": "Nu a rămas nimic deschis.",
+    "open_more": "și încă {count, number}",
+    "open_all": "Vedeți tot",
+    "open": {
+      "timers": "{count, plural, one {# cronometru pornit} few {# cronometre pornite} other {# de cronometre pornite}}",
+      "expenses": "{count, plural, one {# cheltuială nu este facturată} few {# cheltuieli nu sunt facturate} other {# de cheltuieli nu sunt facturate}} încă",
+      "money": "Muncă nefacturată încă",
+      "hours_to_approve": "{count, plural, one {# înregistrare de timp așteaptă} few {# înregistrări de timp așteaptă} other {# de înregistrări de timp așteaptă}} încă aprobarea",
+      "other": "{count, plural, one {# lucru trebuie verificat} few {# lucruri trebuie verificate} other {# de lucruri trebuie verificate}}"
+    },
+    "finish_about": "După aceasta, nimeni nu mai poate adăuga timp sau cheltuieli. Îl puteți redeschide oricând.",
+    "day": "Ultima zi",
+    "rest": "{amount} din prețul fix se consideră câștigați în această zi.",
+    "resolve": {
+      "label": "Ce facem cu acestea?",
+      "remove": "Eliminați-le",
+      "keep": "Păstrați-le",
+      "required": "Alegeți întâi ce se întâmplă."
+    },
+    "nothing_more": "Nimic de facturat în plus",
+    "nothing_more_about": "Pentru o lucrare oprită mai devreme sau un mic rest la care renunțați.",
+    "nothing_more_total": "Totalul scade la {amount}, adică suma facturată.",
+    "why": "De ce?",
+    "why_hint": "Pentru echipa dvs. Clientul nu vede nota.",
+    "why_required": "Adăugați o notă, ca toată lumea să știe motivul.",
+    "finished_on": "Încheiat pe {date}",
+    "reopen_title": "Redeschideți {name}?",
+    "reopen_about": "Se vor putea adăuga din nou timp și cheltuieli.",
+    "many": {
+      "title": "{count, plural, one {Încheiați # buget?} few {Încheiați # bugete?} other {Încheiați # de bugete?}}",
+      "about": "După aceasta, nimeni nu le mai poate adăuga timp sau cheltuieli. Le puteți redeschide oricând.",
+      "action": "Încheiați",
+      "done": "Încheiate: {count, number}",
+      "select_all": "Selectați toate bugetele",
+      "none": "Niciunul nu a putut fi încheiat."
+    },
+    "refused": {
+      "gone": "Nu mai există sau nu îl mai puteți deschide.",
+      "denied": "Doar responsabilul și administratorii îl pot încheia.",
+      "finished": "Este deja încheiat.",
+      "day": "Există muncă după această zi.",
+      "open": "Ceva trebuie verificat mai întâi.",
+      "bookings": "Există rezervări după această zi. Încheiați-l din pagina lui, ca să alegeți ce se întâmplă cu ele.",
+      "note": "Este nevoie de o notă cu motivul.",
+      "invoices": "Aici nu există facturi.",
+      "other": "Deschideți-l ca să vedeți motivul."
+    },
+    "move": "Mutați în alt buget",
+    "moved": "Mutat în {name}",
+    "move_action": "Mutați",
+    "move_failed": "Mutarea nu a reușit",
+    "move_line": {
+      "title": "Mutați {name}",
+      "about": "Linia trece în celălalt buget cu tot ce conține.",
+      "pick": "Alegeți un buget",
+      "none": "Nu există alt buget deschis pentru {client} în {currency}.",
+      "along": "Se mută și {entries, plural, one {# înregistrare} few {# înregistrări} other {# de înregistrări}} ({hours}) și {expenses, plural, one {# cheltuială} few {# cheltuieli} other {# de cheltuieli}}.",
+      "along_entries": "Se mută și {count, plural, one {# înregistrare} few {# înregistrări} other {# de înregistrări}} ({hours}).",
+      "along_expenses": "Se mută și {count, plural, one {# cheltuială} few {# cheltuieli} other {# de cheltuieli}}.",
+      "along_nothing": "Pe această linie nu este încă nimic, deci se mută doar linia.",
+      "outside": "{count, plural, one {# înregistrare este în afara datelor bugetului {budget}. Se mută și ea.} few {# înregistrări sunt în afara datelor bugetului {budget}. Se mută și ele.} other {# de înregistrări sunt în afara datelor bugetului {budget}. Se mută și ele.}}",
+      "unlinked": "{count, plural, one {# activitate pierde} few {# activități pierd} other {# de activități pierd}} această linie, pentru că {budget} este pentru alt proiect."
+    },
+    "move_entries": {
+      "title": "{count, plural, one {Mutați # înregistrare} few {Mutați # înregistrări} other {Mutați # de înregistrări}}",
+      "title_expenses": "{count, plural, one {Mutați # cheltuială} few {Mutați # cheltuieli} other {Mutați # de cheltuieli}}",
+      "this_budget": "{name} (acesta)",
+      "no_lines": "Acest buget nu are o linie deschisă potrivită. Alegeți alt buget."
+    },
+    "planned_hours": "Afișați orele planificate ale activităților",
+    "never_but_planned": "Clientul nu vede niciodată limitele, costurile sau orele oferite gratuit.",
+    "client": {
+      "costs": "Costuri, facturate pe măsură ce apar",
+      "receipts": "Bonuri",
+      "open": "Deschideți",
+      "open_receipt": "Deschideți bonul pentru {name}",
+      "planned": "Ore planificate"
+    }
+  }
+}

@@ -53,6 +53,7 @@
       "invoice": "청구서",
       "deal": "거래",
       "budget": "예산",
+      "expense": "비용",
       "time_entry": "시간 기록",
       "time_week": "주간 기록"
     },

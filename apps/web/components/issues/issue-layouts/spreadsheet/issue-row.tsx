@@ -27,6 +27,7 @@ import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifi
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useIssues } from "@/hooks/store/use-issues";
 import { useProject } from "@/hooks/store/use-project";
+import { useIssuesStore } from "@/hooks/use-issue-layout-store";
 import useIssuePeekOverviewRedirection from "@/hooks/use-issue-peek-overview-redirection";
 import type { TSelectionHelper } from "@/hooks/use-multiple-select";
 import { usePlatformOS } from "@/hooks/use-platform-os";
@@ -204,6 +205,7 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
     handleRedirection(workspaceSlug?.toString(), issue, isMobile, nestingLevel);
 
   const { subIssues: subIssuesStore, issue } = useIssueDetail();
+  const { issues: listIssues } = useIssuesStore();
 
   const issueDetail = issue.getIssueById(issueId);
 
@@ -236,7 +238,12 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
     } else {
       setExpanded((prevState) => {
         if (!prevState && workspaceSlug && issueDetail && issueDetail.project_id)
-          subIssuesStore.fetchSubIssues(workspaceSlug.toString(), issueDetail.project_id, issueDetail.id);
+          subIssuesStore.fetchSubIssues(
+            workspaceSlug.toString(),
+            issueDetail.project_id,
+            issueDetail.id,
+            listIssues.hours
+          );
         return !prevState;
       });
     }

@@ -23,6 +23,7 @@ import {
   DeleteOutline,
   EditOutline,
   MoreHorizontalOutline,
+  ReceiptOutline,
   RestoreOutline,
   ShowOutline,
 } from "@makeplane/propel/icons";
@@ -42,6 +43,7 @@ import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
+import { ClientExpenses } from "@/components/expenses/client-expenses";
 import { getRefusalText } from "@/components/project-closing/refusal";
 import { ContactDialog } from "@/components/contacts/contact-dialog";
 import { Timeline } from "@/components/team-notes/timeline";
@@ -75,7 +77,7 @@ import { InviteWizard } from "./invite-wizard";
 const clientsService = new ClientsService();
 
 /** In the order of the page. The ones about money only show to people who see amounts. */
-const TABS = ["overview", "requests", "deals", "budgets", "billing", "files", "people", "details"] as const;
+const TABS = ["overview", "requests", "deals", "budgets", "expenses", "billing", "files", "people", "details"] as const;
 type TClientTab = (typeof TABS)[number];
 
 const TAB_LABELS: Readonly<Record<TClientTab, string>> = {
@@ -83,6 +85,7 @@ const TAB_LABELS: Readonly<Record<TClientTab, string>> = {
   requests: "client_portal.requests.title",
   deals: "deals.title",
   budgets: "budgets.title",
+  expenses: "expenses.title",
   billing: "billing_settings.client.tab",
   files: "client_portal.files.title",
   people: "client_portal.people.title",
@@ -129,6 +132,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   const [refusal, setRefusal] = useState<TDeleteRefusal>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAddingContact, setIsAddingContact] = useState(false);
+  const [isAddingExpense, setIsAddingExpense] = useState(false);
   // router
   const router = useAppRouter();
   // The tab is part of the address, so a link can point to it
@@ -155,6 +159,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
     overview: !seesSome,
     deals: !canSeeDeals,
     budgets: !seesSome || !isBudgetsOn,
+    expenses: !isBudgetsOn,
     billing: !hasBilling,
     details: !seesSome,
   };
@@ -372,6 +377,16 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                         label={t("client_portal.clients.edit")}
                         onClick={() => setOpenModal("edit")}
                       />
+                      {isBudgetsOn && !isArchived && (
+                        <MenuItem
+                          icon={<Icon icon={ReceiptOutline} />}
+                          label={t("expenses.add")}
+                          onClick={() => {
+                            setTab("expenses");
+                            setIsAddingExpense(true);
+                          }}
+                        />
+                      )}
                       {isArchived ? (
                         <MenuItem
                           icon={<Icon icon={RestoreOutline} />}
@@ -503,6 +518,20 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                     <ClientFiles workspaceSlug={workspaceSlug} clientId={clientId} />
                   </div>
                 </TabsPanel>
+                {isBudgetsOn && (
+                  <TabsPanel value="expenses">
+                    <div className="pt-5">
+                      <ClientExpenses
+                        workspaceSlug={workspaceSlug}
+                        clientId={clientId}
+                        canAdd={!isArchived}
+                        isAdding={isAddingExpense}
+                        onAdd={() => setIsAddingExpense(true)}
+                        onClose={() => setIsAddingExpense(false)}
+                      />
+                    </div>
+                  </TabsPanel>
+                )}
                 <TabsPanel value="people">
                   <div className="flex flex-col gap-4 pt-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">

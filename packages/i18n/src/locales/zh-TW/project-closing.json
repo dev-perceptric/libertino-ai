@@ -48,6 +48,10 @@
         "resolve": "從計畫中移除",
         "resolved": "{count, plural, other {# 項安排將從計畫中移除。}}",
         "left": "{count, plural, other {# 項安排將保留在計畫中。}}"
+      },
+      "open_budgets": {
+        "title": "{count, plural, other {# 個未結束的預算}}",
+        "left": "{count, plural, other {# 個預算將保持未結束狀態。}}"
       }
     },
     "client": {
@@ -88,6 +92,8 @@
       "refused_hours_archived": "專案中有工時。它會保留在已封存的專案中。",
       "refused_timers": "還有人在此專案上計時。請先請對方儲存或放棄計時，或改為結束專案。",
       "refused_timers_archived": "還有人在此專案上計時。請先請對方儲存或放棄計時。",
+      "refused_budgets": "專案中有預算。請改為結束專案：預算會保留，專案會從您的清單中移除。",
+      "refused_budgets_archived": "專案中有預算。它會保留在已封存的專案中。",
       "failed": "無法刪除專案"
     },
     "archive_client": {

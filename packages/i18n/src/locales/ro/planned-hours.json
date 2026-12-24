@@ -1,0 +1,21 @@
+{
+  "planned_hours": {
+    "title": "Ore planificate",
+    "of": "{worked} din {planned}",
+    "worked": "{worked} lucrate",
+    "over": "{hours} în plus",
+    "split": "{own} aici, {rest} în sub-activități",
+    "over_sold": "În activități sunt planificate cu {hours} mai mult decât s-a vândut",
+    "add": "Adăugați",
+    "invalid": "Introduceți orele, de exemplu 8, 7.5 sau 7h 30m.",
+    "too_many": "Introduceți cel mult 10.000 de ore.",
+    "label": "{worked} lucrate din {planned} planificate",
+    "order": {
+      "planned": "Ore planificate",
+      "worked": "Ore lucrate",
+      "line": "Linie de buget"
+    },
+    "line": "Linie de buget",
+    "totals": "Toate activitățile"
+  }
+}

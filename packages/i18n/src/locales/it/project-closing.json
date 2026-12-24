@@ -48,6 +48,10 @@
         "resolve": "Togli dal piano",
         "resolved": "{count, plural, one {# prenotazione viene tolta dal piano.} many {# prenotazioni vengono tolte dal piano.} other {# prenotazioni vengono tolte dal piano.}}",
         "left": "{count, plural, one {# prenotazione resta nel piano.} many {# prenotazioni restano nel piano.} other {# prenotazioni restano nel piano.}}"
+      },
+      "open_budgets": {
+        "title": "{count, plural, one {# budget aperto} many {# budget aperti} other {# budget aperti}}",
+        "left": "{count, plural, one {# budget resta aperto.} many {# budget restano aperti.} other {# budget restano aperti.}}"
       }
     },
     "client": {
@@ -88,6 +92,8 @@
       "refused_hours_archived": "Ci sono ore registrate. Resta tra i Suoi progetti archiviati.",
       "refused_timers": "Qualcuno ha ancora un timer qui. Gli chieda prima di salvarlo o scartarlo, oppure chiuda il progetto.",
       "refused_timers_archived": "Qualcuno ha ancora un timer qui. Gli chieda prima di salvarlo o scartarlo.",
+      "refused_budgets": "Ha dei budget. Lo chiuda, invece: i budget restano e il progetto esce dalla Sua lista.",
+      "refused_budgets_archived": "Ha dei budget. Resta tra i Suoi progetti archiviati.",
       "failed": "Il progetto non è stato eliminato"
     },
     "archive_client": {

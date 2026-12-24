@@ -24,6 +24,7 @@ from plane.app.serializers import (
     IssueDetailSerializer,
 )
 from plane.bgtasks.issue_activities_task import issue_activity
+from plane.app.views.issue.list_hours import HoursMixin
 from plane.db.models import (
     Issue,
     FileAsset,
@@ -50,7 +51,7 @@ from plane.utils.filters import ComplexFilterBackend
 from plane.utils.filters import IssueFilterSet
 
 
-class IssueArchiveViewSet(BaseViewSet):
+class IssueArchiveViewSet(HoursMixin, BaseViewSet):
     serializer_class = IssueFlatSerializer
     model = Issue
 
@@ -127,7 +128,7 @@ class IssueArchiveViewSet(BaseViewSet):
 
         # Issue queryset
         issue_queryset, order_by_param = order_issue_queryset(
-            issue_queryset=issue_queryset, order_by_param=order_by_param
+            issue_queryset=issue_queryset, order_by_param=order_by_param, with_hours=self.hours_projects()
         )
 
         # Group by

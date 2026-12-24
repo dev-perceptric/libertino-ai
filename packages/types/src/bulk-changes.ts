@@ -20,6 +20,7 @@ export const BULK_SKIP_REASONS = [
   "client_commented",
   "client_elsewhere",
   "hours_elsewhere",
+  "wrong_line",
   "unchanged",
 ] as const;
 
@@ -45,6 +46,8 @@ export type TBulkValues = {
   modules?: TBulkPicks;
   cycle_id?: string | null;
   client?: { is_shared: boolean; company_id: string | null };
+  /** A budget line, or null to take it away. */
+  service_id?: string | null;
 };
 
 export type TMoveDatesPart = "both" | "due";

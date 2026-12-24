@@ -16,6 +16,7 @@ from plane.db.models import (
     BudgetPeriod,
     BudgetState,
     ClientCompany,
+    Expense,
     Issue,
     Service,
     ServicePeriod,
@@ -24,7 +25,8 @@ from plane.db.models import (
 )
 from plane.tests.factories import ProjectFactory, UserFactory, WorkspaceFactory
 from plane.utils.budget import budget_sums, line_worths
-from plane.utils.budget_periods import MonthSums, line_months, retainer_periods, shown_period
+from plane.utils.budget_periods import MonthSums, PeriodSums, line_months, retainer_periods, shown_period
+from plane.utils.expense_sums import ExpenseSums
 from plane.utils.rollover import Terms, carry_on
 
 HOUR = 60
@@ -200,6 +202,23 @@ class TestTheMoneyOfAMonth:
         (june,) = _months([0], LATER, billing="cost", unit="piece", quantity=1, price=800)
         assert (june.fee, june.earned, june.used) == (800, 0, 0)
 
+    def test_the_fee_of_a_month_leaves_costs_out(self):
+        budget = _budget()
+        (design,) = _months([0], LATER, budget=budget)
+        (photos,) = _months([0], LATER, budget=budget, billing="cost", unit="piece", quantity=1, price=800)
+        june = MonthSums(budget, [design, photos], LATER, period=design.period)
+        assert (june.fee, june.total, photos.fee) == (4000, 4800, 800)
+
+    def test_a_cost_line_over_its_plan_needs_a_look(self):
+        budget, today = _budget(), date(2026, 6, 20)
+        (photos,) = _months([0], today, budget=budget, billing="cost", unit="piece", quantity=1, price=500)
+        over = PeriodSums(
+            photos.line, today=today, period=photos.period, row=photos.row, expenses=ExpenseSums(600, 500)
+        )
+        month = MonthSums(budget, [over], today, period=photos.period)
+        assert (month.attention(with_money=True), month.attention(with_money=False)) == ("over", "")
+        assert over.share_out([60, 60]) == [0, 0]
+
     def test_a_fixed_fee_and_work_that_is_included(self):
         (hosting,) = _months([3], date(2026, 6, 15), billing="fixed", unit="piece", quantity=1, price=200)
         assert (hosting.fee, hosting.earned, hosting.extra_minutes, hosting.rolled_minutes) == (200, 100, 0, 0)
@@ -292,6 +311,8 @@ class TestFromTheDatabase:
             )
             terms = {"unused": "roll_over", "extra": "from_next", **line_fields}
             line = Service.objects.create(budget=budget, name="Design", quantity=40, price=100, **terms)
+            # How it's billed is the same in every month
+            terms = {name: value for name, value in terms.items() if name not in ("billing", "unit")}
             for month, minutes in enumerate(used, start=6):
                 if kind == "retainer":
                     last = monthrange(2026, month)[1]
@@ -339,14 +360,46 @@ class TestFromTheDatabase:
         today = date(2026, 8, 5)
         retainers = [make(number) for number in range(10)]
         one_offs = [make(number, kind="one_off") for number in range(10, 14)]
-        for budgets, queries in ((retainers[:1], 5), (retainers, 5), (retainers + one_offs, 7)):
+        for budgets, queries in ((retainers[:1], 6), (retainers, 6), (retainers + one_offs, 7)):
             with django_assert_num_queries(queries):
                 sums = budget_sums(budgets, today)
             assert {sums[budget.id].used_minutes // HOUR for budget in budgets} <= {0, 85}
-        with django_assert_num_queries(3):
-            budget_sums(one_offs, today)
-        with django_assert_num_queries(4):
+        for budgets in (one_offs[:1], one_offs):
+            with django_assert_num_queries(4):
+                budget_sums(budgets, today)
+        with django_assert_num_queries(5):
             retainer_periods(retainers, today)
+
+    def _spend(self, budget, line, day, amount, **fields):
+        fields = {"payer": "client", "billable_amount": amount, "currency": "USD", "text": "Photos", **fields}
+        return Expense.objects.create(
+            **{"workspace": budget.workspace, "budget": budget, "service": line, "date": day, **fields},
+            **{"number": f"EXP-{Expense.all_objects.count()}", "amount": amount, "net_amount": amount},
+        )
+
+    def test_expenses_count_in_the_month_of_their_day(self, make):
+        budget = make(1, used=(0, 0, 0), billing="cost", unit="piece")
+        line = budget.services.get()
+        self._spend(budget, line, date(2026, 7, 10), 600)
+        self._spend(budget, line, date(2026, 8, 2), 100)
+        self._spend(budget, None, date(2026, 8, 31), 7)
+        # Never by the day, as a fee is
+        for today in (date(2026, 8, 2), date(2026, 8, 20), LATER):
+            june, july, august = retainer_periods([budget], today)[budget.id]
+            assert (june.earned, july.earned, august.earned) == (0, 600, 107)
+            assert (july.used, july.left, july.lines[0].earned) == (600, 3400, 600)
+        shown = budget_sums([budget], date(2026, 8, 2))[budget.id]
+        assert (shown.earned, shown.off_lines.billed) == (107, 7)
+
+    def test_expenses_of_a_one_off_budget(self, make):
+        budget = make(1, used=(0,), kind="one_off", billing="cost", unit="piece")
+        line = budget.services.get()
+        for own, amount in ((line, 600), (line, 50), (None, 7)):
+            self._spend(budget, own, date(2020, 1, 1), amount)
+        self._spend(budget, line, date(2026, 6, 1), 1000).delete()
+        self._spend(budget, line, date(2026, 6, 1), 30, payer="us", billable_amount=0)
+        sums = budget_sums([budget], date(2026, 8, 5))[budget.id]
+        assert (sums.earned, sums.lines[0].earned, sums.lines[0].expenses.net) == (657, 650, 680)
 
     def test_worths_by_month(self, make):
         budget = make(1, extra="billed")

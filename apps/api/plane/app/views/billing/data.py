@@ -191,6 +191,7 @@ def line_data(live: LiveLine, currency, left=None) -> dict:
         "is_custom": line.is_custom,
         "is_over": line.is_over,
         "is_hours": live.is_hours,
+        "is_expense": any(row.row.expense_id for row in live.rows),
         "changed": changed
         and {
             "minutes_before": changed["minutes_before"],

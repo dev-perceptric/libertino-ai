@@ -103,7 +103,7 @@ class LiveRow:
     row: InvoiceTime
     minutes: int
     usual: Decimal
-    # Empty for a part of a fixed price
+    # Empty for a part of a fixed price and for an expense
     entry: Entry | None = None
     # The hours were deleted, or are on another budget line now
     is_gone: bool = False
@@ -507,13 +507,14 @@ def add_picks(draft, picks, budgets, *, until=None, is_confirmed=False) -> list[
             own = [claim for claim in claims if claim.month == month]
             hours = [claim for claim in own if claim.entry]
             groups = group_hours(hours, pick.group_by, draft, work.budget)
-            parts = [claim for claim in own if not claim.entry]
+            parts = [claim for claim in own if not claim.entry and not claim.expense]
             past = [max(ZERO, claim.usual - work.left(ledger.lines[claim.service.id, month])) for claim in parts]
             over += sum(past, ZERO)
             fixed = [(_part(claim), more > 0) for claim, more in zip(parts, past)]
             hours = [(group, False) for group in groups]
             # The hours past a fee go below it
-            for group, is_over in fixed + hours if month else hours + fixed:
+            bought = [(_bought(claim, work.budget), False) for claim in own if claim.expense]
+            for group, is_over in (fixed + hours if month else hours + fixed) + bought:
                 made.append(_new_line(draft, group, rate, order + len(made), is_over=is_over))
     if over and not is_confirmed:
         raise OverAgreed(over, draft.currency)
@@ -531,7 +532,7 @@ class Group:
 
     text: str
     budget: Budget
-    # Empty: hours of more than one budget line
+    # Empty: hours of more than one budget line, or an expense on none of them
     service: Service | None
     by: str
     parts: list[Claim]
@@ -545,6 +546,11 @@ def _part(claim) -> Group:
     if claim.month:
         text = f"{service.name}, {_month_name(claim)}"
     return Group(text, service.budget, service, "", [claim], claim.month)
+
+
+def _bought(claim, budget) -> Group:
+    """A line for an expense. The day it was bought says more than the month it's in."""
+    return Group(claim.expense.text, budget, claim.service, "", [claim], claim.month)
 
 
 def _month_name(claim) -> str:
@@ -634,6 +640,7 @@ def _new_line(draft, group, rate, order, is_over=False, discount=ZERO) -> Invoic
             line=line,
             service=part.service,
             entry_id=part.entry.id if part.entry else None,
+            expense=part.expense,
             minutes=part.minutes,
             usual=part.usual,
             price=part.price,

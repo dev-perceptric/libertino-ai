@@ -14,6 +14,7 @@ import { renderFormattedDate } from "@plane/utils";
 // components
 import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/property-list-item";
 import { IssueDetailSidebarGroup } from "@/components/issues/issue-detail/sidebar-group";
+import { HoursProperty } from "@/components/planned-hours/hours-property";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
@@ -67,6 +68,7 @@ export const WorkItemTimeSection = observer(function WorkItemTimeSection(props: 
             {minutes ? formatDuration(minutes) : t("time.none")}
           </span>
         </SidebarPropertyListItem>
+        <HoursProperty workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} disabled={disabled} />
         <WorkItemLine workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} disabled={disabled} />
         {!disabled && (
           <div className="flex flex-wrap gap-2">

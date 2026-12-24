@@ -1,0 +1,87 @@
+{
+  "budget_actions": {
+    "finish": "Concluir orçamento",
+    "reopen": "Reabrir",
+    "check_again": "Verificar de novo",
+    "still_open": "Ainda em aberto",
+    "blocks": "Resolva isto primeiro",
+    "nothing_open": "Não há mais nada em aberto.",
+    "open_more": "e mais {count, number}",
+    "open_all": "Ver tudo",
+    "open": {
+      "timers": "{count, plural, one {# cronômetro em andamento} many {# cronômetros em andamento} other {# cronômetros em andamento}}",
+      "expenses": "{count, plural, one {# despesa ainda não foi cobrada} many {# despesas ainda não foram cobradas} other {# despesas ainda não foram cobradas}}",
+      "money": "Trabalho ainda não faturado",
+      "hours_to_approve": "{count, plural, one {# registro de tempo ainda aguarda} many {# registros de tempo ainda aguardam} other {# registros de tempo ainda aguardam}} aprovação",
+      "other": "{count, plural, one {# item precisa} many {# itens precisam} other {# itens precisam}} de atenção"
+    },
+    "finish_about": "Depois disso, ninguém pode adicionar tempo nem despesas. Você pode reabrir quando precisar.",
+    "day": "Último dia",
+    "rest": "{amount} do preço fixo contam como ganhos neste dia.",
+    "resolve": {
+      "label": "O que deve acontecer com isto?",
+      "remove": "Remover",
+      "keep": "Manter",
+      "required": "Escolha primeiro o que acontece."
+    },
+    "nothing_more": "Nada mais a faturar",
+    "nothing_more_about": "Para um trabalho que parou antes, ou um pequeno resto de que você abre mão.",
+    "nothing_more_total": "O total cai para {amount}, que é o que você faturou.",
+    "why": "Por quê?",
+    "why_hint": "Para a sua equipe. O cliente não vê.",
+    "why_required": "Adicione uma nota para todos saberem o motivo.",
+    "finished_on": "Concluído em {date}",
+    "reopen_title": "Reabrir {name}?",
+    "reopen_about": "Será possível adicionar tempo e despesas de novo.",
+    "many": {
+      "title": "{count, plural, one {Concluir # orçamento?} many {Concluir # orçamentos?} other {Concluir # orçamentos?}}",
+      "about": "Depois disso, ninguém pode adicionar tempo nem despesas a eles. Você pode reabrir quando precisar.",
+      "action": "Concluir",
+      "done": "Concluídos: {count, number}",
+      "select_all": "Selecionar todos os orçamentos",
+      "none": "Nenhum deles pôde ser concluído."
+    },
+    "refused": {
+      "gone": "Ele não existe mais, ou você não pode mais abri-lo.",
+      "denied": "Só o responsável e os administradores podem concluí-lo.",
+      "finished": "Já está concluído.",
+      "day": "Há trabalho depois deste dia.",
+      "open": "Algo precisa de atenção primeiro.",
+      "bookings": "Há reservas depois deste dia. Conclua na página do orçamento para escolher o que acontece com elas.",
+      "note": "Precisa de uma nota que explique o motivo.",
+      "invoices": "Não há faturas aqui.",
+      "other": "Abra para ver o motivo."
+    },
+    "move": "Mover para outro orçamento",
+    "moved": "Movido para {name}",
+    "move_action": "Mover",
+    "move_failed": "Não foi possível mover",
+    "move_line": {
+      "title": "Mover {name}",
+      "about": "A linha vai para o outro orçamento com tudo o que está nela.",
+      "pick": "Escolha um orçamento",
+      "none": "Não há outro orçamento aberto para {client} em {currency}.",
+      "along": "{entries, plural, one {# registro} many {# registros} other {# registros}} ({hours}) e {expenses, plural, one {# despesa} many {# despesas} other {# despesas}} vão junto.",
+      "along_entries": "{count, plural, one {# registro ({hours}) vai} many {# registros ({hours}) vão} other {# registros ({hours}) vão}} junto.",
+      "along_expenses": "{count, plural, one {# despesa vai} many {# despesas vão} other {# despesas vão}} junto.",
+      "along_nothing": "Ainda não há nada nesta linha, então só a linha muda de lugar.",
+      "outside": "{count, plural, one {# registro está fora das datas de {budget}. Ele também vai.} many {# registros estão fora das datas de {budget}. Eles também vão.} other {# registros estão fora das datas de {budget}. Eles também vão.}}",
+      "unlinked": "{count, plural, one {# item de trabalho perde} many {# itens de trabalho perdem} other {# itens de trabalho perdem}} esta linha, porque {budget} é de outro projeto."
+    },
+    "move_entries": {
+      "title": "{count, plural, one {Mover # registro} many {Mover # registros} other {Mover # registros}}",
+      "title_expenses": "{count, plural, one {Mover # despesa} many {Mover # despesas} other {Mover # despesas}}",
+      "this_budget": "{name} (este)",
+      "no_lines": "Este orçamento não tem uma linha aberta para isto. Escolha outro orçamento."
+    },
+    "planned_hours": "Mostrar as horas planejadas dos itens de trabalho",
+    "never_but_planned": "Eles nunca veem limites, custos nem horas de cortesia.",
+    "client": {
+      "costs": "Custos, cobrados conforme surgem",
+      "receipts": "Recibos",
+      "open": "Abrir",
+      "open_receipt": "Abrir o recibo de {name}",
+      "planned": "Horas planejadas"
+    }
+  }
+}

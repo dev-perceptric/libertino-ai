@@ -20,12 +20,19 @@ import type {
 // services
 import { IssueService } from "@/services/issue";
 // store
+import type { IssueHours } from "../hours.store";
 import type { IIssueDetail } from "./root.store";
 import type { IWorkItemSubIssueFiltersStore } from "./sub_issues_filter.store";
 import { WorkItemSubIssueFiltersStore } from "./sub_issues_filter.store";
 
 export interface IIssueSubIssuesStoreActions {
-  fetchSubIssues: (workspaceSlug: string, projectId: string, parentIssueId: string) => Promise<TIssueSubIssues>;
+  fetchSubIssues: (
+    workspaceSlug: string,
+    projectId: string,
+    parentIssueId: string,
+    /** Of the list these are opened in, when it shows hours */
+    hours?: IssueHours
+  ) => Promise<TIssueSubIssues>;
   createSubIssues: (
     workspaceSlug: string,
     projectId: string,
@@ -125,9 +132,15 @@ export class IssueSubIssuesStore implements IIssueSubIssuesStore {
     });
   };
 
-  fetchSubIssues = async (workspaceSlug: string, projectId: string, parentIssueId: string) => {
+  fetchSubIssues = async (workspaceSlug: string, projectId: string, parentIssueId: string, hours?: IssueHours) => {
     this.loader = "init-loader";
-    const response = await this.issueService.subIssues(workspaceSlug, projectId, parentIssueId);
+    const response = await this.issueService.subIssues(
+      workspaceSlug,
+      projectId,
+      parentIssueId,
+      hours?.isLoaded ? { with_hours: "line" } : undefined
+    );
+    hours?.addNested(response?.hours);
 
     const subIssuesStateDistribution = response?.state_distribution ?? {};
 
@@ -186,10 +199,10 @@ export class IssueSubIssuesStore implements IIssueSubIssuesStore {
         });
       });
 
-      const issueIds = subIssues.map((issue) => issue.id);
+      const addedIds = subIssues.map((issue) => issue.id);
       update(this.subIssues, [parentIssueId], (issues) => {
-        if (!issues) return issueIds;
-        return concat(issues, issueIds);
+        if (!issues) return addedIds;
+        return concat(issues, addedIds);
       });
     });
 

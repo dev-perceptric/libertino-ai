@@ -13,6 +13,7 @@ export type TBudgetPick = {
   hasHours: boolean;
   hasPart: boolean;
   hasRest: boolean;
+  hasExpenses: boolean;
   /** Such as "2026-11-01_fee" */
   months: string[];
   /** How much of the fixed price, as it's typed */
@@ -36,6 +37,7 @@ export const getFirstPick = (budget: TInvoiceChoiceBudget): TBudgetPick => {
     hasHours: hasKey("hours"),
     hasPart: false,
     hasRest: hasKey("rest"),
+    hasExpenses: hasKey("expenses"),
     months: suggested.flatMap((choice) =>
       choice.key === "month" ? getMonthParts(choice).map((part) => getMonthKey(choice.month, part)) : []
     ),
@@ -44,8 +46,8 @@ export const getFirstPick = (budget: TInvoiceChoiceBudget): TBudgetPick => {
   };
 };
 
-export const hasPick = ({ hasHours, hasPart, hasRest, months }: TBudgetPick): boolean =>
-  hasHours || hasPart || hasRest || months.length > 0;
+export const hasPick = ({ hasHours, hasPart, hasRest, hasExpenses, months }: TBudgetPick): boolean =>
+  hasHours || hasPart || hasRest || hasExpenses || months.length > 0;
 
 /** Something with hours is ticked, so there's a choice in how they look. */
 export const hasHoursIn = (budget: TInvoiceChoiceBudget, pick: TBudgetPick): boolean =>
@@ -76,5 +78,6 @@ export const toInvoicePick = (
           const parts = getMonthParts(choice).filter((name) => pick.months.includes(getMonthKey(choice.month, name)));
           return parts.length ? [{ key: "month" as const, month: choice.month, parts, until }] : [];
         }),
+        ...(pick.hasExpenses ? [{ key: "expenses" as const, until }] : []),
       ],
 });

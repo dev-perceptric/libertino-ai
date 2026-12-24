@@ -40,6 +40,7 @@
       "leave": "Nu modificați: {field}",
       "clear_date": "Eliminați data",
       "no_date": "Fără dată",
+      "no_line": "Fără linie de buget",
       "nobody": "Eliminați toate persoanele",
       "no_labels": "Eliminați toate etichetele",
       "no_modules": "Scoateți-le din toate modulele",
@@ -141,6 +142,7 @@
       "client_commented": "Comentariile lor au fost scrise pentru alt client",
       "client_elsewhere": "Sunt pentru un client care nu face parte din acel proiect. Copiați-le",
       "hours_elsewhere": "Orele lor ar fi socotite la alt client. Copiați-le",
+      "wrong_line": "Această linie nu este pentru clientul sau proiectul lor",
       "unchanged": "Acestea erau deja în regulă"
     },
     "history": {

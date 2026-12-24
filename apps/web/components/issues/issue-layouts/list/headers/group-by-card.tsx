@@ -21,6 +21,7 @@ import { ExistingIssuesListModal } from "@/components/core/modals/existing-issue
 import { MultipleSelectGroupAction } from "@/components/core/multiple-select";
 import { CreateUpdateIssueModal } from "@/components/issues/issue-modal/modal";
 import { CreateUpdateEpicModal } from "@/components/epic-modal";
+import { GroupHours } from "@/components/planned-hours/hours-text";
 // constants
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import type { TSelectionHelper } from "@/hooks/use-multiple-select";
@@ -116,6 +117,7 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
           <span className="pl-2 text-body-xs-medium text-tertiary">{count || 0}</span>
           <span className="px-2.5" />
         </button>
+        <GroupHours groupId={groupID} />
 
         {!disableIssueCreation &&
           (renderExistingIssueModal ? (

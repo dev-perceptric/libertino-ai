@@ -13,13 +13,16 @@ import { useParams } from "next/navigation";
 import {
   AssigneeOutline,
   AttachOutline,
+  ClockOutline,
   CyclesOutline,
   DueDateOutline,
   EstimateOutline,
   LinkOutline,
   ModuleOutline,
+  PieOutline,
   StartDateOutline,
   SubWorkItemsOutline,
+  WarningTriangleOutline,
 } from "@makeplane/propel/icons";
 // i18n
 import { useTranslation } from "@plane/i18n";
@@ -51,6 +54,7 @@ import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { ModuleSelect } from "@/components/dropdowns/module/module-select";
 import { PrioritySelect } from "@/components/dropdowns/priority/priority-select";
 import { StateSelect } from "@/components/dropdowns/state/state-select";
+import { useHoursText } from "@/components/planned-hours/hours-text";
 // hooks
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useEstimate } from "@/hooks/store/estimates/use-estimate";
@@ -109,12 +113,13 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
   const { labelMap } = useLabel();
   const storeType = useIssueStoreType();
   const {
-    issues: { changeModulesInIssue },
+    issues: { changeModulesInIssue, hours },
   } = useIssues(storeType);
   const {
     issues: { addCycleToIssue, removeCycleFromIssue },
   } = useIssues(storeType);
   const { areEstimateEnabledByProjectId, currentActiveEstimateIdByProjectId } = useProjectEstimates();
+  const getHoursText = useHoursText();
   const activeEstimate = useEstimate(
     issue.project_id ? currentActiveEstimateIdByProjectId(issue.project_id) : undefined
   );
@@ -533,6 +538,47 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         preview: (issue.estimate_point && getEstimatePointDisplayValue(activeEstimate, issue.estimate_point)) || none,
         disabled: isReadOnly,
         editor: ({ onEditorClose }) => renderEstimate(getPropertyEditorProps(onEditorClose)),
+      },
+    });
+  }
+
+  // Planned and worked hours, and the line they're on. The server only sends them to who may see them
+  const listHours = isShown("hours") ? hours.of(issue.id) : undefined;
+  if (listHours) {
+    const { text, label, isOver } = getHoursText(listHours);
+    const icon = isOver ? WarningTriangleOutline : ClockOutline;
+    entries.push({
+      key: "hours",
+      hidePriority: getWorkItemPropertyHidePriority("hours"),
+      measureKey: `${text}${isOver}`,
+      chip: <WorkItemPropertyCountChip icon={icon} count={text} label={label} tooltipDisabled={isMobile} />,
+      menuRow: {
+        icon: <Icon icon={icon} />,
+        label: t("planned_hours.title"),
+        preview: text,
+        onSelect: redirectToIssueDetail,
+      },
+    });
+  }
+  const lineName = isShown("budget_line") ? hours.lineOf(issue.id) : undefined;
+  if (lineName) {
+    entries.push({
+      key: "budget_line",
+      hidePriority: getWorkItemPropertyHidePriority("budget_line"),
+      measureKey: lineName,
+      chip: (
+        <WorkItemPropertyCountChip
+          icon={PieOutline}
+          count={lineName}
+          label={t("planned_hours.line")}
+          tooltipDisabled={isMobile}
+        />
+      ),
+      menuRow: {
+        icon: <Icon icon={PieOutline} />,
+        label: t("planned_hours.line"),
+        preview: lineName,
+        onSelect: redirectToIssueDetail,
       },
     });
   }

@@ -31,6 +31,11 @@
       "section": "セクション",
       "section_text": "セクション「{name}」の文章",
       "line": "項目「{name}」",
+      "moved_time": "{name}の時間",
+      "finished_on": "完了日",
+      "nothing_more_on": "追加で請求するか",
+      "nothing_more_note": "これ以上請求しない理由",
+      "client_sees_planned_hours": "クライアントへの予定時間の表示",
       "other": "その他"
     },
     "line": {
@@ -53,6 +58,12 @@
       "is_closed": "{name}の時間の受付",
       "correction": "{name}の{period}への繰り越し時間",
       "correction_note": "{name}の{period}の修正理由"
-    }
+    },
+    "line_added": "{name}さんが項目「{line}」を追加しました",
+    "line_removed": "{name}さんが項目「{line}」をこの予算から外しました",
+    "moved": "{name}さんが{things}を項目「{line}」に移動しました",
+    "moved_entries": "{count, plural, other {#件の記録}}（{hours}）",
+    "moved_expenses": "{count, plural, other {#件の経費}}",
+    "nothing_more": "{date}以降は請求なし"
   }
 }

@@ -46,6 +46,7 @@ type Props = {
   onEdit: () => void;
   onAddLines: () => void;
   onPlaceTime: () => void;
+  onPlaceExpenses: () => void;
 };
 
 /** A cost, or a fixed price that nobody logged time on. */
@@ -54,7 +55,7 @@ const isWithoutHours = ({ billing, planned_minutes, used_minutes }: TBudgetLine)
 
 /** The one answer people come for: how many hours and how much money are left, and where they went. */
 export function WhatsLeft(props: Props) {
-  const { budget, today, onShow, onEdit, onAddLines, onPlaceTime } = props;
+  const { budget, today, onShow, onEdit, onAddLines, onPlaceTime, onPlaceExpenses } = props;
   // hooks
   const { t } = useTranslation();
   const formatDay = useDay();
@@ -160,6 +161,7 @@ export function WhatsLeft(props: Props) {
           <span className="min-w-0 text-body-sm-medium break-words text-primary">{line.name}</span>
           {line.is_closed && <Badge variant="neutral" size="sm" label={t("budgets.left.closed")} />}
         </span>
+        {/* What costs come to says more than the word. People without money only get the word */}
         <span
           className={cn(
             "text-body-xs-medium tabular-nums",
@@ -178,6 +180,14 @@ export function WhatsLeft(props: Props) {
           label={`${line.name}: ${join([getHoursLabel(line), getWaiting(line.waiting_minutes)])}`}
         />
       )}
+      {line.billing === "cost" && line.used !== undefined && Number(line.total ?? 0) > 0 && (
+        <BudgetBar
+          used={Number(line.used)}
+          total={Number(line.total)}
+          nearly={budget.warn_first}
+          label={`${line.name}: ${getMoney(line, line.used)}`}
+        />
+      )}
       <div className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 text-caption-md-regular text-tertiary tabular-nums">
         <span>
           {line.billing !== "cost" &&
@@ -192,6 +202,11 @@ export function WhatsLeft(props: Props) {
         </span>
         {line.used !== undefined && line.billing !== "not_billed" && <span>{getMoney(line, line.used)}</span>}
       </div>
+      {(line.over_sold_minutes ?? 0) > 0 && (
+        <p className="text-caption-md-regular text-secondary">
+          {t("planned_hours.over_sold", { hours: formatDuration(line.over_sold_minutes ?? 0) })}
+        </p>
+      )}
       {every && renderMonth(line)}
       {every && <LineMonthNote budget={budget} line={line} />}
       {!every && line.given_away_minutes > 0 && (
@@ -317,6 +332,23 @@ export function WhatsLeft(props: Props) {
           <h2 className="text-body-md-semibold text-primary">{t("budgets.left.by_line")}</h2>
           <ul className="flex flex-col divide-y divide-subtle rounded-lg border border-subtle">
             {lines.map(renderLine)}
+            {budget.off_lines && (
+              <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-3.5">
+                <span className="text-body-sm-medium text-primary">{t("expenses.lines.none")}</span>
+                <span className="flex items-center gap-3 text-body-xs-medium text-secondary tabular-nums">
+                  {formatMoney(budget.off_lines.used, currency)}
+                  {canChange && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      stretch="auto"
+                      label={t("expenses.lines.put")}
+                      onClick={onPlaceExpenses}
+                    />
+                  )}
+                </span>
+              </li>
+            )}
           </ul>
         </section>
         {every && period && hasMonths && (

@@ -31,6 +31,11 @@
       "section": "Abschnitt",
       "section_text": "Text des Abschnitts {name}",
       "line": "Position {name}",
+      "moved_time": "Zeit auf der Position {name}",
+      "finished_on": "Tag des Abschlusses",
+      "nothing_more_on": "Ob noch etwas berechnet wird",
+      "nothing_more_note": "Warum nichts mehr berechnet wird",
+      "client_sees_planned_hours": "Kunde sieht geplante Stunden",
       "other": "Etwas anderes"
     },
     "line": {
@@ -53,6 +58,12 @@
       "is_closed": "Zeiterfassung für {name}",
       "correction": "Übertragene Stunden von {name} für {period}",
       "correction_note": "Grund der Korrektur von {name} für {period}"
-    }
+    },
+    "line_added": "{name} hat die Position {line} hinzugefügt",
+    "line_removed": "{name} hat die Position {line} aus diesem Budget genommen",
+    "moved": "{name} hat {things} in die Position {line} verschoben",
+    "moved_entries": "{count, plural, one {# Eintrag} other {# Einträge}} ({hours})",
+    "moved_expenses": "{count, plural, one {# Ausgabe} other {# Ausgaben}}",
+    "nothing_more": "nichts mehr ab {date}"
   }
 }
