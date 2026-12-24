@@ -66,12 +66,12 @@ def test_the_amounts_are_there_for_an_admin(admin, secret):
 
 
 def test_the_pages(omar, secret, web, bakery):
-    item, user = f"project={web.id}&user={omar.user.id}", omar.user.id
+    item = f"project={web.id}&user={omar.user.id}"
     asked = urlencode({**DECEMBER, "client": bakery.id})
     chart = "dashboards/chart/?measure="
     pages = [
         *("left-to-plan/", f"left-to-plan/projects/?ids={web.id}", f"left-to-plan/lines/?{item}"),
-        *(f"planning/?first=2026-12-01&last=2026-12-31&user={user}", "my-plan/", "reports/sources/"),
+        *("plan/?first=2026-12-07&days=28", "my-plan/?first=2026-12-07", "reports/sources/"),
         *("reports/questions/", "reports/questions/budgets/", "dashboards/", f"{chart}hours_left", f"{chart}busy"),
         *(f"{chart}attention&split=budget", *(f"reports/questions/{key}/?{asked}" for key in WORK)),
     ]
