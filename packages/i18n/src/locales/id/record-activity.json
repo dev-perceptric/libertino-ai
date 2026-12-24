@@ -28,7 +28,10 @@
       "approved": "{name} menyetujui ini",
       "sent_back": "{name} mengembalikan ini",
       "withdrawn": "{name} menarik ini kembali",
-      "cancelled": "{name} membatalkan ini"
+      "cancelled": "{name} membatalkan ini",
+      "opened": "{name} membuka ini",
+      "credited": "{name} mengkreditkan ini",
+      "scheduled": "{name} menjadwalkan pengiriman"
     },
     "types": {
       "work_item": "Item kerja",
@@ -47,6 +50,7 @@
       "time_off": "Cuti",
       "report": "Laporan",
       "automation": "Otomatisasi",
+      "invoice": "Faktur",
       "deal": "Peluang",
       "budget": "Anggaran",
       "time_entry": "Entri waktu",
@@ -57,6 +61,7 @@
       "default": "Dibuat, diubah, atau dihapus",
       "review": "Dikirim ke klien, atau dijawab",
       "client_contact": "Bergabung ke portal",
+      "invoice": "Dibuat, dikirim, atau dibuka oleh klien",
       "time_week": "Dikirim, disetujui, atau dikembalikan"
     }
   }

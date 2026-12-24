@@ -67,13 +67,14 @@ export const useLockWords = () => {
   return useCallback(
     ({ text, opens, text_key, opens_key, params }: TTimeLock) => {
       const locale = getIntlLocale(currentLocale);
-      const { name, date, first, last, every } = params;
+      const { name, number, date, first, last, every } = params;
       const period =
         first && last && every
           ? new Intl.DateTimeFormat(locale, PERIOD_FORMATS[every]).formatRange(parseDay(first), parseDay(last))
           : "";
       const words = {
         name,
+        number,
         date: date && new Intl.DateTimeFormat(locale, { month: "long", day: "numeric" }).format(parseDay(date)),
         // It starts the sentence
         period: period.charAt(0).toLocaleUpperCase(locale) + period.slice(1),

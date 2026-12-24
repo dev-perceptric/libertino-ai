@@ -40,7 +40,11 @@
       "ask_to_reopen_budget": "Minta admin membuka lagi anggaran jika jamnya salah.",
       "closed_month": "{period} sudah ditutup, jadi jamnya tetap seperti sekarang.",
       "ask_to_change": "Minta admin mengubahnya.",
-      "line_can_change": "Anda masih bisa mengubah proyek, item kerja, dan barisnya."
+      "line_can_change": "Anda masih bisa mengubah proyek, item kerja, dan barisnya.",
+      "invoiced_number": "Waktu ini ada di {number}, jadi hanya catatannya yang bisa diubah.",
+      "credit_first": "Jika jamnya salah, kreditkan dulu fakturnya.",
+      "invoiced": "Waktu ini ada di faktur yang sudah diterima klien Anda, jadi hanya catatannya yang bisa diubah.",
+      "ask_if_wrong": "Jika jamnya salah, hubungi admin."
     },
     "timer": {
       "what": "Anda sedang mengerjakan apa?",

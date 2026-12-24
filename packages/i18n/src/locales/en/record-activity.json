@@ -28,7 +28,10 @@
       "approved": "{name} approved this",
       "sent_back": "{name} sent this back",
       "withdrawn": "{name} took this back",
-      "cancelled": "{name} canceled this"
+      "cancelled": "{name} canceled this",
+      "opened": "{name} opened this",
+      "credited": "{name} credited this",
+      "scheduled": "{name} planned when this goes out"
     },
     "types": {
       "work_item": "Work items",
@@ -47,6 +50,7 @@
       "time_off": "Time off",
       "report": "Reports",
       "automation": "Automations",
+      "invoice": "Invoices",
       "deal": "Deals",
       "budget": "Budgets",
       "time_entry": "Time entries",
@@ -57,6 +61,7 @@
       "default": "Created, changed or deleted",
       "review": "Sent to a client, or answered",
       "client_contact": "Joined the portal",
+      "invoice": "Made, sent or opened by a client",
       "time_week": "Sent, approved or sent back"
     }
   }

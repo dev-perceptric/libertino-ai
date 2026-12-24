@@ -28,7 +28,10 @@
       "approved": "{name} đã duyệt mục này",
       "sent_back": "{name} đã trả lại mục này",
       "withdrawn": "{name} đã rút lại mục này",
-      "cancelled": "{name} đã hủy mục này"
+      "cancelled": "{name} đã hủy mục này",
+      "opened": "{name} đã mở mục này",
+      "credited": "{name} đã ghi có mục này",
+      "scheduled": "{name} đã đặt lịch gửi"
     },
     "types": {
       "work_item": "Mục công việc",
@@ -47,6 +50,7 @@
       "time_off": "Nghỉ phép",
       "report": "Báo cáo",
       "automation": "Tự động hóa",
+      "invoice": "Hóa đơn",
       "deal": "Cơ hội",
       "budget": "Ngân sách",
       "time_entry": "Bản ghi thời gian",
@@ -57,6 +61,7 @@
       "default": "Được tạo, thay đổi hoặc xóa",
       "review": "Được gửi cho khách hàng hoặc được trả lời",
       "client_contact": "Tham gia cổng khách hàng",
+      "invoice": "Được tạo, gửi hoặc được khách hàng mở",
       "time_week": "Đã gửi, đã duyệt hoặc bị trả lại"
     }
   }

@@ -51,8 +51,8 @@ from plane.utils.deal_rules import (
     check_client,
     check_not_starting,
     check_open,
-    has_time,
     people_with_money,
+    why_it_stays_won,
 )
 from plane.utils.deal_steps import add_step
 from plane.utils.deal_value import is_priced
@@ -667,8 +667,8 @@ def reopen_deal(deal, *, by) -> None:
 def _take_back_budget(deal, *, by):
     # Whoever saves time holds the budget too, so nothing lands on it after this
     budget = hold_budget(deal)
-    if has_time(budget):
-        raise DealError("There's already time on this budget, so the deal stays won.")
+    if text := why_it_stays_won(budget):
+        raise DealError(text)
     before = budget_facts(budget)
     remove_periods(budget.periods.all())
     if budget.client_id != deal.client_id:

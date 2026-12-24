@@ -32,8 +32,8 @@ class Series:
 
 
 SERIES = {
-    "invoice": Series("INV", "billing", "Invoices"),
-    "credit_note": Series("CN", "billing", "Credit notes", has_year=True, restarts_yearly=True),
+    "invoice": Series("INV", "billing", "Invoices", in_use=True),
+    "credit_note": Series("CN", "billing", "Credit notes", has_year=True, restarts_yearly=True, in_use=True),
     "proposal": Series("PRO", "sales", "Proposals"),
     "expense": Series("EXP", "budgets", "Expenses"),
     "budget": Series("BUD", "budgets", "Budgets", in_use=True),
@@ -70,6 +70,14 @@ def _locked(workspace, series):
         ensure_series(workspace, [series])
         row = rows.get()
     return row
+
+
+def lock_series(workspace, *keys: str) -> None:
+    """Hold more than one series, for documents that go out together. In the order ``change_series`` takes them."""
+    ensure_series(workspace, keys)
+    rows = NumberSeries.objects.select_for_update().filter(workspace=workspace, series__in=keys).order_by("id")
+    # Reading them is what takes the locks
+    list(rows.values_list("id", flat=True))
 
 
 def _counts_alone(row, year) -> bool:

@@ -5,6 +5,7 @@
  */
 
 import { useState } from "react";
+import Link from "next/link";
 // plane imports
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -73,6 +74,8 @@ export function EntryActions(props: { workspaceSlug: string; entry: TTimeEntry; 
   // Approved hours can still move to another line or work item. Other locks hold everything but the note
   const canMove = !entry.locked || entry.locked.reason === "approved";
   const info = INFO[entry.approval];
+  // Only told to people who see the money
+  const { invoice_id: invoiceId, number: invoiceNumber } = entry.locked?.params ?? {};
 
   if (!entry.can_edit) return null;
 
@@ -126,6 +129,14 @@ export function EntryActions(props: { workspaceSlug: string; entry: TTimeEntry; 
         }}
       >
         {entry.sent_back_note && <SentBackNote note={entry.sent_back_note} />}
+        {invoiceId && invoiceNumber && (
+          <Link
+            href={`/${workspaceSlug}/invoices/${invoiceId}/`}
+            className="w-fit rounded-xs text-body-xs-medium text-accent-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong"
+          >
+            {t("invoices.time.open", { number: invoiceNumber })}
+          </Link>
+        )}
         {canMove && (
           <ProjectAndItem workspaceSlug={workspaceSlug} personId={entry.user_id} value={work} onChange={setMoved} />
         )}

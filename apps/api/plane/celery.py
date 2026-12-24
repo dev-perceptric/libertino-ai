@@ -150,6 +150,14 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.deal_task.remind_of_steps",
         "schedule": crontab(minute=0),  # Every hour, because morning is at another hour in each timezone
     },
+    "check-every-hour-to-send-planned-invoices": {
+        "task": "plane.bgtasks.invoice_task.send_scheduled_invoices",
+        "schedule": crontab(minute=5),  # Every hour, because each workspace has its own morning
+    },
+    "check-every-ten-minutes-for-invoices-on-their-way": {
+        "task": "plane.bgtasks.invoice_task.finish_deliveries",
+        "schedule": crontab(minute="*/10"),
+    },
 }
 
 

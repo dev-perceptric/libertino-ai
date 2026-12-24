@@ -52,6 +52,7 @@ import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useClients } from "@/hooks/use-clients";
 import { useCanSeeDeals } from "@/hooks/use-deals";
+import { useInvoiceAccess } from "@/hooks/use-invoices";
 import { useIsModuleOn } from "@/hooks/use-modules";
 import { useMoneyAccess } from "@/hooks/use-money-access";
 // services
@@ -60,6 +61,7 @@ import { ClientsService } from "@/services/client-portal";
 import { ClientFilesTable } from "../common/files-table";
 import { PortalListLoader, PortalLoadError } from "../portal/load-states";
 import { BudgetOffer } from "./budget-offer";
+import { ClientBilling } from "./client-billing";
 import { ClientBudgets } from "./client-budgets";
 import { ClientDeals } from "./client-deals";
 import { ClientDetails } from "./client-details";
@@ -73,7 +75,7 @@ import { InviteWizard } from "./invite-wizard";
 const clientsService = new ClientsService();
 
 /** In the order of the page. The ones about money only show to people who see amounts. */
-const TABS = ["overview", "requests", "deals", "budgets", "files", "people", "details"] as const;
+const TABS = ["overview", "requests", "deals", "budgets", "billing", "files", "people", "details"] as const;
 type TClientTab = (typeof TABS)[number];
 
 const TAB_LABELS: Readonly<Record<TClientTab, string>> = {
@@ -81,6 +83,7 @@ const TAB_LABELS: Readonly<Record<TClientTab, string>> = {
   requests: "client_portal.requests.title",
   deals: "deals.title",
   budgets: "budgets.title",
+  billing: "billing_settings.client.tab",
   files: "client_portal.files.title",
   people: "client_portal.people.title",
   details: "contacts.client.tabs.details",
@@ -135,6 +138,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   const { workspaceUserInfo, allowPermissions } = useUserPermissions();
   // hooks
   const { data: clients, error, mutate } = useClients(workspaceSlug);
+  const { canView: hasBilling } = useInvoiceAccess(workspaceSlug);
   const { mutate: mutateKey } = useSWRConfig();
   const client = clients?.find((row) => row.id === clientId);
   const { t } = useTranslation();
@@ -151,6 +155,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
     overview: !seesSome,
     deals: !canSeeDeals,
     budgets: !seesSome || !isBudgetsOn,
+    billing: !hasBilling,
     details: !seesSome,
   };
   const tabs = TABS.filter((value) => !isHidden[value]);
@@ -546,6 +551,17 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                     )}
                   </div>
                 </TabsPanel>
+                {!isHidden.billing && (
+                  <TabsPanel value="billing">
+                    <div className="pt-5">
+                      <ClientBilling
+                        workspaceSlug={workspaceSlug}
+                        client={client}
+                        onGoToPeople={() => setTab("people")}
+                      />
+                    </div>
+                  </TabsPanel>
+                )}
               </Tabs>
             </>
           ) : clients ? (

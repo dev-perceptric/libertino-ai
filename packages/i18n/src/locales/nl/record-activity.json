@@ -28,7 +28,10 @@
       "approved": "{name} heeft dit goedgekeurd",
       "sent_back": "{name} heeft dit teruggestuurd",
       "withdrawn": "{name} heeft dit ingetrokken",
-      "cancelled": "{name} heeft dit geannuleerd"
+      "cancelled": "{name} heeft dit geannuleerd",
+      "opened": "{name} heeft dit geopend",
+      "credited": "{name} heeft dit gecrediteerd",
+      "scheduled": "{name} heeft de verzending gepland"
     },
     "types": {
       "work_item": "Werkitems",
@@ -47,6 +50,7 @@
       "time_off": "Verlof",
       "report": "Rapporten",
       "automation": "Automatiseringen",
+      "invoice": "Facturen",
       "deal": "Deals",
       "budget": "Budgetten",
       "time_entry": "Tijdregistraties",
@@ -57,6 +61,7 @@
       "default": "Gemaakt, gewijzigd of verwijderd",
       "review": "Naar een klant gestuurd of beantwoord",
       "client_contact": "Lid geworden van het portaal",
+      "invoice": "Gemaakt, verstuurd of geopend door een klant",
       "time_week": "Verstuurd, goedgekeurd of teruggestuurd"
     }
   }

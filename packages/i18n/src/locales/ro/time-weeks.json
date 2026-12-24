@@ -40,7 +40,11 @@
       "ask_to_reopen_budget": "Cereți unui administrator să redeschidă bugetul dacă sunt greșite.",
       "closed_month": "Perioadă închisă, orele ei rămân așa cum sunt: {period}.",
       "ask_to_change": "Cereți unui administrator să le schimbe.",
-      "line_can_change": "Puteți schimba în continuare proiectul, activitatea și linia."
+      "line_can_change": "Puteți schimba în continuare proiectul, activitatea și linia.",
+      "invoiced_number": "Acest timp este pe {number}, așa că se poate schimba doar nota.",
+      "credit_first": "Dacă orele sunt greșite, creditați mai întâi factura.",
+      "invoiced": "Acest timp este pe o factură pe care o are clientul, așa că se poate schimba doar nota.",
+      "ask_if_wrong": "Dacă orele sunt greșite, întrebați un administrator."
     },
     "timer": {
       "what": "La ce lucrați?",

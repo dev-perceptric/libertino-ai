@@ -337,6 +337,13 @@ export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS: Record<string, IWorkspac
     access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
     highlight: (pathname: string, url: string) => pathname.includes(url),
   },
+  invoices: {
+    key: "invoices",
+    labelTranslationKey: "invoices.title",
+    href: `/invoices/`,
+    access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
+    highlight: (pathname: string, url: string) => pathname.includes(url),
+  },
 };
 
 export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS_LINKS: IWorkspaceSidebarNavigationItem[] = [
@@ -382,7 +389,10 @@ export const WORKSPACE_NAVIGATION_GROUPS: TWorkspaceNavigationGroup[] = [
   {
     key: "money",
     labelTranslationKey: "sidebar.groups.money",
-    items: [WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["budgets"]],
+    items: [
+      WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["budgets"],
+      WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["invoices"],
+    ],
   },
   {
     key: "insights",

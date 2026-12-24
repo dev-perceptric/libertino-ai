@@ -124,7 +124,8 @@
       "deal": "Deals",
       "time_entry": "Tijd",
       "time_week": "Weken met uren",
-      "clock": "Klok"
+      "clock": "Klok",
+      "invoice": "Facturen"
     },
     "when": {
       "work_item": {
@@ -167,7 +168,12 @@
         "sent": "Iemand stuurt een week in ter goedkeuring",
         "approved": "Een week met uren wordt goedgekeurd"
       },
-      "clock": "Op een vast moment"
+      "clock": "Op een vast moment",
+      "invoice": {
+        "created": "Er wordt een factuur gemaakt",
+        "sent": "Er wordt een factuur verstuurd",
+        "opened": "Een klant opent een factuur"
+      }
     },
     "when_days": {
       "work_item": {
@@ -233,6 +239,9 @@
       "first_day": "Eerste dag van de week",
       "is_billable": "Declarabel",
       "text": "Tekst",
+      "invoice_kind": "Soort document",
+      "invoice_state": "Status",
+      "total": "Totaal",
       "owner": "Verantwoordelijke",
       "stage": "Fase",
       "expected_close": "Verwachte afsluiting"
@@ -279,7 +288,15 @@
       "cancelled": "Geannuleerd",
       "on_track": "Op schema",
       "at_risk": "Loopt risico",
-      "off_track": "Niet op schema"
+      "off_track": "Niet op schema",
+      "invoice": "Factuur",
+      "credit_note": "Creditnota",
+      "draft": "Concept",
+      "scheduled": "Ingepland",
+      "sent": "Verstuurd",
+      "partly_paid": "Deels betaald",
+      "paid": "Betaald",
+      "credited": "Gecrediteerd"
     },
     "role": {
       "assigned": "Aan wie het is toegewezen",
@@ -290,7 +307,8 @@
       "sent_by": "Wie de beoordeling heeft gestuurd",
       "author": "Wie de laatste update heeft geschreven",
       "person": "Wie de tijd heeft geregistreerd",
-      "owner": "Wie verantwoordelijk is voor de deal"
+      "owner": "Wie verantwoordelijk is voor de deal",
+      "invoice_owner": "De eigenaar van de factuur"
     },
     "day": {
       "ago": "{days, plural, one {# dag geleden} other {# dagen geleden}}",
@@ -511,7 +529,9 @@
       "list": "De hele lijst",
       "count": "Hoeveel het er zijn",
       "new_item": "Het werkitem uit een eerdere stap",
-      "new_item_link": "Link naar dat werkitem"
+      "new_item_link": "Link naar dat werkitem",
+      "number": "Factuurnummer",
+      "total": "Totaal"
     },
     "preview": {
       "title": "Voorbeeld",
@@ -812,6 +832,11 @@
         "title": "Lange dagen controleren",
         "description": "Als iemand veel uren tegelijk registreert, vragen om dat te controleren.",
         "text": "Je hebt in één keer '{minutes}' minuten geregistreerd voor '{name}'. Klopt dat?"
+      },
+      "invoice_opened": {
+        "title": "Weten wanneer een klant een factuur opent",
+        "description": "Als een klant een factuur opent, de eigenaar een bericht sturen.",
+        "text": "'{client}' heeft factuur '{number}' geopend."
       }
     },
     "field_of": {
@@ -823,6 +848,9 @@
       },
       "client_contact": {
         "name": "Naam van de persoon"
+      },
+      "invoice": {
+        "date": "Factuurdatum"
       }
     }
   }

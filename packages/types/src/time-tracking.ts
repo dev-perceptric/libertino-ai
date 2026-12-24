@@ -67,6 +67,9 @@ export type TTimeLock = {
   params: {
     name?: string;
     date?: string;
+    /** Of an invoice, for people who see the money */
+    number?: string;
+    invoice_id?: string;
     first?: string;
     last?: string;
     every?: "week" | "month" | "quarter" | "year";

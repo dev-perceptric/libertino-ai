@@ -31,7 +31,8 @@ type Props = {
   onStart?: () => void;
   /** What's wrong with it, in words for the reader. Nothing is saved then, and they stay in the cell. */
   check?: (text: string) => string | undefined;
-  onSave: (text: string) => Promise<TSaveResult>;
+  /** An `error` says what the server had against it */
+  onSave: (text: string) => Promise<TSaveResult | { error: string }>;
   /** Moves the focus on after Enter. Without it, the focus stays here. */
   onDone?: () => void;
 };
@@ -81,13 +82,13 @@ export function TextCell(props: Props) {
     saving.current = text;
     const result = await onSave(text);
     saving.current = undefined;
-    if (result !== "failed") {
+    if (typeof result === "string" && result !== "failed") {
       hasTyped.current = false;
       // Something typed since then stays
       setDraft((current) => (current === draft ? undefined : current));
       return;
     }
-    setError(t("budgets.failed"));
+    setError(result === "failed" ? t("budgets.failed") : result.error);
     // Enter moved them on, so back to what needs fixing, unless they started on something else. After Tab they stay where
     // they went, or a server that keeps refusing would hold them here
     const active = document.activeElement;

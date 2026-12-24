@@ -40,7 +40,11 @@
       "ask_to_reopen_budget": "Pida a un administrador que reabra el presupuesto si no son correctas.",
       "closed_month": "Periodo cerrado, sus horas se quedan como están: {period}.",
       "ask_to_change": "Pida a un administrador que las cambie.",
-      "line_can_change": "Todavía puede cambiar el proyecto, el elemento de trabajo y la línea."
+      "line_can_change": "Todavía puede cambiar el proyecto, el elemento de trabajo y la línea.",
+      "invoiced_number": "Este tiempo está en {number}, así que solo puede cambiar la nota.",
+      "credit_first": "Si las horas son incorrectas, primero abone la factura.",
+      "invoiced": "Este tiempo está en una factura que tiene su cliente, así que solo puede cambiar la nota.",
+      "ask_if_wrong": "Si las horas son incorrectas, consulte a un administrador."
     },
     "timer": {
       "what": "¿En qué está trabajando?",

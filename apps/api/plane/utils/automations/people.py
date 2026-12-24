@@ -55,6 +55,7 @@ ROLES = {
     "author": _author,
     "person": lambda about, entry, ctx: [entry.user_id],
     "owner": lambda about, deal, ctx: [deal.owner_id],
+    "invoice_owner": lambda about, invoice, ctx: [invoice.owner_id],
 }
 # Without a record there is nobody to be relative to
 ROLES_WITHOUT_RECORD = ("workspace_admins",)

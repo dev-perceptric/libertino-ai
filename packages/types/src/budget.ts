@@ -166,6 +166,8 @@ export type TBudgetLine = TBudgetHours &
     version: number;
     /** Hours past the ceiling, which nobody pays for */
     given_away_minutes: number;
+    /** Hours past the ceiling that aren't billed or given away yet. Only with invoices turned on. */
+    over_minutes?: number;
     price?: string | null;
     /** What an hours line without a price of its own counts with: the client's rate */
     client_price?: string | null;
@@ -221,6 +223,10 @@ export type TBudgetDetail = TBudget & {
   /** Up to twelve months, the oldest first, and the ones that were opened early */
   periods: TRetainerMonth[];
   can_open_next: boolean;
+  /** What went out on invoices, waits on drafts, and is still to come. Only with money, and with invoices turned on. */
+  invoiced?: string;
+  on_drafts?: string;
+  to_invoice?: string;
 };
 
 export type TBudgetPayload = {

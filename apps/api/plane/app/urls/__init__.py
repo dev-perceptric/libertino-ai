@@ -5,6 +5,7 @@
 from .analytic import urlpatterns as analytic_urls
 from .api import urlpatterns as api_urls
 from .asset import urlpatterns as asset_urls
+from .billing import urlpatterns as billing_urls
 from .budget import urlpatterns as budget_urls
 from .automations import urlpatterns as automation_urls
 from .cycle import urlpatterns as cycle_urls
@@ -53,6 +54,7 @@ from .time_off import urlpatterns as time_off_urls
 urlpatterns = [
     *analytic_urls,
     *asset_urls,
+    *billing_urls,
     *budget_urls,
     *automation_urls,
     *cycle_urls,

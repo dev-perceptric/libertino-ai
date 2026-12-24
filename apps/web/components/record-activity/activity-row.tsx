@@ -39,6 +39,9 @@ const VERBS = [
   "sent_back",
   "withdrawn",
   "cancelled",
+  "opened",
+  "credited",
+  "scheduled",
 ] as const;
 
 /** One change: who, what, from what to what, and when. */
@@ -76,7 +79,7 @@ export function ActivityRow(props: Props) {
         {changes.map((row) => {
           // Private texts and files only say that they changed
           if (row.old === null && row.new === null)
-            return changes.length > 1 ? (
+            return changes.length > 1 || verb !== "updated" ? (
               <p key={row.id} className="text-body-xs-regular break-words text-tertiary">
                 {fieldLabel(row.field, row)}
               </p>

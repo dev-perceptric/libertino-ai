@@ -40,7 +40,11 @@
       "ask_to_reopen_budget": "Hãy nhờ quản trị viên mở lại ngân sách nếu số giờ chưa đúng.",
       "closed_month": "{period} đã đóng nên số giờ được giữ nguyên.",
       "ask_to_change": "Hãy nhờ quản trị viên sửa.",
-      "line_can_change": "Bạn vẫn có thể đổi dự án, mục công việc và dòng ngân sách."
+      "line_can_change": "Bạn vẫn có thể đổi dự án, mục công việc và dòng ngân sách.",
+      "invoiced_number": "Thời gian này nằm trên {number} nên chỉ có thể sửa ghi chú.",
+      "credit_first": "Nếu số giờ sai, trước tiên hãy ghi có hóa đơn.",
+      "invoiced": "Thời gian này nằm trên hóa đơn khách hàng đã nhận nên chỉ có thể sửa ghi chú.",
+      "ask_if_wrong": "Nếu số giờ sai, hãy hỏi quản trị viên."
     },
     "timer": {
       "what": "Bạn đang làm gì?",

@@ -28,7 +28,10 @@
       "approved": "{name}: schválené",
       "sent_back": "{name}: vrátené",
       "withdrawn": "{name}: vzaté späť",
-      "cancelled": "{name}: zrušené"
+      "cancelled": "{name}: zrušené",
+      "opened": "{name}: otvorené",
+      "credited": "{name}: dobropisované",
+      "scheduled": "{name}: odoslanie naplánované"
     },
     "types": {
       "work_item": "Pracovné položky",
@@ -47,6 +50,7 @@
       "time_off": "Neprítomnosti",
       "report": "Reporty",
       "automation": "Automatizácie",
+      "invoice": "Faktúry",
       "deal": "Obchodné prípady",
       "budget": "Rozpočty",
       "time_entry": "Záznamy času",
@@ -57,6 +61,7 @@
       "default": "Vytvorenie, zmena alebo zmazanie",
       "review": "Odoslanie klientovi alebo odpoveď",
       "client_contact": "Pripojenie k portálu",
+      "invoice": "Vytvorenie, odoslanie alebo otvorenie klientom",
       "time_week": "Odoslané, schválené alebo vrátené"
     }
   }

@@ -124,7 +124,8 @@
       "deal": "Fırsatlar",
       "time_entry": "Zaman",
       "time_week": "Saat haftaları",
-      "clock": "Saat"
+      "clock": "Saat",
+      "invoice": "Faturalar"
     },
     "when": {
       "work_item": {
@@ -167,7 +168,12 @@
         "sent": "Biri haftasını onaya gönderdiğinde",
         "approved": "Bir haftanın saatleri onaylandığında"
       },
-      "clock": "Belirli bir saatte"
+      "clock": "Belirli bir saatte",
+      "invoice": {
+        "created": "Bir fatura oluşturulduğunda",
+        "sent": "Bir fatura gönderildiğinde",
+        "opened": "Bir müşteri faturayı açtığında"
+      }
     },
     "when_days": {
       "work_item": {
@@ -233,6 +239,9 @@
       "first_day": "Haftanın ilk günü",
       "is_billable": "Faturalandırılır",
       "text": "Metin",
+      "invoice_kind": "Belge türü",
+      "invoice_state": "Durum",
+      "total": "Toplam",
       "owner": "Sorumlu",
       "stage": "Aşama",
       "expected_close": "Beklenen kapanış"
@@ -279,7 +288,15 @@
       "cancelled": "İptal edildi",
       "on_track": "Yolunda",
       "at_risk": "Risk altında",
-      "off_track": "Yolunda değil"
+      "off_track": "Yolunda değil",
+      "invoice": "Fatura",
+      "credit_note": "İade faturası",
+      "draft": "Taslak",
+      "scheduled": "Planlandı",
+      "sent": "Gönderildi",
+      "partly_paid": "Kısmen ödendi",
+      "paid": "Ödendi",
+      "credited": "İade edildi"
     },
     "role": {
       "assigned": "Atanan kişi",
@@ -290,7 +307,8 @@
       "sent_by": "İncelemeye gönderen kişi",
       "author": "Son güncellemeyi yazan kişi",
       "person": "Zamanı kaydeden kişi",
-      "owner": "Fırsattan sorumlu kişi"
+      "owner": "Fırsattan sorumlu kişi",
+      "invoice_owner": "Faturanın sorumlusu"
     },
     "day": {
       "ago": "{days, plural, one {# gün önce} other {# gün önce}}",
@@ -511,7 +529,9 @@
       "list": "Tüm liste",
       "count": "Kaç tane oldukları",
       "new_item": "Önceki bir adımda oluşturulan iş öğesi",
-      "new_item_link": "O iş öğesinin bağlantısı"
+      "new_item_link": "O iş öğesinin bağlantısı",
+      "number": "Fatura numarası",
+      "total": "Toplam"
     },
     "preview": {
       "title": "Önizleme",
@@ -812,6 +832,11 @@
         "title": "Uzun günleri kontrol et",
         "description": "Biri bir kerede çok saat kaydettiğinde kontrol etmesini iste.",
         "text": "'{name}' için bir kerede '{minutes}' dakika kaydettiniz. Doğru mu?"
+      },
+      "invoice_opened": {
+        "title": "Müşteri faturayı açınca haberdar ol",
+        "description": "Bir müşteri faturayı açtığında sorumlusuna haber ver.",
+        "text": "'{client}' faturayı açtı: '{number}'"
       }
     },
     "field_of": {
@@ -823,6 +848,9 @@
       },
       "client_contact": {
         "name": "Kişinin adı"
+      },
+      "invoice": {
+        "date": "Fatura tarihi"
       }
     }
   }

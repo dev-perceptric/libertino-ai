@@ -81,6 +81,21 @@ class ClientCompany(BaseModel):
     )
     # Only for people who may see money
     note = models.CharField(max_length=2000, blank=True)
+    # What goes on their invoices. Without a legal name it's the name above
+    legal_name = models.CharField(max_length=200, blank=True)
+    tax_number = models.CharField(max_length=40, blank=True)
+    company_number = models.CharField(max_length=40, blank=True)
+    # {line1, line2, postal_code, city, region, country}
+    billing_address = models.JSONField(default=dict, blank=True)
+    # Empty: as in the billing settings of the workspace, and its default tax rate
+    payment_days = models.PositiveSmallIntegerField(null=True, blank=True)
+    tax_rate = models.ForeignKey(
+        "db.TaxRate", on_delete=models.SET_NULL, related_name="client_companies", null=True, blank=True
+    )
+    # One invoice for each budget, in place of one for everything
+    bills_per_budget = models.BooleanField(default=False)
+    # What their documents are written in. Empty: as in the billing settings
+    language = models.CharField(max_length=10, blank=True)
 
     class Meta:
         constraints = [

@@ -20,6 +20,7 @@ export const WEBHOOK_RECORDS = [
   "placeholder",
   "time_off",
   "budget",
+  "invoice",
   "time_entry",
   "time_week",
 ] as const;

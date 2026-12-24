@@ -1,0 +1,45 @@
+{
+  "portal_invoices": {
+    "title": "Rechnungen",
+    "due_title": "Zu bezahlen",
+    "empty_title": "Noch keine Rechnungen",
+    "empty_description": "Sie sehen sie hier, sobald {name} Ihnen eine schickt.",
+    "pay_by": "Zahlbar bis {date}",
+    "to_pay_by": "{amount}, zahlbar bis {date}",
+    "to_pay": "{amount} zu bezahlen",
+    "late_by": "{amount}, war am {date} fällig",
+    "states": {
+      "to_pay": "Zu bezahlen",
+      "partly_paid": "Teilweise bezahlt",
+      "paid": "Bezahlt",
+      "credited": "Gutgeschrieben",
+      "late": "Überfällig"
+    },
+    "paid": "Bezahlt. Vielen Dank.",
+    "credited": "Gutgeschrieben, es ist also nichts zu bezahlen.",
+    "credit_of": "Gutschrift über {amount}",
+    "how_to_pay": "Die Bankverbindung steht auf der Rechnung.",
+    "credit_note": "Gutschrift {number}",
+    "for_invoice": "Zu Rechnung {number}",
+    "credit_notes": "Gutschriften zu dieser Rechnung",
+    "file_failed": "Diese Datei ließ sich nicht öffnen",
+    "missing_title": "Wir haben diese Rechnung nicht gefunden",
+    "missing_description": "Gehen Sie zurück zu Ihren Rechnungen, um alle zu sehen.",
+    "missing_action": "Zu den Rechnungen",
+    "link_missing_title": "Dieser Link funktioniert nicht mehr",
+    "link_missing": "Bitten Sie die Person, die ihn geschickt hat, um einen neuen.",
+    "ask": {
+      "title": "Eine Frage stellen",
+      "description": "Wir geben sie an {name} weiter. Die Antwort kommt per E-Mail.",
+      "question": "Ihre Frage",
+      "question_required": "Schreiben Sie Ihre Frage.",
+      "name": "Ihr Name",
+      "email": "Ihre E-Mail-Adresse",
+      "email_required": "Geben Sie Ihre E-Mail-Adresse ein, damit man Ihnen antworten kann.",
+      "send": "Frage senden",
+      "failed": "Ihre Frage wurde nicht gesendet",
+      "sent_title": "Ihre Frage ist unterwegs",
+      "sent": "{name} antwortet per E-Mail."
+    }
+  }
+}

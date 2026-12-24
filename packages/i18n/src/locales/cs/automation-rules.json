@@ -124,7 +124,8 @@
       "deal": "Obchodní případy",
       "time_entry": "Čas",
       "time_week": "Týdny s hodinami",
-      "clock": "Hodiny"
+      "clock": "Hodiny",
+      "invoice": "Faktury"
     },
     "when": {
       "work_item": {
@@ -167,7 +168,12 @@
         "sent": "Někdo odešle svůj týden ke schválení",
         "approved": "Týden s hodinami je schválen"
       },
-      "clock": "V nastavený čas"
+      "clock": "V nastavený čas",
+      "invoice": {
+        "created": "Vznikne faktura",
+        "sent": "Faktura je odeslána",
+        "opened": "Klient otevře fakturu"
+      }
     },
     "when_days": {
       "work_item": {
@@ -233,6 +239,9 @@
       "first_day": "První den týdne",
       "is_billable": "Účtované",
       "text": "Text",
+      "invoice_kind": "Druh dokumentu",
+      "invoice_state": "Stav",
+      "total": "Celkem",
       "owner": "Stará se",
       "stage": "Fáze",
       "expected_close": "Očekávané uzavření"
@@ -279,7 +288,15 @@
       "cancelled": "Zrušeno",
       "on_track": "Podle plánu",
       "at_risk": "V ohrožení",
-      "off_track": "Mimo plán"
+      "off_track": "Mimo plán",
+      "invoice": "Faktura",
+      "credit_note": "Dobropis",
+      "draft": "Koncept",
+      "scheduled": "Naplánovaná",
+      "sent": "Odeslaná",
+      "partly_paid": "Částečně zaplacená",
+      "paid": "Zaplacená",
+      "credited": "Dobropisovaná"
     },
     "role": {
       "assigned": "Komu je to přiřazeno",
@@ -290,7 +307,8 @@
       "sent_by": "Kdo odeslal ke kontrole",
       "author": "Kdo napsal poslední aktualizaci",
       "person": "Kdo zaznamenal čas",
-      "owner": "Kdo se stará o obchodní případ"
+      "owner": "Kdo se stará o obchodní případ",
+      "invoice_owner": "Kdo za fakturu zodpovídá"
     },
     "day": {
       "ago": "{days, plural, one {před # dnem} few {před # dny} many {před # dne} other {před # dny}}",
@@ -511,7 +529,9 @@
       "list": "Celý seznam",
       "count": "Kolik jich je",
       "new_item": "Pracovní položka z dřívějšího kroku",
-      "new_item_link": "Odkaz na tuto pracovní položku"
+      "new_item_link": "Odkaz na tuto pracovní položku",
+      "number": "Číslo faktury",
+      "total": "Celkem"
     },
     "preview": {
       "title": "Náhled",
@@ -812,6 +832,11 @@
         "title": "Kontrolovat dlouhé dny",
         "description": "Když někdo zaznamená mnoho hodin najednou, požádat ho o kontrolu.",
         "text": "Najednou jste zaznamenali '{minutes}' minut pro '{name}'. Je to správně?"
+      },
+      "invoice_opened": {
+        "title": "Vědět, kdy klient otevře fakturu",
+        "description": "Když klient otevře fakturu, dát vědět tomu, kdo za ni zodpovídá.",
+        "text": "'{client}' otevírá fakturu '{number}'."
       }
     },
     "field_of": {
@@ -823,6 +848,9 @@
       },
       "client_contact": {
         "name": "Jméno člověka"
+      },
+      "invoice": {
+        "date": "Datum faktury"
       }
     }
   }

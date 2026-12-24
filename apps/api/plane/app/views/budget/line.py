@@ -30,7 +30,7 @@ from plane.db.models import (
     UnusedHours,
     WhenUsedUp,
 )
-from plane.utils.budget import ZERO, LineSums, live_time, usual_price
+from plane.utils.budget import ZERO, LineSums, live_time, taken_of, usual_price
 from plane.utils.budget_history import (
     line_facts,
     month_changed,
@@ -45,6 +45,7 @@ from plane.utils.budget_history import (
 from plane.utils.budget_limits import budget_changed
 from plane.utils.budget_periods import TERMS, change_terms, planned_change, retainer_periods, start_line, stop_line
 from plane.utils.client_portal import person_name
+from plane.utils.invoice_locks import check_can_bill_otherwise, check_can_delete_line
 
 MAX_LINES = 200
 MAX_PLANNED_MINUTES = 60 * 100_000
@@ -224,6 +225,8 @@ class BudgetLineEndpoint(BudgetDetailView):
                 budget=self.detail_data(budget.id),
             )
         before = line_facts(line)
+        if any(data.get(name, getattr(line, name)) != getattr(line, name) for name in ("billing", "unit")):
+            check_can_bill_otherwise(line)
         if budget.kind == BudgetKind.RETAINER:
             today = self.day_there(budget)
             # A change that waits for next month is on the line already. In this month's history, this month counts
@@ -239,9 +242,10 @@ class BudgetLineEndpoint(BudgetDetailView):
     def change_one_off(self, budget, line, data):
         time = list(live_time().filter(service=line).values_list("minutes", "billable_minutes"))
         worked, billed = sum(minutes for minutes, _ in time), sum(minutes for _, minutes in time)
-        before = LineSums(line, worked, billed, self.today)
+        taken = taken_of([line.id])[line.id]
+        before = LineSums(line, worked, billed, self.today, taken=taken)
         fill_line(line, budget, data)
-        after = LineSums(line, worked, billed, self.today)
+        after = LineSums(line, worked, billed, self.today, taken=taken)
         # What the client pays for these hours. When that stays the same, what they use up can still change
         amount = "earned" if before.earned != after.earned else "used"
         old, new = getattr(before, amount), getattr(after, amount)
@@ -316,6 +320,7 @@ class BudgetLineEndpoint(BudgetDetailView):
         with transaction.atomic():
             budget = self.budget_to_change(budget_id, for_update=True)
             line = Service.objects.select_for_update().get(pk=line_id, budget=budget)
+            check_can_delete_line(line)
             if TimeEntry.objects.filter(service=line).exists():
                 refuse("This line has time on it. Close it instead, so nobody adds more.")
             if earlier_months(line, self.day_there(budget)).exists():

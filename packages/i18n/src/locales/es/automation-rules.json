@@ -124,7 +124,8 @@
       "deal": "Oportunidades",
       "time_entry": "Tiempo",
       "time_week": "Semanas de horas",
-      "clock": "Reloj"
+      "clock": "Reloj",
+      "invoice": "Facturas"
     },
     "when": {
       "work_item": {
@@ -167,7 +168,12 @@
         "sent": "Alguien envía su semana para aprobación",
         "approved": "Se aprueba una semana de horas"
       },
-      "clock": "A una hora fija"
+      "clock": "A una hora fija",
+      "invoice": {
+        "created": "Se crea una factura",
+        "sent": "Se envía una factura",
+        "opened": "Un cliente abre una factura"
+      }
     },
     "when_days": {
       "work_item": {
@@ -233,6 +239,9 @@
       "first_day": "Primer día de la semana",
       "is_billable": "Facturable",
       "text": "Texto",
+      "invoice_kind": "Tipo de documento",
+      "invoice_state": "Estado",
+      "total": "Total",
       "owner": "A cargo de",
       "stage": "Etapa",
       "expected_close": "Cierre previsto"
@@ -279,7 +288,15 @@
       "cancelled": "Cancelado",
       "on_track": "En buen camino",
       "at_risk": "En riesgo",
-      "off_track": "Con problemas"
+      "off_track": "Con problemas",
+      "invoice": "Factura",
+      "credit_note": "Factura rectificativa",
+      "draft": "Borrador",
+      "scheduled": "Programada",
+      "sent": "Enviada",
+      "partly_paid": "Pagada en parte",
+      "paid": "Pagada",
+      "credited": "Rectificada"
     },
     "role": {
       "assigned": "Las personas asignadas",
@@ -290,7 +307,8 @@
       "sent_by": "Quien envió la revisión",
       "author": "Quien escribió la última actualización",
       "person": "Quien registró el tiempo",
-      "owner": "La persona a cargo de la oportunidad"
+      "owner": "La persona a cargo de la oportunidad",
+      "invoice_owner": "Quien es responsable de la factura"
     },
     "day": {
       "ago": "{days, plural, one {hace # día} other {hace # días}}",
@@ -511,7 +529,9 @@
       "list": "Toda la lista",
       "count": "Cuántos hay",
       "new_item": "El elemento de trabajo creado en un paso anterior",
-      "new_item_link": "Enlace a ese elemento de trabajo"
+      "new_item_link": "Enlace a ese elemento de trabajo",
+      "number": "Número de factura",
+      "total": "Total"
     },
     "preview": {
       "title": "Vista previa",
@@ -812,6 +832,11 @@
         "title": "Revisar los días largos",
         "description": "Cuando alguien registre muchas horas de una vez, pedirle que lo revise.",
         "text": "Registró '{minutes}' minutos de una vez en '{name}'. ¿Es correcto?"
+      },
+      "invoice_opened": {
+        "title": "Saber cuándo un cliente abre una factura",
+        "description": "Cuando un cliente abra una factura, avisar a su responsable.",
+        "text": "'{client}' abrió la factura '{number}'."
       }
     },
     "field_of": {
@@ -823,6 +848,9 @@
       },
       "client_contact": {
         "name": "Nombre de la persona"
+      },
+      "invoice": {
+        "date": "Fecha de la factura"
       }
     }
   }

@@ -40,7 +40,11 @@
       "ask_to_reopen_budget": "Bitten Sie einen Admin, das Budget wieder zu öffnen, falls sie nicht stimmen.",
       "closed_month": "{period} ist abgeschlossen, daher bleiben die Stunden, wie sie sind.",
       "ask_to_change": "Bitten Sie einen Admin, sie zu ändern.",
-      "line_can_change": "Projekt, Arbeitselement und Position können Sie weiterhin ändern."
+      "line_can_change": "Projekt, Arbeitselement und Position können Sie weiterhin ändern.",
+      "invoiced_number": "Diese Zeit steht auf {number}. Nur die Notiz lässt sich noch ändern.",
+      "credit_first": "Schreiben Sie die Rechnung zuerst gut, falls die Stunden nicht stimmen.",
+      "invoiced": "Diese Zeit steht auf einer Rechnung, die Ihr Kunde hat. Nur die Notiz lässt sich noch ändern.",
+      "ask_if_wrong": "Wenden Sie sich an einen Admin, falls die Stunden nicht stimmen."
     },
     "timer": {
       "what": "Woran arbeiten Sie?",

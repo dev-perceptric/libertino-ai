@@ -77,6 +77,10 @@ export function WhatsLeft(props: Props) {
   const isPartlyOver = budget.over_minutes > 0 && (left_minutes ?? 0) >= 0;
   const hasMonths = Boolean(every && period) && hasHours(budget.periods);
   const hasWeeks = !every && used_minutes > 0 && budget.weeks.length > 0;
+  // Only there with money, and with invoices turned on
+  const invoicing = (["invoiced", "on_drafts", "to_invoice"] as const).flatMap((key) =>
+    Number(budget[key] ?? 0) ? [t(`invoices.budget.${key}`, { amount: formatMoney(budget[key] ?? "0", currency) })] : []
+  );
   const isOpen = lines.some((line) => line.billing === "hours" && line.quantity === null);
 
   const getStateText = (state: TRetainerState, length: TEvery) => {
@@ -293,6 +297,9 @@ export function WhatsLeft(props: Props) {
               </Answer>
             )}
           </div>
+        )}
+        {invoicing.length > 0 && (
+          <p className="text-body-sm-regular text-secondary tabular-nums">{invoicing.join(" · ")}</p>
         )}
         {budget.runs_out_on && (
           <p className="text-body-sm-regular text-secondary">

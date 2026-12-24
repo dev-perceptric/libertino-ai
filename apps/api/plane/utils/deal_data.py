@@ -19,7 +19,7 @@ from plane.utils import proposals
 from plane.utils.api import person_data, person_ref
 from plane.utils.client_portal import person_name
 from plane.utils.clients import clients_for
-from plane.utils.deal_rules import has_time, running_start
+from plane.utils.deal_rules import running_start, why_it_stays_won
 from plane.utils.deal_steps import DealTeam, next_step, step_order
 from plane.utils.deal_value import days_since, deal_value, money_text
 
@@ -167,7 +167,7 @@ class DealRows:
     def can_reopen(self, deal):
         if deal.stage.kind == StageKind.OPEN or not self.money.changes_deal(deal):
             return False
-        return deal.stage.kind == StageKind.LOST or not has_time(deal.budget)
+        return deal.stage.kind == StageKind.LOST or not why_it_stays_won(deal.budget)
 
     def _can_open_budget(self, deal):
         """After a win only its owner and people who see every budget can, not everyone on the deal."""

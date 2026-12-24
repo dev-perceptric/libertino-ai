@@ -28,7 +28,10 @@
       "approved": "{name} hat das genehmigt",
       "sent_back": "{name} hat das zurückgegeben",
       "withdrawn": "{name} hat das zurückgenommen",
-      "cancelled": "{name} hat das storniert"
+      "cancelled": "{name} hat das storniert",
+      "opened": "{name} hat das geöffnet",
+      "credited": "{name} hat das gutgeschrieben",
+      "scheduled": "{name} hat den Versand geplant"
     },
     "types": {
       "work_item": "Arbeitselemente",
@@ -47,6 +50,7 @@
       "time_off": "Abwesenheit",
       "report": "Berichte",
       "automation": "Automatisierungen",
+      "invoice": "Rechnungen",
       "deal": "Verkaufschancen",
       "budget": "Budgets",
       "time_entry": "Zeiteinträge",
@@ -57,6 +61,7 @@
       "default": "Erstellt, geändert oder gelöscht",
       "review": "An Kunden gesendet oder beantwortet",
       "client_contact": "Dem Portal beigetreten",
+      "invoice": "Erstellt, gesendet oder von einem Kunden geöffnet",
       "time_week": "Gesendet, genehmigt oder zurückgegeben"
     }
   }
