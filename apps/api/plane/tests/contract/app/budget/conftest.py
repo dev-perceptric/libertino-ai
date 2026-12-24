@@ -42,7 +42,7 @@ class Person(APIClient):
 
     def ok(self, method, path, data=None):
         response = self.call(method, path, data)
-        assert response.status_code in (200, 201, 204), response.data
+        assert response.status_code in (200, 201, 202, 204), response.data
         return response.data
 
     def make_budget(self, lines=(), **fields):

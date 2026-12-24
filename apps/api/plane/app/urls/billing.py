@@ -15,6 +15,15 @@ from plane.app.views.billing.line import (
     InvoiceOverEndpoint,
     InvoiceSeenEndpoint,
 )
+from plane.app.views.billing.payment import (
+    BulkPaymentsEndpoint,
+    MatchEndpoint,
+    PaymentAnswerEndpoint,
+    PaymentEndpoint,
+    PaymentsEndpoint,
+    UseCreditEndpoint,
+)
+from plane.app.views.billing.payment_account import PaymentAccountCheckEndpoint, PaymentAccountEndpoint
 from plane.app.views.billing.ready import ReadyDraftsEndpoint, ReadyEndpoint
 from plane.app.views.billing.send import (
     InvoiceEmailsEndpoint,
@@ -28,9 +37,16 @@ from plane.app.views.billing.settings import (
     TaxRateEndpoint,
     TaxRatesEndpoint,
 )
+from plane.app.views.billing.who_owes import (
+    InvoiceExportEndpoint,
+    InvoiceExportFileEndpoint,
+    InvoiceExportsEndpoint,
+    TotalsEndpoint,
+)
 
 WORKSPACE = "workspaces/<str:slug>/"
 INVOICE = f"{WORKSPACE}invoices/<uuid:invoice_id>/"
+PAYMENT = f"{INVOICE}payments/<uuid:payment_id>/"
 
 urlpatterns = [
     path(f"{WORKSPACE}billing-settings/", BillingSettingsEndpoint.as_view(), name="billing-settings"),
@@ -56,4 +72,20 @@ urlpatterns = [
     path(f"{INVOICE}credit/", InvoiceCreditEndpoint.as_view(), name="invoice-credit"),
     path(f"{INVOICE}fix/", InvoiceFixEndpoint.as_view(), name="invoice-fix"),
     path(f"{INVOICE}seen/", InvoiceSeenEndpoint.as_view(), name="invoice-seen"),
+    path(f"{INVOICE}payments/", PaymentsEndpoint.as_view(), name="invoice-payments"),
+    path(PAYMENT, PaymentEndpoint.as_view(), name="invoice-payment"),
+    path(f"{PAYMENT}answer/", PaymentAnswerEndpoint.as_view(), name="invoice-payment-answer"),
+    path(f"{INVOICE}use-credit/", UseCreditEndpoint.as_view(), name="invoice-use-credit"),
+    path(f"{WORKSPACE}invoices/totals/", TotalsEndpoint.as_view(), name="invoices-totals"),
+    path(f"{WORKSPACE}invoice-exports/", InvoiceExportsEndpoint.as_view(), name="invoice-exports"),
+    path(f"{WORKSPACE}invoice-exports/<uuid:export_id>/", InvoiceExportEndpoint.as_view(), name="invoice-export"),
+    path(
+        f"{WORKSPACE}invoice-exports/<uuid:export_id>/file/",
+        InvoiceExportFileEndpoint.as_view(),
+        name="invoice-export-file",
+    ),
+    path(f"{WORKSPACE}payments/match/", MatchEndpoint.as_view(), name="payments-match"),
+    path(f"{WORKSPACE}payments/bulk/", BulkPaymentsEndpoint.as_view(), name="payments-bulk"),
+    path(f"{WORKSPACE}payment-account/", PaymentAccountEndpoint.as_view(), name="payment-account"),
+    path(f"{WORKSPACE}payment-account/check/", PaymentAccountCheckEndpoint.as_view(), name="payment-account-check"),
 ]

@@ -5,6 +5,7 @@
 """Every address of billing, for everyone who shouldn't get in, and every id a body takes, from somewhere else."""
 
 import json
+from datetime import date
 from uuid import uuid4
 
 import pytest
@@ -17,9 +18,11 @@ from plane.db.models import (
     ClientContact,
     Invoice,
     InvoiceEmail,
+    InvoiceExport,
     InvoiceLine,
     InvoiceTime,
     Payment,
+    PaymentAccount,
     RecordActivity,
     TaxRate,
 )
@@ -36,6 +39,7 @@ from plane.tests.factories import (
     WorkspaceMemberFactory,
 )
 from plane.utils.modules import turn_on
+from plane.utils.payments import add_payment
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -43,8 +47,8 @@ MONEY = ("4321.00", "43.21", IBAN, "Northside BV")
 
 
 @pytest.fixture
-def scene(admin, item, bakery, ready, ws):
-    """A draft, one that was sent, and a tax rate."""
+def scene(admin, item, bakery, ready, ws, account):
+    """A draft, one that was sent, a tax rate, and a Stripe account."""
     books = Books(admin, item)
     books.budget({**HOURS, "price": "43.21"}).work(100 * HOUR)
     first = sent(admin, make(admin, bakery, pick(books)))
@@ -53,7 +57,14 @@ def scene(admin, item, bakery, ready, ws):
     books.work(HOUR, day=3)
     rate = TaxRate.objects.create(workspace=ws, name="High", percent=21)
     file = attach(draft, ws)
-    return {"books": books, "sent": first, "draft": draft, "rate": rate, "client": bakery, "file": file}
+    paid = add_payment(
+        Invoice.objects.get(pk=first["id"]),
+        **{"kind": "payment", "amount": 50, "date": date(2026, 12, 22), "how": "transfer", "by": admin.user},
+    )
+    found = {"books": books, "sent": first, "draft": draft, "rate": rate, "client": bakery, "file": file}
+    days = {"first_day": date(2026, 12, 1), "last_day": date(2026, 12, 22)}
+    export = InvoiceExport.objects.create(workspace=ws, made_by=admin.user, state="ready", asset=file, **days)
+    return {**found, "paid": paid, "export": export}
 
 
 def calls(scene):
@@ -65,6 +76,9 @@ def calls(scene):
     send = {**version, "total": draft["total"], "emails": ["books@bakery.test"]}
     row = {"client_id": client, "currency": "USD", "budget_ids": [str(books.line.budget_id)]}
     upload = {"name": "Terms.pdf", "type": "application/pdf", "size": 10}
+    typed = {"kind": "payment", "amount": "1.00", "date": "2026-12-22", "how": "cash"}
+    payment = f"{out}payments/{scene['paid'].id}/"
+    bank_line = {"date": "2026-12-22", "amount": "4321.00", "text": scene["sent"]["number"]}
     return [
         ("get", "billing-settings/", None),
         ("patch", "billing-settings/", {"legal_name": "Mine"}),
@@ -102,10 +116,31 @@ def calls(scene):
         ("post", f"{out}credit/", {"lines": [credited]}),
         ("post", f"{out}fix/", None),
         ("post", f"{base}seen/", version),
+        ("get", f"{out}payments/", None),
+        ("post", f"{out}payments/", typed),
+        ("patch", payment, {"amount": "1.00"}),
+        ("delete", payment, None),
+        ("post", f"{payment}answer/", {"answer": "to_pay"}),
+        ("post", f"{out}use-credit/", {"amount": "1.00"}),
+        ("get", "invoices/totals/", None),
+        ("post", "invoice-exports/", {"from": "2026-12-01", "to": "2026-12-31"}),
+        ("get", f"invoice-exports/{scene['export'].id}/", None),
+        ("get", f"invoice-exports/{scene['export'].id}/file/", None),
+        ("post", "payments/match/", {"currency": "USD", "lines": [bank_line]}),
+        ("post", "payments/bulk/", {"payments": [{**bank_line, "invoice_id": scene["sent"]["id"], "line": bank_line}]}),
+        ("get", "payment-account/", None),
+        ("post", "payment-account/", None),
+        ("patch", "payment-account/", {"allows_part": True}),
+        ("delete", "payment-account/", None),
+        ("post", "payment-account/check/", None),
     ]
 
 
-TABLES = (Invoice, InvoiceLine, InvoiceTime, InvoiceEmail, Payment, TaxRate, BillingSettings, RecordActivity)
+TABLES = (
+    *(Invoice, InvoiceLine, InvoiceTime, InvoiceEmail, Payment, TaxRate, BillingSettings, RecordActivity),
+    PaymentAccount,
+    InvoiceExport,
+)
 
 
 def everything(slug="northside"):
@@ -122,11 +157,18 @@ def test_the_bodies_are_right(scene, admin):
     """An admin can do each of these, so whoever is refused below is refused for who they are."""
     base = f"invoices/{scene['draft']['id']}/"
     # The file is there already, and no hours are over a ceiling
-    not_now = {("patch", f"{base}files/{scene['file'].id}/"): 404, ("post", f"{base}over/"): 400}
+    out = f"invoices/{scene['sent']['id']}/"
+    not_now = {
+        ("patch", f"{base}files/{scene['file'].id}/"): 404,
+        ("post", f"{base}over/"): 400,
+        # It's money that came in, and the client has no credit
+        ("post", f"{out}payments/{scene['paid'].id}/answer/"): 400,
+        ("post", f"{out}use-credit/"): 400,
+    }
     for method, path, data in calls(scene):
         with transaction.atomic():
             answer = admin.call(method, path, data)
-            expected = [not_now[method, path]] if (method, path) in not_now else [200, 201, 204, 302]
+            expected = [not_now[method, path]] if (method, path) in not_now else [200, 201, 202, 204, 302]
             assert answer.status_code in expected, (method, path, answer.data)
             transaction.set_rollback(True)
 
@@ -163,6 +205,7 @@ def test_someone_with_budgets_of_their_own(scene, person, web, admin):
         f"clients/{scene['client'].id}/billing/",
         "invoices/",
         "invoices/ready/",
+        "invoices/totals/",
     }
     for method, path, data in calls(scene):
         answer = own.call(method, path, data)
@@ -190,14 +233,18 @@ def elsewhere(scene):
 
 def test_every_endpoint_with_another_workspace(scene, elsewhere, admin):
     before = everything()
-    lists = {"billing-settings/", "tax-rates/", "invoices/", "invoices/ready/"}
+    lists = {"billing-settings/", "tax-rates/", "invoices/", "invoices/ready/", "invoices/totals/", "payment-account/"}
     for method, path, data in calls(scene):
         ours = Person(elsewhere.user).call(method, path, data)
         assert ours.status_code == 403, (method, path, ours.status_code)
         if path in lists and method != "post":
             continue
         theirs = elsewhere.call(method, path, data)
-        if path == "tax-rates/":
+        if path in ("tax-rates/", "payment-account/", "payment-account/check/", "invoice-exports/"):
+            continue
+        if path in ("payments/match/", "payments/bulk/"):
+            # A line of theirs that fits nothing
+            assert scene["sent"]["id"] not in str(theirs.data) and not theirs.data.get("recorded"), path
             continue
         assert theirs.status_code in (400, 404), (method, path, theirs.status_code)
     assert everything() == before

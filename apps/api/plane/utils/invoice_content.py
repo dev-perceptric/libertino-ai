@@ -13,10 +13,11 @@ from collections import defaultdict
 # Module imports
 from plane.db.models import BillingSettings, Budget, ClientSees, TimeEntry
 from plane.utils.billing import billing_settings, full_address
-from plane.utils.budget import round_money
+from plane.utils.budget import ZERO, round_money
 from plane.utils.client_portal import visible_client_items
 from plane.utils.invoice_files import file_refs
 from plane.utils.invoices import LiveDraft
+from plane.utils.payments import credit_of
 from plane.utils.portal_budget import client_time_data
 
 
@@ -29,16 +30,27 @@ def _day(value) -> str | None:
     return value.isoformat() if value else None
 
 
+def credit_for(invoice, total):
+    """What comes off an invoice from the client's credit when it's sent. ``total`` is what it comes to.
+
+    One that replaces another takes over what was paid on that one, so it leaves the credit alone.
+    """
+    if invoice.is_credit or invoice.replaces_id or not invoice.uses_credit or total <= 0:
+        return ZERO
+    return min(credit_of(invoice.client_id, invoice.currency), total)
+
+
 def draft_content(invoice, live: LiveDraft, settings: BillingSettings | None = None) -> dict:
-    return _content(invoice, live, "", invoice.date, invoice.due_date, settings)
+    credit = credit_for(invoice, live.total)
+    return _content(invoice, live, "", invoice.date, invoice.due_date, settings, credit)
 
 
-def frozen_content(invoice, live: LiveDraft, number, date, due_date, settings=None) -> dict:
-    """What's sent, with its number and dates."""
-    return _content(invoice, live, number, date, due_date, settings)
+def frozen_content(invoice, live: LiveDraft, number, date, due_date, settings=None, credit=ZERO) -> dict:
+    """What's sent, with its number and dates, and the ``credit`` that comes off."""
+    return _content(invoice, live, number, date, due_date, settings, credit)
 
 
-def _content(invoice, live, number, date, due_date, settings) -> dict:
+def _content(invoice, live, number, date, due_date, settings, credit) -> dict:
     settings = settings or billing_settings(invoice.workspace)
     client, currency = invoice.client, invoice.currency
     # A credit note says how much comes off. Its amounts are below zero everywhere else
@@ -99,6 +111,8 @@ def _content(invoice, live, number, date, due_date, settings) -> dict:
             for tax in live.taxes
         ],
         "total": amount(live.total),
+        # Only with credit. Invoices from before don't have these two either
+        **({"credit_used": amount(credit), "to_pay": amount(live.total - credit)} if credit else {}),
         "files": file_refs(invoice),
         "hours": None if invoice.is_credit else _hours(invoice, lines),
     }

@@ -143,6 +143,7 @@ REST_FRAMEWORK = {
         "ai": "20/minute",
         "invoice_link": "120/minute",
         "invoice_question": "5/hour",
+        "invoice_pay": "10/minute",
     },
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "DEFAULT_RENDERER_CLASSES": ("rest_framework.renderers.JSONRenderer",),
@@ -440,6 +441,8 @@ CELERY_IMPORTS = (
     "plane.bgtasks.time_task",
     "plane.bgtasks.deal_task",
     "plane.bgtasks.invoice_task",
+    "plane.bgtasks.stripe_task",
+    "plane.bgtasks.invoice_export_task",
 )
 
 FILE_SIZE_LIMIT = int(os.environ.get("FILE_SIZE_LIMIT", 5242880))
