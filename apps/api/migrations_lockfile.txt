@@ -1,9 +1,1 @@
-# Latest migration of every Plane app. `python manage.py makemigrations` rewrites
-# this file; never edit it by hand.
-#
-# A merge conflict here means another PR added a migration to the same app first:
-# merge preview, delete your migration, and run makemigrations again.
-
-db: 0158_budgets_3_costs_expenses_hours
-
-license: 0006_instance_is_current_version_deprecated
+db: 0159_invoiced_expenses

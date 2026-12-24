@@ -52,7 +52,7 @@ from plane.utils.budget import (
     unit_minutes,
     usual_of,
 )
-from plane.utils.expense_sums import ExpenseSums, expense_rows, expense_sums
+from plane.utils.expense_sums import expense_rows, expense_sums
 from plane.utils.invoice_locks import invoiced_months, refuse
 from plane.utils.registry import PERIOD_CLOSE_CHECKS, load
 from plane.utils.rollover import Hours, Terms, carry_on
