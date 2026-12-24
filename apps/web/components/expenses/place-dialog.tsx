@@ -110,7 +110,7 @@ const PlaceForm = observer(function PlaceForm(props: Props) {
           </DialogHeading>
         </DialogHeader>
         <DialogBody tabIndex={0}>
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-5 [&_.min-w-72]:min-w-0">
             <SelectField
               size="lg"
               label={t("budgets.list.name")}

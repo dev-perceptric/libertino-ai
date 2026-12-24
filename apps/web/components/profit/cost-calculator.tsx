@@ -47,7 +47,7 @@ export function CostCalculator(props: Props) {
   });
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg bg-layer-1 p-4">
+    <div className="flex flex-col gap-3 rounded-lg bg-layer-1 p-4 [&_.min-w-72]:min-w-0">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <InputField
           size="md"

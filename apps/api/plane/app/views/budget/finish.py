@@ -29,8 +29,8 @@ from plane.utils.finishing import (
 from plane.utils.invoiced import knows_invoices
 
 MAX_BUDGETS = 100
-GONE = "budget_actions.refused.gone"
-DENIED = "budget_actions.refused.denied"
+GONE = {"text_key": "budget_actions.refused.gone"}
+DENIED = {"text_key": "budget_actions.refused.denied"}
 
 
 class DaySerializer(serializers.Serializer):

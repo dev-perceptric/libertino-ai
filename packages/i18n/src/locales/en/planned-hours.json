@@ -4,7 +4,7 @@
     "of": "{worked} of {planned}",
     "worked": "{worked} worked",
     "over": "{hours} over",
-    "split": "{own} here, {rest} in sub-items",
+    "split": "{own} here, {rest} in sub-work items",
     "over_sold": "Work items plan {hours} more than was sold",
     "add": "Add",
     "invalid": "Type hours, such as 8, 7.5 or 7h 30m.",

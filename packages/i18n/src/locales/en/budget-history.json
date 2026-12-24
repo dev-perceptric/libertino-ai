@@ -59,7 +59,11 @@
       "correction": "the hours carried into {period} for {name}",
       "correction_note": "why the hours of {name} for {period} were corrected"
     },
-    "moved": "{entries, plural, one {# entry} other {# entries}} ({hours}), {expenses, plural, one {# expense} other {# expenses}}",
+    "line_added": "{name} added the line {line}",
+    "line_removed": "{name} took the line {line} off this budget",
+    "moved": "{name} moved {things} to the line {line}",
+    "moved_entries": "{count, plural, one {# entry} other {# entries}} ({hours})",
+    "moved_expenses": "{count, plural, one {# expense} other {# expenses}}",
     "nothing_more": "nothing more from {date}"
   }
 }

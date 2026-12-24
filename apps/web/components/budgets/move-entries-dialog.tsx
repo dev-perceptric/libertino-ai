@@ -67,7 +67,9 @@ const MoveForm = observer(function MoveForm(props: Props) {
   // derived values
   const target = isElsewhere ? other : budget;
   const lines = target?.lines.filter(({ is_closed }) => !is_closed);
-  const lineId = pickedLine ?? (lines?.length === 1 ? lines[0].id : null);
+  // Expenses belong on a line for costs, so the only one there is picked already
+  const fitting = kind === "expenses" ? lines?.filter(({ billing }) => billing === "cost") : lines;
+  const lineId = pickedLine ?? (fitting?.length === 1 ? fitting[0].id : null);
   const line = lines?.find(({ id }) => id === lineId);
   const budgets = (data?.budgets ?? []).filter(
     ({ id, can_edit, state, client_id, currency }) =>
@@ -133,7 +135,7 @@ const MoveForm = observer(function MoveForm(props: Props) {
           </DialogHeading>
         </DialogHeader>
         <DialogBody tabIndex={0}>
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-5 [&_.min-w-72]:min-w-0">
             <SelectField
               size="lg"
               label={t("budgets.list.name")}

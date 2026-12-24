@@ -300,7 +300,8 @@ export const ExpenseForm = observer(function ExpenseForm(props: Props) {
           </DialogHeading>
         </DialogHeader>
         <DialogBody tabIndex={0}>
-          <div className="flex flex-col gap-5">
+          {/* A picker is 288px at least by itself, more than there is next to another field */}
+          <div className="flex flex-col gap-5 [&_.min-w-72]:min-w-0">
             <ReceiptField
               file={file}
               savedUrl={
@@ -345,7 +346,7 @@ export const ExpenseForm = observer(function ExpenseForm(props: Props) {
               error={errors.vendor}
               onChange={(e) => change({ vendor: e.target.value })}
             />
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-3">
+            <div className="grid grid-cols-1 gap-x-3 gap-y-5 sm:grid-cols-2">
               {renderNumber("amount", t("expenses.fields.amount"))}
               <CurrencySelect
                 label={t("budgets.list.currency")}

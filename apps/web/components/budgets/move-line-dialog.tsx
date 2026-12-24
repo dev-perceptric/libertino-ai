@@ -23,12 +23,12 @@ import {
 import { SelectField } from "@makeplane/propel/components/select-field";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
-import type { TBudgetDetail, TBudgetLine } from "@plane/types";
+import type { TBudgetDetail, TBudgetLine, TMovePreview } from "@plane/types";
 // components
 import { showTimeError, useDuration } from "@/components/time-tracking/helper";
 // hooks
 import { useAppRouter } from "@/hooks/use-app-router";
-import { BUDGET_KEY, useBudgetReader, useBudgets } from "@/hooks/use-budgets";
+import { useBudgetReader, useBudgets } from "@/hooks/use-budgets";
 import { useReloadTime } from "@/hooks/use-time-tracking";
 // services
 import { BudgetService } from "@/services/budget.service";
@@ -51,7 +51,7 @@ const MoveLineForm = observer(function MoveLineForm(props: Props & { onNew: () =
   const reload = useReloadTime();
   const { data } = useBudgets(workspaceSlug);
   const { data: preview, error } = useSWR(
-    targetId ? `${BUDGET_KEY}_MOVE_${line.id}_${targetId}` : null,
+    targetId ? `MOVE_LINE_${line.id}_${targetId}` : null,
     () => budgetService.moveLinePreview(workspaceSlug, budget.id, line.id, targetId ?? ""),
     { shouldRetryOnError: false }
   );
@@ -93,13 +93,19 @@ const MoveLineForm = observer(function MoveLineForm(props: Props & { onNew: () =
     void reload();
   };
 
+  const getAlong = ({ entries, minutes, expenses }: TMovePreview) => {
+    const hours = formatDuration(minutes);
+    if (entries && expenses) return t("budget_actions.move_line.along", { entries, hours, expenses });
+    if (entries) return t("budget_actions.move_line.along_entries", { count: entries, hours });
+    if (expenses) return t("budget_actions.move_line.along_expenses", { count: expenses });
+    return t("budget_actions.move_line.along_nothing");
+  };
+
   const getEffects = () => {
     if (!preview || !target) return [];
-    const { entries, minutes, expenses, outside_dates, unlinked_work_items } = preview;
+    const { outside_dates, unlinked_work_items } = preview;
     return [
-      entries || expenses
-        ? t("budget_actions.move_line.along", { entries, hours: formatDuration(minutes), expenses })
-        : t("budget_actions.move_line.along_nothing"),
+      getAlong(preview),
       outside_dates > 0 && t("budget_actions.move_line.outside", { count: outside_dates, budget: target.name }),
       unlinked_work_items > 0 &&
         t("budget_actions.move_line.unlinked", { count: unlinked_work_items, budget: target.name }),
@@ -115,7 +121,7 @@ const MoveLineForm = observer(function MoveLineForm(props: Props & { onNew: () =
           </DialogHeading>
         </DialogHeader>
         <DialogBody tabIndex={0}>
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 [&_.min-w-72]:min-w-0">
             {targets?.length === 0 ? (
               <p className="text-body-sm-regular text-secondary">
                 {t("budget_actions.move_line.none", { client: budget.client_name, currency: budget.currency })}
