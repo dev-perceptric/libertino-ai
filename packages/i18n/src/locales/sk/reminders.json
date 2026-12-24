@@ -28,8 +28,10 @@
       "after": "dní po splatnosti",
       "days_wrong": "Zadajte celé číslo, najviac 30 pred alebo 120 po.",
       "subject": "Predmet",
+      "subject_required": "Vyplňte predmet.",
       "text": "Text",
       "text_required": "Vyplňte predmet a text.",
+      "body_required": "Vyplňte text.",
       "words": "Môžete použiť {words}. Doplníme skutočné údaje.",
       "add_step": "Pridať upomienku",
       "remove_step": "Odobrať upomienku {number}",
@@ -99,7 +101,10 @@
       "title": "{count, plural, one {Čaká na vás # upomienka} few {Čakajú na vás # upomienky} many {Čaká na vás # upomienky} other {Čaká na vás # upomienok}}",
       "row": "{client}, otvorené {amount}",
       "send": "Odoslať upomienku k {number}",
-      "skip": "Preskočiť upomienku k {number}"
+      "skip": "Preskočiť upomienku k {number}",
+      "skip_title": "Preskočiť upomienku k {number}?",
+      "skipped": "Upomienka je preskočená",
+      "none": "Žiadne upomienky na vás nečakajú."
     },
     "moment": {
       "on": "V deň splatnosti",

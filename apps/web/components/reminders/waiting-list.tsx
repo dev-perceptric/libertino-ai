@@ -4,13 +4,15 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
+import { ConfirmDialog } from "@plane/blocks/dialog";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { TWaitingReminder } from "@plane/types";
+import { cn } from "@plane/utils";
 // components
 import { useMoney } from "@/components/budgets/helper";
 import { useShowProblem } from "@/components/invoices/helper";
@@ -26,36 +28,73 @@ type TAction = "send" | "skip";
 export function WaitingList({ workspaceSlug }: { workspaceSlug: string }) {
   // states
   const [busy, setBusy] = useState<{ id: string; action: TAction } | undefined>();
+  const [hasActed, setHasActed] = useState(false);
+  const [skipping, setSkipping] = useState<TWaitingReminder | undefined>();
+  // The row that comes after the one that went, for the keyboard. Empty: the heading
+  const [next, setNext] = useState<{ id?: string } | undefined>();
+  // refs
+  const sectionRef = useRef<HTMLElement>(null);
   // hooks
   const { data, mutate } = useWaitingReminders(workspaceSlug);
   const { t } = useTranslation();
   const formatMoney = useMoney();
   const getMoment = useReminderMoment();
   const showProblem = useShowProblem();
-  if (!data?.results.length) return null;
+
+  useEffect(() => {
+    if (!next || skipping) return;
+    const row = sectionRef.current?.querySelector<HTMLElement>(`[data-reminder="${next.id}"] a`);
+    (row ?? sectionRef.current?.querySelector<HTMLElement>("h2"))?.focus();
+    setNext(undefined);
+  }, [next, skipping]);
+
+  // Once they did the last one, it says so instead of leaving a gap
+  if (!data || (!data.results.length && !hasActed)) return null;
 
   const act = async ({ id, invoice_id }: TWaitingReminder, action: TAction) => {
     setBusy({ id, action });
+    const position = data.results.findIndex((row) => row.id === id);
+    const after = data.results[position + 1] ?? data.results[position - 1];
+    let isDone = false;
     try {
       await remindersService.changeOne(workspaceSlug, invoice_id, id, action, today());
-      if (action === "send") setToast({ type: "success", title: t("invoice_reminders.invoice.sent") });
+      isDone = true;
+      setHasActed(true);
+      const title = t(action === "send" ? "invoice_reminders.invoice.sent" : "invoice_reminders.waiting.skipped");
+      setToast({ type: "success", title });
     } catch (problem) {
       showProblem(problem, t("invoice_reminders.invoice.failed"));
     }
     await mutate();
     setBusy(undefined);
+    setSkipping(undefined);
+    if (isDone) setNext({ id: after?.id });
   };
 
   return (
-    <section aria-labelledby="waiting-reminders" className="flex flex-col rounded-lg border border-subtle">
-      <h2 id="waiting-reminders" className="px-4 pt-3 pb-1 text-body-sm-semibold text-primary">
-        {t("invoice_reminders.waiting.title", { count: data.total })}
+    <section
+      ref={sectionRef}
+      aria-labelledby="waiting-reminders"
+      className="flex flex-col rounded-lg border border-subtle"
+    >
+      <h2
+        id="waiting-reminders"
+        tabIndex={-1}
+        className={cn(
+          "rounded-lg px-4 text-primary outline-none focus-visible:ring-2 focus-visible:ring-accent-strong",
+          {
+            "pt-3 pb-1 text-body-sm-semibold": data.total > 0,
+            "py-3 text-body-xs-regular": !data.total,
+          }
+        )}
+      >
+        {data.total ? t("invoice_reminders.waiting.title", { count: data.total }) : t("invoice_reminders.waiting.none")}
       </h2>
       <ul className="flex flex-col divide-y divide-subtle">
         {data.results.map((reminder) => {
           const { id, invoice_id, number, client_name, left, currency, days, subject, text } = reminder;
           return (
-            <li key={id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+            <li key={id} data-reminder={id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
               <span className="flex min-w-48 flex-1 flex-col gap-0.5">
                 <Link
                   href={`/${workspaceSlug}/invoices/${invoice_id}/`}
@@ -90,9 +129,8 @@ export function WaitingList({ workspaceSlug }: { workspaceSlug: string }) {
                   stretch="auto"
                   label={t("invoice_reminders.invoice.skip")}
                   aria-label={t("invoice_reminders.waiting.skip", { number })}
-                  loading={busy?.id === id && busy.action === "skip"}
                   disabled={Boolean(busy)}
-                  onClick={() => void act(reminder, "skip")}
+                  onClick={() => setSkipping(reminder)}
                 />
               </span>
               <details className="w-full text-body-xs-regular text-secondary">
@@ -108,6 +146,22 @@ export function WaitingList({ workspaceSlug }: { workspaceSlug: string }) {
           );
         })}
       </ul>
+      <ConfirmDialog
+        isOpen={Boolean(skipping)}
+        variant="primary"
+        title={t("invoice_reminders.waiting.skip_title", { number: skipping?.number ?? "" })}
+        content={t("invoice_reminders.invoice.skip_description")}
+        primaryButtonText={{
+          loading: t("invoice_reminders.invoice.skip"),
+          default: t("invoice_reminders.invoice.skip"),
+        }}
+        secondaryButtonText={t("client_portal.common.cancel")}
+        isSubmitting={busy?.action === "skip"}
+        handleClose={() => setSkipping(undefined)}
+        handleSubmit={async () => {
+          if (skipping) await act(skipping, "skip");
+        }}
+      />
     </section>
   );
 }

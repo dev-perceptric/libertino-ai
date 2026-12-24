@@ -28,8 +28,10 @@
       "after": "일 후(결제 기한 기준)",
       "days_wrong": "정수를 입력하세요. 기한 30일 전부터 120일 후까지입니다.",
       "subject": "제목",
+      "subject_required": "제목을 입력하세요.",
       "text": "본문",
       "text_required": "제목과 본문을 입력하세요.",
+      "body_required": "본문을 입력하세요.",
       "words": "{words}을(를) 사용할 수 있습니다. 실제 내용은 자동으로 채워집니다.",
       "add_step": "알림 추가",
       "remove_step": "알림 {number} 삭제",
@@ -99,7 +101,10 @@
       "title": "{count, plural, one {알림 #건이 확인을 기다리고 있습니다} other {알림 #건이 확인을 기다리고 있습니다}}",
       "row": "{client}, 미결제 {amount}",
       "send": "{number} 알림 보내기",
-      "skip": "{number} 알림 건너뛰기"
+      "skip": "{number} 알림 건너뛰기",
+      "skip_title": "{number} 알림을 건너뛸까요?",
+      "skipped": "알림을 건너뛰었습니다",
+      "none": "기다리는 알림이 없습니다."
     },
     "moment": {
       "on": "결제 기한 당일",

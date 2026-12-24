@@ -73,6 +73,7 @@
       "remove": "Odobrať",
       "remove_title": "Odobrať túto položku?",
       "remove_description": "Faktúra sa vráti k tomu, čo zostáva bez nej. Preskočené upomienky sa nevrátia.",
+      "remove_promised": "Sumu {amount} už nevrátite. {client} si ju nechá ako kredit na ďalšiu faktúru.",
       "use_credit": "Použiť kredit klienta {amount}",
       "page_open": "Klient má práve otvorenú platobnú stránku.",
       "kinds": {
@@ -146,7 +147,8 @@
     },
     "draft": {
       "credit": "Odpočítať z kreditu klienta",
-      "credit_hint": "{client} má u vás {amount}."
+      "credit_hint": "{client} má u vás {amount}.",
+      "credit_unseen": "Pri odoslaní sa môže odpočítať kredit klienta {client}."
     },
     "document": {
       "total_before": "Spolu",
@@ -174,9 +176,10 @@
     "plan": {
       "title": "Platobný plán",
       "paid": "Zaplatené",
+      "invoiced": "Fakturované",
       "on": "Dňa {date}",
       "milestone": "Keď bude hotové: {milestone}",
-      "later": "Neskôr"
+      "later": "Dostanete na to faktúru"
     },
     "bank": {
       "action": "Zaznamenať z banky",
@@ -226,6 +229,7 @@
       "to_invoices": "Prejsť na faktúry",
       "all_text": "Celý text",
       "other_invoice": "Vybrať inú faktúru",
+      "back_to_matches": "Späť na návrh",
       "no_text": "Bez popisu",
       "other_file": "Vybrať iný súbor",
       "paste_instead": "Namiesto toho vložiť riadky",
@@ -261,6 +265,7 @@
       "dispute_lost": "Banka klienta si nechala {amount} za {number}. Je to stále na zaplatenie?",
       "part_ready": "Koncept na {amount} pre {budget} je pripravený",
       "part_does_not_fit": "{part} v {budget} je {amount}, ale na fakturáciu zostáva iba {left}. Zmeňte plán.",
+      "plan_does_not_add_up": "Súčet častí pre {line} v {budget} je {parts} a cena je {price}. Zmeňte plán.",
       "part_waits": "Míľnik pre {part} v {budget} už neexistuje. Vyberte v pláne iný okamih.",
       "retainer_draft": "Faktúra {budget} za obdobie {period} je koncept",
       "not_extra": "{amount} za hodiny navyše v {budget} za obdobie {period} už nie sú navyše. Sú na {number}.",

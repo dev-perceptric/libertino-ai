@@ -28,8 +28,10 @@
       "after": "dní po splatnosti",
       "days_wrong": "Zadejte celé číslo, nejvýš 30 před nebo 120 po.",
       "subject": "Předmět",
+      "subject_required": "Vyplňte předmět.",
       "text": "Text",
       "text_required": "Vyplňte předmět a text.",
+      "body_required": "Vyplňte text.",
       "words": "Můžete použít {words}. Doplníme skutečné údaje.",
       "add_step": "Přidat upomínku",
       "remove_step": "Odebrat upomínku {number}",
@@ -99,7 +101,10 @@
       "title": "{count, plural, one {Čeká na vás # upomínka} few {Čekají na vás # upomínky} many {Čeká na vás # upomínky} other {Čeká na vás # upomínek}}",
       "row": "{client}, otevřeno {amount}",
       "send": "Odeslat upomínku k {number}",
-      "skip": "Přeskočit upomínku k {number}"
+      "skip": "Přeskočit upomínku k {number}",
+      "skip_title": "Přeskočit upomínku k {number}?",
+      "skipped": "Upomínka je přeskočená",
+      "none": "Žádné upomínky na vás nečekají."
     },
     "moment": {
       "on": "V den splatnosti",

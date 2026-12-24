@@ -49,6 +49,7 @@
     },
     "plan": {
       "action": "Rencanakan pembayaran",
+      "action_for": "Rencanakan pembayaran untuk {name}",
       "change": "Ubah rencana",
       "title": "Pembayaran untuk {name}",
       "description": "Bagi {amount} menjadi beberapa bagian. Setiap bagian punya fakturnya sendiri.",

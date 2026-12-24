@@ -28,8 +28,10 @@
       "after": "jours après l’échéance",
       "days_wrong": "Indiquez un nombre entier, jusqu’à 30 avant ou 120 après.",
       "subject": "Objet",
+      "subject_required": "Indiquez un objet.",
       "text": "Texte",
       "text_required": "Indiquez un objet et un texte.",
+      "body_required": "Indiquez un texte.",
       "words": "Vous pouvez utiliser {words}. Nous mettons les vraies valeurs.",
       "add_step": "Ajouter un rappel",
       "remove_step": "Retirer le rappel {number}",
@@ -99,7 +101,10 @@
       "title": "{count, plural, one {# rappel vous attend} many {# rappels vous attendent} other {# rappels vous attendent}}",
       "row": "{client}, {amount} à payer",
       "send": "Envoyer le rappel pour {number}",
-      "skip": "Ignorer le rappel pour {number}"
+      "skip": "Ignorer le rappel pour {number}",
+      "skip_title": "Ignorer le rappel pour {number} ?",
+      "skipped": "Le rappel est ignoré",
+      "none": "Aucun rappel ne vous attend."
     },
     "moment": {
       "on": "Le jour de l’échéance",

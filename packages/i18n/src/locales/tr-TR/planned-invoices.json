@@ -49,6 +49,7 @@
     },
     "plan": {
       "action": "Ödemeleri planla",
+      "action_for": "{name} için ödemeleri planla",
       "change": "Planı değiştir",
       "title": "{name} için ödemeler",
       "description": "{amount} tutarını parçalara bölün. Her parçanın kendi faturası olur.",

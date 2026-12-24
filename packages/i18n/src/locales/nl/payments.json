@@ -73,6 +73,7 @@
       "remove": "Verwijderen",
       "remove_title": "Dit verwijderen?",
       "remove_description": "De factuur gaat terug naar wat er zonder dit nog openstaat. Overgeslagen herinneringen komen niet terug.",
+      "remove_promised": "Je geeft {amount} niet meer terug. {client} houdt het als tegoed voor een volgende factuur.",
       "use_credit": "Hun tegoed van {amount} gebruiken",
       "page_open": "De klant heeft de betaalpagina nu open.",
       "kinds": {
@@ -146,7 +147,8 @@
     },
     "draft": {
       "credit": "Hun tegoed eraf halen",
-      "credit_hint": "{client} heeft {amount} tegoed bij je."
+      "credit_hint": "{client} heeft {amount} tegoed bij je.",
+      "credit_unseen": "Het tegoed van {client} kan eraf gaan als je dit verstuurt."
     },
     "document": {
       "total_before": "Totaal",
@@ -174,9 +176,10 @@
     "plan": {
       "title": "Betaalplan",
       "paid": "Betaald",
+      "invoiced": "Gefactureerd",
       "on": "Op {date}",
       "milestone": "Als {milestone} klaar is",
-      "later": "Later"
+      "later": "Je krijgt er een factuur voor"
     },
     "bank": {
       "action": "Vastleggen vanuit de bank",
@@ -226,6 +229,7 @@
       "to_invoices": "Naar Facturen",
       "all_text": "Alle tekst",
       "other_invoice": "Een andere factuur kiezen",
+      "back_to_matches": "Terug naar het voorstel",
       "no_text": "Geen omschrijving",
       "other_file": "Een ander bestand kiezen",
       "paste_instead": "In plaats daarvan regels plakken",
@@ -261,6 +265,7 @@
       "dispute_lost": "Hun bank heeft {amount} gehouden voor {number}. Moet dat nog betaald worden?",
       "part_ready": "Een concept van {amount} voor {budget} is klaar",
       "part_does_not_fit": "{part} van {budget} is {amount}, maar er is nog maar {left} te factureren. Wijzig het plan.",
+      "plan_does_not_add_up": "De delen van {line} in {budget} zijn samen {parts}, en de prijs is {price}. Wijzig het plan.",
       "part_waits": "De mijlpaal van {part} in {budget} is weg. Kies een ander moment in het plan.",
       "retainer_draft": "De factuur van {budget} voor {period} is een concept",
       "not_extra": "{amount} aan extra uren op {budget} voor {period} is niet meer extra. Het staat op {number}.",

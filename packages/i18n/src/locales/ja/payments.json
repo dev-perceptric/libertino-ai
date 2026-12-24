@@ -73,6 +73,7 @@
       "remove": "削除",
       "remove_title": "これを削除しますか？",
       "remove_description": "請求書は、これを除いた未払い額に戻ります。スキップしたリマインダーは戻りません。",
+      "remove_promised": "{amount}は返金されなくなります。{client}の次回の請求書に使えるクレジットとして残ります。",
       "use_credit": "クライアントのクレジット{amount}を使う",
       "page_open": "クライアントが今、支払いページを開いています。",
       "kinds": {
@@ -146,7 +147,8 @@
     },
     "draft": {
       "credit": "クライアントのクレジットから差し引く",
-      "credit_hint": "{client}のクレジット残高は{amount}です。"
+      "credit_hint": "{client}のクレジット残高は{amount}です。",
+      "credit_unseen": "送信時に{client}のクレジットが差し引かれることがあります。"
     },
     "document": {
       "total_before": "合計",
@@ -174,9 +176,10 @@
     "plan": {
       "title": "支払いプラン",
       "paid": "支払い済み",
+      "invoiced": "請求済み",
       "on": "{date}",
       "milestone": "「{milestone}」が完了したとき",
-      "later": "あとで"
+      "later": "後日、請求書が届きます"
     },
     "bank": {
       "action": "銀行の明細から記録",
@@ -226,6 +229,7 @@
       "to_invoices": "請求書へ移動",
       "all_text": "摘要の全文",
       "other_invoice": "別の請求書を選ぶ",
+      "back_to_matches": "候補に戻る",
       "no_text": "摘要なし",
       "other_file": "別のファイルを選ぶ",
       "paste_instead": "代わりに行を貼り付ける",
@@ -261,6 +265,7 @@
       "dispute_lost": "クライアントの銀行が{number}の{amount}を引き取りました。まだ支払いが必要ですか？",
       "part_ready": "{budget}の{amount}の下書きができました",
       "part_does_not_fit": "{budget}の「{part}」は{amount}ですが、請求できるのは残り{left}です。プランを変更してください。",
+      "plan_does_not_add_up": "{budget}の「{line}」の分割の合計は{parts}ですが、価格は{price}です。プランを変更してください。",
       "part_waits": "{budget}の「{part}」のマイルストーンがなくなりました。プランで別の時期を選んでください。",
       "retainer_draft": "{budget}の{period}分の請求書は下書きです",
       "not_extra": "{budget}の{period}分の追加の時間{amount}は、追加ではなくなりました。{number}に含まれています。",

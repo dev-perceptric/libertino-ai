@@ -49,6 +49,7 @@
     },
     "plan": {
       "action": "Zahlungen planen",
+      "action_for": "Zahlungen für {name} planen",
       "change": "Plan ändern",
       "title": "Zahlungen für {name}",
       "description": "Teilen Sie {amount} auf. Jeder Teil bekommt eine eigene Rechnung.",

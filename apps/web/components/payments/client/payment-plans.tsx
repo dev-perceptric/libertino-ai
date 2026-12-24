@@ -28,8 +28,9 @@ export function PortalPaymentPlans() {
   );
   if (!data?.results.length) return null;
 
-  const getMoment = ({ is_paid, on, milestone }: TPart): string => {
+  const getMoment = ({ is_paid, invoice_id, on, milestone }: TPart): string => {
     if (is_paid) return t("payments.plan.paid");
+    if (invoice_id) return t("payments.plan.invoiced");
     if (on) return t("payments.plan.on", { date: formatDay(on) });
     return milestone ? t("payments.plan.milestone", { milestone }) : t("payments.plan.later");
   };

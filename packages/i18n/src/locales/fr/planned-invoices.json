@@ -49,6 +49,7 @@
     },
     "plan": {
       "action": "Planifier les paiements",
+      "action_for": "Planifier les paiements pour {name}",
       "change": "Modifier l’échéancier",
       "title": "Paiements pour {name}",
       "description": "Répartissez {amount} en plusieurs parties. Chaque partie a sa propre facture.",

@@ -94,7 +94,8 @@ const PlanForm = observer(function PlanForm(props: TFormProps & { plan: TPayment
       }),
     { keepPreviousData: true, shouldRetryOnError: false }
   );
-  const isFresh = settled === asked && !isLoading;
+  // While an amount is empty, what was worked out before says nothing
+  const isFresh = asked !== undefined && settled === asked && !isLoading;
   const fits = Boolean(isFresh && worked?.adds_up);
 
   const change = (key: string, data: Partial<TDraftPart>) => {
@@ -164,6 +165,7 @@ const PlanForm = observer(function PlanForm(props: TFormProps & { plan: TPayment
   };
 
   const renderSum = () => {
+    if (!payload) return t("payments.record.amount_required");
     if (!worked || !isFresh || checkError) return checkError?.error;
     if (worked.adds_up) return t("planned_invoices.plan.adds_up", { amount: formatMoney(price, currency) });
     const difference = Number(worked.difference);

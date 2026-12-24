@@ -28,8 +28,10 @@
       "after": "zile după scadență",
       "days_wrong": "Introduceți un număr întreg, până la 30 înainte sau 120 după.",
       "subject": "Subiect",
+      "subject_required": "Introduceți un subiect.",
       "text": "Text",
       "text_required": "Introduceți un subiect și un text.",
+      "body_required": "Introduceți un text.",
       "words": "Puteți folosi {words}. Noi punem datele reale.",
       "add_step": "Adăugați un memento",
       "remove_step": "Eliminați mementoul {number}",
@@ -99,7 +101,10 @@
       "title": "{count, plural, one {# memento vă așteaptă} few {# mementouri vă așteaptă} other {# de mementouri vă așteaptă}}",
       "row": "{client}, {amount} de plată",
       "send": "Trimiteți mementoul pentru {number}",
-      "skip": "Săriți mementoul pentru {number}"
+      "skip": "Săriți mementoul pentru {number}",
+      "skip_title": "Săriți mementoul pentru {number}?",
+      "skipped": "Mementoul este sărit",
+      "none": "Niciun memento nu vă așteaptă."
     },
     "moment": {
       "on": "În ziua scadenței",

@@ -28,8 +28,10 @@
       "after": "dagen na de vervaldatum",
       "days_wrong": "Vul een heel getal in, tot 30 ervoor of 120 erna.",
       "subject": "Onderwerp",
+      "subject_required": "Vul een onderwerp in.",
       "text": "Tekst",
       "text_required": "Vul een onderwerp en een tekst in.",
+      "body_required": "Vul een tekst in.",
       "words": "Je kunt {words} gebruiken. Wij vullen de echte gegevens in.",
       "add_step": "Een herinnering toevoegen",
       "remove_step": "Herinnering {number} verwijderen",
@@ -99,7 +101,10 @@
       "title": "{count, plural, one {# herinnering wacht op je} other {# herinneringen wachten op je}}",
       "row": "{client}, {amount} open",
       "send": "De herinnering voor {number} versturen",
-      "skip": "De herinnering voor {number} overslaan"
+      "skip": "De herinnering voor {number} overslaan",
+      "skip_title": "De herinnering voor {number} overslaan?",
+      "skipped": "De herinnering is overgeslagen",
+      "none": "Er wachten geen herinneringen op je."
     },
     "moment": {
       "on": "Op de vervaldatum",

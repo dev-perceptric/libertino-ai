@@ -290,6 +290,11 @@ const Details = observer(function Details({ draft }: { draft: TDraft }) {
           onCheckedChange={(uses_credit) => void updateOrTell({ uses_credit })}
         />
       )}
+      {invoice.may_use_credit && invoice.client_credit === null && (
+        <p className="text-body-xs-regular text-secondary">
+          {t("payments.draft.credit_unseen", { client: invoice.client_name })}
+        </p>
+      )}
       {isInvoice && invoice.lines.some(({ is_hours }) => is_hours) && (
         <SwitchField
           size="md"

@@ -121,7 +121,7 @@ function PlanForm({ workspaceSlug, plan, usual, onSaved, onClose }: TFormProps) 
 
   const renderStep = (step: TDraftStep, index: number) => {
     const days = readStepDays(step);
-    const isEmpty = !step.subject.trim() || !step.text.trim();
+    const [hasSubject, hasText] = [Boolean(step.subject.trim()), Boolean(step.text.trim())];
     const title = t("invoice_reminders.plan.step", { number: index + 1 });
     return (
       <fieldset key={step.key} className="flex min-w-0 flex-col gap-3 rounded-lg border border-subtle p-4">
@@ -150,7 +150,7 @@ function PlanForm({ workspaceSlug, plan, usual, onSaved, onClose }: TFormProps) 
             maxLength={3}
             label={t("invoice_reminders.plan.days")}
             value={step.days}
-            aria-invalid={isChecked && days === undefined ? true : undefined}
+            error={isChecked && days === undefined ? t("invoice_reminders.plan.days_wrong") : undefined}
             onChange={(e) => change(step.key, { days: e.target.value })}
           />
           <SelectField
@@ -164,11 +164,6 @@ function PlanForm({ workspaceSlug, plan, usual, onSaved, onClose }: TFormProps) 
             onValueChange={(value) => change(step.key, { side: value === "before" ? "before" : "after" })}
           />
         </div>
-        {isChecked && days === undefined && (
-          <p role="alert" className="text-caption-md-regular text-danger-primary">
-            {t("invoice_reminders.plan.days_wrong")}
-          </p>
-        )}
         <InputField
           size="lg"
           orientation="vertical"
@@ -177,6 +172,7 @@ function PlanForm({ workspaceSlug, plan, usual, onSaved, onClose }: TFormProps) 
           maxLength={LONGEST_SUBJECT}
           label={t("invoice_reminders.plan.subject")}
           value={step.subject}
+          error={isChecked && !hasSubject ? t("invoice_reminders.plan.subject_required") : undefined}
           onChange={(e) => change(step.key, { subject: e.target.value })}
         />
         <TextAreaField
@@ -189,10 +185,10 @@ function PlanForm({ workspaceSlug, plan, usual, onSaved, onClose }: TFormProps) 
           label={t("invoice_reminders.plan.text")}
           description={t("invoice_reminders.plan.words", { words: REMINDER_WORDS })}
           value={step.text}
-          error={isChecked && isEmpty ? t("invoice_reminders.plan.text_required") : undefined}
+          error={isChecked && !hasText ? t("invoice_reminders.plan.body_required") : undefined}
           onChange={(e) => change(step.key, { text: e.target.value })}
         />
-        {!isEmpty && (
+        {hasSubject && hasText && (
           <Collapsible trigger={t("invoice_reminders.plan.preview")}>
             <ReminderPreview days={days ?? 0} subject={step.subject} text={step.text} />
           </Collapsible>

@@ -49,6 +49,7 @@
     },
     "plan": {
       "action": "Naplánovať platby",
+      "action_for": "Naplánovať platby pre {name}",
       "change": "Zmeniť plán",
       "title": "Platby: {name}",
       "description": "Rozdeľte {amount} na časti. Každá časť má vlastnú faktúru.",

@@ -73,6 +73,7 @@
       "remove": "Hapus",
       "remove_title": "Hapus ini?",
       "remove_description": "Faktur kembali ke sisa yang harus dibayar tanpa catatan ini. Pengingat yang dilewati tidak muncul lagi.",
+      "remove_promised": "Anda tidak lagi mengembalikan {amount}. Jumlah ini menjadi kredit {client} untuk faktur berikutnya.",
       "use_credit": "Pakai kredit klien sebesar {amount}",
       "page_open": "Klien sedang membuka halaman pembayaran.",
       "kinds": {
@@ -146,7 +147,8 @@
     },
     "draft": {
       "credit": "Potong dari kredit klien",
-      "credit_hint": "{client} punya kredit {amount} pada Anda."
+      "credit_hint": "{client} punya kredit {amount} pada Anda.",
+      "credit_unseen": "Kredit {client} mungkin dipotong saat ini dikirim."
     },
     "document": {
       "total_before": "Total",
@@ -174,9 +176,10 @@
     "plan": {
       "title": "Rencana pembayaran",
       "paid": "Dibayar",
+      "invoiced": "Sudah ditagih",
       "on": "Pada {date}",
       "milestone": "Saat {milestone} selesai",
-      "later": "Nanti"
+      "later": "Anda akan menerima fakturnya"
     },
     "bank": {
       "action": "Catat dari bank",
@@ -226,6 +229,7 @@
       "to_invoices": "Buka Faktur",
       "all_text": "Teks lengkap",
       "other_invoice": "Pilih faktur lain",
+      "back_to_matches": "Kembali ke saran",
       "no_text": "Tanpa keterangan",
       "other_file": "Pilih file lain",
       "paste_instead": "Tempel baris saja",
@@ -261,6 +265,7 @@
       "dispute_lost": "Bank klien menahan {amount} untuk {number}. Apakah masih harus dibayar?",
       "part_ready": "Draf sebesar {amount} untuk {budget} sudah siap",
       "part_does_not_fit": "{part} di {budget} bernilai {amount}, tetapi yang bisa ditagih tinggal {left}. Ubah rencananya.",
+      "plan_does_not_add_up": "Jumlah bagian {line} di {budget} adalah {parts}, sedangkan harganya {price}. Ubah rencananya.",
       "part_waits": "Tonggak untuk {part} di {budget} sudah tidak ada. Pilih waktu lain di rencananya.",
       "retainer_draft": "Faktur {budget} untuk {period} masih berupa draf",
       "not_extra": "{amount} jam tambahan di {budget} untuk {period} tidak lagi termasuk tambahan. Jumlah itu ada di {number}.",

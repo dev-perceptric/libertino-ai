@@ -28,8 +28,10 @@
       "after": "giorni dopo la scadenza",
       "days_wrong": "Inserisca un numero intero, fino a 30 prima o 120 dopo.",
       "subject": "Oggetto",
+      "subject_required": "Inserisca un oggetto.",
       "text": "Testo",
       "text_required": "Inserisca un oggetto e un testo.",
+      "body_required": "Inserisca un testo.",
       "words": "Può usare {words}. Noi inseriamo i dati reali.",
       "add_step": "Aggiungi un promemoria",
       "remove_step": "Rimuovi il promemoria {number}",
@@ -99,7 +101,10 @@
       "title": "{count, plural, one {# promemoria aspetta Lei} many {# promemoria aspettano Lei} other {# promemoria aspettano Lei}}",
       "row": "{client}, {amount} aperti",
       "send": "Invia il promemoria per {number}",
-      "skip": "Salta il promemoria per {number}"
+      "skip": "Salta il promemoria per {number}",
+      "skip_title": "Saltare il promemoria per {number}?",
+      "skipped": "Il promemoria è saltato",
+      "none": "Nessun promemoria in attesa."
     },
     "moment": {
       "on": "Il giorno della scadenza",

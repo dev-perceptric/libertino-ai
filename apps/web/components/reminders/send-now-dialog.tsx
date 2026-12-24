@@ -17,11 +17,13 @@ import { today } from "@/components/time-tracking/helper";
 // hooks
 import { remindersService } from "@/hooks/use-reminders";
 // local imports
+import type { TReminderAbout } from "./helper";
 import { LONGEST_SUBJECT, LONGEST_TEXT, REMINDER_WORDS } from "./helper";
+import { ReminderPreview } from "./reminder-preview";
 
 type TFormProps = {
   workspaceSlug: string;
-  invoice: Pick<TInvoice, "id" | "client_name">;
+  invoice: Pick<TInvoice, "id"> & TReminderAbout;
   reminders: TInvoiceReminders;
   onSent: (reminders: TInvoiceReminders) => void;
   onClose: () => void;
@@ -89,6 +91,14 @@ function SendNowForm({ workspaceSlug, invoice, reminders, onSent, onClose }: TFo
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
+      {(subject.trim() || text.trim()) && (
+        <section aria-labelledby="reminder-preview" className="flex flex-col gap-2">
+          <h3 id="reminder-preview" className="text-body-xs-medium text-secondary">
+            {t("invoice_reminders.plan.preview")}
+          </h3>
+          <ReminderPreview days={0} subject={subject} text={text} invoice={invoice} />
+        </section>
+      )}
     </DialogForm>
   );
 }

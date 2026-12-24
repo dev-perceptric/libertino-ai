@@ -28,8 +28,10 @@
       "after": "dni po terminie płatności",
       "days_wrong": "Proszę wpisać liczbę całkowitą, do 30 przed lub 120 po.",
       "subject": "Temat",
+      "subject_required": "Proszę wpisać temat.",
       "text": "Treść",
       "text_required": "Proszę wpisać temat i treść.",
+      "body_required": "Proszę wpisać treść.",
       "words": "Można użyć {words}. Wstawimy prawdziwe dane.",
       "add_step": "Dodaj przypomnienie",
       "remove_step": "Usuń przypomnienie {number}",
@@ -99,7 +101,10 @@
       "title": "{count, plural, one {# przypomnienie czeka na wysłanie} few {# przypomnienia czekają na wysłanie} many {# przypomnień czeka na wysłanie} other {# przypomnienia czeka na wysłanie}}",
       "row": "{client}, do zapłaty {amount}",
       "send": "Wyślij przypomnienie o {number}",
-      "skip": "Pomiń przypomnienie o {number}"
+      "skip": "Pomiń przypomnienie o {number}",
+      "skip_title": "Pominąć przypomnienie o {number}?",
+      "skipped": "Przypomnienie zostało pominięte",
+      "none": "Żadne przypomnienia nie czekają."
     },
     "moment": {
       "on": "W dniu terminu płatności",

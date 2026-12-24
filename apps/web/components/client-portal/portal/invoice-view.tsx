@@ -23,7 +23,7 @@ import { usePay } from "@/components/payments/client/use-pay";
 import type { TInvoiceSource } from "@/services/client-portal/portal-invoice.service";
 // local imports
 import { AskDialog } from "./ask-dialog";
-import { PortalInvoiceBadge, portalInvoiceService, useInvoiceName } from "./invoice-row";
+import { isCovered, isToPay, PortalInvoiceBadge, portalInvoiceService, useInvoiceName } from "./invoice-row";
 
 type Props = {
   invoice: TPortalInvoice;
@@ -39,13 +39,17 @@ const useHeadline = () => {
   const { t } = useTranslation();
   const formatDay = useDay();
   const formatMoney = useMoney();
-  return ({ state, still_to_pay, total, currency, due_date, is_overdue }: TPortalInvoice, pay?: TClientPay): string => {
+  return (invoice: TPortalInvoice, pay?: TClientPay): string => {
+    const { state, still_to_pay, total, currency, due_date, is_overdue } = invoice;
     if (!state) return t("portal_invoices.credit_of", { amount: formatMoney(total, currency) });
     const payments = pay?.paid.filter(({ is_refund }) => !is_refund);
     const last = payments?.at(-1);
     if (last && pay?.why_not === "paid") return t("payments.pay.paid_on", { date: formatDay(last.date) });
     if (state === "paid" || state === "credited") return t(`portal_invoices.${state}`);
+    // The line below says how much, and when
+    if (invoice.is_on_hold) return t("portal_invoices.on_hold");
     const amount = formatMoney(still_to_pay ?? total, currency);
+    if (isCovered(invoice)) return t("portal_invoices.on_its_way", { amount });
     if (!due_date) return t("portal_invoices.to_pay", { amount });
     return t(is_overdue ? "portal_invoices.late_by" : "portal_invoices.to_pay_by", {
       amount,
@@ -154,7 +158,7 @@ export function PortalInvoiceView({ invoice, source, onChange, getInvoicePath }:
           }}
         />
       )}
-      {isOpen && !wait && !pay?.on_its_way && (
+      {isToPay(invoice) && !wait && !pay?.on_its_way && (
         <p className="text-body-sm-regular text-tertiary">
           {t(pay?.can_pay ? "payments.pay.other_way" : "portal_invoices.how_to_pay")}
         </p>

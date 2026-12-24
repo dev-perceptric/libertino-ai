@@ -49,6 +49,7 @@
     },
     "plan": {
       "action": "Zaplanuj płatności",
+      "action_for": "Zaplanuj płatności dla {name}",
       "change": "Zmień plan",
       "title": "Płatności: {name}",
       "description": "Podział kwoty {amount} na części. Każda część ma własną fakturę.",

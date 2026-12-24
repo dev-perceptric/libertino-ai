@@ -28,8 +28,10 @@
       "after": "días después del vencimiento",
       "days_wrong": "Escriba un número entero, hasta 30 antes o 120 después.",
       "subject": "Asunto",
+      "subject_required": "Escriba un asunto.",
       "text": "Texto",
       "text_required": "Escriba un asunto y un texto.",
+      "body_required": "Escriba un texto.",
       "words": "Puede usar {words}. Nosotros ponemos los datos reales.",
       "add_step": "Añadir un recordatorio",
       "remove_step": "Quitar el recordatorio {number}",
@@ -99,7 +101,10 @@
       "title": "{count, plural, one {# recordatorio le espera} other {# recordatorios le esperan}}",
       "row": "{client}, {amount} pendiente",
       "send": "Enviar el recordatorio de {number}",
-      "skip": "Omitir el recordatorio de {number}"
+      "skip": "Omitir el recordatorio de {number}",
+      "skip_title": "¿Omitir el recordatorio de {number}?",
+      "skipped": "El recordatorio está omitido",
+      "none": "No hay recordatorios esperándole."
     },
     "moment": {
       "on": "El día del vencimiento",

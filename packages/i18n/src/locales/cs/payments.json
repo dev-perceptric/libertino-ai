@@ -73,6 +73,7 @@
       "remove": "Odebrat",
       "remove_title": "Odebrat tuto položku?",
       "remove_description": "Faktura se vrátí k tomu, co zbývá bez ní. Přeskočené upomínky se nevrátí.",
+      "remove_promised": "Částku {amount} už nevrátíte. {client} si ji nechá jako kredit na další fakturu.",
       "use_credit": "Použít kredit klienta {amount}",
       "page_open": "Klient má právě otevřenou platební stránku.",
       "kinds": {
@@ -146,7 +147,8 @@
     },
     "draft": {
       "credit": "Odečíst z kreditu klienta",
-      "credit_hint": "{client} má u vás {amount}."
+      "credit_hint": "{client} má u vás {amount}.",
+      "credit_unseen": "Při odeslání se může odečíst kredit klienta {client}."
     },
     "document": {
       "total_before": "Celkem",
@@ -174,9 +176,10 @@
     "plan": {
       "title": "Platební plán",
       "paid": "Zaplaceno",
+      "invoiced": "Fakturováno",
       "on": "Dne {date}",
       "milestone": "Až bude hotovo: {milestone}",
-      "later": "Později"
+      "later": "Dostanete na to fakturu"
     },
     "bank": {
       "action": "Zaznamenat z banky",
@@ -226,6 +229,7 @@
       "to_invoices": "Přejít na faktury",
       "all_text": "Celý text",
       "other_invoice": "Vybrat jinou fakturu",
+      "back_to_matches": "Zpět k návrhu",
       "no_text": "Bez popisu",
       "other_file": "Vybrat jiný soubor",
       "paste_instead": "Místo toho vložit řádky",
@@ -261,6 +265,7 @@
       "dispute_lost": "Banka klienta si nechala {amount} za {number}. Je to pořád k zaplacení?",
       "part_ready": "Koncept na {amount} pro {budget} je připravený",
       "part_does_not_fit": "{part} v {budget} je {amount}, ale k fakturaci zbývá jen {left}. Změňte plán.",
+      "plan_does_not_add_up": "Součet částí pro {line} v {budget} je {parts} a cena je {price}. Změňte plán.",
       "part_waits": "Milník pro {part} v {budget} už neexistuje. Vyberte v plánu jiný okamžik.",
       "retainer_draft": "Faktura {budget} za období {period} je koncept",
       "not_extra": "{amount} za hodiny navíc v {budget} za období {period} už nejsou navíc. Jsou na {number}.",

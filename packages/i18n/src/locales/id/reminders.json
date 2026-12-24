@@ -28,8 +28,10 @@
       "after": "hari setelah jatuh tempo",
       "days_wrong": "Masukkan bilangan bulat, paling banyak 30 sebelum atau 120 sesudah.",
       "subject": "Subjek",
+      "subject_required": "Masukkan subjek.",
       "text": "Teks",
       "text_required": "Masukkan subjek dan teks.",
+      "body_required": "Masukkan teks.",
       "words": "Anda bisa memakai {words}. Kami mengisinya dengan data sebenarnya.",
       "add_step": "Tambah pengingat",
       "remove_step": "Hapus pengingat {number}",
@@ -99,7 +101,10 @@
       "title": "{count, plural, one {# pengingat menunggu Anda} other {# pengingat menunggu Anda}}",
       "row": "{client}, {amount} terbuka",
       "send": "Kirim pengingat untuk {number}",
-      "skip": "Lewati pengingat untuk {number}"
+      "skip": "Lewati pengingat untuk {number}",
+      "skip_title": "Lewati pengingat untuk {number}?",
+      "skipped": "Pengingat dilewati",
+      "none": "Tidak ada pengingat yang menunggu Anda."
     },
     "moment": {
       "on": "Pada hari jatuh tempo",

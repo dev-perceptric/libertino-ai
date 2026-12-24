@@ -8,12 +8,16 @@
     "to_pay_by": "{amount}, de plătit până la {date}",
     "to_pay": "{amount} de plătit",
     "late_by": "{amount}, scadentă la {date}",
+    "on_its_way": "{amount} pe drum",
+    "on_hold": "O parte din plata dvs. a fost returnată",
     "states": {
       "to_pay": "De plătit",
       "partly_paid": "Plătită parțial",
       "paid": "Plătită",
       "credited": "Creditată",
-      "late": "Întârziată"
+      "late": "Întârziată",
+      "on_its_way": "Pe drum",
+      "refund": "Returnare"
     },
     "paid": "Plătită. Vă mulțumim.",
     "credited": "Creditată, deci nu este nimic de plătit.",

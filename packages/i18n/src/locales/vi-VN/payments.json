@@ -73,6 +73,7 @@
       "remove": "Xóa",
       "remove_title": "Xóa mục này?",
       "remove_description": "Hóa đơn trở lại số còn phải trả khi không có mục này. Các lời nhắc đã bỏ qua sẽ không quay lại.",
+      "remove_promised": "Bạn sẽ không trả lại {amount} nữa. {client} giữ số tiền này làm số dư cho hóa đơn sau.",
       "use_credit": "Dùng số dư {amount} của khách hàng",
       "page_open": "Khách hàng đang mở trang thanh toán ngay lúc này.",
       "kinds": {
@@ -146,7 +147,8 @@
     },
     "draft": {
       "credit": "Trừ vào số dư của khách hàng",
-      "credit_hint": "{client} có số dư {amount} ở chỗ bạn."
+      "credit_hint": "{client} có số dư {amount} ở chỗ bạn.",
+      "credit_unseen": "Số dư của {client} có thể được trừ khi gửi."
     },
     "document": {
       "total_before": "Tổng",
@@ -174,9 +176,10 @@
     "plan": {
       "title": "Kế hoạch thanh toán",
       "paid": "Đã trả",
+      "invoiced": "Đã xuất hóa đơn",
       "on": "Vào {date}",
       "milestone": "Khi {milestone} hoàn thành",
-      "later": "Để sau"
+      "later": "Bạn sẽ nhận được hóa đơn cho phần này"
     },
     "bank": {
       "action": "Ghi nhận từ ngân hàng",
@@ -226,6 +229,7 @@
       "to_invoices": "Đi tới Hóa đơn",
       "all_text": "Toàn bộ nội dung",
       "other_invoice": "Chọn hóa đơn khác",
+      "back_to_matches": "Quay lại gợi ý",
       "no_text": "Không có mô tả",
       "other_file": "Chọn tệp khác",
       "paste_instead": "Dán các dòng thay thế",
@@ -261,6 +265,7 @@
       "dispute_lost": "Ngân hàng của khách hàng giữ {amount} của {number}. Khoản này còn phải trả không?",
       "part_ready": "Bản nháp {amount} cho {budget} đã sẵn sàng",
       "part_does_not_fit": "{part} trong {budget} là {amount}, nhưng chỉ còn {left} để xuất hóa đơn. Hãy đổi kế hoạch.",
+      "plan_does_not_add_up": "Tổng các phần của {line} trong {budget} là {parts}, còn giá là {price}. Hãy đổi kế hoạch.",
       "part_waits": "Cột mốc cho {part} trong {budget} không còn nữa. Hãy chọn thời điểm khác trong kế hoạch.",
       "retainer_draft": "Hóa đơn {budget} cho {period} đang là bản nháp",
       "not_extra": "{amount} giờ thêm trong {budget} cho {period} không còn là giờ thêm nữa. Khoản đó nằm trên {number}.",

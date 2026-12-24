@@ -73,6 +73,7 @@
       "remove": "삭제",
       "remove_title": "이 항목을 삭제할까요?",
       "remove_description": "청구서가 이 항목을 뺀 남은 금액으로 돌아갑니다. 건너뛴 알림은 다시 나타나지 않습니다.",
+      "remove_promised": "{amount}을(를) 더 이상 돌려주지 않습니다. 이 금액은 {client}의 다음 청구서에 쓸 크레딧으로 남습니다.",
       "use_credit": "고객의 크레딧 {amount} 사용",
       "page_open": "고객이 지금 결제 페이지를 열어 두고 있습니다.",
       "kinds": {
@@ -146,7 +147,8 @@
     },
     "draft": {
       "credit": "고객의 크레딧에서 차감",
-      "credit_hint": "{client}의 크레딧이 {amount} 있습니다."
+      "credit_hint": "{client}의 크레딧이 {amount} 있습니다.",
+      "credit_unseen": "보낼 때 {client}의 크레딧이 차감될 수 있습니다."
     },
     "document": {
       "total_before": "합계",
@@ -174,9 +176,10 @@
     "plan": {
       "title": "결제 계획",
       "paid": "결제됨",
+      "invoiced": "청구함",
       "on": "{date}",
       "milestone": "{milestone} 완료 시",
-      "later": "나중에"
+      "later": "이 금액의 청구서를 받게 됩니다"
     },
     "bank": {
       "action": "은행 내역으로 기록",
@@ -226,6 +229,7 @@
       "to_invoices": "청구서로 이동",
       "all_text": "전체 내용",
       "other_invoice": "다른 청구서 선택",
+      "back_to_matches": "추천으로 돌아가기",
       "no_text": "설명 없음",
       "other_file": "다른 파일 선택",
       "paste_instead": "대신 행 붙여넣기",
@@ -261,6 +265,7 @@
       "dispute_lost": "고객의 은행이 {number}의 {amount}을(를) 가져갔습니다. 아직 결제해야 하나요?",
       "part_ready": "{budget}의 {amount} 초안이 준비되었습니다",
       "part_does_not_fit": "{budget}의 {part}은(는) {amount}이지만 청구할 금액은 {left}만 남았습니다. 계획을 변경하세요.",
+      "plan_does_not_add_up": "{budget}의 {line} 부분 합계는 {parts}이고 가격은 {price}입니다. 계획을 변경하세요.",
       "part_waits": "{budget}의 {part} 마일스톤이 없어졌습니다. 계획에서 다른 시기를 선택하세요.",
       "retainer_draft": "{budget}의 {period} 청구서는 초안입니다",
       "not_extra": "{budget}의 {period} 추가 시간 {amount}은(는) 더 이상 추가가 아닙니다. {number}에 포함되어 있습니다.",
