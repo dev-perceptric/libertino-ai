@@ -218,9 +218,9 @@ def _budgets_data(invoice, live) -> list[dict]:
     own = {}
     if counted:
         for line in InvoiceLine.objects.filter(invoice__in=counted, budget__in=lines):
-            own[line.budget_id] = own.get(line.budget_id, ZERO) + line.amount
+            own.setdefault(line.budget_id, []).append(line)
     return [
-        _budget_data(ledger, budget_id, rows, own.get(budget_id, ZERO), invoice, live)
+        _budget_data(ledger, budget_id, rows, own.get(budget_id, []), invoice, live)
         for budget_id, rows in lines.items()
         if ledger.sums.get(budget_id)
     ]
@@ -233,8 +233,13 @@ def _budget_data(ledger, budget_id, lines, own, invoice, live) -> dict:
     sums = [found for found in ledger.sums[budget_id] if found.period is None or found.period.starts_on in months]
     agreed = add_up(found.total for found in sums)
     here = sum((line.amount for line in lines), ZERO)
-    invoiced = sum((found.invoiced for found in sums), ZERO) - own
+    invoiced = sum((found.invoiced for found in sums), ZERO) - sum((line.amount for line in own), ZERO)
     budget_lines = [line for found in sums for line in found.lines]
+    # Expenses that nobody planned and hours without a total aren't part of what was agreed, so they take nothing off
+    totals = {line.line.id for line in budget_lines if line.total is not None}
+    extra = invoiced + here - sum((line.invoiced for line in budget_lines if line.line.id in totals), ZERO)
+    extra += sum((line.amount for line in own if line.service_id in totals), ZERO)
+    extra -= sum((line.amount for line in lines if line.line.service_id in totals), ZERO)
     over = {}
     if live.ledger:
         today = today_in(invoice.workspace)
@@ -249,7 +254,8 @@ def _budget_data(ledger, budget_id, lines, own, invoice, live) -> dict:
         "agreed": amount_text(agreed, currency),
         "invoiced": amount_text(invoiced, currency),
         "this_invoice": amount_text(here, currency),
-        "left": None if agreed is None else amount_text(agreed - invoiced - here, currency),
+        "extra": amount_text(extra, currency),
+        "left": None if agreed is None else amount_text(agreed + extra - invoiced - here, currency),
         # Hours past a ceiling that nobody bills yet, and the lines they're on
         "over_minutes": sum(over.values()),
         "service_ids_over": list(over),

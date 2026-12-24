@@ -222,6 +222,7 @@
       "no_agreed": "Sabit toplam yok",
       "invoiced": "Daha önce faturalanan",
       "this_invoice": "Bu fatura",
+      "extra": "Anlaşmaya ek olarak",
       "left": "Bundan sonra kalan",
       "left_over": "Anlaşmanın üzerinde",
       "waiting": "{hours} hâlâ onay bekliyor, bu yüzden burada değil.",

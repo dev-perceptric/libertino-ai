@@ -222,6 +222,7 @@
       "no_agreed": "Bez pevné částky",
       "invoiced": "Fakturováno dříve",
       "this_invoice": "Tato faktura",
+      "extra": "Navíc k dohodě",
       "left": "Zbyde potom",
       "left_over": "Nad dohodu",
       "waiting": "{hours} ještě čeká na schválení, proto tu není.",

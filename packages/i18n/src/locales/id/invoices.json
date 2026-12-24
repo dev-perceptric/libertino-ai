@@ -222,6 +222,7 @@
       "no_agreed": "Tanpa total tetap",
       "invoiced": "Sudah ditagih",
       "this_invoice": "Faktur ini",
+      "extra": "Di luar kesepakatan",
       "left": "Sisa setelah ini",
       "left_over": "Di atas kesepakatan",
       "waiting": "{hours} masih menunggu persetujuan, jadi tidak ada di sini.",

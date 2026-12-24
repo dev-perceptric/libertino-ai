@@ -222,6 +222,7 @@
       "no_agreed": "Sem total fixo",
       "invoiced": "Já faturado",
       "this_invoice": "Esta fatura",
+      "extra": "Fora do combinado",
       "left": "Sobra depois",
       "left_over": "Acima do combinado",
       "waiting": "{hours} ainda aguardam aprovação, por isso não estão aqui.",

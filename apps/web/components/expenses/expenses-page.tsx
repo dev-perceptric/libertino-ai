@@ -11,7 +11,7 @@ import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { SelectField } from "@makeplane/propel/components/select-field";
-import { DownloadOutline, ReceiptOutline } from "@makeplane/propel/icons";
+import { DownloadOutline, CardOutline } from "@makeplane/propel/icons";
 import { EUserPermissions } from "@plane/constants";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
@@ -164,7 +164,7 @@ export const ExpensesPage = observer(function ExpensesPage(props: { workspaceSlu
                   component={
                     <BreadcrumbLink
                       label={t("expenses.title")}
-                      icon={<ReceiptOutline className="size-4 text-tertiary" />}
+                      icon={<CardOutline className="size-4 text-tertiary" />}
                       isLast
                     />
                   }

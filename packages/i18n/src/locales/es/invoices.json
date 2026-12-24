@@ -222,6 +222,7 @@
       "no_agreed": "Sin total fijo",
       "invoiced": "Facturado antes",
       "this_invoice": "Esta factura",
+      "extra": "Aparte de lo acordado",
       "left": "Queda después",
       "left_over": "Por encima de lo acordado",
       "waiting": "{hours} aún esperan aprobación, por eso no están aquí.",

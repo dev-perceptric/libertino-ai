@@ -222,6 +222,7 @@
       "no_agreed": "Keine feste Summe",
       "invoiced": "Schon abgerechnet",
       "this_invoice": "Diese Rechnung",
+      "extra": "Zusätzlich zur Vereinbarung",
       "left": "Danach übrig",
       "left_over": "Über der Vereinbarung",
       "waiting": "{hours} warten noch auf Freigabe und sind deshalb nicht hier.",

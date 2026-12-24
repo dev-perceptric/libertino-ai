@@ -248,12 +248,6 @@ class BudgetSaver:
             self.check_client(client)
             if not budget._state.adding:
                 self.check_time_of_others(budget, client)
-                if has_invoiced(budget):
-                    refuse(
-                        f"An expense of this budget is on an invoice for {budget.client.name}, so its client stays. "
-                        f"Make a new budget for {client.name}.",
-                        field="client_id",
-                    )
         has_lines = not budget._state.adding and (budget.services.exists() or budget.expenses.exists())
         # A client's currency is copied. Prices that were agreed stay in the currency they're in
         usual = client.pays_in if client.id != budget.client_id and not has_lines else budget.currency

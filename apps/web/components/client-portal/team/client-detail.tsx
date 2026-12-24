@@ -23,7 +23,7 @@ import {
   DeleteOutline,
   EditOutline,
   MoreHorizontalOutline,
-  ReceiptOutline,
+  CardOutline,
   RestoreOutline,
   ShowOutline,
 } from "@makeplane/propel/icons";
@@ -379,7 +379,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                       />
                       {isBudgetsOn && !isArchived && (
                         <MenuItem
-                          icon={<Icon icon={ReceiptOutline} />}
+                          icon={<Icon icon={CardOutline} />}
                           label={t("expenses.add")}
                           onClick={() => {
                             setTab("expenses");

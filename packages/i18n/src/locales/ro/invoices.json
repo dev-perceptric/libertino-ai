@@ -222,6 +222,7 @@
       "no_agreed": "Fără total fix",
       "invoiced": "Facturat anterior",
       "this_invoice": "Această factură",
+      "extra": "În afara celor convenite",
       "left": "Rămâne după aceasta",
       "left_over": "Peste ce s-a convenit",
       "waiting": "{hours} așteaptă încă aprobarea, așa că nu apar aici.",

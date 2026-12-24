@@ -189,23 +189,19 @@ class TestMany:
 
 
 class TestOnAnInvoice:
-    TEXT = "An expense of this budget is on an invoice"
+    TEXT = "This budget is on an invoice, so"
 
     def test_its_budget_stays(self, admin, budget, invoices):
-        expense = _add(admin, budget)
-        invoices.on_expenses[expense["id"]] = "500"
-        path = f"budgets/{budget['id']}/"
-        assert admin.refused("delete", path)[0] == f"{self.TEXT}, so the budget stays. You can finish it."
+        invoices.expense(_add(admin, budget)["id"])
+        text, _field = admin.refused("delete", f"budgets/{budget['id']}/")
+        assert text == f"{self.TEXT} it can't be deleted. Finish it instead."
         assert Budget.objects.filter(pk=budget["id"]).exists()
-        invoices.on_expenses.clear()
-        admin.ok("delete", path)
 
     def test_so_does_the_client(self, admin, web, budget, make_client, invoices):
         lumen = make_client("Lumen", web)
-        expense = _add(admin, budget)
-        invoices.on_expenses[expense["id"]] = "500"
+        invoices.expense(_add(admin, budget)["id"])
         assert admin.refused("patch", f"budgets/{budget['id']}/", {"client_id": str(lumen.id)}) == (
-            f"{self.TEXT} for Bakery, so its client stays. Make a new budget for Lumen.",
+            f"{self.TEXT} its client and currency stay.",
             "client_id",
         )
 

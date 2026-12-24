@@ -458,11 +458,6 @@ def check_cents(amount, currency, field) -> None:
         raise CantSave(f"{currency} has no cents. Use a whole number.", field)
 
 
-def has_invoiced(budget) -> bool:
-    """Whether an invoice has any of its expenses."""
-    return bool(invoiced_expenses(budget.expenses.values_list("id", flat=True)))
-
-
 def let_go(budget) -> None:
     """Before a budget is deleted: its expenses stay with the client, and wait for another budget. The markup was for
     this one."""

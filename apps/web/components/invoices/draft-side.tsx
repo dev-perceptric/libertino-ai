@@ -47,7 +47,7 @@ function BudgetFacts({ draft, budget }: { draft: TDraft; budget: TInvoiceBudget 
   // derived values
   const { currency } = invoice;
   const isOver = Number(budget.left ?? 0) < 0;
-  const facts = [
+  const facts: { label: string; value: string; isOver?: boolean }[] = [
     {
       label: t("invoices.side.agreed"),
       value: budget.agreed === null ? t("invoices.side.no_agreed") : formatMoney(budget.agreed, currency),
@@ -60,6 +60,9 @@ function BudgetFacts({ draft, budget }: { draft: TDraft; budget: TInvoiceBudget 
     ...(budget.left === null
       ? []
       : [
+          ...(Number(budget.extra)
+            ? [{ label: t("invoices.side.extra"), value: formatMoney(budget.extra, currency) }]
+            : []),
           {
             label: t(isOver ? "invoices.side.left_over" : "invoices.side.left"),
             value: formatMoney(String(Math.abs(Number(budget.left))), currency),
