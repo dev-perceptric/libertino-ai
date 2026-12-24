@@ -7,12 +7,27 @@
 import type { TAmount } from "./time-tracking";
 import type { TReportCompare, TReportDays, TReportIgnored, TReportPeriod } from "./reports";
 
-export type TChartMeasure = "open" | "done" | "waiting" | "late" | "hours" | "worth";
+export type TChartMeasure =
+  | "open"
+  | "done"
+  | "waiting"
+  | "late"
+  | "hours"
+  | "worth"
+  | "earned"
+  | "invoiced"
+  | "to_invoice"
+  | "unpaid"
+  | "overdue"
+  | "busy"
+  | "hours_left"
+  | "attention"
+  | "open_deals";
 
 /** Empty: one number. */
-export type TChartSplit = "" | "client" | "person" | "project" | "status" | "week";
+export type TChartSplit = "" | "client" | "person" | "project" | "status" | "week" | "budget" | "month";
 
-export type TChartKind = "number" | "bars" | "donut" | "line";
+export type TChartKind = "number" | "bars" | "donut" | "line" | "list";
 
 export type TDashboardChart = {
   id: string;
@@ -42,25 +57,32 @@ export type TDashboardPayload = {
 
 export type TDashboard = TDashboardPayload & {
   id: string;
+  /** Which one that comes with the workspace. Those can go without a name. */
+  ready_made: "agency" | "money" | "";
   can_edit: boolean;
 };
 
 export type TChartRow = {
-  /** The id of a client, person or project, a status, or the first day of a week. Empty: none of them. */
+  /** The id of a client, person, project or budget, a status, or the first day of a week or month. Empty: none of them. */
   key: string | null;
   name: string | null;
   value: number;
+  /** Why a budget needs a look, and its page */
+  reason?: string;
+  url?: string;
 };
 
-/** Minutes for hours, money for worth, and work items for the rest. */
+/** Minutes, an amount, a percentage or how many there are. See `measures.ts` of the dashboards. */
 export type TDashboardChartData = {
-  /** Can be less than its rows together, because work that two people share counts for both. */
-  total: number;
+  /** Can be less than its rows together, because work that two people share counts for both. Null: nothing to compare with. */
+  total: number | null;
   rows: TChartRow[];
   /** What the work is worth in other currencies than the workspace's, which aren't in the total. */
   others?: TAmount[];
   /** The real dates, when the whole dashboard has a period */
   period?: TReportDays;
-  compare?: TReportDays & { total: number; rows: TChartRow[] };
+  compare?: TReportDays & { total: number | null; rows: TChartRow[] };
   ignored?: TReportIgnored[];
+  /** Time that earns nothing yet, because nobody approved it */
+  waiting_minutes?: number;
 };

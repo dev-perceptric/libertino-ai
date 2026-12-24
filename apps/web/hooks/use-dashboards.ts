@@ -4,15 +4,18 @@
  * See the LICENSE file for details.
  */
 
+import { useCallback } from "react";
 import useSWR from "swr";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
-import type { TChartMeasure, TChartSplit, TReportDays, TReportPage } from "@plane/types";
+import type { TChartMeasure, TChartSplit, TDashboardChart, TReportDays, TReportPage } from "@plane/types";
 // components
 import { writeChoices } from "@/components/dashboards/choices";
+import { canSeeMeasure } from "@/components/dashboards/measures";
 import { today } from "@/components/time-tracking/helper";
 // hooks
 import { useUserPermissions, useUserProfile } from "@/hooks/store/user";
+import type { TLoadRecords } from "@/hooks/use-answers";
 import { useMoneyAccess } from "@/hooks/use-money-access";
 // services
 import { TeamDashboardService } from "@/services/team-dashboard.service";
@@ -33,29 +36,47 @@ export const useDashboards = (workspaceSlug: string) => {
   return { ...dashboards, canView };
 };
 
-/** The numbers for a chart. Only people who see every amount load what time is worth. Null: nothing to load. */
+/** The day it is for whoever looks, and how their week starts. */
+const useChartReader = () => {
+  const { data: userProfile } = useUserProfile();
+  const weekStart = userProfile?.start_of_the_week ?? MONDAY;
+  return useCallback(() => ({ today: today(), week_start: weekStart }), [weekStart]);
+};
+
+/** The numbers for a chart. Nobody asks for an amount they may not see. Null: nothing to load. */
 export const useChartData = (
   workspaceSlug: string,
   measure: TChartMeasure,
   split: TChartSplit,
   choices: TReportPage | null
 ) => {
-  const { seesAll } = useMoneyAccess(workspaceSlug);
-  const { data: userProfile } = useUserProfile();
-  const isHidden = measure === "worth" && !seesAll;
-  const day = today();
-  const weekStart = userProfile?.start_of_the_week ?? MONDAY;
+  const access = useMoneyAccess(workspaceSlug);
+  const getReader = useChartReader();
+  const isHidden = !canSeeMeasure(measure, access);
+  const reader = getReader();
   const picked = writeChoices(choices ?? {});
   const chosen = picked.length > 0 ? `_${JSON.stringify(picked)}` : "";
   const chart = useSWR(
     // Shares its start with the time lists, so it follows when someone saves time
     isHidden || !choices
       ? null
-      : `TIME_TRACKING_CHART_${workspaceSlug}_${measure}_${split}_${day}_${weekStart}${chosen}`,
-    () => dashboardService.chart(workspaceSlug, { measure, split, today: day, week_start: weekStart }, picked),
+      : `TIME_TRACKING_CHART_${workspaceSlug}_${measure}_${split}_${reader.today}_${reader.week_start}${chosen}`,
+    () => dashboardService.chart(workspaceSlug, { measure, split, ...reader }, picked),
     { revalidateOnFocus: true }
   );
   return { ...chart, isHidden };
+};
+
+/** Gets what a bar or a number is made of. A key of null is the bar without a client. */
+export const useChartRecords = (
+  workspaceSlug: string,
+  { measure, split }: Pick<TDashboardChart, "measure" | "split">,
+  choices: TReportPage
+) => {
+  const getReader = useChartReader();
+  return (part: { key?: string | null; currency?: string }): TLoadRecords =>
+    (page) =>
+      dashboardService.records(workspaceSlug, { measure, split, ...part, ...getReader(), ...page }, choices);
 };
 
 /** The real dates of the period on top of a dashboard. The server works them out, along with a small number. */

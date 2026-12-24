@@ -136,7 +136,7 @@ export function ReportChartView(props: Props) {
           formatValue={(value) => getNumberText(kind, value)}
         />
       )}
-      <IgnoredNote ignored={result.ignored} />
+      <IgnoredNote ignored={result.ignored} isReport />
       <ScopeNote result={result} />
       <Link
         href={getReportUrl(workspaceSlug, report.id)}

@@ -181,7 +181,7 @@ export function ChartCard(props: Props) {
       {isReportChart(chart) ? (
         <ReportChartView workspaceSlug={workspaceSlug} chart={chart} choices={choices} />
       ) : (
-        <ChartView workspaceSlug={workspaceSlug} chart={chart} choices={choices} />
+        <ChartView workspaceSlug={workspaceSlug} chart={chart} choices={choices} isEditing={isEditing} />
       )}
       {actions && (
         // The button above does the same for someone without a mouse
