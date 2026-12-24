@@ -15,7 +15,7 @@ import pytest
 from openpyxl import load_workbook
 
 from plane.bgtasks.report_task import send_due_reports
-from plane.db.models import Budget, Report, ReportSchedule, TimeEntry
+from plane.db.models import ApprovalSetting, Budget, Report, ReportSchedule, TimeEntry
 from plane.tests.contract.app.budget.conftest import Person
 from plane.tests.contract.app.report_fixtures import eager, outbox  # noqa: F401
 from plane.tests.contract.app.reporting.conftest import HOUR, set_money
@@ -67,6 +67,13 @@ def total_of(values):
     return totals
 
 
+def ask_for_a_yes(ws, line):
+    """The workspace approves time, and only the time on this line still waits."""
+    ApprovalSetting.objects.create(workspace=ws, kind="time", is_on=True)
+    TimeEntry.objects.update(approval="approved")
+    TimeEntry.objects.filter(service=line).update(approval="waiting")
+
+
 @pytest.fixture
 def fjord(admin, agency, make_client, make_project, log):
     """A client who pays in euros."""
@@ -90,16 +97,17 @@ class TestHours:
         assert answer["totals"]["worth"] == usd("10100.00") and dashboard["total"] == 10100.0
 
     def test_by_client_and_month(self, admin, agency):
-        definition = {**HOURS, "groups": ["client", "month"], "period": {"key": "this_year"}}
+        split = {"groups": ["client", "month"], "sort": {"column": "worth", "descending": True}}
+        definition = {**HOURS, **split, "period": {"key": "this_year"}}
         rows = run(admin, definition)["rows"]
         assert [(row["level"], row["names"][0], row["keys"][1:], row["values"]["worth"]) for row in rows] == [
             (1, "Lumen", [], usd("4400.00")),
             (2, "Lumen", ["2026-12-01"], usd("4400.00")),
-            (1, "Harbor", [], usd("3100.00")),
-            (2, "Harbor", ["2026-12-01"], usd("3100.00")),
             (1, "Bakery", [], usd("4000.00")),
             (2, "Bakery", ["2026-11-01"], usd("1400.00")),
             (2, "Bakery", ["2026-12-01"], usd("2600.00")),
+            (1, "Harbor", [], usd("3100.00")),
+            (2, "Harbor", ["2026-12-01"], usd("3100.00")),
             (1, None, [], []),
             (2, None, ["2026-12-01"], []),
         ]
@@ -148,8 +156,8 @@ class TestHours:
         nothing = {**HOURS, "filters": [{"field": "minutes", "op": "more", "value": 6000}]}
         assert run(admin, nothing)["totals"]["worth"] == []
 
-    def test_hours_that_wait_have_no_worth_yet(self, admin, agency):
-        TimeEntry.objects.filter(service=agency.lines["launch"]).update(approval="submitted")
+    def test_hours_that_wait_have_no_worth_yet(self, ws, admin, agency):
+        ask_for_a_yes(ws, agency.lines["launch"])
         answer = run(admin, HOURS)
         assert cells(answer, "minutes")["Harbor"] == 50 * HOUR and cells(answer, "worth")["Harbor"] == []
 
@@ -214,7 +222,7 @@ class TestWhoSeesThem:
     @pytest.fixture
     def saved(self, ws, admin, agency):
         return Report.objects.create(
-            **{"workspace": ws, "owner": admin.user, "name": "Worth", "sharing": "workspace", "date": "date"},
+            **{"workspace": ws, "owner": admin.user, "name": "Worth", "sharing": "team", "date": "date"},
             **{**HOURS, "sort": {"column": "worth", "descending": True}, "chart": {"kind": "bars", "column": "worth"}},
         )
 
@@ -375,9 +383,7 @@ class TestCompare:
 class TestByEmail:
     @pytest.fixture
     def report(self, ws, admin, agency):
-        return Report.objects.create(
-            workspace=ws, owner=admin.user, name="Worth", sharing="workspace", date="date", **HOURS
-        )
+        return Report.objects.create(workspace=ws, owner=admin.user, name="Worth", sharing="team", date="date", **HOURS)
 
     def save(self, who, report, **changes):
         body = {"every": "day", "time": "09:00", "format": "csv", "state": "on", **changes}
@@ -407,10 +413,10 @@ class TestByEmail:
         ours, his = sent[admin.user.email], sent[ben.user.email]
         html = ours.alternatives[0][0]
         assert "Worth" in html and "4,400.00 USD" in html and "10,100.00 USD" in html
-        assert "4400.00 USD" in ours.attachments[0][1].decode()
-        for text in (his.alternatives[0][0], his.body, his.attachments[0][1].decode()):
+        assert "4400.00 USD" in ours.attachments[0][1]
+        for text in (his.alternatives[0][0], his.body, his.attachments[0][1]):
             assert "USD" not in text and "2600" not in text and "2,600" not in text
-        assert "Worth" not in his.attachments[0][1].decode()
+        assert "Worth" not in his.attachments[0][1]
 
     def test_a_contact_never_gets_amounts(self, admin, agency, report, contact, send):
         cleo = contact(agency.bakery, handles_invoices=True)
@@ -418,7 +424,10 @@ class TestByEmail:
         only = [{"field": "client", "op": "is", "value": [str(agency.bakery.id)]}]
         Report.objects.filter(pk=report.pk).update(filters=only)
         refused = self.save(admin, report, emails=[email])
-        text = f"This report has amounts, and {email} is a contact at Bakery. Take the amounts out, or make a client report."
+        text = (
+            f"This report has amounts, and {email} is a contact at Bakery. "
+            "Take the amounts out, or make a client report."
+        )
         assert (refused.status_code, refused.data) == (400, {"error": text, "field": "emails"})
         # It had none when it was saved
         Report.objects.filter(pk=report.pk).update(columns=["minutes"])
@@ -445,10 +454,10 @@ class TestByEmail:
         hers = Report.objects.create(owner=mia.user, **own)
         assert self.save(mia, hers, emails=["books@office.test"]).status_code == 200
         # Hours that wait for a yes can still change, so nobody outside gets them
-        TimeEntry.objects.filter(service=agency.lines["building"]).update(approval="submitted")
+        ask_for_a_yes(ws, agency.lines["building"])
         sent = send()
         assert list(sent) == ["books@office.test"]
-        assert "600.00 USD" in sent["books@office.test"].attachments[0][1].decode()
+        assert "600.00 USD" in sent["books@office.test"].attachments[0][1]
         set_money(mia, "own")
         sent = send()
         assert list(sent) == [mia.user.email]

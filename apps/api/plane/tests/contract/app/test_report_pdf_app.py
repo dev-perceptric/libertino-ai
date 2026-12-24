@@ -267,7 +267,7 @@ class TestWhoSeesWhat:
         assert "SOUTH" not in str(_drawn(admin, live, definition={**BY_CLIENT, "groups": ["project"]})["data"])
         theirs = REPORTS.replace("northside", "southside")
         assert _export(admin, base=theirs).status_code == 403
-        report = Report.objects.create(workspace=other, owner=owner, name="Theirs", **BY_CLIENT, sharing="workspace")
+        report = Report.objects.create(workspace=other, owner=owner, name="Theirs", **BY_CLIENT, sharing="team")
         assert admin.post(f"{REPORTS}{report.id}/export/", {"format": "pdf", "today": "2026-12-22"}).status_code == 404
         # Riverside is a client of the other workspace here, so its name stays there
         data = _export(client_for(owner), base=theirs)
@@ -294,7 +294,7 @@ class TestBySchedule:
     @pytest.fixture
     def report(self, ws, tess, entries):
         definition = {"date": "date", **BY_CLIENT, "chart": {"kind": "bars", "column": "minutes"}}
-        return Report.objects.create(workspace=ws, owner=tess, name="Hours", sharing="workspace", **definition)
+        return Report.objects.create(workspace=ws, owner=tess, name="Hours", sharing="team", **definition)
 
     @pytest.fixture
     def send(self, eager, outbox, admin, report, django_capture_on_commit_callbacks):

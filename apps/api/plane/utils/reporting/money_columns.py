@@ -12,11 +12,15 @@ as the dashboards and the questions, so they can't disagree. ``Reader.sees`` say
 from collections import defaultdict
 from dataclasses import dataclass
 from decimal import Decimal
-from functools import cached_property
+
+# Django imports
+from django.db.models import DateField
+from django.db.models.functions import Cast
 
 # Module imports
 from plane.db.models import Invoice
 from plane.utils.budget import ZERO, approved_time, line_worths, round_money, unplaced_worth
+from plane.utils.reporting.catalog import TIME_GROUPS
 from plane.utils.reporting.money_now import open_invoices, ready_now
 from plane.utils.reporting.money_rows import earned_rows, invoiced_rows
 
@@ -62,29 +66,42 @@ class HoursMoney:
 
     def __init__(self, hours):
         self.hours = hours
-        self.read = ()
-        self.places = []
+        self.groups = ()
+        # Each entry with the values of these groups, and more than once when it has more, such as labels
+        self.places = None
+        self.worths = None
 
-    @cached_property
+    @property
     def by_entry(self) -> dict:
         """The currency and amount of each entry. Time nobody pays for, or that waits for a yes, isn't in it."""
-        rows = list(
-            self.hours.rows.filter(approved_time())
-            .order_by()
-            .values_list("id", "service_id", "client_key", "billable_minutes")
-        )
+        if self.worths is None:
+            self.read(())
+        return self.worths
+
+    def read(self, groups):
+        """Reads the entries once for both their worth and their groups, because there can be many."""
+        rows, names = self.hours.rows.filter(approved_time()), [f"group_{place}" for place in range(len(groups))]
+        for group, name in zip(groups, names):
+            rows = self.hours.grouped(rows, group, name)
+            if group in TIME_GROUPS:
+                # The database gives a month as a moment, and reading those one by one is slow
+                rows = rows.annotate(**{f"{name}_day": Cast(name, DateField())})
+        read = [f"{name}_day" if group in TIME_GROUPS else name for group, name in zip(groups, names)]
+        rows = list(rows.order_by().values_list("id", "service_id", "client_key", "billable_minutes", *read))
+        self.groups, self.places = tuple(groups), [(entry_id, *keys) for entry_id, _, _, _, *keys in rows]
+        if self.worths is not None:
+            return
         found = line_worths({line_id for _, line_id, *_ in rows if line_id}, self.hours.reader.today)
         companies = self.hours.reader.clients.companies
-        worths = {}
-        for entry_id, line_id, client_id, billed in rows:
+        self.worths = {}
+        for entry_id, line_id, client_id, billed, *_ in rows:
             if line_id:
                 worth = found.get(entry_id)
             else:
                 client = companies.get(client_id)
                 worth = client and (client.pays_in, unplaced_worth(client, billed))
             if worth and worth[1]:
-                worths[entry_id] = worth
-        return worths
+                self.worths[entry_id] = worth
 
     def of(self, entry_id) -> Amounts:
         worth = self.by_entry.get(entry_id)
@@ -92,27 +109,20 @@ class HoursMoney:
 
     def level(self, groups) -> dict:
         """The amounts for each value of the groups, with the keys of ``DatabaseRows.level``."""
-        found = defaultdict(Amounts)
+        found, size = defaultdict(Amounts), len(groups)
         if not groups:
             for worth in self.by_entry.values():
                 found[()].put(*worth)
             return found
-        for entry_id, *keys in self.placed(groups):
+        if self.groups[:size] != tuple(groups):
+            self.read(groups)
+        # A report asks for its lowest level first, and that holds the ones above
+        places = self.places if len(self.groups) == size else {row[: size + 1] for row in self.places}
+        for entry_id, *keys in places:
             worth = self.by_entry.get(entry_id)
             if worth:
                 found[tuple(keys)].put(*worth)
         return found
-
-    def placed(self, groups):
-        """Each entry with its groups, and once for each when it has more, such as labels."""
-        size = len(groups)
-        if self.read[:size] != tuple(groups):
-            rows, names = self.hours.rows, [f"group_{place}" for place in range(size)]
-            for group, name in zip(groups, names):
-                rows = self.hours.grouped(rows, group, name)
-            self.read, self.places = tuple(groups), list(rows.order_by().values_list("id", *names))
-        # A report asks for its lowest level first, and that holds the ones above
-        return self.places if len(self.read) == size else {row[: size + 1] for row in self.places}
 
     def currencies(self, key) -> set:
         return {currency for currency, _ in self.by_entry.values()}

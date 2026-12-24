@@ -608,7 +608,8 @@ class ReportScheduleEndpoint(ReportEndpoint):
     def put(self, request, slug, report_id):
         """Whoever saves it becomes its owner, so an admin takes over by saving it.
 
-        It takes someone who sees all money to send it outside the team, so whoever else changes the rest leaves the owner as it is.
+        It takes someone who sees all money to send it outside the team. Anyone else who changes the rest leaves the
+        owner as it is.
         """
         with transaction.atomic():
             report = self.editable_report(slug, report_id)
