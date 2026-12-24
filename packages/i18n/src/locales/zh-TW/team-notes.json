@@ -1,0 +1,70 @@
+{
+  "team_notes": {
+    "placeholder": "撰寫備註。輸入 @ 可提及他人。",
+    "save": "儲存備註",
+    "edit": "編輯",
+    "edited": "已編輯",
+    "delete": "刪除",
+    "delete_title": "刪除此備註？",
+    "delete_text": "其檔案也會刪除。",
+    "not_saved": "備註未能儲存",
+    "not_deleted": "備註未能刪除",
+    "empty": "這裡還沒有內容。寫下您達成的約定。",
+    "empty_reading": "這裡還沒有任何動態。",
+    "former": "前團隊成員",
+    "cant_see": {
+      "title": "{names} 無法開啟此商機",
+      "can_add": "新增他們，以便他們閱讀您的備註。他們將看到整個商機，包括金額。",
+      "no_amounts": "管理員可以在「成員」頁面授予 {names} 檢視金額的權限。",
+      "add": "新增並儲存",
+      "save_without": "儲存但不通知"
+    },
+    "events": {
+      "created": "{name} 新增了 {title}",
+      "updated": "{name} 變更了 {title}",
+      "deleted": "{name} 刪除了 {title}",
+      "started": "{name} 開始了 {title} 的工作",
+      "joined": "{title} 加入了入口網站",
+      "sent": "{name} 傳送了 {title}",
+      "answered": "{name} 回覆了 {title}",
+      "person_removed": "{name} 移除了一個人的資料",
+      "moved": "{name} 將商機從 {from} 移動到 {to}",
+      "step_done": "{name} 完成了：{step}",
+      "step_reopened": "{name} 重新開啟了此步驟：{step}",
+      "changed": "{name} 變更了 {title} 的{field}",
+      "line_added": "{name} 在 {title} 中新增了 {line}",
+      "line_removed": "{name} 從 {title} 中刪除了 {line}",
+      "line_changed": "{name} 變更了 {title} 的 {line}"
+    },
+    "fields": {
+      "name": "名稱",
+      "client": "客戶",
+      "owner": "負責人",
+      "kind": "類型",
+      "months": "月數",
+      "chance": "成功率",
+      "rough_value": "概略估值",
+      "expected_close": "預計成交日期",
+      "source": "來源",
+      "main_contact": "主要聯絡人",
+      "people": "人員",
+      "currency": "貨幣",
+      "project": "專案",
+      "starts_on": "第一天",
+      "ends_on": "最後一天",
+      "po_number": "採購單號",
+      "note": "私人備註",
+      "state": "狀態",
+      "stage": "階段",
+      "email": "電子郵件地址",
+      "company_id": "公司",
+      "job_title": "職稱",
+      "phone": "電話號碼",
+      "website": "網站",
+      "monthly_hours": "每月工時"
+    },
+    "notify": {
+      "mention": "{actor} 在關於 {record} 的備註中提到了您"
+    }
+  }
+}

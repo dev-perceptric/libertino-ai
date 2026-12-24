@@ -113,7 +113,9 @@
       "active": "Active",
       "archived": "Archived",
       "filter": "Which clients to show",
-      "none_active": "Everyone's archived. Invite a client to start again, or bring one back."
+      "none_active": "Everyone's archived. Invite a client to start again, or bring one back.",
+      "refused_deals": "There are deals with them. Archive them instead: the deals stay, and their people lose access.",
+      "refused_deals_archived": "There are deals with them. They stay with your archived clients."
     }
   }
 }

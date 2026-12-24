@@ -20,7 +20,14 @@ from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import allow_permission
-from plane.app.views.budget.base import TEAM, ConflictError, attention_order, budget_data, refuse
+from plane.app.views.budget.base import (
+    TEAM,
+    ConflictError,
+    attention_order,
+    budget_data,
+    refuse,
+    refuse_proposed,
+)
 from plane.app.views.budget.detail import BudgetDetailView, unplaced_time
 from plane.app.views.budget.line import MAX_LINES, LineSerializer, add_lines
 from plane.app.views.time_tracking import entries_data
@@ -32,6 +39,7 @@ from plane.db.models import (
     ClientCompany,
     ClientSees,
     ClientWorkItem,
+    Deal,
     PeriodLength,
     PeriodState,
     Project,
@@ -51,15 +59,18 @@ from plane.utils.budget_periods import (
     is_paused,
     period_name,
     period_of,
-    remove_periods,
+    rearrange_periods,
     today_in,
 )
 from plane.utils.budget_repricing import Repricing
+from plane.utils.clients import clients_for
 from plane.utils.numbers import next_number
 from plane.utils.reporting.words import duration
 from plane.utils.time_locks import check_locks, locks_for
 from plane.utils.time_tracking import ProjectClients, entries_with_client, team_project_ids
 
+# A budget is only proposed as long as its deal is open, see ``plane.utils.deals``
+STATES = [BudgetState.ACTIVE, BudgetState.FINISHED]
 MAX_PAGE = 200
 MAX_ENTRIES = 500
 MAX_YEARS_BACK = 3
@@ -87,7 +98,7 @@ class BudgetSerializer(serializers.Serializer):
     owner_id = serializers.UUIDField(required=False, allow_null=True)
     po_number = serializers.CharField(max_length=60, allow_blank=True, required=False)
     note = serializers.CharField(max_length=2000, allow_blank=True, required=False)
-    state = serializers.ChoiceField(choices=BudgetState.choices, required=False)
+    state = serializers.ChoiceField(choices=STATES, required=False)
     warn_first = serializers.IntegerField(min_value=1, max_value=100, required=False)
     warn_second = serializers.IntegerField(min_value=1, max_value=200, required=False)
     client_sees = serializers.ChoiceField(choices=ClientSees.choices, required=False)
@@ -114,7 +125,7 @@ class NewBudgetSerializer(BudgetSerializer):
 
 
 class BudgetFilterSerializer(serializers.Serializer):
-    state = serializers.ChoiceField(choices=BudgetState.choices, required=False)
+    state = serializers.ChoiceField(choices=STATES, required=False)
     client = serializers.UUIDField(required=False, source="client_id")
     project = serializers.UUIDField(required=False, source="project_id")
 
@@ -172,11 +183,8 @@ class BudgetSaver:
         if is_finishing:
             self.keep_prices(budget)
         if not is_new and (moved or is_finishing or is_reopening):
-            if "is_first_by_day" in moved:
-                # Its hours are worked out again
-                remove_periods(budget.periods.filter(starts_on=budget.starts_on))
             # A new budget gets its months after its lines
-            arrange_periods(budget, skip_missed=is_reopening)
+            rearrange_periods(budget, moved, skip_missed=is_reopening)
         record_budget(budget, before, actor=self.user)
         if self.repricing:
             self.repricing.record(actor=self.user)
@@ -254,10 +262,7 @@ class BudgetSaver:
         """A new line copies the client's rate, so only someone who works for a client gets to pick them."""
         if client.archived_at:
             refuse(f"{client.name} is archived. Restore the client first.", field="client_id")
-        if self.money.sees_all:
-            return
-        slug = client.workspace.slug
-        if not ProjectClients(slug).projects_of[client.id] & team_project_ids(self.user, slug):
+        if not clients_for(self.user, client.workspace.slug).filter(pk=client.id).exists():
             refuse("Pick a client you work for.", field="client_id")
 
     @staticmethod
@@ -407,8 +412,11 @@ class BudgetsEndpoint(BudgetDetailView):
         serializer = BudgetFilterSerializer(data=request.query_params)
         serializer.is_valid(raise_exception=True)
         budgets = list(self.budgets().filter(**serializer.validated_data))
-        sums = budget_sums(budgets, self.today)
-        rows = [budget_data(budget, sums[budget.id], self.money.sees(budget)) for budget in budgets]
+        sums, deals = budget_sums(budgets, self.today), self.deals_of(budgets)
+        rows = [
+            budget_data(budget, sums[budget.id], self.money.sees(budget), deal=deals.get(budget.id))
+            for budget in budgets
+        ]
         rows.sort(key=attention_order)
         return Response({"can_create": self.money.sees_some, "budgets": rows})
 
@@ -449,6 +457,7 @@ class BudgetEndpoint(BudgetDetailView):
         is_locked = bool(set(serializer.validated_data) - ALWAYS)
         with transaction.atomic():
             budget = self.budget_to_change(budget_id, is_locked_when_finished=is_locked, for_update=True)
+            refuse_proposed(budget)
             BudgetSaver(request.user, self.money).save(budget, serializer.validated_data)
         return self.detail(budget_id)
 
@@ -457,11 +466,20 @@ class BudgetEndpoint(BudgetDetailView):
         """The hours stay with the project, and can go on another budget."""
         with transaction.atomic():
             budget = self.budget_to_change(budget_id, is_locked_when_finished=False, for_update=True)
+            refuse_proposed(budget)
+            self.refuse_from_deal(budget)
             # Only the line goes. Approved hours stay approved, so nobody has to look at them again
             TimeEntry.objects.filter(service__budget=budget).update(service=None, updated_at=timezone.now())
             record_activity(budget, "deleted", actor=request.user)
             budget.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    def refuse_from_deal(self, budget):
+        """The deal would lose its prices, and what was agreed with the client."""
+        if Deal.objects.filter(budget=budget).exists():
+            deal = self.deals_of([budget]).get(budget.id)
+            name = f"the deal {deal['name']}" if deal else "a deal"
+            refuse(f"This budget comes from {name}, so it stays. Finish it instead.")
 
 
 class BudgetTimeBaseView(BudgetDetailView):
@@ -509,6 +527,7 @@ class BudgetUnplacedEndpoint(BudgetTimeBaseView):
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
             budget = self.budget_to_change(budget_id, for_update=True)
+            refuse_proposed(budget)
             if budget.project_id and not self.can_place_time(budget):
                 raise PermissionDenied("Ask someone in this project to place its time.")
             lines = budget.services.select_for_update()

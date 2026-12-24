@@ -1,0 +1,326 @@
+{
+  "deals": {
+    "title": "商机",
+    "new": "新建商机",
+    "late": "已逾期",
+    "closes": "预计成交日期",
+    "not_saved": "未能保存",
+    "count": "{count, plural, one {# 个商机} other {# 个商机}}",
+    "days": "{count, plural, one {# 天} other {# 天}}",
+    "stage_bar": "阶段",
+    "starting": "有人正在启动此商机的工作。",
+    "project": "工作所在项目：",
+    "reading_only": "只有{owner}和管理员可以更改此商机。",
+    "reading_only_admins": "只有管理员可以更改此商机。",
+    "stages": {
+      "new": "新商机",
+      "talking": "洽谈中",
+      "sent": "已发送提案",
+      "won": "赢得",
+      "lost": "失去"
+    },
+    "reasons": {
+      "price": "价格",
+      "timing": "时机",
+      "other_agency": "选择了其他公司",
+      "no_answer": "没有回复",
+      "other": "其他"
+    },
+    "value": {
+      "only_hours": "按实际工时",
+      "a_month": "每月 {amount}",
+      "a_month_open": "每月 {amount}，无结束日期",
+      "a_month_total": "每月 {amount}，共 {total}",
+      "rough": "{value}，粗略估值",
+      "plus_hours": "{value}，另加实际工时",
+      "plus_hours_short": "{value} + 工时",
+      "add": "添加粗略估值",
+      "from_services": "由下方的服务计算得出。",
+      "replaces": "由下方的服务计算得出，取代了 {value} 的粗略估值。"
+    },
+    "chance": {
+      "of": "{chance}%",
+      "from_stage": "来自阶段",
+      "own": "手动填写，商机换阶段后失效",
+      "invalid": "请输入 0 到 100 之间的整数。"
+    },
+    "closed": {
+      "won": "{date} 赢得",
+      "lost": "{date} 失去",
+      "lost_why": "{date} 失去：{reason}"
+    },
+    "fields": {
+      "value": "金额",
+      "chance": "成功率",
+      "client": "客户",
+      "owner": "负责人",
+      "owner_left": "已不在团队中",
+      "expected_close": "预计成交日期",
+      "add_date": "添加日期",
+      "day_passed": "这一天已经过去",
+      "main_contact": "主要联系人",
+      "nobody": "暂无",
+      "source": "来源",
+      "source_placeholder": "例如：朋友推荐"
+    },
+    "columns": {
+      "name": "商机",
+      "client": "客户",
+      "value": "金额",
+      "chance": "成功率",
+      "owner": "负责人",
+      "next_step": "下一步",
+      "expected_close": "预计成交日期",
+      "days": "在此阶段的天数"
+    },
+    "sort": {
+      "label": "排序方式",
+      "newest": "最新优先",
+      "name": "名称",
+      "client": "客户",
+      "value": "金额",
+      "chance": "成功率",
+      "owner": "负责人",
+      "next_step": "下一步",
+      "expected_close": "预计成交日期",
+      "days": "在此阶段的天数"
+    },
+    "layout": {
+      "label": "显示为",
+      "board": "看板",
+      "list": "列表"
+    },
+    "board": {
+      "open_end": "包括无结束日期的月度合约，按 12 个月计算。",
+      "empty_stage": "这里没有商机"
+    },
+    "move": {
+      "label": "移动 {deal}",
+      "to": "移动到",
+      "done": "已移动到 {stage}",
+      "failed": "{deal} 未能移动"
+    },
+    "filters": {
+      "label": "筛选",
+      "search": "搜索商机",
+      "state": "状态",
+      "states": {
+        "open": "进行中",
+        "won": "赢得",
+        "lost": "失去",
+        "all": "所有商机"
+      },
+      "stage": "阶段",
+      "any_stage": "所有阶段",
+      "any_owner": "所有负责人",
+      "any_client": "所有客户",
+      "any_close": "所有成交日期",
+      "closes": {
+        "late": "已逾期",
+        "this_month": "本月成交",
+        "next_month": "下月成交",
+        "this_quarter": "本季度成交",
+        "none": "无成交日期"
+      },
+      "late_steps": "逾期的下一步",
+      "clear": "清除筛选"
+    },
+    "views": {
+      "all": "所有进行中的商机",
+      "label": "视图",
+      "shared": "已共享",
+      "save": "保存为视图",
+      "edit": "编辑视图",
+      "name": "名称",
+      "name_placeholder": "例如：本月成交",
+      "name_required": "请为视图命名。",
+      "share": "向所有能打开商机的人显示",
+      "save_changes": "保存更改",
+      "save_as_new": "另存为新视图",
+      "failed": "视图未能保存",
+      "delete": "删除视图",
+      "delete_title": "删除 {name}？",
+      "delete_text": "您的商机保持不变。",
+      "delete_shared": "所有人都将看不到此视图。商机保持不变。",
+      "not_deleted": "视图未能删除"
+    },
+    "empty": {
+      "title": "还没有商机",
+      "description": "添加您正在洽谈的下一个项目。您会看到每个商机的进展和下一步该做什么。",
+      "no_match": "没有符合这些筛选条件的商机。"
+    },
+    "missing": {
+      "title": "此商机不存在，或未与您共享。",
+      "action": "前往您的商机"
+    },
+    "export": {
+      "action": "下载为 CSV",
+      "failed": "文件未能下载",
+      "kind": "类型",
+      "one_off": "一次性",
+      "retainer": "月度合约",
+      "months": "月数",
+      "total": "总计",
+      "chance": "成功率 (%)",
+      "step_due": "下一步截止日期"
+    },
+    "new_deal": {
+      "client": "这是哪个客户的？",
+      "client_placeholder": "输入名称",
+      "add_client": "将 {name} 添加为新客户",
+      "is_new": "{name} 是新客户，我们会将其添加为潜在客户。",
+      "client_unclear": "请从列表中选择客户，或将其添加为新客户。",
+      "client_required": "请说明这是谁的商机。",
+      "name": "商机叫什么名称？",
+      "name_placeholder": "例如：新网站",
+      "name_required": "请为商机命名。",
+      "owner": "由谁负责？",
+      "submit": "创建商机"
+    },
+    "edit": {
+      "action": "编辑",
+      "title": "编辑商机",
+      "client_fixed": "已向该客户发送提案，因此客户不能更改。",
+      "currency_follows": "此商机现在使用 {currency}，即 {client} 的付款货币。"
+    },
+    "people": {
+      "action": "人员",
+      "title": "还有谁参与此商机？",
+      "description": "他们可以打开商机、写备注，并勾选自己的下一步。",
+      "none": "您的团队中还没有其他人。",
+      "with": "参与者：{names}"
+    },
+    "retainer": {
+      "action": "改为月度合约",
+      "change": "更改",
+      "change_title": "更改月度合约",
+      "description": "客户每月支付相同的金额。",
+      "from_services": "您的服务合计每月 {amount}。",
+      "amount": "每月多少？（{currency}）",
+      "months": "持续几个月？",
+      "months_invalid": "请输入 1 到 {most} 之间的整数。",
+      "no_end": "无结束日期",
+      "preview": "每月 {amount}，持续 {months, plural, one {# 个月} other {# 个月}}"
+    },
+    "once": {
+      "action": "改为一次性",
+      "title": "改为一次性工作？",
+      "text": "客户只支付一次。原来一个月的金额会成为整个商机的金额。"
+    },
+    "remove": {
+      "action": "删除",
+      "title": "删除 {name}？",
+      "text": "其服务、备注和下一步也会删除。",
+      "done": "已删除 {name}",
+      "failed": "商机未能删除"
+    },
+    "tabs": {
+      "label": "此商机的内容",
+      "services": "服务",
+      "notes": "备注",
+      "activity": "动态"
+    },
+    "services": {
+      "empty_title": "您要提供什么服务？",
+      "empty_description": "添加第一项服务。其价格会成为此商机的金额。",
+      "none": "没有添加服务。",
+      "won": "此商机已赢得。现在请在其预算中进行更改。",
+      "open_budget": "打开预算"
+    },
+    "steps": {
+      "title": "下一步",
+      "none": "没有下一步",
+      "text": "下一步是什么？",
+      "placeholder": "添加下一步",
+      "text_required": "请说明要做什么。",
+      "person": "由谁来做？",
+      "by_when": "截止日期？",
+      "add": "添加步骤",
+      "whats_next": "接下来做什么？",
+      "nothing": "暂时没有",
+      "tick": "标记为完成：{step}",
+      "reopen": "改为未完成：{step}",
+      "more": "{step} 的更多操作",
+      "edit": "编辑",
+      "delete": "删除",
+      "show_done": "{count, plural, one {显示已完成的 # 项} other {显示已完成的 # 项}}",
+      "hide_done": "隐藏已完成的步骤",
+      "start_work": "开始工作"
+    },
+    "win": {
+      "title": "赢得 {deal}",
+      "start_title": "开始 {deal} 的工作",
+      "project_question": "工作放在哪里？",
+      "no_services": "此商机还没有服务，因此预算一开始是空的。",
+      "pick_project": "请选择工作放在哪里。",
+      "new_project": "新项目",
+      "from_template": "从模板创建项目",
+      "their_project": "已是 {client} 的项目",
+      "client_sees": "{client} 会在其中看到新的工作。",
+      "template_question": "用哪个模板？",
+      "pick_template": "请选择模板。",
+      "lead_question": "由谁带领？",
+      "lead_keeps": "留空则保留项目当前的负责人。",
+      "same_lead": "保持不变",
+      "start_question": "什么时候开始？",
+      "first_day_fixed": "已于 {date} 开始。上面已有工时记录，因此首日保持不变。",
+      "first_month": "第一个月不足整月，如何收费？",
+      "first_month_days": "共 {all} 天中的 {days} 天。",
+      "first_month_full": "全额，{amount}",
+      "first_month_by_day": "按天，{amount}",
+      "invite_question": "谁可以进入客户门户？",
+      "invite_hint": "他们会在此之后立即收到邮件。您也可以稍后再邀请。",
+      "only_mark": "仅标记为赢得",
+      "only_mark_hint": "您可以稍后从商机中开始工作。",
+      "done": "已赢得 {deal}",
+      "started": "{deal} 的工作可以开始了",
+      "ready": "项目已准备就绪，预算从 {date} 开始计算。",
+      "failed_title": "商机尚未赢得",
+      "failed": "没有保存任何内容。商机仍在进行中。",
+      "not_started": "没有保存任何内容。商机已赢得，工作尚未开始。"
+    },
+    "lose": {
+      "title": "标记为失去",
+      "reason": "为什么结束了？",
+      "pick": "请选择原因。",
+      "note": "有什么需要记住的吗？",
+      "note_hint": "选填。客户再次联系时会有帮助。",
+      "submit": "标记为失去",
+      "done": "{deal} 已标记为失去"
+    },
+    "reopen": {
+      "action": "重新打开",
+      "title": "重新跟进此商机？",
+      "won": "在再次赢得商机之前，其预算会从预算列表中移出。项目会保留。",
+      "lost": "它会回到之前所在的阶段。"
+    },
+    "settings": {
+      "title": "销售",
+      "stages": "阶段",
+      "stages_description": "商机经历的各个步骤。成功率表示该阶段的商机有多大可能赢得。",
+      "stage_name": "阶段名称",
+      "new_stage": "新阶段",
+      "add_stage": "添加阶段",
+      "color": "{stage} 的颜色",
+      "moved": "{stage} 现在位于第 {place} 位，共 {count} 个",
+      "remove": "移除",
+      "remove_title": "移除 {stage}？",
+      "remove_text": "此阶段没有商机。",
+      "remove_with_deals": "其中的商机需要先移到其他阶段。",
+      "where_to": "{count, plural, one {将其中的商机移到哪里？} other {将其中的 # 个商机移到哪里？}}",
+      "pick_stage": "选择阶段",
+      "not_removed": "阶段未能移除",
+      "reasons": "商机结束的原因",
+      "reasons_description": "将商机标记为失去时，您从这里选择一个原因。",
+      "reason_name": "原因名称",
+      "new_reason": "新原因",
+      "add_reason": "添加原因",
+      "archive": "归档",
+      "bring_back": "恢复"
+    },
+    "notify": {
+      "won": "{actor} 已将 {deal} 标记为赢得",
+      "steps_due": "{count, plural, one {有一个下一步到期：{text}} other {有 # 个下一步到期，首先是 {text}}}"
+    }
+  }
+}

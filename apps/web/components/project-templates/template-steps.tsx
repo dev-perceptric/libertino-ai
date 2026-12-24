@@ -30,11 +30,13 @@ type TemplateChoicesProps = {
   templates: TProjectTemplate[];
   value: string | undefined;
   onChange: (id: string) => void;
+  /** Whether an empty project is one of the answers. */
+  hasEmpty?: boolean;
 };
 
 /** An empty project, or one of the templates. */
 export function TemplateChoices(props: TemplateChoicesProps) {
-  const { templates, value, onChange } = props;
+  const { templates, value, onChange, hasEmpty = true } = props;
   // states
   const [query, setQuery] = useState("");
   // plane hooks
@@ -73,11 +75,15 @@ export function TemplateChoices(props: TemplateChoicesProps) {
       )}
       <WizardChoices
         options={[
-          {
-            value: EMPTY_PROJECT,
-            label: t("project_templates.new.empty"),
-            description: t("project_templates.new.empty_description"),
-          },
+          ...(hasEmpty
+            ? [
+                {
+                  value: EMPTY_PROJECT,
+                  label: t("project_templates.new.empty"),
+                  description: t("project_templates.new.empty_description"),
+                },
+              ]
+            : []),
           ...matches.map((template) => ({
             value: template.id,
             label: template.name,

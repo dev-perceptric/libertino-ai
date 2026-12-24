@@ -19,7 +19,7 @@ import { ListItemLink } from "@makeplane/propel/elements/list";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
-import { MODULE_OF_PAGE, useModules } from "@/hooks/use-modules";
+import { useIsPageOn } from "@/hooks/use-navigation-groups";
 import { useWorkspaceNavigationPreferences } from "@/hooks/use-navigation-preferences";
 // components
 import { NewRequestsCount } from "@/components/client-portal/team/new-requests-count";
@@ -55,7 +55,9 @@ export const SidebarItemBase = observer(function SidebarItemBase({
     "home",
     "pi_chat",
     "projects",
+    "deals",
     "clients",
+    "contacts",
     "dashboards",
     "reports",
     "time",
@@ -68,10 +70,9 @@ export const SidebarItemBase = observer(function SidebarItemBase({
     ...(additionalStaticItems || []),
   ];
   const slug = workspaceSlug?.toString() || "";
-  const { isOn } = useModules(slug);
-  const pageModule = MODULE_OF_PAGE[item.key];
+  const isPageOn = useIsPageOn(slug);
 
-  if (pageModule && !isOn(pageModule)) return null;
+  if (!isPageOn(item.key)) return null;
   if (!allowPermissions(item.access, EUserPermissionsLevel.WORKSPACE, slug)) return null;
 
   const isPinned = isWorkspaceItemPinned(item.key);

@@ -4,7 +4,6 @@
  * See the LICENSE file for details.
  */
 
-import { sumBy } from "lodash-es";
 // plane imports
 import { Badge } from "@makeplane/propel/components/badge";
 import { Banner } from "@makeplane/propel/components/banner";

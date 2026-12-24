@@ -19,7 +19,7 @@ from plane.utils.client_portal import person_name
 class TimeWeekAbout(About):
     key = "time_week"
     module = "time"
-    is_private = True
+    has_project = False
     roles = ("person", "workspace_admins")
     actions = ("tell", "make_work_item")
     fields = [

@@ -1,0 +1,106 @@
+{
+  "contacts": {
+    "title": "Kişiler",
+    "add": "Kişi ekle",
+    "edit_title": "Kişiyi düzenle",
+    "search": "Kişi ara",
+    "count": "{count, plural, one {# kişi} other {# kişi}}",
+    "no_match": "Bu filtrelere uyan kimse yok.",
+    "not_saved": "Kişi kaydedilemedi",
+    "empty": {
+      "title": "Henüz kişi yok",
+      "description": "Görüştüğünüz kişileri ekleyin. Siz davet edene kadar kimse e-posta almaz."
+    },
+    "fields": {
+      "name": "Ad",
+      "email": "E-posta",
+      "company": "Şirket",
+      "job_title": "Unvan",
+      "phone": "Telefon",
+      "note": "Özel not",
+      "portal": "Müşteri portalı"
+    },
+    "form": {
+      "no_email_sent": "Bu kişi bununla ilgili e-posta almaz.",
+      "email_invalid": "ad@sirket.com gibi bir e-posta adresi yazın.",
+      "signs_in": "Bu adresle oturum açar.",
+      "own_name": "Bu, kişinin hesabındaki ad. Yalnızca kendisi değiştirebilir.",
+      "note_hint": "Bunu yalnızca ekibiniz görür."
+    },
+    "portal": {
+      "joined": "Portalda",
+      "invited": "Davet edildi",
+      "none": "Davet edilmedi"
+    },
+    "stages": {
+      "lead": "Potansiyel müşteri",
+      "client": "Müşteri",
+      "past": "Eski müşteri",
+      "none": "Şirket yok"
+    },
+    "filter": {
+      "label": "Nerede çalışıyorlar",
+      "all": "Herkes",
+      "lead": "Potansiyel müşteriler",
+      "client": "Müşteriler",
+      "past": "Eski müşteriler",
+      "none": "Şirket yok"
+    },
+    "panel": {
+      "invite": "Portala davet et",
+      "edit": "Düzenle",
+      "deals": "Ana kişi olduğu fırsatlar",
+      "data": "Kişinin verileri",
+      "data_text": "Bu kişi hakkında ne bildiğinizi sorarsa verilerini dışa aktarın. Unutulmak isterse kişiyi kaldırın.",
+      "export": "Verileri dışa aktar",
+      "not_exported": "Veriler dışa aktarılamadı"
+    },
+    "delete": {
+      "action": "Sil",
+      "title": "{name} silinsin mi?",
+      "text": "Kişilerinizden çıkar ve artık portalı açamaz. Yazdıkları kalır.",
+      "failed": "Kişi silinemedi"
+    },
+    "remove_person": {
+      "open": "Bu kişiyi kaldır",
+      "title": "{name} kaldırılsın mı?",
+      "goes": "Bunlar kalıcı olarak silinir",
+      "contacts": "{count, plural, one {Kişilerinizdeki kaydı} other {Kişilerinizdeki # kaydı}}",
+      "comments": "{count, plural, one {# yorumdaki adı} other {# yorumdaki adı}}",
+      "requests": "{count, plural, one {# talepteki adı} other {# talepteki adı}}",
+      "history": "Geçmişinizdeki adı ve adresi",
+      "stays": "Bunlar kalır",
+      "documents": "{count, plural, one {Gönderilen # belge olduğu gibi kalır. Saklamanız gerekebilir.} other {Gönderilen # belge olduğu gibi kalır. Saklamanız gerekebilir.}}",
+      "colleague": "Ekibinizdeki hesabı",
+      "own_notes": "Kendi notlarınızdan hangilerinin bu kişiyle ilgili olduğunu bilemeyiz, bu yüzden notlarınıza kendiniz bakın.",
+      "type": "Devam etmek için {email} yazın",
+      "not_same": "Bu başka bir adres. {email} yazın.",
+      "action": "Kalıcı olarak kaldır",
+      "done": "{name} kaldırıldı"
+    },
+    "client": {
+      "tabs": {
+        "overview": "Genel bakış",
+        "details": "Ayrıntılar"
+      },
+      "requests": "{count, plural, one {# açık talep} other {# açık talep}}",
+      "reviews": "{count, plural, one {# onay bekliyor} other {# onay bekliyor}}",
+      "left": "Bu ay {left} kaldı",
+      "left_and_over": "Bu ay {left} kaldı, {over} aşıldı",
+      "stage": "Aşama",
+      "owner": "Kim ilgileniyor",
+      "website": "Web sitesi",
+      "website_placeholder": "Web sitesi ekle",
+      "phone": "Telefon",
+      "phone_placeholder": "Telefon numarası ekle",
+      "monthly_hours": "Aylık saat",
+      "edit_terms": "Ücreti ve saatleri değiştir",
+      "note": "Özel not",
+      "note_hint": "Bunu yalnızca tutarları gören ekip arkadaşları okuyabilir. Alandan çıktığınızda kaydedilir.",
+      "no_deals": "Bu müşteriyle henüz fırsat yok",
+      "no_budgets": "Bu müşteri için henüz bütçe yok",
+      "nobody_invited": "Henüz kimse davet edilmedi.",
+      "none_in_stage": "Burada müşteri yok."
+    }
+  }
+}

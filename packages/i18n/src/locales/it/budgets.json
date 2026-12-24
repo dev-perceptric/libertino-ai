@@ -280,6 +280,7 @@
       "more": "{count, plural, one {e # altro} many {e altri #} other {e altri #}}"
     },
     "client_rate_description": "Lo vede solo chi può vedere tutti gli importi.",
-    "no_amounts": "Non può ancora vedere gli importi. Un amministratore può cambiarlo nella pagina Membri."
+    "no_amounts": "Non può ancora vedere gli importi. Un amministratore può cambiarlo nella pagina Membri.",
+    "from_deal": "Venduto con {deal}"
   }
 }

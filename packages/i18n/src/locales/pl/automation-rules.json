@@ -121,6 +121,7 @@
       "project": "Projekty",
       "client": "Klienci",
       "client_contact": "Osoby u klienta",
+      "deal": "Szanse sprzedaży",
       "time_entry": "Czas",
       "time_week": "Tygodnie z godzinami",
       "clock": "Zegar"
@@ -152,6 +153,12 @@
       "client": {
         "created": "Zostaje dodany klient",
         "contact_joined": "Ktoś u klienta loguje się po raz pierwszy"
+      },
+      "deal": {
+        "created": "Powstaje szansa sprzedaży",
+        "moved": "Szansa sprzedaży przechodzi do innego etapu",
+        "won": "Szansa sprzedaży zostaje wygrana",
+        "lost": "Szansa sprzedaży zostaje przegrana"
       },
       "time_entry": {
         "logged": "Ktoś rejestruje czas"
@@ -193,7 +200,8 @@
       "request": "Każde zgłoszenie, które czeka na odpowiedź",
       "review": "Każde sprawdzenie, które czeka na klienta",
       "project": "Każdy projekt",
-      "client": "Każdy klient"
+      "client": "Każdy klient",
+      "deal": "Każda szansa sprzedaży"
     },
     "each_list": "{each}, w jednej wiadomości",
     "each_which": "{each} ({which})",
@@ -224,7 +232,10 @@
       "date": "Dzień",
       "first_day": "Pierwszy dzień tygodnia",
       "is_billable": "Płatne",
-      "text": "Tekst"
+      "text": "Tekst",
+      "owner": "Opiekun",
+      "stage": "Etap",
+      "expected_close": "Przewidywane zamknięcie"
     },
     "op": {
       "is": "to",
@@ -278,7 +289,8 @@
       "workspace_admins": "Administratorzy przestrzeni roboczej",
       "sent_by": "Osoba, która wysłała do sprawdzenia",
       "author": "Osoba, która napisała ostatnią aktualizację",
-      "person": "Osoba, która zarejestrowała czas"
+      "person": "Osoba, która zarejestrowała czas",
+      "owner": "Opiekun szansy sprzedaży"
     },
     "day": {
       "ago": "{days, plural, one {# dzień temu} few {# dni temu} many {# dni temu} other {# dnia temu}}",
@@ -492,6 +504,9 @@
       "health": "Stan projektu",
       "comment": "Komentarz",
       "author": "Osoba, która napisała komentarz",
+      "owner": "Opiekun szansy sprzedaży",
+      "stage": "Etap",
+      "expected_close": "Przewidywana data zamknięcia",
       "contact": "Imię osoby, do której trafia wiadomość",
       "list": "Cała lista",
       "count": "Ile ich jest",
@@ -773,6 +788,11 @@
         "title": "Wiedz, kiedy klient się loguje",
         "description": "Gdy ktoś u klienta zaloguje się po raz pierwszy, powiadom wybrane osoby.",
         "text": "'{name}' ('{client}'): pierwsze logowanie."
+      },
+      "deal_won": {
+        "title": "Dziel się wygranymi szansami sprzedaży",
+        "description": "Gdy szansa sprzedaży zostanie wygrana, powiadom zespół.",
+        "text": "Wygrana szansa sprzedaży: '{name}' ('{client}')."
       },
       "late_list": {
         "title": "Wysyłaj listę spóźnionej pracy",

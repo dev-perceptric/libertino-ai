@@ -700,8 +700,8 @@ class TestClientPage:
         member = UserFactory()
         WorkspaceMemberFactory(workspace=ws, member=member, role=15)
         url = f"/api/workspaces/northside/clients/{acme.id}"
-        page = _client(member).get(f"{url}/items/").data
-        assert page == {"requests": [], "shared": [], "hidden": [], "hidden_count": 0}
+        # Not on any project of this client yet, so there's no page
+        assert _client(member).get(f"{url}/items/").status_code == 404
         ProjectMemberFactory(project=project, workspace=ws, member=member, role=15)
         page = _client(member).get(f"{url}/items/").data
         assert page["requests"][0]["can_answer"] is False and page["hidden_count"] == 1

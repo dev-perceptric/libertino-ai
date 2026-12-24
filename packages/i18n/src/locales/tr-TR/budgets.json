@@ -280,6 +280,7 @@
       "more": "{count, plural, one {ve # tane daha} other {ve # tane daha}}"
     },
     "client_rate_description": "Bunu yalnızca tüm tutarları görebilen kişiler görür.",
-    "no_amounts": "Henüz tutarları göremiyorsunuz. Bir yönetici bunu Üyeler sayfasında değiştirebilir."
+    "no_amounts": "Henüz tutarları göremiyorsunuz. Bir yönetici bunu Üyeler sayfasında değiştirebilir.",
+    "from_deal": "{deal} ile satıldı"
   }
 }

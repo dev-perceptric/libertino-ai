@@ -118,7 +118,8 @@ class LinePicker:
         seen = set()
         while issue and issue.id not in seen:
             seen.add(issue.id)
-            row = WorkItemService.objects.filter(issue=issue).select_related("service__budget").first()
+            rows = WorkItemService.objects.filter(issue=issue).exclude(service__budget__state=BudgetState.PROPOSED)
+            row = rows.select_related("service__budget").first()
             if row:
                 return row.service, issue
             issue = Issue.objects.filter(pk=issue.parent_id).first() if issue.parent_id else None

@@ -1,0 +1,88 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+# The fixtures of the budget tests work here too, and a fixture that uses one repeats its name
+# ruff: noqa: F811
+
+"""Fixtures of the budget tests, with Sales turned on."""
+
+from datetime import date
+
+import pytest
+from django.db import transaction
+
+from plane.db.models import Budget, Deal, Service
+from plane.tests.contract.app.budget.conftest import (  # noqa: F401
+    admin,
+    bakery,
+    clock,
+    item,
+    make_client,
+    make_item,
+    make_project,
+    person,
+    web,
+)
+from plane.tests.contract.app.budget.conftest import ws as budget_ws  # noqa: F401
+from plane.utils.deals import stages_of
+from plane.utils.modules import turn_on
+from plane.utils.numbers import next_number
+
+
+@pytest.fixture
+def ws(budget_ws):  # noqa: F811
+    turn_on(budget_ws, "sales")
+    return budget_ws
+
+
+@pytest.fixture
+def propose(ws):
+    """A deal with a proposed budget, straight into the database: for tests that aren't about making one."""
+
+    def make(owner, client, *lines, name="Secret pitch", kind="one_off", **fields):
+        with transaction.atomic():
+            number = next_number(ws, "budget", date(2026, 12, 15))
+        budget = Budget.objects.create(
+            **{"workspace": ws, "client": client, "owner": owner.user, "name": name, "number": number},
+            **{"state": "proposed", "currency": client.pays_in, "kind": kind},
+            every="month" if kind == "retainer" else "",
+        )
+        for position, line in enumerate(lines, start=1):
+            Service.objects.create(budget=budget, sort_order=position, **line)
+        fields = {"stage": stages_of(ws)[0], "opened_on": date(2026, 12, 1), **fields}
+        return Deal.objects.create(workspace=ws, client=client, budget=budget, owner=owner.user, name=name, **fields)
+
+    return make
+
+
+@pytest.fixture
+def mia(person, web):
+    return person(money="own", projects=[web], name="Mia")
+
+
+@pytest.fixture
+def noor(person, web):
+    return person(money="own", projects=[web], name="Noor")
+
+
+@pytest.fixture
+def no_money(person, web):
+    """Works on the project, and sees hours only."""
+    return person(projects=[web], name="Nina")
+
+
+@pytest.fixture
+def make_deal(bakery):
+    """A deal through the API, with services on its budget. Returns the page of the deal."""
+
+    def make(person, client=bakery, lines=(), **fields):
+        if client is not None:
+            fields["client_id"] = str(client.id)
+        deal = person.ok("post", "deals/", {"name": "New website", **fields})
+        if lines:
+            person.ok("post", f"budgets/{deal['budget_id']}/lines/", {"lines": list(lines)})
+            deal = person.ok("get", f"deals/{deal['id']}/")
+        return deal
+
+    return make

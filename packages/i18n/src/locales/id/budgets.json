@@ -280,6 +280,7 @@
       "more": "{count, plural, other {dan # lagi}}"
     },
     "client_rate_description": "Hanya orang yang melihat semua jumlah uang yang bisa melihat ini.",
-    "no_amounts": "Anda belum bisa melihat jumlah uang. Admin bisa mengubahnya di halaman Anggota."
+    "no_amounts": "Anda belum bisa melihat jumlah uang. Admin bisa mengubahnya di halaman Anggota.",
+    "from_deal": "Terjual lewat {deal}"
   }
 }

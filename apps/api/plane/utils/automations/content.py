@@ -23,7 +23,7 @@ from uuid import UUID
 from django.utils import timezone
 
 # Module imports
-from plane.db.models import ClientCompany, ClientCompanyProject, Label, Module, Project, ProjectMember, State
+from plane.db.models import ClientCompanyProject, DealStage, Label, Module, Project, ProjectMember, State
 from plane.utils.automations.access import Editor, owner_problems, sees_money
 from plane.utils.automations.conditions import is_group, leaves, ops_for
 from plane.utils.automations.dates import MAX_DAYS
@@ -34,6 +34,9 @@ from plane.utils.automations.parts.base import PRIORITIES, STATE_GROUPS, Ctx, on
 from plane.utils.automations.people import MAX_PEOPLE, ROLES, ROLES_WITHOUT_RECORD
 from plane.utils.automations.words import NEW_ITEM_WORDS, is_for_client, words_for, words_in
 from plane.utils.client_portal import person_name
+from plane.utils.clients import clients_for
+from plane.utils.deals import title_of
+from plane.utils.money import Money
 from plane.utils.time_tracking import team_project_ids
 
 MAX_NAME = 120
@@ -553,8 +556,11 @@ def find_things(looks, user, workspace):
                 for pk, name, project_id in rows.values_list("id", "name", "project_id")
             }
     if "client" in ids:
-        rows = ClientCompany.objects.filter(workspace=workspace, id__in=ids["client"])
+        rows = clients_for(user, workspace.slug).filter(id__in=ids["client"])
         found |= {("client", str(pk)): (name, None) for pk, name in rows.values_list("id", "name")}
+    if "stage" in ids and Money(user, workspace.slug).sees_some:
+        rows = DealStage.objects.filter(workspace=workspace, id__in=ids["stage"])
+        found |= {("stage", str(stage.id)): (title_of(stage), None) for stage in rows}
     if "person" in ids:
         rows = on_team(workspace.slug).filter(member_id__in=ids["person"], member__is_bot=False)
         found |= {

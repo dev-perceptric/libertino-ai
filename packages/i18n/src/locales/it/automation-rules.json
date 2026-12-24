@@ -121,6 +121,7 @@
       "project": "Progetti",
       "client": "Clienti",
       "client_contact": "Persone presso un cliente",
+      "deal": "Trattative",
       "time_entry": "Tempo",
       "time_week": "Settimane di ore",
       "clock": "Orologio"
@@ -152,6 +153,12 @@
       "client": {
         "created": "Lei aggiunge un cliente",
         "contact_joined": "Qualcuno presso un cliente accede per la prima volta"
+      },
+      "deal": {
+        "created": "Viene creata una trattativa",
+        "moved": "Una trattativa passa a un’altra fase",
+        "won": "Una trattativa viene vinta",
+        "lost": "Una trattativa viene persa"
       },
       "time_entry": {
         "logged": "Qualcuno registra del tempo"
@@ -193,7 +200,8 @@
       "request": "Ogni richiesta che attende risposta",
       "review": "Ogni revisione che attende il cliente",
       "project": "Tutti i progetti",
-      "client": "Ogni cliente"
+      "client": "Ogni cliente",
+      "deal": "Ogni trattativa"
     },
     "each_list": "{each}, in un solo messaggio",
     "each_which": "{each} ({which})",
@@ -224,7 +232,10 @@
       "date": "Giorno",
       "first_day": "Primo giorno della settimana",
       "is_billable": "Fatturabile",
-      "text": "Testo"
+      "text": "Testo",
+      "owner": "Seguita da",
+      "stage": "Fase",
+      "expected_close": "Chiusura prevista"
     },
     "op": {
       "is": "è",
@@ -278,7 +289,8 @@
       "workspace_admins": "Gli amministratori dello spazio di lavoro",
       "sent_by": "Chi ha inviato la revisione",
       "author": "Chi ha scritto l’ultimo aggiornamento",
-      "person": "Chi ha registrato il tempo"
+      "person": "Chi ha registrato il tempo",
+      "owner": "Chi segue la trattativa"
     },
     "day": {
       "ago": "{days, plural, one {# giorno fa} many {# giorni fa} other {# giorni fa}}",
@@ -492,6 +504,9 @@
       "health": "Andamento",
       "comment": "Il commento",
       "author": "Chi ha scritto il commento",
+      "owner": "Chi segue la trattativa",
+      "stage": "Fase",
+      "expected_close": "Data di chiusura prevista",
       "contact": "Nome della persona a cui scrive",
       "list": "Tutto l’elenco",
       "count": "Quanti sono",
@@ -773,6 +788,11 @@
         "title": "Sapere quando un cliente accede",
         "description": "Quando qualcuno presso un cliente accede per la prima volta, avvisare le persone che sceglie.",
         "text": "'{name}' di '{client}' ha effettuato il primo accesso."
+      },
+      "deal_won": {
+        "title": "Condividi le trattative vinte",
+        "description": "Quando una trattativa viene vinta, avvisare il team.",
+        "text": "Abbiamo vinto una trattativa: '{name}' per '{client}'."
       },
       "late_list": {
         "title": "Invia un elenco dei lavori in ritardo",

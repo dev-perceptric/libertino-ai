@@ -6,10 +6,9 @@
 
 import { useState } from "react";
 import { observer } from "mobx-react";
-import useSWR from "swr";
+import { v4 as uuidv4 } from "uuid";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
-import { ComboboxField } from "@makeplane/propel/components/combobox-field";
 import { Icon } from "@makeplane/propel/components/icon";
 import { ChevronRightOutline } from "@makeplane/propel/icons";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
@@ -20,25 +19,21 @@ import { addDays, cn, getWeekStart } from "@plane/utils";
 // components
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
 import { PageHead } from "@/components/core/page-title";
-import { showTimeError, today, useDuration } from "@/components/time-tracking/helper";
+import { isUsedUp, showTimeError, today, useDuration } from "@/components/time-tracking/helper";
+import { WorkItemField } from "@/components/time-tracking/project-and-item";
+import { saveNewEntry } from "@/components/time-tracking/save-new-entry";
 import { TimeFormDialog } from "@/components/time-tracking/time-form-dialog";
-import { isUsedUp } from "@/components/time-tracking/helper";
 // hooks
 import { useUserProfile } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
-import useDebounce from "@/hooks/use-debounce";
 import { useMyPlan, useReloadPlan } from "@/hooks/use-planning";
-import { useReloadTime, useWorkItemTime } from "@/hooks/use-time-tracking";
+import { useReloadTime } from "@/hooks/use-time-tracking";
 // services
-import { ProjectService } from "@/services/project";
 import { TimeTrackingService } from "@/services/time-tracking.service";
 // local imports
 import { DAYS_IN_WEEK, getProjectColor, MAYBE_LINE, usePlanText } from "./helper";
 
-const projectService = new ProjectService();
 const timeTrackingService = new TimeTrackingService();
-
-const SEARCH_AFTER = 300;
 
 type TProjectBooking = TMyBooking & { project: NonNullable<TMyBooking["project"]> };
 type TLogging = { date: string; booking: TProjectBooking };

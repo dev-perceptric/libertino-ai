@@ -1,0 +1,106 @@
+{
+  "contacts": {
+    "title": "聯絡人",
+    "add": "新增聯絡人",
+    "edit_title": "編輯聯絡人",
+    "search": "搜尋人員",
+    "count": "{count, plural, one {# 人} other {# 人}}",
+    "no_match": "沒有人符合這些篩選條件。",
+    "not_saved": "聯絡人未能儲存",
+    "empty": {
+      "title": "還沒有聯絡人",
+      "description": "新增與您溝通的人。在您邀請之前，不會有人收到電子郵件。"
+    },
+    "fields": {
+      "name": "姓名",
+      "email": "電子郵件",
+      "company": "公司",
+      "job_title": "職稱",
+      "phone": "電話",
+      "note": "私人備註",
+      "portal": "客戶入口網站"
+    },
+    "form": {
+      "no_email_sent": "此人不會收到相關電子郵件。",
+      "email_invalid": "請輸入電子郵件地址，例如 name@company.com。",
+      "signs_in": "此人使用該地址登入。",
+      "own_name": "這是此人帳戶中的姓名，只有本人可以變更。",
+      "note_hint": "只有您的團隊能看到。"
+    },
+    "portal": {
+      "joined": "已加入入口網站",
+      "invited": "已邀請",
+      "none": "未邀請"
+    },
+    "stages": {
+      "lead": "潛在客戶",
+      "client": "客戶",
+      "past": "以往客戶",
+      "none": "無公司"
+    },
+    "filter": {
+      "label": "所屬公司",
+      "all": "所有人",
+      "lead": "潛在客戶",
+      "client": "客戶",
+      "past": "以往客戶",
+      "none": "無公司"
+    },
+    "panel": {
+      "invite": "邀請加入入口網站",
+      "edit": "編輯",
+      "deals": "擔任主要聯絡人的商機",
+      "data": "此人的資料",
+      "data_text": "如果此人詢問您掌握了哪些資訊，請匯出其資料。如果此人要求刪除資訊，請將其徹底移除。",
+      "export": "匯出資料",
+      "not_exported": "資料未能匯出"
+    },
+    "delete": {
+      "action": "刪除",
+      "title": "刪除 {name}？",
+      "text": "此人將從您的聯絡人中消失，並且無法再開啟入口網站。其寫過的內容會保留。",
+      "failed": "聯絡人未能刪除"
+    },
+    "remove_person": {
+      "open": "徹底移除此人",
+      "title": "徹底移除 {name}？",
+      "goes": "以下內容將永久消失",
+      "contacts": "{count, plural, one {聯絡人中的 # 筆記錄} other {聯絡人中的 # 筆記錄}}",
+      "comments": "{count, plural, one {# 則留言上的姓名} other {# 則留言上的姓名}}",
+      "requests": "{count, plural, one {# 個請求上的姓名} other {# 個請求上的姓名}}",
+      "history": "歷史記錄中的姓名和地址",
+      "stays": "以下內容會保留",
+      "documents": "{count, plural, one {已傳送的 # 份文件維持不變。您可能需要保留它。} other {已傳送的 # 份文件維持不變。您可能需要保留它們。}}",
+      "colleague": "在您團隊中的帳號",
+      "own_notes": "我們無法判斷您的哪些備註與此人有關，請您自行查看。",
+      "type": "輸入 {email} 以繼續",
+      "not_same": "這是另一個地址。請輸入 {email}。",
+      "action": "永久移除",
+      "done": "已移除 {name}"
+    },
+    "client": {
+      "tabs": {
+        "overview": "概覽",
+        "details": "詳細資料"
+      },
+      "requests": "{count, plural, one {# 個待處理請求} other {# 個待處理請求}}",
+      "reviews": "{count, plural, one {# 個待審核} other {# 個待審核}}",
+      "left": "本月剩餘 {left}",
+      "left_and_over": "本月剩餘 {left}，超出 {over}",
+      "stage": "階段",
+      "owner": "負責人",
+      "website": "網站",
+      "website_placeholder": "新增網站",
+      "phone": "電話",
+      "phone_placeholder": "新增電話號碼",
+      "monthly_hours": "每月工時",
+      "edit_terms": "變更費率和工時",
+      "note": "私人備註",
+      "note_hint": "只有能看到金額的團隊成員可以閱讀。離開輸入框時自動儲存。",
+      "no_deals": "還沒有與此客戶的商機",
+      "no_budgets": "此客戶還沒有預算",
+      "nobody_invited": "還沒有邀請任何人。",
+      "none_in_stage": "這裡沒有客戶。"
+    }
+  }
+}

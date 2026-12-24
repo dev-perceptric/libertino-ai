@@ -146,6 +146,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.time_task.remind_about_time",
         "schedule": crontab(minute="*/15"),  # Every workspace has its own nine o'clock
     },
+    "check-every-hour-to-remind-of-next-steps": {
+        "task": "plane.bgtasks.deal_task.remind_of_steps",
+        "schedule": crontab(minute=0),  # Every hour, because morning is at another hour in each timezone
+    },
 }
 
 

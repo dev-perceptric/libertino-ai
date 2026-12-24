@@ -36,6 +36,14 @@ export type TCellDraft = {
   canGoOn?: boolean;
 };
 
+/** Every entry of a week by its id. A row can get another key when the server finds a line for it, an entry can't. */
+const getEntries = (week: TTimeWeek) =>
+  new Map(
+    week.rows.flatMap(({ cells }) =>
+      Object.values(cells).flatMap(({ entries }) => entries.map((entry) => [entry.id, entry] as const))
+    )
+  );
+
 type TDrafts = Readonly<Record<string, TCellDraft>>;
 
 /** The entry behind a cell. Its id is made here, so trying again never saves the hours twice. */
@@ -97,9 +105,16 @@ export const useCellSaver = (params: TParams) => {
       // A later one has more in it
       if (turn !== reloads.current) return;
       await showWeek(data);
-      // Only for cells where nothing happened since
-      for (const [key, entry] of asked)
-        if (!queues.current.has(key) && known.current.get(key) === entry) known.current.delete(key);
+      const entries = getEntries(data);
+      for (const [key, entry] of asked) {
+        // Only for cells where nothing happened since
+        if (queues.current.has(key) || known.current.get(key) !== entry) continue;
+        const isThere = entries.has(entry.id);
+        // Its hours can still arrive, so trying again needs the same id. One that was there and isn't now is gone
+        if (entry.isUnsure && (isThere || !entry.isSaved))
+          known.current.set(key, { id: entry.id, isSaved: isThere, isUnsure: true });
+        else known.current.delete(key);
+      }
       setDrafts((current) => omitBy(current, ({ status }) => status === "saved"));
     } catch (error) {
       // The cells keep what was saved. The next reload takes over
@@ -148,11 +163,20 @@ export const useCellSaver = (params: TParams) => {
     const before = queues.current.get(key);
     const turn = (before?.turn ?? 0) + 1;
     const draft = { place, text, minutes };
-    // Nothing is on its way and the week has all of it, so the week says what's there
+    // Nothing is on its way and the week has all of it, so the week says what's there. The place can be from an older
+    // one, when a question or a message was there for a while
     if (!known.current.has(key)) {
-      const [entry] = getCell(place)?.entries ?? [];
+      const row = week.rows.find((shown) => shown.key === place.row.key);
+      const [entry] = row?.cells[place.date]?.entries ?? [];
       known.current.set(key, entry ? { id: entry.id, isSaved: true } : { id: uuidv4(), isSaved: false });
     }
+
+    /** Something typed since that can't be saved yet stays, with its question. */
+    const finish = (done: TCellDraft) =>
+      setDrafts((current) => {
+        const status = current[key]?.status;
+        return status === "ask" || status === "bad" ? current : { ...current, [key]: done };
+      });
 
     const run = async () => {
       await before?.done;
@@ -161,15 +185,13 @@ export const useCellSaver = (params: TParams) => {
         const entry = known.current.get(key);
         if (entry?.isUnsure) {
           // Look first
-          const arrived = (await readWeek()).rows
-            .flatMap(({ cells }) => Object.values(cells).flatMap((cell) => cell.entries))
-            .find(({ id }) => id === entry.id);
+          const arrived = getEntries(await readWeek()).get(entry.id);
           known.current.set(key, { id: entry.id, isSaved: Boolean(arrived), ahead: arrived?.minutes ?? 0 });
         }
         await write(place, minutes, Boolean(options.isConfirmed));
         if (!isLast()) return;
         queues.current.delete(key);
-        setDraft(key, { ...draft, status: "saved" });
+        finish({ ...draft, status: "saved" });
         void reload();
       } catch (error) {
         const entry = known.current.get(key);
@@ -178,7 +200,7 @@ export const useCellSaver = (params: TParams) => {
         queues.current.delete(key);
         const message = getTimeError(error) ?? t("time_weeks.week.no_connection");
         if (isGone.current) showTimeError(t("time.form.not_saved"), error, message);
-        else setDraft(key, { ...draft, status: "failed", message, canGoOn: isUsedUp(error) && error.can_go_on });
+        else finish({ ...draft, status: "failed", message, canGoOn: isUsedUp(error) && error.can_go_on });
       }
     };
 

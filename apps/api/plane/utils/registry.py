@@ -22,6 +22,7 @@ CLOSE_CHECKS = [  # CloseCheck classes
     "plane.utils.repeating_closing.RepeatingWorkCheck",
     "plane.utils.planning.closing.PlannedBookings",
     "plane.utils.budget_closing.ClientBudgets",
+    "plane.utils.closing.ClientDeals",
 ]
 TEMPLATE_PARTS = ["plane.utils.milestones.MilestoneTemplatePart"]  # TemplatePart classes
 PORTAL_SECTIONS = [  # fn(companies, contacts) -> str | None
@@ -33,6 +34,17 @@ PERIOD_CLOSE_CHECKS = ["plane.utils.time_approval.month_is_approved"]
 
 # fn(entries, user) -> dict[entry id, plane.utils.time_locks.Lock]: what keeps time as it is, such as an invoice
 TIME_LOCKS = []
+
+PERSON_DATA = [  # PersonData classes: what's kept about people outside the team
+    "plane.utils.person_data.ContactData",
+    "plane.utils.person_data.RequestData",
+    "plane.utils.person_data.CommentData",
+    "plane.utils.person_data.DecisionData",
+    "plane.utils.person_data.FileData",
+    "plane.utils.person_data.ReportData",
+    "plane.utils.person_data.DocumentData",
+    "plane.utils.person_data.TraceData",
+]
 
 
 def load(paths):

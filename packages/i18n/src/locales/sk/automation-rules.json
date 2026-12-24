@@ -121,6 +121,7 @@
       "project": "Projekty",
       "client": "Klienti",
       "client_contact": "Ľudia u klienta",
+      "deal": "Obchodné prípady",
       "time_entry": "Čas",
       "time_week": "Týždne s hodinami",
       "clock": "Hodiny"
@@ -152,6 +153,12 @@
       "client": {
         "created": "Pridáte klienta",
         "contact_joined": "Niekto u klienta sa prvýkrát prihlási"
+      },
+      "deal": {
+        "created": "Vznikne obchodný prípad",
+        "moved": "Obchodný prípad prejde do inej fázy",
+        "won": "Obchodný prípad je vyhraný",
+        "lost": "Obchodný prípad je prehraný"
       },
       "time_entry": {
         "logged": "Niekto zaznamená čas"
@@ -193,7 +200,8 @@
       "request": "Každá požiadavka, ktorá čaká na odpoveď",
       "review": "Každá kontrola, ktorá čaká na klienta",
       "project": "Každý projekt",
-      "client": "Každý klient"
+      "client": "Každý klient",
+      "deal": "Každý obchodný prípad"
     },
     "each_list": "{each}, v jednej správe",
     "each_which": "{each} ({which})",
@@ -224,7 +232,10 @@
       "date": "Deň",
       "first_day": "Prvý deň týždňa",
       "is_billable": "Účtované",
-      "text": "Text"
+      "text": "Text",
+      "owner": "Stará sa",
+      "stage": "Fáza",
+      "expected_close": "Očakávané uzavretie"
     },
     "op": {
       "is": "je",
@@ -278,7 +289,8 @@
       "workspace_admins": "Správcovia pracovného priestoru",
       "sent_by": "Kto odoslal na kontrolu",
       "author": "Kto napísal poslednú aktualizáciu",
-      "person": "Kto zaznamenal čas"
+      "person": "Kto zaznamenal čas",
+      "owner": "Kto sa stará o obchodný prípad"
     },
     "day": {
       "ago": "{days, plural, one {pred # dňom} few {pred # dňami} many {pred # dňa} other {pred # dňami}}",
@@ -492,6 +504,9 @@
       "health": "Stav projektu",
       "comment": "Komentár",
       "author": "Kto napísal komentár",
+      "owner": "Kto sa stará o obchodný prípad",
+      "stage": "Fáza",
+      "expected_close": "Očakávaný dátum uzavretia",
       "contact": "Meno človeka, ktorému píšete",
       "list": "Celý zoznam",
       "count": "Koľko ich je",
@@ -773,6 +788,11 @@
         "title": "Vedieť, kedy sa klient prihlási",
         "description": "Keď sa niekto u klienta prvýkrát prihlási, dať vedieť vybraným ľuďom.",
         "text": "'{name}' ('{client}'): prvé prihlásenie."
+      },
+      "deal_won": {
+        "title": "Zdieľať vyhrané obchodné prípady",
+        "description": "Keď je obchodný prípad vyhraný, dať vedieť tímu.",
+        "text": "Vyhrali sme obchodný prípad: '{name}' ('{client}')."
       },
       "late_list": {
         "title": "Posielať zoznam práce po termíne",

@@ -23,7 +23,9 @@ const ON_BY_DEFAULT: TModuleKey[] = ["projects", "clients", "time"];
 
 /** The module behind an item of the workspace menu. Without one, the item is always there. */
 export const MODULE_OF_PAGE: Record<string, TModuleKey | undefined> = {
+  deals: "sales",
   clients: "clients",
+  contacts: "clients",
   time: "time",
   budgets: "budgets",
   reports: "reports",

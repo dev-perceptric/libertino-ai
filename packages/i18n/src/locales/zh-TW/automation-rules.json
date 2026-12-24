@@ -121,6 +121,7 @@
       "project": "專案",
       "client": "客戶",
       "client_contact": "客戶聯絡人",
+      "deal": "商機",
       "time_entry": "時間",
       "time_week": "每週工時",
       "clock": "定時"
@@ -152,6 +153,12 @@
       "client": {
         "created": "您新增客戶時",
         "contact_joined": "客戶聯絡人首次登入時"
+      },
+      "deal": {
+        "created": "建立商機時",
+        "moved": "商機進入另一階段時",
+        "won": "贏得商機時",
+        "lost": "失去商機時"
       },
       "time_entry": {
         "logged": "有人記錄時間時"
@@ -193,7 +200,8 @@
       "request": "每個等待回覆的請求",
       "review": "每個等待客戶的審閱",
       "project": "所有專案",
-      "client": "每個客戶"
+      "client": "每個客戶",
+      "deal": "每個商機"
     },
     "each_list": "{each}，合併為一則訊息",
     "each_which": "{each} ({which})",
@@ -224,7 +232,10 @@
       "date": "日期",
       "first_day": "一週的第一天",
       "is_billable": "計費",
-      "text": "文字"
+      "text": "文字",
+      "owner": "商機負責人",
+      "stage": "階段",
+      "expected_close": "預計成交"
     },
     "op": {
       "is": "是",
@@ -278,7 +289,8 @@
       "workspace_admins": "工作區管理員",
       "sent_by": "送出審閱的人",
       "author": "撰寫最近動態的人",
-      "person": "記錄時間的人"
+      "person": "記錄時間的人",
+      "owner": "商機負責人"
     },
     "day": {
       "ago": "{days, plural, one {# 天前} other {# 天前}}",
@@ -492,6 +504,9 @@
       "health": "專案狀況",
       "comment": "留言",
       "author": "留言者",
+      "owner": "商機負責人",
+      "stage": "階段",
+      "expected_close": "預計成交日期",
       "contact": "收件人的姓名",
       "list": "整份清單",
       "count": "數量",
@@ -773,6 +788,11 @@
         "title": "了解客戶何時登入",
         "description": "客戶聯絡人首次登入時，通知您選擇的人員。",
         "text": "'{client}' 的 '{name}' 首次登入了。"
+      },
+      "deal_won": {
+        "title": "分享贏得的商機",
+        "description": "贏得商機時，通知團隊。",
+        "text": "我們贏得了商機：'{name}'（'{client}'）。"
       },
       "late_list": {
         "title": "傳送逾期工作清單",

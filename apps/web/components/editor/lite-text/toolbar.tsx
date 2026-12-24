@@ -43,6 +43,8 @@ type Props = {
   submitButtonText?: string;
   /** Sits after the formatting controls and stays in view when those scroll. */
   extra?: React.ReactNode;
+  /** Off where a text can't have pictures. */
+  hasPictures?: boolean;
 };
 
 type TCommentAccessType = {
@@ -84,7 +86,12 @@ export function IssueCommentToolbar(props: Props) {
     editorRef,
     submitButtonText = "common.comment",
     extra,
+    hasPictures = true,
   } = props;
+  const shownItems = Object.entries(toolbarItems).flatMap(([group, items]) => {
+    const kept = hasPictures ? items : items.filter(({ itemKey }) => itemKey !== "image");
+    return kept.length ? [{ group, items: kept }] : [];
+  });
   // State to manage active states of toolbar items
   const [activeStates, setActiveStates] = useState<Record<string, boolean>>({});
 
@@ -147,11 +154,11 @@ export function IssueCommentToolbar(props: Props) {
                 <ToolbarSeparator />
               </>
             )}
-            {Object.keys(toolbarItems).map((key, index) => (
+            {shownItems.map(({ group: key, items }, index) => (
               <React.Fragment key={key}>
                 {index > 0 && <ToolbarSeparator />}
                 <ToolbarGroup>
-                  {toolbarItems[key].map((item) => (
+                  {items.map((item) => (
                     <Tooltip key={item.renderKey} label={item.name} shortcut={item.shortcut?.join(" + ")}>
                       {key === "complex" ? (
                         <ToolbarButton

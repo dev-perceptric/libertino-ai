@@ -54,6 +54,10 @@ CANT_DELETE = {
         ClientCompany: "This client has budgets, so they can't be deleted. "
         "Archive them instead: the budgets stay, and their people lose access.",
     },
+    "deals": {
+        ClientCompany: "This client has deals, so they can't be deleted. "
+        "Archive them instead: the deals stay, and their people lose access.",
+    },
     "timers": {
         Project: "Someone still has a timer on this project, so it can't be deleted. "
         "Ask them to save or discard it first, or close the project instead.",
@@ -69,6 +73,9 @@ CANT_DELETE_ARCHIVED = {
     },
     "budgets": {
         ClientCompany: "This client has budgets, so they can't be deleted. They stay with your archived clients.",
+    },
+    "deals": {
+        ClientCompany: "This client has deals, so they can't be deleted. They stay with your archived clients.",
     },
     "timers": {
         Project: "Someone still has a timer on this project, so it can't be deleted. "
@@ -262,6 +269,18 @@ class OpenTimers(CloseCheck):
         slug = record.workspace.slug
         timers = with_client(Timer, slug).filter(can_be_saved)
         return ProjectClients(slug).filter(timers, record.id).count()
+
+
+class ClientDeals(CloseCheck):
+    """What was talked about with a client, won or not. Deals on nobody's list would be hard to find again."""
+
+    key = "deals"
+    records = (ClientCompany,)
+    blocks_delete = True
+    asks_on_close = False
+
+    def count(self, record, reader=None):
+        return record.deals.count()
 
 
 def close_checks():

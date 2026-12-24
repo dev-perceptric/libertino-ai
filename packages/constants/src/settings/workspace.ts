@@ -71,6 +71,14 @@ export const WORKSPACE_SETTINGS: Record<TWorkspaceSettingsTabs, TWorkspaceSettin
     module: "budgets",
     highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/prices/`,
   },
+  sales: {
+    key: "sales",
+    i18n_label: "deals.settings.title",
+    href: `/settings/sales`,
+    access: [EUserWorkspaceRoles.ADMIN],
+    module: "sales",
+    highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/sales/`,
+  },
   "project-templates": {
     key: "project-templates",
     i18n_label: "project_templates.title",
@@ -175,6 +183,7 @@ export const GROUPED_WORKSPACE_SETTINGS: Record<WORKSPACE_SETTINGS_CATEGORY, TWo
   ],
   [WORKSPACE_SETTINGS_CATEGORY.MONEY]: [
     WORKSPACE_SETTINGS["prices"],
+    WORKSPACE_SETTINGS["sales"],
     WORKSPACE_SETTINGS["numbers"],
     WORKSPACE_SETTINGS["documents"],
   ],

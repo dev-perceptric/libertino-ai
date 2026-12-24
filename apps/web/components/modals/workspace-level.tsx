@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 // components
+import { DealDialogs } from "@/components/deals/deal-dialogs";
 import { CreateProjectModal } from "@/components/project/create-project-modal";
 import { ProjectWizards } from "@/components/project-templates/project-wizards";
 import { RepeatDialog } from "@/components/repeating-work/repeat-dialog";
@@ -30,6 +31,7 @@ export const WorkspaceLevelModals = observer(function WorkspaceLevelModals(props
       />
       <ProjectWizards workspaceSlug={workspaceSlug.toString()} />
       <RepeatDialog workspaceSlug={workspaceSlug.toString()} />
+      <DealDialogs workspaceSlug={workspaceSlug.toString()} />
     </>
   );
 });

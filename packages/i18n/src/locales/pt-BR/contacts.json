@@ -1,0 +1,106 @@
+{
+  "contacts": {
+    "title": "Contatos",
+    "add": "Adicionar um contato",
+    "edit_title": "Editar contato",
+    "search": "Buscar pessoas",
+    "count": "{count, plural, one {# pessoa} many {# pessoas} other {# pessoas}}",
+    "no_match": "Ninguém corresponde a estes filtros.",
+    "not_saved": "O contato não foi salvo",
+    "empty": {
+      "title": "Nenhum contato ainda",
+      "description": "Adicione as pessoas com quem você fala. Ninguém recebe e-mail até você convidar."
+    },
+    "fields": {
+      "name": "Nome",
+      "email": "E-mail",
+      "company": "Empresa",
+      "job_title": "Cargo",
+      "phone": "Telefone",
+      "note": "Nota privada",
+      "portal": "Portal do cliente"
+    },
+    "form": {
+      "no_email_sent": "Esta pessoa não recebe um e-mail sobre isso.",
+      "email_invalid": "Digite um endereço de e-mail, como nome@empresa.com.",
+      "signs_in": "Esta pessoa entra com este endereço.",
+      "own_name": "É o nome da conta dessa pessoa, então só ela pode mudar.",
+      "note_hint": "Só sua equipe vê isto."
+    },
+    "portal": {
+      "joined": "No portal",
+      "invited": "Com convite",
+      "none": "Sem convite"
+    },
+    "stages": {
+      "lead": "Cliente potencial",
+      "client": "Cliente",
+      "past": "Ex-cliente",
+      "none": "Sem empresa"
+    },
+    "filter": {
+      "label": "Onde trabalham",
+      "all": "Todas as pessoas",
+      "lead": "Clientes potenciais",
+      "client": "Clientes",
+      "past": "Ex-clientes",
+      "none": "Sem empresa"
+    },
+    "panel": {
+      "invite": "Convidar para o portal",
+      "edit": "Editar",
+      "deals": "Contato principal de",
+      "data": "Os dados desta pessoa",
+      "data_text": "Se esta pessoa perguntar o que você sabe sobre ela, exporte os dados. Se pedir para ser esquecida, remova-a.",
+      "export": "Exportar os dados",
+      "not_exported": "Os dados não foram exportados"
+    },
+    "delete": {
+      "action": "Excluir",
+      "title": "Excluir {name}?",
+      "text": "Ela sai dos seus contatos e não pode mais abrir o portal. O que ela escreveu fica.",
+      "failed": "O contato não foi excluído"
+    },
+    "remove_person": {
+      "open": "Remover esta pessoa",
+      "title": "Remover {name}?",
+      "goes": "Isto some para sempre",
+      "contacts": "{count, plural, one {O registro nos seus contatos} many {Os # registros nos seus contatos} other {Os # registros nos seus contatos}}",
+      "comments": "{count, plural, one {O nome em # comentário} many {O nome em # comentários} other {O nome em # comentários}}",
+      "requests": "{count, plural, one {O nome em # solicitação} many {O nome em # solicitações} other {O nome em # solicitações}}",
+      "history": "O nome e o endereço no seu histórico",
+      "stays": "Isto fica",
+      "documents": "{count, plural, one {# documento enviado fica como está. Talvez você precise guardá-lo.} many {# documentos enviados ficam como estão. Talvez você precise guardá-los.} other {# documentos enviados ficam como estão. Talvez você precise guardá-los.}}",
+      "colleague": "A conta na sua equipe",
+      "own_notes": "Não temos como saber quais das suas próprias notas falam desta pessoa, então confira você mesmo.",
+      "type": "Digite {email} para continuar",
+      "not_same": "Esse é outro endereço. Digite {email}.",
+      "action": "Remover para sempre",
+      "done": "{name} não está mais nos seus dados"
+    },
+    "client": {
+      "tabs": {
+        "overview": "Visão geral",
+        "details": "Detalhes"
+      },
+      "requests": "{count, plural, one {# solicitação aberta} many {# solicitações abertas} other {# solicitações abertas}}",
+      "reviews": "{count, plural, one {# aprovação pendente} many {# aprovações pendentes} other {# aprovações pendentes}}",
+      "left": "Restam {left} este mês",
+      "left_and_over": "Restam {left} este mês, {over} a mais",
+      "stage": "Etapa",
+      "owner": "Quem cuida deste cliente",
+      "website": "Site",
+      "website_placeholder": "Adicionar o site",
+      "phone": "Telefone",
+      "phone_placeholder": "Adicionar um número de telefone",
+      "monthly_hours": "Horas por mês",
+      "edit_terms": "Alterar valor por hora e horas",
+      "note": "Nota privada",
+      "note_hint": "Só as pessoas da equipe que veem valores podem ler isto. É salvo quando você sai do campo.",
+      "no_deals": "Nenhuma negociação com este cliente ainda",
+      "no_budgets": "Nenhum orçamento para este cliente ainda",
+      "nobody_invited": "Ninguém foi convidado ainda.",
+      "none_in_stage": "Nenhum cliente aqui."
+    }
+  }
+}

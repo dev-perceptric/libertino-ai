@@ -113,7 +113,9 @@
       "active": "Aktivní",
       "archived": "Archivovaní",
       "filter": "Které klienty zobrazit",
-      "none_active": "Všichni jsou archivovaní. Začněte znovu a pozvěte klienta, nebo některého vraťte zpět."
+      "none_active": "Všichni jsou archivovaní. Začněte znovu a pozvěte klienta, nebo některého vraťte zpět.",
+      "refused_deals": "S tímto klientem máte obchodní případy. Místo toho ho archivujte: případy zůstanou a jeho lidé ztratí přístup.",
+      "refused_deals_archived": "S tímto klientem máte obchodní případy. Zůstává mezi archivovanými klienty."
     }
   }
 }

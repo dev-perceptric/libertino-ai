@@ -121,6 +121,7 @@
       "project": "Proiecte",
       "client": "Clienți",
       "client_contact": "Persoane de la un client",
+      "deal": "Oportunități",
       "time_entry": "Timp",
       "time_week": "Săptămâni de ore",
       "clock": "Ceas"
@@ -152,6 +153,12 @@
       "client": {
         "created": "Adăugați un client",
         "contact_joined": "Cineva de la un client se conectează pentru prima dată"
+      },
+      "deal": {
+        "created": "Este creată o oportunitate",
+        "moved": "O oportunitate trece în altă etapă",
+        "won": "O oportunitate este câștigată",
+        "lost": "O oportunitate este pierdută"
       },
       "time_entry": {
         "logged": "Cineva înregistrează timp"
@@ -193,7 +200,8 @@
       "request": "Fiecare cerere care așteaptă un răspuns",
       "review": "Fiecare verificare care așteaptă clientul",
       "project": "Toate proiectele",
-      "client": "Fiecare client"
+      "client": "Fiecare client",
+      "deal": "Fiecare oportunitate"
     },
     "each_list": "{each}, într-un singur mesaj",
     "each_which": "{each} ({which})",
@@ -224,7 +232,10 @@
       "date": "Zi",
       "first_day": "Prima zi a săptămânii",
       "is_billable": "Facturabil",
-      "text": "Text"
+      "text": "Text",
+      "owner": "Responsabil",
+      "stage": "Etapă",
+      "expected_close": "Închidere estimată"
     },
     "op": {
       "is": "este",
@@ -278,7 +289,8 @@
       "workspace_admins": "Administratorii spațiului de lucru",
       "sent_by": "Cine a trimis verificarea",
       "author": "Cine a scris ultima actualizare",
-      "person": "Cine a înregistrat timpul"
+      "person": "Cine a înregistrat timpul",
+      "owner": "Persoana responsabilă de oportunitate"
     },
     "day": {
       "ago": "{days, plural, one {acum # zi} few {acum # zile} other {acum # de zile}}",
@@ -492,6 +504,9 @@
       "health": "Situație",
       "comment": "Comentariul",
       "author": "Cine a scris comentariul",
+      "owner": "Persoana responsabilă de oportunitate",
+      "stage": "Etapă",
+      "expected_close": "Data estimată a închiderii",
       "contact": "Numele persoanei căreia îi scrieți",
       "list": "Toată lista",
       "count": "Câte sunt",
@@ -773,6 +788,11 @@
         "title": "Aflați când se conectează un client",
         "description": "Când cineva de la un client se conectează pentru prima dată, sunt anunțate persoanele alese de dvs.",
         "text": "'{name}' de la '{client}' s-a conectat pentru prima dată."
+      },
+      "deal_won": {
+        "title": "Împarte oportunitățile câștigate",
+        "description": "Când o oportunitate este câștigată, este anunțată echipa.",
+        "text": "Am câștigat o oportunitate: '{name}' pentru '{client}'."
       },
       "late_list": {
         "title": "Trimite o listă cu întârzierile",

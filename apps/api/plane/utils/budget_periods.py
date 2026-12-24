@@ -50,6 +50,8 @@ from plane.utils.registry import PERIOD_CLOSE_CHECKS, load
 from plane.utils.rollover import Hours, Terms, carry_on
 from plane.utils.time_tracking import latest_date
 
+# In these states no more months come
+STANDS_STILL = (BudgetState.PROPOSED, BudgetState.FINISHED)
 # What a line keeps for each period, and what the next one starts with
 TERMS = ("quantity", "price", "discount", "unused", "unused_lasts", "extra")
 # A period takes time for at least this long after it was made, so a retainer that starts in the past can be filled
@@ -434,7 +436,7 @@ def arrange_periods(budget, through: date | None = None, skip_missed: bool = Fal
         return
     budgets = Budget.objects.select_for_update(of=("self",)).select_related("workspace", "client__workspace")
     budget = budgets.filter(pk=budget.pk).first()
-    if budget is None:
+    if budget is None or budget.state == BudgetState.PROPOSED:
         return
     today = today_in(budget.workspace)
     is_finished = budget.state == BudgetState.FINISHED
@@ -490,6 +492,14 @@ def arrange_periods(budget, through: date | None = None, skip_missed: bool = Fal
         budget_changed(budget.id)
 
 
+def rearrange_periods(budget, moved, skip_missed: bool = False) -> None:
+    """The same, after someone changed its dates. ``moved`` names the fields that are different now."""
+    if "is_first_by_day" in moved:
+        # The hours of the first period are worked out again
+        remove_periods(budget.periods.filter(starts_on=budget.starts_on))
+    arrange_periods(budget, skip_missed=skip_missed)
+
+
 def remove_periods(periods) -> None:
     ServicePeriod.objects.filter(period__in=periods).delete()
     BudgetPeriod.objects.filter(id__in=[period.id for period in periods]).delete()
@@ -524,7 +534,7 @@ def running_retainers():
     """Retainers that open and close months by themselves."""
     return Budget.objects.filter(
         kind=BudgetKind.RETAINER, client__archived_at__isnull=True, workspace__deleted_at__isnull=True
-    )
+    ).exclude(state=BudgetState.PROPOSED)
 
 
 def retainers_to_open():
@@ -558,7 +568,7 @@ def close_periods(workspace) -> int:
 
 def next_start(budget, months: list[MonthSums], today: date) -> date | None:
     """The first day of the period that opens next. None when there won't be one."""
-    if not budget.starts_on or budget.state == BudgetState.FINISHED:
+    if not budget.starts_on or budget.state in STANDS_STILL:
         return None
     start = max(budget.starts_on, period_of(today, budget.every)[0])
     if months:
@@ -634,7 +644,7 @@ def stop_line(line, today: date) -> None:
 def upcoming_terms(service, months: list[MonthSums], shown: MonthSums, today: date) -> dict | None:
     """What this line changes to after the period that's shown, with the day it starts. None when nothing does."""
     budget = service.budget
-    if service.closed_at or budget.state == BudgetState.FINISHED:
+    if service.closed_at or budget.state in STANDS_STILL:
         return None
     current = shown_period(months, today)
     if current and shown.period and shown.period.starts_on < current.period.starts_on:

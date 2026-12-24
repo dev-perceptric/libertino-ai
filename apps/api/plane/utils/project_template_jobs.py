@@ -117,7 +117,17 @@ def _answer(job, *, state, done, total, project_id=None, error=None, field=None)
     }
 
 
-def start_build(
+def start_build(*, workspace, user, **details):
+    """Check everything, then build in the background. Answers the job's id, which is also the new project's."""
+    # The task imports the build, which imports this package's rules
+    from plane.bgtasks.project_template_task import build_project_task
+
+    job = make_job(workspace=workspace, user=user, **details)
+    build_project_task.delay(str(workspace.id), str(user.id), job.id)
+    return job.id
+
+
+def make_job(
     *,
     content,
     workspace,
@@ -130,16 +140,13 @@ def start_build(
     template_id=None,
     project_id=None,
     team=None,
-):
-    """Check everything, then build in the background. Answers the job's id, which is also the new project's.
+) -> BuildJob:
+    """Check everything and note what to build. The caller queues the task that does it.
 
     ``roles`` says who fills each role: {role id: user id or None}. ``team`` brings people along with a project
     role: {user id: role}. ``template_id`` or ``project_id`` is where the images come from, and the caller has made
     sure this person may use it. The caller also decides who may link a client.
     """
-    # The task imports the build, which imports this package's rules
-    from plane.bgtasks.project_template_task import build_project_task
-
     job = BuildJob(workspace.id, user.id, uuid4())
     client = ClientCompany.objects.get(pk=client_id, workspace=workspace) if client_id else None
     details = {
@@ -159,8 +166,7 @@ def start_build(
     # The project itself counts too
     total = 1 + sum(len(content[part]) for part in RECORDS) + sum(len(rows) for rows in content["parts"].values())
     job.queue(details, total)
-    build_project_task.delay(str(workspace.id), str(user.id), job.id)
-    return job.id
+    return job
 
 
 def clean_name(name, workspace):

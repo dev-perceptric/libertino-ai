@@ -9,6 +9,7 @@ import {
   CalendarOutline,
   CreateFolderOutline,
   CyclesOutline,
+  DollarOutline,
   DocumentationOutline,
   ModuleOutline,
   PlusSquareOutline,
@@ -18,6 +19,7 @@ import {
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 // components
 import { EUserProjectRoles } from "@plane/types";
+import { newDealDialog } from "@/components/deals/opener";
 import type { TPowerKCommandConfig, TPowerKContext } from "@/components/power-k/core/types";
 // hooks
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
@@ -25,6 +27,7 @@ import { useProject } from "@/hooks/store/use-project";
 import { useIsModuleOn } from "@/hooks/use-modules";
 import { useUser } from "@/hooks/store/user";
 import { useInstance } from "@/hooks/store/use-instance";
+import { useCanSeeDeals } from "@/hooks/use-deals";
 
 export type TPowerKCreationCommandKeys =
   | "create_work_item"
@@ -33,6 +36,7 @@ export type TPowerKCreationCommandKeys =
   | "create_cycle"
   | "create_module"
   | "create_project"
+  | "create_deal"
   | "create_workspace"
   | "request_time_off";
 
@@ -72,6 +76,7 @@ export const usePowerKCreationCommandsRecord = (): Record<TPowerKCreationCommand
       ctx.params.workspaceSlug?.toString(),
       ctx.params.projectId?.toString()
     );
+  const canCreateDeal = useCanSeeDeals(workspaceSlug?.toString() ?? "");
   const isWorkspaceCreationDisabled = config?.is_workspace_creation_disabled ?? false;
 
   const getProjectDetails = (ctx: TPowerKContext) =>
@@ -154,6 +159,18 @@ export const usePowerKCreationCommandsRecord = (): Record<TPowerKCreationCommand
       action: () => toggleCreateProjectModal(true),
       isEnabled: () => Boolean(canCreateProject),
       isVisible: () => Boolean(canCreateProject),
+      closeOnSelect: true,
+    },
+    create_deal: {
+      id: "create_deal",
+      type: "action",
+      group: "create",
+      i18n_title: "deals.new",
+      icon: DollarOutline,
+      keySequence: "ns",
+      action: () => newDealDialog.open({}),
+      isEnabled: () => canCreateDeal,
+      isVisible: () => canCreateDeal,
       closeOnSelect: true,
     },
     create_workspace: {

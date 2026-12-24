@@ -16,7 +16,9 @@ from rest_framework.exceptions import PermissionDenied
 
 # Module imports
 from plane.db.models import (
+    Budget,
     BudgetKind,
+    BudgetState,
     ChangeKind,
     ClientWorkItem,
     Issue,
@@ -164,6 +166,10 @@ class Change:
             if self.issue:
                 self.own_line, _ = self.lines.picker.set_line(self.issue)
             self.last_lines = self.read_last_lines(entries, candidates)
+        # A deal that's reopened right now takes its budget back, so hold the ones that still take time
+        budget_ids = Service.objects.filter(id__in=candidates).values("budget_id")
+        budgets = Budget.objects.select_for_update(no_key=True).filter(id__in=budget_ids, state=BudgetState.ACTIVE)
+        self.open_budgets = set(budgets.order_by("id").values_list("id", flat=True))
         # As it is once it's this one's turn: someone may have changed its hours meanwhile
         full = Service.objects.filter(id__in=candidates).exclude(when_used_up=WhenUsedUp.TELL)
         self.limited = {
@@ -207,7 +213,11 @@ class Change:
 
     def pick(self, entry):
         """See ``LinePicker.pick_again``."""
-        lines = {key: line for key, line in self.candidates(entry).items() if self.lines.takes(line, entry.date)}
+        lines = {
+            key: line
+            for key, line in self.candidates(entry).items()
+            if line.budget_id in self.open_budgets and self.lines.takes(line, entry.date)
+        }
         if self.own_line and self.own_line.id in lines:
             return lines[self.own_line.id]
         if entry.service_id in lines:
@@ -260,7 +270,7 @@ class Change:
             if entry.service_id == self.line.id and not is_elsewhere:
                 return
             line = self.candidates(entry).get(self.line.id)
-            if line is None:
+            if line is None or line.budget_id not in self.open_budgets:
                 raise LeftOut("This line is for another client or project, or it's closed.")
             if not self.lines.takes(line, entry.date):
                 raise LeftOut("This line takes no time on that day.")
@@ -323,7 +333,7 @@ def change_many(entry_ids, changes: dict, *, user, slug, delete=False) -> dict:
     """Change or delete these entries, in one step of the history. Each one that can't change says why.
 
     ``changes`` can have ``service_id``, ``issue_id``, ``is_billable`` and ``billable_minutes``, which is a number or
-    ``"worked"``. Takes turns with others in the order week, line, entries by id.
+    ``"worked"``. Takes turns with others in the order week, budget, line, entries by id.
     """
     ids = list(dict.fromkeys(entry_ids))
     change = Change(user, slug, changes)

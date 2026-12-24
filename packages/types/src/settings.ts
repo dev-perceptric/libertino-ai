@@ -17,6 +17,7 @@ export type TWorkspaceSettingsTabs =
   | "export"
   | "client-portal"
   | "prices"
+  | "sales"
   | "webhooks"
   | "modules"
   | "numbers"

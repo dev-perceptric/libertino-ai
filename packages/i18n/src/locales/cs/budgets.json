@@ -280,6 +280,7 @@
       "more": "{count, plural, one {a další #} few {a další #} many {a dalšího #} other {a dalších #}}"
     },
     "client_rate_description": "Vidí to jen lidé, kteří vidí všechny částky.",
-    "no_amounts": "Částky zatím nevidíte. Správce to může změnit na stránce Členové."
+    "no_amounts": "Částky zatím nevidíte. Správce to může změnit na stránce Členové.",
+    "from_deal": "Prodáno v rámci: {deal}"
   }
 }
