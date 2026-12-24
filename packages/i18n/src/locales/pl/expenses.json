@@ -1,0 +1,104 @@
+{
+  "expenses": {
+    "title": "Wydatki",
+    "add": "Dodaj wydatek",
+    "add_short": "Dodaj",
+    "edit": "Zmień wydatek",
+    "saved": "Zapisano wydatek",
+    "deleted": "Usunięto wydatek",
+    "fields": {
+      "text": "Co to było?",
+      "text_placeholder": "Na przykład zdjęcia na stronę główną",
+      "vendor": "Sklep",
+      "amount": "Kwota na paragonie",
+      "tax": "W tym podatek",
+      "date": "Data",
+      "person": "Kto to kupił?",
+      "net": "Kwota w walucie {currency}, bez podatku",
+      "markup": "Narzut w procentach",
+      "markup_result": "Klient zapłaci {amount}",
+      "show_client": "Pokaż paragon klientowi",
+      "show_client_about": "Na paragonie widać, ile to kosztowało, więc klient może poznać narzut."
+    },
+    "where": {
+      "label": "Na co to jest?",
+      "client": "Klient",
+      "later": "Później",
+      "later_about": "Do budżetu można go przypisać, gdy będzie wiadomo, do którego."
+    },
+    "payer": {
+      "label": "Kto za to płaci?",
+      "client": "Rozlicz z klientem",
+      "client_about": "Dolicza się do uzgodnionej ceny.",
+      "included": "W cenie",
+      "included_about": "Uzgodniona cena to obejmuje.",
+      "us": "Nasz własny koszt",
+      "us_about": "Klient nigdy za to nie płaci."
+    },
+    "state": {
+      "all": "Wszystkie wydatki",
+      "unplaced": "Bez budżetu",
+      "to_bill": "Do rozliczenia",
+      "not_billed": "Nierozliczane",
+      "invoiced": "Zafakturowano"
+    },
+    "receipt": {
+      "label": "Paragon",
+      "add": "Zrób zdjęcie lub wybierz plik",
+      "replace": "Użyj innego",
+      "remove": "Usuń",
+      "open": "Otwórz paragon",
+      "hint": "Zdjęcie lub PDF, do {limit}",
+      "uploading": "Przesyłanie paragonu",
+      "failed": "Zapisano, ale paragon nie dotarł.",
+      "wrong_type": "Użyj zdjęcia lub pliku PDF.",
+      "too_big": "Plik jest za duży. Limit to {limit}."
+    },
+    "delete": {
+      "title": "Usunąć ten wydatek?",
+      "about": "Paragon też zostanie usunięty.",
+      "failed": "Nie usunięto wydatku"
+    },
+    "errors": {
+      "text": "Napisz, co to było.",
+      "amount": "Wpisz kwotę większą od zera.",
+      "tax": "Wpisz podatek lub 0.",
+      "markup": "Wpisz narzut od 0 do 1000 procent."
+    },
+    "locked": {
+      "invoiced": "Jest na fakturze, więc zostaje bez zmian.",
+      "finished": "Jego budżet jest zakończony. Aby to zmienić, otwórz budżet ponownie."
+    },
+    "list": {
+      "number": "Numer",
+      "what": "Wydatek",
+      "person": "Kto kupił",
+      "amount": "Kwota",
+      "billed": "Klient płaci",
+      "everyone": "Wszyscy",
+      "without_tax": "Bez podatku",
+      "totals": "Wydano {spent}, klienci zapłacą {billed}",
+      "nothing": "Brak wydatków. Spróbuj innego filtra.",
+      "empty_title": "Nie ma jeszcze wydatków",
+      "empty": "Dodawaj zakupy, a każdy budżet pokaże, ile naprawdę kosztował.",
+      "empty_billing": "Dodaj zakup dla klienta, a trafi na jego następną fakturę.",
+      "empty_tab": "Nie ma tu jeszcze wydatków.",
+      "only_yours": "Widzisz wydatki dodane przez siebie.",
+      "open": "Otwórz: {name}"
+    },
+    "lines": {
+      "none": "Bez pozycji",
+      "no_cost_lines": "Ten budżet nie ma jeszcze pozycji na koszty, więc ten wydatek liczy się obok pozycji.",
+      "put": "Przypisz do pozycji"
+    },
+    "place": {
+      "action": "Przypisz do budżetu",
+      "title": "{count, plural, one {Przypisz # wydatek do budżetu} few {Przypisz # wydatki do budżetu} many {Przypisz # wydatków do budżetu} other {Przypisz # wydatku do budżetu}}",
+      "by_itself": "Jeśli budżet ma jedną pozycję na koszty, trafią tam same.",
+      "done": "{count, plural, one {# wydatek} few {# wydatki} many {# wydatków} other {# wydatku}} teraz w budżecie {budget}",
+      "refused": "Bez zmiany miejsca: {count, plural, one {# wydatek} few {# wydatki} many {# wydatków} other {# wydatku}}",
+      "pick": "Wybierz budżet"
+    },
+    "picked": "Zaznaczono: {count, number}"
+  }
+}

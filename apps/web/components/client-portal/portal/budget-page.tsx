@@ -120,7 +120,10 @@ function AgreedLines(props: { budget: TPortalBudget }) {
   if (lines.length === 0) return null;
 
   const getDetails = (line: TPortalBudgetLine) => {
-    if (line.billing !== "hours") return line.money ? undefined : t("portal_budget.fixed");
+    if (line.billing !== "hours") {
+      if (line.billing === "cost") return t("budget_actions.client.costs");
+      return line.money ? undefined : t("portal_budget.fixed");
+    }
     const { available_minutes: available, used_minutes: used = 0, left_minutes: left = 0 } = line;
     if (available == null) return t("portal_budget.so_far", { hours: formatDuration(used) });
     const isUsedUp = (left ?? 0) <= 0;

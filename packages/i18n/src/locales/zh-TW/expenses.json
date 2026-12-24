@@ -1,0 +1,104 @@
+{
+  "expenses": {
+    "title": "支出",
+    "add": "新增支出",
+    "add_short": "新增",
+    "edit": "修改支出",
+    "saved": "支出已儲存",
+    "deleted": "支出已刪除",
+    "fields": {
+      "text": "買了什麼？",
+      "text_placeholder": "例如首頁照片",
+      "vendor": "商家",
+      "amount": "收據金額",
+      "tax": "其中稅額",
+      "date": "日期",
+      "person": "誰買的？",
+      "net": "折合 {currency}，不含稅",
+      "markup": "加價百分比",
+      "markup_result": "您的客戶支付 {amount}",
+      "show_client": "向客戶顯示收據",
+      "show_client_about": "收據會顯示您支付的金額，因此客戶可以看出您的加價。"
+    },
+    "where": {
+      "label": "用於什麼？",
+      "client": "客戶",
+      "later": "稍後",
+      "later_about": "確定後可以隨時歸入預算。"
+    },
+    "payer": {
+      "label": "誰來支付？",
+      "client": "向客戶計費",
+      "client_about": "在約定金額之外另計。",
+      "included": "已包含",
+      "included_about": "您的價格已涵蓋。",
+      "us": "我們自行承擔",
+      "us_about": "客戶無需支付。"
+    },
+    "state": {
+      "all": "所有支出",
+      "unplaced": "未歸入預算",
+      "to_bill": "待計費",
+      "not_billed": "不計費",
+      "invoiced": "已開發票"
+    },
+    "receipt": {
+      "label": "收據",
+      "add": "拍照或選擇檔案",
+      "replace": "換一個",
+      "remove": "移除",
+      "open": "開啟收據",
+      "hint": "照片或 PDF，最大 {limit}",
+      "uploading": "正在上傳收據",
+      "failed": "已儲存，但收據未上傳成功。",
+      "wrong_type": "請使用照片或 PDF。",
+      "too_big": "檔案過大，上限為 {limit}。"
+    },
+    "delete": {
+      "title": "刪除這筆支出？",
+      "about": "收據也會一併刪除。",
+      "failed": "支出未能刪除"
+    },
+    "errors": {
+      "text": "請填寫買了什麼。",
+      "amount": "請輸入大於零的金額。",
+      "tax": "請輸入稅額，沒有則填 0。",
+      "markup": "請輸入 0 到 1,000 之間的加價百分比。"
+    },
+    "locked": {
+      "invoiced": "它已在發票上，因此無法變更。",
+      "finished": "所屬預算已完成。如需變更，請重新開啟預算。"
+    },
+    "list": {
+      "number": "編號",
+      "what": "支出",
+      "person": "購買人",
+      "amount": "金額",
+      "billed": "客戶支付",
+      "everyone": "所有人",
+      "without_tax": "不含稅",
+      "totals": "已支出 {spent}，其中客戶支付 {billed}",
+      "nothing": "這裡沒有支出。請嘗試其他篩選條件。",
+      "empty_title": "尚無支出",
+      "empty": "新增您購買的內容，每個預算就會顯示實際花費。",
+      "empty_billing": "新增您為客戶購買的內容，它會出現在下一張發票上。",
+      "empty_tab": "這裡尚無支出。",
+      "only_yours": "您看到的是自己新增的支出。",
+      "open": "開啟 {name}"
+    },
+    "lines": {
+      "none": "未歸入項目",
+      "no_cost_lines": "此預算還沒有費用項目，因此這筆支出單獨計算。",
+      "put": "歸入項目"
+    },
+    "place": {
+      "action": "歸入預算",
+      "title": "將 {count, plural, other {# 筆支出}}歸入預算",
+      "by_itself": "如果預算只有一個費用項目，支出會自動歸入其中。",
+      "done": "{count, plural, other {# 筆支出}}已歸入 {budget}",
+      "refused": "{count, plural, other {# 筆支出}}維持不變",
+      "pick": "選擇預算"
+    },
+    "picked": "已選 {count, number} 項"
+  }
+}

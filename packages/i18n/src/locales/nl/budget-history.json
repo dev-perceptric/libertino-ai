@@ -31,6 +31,11 @@
       "section": "Sectie",
       "section_text": "Tekst van de sectie {name}",
       "line": "Regel {name}",
+      "moved_time": "Tijd op de regel {name}",
+      "finished_on": "Dag van afronding",
+      "nothing_more_on": "Of er nog iets wordt gefactureerd",
+      "nothing_more_note": "Waarom er niets meer wordt gefactureerd",
+      "client_sees_planned_hours": "Klant ziet geplande uren",
       "other": "Iets anders"
     },
     "line": {
@@ -53,6 +58,12 @@
       "is_closed": "Tijd registreren op {name}",
       "correction": "Uren van {name} meegenomen naar {period}",
       "correction_note": "Reden van de correctie van {name} voor {period}"
-    }
+    },
+    "line_added": "{name} heeft de regel {line} toegevoegd",
+    "line_removed": "{name} heeft de regel {line} van dit budget gehaald",
+    "moved": "{name} heeft {things} naar de regel {line} verplaatst",
+    "moved_entries": "{count, plural, one {# registratie} other {# registraties}} ({hours})",
+    "moved_expenses": "{count, plural, one {# uitgave} other {# uitgaven}}",
+    "nothing_more": "niets meer vanaf {date}"
   }
 }

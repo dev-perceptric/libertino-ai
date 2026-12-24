@@ -40,6 +40,7 @@
       "leave": "不更改：{field}",
       "clear_date": "去掉日期",
       "no_date": "无日期",
+      "no_line": "无预算条目",
       "nobody": "移除所有人",
       "no_labels": "移除所有标签",
       "no_modules": "从所有模块中移出",
@@ -141,6 +142,7 @@
       "client_commented": "其中的评论是写给其他客户的",
       "client_elsewhere": "所属客户不在那个项目中。请改为复制",
       "hours_elsewhere": "工时会计入其他客户。请改为复制",
+      "wrong_line": "此条目不属于其客户或项目",
       "unchanged": "这些工作项本来就是正确的"
     },
     "history": {

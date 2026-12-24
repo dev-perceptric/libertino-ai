@@ -31,6 +31,11 @@
       "section": "Раздел",
       "section_text": "Текст раздела {name}",
       "line": "Строка {name}",
+      "moved_time": "Время в строке {name}",
+      "finished_on": "День завершения",
+      "nothing_more_on": "Будет ли ещё что-то выставлено",
+      "nothing_more_note": "Почему больше ничего не выставляется",
+      "client_sees_planned_hours": "Клиент видит запланированные часы",
       "other": "Что-то другое"
     },
     "line": {
@@ -53,6 +58,12 @@
       "is_closed": "Запись времени: {name}",
       "correction": "Перенесённые часы: {name}, {period}",
       "correction_note": "Причина исправления: {name}, {period}"
-    }
+    },
+    "line_added": "{name}: добавлена строка {line}",
+    "line_removed": "{name}: строка {line} убрана из этого бюджета",
+    "moved": "{name}: {things} перенесено в строку {line}",
+    "moved_entries": "{count, plural, one {# запись} few {# записи} many {# записей} other {# записи}} ({hours})",
+    "moved_expenses": "{count, plural, one {# расход} few {# расхода} many {# расходов} other {# расхода}}",
+    "nothing_more": "ничего больше с {date}"
   }
 }

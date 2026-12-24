@@ -31,6 +31,11 @@
       "section": "bagian",
       "section_text": "teks bagian {name}",
       "line": "baris {name}",
+      "moved_time": "waktu di baris {name}",
+      "finished_on": "hari selesainya",
+      "nothing_more_on": "apakah masih ada yang difakturkan",
+      "nothing_more_note": "alasan tidak ada lagi yang difakturkan",
+      "client_sees_planned_hours": "jam yang direncanakan terlihat oleh klien",
       "other": "hal lain"
     },
     "line": {
@@ -53,6 +58,12 @@
       "is_closed": "pencatatan waktu di {name}",
       "correction": "jam {name} yang dibawa ke {period}",
       "correction_note": "alasan koreksi {name} untuk {period}"
-    }
+    },
+    "line_added": "{name} menambahkan baris {line}",
+    "line_removed": "{name} mengeluarkan baris {line} dari anggaran ini",
+    "moved": "{name} memindahkan {things} ke baris {line}",
+    "moved_entries": "{count, plural, other {# catatan waktu}} ({hours})",
+    "moved_expenses": "{count, plural, other {# pengeluaran}}",
+    "nothing_more": "tidak ada lagi mulai {date}"
   }
 }

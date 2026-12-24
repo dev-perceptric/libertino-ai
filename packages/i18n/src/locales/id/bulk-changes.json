@@ -40,6 +40,7 @@
       "leave": "Jangan ubah: {field}",
       "clear_date": "Hapus tanggal",
       "no_date": "Tanpa tanggal",
+      "no_line": "Tanpa baris anggaran",
       "nobody": "Lepaskan semua orang",
       "no_labels": "Lepaskan semua label",
       "no_modules": "Keluarkan dari semua modul",
@@ -141,6 +142,7 @@
       "client_commented": "Komentarnya ditulis untuk klien lain",
       "client_elsewhere": "Ini untuk klien yang tidak ada di proyek itu. Salin saja",
       "hours_elsewhere": "Jamnya akan terhitung untuk klien lain. Salin saja",
+      "wrong_line": "Baris ini bukan untuk klien atau proyeknya",
       "unchanged": "Ini sudah sesuai"
     },
     "history": {

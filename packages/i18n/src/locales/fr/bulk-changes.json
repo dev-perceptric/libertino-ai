@@ -40,6 +40,7 @@
       "leave": "Ne pas modifier : {field}",
       "clear_date": "Retirer la date",
       "no_date": "Aucune date",
+      "no_line": "Aucune ligne de budget",
       "nobody": "Retirer tout le monde",
       "no_labels": "Retirer toutes les étiquettes",
       "no_modules": "Les retirer de tous les modules",
@@ -141,6 +142,7 @@
       "client_commented": "Leurs commentaires ont été écrits pour un autre client",
       "client_elsewhere": "Ils sont pour un client qui ne fait pas partie de ce projet. Copiez-les plutôt",
       "hours_elsewhere": "Leurs heures compteraient pour un autre client. Copiez-les plutôt",
+      "wrong_line": "Cette ligne ne concerne pas leur client ou leur projet",
       "unchanged": "Ils étaient déjà corrects"
     },
     "history": {

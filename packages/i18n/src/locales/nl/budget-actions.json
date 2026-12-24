@@ -1,0 +1,85 @@
+{
+  "budget_actions": {
+    "finish": "Budget afronden",
+    "reopen": "Heropenen",
+    "check_again": "Opnieuw controleren",
+    "still_open": "Nog open",
+    "blocks": "Regel dit eerst",
+    "nothing_open": "Er staat niets meer open.",
+    "open_more": "en nog {count, number}",
+    "open_all": "Alles bekijken",
+    "open": {
+      "timers": "{count, plural, one {# timer loopt} other {# timers lopen}}",
+      "expenses": "{count, plural, one {# uitgave is} other {# uitgaven zijn}} nog niet gefactureerd",
+      "other": "{count, plural, one {# punt vraagt} other {# punten vragen}} nog aandacht"
+    },
+    "finish_about": "Hierna kan niemand nog tijd of uitgaven toevoegen. Je kunt het heropenen wanneer je wilt.",
+    "day": "Laatste dag",
+    "rest": "{amount} van de vaste prijs telt op deze dag als verdiend.",
+    "resolve": {
+      "label": "Wat moet hiermee gebeuren?",
+      "remove": "Verwijderen",
+      "keep": "Laten staan",
+      "required": "Kies eerst wat er gebeurt."
+    },
+    "nothing_more": "Niets meer te factureren",
+    "nothing_more_about": "Voor werk dat eerder stopt, of een kleine rest die je laat schieten.",
+    "nothing_more_total": "Het totaal daalt naar {amount}. Dat is wat je hebt gefactureerd.",
+    "why": "Waarom?",
+    "why_hint": "Voor je team. De klant ziet dit niet.",
+    "why_required": "Voeg een notitie toe, zodat iedereen weet waarom.",
+    "finished_on": "Afgerond op {date}",
+    "reopen_title": "{name} heropenen?",
+    "reopen_about": "Er kunnen dan weer tijd en uitgaven bij.",
+    "many": {
+      "title": "{count, plural, one {# budget afronden?} other {# budgetten afronden?}}",
+      "about": "Hierna kan niemand er nog tijd of uitgaven aan toevoegen. Je kunt ze heropenen wanneer je wilt.",
+      "action": "Afronden",
+      "done": "{count, number} afgerond",
+      "select_all": "Alle budgetten selecteren",
+      "none": "Geen enkel budget kon worden afgerond."
+    },
+    "refused": {
+      "gone": "Het is weg, of je kunt het niet meer openen.",
+      "denied": "Alleen de eigenaar en beheerders kunnen het afronden.",
+      "finished": "Het is al afgerond.",
+      "day": "Er is na deze dag nog gewerkt.",
+      "open": "Er is iets dat eerst aandacht vraagt.",
+      "bookings": "Er zijn boekingen na deze dag. Rond het af op de eigen pagina, dan kun je kiezen wat ermee gebeurt.",
+      "note": "Er moet een notitie bij die zegt waarom.",
+      "invoices": "Er zijn hier geen facturen.",
+      "other": "Open het om te zien waarom."
+    },
+    "move": "Naar een ander budget verplaatsen",
+    "moved": "Verplaatst naar {name}",
+    "move_action": "Verplaatsen",
+    "move_failed": "Het verplaatsen is niet gelukt",
+    "move_line": {
+      "title": "{name} verplaatsen",
+      "about": "De regel gaat met alles wat erop staat naar het andere budget.",
+      "pick": "Kies een budget",
+      "none": "Er is geen ander open budget voor {client} in {currency}.",
+      "along": "{entries, plural, one {# registratie} other {# registraties}} ({hours}) en {expenses, plural, one {# uitgave} other {# uitgaven}} gaan mee.",
+      "along_entries": "{count, plural, one {# registratie ({hours}) gaat} other {# registraties ({hours}) gaan}} mee.",
+      "along_expenses": "{count, plural, one {# uitgave gaat} other {# uitgaven gaan}} mee.",
+      "along_nothing": "Er staat nog niets op deze regel, dus alleen de regel verhuist.",
+      "outside": "{count, plural, one {# registratie valt buiten de periode van {budget}. Die gaat ook mee.} other {# registraties vallen buiten de periode van {budget}. Die gaan ook mee.}}",
+      "unlinked": "{count, plural, one {# werkitem raakt} other {# werkitems raken}} deze regel kwijt, omdat {budget} bij een ander project hoort."
+    },
+    "move_entries": {
+      "title": "{count, plural, one {# registratie verplaatsen} other {# registraties verplaatsen}}",
+      "title_expenses": "{count, plural, one {# uitgave verplaatsen} other {# uitgaven verplaatsen}}",
+      "this_budget": "{name} (dit budget)",
+      "no_lines": "Dit budget heeft hier geen open regel voor. Kies een ander budget."
+    },
+    "planned_hours": "Geplande uren van werkitems tonen",
+    "never_but_planned": "Ze zien nooit limieten, kosten of uren die je weggaf.",
+    "client": {
+      "costs": "Kosten, gefactureerd zoals ze komen",
+      "receipts": "Bonnen",
+      "open": "Openen",
+      "open_receipt": "De bon van {name} openen",
+      "planned": "Geplande uren"
+    }
+  }
+}

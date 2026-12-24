@@ -40,6 +40,7 @@
       "leave": "Niet wijzigen: {field}",
       "clear_date": "Datum weghalen",
       "no_date": "Geen datum",
+      "no_line": "Geen budgetregel",
       "nobody": "Iedereen weghalen",
       "no_labels": "Alle labels weghalen",
       "no_modules": "Uit alle modules halen",
@@ -141,6 +142,7 @@
       "client_commented": "De reacties erin zijn voor een andere klant geschreven",
       "client_elsewhere": "Ze zijn voor een klant die niet bij dat project hoort. Kopieer ze in plaats daarvan",
       "hours_elsewhere": "Hun uren zouden voor een andere klant tellen. Kopieer ze in plaats daarvan",
+      "wrong_line": "Deze regel is niet voor hun klant of project",
       "unchanged": "Deze waren al goed"
     },
     "history": {

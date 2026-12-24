@@ -31,6 +31,11 @@
       "section": "Раздел",
       "section_text": "Текст на раздела {name}",
       "line": "Ред {name}",
+      "moved_time": "Време по ред {name}",
+      "finished_on": "Ден на приключване",
+      "nothing_more_on": "Дали ще се фактурира още",
+      "nothing_more_note": "Защо не се фактурира повече",
+      "client_sees_planned_hours": "Клиентът вижда планираните часове",
       "other": "Нещо друго"
     },
     "line": {
@@ -53,6 +58,12 @@
       "is_closed": "Записване на време за {name}",
       "correction": "Прехвърлени часове на {name} за {period}",
       "correction_note": "Причина за корекцията на {name} за {period}"
-    }
+    },
+    "line_added": "{name} добави реда {line}",
+    "line_removed": "{name} махна реда {line} от този бюджет",
+    "moved": "{name} премести {things} на реда {line}",
+    "moved_entries": "{count, plural, one {# запис} other {# записа}} ({hours})",
+    "moved_expenses": "{count, plural, one {# разход} other {# разхода}}",
+    "nothing_more": "нищо повече от {date}"
   }
 }

@@ -1,0 +1,104 @@
+{
+  "expenses": {
+    "title": "Pengeluaran",
+    "add": "Tambah pengeluaran",
+    "add_short": "Tambah",
+    "edit": "Ubah pengeluaran ini",
+    "saved": "Pengeluaran disimpan",
+    "deleted": "Pengeluaran dihapus",
+    "fields": {
+      "text": "Apa yang dibeli?",
+      "text_placeholder": "Misalnya foto untuk beranda",
+      "vendor": "Toko",
+      "amount": "Jumlah di struk",
+      "tax": "Termasuk pajak",
+      "date": "Tanggal",
+      "person": "Siapa yang membelinya?",
+      "net": "Jumlahnya dalam {currency}, tanpa pajak",
+      "markup": "Markup dalam persen",
+      "markup_result": "Klien Anda membayar {amount}",
+      "show_client": "Tunjukkan struk ke klien",
+      "show_client_about": "Struk menunjukkan yang Anda bayar, jadi klien bisa melihat markup Anda."
+    },
+    "where": {
+      "label": "Untuk apa ini?",
+      "client": "Klien",
+      "later": "Nanti",
+      "later_about": "Anda bisa memasukkannya ke anggaran setelah tahu."
+    },
+    "payer": {
+      "label": "Siapa yang membayarnya?",
+      "client": "Tagihkan ke klien",
+      "client_about": "Ditambahkan di atas yang sudah disepakati.",
+      "included": "Sudah termasuk",
+      "included_about": "Harga Anda sudah mencakupnya.",
+      "us": "Biaya kami sendiri",
+      "us_about": "Klien tidak pernah membayarnya."
+    },
+    "state": {
+      "all": "Semua pengeluaran",
+      "unplaced": "Tanpa anggaran",
+      "to_bill": "Perlu ditagih",
+      "not_billed": "Tidak ditagih",
+      "invoiced": "Sudah difakturkan"
+    },
+    "receipt": {
+      "label": "Struk",
+      "add": "Ambil foto atau pilih file",
+      "replace": "Pakai yang lain",
+      "remove": "Hapus",
+      "open": "Buka struk",
+      "hint": "Foto atau PDF, maksimal {limit}",
+      "uploading": "Mengunggah struk",
+      "failed": "Tersimpan, tetapi struknya tidak terunggah.",
+      "wrong_type": "Gunakan foto atau PDF.",
+      "too_big": "File ini terlalu besar. Batasnya {limit}."
+    },
+    "delete": {
+      "title": "Hapus pengeluaran ini?",
+      "about": "Struknya juga dihapus.",
+      "failed": "Pengeluaran tidak terhapus"
+    },
+    "errors": {
+      "text": "Tuliskan apa yang dibeli.",
+      "amount": "Ketik jumlah di atas nol.",
+      "tax": "Ketik pajaknya, atau 0.",
+      "markup": "Ketik markup antara 0 dan 1.000 persen."
+    },
+    "locked": {
+      "invoiced": "Pengeluaran ini ada di faktur, jadi tidak bisa diubah.",
+      "finished": "Anggarannya sudah selesai. Buka kembali anggaran untuk mengubah ini."
+    },
+    "list": {
+      "number": "Nomor",
+      "what": "Pengeluaran",
+      "person": "Dibeli oleh",
+      "amount": "Jumlah",
+      "billed": "Klien bayar",
+      "everyone": "Semua orang",
+      "without_tax": "Tanpa pajak",
+      "totals": "{spent} dikeluarkan, {billed} dibayar klien",
+      "nothing": "Tidak ada pengeluaran di sini. Coba filter lain.",
+      "empty_title": "Belum ada pengeluaran",
+      "empty": "Tambahkan yang Anda beli, agar setiap anggaran menunjukkan biaya sebenarnya.",
+      "empty_billing": "Tambahkan yang Anda beli untuk klien, dan itu akan masuk ke faktur berikutnya.",
+      "empty_tab": "Belum ada pengeluaran di sini.",
+      "only_yours": "Anda melihat pengeluaran yang Anda tambahkan.",
+      "open": "Buka {name}"
+    },
+    "lines": {
+      "none": "Tanpa baris",
+      "no_cost_lines": "Anggaran ini belum punya baris untuk biaya, jadi ini dihitung di luar barisnya.",
+      "put": "Masukkan ke baris"
+    },
+    "place": {
+      "action": "Masukkan ke anggaran",
+      "title": "Masukkan {count, plural, other {# pengeluaran}} ke anggaran",
+      "by_itself": "Jika anggaran punya satu baris untuk biaya, semuanya otomatis masuk ke sana.",
+      "done": "{count, plural, other {# pengeluaran}} sekarang ada di {budget}",
+      "refused": "{count, plural, other {# pengeluaran}} tetap di tempatnya",
+      "pick": "Pilih anggaran"
+    },
+    "picked": "{count, number} dipilih"
+  }
+}

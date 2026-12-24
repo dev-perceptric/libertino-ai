@@ -31,6 +31,11 @@
       "section": "區段",
       "section_text": "區段 {name} 的文字",
       "line": "項目 {name}",
+      "moved_time": "項目 {name} 的工時",
+      "finished_on": "完成日期",
+      "nothing_more_on": "是否繼續開發票",
+      "nothing_more_note": "不再開發票的原因",
+      "client_sees_planned_hours": "客戶可見計畫工時",
       "other": "其他內容"
     },
     "line": {
@@ -53,6 +58,12 @@
       "is_closed": "{name} 是否接受時間",
       "correction": "{name} 轉入 {period} 的工時",
       "correction_note": "{name} 在 {period} 的更正原因"
-    }
+    },
+    "line_added": "{name} 新增了項目 {line}",
+    "line_removed": "{name} 從此預算中移除了項目 {line}",
+    "moved": "{name} 將{things}移至項目 {line}",
+    "moved_entries": "{count, plural, other { # 筆紀錄}}（{hours}）",
+    "moved_expenses": "{count, plural, other { # 筆支出}}",
+    "nothing_more": "自 {date}起不再開票"
   }
 }

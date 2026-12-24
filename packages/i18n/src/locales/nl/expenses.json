@@ -1,0 +1,104 @@
+{
+  "expenses": {
+    "title": "Uitgaven",
+    "add": "Uitgave toevoegen",
+    "add_short": "Toevoegen",
+    "edit": "Uitgave wijzigen",
+    "saved": "Uitgave opgeslagen",
+    "deleted": "Uitgave verwijderd",
+    "fields": {
+      "text": "Wat was het?",
+      "text_placeholder": "Bijvoorbeeld foto's voor de homepage",
+      "vendor": "Winkel",
+      "amount": "Bedrag op de bon",
+      "tax": "Btw erin",
+      "date": "Datum",
+      "person": "Wie heeft het gekocht?",
+      "net": "Het bedrag in {currency}, zonder btw",
+      "markup": "Opslag in procenten",
+      "markup_result": "Je klant betaalt {amount}",
+      "show_client": "De bon aan de klant tonen",
+      "show_client_about": "Op de bon staat wat jij betaalde, dus je klant kan je opslag zien."
+    },
+    "where": {
+      "label": "Waar is het voor?",
+      "client": "Klant",
+      "later": "Later",
+      "later_about": "Je kunt het op een budget zetten zodra je het weet."
+    },
+    "payer": {
+      "label": "Wie betaalt het?",
+      "client": "Aan de klant factureren",
+      "client_about": "Het komt boven op wat jullie afspraken.",
+      "included": "Het is inbegrepen",
+      "included_about": "Je prijs dekt het.",
+      "us": "Onze eigen kosten",
+      "us_about": "De klant betaalt er nooit voor."
+    },
+    "state": {
+      "all": "Alle uitgaven",
+      "unplaced": "Niet op een budget",
+      "to_bill": "Te factureren",
+      "not_billed": "Niet te factureren",
+      "invoiced": "Gefactureerd"
+    },
+    "receipt": {
+      "label": "Bon",
+      "add": "Maak een foto of kies een bestand",
+      "replace": "Een andere gebruiken",
+      "remove": "Verwijderen",
+      "open": "De bon openen",
+      "hint": "Een foto of pdf, tot {limit}",
+      "uploading": "De bon wordt geüpload",
+      "failed": "Opgeslagen, maar de bon is niet aangekomen.",
+      "wrong_type": "Gebruik een foto of een pdf.",
+      "too_big": "Dit bestand is te groot. De limiet is {limit}."
+    },
+    "delete": {
+      "title": "Deze uitgave verwijderen?",
+      "about": "De bon gaat ook weg.",
+      "failed": "De uitgave is niet verwijderd"
+    },
+    "errors": {
+      "text": "Vul in wat het was.",
+      "amount": "Typ een bedrag boven nul.",
+      "tax": "Typ de btw, of 0.",
+      "markup": "Typ een opslag tussen 0 en 1.000 procent."
+    },
+    "locked": {
+      "invoiced": "Deze staat op een factuur en blijft dus zoals die is.",
+      "finished": "Het budget is afgerond. Heropen het budget om dit te wijzigen."
+    },
+    "list": {
+      "number": "Nummer",
+      "what": "Uitgave",
+      "person": "Gekocht door",
+      "amount": "Bedrag",
+      "billed": "Klant betaalt",
+      "everyone": "Iedereen",
+      "without_tax": "Zonder btw",
+      "totals": "{spent} uitgegeven, {billed} betalen klanten",
+      "nothing": "Geen uitgaven hier. Probeer een ander filter.",
+      "empty_title": "Nog geen uitgaven",
+      "empty": "Voeg toe wat je koopt, dan laat elk budget zien wat het echt kostte.",
+      "empty_billing": "Voeg toe wat je voor een klant koopt, dan staat het op de volgende factuur.",
+      "empty_tab": "Hier staan nog geen uitgaven.",
+      "only_yours": "Je ziet de uitgaven die je zelf hebt toegevoegd.",
+      "open": "{name} openen"
+    },
+    "lines": {
+      "none": "Niet op een regel",
+      "no_cost_lines": "Dit budget heeft nog geen regel voor kosten, dus dit telt naast de regels.",
+      "put": "Op een regel zetten"
+    },
+    "place": {
+      "action": "Op een budget zetten",
+      "title": "{count, plural, one {# uitgave op een budget zetten} other {# uitgaven op een budget zetten}}",
+      "by_itself": "Heeft het budget één regel voor kosten, dan komen ze daar vanzelf op.",
+      "done": "{count, plural, one {# uitgave staat nu op {budget}} other {# uitgaven staan nu op {budget}}}",
+      "refused": "{count, plural, one {# uitgave bleef waar die was} other {# uitgaven bleven waar ze waren}}",
+      "pick": "Kies een budget"
+    },
+    "picked": "{count, number} geselecteerd"
+  }
+}

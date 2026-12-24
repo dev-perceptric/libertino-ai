@@ -75,6 +75,7 @@
     "planned_hours": "Show planned hours of work items",
     "never_but_planned": "They never see limits, costs, or hours you gave away.",
     "client": {
+      "costs": "Costs, billed as they come",
       "receipts": "Receipts",
       "open": "Open",
       "open_receipt": "Open the receipt of {name}",
