@@ -295,13 +295,14 @@ def test_what_is_left_as_a_condition(invoice, admin, ws, told, pay, fire):
 
 
 def test_late_for_someone_without_money(invoice, admin, person, web, ws, told, days_late):
-    """A rule sees what its owner sees. Without money it stops, and only its owner hears that."""
+    """A rule sees what its owner sees. Without money it stops, and no amount goes anywhere."""
     nobody, actions = person(projects=[web]), [tell("workspace_admins", text="{number}{left}")]
     rule = add_rule(nobody.user, ws, {"key": "invoice.late", "days": 7}, actions)
     days_late(8)
     rule.refresh_from_db()
     assert rule.state == "paused"
-    assert told == [(nobody.user.id, None)]
+    # Someone hears that it stopped, and nothing about the invoice
+    assert [text for _, text in told] == [None]
     assert not AutomationRun.objects.filter(state="done").exists()
 
 

@@ -295,9 +295,8 @@ class InvoiceRemindersBaseView(ReminderBaseView):
 
     def row_data(self, row, invoice, left):
         # What went out stays as it was. The others read as they would now
-        is_open = row.state in (ReminderState.PLANNED, ReminderState.WAITING)
         texts = {name: getattr(row, name) for name in ("subject", "text")}
-        if is_open:
+        if row.state != ReminderState.SENT:
             texts = {name: fill_in(text, invoice, left) for name, text in texts.items()}
         return {
             "id": str(row.id) if row.created_at else None,

@@ -447,6 +447,7 @@ class TestThePage:
         assert [row["state"] for row in found["reminders"]] == ["skipped", "sent", "planned", "planned"]
         assert (found["reminders"][1]["amount"], found["reminders"][2]["amount"]) == ("1000.00", None)
         # As it would read now
+        assert found["reminders"][0]["subject"] == "Invoice INV-0001 is due on January 15"
         assert found["reminders"][2]["subject"] == "Invoice INV-0001 is still open"
         assert "$1,000.00" in found["reminders"][2]["text"]
         # The words are filled in when it goes, so the amount is right at that moment
