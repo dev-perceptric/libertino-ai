@@ -213,7 +213,7 @@ class BulkPaymentsEndpoint(BillingBaseView):
                     bank_amount=row["line"]["amount"],
                 )
             except InvoiceRefusal as refusal:
-                failed.append({"index": index, "error": str(refusal)})
+                failed.append({"index": index, "error": refusal.detail["error"]})
         return Response({"recorded": len(payments) - len(failed), "failed": failed})
 
 

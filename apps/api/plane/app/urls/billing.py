@@ -37,6 +37,12 @@ from plane.app.views.billing.settings import (
     TaxRateEndpoint,
     TaxRatesEndpoint,
 )
+from plane.app.views.billing.who_owes import (
+    InvoiceExportEndpoint,
+    InvoiceExportFileEndpoint,
+    InvoiceExportsEndpoint,
+    TotalsEndpoint,
+)
 
 WORKSPACE = "workspaces/<str:slug>/"
 INVOICE = f"{WORKSPACE}invoices/<uuid:invoice_id>/"
@@ -70,6 +76,14 @@ urlpatterns = [
     path(PAYMENT, PaymentEndpoint.as_view(), name="invoice-payment"),
     path(f"{PAYMENT}answer/", PaymentAnswerEndpoint.as_view(), name="invoice-payment-answer"),
     path(f"{INVOICE}use-credit/", UseCreditEndpoint.as_view(), name="invoice-use-credit"),
+    path(f"{WORKSPACE}invoices/totals/", TotalsEndpoint.as_view(), name="invoices-totals"),
+    path(f"{WORKSPACE}invoice-exports/", InvoiceExportsEndpoint.as_view(), name="invoice-exports"),
+    path(f"{WORKSPACE}invoice-exports/<uuid:export_id>/", InvoiceExportEndpoint.as_view(), name="invoice-export"),
+    path(
+        f"{WORKSPACE}invoice-exports/<uuid:export_id>/file/",
+        InvoiceExportFileEndpoint.as_view(),
+        name="invoice-export-file",
+    ),
     path(f"{WORKSPACE}payments/match/", MatchEndpoint.as_view(), name="payments-match"),
     path(f"{WORKSPACE}payments/bulk/", BulkPaymentsEndpoint.as_view(), name="payments-bulk"),
     path(f"{WORKSPACE}payment-account/", PaymentAccountEndpoint.as_view(), name="payment-account"),

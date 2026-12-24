@@ -223,8 +223,8 @@ class TestPaid:
         assert message["to"] == sorted(str(someone.user.id) for someone in (admin, rich))
         assert message["subject"] == "Bakery paid $1,000.00 for INV-0001"
         assert verbs(invoice) == ["payment_recorded", "paid"]
-        [change] = RecordActivity.objects.get(record_id=invoice.id, verb="payment_recorded").changes
-        assert change["is_money"] is True
+        change = RecordActivity.objects.get(record_id=invoice.id, verb="payment_recorded")
+        assert (change.new_value, change.is_money, change.actor) == ("1000.00", True, None)
 
     def test_the_receipt_of_a_part(self, admin, cleo, invoice, stripe, tell):
         admin.ok("patch", "payment-account/", {"allows_part": True})

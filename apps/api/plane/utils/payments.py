@@ -242,9 +242,17 @@ def use_credit(invoice, amount, *, by, refund=None) -> Payment | None:
     return row
 
 
-def _unanswered(invoice):
+def unanswered_refunds(invoice_ids):
+    """Money that went back, and nobody said yet what it was for."""
+    refunds = Payment.objects.filter(
+        invoice__in=invoice_ids, kind=PaymentKind.REFUND, state=PaymentState.DONE, answer=""
+    )
     # Without a way it went back, the credit note already said what it was for
-    return _done(invoice, PaymentKind.REFUND).filter(answer="").exclude(stripe_id="", how="")
+    return refunds.exclude(stripe_id="", how="")
+
+
+def _unanswered(invoice):
+    return unanswered_refunds([invoice.pk])
 
 
 def _open_disputes(invoice):

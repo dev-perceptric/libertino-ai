@@ -142,6 +142,9 @@ def later(monkeypatch):
         monkeypatch.setattr(
             f"plane.bgtasks.stripe_task.{name}.delay", lambda about, name=name: waiting.append((name, about))
         )
+    monkeypatch.setattr(
+        "plane.bgtasks.invoice_export_task.make_invoice_export.delay", lambda about: waiting.append(("export", about))
+    )
     return waiting
 
 

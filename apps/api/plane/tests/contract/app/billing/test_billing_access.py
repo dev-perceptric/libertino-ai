@@ -18,6 +18,7 @@ from plane.db.models import (
     ClientContact,
     Invoice,
     InvoiceEmail,
+    InvoiceExport,
     InvoiceLine,
     InvoiceTime,
     Payment,
@@ -61,7 +62,9 @@ def scene(admin, item, bakery, ready, ws, account):
         **{"kind": "payment", "amount": 50, "date": date(2026, 12, 22), "how": "transfer", "by": admin.user},
     )
     found = {"books": books, "sent": first, "draft": draft, "rate": rate, "client": bakery, "file": file}
-    return {**found, "paid": paid}
+    days = {"first_day": date(2026, 12, 1), "last_day": date(2026, 12, 22)}
+    export = InvoiceExport.objects.create(workspace=ws, made_by=admin.user, state="ready", asset=file, **days)
+    return {**found, "paid": paid, "export": export}
 
 
 def calls(scene):
@@ -119,6 +122,10 @@ def calls(scene):
         ("delete", payment, None),
         ("post", f"{payment}answer/", {"answer": "to_pay"}),
         ("post", f"{out}use-credit/", {"amount": "1.00"}),
+        ("get", "invoices/totals/", None),
+        ("post", "invoice-exports/", {"from": "2026-12-01", "to": "2026-12-31"}),
+        ("get", f"invoice-exports/{scene['export'].id}/", None),
+        ("get", f"invoice-exports/{scene['export'].id}/file/", None),
         ("post", "payments/match/", {"currency": "USD", "lines": [bank_line]}),
         ("post", "payments/bulk/", {"payments": [{**bank_line, "invoice_id": scene["sent"]["id"], "line": bank_line}]}),
         ("get", "payment-account/", None),
@@ -132,6 +139,7 @@ def calls(scene):
 TABLES = (
     *(Invoice, InvoiceLine, InvoiceTime, InvoiceEmail, Payment, TaxRate, BillingSettings, RecordActivity),
     PaymentAccount,
+    InvoiceExport,
 )
 
 
@@ -160,7 +168,7 @@ def test_the_bodies_are_right(scene, admin):
     for method, path, data in calls(scene):
         with transaction.atomic():
             answer = admin.call(method, path, data)
-            expected = [not_now[method, path]] if (method, path) in not_now else [200, 201, 204, 302]
+            expected = [not_now[method, path]] if (method, path) in not_now else [200, 201, 202, 204, 302]
             assert answer.status_code in expected, (method, path, answer.data)
             transaction.set_rollback(True)
 
@@ -197,6 +205,7 @@ def test_someone_with_budgets_of_their_own(scene, person, web, admin):
         f"clients/{scene['client'].id}/billing/",
         "invoices/",
         "invoices/ready/",
+        "invoices/totals/",
     }
     for method, path, data in calls(scene):
         answer = own.call(method, path, data)
@@ -224,14 +233,18 @@ def elsewhere(scene):
 
 def test_every_endpoint_with_another_workspace(scene, elsewhere, admin):
     before = everything()
-    lists = {"billing-settings/", "tax-rates/", "invoices/", "invoices/ready/", "payment-account/"}
+    lists = {"billing-settings/", "tax-rates/", "invoices/", "invoices/ready/", "invoices/totals/", "payment-account/"}
     for method, path, data in calls(scene):
         ours = Person(elsewhere.user).call(method, path, data)
         assert ours.status_code == 403, (method, path, ours.status_code)
         if path in lists and method != "post":
             continue
         theirs = elsewhere.call(method, path, data)
-        if path in ("tax-rates/", "payment-account/"):
+        if path in ("tax-rates/", "payment-account/", "payment-account/check/", "invoice-exports/"):
+            continue
+        if path in ("payments/match/", "payments/bulk/"):
+            # A line of theirs that fits nothing
+            assert scene["sent"]["id"] not in str(theirs.data) and not theirs.data.get("recorded"), path
             continue
         assert theirs.status_code in (400, 404), (method, path, theirs.status_code)
     assert everything() == before

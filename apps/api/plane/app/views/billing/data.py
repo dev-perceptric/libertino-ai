@@ -22,6 +22,7 @@ from plane.utils.invoice_sources import Ledger, key_of
 from plane.utils.invoices import LiveDraft, LiveLine, follow, hide_names, stored_line
 from plane.utils.payments import credit_of, settled
 from plane.utils.portal_invoices import invoice_style, question_data
+from plane.utils.who_owes import days_late, waiting_for
 
 
 def with_related(invoices):
@@ -41,7 +42,16 @@ def rows_data(invoices, money, today) -> list[dict]:
     invoices = list(invoices)
     live = follow([invoice for invoice in invoices if not invoice.sent_at])
     stands = settled([invoice for invoice in invoices if invoice.sent_at and not invoice.is_credit])
-    return [_row(invoice, live.get(invoice.id), stands.get(invoice.id), money, today) for invoice in invoices]
+    on_its_way, asked = waiting_for(invoices)
+    return [
+        {
+            **_row(invoice, live.get(invoice.id), stands.get(invoice.id), money, today),
+            "days_late": days_late(invoice, stands.get(invoice.id), today),
+            "on_its_way": amount_text(on_its_way.get(invoice.id), invoice.currency),
+            "has_question": invoice.id in asked,
+        }
+        for invoice in invoices
+    ]
 
 
 def _row(invoice, live, stand, money, today) -> dict:

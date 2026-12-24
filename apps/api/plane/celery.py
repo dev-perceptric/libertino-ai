@@ -78,6 +78,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.report_task.delete_old_exports",
         "schedule": crontab(hour=1, minute=45),  # UTC 01:45
     },
+    "check-every-day-to-delete-old-invoice-exports": {
+        "task": "plane.bgtasks.invoice_export_task.delete_old_invoice_exports",
+        "schedule": crontab(hour=1, minute=50),  # UTC 01:50
+    },
     "check-every-day-to-delete-file-asset": {
         "task": "plane.bgtasks.file_asset_task.delete_unuploaded_file_asset",
         "schedule": crontab(hour=2, minute=0),  # UTC 02:00
