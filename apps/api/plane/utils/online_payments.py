@@ -38,7 +38,6 @@ from plane.db.models import (
     PaymentKind,
     PaymentPage,
     PaymentState,
-    RefundAnswer,
     WorkspaceMember,
 )
 from plane.license.models import InstanceAdmin
@@ -52,16 +51,17 @@ from plane.utils.invoices import InvoiceRefusal, money_words
 from plane.utils.notify import notify
 from plane.utils.payments import (
     DISPUTES,
-    ONLINE,
     PAGE_IS_OPEN,
     add_payment,
     close_pages,
     drop_credit,
     left_to_pay,
+    match_refund,
     money_lock,
     open_question,
     rebalance,
     settled,
+    to_ask,
     unanswered_refunds,
 )
 from plane.utils.stripe_gate import PAGE_MINUTES, AccountGone, GateError
@@ -606,16 +606,6 @@ def apply_refund(stripe_account: str, refund_id: str) -> None:
 
 
 def _new_refund(payment, invoice, facts) -> None:
-    promised = Payment.objects.filter(
-        **{"invoice": invoice, "kind": PaymentKind.REFUND, "stripe_id": "", "how__in": ONLINE, "amount": facts.amount},
-        **{"answer": RefundAnswer.CREDIT, "answered_at": None, "state": PaymentState.DONE},
-    )
-    promised = promised.order_by("created_at").first()
-    if promised and facts.state != "failed":
-        # A credit note said this money goes back, so it counts already
-        promised.stripe_id, promised.page_id = facts.id, payment.page_id
-        promised.save(update_fields=["stripe_id", "page", "updated_at"])
-        return
     amount = min(facts.amount, _still_holds(payment))
     if amount <= 0:
         logger.error("Stripe gave back more than was paid, refund %s", facts.id)
@@ -637,8 +627,10 @@ def _went_back(payment, invoice, stripe_id, amount, state, at=None) -> None:
     )
     if state == PaymentState.DONE:
         _is_back(row, invoice)
-    else:
-        rebalance(invoice)
+        return
+    if state == PaymentState.WAITING:
+        match_refund(row, invoice)
+    rebalance(invoice)
 
 
 def _change_refund(row, payment, invoice, facts) -> None:
@@ -797,15 +789,22 @@ def _tell_failed(row, invoice) -> None:
 def _is_back(row, invoice) -> None:
     """Their money went back, because we did that or because their bank did."""
     _record(invoice, "refunded", row)
+    is_promised = match_refund(row, invoice)
     rebalance(invoice)
+    if is_promised:
+        # A credit note said so already
+        return
     # Without anything left to pay, that answered the question
     row.refresh_from_db()
-    words, is_dispute = money_words(row.amount, invoice.currency), row.stripe_id.startswith(DISPUTES)
+    # Only about what's above the promise of a credit note
+    amount = to_ask(row)
+    words, is_dispute = money_words(amount, invoice.currency), row.stripe_id.startswith(DISPUTES)
     key, text = "refunded", f"{words} went back to {invoice.client.name} for {invoice.number}"
     question = "Is it still to pay?" if is_dispute else "Was it for a credit, or is it still to pay?"
     if is_dispute:
         key, text = "dispute_lost", f"The bank kept {words} for {invoice.number}"
-    _tell_owner(invoice, key, _params(row, invoice), text, "It was for a credit." if row.answer else question)
+    params = {**_params(row, invoice), "amount": str(round_money(amount, invoice.currency))}
+    _tell_owner(invoice, key, params, text, "It was for a credit." if row.answer else question)
 
 
 # Every 15 minutes

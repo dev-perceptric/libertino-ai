@@ -330,7 +330,7 @@ class TestByHand:
         assert row == {
             **{"id": row["id"], "kind": "payment", "amount": "400.00", "date": "2026-12-22", "how": "transfer"},
             **{"state": "done", "note": "Statement 12", "typed_by": "Tess Hill", "answer": "", "can_change": True},
-            **{"is_promised": False, "is_dispute": False, "stripe_url": None},
+            **{"can_answer": False, "is_promised": False, "is_dispute": False, "stripe_url": None},
         }
         assert money(admin, invoice).data["payments"] == [row]
 

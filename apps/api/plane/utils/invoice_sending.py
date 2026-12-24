@@ -33,7 +33,6 @@ from plane.db.models import (
     InvoiceState,
     InvoiceTime,
     PaymentKind,
-    RefundAnswer,
     TaxRate,
     TimeEntry,
 )
@@ -61,7 +60,7 @@ from plane.utils.invoices import (
     save_names,
 )
 from plane.utils.numbers import lock_series, next_number
-from plane.utils.payments import add_payment, rebalance, settle, use_credit, way_back
+from plane.utils.payments import add_payment, promise_refund, rebalance, settle, use_credit
 from plane.utils.reminders import plan_reminders
 
 CHANGED = "Someone changed this draft while you were working. Here's the newest version."
@@ -334,15 +333,12 @@ def _move_money(held, plan, by) -> None:
         text = f"{draft.client.name} paid {amount} too much then. Send it back, or keep it for a next invoice?"
         raise InvoiceConflict("money_over", text, amount=str(round_money(left, draft.currency)))
     kept = used + (left if plan.money_over == "credit" else ZERO)
-    # Paid online, someone gives it back in Stripe. That refund is matched with this one
-    refund = {"answer": RefundAnswer.CREDIT, "how": way_back(about)}
-    for invoice, kind, amount, more in (
-        (about, PaymentKind.MOVED_TO_CREDIT, kept, {}),
-        (about, PaymentKind.REFUND, over - kept, refund),
-        (draft, PaymentKind.CREDIT_USED, used, {}),
-    ):
-        if amount:
-            add_payment(invoice, kind=kind, amount=amount, date=today, by=by, **more)
+    if kept:
+        add_payment(about, kind=PaymentKind.MOVED_TO_CREDIT, amount=kept, date=today, by=by)
+    if over - kept:
+        promise_refund(about, over - kept, by=by)
+    if used:
+        add_payment(draft, kind=PaymentKind.CREDIT_USED, amount=used, date=today, by=by)
     for invoice in (about, draft):
         if not invoice.is_credit:
             rebalance(invoice)
