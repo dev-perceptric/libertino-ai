@@ -26,32 +26,32 @@ const DAY = 24 * 60 * 60 * 1000;
 /** How long Home says what happens after a yes */
 const NOTICE_FOR = 14 * DAY;
 
-/** For two weeks after a yes, Home says what happens next. */
-export function AcceptedNotices() {
+const getAnsweredAt = ({ answered_at: at }: TPortalProposalRow): number => (at ? new Date(at).getTime() : 0);
+
+/** For two weeks after a yes, Home says what happens next. The ones before it are with the documents. */
+export function AcceptedNotice() {
   // hooks
   const { getPath } = usePortal();
   const { list } = useAgreements();
   const { t } = useTranslation();
+  if (!list?.results.length) return null;
   // derived values
-  const recent = list?.results.filter(({ answered_at: at }) => at && Date.now() - new Date(at).getTime() < NOTICE_FOR);
-  if (!recent?.length) return null;
+  const newest = list.results.reduce((latest, row) => (getAnsweredAt(row) > getAnsweredAt(latest) ? row : latest));
+  if (Date.now() - getAnsweredAt(newest) >= NOTICE_FOR) return null;
+  const { id, title, owner_name: owner } = newest;
 
   return (
-    <ul className="flex flex-col gap-2">
-      {recent.map(({ id, title, owner_name: owner }) => (
-        <li key={id} className="flex flex-col gap-0.5 rounded-lg border border-subtle bg-layer-1 px-4 py-3">
-          <Link
-            href={getPath(`proposals/${id}`)}
-            className="self-start rounded-xs text-body-sm-medium break-words text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong"
-          >
-            {t("proposals.portal.accepted", { title })}
-          </Link>
-          <span className="text-body-sm-regular break-words text-secondary">
-            {owner ? t("proposals.portal.accepted_text", { owner }) : t("proposals.portal.accepted_text_nobody")}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-0.5 rounded-lg border border-subtle bg-layer-1 px-4 py-3">
+      <Link
+        href={getPath(`proposals/${id}`)}
+        className="self-start rounded-xs text-body-sm-medium break-words text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong"
+      >
+        {t("proposals.portal.accepted", { title })}
+      </Link>
+      <span className="text-body-sm-regular break-words text-secondary">
+        {owner ? t("proposals.portal.accepted_text", { owner }) : t("proposals.portal.accepted_text_nobody")}
+      </span>
+    </div>
   );
 }
 

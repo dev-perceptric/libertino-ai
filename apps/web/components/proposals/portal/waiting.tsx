@@ -14,8 +14,8 @@ import { usePortal } from "@/components/client-portal/portal/context";
 // local imports
 import { useProposalTotal } from "../helper";
 
-/** The proposals that wait for an answer, on Home. */
-export function WaitingProposals({ proposals }: { proposals: TPortalProposalRow[] }) {
+/** The proposals on Home that weren't answered yet. */
+export function OpenProposals({ proposals }: { proposals: TPortalProposalRow[] }) {
   // hooks
   const { portal, getPath } = usePortal();
   const formatTotal = useProposalTotal();
@@ -35,7 +35,10 @@ export function WaitingProposals({ proposals }: { proposals: TPortalProposalRow[
               <span className="text-caption-md-regular break-words text-tertiary">
                 {[
                   portal.companies.length > 1 && row.client_name,
-                  row.valid_until && t("proposals.portal.open_until", { date: formatDay(row.valid_until) }),
+                  row.valid_until &&
+                    t(row.state === "expired" ? "proposals.answer.ended" : "proposals.portal.open_until", {
+                      date: formatDay(row.valid_until),
+                    }),
                 ]
                   .filter(Boolean)
                   .join(" · ")}

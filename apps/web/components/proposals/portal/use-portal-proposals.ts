@@ -23,15 +23,23 @@ const MOST_OPEN = 50;
 
 const getOpenKey = (slug: string, preview?: string) => `PORTAL_PROPOSALS_OPEN_${slug}_${preview ?? ""}`;
 
-/** The proposals that wait for this client. A preview shows them as someone who can answer. */
-export const useWaitingProposals = () => {
+/**
+ * The proposals that wait for this client, and the `others`: they ended, or a colleague has to answer. A preview shows
+ * them as someone who can answer.
+ */
+export const useOpenProposals = () => {
   // hooks
   const { slug, preview } = usePortal();
   const { data, error, mutate } = useSWR(getOpenKey(slug, preview), () =>
     portalProposalService.proposals(slug, { offset: 0, limit: MOST_OPEN, state: "sent", preview })
   );
-  const waiting = data?.results.filter((row) => row.can_answer || (preview && row.state === "sent"));
-  return { waiting, error, reload: mutate };
+  const isWaiting = (row: TPortalProposalRow): boolean => row.can_answer || Boolean(preview && row.state === "sent");
+  return {
+    waiting: data?.results.filter(isWaiting),
+    others: data?.results.filter((row) => !isWaiting(row)),
+    error,
+    reload: mutate,
+  };
 };
 
 /** What was agreed, the newest first. Nothing is asked when there's nothing yet. */
