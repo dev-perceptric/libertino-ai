@@ -7,6 +7,7 @@
 import random
 from datetime import date
 from decimal import Decimal as D
+from html import unescape
 from threading import Barrier, Thread
 from uuid import uuid4
 
@@ -238,6 +239,29 @@ class TestCredit:
         assert "$600.00, to pay by January 21, 2027." in mail.outbox[-1].alternatives[0][0]
         assert credit_left(invoice) == "0.00"
 
+    def test_credit_of_invoices_they_cannot_open(self, invoice, pay, bakery, admin, by, person, web, monkeypatch):
+        """They see that it can come off, and not how much."""
+        pay(invoice, "1200")
+        made = admin.make_budget([{"name": "Design", "billing": "fixed", "price": "800"}], project_id=str(web.id))
+        draft = draft_with(bakery, "800.00", by=by, budget=Budget.objects.get(pk=made["id"]))
+        path = f"invoices/{draft.id}/"
+        rendered = []
+
+        def draw(workspace, name, content, **options):
+            rendered.append(content)
+            return b"%PDF"
+
+        monkeypatch.setattr("plane.app.views.billing.send.render_pdf", draw)
+        mia = person(money="own", projects=[web])
+        Budget.objects.filter(pk=made["id"]).update(owner=mia.user)
+        for reader, shows in ((admin, True), (mia, False)):
+            found = reader.ok("get", path)
+            assert found["may_use_credit"] is True
+            assert reader.call("get", f"{path}pdf/").status_code == 200
+            for content in (found["content"], rendered.pop()):
+                assert [key in content for key in ("credit_used", "to_pay")] == [shows, shows]
+        assert admin.ok("patch", path, {"version": 1, "uses_credit": False})["may_use_credit"] is False
+
     def test_all_of_it_from_credit(self, invoice, pay, bakery, admin, by):
         pay(invoice, "2000")
         draft = draft_with(bakery, "800.00", by=by)
@@ -280,6 +304,24 @@ class TestCredit:
         found = sent(admin, fix)
         assert (found["still_to_pay"], credit_left(invoice)) == ("0.00", "200.00")
         assert Payment.objects.filter(invoice=fix["id"], kind="credit_used").count() == 1
+
+    @pytest.mark.parametrize(
+        "paid, to_pay, text",
+        [
+            ("1000", "0.00", "$1,000.00, already paid. There's nothing to pay."),
+            ("400", "600.00", "$600.00, to pay by January 21, 2027."),
+        ],
+    )
+    def test_the_new_invoice_says_what_was_paid_before(self, invoice, pay, admin, paid, to_pay, text):
+        pay(invoice, paid)
+        found = sent(admin, admin.ok("post", f"invoices/{invoice.id}/fix/"))
+        content = found["content"]
+        assert (content["total"], content["to_pay"], found["still_to_pay"]) == ("1000.00", to_pay, to_pay)
+        assert content["credit_used"] == f"{paid}.00"
+        assert Payment.objects.filter(invoice=found["id"], kind="credit_used").count() == 1
+        deliver_invoice(found["id"])
+        body = unescape(mail.outbox[-1].alternatives[0][0])
+        assert f"{text} It takes the place of invoice {invoice.number}, which is credited." in body
 
     def test_money_sent_back_from_a_credit_note_has_its_answer(self, invoice, pay, credit):
         pay(invoice, "1000")

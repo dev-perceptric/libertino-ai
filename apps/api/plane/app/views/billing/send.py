@@ -14,6 +14,7 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import allow_permission
 from plane.app.views.billing.base import TEAM, BillingBaseView, VersionSerializer, checked, refuse
+from plane.app.views.billing.data import without_credit
 from plane.bgtasks.invoice_task import TEMPLATE, deliver_invoice, document_of
 from plane.db.models import ClientContact, EmailState, Invoice, InvoiceEmail
 from plane.utils.activity import Change, record_activity
@@ -168,7 +169,7 @@ class InvoicePdfEndpoint(BillingBaseView):
                 return document_response(document_of(invoice), inline=inline)
             live = follow_one(invoice)
             hide_names(invoice, live)
-            content = {**draft_content(invoice, live), "is_draft": True}
+            content = {**without_credit(draft_content(invoice, live), self.money), "is_draft": True}
             pdf = render_pdf(invoice.workspace, TEMPLATE, content, language=content["language"])
         except DocumentError as error:
             return Response({"error": str(error)}, status=status.HTTP_400_BAD_REQUEST)
