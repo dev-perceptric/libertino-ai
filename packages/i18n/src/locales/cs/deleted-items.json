@@ -1,0 +1,27 @@
+{
+  "deleted_items": {
+    "title": "Smazané položky",
+    "description": "Smazali jste něco omylem? Tady to můžete po omezenou dobu obnovit.",
+    "kind": "Druh",
+    "all_kinds": "Všechny druhy",
+    "deleted_by": "Smazáno {date} · {name}",
+    "deleted_on": "Smazáno {date}",
+    "until": "Obnovit lze do {date}",
+    "restore": "Obnovit",
+    "restore_name": "Obnovit: {name}",
+    "restoring": "Obnovuje se",
+    "open": "Otevřít",
+    "restored": "Obnoveno: {name}",
+    "failed": "Neobnoveno: {name}",
+    "none_of_kind": "Žádné smazané položky tohoto druhu tu nejsou.",
+    "ask": {
+      "title": "Obnovit „{name}“?",
+      "description": "Tito lidé budou moci znovu otevřít klientský portál: {people}."
+    },
+    "empty": {
+      "title": "Není co obnovit",
+      "description": "Když něco smažete, například klienta nebo rozpočet, najdete to tady."
+    },
+    "left_out": "{count, plural, one {# související položku se nepodařilo obnovit.} few {# související položky se nepodařilo obnovit.} many {# související položky se nepodařilo obnovit.} other {# souvisejících položek se nepodařilo obnovit.}}"
+  }
+}

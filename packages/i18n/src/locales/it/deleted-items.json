@@ -1,0 +1,27 @@
+{
+  "deleted_items": {
+    "title": "Elementi eliminati",
+    "description": "Ha eliminato qualcosa per errore? Qui può ripristinarlo per un periodo limitato.",
+    "kind": "Tipo",
+    "all_kinds": "Tutti i tipi",
+    "deleted_by": "Eliminato da {name} il {date}",
+    "deleted_on": "Eliminato il {date}",
+    "until": "Può ripristinarlo fino al {date}",
+    "restore": "Ripristina",
+    "restore_name": "Ripristina {name}",
+    "restoring": "Ripristino in corso",
+    "open": "Apri",
+    "restored": "Ripristinato: {name}",
+    "failed": "{name}: ripristino non riuscito",
+    "none_of_kind": "Non ci sono elementi eliminati di questo tipo.",
+    "ask": {
+      "title": "Ripristinare {name}?",
+      "description": "Queste persone potranno aprire di nuovo il portale clienti: {people}."
+    },
+    "empty": {
+      "title": "Niente da ripristinare",
+      "description": "Quando elimina qualcosa, come un cliente o un budget, lo trova qui."
+    },
+    "left_out": "{count, plural, one {# elemento collegato non è stato ripristinato.} many {# elementi collegati non sono stati ripristinati.} other {# elementi collegati non sono stati ripristinati.}}"
+  }
+}

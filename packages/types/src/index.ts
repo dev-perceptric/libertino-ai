@@ -95,6 +95,7 @@ export * from "./planned-hours";
 export * from "./invoice-payments";
 export * from "./planned-invoices";
 export * from "./reminders";
+export * from "./deleted-items";
 export * from "./answers";
 export * from "./client-report";
 export * from "./left-to-plan";

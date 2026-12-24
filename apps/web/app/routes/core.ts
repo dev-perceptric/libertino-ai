@@ -374,6 +374,10 @@ export const coreRoutes: RouteConfigEntry[] = [
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/reminders/page.tsx"
           ),
           route(
+            ":workspaceSlug/settings/deleted-items",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/deleted-items/page.tsx"
+          ),
+          route(
             ":workspaceSlug/settings/project-templates",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/project-templates/page.tsx"
           ),

@@ -1,0 +1,27 @@
+{
+  "deleted_items": {
+    "title": "Usunięte elementy",
+    "description": "Coś zostało usunięte przez pomyłkę? Tutaj można to przywrócić przez ograniczony czas.",
+    "kind": "Rodzaj",
+    "all_kinds": "Wszystkie rodzaje",
+    "deleted_by": "Usunięto {date} · {name}",
+    "deleted_on": "Usunięto {date}",
+    "until": "Można przywrócić do {date}",
+    "restore": "Przywróć",
+    "restore_name": "Przywróć: {name}",
+    "restoring": "Przywracanie",
+    "open": "Otwórz",
+    "restored": "Przywrócono: {name}",
+    "failed": "Nie przywrócono: {name}",
+    "none_of_kind": "Nie ma usuniętych elementów tego rodzaju.",
+    "ask": {
+      "title": "Przywrócić „{name}”?",
+      "description": "Te osoby znów będą mogły otworzyć portal klienta: {people}."
+    },
+    "empty": {
+      "title": "Nie ma nic do przywrócenia",
+      "description": "Usunięte elementy, na przykład klient lub budżet, pojawiają się tutaj."
+    },
+    "left_out": "{count, plural, one {Nie udało się przywrócić # powiązanego elementu.} few {Nie udało się przywrócić # powiązanych elementów.} many {Nie udało się przywrócić # powiązanych elementów.} other {Nie udało się przywrócić # powiązanego elementu.}}"
+  }
+}

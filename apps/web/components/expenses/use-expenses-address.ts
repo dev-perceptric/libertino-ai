@@ -14,7 +14,9 @@ import { useAppRouter } from "@/hooks/use-app-router";
 
 const FILTERS = ["budget", "client", "person"] as const;
 
-/** The filters of the page live in the address, so a link shows the same list. `ask=1` opens the form. */
+/**
+ * The filters of the page live in the address, so a link shows the same list. `ask=1` opens the form,
+ * and `expense` with an id opens that one. */
 export const useExpensesAddress = (workspaceSlug: string) => {
   const params = useSearchParams();
   const router = useAppRouter();
@@ -40,5 +42,5 @@ export const useExpensesAddress = (workspaceSlug: string) => {
     [router, workspaceSlug]
   );
 
-  return { filters, show, isAsking: params.get("ask") === "1" };
+  return { filters, show, isAsking: params.get("ask") === "1", expenseId: params.get("expense") ?? undefined };
 };

@@ -1,0 +1,27 @@
+{
+  "deleted_items": {
+    "title": "Deleted items",
+    "description": "Deleted something by mistake? You can bring it back here for a limited time.",
+    "kind": "Kind",
+    "all_kinds": "All kinds",
+    "deleted_by": "Deleted by {name} on {date}",
+    "deleted_on": "Deleted on {date}",
+    "until": "You can restore it until {date}",
+    "restore": "Restore",
+    "restore_name": "Restore {name}",
+    "restoring": "Restoring",
+    "open": "Open",
+    "restored": "Restored: {name}",
+    "failed": "{name} wasn't restored",
+    "none_of_kind": "There are no deleted items of this kind.",
+    "ask": {
+      "title": "Restore {name}?",
+      "description": "They can open the client portal again: {people}."
+    },
+    "empty": {
+      "title": "Nothing to restore",
+      "description": "When you delete something, such as a client or a budget, you can find it here."
+    },
+    "left_out": "{count, plural, one {# thing that belonged to it couldn't come along.} other {# things that belonged to it couldn't come along.}}"
+  }
+}

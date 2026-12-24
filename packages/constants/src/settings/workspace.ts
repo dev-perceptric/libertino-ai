@@ -193,6 +193,13 @@ export const WORKSPACE_SETTINGS: Record<TWorkspaceSettingsTabs, TWorkspaceSettin
     module: "time_off",
     highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/time-off/`,
   },
+  "deleted-items": {
+    key: "deleted-items",
+    i18n_label: "deleted_items.title",
+    href: `/settings/deleted-items`,
+    access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
+    highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/deleted-items/`,
+  },
 };
 
 export const WORKSPACE_SETTINGS_ACCESS = Object.fromEntries(
@@ -205,6 +212,7 @@ export const GROUPED_WORKSPACE_SETTINGS: Record<WORKSPACE_SETTINGS_CATEGORY, TWo
     WORKSPACE_SETTINGS["members"],
     WORKSPACE_SETTINGS["modules"],
     WORKSPACE_SETTINGS["client-portal"],
+    WORKSPACE_SETTINGS["deleted-items"],
   ],
   [WORKSPACE_SETTINGS_CATEGORY.MONEY]: [
     WORKSPACE_SETTINGS["prices"],

@@ -45,6 +45,18 @@ export const useContacts = (workspaceSlug: string, query: TContactQuery, count: 
   return { ...contacts, canView };
 };
 
+/** The one a link points to. */
+export const useContact = (workspaceSlug: string, contactId: string | undefined, onError: (error: unknown) => void) => {
+  const { allowPermissions } = useUserPermissions();
+  const canView = allowPermissions(TEAM, EUserPermissionsLevel.WORKSPACE, workspaceSlug);
+  return useSWR(
+    // On its own, or it would load again while the page is still open on one that was just deleted
+    canView && contactId ? `LINKED_CONTACT_${contactId}` : null,
+    () => contactService.contact(workspaceSlug, contactId ?? ""),
+    { shouldRetryOnError: false, onError }
+  );
+};
+
 /** Reload every list of people after one of them changed. */
 export const useReloadContacts = () => {
   const { mutate } = useSWRConfig();

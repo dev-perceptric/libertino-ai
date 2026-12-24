@@ -27,10 +27,11 @@ import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
 import { SearchField } from "@/components/deals/search-field";
+import { showTimeError } from "@/components/time-tracking/helper";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
-import { useContacts } from "@/hooks/use-contacts";
+import { useContact, useContacts } from "@/hooks/use-contacts";
 import { useElementWidth } from "@/hooks/use-element-width";
 // local imports
 import { ContactDialog } from "./contact-dialog";
@@ -58,6 +59,8 @@ export const ContactsPage = observer(function ContactsPage(props: { workspaceSlu
   const search = params.get("search") ?? "";
   const asked = params.get("stage");
   const stage = isContactStage(asked) ? asked : undefined;
+  // A link to one person opens them next to the list
+  const contactId = params.get("contact") ?? undefined;
   // states
   const [count, setCount] = useState(PAGE);
   const [shown, setShown] = useState<TContact>();
@@ -70,22 +73,36 @@ export const ContactsPage = observer(function ContactsPage(props: { workspaceSlu
   const { data, error, mutate, isValidating, canView } = useContacts(workspaceSlug, query, count);
   const { ref, width } = useElementWidth();
   const { t } = useTranslation();
+  const { data: linked, mutate: setLinked } = useContact(workspaceSlug, contactId, (problem) => {
+    showTimeError(t("client_portal.common.load_failed"), problem, t("client_portal.common.try_again"));
+    filter({ search, stage });
+  });
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
   // derived values
   const isFiltered = Boolean(search || stage);
   const isEmpty = Boolean(data && !data.total && !isFiltered);
+  const opened = linked ?? shown;
 
-  const filter = (next: { search?: string; stage?: string }): void => {
+  function filter(next: { search?: string; stage?: string }): void {
     const address = new URLSearchParams();
     if (next.search) address.set("search", next.search);
     if (next.stage) address.set("stage", next.stage);
     setCount(PAGE);
     router.replace(`/${workspaceSlug}/contacts/${address.size ? `?${address.toString()}` : ""}`);
-  };
+  }
 
   const show = (contact: TContact): void => {
     setShown(contact);
     setIsPanelOpen(true);
+    if (contactId) filter({ search, stage });
+  };
+
+  const close = (): void => {
+    setIsPanelOpen(false);
+    if (!contactId) return;
+    // They stay on screen while the panel closes
+    setShown(linked);
+    filter({ search, stage });
   };
 
   const renderPortal = (contact: TContact) => (
@@ -266,16 +283,17 @@ export const ContactsPage = observer(function ContactsPage(props: { workspaceSlu
         onSaved={show}
         onClose={() => setIsAdding(false)}
       />
-      {shown && (
+      {opened && (
         <ContactPanel
           workspaceSlug={workspaceSlug}
-          contact={shown}
-          isOpen={isPanelOpen}
+          contact={opened}
+          isOpen={isPanelOpen || Boolean(linked)}
           onChange={(contact) => {
-            if (contact) setShown(contact);
-            else setIsPanelOpen(false);
+            if (!contact) close();
+            else if (linked) void setLinked(contact, { revalidate: false });
+            else setShown(contact);
           }}
-          onClose={() => setIsPanelOpen(false)}
+          onClose={close}
         />
       )}
     </>
