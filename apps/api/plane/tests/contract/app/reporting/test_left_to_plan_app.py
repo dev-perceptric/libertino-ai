@@ -19,7 +19,6 @@ from plane.db.models import (
     HolidayCalendar,
     Placeholder,
     PlanSettings,
-    ProjectMember,
     RecordActivity,
     Service,
     TimeEntry,
@@ -365,9 +364,7 @@ class TestChanging:
         week = {"action": "copy_week", "first_day": "2026-12-14", "user_id": str(ana.user.id)}
         assert admin.call("post", "bookings/change/", week).status_code == 200
         repeat = {"every": "week", "until": "2027-01-31"}
-        assert (
-            new_booking(admin, ana_project(booking), ana, service_id=str(design.id), repeat=repeat).status_code == 201
-        )
+        assert new_booking(admin, booking.project, ana, service_id=str(design.id), repeat=repeat).status_code == 201
         assert Booking.objects.count() > 6
         assert set(Booking.objects.values_list("service_id", flat=True)) == {design.id}
 
@@ -383,7 +380,7 @@ class TestChanging:
 
     def test_undo_after_the_line_closed(self, admin, booking, design):
         def undo(response):
-            return admin.call("post", "plan/undo/", {"id": response.data["undo"]["id"]})
+            return admin.call("post", "plan/undo/", {"change_id": response.data["undo"]["id"]})
 
         # Still open: it comes back with its line
         assert undo(change(admin, booking, service_id=None)).status_code == 200
@@ -511,10 +508,11 @@ class TestWhoSeesWhat:
             assert admin.call("get", f"left-to-plan/lines/?project={web.id}&{asked}{days}").status_code == 404
 
     def test_wrong_questions(self, admin, web, website):
+        asked = f"left-to-plan/lines/?project={web.id}&first=2026-12-18"
         for path, text in {
             "left-to-plan/lines/": "Pick a project.",
-            f"left-to-plan/lines/?project={web.id}&first=2026-12-18&last=2026-12-16": "The last day is before the first one.",
-            f"left-to-plan/lines/?project={web.id}&first=2026-12-18&last=2036-12-16": "A booking can be up to two years long.",
+            f"{asked}&last=2026-12-16": "The last day is before the first one.",
+            f"{asked}&last=2036-12-16": "A booking can be up to two years long.",
             "left-to-plan/projects/": "Ask for between 1 and 200 projects.",
             "left-to-plan/projects/?ids="
             + ",".join(str(uuid4()) for _ in range(201)): "Ask for between 1 and 200 projects.",
@@ -537,9 +535,7 @@ def test_modules_off(ws, admin, web, ana, website, design, module):
 
 def test_two_hundred_lines_take_as_many_queries_as_two(admin, web, bakery, ana, website, design, book, work):
     def count(path):
-        with CaptureQueriesContext(
-            connection,
-        ) as found:
+        with CaptureQueriesContext(connection) as found:
             admin.ok("get", path)
         return len(found)
 
@@ -548,18 +544,10 @@ def test_two_hundred_lines_take_as_many_queries_as_two(admin, web, bakery, ana, 
     book(ana, dec(16), dec(16), 1, design)
     before = [count(path) for path in paths]
     Service.objects.bulk_create(
-        Service(workspace=design.workspace, budget=design.budget, name=f"Line {number}", quantity=5, price=10)
+        Service(budget=design.budget, name=f"Line {number}", quantity=5, price=10)
         for number in range(200)
     )
     for line in Service.objects.filter(name__startswith="Line")[:20]:
         book(ana, dec(16), dec(16), 1, line)
         work(ana, line, 1)
     assert [count(path) for path in paths] == before
-
-
-def ana_project(booking):
-    return booking.project
-
-
-def test_who_is_on_the_project(web, ana):
-    assert ProjectMember.objects.filter(project=web, member=ana.user).exists()

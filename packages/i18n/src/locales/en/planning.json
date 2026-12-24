@@ -255,6 +255,7 @@
       "person": "Person",
       "project": "Project",
       "work_item": "Work item",
+      "line": "Budget line",
       "first_day": "First day",
       "last_day": "Last day",
       "divide": "Hours divided",

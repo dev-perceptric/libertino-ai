@@ -255,6 +255,7 @@
       "person": "担当者",
       "project": "プロジェクト",
       "work_item": "作業項目",
+      "line": "予算の項目",
       "first_day": "開始日",
       "last_day": "終了日",
       "divide": "時間の配分",
