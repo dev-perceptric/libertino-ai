@@ -113,6 +113,7 @@ def look_after_payments():
     from plane.utils.online_payments import (
         STARTING_TAKES,
         accounts_to_look_at,
+        forget_page,
         look_at_account,
         look_at_page,
         pages_to_look_at,
@@ -136,6 +137,7 @@ def look_after_payments():
             look_at_page(page)
         except stripe_gate.AccountGone:
             stopped_at_stripe(page.account)
+            forget_page(page)
         except Exception as error:
             log_exception(error)
     for account in accounts_to_look_at(now):
