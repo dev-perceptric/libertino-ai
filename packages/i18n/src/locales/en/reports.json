@@ -140,7 +140,12 @@
       "done_share": "Done share",
       "late_count": "Late",
       "waiting_count": "Waiting for the client",
-      "projects": "Projects"
+      "projects": "Projects",
+      "worth": "Worth",
+      "earned": "Earned",
+      "invoiced": "Invoiced",
+      "to_invoice": "Ready to invoice",
+      "unpaid": "Still to be paid"
     },
     "values": {
       "none": "None",
@@ -200,6 +205,7 @@
       "add_split": "Add another",
       "remove_split": "Remove the split by {name}",
       "columns": "Columns",
+      "money": "Money",
       "move_up": "Move {name} up",
       "move_down": "Move {name} down",
       "remove_column": "Remove {name}",
@@ -289,6 +295,7 @@
       "overlap": "Work shared by two people counts for both, so the rows can add up to more than the total.",
       "overlap_label": "Work with two labels counts for both, so the rows can add up to more than the total.",
       "hidden": "You don't have access to this number",
+      "hidden_amounts": "{count, plural, one {This report has an amount you can't see.} other {This report has # amounts you can't see.}}",
       "behind": "{name}, {column}: {value}. See what's behind it",
       "rows": "{shown} of {count, plural, one {# row} other {# rows}}",
       "show_more": "Show more",
@@ -347,6 +354,7 @@
     },
     "download": {
       "action": "Download",
+      "pdf": "PDF",
       "xlsx": "Excel",
       "csv": "CSV",
       "failed": "The file wasn't made",
@@ -409,6 +417,7 @@
       "stop_failed": "It's still being sent",
       "outside_title": "Send this outside your team?",
       "outside_description": "{emails} will get the numbers you can see, including work for all clients in this report. You can't take an email back.",
+      "outside_amounts": "This report has amounts. Everyone you send it to will see them.",
       "outside_action": "Send to them",
       "outside_back": "Go back",
       "needs_confirming": "Someone changed it since that was agreed. Check the numbers, then confirm that they can go out.",
@@ -416,8 +425,8 @@
       "unsaved_changes": "Your last changes aren't saved, so they're not in the email yet.",
       "waits": "This report isn't sent outside your team right now",
       "check": "Check and confirm",
-      "admin_confirms": "An admin has to check the numbers and confirm before it goes outside your team again.",
-      "also_to": "It also goes to {emails}. Only admins can change these addresses.",
+      "admin_confirms": "Someone who sees all amounts, such as an admin, has to check the numbers and confirm before it goes outside your team again.",
+      "also_to": "It also goes to {emails}. Only people who see all amounts can change these addresses.",
       "stop_title": "Stop sending this report?",
       "stop_description": "How often it goes out and who gets it will be gone. Pause it instead if you want to start again later."
     },

@@ -131,6 +131,18 @@ describe("a report", () => {
     expect(bars).toContain("And 23 more");
   });
 
+  it("names the amounts a chart leaves out", async () => {
+    const others = [{ currency: "EUR", amount: "980.00" }];
+    const money = { label: "Worth", unit: "money", currency: "USD", others, total: 900 };
+    for (const chart of [
+      { ...money, kind: "number", bars: [] },
+      { ...money, kind: "bars", bars: BARS },
+    ]) {
+      const [page] = await read(await draw({ chart } as never));
+      expect(page).toContain("+ €980.00");
+    }
+  });
+
   it("has no strange numbers when it's empty", async () => {
     const nothing = { rows: [], totals: ["Total", null, 0, null, []], filters: [] };
     for (const kind of ["number", "bars", "line", "stacked", "donut"]) {

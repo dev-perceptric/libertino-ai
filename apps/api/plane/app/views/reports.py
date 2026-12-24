@@ -237,6 +237,8 @@ def told_changes(before, after):
         if change.field in COUNTED
         else change
         for change in changes_between(before, after)
+        # A first schedule without addresses changes nothing about them
+        if change.field not in COUNTED or change.old or change.new
     ]
 
 

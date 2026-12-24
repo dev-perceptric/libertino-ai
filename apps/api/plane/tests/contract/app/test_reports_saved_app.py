@@ -310,6 +310,8 @@ def test_the_history_never_says_who_gets_it(admin, omar, mia):
     told = str([(change.field, change.old, change.new) for change in changes])
     for secret in (str(omar.id), str(mia.id), "books@office.test"):
         assert secret not in told
+    # The first schedule had no addresses, so there's nothing to say about them
+    assert "schedule.emails_count" not in [change.field for change in record.call_args_list[2].kwargs["changes"]]
     # That it changed is still there, also when one person takes the place of another
     [shared] = record.call_args_list[1].kwargs["changes"]
     assert (shared.field, shared.old, shared.new) == ("people_count", 1, 1)

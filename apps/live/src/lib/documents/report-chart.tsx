@@ -8,7 +8,8 @@
 import { Line, Path, Polyline, Rect, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 import { z } from "zod";
 import type { TDocumentLanguage } from "./format";
-import { formatNumber, formatTime, TIME_UNITS } from "./report-format";
+import { formatFor } from "./format";
+import { amountSchema, formatNumber, formatTime, TIME_UNITS } from "./report-format";
 import type { TReportTexts } from "./texts/report";
 import { currencySchema } from "./types";
 
@@ -19,6 +20,8 @@ export const chartSchema = z.strictObject({
   label: z.string(),
   unit: z.enum(["minutes", "number", "share", "money"]),
   currency: currencySchema.optional(),
+  /** Amounts in other currencies, which the drawing leaves out */
+  others: z.array(amountSchema).optional(),
   /** Set when the bars are days, weeks or months, and their labels the first day of each */
   time: z.enum(TIME_UNITS).optional(),
   total: z.number().nullable(),
@@ -335,5 +338,10 @@ export const ReportChart = (props: TChartProps) =>
     <View style={styles.chart}>
       <Text style={styles.label}>{props.chart.label}</Text>
       <Drawing {...props} />
+      {props.chart.others?.map(({ amount, currency }) => (
+        <Text key={currency} style={styles.muted}>
+          + {formatFor(props.language).money(amount, currency)}
+        </Text>
+      ))}
     </View>
   );

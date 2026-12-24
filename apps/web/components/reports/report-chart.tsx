@@ -9,6 +9,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TReportBar, TReportDefinition, TReportKey, TReportResult, TReportSource } from "@plane/types";
 // components
 import { BarsChart, DonutChart, LineChart, NumberChart } from "@/components/dashboards/charts";
+import { OtherCurrencies } from "@/components/dashboards/other-currencies";
 // local imports
 import {
   getColumn,
@@ -106,9 +107,13 @@ export function ReportPicture(props: Props) {
     );
   };
 
-  if (chart.kind !== "number" && data.rows.every(({ value }) => !value))
-    return <p className={NOTE}>{t("dashboards.nothing")}</p>;
-  return renderChart();
+  const isEmpty = chart.kind !== "number" && data.rows.every(({ value }) => !value);
+  return (
+    <>
+      {isEmpty ? <p className={NOTE}>{t("dashboards.nothing")}</p> : renderChart()}
+      <OtherCurrencies others={data.others} />
+    </>
+  );
 }
 
 /** A report as a picture. The table below it has the same numbers. */
