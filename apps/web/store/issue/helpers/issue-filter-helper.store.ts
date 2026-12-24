@@ -68,18 +68,18 @@ export interface IIssueFilterHelperStore {
   computedDisplayProperties(filters: IIssueDisplayProperties): IIssueDisplayProperties;
 }
 
-const LAYOUTS_WITH_HOURS: (EIssueLayoutTypes | undefined)[] = [
+const LAYOUTS_WITH_HOURS = new Set<EIssueLayoutTypes | undefined>([
   EIssueLayoutTypes.LIST,
   EIssueLayoutTypes.KANBAN,
   EIssueLayoutTypes.SPREADSHEET,
-];
+]);
 
 /** Whether a list needs hours, and the names of budget lines with them. Someone who may not see them never gets them. */
 const getHoursParam = (
   displayFilters: IIssueDisplayFilterOptions | undefined,
   displayProperties: IIssueDisplayProperties | undefined
 ): "line" | "true" | undefined => {
-  if (!LAYOUTS_WITH_HOURS.includes(displayFilters?.layout)) return undefined;
+  if (!LAYOUTS_WITH_HOURS.has(displayFilters?.layout)) return undefined;
   const orderBy = displayFilters?.order_by ?? "";
   if (displayProperties?.budget_line || orderBy.endsWith("budget_line")) return "line";
   const isSorted = orderBy.endsWith("planned_minutes") || orderBy.endsWith("worked_minutes");

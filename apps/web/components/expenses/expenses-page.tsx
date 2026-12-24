@@ -47,6 +47,8 @@ import { ExpenseList } from "./expense-list";
 import { PlaceDialog } from "./place-dialog";
 import { useExpensesAddress } from "./use-expenses-address";
 
+const showsBilled = (rows: TExpense[]) => rows.some(({ billable_amount: billed }) => billed !== undefined);
+
 const ALL = "all";
 const FIRST_PAGE = 50;
 
@@ -118,7 +120,6 @@ export const ExpensesPage = observer(function ExpensesPage(props: { workspaceSlu
   );
 
   const handleDownload = async () => {
-    const showsBilled = (rows: TExpense[]) => rows.some(({ billable_amount: billed }) => billed !== undefined);
     setIsDownloading(true);
     try {
       const { results } = await loadExpenses(workspaceSlug, filters, data?.total ?? 0);

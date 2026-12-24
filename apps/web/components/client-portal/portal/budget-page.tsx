@@ -202,13 +202,8 @@ function Receipts(props: { budget: TPortalBudget }) {
               size="sm"
               label={t("budget_actions.client.open")}
               aria-label={t("budget_actions.client.open_receipt", { name: receipt.text })}
-              render={
-                <a
-                  href={getFileUrl(portalService.receiptPath(slug, id, receipt.id), true)}
-                  target="_blank"
-                  rel="noreferrer"
-                />
-              }
+              external
+              href={getFileUrl(portalService.receiptPath(slug, id, receipt.id), true)}
             />
           </li>
         ))}

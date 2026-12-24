@@ -17,8 +17,8 @@ import { usePersonCosts } from "@/hooks/use-person-costs";
 import { CostDialog } from "./cost-dialog";
 
 /** What an hour of someone costs today. Without access to any cost it stays empty. */
-export const CostColumn = observer(function CostColumn(props: { workspaceSlug: string; userId: string; name: string }) {
-  const { workspaceSlug, userId, name } = props;
+export const CostColumn = observer(function CostColumn(props: { workspaceSlug: string; userId: string }) {
+  const { workspaceSlug, userId } = props;
   const [isOpen, setIsOpen] = useState(false);
   // hooks
   const { data } = usePersonCosts(workspaceSlug);
@@ -30,7 +30,7 @@ export const CostColumn = observer(function CostColumn(props: { workspaceSlug: s
   if (!data || !person) return null;
   const { current } = person;
   const amount = current ? formatMoney(current.amount, current.currency) : undefined;
-  const label = data.can_edit ? t("profit.costs.title", { name }) : t("profit.costs.mine");
+  const label = data.can_edit ? t("profit.costs.title", { name: person.name }) : t("profit.costs.mine");
 
   return (
     <>
@@ -45,7 +45,7 @@ export const CostColumn = observer(function CostColumn(props: { workspaceSlug: s
       <CostDialog
         workspaceSlug={workspaceSlug}
         userId={userId}
-        name={name}
+        name={person.name}
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
       />

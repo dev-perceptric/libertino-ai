@@ -115,7 +115,7 @@ const MoveLineForm = observer(function MoveLineForm(props: Props & { onNew: () =
           </DialogHeading>
         </DialogHeader>
         <DialogBody tabIndex={0}>
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 [&_.min-w-72]:min-w-0">
             {targets?.length === 0 ? (
               <p className="text-body-sm-regular text-secondary">
                 {t("budget_actions.move_line.none", { client: budget.client_name, currency: budget.currency })}

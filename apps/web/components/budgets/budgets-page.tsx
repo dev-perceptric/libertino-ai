@@ -58,6 +58,8 @@ const STATES: (TBudgetState | typeof ALL)[] = ["active", "finished", ALL];
 
 const toHours = (minutes: number | null) => (minutes === null ? "" : Number((minutes / 60).toFixed(2)));
 
+const canFinish = ({ can_edit, state }: TBudget) => can_edit && state === "active";
+
 /** Every budget with what's left, the ones that need a look first. */
 export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug: string }) {
   const { workspaceSlug } = props;
@@ -92,7 +94,6 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
     (budget) => (state === ALL || budget.state === state) && (client === ALL || budget.client_id === client)
   );
   const showsMoney = rows.some(({ used }) => used !== undefined);
-  const canFinish = ({ can_edit, state: ownState }: TBudget) => can_edit && ownState === "active";
   const open = rows.filter(canFinish);
   // Only what's on screen counts
   const picked = open.filter(({ id }) => selected.includes(id));

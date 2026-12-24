@@ -430,7 +430,6 @@ class TestTheList:
             _add(admin, budget)
         assert count() == one
 
-
     def test_a_part_of_the_days(self, admin, budget, spent):
         """A month of a retainer shows what was bought in that month."""
         for day in ("2026-11-30", "2026-12-01", "2026-12-31", "2027-01-01"):

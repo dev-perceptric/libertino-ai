@@ -131,8 +131,8 @@ export function BudgetHistory(props: { workspaceSlug: string; budget: TBudgetDet
   /** Values that are more than the text or number they're saved as. The rest reads fine by itself. */
   const budgetValues: Record<string, TWrite> = {
     moved_time: (value) => {
-      const { entries, minutes, expenses } = getSubject(value)?.value as unknown as TMoved;
-      return t("budget_history.moved", { entries, hours: formatDuration(minutes), expenses });
+      const moved = getSubject(value)?.value as unknown as TMoved | undefined;
+      return moved ? t("budget_history.moved", { ...moved, hours: formatDuration(moved.minutes) }) : "";
     },
     nothing_more_on: (value) => t("budget_history.nothing_more", { date: formatDay(String(value)) }),
     state: (value) => t(`budgets.list.${value === "finished" ? "finished" : "active"}`),

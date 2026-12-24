@@ -105,7 +105,7 @@ export function ExpensesTable(props: Props) {
         rel="noopener noreferrer"
         title={t("expenses.receipt.open")}
         aria-label={`${t("expenses.receipt.open")}: ${expense.text}`}
-        className={cn("inline-flex size-6 items-center justify-center text-tertiary hover:text-primary", FOCUS)}
+        className={cn("inline-flex size-6 shrink-0 items-center justify-center text-tertiary hover:text-primary", FOCUS)}
       >
         <AttachOutline aria-hidden="true" className="size-4" />
       </a>
@@ -130,15 +130,18 @@ export function ExpensesTable(props: Props) {
       key: "date",
       content: t("expenses.fields.date"),
       tdRender: ({ date }) => (
-        <span className="text-body-xs-regular whitespace-nowrap text-secondary">{formatDay(date)}</span>
+        <span className="text-body-xs-regular whitespace-nowrap text-secondary">{formatDay(date, true)}</span>
       ),
     },
     {
       key: "what",
       content: t("expenses.list.what"),
       tdRender: (expense) => (
-        <span className="flex max-w-80 min-w-44 flex-col items-start">
-          {renderName(expense, "max-w-full truncate text-body-xs-medium")}
+        <span className="flex max-w-64 min-w-44 flex-col items-start">
+          <span className="flex max-w-full items-center gap-1">
+            {renderName(expense, "truncate text-body-xs-medium")}
+            {renderReceipt(expense)}
+          </span>
           <span className="max-w-full truncate text-caption-md-regular text-tertiary">
             {[expense.number, expense.vendor].filter(Boolean).join(" · ")}
           </span>
@@ -155,7 +158,7 @@ export function ExpensesTable(props: Props) {
             {line?.name ?? t("expenses.lines.none")}
           </span>
         ) : (
-          <span className="flex max-w-56 flex-col">
+          <span className="flex max-w-48 flex-col">
             {budget?.can_open ? (
               <Link
                 href={`/${workspaceSlug}/budgets/${budget.id}/?tab=expenses`}
@@ -184,7 +187,6 @@ export function ExpensesTable(props: Props) {
       ? [numberColumn<TExpense>("billed", t("expenses.list.billed"), (expense) => getBilled(expense) ?? "–")]
       : []),
     { key: "state", content: t("budgets.list.state"), tdRender: renderState },
-    { key: "receipt", content: "", tdRender: (expense) => renderReceipt(expense) || null },
   ];
 
   return (

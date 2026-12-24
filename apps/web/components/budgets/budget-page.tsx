@@ -181,15 +181,15 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
 
   const handleReopen = async () => {
     setIsBusy(true);
-    const saved = await changes.run((params) =>
-      budgetService.updateBudget(workspaceSlug, budgetId, { state: "active" }, params)
+    const saved = await changes.run((asked) =>
+      budgetService.updateBudget(workspaceSlug, budgetId, { state: "active" }, asked)
     );
     setIsBusy(false);
     if (saved) setOpen(undefined);
   };
 
   const handleOpenNext = async () => {
-    const saved = await changes.run((params) => budgetService.openNextPeriod(workspaceSlug, budgetId, params));
+    const saved = await changes.run((asked) => budgetService.openNextPeriod(workspaceSlug, budgetId, asked));
     const opened = saved?.periods[saved.periods.length - 1];
     if (!opened || !every) return;
     setToast({ type: "success", title: t("retainers.opened", { period: getPeriodName(opened, every) }) });
@@ -197,7 +197,7 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
   };
 
   const setDates = (data: Pick<TBudgetPayload, "paused_from" | "ends_on">) =>
-    changes.run((params) => budgetService.updateBudget(workspaceSlug, budgetId, data, params));
+    changes.run((asked) => budgetService.updateBudget(workspaceSlug, budgetId, data, asked));
 
   const handleDelete = async () => {
     setIsBusy(true);
