@@ -96,6 +96,13 @@ class ClientCompany(BaseModel):
     bills_per_budget = models.BooleanField(default=False)
     # What their documents are written in. Empty: as in the billing settings
     language = models.CharField(max_length=10, blank=True)
+    # When they're reminded of an invoice. Empty: as everyone else
+    reminder_plan = models.ForeignKey(
+        "db.ReminderPlan", on_delete=models.SET_NULL, related_name="client_companies", null=True, blank=True
+    )
+    gets_reminders = models.BooleanField(default=True)
+    # Reminders arrive in their morning. Empty: the timezone of the workspace
+    timezone = models.CharField(max_length=64, blank=True)
 
     class Meta:
         constraints = [
