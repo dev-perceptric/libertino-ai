@@ -20,7 +20,7 @@ import { useElementWidth } from "@/hooks/use-element-width";
 import { InvoiceStateBadge } from "./state-badge";
 
 /** The table fits in this width in every language. With less, each invoice gets a card. */
-const TABLE_WIDTH = 860;
+const TABLE_WIDTH = 820;
 
 type TRowProps = { workspaceSlug: string; invoice: TInvoiceRow };
 
@@ -71,6 +71,30 @@ function Left({ invoice }: { invoice: TInvoiceRow }) {
       {on_its_way && (
         <span className="text-end text-caption-md-regular text-tertiary">
           {t("who_owes.on_its_way_amount", { amount: formatMoney(on_its_way, currency) })}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** One amount on a card: what's left, or all of it when there's nothing left or it isn't sent. */
+function CardAmount({ invoice }: { invoice: TInvoiceRow }) {
+  const { still_to_pay, total, currency, on_its_way } = invoice;
+  // hooks
+  const { t } = useTranslation();
+  const formatMoney = useMoney();
+  // derived values
+  const isPart = Number(still_to_pay) > 0 && Number(still_to_pay) !== Number(total);
+  if (on_its_way) return <Left invoice={invoice} />;
+
+  return (
+    <span className="flex shrink-0 flex-col items-end tabular-nums">
+      <span className="text-body-xs-medium whitespace-nowrap text-primary">
+        {formatMoney(isPart ? still_to_pay : total, currency)}
+      </span>
+      {isPart && (
+        <span className="text-caption-md-regular text-tertiary">
+          {t("who_owes.left_of", { total: formatMoney(total, currency) })}
         </span>
       )}
     </span>
@@ -173,13 +197,7 @@ export function InvoiceTable(props: Props) {
                       <span className="block truncate text-body-xs-regular text-secondary">{invoice.client_name}</span>
                     )}
                   </span>
-                  {invoice.still_to_pay === null || invoice.state === "draft" || invoice.state === "scheduled" ? (
-                    <span className="text-body-xs-medium whitespace-nowrap text-primary tabular-nums">
-                      {formatMoney(invoice.total, invoice.currency)}
-                    </span>
-                  ) : (
-                    <Left invoice={invoice} />
-                  )}
+                  <CardAmount invoice={invoice} />
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Marks invoice={invoice} />

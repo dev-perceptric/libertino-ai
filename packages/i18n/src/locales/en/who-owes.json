@@ -38,6 +38,7 @@
     "empty_title": "No invoices yet",
     "empty_description": "Budgets with something to bill show up under Ready to invoice.",
     "left": "Left",
+    "left_of": "left of {total}",
     "amount": "Amount",
     "on_its_way": "On its way",
     "on_its_way_amount": "{amount} on its way",

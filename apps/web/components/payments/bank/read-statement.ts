@@ -84,7 +84,11 @@ const splitCells = (text: string, delimiter: string): string[][] => {
 const getUsual = (numbers: number[]): number => {
   const counts = new Map<number, number>();
   for (const number of numbers) counts.set(number, (counts.get(number) ?? 0) + 1);
-  return [...counts].toSorted(([a, aCount], [b, bCount]) => bCount - aCount || b - a)[0]?.[0] ?? 0;
+  const [usual] = [...counts].reduce(
+    (best, next) => (next[1] > best[1] || (next[1] === best[1] && next[0] > best[0]) ? next : best),
+    [0, 0]
+  );
+  return usual;
 };
 
 /** The delimiter that gives the most rows the same number of columns. */

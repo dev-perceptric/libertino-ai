@@ -36,7 +36,8 @@ export function AgesBar({ totals, picked, onPick }: Props) {
   const formatMoney = useMoney();
   // derived values
   const filled = AGES.filter((age) => Number(ages[age]) > 0);
-  if (!filled.length) return null;
+  // With nothing late, the totals above it say it all
+  if (!filled.some((age) => age !== "not_due")) return null;
 
   return (
     <div className="flex flex-col gap-2">
@@ -63,7 +64,7 @@ export function AgesBar({ totals, picked, onPick }: Props) {
           const amount = formatMoney(ages[age], currency);
           const name = t(`who_owes.age.${age}`);
           return (
-            <li key={age} className="min-w-0">
+            <li key={age} className={cn("min-w-0", !Number(ages[age]) && "hidden sm:block")}>
               <button
                 type="button"
                 aria-label={t("who_owes.show_age", { name, amount })}
