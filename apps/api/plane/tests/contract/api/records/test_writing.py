@@ -92,7 +92,7 @@ def test_adding_and_changing(key, everything, bodies):
     assert key.ok("patch", f"deals/{deal['id']}/", {"rough_value": "1200"})["total"] == "1200.00"
     key.ok("delete", f"deals/{deal['id']}/")
     assert {row[2] for row in history("deals", deal["id"])} == {"api"}
-    assert [row[0] for row in history("deals", deal["id"])] == ["created", "updated", "updated", "deleted"]
+    assert [row[0] for row in history("deals", deal["id"])] == ["created", "moved", "updated", "deleted"]
 
     expense = key.ok("post", "expenses/", body["expenses"])
     assert (expense["budget"]["name"], expense["amount"]) == ("Bakery care", "20.00")

@@ -25,7 +25,7 @@ RECORDS = {"client", "contact", "deal", "proposal", "budget", "expense", "invoic
 WORDS = {
     **{"client": ["bakery.test"], "contact": ["ann bak", "ann@bakery"], "deal": ["bakery web"]},
     **{"proposal": ["bakery prop", "PRO-0001", "bakery web"], "budget": ["bakery care", "BUD-0900"]},
-    **{"expense": ["photos of", "bakery photos", "EXP-0001"], "invoice": ["INV-0001", "bakery winter"]},
+    **{"expense": ["photos of", "bakery photos", "EXP-0900"], "invoice": ["INV-0001", "bakery winter"]},
     **{"booking": ["mia di"], "time_off": ["mia di"]},
 }
 
@@ -68,7 +68,7 @@ def test_a_row_has_what_its_link_needs(admin, everything):
     assert (found["proposal"][0]["name"], found["proposal"][0]["detail"]) == ("Bakery proposal", "PRO-0001")
     assert found["proposal"][0]["deal_id"] == str(everything.deal.id)
     assert (found["budget"][0]["name"], found["budget"][0]["detail"]) == ("Bakery care", "Bakery")
-    assert (found["expense"][0]["name"], found["expense"][0]["detail"]) == ("Photos of the shop", "EXP-0001")
+    assert (found["expense"][0]["name"], found["expense"][0]["detail"]) == ("Photos of the shop", "EXP-0900")
     assert (found["invoice"][0]["name"], found["invoice"][0]["detail"]) == ("INV-0001", "Bakery")
     [row] = [row for row in person["booking"] if row["id"] == str(booking.id)]
     assert row == {

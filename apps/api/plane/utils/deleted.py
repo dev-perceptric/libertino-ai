@@ -84,9 +84,9 @@ def bring_back(kept: DeletedRecord, *, leave=()):
     record.refresh_from_db()
     if record.deleted_at:
         raise IntegrityError(f"{kept.record_type} can't come back")
-    for link in kept.links:
-        if link["model"] not in leave:
-            _put_back(link)
+    links = [link for link in kept.links if link["model"] not in leave]
+    for link in sorted(links, key=lambda link: _place_of(apps.get_model("db", link["model"]), link["field"])):
+        _put_back(link)
     # Not ``kept.delete()``, which would start a task to look for rows under it
     DeletedRecord.objects.filter(pk=kept.pk).delete()
     return record
@@ -146,19 +146,27 @@ def _tree(root, deleted_at) -> dict:
 def _let_go(tree) -> list[dict]:
     """Empty what points to the tree from outside of it. Links inside of it stay, and come back with their rows."""
     links = []
-    for model, ids in list(tree.items()):
-        for child, field, on_delete in _pointing_to(model):
-            if on_delete is not models.SET_NULL:
-                continue
-            for some in _in_parts(ids):
-                rows = child.all_objects.filter(**{f"{field.name}__in": some, "deleted_at": None})
-                if inside := tree.get(child):
-                    rows = rows.exclude(id__in=inside)
-                noted = note_links(rows, field.name)
-                if noted:
-                    links += noted
-                    rows.update(**{field.name: None})
+    pointing = [
+        (child, field, ids)
+        for model, ids in tree.items()
+        for child, field, on_delete in _pointing_to(model)
+        if on_delete is models.SET_NULL
+    ]
+    # An expense can't have a line without a budget. So the last field goes first here, and comes back last
+    pointing.sort(key=lambda link: _place_of(link[0], link[1].name), reverse=True)
+    for child, field, ids in pointing:
+        for some in _in_parts(ids):
+            rows = child.all_objects.filter(**{f"{field.name}__in": some, "deleted_at": None})
+            if inside := tree.get(child):
+                rows = rows.exclude(id__in=inside)
+            if noted := note_links(rows, field.name):
+                links += noted
+                rows.update(**{field.name: None})
     return links
+
+
+def _place_of(model, name) -> int:
+    return [field.name for field in model._meta.concrete_fields].index(name)
 
 
 def _put_back(link) -> None:

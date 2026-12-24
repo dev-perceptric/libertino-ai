@@ -33,7 +33,7 @@ def test_project_name_never_leaves_with_a_budget(admin, make_project, make_clien
 
 def test_time_sends_ids_of_project_and_work_item(admin, item, told):
     entry = admin.logged(item)
-    path = f"projects/{item.project_id}/issues/{item.id}/time/{entry['id']}/"
+    path = f"time/entries/{entry['id']}/"
     messages = told(lambda: admin.ok("patch", path, {"minutes": 90, "date": "2026-12-10"}))
     messages += told(lambda: admin.logged(item))
     fields = {change["field"]: change["new"] for message in messages for change in message["activity"]["changes"]}

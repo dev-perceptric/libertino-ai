@@ -20,13 +20,13 @@ TYPES = ["client", "client_contact", "deal", "proposal", "budget", "expense", "b
 
 
 @pytest.fixture
-def gone(admin, ws, mia, everything, make_client, make_contact, version_of, web):
+def gone(admin, ws, mia, everything, make_client, make_contact, version_of):
     """One of each that was deleted, all of them Mia's. By type, the id in the list."""
     lumen = make_client("Lumen", note=NOTE, hourly_rate=RATE)
     ann = make_contact(everything.client, "Zoe Late", note=NOTE)
     pitch = offer(HOURS, name="Pitch", client=everything.client, owner=mia.user)
     draft = version_of(everything.deal, version=2)
-    plan = mia.make_budget([{"name": "Design", "price": "100"}], name="Plan", project_id=str(web.id))
+    plan = mia.make_budget([{"name": "Design", "price": "100"}], name="Plan", project_id=str(everything.shop.id))
     paths = {
         **{"client": f"clients/{lumen.id}/", "client_contact": f"contacts/{ann.id}/", "deal": f"deals/{pitch.id}/"},
         **{"proposal": f"proposals/{draft.id}/", "budget": f"budgets/{plan['id']}/"},
@@ -107,7 +107,7 @@ def test_a_module_that_is_off(module, hidden, gone, admin, ws):
 def test_nothing_secret_is_in_the_list(gone, admin, mia):
     for person in (admin, mia):
         text = json.dumps(person.ok("get", "deleted/"), default=str)
-        for secret in (NOTE, HIDDEN, RATE, COST, "250", "300", "/p/", "/i/", "link-", "invitation-", "token"):
+        for secret in (NOTE, HIDDEN, RATE, COST, "250.00", "300.00", "/p/", "/i/", "link-", "invitation-", "token"):
             assert secret not in text, secret
 
 

@@ -71,7 +71,7 @@ def test_filters(key, everything, make_client):
     for path, expected in names.items():
         assert [row["name"] for row in key.rows(path)] == expected, path
     numbers = {
-        "expenses/?state=to_bill": ["EXP-0001"],
+        "expenses/?state=to_bill": ["EXP-0900"],
         "expenses/?state=unplaced": [],
         "expenses/?since=2026-12-11": [],
         "invoices/?state=sent": ["INV-0001"],

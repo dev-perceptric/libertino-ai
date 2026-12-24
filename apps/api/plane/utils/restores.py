@@ -280,8 +280,8 @@ class RestoreBudget(Restore):
     def forget_other_work(self, budget, clients) -> None:
         """Work that came back with its line, and is for another client by now."""
         planned = with_client(WorkItemService, self.workspace.slug).filter(service__budget=budget)
-        fine = clients.filter(planned, budget.client_id).values("id")
-        WorkItemService.objects.filter(service__budget=budget).exclude(id__in=list(fine)).delete()
+        fine = list(clients.filter(planned, budget.client_id).values_list("id", flat=True))
+        WorkItemService.objects.filter(service__budget=budget).exclude(id__in=fine).delete()
 
     def place_expenses(self, budget, links) -> int:
         """Through the same checks as when someone puts them on it. Those that don't fit wait without a budget."""

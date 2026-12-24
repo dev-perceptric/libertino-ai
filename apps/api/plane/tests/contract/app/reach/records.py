@@ -65,6 +65,8 @@ def one_of_each(workspace, owner, person=None, *, name="Bakery") -> SimpleNamesp
         **{"token": f"invitation-{slug}", "invited_at": SENT, "job_title": "Owner"},
     )
     deal = offer(HOURS, FIXED, name=f"{name} website", client=client, owner=person, main_contact=contact)
+    # The first number is for what a test makes itself
+    Budget.objects.filter(pk=deal.budget_id).update(number="BUD-0899")
     proposal = Proposal.objects.create(
         **{"workspace": workspace, "deal": deal, "version": 1, "state": "sent", "language": "en"},
         **{"title": f"{name} proposal", "number": "PRO-0001", "sent_at": SENT, "valid_until": today + timedelta(20)},
@@ -77,7 +79,7 @@ def one_of_each(workspace, owner, person=None, *, name="Bakery") -> SimpleNamesp
     )
     [line] = add_lines(budget, [HOURS])
     expense = Expense.objects.create(
-        **{"workspace": workspace, "number": "EXP-0001", "budget": budget, "service": line, "person": person},
+        **{"workspace": workspace, "number": "EXP-0900", "budget": budget, "service": line, "person": person},
         **{"date": date(2026, 12, 10), "vendor": f"{name} photos", "text": "Photos of the shop", "payer": "client"},
         **{"amount": 250, "currency": "USD", "net_amount": 250, "billable_amount": 300, "created_by": person},
     )
@@ -97,8 +99,9 @@ def one_of_each(workspace, owner, person=None, *, name="Bakery") -> SimpleNamesp
         workspace=workspace, project=hidden, user=person, note=NOTE, issue=issue, **days
     )
     sick = TimeOffKind.objects.get(workspace=workspace, preset="sick")
+    later = {name: day + timedelta(days=7) for name, day in days.items()}
     time_off = TimeOff.objects.create(
-        workspace=workspace, person=person, kind=sick, state="approved", note=NOTE, approved_as="added", **days
+        workspace=workspace, person=person, kind=sick, state="approved", note=NOTE, approved_as="added", **later
     )
     PersonCost.objects.create(workspace=workspace, person=person, amount=Decimal(COST), currency="USD")
     return SimpleNamespace(
