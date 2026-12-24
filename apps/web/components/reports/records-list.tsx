@@ -108,7 +108,7 @@ export function RecordsPanel(props: {
             <DrawerHeader>
               <DrawerHeaderContent>
                 <DrawerTitle>{title}</DrawerTitle>
-                <p className="text-body-xs-regular text-tertiary">{about}</p>
+                {about !== title && <p className="text-body-xs-regular text-tertiary">{about}</p>}
               </DrawerHeaderContent>
               <DrawerHeaderActions side="end">
                 <DrawerClose

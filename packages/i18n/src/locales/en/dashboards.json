@@ -2,6 +2,7 @@
   "dashboards": {
     "title": "Dashboards",
     "ready_made": "Agency overview",
+    "ready_made_money": "Money",
     "new": "New dashboard",
     "edit": "Edit",
     "done": "Done",
@@ -16,18 +17,38 @@
       "late": "Late work items",
       "done": "Finished this month",
       "hours": "Hours this month",
-      "worth": "Worth of billable time this month"
+      "worth": "Worth of billable time this month",
+      "earned": "Earned this month",
+      "invoiced": "Invoiced this month",
+      "to_invoice": "Ready to invoice",
+      "unpaid": "Still to be paid",
+      "overdue": "Late payments",
+      "busy": "Share of time billed this month",
+      "hours_left": "Planned hours left",
+      "attention": "Budgets that need a look",
+      "open_deals": "Open deals"
+    },
+    "group": {
+      "work": "Work",
+      "time": "Time",
+      "money": "Money"
     },
     "by": {
       "client": "by client",
       "person": "by person",
       "project": "by project",
-      "status": "by status"
+      "status": "by status",
+      "budget": "by budget"
     },
     "by_week": {
       "done": "Finished work items by week",
       "hours": "Hours by week",
-      "worth": "Worth of billable time by week"
+      "worth": "Worth of billable time by week",
+      "busy": "Share of time billed by week"
+    },
+    "by_month": {
+      "earned": "Earned by month",
+      "invoiced": "Invoiced by month"
     },
     "split": {
       "none": "One number",
@@ -35,7 +56,9 @@
       "person": "Person",
       "project": "Project",
       "status": "Status",
-      "week": "Week"
+      "week": "Week",
+      "budget": "Budget",
+      "month": "Month"
     },
     "kind": {
       "bars": "Bars",
@@ -80,7 +103,8 @@
       "title": "Delete {name}?",
       "description": "It'll be gone for your whole team. You can't undo this.",
       "last": "It'll be gone for your whole team. This is your last dashboard, so you'll get the ready-made one back.",
-      "failed": "The dashboard wasn't deleted"
+      "failed": "The dashboard wasn't deleted",
+      "money": "It'll be gone for your whole team, and it won't come back by itself."
     },
     "nobody": "Not assigned",
     "others": "{count, plural, one {# other} other {# others}}",
@@ -89,11 +113,15 @@
     "earlier": "{count, plural, one {# earlier date isn't shown.} other {# earlier dates aren't shown.}} A line chart has room for all of them.",
     "too_long": "That's too many dates for one chart. Go by week or month, or pick a shorter period.",
     "behind": "{name}: {value}. See what's behind it",
+    "billed_time": "Billed hours",
     "nothing": "Nothing to show right now.",
     "in_period": {
       "done": "Finished work items",
       "hours": "Hours",
-      "worth": "Worth of billable time"
+      "worth": "Worth of billable time",
+      "earned": "Earned",
+      "invoiced": "Invoiced",
+      "busy": "Share of time billed"
     },
     "bar": {
       "title": "Period and filters",
@@ -117,11 +145,16 @@
       "was": "It was {before}, {days}"
     },
     "ignored": {
-      "period": "As it is now",
+      "period": "As of today",
       "compare": "This can't be compared with another period.",
       "client": "This report can't be filtered by client.",
       "project": "This report can't be filtered by project.",
       "person": "This report can't be filtered by person."
+    },
+    "ignored_number": {
+      "client": "This number can't be filtered by client.",
+      "project": "This number can't be filtered by project.",
+      "person": "This number can't be filtered by person."
     },
     "report": {
       "title": "Report",
