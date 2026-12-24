@@ -178,7 +178,9 @@ class TestTellingTheAdmins:
             "If this wasn't agreed, connect it again and tell your team."
         )
         assert self.history(admin) == [("Tom Diaz", True, False), ("Tom Diaz", False, True)]
-        assert PaymentAccount.objects.get().stripe_account not in str(admin.ok("get", f"activity/payment_account/{self.id_of(admin)}/"))
+        assert PaymentAccount.objects.get().stripe_account not in str(
+            admin.ok("get", f"activity/payment_account/{self.id_of(admin)}/")
+        )
         assert mia.call("get", f"activity/payment_account/{self.id_of(admin)}/").status_code == 404
 
     @staticmethod

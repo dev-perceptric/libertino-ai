@@ -392,6 +392,10 @@ export type TPortalInvoiceRow = {
   total: string;
   /** Empty for a credit note */
   still_to_pay: string | null;
+  /** Bank payments that take a few days */
+  on_its_way: string | null;
+  /** Some of it went back, and nobody has to pay until it's clear what that was for */
+  is_on_hold: boolean;
   state: "to_pay" | "partly_paid" | "paid" | "credited" | null;
   is_overdue: boolean;
   company_name: string;

@@ -60,7 +60,7 @@ from plane.utils.invoices import (
     save_names,
 )
 from plane.utils.numbers import lock_series, next_number
-from plane.utils.payments import add_payment, promise_refund, rebalance, settle, use_credit
+from plane.utils.payments import add_payment, promise_refund, rebalance, settle, settled, use_credit
 from plane.utils.reminders import plan_reminders
 
 CHANGED = "Someone changed this draft while you were working. Here's the newest version."
@@ -305,7 +305,8 @@ def _send(held, live, plan, by) -> Invoice:
         row.number = next_number(draft.workspace, row.kind, on=sent_on)
         # The client is locked, so nobody uses this credit in between
         credit = credit_for(row, found.total)
-        row.content = frozen_content(row, found, row.number, row.date, row.due_date, settings, credit)
+        used = credit or _taken_over(held, row, found.total)
+        row.content = frozen_content(row, found, row.number, row.date, row.due_date, settings, used)
         _save_sent(row, found, by)
         if credit:
             use_credit(row, credit, by=by)
@@ -317,6 +318,14 @@ def _send(held, live, plan, by) -> Invoice:
     return draft
 
 
+def _taken_over(held, row, total) -> Decimal:
+    """What was paid on the invoice that this one takes the place of, up to its own ``total``. The credit note went
+    before it."""
+    if row.is_credit or not row.replaces_id:
+        return ZERO
+    return min(settled([held.about])[held.about.id].money_over, total)
+
+
 def _move_money(held, plan, by) -> None:
     """What was paid too much once an invoice is credited: back to the client, or kept for another invoice."""
     draft, about = held.draft, held.about
@@ -326,7 +335,7 @@ def _move_money(held, plan, by) -> None:
     over, today = settle(about).money_over, today_in(draft.workspace)
     record_activity(about, "credited", actor=by, changes=[Change("credit_note", None, credit.number)])
     # The invoice that takes its place uses it first
-    used = ZERO if draft.is_credit else min(over, draft.total)
+    used = _taken_over(held, draft, draft.total)
     left = over - used
     if left and plan.money_over is None:
         amount = money_words(left, draft.currency)

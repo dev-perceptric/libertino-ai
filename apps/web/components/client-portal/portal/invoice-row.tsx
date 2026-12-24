@@ -38,10 +38,22 @@ export const useInvoiceName = () => {
     kind === "invoice" ? number : t("portal_invoices.credit_note", { number });
 };
 
-export function PortalInvoiceBadge({ invoice }: { invoice: Pick<TPortalInvoiceRow, "state" | "is_overdue"> }) {
-  const { state, is_overdue } = invoice;
+type TStanding = Pick<TPortalInvoiceRow, "state" | "still_to_pay" | "on_its_way" | "is_on_hold">;
+
+/** Whether everything that's left is on its way already. */
+export const isCovered = ({ still_to_pay, on_its_way }: TStanding): boolean =>
+  on_its_way !== null && Number(on_its_way) >= Number(still_to_pay);
+
+/** Whether the client has to do something now. */
+export const isToPay = (invoice: TStanding): boolean =>
+  (invoice.state === "to_pay" || invoice.state === "partly_paid") && !invoice.is_on_hold && !isCovered(invoice);
+
+export function PortalInvoiceBadge({ invoice }: { invoice: TStanding & Pick<TPortalInvoiceRow, "is_overdue"> }) {
+  const { state, is_overdue, is_on_hold } = invoice;
   // hooks
   const { t } = useTranslation();
+  if (is_on_hold) return <Badge variant="neutral" size="sm" label={t("portal_invoices.states.refund")} />;
+  if (isCovered(invoice)) return <Badge variant="info" size="sm" label={t("portal_invoices.states.on_its_way")} />;
   if (is_overdue) return <Badge variant="danger" size="sm" label={t("portal_invoices.states.late")} />;
   // Nobody has to pay a credit note
   if (!state) return null;
@@ -77,7 +89,7 @@ function PayButton({ invoice }: { invoice: TPortalInvoiceListRow }) {
 
 /** One invoice in a list, with what's still to pay. */
 export function PortalInvoiceItem({ invoice }: { invoice: TPortalInvoiceListRow }) {
-  const { id, date, due_date, currency, total, still_to_pay, state, corrects_number, company_name } = invoice;
+  const { id, date, due_date, currency, total, still_to_pay, corrects_number, company_name } = invoice;
   // hooks
   const { portal, preview, getPath } = usePortal();
   const getName = useInvoiceName();
@@ -85,7 +97,7 @@ export function PortalInvoiceItem({ invoice }: { invoice: TPortalInvoiceListRow 
   const formatMoney = useMoney();
   const { t } = useTranslation();
   // derived values
-  const isOpen = state === "to_pay" || state === "partly_paid";
+  const isOpen = isToPay(invoice);
   // Something is paid or credited already
   const isLess = isOpen && Number(still_to_pay) !== Number(total);
   const details = [

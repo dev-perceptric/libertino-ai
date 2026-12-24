@@ -89,6 +89,9 @@ class Site:
     def pick(self, *choices):
         return {"budget_id": self.id, "choices": list(choices)}
 
+    def plan_line(self):
+        return self.admin.ok("get", f"budgets/{self.id}/")["lines"][0]["name"]
+
     def reprice(self, price):
         line = self.admin.ok("get", f"budgets/{self.id}/")["lines"][0]
         path = f"budgets/{self.id}/lines/{self.line_id}/"
@@ -309,20 +312,40 @@ class TestBilling:
         })  # fmt: skip
         assert site.states()[0] == "paid"
 
-    def test_a_new_price(self, site):
-        site.save(at("date", on="2026-12-01"), at("click"))
+    def test_a_new_price(self, site, messages, commit):
+        first = at("date", share="25", on="2026-12-01")
+        site.save(first, at("date", share="25", on="2026-12-02"), at("click"))
         site.reprice("7000")
         plan = site.plan()
         assert (plan["adds_up"], plan["difference"]) == (False, "1000.00")
-        make_planned_invoices()
+        for _ in range(2):
+            commit(make_planned_invoices)
+        # Once for the whole plan
+        [message] = messages
+        assert message["subject"] == "The payment plan of Website doesn't add up"
+        assert message["body"] == (
+            "The parts add up to $6,000.00, and the price is $7,000.00. $1,000.00 is missing. "
+            "Change the plan, so we can make the next draft."
+        )
+        assert message["url"] == f"/northside/budgets/{site.id}/"
+        told = Notification.objects.get(title="payments.notify.plan_does_not_add_up").data["params"]
+        assert told == {
+            **{"budget": "Website", "line": site.plan_line(), "parts": "6000.00", "price": "7000.00"},
+            "currency": "USD",
+        }
         answer = site.click()
         assert answer.status_code == 400 and "$1,000.00 is missing" in answer.data["error"]
         # The rest is there again, and the parts aren't
         assert [choice["key"] for choice in site.choices()] == ["part", "rest"]
         assert not Invoice.objects.exists()
-        site.save(at("date", on="2026-12-01"), at("click"))
+        site.save(first, at("click", share="75"))
         make_planned_invoices()
-        assert Invoice.objects.get().lines.get().amount == D(3500)
+        assert Invoice.objects.get().lines.get().amount == D(1750)
+        # Another price is news again
+        site.save(first | {"id": site.plan()["parts"][0]["id"]}, at("date", share="75", on="2026-12-02"))
+        site.reprice("8000")
+        commit(make_planned_invoices)
+        assert len([row for row in messages if "add up" in row["subject"]]) == 2
 
     def test_half_of_it_was_billed_by_hand(self, admin, site, bakery, messages, commit):
         make(admin, bakery, site.pick({"key": "part", "amount": "5000"}))
@@ -603,6 +626,16 @@ class TestTheClient:
         lumen = make_client("Lumen")
         assert plans(contact(lumen, name="Ada", handles_invoices=True))["results"] == []
         assert plans(contact(bakery, name="Bo", handles_invoices=False))["results"] == []
+
+    def test_a_budget_the_client_does_not_see(self, admin, site, plans):
+        """Its name can say something that's only ours. The one of the line is on their invoice."""
+        site.save(*PARTS)
+        send_draft(site.draft(), by=admin.user)
+        line = site.plan_line()
+        for client_sees, name in (("nothing", line), ("hours", "Our secret")):
+            Budget.objects.filter(pk=site.id).update(name="Our secret", client_sees=client_sees)
+            [plan] = plans()["results"]
+            assert plan["budget_name"] == name
 
     def test_when_the_budget_shares_money(self, ws, site, plans):
         site.save(*PARTS)
