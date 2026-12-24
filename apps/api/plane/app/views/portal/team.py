@@ -80,6 +80,7 @@ from plane.utils.clients import (
     clean_contact_email,
     client_facts,
     clients_for,
+    delete_client,
     delete_contact,
     left_this_month,
     make_lead,
@@ -468,7 +469,8 @@ class ClientEndpoint(ClientsBaseView):
         try:
             delete_record(
                 company,
-                before=lambda: (keep_left_out(company), close_comments(company), company.contacts.all().delete()),
+                before=lambda: (keep_left_out(company), close_comments(company)),
+                delete=lambda: delete_client(company, by=request.user),
             )
         except CantDelete as e:
             return Response(e.payload, status=status.HTTP_400_BAD_REQUEST)

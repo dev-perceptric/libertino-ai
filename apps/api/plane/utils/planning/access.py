@@ -95,6 +95,17 @@ class PlanAccess:
         rows = self.all_bookings()
         return rows if self.is_admin else rows.filter(self._names_q("project__"))
 
+    def deleted_bookings(self) -> QuerySet[Booking]:
+        """The deleted ones they could change before: ``can_change`` as a query."""
+        rows = Booking.all_objects.filter(workspace=self.workspace, deleted_at__isnull=False)
+        if self.is_admin or not self._role:
+            return rows if self.is_admin else rows.none()
+        theirs = Q(project_id__in=self._runs)
+        if self.settings.can_book_self:
+            own = [key for key, role in self.project_roles.items() if role >= ROLE.MEMBER.value]
+            theirs |= Q(user=self.user, project_id__in=own)
+        return rows.filter(self._maybe_q(), theirs)
+
     def projects(self) -> QuerySet[Project]:
         """The ones they may know about, closed ones too."""
         rows = Project.objects.filter(workspace=self.workspace)

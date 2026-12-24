@@ -24,6 +24,7 @@ from django.db.models import Count, Q
 # Module imports
 from plane.db.models import Booking, BookingDivide, Issue, Placeholder, PlanChange, WorkspaceMember
 from plane.utils.client_portal import person_name
+from plane.utils.deleted import came_back, note_deleted
 from plane.utils.planning.access import PlanAccess
 from plane.utils.planning.days import booking_days, calendar_for, team_members
 from plane.utils.planning.errors import BookingError
@@ -151,7 +152,7 @@ class BookingSaver:
     def delete(self, booking_id: UUID, version: UUID, *, scope="one") -> Saved:
         rows = self._pick_repeat(booking_id, version, scope)
         self._allow(rows)
-        return self._write("delete", removed=rows)
+        return self._delete(rows)
 
     @transaction.atomic
     def move(self, picked: list[tuple[UUID, UUID]], days: int) -> Saved:
@@ -194,7 +195,35 @@ class BookingSaver:
     def delete_many(self, picked) -> Saved:
         rows = self._pick(picked)
         self._allow(rows)
-        return self._write("delete", removed=rows)
+        return self._delete(rows)
+
+    def _delete(self, rows) -> Saved:
+        saved = self._write("delete", removed=rows)
+        note_deleted(rows, by=self.user)
+        return saved
+
+    @transaction.atomic
+    def restore(self, booking_id: UUID) -> Saved:
+        """Bring back one that was deleted, if it could still be booked like that. It's on its own from now on."""
+        rows = self.writer.lock(self.access.deleted_bookings().filter(id=booking_id))
+        if not rows:
+            raise _gone()
+        [booking] = rows
+        booking.deleted_at = booking.series = None
+        self._look_again(rows)
+        if booking.service_id not in still_open({booking.service_id}):
+            booking.service_id = None
+        if booking.issue_id and (booking.issue.deleted_at or booking.issue.project_id != booking.project_id):
+            booking.issue_id = None
+        self._check(rows)
+        self._check_values(rows)
+        if booking.user_id and missing_from(booking.project, [booking.user_id]):
+            raise BookingError(
+                f"{person_name(booking.user)} isn't on {booking.project.name} anymore. Add them there first."
+            )
+        self.writer.write(rows, verb="restored")
+        came_back(Booking.RECORD_TYPE, [booking.id])
+        return Saved(rows)
 
     @transaction.atomic
     def split(self, picked, on: date) -> Saved:
@@ -268,6 +297,7 @@ class BookingSaver:
         self._look_again(restored)
         self._allow_undo(restored)
         self.writer.write(restored, removed, keep_stamps=True)
+        came_back(Booking.RECORD_TYPE, [row.id for row in restored])
         change.delete(soft=False)
         return Saved(restored, [row.id for row in removed])
 

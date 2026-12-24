@@ -31,6 +31,7 @@ from plane.utils.api import person_ref
 from plane.utils.budget_periods import retainer_periods, today_in
 from plane.utils.client_portal import PortalError, invite_contact, person_name
 from plane.utils.deal_rules import team_of
+from plane.utils.deleted import put_away
 from plane.utils.money import Money
 from plane.utils.time_tracking import (
     ProjectClients,
@@ -179,7 +180,13 @@ def delete_contact(contact, *, by) -> None:
     with transaction.atomic():
         _leave_deals(contact)
         record_activity(contact, "deleted", actor=by)
-        contact.delete()
+        put_away(contact, by=by)
+
+
+def delete_client(company, *, by) -> None:
+    """With their people, so the portal closes in the same moment. ``delete_record`` checks that nothing has to stay."""
+    record_activity(company, "deleted", actor=by)
+    put_away(company, by=by)
 
 
 CONTACT_FIELDS = ("name", "email", "company_id", "job_title", "phone", "note", *CONTACT_SWITCHES)

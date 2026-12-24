@@ -49,6 +49,16 @@ PERIOD_CLOSE_CHECKS = [  # fn(period) -> bool: whether this month of a retainer 
     "plane.utils.invoice_closing.fee_is_invoiced",
 ]
 
+RESTORES = [  # Restore classes: how a deleted record comes back. Whatever deletes it calls ``deleted.put_away``
+    "plane.utils.restores.RestoreClient",
+    "plane.utils.restores.RestoreContact",
+    "plane.utils.restores.RestoreDeal",
+    "plane.utils.restores.RestoreProposal",
+    "plane.utils.restores.RestoreBudget",
+    "plane.utils.restores.RestoreExpense",
+    "plane.utils.restores.RestoreBooking",
+]
+
 # fn(entries, user) -> dict[entry id, plane.utils.time_locks.Lock]: what keeps time as it is, such as an invoice
 TIME_LOCKS = ["plane.utils.invoiced_time.invoiced_locks"]
 

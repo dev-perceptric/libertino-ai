@@ -133,8 +133,11 @@ class Writer:
             row.issue = issues.get(row.issue_id)
             row.service = lines.get(row.service_id)
 
-    def write(self, saved=(), removed=(), *, keep_stamps=False) -> list[Booking]:
-        """Save new and changed bookings and delete the removed ones. Returns the ones that really changed."""
+    def write(self, saved=(), removed=(), *, keep_stamps=False, verb=None) -> list[Booking]:
+        """Save new and changed bookings and delete the removed ones. Returns the ones that really changed.
+
+        ``verb`` is what the history says in place of "created" for one that was deleted.
+        """
         now = timezone.now()
         new = [row for row in saved if row.id not in self._before]
         changed = [row for row in saved if row.id in self._before and self._is_changed(row, keep_stamps)]
@@ -150,7 +153,7 @@ class Writer:
             row.save(disable_auto_set_user=True, keep_stamp=keep_stamps)
         source = "bulk" if len(touched) > 1 and self.source == "app" else self.source
         for row in touched:
-            self._record(row, source)
+            self._record(row, source, verb)
         note_changes([(self.before(row), row) for row in touched], self.actor)
         return touched
 
@@ -158,12 +161,12 @@ class Writer:
         before = self._before[row.id]
         return differs(before, row, [*CONTENT, "series", "deleted_at", *(["stamp"] if keep_stamps else [])])
 
-    def _record(self, row, source):
+    def _record(self, row, source, back_again=None):
         before, changes = self._before.get(row.id), []
         if row.deleted_at:
             verb = "deleted"
         elif before is None or before.deleted_at:
-            verb = "created"
+            verb = (before and back_again) or "created"
         else:
             verb, changes = "updated", history_changes(before, row)
         record_activity(row, verb, actor=self.actor, changes=changes, source=source, depth=self.depth)

@@ -41,6 +41,7 @@ from plane.db.models import (
     ClientSees,
     ClientWorkItem,
     Deal,
+    Expense,
     PeriodLength,
     PeriodState,
     Project,
@@ -53,7 +54,7 @@ from plane.utils.activity import record_activity
 from plane.utils.budget import budget_sums, entry_worths, live_time
 from plane.utils.budget_history import budget_facts, record_budget
 from plane.utils.budget_limits import budget_changed, room_to_place
-from plane.utils.budget_lines import forget_line, in_a_month
+from plane.utils.budget_lines import in_a_month
 from plane.utils.budget_periods import (
     arrange_periods,
     at_the_start,
@@ -66,6 +67,7 @@ from plane.utils.budget_periods import (
 )
 from plane.utils.budget_repricing import Repricing
 from plane.utils.clients import clients_for
+from plane.utils.deleted import note_links, put_away
 from plane.utils.expenses import let_go
 from plane.utils.finishing import finish_budget, reopen_budget
 from plane.utils.invoice_locks import check_can_change_client, check_can_delete_budget, invoiced_months
@@ -523,11 +525,17 @@ class BudgetEndpoint(FinishingView):
             self.refuse_from_deal(budget)
             check_can_delete_budget(budget)
             # Only the line goes. Approved hours stay approved, so nobody has to look at them again
-            TimeEntry.objects.filter(service__budget=budget).update(service=None, updated_at=timezone.now())
-            forget_line(WorkItemService.objects.filter(service__budget=budget))
+            time = TimeEntry.objects.filter(service__budget=budget)
+            # Work without hours of its own goes with the line, and the hours that were planned for the rest stay
+            planned = WorkItemService.objects.filter(service__budget=budget, planned_minutes__isnull=False)
+            expenses = Expense.objects.filter(budget=budget)
+            links = [note_links(rows, "service") for rows in (time, planned, expenses)]
+            links.append(note_links(expenses, "budget"))
+            for rows in (time, planned):
+                rows.update(service=None, updated_at=timezone.now())
             let_go(budget)
             record_activity(budget, "deleted", actor=request.user)
-            budget.delete()
+            put_away(budget, by=request.user, links=sum(links, []))
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     def refuse_from_deal(self, budget):

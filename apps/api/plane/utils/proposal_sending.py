@@ -36,6 +36,7 @@ from plane.utils.budget_periods import today_in
 from plane.utils.client_portal import person_name
 from plane.utils.deal_rules import DealError
 from plane.utils.deals import can_change, hold_budget, locked_deal, move_to_sent_stage
+from plane.utils.deleted import put_away
 from plane.utils.documents import DocumentError, UnsupportedLetters, render_pdf
 from plane.utils.numbers import next_number
 from plane.utils.proposal_page import build_content, missing_things, shown_state, standard_parts
@@ -109,7 +110,7 @@ def change_draft(proposal, *, revision, **fields) -> None:
 def delete_draft(proposal, *, by) -> None:
     check_draft(proposal)
     record_activity(proposal, "deleted", actor=by)
-    proposal.delete()
+    put_away(proposal, by=by)
 
 
 # Sending

@@ -318,8 +318,11 @@ def lock(record):
     return type(record).objects.select_for_update().get(pk=record.pk)
 
 
-def delete_record(record, *, reader=None, before=None):
-    """Delete a project or client, unless something has to stay. ``before`` removes what goes along with it."""
+def delete_record(record, *, reader=None, before=None, delete=None):
+    """Delete a project or client, unless something has to stay. ``before`` removes what goes along with it.
+
+    ``delete`` does it in place of the record itself, for what can come back.
+    """
     with transaction.atomic():
         lock(record)
         keys = blocked_by(record, reader)
@@ -327,7 +330,7 @@ def delete_record(record, *, reader=None, before=None):
             raise CantDelete(record, keys)
         if before:
             before()
-        record.delete()
+        (delete or record.delete)()
 
 
 def is_lead(user, project):

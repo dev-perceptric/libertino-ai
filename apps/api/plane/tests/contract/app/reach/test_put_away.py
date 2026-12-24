@@ -4,7 +4,6 @@
 
 """What a delete takes along, and that all of it comes back the way it was."""
 
-import importlib
 from datetime import timedelta
 from unittest import mock
 
@@ -25,6 +24,7 @@ from plane.db.models import (
     ClientWorkItem,
     Deal,
     DealStep,
+    DeletedRecord,
     Expense,
     FileAsset,
     Issue,
@@ -39,6 +39,7 @@ from plane.tests.deals import FIXED, HOURS, add_lines
 from plane.tests.team import client_for
 from plane.utils.clients import clients_for, contacts_for
 from plane.utils.deals import deals_for
+from plane.utils.deleted import bring_back, put_away
 from plane.utils.money import Money
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -46,11 +47,6 @@ pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 # These say when something happened, and don't count as what a record is
 MOMENTS = {"updated_at", "updated_by_id"}
 LEFT_ALONE = {"DeletedRecord", "RecordActivity"}
-
-
-@pytest.fixture
-def bin():
-    return importlib.import_module("plane.utils.deleted")
 
 
 @pytest.fixture
@@ -87,69 +83,68 @@ def dangling() -> list:
 
 
 def deleted_record(record):
-    model = apps.get_model("db", "DeletedRecord")
-    return model.objects.get(record_id=record.id)
+    return DeletedRecord.objects.get(record_id=record.id)
 
 
-def there_and_back(bin, record, by):
+def there_and_back(record, by):
     with transaction.atomic():
-        kept = bin.put_away(record, by=by)
+        kept = put_away(record, by=by)
     between = live()
     with transaction.atomic():
-        bin.bring_back(kept)
+        bring_back(kept)
     return between
 
 
-def test_all_of_a_deal_goes_and_comes_back(bin, everything, full_deal):
+def test_all_of_a_deal_goes_and_comes_back(everything, full_deal):
     before = live()
-    between = there_and_back(bin, full_deal, everything.owner)
+    between = there_and_back(full_deal, everything.owner)
     gone = {name for name, _ in set(before) - set(between)}
     assert gone >= {"Deal", "Budget", "Service", "BudgetSection", "DealStep", "TeamNote", "Proposal"}
     assert live() == before
 
 
-def test_nothing_points_to_what_is_gone(bin, everything, full_deal):
+def test_nothing_points_to_what_is_gone(everything, full_deal):
     for record in (full_deal, everything.budget, everything.contact):
         with transaction.atomic():
-            bin.put_away(record, by=everything.owner)
+            put_away(record, by=everything.owner)
         assert dangling() == []
 
 
-def test_it_all_goes_in_one_moment(bin, everything, full_deal):
+def test_it_all_goes_in_one_moment(everything, full_deal):
     with transaction.atomic():
-        kept = bin.put_away(full_deal, by=everything.owner)
+        kept = put_away(full_deal, by=everything.owner)
     deal = Deal.all_objects.get(pk=full_deal.id)
     for model, field in ((Budget, "deal"), (Service, "budget__deal"), (Proposal, "deal"), (DealStep, "deal")):
         assert set(model.all_objects.filter(**{field: deal}).values_list("deleted_at", flat=True)) == {deal.deleted_at}
     assert (kept.record_type, kept.record_id, kept.created_by_id) == ("deal", deal.id, everything.owner.id)
 
 
-def test_a_line_that_went_before_stays_gone(bin, everything, full_deal):
+def test_a_line_that_went_before_stays_gone(everything, full_deal):
     line = full_deal.budget.services.first()
     Service.objects.filter(pk=line.id).update(deleted_at=timezone.now() - timedelta(days=1))
-    there_and_back(bin, full_deal, everything.owner)
+    there_and_back(full_deal, everything.owner)
     assert Service.all_objects.get(pk=line.id).deleted_at is not None
     assert BudgetSection.objects.get(budget=full_deal.budget).services.count() == 2
 
 
-def test_a_link_from_elsewhere_is_let_go_and_put_back(bin, everything):
+def test_a_link_from_elsewhere_is_let_go_and_put_back(everything):
     before = live()
-    between = there_and_back(bin, everything.contact, everything.owner)
+    between = there_and_back(everything.contact, everything.owner)
     assert between["Deal", everything.deal.id]["main_contact_id"] is None
     assert live() == before
 
 
-def test_a_link_that_goes_elsewhere_since_stays_there(bin, everything):
+def test_a_link_that_goes_elsewhere_since_stays_there(everything):
     other = ClientContact.objects.create(company=everything.client, name="Bo", email="bo@bakery.test")
     with transaction.atomic():
-        kept = bin.put_away(everything.contact, by=everything.owner)
+        kept = put_away(everything.contact, by=everything.owner)
     Deal.objects.filter(pk=everything.deal.id).update(main_contact=other)
     with transaction.atomic():
-        bin.bring_back(kept)
+        bring_back(kept)
     assert Deal.objects.get(pk=everything.deal.id).main_contact_id == other.id
 
 
-def test_what_got_another_place_since_stays_there(bin, ws, everything, make_client):
+def test_what_got_another_place_since_stays_there(ws, everything, make_client):
     """A work item is for one client at a time, and its project can be gone."""
     client, other = make_client("Lumen"), make_client("Riverside")
     items = [Issue.objects.create(name=name, project=everything.shop, workspace=ws) for name in ("One", "Two")]
@@ -158,41 +153,41 @@ def test_what_got_another_place_since_stays_there(bin, ws, everything, make_clie
     for project in (everything.shop, everything.hidden):
         ClientCompanyProject.objects.create(company=client, project=project)
     with transaction.atomic():
-        kept = bin.put_away(client, by=ws.owner)
+        kept = put_away(client, by=ws.owner)
     ClientWorkItem.objects.create(issue=items[0], project=everything.shop, company=other)
     type(everything.hidden).objects.filter(pk=everything.hidden.id).update(deleted_at=timezone.now())
     with transaction.atomic():
-        bin.bring_back(kept)
+        bring_back(kept)
     assert [row.issue_id for row in client.client_items.all()] == [items[1].id]
     assert [row.project_id for row in client.company_projects.all()] == [everything.shop.id]
 
 
-def test_a_mistake_takes_nothing(bin, everything, full_deal):
+def test_a_mistake_takes_nothing(everything, full_deal):
     before = live()
     with pytest.raises(RuntimeError), transaction.atomic():
-        bin.put_away(full_deal, by=everything.owner)
+        put_away(full_deal, by=everything.owner)
         raise RuntimeError
     assert live() == before
-    assert not apps.get_model("db", "DeletedRecord").objects.exists()
+    assert not DeletedRecord.objects.exists()
 
 
-def test_nothing_is_left_to_a_task(bin, everything, full_deal, monkeypatch):
+def test_nothing_is_left_to_a_task(everything, full_deal, monkeypatch):
     task = mock.Mock()
     monkeypatch.setattr(soft_delete_related_objects, "delay", task)
-    there_and_back(bin, full_deal, everything.owner)
+    there_and_back(full_deal, everything.owner)
     task.assert_not_called()
 
 
-def test_a_sent_invoice_holds_its_client(bin, everything):
+def test_a_sent_invoice_holds_its_client(everything):
     before = live()
     with pytest.raises(RestrictedError), transaction.atomic():
-        bin.put_away(everything.client, by=everything.owner)
+        put_away(everything.client, by=everything.owner)
     assert live() == before
 
 
-def test_the_cleanup_takes_it_for_good(bin, everything, full_deal):
+def test_the_cleanup_takes_it_for_good(everything, full_deal):
     with transaction.atomic():
-        kept = bin.put_away(full_deal, by=everything.owner)
+        kept = put_away(full_deal, by=everything.owner)
     with freeze_time(timezone.now() + timedelta(days=61)):
         hard_delete()
     assert not Deal.all_objects.filter(pk=full_deal.id).exists()
@@ -222,7 +217,7 @@ def test_every_delete_writes_down_one_record(admin, ws, everything, make_client,
         assert RecordActivity.objects.filter(record_id=record.id, verb="deleted").count() == 1
     Proposal.objects.filter(deal=everything.deal).update(sent_at=None)
     delete(admin, f"deals/{everything.deal.id}/")
-    model = apps.get_model("db", "DeletedRecord")
+    model = DeletedRecord
     assert model.objects.filter(record_type="deal").count() == 1
     assert not model.objects.filter(record_type="budget").exists()
 
@@ -299,7 +294,7 @@ def test_a_deleted_client_is_an_event_without_its_name(admin, told, riverside):
     assert event["event_data"] == {"id": str(riverside.id)}
 
 
-def test_southside_keeps_its_own(bin, admin, everything, elsewhere):
+def test_southside_keeps_its_own(admin, everything, elsewhere):
     response = admin.call("delete", f"deals/{elsewhere.deal.id}/")
     assert response.status_code == 404
     assert Deal.objects.filter(pk=elsewhere.deal.id).exists()
