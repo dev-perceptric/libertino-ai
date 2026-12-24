@@ -24,7 +24,8 @@
         "over_amount": "{count, plural, one {예산 #개} other {예산 #개}}를 살펴봐야 합니다. {name} 예산이 {amount} 초과되었습니다.",
         "nearly": "{count, plural, one {예산 #개} other {예산 #개}}를 살펴봐야 합니다. {name} 예산이 거의 소진되었습니다.",
         "past_end": "{count, plural, one {예산 #개} other {예산 #개}}를 살펴봐야 합니다. {name} 예산은 {date}에 끝났지만 아직 마감되지 않았습니다.",
-        "fine": "모든 예산이 괜찮습니다."
+        "fine": "모든 예산이 괜찮습니다.",
+        "no_budgets": "지금 진행 중인 예산이 없습니다."
       },
       "ready": {
         "some": "오늘 {count, plural, one {고객사 #곳} other {고객사 #곳}}에 {amount}을(를) 청구할 수 있습니다.",
@@ -33,7 +34,8 @@
       "owes": {
         "late": "{count, plural, one {청구서 #건} other {청구서 #건}}이 연체되었습니다. 합계는 {amount}입니다. 가장 오래된 것은 {client} 청구서로, {days, plural, one {#일} other {#일}} 지났습니다.",
         "on_time": "아직 {amount}이(가) 들어올 예정이고, 연체된 것은 없습니다.",
-        "none": "모두 지불했습니다."
+        "none": "모두 지불했습니다.",
+        "no_invoices": "아직 보낸 청구서가 없습니다."
       },
       "longer": {
         "some": "{count, plural, one {프로젝트 #개} other {프로젝트 #개}}가 계획보다 오래 걸렸습니다. {name} 프로젝트가 {hours} 초과되었습니다.",
@@ -49,23 +51,27 @@
         "none": "이 기간에 {client}을(를) 위해 완료한 것이 없습니다."
       },
       "workload": {
-        "both": "{over} 님은 {over_hours} 많고, {free} 님은 {free_hours} 비어 있습니다.",
-        "over": "{over} 님은 {over_hours} 많습니다.",
-        "free": "{free} 님은 {free_hours} 비어 있습니다.",
+        "both": "{over_count, plural, =1 {{over} 님은 {over_hours} 많습니다.} other {#명의 일이 너무 많습니다. 가장 많은 사람은 {over} 님으로 {over_hours}입니다.}} {free_count, plural, =1 {{free} 님은 {free_hours} 비어 있습니다.} other {#명에게 여유가 있습니다. 가장 많은 사람은 {free} 님으로 {free_hours}입니다.}}",
+        "over": "{over_count, plural, =1 {{over} 님은 {over_hours} 많습니다.} other {#명의 일이 너무 많습니다. 가장 많은 사람은 {over} 님으로 {over_hours}입니다.}}",
+        "free": "{free_count, plural, =1 {{free} 님은 {free_hours} 비어 있습니다.} other {#명에게 여유가 있습니다. 가장 많은 사람은 {free} 님으로 {free_hours}입니다.}}",
         "fine": "모두의 시간이 맞습니다."
       },
       "billed": {
         "team": "함께 {room} 중 {billed}을 청구했습니다. {percent}퍼센트입니다.",
         "own": "{room} 중 {billed}을 청구했습니다. {percent}퍼센트입니다.",
-        "no_room": "먼저 근무 시간을 설정하면 그중 얼마나 청구되는지 볼 수 있습니다."
+        "no_room": "먼저 근무 시간을 설정하면 그중 얼마나 청구되는지 볼 수 있습니다.",
+        "no_days": "이 기간에는 아직 근무일이 없습니다."
       },
       "missing": {
         "some": "{first}부터 {last}까지 {count, plural, one {#명} other {#명}}의 시간이 빠져 있습니다. 모두 {hours}입니다.",
-        "none": "모두의 시간이 기록되어 있습니다."
+        "none": "모두의 시간이 기록되어 있습니다.",
+        "no_room": "먼저 근무 시간을 설정하면 누구의 시간이 빠졌는지 볼 수 있습니다.",
+        "no_days": "이 기간에는 아직 근무일이 없습니다."
       },
       "own_time": {
         "some": "{hours}을 내부 업무에 썼습니다. 기록한 전체 시간의 {percent}퍼센트입니다. {name}에 가장 많이 쓰였습니다.",
-        "none": "모든 시간을 고객사에 썼습니다."
+        "none": "모든 시간을 고객사에 썼습니다.",
+        "no_time": "이 기간에 시간을 기록한 사람이 없습니다."
       }
     },
     "note": {
@@ -82,11 +88,13 @@
     "scope": "프로젝트 {all}개 중 {seen}개를 보고 있습니다.",
     "action": {
       "make_invoices": "청구서 만들기",
-      "remind": "알림 보내기",
+      "see_late": "연체된 청구서 보기",
       "make_client_report": "고객사 보고서 만들기",
       "open_plan": "일정 열기",
       "see_time": "팀원 시간 보기",
-      "see_own_time": "내 시간 보기"
+      "see_own_time": "내 시간 보기",
+      "make_budget": "예산 만들기",
+      "set_hours": "근무 시간 설정"
     },
     "column": {
       "budget": "예산",
@@ -148,7 +156,7 @@
       "add": "고객사 추가"
     },
     "room_line": "가는 선은 근무 시간을 나타냅니다.",
-    "reviews": "고객사가 승인한 것",
+    "reviews": "고객사의 검토를 기다리는 작업",
     "milestones": "달성한 마일스톤",
     "change": "바꾸기",
     "download": "CSV 내보내기",

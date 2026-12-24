@@ -24,7 +24,8 @@
         "over_amount": "{count, plural, one {# 個預算} other {# 個預算}}需要留意。{name} 超出 {amount}。",
         "nearly": "{count, plural, one {# 個預算} other {# 個預算}}需要留意。{name} 快用完了。",
         "past_end": "{count, plural, one {# 個預算} other {# 個預算}}需要留意。{name} 已於 {date} 結束，但還沒有關閉。",
-        "fine": "您的所有預算都沒問題。"
+        "fine": "您的所有預算都沒問題。",
+        "no_budgets": "目前沒有進行中的預算。"
       },
       "ready": {
         "some": "您今天可以向 {count, plural, one {# 位客戶} other {# 位客戶}}開立 {amount} 的發票。",
@@ -33,7 +34,8 @@
       "owes": {
         "late": "{count, plural, one {# 張發票} other {# 張發票}}已逾期，共 {amount}。最早的一張來自 {client}，已逾期 {days, plural, one {# 天} other {# 天}}。",
         "on_time": "還有 {amount} 待收，沒有逾期。",
-        "none": "所有人都已付款。"
+        "none": "所有人都已付款。",
+        "no_invoices": "還沒有寄出任何發票。"
       },
       "longer": {
         "some": "{count, plural, one {# 個專案} other {# 個專案}}用時超出計畫。{name} 超出 {hours}。",
@@ -49,23 +51,27 @@
         "none": "這段期間沒有為 {client} 完成任何工作。"
       },
       "workload": {
-        "both": "{over} 多出 {over_hours}，{free} 有 {free_hours} 空檔。",
-        "over": "{over} 多出 {over_hours}。",
-        "free": "{free} 有 {free_hours} 空檔。",
+        "both": "{over_count, plural, =1 {{over} 多出 {over_hours}。} other {有 # 人工作太多，最多的是 {over}，多出 {over_hours}。}}{free_count, plural, =1 {{free} 有 {free_hours} 空檔。} other {有 # 人有空檔，最多的是 {free}，有 {free_hours}。}}",
+        "over": "{over_count, plural, =1 {{over} 多出 {over_hours}。} other {有 # 人工作太多，最多的是 {over}，多出 {over_hours}。}}",
+        "free": "{free_count, plural, =1 {{free} 有 {free_hours} 空檔。} other {有 # 人有空檔，最多的是 {free}，有 {free_hours}。}}",
         "fine": "每個人的工時都排得下。"
       },
       "billed": {
         "team": "你們一共 {room}，其中計費 {billed}，占百分之 {percent}。",
         "own": "您一共 {room}，其中計費 {billed}，占百分之 {percent}。",
-        "no_room": "請先設定工作時間，然後您就能看到其中有多少是計費的。"
+        "no_room": "請先設定工作時間，然後您就能看到其中有多少是計費的。",
+        "no_days": "這段期間還沒有工作日。"
       },
       "missing": {
         "some": "{first} 至 {last}，{count, plural, one {# 人} other {# 人}}的工時還沒填齊，共 {hours}。",
-        "none": "所有人的工時都填齊了。"
+        "none": "所有人的工時都填齊了。",
+        "no_room": "請先設定工作時間，然後您就能看到誰的工時還沒填。",
+        "no_days": "這段期間還沒有工作日。"
       },
       "own_time": {
         "some": "{hours} 用在你們自己的工作上，占全部記錄的百分之 {percent}。用得最多的是 {name}。",
-        "none": "您的所有工時都用在客戶身上。"
+        "none": "您的所有工時都用在客戶身上。",
+        "no_time": "這段期間沒有人記錄工時。"
       }
     },
     "note": {
@@ -82,11 +88,13 @@
     "scope": "您能看到 {all} 個專案中的 {seen} 個。",
     "action": {
       "make_invoices": "建立發票",
-      "remind": "傳送提醒",
+      "see_late": "查看逾期發票",
       "make_client_report": "建立客戶報告",
       "open_plan": "開啟排程",
       "see_time": "查看他們的工時",
-      "see_own_time": "查看您的工時"
+      "see_own_time": "查看您的工時",
+      "make_budget": "建立預算",
+      "set_hours": "設定工作時間"
     },
     "column": {
       "budget": "預算",
@@ -148,7 +156,7 @@
       "add": "新增客戶"
     },
     "room_line": "細線表示他們的工作時間。",
-    "reviews": "客戶核准的內容",
+    "reviews": "等待客戶審閱",
     "milestones": "達成的里程碑",
     "change": "變更",
     "download": "匯出 CSV",

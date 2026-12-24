@@ -245,7 +245,10 @@ const ReportView = observer(function ReportView({ workspaceSlug, report, show }:
     parts: t("client_reports.history.parts"),
   };
   const isPdfBusy = !isDraft && isMakingPdf(report);
-  const saveState = isSaving || text.isDirty ? "saving" : "saved";
+  const saveText =
+    isDraft && text.theirs === undefined
+      ? t(`client_reports.editor.${isSaving || text.isDirty ? "saving" : "saved"}`)
+      : undefined;
 
   return (
     <>
@@ -273,7 +276,7 @@ const ReportView = observer(function ReportView({ workspaceSlug, report, show }:
             <Header.RightItem>
               {isDraft && (
                 <span role="status" className="text-caption-md-regular whitespace-nowrap text-tertiary max-md:sr-only">
-                  {text.theirs === undefined && t(`client_reports.editor.${saveState}`)}
+                  {saveText}
                 </span>
               )}
               <span className="max-md:hidden">
@@ -354,6 +357,15 @@ const ReportView = observer(function ReportView({ workspaceSlug, report, show }:
       />
       <ContentWrapper>
         <div ref={pageRef} tabIndex={-1} className="px-page-x py-6 outline-none">
+          {/* On a phone the header has no room for these. A screen reader hears the ones up there */}
+          <div className="mb-4 flex items-center gap-2 md:hidden">
+            <ClientReportBadge report={report} />
+            {saveText && (
+              <span aria-hidden className="text-caption-md-regular text-tertiary">
+                {saveText}
+              </span>
+            )}
+          </div>
           {isDraft ? (
             <ReportEditor
               report={report}

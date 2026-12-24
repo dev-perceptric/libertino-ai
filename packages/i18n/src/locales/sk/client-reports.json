@@ -29,7 +29,8 @@
       "empty_filter": "Nie sú tu žiadne reporty.",
       "no_clients": "Najprv pridajte klienta a potom preňho môžete vytvoriť report.",
       "failed": "Reporty sa nepodarilo načítať",
-      "empty_client": "Vyberte mesiac a my doplníme prácu, hodiny a faktúry. Skôr než report odíde, skontrolujete ho."
+      "empty_client": "Vyberte mesiac a my doplníme prácu, hodiny a faktúry. Skôr než report odíde, skontrolujete ho.",
+      "not_yours": "Reporty môžete vytvárať o rozpočtoch, ktoré vlastníte, v projektoch, v ktorých ste. O ostatné požiadajte správcu."
     },
     "make": {
       "action": "Vytvoriť report pre klienta",
@@ -59,7 +60,7 @@
       "text_placeholder": "Dobrý deň! Toto sme tento mesiac urobili.",
       "text_about": "V {client} si to prečítajú všetci, aj ľudia, ktorí nemajú na starosti faktúry.",
       "parts": "Čo obsahuje",
-      "part_empty": "V tomto období nič nie je",
+      "part_empty": "V tomto období nie je nič, čo klient vidí",
       "hide_item": "Skryť: {name}",
       "hidden_count": "{count, plural, one {# skrytá položka} few {# skryté položky} many {# skrytej položky} other {# skrytých položiek}}",
       "see_as": "Zobraziť ako",

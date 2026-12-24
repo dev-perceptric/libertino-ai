@@ -29,7 +29,8 @@
       "empty_filter": "這裡沒有報告。",
       "no_clients": "請先新增客戶，然後就可以為其建立報告。",
       "failed": "我們無法載入報告",
-      "empty_client": "選擇月份，我們會填好工作、工時和發票。送出前由您檢查。"
+      "empty_client": "選擇月份，我們會填好工作、工時和發票。送出前由您檢查。",
+      "not_yours": "您可以為自己負責的預算建立報告，前提是您在該專案中。其他預算請聯絡管理員。"
     },
     "make": {
       "action": "建立客戶報告",
@@ -59,7 +60,7 @@
       "text_placeholder": "您好！這是我們這個月完成的工作。",
       "text_about": "{client} 的所有人都會讀到這段話，包括不負責發票的人。",
       "parts": "報告內容",
-      "part_empty": "這段期間沒有內容",
+      "part_empty": "這段期間沒有客戶能看到的內容",
       "hide_item": "隱藏 {name}",
       "hidden_count": "{count, plural, one {已隱藏 # 項} other {已隱藏 # 項}}",
       "see_as": "檢視身分",

@@ -29,7 +29,8 @@
       "empty_filter": "Burada rapor yok.",
       "no_clients": "Önce bir müşteri ekleyin, sonra onun için rapor hazırlayabilirsiniz.",
       "failed": "Raporları yükleyemedik",
-      "empty_client": "Bir ay seçin; işi, saatleri ve faturaları biz dolduralım. Gitmeden önce siz kontrol edersiniz."
+      "empty_client": "Bir ay seçin; işi, saatleri ve faturaları biz dolduralım. Gitmeden önce siz kontrol edersiniz.",
+      "not_yours": "Yer aldığınız projelerde, size ait bütçeler için rapor hazırlayabilirsiniz. Diğerleri için bir yöneticiye sorun."
     },
     "make": {
       "action": "Müşteri raporu oluştur",
@@ -59,7 +60,7 @@
       "text_placeholder": "Merhaba! Bu ay yaptıklarımız burada.",
       "text_about": "{client} tarafındaki herkes bunu okur, faturalarla ilgilenmeyenler de.",
       "parts": "İçindekiler",
-      "part_empty": "Bu dönemde bir şey yok",
+      "part_empty": "Bu dönemde müşterinizin görebileceği bir şey yok",
       "hide_item": "Gizle: {name}",
       "hidden_count": "{count, plural, one {# gizli öğe} other {# gizli öğe}}",
       "see_as": "Şu kişi gibi gör",

@@ -29,7 +29,8 @@
       "empty_filter": "No hay informes aquí.",
       "no_clients": "Añada primero un cliente y podrá crear un informe para él.",
       "failed": "No pudimos cargar los informes",
-      "empty_client": "Elija un mes, y rellenaremos el trabajo, las horas y las facturas. Usted lo revisa antes de que salga."
+      "empty_client": "Elija un mes, y rellenaremos el trabajo, las horas y las facturas. Usted lo revisa antes de que salga.",
+      "not_yours": "Puede crear informes sobre los presupuestos que son suyos, en proyectos en los que está. Pida los demás a un administrador."
     },
     "make": {
       "action": "Crear informe para el cliente",
@@ -59,7 +60,7 @@
       "text_placeholder": "¡Hola! Esto es lo que hicimos este mes.",
       "text_about": "Todos en {client} leen esto, también quienes no se ocupan de las facturas.",
       "parts": "Qué contiene",
-      "part_empty": "Nada en este periodo",
+      "part_empty": "Nada que su cliente pueda ver en este periodo",
       "hide_item": "Ocultar {name}",
       "hidden_count": "{count, plural, one {# elemento oculto} other {# elementos ocultos}}",
       "see_as": "Verlo como",

@@ -22,6 +22,7 @@ from plane.db.models import (
     ClientWorkItem,
     Issue,
     IssueComment,
+    ProjectMember,
     ProjectUpdate,
     RecordActivity,
     Service,
@@ -385,10 +386,31 @@ class TestWhoMakesOne:
             ]:
                 assert who.call(method, where, data).status_code == 403, (method, where)
 
-    def test_a_budget_given_to_someone_else(self, omar, person, december, make_report):
+    def test_a_project_they_are_not_on(self, omar, person, bakery, web, shop, december, make_report):
+        """A report has the work of a project in it, and that's for its team only."""
+        Budget.objects.filter(pk=shop.id).update(owner=omar.user)
+        # Without the budget whose project isn't theirs
+        report = make_report(omar)
+        text = json.dumps(report, default=str)
+        assert "Homepage" in text and "Shop counter" not in text
+        ProjectMember.objects.filter(project=web, member=omar.user).update(is_active=False)
+        assert omar.call("get", f"{REPORTS}{report['id']}/").status_code == 404
+        listed = omar.ok("get", REPORTS)
+        assert (listed["results"], listed["can_make"]) == ([], [])
+        refused = omar.call("post", REPORTS, {"client_id": str(bakery.id), **DAYS})
+        assert refused.status_code in (403, 404)
+
+    def test_a_budget_for_the_whole_client(self, person, admin, bakery, december, make_report):
+        """No project, so there's no team to be on."""
+        ana = person(money="own", name="Ana")
+        budget = admin.make_budget([{"name": "Advice", "quantity": "2"}], client_id=str(bakery.id), name="Advice")
+        Budget.objects.filter(pk=budget["id"]).update(owner=ana.user)
+        assert part(make_report(ana), "done") is None
+
+    def test_a_budget_given_to_someone_else(self, omar, person, web, december, make_report):
         report = make_report(omar)
         path = f"{REPORTS}{report['id']}/"
-        ana = person(money="own", name="Ana")
+        ana = person(money="own", name="Ana", projects=[web])
         Budget.objects.filter(pk=december.budget["id"]).update(owner=ana.user)
         for method, data in (("get", None), ("patch", {"edit": 1, "text": "Mine"}), ("delete", None)):
             assert omar.call(method, path, data).status_code == 404

@@ -56,7 +56,9 @@ class TestTheTwoCopies:
         store_client_report(report["id"])
         row = stored(report)
         full, plain = live.bodies()
-        assert (full["data"], plain["data"]) == (row.content, row.plain_content)
+        # Some parts are about the day it went out, so the PDF says which day that was
+        made = {"as_of": "2026-12-31"}
+        assert (full["data"], plain["data"]) == ({**row.content, **made}, {**row.plain_content, **made})
         for copy in (row.plain_content, plain["data"]):
             assert not _fields(copy) & {*MONEY_FIELDS, "money", "currency", "invoices"}
             text = json.dumps(copy)
@@ -189,6 +191,7 @@ class TestThePdf:
             assert (answer.status_code, answer.content, answer["Content-Type"]) == (200, PDF, "application/pdf")
             body = live.bodies()[-1]
             assert (body["template"], body["data"]["is_draft"]) == ("client_report", True)
+            assert body["data"]["as_of"] == "2026-12-31"
             assert ("4840.00" in json.dumps(body)) is has_money
             assert "is_hidden" not in json.dumps(body)
         assert not SentDocument.objects.exists()
@@ -207,7 +210,7 @@ class TestThePdf:
         clock("2026-12-31T12:20")
         assert admin.call("get", f"{REPORTS}{report['id']}/pdf/?copy=plain").content == PDF
         assert (stored(report).document, stored(report).plain_document.version) == (None, 1)
-        assert live.bodies()[-1]["data"] == stored(report).plain_content
+        assert live.bodies()[-1]["data"] == {**stored(report).plain_content, "as_of": "2026-12-31"}
 
     def test_the_language_and_the_name(self, admin, bakery, report, live):
         ClientCompany.objects.filter(pk=bakery.pk).update(language="de")

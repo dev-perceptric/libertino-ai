@@ -24,7 +24,8 @@
         "over_amount": "{count, plural, one {# anggaran} other {# anggaran}} perlu dilihat. {name} melebihi {amount}.",
         "nearly": "{count, plural, one {# anggaran} other {# anggaran}} perlu dilihat. {name} hampir habis.",
         "past_end": "{count, plural, one {# anggaran} other {# anggaran}} perlu dilihat. {name} berakhir pada {date} dan belum ditutup.",
-        "fine": "Semua anggaran Anda baik-baik saja."
+        "fine": "Semua anggaran Anda baik-baik saja.",
+        "no_budgets": "Belum ada anggaran yang berjalan saat ini."
       },
       "ready": {
         "some": "Anda bisa menagih {amount} hari ini, ke {count, plural, one {# klien} other {# klien}}.",
@@ -33,7 +34,8 @@
       "owes": {
         "late": "{count, plural, one {# faktur} other {# faktur}} terlambat, totalnya {amount}. Yang terlama dari {client}, terlambat {days, plural, one {# hari} other {# hari}}.",
         "on_time": "Masih ada {amount} yang akan masuk, dan tidak ada yang terlambat.",
-        "none": "Semua sudah membayar."
+        "none": "Semua sudah membayar.",
+        "no_invoices": "Belum ada faktur yang dikirim."
       },
       "longer": {
         "some": "{count, plural, one {# proyek} other {# proyek}} lebih lama dari rencana. {name} melebihi {hours}.",
@@ -49,23 +51,27 @@
         "none": "Tidak ada yang selesai untuk {client} dalam periode ini."
       },
       "workload": {
-        "both": "{over} kelebihan {over_hours}, dan {free} punya {free_hours} luang.",
-        "over": "{over} kelebihan {over_hours}.",
-        "free": "{free} punya {free_hours} luang.",
+        "both": "{over_count, plural, =1 {{over} kelebihan {over_hours}.} other {# orang kelebihan pekerjaan. Yang paling banyak {over}: {over_hours}.}} {free_count, plural, =1 {{free} punya {free_hours} luang.} other {# orang punya waktu luang. Yang paling banyak {free}: {free_hours}.}}",
+        "over": "{over_count, plural, =1 {{over} kelebihan {over_hours}.} other {# orang kelebihan pekerjaan. Yang paling banyak {over}: {over_hours}.}}",
+        "free": "{free_count, plural, =1 {{free} punya {free_hours} luang.} other {# orang punya waktu luang. Yang paling banyak {free}: {free_hours}.}}",
         "fine": "Jam semua orang pas."
       },
       "billed": {
         "team": "Bersama-sama Anda menagih {billed} dari {room}, yaitu {percent} persen.",
         "own": "Anda menagih {billed} dari {room} milik Anda, yaitu {percent} persen.",
-        "no_room": "Atur jam kerja dulu, lalu Anda akan melihat berapa banyak yang ditagih."
+        "no_room": "Atur jam kerja dulu, lalu Anda akan melihat berapa banyak yang ditagih.",
+        "no_days": "Belum ada hari kerja dalam periode ini."
       },
       "missing": {
         "some": "Jam {count, plural, one {# orang} other {# orang}} belum lengkap untuk {first} sampai {last}, totalnya {hours}.",
-        "none": "Jam semua orang sudah tercatat."
+        "none": "Jam semua orang sudah tercatat.",
+        "no_room": "Atur jam kerja dulu, lalu Anda akan melihat jam siapa yang kurang.",
+        "no_days": "Belum ada hari kerja dalam periode ini."
       },
       "own_time": {
         "some": "{hours} dipakai untuk pekerjaan Anda sendiri, {percent} persen dari semua yang tercatat. Paling banyak untuk {name}.",
-        "none": "Semua jam Anda dipakai untuk klien."
+        "none": "Semua jam Anda dipakai untuk klien.",
+        "no_time": "Tidak ada yang mencatat waktu dalam periode ini."
       }
     },
     "note": {
@@ -82,11 +88,13 @@
     "scope": "Anda melihat {seen} dari {all} proyek.",
     "action": {
       "make_invoices": "Buat faktur",
-      "remind": "Kirim pengingat",
+      "see_late": "Lihat faktur yang terlambat",
       "make_client_report": "Buat laporan klien",
       "open_plan": "Buka perencanaan",
       "see_time": "Lihat waktu mereka",
-      "see_own_time": "Lihat waktu Anda"
+      "see_own_time": "Lihat waktu Anda",
+      "make_budget": "Buat anggaran",
+      "set_hours": "Atur jam kerja"
     },
     "column": {
       "budget": "Anggaran",
@@ -148,7 +156,7 @@
       "add": "Tambah klien"
     },
     "room_line": "Garis tipis menunjukkan jam kerja mereka.",
-    "reviews": "Yang mereka setujui",
+    "reviews": "Menunggu tinjauan mereka",
     "milestones": "Tonggak yang tercapai",
     "change": "Ubah",
     "download": "Ekspor CSV",

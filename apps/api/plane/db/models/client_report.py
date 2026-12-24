@@ -83,8 +83,7 @@ class ClientReport(BaseModel):
 
     @classmethod
     def readable_by(cls, user, slug):
-        """Admins open every report. A member opens the ones that are only about budgets they own."""
-        from plane.db.models import Budget, BudgetState
+        """Admins open every report. A member opens the ones that are only about ``budgets_of`` them."""
         from plane.utils.money import Money
 
         money, reports = Money(user, slug), cls.objects.filter(workspace__slug=slug)
@@ -92,9 +91,18 @@ class ClientReport(BaseModel):
             return reports
         if not money.sees_some:
             return reports.none()
-        owned = Budget.objects.filter(workspace__slug=slug, owner=user).exclude(state=BudgetState.PROPOSED)
-        ids = [str(budget_id) for budget_id in owned.values_list("id", flat=True)]
+        ids = [str(budget_id) for budget_id in cls.budgets_of(user, slug).values_list("id", flat=True)]
         return reports.filter(is_whole_client=False, budget_ids__contained_by=ids).exclude(budget_ids=[])
+
+    @staticmethod
+    def budgets_of(user, slug):
+        """What a member's report can be about: budgets they own. It has the work of those projects in it, so they
+        have to be on the project too."""
+        from plane.db.models import Budget, BudgetState
+        from plane.utils.time_tracking import team_project_ids
+
+        owned = Budget.objects.filter(workspace__slug=slug, owner=user).exclude(state=BudgetState.PROPOSED)
+        return owned.filter(Q(project=None) | Q(project__in=team_project_ids(user, slug)))
 
     def webhook_data(self):
         """No text and no numbers."""

@@ -60,7 +60,13 @@ function ReportRow(props: TRowProps) {
 
   return (
     <li className="flex break-inside-avoid items-start gap-2 py-3">
-      <div className={cn("flex min-w-0 flex-1 flex-col gap-3", isHidden && "opacity-50")}>
+      <div
+        className={cn(
+          "flex min-w-0 flex-1 flex-col gap-3",
+          // Someone still reads it to decide, so it's grey and not see-through
+          isHidden && "**:text-tertiary!"
+        )}
+      >
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
           <div className="flex min-w-0 flex-1 basis-48 flex-col gap-0.5">
             <span className={cn("text-body-sm-medium break-words text-primary", isHidden && "line-through")}>
@@ -265,12 +271,15 @@ function PartRows({ part, ...shared }: TShared & { part: TClientReportPart }) {
   return <WorkRows part={part} {...shared} />;
 }
 
+/** Finished work and milestones have their own dates. */
+const ABOUT_NOW: ReadonlySet<TClientReportPart["key"]> = new Set(["coming", "reviews", "hours", "invoices"]);
+
 type Props = TShared & {
   content: TClientReportContent;
   /** The logo of the agency */
   logo: ReactNode;
-  /** When the invoices looked like this, in a report that doesn't change anymore. */
-  asOf?: string;
+  /** The day it was made. What's coming, hours and invoices are about that day, whatever the period. */
+  asOf: string | undefined;
   /** In place of the text, while someone writes it. */
   textField?: ReactNode;
   /** Said when there are no parts. */
@@ -305,7 +314,7 @@ export function ReportBody(props: Props) {
           <h2 className="break-after-avoid text-body-md-semibold text-primary">
             {t(`client_reports.part.${part.key}`)}
           </h2>
-          {part.key === "invoices" && asOf && (
+          {ABOUT_NOW.has(part.key) && asOf && (
             <p className="text-caption-md-regular text-tertiary">
               {t("client_reports.body.as_of", { date: formatDay(asOf) })}
             </p>

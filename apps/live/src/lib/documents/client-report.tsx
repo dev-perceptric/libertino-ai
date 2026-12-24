@@ -14,6 +14,7 @@ import { DocumentHeading, DocumentPage, INK, LineTable } from "./parts";
 import type { TColumn } from "./parts";
 import { CLIENT_REPORT_TEXTS } from "./texts/client-report";
 import type { TClientReportTexts } from "./texts/client-report";
+import { REPORT_TEXTS } from "./texts/report";
 import { currencySchema, daySchema, decimalSchema } from "./types";
 import type { TBodyProps, TDocumentTemplate } from "./types";
 
@@ -84,6 +85,8 @@ const schema = z.strictObject({
       things("invoices", invoiceSchema),
     ])
   ),
+  /** The day it was made. Some parts are about that day, whatever the period */
+  as_of: daySchema.optional(),
   /** Only on a draft */
   is_draft: z.boolean().optional(),
 });
@@ -120,12 +123,22 @@ const days = (first: string, last: string, format: TFormat): string =>
 
 const cell = (...lines: (string | undefined)[]): string => lines.filter(Boolean).join("\n");
 
+/** Finished work and milestones have their own dates. */
+const ABOUT_NOW: ReadonlySet<TPart["key"]> = new Set(["coming", "reviews", "hours", "invoices"]);
+
+type TPartProps = { title: string; about?: string; more?: string; children: ReactNode };
+
 /** A heading that never stands alone at the bottom of a page. */
-const Part = ({ title, more, children }: { title: string; more?: string; children: ReactNode }) => (
+const Part = ({ title, about, more, children }: TPartProps) => (
   <View style={styles.part}>
     <Text style={styles.heading} minPresenceAhead={60}>
       {title}
     </Text>
+    {about ? (
+      <Text style={styles.muted} minPresenceAhead={50}>
+        {about}
+      </Text>
+    ) : null}
     {children}
     {more ? <Text style={styles.more}>{more}</Text> : null}
   </View>
@@ -219,6 +232,8 @@ const tableOf = (part: Exclude<TPart, { key: "hours" }>, { format, text }: TShar
 const Body = ({ data, ...look }: TBodyProps<TReport>) => {
   const text = CLIENT_REPORT_TEXTS[look.language];
   const shared = { ...look, text };
+  const asOf = data.as_of && REPORT_TEXTS[look.language].as_of.replace("{date}", look.format.date(data.as_of));
+  const getAbout = (key: TPart["key"]) => (ABOUT_NOW.has(key) ? asOf : undefined);
   return (
     <DocumentPage style={look.style} language={look.language}>
       <DocumentHeading style={look.style} title={text.title.replace("{client}", () => data.client)}>
@@ -228,7 +243,7 @@ const Body = ({ data, ...look }: TBodyProps<TReport>) => {
       {data.parts.map((part) => {
         if (part.key === "hours") {
           return (
-            <Part key={part.key} title={text.hours}>
+            <Part key={part.key} title={text.hours} about={getAbout(part.key)}>
               {part.budgets.map((budget, index) => (
                 <Hours key={index} {...shared} budget={budget} />
               ))}
@@ -240,6 +255,7 @@ const Body = ({ data, ...look }: TBodyProps<TReport>) => {
           <Part
             key={part.key}
             title={text[part.key]}
+            about={getAbout(part.key)}
             more={part.more ? text.more.replace("{count}", String(part.more)) : undefined}
           >
             <LineTable style={look.style} columns={columns} rows={rows} />

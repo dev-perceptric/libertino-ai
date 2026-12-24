@@ -29,7 +29,8 @@
       "empty_filter": "Hier zijn geen rapporten.",
       "no_clients": "Voeg eerst een klant toe, dan kun je er een rapport voor maken.",
       "failed": "We konden de rapporten niet laden",
-      "empty_client": "Kies een maand, dan vullen wij het werk, de uren en de facturen in. Jij controleert het voordat het de deur uit gaat."
+      "empty_client": "Kies een maand, dan vullen wij het werk, de uren en de facturen in. Jij controleert het voordat het de deur uit gaat.",
+      "not_yours": "Je kunt rapporten maken over budgetten van jezelf, in projecten waar je in zit. Vraag een beheerder om de andere."
     },
     "make": {
       "action": "Klantrapport maken",
@@ -59,7 +60,7 @@
       "text_placeholder": "Hoi! Dit hebben we deze maand gedaan.",
       "text_about": "Iedereen bij {client} leest dit, ook mensen die niet over facturen gaan.",
       "parts": "Wat erin staat",
-      "part_empty": "Niets in deze periode",
+      "part_empty": "Niets wat je klant kan zien in deze periode",
       "hide_item": "{name} verbergen",
       "hidden_count": "{count, plural, one {# onderdeel verborgen} other {# onderdelen verborgen}}",
       "see_as": "Bekijk als",

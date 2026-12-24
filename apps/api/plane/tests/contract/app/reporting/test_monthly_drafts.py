@@ -173,6 +173,24 @@ class TestWhoHears:
         assert run("2027-01-04T09:20") == 1
         assert ClientReport.objects.get().owner == admin.user
 
+    def test_a_report_of_someone_else_about_their_budgets(self, admin, omar, switched_on, make_report, run):
+        """Omar's is about his own budget only. The whole client still needs one."""
+        make_report(omar)
+        assert run("2027-01-04T09:20") == 1
+        made = ClientReport.objects.get(is_whole_client=True)
+        assert (made.owner, made.is_by_itself) == (admin.user, True)
+        assert run("2027-01-04T10:20") == 0
+
+    def test_a_draft_about_their_budgets_comes_once(self, admin, omar, bakery, switched_on, make_report, run):
+        settings_of(admin, bakery, person_id=str(omar.user.id))
+        # One about the whole client says nothing about what Omar still has to write
+        make_report()
+        assert run("2027-01-04T09:20") == 1
+        mine = ClientReport.objects.get(is_whole_client=False)
+        assert run("2027-01-04T10:20") == 0
+        assert omar.call("delete", f"client-reports/{mine.id}/").status_code == 204
+        assert run("2027-01-04T11:20") == 0
+
     def test_nobody_picked(self, admin, bakery, switched_on, run):
         settings_of(admin, bakery, person_id=None)
         assert run("2027-01-04T09:20") == 1

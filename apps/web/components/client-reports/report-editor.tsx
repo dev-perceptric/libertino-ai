@@ -25,7 +25,7 @@ import { CloseOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import type { TClientReport, TClientReportChange, TClientReportContent, TClientReportCopy } from "@plane/types";
 // components
-import { useDuration } from "@/components/time-tracking/helper";
+import { today, useDuration } from "@/components/time-tracking/helper";
 import { WorkspaceLogo } from "@/components/workspace/logo";
 // hooks
 import { useElementWidth } from "@/hooks/use-element-width";
@@ -196,6 +196,7 @@ export function ReportEditor(props: Props) {
           <ReportBody
             content={getCopy(withChoices(report, hidden, parts), copy)}
             logo={<WorkspaceLogo logo={logo} name={content.agency} />}
+            asOf={today()}
             textField={<TextField client={client} text={text} />}
             empty={content.parts.length ? t("client_reports.body.nothing") : t("client_reports.editor.nothing")}
             onToggle={toggle}

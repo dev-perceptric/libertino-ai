@@ -29,7 +29,8 @@
       "empty_filter": "Nu sunt rapoarte aici.",
       "no_clients": "Adăugați mai întâi un client și îi puteți face un raport.",
       "failed": "Nu am putut încărca rapoartele",
-      "empty_client": "Alegeți o lună, iar noi completăm munca, orele și facturile. Dvs. verificați înainte să plece."
+      "empty_client": "Alegeți o lună, iar noi completăm munca, orele și facturile. Dvs. verificați înainte să plece.",
+      "not_yours": "Puteți face rapoarte despre bugetele dvs., în proiectele din care faceți parte. Pentru celelalte, cereți unui administrator."
     },
     "make": {
       "action": "Creează raport pentru client",
@@ -59,7 +60,7 @@
       "text_placeholder": "Bună! Iată ce am făcut luna aceasta.",
       "text_about": "Toți cei de la {client} citesc asta, chiar și cei care nu se ocupă de facturi.",
       "parts": "Ce conține",
-      "part_empty": "Nimic în această perioadă",
+      "part_empty": "Nimic din ce poate vedea clientul în această perioadă",
       "hide_item": "Ascunde {name}",
       "hidden_count": "{count, plural, one {# element ascuns} few {# elemente ascunse} other {# de elemente ascunse}}",
       "see_as": "Vedeți ca",

@@ -29,7 +29,8 @@
       "empty_filter": "Không có báo cáo nào ở đây.",
       "no_clients": "Hãy thêm khách hàng trước, rồi bạn có thể tạo báo cáo cho họ.",
       "failed": "Chúng tôi không tải được các báo cáo",
-      "empty_client": "Chọn một tháng, chúng tôi sẽ điền công việc, giờ và hóa đơn. Bạn kiểm tra trước khi gửi đi."
+      "empty_client": "Chọn một tháng, chúng tôi sẽ điền công việc, giờ và hóa đơn. Bạn kiểm tra trước khi gửi đi.",
+      "not_yours": "Bạn có thể tạo báo cáo về các ngân sách của mình, trong những dự án bạn tham gia. Hãy hỏi quản trị viên về phần còn lại."
     },
     "make": {
       "action": "Tạo báo cáo cho khách hàng",
@@ -59,7 +60,7 @@
       "text_placeholder": "Xin chào! Đây là những gì chúng tôi đã làm tháng này.",
       "text_about": "Mọi người ở {client} đều đọc phần này, kể cả người không phụ trách hóa đơn.",
       "parts": "Nội dung báo cáo",
-      "part_empty": "Không có gì trong khoảng thời gian này",
+      "part_empty": "Không có gì khách hàng của bạn xem được trong khoảng thời gian này",
       "hide_item": "Ẩn {name}",
       "hidden_count": "{count, plural, one {# mục bị ẩn} other {# mục bị ẩn}}",
       "see_as": "Xem với vai trò",

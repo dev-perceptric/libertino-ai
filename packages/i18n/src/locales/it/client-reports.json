@@ -29,7 +29,8 @@
       "empty_filter": "Qui non ci sono report.",
       "no_clients": "Aggiunga prima un cliente, poi potrà creare un report per lui.",
       "failed": "Non siamo riusciti a caricare i report",
-      "empty_client": "Scelga un mese, e noi inseriamo lavoro, ore e fatture. Lei controlla prima che parta."
+      "empty_client": "Scelga un mese, e noi inseriamo lavoro, ore e fatture. Lei controlla prima che parta.",
+      "not_yours": "Può creare report sui budget di cui è responsabile, nei progetti di cui fa parte. Per gli altri chieda a un amministratore."
     },
     "make": {
       "action": "Crea un report per il cliente",
@@ -59,7 +60,7 @@
       "text_placeholder": "Buongiorno! Ecco che cosa abbiamo fatto questo mese.",
       "text_about": "In {client} lo leggono tutti, anche chi non si occupa delle fatture.",
       "parts": "Che cosa contiene",
-      "part_empty": "Niente in questo periodo",
+      "part_empty": "Niente che il Suo cliente possa vedere in questo periodo",
       "hide_item": "Nascondi {name}",
       "hidden_count": "{count, plural, one {# elemento nascosto} many {# elementi nascosti} other {# elementi nascosti}}",
       "see_as": "Vedi come",
