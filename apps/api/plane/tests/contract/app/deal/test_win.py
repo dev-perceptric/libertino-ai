@@ -20,6 +20,7 @@ from plane.db.models import (
     DealMove,
     DealStep,
     Notification,
+    RecordActivity,
     Service,
     TimeEntry,
     WorkItemService,
@@ -86,22 +87,28 @@ class TestWinning:
         past = make_client("Old Mill", stage="past")
         assert win(admin, make_deal(admin, past)).data["client"]["stage"] == "past"
 
-    def test_an_open_proposal_asks_first(self, mia, make_deal, monkeypatch):
-        deal, closed = make_deal(mia), []
-        monkeypatch.setattr(deal_changes.proposals, "open_proposal", lambda deal: {"id": "1", "number": "PRO-0001"})
-        monkeypatch.setattr(deal_changes.proposals, "close_proposals", lambda deal, by: closed.append(by))
+    def test_an_open_proposal_asks_first(self, mia, make_deal, version_of):
+        deal = make_deal(mia)
+        row = Deal.objects.get()
+        version_of(row, 1, state="declined")
+        proposal, draft = version_of(row, 2, state="sent"), version_of(row, 3)
         response = win(mia, deal)
         assert (response.status_code, response.data) == (
             409,
             {
                 "code": "proposal_open",
                 "error": "The proposal is still open. Winning the deal closes it.",
-                "proposal": {"id": "1", "number": "PRO-0001"},
+                "proposal": {"id": str(proposal.id), "number": "PRO-0001", "version": 2, "title": "New website"},
             },
         )
-        assert (Budget.objects.get().state, closed) == ("proposed", [])
+        proposal.refresh_from_db()
+        assert (Budget.objects.get().state, proposal.state) == ("proposed", "sent")
         assert win(mia, deal, closes_proposal=True).status_code == 200
-        assert closed == [mia.user]
+        for version, state in ((proposal, "closed"), (draft, "draft")):
+            version.refresh_from_db()
+            assert version.state == state
+        closed = RecordActivity.objects.get(record_type="proposal")
+        assert (closed.record_id, closed.verb, closed.actor) == (proposal.id, "closed", mia.user)
 
     def test_twice(self, mia, make_deal):
         deal = make_deal(mia)

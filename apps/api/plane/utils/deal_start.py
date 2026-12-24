@@ -55,6 +55,7 @@ from plane.utils.modules import module_on
 from plane.utils.project_template_jobs import BROKEN, clean_name, make_job
 from plane.utils.project_template_store import content_of, language_of
 from plane.utils.project_templates import TemplateError
+from plane.utils.proposals import agreed_start
 from plane.utils.time_tracking import admin_project_ids, is_workspace_admin, team_project_ids
 
 MAX_YEARS_AHEAD = 10
@@ -89,8 +90,8 @@ def start_choices(deal, *, by, starts_on=None) -> dict:
     """What the form can be filled in with."""
     workspace, client, budget = deal.workspace, deal.client, deal.budget
     is_fixed = _is_first_day_fixed(budget)
-    # Someone can have picked it on the budget already
-    starts_on = (not is_fixed and starts_on) or budget.starts_on or today_in(workspace)
+    # Someone can have picked it on the budget already, and the client can have agreed to one
+    starts_on = (not is_fixed and starts_on) or budget.starts_on or agreed_start(deal) or today_in(workspace)
     projects, theirs = usable_projects(deal, by), set(client.company_projects.values_list("project_id", flat=True))
     runs = _run_by(by, workspace)
     lead = deal.owner if deal.owner and team_of(workspace).filter(member=deal.owner).exists() else by

@@ -34,7 +34,7 @@ class Series:
 SERIES = {
     "invoice": Series("INV", "billing", "Invoices", in_use=True),
     "credit_note": Series("CN", "billing", "Credit notes", has_year=True, restarts_yearly=True, in_use=True),
-    "proposal": Series("PRO", "sales", "Proposals"),
+    "proposal": Series("PRO", "sales", "Proposals", in_use=True),
     "expense": Series("EXP", "budgets", "Expenses", in_use=True),
     "budget": Series("BUD", "budgets", "Budgets", in_use=True),
 }

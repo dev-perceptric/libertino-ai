@@ -11,6 +11,7 @@ from .automations import urlpatterns as automation_urls
 from .cycle import urlpatterns as cycle_urls
 from .contact import urlpatterns as contact_urls
 from .deal import urlpatterns as deal_urls
+from .proposal import urlpatterns as proposal_urls
 from .team_note import urlpatterns as team_note_urls
 from .dashboard import urlpatterns as dashboard_urls
 from .estimate import urlpatterns as estimate_urls
@@ -63,6 +64,7 @@ urlpatterns = [
     *cycle_urls,
     *contact_urls,
     *deal_urls,
+    *proposal_urls,
     *team_note_urls,
     *dashboard_urls,
     *estimate_urls,

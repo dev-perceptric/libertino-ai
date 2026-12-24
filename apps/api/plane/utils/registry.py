@@ -31,6 +31,7 @@ PORTAL_SECTIONS = [  # fn(companies, contacts) -> str | None
     "plane.utils.shared_pages.documents_section",
     "plane.utils.portal_budget.budget_section",
     "plane.utils.portal_invoices.invoices_section",
+    "plane.utils.portal_proposals.proposals_section",
 ]
 INVOICE_SOURCES = [  # InvoiceSource classes
     "plane.utils.invoice_sources.Hours",
@@ -56,6 +57,7 @@ PERSON_DATA = [  # PersonData classes: what's kept about people outside the team
     "plane.utils.person_data.DocumentData",
     "plane.utils.person_data.InvoiceData",
     "plane.utils.person_data.TraceData",
+    "plane.utils.proposal_data.ProposalData",
 ]
 FINISH_CHECKS = [  # FinishCheck classes: what's still open when a budget is finished
     "plane.utils.finishing.RunningTimers",

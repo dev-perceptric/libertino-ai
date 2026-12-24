@@ -40,6 +40,8 @@ export type TFormat = {
   number(value: string): string;
   /** The day in `iso`, whatever the time zone */
   date(iso: string): string;
+  /** The day and time in `iso`, in the timezone it's written in */
+  moment(iso: string): string;
 };
 
 // No font has the narrow space, and only the Japanese one has the wide yen: a line could end after it
@@ -72,6 +74,18 @@ export const formatFor = (language: string): TFormat => {
         new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(
           new Date(`${iso.slice(0, 10)}T00:00:00Z`)
         )
+      ),
+    moment: (iso) =>
+      clean(
+        new Intl.DateTimeFormat(locale, {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          timeZoneName: "short",
+          timeZone: /[+-]\d{2}:\d{2}$/.exec(iso)?.[0] ?? "UTC",
+        }).format(new Date(iso))
       ),
   };
 };
