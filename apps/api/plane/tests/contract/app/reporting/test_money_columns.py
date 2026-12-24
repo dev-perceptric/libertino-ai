@@ -204,7 +204,8 @@ class TestClientsAndProjects:
         assert answer["totals"]["earned"] == BOTH
         assert answer["chart"]["others"] == [{"currency": "EUR", "amount": "800.00"}]
         by_name = {row["name"]: row["value"] for row in answer["chart"]["rows"]}
-        assert by_name == {"Lumen": 4400.0, "Harbor": 3100.0, "Bakery": 2600.0, "Fjord": 0}
+        # Fjord pays in euros only, so it's in the others and not a bar of nothing
+        assert by_name == {"Lumen": 4400.0, "Harbor": 3100.0, "Bakery": 2600.0}
 
     def test_a_group_of_projects(self, admin, agency):
         by_lead = {**PROJECTS, "groups": ["project_lead"], "columns": ["projects", "earned"]}
