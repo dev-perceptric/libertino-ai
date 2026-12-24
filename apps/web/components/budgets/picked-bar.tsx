@@ -19,8 +19,10 @@ export function PickedBar(props: { count: number; children: ReactNode; onClear: 
       <span role="status" className="me-auto text-body-sm-medium text-primary">
         {t("expenses.picked", { count })}
       </span>
-      <Button variant="ghost" size="md" stretch="auto" label={t("budgets.cancel")} onClick={onClear} />
-      {children}
+      <span className="flex flex-wrap items-center gap-1">
+        <Button variant="ghost" size="md" stretch="auto" label={t("budgets.cancel")} onClick={onClear} />
+        {children}
+      </span>
     </div>
   );
 }

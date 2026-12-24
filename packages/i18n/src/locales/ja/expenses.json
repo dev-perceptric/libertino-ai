@@ -74,7 +74,7 @@
       "what": "経費",
       "person": "購入者",
       "amount": "金額",
-      "billed": "クライアント支払額",
+      "billed": "請求額",
       "everyone": "全員",
       "without_tax": "税抜",
       "totals": "支出{spent}、うちクライアント支払分{billed}",
