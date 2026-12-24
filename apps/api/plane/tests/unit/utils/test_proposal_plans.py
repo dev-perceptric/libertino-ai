@@ -128,11 +128,10 @@ class TestAYes:
         assert (amounts(line), [part.share for part in parts(line)]) == (expected, shares)
 
     def test_nothing_changed(self, shop):
-        ids = [part.id for part in parts(line_of(shop))]
-        RecordActivity.objects.all().delete()
+        ids, before = [part.id for part in parts(line_of(shop))], RecordActivity.objects.count()
         assert put_back(shop, kept(shop)) is None
         assert [part.id for part in parts(line_of(shop))] == ids
-        assert not RecordActivity.objects.exists()
+        assert RecordActivity.objects.count() == before
 
     def test_only_the_plan_changed(self, shop):
         snapshot = kept(shop)
@@ -258,9 +257,9 @@ class TestAYes:
         by, snapshot = UserFactory(), kept(shop)
         for actor in (None, by):
             plan(line_of(shop), *HALVES)
-            RecordActivity.objects.all().delete()
+            before = set(RecordActivity.objects.values_list("id", flat=True))
             put_back(shop, snapshot, by=actor)
-            row = RecordActivity.objects.get()
+            row = RecordActivity.objects.exclude(id__in=before).get()
             assert (row.field, row.is_money, row.actor_id) == ("line_payment_plan", True, actor and actor.id)
             assert row.old_value["value"] == "Part 1 4000.00, Part 2 4000.00"
             assert row.new_value["value"] == "Part 1 4000.00, Part 2 2000.00, Part 3 2000.00"
@@ -356,9 +355,7 @@ class TestThePage:
         assert (price["total"], price["plan"][0]["amount"]) == ("14520.00", "4000.00")
 
     def test_lines_in_the_order_of_the_page(self):
-        deal = offer(
-            {**SHOP, "name": "Site", "section": "Build"}, {**SHOP, "name": "Logo", "section": "Brand"}, SHOP
-        )
+        deal = offer({**SHOP, "name": "Site", "section": "Build"}, {**SHOP, "name": "Logo", "section": "Brand"}, SHOP)
         turn_on(deal.workspace, "billing")
         for line in deal.budget.services.all():
             plan(line, *HALVES)

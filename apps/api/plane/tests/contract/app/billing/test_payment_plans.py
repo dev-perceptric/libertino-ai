@@ -21,7 +21,7 @@ from plane.tests.contract.app.billing.test_payment_account import southside  # n
 from plane.tests.contract.app.billing.test_payments import at_once
 from plane.tests.contract.app.budget.conftest import Person
 from plane.utils.modules import turn_off, turn_on
-from plane.utils.payment_plans import make_part_draft, on_milestone, plan_parts, split_price
+from plane.utils.payment_plans import kept_plans, make_part_draft, on_milestone, split_price
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -285,13 +285,13 @@ class TestWhoMay:
         assert noor.call("put", site.path, {"parts": PARTS}).status_code == 403
         # Nobody bills what wasn't agreed yet
         assert site.click().status_code == 404
-        parts = plan_parts(Budget.objects.get(pk=site.id))
-        assert [(part["text"], part["percent"], part["amount"]) for part in parts] == [
+        parts = kept_plans(Budget.objects.get(pk=site.id), [site.line_id])[site.line_id]
+        assert [(part["text"], part["share"], part["amount"]) for part in parts] == [
             ("At the start", "50.00", "3000.00"),
             ("Design", "25.00", "1500.00"),
             ("Launch", "25.00", "1500.00"),
         ]
-        assert parts[0]["due"] == {"when": "click", "on": None, "milestone": None}
+        assert [parts[0][name] for name in ("when", "on", "milestone_id")] == ["click", None, None]
         Budget.objects.filter(pk=site.id).update(state="active")
         assert len(site.plan()["parts"]) == 3
 

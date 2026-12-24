@@ -85,16 +85,24 @@ def split_price(price: Decimal, shares: Sequence[Decimal] | int, currency) -> li
     return [*parts[:-1], price - sum(parts[:-1], ZERO)]
 
 
+def price_to_split(service) -> Decimal | None:
+    """What the parts have to add up to. None: this line can't have a plan now."""
+    if service.billing != Billing.FIXED or service.budget.kind == BudgetKind.RETAINER:
+        return None
+    line = LineSums(service)
+    return line.agreed if has_price(line) and line.agreed else None
+
+
 def price_of(service) -> Decimal:
-    """What the parts have to add up to. Refuses a line that can't have a plan."""
+    """The same, and a line that can't have a plan is refused."""
     if service.billing != Billing.FIXED:
         raise InvoiceRefusal("Only a fixed price can have a payment plan.")
     if service.budget.kind == BudgetKind.RETAINER:
         raise InvoiceRefusal("This is a fee that comes back. Set up its invoices under Invoices.")
-    line = LineSums(service)
-    if not has_price(line) or not line.agreed:
+    price = price_to_split(service)
+    if price is None:
         raise InvoiceRefusal("Fill in the price of this line first.")
-    return line.agreed
+    return price
 
 
 def missing_text(price, difference, currency) -> str:
@@ -158,24 +166,68 @@ def part_state(part, today) -> str:
     return PAID if invoice.state == InvoiceState.PAID else SENT
 
 
-def plan_parts(budget) -> list[dict]:
-    """The plan of a budget for a proposal: what's paid when. Nothing about invoices is in it."""
-    services = {service.id: service for service in budget.services.all()}
-    plans = plans_of([key for key, service in services.items() if service.billing == Billing.FIXED])
+# What a proposal keeps
+
+
+def kept_plans(budget, service_ids) -> dict[str, list[dict]]:
+    """The plans of these lines as plain JSON, by the id of the line. All of them, also of a line that can't have one
+    now. A milestone that's gone from the project of this budget is None, and its part still waits for one."""
+    found = defaultdict(list)
+    if service_ids:
+        for part in PaymentPlanPart.objects.filter(service__in=service_ids).select_related("milestone"):
+            milestone = milestone_of(part)
+            is_there = milestone is not None and milestone.project_id == budget.project_id
+            found[str(part.service_id)].append(
+                {
+                    "text": part.text,
+                    "share": None if part.share is None else f"{part.share:.2f}",
+                    "amount": f"{part.amount:.2f}",
+                    "when": str(part.when),
+                    "on": part.on.isoformat() if part.on else None,
+                    "milestone_id": str(milestone.id) if is_there else None,
+                }
+            )
+    return dict(found)
+
+
+def put_plans_back(budget, wanted: list[tuple[Service, list[dict]]], *, by) -> None:
+    """Make rows from ``kept_plans`` the plans of these lines again, word for word and to the cent.
+
+    Nothing is worked out or refused: this is what a client agreed to, whatever the line became since. Only an open
+    deal gets here, so no part is on an invoice. A plan that's the same already isn't touched. ``by`` is None when the
+    client did it. The caller looked up the milestones.
+    """
+    now = kept_plans(budget, [service.id for service, _ in wanted])
+    changed = [(service, now.get(str(service.id), []), rows) for service, rows in wanted]
+    changed = [(service, old, rows) for service, old, rows in changed if old != rows]
+    if not changed:
+        return
+    PaymentPlanPart.objects.filter(service__in=[service.id for service, *_ in changed]).delete(soft=False)
+    changes, new = [], []
+    for service, old, rows in changed:
+        before, after = (_from_rows(service, some, by) for some in (old, rows))
+        new += after
+        changes.append(_plan_change(service, _in_words(before), _in_words(after)))
+    # In one go, and without the person who's signed in: that can be the client
+    PaymentPlanPart.objects.bulk_create(new)
+    record_changes(budget, changes, actor=by)
+
+
+def _from_rows(service, rows, by) -> list[PaymentPlanPart]:
     return [
-        {
-            "service_id": str(service_id),
-            "text": part.text,
-            "percent": None if part.share is None else f"{part.share:.2f}",
-            "amount": str(round_money(part.amount, budget.currency)),
-            "due": {
-                "when": str(part.when),
-                "on": part.on.isoformat() if part.on else None,
-                "milestone": milestone.name if (milestone := milestone_of(part)) else None,
-            },
-        }
-        for service_id in services
-        for part in plans.get(service_id, ())
+        PaymentPlanPart(
+            workspace_id=service.budget.workspace_id,
+            service=service,
+            sort_order=position,
+            created_by=by,
+            text=row["text"],
+            share=None if row["share"] is None else Decimal(row["share"]),
+            amount=Decimal(row["amount"]),
+            when=row["when"],
+            on=row["on"],
+            milestone_id=row["milestone_id"],
+        )
+        for position, row in enumerate(rows, start=1)
     ]
 
 
@@ -295,9 +347,12 @@ def save_plan(service, parts: list[dict], *, by) -> None:
         part.save(created_by_id=by.id if by and part._state.adding else None)
     after = _in_words(new)
     if before != after:
-        about = about_line(service)
-        change = Change("line_payment_plan", {**about, "value": before}, {**about, "value": after}, is_money=True)
-        record_changes(service.budget, [change], actor=by)
+        record_changes(service.budget, [_plan_change(service, before, after)], actor=by)
+
+
+def _plan_change(service, before: str, after: str) -> Change:
+    about = about_line(service)
+    return Change("line_payment_plan", {**about, "value": before}, {**about, "value": after}, is_money=True)
 
 
 def plan_moved(line) -> None:

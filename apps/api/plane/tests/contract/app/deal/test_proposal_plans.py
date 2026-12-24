@@ -229,6 +229,15 @@ class TestTheYes:
         assert signed_in(proposal).status_code == 200
         assert amounts() == []
 
+    def test_a_yes_that_changes_nothing_says_so_before(self, mia, shop, cleo, sent, signed_in, design):
+        """Its milestone went, and no yes brings that back. The amounts are still what they read."""
+        plan(mia, shop, when="milestone", milestone_id=str(design.id))
+        proposal = sent(shop, [cleo])
+        design.delete()
+        assert mia.ok("get", url(proposal))["has_changed"] is False
+        assert signed_in(proposal).status_code == 200
+        assert mia.ok("get", url(proposal))["answer"]["prices_back"] is False
+
     @pytest.mark.parametrize("how", ["deleted", "for good", "another project"])
     def test_a_milestone_that_is_gone(self, mia, shop, cleo, sent, signed_in, design, make_project, how):
         plan(mia, shop, when="milestone", milestone_id=str(design.id))
@@ -331,9 +340,11 @@ class TestWhoReadsIt:
         plan(mia, shop)
         proposal = sent(shop, [cleo])
         guest = person(role=5, projects=[web], name="Gina")
-        for someone, status in ((noor, 404), (no_money, 403), (guest, 403)):
-            assert someone.call("get", url(proposal)).status_code == status
-            for call in (("get", path_of(shop), None), ("put", path_of(shop), parts_of())):
+        for someone in (noor, no_money, guest):
+            for call in (
+                ("get", url(proposal), None),
+                *((method, path_of(shop), parts_of()) for method in ("get", "put", "delete")),
+            ):
                 assert someone.call(*call).status_code in (403, 404)
         DealMember.objects.create(deal=shop, user=noor.user)
         assert plan_in(noor.ok("get", url(proposal))["page"]) == READ
