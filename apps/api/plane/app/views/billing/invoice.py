@@ -206,11 +206,12 @@ class DraftSerializer(VersionSerializer):
     note = serializers.CharField(max_length=2000, allow_blank=True, required=False)
     # Empty: as the budgets say
     shows_hours = serializers.BooleanField(allow_null=True, required=False)
+    uses_credit = serializers.BooleanField(required=False)
     # Goes on every line, so the tax of each rate stays right
     discount = serializers.DecimalField(max_digits=5, decimal_places=2, min_value=0, max_value=100, required=False)
 
 
-DETAILS = ("date", "due_date", "reference", "po_number", "note", "shows_hours")
+DETAILS = ("date", "due_date", "reference", "po_number", "note", "shows_hours", "uses_credit")
 
 
 class InvoiceEndpoint(BillingBaseView):

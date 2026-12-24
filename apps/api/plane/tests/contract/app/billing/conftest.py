@@ -4,6 +4,10 @@
 
 """A workspace that's ready to send invoices, with short ways to make them."""
 
+import socket
+from datetime import date
+from decimal import Decimal
+
 import pytest
 
 # Loaded before any test sets the clock, or throttles would keep the clock of that test
@@ -23,9 +27,11 @@ from plane.tests.contract.app.budget.conftest import (  # noqa: F401
     web,
     ws as budget_ws,  # noqa: F401
 )
-from plane.db.models import BillingSettings, ClientCompany, ClientContact
+from plane.db.models import BillingSettings, ClientCompany, ClientContact, Invoice, InvoiceLine
 from plane.tests.contract.app.budget.test_portal_budget import contact  # noqa: F401
 from plane.tests.contract.app.test_document_app import files, live  # noqa: F401
+from plane.utils.invoice_sending import send
+from plane.utils.invoices import make_draft
 from plane.utils.modules import turn_on
 
 TODAY = "2026-12-22"
@@ -72,6 +78,50 @@ def with_details(client):
     ClientCompany.objects.filter(pk=client.pk).update(billing_address={**ADDRESS, "line1": "Oven 1"})
     email = f"books@{client.name.lower().replace(' ', '')}.test"
     return ClientContact.objects.create(company=client, name="Cleo Park", email=email, handles_invoices=True)
+
+
+@pytest.fixture(autouse=True)
+def nothing_leaves(monkeypatch):
+    """No test reaches another machine, Stripe least of all."""
+    connect = socket.create_connection
+
+    def only_here(address, *args, **kwargs):
+        if address[0] not in ("127.0.0.1", "localhost"):
+            raise AssertionError(f"A test wanted to reach {address[0]}")
+        return connect(address, *args, **kwargs)
+
+    monkeypatch.setattr(socket, "create_connection", only_here)
+
+
+def draft_with(client, total="1000.00", *, by, currency="USD", budget=None, **fields) -> Invoice:
+    """A draft with one typed line."""
+    draft = make_draft(client, currency, [], by=by)
+    for name, value in fields.items():
+        setattr(draft, name, value)
+    draft.save()
+    amount = Decimal(total)
+    InvoiceLine.objects.create(invoice=draft, budget=budget, text="Design", usual=amount, amount=amount)
+    return draft
+
+
+def send_draft(draft, *, by, total=None, due_date="2027-01-21", **fields) -> Invoice:
+    """Through the real sending, without an email."""
+    if total is None:
+        total = sum(draft.lines.values_list("amount", flat=True))
+    fields = {"how": "self", "due_date": date.fromisoformat(due_date), **fields}
+    invoice = send(draft.id, by=by, version=draft.version, total=Decimal(total), **fields)
+    return Invoice.objects.select_related("workspace", "client").get(pk=invoice.pk)
+
+
+@pytest.fixture
+def sent_invoice(admin, bakery, ready):  # noqa: F811
+    """Make an invoice for so much, and send it. The client is the bakery, unless you say another one."""
+
+    def make(client=None, total="1000.00", currency="USD", due_date="2027-01-21", budget=None, **fields):
+        draft = draft_with(client or bakery, total, by=admin.user, currency=currency, budget=budget, **fields)
+        return send_draft(draft, by=admin.user, due_date=due_date)
+
+    return make
 
 
 def sending(person, draft, **fields):  # noqa: F811

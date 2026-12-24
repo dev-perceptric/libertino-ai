@@ -20,7 +20,7 @@ from plane.utils.invoice_credits import left_of, pair_of
 from plane.utils.invoice_sending import what_is_missing
 from plane.utils.invoice_sources import Ledger, key_of
 from plane.utils.invoices import LiveDraft, LiveLine, follow, hide_names, stored_line
-from plane.utils.payments import settled
+from plane.utils.payments import credit_of, settled
 from plane.utils.portal_invoices import invoice_style, question_data
 
 
@@ -112,6 +112,12 @@ def invoice_data(invoice, money, today) -> dict:
         "po_number": invoice.po_number,
         "note": invoice.note,
         "shows_hours": invoice.shows_hours,
+        "uses_credit": invoice.uses_credit,
+        # It can come from invoices they can't open
+        "client_credit": amount_text(credit_of(invoice.client_id, invoice.currency), invoice.currency)
+        if money.sees_all
+        else None,
+        "paid_on": invoice.paid_on.isoformat() if invoice.paid_on else None,
         "content": content,
         "style": invoice_style(invoice),
         "lines": [line_data(line, invoice.currency, left.get(line.line.id)) for line in live.lines],

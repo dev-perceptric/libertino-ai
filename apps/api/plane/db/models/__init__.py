@@ -8,6 +8,8 @@ from .asset import FileAsset
 from .base import BaseModel
 from .budget import (
     Billing,
+    BillsAs,
+    BillsAt,
     Budget,
     BudgetKind,
     BudgetSection,

@@ -9,6 +9,7 @@ import logging
 import smtplib
 import time
 from datetime import timedelta
+from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 # Third party imports
@@ -136,7 +137,9 @@ def _mail(invoice, email, attachments):
     from plane.utils.invoices import money_words
 
     workspace, us = invoice.workspace, portal_settings_data(invoice.workspace)["name"]
-    amount = money_words(abs(invoice.total), invoice.currency)
+    # Credit came off already
+    to_pay = Decimal(invoice.content.get("to_pay") or invoice.total)
+    amount = money_words(abs(to_pay), invoice.currency)
     if invoice.is_credit:
         subject = f"Credit note {invoice.number} for invoice {invoice.credits.number}"
         heading, button = f"A credit note from {us}", "See the credit note"
@@ -145,7 +148,9 @@ def _mail(invoice, email, attachments):
         subject = f"Invoice {invoice.number} from {us}"
         heading, button = f"Your invoice from {us}", "See the invoice"
         due = invoice.due_date
-        body = f"{amount}, to pay by {day_name(due)}, {due.year}." if invoice.total else f"{amount}, nothing to pay."
+        body = f"{amount}, to pay by {day_name(due)}, {due.year}." if to_pay else f"{amount}, nothing to pay."
+        if invoice.total and not to_pay:
+            body = f"{money_words(invoice.total, invoice.currency)}, paid with your credit. There's nothing to pay."
         if invoice.replaces:
             body += f" It takes the place of invoice {invoice.replaces.number}, which is credited."
     _send(
