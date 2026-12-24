@@ -31,6 +31,11 @@
       "section": "Seção",
       "section_text": "Texto da seção {name}",
       "line": "Linha {name}",
+      "moved_time": "Tempo na linha {name}",
+      "finished_on": "Dia em que foi concluído",
+      "nothing_more_on": "Se algo mais será faturado",
+      "nothing_more_note": "Por que nada mais será faturado",
+      "client_sees_planned_hours": "Cliente vê as horas planejadas",
       "other": "Outra coisa"
     },
     "line": {
@@ -53,6 +58,12 @@
       "is_closed": "Registro de tempo em {name}",
       "correction": "Horas de {name} levadas para {period}",
       "correction_note": "Motivo da correção de {name} em {period}"
-    }
+    },
+    "line_added": "{name} adicionou a linha {line}",
+    "line_removed": "{name} tirou a linha {line} deste orçamento",
+    "moved": "{name} moveu {things} para a linha {line}",
+    "moved_entries": "{count, plural, one {# registro} many {# registros} other {# registros}} ({hours})",
+    "moved_expenses": "{count, plural, one {# despesa} many {# despesas} other {# despesas}}",
+    "nothing_more": "nada mais a partir de {date}"
   }
 }

@@ -31,6 +31,11 @@
       "section": "섹션",
       "section_text": "{name} 섹션의 내용",
       "line": "{name}",
+      "moved_time": "{name} 항목의 시간",
+      "finished_on": "완료한 날",
+      "nothing_more_on": "추가 청구 여부",
+      "nothing_more_note": "더 청구하지 않는 이유",
+      "client_sees_planned_hours": "고객에게 계획된 시간 표시",
       "other": "다른 내용"
     },
     "line": {
@@ -53,6 +58,12 @@
       "is_closed": "{name}의 시간 기록",
       "correction": "{period}(으)로 넘어온 {name}의 시간",
       "correction_note": "{period} {name} 수정 이유"
-    }
+    },
+    "line_added": "{name} 님이 {line} 항목을 추가했습니다",
+    "line_removed": "{name} 님이 이 예산에서 {line} 항목을 뺐습니다",
+    "moved": "{name} 님이 {things}을 {line} 항목으로 옮겼습니다",
+    "moved_entries": "{count, plural, other {기록 #건}}({hours})",
+    "moved_expenses": "{count, plural, other {비용 #건}}",
+    "nothing_more": "{date}부터 청구 없음"
   }
 }

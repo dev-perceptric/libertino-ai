@@ -1,0 +1,85 @@
+{
+  "budget_actions": {
+    "finish": "完成預算",
+    "reopen": "重新開啟",
+    "check_again": "再次檢查",
+    "still_open": "尚未結束",
+    "blocks": "請先處理",
+    "nothing_open": "沒有未結束的事項。",
+    "open_more": "另有 {count, number} 項",
+    "open_all": "檢視全部",
+    "open": {
+      "timers": "{count, plural, other {# 個計時器}}正在執行",
+      "expenses": "{count, plural, other {# 筆支出}}尚未計費",
+      "other": "{count, plural, other {# 項內容}}需要查看"
+    },
+    "finish_about": "完成後，任何人都不能再新增工時或支出。您可以隨時重新開啟。",
+    "day": "最後一天",
+    "rest": "固定價格中的 {amount} 將計入當天的收入。",
+    "resolve": {
+      "label": "要如何處理這些內容？",
+      "remove": "移除",
+      "keep": "保留",
+      "required": "請先選擇如何處理。"
+    },
+    "nothing_more": "無需再開發票",
+    "nothing_more_about": "適用於提前結束的工作，或您決定不再收取的小額餘款。",
+    "nothing_more_total": "總額降至 {amount}，即您已開發票的金額。",
+    "why": "原因",
+    "why_hint": "僅供團隊檢視，客戶看不到。",
+    "why_required": "請新增備註，說明原因。",
+    "finished_on": "已於 {date}完成",
+    "reopen_title": "重新開啟 {name}？",
+    "reopen_about": "可以再次新增工時和支出。",
+    "many": {
+      "title": "完成 {count, plural, other {# 個預算}}？",
+      "about": "完成後，任何人都不能再為其新增工時或支出。您可以隨時重新開啟。",
+      "action": "完成",
+      "done": "已完成 {count, number} 個",
+      "select_all": "選取所有預算",
+      "none": "沒有預算可以完成。"
+    },
+    "refused": {
+      "gone": "它已被刪除，或您無法再開啟。",
+      "denied": "只有負責人和管理員可以完成它。",
+      "finished": "它已經完成。",
+      "day": "這一天之後還有工作紀錄。",
+      "open": "有內容需要先查看。",
+      "bookings": "這一天之後還有預訂。請在預算頁面上完成，以便選擇如何處理這些預訂。",
+      "note": "需要一則說明原因的備註。",
+      "invoices": "這裡沒有發票。",
+      "other": "開啟它以查看原因。"
+    },
+    "move": "移至其他預算",
+    "moved": "已移至 {name}",
+    "move_action": "移動",
+    "move_failed": "移動失敗",
+    "move_line": {
+      "title": "移動 {name}",
+      "about": "該項目及其所有內容將移至另一個預算。",
+      "pick": "選擇預算",
+      "none": "{client} 沒有其他以 {currency} 計價的進行中預算。",
+      "along": "{entries, plural, other {# 筆紀錄}}（{hours}）和 {expenses, plural, other {# 筆支出}}將一起移動。",
+      "along_entries": "{count, plural, other {# 筆紀錄}}（{hours}）將一起移動。",
+      "along_expenses": "{count, plural, other {# 筆支出}}將一起移動。",
+      "along_nothing": "該項目下還沒有內容，因此只移動項目本身。",
+      "outside": "{count, plural, other {# 筆紀錄}}不在 {budget} 的日期範圍內，也會一起移動。",
+      "unlinked": "{count, plural, other {# 個工作事項}}將失去此項目，因為 {budget} 屬於另一個專案。"
+    },
+    "move_entries": {
+      "title": "移動 {count, plural, other {# 筆紀錄}}",
+      "title_expenses": "移動 {count, plural, other {# 筆支出}}",
+      "this_budget": "{name}（目前預算）",
+      "no_lines": "此預算沒有可用的項目。請選擇其他預算。"
+    },
+    "planned_hours": "顯示工作事項的計畫工時",
+    "never_but_planned": "客戶永遠看不到上限、成本或您贈送的工時。",
+    "client": {
+      "costs": "費用，按實際發生計費",
+      "receipts": "收據",
+      "open": "開啟",
+      "open_receipt": "開啟 {name} 的收據",
+      "planned": "計畫工時"
+    }
+  }
+}

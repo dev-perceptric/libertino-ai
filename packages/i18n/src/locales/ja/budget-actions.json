@@ -1,0 +1,85 @@
+{
+  "budget_actions": {
+    "finish": "予算を完了",
+    "reopen": "再開",
+    "check_again": "もう一度確認",
+    "still_open": "未完了のもの",
+    "blocks": "先に対応してください",
+    "nothing_open": "未完了のものはありません。",
+    "open_more": "ほか{count, number}件",
+    "open_all": "すべて見る",
+    "open": {
+      "timers": "{count, plural, other {#件}}のタイマーが動いています",
+      "expenses": "{count, plural, other {#件}}の経費がまだ請求されていません",
+      "other": "{count, plural, other {#件}}の確認が必要です"
+    },
+    "finish_about": "完了すると、時間や経費を追加できなくなります。必要なときにいつでも再開できます。",
+    "day": "最終日",
+    "rest": "固定料金のうち{amount}がこの日の売上になります。",
+    "resolve": {
+      "label": "これらをどうしますか？",
+      "remove": "削除する",
+      "keep": "残す",
+      "required": "先に、どうするかを選んでください。"
+    },
+    "nothing_more": "これ以上請求しない",
+    "nothing_more_about": "途中で終わった仕事や、請求を見送る少額の残り向けです。",
+    "nothing_more_total": "合計は請求済みの{amount}に下がります。",
+    "why": "理由",
+    "why_hint": "チーム向けのメモです。クライアントには表示されません。",
+    "why_required": "理由がわかるように、メモを追加してください。",
+    "finished_on": "{date}に完了",
+    "reopen_title": "{name}を再開しますか？",
+    "reopen_about": "時間と経費をまた追加できるようになります。",
+    "many": {
+      "title": "{count, plural, other {#件}}の予算を完了しますか？",
+      "about": "完了すると、時間や経費を追加できなくなります。必要なときにいつでも再開できます。",
+      "action": "完了",
+      "done": "{count, number}件を完了しました",
+      "select_all": "すべての予算を選択",
+      "none": "完了できた予算はありません。"
+    },
+    "refused": {
+      "gone": "削除されたか、開く権限がなくなりました。",
+      "denied": "完了できるのは担当者と管理者だけです。",
+      "finished": "すでに完了しています。",
+      "day": "この日より後の作業があります。",
+      "open": "先に確認が必要なものがあります。",
+      "bookings": "この日より後の予約があります。予算のページから完了すると、予約の扱いを選べます。",
+      "note": "理由を書いたメモが必要です。",
+      "invoices": "ここには請求書がありません。",
+      "other": "開いて理由を確認してください。"
+    },
+    "move": "別の予算に移動",
+    "moved": "{name}に移動しました",
+    "move_action": "移動",
+    "move_failed": "移動できませんでした",
+    "move_line": {
+      "title": "{name}を移動",
+      "about": "この項目は、含まれるものすべてと一緒に別の予算へ移ります。",
+      "pick": "予算を選択",
+      "none": "{client}には、{currency}の進行中の予算がほかにありません。",
+      "along": "{entries, plural, other {#件}}の記録（{hours}）と{expenses, plural, other {#件}}の経費も移動します。",
+      "along_entries": "{count, plural, other {#件}}の記録（{hours}）も移動します。",
+      "along_expenses": "{count, plural, other {#件}}の経費も移動します。",
+      "along_nothing": "この項目にはまだ何もないため、項目だけが移動します。",
+      "outside": "{count, plural, other {#件}}の記録が{budget}の期間外です。これらも移動します。",
+      "unlinked": "{budget}は別のプロジェクト用のため、{count, plural, other {#件}}の作業項目からこの予算項目が外れます。"
+    },
+    "move_entries": {
+      "title": "{count, plural, other {#件}}の記録を移動",
+      "title_expenses": "{count, plural, other {#件}}の経費を移動",
+      "this_budget": "{name}（この予算）",
+      "no_lines": "この予算には使える項目がありません。別の予算を選んでください。"
+    },
+    "planned_hours": "作業項目の予定時間を表示",
+    "never_but_planned": "上限、コスト、無償にした時間は決して表示されません。",
+    "client": {
+      "costs": "発生した分だけ請求する費用",
+      "receipts": "領収書",
+      "open": "開く",
+      "open_receipt": "{name}の領収書を開く",
+      "planned": "予定時間"
+    }
+  }
+}

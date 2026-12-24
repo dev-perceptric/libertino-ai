@@ -31,6 +31,11 @@
       "section": "Oddíl",
       "section_text": "Text oddílu {name}",
       "line": "Položka {name}",
+      "moved_time": "Čas na položce {name}",
+      "finished_on": "Den dokončení",
+      "nothing_more_on": "Zda se bude ještě fakturovat",
+      "nothing_more_note": "Proč se už nic nefakturuje",
+      "client_sees_planned_hours": "Klient vidí plánované hodiny",
       "other": "Něco jiného"
     },
     "line": {
@@ -53,6 +58,12 @@
       "is_closed": "Záznam času: {name}",
       "correction": "Převedené hodiny: {name}, {period}",
       "correction_note": "Důvod opravy: {name}, {period}"
-    }
+    },
+    "line_added": "{name}: přidána položka {line}",
+    "line_removed": "{name}: položka {line} odebrána z rozpočtu",
+    "moved": "{name}: {things} přesunuto na položku {line}",
+    "moved_entries": "{count, plural, one {# záznam} few {# záznamy} many {# záznamu} other {# záznamů}} ({hours})",
+    "moved_expenses": "{count, plural, one {# výdaj} few {# výdaje} many {# výdaje} other {# výdajů}}",
+    "nothing_more": "nic dalšího od {date}"
   }
 }

@@ -1,0 +1,21 @@
+{
+  "planned_hours": {
+    "title": "계획된 시간",
+    "of": "{planned} 중 {worked}",
+    "worked": "{worked} 작업함",
+    "over": "{hours} 초과",
+    "split": "여기 {own}, 하위 작업 항목 {rest}",
+    "over_sold": "작업 항목의 계획 시간이 판매한 시간보다 {hours} 많습니다",
+    "add": "추가",
+    "invalid": "8, 7.5, 7h 30m처럼 시간을 입력하세요.",
+    "too_many": "10,000시간까지 입력할 수 있습니다.",
+    "label": "계획 {planned} 중 {worked} 작업함",
+    "order": {
+      "planned": "계획된 시간",
+      "worked": "작업한 시간",
+      "line": "예산 항목"
+    },
+    "line": "예산 항목",
+    "totals": "모든 작업 항목"
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "expenses": {
+    "title": "Chi phí",
+    "add": "Thêm khoản chi",
+    "add_short": "Thêm",
+    "edit": "Sửa khoản chi",
+    "saved": "Đã lưu khoản chi",
+    "deleted": "Đã xóa khoản chi",
+    "fields": {
+      "text": "Bạn đã mua gì?",
+      "text_placeholder": "Ví dụ: ảnh cho trang chủ",
+      "vendor": "Cửa hàng",
+      "amount": "Số tiền trên biên lai",
+      "tax": "Trong đó thuế",
+      "date": "Ngày",
+      "person": "Ai đã mua?",
+      "net": "Quy ra {currency}, chưa gồm thuế",
+      "markup": "Phần trăm cộng thêm",
+      "markup_result": "Khách hàng của bạn trả {amount}",
+      "show_client": "Cho khách hàng xem biên lai",
+      "show_client_about": "Biên lai cho thấy số tiền bạn đã trả, nên khách hàng có thể biết phần cộng thêm."
+    },
+    "where": {
+      "label": "Khoản này dành cho việc gì?",
+      "client": "Khách hàng",
+      "later": "Để sau",
+      "later_about": "Bạn có thể đưa vào ngân sách khi đã rõ."
+    },
+    "payer": {
+      "label": "Ai trả khoản này?",
+      "client": "Tính tiền cho khách hàng",
+      "client_about": "Cộng thêm vào mức đã thỏa thuận.",
+      "included": "Đã bao gồm",
+      "included_about": "Giá của bạn đã gồm khoản này.",
+      "us": "Chi phí của chúng tôi",
+      "us_about": "Khách hàng không bao giờ trả khoản này."
+    },
+    "state": {
+      "all": "Tất cả chi phí",
+      "unplaced": "Chưa có ngân sách",
+      "to_bill": "Cần tính tiền",
+      "not_billed": "Không tính tiền",
+      "invoiced": "Đã xuất hóa đơn"
+    },
+    "receipt": {
+      "label": "Biên lai",
+      "add": "Chụp ảnh hoặc chọn tệp",
+      "replace": "Dùng tệp khác",
+      "remove": "Gỡ bỏ",
+      "open": "Mở biên lai",
+      "hint": "Ảnh hoặc PDF, tối đa {limit}",
+      "uploading": "Đang tải biên lai lên",
+      "failed": "Đã lưu, nhưng biên lai chưa tải lên được.",
+      "wrong_type": "Hãy dùng ảnh hoặc PDF.",
+      "too_big": "Tệp này quá lớn. Giới hạn là {limit}."
+    },
+    "delete": {
+      "title": "Xóa khoản chi này?",
+      "about": "Biên lai cũng bị xóa.",
+      "failed": "Chưa xóa được khoản chi"
+    },
+    "errors": {
+      "text": "Hãy cho biết đã mua gì.",
+      "amount": "Nhập số tiền lớn hơn 0.",
+      "tax": "Nhập thuế, hoặc 0.",
+      "markup": "Nhập mức cộng thêm từ 0 đến 1.000 phần trăm."
+    },
+    "locked": {
+      "invoiced": "Khoản này đã có trên hóa đơn nên được giữ nguyên.",
+      "finished": "Ngân sách của khoản này đã kết thúc. Mở lại ngân sách để sửa."
+    },
+    "list": {
+      "number": "Số",
+      "what": "Khoản chi",
+      "person": "Người mua",
+      "amount": "Số tiền",
+      "billed": "Khách hàng trả",
+      "everyone": "Mọi người",
+      "without_tax": "Chưa gồm thuế",
+      "totals": "Đã chi {spent}, khách hàng trả {billed}",
+      "nothing": "Không có chi phí nào ở đây. Hãy thử bộ lọc khác.",
+      "empty_title": "Chưa có chi phí",
+      "empty": "Thêm những gì bạn mua để mỗi ngân sách cho thấy chi phí thật.",
+      "empty_billing": "Thêm những gì bạn mua cho khách hàng, khoản đó sẽ có trên hóa đơn tiếp theo.",
+      "empty_tab": "Ở đây chưa có chi phí.",
+      "only_yours": "Bạn thấy các khoản chi do mình thêm.",
+      "open": "Mở {name}"
+    },
+    "lines": {
+      "none": "Không thuộc dòng nào",
+      "no_cost_lines": "Ngân sách này chưa có dòng cho chi phí, nên khoản này được tính riêng.",
+      "put": "Đưa vào dòng"
+    },
+    "place": {
+      "action": "Đưa vào ngân sách",
+      "title": "Đưa {count, plural, other {# khoản chi}} vào ngân sách",
+      "by_itself": "Nếu ngân sách chỉ có một dòng cho chi phí, chúng sẽ tự vào đó.",
+      "done": "{count, plural, other {# khoản chi}} giờ thuộc {budget}",
+      "refused": "{count, plural, other {# khoản chi}} vẫn ở chỗ cũ",
+      "pick": "Chọn ngân sách"
+    },
+    "picked": "Đã chọn {count, number}"
+  }
+}

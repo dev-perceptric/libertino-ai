@@ -40,6 +40,7 @@
       "leave": "不變更：{field}",
       "clear_date": "移除日期",
       "no_date": "無日期",
+      "no_line": "無預算項目",
       "nobody": "移除所有人",
       "no_labels": "移除所有標籤",
       "no_modules": "從所有模組中移出",
@@ -141,6 +142,7 @@
       "client_commented": "其中的留言是寫給其他客戶的",
       "client_elsewhere": "所屬客戶不在那個專案中。請改用複製",
       "hours_elsewhere": "工時會計入其他客戶。請改用複製",
+      "wrong_line": "此項目不屬於其客戶或專案",
       "unchanged": "這些工作事項原本就正確"
     },
     "history": {

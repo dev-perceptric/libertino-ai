@@ -31,6 +31,11 @@
       "section": "分组",
       "section_text": "分组 {name} 的文字",
       "line": "条目 {name}",
+      "moved_time": "条目 {name} 的工时",
+      "finished_on": "完成日期",
+      "nothing_more_on": "是否继续开发票",
+      "nothing_more_note": "不再开发票的原因",
+      "client_sees_planned_hours": "客户可见计划工时",
       "other": "其他内容"
     },
     "line": {
@@ -53,6 +58,12 @@
       "is_closed": "{name} 是否接受时间",
       "correction": "{name} 转入 {period} 的工时",
       "correction_note": "{name} 在 {period} 的更正原因"
-    }
+    },
+    "line_added": "{name} 添加了条目 {line}",
+    "line_removed": "{name} 从此预算中移除了条目 {line}",
+    "moved": "{name} 将{things}移至条目 {line}",
+    "moved_entries": "{count, plural, other { # 条记录}}（{hours}）",
+    "moved_expenses": "{count, plural, other { # 笔支出}}",
+    "nothing_more": "自 {date}起不再开票"
   }
 }
