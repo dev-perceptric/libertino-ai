@@ -110,7 +110,7 @@ export const useCopyLink = (): ((url: string) => Promise<void>) => {
 
 type TDownload = { isLoading: boolean; download: (isSigned?: boolean) => Promise<void> };
 
-/** Gets the PDF and saves it. The reason is on screen when it doesn't work. */
+/** Gets the PDF and saves it. A client reads this too, so what went wrong is in their language. */
 export const useProposalPdf = (
   { number, version }: Pick<TProposalRow, "number" | "version">,
   load: (isSigned: boolean) => Promise<Blob>
@@ -125,8 +125,8 @@ export const useProposalPdf = (
     setIsLoading(true);
     try {
       saveFile(await load(isSigned), `${number}-v${version}.pdf`);
-    } catch (problem) {
-      showProblem(problem, t("invoices.pdf.failed"));
+    } catch {
+      showProblem(undefined, t("invoices.pdf.failed"));
     }
     setIsLoading(false);
   };
@@ -159,6 +159,9 @@ export const useNewVersion = (workspaceSlug: string, dealId: string) => {
   return { isMaking, make };
 };
 
+/** The button that opens the guide for sending. The focus goes back to it. */
+export const SEND_ID = "proposal-send";
+
 export const getProposalPath = (workspaceSlug: string, dealId: string, proposalId: string): string =>
   `/${workspaceSlug}/deals/${dealId}/proposals/${proposalId}/`;
 
@@ -183,6 +186,7 @@ export const getMissingLinks = (
     deal_closed: services,
     ...(deal.client.can_open && {
       contact: getPeoplePath(workspaceSlug, deal.client.id),
+      approver: getPeoplePath(workspaceSlug, deal.client.id),
       client_archived: `/${workspaceSlug}/clients/${deal.client.id}/`,
     }),
   };

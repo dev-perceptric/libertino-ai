@@ -18,11 +18,13 @@ import { useDay } from "@/components/budgets/helper";
 import { LoadErrorRow } from "@/components/common/load-error-row";
 import { dayOf } from "@/components/time-tracking/helper";
 // hooks
+import { keepFocus } from "@/hooks/keep-focus";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useDealProposals, useProposal } from "@/hooks/use-proposals";
 // local imports
 import { MissingList } from "../editor/editor-side";
 import {
+  SEND_ID,
   getMissingLinks,
   getPeoplePath,
   getProposalPath,
@@ -90,6 +92,7 @@ function DraftCard({ workspaceSlug, deal, draft, onSend }: TDraftProps) {
               onClick={() => router.push(path)}
             />
             <Button
+              id={SEND_ID}
               variant="secondary"
               size="md"
               stretch="auto"
@@ -152,6 +155,8 @@ export const DealProposals = observer(function DealProposals(props: { workspaceS
   // states
   const [sending, setSending] = useState<string | undefined>();
   const [isSending, setIsSending] = useState(false);
+  // refs
+  const listRef = useRef<HTMLDivElement>(null);
   // hooks
   const { data: list, error, mutate } = useDealProposals(workspaceSlug, deal.id);
   // derived values
@@ -195,7 +200,7 @@ export const DealProposals = observer(function DealProposals(props: { workspaceS
     );
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div ref={listRef} tabIndex={-1} className="flex max-w-3xl flex-col gap-6 outline-none">
       {failed && loadError(() => void failed.mutate())}
       {!failed && ((draftRow && !draft.data) || (sentRow && !sent.data)) && <RowsLoader />}
       {draftRow && draft.data && (
@@ -226,13 +231,16 @@ export const DealProposals = observer(function DealProposals(props: { workspaceS
       {/* Out here, because the draft it sends is gone from the page before its last screen */}
       {sending && (
         <SendWizard
-          key={sending}
+          // The card of what was sent has the bare id, and two of the same next to each other leave copies on the page
+          key={`send-${sending}`}
           workspaceSlug={workspaceSlug}
           proposalId={sending}
           peoplePath={deal.client.can_open ? getPeoplePath(workspaceSlug, deal.client.id) : undefined}
           isOpen={isSending}
           onClose={() => setIsSending(false)}
           onDone={() => setIsSending(false)}
+          // The draft with the button is gone once it's sent
+          onClosed={() => keepFocus(() => document.getElementById(SEND_ID) ?? listRef.current)}
         />
       )}
     </div>

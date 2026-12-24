@@ -93,8 +93,9 @@ export function EditablePart(props: Props) {
     <section
       ref={sectionRef}
       aria-label={name}
+      tabIndex={-1}
       className={cn(
-        "relative flex flex-col gap-2",
+        "relative flex flex-col gap-2 outline-none",
         isDragging && "opacity-50",
         edge && "before:absolute before:inset-x-0 before:h-0.5 before:bg-accent-primary",
         edge === "top" && "before:-top-4",
@@ -126,7 +127,11 @@ export function EditablePart(props: Props) {
             size="sm"
             stretch="auto"
             label={t("proposals.editor.show")}
-            onClick={() => onHide(false)}
+            onClick={() => {
+              onHide(false);
+              // This button goes away
+              sectionRef.current?.focus({ preventScroll: true });
+            }}
           />
         )}
         <Menu>

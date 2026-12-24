@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { Tab, Tabs, TabsList } from "@makeplane/propel/components/tabs";
@@ -14,6 +14,8 @@ import { cn } from "@plane/utils";
 // components
 import { PortalListLoader } from "@/components/client-portal/portal/load-states";
 import { getIntlLocale } from "@/components/time-tracking/helper";
+// hooks
+import { keepFocus } from "@/hooks/keep-focus";
 // local imports
 import { ProposalPage } from "../page/proposal-page";
 
@@ -37,11 +39,21 @@ export function PageAsClient({ page }: { page: TProposalPage }) {
 export function EditorPreview({ page, onClose }: { page: TProposalPage; onClose: () => void }) {
   // states
   const [size, setSize] = useState<TSize>("computer");
+  // refs
+  const sectionRef = useRef<HTMLElement>(null);
   // hooks
   const { t } = useTranslation();
 
+  // The button that opened it is gone
+  useEffect(() => keepFocus(() => sectionRef.current), []);
+
   return (
-    <div className="flex flex-col items-center gap-4">
+    <section
+      ref={sectionRef}
+      tabIndex={-1}
+      aria-label={t("proposals.editor.preview")}
+      className="flex flex-col items-center gap-4 outline-none"
+    >
       <div className="flex w-full max-w-3xl flex-wrap items-center justify-between gap-3">
         {/* On a phone there's nothing to pick: that is how it looks */}
         <div className="max-sm:hidden">
@@ -64,6 +76,6 @@ export function EditorPreview({ page, onClose }: { page: TProposalPage; onClose:
       <div className={cn("w-full", WIDTHS[size])}>
         <PageAsClient page={page} />
       </div>
-    </div>
+    </section>
   );
 }

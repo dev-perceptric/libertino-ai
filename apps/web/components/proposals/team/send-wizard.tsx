@@ -48,11 +48,13 @@ type Props = {
   onClose: () => void;
   /** After the last screen */
   onDone: () => void;
+  /** Once it's off the screen, so the focus can go somewhere */
+  onClosed?: () => void;
 };
 
 /** Who gets it, with what message, and for how long it holds. */
 export const SendWizard = observer(function SendWizard(props: Props) {
-  const { workspaceSlug, proposalId, peoplePath, isOpen, onClose, onDone } = props;
+  const { workspaceSlug, proposalId, peoplePath, isOpen, onClose, onDone, onClosed } = props;
   // states
   const [answers, setAnswers] = useState<TAnswers>({});
   const [sent, setSent] = useState<TProposal | undefined>();
@@ -181,6 +183,7 @@ export const SendWizard = observer(function SendWizard(props: Props) {
       onClosed={() => {
         setAnswers({});
         setSent(undefined);
+        onClosed?.();
       }}
       hasChanges={Object.keys(answers).length > 0}
       done={{

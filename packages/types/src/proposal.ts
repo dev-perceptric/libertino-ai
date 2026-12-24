@@ -51,7 +51,14 @@ export type TClientProposalRow = TProposalRow & { deal_id: string; deal_name: st
 
 export type TDealProposals = { can_edit: boolean; has_draft: boolean; versions: TProposalRow[] };
 
-export type TProposalMissingCode = "title" | "price" | "line_price" | "contact" | "deal_closed" | "client_archived";
+export type TProposalMissingCode =
+  | "title"
+  | "price"
+  | "line_price"
+  | "contact"
+  | "approver"
+  | "deal_closed"
+  | "client_archived";
 
 /** Something to fix before it can go out. `names` are the lines it's about. */
 export type TProposalMissing = { code: TProposalMissingCode; names: string[] };
@@ -63,6 +70,7 @@ export type TProposalRecipient = {
   contact_id: string;
   name: string;
   email: string;
+  added_at: string;
   /** Empty until the email is out */
   emailed_at: string | null;
 };

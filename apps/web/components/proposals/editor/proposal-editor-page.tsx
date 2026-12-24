@@ -49,6 +49,7 @@ import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
 import { dayOf } from "@/components/time-tracking/helper";
 // hooks
+import { keepFocus } from "@/hooks/keep-focus";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useDeal, useReloadDeals } from "@/hooks/use-deals";
@@ -56,6 +57,7 @@ import { useElementWidth } from "@/hooks/use-element-width";
 import { proposalService, useDealProposals, useProposal } from "@/hooks/use-proposals";
 // local imports
 import {
+  SEND_ID,
   getDealProposalsPath,
   getMissingLinks,
   getPeoplePath,
@@ -63,9 +65,10 @@ import {
   useProposalPdf,
   useProposalProblem,
 } from "../helper";
+import { AnswerFacts } from "../team/answer-facts";
 import { SendWizard } from "../team/send-wizard";
 import { ProposalStateBadge } from "../team/state-badge";
-import { EditablePage, TITLE_ID } from "./editable-page";
+import { EditablePage, findTitle } from "./editable-page";
 import { EditorPreview, PageAsClient } from "./editor-preview";
 import { EditorSide } from "./editor-side";
 import { SaveProblem, SaveState } from "./save-state";
@@ -146,7 +149,7 @@ function Writing(props: TWritingProps) {
       onTitle={() => {
         onSideOpen(false);
         // The panel gives the focus back when it closes, so the title comes after that
-        requestAnimationFrame(() => setTimeout(() => document.getElementById(TITLE_ID)?.focus()));
+        requestAnimationFrame(() => setTimeout(() => findTitle()?.focus()));
       }}
     />
   );
@@ -295,6 +298,7 @@ function DraftView({ workspaceSlug, proposal: saved, deal, onSaved, onReload, on
           </span>
         )}
         <Button
+          id={SEND_ID}
           variant="primary"
           size="md"
           stretch="auto"
@@ -336,7 +340,13 @@ function DraftView({ workspaceSlug, proposal: saved, deal, onSaved, onReload, on
         <div className="flex flex-col gap-4 px-page-x py-6">
           <SaveProblem draft={draft} />
           {isPreview ? (
-            <EditorPreview page={proposal.page} onClose={() => setIsPreview(false)} />
+            <EditorPreview
+              page={proposal.page}
+              onClose={() => {
+                setIsPreview(false);
+                keepFocus(findTitle);
+              }}
+            />
           ) : (
             <Writing
               draft={draft}
@@ -416,6 +426,14 @@ const ReadingView = observer(function ReadingView(props: Omit<TViewProps, "onSav
               )
             }
           />
+          {proposal.answer && (
+            <section
+              aria-label={t("proposals.team.facts")}
+              className="rounded-lg border border-subtle bg-surface-1 p-4 sm:p-5"
+            >
+              <AnswerFacts workspaceSlug={workspaceSlug} proposal={proposal} />
+            </section>
+          )}
           <PageAsClient page={proposal.page} />
         </div>
       </ContentWrapper>
@@ -515,6 +533,8 @@ export const ProposalEditorPage = observer(function ProposalEditorPage(props: Pr
           isOpen={isSending}
           onClose={() => setIsSending(false)}
           onDone={() => router.push(getDealProposalsPath(workspaceSlug, dealId))}
+          // Saving came between the button and the guide, so the guide doesn't know where the focus was
+          onClosed={() => requestAnimationFrame(() => document.getElementById(SEND_ID)?.focus())}
         />
       )}
     </>
