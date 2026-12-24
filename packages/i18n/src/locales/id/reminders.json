@@ -1,0 +1,110 @@
+{
+  "invoice_reminders": {
+    "title": "Pengingat",
+    "description": "Email untuk klien yang fakturnya masih terbuka. Pengingat berhenti begitu faktur dibayar.",
+    "ask_admin": "Hubungi admin jika Anda perlu mengubah pengingat.",
+    "changes_count": "Perubahan berlaku untuk faktur yang Anda kirim mulai sekarang.",
+    "plan": {
+      "add": "Tambah rencana",
+      "title_new": "Rencana baru",
+      "title_change": "Ubah {name}",
+      "change": "Ubah",
+      "delete": "Hapus",
+      "delete_title": "Hapus {name}?",
+      "delete_description": "Klien dengan rencana ini memakai rencana biasa mulai faktur berikutnya.",
+      "usual": "Rencana biasa",
+      "make_usual": "Jadikan rencana biasa",
+      "make_usual_hint": "Setiap klien tanpa rencana sendiri memakai ini.",
+      "clients": "{count, plural, =0 {Tidak ada klien} one {# klien} other {# klien}}",
+      "name": "Nama",
+      "name_required": "Beri nama.",
+      "asks_first": "Tunjukkan setiap pengingat kepada saya sebelum dikirim",
+      "asks_first_hint": "Pengingat menunggu di halaman Faktur sampai Anda mengirimnya.",
+      "asks_first_on": "Anda melihat semuanya sebelum dikirim",
+      "step": "Pengingat {number}",
+      "days": "Hari",
+      "side": "Sebelum atau sesudah",
+      "before": "hari sebelum jatuh tempo",
+      "after": "hari setelah jatuh tempo",
+      "days_wrong": "Masukkan bilangan bulat, paling banyak 30 sebelum atau 120 sesudah.",
+      "subject": "Subjek",
+      "text": "Teks",
+      "text_required": "Masukkan subjek dan teks.",
+      "words": "Anda bisa memakai {words}. Kami mengisinya dengan data sebenarnya.",
+      "add_step": "Tambah pengingat",
+      "remove_step": "Hapus pengingat {number}",
+      "preview": "Tampilannya",
+      "sample_client": "Klien Anda",
+      "saved": "Rencana Anda sudah disimpan",
+      "failed": "Itu tidak tersimpan",
+      "weekend": "Pada akhir pekan atau hari libur, pengingat dikirim pada hari kerja berikutnya, pukul 9.00 waktu klien."
+    },
+    "client": {
+      "title": "Pengingat",
+      "description": "Yang diterima klien saat faktur tetap terbuka.",
+      "plan": "Rencana pengingat",
+      "usual": "Seperti biasa ({name})",
+      "none": "Tanpa pengingat",
+      "timezone": "Zona waktu",
+      "timezone_ours": "Sama dengan Anda ({timezone})",
+      "timezone_hint": "Agar pengingat sampai pada pagi hari di sana.",
+      "timezone_other": "Zona waktu lain"
+    },
+    "invoice": {
+      "title": "Pengingat",
+      "next": "Pengingat berikutnya: {date}",
+      "waiting": "Ada pengingat yang menunggu Anda sejak {date}",
+      "none": "Tidak ada pengingat yang direncanakan.",
+      "off": "Tanpa pengingat untuk {client}",
+      "skip": "Lewati",
+      "skip_title": "Lewati pengingat {date}?",
+      "skip_description": "Yang berikutnya tetap dikirim.",
+      "send": "Kirim",
+      "send_now": "Kirim satu sekarang",
+      "pause": "Jeda",
+      "resume": "Lanjutkan",
+      "paused": {
+        "person": "Dijeda. Tidak ada yang dikirim sampai Anda melanjutkannya.",
+        "refund": "Dijeda sampai Anda menjelaskan untuk apa pengembalian dananya.",
+        "dispute": "Dijeda selama bank klien memeriksa pembayaran."
+      },
+      "all": "Semua pengingat",
+      "sent_on": "Dikirim {date}",
+      "sent_amount": "Dikirim {date}, untuk {amount}",
+      "skipped": {
+        "person": "Dilewati secara manual",
+        "paid": "Dilewati, sudah dibayar",
+        "on_its_way": "Dilewati, ada pembayaran yang sedang diproses",
+        "credited": "Dilewati, faktur sudah dikreditkan",
+        "paused": "Dilewati, pengingat sedang dijeda",
+        "passed": "Dilewati, harinya sudah lewat",
+        "no_address": "Dilewati, tidak ada yang menerima faktur di sana"
+      },
+      "failed": "Itu tidak berhasil",
+      "sent": "Pengingat sudah dikirim"
+    },
+    "now": {
+      "title": "Kirim pengingat sekarang",
+      "to": "Dikirim ke {addresses}",
+      "nobody": "Belum ada yang menerima faktur di {client}.",
+      "send": "Kirim"
+    },
+    "send": {
+      "planned": "Pengingat: {dates}",
+      "none": "Tanpa pengingat untuk {client}",
+      "all_passed": "Tanpa pengingat. Harinya sudah lewat."
+    },
+    "waiting": {
+      "read": "Baca",
+      "title": "{count, plural, one {# pengingat menunggu Anda} other {# pengingat menunggu Anda}}",
+      "row": "{client}, {amount} terbuka",
+      "send": "Kirim pengingat untuk {number}",
+      "skip": "Lewati pengingat untuk {number}"
+    },
+    "moment": {
+      "on": "Pada hari jatuh tempo",
+      "before": "{count, plural, one {# hari} other {# hari}} sebelum jatuh tempo",
+      "after": "{count, plural, one {# hari} other {# hari}} setelah jatuh tempo"
+    }
+  }
+}

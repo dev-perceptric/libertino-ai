@@ -31,7 +31,17 @@
       "cancelled": "{name}: anulowano",
       "opened": "{name}: otwarto",
       "credited": "{name}: skorygowano",
-      "scheduled": "{name}: zaplanowano wysyłkę"
+      "scheduled": "{name}: zaplanowano wysyłkę",
+      "payment_recorded": "{name}: zapisano płatność",
+      "payment_changed": "{name}: zmieniono płatność",
+      "payment_removed": "{name}: usunięto płatność",
+      "refund_answered": "{name}: podano, czego dotyczył zwrot",
+      "refunded": "Pieniądze wróciły do klienta",
+      "credit_used": "Do zapłaty użyto środków klienta",
+      "written_off": "{name}: spisano pozostałą kwotę",
+      "paid": "Zapłacono w całości",
+      "failed": "Płatność nie powiodła się",
+      "late": "Minął termin płatności"
     },
     "types": {
       "work_item": "Elementy pracy",
@@ -63,6 +73,7 @@
       "client_contact": "Dołączenie do portalu",
       "invoice": "Utworzenie, wysłanie lub otwarcie przez klienta",
       "time_week": "Wysłane, zatwierdzone lub odesłane"
-    }
+    },
+    "by_schedule": "automatycznie"
   }
 }

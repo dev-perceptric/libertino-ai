@@ -31,7 +31,17 @@
       "cancelled": "{name}: zrušeno",
       "opened": "{name}: otevřeno",
       "credited": "{name}: dobropisováno",
-      "scheduled": "{name}: odeslání naplánováno"
+      "scheduled": "{name}: odeslání naplánováno",
+      "payment_recorded": "{name}: zaznamenána platba",
+      "payment_changed": "{name}: změněna platba",
+      "payment_removed": "{name}: odebrána platba",
+      "refund_answered": "{name}: uvedeno, za co byly peníze vráceny",
+      "refunded": "Peníze se vrátily klientovi",
+      "credit_used": "K zaplacení byl použit kredit",
+      "written_off": "{name}: odepsán zbytek",
+      "paid": "Je zaplaceno",
+      "failed": "Platba neprošla",
+      "late": "Je po splatnosti"
     },
     "types": {
       "work_item": "Pracovní položky",
@@ -63,6 +73,7 @@
       "client_contact": "Připojení k portálu",
       "invoice": "Vytvoření, odeslání nebo otevření klientem",
       "time_week": "Odeslané, schválené nebo vrácené"
-    }
+    },
+    "by_schedule": "automaticky"
   }
 }

@@ -179,7 +179,7 @@
       "nobody": "Henüz kimse. Birisi için “Faturalarla ilgilenir” ayarını açın.",
       "go_to_people": "Kişiler'e git",
       "credit_title": "Fazla ödeme",
-      "credit": "Sonraki faturaları için {amount} tutuyorsunuz. Şimdilik bu tutarı kendiniz düşersiniz.",
+      "credit": "{amount} tutuyorsunuz. Bunu sonraki faturadan düşeriz.",
       "missing": {
         "address": "Adreslerini ekleyin.",
         "recipient": "Faturalarını alacak birini seçin.",

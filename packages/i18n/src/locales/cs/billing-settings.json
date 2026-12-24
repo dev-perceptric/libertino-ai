@@ -179,7 +179,7 @@
       "nobody": "Zatím nikdo. Zapněte někomu „Vyřizuje faktury“.",
       "go_to_people": "Přejít na Lidi",
       "credit_title": "Přeplatek",
-      "credit": "Na další fakturu si necháváte {amount}. Zatím částku odečtete sami.",
+      "credit": "Na další fakturu si necháváte {amount}. Odečteme je z další faktury.",
       "missing": {
         "address": "Přidejte adresu klienta.",
         "recipient": "Vyberte, kdo dostává faktury.",

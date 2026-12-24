@@ -317,7 +317,7 @@
       "refund": "Kembalikan",
       "refund_hint": "Anda sendiri yang mentransfernya.",
       "credit": "Simpan untuk faktur berikutnya",
-      "credit_hint": "Kami mengingat jumlahnya. Untuk saat ini, Anda sendiri yang menguranginya dari faktur berikutnya."
+      "credit_hint": "Kami memotongnya dari faktur berikutnya."
     },
     "sent": {
       "sent": "Terkirim",

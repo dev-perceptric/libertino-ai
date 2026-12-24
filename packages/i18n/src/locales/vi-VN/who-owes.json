@@ -1,0 +1,70 @@
+{
+  "who_owes": {
+    "drafts": "Bản nháp",
+    "open": "Còn mở",
+    "overdue": "Quá hạn",
+    "paid": "Đã trả",
+    "paid_period": "Đã trả trong kỳ này",
+    "all": "Tất cả",
+    "totals": "Khoản còn mở và khoản đã trả",
+    "totals_in": "Hóa đơn bằng {currency}",
+    "count": "{count, plural, one {# hóa đơn} other {# hóa đơn}}",
+    "totals_failed": "Chưa tải được tổng số.",
+    "ages": "Đã mở bao lâu",
+    "age": {
+      "not_due": "Chưa đến hạn",
+      "up_to_30": "Quá hạn 1 đến 30 ngày",
+      "up_to_60": "Quá hạn 31 đến 60 ngày",
+      "older": "Quá hạn hơn 60 ngày"
+    },
+    "show_age": "Hiện hóa đơn: {name}, {amount}",
+    "period": "Khoảng thời gian",
+    "periods": {
+      "all": "Toàn bộ thời gian",
+      "this_month": "Tháng này",
+      "last_month": "Tháng trước",
+      "this_quarter": "Quý này",
+      "last_quarter": "Quý trước",
+      "this_year": "Năm nay",
+      "last_year": "Năm trước",
+      "own": "Ngày tự chọn"
+    },
+    "from": "Từ",
+    "to": "Đến",
+    "pick_day": "Chọn ngày",
+    "clear": "Xóa bộ lọc",
+    "nothing": "Không có gì trong khoảng thời gian này.",
+    "nothing_filtered": "Không có hóa đơn nào khớp với các bộ lọc này.",
+    "empty_title": "Chưa có hóa đơn",
+    "empty_description": "Ngân sách có khoản cần xuất hóa đơn sẽ hiện trong mục Sẵn sàng xuất hóa đơn.",
+    "left": "Còn lại",
+    "left_of": "còn lại trên {total}",
+    "amount": "Số tiền",
+    "on_its_way": "Đang trên đường",
+    "on_its_way_amount": "{amount} đang trên đường",
+    "question": "Khoản hoàn tiền này là vì lý do gì?",
+    "export": {
+      "action": "Xuất dữ liệu cho kế toán",
+      "title": "Xuất dữ liệu cho kế toán",
+      "description": "Một tệp gồm hóa đơn, thanh toán và PDF của bạn trong khoảng thời gian bạn chọn.",
+      "make": "Tạo tệp",
+      "dates_required": "Hãy chọn cả hai ngày.",
+      "making": "Đang tạo tệp của bạn",
+      "making_hint": "Bạn có thể rời trang này. Quay lại đây để tải tệp xuống.",
+      "ready": "Tệp của bạn đã sẵn sàng",
+      "ready_count": "{count, plural, =0 {Không có hóa đơn nào từ {from} đến {to}} one {# hóa đơn từ {from} đến {to}} other {# hóa đơn từ {from} đến {to}}}",
+      "kept": "Chúng tôi giữ tệp trong một tuần.",
+      "download": "Tải xuống",
+      "again": "Tạo tệp khác",
+      "failed": "Chúng tôi không tạo được tệp của bạn. Hãy thử lại.",
+      "gone": "Tệp đó không còn nữa. Hãy tạo tệp mới."
+    },
+    "none": {
+      "all": "Chưa có hóa đơn.",
+      "drafts": "Không có bản nháp.",
+      "open": "Không có hóa đơn nào còn mở.",
+      "overdue": "Không có gì quá hạn.",
+      "paid": "Chưa có hóa đơn nào được trả."
+    }
+  }
+}

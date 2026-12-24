@@ -31,7 +31,17 @@
       "cancelled": "{name} bunu iptal etti",
       "opened": "{name} bunu açtı",
       "credited": "{name} bunu alacaklandırdı",
-      "scheduled": "{name} gönderim tarihini planladı"
+      "scheduled": "{name} gönderim tarihini planladı",
+      "payment_recorded": "{name} bir ödeme kaydetti",
+      "payment_changed": "{name} bir ödemeyi değiştirdi",
+      "payment_removed": "{name} bir ödemeyi kaldırdı",
+      "refund_answered": "{name} iadenin ne için olduğunu belirtti",
+      "refunded": "Para müşteriye geri verildi",
+      "credit_used": "Bunu ödemek için alacak kullanıldı",
+      "written_off": "{name} kalanı sildi",
+      "paid": "Bunun tamamı ödendi",
+      "failed": "Bir ödeme gerçekleşmedi",
+      "late": "Bunun son ödeme tarihi geçti"
     },
     "types": {
       "work_item": "İş öğeleri",
@@ -63,6 +73,7 @@
       "client_contact": "Portala katıldı",
       "invoice": "Oluşturuldu, gönderildi veya müşteri tarafından açıldı",
       "time_week": "Gönderildi, onaylandı veya geri gönderildi"
-    }
+    },
+    "by_schedule": "kendiliğinden"
   }
 }

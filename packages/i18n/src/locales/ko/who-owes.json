@@ -1,0 +1,70 @@
+{
+  "who_owes": {
+    "drafts": "초안",
+    "open": "미결제",
+    "overdue": "연체",
+    "paid": "결제됨",
+    "paid_period": "이 기간에 결제됨",
+    "all": "전체",
+    "totals": "미결제와 결제된 금액",
+    "totals_in": "{currency} 청구서",
+    "count": "{count, plural, one {청구서 #건} other {청구서 #건}}",
+    "totals_failed": "합계를 불러오지 못했습니다.",
+    "ages": "미결제 기간",
+    "age": {
+      "not_due": "기한 전",
+      "up_to_30": "1~30일 연체",
+      "up_to_60": "31~60일 연체",
+      "older": "60일 넘게 연체"
+    },
+    "show_age": "청구서 보기: {name}, {amount}",
+    "period": "기간",
+    "periods": {
+      "all": "전체 기간",
+      "this_month": "이번 달",
+      "last_month": "지난달",
+      "this_quarter": "이번 분기",
+      "last_quarter": "지난 분기",
+      "this_year": "올해",
+      "last_year": "작년",
+      "own": "직접 지정"
+    },
+    "from": "시작일",
+    "to": "종료일",
+    "pick_day": "날짜를 선택하세요",
+    "clear": "필터 지우기",
+    "nothing": "이 기간에는 내용이 없습니다.",
+    "nothing_filtered": "이 필터에 맞는 청구서가 없습니다.",
+    "empty_title": "아직 청구서가 없습니다",
+    "empty_description": "청구할 내용이 있는 예산은 ‘청구할 수 있음’에 표시됩니다.",
+    "left": "남은 금액",
+    "left_of": "남음(총 {total})",
+    "amount": "금액",
+    "on_its_way": "진행 중",
+    "on_its_way_amount": "{amount} 진행 중",
+    "question": "이 환불은 무엇에 대한 것이었나요?",
+    "export": {
+      "action": "회계사용 내보내기",
+      "title": "회계사용 내보내기",
+      "description": "선택한 기간의 청구서, 결제, PDF가 담긴 파일입니다.",
+      "make": "파일 만들기",
+      "dates_required": "두 날짜를 모두 선택하세요.",
+      "making": "파일을 만드는 중",
+      "making_hint": "이 페이지를 떠나셔도 됩니다. 여기로 돌아와 다운로드하세요.",
+      "ready": "파일이 준비되었습니다",
+      "ready_count": "{count, plural, =0 {{from}~{to} 청구서 없음} one {{from}~{to} 청구서 #건} other {{from}~{to} 청구서 #건}}",
+      "kept": "일주일 동안 보관합니다.",
+      "download": "다운로드",
+      "again": "하나 더 만들기",
+      "failed": "파일을 만들지 못했습니다. 다시 시도하세요.",
+      "gone": "그 파일은 더 이상 없습니다. 새로 만드세요."
+    },
+    "none": {
+      "all": "아직 청구서가 없습니다.",
+      "drafts": "초안이 없습니다.",
+      "open": "미결제 청구서가 없습니다.",
+      "overdue": "연체된 청구서가 없습니다.",
+      "paid": "아직 결제된 청구서가 없습니다."
+    }
+  }
+}

@@ -31,7 +31,17 @@
       "cancelled": "{name} membatalkan ini",
       "opened": "{name} membuka ini",
       "credited": "{name} mengkreditkan ini",
-      "scheduled": "{name} menjadwalkan pengiriman"
+      "scheduled": "{name} menjadwalkan pengiriman",
+      "payment_recorded": "{name} mencatat pembayaran",
+      "payment_changed": "{name} mengubah pembayaran",
+      "payment_removed": "{name} menghapus pembayaran",
+      "refund_answered": "{name} menjelaskan untuk apa pengembalian dananya",
+      "refunded": "Uang dikembalikan ke klien",
+      "credit_used": "Kredit dipakai untuk membayar ini",
+      "written_off": "{name} menghapusbukukan sisanya",
+      "paid": "Ini sudah lunas",
+      "failed": "Sebuah pembayaran gagal",
+      "late": "Ini sekarang terlambat"
     },
     "types": {
       "work_item": "Item kerja",
@@ -63,6 +73,7 @@
       "client_contact": "Bergabung ke portal",
       "invoice": "Dibuat, dikirim, atau dibuka oleh klien",
       "time_week": "Dikirim, disetujui, atau dikembalikan"
-    }
+    },
+    "by_schedule": "otomatis"
   }
 }

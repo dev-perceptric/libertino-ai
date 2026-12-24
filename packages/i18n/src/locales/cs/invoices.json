@@ -317,7 +317,7 @@
       "refund": "Vrátit",
       "refund_hint": "Převod uděláte sami.",
       "credit": "Nechat na další fakturu",
-      "credit_hint": "Částku si pamatujeme. Zatím ji z další faktury odečtete sami."
+      "credit_hint": "Odečteme ji z další faktury."
     },
     "sent": {
       "sent": "Odesláno",

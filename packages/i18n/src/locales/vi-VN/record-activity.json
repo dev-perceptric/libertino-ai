@@ -31,7 +31,17 @@
       "cancelled": "{name} đã hủy mục này",
       "opened": "{name} đã mở mục này",
       "credited": "{name} đã ghi có mục này",
-      "scheduled": "{name} đã đặt lịch gửi"
+      "scheduled": "{name} đã đặt lịch gửi",
+      "payment_recorded": "{name} đã ghi nhận một khoản thanh toán",
+      "payment_changed": "{name} đã thay đổi một khoản thanh toán",
+      "payment_removed": "{name} đã xóa một khoản thanh toán",
+      "refund_answered": "{name} đã cho biết lý do hoàn tiền",
+      "refunded": "Tiền đã được trả lại cho khách hàng",
+      "credit_used": "Số dư đã được dùng để trả khoản này",
+      "written_off": "{name} đã xóa nợ phần còn lại",
+      "paid": "Khoản này đã được trả đủ",
+      "failed": "Một khoản thanh toán không thành công",
+      "late": "Khoản này đã quá hạn"
     },
     "types": {
       "work_item": "Mục công việc",
@@ -63,6 +73,7 @@
       "client_contact": "Tham gia cổng khách hàng",
       "invoice": "Được tạo, gửi hoặc được khách hàng mở",
       "time_week": "Đã gửi, đã duyệt hoặc bị trả lại"
-    }
+    },
+    "by_schedule": "tự động"
   }
 }
