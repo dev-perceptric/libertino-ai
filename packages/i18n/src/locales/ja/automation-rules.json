@@ -125,9 +125,15 @@
       "time_entry": "時間",
       "time_week": "週の時間",
       "clock": "時計",
-      "invoice": "請求書"
+      "invoice": "請求書",
+      "proposal": "提案書"
     },
     "when": {
+      "proposal": {
+        "opened": "クライアントが提案書を開いたとき",
+        "accepted": "クライアントが提案書を承認したとき",
+        "declined": "クライアントが提案書を辞退したとき"
+      },
       "work_item": {
         "created": "作業項目が作成されたとき",
         "changed": "作業項目が変更されたとき",
@@ -530,7 +536,7 @@
       "count": "件数",
       "new_item": "前のステップで作成した作業項目",
       "new_item_link": "その作業項目へのリンク",
-      "number": "請求書番号",
+      "number": "番号",
       "total": "合計"
     },
     "preview": {

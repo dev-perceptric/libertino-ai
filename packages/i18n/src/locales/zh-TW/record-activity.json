@@ -31,7 +31,11 @@
       "cancelled": "{name} 取消了此項",
       "opened": "{name} 開啟了此項",
       "credited": "{name} 沖銷了此項",
-      "scheduled": "{name} 安排了寄送日期"
+      "scheduled": "{name} 安排了寄送日期",
+      "reminded": "{name} 傳送了提醒",
+      "accepted": "{name} 接受了此項",
+      "declined": "{name} 拒絕了此項",
+      "changes_asked": "{name} 要求修改"
     },
     "types": {
       "work_item": "工作事項",
@@ -52,6 +56,7 @@
       "automation": "自動化",
       "invoice": "發票",
       "deal": "商機",
+      "proposal": "提案",
       "budget": "預算",
       "time_entry": "工時紀錄",
       "time_week": "週工時"
@@ -62,7 +67,8 @@
       "review": "傳送給客戶，或客戶已答覆",
       "client_contact": "加入入口網站",
       "invoice": "已建立、已寄出或由客戶開啟",
-      "time_week": "已送出、已核准或已退回"
+      "time_week": "已送出、已核准或已退回",
+      "proposal": "傳送、開啟，或客戶已答覆"
     }
   }
 }

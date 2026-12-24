@@ -12,6 +12,7 @@
     "empty": "Hier ist noch nichts. Schreiben Sie auf, was Sie vereinbart haben.",
     "empty_reading": "Hier ist noch nichts passiert.",
     "former": "Früheres Teammitglied",
+    "the_client": "Der Kunde",
     "cant_see": {
       "title": "Kein Zugriff auf diese Verkaufschance: {names}",
       "can_add": "Mit dem Hinzufügen wird Ihre Notiz lesbar, und auch die ganze Verkaufschance mit allen Beträgen.",
@@ -34,7 +35,17 @@
       "changed": "{name} hat {field} von {title} geändert",
       "line_added": "{name} hat {line} zu {title} hinzugefügt",
       "line_removed": "{name} hat {line} aus {title} entfernt",
-      "line_changed": "{name} hat {line} in {title} geändert"
+      "line_changed": "{name} hat {line} in {title} geändert",
+      "opened": "{name} hat {title} geöffnet",
+      "reminded": "{name} hat an {title} erinnert",
+      "accepted": "{name} hat {title} angenommen",
+      "declined": "{name} hat {title} abgelehnt",
+      "changes_asked": "{name} hat Änderungen an {title} gewünscht",
+      "closed": "{name} hat {title} geschlossen",
+      "link_off": "{name} hat den Link zu {title} ausgeschaltet",
+      "link_on": "{name} hat den Link zu {title} wieder eingeschaltet",
+      "link_new": "{name} hat einen neuen Link zu {title} erstellt",
+      "sent_to_another": "{name} hat {title} an eine weitere Person gesendet"
     },
     "fields": {
       "name": "den Namen",
@@ -61,7 +72,8 @@
       "job_title": "die Position",
       "phone": "die Telefonnummer",
       "website": "die Website",
-      "monthly_hours": "die Stunden im Monat"
+      "monthly_hours": "die Stunden im Monat",
+      "total": "der Betrag"
     },
     "notify": {
       "mention": "{actor} hat Sie in einer Notiz zu {record} erwähnt"

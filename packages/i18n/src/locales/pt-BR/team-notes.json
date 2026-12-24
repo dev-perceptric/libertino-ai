@@ -12,6 +12,7 @@
     "empty": "Nada aqui ainda. Anote o que vocês combinaram.",
     "empty_reading": "Nada aconteceu aqui ainda.",
     "former": "Ex-integrante da equipe",
+    "the_client": "O cliente",
     "cant_see": {
       "title": "Sem acesso a esta negociação: {names}",
       "can_add": "Adicione estas pessoas para que possam ler sua nota. Elas verão a negociação inteira, inclusive os valores.",
@@ -34,7 +35,17 @@
       "changed": "{name} alterou {field} de {title}",
       "line_added": "{name} adicionou {line} a {title}",
       "line_removed": "{name} removeu {line} de {title}",
-      "line_changed": "{name} alterou {line} em {title}"
+      "line_changed": "{name} alterou {line} em {title}",
+      "opened": "{name} abriu {title}",
+      "reminded": "{name} enviou um lembrete sobre {title}",
+      "accepted": "{name} aceitou {title}",
+      "declined": "{name} recusou {title}",
+      "changes_asked": "{name} pediu ajustes em {title}",
+      "closed": "{name} fechou {title}",
+      "link_off": "{name} desativou o link de {title}",
+      "link_on": "{name} ativou de novo o link de {title}",
+      "link_new": "{name} criou um novo link para {title}",
+      "sent_to_another": "{name} enviou {title} para mais uma pessoa"
     },
     "fields": {
       "name": "o nome",
@@ -61,7 +72,8 @@
       "job_title": "o cargo",
       "phone": "o número de telefone",
       "website": "o site",
-      "monthly_hours": "as horas por mês"
+      "monthly_hours": "as horas por mês",
+      "total": "o valor"
     },
     "notify": {
       "mention": "{actor} mencionou você em uma nota sobre {record}"

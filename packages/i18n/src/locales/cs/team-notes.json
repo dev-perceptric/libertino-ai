@@ -12,6 +12,7 @@
     "empty": "Zatím tu nic není. Zapište si, na čem jste se dohodli.",
     "empty_reading": "Zatím se tu nic nestalo.",
     "former": "Bývalý člen týmu",
+    "the_client": "Klient",
     "cant_see": {
       "title": "Bez přístupu k tomuto případu: {names}",
       "can_add": "Přidejte je, aby si mohli poznámku přečíst. Uvidí celý obchodní případ včetně částek.",
@@ -34,7 +35,17 @@
       "changed": "{name} mění {field}: {title}",
       "line_added": "{name} přidává {line}: {title}",
       "line_removed": "{name} odebírá {line}: {title}",
-      "line_changed": "{name} mění {line}: {title}"
+      "line_changed": "{name} mění {line}: {title}",
+      "opened": "{name} otevírá {title}",
+      "reminded": "{name} posílá připomínku: {title}",
+      "accepted": "{name} přijímá {title}",
+      "declined": "{name} odmítá {title}",
+      "changes_asked": "{name} žádá o změny: {title}",
+      "closed": "{name} uzavírá {title}",
+      "link_off": "{name} vypíná odkaz na {title}",
+      "link_on": "{name} znovu zapíná odkaz na {title}",
+      "link_new": "{name} vytváří nový odkaz na {title}",
+      "sent_to_another": "{name} posílá {title} další osobě"
     },
     "fields": {
       "name": "název",
@@ -61,7 +72,8 @@
       "job_title": "pracovní pozici",
       "phone": "telefonní číslo",
       "website": "web",
-      "monthly_hours": "hodiny za měsíc"
+      "monthly_hours": "hodiny za měsíc",
+      "total": "částka"
     },
     "notify": {
       "mention": "{actor} vás zmiňuje v poznámce: {record}"

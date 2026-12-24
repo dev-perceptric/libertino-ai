@@ -31,7 +31,11 @@
       "cancelled": "{name} ha annullato l'elemento",
       "opened": "{name} ha aperto l'elemento",
       "credited": "{name} ha stornato l'elemento",
-      "scheduled": "{name} ha programmato l'invio"
+      "scheduled": "{name} ha programmato l'invio",
+      "reminded": "{name} ha inviato un promemoria",
+      "accepted": "{name} ha accettato l'elemento",
+      "declined": "{name} ha rifiutato l'elemento",
+      "changes_asked": "{name} ha chiesto modifiche"
     },
     "types": {
       "work_item": "Elementi di lavoro",
@@ -52,6 +56,7 @@
       "automation": "Automazioni",
       "invoice": "Fatture",
       "deal": "Trattative",
+      "proposal": "Proposte",
       "budget": "Budget",
       "time_entry": "Registrazioni di tempo",
       "time_week": "Settimane"
@@ -62,7 +67,8 @@
       "review": "Invio a un cliente o risposta",
       "client_contact": "Accesso al portale",
       "invoice": "Creata, inviata o aperta da un cliente",
-      "time_week": "Inviate, approvate o rimandate indietro"
+      "time_week": "Inviate, approvate o rimandate indietro",
+      "proposal": "Invio, apertura o risposta di un cliente"
     }
   }
 }

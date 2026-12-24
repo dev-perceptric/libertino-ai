@@ -125,9 +125,15 @@
       "time_entry": "Waktu",
       "time_week": "Minggu kerja",
       "clock": "Jam",
-      "invoice": "Faktur"
+      "invoice": "Faktur",
+      "proposal": "Proposal"
     },
     "when": {
+      "proposal": {
+        "opened": "Klien membuka proposal",
+        "accepted": "Klien menerima proposal",
+        "declined": "Klien menolak proposal"
+      },
       "work_item": {
         "created": "Item kerja dibuat",
         "changed": "Item kerja berubah",
@@ -530,7 +536,7 @@
       "count": "Jumlahnya",
       "new_item": "Item kerja yang dibuat di langkah sebelumnya",
       "new_item_link": "Tautan ke item kerja itu",
-      "number": "Nomor faktur",
+      "number": "Nomor",
       "total": "Total"
     },
     "preview": {

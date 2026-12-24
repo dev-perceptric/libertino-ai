@@ -31,7 +31,11 @@
       "cancelled": "{name}: anulowano",
       "opened": "{name}: otwarto",
       "credited": "{name}: skorygowano",
-      "scheduled": "{name}: zaplanowano wysyłkę"
+      "scheduled": "{name}: zaplanowano wysyłkę",
+      "reminded": "{name}: wysłano przypomnienie",
+      "accepted": "{name}: zaakceptowano",
+      "declined": "{name}: odrzucono",
+      "changes_asked": "{name}: poproszono o zmiany"
     },
     "types": {
       "work_item": "Elementy pracy",
@@ -52,6 +56,7 @@
       "automation": "Automatyzacje",
       "invoice": "Faktury",
       "deal": "Szanse sprzedaży",
+      "proposal": "Oferty",
       "budget": "Budżety",
       "time_entry": "Wpisy czasu",
       "time_week": "Tygodnie"
@@ -62,7 +67,8 @@
       "review": "Wysłanie do klienta lub odpowiedź",
       "client_contact": "Dołączenie do portalu",
       "invoice": "Utworzenie, wysłanie lub otwarcie przez klienta",
-      "time_week": "Wysłane, zatwierdzone lub odesłane"
+      "time_week": "Wysłane, zatwierdzone lub odesłane",
+      "proposal": "Wysłanie, otwarcie lub odpowiedź klienta"
     }
   }
 }

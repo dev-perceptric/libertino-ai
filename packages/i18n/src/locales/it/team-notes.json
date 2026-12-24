@@ -12,6 +12,7 @@
     "empty": "Ancora niente qui. Scriva che cosa avete concordato.",
     "empty_reading": "Qui non è ancora successo niente.",
     "former": "Ex membro del team",
+    "the_client": "Il cliente",
     "cant_see": {
       "title": "Senza accesso a questa trattativa: {names}",
       "can_add": "Aggiunga queste persone così possono leggere la Sua nota. Vedranno tutta la trattativa, importi compresi.",
@@ -34,7 +35,17 @@
       "changed": "{name} ha modificato {field} di {title}",
       "line_added": "{name} ha aggiunto {line} a {title}",
       "line_removed": "{name} ha rimosso {line} da {title}",
-      "line_changed": "{name} ha modificato {line} in {title}"
+      "line_changed": "{name} ha modificato {line} in {title}",
+      "opened": "{name} ha aperto {title}",
+      "reminded": "{name} ha inviato un promemoria per {title}",
+      "accepted": "{name} ha accettato {title}",
+      "declined": "{name} ha rifiutato {title}",
+      "changes_asked": "{name} ha chiesto modifiche a {title}",
+      "closed": "{name} ha chiuso {title}",
+      "link_off": "{name} ha disattivato il link a {title}",
+      "link_on": "{name} ha riattivato il link a {title}",
+      "link_new": "{name} ha creato un nuovo link a {title}",
+      "sent_to_another": "{name} ha inviato {title} a un'altra persona"
     },
     "fields": {
       "name": "il nome",
@@ -61,7 +72,8 @@
       "job_title": "il ruolo",
       "phone": "il numero di telefono",
       "website": "il sito web",
-      "monthly_hours": "le ore al mese"
+      "monthly_hours": "le ore al mese",
+      "total": "l'importo"
     },
     "notify": {
       "mention": "{actor} fa il Suo nome in una nota su {record}"

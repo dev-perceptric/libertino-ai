@@ -125,9 +125,15 @@
       "time_entry": "Thời gian",
       "time_week": "Tuần giờ làm",
       "clock": "Đồng hồ",
-      "invoice": "Hóa đơn"
+      "invoice": "Hóa đơn",
+      "proposal": "Đề xuất"
     },
     "when": {
+      "proposal": {
+        "opened": "Khách hàng mở đề xuất",
+        "accepted": "Khách hàng chấp nhận đề xuất",
+        "declined": "Khách hàng từ chối đề xuất"
+      },
       "work_item": {
         "created": "Một mục công việc được tạo",
         "changed": "Một mục công việc thay đổi",
@@ -530,7 +536,7 @@
       "count": "Có bao nhiêu mục",
       "new_item": "Mục công việc được tạo ở bước trước",
       "new_item_link": "Liên kết đến mục công việc đó",
-      "number": "Số hóa đơn",
+      "number": "Số",
       "total": "Tổng"
     },
     "preview": {

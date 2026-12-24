@@ -12,6 +12,7 @@
     "empty": "Henüz bir şey yok. Üzerinde anlaştıklarınızı yazın.",
     "empty_reading": "Burada henüz bir şey olmadı.",
     "former": "Eski ekip arkadaşı",
+    "the_client": "Müşteri",
     "cant_see": {
       "title": "{names} bu fırsatı açamıyor",
       "can_add": "Notunuzu okuyabilmeleri için ekleyin. Tutarlar dahil tüm fırsatı görürler.",
@@ -34,7 +35,17 @@
       "changed": "{name} şunu değiştirdi: {title}, {field}",
       "line_added": "{name} şunu ekledi: {line}, {title}",
       "line_removed": "{name} şunu sildi: {line}, {title}",
-      "line_changed": "{name} şunu değiştirdi: {line}, {title}"
+      "line_changed": "{name} şunu değiştirdi: {line}, {title}",
+      "opened": "{name}, {title} teklifini açtı",
+      "reminded": "{name}, {title} için hatırlatma gönderdi",
+      "accepted": "{name}, {title} teklifini kabul etti",
+      "declined": "{name}, {title} teklifini reddetti",
+      "changes_asked": "{name}, {title} için değişiklik istedi",
+      "closed": "{name}, {title} teklifini kapattı",
+      "link_off": "{name}, {title} bağlantısını kapattı",
+      "link_on": "{name}, {title} bağlantısını yeniden açtı",
+      "link_new": "{name}, {title} için yeni bağlantı oluşturdu",
+      "sent_to_another": "{name}, {title} teklifini bir kişiye daha gönderdi"
     },
     "fields": {
       "name": "ad",
@@ -61,7 +72,8 @@
       "job_title": "unvan",
       "phone": "telefon numarası",
       "website": "web sitesi",
-      "monthly_hours": "aylık saat"
+      "monthly_hours": "aylık saat",
+      "total": "tutar"
     },
     "notify": {
       "mention": "{actor}, {record} hakkındaki bir notta sizden bahsetti"

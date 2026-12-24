@@ -71,6 +71,7 @@
       "history": "Geçmişinizdeki adı ve adresi",
       "stays": "Bunlar kalır",
       "documents": "{count, plural, one {Gönderilen # belge olduğu gibi kalır. Saklamanız gerekebilir.} other {Gönderilen # belge olduğu gibi kalır. Saklamanız gerekebilir.}}",
+      "proposals": "{count, plural, one {Yanıtladığı # teklif, adıyla birlikte olduğu gibi kalır.} other {Yanıtladığı # teklif, adıyla birlikte olduğu gibi kalır.}}",
       "colleague": "Ekibinizdeki hesabı",
       "own_notes": "Kendi notlarınızdan hangilerinin bu kişiyle ilgili olduğunu bilemeyiz, bu yüzden notlarınıza kendiniz bakın.",
       "type": "Devam etmek için {email} yazın",

@@ -125,9 +125,15 @@
       "time_entry": "Czas",
       "time_week": "Tygodnie z godzinami",
       "clock": "Zegar",
-      "invoice": "Faktury"
+      "invoice": "Faktury",
+      "proposal": "Oferty"
     },
     "when": {
+      "proposal": {
+        "opened": "Klient otwiera ofertę",
+        "accepted": "Klient akceptuje ofertę",
+        "declined": "Klient odrzuca ofertę"
+      },
       "work_item": {
         "created": "Powstaje element pracy",
         "changed": "Element pracy się zmienia",
@@ -530,7 +536,7 @@
       "count": "Ile ich jest",
       "new_item": "Element pracy utworzony we wcześniejszym kroku",
       "new_item_link": "Link do tego elementu pracy",
-      "number": "Numer faktury",
+      "number": "Numer",
       "total": "Razem"
     },
     "preview": {

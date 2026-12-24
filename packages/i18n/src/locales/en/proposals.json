@@ -180,7 +180,6 @@
       "draft": "Draft, version {version}",
       "version": "Version {version}",
       "continue": "Continue",
-      "open": "Open",
       "sent_to": "Sent {date} to {names}",
       "not_opened": "Not opened yet",
       "first_opened": "First opened {date}",
@@ -203,7 +202,6 @@
       "link_is_off": "The link is off. Only people in the portal can open this.",
       "deal_changed": "The proposal shows {shown}, the deal is now {now}.",
       "new_version": "Make a new version",
-      "has_draft": "Version {version} is waiting as a draft.",
       "accepted_by": "{name} accepted this on {date}",
       "declined_by": "{name} declined this on {date}",
       "changes_by": "{name} asked for changes on {date}",
@@ -247,8 +245,7 @@
       "done_text": "You'll hear when they answer.",
       "back": "Back to the deal",
       "copy_link": "Copy link",
-      "copied": "The link is copied",
-      "loading": "Getting the proposal ready"
+      "copied": "The link is copied"
     },
     "link": {
       "renew": "Make a new link",
