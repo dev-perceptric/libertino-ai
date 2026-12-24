@@ -57,6 +57,7 @@ import { useElementWidth } from "@/hooks/use-element-width";
 import { proposalService, useDealProposals, useProposal } from "@/hooks/use-proposals";
 // local imports
 import {
+  SEND_ID,
   getDealProposalsPath,
   getMissingLinks,
   getPeoplePath,
@@ -297,6 +298,7 @@ function DraftView({ workspaceSlug, proposal: saved, deal, onSaved, onReload, on
           </span>
         )}
         <Button
+          id={SEND_ID}
           variant="primary"
           size="md"
           stretch="auto"
@@ -531,6 +533,8 @@ export const ProposalEditorPage = observer(function ProposalEditorPage(props: Pr
           isOpen={isSending}
           onClose={() => setIsSending(false)}
           onDone={() => router.push(getDealProposalsPath(workspaceSlug, dealId))}
+          // Saving came between the button and the guide, so the guide doesn't know where the focus was
+          onClosed={() => requestAnimationFrame(() => document.getElementById(SEND_ID)?.focus())}
         />
       )}
     </>

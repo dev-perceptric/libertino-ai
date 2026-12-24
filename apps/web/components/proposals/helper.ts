@@ -159,6 +159,9 @@ export const useNewVersion = (workspaceSlug: string, dealId: string) => {
   return { isMaking, make };
 };
 
+/** The button that opens the guide for sending. The focus goes back to it. */
+export const SEND_ID = "proposal-send";
+
 export const getProposalPath = (workspaceSlug: string, dealId: string, proposalId: string): string =>
   `/${workspaceSlug}/deals/${dealId}/proposals/${proposalId}/`;
 

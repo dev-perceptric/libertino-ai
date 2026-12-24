@@ -24,6 +24,7 @@ import { useDealProposals, useProposal } from "@/hooks/use-proposals";
 // local imports
 import { MissingList } from "../editor/editor-side";
 import {
+  SEND_ID,
   getMissingLinks,
   getPeoplePath,
   getProposalPath,
@@ -91,6 +92,7 @@ function DraftCard({ workspaceSlug, deal, draft, onSend }: TDraftProps) {
               onClick={() => router.push(path)}
             />
             <Button
+              id={SEND_ID}
               variant="secondary"
               size="md"
               stretch="auto"
@@ -229,7 +231,8 @@ export const DealProposals = observer(function DealProposals(props: { workspaceS
       {/* Out here, because the draft it sends is gone from the page before its last screen */}
       {sending && (
         <SendWizard
-          key={sending}
+          // The card of what was sent has the bare id, and two of the same next to each other leave copies on the page
+          key={`send-${sending}`}
           workspaceSlug={workspaceSlug}
           proposalId={sending}
           peoplePath={deal.client.can_open ? getPeoplePath(workspaceSlug, deal.client.id) : undefined}
@@ -237,7 +240,7 @@ export const DealProposals = observer(function DealProposals(props: { workspaceS
           onClose={() => setIsSending(false)}
           onDone={() => setIsSending(false)}
           // The draft with the button is gone once it's sent
-          onClosed={() => keepFocus(() => listRef.current)}
+          onClosed={() => keepFocus(() => document.getElementById(SEND_ID) ?? listRef.current)}
         />
       )}
     </div>
