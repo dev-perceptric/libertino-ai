@@ -43,7 +43,7 @@ from plane.db.models import (
 from plane.license.models import InstanceAdmin
 from plane.utils import stripe_gate
 from plane.utils.activity import Change, record_activity
-from plane.utils.billing import who_answers_for
+from plane.utils.billing import mail_admins, moment_now, who_answers_for
 from plane.utils.budget import ZERO, round_money
 from plane.utils.budget_periods import today_in
 from plane.utils.client_portal import person_name, portal_settings_data
@@ -108,17 +108,24 @@ def account_of(workspace) -> PaymentAccount | None:
     return accounts.select_related("connected_by", "workspace").first()
 
 
+def _first_account(workspace) -> PaymentAccount | None:
+    """The history of every account they had is kept with the first one, so it's one list."""
+    return PaymentAccount.objects.filter(workspace=workspace).order_by("created_at", "id").first()
+
+
 def account_data(workspace) -> dict:
     account, gate = account_of(workspace), stripe_gate.gate()
-    is_offered = gate is not None
+    first = _first_account(workspace)
+    # Whose history to ask for
+    about = {"is_offered": gate is not None, "history_id": first and str(first.id)}
     # With other keys on this server they start again
     if account is None or not _fits(account, gate):
         # Whose keys: with their own there's no form at Stripe to talk about
-        return {"state": None, "is_offered": is_offered, **({"keys": gate.keys} if gate else {})}
+        return {"state": None, **about, **({"keys": gate.keys} if gate else {})}
     return {
         "state": account.state,
         "keys": account.keys,
-        "is_offered": is_offered,
+        **about,
         "is_live": account.is_live,
         "can_take": account.can_take,
         "allows_part": account.allows_part,
@@ -152,6 +159,10 @@ def connect(workspace, user) -> str | None:
             made = gate.make_account(row_id=str(account.id), name=workspace.name, email=user.email)
             PaymentAccount.objects.filter(pk=account.pk).update(stripe_account=made)
             account.stripe_account = made
+        if not account.was_ready and account.connected_by_id != user.id:
+            # Someone else started it. Whoever goes on fills in the form
+            PaymentAccount.objects.filter(pk=account.pk).update(connected_by=user)
+            account.connected_by = user
         store_facts(account, gate.account(account.stripe_account))
         if gate.keys == "own" or account.state == AccountState.READY:
             return None
@@ -181,6 +192,8 @@ def _connected_before(workspace, gate, user) -> PaymentAccount | None:
         return None
     row.state, row.disconnected_at = AccountState.UNFINISHED, None
     row.connected_by, row.connected_at = user, timezone.now()
+    # Everyone hears about it again once it works
+    row.was_ready = False
     try:
         with transaction.atomic():
             row.save()
@@ -204,18 +217,47 @@ def _new_account(workspace, gate, user) -> PaymentAccount:
         return account_of(workspace)
 
 
-def store_facts(account, facts) -> None:
-    """Keep what Stripe says about an account."""
+def store_facts(account, facts) -> bool:
+    """Keep what Stripe says about an account. True: it works for the first time since it was connected."""
     states = {"ready": AccountState.READY, "checking": AccountState.CHECKING, "restricted": AccountState.RESTRICTED}
     needs_details = AccountState.RESTRICTED if account.was_ready else AccountState.UNFINISHED
     account.state = states.get(facts.state, needs_details)
     account.was_ready = account.was_ready or account.state == AccountState.READY
     account.can_take, account.looked_at = list(facts.can_take), timezone.now()
-    # Someone may have stopped it while Stripe was answering
-    PaymentAccount.objects.filter(pk=account.pk).exclude(state=AccountState.DISCONNECTED).update(
-        **{name: getattr(account, name) for name in ("state", "was_ready", "can_take", "looked_at")},
-        updated_at=timezone.now(),
-    )
+    values = {name: getattr(account, name) for name in ("state", "was_ready", "can_take", "looked_at")}
+    values["updated_at"] = timezone.now()
+    with transaction.atomic():
+        # Someone may have stopped it while Stripe was answering
+        rows = PaymentAccount.objects.filter(pk=account.pk).exclude(state=AccountState.DISCONNECTED)
+        is_new = account.was_ready and bool(rows.filter(was_ready=False).update(**values))
+        if is_new:
+            _account_changed(account, True, by=account.connected_by)
+        else:
+            rows.update(**values)
+    return is_new
+
+
+def _account_changed(account, is_connected, *, by) -> None:
+    """Where the money of clients goes is different now. When a person did it, every admin gets a mail."""
+    workspace = account.workspace
+    change = Change("online_payments", not is_connected, is_connected)
+    record_activity(_first_account(workspace), "updated", actor=by, changes=[change])
+    if by is None:
+        return
+    who, when = person_name(by), moment_now(workspace)
+    if is_connected:
+        title = "Stripe was connected"
+        body = (
+            f"{who} connected it on {when}. What clients pay online goes to that Stripe account from now on. "
+            "If this wasn't agreed, disconnect it and tell your team."
+        )
+    else:
+        title = "Stripe was disconnected"
+        body = (
+            f"{who} disconnected it on {when}. Clients can't pay online anymore. "
+            "If this wasn't agreed, connect it again and tell your team."
+        )
+    mail_admins(workspace, _account_url(workspace), title, body, "Open settings")
 
 
 def look_at_account(account) -> None:
@@ -227,17 +269,19 @@ def look_at_account(account) -> None:
     if not account.stripe_account and account.keys == AccountKeys.CONNECT:
         return
     try:
-        store_facts(account, gate.account(account.stripe_account))
+        is_new = store_facts(account, gate.account(account.stripe_account))
     except AccountGone:
         stopped_at_stripe(account)
         return
-    if account.state == before:
+    if account.state == before or (is_new and before == AccountState.UNFINISHED):
         return
     us = portal_settings_data(account.workspace)["name"]
     if account.state == AccountState.RESTRICTED:
         _tell_admins(account, "needs_details", f"Stripe needs more details before {us} can take payments.")
-    elif account.state == AccountState.READY and before != AccountState.UNFINISHED:
-        _tell_admins(account, "ready", "Stripe checked your details. Clients can pay online now.")
+    elif account.state == AccountState.READY:
+        text = "Stripe checked your details. Clients can pay online now."
+        # Every admin has a mail about a new one already
+        _tell_admins(account, "ready", text, mails=not is_new)
 
 
 def stopped_at_stripe(account) -> None:
@@ -246,8 +290,13 @@ def stopped_at_stripe(account) -> None:
         _tell_admins(account, "stopped", "Clients can't pay online anymore. Stripe doesn't let us use your account.")
 
 
-def _tell_admins(account, key, text) -> None:
+def _account_url(workspace) -> str:
+    return f"/{workspace.slug}/settings/online-payments"
+
+
+def _tell_admins(account, key, text, *, mails=True) -> None:
     workspace = account.workspace
+    email = {"subject": text, "heading": text, "body": "You can see it in your settings.", "button": "Open settings"}
     admins = WorkspaceMember.objects.filter(workspace=workspace, role=ROLE.ADMIN.value, is_active=True)
     notify(
         admins.values_list("member_id", flat=True),
@@ -256,19 +305,22 @@ def _tell_admins(account, key, text) -> None:
         record=account,
         text_key=f"payments.notify.account_{key}",
         params={},
-        url=f"/{workspace.slug}/settings/online-payments",
-        email={"subject": text, "heading": text, "body": "You can see it in your settings.", "button": "Open settings"},
+        url=_account_url(workspace),
+        email=email if mails else None,
     )
 
 
-def disconnect(account) -> bool:
-    """Nobody pays online from now on. The row stays, so a late refund still finds its invoice. False: it was
-    stopped already."""
+def disconnect(account, *, by=None) -> bool:
+    """Nobody pays online from now on. The row stays, so a late refund still finds its invoice. ``by`` is empty when
+    it stopped at Stripe. False: it was stopped already."""
     now = timezone.now()
     with transaction.atomic():
         rows = PaymentAccount.objects.filter(pk=account.pk).exclude(state=AccountState.DISCONNECTED)
         was_connected = bool(rows.update(state=AccountState.DISCONNECTED, disconnected_at=now, updated_at=now))
         account.state = AccountState.DISCONNECTED
+        # One that never worked took no money
+        if was_connected and account.was_ready:
+            _account_changed(account, False, by=by)
         close_pages(list(PaymentPage.objects.filter(account=account, state__in=PAGE_IS_OPEN)))
     return was_connected
 
