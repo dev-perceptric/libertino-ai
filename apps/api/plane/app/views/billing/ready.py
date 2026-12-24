@@ -103,7 +103,7 @@ def ready_choice_data(choice, currency):
     data = choice_data(choice, currency)
     return {
         "key": choice["key"],
-        **({"month": data["month"]} if "month" in data else {}),
+        **{name: data[name] for name in ("month", "part_id", "text") if name in data},
         "amount": amount_text(choice_amount(choice), currency),
         "minutes": choice_minutes(choice),
     }
@@ -179,4 +179,4 @@ class ReadyDraftsEndpoint(BillingBaseView):
 
 def picked(choice) -> dict:
     """What someone would send to pick this choice."""
-    return {"key": choice["key"], **({"month": choice["month"]} if "month" in choice else {})}
+    return {name: choice[name] for name in ("key", "month", "part_id") if name in choice}

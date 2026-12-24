@@ -14,12 +14,12 @@ from collections import defaultdict
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from decimal import Decimal
+from functools import cached_property
 from uuid import UUID
 
 # Django imports
 from django.db.models import BooleanField, Count, ExpressionWrapper, F, Max, Min, Q, Sum, Value
 from django.db.models.functions import Coalesce
-from django.utils.functional import cached_property
 
 # Module imports
 from plane.db.models import (
@@ -33,6 +33,7 @@ from plane.db.models import (
     InvoiceKind,
     InvoiceTime,
     Payer,
+    PaymentPlanPart,
     Service,
 )
 from plane.utils.budget import (
@@ -88,6 +89,9 @@ class Claim:
     # What an hour was sold for. Only when that's settled, because it was invoiced before
     price: Decimal | None = None
     expense: Expense | None = None
+    # On the invoice. Empty: the name and the text of the budget line
+    text: str = ""
+    plan_part: PaymentPlanPart | None = None
 
 
 @dataclass
@@ -318,6 +322,19 @@ class Ledger:
         left = line.fee_left if isinstance(line, PeriodSums) else line.to_invoice
         return left - self.on_drafts[key_of(line)]
 
+    @cached_property
+    def plans(self) -> dict[UUID, list[PaymentPlanPart]]:
+        """The payment plans of the fixed prices in these budgets, by budget line."""
+        from plane.utils.payment_plans import plans_of
+
+        fixed = [line for line in self.lines.values() if line.line.billing == Billing.FIXED]
+        return plans_of([line.line.id for line in fixed if not isinstance(line, PeriodSums)])
+
+    def has_plan(self, line) -> bool:
+        """Whether this fixed price is billed by its plan, which it is as long as the parts add up to it."""
+        parts = self.plans.get(line.line.id)
+        return bool(parts) and sum(part.amount for part in parts) == line.agreed
+
 
 def key_of(line: LineSums) -> tuple[UUID, date | None]:
     """How the ledger names a budget line. A retainer has it once for each period."""
@@ -442,14 +459,18 @@ class Hours(InvoiceSource):
         return self.claim(work, {})
 
 
+def fixed_lines(work) -> list[LineSums]:
+    return [line for line in work.priced if line.line.billing == Billing.FIXED]
+
+
 class FixedPrice(InvoiceSource):
-    """A part of what was agreed: half of it, or an amount."""
+    """A part of what was agreed: half of it, or an amount. A line with a payment plan has its own parts."""
 
     keys = ("part",)
 
     @staticmethod
     def lines(work):
-        return [line for line in work.priced if line.line.billing == Billing.FIXED]
+        return [line for line in fixed_lines(work) if not work.ledger.has_plan(line)]
 
     def choices(self, work):
         lines = self.lines(work)
@@ -471,7 +492,8 @@ class FixedPrice(InvoiceSource):
         return self._claims(lines, amounts)
 
     def rest(self, work):
-        lines = self.lines(work)
+        # Of a plan too: whoever picks the rest bills everything
+        lines = fixed_lines(work)
         return self._claims(lines, [work.left(line) for line in lines])
 
     @staticmethod
@@ -571,11 +593,14 @@ def choices_of(work: Work) -> list[dict]:
     rest = [claim for source in found for claim in source.rest(work)]
     if not rest:
         return choices
-    # The rest of a fixed price is for when the work is done
+    # The rest of a fixed price is for when the work is done. A payment plan says itself what's next
     is_done = work.budget.state == BudgetState.FINISHED and any(
         claim.entry is None and claim.expense is None for claim in rest
     )
+    is_done = is_done and not any(choice["key"] == "plan_part" for choice in choices)
     for choice in choices:
+        if choice["key"] == "plan_part":
+            continue
         has_work = choice["key"] == "expenses" or (choice["key"] == "hours" and bool(choice["minutes"]))
         choice["is_suggested"] = has_work and not is_done
     amount = sum((claim.usual for claim in rest), ZERO)

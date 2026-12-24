@@ -137,13 +137,13 @@ class PeriodSums(LineSums):
         return self.hours.available if self.rolls_over else planned_minutes_of(self.line)
 
     @property
-    def _sent_extra(self):
+    def sent_extra(self):
         return [part for part in self._sent if part.price is not None]
 
     @property
     def free_minutes(self):
         """Extra hours that may be charged and aren't on an invoice yet."""
-        return max(0, self._extra_of(self.approved) - minutes_of(self._sent_extra))
+        return max(0, self._extra_of(self.approved) - minutes_of(self.sent_extra))
 
     @property
     def waiting_to_bill(self):
@@ -153,7 +153,7 @@ class PeriodSums(LineSums):
     @property
     def not_extra_anymore(self):
         """Minutes that were invoiced as extra hours, and fit in the period since."""
-        return max(0, minutes_of(self._sent_extra) - self._extra_of(self.approved))
+        return max(0, minutes_of(self.sent_extra) - self._extra_of(self.approved))
 
     def _extra_of(self, minutes):
         """How many of the minutes that were billed are charged on top of the fee."""
@@ -174,7 +174,7 @@ class PeriodSums(LineSums):
         # What went out at another price, or with a discount, counts for what it was
         self.fee = sum((part.amount for part in sent_fee), self.fee_left)
         self.extra_left = self._round(self._reached(self.free_minutes))
-        self.extra = sum((part.amount for part in self._sent_extra), self.extra_left)
+        self.extra = sum((part.amount for part in self.sent_extra), self.extra_left)
         return self.fee + self.extra
 
     def _agreed_fee(self):

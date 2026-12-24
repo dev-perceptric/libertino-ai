@@ -78,6 +78,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.report_task.delete_old_exports",
         "schedule": crontab(hour=1, minute=45),  # UTC 01:45
     },
+    "check-every-day-to-delete-old-invoice-exports": {
+        "task": "plane.bgtasks.invoice_export_task.delete_old_invoice_exports",
+        "schedule": crontab(hour=1, minute=50),  # UTC 01:50
+    },
     "check-every-day-to-delete-file-asset": {
         "task": "plane.bgtasks.file_asset_task.delete_unuploaded_file_asset",
         "schedule": crontab(hour=2, minute=0),  # UTC 02:00
@@ -161,6 +165,18 @@ app.conf.beat_schedule = {
     "check-every-hour-to-make-reports-for-clients": {
         "task": "plane.bgtasks.client_report_task.make_drafts_of_the_month",
         "schedule": crontab(minute=20),  # Every hour, because each workspace has its own morning
+    },
+    "check-every-fifteen-minutes-for-online-payments": {
+        "task": "plane.bgtasks.stripe_task.look_after_payments",
+        "schedule": crontab(minute="*/15"),
+    },
+    "check-every-fifteen-minutes-for-planned-invoices": {
+        "task": "plane.bgtasks.planned_invoices_task.make_planned_invoices",
+        "schedule": crontab(minute="*/15"),  # Every workspace has its own six o'clock
+    },
+    "check-every-fifteen-minutes-to-remind-clients-of-invoices": {
+        "task": "plane.bgtasks.reminders_task.send_reminders",
+        "schedule": crontab(minute="*/15"),  # Every client has their own nine o'clock
     },
 }
 

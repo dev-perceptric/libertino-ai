@@ -172,7 +172,10 @@
       "invoice": {
         "created": "建立發票時",
         "sent": "傳送發票時",
-        "opened": "客戶開啟發票時"
+        "opened": "客戶開啟發票時",
+        "paid": "發票付清時",
+        "payment_failed": "付款失敗時",
+        "late": "發票逾期時"
       }
     },
     "when_days": {
@@ -184,6 +187,9 @@
       },
       "review": {
         "waits": "{days, plural, one {審閱等待客戶 # 天時} other {審閱等待客戶 # 天時}}"
+      },
+      "invoice": {
+        "late": "{days, plural, one {發票逾期 # 天時} other {發票逾期 # 天時}}"
       }
     },
     "when_field": "{when}: {field}",
@@ -244,7 +250,8 @@
       "total": "總計",
       "owner": "商機負責人",
       "stage": "階段",
-      "expected_close": "預計成交"
+      "expected_close": "預計成交",
+      "left": "待付金額"
     },
     "op": {
       "is": "是",
@@ -531,7 +538,8 @@
       "new_item": "前面步驟中建立的工作事項",
       "new_item_link": "該工作事項的連結",
       "number": "發票編號",
-      "total": "總計"
+      "total": "總計",
+      "left": "待付金額"
     },
     "preview": {
       "title": "預覽",
@@ -837,6 +845,11 @@
         "title": "了解客戶何時開啟發票",
         "description": "客戶開啟發票時，通知負責人。",
         "text": "'{client}' 開啟了發票 '{number}'。"
+      },
+      "invoice_late": {
+        "title": "通知負責人發票逾期",
+        "description": "發票逾期數天後，通知負責人。",
+        "text": "'{client}' 的發票 '{number}' 應於 '{due_date}' 前付款，目前尚未付清。"
       }
     },
     "field_of": {

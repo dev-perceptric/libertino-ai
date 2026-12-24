@@ -7,8 +7,8 @@
 A draft keeps which entries it has and what people typed. What those come to is worked out on each read, so hours
 or a price that change show up right away, next to what they were. Nothing is stored by looking.
 
-Everyone takes locks in the same order: the client, invoices, budgets, their lines, time entries, tax rates and
-number series. Each kind goes by id.
+Everyone takes locks in the same order: the client, invoices, budgets, their lines, parts of payment plans, time
+entries, tax rates and number series. Each kind goes by id.
 """
 
 # Python imports
@@ -35,6 +35,7 @@ from plane.db.models import (
     InvoiceKind,
     InvoiceLine,
     InvoiceTime,
+    PartTold,
     PriceUnit,
     Service,
     TimeEntry,
@@ -79,6 +80,18 @@ class OverAgreed(InvoiceConflict):
     def __init__(self, over, currency):
         text = f"This is {money_words(over, currency)} more than you agreed. Bill it anyway?"
         super().__init__("over_agreed", text, over=str(round_money(over, currency)))
+
+
+class PartDoesNotFit(InvoiceConflict):
+    """A part of a payment plan that's more than what's left to invoice of its line."""
+
+    def __init__(self, left, amount, currency):
+        text = (
+            f"There's {money_words(left, currency)} left to invoice on this line, and this part is "
+            f"{money_words(amount, currency)}. Change the plan first."
+        )
+        super().__init__("does_not_fit", text, left=str(round_money(left, currency)))
+        self.left = left
 
 
 def money_words(amount, currency) -> str:
@@ -499,7 +512,7 @@ def add_picks(draft, picks, budgets, *, until=None, is_confirmed=False) -> list[
     ledger = Ledger(budgets.values(), today)
     rate, made = rate_for(draft.client), []
     order = draft.lines.count()
-    over = ZERO
+    over, room = ZERO, {}
     for pick in picks:
         work = Work(budgets[pick.budget.id], ledger, until or today)
         claims = [claim for choice in pick.choices for claim in claims_of(work, choice)]
@@ -508,7 +521,14 @@ def add_picks(draft, picks, budgets, *, until=None, is_confirmed=False) -> list[
             hours = [claim for claim in own if claim.entry]
             groups = group_hours(hours, pick.group_by, draft, work.budget)
             parts = [claim for claim in own if not claim.entry and not claim.expense]
-            past = [max(ZERO, claim.usual - work.left(ledger.lines[claim.service.id, month])) for claim in parts]
+            past = []
+            for claim in parts:
+                key = (claim.service.id, month)
+                left = room.get(key, work.left(ledger.lines[key]))
+                past.append(max(ZERO, claim.usual - left))
+                if past[-1] and claim.plan_part:
+                    raise PartDoesNotFit(left, claim.usual, draft.currency)
+                room[key] = max(ZERO, left - claim.usual)
             over += sum(past, ZERO)
             fixed = [(_part(claim), more > 0) for claim, more in zip(parts, past)]
             hours = [(group, False) for group in groups]
@@ -542,7 +562,7 @@ class Group:
 def _part(claim) -> Group:
     """A line for a part of a fixed price, or for the fee of a month."""
     service = claim.service
-    text = line_text(service)
+    text = claim.text or line_text(service)
     if claim.month:
         text = f"{service.name}, {_month_name(claim)}"
     return Group(text, service.budget, service, "", [claim], claim.month)
@@ -647,7 +667,16 @@ def _new_line(draft, group, rate, order, is_over=False, discount=ZERO) -> Invoic
         )
         for part in group.parts
     )
+    for part in group.parts:
+        if part.plan_part:
+            put_on_line(part.plan_part, line)
     return line
+
+
+def put_on_line(part, line) -> None:
+    """This part of a payment plan is on this invoice line now."""
+    part.invoice_line, part.earlier_line, part.told = line, None, PartTold.BILLED
+    part.save(update_fields=["invoice_line", "earlier_line", "told", "updated_at"], disable_auto_set_user=True)
 
 
 def _unit(group):

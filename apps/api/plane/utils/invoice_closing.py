@@ -31,7 +31,11 @@ def fee_is_invoiced(period) -> bool:
     if budget.nothing_more_on or not module_on(budget.workspace.slug, "billing"):
         return True
     sent = InvoiceTime.objects.filter(service__budget=budget, line__invoice__sent_at__isnull=False)
-    if not sent.filter(expense__isnull=True).exists():
+    if budget.bills_at:
+        if budget.bills_from and period.starts_on < budget.bills_from:
+            # Billed elsewhere, before this budget made its own
+            return True
+    elif not sent.filter(expense__isnull=True).exists():
         return True
     months = retainer_periods([budget], today_in(budget.workspace))[budget.id]
     month = next((month for month in months if month.period.id == period.id), None)

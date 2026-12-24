@@ -70,6 +70,16 @@ class ClientSees(models.TextChoices):
     MONEY = "money"
 
 
+class BillsAt(models.TextChoices):
+    START = "start"
+    END = "end"
+
+
+class BillsAs(models.TextChoices):
+    DRAFT = "draft"
+    SEND = "send"
+
+
 class Budget(BaseModel):
     """What was agreed with a client: for how much, and when."""
 
@@ -127,6 +137,15 @@ class Budget(BaseModel):
     # Work stopped early, or a small leftover: the budget comes to what was invoiced
     nothing_more_on = models.DateField(null=True, blank=True)
     nothing_more_note = models.TextField(blank=True)
+    # When a retainer makes its invoices by itself. Empty: someone does it by hand
+    bills_at = models.CharField(max_length=10, choices=BillsAt.choices, blank=True)
+    bills_as = models.CharField(max_length=10, choices=BillsAs.choices, default=BillsAs.DRAFT)
+    # The first day of the first period that's billed by itself
+    bills_from = models.DateField(null=True, blank=True)
+    # The last day it made one. Someone who deletes that gets another one the next morning, and not right away
+    billed_on = models.DateField(null=True, blank=True)
+    # How long an invoice with extra hours waits until they're approved
+    approval_wait_days = models.PositiveSmallIntegerField(default=5, validators=[MaxValueValidator(30)])
 
     class Meta:
         constraints = [

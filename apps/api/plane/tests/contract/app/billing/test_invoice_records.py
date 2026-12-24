@@ -115,6 +115,7 @@ INVOICE_FIELDS = {
     "kind": "credit_note", "number": "INV-9999", "currency": "EUR", "date": date(2020, 1, 1),
     "due_date": date(2020, 1, 1), "reference": "x", "po_number": "x", "note": "x", "shows_hours": True,
     "subtotal": Decimal(1), "tax": Decimal(1), "total": Decimal(1), "content": {"total": "1.00"}, "sent_at": None,
+    "uses_credit": False,
 }  # fmt: skip
 LINE_FIELDS = {
     "month": date(2020, 1, 1), "text": "x", "minutes": 1, "quantity": Decimal(1), "unit": "day", "price": Decimal(1),
@@ -191,6 +192,7 @@ class TestSentStays:
         now = timezone.now()
         for field, value in {
             "state": "paid", "link_token": "abc", "first_opened_at": now, "owner": admin.user, "version": 7,
+            "paid_on": date(2027, 1, 18), "reminders_paused": "person",
         }.items():  # fmt: skip
             setattr(sent, field, value)
             sent.save()

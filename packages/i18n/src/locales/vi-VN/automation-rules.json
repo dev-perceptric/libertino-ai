@@ -172,7 +172,10 @@
       "invoice": {
         "created": "Một hóa đơn được tạo",
         "sent": "Một hóa đơn được gửi",
-        "opened": "Khách hàng mở hóa đơn"
+        "opened": "Khách hàng mở hóa đơn",
+        "paid": "Một hóa đơn được thanh toán",
+        "payment_failed": "Một khoản thanh toán không thành công",
+        "late": "Một hóa đơn bị quá hạn"
       }
     },
     "when_days": {
@@ -184,6 +187,9 @@
       },
       "review": {
         "waits": "{days, plural, one {Lượt duyệt chờ khách hàng đã # ngày} other {Lượt duyệt chờ khách hàng đã # ngày}}"
+      },
+      "invoice": {
+        "late": "{days, plural, one {Hóa đơn quá hạn # ngày} other {Hóa đơn quá hạn # ngày}}"
       }
     },
     "when_field": "{when}: {field}",
@@ -244,7 +250,8 @@
       "total": "Tổng",
       "owner": "Người phụ trách",
       "stage": "Giai đoạn",
-      "expected_close": "Dự kiến chốt"
+      "expected_close": "Dự kiến chốt",
+      "left": "Còn phải trả"
     },
     "op": {
       "is": "là",
@@ -531,7 +538,8 @@
       "new_item": "Mục công việc được tạo ở bước trước",
       "new_item_link": "Liên kết đến mục công việc đó",
       "number": "Số hóa đơn",
-      "total": "Tổng"
+      "total": "Tổng",
+      "left": "Còn phải trả"
     },
     "preview": {
       "title": "Xem trước",
@@ -837,6 +845,11 @@
         "title": "Biết khi khách hàng mở hóa đơn",
         "description": "Khi khách hàng mở hóa đơn, báo cho người phụ trách.",
         "text": "'{client}' đã mở hóa đơn '{number}'."
+      },
+      "invoice_late": {
+        "title": "Báo cho người phụ trách về hóa đơn quá hạn",
+        "description": "Khi hóa đơn quá hạn vài ngày, báo cho người phụ trách.",
+        "text": "Hóa đơn '{number}' của '{client}' đến hạn vào '{due_date}' và vẫn chưa được thanh toán."
       }
     },
     "field_of": {

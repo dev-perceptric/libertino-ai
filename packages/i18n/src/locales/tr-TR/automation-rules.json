@@ -172,7 +172,10 @@
       "invoice": {
         "created": "Bir fatura oluşturulduğunda",
         "sent": "Bir fatura gönderildiğinde",
-        "opened": "Bir müşteri faturayı açtığında"
+        "opened": "Bir müşteri faturayı açtığında",
+        "paid": "Bir fatura ödendiğinde",
+        "payment_failed": "Bir ödeme başarısız olduğunda",
+        "late": "Bir fatura geciktiğinde"
       }
     },
     "when_days": {
@@ -184,6 +187,9 @@
       },
       "review": {
         "waits": "{days, plural, one {Bir inceleme # gündür müşteriyi beklediğinde} other {Bir inceleme # gündür müşteriyi beklediğinde}}"
+      },
+      "invoice": {
+        "late": "{days, plural, one {Bir fatura # gün geciktiğinde} other {Bir fatura # gün geciktiğinde}}"
       }
     },
     "when_field": "{when}: {field}",
@@ -244,7 +250,8 @@
       "total": "Toplam",
       "owner": "Sorumlu",
       "stage": "Aşama",
-      "expected_close": "Beklenen kapanış"
+      "expected_close": "Beklenen kapanış",
+      "left": "Kalan tutar"
     },
     "op": {
       "is": "şu",
@@ -531,7 +538,8 @@
       "new_item": "Önceki bir adımda oluşturulan iş öğesi",
       "new_item_link": "O iş öğesinin bağlantısı",
       "number": "Fatura numarası",
-      "total": "Toplam"
+      "total": "Toplam",
+      "left": "Kalan tutar"
     },
     "preview": {
       "title": "Önizleme",
@@ -837,6 +845,11 @@
         "title": "Müşteri faturayı açınca haberdar ol",
         "description": "Bir müşteri faturayı açtığında sorumlusuna haber ver.",
         "text": "'{client}' faturayı açtı: '{number}'"
+      },
+      "invoice_late": {
+        "title": "Geciken faturaları sorumlusuna bildir",
+        "description": "Bir fatura birkaç gün geciktiğinde sorumlusuna haber ver.",
+        "text": "'{client}' için '{number}' numaralı faturanın son ödeme tarihi '{due_date}' idi ve henüz ödenmedi."
       }
     },
     "field_of": {
