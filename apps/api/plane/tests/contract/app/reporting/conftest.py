@@ -112,12 +112,18 @@ def make_invoice(ws, admin):  # noqa: F811
     return add
 
 
+BUILDING = {
+    **{"name": "Building", "billing": "fixed", "quantity": "1", "price": "6000"},
+    **{"unit": "piece", "planned_minutes": 60 * HOUR},
+}
+
+
 @pytest.fixture
 def december(ws, admin, web, bakery, contact, log, share, make_invoice):  # noqa: F811
     """Table F: what the bakery's report about December is made of."""
     lines = [
         {"name": "Design", "quantity": "40", "price": "100"},
-        {"name": "Building", "billing": "fixed", "quantity": "60", "price": "6000"},
+        BUILDING,
     ]
     fields = {"project_id": str(web.id), "starts_on": "2026-11-01", "client_sees": "money"}
     budget = admin.make_budget(lines, **fields)
@@ -137,6 +143,22 @@ def december(ws, admin, web, bakery, contact, log, share, make_invoice):  # noqa
         **{"budget": budget, "design": design, "building": building, "homepage": done, "logo": logo},
         **{"invoice": invoice, "cleo": cleo, "dana": dana},
     )
+
+
+@pytest.fixture
+def on_its_way(monkeypatch, live):  # noqa: F811
+    """The published reports that wait for a worker, in place of a queue. ``store_client_report`` does the work."""
+    waiting = []
+    monkeypatch.setattr("plane.utils.client_reports.store_client_report.delay", waiting.append)
+    monkeypatch.setattr("plane.bgtasks.client_report_task.SECONDS_BETWEEN", 0)
+    monkeypatch.setattr("plane.bgtasks.client_report_task.send_client_report.delay", lambda report_id: None)
+    monkeypatch.setattr("plane.bgtasks.client_report_task.send_client_report.apply_async", lambda **later: None)
+    return waiting
+
+
+def publish(who, report, **data):
+    seen = {"edit": report["edit"], "seen": report["seen"], **data}
+    return who.call("post", f"client-reports/{report['id']}/publish/", seen)
 
 
 DAYS = {"first_day": "2026-12-01", "last_day": "2026-12-31"}

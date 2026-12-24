@@ -13,6 +13,7 @@ import pytest
 from django.db import connection
 from django.utils import timezone
 
+from plane.bgtasks.budget_task import run_retainers
 from plane.db.models import (
     ApprovalSetting,
     Budget,
@@ -24,6 +25,7 @@ from plane.db.models import (
     ProjectUpdate,
     RecordActivity,
     Service,
+    TimeEntry,
     WorkspaceMember,
 )
 from plane.tests.contract.app.reporting.conftest import DAYS, HOUR
@@ -155,6 +157,7 @@ class TestWhatIsInIt:
         assert str(41 * HOUR) not in json.dumps(line)
 
     def test_waiting_hours_are_for_the_lead(self, ws, admin, december, log, make_report):
+        TimeEntry.objects.update(approval="approved")
         ApprovalSetting.objects.create(workspace=ws, kind="time", is_on=True)
         log(admin, december.design, 8, date(2026, 12, 16), approval="waiting")
         log(admin, december.design, 3, date(2026, 11, 16), approval="waiting")
@@ -183,8 +186,12 @@ class TestRetainers:
     def plan(self, admin, web, bakery, clock):
         def make(starts_on, **fields):
             clock(f"{starts_on}T12:00")
-            made = admin.make_retainer(starts_on=starts_on, project_id=str(web.id), client_sees="hours", **fields)
+            line = {"name": "Design", "quantity": "40", "price": "100", "extra": "billed"}
+            made = admin.make_retainer(
+                [line], starts_on=starts_on, project_id=str(web.id), client_sees="hours", **fields
+            )
             clock("2027-01-04T12:00")
+            run_retainers()
             return Service.objects.get(budget=made["id"])
 
         return make
@@ -285,10 +292,8 @@ class TestHiding:
         report = self.save(admin, report, text="Our other text").data
         self.save(admin, report, parts=report["parts"][::-1])
         rows = admin.ok("get", f"activity/client_report/{report['id']}/")
-        assert [(row["verb"], [change["field"] for change in row["changes"]]) for row in rows["results"]] == [
-            ("updated", ["parts"]),
-            ("updated", ["text"]),
-            ("created", []),
+        assert [(row["verb"], row["field"]) for row in rows["results"]] == [
+            *(("updated", "parts"), ("updated", "text"), ("created", ""))
         ]
         assert "secret" not in str(list(RecordActivity.objects.values()))
 
@@ -335,7 +340,7 @@ class TestWhoMakesOne:
         both = make_invoice(bakery, "INV-2026-0051", "2026-12-23", sent_at=None)
         for invoice, budgets in ((draft, [december.budget["id"]]), (both, [december.budget["id"], shop.id])):
             for budget_id in budgets:
-                InvoiceLine.objects.create(invoice=invoice, budget_id=budget_id, name="Design", quantity=1, price=1)
+                InvoiceLine.objects.create(invoice=invoice, budget_id=budget_id, text="Design")
             type(invoice).objects.filter(pk=invoice.pk).update(sent_at=timezone.now())
         assert [row["number"] for row in part(make_report(omar), "invoices")["items"]] == ["INV-2026-0050"]
 

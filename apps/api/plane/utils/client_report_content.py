@@ -154,22 +154,21 @@ class Contents:
     def hours(self):
         budgets = self.budgets()
         months = client_periods(budgets, self.today)
-        shown, partly = [], []
+        # The sums, and whether the days of this report are only a part of them
+        shown = []
         for budget in budgets:
             if budget.kind != BudgetKind.RETAINER:
-                shown += months[budget.id]
-                partly += months[budget.id]
+                shown += [(sums, True) for sums in months[budget.id]]
                 continue
             # A month or a week is in the report of the days it ends in, so no hour is in two reports
             whole = [sums for sums in months[budget.id] if self.first <= sums.period.ends_on <= self.last]
             around = [sums for sums in months[budget.id] if sums.period.starts_on <= self.last <= sums.period.ends_on]
-            shown += whole or around
-            partly += [] if whole else around
-        in_days = self.minutes_in_days(partly)
+            shown += [(sums, False) for sums in whole] or [(sums, True) for sums in around]
+        in_days = self.minutes_in_days([sums for sums, is_partly in shown if is_partly])
         return [
-            self.budget(sums, in_days if sums in partly else {})
-            for sums in shown
-            if sums not in partly or self.is_about(sums, in_days)
+            self.budget(sums, in_days if is_partly else None)
+            for sums, is_partly in shown
+            if not is_partly or self.is_about(sums, in_days)
         ]
 
     def is_about(self, sums, in_days) -> bool:
@@ -210,19 +209,16 @@ class Contents:
             "last": sums.period.ends_on.isoformat() if sums.period else None,
             **({"currency": budget.currency} if with_money else {}),
             "lines": [
-                self.line(line, sums, in_days, with_money)
-                for line in sums.lines
-                if line.line.billing != Billing.NOT_BILLED
+                self.line(line, in_days, with_money) for line in sums.lines if line.line.billing != Billing.NOT_BILLED
             ],
         }
 
     @staticmethod
-    def line(line, sums, in_days, with_money) -> dict:
+    def line(line, in_days, with_money) -> dict:
         data = {**client_line_data(line, with_money), "billing": str(line.line.billing)}
         if line.line.billing != Billing.HOURS:
             return data
-        is_partly = sums.period is None or bool(in_days)
-        used = in_days.get(line.line.id, 0) if is_partly else ClientLine(line).used
+        used = ClientLine(line).used if in_days is None else in_days.get(line.line.id, 0)
         return {**data, "used_minutes": used, "used_so_far_minutes": data["used_minutes"]}
 
     def waiting_minutes(self) -> int:
