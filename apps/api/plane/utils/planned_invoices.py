@@ -186,7 +186,7 @@ def make_retainer_invoice(budget, period, months, billed, today, *, by=None, wit
 
 
 def billing_retainers():
-    return running_retainers().exclude(bills_at="").filter(bills_from__isnull=False)
+    return running_retainers().exclude(bills_at="").filter(bills_from__isnull=False, nothing_more_on__isnull=True)
 
 
 def bill_retainers(workspace) -> None:

@@ -29,6 +29,7 @@ from plane.utils.budget_lines import forget_line, states
 from plane.utils.budget_periods import at_the_start, day_name, period_name, row_on
 from plane.utils.expenses import NEEDS_COST_LINE, ON_AN_INVOICE, on_a_draft
 from plane.utils.invoiced import draft_with, drafts_with_expenses, invoiced_expenses, was_invoiced
+from plane.utils.payment_plans import plan_moved
 from plane.utils.portal_budget import time_taken_off
 from plane.utils.time_locks import locks_for
 
@@ -120,6 +121,7 @@ def move_line(line, target, *, actor) -> None:
     line.sort_order = 0 if last is None else last + 1
     line.version += 1
     line.save(update_fields=["budget", "section", "sort_order", "version", "updated_at", "updated_by"])
+    plan_moved(line)
     close_notes(TimeEntry.objects.filter(service=line), line)
     record_new_lines(target, [line], actor=actor)
     # Both read something else now

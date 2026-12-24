@@ -291,6 +291,14 @@ def save_plan(service, parts: list[dict], *, by) -> None:
         record_changes(service.budget, [change], actor=by)
 
 
+def plan_moved(line) -> None:
+    """The plan of a line that went to another budget. A milestone of the project it left can't be waited for there."""
+    parts = PaymentPlanPart.objects.filter(service=line, when=PartWhen.MILESTONE, milestone__isnull=False)
+    if line.budget.project_id:
+        parts = parts.exclude(milestone__project=line.budget.project_id)
+    parts.update(when=PartWhen.CLICK, milestone=None, told="")
+
+
 def _in_words(parts) -> str:
     return ", ".join(f"{part.text} {part.amount:.2f}" for part in parts)
 
@@ -372,6 +380,7 @@ def open_parts(workspace):
         service__budget__deleted_at__isnull=True,
         service__budget__client__archived_at__isnull=True,
     )
+    parts = parts.filter(service__budget__nothing_more_on__isnull=True)
     parts = parts.exclude(service__budget__state=BudgetState.PROPOSED).exclude(told=PartTold.BILLED)
     return parts.select_related("milestone", "service__budget__client", "service__budget__workspace")
 
