@@ -177,13 +177,13 @@ class TestTheDates:
         choices = mia.ok("get", url(deal, "start") + "?starts_on=2027-01-15")
         assert choices["first_month"] == {
             **{"starts_on": date(2027, 1, 15), "days": 17, "of_days": 31},
-            **{"full": "3200.00", "by_day": "1755.00"},
+            **{"full": "3200.00", "by_day": "1754.68"},
         }
         assert mia.ok("get", url(deal, "start") + "?starts_on=2027-01-01")["first_month"] is None
         assert mia.refused("get", url(deal, "start") + "?starts_on=soon") == ("Pick a date.", "starts_on")
         assert mia.ok("get", url(deal))["counts_as"] == "38400.00"
 
-    @pytest.mark.parametrize(("is_by_day", "price"), [(True, "1755.00"), (False, "3200.00")])
+    @pytest.mark.parametrize(("is_by_day", "price"), [(True, "1754.68"), (False, "3200.00")])
     def test_the_month_that_opens(self, mia, retainer, clock, is_by_day, price):
         deal = retainer(mia)
         clock("2027-01-20T12:00:00Z")

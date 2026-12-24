@@ -28,6 +28,7 @@ from plane.bgtasks.webhook_task import model_activity
 from plane.db.models import (
     START_WORK,
     BudgetKind,
+    BudgetPeriod,
     ClientCompany,
     ClientCompanyProject,
     ClientContact,
@@ -37,7 +38,7 @@ from plane.db.models import (
 )
 from plane.utils.activity import record_activity
 from plane.utils.budget_history import budget_facts, record_budget
-from plane.utils.budget_periods import by_the_day, period_of, rearrange_periods, today_in
+from plane.utils.budget_periods import PeriodSums, period_of, rearrange_periods, terms_for, today_in
 from plane.utils.client_portal import companies_for_project, invite_contact
 from plane.utils.deal_rules import (
     KEEP_START,
@@ -172,13 +173,17 @@ def _first_month(deal, starts_on):
     if starts_on == first or not lines:
         return None
     today = today_in(deal.workspace)
-    by_day = [_with(line, quantity=by_the_day(line.quantity, starts_on, budget.every)) for line in lines]
+    # The same sums as the month gets once it's there
+    month = BudgetPeriod(starts_on=starts_on, ends_on=last)
+    budget_then = _with(budget, starts_on=starts_on, is_first_by_day=True)
+    then = [_with(line, budget=budget_then) for line in lines]
+    by_day = sum(PeriodSums(_with(line, **terms_for(line, starts_on)), today=today, period=month).fee for line in then)
     return {
         "starts_on": starts_on,
         "days": (last - starts_on).days + 1,
         "of_days": (last - first).days + 1,
         "full": money_text(agreed_total(lines, today), budget.currency),
-        "by_day": money_text(agreed_total(by_day, today), budget.currency),
+        "by_day": money_text(by_day, budget.currency),
     }
 
 

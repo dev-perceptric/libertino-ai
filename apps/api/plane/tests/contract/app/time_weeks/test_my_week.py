@@ -186,6 +186,17 @@ class TestTheDays:
         assert answer["room_minutes"] is None
         assert {day["room_minutes"] for day in answer["days"]} == {None}
 
+    def test_a_free_day_without_working_hours_isnt_short(self, ws, admin, clock):
+        clock("2026-12-26T12:00:00Z")
+        calendar = HolidayCalendar.objects.create(workspace=ws, name="Germany", is_default=True)
+        Holiday.objects.create(workspace=ws, calendar=calendar, date=date(2026, 12, 25), name="Christmas Day")
+        absences = lambda workspace_id, user_ids, first, last: {(admin.user.id, date(2026, 12, 23)): 240}  # noqa: E731
+        with (
+            mock.patch("plane.utils.registry.ABSENCES", ["x"]),
+            mock.patch("plane.utils.registry.import_string", return_value=absences),
+        ):
+            assert week(admin)["check"]["short_days"] == [date(2026, 12, day) for day in (21, 22, 24)]
+
     def test_what_to_check(self, admin, web, hours):
         added(admin, web, 4 * HOUR - 1, "2026-12-14")
         added(admin, web, 4 * HOUR, "2026-12-15")
