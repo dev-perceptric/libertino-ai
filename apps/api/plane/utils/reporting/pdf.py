@@ -106,6 +106,8 @@ def _chart_data(run, chart, words):
     }
     if number.kind == "money":
         data["currency"] = run.own_currency
+        if chart.get("others"):
+            data["others"] = chart["others"]
     if kinds[0][1] == "time":
         data["time"] = kinds[0][0]
     if chart["rest"]:

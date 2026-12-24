@@ -11,6 +11,8 @@ import type { TClientReportChange } from "@plane/types";
 import type { TClientReportProblem } from "@/services/client-reports.service";
 
 const PAUSE = 1000;
+/** Where someone picks between their own words and a colleague's */
+export const CONFLICT_ID = "report-words-conflict";
 
 type TSave = (change: TClientReportChange) => Promise<TClientReportProblem | undefined>;
 
@@ -26,25 +28,40 @@ export const useReportText = (saved: string, save: TSave, onFail: (problem: TCli
   const typedRef = useRef<string>(undefined);
   /** What's on the server, as far as this field knows */
   const knownRef = useRef(saved);
+  const sentRef = useRef<string>(undefined);
+  /** The same as `theirs`, for a save that was planned before it came in */
+  const theirsRef = useRef<string>(undefined);
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   // derived values
   const isDirty = typed !== undefined && typed.trim() !== saved.trim();
 
+  const showTheirs = useCallback((text?: string) => {
+    theirsRef.current = text;
+    setTheirs(text);
+  }, []);
+
   useEffect(() => {
-    if (typedRef.current === undefined) knownRef.current = saved;
-  }, [saved]);
+    if (typedRef.current === undefined) {
+      knownRef.current = saved;
+      return;
+    }
+    // The page loaded again, and a colleague wrote something while this was typed
+    const mine = new Set([knownRef.current, sentRef.current, typedRef.current].map((text) => text?.trim()));
+    if (!mine.has(saved.trim())) showTheirs(saved);
+  }, [saved, showTheirs]);
 
   const send = async (text: string): Promise<boolean> => {
     const known = knownRef.current;
+    sentRef.current = text;
     let problem = await save({ text });
     // Someone hid an item in the meantime, which has nothing to do with the words
     if (problem?.code === "changed" && problem.report?.text === known) problem = await save({ text });
     if (!problem) {
       knownRef.current = text.trim();
-      setTheirs(undefined);
+      showTheirs(undefined);
       return true;
     }
-    if (problem.code === "changed" && problem.report) setTheirs(problem.report.text);
+    if (problem.code === "changed" && problem.report) showTheirs(problem.report.text);
     else onFail(problem);
     return false;
   };
@@ -54,7 +71,7 @@ export const useReportText = (saved: string, save: TSave, onFail: (problem: TCli
     clearTimeout(timerRef.current);
     const text = typedRef.current;
     if (text === undefined || text.trim() === knownRef.current.trim()) return true;
-    if (theirs !== undefined) return false;
+    if (theirsRef.current !== undefined) return false;
     return send(text);
   };
 
@@ -68,8 +85,8 @@ export const useReportText = (saved: string, save: TSave, onFail: (problem: TCli
   const forget = useCallback(() => {
     typedRef.current = undefined;
     setTyped(undefined);
-    setTheirs(undefined);
-  }, []);
+    showTheirs(undefined);
+  }, [showTheirs]);
 
   /** When someone leaves the field. From then on it shows what's saved, also what a colleague writes. */
   const leave = async () => {

@@ -35,6 +35,9 @@ const SHARING: Record<TReportSharing, string> = { private: "private", people: "s
 const isKnown = (field: string): boolean =>
   !field || (field.startsWith(SCHEDULE) ? SCHEDULE_FIELDS.has(field.slice(SCHEDULE.length)) : REPORT_FIELDS.has(field));
 
+/** A first schedule without people or addresses changes nothing about them. */
+const isNobody = ({ field, old, new: next }: TRecordActivity): boolean => field.endsWith("_count") && !old && !next;
+
 /** The day that doesn't matter: a report that's sent every week has no day of the month. */
 const UNUSED_DAYS: Record<TReportEvery, string[]> = {
   day: ["weekday", "day"],
@@ -134,8 +137,7 @@ export function ReportHistory(props: Props) {
     const every = event.find(({ field }) => field === `${SCHEDULE}every`);
     const rhythm = (every?.new ?? every?.old) as TReportEvery | undefined;
     const unused = new Set(rhythm ? UNUSED_DAYS[rhythm]?.map((day) => `${SCHEDULE}${day}`) : []);
-    const isEmpty = ({ field, old, new: next }: TRecordActivity) => field.endsWith("_count") && !old && !next;
-    const rows = event.filter((row) => !unused.has(row.field) && !isEmpty(row));
+    const rows = event.filter((row) => !unused.has(row.field) && !isNobody(row));
     return (rows.length ? rows : event).map(tidyRow);
   };
 

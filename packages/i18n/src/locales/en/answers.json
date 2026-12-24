@@ -169,7 +169,6 @@
     "refused_about": "Ask an admin if you need it.",
     "missing": "This question isn't here",
     "missing_about": "It may need a module that's turned off.",
-    "offline": "We couldn't load this answer",
     "failed": "We couldn't load the quick answers"
   }
 }

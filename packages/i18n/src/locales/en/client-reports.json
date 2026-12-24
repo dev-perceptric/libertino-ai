@@ -51,7 +51,6 @@
       "about": "You get it on the first working day. It only goes out when you publish it.",
       "about_other": "{name} gets it on the first working day. It only goes out when they publish it.",
       "person": "Who hears about it",
-      "saved": "Saved",
       "failed": "We couldn't save that",
       "pick_person": "Pick a person"
     },
@@ -106,10 +105,8 @@
       "no_pdf": "We can't make the PDF right now. {client} can still read the report on their page.",
       "without_pdf": "Publish without a PDF",
       "try_pdf": "Try the PDF again",
-      "checking_pdf": "Checking the PDF",
       "done": "Published. {client} can open it now.",
-      "failed": "We couldn't publish the report",
-      "empty": "There's nothing in it yet. Show an item or write a few words first."
+      "failed": "We couldn't publish the report"
     },
     "published": {
       "about": "Published by {name} on {date}. {client} sees exactly this.",

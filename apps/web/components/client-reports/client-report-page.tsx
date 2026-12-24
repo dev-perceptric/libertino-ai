@@ -62,7 +62,7 @@ import { PublishDialog } from "./publish-dialog";
 import { ReportBody } from "./report-body";
 import { CopyField, ReportEditor } from "./report-editor";
 import { ClientReportBadge } from "./report-table";
-import { useReportText } from "./use-report-text";
+import { CONFLICT_ID, useReportText } from "./use-report-text";
 
 const RECORD = "client_report";
 
@@ -193,6 +193,8 @@ const ReportView = observer(function ReportView({ workspaceSlug, report, show }:
     await getEdit();
     setIsBusy(false);
     if (isReady) setOpen("publish");
+    // Two people wrote something, and only one of the texts can go out
+    else document.getElementById(CONFLICT_ID)?.scrollIntoView({ block: "center" });
   };
 
   const handlePublished = (published: TClientReport) => {
@@ -267,7 +269,7 @@ const ReportView = observer(function ReportView({ workspaceSlug, report, show }:
             <Header.RightItem>
               {isDraft && (
                 <span role="status" className="text-caption-md-regular whitespace-nowrap text-tertiary max-md:sr-only">
-                  {t(`client_reports.editor.${saveState}`)}
+                  {text.theirs === undefined && t(`client_reports.editor.${saveState}`)}
                 </span>
               )}
               <span className="max-md:hidden">

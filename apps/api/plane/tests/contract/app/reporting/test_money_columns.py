@@ -368,6 +368,8 @@ class TestFiles:
         assert data["columns"][-1] == {"label": "Waarde", "kind": "money"}
         assert data["rows"] == [["2026-12-01", 150 * HOUR, BOTH]] and data["totals"][-1] == BOTH
         assert (data["chart"]["unit"], data["chart"]["currency"], data["chart"]["total"]) == ("money", "USD", 10100.0)
+        # The bars are in one currency, so the chart says what they leave out
+        assert data["chart"]["others"] == [{"currency": "EUR", "amount": "800.00"}]
 
 
 class TestCompare:
