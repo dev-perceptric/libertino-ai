@@ -5,6 +5,7 @@
 """What a client reads of their budgets. Every answer is checked key by key, so nothing new slips through."""
 
 import json
+import re
 from decimal import Decimal
 
 import pytest
@@ -28,6 +29,8 @@ from plane.utils.modules import turn_off
 from plane.utils.portal_budget import shown_minutes
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
+
+ID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 
 DESIGN = {"name": "Design", "quantity": "40", "price": "100", "unused": "roll_over", "extra": "from_next"}
 HOSTING = {"name": "Hosting", "billing": "fixed", "price": "200"}
@@ -551,7 +554,11 @@ class TestOnlyNamedFieldsLeave:
         assert set(time) == {"results", "total", "total_minutes"}
         assert {frozenset(row) for row in time["results"]} == {frozenset(ROW)}
         text = json.dumps([listed, page, time], default=str)
-        assert not {name: value for name, value in secrets.items() if value in text}
+        # A short number can sit inside a random id or the end of a time by chance
+        without_ids = re.sub(r"\.\d{6}", "", ID.sub("", text))
+        assert not {
+            name: value for name, value in secrets.items() if value in (text if ID.match(value) else without_ids)
+        }
 
 
 @pytest.mark.parametrize(("billed", "extra"), [(600, "0.00"), (900, "100.00")])
