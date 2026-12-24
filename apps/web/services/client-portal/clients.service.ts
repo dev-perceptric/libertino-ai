@@ -10,7 +10,9 @@ import type {
   TClientCompany,
   TClientCompanyPayload,
   TClientContactSwitch,
+  TClientDetailsPayload,
   TClientItems,
+  TClientSummary,
   TClientWorkItem,
   TNewClientPayload,
   TPortalFileRow,
@@ -46,11 +48,20 @@ export class ClientsService extends APIService {
       });
   }
 
+  /** The numbers on top of a client's page. */
+  async clientSummary(workspaceSlug: string, companyId: string): Promise<TClientSummary> {
+    return this.get(`/api/workspaces/${workspaceSlug}/clients/${companyId}/summary/`)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
   /** Throws a `TRepricingConflict` when hours that were worked already get another price. */
   async updateClient(
     workspaceSlug: string,
     companyId: string,
-    data: Partial<TClientCompanyPayload> & { is_confirmed?: boolean }
+    data: Partial<TClientCompanyPayload & TClientDetailsPayload> & { is_confirmed?: boolean }
   ): Promise<TClientCompany> {
     return this.patch(`/api/workspaces/${workspaceSlug}/clients/${companyId}/`, data)
       .then((response) => response?.data)

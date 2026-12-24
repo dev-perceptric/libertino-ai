@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Ready-made rules: fifteen sentences with a few blanks, each a rule like any other once it's saved."""
+"""Ready-made rules: sixteen sentences with a few blanks, each a rule like any other once it's saved."""
 
 from copy import deepcopy
 from datetime import timedelta
@@ -16,14 +16,17 @@ from plane.db.models import (
     AutomationMark,
     AutomationRun,
     ClientContact,
+    Deal,
     Issue,
     IssueAssignee,
     ProjectUpdate,
     ReviewRound,
     TimeEntry,
+    WorkspaceMember,
 )
 from plane.utils.automations import clock
 from plane.utils.automations.parts import recipes
+from plane.utils.modules import turn_on
 
 from .helpers import BASE, add_item, add_request, add_review, add_rule, api, event, share, tell
 
@@ -45,7 +48,13 @@ KEYS = [
     "monthly_report",
     "due_date",
     "long_entry",
+    "deal_won",
 ]
+
+
+@pytest.fixture(autouse=True)
+def sales(ws):
+    turn_on(ws, "sales")
 
 
 def recipes_for(user, **params):
@@ -95,6 +104,12 @@ def scene(ws, tess, omar, web, acme):
     entry = TimeEntry.objects.create(issue=urgent, project=web, work_item="Urgent", user=omar, date=today, minutes=600)
     contact = ClientContact.objects.get(company=acme)
 
+    WorkspaceMember.objects.filter(workspace=ws, member=omar).update(money_access="own")
+    made = api(tess).post(
+        f"{BASE}/deals/", {"name": "Shop", "client_id": str(acme.id), "owner_id": str(omar.id)}, format="json"
+    )
+    deal = Deal.objects.get(pk=made.data["id"])
+
     def answer(decision):
         ReviewRound.objects.filter(pk=review.pk).update(decision=decision)
         return event("review", "answered", review, changes=[("decision", "", decision)])
@@ -120,13 +135,14 @@ def scene(ws, tess, omar, web, acme):
         "monthly_report": None,
         "due_date": lambda: event("work_item", "created", urgent),
         "long_entry": lambda: event("time_entry", "created", entry),
+        "deal_won": lambda: event("deal", "won", deal),
         "late": late,
     }
 
 
-def test_all_fifteen(tess, ws):
+def test_all_sixteen(tess, ws):
     assert sorted(recipe["key"] for recipe in recipes_for(tess).json()["recipes"]) == sorted(KEYS)
-    assert [recipe.key for recipe in recipes()] and len({recipe.key for recipe in recipes()}) == 15
+    assert [recipe.key for recipe in recipes()] and len({recipe.key for recipe in recipes()}) == 16
 
 
 @pytest.mark.parametrize("key", KEYS)
@@ -255,7 +271,7 @@ class TestList:
         assert used(lena, project=str(web.id)) == {"work_late", "work_urgent"}
 
     def test_a_project_admin_gets_recipes_for_one_project(self, ws, tess, lena, omar, gina, web, shop, other):
-        assert len(recipes_for(lena, project=str(web.id)).json()["recipes"]) == 15
+        assert len(recipes_for(lena, project=str(web.id)).json()["recipes"]) == 16
         assert recipes_for(lena).status_code == 200
         assert recipes_for(lena, project=str(shop.id)).status_code == 404
         assert recipes_for(omar, project=str(web.id)).status_code == 403

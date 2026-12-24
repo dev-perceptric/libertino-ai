@@ -8,7 +8,7 @@
 from django.db.models import Exists, OuterRef
 
 # Module imports
-from plane.db.models import ClientCompany, ClientCompanyProject, ClientContact
+from plane.db.models import ClientCompany, ClientCompanyProject, ClientContact, ClientStage, RecordActivity
 from plane.utils.automations.parts.base import (
     About,
     Field,
@@ -23,6 +23,7 @@ from plane.utils.automations.parts.base import (
     own_text,
 )
 from plane.utils.client_portal import person_name
+from plane.utils.clients import clients_for, readers_of
 
 
 def project_names(company, ctx, readers):
@@ -38,10 +39,17 @@ def contact_name(contact):
 
 
 class TeamWideAbout(About):
-    """Records without a project: everyone on the team can open them, as on the clients page."""
+    """Records without a project. Everyone on the team can open the ones of the clients they work for."""
+
+    company_path = "pk"
+    has_project = False
 
     def rows(self, user, slug):
-        return self.base(slug).filter(Exists(on_team(slug).filter(member=user)))
+        rows = self.base(slug).filter(Exists(on_team(slug).filter(member=user)))
+        return rows.filter(**{f"{self.company_path}__in": clients_for(user, slug)})
+
+    def readers(self, record, user_ids, slug):
+        return super().readers(record, user_ids, slug) & readers_of(self.company(record), user_ids)
 
     def company(self, record):
         raise NotImplementedError
@@ -93,6 +101,7 @@ class ClientAbout(TeamWideAbout):
 
 
 class ContactAbout(TeamWideAbout):
+    company_path = "company_id"
     key = "client_contact"
     module = "clients"
     roles = ("made_by", "lead", "workspace_admins")
@@ -127,9 +136,22 @@ class ContactAbout(TeamWideAbout):
         return contact_name(contact)
 
 
+def new_client(event, changes, ctx):
+    """A lead counts from the moment they become a client, and only once."""
+    client_id = event["record_id"]
+    if event["verb"] == "updated":
+        stages = [(change["old"], change["new"]) for change in changes if change["field"] == "stage"]
+        return (client_id, changes) if (ClientStage.LEAD, ClientStage.CLIENT) in stages else None
+    was_lead = RecordActivity.objects.filter(
+        record_type=ClientCompany.RECORD_TYPE, record_id=client_id, field="stage", old_value=ClientStage.LEAD
+    )
+    is_lead = ClientCompany.objects.filter(pk=client_id, stage=ClientStage.LEAD)
+    return None if is_lead.exists() or was_lead.exists() else (client_id, changes)
+
+
 abouts = [ClientAbout(), ContactAbout()]
 triggers = [
-    Trigger("client.created", "client", listens=(("client", "created"),)),
+    Trigger("client.created", "client", listens=(("client", "created"), ("client", "updated")), find=new_client),
     Trigger("client.contact_joined", "client_contact", listens=(("client_contact", "joined"),)),
 ]
 recipes = [

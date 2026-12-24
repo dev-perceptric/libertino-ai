@@ -121,6 +121,7 @@
       "project": "Proyectos",
       "client": "Clientes",
       "client_contact": "Personas de un cliente",
+      "deal": "Oportunidades",
       "time_entry": "Tiempo",
       "time_week": "Semanas de horas",
       "clock": "Reloj"
@@ -152,6 +153,12 @@
       "client": {
         "created": "Usted añade un cliente",
         "contact_joined": "Alguien de un cliente inicia sesión por primera vez"
+      },
+      "deal": {
+        "created": "Se crea una oportunidad",
+        "moved": "Una oportunidad pasa a otra etapa",
+        "won": "Se gana una oportunidad",
+        "lost": "Se pierde una oportunidad"
       },
       "time_entry": {
         "logged": "Alguien registra tiempo"
@@ -193,7 +200,8 @@
       "request": "Cada solicitud que espera respuesta",
       "review": "Cada revisión que espera al cliente",
       "project": "Todos los proyectos",
-      "client": "Cada cliente"
+      "client": "Cada cliente",
+      "deal": "Cada oportunidad"
     },
     "each_list": "{each}, en un solo mensaje",
     "each_which": "{each} ({which})",
@@ -224,7 +232,10 @@
       "date": "Día",
       "first_day": "Primer día de la semana",
       "is_billable": "Facturable",
-      "text": "Texto"
+      "text": "Texto",
+      "owner": "A cargo de",
+      "stage": "Etapa",
+      "expected_close": "Cierre previsto"
     },
     "op": {
       "is": "es",
@@ -278,7 +289,8 @@
       "workspace_admins": "Los administradores del espacio de trabajo",
       "sent_by": "Quien envió la revisión",
       "author": "Quien escribió la última actualización",
-      "person": "Quien registró el tiempo"
+      "person": "Quien registró el tiempo",
+      "owner": "La persona a cargo de la oportunidad"
     },
     "day": {
       "ago": "{days, plural, one {hace # día} other {hace # días}}",
@@ -492,6 +504,9 @@
       "health": "Estado del proyecto",
       "comment": "El comentario",
       "author": "Quien escribió el comentario",
+      "owner": "La persona a cargo de la oportunidad",
+      "stage": "Etapa",
+      "expected_close": "Fecha de cierre prevista",
       "contact": "Nombre de la persona a la que escribe",
       "list": "Toda la lista",
       "count": "Cuántos hay",
@@ -773,6 +788,11 @@
         "title": "Saber cuándo inicia sesión un cliente",
         "description": "Cuando alguien de un cliente inicie sesión por primera vez, avisar a las personas que elija.",
         "text": "'{name}', de '{client}', inició sesión por primera vez."
+      },
+      "deal_won": {
+        "title": "Compartir las oportunidades ganadas",
+        "description": "Cuando se gane una oportunidad, avisar al equipo.",
+        "text": "Hemos ganado una oportunidad: '{name}' para '{client}'."
       },
       "late_list": {
         "title": "Enviar una lista del trabajo atrasado",

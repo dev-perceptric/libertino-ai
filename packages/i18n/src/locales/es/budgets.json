@@ -280,6 +280,7 @@
       "more": "{count, plural, one {y # más} many {y # más} other {y # más}}"
     },
     "client_rate_description": "Solo lo ven las personas que pueden ver todos los importes.",
-    "no_amounts": "Todavía no puede ver importes. Un administrador puede cambiarlo en la página Miembros."
+    "no_amounts": "Todavía no puede ver importes. Un administrador puede cambiarlo en la página Miembros.",
+    "from_deal": "Vendido con {deal}"
   }
 }

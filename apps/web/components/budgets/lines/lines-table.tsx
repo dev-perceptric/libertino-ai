@@ -95,7 +95,7 @@ export function LinesTable(props: Props) {
   const formatMoney = useMoney();
   const getPeriodName = usePeriodName();
   // derived values
-  const canEdit = budget.can_edit && budget.state === "active";
+  const canEdit = budget.can_edit && budget.state !== "finished";
   // Months that are over keep what was agreed then
   const isPast = isMonthOver(budget, today());
   const canChange = canEdit && !isPast;

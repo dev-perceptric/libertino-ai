@@ -6,6 +6,7 @@
 
 import React, { useMemo } from "react";
 import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 import { Collapsible } from "@makeplane/propel/components/collapsible";
 import { MoreHorizontalOutline } from "@makeplane/propel/icons";
 // plane imports
@@ -21,7 +22,7 @@ import { ListItemButton } from "@makeplane/propel/elements/list";
 // store hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import useLocalStorage from "@/hooks/use-local-storage";
-import { useNavigationGroups } from "@/hooks/use-navigation-groups";
+import { useIsPageOn, useNavigationGroups } from "@/hooks/use-navigation-groups";
 import { usePersonalNavigationPreferences } from "@/hooks/use-navigation-preferences";
 import { SidebarItemBase } from "./sidebar-item";
 
@@ -51,11 +52,13 @@ const SidebarGroup = observer(function SidebarGroup(props: {
 });
 
 export const SidebarMenuItems = observer(function SidebarMenuItems() {
+  const { workspaceSlug } = useParams();
   // store hooks
   const { isExtendedSidebarOpened, toggleExtendedSidebar } = useAppTheme();
   // hooks
   const { preferences: personalPreferences } = usePersonalNavigationPreferences();
   const groups = useNavigationGroups();
+  const isPageOn = useIsPageOn(workspaceSlug?.toString() ?? "");
   // translation
   const { t } = useTranslation();
 
@@ -101,7 +104,8 @@ export const SidebarMenuItems = observer(function SidebarMenuItems() {
         ))}
       </div>
       {groups.map(({ key, labelTranslationKey, fixed, movable }) => {
-        const items = [...fixed, ...movable.filter(({ isPinned }) => isPinned)];
+        // Without its pages, the name of a group would stand there alone
+        const items = [...fixed, ...movable.filter(({ isPinned }) => isPinned)].filter((item) => isPageOn(item.key));
         return items.length > 0 && <SidebarGroup key={key} id={key} title={t(labelTranslationKey)} items={items} />;
       })}
       <ListItem density="comfortable">

@@ -1,0 +1,106 @@
+{
+  "contacts": {
+    "title": "联系人",
+    "add": "添加联系人",
+    "edit_title": "编辑联系人",
+    "search": "搜索人员",
+    "count": "{count, plural, one {# 人} other {# 人}}",
+    "no_match": "没有人符合这些筛选条件。",
+    "not_saved": "联系人未能保存",
+    "empty": {
+      "title": "还没有联系人",
+      "description": "添加与您沟通的人。在您邀请之前，不会有人收到邮件。"
+    },
+    "fields": {
+      "name": "姓名",
+      "email": "邮箱",
+      "company": "公司",
+      "job_title": "职位",
+      "phone": "电话",
+      "note": "私人备注",
+      "portal": "客户门户"
+    },
+    "form": {
+      "no_email_sent": "此人不会收到相关邮件。",
+      "email_invalid": "请输入邮箱地址，例如 name@company.com。",
+      "signs_in": "此人使用该地址登录。",
+      "own_name": "这是此人账户中的姓名，只有本人可以更改。",
+      "note_hint": "只有您的团队能看到。"
+    },
+    "portal": {
+      "joined": "已加入门户",
+      "invited": "已邀请",
+      "none": "未邀请"
+    },
+    "stages": {
+      "lead": "潜在客户",
+      "client": "客户",
+      "past": "以往客户",
+      "none": "无公司"
+    },
+    "filter": {
+      "label": "所属公司",
+      "all": "所有人",
+      "lead": "潜在客户",
+      "client": "客户",
+      "past": "以往客户",
+      "none": "无公司"
+    },
+    "panel": {
+      "invite": "邀请加入门户",
+      "edit": "编辑",
+      "deals": "担任主要联系人的商机",
+      "data": "此人的数据",
+      "data_text": "如果此人询问您掌握了哪些信息，请导出其数据。如果此人要求删除信息，请将其彻底移除。",
+      "export": "导出数据",
+      "not_exported": "数据未能导出"
+    },
+    "delete": {
+      "action": "删除",
+      "title": "删除 {name}？",
+      "text": "此人将从您的联系人中消失，并且无法再打开门户。其写过的内容会保留。",
+      "failed": "联系人未能删除"
+    },
+    "remove_person": {
+      "open": "彻底移除此人",
+      "title": "彻底移除 {name}？",
+      "goes": "以下内容将永久消失",
+      "contacts": "{count, plural, one {联系人中的 # 条记录} other {联系人中的 # 条记录}}",
+      "comments": "{count, plural, one {# 条评论上的姓名} other {# 条评论上的姓名}}",
+      "requests": "{count, plural, one {# 个请求上的姓名} other {# 个请求上的姓名}}",
+      "history": "历史记录中的姓名和地址",
+      "stays": "以下内容会保留",
+      "documents": "{count, plural, one {已发送的 # 份文件保持不变。您可能需要保留它。} other {已发送的 # 份文件保持不变。您可能需要保留它们。}}",
+      "colleague": "在您团队中的账户",
+      "own_notes": "我们无法判断您的哪些备注与此人有关，请您自行查看。",
+      "type": "输入 {email} 以继续",
+      "not_same": "这是另一个地址。请输入 {email}。",
+      "action": "永久移除",
+      "done": "已移除 {name}"
+    },
+    "client": {
+      "tabs": {
+        "overview": "概览",
+        "details": "详情"
+      },
+      "requests": "{count, plural, one {# 个待处理请求} other {# 个待处理请求}}",
+      "reviews": "{count, plural, one {# 个待审核} other {# 个待审核}}",
+      "left": "本月剩余 {left}",
+      "left_and_over": "本月剩余 {left}，超出 {over}",
+      "stage": "阶段",
+      "owner": "负责人",
+      "website": "网站",
+      "website_placeholder": "添加网站",
+      "phone": "电话",
+      "phone_placeholder": "添加电话号码",
+      "monthly_hours": "每月工时",
+      "edit_terms": "更改费率和工时",
+      "note": "私人备注",
+      "note_hint": "只有能看到金额的团队成员可以阅读。离开输入框时自动保存。",
+      "no_deals": "还没有与此客户的商机",
+      "no_budgets": "此客户还没有预算",
+      "nobody_invited": "还没有邀请任何人。",
+      "none_in_stage": "这里没有客户。"
+    }
+  }
+}

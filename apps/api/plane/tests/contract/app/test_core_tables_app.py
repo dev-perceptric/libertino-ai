@@ -109,7 +109,7 @@ def test_one_switch_series_and_stand_in_each(ws, person):
 
 def test_everything_in_the_registry_loads():
     lists = [value for name, value in vars(registry).items() if name.isupper()]
-    assert len(lists) == 8
+    assert len(lists) == 9
     for paths in lists:
         assert len(registry.load(paths)) == len(paths)
     assert registry.load(["datetime.date"]) == [date]

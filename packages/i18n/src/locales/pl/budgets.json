@@ -280,6 +280,7 @@
       "more": "{count, plural, one {i jeszcze #} few {i jeszcze #} many {i jeszcze #} other {i jeszcze #}}"
     },
     "client_rate_description": "Widzą to tylko osoby, które widzą wszystkie kwoty.",
-    "no_amounts": "Kwoty nie są jeszcze widoczne. Administrator może to zmienić na stronie Członkowie."
+    "no_amounts": "Kwoty nie są jeszcze widoczne. Administrator może to zmienić na stronie Członkowie.",
+    "from_deal": "Sprzedano w ramach: {deal}"
   }
 }

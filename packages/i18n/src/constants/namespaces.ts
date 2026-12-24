@@ -60,6 +60,9 @@ export const NAMESPACES = [
   "budget-limits",
   "portal-budget",
   "budget-history",
+  "deals",
+  "contacts",
+  "team-notes",
 ] as const;
 
 export type TNamespace = (typeof NAMESPACES)[number];

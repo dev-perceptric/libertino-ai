@@ -16,7 +16,19 @@ from plane.utils.modules import MODULES, module_on, modules_on
 # For messages that belong to no module, such as working hours. It can't be turned off as a module
 WORKSPACE = "workspace"
 # The keys with a row on the notification settings page. A module that notifies adds its own
-NOTIFYING = (WORKSPACE, "projects", "time", "planning", "time_off", "budgets", "reports", "automations", "ai")
+NOTIFYING = (
+    WORKSPACE,
+    "projects",
+    "clients",
+    "time",
+    "planning",
+    "time_off",
+    "budgets",
+    "sales",
+    "reports",
+    "automations",
+    "ai",
+)
 
 
 def notify(

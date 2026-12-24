@@ -121,6 +121,7 @@
       "project": "プロジェクト",
       "client": "クライアント",
       "client_contact": "クライアントの担当者",
+      "deal": "商談",
       "time_entry": "時間",
       "time_week": "週の時間",
       "clock": "時計"
@@ -152,6 +153,12 @@
       "client": {
         "created": "クライアントを追加したとき",
         "contact_joined": "クライアントの担当者が初めてサインインしたとき"
+      },
+      "deal": {
+        "created": "商談が作成されたとき",
+        "moved": "商談が別の段階に移ったとき",
+        "won": "商談が受注になったとき",
+        "lost": "商談が失注になったとき"
       },
       "time_entry": {
         "logged": "だれかが時間を記録したとき"
@@ -193,7 +200,8 @@
       "request": "返答を待っている各リクエスト",
       "review": "クライアントを待っている各確認",
       "project": "すべてのプロジェクト",
-      "client": "各クライアント"
+      "client": "各クライアント",
+      "deal": "各商談"
     },
     "each_list": "{each}（1通のメッセージにまとめる）",
     "each_which": "{each} ({which})",
@@ -224,7 +232,10 @@
       "date": "日付",
       "first_day": "週の最初の日",
       "is_billable": "請求対象",
-      "text": "テキスト"
+      "text": "テキスト",
+      "owner": "商談の担当者",
+      "stage": "段階",
+      "expected_close": "完了予定"
     },
     "op": {
       "is": "が次と一致",
@@ -278,7 +289,8 @@
       "workspace_admins": "ワークスペースの管理者",
       "sent_by": "確認を送った人",
       "author": "最新の更新を書いた人",
-      "person": "時間を記録した人"
+      "person": "時間を記録した人",
+      "owner": "商談の担当者"
     },
     "day": {
       "ago": "{days, plural, one {#日前} other {#日前}}",
@@ -492,6 +504,9 @@
       "health": "状況",
       "comment": "コメント",
       "author": "コメントを書いた人",
+      "owner": "商談の担当者",
+      "stage": "段階",
+      "expected_close": "完了予定日",
       "contact": "送る相手の名前",
       "list": "一覧全体",
       "count": "件数",
@@ -773,6 +788,11 @@
         "title": "クライアントのサインインを知る",
         "description": "クライアントの担当者が初めてサインインしたら、選んだ人に知らせます。",
         "text": "'{client}'の'{name}'さんが初めてサインインしました。"
+      },
+      "deal_won": {
+        "title": "受注した商談を共有する",
+        "description": "商談が受注になったら、チームに知らせます。",
+        "text": "'{client}'の商談'{name}'を受注しました。"
       },
       "late_list": {
         "title": "期限切れの作業の一覧を送る",

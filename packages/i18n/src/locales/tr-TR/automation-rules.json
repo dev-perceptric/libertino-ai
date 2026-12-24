@@ -121,6 +121,7 @@
       "project": "Projeler",
       "client": "Müşteriler",
       "client_contact": "Müşterideki kişiler",
+      "deal": "Fırsatlar",
       "time_entry": "Zaman",
       "time_week": "Saat haftaları",
       "clock": "Saat"
@@ -152,6 +153,12 @@
       "client": {
         "created": "Bir müşteri eklediğinizde",
         "contact_joined": "Müşteriden biri ilk kez giriş yaptığında"
+      },
+      "deal": {
+        "created": "Bir fırsat oluşturulduğunda",
+        "moved": "Bir fırsat başka bir aşamaya geçtiğinde",
+        "won": "Bir fırsat kazanıldığında",
+        "lost": "Bir fırsat kaybedildiğinde"
       },
       "time_entry": {
         "logged": "Biri zaman kaydettiğinde"
@@ -193,7 +200,8 @@
       "request": "Yanıt bekleyen her talep",
       "review": "Müşteriyi bekleyen her inceleme",
       "project": "Her proje",
-      "client": "Her müşteri"
+      "client": "Her müşteri",
+      "deal": "Her fırsat"
     },
     "each_list": "{each}, tek bir mesajda",
     "each_which": "{each} ({which})",
@@ -224,7 +232,10 @@
       "date": "Gün",
       "first_day": "Haftanın ilk günü",
       "is_billable": "Faturalandırılır",
-      "text": "Metin"
+      "text": "Metin",
+      "owner": "Sorumlu",
+      "stage": "Aşama",
+      "expected_close": "Beklenen kapanış"
     },
     "op": {
       "is": "şu",
@@ -278,7 +289,8 @@
       "workspace_admins": "Çalışma alanı yöneticileri",
       "sent_by": "İncelemeye gönderen kişi",
       "author": "Son güncellemeyi yazan kişi",
-      "person": "Zamanı kaydeden kişi"
+      "person": "Zamanı kaydeden kişi",
+      "owner": "Fırsattan sorumlu kişi"
     },
     "day": {
       "ago": "{days, plural, one {# gün önce} other {# gün önce}}",
@@ -492,6 +504,9 @@
       "health": "Gidişat",
       "comment": "Yorum",
       "author": "Yorumu yazan kişi",
+      "owner": "Fırsattan sorumlu kişi",
+      "stage": "Aşama",
+      "expected_close": "Beklenen kapanış tarihi",
       "contact": "Yazdığınız kişinin adı",
       "list": "Tüm liste",
       "count": "Kaç tane oldukları",
@@ -773,6 +788,11 @@
         "title": "Müşterinin giriş yaptığını öğren",
         "description": "Müşteriden biri ilk kez giriş yaptığında seçtiğiniz kişilere haber ver.",
         "text": "'{name}' ('{client}') ilk kez giriş yaptı."
+      },
+      "deal_won": {
+        "title": "Kazanılan fırsatları paylaş",
+        "description": "Bir fırsat kazanıldığında ekibe haber ver.",
+        "text": "Bir fırsat kazandık: '{name}' ('{client}')."
       },
       "late_list": {
         "title": "Geciken işlerin listesini gönder",

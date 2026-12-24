@@ -10,6 +10,7 @@ import Link from "next/link";
 // plane imports
 import { Badge } from "@makeplane/propel/components/badge";
 import { Button } from "@makeplane/propel/components/button";
+import { SelectField } from "@makeplane/propel/components/select-field";
 import { Tab, Tabs, TabsList } from "@makeplane/propel/components/tabs";
 import { BuildingOutline } from "@makeplane/propel/icons";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
@@ -17,7 +18,7 @@ import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { Header } from "@plane/blocks/layout";
 import { useTranslation } from "@plane/i18n";
-import type { TClientCompany } from "@plane/types";
+import type { TClientCompany, TClientStage } from "@plane/types";
 import { renderFormattedDate } from "@plane/utils";
 // components
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
@@ -37,6 +38,8 @@ import { useClients } from "@/hooks/use-clients";
 import { PortalListLoader, PortalLoadError } from "../portal/load-states";
 import { NewClientWizard } from "./new-client-wizard";
 
+const STAGES: readonly TClientStage[] = ["lead", "client", "past"];
+const EVERYONE = "all";
 const SHOWN = ["active", "archived"] as const;
 type TShown = (typeof SHOWN)[number];
 
@@ -45,6 +48,7 @@ export const ClientsList = observer(function ClientsList(props: { workspaceSlug:
   // states
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [shown, setShown] = useState<TShown>("active");
+  const [stage, setStage] = useState<TClientStage | undefined>();
   // store hooks
   const { currentWorkspace } = useWorkspace();
   const { getProjectById } = useProject();
@@ -58,7 +62,10 @@ export const ClientsList = observer(function ClientsList(props: { workspaceSlug:
 
   const hasArchived = clients?.some((client) => client.archived_at);
   const isArchivedShown = hasArchived && shown === "archived";
-  const shownClients = clients?.filter((client) => !!client.archived_at === !!isArchivedShown) ?? [];
+  const inTab = clients?.filter((client) => !!client.archived_at === !!isArchivedShown) ?? [];
+  // Without leads and past clients there's nothing to choose
+  const hasStages = clients?.some((client) => client.stage !== "client");
+  const shownClients = inTab.filter((client) => !hasStages || !stage || client.stage === stage);
 
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
 
@@ -78,14 +85,19 @@ export const ClientsList = observer(function ClientsList(props: { workspaceSlug:
           className="flex min-w-40 items-center gap-2 text-body-xs-medium text-primary hover:underline"
         >
           <WorkspaceLogo logo={undefined} name={client.name} classNames="size-5 text-caption-md-medium" />
-          <span className="max-w-72 truncate">{client.name}</span>
-          {!client.archived_at && client.new_requests > 0 && (
-            <Badge
-              variant="warning"
-              size="sm"
-              label={t("client_portal.clients.new_requests", { count: client.new_requests })}
-            />
-          )}
+          <span className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
+            <span className="max-w-56 truncate sm:max-w-72">{client.name}</span>
+            {client.stage !== "client" && (
+              <Badge variant="neutral" size="sm" label={t(`contacts.stages.${client.stage}`)} />
+            )}
+            {!client.archived_at && client.new_requests > 0 && (
+              <Badge
+                variant="warning"
+                size="sm"
+                label={t("client_portal.clients.new_requests", { count: client.new_requests })}
+              />
+            )}
+          </span>
         </Link>
       ),
     },
@@ -183,6 +195,21 @@ export const ClientsList = observer(function ClientsList(props: { workspaceSlug:
           />
         ) : (
           <div className="flex flex-col gap-4 px-page-x py-6">
+            {hasStages && (
+              <span className="self-start">
+                <SelectField
+                  variant="pill"
+                  size="md"
+                  aria-label={t("contacts.client.stage")}
+                  options={[
+                    { value: EVERYONE, label: t("time.report.all_clients") },
+                    ...STAGES.map((value) => ({ value, label: t(`contacts.filter.${value}`) })),
+                  ]}
+                  value={stage ?? EVERYONE}
+                  onValueChange={(value) => setStage(STAGES.find((one) => one === value))}
+                />
+              </span>
+            )}
             {hasArchived && (
               <Tabs variant="contained" value={shown} onValueChange={(value) => setShown(value as TShown)}>
                 <TabsList aria-label={t("project_closing.archive_client.filter")}>
@@ -196,7 +223,9 @@ export const ClientsList = observer(function ClientsList(props: { workspaceSlug:
               shownClients.length > 0 ? (
                 <DataTable<TClientCompany> columns={columns} data={shownClients} keyExtractor={(client) => client.id} />
               ) : (
-                <p className="text-body-sm-regular text-tertiary">{t("project_closing.archive_client.none_active")}</p>
+                <p className="text-body-sm-regular text-tertiary">
+                  {t(inTab.length ? "contacts.client.none_in_stage" : "project_closing.archive_client.none_active")}
+                </p>
               )
             ) : error ? (
               <PortalLoadError onRetry={() => void mutate()} />

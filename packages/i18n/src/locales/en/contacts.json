@@ -1,0 +1,106 @@
+{
+  "contacts": {
+    "title": "Contacts",
+    "add": "Add a contact",
+    "edit_title": "Edit contact",
+    "search": "Search people",
+    "count": "{count, plural, one {# person} other {# people}}",
+    "no_match": "Nobody matches these filters.",
+    "not_saved": "The contact didn't save",
+    "empty": {
+      "title": "No contacts yet",
+      "description": "Add the people you talk to. Nobody gets an email until you invite them."
+    },
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "company": "Company",
+      "job_title": "Job title",
+      "phone": "Phone",
+      "note": "Private note",
+      "portal": "Client portal"
+    },
+    "form": {
+      "no_email_sent": "They don't get an email about this.",
+      "email_invalid": "Type an email address, such as name@company.com.",
+      "signs_in": "They sign in with this address.",
+      "own_name": "It's the name on their account, so only they can change it.",
+      "note_hint": "Only your team sees this."
+    },
+    "portal": {
+      "joined": "In the portal",
+      "invited": "Invited",
+      "none": "Not invited"
+    },
+    "stages": {
+      "lead": "Lead",
+      "client": "Client",
+      "past": "Past client",
+      "none": "No company"
+    },
+    "filter": {
+      "label": "Where they work",
+      "all": "Everyone",
+      "lead": "Leads",
+      "client": "Clients",
+      "past": "Past clients",
+      "none": "No company"
+    },
+    "panel": {
+      "invite": "Invite to the portal",
+      "edit": "Edit",
+      "deals": "Main contact of",
+      "data": "Their data",
+      "data_text": "If this person asks what you know about them, export it. If they ask to be forgotten, remove them.",
+      "export": "Export their data",
+      "not_exported": "Their data didn't export"
+    },
+    "delete": {
+      "action": "Delete",
+      "title": "Delete {name}?",
+      "text": "They leave your contacts and can't open the portal anymore. What they wrote stays.",
+      "failed": "The contact isn't deleted"
+    },
+    "remove_person": {
+      "open": "Remove this person",
+      "title": "Remove {name}?",
+      "goes": "This goes for good",
+      "contacts": "{count, plural, one {Their entry in your contacts} other {Their # entries in your contacts}}",
+      "comments": "{count, plural, one {Their name on # comment} other {Their name on # comments}}",
+      "requests": "{count, plural, one {Their name on # request} other {Their name on # requests}}",
+      "history": "Their name and address in your history",
+      "stays": "This stays",
+      "documents": "{count, plural, one {# sent document stays as it is. You may have to keep it.} other {# sent documents stay as they are. You may have to keep them.}}",
+      "colleague": "Their account on your team",
+      "own_notes": "We can't tell which of your own notes are about them, so look through those yourself.",
+      "type": "Type {email} to go on",
+      "not_same": "That's another address. Type {email}.",
+      "action": "Remove for good",
+      "done": "{name} is removed"
+    },
+    "client": {
+      "tabs": {
+        "overview": "Overview",
+        "details": "Details"
+      },
+      "requests": "{count, plural, one {# open request} other {# open requests}}",
+      "reviews": "{count, plural, one {# review waiting} other {# reviews waiting}}",
+      "left": "{left} left this month",
+      "left_and_over": "{left} left this month, {over} over",
+      "stage": "Stage",
+      "owner": "Who looks after them",
+      "website": "Website",
+      "website_placeholder": "Add their website",
+      "phone": "Phone",
+      "phone_placeholder": "Add a phone number",
+      "monthly_hours": "Hours a month",
+      "edit_terms": "Change rate and hours",
+      "note": "Private note",
+      "note_hint": "Only teammates who see amounts can read this. It saves when you leave the field.",
+      "no_deals": "No deals with this client yet",
+      "no_budgets": "No budgets for this client yet",
+      "nobody_invited": "Nobody is invited yet.",
+      "none_in_stage": "No clients here."
+    }
+  }
+}

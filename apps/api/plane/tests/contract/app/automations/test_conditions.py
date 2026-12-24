@@ -99,11 +99,9 @@ class TestWhatTheySee:
             )
         assert set(abouts["review"].rows(omar, "northside")) == {review}
         assert abouts["time_entry"].rows(omar, "northside").count() == 1
-        assert rows_of("client", omar) == {"Acme", "Bolt"} and rows_of("client", gina) == set()
-        assert {contact.name for contact in abouts["client_contact"].rows(omar, "northside")} == {
-            "Cleo Park",
-            "Bo Lind",
-        }
+        assert rows_of("client", omar) == {"Acme"} and rows_of("client", tess) == {"Acme", "Bolt"}
+        assert rows_of("client", gina) == set()
+        assert {contact.name for contact in abouts["client_contact"].rows(omar, "northside")} == {"Cleo Park"}
         assert rows_of("client", tess, "southside") == set()
 
     def test_who_can_open_a_record_agrees_with_what_they_see(self, ws, tess, omar, gina, web, shop, acme, item):

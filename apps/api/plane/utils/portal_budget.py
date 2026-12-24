@@ -30,7 +30,7 @@ MAX_MONTHS = 12
 def visible_budgets(companies):
     """The budgets these clients can open. One of a closed project goes when their access to it does."""
     return Budget.objects.filter(~closings(client_keeps_access=False), client__in=companies).exclude(
-        client_sees=ClientSees.NOTHING
+        Q(client_sees=ClientSees.NOTHING) | Q(state=BudgetState.PROPOSED)
     )
 
 

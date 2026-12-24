@@ -47,6 +47,13 @@ class PortalSettings(BaseModel):
         ordering = ("-created_at",)
 
 
+class ClientStage(models.TextChoices):
+    # Nobody said yes yet
+    LEAD = "lead"
+    CLIENT = "client"
+    PAST = "past"
+
+
 class ClientCompany(BaseModel):
     workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="client_companies")
     name = models.CharField(max_length=80)
@@ -64,6 +71,16 @@ class ClientCompany(BaseModel):
     monthly_hours = models.PositiveIntegerField(null=True, blank=True)
     # Their people can't open the portal, and nothing new is shared with them. Hours keep their client
     archived_at = models.DateTimeField(null=True, blank=True)
+    # A lead becomes a client when their first deal is won
+    stage = models.CharField(max_length=10, choices=ClientStage.choices, default=ClientStage.CLIENT)
+    website = models.CharField(max_length=255, blank=True)
+    phone = models.CharField(max_length=40, blank=True)
+    # Who on the team looks after them
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, related_name="owned_clients", null=True, blank=True
+    )
+    # Only for people who may see money
+    note = models.CharField(max_length=2000, blank=True)
 
     class Meta:
         constraints = [
@@ -83,8 +100,9 @@ class ClientCompany(BaseModel):
 
     @classmethod
     def readable_by(cls, user, slug):
-        """Every admin and member sees all clients today."""
-        return cls.objects.filter(workspace__slug=slug)
+        from plane.utils.clients import clients_for
+
+        return clients_for(user, slug)
 
     def webhook_data(self):
         return {"name": self.name}
@@ -115,14 +133,17 @@ class ClientCompanyProject(ProjectBaseModel):
 
 
 class ClientContact(BaseModel):
-    """A person at a client company, invited to the portal or only saved.
+    """A person at a client company or at none yet, invited to the portal or only saved.
 
     Without ``invited_at`` nothing of the portal opens, whoever signs in with this email.
     Without a ``user`` the invitation is still open. A contact is never a workspace or project
     member: that is what keeps every other endpoint closed to clients.
     """
 
-    company = models.ForeignKey(ClientCompany, on_delete=models.CASCADE, related_name="contacts")
+    # Follows the company, see save(). ``bulk_create`` has to fill it in itself
+    workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="client_contacts")
+    # Empty: someone the agency knows who isn't at a client. They can't be invited
+    company = models.ForeignKey(ClientCompany, on_delete=models.CASCADE, related_name="contacts", null=True, blank=True)
     name = models.CharField(max_length=255, blank=True)
     email = models.CharField(max_length=255)
     token = models.CharField(max_length=255, default=get_contact_token, unique=True)
@@ -136,6 +157,10 @@ class ClientContact(BaseModel):
     can_approve = models.BooleanField(default=True)
     # Sees invoices and every other amount
     handles_invoices = models.BooleanField(default=False)
+    job_title = models.CharField(max_length=120, blank=True)
+    phone = models.CharField(max_length=40, blank=True)
+    # Only for the team, and only for people who may see money
+    note = models.CharField(max_length=2000, blank=True)
 
     class Meta:
         constraints = [
@@ -143,7 +168,17 @@ class ClientContact(BaseModel):
                 fields=["company", "email"],
                 condition=Q(deleted_at__isnull=True),
                 name="client_contact_unique_email_company_when_deleted_at_null",
-            )
+            ),
+            models.UniqueConstraint(
+                fields=["workspace", "email"],
+                condition=Q(deleted_at__isnull=True, company__isnull=True),
+                name="client_contact_unique_email_no_company_when_deleted_at_null",
+            ),
+            # The portal shows what belongs to a company, so nobody gets in without one
+            models.CheckConstraint(
+                condition=Q(company__isnull=False) | Q(invited_at__isnull=True, user__isnull=True),
+                name="client_contact_needs_company_for_portal",
+            ),
         ]
         indexes = [models.Index(fields=["email"], name="client_contact_email_idx")]
         verbose_name = "Client Contact"
@@ -154,13 +189,18 @@ class ClientContact(BaseModel):
     RECORD_TYPE = "client_contact"
     RECORD_MODULE = "clients"
 
-    @property
-    def workspace(self):
-        return self.company.workspace
+    def save(self, *args, **kwargs):
+        if self.company_id and self.workspace_id is None:
+            self.workspace_id = self.company.workspace_id
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = {*kwargs["update_fields"], "workspace"}
+        super().save(*args, **kwargs)
 
     @classmethod
     def readable_by(cls, user, slug):
-        return cls.objects.filter(company__workspace__slug=slug, company__deleted_at__isnull=True)
+        from plane.utils.clients import contacts_for
+
+        return contacts_for(user, slug)
 
     def webhook_data(self):
         return {"name": self.name, "company_id": self.company_id, "joined_at": self.joined_at}

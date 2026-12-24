@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -45,6 +46,7 @@ import { showTimeError } from "@/components/time-tracking/helper";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useBudget, useBudgets } from "@/hooks/use-budgets";
+import { useCanSeeDeals } from "@/hooks/use-deals";
 // services
 import { BudgetService } from "@/services/budget.service";
 // local imports
@@ -115,6 +117,14 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the month turns out to be gone
   }, [isGone]);
 
+  const canSeeDeals = useCanSeeDeals(workspaceSlug);
+  const deal = canSeeDeals ? budget?.deal : undefined;
+  // Until a deal is won, its budget only shows there
+  const dealPath = deal && `/${workspaceSlug}/deals/${deal.id}/`;
+  const replacedBy = budget?.state === "proposed" ? dealPath : undefined;
+  useEffect(() => {
+    if (replacedBy) router.replace(replacedBy);
+  }, [replacedBy, router]);
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
   // derived values
   const isActive = budget?.state === "active";
@@ -307,7 +317,7 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
       />
       <ContentWrapper>
         <div className="flex flex-col gap-6 px-page-x py-6">
-          {budget && facts ? (
+          {budget && facts && !replacedBy ? (
             <>
               <div className="flex flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -316,6 +326,11 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                   <RetainerBadges budget={budget} today={reader.today} />
                 </div>
                 <p className="text-body-sm-regular text-tertiary">{facts.filter(Boolean).join(" · ")}</p>
+                {deal && dealPath && (
+                  <Link href={dealPath} className="self-start text-body-sm-regular text-secondary hover:underline">
+                    {t("budgets.from_deal", { deal: deal.name })}
+                  </Link>
+                )}
                 {budget.note && (
                   <p className="mt-1 max-w-prose text-body-sm-regular break-words whitespace-pre-wrap text-secondary">
                     {budget.note}

@@ -182,9 +182,9 @@ class About:
     actions = ("tell", "make_work_item")
     # Whether a rule on the clock can go through them
     can_list = False
-    # Records without a project that some of the team can't open. What rules did with one is only for who can
-    is_private = False
     project_path = "project_id"
+    # False: a run about one is only for people who can open that record, as there's no project to tell
+    has_project = True
 
     def base(self, slug):
         """Every live record of the workspace."""

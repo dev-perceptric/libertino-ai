@@ -1,0 +1,106 @@
+{
+  "contacts": {
+    "title": "連絡先",
+    "add": "連絡先を追加",
+    "edit_title": "連絡先を編集",
+    "search": "人を検索",
+    "count": "{count, plural, one {# 人} other {# 人}}",
+    "no_match": "このフィルターに合う人はいません。",
+    "not_saved": "連絡先を保存できませんでした",
+    "empty": {
+      "title": "連絡先はまだありません",
+      "description": "やり取りしている人を追加してください。招待するまで、メールは届きません。"
+    },
+    "fields": {
+      "name": "名前",
+      "email": "メール",
+      "company": "会社",
+      "job_title": "役職",
+      "phone": "電話番号",
+      "note": "非公開メモ",
+      "portal": "クライアントポータル"
+    },
+    "form": {
+      "no_email_sent": "この人に通知メールは届きません。",
+      "email_invalid": "name@company.com のようなメールアドレスを入力してください。",
+      "signs_in": "このアドレスでログインします。",
+      "own_name": "本人のアカウントの名前です。変更できるのは本人だけです。",
+      "note_hint": "チームの人だけに表示されます。"
+    },
+    "portal": {
+      "joined": "ポータル参加済み",
+      "invited": "招待済み",
+      "none": "未招待"
+    },
+    "stages": {
+      "lead": "見込み客",
+      "client": "クライアント",
+      "past": "過去のクライアント",
+      "none": "会社なし"
+    },
+    "filter": {
+      "label": "勤務先",
+      "all": "全員",
+      "lead": "見込み客",
+      "client": "クライアント",
+      "past": "過去のクライアント",
+      "none": "会社なし"
+    },
+    "panel": {
+      "invite": "ポータルに招待",
+      "edit": "編集",
+      "deals": "主な連絡先になっている商談",
+      "data": "この人のデータ",
+      "data_text": "この人から、どんな情報を持っているか聞かれたら、データを書き出してください。情報の消去を求められたら、この人を完全に削除してください。",
+      "export": "データを書き出す",
+      "not_exported": "データを書き出せませんでした"
+    },
+    "delete": {
+      "action": "削除",
+      "title": "{name} を削除しますか？",
+      "text": "連絡先から消え、ポータルを開けなくなります。この人が書いた内容は残ります。",
+      "failed": "連絡先を削除できませんでした"
+    },
+    "remove_person": {
+      "open": "この人を完全に削除",
+      "title": "{name} を完全に削除しますか？",
+      "goes": "完全に消えるもの",
+      "contacts": "{count, plural, one {連絡先への登録 # 件} other {連絡先への登録 # 件}}",
+      "comments": "{count, plural, one {# 件のコメントの名前} other {# 件のコメントの名前}}",
+      "requests": "{count, plural, one {# 件のリクエストの名前} other {# 件のリクエストの名前}}",
+      "history": "履歴に残っている名前とアドレス",
+      "stays": "残るもの",
+      "documents": "{count, plural, one {送付済みの # 件の書類はそのまま残ります。保管が必要な場合があります。} other {送付済みの # 件の書類はそのまま残ります。保管が必要な場合があります。}}",
+      "colleague": "チームのアカウント",
+      "own_notes": "どのメモがこの人についてのものかは判別できません。ご自身のメモをご確認ください。",
+      "type": "続けるには {email} と入力してください",
+      "not_same": "別のアドレスです。{email} と入力してください。",
+      "action": "完全に削除",
+      "done": "{name} を完全に削除しました"
+    },
+    "client": {
+      "tabs": {
+        "overview": "概要",
+        "details": "詳細"
+      },
+      "requests": "{count, plural, one {未対応のリクエスト # 件} other {未対応のリクエスト # 件}}",
+      "reviews": "{count, plural, one {承認待ち # 件} other {承認待ち # 件}}",
+      "left": "今月の残り {left}",
+      "left_and_over": "今月の残り {left}、超過 {over}",
+      "stage": "段階",
+      "owner": "担当者",
+      "website": "ウェブサイト",
+      "website_placeholder": "ウェブサイトを追加",
+      "phone": "電話番号",
+      "phone_placeholder": "電話番号を追加",
+      "monthly_hours": "月の時間",
+      "edit_terms": "単価と時間を変更",
+      "note": "非公開メモ",
+      "note_hint": "金額を見られるチームの人だけが読めます。入力欄を離れると保存されます。",
+      "no_deals": "このクライアントとの商談はまだありません",
+      "no_budgets": "このクライアントの予算はまだありません",
+      "nobody_invited": "まだ誰も招待されていません。",
+      "none_in_stage": "クライアントはいません。"
+    }
+  }
+}

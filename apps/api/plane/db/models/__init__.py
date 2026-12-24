@@ -115,6 +115,7 @@ from .portal import (
     ClientCompany,
     ClientCompanyProject,
     ClientContact,
+    ClientStage,
     ClientWorkItem,
     PortalSettings,
     RequestType,
@@ -162,3 +163,16 @@ from .time_off import (
 )
 from .budget_period import BudgetPeriod, BudgetWarning, PeriodState, ServicePeriod
 from .time_week import ChangeKind, ReminderKind, TimeChange, TimeReminder, TimeSettings, TimeWeek, WeekState
+from .deal import (
+    START_WORK,
+    Deal,
+    DealLayout,
+    DealMember,
+    DealMove,
+    DealStage,
+    DealStep,
+    DealView,
+    LostReason,
+    StageKind,
+)
+from .team_note import TEAM_NOTE_FILE, TeamNote

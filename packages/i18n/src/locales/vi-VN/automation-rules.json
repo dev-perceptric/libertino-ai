@@ -121,6 +121,7 @@
       "project": "Dự án",
       "client": "Khách hàng",
       "client_contact": "Người của khách hàng",
+      "deal": "Cơ hội",
       "time_entry": "Thời gian",
       "time_week": "Tuần giờ làm",
       "clock": "Đồng hồ"
@@ -152,6 +153,12 @@
       "client": {
         "created": "Bạn thêm một khách hàng",
         "contact_joined": "Người của khách hàng đăng nhập lần đầu"
+      },
+      "deal": {
+        "created": "Một cơ hội được tạo",
+        "moved": "Một cơ hội chuyển sang giai đoạn khác",
+        "won": "Một cơ hội thành công",
+        "lost": "Một cơ hội thất bại"
       },
       "time_entry": {
         "logged": "Ai đó ghi thời gian"
@@ -193,7 +200,8 @@
       "request": "Mỗi yêu cầu đang chờ trả lời",
       "review": "Mỗi lượt duyệt đang chờ khách hàng",
       "project": "Mọi dự án",
-      "client": "Mỗi khách hàng"
+      "client": "Mỗi khách hàng",
+      "deal": "Mỗi cơ hội"
     },
     "each_list": "{each}, trong một tin nhắn",
     "each_which": "{each} ({which})",
@@ -224,7 +232,10 @@
       "date": "Ngày",
       "first_day": "Ngày đầu tiên của tuần",
       "is_billable": "Tính phí",
-      "text": "Nội dung"
+      "text": "Nội dung",
+      "owner": "Người phụ trách",
+      "stage": "Giai đoạn",
+      "expected_close": "Dự kiến chốt"
     },
     "op": {
       "is": "là",
@@ -278,7 +289,8 @@
       "workspace_admins": "Quản trị viên không gian làm việc",
       "sent_by": "Người gửi duyệt",
       "author": "Người viết cập nhật gần nhất",
-      "person": "Người ghi thời gian"
+      "person": "Người ghi thời gian",
+      "owner": "Người phụ trách cơ hội"
     },
     "day": {
       "ago": "{days, plural, one {# ngày trước} other {# ngày trước}}",
@@ -492,6 +504,9 @@
       "health": "Tình hình",
       "comment": "Bình luận",
       "author": "Người viết bình luận",
+      "owner": "Người phụ trách cơ hội",
+      "stage": "Giai đoạn",
+      "expected_close": "Ngày dự kiến chốt",
       "contact": "Tên của người bạn viết cho",
       "list": "Cả danh sách",
       "count": "Có bao nhiêu mục",
@@ -773,6 +788,11 @@
         "title": "Biết khi khách hàng đăng nhập",
         "description": "Khi người của khách hàng đăng nhập lần đầu, báo cho những người bạn chọn.",
         "text": "'{name}' của '{client}' đã đăng nhập lần đầu."
+      },
+      "deal_won": {
+        "title": "Chia sẻ cơ hội thành công",
+        "description": "Khi một cơ hội thành công, báo cho nhóm.",
+        "text": "Chúng ta đã chốt được một cơ hội: '{name}' cho '{client}'."
       },
       "late_list": {
         "title": "Gửi danh sách công việc trễ hạn",

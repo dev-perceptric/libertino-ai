@@ -1,0 +1,106 @@
+{
+  "contacts": {
+    "title": "Kontak",
+    "add": "Tambahkan kontak",
+    "edit_title": "Edit kontak",
+    "search": "Cari orang",
+    "count": "{count, plural, one {# orang} other {# orang}}",
+    "no_match": "Tidak ada yang cocok dengan filter ini.",
+    "not_saved": "Kontak tidak tersimpan",
+    "empty": {
+      "title": "Belum ada kontak",
+      "description": "Tambahkan orang yang Anda ajak bicara. Tidak ada yang menerima email sampai Anda mengundangnya."
+    },
+    "fields": {
+      "name": "Nama",
+      "email": "Email",
+      "company": "Perusahaan",
+      "job_title": "Jabatan",
+      "phone": "Telepon",
+      "note": "Catatan pribadi",
+      "portal": "Portal klien"
+    },
+    "form": {
+      "no_email_sent": "Orang ini tidak menerima email tentang hal ini.",
+      "email_invalid": "Ketik alamat email, misalnya nama@perusahaan.com.",
+      "signs_in": "Orang ini masuk dengan alamat ini.",
+      "own_name": "Ini nama di akunnya, jadi hanya orang itu yang bisa mengubahnya.",
+      "note_hint": "Hanya tim Anda yang melihat ini."
+    },
+    "portal": {
+      "joined": "Di portal",
+      "invited": "Sudah diundang",
+      "none": "Belum diundang"
+    },
+    "stages": {
+      "lead": "Calon klien",
+      "client": "Klien",
+      "past": "Mantan klien",
+      "none": "Tanpa perusahaan"
+    },
+    "filter": {
+      "label": "Tempat mereka bekerja",
+      "all": "Semua orang",
+      "lead": "Calon klien",
+      "client": "Klien",
+      "past": "Mantan klien",
+      "none": "Tanpa perusahaan"
+    },
+    "panel": {
+      "invite": "Undang ke portal",
+      "edit": "Edit",
+      "deals": "Kontak utama untuk",
+      "data": "Data orang ini",
+      "data_text": "Jika orang ini bertanya apa yang Anda ketahui tentangnya, ekspor datanya. Jika ia minta dilupakan, hapus orang ini selamanya.",
+      "export": "Ekspor data",
+      "not_exported": "Datanya tidak terekspor"
+    },
+    "delete": {
+      "action": "Hapus",
+      "title": "Hapus {name}?",
+      "text": "Orang ini hilang dari kontak Anda dan tidak dapat lagi membuka portal. Yang ditulisnya tetap ada.",
+      "failed": "Kontak tidak terhapus"
+    },
+    "remove_person": {
+      "open": "Hapus orang ini selamanya",
+      "title": "Hapus {name} selamanya?",
+      "goes": "Ini hilang selamanya",
+      "contacts": "{count, plural, one {Entrinya di kontak Anda} other {# entrinya di kontak Anda}}",
+      "comments": "{count, plural, one {Namanya di # komentar} other {Namanya di # komentar}}",
+      "requests": "{count, plural, one {Namanya di # permintaan} other {Namanya di # permintaan}}",
+      "history": "Nama dan alamatnya di riwayat Anda",
+      "stays": "Ini tetap ada",
+      "documents": "{count, plural, one {# dokumen terkirim tetap seperti semula. Anda mungkin harus menyimpannya.} other {# dokumen terkirim tetap seperti semula. Anda mungkin harus menyimpannya.}}",
+      "colleague": "Akunnya di tim Anda",
+      "own_notes": "Kami tidak tahu catatan Anda yang mana tentang orang ini, jadi periksa sendiri catatan Anda.",
+      "type": "Ketik {email} untuk melanjutkan",
+      "not_same": "Itu alamat lain. Ketik {email}.",
+      "action": "Hapus selamanya",
+      "done": "{name} sudah dihapus"
+    },
+    "client": {
+      "tabs": {
+        "overview": "Ringkasan",
+        "details": "Detail"
+      },
+      "requests": "{count, plural, one {# permintaan terbuka} other {# permintaan terbuka}}",
+      "reviews": "{count, plural, one {# tinjauan menunggu} other {# tinjauan menunggu}}",
+      "left": "Tersisa {left} bulan ini",
+      "left_and_over": "Tersisa {left} bulan ini, lebih {over}",
+      "stage": "Tahap",
+      "owner": "Siapa yang menangani",
+      "website": "Situs web",
+      "website_placeholder": "Tambahkan situs web",
+      "phone": "Telepon",
+      "phone_placeholder": "Tambahkan nomor telepon",
+      "monthly_hours": "Jam per bulan",
+      "edit_terms": "Ubah tarif dan jam",
+      "note": "Catatan pribadi",
+      "note_hint": "Hanya rekan tim yang melihat jumlah uang yang dapat membaca ini. Tersimpan saat Anda meninggalkan kolom.",
+      "no_deals": "Belum ada peluang dengan klien ini",
+      "no_budgets": "Belum ada anggaran untuk klien ini",
+      "nobody_invited": "Belum ada yang diundang.",
+      "none_in_stage": "Tidak ada klien di sini."
+    }
+  }
+}

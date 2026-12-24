@@ -21,6 +21,7 @@ PARTS = [
     "plane.utils.automations.parts.clients",
     "plane.utils.automations.parts.time",
     "plane.utils.automations.parts.time_weeks",
+    "plane.utils.automations.parts.deals",
 ]
 # The trigger that isn't about a record: a day and a time
 CLOCK = "clock"
@@ -64,14 +65,14 @@ def triggers(slug):
     return Offer(slug).triggers
 
 
+def all_abouts():
+    """Also those of modules that are off."""
+    return [about for part in _parts() for about in part.abouts]
+
+
 def all_triggers():
     """Also those of modules that are off."""
     return [trigger for part in _parts() for trigger in part.triggers]
-
-
-def private_abouts():
-    """Records without a project that not everyone can open, also those of modules that are off."""
-    return [about for part in _parts() for about in part.abouts if about.is_private]
 
 
 def listening(record_type, verb):

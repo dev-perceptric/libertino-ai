@@ -43,6 +43,8 @@ class KindOfWork(BaseModel):
 
 
 class BudgetState(models.TextChoices):
+    # Offered in a deal nobody agreed to yet. It shows nowhere but on that deal
+    PROPOSED = "proposed"
     ACTIVE = "active"
     # No new time, and its lines are locked
     FINISHED = "finished"
@@ -142,7 +144,19 @@ class Budget(BaseModel):
     def readable_by(cls, user, slug):
         from plane.utils.money import Money
 
-        return Money(user, slug).budgets().select_related("workspace")
+        money = Money(user, slug)
+        found = Q(pk__in=money.budgets().values("pk")) | Q(pk__in=money.proposed_budgets().values("pk"))
+        return cls.objects.filter(found).select_related("workspace")
+
+    @property
+    def has_months(self):
+        """A retainer that was agreed. One in an open deal is only what a month would be."""
+        return self.kind == BudgetKind.RETAINER and self.state != BudgetState.PROPOSED
+
+    @property
+    def PUBLISHES_EVENTS(self):
+        """Nobody outside hears about a budget that's only offered. Its history is kept."""
+        return self.state != BudgetState.PROPOSED
 
     def shows_money_to(self, user):
         from plane.utils.money import Money

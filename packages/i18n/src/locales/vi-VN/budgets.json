@@ -280,6 +280,7 @@
       "more": "{count, plural, other {và # ngân sách khác}}"
     },
     "client_rate_description": "Chỉ những người xem được mọi số tiền mới thấy mục này.",
-    "no_amounts": "Bạn chưa thể xem số tiền. Quản trị viên có thể thay đổi điều đó ở trang Thành viên."
+    "no_amounts": "Bạn chưa thể xem số tiền. Quản trị viên có thể thay đổi điều đó ở trang Thành viên.",
+    "from_deal": "Bán trong {deal}"
   }
 }

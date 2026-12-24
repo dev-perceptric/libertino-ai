@@ -312,7 +312,7 @@ def budget_sums(budgets, today, entries=Q()):
     time counts.
     """
     budgets = {budget.id: budget for budget in budgets}
-    retainers = [budget for budget in budgets.values() if budget.kind == BudgetKind.RETAINER]
+    retainers = [budget for budget in budgets.values() if budget.has_months]
     minutes = {
         row["service_id"]: row
         for row in live_time()

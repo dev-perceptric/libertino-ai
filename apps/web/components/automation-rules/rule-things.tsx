@@ -9,6 +9,8 @@ import useSWR from "swr";
 // plane imports
 import { EUserPermissions } from "@plane/constants";
 import type { TRuleNames } from "@plane/types";
+// components
+import { useDealNames } from "@/components/deals/helper";
 // hooks
 import { useLabel } from "@/hooks/store/use-label";
 import { useMember } from "@/hooks/store/use-member";
@@ -16,6 +18,7 @@ import { useModule } from "@/hooks/store/use-module";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useClients } from "@/hooks/use-clients";
+import { useDealStages } from "@/hooks/use-deals";
 // local imports
 import { useRuleWriter } from "./sentence";
 import type { TNameOf, TRuleWriter } from "./sentence";
@@ -62,6 +65,8 @@ export const useRuleThingsValue = (
     workspace: { getWorkspaceMemberIds, getWorkspaceMemberDetails },
   } = useMember();
   const { data: clients } = useClients(workspaceSlug);
+  const { data: dealStages } = useDealStages(workspaceSlug);
+  const dealNames = useDealNames();
 
   useSWR(
     projectId ? `AUTOMATION_RULE_THINGS_${workspaceSlug}_${projectId}` : null,
@@ -93,6 +98,7 @@ export const useRuleThingsValue = (
         .filter(isOnTeam)
         .map((id) => ({ id, name: getPersonName(id) })),
     state: () => (getProjectStates(projectId) ?? []).map(({ id, name }) => ({ id, name })),
+    stage: () => (dealStages?.stages ?? []).map((stage) => ({ id: stage.id, name: dealNames.stage(stage) })),
     label: () => (getProjectLabels(projectId) ?? []).map(({ id, name }) => ({ id, name })),
     module: () =>
       (getProjectModuleIds(projectId ?? "") ?? []).map((id) => ({ id, name: getModuleById(id)?.name ?? "" })),

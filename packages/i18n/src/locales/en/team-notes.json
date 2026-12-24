@@ -1,0 +1,70 @@
+{
+  "team_notes": {
+    "placeholder": "Write a note. Type @ to mention someone.",
+    "save": "Save note",
+    "edit": "Edit",
+    "edited": "Edited",
+    "delete": "Delete",
+    "delete_title": "Delete this note?",
+    "delete_text": "Its files go too.",
+    "not_saved": "The note didn't save",
+    "not_deleted": "The note isn't deleted",
+    "empty": "Nothing here yet. Write down what you agreed on.",
+    "empty_reading": "Nothing has happened here yet.",
+    "former": "Former teammate",
+    "cant_see": {
+      "title": "{names} can't open this deal",
+      "can_add": "Add them so they can read your note. They'll see the whole deal, amounts included.",
+      "no_amounts": "An admin can give {names} access to amounts on the Members page.",
+      "add": "Add and save",
+      "save_without": "Save without telling them"
+    },
+    "events": {
+      "created": "{name} added {title}",
+      "updated": "{name} changed {title}",
+      "deleted": "{name} deleted {title}",
+      "started": "{name} started the work on {title}",
+      "joined": "{title} joined the portal",
+      "sent": "{name} sent {title}",
+      "answered": "{name} answered {title}",
+      "person_removed": "{name} removed a person's data",
+      "moved": "{name} moved the deal from {from} to {to}",
+      "step_done": "{name} did this: {step}",
+      "step_reopened": "{name} opened this step again: {step}",
+      "changed": "{name} changed {field} of {title}",
+      "line_added": "{name} added {line} to {title}",
+      "line_removed": "{name} removed {line} from {title}",
+      "line_changed": "{name} changed {line} in {title}"
+    },
+    "fields": {
+      "name": "the name",
+      "client": "the client",
+      "owner": "the owner",
+      "kind": "the kind",
+      "months": "the months",
+      "chance": "the chance",
+      "rough_value": "the rough value",
+      "expected_close": "the expected close",
+      "source": "where it came from",
+      "main_contact": "the main contact",
+      "people": "the people",
+      "currency": "the currency",
+      "project": "the project",
+      "starts_on": "the first day",
+      "ends_on": "the last day",
+      "po_number": "the PO number",
+      "note": "the private note",
+      "state": "the state",
+      "stage": "the stage",
+      "email": "the email address",
+      "company_id": "the company",
+      "job_title": "the job title",
+      "phone": "the phone number",
+      "website": "the website",
+      "monthly_hours": "the hours a month"
+    },
+    "notify": {
+      "mention": "{actor} mentioned you in a note about {record}"
+    }
+  }
+}
