@@ -472,11 +472,16 @@ def add_to_periods(lines, periods) -> None:
     )
 
 
+def used_days(entries, expenses) -> set[date]:
+    """The days something is on. A month or a line with one of them has to stay, or its money leaves every sum."""
+    return {day for rows in (entries, expenses) for day in rows.order_by().values_list("date", flat=True).distinct()}
+
+
 def empty_periods(budget, periods) -> list[BudgetPeriod]:
-    """The ones of these without any time."""
+    """The ones of these without any time or expenses."""
     if not periods:
         return []
-    days = set(live_time().filter(service__budget=budget).order_by().values_list("date", flat=True).distinct())
+    days = used_days(live_time().filter(service__budget=budget), budget.expenses.all())
     return [period for period in periods if not any(period.starts_on <= day <= period.ends_on for day in days)]
 
 
@@ -484,7 +489,7 @@ def arrange_periods(budget, through: date | None = None, skip_missed: bool = Fal
     """Make the periods of a retainer fit its dates and its pause. It's safe to run twice.
 
     Opens the ones that are missing until today in the workspace, or until ``through``. Periods that ended stay
-    as they are, whatever changed since. Ones that don't belong anymore go, unless they have time.
+    as they are, whatever changed since. Ones that don't belong anymore go, unless they have time or expenses.
     ``skip_missed`` is for a budget or a client that comes back: nothing ran in the meantime, so nobody owes a fee
     for it. Call it inside a transaction. It takes turns with others who change this budget.
     """
@@ -683,9 +688,10 @@ def planned_change(line, today: date) -> dict:
 
 
 def stop_line(line, today: date) -> None:
-    """Take a closed line out of the periods after this one, so its fee stops. A period with time keeps it."""
+    """Take a closed line out of the periods after this one, so its fee stops. A period with time or
+    expenses on it keeps it."""
     rows = list(open_rows(line, changes_from(line.budget, "next", today)))
-    days = set(live_time().filter(service=line).values_list("date", flat=True)) if rows else set()
+    days = used_days(live_time().filter(service=line), line.expenses.all()) if rows else set()
     gone = [row.id for row in rows if not any(row.period.starts_on <= day <= row.period.ends_on for day in days)]
     ServicePeriod.objects.filter(id__in=gone).delete()
 

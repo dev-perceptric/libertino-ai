@@ -20,7 +20,7 @@ from django.db.models.functions import Cast
 from django.utils import timezone
 
 # Module imports
-from plane.db.models import ClientWorkItem, Issue, WorkItemService
+from plane.db.models import ClientCompany, ClientWorkItem, Issue, WorkItemService
 from plane.utils.budget_lines import LinePicker
 
 MAX_MINUTES = 10_000 * 60
@@ -42,25 +42,36 @@ class Hours(NamedTuple):
 
 
 # Each work item with everything below it in the same project. UNION leaves out what was there already, so parents in
-# a circle end. Archived sub-items count: that work was still planned and done
+# a circle end. Archived sub-items count: that work was still planned and done. ``limit`` can leave out branches
 TREE = """
     WITH RECURSIVE tree(root, id, project_id) AS (
         SELECT issues.id, issues.id, issues.project_id FROM issues WHERE issues.id = {ids}
         UNION
         SELECT tree.root, child.id, child.project_id
         FROM issues child JOIN tree ON child.parent_id = tree.id
-        WHERE child.project_id = tree.project_id AND child.deleted_at IS NULL AND NOT child.is_draft
+        WHERE child.project_id = tree.project_id AND child.deleted_at IS NULL AND NOT child.is_draft {limit}
     )
+"""
+# A sub-item that was given to someone else, with everything below it
+FOR_CLIENT = f"""
+        AND NOT EXISTS (
+            SELECT 1 FROM {ClientWorkItem._meta.db_table} given
+            JOIN {ClientCompany._meta.db_table} company ON company.id = given.company_id AND company.deleted_at IS NULL
+            WHERE given.issue_id = child.id AND given.deleted_at IS NULL AND given.company_id <> %s
+        )
 """
 
 
-def tree_hours(issue_ids) -> dict[UUID, Hours]:
-    """The hours of each of these work items, in one query. One without any is there too."""
+def tree_hours(issue_ids, client_id=None) -> dict[UUID, Hours]:
+    """The hours of each of these work items, in one query. One without any is there too.
+
+    With a client, sub-items that are for another client don't count.
+    """
     issue_ids = list(issue_ids)
     if not issue_ids:
         return {}
     query = f"""
-        {TREE.format(ids="ANY(%s)")}
+        {TREE.format(ids="ANY(%s)", limit=FOR_CLIENT if client_id else "")}
         SELECT
             tree.root,
             SUM(plan.planned_minutes) FILTER (WHERE tree.id = tree.root),
@@ -76,7 +87,7 @@ def tree_hours(issue_ids) -> dict[UUID, Hours]:
         GROUP BY tree.root
     """
     with connection.cursor() as cursor:
-        cursor.execute(query, [issue_ids])
+        cursor.execute(query, [issue_ids, client_id] if client_id else [issue_ids])
         rows = cursor.fetchall()
     return {
         root: Hours(None if planned is None else int(planned), *map(int, numbers)) for root, planned, *numbers in rows
