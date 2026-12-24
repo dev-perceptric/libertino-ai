@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+import type { TPriceUnit } from "./budget";
+
 export type TProposalState =
   | "draft"
   | "sent"
@@ -23,7 +25,7 @@ export type TProposalReply = "accepted" | "declined" | "changes";
 export type TProposalPartId = "intro" | "included" | "price" | "dates" | "terms";
 
 /** Clients see every line, a total for each section, or one total. */
-export type TPriceShows = "lines" | "sections" | "total";
+export type TProposalPriceShows = "lines" | "sections" | "total";
 
 export type TProposalPart = { id: TProposalPartId; title: string; html: string; is_hidden: boolean };
 
@@ -49,13 +51,7 @@ export type TClientProposalRow = TProposalRow & { deal_id: string; deal_name: st
 
 export type TDealProposals = { can_edit: boolean; has_draft: boolean; versions: TProposalRow[] };
 
-export type TProposalMissingCode =
-  | "title"
-  | "price"
-  | "line_price"
-  | "contact"
-  | "deal_closed"
-  | "client_archived";
+export type TProposalMissingCode = "title" | "price" | "line_price" | "contact" | "deal_closed" | "client_archived";
 
 /** Something to fix before it can go out. `names` are the lines it's about. */
 export type TProposalMissing = { code: TProposalMissingCode; names: string[] };
@@ -108,7 +104,7 @@ export type TProposal = {
   can_edit: boolean;
   /** Always all five, in the order the client reads them */
   parts: TProposalPart[];
-  price_shows: TPriceShows;
+  price_shows: TProposalPriceShows;
   shows_hours: boolean;
   shows_not_billed: boolean;
   total: string | null;
@@ -185,9 +181,7 @@ export type TProposalOpen = {
 
 // What a client gets. Amounts are with tax, and nothing in here is about costs or the team.
 
-export type TPriceUnit = "hour" | "day" | "piece";
-
-export type TPriceLine = {
+export type TProposalLine = {
   name: string;
   /** How firm the amount is. `hours`: an estimate, billed by the hours worked */
   basis: "fixed" | "hours" | "up_to" | "estimate" | "included";
@@ -196,23 +190,23 @@ export type TPriceLine = {
   total: string | null;
 };
 
-export type TPriceSums = { subtotal: string; tax: string | null; total: string };
+export type TProposalSums = { subtotal: string; tax: string | null; total: string };
 
 export type TProposalPrice = {
-  shows: TPriceShows;
+  shows: TProposalPriceShows;
   currency: string;
   /** Of a retainer the amounts are for one month. */
   per: "month" | null;
   months: number | null;
   /** Not with one total. Without `lines` it only shows the sections */
-  sections?: { name: string; total: string | null; lines?: TPriceLine[] }[];
+  sections?: { name: string; total: string | null; lines?: TProposalLine[] }[];
   /** Prices for hours that aren't in the total */
   open_hours: { name?: string; unit: TPriceUnit; price: string; is_extra: boolean }[];
   subtotal: string | null;
   tax: { name: string; percent: string; note: string; amount: string } | null;
   total: string | null;
   /** A retainer with an end, for all its months */
-  in_all: TPriceSums | null;
+  in_all: TProposalSums | null;
 };
 
 type TPagePartBase = { /** Empty: the standard heading */ title: string; html: string };
@@ -261,5 +255,15 @@ export type TProposalReplyPayload = {
 
 export type TPortalProposalRow = Pick<
   TProposalRow,
-  "id" | "title" | "number" | "version" | "state" | "total" | "currency" | "per" | "sent_at" | "valid_until" | "answered_at"
+  | "id"
+  | "title"
+  | "number"
+  | "version"
+  | "state"
+  | "total"
+  | "currency"
+  | "per"
+  | "sent_at"
+  | "valid_until"
+  | "answered_at"
 > & { client_name: string; can_answer: boolean; owner_name: string };
