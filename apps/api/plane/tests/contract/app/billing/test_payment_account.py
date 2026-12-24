@@ -14,6 +14,7 @@ from plane.license.utils.encryption import encrypt_data
 from plane.tests.contract.app.billing.conftest import Person
 from plane.tests.contract.app.billing.test_payments import at_once
 from plane.tests.factories import UserFactory, WorkspaceFactory, WorkspaceMemberFactory
+from plane.utils.cache import invalidate_cache_directly
 from plane.utils.modules import turn_on
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -182,6 +183,8 @@ class TestWho:
 class TestTheKey:
     @pytest.fixture
     def rows(self, db):
+        # The page is kept for hours, also from another test
+        invalidate_cache_directly("/api/instances/configurations/", user=False)
         for key, value in {"STRIPE_SECRET_KEY": KEY, "STRIPE_MESSAGE_SECRET": "whsec_test"}.items():
             InstanceConfiguration.objects.create(
                 key=key, value=encrypt_data(value), category="STRIPE", is_encrypted=True
