@@ -43,7 +43,8 @@
       "dates": "Dates",
       "submit": "Make report",
       "exists": "There's already a report for these days, so we opened it.",
-      "failed": "We couldn't make the report"
+      "failed": "We couldn't make the report",
+      "dates_required": "Pick the first and the last day."
     },
     "monthly": {
       "label": "Make a draft each month",
@@ -88,7 +89,10 @@
       "history": "History",
       "gone": "This report isn't here",
       "gone_about": "It may be deleted, or about a client you can't open.",
-      "back": "Back to client reports"
+      "back": "Back to client reports",
+      "parts_about": "Turn off what doesn't fit. The eye next to an item hides just that one.",
+      "page": "The page {client} gets",
+      "nothing": "There's nothing from these days to show. Write a few words and publish them, or pick other days."
     },
     "publish": {
       "action": "Publish",
@@ -118,37 +122,39 @@
       "newer": "There's a newer version of this report."
     },
     "part": {
-      "done": "What we did",
-      "coming": "What's next",
+      "done": "What we finished",
+      "coming": "What's coming",
       "milestones": "Milestones",
-      "reviews": "What you approved",
+      "reviews": "Waiting for your review",
       "hours": "Hours",
       "invoices": "Invoices"
     },
     "body": {
       "for": "For {client}",
-      "from": "From {agency}",
       "more": "{count, plural, one {And # more} other {And # more}}",
       "finished_on": "Finished {date}",
       "due_on": "Planned for {date}",
       "reached_on": "Reached {date}",
-      "approved_by": "Approved by {name} on {date}",
-      "approved_on": "Approved on {date}",
+      "asked_on": "Asked on {date}",
+      "in_progress": "In progress",
+      "received": "Received",
+      "reached": "Done",
+      "this_period": "in this period",
+      "used_so_far": "{used} of {total} used so far",
       "used_of": "{used} of {total} used",
-      "used": "{used} used",
+      "so_far": "{used} so far",
       "left": "{left} left",
-      "over": "{over} over",
-      "until_then": "{hours} until then",
-      "invoice": "Invoice {number}",
-      "paid": "Paid",
-      "to_pay": "{amount} to pay",
-      "due": "Due {date}",
-      "nothing": "Nothing to show in this report."
+      "used_up": "Used up",
+      "extra": "{extra} extra",
+      "fixed": "Fixed price",
+      "agreed": "{amount} agreed",
+      "invoiced": "{amount} invoiced",
+      "as_of": "As of {date}",
+      "nothing": "There's nothing to show in this report."
     },
     "history": {
-      "text": "text",
-      "parts": "parts",
-      "state": "state"
+      "text": "the text",
+      "parts": "what's in it"
     },
     "portal": {
       "group": "Monthly reports",

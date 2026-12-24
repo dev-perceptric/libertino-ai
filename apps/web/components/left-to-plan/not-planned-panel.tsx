@@ -8,7 +8,16 @@ import { useState } from "react";
 import Link from "next/link";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
-import { Drawer, DrawerPanel, DrawerTitle } from "@makeplane/propel/components/drawer";
+import {
+  Drawer,
+  DrawerBody,
+  DrawerClose,
+  DrawerHeader,
+  DrawerHeaderActions,
+  DrawerHeaderContent,
+  DrawerPanel,
+  DrawerTitle,
+} from "@makeplane/propel/components/drawer";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { SelectField } from "@makeplane/propel/components/select-field";
@@ -125,8 +134,8 @@ type Props = {
   onClose: () => void;
 };
 
-function PanelContent(props: Props) {
-  const { workspaceSlug, plan, onBook, onClose } = props;
+function PanelContent(props: Omit<Props, "onClose">) {
+  const { workspaceSlug, plan, onBook } = props;
   // states
   const [filters, setFilters] = useState<{ client?: string; project?: string }>({});
   const [pages, setPages] = useState(1);
@@ -203,38 +212,40 @@ function PanelContent(props: Props) {
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <header className="flex items-start gap-3 border-b border-subtle p-4">
-        <div className="flex min-w-0 grow flex-col gap-1">
+    <>
+      <DrawerHeader>
+        <DrawerHeaderContent>
           <DrawerTitle>{t("left_to_plan.list.title")}</DrawerTitle>
           <p className="text-body-xs-regular text-tertiary">{t("left_to_plan.list.about")}</p>
+        </DrawerHeaderContent>
+        <DrawerHeaderActions side="end">
+          <DrawerClose
+            render={
+              <IconButton variant="ghost" size="md" aria-label={t("close")} icon={<Icon icon={CloseOutline} />} />
+            }
+          />
+        </DrawerHeaderActions>
+      </DrawerHeader>
+      <DrawerBody tabIndex={0}>
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap gap-2 empty:hidden">
+            {renderFilter("client", t("left_to_plan.list.all_clients"), plan.clients)}
+            {renderFilter("project", t("left_to_plan.list.all_projects"), plan.projects)}
+          </div>
+          {renderList()}
         </div>
-        <IconButton
-          variant="ghost"
-          size="md"
-          aria-label={t("close")}
-          icon={<Icon icon={CloseOutline} />}
-          onClick={onClose}
-        />
-      </header>
-      <div className="flex min-h-0 grow flex-col gap-3 overflow-y-auto p-4">
-        <div className="flex flex-wrap gap-2 empty:hidden">
-          {renderFilter("client", t("left_to_plan.list.all_clients"), plan.clients)}
-          {renderFilter("project", t("left_to_plan.list.all_projects"), plan.projects)}
-        </div>
-        {renderList()}
-      </div>
-    </div>
+      </DrawerBody>
+    </>
   );
 }
 
 /** Work that was sold and that nobody is booked for, next to the plan. */
 export function NotPlannedPanel(props: Props & { isOpen: boolean }) {
-  const { isOpen, ...rest } = props;
+  const { isOpen, onClose, ...rest } = props;
 
   return (
-    <Drawer open={isOpen} modal={false} disablePointerDismissal onOpenChange={(open) => !open && rest.onClose()}>
-      <DrawerPanel variant="overlay" side="end" size="md">
+    <Drawer open={isOpen} modal={false} disablePointerDismissal onOpenChange={(open) => !open && onClose()}>
+      <DrawerPanel variant="overlay" side="end" size="sm">
         {isOpen && <PanelContent {...rest} />}
       </DrawerPanel>
     </Drawer>

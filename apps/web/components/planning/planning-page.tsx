@@ -117,7 +117,10 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
   // A list on a phone has its own way to group
   const shownView = useMemo(() => (isPhone ? { ...view, by: "person" as const } : view), [isPhone, view]);
   const rows = usePlanRows(plan, shownView);
-  const { data: bars } = useProjectBars(workspaceSlug, rows?.groups?.map(({ project }) => project.id) ?? NO_PROJECTS);
+  const { data: projectBars } = useProjectBars(
+    workspaceSlug,
+    rows?.groups?.map(({ project }) => project.id) ?? NO_PROJECTS
+  );
   const foldedProjects = useMemo(() => new Set(folded ?? NOTHING_FOLDED), [folded]);
   const needsProject = Boolean(isAdmin && plan && !plan.projects.some((project) => project.is_open));
   const projectCount = workspaceProjectIds?.length;
@@ -418,7 +421,7 @@ export const PlanningPage = observer(function PlanningPage(props: { workspaceSlu
         plan={plan}
         view={view}
         rows={rows}
-        bars={bars}
+        bars={projectBars}
         readerId={reader?.id}
         isDragging={isDragging}
         picked={picked}

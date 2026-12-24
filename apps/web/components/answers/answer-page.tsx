@@ -5,11 +5,11 @@
  */
 
 import { useState } from "react";
+import Link from "next/link";
 import { observer } from "mobx-react";
 import { useSearchParams } from "next/navigation";
 import { useNavigate } from "react-router";
 // plane imports
-import { AnchorButton } from "@makeplane/propel/components/anchor-button";
 import { Button } from "@makeplane/propel/components/button";
 import { SelectField } from "@makeplane/propel/components/select-field";
 import { AnalyticsOutline, DownloadOutline } from "@makeplane/propel/icons";
@@ -212,18 +212,14 @@ export const AnswerPage = observer(function AnswerPage({ workspaceSlug, question
         {answer.actions.length > 0 && (
           <span className="flex flex-wrap gap-2">
             {answer.actions.map(({ key, url }) => (
-              <AnchorButton
+              <Button
                 key={key}
                 variant="primary"
                 size="md"
                 stretch="auto"
                 label={t(`answers.action.${key}`)}
-                href={url}
-                onClick={(event) => {
-                  if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-                  event.preventDefault();
-                  router.push(url);
-                }}
+                nativeButton={false}
+                render={<Link href={url} />}
               />
             ))}
           </span>

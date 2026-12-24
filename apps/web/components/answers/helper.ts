@@ -93,9 +93,9 @@ export const useAnswerCell = () => {
   );
 };
 
-const NUMBERS: readonly TAnswerColumnKind[] = ["minutes", "number", "percent", "money"];
+const NUMBERS: readonly TAnswerColumnKind[] = new Set(["minutes", "number", "percent", "money"]);
 
-export const isNumberColumn = ({ kind }: TAnswerColumn): boolean => NUMBERS.includes(kind);
+export const isNumberColumn = ({ kind }: TAnswerColumn): boolean => NUMBERS.has(kind);
 
 /** The words of the file, which the server writes in the reader's language. */
 export const useAnswerWords = () => {

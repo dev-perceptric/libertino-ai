@@ -63,7 +63,8 @@ export function AnswerTable({ answer, onPick }: Props) {
 
   const renderValue = (column: TAnswerColumn, value: TAnswerCell, row?: TAnswerRow): ReactNode => {
     const text = getCellText(column.kind, value);
-    const isLate = isNumberColumn(column) && !isAmount(value) && Number(value) < 0;
+    // Less than nothing left, or late
+    const isLate = !isAmount(value) && (column.key === "days_late" ? Number(value) > 0 : Number(value) < 0);
     const className = cn("tabular-nums", isLate && "text-danger-primary");
     if (!column.has_records || !value || text === NOTHING) return <span className={className}>{text}</span>;
     const rowName = row ? String(row.cells[name.key] ?? "") : t("answers.total");
@@ -103,9 +104,9 @@ export function AnswerTable({ answer, onPick }: Props) {
             {text}
           </span>
         )}
-        {flag && (
+        {flag && key === "workload" && (
           <span className="shrink-0">
-            <Badge variant={flag === "free" ? "neutral" : "danger"} size="xs" label={t(`answers.flag.${flag}`)} />
+            <Badge variant={flag === "over" ? "danger" : "neutral"} size="xs" label={t(`answers.flag.${flag}`)} />
           </span>
         )}
       </span>

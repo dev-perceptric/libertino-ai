@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { sortBy } from "lodash-es";
 import useSWR from "swr";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
@@ -77,7 +78,7 @@ const MOST_PROJECTS = 200;
 /** What's worked, booked and left of the hours that were sold, by project. */
 export const useProjectBars = (workspaceSlug: string, projectIds: string[]) => {
   const canView = useCanSeeLeftToPlan(workspaceSlug);
-  const ids = [...projectIds].sort().join(",");
+  const ids = sortBy(projectIds).join(",");
   return useSWR(
     canView && ids ? `${LEFT_KEY}_PROJECTS_${workspaceSlug}_${today()}_${ids}` : null,
     async () => {

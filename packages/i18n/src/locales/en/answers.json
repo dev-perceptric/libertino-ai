@@ -136,8 +136,7 @@
     },
     "flag": {
       "over": "Too much",
-      "free": "Free time",
-      "late": "Late"
+      "free": "Free time"
     },
     "client": {
       "label": "Client",

@@ -54,9 +54,11 @@ export type TClientReportItem = TCanHide & {
   is_done?: boolean;
 };
 
-export type TClientReportLine = TPortalBudgetLine & {
+export type TClientReportLine = Omit<TPortalBudgetLine, "money"> & {
   /** Up to the last day of the report. `used_minutes` is only the days in it. */
   used_so_far_minutes?: number;
+  /** Only in the copy for people who handle invoices. `invoiced` is there once a fixed price was. */
+  money?: NonNullable<TPortalBudgetLine["money"]> & { invoiced?: string };
 };
 
 export type TClientReportBudget = TCanHide & {
