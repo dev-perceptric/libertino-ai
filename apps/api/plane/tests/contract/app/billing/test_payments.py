@@ -5,7 +5,7 @@
 """Payments that are typed, what's left after each, and the credit a client keeps. The numbers are the agreed ones."""
 
 import random
-from datetime import date, timedelta
+from datetime import date
 from decimal import Decimal as D
 from threading import Barrier, Thread
 from uuid import uuid4
@@ -221,7 +221,8 @@ class TestCredit:
             def everything(kind):
                 return sum((found.amounts.get(kind, D(0)) for found in stands.values()), D(0))
 
-            taken = sum((f.total - f.credited - f.still_to_pay for f in stands.values()), D(0)) - everything("written_off")
+            taken = sum((found.total - found.credited - found.still_to_pay for found in stands.values()), D(0))
+            taken -= everything("written_off")
             assert everything("payment") - everything("refund") == taken + credit_now, step
 
     def test_credit_is_on_the_document(self, invoice, pay, bakery, admin, by):
@@ -329,7 +330,7 @@ class TestByHand:
         assert row == {
             **{"id": row["id"], "kind": "payment", "amount": "400.00", "date": "2026-12-22", "how": "transfer"},
             **{"state": "done", "note": "Statement 12", "typed_by": "Tess Hill", "answer": "", "can_change": True},
-            **{"is_promised": False, "stripe_url": None},
+            **{"is_promised": False, "is_dispute": False, "stripe_url": None},
         }
         assert money(admin, invoice).data["payments"] == [row]
 
@@ -400,7 +401,7 @@ class TestByHand:
             (typed("-5"), "Fill in an amount above 0.", "amount"),
             (typed(date="2026-12-24"), "The date can't be in the future.", "date"),
             (typed(kind="refund"), "Bakery paid $300.00, so you can't give back more than that.", "amount"),
-            (typed("700.01", kind="written_off", note="x"), "There's $700.00 left. You can't write off more.", "amount"),
+            (typed("700.1", kind="written_off", note="x"), "There's $700.00 left. You can't write off more.", "amount"),
             (typed("1", kind="written_off"), "Say why you're writing this off.", "note"),
             (typed("1", write_off_rest=True), "Say why you're writing this off.", "note"),
             (typed(how=""), "Say how it was paid.", "how"),

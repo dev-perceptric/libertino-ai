@@ -158,6 +158,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.invoice_task.finish_deliveries",
         "schedule": crontab(minute="*/10"),
     },
+    "check-every-fifteen-minutes-for-online-payments": {
+        "task": "plane.bgtasks.stripe_task.look_after_payments",
+        "schedule": crontab(minute="*/15"),
+    },
 }
 
 

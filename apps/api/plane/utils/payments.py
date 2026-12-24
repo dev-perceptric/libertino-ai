@@ -4,7 +4,7 @@
 
 """The money that came in for invoices, what's still to pay, and the credit a client keeps.
 
-Only this file writes a ``Payment``. Whoever changes something holds ``money_lock``, so two payments at once are both
+Every ``Payment`` is written here or in ``plane.utils.online_payments``. Whoever changes something holds ``money_lock``, so two payments at once are both
 counted. Afterwards ``rebalance`` puts everything right: an invoice is never below zero, and neither is the credit of a
 client. What's paid too much becomes credit right away.
 """
@@ -18,7 +18,7 @@ from uuid import UUID
 
 # Django imports
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Q, Sum
 from django.utils import timezone
 
 # Module imports
@@ -55,6 +55,7 @@ FROM_STRIPE = "This payment came through Stripe. Refund it there, and it shows u
 FOLLOWS = "This follows from the payments. Change the payment it came from."
 SAY_WHY = "Say why you're writing this off."
 DISPUTES = ("dp_", "du_")
+PAGE_IS_OPEN = (PageState.STARTING, PageState.OPEN)
 
 
 def settled(invoices) -> dict[UUID, Settled]:
@@ -167,9 +168,24 @@ def rebalance(invoice, *, take_back=False) -> Settled:
     if not found.still_to_pay:
         _unanswered(invoice).update(answer=RefundAnswer.CREDIT, answered_at=timezone.now(), updated_at=timezone.now())
     _keep(invoice, found)
+    # A page for more than what's left would take too much
+    pages = PaymentPage.objects.filter(invoice=invoice, state__in=PAGE_IS_OPEN, amount__gt=found.still_to_pay)
+    close_pages(list(pages))
     if invoice.paid_on and not was_paid:
         _turned_paid(invoice)
     return found
+
+
+def close_pages(pages) -> None:
+    """Nobody can pay on these pages anymore. Stripe hears it once this is saved."""
+    from plane.bgtasks.stripe_task import close_page
+
+    for page in pages:
+        page.state = PageState.CLOSED
+        page.save(update_fields=["state", "updated_at"])
+        if page.stripe_session:
+            page_id = str(page.id)
+            transaction.on_commit(lambda page_id=page_id: close_page.delay(page_id), robust=True)
 
 
 def _take_back(invoice, left) -> None:
@@ -192,8 +208,9 @@ def _keep(invoice, found) -> None:
     if found.state == InvoiceState.PAID:
         paid_on = _done(invoice, *COMES_IN).order_by("-date").values_list("date", flat=True).first()
     paused = invoice.reminders_paused
-    if paused in ("", RemindersPaused.REFUND):
+    if paused != RemindersPaused.PERSON:
         paused = RemindersPaused.REFUND if open_question(invoice) else ""
+        paused = RemindersPaused.DISPUTE if _open_disputes(invoice).exists() else paused
     if (paid_on, paused) != (invoice.paid_on, invoice.reminders_paused):
         invoice.paid_on, invoice.reminders_paused = paid_on, paused
         invoice.save(update_fields=["paid_on", "reminders_paused", "updated_at"])
@@ -228,6 +245,12 @@ def use_credit(invoice, amount, *, by, refund=None) -> Payment | None:
 def _unanswered(invoice):
     # Without a way it went back, the credit note already said what it was for
     return _done(invoice, PaymentKind.REFUND).filter(answer="").exclude(stripe_id="", how="")
+
+
+def _open_disputes(invoice):
+    """Money their bank asked back, and nobody knows yet who gets it."""
+    rows = Payment.objects.filter(invoice=invoice, kind=PaymentKind.REFUND, state=PaymentState.WAITING)
+    return rows.filter(Q(stripe_id__startswith=DISPUTES[0]) | Q(stripe_id__startswith=DISPUTES[1]))
 
 
 def open_question(invoice) -> Payment | None:
@@ -412,11 +435,11 @@ def remove_payment(payment, *, by) -> None:
 
 def take_off(payment) -> None:
     """A payment doesn't count anymore, nor what followed from it. The caller calls ``rebalance``."""
-    _drop_credit(payment)
+    drop_credit(payment)
     payment.delete()
 
 
-def _drop_credit(refund) -> None:
+def drop_credit(refund) -> None:
     for row in Payment.objects.filter(refund=refund):
         row.delete()
 
@@ -438,7 +461,7 @@ def answer_refund(payment, answer: str, *, by) -> None:
 
 
 def _answer(payment, invoice, answer, by) -> None:
-    _drop_credit(payment)
+    drop_credit(payment)
     payment.answer, payment.answered_by, payment.answered_at = answer, by, timezone.now()
     payment.save(update_fields=["answer", "answered_by", "answered_at", "updated_at"])
     if answer == RefundAnswer.CREDIT:
@@ -471,9 +494,8 @@ def payments_data(invoice, money) -> dict:
     def amount(value):
         return str(round_money(value, currency))
 
-    rows = list(
-        Payment.objects.filter(invoice=invoice).select_related("created_by", "page__account").order_by("date", "created_at")
-    )
+    rows = Payment.objects.filter(invoice=invoice).select_related("created_by", "page__account")
+    rows = list(rows.order_by("date", "created_at"))
     account = PaymentAccount.objects.filter(workspace=invoice.workspace_id).exclude(state=AccountState.DISCONNECTED)
     account = account.first()
     waiting = next((row for row in rows if row.kind == PaymentKind.PAYMENT and row.state == PaymentState.WAITING), None)
@@ -526,6 +548,7 @@ def _payment_data(row, invoice, money, amount) -> dict:
         "answer": row.answer,
         "can_change": money.sees_all and can_change(row, invoice),
         "is_promised": is_promised(row),
+        "is_dispute": row.stripe_id.startswith(DISPUTES),
         "stripe_url": _stripe_url(row) if money.sees_all else None,
     }
 

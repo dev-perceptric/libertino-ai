@@ -5,6 +5,7 @@
 """Every address of billing, for everyone who shouldn't get in, and every id a body takes, from somewhere else."""
 
 import json
+from datetime import date
 from uuid import uuid4
 
 import pytest
@@ -36,6 +37,7 @@ from plane.tests.factories import (
     WorkspaceMemberFactory,
 )
 from plane.utils.modules import turn_on
+from plane.utils.payments import add_payment
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -53,7 +55,12 @@ def scene(admin, item, bakery, ready, ws):
     books.work(HOUR, day=3)
     rate = TaxRate.objects.create(workspace=ws, name="High", percent=21)
     file = attach(draft, ws)
-    return {"books": books, "sent": first, "draft": draft, "rate": rate, "client": bakery, "file": file}
+    paid = add_payment(
+        Invoice.objects.get(pk=first["id"]),
+        **{"kind": "payment", "amount": 50, "date": date(2026, 12, 22), "how": "transfer", "by": admin.user},
+    )
+    found = {"books": books, "sent": first, "draft": draft, "rate": rate, "client": bakery, "file": file}
+    return {**found, "paid": paid}
 
 
 def calls(scene):
@@ -65,6 +72,8 @@ def calls(scene):
     send = {**version, "total": draft["total"], "emails": ["books@bakery.test"]}
     row = {"client_id": client, "currency": "USD", "budget_ids": [str(books.line.budget_id)]}
     upload = {"name": "Terms.pdf", "type": "application/pdf", "size": 10}
+    typed = {"kind": "payment", "amount": "1.00", "date": "2026-12-22", "how": "cash"}
+    payment = f"{out}payments/{scene['paid'].id}/"
     return [
         ("get", "billing-settings/", None),
         ("patch", "billing-settings/", {"legal_name": "Mine"}),
@@ -102,6 +111,12 @@ def calls(scene):
         ("post", f"{out}credit/", {"lines": [credited]}),
         ("post", f"{out}fix/", None),
         ("post", f"{base}seen/", version),
+        ("get", f"{out}payments/", None),
+        ("post", f"{out}payments/", typed),
+        ("patch", payment, {"amount": "1.00"}),
+        ("delete", payment, None),
+        ("post", f"{payment}answer/", {"answer": "to_pay"}),
+        ("post", f"{out}use-credit/", {"amount": "1.00"}),
     ]
 
 
@@ -122,7 +137,14 @@ def test_the_bodies_are_right(scene, admin):
     """An admin can do each of these, so whoever is refused below is refused for who they are."""
     base = f"invoices/{scene['draft']['id']}/"
     # The file is there already, and no hours are over a ceiling
-    not_now = {("patch", f"{base}files/{scene['file'].id}/"): 404, ("post", f"{base}over/"): 400}
+    out = f"invoices/{scene['sent']['id']}/"
+    not_now = {
+        ("patch", f"{base}files/{scene['file'].id}/"): 404,
+        ("post", f"{base}over/"): 400,
+        # It's money that came in, and the client has no credit
+        ("post", f"{out}payments/{scene['paid'].id}/answer/"): 400,
+        ("post", f"{out}use-credit/"): 400,
+    }
     for method, path, data in calls(scene):
         with transaction.atomic():
             answer = admin.call(method, path, data)

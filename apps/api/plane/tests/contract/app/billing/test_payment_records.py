@@ -48,7 +48,10 @@ def account(ws):
 
 @pytest.fixture
 def line(admin, web, bakery):
-    data = admin.make_budget([{"name": "Site", "billing": "fixed", "unit": "piece", "quantity": "1", "price": "6000"}], project_id=str(web.id))
+    data = admin.make_budget(
+        [{"name": "Site", "billing": "fixed", "unit": "piece", "quantity": "1", "price": "6000"}],
+        project_id=str(web.id),
+    )
     return Service.objects.get(pk=data["lines"][0]["id"])
 
 
