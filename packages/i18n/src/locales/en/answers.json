@@ -24,7 +24,8 @@
         "over_amount": "{count, plural, one {# budget needs} other {# budgets need}} a look. {name} is {amount} over.",
         "nearly": "{count, plural, one {# budget needs} other {# budgets need}} a look. {name} is nearly used up.",
         "past_end": "{count, plural, one {# budget needs} other {# budgets need}} a look. {name} ended on {date} and isn't finished yet.",
-        "fine": "All your budgets are fine."
+        "fine": "All your budgets are fine.",
+        "no_budgets": "No budget is running right now."
       },
       "ready": {
         "some": "You can invoice {amount} today, for {count, plural, one {# client} other {# clients}}.",
@@ -33,7 +34,8 @@
       "owes": {
         "late": "{count, plural, one {# invoice is} other {# invoices are}} late, for {amount} together. The oldest is from {client}, {days, plural, one {# day} other {# days}} late.",
         "on_time": "{amount} is still to come in, and nothing is late.",
-        "none": "Everyone has paid."
+        "none": "Everyone has paid.",
+        "no_invoices": "No invoice has gone out yet."
       },
       "longer": {
         "some": "{count, plural, one {# project} other {# projects}} took longer than planned. {name} went over by {hours}.",
@@ -49,23 +51,27 @@
         "none": "Nothing was finished for {client} in this period."
       },
       "workload": {
-        "both": "{over} has {over_hours} too much, and {free} has {free_hours} free.",
-        "over": "{over} has {over_hours} too much.",
-        "free": "{free} has {free_hours} free.",
+        "both": "{over_count, plural, =1 {{over} has {over_hours} too much.} other {# people have too much. {over} has the most, {over_hours}.}} {free_count, plural, =1 {{free} has {free_hours} free.} other {# people have free time. {free} has the most, {free_hours}.}}",
+        "over": "{over_count, plural, =1 {{over} has {over_hours} too much.} other {# people have too much. {over} has the most, {over_hours}.}}",
+        "free": "{free_count, plural, =1 {{free} has {free_hours} free.} other {# people have free time. {free} has the most, {free_hours}.}}",
         "fine": "Everyone's hours fit."
       },
       "billed": {
         "team": "You billed {billed} of {room} together, which is {percent} percent.",
         "own": "You billed {billed} of your {room}, which is {percent} percent.",
-        "no_room": "Set working hours first, and you'll see how much of them is billed."
+        "no_room": "Set working hours first, and you'll see how much of them is billed.",
+        "no_days": "There are no working days in this period yet."
       },
       "missing": {
         "some": "{count, plural, one {# person is} other {# people are}} missing hours for {first} to {last}, {hours} together.",
-        "none": "Everyone's hours are in."
+        "none": "Everyone's hours are in.",
+        "no_room": "Set working hours first, and you'll see whose hours are missing.",
+        "no_days": "There are no working days in this period yet."
       },
       "own_time": {
         "some": "{hours} went to your own work, {percent} percent of everything you logged. Most went to {name}.",
-        "none": "All your hours went to clients."
+        "none": "All your hours went to clients.",
+        "no_time": "Nobody logged time in this period."
       }
     },
     "note": {
@@ -82,11 +88,13 @@
     "scope": "You see {seen} of {all} projects.",
     "action": {
       "make_invoices": "Make invoices",
-      "remind": "Remind them",
+      "see_late": "See late invoices",
       "make_client_report": "Make client report",
       "open_plan": "Open the plan",
       "see_time": "See their time",
-      "see_own_time": "See your time"
+      "see_own_time": "See your time",
+      "make_budget": "Make a budget",
+      "set_hours": "Set working hours"
     },
     "column": {
       "budget": "Budget",
@@ -148,7 +156,7 @@
       "add": "Add a client"
     },
     "room_line": "The thin line shows their working hours.",
-    "reviews": "What they approved",
+    "reviews": "Waiting for their review",
     "milestones": "Milestones reached",
     "change": "Change it",
     "download": "Export CSV",

@@ -33,6 +33,7 @@ import { useSpanName } from "@/components/reports/span-name";
 import { useDuration } from "@/components/time-tracking/helper";
 // hooks
 import { useLeftToPlan } from "@/hooks/use-left-to-plan";
+import { useMoneyAccess } from "@/hooks/use-money-access";
 
 const ALL = "all";
 const NO_FILTERS = {};
@@ -142,6 +143,7 @@ function PanelContent(props: Omit<Props, "onClose">) {
   // hooks
   const { t } = useTranslation();
   const formatDuration = useDuration();
+  const { seesSome } = useMoneyAccess(workspaceSlug);
   const { data, error, isValidating, mutate } = useLeftToPlan(workspaceSlug, filters, pages);
   // derived values
   const isFiltered = Boolean(filters.client || filters.project);
@@ -173,6 +175,22 @@ function PanelContent(props: Omit<Props, "onClose">) {
         <LoadErrorRow title={t("left_to_plan.list.failed")} onRetry={() => void mutate()} />
       ) : (
         <PortalListLoader />
+      );
+    if (!data.has_sold)
+      return (
+        <div className="flex flex-col items-center gap-3 py-6">
+          <p className="text-center text-body-sm-regular text-tertiary">{t("left_to_plan.list.no_budgets")}</p>
+          {seesSome && (
+            <Button
+              variant="secondary"
+              size="md"
+              stretch="auto"
+              label={t("answers.action.make_budget")}
+              nativeButton={false}
+              render={<Link href={`/${workspaceSlug}/budgets/`} />}
+            />
+          )}
+        </div>
       );
     if (!data.results.length)
       return (

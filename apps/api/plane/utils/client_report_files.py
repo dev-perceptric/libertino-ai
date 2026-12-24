@@ -6,6 +6,7 @@
 
 # Python imports
 from datetime import timedelta
+from zoneinfo import ZoneInfo
 
 # Django imports
 from django.utils import timezone
@@ -55,8 +56,13 @@ def file_name(report) -> str:
     return f"{report.client.name} {days}.pdf"
 
 
+def _day_of(report, moment) -> str:
+    """The day where the workspace is. What's coming, hours left and what's still to pay are about that day."""
+    return moment.astimezone(ZoneInfo(report.workspace.timezone)).date().isoformat()
+
+
 def draft_pdf(report, copy: dict) -> bytes:
-    data = {**copy, "is_draft": True}
+    data = {**copy, "as_of": _day_of(report, timezone.now()), "is_draft": True}
     return render_pdf(report.workspace, TEMPLATE, data, language=language_of(report))
 
 
@@ -66,7 +72,7 @@ def store_pdf(report, copy: str) -> SentDocument:
     document = store_document(
         report,
         template=TEMPLATE,
-        data=getattr(report, content),
+        data={**getattr(report, content), "as_of": _day_of(report, report.published_at)},
         filename=file_name(report),
         sent_by=report.published_by,
         language=language_of(report),

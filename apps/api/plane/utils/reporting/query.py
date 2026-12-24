@@ -1334,7 +1334,11 @@ class ReportRun:
 
     def is_only_in_others(self, amounts) -> bool:
         """Whether it's all in other currencies. ``others`` has it then, and a bar would say it's nothing."""
-        return bool(amounts) and not amount_in(self.own_currency, amounts) and bool(others_than(self.own_currency, amounts))
+        return (
+            bool(amounts)
+            and not amount_in(self.own_currency, amounts)
+            and bool(others_than(self.own_currency, amounts))
+        )
 
     def bar(self, row, column):
         value = self.drawn(row["values"].get(column))

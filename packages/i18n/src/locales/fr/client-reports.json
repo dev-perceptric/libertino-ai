@@ -29,7 +29,8 @@
       "empty_filter": "Aucun rapport ici.",
       "no_clients": "Ajoutez d’abord un client, et vous pourrez lui préparer un rapport.",
       "failed": "Nous n’avons pas pu charger les rapports",
-      "empty_client": "Choisissez un mois, et nous remplissons le travail, les heures et les factures. Vous vérifiez avant l’envoi."
+      "empty_client": "Choisissez un mois, et nous remplissons le travail, les heures et les factures. Vous vérifiez avant l’envoi.",
+      "not_yours": "Vous pouvez faire des rapports sur les budgets dont vous êtes responsable, dans les projets où vous êtes. Pour les autres, demandez à un administrateur."
     },
     "make": {
       "action": "Créer un rapport client",
@@ -59,7 +60,7 @@
       "text_placeholder": "Bonjour ! Voici ce que nous avons fait ce mois-ci.",
       "text_about": "Tout le monde chez {client} lit ceci, même les personnes qui ne s’occupent pas des factures.",
       "parts": "Ce qu’il contient",
-      "part_empty": "Rien pour cette période",
+      "part_empty": "Rien que votre client puisse voir sur cette période",
       "hide_item": "Masquer {name}",
       "hidden_count": "{count, plural, one {# élément masqué} many {# éléments masqués} other {# éléments masqués}}",
       "see_as": "Voir comme",

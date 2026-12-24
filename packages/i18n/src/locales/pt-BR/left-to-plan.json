@@ -43,7 +43,8 @@
       "empty": "Tudo o que você vendeu tem gente cuidando.",
       "empty_filter": "Não resta nada para planejar aqui.",
       "show_more": "Mostrar mais",
-      "failed": "Não conseguimos carregar o que falta planejar"
+      "failed": "Não conseguimos carregar o que falta planejar",
+      "no_budgets": "Ainda não há orçamento para planejar. Quando um tiver horas, elas aparecem aqui."
     }
   }
 }

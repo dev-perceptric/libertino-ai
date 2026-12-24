@@ -43,7 +43,8 @@
       "empty": "Für alles, was Sie verkauft haben, ist jemand eingeplant.",
       "empty_filter": "Hier ist nichts mehr zu planen.",
       "show_more": "Mehr anzeigen",
-      "failed": "Es konnte nicht geladen werden, was noch zu planen ist"
+      "failed": "Es konnte nicht geladen werden, was noch zu planen ist",
+      "no_budgets": "Es gibt noch kein Budget zum Planen. Sobald eins Stunden hat, erscheinen sie hier."
     }
   }
 }

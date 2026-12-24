@@ -413,7 +413,7 @@ class TestMissingHours:
             work(ana, 8, dec(day))
             work(ben, 8 if day < 17 else 7 + 59 / 60, dec(day))
 
-    def test_less_than_most_of_it(self, admin, joined, week):
+    def test_less_than_most_of_it(self, admin, ben, joined, week):
         joined(admin, on=datetime(2026, 12, 28, tzinfo=timezone.utc))
         answer = ask(admin, "missing", self.LAST)
         # The owner joined later, so there's nothing to miss

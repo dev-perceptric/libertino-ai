@@ -43,7 +43,8 @@
       "empty": "Sattığınız her işin başında biri var.",
       "empty_filter": "Burada planlanacak bir şey kalmadı.",
       "show_more": "Daha fazla göster",
-      "failed": "Planlanacak işleri yükleyemedik"
+      "failed": "Planlanacak işleri yükleyemedik",
+      "no_budgets": "Henüz planlanacak bir bütçe yok. Birinde saat olduğunda burada görünür."
     }
   }
 }

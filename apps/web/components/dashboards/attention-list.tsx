@@ -12,10 +12,15 @@ import type { TChartRow } from "@plane/types";
 const MAX_BUDGETS = 6;
 
 /** Budgets that need a look, each with why and a link to it. */
-export function AttentionList({ rows }: { rows: TChartRow[] }) {
+export function AttentionList({ rows, hasBudgets }: { rows: TChartRow[]; hasBudgets: boolean }) {
   const { t } = useTranslation();
 
-  if (!rows.length) return <p className="text-body-xs-regular text-tertiary">{t("answers.sentence.budgets.fine")}</p>;
+  if (!rows.length)
+    return (
+      <p className="text-body-xs-regular text-tertiary">
+        {t(hasBudgets ? "answers.sentence.budgets.fine" : "answers.sentence.budgets.no_budgets")}
+      </p>
+    );
   return (
     <div className="flex flex-col gap-3">
       <ul className="flex flex-col divide-y divide-subtle">

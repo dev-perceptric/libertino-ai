@@ -43,7 +43,8 @@
       "empty": "Alles wat je hebt verkocht, heeft mensen.",
       "empty_filter": "Hier valt niets meer te plannen.",
       "show_more": "Meer tonen",
-      "failed": "We konden niet laden wat er nog te plannen is"
+      "failed": "We konden niet laden wat er nog te plannen is",
+      "no_budgets": "Er is nog geen budget om te plannen. Zodra er een uren heeft, zie je ze hier."
     }
   }
 }

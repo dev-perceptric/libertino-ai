@@ -43,7 +43,8 @@
       "empty": "Todo lo que vendió tiene gente asignada.",
       "empty_filter": "Aquí no queda nada por planificar.",
       "show_more": "Mostrar más",
-      "failed": "No pudimos cargar lo que queda por planificar"
+      "failed": "No pudimos cargar lo que queda por planificar",
+      "no_budgets": "Todavía no hay ningún presupuesto que planificar. Cuando uno tenga horas, aparecerán aquí."
     }
   }
 }

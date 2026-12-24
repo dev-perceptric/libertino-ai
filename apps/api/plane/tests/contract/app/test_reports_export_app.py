@@ -230,7 +230,7 @@ class TestLongFiles:
             return f"{REPORTS}exports/{response.json()['id']}/"
 
         without, with_amounts = ask("none"), ask("all")
-        assert [b"123.00" in content for content in storage.files.values()] == [False, True]
+        assert [b"184.50" in content for content in storage.files.values()] == [False, True]
         assert client.get(with_amounts).status_code == 302
         mine.update(money_access="none")
         refused = client.get(with_amounts)

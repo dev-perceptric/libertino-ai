@@ -9,6 +9,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TAnswerChart, TReportBar } from "@plane/types";
 // components
 import { BarsChart } from "@/components/dashboards/charts";
+import { OtherCurrencies } from "@/components/dashboards/other-currencies";
 // local imports
 import { useAnswerCell } from "./helper";
 
@@ -55,6 +56,7 @@ export function AnswerChart(props: {
         getBefore={room && getBefore}
         onPick={onPick && (({ key, name }) => onPick(String(key), name ?? ""))}
       />
+      <OtherCurrencies others={chart.others} />
       {room && <p className="text-body-xs-regular text-tertiary">{t("answers.room_line")}</p>}
     </div>
   );

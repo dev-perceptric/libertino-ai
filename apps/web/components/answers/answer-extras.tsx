@@ -49,7 +49,7 @@ export function AnswerAges({ ages }: { ages: NonNullable<TAnswer["ages"]> }) {
   );
 }
 
-/** What else happened for a client: what they approved and which milestones were reached. */
+/** What else happened for a client: what waits for their review and which milestones were reached. */
 export function AnswerThings({ title, things }: { title: string; things: TAnswer["reviews"] }) {
   if (!things?.length) return null;
 

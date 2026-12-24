@@ -43,7 +43,8 @@
       "empty": "Semua yang Anda jual sudah ada orangnya.",
       "empty_filter": "Tidak ada lagi yang perlu dijadwalkan di sini.",
       "show_more": "Tampilkan lebih banyak",
-      "failed": "Kami tidak bisa memuat yang masih perlu dijadwalkan"
+      "failed": "Kami tidak bisa memuat yang masih perlu dijadwalkan",
+      "no_budgets": "Belum ada anggaran untuk dijadwalkan. Begitu ada yang punya jam, jamnya muncul di sini."
     }
   }
 }

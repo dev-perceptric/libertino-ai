@@ -24,7 +24,8 @@
         "over_amount": "{count, plural, one {# bütçeye} other {# bütçeye}} bakmak gerekiyor. {name} planı {amount} aştı.",
         "nearly": "{count, plural, one {# bütçeye} other {# bütçeye}} bakmak gerekiyor. {name} neredeyse tükendi.",
         "past_end": "{count, plural, one {# bütçeye} other {# bütçeye}} bakmak gerekiyor. {name} {date} tarihinde sona erdi ama henüz kapatılmadı.",
-        "fine": "Bütün bütçeleriniz iyi durumda."
+        "fine": "Bütün bütçeleriniz iyi durumda.",
+        "no_budgets": "Şu anda devam eden bir bütçe yok."
       },
       "ready": {
         "some": "Bugün {count, plural, one {# müşteriye} other {# müşteriye}} {amount} faturalayabilirsiniz.",
@@ -33,7 +34,8 @@
       "owes": {
         "late": "{count, plural, one {# fatura} other {# fatura}} gecikti, toplam {amount}. En eskisi {client} faturası, {days, plural, one {# gün} other {# gün}} gecikti.",
         "on_time": "Hâlâ {amount} gelecek ve geciken bir şey yok.",
-        "none": "Herkes ödedi."
+        "none": "Herkes ödedi.",
+        "no_invoices": "Henüz hiç fatura gönderilmedi."
       },
       "longer": {
         "some": "{count, plural, one {# proje} other {# proje}} planlanandan uzun sürdü. {name} planı {hours} aştı.",
@@ -49,23 +51,27 @@
         "none": "Bu dönemde {client} için hiçbir şey tamamlanmadı."
       },
       "workload": {
-        "both": "{over} için {over_hours} fazla iş var, {free} için {free_hours} boş zaman var.",
-        "over": "{over} için {over_hours} fazla iş var.",
-        "free": "{free} için {free_hours} boş zaman var.",
+        "both": "{over_count, plural, =1 {{over} için {over_hours} fazla iş var.} other {# kişinin işi çok fazla. En fazlası {over}: {over_hours}.}} {free_count, plural, =1 {{free} için {free_hours} boş zaman var.} other {# kişinin boş zamanı var. En fazlası {free}: {free_hours}.}}",
+        "over": "{over_count, plural, =1 {{over} için {over_hours} fazla iş var.} other {# kişinin işi çok fazla. En fazlası {over}: {over_hours}.}}",
+        "free": "{free_count, plural, =1 {{free} için {free_hours} boş zaman var.} other {# kişinin boş zamanı var. En fazlası {free}: {free_hours}.}}",
         "fine": "Herkesin saatleri sığıyor."
       },
       "billed": {
         "team": "Birlikte {room} içinden {billed} faturaladınız, bu yüzde {percent} eder.",
         "own": "{room} içinden {billed} faturaladınız, bu yüzde {percent} eder.",
-        "no_room": "Önce çalışma saatlerini ayarlayın, ardından ne kadarının faturalandığını görürsünüz."
+        "no_room": "Önce çalışma saatlerini ayarlayın, ardından ne kadarının faturalandığını görürsünüz.",
+        "no_days": "Bu dönemde henüz iş günü yok."
       },
       "missing": {
         "some": "{first} – {last} için {count, plural, one {# kişinin} other {# kişinin}} saatleri eksik, toplam {hours}.",
-        "none": "Herkesin saatleri girilmiş."
+        "none": "Herkesin saatleri girilmiş.",
+        "no_room": "Önce çalışma saatlerini ayarlayın, ardından kimin saatlerinin eksik olduğunu görürsünüz.",
+        "no_days": "Bu dönemde henüz iş günü yok."
       },
       "own_time": {
         "some": "{hours} kendi işinize gitti, bu kaydedilen her şeyin yüzde {percent} kadarı. En çok {name} için harcandı.",
-        "none": "Bütün saatleriniz müşterilere gitti."
+        "none": "Bütün saatleriniz müşterilere gitti.",
+        "no_time": "Bu dönemde kimse zaman kaydetmedi."
       }
     },
     "note": {
@@ -82,11 +88,13 @@
     "scope": "{all} projenin {seen} tanesini görüyorsunuz.",
     "action": {
       "make_invoices": "Fatura oluştur",
-      "remind": "Hatırlatma gönder",
+      "see_late": "Geciken faturaları gör",
       "make_client_report": "Müşteri raporu oluştur",
       "open_plan": "Planı aç",
       "see_time": "Zamanlarını gör",
-      "see_own_time": "Kendi zamanınızı gör"
+      "see_own_time": "Kendi zamanınızı gör",
+      "make_budget": "Bütçe oluştur",
+      "set_hours": "Çalışma saatlerini ayarla"
     },
     "column": {
       "budget": "Bütçe",
@@ -148,7 +156,7 @@
       "add": "Müşteri ekle"
     },
     "room_line": "İnce çizgi çalışma saatlerini gösterir.",
-    "reviews": "Onayladıkları",
+    "reviews": "Onların incelemesini bekliyor",
     "milestones": "Ulaşılan kilometre taşları",
     "change": "Değiştir",
     "download": "CSV olarak dışa aktar",

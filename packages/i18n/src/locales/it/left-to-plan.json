@@ -43,7 +43,8 @@
       "empty": "Tutto ciò che ha venduto ha qualcuno assegnato.",
       "empty_filter": "Qui non resta nulla da pianificare.",
       "show_more": "Mostra altro",
-      "failed": "Non siamo riusciti a caricare ciò che resta da pianificare"
+      "failed": "Non siamo riusciti a caricare ciò che resta da pianificare",
+      "no_budgets": "Non c'è ancora nessun budget da pianificare. Appena uno avrà delle ore, le vedrà qui."
     }
   }
 }

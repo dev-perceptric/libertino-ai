@@ -205,7 +205,10 @@ class TestADownload:
         }
         assert admin.put(f"{REPORTS}{report.id}/schedule/", body, format="json").status_code == 200
         ReportSchedule.objects.update(next_at=NOW - timedelta(minutes=5))
-        with mock.patch("django.utils.timezone.now", return_value=NOW), django_capture_on_commit_callbacks(execute=True):
+        with (
+            mock.patch("django.utils.timezone.now", return_value=NOW),
+            django_capture_on_commit_callbacks(execute=True),
+        ):
             send_due_reports()
         [message] = outbox
         assert message.to == ["cleo@riverside.test"] and len(message.attachments) == 1

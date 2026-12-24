@@ -24,7 +24,8 @@
         "over_amount": "{count, plural, one {# rozpočet potřebuje} few {# rozpočty potřebují} many {# rozpočtu potřebuje} other {# rozpočtů potřebuje}} pozornost. {name} přesahuje o {amount}.",
         "nearly": "{count, plural, one {# rozpočet potřebuje} few {# rozpočty potřebují} many {# rozpočtu potřebuje} other {# rozpočtů potřebuje}} pozornost. {name} je téměř vyčerpaný.",
         "past_end": "{count, plural, one {# rozpočet potřebuje} few {# rozpočty potřebují} many {# rozpočtu potřebuje} other {# rozpočtů potřebuje}} pozornost. {name} skončil {date} a ještě není uzavřený.",
-        "fine": "Všechny vaše rozpočty jsou v pořádku."
+        "fine": "Všechny vaše rozpočty jsou v pořádku.",
+        "no_budgets": "Teď neběží žádný rozpočet."
       },
       "ready": {
         "some": "Dnes můžete vyfakturovat {amount}, pro {count, plural, one {# klienta} few {# klienty} many {# klienta} other {# klientů}}.",
@@ -33,7 +34,8 @@
       "owes": {
         "late": "{count, plural, one {# faktura je po splatnosti} few {# faktury jsou po splatnosti} many {# faktury je po splatnosti} other {# faktur je po splatnosti}}, celkem {amount}. Nejstarší je od {client}, {days, plural, one {# den} few {# dny} many {# dne} other {# dní}} po splatnosti.",
         "on_time": "Ještě má přijít {amount} a nic není po splatnosti.",
-        "none": "Všichni zaplatili."
+        "none": "Všichni zaplatili.",
+        "no_invoices": "Zatím neodešla žádná faktura."
       },
       "longer": {
         "some": "{count, plural, one {# projekt trval} few {# projekty trvaly} many {# projektu trvalo} other {# projektů trvalo}} déle, než bylo v plánu. {name} přesáhl plán o {hours}.",
@@ -49,23 +51,27 @@
         "none": "V tomto období se pro {client} nic nedokončilo."
       },
       "workload": {
-        "both": "{over} má o {over_hours} moc a {free} má {free_hours} volno.",
-        "over": "{over} má o {over_hours} moc.",
-        "free": "{free} má {free_hours} volno.",
+        "both": "{over_count, plural, =1 {{over} má o {over_hours} moc.} few {# lidé mají moc práce. Nejvíc má {over}: {over_hours}.} other {# lidí má moc práce. Nejvíc má {over}: {over_hours}.}} {free_count, plural, =1 {{free} má {free_hours} volno.} few {# lidé mají volný čas. Nejvíc ho má {free}: {free_hours}.} other {# lidí má volný čas. Nejvíc ho má {free}: {free_hours}.}}",
+        "over": "{over_count, plural, =1 {{over} má o {over_hours} moc.} few {# lidé mají moc práce. Nejvíc má {over}: {over_hours}.} other {# lidí má moc práce. Nejvíc má {over}: {over_hours}.}}",
+        "free": "{free_count, plural, =1 {{free} má {free_hours} volno.} few {# lidé mají volný čas. Nejvíc ho má {free}: {free_hours}.} other {# lidí má volný čas. Nejvíc ho má {free}: {free_hours}.}}",
         "fine": "Hodiny všech se vejdou."
       },
       "billed": {
         "team": "Dohromady jste účtovali {billed} z {room}, to je {percent} procent.",
         "own": "Účtovali jste {billed} ze svých {room}, to je {percent} procent.",
-        "no_room": "Nejdřív nastavte pracovní dobu a uvidíte, kolik se z ní účtuje."
+        "no_room": "Nejdřív nastavte pracovní dobu a uvidíte, kolik se z ní účtuje.",
+        "no_days": "V tomto období zatím nejsou žádné pracovní dny."
       },
       "missing": {
         "some": "{count, plural, one {# člověku chybí} few {# lidem chybí} many {# člověka chybí} other {# lidem chybí}} hodiny za {first} až {last}, celkem {hours}.",
-        "none": "Hodiny všech jsou zapsané."
+        "none": "Hodiny všech jsou zapsané.",
+        "no_room": "Nejdřív nastavte pracovní dobu a uvidíte, čí hodiny chybí.",
+        "no_days": "V tomto období zatím nejsou žádné pracovní dny."
       },
       "own_time": {
         "some": "{hours} šlo na vaši vlastní práci, {percent} procent všeho zapsaného. Nejvíc šlo na {name}.",
-        "none": "Všechny vaše hodiny šly klientům."
+        "none": "Všechny vaše hodiny šly klientům.",
+        "no_time": "V tomto období nikdo nezapsal čas."
       }
     },
     "note": {
@@ -82,11 +88,13 @@
     "scope": "Vidíte {seen} z {all} projektů.",
     "action": {
       "make_invoices": "Vytvořit faktury",
-      "remind": "Poslat připomínku",
+      "see_late": "Zobrazit faktury po splatnosti",
       "make_client_report": "Vytvořit report pro klienta",
       "open_plan": "Otevřít plán",
       "see_time": "Zobrazit jejich čas",
-      "see_own_time": "Zobrazit svůj čas"
+      "see_own_time": "Zobrazit svůj čas",
+      "make_budget": "Vytvořit rozpočet",
+      "set_hours": "Nastavit pracovní dobu"
     },
     "column": {
       "budget": "Rozpočet",
@@ -148,7 +156,7 @@
       "add": "Přidat klienta"
     },
     "room_line": "Tenká čára ukazuje pracovní dobu.",
-    "reviews": "Co klient schválil",
+    "reviews": "Čeká na jejich kontrolu",
     "milestones": "Dosažené milníky",
     "change": "Změnit",
     "download": "Exportovat CSV",

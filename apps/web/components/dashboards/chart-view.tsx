@@ -88,7 +88,7 @@ export const ChartView = observer(function ChartView(props: {
     if (kind === "list")
       return (
         <>
-          <AttentionList rows={data.rows} />
+          <AttentionList rows={data.rows} hasBudgets={data.has_budgets ?? true} />
           <IgnoredNote ignored={data.ignored} />
         </>
       );

@@ -24,7 +24,8 @@
         "over_amount": "{count, plural, one {# 件の予算} other {# 件の予算}}に注意が必要です。{name} は {amount} 超過しています。",
         "nearly": "{count, plural, one {# 件の予算} other {# 件の予算}}に注意が必要です。{name} はもうすぐ使い切ります。",
         "past_end": "{count, plural, one {# 件の予算} other {# 件の予算}}に注意が必要です。{name} は {date} に終了しましたが、まだ締められていません。",
-        "fine": "すべての予算が順調です。"
+        "fine": "すべての予算が順調です。",
+        "no_budgets": "現在、進行中の予算はありません。"
       },
       "ready": {
         "some": "今日は {count, plural, one {# 社のクライアント} other {# 社のクライアント}}に {amount} を請求できます。",
@@ -33,7 +34,8 @@
       "owes": {
         "late": "{count, plural, one {# 件の請求書} other {# 件の請求書}}が支払い期限を過ぎています。合計 {amount} です。一番古いのは {client} の請求書で、{days, plural, one {# 日} other {# 日}}遅れています。",
         "on_time": "これから {amount} が入金される予定で、遅れているものはありません。",
-        "none": "全員が支払い済みです。"
+        "none": "全員が支払い済みです。",
+        "no_invoices": "まだ請求書は送られていません。"
       },
       "longer": {
         "some": "{count, plural, one {# 件のプロジェクト} other {# 件のプロジェクト}}が予定より長くかかりました。{name} は {hours} 超過しました。",
@@ -49,23 +51,27 @@
         "none": "この期間に {client} のために完了したものはありません。"
       },
       "workload": {
-        "both": "{over} は {over_hours} 多すぎ、{free} は {free_hours} 空いています。",
-        "over": "{over} は {over_hours} 多すぎます。",
-        "free": "{free} は {free_hours} 空いています。",
+        "both": "{over_count, plural, =1 {{over} は {over_hours} 多すぎます。} other {# 人が時間を超えています。最も多いのは {over} で、{over_hours} です。}}{free_count, plural, =1 {{free} は {free_hours} 空いています。} other {# 人に空きがあります。最も多いのは {free} で、{free_hours} です。}}",
+        "over": "{over_count, plural, =1 {{over} は {over_hours} 多すぎます。} other {# 人が時間を超えています。最も多いのは {over} で、{over_hours} です。}}",
+        "free": "{free_count, plural, =1 {{free} は {free_hours} 空いています。} other {# 人に空きがあります。最も多いのは {free} で、{free_hours} です。}}",
         "fine": "全員の時間が収まっています。"
       },
       "billed": {
         "team": "全員で {room} のうち {billed} を請求しました。{percent} パーセントです。",
         "own": "あなたは {room} のうち {billed} を請求しました。{percent} パーセントです。",
-        "no_room": "先に勤務時間を設定すると、そのうちどのくらいを請求しているかがわかります。"
+        "no_room": "先に勤務時間を設定すると、そのうちどのくらいを請求しているかがわかります。",
+        "no_days": "この期間には、まだ勤務日がありません。"
       },
       "missing": {
         "some": "{first} から {last} まで、{count, plural, one {# 人} other {# 人}}の時間が足りません。合計 {hours} です。",
-        "none": "全員の時間が記録されています。"
+        "none": "全員の時間が記録されています。",
+        "no_room": "先に勤務時間を設定すると、誰の時間が足りないかがわかります。",
+        "no_days": "この期間には、まだ勤務日がありません。"
       },
       "own_time": {
         "some": "{hours} を社内の仕事に使いました。記録した時間全体の {percent} パーセントです。一番多かったのは {name} です。",
-        "none": "すべての時間をクライアントに使いました。"
+        "none": "すべての時間をクライアントに使いました。",
+        "no_time": "この期間に時間を記録した人はいません。"
       }
     },
     "note": {
@@ -82,11 +88,13 @@
     "scope": "{all} 件中 {seen} 件のプロジェクトを表示しています。",
     "action": {
       "make_invoices": "請求書を作成",
-      "remind": "お知らせを送る",
+      "see_late": "期限切れの請求書を見る",
       "make_client_report": "クライアント向けレポートを作成",
       "open_plan": "予定を開く",
       "see_time": "メンバーの時間を見る",
-      "see_own_time": "自分の時間を見る"
+      "see_own_time": "自分の時間を見る",
+      "make_budget": "予算を作成",
+      "set_hours": "勤務時間を設定"
     },
     "column": {
       "budget": "予算",
@@ -148,7 +156,7 @@
       "add": "クライアントを追加"
     },
     "room_line": "細い線は勤務時間を示しています。",
-    "reviews": "クライアントが承認したもの",
+    "reviews": "クライアントの確認待ち",
     "milestones": "達成したマイルストーン",
     "change": "変更する",
     "download": "CSV をエクスポート",

@@ -24,7 +24,8 @@
         "over_amount": "{count, plural, one {# ngân sách} other {# ngân sách}} cần xem lại. {name} vượt {amount}.",
         "nearly": "{count, plural, one {# ngân sách} other {# ngân sách}} cần xem lại. {name} gần hết.",
         "past_end": "{count, plural, one {# ngân sách} other {# ngân sách}} cần xem lại. {name} đã kết thúc ngày {date} và vẫn chưa đóng.",
-        "fine": "Mọi ngân sách của bạn đều ổn."
+        "fine": "Mọi ngân sách của bạn đều ổn.",
+        "no_budgets": "Hiện không có ngân sách nào đang chạy."
       },
       "ready": {
         "some": "Hôm nay bạn có thể xuất hóa đơn {amount}, cho {count, plural, one {# khách hàng} other {# khách hàng}}.",
@@ -33,7 +34,8 @@
       "owes": {
         "late": "{count, plural, one {# hóa đơn} other {# hóa đơn}} quá hạn, tổng cộng {amount}. Hóa đơn cũ nhất là của {client}, quá hạn {days, plural, one {# ngày} other {# ngày}}.",
         "on_time": "Vẫn còn {amount} sẽ về, và không có gì quá hạn.",
-        "none": "Mọi người đều đã thanh toán."
+        "none": "Mọi người đều đã thanh toán.",
+        "no_invoices": "Chưa có hóa đơn nào được gửi đi."
       },
       "longer": {
         "some": "{count, plural, one {# dự án} other {# dự án}} lâu hơn kế hoạch. {name} vượt {hours}.",
@@ -49,23 +51,27 @@
         "none": "Chưa có gì hoàn thành cho {client} trong khoảng thời gian này."
       },
       "workload": {
-        "both": "{over} thừa {over_hours}, còn {free} trống {free_hours}.",
-        "over": "{over} thừa {over_hours}.",
-        "free": "{free} trống {free_hours}.",
+        "both": "{over_count, plural, =1 {{over} thừa {over_hours}.} other {# người có quá nhiều việc. Nhiều nhất là {over}: {over_hours}.}} {free_count, plural, =1 {{free} trống {free_hours}.} other {# người còn trống giờ. Nhiều nhất là {free}: {free_hours}.}}",
+        "over": "{over_count, plural, =1 {{over} thừa {over_hours}.} other {# người có quá nhiều việc. Nhiều nhất là {over}: {over_hours}.}}",
+        "free": "{free_count, plural, =1 {{free} trống {free_hours}.} other {# người còn trống giờ. Nhiều nhất là {free}: {free_hours}.}}",
         "fine": "Giờ của mọi người đều vừa."
       },
       "billed": {
         "team": "Cùng nhau, các bạn đã tính tiền {billed} trong {room}, tức {percent} phần trăm.",
         "own": "Bạn đã tính tiền {billed} trong {room} của mình, tức {percent} phần trăm.",
-        "no_room": "Hãy đặt giờ làm việc trước, rồi bạn sẽ thấy bao nhiêu trong đó được tính tiền."
+        "no_room": "Hãy đặt giờ làm việc trước, rồi bạn sẽ thấy bao nhiêu trong đó được tính tiền.",
+        "no_days": "Chưa có ngày làm việc nào trong khoảng thời gian này."
       },
       "missing": {
         "some": "{count, plural, one {# người} other {# người}} còn thiếu giờ từ {first} đến {last}, tổng cộng {hours}.",
-        "none": "Giờ của mọi người đã được ghi đủ."
+        "none": "Giờ của mọi người đã được ghi đủ.",
+        "no_room": "Hãy đặt giờ làm việc trước, rồi bạn sẽ thấy ai còn thiếu giờ.",
+        "no_days": "Chưa có ngày làm việc nào trong khoảng thời gian này."
       },
       "own_time": {
         "some": "{hours} dành cho việc nội bộ, bằng {percent} phần trăm mọi thứ đã ghi. Nhiều nhất là cho {name}.",
-        "none": "Toàn bộ giờ của bạn dành cho khách hàng."
+        "none": "Toàn bộ giờ của bạn dành cho khách hàng.",
+        "no_time": "Không ai ghi giờ trong khoảng thời gian này."
       }
     },
     "note": {
@@ -82,11 +88,13 @@
     "scope": "Bạn thấy {seen} trong {all} dự án.",
     "action": {
       "make_invoices": "Tạo hóa đơn",
-      "remind": "Gửi lời nhắc",
+      "see_late": "Xem hóa đơn quá hạn",
       "make_client_report": "Tạo báo cáo cho khách hàng",
       "open_plan": "Mở kế hoạch",
       "see_time": "Xem giờ của họ",
-      "see_own_time": "Xem giờ của bạn"
+      "see_own_time": "Xem giờ của bạn",
+      "make_budget": "Tạo ngân sách",
+      "set_hours": "Đặt giờ làm việc"
     },
     "column": {
       "budget": "Ngân sách",
@@ -148,7 +156,7 @@
       "add": "Thêm khách hàng"
     },
     "room_line": "Đường mảnh cho thấy giờ làm việc của họ.",
-    "reviews": "Những gì họ đã duyệt",
+    "reviews": "Đang chờ họ xem xét",
     "milestones": "Các mốc đã đạt",
     "change": "Thay đổi",
     "download": "Xuất CSV",

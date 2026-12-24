@@ -29,7 +29,8 @@
       "empty_filter": "Tidak ada laporan di sini.",
       "no_clients": "Tambahkan klien dulu, lalu Anda bisa membuat laporan untuk mereka.",
       "failed": "Kami tidak bisa memuat laporan",
-      "empty_client": "Pilih bulan, lalu kami isi pekerjaan, jam, dan fakturnya. Anda memeriksanya sebelum dikirim."
+      "empty_client": "Pilih bulan, lalu kami isi pekerjaan, jam, dan fakturnya. Anda memeriksanya sebelum dikirim.",
+      "not_yours": "Anda bisa membuat laporan tentang anggaran milik Anda, di proyek yang Anda ikuti. Minta yang lain kepada admin."
     },
     "make": {
       "action": "Buat laporan klien",
@@ -59,7 +60,7 @@
       "text_placeholder": "Halo! Ini yang kami kerjakan bulan ini.",
       "text_about": "Semua orang di {client} membaca ini, termasuk yang tidak mengurus faktur.",
       "parts": "Isi laporan",
-      "part_empty": "Tidak ada apa-apa di periode ini",
+      "part_empty": "Tidak ada yang bisa dilihat klien Anda di periode ini",
       "hide_item": "Sembunyikan {name}",
       "hidden_count": "{count, plural, one {# item disembunyikan} other {# item disembunyikan}}",
       "see_as": "Lihat sebagai",

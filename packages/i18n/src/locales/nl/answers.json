@@ -24,7 +24,8 @@
         "over_amount": "{count, plural, one {# budget vraagt} other {# budgetten vragen}} aandacht. {name} zit er {amount} overheen.",
         "nearly": "{count, plural, one {# budget vraagt} other {# budgetten vragen}} aandacht. {name} is bijna op.",
         "past_end": "{count, plural, one {# budget vraagt} other {# budgetten vragen}} aandacht. {name} eindigde op {date} en is nog niet afgerond.",
-        "fine": "Met al je budgetten gaat het goed."
+        "fine": "Met al je budgetten gaat het goed.",
+        "no_budgets": "Er loopt nu geen budget."
       },
       "ready": {
         "some": "Je kunt vandaag {amount} factureren, voor {count, plural, one {# klant} other {# klanten}}.",
@@ -33,7 +34,8 @@
       "owes": {
         "late": "{count, plural, one {# factuur is} other {# facturen zijn}} te laat, samen {amount}. De oudste is van {client}, {days, plural, one {# dag} other {# dagen}} te laat.",
         "on_time": "Er moet nog {amount} binnenkomen, en niets is te laat.",
-        "none": "Iedereen heeft betaald."
+        "none": "Iedereen heeft betaald.",
+        "no_invoices": "Er is nog geen factuur verstuurd."
       },
       "longer": {
         "some": "{count, plural, one {# project duurde} other {# projecten duurden}} langer dan gepland. {name} ging er {hours} overheen.",
@@ -49,23 +51,27 @@
         "none": "Er is in deze periode niets afgerond voor {client}."
       },
       "workload": {
-        "both": "{over} heeft {over_hours} te veel, en {free} heeft {free_hours} vrij.",
-        "over": "{over} heeft {over_hours} te veel.",
-        "free": "{free} heeft {free_hours} vrij.",
+        "both": "{over_count, plural, =1 {{over} heeft {over_hours} te veel.} other {# mensen hebben te veel. {over} heeft het meest: {over_hours}.}} {free_count, plural, =1 {{free} heeft {free_hours} vrij.} other {# mensen hebben vrije tijd. {free} heeft het meest: {free_hours}.}}",
+        "over": "{over_count, plural, =1 {{over} heeft {over_hours} te veel.} other {# mensen hebben te veel. {over} heeft het meest: {over_hours}.}}",
+        "free": "{free_count, plural, =1 {{free} heeft {free_hours} vrij.} other {# mensen hebben vrije tijd. {free} heeft het meest: {free_hours}.}}",
         "fine": "De uren van iedereen passen."
       },
       "billed": {
         "team": "Samen hebben jullie {billed} van {room} gefactureerd, dat is {percent} procent.",
         "own": "Je hebt {billed} van je {room} gefactureerd, dat is {percent} procent.",
-        "no_room": "Stel eerst werktijden in, dan zie je hoeveel daarvan wordt gefactureerd."
+        "no_room": "Stel eerst werktijden in, dan zie je hoeveel daarvan wordt gefactureerd.",
+        "no_days": "Er zijn nog geen werkdagen in deze periode."
       },
       "missing": {
         "some": "Bij {count, plural, one {# persoon} other {# mensen}} ontbreken uren voor {first} tot en met {last}, samen {hours}.",
-        "none": "De uren van iedereen zijn binnen."
+        "none": "De uren van iedereen zijn binnen.",
+        "no_room": "Stel eerst werktijden in, dan zie je van wie er uren missen.",
+        "no_days": "Er zijn nog geen werkdagen in deze periode."
       },
       "own_time": {
         "some": "{hours} gingen naar jullie eigen werk, {percent} procent van alles wat jullie schreven. Het meeste ging naar {name}.",
-        "none": "Al je uren gingen naar klanten."
+        "none": "Al je uren gingen naar klanten.",
+        "no_time": "Niemand schreef uren in deze periode."
       }
     },
     "note": {
@@ -82,11 +88,13 @@
     "scope": "Je ziet {seen} van {all} projecten.",
     "action": {
       "make_invoices": "Facturen maken",
-      "remind": "Stuur een herinnering",
+      "see_late": "Bekijk facturen die te laat zijn",
       "make_client_report": "Klantrapport maken",
       "open_plan": "Open de planning",
       "see_time": "Bekijk hun tijd",
-      "see_own_time": "Bekijk je tijd"
+      "see_own_time": "Bekijk je tijd",
+      "make_budget": "Budget maken",
+      "set_hours": "Werktijden instellen"
     },
     "column": {
       "budget": "Budget",
@@ -148,7 +156,7 @@
       "add": "Klant toevoegen"
     },
     "room_line": "De dunne lijn toont hun werktijden.",
-    "reviews": "Wat ze hebben goedgekeurd",
+    "reviews": "Wacht op hun beoordeling",
     "milestones": "Behaalde mijlpalen",
     "change": "Wijzigen",
     "download": "CSV exporteren",

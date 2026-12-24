@@ -29,7 +29,8 @@
       "empty_filter": "Hier sind keine Berichte.",
       "no_clients": "Fügen Sie zuerst einen Kunden hinzu, dann können Sie einen Bericht für ihn erstellen.",
       "failed": "Die Berichte konnten nicht geladen werden",
-      "empty_client": "Wählen Sie einen Monat, und wir tragen Arbeit, Stunden und Rechnungen ein. Sie prüfen den Bericht, bevor er rausgeht."
+      "empty_client": "Wählen Sie einen Monat, und wir tragen Arbeit, Stunden und Rechnungen ein. Sie prüfen den Bericht, bevor er rausgeht.",
+      "not_yours": "Sie können Berichte über Budgets erstellen, die Ihnen gehören, in Projekten, in denen Sie sind. Fragen Sie für die anderen einen Admin."
     },
     "make": {
       "action": "Kundenbericht erstellen",
@@ -59,7 +60,7 @@
       "text_placeholder": "Hallo! Das haben wir diesen Monat gemacht.",
       "text_about": "Alle bei {client} lesen das, auch Personen, die sich nicht um Rechnungen kümmern.",
       "parts": "Was drinsteht",
-      "part_empty": "Nichts in diesem Zeitraum",
+      "part_empty": "Nichts, was Ihr Kunde in diesem Zeitraum sehen kann",
       "hide_item": "{name} ausblenden",
       "hidden_count": "{count, plural, one {# Eintrag ausgeblendet} other {# Einträge ausgeblendet}}",
       "see_as": "Ansehen als",

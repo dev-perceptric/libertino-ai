@@ -69,6 +69,18 @@ const read = async (pdf: Buffer) => {
   return pages.map(({ text }) => text);
 };
 
+type TDrawnPage = { getTextContent: () => Promise<{ items: { str: string; width: number }[] }> };
+
+/** How wide the texts like this are on the first page. */
+const widthsOf = async (pdf: Buffer, pattern: RegExp): Promise<number[]> => {
+  const parser = new PDFParse(new Uint8Array(pdf)) as unknown as {
+    load: () => Promise<{ getPage: (page: number) => Promise<TDrawnPage> }>;
+  };
+  const page = await (await parser.load()).getPage(1);
+  const { items } = await page.getTextContent();
+  return items.filter(({ str }) => pattern.test(str)).map(({ width }) => width);
+};
+
 describe("a report", () => {
   it("has its name, dates, filters, chart, rows and total", async () => {
     const text = (await read(await draw({ scope: { seen: 4, all: 9 } }))).join("\n");
@@ -89,6 +101,14 @@ describe("a report", () => {
       "You see 4 of 9 projects.",
     ])
       expect(text).toContain(part);
+  });
+
+  it("gives every digit the same room, so a comma doesn't end up under the 7 before it", async () => {
+    const amounts = ["27159.00", "16637.50", "11111.11"];
+    const rows = amounts.map((amount) => ["Bakery", "2026-12-01", 60, 0.5, [{ currency: "USD", amount }]]);
+    const widths = await widthsOf(await draw({ rows: rows as never }), /^\$\d\d,\d{3}\.\d\d$/);
+    expect(widths).toHaveLength(3);
+    expect(new Set(widths.map((width) => width.toFixed(1))).size).toBe(1);
   });
 
   it("is about the day it was made without a period", async () => {

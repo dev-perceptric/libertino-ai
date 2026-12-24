@@ -24,7 +24,8 @@
         "over_amount": "{count, plural, one {# budget richiede} many {# budget richiedono} other {# budget richiedono}} un'occhiata. {name} ha superato di {amount}.",
         "nearly": "{count, plural, one {# budget richiede} many {# budget richiedono} other {# budget richiedono}} un'occhiata. {name} è quasi esaurito.",
         "past_end": "{count, plural, one {# budget richiede} many {# budget richiedono} other {# budget richiedono}} un'occhiata. {name} è terminato il {date} e non è ancora chiuso.",
-        "fine": "Tutti i Suoi budget vanno bene."
+        "fine": "Tutti i Suoi budget vanno bene.",
+        "no_budgets": "Al momento non c'è nessun budget in corso."
       },
       "ready": {
         "some": "Oggi può fatturare {amount}, a {count, plural, one {# cliente} many {# clienti} other {# clienti}}.",
@@ -33,7 +34,8 @@
       "owes": {
         "late": "{count, plural, one {# fattura è} many {# fatture sono} other {# fatture sono}} in ritardo, per {amount} in totale. La più vecchia è di {client}, con {days, plural, one {# giorno} many {# giorni} other {# giorni}} di ritardo.",
         "on_time": "Devono ancora arrivare {amount}, e nulla è in ritardo.",
-        "none": "Hanno pagato tutti."
+        "none": "Hanno pagato tutti.",
+        "no_invoices": "Non è ancora partita nessuna fattura."
       },
       "longer": {
         "some": "{count, plural, one {# progetto ha} many {# progetti hanno} other {# progetti hanno}} richiesto più tempo del previsto. {name} ha superato di {hours}.",
@@ -49,23 +51,27 @@
         "none": "Per {client} non è stato completato nulla in questo periodo."
       },
       "workload": {
-        "both": "{over} ha {over_hours} di troppo, e {free} ha {free_hours} libere.",
-        "over": "{over} ha {over_hours} di troppo.",
-        "free": "{free} ha {free_hours} libere.",
+        "both": "{over_count, plural, =1 {{over} ha {over_hours} di troppo.} other {# persone hanno troppo lavoro. Chi ne ha di più è {over}: {over_hours} di troppo.}} {free_count, plural, =1 {{free} ha {free_hours} libere.} other {# persone hanno tempo libero. Chi ne ha di più è {free}: {free_hours}.}}",
+        "over": "{over_count, plural, =1 {{over} ha {over_hours} di troppo.} other {# persone hanno troppo lavoro. Chi ne ha di più è {over}: {over_hours} di troppo.}}",
+        "free": "{free_count, plural, =1 {{free} ha {free_hours} libere.} other {# persone hanno tempo libero. Chi ne ha di più è {free}: {free_hours}.}}",
         "fine": "Le ore di tutti ci stanno."
       },
       "billed": {
         "team": "Insieme avete fatturato {billed} su {room}, cioè il {percent} per cento.",
         "own": "Ha fatturato {billed} sulle Sue {room}, cioè il {percent} per cento.",
-        "no_room": "Imposti prima l'orario di lavoro e vedrà quanto ne viene fatturato."
+        "no_room": "Imposti prima l'orario di lavoro e vedrà quanto ne viene fatturato.",
+        "no_days": "In questo periodo non ci sono ancora giorni lavorativi."
       },
       "missing": {
         "some": "A {count, plural, one {# persona mancano} many {# persone mancano} other {# persone mancano}} ore dal {first} al {last}, {hours} in totale.",
-        "none": "Le ore di tutti sono registrate."
+        "none": "Le ore di tutti sono registrate.",
+        "no_room": "Imposti prima l'orario di lavoro e vedrà a chi mancano ore.",
+        "no_days": "In questo periodo non ci sono ancora giorni lavorativi."
       },
       "own_time": {
         "some": "{hours} sono andate al vostro lavoro interno, il {percent} per cento di tutto ciò che avete registrato. La maggior parte è andata a {name}.",
-        "none": "Tutte le Sue ore sono andate ai clienti."
+        "none": "Tutte le Sue ore sono andate ai clienti.",
+        "no_time": "Nessuno ha registrato tempo in questo periodo."
       }
     },
     "note": {
@@ -82,11 +88,13 @@
     "scope": "Vede {seen} progetti su {all}.",
     "action": {
       "make_invoices": "Crea fatture",
-      "remind": "Invia un promemoria",
+      "see_late": "Vedi le fatture scadute",
       "make_client_report": "Crea un report per il cliente",
       "open_plan": "Apri la pianificazione",
       "see_time": "Vedi il loro tempo",
-      "see_own_time": "Vedi il Suo tempo"
+      "see_own_time": "Vedi il Suo tempo",
+      "make_budget": "Crea un budget",
+      "set_hours": "Imposta l'orario di lavoro"
     },
     "column": {
       "budget": "Budget",
@@ -148,7 +156,7 @@
       "add": "Aggiungi un cliente"
     },
     "room_line": "La linea sottile mostra il loro orario di lavoro.",
-    "reviews": "Che cosa hanno approvato",
+    "reviews": "In attesa della loro revisione",
     "milestones": "Milestone raggiunte",
     "change": "Cambia",
     "download": "Esporta CSV",

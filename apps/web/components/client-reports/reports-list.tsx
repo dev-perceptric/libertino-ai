@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
+import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { SelectField } from "@makeplane/propel/components/select-field";
@@ -28,6 +29,7 @@ import { PageHead } from "@/components/core/page-title";
 import { getReportUrl } from "@/components/reports/helper";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
+import { useAppRouter } from "@/hooks/use-app-router";
 import { useClientReports } from "@/hooks/use-client-reports";
 import { useClients } from "@/hooks/use-clients";
 // local imports
@@ -55,7 +57,9 @@ export const ClientReportsPage = observer(function ClientReportsPage(props: { wo
   const [isMaking, setIsMaking] = useState(false);
   // hooks
   const { t } = useTranslation();
-  const { workspaceUserInfo } = useUserPermissions();
+  const router = useAppRouter();
+  const { workspaceUserInfo, allowPermissions } = useUserPermissions();
+  const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
   const { data: clients } = useClients(workspaceSlug);
   const asked: TClientReportState | undefined = state === "all" ? undefined : state;
   const {
@@ -69,6 +73,8 @@ export const ClientReportsPage = observer(function ClientReportsPage(props: { wo
   const canMake = Boolean(list?.can_make.length);
   const isFiltered = Boolean(client || asked);
   const isFirstTime = !isFiltered && list?.total === 0;
+  // An admin can make one for every client. A member who can't make any doesn't own a budget
+  const ownsNothing = !isAdmin && Boolean(clients?.some((company) => !company.archived_at));
 
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
 
@@ -83,6 +89,38 @@ export const ClientReportsPage = observer(function ClientReportsPage(props: { wo
     />
   );
 
+  const renderFirstTime = () => {
+    if (canMake)
+      return (
+        <EmptyStateCompact
+          assetKey="page"
+          title={t("client_reports.list.empty")}
+          description={t("client_reports.list.empty_about")}
+          customButton={<div className="flex justify-center">{makeButton}</div>}
+          rootClassName="py-16"
+        />
+      );
+    return (
+      <EmptyStateCompact
+        assetKey="page"
+        title={t("client_reports.list.empty")}
+        description={t(ownsNothing ? "client_reports.list.not_yours" : "client_reports.list.no_clients")}
+        actions={
+          ownsNothing
+            ? undefined
+            : [
+                {
+                  label: t("answers.client.add"),
+                  variant: "secondary",
+                  onClick: () => router.push(`/${workspaceSlug}/clients/`),
+                },
+              ]
+        }
+        rootClassName="py-16"
+      />
+    );
+  };
+
   const renderList = () => {
     if (!list)
       return error ? (
@@ -92,13 +130,7 @@ export const ClientReportsPage = observer(function ClientReportsPage(props: { wo
       );
     if (list.total === 0)
       return isFirstTime ? (
-        <EmptyStateCompact
-          assetKey="page"
-          title={t("client_reports.list.empty")}
-          description={t(canMake ? "client_reports.list.empty_about" : "client_reports.list.no_clients")}
-          customButton={canMake ? <div className="flex justify-center">{makeButton}</div> : undefined}
-          rootClassName="py-16"
-        />
+        renderFirstTime()
       ) : (
         <p className="py-8 text-center text-body-sm-regular text-tertiary">{t("client_reports.list.empty_filter")}</p>
       );
