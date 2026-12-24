@@ -8,6 +8,7 @@ from plane.app.views.client_reports import (
     ClientReportEndpoint,
     ClientReportPdfEndpoint,
     ClientReportsEndpoint,
+    ClientReportSettingsEndpoint,
     CorrectClientReportEndpoint,
     PublishClientReportEndpoint,
 )
@@ -20,4 +21,9 @@ urlpatterns = [
     path(f"{REPORTS}<uuid:report_id>/publish/", PublishClientReportEndpoint.as_view(), name="client-report-publish"),
     path(f"{REPORTS}<uuid:report_id>/correct/", CorrectClientReportEndpoint.as_view(), name="client-report-correct"),
     path(f"{REPORTS}<uuid:report_id>/pdf/", ClientReportPdfEndpoint.as_view(), name="client-report-pdf"),
+    path(
+        "workspaces/<str:slug>/clients/<uuid:client_id>/report-settings/",
+        ClientReportSettingsEndpoint.as_view(),
+        name="client-report-settings",
+    ),
 ]

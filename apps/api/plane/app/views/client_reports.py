@@ -12,7 +12,7 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
-from plane.db.models import ClientReport, ClientReportState, Workspace
+from plane.db.models import ClientCompany, ClientReport, ClientReportState, Workspace
 from plane.utils.api import asked_page, first_error, refuse
 from plane.utils.client_report_content import PARTS, copies_of, gather
 from plane.utils.client_report_files import COPIES, draft_pdf, file_name, published_pdf
@@ -30,7 +30,9 @@ from plane.utils.client_reports import (
     report_row,
     report_scopes,
     save_report,
+    save_settings,
     scope_for,
+    settings_data,
     with_related,
 )
 from plane.utils.documents import DocumentError, document_response, pdf_response
@@ -75,6 +77,11 @@ class ChangeSerializer(serializers.Serializer):
 class PublishSerializer(serializers.Serializer):
     edit = serializers.IntegerField(**says("Reload the page and try again."))
     seen = serializers.CharField(max_length=64, **says("Reload the page and try again."))
+
+
+class SettingsSerializer(serializers.Serializer):
+    makes_drafts = serializers.BooleanField(required=False, **says("Pick yes or no."))
+    person_id = serializers.UUIDField(required=False, allow_null=True, **says("Pick a person."))
 
 
 class CopySerializer(serializers.Serializer):
@@ -201,3 +208,26 @@ class ClientReportPdfEndpoint(ClientReportsBaseView):
             return document_response(published_pdf(report, copy), inline=inline)
         found = copies_of(gather(report))[list(COPIES).index(copy)]
         return pdf_response(draft_pdf(report, found), file_name(report), inline=inline)
+
+
+class ClientReportSettingsEndpoint(ClientReportsBaseView):
+    """Whether a draft is made each month, and who hears about it."""
+
+    def get_client(self, slug, client_id) -> ClientCompany:
+        client = ClientCompany.objects.select_related("workspace").filter(workspace__slug=slug, pk=client_id).first()
+        if client is None:
+            raise ReportProblem("There's no client here that you can open.", status.HTTP_404_NOT_FOUND)
+        return client
+
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def get(self, request, slug, client_id):
+        return Response(settings_data(self.get_client(slug, client_id)))
+
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def patch(self, request, slug, client_id):
+        client = self.get_client(slug, client_id)
+        serializer = SettingsSerializer(data=request.data)
+        if not serializer.is_valid():
+            return refuse(first_error(serializer))
+        save_settings(client, serializer.validated_data)
+        return Response(settings_data(client))
