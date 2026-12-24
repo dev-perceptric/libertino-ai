@@ -39,7 +39,7 @@
       "all": "Semua pengeluaran",
       "unplaced": "Tanpa anggaran",
       "to_bill": "Perlu ditagih",
-      "not_billed": "Tidak ditagih",
+      "not_billed": "Klien tidak membayar",
       "invoiced": "Sudah difakturkan"
     },
     "receipt": {
@@ -77,7 +77,8 @@
       "billed": "Klien bayar",
       "everyone": "Semua orang",
       "without_tax": "Tanpa pajak",
-      "totals": "{spent} dikeluarkan, {billed} dibayar klien",
+      "net": "{amount} tanpa pajak",
+      "totals": "{spent} dikeluarkan, {billed} dibayar klien, tanpa pajak",
       "nothing": "Tidak ada pengeluaran di sini. Coba filter lain.",
       "empty_title": "Belum ada pengeluaran",
       "empty": "Tambahkan yang Anda beli, agar setiap anggaran menunjukkan biaya sebenarnya.",

@@ -21,6 +21,7 @@
     "agreed_for": "O que foi combinado para {period}",
     "total": "Total",
     "extra_amount": "Horas extras",
+    "extra_expenses": "Despesas extras",
     "fixed": "Preço fixo",
     "line_left": "Restam {hours}",
     "line_used_up": "Esgotada",

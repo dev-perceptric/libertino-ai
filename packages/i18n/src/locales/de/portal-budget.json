@@ -21,6 +21,7 @@
     "agreed_for": "Was für {period} vereinbart ist",
     "total": "Gesamt",
     "extra_amount": "Zusätzliche Stunden",
+    "extra_expenses": "Zusätzliche Ausgaben",
     "fixed": "Festpreis",
     "line_left": "Noch {hours} übrig",
     "line_used_up": "Aufgebraucht",

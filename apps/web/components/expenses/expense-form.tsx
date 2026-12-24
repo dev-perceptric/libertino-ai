@@ -40,7 +40,7 @@ import { getDigits } from "@/helpers/currency.helper";
 import { useMember } from "@/hooks/store/use-member";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUser, useUserProfile } from "@/hooks/store/user";
-import { usePickedBudget } from "@/hooks/use-budgets";
+import { useBudgets, usePickedBudget } from "@/hooks/use-budgets";
 import { useMoneyAccess } from "@/hooks/use-money-access";
 import { useReloadTime } from "@/hooks/use-time-tracking";
 // services
@@ -130,8 +130,13 @@ export const ExpenseForm = observer(function ExpenseForm(props: Props) {
   const formRef = useRef<HTMLFormElement>(null);
   // hooks that follow what was picked
   const { data: budget } = usePickedBudget(workspaceSlug, values.budget_id);
+  const { data: budgetList } = useBudgets(workspaceSlug);
   // derived values
-  const budgetCurrency = budget?.currency ?? (values.budget_id ? expense?.budget?.currency : undefined);
+  const pickedBudget =
+    budget ??
+    budgetList?.budgets.find(({ id }) => id === values.budget_id) ??
+    (expense?.budget?.id === values.budget_id ? expense?.budget : undefined);
+  const budgetCurrency = pickedBudget?.currency;
   const currency = values.currency || budgetCurrency || currentWorkspace?.currency || "USD";
   const isBilled = values.payer === "client";
   const isOtherCurrency = Boolean(budgetCurrency && budgetCurrency !== currency);
@@ -191,9 +196,10 @@ export const ExpenseForm = observer(function ExpenseForm(props: Props) {
   const getPayload = (): TExpensePayload => ({
     budget_id: values.budget_id,
     ...(!values.budget_id && { client_id: values.client_id }),
-    ...(values.budget_id && shownLine !== NO_LINE && { service_id: shownLine }),
+    // Without its lines nothing says where it goes, and then the server keeps the one it's on
+    ...(budget && shownLine !== NO_LINE && { service_id: shownLine }),
     // Without a pick the server looks for the only line there is
-    ...(values.budget_id && shownLine === NO_LINE && values.service_id !== undefined && { service_id: null }),
+    ...(budget && shownLine === NO_LINE && values.service_id !== undefined && { service_id: null }),
     ...(seesAll && { person_id: values.person_id }),
     date: values.date,
     text: values.text.trim(),
@@ -377,7 +383,14 @@ export const ExpenseForm = observer(function ExpenseForm(props: Props) {
               value={values}
               current={expense}
               error={errors.budget_id ?? errors.client_id}
-              onChange={(next) => change({ ...next, service_id: undefined })}
+              onChange={(next) =>
+                change({
+                  ...next,
+                  service_id: undefined,
+                  // An amount that's typed already stays in the currency it was typed in
+                  ...(values.amount.trim() && { currency }),
+                })
+              }
             />
             <ChoiceField<TExpensePayer>
               name="payer"

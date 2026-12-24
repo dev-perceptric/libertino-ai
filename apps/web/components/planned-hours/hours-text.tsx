@@ -28,20 +28,24 @@ export const useHoursText = () => {
   };
 };
 
-/** What the work in a group adds up to. Nothing when the list isn't showing hours, or there are none. */
+/** What the work in a group adds up to. Nothing when the list isn't showing hours, or there are none.
+ *
+ * Both sums stand apart: some of the work can have no plan, so "19h of 10h" would say it took twice as long. */
 export const GroupHours = observer(function GroupHours(props: { groupId?: string; className?: string }) {
   const { groupId, className } = props;
   const {
     issues: { hours },
   } = useIssuesStore();
-  const getHoursText = useHoursText();
-  const sum = hours.ofGroup(groupId);
-  if (!sum || !(sum[0] || sum[1])) return null;
-  const { text, label } = getHoursText(sum);
+  const { t } = useTranslation();
+  const formatDuration = useDuration();
+  const [planned, worked] = hours.ofGroup(groupId) ?? [0, 0];
+  if (!planned && !worked) return null;
   return (
     <span className={cn("shrink-0 text-body-xs-regular whitespace-nowrap text-tertiary tabular-nums", className)}>
-      <span aria-hidden="true">{text}</span>
-      <span className="sr-only">{label}</span>
+      {t(planned ? "planned_hours.sums" : "planned_hours.worked", {
+        planned: formatDuration(planned),
+        worked: formatDuration(worked),
+      })}
     </span>
   );
 });

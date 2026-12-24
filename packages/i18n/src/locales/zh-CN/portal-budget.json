@@ -21,6 +21,7 @@
     "agreed_for": "{period} 的约定内容",
     "total": "合计",
     "extra_amount": "额外工时",
+    "extra_expenses": "额外支出",
     "fixed": "固定价格",
     "line_left": "剩余 {hours}",
     "line_used_up": "已用完",

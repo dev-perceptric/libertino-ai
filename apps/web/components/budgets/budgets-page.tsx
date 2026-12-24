@@ -30,6 +30,7 @@ import { DataTable } from "@/components/common/data-table";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
+import { ProfitDoubt, useProfitDoubt } from "@/components/profit/profit-doubt";
 import { useMargin } from "@/components/profit/profit-tab";
 import { today, useDuration } from "@/components/time-tracking/helper";
 import { numberColumn } from "@/components/time-tracking/report-table";
@@ -85,6 +86,7 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
   const getMoneyLabel = useMoneyLabel();
   const getPeriodName = usePeriodName();
   const formatMargin = useMargin();
+  const getProfitDoubt = useProfitDoubt();
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
   // derived values
   const budgets = data?.budgets ?? [];
@@ -105,6 +107,13 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
   /** In a pause nothing is left to use, whatever the last month ended with. */
   const renderHours = (budget: TBudget) =>
     isPausedOn(budget, day) ? <RetainerBadges budget={budget} today={day} /> : getHoursLabel(budget);
+
+  const renderProfit = ({ profit, currency }: TBudget) =>
+    profit ? (
+      <span className={Number(profit) < 0 ? "text-danger-primary" : undefined}>{formatMoney(profit, currency)}</span>
+    ) : (
+      "–"
+    );
 
   const columns: DataTableColumn<TBudget>[] = [
     ...(open.length > 0
@@ -152,6 +161,21 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
             <span className="text-body-xs-regular text-secondary tabular-nums">{renderHours(budget)}</span>
             <AttentionBadge budget={budget} />
           </span>
+          {showsProfit && (
+            <span className="mt-1 flex flex-col gap-0.5 whitespace-normal sm:hidden">
+              <span className="flex flex-wrap gap-x-3 text-body-xs-regular whitespace-nowrap text-secondary tabular-nums">
+                <span>
+                  {t("profit.profit")}: {renderProfit(budget)}
+                </span>
+                <span>
+                  {t("profit.margin")}: {formatMargin(budget.margin)}
+                </span>
+              </span>
+              {getProfitDoubt(budget) && (
+                <span className="text-caption-md-regular text-warning-primary">{getProfitDoubt(budget)}</span>
+              )}
+            </span>
+          )}
         </span>
       ),
     },
@@ -229,15 +253,15 @@ export const BudgetsPage = observer(function BudgetsPage(props: { workspaceSlug:
       : []),
     ...(showsProfit
       ? [
-          numberColumn<TBudget>("profit", t("profit.profit"), ({ profit, currency }) =>
-            profit ? (
-              <span className={Number(profit) < 0 ? "text-danger-primary" : undefined}>
-                {formatMoney(profit, currency)}
+          numberColumn<TBudget>("profit", t("profit.profit"), (budget) => {
+            const doubt = getProfitDoubt(budget);
+            return (
+              <span className="flex items-center justify-end gap-1 whitespace-nowrap">
+                {doubt && <ProfitDoubt text={doubt} />}
+                {renderProfit(budget)}
               </span>
-            ) : (
-              "–"
-            )
-          ),
+            );
+          }),
           numberColumn<TBudget>("margin", t("profit.margin"), ({ margin }) => formatMargin(margin)),
         ]
       : []),

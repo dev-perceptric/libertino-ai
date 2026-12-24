@@ -21,6 +21,7 @@
     "agreed_for": "Quanto concordato per {period}",
     "total": "Totale",
     "extra_amount": "Ore extra",
+    "extra_expenses": "Spese extra",
     "fixed": "Prezzo fisso",
     "line_left": "Restano {hours}",
     "line_used_up": "Esaurita",

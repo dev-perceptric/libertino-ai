@@ -21,6 +21,7 @@
     "agreed_for": "რა შეთანხმდა: {period}",
     "total": "სულ",
     "extra_amount": "დამატებითი საათები",
+    "extra_expenses": "დამატებითი ხარჯები",
     "fixed": "ფიქსირებული ფასი",
     "line_left": "დარჩა {hours}",
     "line_used_up": "ამოიწურა",

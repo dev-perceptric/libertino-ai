@@ -39,7 +39,7 @@
       "all": "Wszystkie wydatki",
       "unplaced": "Bez budżetu",
       "to_bill": "Do rozliczenia",
-      "not_billed": "Nierozliczane",
+      "not_billed": "Klient nie płaci",
       "invoiced": "Zafakturowano"
     },
     "receipt": {
@@ -77,7 +77,8 @@
       "billed": "Klient płaci",
       "everyone": "Wszyscy",
       "without_tax": "Bez podatku",
-      "totals": "Wydano {spent}, klienci zapłacą {billed}",
+      "net": "{amount} bez podatku",
+      "totals": "Wydano {spent}, klienci zapłacą {billed}, bez podatku",
       "nothing": "Brak wydatków. Spróbuj innego filtra.",
       "empty_title": "Nie ma jeszcze wydatków",
       "empty": "Dodawaj zakupy, a każdy budżet pokaże, ile naprawdę kosztował.",

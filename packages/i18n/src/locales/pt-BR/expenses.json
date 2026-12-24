@@ -39,7 +39,7 @@
       "all": "Todas as despesas",
       "unplaced": "Sem orçamento",
       "to_bill": "A cobrar",
-      "not_billed": "Não cobrado",
+      "not_billed": "O cliente não paga",
       "invoiced": "Faturado"
     },
     "receipt": {
@@ -77,7 +77,8 @@
       "billed": "Cliente paga",
       "everyone": "Todos",
       "without_tax": "Sem imposto",
-      "totals": "{spent} gastos, {billed} para os clientes pagarem",
+      "net": "{amount} sem imposto",
+      "totals": "{spent} gastos, {billed} para os clientes pagarem, sem imposto",
       "nothing": "Nenhuma despesa aqui. Tente outro filtro.",
       "empty_title": "Nenhuma despesa ainda",
       "empty": "Adicione o que você compra, e cada orçamento mostra quanto custou de verdade.",
