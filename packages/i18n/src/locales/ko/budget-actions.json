@@ -11,6 +11,8 @@
     "open": {
       "timers": "타이머 {count, plural, other {#개}} 실행 중",
       "expenses": "아직 청구하지 않은 비용 {count, plural, other {#건}}",
+      "money": "아직 청구하지 않은 작업",
+      "hours_to_approve": "시간 기록 {count, plural, other {#건}}이 아직 승인을 기다리고 있습니다",
       "other": "확인이 필요한 항목 {count, plural, other {#개}}"
     },
     "finish_about": "완료하면 아무도 시간이나 비용을 추가할 수 없습니다. 필요할 때 언제든 다시 열 수 있습니다.",

@@ -151,7 +151,7 @@ def test_on_an_invoice(admin, web, bakery, add, invoices):
     expense = add(admin, payer="client", budget_id=budget["id"])
     _upload(admin, expense)
     started = admin.ok("post", _path(expense), PHOTO)["asset_id"]
-    invoices.on_expenses[expense["id"]] = "50"
+    invoices.expense(expense["id"])
     text = "This expense is on an invoice, so it can't change anymore."
     assert admin.refused("post", _path(expense), PHOTO)[0] == text
     assert admin.refused("patch", _path(expense), {"asset_id": started})[0] == text

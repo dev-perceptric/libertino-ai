@@ -11,6 +11,8 @@
     "open": {
       "timers": "{count, plural, one {Běží # časovač} few {Běží # časovače} many {Běží # časovače} other {Běží # časovačů}}",
       "expenses": "{count, plural, one {# výdaj ještě není vyúčtovaný} few {# výdaje ještě nejsou vyúčtované} many {# výdaje ještě není vyúčtováno} other {# výdajů ještě není vyúčtovaných}}",
+      "money": "Práce, která ještě není vyfakturovaná",
+      "hours_to_approve": "{count, plural, one {# časový záznam ještě čeká} few {# časové záznamy ještě čekají} many {# časového záznamu ještě čeká} other {# časových záznamů ještě čeká}} na schválení",
       "other": "{count, plural, one {# věc potřebuje} few {# věci potřebují} many {# věci potřebuje} other {# věcí potřebuje}} pozornost"
     },
     "finish_about": "Potom už nikdo nepřidá čas ani výdaje. Znovu ho můžete otevřít kdykoli.",

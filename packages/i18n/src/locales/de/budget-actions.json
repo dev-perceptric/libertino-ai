@@ -11,6 +11,8 @@
     "open": {
       "timers": "{count, plural, one {# Timer läuft} other {# Timer laufen}}",
       "expenses": "{count, plural, one {# Ausgabe ist} other {# Ausgaben sind}} noch nicht abgerechnet",
+      "money": "Noch nicht abgerechnete Arbeit",
+      "hours_to_approve": "{count, plural, one {# Zeiteintrag wartet} other {# Zeiteinträge warten}} noch auf Freigabe",
       "other": "{count, plural, one {# Punkt braucht} other {# Punkte brauchen}} noch einen Blick"
     },
     "finish_about": "Danach kann niemand mehr Zeit oder Ausgaben hinzufügen. Sie können es jederzeit wieder öffnen.",

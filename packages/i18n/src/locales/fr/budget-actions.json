@@ -11,6 +11,8 @@
     "open": {
       "timers": "{count, plural, one {# chrono tourne} many {# chronos tournent} other {# chronos tournent}}",
       "expenses": "{count, plural, one {# dépense n’est pas encore facturée} many {# dépenses ne sont pas encore facturées} other {# dépenses ne sont pas encore facturées}}",
+      "money": "Travail pas encore facturé",
+      "hours_to_approve": "{count, plural, one {# saisie de temps attend} many {# saisies de temps attendent} other {# saisies de temps attendent}} encore une approbation",
       "other": "{count, plural, one {# point demande} many {# points demandent} other {# points demandent}} votre attention"
     },
     "finish_about": "Plus personne ne pourra ajouter de temps ni de dépenses. Vous pourrez le rouvrir quand vous voudrez.",

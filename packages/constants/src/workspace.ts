@@ -398,11 +398,8 @@ export const WORKSPACE_NAVIGATION_GROUPS: TWorkspaceNavigationGroup[] = [
     labelTranslationKey: "sidebar.groups.money",
     items: [
       WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["budgets"],
-<<<<<<< HEAD
       WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["invoices"],
-=======
       WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["expenses"],
->>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
     ],
   },
   {

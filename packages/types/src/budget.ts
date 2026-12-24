@@ -176,13 +176,10 @@ export type TBudgetLine = TBudgetHours &
     version: number;
     /** Hours past the ceiling, which nobody pays for */
     given_away_minutes: number;
-<<<<<<< HEAD
     /** Hours past the ceiling that aren't billed or given away yet. Only with invoices turned on. */
     over_minutes?: number;
-=======
     /** What its work items plan on top of what was sold */
     over_sold_minutes?: number;
->>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
     price?: string | null;
     /** What an hours line without a price of its own counts with: the client's rate */
     client_price?: string | null;
@@ -238,15 +235,12 @@ export type TBudgetDetail = TBudget & {
   /** Up to twelve months, the oldest first, and the ones that were opened early */
   periods: TRetainerMonth[];
   can_open_next: boolean;
-<<<<<<< HEAD
   /** What went out on invoices, waits on drafts, and is still to come. Only with money, and with invoices turned on. */
   invoiced?: string;
   on_drafts?: string;
   to_invoice?: string;
-=======
   /** Billed expenses that aren't on a line */
   off_lines?: { used: string } | null;
->>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
 };
 
 /** What has to be looked at before a budget is finished. */

@@ -12,13 +12,14 @@ import pytest
 from django.utils import timezone
 
 from plane.bgtasks.budget_task import run_retainers
-from plane.db.models import Budget, Issue, TimeEntry, Timer
+from plane.db.models import ApprovalSetting, Budget, Issue, TimeEntry, Timer
 from plane.tests.contract.app.budget.conftest import HOUR, TODAY, Person
 from plane.tests.northside import at_once
 from plane.utils import registry
 from plane.utils.budget import budget_sums, line_worths
 from plane.utils.budget_periods import retainer_periods
 from plane.utils.finishing import FinishCheck
+from plane.utils.modules import turn_off
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -86,7 +87,7 @@ class TestTheNumbers:
     @pytest.mark.parametrize("stops", [True, False])
     def test_a_deposit(self, admin, building, worked, invoices, stops):
         worked(_line(building), 30, admin)
-        invoices.on_lines[_line(building)] = "3000"
+        invoices.line(_line(building), 3000)
         assert admin.ok("get", _url(building, "finish"))["total_without_more"] == "3000.00"
         done = _finish(admin, building, **({"nothing_more": True, "note": "They stopped"} if stops else {}))
         assert (done["earned"], done["total"]) == (("3000.00", "3000.00") if stops else ("6000.00", "6000.00"))
@@ -96,20 +97,20 @@ class TestTheNumbers:
     def test_hours_that_were_never_invoiced(self, admin, web, bakery, worked, invoices):
         budget = admin.make_budget([DESIGN], project_id=str(web.id))
         worked(_line(budget), 10, admin)
-        invoices.on_lines[_line(budget)] = "800"
+        invoices.line(_line(budget), 800, minutes=8 * HOUR)
         done = _finish(admin, budget, nothing_more=True, note="Agreed on the phone")
         assert (done["earned"], done["used"], done["total"], _at_finish(budget)) == ("800.00", "800.00", "800.00", -200)
 
     def test_nothing_more_with_unbilled_time(self, admin, web, bakery, worked, invoices):
         budget = admin.make_budget([DESIGN], project_id=str(web.id))
         entry = worked(_line(budget), 1, admin, billable_minutes=0)
-        invoices.on_lines[_line(budget)] = "800"
+        invoices.line(_line(budget), 800, minutes=8 * HOUR)
         assert _finish(admin, budget, nothing_more=True, note="Deposit")["earned"] == "800.00"
         assert line_worths([entry.service_id], date.fromisoformat(TODAY))[entry.id] == ("USD", 0)
 
     def test_expenses_on_no_line(self, admin, building, spent, invoices):
-        expense = spent(building, 100, billed=120)
-        invoices.on_expenses[str(expense.id)] = "50"
+        spent(building, 60, billed=70)
+        invoices.expense(spent(building, 40, billed=50).id)
         done = _finish(admin, building, nothing_more=True, note="Small leftover")
         assert (done["earned"], done["off_lines"]) == ("50.00", {"used": "50.00"})
         assert _at_finish(building) == -70
@@ -158,10 +159,11 @@ class TestRetainers:
         [july] = self._months(care)
         assert (july.earned, july.earned_at_finish) == (4000, Decimal("2709.68"))
 
-    def test_nothing_more_goes_off_the_last_month(self, admin, care, invoices, clock):
+    def test_nothing_more_leaves_what_was_invoiced_of_each_month(self, admin, care, invoices, clock):
         clock("2026-08-05 12:00:00")
         run_retainers()
-        invoices.on_lines[_line(care)] = "5000"
+        invoices.line(_line(care), 4000, month=date(2026, 7, 1))
+        invoices.line(_line(care), 1000, month=date(2026, 8, 1))
         assert admin.ok("get", _url(care, "finish"))["total_without_more"] == "5000.00"
         _finish(admin, care, nothing_more=True, note="They stopped")
         assert [month.earned for month in self._months(care)] == [4000, 1000]
@@ -212,10 +214,34 @@ class TestWhatIsOpen:
     def test_expenses_the_client_still_pays(self, admin, building, spent, invoices):
         spent(building, 10, billed=12)
         spent(building, 10)
-        [row] = admin.ok("get", _url(building, "finish"))["open"]
+        [row, _] = admin.ok("get", _url(building, "finish"))["open"]
         assert (row["key"], row["blocks"], row["count"], row["amount"]) == ("expenses", False, 1, "12.00")
         assert row["url"] == f"/northside/expenses/?budget={building['id']}&state=to_bill"
         _finish(admin, building)
+
+    def test_money_that_isnt_invoiced(self, admin, building, spent, invoices):
+        """All of a fixed price is earned once it's finished, so all of it can go on an invoice."""
+        invoices.expense(spent(building, 10, billed=12).id)
+        invoices.line(_line(building), 2000)
+        [row] = admin.ok("get", _url(building, "finish"))["open"]
+        assert row == {
+            **{"key": "money", "text_key": "budget_actions.open.money", "blocks": False, "can_resolve": False},
+            **{"count": 1, "amount": "4000.00", "url": f"/northside/budgets/{building['id']}/?tab=invoices"},
+            "items": [],
+        }
+        invoices.line(_line(building), 4000)
+        assert admin.ok("get", _url(building, "finish"))["open"] == []
+
+    def test_time_that_waits_for_a_yes(self, admin, web, bakery, worked):
+        budget = admin.make_budget([DESIGN], project_id=str(web.id))
+        entries = [worked(_line(budget), 1, admin, date=f"2026-12-0{day}") for day in (1, 2)]
+        ApprovalSetting.objects.create(workspace=web.workspace, kind="time", is_on=True)
+        answer = admin.call("post", _url(budget, "finish"), {})
+        [row] = answer.data["open"]
+        assert (answer.status_code, row["key"], row["count"], row["blocks"]) == (400, "hours_to_approve", 2, True)
+        assert row["url"] == f"/northside/budgets/{budget['id']}/?tab=time"
+        TimeEntry.objects.filter(id__in=[entry.id for entry in entries]).update(approval="approved")
+        _finish(admin, budget)
 
     def test_without_invoices_nobody_knows(self, admin, building, spent):
         spent(building, 10, billed=12)
@@ -294,12 +320,12 @@ class TestWhatItAsks:
         worked(_line(building), 1, admin, date="2026-12-16")
         _finish(admin, building)
 
-    def test_nothing_more_needs_a_note_and_invoices(self, admin, building, invoices, monkeypatch):
+    def test_nothing_more_needs_a_note_and_invoices(self, admin, building, ws, invoices):
         path = _url(building, "finish")
         note = ("Add a note, so people know why.", "note")
         assert admin.refused("post", path, {"nothing_more": True, "note": " "}) == note
         assert admin.ok("get", path)["can_stop_invoicing"] is True
-        monkeypatch.setattr(registry, "INVOICED", [])
+        turn_off(ws, "billing")
         assert "total_without_more" not in admin.ok("get", path)
         assert admin.refused("post", path, {"nothing_more": True, "note": "Done"})[1] == "nothing_more"
         assert Budget.objects.get().state == "active"

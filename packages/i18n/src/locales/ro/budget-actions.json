@@ -11,6 +11,8 @@
     "open": {
       "timers": "{count, plural, one {# cronometru pornit} few {# cronometre pornite} other {# de cronometre pornite}}",
       "expenses": "{count, plural, one {# cheltuială nu este facturată} few {# cheltuieli nu sunt facturate} other {# de cheltuieli nu sunt facturate}} încă",
+      "money": "Muncă nefacturată încă",
+      "hours_to_approve": "{count, plural, one {# înregistrare de timp așteaptă} few {# înregistrări de timp așteaptă} other {# de înregistrări de timp așteaptă}} încă aprobarea",
       "other": "{count, plural, one {# lucru trebuie verificat} few {# lucruri trebuie verificate} other {# de lucruri trebuie verificate}}"
     },
     "finish_about": "După aceasta, nimeni nu mai poate adăuga timp sau cheltuieli. Îl puteți redeschide oricând.",

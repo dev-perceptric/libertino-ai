@@ -11,6 +11,8 @@
     "open": {
       "timers": "{count, plural, one {# cronômetro em andamento} many {# cronômetros em andamento} other {# cronômetros em andamento}}",
       "expenses": "{count, plural, one {# despesa ainda não foi cobrada} many {# despesas ainda não foram cobradas} other {# despesas ainda não foram cobradas}}",
+      "money": "Trabalho ainda não faturado",
+      "hours_to_approve": "{count, plural, one {# registro de tempo ainda aguarda} many {# registros de tempo ainda aguardam} other {# registros de tempo ainda aguardam}} aprovação",
       "other": "{count, plural, one {# item precisa} many {# itens precisam} other {# itens precisam}} de atenção"
     },
     "finish_about": "Depois disso, ninguém pode adicionar tempo nem despesas. Você pode reabrir quando precisar.",

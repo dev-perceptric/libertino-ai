@@ -154,7 +154,18 @@ export function BudgetChoices(props: Props) {
           : formatMoney(choice.amount, currency),
         pick.hasRest,
         // Everything can't go together with a part of it
-        { hasRest: !pick.hasRest, hasHours: false, hasPart: false, months: [] }
+        { hasRest: !pick.hasRest, hasHours: false, hasPart: false, hasExpenses: false, months: [] }
+      );
+    if (choice.key === "expenses")
+      return renderTick(
+        "expenses",
+        t("invoices.wizard.expenses"),
+        t("invoices.wizard.expenses_worth", {
+          count: choice.count,
+          amount: formatMoney(choice.amount, currency),
+        }),
+        pick.hasExpenses,
+        { hasExpenses: !pick.hasExpenses, hasRest: false }
       );
     return [
       ...getMonthParts(choice).map((part) => {

@@ -51,16 +51,12 @@ export function BudgetTime(props: Props) {
     budget.period?.id
   );
   const { t } = useTranslation();
-  // derived values
   const getClientName = () => budget.client_name;
-<<<<<<< HEAD
-  // derived values
   const canSendBack = useCanSendBack(workspaceSlug, budget.owner_id);
-=======
+  // derived values
   const canMove = budget.can_edit && budget.state === "active";
   // Entries that are gone in the meantime don't count
   const picked = selected.filter((id) => data?.entries.some((entry) => entry.id === id));
->>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
 
   return (
     <div className="flex flex-col gap-8">

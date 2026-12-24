@@ -11,6 +11,8 @@
     "open": {
       "timers": "{count, plural, other {# timer}} sedang berjalan",
       "expenses": "{count, plural, other {# pengeluaran}} belum ditagih",
+      "money": "Pekerjaan yang belum ditagih",
+      "hours_to_approve": "{count, plural, other {# catatan waktu}} masih menunggu persetujuan",
       "other": "{count, plural, other {# hal}} perlu dilihat"
     },
     "finish_about": "Setelah ini, tidak ada yang bisa menambahkan waktu atau pengeluaran. Anda bisa membukanya kembali kapan saja.",

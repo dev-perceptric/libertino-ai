@@ -11,6 +11,8 @@
     "open": {
       "timers": "{count, plural, one {Działa # stoper} few {Działają # stopery} many {Działa # stoperów} other {Działa # stopera}}",
       "expenses": "{count, plural, one {# wydatek nie jest jeszcze rozliczony} few {# wydatki nie są jeszcze rozliczone} many {# wydatków nie jest jeszcze rozliczonych} other {# wydatku nie jest jeszcze rozliczone}}",
+      "money": "Praca jeszcze niezafakturowana",
+      "hours_to_approve": "{count, plural, one {# wpis czasu czeka} few {# wpisy czasu czekają} many {# wpisów czasu czeka} other {# wpisu czasu czeka}} jeszcze na zatwierdzenie",
       "other": "{count, plural, one {# rzecz wymaga} few {# rzeczy wymagają} many {# rzeczy wymaga} other {# rzeczy wymaga}} uwagi"
     },
     "finish_about": "Potem nikt nie doda czasu ani wydatków. Budżet można w każdej chwili otworzyć ponownie.",

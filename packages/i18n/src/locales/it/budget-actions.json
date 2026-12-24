@@ -11,6 +11,8 @@
     "open": {
       "timers": "{count, plural, one {# timer in corso} many {# timer in corso} other {# timer in corso}}",
       "expenses": "{count, plural, one {# spesa non è ancora fatturata} many {# spese non sono ancora fatturate} other {# spese non sono ancora fatturate}}",
+      "money": "Lavoro non ancora fatturato",
+      "hours_to_approve": "{count, plural, one {# registrazione di tempo attende} many {# registrazioni di tempo attendono} other {# registrazioni di tempo attendono}} ancora l'approvazione",
       "other": "{count, plural, one {# cosa richiede} many {# cose richiedono} other {# cose richiedono}} un'occhiata"
     },
     "finish_about": "Dopo, nessuno potrà aggiungere tempo o spese. Può riaprirlo quando serve.",

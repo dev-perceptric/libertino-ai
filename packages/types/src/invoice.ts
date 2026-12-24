@@ -119,6 +119,8 @@ export type TInvoiceLine = {
   is_over: boolean;
   /** Hours that are followed until the invoice goes out */
   is_hours: boolean;
+  /** Something that was bought. Only said on a draft */
+  is_expense: boolean;
   changed: { minutes_before: number; price_before: string | null; amount_before: string | null } | null;
 };
 
@@ -227,6 +229,7 @@ export type TInvoiceChoice = { is_suggested: boolean } & (
     }
   | { key: "part"; agreed: string; left: string }
   | { key: "rest"; minutes: number; amount: string }
+  | { key: "expenses"; count: number; minutes: number; amount: string }
   | {
       key: "month";
       month: string;

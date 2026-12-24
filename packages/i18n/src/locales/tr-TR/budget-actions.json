@@ -11,6 +11,8 @@
     "open": {
       "timers": "{count, plural, one {# zamanlayıcı} other {# zamanlayıcı}} çalışıyor",
       "expenses": "{count, plural, one {# gider} other {# gider}} henüz faturalanmadı",
+      "money": "Henüz faturalanmamış iş",
+      "hours_to_approve": "{count, plural, one {# zaman kaydı} other {# zaman kaydı}} hâlâ onay bekliyor",
       "other": "{count, plural, one {# şeye} other {# şeye}} bakmanız gerekiyor"
     },
     "finish_about": "Bundan sonra kimse zaman veya gider ekleyemez. İstediğinizde yeniden açabilirsiniz.",

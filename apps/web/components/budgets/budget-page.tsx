@@ -41,23 +41,17 @@ import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
-<<<<<<< HEAD
 import { BudgetInvoices } from "@/components/invoices/budget-invoices";
 import { NewInvoiceWizard } from "@/components/invoices/new-invoice-wizard";
-=======
 import { ProfitTab } from "@/components/profit/profit-tab";
->>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
 import { showTimeError } from "@/components/time-tracking/helper";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useBudget, useBudgets } from "@/hooks/use-budgets";
-<<<<<<< HEAD
 import { useCanSeeDeals } from "@/hooks/use-deals";
 import { useInvoiceAccess } from "@/hooks/use-invoices";
-=======
 import { useMoneyAccess } from "@/hooks/use-money-access";
->>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
 // services
 import { BudgetService } from "@/services/budget.service";
 // local imports
@@ -84,19 +78,12 @@ const budgetService = new BudgetService();
 /** The server said why. Without a connection there's nothing to read. */
 const isMessage = (error: unknown) => typeof (error as { error?: unknown } | undefined)?.error === "string";
 
-<<<<<<< HEAD
-const TABS = ["left", "lines", "time", "invoices", "history"] as const;
-const OTHER_TAB_LABELS: Partial<Record<string, string>> = {
-  invoices: "invoices.budget.tab",
-  history: "budget_history.tab",
-};
-=======
-const TABS = ["left", "lines", "time", "expenses", "profit", "history"] as const;
->>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
+const TABS = ["left", "lines", "time", "expenses", "invoices", "profit", "history"] as const;
 type TTab = (typeof TABS)[number];
 /** Tabs with texts of their own. The others are in `budgets.tabs`. */
 const TAB_LABELS: Partial<Record<TTab, string>> = {
   expenses: "expenses.title",
+  invoices: "invoices.budget.tab",
   profit: "profit.tab",
   history: "budget_history.tab",
 };
@@ -105,16 +92,11 @@ const TAB_LABELS: Partial<Record<TTab, string>> = {
 export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: string; budgetId: string }) {
   const { workspaceSlug, budgetId } = props;
   // states
-<<<<<<< HEAD
-  // A link can open one of the others, such as "?tab=time"
-  const asked = useSearchParams().get("tab");
-  const [tab, setTab] = useState<TTab>(TABS.find((value) => value === asked) ?? "left");
-  const [open, setOpen] = useState<"edit" | "finish" | "delete" | "pause" | "stop" | "invoice" | undefined>();
-=======
-  const [open, setOpen] = useState<"edit" | "finish" | "reopen" | "delete" | "pause" | "stop" | undefined>();
+  const [open, setOpen] = useState<
+    "edit" | "finish" | "reopen" | "delete" | "pause" | "stop" | "invoice" | undefined
+  >();
   // Every month of a retainer together, on the tab with the profit
   const [showsAllMonths, setShowsAllMonths] = useState(false);
->>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
   const [isBusy, setIsBusy] = useState(false);
   // refs
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -137,18 +119,19 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
     show,
   } = useBudget(workspaceSlug, budgetId, periodId);
   const { data: list, mutate: reloadList } = useBudgets(workspaceSlug);
-<<<<<<< HEAD
   const invoices = useInvoiceAccess(workspaceSlug);
-=======
   const { seesAll } = useMoneyAccess(workspaceSlug);
->>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
   const changes = useBudgetChanges(workspaceSlug, budgetId, reader, show, budget);
   const { t } = useTranslation();
   const formatDay = useDay();
   const getPeriodName = usePeriodName();
 
-  // Someone who doesn't see what people cost can still get a link to it
-  const tab = wantedTab === "profit" && !seesAll ? "left" : wantedTab;
+  // The server only tells it to people who see the money of this budget
+  const canInvoice = invoices.canView && budget?.invoiced !== undefined;
+  const isHidden: Partial<Record<TTab, boolean>> = { invoices: !canInvoice, profit: !seesAll };
+  const tabs = TABS.filter((value) => !isHidden[value]);
+  // Someone who doesn't see one of them can still get a link to it
+  const tab = isHidden[wantedTab] ? "left" : wantedTab;
 
   const showAddress = useCallback(
     (nextTab: TTab, nextPeriod?: string) => {
@@ -173,7 +156,6 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the month turns out to be gone
   }, [isGone]);
 
-<<<<<<< HEAD
   const canSeeDeals = useCanSeeDeals(workspaceSlug);
   const deal = canSeeDeals ? budget?.deal : undefined;
   // Until a deal is won, its budget only shows there
@@ -182,30 +164,22 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
   useEffect(() => {
     if (replacedBy) router.replace(replacedBy);
   }, [replacedBy, router]);
-=======
+
   useEffect(() => {
     if (!shouldFocusTab.current) return;
     shouldFocusTab.current = false;
     tabsRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus();
   }, [tab]);
 
->>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
   // derived values
   const isActive = budget?.state === "active";
   const isRetainer = budget?.kind === "retainer";
   const { every, period } = budget ?? {};
-<<<<<<< HEAD
   // The history and the invoices have every month in them
-  const hasMonth = Boolean(every && period) && tab !== "history" && tab !== "invoices";
-=======
-  // The history has every month in it
-  const hasMonth = Boolean(every && period) && tab !== "history" && !(tab === "profit" && showsAllMonths);
->>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
+  const hasMonth =
+    Boolean(every && period) && tab !== "history" && tab !== "invoices" && !(tab === "profit" && showsAllMonths);
   const isPaused = Boolean(budget?.paused_from && !(budget.paused_until && budget.paused_until < reader.today));
-  // The server only tells it to people who see the money of this budget
-  const canInvoice = invoices.canView && budget?.invoiced !== undefined;
-  const tabs = TABS.filter((value) => value !== "invoices" || canInvoice);
   const days = [budget?.starts_on, budget?.ends_on].map((day) => (day ? formatDay(day) : "…"));
   const hasStarted = Boolean(budget?.starts_on && budget.starts_on <= reader.today);
   const facts = budget && [
@@ -410,12 +384,11 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                   <RetainerBadges budget={budget} today={reader.today} />
                 </div>
                 <p className="text-body-sm-regular text-tertiary">{facts.filter(Boolean).join(" · ")}</p>
-<<<<<<< HEAD
                 {deal && dealPath && (
                   <Link href={dealPath} className="self-start text-body-sm-regular text-secondary hover:underline">
                     {t("budgets.from_deal", { deal: deal.name })}
                   </Link>
-=======
+                )}
                 {budget.finished_on && !isActive && (
                   <p className="text-body-sm-medium text-primary">
                     {t("budget_actions.finished_on", { date: formatDay(budget.finished_on) })}
@@ -425,7 +398,6 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                   <p className="max-w-prose text-body-sm-regular break-words whitespace-pre-wrap text-secondary">
                     {[t("budget_actions.nothing_more"), budget.nothing_more_note].filter(Boolean).join(": ")}
                   </p>
->>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
                 )}
                 {budget.note && (
                   <p className="mt-1 max-w-prose text-body-sm-regular break-words whitespace-pre-wrap text-secondary">
@@ -437,20 +409,10 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                 )}
               </div>
               <div ref={tabsRef}>
-                <Tabs
-                  variant="contained"
-                  stretch="auto"
-                  value={tabs.includes(tab) ? tab : "left"}
-                  onValueChange={(value) => setTab(value as TTab)}
-                >
+                <Tabs variant="contained" stretch="auto" value={tab} onValueChange={(value) => setTab(value as TTab)}>
                   <TabsList aria-label={t("budgets.tabs.label")}>
-<<<<<<< HEAD
                     {tabs.map((value) => (
-                      <Tab key={value} value={value} label={t(OTHER_TAB_LABELS[value] ?? `budgets.tabs.${value}`)} />
-=======
-                    {TABS.filter((value) => value !== "profit" || seesAll).map((value) => (
                       <Tab key={value} value={value} label={t(TAB_LABELS[value] ?? `budgets.tabs.${value}`)} />
->>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
                     ))}
                   </TabsList>
                   {hasMonth && every && period && (
@@ -489,7 +451,11 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                         <BudgetTime workspaceSlug={workspaceSlug} budget={budget} changes={changes} />
                       </div>
                     </TabsPanel>
-<<<<<<< HEAD
+                    <TabsPanel value="expenses">
+                      <div className="pt-6">
+                        <BudgetExpenses key={budget.id} workspaceSlug={workspaceSlug} budget={budget} />
+                      </div>
+                    </TabsPanel>
                     {canInvoice && (
                       <TabsPanel value="invoices">
                         <div className="pt-6">
@@ -497,12 +463,10 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                             workspaceSlug={workspaceSlug}
                             budgetId={budgetId}
                             onMake={() => setOpen("invoice")}
-=======
-                    <TabsPanel value="expenses">
-                      <div className="pt-6">
-                        <BudgetExpenses key={budget.id} workspaceSlug={workspaceSlug} budget={budget} />
-                      </div>
-                    </TabsPanel>
+                          />
+                        </div>
+                      </TabsPanel>
+                    )}
                     {seesAll && (
                       <TabsPanel value="profit">
                         <div className="pt-6">
@@ -512,7 +476,6 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                             budget={budget}
                             isAll={showsAllMonths}
                             onShowAll={setShowsAllMonths}
->>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
                           />
                         </div>
                       </TabsPanel>
@@ -541,7 +504,6 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                 onSaved={show}
                 onClose={() => setOpen(undefined)}
               />
-<<<<<<< HEAD
               {canInvoice && (
                 <NewInvoiceWizard
                   workspaceSlug={workspaceSlug}
@@ -550,7 +512,6 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                   onClose={() => setOpen(undefined)}
                 />
               )}
-=======
               <FinishDialog
                 isOpen={open === "finish"}
                 workspaceSlug={workspaceSlug}
@@ -559,7 +520,6 @@ export const BudgetPage = observer(function BudgetPage(props: { workspaceSlug: s
                 onSaved={show}
                 onClose={() => setOpen(undefined)}
               />
->>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
               <LineQuestionDialog question={changes.question} currency={budget.currency} />
             </>
           ) : isMissing ? (

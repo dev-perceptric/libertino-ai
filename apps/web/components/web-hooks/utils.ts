@@ -20,13 +20,10 @@ export const WEBHOOK_RECORDS = [
   "placeholder",
   "time_off",
   "budget",
-<<<<<<< HEAD
   "invoice",
   "time_entry",
   "time_week",
-=======
   "expense",
->>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
 ] as const;
 
 /** Every record, also the ones a later version adds. */

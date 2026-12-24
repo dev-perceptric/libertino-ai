@@ -399,7 +399,7 @@ export function DraftLines({ draft }: { draft: TDraft }) {
       <ConfirmDialog
         isOpen={open === "remove"}
         title={t("invoices.edit.remove_title")}
-        content={t(removed?.budget_id ? "invoices.edit.remove_hours" : "invoices.edit.remove_typed")}
+        content={t(`invoices.edit.remove_${removed?.is_expense ? "expense" : removed?.budget_id ? "hours" : "typed"}`)}
         primaryButtonText={{ loading: t("client_portal.common.removing"), default: t("invoices.edit.remove") }}
         secondaryButtonText={t("client_portal.common.cancel")}
         isSubmitting={isRemoving}

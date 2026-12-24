@@ -147,7 +147,9 @@ function LineForm({ draft, line, onClose }: TFormProps) {
     <DialogForm
       title={t(line ? "invoices.edit.edit_line" : "invoices.edit.add_line")}
       description={
-        line?.budget_id ? t(line.is_hours ? "invoices.edit.hours_fixed" : "invoices.edit.part_fixed") : undefined
+        line?.budget_id
+          ? t(`invoices.edit.${line.is_hours ? "hours" : line.is_expense ? "expense" : "part"}_fixed`)
+          : undefined
       }
       submitLabel={t("invoices.edit.line_saved")}
       isSaving={isSaving}
@@ -187,7 +189,7 @@ function LineForm({ draft, line, onClose }: TFormProps) {
         renderNumber(
           "amount",
           `${t("invoices.document.amount")} (${invoice.currency})`,
-          line.is_hours && line.is_custom
+          (line.is_hours || line.is_expense) && line.is_custom
             ? t("invoices.edit.usual", { amount: formatMoney(line.usual, invoice.currency) })
             : undefined
         )

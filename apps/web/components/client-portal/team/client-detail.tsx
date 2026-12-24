@@ -53,14 +53,10 @@ import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useClients } from "@/hooks/use-clients";
-<<<<<<< HEAD
 import { useCanSeeDeals } from "@/hooks/use-deals";
 import { useInvoiceAccess } from "@/hooks/use-invoices";
 import { useIsModuleOn } from "@/hooks/use-modules";
 import { useMoneyAccess } from "@/hooks/use-money-access";
-=======
-import { useIsModuleOn } from "@/hooks/use-modules";
->>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
 // services
 import { ClientsService } from "@/services/client-portal";
 // local imports
@@ -80,9 +76,8 @@ import { InviteWizard } from "./invite-wizard";
 
 const clientsService = new ClientsService();
 
-<<<<<<< HEAD
 /** In the order of the page. The ones about money only show to people who see amounts. */
-const TABS = ["overview", "requests", "deals", "budgets", "billing", "files", "people", "details"] as const;
+const TABS = ["overview", "requests", "deals", "budgets", "expenses", "billing", "files", "people", "details"] as const;
 type TClientTab = (typeof TABS)[number];
 
 const TAB_LABELS: Readonly<Record<TClientTab, string>> = {
@@ -90,15 +85,12 @@ const TAB_LABELS: Readonly<Record<TClientTab, string>> = {
   requests: "client_portal.requests.title",
   deals: "deals.title",
   budgets: "budgets.title",
+  expenses: "expenses.title",
   billing: "billing_settings.client.tab",
   files: "client_portal.files.title",
   people: "client_portal.people.title",
   details: "contacts.client.tabs.details",
 };
-=======
-const LINKED_TABS = ["people", "expenses"] as const;
-type TClientTab = "requests" | "files" | (typeof LINKED_TABS)[number];
->>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
 
 const ClientFiles = observer(function ClientFiles(props: { workspaceSlug: string; clientId: string }) {
   const { workspaceSlug, clientId } = props;
@@ -139,13 +131,8 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   const [openModal, setOpenModal] = useState<"edit" | "invite" | "delete" | "refused" | "archive" | null>(null);
   const [refusal, setRefusal] = useState<TDeleteRefusal>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-<<<<<<< HEAD
   const [isAddingContact, setIsAddingContact] = useState(false);
-=======
   const [isAddingExpense, setIsAddingExpense] = useState(false);
-  const askedTab = useSearchParams().get("tab");
-  const [pickedTab, setTab] = useState<TClientTab>(LINKED_TABS.find((value) => value === askedTab) ?? "requests");
->>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
   // router
   const router = useAppRouter();
   // The tab is part of the address, so a link can point to it
@@ -160,8 +147,6 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   const client = clients?.find((row) => row.id === clientId);
   const { t } = useTranslation();
   // derived values
-  const isBudgetsOn = useIsModuleOn(workspaceSlug, "budgets");
-  const tab = pickedTab === "expenses" && !isBudgetsOn ? "requests" : pickedTab;
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
   const canView = isAdmin || allowPermissions([EUserPermissions.MEMBER], EUserPermissionsLevel.WORKSPACE);
 
@@ -174,6 +159,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
     overview: !seesSome,
     deals: !canSeeDeals,
     budgets: !seesSome || !isBudgetsOn,
+    expenses: !isBudgetsOn,
     billing: !hasBilling,
     details: !seesSome,
   };
@@ -478,16 +464,9 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
               <BudgetOffer workspaceSlug={workspaceSlug} client={client} onCreated={() => void mutate()} />
               <Tabs variant="underline" value={tab} onValueChange={(value) => setTab(value as TClientTab)}>
                 <TabsList aria-label={client.name}>
-<<<<<<< HEAD
                   {tabs.map((value) => (
                     <Tab key={value} value={value} label={t(TAB_LABELS[value])} />
                   ))}
-=======
-                  <Tab value="requests" label={t("client_portal.requests.title")} />
-                  <Tab value="files" label={t("client_portal.files.title")} />
-                  {isBudgetsOn && <Tab value="expenses" label={t("expenses.title")} />}
-                  <Tab value="people" label={t("client_portal.people.title")} />
->>>>>>> fd4b607ebcfc0ecc5f634084fa5cb978b5c4792a
                 </TabsList>
                 {!isHidden.overview && (
                   // A note that isn't saved yet waits there while someone looks at another tab

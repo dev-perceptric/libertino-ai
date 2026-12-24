@@ -6,7 +6,17 @@
 
 import pytest
 
-from plane.db.models import Budget, BudgetWarning, Expense, Service, TimeEntry, WorkItemService
+from plane.db.models import (
+    Budget,
+    BudgetWarning,
+    Expense,
+    Invoice,
+    InvoiceLine,
+    InvoiceTime,
+    Service,
+    TimeEntry,
+    WorkItemService,
+)
 from plane.tests.contract.app.budget.conftest import HOUR, Person
 from plane.tests.northside import at_once
 
@@ -115,11 +125,14 @@ class TestALine:
         assert admin.refused("post", path, {"budget_id": done["id"]})[0] == "Both budgets need to be open."
         assert "Pick another one" in admin.refused("post", path, {"budget_id": website["id"]})[0]
         other = {"budget_id": admin.make_budget([DESIGN], project_id=str(web.id))["id"]}
-        invoices.on_lines[_line(website)] = "10"
-        assert admin.refused("post", path, other)[0] == "This line is on an invoice, so it stays here."
-        invoices.on_lines.clear()
         expense = spent(website, 50, _line(website))
-        invoices.on_expenses[str(expense.id)] = "50"
+        draft = Invoice.objects.create(workspace=web.workspace, client=bakery, currency="USD")
+        row = InvoiceLine.objects.create(invoice=draft)
+        InvoiceTime.objects.create(line=row, service_id=_line(website), expense=expense)
+        text = "This is on a draft invoice for Bakery. Take it off the draft first."
+        assert admin.refused("post", path, other)[0] == text
+        draft.delete()
+        invoices.expense(expense.id)
         assert admin.refused("post", path, other)[0] == "This line is on an invoice, so it stays here."
         Budget.objects.filter(pk=website["id"]).update(state="finished")
         assert admin.refused("post", path, other)[0] == "Both budgets need to be open."
@@ -217,8 +230,8 @@ class TestSomeOfIt:
 
     def test_what_is_on_an_invoice(self, admin, website, phase_two, invoices, spent):
         entry, expense = TimeEntry.objects.get(service=_line(website)), spent(website, 50)
-        invoices.on_lines[_line(website)] = "10"
-        invoices.on_expenses[str(expense.id)] = "50"
+        invoices.expense(expense.id)
+        invoices.line(_line(website), 1000, minutes=10 * HOUR, entry=entry)
         for data in ({"entry_ids": [str(entry.id)]}, {"expense_ids": [str(expense.id)]}):
             text, field = admin.refused("post", _some(website), {"service_id": _line(phase_two), **data})
             assert ("on an invoice" in text, field) == (True, next(iter(data)))

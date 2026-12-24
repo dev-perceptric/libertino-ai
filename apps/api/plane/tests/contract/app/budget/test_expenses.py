@@ -316,7 +316,7 @@ class TestWhenItCannotChange:
         saved = _add(admin, budget)
         path = f"expenses/{saved['id']}/"
         assert saved["state"] == "to_bill"
-        invoices.on_expenses[saved["id"]] = "500"
+        invoices.expense(saved["id"])
         text = "This expense is on an invoice, so it can't change anymore."
         assert admin.refused("patch", path, {"text": "x"})[0] == text
         assert admin.refused("delete", path)[0] == text

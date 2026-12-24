@@ -11,6 +11,8 @@
     "open": {
       "timers": "{count, plural, other {#件}}のタイマーが動いています",
       "expenses": "{count, plural, other {#件}}の経費がまだ請求されていません",
+      "money": "まだ請求していない作業",
+      "hours_to_approve": "{count, plural, other {#件}}の時間記録が承認待ちです",
       "other": "{count, plural, other {#件}}の確認が必要です"
     },
     "finish_about": "完了すると、時間や経費を追加できなくなります。必要なときにいつでも再開できます。",

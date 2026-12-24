@@ -11,6 +11,8 @@
     "open": {
       "timers": "{count, plural, one {# timer is} other {# timers are}} running",
       "expenses": "{count, plural, one {# expense isn't} other {# expenses aren't}} billed yet",
+      "money": "Work that isn't invoiced yet",
+      "hours_to_approve": "{count, plural, one {# time entry still waits} other {# time entries still wait}} for approval",
       "other": "{count, plural, one {# thing needs} other {# things need}} a look"
     },
     "finish_about": "Nobody can add time or expenses after this. You can reopen it whenever you need to.",

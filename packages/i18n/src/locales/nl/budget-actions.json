@@ -11,6 +11,8 @@
     "open": {
       "timers": "{count, plural, one {# timer loopt} other {# timers lopen}}",
       "expenses": "{count, plural, one {# uitgave is} other {# uitgaven zijn}} nog niet gefactureerd",
+      "money": "Werk dat nog niet gefactureerd is",
+      "hours_to_approve": "{count, plural, one {# urenregel wacht} other {# urenregels wachten}} nog op goedkeuring",
       "other": "{count, plural, one {# punt vraagt} other {# punten vragen}} nog aandacht"
     },
     "finish_about": "Hierna kan niemand nog tijd of uitgaven toevoegen. Je kunt het heropenen wanneer je wilt.",

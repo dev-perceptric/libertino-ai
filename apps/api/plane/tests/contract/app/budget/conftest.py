@@ -4,16 +4,28 @@
 
 # Python imports
 from decimal import Decimal
-from uuid import UUID
 
 import pytest
 
 # It keeps the clock it finds when it loads. In a test with ``clock`` that would be the stopped one, for good
 import rest_framework.throttling  # noqa: F401
+from django.utils import timezone
 from freezegun import freeze_time
 from rest_framework.test import APIClient
 
-from plane.db.models import ClientCompany, ClientCompanyProject, ClientWorkItem, Expense, Issue, PersonCost, TimeEntry
+from plane.db.models import (
+    ClientCompany,
+    ClientCompanyProject,
+    ClientWorkItem,
+    Expense,
+    Invoice,
+    InvoiceLine,
+    InvoiceTime,
+    Issue,
+    PersonCost,
+    Service,
+    TimeEntry,
+)
 from plane.tests.factories import (
     ProjectFactory,
     ProjectMemberFactory,
@@ -21,7 +33,7 @@ from plane.tests.factories import (
     WorkspaceFactory,
     WorkspaceMemberFactory,
 )
-from plane.utils import registry
+from plane.utils.budget import price_of
 from plane.utils.modules import turn_on
 
 BASE = "/api/workspaces/northside"
@@ -218,23 +230,37 @@ def spent(ws):
 
 
 class Invoices:
-    """Stands in for Billing. What's in here is on an invoice: the id of a line or an expense, and the amount."""
+    """Puts budget lines and expenses on invoices that went out."""
 
-    on_lines, on_expenses = {}, {}
+    def line(self, line_id, amount, minutes=0, month=None, entry=None):
+        """An hours line also says how many minutes that was, at today's price."""
+        line = Service.objects.get(pk=line_id)
+        price = price_of(line) if minutes else None
+        return self._send(line.budget, amount, month, service=line, entry=entry, minutes=minutes, price=price)
 
-    def lines(self, ids):
-        return {UUID(key): Decimal(amount) for key, amount in self.on_lines.items() if UUID(key) in ids}
+    def expense(self, expense_id):
+        expense = Expense.objects.get(pk=expense_id)
+        amount = expense.billable_amount or 50
+        return self._send(expense.budget, amount, None, service=expense.service, expense=expense)
 
-    def expenses(self, ids):
-        return {UUID(key): Decimal(amount) for key, amount in self.on_expenses.items() if UUID(key) in ids}
+    @staticmethod
+    def _send(budget, amount, month, **row):
+        amounts = {"usual": Decimal(amount), "amount": Decimal(amount)}
+        invoice = Invoice.objects.create(workspace=budget.workspace, client=budget.client, currency=budget.currency)
+        group_by = "line" if row.get("minutes") else ""
+        line = InvoiceLine.objects.create(
+            invoice=invoice, budget=budget, service=row["service"], month=month, group_by=group_by, **amounts
+        )
+        InvoiceTime.objects.create(line=line, **row, **amounts)
+        invoice.sent_at, invoice.state = timezone.now(), "sent"
+        invoice.save()
+        return invoice
 
 
 @pytest.fixture
-def invoices(monkeypatch):
-    monkeypatch.setattr(registry, "INVOICED", ["plane.tests.contract.app.budget.conftest.Invoices"])
-    monkeypatch.setattr(Invoices, "on_lines", {})
-    monkeypatch.setattr(Invoices, "on_expenses", {})
-    return Invoices
+def invoices(ws):
+    turn_on(ws, "billing")
+    return Invoices()
 
 
 @pytest.fixture

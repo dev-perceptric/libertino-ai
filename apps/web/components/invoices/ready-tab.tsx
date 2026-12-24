@@ -69,6 +69,7 @@ function ReadyClient(props: {
   const describe = ({ key, month, minutes }: TReadyClient["budgets"][number]["choices"][number]) => {
     if (key === "month" && month) return formatMonth(month);
     if (key === "hours") return t("invoices.ready.hours", { hours: formatDuration(minutes) });
+    if (key === "expenses") return t("expenses.title");
     return t(key === "part" ? "invoices.ready.part" : "invoices.ready.rest");
   };
 

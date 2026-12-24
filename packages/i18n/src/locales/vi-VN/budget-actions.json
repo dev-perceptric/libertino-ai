@@ -11,6 +11,8 @@
     "open": {
       "timers": "{count, plural, other {# bộ đếm giờ}} đang chạy",
       "expenses": "{count, plural, other {# khoản chi}} chưa được tính tiền",
+      "money": "Công việc chưa xuất hóa đơn",
+      "hours_to_approve": "{count, plural, other {# mục thời gian}} vẫn đang chờ duyệt",
       "other": "{count, plural, other {# mục}} cần xem lại"
     },
     "finish_about": "Sau đó không ai có thể thêm thời gian hay chi phí. Bạn có thể mở lại bất cứ khi nào cần.",

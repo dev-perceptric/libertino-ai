@@ -11,6 +11,8 @@
     "open": {
       "timers": "{count, plural, other {# 個計時器}}正在執行",
       "expenses": "{count, plural, other {# 筆支出}}尚未計費",
+      "money": "尚未開立發票的工作",
+      "hours_to_approve": "{count, plural, other {# 筆工時記錄}}仍在等待核准",
       "other": "{count, plural, other {# 項內容}}需要查看"
     },
     "finish_about": "完成後，任何人都不能再新增工時或支出。您可以隨時重新開啟。",
