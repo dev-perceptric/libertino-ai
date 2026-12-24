@@ -96,6 +96,12 @@ def _row(invoice, live, stand, money, today) -> dict:
     }
 
 
+def without_credit(content, money) -> dict:
+    """A draft for this reader. Its credit can come from invoices they can't open, so then it says no amount."""
+    hidden = () if money.sees_all else ("credit_used", "to_pay")
+    return {name: value for name, value in content.items() if name not in hidden}
+
+
 def invoice_data(invoice, money, today) -> dict:
     """All of one invoice. A draft follows its hours."""
     settings = billing_settings(invoice.workspace)
@@ -123,12 +129,14 @@ def invoice_data(invoice, money, today) -> dict:
         "note": invoice.note,
         "shows_hours": invoice.shows_hours,
         "uses_credit": invoice.uses_credit,
+        # Whether credit comes off when it's sent. Also for who can't read how much
+        "may_use_credit": not invoice.sent_at and "credit_used" in content,
         # It can come from invoices they can't open
         "client_credit": amount_text(credit_of(invoice.client_id, invoice.currency), invoice.currency)
         if money.sees_all
         else None,
         "paid_on": invoice.paid_on.isoformat() if invoice.paid_on else None,
-        "content": content,
+        "content": content if invoice.sent_at else without_credit(content, money),
         "style": invoice_style(invoice),
         "lines": [line_data(line, invoice.currency, left.get(line.line.id)) for line in live.lines],
         "budgets": _budgets_data(invoice, live),

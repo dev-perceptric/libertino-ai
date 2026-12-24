@@ -125,9 +125,15 @@
       "time_entry": "Timp",
       "time_week": "Săptămâni de ore",
       "clock": "Ceas",
-      "invoice": "Facturi"
+      "invoice": "Facturi",
+      "proposal": "Oferte"
     },
     "when": {
+      "proposal": {
+        "opened": "Un client deschide o ofertă",
+        "accepted": "Un client acceptă o ofertă",
+        "declined": "Un client refuză o ofertă"
+      },
       "work_item": {
         "created": "Este creată o activitate",
         "changed": "O activitate se modifică",
@@ -537,7 +543,7 @@
       "count": "Câte sunt",
       "new_item": "Activitatea creată la un pas anterior",
       "new_item_link": "Link către acea activitate",
-      "number": "Numărul facturii",
+      "number": "Număr",
       "total": "Total",
       "left": "Rămas de plată"
     },

@@ -15,6 +15,7 @@ export function useSidebarMenu(): TSidebarMenuItem[] {
     coreSidebarMenuLinks.authentication,
     coreSidebarMenuLinks.workspace,
     coreSidebarMenuLinks.ai,
+    coreSidebarMenuLinks.payments,
     coreSidebarMenuLinks.image,
   ];
 }

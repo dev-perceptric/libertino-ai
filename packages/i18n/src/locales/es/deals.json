@@ -217,6 +217,7 @@
     "tabs": {
       "label": "Partes de esta oportunidad",
       "services": "Servicios",
+      "proposal": "Propuesta",
       "notes": "Notas",
       "activity": "Actividad"
     },

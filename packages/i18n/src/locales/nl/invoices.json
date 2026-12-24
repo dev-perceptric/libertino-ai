@@ -322,7 +322,7 @@
       "refund": "Terugbetalen",
       "refund_hint": "Je maakt het zelf aan ze over.",
       "credit": "Bewaren voor hun volgende factuur",
-      "credit_hint": "We onthouden het bedrag. Voorlopig haal je het zelf van hun volgende factuur af."
+      "credit_hint": "We halen het van hun volgende factuur af."
     },
     "sent": {
       "sent": "Verstuurd",

@@ -117,7 +117,7 @@ class TestTheStatement:
         assert self.match(admin, *lines) == {
             "lines": [
                 {
-                    **{"index": 1, "is_recorded": False},
+                    **{"index": 1, "nth": 1, "is_recorded": False},
                     "matches": [
                         {
                             **{"invoice_id": str(invoice.id), "number": "INV-0001", "client_name": "Bakery"},
@@ -125,7 +125,7 @@ class TestTheStatement:
                         }
                     ],
                 },
-                {"index": 3, "is_recorded": False, "matches": []},
+                {"index": 3, "nth": 1, "is_recorded": False, "matches": []},
             ],
             "skipped": 2,
         }
@@ -142,7 +142,7 @@ class TestTheStatement:
         assert admin.ok("post", BULK, {"payments": payments}) == {"recorded": 2, "failed": []}
         assert where(first) == where(second) == ("0.00", "paid")
         assert self.match(admin, {**row, "text": "inv-0001  INV-0002"})["lines"] == [
-            {"index": 0, "is_recorded": True, "matches": []}
+            {"index": 0, "nth": 1, "is_recorded": True, "matches": []}
         ]
         # A page that was open since before
         text = "This line was recorded already."
@@ -151,6 +151,22 @@ class TestTheStatement:
         assert Payment.objects.count() == 2
         admin.ok("delete", f"invoices/{first.id}/payments/{Payment.objects.get(invoice=first).id}/")
         assert admin.ok("post", BULK, {"payments": payments[:1]})["recorded"] == 1
+
+    def test_two_equal_lines(self, admin, sent_invoice):
+        """Someone paid the same twice on one day. Their bank writes that down twice."""
+        invoices = [sent_invoice(total="500") for _ in range(2)]
+        lines = [typed("500", "Bakery BV"), typed("-3", "Costs"), typed("500", "bakery  bv")]
+        rows = self.match(admin, *lines)["lines"]
+        assert [(row["index"], row["nth"], row["is_recorded"]) for row in rows] == [(0, 1, False), (2, 2, False)]
+        payments = [
+            picked(invoice, "500", {**lines[row["index"]], "nth": row["nth"]}) for invoice, row in zip(invoices, rows)
+        ]
+        assert admin.ok("post", BULK, {"payments": payments}) == {"recorded": 2, "failed": []}
+        assert [where(invoice) for invoice in invoices] == [("0.00", "paid")] * 2
+        assert [row["is_recorded"] for row in self.match(admin, *lines)["lines"]] == [True, True]
+        assert admin.ok("post", BULK, {"payments": payments})["recorded"] == 0
+        # The third is new
+        assert [row["is_recorded"] for row in self.match(admin, *lines, lines[0])["lines"]] == [True, True, False]
 
     def test_one_bad_line_does_not_stop_the_others(self, admin, sent_invoice):
         invoice = sent_invoice()
@@ -201,3 +217,15 @@ class TestTheStatement:
         answers = at_once(*[lambda: Person(admin.user).ok("post", BULK, data)] * 2)
         assert sorted(answer["recorded"] for answer in answers) == [0, 1], answers
         assert Invoice.objects.get(pk=invoice.pk).state == "partly_paid"
+
+    @pytest.mark.django_db(transaction=True)
+    def test_one_line_for_two_clients_at_once(self, admin, sent_invoice, make_client):
+        with_details(lumen := make_client("Lumen"))
+        row = typed("500", "Deposit")
+        jobs = [
+            lambda invoice=invoice: Person(admin.user).ok("post", BULK, {"payments": [picked(invoice, "500", row)]})
+            for invoice in (sent_invoice(total="500"), sent_invoice(lumen, total="500"))
+        ]
+        answers = at_once(*jobs)
+        assert sorted(answer["recorded"] for answer in answers) == [0, 1], answers
+        assert Payment.objects.get().amount == 500

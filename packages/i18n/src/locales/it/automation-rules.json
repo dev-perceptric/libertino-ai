@@ -125,9 +125,15 @@
       "time_entry": "Tempo",
       "time_week": "Settimane di ore",
       "clock": "Orologio",
-      "invoice": "Fatture"
+      "invoice": "Fatture",
+      "proposal": "Proposte"
     },
     "when": {
+      "proposal": {
+        "opened": "Un cliente apre una proposta",
+        "accepted": "Un cliente accetta una proposta",
+        "declined": "Un cliente rifiuta una proposta"
+      },
       "work_item": {
         "created": "Viene creato un elemento di lavoro",
         "changed": "Un elemento di lavoro cambia",
@@ -537,7 +543,7 @@
       "count": "Quanti sono",
       "new_item": "L’elemento di lavoro creato in un passaggio precedente",
       "new_item_link": "Link a quell’elemento di lavoro",
-      "number": "Numero della fattura",
+      "number": "Numero",
       "total": "Totale",
       "left": "Da pagare"
     },

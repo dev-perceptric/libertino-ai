@@ -8,12 +8,16 @@
     "to_pay_by": "{amount}, thanh toán trước {date}",
     "to_pay": "Còn phải trả {amount}",
     "late_by": "{amount}, đã đến hạn ngày {date}",
+    "on_its_way": "{amount} đang trên đường",
+    "on_hold": "Một phần khoản thanh toán của bạn đã được trả lại",
     "states": {
       "to_pay": "Cần thanh toán",
       "partly_paid": "Đã trả một phần",
       "paid": "Đã thanh toán",
       "credited": "Đã ghi có",
-      "late": "Trễ hạn"
+      "late": "Trễ hạn",
+      "on_its_way": "Đang trên đường",
+      "refund": "Hoàn tiền"
     },
     "paid": "Đã thanh toán. Xin cảm ơn.",
     "credited": "Đã được ghi có nên không cần thanh toán.",

@@ -2,6 +2,7 @@
   "dashboards": {
     "title": "Dashboards",
     "ready_made": "Overzicht van je bureau",
+    "ready_made_money": "Geld",
     "new": "Nieuw dashboard",
     "edit": "Bewerken",
     "done": "Klaar",
@@ -16,18 +17,38 @@
       "late": "Werkitems die te laat zijn",
       "done": "Deze maand afgerond",
       "hours": "Uren deze maand",
-      "worth": "Waarde van declarabele tijd deze maand"
+      "worth": "Waarde van declarabele tijd deze maand",
+      "earned": "Deze maand verdiend",
+      "invoiced": "Deze maand gefactureerd",
+      "to_invoice": "Klaar om te factureren",
+      "unpaid": "Nog te betalen",
+      "overdue": "Te late betalingen",
+      "busy": "Deel van de tijd dat deze maand is gefactureerd",
+      "hours_left": "Geplande uren over",
+      "attention": "Budgetten die aandacht vragen",
+      "open_deals": "Open deals"
+    },
+    "group": {
+      "work": "Werk",
+      "time": "Tijd",
+      "money": "Geld"
     },
     "by": {
       "client": "per klant",
       "person": "per persoon",
       "project": "per project",
-      "status": "per status"
+      "status": "per status",
+      "budget": "per budget"
     },
     "by_week": {
       "done": "Afgeronde werkitems per week",
       "hours": "Uren per week",
-      "worth": "Waarde van declarabele tijd per week"
+      "worth": "Waarde van declarabele tijd per week",
+      "busy": "Gefactureerd deel van de tijd per week"
+    },
+    "by_month": {
+      "earned": "Verdiend per maand",
+      "invoiced": "Gefactureerd per maand"
     },
     "split": {
       "none": "Eén getal",
@@ -35,7 +56,9 @@
       "person": "Persoon",
       "project": "Project",
       "status": "Status",
-      "week": "Week"
+      "week": "Week",
+      "budget": "Budget",
+      "month": "Maand"
     },
     "kind": {
       "bars": "Balken",
@@ -80,7 +103,8 @@
       "title": "{name} verwijderen?",
       "description": "Het verdwijnt voor je hele team. Je kunt dit niet ongedaan maken.",
       "last": "Het verdwijnt voor je hele team. Dit is je laatste dashboard, dus je krijgt het kant-en-klare dashboard terug.",
-      "failed": "Het dashboard is niet verwijderd"
+      "failed": "Het dashboard is niet verwijderd",
+      "money": "Het verdwijnt voor je hele team en komt niet vanzelf terug."
     },
     "nobody": "Niet toegewezen",
     "others": "{count, plural, one {# andere} other {# andere}}",
@@ -89,11 +113,15 @@
     "earlier": "{count, plural, one {# eerdere datum staat er niet bij.} other {# eerdere datums staan er niet bij.}} In een lijngrafiek passen ze allemaal.",
     "too_long": "Dat zijn te veel datums voor één grafiek. Kies week of maand, of een kortere periode.",
     "behind": "{name}: {value}. Bekijk wat erachter zit",
+    "billed_time": "Gefactureerde uren",
     "nothing": "Er is nu niets om te tonen.",
     "in_period": {
       "done": "Afgeronde werkitems",
       "hours": "Uren",
-      "worth": "Waarde van declarabele tijd"
+      "worth": "Waarde van declarabele tijd",
+      "earned": "Verdiend",
+      "invoiced": "Gefactureerd",
+      "busy": "Gefactureerd deel van de tijd"
     },
     "bar": {
       "title": "Periode en filters",
@@ -117,11 +145,16 @@
       "was": "Het was {before}, {days}"
     },
     "ignored": {
-      "period": "Zoals het nu is",
+      "period": "Stand van vandaag",
       "compare": "Dit kun je niet met een andere periode vergelijken.",
       "client": "Dit rapport kun je niet op klant filteren.",
       "project": "Dit rapport kun je niet op project filteren.",
       "person": "Dit rapport kun je niet op persoon filteren."
+    },
+    "ignored_number": {
+      "client": "Dit cijfer kun je niet op klant filteren.",
+      "project": "Dit cijfer kun je niet op project filteren.",
+      "person": "Dit cijfer kun je niet op persoon filteren."
     },
     "report": {
       "title": "Rapport",

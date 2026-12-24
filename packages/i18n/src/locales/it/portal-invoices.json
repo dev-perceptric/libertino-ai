@@ -8,12 +8,16 @@
     "to_pay_by": "{amount}, da pagare entro il {date}",
     "to_pay": "{amount} da pagare",
     "late_by": "{amount}, scadenza il {date}",
+    "on_its_way": "{amount} in arrivo",
+    "on_hold": "Una parte del Suo pagamento è stata restituita",
     "states": {
       "to_pay": "Da pagare",
       "partly_paid": "Pagata in parte",
       "paid": "Pagata",
       "credited": "Stornata",
-      "late": "In ritardo"
+      "late": "In ritardo",
+      "on_its_way": "In arrivo",
+      "refund": "Rimborso"
     },
     "paid": "Pagata. Grazie.",
     "credited": "Stornata, quindi non c'è nulla da pagare.",

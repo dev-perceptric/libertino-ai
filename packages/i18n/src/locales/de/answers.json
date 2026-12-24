@@ -1,0 +1,183 @@
+{
+  "answers": {
+    "title": "Schnelle Antworten",
+    "group": {
+      "money": "Geld",
+      "clients": "Kunden und Arbeit",
+      "team": "Team"
+    },
+    "question": {
+      "budgets": "Bei welchen Budgets wird es eng?",
+      "ready": "Was können wir heute abrechnen?",
+      "owes": "Wer hat noch nicht bezahlt, und seit wann?",
+      "longer": "Welche Projekte haben länger gedauert als geplant?",
+      "client_hours": "Wohin sind die Stunden eines Kunden geflossen?",
+      "client_work": "Was haben wir diesen Monat für einen Kunden gemacht?",
+      "workload": "Wer hat zu viel oder zu wenig zu tun?",
+      "billed": "Wie viel unserer Zeit wird berechnet?",
+      "missing": "Wessen Stunden fehlen?",
+      "own_time": "Wohin geht unsere eigene Zeit?"
+    },
+    "sentence": {
+      "budgets": {
+        "over": "{count, plural, one {# Budget braucht} other {# Budgets brauchen}} einen Blick. {name} liegt {hours} darüber.",
+        "over_amount": "{count, plural, one {# Budget braucht} other {# Budgets brauchen}} einen Blick. {name} liegt {amount} darüber.",
+        "nearly": "{count, plural, one {# Budget braucht} other {# Budgets brauchen}} einen Blick. {name} ist fast aufgebraucht.",
+        "past_end": "{count, plural, one {# Budget braucht} other {# Budgets brauchen}} einen Blick. {name} endete am {date} und ist noch nicht abgeschlossen.",
+        "fine": "Bei allen Budgets ist alles in Ordnung.",
+        "no_budgets": "Im Moment läuft kein Budget."
+      },
+      "ready": {
+        "some": "Sie können heute {amount} abrechnen, für {count, plural, one {# Kunden} other {# Kunden}}.",
+        "none": "Im Moment gibt es nichts abzurechnen."
+      },
+      "owes": {
+        "late": "{count, plural, one {# Rechnung ist} other {# Rechnungen sind}} überfällig, zusammen {amount}. Die älteste ist von {client}, seit {days, plural, one {# Tag} other {# Tagen}} überfällig.",
+        "on_time": "{amount} stehen noch aus, und nichts ist überfällig.",
+        "none": "Alle haben bezahlt.",
+        "no_invoices": "Es ist noch keine Rechnung rausgegangen."
+      },
+      "longer": {
+        "some": "{count, plural, one {# Projekt hat} other {# Projekte haben}} länger gedauert als geplant. {name} lag {hours} darüber.",
+        "no_plans": "Keines Ihrer Budgets hat bisher geplante Stunden, deshalb gibt es nichts zu vergleichen.",
+        "none": "Kein Projekt hat länger gedauert als geplant."
+      },
+      "client_hours": {
+        "some": "{client} hat {hours} gebraucht. Das meiste ging in {name}: {most}.",
+        "none": "Für {client} hat in diesem Zeitraum niemand Zeit erfasst."
+      },
+      "client_work": {
+        "some": "Sie haben {count, plural, one {# Arbeitselement} other {# Arbeitselemente}} für {client} abgeschlossen, in {hours}.",
+        "none": "Für {client} wurde in diesem Zeitraum nichts abgeschlossen."
+      },
+      "workload": {
+        "both": "{over_count, plural, =1 {{over} hat {over_hours} zu viel.} other {# Personen haben zu viel. Am meisten hat {over}: {over_hours}.}} {free_count, plural, =1 {{free} hat {free_hours} frei.} other {# Personen haben freie Zeit. Am meisten hat {free}: {free_hours}.}}",
+        "over": "{over_count, plural, =1 {{over} hat {over_hours} zu viel.} other {# Personen haben zu viel. Am meisten hat {over}: {over_hours}.}}",
+        "free": "{free_count, plural, =1 {{free} hat {free_hours} frei.} other {# Personen haben freie Zeit. Am meisten hat {free}: {free_hours}.}}",
+        "fine": "Die Stunden passen bei allen."
+      },
+      "billed": {
+        "team": "Zusammen haben Sie {billed} von {room} berechnet, das sind {percent} Prozent.",
+        "own": "Sie haben {billed} von Ihren {room} berechnet, das sind {percent} Prozent.",
+        "no_room": "Legen Sie zuerst Arbeitszeiten fest, dann sehen Sie, wie viel davon berechnet wird.",
+        "no_days": "In diesem Zeitraum gibt es noch keine Arbeitstage."
+      },
+      "missing": {
+        "some": "Bei {count, plural, one {# Person} other {# Personen}} fehlen Stunden für {first} bis {last}, zusammen {hours}.",
+        "none": "Alle Stunden sind erfasst.",
+        "no_room": "Legen Sie zuerst Arbeitszeiten fest, dann sehen Sie, wessen Stunden fehlen.",
+        "no_days": "In diesem Zeitraum gibt es noch keine Arbeitstage."
+      },
+      "own_time": {
+        "some": "{hours} gingen in Ihre eigene Arbeit, {percent} Prozent aller erfassten Stunden. Das meiste ging in {name}.",
+        "none": "Alle Ihre Stunden gingen an Kunden.",
+        "no_time": "In diesem Zeitraum hat niemand Zeit erfasst."
+      }
+    },
+    "note": {
+      "waiting": "{hours} warten noch auf Genehmigung und zählen deshalb nicht zu Ihrem Verdienst.",
+      "no_budget": "{hours} für Kunden sind noch keinem Budget zugeordnet und haben hier deshalb nichts eingebracht.",
+      "drafts": "Weitere {amount} stecken in {count, plural, one {# Entwurf} other {# Entwürfen}}.",
+      "now": "Stand heute."
+    },
+    "note_action": {
+      "waiting": "Stunden ansehen",
+      "no_budget": "Stunden ansehen",
+      "drafts": "{count, plural, one {Entwurf ansehen} other {Entwürfe ansehen}}"
+    },
+    "scope": "Sie sehen {seen} von {all} Projekten.",
+    "action": {
+      "make_invoices": "Rechnungen erstellen",
+      "see_late": "Überfällige Rechnungen ansehen",
+      "make_client_report": "Kundenbericht erstellen",
+      "open_plan": "Plan öffnen",
+      "see_time": "Zeiten ansehen",
+      "see_own_time": "Ihre Zeiten ansehen",
+      "make_budget": "Budget anlegen",
+      "set_hours": "Arbeitszeiten festlegen"
+    },
+    "column": {
+      "budget": "Budget",
+      "client": "Kunde",
+      "project": "Projekt",
+      "person": "Person",
+      "work": "Arbeit",
+      "people": "Personen",
+      "used_minutes": "Verbrauchte Stunden",
+      "planned_minutes": "Geplante Stunden",
+      "left_minutes": "Übrige Stunden",
+      "reason": "Grund",
+      "problem": "Was fehlt",
+      "total": "Budgetbetrag",
+      "used": "Verbrauchter Betrag",
+      "minutes": "Stunden",
+      "billable_minutes": "Abrechenbar",
+      "amount": "Betrag",
+      "number": "Rechnung",
+      "due": "Fällig",
+      "days_late": "Tage überfällig",
+      "left": "Zu zahlen",
+      "planned": "Geplant",
+      "worked": "Gearbeitet",
+      "over": "Darüber",
+      "finished": "Abgeschlossen am",
+      "room": "Arbeitszeiten",
+      "booked": "Eingeplant",
+      "maybe": "Vielleicht",
+      "free": "Frei",
+      "share": "Anteil",
+      "missing": "Fehlt",
+      "date": "Abgeschlossen am"
+    },
+    "ages": {
+      "title": "Wie überfällig",
+      "not_late": "Nicht überfällig",
+      "up_to_30": "1 bis 30 Tage überfällig",
+      "31_to_60": "31 bis 60 Tage überfällig",
+      "more_than_60": "Mehr als 60 Tage überfällig"
+    },
+    "reason": {
+      "over": "Budget überschritten",
+      "nearly": "Fast aufgebraucht",
+      "past_end": "Enddatum überschritten",
+      "address": "Adresse fehlt",
+      "recipient": "Kein Empfänger"
+    },
+    "flag": {
+      "over": "Zu viel",
+      "free": "Freie Zeit"
+    },
+    "client": {
+      "label": "Kunde",
+      "pick": "Kunden auswählen",
+      "pick_about": "Dann sehen Sie hier die Antwort.",
+      "none": "Fügen Sie zuerst einen Kunden hinzu",
+      "none_about": "Bei dieser Frage geht es um einen Kunden, deshalb muss es einen geben.",
+      "add": "Kunden hinzufügen"
+    },
+    "room_line": "Die dünne Linie zeigt die Arbeitszeiten.",
+    "reviews": "Wartet auf Prüfung durch den Kunden",
+    "milestones": "Erreichte Meilensteine",
+    "change": "Ändern",
+    "download": "CSV exportieren",
+    "download_failed": "Die Datei konnte nicht erstellt werden",
+    "back": "Zurück zu den Berichten",
+    "total": "Gesamt",
+    "currency": "Währung",
+    "records": {
+      "hidden": "{count, plural, one {# Eintrag} other {# Einträge}} aus Projekten, bei denen Sie nicht dabei sind",
+      "hidden_with": "{sum} in {count, plural, one {# Eintrag} other {# Einträgen}} aus Projekten, bei denen Sie nicht dabei sind",
+      "source": {
+        "fee": "Vereinbartes Honorar",
+        "invoice": "Bereits abgerechnet",
+        "rest": "Nicht aufgeteilt"
+      },
+      "empty": "Hinter dieser Zahl steckt nichts."
+    },
+    "refused": "Sie haben keinen Zugriff auf diese Zahl",
+    "refused_about": "Fragen Sie einen Admin, wenn Sie sie brauchen.",
+    "missing": "Diese Frage gibt es hier nicht",
+    "missing_about": "Vielleicht braucht sie ein Modul, das ausgeschaltet ist.",
+    "failed": "Die schnellen Antworten konnten nicht geladen werden"
+  }
+}

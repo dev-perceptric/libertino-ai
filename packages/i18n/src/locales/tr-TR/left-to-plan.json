@@ -1,0 +1,50 @@
+{
+  "left_to_plan": {
+    "line": {
+      "label": "Bütçe satırı",
+      "none": "Bütçe satırı yok",
+      "other": "Başka bir bütçe satırı",
+      "left": "Planlanacak {hours} kaldı",
+      "all_planned": "Hepsi planlandı",
+      "over": "{hours} fazla",
+      "uses": "{uses} kullanır. Sonra {left} kalır.",
+      "uses_in": "{period}: {uses} kullanır. Sonra {left} kalır.",
+      "uses_only": "{uses} kullanır.",
+      "uses_only_in": "{period}: {uses} kullanır.",
+      "uses_each": "Her tekrarda {uses} kullanır.",
+      "too_much": "Satılandan {hours} fazla. Yine de planlayabilirsiniz.",
+      "too_much_in": "{period}: satılandan {hours} fazla. Yine de planlayabilirsiniz.",
+      "runs_until": "Bu bütçe {date} tarihine kadar sürüyor. Yine de planlayabilirsiniz.",
+      "not_started": "Bu bütçe daha sonra başlıyor. Yine de planlayabilirsiniz."
+    },
+    "bar": {
+      "left": "{planned} içinden {left} kaldı",
+      "all_planned": "{planned} için planlama tamam",
+      "over": "{hours} fazla",
+      "sold": "{hours} satıldı",
+      "worked": "{hours} çalışıldı",
+      "booked": "{hours} ayrıldı",
+      "maybe": "{hours} kesin değil",
+      "to_plan": "Planlanacak {hours} kaldı",
+      "without_line": "{hours} bütçe satırı olmadan ayrıldı",
+      "hidden": "Bir kısmı içinde olmadığınız projelerde."
+    },
+    "list": {
+      "title": "Henüz planlanmadı",
+      "about": "Satılmış ama henüz kimsenin ayrılmadığı işler. En erken biten en üstte.",
+      "count": "{count, plural, one {# bütçe satırı} other {# bütçe satırı}} henüz planlanmadı",
+      "total": "{count, plural, one {# bütçe satırında} other {# bütçe satırında}} {hours}",
+      "until": "{date} tarihine kadar",
+      "on_placeholders": "{names} için {hours}",
+      "book": "Planla",
+      "book_line": "{name} için birini planla",
+      "all_clients": "Tüm müşteriler",
+      "all_projects": "Tüm projeler",
+      "empty": "Sattığınız her işin başında biri var.",
+      "empty_filter": "Burada planlanacak bir şey kalmadı.",
+      "show_more": "Daha fazla göster",
+      "failed": "Planlanacak işleri yükleyemedik",
+      "no_budgets": "Henüz planlanacak bir bütçe yok. Birinde saat olduğunda burada görünür."
+    }
+  }
+}

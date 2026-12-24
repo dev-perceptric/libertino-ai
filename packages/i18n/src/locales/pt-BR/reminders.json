@@ -1,0 +1,115 @@
+{
+  "invoice_reminders": {
+    "title": "Lembretes",
+    "description": "E-mails para clientes com faturas ainda em aberto. Eles param assim que a fatura é paga.",
+    "ask_admin": "Peça a um administrador se precisar alterar os lembretes.",
+    "changes_count": "As alterações valem para as faturas que você enviar a partir de agora.",
+    "plan": {
+      "add": "Adicionar um plano",
+      "title_new": "Novo plano",
+      "title_change": "Alterar {name}",
+      "change": "Alterar",
+      "delete": "Excluir",
+      "delete_title": "Excluir {name}?",
+      "delete_description": "Os clientes que usam este plano recebem o plano padrão a partir da próxima fatura.",
+      "usual": "Plano padrão",
+      "make_usual": "Tornar este o plano padrão",
+      "make_usual_hint": "Todo cliente sem plano próprio recebe este.",
+      "clients": "{count, plural, =0 {Nenhum cliente} one {# cliente} many {# clientes} other {# clientes}}",
+      "name": "Nome",
+      "name_required": "Dê um nome a ele.",
+      "asks_first": "Mostrar cada lembrete para mim antes de sair",
+      "asks_first_hint": "Eles esperam na página Faturas até você enviar.",
+      "asks_first_on": "Você vê cada um antes de sair",
+      "step": "Lembrete {number}",
+      "days": "Dias",
+      "side": "Antes ou depois",
+      "before": "dias antes do vencimento",
+      "after": "dias depois do vencimento",
+      "days_wrong": "Informe um número inteiro, até 30 antes ou 120 depois.",
+      "subject": "Assunto",
+      "subject_required": "Informe um assunto.",
+      "text": "Texto",
+      "text_required": "Informe um assunto e um texto.",
+      "body_required": "Informe um texto.",
+      "words": "Você pode usar {words}. Nós colocamos os dados reais.",
+      "add_step": "Adicionar um lembrete",
+      "remove_step": "Remover o lembrete {number}",
+      "preview": "Como fica",
+      "sample_client": "Seu cliente",
+      "saved": "Seu plano foi salvo",
+      "failed": "Isso não foi salvo",
+      "weekend": "No fim de semana ou feriado, ele sai no próximo dia útil, às 9h no horário do cliente."
+    },
+    "client": {
+      "title": "Lembretes",
+      "description": "O que o cliente recebe quando uma fatura continua em aberto.",
+      "plan": "Plano de lembretes",
+      "usual": "Como sempre ({name})",
+      "none": "Sem lembretes",
+      "timezone": "Fuso horário",
+      "timezone_ours": "Igual ao seu ({timezone})",
+      "timezone_hint": "Para que os lembretes cheguem de manhã lá.",
+      "timezone_other": "Outro fuso horário"
+    },
+    "invoice": {
+      "title": "Lembretes",
+      "next": "Próximo lembrete: {date}",
+      "waiting": "Um lembrete espera por você desde {date}",
+      "none": "Nenhum lembrete planejado.",
+      "off": "Sem lembretes para {client}",
+      "skip": "Pular",
+      "skip_title": "Pular o lembrete de {date}?",
+      "skip_description": "Os seguintes ainda saem.",
+      "send": "Enviar",
+      "send_now": "Enviar um agora",
+      "pause": "Pausar",
+      "resume": "Retomar",
+      "paused": {
+        "person": "Pausado. Nada sai até você retomar.",
+        "refund": "Pausado até você dizer qual foi o motivo do reembolso.",
+        "dispute": "Pausado enquanto o banco do cliente analisa o pagamento."
+      },
+      "all": "Todos os lembretes",
+      "sent_on": "Enviado em {date}",
+      "sent_amount": "Enviado em {date}, por {amount}",
+      "skipped": {
+        "person": "Pulado à mão",
+        "paid": "Pulado, já estava paga",
+        "on_its_way": "Pulado, havia um pagamento a caminho",
+        "credited": "Pulado, a fatura foi creditada",
+        "paused": "Pulado, os lembretes estavam pausados",
+        "passed": "Pulado, o dia já tinha passado",
+        "no_address": "Pulado, ninguém lá recebe faturas"
+      },
+      "failed": "Isso não funcionou",
+      "sent": "O lembrete foi enviado"
+    },
+    "now": {
+      "title": "Enviar um lembrete agora",
+      "to": "Vai para {addresses}",
+      "nobody": "Ninguém em {client} recebe faturas ainda.",
+      "send": "Enviar"
+    },
+    "send": {
+      "planned": "Lembretes: {dates}",
+      "none": "Sem lembretes para {client}",
+      "all_passed": "Sem lembretes. Os dias deles já passaram."
+    },
+    "waiting": {
+      "read": "Ler",
+      "title": "{count, plural, one {# lembrete espera por você} many {# lembretes esperam por você} other {# lembretes esperam por você}}",
+      "row": "{client}, {amount} em aberto",
+      "send": "Enviar o lembrete de {number}",
+      "skip": "Pular o lembrete de {number}",
+      "skip_title": "Pular o lembrete de {number}?",
+      "skipped": "O lembrete foi pulado",
+      "none": "Nenhum lembrete esperando por você."
+    },
+    "moment": {
+      "on": "No dia do vencimento",
+      "before": "{count, plural, one {# dia} many {# dias} other {# dias}} antes do vencimento",
+      "after": "{count, plural, one {# dia} many {# dias} other {# dias}} depois do vencimento"
+    }
+  }
+}

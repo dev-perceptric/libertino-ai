@@ -23,7 +23,7 @@ from plane.utils.reporting.limits import FILE_JOB_SECONDS, FILE_SECONDS, TooSlow
 from plane.utils.reporting.mail import send_note
 from plane.utils.reporting.pdf import MAX_PDF_ROWS, TOO_MANY_ROWS
 from plane.utils.reporting.periods import ReportError
-from plane.utils.reporting.query import Reader, count_rows
+from plane.utils.reporting.query import SOURCES, Reader, ReportRun, count_rows
 from plane.utils.reporting.words import words_with
 
 MAX_DIRECT = 50_000
@@ -95,7 +95,8 @@ def finish_export(export):
     try:
         with timezone.override(owner.user_timezone), limited_time(FILE_JOB_SECONDS):
             reader = Reader(owner, workspace, date.fromisoformat(options["today"]), options["week_start"])
-            rows = count_rows(export.definition, reader)
+            run = ReportRun(export.definition, reader)
+            rows, columns = run.rows.count(run.groups), run.visible
             file = make_file(
                 export.definition,
                 reader,
@@ -125,7 +126,10 @@ def finish_export(export):
             )
         return
     expires_at = timezone.now() + timedelta(days=LINK_DAYS)
-    if not _finish(export, state=ReportExport.State.READY, asset=asset, rows=rows, expires_at=expires_at):
+    # What's in the file, for whoever asks for it later
+    options = {**options, "columns": columns}
+    ready = {"state": ReportExport.State.READY, "asset": asset, "rows": rows, "options": options}
+    if not _finish(export, **ready, expires_at=expires_at):
         # The same job ran twice, and the other one was first
         _throw_away(asset)
         return
@@ -170,6 +174,14 @@ def _throw_away(asset):
         return False
     asset.delete(soft=False)
     return True
+
+
+def sees_file(export) -> bool:
+    """Whether the person who asked for it may still see every number in it."""
+    source = SOURCES[export.definition["source"]]
+    reader = Reader(export.owner, export.workspace, timezone.now().date(), export.options["week_start"])
+    columns = export.options.get("columns", export.definition["columns"])
+    return all(reader.sees(source, source.column(key)) for key in columns)
 
 
 def download_link(export, request):

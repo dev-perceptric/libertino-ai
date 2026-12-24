@@ -217,6 +217,7 @@
     "tabs": {
       "label": "이 거래의 항목",
       "services": "서비스",
+      "proposal": "제안서",
       "notes": "메모",
       "activity": "활동"
     },

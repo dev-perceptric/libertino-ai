@@ -11,6 +11,7 @@ import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { useTranslation } from "@plane/i18n";
 // components
 import { PageHead } from "@/components/core/page-title";
+import { PortalPaymentPlans } from "@/components/payments/client/payment-plans";
 // hooks
 import { usePagedList } from "@/hooks/use-paged-list";
 // local imports
@@ -64,7 +65,12 @@ export function PortalInvoices() {
     <>
       <PageHead title={`${portal.name} - ${t("portal_invoices.title")}`} />
       <PortalHeader icon={<ReceiptOutline className="size-4 text-tertiary" />} label={t("portal_invoices.title")} />
-      <div className="min-h-0 flex-1 overflow-y-auto px-page-x py-6">{renderContent()}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-page-x py-6">
+        <div className="flex flex-col gap-8">
+          {renderContent()}
+          <PortalPaymentPlans />
+        </div>
+      </div>
     </>
   );
 }

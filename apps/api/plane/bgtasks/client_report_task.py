@@ -186,8 +186,8 @@ def make_drafts_of_the_month():
 def make_monthly_drafts(now) -> int:
     """A draft about last month for every client that has it switched on. Returns how many it made.
 
-    A month that had a report before is done, also when that report was deleted. One that breaks is tried again an
-    hour later.
+    A month that had this report before is done, also when it was deleted. One that breaks is tried again an hour
+    later.
     """
     from plane.utils.budget_periods import period_of
 
@@ -202,8 +202,6 @@ def make_monthly_drafts(now) -> int:
             continue
         month, _ = period_of(here.date(), PeriodLength.MONTH)
         first_day, last_day = period_of(month - timedelta(days=1), PeriodLength.MONTH)
-        if ClientReport.all_objects.filter(client=row.client, first_day=first_day, last_day=last_day).exists():
-            continue
         if not is_on.setdefault(workspace.slug, module_on(workspace.slug, "reports")):
             continue
         try:
@@ -219,7 +217,7 @@ def _make_draft(row, today, first_day, last_day) -> bool:
     from plane.utils.client_report_content import gather, is_empty
 
     scope, person = client_reports.who_hears(row)
-    if scope is None:
+    if scope is None or client_reports.had_report(scope, first_day, last_day, person):
         return False
     # The first day in this month they work
     month = today.replace(day=1)

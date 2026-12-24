@@ -1,0 +1,70 @@
+{
+  "who_owes": {
+    "drafts": "Koncepty",
+    "open": "Otevřené",
+    "overdue": "Po splatnosti",
+    "paid": "Zaplacené",
+    "paid_period": "Zaplacené v tomto období",
+    "all": "Vše",
+    "totals": "Co je otevřené a co zaplacené",
+    "totals_in": "Faktury v měně {currency}",
+    "count": "{count, plural, one {# faktura} few {# faktury} many {# faktury} other {# faktur}}",
+    "totals_failed": "Součty se nenačetly.",
+    "ages": "Jak dlouho je to otevřené",
+    "age": {
+      "not_due": "Ještě před splatností",
+      "up_to_30": "1 až 30 dní po splatnosti",
+      "up_to_60": "31 až 60 dní po splatnosti",
+      "older": "Více než 60 dní po splatnosti"
+    },
+    "show_age": "Zobrazit faktury: {name}, {amount}",
+    "period": "Období",
+    "periods": {
+      "all": "Celé období",
+      "this_month": "Tento měsíc",
+      "last_month": "Minulý měsíc",
+      "this_quarter": "Toto čtvrtletí",
+      "last_quarter": "Minulé čtvrtletí",
+      "this_year": "Tento rok",
+      "last_year": "Minulý rok",
+      "own": "Vlastní data"
+    },
+    "from": "Od",
+    "to": "Do",
+    "pick_day": "Vyberte den",
+    "clear": "Zrušit filtry",
+    "nothing": "Pro toto období tu nic není.",
+    "nothing_filtered": "Těmto filtrům neodpovídá žádná faktura.",
+    "empty_title": "Zatím žádné faktury",
+    "empty_description": "Rozpočty, u kterých je co fakturovat, najdete v části K fakturaci.",
+    "left": "Zbývá",
+    "left_of": "zbývá z {total}",
+    "amount": "Částka",
+    "on_its_way": "Na cestě",
+    "on_its_way_amount": "{amount} na cestě",
+    "question": "Za co byly tyto peníze vráceny?",
+    "export": {
+      "action": "Export pro účetní",
+      "title": "Export pro účetní",
+      "description": "Soubor s fakturami, platbami a PDF za období, které vyberete.",
+      "make": "Vytvořit soubor",
+      "dates_required": "Vyberte oba dny.",
+      "making": "Vytváříme váš soubor",
+      "making_hint": "Tuto stránku můžete opustit. Soubor si pak stáhnete tady.",
+      "ready": "Váš soubor je připravený",
+      "ready_count": "{count, plural, =0 {Žádné faktury od {from} do {to}} one {# faktura od {from} do {to}} few {# faktury od {from} do {to}} many {# faktury od {from} do {to}} other {# faktur od {from} do {to}}}",
+      "kept": "Uchováme ho týden.",
+      "download": "Stáhnout",
+      "again": "Vytvořit další",
+      "failed": "Soubor se nepodařilo vytvořit. Zkuste to znovu.",
+      "gone": "Tento soubor už neexistuje. Vytvořte nový."
+    },
+    "none": {
+      "all": "Zatím žádné faktury.",
+      "drafts": "Žádné koncepty.",
+      "open": "Žádné faktury nejsou otevřené.",
+      "overdue": "Nic není po splatnosti.",
+      "paid": "Zatím žádné zaplacené faktury."
+    }
+  }
+}

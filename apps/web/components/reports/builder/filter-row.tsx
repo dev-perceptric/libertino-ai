@@ -137,7 +137,12 @@ export function FilterRow(props: Props) {
     onChange([...filters, { field: key, op: ops[0], value: kind === "bool" ? true : null }]);
 
   return (
-    <div ref={box} role="group" aria-label={t("reports.filter.label")} className="flex flex-wrap items-center gap-2">
+    <div
+      ref={box}
+      role="group"
+      aria-label={t("reports.filter.label")}
+      className="flex min-w-0 flex-wrap items-center gap-2"
+    >
       {filters.map((filter, index) => {
         const field = source.filters.find(({ key }) => key === filter.field);
         return (

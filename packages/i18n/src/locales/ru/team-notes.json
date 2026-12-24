@@ -12,6 +12,7 @@
     "empty": "Здесь пока ничего нет. Запишите, о чём Вы договорились.",
     "empty_reading": "Здесь пока ничего не произошло.",
     "former": "Бывший участник команды",
+    "the_client": "Клиент",
     "cant_see": {
       "title": "Нет доступа к этой сделке: {names}",
       "can_add": "Добавьте этих людей, чтобы они могли прочитать заметку. Они увидят всю сделку, включая суммы.",
@@ -29,12 +30,24 @@
       "answered": "{name} отвечает: {title}",
       "person_removed": "{name} удаляет данные человека",
       "moved": "{name} перемещает сделку: {from} → {to}",
+      "moved_itself": "Сделка перешла: {from} → {to}",
       "step_done": "{name} выполняет шаг: {step}",
       "step_reopened": "{name} снова открывает шаг: {step}",
       "changed": "{name} изменяет {field}: {title}",
       "line_added": "{name} добавляет {line}: {title}",
       "line_removed": "{name} удаляет {line}: {title}",
-      "line_changed": "{name} изменяет {line}: {title}"
+      "line_changed": "{name} изменяет {line}: {title}",
+      "opened": "{name} открывает: {title}",
+      "reminded": "{name} отправляет напоминание: {title}",
+      "accepted": "{name} принимает: {title}",
+      "yes_recorded": "{name} записывает согласие: {title}",
+      "declined": "{name} отклоняет: {title}",
+      "changes_asked": "{name} просит правки: {title}",
+      "closed": "{name} закрывает: {title}",
+      "link_off": "{name} отключает ссылку: {title}",
+      "link_on": "{name} снова включает ссылку: {title}",
+      "link_new": "{name} создаёт новую ссылку: {title}",
+      "sent_to_another": "{name} отправляет ещё одному человеку: {title}"
     },
     "fields": {
       "name": "название",
@@ -61,7 +74,8 @@
       "job_title": "должность",
       "phone": "номер телефона",
       "website": "сайт",
-      "monthly_hours": "часы в месяц"
+      "monthly_hours": "часы в месяц",
+      "total": "сумма"
     },
     "notify": {
       "mention": "{actor} упоминает Вас в заметке: {record}"

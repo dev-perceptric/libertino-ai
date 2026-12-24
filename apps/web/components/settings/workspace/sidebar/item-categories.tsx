@@ -45,7 +45,7 @@ export const WorkspaceSettingsSidebarItemCategories = observer(function Workspac
         const accessibleItems = categoryItems.filter(
           (item) =>
             allowPermissions(item.access, EUserPermissionsLevel.WORKSPACE, workspaceSlug) &&
-            (item.key !== "prices" || seesAll) &&
+            ((item.key !== "prices" && item.key !== "reminders") || seesAll) &&
             (!item.module || isOn(item.module))
         );
 

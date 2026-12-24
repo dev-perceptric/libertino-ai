@@ -100,6 +100,7 @@
       "action": "Archivovať klienta",
       "title": "Archivovať klienta {client}?",
       "description": "Jeho ľudia už portál neotvoria. Projekty, hodiny a súbory zostanú vám.",
+      "unpaid": "Ešte majú zaplatiť {amount}.",
       "submit": "Archivovať klienta",
       "done_title": "Klient archivovaný",
       "done": "{client} teraz nájdete v archivovaných klientoch.",

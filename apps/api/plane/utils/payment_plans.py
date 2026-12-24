@@ -36,6 +36,7 @@ from plane.db.models import (
     PartTold,
     PartWhen,
     PaymentPlanPart,
+    Service,
 )
 from plane.utils.activity import Change
 from plane.utils.billing import who_answers_for_budget
@@ -61,6 +62,14 @@ class AlreadyDrafted(InvoiceConflict):
 
     def __init__(self):
         super().__init__("already_drafted", "This part is on an invoice already.")
+
+
+class DoesNotAddUp(InvoiceRefusal):
+    """The price of a line changed, and the parts of its plan didn't."""
+
+    def __init__(self, price, parts, currency):
+        super().__init__(missing_text(price, price - parts, currency))
+        self.price, self.parts = price, parts
 
 
 # What the parts come to
@@ -253,7 +262,7 @@ def _fill(part, row, price, budget) -> None:
     if part.when == PartWhen.DATE and part.on is None:
         raise InvoiceRefusal("Pick a date.", field="on")
     part.milestone = _milestone(row.get("milestone_id"), budget) if part.when == PartWhen.MILESTONE else None
-    if before != (part.when, part.on, part.milestone_id, part.amount):
+    if part.told == PartTold.DOES_NOT_ADD_UP or before != (part.when, part.on, part.milestone_id, part.amount):
         # It's another agreement, so the job looks at it again
         part.told = ""
 
@@ -289,6 +298,14 @@ def save_plan(service, parts: list[dict], *, by) -> None:
         about = about_line(service)
         change = Change("line_payment_plan", {**about, "value": before}, {**about, "value": after}, is_money=True)
         record_changes(service.budget, [change], actor=by)
+
+
+def plan_moved(line) -> None:
+    """The plan of a line that went to another budget. A milestone of the project it left can't be waited for there."""
+    parts = PaymentPlanPart.objects.filter(service=line, when=PartWhen.MILESTONE, milestone__isnull=False)
+    if line.budget.project_id:
+        parts = parts.exclude(milestone__project=line.budget.project_id)
+    parts.update(when=PartWhen.CLICK, milestone=None, told="")
 
 
 def _in_words(parts) -> str:
@@ -348,7 +365,7 @@ class PlanParts(InvoiceSource):
             raise AlreadyDrafted
         if not work.ledger.has_plan(line):
             total = sum(row.amount for row in work.ledger.plans[line.line.id])
-            raise InvoiceRefusal(missing_text(line.agreed, line.agreed - total, line.currency))
+            raise DoesNotAddUp(line.agreed, total, line.currency)
         text = f"{line.line.name}\n{part.text}"
         return [Claim(line.line, None, 0, part.amount, text=text, plan_part=part)]
 
@@ -372,6 +389,7 @@ def open_parts(workspace):
         service__budget__deleted_at__isnull=True,
         service__budget__client__archived_at__isnull=True,
     )
+    parts = parts.filter(service__budget__nothing_more_on__isnull=True)
     parts = parts.exclude(service__budget__state=BudgetState.PROPOSED).exclude(told=PartTold.BILLED)
     return parts.select_related("milestone", "service__budget__client", "service__budget__workspace")
 
@@ -409,7 +427,7 @@ def _bill(part) -> None:
             ready = f"a draft of {amount} for {budget.name} is ready."
             milestone = milestone_of(part)
             _tell(
-                *(part, "part_ready", {"budget": budget.name, "amount": amount}),
+                *(part, "part_ready", {"budget": budget.name, **_money(part, amount=part.amount)}),
                 f"A draft of {amount} for {budget.name} is ready",
                 f"{milestone.name} is done, so {ready}" if milestone else f"It's {day_name(part.on)}, so {ready}",
                 draft=draft,
@@ -418,21 +436,51 @@ def _bill(part) -> None:
         # With nothing left someone billed all of it, and there's nothing to change
         if problem.left:
             _tell_does_not_fit(part, problem.left)
+    except DoesNotAddUp as problem:
+        _tell_does_not_add_up(part, problem)
     except InvoiceRefusal:
-        # The plan doesn't add up, which its page says, or someone was first
+        # Someone was first
         pass
+
+
+def _money(part, **amounts) -> dict:
+    """Amounts of a message, which the app writes in the reader's language."""
+    currency = part.service.budget.currency
+    return {"currency": currency, **{name: str(round_money(amount, currency)) for name, amount in amounts.items()}}
 
 
 def _tell_does_not_fit(part, left) -> None:
     budget = part.service.budget
+    params = {"budget": budget.name, "part": part.text, **_money(part, amount=part.amount, left=left)}
     amount, left = money_words(part.amount, budget.currency), money_words(left, budget.currency)
     name = f"{budget.name}'s part '{part.text}'"
     _tell_once(
         *(part, PartTold.DOES_NOT_FIT, "part_does_not_fit"),
-        {"budget": budget.name, "part": part.text, "amount": amount, "left": left},
+        params,
         f"{name} doesn't fit",
         f"{name} is {amount}, but only {left} is left to invoice. Change the plan, so the next draft fits.",
     )
+
+
+def _tell_does_not_add_up(part, problem) -> None:
+    """Once for the whole plan, also when more of its parts are due."""
+    service, budget = part.service, part.service.budget
+    waiting = PaymentPlanPart.objects.filter(service=service, invoice_line__isnull=True, earlier_line__isnull=True)
+    with transaction.atomic():
+        # Two at once take turns
+        Service.objects.select_for_update(no_key=True, of=("self",)).get(pk=service.pk)
+        if waiting.filter(told=PartTold.DOES_NOT_ADD_UP).exists():
+            return
+        waiting.exclude(told=PartTold.BILLED).update(told=PartTold.DOES_NOT_ADD_UP)
+        _tell(
+            *(part, "plan_does_not_add_up"),
+            {
+                **{"budget": budget.name, "line": service.name},
+                **_money(part, parts=problem.parts, price=problem.price),
+            },
+            f"{budget.name}'s plan for '{service.name}' doesn't add up",
+            f"{problem.detail['error']} Change the plan, so we can make the next draft.",
+        )
 
 
 def _tell_milestone_gone(part) -> None:
@@ -522,8 +570,10 @@ def _milestone_names(companies: Iterable) -> dict[UUID, str]:
 
 
 def _client_plan(budget, client, parts, sent, names) -> dict:
+    # A budget they don't see can have a name that's only for us. The one of the line is on their invoice
+    is_hidden = budget.client_sees == ClientSees.NOTHING
     return {
-        "budget_name": budget.name,
+        "budget_name": parts[0].service.name if is_hidden else budget.name,
         "client_name": client.name,
         "currency": budget.currency,
         "parts": [

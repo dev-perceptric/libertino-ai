@@ -8,12 +8,16 @@
     "to_pay_by": "{amount}, dibayar sebelum {date}",
     "to_pay": "{amount} perlu dibayar",
     "late_by": "{amount}, jatuh tempo pada {date}",
+    "on_its_way": "{amount} sedang diproses",
+    "on_hold": "Sebagian pembayaran Anda dikembalikan",
     "states": {
       "to_pay": "Perlu dibayar",
       "partly_paid": "Dibayar sebagian",
       "paid": "Lunas",
       "credited": "Dikreditkan",
-      "late": "Terlambat"
+      "late": "Terlambat",
+      "on_its_way": "Sedang diproses",
+      "refund": "Pengembalian dana"
     },
     "paid": "Lunas. Terima kasih.",
     "credited": "Sudah dikreditkan, jadi tidak ada yang perlu dibayar.",

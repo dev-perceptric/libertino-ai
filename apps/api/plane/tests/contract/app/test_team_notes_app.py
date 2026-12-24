@@ -361,7 +361,9 @@ class TestTimeline:
         mia.ok("post", f"deals/{deal['id']}/win/", {"start": None})
         mia.ok("patch", f"budgets/{deal['budget_id']}/", {"state": "finished"})
         newest = mia.ok("get", f"deals/{deal['id']}/timeline/")["results"][0]
-        assert newest["changes"] == [{"field": "state", "old": "active", "new": "finished"}]
+        # The day it finished comes along, and the screen only words the state
+        changes = {row["field"]: (row["old"], row["new"]) for row in newest["changes"]}
+        assert (changes.pop("state"), set(changes)) == (("active", "finished"), {"finished_on"})
 
     def test_the_client_shows_only_deals_i_can_open(self, admin, mia, noor, bakery, make_deal):
         hidden = make_deal(admin, bakery, name="Secret pitch")

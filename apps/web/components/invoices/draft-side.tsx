@@ -186,6 +186,7 @@ const Details = observer(function Details({ draft }: { draft: TDraft }) {
   // hooks
   const showProblem = useShowProblem();
   const { edit } = useNumbers();
+  const formatMoney = useMoney();
   const { t } = useTranslation();
   // derived values
   const isInvoice = invoice.kind === "invoice";
@@ -278,6 +279,24 @@ const Details = observer(function Details({ draft }: { draft: TDraft }) {
             />
           </span>
         </form>
+      )}
+      {isInvoice && Number(invoice.client_credit) > 0 && (
+        <SwitchField
+          size="md"
+          switchSize="sm"
+          label={t("payments.draft.credit")}
+          description={t("payments.draft.credit_hint", {
+            client: invoice.client_name,
+            amount: formatMoney(invoice.client_credit ?? "0", invoice.currency),
+          })}
+          checked={invoice.uses_credit}
+          onCheckedChange={(uses_credit) => void updateOrTell({ uses_credit })}
+        />
+      )}
+      {invoice.may_use_credit && invoice.client_credit === null && (
+        <p className="text-body-xs-regular text-secondary">
+          {t("payments.draft.credit_unseen", { client: invoice.client_name })}
+        </p>
       )}
       {isInvoice && invoice.lines.some(({ is_hours }) => is_hours) && (
         <SwitchField

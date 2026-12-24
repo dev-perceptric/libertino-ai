@@ -100,6 +100,7 @@
       "action": "归档客户",
       "title": "归档{client}？",
       "description": "客户的联系人将无法再打开门户。项目、工时和文件仍由您保留。",
+      "unpaid": "对方还有 {amount} 未付。",
       "submit": "归档客户",
       "done_title": "客户已归档",
       "done": "您可以在已归档客户中找到{client}。",

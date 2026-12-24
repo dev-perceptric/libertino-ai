@@ -100,6 +100,7 @@
       "action": "Archive client",
       "title": "Archive {client}?",
       "description": "Their people can't open the portal anymore. Projects, hours and files stay with you.",
+      "unpaid": "They still have {amount} to pay.",
       "submit": "Archive client",
       "done_title": "Client archived",
       "done": "You'll find {client} under archived clients.",

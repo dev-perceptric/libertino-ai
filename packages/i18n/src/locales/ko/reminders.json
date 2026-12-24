@@ -1,0 +1,115 @@
+{
+  "invoice_reminders": {
+    "title": "알림",
+    "description": "미결제 청구서가 있는 고객에게 보내는 이메일입니다. 결제되면 바로 멈춥니다.",
+    "ask_admin": "알림을 변경해야 하면 관리자에게 문의하세요.",
+    "changes_count": "변경 내용은 지금부터 보내는 청구서에 적용됩니다.",
+    "plan": {
+      "add": "계획 추가",
+      "title_new": "새 계획",
+      "title_change": "{name} 변경",
+      "change": "변경",
+      "delete": "삭제",
+      "delete_title": "{name}을(를) 삭제할까요?",
+      "delete_description": "이 계획을 쓰는 고객은 다음 청구서부터 기본 계획을 사용합니다.",
+      "usual": "기본 계획",
+      "make_usual": "기본 계획으로 설정",
+      "make_usual_hint": "따로 정한 계획이 없는 모든 고객에게 적용됩니다.",
+      "clients": "{count, plural, =0 {고객 없음} one {고객 #곳} other {고객 #곳}}",
+      "name": "이름",
+      "name_required": "이름을 입력하세요.",
+      "asks_first": "보내기 전에 모든 알림을 나에게 보여 주기",
+      "asks_first_hint": "직접 보낼 때까지 청구서 페이지에서 기다립니다.",
+      "asks_first_on": "보내기 전에 모두 확인합니다",
+      "step": "알림 {number}",
+      "days": "일수",
+      "side": "전 또는 후",
+      "before": "일 전(결제 기한 기준)",
+      "after": "일 후(결제 기한 기준)",
+      "days_wrong": "정수를 입력하세요. 기한 30일 전부터 120일 후까지입니다.",
+      "subject": "제목",
+      "subject_required": "제목을 입력하세요.",
+      "text": "본문",
+      "text_required": "제목과 본문을 입력하세요.",
+      "body_required": "본문을 입력하세요.",
+      "words": "{words}을(를) 사용할 수 있습니다. 실제 내용은 자동으로 채워집니다.",
+      "add_step": "알림 추가",
+      "remove_step": "알림 {number} 삭제",
+      "preview": "표시되는 모습",
+      "sample_client": "귀사의 고객",
+      "saved": "계획을 저장했습니다",
+      "failed": "저장하지 못했습니다",
+      "weekend": "주말이나 공휴일이면 다음 영업일 고객 시간으로 9:00에 보냅니다."
+    },
+    "client": {
+      "title": "알림",
+      "description": "청구서가 미결제일 때 고객이 받는 내용입니다.",
+      "plan": "알림 계획",
+      "usual": "평소대로({name})",
+      "none": "알림 없음",
+      "timezone": "시간대",
+      "timezone_ours": "내 시간대와 같음({timezone})",
+      "timezone_hint": "현지 아침에 알림이 도착하도록 하기 위한 설정입니다.",
+      "timezone_other": "다른 시간대"
+    },
+    "invoice": {
+      "title": "알림",
+      "next": "다음 알림: {date}",
+      "waiting": "{date}부터 알림이 확인을 기다리고 있습니다",
+      "none": "예정된 알림이 없습니다.",
+      "off": "{client} 알림 없음",
+      "skip": "건너뛰기",
+      "skip_title": "{date} 알림을 건너뛸까요?",
+      "skip_description": "그다음 알림은 그대로 보냅니다.",
+      "send": "보내기",
+      "send_now": "지금 하나 보내기",
+      "pause": "일시중지",
+      "resume": "다시 시작",
+      "paused": {
+        "person": "일시중지되었습니다. 다시 시작할 때까지 아무것도 보내지 않습니다.",
+        "refund": "환불 이유를 알려 주실 때까지 일시중지되었습니다.",
+        "dispute": "고객의 은행이 결제를 조사하는 동안 일시중지되었습니다."
+      },
+      "all": "모든 알림",
+      "sent_on": "{date}에 보냄",
+      "sent_amount": "{date}에 보냄, {amount}",
+      "skipped": {
+        "person": "직접 건너뜀",
+        "paid": "건너뜀, 이미 결제됨",
+        "on_its_way": "건너뜀, 결제가 진행 중이었음",
+        "credited": "건너뜀, 청구서가 취소 처리됨",
+        "paused": "건너뜀, 알림이 일시중지되어 있었음",
+        "passed": "건너뜀, 날짜가 지났음",
+        "no_address": "건너뜀, 청구서를 받는 사람이 없음"
+      },
+      "failed": "처리하지 못했습니다",
+      "sent": "알림을 보냈습니다"
+    },
+    "now": {
+      "title": "지금 알림 보내기",
+      "to": "받는 사람: {addresses}",
+      "nobody": "{client}에는 아직 청구서를 받는 사람이 없습니다.",
+      "send": "보내기"
+    },
+    "send": {
+      "planned": "알림: {dates}",
+      "none": "{client} 알림 없음",
+      "all_passed": "알림이 없습니다. 예정일이 이미 지났습니다."
+    },
+    "waiting": {
+      "read": "읽기",
+      "title": "{count, plural, one {알림 #건이 확인을 기다리고 있습니다} other {알림 #건이 확인을 기다리고 있습니다}}",
+      "row": "{client}, 미결제 {amount}",
+      "send": "{number} 알림 보내기",
+      "skip": "{number} 알림 건너뛰기",
+      "skip_title": "{number} 알림을 건너뛸까요?",
+      "skipped": "알림을 건너뛰었습니다",
+      "none": "기다리는 알림이 없습니다."
+    },
+    "moment": {
+      "on": "결제 기한 당일",
+      "before": "결제 기한 {count, plural, one {#일} other {#일}} 전",
+      "after": "결제 기한 {count, plural, one {#일} other {#일}} 후"
+    }
+  }
+}

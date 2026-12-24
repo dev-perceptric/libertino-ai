@@ -217,6 +217,7 @@
     "tabs": {
       "label": "Bereiche dieser Verkaufschance",
       "services": "Leistungen",
+      "proposal": "Angebot",
       "notes": "Notizen",
       "activity": "Aktivität"
     },

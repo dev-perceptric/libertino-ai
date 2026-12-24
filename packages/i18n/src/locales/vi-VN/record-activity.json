@@ -32,6 +32,20 @@
       "opened": "{name} đã mở mục này",
       "credited": "{name} đã ghi có mục này",
       "scheduled": "{name} đã đặt lịch gửi",
+      "payment_recorded": "{name} đã ghi nhận một khoản thanh toán",
+      "payment_changed": "{name} đã thay đổi một khoản thanh toán",
+      "payment_removed": "{name} đã xóa một khoản thanh toán",
+      "refund_answered": "{name} đã cho biết lý do hoàn tiền",
+      "refunded": "Tiền đã được trả lại cho khách hàng",
+      "credit_used": "Số dư đã được dùng để trả khoản này",
+      "written_off": "{name} đã xóa nợ phần còn lại",
+      "paid": "Khoản này đã được trả đủ",
+      "failed": "Một khoản thanh toán không thành công",
+      "late": "Khoản này đã quá hạn",
+      "reminded": "{name} đã gửi lời nhắc",
+      "accepted": "{name} đã chấp nhận mục này",
+      "declined": "{name} đã từ chối mục này",
+      "changes_asked": "{name} đã yêu cầu chỉnh sửa",
       "published": "{name} đã xuất bản mục này"
     },
     "types": {
@@ -53,6 +67,7 @@
       "automation": "Tự động hóa",
       "invoice": "Hóa đơn",
       "deal": "Cơ hội",
+      "proposal": "Đề xuất",
       "budget": "Ngân sách",
       "expense": "Chi phí",
       "time_entry": "Bản ghi thời gian",
@@ -66,7 +81,9 @@
       "client_contact": "Tham gia cổng khách hàng",
       "invoice": "Được tạo, gửi hoặc được khách hàng mở",
       "time_week": "Đã gửi, đã duyệt hoặc bị trả lại",
+      "proposal": "Được gửi, được mở hoặc được khách hàng trả lời",
       "client_report": "Được tạo, thay đổi hoặc xuất bản"
-    }
+    },
+    "by_schedule": "tự động"
   }
 }

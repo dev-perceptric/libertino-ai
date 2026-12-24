@@ -1,0 +1,115 @@
+{
+  "invoice_reminders": {
+    "title": "Erinnerungen",
+    "description": "E-Mails an Kunden, deren Rechnungen noch offen sind. Sie hören auf, sobald bezahlt ist.",
+    "ask_admin": "Fragen Sie einen Admin, wenn Sie Erinnerungen ändern möchten.",
+    "changes_count": "Änderungen gelten für Rechnungen, die Sie ab jetzt senden.",
+    "plan": {
+      "add": "Plan hinzufügen",
+      "title_new": "Neuer Plan",
+      "title_change": "{name} ändern",
+      "change": "Ändern",
+      "delete": "Löschen",
+      "delete_title": "{name} löschen?",
+      "delete_description": "Kunden mit diesem Plan bekommen ab der nächsten Rechnung den üblichen Plan.",
+      "usual": "Üblicher Plan",
+      "make_usual": "Als üblichen Plan verwenden",
+      "make_usual_hint": "Jeder Kunde ohne eigenen Plan bekommt ihn.",
+      "clients": "{count, plural, =0 {Keine Kunden} one {# Kunde} other {# Kunden}}",
+      "name": "Name",
+      "name_required": "Geben Sie einen Namen ein.",
+      "asks_first": "Jede Erinnerung vor dem Senden zeigen",
+      "asks_first_hint": "Sie warten auf der Seite „Rechnungen“, bis Sie sie senden.",
+      "asks_first_on": "Sie sehen jede, bevor sie rausgeht",
+      "step": "Erinnerung {number}",
+      "days": "Tage",
+      "side": "Vorher oder nachher",
+      "before": "Tage vor der Fälligkeit",
+      "after": "Tage nach der Fälligkeit",
+      "days_wrong": "Geben Sie eine ganze Zahl ein, höchstens 30 vorher oder 120 nachher.",
+      "subject": "Betreff",
+      "subject_required": "Geben Sie einen Betreff ein.",
+      "text": "Text",
+      "text_required": "Geben Sie einen Betreff und einen Text ein.",
+      "body_required": "Geben Sie einen Text ein.",
+      "words": "Sie können {words} verwenden. Wir setzen die echten Angaben ein.",
+      "add_step": "Erinnerung hinzufügen",
+      "remove_step": "Erinnerung {number} entfernen",
+      "preview": "So sieht es aus",
+      "sample_client": "Ihr Kunde",
+      "saved": "Ihr Plan ist gespeichert",
+      "failed": "Das wurde nicht gespeichert",
+      "weekend": "Am Wochenende oder an Feiertagen geht sie am nächsten Arbeitstag raus, um 9:00 Uhr Ortszeit des Kunden."
+    },
+    "client": {
+      "title": "Erinnerungen",
+      "description": "Was der Kunde bekommt, wenn eine Rechnung offen bleibt.",
+      "plan": "Erinnerungsplan",
+      "usual": "Wie üblich ({name})",
+      "none": "Keine Erinnerungen",
+      "timezone": "Zeitzone",
+      "timezone_ours": "Wie Ihre ({timezone})",
+      "timezone_hint": "Damit Erinnerungen dort morgens ankommen.",
+      "timezone_other": "Andere Zeitzone"
+    },
+    "invoice": {
+      "title": "Erinnerungen",
+      "next": "Nächste Erinnerung: {date}",
+      "waiting": "Seit {date} wartet eine Erinnerung auf Sie",
+      "none": "Keine Erinnerungen geplant.",
+      "off": "Keine Erinnerungen für {client}",
+      "skip": "Überspringen",
+      "skip_title": "Erinnerung vom {date} überspringen?",
+      "skip_description": "Die danach gehen trotzdem raus.",
+      "send": "Senden",
+      "send_now": "Jetzt eine senden",
+      "pause": "Pausieren",
+      "resume": "Fortsetzen",
+      "paused": {
+        "person": "Pausiert. Es geht nichts raus, bis Sie fortsetzen.",
+        "refund": "Pausiert, bis Sie sagen, wofür die Rückzahlung war.",
+        "dispute": "Pausiert, während die Bank des Kunden die Zahlung prüft."
+      },
+      "all": "Alle Erinnerungen",
+      "sent_on": "Gesendet am {date}",
+      "sent_amount": "Gesendet am {date}, für {amount}",
+      "skipped": {
+        "person": "Von Hand übersprungen",
+        "paid": "Übersprungen, war bezahlt",
+        "on_its_way": "Übersprungen, eine Zahlung war unterwegs",
+        "credited": "Übersprungen, wurde gutgeschrieben",
+        "paused": "Übersprungen, Erinnerungen waren pausiert",
+        "passed": "Übersprungen, der Tag war vorbei",
+        "no_address": "Übersprungen, dort bekommt niemand Rechnungen"
+      },
+      "failed": "Das hat nicht geklappt",
+      "sent": "Die Erinnerung ist gesendet"
+    },
+    "now": {
+      "title": "Jetzt eine Erinnerung senden",
+      "to": "Geht an {addresses}",
+      "nobody": "Bei {client} bekommt noch niemand Rechnungen.",
+      "send": "Senden"
+    },
+    "send": {
+      "planned": "Erinnerungen: {dates}",
+      "none": "Keine Erinnerungen für {client}",
+      "all_passed": "Keine Erinnerungen. Ihre Tage sind schon vorbei."
+    },
+    "waiting": {
+      "read": "Lesen",
+      "title": "{count, plural, one {# Erinnerung wartet auf Sie} other {# Erinnerungen warten auf Sie}}",
+      "row": "{client}, {amount} offen",
+      "send": "Erinnerung für {number} senden",
+      "skip": "Erinnerung für {number} überspringen",
+      "skip_title": "Erinnerung für {number} überspringen?",
+      "skipped": "Die Erinnerung ist übersprungen",
+      "none": "Es warten keine Erinnerungen auf Sie."
+    },
+    "moment": {
+      "on": "Am Tag der Fälligkeit",
+      "before": "{count, plural, one {# Tag} other {# Tage}} vor der Fälligkeit",
+      "after": "{count, plural, one {# Tag} other {# Tage}} nach der Fälligkeit"
+    }
+  }
+}

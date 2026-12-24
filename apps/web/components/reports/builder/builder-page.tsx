@@ -4,12 +4,14 @@
  * See the LICENSE file for details.
  */
 
+import { useMemo } from "react";
 import { observer } from "mobx-react";
 import { useSearchParams } from "next/navigation";
+import { useLocation } from "react-router";
 // plane imports
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
-import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
+import type { TReportDefinition } from "@plane/types";
 // components
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
@@ -22,11 +24,14 @@ import { useCanSeeReports, useReport, useReportSources } from "@/hooks/use-repor
 // services
 import type { TReportError } from "@/services/reports.service";
 // local imports
-import { getReportUrl } from "../helper";
+import { changeDefinition, getReportUrl } from "../helper";
 import { BuilderHeader } from "./builder-header";
 import { ReportBuilder } from "./report-builder";
 
 const MISSING = 404;
+
+/** A whole report handed over by another page. It isn't in the address, because it can name clients. */
+export type THandedReport = { name: string; definition: Partial<TReportDefinition> };
 
 type Props = { workspaceSlug: string; reportId?: string };
 
@@ -37,16 +42,25 @@ export const ReportBuilderPage = observer(function ReportBuilderPage(props: Prop
   const { t } = useTranslation();
   const router = useAppRouter();
   const params = useSearchParams();
-  const { workspaceUserInfo, allowPermissions } = useUserPermissions();
+  const handed = (useLocation().state as { report?: THandedReport } | null)?.report;
+  const { workspaceUserInfo } = useUserPermissions();
   const canView = useCanSeeReports(workspaceSlug);
   const { data: report, error: reportError, mutate: setReport } = useReport(workspaceSlug, reportId);
   const { data: catalog, error: catalogError, mutate: reloadCatalog } = useReportSources(workspaceSlug);
   // derived values
-  const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, workspaceSlug);
   // A link to a start that's gone still opens a report
-  const source = catalog?.sources.find(({ key }) => key === params.get("source")) ?? catalog?.sources[0];
+  const sourceKey = handed?.definition.source ?? params.get("source");
+  const source = catalog?.sources.find(({ key }) => key === sourceKey) ?? catalog?.sources[0];
   const start = source?.starts.find(({ key }) => key === params.get("start")) ?? source?.starts[0];
-  const saved = reportId ? report?.definition : start?.definition;
+  // The server checks what was handed over like any other report
+  const started = useMemo(
+    () =>
+      source && start && handed?.definition.source === source.key
+        ? changeDefinition(source, start.definition, handed.definition)
+        : start?.definition,
+    [handed, source, start]
+  );
+  const saved = reportId ? report?.definition : started;
   const isMissing = (reportError as TReportError | undefined)?.status === MISSING;
   const name = report?.name ?? t("reports.new");
 
@@ -87,9 +101,8 @@ export const ReportBuilderPage = observer(function ReportBuilderPage(props: Prop
         <ReportBuilder
           workspaceSlug={workspaceSlug}
           catalog={catalog}
-          isAdmin={isAdmin}
           report={report}
-          startName={start ? t(`reports.start.${start.key}`) : t("reports.new")}
+          startName={handed?.name ?? (start ? t(`reports.start.${start.key}`) : t("reports.new"))}
           saved={saved}
           onSaved={(next) => void setReport(next, { revalidate: false })}
         />

@@ -11,6 +11,7 @@ from django.db.models import Q
 
 # Module imports
 from .base import BaseModel
+from .record_access import rows_for_admins
 
 
 class AccountKeys(models.TextChoices):
@@ -52,6 +53,10 @@ class PaymentAccount(BaseModel):
     # When we last asked Stripe
     looked_at = models.DateTimeField(null=True, blank=True)
 
+    RECORD_TYPE = "payment_account"
+    RECORD_MODULE = "billing"
+    PUBLISHES_EVENTS = False
+
     class Meta:
         constraints = [
             models.UniqueConstraint(
@@ -67,6 +72,10 @@ class PaymentAccount(BaseModel):
         verbose_name_plural = "Payment Accounts"
         db_table = "payment_accounts"
         ordering = ("created_at",)
+
+    @classmethod
+    def readable_by(cls, user, slug):
+        return rows_for_admins(cls, user, slug)
 
 
 class PageState(models.TextChoices):

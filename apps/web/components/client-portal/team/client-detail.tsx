@@ -38,20 +38,24 @@ import type { TClientCompany, TDeleteRefusal } from "@plane/types";
 import { getFileURL } from "@plane/utils";
 // components
 import { CatchUpButton } from "@/components/ai/catch-up-button";
+import { useMoney } from "@/components/budgets/helper";
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
 import { ClientExpenses } from "@/components/expenses/client-expenses";
+import { ClientProposals } from "@/components/proposals/team/client-proposals";
 import { getRefusalText } from "@/components/project-closing/refusal";
 import { ContactDialog } from "@/components/contacts/contact-dialog";
+import { ClientReportsTab } from "@/components/client-reports/client-tab";
 import { Timeline } from "@/components/team-notes/timeline";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
+import { useCanMakeClientReports } from "@/hooks/use-client-reports";
 import { useClients } from "@/hooks/use-clients";
 import { useCanSeeDeals } from "@/hooks/use-deals";
 import { useInvoiceAccess } from "@/hooks/use-invoices";
@@ -67,7 +71,7 @@ import { ClientBilling } from "./client-billing";
 import { ClientBudgets } from "./client-budgets";
 import { ClientDeals } from "./client-deals";
 import { ClientDetails } from "./client-details";
-import { ClientHeaderNumbers } from "./client-header-numbers";
+import { ClientHeaderNumbers, useClientSummary } from "./client-header-numbers";
 import { ClientModal } from "./client-modal";
 import { ClientPeople } from "./client-people";
 import { ClientWork } from "./client-work";
@@ -77,16 +81,30 @@ import { InviteWizard } from "./invite-wizard";
 const clientsService = new ClientsService();
 
 /** In the order of the page. The ones about money only show to people who see amounts. */
-const TABS = ["overview", "requests", "deals", "budgets", "expenses", "billing", "files", "people", "details"] as const;
+const TABS = [
+  "overview",
+  "requests",
+  "deals",
+  "proposals",
+  "budgets",
+  "expenses",
+  "billing",
+  "reports",
+  "files",
+  "people",
+  "details",
+] as const;
 type TClientTab = (typeof TABS)[number];
 
 const TAB_LABELS: Readonly<Record<TClientTab, string>> = {
   overview: "contacts.client.tabs.overview",
   requests: "client_portal.requests.title",
   deals: "deals.title",
+  proposals: "proposals.title",
   budgets: "budgets.title",
   expenses: "expenses.title",
   billing: "billing_settings.client.tab",
+  reports: "client_reports.title",
   files: "client_portal.files.title",
   people: "client_portal.people.title",
   details: "contacts.client.tabs.details",
@@ -136,13 +154,18 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   // router
   const router = useAppRouter();
   // The tab is part of the address, so a link can point to it
-  const asked = useSearchParams().get("tab");
+  const search = useSearchParams();
+  // An answer about this client links to making a report of it
+  const isMakingReport = search.get("make") === "report";
+  const asked = isMakingReport ? "reports" : search.get("tab");
   // store hooks
   const { getProjectById } = useProject();
   const { workspaceUserInfo, allowPermissions } = useUserPermissions();
   // hooks
   const { data: clients, error, mutate } = useClients(workspaceSlug);
   const { canView: hasBilling } = useInvoiceAccess(workspaceSlug);
+  const { data: summary } = useClientSummary(workspaceSlug, clientId);
+  const formatMoney = useMoney();
   const { mutate: mutateKey } = useSWRConfig();
   const client = clients?.find((row) => row.id === clientId);
   const { t } = useTranslation();
@@ -152,15 +175,18 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
 
   const { seesSome, seesAll } = useMoneyAccess(workspaceSlug);
   const canSeeDeals = useCanSeeDeals(workspaceSlug);
+  const canMakeReports = useCanMakeClientReports(workspaceSlug);
   const isBudgetsOn = useIsModuleOn(workspaceSlug, "budgets");
   // Admins have "Add a person", which also invites
   const canAddContacts = seesSome && !isAdmin;
   const isHidden: Partial<Record<TClientTab, boolean>> = {
     overview: !seesSome,
     deals: !canSeeDeals,
+    proposals: !canSeeDeals,
     budgets: !seesSome || !isBudgetsOn,
     expenses: !isBudgetsOn,
     billing: !hasBilling,
+    reports: !canMakeReports,
     details: !seesSome,
   };
   const tabs = TABS.filter((value) => !isHidden[value]);
@@ -168,6 +194,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
   const setTab = (next: TClientTab): void => router.replace(`/${workspaceSlug}/clients/${clientId}/?tab=${next}`);
 
   const isArchived = !!client?.archived_at;
+  const unpaid = summary?.unpaid?.map(({ amount, currency }) => formatMoney(amount, currency)).join(" + ");
   const isLead = client?.stage === "lead";
   const isNobodyInvited = client?.contacts.every(({ invited_at, joined_at }) => !invited_at && !joined_at);
   const projectNames = client?.project_ids.map((id) => getProjectById(id)?.name).filter(Boolean) ?? [];
@@ -299,7 +326,10 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
             handleSubmit={handleArchive}
             isSubmitting={isSubmitting}
             title={t("project_closing.archive_client.title", { client: client.name })}
-            content={t("project_closing.archive_client.description")}
+            content={[
+              t("project_closing.archive_client.description"),
+              ...(unpaid ? [t("project_closing.archive_client.unpaid", { amount: unpaid })] : []),
+            ].join(" ")}
             primaryButtonText={{
               loading: t("project_closing.archive_client.submit"),
               default: t("project_closing.archive_client.submit"),
@@ -457,6 +487,7 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                       clientId={clientId}
                       onRequests={() => setTab("requests")}
                       onBudgets={isHidden.budgets ? undefined : () => setTab("budgets")}
+                      onBilling={isHidden.billing ? undefined : () => setTab("billing")}
                     />
                   </>
                 )}
@@ -484,6 +515,13 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                   <TabsPanel value="deals">
                     <div className="pt-5">
                       <ClientDeals workspaceSlug={workspaceSlug} client={client} />
+                    </div>
+                  </TabsPanel>
+                )}
+                {!isHidden.proposals && (
+                  <TabsPanel value="proposals">
+                    <div className="pt-5">
+                      <ClientProposals workspaceSlug={workspaceSlug} clientId={clientId} />
                     </div>
                   </TabsPanel>
                 )}
@@ -580,6 +618,23 @@ export const ClientDetail = observer(function ClientDetail(props: { workspaceSlu
                     )}
                   </div>
                 </TabsPanel>
+                {!isHidden.reports && (
+                  <TabsPanel value="reports">
+                    <div className="pt-5">
+                      <ClientReportsTab
+                        workspaceSlug={workspaceSlug}
+                        clientId={clientId}
+                        isAdmin={isAdmin}
+                        isMaking={isMakingReport}
+                        onMake={(isOpen) =>
+                          router.replace(
+                            `/${workspaceSlug}/clients/${clientId}/?${isOpen ? "make=report" : "tab=reports"}`
+                          )
+                        }
+                      />
+                    </div>
+                  </TabsPanel>
+                )}
                 {!isHidden.billing && (
                   <TabsPanel value="billing">
                     <div className="pt-5">

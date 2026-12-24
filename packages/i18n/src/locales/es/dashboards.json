@@ -2,6 +2,7 @@
   "dashboards": {
     "title": "Tableros",
     "ready_made": "Resumen de la agencia",
+    "ready_made_money": "Dinero",
     "new": "Nuevo tablero",
     "edit": "Editar",
     "done": "Listo",
@@ -16,18 +17,38 @@
       "late": "Elementos de trabajo atrasados",
       "done": "Terminados este mes",
       "hours": "Horas este mes",
-      "worth": "Valor del tiempo facturable este mes"
+      "worth": "Valor del tiempo facturable este mes",
+      "earned": "Ganado este mes",
+      "invoiced": "Facturado este mes",
+      "to_invoice": "Por facturar",
+      "unpaid": "Pendiente de pago",
+      "overdue": "Pagos atrasados",
+      "busy": "Parte del tiempo facturada este mes",
+      "hours_left": "Horas previstas restantes",
+      "attention": "Presupuestos que necesitan un vistazo",
+      "open_deals": "Negocios abiertos"
+    },
+    "group": {
+      "work": "Trabajo",
+      "time": "Tiempo",
+      "money": "Dinero"
     },
     "by": {
       "client": "por cliente",
       "person": "por persona",
       "project": "por proyecto",
-      "status": "por estado"
+      "status": "por estado",
+      "budget": "por presupuesto"
     },
     "by_week": {
       "done": "Elementos de trabajo terminados por semana",
       "hours": "Horas por semana",
-      "worth": "Valor del tiempo facturable por semana"
+      "worth": "Valor del tiempo facturable por semana",
+      "busy": "Parte del tiempo facturada por semana"
+    },
+    "by_month": {
+      "earned": "Ganado por mes",
+      "invoiced": "Facturado por mes"
     },
     "split": {
       "none": "Un solo número",
@@ -35,7 +56,9 @@
       "person": "Persona",
       "project": "Proyecto",
       "status": "Estado",
-      "week": "Semana"
+      "week": "Semana",
+      "budget": "Presupuesto",
+      "month": "Mes"
     },
     "kind": {
       "bars": "Barras",
@@ -80,7 +103,8 @@
       "title": "¿Eliminar {name}?",
       "description": "Desaparecerá para todo su equipo. No podrá deshacerlo.",
       "last": "Desaparecerá para todo su equipo. Como es su último tablero, volverá a tener el que viene preparado.",
-      "failed": "El tablero no se eliminó"
+      "failed": "El tablero no se eliminó",
+      "money": "Desaparecerá para todo su equipo y no volverá por sí solo."
     },
     "nobody": "Sin asignar",
     "others": "{count, plural, one {# más} many {# más} other {# más}}",
@@ -89,11 +113,15 @@
     "earlier": "{count, plural, one {# fecha anterior no se muestra.} many {# fechas anteriores no se muestran.} other {# fechas anteriores no se muestran.}} En un gráfico de líneas caben todas.",
     "too_long": "Son demasiadas fechas para un solo gráfico. Elija semana o mes, o un período más corto.",
     "behind": "{name}: {value}. Ver qué hay detrás",
+    "billed_time": "Horas facturadas",
     "nothing": "No hay nada que mostrar por ahora.",
     "in_period": {
       "done": "Elementos de trabajo terminados",
       "hours": "Horas",
-      "worth": "Valor del tiempo facturable"
+      "worth": "Valor del tiempo facturable",
+      "earned": "Ganado",
+      "invoiced": "Facturado",
+      "busy": "Parte del tiempo facturada"
     },
     "bar": {
       "title": "Periodo y filtros",
@@ -117,11 +145,16 @@
       "was": "Antes: {before}, {days}"
     },
     "ignored": {
-      "period": "Situación actual",
+      "period": "A día de hoy",
       "compare": "Esto no se puede comparar con otro periodo.",
       "client": "Este informe no se puede filtrar por cliente.",
       "project": "Este informe no se puede filtrar por proyecto.",
       "person": "Este informe no se puede filtrar por persona."
+    },
+    "ignored_number": {
+      "client": "Este número no se puede filtrar por cliente.",
+      "project": "Este número no se puede filtrar por proyecto.",
+      "person": "Este número no se puede filtrar por persona."
     },
     "report": {
       "title": "Informe",

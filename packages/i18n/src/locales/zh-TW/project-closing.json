@@ -100,6 +100,7 @@
       "action": "封存客戶",
       "title": "要封存{client}嗎？",
       "description": "客戶的聯絡人將無法再開啟入口網站。專案、工時和檔案仍由您保留。",
+      "unpaid": "對方還有 {amount} 未付。",
       "submit": "封存客戶",
       "done_title": "客戶已封存",
       "done": "您可以在已封存客戶中找到{client}。",

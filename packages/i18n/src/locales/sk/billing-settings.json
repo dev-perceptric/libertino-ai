@@ -179,7 +179,7 @@
       "nobody": "Zatiaľ nikto. Zapnite niekomu „Vybavuje faktúry“.",
       "go_to_people": "Prejsť na Ľudí",
       "credit_title": "Preplatok",
-      "credit": "Na ďalšiu faktúru si nechávate {amount}. Zatiaľ sumu odpočítate sami.",
+      "credit": "Na ďalšiu faktúru si nechávate {amount}. Odpočítame ich z ďalšej faktúry.",
       "missing": {
         "address": "Pridajte adresu klienta.",
         "recipient": "Vyberte, kto dostáva faktúry.",

@@ -2,6 +2,7 @@
   "dashboards": {
     "title": "Dasbor",
     "ready_made": "Ringkasan agensi",
+    "ready_made_money": "Uang",
     "new": "Dasbor baru",
     "edit": "Edit",
     "done": "Selesai",
@@ -16,18 +17,38 @@
       "late": "Item kerja terlambat",
       "done": "Selesai bulan ini",
       "hours": "Jam bulan ini",
-      "worth": "Nilai waktu yang ditagihkan bulan ini"
+      "worth": "Nilai waktu yang ditagihkan bulan ini",
+      "earned": "Pendapatan bulan ini",
+      "invoiced": "Ditagih bulan ini",
+      "to_invoice": "Siap ditagih",
+      "unpaid": "Masih harus dibayar",
+      "overdue": "Pembayaran terlambat",
+      "busy": "Porsi waktu yang ditagih bulan ini",
+      "hours_left": "Sisa jam terencana",
+      "attention": "Anggaran yang perlu dilihat",
+      "open_deals": "Peluang terbuka"
+    },
+    "group": {
+      "work": "Pekerjaan",
+      "time": "Waktu",
+      "money": "Uang"
     },
     "by": {
       "client": "per klien",
       "person": "per orang",
       "project": "per proyek",
-      "status": "per status"
+      "status": "per status",
+      "budget": "per anggaran"
     },
     "by_week": {
       "done": "Item kerja selesai per minggu",
       "hours": "Jam per minggu",
-      "worth": "Nilai waktu yang ditagihkan per minggu"
+      "worth": "Nilai waktu yang ditagihkan per minggu",
+      "busy": "Porsi waktu yang ditagih per minggu"
+    },
+    "by_month": {
+      "earned": "Pendapatan per bulan",
+      "invoiced": "Ditagih per bulan"
     },
     "split": {
       "none": "Satu angka",
@@ -35,7 +56,9 @@
       "person": "Orang",
       "project": "Proyek",
       "status": "Status",
-      "week": "Minggu"
+      "week": "Minggu",
+      "budget": "Anggaran",
+      "month": "Bulan"
     },
     "kind": {
       "bars": "Batang",
@@ -80,7 +103,8 @@
       "title": "Hapus {name}?",
       "description": "Dasbor ini akan hilang bagi seluruh tim Anda. Tindakan ini tidak dapat dibatalkan.",
       "last": "Dasbor ini akan hilang bagi seluruh tim Anda. Karena ini dasbor terakhir, dasbor siap pakai akan kembali.",
-      "failed": "Dasbor belum dihapus"
+      "failed": "Dasbor belum dihapus",
+      "money": "Ini akan hilang untuk seluruh tim Anda dan tidak kembali dengan sendirinya."
     },
     "nobody": "Belum ditugaskan",
     "others": "{count, plural, other {# lainnya}}",
@@ -89,11 +113,15 @@
     "earlier": "{count, plural, other {# tanggal sebelumnya tidak ditampilkan.}} Grafik garis bisa memuat semuanya.",
     "too_long": "Tanggalnya terlalu banyak untuk satu grafik. Pilih minggu atau bulan, atau periode yang lebih pendek.",
     "behind": "{name}: {value}. Lihat rinciannya",
+    "billed_time": "Jam yang ditagihkan",
     "nothing": "Belum ada yang bisa ditampilkan saat ini.",
     "in_period": {
       "done": "Item kerja selesai",
       "hours": "Jam",
-      "worth": "Nilai waktu yang ditagihkan"
+      "worth": "Nilai waktu yang ditagihkan",
+      "earned": "Pendapatan",
+      "invoiced": "Ditagih",
+      "busy": "Porsi waktu yang ditagih"
     },
     "bar": {
       "title": "Periode dan filter",
@@ -117,11 +145,16 @@
       "was": "Sebelumnya {before}, {days}"
     },
     "ignored": {
-      "period": "Keadaan saat ini",
+      "period": "Per hari ini",
       "compare": "Ini tidak bisa dibandingkan dengan periode lain.",
       "client": "Laporan ini tidak bisa difilter menurut klien.",
       "project": "Laporan ini tidak bisa difilter menurut proyek.",
       "person": "Laporan ini tidak bisa difilter menurut orang."
+    },
+    "ignored_number": {
+      "client": "Angka ini tidak bisa difilter berdasarkan klien.",
+      "project": "Angka ini tidak bisa difilter berdasarkan proyek.",
+      "person": "Angka ini tidak bisa difilter berdasarkan orang."
     },
     "report": {
       "title": "Laporan",

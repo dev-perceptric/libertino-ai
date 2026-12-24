@@ -22,7 +22,7 @@ import { InvoiceService } from "@/services/invoice.service";
 export const invoiceService = new InvoiceService();
 
 // Shares its start with the time lists, so drafts and amounts follow when someone saves time
-const INVOICE_KEY = "TIME_TRACKING_INVOICES";
+export const INVOICE_KEY = "TIME_TRACKING_INVOICES";
 const PAGE_SIZE = 50;
 const POLL_WHILE_MAILING_MS = 3000;
 const NOT_FOUND = 404;
@@ -48,15 +48,18 @@ export const useInvoiceAccess = (workspaceSlug: string) => {
 /** The newest first. */
 export const useInvoices = (workspaceSlug: string, filters: TInvoiceFilters) => {
   const { canView } = useInvoiceAccess(workspaceSlug);
-  const { state = "", client = "", budget = "", search = "" } = filters;
+  const { state = "", client = "", budget = "", search = "", from = "", to = "", age = "" } = filters;
   return usePagedList(
-    canView ? [INVOICE_KEY, "LIST", workspaceSlug, state, client, budget, search].join("_") : null,
+    canView ? [INVOICE_KEY, "LIST", workspaceSlug, state, client, budget, search, from, to, age].join("_") : null,
     (offset, limit) =>
       invoiceService.invoices(workspaceSlug, {
         state: state || undefined,
         client: client || undefined,
         budget: budget || undefined,
         search: search || undefined,
+        from: from || undefined,
+        to: to || undefined,
+        age: age || undefined,
         offset,
         limit,
         today: today(),

@@ -593,11 +593,11 @@ class TestOutside:
         self._change(admin, his, definition=by_person, project_id=None)
         assert [message.to for message in self._again(send)] == [["books@office.test"]]
 
-    def test_outside_mail_stops_when_its_owner_is_no_longer_admin(self, admin, mona, tess, omar, ws, his, send):
+    def test_outside_mail_stops_when_its_owner_no_longer_sees_all_money(self, admin, mona, tess, omar, ws, his, send):
         _saved(admin, his, people=[str(omar.id)], emails=["books@office.test"], confirms_outside=True)
         ws.workspace_member.filter(member=tess).update(role=15)
         messages = {message.to[0]: _html(message) for message in send()}
-        assert set(messages) == {omar.email, tess.email} and "Only admins" in messages[tess.email]
+        assert set(messages) == {omar.email, tess.email} and "Only people who see all money" in messages[tess.email]
         assert ReportSchedule.objects.get().state == "on"
 
 

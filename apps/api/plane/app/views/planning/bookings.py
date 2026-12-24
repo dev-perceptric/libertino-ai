@@ -70,7 +70,7 @@ class BookingValuesSerializer(serializers.Serializer):
         error_messages=same_error("Keep the note under 500 characters.", "max_length"),
     )
     issue_id = serializers.UUIDField(required=False, allow_null=True, error_messages=same_error(WRONG_WORK_ITEM))
-    # Left out, a new booking gets the only line there is
+    # Left out, a new booking gets the only line there is. One that gets other work keeps its line while that fits
     service_id = serializers.UUIDField(required=False, allow_null=True, error_messages=same_error(WRONG_LINE))
 
 

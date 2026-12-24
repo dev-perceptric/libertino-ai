@@ -12,6 +12,7 @@
     "empty": "Rien ici pour l’instant. Notez ce que vous avez convenu.",
     "empty_reading": "Il ne s’est encore rien passé ici.",
     "former": "Ancien membre de l’équipe",
+    "the_client": "Le client",
     "cant_see": {
       "title": "Pas d’accès à cette affaire : {names}",
       "can_add": "Ajoutez ces personnes pour qu’elles puissent lire votre note. Elles verront toute l’affaire, montants compris.",
@@ -29,12 +30,24 @@
       "answered": "{name} a répondu à {title}",
       "person_removed": "{name} a retiré les données d’une personne",
       "moved": "{name} a déplacé l’affaire de {from} vers {to}",
+      "moved_itself": "L’affaire est passée de {from} à {to}",
       "step_done": "{name} a fait ceci : {step}",
       "step_reopened": "{name} a rouvert cette étape : {step}",
       "changed": "{name} a modifié {field} de {title}",
       "line_added": "{name} a ajouté {line} à {title}",
       "line_removed": "{name} a retiré {line} de {title}",
-      "line_changed": "{name} a modifié {line} dans {title}"
+      "line_changed": "{name} a modifié {line} dans {title}",
+      "opened": "{name} a ouvert {title}",
+      "reminded": "{name} a envoyé un rappel pour {title}",
+      "accepted": "{name} a accepté {title}",
+      "yes_recorded": "{name} a enregistré un accord pour {title}",
+      "declined": "{name} a refusé {title}",
+      "changes_asked": "{name} a demandé des modifications de {title}",
+      "closed": "{name} a fermé {title}",
+      "link_off": "{name} a désactivé le lien vers {title}",
+      "link_on": "{name} a réactivé le lien vers {title}",
+      "link_new": "{name} a créé un nouveau lien vers {title}",
+      "sent_to_another": "{name} a envoyé {title} à une personne de plus"
     },
     "fields": {
       "name": "le nom",
@@ -61,7 +74,8 @@
       "job_title": "la fonction",
       "phone": "le numéro de téléphone",
       "website": "le site web",
-      "monthly_hours": "les heures par mois"
+      "monthly_hours": "les heures par mois",
+      "total": "le montant"
     },
     "notify": {
       "mention": "{actor} vous a mentionné dans une note sur {record}"

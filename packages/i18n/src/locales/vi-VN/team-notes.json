@@ -12,6 +12,7 @@
     "empty": "Chưa có gì ở đây. Hãy ghi lại những gì đã thống nhất.",
     "empty_reading": "Chưa có gì xảy ra ở đây.",
     "former": "Đồng đội cũ",
+    "the_client": "Khách hàng",
     "cant_see": {
       "title": "{names} không mở được cơ hội này",
       "can_add": "Hãy thêm họ để họ đọc được ghi chú của bạn. Họ sẽ thấy toàn bộ cơ hội, kể cả số tiền.",
@@ -29,12 +30,24 @@
       "answered": "{name} đã trả lời {title}",
       "person_removed": "{name} đã gỡ bỏ dữ liệu của một người",
       "moved": "{name} đã chuyển cơ hội từ {from} sang {to}",
+      "moved_itself": "Cơ hội đã chuyển từ {from} sang {to}",
       "step_done": "{name} đã làm xong: {step}",
       "step_reopened": "{name} đã mở lại bước này: {step}",
       "changed": "{name} đã thay đổi {field} của {title}",
       "line_added": "{name} đã thêm {line} vào {title}",
       "line_removed": "{name} đã xóa {line} khỏi {title}",
-      "line_changed": "{name} đã thay đổi {line} trong {title}"
+      "line_changed": "{name} đã thay đổi {line} trong {title}",
+      "opened": "{name} đã mở {title}",
+      "reminded": "{name} đã gửi lời nhắc về {title}",
+      "accepted": "{name} đã chấp nhận {title}",
+      "yes_recorded": "{name} đã ghi nhận đồng ý cho {title}",
+      "declined": "{name} đã từ chối {title}",
+      "changes_asked": "{name} đã yêu cầu chỉnh sửa {title}",
+      "closed": "{name} đã đóng {title}",
+      "link_off": "{name} đã tắt liên kết đến {title}",
+      "link_on": "{name} đã bật lại liên kết đến {title}",
+      "link_new": "{name} đã tạo liên kết mới đến {title}",
+      "sent_to_another": "{name} đã gửi {title} cho thêm một người"
     },
     "fields": {
       "name": "tên",
@@ -61,7 +74,8 @@
       "job_title": "chức danh",
       "phone": "số điện thoại",
       "website": "trang web",
-      "monthly_hours": "số giờ mỗi tháng"
+      "monthly_hours": "số giờ mỗi tháng",
+      "total": "số tiền"
     },
     "notify": {
       "mention": "{actor} đã nhắc đến bạn trong ghi chú về {record}"

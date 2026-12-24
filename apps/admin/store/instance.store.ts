@@ -17,6 +17,7 @@ import type {
   IFormattedInstanceConfiguration,
   IInstanceInfo,
   IInstanceConfig,
+  TConfigurationChange,
 } from "@plane/types";
 // root store
 import type { RootStore } from "@/store/root.store";
@@ -38,7 +39,7 @@ export interface IInstanceStore {
   updateInstanceInfo: (data: Partial<IInstance>) => Promise<IInstance | undefined>;
   fetchInstanceAdmins: () => Promise<IInstanceAdmin[] | undefined>;
   fetchInstanceConfigurations: () => Promise<IInstanceConfiguration[] | undefined>;
-  updateInstanceConfigurations: (data: Partial<IFormattedInstanceConfiguration>) => Promise<IInstanceConfiguration[]>;
+  updateInstanceConfigurations: (data: TConfigurationChange) => Promise<IInstanceConfiguration[]>;
   disableEmail: () => Promise<void>;
 }
 
@@ -179,12 +180,12 @@ export class InstanceStore implements IInstanceStore {
    * @description updating instance configurations
    * @param data
    */
-  updateInstanceConfigurations = async (data: Partial<IFormattedInstanceConfiguration>) => {
+  updateInstanceConfigurations = async (data: TConfigurationChange) => {
     try {
       const response = await this.instanceService.updateConfigurations(data);
       runInAction(() => {
         this.instanceConfigurations = this.instanceConfigurations?.map((config) => {
-          const item = response.find((item) => item.key === config.key);
+          const item = response.find(({ key }) => key === config.key);
           if (item) return item;
           return config;
         });

@@ -45,6 +45,20 @@ const VERBS = [
   "credited",
   "scheduled",
   "published",
+  "reminded",
+  "accepted",
+  "declined",
+  "changes_asked",
+  "payment_recorded",
+  "payment_changed",
+  "payment_removed",
+  "refund_answered",
+  "refunded",
+  "credit_used",
+  "written_off",
+  "paid",
+  "failed",
+  "late",
 ] as const;
 
 /** One change: who, what, from what to what, and when. */
@@ -115,6 +129,7 @@ export function ActivityRow(props: Props) {
           </time>
           {source === "rule" && `, ${t("record_activity.by_rule")}`}
           {source === "api" && `, ${t("record_activity.by_api")}`}
+          {source === "schedule" && `, ${t("record_activity.by_schedule")}`}
         </p>
       </div>
     </li>

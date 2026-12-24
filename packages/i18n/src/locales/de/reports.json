@@ -140,7 +140,12 @@
       "done_share": "Anteil fertig",
       "late_count": "Verspätet",
       "waiting_count": "Wartet auf den Kunden",
-      "projects": "Projekte"
+      "projects": "Projekte",
+      "worth": "Wert",
+      "earned": "Verdient",
+      "invoiced": "Abgerechnet",
+      "to_invoice": "Bereit zur Abrechnung",
+      "unpaid": "Noch zu bezahlen"
     },
     "values": {
       "none": "Keine Angabe",
@@ -200,6 +205,7 @@
       "add_split": "Weitere hinzufügen",
       "remove_split": "Aufteilung nach {name} entfernen",
       "columns": "Spalten",
+      "money": "Geld",
       "move_up": "{name} nach oben",
       "move_down": "{name} nach unten",
       "remove_column": "{name} entfernen",
@@ -289,6 +295,7 @@
       "overlap": "Arbeit, die sich zwei Personen teilen, zählt für beide. Die Zeilen können deshalb zusammen mehr ergeben als die Gesamtzahl.",
       "overlap_label": "Arbeit mit zwei Labels zählt für beide. Die Zeilen können deshalb zusammen mehr ergeben als die Gesamtzahl.",
       "hidden": "Sie haben keinen Zugriff auf diese Zahl",
+      "hidden_amounts": "{count, plural, one {Dieser Bericht enthält einen Betrag, den Sie nicht sehen können.} other {Dieser Bericht enthält # Beträge, die Sie nicht sehen können.}}",
       "behind": "{name}, {column}: {value}. Ansehen, was dahintersteckt",
       "rows": "{shown} von {count, plural, one {# Zeile} other {# Zeilen}}",
       "show_more": "Mehr anzeigen",
@@ -347,6 +354,7 @@
     },
     "download": {
       "action": "Herunterladen",
+      "pdf": "PDF",
       "xlsx": "Excel",
       "csv": "CSV",
       "failed": "Die Datei wurde nicht erstellt",
@@ -409,6 +417,7 @@
       "stop_failed": "Der Bericht wird weiterhin gesendet",
       "outside_title": "An Personen außerhalb Ihres Teams senden?",
       "outside_description": "An {emails} gehen die Zahlen, die Sie sehen können, einschließlich der Arbeit für alle Kunden in diesem Bericht. Eine E-Mail lässt sich nicht zurückholen.",
+      "outside_amounts": "Dieser Bericht enthält Beträge. Alle, an die Sie ihn senden, sehen sie.",
       "outside_action": "An sie senden",
       "outside_back": "Zurück",
       "needs_confirming": "Jemand hat den Bericht seitdem geändert. Prüfen Sie die Zahlen und bestätigen Sie dann, dass sie gesendet werden dürfen.",
@@ -416,8 +425,8 @@
       "unsaved_changes": "Ihre letzten Änderungen sind nicht gespeichert und deshalb noch nicht in der E-Mail.",
       "waits": "Dieser Bericht wird gerade nicht an Personen außerhalb Ihres Teams gesendet",
       "check": "Prüfen und bestätigen",
-      "admin_confirms": "Ein Admin muss die Zahlen prüfen und bestätigen, bevor der Bericht wieder an Personen außerhalb Ihres Teams geht.",
-      "also_to": "Er geht auch an {emails}. Nur Admins können diese Adressen ändern.",
+      "admin_confirms": "Jemand, der alle Beträge sieht, zum Beispiel ein Admin, muss die Zahlen prüfen und bestätigen, bevor der Bericht wieder an Personen außerhalb Ihres Teams geht.",
+      "also_to": "Er geht auch an {emails}. Diese Adressen können nur Personen ändern, die alle Beträge sehen.",
       "stop_title": "Diesen Bericht nicht mehr senden?",
       "stop_description": "Wie oft er gesendet wird und wer ihn erhält, geht verloren. Pausieren Sie den Versand, wenn Sie später weitermachen möchten."
     },

@@ -2,6 +2,7 @@
   "dashboards": {
     "title": "Dashboarduri",
     "ready_made": "Privire de ansamblu a agenției",
+    "ready_made_money": "Bani",
     "new": "Dashboard nou",
     "edit": "Editați",
     "done": "Gata",
@@ -16,18 +17,38 @@
       "late": "Activități întârziate",
       "done": "Finalizate luna aceasta",
       "hours": "Ore luna aceasta",
-      "worth": "Valoarea timpului facturabil luna aceasta"
+      "worth": "Valoarea timpului facturabil luna aceasta",
+      "earned": "Câștigat luna aceasta",
+      "invoiced": "Facturat luna aceasta",
+      "to_invoice": "De facturat",
+      "unpaid": "Încă de plătit",
+      "overdue": "Plăți întârziate",
+      "busy": "Ponderea timpului facturat luna aceasta",
+      "hours_left": "Ore planificate rămase",
+      "attention": "Bugete care au nevoie de atenție",
+      "open_deals": "Oportunități deschise"
+    },
+    "group": {
+      "work": "Muncă",
+      "time": "Timp",
+      "money": "Bani"
     },
     "by": {
       "client": "pe client",
       "person": "pe persoană",
       "project": "pe proiect",
-      "status": "pe stare"
+      "status": "pe stare",
+      "budget": "pe buget"
     },
     "by_week": {
       "done": "Activități finalizate pe săptămână",
       "hours": "Ore pe săptămână",
-      "worth": "Valoarea timpului facturabil pe săptămână"
+      "worth": "Valoarea timpului facturabil pe săptămână",
+      "busy": "Ponderea timpului facturat pe săptămână"
+    },
+    "by_month": {
+      "earned": "Câștigat pe lună",
+      "invoiced": "Facturat pe lună"
     },
     "split": {
       "none": "Un singur număr",
@@ -35,7 +56,9 @@
       "person": "Persoană",
       "project": "Proiect",
       "status": "Stare",
-      "week": "Săptămână"
+      "week": "Săptămână",
+      "budget": "Buget",
+      "month": "Lună"
     },
     "kind": {
       "bars": "Bare",
@@ -80,7 +103,8 @@
       "title": "Ștergeți {name}?",
       "description": "Va dispărea pentru toată echipa. Această acțiune nu poate fi anulată.",
       "last": "Va dispărea pentru toată echipa. Este ultimul dashboard, așa că îl veți primi înapoi pe cel gata făcut.",
-      "failed": "Dashboardul nu a fost șters"
+      "failed": "Dashboardul nu a fost șters",
+      "money": "Va dispărea pentru toată echipa dvs. și nu revine de la sine."
     },
     "nobody": "Neatribuit",
     "others": "{count, plural, one {încă #} few {alte #} other {alte #}}",
@@ -89,11 +113,15 @@
     "earlier": "{count, plural, one {# dată anterioară nu este afișată.} few {# date anterioare nu sunt afișate.} other {# de date anterioare nu sunt afișate.}} Într-un grafic liniar încap toate.",
     "too_long": "Sunt prea multe date pentru un singur grafic. Alegeți săptămâna sau luna ori o perioadă mai scurtă.",
     "behind": "{name}: {value}. Vedeți ce se află în spate",
+    "billed_time": "Ore facturate",
     "nothing": "Nu este nimic de afișat acum.",
     "in_period": {
       "done": "Activități finalizate",
       "hours": "Ore",
-      "worth": "Valoarea timpului facturabil"
+      "worth": "Valoarea timpului facturabil",
+      "earned": "Câștigat",
+      "invoiced": "Facturat",
+      "busy": "Ponderea timpului facturat"
     },
     "bar": {
       "title": "Perioadă și filtre",
@@ -117,11 +145,16 @@
       "was": "Înainte: {before}, {days}"
     },
     "ignored": {
-      "period": "Situația actuală",
+      "period": "Situația de azi",
       "compare": "Acesta nu poate fi comparat cu altă perioadă.",
       "client": "Acest raport nu poate fi filtrat după client.",
       "project": "Acest raport nu poate fi filtrat după proiect.",
       "person": "Acest raport nu poate fi filtrat după persoană."
+    },
+    "ignored_number": {
+      "client": "Această cifră nu poate fi filtrată după client.",
+      "project": "Această cifră nu poate fi filtrată după proiect.",
+      "person": "Această cifră nu poate fi filtrată după persoană."
     },
     "report": {
       "title": "Raport",

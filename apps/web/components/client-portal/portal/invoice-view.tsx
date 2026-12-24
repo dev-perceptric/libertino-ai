@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
@@ -12,20 +12,24 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { DownloadOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
-import type { TInvoiceFile, TInvoiceProblem, TPortalInvoice } from "@plane/types";
+import type { TClientPay, TInvoiceFile, TInvoiceProblem, TPortalInvoice } from "@plane/types";
 // components
 import { useDay, useMoney } from "@/components/budgets/helper";
 import { usePdf } from "@/components/invoices/helper";
 import { InvoiceDocument } from "@/components/invoices/invoice-document";
+import { PayBox } from "@/components/payments/client/pay-box";
+import { usePay } from "@/components/payments/client/use-pay";
 // services
 import type { TInvoiceSource } from "@/services/client-portal/portal-invoice.service";
 // local imports
 import { AskDialog } from "./ask-dialog";
-import { PortalInvoiceBadge, portalInvoiceService, useInvoiceName } from "./invoice-row";
+import { isCovered, isToPay, PortalInvoiceBadge, portalInvoiceService, useInvoiceName } from "./invoice-row";
 
 type Props = {
   invoice: TPortalInvoice;
   source: TInvoiceSource;
+  /** Something was paid, so it reads the invoice again */
+  onChange: () => void;
   /** Where another invoice opens. Not for someone with only a link to this one. */
   getInvoicePath?: (invoiceId: string) => string;
 };
@@ -35,10 +39,17 @@ const useHeadline = () => {
   const { t } = useTranslation();
   const formatDay = useDay();
   const formatMoney = useMoney();
-  return ({ state, still_to_pay, total, currency, due_date, is_overdue }: TPortalInvoice): string => {
+  return (invoice: TPortalInvoice, pay?: TClientPay): string => {
+    const { state, still_to_pay, total, currency, due_date, is_overdue } = invoice;
     if (!state) return t("portal_invoices.credit_of", { amount: formatMoney(total, currency) });
+    const payments = pay?.paid.filter(({ is_refund }) => !is_refund);
+    const last = payments?.at(-1);
+    if (last && pay?.why_not === "paid") return t("payments.pay.paid_on", { date: formatDay(last.date) });
     if (state === "paid" || state === "credited") return t(`portal_invoices.${state}`);
+    // The line below says how much, and when
+    if (invoice.is_on_hold) return t("portal_invoices.on_hold");
     const amount = formatMoney(still_to_pay ?? total, currency);
+    if (isCovered(invoice)) return t("portal_invoices.on_its_way", { amount });
     if (!due_date) return t("portal_invoices.to_pay", { amount });
     return t(is_overdue ? "portal_invoices.late_by" : "portal_invoices.to_pay_by", {
       amount,
@@ -48,7 +59,7 @@ const useHeadline = () => {
 };
 
 /** An invoice for its client, the same in the portal and behind the link of an email. */
-export function PortalInvoiceView({ invoice, source, getInvoicePath }: Props) {
+export function PortalInvoiceView({ invoice, source, onChange, getInvoicePath }: Props) {
   // states
   const [isAsking, setIsAsking] = useState(false);
   // refs
@@ -60,6 +71,13 @@ export function PortalInvoiceView({ invoice, source, getInvoicePath }: Props) {
   const formatMoney = useMoney();
   const pdf = usePdf(() => portalInvoiceService.pdf(source), invoice.number);
   const { t } = useTranslation();
+  // The parents hand over a new function every time they render
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  });
+  const reload = useCallback(() => onChangeRef.current(), []);
+  const { data: pay, wait, mutate: reloadPay } = usePay(source, invoice.kind === "invoice", reload);
   // derived values
   const { state, corrects_number, credit_notes, currency, can_ask } = invoice;
   const isOpen = state === "to_pay" || state === "partly_paid";
@@ -104,8 +122,7 @@ export function PortalInvoiceView({ invoice, source, getInvoicePath }: Props) {
               .join(" · ")}
             <PortalInvoiceBadge invoice={invoice} />
           </p>
-          <p className="text-h4-semibold break-words text-primary">{getHeadline(invoice)}</p>
-          {isOpen && <p className="text-body-sm-regular text-tertiary">{t("portal_invoices.how_to_pay")}</p>}
+          <p className="text-h4-semibold break-words text-primary">{getHeadline(invoice, pay)}</p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           {can_ask && !isPreview && (
@@ -118,7 +135,8 @@ export function PortalInvoiceView({ invoice, source, getInvoicePath }: Props) {
             />
           )}
           <Button
-            variant="primary"
+            // Paying comes first when they can
+            variant={isOpen ? "secondary" : "primary"}
             size="lg"
             stretch="auto"
             icon={<Icon icon={DownloadOutline} />}
@@ -128,6 +146,23 @@ export function PortalInvoiceView({ invoice, source, getInvoicePath }: Props) {
           />
         </div>
       </div>
+      {invoice.kind === "invoice" && (
+        <PayBox
+          source={source}
+          pay={pay}
+          wait={wait}
+          isPreview={isPreview}
+          onRefused={() => {
+            reload();
+            void reloadPay();
+          }}
+        />
+      )}
+      {isToPay(invoice) && !wait && !pay?.on_its_way && (
+        <p className="text-body-sm-regular text-tertiary">
+          {t(pay?.can_pay ? "payments.pay.other_way" : "portal_invoices.how_to_pay")}
+        </p>
+      )}
       {credit_notes.length > 0 && (
         <section className="flex flex-col gap-2">
           <h2 className="text-body-sm-semibold text-tertiary">{t("portal_invoices.credit_notes")}</h2>

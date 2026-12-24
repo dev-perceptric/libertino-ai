@@ -23,10 +23,10 @@ import { usePortalAccent } from "./use-portal-accent";
 
 const NOT_FOUND = 404;
 
-type TInvoiceProps = { invoice: TPortalInvoice; source: TInvoiceSource };
+type TInvoiceProps = { invoice: TPortalInvoice; source: TInvoiceSource; onChange: () => void };
 
 /** The invoice with everything around it. It has to be inside `InLanguage`. */
-function LinkedInvoice({ invoice, source }: TInvoiceProps) {
+function LinkedInvoice({ invoice, source, onChange }: TInvoiceProps) {
   const { language } = invoice.content;
   // hooks
   const getName = useInvoiceName();
@@ -44,7 +44,7 @@ function LinkedInvoice({ invoice, source }: TInvoiceProps) {
   return (
     <>
       <PageHead title={getName(invoice)} />
-      <PortalInvoiceView invoice={invoice} source={source} />
+      <PortalInvoiceView invoice={invoice} source={source} onChange={onChange} />
     </>
   );
 }
@@ -88,7 +88,7 @@ export function InvoiceLinkPage({ slug, token }: { slug: string; token: string }
       {data ? (
         // Whoever opens it can be new here, so it reads like the PDF and the email they got
         <InLanguage language={data.content.language} fallback={waiting}>
-          <LinkedInvoice invoice={data} source={source} />
+          <LinkedInvoice invoice={data} source={source} onChange={() => void mutate()} />
         </InLanguage>
       ) : (
         waiting

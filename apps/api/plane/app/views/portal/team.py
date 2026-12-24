@@ -87,6 +87,7 @@ from plane.utils.closing import CantDelete, delete_record
 from plane.utils.host import base_host
 from plane.utils.modules import NeedsModule, module_is_off, module_on
 from plane.utils.money import Money
+from plane.utils.who_owes import unpaid_by
 
 TEAM = [ROLE.ADMIN, ROLE.MEMBER]
 # Older work the client can't see is listed so it can be shown, but a project can hold thousands
@@ -603,11 +604,13 @@ class ClientSummaryEndpoint(ClientPageBaseView):
             item for item in items.filter(has_open_round=True) if client_status(item) == ClientStatus.NEEDS_REVIEW
         ]
         left = left_this_month(company, request.user) if module_on(slug, "budgets") else None
+        unpaid = unpaid_by(company, request.user) if module_on(slug, "billing") else None
         return Response(
             {
                 "open_requests": items.filter(is_request=True, intake_status__in=waiting).count(),
                 "waiting_reviews": len(reviews),
                 **({"left_this_month": left} if left else {}),
+                **({"unpaid": unpaid} if unpaid else {}),
             }
         )
 

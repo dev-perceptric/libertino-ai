@@ -58,7 +58,7 @@ class PaymentAccountEndpoint(PaymentAccountBaseView):
 
     @allow_permission(ADMIN, level="WORKSPACE")
     def delete(self, request, slug):
-        disconnect(self.account())
+        disconnect(self.account(), by=request.user)
         return self.data()
 
 

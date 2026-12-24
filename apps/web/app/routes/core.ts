@@ -47,6 +47,8 @@ export const coreRoutes: RouteConfigEntry[] = [
   route("portal/:workspaceSlug/join", "./(all)/portal/join/page.tsx"),
   // One invoice, for whoever has the link from the email
   route("portal/:workspaceSlug/invoice/:token", "./(all)/portal/invoice/page.tsx"),
+  // The same for a proposal
+  route("portal/:workspaceSlug/proposal/:token", "./(all)/portal/proposal/page.tsx"),
   layout("./(all)/portal/[workspaceSlug]/layout.tsx", [
     route("portal/:workspaceSlug", "./(all)/portal/[workspaceSlug]/page.tsx"),
     route("portal/:workspaceSlug/requests", "./(all)/portal/[workspaceSlug]/requests/page.tsx"),
@@ -62,6 +64,11 @@ export const coreRoutes: RouteConfigEntry[] = [
     route("portal/:workspaceSlug/budget/:budgetId", "./(all)/portal/[workspaceSlug]/budget/[budgetId]/page.tsx"),
     route("portal/:workspaceSlug/invoices", "./(all)/portal/[workspaceSlug]/invoices/page.tsx"),
     route("portal/:workspaceSlug/invoices/:invoiceId", "./(all)/portal/[workspaceSlug]/invoices/[invoiceId]/page.tsx"),
+    route(
+      "portal/:workspaceSlug/proposals/:proposalId",
+      "./(all)/portal/[workspaceSlug]/proposals/[proposalId]/page.tsx"
+    ),
+    route("portal/:workspaceSlug/reports/:reportId", "./(all)/portal/[workspaceSlug]/reports/[reportId]/page.tsx"),
   ]),
 
   // ========================================================================
@@ -128,6 +135,18 @@ export const coreRoutes: RouteConfigEntry[] = [
         ),
         route(":workspaceSlug/reports", "./(all)/[workspaceSlug]/(projects)/reports/page.tsx"),
         route(":workspaceSlug/reports/new", "./(all)/[workspaceSlug]/(projects)/reports/new/page.tsx"),
+        route(
+          ":workspaceSlug/reports/answers/:questionKey",
+          "./(all)/[workspaceSlug]/(projects)/reports/answers/[questionKey]/page.tsx"
+        ),
+        route(
+          ":workspaceSlug/reports/client-reports",
+          "./(all)/[workspaceSlug]/(projects)/reports/client-reports/page.tsx"
+        ),
+        route(
+          ":workspaceSlug/reports/client-reports/:reportId",
+          "./(all)/[workspaceSlug]/(projects)/reports/client-reports/[reportId]/page.tsx"
+        ),
         route(":workspaceSlug/reports/:reportId", "./(all)/[workspaceSlug]/(projects)/reports/[reportId]/page.tsx"),
         route(":workspaceSlug/time", "./(all)/[workspaceSlug]/(projects)/time/page.tsx"),
         route(":workspaceSlug/time/weeks/:weekId", "./(all)/[workspaceSlug]/(projects)/time/weeks/[weekId]/page.tsx"),
@@ -135,6 +154,10 @@ export const coreRoutes: RouteConfigEntry[] = [
         route(":workspaceSlug/budgets/:budgetId", "./(all)/[workspaceSlug]/(projects)/budgets/[budgetId]/page.tsx"),
         route(":workspaceSlug/deals", "./(all)/[workspaceSlug]/(projects)/deals/page.tsx"),
         route(":workspaceSlug/deals/:dealId", "./(all)/[workspaceSlug]/(projects)/deals/[dealId]/page.tsx"),
+        route(
+          ":workspaceSlug/deals/:dealId/proposals/:proposalId",
+          "./(all)/[workspaceSlug]/(projects)/deals/[dealId]/proposals/[proposalId]/page.tsx"
+        ),
         route(":workspaceSlug/contacts", "./(all)/[workspaceSlug]/(projects)/contacts/page.tsx"),
         route(":workspaceSlug/invoices", "./(all)/[workspaceSlug]/(projects)/invoices/page.tsx"),
         route(":workspaceSlug/invoices/:invoiceId", "./(all)/[workspaceSlug]/(projects)/invoices/[invoiceId]/page.tsx"),
@@ -341,6 +364,14 @@ export const coreRoutes: RouteConfigEntry[] = [
           route(
             ":workspaceSlug/settings/billing",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/billing/page.tsx"
+          ),
+          route(
+            ":workspaceSlug/settings/online-payments",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/online-payments/page.tsx"
+          ),
+          route(
+            ":workspaceSlug/settings/reminders",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/reminders/page.tsx"
           ),
           route(
             ":workspaceSlug/settings/project-templates",

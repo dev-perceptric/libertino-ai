@@ -12,6 +12,7 @@
     "empty": "Aún no hay nada aquí. Anote lo que acordaron.",
     "empty_reading": "Aquí todavía no ha pasado nada.",
     "former": "Antiguo miembro del equipo",
+    "the_client": "El cliente",
     "cant_see": {
       "title": "Sin acceso a esta oportunidad: {names}",
       "can_add": "Agregue a estas personas para que puedan leer su nota. Verán toda la oportunidad, también los importes.",
@@ -29,12 +30,24 @@
       "answered": "{name} respondió a {title}",
       "person_removed": "{name} quitó los datos de una persona",
       "moved": "{name} movió la oportunidad de {from} a {to}",
+      "moved_itself": "La oportunidad pasó de {from} a {to}",
       "step_done": "{name} hizo esto: {step}",
       "step_reopened": "{name} reabrió este paso: {step}",
       "changed": "{name} cambió {field} de {title}",
       "line_added": "{name} agregó {line} a {title}",
       "line_removed": "{name} quitó {line} de {title}",
-      "line_changed": "{name} cambió {line} en {title}"
+      "line_changed": "{name} cambió {line} en {title}",
+      "opened": "{name} abrió {title}",
+      "reminded": "{name} envió un recordatorio de {title}",
+      "accepted": "{name} aceptó {title}",
+      "yes_recorded": "{name} registró un sí a {title}",
+      "declined": "{name} rechazó {title}",
+      "changes_asked": "{name} pidió cambios en {title}",
+      "closed": "{name} cerró {title}",
+      "link_off": "{name} desactivó el enlace de {title}",
+      "link_on": "{name} volvió a activar el enlace de {title}",
+      "link_new": "{name} creó un enlace nuevo para {title}",
+      "sent_to_another": "{name} envió {title} a una persona más"
     },
     "fields": {
       "name": "el nombre",
@@ -61,7 +74,8 @@
       "job_title": "el cargo",
       "phone": "el número de teléfono",
       "website": "el sitio web",
-      "monthly_hours": "las horas al mes"
+      "monthly_hours": "las horas al mes",
+      "total": "el importe"
     },
     "notify": {
       "mention": "{actor} le mencionó en una nota sobre {record}"

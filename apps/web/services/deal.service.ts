@@ -97,9 +97,16 @@ export class DealService extends AnswersService {
     return this.read(this.get(`/api/workspaces/${workspaceSlug}/deal-steps/mine/`, { params }));
   }
 
-  /** Without a `start` it's only marked as won. */
-  win(workspaceSlug: string, dealId: string, start: TDealStart | null): Promise<TDealStartAnswer> {
-    return this.read(this.post(`/api/workspaces/${workspaceSlug}/deals/${dealId}/win/`, { start }));
+  /** Without a `start` it's only marked as won. `closesProposal`: also when the client hasn't answered it yet. */
+  win(
+    workspaceSlug: string,
+    dealId: string,
+    start: TDealStart | null,
+    closesProposal = false
+  ): Promise<TDealStartAnswer> {
+    return this.read(
+      this.post(`/api/workspaces/${workspaceSlug}/deals/${dealId}/win/`, { start, closes_proposal: closesProposal })
+    );
   }
 
   startChoices(workspaceSlug: string, dealId: string, starts_on?: string): Promise<TDealStartChoices> {

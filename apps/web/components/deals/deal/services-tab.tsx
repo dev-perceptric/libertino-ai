@@ -14,6 +14,7 @@ import { LineQuestionDialog } from "@/components/budgets/lines/line-question";
 import { LinesTable } from "@/components/budgets/lines/lines-table";
 import { useBudgetChanges } from "@/components/budgets/use-budget-changes";
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
+import { PlanList } from "@/components/planned-invoices/plan-list";
 // hooks
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useBudget } from "@/hooks/use-budgets";
@@ -65,6 +66,7 @@ export const ServicesTab = observer(function ServicesTab(props: Props) {
         </div>
       )}
       <LinesTable workspaceSlug={workspaceSlug} budget={{ ...budget, can_edit: canEdit }} changes={changes} />
+      <PlanList workspaceSlug={workspaceSlug} budget={budget} canEdit={canEdit} canInvoice={false} />
       <LineQuestionDialog question={changes.question} currency={budget.currency} />
     </div>
   );

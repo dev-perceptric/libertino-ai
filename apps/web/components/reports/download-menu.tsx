@@ -20,13 +20,14 @@ import { useReportReader } from "@/hooks/use-reports";
 // helpers
 import { saveFile } from "@/helpers/save-file.helper";
 // services
+import type { TReportError } from "@/services/reports.service";
 import { ReportsService } from "@/services/reports.service";
 // local imports
 import { useFileWords } from "./helper";
 
 const reportsService = new ReportsService();
 
-export const FORMATS: TReportFormat[] = ["xlsx", "csv"];
+export const FORMATS: TReportFormat[] = ["pdf", "xlsx", "csv"];
 
 type Props = {
   workspaceSlug: string;
@@ -63,7 +64,20 @@ export const useDownloadReport = (props: Props) => {
           message: t("reports.download.later_description", { email: answer.email }),
         });
     } catch (error) {
-      showTimeError(t("reports.download.failed"), error, t("client_portal.common.try_again"));
+      // A PDF has room for fewer rows, and its server can be busy
+      if (format === "pdf" && (error as TReportError | undefined)?.field === "format")
+        setToast({
+          type: "error",
+          title: t("reports.download.failed"),
+          message: (error as TReportError).error,
+          actionItems: [
+            {
+              label: t("reports.download.as", { format: t("reports.download.xlsx") }),
+              onClick: () => void download("xlsx"),
+            },
+          ],
+        });
+      else showTimeError(t("reports.download.failed"), error, t("client_portal.common.try_again"));
     } finally {
       setIsDownloading(false);
     }

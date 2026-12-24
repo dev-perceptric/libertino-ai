@@ -179,7 +179,7 @@
       "nobody": "Ancora nessuno. Attivi «Gestisce le fatture» per qualcuno.",
       "go_to_people": "Vai a Persone",
       "credit_title": "Pagato in eccesso",
-      "credit": "Sta tenendo {amount} per la prossima fattura. Per ora scala Lei l'importo.",
+      "credit": "Sta tenendo {amount}. Li scaliamo dalla prossima fattura.",
       "missing": {
         "address": "Aggiunga il loro indirizzo.",
         "recipient": "Scelga chi riceve le loro fatture.",

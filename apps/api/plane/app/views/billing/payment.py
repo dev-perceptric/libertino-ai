@@ -13,7 +13,7 @@ from plane.app.permissions import allow_permission
 from plane.app.views.billing.base import TEAM, BillingBaseView, checked
 from plane.app.views.budget.base import amount_text
 from plane.db.models import InvoiceKind, InvoiceState, Payment, PaymentHow, PaymentKind, RefundAnswer
-from plane.utils.bank_lines import BankLine, OpenInvoice, fingerprint, match_lines
+from plane.utils.bank_lines import BankLine, OpenInvoice, count_equal, fingerprint, match_lines
 from plane.utils.invoices import InvoiceRefusal
 from plane.utils.payments import (
     TYPED,
@@ -127,11 +127,16 @@ class BankLinesSerializer(CurrencySerializer):
     lines = _up_to_500(BankLineSerializer, "lines")
 
 
+class CountedLineSerializer(BankLineSerializer):
+    # Of equal lines on one statement, which one this is. The answer of ``MatchEndpoint`` says so
+    nth = serializers.IntegerField(min_value=1, max_value=MOST_LINES, default=1)
+
+
 class BankPaymentSerializer(AmountSerializer):
     invoice_id = serializers.UUIDField()
     date = serializers.DateField()
     note = serializers.CharField(max_length=500, allow_blank=True, default="")
-    line = BankLineSerializer()
+    line = CountedLineSerializer()
 
 
 class BankPaymentsSerializer(serializers.Serializer):
@@ -146,7 +151,8 @@ class MatchEndpoint(BillingBaseView):
         asked = checked(BankLinesSerializer, request.data)
         currency = asked["currency"]
         lines = {index: _bank_line(row) for index, row in enumerate(asked["lines"]) if row["amount"] > 0}
-        marks = {index: fingerprint(line) for index, line in lines.items()}
+        nths = dict(zip(lines, count_equal(list(lines.values())), strict=True))
+        marks = {index: fingerprint(line, nths[index]) for index, line in lines.items()}
         known = Payment.objects.filter(workspace=self.workspace, bank_line__in=set(marks.values()))
         known = set(known.values_list("bank_line", flat=True))
         new = [index for index in lines if marks[index] not in known]
@@ -167,6 +173,7 @@ class MatchEndpoint(BillingBaseView):
         rows = [
             {
                 "index": index,
+                "nth": nths[index],
                 "is_recorded": index not in matches,
                 "matches": [data(match) for match in matches.get(index, [])],
             }
@@ -209,7 +216,7 @@ class BulkPaymentsEndpoint(BillingBaseView):
                     how=PaymentHow.TRANSFER,
                     note=row["note"],
                     by=request.user,
-                    bank_line=fingerprint(_bank_line(row["line"])),
+                    bank_line=fingerprint(_bank_line(row["line"]), row["line"]["nth"]),
                     bank_amount=row["line"]["amount"],
                 )
             except InvoiceRefusal as refusal:

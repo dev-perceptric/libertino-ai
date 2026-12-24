@@ -100,6 +100,7 @@
       "action": "Lưu trữ khách hàng",
       "title": "Lưu trữ {client}?",
       "description": "Người liên hệ của họ sẽ không mở được cổng nữa. Dự án, giờ làm và tệp vẫn ở lại với bạn.",
+      "unpaid": "Họ vẫn còn {amount} phải thanh toán.",
       "submit": "Lưu trữ khách hàng",
       "done_title": "Đã lưu trữ khách hàng",
       "done": "Bạn sẽ thấy {client} trong mục khách hàng đã lưu trữ.",

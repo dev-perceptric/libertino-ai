@@ -32,6 +32,20 @@
       "opened": "{name} membuka ini",
       "credited": "{name} mengkreditkan ini",
       "scheduled": "{name} menjadwalkan pengiriman",
+      "payment_recorded": "{name} mencatat pembayaran",
+      "payment_changed": "{name} mengubah pembayaran",
+      "payment_removed": "{name} menghapus pembayaran",
+      "refund_answered": "{name} menjelaskan untuk apa pengembalian dananya",
+      "refunded": "Uang dikembalikan ke klien",
+      "credit_used": "Kredit dipakai untuk membayar ini",
+      "written_off": "{name} menghapusbukukan sisanya",
+      "paid": "Ini sudah lunas",
+      "failed": "Sebuah pembayaran gagal",
+      "late": "Ini sekarang terlambat",
+      "reminded": "{name} mengirim pengingat",
+      "accepted": "{name} menerima ini",
+      "declined": "{name} menolak ini",
+      "changes_asked": "{name} minta perubahan",
       "published": "{name} menerbitkan ini"
     },
     "types": {
@@ -53,6 +67,7 @@
       "automation": "Otomatisasi",
       "invoice": "Faktur",
       "deal": "Peluang",
+      "proposal": "Proposal",
       "budget": "Anggaran",
       "expense": "Pengeluaran",
       "time_entry": "Entri waktu",
@@ -66,7 +81,9 @@
       "client_contact": "Bergabung ke portal",
       "invoice": "Dibuat, dikirim, atau dibuka oleh klien",
       "time_week": "Dikirim, disetujui, atau dikembalikan",
+      "proposal": "Dikirim, dibuka, atau dijawab klien",
       "client_report": "Dibuat, diubah, atau diterbitkan"
-    }
+    },
+    "by_schedule": "otomatis"
   }
 }

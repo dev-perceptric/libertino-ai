@@ -8,12 +8,16 @@
     "to_pay_by": "{amount}, son ödeme: {date}",
     "to_pay": "Ödenecek: {amount}",
     "late_by": "{amount}, son ödeme tarihi {date} idi",
+    "on_its_way": "{amount} yolda",
+    "on_hold": "Ödemenizin bir kısmı iade edildi",
     "states": {
       "to_pay": "Ödenecek",
       "partly_paid": "Kısmen ödendi",
       "paid": "Ödendi",
       "credited": "Alacaklandırıldı",
-      "late": "Gecikti"
+      "late": "Gecikti",
+      "on_its_way": "Yolda",
+      "refund": "İade"
     },
     "paid": "Ödendi. Teşekkür ederiz.",
     "credited": "Alacaklandırıldı, bu yüzden ödenecek bir şey yok.",

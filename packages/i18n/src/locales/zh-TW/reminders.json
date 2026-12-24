@@ -1,0 +1,115 @@
+{
+  "invoice_reminders": {
+    "title": "提醒",
+    "description": "寄給仍有未付發票的客戶的電子郵件。付清後立即停止。",
+    "ask_admin": "如需變更提醒，請聯絡管理員。",
+    "changes_count": "變更適用於您從現在起傳送的發票。",
+    "plan": {
+      "add": "新增計畫",
+      "title_new": "新計畫",
+      "title_change": "變更 {name}",
+      "change": "變更",
+      "delete": "刪除",
+      "delete_title": "要刪除 {name} 嗎？",
+      "delete_description": "使用此計畫的客戶從下一張發票起改用常用計畫。",
+      "usual": "常用計畫",
+      "make_usual": "設為常用計畫",
+      "make_usual_hint": "沒有專屬計畫的客戶都會使用它。",
+      "clients": "{count, plural, =0 {沒有客戶} one {# 位客戶} other {# 位客戶}}",
+      "name": "名稱",
+      "name_required": "請輸入名稱。",
+      "asks_first": "每則提醒送出前先給我看",
+      "asks_first_hint": "提醒會在「發票」頁面等待，直到您傳送。",
+      "asks_first_on": "每則提醒送出前您都會看到",
+      "step": "提醒 {number}",
+      "days": "天數",
+      "side": "之前或之後",
+      "before": "天前（相對付款期限）",
+      "after": "天後（相對付款期限）",
+      "days_wrong": "請輸入整數，最多提前 30 天或延後 120 天。",
+      "subject": "主旨",
+      "subject_required": "請輸入主旨。",
+      "text": "內文",
+      "text_required": "請輸入主旨和內文。",
+      "body_required": "請輸入內文。",
+      "words": "您可以使用 {words}，我們會填入真實內容。",
+      "add_step": "新增提醒",
+      "remove_step": "移除提醒 {number}",
+      "preview": "顯示效果",
+      "sample_client": "您的客戶",
+      "saved": "您的計畫已儲存",
+      "failed": "未能儲存",
+      "weekend": "如遇週末或假日，會在下一個工作日按客戶當地時間 9:00 傳送。"
+    },
+    "client": {
+      "title": "提醒",
+      "description": "發票未付時客戶會收到的內容。",
+      "plan": "提醒計畫",
+      "usual": "照常（{name}）",
+      "none": "不提醒",
+      "timezone": "時區",
+      "timezone_ours": "與您相同（{timezone}）",
+      "timezone_hint": "這樣提醒會在客戶當地的早上送達。",
+      "timezone_other": "其他時區"
+    },
+    "invoice": {
+      "title": "提醒",
+      "next": "下一次提醒：{date}",
+      "waiting": "有一則提醒自 {date} 起等您處理",
+      "none": "沒有排定的提醒。",
+      "off": "不提醒 {client}",
+      "skip": "略過",
+      "skip_title": "要略過 {date} 的提醒嗎？",
+      "skip_description": "之後的提醒仍會傳送。",
+      "send": "傳送",
+      "send_now": "立即傳送一則",
+      "pause": "暫停",
+      "resume": "恢復",
+      "paused": {
+        "person": "已暫停。在您恢復之前不會傳送任何內容。",
+        "refund": "已暫停，等您說明退款原因。",
+        "dispute": "已暫停，客戶的銀行正在查核這筆付款。"
+      },
+      "all": "所有提醒",
+      "sent_on": "已於 {date} 傳送",
+      "sent_amount": "已於 {date} 傳送，金額 {amount}",
+      "skipped": {
+        "person": "已手動略過",
+        "paid": "已略過，發票已付",
+        "on_its_way": "已略過，付款正在處理中",
+        "credited": "已略過，發票已沖銷",
+        "paused": "已略過，提醒處於暫停狀態",
+        "passed": "已略過，日期已過",
+        "no_address": "已略過，那裡沒有人接收發票"
+      },
+      "failed": "操作未成功",
+      "sent": "提醒已傳送"
+    },
+    "now": {
+      "title": "立即傳送提醒",
+      "to": "傳送至 {addresses}",
+      "nobody": "{client} 還沒有人接收發票。",
+      "send": "傳送"
+    },
+    "send": {
+      "planned": "提醒：{dates}",
+      "none": "不提醒 {client}",
+      "all_passed": "沒有提醒。提醒日期已過。"
+    },
+    "waiting": {
+      "read": "查看內容",
+      "title": "{count, plural, one {有 # 則提醒等您處理} other {有 # 則提醒等您處理}}",
+      "row": "{client}，未付 {amount}",
+      "send": "傳送 {number} 的提醒",
+      "skip": "略過 {number} 的提醒",
+      "skip_title": "要略過 {number} 的提醒嗎？",
+      "skipped": "提醒已略過",
+      "none": "沒有等待您處理的提醒。"
+    },
+    "moment": {
+      "on": "付款期限當天",
+      "before": "付款期限前 {count, plural, one {# 天} other {# 天}}",
+      "after": "付款期限後 {count, plural, one {# 天} other {# 天}}"
+    }
+  }
+}

@@ -125,9 +125,15 @@
       "time_entry": "时间",
       "time_week": "每周工时",
       "clock": "定时",
-      "invoice": "发票"
+      "invoice": "发票",
+      "proposal": "提案"
     },
     "when": {
+      "proposal": {
+        "opened": "客户打开提案时",
+        "accepted": "客户接受提案时",
+        "declined": "客户拒绝提案时"
+      },
       "work_item": {
         "created": "创建工作项时",
         "changed": "工作项发生更改时",
@@ -537,7 +543,7 @@
       "count": "数量",
       "new_item": "前面步骤中创建的工作项",
       "new_item_link": "该工作项的链接",
-      "number": "发票编号",
+      "number": "编号",
       "total": "总计",
       "left": "待付金额"
     },

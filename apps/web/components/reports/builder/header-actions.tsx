@@ -15,7 +15,7 @@ import type { TReport, TReportDefinition } from "@plane/types";
 // local imports
 import { DownloadMenu, FORMATS, useDownloadReport } from "../download-menu";
 
-export type TReportAction = "save" | "share" | "details" | "send" | "copy" | "delete";
+export type TReportAction = "save" | "share" | "details" | "send" | "copy" | "history" | "delete";
 
 type Props = {
   workspaceSlug: string;
@@ -44,12 +44,13 @@ export function HeaderActions(props: Props) {
   );
 
   // Changing what's shared starts from a saved report
-  const savedItems = report && canEdit && (
+  const savedItems = report && (
     <>
-      {renderMenuItem("details", "reports.save.edit")}
-      {renderMenuItem("copy", "reports.list.copy")}
-      <MenuSeparator />
-      {renderMenuItem("delete", "reports.delete.action")}
+      {canEdit && renderMenuItem("details", "reports.save.edit")}
+      {canEdit && renderMenuItem("copy", "reports.list.copy")}
+      {renderMenuItem("history", "record_activity.title")}
+      {canEdit && <MenuSeparator />}
+      {canEdit && renderMenuItem("delete", "reports.delete.action")}
     </>
   );
 

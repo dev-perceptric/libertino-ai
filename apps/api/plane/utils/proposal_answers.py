@@ -120,8 +120,10 @@ def check_words(proposal, words) -> None:
 
 
 def recipient_with(proposal, email) -> ProposalRecipient | None:
+    """Someone can be on the list twice: removed as a contact, and added again."""
     address = email.strip().lower()
-    return next((row for row in proposal.recipients.all() if row.email == address), None)
+    rows = (row for row in proposal.recipients.all() if row.email == address)
+    return next((row for row in rows if person_at(proposal, row)), None)
 
 
 def check_person(proposal, recipient) -> None:

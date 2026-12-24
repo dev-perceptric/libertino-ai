@@ -1,0 +1,50 @@
+{
+  "left_to_plan": {
+    "line": {
+      "label": "予算の項目",
+      "none": "予算の項目なし",
+      "other": "別の予算の項目",
+      "left": "あと {hours} の予定が必要",
+      "all_planned": "すべて予定済み",
+      "over": "{hours}超過",
+      "uses": "{uses} を使います。残りは {left} です。",
+      "uses_in": "{period}：{uses} を使います。残りは {left} です。",
+      "uses_only": "{uses} を使います。",
+      "uses_only_in": "{period}：{uses} を使います。",
+      "uses_each": "繰り返すたびに {uses} を使います。",
+      "too_much": "販売した時間より {hours} 多くなります。このまま予定に入れられます。",
+      "too_much_in": "{period}：販売した時間より {hours} 多くなります。このまま予定に入れられます。",
+      "runs_until": "この予算は {date} までです。このまま予定に入れられます。",
+      "not_started": "この予算はもっとあとに始まります。このまま予定に入れられます。"
+    },
+    "bar": {
+      "left": "{planned} のうち残り {left}",
+      "all_planned": "{planned} すべて予定済み",
+      "over": "{hours}超過",
+      "sold": "販売 {hours}",
+      "worked": "実績 {hours}",
+      "booked": "予定済み {hours}",
+      "maybe": "仮の予定 {hours}",
+      "to_plan": "あと {hours} の予定が必要",
+      "without_line": "予算の項目なしの予定 {hours}",
+      "hidden": "一部は、参加していないプロジェクトの分です。"
+    },
+    "list": {
+      "title": "まだ予定がない仕事",
+      "about": "販売したのに、まだ誰も予定に入っていない仕事です。早く終わるものから順に並んでいます。",
+      "count": "{count, plural, one {# 件の予算の項目} other {# 件の予算の項目}}にまだ予定がありません",
+      "total": "{count, plural, one {# 件の予算の項目} other {# 件の予算の項目}}で {hours}",
+      "until": "{date} まで",
+      "on_placeholders": "{names} に {hours}",
+      "book": "予定を入れる",
+      "book_line": "{name} に予定を入れる",
+      "all_clients": "すべてのクライアント",
+      "all_projects": "すべてのプロジェクト",
+      "empty": "販売した仕事には、すべて担当者がいます。",
+      "empty_filter": "ここには、予定を入れるものは残っていません。",
+      "show_more": "もっと見る",
+      "failed": "まだ予定がない仕事を読み込めませんでした",
+      "no_budgets": "予定を入れる予算はまだありません。時間のある予算ができると、ここに表示されます。"
+    }
+  }
+}

@@ -119,6 +119,22 @@ def totals(invoices, today, **filters) -> list[dict]:
 GROUPS = ("drafts", "open", "overdue", "paid")
 
 
+def unpaid_by(company, user) -> list[dict]:
+    """What a client still has to pay, by currency, on the invoices this person can open."""
+    invoices = Invoice.readable_by(user, company.workspace.slug)
+    invoices = invoices.filter(client=company, kind=InvoiceKind.INVOICE, state__in=UNPAID)
+    invoices = list(invoices.only("id", "currency", "total"))
+    stands = settled(invoices) if invoices else {}
+    left = defaultdict(lambda: ZERO)
+    for invoice in invoices:
+        left[invoice.currency] += stands[invoice.id].still_to_pay
+    return [
+        {"currency": currency, "amount": str(round_money(amount, currency))}
+        for currency, amount in sorted(left.items())
+        if amount > 0
+    ]
+
+
 def _totals_data(currency, groups) -> dict:
     def amount(value):
         return str(round_money(value, currency))

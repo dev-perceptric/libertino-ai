@@ -4,11 +4,14 @@
  * See the LICENSE file for details.
  */
 
+import type { TAnswerRecord } from "./answers";
+import type { TAmount } from "./time-tracking";
+
 export type TReportSourceKey = "hours" | "work_items" | "projects" | "clients";
 
 export type TReportChartKind = "table" | "number" | "bars" | "line" | "stacked" | "donut";
 
-/** What a value is, and with that how to write it. New kinds, such as money, join here. */
+/** What a value is, and with that how to write it. */
 export type TReportFieldKind =
   | "date"
   | "time"
@@ -26,7 +29,8 @@ export type TReportFieldKind =
   | "minutes"
   | "hours"
   | "share"
-  | "count";
+  | "count"
+  | "money";
 
 export type TReportPeriodKey =
   | "this_week"
@@ -106,7 +110,7 @@ export type TReportSharing = "private" | "people" | "team";
 
 export type TReportEvery = "day" | "week" | "month";
 
-export type TReportFormat = "xlsx" | "csv";
+export type TReportFormat = "pdf" | "xlsx" | "csv";
 
 export type TReport = {
   id: string;
@@ -140,7 +144,8 @@ export type TReportPayload = Pick<TReport, "name" | "text" | "definition" | "pro
   copy_of?: string;
 };
 
-export type TReportCell = string | number | boolean | string[] | null;
+/** Money is a list, with an amount for each currency and the workspace's own first. Empty: nothing. */
+export type TReportCell = string | number | boolean | string[] | TAmount[] | null;
 
 /** The first day for a part of time, an id or a choice for the rest. Null: none. */
 export type TReportKey = string | boolean | null;
@@ -176,7 +181,7 @@ export type TReportResult = {
   columns: TReportResultColumn[];
   rows: TReportRow[];
   total: number;
-  totals: Record<string, number | null>;
+  totals: Record<string, number | TAmount[] | null>;
   /** Not when work can count for more than one row */
   adds_up: boolean;
   scope: { seen: number; all: number };
@@ -186,6 +191,8 @@ export type TReportResult = {
     rest: TReportRest | null;
     /** There are more dates than a chart can draw, so it has no rows */
     is_too_long: boolean;
+    /** Amounts in other currencies than the workspace's, which a chart can't draw */
+    others?: TAmount[];
   } | null;
   compare: (TReportDays & { total: number | null; rows: TReportBar[] }) | null;
   ignored: TReportIgnored[];
@@ -209,7 +216,7 @@ export type TReportQuestion = {
   page?: TReportPage;
 };
 
-export type TReportRecordKind = "hours" | "work_items" | "projects" | "clients";
+export type TReportRecordKind = "hours" | "work_items" | "projects" | "clients" | "budgets" | "invoices" | "money";
 
 export type TReportRecord = {
   id: string;
@@ -222,14 +229,19 @@ export type TReportRecord = {
   value: number;
 };
 
+/** A record behind an amount, such as an invoice or an hour that earned something. */
+export type TReportAmountRecord = Omit<TAnswerRecord, "value"> & { value: TAmount[] };
+
 export type TReportRecords = {
   kind: TReportRecordKind;
   column: string;
-  value: number | null;
+  value: number | TAmount[] | null;
   /** The two numbers behind a share */
   parts: Record<string, number> | null;
   total: number;
-  results: TReportRecord[];
+  results: (TReportRecord | TReportAmountRecord)[];
+  /** Counted, from projects this person isn't on */
+  hidden?: { count: number; amount: TAmount[] } | null;
 };
 
 export type TReportSchedule = {

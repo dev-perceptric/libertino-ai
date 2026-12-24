@@ -44,6 +44,12 @@ export type TInvoiceRow = {
   credits: TInvoiceRef | null;
   replaces: TInvoiceRef | null;
   credit_notes: (TInvoiceRef & { state: TInvoiceState; date: string | null; total: string })[];
+  /** Only in a list, like the next two */
+  days_late?: number;
+  /** A bank payment that takes a few days */
+  on_its_way?: string | null;
+  /** Money went back, and nobody said why yet */
+  has_question?: boolean;
 };
 
 export type TInvoiceParty = {
@@ -89,6 +95,9 @@ export type TInvoiceContent = {
   subtotal: string;
   taxes: TInvoiceTax[];
   total: string;
+  /** Only when the client had credit to use */
+  credit_used?: string;
+  to_pay?: string;
   files: TInvoiceFile[];
   hours: TInvoiceHours[] | null;
 };
@@ -178,6 +187,13 @@ export type TInvoice = TInvoiceRow & {
   note: string;
   /** Empty: as its budgets say */
   shows_hours: boolean | null;
+  /** Take off what the client has with us */
+  uses_credit: boolean;
+  /** Empty for who doesn't see all money */
+  client_credit: string | null;
+  /** Whether credit comes off a draft when it's sent. Also for who can't read how much */
+  may_use_credit: boolean;
+  paid_on: string | null;
   content: TInvoiceContent;
   /** The look of our documents, or the one of the day it was sent */
   style: TInvoiceStyle;
@@ -204,6 +220,7 @@ export type TInvoicePayload = {
   po_number?: string;
   note?: string;
   shows_hours?: boolean | null;
+  uses_credit?: boolean;
   discount?: string;
 };
 
@@ -230,6 +247,7 @@ export type TInvoiceChoice = { is_suggested: boolean } & (
       over_amount: string;
     }
   | { key: "part"; agreed: string; left: string }
+  | { key: "plan_part"; part_id: string; text: string; minutes: number; amount: string }
   | { key: "rest"; minutes: number; amount: string }
   | { key: "expenses"; count: number; minutes: number; amount: string }
   | {
@@ -270,6 +288,8 @@ export type TInvoicePick = {
     amount?: string;
     month?: string;
     parts?: ("fee" | "extra")[];
+    /** With `plan_part` */
+    part_id?: string;
   }[];
 };
 
@@ -292,7 +312,14 @@ export type TReadyClient = {
     id: string;
     name: string;
     amount: string;
-    choices: { key: TInvoiceChoice["key"]; month?: string; amount: string; minutes: number }[];
+    choices: {
+      key: TInvoiceChoice["key"];
+      month?: string;
+      part_id?: string;
+      text?: string;
+      amount: string;
+      minutes: number;
+    }[];
   }[];
 };
 
@@ -373,11 +400,18 @@ export type TPortalInvoiceRow = {
   total: string;
   /** Empty for a credit note */
   still_to_pay: string | null;
+  /** Bank payments that take a few days */
+  on_its_way: string | null;
+  /** Some of it went back, and nobody has to pay until it's clear what that was for */
+  is_on_hold: boolean;
   state: "to_pay" | "partly_paid" | "paid" | "credited" | null;
   is_overdue: boolean;
   company_name: string;
   corrects_number: string | null;
 };
+
+/** In a list it also says whether it can be paid online right now. */
+export type TPortalInvoiceListRow = TPortalInvoiceRow & { can_pay: boolean };
 
 export type TInvoiceStyle = { name: string; logo: string; accent_color: string; font: string; footer: string };
 

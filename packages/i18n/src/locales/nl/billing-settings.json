@@ -179,7 +179,7 @@
       "nobody": "Nog niemand. Zet \"Regelt facturen\" aan voor iemand.",
       "go_to_people": "Naar Personen",
       "credit_title": "Te veel betaald",
-      "credit": "Je bewaart {amount} voor hun volgende factuur. Voorlopig haal je het er zelf af.",
+      "credit": "Je bewaart {amount}. We halen het van hun volgende factuur af.",
       "missing": {
         "address": "Voeg hun adres toe.",
         "recipient": "Kies iemand die hun facturen krijgt.",

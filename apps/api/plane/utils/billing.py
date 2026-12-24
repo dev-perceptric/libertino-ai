@@ -224,13 +224,30 @@ def bank_changes(before, after) -> list[Change]:
     return changes
 
 
-def tell_admins_about_bank(settings, before, by) -> None:
-    """Mail every admin which bank details changed, also the one who did it: someone may be using their account.
+def mail_admins(workspace, url, title, body, button) -> None:
+    """Mail every admin once it's saved, also the one who did it: someone may be using their account.
 
-    No notification switch turns this off.
+    No notification switch turns this off. Only for changes to where the money goes.
     """
-    workspace = settings.workspace
+    admins = WorkspaceMember.objects.filter(workspace=workspace, role=ROLE.ADMIN.value, is_active=True)
+    ids = [str(user_id) for user_id in admins.values_list("member_id", flat=True)]
+    transaction.on_commit(
+        lambda: send_record_emails.delay(
+            ids, str(workspace.id), url, subject=title, heading=title, body=body, button=button
+        ),
+        robust=True,
+    )
+
+
+def moment_now(workspace) -> str:
+    """Such as "December 22, 2026 at 10:00", where the workspace is."""
     now = timezone.now().astimezone(ZoneInfo(workspace.timezone))
+    return f"{day_name(now.date())}, {now.year} at {now:%H:%M}"
+
+
+def tell_admins_about_bank(settings, before, by) -> None:
+    """Mail every admin which bank details changed."""
+    workspace = settings.workspace
     last = _last_digits(settings.bank)
     bank, is_same = settings.bank, _account(settings.bank) == _account(before)
     parts = [] if is_same else ["the account number"]
@@ -245,22 +262,10 @@ def tell_admins_about_bank(settings, before, by) -> None:
         shows = "New invoices will show the new account."
     else:
         shows = "New invoices will show no account."
-    admins = WorkspaceMember.objects.filter(workspace=workspace, role=ROLE.ADMIN.value, is_active=True)
-    ids = [str(user_id) for user_id in admins.values_list("member_id", flat=True)]
     body = (
-        f"{person_name(by)} changed them on {day_name(now.date())}, {now.year} at {now:%H:%M}. "
+        f"{person_name(by)} changed them on {moment_now(workspace)}. "
         f"What changed: {_in_words(parts)}. {shows} "
         "If this wasn't agreed, change them back and tell your team."
     )
-    transaction.on_commit(
-        lambda: send_record_emails.delay(
-            ids,
-            str(workspace.id),
-            settings_url(workspace),
-            subject="Your bank details for invoices were changed",
-            heading="Your bank details for invoices were changed",
-            body=body,
-            button="Check the details",
-        ),
-        robust=True,
-    )
+    title = "Your bank details for invoices were changed"
+    mail_admins(workspace, settings_url(workspace), title, body, "Check the details")

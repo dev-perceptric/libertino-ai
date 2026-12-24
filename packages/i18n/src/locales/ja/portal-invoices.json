@@ -8,12 +8,16 @@
     "to_pay_by": "{amount}、お支払い期限は{date}です",
     "to_pay": "残り{amount}",
     "late_by": "{amount}、{date}が期限でした",
+    "on_its_way": "{amount}は手続き中です",
+    "on_hold": "お支払いの一部が返金されました",
     "states": {
       "to_pay": "お支払い待ち",
       "partly_paid": "一部支払い済み",
       "paid": "支払い済み",
       "credited": "取り消し済み",
-      "late": "期限超過"
+      "late": "期限超過",
+      "on_its_way": "手続き中",
+      "refund": "返金"
     },
     "paid": "お支払い済みです。ありがとうございます。",
     "credited": "クレジットノートで取り消されたため、お支払いは不要です。",

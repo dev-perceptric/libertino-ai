@@ -21,7 +21,7 @@ from plane.app.views.plain_errors import PlainErrors
 from plane.app.views.portal.client import PortalBaseView
 from plane.authentication.rate_limit import AuthenticationThrottle
 from plane.bgtasks.proposal_task import proposal_code_email
-from plane.db.models import AnswerKind
+from plane.db.models import AnswerKind, ProposalState
 from plane.throttles.proposal import LINK_HEADER, ProposalLinkThrottle
 from plane.utils import proposal_answers
 from plane.utils.api import asked_page
@@ -253,8 +253,13 @@ class PortalProposalBaseView(ClientProposalViews, PortalBaseView):
 
 
 class PortalProposalsEndpoint(PortalProposalBaseView):
+    # What Home and Documents each show. Without one of these it's all of them
+    STATES = {"sent": ProposalState.SENT, "accepted": ProposalState.ACCEPTED}
+
     def get(self, request, slug):
         proposals = visible_proposals(self.companies, self.contacts, self.is_preview).order_by("-sent_at", "-id")
+        if state := self.STATES.get(request.query_params.get("state")):
+            proposals = proposals.filter(state=state)
         page, today = proposals[asked_page(request)], today_in(self.workspace)
         rows = [client_row(proposal, self.reader_of(proposal), today) for proposal in page]
         return Response({"results": rows, "total": proposals.count()})

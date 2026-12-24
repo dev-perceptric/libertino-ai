@@ -152,6 +152,22 @@ class TestWhen:
         assert f"/invoice/{invoices[1].link_token}" in email.body
         assert [one(invoice)[0] for invoice in invoices] == ["sent", "sent", "sent", "skipped"]
 
+    def test_what_is_kept_of_a_shared_email(self, admin, sent_invoice, run):
+        """Whoever has the link opens the invoice, so it's in no list."""
+        first, second = (sent_invoice(total=total, due_date=DUE) for total in ("100", "200"))
+        InvoiceReminder.objects.filter(days=-3).delete()
+        [email] = run(NINE)
+        assert email.subject == InvoiceReminder.objects.get(invoice=first, state="sent").subject
+        row = InvoiceReminder.objects.get(invoice=second, state="sent")
+        assert (row.subject, row.text) == (email.subject.replace("INV-0001", "INV-0002"), "INV-0002, $200.00")
+        # As it was kept before
+        origin = "https://agency.test"
+        InvoiceReminder.objects.filter(pk=row.pk).update(
+            text=f"INV-0002, $200.00: {origin}/portal/northside/invoice/{second.link_token}"
+        )
+        found = admin.ok("get", path(second))
+        assert "INV-0002, $200.00" in str(found) and second.link_token not in str(found)
+
     def test_two_steps_on_one_day(self, admin, bakery, sent_invoice, run):
         """The firmest goes out."""
         plan = admin.ok("get", "reminder-plans/")["plans"][0]
@@ -374,6 +390,9 @@ class TestLookFirst:
                 {
                     **{"id": str(row.id), "invoice_id": str(waits.id), "number": "INV-0001", "client_name": "Bakery"},
                     **{"left": "1000.00", "currency": "USD", "days": 1},
+                    "subject": "Invoice INV-0001 was due on January 15",
+                    "text": "Invoice INV-0001 was due on January 15, and $1,000.00 is still open. "
+                    "Could you have a look? If something's not right, reply to this email.",
                 }
             ],
             "total": 1,

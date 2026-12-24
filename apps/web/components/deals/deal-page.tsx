@@ -7,6 +7,7 @@
 import { useCallback, useState } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -37,6 +38,7 @@ import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
+import { DealProposals } from "@/components/proposals/team/deal-proposals";
 import { Timeline } from "@/components/team-notes/timeline";
 import { showTimeError } from "@/components/time-tracking/helper";
 // hooks
@@ -60,7 +62,7 @@ import { loseDialog, winWizard } from "./opener";
 
 const dealService = new DealService();
 
-const TABS = ["services", "notes", "activity"] as const;
+const TABS = ["services", "proposal", "notes", "activity"] as const;
 type TTab = (typeof TABS)[number];
 
 type TDialog = "edit" | "people" | "retainer" | "once" | "reopen" | "delete";
@@ -74,7 +76,6 @@ const DealBody = observer(function DealBody(props: {
 }) {
   const { workspaceSlug, deal, dialog, setDialog, show } = props;
   // states
-  const [tab, setTab] = useState<TTab>("services");
   // A note that isn't saved yet waits there while someone looks at another tab
   const [hasOpenedNotes, setHasOpenedNotes] = useState(false);
   // The server forgets a job that ended, and how it ended still has to be said
@@ -83,6 +84,8 @@ const DealBody = observer(function DealBody(props: {
   const [announcement, setAnnouncement] = useState("");
   // router
   const router = useAppRouter();
+  // The tab is part of the address, so a link can point to it
+  const asked = useSearchParams().get("tab");
   // hooks
   const { data: stages, error: stagesError, mutate: reloadStages } = useDealStages(workspaceSlug);
   const changes = useDealChanges(workspaceSlug, deal.id, show);
@@ -93,6 +96,8 @@ const DealBody = observer(function DealBody(props: {
   const runningId = deal.start_job?.is_mine ? deal.start_job.id : undefined;
   if (runningId && runningId !== jobId) setJobId(runningId);
   const canChange = deal.can_edit && !deal.start_job;
+  const tab = TABS.find((value) => value === asked) ?? TABS[0];
+  if (tab === "notes" && !hasOpenedNotes) setHasOpenedNotes(true);
   const close = (): void => setDialog(undefined);
   const handleJobEnd = useCallback((): void => {
     setJobId(undefined);
@@ -104,10 +109,7 @@ const DealBody = observer(function DealBody(props: {
     if (isMoved) setAnnouncement(t("deals.move.done", { stage: names.stage(stage) }));
   };
 
-  const handleTab = (value: TTab): void => {
-    setTab(value);
-    if (value === "notes") setHasOpenedNotes(true);
-  };
+  const setTab = (next: TTab): void => router.replace(`/${workspaceSlug}/deals/${deal.id}/?tab=${next}`);
 
   const handleDelete = async (): Promise<void> => {
     setIsDeleting(true);
@@ -195,7 +197,7 @@ const DealBody = observer(function DealBody(props: {
         </p>
       )}
       <DealSteps workspaceSlug={workspaceSlug} deal={deal} canChange={canChange} changes={changes} />
-      <Tabs variant="contained" stretch="auto" value={tab} onValueChange={(value) => handleTab(value as TTab)}>
+      <Tabs variant="contained" stretch="auto" value={tab} onValueChange={(value) => setTab(value as TTab)}>
         <TabsList aria-label={t("deals.tabs.label")}>
           {TABS.map((value) => (
             <Tab key={value} value={value} label={t(`deals.tabs.${value}`)} />
@@ -204,6 +206,11 @@ const DealBody = observer(function DealBody(props: {
         <TabsPanel value="services">
           <div className="pt-6">
             <ServicesTab workspaceSlug={workspaceSlug} deal={deal} canChange={canChange} />
+          </div>
+        </TabsPanel>
+        <TabsPanel value="proposal">
+          <div className="pt-6">
+            <DealProposals workspaceSlug={workspaceSlug} deal={deal} />
           </div>
         </TabsPanel>
         <TabsPanel value="notes" keepMounted={hasOpenedNotes}>
@@ -415,7 +422,8 @@ export const DealPage = observer(function DealPage(props: { workspaceSlug: strin
       <AppHeader
         header={
           <Header>
-            <Header.LeftItem>
+            {/* A long name makes room for the buttons on a phone. It's in the title below */}
+            <Header.LeftItem className="min-w-0 max-sm:overflow-hidden max-sm:[&_.truncate]:max-w-[calc(100vw-20rem)]">
               <Breadcrumbs>
                 <Breadcrumbs.Item
                   component={

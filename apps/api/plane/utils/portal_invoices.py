@@ -5,6 +5,8 @@
 """What a client gets of their invoices, named field by field. Only what was sent, and never a cost or a budget."""
 
 # Python imports
+from dataclasses import dataclass
+from decimal import Decimal
 from uuid import UUID
 
 # Django imports
@@ -23,11 +25,13 @@ from plane.db.models import (
 )
 from plane.utils.activity import record_activity
 from plane.utils.billing import who_answers_for
-from plane.utils.budget import round_money
+from plane.utils.budget import ZERO, round_money
 from plane.utils.client_portal import person_name
 from plane.utils.documents import document_style
 from plane.utils.modules import module_on
 from plane.utils.notify import notify
+from plane.utils.payments import Settled, settled
+from plane.utils.who_owes import waiting_for
 
 TO_PAY = (InvoiceState.SENT, InvoiceState.PARTLY_PAID)
 
@@ -61,18 +65,44 @@ def _with_related(invoices):
     )
 
 
+@dataclass(frozen=True)
+class Standing:
+    """Where an invoice stands for its client."""
+
+    settled: Settled
+    # Bank payments that take a few days
+    on_its_way: Decimal
+    # Some of it went back, and we didn't say yet what that means for this invoice
+    is_on_hold: bool
+
+    @property
+    def is_to_pay(self) -> bool:
+        """Whether they have to do something now."""
+        return not self.is_on_hold and self.settled.still_to_pay > self.on_its_way
+
+
+def standings(invoices) -> dict[UUID, Standing]:
+    """Of sent invoices, without credit notes. Takes four queries."""
+    stands, (on_its_way, on_hold) = settled(invoices), waiting_for(invoices)
+    return {key: Standing(stand, on_its_way.get(key, ZERO), key in on_hold) for key, stand in stands.items()}
+
+
 def still_due(invoices):
-    """The ones with something left to pay."""
-    return invoices.filter(kind=InvoiceKind.INVOICE, state__in=TO_PAY)
+    """The ones they have to pay something on now."""
+    due = invoices.filter(kind=InvoiceKind.INVOICE, state__in=TO_PAY)
+    # Without what's on them, which can be a lot
+    waiting, on_hold = waiting_for(Invoice.objects.filter(pk__in=due.order_by().values("pk")).only("id"))
+    held = standings(due.filter(pk__in={*waiting, *on_hold}))
+    return due.exclude(pk__in=[key for key, stand in held.items() if not stand.is_to_pay])
 
 
 def _money(amount, currency) -> str:
     return str(round_money(amount, currency))
 
 
-def client_row(invoice, settled, today) -> dict:
-    """``settled`` is None for a credit note: there's nothing to pay on it."""
-    currency, state = invoice.currency, settled and settled.state
+def client_row(invoice, stand: Standing | None, today) -> dict:
+    """``stand`` is None for a credit note: there's nothing to pay on it."""
+    currency, state = invoice.currency, stand and stand.settled.state
     return {
         "id": str(invoice.id),
         "kind": str(invoice.kind),
@@ -81,17 +111,19 @@ def client_row(invoice, settled, today) -> dict:
         "due_date": invoice.due_date.isoformat() if invoice.due_date else None,
         "currency": currency,
         "total": _money(invoice.total, currency),
-        "still_to_pay": _money(settled.still_to_pay, currency) if settled else None,
+        "still_to_pay": _money(stand.settled.still_to_pay, currency) if stand else None,
+        "on_its_way": _money(stand.on_its_way, currency) if stand and stand.on_its_way else None,
+        "is_on_hold": bool(stand and stand.is_on_hold),
         "state": "to_pay" if state == InvoiceState.SENT else state,
-        "is_overdue": bool(settled and settled.still_to_pay and invoice.due_date and invoice.due_date < today),
+        "is_overdue": bool(stand and stand.is_to_pay and invoice.due_date and invoice.due_date < today),
         "company_name": invoice.client.name,
         "corrects_number": invoice.credits.number if invoice.credits else None,
     }
 
 
-def client_invoice_data(invoice, settled, today, *, with_related: bool, can_ask=True) -> dict:
+def client_invoice_data(invoice, stand, today, *, with_related: bool, can_ask=True) -> dict:
     """The page of one invoice. Through the link nothing names another record, so ``with_related`` is off."""
-    row = client_row(invoice, settled, today)
+    row = client_row(invoice, stand, today)
     notes = [
         {
             **({"id": str(note.id)} if with_related else {}),

@@ -32,6 +32,20 @@
       "opened": "{name} bunu açtı",
       "credited": "{name} bunu alacaklandırdı",
       "scheduled": "{name} gönderim tarihini planladı",
+      "payment_recorded": "{name} bir ödeme kaydetti",
+      "payment_changed": "{name} bir ödemeyi değiştirdi",
+      "payment_removed": "{name} bir ödemeyi kaldırdı",
+      "refund_answered": "{name} iadenin ne için olduğunu belirtti",
+      "refunded": "Para müşteriye geri verildi",
+      "credit_used": "Bunu ödemek için alacak kullanıldı",
+      "written_off": "{name} kalanı sildi",
+      "paid": "Bunun tamamı ödendi",
+      "failed": "Bir ödeme gerçekleşmedi",
+      "late": "Bunun son ödeme tarihi geçti",
+      "reminded": "{name} hatırlatma gönderdi",
+      "accepted": "{name} bunu kabul etti",
+      "declined": "{name} bunu reddetti",
+      "changes_asked": "{name} değişiklik istedi",
       "published": "{name} bunu yayımladı"
     },
     "types": {
@@ -53,6 +67,7 @@
       "automation": "Otomasyonlar",
       "invoice": "Faturalar",
       "deal": "Fırsatlar",
+      "proposal": "Teklifler",
       "budget": "Bütçeler",
       "expense": "Giderler",
       "time_entry": "Süre kayıtları",
@@ -66,7 +81,9 @@
       "client_contact": "Portala katıldı",
       "invoice": "Oluşturuldu, gönderildi veya müşteri tarafından açıldı",
       "time_week": "Gönderildi, onaylandı veya geri gönderildi",
+      "proposal": "Gönderildi, açıldı veya müşteri tarafından yanıtlandı",
       "client_report": "Oluşturuldu, değiştirildi veya yayımlandı"
-    }
+    },
+    "by_schedule": "kendiliğinden"
   }
 }

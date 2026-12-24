@@ -21,7 +21,7 @@ import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { Header } from "@plane/blocks/layout";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
-import type { TDashboardItem, TDashboardPayload, TReportPage } from "@plane/types";
+import type { TDashboard, TDashboardItem, TDashboardPayload, TReportPage } from "@plane/types";
 // components
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
@@ -33,7 +33,7 @@ import { showTimeError } from "@/components/time-tracking/helper";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 import { useDashboards } from "@/hooks/use-dashboards";
-import { useMoneyAccess } from "@/hooks/use-money-access";
+import { useModules } from "@/hooks/use-modules";
 import { useBackConfirmation } from "@/hooks/use-back-confirmation";
 import useReloadConfirmations from "@/hooks/use-reload-confirmation";
 // services
@@ -44,14 +44,15 @@ import { ChartCard } from "./chart-card";
 import { ChartSettings } from "./chart-settings";
 import { countChoices, getChoicesQuery, getSavedChoices, isSameChoices, readChoices, toDashboard } from "./choices";
 import { DashboardBar } from "./dashboard-bar";
-import { MAX_CHARTS, NEW_CHART, moveChart } from "./helper";
+import { MAX_CHARTS, NEW_CHART, isReportChart, moveChart } from "./helper";
+import { isMeasureOn } from "./measures";
 
 const dashboardService = new TeamDashboardService();
 
 const NEW = "new";
 
 /** Without an id it's a dashboard that wasn't saved yet. */
-type TDraft = TDashboardPayload & { id?: string };
+type TDraft = TDashboardPayload & Partial<Pick<TDashboard, "id" | "ready_made">>;
 
 type Props = { workspaceSlug: string; dashboardId?: string };
 
@@ -74,14 +75,19 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
   const { t } = useTranslation();
   const { workspaceUserInfo } = useUserPermissions();
   const { data: dashboards, error, mutate, canView } = useDashboards(workspaceSlug);
-  const { seesAll } = useMoneyAccess(workspaceSlug);
+  const { isOn, isLoaded } = useModules(workspaceSlug);
   const { setShowAlert } = useReloadConfirmations(true, t("dashboards.discard.leave"));
   // derived values
   const saved = dashboards?.find(({ id }) => id === dashboardId) ?? dashboards?.[0];
   const dashboard = draft ?? saved;
   const selected = draft?.charts.find(({ id }) => id === selectedId);
   const isEditing = Boolean(draft);
-  const getName = (name: string) => name || t("dashboards.ready_made");
+  const isMoney = dashboard?.ready_made === "money";
+  const getName = ({ name, ready_made: readyMade }: Pick<TDraft, "name" | "ready_made">) =>
+    name || t(readyMade === "money" ? "dashboards.ready_made_money" : "dashboards.ready_made");
+  // One that needs a part of the app that's off stays saved, and comes back with it
+  const shownCharts =
+    dashboard?.charts.filter((chart) => isReportChart(chart) || isMeasureOn(chart.measure, isOn)) ?? [];
   const baseUrl = `/${workspaceSlug}/dashboards/`;
   const pageUrl = dashboardId ? `${baseUrl}${dashboardId}/` : baseUrl;
   // While you look, what you pick is in the address. While you edit, it's part of the dashboard.
@@ -169,7 +175,12 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
     setIsSaving(true);
     try {
       const result = id
-        ? await dashboardService.update(workspaceSlug, id, { charts, period, filters, ...(name ? { name } : {}) })
+        ? await dashboardService.update(workspaceSlug, id, {
+            charts,
+            period,
+            filters,
+            ...(name ? { name } : {}),
+          })
         : await dashboardService.create(workspaceSlug, { name, charts, period, filters });
       await mutate(
         (current = []) => (id ? current.map((item) => (item.id === id ? result : item)) : [...current, result]),
@@ -200,6 +211,11 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
     }
   };
 
+  const getDeleteText = () => {
+    if (isMoney) return "dashboards.delete.money";
+    return dashboards?.length === 1 ? "dashboards.delete.last" : "dashboards.delete.description";
+  };
+
   const renderActions = () => {
     if (!dashboard) return null;
     if (!draft)
@@ -212,8 +228,8 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
             icon={<Icon icon={EditOutline} />}
             label={t("dashboards.edit")}
             onClick={() => {
-              const { id, name, charts, period, filters } = saved;
-              startEditing({ id, name, charts, period, filters });
+              const { id, name, charts, period, filters, ready_made } = saved;
+              startEditing({ id, name, charts, period, filters, ready_made });
             }}
           />
         )
@@ -262,7 +278,7 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
 
   return (
     <>
-      <PageHead title={dashboard ? `${getName(dashboard.name)} - ${t("dashboards.title")}` : t("dashboards.title")} />
+      <PageHead title={dashboard ? `${getName(dashboard)} - ${t("dashboards.title")}` : t("dashboards.title")} />
       <AppHeader
         header={
           <Header>
@@ -282,16 +298,16 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
                   <Breadcrumbs.Item
                     component={
                       isEditing ? (
-                        <BreadcrumbLink label={getName(dashboard.name)} isLast />
+                        <BreadcrumbLink label={getName(dashboard)} isLast />
                       ) : (
                         <BreadcrumbNavigationSelect
                           selectedItemKey={saved?.id ?? ""}
                           placeholder={t("dashboards.title")}
                           showSearch={false}
                           navigationItems={[
-                            ...(dashboards ?? []).map(({ id, name }) => ({
+                            ...(dashboards ?? []).map(({ id, name, ready_made }) => ({
                               key: id,
-                              label: getName(name),
+                              label: getName({ name, ready_made }),
                               icon: <DashboardsOutline className="size-4 text-tertiary" />,
                               onClick: () => router.push(`${baseUrl}${id}/`),
                             })),
@@ -319,7 +335,7 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
       <ContentWrapper>
         <div className="flex h-full flex-col overflow-hidden lg:flex-row">
           <div ref={scrollRef} className="@container min-h-0 min-w-0 flex-1 overflow-y-auto px-page-x py-6">
-            {dashboard && dashboard.charts.length > 0 && (
+            {isLoaded && shownCharts.length > 0 && (
               <DashboardBar
                 workspaceSlug={workspaceSlug}
                 choices={choices}
@@ -327,16 +343,16 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
                 onReset={canReset ? handleReset : undefined}
               />
             )}
-            {dashboard ? (
-              dashboard.charts.length > 0 ? (
+            {dashboard && isLoaded ? (
+              shownCharts.length > 0 ? (
                 <div ref={gridRef} className="grid grid-cols-2 gap-4 @2xl:grid-cols-4">
-                  {dashboard.charts.map((chart, index) => (
+                  {shownCharts.map((chart, index) => (
                     <ChartCard
                       key={chart.id}
                       workspaceSlug={workspaceSlug}
                       chart={chart}
                       choices={choices}
-                      previousId={dashboard.charts[index - 1]?.id}
+                      previousId={shownCharts[index - 1]?.id}
                       isSelected={isEditing && chart.id === selectedId}
                       actions={isEditing ? actions : undefined}
                     />
@@ -368,7 +384,6 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
                   key={selected.id}
                   workspaceSlug={workspaceSlug}
                   chart={selected}
-                  seesWorth={seesAll}
                   onChange={(next) =>
                     updateDraft({ charts: draft.charts.map((chart) => (chart.id === next.id ? next : chart)) })
                   }
@@ -386,7 +401,7 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
                     name="dashboard_name"
                     autoComplete="off"
                     label={t("dashboards.settings.name")}
-                    placeholder={t("dashboards.ready_made")}
+                    placeholder={getName({ name: "", ready_made: draft.ready_made })}
                     maxLength={100}
                     value={draft.name}
                     error={nameError}
@@ -424,8 +439,8 @@ export const DashboardsPage = observer(function DashboardsPage(props: Props) {
       />
       <ConfirmDialog
         isOpen={confirming === "delete"}
-        title={t("dashboards.delete.title", { name: getName(draft?.name ?? "") })}
-        content={t(dashboards?.length === 1 ? "dashboards.delete.last" : "dashboards.delete.description")}
+        title={t("dashboards.delete.title", { name: draft ? getName(draft) : "" })}
+        content={t(getDeleteText())}
         primaryButtonText={{ loading: t("time.remove.action"), default: t("time.remove.action") }}
         secondaryButtonText={t("time.form.cancel")}
         isSubmitting={isSaving}

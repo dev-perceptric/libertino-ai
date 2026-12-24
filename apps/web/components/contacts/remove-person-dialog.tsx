@@ -35,6 +35,7 @@ const contactService = new ContactService();
 
 /** What goes, as the server counts it. */
 const PARTS = ["contacts", "comments", "requests"] as const;
+const PROPOSAL = "proposal";
 
 type Props = {
   workspaceSlug: string;
@@ -99,7 +100,9 @@ function RemoveForm(props: Omit<Props, "isOpen">) {
             <p className="text-body-sm-medium text-primary">{t("contacts.remove_person.stays")}</p>
             <ul className="list-disc ps-5">
               {stays.map(({ kind, count }) => (
-                <li key={kind}>{t("contacts.remove_person.documents", { count })}</li>
+                <li key={kind}>
+                  {t(`contacts.remove_person.${kind === PROPOSAL ? "proposals" : "documents"}`, { count })}
+                </li>
               ))}
               {data.is_colleague && <li>{t("contacts.remove_person.colleague")}</li>}
             </ul>

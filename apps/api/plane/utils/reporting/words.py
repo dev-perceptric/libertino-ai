@@ -53,6 +53,11 @@ WORDS = {
     "done_share": "Done share",
     "late_count": "Late",
     "waiting_count": "Waiting for the client",
+    "worth": "Worth",
+    "earned": "Earned",
+    "invoiced": "Invoiced",
+    "to_invoice": "Ready to invoice",
+    "unpaid": "Unpaid",
     # Values
     "none": "None",
     "none.client": "Without a client",
@@ -112,7 +117,7 @@ def value_word(words, kind, value):
     """A value as people read it: yes or no, or the name of a choice."""
     if isinstance(value, bool):
         return words["yes" if value else "no"]
-    if isinstance(value, list):
+    if isinstance(value, list) and kind != "money":
         return ", ".join(value)
     return words.get(f"{kind}.{value}", value) if kind in CHOICES else value
 

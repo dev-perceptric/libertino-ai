@@ -179,7 +179,7 @@
       "nobody": "Nadie todavía. Active «Gestiona facturas» para alguien.",
       "go_to_people": "Ir a Personas",
       "credit_title": "Pagado de más",
-      "credit": "Guarda {amount} para su próxima factura. Por ahora, usted lo descuenta.",
+      "credit": "Guarda {amount}. Lo descontamos de su próxima factura.",
       "missing": {
         "address": "Añada su dirección.",
         "recipient": "Elija a alguien que reciba sus facturas.",

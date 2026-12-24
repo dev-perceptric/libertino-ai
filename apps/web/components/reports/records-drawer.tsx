@@ -5,31 +5,25 @@
  */
 
 import { useState } from "react";
-import Link from "next/link";
 // plane imports
-import { Button } from "@makeplane/propel/components/button";
-import {
-  Drawer,
-  DrawerBody,
-  DrawerClose,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerHeaderActions,
-  DrawerHeaderContent,
-  DrawerPanel,
-  DrawerTitle,
-} from "@makeplane/propel/components/drawer";
-import { Icon } from "@makeplane/propel/components/icon";
-import { IconButton } from "@makeplane/propel/components/icon-button";
-import { CloseOutline } from "@makeplane/propel/icons";
+import { DrawerBody, DrawerFooter } from "@makeplane/propel/components/drawer";
 import { useTranslation } from "@plane/i18n";
-import type { TReportKey, TReportQuestion, TReportRecord, TReportRecords, TReportSource } from "@plane/types";
+import type {
+  TReportAmountRecord,
+  TReportKey,
+  TReportQuestion,
+  TReportRecord,
+  TReportRecords,
+  TReportSource,
+} from "@plane/types";
 // components
+import { useRecordLines } from "@/components/answers/record-lines";
 import { PortalListLoader, PortalLoadError } from "@/components/client-portal/portal/load-states";
 // hooks
 import { useReportRecords } from "@/hooks/use-reports";
 // local imports
-import { getColumn, NOTHING, useCellText, useFieldLabel, useNumberText } from "./helper";
+import { getColumn, isAmounts, NOTHING, useCellText, useFieldLabel, useNumberText } from "./helper";
+import { RecordsList, RecordsPanel } from "./records-list";
 
 const PAGE = 50;
 
@@ -43,6 +37,9 @@ type Props = {
   picked: TPickedNumber;
   onClose: () => void;
 };
+
+const isAmountRecord = (record: TReportRecord | TReportAmountRecord): record is TReportAmountRecord =>
+  isAmounts(record.value);
 
 /** The first line of a record is what it is, and the second one the rest of it. */
 const getLines = ({ date, work_item, project, client, person }: TReportRecord, dateText: string) => {
@@ -58,6 +55,7 @@ function RecordList(props: Omit<Props, "onClose">) {
   // hooks
   const { t } = useTranslation();
   const getCellText = useCellText();
+  const getAmountLines = useRecordLines();
   const getNumberText = useNumberText();
   const getFieldLabel = useFieldLabel();
   const { data, error, mutate, isLoading } = useReportRecords(
@@ -68,6 +66,13 @@ function RecordList(props: Omit<Props, "onClose">) {
   );
   // derived values
   const kind = getColumn(source, picked.column)?.kind ?? "count";
+  const hidden = data?.hidden;
+
+  /** An hour, a work item, a project or a client, or what an amount is made of */
+  const getRecord = (record: TReportRecord | TReportAmountRecord, records: TReportRecords) =>
+    isAmountRecord(record)
+      ? { ...getAmountLines(record), value: getCellText("money", record.value) }
+      : { ...getLines(record, getCellText("date", record.date)), value: getValue(record, records) };
 
   /** One entry has hours. One work item counts as one, which only says something for a part of a share. */
   const getValue = ({ value }: TReportRecord, { kind: recordKind, parts }: TReportRecords) => {
@@ -83,7 +88,7 @@ function RecordList(props: Omit<Props, "onClose">) {
     return t(`reports.records.part_${column}`, {
       part: getNumberText(partKind, part[1]),
       whole: getNumberText(partKind, whole[1]),
-      share: getNumberText("share", value),
+      share: getCellText("share", value),
     });
   };
 
@@ -99,60 +104,39 @@ function RecordList(props: Omit<Props, "onClose">) {
         <PortalListLoader />
       );
     if (data.results.length === 0)
-      return <p className="text-body-sm-regular text-tertiary">{t("reports.records.empty")}</p>;
+      return hidden ? null : <p className="text-body-sm-regular text-tertiary">{t("reports.records.empty")}</p>;
     return (
-      <div className="flex flex-col gap-4">
-        <p className="text-body-xs-regular text-tertiary">{t("reports.records.count", { count: data.total })}</p>
-        <ul className="flex flex-col divide-y divide-subtle border-y border-subtle">
-          {data.results.map((record) => {
-            const { name, rest } = getLines(record, getCellText("date", record.date));
-            return (
-              <li key={record.id} className="flex items-start justify-between gap-4 py-2.5">
-                <span className="flex min-w-0 flex-col gap-0.5">
-                  {record.url ? (
-                    <Link
-                      href={record.url}
-                      className="rounded-xs text-body-sm-medium break-words text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong"
-                    >
-                      {name}
-                    </Link>
-                  ) : (
-                    <span className="text-body-sm-medium break-words text-primary">{name}</span>
-                  )}
-                  <span className="text-body-xs-regular break-words text-tertiary">{rest}</span>
-                </span>
-                <span className="shrink-0 text-body-sm-regular text-secondary tabular-nums">
-                  {getValue(record, data)}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-        {data.results.length < data.total && (
-          <span className="self-center">
-            <Button
-              variant="secondary"
-              size="md"
-              stretch="auto"
-              label={t("reports.result.show_more")}
-              loading={isLoading}
-              onClick={() => setLimit(limit + PAGE)}
-            />
-          </span>
-        )}
-      </div>
+      <RecordsList
+        records={data.results.map((record) => ({
+          ...getRecord(record, data),
+          id: record.id,
+          url: record.url,
+        }))}
+        total={data.total}
+        isLoading={isLoading}
+        onShowMore={() => setLimit(limit + PAGE)}
+      />
     );
   };
 
   return (
     <>
-      <DrawerBody tabIndex={0}>{renderList()}</DrawerBody>
+      <DrawerBody tabIndex={0}>
+        <div className="flex flex-col gap-4">
+          {renderList()}
+          {hidden && (
+            <p className="text-body-xs-regular text-tertiary">
+              {t("answers.records.hidden_with", { count: hidden.count, sum: getCellText("money", hidden.amount) })}
+            </p>
+          )}
+        </div>
+      </DrawerBody>
       {data && (
         <DrawerFooter>
           <div className="flex w-full flex-col gap-0.5">
             <p className="flex items-baseline justify-between gap-4 text-body-md-semibold text-primary">
               <span>{getFieldLabel(picked.column)}</span>
-              <span className="tabular-nums">{getNumberText(kind, data.value)}</span>
+              <span className="tabular-nums">{getCellText(kind, data.value)}</span>
             </p>
             {data.parts && <p className="text-body-xs-regular text-tertiary">{getShareText(data)}</p>}
           </div>
@@ -170,33 +154,13 @@ export function RecordsDrawer(props: Omit<Props, "picked"> & { picked: TPickedNu
   const getFieldLabel = useFieldLabel();
 
   return (
-    <Drawer
-      open={Boolean(picked)}
-      swipeDirection="right"
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
+    <RecordsPanel
+      isOpen={Boolean(picked)}
+      title={picked?.names.join(", ") || t("reports.values.total")}
+      about={picked ? getFieldLabel(picked.column) : ""}
+      onClose={onClose}
     >
-      <DrawerPanel variant="overlay" side="end" size="md" backdrop>
-        {picked && (
-          <>
-            <DrawerHeader>
-              <DrawerHeaderContent>
-                <DrawerTitle>{picked.names.join(", ") || t("reports.values.total")}</DrawerTitle>
-                <p className="text-body-xs-regular text-tertiary">{getFieldLabel(picked.column)}</p>
-              </DrawerHeaderContent>
-              <DrawerHeaderActions side="end">
-                <DrawerClose
-                  render={
-                    <IconButton variant="ghost" size="md" aria-label={t("close")} icon={<Icon icon={CloseOutline} />} />
-                  }
-                />
-              </DrawerHeaderActions>
-            </DrawerHeader>
-            <RecordList key={JSON.stringify(picked)} picked={picked} {...rest} />
-          </>
-        )}
-      </DrawerPanel>
-    </Drawer>
+      {picked && <RecordList key={JSON.stringify(picked)} picked={picked} {...rest} />}
+    </RecordsPanel>
   );
 }

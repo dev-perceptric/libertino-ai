@@ -322,7 +322,7 @@
       "refund": "Vrátiť",
       "refund_hint": "Prevod urobíte sami.",
       "credit": "Nechať na ďalšiu faktúru",
-      "credit_hint": "Sumu si pamätáme. Zatiaľ ju z ďalšej faktúry odpočítate sami."
+      "credit_hint": "Odpočítame ju z ďalšej faktúry."
     },
     "sent": {
       "sent": "Odoslané",

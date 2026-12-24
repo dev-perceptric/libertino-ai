@@ -128,9 +128,9 @@ class Bookings:
                 booked.placeholders.add(booking.placeholder.name)
         return booked
 
-    def asked(self, booking: Booking, first: date | None, last: date | None) -> int:
-        """What a booking that isn't saved yet would take of these days."""
-        return sum(_sum(days, first, last) for _, days in self._with_days([booking]))
+    def asked(self, bookings: list[Booking], first: date | None, last: date | None) -> int:
+        """What bookings that aren't saved yet would take of these days."""
+        return sum(_sum(days, first, last) for _, days in self._with_days(bookings))
 
 
 def _sum(days, first, last) -> int:
@@ -226,13 +226,17 @@ def project_bars(project_ids, budgets, today: date, access: PlanAccess) -> dict[
     return found
 
 
+def sold_lines(budgets):
+    """The open lines that people can be booked for."""
+    return Service.objects.filter(budget__in=budgets, closed_at__isnull=True).exclude(
+        billing__in=[Billing.COST, Billing.NOT_BILLED]
+    )
+
+
 def not_planned(budgets, today: date, access: PlanAccess) -> list[Room]:
     """Sold hours that no person has yet, the soonest end first."""
     budgets = [budget for budget in budgets if budget.state == BudgetState.ACTIVE]
-    sold = Service.objects.filter(budget__in=budgets, closed_at__isnull=True).exclude(
-        billing__in=[Billing.COST, Billing.NOT_BILLED]
-    )
-    ids = set(sold.values_list("id", flat=True))
+    ids = set(sold_lines(budgets).values_list("id", flat=True))
     found = rooms(budgets, today, Bookings(access, list(ids), today), since=today, through=today + AHEAD)
     rows = [room for line_id in ids for room in found.get(line_id, ()) if room.planned is not None and room.to_place]
     return sorted(

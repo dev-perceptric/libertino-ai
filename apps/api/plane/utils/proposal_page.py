@@ -271,11 +271,13 @@ def missing_things(proposal, snapshot) -> list[dict]:
     deal, client = proposal.deal, proposal.deal.client
     lines = _client_lines(snapshot, deal.budget, shows_not_billed=False)
     without = [line.name for line in lines if line.price is None]
+    approves = set(ClientContact.objects.filter(company=client).values_list("can_approve", flat=True))
     checks = [
         ("title", not proposal.title.strip(), []),
         ("price", len(without) == len(lines), []),
         ("line_price", 0 < len(without) < len(lines), without),
-        ("contact", not ClientContact.objects.filter(company=client, can_approve=True).exists(), []),
+        ("contact", not approves, []),
+        ("approver", approves == {False}, []),
         ("deal_closed", deal.stage.kind != StageKind.OPEN, []),
         ("client_archived", client.archived_at is not None, []),
     ]

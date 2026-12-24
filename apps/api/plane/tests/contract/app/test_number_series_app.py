@@ -182,8 +182,8 @@ class TestSettings:
         monkeypatch.setattr("plane.app.views.number_series.modules_on", lambda slug: {"budgets"})
         assert [row["series"] for row in admin.get(URL).data["series"]] == ["expense", "budget"]
         assert _set(admin, next_number=5).status_code == 404
-        # Not in use, unknown, or no name at all
-        for series in ("expense", "x", None, ["invoice"]):
+        # Unknown, or no name at all
+        for series in ("x", None, ["invoice"]):
             assert _set(admin, series, next_number=5).status_code == 404
 
     def test_nothing_is_listed_until_a_module_counts(self, admin):

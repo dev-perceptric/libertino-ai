@@ -249,7 +249,7 @@ class DocumentData(PersonData):
 
     def rows(self, person):
         rows = SentDocument.all_objects.annotate(text=Cast("data", TextField()))
-        rows = rows.filter(workspace=person.workspace, text__icontains=person.email).order_by("sent_at")
+        rows = rows.filter(workspace=person.workspace, text__icontains=person.email).order_by("sent_at", "created_at")
         return [row for row in rows if _names(row.data, person.email)]
 
     def collect(self, person):

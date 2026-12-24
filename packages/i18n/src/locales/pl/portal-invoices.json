@@ -8,12 +8,16 @@
     "to_pay_by": "{amount}, do zapłaty do {date}",
     "to_pay": "Do zapłaty {amount}",
     "late_by": "{amount}, termin minął {date}",
+    "on_its_way": "{amount} w drodze",
+    "on_hold": "Część płatności została zwrócona",
     "states": {
       "to_pay": "Do zapłaty",
       "partly_paid": "Zapłacona częściowo",
       "paid": "Zapłacona",
       "credited": "Skorygowana",
-      "late": "Po terminie"
+      "late": "Po terminie",
+      "on_its_way": "W drodze",
+      "refund": "Zwrot"
     },
     "paid": "Zapłacono. Dziękujemy.",
     "credited": "Faktura jest skorygowana, więc nie trzeba nic płacić.",

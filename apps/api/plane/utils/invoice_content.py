@@ -46,7 +46,8 @@ def draft_content(invoice, live: LiveDraft, settings: BillingSettings | None = N
 
 
 def frozen_content(invoice, live: LiveDraft, number, date, due_date, settings=None, credit=ZERO) -> dict:
-    """What's sent, with its number and dates, and the ``credit`` that comes off."""
+    """What's sent, with its number and dates. ``credit`` comes off: the client's, or what was paid on the invoice
+    that this one replaces."""
     return _content(invoice, live, number, date, due_date, settings, credit)
 
 

@@ -140,7 +140,12 @@
       "done_share": "Parte concluída",
       "late_count": "Atrasados",
       "waiting_count": "Aguardando o cliente",
-      "projects": "Projetos"
+      "projects": "Projetos",
+      "worth": "Valor",
+      "earned": "Ganho",
+      "invoiced": "Faturado",
+      "to_invoice": "Prontas para faturar",
+      "unpaid": "Ainda a pagar"
     },
     "values": {
       "none": "Nenhum",
@@ -200,6 +205,7 @@
       "add_split": "Adicionar outra",
       "remove_split": "Remover a divisão por {name}",
       "columns": "Colunas",
+      "money": "Dinheiro",
       "move_up": "Mover {name} para cima",
       "move_down": "Mover {name} para baixo",
       "remove_column": "Remover {name}",
@@ -289,6 +295,7 @@
       "overlap": "O trabalho dividido por duas pessoas conta para ambas, então as linhas podem somar mais que o total.",
       "overlap_label": "O trabalho com duas etiquetas conta para ambas, então as linhas podem somar mais que o total.",
       "hidden": "Você não tem acesso a este número",
+      "hidden_amounts": "{count, plural, one {Este relatório tem um valor que você não pode ver.} many {Este relatório tem # valores que você não pode ver.} other {Este relatório tem # valores que você não pode ver.}}",
       "behind": "{name}, {column}: {value}. Veja o que há por trás",
       "rows": "{shown} de {count, plural, one {# linha} many {# linhas} other {# linhas}}",
       "show_more": "Mostrar mais",
@@ -347,6 +354,7 @@
     },
     "download": {
       "action": "Baixar",
+      "pdf": "PDF",
       "xlsx": "Excel",
       "csv": "CSV",
       "failed": "O arquivo não foi gerado",
@@ -409,6 +417,7 @@
       "stop_failed": "Ele continua sendo enviado",
       "outside_title": "Enviar para fora da sua equipe?",
       "outside_description": "Os números que você pode ver vão para {emails}, incluindo o trabalho de todos os clientes deste relatório. Um e-mail enviado não pode ser desfeito.",
+      "outside_amounts": "Este relatório tem valores. Todos para quem você enviar vão vê-los.",
       "outside_action": "Enviar para eles",
       "outside_back": "Voltar",
       "needs_confirming": "Alguém mudou o relatório desde essa aprovação. Confira os números e confirme que eles podem sair.",
@@ -416,8 +425,8 @@
       "unsaved_changes": "Suas últimas mudanças não foram salvas, então ainda não estão no e-mail.",
       "waits": "Este relatório não está sendo enviado para fora da sua equipe agora",
       "check": "Conferir e confirmar",
-      "admin_confirms": "Um administrador precisa conferir os números e confirmar antes que ele saia da sua equipe de novo.",
-      "also_to": "Ele também vai para {emails}. Só administradores podem mudar esses endereços.",
+      "admin_confirms": "Alguém que vê todos os valores, como um administrador, precisa conferir os números e confirmar antes que ele saia da sua equipe de novo.",
+      "also_to": "Também vai para {emails}. Só quem vê todos os valores pode alterar esses endereços.",
       "stop_title": "Parar de enviar este relatório?",
       "stop_description": "A frequência de envio e quem recebe serão apagados. Pause o envio se quiser retomar mais tarde."
     },

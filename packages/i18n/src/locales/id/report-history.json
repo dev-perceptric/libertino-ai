@@ -1,0 +1,45 @@
+{
+  "report_history": {
+    "fields": {
+      "name": "nama",
+      "text": "kegunaannya",
+      "source": "isi laporan",
+      "date": "tanggal yang dihitung",
+      "period": "periode",
+      "filters": "filter",
+      "groups": "pembagian",
+      "columns": "kolom",
+      "sort": "urutan",
+      "chart": "cara menampilkan",
+      "project_id": "proyek",
+      "sharing": "siapa yang bisa membukanya",
+      "people_count": "orang yang diberi akses",
+      "other": "hal lain"
+    },
+    "schedule": {
+      "every": "seberapa sering dikirim",
+      "weekday": "hari pengiriman",
+      "day": "tanggal pengiriman dalam sebulan",
+      "time": "jam pengiriman",
+      "people_count": "siapa yang menerima email",
+      "emails_count": "alamat email lain",
+      "format": "jenis file",
+      "skips_empty": "melewati yang kosong",
+      "state": "pengiriman",
+      "owner_name": "angka milik siapa yang dikirim"
+    },
+    "filters": "{count, plural, =0 {tanpa filter} one {# filter} other {# filter}}",
+    "people": "{count, plural, =0 {tidak ada orang} one {# orang} other {# orang}}",
+    "addresses": "{count, plural, =0 {tidak ada} one {# alamat} other {# alamat}}",
+    "not_split": "tidak dibagi",
+    "no_order": "urutan biasa",
+    "highest_first": "{column}, dari yang tertinggi",
+    "lowest_first": "{column}, dari yang terendah",
+    "hidden_column": "kolom yang tidak bisa Anda lihat",
+    "state": {
+      "on": "aktif",
+      "off": "dijeda",
+      "stopped": "dihentikan"
+    }
+  }
+}

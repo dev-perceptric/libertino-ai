@@ -12,10 +12,17 @@ from rest_framework.response import Response
 from plane.app.permissions import allow_permission
 from plane.app.views.planning.base import TEAM, DayField, PlanBaseView, checked, same_error
 from plane.app.views.planning.bookings import PICK_DAYS, PICK_PROJECT
-from plane.db.models import Booking, BookingDivide, ClientCompany, Issue, Placeholder, WorkspaceMember
+from plane.db.models import Booking, BookingDivide, BudgetState, ClientCompany, Issue, Placeholder, WorkspaceMember
 from plane.utils.api import asked_page
 from plane.utils.approvals import today_of
-from plane.utils.left_to_plan import Bookings, not_planned, project_bars, rooms_for_booking, sees_every_maybe
+from plane.utils.left_to_plan import (
+    Bookings,
+    not_planned,
+    project_bars,
+    rooms_for_booking,
+    sees_every_maybe,
+    sold_lines,
+)
 from plane.utils.modules import module_is_off, module_on
 from plane.utils.money import Money
 from plane.utils.planning.errors import BookingError
@@ -23,6 +30,7 @@ from plane.utils.planning.lines import BookingLines
 from plane.utils.planning.saver import NO_HOURS, check_days
 
 MAX_PROJECTS = 200
+MAX_PEOPLE = 200
 HOW_MANY = f"Ask for between 1 and {MAX_PROJECTS} projects."
 
 
@@ -41,8 +49,9 @@ class AskedSerializer(serializers.Serializer):
     project = serializers.UUIDField(error_messages=same_error(PICK_PROJECT))
     client = serializers.UUIDField(required=False)
     issue = serializers.UUIDField(required=False)
-    user = serializers.UUIDField(required=False)
-    placeholder = serializers.UUIDField(required=False)
+    # Several people get the same booking each
+    user = serializers.ListField(child=serializers.UUIDField(), max_length=MAX_PEOPLE, required=False)
+    placeholder = serializers.ListField(child=serializers.UUIDField(), max_length=MAX_PEOPLE, required=False)
     first = DayField(PICK_DAYS, required=False)
     last = DayField(PICK_DAYS, required=False)
     divide = serializers.ChoiceField(choices=BookingDivide.choices, default=BookingDivide.FULL)
@@ -109,17 +118,21 @@ class BookingLinesEndpoint(LeftBaseView):
             clients = clients if issue else [client_id for client_id in clients if client_id == asked["client"]]
         offered = lines.offered(project.id, clients)
         first, last = asked.get("first"), asked.get("last")
-        new = self.new_booking(access, project, asked)
-        without = access.bookings().filter(id=asked.get("booking")).values_list("id", flat=True).first()
+        new = self.new_bookings(access, project, asked)
+        changed = access.bookings().filter(id=asked.get("booking")).select_related("service__budget").first()
+        without = changed.id if changed else None
         bookings = Bookings(access, [line.id for line in offered], self.today, without=without)
         rooms = rooms_for_booking(offered, self.today, bookings, first, last)
-        picked = lines.pick(project.id, clients, first or self.today)
+        # What it's saved with when nobody picks one
+        if changed:
+            picked = lines.pick_again(changed, project.id, issue, first or self.today)
+        else:
+            picked = lines.pick(project.id, clients, first or self.today)
         sees_maybe = sees_every_maybe(access)
 
         def asked_of(line, room):
-            if new is None:
-                return 0
-            new.service_id = line.id
+            for booking in new:
+                booking.service_id = line.id
             return bookings.asked(new, room.first, room.last)
 
         return Response(
@@ -152,22 +165,26 @@ class BookingLinesEndpoint(LeftBaseView):
         return issue
 
     @staticmethod
-    def new_booking(access, project, asked) -> Booking | None:
-        """The booking as it would be. None while it isn't clear for whom or when."""
-        user_id, placeholder_id = asked.get("user"), asked.get("placeholder")
-        if user_id and not WorkspaceMember.objects.filter(workspace=access.workspace, member=user_id).exists():
+    def new_bookings(access, project, asked) -> list[Booking]:
+        """The bookings as they would be. None while it isn't clear for whom or when."""
+        users, placeholders = set(asked.get("user", ())), set(asked.get("placeholder", ()))
+        members = WorkspaceMember.objects.filter(workspace=access.workspace, member__in=users)
+        if members.values("member").distinct().count() != len(users):
             raise BookingError("This person isn't in your workspace.", 404)
-        if placeholder_id and not Placeholder.objects.filter(workspace=access.workspace, id=placeholder_id).exists():
+        if Placeholder.objects.filter(workspace=access.workspace, id__in=placeholders).count() != len(placeholders):
             raise BookingError("This placeholder isn't there anymore.", 404)
         if "first" not in asked:
-            return None
+            return []
         check_days(asked["first"], asked["last"])
         divide, minutes = asked["divide"], asked.get("minutes")
-        if bool(user_id) == bool(placeholder_id) or (divide != BookingDivide.FULL and not minutes):
-            return None
-        who = {"user_id": user_id, "placeholder_id": placeholder_id}
+        if divide != BookingDivide.FULL and not minutes:
+            return []
+        whom = [{"user_id": user_id} for user_id in users] + [{"placeholder_id": pk} for pk in placeholders]
         days = {"first_day": asked["first"], "last_day": asked["last"]}
-        return Booking(workspace=access.workspace, project=project, divide=divide, minutes=minutes, **who, **days)
+        return [
+            Booking(workspace=access.workspace, project=project, divide=divide, minutes=minutes, **who, **days)
+            for who in whom
+        ]
 
 
 def is_outside(budget, first, last) -> bool:
@@ -206,11 +223,14 @@ class NotPlannedEndpoint(LeftBaseView):
         for name, value in asked.items():
             budgets = budgets.filter(**{f"{name}_id": value})
         rows = not_planned(budgets, self.today, self.access(request, slug))
+        # Without anything sold, an empty list isn't good news
+        has_sold = bool(rows) or sold_lines(self.budgets(request, slug).filter(state=BudgetState.ACTIVE)).exists()
         return Response(
             {
                 "results": [self.row_data(room) for room in rows[page]],
                 "total": len(rows),
                 "total_minutes": sum(room.to_place for room in rows),
+                "has_sold": has_sold,
             }
         )
 

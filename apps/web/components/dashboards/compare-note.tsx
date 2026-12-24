@@ -52,14 +52,18 @@ export function CompareNote(props: Props) {
 }
 
 /** What a chart can't follow of the period and filters on top. */
-export function IgnoredNote(props: { ignored: TReportIgnored[] | undefined }) {
+export function IgnoredNote(props: { ignored: TReportIgnored[] | undefined; isReport?: boolean }) {
   const { t } = useTranslation();
   // Nothing to compare when the period doesn't change it
   const shown = props.ignored?.filter((name) => name !== "compare" || !props.ignored?.includes("period"));
 
   return shown?.map((name) => (
     <p key={name} className="text-body-xs-regular text-tertiary">
-      {t(`dashboards.ignored.${name}`)}
+      {t(
+        props.isReport || name === "period" || name === "compare"
+          ? `dashboards.ignored.${name}`
+          : `dashboards.ignored_number.${name}`
+      )}
     </p>
   ));
 }

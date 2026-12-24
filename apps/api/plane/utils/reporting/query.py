@@ -67,7 +67,7 @@ from plane.db.models import (
     User,
     WorkspaceMember,
 )
-from plane.utils.budget import approved_time
+from plane.utils.budget import ZERO, approved_time
 from plane.utils.client_portal import person_name
 from plane.utils.dashboard import ChartData
 from plane.utils.modules import modules_on
@@ -75,6 +75,7 @@ from plane.utils.money import Money
 from plane.utils.reporting.clients import with_client
 from plane.utils.reporting.catalog import CHOICES, SOURCES, TIME_GROUPS
 from plane.utils.reporting.definition import NO_ACCESS
+from plane.utils.reporting.money_columns import Amounts, HoursMoney, RecordMoney, amount_in, others_than
 from plane.utils.reporting.periods import (
     ReportError,
     add_months,
@@ -125,8 +126,10 @@ class Reader:
 
     def sees(self, source, column):
         """Whether this person may know a column. A number made of others needs all of them."""
-        if column.who != "team" or not self.has(source):
+        if not self.has(source):
             return False
+        if column.who == "money":
+            return self.money.sees_all and all(module in self.modules for module in column.needs)
         share_of, borrowed = getattr(column, "share_of", None), getattr(column, "borrowed", None)
         if share_of and not all(self.sees(source, source.number(key)) for key in share_of):
             return False
@@ -249,6 +252,8 @@ class DatabaseRows:
     kind = ""
     # The numbers a row has itself. Shares are worked out from these
     numbers = {}
+    # What ``money`` works out, outside the database
+    amounts = ()
 
     def __init__(self, reader, day, period, filters=()):
         self.reader = reader
@@ -371,7 +376,7 @@ class DatabaseRows:
 
     def plain(self, columns, sort):
         """The facts and numbers of each record, in order. Yields one dict per record."""
-        asked = [key for key in columns if key not in self.many]
+        asked = [key for key in columns if key not in self.many and key not in self.amounts]
         rows = self.rows.annotate(
             **{f"column_{key}": self.plain_expression(key) for key in asked if key not in self.shares},
             **{f"value_{key}": self.numbers[key](self) for key in self.numbers if key not in asked},
@@ -439,6 +444,8 @@ class DatabaseRows:
                     continue
                 if key in many:
                     values[key] = many[key].get(row.pk, [])
+                elif key in self.amounts:
+                    values[key] = self.money.of(row.pk).data(self.reader.workspace.currency)
                 elif key in self.shares:
                     part, whole = (self.row_number(row, name) for name in self.shares[key])
                     values[key] = share(part, whole)
@@ -518,6 +525,7 @@ class HoursRows(DatabaseRows):
         ),
         "entries": lambda self: Value(1, output_field=IntegerField()),
     }
+    amounts = ("worth",)
     # Without a client there is nobody to bill
     is_billable = Q(is_billable=True, client_key__isnull=False) & IS_BILLED
 
@@ -529,6 +537,27 @@ class HoursRows(DatabaseRows):
             # Hours that wait for a yes can still change
             entries = entries.filter(approved_time())
         return with_client(entries, self.reader.clients, "issue__client_items")
+
+    @cached_property
+    def money(self) -> HoursMoney:
+        return HoursMoney(self)
+
+    def level(self, groups, keys, limit=None):
+        plain = [key for key in keys if key not in self.amounts]
+        # The groups are there without a number too
+        found = super().level(groups, plain or ["entries"], limit)
+        if len(plain) < len(keys):
+            worths = self.money.level(groups)
+            for group, values in found.items():
+                values["worth"] = worths.get(group) or Amounts()
+        return found
+
+    def by_worth(self, descending):
+        """The ids of all entries by what they're worth, and those without a worth last."""
+        ids = self.rows.order_by(*self.default_order).values_list("id", flat=True)
+        own = self.reader.workspace.currency
+        worth = {id: amount if currency == own else ZERO for id, (currency, amount) in self.money.by_entry.items()}
+        return _sorted(ids, worth.get, descending)
 
     def in_period(self, rows):
         return rows.filter(date__gte=self.period.start, date__lte=self.period.end)
@@ -794,6 +823,10 @@ class RecordRows:
                 if item["id"] in counted or all(self.matches(item, row) for row in page_filters)
             ]
 
+    @cached_property
+    def money(self) -> RecordMoney:
+        return RecordMoney(self)
+
     def matches(self, item, row):
         op, value = row["op"], row["value"]
         found = item["keys"][row["field"]]
@@ -832,13 +865,19 @@ class RecordRows:
 
     def load_numbers(self, keys):
         """Asks each source once for all the numbers it lends."""
-        asked = defaultdict(list)
+        asked, own = defaultdict(list), []
         for key in keys:
             number = self.source.number(key)
             if number.borrowed:
                 asked[(number.borrowed.source, number.borrowed.by, number.borrowed.date)].append(number)
+            elif number.kind == "money":
+                found = self.money.amounts(key)
+                for item in self.items:
+                    item["numbers"][key] = found.get(item["id"]) or Amounts()
+            else:
+                own.append(key)
         for item in self.items:
-            item["numbers"].update({key: 1 for key in keys if not self.source.number(key).borrowed})
+            item["numbers"].update(dict.fromkeys(own, 1))
         for numbers in asked.values():
             borrowed = numbers[0].borrowed
             found = self.lender(borrowed).level([borrowed.by], [number.borrowed.number for number in numbers])
@@ -878,7 +917,7 @@ class RecordRows:
         """A row for each record, in order."""
         self.load_numbers(keys)
         shares = {number.key: number.share_of for number in self.source.numbers if number.share_of}
-        rows = []
+        own, rows = self.reader.workspace.currency, []
         for item in self.items:
             values = {}
             for key in columns:
@@ -887,20 +926,20 @@ class RecordRows:
                 if key in shares:
                     values[key] = share(*(item["numbers"][name] for name in shares[key]))
                 else:
-                    values[key] = item["numbers"][key] if self.source.number(key) else item["values"][key]
+                    value = item["numbers"][key] if self.source.number(key) else item["values"][key]
+                    values[key] = value.data(own) if isinstance(value, Amounts) else value
             rows.append((item, values))
         if sort:
             kind = self.source.column(sort["column"]).kind
             choices = CHOICES.get(kind)
-            rows = _sorted(
-                rows,
-                lambda row: (
-                    choices.index(row[1][sort["column"]])
-                    if choices and row[1][sort["column"]]
-                    else row[1][sort["column"]]
-                ),
-                sort["descending"],
-            )
+
+            def place(row):
+                value = row[1][sort["column"]]
+                if kind == "money":
+                    return amount_in(own, value)
+                return choices.index(value) if choices and value else value
+
+            rows = _sorted(rows, place, sort["descending"])
         return [
             {
                 "level": 0,
@@ -1121,11 +1160,28 @@ class ReportRun:
         return sort if sort and sort["column"] in self.visible else {}
 
     def finish(self, raw):
-        """What people read: shares divided after adding up."""
-        return {
-            number.key: share(*(raw[key] for key in number.share_of)) if number.share_of else raw[number.key]
-            for number in self.numbers
-        }
+        """What people read: shares divided after adding up, and a list of amounts."""
+
+        def finished(number):
+            if number.share_of:
+                return share(*(raw[key] for key in number.share_of))
+            if number.kind == "money":
+                return (raw[number.key] or Amounts()).data(self.own_currency)
+            return raw[number.key]
+
+        return {number.key: finished(number) for number in self.numbers}
+
+    @property
+    def own_currency(self):
+        return self.reader.workspace.currency
+
+    def is_money(self, column):
+        return self.source.column(column).kind == "money"
+
+    def currencies(self, column):
+        """Every currency in a column of amounts, the workspace's own first."""
+        found = self.rows.money.currencies(column) or {self.own_currency}
+        return sorted(found, key=lambda currency: (currency != self.own_currency, currency))
 
     def level_values(self, count, limit=None):
         """The numbers for the first ``count`` groups. Later kinds of numbers have this one place to join in."""
@@ -1185,20 +1241,42 @@ class ReportRun:
         blanks = [keys for keys in siblings if keys[-1] is None]
         siblings = sorted((keys for keys in siblings if keys[-1] is not None), key=name) + blanks
         sort = self.sort or ({"column": self.numbers[0].key, "descending": True} if self.numbers else None)
-        return _sorted(siblings, lambda keys: values[keys][sort["column"]], sort["descending"]) if sort else siblings
+        if not sort:
+            return siblings
+        column = sort["column"]
+        get = lambda keys: values[keys][column]  # noqa: E731
+        if self.is_money(column):
+            get = lambda keys: amount_in(self.own_currency, values[keys][column])  # noqa: E731
+        return _sorted(siblings, get, sort["descending"])
 
     def plain(self, limit=None, offset=0):
         """A report without groups: one row for each record."""
         if isinstance(self.rows, RecordRows):
             rows = self.rows.plain_rows(self.columns, self.visible, self.sort, self.parts)
             return rows[offset : offset + limit if limit else None]
+        if self.sorts_by_money:
+            return self.picked(self.rows.by_worth(self.sort["descending"])[offset : offset + limit if limit else None])
         rows = self.rows.plain(self.visible, self.sort)
         rows = rows[offset : offset + limit] if limit else rows
         return self.rows.rows_data(rows, self.visible, self.visible)
 
+    @property
+    def sorts_by_money(self):
+        return bool(self.sort) and self.is_money(self.sort["column"])
+
+    def picked(self, ids):
+        """The rows with these ids, in this order."""
+        found = self.rows.plain(self.visible, {}).in_bulk(ids)
+        return self.rows.rows_data([found[id] for id in ids if id in found], self.visible, self.visible)
+
     def plain_in_chunks(self):
         if isinstance(self.rows, RecordRows):
             yield from self.plain()
+            return
+        if self.sorts_by_money:
+            ids = self.rows.by_worth(self.sort["descending"])
+            for start in range(0, len(ids), CHUNK):
+                yield from self.picked(ids[start : start + CHUNK])
             return
         chunk = []
         for row in self.rows.plain(self.visible, self.sort).iterator(chunk_size=CHUNK):
@@ -1217,19 +1295,28 @@ class ReportRun:
     def chart(self, tree, keys=None):
         """What the chart draws. ``rest`` is what's left out, so everything still adds up to the total.
 
+        Of amounts it draws the workspace's own currency. ``others`` has the totals in other ones.
+
         ``keys`` are the rows of the chart it's compared with.
         """
         chart = self.definition["chart"]
         column = chart.get("column")
         if chart["kind"] == "table" or column not in self.visible:
             return None
-        answer = {"total": self.totals[column], "rows": [], "rest": None, "is_too_long": False}
+        total = self.totals[column]
+        answer = {"total": self.drawn(total), "rows": [], "rest": None, "is_too_long": False}
+        if self.is_money(column):
+            answer["others"] = others_than(self.own_currency, total)
         if chart["kind"] == "number":
             return answer
         rows = self.bars(tree, column)
+        # Every date stays, also one with only another currency
         if self.groups and self.source.fact(self.groups[0]).kind == "time":
             dates = self.every_date(rows, column)
             return {**answer, "is_too_long": True} if dates is None else {**answer, "rows": dates}
+        if self.is_money(column):
+            firsts = [row for row in tree if row["level"] <= 1]
+            rows = [bar for bar, row in zip(rows, firsts) if not self.is_only_in_others(row["values"].get(column))]
         # The table can be sorted by a name. A chart starts with the highest, so what's left out is small
         if chart["kind"] == "donut" or self.sort.get("column") != column:
             rows = _sorted(rows, lambda row: row["value"], descending=True)
@@ -1241,17 +1328,33 @@ class ReportRun:
             answer["rest"] = {"count": len(left), "value": _add(row["value"] for row in left) if adds_up else None}
         return {**answer, "rows": rows[:MAX_CHART_ROWS]}
 
+    def drawn(self, value):
+        """An amount as the plain number a chart needs. Other numbers stay as they are."""
+        return float(amount_in(self.own_currency, value) or 0) if isinstance(value, list) else value
+
+    def is_only_in_others(self, amounts) -> bool:
+        """Whether it's all in other currencies. ``others`` has it then, and a bar would say it's nothing."""
+        return (
+            bool(amounts)
+            and not amount_in(self.own_currency, amounts)
+            and bool(others_than(self.own_currency, amounts))
+        )
+
+    def bar(self, row, column):
+        value = self.drawn(row["values"].get(column))
+        return {"key": row["keys"][-1], "name": row["names"][-1], "value": value, "parts": []}
+
     def bars(self, tree, column):
         """The first level of a report, with what's in it when the chart shows that."""
         if not self.groups:
-            return [_bar(row, column) for row in tree] if self.source.names_rows else []
+            return [self.bar(row, column) for row in tree] if self.source.names_rows else []
         rows = []
         shows_parts = self.definition["chart"]["kind"] in ("line", "stacked") and len(self.groups) > 1
         for row in tree:
             if row["level"] == 1:
-                rows.append(_bar(row, column))
+                rows.append(self.bar(row, column))
             elif row["level"] == 2 and shows_parts:
-                rows[-1]["parts"].append({key: value for key, value in _bar(row, column).items() if key != "parts"})
+                rows[-1]["parts"].append({key: value for key, value in self.bar(row, column).items() if key != "parts"})
         return rows
 
     def every_date(self, rows, column):
@@ -1271,10 +1374,6 @@ class ReportRun:
             filled.append(found.pop(key, {"key": key, "name": None, "value": nothing, "parts": []}))
         # What lies past today, such as hours someone logged from a timezone ahead
         return filled + sorted(found.values(), key=lambda row: row["key"])
-
-
-def _bar(row, column):
-    return {"key": row["keys"][-1], "name": row["names"][-1], "value": row["values"].get(column), "parts": []}
 
 
 def _buckets(group, start, end, week_start):
@@ -1337,7 +1436,8 @@ def _compared(run, how, chart):
     other = ReportRun(run.definition, run.reader, period=before)
     tree = (other.tree(MAX_ROWS) if other.groups else other.plain()) if _has_bars(other) else []
     found = other.chart(tree, keys={row["key"] for row in chart["rows"]})
-    return {**_period_data(before), "total": found["total"], "rows": found["rows"]}
+    others = {"others": found["others"]} if "others" in found else {}
+    return {**_period_data(before), "total": found["total"], "rows": found["rows"], **others}
 
 
 def _has_bars(run):
@@ -1365,9 +1465,8 @@ def count_rows(definition, reader):
     return ReportRun(definition, reader).rows.count(definition["groups"])
 
 
-def all_rows(definition, reader, limit=MAX_ROWS):
+def all_rows(run, limit=MAX_ROWS):
     """Every row of the lowest level, for files."""
-    run = ReportRun(definition, reader)
     if run.groups:
         return (row for row in run.tree(limit) if row["level"] == len(run.groups))
     return run.plain_in_chunks()
@@ -1391,6 +1490,11 @@ def report_records(definition, reader, keys, column, *, limit=50, offset=0):
         run.rows.items = [item for item in run.rows.items if item["id"] == keys[0]]
     elif keys:
         run.rows.rows = run.rows.rows.filter(pk=keys[0])
+    if number.kind == "money":
+        # The lists behind amounts need the rows from here
+        from plane.utils.reporting.money_records import money_records
+
+        return money_records(run, number, limit, offset)
     parts = number.share_of or (number.key,)
     raw = run.rows.level([], parts)[()]
     total, results = run.rows.records(column, limit, offset)

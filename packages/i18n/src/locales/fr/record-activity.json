@@ -32,6 +32,20 @@
       "opened": "{name} a ouvert ceci",
       "credited": "{name} a crédité ceci",
       "scheduled": "{name} a planifié l’envoi",
+      "payment_recorded": "{name} a enregistré un paiement",
+      "payment_changed": "{name} a modifié un paiement",
+      "payment_removed": "{name} a retiré un paiement",
+      "refund_answered": "{name} a indiqué à quoi correspondait le remboursement",
+      "refunded": "De l’argent a été rendu au client",
+      "credit_used": "Un avoir a servi à payer ceci",
+      "written_off": "{name} a passé le reste en perte",
+      "paid": "C’est payé",
+      "failed": "Un paiement n’a pas abouti",
+      "late": "C’est maintenant en retard",
+      "reminded": "{name} a envoyé un rappel",
+      "accepted": "{name} a accepté ceci",
+      "declined": "{name} a refusé ceci",
+      "changes_asked": "{name} a demandé des modifications",
       "published": "{name} a publié ceci"
     },
     "types": {
@@ -53,6 +67,7 @@
       "automation": "Automatisations",
       "invoice": "Factures",
       "deal": "Affaires",
+      "proposal": "Propositions",
       "budget": "Budgets",
       "expense": "Dépenses",
       "time_entry": "Saisies de temps",
@@ -66,7 +81,9 @@
       "client_contact": "Arrivée sur le portail",
       "invoice": "Créée, envoyée ou ouverte par un client",
       "time_week": "Envoyées, approuvées ou renvoyées",
+      "proposal": "Envoi, ouverture ou réponse d’un client",
       "client_report": "Créé, modifié ou publié"
-    }
+    },
+    "by_schedule": "tout seul"
   }
 }

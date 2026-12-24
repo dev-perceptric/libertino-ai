@@ -100,6 +100,7 @@
       "action": "Müşteriyi arşivle",
       "title": "{client} arşivlensin mi?",
       "description": "Müşterinin kişileri artık portalı açamaz. Projeler, saatler ve dosyalar sizde kalır.",
+      "unpaid": "Hâlâ ödemeleri gereken {amount} var.",
       "submit": "Müşteriyi arşivle",
       "done_title": "Müşteri arşivlendi",
       "done": "{client} artık arşivlenen müşteriler arasında.",

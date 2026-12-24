@@ -10,6 +10,7 @@
     "off": "off",
     "by_rule": "by a rule",
     "by_api": "through the API",
+    "by_schedule": "by itself",
     "changed": "{name} changed {field}",
     "changed_many": "{name} changed {count, plural, one {# thing} other {# things}}",
     "verbs": {
@@ -32,6 +33,20 @@
       "opened": "{name} opened this",
       "credited": "{name} credited this",
       "scheduled": "{name} planned when this goes out",
+      "payment_recorded": "{name} recorded a payment",
+      "payment_changed": "{name} changed a payment",
+      "payment_removed": "{name} removed a payment",
+      "refund_answered": "{name} said what the refund was for",
+      "refunded": "Money went back to the client",
+      "credit_used": "Credit was used to pay this",
+      "written_off": "{name} wrote off what was left",
+      "paid": "This is paid",
+      "failed": "A payment didn't go through",
+      "late": "This is late now",
+      "reminded": "{name} sent a reminder",
+      "accepted": "{name} accepted this",
+      "declined": "{name} declined this",
+      "changes_asked": "{name} asked for changes",
       "published": "{name} published this"
     },
     "types": {
@@ -53,6 +68,7 @@
       "automation": "Automations",
       "invoice": "Invoices",
       "deal": "Deals",
+      "proposal": "Proposals",
       "budget": "Budgets",
       "expense": "Expenses",
       "time_entry": "Time entries",
@@ -66,6 +82,7 @@
       "client_contact": "Joined the portal",
       "invoice": "Made, sent or opened by a client",
       "time_week": "Sent, approved or sent back",
+      "proposal": "Sent, opened or answered by a client",
       "client_report": "Made, changed or published"
     }
   }

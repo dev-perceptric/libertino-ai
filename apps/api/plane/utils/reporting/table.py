@@ -16,10 +16,11 @@ class Table:
         self.words = words
         self.groups = [(key, run.source.fact(key).kind) for key in run.groups]
         self.columns = [(key, run.source.column(key).kind) for key in run.visible]
-        self.kinds = [kind for _, kind in (*self.groups, *self.columns)]
+        self.shown = [*self.groups, *self.columns]
+        self.kinds = [kind for _, kind in self.shown]
 
     def header(self):
-        return [self.words[key] for key, _ in (*self.groups, *self.columns)]
+        return [self.words[key] for key, _ in self.shown]
 
     def row(self, row):
         return [

@@ -2,6 +2,7 @@
   "dashboards": {
     "title": "대시보드",
     "ready_made": "에이전시 개요",
+    "ready_made_money": "금액",
     "new": "새 대시보드",
     "edit": "편집",
     "done": "완료",
@@ -16,18 +17,38 @@
       "late": "늦어진 작업 항목",
       "done": "이번 달 완료",
       "hours": "이번 달 시간",
-      "worth": "이번 달 청구 대상 시간의 금액"
+      "worth": "이번 달 청구 대상 시간의 금액",
+      "earned": "이번 달 번 금액",
+      "invoiced": "이번 달 청구한 금액",
+      "to_invoice": "청구할 수 있음",
+      "unpaid": "아직 지불할 금액",
+      "overdue": "연체된 지불",
+      "busy": "이번 달 청구된 시간 비율",
+      "hours_left": "남은 계획 시간",
+      "attention": "살펴봐야 할 예산",
+      "open_deals": "진행 중인 거래"
+    },
+    "group": {
+      "work": "업무",
+      "time": "시간",
+      "money": "금액"
     },
     "by": {
       "client": "고객사별",
       "person": "멤버별",
       "project": "프로젝트별",
-      "status": "상태별"
+      "status": "상태별",
+      "budget": "예산별"
     },
     "by_week": {
       "done": "주별 완료한 작업 항목",
       "hours": "주별 시간",
-      "worth": "주별 청구 대상 시간의 금액"
+      "worth": "주별 청구 대상 시간의 금액",
+      "busy": "주별 청구된 시간 비율"
+    },
+    "by_month": {
+      "earned": "월별 번 금액",
+      "invoiced": "월별 청구한 금액"
     },
     "split": {
       "none": "숫자 하나",
@@ -35,7 +56,9 @@
       "person": "멤버",
       "project": "프로젝트",
       "status": "상태",
-      "week": "주"
+      "week": "주",
+      "budget": "예산",
+      "month": "월"
     },
     "kind": {
       "bars": "막대",
@@ -80,7 +103,8 @@
       "title": "{name}을(를) 삭제할까요?",
       "description": "팀 전체에서 더 이상 보이지 않습니다. 이 작업은 되돌릴 수 없습니다.",
       "last": "팀 전체에서 더 이상 보이지 않습니다. 마지막 대시보드이므로 기본 제공 대시보드가 다시 나타납니다.",
-      "failed": "대시보드를 삭제하지 못했습니다"
+      "failed": "대시보드를 삭제하지 못했습니다",
+      "money": "팀 전체에서 사라지며 저절로 돌아오지 않습니다."
     },
     "nobody": "담당자 없음",
     "others": "{count, plural, other {외 #개}}",
@@ -89,11 +113,15 @@
     "earlier": "{count, plural, other {이전 날짜 #개는 표시되지 않습니다.}} 꺾은선형 차트에는 모두 표시할 수 있습니다.",
     "too_long": "차트 하나에 담기에는 날짜가 너무 많습니다. 주나 월 단위로 나누거나 더 짧은 기간을 선택하세요.",
     "behind": "{name}: {value}. 자세한 내역 보기",
+    "billed_time": "청구 시간",
     "nothing": "지금은 표시할 내용이 없습니다.",
     "in_period": {
       "done": "완료된 작업 항목",
       "hours": "시간",
-      "worth": "청구 대상 시간의 금액"
+      "worth": "청구 대상 시간의 금액",
+      "earned": "번 금액",
+      "invoiced": "청구한 금액",
+      "busy": "청구된 시간 비율"
     },
     "bar": {
       "title": "기간 및 필터",
@@ -117,11 +145,16 @@
       "was": "{days}에는 {before}"
     },
     "ignored": {
-      "period": "현재 상황",
+      "period": "오늘 기준",
       "compare": "다른 기간과 비교할 수 없습니다.",
       "client": "이 보고서는 고객사로 필터링할 수 없습니다.",
       "project": "이 보고서는 프로젝트로 필터링할 수 없습니다.",
       "person": "이 보고서는 사람으로 필터링할 수 없습니다."
+    },
+    "ignored_number": {
+      "client": "이 숫자는 고객사로 필터링할 수 없습니다.",
+      "project": "이 숫자는 프로젝트로 필터링할 수 없습니다.",
+      "person": "이 숫자는 사람으로 필터링할 수 없습니다."
     },
     "report": {
       "title": "보고서",

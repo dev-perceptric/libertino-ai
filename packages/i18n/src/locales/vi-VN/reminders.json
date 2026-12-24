@@ -1,0 +1,115 @@
+{
+  "invoice_reminders": {
+    "title": "Lời nhắc",
+    "description": "Email gửi khách hàng có hóa đơn còn mở. Chúng dừng ngay khi hóa đơn được trả.",
+    "ask_admin": "Hãy hỏi quản trị viên nếu bạn cần thay đổi lời nhắc.",
+    "changes_count": "Thay đổi áp dụng cho các hóa đơn bạn gửi từ bây giờ.",
+    "plan": {
+      "add": "Thêm kế hoạch",
+      "title_new": "Kế hoạch mới",
+      "title_change": "Thay đổi {name}",
+      "change": "Thay đổi",
+      "delete": "Xóa",
+      "delete_title": "Xóa {name}?",
+      "delete_description": "Khách hàng dùng kế hoạch này sẽ chuyển sang kế hoạch thường dùng từ hóa đơn tiếp theo.",
+      "usual": "Kế hoạch thường dùng",
+      "make_usual": "Đặt làm kế hoạch thường dùng",
+      "make_usual_hint": "Mọi khách hàng không có kế hoạch riêng đều dùng kế hoạch này.",
+      "clients": "{count, plural, =0 {Không có khách hàng} one {# khách hàng} other {# khách hàng}}",
+      "name": "Tên",
+      "name_required": "Hãy đặt tên.",
+      "asks_first": "Cho tôi xem từng lời nhắc trước khi gửi",
+      "asks_first_hint": "Chúng chờ trên trang Hóa đơn cho đến khi bạn gửi.",
+      "asks_first_on": "Bạn xem từng lời nhắc trước khi gửi",
+      "step": "Lời nhắc {number}",
+      "days": "Số ngày",
+      "side": "Trước hoặc sau",
+      "before": "ngày trước hạn",
+      "after": "ngày sau hạn",
+      "days_wrong": "Nhập số nguyên, tối đa 30 ngày trước hoặc 120 ngày sau.",
+      "subject": "Tiêu đề",
+      "subject_required": "Nhập tiêu đề.",
+      "text": "Nội dung",
+      "text_required": "Nhập tiêu đề và nội dung.",
+      "body_required": "Nhập nội dung.",
+      "words": "Bạn có thể dùng {words}. Chúng tôi điền thông tin thật vào.",
+      "add_step": "Thêm lời nhắc",
+      "remove_step": "Xóa lời nhắc {number}",
+      "preview": "Trông sẽ như thế này",
+      "sample_client": "Khách hàng của bạn",
+      "saved": "Đã lưu kế hoạch của bạn",
+      "failed": "Chưa lưu được",
+      "weekend": "Nếu rơi vào cuối tuần hoặc ngày lễ, lời nhắc được gửi vào ngày làm việc tiếp theo, lúc 9:00 theo giờ của khách hàng."
+    },
+    "client": {
+      "title": "Lời nhắc",
+      "description": "Khách hàng nhận được gì khi hóa đơn vẫn còn mở.",
+      "plan": "Kế hoạch nhắc",
+      "usual": "Như thường lệ ({name})",
+      "none": "Không nhắc",
+      "timezone": "Múi giờ",
+      "timezone_ours": "Giống của bạn ({timezone})",
+      "timezone_hint": "Để lời nhắc đến vào buổi sáng ở nơi của họ.",
+      "timezone_other": "Múi giờ khác"
+    },
+    "invoice": {
+      "title": "Lời nhắc",
+      "next": "Lời nhắc tiếp theo: {date}",
+      "waiting": "Có lời nhắc đang chờ bạn từ {date}",
+      "none": "Không có lời nhắc nào được lên lịch.",
+      "off": "Không nhắc {client}",
+      "skip": "Bỏ qua",
+      "skip_title": "Bỏ qua lời nhắc ngày {date}?",
+      "skip_description": "Các lời nhắc sau vẫn được gửi.",
+      "send": "Gửi",
+      "send_now": "Gửi một lời nhắc ngay",
+      "pause": "Tạm dừng",
+      "resume": "Tiếp tục",
+      "paused": {
+        "person": "Đã tạm dừng. Không có gì được gửi cho đến khi bạn tiếp tục.",
+        "refund": "Đã tạm dừng cho đến khi bạn cho biết lý do hoàn tiền.",
+        "dispute": "Đã tạm dừng trong khi ngân hàng của khách hàng xem xét khoản thanh toán."
+      },
+      "all": "Tất cả lời nhắc",
+      "sent_on": "Đã gửi {date}",
+      "sent_amount": "Đã gửi {date}, cho {amount}",
+      "skipped": {
+        "person": "Đã bỏ qua thủ công",
+        "paid": "Đã bỏ qua, hóa đơn đã được trả",
+        "on_its_way": "Đã bỏ qua, có khoản thanh toán đang trên đường",
+        "credited": "Đã bỏ qua, hóa đơn đã được ghi có",
+        "paused": "Đã bỏ qua, lời nhắc đang tạm dừng",
+        "passed": "Đã bỏ qua, ngày đó đã qua",
+        "no_address": "Đã bỏ qua, ở đó không có ai nhận hóa đơn"
+      },
+      "failed": "Việc đó không thành công",
+      "sent": "Đã gửi lời nhắc"
+    },
+    "now": {
+      "title": "Gửi lời nhắc ngay",
+      "to": "Gửi đến {addresses}",
+      "nobody": "Chưa có ai ở {client} nhận hóa đơn.",
+      "send": "Gửi"
+    },
+    "send": {
+      "planned": "Lời nhắc: {dates}",
+      "none": "Không nhắc {client}",
+      "all_passed": "Không có lời nhắc. Các ngày nhắc đã qua."
+    },
+    "waiting": {
+      "read": "Đọc",
+      "title": "{count, plural, one {# lời nhắc đang chờ bạn} other {# lời nhắc đang chờ bạn}}",
+      "row": "{client}, còn mở {amount}",
+      "send": "Gửi lời nhắc cho {number}",
+      "skip": "Bỏ qua lời nhắc cho {number}",
+      "skip_title": "Bỏ qua lời nhắc cho {number}?",
+      "skipped": "Đã bỏ qua lời nhắc",
+      "none": "Không có lời nhắc nào đang chờ bạn."
+    },
+    "moment": {
+      "on": "Vào ngày đến hạn",
+      "before": "{count, plural, one {# ngày} other {# ngày}} trước hạn",
+      "after": "{count, plural, one {# ngày} other {# ngày}} sau hạn"
+    }
+  }
+}

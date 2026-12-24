@@ -9,6 +9,7 @@ of this client, so a client never hears about an invoice that was paid before th
 """
 
 # Python imports
+import re
 import smtplib
 from collections import defaultdict
 from datetime import date, timedelta
@@ -58,6 +59,10 @@ PAYING_TAKES = timedelta(minutes=30)
 SECONDS_FOR_MAIL = 10
 # An invoice that's late for longer isn't news anymore
 LATE_IS_NEWS = 7
+# A line about one invoice, with the address of its link. Matches "INV-2, $200.00: https://a.test/portal/us/invoice/x1";
+# leaves "INV-2, $200.00" alone, and a text of their own.
+# https://regex101.com/?flavor=python&regex=%5E%28%5CS%2B%2C%20%5B%5E%3A%5Cn%5D%2B%29%3A%20%5CS%2B%2Finvoice%2F%5CS%2B%24
+KEPT_LINK = re.compile(r"^(\S+, [^:\n]+): \S+/invoice/\S+$")
 
 STEPS = [
     {
@@ -249,7 +254,9 @@ def _mail(rows, left, today, by) -> bool:
     invoice = first.invoice
     subject = fill_in(first.subject, invoice, left[invoice.id])[:200]
     text = fill_in(first.text, invoice, left[invoice.id])
+    # In the email each has its own link. That opens the invoice for anyone, so it's not kept
     lines = {row.id: _line(row.invoice, left[row.invoice_id]) for row in others}
+    links = [f"{lines[row.id]}: {_origin()}{link_path(row.invoice)}" for row in others]
     emails = list(dict.fromkeys(invoice_contacts(invoice.client).values_list("email", flat=True)))
     got_it = False
     for email in emails:
@@ -262,7 +269,7 @@ def _mail(rows, left, today, by) -> bool:
                 heading=subject,
                 body=text,
                 button="See the invoice",
-                quote="\n".join(["Also open:", *lines.values()]) if lines else "",
+                quote="\n".join(["Also open:", *links]) if links else "",
                 reply_to=reply_address(invoice),
                 timeout=SECONDS_FOR_MAIL,
             )
@@ -280,14 +287,24 @@ def _mail(rows, left, today, by) -> bool:
     for row in rows:
         row.state, row.reason, row.sent_at, row.on, row.by = ReminderState.SENT, "", now, today, by
         row.amount = round_money(left[row.invoice_id], row.invoice.currency)
-        row.subject, row.text = subject, lines.get(row.id, text)
+        # Someone looking at one invoice reads about that one
+        row.subject = fill_in(row.subject, row.invoice, left[row.invoice_id])[:200]
+        row.text = lines.get(row.id, text)
         row.save()
     return True
 
 
 def _line(invoice, left) -> str:
-    origin = (settings.WEB_URL or settings.APP_BASE_URL or "").rstrip("/")
-    return f"{invoice.number}, {money_words(left, invoice.currency)}: {origin}{link_path(invoice)}"
+    return f"{invoice.number}, {money_words(left, invoice.currency)}"
+
+
+def _origin() -> str:
+    return (settings.WEB_URL or settings.APP_BASE_URL or "").rstrip("/")
+
+
+def without_link(text) -> str:
+    """A line about another invoice in the same email, as it was kept before: with a link that opens it for anyone."""
+    return KEPT_LINK.sub(r"\1", text)
 
 
 def _look_at_pages(invoice_ids) -> set[UUID]:

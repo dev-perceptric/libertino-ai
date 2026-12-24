@@ -7,6 +7,7 @@
 # Python imports
 import hashlib
 import re
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
@@ -40,10 +41,25 @@ class Match:
     why: str
 
 
-def fingerprint(line: BankLine) -> str:
-    """The same for a line that's pasted again, however it was wrapped."""
+def fingerprint(line: BankLine, nth: int = 1) -> str:
+    """The same for a line that's pasted again, however it was wrapped.
+
+    A statement can have equal lines, when someone paid the same twice on a day. ``nth`` tells those apart.
+    """
     text = "".join(line.text.split()).lower()
-    return hashlib.sha256(f"{line.day.isoformat()}|{line.amount:.2f}|{text}".encode()).hexdigest()
+    again = f"|{nth}" if nth > 1 else ""
+    return hashlib.sha256(f"{line.day.isoformat()}|{line.amount:.2f}|{text}{again}".encode()).hexdigest()
+
+
+def count_equal(lines: Sequence[BankLine]) -> list[int]:
+    """For each line the how manyth it is of the ones that are equal to it."""
+    seen: Counter[str] = Counter()
+    found = []
+    for line in lines:
+        mark = fingerprint(line)
+        seen[mark] += 1
+        found.append(seen[mark])
+    return found
 
 
 def _plain(text) -> str:

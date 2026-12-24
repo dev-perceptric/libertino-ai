@@ -1,0 +1,50 @@
+{
+  "left_to_plan": {
+    "line": {
+      "label": "Budgetregel",
+      "none": "Geen budgetregel",
+      "other": "Andere budgetregel",
+      "left": "{hours} nog te plannen",
+      "all_planned": "Alles gepland",
+      "over": "{hours} te veel",
+      "uses": "Gebruikt {uses}. Daarna is er {left} over.",
+      "uses_in": "{period}: gebruikt {uses}. Daarna is er {left} over.",
+      "uses_only": "Gebruikt {uses}.",
+      "uses_only_in": "{period}: gebruikt {uses}.",
+      "uses_each": "Gebruikt {uses} bij elke herhaling.",
+      "too_much": "{hours} meer dan er is verkocht. Je kunt het toch inplannen.",
+      "too_much_in": "{period}: {hours} meer dan er is verkocht. Je kunt het toch inplannen.",
+      "runs_until": "Dit budget loopt tot {date}. Je kunt het toch inplannen.",
+      "not_started": "Dit budget begint later. Je kunt het toch inplannen."
+    },
+    "bar": {
+      "left": "{left} over van {planned}",
+      "all_planned": "Alle {planned} gepland",
+      "over": "{hours} te veel",
+      "sold": "{hours} verkocht",
+      "worked": "{hours} gewerkt",
+      "booked": "{hours} ingepland",
+      "maybe": "{hours} misschien",
+      "to_plan": "{hours} nog te plannen",
+      "without_line": "{hours} ingepland zonder budgetregel",
+      "hidden": "Een deel hoort bij projecten waar je niet op zit."
+    },
+    "list": {
+      "title": "Nog niet gepland",
+      "about": "Verkocht werk waar nog niemand voor is ingepland. Wat het eerst eindigt, staat bovenaan.",
+      "count": "{count, plural, one {# budgetregel is nog niet gepland} other {# budgetregels zijn nog niet gepland}}",
+      "total": "{hours} in {count, plural, one {# budgetregel} other {# budgetregels}}",
+      "until": "tot {date}",
+      "on_placeholders": "{hours} bij {names}",
+      "book": "Inplannen",
+      "book_line": "Iemand inplannen voor {name}",
+      "all_clients": "Alle klanten",
+      "all_projects": "Alle projecten",
+      "empty": "Alles wat je hebt verkocht, heeft mensen.",
+      "empty_filter": "Hier valt niets meer te plannen.",
+      "show_more": "Meer tonen",
+      "failed": "We konden niet laden wat er nog te plannen is",
+      "no_budgets": "Er is nog geen budget om te plannen. Zodra er een uren heeft, zie je ze hier."
+    }
+  }
+}

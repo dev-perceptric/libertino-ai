@@ -100,6 +100,7 @@
       "action": "Arhivați clientul",
       "title": "Arhivați {client}?",
       "description": "Persoanele lor nu mai pot deschide portalul. Proiectele, orele și fișierele rămân la dvs.",
+      "unpaid": "Mai au de plătit {amount}.",
       "submit": "Arhivați clientul",
       "done_title": "Client arhivat",
       "done": "Găsiți {client} la clienții arhivați.",

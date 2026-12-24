@@ -2,6 +2,7 @@
   "dashboards": {
     "title": "Dashboards",
     "ready_made": "Přehled agentury",
+    "ready_made_money": "Peníze",
     "new": "Nový dashboard",
     "edit": "Upravit",
     "done": "Hotovo",
@@ -16,18 +17,38 @@
       "late": "Zpožděné pracovní položky",
       "done": "Dokončeno tento měsíc",
       "hours": "Hodiny tento měsíc",
-      "worth": "Hodnota účtovaného času tento měsíc"
+      "worth": "Hodnota účtovaného času tento měsíc",
+      "earned": "Vyděláno tento měsíc",
+      "invoiced": "Vyfakturováno tento měsíc",
+      "to_invoice": "K fakturaci",
+      "unpaid": "Ještě k zaplacení",
+      "overdue": "Opožděné platby",
+      "busy": "Podíl účtovaného času tento měsíc",
+      "hours_left": "Zbývající plánované hodiny",
+      "attention": "Rozpočty, které potřebují pozornost",
+      "open_deals": "Otevřené obchody"
+    },
+    "group": {
+      "work": "Práce",
+      "time": "Čas",
+      "money": "Peníze"
     },
     "by": {
       "client": "podle klienta",
       "person": "podle osoby",
       "project": "podle projektu",
-      "status": "podle stavu"
+      "status": "podle stavu",
+      "budget": "podle rozpočtu"
     },
     "by_week": {
       "done": "Dokončené pracovní položky podle týdne",
       "hours": "Hodiny podle týdne",
-      "worth": "Hodnota účtovaného času podle týdne"
+      "worth": "Hodnota účtovaného času podle týdne",
+      "busy": "Podíl účtovaného času po týdnech"
+    },
+    "by_month": {
+      "earned": "Vyděláno po měsících",
+      "invoiced": "Vyfakturováno po měsících"
     },
     "split": {
       "none": "Jedno číslo",
@@ -35,7 +56,9 @@
       "person": "Osoba",
       "project": "Projekt",
       "status": "Stav",
-      "week": "Týden"
+      "week": "Týden",
+      "budget": "Rozpočet",
+      "month": "Měsíc"
     },
     "kind": {
       "bars": "Sloupce",
@@ -80,7 +103,8 @@
       "title": "Smazat {name}?",
       "description": "Zmizí celému týmu. Nejde to vrátit zpět.",
       "last": "Zmizí celému týmu. Je to váš poslední dashboard, takže se vrátí ten připravený.",
-      "failed": "Dashboard se nepodařilo smazat"
+      "failed": "Dashboard se nepodařilo smazat",
+      "money": "Zmizí celému vašemu týmu a sám se nevrátí."
     },
     "nobody": "Nepřiřazeno",
     "others": "{count, plural, one {# další} few {# další} many {# dalšího} other {# dalších}}",
@@ -89,11 +113,15 @@
     "earlier": "{count, plural, one {# dřívější datum tu není vidět.} few {# dřívější data tu nejsou vidět.} many {# dřívějšího data tu není vidět.} other {# dřívějších dat tu není vidět.}} Do spojnicového grafu se vejdou všechna.",
     "too_long": "To je na jeden graf příliš mnoho dat. Zvolte týden nebo měsíc, případně kratší období.",
     "behind": "{name}: {value}. Podívejte se, co je za tím",
+    "billed_time": "Účtované hodiny",
     "nothing": "Teď tu není co zobrazit.",
     "in_period": {
       "done": "Dokončené pracovní položky",
       "hours": "Hodiny",
-      "worth": "Hodnota účtovaného času"
+      "worth": "Hodnota účtovaného času",
+      "earned": "Vyděláno",
+      "invoiced": "Vyfakturováno",
+      "busy": "Podíl účtovaného času"
     },
     "bar": {
       "title": "Období a filtry",
@@ -117,11 +145,16 @@
       "was": "Dříve {before}, {days}"
     },
     "ignored": {
-      "period": "Současný stav",
+      "period": "Stav k dnešku",
       "compare": "Tohle nejde porovnat s jiným obdobím.",
       "client": "Tento report nejde filtrovat podle klienta.",
       "project": "Tento report nejde filtrovat podle projektu.",
       "person": "Tento report nejde filtrovat podle osoby."
+    },
+    "ignored_number": {
+      "client": "Toto číslo nejde filtrovat podle klienta.",
+      "project": "Toto číslo nejde filtrovat podle projektu.",
+      "person": "Toto číslo nejde filtrovat podle osoby."
     },
     "report": {
       "title": "Report",
