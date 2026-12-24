@@ -189,7 +189,7 @@ class TestWhoHears:
                 {"id": str(omar.user.id), "name": "Omar Diaz", "avatar_url": None},
             ],
         }
-        for who, code in ((omar, 403), (guest, 403), (stranger, 403)):
+        for who, code in ((omar, 403), (guest, 403), (stranger, 404)):
             assert who.call("get", path).status_code == code
             assert who.call("patch", path, {"makes_drafts": True}).status_code == code
         elsewhere = Person(stranger.user, base="/api/workspaces/southside")

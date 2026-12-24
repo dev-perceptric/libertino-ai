@@ -11,6 +11,7 @@ decided in ``plane.utils.money``.
 
 # Python imports
 import math
+from bisect import bisect_right
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -74,6 +75,55 @@ def share_out(minutes, everything, amount, currency):
         parts.append(reached - handed_out)
         handed_out = reached
     return parts
+
+
+@dataclass(frozen=True)
+class Earned:
+    """What a line earned on a day, or from a day on for a fee. ``span`` is which of the asked days it's in."""
+
+    span: int
+    day: date
+    amount: Decimal
+    # "time", "fee" for what's earned by the day, "extra" for hours on top of a fee, "invoice" for what was invoiced
+    # without hours that are still there, or "rest" for a finished price nobody worked on
+    source: str
+    # The entry or the invoice
+    source_id: object = None
+    minutes: int = 0
+
+
+def span_of(spans, day):
+    """Which of these spans a day is in. They're in order, with both days included."""
+    index = bisect_right(spans, day, key=lambda span: span[0]) - 1
+    return index if index >= 0 and day <= spans[index][1] else None
+
+
+def fee_rows(spans, starts_on, reached):
+    """What's earned by the day. Each span is the rounded amount at its end less the one at its start, so however the
+    days are cut, together they're the whole amount.
+    """
+    for index, (first, last) in enumerate(spans):
+        amount = reached(last) - reached(first - timedelta(days=1))
+        if amount:
+            yield Earned(index, max(first, starts_on), amount, "fee")
+
+
+def merge_outside(spans, entries):
+    """Entries outside the spans only matter for how far a line was, so those in a row become one.
+
+    An entry is ``(day, id, minutes, invoiced minutes, invoiced amount)``. Gives ``(span, entry)``.
+    """
+    merged = []
+    for entry in entries:
+        span = span_of(spans, entry[0])
+        if span is None and merged and merged[-1][0] is None:
+            _, (day, _, minutes, held, amount) = merged[-1]
+            # What's free on one never makes up for what was invoiced on another
+            free = max(0, minutes - held) + max(0, entry[2] - entry[3])
+            merged[-1] = (None, (day, None, free, 0, amount + entry[4]))
+        else:
+            merged.append((span, entry))
+    return merged
 
 
 def unit_minutes(unit, budget):
@@ -356,6 +406,53 @@ class LineSums:
         )
         amount = self._amount if follows_the_hours else lambda so_far: self.earned * so_far / everything
         return share_out(minutes, self.earned, amount, self.currency)
+
+    def earned_between(self, spans, entries, loose=()):
+        """What was earned on the days of these spans, as a list of ``Earned``. Together all days are ``earned``.
+
+        ``entries`` are all the approved ones of the line in order of date, as ``(day, id, minutes, invoiced minutes,
+        invoiced amount)``, with the billed minutes on an hours line and else the worked ones. ``loose`` has what was
+        invoiced without an entry that's still there, as ``(day, invoice id, amount)``.
+        """
+        if self.line.billing in (Billing.COST, Billing.NOT_BILLED):
+            return []
+        if self.line.billing == Billing.HOURS:
+            return [*self._shared_between(spans, entries), *loose_rows(spans, loose)]
+        if not self.is_finished and self._amount(0) is None:
+            start = self.budget.starts_on
+            if not (start and self.budget.ends_on and self.today):
+                return []
+            return list(fee_rows(spans, start, self._reached_by_the_day))
+        if self.approved_minutes:
+            return self._shared_between(spans, entries)
+        # Finished, and nobody worked on it
+        day = self.budget.ends_on or self.budget.created_at.date()
+        span = span_of(spans, min(day, self.today) if self.today else day)
+        return [Earned(span, day, self.earned, "rest")] if self.earned and span is not None else []
+
+    def _shared_between(self, spans, entries, source="time"):
+        merged = merge_outside(spans, entries)
+        amounts = self.share_out([row[2] for _, row in merged], [(row[3], row[4]) for _, row in merged])
+        return [
+            Earned(span, row[0], amount, source, row[1], row[2])
+            for (span, row), amount in zip(merged, amounts)
+            if span is not None and (amount or row[2])
+        ]
+
+    def _reached_by_the_day(self, day):
+        """What was earned by the day up to and including this one."""
+        if day >= self.today:
+            return self.earned
+        start = self.budget.starts_on
+        days = (self.budget.ends_on - start).days + 1
+        return self._round(self.total * min(max((day - start).days + 1, 0), days) / days)
+
+
+def loose_rows(spans, loose):
+    placed = ((span_of(spans, day), day, invoice_id, amount) for day, invoice_id, amount in loose if amount)
+    return [
+        Earned(span, day, amount, "invoice", invoice_id) for span, day, invoice_id, amount in placed if span is not None
+    ]
 
 
 def add_up(values):
