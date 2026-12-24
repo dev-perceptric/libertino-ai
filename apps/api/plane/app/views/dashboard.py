@@ -18,17 +18,22 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
-from plane.db.models import Dashboard, Report, Workspace
+from plane.db.models import Dashboard, ReadyMade, Report, ReportingSettings, Workspace
 from plane.utils.dashboard import ChartData, Measure, Split, can_split, ready_made_charts
+from plane.utils.modules import module_is_off, module_on, modules_on
 from plane.utils.money import Money
+from plane.utils.reporting.measure_records import ALL, measure_records
+from plane.utils.reporting.measures import MEASURES, money_charts
 from plane.utils.reporting.periods import COMPARES, PERIODS, ReportError, period_days
 from plane.utils.reporting.query import Reader
+from plane.utils.reporting.questions import NO_NUMBER
 from plane.utils.time_tracking import is_workspace_admin
 
 TEAM = [ROLE.ADMIN, ROLE.MEMBER]
 MAX_CHARTS = 30
 # Everything a chart is asked goes in its address, and that can't be too long
 MAX_PICKED = 20
+MAX_PAGE = 200
 
 
 def refuse(error, field):
@@ -57,13 +62,16 @@ class ChartSerializer(CountSerializer):
     id = serializers.CharField(max_length=40)
     # Empty: the app names it after what it counts
     name = serializers.CharField(max_length=100, allow_blank=True, default="")
-    kind = serializers.ChoiceField(choices=["number", "bars", "donut", "line"])
+    kind = serializers.ChoiceField(choices=["number", "bars", "donut", "line", "list"])
     # Out of four columns
     width = serializers.IntegerField(min_value=1, max_value=4)
 
     def validate(self, data):
         data = super().validate(data)
-        fitting = {"": ["number"], Split.WEEK: ["line", "bars"]}.get(data["split"], ["bars", "donut"])
+        by_time = ["line", "bars"]
+        fitting = {"": ["number"], Split.WEEK: by_time, Split.MONTH: by_time}.get(data["split"], ["bars", "donut"])
+        if data["measure"] == Measure.ATTENTION and data["split"]:
+            fitting = ["list"]
         if data["kind"] not in fitting:
             raise serializers.ValidationError("This can't be shown that way.")
         return data
@@ -120,6 +128,15 @@ class ChartDataSerializer(CountSerializer, FiltersSerializer):
     compare = serializers.ChoiceField(choices=COMPARES, allow_blank=True, default="")
 
 
+class ChartRecordsSerializer(ChartDataSerializer):
+    # The key of the bar that was clicked, where null is the one without a client. Left out: the whole number
+    key = serializers.CharField(max_length=100, allow_null=True, required=False)
+    # Without one, the workspace's own
+    currency = serializers.CharField(max_length=3, required=False)
+    limit = serializers.IntegerField(min_value=1, max_value=MAX_PAGE, default=50)
+    offset = serializers.IntegerField(min_value=0, default=0)
+
+
 class DashboardSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=100)
     charts = DashboardChartSerializer(many=True, max_length=MAX_CHARTS)
@@ -173,6 +190,7 @@ def dashboard_data(dashboard, user, is_admin):
     return {
         "id": str(dashboard.id),
         "name": dashboard.name,
+        "ready_made": dashboard.ready_made,
         "charts": dashboard.charts,
         "period": dashboard.period,
         "filters": dashboard.filters,
@@ -180,18 +198,42 @@ def dashboard_data(dashboard, user, is_admin):
     }
 
 
+def needs_money_dashboard(slug):
+    """Someone who deleted it doesn't get it back."""
+    made = ReportingSettings.objects.filter(workspace__slug=slug, has_money_dashboard=True)
+    return module_on(slug, "budgets") and not made.exists()
+
+
 class DashboardsEndpoint(BaseAPIView):
     @allow_permission(TEAM, level="WORKSPACE")
     def get(self, request, slug):
+        is_admin = is_workspace_admin(request.user, slug)
+        dashboards = self.dashboards_for(request.user, slug)
+        return Response([dashboard_data(dashboard, request.user, is_admin) for dashboard in dashboards])
+
+    @staticmethod
+    def dashboards_for(user, slug):
+        """Two of them make themselves: the overview for someone who'd have none, and once the one about money."""
         dashboards = Dashboard.objects.filter(workspace__slug=slug)
-        if not dashboards.exists():
+        if not Money(user, slug).sees_some:
+            # It would be a page of refusals
+            dashboards = dashboards.exclude(ready_made=ReadyMade.MONEY)
+        needs_money = needs_money_dashboard(slug)
+        if needs_money or not dashboards.exists():
             with transaction.atomic():
                 # Two people can open the page for the first time at the same moment
                 workspace = Workspace.objects.select_for_update().get(slug=slug)
                 if not dashboards.exists():
-                    Dashboard.objects.create(workspace=workspace, charts=ready_made_charts())
-        is_admin = is_workspace_admin(request.user, slug)
-        return Response([dashboard_data(dashboard, request.user, is_admin) for dashboard in dashboards.all()])
+                    Dashboard.objects.create(
+                        workspace=workspace, charts=ready_made_charts(), ready_made=ReadyMade.AGENCY
+                    )
+                if needs_money and needs_money_dashboard(slug):
+                    charts = money_charts(with_billing=module_on(slug, "billing"))
+                    Dashboard.objects.create(workspace=workspace, charts=charts, ready_made=ReadyMade.MONEY)
+                    ReportingSettings.objects.update_or_create(
+                        workspace=workspace, defaults={"has_money_dashboard": True}
+                    )
+        return dashboards.all()
 
     @allow_permission(TEAM, level="WORKSPACE")
     def post(self, request, slug):
@@ -229,19 +271,43 @@ class DashboardEndpoint(BaseAPIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class ChartDataEndpoint(BaseAPIView):
-    @allow_permission(TEAM, level="WORKSPACE")
-    def get(self, request, slug):
-        serializer = ChartDataSerializer(data=request.query_params)
+class ChartBaseView(BaseAPIView):
+    def handle_exception(self, exc):
+        if isinstance(exc, ReportError):
+            return Response(exc.payload, status=exc.status)
+        return super().handle_exception(exc)
+
+    @staticmethod
+    def asked(request, slug, serializer):
+        """What was asked, and the numbers for it. Only when this person may see them."""
         serializer.is_valid(raise_exception=True)
         query = serializer.validated_data
         if query["measure"] == Measure.WORTH and not Money(request.user, slug).sees_all:
             raise PermissionDenied("Ask an admin if you need to see what time is worth.")
+        if measure := MEASURES.get(query["measure"]):
+            if not set(measure.needs) <= modules_on(slug):
+                raise module_is_off()
+            if not measure.may_see(Money(request.user, slug)):
+                raise PermissionDenied({"error": NO_NUMBER})
         period = {key: query[key] for key in ("start", "end") if key in query} | {"key": query["period"]}
         days = period_of(period, query["today"], query["week_start"]) if query["period"] else None
         filters = {field: query[field] for field in ("client", "project", "person")}
-        data = ChartData(request.user, slug, query["today"], query["week_start"], days, filters)
-        try:
-            return Response(data.answer(query["measure"], query["split"], query["period"], query["compare"]))
-        except ReportError as error:
-            return Response(error.payload, status=error.status)
+        return query, ChartData(request.user, slug, query["today"], query["week_start"], days, filters)
+
+
+class ChartDataEndpoint(ChartBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def get(self, request, slug):
+        query, data = self.asked(request, slug, ChartDataSerializer(data=request.query_params))
+        return Response(data.answer(query["measure"], query["split"], query["period"], query["compare"]))
+
+
+class ChartRecordsEndpoint(ChartBaseView):
+    """What a bar or a number is made of. Only for numbers about money and the team."""
+
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug):
+        query, data = self.asked(request, slug, ChartRecordsSerializer(data=request.data))
+        currency = query.get("currency") or data.reader.workspace.currency
+        column, behind = measure_records(data, query["measure"], query["split"], query.get("key", ALL), currency)
+        return Response(behind.data(column, query["limit"], query["offset"]))

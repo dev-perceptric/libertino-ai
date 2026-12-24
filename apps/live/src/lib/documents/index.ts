@@ -4,8 +4,10 @@
  * See the LICENSE file for details.
  */
 
+import { clientReport } from "./client-report";
 import { invoice } from "./invoice";
 import { proposal } from "./proposal";
+import { report } from "./report";
 import { sample } from "./sample";
 import type { TDocumentTemplate } from "./types";
 
@@ -15,4 +17,6 @@ export const TEMPLATES: Record<string, TDocumentTemplate<any>> = {
   sample,
   invoice,
   proposal,
+  client_report: clientReport,
+  report,
 };

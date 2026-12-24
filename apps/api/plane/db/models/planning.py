@@ -75,6 +75,8 @@ class Booking(BaseModel):
         Placeholder, on_delete=models.CASCADE, related_name="bookings", null=True, blank=True
     )
     issue = models.ForeignKey("db.Issue", on_delete=models.SET_NULL, related_name="bookings", null=True, blank=True)
+    # The budget line these hours are meant for. One that was deleted counts as none
+    service = models.ForeignKey("db.Service", on_delete=models.SET_NULL, related_name="bookings", null=True, blank=True)
     first_day = models.DateField()
     last_day = models.DateField()
     divide = models.CharField(max_length=10, choices=BookingDivide.choices, default=BookingDivide.FULL)

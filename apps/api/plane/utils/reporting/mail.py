@@ -17,9 +17,12 @@ from django.template.loader import render_to_string
 from plane.license.utils.instance_value import get_email_configuration
 from plane.utils.client_portal import DEFAULT_ACCENT_COLOR, person_name
 from plane.utils.email import generate_plain_text_from_html
-from plane.utils.reporting.files import Table, make_file
+from plane.utils.reporting.files import make_file
 from plane.utils.reporting.limits import FILE_JOB_SECONDS, TooSlow, limited_time
+from plane.utils.reporting.pdf import MAX_PDF_ROWS, NOT_NOW, TOO_LONG_FOR_PDF
+from plane.utils.reporting.periods import ReportError
 from plane.utils.reporting.query import ReportRun, count_rows, run_report
+from plane.utils.reporting.table import Table
 from plane.utils.reporting.words import dates_text, day_text, duration, time_text, words_with
 
 MAX_ATTACHED = 50_000
@@ -75,8 +78,12 @@ def send_report(definition, reader, *, name, to, format, url, is_outside, skips_
     """One report to one address, as this reader sees it. False when there's nothing to send."""
     # A file with every row, and an email with the first level only
     short = {**definition, "groups": definition["groups"][:1], "chart": {"kind": "table"}}
-    files, lines, table = [], [], {}
+    is_pdf = format == "pdf"
+    file, lines, table = None, [], {}
     ask = f"Ask {person_name(reader.user)} for the file." if is_outside else "Open the report to download it."
+    too_long_for_pdf = (
+        f"This one is too long for a PDF. {ask if is_outside else 'Open the report to download it as Excel.'}"
+    )
     try:
         with limited_time(FILE_JOB_SECONDS):
             answer = run_report(short, reader, limit=MAX_SHOWN)
@@ -84,8 +91,10 @@ def send_report(definition, reader, *, name, to, format, url, is_outside, skips_
                 table = _table(ReportRun(short, reader), answer)
                 if answer["total"] > MAX_SHOWN:
                     lines.append(f"And {answer['total'] - MAX_SHOWN:,} more.")
-                if count_rows(definition, reader) <= MAX_ATTACHED:
-                    files = [make_file(definition, reader, format=format, name=name, labels={})]
+                if count_rows(definition, reader) <= (MAX_PDF_ROWS if is_pdf else MAX_ATTACHED):
+                    file = make_file(definition, reader, format=format, name=name, labels={})
+                elif is_pdf:
+                    lines.append(too_long_for_pdf)
                 else:
                     lines.append(f"This one is too long for an email. {ask}")
             elif skips_empty:
@@ -97,6 +106,19 @@ def send_report(definition, reader, *, name, to, format, url, is_outside, skips_
                 lines.append(f"You see {scope['seen']} of {scope['all']} projects.")
     except TooSlow:
         lines.append(f"This report takes too long for an email. {ask}")
+        file = None
+    files = []
+    try:
+        files = [file()] if file else []
+    except ReportError as error:
+        # The table goes out either way
+        reason = error.payload["error"]
+        if reason == TOO_LONG_FOR_PDF:
+            lines.append(too_long_for_pdf)
+        elif reason == NOT_NOW or is_outside:
+            lines.append(f"We couldn't make the PDF this time. {ask}")
+        else:
+            lines.append(f"{reason} {ask}")
     period = ReportRun(short, reader).period
     dates = dates_text(period.start, period.end) if period else day_text(reader.today)
     send_mail(

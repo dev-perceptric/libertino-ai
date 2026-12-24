@@ -32,6 +32,7 @@ PORTAL_SECTIONS = [  # fn(companies, contacts) -> str | None
     "plane.utils.portal_budget.budget_section",
     "plane.utils.portal_invoices.invoices_section",
     "plane.utils.portal_proposals.proposals_section",
+    "plane.utils.portal_reports.client_reports_section",
 ]
 INVOICE_SOURCES = [  # InvoiceSource classes
     "plane.utils.invoice_sources.Hours",
@@ -54,6 +55,7 @@ PERSON_DATA = [  # PersonData classes: what's kept about people outside the team
     "plane.utils.person_data.DecisionData",
     "plane.utils.person_data.FileData",
     "plane.utils.person_data.ReportData",
+    "plane.utils.client_reports.ClientReportData",
     "plane.utils.person_data.DocumentData",
     "plane.utils.person_data.InvoiceData",
     "plane.utils.person_data.TraceData",

@@ -31,7 +31,8 @@
       "cancelled": "{name} bunu iptal etti",
       "opened": "{name} bunu açtı",
       "credited": "{name} bunu alacaklandırdı",
-      "scheduled": "{name} gönderim tarihini planladı"
+      "scheduled": "{name} gönderim tarihini planladı",
+      "published": "{name} bunu yayımladı"
     },
     "types": {
       "work_item": "İş öğeleri",
@@ -55,7 +56,8 @@
       "budget": "Bütçeler",
       "expense": "Giderler",
       "time_entry": "Süre kayıtları",
-      "time_week": "Haftalar"
+      "time_week": "Haftalar",
+      "client_report": "Müşteri raporları"
     },
     "webhooks": {
       "title": "Diğer kayıtlar",
@@ -63,7 +65,8 @@
       "review": "Müşteriye gönderildi veya yanıtlandı",
       "client_contact": "Portala katıldı",
       "invoice": "Oluşturuldu, gönderildi veya müşteri tarafından açıldı",
-      "time_week": "Gönderildi, onaylandı veya geri gönderildi"
+      "time_week": "Gönderildi, onaylandı veya geri gönderildi",
+      "client_report": "Oluşturuldu, değiştirildi veya yayımlandı"
     }
   }
 }

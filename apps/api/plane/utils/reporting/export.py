@@ -16,10 +16,12 @@ from django.utils import timezone
 from plane.db.models import FileAsset, ReportExport
 from plane.settings.storage import S3Storage
 from plane.utils.exception_logger import log_exception
+from plane.utils.project_template_store import language_of
 from plane.utils.reporting.answers import TOO_LONG, is_on_team
 from plane.utils.reporting.files import MAX_ROWS, make_file
 from plane.utils.reporting.limits import FILE_JOB_SECONDS, FILE_SECONDS, TooSlow, limited_time
 from plane.utils.reporting.mail import send_note
+from plane.utils.reporting.pdf import MAX_PDF_ROWS, TOO_MANY_ROWS
 from plane.utils.reporting.periods import ReportError
 from plane.utils.reporting.query import Reader, count_rows
 from plane.utils.reporting.words import words_with
@@ -38,15 +40,21 @@ PRIVATE_EXPORT = "PRIVATE_REPORT_EXPORT"
 def file_or_export(reader, definition, *, format, name, labels, report=None):
     """(file, None), or (None, export) when it's too long or too slow to wait for."""
     name = name or words_with(labels)[definition["source"]]
+    file = None
     try:
         with limited_time(FILE_SECONDS):
             rows = count_rows(definition, reader)
             if rows > MAX_ROWS:
                 raise ReportError(f"That's more than {MAX_ROWS:,} rows. Pick a shorter period.", "period")
+            if format == "pdf" and rows > MAX_PDF_ROWS:
+                raise ReportError(TOO_MANY_ROWS, "format")
             if rows <= MAX_DIRECT:
-                return make_file(definition, reader, format=format, name=name, labels=labels), None
+                language = language_of(reader.user) or "en"
+                file = make_file(definition, reader, format=format, name=name, labels=labels, language=language)
     except TooSlow:
         pass
+    if file:
+        return file(), None
     return None, start_export(reader, definition, format=format, name=name, labels=labels, report=report)
 
 
@@ -88,9 +96,15 @@ def finish_export(export):
         with timezone.override(owner.user_timezone), limited_time(FILE_JOB_SECONDS):
             reader = Reader(owner, workspace, date.fromisoformat(options["today"]), options["week_start"])
             rows = count_rows(export.definition, reader)
-            filename, content, content_type = make_file(
-                export.definition, reader, format=export.format, name=export.name, labels=options["labels"]
+            file = make_file(
+                export.definition,
+                reader,
+                format=export.format,
+                name=export.name,
+                labels=options["labels"],
+                language=language_of(owner) or "en",
             )
+        filename, content, content_type = file()
         asset = _store(workspace, filename, content, content_type)
     except TooSlow:
         reason = TOO_LONG

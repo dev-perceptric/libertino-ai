@@ -10,6 +10,13 @@ from django.db import models
 from .base import BaseModel
 
 
+class ReadyMade(models.TextChoices):
+    """The dashboards that come with a workspace."""
+
+    AGENCY = "agency"
+    MONEY = "money"
+
+
 class Dashboard(BaseModel):
     """A page of charts that everyone on the team can open."""
 
@@ -18,8 +25,10 @@ class Dashboard(BaseModel):
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, related_name="dashboards", null=True, blank=True
     )
-    # Empty: the ready-made dashboard, which the app names in the reader's language
+    # Empty: a ready-made dashboard, which the app names in the reader's language
     name = models.CharField(max_length=100, blank=True)
+    # Which one it is, when it came with the workspace
+    ready_made = models.CharField(max_length=10, choices=ReadyMade.choices, blank=True)
     # What each chart counts and how it looks, in the order they're shown. See ChartSerializer
     charts = models.JSONField(default=list)
     # One period and filters for every chart. Empty: each chart's own. See DashboardSerializer

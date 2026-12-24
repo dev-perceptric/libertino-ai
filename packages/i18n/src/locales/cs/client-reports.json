@@ -1,0 +1,9 @@
+{
+  "client_reports": {
+    "notify": {
+      "ready": "Report pro {client} je připravený ke kontrole ({period})",
+      "no_pdf": "PDF reportu pro {client} se nevytvořilo",
+      "not_delivered": "Report pro {client}: nedoručeno na {email}{more, plural, =0 {} one { a # další adresu} few { a # další adresy} many { a # další adresy} other { a # dalších adres}}"
+    }
+  }
+}

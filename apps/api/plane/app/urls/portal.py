@@ -49,6 +49,7 @@ from plane.app.views.portal.proposal import (
     ProposalLinkOpenedEndpoint,
     ProposalLinkPdfEndpoint,
 )
+from plane.app.views.portal.report import PortalReportEndpoint, PortalReportPdfEndpoint, PortalReportsEndpoint
 from plane.app.views.portal.team import (
     ClientContactEndpoint,
     ClientContactsEndpoint,
@@ -111,6 +112,11 @@ urlpatterns = [
     path(f"{PROPOSAL_LINK}answer/", ProposalLinkAnswerEndpoint.as_view(), name="proposal-by-link-answer"),
     path(f"{PROPOSAL_LINK}ask-again/", ProposalLinkAskAgainEndpoint.as_view(), name="proposal-by-link-ask-again"),
     path(f"{PROPOSAL_LINK}pdf/", ProposalLinkPdfEndpoint.as_view(), name="proposal-by-link-pdf"),
+    path("portal/<str:slug>/reports/", PortalReportsEndpoint.as_view(), name="portal-reports"),
+    path("portal/<str:slug>/reports/<uuid:report_id>/", PortalReportEndpoint.as_view(), name="portal-report"),
+    path(
+        "portal/<str:slug>/reports/<uuid:report_id>/pdf/", PortalReportPdfEndpoint.as_view(), name="portal-report-pdf"
+    ),
     path("portal/<str:slug>/budgets/", PortalBudgetsEndpoint.as_view(), name="portal-budgets"),
     path("portal/<str:slug>/budgets/<uuid:budget_id>/", PortalBudgetEndpoint.as_view(), name="portal-budget"),
     path(

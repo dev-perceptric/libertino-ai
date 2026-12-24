@@ -255,6 +255,7 @@
       "person": "Osoba",
       "project": "Projekt",
       "work_item": "Pracovná položka",
+      "line": "Položka rozpočtu",
       "first_day": "Prvý deň",
       "last_day": "Posledný deň",
       "divide": "Rozdelenie hodín",

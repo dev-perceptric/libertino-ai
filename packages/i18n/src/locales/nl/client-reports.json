@@ -1,0 +1,9 @@
+{
+  "client_reports": {
+    "notify": {
+      "ready": "Het rapport over {period} voor {client} staat klaar om na te kijken",
+      "no_pdf": "De pdf van het rapport voor {client} is niet gemaakt",
+      "not_delivered": "Het rapport voor {client} is niet aangekomen bij {email}{more, plural, =0 {} one { en # ander adres} other { en # andere adressen}}"
+    }
+  }
+}

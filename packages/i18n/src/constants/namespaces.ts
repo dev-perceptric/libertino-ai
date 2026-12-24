@@ -70,6 +70,7 @@ export const NAMESPACES = [
   "profit",
   "budget-actions",
   "planned-hours",
+  "client-reports",
 ] as const;
 
 export type TNamespace = (typeof NAMESPACES)[number];

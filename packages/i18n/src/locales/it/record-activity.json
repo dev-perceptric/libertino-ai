@@ -31,7 +31,8 @@
       "cancelled": "{name} ha annullato l'elemento",
       "opened": "{name} ha aperto l'elemento",
       "credited": "{name} ha stornato l'elemento",
-      "scheduled": "{name} ha programmato l'invio"
+      "scheduled": "{name} ha programmato l'invio",
+      "published": "{name} ha pubblicato l'elemento"
     },
     "types": {
       "work_item": "Elementi di lavoro",
@@ -55,7 +56,8 @@
       "budget": "Budget",
       "expense": "Spese",
       "time_entry": "Registrazioni di tempo",
-      "time_week": "Settimane"
+      "time_week": "Settimane",
+      "client_report": "Report per i clienti"
     },
     "webhooks": {
       "title": "Altri elementi",
@@ -63,7 +65,8 @@
       "review": "Invio a un cliente o risposta",
       "client_contact": "Accesso al portale",
       "invoice": "Creata, inviata o aperta da un cliente",
-      "time_week": "Inviate, approvate o rimandate indietro"
+      "time_week": "Inviate, approvate o rimandate indietro",
+      "client_report": "Creato, modificato o pubblicato"
     }
   }
 }

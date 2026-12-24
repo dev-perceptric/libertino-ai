@@ -31,7 +31,8 @@
       "cancelled": "{name} 님이 취소했습니다",
       "opened": "{name} 님이 열었습니다",
       "credited": "{name} 님이 크레딧 노트로 취소했습니다",
-      "scheduled": "{name} 님이 발송일을 예약했습니다"
+      "scheduled": "{name} 님이 발송일을 예약했습니다",
+      "published": "{name} 님이 게시했습니다"
     },
     "types": {
       "work_item": "작업 항목",
@@ -55,7 +56,8 @@
       "budget": "예산",
       "expense": "비용",
       "time_entry": "시간 기록",
-      "time_week": "주간 기록"
+      "time_week": "주간 기록",
+      "client_report": "고객사 보고서"
     },
     "webhooks": {
       "title": "다른 기록",
@@ -63,7 +65,8 @@
       "review": "고객에게 전송 또는 답변",
       "client_contact": "포털 참여",
       "invoice": "생성, 발송 또는 고객의 열람",
-      "time_week": "보냄, 승인됨 또는 돌려보냄"
+      "time_week": "보냄, 승인됨 또는 돌려보냄",
+      "client_report": "생성, 변경 또는 게시"
     }
   }
 }

@@ -44,6 +44,7 @@ const VERBS = [
   "opened",
   "credited",
   "scheduled",
+  "published",
 ] as const;
 
 /** One change: who, what, from what to what, and when. */
