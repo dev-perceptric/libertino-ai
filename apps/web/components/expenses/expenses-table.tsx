@@ -116,15 +116,21 @@ export function ExpensesTable(props: Props) {
       </a>
     );
 
-  /** In the currency of the budget too, when it's another one. */
-  const renderAmount = ({ amount, currency, net_amount, budget }: TExpense): ReactNode => (
-    <span className="flex flex-col items-end whitespace-nowrap">
-      <span className="text-primary">{formatMoney(amount, currency)}</span>
-      {budget && budget.currency !== currency && (
-        <span className="text-caption-md-regular text-tertiary">{formatMoney(net_amount, budget.currency)}</span>
-      )}
-    </span>
-  );
+  /** With what counts under it, when that's another number: without tax, and in the currency of the budget. */
+  const renderAmount = ({ amount, tax, currency, net_amount, budget }: TExpense): ReactNode => {
+    const net = formatMoney(net_amount, budget?.currency ?? currency);
+    const hasTax = Number(tax) > 0;
+    return (
+      <span className="flex flex-col items-end whitespace-nowrap">
+        <span className="text-primary">{formatMoney(amount, currency)}</span>
+        {(hasTax || (budget && budget.currency !== currency)) && (
+          <span className="text-caption-md-regular text-tertiary">
+            {hasTax ? t("expenses.list.net", { amount: net }) : net}
+          </span>
+        )}
+      </span>
+    );
+  };
 
   const getBilled = ({ payer, budget, billable_amount: billed }: TExpense) =>
     payer === "client" && budget && billed !== undefined ? formatMoney(billed, budget.currency) : undefined;

@@ -3,6 +3,7 @@
     "title": "予定時間",
     "of": "{planned}中{worked}",
     "worked": "作業済み{worked}",
+    "sums": "予定{planned}、作業済み{worked}",
     "over": "{hours}超過",
     "split": "この項目{own}、サブ作業項目{rest}",
     "over_sold": "作業項目の予定が、販売した時間を{hours}上回っています",

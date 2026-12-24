@@ -21,6 +21,7 @@
     "agreed_for": "Какво е договорено за {period}",
     "total": "Общо",
     "extra_amount": "Допълнителни часове",
+    "extra_expenses": "Допълнителни разходи",
     "fixed": "Твърда цена",
     "line_left": "Остават {hours}",
     "line_used_up": "Изчерпан",

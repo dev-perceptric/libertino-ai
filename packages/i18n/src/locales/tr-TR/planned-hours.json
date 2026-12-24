@@ -3,6 +3,7 @@
     "title": "Planlanan saatler",
     "of": "{worked} / {planned}",
     "worked": "{worked} çalışıldı",
+    "sums": "{planned} planlandı, {worked} çalışıldı",
     "over": "{hours} fazla",
     "split": "Burada {own}, alt iş öğelerinde {rest}",
     "over_sold": "İş öğelerinde satılandan {hours} fazla planlanmış",

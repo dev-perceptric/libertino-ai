@@ -21,6 +21,7 @@
     "agreed_for": "Що погоджено: {period}",
     "total": "Разом",
     "extra_amount": "Додаткові години",
+    "extra_expenses": "Додаткові витрати",
     "fixed": "Фіксована ціна",
     "line_left": "Залишилося {hours}",
     "line_used_up": "Вичерпано",

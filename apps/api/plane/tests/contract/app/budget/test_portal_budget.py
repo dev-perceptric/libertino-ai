@@ -192,7 +192,8 @@ class TestTheNumbers:
         ]
         budget = admin.make_budget(lines, project_id=str(web.id), client_sees="money")
         cleo = contact(bakery, handles_invoices=True)
-        assert _pages(cleo, budget)[1]["money"] == {"agreed": "4000.00", "extra": "0.00", "expenses": "0.00", "total": "4000.00"}
+        money = {"agreed": "4000.00", "extra": "0.00", "expenses": "0.00", "total": "4000.00"}
+        assert _pages(cleo, budget)[1]["money"] == money
         design, support, checks = (line["id"] for line in budget["lines"])
         _log(admin, item, design, ("2026-12-01", 45))
         _log(admin, item, support, ("2026-12-02", 35))

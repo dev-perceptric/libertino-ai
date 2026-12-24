@@ -181,9 +181,7 @@ class TestMany:
         ids = [theirs["id"], *(row["id"] for row in others)]
         answer = admin.ok("post", "expenses/place/", {"expense_ids": ids, "budget_id": budget["id"]})
         assert answer["placed"] == ids[1:]
-        text = (
-            "This expense is for Lumen. Pick one of their budgets, or open the expense to change who it's for."
-        )
+        text = "This expense is for Lumen. Pick one of their budgets, or open the expense to change who it's for."
         assert answer["refused"] == [{"id": theirs["id"], "reason": "client", "error": text}]
         assert Expense.objects.get(pk=theirs["id"]).client_id == lumen.id
         # One by one somebody picked it, so there it goes

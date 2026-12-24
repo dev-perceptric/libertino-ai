@@ -39,7 +39,7 @@
       "all": "Alle Ausgaben",
       "unplaced": "Ohne Budget",
       "to_bill": "Abzurechnen",
-      "not_billed": "Nicht berechnet",
+      "not_billed": "Kunde zahlt nicht",
       "invoiced": "In Rechnung gestellt"
     },
     "receipt": {
@@ -77,7 +77,8 @@
       "billed": "Kunde zahlt",
       "everyone": "Alle Personen",
       "without_tax": "Ohne Steuer",
-      "totals": "{spent} ausgegeben, {billed} zahlen die Kunden",
+      "net": "{amount} ohne Steuer",
+      "totals": "{spent} ausgegeben, {billed} zahlen die Kunden, ohne Steuer",
       "nothing": "Hier gibt es keine Ausgaben. Versuchen Sie einen anderen Filter.",
       "empty_title": "Noch keine Ausgaben",
       "empty": "Tragen Sie ein, was Sie kaufen. Dann zeigt jedes Budget, was es wirklich gekostet hat.",

@@ -3,6 +3,7 @@
     "title": "Geplande uren",
     "of": "{worked} van {planned}",
     "worked": "{worked} gewerkt",
+    "sums": "{planned} gepland, {worked} gewerkt",
     "over": "{hours} te veel",
     "split": "{own} hier, {rest} in subwerkitems",
     "over_sold": "In werkitems is {hours} meer gepland dan verkocht",

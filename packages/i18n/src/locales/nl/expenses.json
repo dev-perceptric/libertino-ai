@@ -39,7 +39,7 @@
       "all": "Alle uitgaven",
       "unplaced": "Niet op een budget",
       "to_bill": "Te factureren",
-      "not_billed": "Niet te factureren",
+      "not_billed": "Klant betaalt niet",
       "invoiced": "Gefactureerd"
     },
     "receipt": {
@@ -77,7 +77,8 @@
       "billed": "Klant betaalt",
       "everyone": "Iedereen",
       "without_tax": "Zonder btw",
-      "totals": "{spent} uitgegeven, {billed} betalen klanten",
+      "net": "{amount} zonder btw",
+      "totals": "{spent} uitgegeven, {billed} betalen klanten, zonder btw",
       "nothing": "Geen uitgaven hier. Probeer een ander filter.",
       "empty_title": "Nog geen uitgaven",
       "empty": "Voeg toe wat je koopt, dan laat elk budget zien wat het echt kostte.",

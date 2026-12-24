@@ -399,7 +399,7 @@ class MoveToProject(ToProject):
         intakes = self.move_requests(by_id)
         bring_along(self.ids, self.target)
         for issue_id, line_id in leave_lines(self.ids, self.target.id):
-            by_id[issue_id]["line"] = str(line_id)
+            by_id[issue_id]["left_line"] = str(line_id)
         for intake_id, issue_id in intakes:
             by_id[issue_id]["intake_id"] = plain(intake_id)
         self.add_labels(planned, by_id)
@@ -814,7 +814,11 @@ class MoveBack:
         return lost
 
     def bring_back_lines(self, moved):
-        lines = {issue_id: self.results[issue_id]["line"] for issue_id in moved if self.results[issue_id].get("line")}
+        lines = {
+            issue_id: self.results[issue_id]["left_line"]
+            for issue_id in moved
+            if self.results[issue_id].get("left_line")
+        }
         there = set(
             Service.objects.filter(id__in=lines.values(), budget__deleted_at__isnull=True).values_list("id", flat=True)
         )

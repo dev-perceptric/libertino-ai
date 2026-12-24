@@ -399,7 +399,7 @@ class RetainerDates:
             self.refuse_day(f"A pause ends on the last day of a {self.every}.", days, "paused_until")
 
     def check_time(self):
-        """A month with time or expenses can't be left out. Months that ended stay as they are when a retainer is paused."""
+        """A month with time or expenses can't be left out. Months that ended stay as they are during a pause."""
         budget = self.budget
         if budget._state.adding or not {"ends_on", "paused_from", "paused_until"} & self.moved:
             return

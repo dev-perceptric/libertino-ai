@@ -3,6 +3,7 @@
     "title": "Ore planificate",
     "of": "{worked} din {planned}",
     "worked": "{worked} lucrate",
+    "sums": "{planned} planificate, {worked} lucrate",
     "over": "{hours} în plus",
     "split": "{own} aici, {rest} în sub-activități",
     "over_sold": "În activități sunt planificate cu {hours} mai mult decât s-a vândut",

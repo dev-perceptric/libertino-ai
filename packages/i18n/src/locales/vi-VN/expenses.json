@@ -39,7 +39,7 @@
       "all": "Tất cả chi phí",
       "unplaced": "Chưa có ngân sách",
       "to_bill": "Cần tính tiền",
-      "not_billed": "Không tính tiền",
+      "not_billed": "Khách hàng không trả",
       "invoiced": "Đã xuất hóa đơn"
     },
     "receipt": {
@@ -77,7 +77,8 @@
       "billed": "Khách hàng trả",
       "everyone": "Mọi người",
       "without_tax": "Chưa gồm thuế",
-      "totals": "Đã chi {spent}, khách hàng trả {billed}",
+      "net": "{amount} chưa gồm thuế",
+      "totals": "Đã chi {spent}, khách hàng trả {billed}, chưa gồm thuế",
       "nothing": "Không có chi phí nào ở đây. Hãy thử bộ lọc khác.",
       "empty_title": "Chưa có chi phí",
       "empty": "Thêm những gì bạn mua để mỗi ngân sách cho thấy chi phí thật.",
