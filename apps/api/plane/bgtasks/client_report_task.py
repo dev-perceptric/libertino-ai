@@ -2,10 +2,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""What happens after a report for a client is published: both PDFs, and an email to everyone who joined."""
+"""What happens by itself around reports for clients: a draft each month, and after publishing both PDFs and an email
+to everyone who joined."""
 
 # Python imports
 import time
+from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
 # Third party imports
@@ -13,19 +15,25 @@ from celery import shared_task
 
 # Django imports
 from django.db import transaction
+from django.utils import timezone
 
 # Module imports
 from plane.bgtasks.client_portal_task import _send
-from plane.db.models import ClientContact, ClientReport, ClientReportState
+from plane.db.models import ClientContact, ClientReport, ClientReportSettings, ClientReportState, PeriodLength
 from plane.utils.client_portal import portal_settings_data
 from plane.utils.client_report_files import COPIES, is_a_month, period_words, store_pdf
 from plane.utils.documents import DocumentError, UnsupportedLetters
 from plane.utils.exception_logger import log_exception
+from plane.utils.modules import module_on
 from plane.utils.notify import notify
+from plane.utils.working_time import WorkCalendar
 
 TRIES = 3
 SECONDS_BETWEEN = 2
 SECONDS_BEFORE_MAILING_AGAIN = 300
+MORNING = 7
+# After that the month is old news, for example when nothing ran for a while
+DAYS_TO_MAKE_DRAFTS = 7
 
 
 def _published(report_id) -> ClientReport | None:
@@ -165,3 +173,70 @@ def _tell(report, what, params, email):
         url=f"/{report.workspace.slug}/reports/client-reports/{report.id}/",
         email=email,
     )
+
+
+# A draft each month
+
+
+@shared_task
+def make_drafts_of_the_month():
+    make_monthly_drafts(timezone.now())
+
+
+def make_monthly_drafts(now) -> int:
+    """A draft about last month for every client that has it switched on. Returns how many it made.
+
+    A month that had a report before is done, also when that report was deleted. One that breaks is tried again an
+    hour later.
+    """
+    from plane.utils.budget_periods import period_of
+
+    rows = ClientReportSettings.objects.filter(
+        makes_drafts=True, client__archived_at__isnull=True, workspace__deleted_at__isnull=True
+    )
+    made, is_on = 0, {}
+    for row in rows.select_related("client", "workspace").order_by("created_at"):
+        workspace = row.workspace
+        here = now.astimezone(ZoneInfo(workspace.timezone))
+        if here.hour < MORNING:
+            continue
+        month, _ = period_of(here.date(), PeriodLength.MONTH)
+        first_day, last_day = period_of(month - timedelta(days=1), PeriodLength.MONTH)
+        if ClientReport.all_objects.filter(client=row.client, first_day=first_day, last_day=last_day).exists():
+            continue
+        if not is_on.setdefault(workspace.slug, module_on(workspace.slug, "reports")):
+            continue
+        try:
+            made += _make_draft(row, here.date(), first_day, last_day)
+        except Exception as error:
+            log_exception(error)
+    return made
+
+
+def _make_draft(row, today, first_day, last_day) -> bool:
+    # They need the sums, which reach this file
+    from plane.utils import client_reports
+    from plane.utils.client_report_content import gather, is_empty
+
+    scope, person = client_reports.who_hears(row)
+    if scope is None:
+        return False
+    # The first day in this month they work
+    month = today.replace(day=1)
+    calendar = WorkCalendar(row.workspace, [person.id], month, today, absences=False)
+    first = first_working_day(calendar, person.id, month, today)
+    if first is None or today >= first + timedelta(days=DAYS_TO_MAKE_DRAFTS):
+        return False
+    with transaction.atomic():
+        report = client_reports.make_report(scope, first_day, last_day, by=person, is_by_itself=True)
+        if is_empty(gather(report)):
+            transaction.set_rollback(True)
+            return False
+        params = {"starts_on": first_day.isoformat(), "ends_on": last_day.isoformat(), "every": "month"}
+        _tell(report, "ready", params, None)
+    return True
+
+
+def first_working_day(calendar, person_id, month: date, until: date) -> date | None:
+    days = (month + timedelta(days=number) for number in range((until - month).days + 1))
+    return next((day for day in days if calendar.working(person_id, day) > 0), None)

@@ -291,7 +291,7 @@ export const CLIENT_REPORT_TEXTS: Record<TDocumentLanguage, TClientReportTexts> 
     more: "E altri {count}",
   },
   cs: {
-    title: "Přehled pro {client}",
+    title: "Report pro {client}",
     draft: "Koncept",
     done: "Co jsme dokončili",
     coming: "Co nás čeká",
@@ -322,7 +322,7 @@ export const CLIENT_REPORT_TEXTS: Record<TDocumentLanguage, TClientReportTexts> 
     more: "A další: {count}",
   },
   sk: {
-    title: "Prehľad pre {client}",
+    title: "Report pre {client}",
     draft: "Koncept",
     done: "Čo sme dokončili",
     coming: "Čo nás čaká",

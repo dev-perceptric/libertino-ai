@@ -118,6 +118,8 @@ const styles = StyleSheet.create({
 const days = (first: string, last: string, format: TFormat): string =>
   [...new Set([first, last].map(format.date))].join(" – ");
 
+const cell = (...lines: (string | undefined)[]): string => lines.filter(Boolean).join("\n");
+
 /** A heading that never stands alone at the bottom of a page. */
 const Part = ({ title, more, children }: { title: string; more?: string; children: ReactNode }) => (
   <View style={styles.part}>
@@ -134,16 +136,13 @@ const Hours = ({ budget, style, language, format, text }: TShared & { budget: TB
   const hours = (minutes?: number | null) => (typeof minutes === "number" ? formatHours(minutes, language) : "");
   const money = (amount?: string | null) =>
     amount && budget.currency ? format.money(amount, budget.currency) : undefined;
-  const cell = (...lines: (string | undefined)[]) => lines.filter(Boolean).join("\n");
   const number = (label: string): TColumn => ({ label, width: hasExtra ? "15.5%" : "18%", align: "right" });
   return (
     <View style={styles.budget}>
       <Text style={styles.strong} minPresenceAhead={50}>
         {budget.name}
       </Text>
-      {budget.first && budget.last ? (
-        <Text style={styles.muted}>{days(budget.first, budget.last, format)}</Text>
-      ) : null}
+      {budget.first && budget.last ? <Text style={styles.muted}>{days(budget.first, budget.last, format)}</Text> : null}
       <LineTable
         style={style}
         columns={[
@@ -170,9 +169,10 @@ const Hours = ({ budget, style, language, format, text }: TShared & { budget: TB
   );
 };
 
+const date = (label: string): TColumn => ({ label, width: "24%" });
+
 /** The columns and rows of a part that's a list. */
 const tableOf = (part: Exclude<TPart, { key: "hours" }>, { format, text }: TShared): [TColumn[], string[][]] => {
-  const date = (label: string): TColumn => ({ label, width: "24%" });
   switch (part.key) {
     case "done":
       return [
@@ -187,12 +187,7 @@ const tableOf = (part: Exclude<TPart, { key: "hours" }>, { format, text }: TShar
           { label: text.status, width: "17%" },
           { label: text.due, width: "22%" },
         ],
-        part.items.map((item) => [
-          item.name,
-          item.project,
-          text[item.status],
-          item.date ? format.date(item.date) : "",
-        ]),
+        part.items.map((item) => [item.name, item.project, text[item.status], item.date ? format.date(item.date) : ""]),
       ];
     case "milestones":
       return [
@@ -200,10 +195,7 @@ const tableOf = (part: Exclude<TPart, { key: "hours" }>, { format, text }: TShar
         part.items.map((item) => [item.name, item.is_done ? text.reached : text.planned, format.date(item.date)]),
       ];
     case "reviews":
-      return [
-        [{ label: text.work }, date(text.date)],
-        part.items.map((item) => [item.name, format.date(item.date)]),
-      ];
+      return [[{ label: text.work }, date(text.date)], part.items.map((item) => [item.name, format.date(item.date)])];
     case "invoices":
       return [
         [

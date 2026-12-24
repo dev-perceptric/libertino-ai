@@ -16,6 +16,7 @@ from django.utils import timezone
 from rest_framework import status
 
 # Module imports
+from plane.app.permissions import ROLE
 from plane.bgtasks.client_report_task import store_client_report
 from plane.db.models import (
     Budget,
@@ -23,12 +24,14 @@ from plane.db.models import (
     ClientCompany,
     ClientContact,
     ClientReport,
+    ClientReportSettings,
     ClientReportState,
     ClientStage,
     RecordActivity,
 )
 from plane.utils.activity import Change, record_activity
-from plane.utils.api import person_ref
+from plane.utils.api import person_data, person_ref
+from plane.utils.approvals import Approvers
 from plane.utils.budget_periods import today_in
 from plane.utils.client_portal import person_name
 from plane.utils.client_report_content import PARTS, Contents, copies_of, gather, seen_of, things_in
@@ -82,13 +85,15 @@ class Scope:
 # Making one
 
 
-def report_scopes(user, slug) -> list[Scope]:
+def report_scopes(user, slug, **only) -> list[Scope]:
     """The clients this person can make a report for, by name. An admin's covers all of it, a member's the budgets
     they own."""
     money = Money(user, slug)
     if not money.sees_some:
         return []
-    clients = ClientCompany.objects.filter(workspace__slug=slug, archived_at__isnull=True, stage=ClientStage.CLIENT)
+    clients = ClientCompany.objects.filter(
+        workspace__slug=slug, archived_at__isnull=True, stage=ClientStage.CLIENT, **only
+    )
     if money.is_admin:
         return [Scope(client, True) for client in clients.order_by("name")]
     owned = {}
@@ -106,11 +111,52 @@ def scope_for(user, slug, client_id) -> Scope:
         raise ReportProblem("Bring this client back first.")
     if client.stage != ClientStage.CLIENT:
         raise ReportProblem("This client is still a lead.")
-    scope = next((scope for scope in report_scopes(user, slug) if scope.client == client), None)
+    scope = next(iter(report_scopes(user, slug, pk=client.pk)), None)
     if scope is None:
         message = "You can make a report about budgets you own. Ask an admin for this one."
         raise ReportProblem(message, status.HTTP_403_FORBIDDEN)
     return scope
+
+
+def in_charge(client) -> list[tuple[Scope, object]]:
+    """Who can make a report for this client, admins first, with what theirs covers."""
+    owners = set(Budget.objects.filter(client=client).values_list("owner_id", flat=True))
+    found = []
+    team = Approvers(client.workspace.slug).members.values()
+    for row in sorted(team, key=lambda row: row.role != ROLE.ADMIN.value):
+        if row.role != ROLE.ADMIN.value and row.member_id not in owners:
+            continue
+        found += [(scope, row.member) for scope in report_scopes(row.member, client.workspace.slug, pk=client.pk)]
+    return found
+
+
+def who_hears(settings) -> tuple[Scope | None, object]:
+    """The person who was picked. When nobody was, or they can't make it anymore, the first admin."""
+    people = in_charge(settings.client)
+    picked = next((found for found in people if found[1].id == settings.person_id), None)
+    return picked or next(iter(people), (None, None))
+
+
+def save_settings(client, data: dict) -> ClientReportSettings:
+    """``data`` has what changes: ``makes_drafts`` or ``person_id``."""
+    person_id = data.get("person_id")
+    if person_id and person_id not in {person.id for _, person in in_charge(client)}:
+        raise ReportProblem("Pick an admin, or someone who's in charge of a budget for this client.", field="person_id")
+    row, _ = ClientReportSettings.objects.update_or_create(
+        client=client, defaults=data, create_defaults={**data, "workspace_id": client.workspace_id}
+    )
+    return row
+
+
+def settings_data(client) -> dict:
+    row = ClientReportSettings.objects.filter(client=client).first()
+    people = [person for _, person in in_charge(client)]
+    is_there = row is not None and row.person_id in {person.id for person in people}
+    return {
+        "makes_drafts": bool(row and row.makes_drafts),
+        "person_id": str(row.person_id) if is_there else None,
+        "people": [person_data(person) for person in people],
+    }
 
 
 def check_period(workspace, first_day: date, last_day: date):

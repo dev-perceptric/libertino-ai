@@ -30,6 +30,7 @@ PORTAL_SECTIONS = [  # fn(companies, contacts) -> str | None
     "plane.utils.shared_pages.documents_section",
     "plane.utils.portal_budget.budget_section",
     "plane.utils.portal_invoices.invoices_section",
+    "plane.utils.portal_reports.client_reports_section",
 ]
 INVOICE_SOURCES = [  # InvoiceSource classes
     "plane.utils.invoice_sources.Hours",

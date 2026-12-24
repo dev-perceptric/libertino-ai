@@ -116,10 +116,27 @@ describe("a report for a client", () => {
   it("has every part of the full copy", async () => {
     const text = (await read(await draw())).join("\n");
     for (const part of [
-      ...["Report for Bakery", "December 1, 2026 – December 31, 2026", "The new homepage is live."],
-      ...["What we finished", "Homepage", "What's coming", "Shop page", "In progress", "Launch", "Logo"],
-      ...["Website", "6 hr", "10 hr", "40 hr", "30 hr", "$4,000.00", "$6,000.00", "Invoiced $2,500.00"],
-      ...["INV-2026-0042", "$4,840.00", "Credit note CN-0001"],
+      "Report for Bakery",
+      "December 1, 2026 – December 31, 2026",
+      "The new homepage is live.",
+      "What we finished",
+      "Homepage",
+      "What's coming",
+      "Shop page",
+      "In progress",
+      "Launch",
+      "Logo",
+      "Website",
+      "6 hr",
+      "10 hr",
+      "40 hr",
+      "30 hr",
+      "$4,000.00",
+      "$6,000.00",
+      "Invoiced $2,500.00",
+      "INV-2026-0042",
+      "$4,840.00",
+      "Credit note CN-0001",
     ])
       expect(text).toContain(part);
     expect(text).not.toMatch(/NaN|undefined|null|Extra|Draft/);
@@ -147,7 +164,10 @@ describe("a report for a client", () => {
 
   it("goes on over pages, with the rest counted", async () => {
     const items = Array.from({ length: 60 }, (_item, index) => ({
-      ...{ id: String(index), name: `Page ${index}`, project: "Site", date: "2026-12-10" },
+      id: String(index),
+      name: `Page ${index}`,
+      project: "Site",
+      date: "2026-12-10",
     }));
     const pages = await read(await draw({ ...PLAIN, parts: [{ key: "done", items, more: 12 }] }));
     expect(pages.length).toBeGreaterThan(1);

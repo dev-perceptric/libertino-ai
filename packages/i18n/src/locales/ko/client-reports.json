@@ -1,0 +1,9 @@
+{
+  "client_reports": {
+    "notify": {
+      "ready": "{client}의 {period} 보고서를 확인할 수 있습니다",
+      "no_pdf": "{client} 보고서의 PDF를 만들지 못했습니다",
+      "not_delivered": "{client} 보고서가 {email}{more, plural, =0 {} other { 외 주소 #개}}에 전달되지 않았습니다"
+    }
+  }
+}

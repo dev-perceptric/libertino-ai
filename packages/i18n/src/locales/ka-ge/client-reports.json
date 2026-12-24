@@ -1,0 +1,9 @@
+{
+  "client_reports": {
+    "notify": {
+      "ready": "{client}: ანგარიში მზად არის შესამოწმებლად ({period})",
+      "no_pdf": "{client}: ანგარიშის PDF ვერ შეიქმნა",
+      "not_delivered": "{client}: ანგარიში ვერ მივიდა: {email}{more, plural, =0 {} one { და კიდევ # მისამართი} other { და კიდევ # მისამართი}}"
+    }
+  }
+}

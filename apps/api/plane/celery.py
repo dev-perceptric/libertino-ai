@@ -158,6 +158,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.invoice_task.finish_deliveries",
         "schedule": crontab(minute="*/10"),
     },
+    "check-every-hour-to-make-reports-for-clients": {
+        "task": "plane.bgtasks.client_report_task.make_drafts_of_the_month",
+        "schedule": crontab(minute=20),  # Every hour, because each workspace has its own morning
+    },
 }
 
 
