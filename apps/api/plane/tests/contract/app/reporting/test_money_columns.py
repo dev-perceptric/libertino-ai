@@ -251,6 +251,8 @@ class TestWhoSeesThem:
             *(("hours", "worth", False), ("clients", "earned", False), ("clients", "invoiced", False)),
             *(("clients", "to_invoice", True), ("clients", "unpaid", True)),
             *(("projects", "earned", False), ("projects", "to_invoice", True)),
+            *((source, key, False) for source in ("clients", "projects") for key in ("cost", "profit")),
+            *(("clients", "price_per_hour", False), ("projects", "price_per_hour", False)),
         }
 
     def test_no_way_around_it(self, omar, agency):

@@ -12,6 +12,7 @@ import pytest
 from openpyxl import load_workbook
 
 from plane.db.models import ClientCompany, Report, Service
+from plane.tests.contract.app.budget.conftest import costs  # noqa: F401
 from plane.tests.contract.app.reporting.conftest import DAYS, publish
 from plane.tests.contract.app.reporting.test_money_charts import DECEMBER
 
@@ -20,18 +21,23 @@ pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 # Six hours at this price make 740.70, and nothing else in the workspace looks like these
 RATE, PRICE, EARNED = "151.37", "123.45", "740.7"
 TOTAL, SUBTOTAL = "4567.89", "3775.12"
-SECRETS = (RATE, PRICE, EARNED, TOTAL, SUBTOTAL, "4,567", "3,775")
-MEASURES = ("worth", "earned", "invoiced", "to_invoice", "unpaid", "overdue")
+# An hour costs this, so six of them this much, which leaves the last one
+HOUR_COST, COST, PROFIT = "61.73", "370.38", "370.32"
+SECRETS = (RATE, PRICE, EARNED, TOTAL, SUBTOTAL, "4,567", "3,775", HOUR_COST, COST, PROFIT)
+RESULTS = ("cost", "profit", "margin", "price_per_hour")
+MEASURES = ("worth", "earned", "invoiced", "to_invoice", "unpaid", "overdue", *RESULTS, "earned_and_cost")
+MONEY_QUESTIONS = ("ready", "owes", "budgets", "profit", "client_profit")
 WORK = ("longer", "client_hours", "client_work", "workload", "billed", "missing", "own_time")
 AMOUNTS = {
     "hours": ["client", "minutes", "worth"],
-    "clients": ["client", "minutes", "earned", "invoiced", "to_invoice", "unpaid"],
-    "projects": ["project", "minutes", "earned", "to_invoice"],
+    "clients": ["client", "minutes", *RESULTS, "earned", "invoiced", "to_invoice", "unpaid"],
+    "projects": ["project", "minutes", *RESULTS, "earned", "to_invoice"],
 }
 
 
 @pytest.fixture
-def secret(ws, admin, web, bakery, log, make_invoice):
+def secret(ws, admin, web, bakery, log, make_invoice, costs):  # noqa: F811
+    costs(admin, HOUR_COST)
     ClientCompany.objects.filter(pk=bakery.pk).update(hourly_rate=RATE)
     budget = admin.make_budget(
         [{"name": "Design", "quantity": "40", "price": PRICE}],
@@ -60,7 +66,9 @@ def _clean(answer, page):
 def test_the_amounts_are_there_for_an_admin(admin, secret):
     """Or the tests below would find nothing in an empty answer."""
     found = "".join(admin.call("get", f"dashboards/chart/?measure={m}&split=client").content.decode() for m in MEASURES)
-    assert "4567.89" in found and "3775.12" in found and EARNED in found
+    assert all(text in found for text in (TOTAL, SUBTOTAL, EARNED, COST, PROFIT, PRICE))
+    # The cost of an hour isn't in any answer, whoever asks
+    assert HOUR_COST not in found
     _, ready, owes = (admin.call("get", f"reports/questions/{key}/") for key in ("budgets", "ready", "owes"))
     assert EARNED in ready.content.decode() and TOTAL in owes.content.decode()
 
@@ -90,7 +98,7 @@ def test_the_numbers_themselves(omar, secret):
         _clean(answer, measure)
         body = {"measure": measure, "split": "client", "key": str(secret.budget.client_id), "currency": "USD"}
         _clean(omar.call("post", "dashboards/chart/records/", {**body, "today": omar.today}), measure)
-    for key in ("ready", "owes", "budgets"):
+    for key in MONEY_QUESTIONS:
         for page in (f"reports/questions/{key}/", f"reports/questions/{key}/records/?column=amount&currency=USD"):
             _clean(omar.call("get", page), page)
         _clean(omar.call("post", f"reports/questions/{key}/csv/", {"today": omar.today}), key)
