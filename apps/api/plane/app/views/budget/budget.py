@@ -57,7 +57,7 @@ from plane.utils.budget_periods import (
     today_in,
 )
 from plane.utils.budget_repricing import Repricing
-from plane.utils.expenses import let_go
+from plane.utils.expenses import has_invoiced, let_go
 from plane.utils.finishing import finish_budget, reopen_budget
 from plane.utils.numbers import next_number
 from plane.utils.reporting.words import duration
@@ -238,6 +238,12 @@ class BudgetSaver:
             self.check_client(client)
             if not budget._state.adding:
                 self.check_time_of_others(budget, client)
+                if has_invoiced(budget):
+                    refuse(
+                        f"An expense of this budget is on an invoice for {budget.client.name}, so its client stays. "
+                        f"Make a new budget for {client.name}.",
+                        field="client_id",
+                    )
         has_lines = not budget._state.adding and (budget.services.exists() or budget.expenses.exists())
         # A client's currency is copied. Prices that were agreed stay in the currency they're in
         usual = client.pays_in if client.id != budget.client_id and not has_lines else budget.currency
@@ -357,9 +363,11 @@ class RetainerDates:
 
     def check_start(self):
         budget = self.budget
+        field = "starts_on" if "starts_on" in self.moved else "is_first_by_day"
         if not budget._state.adding and live_time().filter(service__budget=budget).exists():
-            field = "starts_on" if "starts_on" in self.moved else "is_first_by_day"
             refuse("This retainer has already started, so its first day stays as it is.", field=field)
+        if not budget._state.adding and budget.expenses.exists():
+            refuse("This retainer has expenses on it already. Move them first, then change its start.", field=field)
         # Another year may have no February 29
         day = 28 if (self.today.month, self.today.day) == (2, 29) else self.today.day
         if budget.starts_on and budget.starts_on < self.today.replace(year=self.today.year - MAX_YEARS_BACK, day=day):
@@ -391,7 +399,7 @@ class RetainerDates:
             self.refuse_day(f"A pause ends on the last day of a {self.every}.", days, "paused_until")
 
     def check_time(self):
-        """A month with time can't be left out. Months that ended stay as they are when a retainer is paused."""
+        """A month with time or expenses can't be left out. Months that ended stay as they are when a retainer is paused."""
         budget = self.budget
         if budget._state.adding or not {"ends_on", "paused_from", "paused_until"} & self.moved:
             return
@@ -399,14 +407,20 @@ class RetainerDates:
             is_stopped = "ends_on" in self.moved and budget.ends_on and period.starts_on > budget.ends_on
             if not is_stopped and not (period.ends_on >= self.today and is_paused(budget, period.starts_on)):
                 continue
-            time = live_time().filter(service__budget=budget, date__range=(period.starts_on, period.ends_on))
+            days = {"date__range": (period.starts_on, period.ends_on)}
+            time = live_time().filter(service__budget=budget, **days)
             minutes = sum(time.values_list("minutes", flat=True))
             if minutes:
-                refuse(
-                    f"{at_the_start(period_name(period.starts_on, self.every))} has {duration(minutes)} on it. "
-                    f"Move that time first, or pick a later {self.every}.",
-                    field="ends_on" if is_stopped else "paused_from",
-                )
+                what, move = duration(minutes), "that time"
+            elif budget.expenses.filter(**days).exists():
+                what, move = "expenses", "them"
+            else:
+                continue
+            refuse(
+                f"{at_the_start(period_name(period.starts_on, self.every))} has {what} on it. "
+                f"Move {move} first, or pick a later {self.every}.",
+                field="ends_on" if is_stopped else "paused_from",
+            )
 
 
 class BudgetsEndpoint(FinishingView):
@@ -486,6 +500,8 @@ class BudgetEndpoint(FinishingView):
         """The hours stay with the project, and can go on another budget."""
         with transaction.atomic():
             budget = self.budget_to_change(budget_id, is_locked_when_finished=False, for_update=True)
+            if has_invoiced(budget):
+                refuse("An expense of this budget is on an invoice, so the budget stays. You can finish it.")
             TimeEntry.objects.filter(service__budget=budget).update(service=None)
             forget_line(WorkItemService.objects.filter(service__budget=budget))
             let_go(budget)

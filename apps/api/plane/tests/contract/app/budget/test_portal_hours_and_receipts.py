@@ -250,6 +250,17 @@ class TestPlannedHours:
         ClientContact.objects.create(company=lumen, email=user.email, user=user, invited_at=now, joined_at=now)
         assert self._planned(cleo, shared) is None
 
+    def test_a_sub_item_of_another_client(self, admin, web, make_client, make_item, cleo, shared):
+        """Lumen's hours, and those of everything below, are nothing for Bakery. The team still counts them."""
+        lumen = make_client("Lumen", web)
+        theirs = make_item(web, client=lumen, parent=shared.issue, name="For Lumen")
+        below = make_item(web, parent=theirs, name="Below it")
+        for issue in (theirs, below):
+            admin.ok("put", f"projects/{web.id}/issues/{issue.id}/hours/", {"planned_minutes": 40 * HOUR})
+        assert self._planned(cleo, shared) == 8 * HOUR
+        team = admin.ok("get", f"projects/{web.id}/issues/{shared.issue_id}/hours/")
+        assert team["planned_total"] == 88 * HOUR
+
     def test_the_ai_text_has_no_planned_hours(self, admin, web, ws, shared):
         # With what the portal reads along
         [shared] = visible_client_items([shared.company_id])

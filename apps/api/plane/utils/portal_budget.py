@@ -214,8 +214,13 @@ def client_budget_data(budget, sums, with_money, months=(), updated_at=None) -> 
                 "currency": budget.currency,
                 "money": {
                     "agreed": _amount(add_up(agreed_of(line) for line in lines), budget.currency),
-                    # Something that was bought and is on none of the lines comes on top too
-                    "extra": _amount(sum((extra_of(line) for line in lines), sums.off_lines.billed), budget.currency),
+                    "extra": _amount(
+                        sum((extra_of(line) for line in lines if not line.is_cost), ZERO), budget.currency
+                    ),
+                    # What was bought past the agreed amount of a line, or is on none of the lines
+                    "expenses": _amount(
+                        sum((extra_of(line) for line in lines if line.is_cost), sums.off_lines.billed), budget.currency
+                    ),
                     "total": _amount(
                         add_up([*(total_of(line) for line in lines), sums.off_lines.billed or None]), budget.currency
                     ),
@@ -259,7 +264,7 @@ def client_planned_data(item, slug) -> dict:
     line_id = line_id_of(item.issue, slug, item.company_id)
     if not Service.objects.filter(pk=line_id, billing=Billing.HOURS, budget__in=budgets).exists():
         return {}
-    minutes = tree_hours([item.issue_id])[item.issue_id].planned_total
+    minutes = tree_hours([item.issue_id], item.company_id)[item.issue_id].planned_total
     return {"planned_minutes": minutes} if minutes else {}
 
 

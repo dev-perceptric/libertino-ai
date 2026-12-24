@@ -547,9 +547,13 @@ class MoveToProject(ToProject):
 
 
 def foreign_lines(issue_ids, project_id):
-    """Rows of these work items with a line of a budget that's for another project."""
-    rows = WorkItemService.objects.filter(issue_id__in=issue_ids, service__budget__project__isnull=False)
-    return rows.exclude(service__budget__project_id=project_id)
+    """Rows of these work items with a line of a budget that's for another project, or for a client who isn't in this
+    one."""
+    clients = ClientCompanyProject.objects.filter(project_id=project_id).values("company_id")
+    fits = Q(service__budget__project_id=project_id) | Q(
+        service__budget__project__isnull=True, service__budget__client_id__in=clients
+    )
+    return WorkItemService.objects.filter(issue_id__in=issue_ids, service__isnull=False).exclude(fits)
 
 
 def leave_lines(issue_ids, project_id):

@@ -63,6 +63,8 @@ def profit_columns(sums):
         "profit": amount_text(numbers.profit, numbers.currency),
         "margin": _text(numbers.margin),
         "other_costs": other_costs_data(numbers),
+        # How many people work on it for nothing, as far as these numbers know
+        "people_without_cost": len(numbers.people_without),
     }
 
 
