@@ -203,6 +203,7 @@ class Migration(migrations.Migration):
                 ("browser", models.CharField(blank=True, max_length=500)),
                 ("answered_at", models.DateTimeField(blank=True, null=True)),
                 ("fingerprint", models.CharField(blank=True, max_length=64)),
+                ("team_emailed_at", models.DateTimeField(blank=True, null=True)),
                 ("replaced_snapshot", models.JSONField(blank=True, null=True)),
                 (
                     "contact",
@@ -313,6 +314,7 @@ class Migration(migrations.Migration):
                 ("name", models.CharField(blank=True, max_length=255)),
                 ("email", models.CharField(blank=True, max_length=255)),
                 ("emailed_at", models.DateTimeField(blank=True, null=True)),
+                ("answer_emailed_at", models.DateTimeField(blank=True, null=True)),
                 (
                     "contact",
                     models.ForeignKey(

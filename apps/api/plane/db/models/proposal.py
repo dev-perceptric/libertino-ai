@@ -156,6 +156,8 @@ class ProposalRecipient(BaseModel):
     name = models.CharField(max_length=255, blank=True)
     email = models.CharField(max_length=255, blank=True)
     emailed_at = models.DateTimeField(null=True, blank=True)
+    # When they got the email about the answer
+    answer_emailed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints = [
@@ -197,6 +199,8 @@ class ProposalAnswer(BaseModel):
     signed_document = models.ForeignKey(
         "db.SentDocument", on_delete=models.SET_NULL, related_name="+", null=True, blank=True
     )
+    # When the team got the email about it
+    team_emailed_at = models.DateTimeField(null=True, blank=True)
     # The services as they were before a yes put back the ones of the proposal. Empty: they were the same
     replaced_snapshot = models.JSONField(null=True, blank=True)
 

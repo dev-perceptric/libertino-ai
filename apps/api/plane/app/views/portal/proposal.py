@@ -16,17 +16,17 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.views.base import BaseAPIView
 from plane.app.views.deal.base import ChecksInput
+from plane.app.views.deal.proposal import pdf_answer
 from plane.app.views.plain_errors import PlainErrors
 from plane.app.views.portal.client import PortalBaseView
 from plane.authentication.rate_limit import AuthenticationThrottle
-from plane.bgtasks.proposal_task import document_of, proposal_code_email
+from plane.bgtasks.proposal_task import proposal_code_email
 from plane.db.models import AnswerKind
 from plane.throttles.proposal import LINK_HEADER, ProposalLinkThrottle
 from plane.utils import proposal_answers
 from plane.utils.api import asked_page
 from plane.utils.budget_periods import today_in
 from plane.utils.deal_rules import DealError
-from plane.utils.documents import DocumentError, document_response
 from plane.utils.email_codes import CodeError, EmailCode, TooMany
 from plane.utils.ip_address import get_client_ip
 from plane.utils.portal_proposals import (
@@ -113,16 +113,8 @@ class ClientProposalViews(ChecksInput, PlainErrors):
         ask_again(self.get_proposal()[0])
         return Response(status=status.HTTP_204_NO_CONTENT)
 
-    def pdf_of(self, proposal):
-        return document_of(proposal)
-
     def pdf(self):
-        proposal, _ = self.get_proposal()
-        try:
-            document = self.pdf_of(proposal)
-            return document_response(document, inline=bool(self.request.query_params.get("inline")))
-        except DocumentError:
-            raise DealError(proposal_answers.NOT_READY, status=503)
+        return pdf_answer(self.get_proposal()[0], self.request, can_be_signed=self.in_portal)
 
     def answer(self):
         proposal, _ = self.get_proposal()
