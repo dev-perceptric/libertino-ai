@@ -228,7 +228,7 @@ export function SentProposal({ workspaceSlug, proposal, canMakeNew, show }: Prop
   );
 
   const renderActions = () => (
-    <div className="flex flex-wrap items-center gap-2">
+    <>
       {canEdit && canRemind && (
         <Button
           variant="primary"
@@ -263,7 +263,7 @@ export function SentProposal({ workspaceSlug, proposal, canMakeNew, show }: Prop
             />
           }
         />
-        <MenuContent side="bottom" align="end">
+        <MenuContent side="bottom" align="start">
           {canRecord && (
             <MenuItem
               icon={<Icon icon={CheckDoneOutline} />}
@@ -299,7 +299,7 @@ export function SentProposal({ workspaceSlug, proposal, canMakeNew, show }: Prop
           />
         </MenuContent>
       </Menu>
-    </div>
+    </>
   );
 
   return (
@@ -310,8 +310,9 @@ export function SentProposal({ workspaceSlug, proposal, canMakeNew, show }: Prop
       <AnswerFacts workspaceSlug={workspaceSlug} proposal={proposal}>
         {/* After a no or a request for changes, the next step is another version */}
         {(state === "declined" || state === "changes") && newVersionButton}
+        {renderActions()}
       </AnswerFacts>
-      {renderActions()}
+      {!proposal.answer && <div className="flex flex-wrap items-center gap-2">{renderActions()}</div>}
       <LinkDialog
         workspaceSlug={workspaceSlug}
         proposalId={id}

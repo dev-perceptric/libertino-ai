@@ -109,7 +109,7 @@ export function AnswerFacts({ workspaceSlug, proposal, children }: Props) {
           </div>
         </details>
       )}
-      <div className="flex flex-wrap gap-2 empty:hidden">
+      <div className="flex flex-wrap items-center gap-2 empty:hidden">
         {answer.has_signed_copy && (
           <Button
             variant="primary"

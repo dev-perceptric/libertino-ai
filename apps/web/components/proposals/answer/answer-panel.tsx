@@ -190,7 +190,7 @@ export function AnswerPanel({ page, source, onAnswered, onReload }: Props) {
       >
         {notice}
         {isPreview && <p className="text-body-sm-regular text-secondary">{t("proposals.answer.preview", facts)}</p>}
-        <div className="grid grid-cols-2 gap-2 max-sm:[&>*:first-child]:col-span-2 sm:flex sm:flex-wrap sm:[&>*]:w-auto!">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:[&>*]:w-auto! max-sm:[&>*:first-child]:col-span-2">
           <Button
             variant="primary"
             size="lg"
