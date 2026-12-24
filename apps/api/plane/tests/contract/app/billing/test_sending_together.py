@@ -167,7 +167,7 @@ def test_hours_that_go_out_while_they_change(admin, draft):
     )
     assert answer.status_code == 200
     assert other.status_code == 400
-    assert other.data["error"].startswith("These hours are on invoice INV-0001")
+    assert other.data["error"].startswith("This time is on INV-0001")
     entry.refresh_from_db()
     assert entry.minutes == 120
 
