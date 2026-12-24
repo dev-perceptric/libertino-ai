@@ -16,8 +16,9 @@ from rest_framework.exceptions import PermissionDenied
 
 # Module imports
 from plane.app.permissions import ROLE
-from plane.db.models import Automation, Project, ProjectMember, WorkspaceMember
+from plane.db.models import Automation, MoneyAccess, Project, ProjectMember, WorkspaceMember
 from plane.utils.automations.errors import ContentError
+from plane.utils.automations.parts import money_triggers
 from plane.utils.money import Money
 from plane.utils.time_tracking import is_workspace_admin, team_project_ids
 
@@ -25,6 +26,13 @@ from plane.utils.time_tracking import is_workspace_admin, team_project_ids
 def sees_money(user, slug):
     """Whether rules may use and tell this person amounts. A rule can meet any record, so some isn't enough."""
     return Money(user, slug).sees_all
+
+
+def who_sees_money(user_ids, slug):
+    """Those of these people that ``sees_money`` says yes to, in one query."""
+    members = WorkspaceMember.objects.filter(workspace__slug=slug, member_id__in=user_ids, is_active=True)
+    members = members.filter(Q(role=ROLE.ADMIN.value) | Q(role=ROLE.MEMBER.value, money_access=MoneyAccess.ALL))
+    return set(members.values_list("member_id", flat=True))
 
 
 def is_on_team(user, slug):
@@ -47,15 +55,22 @@ def _as_text(ids):
 
 
 def visible_automations(user, slug):
-    """The rules this person can read: admins all of them, the team those that work where they do."""
+    """The rules this person can read: admins all of them, the team those that work where they do.
+
+    A rule that starts at an amount gives it away with every budget it ran for. So it's only for people who see all
+    of them, and for its owner.
+    """
     automations = Automation.objects.filter(workspace__slug=slug)
     if is_workspace_admin(user, slug):
         return automations
     if not is_on_team(user, slug):
         return automations.none()
-    return automations.filter(
+    automations = automations.filter(
         Q(is_everywhere=True) | Q(project_ids__has_any_keys=sorted(_as_text(team_project_ids(user, slug))))
     )
+    if sees_money(user, slug):
+        return automations
+    return automations.filter(~Q(trigger_key__in=money_triggers()) | Q(owner=user))
 
 
 class Editor:

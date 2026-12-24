@@ -24,6 +24,7 @@ PARTS = [
     "plane.utils.automations.parts.deals",
     "plane.utils.automations.parts.proposals",
     "plane.utils.automations.parts.invoices",
+    "plane.utils.automations.parts.budgets",
 ]
 # The trigger that isn't about a record: a day and a time
 CLOCK = "clock"
@@ -75,6 +76,11 @@ def all_abouts():
 def all_triggers():
     """Also those of modules that are off."""
     return [trigger for part in _parts() for trigger in part.triggers]
+
+
+def money_triggers():
+    """The keys of triggers that give an amount away by themselves."""
+    return {trigger.key for trigger in all_triggers() if trigger.is_money}
 
 
 def listening(record_type, verb):
