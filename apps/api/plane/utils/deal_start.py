@@ -89,8 +89,8 @@ def start_choices(deal, *, by, starts_on=None) -> dict:
     """What the form can be filled in with."""
     workspace, client, budget = deal.workspace, deal.client, deal.budget
     is_fixed = _is_first_day_fixed(budget)
-    # Someone can have picked it on the budget already
-    starts_on = (not is_fixed and starts_on) or budget.starts_on or today_in(workspace)
+    # Someone can have picked it on the budget already, and the client can have agreed to one
+    starts_on = (not is_fixed and starts_on) or budget.starts_on or agreed_start(deal) or today_in(workspace)
     projects, theirs = usable_projects(deal, by), set(client.company_projects.values_list("project_id", flat=True))
     runs = _run_by(by, workspace)
     lead = deal.owner if deal.owner and team_of(workspace).filter(member=deal.owner).exists() else by

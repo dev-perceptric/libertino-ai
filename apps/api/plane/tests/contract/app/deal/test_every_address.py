@@ -45,6 +45,12 @@ WRITES = [
     ("post", "deals/{deal}/proposals/", None),
     ("patch", "proposals/{proposal}/", {"revision": 1, "title": "Mine"}),
     ("delete", "proposals/{proposal}/", None),
+    ("post", "proposals/{proposal}/send/", {"revision": 1, "contact_ids": [], "valid_until": None}),
+    ("post", "proposals/{proposal}/remind/", None),
+    ("post", "proposals/{proposal}/emails/", {"recipient_id": NOBODY}),
+    ("post", "proposals/{proposal}/recipients/", {"contact_id": NOBODY}),
+    ("patch", "proposals/{proposal}/link/", {"is_on": False}),
+    ("post", "proposals/{proposal}/link/", None),
 ]
 # Whoever opens the deal can write notes on it, and only change their own
 NOTES = [

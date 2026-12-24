@@ -23,6 +23,7 @@ from plane.utils.billing import LANGUAGES
 from plane.utils.clients import clients_for
 from plane.utils.content_validator import validate_html_content
 from plane.utils.proposal_page import PARTS
+from plane.utils.proposal_sending import PICK_LAST_DAY, PICK_SOMEONE
 from plane.utils.proposal_rows import of_deals, proposal_data, proposals_with_relations, row
 
 MOST_HTML = 200_000
@@ -75,6 +76,33 @@ class ProposalSerializer(RevisionSerializer):
         if any(part["id"] == "price" and part["is_hidden"] for part in parts):
             raise serializers.ValidationError("The price always shows.")
         return [dict(part) for part in parts]
+
+
+def ids(message):
+    """The texts for a field with an id that isn't one, or isn't there."""
+    return texts(message, "required", "null", "invalid", "not_a_list", "empty")
+
+
+class SendSerializer(RevisionSerializer):
+    contact_ids = serializers.ListField(
+        child=serializers.UUIDField(error_messages=ids(PICK_SOMEONE)), max_length=50, error_messages=ids(PICK_SOMEONE)
+    )
+    message = serializers.CharField(
+        max_length=MOST_MESSAGE, required=False, allow_blank=True, error_messages={"max_length": TOO_LONG_MESSAGE}
+    )
+    valid_until = serializers.DateField(allow_null=True, error_messages=texts(PICK_LAST_DAY, "required", "invalid"))
+
+
+class ContactSerializer(serializers.Serializer):
+    contact_id = serializers.UUIDField(error_messages=ids(PICK_SOMEONE))
+
+
+class RecipientSerializer(serializers.Serializer):
+    recipient_id = serializers.UUIDField(error_messages=ids("Pick someone it was sent to."))
+
+
+class LinkSerializer(serializers.Serializer):
+    is_on = serializers.BooleanField(error_messages=ids("Say if the link should be on or off."))
 
 
 class ProposalBaseView(DealBaseView):
@@ -152,3 +180,57 @@ class ProposalEndpoint(ProposalBaseView):
         with transaction.atomic():
             proposal_sending.delete_draft(self.to_change(proposal_id), by=request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ProposalSendEndpoint(ProposalBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug, proposal_id):
+        proposal = self.proposals().select_related("deal").get(pk=proposal_id)
+        self.check_change(proposal.deal)
+        choices = self.checked(SendSerializer)
+        # Drawing the PDF takes seconds, so this holds the deal by itself and as short as it can
+        proposal_sending.send(proposal_id, by=request.user, **{"message": "", **choices})
+        return self.answer(proposal_id)
+
+
+class ProposalRemindEndpoint(ProposalBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug, proposal_id):
+        with transaction.atomic():
+            proposal_sending.remind(self.to_change(proposal_id), by=request.user)
+        return self.answer(proposal_id)
+
+
+class ProposalEmailsEndpoint(ProposalBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug, proposal_id):
+        """Once more, for someone whose email didn't go out."""
+        with transaction.atomic():
+            proposal = self.to_change(proposal_id)
+            proposal_sending.email_again(proposal, **self.checked(RecipientSerializer))
+        return self.answer(proposal_id)
+
+
+class ProposalRecipientsEndpoint(ProposalBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug, proposal_id):
+        with transaction.atomic():
+            proposal = self.to_change(proposal_id)
+            proposal_sending.add_recipient(proposal, by=request.user, **self.checked(ContactSerializer))
+        return self.answer(proposal_id)
+
+
+class ProposalLinkEndpoint(ProposalBaseView):
+    @allow_permission(TEAM, level="WORKSPACE")
+    def patch(self, request, slug, proposal_id):
+        with transaction.atomic():
+            proposal = self.to_change(proposal_id)
+            proposal_sending.switch_link(proposal, by=request.user, **self.checked(LinkSerializer))
+        return self.answer(proposal_id)
+
+    @allow_permission(TEAM, level="WORKSPACE")
+    def post(self, request, slug, proposal_id):
+        """A new address. The ones from before stop working."""
+        with transaction.atomic():
+            proposal_sending.renew_link(self.to_change(proposal_id), by=request.user)
+        return self.answer(proposal_id)

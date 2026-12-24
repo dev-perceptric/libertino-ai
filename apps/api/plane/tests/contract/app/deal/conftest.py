@@ -7,9 +7,12 @@
 
 """Fixtures of the budget tests, with Sales turned on."""
 
-from datetime import date
+import json
+from datetime import date, timedelta
+from unittest import mock
 
 import pytest
+from django.core.cache.backends.locmem import LocMemCache
 from django.db import transaction
 from django.utils import timezone
 
@@ -26,8 +29,12 @@ from plane.tests.contract.app.budget.conftest import (  # noqa: F401
     web,
 )
 from plane.tests.contract.app.budget.conftest import ws as budget_ws  # noqa: F401
+from plane.tests.contract.app.test_client_portal_app import eager  # noqa: F401
+from plane.tests.contract.app.test_document_app import FakeStorage
 from plane.tests.deals import FIXED, HOURS, offer
 from plane.tests.factories import UserFactory
+from plane.utils import proposal_sending
+from plane.utils.budget_periods import today_in
 from plane.utils.deals import stages_of
 from plane.utils.modules import turn_on
 from plane.utils.numbers import next_number
@@ -157,3 +164,65 @@ def dana(lumen, make_contact):
 def deal(riverside, mia, cleo):
     """Mia's deal with Riverside: 40 hours at $100 and a homepage for $6,000."""
     return offer(HOURS, FIXED, client=riverside, owner=mia.user)
+
+
+class FakePdfs:
+    """Stands in for the live app and the storage. A PDF is the JSON of what's on it, so a test can read it back."""
+
+    def __init__(self):
+        self.drawn, self.problems, self.while_drawing = [], [], lambda: None
+
+    def draw(self, template, data, language, look, timeout=None):
+        self.while_drawing()
+        if self.problems and (problem := self.problems.pop(0)):
+            raise problem
+        self.drawn.append(data)
+        return b"%PDF " + json.dumps({"template": template, "language": language, "data": data, "look": look}).encode()
+
+    @staticmethod
+    def read(pdf):
+        return json.loads(bytes(pdf).removeprefix(b"%PDF "))
+
+
+@pytest.fixture
+def pdf():
+    """``problems`` are the errors of the next drawings, or None for one that works."""
+    fake, storage = FakePdfs(), FakeStorage()
+    with (
+        mock.patch("plane.utils.documents._draw", fake.draw),
+        mock.patch("plane.utils.documents.S3Storage", storage),
+    ):
+        yield fake
+
+
+@pytest.fixture
+def sent(pdf, eager, django_capture_on_commit_callbacks):  # noqa: F811
+    """Sends the next version of a deal, as its owner would. The PDF is stored and the emails are out."""
+
+    def make(deal, to, **fields):
+        with transaction.atomic():
+            deal.refresh_from_db()
+            draft = proposal_sending.new_version(deal, by=deal.owner)
+            proposal_sending.change_draft(draft, revision=draft.revision, **fields)
+        with django_capture_on_commit_callbacks(execute=True):
+            proposal = proposal_sending.send(
+                draft.id,
+                by=deal.owner,
+                contact_ids=[contact.id for contact in to],
+                message="Hi, here it is.",
+                valid_until=today_in(deal.workspace) + timedelta(days=30),
+                revision=draft.revision,
+            )
+        proposal.refresh_from_db()
+        return proposal
+
+    return make
+
+
+@pytest.fixture
+def calm(monkeypatch):
+    """Counts of throttles that nobody else has touched."""
+    from rest_framework.throttling import SimpleRateThrottle
+
+    monkeypatch.setattr(SimpleRateThrottle, "cache", LocMemCache("proposals", {}))
+    SimpleRateThrottle.cache.clear()
