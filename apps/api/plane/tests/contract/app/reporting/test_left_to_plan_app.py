@@ -544,8 +544,7 @@ def test_two_hundred_lines_take_as_many_queries_as_two(admin, web, bakery, ana, 
     book(ana, dec(16), dec(16), 1, design)
     before = [count(path) for path in paths]
     Service.objects.bulk_create(
-        Service(budget=design.budget, name=f"Line {number}", quantity=5, price=10)
-        for number in range(200)
+        Service(budget=design.budget, name=f"Line {number}", quantity=5, price=10) for number in range(200)
     )
     for line in Service.objects.filter(name__startswith="Line")[:20]:
         book(ana, dec(16), dec(16), 1, line)

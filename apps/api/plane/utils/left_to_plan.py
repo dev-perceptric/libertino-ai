@@ -31,6 +31,11 @@ AHEAD = timedelta(days=14)
 FAR = date.max
 
 
+def sees_every_maybe(access) -> bool:
+    """An admin can hide bookings that aren't certain. A sum over some of them would be wrong, so it's left out."""
+    return access.settings.shows_maybe or access.is_admin
+
+
 @dataclass
 class Booked:
     """What bookings take, in minutes. ``placeholders`` are the ones who still have to become a person."""

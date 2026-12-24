@@ -53,6 +53,8 @@ from django.utils import timezone
 
 # Module imports
 from plane.db.models import (
+    Budget,
+    BudgetState,
     ClientWorkItem,
     Issue,
     IssueAssignee,
@@ -69,6 +71,7 @@ from plane.utils.budget import approved_time
 from plane.utils.client_portal import person_name
 from plane.utils.dashboard import ChartData
 from plane.utils.modules import modules_on
+from plane.utils.money import Money
 from plane.utils.reporting.clients import with_client
 from plane.utils.reporting.catalog import CHOICES, SOURCES, TIME_GROUPS
 from plane.utils.reporting.definition import NO_ACCESS
@@ -79,7 +82,13 @@ from plane.utils.reporting.periods import (
     period_days,
     week_of,
 )
-from plane.utils.time_tracking import IS_BILLED, ProjectClients, is_workspace_admin, team_project_ids
+from plane.utils.time_tracking import (
+    IS_BILLED,
+    ProjectClients,
+    entries_with_client,
+    is_workspace_admin,
+    team_project_ids,
+)
 
 # More lowest rows than this don't fit on a page
 MAX_ROWS = 50_000
@@ -127,6 +136,28 @@ class Reader:
     @cached_property
     def clients(self):
         return ProjectClients(self.workspace.slug)
+
+    @cached_property
+    def money(self) -> Money:
+        return Money(self.user, self.workspace.slug)
+
+    def money_budgets(self):
+        """The budgets whose amounts this person sees. Fewer than they can open: those also show hours only."""
+        budgets = Budget.objects.filter(workspace=self.workspace).exclude(state=BudgetState.PROPOSED)
+        if self.money.sees_all:
+            return budgets
+        return budgets.filter(owner=self.user) if self.money.sees_some else budgets.none()
+
+    def entries(self, first, last):
+        """The time this person can read, with the client it's for, as on the Time page."""
+        entries = entries_with_client(self.workspace.slug).filter(date__gte=first, date__lte=last)
+        return entries if self.hours_projects is None else entries.filter(project_id__in=self.hours_projects)
+
+    def scope(self, projects=None) -> dict:
+        """How many of the workspace's projects they see. Without ``projects``: those whose hours they read."""
+        ids = set(Project.objects.filter(workspace=self.workspace).values_list("id", flat=True))
+        seen = self.hours_projects if projects is None else projects
+        return {"seen": len(ids if seen is None else ids & seen), "all": len(ids)}
 
     @cached_property
     def waiting_ids(self):
