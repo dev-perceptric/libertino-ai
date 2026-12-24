@@ -23,6 +23,7 @@ from plane.utils.openapi.decorators import record_docs
 from plane.utils.planning.errors import BookingError
 from plane.utils.planning.saver import BookingSaver
 
+ADDS_PEOPLE = "Someone here isn't on this project yet. Send add_people to add them to it."
 BOOKING = Shape(
     *("id", "version", "project_id", "user_id", "placeholder_id", "first_day", "last_day", "divide", "minutes"),
     "is_firm",
@@ -58,6 +59,13 @@ class BookingView(KeyView):
     """The app answers a change with a part of the plan, this with the bookings themselves."""
 
     shape = BOOKING
+    http_method_names = READ_ONLY
+
+    def handle_exception(self, exc):
+        if isinstance(exc, BookingError) and exc.extra.get("code") == "adds_people":
+            # The app asks with the name of the project, which can be a private one
+            exc = BookingError(ADDS_PEOPLE, exc.status, code="adds_people")
+        return super().handle_exception(exc)
 
     @staticmethod
     def saver(request, slug) -> BookingSaver:

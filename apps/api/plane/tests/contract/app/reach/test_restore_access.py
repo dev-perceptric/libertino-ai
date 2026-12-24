@@ -117,7 +117,8 @@ def test_a_booking_in_a_private_project(admin, person, everything):
     admin.ok("delete", f"bookings/{booking.id}/?version={booking.stamp}")
     runs = person(projects=[everything.shop], project_role=20, name="Rosa")
     assert types_of(runs) == set()
-    assert runs.call("post", f"deleted/{booking.id}/restore/").status_code == 404
+    [row] = admin.ok("get", "deleted/")["results"]
+    assert runs.call("post", f"deleted/{row['id']}/restore/").status_code == 404
 
 
 def test_a_deal_that_changed_hands(admin, gone, mia, noor):

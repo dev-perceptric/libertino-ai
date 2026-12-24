@@ -286,7 +286,9 @@ def test_nobody_is_mailed_or_let_in(monkeypatch, key, everything, bodies):
 def test_a_booking_doesnt_add_someone_to_a_project_unasked(key, everything, bodies, person):
     outsider = person(name="Lea")
     body = {**bodies()["bookings"], "user_ids": [str(outsider.user.id)]}
-    assert key.call("post", "bookings/", body).status_code == 409
+    response = key.call("post", "bookings/", body)
+    assert (response.status_code, response.data["code"]) == (409, "adds_people")
+    assert "Shop" not in response.data["error"]
     assert not ProjectMember.objects.filter(member=outsider.user).exists()
 
 

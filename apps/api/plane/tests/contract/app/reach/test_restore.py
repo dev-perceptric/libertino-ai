@@ -43,8 +43,6 @@ pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 def row_of(person, record_type, record_id):
     rows = person.ok("get", f"deleted/?type={record_type}")["results"]
     model = apps.get_model("db", "DeletedRecord")
-    if record_type == "booking":
-        return next(row for row in rows if row["id"] == str(record_id))
     kept = model.objects.filter(record_type=record_type, record_id=record_id).latest("created_at")
     return next(row for row in rows if row["id"] == str(kept.id))
 
@@ -306,17 +304,31 @@ def test_a_booking_that_was_undone_isnt_deleted(admin, ws, everything):
     assert admin.ok("get", "deleted/?type=booking")["results"] == []
 
 
+def test_undo_takes_it_off_the_list(admin, everything):
+    admin.ok("delete", f"bookings/{everything.booking.id}/?version={everything.booking.stamp}")
+    row = row_of(admin, "booking", everything.booking.id)
+    admin.ok("post", "plan/undo/", {"change_id": str(PlanChange.objects.latest("created_at").id)})
+    assert admin.ok("get", "deleted/")["results"] == []
+    assert admin.call("post", f"deleted/{row['id']}/restore/").status_code == 404
+
+
+def test_a_booking_of_someone_who_left_the_project(admin, everything):
+    admin.ok("delete", f"bookings/{everything.booking.id}/?version={everything.booking.stamp}")
+    everything.shop.project_projectmember.filter(member=everything.person).update(is_active=False)
+    assert refusal(admin, "booking", everything.booking.id) == ("Mia Diaz isn't on Shop anymore. Add them there first.")
+
+
 def test_after_30_days(admin, riverside, everything):
     admin.ok("delete", f"clients/{riverside.id}/")
     admin.ok("delete", f"bookings/{everything.booking.id}/?version={everything.booking.stamp}")
-    row = row_of(admin, "client", riverside.id)
+    rows = [row_of(admin, "client", riverside.id), row_of(admin, "booking", everything.booking.id)]
     long_ago = timezone.now() - timedelta(days=30, minutes=1)
     ClientCompany.all_objects.filter(pk=riverside.id).update(deleted_at=long_ago)
     apps.get_model("db", "DeletedRecord").objects.update(created_at=long_ago)
     Booking.all_objects.filter(pk=everything.booking.id).update(deleted_at=long_ago)
     assert admin.ok("get", "deleted/") == {"results": [], "total": 0}
-    for row_id in (row["id"], everything.booking.id):
-        assert admin.call("post", f"deleted/{row_id}/restore/").status_code == 404
+    for row in rows:
+        assert admin.call("post", f"deleted/{row['id']}/restore/").status_code == 404
 
 
 def test_a_restore_is_an_event(admin, told, riverside):
