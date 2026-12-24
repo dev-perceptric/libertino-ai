@@ -1,5 +1,6 @@
 # Libertino (Plane fork) on the OVH server, at /docker/libertino. Installed by infra/plane/apply.sh.
-# Traefik (host network, Let's Encrypt) routes libertino.chat to the proxy, which serves the homepage and Plane.
+# Traefik (host network, Let's Encrypt) routes libertino.chat and app.libertino.chat to the proxy, which serves the
+# homepage at the first and Plane at the second. Until APP_HOST is set, libertino.chat has both.
 # The autodeploy container pulls :latest every 5 minutes and restarts what changed.
 # Secrets come from /docker/libertino/.env (mode 600), written by apply.sh. Never put them in this file.
 name: libertino
@@ -33,8 +34,10 @@ x-s3-env: &s3-env
   FILE_SIZE_LIMIT: "10485760"
 
 x-app-env: &app-env
-  WEB_URL: https://libertino.chat
-  CORS_ALLOWED_ORIGINS: https://libertino.chat
+  WEB_URL: https://${APP_HOST:-libertino.chat}
+  CORS_ALLOWED_ORIGINS: https://${APP_HOST:-libertino.chat}
+  # Where the app used to be. Links to it are still links into the app.
+  PREVIOUS_WEB_URLS: https://libertino.chat
   DEBUG: "0"
   GUNICORN_WORKERS: "2"
   SECRET_KEY: ${SECRET_KEY}
@@ -71,6 +74,8 @@ services:
     restart: unless-stopped
     mem_limit: 128m
     depends_on: [web, api, space, admin, live]
+    environment:
+      APP_HOST: ${APP_HOST:-}
     labels:
       traefik.enable: "true"
       traefik.docker.network: libertino_default
@@ -79,6 +84,12 @@ services:
       traefik.http.routers.libertino-web.tls: "true"
       traefik.http.routers.libertino-web.tls.certresolver: letsencrypt
       traefik.http.routers.libertino-web.service: libertino-web
+      # A router of its own, so that trouble with its certificate never touches the one of libertino.chat
+      traefik.http.routers.libertino-app.rule: Host(`app.libertino.chat`)
+      traefik.http.routers.libertino-app.entrypoints: websecure
+      traefik.http.routers.libertino-app.tls: "true"
+      traefik.http.routers.libertino-app.tls.certresolver: letsencrypt
+      traefik.http.routers.libertino-app.service: libertino-web
       # www and the old api address send people to the main address.
       traefik.http.routers.libertino-www.rule: Host(`www.libertino.chat`) || Host(`api.libertino.chat`)
       traefik.http.routers.libertino-www.entrypoints: websecure

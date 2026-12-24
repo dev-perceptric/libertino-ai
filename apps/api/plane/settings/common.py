@@ -534,6 +534,8 @@ LIVE_SERVER_SECRET_KEY = os.environ.get("LIVE_SERVER_SECRET_KEY")
 
 # WEB URL
 WEB_URL = os.environ.get("WEB_URL")
+# Addresses the app had before, separated by commas. Saved texts still link there.
+PREVIOUS_WEB_URLS = [url.strip() for url in os.environ.get("PREVIOUS_WEB_URLS", "").split(",") if url.strip()]
 
 HARD_DELETE_AFTER_DAYS = int(os.environ.get("HARD_DELETE_AFTER_DAYS", 60))
 

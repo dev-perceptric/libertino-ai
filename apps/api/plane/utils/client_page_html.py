@@ -116,7 +116,7 @@ def _name_people(soup, workspace_id):
 
 
 def _app_hosts():
-    urls = (settings.WEB_URL, settings.APP_BASE_URL)
+    urls = (settings.WEB_URL, settings.APP_BASE_URL, *settings.PREVIOUS_WEB_URLS)
     return {urlsplit(url).hostname for url in urls if url}
 
 

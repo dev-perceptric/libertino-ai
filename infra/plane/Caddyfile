@@ -1,4 +1,7 @@
 # Libertino's proxy. Traefik terminates HTTPS and forwards plain HTTP here.
+#
+# APP_HOST is the app's own address, such as app.libertino.chat. With it, every other address shows only the
+# homepage and sends links into the app over there. Without it, one address has both the homepage and the app.
 {
 	admin off
 	auto_https off
@@ -15,12 +18,13 @@
 	encode zstd gzip
 
 	route {
-		# The homepage: "/" with no query string, for visitors without a Plane session.
-		# Signed-in people (session-id cookie) and auth redirects (they carry a query string) go to the app.
+		# "/" is the homepage, also when an ad or a social network adds something to the link. Only what the app
+		# itself adds, on the way to and from signing in, makes it a page of the app. With one address for both,
+		# whoever is signed in (session-id cookie) goes to the app too.
 		@home {
 			path /
-			not header_regexp Cookie (^|;\s*)session-id=
-			expression {http.request.uri.query} == ""
+			not expression {http.request.uri.query}.matches("(^|&)(signin|next_path|error_code|error_message|success|email|invitation_id|slug|token)=")
+			expression `"{$APP_HOST}" != "" ? {http.request.host} != "{$APP_HOST}" : !header_regexp("Cookie", "(^|;\\s*)session-id=")`
 		}
 		handle @home {
 			root * /srv/site
@@ -35,6 +39,14 @@
 			header Cache-Control "no-cache"
 			file_server
 		}
+
+		# Webhooks, API clients and pictures in sent emails don't all follow a redirect, so those still work at the
+		# old address.
+		@moved {
+			expression `"{$APP_HOST}" != "" && {http.request.host} != "{$APP_HOST}"`
+			not path /api/* /auth/* /static/* /uploads* /live/*
+		}
+		redir @moved https://{$APP_HOST}{uri} temporary
 
 		redir /spaces /spaces/ permanent
 		redir /god-mode /god-mode/ permanent

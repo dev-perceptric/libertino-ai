@@ -12,6 +12,16 @@ BACKUPS=/var/backups/libertino
 COMPOSE=(docker compose -p libertino -f "$APP/docker-compose.yml")
 log() { echo "== $*"; }
 
+# The app's own address. It has to lead to this server before anything changes, or nobody could open the app.
+APP_HOST=app.libertino.chat
+address() { getent ahostsv4 "$1" | awk 'NR==1 {print $1}' || true; }
+if [ -z "$(address "$APP_HOST")" ] || [ "$(address "$APP_HOST")" != "$(address libertino.chat)" ]; then
+	echo "$APP_HOST doesn't lead to this server yet. Nothing was changed."
+	echo "Add this DNS record in Cloudflare, wait a few minutes and run this again:"
+	echo "  type A, name app, content $(address libertino.chat), proxy off (DNS only)"
+	exit 1
+fi
+
 mkdir -p "$BACKUPS" && chmod 700 "$BACKUPS"
 
 # 1. Pull the new images first, so nothing is stopped if a pull fails.
@@ -76,7 +86,25 @@ for i in $(seq 1 90); do
 	sleep 5
 done
 
-# 5. First admin, made here so nobody else can claim /god-mode. The login is kept in admin-login.txt (mode 600).
+# 5. The app moves to its own address once that has a certificate. Until then libertino.chat keeps both.
+if ! grep -q '^APP_HOST=' secrets.env; then
+	log "waiting for the certificate of $APP_HOST"
+	for i in $(seq 1 36); do
+		if curl -fsS -m 10 -o /dev/null "https://$APP_HOST/api/instances/" 2>/dev/null; then break; fi
+		[ "$i" = 36 ] && { echo "No certificate after 3 minutes. The app still works at libertino.chat. Run this again later."; exit 1; }
+		sleep 5
+	done
+	echo "APP_HOST=$APP_HOST" >> secrets.env
+	cp secrets.env .env
+	"${COMPOSE[@]}" up -d --remove-orphans
+	for i in $(seq 1 60); do
+		if curl -fsS -m 10 -o /dev/null "https://$APP_HOST/api/instances/" 2>/dev/null; then log "the app is at https://$APP_HOST"; break; fi
+		[ "$i" = 60 ] && { "${COMPOSE[@]}" ps; "${COMPOSE[@]}" logs --tail 80 proxy api; exit 1; }
+		sleep 5
+	done
+fi
+
+# 6. First admin, made here so nobody else can claim /god-mode. The login is kept in admin-login.txt (mode 600).
 if [ ! -f admin-login.txt ]; then
 	pw="Lb-$(openssl rand -hex 12)"
 	out=$("${COMPOSE[@]}" exec -T -e ADMIN_PW="$pw" api python manage.py shell -c '
@@ -108,7 +136,7 @@ else:
 	"${COMPOSE[@]}" exec -T api python manage.py clear_cache >/dev/null
 fi
 
-# 6. Nightly database backup, 14 days kept.
+# 7. Nightly database backup, 14 days kept.
 cat > /usr/local/sbin/libertino-plane-backup <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail

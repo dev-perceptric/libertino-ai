@@ -185,6 +185,12 @@ class TestLinks:
     def test_other_websites_and_public_links_stay(self, read, href):
         assert f'href="{href}"' in read(f'<p><a href="{href}">Look</a></p>')
 
+    def test_links_to_the_apps_old_address_are_links_into_the_app(self, read, settings):
+        settings.PREVIOUS_WEB_URLS = ["https://libertino.test"]
+        assert read('<p><a href="https://libertino.test/northside/browse/WEB-9/">Look</a></p>') == "<p>Look</p>"
+        link = '<a href="https://libertino.test/portal/northside/">Look</a>'
+        assert 'href="/portal/northside"' in read(f"<p>{link}</p>")
+
     def test_links_into_their_own_portal_stay(self, read, web, acme):
         _, item = _work(web, acme)
         home = "/portal/northside"
