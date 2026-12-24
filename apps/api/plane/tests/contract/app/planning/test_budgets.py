@@ -165,7 +165,7 @@ class TestFinishing:
     def test_opening_it_again_does_not_bring_them_back(self, boss, budget, line, book):
         book(service=line, first=jan(11), last=jan(15))
         finish(boss, budget, remove_bookings=True)
-        assert boss.call("post", f"budgets/{budget['id']}/reopen/").status_code == 200
+        assert boss.ok("patch", f"budgets/{budget['id']}/", {"state": "active"})["state"] == "active"
         assert days_of() == []
 
     def test_planning_off(self, ws, boss, budget, line, book):

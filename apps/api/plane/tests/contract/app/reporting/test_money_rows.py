@@ -119,9 +119,9 @@ def make(ws, admin, item, clock):
 
 def add(book, day, minutes, **fields):
     line = book.line
-    values = {"minutes": minutes, "billable_minutes": minutes, "service": line, "date": day, **fields}
+    values = {"minutes": minutes, "billable_minutes": minutes, "service": line, "date": day, "user": book.admin.user}
     return TimeEntry.objects.create(
-        user=book.admin.user, project=book.item.project, workspace=line.budget.workspace, **values
+        project=book.item.project, workspace=line.budget.workspace, **{**values, **fields}
     )
 
 

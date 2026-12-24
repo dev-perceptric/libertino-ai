@@ -15,7 +15,7 @@ def test_examples(admin, agency_with_costs, person, log):
         out[f"chart {m}/{s}"] = admin.ok("get", f"dashboards/chart/?measure={m}&split={s}&{d}")
     for m in ("cost", "profit"):
         body = {"measure": m, "split": "client", "key": str(agency_with_costs.bakery.id), "period": "custom",
-                "start": "2026-12-01", "end": "2026-12-31"}
+                "start": "2026-12-01", "end": "2026-12-31", "today": "2026-12-31"}
         out[f"records {m}"] = admin.ok("post", "dashboards/chart/records/", body)
     for k in ("profit", "client_profit"):
         out[f"question {k}"] = admin.ok("get", f"reports/questions/{k}/?{d}")

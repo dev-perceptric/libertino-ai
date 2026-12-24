@@ -89,22 +89,31 @@ def people_cost(rows, first: date | None = None, last: date | None = None) -> Pe
 def entry_costs(entries) -> dict[UUID, tuple[str, Decimal]]:
     """What each of these entries cost, by id: its currency and the amount. One without a cost is left out.
 
-    It reads all the time on a line, in a retainer all of one month, and shares what that came to. So any part of
-    the entries adds up to what the budget shows. Time on no line is shared per person and month.
+    It adds up all the time on a line, in a retainer all of one month, and shares what that came to. So any part of
+    the entries adds up to what the budget shows. Time on no line is shared per person and month. Of a one-off budget
+    only the days that were asked for are read one by one.
     """
-    wanted, lines, people, days = set(), set(), set(), []
+    wanted, lines, people, days, on_lines = set(), set(), set(), [], []
     for entry_id, line_id, person_id, workspace_id, day in entries.order_by().values_list(
         "id", "service_id", "user_id", "workspace_id", "date"
     ):
         wanted.add(entry_id)
         if line_id:
             lines.add(line_id)
+            on_lines.append(day)
         else:
             people.add((workspace_id, person_id))
             days.append(day)
     if not wanted:
         return {}
-    together = Q(service_id__in=lines)
+    retainers = _retainer_of(lines)
+    one_offs = [line_id for line_id in lines if line_id not in retainers]
+    groups = defaultdict(list)
+    together = Q(service_id__in=list(retainers))
+    if one_offs:
+        first, last = min(on_lines), max(on_lines)
+        together |= Q(service_id__in=one_offs, date__range=(first, last))
+        groups.update(_in_one_piece(one_offs, date__lt=first))
     if people:
         together |= Q(
             service__isnull=True,
@@ -113,8 +122,7 @@ def entry_costs(entries) -> dict[UUID, tuple[str, Decimal]]:
             date__gte=min(days).replace(day=1),
             date__lt=_next_month(max(days)),
         )
-    month_of = _months_of(lines)
-    groups = defaultdict(list)
+    month_of = _months_of(retainers)
     rows = with_hourly_cost(live_time().filter(together)).order_by("date", "created_at", "id")
     for entry_id, line_id, person_id, workspace_id, day, minutes, hourly, currency in rows.values_list(
         "id", "service_id", "user_id", "workspace_id", "date", "minutes", "hourly", "hourly_currency"
@@ -123,6 +131,9 @@ def entry_costs(entries) -> dict[UUID, tuple[str, Decimal]]:
             continue
         place = (line_id, month_of(line_id, day)) if line_id else (workspace_id, person_id, day.year, day.month)
         groups[place, currency].append((entry_id, minutes * hourly))
+    if one_offs:
+        for key, parts in _in_one_piece(one_offs, date__gt=last).items():
+            groups[key] += parts
     costs = {}
     for (_, currency), parts in groups.items():
         whole = round_money(sum(cost for _, cost in parts) / 60, currency)
@@ -137,11 +148,25 @@ def _next_month(day: date) -> date:
     return date(day.year + day.month // 12, day.month % 12 + 1, 1)
 
 
-def _months_of(line_ids):
-    """Answers a function that says which month of its retainer a day on a line is in. None on a one-off budget."""
-    retainers = dict(
-        Service.objects.filter(id__in=line_ids, budget__kind=BudgetKind.RETAINER).values_list("id", "budget_id")
+def _in_one_piece(line_ids, **on) -> dict:
+    """What the time on these days came to, for each line and currency. As one entry without an id."""
+    rows = (
+        with_hourly_cost(live_time().filter(service_id__in=line_ids, **on))
+        .order_by()
+        .values_list("service_id", "hourly_currency")
+        .annotate(cost=Sum(F("minutes") * F("hourly")))
     )
+    return {((line_id, None), currency): [(None, cost)] for line_id, currency, cost in rows if currency}
+
+
+def _retainer_of(line_ids) -> dict:
+    """The budget of each line that's in a retainer."""
+    rows = Service.objects.filter(id__in=line_ids, budget__kind=BudgetKind.RETAINER)
+    return dict(rows.values_list("id", "budget_id"))
+
+
+def _months_of(retainers):
+    """Answers a function that says which month of its retainer a day on a line is in. None on a one-off budget."""
     periods = defaultdict(list)
     if retainers:
         live = BudgetPeriod.objects.filter(budget_id__in=set(retainers.values())).exclude(state=PeriodState.SKIPPED)

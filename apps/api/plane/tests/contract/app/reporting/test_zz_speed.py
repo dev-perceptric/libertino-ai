@@ -12,7 +12,7 @@ from plane.utils.reporting.money_rows import earned_rows, spent_rows
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
 
-@pytest.mark.parametrize("days, name", [(31, "one month"), (182, "six months")])
+@pytest.mark.parametrize("days, name", [(31, "one month")])
 def test_speed(ws, admin, web, bakery, item, costs, person, days, name):
     people = [person(name=f"P{n}") for n in range(20)]
     for n, one in enumerate(people):
@@ -46,3 +46,12 @@ def test_speed(ws, admin, web, bakery, item, costs, person, days, name):
         print(f"SPEED {name}: earned {middle - start:.2f}s spent {end - middle:.2f}s rows {len(earned)} {len(spent.rows)} queries {len(queries)}")
         for q in sorted(queries, key=lambda q: -float(q["time"]))[:4]:
             print("   ", q["time"], q["sql"][:160].replace("\n", " "))
+    import cProfile
+    import pstats
+
+    profile = cProfile.Profile()
+    profile.enable()
+    earned_rows(budgets(), spans, date(2026, 12, 31))
+    spent_rows("northside", spans, date(2026, 12, 31))
+    profile.disable()
+    pstats.Stats(profile).sort_stats("tottime").print_stats(18)

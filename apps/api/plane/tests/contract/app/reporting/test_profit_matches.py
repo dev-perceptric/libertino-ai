@@ -21,7 +21,7 @@ from plane.tests.contract.app.reporting.test_money_rows import (  # noqa: F401
     make,
 )
 from plane.utils.budget_periods import retainer_periods
-from plane.utils.reporting.money_rows import cells, earned_rows, profit_of, spent_rows
+from plane.utils.reporting.money_rows import cells, earned_rows, months, profit_of, spent_rows
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -150,3 +150,14 @@ class TestPeople:
         self.work(book, admin)
         asked = self.matches(admin)
         assert (asked["earned"], asked["people_cost"]) == ("50.00", "157.50")
+
+
+@pytest.mark.parametrize("name", LINES)
+def test_a_month_on_its_own_says_the_same(build, admin, costs, name):
+    """What was before it and after it still counts for where the cents go, though it isn't read one by one."""
+    build(name)
+    costs(admin, "33.33")
+    spans = months(date(2027, 1, 31), 8)
+    together = by_span(spans)
+    for number, span in enumerate(spans):
+        assert by_span([span]).get(0) == together.get(number), span

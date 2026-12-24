@@ -13,12 +13,10 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from decimal import Decimal
-from itertools import groupby
-from operator import itemgetter
 from uuid import UUID
 
 # Django imports
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Max, Q, Sum
 
 # Module imports
 from plane.db.models import (
@@ -245,8 +243,9 @@ def _one_off(budgets, spans, today, bought):
         or line.billing == Billing.HOURS
         and (line_id in invoiced_now or _stopped_in(spans, budgets[line.budget_id], today))
     }
-    entries = _time_of(needed)
-    held = _held(needed | {line.id for line in lines.values() if line.billing == Billing.FIXED})
+    held = Held(needed | {line.id for line in lines.values() if line.billing == Billing.FIXED})
+    # What was invoiced is on the entries, so of those lines each one counts
+    entries = _time_of(needed & held.lines) | _time_of(needed - held.lines, days)
     for line_id, line in lines.items():
         line.budget = budgets[line.budget_id]
         is_hours = line.billing == Billing.HOURS
@@ -288,7 +287,7 @@ def _retainers(budgets, spans, today, bought):
                     if sums.is_cost:
                         yield from bought.rows(month.budget, spans, today, sums.line.id, month.period)
     extra_ids = {sums.line.id for sums in asked if sums.extra_before}
-    entries, held = _time_of(extra_ids), _held(extra_ids)
+    entries, held = _time_of(extra_ids), Held(extra_ids)
     for sums in asked:
         rows, loose = [], []
         if sums.extra_before:
@@ -460,25 +459,47 @@ def cells(earned, spent: Spent, key_of) -> dict:
     return dict(parts)
 
 
-def _time_of(line_ids) -> dict:
-    """The approved time of each line in order: ``(day, id, worked, billed)``."""
+def _time_of(line_ids, days=None) -> dict:
+    """The approved time of each line in order: ``(day, id, worked, billed)``.
+
+    With ``days``, a first and a last one, all time before them is one row without an id, and so is all time after.
+    """
     if not line_ids:
         return {}
-    rows = live_time().filter(approved_time(), service__in=line_ids).order_by("service_id", "date", "created_at", "id")
-    rows = rows.values_list("service_id", "date", "id", "minutes", "billable_minutes")
-    return {line_id: [row[1:] for row in found] for line_id, found in groupby(rows, key=itemgetter(0))}
-
-
-def _held(line_ids):
-    """What invoices took of these lines. Ask for one with its entries, or for one month of a retainer."""
     found = defaultdict(list)
-    if line_ids:
-        names = ("entry_id", "line__invoice_id", "line__invoice__date")
-        for line_id, *row in taken_rows(line_ids, *names):
+    time = live_time().filter(approved_time(), service__in=line_ids)
+    names = ("service_id", "date", "id", "minutes", "billable_minutes")
+    inside = time.filter(date__range=days) if days else time
+    parts = [inside.order_by("service_id", "date", "created_at", "id").values_list(*names)]
+    if days:
+        for place, outside in ((0, {"date__lt": days[0]}), (2, {"date__gt": days[1]})):
+            sums = time.filter(**outside).order_by().values("service_id")
+            sums = sums.annotate(Max("date"), Sum("minutes"), Sum("billable_minutes"))
+            rows = sums.values_list("service_id", "date__max", "minutes__sum", "billable_minutes__sum")
+            parts.insert(place, [(line_id, day, None, *minutes) for line_id, day, *minutes in rows])
+    for part in parts:
+        for line_id, *row in part:
             found[line_id].append(row)
+    return dict(found)
 
-    def of(line_id, entries, month=None):
-        on_entries, loose, parts = {}, [], found.get(line_id, [])
+
+class Held:
+    """What invoices took of these lines. Ask for one with its entries, or for one month of a retainer."""
+
+    def __init__(self, line_ids):
+        self._found = defaultdict(list)
+        if line_ids:
+            names = ("entry_id", "line__invoice_id", "line__invoice__date")
+            for line_id, *row in taken_rows(line_ids, *names):
+                self._found[line_id].append(row)
+
+    @property
+    def lines(self) -> set:
+        """The ones that were invoiced."""
+        return set(self._found)
+
+    def __call__(self, line_id, entries, month=None):
+        on_entries, loose, parts = {}, [], self._found.get(line_id, [])
         # Most lines were never invoiced by the hour
         entry_ids = {entry_id for _, entry_id, *_ in entries} if parts else ()
         if month:
@@ -492,5 +513,3 @@ def _held(line_ids):
             elif day:
                 loose.append((day, invoice_id, part.amount))
         return [row[-1] for row in parts], on_entries, loose
-
-    return of
