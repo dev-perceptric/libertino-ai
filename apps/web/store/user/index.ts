@@ -16,6 +16,8 @@ import { UserPermissionStore } from "@/store/user/base-permissions.store";
 // services
 import { AuthService } from "@/services/auth.service";
 import { UserService } from "@/services/user.service";
+// lib
+import { setLastWorkspace } from "@/lib/early-requests";
 // stores
 import type { IAccountStore } from "@/store/user/account.store";
 import type { IUserProfileStore } from "@/store/user/profile.store";
@@ -127,12 +129,14 @@ export class UserStore implements IUserStore {
           this.isLoading = false;
           this.isAuthenticated = true;
         });
-      } else
+      } else {
+        setLastWorkspace(undefined);
         runInAction(() => {
           this.data = user;
           this.isLoading = false;
           this.isAuthenticated = false;
         });
+      }
       return user;
     } catch (error) {
       runInAction(() => {
@@ -262,6 +266,7 @@ export class UserStore implements IUserStore {
    */
   signOut = async (): Promise<void> => {
     await this.authService.signOut(API_BASE_URL);
+    setLastWorkspace(undefined);
     this.store.resetOnSignOut();
   };
 

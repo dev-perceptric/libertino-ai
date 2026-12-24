@@ -23,6 +23,7 @@ import type { Route } from "./+types/root";
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
 // lib
+import { EARLY_REQUESTS_SCRIPT } from "@/lib/early-requests";
 import { isStaleAssetError, recoverFromStaleAsset } from "@/lib/stale-asset-error";
 // local
 import { CustomErrorComponent } from "./error";
@@ -70,6 +71,8 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta name="apple-mobile-web-app-title" content={SITE_NAME} />
         <meta name="format-detection" content="telephone=no" />
         <meta name="mobile-web-app-capable" content="yes" />
+        {/* oxlint-disable-next-line react/no-danger -- our own text, nothing from outside in it */}
+        {import.meta.env.PROD && <script dangerouslySetInnerHTML={{ __html: EARLY_REQUESTS_SCRIPT }} />}
         <Meta />
         <Links />
       </head>

@@ -6,6 +6,7 @@
 
 import { matchRoutes } from "react-router";
 import type { RouteObject } from "react-router";
+import { getLastWorkspace } from "./early-requests";
 
 type ManifestRoute = {
   id: string;
@@ -14,6 +15,7 @@ type ManifestRoute = {
   index?: boolean;
   module: string;
   imports?: string[];
+  clientMiddlewareModule?: string;
 };
 
 declare global {
@@ -38,7 +40,8 @@ export const routeFiles = (routes: Record<string, ManifestRoute>, pathname: stri
   const matches = matchRoutes(tree(""), pathname) ?? [];
   const files = matches.flatMap(({ route }) => {
     const entry = route.id ? routes[route.id] : undefined;
-    return entry ? [entry.module].concat(entry.imports ?? []) : [];
+    if (!entry) return [];
+    return [entry.module].concat(entry.imports ?? [], entry.clientMiddlewareModule ?? []);
   });
   return [...new Set(files)];
 };
@@ -47,7 +50,12 @@ export const routeFiles = (routes: Record<string, ManifestRoute>, pathname: stri
 export const preloadFirstPage = () => {
   const routes = window.__reactRouterManifest?.routes;
   if (!routes) return;
-  for (const href of routeFiles(routes, window.location.pathname)) {
+  const { pathname, search } = window.location;
+  const files = routeFiles(routes, pathname);
+  // "/" sends whoever is signed in on to their workspace
+  const lastWorkspace = pathname === "/" && !search.includes("next_path=") ? getLastWorkspace() : null;
+  if (lastWorkspace) files.push(...routeFiles(routes, `/${lastWorkspace}`));
+  for (const href of new Set(files)) {
     const link = document.createElement("link");
     link.rel = "modulepreload";
     link.href = href;

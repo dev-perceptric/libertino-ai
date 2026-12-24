@@ -14,7 +14,13 @@ const ROUTES = {
   root: { id: "root", path: "", module: "/root.js", imports: ["/shared.js"] },
   layout: { id: "layout", parentId: "root", module: "/layout.js", imports: ["/shared.js", "/store.js"] },
   home: { id: "home", parentId: "layout", index: true, module: "/home.js" },
-  workspace: { id: "workspace", parentId: "layout", path: ":workspaceSlug", module: "/workspace.js" },
+  workspace: {
+    id: "workspace",
+    parentId: "layout",
+    path: ":workspaceSlug",
+    module: "/workspace.js",
+    clientMiddlewareModule: "/guard.js",
+  },
   deals: { id: "deals", parentId: "workspace", path: "deals", module: "/deals.js", imports: ["/store.js"] },
   invoices: { id: "invoices", parentId: "workspace", path: "invoices", module: "/invoices.js" },
 };
@@ -26,6 +32,7 @@ test("lists the page with its layouts, each file once", () => {
     "/layout.js",
     "/store.js",
     "/workspace.js",
+    "/guard.js",
     "/deals.js",
   ]);
 });

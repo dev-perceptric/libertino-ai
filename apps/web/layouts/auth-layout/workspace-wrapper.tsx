@@ -5,6 +5,7 @@
  */
 
 import type { ReactNode } from "react";
+import { useEffect } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -38,6 +39,8 @@ import { useProjectState } from "@/hooks/store/use-project-state";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { usePlatformOS } from "@/hooks/use-platform-os";
+// lib
+import { setLastWorkspace } from "@/lib/early-requests";
 
 interface IWorkspaceAuthWrapper {
   children: ReactNode;
@@ -69,6 +72,11 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
   const currentWorkspace =
     (allWorkspaces && allWorkspaces.find((workspace) => workspace?.slug === workspaceSlug)) || undefined;
   const currentWorkspaceInfo = workspaceSlug && workspaceInfoBySlug(workspaceSlug.toString());
+  const currentSlug = currentWorkspace?.slug;
+
+  useEffect(() => {
+    if (currentSlug) setLastWorkspace(currentSlug);
+  }, [currentSlug]);
 
   // fetching user workspace information
   useSWR(

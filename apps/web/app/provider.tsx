@@ -4,21 +4,18 @@
  * See the LICENSE file for details.
  */
 
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { SWRConfig } from "swr";
 // Plane Imports
 import { WEB_SWR_CONFIG } from "@plane/constants";
 import { TranslationProvider } from "@plane/i18n";
 import { PlaneToastProvider } from "@plane/blocks/toast";
+// lib
+import AppProgressBar from "@/lib/b-progress/AppProgressBar";
 // mobx store provider
 import { StoreProvider } from "@/lib/store-context";
 import InstanceWrapper from "@/lib/wrappers/instance-wrapper";
 import StoreWrapper from "@/lib/wrappers/store-wrapper";
-
-// lazy imports
-const AppProgressBar = lazy(function AppProgressBar() {
-  return import("@/lib/b-progress/AppProgressBar");
-});
 
 export interface IAppProvider {
   children: React.ReactNode;
