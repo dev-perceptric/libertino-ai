@@ -123,11 +123,12 @@ class BookingSaver:
         self._allow(rows)
         if repeat and target.series:
             raise BookingError("This booking repeats already.")
-        if values.get("service_id", target.service_id) == target.service_id:
-            # Nothing new, also when this person can't open the budget
-            values = {name: value for name, value in values.items() if name != "service_id"}
-        self._look_up(values)
+        # The line it has already is fine, also when this person can't open the budget
+        is_same_line = values.get("service_id") == target.service_id
+        self._look_up({name: value for name, value in values.items() if name != "service_id" or not is_same_line})
         self._set(target, values)
+        if "service_id" not in values:
+            self._pick_line_again(target)
         self._check_line(target)
         if not repeat and not differs(self.writer.before(target), target):
             return Saved([target])
@@ -411,6 +412,17 @@ class BookingSaver:
             self.writer.remember(line)
             for row in bookings:
                 row.service_id = line.id
+
+    def _pick_line_again(self, booking) -> None:
+        """It got other work, and nobody said which line that's on."""
+        before = self.writer.before(booking)
+        if not differs(before, booking, ["project_id", "issue_id"]):
+            return
+        self.writer.attach([booking])
+        line = self.lines.pick_again(before, booking.project_id, booking.issue, booking.first_day)
+        if line:
+            self.writer.remember(line)
+        booking.service_id = line.id if line else None
 
     def _check_line(self, booking) -> None:
         """A line that closed since can stay, as long as the work is still for the same client."""

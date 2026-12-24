@@ -43,7 +43,8 @@
       "empty": "Tout ce que vous avez vendu a quelqu’un dessus.",
       "empty_filter": "Il ne reste rien à planifier ici.",
       "show_more": "Afficher plus",
-      "failed": "Nous n’avons pas pu charger ce qui reste à planifier"
+      "failed": "Nous n’avons pas pu charger ce qui reste à planifier",
+      "no_budgets": "Il n’y a pas encore de budget à planifier. Dès que l’un d’eux aura des heures, elles s’afficheront ici."
     }
   }
 }

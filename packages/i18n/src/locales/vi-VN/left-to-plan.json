@@ -43,7 +43,8 @@
       "empty": "Mọi việc bạn đã bán đều có người làm.",
       "empty_filter": "Không còn gì cần xếp lịch ở đây.",
       "show_more": "Xem thêm",
-      "failed": "Chúng tôi không tải được phần còn cần xếp lịch"
+      "failed": "Chúng tôi không tải được phần còn cần xếp lịch",
+      "no_budgets": "Chưa có ngân sách nào để xếp lịch. Khi có ngân sách có giờ, giờ sẽ hiện ở đây."
     }
   }
 }

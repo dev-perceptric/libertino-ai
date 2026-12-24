@@ -77,4 +77,10 @@ export type TNotPlanned = {
   has_hidden: boolean;
 };
 
-export type TNotPlannedList = { results: TNotPlanned[]; total: number; total_minutes: number };
+export type TNotPlannedList = {
+  results: TNotPlanned[];
+  total: number;
+  total_minutes: number;
+  /** Whether there's any sold work at all. Without it an empty list isn't good news */
+  has_sold: boolean;
+};

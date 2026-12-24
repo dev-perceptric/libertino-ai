@@ -53,6 +53,7 @@ export const useLeftToPlan = (workspaceSlug: string, filters: { client?: string;
       return {
         total: first?.total ?? 0,
         total_minutes: first?.total_minutes ?? 0,
+        has_sold: first?.has_sold ?? true,
         results: parts.flatMap(({ results }) => results),
       };
     },

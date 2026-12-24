@@ -43,7 +43,8 @@
       "empty": "Everything you sold has people on it.",
       "empty_filter": "Nothing left to plan here.",
       "show_more": "Show more",
-      "failed": "We couldn't load what's left to plan"
+      "failed": "We couldn't load what's left to plan",
+      "no_budgets": "There's no budget to plan yet. Once one has hours, they show up here."
     }
   }
 }

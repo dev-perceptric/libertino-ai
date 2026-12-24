@@ -43,7 +43,8 @@
       "empty": "Do wszystkiego, co sprzedano, są przypisani ludzie.",
       "empty_filter": "Nie ma tu nic więcej do zaplanowania.",
       "show_more": "Pokaż więcej",
-      "failed": "Nie udało się wczytać tego, co zostało do zaplanowania"
+      "failed": "Nie udało się wczytać tego, co zostało do zaplanowania",
+      "no_budgets": "Nie ma jeszcze budżetu do zaplanowania. Gdy któryś będzie miał godziny, pojawią się tutaj."
     }
   }
 }

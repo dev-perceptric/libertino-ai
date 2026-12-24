@@ -43,7 +43,8 @@
       "empty": "Tot ce ați vândut are oameni alocați.",
       "empty_filter": "Aici nu mai este nimic de planificat.",
       "show_more": "Arată mai multe",
-      "failed": "Nu am putut încărca ce mai este de planificat"
+      "failed": "Nu am putut încărca ce mai este de planificat",
+      "no_budgets": "Nu există încă un buget de planificat. Când unul va avea ore, apar aici."
     }
   }
 }

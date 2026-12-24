@@ -14,16 +14,11 @@ import { cn } from "@plane/utils";
 import { useDay } from "@/components/budgets/helper";
 import { useSpanName } from "@/components/reports/span-name";
 import { useDuration } from "@/components/time-tracking/helper";
+// local imports
+import { getLineId } from "./line";
 
 /** What the select gives for a booking without a line. */
 const NO_LINE = "none";
-
-/** The line someone picked, or else the one the server takes. Null: none. */
-export const getLineId = (picked: string | null | undefined, data: TBookingLines | undefined): string | null => {
-  if (picked === null) return null;
-  const isThere = picked && data?.lines.some(({ id }) => id === picked);
-  return isThere ? picked : (data?.picked_id ?? null);
-};
 
 type Props = {
   data: TBookingLines | undefined;
@@ -53,9 +48,9 @@ export function LineField(props: Props) {
   const getSpanName = useSpanName();
   // derived values
   const lines = useMemo(() => data?.lines ?? [], [data]);
-  // It's still on a line that nobody can pick here anymore
-  const isOnOther = Boolean(saved && value === saved && !lines.some(({ id }) => id === saved));
-  const lineId = isOnOther ? (saved ?? null) : getLineId(value, data);
+  const lineId = getLineId(value, data);
+  // It stays on a line that nobody can pick here anymore
+  const isOnOther = Boolean(saved && lineId === saved && !lines.some(({ id }) => id === saved));
   const line = lines.find(({ id }) => id === lineId);
 
   const getLeftText = (left: number | null) => {

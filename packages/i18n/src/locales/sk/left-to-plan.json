@@ -43,7 +43,8 @@
       "empty": "Na všetkom, čo ste predali, niekto pracuje.",
       "empty_filter": "Tu už nie je čo plánovať.",
       "show_more": "Zobraziť ďalšie",
-      "failed": "Nepodarilo sa načítať, čo zostáva naplánovať"
+      "failed": "Nepodarilo sa načítať, čo zostáva naplánovať",
+      "no_budgets": "Zatiaľ nie je žiadny rozpočet na plánovanie. Keď bude mať niektorý hodiny, objavia sa tu."
     }
   }
 }

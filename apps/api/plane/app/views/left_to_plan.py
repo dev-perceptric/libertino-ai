@@ -12,10 +12,17 @@ from rest_framework.response import Response
 from plane.app.permissions import allow_permission
 from plane.app.views.planning.base import TEAM, DayField, PlanBaseView, checked, same_error
 from plane.app.views.planning.bookings import PICK_DAYS, PICK_PROJECT
-from plane.db.models import Booking, BookingDivide, ClientCompany, Issue, Placeholder, WorkspaceMember
+from plane.db.models import Booking, BookingDivide, BudgetState, ClientCompany, Issue, Placeholder, WorkspaceMember
 from plane.utils.api import asked_page
 from plane.utils.approvals import today_of
-from plane.utils.left_to_plan import Bookings, not_planned, project_bars, rooms_for_booking, sees_every_maybe
+from plane.utils.left_to_plan import (
+    Bookings,
+    not_planned,
+    project_bars,
+    rooms_for_booking,
+    sees_every_maybe,
+    sold_lines,
+)
 from plane.utils.modules import module_is_off, module_on
 from plane.utils.money import Money
 from plane.utils.planning.errors import BookingError
@@ -112,10 +119,15 @@ class BookingLinesEndpoint(LeftBaseView):
         offered = lines.offered(project.id, clients)
         first, last = asked.get("first"), asked.get("last")
         new = self.new_bookings(access, project, asked)
-        without = access.bookings().filter(id=asked.get("booking")).values_list("id", flat=True).first()
+        changed = access.bookings().filter(id=asked.get("booking")).select_related("service__budget").first()
+        without = changed.id if changed else None
         bookings = Bookings(access, [line.id for line in offered], self.today, without=without)
         rooms = rooms_for_booking(offered, self.today, bookings, first, last)
-        picked = lines.pick(project.id, clients, first or self.today)
+        # What it's saved with when nobody picks one
+        if changed:
+            picked = lines.pick_again(changed, project.id, issue, first or self.today)
+        else:
+            picked = lines.pick(project.id, clients, first or self.today)
         sees_maybe = sees_every_maybe(access)
 
         def asked_of(line, room):
@@ -211,11 +223,14 @@ class NotPlannedEndpoint(LeftBaseView):
         for name, value in asked.items():
             budgets = budgets.filter(**{f"{name}_id": value})
         rows = not_planned(budgets, self.today, self.access(request, slug))
+        # Without anything sold, an empty list isn't good news
+        has_sold = bool(rows) or sold_lines(self.budgets(request, slug).filter(state=BudgetState.ACTIVE)).exists()
         return Response(
             {
                 "results": [self.row_data(room) for room in rows[page]],
                 "total": len(rows),
                 "total_minutes": sum(room.to_place for room in rows),
+                "has_sold": has_sold,
             }
         )
 
