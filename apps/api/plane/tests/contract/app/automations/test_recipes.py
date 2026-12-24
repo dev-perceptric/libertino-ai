@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Ready-made rules: sixteen sentences with a few blanks, each a rule like any other once it's saved."""
+"""Ready-made rules: eighteen sentences with a few blanks, each a rule like any other once it's saved."""
 
 from copy import deepcopy
 from datetime import timedelta
@@ -15,10 +15,12 @@ from plane.db.models import (
     Automation,
     AutomationMark,
     AutomationRun,
+    Budget,
     ClientContact,
     Deal,
     Issue,
     IssueAssignee,
+    PersonCost,
     ProjectUpdate,
     ReviewRound,
     TimeEntry,
@@ -49,6 +51,8 @@ KEYS = [
     "due_date",
     "long_entry",
     "deal_won",
+    "budget_margin",
+    "budget_past_end",
 ]
 
 
@@ -110,6 +114,15 @@ def scene(ws, tess, omar, web, acme):
     )
     deal = Deal.objects.get(pk=made.data["id"])
 
+    # It ended yesterday, and ten hours at 100 by someone who costs 85 leave 15 percent
+    line = {"name": "Design", "quantity": "40", "price": "100"}
+    budget = {"name": "Shop", "project_id": str(web.id), "ends_on": str(today - timedelta(days=1)), "lines": [line]}
+    made = api(tess).post(f"{BASE}/budgets/", budget, format="json")
+    service = Budget.objects.get(pk=made.data["id"]).services.get()
+    hours = {"minutes": 600, "billable_minutes": 600, "service": service}
+    TimeEntry.objects.create(issue=urgent, project=web, work_item="Urgent", user=omar, date=today, **hours)
+    PersonCost.objects.create(workspace=ws, person=omar, amount=85, currency="USD")
+
     def answer(decision):
         ReviewRound.objects.filter(pk=review.pk).update(decision=decision)
         return event("review", "answered", review, changes=[("decision", "", decision)])
@@ -136,11 +149,13 @@ def scene(ws, tess, omar, web, acme):
         "due_date": lambda: event("work_item", "created", urgent),
         "long_entry": lambda: event("time_entry", "created", entry),
         "deal_won": lambda: event("deal", "won", deal),
+        "budget_margin": None,
+        "budget_past_end": None,
         "late": late,
     }
 
 
-def test_all_sixteen(tess, ws):
+def test_all_eighteen(tess, ws):
     assert sorted(recipe["key"] for recipe in recipes_for(tess).json()["recipes"]) == sorted(KEYS)
     # The ones about invoices are only there with Billing on
     keys = [recipe.key for recipe in recipes()]
@@ -273,7 +288,8 @@ class TestList:
         assert used(lena, project=str(web.id)) == {"work_late", "work_urgent"}
 
     def test_a_project_admin_gets_recipes_for_one_project(self, ws, tess, lena, omar, gina, web, shop, other):
-        assert len(recipes_for(lena, project=str(web.id)).json()["recipes"]) == 16
+        # All but the one about a margin
+        assert len(recipes_for(lena, project=str(web.id)).json()["recipes"]) == 17
         assert recipes_for(lena).status_code == 200
         assert recipes_for(lena, project=str(shop.id)).status_code == 404
         assert recipes_for(omar, project=str(web.id)).status_code == 403

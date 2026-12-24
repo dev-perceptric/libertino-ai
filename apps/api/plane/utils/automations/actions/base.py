@@ -19,6 +19,7 @@ from django.db import transaction
 
 # Module imports
 from plane.bgtasks.issue_activities_task import issue_activity
+from plane.utils.automations.parts import money_triggers
 from plane.utils.automations.parts.base import full_url, issue_url, open_to_all
 from plane.utils.automations.words import NEW_ITEM_WORDS, fill, words_in
 from plane.utils.time_tracking import work_item_label
@@ -101,6 +102,11 @@ class RunCtx:
     @property
     def owner(self):
         return self.ctx.owner
+
+    @property
+    def is_about_money(self):
+        """Whether that it started gives an amount away, whatever a message says."""
+        return self.automation.trigger.get("key") in money_triggers()
 
     def extra_words(self, user_ids):
         """The words earlier steps bring along, when all of these people can open what was made."""

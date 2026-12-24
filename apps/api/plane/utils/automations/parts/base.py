@@ -53,6 +53,8 @@ class Ctx:
     # What changed in the event that started the rule: [{field, old, new}]
     changes: list = field(default_factory=list)
     actor_id: str | None = None
+    # The one record a run is about
+    record_id: Any = None
 
     @property
     def slug(self):
@@ -89,7 +91,8 @@ class Field:
     # ids | choice | text | number | date | yes_no
     kind: str
     path: str = ""
-    # For fields without a plain column. ids: match(ids, ctx) -> Q, where no ids means "has none". yes_no: match(ctx)
+    # For fields without a plain column. ids: match(ids, ctx) -> Q, where no ids means "has none". yes_no: match(ctx).
+    # number: match(op, value, ctx), where op is "is", "more", "less" or "empty"
     match: Callable | None = None
     # What the ids belong to: project, client, person, state, label, module
     of: str = ""
@@ -132,13 +135,19 @@ class Trigger:
     find: Callable = lambda event, changes, ctx: (event["record_id"], changes)
     # For triggers that wait or pass a number: over(trigger data, ctx) -> Q, true while a record is over the line
     over: Callable | None = None
+    # looks_at(trigger data, ctx) -> Q, for records that can be neither over the line nor back, such as finished ones.
+    # Those it leaves out keep their mark
+    looks_at: Callable | None = None
     # The first hour of the day it looks
     from_hour: int = 0
     # What it needs to know: days, clock
     needs: tuple = ()
     # The fields "changes" can be limited to
     watches: tuple = ()
+    # That it started gives an amount away, so only people who see all of them may know of the rule and what it did
     is_money: bool = False
+    # Steps that make no sense after it
+    leaves_out: tuple = ()
 
 
 @dataclass(frozen=True)

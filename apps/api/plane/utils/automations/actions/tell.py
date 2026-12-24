@@ -5,6 +5,7 @@
 """Messages to people on the team."""
 
 # Module imports
+from plane.utils.automations.access import who_sees_money
 from plane.utils.automations.actions.base import Action, Plan, Skip
 from plane.utils.automations.notices import say
 from plane.utils.automations.people import find, who_can_open
@@ -48,6 +49,8 @@ class Tell(Action):
             if not plan.people:
                 raise Skip("cannot_open", names=left)
             plan.note("cannot_open", names=left)
+        if run.is_about_money:
+            self.leave_out_without_money(plan, run)
         filled = [(person, *run.fill(data["text"], reader=person)) for person in plan.people]
         plan.people = [person for person, text, _ in filled if text.strip()]
         if not plan.people:
@@ -58,6 +61,15 @@ class Tell(Action):
         url = run.about.url(run.record, run.slug) if run.record else f"/{run.slug}/"
         plan.data = {"url": url, "by_email": data.get("by_email"), "button": "Open it"}
         return plan
+
+    def leave_out_without_money(self, plan, run):
+        with_money = who_sees_money([person.id for person in plan.people], run.slug)
+        left = [person_name(person) for person in plan.people if person.id not in with_money]
+        plan.people = [person for person in plan.people if person.id in with_money]
+        if not plan.people:
+            raise Skip("no_money", names=left)
+        if left:
+            plan.note("no_money", names=left)
 
     def plan_list(self, data, run, people):
         """One message about the whole list. Everyone reads only the lines they can open."""

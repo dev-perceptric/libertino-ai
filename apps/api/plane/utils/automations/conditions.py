@@ -119,7 +119,7 @@ def day_of(value, ctx):
 
 def _is_empty(field, ctx):
     if field.match:
-        return field.match([], ctx)
+        return field.match("empty", None, ctx) if field.kind == "number" else field.match([], ctx)
     empty = Q(**{f"{field.path}__isnull": True})
     return empty | Q(**{field.path: ""}) if field.kind in ("text", "choice") else empty
 
@@ -148,6 +148,8 @@ def _is_true(field, op, value, ctx):
         return field.match(ctx) if field.match else Q(**{field.path: True})
     if field.kind == "date":
         return _on_day(field, op, day_of(value, ctx), ctx)
+    if field.kind == "number" and field.match:
+        return field.match(op, value, ctx)
     lookup = {
         ("text", "is"): "__iexact",
         ("text", "contains"): "__icontains",
