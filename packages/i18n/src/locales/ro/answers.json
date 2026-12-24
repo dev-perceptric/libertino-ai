@@ -85,7 +85,8 @@
       "remind": "Trimite un memento",
       "make_client_report": "Creează raport pentru client",
       "open_plan": "Deschide planificarea",
-      "see_time": "Vedeți timpul lor"
+      "see_time": "Vedeți timpul lor",
+      "see_own_time": "Vedeți timpul dvs."
     },
     "column": {
       "budget": "Buget",

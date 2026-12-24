@@ -35,7 +35,12 @@ export function AnswerChart(props: {
 
   const formatValue = (value: number | null) =>
     getCellText(unit, unit === "money" && currency ? { amount: String(value ?? 0), currency } : value);
-  const rows = main.points.map(({ key, name, value }) => ({ key, name, value: Number(value) }));
+  // The only bars without a name are hours that aren't on a work item
+  const rows = main.points.map(({ key, name, value }) => ({
+    key,
+    name: name || t("time_weeks.work.no_item"),
+    value: Number(value),
+  }));
   const getBefore = (row: TReportBar) => room?.points.find(({ key }) => key === row.key)?.value;
 
   return (

@@ -36,8 +36,9 @@ const MAIN_COLUMNS: Record<TAnswer["key"], string> = {
   own_time: "minutes",
 };
 
+const WORK = "work";
 /** What each row is called. */
-const NAME_COLUMNS: Partial<Record<TAnswer["key"], string>> = { client_hours: "work", own_time: "work" };
+const NAME_COLUMNS: Partial<Record<TAnswer["key"], string>> = { client_hours: WORK, own_time: WORK };
 
 export type TPickNumber = (number: { row: string; column: string; name: string; currency?: string }) => void;
 
@@ -61,13 +62,16 @@ export function AnswerTable({ answer, onPick }: Props) {
   const others = columns.filter((column) => column !== name && isFilled(column));
   if (!rows.length || !name) return null;
 
+  const getRowName = ({ cells }: TAnswerRow) =>
+    name.key === WORK && !cells[WORK] ? t("time_weeks.work.no_item") : getCellText(name.kind, cells[name.key]);
+
   const renderValue = (column: TAnswerColumn, value: TAnswerCell, row?: TAnswerRow): ReactNode => {
     const text = getCellText(column.kind, value);
     // Less than nothing left, or late
     const isLate = !isAmount(value) && (column.key === "days_late" ? Number(value) > 0 : Number(value) < 0);
     const className = cn("tabular-nums", isLate && "text-danger-primary");
     if (!column.has_records || !value || text === NOTHING) return <span className={className}>{text}</span>;
-    const rowName = row ? String(row.cells[name.key] ?? "") : t("answers.total");
+    const rowName = row ? getRowName(row) : t("answers.total");
     return (
       <button
         type="button"
@@ -91,8 +95,9 @@ export function AnswerTable({ answer, onPick }: Props) {
     );
   };
 
-  const renderName = ({ cells, url, flag }: TAnswerRow) => {
-    const text = getCellText(name.kind, cells[name.key]);
+  const renderName = (row: TAnswerRow) => {
+    const { url, flag } = row;
+    const text = getRowName(row);
     return (
       <span className="flex min-w-0 items-center gap-2">
         {url ? (

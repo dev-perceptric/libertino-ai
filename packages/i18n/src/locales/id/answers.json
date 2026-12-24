@@ -85,7 +85,8 @@
       "remind": "Kirim pengingat",
       "make_client_report": "Buat laporan klien",
       "open_plan": "Buka perencanaan",
-      "see_time": "Lihat waktu mereka"
+      "see_time": "Lihat waktu mereka",
+      "see_own_time": "Lihat waktu Anda"
     },
     "column": {
       "budget": "Anggaran",

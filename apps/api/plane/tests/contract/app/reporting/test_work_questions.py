@@ -195,6 +195,13 @@ class TestHoursOfAClient:
         assert report["totals"]["minutes"] == 26 * HOUR
         assert report["totals"]["billable_minutes"] == 24 * HOUR
 
+    def test_most_of_it_without_a_work_item(self, admin, web, bakery, ana, work):
+        """The sentence needs a name, so then it's the project."""
+        work(ana, 6)
+        answer = ask(admin, "client_hours", f"{MONTH}&client={bakery.id}")
+        assert answer["sentence"]["params"]["name"] == web.name
+        assert cells(answer, "project", "work", "minutes") == [(web.name, "", 6 * HOUR)]
+
     def test_nothing(self, admin, bakery):
         answer = ask(admin, "client_hours", f"{MONTH}&client={bakery.id}")
         assert answer["sentence"] == {"key": "client_hours.none", "params": {"client": "Bakery"}}

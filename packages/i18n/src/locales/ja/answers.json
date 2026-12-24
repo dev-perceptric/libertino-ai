@@ -85,7 +85,8 @@
       "remind": "お知らせを送る",
       "make_client_report": "クライアント向けレポートを作成",
       "open_plan": "予定を開く",
-      "see_time": "メンバーの時間を見る"
+      "see_time": "メンバーの時間を見る",
+      "see_own_time": "自分の時間を見る"
     },
     "column": {
       "budget": "予算",

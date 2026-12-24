@@ -85,7 +85,8 @@
       "remind": "发送提醒",
       "make_client_report": "创建客户报告",
       "open_plan": "打开排期",
-      "see_time": "查看他们的工时"
+      "see_time": "查看他们的工时",
+      "see_own_time": "查看您的工时"
     },
     "column": {
       "budget": "预算",

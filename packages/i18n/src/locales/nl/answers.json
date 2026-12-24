@@ -85,7 +85,8 @@
       "remind": "Stuur een herinnering",
       "make_client_report": "Klantrapport maken",
       "open_plan": "Open de planning",
-      "see_time": "Bekijk hun tijd"
+      "see_time": "Bekijk hun tijd",
+      "see_own_time": "Bekijk je tijd"
     },
     "column": {
       "budget": "Budget",
