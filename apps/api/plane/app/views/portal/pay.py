@@ -15,6 +15,7 @@ from plane.db.models import PageState, PaymentPage, PaymentState
 from plane.throttles.invoice import InvoicePayThrottle
 from plane.utils.exception_logger import log_exception
 from plane.utils.online_payments import PayRefused, pay_state, refresh_page, start_payment
+from plane.utils.payment_plans import visible_plans
 from plane.utils.payments import check_takes_money
 
 
@@ -80,6 +81,13 @@ class PortalPayEndpoint(PayViews, PortalInvoiceBaseView):
 
     def post(self, request, slug, invoice_id):
         return self.pay()
+
+
+class PortalPaymentPlansEndpoint(PortalInvoiceBaseView):
+    def get(self, request, slug):
+        """What's paid when, for each fixed price in parts."""
+        plans = visible_plans(self.companies, self.contacts, self.is_preview)
+        return Response({"results": plans, "total": len(plans)})
 
 
 class InvoiceLinkPayEndpoint(PayViews, InvoiceLinkBaseView):

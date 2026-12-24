@@ -19,6 +19,13 @@ class PartWhen(models.TextChoices):
     CLICK = "click"
 
 
+class PartTold(models.TextChoices):
+    # It was on an invoice. If that one goes, the next is up to someone
+    BILLED = "billed"
+    DOES_NOT_FIT = "does_not_fit"
+    NO_MILESTONE = "no_milestone"
+
+
 class PaymentPlanPart(BaseModel):
     """One part. Whether it's billed and paid is worked out from the invoice line it's on."""
 
@@ -36,8 +43,12 @@ class PaymentPlanPart(BaseModel):
     invoice_line = models.ForeignKey(
         "db.InvoiceLine", on_delete=models.SET_NULL, related_name="plan_parts", null=True, blank=True
     )
-    # Why the owner was told that no draft was made, so they hear it once
-    told = models.CharField(max_length=60, blank=True)
+    # While an invoice is put right, the part goes along to the new draft. This is where it was before
+    earlier_line = models.ForeignKey(
+        "db.InvoiceLine", on_delete=models.SET_NULL, related_name="+", null=True, blank=True
+    )
+    # What the job did about it: made its draft, or told the owner why there's none. Each happens once
+    told = models.CharField(max_length=60, choices=PartTold.choices, blank=True)
     sort_order = models.FloatField(default=0)
 
     class Meta:

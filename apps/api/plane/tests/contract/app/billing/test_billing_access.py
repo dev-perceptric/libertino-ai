@@ -23,6 +23,7 @@ from plane.db.models import (
     InvoiceTime,
     Payment,
     PaymentAccount,
+    PaymentPlanPart,
     RecordActivity,
     TaxRate,
 )
@@ -64,7 +65,12 @@ def scene(admin, item, bakery, ready, ws, account):
     found = {"books": books, "sent": first, "draft": draft, "rate": rate, "client": bakery, "file": file}
     days = {"first_day": date(2026, 12, 1), "last_day": date(2026, 12, 22)}
     export = InvoiceExport.objects.create(workspace=ws, made_by=admin.user, state="ready", asset=file, **days)
-    return {**found, "paid": paid, "export": export}
+    web = str(item.project_id)
+    site = admin.make_budget([{"name": "Website", "billing": "fixed", "price": "43.21"}], name="Site", project_id=web)
+    plan = f"budgets/{site['id']}/lines/{site['lines'][0]['id']}/payment-plan/"
+    part = admin.ok("put", plan, {"equal": 2})["parts"][0]["id"]
+    planned = {"plan": plan, "click": f"budgets/{site['id']}/payment-plan-parts/{part}/draft/"}
+    return {**found, "paid": paid, "export": export, **planned}
 
 
 def calls(scene):
@@ -128,6 +134,10 @@ def calls(scene):
         ("get", f"invoice-exports/{scene['export'].id}/file/", None),
         ("post", "payments/match/", {"currency": "USD", "lines": [bank_line]}),
         ("post", "payments/bulk/", {"payments": [{**bank_line, "invoice_id": scene["sent"]["id"], "line": bank_line}]}),
+        ("get", scene["plan"], None),
+        ("put", scene["plan"], {"parts": [{"text": "All of it", "share": "100"}]}),
+        ("delete", scene["plan"], None),
+        ("post", scene["click"], None),
         ("get", "payment-account/", None),
         ("post", "payment-account/", None),
         ("patch", "payment-account/", {"allows_part": True}),
@@ -140,6 +150,7 @@ TABLES = (
     *(Invoice, InvoiceLine, InvoiceTime, InvoiceEmail, Payment, TaxRate, BillingSettings, RecordActivity),
     PaymentAccount,
     InvoiceExport,
+    PaymentPlanPart,
 )
 
 

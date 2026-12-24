@@ -10,6 +10,7 @@ from django.test.utils import CaptureQueriesContext
 
 from plane.db.models import ClientCompanyProject, ProjectMember, WorkspaceMember
 from plane.tests.contract.app.budget.conftest import HOUR
+from plane.utils.modules import turn_on
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
@@ -103,7 +104,8 @@ class TestSomeoneWithoutMoney:
         assert (seen["used_minutes"], seen["left_minutes"]) == (90, 40 * HOUR - 90)
         assert (seen["can_edit"], seen["lines"][0]["name"]) == (False, "Design")
 
-    def test_nothing_can_be_changed(self, budget, item, web, bakery, person):
+    def test_nothing_can_be_changed(self, ws, budget, item, web, bakery, person):
+        turn_on(ws, "billing")
         omar = person(projects=[web])
         base, line = f"budgets/{budget['id']}/", budget["lines"][0]
         new = {"name": "Mine", "project_id": str(web.id)}
@@ -121,6 +123,10 @@ class TestSomeoneWithoutMoney:
             ("post", f"{base}sections/", {"name": "Mine"}),
             ("post", f"{base}order/", {"sections": [], "lines": []}),
             ("post", f"{base}unplaced/", {"service_id": line["id"], "entry_ids": [line["id"]]}),
+            ("get", f"{base}lines/{line['id']}/payment-plan/", None),
+            ("put", f"{base}lines/{line['id']}/payment-plan/", {"equal": 2}),
+            ("delete", f"{base}lines/{line['id']}/payment-plan/", None),
+            ("post", f"{base}payment-plan-parts/{line['id']}/draft/", None),
             ("get", "rate-cards/", None),
             ("patch", "rate-cards/", {"client_id": str(bakery.id), "hourly_rate": "1"}),
             ("post", "rate-lines/", {"name": "Mine", "price": "1"}),

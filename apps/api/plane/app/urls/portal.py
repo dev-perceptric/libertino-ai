@@ -34,7 +34,7 @@ from plane.app.views.portal.invoice import (
     PortalInvoiceQuestionsEndpoint,
     PortalInvoicesEndpoint,
 )
-from plane.app.views.portal.pay import InvoiceLinkPayEndpoint, PortalPayEndpoint
+from plane.app.views.portal.pay import InvoiceLinkPayEndpoint, PortalPayEndpoint, PortalPaymentPlansEndpoint
 from plane.app.views.portal.team import (
     ClientContactEndpoint,
     ClientContactsEndpoint,
@@ -86,6 +86,7 @@ urlpatterns = [
     path(f"{INVOICE_LINK}opened/", InvoiceLinkOpenedEndpoint.as_view(), name="invoice-by-link-opened"),
     path(f"{INVOICE_LINK}questions/", InvoiceLinkQuestionsEndpoint.as_view(), name="invoice-by-link-questions"),
     path(f"{INVOICE_LINK}pay/", InvoiceLinkPayEndpoint.as_view(), name="invoice-by-link-pay"),
+    path("portal/<str:slug>/payment-plans/", PortalPaymentPlansEndpoint.as_view(), name="portal-payment-plans"),
     path("portal/<str:slug>/budgets/", PortalBudgetsEndpoint.as_view(), name="portal-budgets"),
     path("portal/<str:slug>/budgets/<uuid:budget_id>/", PortalBudgetEndpoint.as_view(), name="portal-budget"),
     path(
