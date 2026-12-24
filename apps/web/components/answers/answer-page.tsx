@@ -103,6 +103,7 @@ export const AnswerPage = observer(function AnswerPage({ workspaceSlug, question
   const status = error?.status;
   // A link to a question that never existed, or that needs a part of the app that's off
   const isMissing = status === MISSING && !asked.client;
+  const isClosed = isMissing || status === REFUSED;
   const title = question || data ? t(`answers.question.${questionKey}`) : t("reports.title");
 
   if (workspaceUserInfo && !canView) return <NotAuthorizedView section="general" />;
@@ -233,7 +234,7 @@ export const AnswerPage = observer(function AnswerPage({ workspaceSlug, question
     );
   };
 
-  const hasPickers = !isMissing && status !== REFUSED && (question?.has_period || question?.needs_client);
+  const hasPickers = !isClosed && (question?.has_period || question?.needs_client);
 
   return (
     <>
@@ -252,7 +253,7 @@ export const AnswerPage = observer(function AnswerPage({ workspaceSlug, question
                     />
                   }
                 />
-                <Breadcrumbs.Item component={<BreadcrumbLink label={title} isLast />} />
+                {!isClosed && <Breadcrumbs.Item component={<BreadcrumbLink label={title} isLast />} />}
               </Breadcrumbs>
             </Header.LeftItem>
           </Header>
@@ -262,7 +263,9 @@ export const AnswerPage = observer(function AnswerPage({ workspaceSlug, question
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-page-x py-6">
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <h1 className="min-w-0 text-body-md-medium break-words text-secondary">{title}</h1>
+              <h1 className={cn("min-w-0 text-body-md-medium break-words text-secondary", isClosed && "sr-only")}>
+                {title}
+              </h1>
               {answer && (
                 <span className="flex flex-wrap gap-2">
                   {answer.builder && (

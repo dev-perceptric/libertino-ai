@@ -160,7 +160,9 @@ class ClientHours(Question):
             sentence = Sentence("none", {"client": client.name})
         else:
             most = rows[0].cells
-            params = {"client": client.name, "hours": total["minutes"], "name": most["work"], "most": most["minutes"]}
+            # Time that isn't on a work item goes by its project
+            name = most["work"] or most["project"]
+            params = {"client": client.name, "hours": total["minutes"], "name": name, "most": most["minutes"]}
             sentence = Sentence("some", params)
         columns = [Column("project", "text"), Column("work", "text"), Column("minutes")]
         columns += [Column("billable_minutes"), Column("people", "number")]
@@ -601,7 +603,7 @@ class OwnTime(Question):
             rows,
             totals=[{"minutes": own, **({"share": percent_text(own, everything)} if everything else {})}],
             chart=bars(rows, "work", "minutes"),
-            actions=[Action("see_time", f"/{slug}/time/")],
+            actions=[Action("see_own_time", f"/{slug}/time/")],
             builder=hours_report(period, None),
         )
 

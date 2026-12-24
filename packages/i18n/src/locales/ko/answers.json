@@ -85,7 +85,8 @@
       "remind": "알림 보내기",
       "make_client_report": "고객사 보고서 만들기",
       "open_plan": "일정 열기",
-      "see_time": "팀원 시간 보기"
+      "see_time": "팀원 시간 보기",
+      "see_own_time": "내 시간 보기"
     },
     "column": {
       "budget": "예산",

@@ -85,7 +85,8 @@
       "remind": "Wyślij przypomnienie",
       "make_client_report": "Utwórz raport dla klienta",
       "open_plan": "Otwórz plan",
-      "see_time": "Zobacz ich czas"
+      "see_time": "Zobacz ich czas",
+      "see_own_time": "Zobacz swój czas"
     },
     "column": {
       "budget": "Budżet",

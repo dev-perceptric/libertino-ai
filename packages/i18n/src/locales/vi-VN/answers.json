@@ -85,7 +85,8 @@
       "remind": "Gửi lời nhắc",
       "make_client_report": "Tạo báo cáo cho khách hàng",
       "open_plan": "Mở kế hoạch",
-      "see_time": "Xem giờ của họ"
+      "see_time": "Xem giờ của họ",
+      "see_own_time": "Xem giờ của bạn"
     },
     "column": {
       "budget": "Ngân sách",

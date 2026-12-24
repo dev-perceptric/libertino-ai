@@ -85,7 +85,8 @@
       "remind": "Poslat připomínku",
       "make_client_report": "Vytvořit report pro klienta",
       "open_plan": "Otevřít plán",
-      "see_time": "Zobrazit jejich čas"
+      "see_time": "Zobrazit jejich čas",
+      "see_own_time": "Zobrazit svůj čas"
     },
     "column": {
       "budget": "Rozpočet",

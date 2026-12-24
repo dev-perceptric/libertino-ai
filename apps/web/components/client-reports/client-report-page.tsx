@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 // plane imports
@@ -135,6 +135,8 @@ const ReportView = observer(function ReportView({ workspaceSlug, report, show }:
   const [copy, setCopy] = useState<TClientReportCopy>("full");
   const [wanted, setWanted] = useState<TClientReportChange>();
   const [isBusy, setIsBusy] = useState(false);
+  // refs
+  const pageRef = useRef<HTMLDivElement>(null);
   // router
   const router = useAppRouter();
   // hooks
@@ -200,6 +202,8 @@ const ReportView = observer(function ReportView({ workspaceSlug, report, show }:
   const handlePublished = (published: TClientReport) => {
     show(published);
     setOpen(undefined);
+    // The button that opened the dialog is gone now, so the keyboard goes on from the report itself
+    requestAnimationFrame(() => pageRef.current?.focus());
     setToast({ type: "success", title: t("client_reports.publish.done", { client }) });
     void reload();
     void reloadHistory();
@@ -349,7 +353,7 @@ const ReportView = observer(function ReportView({ workspaceSlug, report, show }:
         }
       />
       <ContentWrapper>
-        <div className="px-page-x py-6">
+        <div ref={pageRef} tabIndex={-1} className="px-page-x py-6 outline-none">
           {isDraft ? (
             <ReportEditor
               report={report}

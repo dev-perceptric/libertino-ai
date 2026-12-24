@@ -85,7 +85,8 @@
       "remind": "Remind them",
       "make_client_report": "Make client report",
       "open_plan": "Open the plan",
-      "see_time": "See their time"
+      "see_time": "See their time",
+      "see_own_time": "See your time"
     },
     "column": {
       "budget": "Budget",

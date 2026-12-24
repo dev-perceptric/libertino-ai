@@ -240,7 +240,7 @@ export function ReportBuilder(props: Props) {
                 hasDate={Boolean(draft.date)}
                 onChange={(period) => change({ period })}
               />
-              <div className="flex items-start justify-between gap-2">
+              <div className="flex flex-wrap items-start justify-between gap-2">
                 <FilterRow
                   source={source}
                   values={catalog.values}

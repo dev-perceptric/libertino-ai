@@ -85,7 +85,8 @@
       "remind": "Hatırlatma gönder",
       "make_client_report": "Müşteri raporu oluştur",
       "open_plan": "Planı aç",
-      "see_time": "Zamanlarını gör"
+      "see_time": "Zamanlarını gör",
+      "see_own_time": "Kendi zamanınızı gör"
     },
     "column": {
       "budget": "Bütçe",
