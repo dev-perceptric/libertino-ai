@@ -188,8 +188,7 @@ def _mail_first(recipient) -> bool:
             subject=f"{portal_settings_data(proposal.workspace)['name']} sent you a proposal: {proposal.title}",
             heading=proposal.title,
             body=(
-                f"{page['sent_by']} made this for {page['client_name']}. "
-                f"Read it, ask for changes, or accept it{until}."
+                f"{page['sent_by']} made this for {page['client_name']}. Read it, ask for changes, or accept it{until}."
             ),
             quote=proposal.message,
         ),
@@ -288,9 +287,8 @@ def _client_texts(answer, has_file) -> dict:
     else:
         day = answer.answered_at.astimezone(ZoneInfo(proposal.workspace.timezone)).date()
         subject = f"You accepted {title}"
-        body = (
-            f"{answer.name} accepted it on {long_day(day.isoformat())}. {us} will be in touch about the start. "
-            + ("The signed copy is attached." if has_file else "You can download it from the proposal's page.")
+        body = f"{answer.name} accepted it on {long_day(day.isoformat())}. {us} will be in touch about the start. " + (
+            "The signed copy is attached." if has_file else "You can download it from the proposal's page."
         )
     return {"subject": subject, "heading": subject, "body": body}
 
