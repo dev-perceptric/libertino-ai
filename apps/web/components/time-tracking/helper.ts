@@ -15,6 +15,8 @@ import { getDate, renderFormattedPayloadDate } from "@plane/utils";
 import { formatCurrency, getDigits } from "@/helpers/currency.helper";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
+// local imports
+import { splitDuration } from "./duration";
 
 export const MAX_MINUTES = 24 * 60;
 
@@ -35,11 +37,10 @@ export const useDuration = () => {
   const { t } = useTranslation();
   return useCallback(
     (total: number) => {
-      const hours = Math.floor(total / 60);
-      const minutes = Math.round(total % 60);
-      if (hours === 0) return t("time.duration.minutes", { minutes });
-      if (minutes === 0) return t("time.duration.hours", { hours });
-      return t("time.duration.both", { hours, minutes });
+      const { sign, hours, minutes } = splitDuration(total);
+      if (hours === 0) return sign + t("time.duration.minutes", { minutes });
+      if (minutes === 0) return sign + t("time.duration.hours", { hours });
+      return sign + t("time.duration.both", { hours, minutes });
     },
     [t]
   );

@@ -500,6 +500,13 @@ class TestNotPlannedYet:
         assert [building[key] for key in names] == ["Website", "Bakery", str(web.id), web.name]
         assert self.rows(admin, "?limit=1&offset=1")["results"][0]["line_name"] == "Launch"
 
+    def test_nothing_sold_yet(self, admin, web, website, person):
+        """An empty list can mean that everything has people, or that there's nothing to plan at all."""
+        assert self.rows(admin)["has_sold"] is True
+        assert self.rows(person("Nina"))["has_sold"] is False
+        Budget.objects.update(state="finished")
+        assert self.rows(admin) == {"results": [], "total": 0, "total_minutes": 0, "has_sold": False}
+
     def test_filters(self, admin, web, website, make_client, make_project):
         shop = make_project("SHOP")
         lumen = make_client("Lumen", shop)

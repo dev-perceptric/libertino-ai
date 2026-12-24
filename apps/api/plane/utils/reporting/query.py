@@ -1310,9 +1310,13 @@ class ReportRun:
         if chart["kind"] == "number":
             return answer
         rows = self.bars(tree, column)
+        # Every date stays, also one with only another currency
         if self.groups and self.source.fact(self.groups[0]).kind == "time":
             dates = self.every_date(rows, column)
             return {**answer, "is_too_long": True} if dates is None else {**answer, "rows": dates}
+        if self.is_money(column):
+            firsts = [row for row in tree if row["level"] <= 1]
+            rows = [bar for bar, row in zip(rows, firsts) if not self.is_only_in_others(row["values"].get(column))]
         # The table can be sorted by a name. A chart starts with the highest, so what's left out is small
         if chart["kind"] == "donut" or self.sort.get("column") != column:
             rows = _sorted(rows, lambda row: row["value"], descending=True)
@@ -1327,6 +1331,10 @@ class ReportRun:
     def drawn(self, value):
         """An amount as the plain number a chart needs. Other numbers stay as they are."""
         return float(amount_in(self.own_currency, value) or 0) if isinstance(value, list) else value
+
+    def is_only_in_others(self, amounts) -> bool:
+        """Whether it's all in other currencies. ``others`` has it then, and a bar would say it's nothing."""
+        return bool(amounts) and not amount_in(self.own_currency, amounts) and bool(others_than(self.own_currency, amounts))
 
     def bar(self, row, column):
         value = self.drawn(row["values"].get(column))

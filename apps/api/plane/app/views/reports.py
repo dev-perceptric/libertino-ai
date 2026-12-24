@@ -45,7 +45,7 @@ from plane.utils.money import Money
 from plane.utils.reporting.answers import asked_definition, job_key, records_answer, run_or_start_job
 from plane.utils.reporting.catalog import catalog_for
 from plane.utils.reporting.definition import MAX_VALUES, clean_definition
-from plane.utils.reporting.export import download_link, file_or_export
+from plane.utils.reporting.export import download_link, file_or_export, sees_file
 from plane.utils.reporting.files import CONTENT_TYPES
 from plane.utils.reporting.periods import COMPARES, ReportError
 from plane.utils.reporting.query import Reader
@@ -507,11 +507,16 @@ class ReportDownloadEndpoint(ReportsBaseView):
     def get(self, request, slug, export_id):
         """The file of a finished export, for the person who asked."""
         exports = ReportExport.objects.filter(workspace__slug=slug, owner=request.user)
-        export = exports.select_related("asset").get(pk=export_id)
+        export = exports.select_related("asset", "owner", "workspace").get(pk=export_id)
         if export.state == ReportExport.State.WAITING:
             return Response({"state": export.state}, status=status.HTTP_202_ACCEPTED)
         if export.state == ReportExport.State.FAILED:
             raise ReportError("We couldn't make this file. Download the report again.")
+        if not sees_file(export):
+            raise ReportError(
+                "This file has numbers you can't see anymore. Download the report again.",
+                status=status.HTTP_403_FORBIDDEN,
+            )
         link = download_link(export, request) if export.asset and export.expires_at > timezone.now() else None
         if link is None:
             raise ReportError(

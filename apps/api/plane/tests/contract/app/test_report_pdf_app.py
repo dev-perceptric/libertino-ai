@@ -14,7 +14,7 @@ from django.db import connection
 from openpyxl import load_workbook
 
 from plane.bgtasks.report_task import send_due_reports
-from plane.db.models import Profile, Report, ReportExport, ReportSchedule, TimeEntry
+from plane.db.models import ClientContact, Profile, Report, ReportExport, ReportSchedule, TimeEntry
 from plane.tests.contract.app.report_fixtures import *  # noqa: F403
 from plane.tests.contract.app.report_fixtures import (
     REPORTS,
@@ -174,6 +174,44 @@ class TestADownload:
         assert _drawn(admin, live, definition=empty)["data"]["filters"] == [
             {"label": "Due date", "op": "empty", "value": None}
         ]
+
+    def test_a_client_reads_no_filters(
+        self,
+        admin,
+        web,
+        shop,
+        riverside,
+        harbor,
+        entries,
+        live,  # noqa: F811
+        eager,
+        outbox,
+        django_capture_on_commit_callbacks,
+    ):
+        """What a report leaves out can be another client."""
+        ClientContact.objects.create(company=riverside, name="Cleo", email="cleo@riverside.test")
+        filters = [
+            {"field": "client", "op": "is", "value": [str(riverside.id)]},
+            {"field": "client", "op": "is_not", "value": [str(harbor.id)]},
+            {"field": "project", "op": "is_not", "value": [str(shop.id)]},
+        ]
+        definition = {**BY_CLIENT, "groups": ["month"], "filters": filters}
+        assert len(_drawn(admin, live, definition=definition)["data"]["filters"]) == 3
+        made = admin.post(REPORTS, {"name": "Hours", "definition": definition}, format="json")
+        report = Report.objects.get(pk=made.json()["id"])
+        body = {
+            **{"every": "day", "time": "09:00", "format": "pdf", "state": "on", "emails": ["cleo@riverside.test"]},
+            **{"confirms_outside": True, "version": report.version()},
+        }
+        assert admin.put(f"{REPORTS}{report.id}/schedule/", body, format="json").status_code == 200
+        ReportSchedule.objects.update(next_at=NOW - timedelta(minutes=5))
+        with mock.patch("django.utils.timezone.now", return_value=NOW), django_capture_on_commit_callbacks(execute=True):
+            send_due_reports()
+        [message] = outbox
+        assert message.to == ["cleo@riverside.test"] and len(message.attachments) == 1
+        data = live.bodies()[-1]["data"]
+        assert data["filters"] == [] and data["rows"] == [["2026-12-01", 120, 0.75]]
+        assert "Harbor" not in str(data) and "SHOP" not in str(data)
 
     def test_charts(self, admin, entries, live):  # noqa: F811
         def chart(**changes):

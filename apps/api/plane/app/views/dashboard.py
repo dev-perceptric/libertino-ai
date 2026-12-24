@@ -228,7 +228,7 @@ class DashboardsEndpoint(BaseAPIView):
                         workspace=workspace, charts=ready_made_charts(), ready_made=ReadyMade.AGENCY
                     )
                 if needs_money and needs_money_dashboard(slug):
-                    charts = money_charts(with_billing=module_on(slug, "billing"))
+                    charts = money_charts()
                     Dashboard.objects.create(workspace=workspace, charts=charts, ready_made=ReadyMade.MONEY)
                     ReportingSettings.objects.update_or_create(
                         workspace=workspace, defaults={"has_money_dashboard": True}

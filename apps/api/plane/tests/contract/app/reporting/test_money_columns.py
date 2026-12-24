@@ -137,6 +137,14 @@ class TestHours:
         assert drawn["others"] == [{"currency": "EUR", "amount": "800.00"}]
         assert {part["name"]: part["value"] for part in drawn["rows"][0]["parts"]}["Fjord"] == 0
 
+    def test_a_bar_has_an_amount_in_that_currency(self, admin, fjord, monkeypatch):
+        """Fjord pays in euros only. It isn't a bar of nothing, and not one of the "2 more" either."""
+        definition = {**HOURS, "groups": ["client"], "chart": {"kind": "bars", "column": "worth"}}
+        drawn = run(admin, definition)["chart"]
+        assert [row["name"] for row in drawn["rows"]] == ["Lumen", "Harbor", "Bakery", None]
+        monkeypatch.setattr("plane.utils.reporting.query.MAX_CHART_ROWS", 2)
+        assert run(admin, definition)["chart"]["rest"] == {"count": 2, "value": 2600.0}
+
     def test_a_row_for_each_entry(self, admin, agency):
         definition = {**HOURS, "groups": [], "columns": ["client", "worth", "minutes"]}
         by_date = run(admin, definition)

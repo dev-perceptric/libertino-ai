@@ -87,6 +87,8 @@ class Chart:
     unit: str
     series: list[dict]
     currency: str | None = None
+    # Of amounts: what there is in other currencies, which has no bar
+    others: list[dict] = field(default_factory=list)
 
 
 @dataclass
@@ -105,14 +107,16 @@ class Answer:
     more: dict = field(default_factory=dict)
 
 
-def bars(rows: list[Row], name: str, number: str, unit="minutes", currency=None) -> Chart | None:
-    """A bar for each of the first rows that has this number."""
+def bars(rows: list[Row], name: str, number: str, unit="minutes", currency=None, keeps_zero=False) -> Chart | None:
+    """A bar for each of the first rows that has this number. None when all of them are zero."""
+    if not any(row.cells.get(number) for row in rows):
+        return None
     points = [
         {"key": row.key, "name": row.cells.get(name), "value": row.cells[number]}
         for row in rows
-        if row.cells.get(number)
+        if row.cells.get(number) or (keeps_zero and number in row.cells)
     ]
-    return Chart("bars", unit, [{"key": number, "points": points[:MAX_BARS]}], currency) if points else None
+    return Chart("bars", unit, [{"key": number, "points": points[:MAX_BARS]}], currency)
 
 
 class Question:
@@ -204,7 +208,10 @@ def answer_data(question: Question, reader, period: Period | None, answer: Answe
         "scope": question.scope(reader),
         "sentence": {"key": f"{question.key}.{answer.sentence.key}", "params": answer.sentence.params},
         "notes": [{"key": note.key, "params": note.params, "url": note.url} for note in answer.notes],
-        "chart": {"kind": chart.kind, "unit": chart.unit, "currency": chart.currency, "series": chart.series}
+        "chart": {
+            **{"kind": chart.kind, "unit": chart.unit, "currency": chart.currency},
+            **{"series": chart.series, "others": chart.others},
+        }
         if chart
         else None,
         "columns": [

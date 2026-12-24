@@ -46,6 +46,7 @@ import {
   takeOver,
 } from "@plane/utils";
 // components
+import { getLineToSend, keepLine } from "@/components/left-to-plan/line";
 import { LineField } from "@/components/left-to-plan/line-field";
 import { RecordActivityList } from "@/components/record-activity/record-activity-list";
 import { useAwayHint } from "@/components/time-off/away-hint";
@@ -264,7 +265,7 @@ const BookingFields = observer(function BookingFields(props: Props) {
       }),
     { keepPreviousData: true }
   );
-  const { data: lines } = useLineRooms(
+  const { data: lines, isLoading: isLoadingLines } = useLineRooms(
     workspaceSlug,
     values.project_id && !isReadOnly && days <= MAX_DAYS
       ? {
@@ -285,10 +286,16 @@ const BookingFields = observer(function BookingFields(props: Props) {
     label: `${item.project__identifier}-${item.sequence_id} ${item.name}`,
   }));
 
+  const savedLine = booking && (booking.service_id ?? null);
+
   const change = (next: Partial<TValues>) => {
     setValues((current) => ({ ...current, ...next }));
     setErrors({});
   };
+
+  /** Other work can be for another client, so it can also be on another budget. */
+  const changeWork = (next: Pick<TValues, "issue"> & { project_id?: string | null }) =>
+    change({ ...next, service_id: keepLine(values.service_id, savedLine) });
 
   /** Someone else changed it first. What was typed stays, and the rest shows what they made of it. */
   const handleNewPlan = (newer: TPlan) => {
@@ -336,7 +343,9 @@ const BookingFields = observer(function BookingFields(props: Props) {
     const isAsItWas =
       booking?.project_id === project_id &&
       booking.work_item?.id === values.issue?.id &&
-      (booking.service_id ?? null) === values.service_id;
+      savedLine === values.service_id;
+    // While other lines are on their way, the ones on screen are of what was picked before
+    const line = isAsItWas ? undefined : getLineToSend(values.service_id, isLoadingLines ? undefined : lines);
     const payload = {
       project_id,
       first_day: values.first_day,
@@ -346,7 +355,7 @@ const BookingFields = observer(function BookingFields(props: Props) {
       is_firm: values.is_firm,
       note: values.note.trim(),
       issue_id: values.issue?.id ?? null,
-      ...(values.service_id !== undefined && !isAsItWas && { service_id: values.service_id }),
+      ...(line !== undefined && { service_id: line }),
       ...(values.repeat !== "never" && { repeat: { every: values.repeat, until: values.until } }),
     };
     const project = plan.projects.find(({ id }) => id === project_id)?.name ?? "";
@@ -524,7 +533,7 @@ const BookingFields = observer(function BookingFields(props: Props) {
                 label={t("planning.form.project")}
                 items={projects}
                 value={values.project_id}
-                onValueChange={(id) => change({ project_id: id, issue: null, service_id: undefined })}
+                onValueChange={(id) => changeWork({ project_id: id, issue: null })}
                 getItemValue={(option) => option.id}
                 getItemLabel={(option) => option.name}
                 filter={(option, typed) => contains(option.name, typed)}
@@ -536,7 +545,7 @@ const BookingFields = observer(function BookingFields(props: Props) {
               <LineField
                 data={values.project_id ? lines : undefined}
                 value={values.service_id}
-                saved={booking?.project_id === values.project_id ? booking?.service_id : undefined}
+                saved={booking?.service_id}
                 isRepeating={values.repeat !== "never"}
                 last={values.last_day}
                 onChange={(service_id) => change({ service_id })}
@@ -633,10 +642,7 @@ const BookingFields = observer(function BookingFields(props: Props) {
                   }
                   filteredItems={workItems}
                   value={values.issue?.id ?? null}
-                  onValueChange={(id) =>
-                    // Work of another client is on another budget
-                    change({ issue: workItems.find((item) => item.id === id) ?? null, service_id: undefined })
-                  }
+                  onValueChange={(id) => changeWork({ issue: workItems.find((item) => item.id === id) ?? null })}
                   onInputValueChange={(typed, details) => {
                     // Closing the list clears its search too, which must not start a new one
                     if (details.reason === "input-change") setSearch(typed);

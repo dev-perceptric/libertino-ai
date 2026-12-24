@@ -237,6 +237,10 @@ class TestAccess:
         # They can open the care plan of their project, with its hours only
         assert bars(chart(omar, "attention", "budget")) == [("Care plan", 110)]
 
+    def test_no_budgets_is_not_good_news(self, admin, agency, stranger):
+        assert chart(admin, "attention", "budget")["has_budgets"] is True
+        assert chart(stranger, "attention", "budget")["has_budgets"] is False
+
     def test_another_workspace_counts_its_own(self, admin, agency, stranger):
         for measure in MONEY + ("hours_left", "attention"):
             assert chart(stranger, measure)["total"] == 0
@@ -283,9 +287,11 @@ class TestTheMoneyDashboard:
         assert self.names(admin) == ["agency"]
 
     def test_with_billing_off(self, ws, admin):
+        """The page leaves out what's off. When it goes on later, the charts about invoices are there."""
         turn_off(ws, "billing")
         [_, money] = admin.ok("get", "dashboards/")
-        assert [row["measure"] for row in money["charts"]] == ["earned", "attention", "earned"]
+        measures = [row["measure"] for row in money["charts"]]
+        assert measures == ["earned", "attention", "earned", "to_invoice", "overdue"]
 
     def test_with_budgets_off(self, ws, admin):
         turn_off(ws, "budgets")
