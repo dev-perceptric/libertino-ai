@@ -8,7 +8,7 @@ import { useRef } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import type { EditorRefApi } from "@plane/editor";
-import { isCommentEmpty } from "@plane/utils";
+import { cn, isCommentEmpty } from "@plane/utils";
 // components
 import { WriteButton } from "@/components/ai/write-button";
 import { RichTextEditor } from "@/components/editor/rich-text";
@@ -59,7 +59,13 @@ export const EditableHtml = observer(function EditableHtml(props: Props) {
         isTouched.current = true;
       }}
     >
-      <div className="-mx-2 min-w-0 flex-1 rounded-md px-2 py-1 focus-within:outline-2 focus-within:outline-accent-strong focus-within:outline-solid hover:bg-layer-transparent-hover focus-within:hover:bg-transparent">
+      <div
+        className={cn(
+          "-mx-2 min-w-0 flex-1 rounded-md px-2 py-1 focus-within:outline-2 focus-within:outline-accent-strong focus-within:outline-solid hover:bg-layer-transparent-hover focus-within:hover:bg-transparent",
+          // On a phone the hint takes two lines, and it has no height of its own
+          !html && "max-sm:min-h-14"
+        )}
+      >
         <RichTextEditor
           ref={editorRef}
           editable

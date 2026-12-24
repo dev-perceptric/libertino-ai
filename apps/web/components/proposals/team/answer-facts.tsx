@@ -71,9 +71,7 @@ export function AnswerFacts({ workspaceSlug, proposal, children }: Props) {
         <p className="text-body-sm-medium break-words text-primary">
           {t(HEADINGS[answer.answer], { name: answer.name, date: formatDay(dayOf(answer.answered_at)) })}
         </p>
-        {answer.prices_back && (
-          <p className="text-body-sm-regular text-secondary">{t("proposals.team.prices_back")}</p>
-        )}
+        {answer.prices_back && <p className="text-body-sm-regular text-secondary">{t("proposals.team.prices_back")}</p>}
         {answer.recorded_by && (
           <p className="text-body-sm-regular text-tertiary">
             {t("proposals.team.recorded_by", { name: answer.recorded_by })}

@@ -106,9 +106,7 @@ function Bar({ workspaceSlug, proposal, deal, children }: TBarProps) {
                 />
               )}
               <Breadcrumbs.Item
-                component={
-                  <BreadcrumbLink label={t("proposals.team.version", { version: proposal.version })} isLast />
-                }
+                component={<BreadcrumbLink label={t("proposals.team.version", { version: proposal.version })} isLast />}
               />
             </Breadcrumbs>
           </Header.LeftItem>
@@ -156,7 +154,7 @@ function Writing(props: TWritingProps) {
   return (
     <div ref={ref} className="flex flex-col gap-4">
       {!isWide && (
-        <span className="self-start">
+        <div className="flex items-center justify-between gap-3">
           <Button
             variant="secondary"
             size="md"
@@ -169,7 +167,11 @@ function Writing(props: TWritingProps) {
             }
             onClick={() => onSideOpen(true)}
           />
-        </span>
+          {/* On a phone the bar above has no room for it */}
+          <span className="sm:hidden">
+            <SaveState state={draft.state} />
+          </span>
+        </div>
       )}
       <div className="flex items-start gap-8">
         <div className="w-full max-w-3xl min-w-0 flex-1">
@@ -333,9 +335,6 @@ function DraftView({ workspaceSlug, proposal: saved, deal, onSaved, onReload, on
       <ContentWrapper>
         <div className="flex flex-col gap-4 px-page-x py-6">
           <SaveProblem draft={draft} />
-          <span className="self-end empty:hidden sm:hidden">
-            <SaveState state={state} />
-          </span>
           {isPreview ? (
             <EditorPreview page={proposal.page} onClose={() => setIsPreview(false)} />
           ) : (

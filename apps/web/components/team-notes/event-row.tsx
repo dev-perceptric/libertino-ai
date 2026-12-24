@@ -17,7 +17,22 @@ import { useActivityValue } from "@/components/record-activity/helper";
 // local imports
 import { Moment } from "./moment";
 
-const VERBS = ["created", "updated", "deleted", "started", "joined", "sent", "answered", "person_removed", "opened", "reminded", "accepted", "declined", "changes_asked", "closed"] as const;
+const VERBS = [
+  "created",
+  "updated",
+  "deleted",
+  "started",
+  "joined",
+  "sent",
+  "answered",
+  "person_removed",
+  "opened",
+  "reminded",
+  "accepted",
+  "declined",
+  "changes_asked",
+  "closed",
+] as const;
 
 /** The fields that have a name here. Anything else only says that something changed. */
 const FIELDS: ReadonlySet<string> = new Set([
@@ -164,7 +179,9 @@ export function EventRow(props: { row: TTimelineEvent }) {
         const values = { old: format(field, old), new: format(field, next) };
         return (
           <p key={field} className="text-body-xs-regular break-words text-secondary">
-            {(known.length > 1 || field === "total") && <span className="text-tertiary">{t(`team_notes.fields.${field}`)}: </span>}
+            {(known.length > 1 || field === "total") && (
+              <span className="text-tertiary">{t(`team_notes.fields.${field}`)}: </span>
+            )}
             <span className="sr-only">{t("record_activity.from_to", values)}</span>
             <span aria-hidden="true">
               {values.old} <span className="inline-block rtl:rotate-180">→</span> {values.new}

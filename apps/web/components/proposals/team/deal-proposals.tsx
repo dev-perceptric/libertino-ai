@@ -103,7 +103,15 @@ function DraftCard({ workspaceSlug, deal, draft, onSend }: TDraftProps) {
   );
 }
 
-function OlderVersions({ workspaceSlug, dealId, rows }: { workspaceSlug: string; dealId: string; rows: TProposalRow[] }) {
+function OlderVersions({
+  workspaceSlug,
+  dealId,
+  rows,
+}: {
+  workspaceSlug: string;
+  dealId: string;
+  rows: TProposalRow[];
+}) {
   // hooks
   const { t } = useTranslation();
   const formatDay = useDay();
@@ -158,9 +166,7 @@ export const DealProposals = observer(function DealProposals(props: { workspaceS
   const { t } = useTranslation();
   const failed = [draft, sent].find((one) => one.error && !one.data);
 
-  const loadError = (onRetry: () => void) => (
-    <LoadErrorRow title={t("proposals.team.load_failed")} onRetry={onRetry} />
-  );
+  const loadError = (onRetry: () => void) => <LoadErrorRow title={t("proposals.team.load_failed")} onRetry={onRetry} />;
 
   if (!list) return error ? loadError(() => void mutate()) : <RowsLoader />;
 

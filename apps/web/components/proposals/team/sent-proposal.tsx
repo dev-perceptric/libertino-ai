@@ -237,11 +237,7 @@ export function SentProposal({ workspaceSlug, proposal, canMakeNew, show }: Prop
           label={t("proposals.team.remind")}
           loading={busy === "remind"}
           onClick={() =>
-            void run(
-              "remind",
-              () => proposalService.remind(workspaceSlug, id),
-              t("proposals.team.reminded")
-            )
+            void run("remind", () => proposalService.remind(workspaceSlug, id), t("proposals.team.reminded"))
           }
         />
       )}

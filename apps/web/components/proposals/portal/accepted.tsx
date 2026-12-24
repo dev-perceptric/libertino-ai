@@ -33,9 +33,7 @@ export function AcceptedNotices() {
   const { list } = useAgreements();
   const { t } = useTranslation();
   // derived values
-  const recent = list?.results.filter(
-    ({ answered_at: at }) => at && Date.now() - new Date(at).getTime() < NOTICE_FOR
-  );
+  const recent = list?.results.filter(({ answered_at: at }) => at && Date.now() - new Date(at).getTime() < NOTICE_FOR);
   if (!recent?.length) return null;
 
   return (

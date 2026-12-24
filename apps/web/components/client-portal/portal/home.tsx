@@ -99,7 +99,9 @@ export function PortalHome() {
             <PortalListLoader />
           ) : (
             <>
-              {!proposals.waiting && <LoadErrorRow title={t("proposals.team.load_failed")} onRetry={() => void proposals.reload()} />}
+              {!proposals.waiting && (
+                <LoadErrorRow title={t("proposals.team.load_failed")} onRetry={() => void proposals.reload()} />
+              )}
               <HomeSection title={t("client_portal.home.waiting_for_you")} items={waiting}>
                 {proposals.waiting?.length ? <WaitingProposals proposals={proposals.waiting} /> : undefined}
               </HomeSection>

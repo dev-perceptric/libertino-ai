@@ -181,9 +181,7 @@ export function AnswerPanel({ page, source, onAnswered, onReload }: Props) {
         aria-label={t("proposals.answer.label")}
         className="flex flex-col gap-3 rounded-lg border border-subtle bg-surface-1 p-3 shadow-raised-200 sm:p-4"
       >
-        {isPreview && (
-          <p className="text-body-sm-regular text-secondary">{t("proposals.answer.preview", facts)}</p>
-        )}
+        {isPreview && <p className="text-body-sm-regular text-secondary">{t("proposals.answer.preview", facts)}</p>}
         <div className="flex flex-wrap gap-2 max-sm:[&>*]:flex-1 max-sm:[&>*:first-child]:basis-full">
           <Button
             variant="primary"

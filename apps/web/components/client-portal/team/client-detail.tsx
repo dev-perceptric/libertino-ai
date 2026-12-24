@@ -76,7 +76,17 @@ import { InviteWizard } from "./invite-wizard";
 const clientsService = new ClientsService();
 
 /** In the order of the page. The ones about money only show to people who see amounts. */
-const TABS = ["overview", "requests", "deals", "proposals", "budgets", "billing", "files", "people", "details"] as const;
+const TABS = [
+  "overview",
+  "requests",
+  "deals",
+  "proposals",
+  "budgets",
+  "billing",
+  "files",
+  "people",
+  "details",
+] as const;
 type TClientTab = (typeof TABS)[number];
 
 const TAB_LABELS: Readonly<Record<TClientTab, string>> = {

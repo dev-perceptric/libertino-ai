@@ -82,7 +82,9 @@ export function PortalDocuments() {
     if (list?.results.length)
       return (
         <div className="flex flex-col items-start gap-3">
-          {hasAgreements && <h2 className="text-body-sm-semibold text-tertiary">{t("shared_pages.documents.title")}</h2>}
+          {hasAgreements && (
+            <h2 className="text-body-sm-semibold text-tertiary">{t("shared_pages.documents.title")}</h2>
+          )}
           <ul className="flex w-full flex-col divide-y divide-subtle overflow-hidden rounded-lg border border-subtle">
             {list.results.map((document) => (
               <DocumentRow key={document.id} document={document} />

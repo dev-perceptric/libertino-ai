@@ -160,5 +160,9 @@ export const useProposalDraft = ({ workspaceSlug, proposal: saved, onSaved, onRe
     return () => window.removeEventListener("beforeunload", warn);
   }, [isUnsaved]);
 
-  return { proposal: { ...saved, ...pending }, state, epoch, change, flush, loadTheirs };
+  // From the first letter on it isn't saved anymore, so it stops saying that it is
+  const isWaiting = isUnsaved && (state.status === "saved" || state.status === "idle");
+  const shown: TSaveState = isWaiting ? { status: "saving" } : state;
+
+  return { proposal: { ...saved, ...pending }, state: shown, epoch, change, flush, loadTheirs };
 };

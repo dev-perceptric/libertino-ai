@@ -342,28 +342,28 @@ const WinSteps = observer(function WinSteps(props: Props) {
 
   return (
     <>
-    <Wizard
-      isOpen={isOpen}
-      title={t(deal.isWon ? "deals.win.start_title" : "deals.win.title", { deal: deal.name })}
-      steps={getSteps()}
-      submitLabel={t("deals.steps.start_work")}
-      onSubmit={handleSubmit}
-      onClose={winWizard.close}
-      hasChanges={Object.keys(answers).length > 0}
-      wait={progress && <BuildProgress {...progress} />}
-      done={{
-        title: t(deal.isWon ? "deals.win.started" : "deals.win.done", { deal: deal.name }),
-        description: startsOn ? t("deals.win.ready", { date: formatDay(startsOn) }) : undefined,
-        primaryAction: {
-          label: t("project_templates.build.open"),
-          onClick: () => {
-            winWizard.close();
-            openProject();
+      <Wizard
+        isOpen={isOpen}
+        title={t(deal.isWon ? "deals.win.start_title" : "deals.win.title", { deal: deal.name })}
+        steps={getSteps()}
+        submitLabel={t("deals.steps.start_work")}
+        onSubmit={handleSubmit}
+        onClose={winWizard.close}
+        hasChanges={Object.keys(answers).length > 0}
+        wait={progress && <BuildProgress {...progress} />}
+        done={{
+          title: t(deal.isWon ? "deals.win.started" : "deals.win.done", { deal: deal.name }),
+          description: startsOn ? t("deals.win.ready", { date: formatDay(startsOn) }) : undefined,
+          primaryAction: {
+            label: t("project_templates.build.open"),
+            onClick: () => {
+              winWizard.close();
+              openProject();
+            },
           },
-        },
-        secondaryAction: { label: t("close"), onClick: winWizard.close },
-      }}
-    />
+          secondaryAction: { label: t("close"), onClick: winWizard.close },
+        }}
+      />
       {dialog}
     </>
   );
