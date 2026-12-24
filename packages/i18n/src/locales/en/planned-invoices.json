@@ -105,7 +105,7 @@
       "milestone_label": "Milestone"
     },
     "choice": {
-      "part": "{text} of the payment plan"
+      "part": "{text} (payment plan)"
     }
   }
 }

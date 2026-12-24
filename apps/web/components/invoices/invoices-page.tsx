@@ -169,7 +169,9 @@ export const InvoicesPage = observer(function InvoicesPage(props: { workspaceSlu
   // hooks
   const { isAdmin, seesAll, canView } = useInvoiceAccess(workspaceSlug);
   const filters = useListFilters(workspaceSlug);
-  const { data: totals } = useInvoiceTotals(workspaceSlug, filters.shared);
+  // Ready to invoice has no filters, so its totals are of everything
+  const shared = filters.tab === "ready" ? {} : filters.shared;
+  const { data: totals } = useInvoiceTotals(workspaceSlug, shared);
   const { data: settings, error, mutate } = useBillingSettings(workspaceSlug);
   const { t } = useTranslation();
   // derived values
@@ -229,20 +231,16 @@ export const InvoicesPage = observer(function InvoicesPage(props: { workspaceSlu
           />
         )}
         <WaitingList workspaceSlug={workspaceSlug} />
-        {tab !== "ready" && (
-          <>
-            <InvoiceFilters workspaceSlug={workspaceSlug} filters={filters} />
-            <Totals
-              workspaceSlug={workspaceSlug}
-              filters={filters.shared}
-              ages={{
-                picked: age,
-                onPick: (value) =>
-                  change(value === age ? { age: "" } : { age: value, tab: value === "not_due" ? "open" : "overdue" }),
-              }}
-            />
-          </>
-        )}
+        {tab !== "ready" && <InvoiceFilters workspaceSlug={workspaceSlug} filters={filters} />}
+        <Totals
+          workspaceSlug={workspaceSlug}
+          filters={shared}
+          ages={{
+            picked: age,
+            onPick: (value) =>
+              change(value === age ? { age: "" } : { age: value, tab: value === "not_due" ? "open" : "overdue" }),
+          }}
+        />
         <Tabs
           variant="contained"
           stretch="auto"

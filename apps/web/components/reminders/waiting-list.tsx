@@ -53,7 +53,7 @@ export function WaitingList({ workspaceSlug }: { workspaceSlug: string }) {
       </h2>
       <ul className="flex flex-col divide-y divide-subtle">
         {data.results.map((reminder) => {
-          const { id, invoice_id, number, client_name, left, currency, days } = reminder;
+          const { id, invoice_id, number, client_name, left, currency, days, subject, text } = reminder;
           return (
             <li key={id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
               <span className="flex min-w-48 flex-1 flex-col gap-0.5">
@@ -95,6 +95,15 @@ export function WaitingList({ workspaceSlug }: { workspaceSlug: string }) {
                   onClick={() => void act(reminder, "skip")}
                 />
               </span>
+              <details className="w-full text-body-xs-regular text-secondary">
+                <summary className="w-fit cursor-pointer rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-accent-strong">
+                  {t("invoice_reminders.waiting.read")}
+                </summary>
+                <div className="mt-2 flex flex-col gap-1 rounded-md bg-layer-2 p-3">
+                  <p className="text-body-xs-semibold break-words text-primary">{subject}</p>
+                  <p className="break-words whitespace-pre-wrap">{text}</p>
+                </div>
+              </details>
             </li>
           );
         })}

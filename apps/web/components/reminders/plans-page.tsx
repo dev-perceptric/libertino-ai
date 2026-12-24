@@ -22,6 +22,7 @@ import { PortalListLoader, PortalLoadError } from "@/components/client-portal/po
 import { useShowProblem } from "@/components/invoices/helper";
 import { WorkspaceSettingsPageFrame } from "@/components/settings/workspace/page-frame";
 // hooks
+import { useUserPermissions } from "@/hooks/store/user";
 import { useInvoiceAccess } from "@/hooks/use-invoices";
 import { remindersService, useReminderPlans } from "@/hooks/use-reminders";
 // local imports
@@ -38,7 +39,8 @@ export const PlansPage = observer(function PlansPage(props: { workspaceSlug: str
   const [deleting, setDeleting] = useState<TReminderPlan | undefined>();
   const [isDeleting, setIsDeleting] = useState(false);
   // hooks
-  const { seesAll } = useInvoiceAccess(workspaceSlug);
+  const { seesAll, canView } = useInvoiceAccess(workspaceSlug);
+  const { workspaceUserInfo } = useUserPermissions();
   const { data, error, mutate } = useReminderPlans(workspaceSlug);
   const { t } = useTranslation();
   const getMoment = useReminderMoment();
@@ -120,9 +122,12 @@ export const PlansPage = observer(function PlansPage(props: { workspaceSlug: str
       </div>
       <ol className="flex flex-col">
         {plan.steps.map(({ days, subject, text }) => (
-          <li key={days} className="relative flex gap-3 pb-3 last:pb-0">
-            <span aria-hidden="true" className="absolute start-[4.5px] top-3 -bottom-1.5 w-px bg-layer-3 last:hidden" />
-            <span aria-hidden="true" className="z-[1] mt-1.5 size-2.5 shrink-0 rounded-full bg-accent-primary" />
+          <li key={days} className="group/step relative flex gap-3 pb-3 last:pb-0">
+            <span
+              aria-hidden="true"
+              className="absolute start-[4.5px] top-5 -bottom-4 w-px bg-layer-3 group-last/step:hidden"
+            />
+            <span aria-hidden="true" className="z-[1] mt-3.5 size-2.5 shrink-0 rounded-full bg-accent-primary" />
             <div className="min-w-0 flex-1">
               <Collapsible trigger={getMoment(days)}>
                 <ReminderPreview days={days} subject={subject} text={text} />
@@ -135,6 +140,8 @@ export const PlansPage = observer(function PlansPage(props: { workspaceSlug: str
   );
 
   const renderContent = () => {
+    if (workspaceUserInfo[workspaceSlug] && !canView)
+      return <p className="text-body-sm-regular text-secondary">{t("invoice_reminders.ask_admin")}</p>;
     if (!data) return error ? <PortalLoadError onRetry={() => void mutate()} /> : <PortalListLoader />;
     return (
       <>

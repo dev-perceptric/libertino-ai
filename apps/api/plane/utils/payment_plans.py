@@ -409,7 +409,7 @@ def _bill(part) -> None:
             ready = f"a draft of {amount} for {budget.name} is ready."
             milestone = milestone_of(part)
             _tell(
-                *(part, "part_ready", {"budget": budget.name, "amount": amount}),
+                *(part, "part_ready", {"budget": budget.name, **_money(part, amount=part.amount)}),
                 f"A draft of {amount} for {budget.name} is ready",
                 f"{milestone.name} is done, so {ready}" if milestone else f"It's {day_name(part.on)}, so {ready}",
                 draft=draft,
@@ -423,13 +423,20 @@ def _bill(part) -> None:
         pass
 
 
+def _money(part, **amounts) -> dict:
+    """Amounts of a message, which the app writes in the reader's language."""
+    currency = part.service.budget.currency
+    return {"currency": currency, **{name: str(round_money(amount, currency)) for name, amount in amounts.items()}}
+
+
 def _tell_does_not_fit(part, left) -> None:
     budget = part.service.budget
+    params = {"budget": budget.name, "part": part.text, **_money(part, amount=part.amount, left=left)}
     amount, left = money_words(part.amount, budget.currency), money_words(left, budget.currency)
     name = f"{budget.name}'s part '{part.text}'"
     _tell_once(
         *(part, PartTold.DOES_NOT_FIT, "part_does_not_fit"),
-        {"budget": budget.name, "part": part.text, "amount": amount, "left": left},
+        params,
         f"{name} doesn't fit",
         f"{name} is {amount}, but only {left} is left to invoice. Change the plan, so the next draft fits.",
     )
